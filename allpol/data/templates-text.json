@@ -1,16 +1,20 @@
 {
- "conf": "fictional",
+ "conf": "invented words; real outlets are named, their stories are fiction",
  "tvLeadIns": [
-  "Good evening. Tonight on The Nightly:",
-  "Good evening. Our top story:",
-  "From Parliament Hill tonight:",
+  "Good evening. Our top story tonight:",
+  "Good evening. From Parliament Hill tonight:",
   "Good evening. A long day in Ottawa, and it is not over:",
-  "Good evening. The minority government faces another test:"
+  "Good evening. The minority government faces another test:",
+  "Good evening. On the Hill today:"
+ ],
+ "tvLeadInsFr": [
+  "Bonsoir. En manchette ce soir :",
+  "Bonsoir. Sur la colline parlementaire aujourd'hui :"
  ],
  "tvSignOffs": [
-  "That is The Nightly. Good night.",
   "And that is how it stood on the Hill tonight. Good night.",
-  "From all of us at DBC News, good night."
+  "That is the news for this evening. Good night.",
+  "From Parliament Hill, good night."
  ],
  "tvItemPatterns": [
   "In {prov}, {headline}.",
@@ -18,14 +22,14 @@
   "And in your riding's neck of the woods: {headline}."
  ],
  "radioPatter": [
-  "You're on Open Line. Go ahead, caller.",
+  "You're on the air. Go ahead, caller.",
   "Lines are full this morning, folks. Next caller.",
   "We'll take one more before the farm report.",
   "Our MP's office says they're listening. Let's hope so. Go ahead.",
   "Keep it clean, keep it short. You're on the air."
  ],
  "radioSignOff": [
-  "That's Open Line for today. Tomorrow: the price of gas, again.",
+  "That's the open line for today. Tomorrow: the price of gas, again.",
   "Back after the news and the hog prices."
  ],
  "callers": [
@@ -57,13 +61,23 @@
   "PRIME RATE {prime} PER CENT",
   "GALLERY: CAUCUS MEETS WEDNESDAY",
   "WEATHER: COOLER WITH FLURRIES IN THE NORTH",
-  "TSX 300 UP {n} POINTS ON OIL STOCKS",
+  "TSE 300 UP {n} POINTS ON OIL STOCKS",
   "GOLD HOLDS NEAR RECORD",
   "HOUSE SITS LATE ON ESTIMATES",
   "OPEC MEETS AGAIN",
   "BANK RATE {bank} PER CENT",
-  "GAS UP A CENT AT THE PUMPS"
+  "GAS UP A CENT AT THE PUMPS",
+  "HOUSE ADJOURNS AT 10 P.M.",
+  "COMMITTEE HEARS WITNESSES ON THE ESTIMATES",
+  "SENATE SITS TUESDAY",
+  "WHEAT PRICES STEADY IN WINNIPEG",
+  "SNOW IN THE ROCKIES, RAIN ON THE COAST",
+  "MORTGAGE RATES EDGE UP AT THE BANKS",
+  "GALLERY: SCRUM AFTER QUESTION PERIOD",
+  "PREMIERS TRADE LETTERS WITH OTTAWA",
+  "HOUSING STARTS DOWN, STATSCAN SAYS"
  ],
+ "tickerNote": "the engine should show each headline once and fill with these, never repeat a line in one ticker",
  "kickers": [
   "LATE CITY",
   "FINAL",
@@ -203,10 +217,11 @@
   "Abroad, OPEC met again; at home, the gas stations changed their signs."
  ],
  "wire": [
-  "{time} OTTAWA (CWS): {headline}",
-  "{time} URGENT OTTAWA (CWS): {headline}",
-  "{time} WINNIPEG (Northam): {headline}",
-  "{time} HALIFAX (Atlantic Wire): {headline}"
+  "{time} OTTAWA (CP): {headline}",
+  "{time} URGENT OTTAWA (CP): {headline}",
+  "{time} OTTAWA (Southam News): {headline}",
+  "{time} HALIFAX (CP): {headline}",
+  "{time} WINNIPEG (CP): {headline}"
  ],
  "threadSummary": "{channel} with {npc} on {topic}: {n} exchanges. {outcome}",
  "weeklySummary": "Week {week}: {lead}",
@@ -232,7 +247,7 @@
    "Merci, je dois y aller."
   ]
  },
- "disclaimer": "AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. Newspapers, broadcasters and pollsters on screen are fictional.",
+ "disclaimer": "AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. The newspapers, magazines, networks, shows and wire services are real outlets of the period, but every story, headline, column, broadcast and byline they carry in the game is invented; their mastheads are original drawings, not the real nameplates. Poll figures are simulated.",
  "privacy": "The game stores your saves on this device. When the game master is online, your documents are sent to the server to be judged and are not kept. A device token limits how much each player can use the game master each day.",
  "pollFootnote": "Simulated poll. {pollster} is {fictional}. House effects are game inventions.",
  "watermark": "AllPol: alternate-history fiction"

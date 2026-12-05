@@ -75,10 +75,10 @@ export const CARDS = [
     title: 'Lunch with the editor', text: 'The editor of your riding weekly offers lunch at the Legion and "an interview, if you have anything to say".',
     choices: [ch('lunch', 'Go (2 h)', 2, { local: 1, press: 1 }, { opens: { thread: 'role:local_editor' } }), ch('later', 'Another week', 0, {})] },
   { id: 'card_open_line', kind: 'tip', weight: 1, eligibility: {}, urgent: false, expiresAfter: 2,
-    title: 'Open Line wants you', text: 'The riding AM station\'s Open Line host wants you on Friday morning. The lines will be full.',
+    title: 'The open-line show wants you', text: 'The host of the riding AM station\'s morning open-line show wants you on Friday. The lines will be full.',
     choices: [ch('go', 'Go on the air (2 h)', 2, { local: 2, press: 1, stress: 1 }), ch('decline', 'Send a statement instead', 0, { local: -1 })] },
   { id: 'card_tv_panel', kind: 'tip', weight: 1, eligibility: { minProfile: 20 }, urgent: false, expiresAfter: 2,
-    title: 'A television panel', text: 'TransCanada Television\'s Sunday panel needs a government backbencher to sit across from a Liberal and a Dipper.',
+    title: 'A television panel', text: 'Hal Pruett at CTV needs a government backbencher for a weekend panel, across from a Liberal and a Dipper.',
     choices: [ch('go', 'Do the panel (3 h)', 3, { profile: 2, press: 1, stress: 2 }), ch('decline', 'Not this week', 0, {})] },
   // invitations (8, two abroad)
   { id: 'card_legion_dinner', kind: 'invitation', weight: 2, eligibility: { months: ['10', '11'] }, urgent: false, expiresAfter: 4,
@@ -142,7 +142,7 @@ export const STORYLETS = [
     [{ id: 'own', label: 'Laugh and own it: "I was young and I was wrong"', exposure: -6, local: 1 }, { id: 'change', label: 'Change the subject', exposure: 4 },
      { id: 'quiet', label: 'Take him aside later and ask him to keep it to himself', exposure: 2, nerve: 1 }]),
   st('st_impaired_driving_2', 'impaired_driving', 2, { kind: 'exposure', atLeast: 50 }, 'The court clerk',
-    'Your riding secretary says a reporter from the Capital Journal asked the county court clerk for "old records under your name".',
+    'Your riding secretary says a reporter from the local paper asked the county court clerk for "old records under your name".',
     [{ id: 'disclose', label: 'Tell the reporter yourself before he finds it', exposure: -30, press: -3, closes: true }, { id: 'wait', label: 'Wait and see', exposure: 8 },
      { id: 'whip', label: 'Tell your deputy whip, so nobody is surprised', exposure: 0, regard: { role: 'deputy_whip', amount: 2 } }]),
   st('st_bankruptcy_1', 'bankruptcy', 1, { kind: 'exposure', atLeast: 15 }, 'A trustee\'s letter',
@@ -249,12 +249,12 @@ export const STORYLINES = [
       { n: 2, weeks: [16, 22], text: 'A formal offer arrives from the minister\'s chief of staff, with a note asking whether you would mind.', choices: ['let_go', 'ask_to_stay'] },
       { n: 3, weeks: [23, 28], text: 'If your LA stayed, the drafts get better; if not, the new one needs a month.', choices: ['train', 'hire_fast'] },
     ], note: 'Fictional.' },
-  { id: 'storyline_capjournal_folds', npcRef: 'fic_phil_garneau', title: 'The Capital Journal is in trouble',
+  { id: 'storyline_capjournal_folds', npcRef: 'fic_phil_garneau', title: 'The Ottawa Journal is in trouble',
     steps: [
-      { n: 1, weeks: [10, 20], text: 'Phil Garneau mentions over a drink that the Capital Journal\'s owners are "looking at the numbers".', choices: ['sympathize', 'ask_for_a_scoop'] },
-      { n: 2, weeks: [21, 30], text: 'Garneau starts sounding out MPs for a column that would make him unfireable.', choices: ['give_story', 'decline'] },
-      { n: 3, weeks: [40, 64], text: 'The paper may fold in August 1980 (a design echo of the Ottawa Journal, which closed in 1980).', choices: ['help_him_land', 'move_on'] },
-    ], note: 'Fictional outlet and reporter; DESIGN §9C names the fold date as a design echo.' },
+      { n: 1, weeks: [10, 20], text: 'Phil Garneau mentions over a drink that the Journal is the Hill\'s second paper and everyone knows what happens to second papers.', choices: ['sympathize', 'ask_for_a_scoop'] },
+      { n: 2, weeks: [21, 34], text: 'Garneau starts sounding out MPs for a column that would make him the first hire anywhere else.', choices: ['give_story', 'decline'] },
+      { n: 3, weeks: [58, 65], text: 'The Gallery hears the Journal\'s days are numbered. (On the real track it closes on 27 August 1980, the same day as the Winnipeg Tribune.)', choices: ['help_him_land', 'move_on'] },
+    ], note: 'Real outlet, invented reporter. The closure date is documented (verified); nothing in the storyline blames or accuses the real owners.' },
 ];
 
 // ------------------------------------------------------------------------------------------------ arcs
@@ -406,7 +406,7 @@ export const EVENT_TEMPLATES = [
   T('D36', 'D', 'Expenses or a junket', { m1a: true, params: [{ key: 'item', allowed: ['a riding office lease', 'a travel claim', 'a parliamentary trip'] }],
     effects: { press: [-3, 0], whip: [-1, 0] }, levers: ['statement'], writing: 'statement', eligibility: { weeks: [8, 40] },
     text: 'A reporter asks about one of the player\'s own claims. It is either clean, sloppy or worse, by code.' }),
-  T('D37', 'D', 'A media gaffe', { m1a: true, weight: 2, params: [{ key: 'setting', allowed: ['a hot microphone', 'a scrum', 'an Open Line call-in', 'a Rotary lunch'] }],
+  T('D37', 'D', 'A media gaffe', { m1a: true, weight: 2, params: [{ key: 'setting', allowed: ['a hot microphone', 'a scrum', 'a radio open-line call-in', 'a Rotary lunch'] }],
     effects: { press: [-4, -1], leader: [-2, 0] }, levers: ['statement', 'scrum'], writing: 'statement',
     text: 'The player\'s own words, clipped. Quick-response writing is judged.' }),
   // E. Parliamentary, party and career

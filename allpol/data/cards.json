@@ -674,8 +674,8 @@
   "eligibility": {},
   "urgent": false,
   "expiresAfter": 2,
-  "title": "Open Line wants you",
-  "text": "The riding AM station's Open Line host wants you on Friday morning. The lines will be full.",
+  "title": "The open-line show wants you",
+  "text": "The host of the riding AM station's morning open-line show wants you on Friday. The lines will be full.",
   "choices": [
    {
     "id": "go",
@@ -708,7 +708,7 @@
   "urgent": false,
   "expiresAfter": 2,
   "title": "A television panel",
-  "text": "TransCanada Television's Sunday panel needs a government backbencher to sit across from a Liberal and a Dipper.",
+  "text": "Hal Pruett at CTV needs a government backbencher for a weekend panel, across from a Liberal and a Dipper.",
   "choices": [
    {
     "id": "go",

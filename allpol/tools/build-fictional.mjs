@@ -4,6 +4,9 @@ import { slug } from '../engine/ids.js';
 import { writeData } from './lib.mjs';
 import { REPORTERS, MEDIA_EXTRA, DEPUTY_WHIPS, OTHERS, RIDING_TEMPLATES } from './content/fictional.mjs';
 import { FIRST, LAST, GENERATOR } from './content/names.mjs';
+import { REAL_OUTLETS } from './content/media.mjs';
+
+const REAL_OUTLET_IDS = new Set(REAL_OUTLETS.map((o) => o.id));
 
 const ficId = (name) => 'fic_' + slug(name);
 const people = [];
@@ -23,6 +26,7 @@ function add(p, extra) {
     tier: extra.tier,
     kind: extra.kind,
     role: p.role || extra.role,
+    ...(p.roleLabel ? { roleLabel: p.roleLabel } : {}),
     party: p.party === undefined ? null : p.party,
     prov: p.prov || null,
     region: p.region || null,
@@ -39,7 +43,7 @@ function add(p, extra) {
     secrets: [],
     hiddenRole: null,
     conf: 'est',
-    note: 'fictional (D29); any resemblance to a real person is unintended',
+    note: REAL_OUTLET_IDS.has(p.outlet) ? 'invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended' : 'fictional; any resemblance to a real person is unintended',
     ...Object.fromEntries(Object.entries(rest).filter(([k]) => ['languages'].includes(k))),
   });
 }

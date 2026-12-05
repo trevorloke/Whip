@@ -24,9 +24,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-ledger",
-   "beat": "national politics; the dean of the Gallery; column",
-   "byline": "By MURRAY FENNIMORE, Ledger Ottawa Bureau",
+   "outlet": "O-globe",
+   "beat": "national politics; the dean of the Gallery; column (The Globe and Mail)",
+   "byline": "By MURRAY FENNIMORE, The Globe and Mail, Ottawa",
    "stance": "establishment, sceptical of Clark",
    "wants": "cabinet leaks; to be first",
    "traits": [
@@ -54,7 +54,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_claudette_vachon",
@@ -69,9 +69,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-reveil",
-   "beat": "the referendum, the constitution",
-   "byline": "par CLAUDETTE VACHON, correspondante parlementaire",
+   "outlet": "O-ledevoir",
+   "beat": "the referendum, the constitution (Le Devoir)",
+   "byline": "par CLAUDETTE VACHON, correspondante parlementaire du Devoir",
    "stance": "nationalist-curious intellectual",
    "wants": "any federalist who says something honest about Quebec",
    "traits": [
@@ -99,7 +99,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_gilles_thibodeau",
@@ -114,9 +114,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-tapageur",
-   "beat": "scandal, ministers' limousines, \"les gros chars\"",
-   "byline": "GILLES THIBODEAU, Le Tapageur",
+   "outlet": "O-jdm",
+   "beat": "ministers' perks, \"les gros chars\", Ottawa spending (Le Journal de Montréal)",
+   "byline": "GILLES THIBODEAU, Le Journal de Montréal, à Ottawa",
    "stance": "populist muckraker",
    "wants": "a face, a quote, a fight",
    "traits": [
@@ -142,7 +142,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_ray_dubchak",
@@ -157,9 +157,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-northam",
-   "beat": "Western alienation, oil and wheat",
-   "byline": "By RAY DUBCHAK, Northam News Service",
+   "outlet": "O-calherald",
+   "beat": "Western alienation, oil and wheat (Calgary Herald, Ottawa bureau)",
+   "byline": "By RAY DUBCHAK, Calgary Herald, Ottawa",
    "stance": "populist, fair",
    "wants": "proof that Ottawa ignores the West",
    "traits": [
@@ -184,7 +184,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_bev_tolliver",
@@ -199,9 +199,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-nightly",
-   "beat": "Question Period clips, scrums (DBC television)",
-   "byline": "Bev Tolliver, DBC News, Parliament Hill",
+   "outlet": "O-national",
+   "beat": "Question Period clips, scrums (CBC Television)",
+   "byline": "Bev Tolliver, CBC News, Parliament Hill",
    "stance": "camera-first",
    "wants": "twenty seconds of drama before ten o'clock",
    "traits": [
@@ -228,7 +228,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_hal_pruett",
@@ -243,11 +243,11 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-tctv",
-   "beat": "political panel host (Trans-Continental Television)",
-   "byline": "Hal Pruett, TCTV \"Pruett at Ten\"",
+   "outlet": "O-ctvnews",
+   "beat": "Hill reporter and weekend panel moderator (CTV)",
+   "byline": "Hal Pruett, CTV News, Ottawa",
    "stance": "conflict on air",
-   "wants": "a fight on his panel",
+   "wants": "a fight on camera",
    "traits": [
     "Showboat",
     "Gambler"
@@ -272,7 +272,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_anne_marie_kostecki",
@@ -287,10 +287,10 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-courier",
-   "beat": "social policy, the boat people, women's issues",
-   "byline": "ANNE-MARIE KOSTECKI, Courier Staff",
-   "stance": "Liberal-leaning crusader at a populist tabloid",
+   "outlet": "O-star",
+   "beat": "social policy, the boat people, women's issues (Toronto Star, Ottawa bureau)",
+   "byline": "ANNE-MARIE KOSTECKI, Toronto Star, Ottawa",
+   "stance": "crusading social-policy reporter at a Liberal-leaning daily",
    "wants": "human stories",
    "traits": [
     "Honest broker",
@@ -314,7 +314,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_doug_inkster",
@@ -329,9 +329,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-cws",
-   "beat": "everything, fast (Canadian Wire Service)",
-   "byline": "OTTAWA (CWS) — By Doug Inkster",
+   "outlet": "O-cp",
+   "beat": "everything, fast (The Canadian Press)",
+   "byline": "OTTAWA (CP) — By Doug Inkster",
    "stance": "neutral, overworked",
    "wants": "clean copy by 4 p.m.",
    "traits": [
@@ -357,7 +357,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_phil_garneau",
@@ -372,9 +372,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-capjournal",
-   "beat": "public service, Hill gossip (The Capital Journal, Ottawa)",
-   "byline": "PHIL GARNEAU, The Capital Journal",
+   "outlet": "O-ojournal",
+   "beat": "public service, Hill gossip, the Gallery Gossip column (The Ottawa Journal)",
+   "byline": "PHIL GARNEAU, The Ottawa Journal",
    "stance": "insider; his paper is in trouble",
    "wants": "mandarins' grievances",
    "traits": [
@@ -401,7 +401,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_sandy_macrury",
@@ -416,9 +416,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-atlanticwire",
-   "beat": "fisheries, DREE, patronage (Atlantic Wire)",
-   "byline": "SANDY MacRURY, Atlantic Wire",
+   "outlet": "O-chronicle",
+   "beat": "fisheries, DREE, patronage (The Chronicle-Herald, Ottawa)",
+   "byline": "SANDY MacRURY, The Chronicle-Herald, Ottawa",
    "stance": "folksy regionalist",
    "wants": "Atlantic slights",
    "traits": [
@@ -443,7 +443,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_ted_wozniak",
@@ -458,9 +458,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-labourvoice",
-   "beat": "strikes and plant closures (union weekly)",
-   "byline": "TED WOZNIAK, Labour Voice",
+   "outlet": "O-hamspec",
+   "beat": "strikes and plant closures (The Hamilton Spectator labour beat)",
+   "byline": "TED WOZNIAK, The Hamilton Spectator",
    "stance": "partisan left",
    "wants": "NDP and labour voices",
    "traits": [
@@ -484,7 +484,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_dorothy_ames",
@@ -499,9 +499,9 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-monthly",
-   "beat": "long profiles (a monthly magazine)",
-   "byline": "by Dorothy Ames",
+   "outlet": "O-satnight",
+   "beat": "long profiles (Saturday Night)",
+   "byline": "by Dorothy Ames, Saturday Night",
    "stance": "literary",
    "wants": "a colourful MP to profile",
    "traits": [
@@ -527,7 +527,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_gordon_rennick",
@@ -539,11 +539,12 @@
    "tier": "A",
    "kind": "media",
    "role": "anchor",
+   "roleLabel": "Hill correspondent, CBC Television",
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-nightly",
-   "beat": "anchor of The Nightly (DBC)",
+   "outlet": "O-national",
+   "beat": "senior Parliament Hill correspondent, CBC Television (The National's Ottawa voice; never the anchor)",
    "byline": null,
    "stance": "avuncular authority",
    "wants": null,
@@ -554,10 +555,10 @@
    "voice": {
     "register": "Grave, warm television baritone",
     "tics": [
-     "\"Good evening.\"",
-     "\"And that is the way it was in Ottawa tonight.\""
+     "\"From Parliament Hill...\"",
+     "\"...Gordon Rennick, CBC News, Ottawa.\""
     ],
-    "sample": "Good evening. In Ottawa tonight, the government counted its friends, and found it needed six more."
+    "sample": "In Ottawa tonight, the government counted its friends, and found it needed six more."
    },
    "lookHints": {
     "hair": "wavy_swept",
@@ -572,7 +573,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_kip_lafferty",
@@ -587,8 +588,8 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-ledger",
-   "beat": "editorial cartoons, signed \"Kip\"",
+   "outlet": "O-globe",
+   "beat": "editorial cartoons for The Globe and Mail, signed \"Kip\" (an invented cartoonist in AllPol's own style)",
    "byline": null,
    "stance": "sharp, affectionate",
    "wants": null,
@@ -613,7 +614,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_rusty_banfield",
@@ -628,8 +629,8 @@
    "party": null,
    "prov": null,
    "region": null,
-   "outlet": "O-courier",
-   "beat": "populist column, \"Rusty Says\"",
+   "outlet": "O-tsun",
+   "beat": "populist column, \"Rusty Says\" (Toronto Sun)",
    "byline": null,
    "stance": "populist tabloid voice",
    "wants": null,
@@ -655,7 +656,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "invented person at a real outlet (owner rule 27); any resemblance to a real journalist is unintended"
   },
   {
    "id": "fic_lise_bergeron_haddad",
@@ -697,7 +698,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_ontario_deputy_whip",
@@ -743,7 +744,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_atlantic_deputy_whip",
@@ -786,7 +787,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_prairies_deputy_whip",
@@ -829,7 +830,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_bc_deputy_whip",
@@ -873,7 +874,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_quebec_deputy_whip",
@@ -916,7 +917,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_nora_whitcombe",
@@ -959,7 +960,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_bryce_halloran",
@@ -1002,7 +1003,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_evelyn_stroud",
@@ -1045,7 +1046,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   },
   {
    "id": "fic_leo_fitzpatrick",
@@ -1087,7 +1088,7 @@
    "secrets": [],
    "hiddenRole": null,
    "conf": "est",
-   "note": "fictional (D29); any resemblance to a real person is unintended"
+   "note": "fictional; any resemblance to a real person is unintended"
   }
  ],
  "ridingTemplates": [
@@ -1469,7 +1470,7 @@
     "Honest broker",
     "Gossip"
    ],
-   "voiceRegister": "Editor of the riding weekly: prints your picture if you give him a reason",
+   "voiceRegister": "Editor at the riding's local paper: prints your picture if you give him a reason",
    "storylineIds": [],
    "hookPool": [
     "eccentric",
@@ -1497,7 +1498,7 @@
     "Showboat",
     "Maverick"
    ],
-   "voiceRegister": "Host of the riding AM station's Open Line: folksy, provocative, loves a caller with a grievance",
+   "voiceRegister": "Host of the riding AM station's morning open-line show: folksy, provocative, loves a caller with a grievance",
    "storylineIds": [],
    "hookPool": [
     "eccentric"

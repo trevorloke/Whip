@@ -4,9 +4,14 @@
 //   pollsters.json templates-text.json canned-lines.json cartoon-captions.json milestones.json lexicon.json
 // Usage: node tools/build-play.mjs   (exits 1 if a cross-check fails)
 import { data, writeData } from './lib.mjs';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from './lib.mjs';
+const writeRaw = (name, text) => writeFileSync(join(ROOT, 'data', name), text);
 import { ARCHETYPES, CREATION_TEXT } from './content/creation.mjs';
 import { CARDS, TEMPTATION_SCHEMA, STORYLETS, SURFACING_FRAMES, STORYLINES, ARCS, EVENT_TEMPLATES } from './content/deck.mjs';
 import { OUTLETS, POLLSTERS, TEMPLATES_TEXT, CARTOON_CAPTIONS, MILESTONES, LEXICON } from './content/press.mjs';
+import { MEDIA, LEAD_ANGLES, ridingPapers } from './content/media.mjs';
 import { CANNED, ARCHETYPE_MAP } from './content/canned.mjs';
 import { realHit, REAL_POLLSTERS } from './real-names.mjs';
 import * as R from '../engine/rules/creation.js';
@@ -116,24 +121,58 @@ for (const c of CARDS) {
   }
 }
 
-// ------------------------------------------------------------------ outlets and the real-name blocklist
-const outlets = splitConf({ ...OUTLETS, conf: 'fictional' });
+// ------------------------------------------------------------------ outlets (real, owner rule 27) and the invented-name guard
+// Real outlets must come from the media research (sourceId) with dates and design values; the INVENTED names
+// (column titles, generic local fallbacks, the fictional pollster) must not collide with a real masthead.
 const STYLES = new Set('broadsheet_classic broadsheet_modern tabloid french_daily weekly_local hebdo_local wire_telex monthly_magazine union_weekly tv_bulletin radio_open_line'.split(' '));
-const outletIds = new Set(OUTLETS.outlets.map((o) => o.id));
-for (const o of OUTLETS.outlets) {
+const OUTLET_KINDS = new Set(['broadsheet', 'tabloid', 'french_daily', 'weekly', 'hebdo', 'wire', 'monthly', 'magazine', 'union_weekly', 'tv', 'radio']);
+const researchIds = new Set([...MEDIA.newspapers, ...MEDIA.magazines, ...MEDIA.broadcast, ...MEDIA.wire].map((x) => x.id));
+const realOutlets = OUTLETS.outlets;
+const outletIds = new Set(realOutlets.map((o) => o.id));
+const ISO = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+for (const o of realOutlets) {
+  if (!o.real) bad(`outlet ${o.id}: every outlet must be a real one (owner rule 27)`);
+  if (o.sourceId && !researchIds.has(o.sourceId)) bad(`outlet ${o.id}: unknown research id ${o.sourceId}`);
+  if (!o.sourceId && !(o.sourceTags || []).length) bad(`outlet ${o.id}: no source`);
   if (!STYLES.has(o.mastheadStyle)) bad(`outlet ${o.id}: masthead style ${o.mastheadStyle}`);
-  for (const n of [o.name, o.show, o.network, o.networkName, o.gossipColumn, o.motto].filter(Boolean)) { const h = realHit(n); if (h) bad(`outlet ${o.id}: "${n}" matches real name "${h}"`); }
-  for (const k of ['reporterId', 'anchorNpcId', 'columnistId']) if (o[k] && !ficIds.has(o[k])) bad(`outlet ${o.id}: unknown ${k} ${o[k]}`);
+  if (!OUTLET_KINDS.has(o.kind)) bad(`outlet ${o.id}: kind ${o.kind}`);
+  if (!LEAD_ANGLES[o.slant]) bad(`outlet ${o.id}: slant ${o.slant} has no lead angles`);
+  if (!Array.isArray(o.beat) || o.beat.length < 2) bad(`outlet ${o.id}: beat`);
+  if (o.end && !ISO.test(o.end)) bad(`outlet ${o.id}: end ${o.end} is not an ISO date`);
+  if (o.start && !ISO.test(o.start) && !/^\d{4}s$/.test(o.start)) bad(`outlet ${o.id}: start ${o.start}`);
+  if (o.successor && !outletIds.has(o.successor)) bad(`outlet ${o.id}: unknown successor ${o.successor}`);
+  if (!o.reach || !Object.values(o.reach).every((v) => v >= 0 && v <= 1)) bad(`outlet ${o.id}: reach`);
+  if (o.gossipColumn) { const h = realHit(o.gossipColumn); if (h) bad(`outlet ${o.id}: invented column "${o.gossipColumn}" matches real name "${h}"`); }
+  for (const k of ['reporterId', 'anchorNpcId', 'columnistId', 'hostNpcId']) if (o[k] && !ficIds.has(o[k])) bad(`outlet ${o.id}: unknown ${k} ${o[k]}`);
 }
 for (const v of OUTLETS.voices) {
   if (v.bylineNpcId && !ficIds.has(v.bylineNpcId)) bad(`voice ${v.voice_id}: unknown npc ${v.bylineNpcId}`);
   if (v.outlet.startsWith('O-') && !outletIds.has(v.outlet)) bad(`voice ${v.voice_id}: unknown outlet ${v.outlet}`);
 }
-for (const n of [OUTLETS.pollster.name, OUTLETS.pollster.fullName, OUTLETS.localPatterns.weekly.replace('{town} ', ''), OUTLETS.localPatterns.hebdo.replace(' de {town}', '')]) { const h = realHit(n); if (h) bad(`"${n}" matches real name "${h}"`); }
+for (const n of [OUTLETS.pollster.name, OUTLETS.pollster.fullName, OUTLETS.localPatterns.weekly.replace('{town} ', ''), OUTLETS.localPatterns.hebdo.replace(' de {town}', ''), OUTLETS.gossipColumn.name]) { const h = realHit(n); if (h) bad(`invented name "${n}" matches real name "${h}"`); }
 for (const id of [OUTLETS.pollster.directorNpcId, OUTLETS.cartoonist.npcId, OUTLETS.gossipColumn.columnistId]) if (!ficIds.has(id)) bad(`outlets: unknown npc ${id}`);
+for (const id of [OUTLETS.tv.outletId, OUTLETS.cartoonist.outletId, OUTLETS.gossipColumn.outletId, OUTLETS.gossipColumn.after.outletId, ...OUTLETS.radio.outletIds, ...Object.values(OUTLETS.quickStartPapers)]) if (!outletIds.has(id)) bad(`outlets: unknown outlet ${id}`);
+for (const e of OUTLETS.mediaCalendar) for (const id of e.outletIds) if (!outletIds.has(id)) bad(`media calendar ${e.id}: unknown outlet ${id}`);
+// The first outlet of each kind is the week's paper of that kind (engine/press.js outletsForWeek, writing.js pickupStory).
+const firstOf = (k) => realOutlets.find((o) => o.kind === k)?.id;
+const FIRSTS = { broadsheet: 'O-globe', french_daily: 'O-ledevoir', tabloid: 'O-tsun', tv: 'O-national', wire: 'O-cp' };
+for (const [k, id] of Object.entries(FIRSTS)) if (firstOf(k) !== id) bad(`outlets: the first ${k} must be ${id}, got ${firstOf(k)}`);
+// Riding papers: every riding gets its real paper; the engine synthesizes O-local-<riding> for the riding page, so
+// each mapped riding also gets an alias entry with that id (engine/who.js outletRef reads outletById first).
+const ridingPaperMap = ridingPapers(ridings);
+for (const r of ridings) if (!ridingPaperMap[r.id] && !['YT', 'NT'].includes(r.prov)) bad(`riding ${r.id} ${r.name}: no riding paper`);
+for (const [name, id] of Object.entries(OUTLETS.quickStartPapers)) { const r = ridings.find((x) => x.name === name); if (!r || ridingPaperMap[r.id] !== id) bad(`quick start ${name}: riding paper should be ${id}`); }
+const outletById = Object.fromEntries(realOutlets.map((o) => [o.id, o]));
+const aliases = Object.entries(ridingPaperMap).map(([rid, id]) => {
+  const o = outletById[id];
+  // lean alias: what engine/who.js outletRef reads (name, kind, mastheadStyle, lang, motto), plus the link back
+  return { id: `O-local-${rid}`, name: o.name, kind: 'weekly', lang: o.lang, real: true, slot: 'riding', aliasOf: id, mastheadStyle: o.mastheadStyle, motto: o.motto,
+    slant: o.slant === 'local_weekly' ? 'local_weekly' : 'regional_en', ...(o.end ? { end: o.end } : {}), ...(o.successor ? { successorAlias: o.successor } : {}) };
+});
+const outlets = { ...OUTLETS, ridingPapers: ridingPaperMap, outlets: [...realOutlets, ...aliases] };
 
 // ------------------------------------------------------------------ pollsters (array under `items`; engine/data.js arr())
-const outletName = Object.fromEntries(OUTLETS.outlets.map((o) => [o.id, o.name]));
+const outletName = Object.fromEntries(realOutlets.map((o) => [o.id, o.name]));
 const PARTY_CLIENT = { PC: 'the PC party (private)', LIB: 'the Liberal party (private)', NDP: 'the NDP (private)' };
 const pollsters = {
   conf: 'mixed: real firm names and founding years are tagged per firm; house effects, error and ratings are design',
@@ -180,7 +219,13 @@ W('cards.json', CARDS.map((c) => ({ conf: 'template', ...c })));
 W('storylets.json', { conf: 'design (fictional baggage; DESIGN §3.8, §11.5)', items: STORYLETS, surfacing: SURFACING_FRAMES, storylines: STORYLINES, temptation: TEMPTATION_SCHEMA });
 W('arcs.json', ARCS.map(splitConf));
 W('event-templates.json', EVENT_TEMPLATES.map(splitConf));
-W('outlets.json', outlets);
+// outlets.json: one outlet per line (62 real outlets + the riding aliases), the rest pretty-printed.
+{
+  const { outlets: list, ...rest } = outlets;
+  const head = JSON.stringify({ ...rest, outlets: '__OUTLETS__' }, null, 1);
+  writeRaw('outlets.json', head.replace('"__OUTLETS__"', '[\n' + list.map((o) => '  ' + JSON.stringify(o)).join(',\n') + '\n ]') + '\n');
+  console.log('  outlets.json');
+}
 W('pollsters.json', pollsters);
 W('templates-text.json', TEMPLATES_TEXT);
 W('canned-lines.json', { conf: 'design', archetypeMap: ARCHETYPE_MAP, items: CANNED });
@@ -188,4 +233,4 @@ W('cartoon-captions.json', CARTOON_CAPTIONS);
 W('milestones.json', MILESTONES);
 W('lexicon.json', LEXICON);
 console.log(`archetypes ${archetypes.length} (${archetypes.map((a) => `${a.id}:${a.bp.spent}/${a.bp.budget}`).join(' ')})`);
-console.log(`cards ${CARDS.length}, storylets ${STORYLETS.length}, storylines ${STORYLINES.length}, arcs ${ARCS.length}, templates ${EVENT_TEMPLATES.length}, canned ${CANNED.length}, milestones ${MILESTONES.length}, outlets ${OUTLETS.outlets.length}, pollsters ${pollsters.items.length}`);
+console.log(`cards ${CARDS.length}, storylets ${STORYLETS.length}, storylines ${STORYLINES.length}, arcs ${ARCS.length}, templates ${EVENT_TEMPLATES.length}, canned ${CANNED.length}, milestones ${MILESTONES.length}, outlets ${realOutlets.length} (+${aliases.length} riding aliases), pollsters ${pollsters.items.length}`);

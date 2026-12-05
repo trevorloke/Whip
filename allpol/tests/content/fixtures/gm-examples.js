@@ -11,7 +11,7 @@ const record = {
   fictionalNpcs: Array.from({ length: 10 }, (_, i) => ({ id: `gen_${String(i + 1).padStart(4, '0')}`, name: 'Doreen Tasse', role: 'constituency secretary' })),
 };
 const recent = {
-  weekSummaries: Array.from({ length: 4 }, (_, i) => `wk ${19 - i}: You spent the week in the riding and in committee; the Lift Lock anniversary went well; the whip noticed a missed vote; the Courier quoted you on Petro-Canada. `.repeat(2)),
+  weekSummaries: Array.from({ length: 4 }, (_, i) => `wk ${19 - i}: You spent the week in the riding and in committee; the Lift Lock anniversary went well; the whip noticed a missed vote; the Toronto Sun quoted you on Petro-Canada. `.repeat(2)),
   headlines: Array.from({ length: 8 }, () => 'Clark cabinet split on Petro-Can sale, Tories admit'),
   stateDigest: { sitting: true, gallup: { PC: 33, LIB: 43, NDP: 18, OTH: 6, week: 18 }, issues: ['energy', 'petro_can', 'embassy'], economy: { cpi: 9.2, unemployment: 7.2, prime: 13.0 }, houseBusiness: ['Address in Reply debate'] },
 };
@@ -61,12 +61,12 @@ export const EXAMPLES = {
       npcMoves: Array.from({ length: 12 }, (_, i) => ({ npc_id: `npc_m${i}`, action: 'policy_crusade', target: null, note: 'pushes the Petro-Can sale in cabinet' })),
       gossip: Array.from({ length: 6 }, (_, i) => ({ gossip_id: `G-20-${i}`, about: 'pc_0', angle: 'a Tory backbencher seen lunching with Créditistes at the Parliamentary Restaurant' })),
       inboxSlots: Array.from({ length: 3 }, (_, i) => ({ slot_id: `S-20-${i}`, from_npc_id: 'fic_ontario_deputy_whip', purpose: 'remind the member about Thursday attendance', reply_options: ['R-call', 'R-ignore'] })),
-      commentaryVoices: [{ voice_id: 'V-ledger-ed', outlet: 'The National Ledger', stance: 'Bay Street broadsheet', kind: 'column' }, { voice_id: 'V-openline', outlet: 'Open Line', stance: 'riding callers', kind: 'callin' },
-        { voice_id: 'V-cartoon', outlet: 'The National Ledger', stance: 'editorial cartoon', kind: 'cartoon' }, { voice_id: 'V-courier-col', outlet: 'The Courier', stance: 'populist tabloid', kind: 'column' },
-        { voice_id: 'V-letter-riding', outlet: 'The Peterborough Lantern', stance: 'a reader', kind: 'letter' }, { voice_id: 'V-rival-mp', outlet: 'Hansard', stance: 'an opposition MP', kind: 'mp_statement' }],
+      commentaryVoices: [{ voice_id: 'V-globe-col', outlet: 'The Globe and Mail', stance: 'Bay Street broadsheet', kind: 'column' }, { voice_id: 'V-openline', outlet: 'the morning open-line show, Peterborough AM radio', stance: 'riding callers', kind: 'callin' },
+        { voice_id: 'V-cartoon', outlet: 'The Globe and Mail', stance: 'editorial cartoon', kind: 'cartoon' }, { voice_id: 'V-sun-col', outlet: 'Toronto Sun', stance: 'populist tabloid', kind: 'column' },
+        { voice_id: 'V-letter-riding', outlet: 'The Peterborough Examiner', stance: 'a reader', kind: 'letter' }, { voice_id: 'V-rival-mp', outlet: 'Hansard', stance: 'an opposition MP', kind: 'mp_statement' }],
       cartoon: { scene_id: 'tightrope', cast: [{ npc_id: 'npc_joe_clark', name: 'Joe Clark', label: 'the Government' }], props: { rope: 'the budget' }, topic: 'budget' },
-      outlets: [{ outlet_id: 'O-ledger', kind: 'broadsheet' }, { outlet_id: 'O-nightly', kind: 'tv' }, { outlet_id: 'O-local-ON-061', kind: 'weekly' }, { outlet_id: 'O-courier', kind: 'tabloid' }, { outlet_id: 'O-reveil', kind: 'french_daily' }],
-      playerStory: { picked_up: true, outlet_id: 'O-ledger', headline_hint: 'Peterborough MP rallies churches for boat people', quotable: 'Five neighbours, a spare room and a year of patience can save a family.' },
+      outlets: [{ outlet_id: 'O-globe', kind: 'broadsheet' }, { outlet_id: 'O-national', kind: 'tv' }, { outlet_id: 'O-local-ON-061', kind: 'weekly' }, { outlet_id: 'O-tsun', kind: 'tabloid' }, { outlet_id: 'O-ledevoir', kind: 'french_daily' }],
+      playerStory: { picked_up: true, outlet_id: 'O-globe', headline_hint: 'Peterborough MP rallies churches for boat people', quotable: 'Five neighbours, a spare room and a year of patience can save a family.' },
       newNpcSlots: [{ slot_id: 'N-20-1', role: 'riding weekly reporter', constraints: 'fictional; anglophone; Peterborough' }, { slot_id: 'N-20-2', role: 'union local president', constraints: 'fictional; anglophone; Peterborough' }],
       cards: Array.from({ length: 40 }, (_, i) => shortCard(`npc_c${i}`, 'Flora MacDonald')),
       headlineBand: [5, 8], doorstepHint: 'Gas prices; the post office hours; people liked the fall fair speech.' },

@@ -1,201 +1,22 @@
 {
- "conf": "fictional",
- "outlets": [
-  {
-   "id": "O-ledger",
-   "name": "The National Ledger",
-   "kind": "broadsheet",
-   "lang": "en",
-   "city": "Toronto",
-   "stance": "Bay Street establishment; sceptical of Clark, sceptical of everyone",
-   "mastheadStyle": "broadsheet_classic",
-   "motto": "Without fear, without favour",
-   "reporterId": "fic_murray_fennimore",
-   "price": "25¢",
-   "founded": 1871,
-   "editions": [
-    "METRO",
-    "LATE CITY",
-    "FINAL"
-   ]
-  },
-  {
-   "id": "O-capjournal",
-   "name": "The Capital Journal",
-   "kind": "broadsheet",
-   "lang": "en",
-   "city": "Ottawa",
-   "stance": "the Hill insiders' paper; public-service grievances",
-   "mastheadStyle": "broadsheet_modern",
-   "motto": "Ottawa's own since 1885",
-   "reporterId": "fic_phil_garneau",
-   "gossipColumn": "Gallery Gossip",
-   "price": "20¢"
-  },
-  {
-   "id": "O-courier",
-   "name": "The Courier",
-   "kind": "tabloid",
-   "lang": "en",
-   "city": "Toronto",
-   "stance": "populist, punchy, suspicious of Ottawa",
-   "mastheadStyle": "tabloid",
-   "motto": "Tells it like it is",
-   "reporterId": "fic_anne_marie_kostecki",
-   "columnistId": "fic_rusty_banfield",
-   "price": "20¢"
-  },
-  {
-   "id": "O-reveil",
-   "name": "La Boussole",
-   "kind": "french_daily",
-   "lang": "fr",
-   "city": "Montréal",
-   "stance": "nationalist-curious elite daily",
-   "mastheadStyle": "french_daily",
-   "motto": "Tenir le cap",
-   "reporterId": "fic_claudette_vachon",
-   "price": "25¢"
-  },
-  {
-   "id": "O-tapageur",
-   "name": "Le Tapageur",
-   "kind": "tabloid",
-   "lang": "fr",
-   "city": "Montréal",
-   "stance": "popular French tabloid; scandal, sport, the limousines",
-   "mastheadStyle": "tabloid",
-   "motto": "Le monde tel qu'il est",
-   "reporterId": "fic_gilles_thibodeau",
-   "price": "20¢"
-  },
-  {
-   "id": "O-chinook",
-   "name": "The Chinook Dispatch",
-   "kind": "broadsheet",
-   "lang": "en",
-   "city": "Calgary",
-   "stance": "Western, oilpatch, free enterprise; Ottawa is far away",
-   "mastheadStyle": "broadsheet_modern",
-   "motto": "West of the Fifth Meridian",
-   "reporterId": "fic_ray_dubchak",
-   "price": "20¢"
-  },
-  {
-   "id": "O-beacon",
-   "name": "The Harbour Beacon",
-   "kind": "broadsheet",
-   "lang": "en",
-   "city": "Halifax",
-   "stance": "Maritime, Tory-leaning, fisheries and patronage",
-   "mastheadStyle": "broadsheet_classic",
-   "motto": "A light on the shore",
-   "reporterId": "fic_sandy_macrury",
-   "price": "20¢"
-  },
-  {
-   "id": "O-northam",
-   "name": "Northam News Service",
-   "kind": "wire",
-   "lang": "en",
-   "city": "Winnipeg",
-   "stance": "Western chain wire",
-   "mastheadStyle": "wire_telex",
-   "motto": "From the West, for the West",
-   "reporterId": "fic_ray_dubchak"
-  },
-  {
-   "id": "O-cws",
-   "name": "Canadian Wire Service",
-   "kind": "wire",
-   "lang": "en",
-   "city": "Ottawa",
-   "stance": "neutral national wire",
-   "mastheadStyle": "wire_telex",
-   "motto": "First, fast, fair",
-   "reporterId": "fic_doug_inkster"
-  },
-  {
-   "id": "O-atlanticwire",
-   "name": "Atlantic Wire",
-   "kind": "wire",
-   "lang": "en",
-   "city": "Halifax",
-   "stance": "the Atlantic angle on everything",
-   "mastheadStyle": "wire_telex",
-   "motto": "Down home, up to date",
-   "reporterId": "fic_sandy_macrury"
-  },
-  {
-   "id": "O-labourvoice",
-   "name": "The Shop Floor",
-   "kind": "union_weekly",
-   "lang": "en",
-   "city": "Hamilton",
-   "stance": "labour; plant closures and strikes",
-   "mastheadStyle": "union_weekly",
-   "motto": "Solidarity, from the shop floor up",
-   "reporterId": "fic_ted_wozniak",
-   "price": "10¢"
-  },
-  {
-   "id": "O-monthly",
-   "name": "The Dominion Monthly",
-   "kind": "monthly",
-   "lang": "en",
-   "city": "Toronto",
-   "stance": "long profiles for long winters",
-   "mastheadStyle": "monthly_magazine",
-   "motto": "The country, at length",
-   "reporterId": "fic_dorothy_ames",
-   "price": "$1.25"
-  },
-  {
-   "id": "O-nightly",
-   "name": "DBC Television",
-   "kind": "tv",
-   "lang": "en",
-   "city": "Ottawa",
-   "stance": "the public broadcaster's national news",
-   "mastheadStyle": "tv_bulletin",
-   "motto": "The Nightly",
-   "show": "The Nightly",
-   "network": "DBC",
-   "networkName": "Dominion Broadcasting Corporation",
-   "anchorNpcId": "fic_gordon_rennick",
-   "reporterId": "fic_bev_tolliver",
-   "airs": "10:00 p.m."
-  },
-  {
-   "id": "O-tctv",
-   "name": "TransCanada Television",
-   "kind": "tv",
-   "lang": "en",
-   "city": "Toronto",
-   "stance": "private network; panels and personalities",
-   "mastheadStyle": "tv_bulletin",
-   "motto": "Sunday Panorama",
-   "show": "Sunday Panorama",
-   "network": "TCTV",
-   "anchorNpcId": "fic_hal_pruett",
-   "airs": "Sunday 11:30 a.m."
-  }
- ],
+ "conf": "real outlets (owner rule 27): names, places, owners and dates per media-1979 research tags; leanings, reach, slants and beats are design values; every story, byline and broadcast in the game is invented fiction",
+ "realNote": "Real newspapers, magazines, networks, shows and the wire appear by name with their period leaning. Their headlines, stories, columns and broadcasts in AllPol are invented; bylines, anchors and hosts are invented people; mastheads are original drawings, not the real nameplates.",
  "localPatterns": {
-  "weekly": "The {town} Lantern",
-  "hebdo": "Le Fanal de {town}",
+  "weekly": "The {town} community paper",
+  "hebdo": "Le journal communautaire de {town}",
   "mastheadStyle": "weekly_local",
   "hebdoStyle": "hebdo_local",
-  "motto": "Your town, your news",
-  "mottoFr": "Votre ville, vos nouvelles",
+  "motto": "Local news",
+  "mottoFr": "Nouvelles locales",
   "price": "15¢",
   "publishes": "Thursday",
-  "conf": "fictional pattern; never a real local paper"
+  "conf": "generic description used only where no real paper is mapped (ridingPapers)"
  },
  "radioPattern": {
-  "name": "Radio {town} {freq}",
-  "show": "Open Line",
-  "showFr": "Ligne ouverte",
+  "name": "{town} AM radio",
+  "show": "the morning open-line show",
+  "showTitle": "Morning open line",
+  "showFr": "la ligne ouverte du matin",
   "mastheadStyle": "radio_open_line",
   "freqs": [
    "580",
@@ -210,7 +31,7 @@
    "1490"
   ],
   "airs": "weekdays 9 to 11 a.m.",
-  "conf": "fictional (no call letters, so no clash with real 1979 call signs)"
+  "conf": "generic local open-line show (no verified 1979 show for these markets; no call letters, so no clash with real call signs)"
  },
  "pollster": {
   "id": "O-fairweather",
@@ -218,81 +39,790 @@
   "fullName": "The Fairweather Survey of Canadian Opinion",
   "directorNpcId": "fic_lise_bergeron_haddad",
   "footnote": "The Fairweather Survey is fictional. Simulated polls; see Help.",
-  "conf": "fictional (DESIGN §12.7: rendered poll boxes carry a fictional pollster's name)"
+  "conf": "fictional (shown only when settings.realPollsters is off)"
  },
  "tv": {
-  "outletId": "O-nightly",
-  "show": "The Nightly",
-  "network": "DBC"
+  "outletId": "O-national",
+  "show": "The National",
+  "network": "CBC"
+ },
+ "radio": {
+  "outletIds": [
+   "O-aih",
+   "O-morningside",
+   "O-thehouse"
+  ],
+  "note": "national CBC Radio shows: invented interviewers; the real hosts are never voiced"
  },
  "gossipColumn": {
   "name": "Gallery Gossip",
-  "outletId": "O-capjournal",
+  "outletId": "O-ojournal",
+  "after": {
+   "date": "1980-08-27",
+   "outletId": "O-ocitizen"
+  },
   "columnistId": "fic_phil_garneau",
   "itemsPerWeek": [
    3,
    6
   ],
-  "conf": "fictional (DESIGN §12.8)"
+  "conf": "invented column under an invented byline (DESIGN §12.8); moves to the Citizen when the Journal closes"
  },
  "cartoonist": {
   "npcId": "fic_kip_lafferty",
   "signature": "by \"Kip\"",
-  "outletId": "O-ledger"
+  "outletId": "O-globe",
+  "conf": "invented cartoonist in AllPol's own style; never imitates a real cartoonist"
  },
+ "quickStartPapers": {
+  "Peterborough": "O-ptbo",
+  "Calgary South": "O-calherald",
+  "South Shore": "O-bulletin"
+ },
+ "leadTopics": {
+  "byAnchorDomain": {
+   "government": "house",
+   "parliament": "house",
+   "ceremony": "house",
+   "death": "house",
+   "byelection": "house",
+   "leadership": "house",
+   "confidence": "house",
+   "election": "house",
+   "budget": "economy",
+   "immigration": "social",
+   "provincial": "local",
+   "disaster": "local",
+   "external": "world",
+   "quebec": "unity"
+  },
+  "byIssue": {
+   "embassy": "world",
+   "boat_people": "social",
+   "petro_can": "energy",
+   "mortgage_deductibility": "economy",
+   "oil_pricing": "energy",
+   "gas_tax": "energy",
+   "referendum": "unity",
+   "inflation_rates": "economy",
+   "freedom_of_information": "house",
+   "unemployment": "economy",
+   "fisheries": "atlantic",
+   "west_alienation": "west"
+  },
+  "conf": "design"
+ },
+ "leadAngles": {
+  "establishment": {
+   "house": [
+    "Minority arithmetic hangs over the Commons",
+    "Clark government tests its margin again",
+    "Ottawa counts heads before the next vote",
+    "{title}: the Commons weighs the cost"
+   ],
+   "economy": [
+    "Rates climb; Bay Street wants a plan",
+    "Dollar slips as Ottawa ponders restraint",
+    "Deficit fears shadow the budget talk",
+    "{title}: markets watch Ottawa"
+   ],
+   "energy": [
+    "Oil price talks stall between Ottawa and Edmonton",
+    "Petro-Canada's future divides the cabinet",
+    "Energy bill looms for consumers and provinces"
+   ],
+   "unity": [
+    "Referendum question sharpens the federal debate",
+    "Ottawa weighs its answer to Quebec"
+   ],
+   "world": [
+    "Canada recalibrates abroad",
+    "{title}: Ottawa's careful response"
+   ],
+   "social": [
+    "Sponsorship drive outpaces Ottawa's quota",
+    "Pension costs set to climb"
+   ],
+   "west": [
+    "Western grievances test the national consensus"
+   ],
+   "atlantic": [
+    "Fisheries policy under review in Ottawa"
+   ],
+   "generic": [
+    "Parliament braces for a difficult season",
+    "Cabinet weighs its options"
+   ]
+  },
+  "liberal_progressive": {
+   "house": [
+    "Can this government last the winter?",
+    "Minority Tories gamble with your money",
+    "{title}: who pays?"
+   ],
+   "economy": [
+    "Young families squeezed as rates soar",
+    "Mortgage relief: promise or mirage?",
+    "Jobless lines grow while Ottawa argues",
+    "Your grocery bill, explained"
+   ],
+   "energy": [
+    "Gas hike would hit Ontario hardest",
+    "Keep Petro-Canada Canadian, critics say",
+    "Who wins if Petro-Can is sold?"
+   ],
+   "unity": [
+    "Quebec and the rest of us: time to talk",
+    "One country, two conversations"
+   ],
+   "social": [
+    "Churches open their doors to refugee families",
+    "Seniors wait as pension cheques lag",
+    "The families behind the boat-people headlines"
+   ],
+   "world": [
+    "Embassy promise costs Canadian jobs",
+    "{title}: what it means here"
+   ],
+   "west": [
+    "West feels shut out, and says so"
+   ],
+   "atlantic": [
+    "Outports wait on Ottawa's fish plan"
+   ],
+   "generic": [
+    "Ontario asks: who is minding the store?",
+    "A capital at odds with its voters"
+   ]
+  },
+  "populist_right": {
+   "house": [
+    "GRITS PLOT, TORIES SWEAT",
+    "SIX CRÉDITISTES HOLD THE COUNTRY HOSTAGE",
+    "CLARK'S KNIFE-EDGE"
+   ],
+   "economy": [
+    "RATES SOAR AGAIN!",
+    "TAXMAN COMETH",
+    "YOUR DOLLAR SHRINKS",
+    "MORTGAGE PAIN: WHERE'S THE RELIEF?"
+   ],
+   "energy": [
+    "18 CENTS MORE AT THE PUMP?",
+    "SELL PETRO-CAN!",
+    "GAS GOUGE"
+   ],
+   "unity": [
+    "RENÉ'S RIDDLE",
+    "QUEBEC QUESTION: SAY NO"
+   ],
+   "social": [
+    "WHO'S PAYING FOR IT?",
+    "PENSION CHEQUES LATE AGAIN"
+   ],
+   "world": [
+    "EMBASSY FLIP-FLOP",
+    "HOSTAGE CRISIS: OUR PEOPLE SAFE?"
+   ],
+   "west": [
+    "THE WEST WANTS IN"
+   ],
+   "atlantic": [
+    "WHARF WAR"
+   ],
+   "generic": [
+    "OTTAWA AT IT AGAIN",
+    "MPs' PERKS UNDER FIRE",
+    "HILL CIRCUS"
+   ]
+  },
+  "capital": {
+   "house": [
+    "Hill braced for a long night of votes",
+    "House leaders haggle over the order paper",
+    "Whips count noses as members drift home",
+    "{title}: a Hill-eye view"
+   ],
+   "economy": [
+    "Restraint talk unsettles the public service",
+    "Treasury Board eyes the payroll"
+   ],
+   "social": [
+    "Capital charities stretched by sponsorship rush"
+   ],
+   "unity": [
+    "Bilingual service on the line in Ottawa-Hull"
+   ],
+   "local": [
+    "Hull and Ottawa square off over federal jobs",
+    "Transit, bridges and the federal purse"
+   ],
+   "generic": [
+    "Public servants wait on the new government",
+    "Parliament Hill, week in review"
+   ]
+  },
+  "anglo_quebec": {
+   "unity": [
+    "Anglophones watch the referendum clock",
+    "Business wary as the question nears",
+    "{title}: Montreal reacts"
+   ],
+   "economy": [
+    "Head offices weigh their next move",
+    "Montreal jobs, Ottawa promises"
+   ],
+   "house": [
+    "Quebec Tories count on a thin bench"
+   ],
+   "local": [
+    "West Island worries, downtown shrugs"
+   ],
+   "generic": [
+    "Montreal watches Ottawa, and Quebec City"
+   ]
+  },
+  "atlantic": {
+   "atlantic": [
+    "Fish quotas: Ottawa promises, plants wait",
+    "Who got the wharf?",
+    "DREE money: where did it go?",
+    "Offshore oil: whose is it?"
+   ],
+   "economy": [
+    "Maritime jobless rate highest in the land",
+    "Freight rates squeeze island shippers"
+   ],
+   "house": [
+    "Maritime members hold the balance",
+    "{title}: what it means down home"
+   ],
+   "energy": [
+    "Fuel bills climb as winter nears"
+   ],
+   "local": [
+    "Harbour town waits on federal word"
+   ],
+   "generic": [
+    "Down home, Ottawa looks far away"
+   ]
+  },
+  "western": {
+   "energy": [
+    "World price or bust, oilpatch tells Ottawa",
+    "Ottawa eyes Alberta's oil money",
+    "Pricing talks: Alberta holds firm",
+    "Petro-Can sale cheered in the oilpatch"
+   ],
+   "west": [
+    "West wants in, not out",
+    "Freight rates and the Crow: farmers fume",
+    "Calgary to Ottawa: listen"
+   ],
+   "economy": [
+    "Boomtown rents soar as the province grows",
+    "Interest rates bite the builders"
+   ],
+   "house": [
+    "Western Tories carry the government's weight",
+    "{title}: the view from the foothills"
+   ],
+   "local": [
+    "City growth outpaces its roads"
+   ],
+   "generic": [
+    "Ottawa is a long way from here"
+   ]
+  },
+  "prairie": {
+   "west": [
+    "Grain cars short again",
+    "The Crow rate: hands off, farmers say",
+    "Prairie members want a seat at the table"
+   ],
+   "economy": [
+    "Farm costs up, wheat prices flat",
+    "Rates squeeze the family farm"
+   ],
+   "energy": [
+    "Potash, oil and Ottawa's share"
+   ],
+   "house": [
+    "{title}: what the Prairies make of it"
+   ],
+   "local": [
+    "Main Street waits on the harvest"
+   ],
+   "generic": [
+    "From the Prairies, a wary eye on Ottawa"
+   ]
+  },
+  "pacific": {
+   "west": [
+    "B.C. wants its voice heard in Ottawa",
+    "Coast to Ottawa: we are not a branch plant"
+   ],
+   "economy": [
+    "Housing costs soar on the coast",
+    "Lumber mills watch the dollar"
+   ],
+   "local": [
+    "Ferry fares, fish and federal money"
+   ],
+   "house": [
+    "{title}: a Pacific view"
+   ],
+   "generic": [
+    "Ottawa is three time zones away"
+   ]
+  },
+  "regional_en": {
+   "local": [
+    "Plant workers wait for word",
+    "Council wants federal help for the bridge",
+    "Main Street merchants feel the pinch",
+    "Hospital board writes Ottawa again"
+   ],
+   "player": [
+    "Our MP in Ottawa: the first months",
+    "Local member speaks up in the Commons",
+    "MP back in the riding, hears from voters"
+   ],
+   "economy": [
+    "Rates hit local home builders",
+    "Layoff notices at the plant gate"
+   ],
+   "house": [
+    "What the minority means for us",
+    "{title}: our member's vote"
+   ],
+   "social": [
+    "Churches sponsor refugee families"
+   ],
+   "energy": [
+    "Heating bills climb as winter nears"
+   ],
+   "generic": [
+    "City council and Ottawa trade letters"
+   ]
+  },
+  "local_weekly": {
+   "local": [
+    "Fall fair draws record crowd",
+    "Legion honours its veterans",
+    "Wharf repairs: still waiting",
+    "Council wants federal help for the road"
+   ],
+   "player": [
+    "Our member home for the weekend",
+    "MP's office swamped with cases",
+    "Member hears from the fishermen"
+   ],
+   "atlantic": [
+    "Lobster season opens with worry over prices",
+    "Plant workers wait on quotas"
+   ],
+   "generic": [
+    "A busy week in the county"
+   ]
+  },
+  "nationalist_fr": {
+   "unity": [
+    "La question référendaire se précise",
+    "Ottawa et le Québec : le dialogue de sourds",
+    "Souveraineté-association : le débat s'engage",
+    "{title} : la réponse du Québec"
+   ],
+   "house": [
+    "Le gouvernement minoritaire sur la corde raide",
+    "Les créditistes, arbitres d'un Parlement fragile"
+   ],
+   "economy": [
+    "Les taux d'intérêt freinent le Québec",
+    "Le chômage, angle mort d'Ottawa"
+   ],
+   "social": [
+    "L'accueil des réfugiés, une affaire de cœur"
+   ],
+   "world": [
+    "Politique étrangère : Ottawa hésite"
+   ],
+   "generic": [
+    "Ottawa cherche sa voix au Québec"
+   ]
+  },
+  "federalist_fr": {
+   "unity": [
+    "Le Non s'organise",
+    "Le fédéralisme renouvelé, version Ottawa",
+    "{title} : ce qu'en pensent les Québécois"
+   ],
+   "economy": [
+    "L'essence va coûter plus cher",
+    "Hypothèques : le crédit promis tarde",
+    "Le dollar glisse encore"
+   ],
+   "house": [
+    "Ottawa compte ses votes",
+    "Les créditistes font monter les enchères"
+   ],
+   "local": [
+    "La région réclame sa part",
+    "Les maires écrivent à Ottawa"
+   ],
+   "social": [
+    "Les familles réfugiées arrivent en région"
+   ],
+   "generic": [
+    "Une semaine chargée sur la colline"
+   ]
+  },
+  "populist_fr": {
+   "economy": [
+    "L'ESSENCE MONTE ENCORE!",
+    "LES TAUX FONT MAL",
+    "VOTRE PAIE FOND"
+   ],
+   "unity": [
+    "LE GRAND DÉBAT",
+    "OUI OU NON?"
+   ],
+   "house": [
+    "LES CRÉDITISTES TIENNENT LE PAYS",
+    "OTTAWA EN CRISE"
+   ],
+   "local": [
+    "MONTRÉAL ATTEND TOUJOURS"
+   ],
+   "social": [
+    "PENSIONS : ENCORE EN RETARD"
+   ],
+   "generic": [
+    "LES GROS CHARS DES MINISTRES",
+    "OTTAWA, ÇA COÛTE CHER"
+   ]
+  },
+  "acadian": {
+   "atlantic": [
+    "Les pêcheurs acadiens attendent Ottawa",
+    "Quotas : la Péninsule s'inquiète"
+   ],
+   "unity": [
+    "L'Acadie regarde le référendum"
+   ],
+   "local": [
+    "Le Nord-Est réclame des emplois"
+   ],
+   "generic": [
+    "L'Acadie et Ottawa"
+   ]
+  },
+  "wire": {
+   "house": [
+    "Commons votes tonight on opposition motion",
+    "Government survives another division",
+    "{title}"
+   ],
+   "economy": [
+    "Bank rate rises; dollar falls",
+    "Inflation edges up, Statistics Canada says"
+   ],
+   "world": [
+    "{title}",
+    "External Affairs monitors situation"
+   ],
+   "energy": [
+    "Federal-provincial oil talks resume"
+   ],
+   "generic": [
+    "OTTAWA (CP): Parliament sits late"
+   ]
+  },
+  "broadcast_en": {
+   "house": [
+    "The minority government faces another test tonight",
+    "{title}"
+   ],
+   "economy": [
+    "Interest rates climb again"
+   ],
+   "world": [
+    "{title}"
+   ],
+   "generic": [
+    "A long day on Parliament Hill"
+   ]
+  },
+  "broadcast_fr": {
+   "unity": [
+    "Le référendum au cœur des débats"
+   ],
+   "house": [
+    "Ottawa : la minorité tient bon"
+   ],
+   "generic": [
+    "Sur la colline parlementaire ce soir"
+   ]
+  },
+  "magazine": {
+   "house": [
+    "Inside the minority: how long can it last?",
+    "The new boys of Ottawa"
+   ],
+   "unity": [
+    "Quebec: the year of decision"
+   ],
+   "economy": [
+    "The squeeze: why everything costs more"
+   ],
+   "energy": [
+    "The oil war nobody wants"
+   ],
+   "generic": [
+    "Ottawa's season of uncertainty"
+   ]
+  }
+ },
+ "mediaCalendar": [
+  {
+   "date": "1979-09-25",
+   "topic": "closure",
+   "outletIds": [
+    "O-mtlstar"
+   ],
+   "title": "The Montreal Star ceases publication; anglophone Montreal is down to one daily",
+   "confidence": "verified",
+   "sources": [
+    "The Montreal Star",
+    "Royal Commission on Newspapers"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1979-09-25-mediaEvent-001"
+  },
+  {
+   "date": "1980-01",
+   "topic": "ownership",
+   "outletIds": [
+    "O-globe",
+    "O-wfp",
+    "O-ojournal",
+    "O-victoria",
+    "O-albertan",
+    "O-lethherald"
+   ],
+   "title": "Thomson Newspapers buys FP Publications",
+   "confidence": "verified",
+   "sources": [
+    "Royal Commission on Newspapers",
+    "Thomson Corporation",
+    "The Globe and Mail"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1980-01-mediaEvent-002"
+  },
+  {
+   "date": "1980-07-31",
+   "topic": "ownership",
+   "outletIds": [
+    "O-albertan",
+    "O-calsun"
+   ],
+   "title": "The Sun group buys The Albertan; it is relaunched days later as the Calgary Sun",
+   "confidence": "verified",
+   "sources": [
+    "Sun Media",
+    "Calgary Sun"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1980-07-31-mediaEvent-003"
+  },
+  {
+   "date": "1980-08-27",
+   "topic": "closure",
+   "outletIds": [
+    "O-ojournal",
+    "O-wtrib"
+   ],
+   "title": "Same-day closures: the Ottawa Journal and the Winnipeg Tribune cease publication",
+   "confidence": "verified",
+   "sources": [
+    "Ottawa Journal",
+    "The Winnipeg Tribune",
+    "Royal Commission on Newspapers"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1980-08-27-mediaEvent-004"
+  },
+  {
+   "date": "1980-09-02",
+   "topic": "merger",
+   "outletIds": [
+    "O-victoria"
+   ],
+   "title": "The Victoria Daily Times and the Daily Colonist merge as the Times Colonist",
+   "confidence": "single-source",
+   "sources": [
+    "Times Colonist"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1980-09-02-mediaEvent-005"
+  },
+  {
+   "date": "1980-09-03",
+   "topic": "inquiry",
+   "outletIds": [],
+   "title": "The Royal Commission on Newspapers (the Kent Commission) is appointed",
+   "confidence": "verified",
+   "sources": [
+    "Royal Commission on Newspapers"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1980-09-03-mediaEvent-006"
+  },
+  {
+   "date": "1980-11-05",
+   "topic": "launch",
+   "outletIds": [
+    "O-wsun"
+   ],
+   "title": "The Winnipeg Sun publishes its first edition",
+   "confidence": "single-source",
+   "sources": [
+    "Winnipeg Sun"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1980-11-05-mediaEvent-007"
+  },
+  {
+   "date": "1982-01-11",
+   "topic": "schedule",
+   "outletIds": [
+    "O-national"
+   ],
+   "title": "CBC moves The National to 10 p.m., followed by The Journal",
+   "confidence": "verified",
+   "sources": [
+    "The Journal (Canadian TV program)",
+    "The National (TV program)"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1982-01-11-mediaEvent-008"
+  },
+  {
+   "date": "1982-09-27",
+   "topic": "closure",
+   "outletIds": [
+    "O-evangeline"
+   ],
+   "title": "L'Évangéline ceases publication; Acadian New Brunswick loses its daily",
+   "confidence": "verified",
+   "sources": [
+    "L'Évangéline"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1982-09-27-mediaEvent-009"
+  },
+  {
+   "date": "1983-01-03",
+   "topic": "merger",
+   "outletIds": [
+    "O-timestrans"
+   ],
+   "title": "The Moncton Times and Transcript merge",
+   "confidence": "single-source",
+   "sources": [
+    "Times & Transcript"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1983-01-03-mediaEvent-010"
+  },
+  {
+   "date": "1984-06-06",
+   "topic": "launch",
+   "outletIds": [
+    "O-acadienouvelle"
+   ],
+   "title": "L'Acadie Nouvelle begins publishing in Caraquet",
+   "confidence": "single-source",
+   "sources": [
+    "fr: L'Acadie Nouvelle"
+   ],
+   "type": "mediaEvent",
+   "scope": "national",
+   "id": "1984-06-06-mediaEvent-011"
+  }
+ ],
  "voices": [
   {
-   "voice_id": "V-ledger-ed",
-   "outlet": "O-ledger",
+   "voice_id": "V-globe-col",
+   "outlet": "O-globe",
    "stance": "Bay Street broadsheet: fiscal prudence, national unity, faint disdain",
    "kind": "column",
    "register": "dry, establishment, epigrammatic",
    "bylineNpcId": "fic_murray_fennimore"
   },
   {
-   "voice_id": "V-courier-col",
-   "outlet": "O-courier",
-   "stance": "populist tabloid: gas prices, mortgages, \"the little guy\"",
+   "voice_id": "V-sun-col",
+   "outlet": "O-tsun",
+   "stance": "populist tabloid: gas prices, mortgages, taxes, \"the little guy\"",
    "kind": "column",
    "register": "punchy, short sentences, nicknames",
    "bylineNpcId": "fic_rusty_banfield"
   },
   {
-   "voice_id": "V-reveil-ed",
-   "outlet": "O-reveil",
-   "stance": "Quebec nationalist-curious: the referendum, the constitution, Ottawa's blind spots",
+   "voice_id": "V-star-col",
+   "outlet": "O-star",
+   "stance": "Liberal-leaning crusader: families, refugees, jobs, Canadian ownership",
+   "kind": "column",
+   "register": "warm, indignant, specific",
+   "bylineNpcId": "fic_anne_marie_kostecki"
+  },
+  {
+   "voice_id": "V-devoir-ed",
+   "outlet": "O-ledevoir",
+   "stance": "Quebec nationalist intellectual: the referendum, the constitution, Ottawa's blind spots",
    "kind": "column",
    "register": "elegant, sceptical, in French",
    "bylineNpcId": "fic_claudette_vachon",
    "lang": "fr"
   },
   {
-   "voice_id": "V-chinook-col",
-   "outlet": "O-chinook",
+   "voice_id": "V-herald-col",
+   "outlet": "O-calherald",
    "stance": "Western: the world price, the Crow, Ottawa's indifference",
    "kind": "column",
    "register": "plain-spoken, aggrieved, funny",
    "bylineNpcId": "fic_ray_dubchak"
   },
   {
-   "voice_id": "V-beacon-col",
-   "outlet": "O-beacon",
+   "voice_id": "V-chronicle-col",
+   "outlet": "O-chronicle",
    "stance": "Maritime: fish, DREE, who got the wharf",
    "kind": "column",
    "register": "wry, local, long memory",
    "bylineNpcId": "fic_sandy_macrury"
   },
   {
-   "voice_id": "V-shopfloor",
-   "outlet": "O-labourvoice",
-   "stance": "labour: plant closures, interest rates, the boss's friends",
+   "voice_id": "V-spec-labour",
+   "outlet": "O-hamspec",
+   "stance": "the labour beat: plant closures, interest rates, the boss's friends",
    "kind": "column",
    "register": "angry, specific, union hall",
    "bylineNpcId": "fic_ted_wozniak"
   },
   {
-   "voice_id": "V-monthly",
-   "outlet": "O-monthly",
+   "voice_id": "V-satnight",
+   "outlet": "O-satnight",
    "stance": "the long view: character and the country",
    "kind": "column",
    "register": "literary, patient",
@@ -308,13 +838,13 @@
   {
    "voice_id": "V-openline",
    "outlet": "radio",
-   "stance": "riding callers on the AM Open Line",
+   "stance": "riding callers on the local AM open-line show",
    "kind": "callin",
    "register": "plain, local, sometimes cranky"
   },
   {
    "voice_id": "V-cartoon",
-   "outlet": "O-ledger",
+   "outlet": "O-globe",
    "stance": "the editorial cartoon caption",
    "kind": "cartoon",
    "register": "satire dial; political metaphor only",
@@ -327,5 +857,629 @@
    "kind": "mp_statement",
    "register": "partisan, parliamentary"
   }
+ ],
+ "ridingPapers": {
+  "AB-001": "O-edjournal",
+  "AB-002": "O-calherald",
+  "AB-003": "O-calherald",
+  "AB-004": "O-calherald",
+  "AB-005": "O-calherald",
+  "AB-006": "O-calherald",
+  "AB-007": "O-calherald",
+  "AB-008": "O-calherald",
+  "AB-009": "O-edjournal",
+  "AB-010": "O-edjournal",
+  "AB-011": "O-edjournal",
+  "AB-012": "O-edjournal",
+  "AB-013": "O-edjournal",
+  "AB-014": "O-lethherald",
+  "AB-015": "O-lethherald",
+  "AB-016": "O-edjournal",
+  "AB-017": "O-edjournal",
+  "AB-018": "O-calherald",
+  "AB-019": "O-edjournal",
+  "AB-020": "O-edjournal",
+  "AB-021": "O-edjournal",
+  "BC-001": "O-vsun",
+  "BC-002": "O-vsun",
+  "BC-003": "O-vsun",
+  "BC-004": "O-victoria",
+  "BC-005": "O-victoria",
+  "BC-006": "O-victoria",
+  "BC-007": "O-vsun",
+  "BC-008": "O-vsun",
+  "BC-009": "O-vsun",
+  "BC-010": "O-vsun",
+  "BC-011": "O-vsun",
+  "BC-012": "O-vsun",
+  "BC-013": "O-victoria",
+  "BC-014": "O-vsun",
+  "BC-015": "O-vsun",
+  "BC-016": "O-vsun",
+  "BC-017": "O-vsun",
+  "BC-018": "O-vsun",
+  "BC-019": "O-vsun",
+  "BC-020": "O-vsun",
+  "BC-021": "O-vsun",
+  "BC-022": "O-vsun",
+  "BC-023": "O-vsun",
+  "BC-024": "O-vsun",
+  "BC-025": "O-vsun",
+  "BC-026": "O-vsun",
+  "BC-027": "O-vsun",
+  "BC-028": "O-victoria",
+  "MB-001": "O-wfp",
+  "MB-002": "O-wfp",
+  "MB-003": "O-wfp",
+  "MB-004": "O-wfp",
+  "MB-005": "O-wfp",
+  "MB-006": "O-wfp",
+  "MB-007": "O-wfp",
+  "MB-008": "O-wfp",
+  "MB-009": "O-wfp",
+  "MB-010": "O-wfp",
+  "MB-011": "O-wfp",
+  "MB-012": "O-wfp",
+  "MB-013": "O-wfp",
+  "MB-014": "O-wfp",
+  "NB-001": "O-telegraphj",
+  "NB-002": "O-telegraphj",
+  "NB-003": "O-evangeline",
+  "NB-004": "O-evangeline",
+  "NB-005": "O-timestrans",
+  "NB-006": "O-telegraphj",
+  "NB-007": "O-evangeline",
+  "NB-008": "O-telegraphj",
+  "NB-009": "O-timestrans",
+  "NB-010": "O-telegraphj",
+  "NL-001": "O-telegram",
+  "NL-002": "O-telegram",
+  "NL-003": "O-telegram",
+  "NL-004": "O-telegram",
+  "NL-005": "O-telegram",
+  "NL-006": "O-telegram",
+  "NL-007": "O-telegram",
+  "NS-001": "O-chronicle",
+  "NS-002": "O-capebreton",
+  "NS-003": "O-capebreton",
+  "NS-004": "O-capebreton",
+  "NS-005": "O-chronicle",
+  "NS-006": "O-chronicle",
+  "NS-007": "O-chronicle",
+  "NS-008": "O-chronicle",
+  "NS-009": "O-chronicle",
+  "NS-010": "O-bulletin",
+  "NS-011": "O-chronicle",
+  "ON-001": "O-saultstar",
+  "ON-002": "O-star",
+  "ON-003": "O-star",
+  "ON-004": "O-star",
+  "ON-005": "O-star",
+  "ON-006": "O-star",
+  "ON-007": "O-hamspec",
+  "ON-008": "O-star",
+  "ON-009": "O-star",
+  "ON-010": "O-star",
+  "ON-011": "O-star",
+  "ON-012": "O-star",
+  "ON-013": "O-star",
+  "ON-014": "O-star",
+  "ON-015": "O-lfp",
+  "ON-016": "O-star",
+  "ON-017": "O-windsor",
+  "ON-018": "O-windsor",
+  "ON-019": "O-star",
+  "ON-020": "O-star",
+  "ON-021": "O-star",
+  "ON-022": "O-ledroit",
+  "ON-023": "O-star",
+  "ON-024": "O-star",
+  "ON-025": "O-star",
+  "ON-026": "O-star",
+  "ON-027": "O-hamspec",
+  "ON-028": "O-hamspec",
+  "ON-029": "O-hamspec",
+  "ON-030": "O-hamspec",
+  "ON-031": "O-whig",
+  "ON-032": "O-lfp",
+  "ON-033": "O-star",
+  "ON-034": "O-windsor",
+  "ON-035": "O-whig",
+  "ON-036": "O-star",
+  "ON-037": "O-lfp",
+  "ON-038": "O-ocitizen",
+  "ON-039": "O-whig",
+  "ON-040": "O-star",
+  "ON-041": "O-lfp",
+  "ON-042": "O-lfp",
+  "ON-043": "O-lfp",
+  "ON-044": "O-star",
+  "ON-045": "O-star",
+  "ON-046": "O-ocitizen",
+  "ON-047": "O-star",
+  "ON-048": "O-sudbury",
+  "ON-049": "O-star",
+  "ON-050": "O-star",
+  "ON-051": "O-star",
+  "ON-052": "O-star",
+  "ON-053": "O-ocitizen",
+  "ON-054": "O-ocitizen",
+  "ON-055": "O-ledroit",
+  "ON-056": "O-ocitizen",
+  "ON-057": "O-lfp",
+  "ON-058": "O-star",
+  "ON-059": "O-star",
+  "ON-060": "O-lfp",
+  "ON-061": "O-ptbo",
+  "ON-062": "O-whig",
+  "ON-063": "O-star",
+  "ON-064": "O-star",
+  "ON-065": "O-star",
+  "ON-066": "O-saultstar",
+  "ON-067": "O-star",
+  "ON-068": "O-star",
+  "ON-069": "O-star",
+  "ON-070": "O-star",
+  "ON-071": "O-star",
+  "ON-072": "O-star",
+  "ON-073": "O-star",
+  "ON-074": "O-star",
+  "ON-075": "O-star",
+  "ON-076": "O-sudbury",
+  "ON-077": "O-star",
+  "ON-078": "O-star",
+  "ON-079": "O-star",
+  "ON-080": "O-star",
+  "ON-081": "O-star",
+  "ON-082": "O-star",
+  "ON-083": "O-star",
+  "ON-084": "O-star",
+  "ON-085": "O-star",
+  "ON-086": "O-star",
+  "ON-087": "O-windsor",
+  "ON-088": "O-windsor",
+  "ON-089": "O-star",
+  "ON-090": "O-star",
+  "ON-091": "O-star",
+  "ON-092": "O-star",
+  "ON-093": "O-star",
+  "ON-094": "O-star",
+  "ON-095": "O-star",
+  "PE-001": "O-guardian",
+  "PE-002": "O-guardian",
+  "PE-003": "O-guardian",
+  "PE-004": "O-guardian",
+  "QC-001": "O-lapresse",
+  "QC-002": "O-lapresse",
+  "QC-003": "O-lesoleil",
+  "QC-004": "O-lapresse",
+  "QC-005": "O-lesoleil",
+  "QC-006": "O-nouvelliste",
+  "QC-007": "O-lapresse",
+  "QC-008": "O-lesoleil",
+  "QC-009": "O-lapresse",
+  "QC-010": "O-lapresse",
+  "QC-011": "O-nouvelliste",
+  "QC-012": "O-lesoleil",
+  "QC-013": "O-lesoleil",
+  "QC-014": "O-lapresse",
+  "QC-015": "O-quotidien",
+  "QC-016": "O-gazette",
+  "QC-017": "O-lapresse",
+  "QC-018": "O-lapresse",
+  "QC-019": "O-tribune",
+  "QC-020": "O-lapresse",
+  "QC-021": "O-lesoleil",
+  "QC-022": "O-ledroit",
+  "QC-023": "O-lapresse",
+  "QC-024": "O-ledroit",
+  "QC-025": "O-lapresse",
+  "QC-026": "O-quotidien",
+  "QC-027": "O-lesoleil",
+  "QC-028": "O-lapresse",
+  "QC-029": "O-quotidien",
+  "QC-030": "O-lapresse",
+  "QC-031": "O-lesoleil",
+  "QC-032": "O-lapresse",
+  "QC-033": "O-lapresse",
+  "QC-034": "O-lapresse",
+  "QC-035": "O-lapresse",
+  "QC-036": "O-lapresse",
+  "QC-037": "O-lesoleil",
+  "QC-038": "O-lapresse",
+  "QC-039": "O-lesoleil",
+  "QC-040": "O-lesoleil",
+  "QC-041": "O-lesoleil",
+  "QC-042": "O-lesoleil",
+  "QC-043": "O-tribune",
+  "QC-044": "O-lapresse",
+  "QC-045": "O-lapresse",
+  "QC-046": "O-lesoleil",
+  "QC-047": "O-gazette",
+  "QC-048": "O-gazette",
+  "QC-049": "O-lapresse",
+  "QC-050": "O-lapresse",
+  "QC-051": "O-ledroit",
+  "QC-052": "O-lesoleil",
+  "QC-053": "O-lesoleil",
+  "QC-054": "O-lapresse",
+  "QC-055": "O-tribune",
+  "QC-056": "O-lesoleil",
+  "QC-057": "O-quotidien",
+  "QC-058": "O-lapresse",
+  "QC-059": "O-lapresse",
+  "QC-060": "O-gazette",
+  "QC-061": "O-lapresse",
+  "QC-062": "O-lapresse",
+  "QC-063": "O-lapresse",
+  "QC-064": "O-lapresse",
+  "QC-065": "O-nouvelliste",
+  "QC-066": "O-lapresse",
+  "QC-067": "O-lapresse",
+  "QC-068": "O-lapresse",
+  "QC-069": "O-tribune",
+  "QC-070": "O-lapresse",
+  "QC-071": "O-lapresse",
+  "QC-072": "O-nouvelliste",
+  "QC-073": "O-lapresse",
+  "QC-074": "O-lapresse",
+  "QC-075": "O-lapresse",
+  "SK-001": "O-leaderpost",
+  "SK-002": "O-starphoenix",
+  "SK-003": "O-starphoenix",
+  "SK-004": "O-leaderpost",
+  "SK-005": "O-leaderpost",
+  "SK-006": "O-starphoenix",
+  "SK-007": "O-leaderpost",
+  "SK-008": "O-leaderpost",
+  "SK-009": "O-leaderpost",
+  "SK-010": "O-starphoenix",
+  "SK-011": "O-starphoenix",
+  "SK-012": "O-leaderpost",
+  "SK-013": "O-starphoenix",
+  "SK-014": "O-leaderpost"
+ },
+ "outlets": [
+  {"id":"O-globe","name":"The Globe and Mail","kind":"broadsheet","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"globe","stance":"establishment, Bay Street, moderately PC-leaning","mastheadStyle":"broadsheet_classic","motto":"Toronto, since 1844","slant":"establishment","beat":["economy","house","energy","unity","world","social"],"lean":{"party":"PC","strength":0.3,"conf":"design"},"reach":{"national":0.9,"ON":0.55,"QC":0.15,"NL":0.1,"PE":0.1,"NS":0.1,"NB":0.1,"MB":0.15,"SK":0.15,"AB":0.15,"BC":0.15},"start":"1844","end":null,"owner1979":"FP Publications (since 1965)","format":"broadsheet, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: high-contrast blackletter or engraved roman nameplate, original drawing (no copy of the real nameplate))","conf":"verified","sourceTags":["[verified: enwiki The Globe and Mail; enwiki Royal Commission on Newspapers]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_murray_fennimore"},
+  {"id":"O-star","name":"The Toronto Star","kind":"broadsheet","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"star","stance":"Liberal-leaning, progressive, nationalist ('Canada's largest daily')","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"liberal_progressive","beat":["social","economy","house","unity","energy"],"lean":{"party":"LIB","strength":0.4,"conf":"design"},"reach":{"national":0.6,"ON":0.85},"start":"1892","end":null,"owner1979":"Torstar (Honderich)","format":"broadsheet, evening (morning edition from 1981)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: bold modern serif nameplate with a star ornament of our own design)","conf":"single-source","sourceTags":["[single-source: enwiki Toronto Star]","[single-source: enwiki Torstar]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_anne_marie_kostecki"},
+  {"id":"O-ocitizen","name":"The Ottawa Citizen","kind":"broadsheet","lang":"en","city":"Ottawa","prov":"ON","real":true,"sourceId":"ocitizen","stance":"centrist, civil-service town paper, Liberal-tolerant","mastheadStyle":"broadsheet_modern","motto":"Ottawa, since 1845","slant":"capital","beat":["house","social","economy","unity","local"],"lean":{"party":"LIB","strength":0.15,"conf":"design"},"reach":{"national":0.7,"ON":0.2,"QC":0.05},"start":"1845","end":null,"owner1979":"Southam (since 1897)","format":"broadsheet, evening [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: dignified roman nameplate with a Peace Tower ornament of our own design)","conf":"verified","sourceTags":["[verified: enwiki Ottawa Citizen; enwiki Southam Inc.]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-ojournal","name":"The Ottawa Journal","kind":"broadsheet","lang":"en","city":"Ottawa","prov":"ON","real":true,"sourceId":"ojournal","stance":"Conservative tradition (Grattan O'Leary's paper), the Hill's second voice","mastheadStyle":"broadsheet_classic","motto":"Ottawa, since 1885","slant":"capital","beat":["house","local","economy","social","unity"],"lean":{"party":"PC","strength":0.35,"conf":"design"},"reach":{"national":0.55,"ON":0.15,"QC":0.03},"start":"1885-12-10","end":"1980-08-27","successor":"O-ocitizen","owner1979":"FP Publications (since 1959)","format":"broadsheet, afternoon [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: sturdy 1950s roman nameplate, original)","conf":"verified","sourceTags":["[verified: enwiki Ottawa Journal; facts-check.md #80]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_phil_garneau","gossipColumn":"Gallery Gossip","note":"Closed by Thomson on 27 Aug 1980, the same day as the Winnipeg Tribune (verified)."},
+  {"id":"O-gazette","name":"The Gazette","kind":"broadsheet","lang":"en","city":"Montréal","prov":"QC","real":true,"sourceId":"gazette","stance":"anglophone Montreal, federalist, Liberal-leaning","mastheadStyle":"broadsheet_classic","motto":"Montréal, since 1778","slant":"anglo_quebec","beat":["unity","economy","house","local","social"],"lean":{"party":"LIB","strength":0.35,"unity":"federalist","conf":"design"},"reach":{"national":0.35,"QC":0.3},"start":"1778-06-03","end":null,"owner1979":"Southam (since 22 Oct 1968)","format":"broadsheet, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: 18th-century Caslon-style nameplate, original)","conf":"verified","sourceTags":["[verified: enwiki The Gazette (Montreal); enwiki Royal Commission on Newspapers]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-mtlstar","name":"The Montreal Star","kind":"broadsheet","lang":"en","city":"Montréal","prov":"QC","real":true,"sourceId":"mtlstar","stance":"old-money anglophone afternoon paper","mastheadStyle":"broadsheet_classic","motto":"Montréal, since 1869","slant":"anglo_quebec","beat":["unity","local","economy","house"],"lean":{"party":"LIB","strength":0.25,"unity":"federalist","conf":"design"},"reach":{"national":0.2,"QC":0.15},"start":"1869-01-16","end":"1979-09-25","successor":"O-gazette","owner1979":"FP Publications (since 1963)","format":"broadsheet, afternoon","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: Victorian roman nameplate, original)","conf":"verified","sourceTags":["[verified: enwiki The Montreal Star; enwiki Royal Commission on Newspapers]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"note":"Ceased publication on 25 Sep 1979 (verified): anglophone Montreal is down to one daily."},
+  {"id":"O-chronicle","name":"The Chronicle-Herald","kind":"broadsheet","lang":"en","city":"Halifax","prov":"NS","real":true,"sourceId":"chronicle","stance":"provincial institution, small-c conservative, PC-friendly","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"atlantic","beat":["atlantic","local","economy","house","energy"],"lean":{"party":"PC","strength":0.35,"conf":"design"},"reach":{"national":0.15,"NS":0.85,"PE":0.15,"NB":0.1},"start":"1874","end":null,"owner1979":"Halifax Herald Ltd. (Dennis family)","format":"broadsheet; Chronicle-Herald morning, Mail-Star evening","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: Scotch-roman nameplate with an anchor ornament of our own design)","conf":"single-source","sourceTags":["[single-source: enwiki The Chronicle Herald]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_sandy_macrury","note":"Morning title of a two-title house (The Mail-Star in the evening)."},
+  {"id":"O-calherald","name":"Calgary Herald","kind":"broadsheet","lang":"en","city":"Calgary","prov":"AB","real":true,"sourceId":"calherald","stance":"oil-town establishment, PC, anti-NEP from Oct 1980","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"western","beat":["energy","west","economy","house","local"],"lean":{"party":"PC","strength":0.5,"conf":"design"},"reach":{"national":0.2,"AB":0.5,"SK":0.05,"BC":0.03},"start":"1883-08-31","end":null,"owner1979":"Southam (majority since 1908)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: oil-derrick ornament over a modern serif nameplate, original)","conf":"single-source","sourceTags":["[single-source: enwiki Calgary Herald]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_ray_dubchak"},
+  {"id":"O-edjournal","name":"Edmonton Journal","kind":"broadsheet","lang":"en","city":"Edmonton","prov":"AB","real":true,"sourceId":"edjournal","stance":"establishment, Conservative since founding","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"western","beat":["energy","west","economy","local","house"],"lean":{"party":"PC","strength":0.4,"conf":"design"},"reach":{"national":0.1,"AB":0.45},"start":"1903","end":null,"owner1979":"Southam (since 1912)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Edmonton Journal]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-wfp","name":"Winnipeg Free Press","kind":"broadsheet","lang":"en","city":"Winnipeg","prov":"MB","real":true,"sourceId":"wfp","stance":"Liberal tradition (Dafoe's paper), free-trade West","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"prairie","beat":["west","economy","house","social","local"],"lean":{"party":"LIB","strength":0.2,"conf":"design"},"reach":{"national":0.25,"MB":0.8,"SK":0.1},"start":"1872-11-30","end":null,"owner1979":"FP Publications (flagship)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Winnipeg Free Press; enwiki Royal Commission on Newspapers]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-wtrib","name":"The Winnipeg Tribune","kind":"broadsheet","lang":"en","city":"Winnipeg","prov":"MB","real":true,"sourceId":"wtrib","stance":"the scrappier No. 2 paper","mastheadStyle":"broadsheet_modern","motto":"Winnipeg, since 1890","slant":"prairie","beat":["local","west","social","economy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.05,"MB":0.35},"start":"1890","end":"1980-08-27","successor":"O-wfp","owner1979":"Southam","format":"broadsheet, afternoon [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki The Winnipeg Tribune; facts-check.md #80]","[single-source: enwiki Winnipeg Sun]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"note":"Closed by Southam on 27 Aug 1980 (verified)."},
+  {"id":"O-leaderpost","name":"The Leader-Post","kind":"broadsheet","lang":"en","city":"Regina","prov":"SK","real":true,"sourceId":"leaderpost","stance":"Liberal-leaning in a CCF-NDP province [?]","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"prairie","beat":["west","economy","local","house","energy"],"lean":{"party":"LIB","strength":0.15,"conf":"design"},"reach":{"national":0.05,"SK":0.55},"start":"1883","end":null,"owner1979":"Armadale (Sifton)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Regina Leader-Post; enwiki The StarPhoenix]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-starphoenix","name":"The StarPhoenix","kind":"broadsheet","lang":"en","city":"Saskatoon","prov":"SK","real":true,"sourceId":"starphoenix","stance":"","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"prairie","beat":["west","local","economy","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.03,"SK":0.45},"start":"1902","end":null,"owner1979":"Armadale (Sifton, since 1928)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The StarPhoenix]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-vsun","name":"The Vancouver Sun","kind":"broadsheet","lang":"en","city":"Vancouver","prov":"BC","real":true,"sourceId":"vsun","stance":"Liberal-leaning broadsheet, west-coast establishment","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"pacific","beat":["local","economy","west","house","social"],"lean":{"party":"LIB","strength":0.2,"conf":"design"},"reach":{"national":0.2,"BC":0.65},"start":"1912-02-12","end":null,"owner1979":"Pacific Press (FP 50%, Southam 50%)","format":"broadsheet, afternoon [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Vancouver Sun; enwiki Royal Commission on Newspapers]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-province","name":"The Province","kind":"broadsheet","lang":"en","city":"Vancouver","prov":"BC","real":true,"sourceId":"province","stance":"populist morning paper","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1898","slant":"pacific","beat":["local","economy","social","west"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.05,"BC":0.45},"start":"1898","end":null,"owner1979":"Pacific Press (Southam side; Southam owned it since 1923)","format":"broadsheet in 1979 [?] (tabloid later)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Province]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-victoria","name":"The Daily Colonist","kind":"broadsheet","lang":"en","city":"Victoria","prov":"BC","real":true,"sourceId":"victoria","stance":"provincial capital papers","mastheadStyle":"broadsheet_classic","motto":"Victoria, since 1858","slant":"pacific","beat":["local","economy","west","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.03,"BC":0.3},"start":"1858","end":null,"renames":[{"date":"1980-09-02","name":"Times Colonist","conf":"single-source","note":"merged with the Victoria Daily Times"}],"owner1979":"FP Publications (Victoria Press)","format":"two dailies","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Times Colonist]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-ptbo","name":"The Peterborough Examiner","kind":"broadsheet","lang":"en","city":"Peterborough","prov":"ON","real":true,"sourceId":"ptbo","stance":"small-city paper with a literary past (Robertson Davies edited it 1942-55)","mastheadStyle":"broadsheet_classic","motto":"Peterborough, since 1847","slant":"regional_en","beat":["local","player","economy","social","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"ON":0.04},"start":"1847","end":null,"owner1979":"Thomson (sold by the Davies family in 1967)","format":"broadsheet, evening [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: 1840s-style roman nameplate with a lift-lock ornament of our own design)","conf":"single-source","sourceTags":["[single-source: enwiki The Peterborough Examiner]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-hamspec","name":"The Hamilton Spectator","kind":"broadsheet","lang":"en","city":"Hamilton","prov":"ON","real":true,"sourceId":"hamspec","stance":"steel-town paper","mastheadStyle":"broadsheet_classic","motto":"Hamilton, since 1846","slant":"regional_en","beat":["local","economy","social","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"ON":0.12},"start":"1846","end":null,"owner1979":"Southam (the chain's first paper, 1877)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Hamilton Spectator]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"columnistId":"fic_ted_wozniak"},
+  {"id":"O-lfp","name":"The London Free Press","kind":"broadsheet","lang":"en","city":"London","prov":"ON","real":true,"sourceId":"lfp","stance":"","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en","beat":["local","economy","house","social"],"lean":{"party":"PC","strength":0.15,"conf":"design"},"reach":{"ON":0.1},"start":"1849-01-02","end":null,"owner1979":"Blackburn family","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The London Free Press]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-whig","name":"The Kingston Whig-Standard","kind":"broadsheet","lang":"en","city":"Kingston","prov":"ON","real":true,"sourceId":"whig","stance":"","mastheadStyle":"broadsheet_classic","motto":"Kingston, since 1834","slant":"regional_en","beat":["local","house","economy","social"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"ON":0.05},"start":"1834","end":null,"owner1979":"Davies family [?]","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Kingston Whig-Standard]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-sudbury","name":"The Sudbury Star","kind":"broadsheet","lang":"en","city":"Sudbury","prov":"ON","real":true,"sourceId":"sudbury","stance":"Inco-town paper","mastheadStyle":"broadsheet_modern","motto":"Sudbury, since 1909","slant":"regional_en","beat":["local","economy","social","energy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"ON":0.04},"start":"1909","end":null,"owner1979":"Thomson (since 1955)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Sudbury Star]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-saultstar","name":"The Sault Star","kind":"broadsheet","lang":"en","city":"Sault Ste. Marie","prov":"ON","real":true,"sourceId":"saultstar","stance":"steel-town paper","mastheadStyle":"broadsheet_modern","motto":"Sault Ste. Marie, Ontario","slant":"regional_en","beat":["local","economy","social"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"ON":0.03},"start":null,"end":null,"owner1979":"Southam [?]","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"?","sourceTags":["[?]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-windsor","name":"The Windsor Star","kind":"broadsheet","lang":"en","city":"Windsor","prov":"ON","real":true,"sourceId":"windsor","stance":"auto-town paper","mastheadStyle":"broadsheet_modern","motto":"Windsor, since 1888","slant":"regional_en","beat":["local","economy","social","world"],"lean":{"party":"LIB","strength":0.1,"conf":"design"},"reach":{"ON":0.06},"start":"1888","end":null,"owner1979":"Southam [?]","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Windsor Star (founding)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-telegram","name":"The Evening Telegram","kind":"broadsheet","lang":"en","city":"St. John's","prov":"NL","real":true,"sourceId":"telegram","stance":"Newfoundland's main daily","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"atlantic","beat":["atlantic","local","energy","economy","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.03,"NL":0.75},"start":"1879","end":null,"owner1979":"Thomson (since 1970)","format":"broadsheet, evening","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Telegram]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-guardian","name":"The Guardian","kind":"broadsheet","lang":"en","city":"Charlottetown","prov":"PE","real":true,"sourceId":"guardian","stance":"island paper","mastheadStyle":"broadsheet_classic","motto":"Charlottetown, Prince Edward Island","slant":"atlantic","beat":["atlantic","local","economy","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"PE":0.8},"start":"1870s","end":null,"owner1979":"Thomson (since the 1950s)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Charlottetown Guardian]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-telegraphj","name":"Telegraph-Journal","kind":"broadsheet","lang":"en","city":"Saint John","prov":"NB","real":true,"sourceId":"telegraphj","stance":"Irving-owned provincial paper","mastheadStyle":"broadsheet_classic","motto":"Saint John, New Brunswick, since 1862","slant":"atlantic","beat":["atlantic","economy","local","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.03,"NB":0.5},"start":"1862","end":null,"owner1979":"Irving family (since 1944)","format":"broadsheet, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Telegraph-Journal]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-timestrans","name":"The Moncton Times","kind":"broadsheet","lang":"en","city":"Moncton","prov":"NB","real":true,"sourceId":"timestrans","stance":"","mastheadStyle":"broadsheet_modern","motto":"Moncton, New Brunswick","slant":"atlantic","beat":["local","atlantic","economy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"NB":0.25},"start":"1868","end":null,"renames":[{"date":"1983-01-03","name":"Times & Transcript","conf":"single-source","note":"merged with the Moncton Transcript"}],"owner1979":"Irving [?]","format":"two dailies","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Times & Transcript]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-capebreton","name":"Cape Breton Post","kind":"broadsheet","lang":"en","city":"Sydney","prov":"NS","real":true,"sourceId":"capebreton","stance":"industrial Cape Breton, Liberal-tolerant","mastheadStyle":"broadsheet_modern","motto":"Sydney, Nova Scotia, since 1901","slant":"atlantic","beat":["atlantic","local","economy","social"],"lean":{"party":"LIB","strength":0.1,"conf":"design"},"reach":{"NS":0.2},"start":"1901","end":null,"owner1979":"Thomson (since Dec 1971)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Cape Breton Post]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-lethherald","name":"Lethbridge Herald","kind":"broadsheet","lang":"en","city":"Lethbridge","prov":"AB","real":true,"sourceId":"lethherald","stance":"","mastheadStyle":"broadsheet_modern","motto":"Lethbridge, since 1905","slant":"western","beat":["west","local","energy","economy"],"lean":{"party":"PC","strength":0.35,"conf":"design"},"reach":{"AB":0.08},"start":"1905","end":null,"owner1979":"FP Publications","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Lethbridge Herald]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-fpost","name":"The Financial Post","kind":"broadsheet","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"fpost","stance":"pro-business, free-market","mastheadStyle":"broadsheet_modern","motto":"Toronto, the business weekly","slant":"establishment","beat":["economy","energy","house","world"],"lean":{"party":"PC","strength":0.3,"conf":"design"},"reach":{"national":0.35,"ON":0.08},"start":"1907","end":null,"owner1979":"Maclean-Hunter","format":"weekly broadsheet (daily only from 1988)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: pink-tinted business-paper nameplate, original)","conf":"single-source","sourceTags":["[single-source: enwiki Financial Post]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"weekly"},
+  {"id":"O-ledevoir","name":"Le Devoir","kind":"french_daily","lang":"fr","city":"Montréal","prov":"QC","real":true,"sourceId":"ledevoir","stance":"independent nationalist intellectual paper, small but read by every elite","mastheadStyle":"french_daily","motto":"Montréal, depuis 1910","slant":"nationalist_fr","beat":["unity","house","social","economy","world"],"lean":{"party":null,"strength":0,"unity":"nationalist","conf":"design"},"reach":{"national":0.6,"QC":0.25,"ON":0.02},"start":"1910-01","end":null,"owner1979":"Independent (L'Imprimerie populaire)","format":"broadsheet, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: austere serif masthead with a motto ribbon of our own wording)","conf":"verified","sourceTags":["[verified: enwiki Le Devoir; frwiki Le Devoir]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_claudette_vachon"},
+  {"id":"O-lapresse","name":"La Presse","kind":"french_daily","lang":"fr","city":"Montréal","prov":"QC","real":true,"sourceId":"lapresse","stance":"federalist, centrist, the big Saturday paper","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"federalist_fr","beat":["unity","economy","house","local","social"],"lean":{"party":"LIB","strength":0.3,"unity":"federalist","conf":"design"},"reach":{"national":0.45,"QC":0.7,"ON":0.02,"NB":0.02},"start":"1884","end":null,"owner1979":"Power Corporation / Gesca (Desmarais)","format":"broadsheet, afternoon [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: tall Didone (Bodoni-style) capitals, original drawing)","conf":"verified","sourceTags":["[verified: enwiki La Presse; frwiki La Presse (Montréal)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-lesoleil","name":"Le Soleil","kind":"french_daily","lang":"fr","city":"Québec","prov":"QC","real":true,"sourceId":"lesoleil","stance":"the capital's paper; Liberal origins, now neutral-federalist","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"federalist_fr","beat":["unity","local","economy","house"],"lean":{"party":"LIB","strength":0.1,"unity":"federalist","conf":"design"},"reach":{"national":0.1,"QC":0.35},"start":"1896","end":null,"owner1979":"UniMédia (Francœur), after the Gilbert family sold it (sale announced 1973) [?] on the exact year of the UniMédia purchase","format":"broadsheet, evening (morning from 1984)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: sun-ray ornament over a Didone nameplate, original)","conf":"verified","sourceTags":["[verified: enwiki Le Soleil (Quebec); frwiki Le Soleil (Québec)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-ledroit","name":"Le Droit","kind":"french_daily","lang":"fr","city":"Ottawa","prov":"ON","real":true,"sourceId":"ledroit","stance":"Franco-Ontarian, Catholic roots, federalist-leaning","mastheadStyle":"french_daily","motto":"Ottawa, depuis 1913","slant":"federalist_fr","beat":["house","unity","local","social"],"lean":{"party":"LIB","strength":0.15,"unity":"federalist","conf":"design"},"reach":{"national":0.25,"ON":0.05,"QC":0.08},"start":"1913-03-27","end":null,"owner1979":"Missionary Oblates of Mary Immaculate","format":"broadsheet (tabloid only from Oct 1987)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: classical French roman nameplate, original)","conf":"verified","sourceTags":["[verified: enwiki Le Droit; frwiki Le Droit]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-nouvelliste","name":"Le Nouvelliste","kind":"french_daily","lang":"fr","city":"Trois-Rivières","prov":"QC","real":true,"sourceId":"nouvelliste","stance":"regional, federalist","mastheadStyle":"french_daily","motto":"Trois-Rivières, Mauricie","slant":"federalist_fr","beat":["local","unity","economy"],"lean":{"party":"LIB","strength":0.1,"unity":"federalist","conf":"design"},"reach":{"QC":0.1},"start":"1920","end":null,"owner1979":"Power Corporation / Gesca (bought from the Dansereau family about 1972) [single-source: frwiki La Presse (Montréal)]","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: frwiki La Presse (Montréal)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-tribune","name":"La Tribune","kind":"french_daily","lang":"fr","city":"Sherbrooke","prov":"QC","real":true,"sourceId":"tribune","stance":"regional, federalist","mastheadStyle":"french_daily","motto":"Sherbrooke, depuis 1910","slant":"federalist_fr","beat":["local","unity","economy"],"lean":{"party":"LIB","strength":0.1,"unity":"federalist","conf":"design"},"reach":{"QC":0.08},"start":"1910","end":null,"owner1979":"Power Corporation / Gesca (Desmarais bought it in 1955)","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: frwiki La Tribune (Sherbrooke)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-quotidien","name":"Le Quotidien","kind":"french_daily","lang":"fr","city":"Chicoutimi","prov":"QC","real":true,"sourceId":"quotidien","stance":"regional; the Saguenay's own voice","mastheadStyle":"french_daily","motto":"Saguenay–Lac-Saint-Jean, depuis 1973","slant":"federalist_fr","beat":["local","unity","economy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"QC":0.07},"start":"1973-10-01","end":null,"owner1979":"UniMédia","format":"broadsheet","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Le Quotidien (Quebec)]","[single-source: frwiki Le Quotidien (Saguenay)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-evangeline","name":"L'Évangéline","kind":"french_daily","lang":"fr","city":"Moncton","prov":"NB","real":true,"sourceId":"evangeline","stance":"the Acadian voice","mastheadStyle":"french_daily","motto":"Moncton, depuis 1887","slant":"acadian","beat":["atlantic","local","unity","social"],"lean":{"party":"LIB","strength":0.15,"conf":"design"},"reach":{"NB":0.3},"start":"1887-11-23","end":"1982-09-27","successor":"O-acadienouvelle","owner1979":"Les Œuvres de presse acadiennes (non-profit, since 1974)","format":"daily","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki L'Évangéline; frwiki L'Évangéline]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"note":"Ceased publication on 27 Sep 1982 (verified)."},
+  {"id":"O-tsun","name":"Toronto Sun","kind":"tabloid","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"tsun","stance":"right-wing populist tabloid, anti-Trudeau, tough on crime","mastheadStyle":"tabloid","motto":"Toronto, mornings since 1971","slant":"populist_right","beat":["economy","energy","house","social","world"],"lean":{"party":"PC","strength":0.6,"conf":"design"},"reach":{"national":0.35,"ON":0.45},"start":"1971-11-01","end":null,"owner1979":"Sun Publishing","format":"tabloid, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: fat condensed slab capitals in a red box with a sun-burst of our own design)","conf":"verified","sourceTags":["[verified: enwiki Toronto Sun; enwiki Sun Media]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"columnistId":"fic_rusty_banfield"},
+  {"id":"O-jdm","name":"Le Journal de Montréal","kind":"tabloid","lang":"fr","city":"Montréal","prov":"QC","real":true,"sourceId":"jdm","stance":"populist tabloid: crime, sport, showbiz; nationalist-tolerant","mastheadStyle":"tabloid","motto":"Montréal, depuis 1964","slant":"populist_fr","beat":["economy","unity","house","local","social"],"lean":{"party":null,"strength":0,"unity":"nationalist-tolerant","conf":"design"},"reach":{"national":0.15,"QC":0.6},"start":"1964","end":null,"owner1979":"Quebecor (Péladeau)","format":"tabloid, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate (research brief: heavy condensed sans in a red bar, original)","conf":"verified","sourceTags":["[verified: enwiki Le Journal de Montréal; enwiki Quebecor]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_gilles_thibodeau"},
+  {"id":"O-jdq","name":"Le Journal de Québec","kind":"tabloid","lang":"fr","city":"Québec","prov":"QC","real":true,"sourceId":"jdq","stance":"populist tabloid","mastheadStyle":"tabloid","motto":"Québec, depuis 1967","slant":"populist_fr","beat":["local","economy","unity"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"QC":0.25},"start":"1967","end":null,"owner1979":"Quebecor","format":"tabloid, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Le Journal de Québec]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-edsun","name":"Edmonton Sun","kind":"tabloid","lang":"en","city":"Edmonton","prov":"AB","real":true,"sourceId":"edsun","stance":"conservative tabloid","mastheadStyle":"tabloid","motto":"Edmonton, since 1978","slant":"populist_right","beat":["energy","west","economy","local"],"lean":{"party":"PC","strength":0.55,"conf":"design"},"reach":{"AB":0.25},"start":"1978-04-02","end":null,"owner1979":"Sun Publishing (partnership; full ownership 1981)","format":"tabloid","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Edmonton Sun; enwiki Sun Media]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-albertan","name":"The Albertan","kind":"tabloid","lang":"en","city":"Calgary","prov":"AB","real":true,"sourceId":"albertan","stance":"Calgary's No. 2 paper, a morning tabloid-size","mastheadStyle":"tabloid","motto":"Calgary, since 1899","slant":"western","beat":["local","energy","west","economy"],"lean":{"party":"PC","strength":0.3,"conf":"design"},"reach":{"AB":0.15},"start":"1899","end":"1980-07-31","successor":"O-calsun","owner1979":"FP Publications","format":"tabloid-size, morning","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Calgary Sun; enwiki Sun Media]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"note":"Bought by the Sun group on 31 Jul 1980 and relaunched days later as the Calgary Sun (verified)."},
+  {"id":"O-calsun","name":"Calgary Sun","kind":"tabloid","lang":"en","city":"Calgary","prov":"AB","real":true,"sourceId":"calsun","stance":"conservative populist tabloid, loud anti-NEP voice","mastheadStyle":"tabloid","motto":"Calgary, since 1980","slant":"populist_right","beat":["energy","west","economy","local"],"lean":{"party":"PC","strength":0.6,"conf":"design"},"reach":{"AB":0.25},"start":"1980-08","end":null,"owner1979":"Sun Publishing","format":"tabloid","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Calgary Sun; enwiki Sun Media]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-wsun","name":"Winnipeg Sun","kind":"tabloid","lang":"en","city":"Winnipeg","prov":"MB","real":true,"sourceId":"wsun","stance":"populist tabloid","mastheadStyle":"tabloid","motto":"Winnipeg, since 1980","slant":"populist_right","beat":["local","economy","west"],"lean":{"party":"PC","strength":0.4,"conf":"design"},"reach":{"MB":0.25},"start":"1980-11-05","end":null,"owner1979":"local founders [?]","format":"tabloid","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Winnipeg Sun]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-dailynews","name":"The Daily News","kind":"tabloid","lang":"en","city":"Dartmouth","prov":"NS","real":true,"sourceId":"dailynews","stance":"scrappy local tabloid","mastheadStyle":"tabloid","motto":"Halifax–Dartmouth, since 1974","slant":"atlantic","beat":["local","atlantic","economy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"NS":0.15},"start":"1974","end":null,"owner1979":"Bentley family [single-source: enwiki The Daily News (Halifax)]","format":"tabloid","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Daily News (Halifax)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-bulletin","name":"The Bridgewater Bulletin","kind":"weekly","lang":"en","city":"Bridgewater","prov":"NS","real":true,"sourceId":"bulletin","stance":"community weekly","mastheadStyle":"weekly_local","motto":"Bridgewater, Lunenburg County, since 1888","slant":"local_weekly","beat":["local","player","atlantic"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"NS":0.04},"start":"1888","end":null,"owner1979":"Lighthouse Publishing (family) [?] for 1979 ownership","format":"weekly tabloid","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Bridgewater Bulletin]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"weekly"},
+  {"id":"O-progressent","name":"The Progress Enterprise","kind":"weekly","lang":"en","city":"Lunenburg","prov":"NS","real":true,"sourceId":"progressent","stance":"community weekly; fishing and shipbuilding town","mastheadStyle":"weekly_local","motto":"Lunenburg, since 1876","slant":"local_weekly","beat":["local","player","atlantic"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"NS":0.02},"start":"1876","end":null,"owner1979":"Lighthouse Publishing (family) [?]","format":"weekly","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Lunenburg Progress Enterprise]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"weekly"},
+  {"id":"O-wproducer","name":"The Western Producer","kind":"weekly","lang":"en","city":"Saskatoon","prov":"SK","real":true,"sourceId":"wproducer","stance":"farm weekly; co-op, pro-Crow-rate","mastheadStyle":"weekly_local","motto":"Saskatoon, the farm weekly since 1923","slant":"prairie","beat":["west","economy","house"],"lean":{"party":"NDP","strength":0.2,"conf":"design"},"reach":{"SK":0.35,"AB":0.15,"MB":0.15},"start":"1923-08-24","end":null,"owner1979":"Saskatchewan Wheat Pool [?]","format":"weekly tabloid","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Western Producer]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"weekly"},
+  {"id":"O-macleans","name":"Maclean's","kind":"magazine","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"macleans","stance":"centrist national magazine; Ottawa bureau since 1975","mastheadStyle":"monthly_magazine","motto":"Canada's weekly newsmagazine","slant":"magazine","beat":["house","unity","economy","energy","world"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.75,"ON":0.25,"QC":0.05,"NL":0.15,"PE":0.15,"NS":0.15,"NB":0.15,"MB":0.2,"SK":0.2,"AB":0.2,"BC":0.2},"start":"1905","end":null,"owner1979":"Maclean-Hunter","format":"weekly news magazine from 1978 (fortnightly 1975-78)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Maclean's (infobox and text); enwiki Robert Lewis (journalist)]","[single-source: enwiki Allan Fotheringham]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"weekly"},
+  {"id":"O-lactualite","name":"L'actualité","kind":"monthly","lang":"fr","city":"Montréal","prov":"QC","real":true,"sourceId":"lactualite","stance":"federalist-leaning Quebec news magazine [design value]","mastheadStyle":"monthly_magazine","motto":"Le magazine des Québécois","slant":"federalist_fr","beat":["unity","social","economy"],"lean":{"party":null,"strength":0,"unity":"federalist","conf":"design"},"reach":{"national":0.2,"QC":0.15},"start":"1976","end":null,"owner1979":"Maclean-Hunter","format":"monthly [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki L'actualité; enwiki Maclean's]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"monthly"},
+  {"id":"O-satnight","name":"Saturday Night","kind":"monthly","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"satnight","stance":"liberal literary-political monthly","mastheadStyle":"monthly_magazine","motto":"Toronto, since 1887","slant":"magazine","beat":["social","unity","house"],"lean":{"party":"LIB","strength":0.15,"conf":"design"},"reach":{"national":0.35,"ON":0.05},"start":"1887","end":null,"owner1979":"investor group led by Murray Frum (rescued 1974) [?]","format":"monthly [?]","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Saturday Night (magazine)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"monthly","reporterId":"fic_dorothy_ames"},
+  {"id":"O-albertareport","name":"Alberta Report","kind":"magazine","lang":"en","city":"Edmonton","prov":"AB","real":true,"sourceId":"albertareport","stance":"western-alienation social-conservative weekly","mastheadStyle":"monthly_magazine","motto":"Edmonton, the western weekly","slant":"western","beat":["west","energy","social"],"lean":{"party":"PC","strength":0.55,"conf":"design"},"reach":{"national":0.05,"AB":0.15},"start":"1979","end":null,"owner1979":"Ted Byfield","format":"weekly","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Alberta Report]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"frequency":"weekly"},
+  {"id":"O-cp","name":"The Canadian Press","kind":"wire","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"cp","stance":"","mastheadStyle":"wire_telex","motto":"National co-operative wire, since 1917","slant":"wire","beat":["house","economy","world","energy","unity","local"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.95,"NL":0.5,"PE":0.5,"NS":0.5,"NB":0.5,"QC":0.4,"ON":0.5,"MB":0.5,"SK":0.5,"AB":0.5,"BC":0.5},"start":"1917","end":null,"owner1979":null,"format":"national co-operative wire","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The Canadian Press]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"reporterId":"fic_doug_inkster"},
+  {"id":"O-southamnews","name":"Southam News","kind":"wire","lang":"en","city":"Ottawa","prov":null,"real":true,"sourceId":"southamnews","stance":"","mastheadStyle":"wire_telex","motto":"Ottawa and foreign bureaus","slant":"wire","beat":["house","economy","world","unity"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.5,"ON":0.15,"QC":0.05,"AB":0.3,"MB":0.2,"BC":0.2},"start":null,"end":null,"owner1979":null,"format":"chain news service (Ottawa and foreign bureaus)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki Southam Inc. (key people)]","[single-source: enwiki Charles Lynch (journalist)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-national","name":"CBC Television","kind":"tv","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"national","stance":"","mastheadStyle":"tv_bulletin","motto":"The National, weeknights","slant":"broadcast_en","beat":["house","world","economy","unity","energy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.85,"NL":0.45,"PE":0.45,"NS":0.45,"NB":0.4,"QC":0.1,"ON":0.4,"MB":0.4,"SK":0.45,"AB":0.35,"BC":0.35,"YT":0.5,"NT":0.5},"start":"1954","end":null,"owner1979":"CBC Television","format":"nightly newscast","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki The National (TV program); enwiki Knowlton Nash]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"show":"The National","network":"CBC","airs":"11:00 p.m. (10:00 p.m. from 11 Jan 1982)","anchorNpcId":"fic_gordon_rennick","reporterId":"fic_bev_tolliver"},
+  {"id":"O-telejournal","name":"Radio-Canada","kind":"tv","lang":"fr","city":"Montréal","prov":"QC","real":true,"sourceId":"telejournal","stance":"","mastheadStyle":"tv_bulletin","motto":"Le Téléjournal, chaque soir","slant":"broadcast_fr","beat":["unity","house","world","economy"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.55,"QC":0.6,"NB":0.15,"ON":0.03},"start":"1954-03-22","end":null,"owner1979":"Radio-Canada","format":"nightly newscast","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Le Téléjournal; frwiki Le Téléjournal]","[single-source: enwiki Bernard Derome]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"show":"Le Téléjournal","network":"Radio-Canada","airs":"late evening"},
+  {"id":"O-ctvnews","name":"CTV","kind":"tv","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"ctvnews","stance":"","mastheadStyle":"tv_bulletin","motto":"CTV National News, nightly","slant":"broadcast_en","beat":["house","economy","world","social"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.6,"ON":0.35,"NL":0.3,"PE":0.3,"NS":0.3,"NB":0.3,"MB":0.3,"SK":0.3,"AB":0.3,"BC":0.3},"start":"1962-09-24","end":null,"owner1979":"CTV","format":"nightly newscast (about 21 minutes until 1988)","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki CTV National News; enwiki Lloyd Robertson]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"show":"CTV National News","network":"CTV","airs":"11:00 p.m.","reporterId":"fic_hal_pruett"},
+  {"id":"O-aih","name":"CBC Radio","kind":"radio","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"aih","stance":"","mastheadStyle":"radio_open_line","motto":"As It Happens, weeknights","slant":"broadcast_en","beat":["world","house","social","local"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.55,"ON":0.15,"NL":0.15,"PE":0.15,"NS":0.15,"NB":0.15,"MB":0.15,"SK":0.15,"AB":0.15,"BC":0.15},"start":"1968","end":null,"owner1979":"CBC Radio","format":"evening phone-interview current affairs","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki As It Happens; enwiki Barbara Frum]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"show":"As It Happens","network":"CBC Radio","airs":"weeknights, 6:30 p.m."},
+  {"id":"O-morningside","name":"CBC Radio","kind":"radio","lang":"en","city":"Toronto","prov":"ON","real":true,"sourceId":"morningside","stance":"","mastheadStyle":"radio_open_line","motto":"Morningside, weekday mornings","slant":"broadcast_en","beat":["social","unity","local","house"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.5,"ON":0.15,"NL":0.2,"PE":0.2,"NS":0.2,"NB":0.2,"MB":0.15,"SK":0.15,"AB":0.15,"BC":0.15},"start":"1976-09-20","end":"1997","owner1979":"CBC Radio","format":"weekday morning magazine","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"verified","sourceTags":["[verified: enwiki Morningside (radio program); enwiki This Country in the Morning; enwiki Peter Gzowski]","conflict on Harron's start year: 1976 vs 1977"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"show":"Morningside","network":"CBC Radio","airs":"weekdays, 9:00 a.m."},
+  {"id":"O-thehouse","name":"CBC Radio","kind":"radio","lang":"en","city":"Ottawa","prov":"ON","real":true,"sourceId":"thehouse","stance":"","mastheadStyle":"radio_open_line","motto":"The House, Saturday mornings","slant":"broadcast_en","beat":["house","economy","unity"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"national":0.45,"ON":0.05},"start":"1977-10-22","end":null,"owner1979":"CBC Radio","format":"Saturday-morning politics show","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: enwiki The House (radio program)]"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"],"show":"The House","network":"CBC Radio","airs":"Saturday mornings"},
+  {"id":"O-acadienouvelle","name":"L'Acadie Nouvelle","kind":"french_daily","lang":"fr","city":"Caraquet","prov":"NB","real":true,"sourceId":null,"stance":"the new Acadian daily","mastheadStyle":"french_daily","motto":"Caraquet, depuis 1984","slant":"acadian","beat":["atlantic","local","social"],"lean":{"party":null,"strength":0,"conf":"design"},"reach":{"NB":0.25},"start":"1984-06-06","end":null,"owner1979":null,"format":"daily","mastheadNote":"original period-style typography drawn for AllPol; never the real nameplate","conf":"single-source","sourceTags":["[single-source: frwiki L'Acadie Nouvelle] (media-1979 events)"],"designValues":["lean","reach","slant","beat","mastheadStyle","motto"]},
+  {"id":"O-local-AB-001","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-002","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-003","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-004","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-005","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-006","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-007","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-008","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-009","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-010","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-011","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-012","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-013","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-014","name":"Lethbridge Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lethherald","mastheadStyle":"broadsheet_modern","motto":"Lethbridge, since 1905","slant":"regional_en"},
+  {"id":"O-local-AB-015","name":"Lethbridge Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lethherald","mastheadStyle":"broadsheet_modern","motto":"Lethbridge, since 1905","slant":"regional_en"},
+  {"id":"O-local-AB-016","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-017","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-018","name":"Calgary Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-calherald","mastheadStyle":"broadsheet_modern","motto":"Calgary, since 1883","slant":"regional_en"},
+  {"id":"O-local-AB-019","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-020","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-AB-021","name":"Edmonton Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-edjournal","mastheadStyle":"broadsheet_modern","motto":"Edmonton, since 1903","slant":"regional_en"},
+  {"id":"O-local-BC-001","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-002","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-003","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-004","name":"The Daily Colonist","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-victoria","mastheadStyle":"broadsheet_classic","motto":"Victoria, since 1858","slant":"regional_en"},
+  {"id":"O-local-BC-005","name":"The Daily Colonist","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-victoria","mastheadStyle":"broadsheet_classic","motto":"Victoria, since 1858","slant":"regional_en"},
+  {"id":"O-local-BC-006","name":"The Daily Colonist","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-victoria","mastheadStyle":"broadsheet_classic","motto":"Victoria, since 1858","slant":"regional_en"},
+  {"id":"O-local-BC-007","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-008","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-009","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-010","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-011","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-012","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-013","name":"The Daily Colonist","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-victoria","mastheadStyle":"broadsheet_classic","motto":"Victoria, since 1858","slant":"regional_en"},
+  {"id":"O-local-BC-014","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-015","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-016","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-017","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-018","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-019","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-020","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-021","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-022","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-023","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-024","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-025","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-026","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-027","name":"The Vancouver Sun","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-vsun","mastheadStyle":"broadsheet_modern","motto":"Vancouver, since 1912","slant":"regional_en"},
+  {"id":"O-local-BC-028","name":"The Daily Colonist","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-victoria","mastheadStyle":"broadsheet_classic","motto":"Victoria, since 1858","slant":"regional_en"},
+  {"id":"O-local-MB-001","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-002","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-003","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-004","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-005","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-006","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-007","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-008","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-009","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-010","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-011","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-012","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-013","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-MB-014","name":"Winnipeg Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-wfp","mastheadStyle":"broadsheet_classic","motto":"Winnipeg, since 1872","slant":"regional_en"},
+  {"id":"O-local-NB-001","name":"Telegraph-Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegraphj","mastheadStyle":"broadsheet_classic","motto":"Saint John, New Brunswick, since 1862","slant":"regional_en"},
+  {"id":"O-local-NB-002","name":"Telegraph-Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegraphj","mastheadStyle":"broadsheet_classic","motto":"Saint John, New Brunswick, since 1862","slant":"regional_en"},
+  {"id":"O-local-NB-003","name":"L'Évangéline","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-evangeline","mastheadStyle":"french_daily","motto":"Moncton, depuis 1887","slant":"regional_en","end":"1982-09-27","successorAlias":"O-acadienouvelle"},
+  {"id":"O-local-NB-004","name":"L'Évangéline","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-evangeline","mastheadStyle":"french_daily","motto":"Moncton, depuis 1887","slant":"regional_en","end":"1982-09-27","successorAlias":"O-acadienouvelle"},
+  {"id":"O-local-NB-005","name":"The Moncton Times","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-timestrans","mastheadStyle":"broadsheet_modern","motto":"Moncton, New Brunswick","slant":"regional_en"},
+  {"id":"O-local-NB-006","name":"Telegraph-Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegraphj","mastheadStyle":"broadsheet_classic","motto":"Saint John, New Brunswick, since 1862","slant":"regional_en"},
+  {"id":"O-local-NB-007","name":"L'Évangéline","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-evangeline","mastheadStyle":"french_daily","motto":"Moncton, depuis 1887","slant":"regional_en","end":"1982-09-27","successorAlias":"O-acadienouvelle"},
+  {"id":"O-local-NB-008","name":"Telegraph-Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegraphj","mastheadStyle":"broadsheet_classic","motto":"Saint John, New Brunswick, since 1862","slant":"regional_en"},
+  {"id":"O-local-NB-009","name":"The Moncton Times","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-timestrans","mastheadStyle":"broadsheet_modern","motto":"Moncton, New Brunswick","slant":"regional_en"},
+  {"id":"O-local-NB-010","name":"Telegraph-Journal","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegraphj","mastheadStyle":"broadsheet_classic","motto":"Saint John, New Brunswick, since 1862","slant":"regional_en"},
+  {"id":"O-local-NL-001","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NL-002","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NL-003","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NL-004","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NL-005","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NL-006","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NL-007","name":"The Evening Telegram","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-telegram","mastheadStyle":"broadsheet_classic","motto":"St. John's, since 1879","slant":"regional_en"},
+  {"id":"O-local-NS-001","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-NS-002","name":"Cape Breton Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-capebreton","mastheadStyle":"broadsheet_modern","motto":"Sydney, Nova Scotia, since 1901","slant":"regional_en"},
+  {"id":"O-local-NS-003","name":"Cape Breton Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-capebreton","mastheadStyle":"broadsheet_modern","motto":"Sydney, Nova Scotia, since 1901","slant":"regional_en"},
+  {"id":"O-local-NS-004","name":"Cape Breton Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-capebreton","mastheadStyle":"broadsheet_modern","motto":"Sydney, Nova Scotia, since 1901","slant":"regional_en"},
+  {"id":"O-local-NS-005","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-NS-006","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-NS-007","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-NS-008","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-NS-009","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-NS-010","name":"The Bridgewater Bulletin","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-bulletin","mastheadStyle":"weekly_local","motto":"Bridgewater, Lunenburg County, since 1888","slant":"local_weekly"},
+  {"id":"O-local-NS-011","name":"The Chronicle-Herald","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-chronicle","mastheadStyle":"broadsheet_classic","motto":"Halifax, Nova Scotia, since 1874","slant":"regional_en"},
+  {"id":"O-local-ON-001","name":"The Sault Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-saultstar","mastheadStyle":"broadsheet_modern","motto":"Sault Ste. Marie, Ontario","slant":"regional_en"},
+  {"id":"O-local-ON-002","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-003","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-004","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-005","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-006","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-007","name":"The Hamilton Spectator","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-hamspec","mastheadStyle":"broadsheet_classic","motto":"Hamilton, since 1846","slant":"regional_en"},
+  {"id":"O-local-ON-008","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-009","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-010","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-011","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-012","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-013","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-014","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-015","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-016","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-017","name":"The Windsor Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-windsor","mastheadStyle":"broadsheet_modern","motto":"Windsor, since 1888","slant":"regional_en"},
+  {"id":"O-local-ON-018","name":"The Windsor Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-windsor","mastheadStyle":"broadsheet_modern","motto":"Windsor, since 1888","slant":"regional_en"},
+  {"id":"O-local-ON-019","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-020","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-021","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-022","name":"Le Droit","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-ledroit","mastheadStyle":"french_daily","motto":"Ottawa, depuis 1913","slant":"regional_en"},
+  {"id":"O-local-ON-023","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-024","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-025","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-026","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-027","name":"The Hamilton Spectator","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-hamspec","mastheadStyle":"broadsheet_classic","motto":"Hamilton, since 1846","slant":"regional_en"},
+  {"id":"O-local-ON-028","name":"The Hamilton Spectator","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-hamspec","mastheadStyle":"broadsheet_classic","motto":"Hamilton, since 1846","slant":"regional_en"},
+  {"id":"O-local-ON-029","name":"The Hamilton Spectator","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-hamspec","mastheadStyle":"broadsheet_classic","motto":"Hamilton, since 1846","slant":"regional_en"},
+  {"id":"O-local-ON-030","name":"The Hamilton Spectator","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-hamspec","mastheadStyle":"broadsheet_classic","motto":"Hamilton, since 1846","slant":"regional_en"},
+  {"id":"O-local-ON-031","name":"The Kingston Whig-Standard","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-whig","mastheadStyle":"broadsheet_classic","motto":"Kingston, since 1834","slant":"regional_en"},
+  {"id":"O-local-ON-032","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-033","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-034","name":"The Windsor Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-windsor","mastheadStyle":"broadsheet_modern","motto":"Windsor, since 1888","slant":"regional_en"},
+  {"id":"O-local-ON-035","name":"The Kingston Whig-Standard","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-whig","mastheadStyle":"broadsheet_classic","motto":"Kingston, since 1834","slant":"regional_en"},
+  {"id":"O-local-ON-036","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-037","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-038","name":"The Ottawa Citizen","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-ocitizen","mastheadStyle":"broadsheet_modern","motto":"Ottawa, since 1845","slant":"regional_en"},
+  {"id":"O-local-ON-039","name":"The Kingston Whig-Standard","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-whig","mastheadStyle":"broadsheet_classic","motto":"Kingston, since 1834","slant":"regional_en"},
+  {"id":"O-local-ON-040","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-041","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-042","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-043","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-044","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-045","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-046","name":"The Ottawa Citizen","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-ocitizen","mastheadStyle":"broadsheet_modern","motto":"Ottawa, since 1845","slant":"regional_en"},
+  {"id":"O-local-ON-047","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-048","name":"The Sudbury Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-sudbury","mastheadStyle":"broadsheet_modern","motto":"Sudbury, since 1909","slant":"regional_en"},
+  {"id":"O-local-ON-049","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-050","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-051","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-052","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-053","name":"The Ottawa Citizen","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-ocitizen","mastheadStyle":"broadsheet_modern","motto":"Ottawa, since 1845","slant":"regional_en"},
+  {"id":"O-local-ON-054","name":"The Ottawa Citizen","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-ocitizen","mastheadStyle":"broadsheet_modern","motto":"Ottawa, since 1845","slant":"regional_en"},
+  {"id":"O-local-ON-055","name":"Le Droit","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-ledroit","mastheadStyle":"french_daily","motto":"Ottawa, depuis 1913","slant":"regional_en"},
+  {"id":"O-local-ON-056","name":"The Ottawa Citizen","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-ocitizen","mastheadStyle":"broadsheet_modern","motto":"Ottawa, since 1845","slant":"regional_en"},
+  {"id":"O-local-ON-057","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-058","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-059","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-060","name":"The London Free Press","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-lfp","mastheadStyle":"broadsheet_classic","motto":"London, Ontario, since 1849","slant":"regional_en"},
+  {"id":"O-local-ON-061","name":"The Peterborough Examiner","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-ptbo","mastheadStyle":"broadsheet_classic","motto":"Peterborough, since 1847","slant":"regional_en"},
+  {"id":"O-local-ON-062","name":"The Kingston Whig-Standard","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-whig","mastheadStyle":"broadsheet_classic","motto":"Kingston, since 1834","slant":"regional_en"},
+  {"id":"O-local-ON-063","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-064","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-065","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-066","name":"The Sault Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-saultstar","mastheadStyle":"broadsheet_modern","motto":"Sault Ste. Marie, Ontario","slant":"regional_en"},
+  {"id":"O-local-ON-067","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-068","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-069","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-070","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-071","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-072","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-073","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-074","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-075","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-076","name":"The Sudbury Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-sudbury","mastheadStyle":"broadsheet_modern","motto":"Sudbury, since 1909","slant":"regional_en"},
+  {"id":"O-local-ON-077","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-078","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-079","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-080","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-081","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-082","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-083","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-084","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-085","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-086","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-087","name":"The Windsor Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-windsor","mastheadStyle":"broadsheet_modern","motto":"Windsor, since 1888","slant":"regional_en"},
+  {"id":"O-local-ON-088","name":"The Windsor Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-windsor","mastheadStyle":"broadsheet_modern","motto":"Windsor, since 1888","slant":"regional_en"},
+  {"id":"O-local-ON-089","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-090","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-091","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-092","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-093","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-094","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-ON-095","name":"The Toronto Star","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-star","mastheadStyle":"broadsheet_modern","motto":"Toronto, since 1892","slant":"regional_en"},
+  {"id":"O-local-PE-001","name":"The Guardian","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-guardian","mastheadStyle":"broadsheet_classic","motto":"Charlottetown, Prince Edward Island","slant":"regional_en"},
+  {"id":"O-local-PE-002","name":"The Guardian","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-guardian","mastheadStyle":"broadsheet_classic","motto":"Charlottetown, Prince Edward Island","slant":"regional_en"},
+  {"id":"O-local-PE-003","name":"The Guardian","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-guardian","mastheadStyle":"broadsheet_classic","motto":"Charlottetown, Prince Edward Island","slant":"regional_en"},
+  {"id":"O-local-PE-004","name":"The Guardian","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-guardian","mastheadStyle":"broadsheet_classic","motto":"Charlottetown, Prince Edward Island","slant":"regional_en"},
+  {"id":"O-local-QC-001","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-002","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-003","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-004","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-005","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-006","name":"Le Nouvelliste","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-nouvelliste","mastheadStyle":"french_daily","motto":"Trois-Rivières, Mauricie","slant":"regional_en"},
+  {"id":"O-local-QC-007","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-008","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-009","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-010","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-011","name":"Le Nouvelliste","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-nouvelliste","mastheadStyle":"french_daily","motto":"Trois-Rivières, Mauricie","slant":"regional_en"},
+  {"id":"O-local-QC-012","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-013","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-014","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-015","name":"Le Quotidien","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-quotidien","mastheadStyle":"french_daily","motto":"Saguenay–Lac-Saint-Jean, depuis 1973","slant":"regional_en"},
+  {"id":"O-local-QC-016","name":"The Gazette","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-gazette","mastheadStyle":"broadsheet_classic","motto":"Montréal, since 1778","slant":"regional_en"},
+  {"id":"O-local-QC-017","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-018","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-019","name":"La Tribune","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-tribune","mastheadStyle":"french_daily","motto":"Sherbrooke, depuis 1910","slant":"regional_en"},
+  {"id":"O-local-QC-020","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-021","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-022","name":"Le Droit","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-ledroit","mastheadStyle":"french_daily","motto":"Ottawa, depuis 1913","slant":"regional_en"},
+  {"id":"O-local-QC-023","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-024","name":"Le Droit","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-ledroit","mastheadStyle":"french_daily","motto":"Ottawa, depuis 1913","slant":"regional_en"},
+  {"id":"O-local-QC-025","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-026","name":"Le Quotidien","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-quotidien","mastheadStyle":"french_daily","motto":"Saguenay–Lac-Saint-Jean, depuis 1973","slant":"regional_en"},
+  {"id":"O-local-QC-027","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-028","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-029","name":"Le Quotidien","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-quotidien","mastheadStyle":"french_daily","motto":"Saguenay–Lac-Saint-Jean, depuis 1973","slant":"regional_en"},
+  {"id":"O-local-QC-030","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-031","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-032","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-033","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-034","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-035","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-036","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-037","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-038","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-039","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-040","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-041","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-042","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-043","name":"La Tribune","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-tribune","mastheadStyle":"french_daily","motto":"Sherbrooke, depuis 1910","slant":"regional_en"},
+  {"id":"O-local-QC-044","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-045","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-046","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-047","name":"The Gazette","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-gazette","mastheadStyle":"broadsheet_classic","motto":"Montréal, since 1778","slant":"regional_en"},
+  {"id":"O-local-QC-048","name":"The Gazette","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-gazette","mastheadStyle":"broadsheet_classic","motto":"Montréal, since 1778","slant":"regional_en"},
+  {"id":"O-local-QC-049","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-050","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-051","name":"Le Droit","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-ledroit","mastheadStyle":"french_daily","motto":"Ottawa, depuis 1913","slant":"regional_en"},
+  {"id":"O-local-QC-052","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-053","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-054","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-055","name":"La Tribune","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-tribune","mastheadStyle":"french_daily","motto":"Sherbrooke, depuis 1910","slant":"regional_en"},
+  {"id":"O-local-QC-056","name":"Le Soleil","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lesoleil","mastheadStyle":"french_daily","motto":"Québec, depuis 1896","slant":"regional_en"},
+  {"id":"O-local-QC-057","name":"Le Quotidien","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-quotidien","mastheadStyle":"french_daily","motto":"Saguenay–Lac-Saint-Jean, depuis 1973","slant":"regional_en"},
+  {"id":"O-local-QC-058","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-059","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-060","name":"The Gazette","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-gazette","mastheadStyle":"broadsheet_classic","motto":"Montréal, since 1778","slant":"regional_en"},
+  {"id":"O-local-QC-061","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-062","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-063","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-064","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-065","name":"Le Nouvelliste","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-nouvelliste","mastheadStyle":"french_daily","motto":"Trois-Rivières, Mauricie","slant":"regional_en"},
+  {"id":"O-local-QC-066","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-067","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-068","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-069","name":"La Tribune","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-tribune","mastheadStyle":"french_daily","motto":"Sherbrooke, depuis 1910","slant":"regional_en"},
+  {"id":"O-local-QC-070","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-071","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-072","name":"Le Nouvelliste","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-nouvelliste","mastheadStyle":"french_daily","motto":"Trois-Rivières, Mauricie","slant":"regional_en"},
+  {"id":"O-local-QC-073","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-074","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-QC-075","name":"La Presse","kind":"weekly","lang":"fr","real":true,"slot":"riding","aliasOf":"O-lapresse","mastheadStyle":"french_daily","motto":"Montréal, depuis 1884","slant":"regional_en"},
+  {"id":"O-local-SK-001","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-002","name":"The StarPhoenix","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-starphoenix","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"regional_en"},
+  {"id":"O-local-SK-003","name":"The StarPhoenix","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-starphoenix","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"regional_en"},
+  {"id":"O-local-SK-004","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-005","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-006","name":"The StarPhoenix","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-starphoenix","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"regional_en"},
+  {"id":"O-local-SK-007","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-008","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-009","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-010","name":"The StarPhoenix","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-starphoenix","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"regional_en"},
+  {"id":"O-local-SK-011","name":"The StarPhoenix","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-starphoenix","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"regional_en"},
+  {"id":"O-local-SK-012","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"},
+  {"id":"O-local-SK-013","name":"The StarPhoenix","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-starphoenix","mastheadStyle":"broadsheet_modern","motto":"Saskatoon, since 1902","slant":"regional_en"},
+  {"id":"O-local-SK-014","name":"The Leader-Post","kind":"weekly","lang":"en","real":true,"slot":"riding","aliasOf":"O-leaderpost","mastheadStyle":"broadsheet_classic","motto":"Regina, since 1883","slant":"regional_en"}
  ]
 }

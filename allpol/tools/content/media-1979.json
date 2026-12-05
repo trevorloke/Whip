@@ -1,0 +1,3272 @@
+{
+ "meta": {
+  "title": "AllPol media landscape, Canada 1979-1984 (with pre-game context and a few later anchors)",
+  "built": "2026-12-05",
+  "scope": "Real outlets for owner requirement 27 (owner-answers-2.md): dailies by city and language, owner groups, magazines, broadcasters and shows, wire services, the Press Gallery, dated launches and closures usable as in-game events, and a reference list of real journalists with a recommendation.",
+  "method": "Wikipedia articles (en and fr) fetched as raw wikitext with User-Agent 'AllPolResearch/0.1 (game history research)', about 1.3 s apart; facts cross-checked between articles where possible; facts-check.md row numbers cited where AllPol already verified a fact. Raw pages kept in scratchpad/look-v2/media-dl/.",
+  "tags": {
+   "[verified: A; B]": "two independent sources agree (two different articles, the en and fr articles, or an article plus an AllPol facts-check row)",
+   "[single-source: A]": "one source only; fine for flavour, re-check before a date drives a hard event",
+   "[?]": "unchecked recollection; must be checked before it is shown as fact",
+   "[design value]": "a game value (lean, reach, tone), not a historical claim"
+  },
+  "rules": [
+   "Mastheads are ORIGINAL period-style typography (owner item 27): never trace or copy a real logo or nameplate. Use the outlet's real name in a typeface family suggested by mastheadStyle, with original ornaments.",
+   "Every article, column, editorial, cartoon and broadcast line in the game is invented fiction under DESIGN.md §12.4 (real-people rules) and the alternate-history disclaimer. Bylines are invented people unless this file says otherwise.",
+   "A real outlet may endorse, criticise or scoop in play, but it never fabricates misconduct by a real person (§12.4 rules 2, 6, 7); the libel lint applies to outlet copy as to everything else.",
+   "Real ownership events listed under events[] fire on their dates while history is on rails; the player's media empire (§9C.4) can buy, fold or rescue outlets and so change them after the player touches that market.",
+   "No real cartoonist's style is imitated. Editorial cartoons are drawn in the game's own illustration style by invented cartoonists.",
+   "This supersedes the 'fictional papers' rule and the Sparks Street Newsstand papers, and the 'Capital Journal' design echo in §9C.4 becomes the real Ottawa Journal."
+  ]
+ },
+ "owners": [
+  {
+   "id": "southam",
+   "name": "Southam Inc.",
+   "hq": "Toronto / Hamilton (family firm since 1877)",
+   "controller": "Southam family",
+   "holdings1979": [
+    "Ottawa Citizen",
+    "The Gazette (Montreal)",
+    "Hamilton Spectator",
+    "Calgary Herald",
+    "Edmonton Journal",
+    "Winnipeg Tribune",
+    "Vancouver Province and Vancouver Sun (50% of Pacific Press, with FP)",
+    "Windsor Star [?]",
+    "smaller dailies [?]",
+    "Southam News (Ottawa and foreign bureau service)"
+   ],
+   "tags": [
+    "[verified: enwiki Southam Inc.; enwiki Royal Commission on Newspapers]"
+   ],
+   "arc": "1980: buys FP's half of Pacific Press and Thomson's minority stake in The Gazette ($57.25M), closes the Winnipeg Tribune on 27 Aug 1980; left with monopolies in Ottawa, Montreal (English), Vancouver, Calgary and Edmonton (morning broadsheet). Combines charges April 1981, dismissed 9 Dec 1983. 1982 combines search of the Edmonton Journal leads to Hunter v Southam (SCC 1984).",
+   "arcTags": [
+    "[verified: enwiki Southam Inc.; enwiki Royal Commission on Newspapers]",
+    "[single-source: enwiki Ottawa Journal (charges and dismissal date)]",
+    "[single-source: enwiki Edmonton Journal (1982 search)]"
+   ]
+  },
+  {
+   "id": "thomson",
+   "name": "Thomson Newspapers (International Thomson Organisation from 1978)",
+   "controller": "Kenneth Thomson (took over from Roy Thomson in 1976)",
+   "holdings1979": [
+    "Peterborough Examiner (since 1967)",
+    "Sudbury Star (since 1955)",
+    "Cape Breton Post (since Dec 1971)",
+    "St. John's Evening Telegram (since 1970)",
+    "Charlottetown Guardian (since the 1950s)",
+    "dozens of small-city dailies [?]"
+   ],
+   "tags": [
+    "[single-source: enwiki The Peterborough Examiner]",
+    "[single-source: enwiki The Sudbury Star]",
+    "[single-source: enwiki Cape Breton Post]",
+    "[single-source: enwiki The Telegram]",
+    "[single-source: enwiki Charlottetown Guardian]"
+   ],
+   "arc": "January 1980: buys FP Publications (Globe and Mail, Winnipeg Free Press, Ottawa Journal, Victoria papers, Lethbridge Herald, The Albertan, half of Pacific Press); FP brand retired in April 1980; closes the Ottawa Journal 27 Aug 1980; sells The Albertan to the Sun group (31 Jul 1980) and its Pacific Press half to Southam.",
+   "arcTags": [
+    "[verified: enwiki Royal Commission on Newspapers; enwiki Thomson Corporation; enwiki The Globe and Mail]"
+   ]
+  },
+  {
+   "id": "fp",
+   "name": "FP Publications Ltd. (the 'Free Press' chain)",
+   "controller": "Winnipeg-founded chain (Sifton/Bell legacy) [?]",
+   "holdings1979": [
+    "The Globe and Mail (since 1965)",
+    "Winnipeg Free Press",
+    "Ottawa Journal (since 1959)",
+    "Montreal Star (closed 25 Sep 1979)",
+    "Victoria Daily Times and Daily Colonist",
+    "The Albertan (Calgary) [single-source: enwiki Royal Commission on Newspapers 'two Alberta papers']",
+    "Lethbridge Herald",
+    "50% of Pacific Press (Vancouver Sun, Province)"
+   ],
+   "tags": [
+    "[verified: enwiki Royal Commission on Newspapers; enwiki The Montreal Star]"
+   ],
+   "arc": "Exists at game start; sold to Thomson in January 1980 and gone as a brand by April 1980. A player tycoon with enough capital could, in an off-rails world, bid for it before Thomson (an E52 acquisition card).",
+   "arcTags": [
+    "[verified: enwiki Royal Commission on Newspapers; enwiki Southam Inc.]"
+   ]
+  },
+  {
+   "id": "torstar",
+   "name": "Torstar Corporation",
+   "controller": "Beland Honderich (president 1966-88, chair and CEO from 1976)",
+   "holdings1979": [
+    "Toronto Star",
+    "Harlequin Books [?]"
+   ],
+   "tags": [
+    "[single-source: enwiki Torstar]"
+   ],
+   "arc": "Toronto Star adds a morning edition in 1981.",
+   "arcTags": [
+    "[single-source: enwiki Toronto Star]"
+   ]
+  },
+  {
+   "id": "sun",
+   "name": "Sun Publishing (Toronto Sun Publishing Corp.; later Sun Media)",
+   "controller": "Doug Creighton and partners [?]",
+   "holdings1979": [
+    "Toronto Sun (founded 1 Nov 1971)",
+    "Edmonton Sun (2 Apr 1978)",
+    "80% of United Press Canada (bought 1979)"
+   ],
+   "tags": [
+    "[verified: enwiki Sun Media; enwiki Toronto Sun]",
+    "[single-source: enwiki United Press International]"
+   ],
+   "arc": "Buys The Albertan 31 Jul 1980 for $1.3M and relaunches it days later as the Calgary Sun; buys the rest of the Edmonton Sun 1981; Maclean-Hunter takes 50% in 1983 ($55M); sells United Press Canada to CP in 1985.",
+   "arcTags": [
+    "[single-source: enwiki Sun Media]",
+    "[verified: enwiki Calgary Sun; enwiki Sun Media]"
+   ]
+  },
+  {
+   "id": "power",
+   "name": "Power Corporation of Canada / Gesca",
+   "controller": "Paul Desmarais",
+   "holdings1979": [
+    "La Presse (Montreal)",
+    "Le Nouvelliste (Trois-Rivieres)",
+    "La Tribune (Sherbrooke)",
+    "La Voix de l'Est (Granby) [?]"
+   ],
+   "tags": [
+    "[verified: frwiki La Presse (Montreal); frwiki La Tribune (Sherbrooke)]"
+   ],
+   "arc": "Stable through 1984. Its 1973 bid for Le Soleil was blocked by controversy; Le Soleil went to UniMédia instead.",
+   "arcTags": [
+    "[single-source: enwiki Le Soleil (Quebec)]"
+   ]
+  },
+  {
+   "id": "quebecor",
+   "name": "Quebecor",
+   "controller": "Pierre Péladeau",
+   "holdings1979": [
+    "Le Journal de Montréal (1964)",
+    "Le Journal de Québec (1967)",
+    "weeklies and printing [?]"
+   ],
+   "tags": [
+    "[verified: enwiki Le Journal de Montréal; enwiki Quebecor]"
+   ],
+   "arc": "Tabloid war with La Presse; La Presse bought Montréal-Matin (1973) as a shield against Péladeau and closed it 27 Dec 1978.",
+   "arcTags": [
+    "[single-source: frwiki Montréal-Matin]"
+   ]
+  },
+  {
+   "id": "unimedia",
+   "name": "UniMédia",
+   "controller": "Jacques Francœur (founded the group in 1973)",
+   "holdings1979": [
+    "Le Soleil (Quebec City)",
+    "Le Quotidien (Chicoutimi, founded 1 Oct 1973)",
+    "Dimanche-Matin (Sunday)"
+   ],
+   "tags": [
+    "[single-source: frwiki Jacques Francœur]",
+    "[single-source: frwiki Le Droit]"
+   ],
+   "arc": "Buys Le Droit (Ottawa) from the Oblates in the early 1980s; Dimanche-Matin closes 17 Nov 1985; group sold to Conrad Black's Hollinger in 1987.",
+   "arcTags": [
+    "[verified: enwiki Le Droit; frwiki Le Droit]",
+    "[single-source: frwiki Dimanche-Matin]"
+   ]
+  },
+  {
+   "id": "irving",
+   "name": "Irving family (New Brunswick Publishing)",
+   "controller": "K. C. Irving family",
+   "holdings1979": [
+    "Telegraph-Journal (Saint John)",
+    "Evening Times-Globe (Saint John)",
+    "Moncton Times and Moncton Transcript [?]",
+    "Daily Gleaner (Fredericton) [?]",
+    "CHSJ radio and TV [?]"
+   ],
+   "tags": [
+    "[single-source: enwiki Telegraph-Journal]"
+   ],
+   "arc": "Moncton Times and Transcript merge (announced 22 Oct 1982, first issue 3 Jan 1983). Irving ownership of every English daily in NB is a ready-made media-concentration storyline.",
+   "arcTags": [
+    "[single-source: enwiki Times & Transcript]"
+   ]
+  },
+  {
+   "id": "armadale",
+   "name": "Armadale (Sifton family)",
+   "controller": "Sifton family",
+   "holdings1979": [
+    "Regina Leader-Post",
+    "Saskatoon StarPhoenix",
+    "CKCK-TV Regina (to the mid-1980s)"
+   ],
+   "tags": [
+    "[verified: enwiki Regina Leader-Post; enwiki The StarPhoenix]"
+   ],
+   "arc": "Stable through 1984.",
+   "arcTags": []
+  },
+  {
+   "id": "dennis",
+   "name": "Halifax Herald Ltd. (Dennis family)",
+   "controller": "Graham Dennis (publisher from 1954)",
+   "holdings1979": [
+    "The Chronicle-Herald (morning)",
+    "The Mail-Star (evening)"
+   ],
+   "tags": [
+    "[single-source: enwiki The Chronicle Herald]"
+   ],
+   "arc": "Proudly independent; refuses offers to buy it.",
+   "arcTags": [
+    "[single-source: enwiki The Chronicle Herald]"
+   ]
+  },
+  {
+   "id": "blackburn",
+   "name": "Blackburn family",
+   "controller": "Blackburn family",
+   "holdings1979": [
+    "London Free Press",
+    "CFPL radio and TV [?]"
+   ],
+   "tags": [
+    "[single-source: enwiki The London Free Press]"
+   ],
+   "arc": "Evening edition retired 1981.",
+   "arcTags": [
+    "[single-source: enwiki The London Free Press]"
+   ]
+  },
+  {
+   "id": "sterling",
+   "name": "Sterling Newspapers",
+   "controller": "Conrad Black, David Radler, Peter White [?]",
+   "holdings1979": [
+    "small BC and Atlantic dailies and weeklies [?]"
+   ],
+   "tags": [
+    "[?]"
+   ],
+   "arc": "Black's Argus takeover (1978) makes him a business-page figure; his big newspaper buying (Southam, Le Soleil via Hollinger) is after 1985 and outside this window.",
+   "arcTags": [
+    "[single-source: enwiki Power Corporation of Canada (Argus sold 1978 to a Black-controlled firm)]"
+   ]
+  },
+  {
+   "id": "macleanhunter",
+   "name": "Maclean-Hunter",
+   "controller": "public company [?]",
+   "holdings1979": [
+    "Maclean's",
+    "Chatelaine",
+    "L'actualité",
+    "Financial Post (weekly)",
+    "trade papers; cable [?]"
+   ],
+   "tags": [
+    "[single-source: enwiki Financial Post]",
+    "[single-source: enwiki L'actualité]"
+   ],
+   "arc": "Buys 50% of the Sun group in 1983.",
+   "arcTags": [
+    "[single-source: enwiki Sun Media]"
+   ]
+  },
+  {
+   "id": "cbc",
+   "name": "Canadian Broadcasting Corporation / Société Radio-Canada",
+   "controller": "Crown corporation (Parliament votes its budget)",
+   "holdings1979": [
+    "CBC Television",
+    "CBC Radio",
+    "Radio-Canada télévision",
+    "Radio-Canada radio",
+    "CBC Parliamentary Television Network (from 1979)"
+   ],
+   "tags": [
+    "[single-source: enwiki CPAC (TV channel)]"
+   ],
+   "arc": "The August 1978 Trudeau cuts took $71M from the CBC (research-economy.md). Summer 1981 NABET technicians' strike disrupts programming. A Crown broadcaster is a budget target for any government in play.",
+   "arcTags": [
+    "[single-source: enwiki Canadian Broadcasting Corporation (1981 strike)]",
+    "[single-source: enwiki November 1978 budget via research-economy.md]"
+   ]
+  },
+  {
+   "id": "ctv",
+   "name": "CTV Television Network",
+   "controller": "co-operative owned by its affiliate stations [?]",
+   "holdings1979": [
+    "CTV National News",
+    "W5",
+    "Question Period",
+    "Canada AM"
+   ],
+   "tags": [
+    "[?]"
+   ],
+   "arc": "",
+   "arcTags": []
+  },
+  {
+   "id": "global",
+   "name": "Global Television Network",
+   "controller": "Global Communications (Ontario); Izzy Asper's CanWest takes control in 1985",
+   "holdings1979": [
+    "CKGN-TV and its southern-Ontario transmitters (regional, launched 6 Jan 1974)"
+   ],
+   "tags": [
+    "[single-source: enwiki Global Television Network]"
+   ],
+   "arc": "1979: Dave Mintz becomes president; 1984 CKGN becomes CIII; 1985 Asper takes control.",
+   "arcTags": [
+    "[single-source: enwiki Global Television Network]"
+   ]
+  },
+  {
+   "id": "chum",
+   "name": "CHUM Limited",
+   "controller": "Allan Waters [?]",
+   "holdings1979": [
+    "CHUM radio",
+    "45% of CITY-TV (bought 1978)"
+   ],
+   "tags": [
+    "[single-source: enwiki Citytv]"
+   ],
+   "arc": "Buys the rest of CITY-TV in 1981.",
+   "arcTags": [
+    "[single-source: enwiki Citytv]"
+   ]
+  },
+  {
+   "id": "tva",
+   "name": "TVA network (Télé-Métropole flagship CFTM Montreal)",
+   "controller": "Télé-Métropole and affiliates (a co-operative until 1982)",
+   "holdings1979": [
+    "CFTM-TV Montreal",
+    "affiliates across Quebec"
+   ],
+   "tags": [
+    "[single-source: frwiki TVA (réseau de télévision)]"
+   ],
+   "arc": "1981: TCTV cable feed; 1982 the co-operative becomes a corporation.",
+   "arcTags": [
+    "[single-source: enwiki TVA (Canadian TV network)]"
+   ]
+  },
+  {
+   "id": "cko",
+   "name": "Canada All-News Radio Ltd. (CKO)",
+   "controller": "David Ruskin's company [single-source: enwiki CKO]",
+   "holdings1979": [
+    "CKO all-news FM stations in Ottawa, Toronto and Montreal (more added later)"
+   ],
+   "tags": [
+    "[single-source: enwiki CKO]"
+   ],
+   "arc": "Network 1977-1989.",
+   "arcTags": [
+    "[single-source: enwiki CKO]"
+   ]
+  },
+  {
+   "id": "cp",
+   "name": "The Canadian Press (co-operative owned by member newspapers)",
+   "controller": "member dailies",
+   "holdings1979": [
+    "CP wire (English)",
+    "Presse Canadienne (French)",
+    "Broadcast News (CP's broadcast wire)"
+   ],
+   "tags": [
+    "[single-source: enwiki The Canadian Press]"
+   ],
+   "arc": "1985: buys United Press Canada from the Sun group.",
+   "arcTags": [
+    "[single-source: enwiki The Canadian Press]"
+   ]
+  }
+ ],
+ "newspapers": [
+  {
+   "id": "globe",
+   "name": "The Globe and Mail",
+   "city": "Toronto",
+   "province": "ON",
+   "language": "en",
+   "founded": "1844 (The Globe); merged as The Globe and Mail 1936",
+   "closed": null,
+   "owner1979": "FP Publications (since 1965)",
+   "ownerArc": "Thomson Newspapers from January 1980",
+   "lean": "establishment, Bay Street, moderately PC-leaning",
+   "leanTags": [
+    "national-paper-of-record",
+    "business",
+    "Ottawa-bureau-heavy",
+    "PC-leaning"
+   ],
+   "leanBasis": "Endorsed Mulroney's PCs in 1984 and 1988 [single-source: enwiki The Globe and Mail]; its 1979 and 1980 endorsements are [?]",
+   "format": "broadsheet, morning",
+   "mastheadStyle": "high-contrast blackletter or engraved roman nameplate, original drawing (no copy of the real nameplate)",
+   "reach": "national",
+   "notes": "Editor-in-chief Richard Doyle 1978-1983, Norman Webster 1983-1989 [single-source: enwiki The Globe and Mail]. Ottawa bureau chief from about 1978: Jeffrey Simpson [single-source: enwiki Jeffrey Simpson]. First Guild strike vote 1982.",
+   "tags": [
+    "[verified: enwiki The Globe and Mail; enwiki Royal Commission on Newspapers]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "star",
+   "name": "Toronto Star",
+   "city": "Toronto",
+   "province": "ON",
+   "language": "en",
+   "founded": "1892 (Evening Star); Toronto Star from 1971",
+   "closed": null,
+   "owner1979": "Torstar (Honderich)",
+   "ownerArc": "unchanged; first morning edition 1981",
+   "lean": "Liberal-leaning, progressive, nationalist ('Canada's largest daily')",
+   "leanTags": [
+    "Liberal-leaning",
+    "economic-nationalist",
+    "populist-progressive",
+    "circulation-giant"
+   ],
+   "leanBasis": "Endorsed the Liberals in every federal election for 50 years to 1972; PC in 1972 and 1974; NDP in 1979 [single-source: enwiki Toronto Star] (re-check the 1979 claim before an in-game endorsement repeats it)",
+   "format": "broadsheet, evening (morning edition from 1981)",
+   "mastheadStyle": "bold modern serif nameplate with a star ornament of our own design",
+   "reach": "major metro, Ontario-wide",
+   "notes": "George Bain was its Ottawa columnist 1977-81 [single-source: enwiki George Bain (journalist)]; Pamela Wallin in its Ottawa bureau 1978-80 [single-source: enwiki Pamela Wallin]. Sunday edition since 1977.",
+   "tags": [
+    "[single-source: enwiki Toronto Star]",
+    "[single-source: enwiki Torstar]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "tsun",
+   "name": "Toronto Sun",
+   "city": "Toronto",
+   "province": "ON",
+   "language": "en",
+   "founded": "1 Nov 1971 (after the Toronto Telegram folded)",
+   "closed": null,
+   "owner1979": "Sun Publishing",
+   "ownerArc": "Maclean-Hunter takes 50% of the parent in 1983",
+   "lean": "right-wing populist tabloid, anti-Trudeau, tough on crime",
+   "leanTags": [
+    "conservative",
+    "tabloid",
+    "anti-Trudeau",
+    "Sunshine-Girl",
+    "sports-heavy"
+   ],
+   "leanBasis": "Editorial conservatism and the Sunshine Girl are part of the Sun formula [single-source: enwiki Edmonton Sun]; a 1985 race-relations study criticised its 1978-85 columns [single-source: enwiki Toronto Sun]",
+   "format": "tabloid, morning",
+   "mastheadStyle": "fat condensed slab capitals in a red box with a sun-burst of our own design",
+   "reach": "major metro",
+   "notes": "Ottawa columnist: Douglas Fisher (former CCF MP) since 1971 [single-source: enwiki Douglas Fisher (politician)]. Dalton Camp also wrote for it [single-source: enwiki Dalton Camp].",
+   "tags": [
+    "[verified: enwiki Toronto Sun; enwiki Sun Media]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "fpost",
+   "name": "The Financial Post",
+   "city": "Toronto",
+   "province": "ON",
+   "language": "en",
+   "founded": "1907",
+   "closed": null,
+   "owner1979": "Maclean-Hunter",
+   "ownerArc": "bought by Sun Media 1987; daily from 1 Feb 1988",
+   "lean": "pro-business, free-market",
+   "leanTags": [
+    "business",
+    "weekly",
+    "Bay-Street"
+   ],
+   "leanBasis": "[design value]",
+   "format": "weekly broadsheet (daily only from 1988)",
+   "mastheadStyle": "pink-tinted business-paper nameplate, original",
+   "reach": "national business",
+   "notes": "A weekly in 1979: a business scoop lands on Saturday, not overnight.",
+   "tags": [
+    "[single-source: enwiki Financial Post]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "ocitizen",
+   "name": "Ottawa Citizen",
+   "city": "Ottawa",
+   "province": "ON",
+   "language": "en",
+   "founded": "1845 (Bytown Packet); Citizen from 1851",
+   "closed": null,
+   "owner1979": "Southam (since 1897)",
+   "ownerArc": "monopoly English daily after 27 Aug 1980",
+   "lean": "centrist, civil-service town paper, Liberal-tolerant",
+   "leanTags": [
+    "capital",
+    "public-service",
+    "local-politics",
+    "centrist"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, evening [?]",
+   "mastheadStyle": "dignified roman nameplate with a Peace Tower ornament of our own design",
+   "reach": "Ottawa region",
+   "notes": "Editor-in-chief Russell Mills 1976-1984, then publisher [single-source: enwiki Ottawa Citizen].",
+   "tags": [
+    "[verified: enwiki Ottawa Citizen; enwiki Southam Inc.]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "ojournal",
+   "name": "Ottawa Journal",
+   "city": "Ottawa",
+   "province": "ON",
+   "language": "en",
+   "founded": "10 Dec 1885",
+   "closed": "27 Aug 1980",
+   "owner1979": "FP Publications (since 1959)",
+   "ownerArc": "Thomson from January 1980; closed by Thomson 27 Aug 1980",
+   "lean": "Conservative tradition (Grattan O'Leary's paper), the Hill's second voice",
+   "leanTags": [
+    "Tory-tradition",
+    "capital",
+    "doomed"
+   ],
+   "leanBasis": "Long Conservative association through editor and senator Grattan O'Leary [?]",
+   "format": "broadsheet, afternoon [?]",
+   "mastheadStyle": "sturdy 1950s roman nameplate, original",
+   "reach": "Ottawa region",
+   "notes": "The paper GM tone is modelled on (§12.5). Its closure is a hard event; the player's media empire can try to buy it first (see events).",
+   "tags": [
+    "[verified: enwiki Ottawa Journal; facts-check.md #80]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "ledroit",
+   "name": "Le Droit",
+   "city": "Ottawa",
+   "province": "ON",
+   "language": "fr",
+   "founded": "27 Mar 1913",
+   "closed": null,
+   "owner1979": "Missionary Oblates of Mary Immaculate",
+   "ownerArc": "sold to UniMédia (Francœur) in the early 1980s",
+   "lean": "Franco-Ontarian, Catholic roots, federalist-leaning",
+   "leanTags": [
+    "franco-ontarien",
+    "Catholic-roots",
+    "Outaouais"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet (tabloid only from Oct 1987)",
+   "mastheadStyle": "classical French roman nameplate, original",
+   "reach": "Ottawa-Gatineau francophones",
+   "notes": "The only French daily in Ontario. Strike in 1982. Cartoonist from 1981: an invented successor in-game (do not imitate the real one).",
+   "tags": [
+    "[verified: enwiki Le Droit; frwiki Le Droit]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "lapresse",
+   "name": "La Presse",
+   "city": "Montreal",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1884",
+   "closed": null,
+   "owner1979": "Power Corporation / Gesca (Desmarais)",
+   "ownerArc": "unchanged",
+   "lean": "federalist, centrist, the big Saturday paper",
+   "leanTags": [
+    "federalist",
+    "centrist",
+    "largest-French-daily",
+    "Power-Corp"
+   ],
+   "leanBasis": "Editorialised for the No in the 1980 referendum [verified: enwiki La Presse; frwiki La Presse (Montréal)]",
+   "format": "broadsheet, afternoon [?]",
+   "mastheadStyle": "tall Didone (Bodoni-style) capitals, original drawing",
+   "reach": "Quebec-wide",
+   "notes": "Strike 7 Oct 1977 - 8 May 1978 (pre-game). Roger Lemelin president and publisher 1972-1980 [single-source: frwiki La Presse]. Michel Roy chief editorialist from 1982 [single-source: frwiki Michel Roy (journaliste)]. Lysiane Gagnon writes for it from 1980 [single-source: enwiki Lysiane Gagnon].",
+   "tags": [
+    "[verified: enwiki La Presse; frwiki La Presse (Montréal)]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "ledevoir",
+   "name": "Le Devoir",
+   "city": "Montreal",
+   "province": "QC",
+   "language": "fr",
+   "founded": "January 1910",
+   "closed": null,
+   "owner1979": "Independent (L'Imprimerie populaire)",
+   "ownerArc": "unchanged",
+   "lean": "independent nationalist intellectual paper, small but read by every elite",
+   "leanTags": [
+    "independent",
+    "nationalist",
+    "intellectual",
+    "agenda-setter"
+   ],
+   "leanBasis": "1979 federal: no explicit endorsement but wanted the Liberals in opposition (Michel Roy, 14 May 1979); 1980 federal: NDP plus some Liberal and PC candidates; 1984: PC plus some others; 1980 referendum: editor Michel Roy wrote for the No on 12 May 1980 while other editorialists differed [single-source: frwiki Le Devoir (table of endorsements, citing the editorials)]",
+   "format": "broadsheet, morning",
+   "mastheadStyle": "austere serif masthead with a motto ribbon of our own wording",
+   "reach": "Quebec elites",
+   "notes": "Claude Ryan director to 1978 (then Quebec Liberal leader); Michel Roy acting director 1978-1981; Jean-Louis Roy director 1981-1986 [verified: frwiki Le Devoir; frwiki Michel Roy (journaliste)]. Lise Bissonnette editor-in-chief from 1982 [single-source: enwiki Lise Bissonnette].",
+   "tags": [
+    "[verified: enwiki Le Devoir; frwiki Le Devoir]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "gazette",
+   "name": "The Gazette",
+   "city": "Montreal",
+   "province": "QC",
+   "language": "en",
+   "founded": "3 Jun 1778",
+   "closed": null,
+   "owner1979": "Southam (since 22 Oct 1968)",
+   "ownerArc": "sole English daily in Montreal after the Star's closure; Southam buys out Thomson's option stake 27 Aug 1980",
+   "lean": "anglophone Montreal, federalist, Liberal-leaning",
+   "leanTags": [
+    "anglo-Montreal",
+    "federalist",
+    "Liberal-leaning"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, morning",
+   "mastheadStyle": "18th-century Caslon-style nameplate, original",
+   "reach": "anglophone Quebec",
+   "notes": "Gains the Star's readers and advertisers after the 1978-79 strike.",
+   "tags": [
+    "[verified: enwiki The Gazette (Montreal); enwiki Royal Commission on Newspapers]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "mtlstar",
+   "name": "The Montreal Star",
+   "city": "Montreal",
+   "province": "QC",
+   "language": "en",
+   "founded": "16 Jan 1869",
+   "closed": "25 Sep 1979",
+   "owner1979": "FP Publications (since 1963)",
+   "ownerArc": "closed by FP 25 Sep 1979",
+   "lean": "old-money anglophone afternoon paper",
+   "leanTags": [
+    "anglo-Montreal",
+    "afternoon",
+    "doomed"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, afternoon",
+   "mastheadStyle": "Victorian roman nameplate, original",
+   "reach": "anglophone Quebec",
+   "notes": "Eight-month pressmen's strike 1978 to February 1979; reopens, loses readers to The Gazette and closes 25 Sep 1979, three and a half months into the game.",
+   "tags": [
+    "[verified: enwiki The Montreal Star; enwiki Royal Commission on Newspapers]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "jdm",
+   "name": "Le Journal de Montréal",
+   "city": "Montreal",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1964",
+   "closed": null,
+   "owner1979": "Quebecor (Péladeau)",
+   "ownerArc": "unchanged",
+   "lean": "populist tabloid: crime, sport, showbiz; nationalist-tolerant",
+   "leanTags": [
+    "tabloid",
+    "populist",
+    "sports",
+    "largest-circulation-tabloid"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid, morning",
+   "mastheadStyle": "heavy condensed sans in a red bar, original",
+   "reach": "Montreal and Quebec",
+   "notes": "Gérard Cellier director 1964-1985 [single-source: enwiki Le Journal de Montréal].",
+   "tags": [
+    "[verified: enwiki Le Journal de Montréal; enwiki Quebecor]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "dimmatin",
+   "name": "Dimanche-Matin",
+   "city": "Montreal",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1954",
+   "closed": "17 Nov 1985",
+   "owner1979": "UniMédia",
+   "ownerArc": "closed 1985 when La Presse and the Journal began Sunday editions",
+   "lean": "popular Sunday paper",
+   "leanTags": [
+    "Sunday",
+    "popular"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid, Sunday",
+   "mastheadStyle": "",
+   "reach": "Quebec",
+   "notes": "",
+   "tags": [
+    "[single-source: frwiki Dimanche-Matin]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "lesoleil",
+   "name": "Le Soleil",
+   "city": "Quebec City",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1896",
+   "closed": null,
+   "owner1979": "UniMédia (Francœur), after the Gilbert family sold it (sale announced 1973) [?] on the exact year of the UniMédia purchase",
+   "ownerArc": "becomes a morning paper in 1984; Hollinger 1987",
+   "lean": "the capital's paper; Liberal origins, now neutral-federalist",
+   "leanTags": [
+    "capitale",
+    "provincial-politics",
+    "federalist-leaning"
+   ],
+   "leanBasis": "Born from the Liberal L'Électeur; cut its Liberal ties in 1957 [single-source: enwiki Le Soleil (Quebec)]",
+   "format": "broadsheet, evening (morning from 1984)",
+   "mastheadStyle": "sun-ray ornament over a Didone nameplate, original",
+   "reach": "Quebec City and eastern Quebec",
+   "notes": "Newsroom strike 30 Aug 1977 - 8 Jul 1978 (pre-game) [single-source: frwiki Le Soleil (Québec)]. Serves Lotbinière (Socred archetype).",
+   "tags": [
+    "[verified: enwiki Le Soleil (Quebec); frwiki Le Soleil (Québec)]"
+   ],
+   "ridings": [
+    "Lotbinière"
+   ]
+  },
+  {
+   "id": "jdq",
+   "name": "Le Journal de Québec",
+   "city": "Quebec City",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1967",
+   "closed": null,
+   "owner1979": "Quebecor",
+   "ownerArc": "unchanged",
+   "lean": "populist tabloid",
+   "leanTags": [
+    "tabloid",
+    "populist"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid, morning",
+   "mastheadStyle": "",
+   "reach": "Quebec City",
+   "notes": "Ran a Saguenay-Lac-Saint-Jean edition 1973-1981.",
+   "tags": [
+    "[single-source: enwiki Le Journal de Québec]"
+   ],
+   "ridings": [
+    "Lotbinière"
+   ]
+  },
+  {
+   "id": "nouvelliste",
+   "name": "Le Nouvelliste",
+   "city": "Trois-Rivières",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1920 [?]",
+   "closed": null,
+   "owner1979": "Power Corporation / Gesca (bought from the Dansereau family about 1972) [single-source: frwiki La Presse (Montréal)]",
+   "ownerArc": "unchanged",
+   "lean": "regional, federalist",
+   "leanTags": [
+    "regional",
+    "Mauricie"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Mauricie",
+   "notes": "",
+   "tags": [
+    "[single-source: frwiki La Presse (Montréal)]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "tribune",
+   "name": "La Tribune",
+   "city": "Sherbrooke",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1910 [?]",
+   "closed": null,
+   "owner1979": "Power Corporation / Gesca (Desmarais bought it in 1955)",
+   "ownerArc": "unchanged",
+   "lean": "regional, federalist",
+   "leanTags": [
+    "regional",
+    "Estrie"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Eastern Townships",
+   "notes": "About 40,000 copies in the 1970s, 50,000 in the 1980s [single-source: frwiki La Tribune (Sherbrooke)].",
+   "tags": [
+    "[single-source: frwiki La Tribune (Sherbrooke)]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "quotidien",
+   "name": "Le Quotidien",
+   "city": "Chicoutimi",
+   "province": "QC",
+   "language": "fr",
+   "founded": "1 Oct 1973",
+   "closed": null,
+   "owner1979": "UniMédia",
+   "ownerArc": "unchanged",
+   "lean": "regional; the Saguenay's own voice",
+   "leanTags": [
+    "regional",
+    "Saguenay"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Saguenay-Lac-Saint-Jean",
+   "notes": "About 26,000 copies in 1980 [single-source: enwiki Le Quotidien (Quebec)].",
+   "tags": [
+    "[single-source: enwiki Le Quotidien (Quebec)]",
+    "[single-source: frwiki Le Quotidien (Saguenay)]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "chronicle",
+   "name": "The Chronicle-Herald / The Mail-Star",
+   "city": "Halifax",
+   "province": "NS",
+   "language": "en",
+   "founded": "1874 (Herald); combined titles from 1949",
+   "closed": null,
+   "owner1979": "Halifax Herald Ltd. (Dennis family)",
+   "ownerArc": "unchanged",
+   "lean": "provincial institution, small-c conservative, PC-friendly",
+   "leanTags": [
+    "Nova-Scotia-wide",
+    "independent-family",
+    "PC-friendly"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet; Chronicle-Herald morning, Mail-Star evening",
+   "mastheadStyle": "Scotch-roman nameplate with an anchor ornament of our own design",
+   "reach": "all of Nova Scotia",
+   "notes": "The daily the South Shore reads. Two titles, one newsroom.",
+   "tags": [
+    "[single-source: enwiki The Chronicle Herald]"
+   ],
+   "ridings": [
+    "South Shore",
+    "Halifax",
+    "Halifax West",
+    "Dartmouth—Halifax East"
+   ]
+  },
+  {
+   "id": "dailynews",
+   "name": "The Daily News (Dartmouth/Halifax)",
+   "city": "Halifax",
+   "province": "NS",
+   "language": "en",
+   "founded": "1974",
+   "closed": null,
+   "owner1979": "Bentley family [single-source: enwiki The Daily News (Halifax)]",
+   "ownerArc": "renamed The Daily News and moved downtown in 1981",
+   "lean": "scrappy local tabloid",
+   "leanTags": [
+    "tabloid",
+    "upstart"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid",
+   "mastheadStyle": "",
+   "reach": "Halifax-Dartmouth",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki The Daily News (Halifax)]"
+   ],
+   "ridings": [
+    "Halifax",
+    "Dartmouth—Halifax East"
+   ]
+  },
+  {
+   "id": "bulletin",
+   "name": "The Bridgewater Bulletin",
+   "city": "Bridgewater",
+   "province": "NS",
+   "language": "en",
+   "founded": "1888",
+   "closed": "2011 (merged into LighthouseNOW)",
+   "owner1979": "Lighthouse Publishing (family) [?] for 1979 ownership",
+   "ownerArc": "unchanged",
+   "lean": "community weekly",
+   "leanTags": [
+    "weekly",
+    "community",
+    "South-Shore"
+   ],
+   "leanBasis": "[design value]",
+   "format": "weekly tabloid",
+   "mastheadStyle": "",
+   "reach": "Lunenburg County",
+   "notes": "Weekly: a riding event lands on Wednesday [?].",
+   "tags": [
+    "[single-source: enwiki The Bridgewater Bulletin]"
+   ],
+   "ridings": [
+    "South Shore"
+   ]
+  },
+  {
+   "id": "progressent",
+   "name": "Lunenburg Progress Enterprise",
+   "city": "Lunenburg",
+   "province": "NS",
+   "language": "en",
+   "founded": "1876",
+   "closed": "2011 (merged into LighthouseNOW)",
+   "owner1979": "Lighthouse Publishing (family) [?]",
+   "ownerArc": "unchanged",
+   "lean": "community weekly; fishing and shipbuilding town",
+   "leanTags": [
+    "weekly",
+    "fisheries"
+   ],
+   "leanBasis": "[design value]",
+   "format": "weekly",
+   "mastheadStyle": "",
+   "reach": "Lunenburg",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Lunenburg Progress Enterprise]"
+   ],
+   "ridings": [
+    "South Shore"
+   ]
+  },
+  {
+   "id": "capebreton",
+   "name": "Cape Breton Post",
+   "city": "Sydney",
+   "province": "NS",
+   "language": "en",
+   "founded": "1901 (Post); Post-Record 1933-56",
+   "closed": null,
+   "owner1979": "Thomson (since Dec 1971)",
+   "ownerArc": "unchanged",
+   "lean": "industrial Cape Breton, Liberal-tolerant",
+   "leanTags": [
+    "regional",
+    "steel-and-coal"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Cape Breton",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Cape Breton Post]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "telegram",
+   "name": "The Evening Telegram",
+   "city": "St. John's",
+   "province": "NL",
+   "language": "en",
+   "founded": "1879",
+   "closed": null,
+   "owner1979": "Thomson (since 1970)",
+   "ownerArc": "unchanged",
+   "lean": "Newfoundland's main daily",
+   "leanTags": [
+    "regional",
+    "Newfoundland"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, evening",
+   "mastheadStyle": "",
+   "reach": "Newfoundland",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki The Telegram]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "guardian",
+   "name": "The Guardian",
+   "city": "Charlottetown",
+   "province": "PE",
+   "language": "en",
+   "founded": "1870s",
+   "closed": null,
+   "owner1979": "Thomson (since the 1950s)",
+   "ownerArc": "unchanged",
+   "lean": "island paper",
+   "leanTags": [
+    "regional",
+    "PEI"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "PEI",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Charlottetown Guardian]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "telegraphj",
+   "name": "Telegraph-Journal",
+   "city": "Saint John",
+   "province": "NB",
+   "language": "en",
+   "founded": "1862",
+   "closed": null,
+   "owner1979": "Irving family (since 1944)",
+   "ownerArc": "unchanged",
+   "lean": "Irving-owned provincial paper",
+   "leanTags": [
+    "Irving",
+    "provincial"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, morning",
+   "mastheadStyle": "",
+   "reach": "New Brunswick",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Telegraph-Journal]"
+   ],
+   "ridings": [
+    "Madawaska—Victoria"
+   ]
+  },
+  {
+   "id": "evangeline",
+   "name": "L'Évangéline",
+   "city": "Moncton",
+   "province": "NB",
+   "language": "fr",
+   "founded": "23 Nov 1887",
+   "closed": "27 Sep 1982",
+   "owner1979": "Les Œuvres de presse acadiennes (non-profit, since 1974)",
+   "ownerArc": "closed 27 Sep 1982 with a $800,000 deficit",
+   "lean": "the Acadian voice",
+   "leanTags": [
+    "Acadian",
+    "doomed",
+    "community-cause"
+   ],
+   "leanBasis": "[design value]",
+   "format": "daily",
+   "mastheadStyle": "",
+   "reach": "Acadian New Brunswick",
+   "notes": "Circulation about 21,000 in 1980. Successor L'Acadie Nouvelle launches 6 Jun 1984 in Caraquet. Natural home paper of the Acadian Grit archetype (Madawaska—Victoria).",
+   "tags": [
+    "[verified: enwiki L'Évangéline; frwiki L'Évangéline]"
+   ],
+   "ridings": [
+    "Madawaska—Victoria"
+   ]
+  },
+  {
+   "id": "timestrans",
+   "name": "Moncton Times / Moncton Transcript",
+   "city": "Moncton",
+   "province": "NB",
+   "language": "en",
+   "founded": "1868 / 1882",
+   "closed": "merged into the Times & Transcript, first issue 3 Jan 1983",
+   "owner1979": "Irving [?]",
+   "ownerArc": "merged 1983",
+   "lean": "",
+   "leanTags": [
+    "Irving"
+   ],
+   "leanBasis": "[design value]",
+   "format": "two dailies",
+   "mastheadStyle": "",
+   "reach": "Moncton",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Times & Transcript]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "wfp",
+   "name": "Winnipeg Free Press",
+   "city": "Winnipeg",
+   "province": "MB",
+   "language": "en",
+   "founded": "30 Nov 1872",
+   "closed": null,
+   "owner1979": "FP Publications (flagship)",
+   "ownerArc": "Thomson from January 1980; monopoly after 27 Aug 1980",
+   "lean": "Liberal tradition (Dafoe's paper), free-trade West",
+   "leanTags": [
+    "Liberal-tradition",
+    "western",
+    "free-trade"
+   ],
+   "leanBasis": "Historic Liberal voice under J. W. Dafoe [?]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Manitoba",
+   "notes": "",
+   "tags": [
+    "[verified: enwiki Winnipeg Free Press; enwiki Royal Commission on Newspapers]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "wtrib",
+   "name": "The Winnipeg Tribune",
+   "city": "Winnipeg",
+   "province": "MB",
+   "language": "en",
+   "founded": "1890",
+   "closed": "27 Aug 1980",
+   "owner1979": "Southam",
+   "ownerArc": "closed by Southam 27 Aug 1980 without warning; 375 jobs",
+   "lean": "the scrappier No. 2 paper",
+   "leanTags": [
+    "underdog",
+    "doomed"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, afternoon [?]",
+   "mastheadStyle": "",
+   "reach": "Winnipeg",
+   "notes": "Launched the local Trib Magazine on 24 Nov 1979. Laid-off staff help start the Winnipeg Sun, first edition 5 Nov 1980.",
+   "tags": [
+    "[verified: enwiki The Winnipeg Tribune; facts-check.md #80]",
+    "[single-source: enwiki Winnipeg Sun]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "wsun",
+   "name": "Winnipeg Sun",
+   "city": "Winnipeg",
+   "province": "MB",
+   "language": "en",
+   "founded": "5 Nov 1980",
+   "closed": null,
+   "owner1979": "local founders [?]",
+   "ownerArc": "morning home delivery from 4 Aug 1981",
+   "lean": "populist tabloid",
+   "leanTags": [
+    "tabloid",
+    "launch-1980"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid",
+   "mastheadStyle": "",
+   "reach": "Winnipeg",
+   "notes": "A launch event the player can join or bankroll.",
+   "tags": [
+    "[single-source: enwiki Winnipeg Sun]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "leaderpost",
+   "name": "Regina Leader-Post",
+   "city": "Regina",
+   "province": "SK",
+   "language": "en",
+   "founded": "1883",
+   "closed": null,
+   "owner1979": "Armadale (Sifton)",
+   "ownerArc": "unchanged",
+   "lean": "Liberal-leaning in a CCF-NDP province [?]",
+   "leanTags": [
+    "regional",
+    "Sifton"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "southern Saskatchewan",
+   "notes": "",
+   "tags": [
+    "[verified: enwiki Regina Leader-Post; enwiki The StarPhoenix]"
+   ],
+   "ridings": [
+    "Yorkton—Melville"
+   ]
+  },
+  {
+   "id": "starphoenix",
+   "name": "Saskatoon StarPhoenix",
+   "city": "Saskatoon",
+   "province": "SK",
+   "language": "en",
+   "founded": "1902 (amalgamated 1928)",
+   "closed": null,
+   "owner1979": "Armadale (Sifton, since 1928)",
+   "ownerArc": "unchanged",
+   "lean": "",
+   "leanTags": [
+    "regional",
+    "Sifton"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "northern Saskatchewan",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki The StarPhoenix]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "wproducer",
+   "name": "The Western Producer",
+   "city": "Saskatoon",
+   "province": "SK",
+   "language": "en",
+   "founded": "24 Aug 1923",
+   "closed": null,
+   "owner1979": "Saskatchewan Wheat Pool [?]",
+   "ownerArc": "unchanged",
+   "lean": "farm weekly; co-op, pro-Crow-rate",
+   "leanTags": [
+    "farm",
+    "weekly",
+    "co-op"
+   ],
+   "leanBasis": "[design value]",
+   "format": "weekly tabloid",
+   "mastheadStyle": "",
+   "reach": "prairie farms",
+   "notes": "The farm-gate paper for the Saskatchewan co-op archetype; Crow-rate fights (1982-83) are its front page.",
+   "tags": [
+    "[single-source: enwiki The Western Producer]"
+   ],
+   "ridings": [
+    "Yorkton—Melville"
+   ]
+  },
+  {
+   "id": "calherald",
+   "name": "Calgary Herald",
+   "city": "Calgary",
+   "province": "AB",
+   "language": "en",
+   "founded": "31 Aug 1883",
+   "closed": null,
+   "owner1979": "Southam (majority since 1908)",
+   "ownerArc": "unchanged",
+   "lean": "oil-town establishment, PC, anti-NEP from Oct 1980",
+   "leanTags": [
+    "oilpatch",
+    "Alberta-PC",
+    "anti-NEP",
+    "establishment"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "oil-derrick ornament over a modern serif nameplate, original",
+   "reach": "Calgary and southern Alberta",
+   "notes": "Publisher Frank Swanson until July 1982, then Patrick O'Callaghan 1982-89 [single-source: enwiki Calgary Herald].",
+   "tags": [
+    "[single-source: enwiki Calgary Herald]"
+   ],
+   "ridings": [
+    "Calgary South",
+    "Calgary Centre",
+    "Calgary West",
+    "Calgary North",
+    "Calgary East"
+   ]
+  },
+  {
+   "id": "albertan",
+   "name": "The Albertan",
+   "city": "Calgary",
+   "province": "AB",
+   "language": "en",
+   "founded": "1899 (as Albertan)",
+   "closed": "Aug 1980 (relaunched as the Calgary Sun)",
+   "owner1979": "FP Publications",
+   "ownerArc": "Thomson Jan 1980; sold to the Sun group 31 Jul 1980 ($1.3M) and relaunched days later as the Calgary Sun",
+   "lean": "Calgary's No. 2 paper, a morning tabloid-size",
+   "leanTags": [
+    "underdog",
+    "doomed"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid-size, morning",
+   "mastheadStyle": "",
+   "reach": "Calgary",
+   "notes": "",
+   "tags": [
+    "[verified: enwiki Calgary Sun; enwiki Sun Media]"
+   ],
+   "ridings": [
+    "Calgary South"
+   ]
+  },
+  {
+   "id": "calsun",
+   "name": "Calgary Sun",
+   "city": "Calgary",
+   "province": "AB",
+   "language": "en",
+   "founded": "Aug 1980",
+   "closed": null,
+   "owner1979": "Sun Publishing",
+   "ownerArc": "from launch",
+   "lean": "conservative populist tabloid, loud anti-NEP voice",
+   "leanTags": [
+    "tabloid",
+    "conservative",
+    "anti-NEP",
+    "launch-1980"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid",
+   "mastheadStyle": "",
+   "reach": "Calgary",
+   "notes": "",
+   "tags": [
+    "[verified: enwiki Calgary Sun; enwiki Sun Media]"
+   ],
+   "ridings": [
+    "Calgary South"
+   ]
+  },
+  {
+   "id": "edjournal",
+   "name": "Edmonton Journal",
+   "city": "Edmonton",
+   "province": "AB",
+   "language": "en",
+   "founded": "1903",
+   "closed": null,
+   "owner1979": "Southam (since 1912)",
+   "ownerArc": "1982 combines search; Hunter v Southam",
+   "lean": "establishment, Conservative since founding",
+   "leanTags": [
+    "establishment",
+    "capital-of-Alberta",
+    "PC"
+   ],
+   "leanBasis": "Founded with a pro-Conservative editorial policy [single-source: enwiki Edmonton Journal]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Edmonton",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Edmonton Journal]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "edsun",
+   "name": "Edmonton Sun",
+   "city": "Edmonton",
+   "province": "AB",
+   "language": "en",
+   "founded": "2 Apr 1978",
+   "closed": null,
+   "owner1979": "Sun Publishing (partnership; full ownership 1981)",
+   "ownerArc": "",
+   "lean": "conservative tabloid",
+   "leanTags": [
+    "tabloid",
+    "conservative"
+   ],
+   "leanBasis": "[design value]",
+   "format": "tabloid",
+   "mastheadStyle": "",
+   "reach": "Edmonton",
+   "notes": "",
+   "tags": [
+    "[verified: enwiki Edmonton Sun; enwiki Sun Media]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "lethherald",
+   "name": "Lethbridge Herald",
+   "city": "Lethbridge",
+   "province": "AB",
+   "language": "en",
+   "founded": "1905",
+   "closed": null,
+   "owner1979": "FP Publications",
+   "ownerArc": "Thomson from 1980",
+   "lean": "",
+   "leanTags": [
+    "regional"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "southern Alberta",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Lethbridge Herald]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "vsun",
+   "name": "The Vancouver Sun",
+   "city": "Vancouver",
+   "province": "BC",
+   "language": "en",
+   "founded": "12 Feb 1912",
+   "closed": null,
+   "owner1979": "Pacific Press (FP 50%, Southam 50%)",
+   "ownerArc": "Southam 100% of Pacific Press from 27 Aug 1980",
+   "lean": "Liberal-leaning broadsheet, west-coast establishment",
+   "leanTags": [
+    "establishment",
+    "west-coast"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, afternoon [?]",
+   "mastheadStyle": "",
+   "reach": "BC",
+   "notes": "Marjorie Nichols wrote for it (Victoria bureau from 1972, later Ottawa) [single-source: enwiki Marjorie Nichols].",
+   "tags": [
+    "[verified: enwiki Vancouver Sun; enwiki Royal Commission on Newspapers]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "province",
+   "name": "The Province",
+   "city": "Vancouver",
+   "province": "BC",
+   "language": "en",
+   "founded": "1898",
+   "closed": null,
+   "owner1979": "Pacific Press (Southam side; Southam owned it since 1923)",
+   "ownerArc": "Southam outright control via Pacific Press from 1980",
+   "lean": "populist morning paper",
+   "leanTags": [
+    "populist",
+    "tabloid-later"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet in 1979 [?] (tabloid later)",
+   "mastheadStyle": "",
+   "reach": "BC",
+   "notes": "Pacific Press strike precedent: 1970 three-month shutdown.",
+   "tags": [
+    "[single-source: enwiki The Province]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "victoria",
+   "name": "Victoria Daily Times / Daily Colonist",
+   "city": "Victoria",
+   "province": "BC",
+   "language": "en",
+   "founded": "1884 / 1858",
+   "closed": "merged 2 Sep 1980 as the Times Colonist",
+   "owner1979": "FP Publications (Victoria Press)",
+   "ownerArc": "Thomson from 1980; merger 2 Sep 1980",
+   "lean": "provincial capital papers",
+   "leanTags": [
+    "capital",
+    "merger-1980"
+   ],
+   "leanBasis": "[design value]",
+   "format": "two dailies",
+   "mastheadStyle": "",
+   "reach": "Vancouver Island",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Times Colonist]"
+   ],
+   "ridings": [
+    "Nanaimo—Alberni"
+   ]
+  },
+  {
+   "id": "ptbo",
+   "name": "The Peterborough Examiner",
+   "city": "Peterborough",
+   "province": "ON",
+   "language": "en",
+   "founded": "1847",
+   "closed": null,
+   "owner1979": "Thomson (sold by the Davies family in 1967)",
+   "ownerArc": "unchanged",
+   "lean": "small-city paper with a literary past (Robertson Davies edited it 1942-55)",
+   "leanTags": [
+    "local",
+    "Thomson",
+    "literary-heritage"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet, evening [?]",
+   "mastheadStyle": "1840s-style roman nameplate with a lift-lock ornament of our own design",
+   "reach": "Peterborough city and county",
+   "notes": "Peg Hollis's home paper (§2.6). The Lift Lock op-ed lands here.",
+   "tags": [
+    "[single-source: enwiki The Peterborough Examiner]"
+   ],
+   "ridings": [
+    "Peterborough"
+   ]
+  },
+  {
+   "id": "hamspec",
+   "name": "The Hamilton Spectator",
+   "city": "Hamilton",
+   "province": "ON",
+   "language": "en",
+   "founded": "1846",
+   "closed": null,
+   "owner1979": "Southam (the chain's first paper, 1877)",
+   "ownerArc": "unchanged",
+   "lean": "steel-town paper",
+   "leanTags": [
+    "steel",
+    "Southam-flagship"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Hamilton",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki The Hamilton Spectator]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "lfp",
+   "name": "The London Free Press",
+   "city": "London",
+   "province": "ON",
+   "language": "en",
+   "founded": "2 Jan 1849",
+   "closed": null,
+   "owner1979": "Blackburn family",
+   "ownerArc": "evening edition dropped 1981",
+   "lean": "",
+   "leanTags": [
+    "family-owned"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "southwestern Ontario",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki The London Free Press]"
+   ],
+   "ridings": []
+  },
+  {
+   "id": "sudbury",
+   "name": "The Sudbury Star",
+   "city": "Sudbury",
+   "province": "ON",
+   "language": "en",
+   "founded": "1909",
+   "closed": null,
+   "owner1979": "Thomson (since 1955)",
+   "ownerArc": "unchanged",
+   "lean": "Inco-town paper",
+   "leanTags": [
+    "mining",
+    "Thomson"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Sudbury basin",
+   "notes": "Home paper for the Nickel Belt steelworker archetype.",
+   "tags": [
+    "[single-source: enwiki The Sudbury Star]"
+   ],
+   "ridings": [
+    "Nickel Belt"
+   ]
+  },
+  {
+   "id": "saultstar",
+   "name": "Sault Star",
+   "city": "Sault Ste. Marie",
+   "province": "ON",
+   "language": "en",
+   "founded": "[?]",
+   "closed": null,
+   "owner1979": "Southam [?]",
+   "ownerArc": "",
+   "lean": "steel-town paper",
+   "leanTags": [
+    "steel"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Sault Ste. Marie",
+   "notes": "Home paper for the Algoma Steel archetype. All fields unchecked.",
+   "tags": [
+    "[?]"
+   ],
+   "ridings": [
+    "Sault Ste. Marie"
+   ]
+  },
+  {
+   "id": "whig",
+   "name": "The Kingston Whig-Standard",
+   "city": "Kingston",
+   "province": "ON",
+   "language": "en",
+   "founded": "1834 (British Whig)",
+   "closed": null,
+   "owner1979": "Davies family [?]",
+   "ownerArc": "",
+   "lean": "",
+   "leanTags": [
+    "local"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Kingston",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki The Kingston Whig-Standard]"
+   ],
+   "ridings": [
+    "Kingston and the Islands"
+   ]
+  },
+  {
+   "id": "windsor",
+   "name": "The Windsor Star",
+   "city": "Windsor",
+   "province": "ON",
+   "language": "en",
+   "founded": "1888",
+   "closed": null,
+   "owner1979": "Southam [?]",
+   "ownerArc": "",
+   "lean": "auto-town paper",
+   "leanTags": [
+    "auto"
+   ],
+   "leanBasis": "[design value]",
+   "format": "broadsheet",
+   "mastheadStyle": "",
+   "reach": "Windsor",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Windsor Star (founding)]"
+   ],
+   "ridings": []
+  }
+ ],
+ "magazines": [
+  {
+   "id": "macleans",
+   "name": "Maclean's",
+   "lang": "en",
+   "frequency": "weekly news magazine from 1978 (fortnightly 1975-78)",
+   "owner": "Maclean-Hunter",
+   "lean": "centrist national magazine; Ottawa bureau since 1975",
+   "leanTags": [
+    "national",
+    "newsmagazine",
+    "columnist-driven"
+   ],
+   "notes": "Editor Peter C. Newman to 1982, then Kevin Doyle. Ottawa bureau chief Robert Lewis from 1975, managing editor 1982. Allan Fotheringham's back-page column from October 1975.",
+   "tags": [
+    "[verified: enwiki Maclean's (infobox and text); enwiki Robert Lewis (journalist)]",
+    "[single-source: enwiki Allan Fotheringham]"
+   ]
+  },
+  {
+   "id": "lactualite",
+   "name": "L'actualité",
+   "lang": "fr",
+   "frequency": "monthly [?]",
+   "owner": "Maclean-Hunter",
+   "lean": "federalist-leaning Quebec news magazine [design value]",
+   "leanTags": [
+    "Quebec",
+    "newsmagazine"
+   ],
+   "notes": "Maclean-Hunter merged a defunct Actualité with Le Magazine Maclean (1961-) in 1976. Editor-in-chief Jean Paré, to 1998.",
+   "tags": [
+    "[verified: enwiki L'actualité; enwiki Maclean's]"
+   ]
+  },
+  {
+   "id": "satnight",
+   "name": "Saturday Night",
+   "lang": "en",
+   "frequency": "monthly [?]",
+   "owner": "investor group led by Murray Frum (rescued 1974) [?]",
+   "lean": "liberal literary-political monthly",
+   "leanTags": [
+    "literary",
+    "long-form",
+    "Toronto-intelligentsia"
+   ],
+   "notes": "Editor Robert Fulford 1968-1987.",
+   "tags": [
+    "[single-source: enwiki Saturday Night (magazine)]"
+   ]
+  },
+  {
+   "id": "albertareport",
+   "name": "Alberta Report",
+   "lang": "en",
+   "frequency": "weekly",
+   "owner": "Ted Byfield",
+   "lean": "western-alienation social-conservative weekly",
+   "leanTags": [
+    "western-alienation",
+    "social-conservative",
+    "anti-NEP"
+   ],
+   "notes": "Byfield's St. John's Edmonton Report began in 1973; the Alberta Report title dates from 1979 [single-source: enwiki Alberta Report]. Circulation peaked at about 53,000 a week by 1987. The Western separatist mood of 1980-82 is its story.",
+   "tags": [
+    "[single-source: enwiki Alberta Report]"
+   ]
+  },
+  {
+   "id": "chatelaine",
+   "name": "Chatelaine",
+   "lang": "en",
+   "frequency": "monthly",
+   "owner": "Maclean-Hunter",
+   "lean": "mass women's magazine with a feminist streak [design value]",
+   "leanTags": [
+    "women",
+    "mass-market"
+   ],
+   "notes": "",
+   "tags": [
+    "[?]"
+   ]
+  },
+  {
+   "id": "thismag",
+   "name": "This Magazine",
+   "lang": "en",
+   "frequency": "bimonthly [?]",
+   "owner": "independent",
+   "lean": "left nationalist",
+   "leanTags": [
+    "left",
+    "nationalist"
+   ],
+   "notes": "",
+   "tags": [
+    "[?]"
+   ]
+  },
+  {
+   "id": "canforum",
+   "name": "The Canadian Forum",
+   "lang": "en",
+   "frequency": "monthly [?]",
+   "owner": "independent",
+   "lean": "social-democratic intellectual",
+   "leanTags": [
+    "left",
+    "intellectual"
+   ],
+   "notes": "",
+   "tags": [
+    "[?]"
+   ]
+  },
+  {
+   "id": "canbusiness",
+   "name": "Canadian Business",
+   "lang": "en",
+   "frequency": "monthly [?]",
+   "owner": "[?]",
+   "lean": "business",
+   "leanTags": [
+    "business"
+   ],
+   "notes": "Founded 1927, first issue Feb 1928.",
+   "tags": [
+    "[single-source: enwiki Canadian Business]"
+   ]
+  }
+ ],
+ "broadcast": [
+  {
+   "id": "national",
+   "name": "The National",
+   "network": "CBC Television",
+   "lang": "en",
+   "kind": "nightly newscast",
+   "start": "1954 [?]",
+   "end": null,
+   "hosts": "Knowlton Nash, chief anchor 1978-1988 (Lloyd Robertson 1970-76 before he went to CTV)",
+   "notes": "Relaunched on 11 Jan 1982 at 10:00 p.m., followed by The Journal. Peter Mansbridge (Hill correspondent from 1976) and Mike Duffy (on The National from 1977) report from Parliament.",
+   "tags": [
+    "[verified: enwiki The National (TV program); enwiki Knowlton Nash]"
+   ]
+  },
+  {
+   "id": "journal",
+   "name": "The Journal",
+   "network": "CBC Television",
+   "lang": "en",
+   "kind": "nightly current-affairs magazine",
+   "start": "11 Jan 1982",
+   "end": "30 Oct 1992",
+   "hosts": "Barbara Frum and Mary Lou Finlay",
+   "notes": "The big long-form interview set piece of the early 1980s; a player-MP grilled on The Journal is an event.",
+   "tags": [
+    "[verified: enwiki The Journal (Canadian TV program); enwiki Barbara Frum]"
+   ]
+  },
+  {
+   "id": "fifthestate",
+   "name": "the fifth estate",
+   "network": "CBC Television",
+   "lang": "en",
+   "kind": "investigative magazine",
+   "start": "15 Sep 1975",
+   "end": null,
+   "hosts": "Adrienne Clarkson among others (1975-82) [?]",
+   "notes": "The natural engine for the §9C story pipeline when it points at institutions (never at a real person's private life).",
+   "tags": [
+    "[single-source: enwiki The Fifth Estate (TV program)]"
+   ]
+  },
+  {
+   "id": "fpc",
+   "name": "Front Page Challenge",
+   "network": "CBC Television",
+   "lang": "en",
+   "kind": "current-events panel game",
+   "start": "24 Jun 1957",
+   "end": "1 Feb 1995",
+   "hosts": "Fred Davis; panel Gordon Sinclair (to his death, 17 May 1984), Pierre Berton, Betty Kennedy; Allan Fotheringham from 1984",
+   "notes": "A celebrity-guest slot: a famous player character can be a mystery guest.",
+   "tags": [
+    "[single-source: enwiki Front Page Challenge]",
+    "[single-source: enwiki Allan Fotheringham]",
+    "[single-source: enwiki Gordon Sinclair]"
+   ]
+  },
+  {
+   "id": "cbcparl",
+   "name": "CBC Parliamentary Television Network",
+   "network": "CBC",
+   "lang": "en/fr",
+   "kind": "live House of Commons coverage",
+   "start": "1979 (live; taped broadcasts from October 1977)",
+   "end": "1992 (succeeded by CPAC) [?]",
+   "hosts": "",
+   "notes": "Makes Question Period a television event in 1979. The QP theatre in the forum can carry a 'live on CBC' bug.",
+   "tags": [
+    "[single-source: enwiki CPAC (TV channel)]",
+    "facts-check.md #39 (Commons televised from October 1977) [single-source]"
+   ]
+  },
+  {
+   "id": "thisweekparl",
+   "name": "This Week in Parliament",
+   "network": "CBC Television",
+   "lang": "en",
+   "kind": "weekly parliamentary round-up",
+   "start": "1981",
+   "end": "1993",
+   "hosts": "Don Newman (host), Peter Mansbridge (announcer)",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Peter Mansbridge]"
+   ]
+  },
+  {
+   "id": "aih",
+   "name": "As It Happens",
+   "network": "CBC Radio",
+   "lang": "en",
+   "kind": "evening phone-interview current affairs",
+   "start": "1968",
+   "end": null,
+   "hosts": "Barbara Frum and Alan Maitland 1974-1981; Elizabeth Gray and Alan Maitland 1981-1985",
+   "notes": "The phone call from As It Happens is a classic MP set piece: a 7-minute live grilling.",
+   "tags": [
+    "[verified: enwiki As It Happens; enwiki Barbara Frum]"
+   ]
+  },
+  {
+   "id": "morningside",
+   "name": "Morningside",
+   "network": "CBC Radio",
+   "lang": "en",
+   "kind": "weekday morning magazine",
+   "start": "20 Sep 1976 (renamed from the This Country in the Morning slot)",
+   "end": "1997",
+   "hosts": "Don Harron 1977-1982 (his own article: 1977-82; the This Country in the Morning article says he hosted from 20 Sep 1976); Peter Gzowski from 6 Sep 1982",
+   "notes": "Gzowski's Morningside political panel is a soft-power slot. This Country in the Morning (Gzowski 1971-74) had ENDED in 1974; it does not exist in the game.",
+   "tags": [
+    "[verified: enwiki Morningside (radio program); enwiki This Country in the Morning; enwiki Peter Gzowski]",
+    "conflict on Harron's start year: 1976 vs 1977"
+   ]
+  },
+  {
+   "id": "thehouse",
+   "name": "The House",
+   "network": "CBC Radio",
+   "lang": "en",
+   "kind": "Saturday-morning politics show",
+   "start": "22 Oct 1977",
+   "end": null,
+   "hosts": "[?]",
+   "notes": "Launched when the Commons was opened to broadcasting.",
+   "tags": [
+    "[single-source: enwiki The House (radio program)]"
+   ]
+  },
+  {
+   "id": "sundaymorning",
+   "name": "Sunday Morning",
+   "network": "CBC Radio",
+   "lang": "en",
+   "kind": "weekly news magazine",
+   "start": "7 Nov 1976",
+   "end": "15 Jun 1997",
+   "hosts": "Bronwyn Drainie with Warner Troyer (to 1979), then Patrick Martin (1979-81)",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Sunday Morning (radio program)]"
+   ]
+  },
+  {
+   "id": "airfarce",
+   "name": "Royal Canadian Air Farce",
+   "network": "CBC Radio",
+   "lang": "en",
+   "kind": "political satire",
+   "start": "1973",
+   "end": null,
+   "hosts": "the troupe",
+   "notes": "Model for the in-game satire channel; NEVER quote or imitate real sketches. A player MP lampooned on 'the radio comedy show' is a Profile event.",
+   "tags": [
+    "[single-source: enwiki Royal Canadian Air Farce]"
+   ]
+  },
+  {
+   "id": "telejournal",
+   "name": "Le Téléjournal",
+   "network": "Radio-Canada",
+   "lang": "fr",
+   "kind": "nightly newscast",
+   "start": "22 Mar 1954",
+   "end": null,
+   "hosts": "Bernard Derome, late-evening anchor (back from Ce soir in autumn 1978)",
+   "notes": "Moves to 10 p.m. in autumn 1983, followed by Le Point. Derome anchors referendum night 1980.",
+   "tags": [
+    "[verified: enwiki Le Téléjournal; frwiki Le Téléjournal]",
+    "[single-source: enwiki Bernard Derome]"
+   ]
+  },
+  {
+   "id": "cesoir",
+   "name": "Ce soir",
+   "network": "Radio-Canada",
+   "lang": "fr",
+   "kind": "6 p.m. supper-hour news",
+   "start": "autumn 1975",
+   "end": null,
+   "hosts": "Gabi Blouin (regional) and Gérard-Marie Boivin (national) to 1981, then Pierre Maisonneuve",
+   "notes": "",
+   "tags": [
+    "[single-source: frwiki Le Téléjournal]"
+   ]
+  },
+  {
+   "id": "lepoint",
+   "name": "Le Point",
+   "network": "Radio-Canada",
+   "lang": "fr",
+   "kind": "nightly current-affairs magazine",
+   "start": "1983",
+   "end": "2006",
+   "hosts": "Simon Durivage, Denise Bombardier, Pierre Nadeau, then Madeleine Poulin (1984)",
+   "notes": "French counterpart to The Journal.",
+   "tags": [
+    "[verified: enwiki Le Point (TV program); frwiki Le Point (émission de télévision)]"
+   ]
+  },
+  {
+   "id": "noirsurblanc",
+   "name": "Noir sur blanc",
+   "network": "Radio-Canada",
+   "lang": "fr",
+   "kind": "Saturday interview programme",
+   "start": "autumn 1979",
+   "end": "[?]",
+   "hosts": "Denise Bombardier",
+   "notes": "",
+   "tags": [
+    "[single-source: frwiki Le Téléjournal]"
+   ]
+  },
+  {
+   "id": "ctvnews",
+   "name": "CTV National News",
+   "network": "CTV",
+   "lang": "en",
+   "kind": "nightly newscast (about 21 minutes until 1988)",
+   "start": "24 Sep 1962",
+   "end": null,
+   "hosts": "Harvey Kirck and Lloyd Robertson, co-anchors 1976-1984; Robertson alone from 1984",
+   "notes": "",
+   "tags": [
+    "[verified: enwiki CTV National News; enwiki Lloyd Robertson]"
+   ]
+  },
+  {
+   "id": "w5",
+   "name": "W5",
+   "network": "CTV",
+   "lang": "en",
+   "kind": "investigative magazine",
+   "start": "11 Sep 1966",
+   "end": "23 Mar 2024",
+   "hosts": "Henry Champ, Helen Hutchinson, Jim Reed (1970s)",
+   "notes": "Its 1979 'Campus Giveaways' segment (late 1970s) drew protests over its portrayal of Chinese-Canadian students; treat as context only, never as an in-game punchline.",
+   "tags": [
+    "[single-source: enwiki W5 (TV program)]",
+    "[?] exact air date of 'Campus Giveaways' (30 Sep 1979 by recollection)"
+   ]
+  },
+  {
+   "id": "qp",
+   "name": "Question Period",
+   "network": "CTV",
+   "lang": "en",
+   "kind": "Sunday political interview",
+   "start": "1967",
+   "end": null,
+   "hosts": "Bruce Phillips 1968-1985 (also CTV Parliament Hill bureau chief); Pamela Wallin 1985-1992",
+   "notes": "The Sunday hot seat.",
+   "tags": [
+    "[verified: enwiki Question Period (TV program); enwiki Bruce Phillips (journalist)]"
+   ]
+  },
+  {
+   "id": "canadaam",
+   "name": "Canada AM",
+   "network": "CTV",
+   "lang": "en",
+   "kind": "breakfast show",
+   "start": "1972 [?]",
+   "end": "[?]",
+   "hosts": "Norm Perry and Pamela Wallin from 1980",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Pamela Wallin]"
+   ]
+  },
+  {
+   "id": "global",
+   "name": "Global News (Global Television, Ontario)",
+   "network": "Global",
+   "lang": "en",
+   "kind": "regional network news",
+   "start": "6 Jan 1974",
+   "end": null,
+   "hosts": "Peter Desbarats was Global's co-anchor and Ottawa bureau chief in the 1970s",
+   "notes": "Regional (southern Ontario) in 1979-84, not national until 1997.",
+   "tags": [
+    "[single-source: enwiki Global Television Network]",
+    "[single-source: enwiki Peter Desbarats]"
+   ]
+  },
+  {
+   "id": "citypulse",
+   "name": "CityPulse (CITY-TV Toronto)",
+   "network": "CITY-TV (CHUM 45% from 1978, 100% from 1981)",
+   "lang": "en",
+   "kind": "street-level local news",
+   "start": "1977",
+   "end": null,
+   "hosts": "Bill Cameron, anchor 1978 - Sept 1983",
+   "notes": "Moses Znaimer's informal, walking-camera style: the 'new media' flavour.",
+   "tags": [
+    "[single-source: enwiki Citytv]",
+    "[single-source: enwiki Bill Cameron (journalist)]"
+   ]
+  },
+  {
+   "id": "tva",
+   "name": "TVA news (Télé-Métropole, CFTM-TV)",
+   "network": "TVA",
+   "lang": "fr",
+   "kind": "commercial French network news",
+   "start": "CFTM 19 Feb 1961; TVA network 1971 [?]",
+   "end": null,
+   "hosts": "[?]",
+   "notes": "Popular rival to Radio-Canada.",
+   "tags": [
+    "[single-source: enwiki CFTM-DT]"
+   ]
+  },
+  {
+   "id": "radioquebec",
+   "name": "Radio-Québec",
+   "network": "Quebec provincial educational TV",
+   "lang": "fr",
+   "kind": "educational and public affairs",
+   "start": "22 Feb 1968 (agency)",
+   "end": "renamed Télé-Québec 1996",
+   "hosts": "Pierre Nadeau joins after leaving Radio-Canada in 1979",
+   "notes": "Off the air most of 1978 (lockout); restructured as a provincial Crown corporation in 1979.",
+   "tags": [
+    "[single-source: enwiki Télé-Québec]",
+    "[single-source: enwiki Pierre Nadeau]"
+   ]
+  },
+  {
+   "id": "tvo",
+   "name": "TVOntario",
+   "network": "Ontario provincial educational TV",
+   "lang": "en",
+   "kind": "educational; Realities interview show 1982-89 (Robert Fulford and Richard Gwyn)",
+   "start": "1970 [?]",
+   "end": null,
+   "hosts": "",
+   "notes": "",
+   "tags": [
+    "[single-source: enwiki Robert Fulford (journalist)]"
+   ]
+  },
+  {
+   "id": "webster",
+   "name": "Webster!",
+   "network": "BCTV (CHAN) and CHEK",
+   "lang": "en",
+   "kind": "weekday 9 a.m. TV interview/phone-in",
+   "start": "1978",
+   "end": "April 1987",
+   "hosts": "Jack Webster",
+   "notes": "The BC open-line institution moved to TV in 1978. Use an invented BC host in play.",
+   "tags": [
+    "[single-source: enwiki Jack Webster (journalist)]"
+   ]
+  },
+  {
+   "id": "cko",
+   "name": "CKO all-news radio",
+   "network": "CKO (Canada All-News Radio)",
+   "lang": "en",
+   "kind": "national all-news FM network",
+   "start": "1 Jul 1977 (Ottawa, Toronto; Montreal later in 1977)",
+   "end": "1989",
+   "hosts": "",
+   "notes": "Carried Question Period live on radio from late 1977. The 'top of the hour' headline ticker.",
+   "tags": [
+    "[single-source: enwiki CKO]"
+   ]
+  },
+  {
+   "id": "openline",
+   "name": "Open-line (phone-in) radio",
+   "network": "private AM stations",
+   "lang": "en/fr",
+   "kind": "talk and phone-in",
+   "start": "pre-1979",
+   "end": null,
+   "hosts": "Toronto CFRB (Gordon Sinclair's commentaries until his last on 15 May 1984); Vancouver CKNW and CJOR; Montreal CKAC (over a million listeners from 1970 to the late 1980s) and CJMS (Gilles Proulx's Journal du midi from 1984); Calgary and Halifax stations [?]",
+   "notes": "Every riding market gets an invented open-line host. A call-in appearance is a cheap Local/Profile activity with a gaffe risk.",
+   "tags": [
+    "[single-source: enwiki CFRB]",
+    "[single-source: enwiki Gordon Sinclair]",
+    "[single-source: enwiki CKNW]",
+    "[single-source: frwiki CKAC]",
+    "[single-source: frwiki Gilles Proulx]"
+   ]
+  },
+  {
+   "id": "newsworld",
+   "name": "CBC Newsworld",
+   "network": "CBC",
+   "lang": "en",
+   "kind": "24-hour news channel",
+   "start": "31 Jul 1989",
+   "end": null,
+   "hosts": "",
+   "notes": "Outside the 1979-84 window; licensed 1 Dec 1987. A §12.9 later-era anchor.",
+   "tags": [
+    "[verified: enwiki CBC News Network; enwiki Front Page Challenge]"
+   ]
+  }
+ ],
+ "wire": [
+  {
+   "id": "cp",
+   "name": "The Canadian Press / La Presse Canadienne",
+   "kind": "national co-operative wire",
+   "founded": "1917",
+   "notes": "Owned by member dailies. Broadcast News (BN) is its wire for radio and TV. Every outlet's 'with files from CP' tag.",
+   "tags": [
+    "[single-source: enwiki The Canadian Press]"
+   ]
+  },
+  {
+   "id": "upc",
+   "name": "United Press Canada",
+   "kind": "rival wire",
+   "founded": "1979 (as UPC; formerly British United Press / UPI Canada)",
+   "closed": "sold to CP in 1985",
+   "notes": "80% bought by the Toronto Sun group in 1979.",
+   "tags": [
+    "[verified: enwiki United Press International; enwiki Sun Media]"
+   ]
+  },
+  {
+   "id": "southamnews",
+   "name": "Southam News",
+   "kind": "chain news service (Ottawa and foreign bureaus)",
+   "founded": "[?]",
+   "notes": "Charles Lynch, its long-time chief and columnist, retired in 1984. Feeds every Southam paper's national pages.",
+   "tags": [
+    "[single-source: enwiki Southam Inc. (key people)]",
+    "[single-source: enwiki Charles Lynch (journalist)]"
+   ]
+  },
+  {
+   "id": "fpnews",
+   "name": "FP News Service",
+   "kind": "chain news service",
+   "founded": "[?]",
+   "closed": "folded into Thomson in 1980 [?]",
+   "notes": "",
+   "tags": [
+    "[?]"
+   ]
+  }
+ ],
+ "institutions": [
+  {
+   "id": "gallery",
+   "name": "Canadian Parliamentary Press Gallery / Tribune de la presse parlementaire",
+   "founded": "1866 (Thomas White)",
+   "notes": "Headquarters in the National Press Building, 150 Wellington Street. Membership set by the Gallery, final say with the Speaker of the House. The annual Press Gallery Dinner, attended by most prime ministers, is a set-piece event (roast speeches). The 'Hot Room' working space in Centre Block is a GM location [?].",
+   "tags": [
+    "[single-source: enwiki Canadian Parliamentary Press Gallery]"
+   ]
+  },
+  {
+   "id": "kent",
+   "name": "Royal Commission on Newspapers (Kent Commission)",
+   "founded": "3 Sep 1980",
+   "closed": "final report 1981",
+   "notes": "Created after the same-day closures of 27 Aug 1980; its recommendations were never meaningfully implemented (the Davey committee of 1970 had warned too).",
+   "tags": [
+    "[verified: enwiki Royal Commission on Newspapers; facts-check.md #81]",
+    "[single-source: enwiki Concentration of media ownership in Canada]"
+   ]
+  },
+  {
+   "id": "crtc",
+   "name": "CRTC (Canadian Radio-television and Telecommunications Commission)",
+   "founded": "1968 (as Radio and Television Commission; telecom added 1976)",
+   "notes": "Licences every station the player wants to own (§9C.4 tiers 3-5). Chair 1983-1989: André Bureau.",
+   "tags": [
+    "[single-source: enwiki Canadian Radio-television and Telecommunications Commission]"
+   ]
+  },
+  {
+   "id": "combines",
+   "name": "Combines Investigation Act (Competition Bureau's predecessor)",
+   "founded": "",
+   "notes": "Charges against Southam and Thomson, April 1981, dismissed 9 Dec 1983; 1982 Edmonton Journal search led to Hunter v Southam. Model for the §9C.4 'combines charges' card.",
+   "tags": [
+    "[single-source: enwiki Ottawa Journal]",
+    "[single-source: enwiki Edmonton Journal]"
+   ]
+  },
+  {
+   "id": "atip",
+   "name": "Access to Information Act",
+   "founded": "in force 1983 (1 Jul 1983 [?])",
+   "notes": "DESIGN already gates the ATI request on 1983 [firm].",
+   "tags": [
+    "[?]"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1977-10",
+   "what": "Commons proceedings first broadcast (taped)",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "facts-check.md #39 [single-source: enwiki CPAC (TV channel)]"
+   ]
+  },
+  {
+   "date": "1977-10-07/1978-05-08",
+   "what": "La Presse strike (seven months)",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "[single-source: frwiki La Presse (Montréal)]"
+   ]
+  },
+  {
+   "date": "1977-08-30/1978-07-08",
+   "what": "Le Soleil newsroom strike",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "[single-source: frwiki Le Soleil (Québec)]"
+   ]
+  },
+  {
+   "date": "1978-04-02",
+   "what": "Edmonton Sun launches",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "[verified: enwiki Edmonton Sun; enwiki Sun Media]"
+   ]
+  },
+  {
+   "date": "1978",
+   "what": "Maclean's goes weekly",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "[verified: enwiki Maclean's (infobox); enwiki Maclean's (text)]"
+   ]
+  },
+  {
+   "date": "1978-12-27",
+   "what": "Montréal-Matin closes",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "[verified: enwiki Montréal-Matin; frwiki Montréal-Matin]"
+   ]
+  },
+  {
+   "date": "1979-02",
+   "what": "Montreal Star pressmen's strike settled after eight months; paper reopens weakened",
+   "kind": "pre",
+   "inGame": "context",
+   "tags": [
+    "[single-source: enwiki The Montreal Star]"
+   ]
+  },
+  {
+   "date": "1979",
+   "what": "Toronto Sun group buys 80% of UPI Canada, renamed United Press Canada",
+   "kind": "anchor",
+   "inGame": "flavour (new wire credit line)",
+   "tags": [
+    "[verified: enwiki United Press International; enwiki Sun Media]"
+   ]
+  },
+  {
+   "date": "1979",
+   "what": "CBC begins live television coverage of the Commons (CBC Parliamentary Television Network)",
+   "kind": "anchor",
+   "inGame": "QP becomes a live-TV stage; Profile gains from QP rise",
+   "tags": [
+    "[single-source: enwiki CPAC (TV channel)]"
+   ]
+  },
+  {
+   "date": "1979-09-25",
+   "what": "The Montreal Star ceases publication (FP Publications)",
+   "kind": "anchor",
+   "inGame": "YES: first media-closure event; anglophone Montreal down to one daily; player tycoon may try to buy it first (E52 card)",
+   "tags": [
+    "[verified: enwiki The Montreal Star; enwiki Royal Commission on Newspapers]"
+   ]
+  },
+  {
+   "date": "1979-11-24",
+   "what": "Winnipeg Tribune launches Trib Magazine",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki The Winnipeg Tribune]"
+   ]
+  },
+  {
+   "date": "1979-autumn",
+   "what": "Radio-Canada's Noir sur blanc (Denise Bombardier) begins",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: frwiki Le Téléjournal]"
+   ]
+  },
+  {
+   "date": "1980-01",
+   "what": "Thomson Newspapers buys FP Publications (Globe and Mail, Winnipeg Free Press, Ottawa Journal, Victoria papers, Albertan, Lethbridge Herald, half of Pacific Press)",
+   "kind": "anchor",
+   "inGame": "YES: business-page event; ownership changes on mastheads' 'published by' lines",
+   "tags": [
+    "[verified: enwiki Royal Commission on Newspapers; enwiki Thomson Corporation; enwiki The Globe and Mail]"
+   ]
+  },
+  {
+   "date": "1980-04",
+   "what": "FP Publications brand retired; Thomson buys remaining FP shares from Newsco",
+   "kind": "anchor",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Royal Commission on Newspapers]"
+   ]
+  },
+  {
+   "date": "1980-05-20",
+   "what": "Quebec referendum: La Presse editorialises No; Le Devoir's editor Michel Roy writes for No (12 May) while other editorialists differ",
+   "kind": "anchor",
+   "inGame": "YES: endorsement pieces in the referendum week",
+   "tags": [
+    "[verified: enwiki La Presse; frwiki La Presse (Montréal)]",
+    "[single-source: frwiki Le Devoir]"
+   ]
+  },
+  {
+   "date": "1980-06-12",
+   "what": "Thomson exercises its option on one-third of The Gazette",
+   "kind": "anchor",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Royal Commission on Newspapers]"
+   ]
+  },
+  {
+   "date": "1980-07-31",
+   "what": "Sun group buys The Albertan for $1.3M; relaunched days later as the Calgary Sun",
+   "kind": "anchor",
+   "inGame": "YES: Calgary South gets a new loud tabloid",
+   "tags": [
+    "[verified: enwiki Sun Media; enwiki Calgary Sun]"
+   ]
+  },
+  {
+   "date": "1980-08-27",
+   "what": "Same-day closures: Ottawa Journal (Thomson) and Winnipeg Tribune (Southam, 375 jobs); Southam buys Thomson's Gazette stake and FP's half of Pacific Press for $57.25M",
+   "kind": "anchor",
+   "inGame": "YES, the big one: Ottawa down to one English daily; Gallery colleagues out of work; opens the Kent Commission arc. The §9C.4 'Capital Journal' becomes the real Ottawa Journal.",
+   "tags": [
+    "[verified: enwiki Ottawa Journal; enwiki The Winnipeg Tribune; enwiki Royal Commission on Newspapers; facts-check.md #80]"
+   ]
+  },
+  {
+   "date": "1980-09-02",
+   "what": "Victoria Daily Times and Daily Colonist merge as the Times Colonist",
+   "kind": "anchor",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Times Colonist]"
+   ]
+  },
+  {
+   "date": "1980-09-03",
+   "what": "Royal Commission on Newspapers (Kent) appointed",
+   "kind": "anchor",
+   "inGame": "YES: a policy arc; MPs can testify; player owners face scrutiny",
+   "tags": [
+    "[verified: enwiki Royal Commission on Newspapers; facts-check.md #81]"
+   ]
+  },
+  {
+   "date": "1980-11-05",
+   "what": "Winnipeg Sun first edition (Tribune veterans)",
+   "kind": "soft",
+   "inGame": "YES: launch event the player can invest in",
+   "tags": [
+    "[single-source: enwiki Winnipeg Sun]"
+   ]
+  },
+  {
+   "date": "1981",
+   "what": "Kent Commission final report",
+   "kind": "anchor",
+   "inGame": "YES: a bill to limit concentration can be pushed by a player; historically never implemented",
+   "tags": [
+    "[verified: enwiki Royal Commission on Newspapers; enwiki Concentration of media ownership in Canada]"
+   ]
+  },
+  {
+   "date": "1981-04",
+   "what": "Combines charges against Southam and Thomson over the 1980 closures",
+   "kind": "anchor",
+   "inGame": "flavour; dismissed 1983-12-09",
+   "tags": [
+    "[single-source: enwiki Ottawa Journal]"
+   ]
+  },
+  {
+   "date": "1981",
+   "what": "Toronto Star launches a morning edition; London Free Press drops its evening edition",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Toronto Star]",
+    "[single-source: enwiki The London Free Press]"
+   ]
+  },
+  {
+   "date": "1981",
+   "what": "CHUM buys the rest of CITY-TV",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Citytv]"
+   ]
+  },
+  {
+   "date": "1981-summer",
+   "what": "CBC technicians' (NABET) strike disrupts CBC programming",
+   "kind": "anchor",
+   "inGame": "YES: CBC shows go dark for weeks; Profile from CBC drops",
+   "tags": [
+    "[verified: enwiki Canadian Broadcasting Corporation; enwiki As It Happens]"
+   ]
+  },
+  {
+   "date": "1981",
+   "what": "Barbara Frum leaves As It Happens (Elizabeth Gray succeeds)",
+   "kind": "soft",
+   "inGame": "flavour (names not used in play)",
+   "tags": [
+    "[verified: enwiki As It Happens; enwiki Barbara Frum]"
+   ]
+  },
+  {
+   "date": "1982-01-11",
+   "what": "The Journal premieres; The National moves to 10 p.m.",
+   "kind": "anchor",
+   "inGame": "YES: new long-interview venue for players",
+   "tags": [
+    "[verified: enwiki The Journal (Canadian TV program); enwiki The National (TV program)]"
+   ]
+  },
+  {
+   "date": "1982",
+   "what": "Combines officers search the Edmonton Journal (leads to Hunter v Southam, 1984)",
+   "kind": "anchor",
+   "inGame": "flavour; Charter test case",
+   "tags": [
+    "[single-source: enwiki Edmonton Journal]"
+   ]
+  },
+  {
+   "date": "1982",
+   "what": "Peter C. Newman retires as Maclean's editor; Kevin Doyle succeeds",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Maclean's]"
+   ]
+  },
+  {
+   "date": "1982-09-06",
+   "what": "Peter Gzowski takes over Morningside",
+   "kind": "soft",
+   "inGame": "flavour (Morningside becomes the prime soft-interview slot)",
+   "tags": [
+    "[verified: enwiki Peter Gzowski; enwiki This Country in the Morning]"
+   ]
+  },
+  {
+   "date": "1982-09-27",
+   "what": "L'Évangéline ceases publication",
+   "kind": "anchor",
+   "inGame": "YES: Acadian community loses its daily; a cause for Acadian MPs",
+   "tags": [
+    "[verified: enwiki L'Évangéline; frwiki L'Évangéline]"
+   ]
+  },
+  {
+   "date": "1983",
+   "what": "Le Point launches; Le Téléjournal moves to 10 p.m.",
+   "kind": "anchor",
+   "inGame": "flavour; new French interview venue",
+   "tags": [
+    "[verified: enwiki Le Point (TV program); frwiki Le Téléjournal]"
+   ]
+  },
+  {
+   "date": "1983",
+   "what": "Maclean-Hunter buys 50% of the Sun group ($55M)",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Sun Media]"
+   ]
+  },
+  {
+   "date": "1983",
+   "what": "Ottawa Sunday Herald begins (later the Ottawa Sun, 1988)",
+   "kind": "soft",
+   "inGame": "YES: an Ottawa launch a player can back",
+   "tags": [
+    "[single-source: enwiki Ottawa Sun]"
+   ]
+  },
+  {
+   "date": "1983-01-03",
+   "what": "Moncton Times and Transcript merge",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Times & Transcript]"
+   ]
+  },
+  {
+   "date": "1983-12-09",
+   "what": "Combines charges against Southam and Thomson dismissed",
+   "kind": "anchor",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki Ottawa Journal]"
+   ]
+  },
+  {
+   "date": "1984",
+   "what": "Le Soleil becomes a morning paper",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: frwiki Le Soleil (Québec)]"
+   ]
+  },
+  {
+   "date": "1984",
+   "what": "Harvey Kirck retires; Lloyd Robertson sole CTV anchor",
+   "kind": "soft",
+   "inGame": "flavour",
+   "tags": [
+    "[verified: enwiki CTV National News; enwiki Lloyd Robertson]"
+   ]
+  },
+  {
+   "date": "1984-05-17",
+   "what": "Gordon Sinclair dies (documented date; he was 83)",
+   "kind": "anchor",
+   "inGame": "only as a neutral news item under §12.4 rule 9",
+   "tags": [
+    "[single-source: enwiki Gordon Sinclair]"
+   ]
+  },
+  {
+   "date": "1984-06-06",
+   "what": "L'Acadie Nouvelle begins (Caraquet)",
+   "kind": "soft",
+   "inGame": "YES: Acadian launch; a player could found it earlier",
+   "tags": [
+    "[single-source: frwiki L'Acadie Nouvelle]"
+   ]
+  },
+  {
+   "date": "1984",
+   "what": "Globe and Mail endorses Mulroney's PCs; Le Devoir backs the PCs plus some others",
+   "kind": "anchor",
+   "inGame": "YES if the 1984 election happens as in history; otherwise the GM derives endorsements from leanings",
+   "tags": [
+    "[single-source: enwiki The Globe and Mail]",
+    "[single-source: frwiki Le Devoir]"
+   ]
+  },
+  {
+   "date": "1985",
+   "what": "CP buys United Press Canada; Dimanche-Matin closes (17 Nov 1985); Asper takes control of Global",
+   "kind": "later",
+   "inGame": "flavour",
+   "tags": [
+    "[single-source: enwiki The Canadian Press]",
+    "[single-source: frwiki Dimanche-Matin]",
+    "[single-source: enwiki Global Television Network]"
+   ]
+  },
+  {
+   "date": "1989-07-31",
+   "what": "CBC Newsworld launches (Canada's first all-news channel)",
+   "kind": "later",
+   "inGame": "later-era anchor (§12.9)",
+   "tags": [
+    "[verified: enwiki CBC News Network; enwiki Canadian Radio-television and Telecommunications Commission]"
+   ]
+  }
+ ],
+ "ridingMedia": {
+  "Peterborough": {
+   "daily": [
+    "ptbo"
+   ],
+   "provincial/national read": [
+    "star",
+    "globe",
+    "tsun"
+   ],
+   "tv": "CHEX-TV Peterborough (CBC affiliate) [?]",
+   "radio": "CHEX radio [?]; invented open-line host",
+   "notes": "Small-city Thomson paper plus Toronto dailies. The Examiner is where the Lift Lock op-ed (§2.6) runs."
+  },
+  "Calgary South": {
+   "daily": [
+    "calherald",
+    "albertan",
+    "calsun"
+   ],
+   "provincial/national read": [
+    "globe",
+    "albertareport"
+   ],
+   "tv": "CFCN-TV (CTV affiliate) [single-source: enwiki CFCN-DT for affiliation]; CBC Calgary [?]",
+   "radio": "invented Calgary open-line host",
+   "notes": "The Albertan becomes the Calgary Sun in Aug 1980; the NEP (Oct 1980) makes every local outlet anti-Ottawa: a Liberal MP here is in a hostile press market."
+  },
+  "South Shore": {
+   "daily": [
+    "chronicle"
+   ],
+   "weekly": [
+    "bulletin",
+    "progressent"
+   ],
+   "tv": "CBC Halifax and the CTV/ATV Halifax station [?]",
+   "radio": "invented Bridgewater station host [?]",
+   "notes": "A weekly-paper riding: Wednesday-cycle news, fisheries front pages; Halifax paper for provincial reach."
+  },
+  "Lotbinière (Socred archetype)": {
+   "daily": [
+    "lesoleil",
+    "jdq"
+   ],
+   "tv": "Radio-Canada and TVA Quebec City stations [?]",
+   "notes": ""
+  },
+  "Madawaska—Victoria (Acadian Grit archetype)": {
+   "daily": [
+    "evangeline",
+    "telegraphj"
+   ],
+   "notes": "L'Évangéline closes 27 Sep 1982; L'Acadie Nouvelle from 6 Jun 1984."
+  },
+  "Nickel Belt / Sault Ste. Marie (steelworker archetype)": {
+   "daily": [
+    "sudbury",
+    "saultstar"
+   ],
+   "notes": ""
+  },
+  "Yorkton—Melville (co-op farmer archetype)": {
+   "daily": [
+    "leaderpost"
+   ],
+   "weekly": [
+    "wproducer"
+   ],
+   "notes": ""
+  },
+  "Nanaimo—Alberni (Island teacher archetype)": {
+   "daily": [
+    "victoria",
+    "vsun",
+    "province"
+   ],
+   "notes": "Nanaimo had its own daily (Nanaimo Daily Free Press) [?]."
+  },
+  "Montreal ridings": {
+   "daily": [
+    "lapresse",
+    "ledevoir",
+    "gazette",
+    "jdm",
+    "mtlstar"
+   ],
+   "notes": "Montreal Star closes 25 Sep 1979."
+  },
+  "Ottawa / the Hill": {
+   "daily": [
+    "ocitizen",
+    "ojournal",
+    "ledroit"
+   ],
+   "wire": [
+    "cp",
+    "southamnews",
+    "upc"
+   ],
+   "notes": "The Gallery reads everything; the Journal closes 27 Aug 1980."
+  }
+ },
+ "journalists": [
+  {
+   "name": "Knowlton Nash",
+   "role": "Chief anchor, CBC The National 1978-88",
+   "status": "died 2014",
+   "recommendation": "show-name only",
+   "tags": [
+    "[verified: enwiki Knowlton Nash; enwiki The National (TV program)]"
+   ]
+  },
+  {
+   "name": "Barbara Frum",
+   "role": "As It Happens to 1981; The Journal from 1982",
+   "status": "died 1992",
+   "recommendation": "show-name only",
+   "tags": [
+    "[verified: enwiki Barbara Frum; enwiki The Journal (Canadian TV program)]"
+   ]
+  },
+  {
+   "name": "Mary Lou Finlay",
+   "role": "The Journal co-host from 1981/82",
+   "status": "alive [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Mary Lou Finlay]"
+   ]
+  },
+  {
+   "name": "Peter Gzowski",
+   "role": "Morningside host from 6 Sep 1982",
+   "status": "died 2002",
+   "recommendation": "show-name only",
+   "tags": [
+    "[verified: enwiki Peter Gzowski; enwiki This Country in the Morning]"
+   ]
+  },
+  {
+   "name": "Don Harron",
+   "role": "Morningside host 1977-82",
+   "status": "died 2015",
+   "recommendation": "show-name only",
+   "tags": [
+    "[single-source: enwiki Don Harron]"
+   ]
+  },
+  {
+   "name": "Alan Maitland",
+   "role": "As It Happens co-host 1974-93",
+   "status": "died",
+   "recommendation": "show-name only",
+   "tags": [
+    "[verified: enwiki Alan Maitland; enwiki As It Happens]"
+   ]
+  },
+  {
+   "name": "Lloyd Robertson",
+   "role": "CTV National News co-anchor 1976-84, sole 1984-2011",
+   "status": "died 2026 per enwiki",
+   "recommendation": "show-name only",
+   "tags": [
+    "[verified: enwiki Lloyd Robertson; enwiki CTV National News]"
+   ]
+  },
+  {
+   "name": "Harvey Kirck",
+   "role": "CTV National News co-anchor to 1984",
+   "status": "died [?]",
+   "recommendation": "show-name only",
+   "tags": [
+    "[single-source: enwiki CTV National News]"
+   ]
+  },
+  {
+   "name": "Bruce Phillips",
+   "role": "CTV Hill bureau chief and Question Period host 1968-85",
+   "status": "died 2015 [?]",
+   "recommendation": "show-name only",
+   "tags": [
+    "[verified: enwiki Bruce Phillips (journalist); enwiki Question Period (TV program)]"
+   ]
+  },
+  {
+   "name": "Bernard Derome",
+   "role": "Le Téléjournal anchor",
+   "status": "alive",
+   "recommendation": "do not use",
+   "tags": [
+    "[verified: enwiki Bernard Derome; frwiki Le Téléjournal]"
+   ]
+  },
+  {
+   "name": "Peter Mansbridge",
+   "role": "CBC parliamentary correspondent from 1976",
+   "status": "alive",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Peter Mansbridge]"
+   ]
+  },
+  {
+   "name": "Mike Duffy",
+   "role": "CBC Radio Hill bureau 1974; The National reporter from 1977",
+   "status": "alive",
+   "recommendation": "do not use (later senator; his later public controversies must never be alluded to)",
+   "tags": [
+    "[single-source: enwiki Mike Duffy]"
+   ]
+  },
+  {
+   "name": "Pamela Wallin",
+   "role": "Toronto Star Ottawa bureau 1978-80; CTV Canada AM from 1980",
+   "status": "alive",
+   "recommendation": "do not use (later senator)",
+   "tags": [
+    "[single-source: enwiki Pamela Wallin]"
+   ]
+  },
+  {
+   "name": "Don Newman",
+   "role": "CBC; host of This Week in Parliament from 1981",
+   "status": "alive [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Peter Mansbridge]"
+   ]
+  },
+  {
+   "name": "Jeffrey Simpson",
+   "role": "Globe and Mail Ottawa bureau chief from about 1978-79; Europe 1981-83; national-affairs columnist from Jan 1984",
+   "status": "alive",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Jeffrey Simpson]"
+   ]
+  },
+  {
+   "name": "Allan Fotheringham",
+   "role": "Maclean's back-page columnist from Oct 1975; Southam columnist [?]; Front Page Challenge from 1984",
+   "status": "died 2020",
+   "recommendation": "do not use as a character (a satirist's voice is the hardest to imitate fairly)",
+   "tags": [
+    "[single-source: enwiki Allan Fotheringham]"
+   ]
+  },
+  {
+   "name": "Charles Lynch",
+   "role": "Southam News chief and columnist; retired 1984",
+   "status": "died 1994",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Charles Lynch (journalist)]"
+   ]
+  },
+  {
+   "name": "Douglas Fisher",
+   "role": "Toronto Sun Ottawa columnist from 1971; former CCF MP",
+   "status": "died 2009",
+   "recommendation": "do not use as columnist; may be named in a fact pack as an ex-MP",
+   "tags": [
+    "[single-source: enwiki Douglas Fisher (politician)]"
+   ]
+  },
+  {
+   "name": "George Bain",
+   "role": "Toronto Star Ottawa columnist 1977-81; Globe weekly column 1981-87",
+   "status": "died 2006",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki George Bain (journalist)]"
+   ]
+  },
+  {
+   "name": "Richard Gwyn",
+   "role": "Toronto Star Ottawa columnist [?]; TVO Realities 1982-89",
+   "status": "died 2020 [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Robert Fulford (journalist)]"
+   ]
+  },
+  {
+   "name": "Geoffrey Stevens",
+   "role": "Globe and Mail Ottawa columnist [?]",
+   "status": "alive [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[?]"
+   ]
+  },
+  {
+   "name": "Dalton Camp",
+   "role": "Columnist (Toronto Star bi-weekly, Toronto Sun, Telegraph-Journal); PC strategist",
+   "status": "died 2002",
+   "recommendation": "as a PC-world figure under §12.4 only; never as a columnist voice",
+   "tags": [
+    "[single-source: enwiki Dalton Camp]"
+   ]
+  },
+  {
+   "name": "Marjorie Nichols",
+   "role": "Vancouver Sun (Victoria bureau from 1972; later Ottawa)",
+   "status": "died 1991 [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Marjorie Nichols]"
+   ]
+  },
+  {
+   "name": "Robert Lewis",
+   "role": "Maclean's Ottawa bureau chief 1975-82, managing editor 1982",
+   "status": "alive [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Robert Lewis (journalist)]"
+   ]
+  },
+  {
+   "name": "Peter C. Newman",
+   "role": "Maclean's editor to 1982; author of The Canadian Establishment",
+   "status": "died 2023",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Peter C. Newman]"
+   ]
+  },
+  {
+   "name": "Robert Fulford",
+   "role": "Saturday Night editor 1968-87",
+   "status": "died 2024",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Robert Fulford (journalist)]"
+   ]
+  },
+  {
+   "name": "Lysiane Gagnon",
+   "role": "Parliamentary correspondent 1975-80; La Presse columnist from 1980",
+   "status": "alive",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Lysiane Gagnon]"
+   ]
+  },
+  {
+   "name": "Michel Roy",
+   "role": "Le Devoir acting director 1978-81; La Presse chief editorialist 1982, editor 1983",
+   "status": "died",
+   "recommendation": "do not use; his editorials may be cited neutrally as historical fact (e.g. 12 May 1980)",
+   "tags": [
+    "[verified: frwiki Michel Roy (journaliste); frwiki Le Devoir]"
+   ]
+  },
+  {
+   "name": "Jean-Louis Roy",
+   "role": "Le Devoir director 1981-86",
+   "status": "alive",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: frwiki Le Devoir]"
+   ]
+  },
+  {
+   "name": "Lise Bissonnette",
+   "role": "Le Devoir correspondent, editorialist, editor-in-chief from 1982",
+   "status": "alive",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Lise Bissonnette]"
+   ]
+  },
+  {
+   "name": "Gordon Sinclair",
+   "role": "CFRB commentator; Front Page Challenge panellist; died 17 May 1984",
+   "status": "died 1984",
+   "recommendation": "show-name only; death only as neutral news",
+   "tags": [
+    "[single-source: enwiki Gordon Sinclair]"
+   ]
+  },
+  {
+   "name": "Jack Webster",
+   "role": "Webster! on BCTV 1978-87",
+   "status": "died 1999",
+   "recommendation": "do not use; invent a BC open-line host",
+   "tags": [
+    "[single-source: enwiki Jack Webster (journalist)]"
+   ]
+  },
+  {
+   "name": "Bill Cameron",
+   "role": "CITY-TV CityPulse anchor 1978-83",
+   "status": "died 2001 [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Bill Cameron (journalist)]"
+   ]
+  },
+  {
+   "name": "Patrick Watson",
+   "role": "The Watson Report 1975-81",
+   "status": "died 2022",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Patrick Watson (producer)]"
+   ]
+  },
+  {
+   "name": "Adrienne Clarkson",
+   "role": "the fifth estate host [?]",
+   "status": "alive (later Governor General)",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Adrienne Clarkson]"
+   ]
+  },
+  {
+   "name": "Larry Zolf",
+   "role": "CBC political reporter and satirist",
+   "status": "died 2011 [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Larry Zolf]"
+   ]
+  },
+  {
+   "name": "Pierre Nadeau",
+   "role": "Radio-Canada to 1979, then Radio-Québec; Le Point from 1983",
+   "status": "died 2019",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: enwiki Pierre Nadeau]"
+   ]
+  },
+  {
+   "name": "Denise Bombardier",
+   "role": "Noir sur blanc (1979), Le Point",
+   "status": "died 2023 [?]",
+   "recommendation": "do not use",
+   "tags": [
+    "[single-source: frwiki Le Téléjournal]"
+   ]
+  },
+  {
+   "name": "Duncan Macpherson (cartoonist)",
+   "role": "Toronto Star editorial cartoonist; first retired 1980",
+   "status": "died 1993",
+   "recommendation": "never imitate",
+   "tags": [
+    "[single-source: enwiki Duncan Macpherson]"
+   ]
+  },
+  {
+   "name": "Terry Mosher, 'Aislin' (cartoonist)",
+   "role": "The Gazette",
+   "status": "alive",
+   "recommendation": "never imitate",
+   "tags": [
+    "[single-source: enwiki Terry Mosher]"
+   ]
+  },
+  {
+   "name": "Roy Peterson (cartoonist)",
+   "role": "Vancouver Sun",
+   "status": "died 2013",
+   "recommendation": "never imitate",
+   "tags": [
+    "[single-source: enwiki Roy Peterson]"
+   ]
+  },
+  {
+   "name": "Len Norris (cartoonist)",
+   "role": "Vancouver Sun 1950-88",
+   "status": "died 1997",
+   "recommendation": "never imitate",
+   "tags": [
+    "[single-source: enwiki Len Norris]"
+   ]
+  }
+ ],
+ "journalistPolicy": {
+  "recommendation": "Do NOT make real journalists into characters. Their in-game words would be invented opinions attributed to identifiable people, many still alive; columns and interviews are exactly where §12.4's 'documented public register' rule breaks down, and research-parliament.md reached the same conclusion. Use real OUTLETS and SHOWS with INVENTED bylines, anchors and hosts.",
+  "tiers": {
+   "show-name only": "The person's show may be named (e.g. 'The National', 'Morningside') and a fact pack may state who anchored it, but no line of dialogue, column or on-air question is ever attributed to them; the in-game anchor or host is an unnamed 'the anchor' or an invented colleague.",
+   "do not use": "Never named in play. Invent a counterpart at the same outlet (an invented Globe Ottawa bureau chief, an invented Maclean's back-page columnist).",
+   "never imitate": "Cartoonists: no character, no imitation of style or recurring motifs. In-game cartoons are drawn by invented cartoonists in AllPol's own illustration style."
+  },
+  "inventedGallery": "Build the Press Gallery from invented journalists tied to real outlets, one archetype per seat: the Globe's dry bureau chief, the Star's crusading Ottawa columnist, the Sun's cranky ex-MP columnist (a type, not Douglas Fisher), Southam News's genial dean, Le Devoir's austere editorialist, La Presse's sharp chroniqueuse, CBC's Hill radio reporter, CTV's Sunday interviewer, CP's overworked night man, a Maclean's satirist. Names and faces generated by the portrait system; bios never borrowed from a real person's life events.",
+  "exceptions": "Journalists who are in politics in 1979 (Claude Ryan, Quebec Liberal leader; Lise Payette, PQ minister; Gérard Pelletier, ambassador; Dalton Camp, PC strategist) appear, if at all, as political figures under the ordinary real-people rules, never in their former press role."
+ },
+ "conflicts": [
+  "Morningside: Don Harron's start is 20 Sep 1976 in enwiki 'This Country in the Morning' but 1977 in enwiki 'Don Harron' and 'Morningside'. Use 1977 (two articles).",
+  "Peterborough Examiner sale to Thomson: 1967 per enwiki; often remembered as 1968. Use 1967 [single-source].",
+  "Ottawa Journal/Winnipeg Tribune: enwiki Royal Commission article says closures on 26-27 Aug 1980; both paper articles say 27 Aug. Use 27 Aug (facts-check.md #80).",
+  "Toronto Star 1979 endorsement of the NDP: single-source and surprising; re-check against a 1979 Star editorial or a published endorsement list before an in-game event cites it.",
+  "Vancouver Sun: enwiki says FP 'sold the newspaper to Southam in 1980'; the Kent article clarifies Southam bought FP's 50% of Pacific Press. Use the Pacific Press wording."
+ ],
+ "openQuestions": [
+  "1979 and 1980 federal endorsements of the Globe, Gazette, Citizen, Free Press, Herald and Sun papers (no table found on Wikipedia; Library and Archives or the papers' own archives would settle it).",
+  "Exact Le Soleil sale year to UniMédia (1973 or 1974) and Le Droit sale year (1983?).",
+  "1979 circulation by paper (the Audit Bureau / Kent Commission tables would give real numbers; reach values here are bands).",
+  "Peterborough, Calgary and South Shore TV and radio call signs and affiliations in 1979.",
+  "Who owned the Bridgewater Bulletin and Progress Enterprise in 1979 (Lighthouse Publishing's founding date)."
+ ]
+}

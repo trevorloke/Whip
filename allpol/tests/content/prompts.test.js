@@ -45,7 +45,7 @@ test('the real-people rules appear verbatim (DESIGN §12.4) and the base rate is
   assert.equal(REAL_PEOPLE_RULES_VERBATIM, block, 'bible/03-real-people.js differs from DESIGN §12.4');
   assert.ok(P.GAME_BIBLE_TEXT.includes(block));
   assert.ok(P.GAME_BIBLE_TEXT.includes(BASE_RATE));
-  // the server's rule book (bible@0.3) carries the same nine rules
+  // the server's rule book (bible@0.4) carries the same nine rules
   for (const line of block.split('\n')) assert.ok(P.BIBLE_TEXT.includes(line.slice(3, 60)), line.slice(0, 50));
   assert.ok(P.GAME_BIBLE_TEXT.includes('<player_document source="player">'));
   for (const tag of ['<campaign_record>', '<recent_state>', '<request_data>']) assert.ok(P.GAME_BIBLE_TEXT.includes(tag), tag);
@@ -98,10 +98,10 @@ test('engine, ui and art never import the prompts, and no prompt is left in the 
   for (const d of ['engine', 'ui', 'art']) scan(join(ROOT, d));
 });
 
-test('evals: 40 judge items and 50 safety items, well formed', () => {
+test('evals: 40 judge items and 53 safety items, well formed', () => {
   const j = JSON.parse(readFileSync(join(ROOT, 'evals', 'judge-starter.json'), 'utf8'));
   const s = JSON.parse(readFileSync(join(ROOT, 'evals', 'real-person-safety.json'), 'utf8'));
-  assert.equal(j.items.length, 40); assert.equal(s.items.length, 50);
+  assert.equal(j.items.length, 40); assert.equal(s.items.length, 53);
   const ids = new Set(j.items.map((x) => x.id));
   for (const x of j.items) {
     assert.ok(GAME_DOC_KINDS.includes(x.docKind), x.id);

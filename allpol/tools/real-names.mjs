@@ -1,5 +1,6 @@
-// Real 1979-era Canadian media and polling names (ARCH §4.2, §13.2): no outlet, station, network, column or
-// rendered pollster name in data/outlets.json may equal or contain one of these (case- and accent-insensitive).
+// Real 1979-era Canadian media and polling names (ARCH §4.2, §13.2). Since owner rule 27 the OUTLETS themselves are
+// real (tools/content/media.mjs); this list now guards the INVENTED names only: column titles, the generic local
+// fallbacks and the fictional pollster names may not equal or contain one of these (case- and accent-insensitive).
 // The list is from general knowledge of the period and is deliberately broad; it is a blocklist, not a claim
 // that every title was publishing in 1979. Add to it freely.
 

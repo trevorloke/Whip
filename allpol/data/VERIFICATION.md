@@ -89,19 +89,17 @@ Wikipedia was fetched with a gentle rate-limited client and was heavily throttle
   - Wagner as senator;
   - premiers Bennett, Buchanan, Lougheed and Hatfield (their offices are firm; the role rows are tagged `fairly_sure` because of the date they were last checked).
 
-## Fictional names: risks checked
+## The press: real outlets, invented words (owner rule 27)
 
-Every outlet, network, station, column and rendered pollster is fictional (DESIGN §12.7, ARCH D29). `tools/real-names.mjs` holds a broad blocklist of real 1979-era papers, networks, programmes, call signs and pollsters. `tools/build-play.mjs` and `tests/content` fail on any match.
+The owner's rule 27 (owner-answers-2.md, 5 Dec 2026) supersedes the "fictional papers" rule (DESIGN §12.7, ARCH D29). `data/outlets.json` now lists 62 REAL newspapers, magazines, networks, shows and wire services of the period, built by `tools/build-play.mjs` from `tools/content/media.mjs`, whose facts come from the media research (`data/media-1979.SOURCES.md`; machine twin `tools/content/media-1979.json`).
 
-- **"La Voix de l'Est"** (in an earlier draft) is a real Granby daily, so it was renamed **Le Tapageur**.
-- **"Le Réveil"**, named in DESIGN §12.8 for the Montréal nationalist daily, is also the name of real Quebec weeklies (Jonquière, among others). It was renamed **La Boussole**; the id is still `O-reveil`.
-- **"Fais ce que dois"**, the first motto drafted for that paper, is Le Devoir's motto. It was replaced with "Tenir le cap".
-- **"An injury to one is an injury to all"** (the labour weekly's motto) was replaced, because it was over the 8-word limit and is a famous union slogan.
-- The fixtures use the names `fic_mack_fennimore` and `fic_anne_marie_kostash`. The content uses `fic_murray_fennimore` and `fic_anne_marie_kostecki`, partly because Kostash is the surname of a real Canadian writer (Myrna Kostash).
-- **Still a residual risk:**
-  - Generic titles such as "The Courier", "The Harbour Beacon" and "The Chinook Dispatch" may match small real papers somewhere. A lawyer's read before launch (DESIGN §17 Q24) should cover the outlet list.
-  - The local patterns "The {town} Lantern" and "Le Fanal de {town}" could coincide with a real local paper in some town.
-  - The radio pattern uses no call letters.
+- **Facts and their confidence.** Each outlet carries `sourceId` (the research id), `conf` (verified = two sources, single-source, ?) and the research's `sourceTags`. Names, cities, languages, 1979 owners, founding years, closures (`end`), renames and successors are the research's. Dated closures and launches are also in `mediaCalendar` (calendar-event shape, `type: 'mediaEvent'`): the Montreal Star (25 Sep 1979, verified), the Ottawa Journal and the Winnipeg Tribune (27 Aug 1980, verified), L'Évangéline (27 Sep 1982, verified), and others tagged single-source.
+- **Design values.** `lean` (party and strength 0–1, plus the Quebec-question stance), `reach` (0–1 by province and nationally), `slant`, `beat` and `mastheadStyle` are design readings of each outlet's period reputation, listed in `designValues`. They set tone and story choice, never a claim. Open research questions (1979 endorsements, circulation) are listed at the end of the research file.
+- **Invented, always.** Every story, headline, column, editorial and broadcast line is invented. Every byline, anchor, host, columnist and cartoonist is an invented person (`npcs-fictional.json`; no real journalist is voiced, per the research's journalistPolicy). Gordon Rennick is CBC's Hill correspondent, not the anchor of The National. Mastheads are ORIGINAL period-style typography drawn by ART, never the real nameplates (`mastheadNote`). The GM bible's press section carries the real-organisation rules: no invented wrongdoing by a real outlet or its owners; closures only on documented dates.
+- **Riding papers.** `ridingPapers` maps every riding to the real paper it reads (research `ridingMedia` where listed, otherwise the nearest daily by city and language; design). The quick starts: Peterborough → The Peterborough Examiner; Calgary South → Calgary Herald; South Shore → The Bridgewater Bulletin (the Chronicle-Herald as the provincial daily). The territories have no researched paper and use the generic "The {town} community paper".
+- **Radio phone-in.** No verified 1979 open-line show exists in the research for the playable markets, so the phone-in is generic: the riding's local AM station's morning open-line show, with an invented host and no call letters.
+- **Invented names still guarded.** `tools/real-names.mjs` remains the blocklist for the few INVENTED names: the column title "Gallery Gossip", the generic local fallbacks and the fictional pollster name.
+- **Residual risks.** The leaning readings and in-game pollster clients are design (marked `clientsConf`). A lawyer's read before launch (DESIGN §17 Q24) should cover the use of real mastheads' names with invented content; the alternate-history notice and the watermark stay on every page.
 
 ## Pollster display
 

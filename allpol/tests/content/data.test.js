@@ -122,17 +122,18 @@ test('storylets: two per baggage item; storylines and cards resolve', () => {
   assert.ok(J('event-templates.json').filter((t) => t.m1a).length >= 10, 'M1a event pool');
 });
 
-test('outlets: masthead styles, fictional names, people resolve', () => {
+test('outlets: masthead styles, invented names stay invented, people resolve (real outlets: tests/content/press.test.js)', () => {
   const STYLES = new Set('broadsheet_classic broadsheet_modern tabloid french_daily weekly_local hebdo_local wire_telex monthly_magazine union_weekly tv_bulletin radio_open_line'.split(' '));
   const o = J('outlets.json');
   const fic = new Set(J('npcs-fictional.json').people.map((p) => p.id));
   for (const x of o.outlets) {
     assert.ok(STYLES.has(x.mastheadStyle), `${x.id} style`);
-    for (const n of [x.name, x.show, x.network, x.networkName, x.motto].filter(Boolean)) assert.equal(realHit(n), null, `${x.id}: "${n}" is a real name`);
+    assert.equal(x.real, true, `${x.id}: owner rule 27, every outlet is a real one`);
     for (const k of ['reporterId', 'anchorNpcId', 'columnistId']) if (x[k]) assert.ok(fic.has(x[k]), `${x.id} ${k}`);
     assert.ok(x.motto.split(/\s+/).length <= 8, `${x.id} motto length`);
   }
-  assert.equal(realHit(o.pollster.name), null);
+  // the inventions around the real press stay invented: pollster, gossip column, local patterns, the cartoonist
+  for (const n of [o.pollster.name, o.gossipColumn.name, o.localPatterns.weekly, o.localPatterns.hebdo, o.radioPattern.name, o.radioPattern.show]) assert.equal(realHit(n), null, `"${n}" is a real name`);
   assert.ok(STYLES.has(o.localPatterns.mastheadStyle) && STYLES.has(o.localPatterns.hebdoStyle) && STYLES.has(o.radioPattern.mastheadStyle));
   assert.doesNotMatch(o.radioPattern.name, /\b[CV][A-Z]{2,3}\b/, 'radio pattern must not use call letters');
   for (const v of o.voices) assert.ok(['column', 'mp_statement', 'letter', 'cartoon', 'callin'].includes(v.kind), v.voice_id);

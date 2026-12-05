@@ -10,12 +10,12 @@ import { join } from 'node:path';
 import { ROOT, data } from './lib.mjs';
 import { ROLE } from '../../functions/allpol/api/_lib/prompts/bible/01-role.js';
 import { RULES } from '../../functions/allpol/api/_lib/prompts/bible/02-rules.js';
-import { REAL_PEOPLE } from '../../functions/allpol/api/_lib/prompts/bible/03-real-people.js';
+import { REAL_PEOPLE, REAL_ORGANISATIONS } from '../../functions/allpol/api/_lib/prompts/bible/03-real-people.js';
 import { TONE } from '../../functions/allpol/api/_lib/prompts/bible/04-tone.js';
 import { RUBRIC } from '../../functions/allpol/api/_lib/prompts/bible/05-rubric.js';
 import { EXEMPLARS } from '../../functions/allpol/api/_lib/prompts/bible/06-exemplars.js';
 
-export const BIBLE_VERSION = 'allpol-bible@0.2.0';
+export const BIBLE_VERSION = 'allpol-bible@0.3.0';
 export const PROMPTS = join(ROOT, '..', 'functions', 'allpol', 'api', '_lib', 'prompts');
 const OUT = join(PROMPTS, 'bible.generated.js');
 const OUT_SECTIONS = join(PROMPTS, 'world-sections.generated.js');
@@ -80,15 +80,30 @@ Code sends an anchor when it is due, with its outcome. Never narrate one early, 
 ${anchors.map((a) => `- ${a.date} (week ${a.week}) ${a.title}${a.conf !== 'firm' ? ` [${a.conf}]` : ''}`).join('\n')}`;
 
   const outlets = data('outlets.json');
-  const outletText = `# The press (all fictional)
+  const real = outlets.outlets.filter((o) => o.slot !== 'riding');
+  const LEAN = (l) => (l?.party ? `${l.strength >= 0.45 ? 'strongly ' : l.strength < 0.2 ? 'mildly ' : ''}${PARTY[l.party] || l.party}-leaning` : 'no party lean') + (l?.unity ? `, ${l.unity}` : '');
+  const dates = (o) => (o.end ? `; closes ${o.end}${o.successor ? ` (readers go to ${o.successor})` : ''}` : '') + (o.start && /^19[89]/.test(o.start) ? `; from ${o.start}` : '') + (o.renames || []).map((r) => `; renamed ${r.name} on ${r.date}`).join('');
+  const SLANT_WORDS = {
+    establishment: 'measured, Bay Street, the national stakes', liberal_progressive: 'crusading, people first, the cost to families', populist_right: 'shouting capitals, taxes, gas, perks, the little guy',
+    capital: 'the Hill and the public service, insider detail', anglo_quebec: 'anglophone Montreal, business and the referendum', atlantic: 'down home: fish, wharves, freight, DREE',
+    western: 'the oilpatch and the West, Ottawa far away', prairie: 'grain, freight, the farm, the Prairies', pacific: 'the coast, housing, lumber, three time zones from Ottawa',
+    regional_en: 'the city and its MP first, the nation second', local_weekly: 'the county first: the fair, the wharf, the member at the Legion', nationalist_fr: 'in French; elegant, nationalist, the Quebec question first',
+    federalist_fr: 'in French; federalist, broad, the region\'s share', populist_fr: 'in French; loud capitals, prices, perks', acadian: 'in French; Acadian New Brunswick first',
+    wire: 'terse, neutral, who-what-when', broadcast_en: 'spoken, a late-evening lead line', broadcast_fr: 'spoken, in French', magazine: 'the weekly or monthly long view',
+  };
+  const outletText = `# The press (real 1979 outlets; every story invented)
 
-${outlets.outlets.map((o) => `- ${o.id}: ${o.name}${o.show ? ` (${o.show})` : ''}, ${o.kind}, ${o.lang}, ${o.city}. ${o.stance}. Motto: "${o.motto}".`).join('\n')}
-- Riding weeklies: "${outlets.localPatterns.weekly}"; French hebdos: "${outlets.localPatterns.hebdo}". Local AM radio: "${outlets.radioPattern.name}", with the ${outlets.radioPattern.show} phone-in.
-- Rendered polls carry "${outlets.pollster.name}" or a roster pollster's name chosen by code; numbers come only from code.
-- Gallery Gossip runs in ${outlets.outlets.find((o) => o.id === outlets.gossipColumn.outletId)?.name}. The editorial cartoonist signs "Kip".
+${REAL_ORGANISATIONS}
 
-**Commentariat voices** (requests list the ones to use this week):
-${outlets.voices.map((v) => `- ${v.voice_id} (${v.kind}): ${v.stance}; register: ${v.register}.`).join('\n')}`;
+The outlets (id: name, kind, language, city; leaning; beat, in order of preference; slant). A request's outlets list says which ones lead this week.
+${real.map((o) => `- ${o.id}: ${o.name}${o.show ? ` (${o.show})` : ''}, ${o.kind}, ${o.lang}, ${o.city}; ${LEAN(o.lean)}${dates(o)}. Beat: ${o.beat.join(', ')}. Slant: ${SLANT_WORDS[o.slant] || o.slant}.`).join('\n')}
+- The riding's own paper: an outlet_id O-local-<riding id> is that riding's real paper (a daily or a community weekly), leading with the riding. Territories without one get "${outlets.localPatterns.weekly}".
+- The riding's phone-in is its local AM station's open-line show ("${outlets.radioPattern.name}", ${outlets.radioPattern.show}), with an invented host and callers.
+- Rendered polls carry a roster pollster's name or "${outlets.pollster.name}", chosen by code; numbers come only from code.
+- Gallery Gossip is an invented column under an invented byline in ${real.find((o) => o.id === outlets.gossipColumn.outletId)?.name} (in ${real.find((o) => o.id === outlets.gossipColumn.after.outletId)?.name} after ${outlets.gossipColumn.after.date}). The editorial cartoonist is an invented artist who signs "Kip".
+
+**Commentariat voices** (requests list the ones to use this week; every byline is an invented columnist):
+${outlets.voices.map((v) => `- ${v.voice_id} (${v.kind}${v.outlet.startsWith('O-') ? `, ${real.find((o) => o.id === v.outlet)?.name}` : ''}): ${v.stance}; register: ${v.register}.`).join('\n')}`;
 
   const scenes = Object.keys(data('cartoon-captions.json')).filter((k) => k !== 'conf');
   const cartoonText = `# Cartoon scenes
@@ -102,7 +117,7 @@ Code picks one scene a week from: ${scenes.join(', ')}. Each is a stock politica
 
 const text = buildBible();
 const file = `// GENERATED by tools/build-bible.mjs from prompts/bible/*.js and allpol/data/. Do not edit by hand.\n// ${BIBLE_VERSION}: ${text.length} chars, about ${Math.ceil(text.length / 4)} tokens. Not sent to the model as a whole:\n// the server's rule book is _lib/bible.js, which appends world-sections.generated.js.\nexport const BIBLE_VERSION = ${JSON.stringify(BIBLE_VERSION)};\nexport const BIBLE_TEXT = ${JSON.stringify(text)};\n`;
-const sectionsFile = `// GENERATED by tools/build-bible.mjs from prompts/bible/04-tone.js and allpol/data/. Do not edit by hand.\n// The sections _lib/bible.js appends to the judge-calibrated rule book (bible@0.3): the news-feed guide, the voice\n// cards of the core real cast, the fictional press and the cartoon scenes.\nexport const WORLD_SECTIONS = ${JSON.stringify(SECTIONS, null, 1)};\n`;
+const sectionsFile = `// GENERATED by tools/build-bible.mjs from prompts/bible/04-tone.js and allpol/data/. Do not edit by hand.\n// The sections _lib/bible.js appends to the judge-calibrated rule book (bible@0.3): the news-feed guide, the voice\n// cards of the core real cast, the real press (invented stories) and the cartoon scenes.\nexport const WORLD_SECTIONS = ${JSON.stringify(SECTIONS, null, 1)};\n`;
 if (process.argv.includes('--check')) {
   const cur = readFileSync(OUT, 'utf8');
   const curS = readFileSync(OUT_SECTIONS, 'utf8');

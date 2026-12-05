@@ -1,59 +1,59 @@
 // The news world (ARCH §4.2 outlets.json, pollsters.json, templates-text.json, cartoon-captions.json), milestones
-// and the lexicon. Every outlet, network, station and the rendered pollster are FICTIONAL (D29, DESIGN §12.7);
-// tools/real-names.mjs lists real 1979 mastheads, networks, stations and pollsters that no fictional name may equal.
+// and the lexicon. Owner rule 27 (owner-answers-2.md) supersedes D29: the outlets are the REAL 1979 papers,
+// networks, shows and wire services (tools/content/media.mjs, sourced from media-1979.json), drawn with ORIGINAL
+// period-style mastheads. Their words in the game are invented fiction under the §12.4 real-people and
+// real-organisation rules; every byline, anchor, host, columnist and cartoonist is an invented person; the
+// alternate-history notice stays. tools/real-names.mjs still guards the few INVENTED names (the generic local
+// fallbacks, the fictional pollster, invented column titles) against clashing with a real masthead.
 // The pollster roster (owner follow-up, FORUM-UX §7) names real firms that existed in 1979: their house effects,
-// error terms and ratings are game inventions, stated in the disclaimer, and the rendered poll box uses each firm's
-// fictional name unless settings.realPollsters is on.
+// error terms and ratings are game inventions, stated in the disclaimer.
+import { REAL_OUTLETS, LEAD_TOPICS, LEAD_ANGLES, MEDIA_CALENDAR, QUICK_START_PAPERS } from './media.mjs';
 
 // ------------------------------------------------------------------------------------------------ outlets
-const O = (id, name, kind, lang, city, stance, mastheadStyle, motto, extra = {}) => ({ id, name, kind, lang, city, stance, mastheadStyle, motto, ...extra });
 export const OUTLETS = {
-  conf: 'fictional (D29); any resemblance to a real publication is unintended',
-  outlets: [
-    O('O-ledger', 'The National Ledger', 'broadsheet', 'en', 'Toronto', 'Bay Street establishment; sceptical of Clark, sceptical of everyone', 'broadsheet_classic', 'Without fear, without favour', { reporterId: 'fic_murray_fennimore', price: '25¢', founded: 1871, editions: ['METRO', 'LATE CITY', 'FINAL'] }),
-    O('O-capjournal', 'The Capital Journal', 'broadsheet', 'en', 'Ottawa', 'the Hill insiders\' paper; public-service grievances', 'broadsheet_modern', 'Ottawa\'s own since 1885', { reporterId: 'fic_phil_garneau', gossipColumn: 'Gallery Gossip', price: '20¢' }),
-    O('O-courier', 'The Courier', 'tabloid', 'en', 'Toronto', 'populist, punchy, suspicious of Ottawa', 'tabloid', 'Tells it like it is', { reporterId: 'fic_anne_marie_kostecki', columnistId: 'fic_rusty_banfield', price: '20¢' }),
-    O('O-reveil', 'La Boussole', 'french_daily', 'fr', 'Montréal', 'nationalist-curious elite daily', 'french_daily', 'Tenir le cap', { reporterId: 'fic_claudette_vachon', price: '25¢' }),
-    O('O-tapageur', 'Le Tapageur', 'tabloid', 'fr', 'Montréal', 'popular French tabloid; scandal, sport, the limousines', 'tabloid', 'Le monde tel qu\'il est', { reporterId: 'fic_gilles_thibodeau', price: '20¢' }),
-    O('O-chinook', 'The Chinook Dispatch', 'broadsheet', 'en', 'Calgary', 'Western, oilpatch, free enterprise; Ottawa is far away', 'broadsheet_modern', 'West of the Fifth Meridian', { reporterId: 'fic_ray_dubchak', price: '20¢' }),
-    O('O-beacon', 'The Harbour Beacon', 'broadsheet', 'en', 'Halifax', 'Maritime, Tory-leaning, fisheries and patronage', 'broadsheet_classic', 'A light on the shore', { reporterId: 'fic_sandy_macrury', price: '20¢' }),
-    O('O-northam', 'Northam News Service', 'wire', 'en', 'Winnipeg', 'Western chain wire', 'wire_telex', 'From the West, for the West', { reporterId: 'fic_ray_dubchak' }),
-    O('O-cws', 'Canadian Wire Service', 'wire', 'en', 'Ottawa', 'neutral national wire', 'wire_telex', 'First, fast, fair', { reporterId: 'fic_doug_inkster' }),
-    O('O-atlanticwire', 'Atlantic Wire', 'wire', 'en', 'Halifax', 'the Atlantic angle on everything', 'wire_telex', 'Down home, up to date', { reporterId: 'fic_sandy_macrury' }),
-    O('O-labourvoice', 'The Shop Floor', 'union_weekly', 'en', 'Hamilton', 'labour; plant closures and strikes', 'union_weekly', 'Solidarity, from the shop floor up', { reporterId: 'fic_ted_wozniak', price: '10¢' }),
-    O('O-monthly', 'The Dominion Monthly', 'monthly', 'en', 'Toronto', 'long profiles for long winters', 'monthly_magazine', 'The country, at length', { reporterId: 'fic_dorothy_ames', price: '$1.25' }),
-    O('O-nightly', 'DBC Television', 'tv', 'en', 'Ottawa', 'the public broadcaster\'s national news', 'tv_bulletin', 'The Nightly', { show: 'The Nightly', network: 'DBC', networkName: 'Dominion Broadcasting Corporation', anchorNpcId: 'fic_gordon_rennick', reporterId: 'fic_bev_tolliver', airs: '10:00 p.m.' }),
-    O('O-tctv', 'TransCanada Television', 'tv', 'en', 'Toronto', 'private network; panels and personalities', 'tv_bulletin', 'Sunday Panorama', { show: 'Sunday Panorama', network: 'TCTV', anchorNpcId: 'fic_hal_pruett', airs: 'Sunday 11:30 a.m.' }),
-  ],
+  conf: 'real outlets (owner rule 27): names, places, owners and dates per media-1979 research tags; leanings, reach, slants and beats are design values; every story, byline and broadcast in the game is invented fiction',
+  realNote: 'Real newspapers, magazines, networks, shows and the wire appear by name with their period leaning. Their headlines, stories, columns and broadcasts in AllPol are invented; bylines, anchors and hosts are invented people; mastheads are original drawings, not the real nameplates.',
+  outlets: REAL_OUTLETS,
+  // Generic fallbacks for a riding with no researched paper (the territories): unbranded descriptions, not titles.
   localPatterns: {
-    weekly: 'The {town} Lantern', hebdo: 'Le Fanal de {town}', mastheadStyle: 'weekly_local', hebdoStyle: 'hebdo_local',
-    motto: 'Your town, your news', mottoFr: 'Votre ville, vos nouvelles', price: '15¢', publishes: 'Thursday',
-    conf: 'fictional pattern; never a real local paper',
+    weekly: 'The {town} community paper', hebdo: 'Le journal communautaire de {town}', mastheadStyle: 'weekly_local', hebdoStyle: 'hebdo_local',
+    motto: 'Local news', mottoFr: 'Nouvelles locales', price: '15¢', publishes: 'Thursday',
+    conf: 'generic description used only where no real paper is mapped (ridingPapers)',
   },
+  // No riding market in the research has a verified 1979 open-line show, so the phone-in is generic: the riding's
+  // local AM station and its morning open-line show, with an invented host (npc-generator role phone_in_host).
   radioPattern: {
-    name: 'Radio {town} {freq}', show: 'Open Line', showFr: 'Ligne ouverte', mastheadStyle: 'radio_open_line',
+    name: '{town} AM radio', show: 'the morning open-line show', showTitle: 'Morning open line', showFr: 'la ligne ouverte du matin', mastheadStyle: 'radio_open_line',
     freqs: ['580', '680', '790', '900', '1050', '1150', '1240', '1340', '1450', '1490'], airs: 'weekdays 9 to 11 a.m.',
-    conf: 'fictional (no call letters, so no clash with real 1979 call signs)',
+    conf: 'generic local open-line show (no verified 1979 show for these markets; no call letters, so no clash with real call signs)',
   },
   pollster: {
     id: 'O-fairweather', name: 'The Fairweather Survey', fullName: 'The Fairweather Survey of Canadian Opinion', directorNpcId: 'fic_lise_bergeron_haddad',
-    footnote: 'The Fairweather Survey is fictional. Simulated polls; see Help.', conf: 'fictional (DESIGN §12.7: rendered poll boxes carry a fictional pollster\'s name)',
+    footnote: 'The Fairweather Survey is fictional. Simulated polls; see Help.', conf: 'fictional (shown only when settings.realPollsters is off)',
   },
-  tv: { outletId: 'O-nightly', show: 'The Nightly', network: 'DBC' },
-  gossipColumn: { name: 'Gallery Gossip', outletId: 'O-capjournal', columnistId: 'fic_phil_garneau', itemsPerWeek: [3, 6], conf: 'fictional (DESIGN §12.8)' },
-  cartoonist: { npcId: 'fic_kip_lafferty', signature: 'by "Kip"', outletId: 'O-ledger' },
-  // Commentariat voices (DESIGN §12.8). gmreq sends 3–6 of these each week; kinds are COMMENTARY_KINDS.
+  tv: { outletId: 'O-national', show: 'The National', network: 'CBC' },
+  radio: { outletIds: ['O-aih', 'O-morningside', 'O-thehouse'], note: 'national CBC Radio shows: invented interviewers; the real hosts are never voiced' },
+  gossipColumn: { name: 'Gallery Gossip', outletId: 'O-ojournal', after: { date: '1980-08-27', outletId: 'O-ocitizen' }, columnistId: 'fic_phil_garneau', itemsPerWeek: [3, 6],
+    conf: 'invented column under an invented byline (DESIGN §12.8); moves to the Citizen when the Journal closes' },
+  cartoonist: { npcId: 'fic_kip_lafferty', signature: 'by "Kip"', outletId: 'O-globe', conf: 'invented cartoonist in AllPol\'s own style; never imitates a real cartoonist' },
+  quickStartPapers: QUICK_START_PAPERS,
+  leadTopics: LEAD_TOPICS,
+  leadAngles: LEAD_ANGLES,
+  mediaCalendar: MEDIA_CALENDAR,
+  // Commentariat voices (DESIGN §12.8). gmreq sends 3–6 of these each week; kinds are COMMENTARY_KINDS. Every byline
+  // is an invented columnist at a real outlet; the stance is the outlet's design leaning.
   voices: [
-    { voice_id: 'V-ledger-ed', outlet: 'O-ledger', stance: 'Bay Street broadsheet: fiscal prudence, national unity, faint disdain', kind: 'column', register: 'dry, establishment, epigrammatic', bylineNpcId: 'fic_murray_fennimore' },
-    { voice_id: 'V-courier-col', outlet: 'O-courier', stance: 'populist tabloid: gas prices, mortgages, "the little guy"', kind: 'column', register: 'punchy, short sentences, nicknames', bylineNpcId: 'fic_rusty_banfield' },
-    { voice_id: 'V-reveil-ed', outlet: 'O-reveil', stance: 'Quebec nationalist-curious: the referendum, the constitution, Ottawa\'s blind spots', kind: 'column', register: 'elegant, sceptical, in French', bylineNpcId: 'fic_claudette_vachon', lang: 'fr' },
-    { voice_id: 'V-chinook-col', outlet: 'O-chinook', stance: 'Western: the world price, the Crow, Ottawa\'s indifference', kind: 'column', register: 'plain-spoken, aggrieved, funny', bylineNpcId: 'fic_ray_dubchak' },
-    { voice_id: 'V-beacon-col', outlet: 'O-beacon', stance: 'Maritime: fish, DREE, who got the wharf', kind: 'column', register: 'wry, local, long memory', bylineNpcId: 'fic_sandy_macrury' },
-    { voice_id: 'V-shopfloor', outlet: 'O-labourvoice', stance: 'labour: plant closures, interest rates, the boss\'s friends', kind: 'column', register: 'angry, specific, union hall', bylineNpcId: 'fic_ted_wozniak' },
-    { voice_id: 'V-monthly', outlet: 'O-monthly', stance: 'the long view: character and the country', kind: 'column', register: 'literary, patient', bylineNpcId: 'fic_dorothy_ames' },
+    { voice_id: 'V-globe-col', outlet: 'O-globe', stance: 'Bay Street broadsheet: fiscal prudence, national unity, faint disdain', kind: 'column', register: 'dry, establishment, epigrammatic', bylineNpcId: 'fic_murray_fennimore' },
+    { voice_id: 'V-sun-col', outlet: 'O-tsun', stance: 'populist tabloid: gas prices, mortgages, taxes, "the little guy"', kind: 'column', register: 'punchy, short sentences, nicknames', bylineNpcId: 'fic_rusty_banfield' },
+    { voice_id: 'V-star-col', outlet: 'O-star', stance: 'Liberal-leaning crusader: families, refugees, jobs, Canadian ownership', kind: 'column', register: 'warm, indignant, specific', bylineNpcId: 'fic_anne_marie_kostecki' },
+    { voice_id: 'V-devoir-ed', outlet: 'O-ledevoir', stance: 'Quebec nationalist intellectual: the referendum, the constitution, Ottawa\'s blind spots', kind: 'column', register: 'elegant, sceptical, in French', bylineNpcId: 'fic_claudette_vachon', lang: 'fr' },
+    { voice_id: 'V-herald-col', outlet: 'O-calherald', stance: 'Western: the world price, the Crow, Ottawa\'s indifference', kind: 'column', register: 'plain-spoken, aggrieved, funny', bylineNpcId: 'fic_ray_dubchak' },
+    { voice_id: 'V-chronicle-col', outlet: 'O-chronicle', stance: 'Maritime: fish, DREE, who got the wharf', kind: 'column', register: 'wry, local, long memory', bylineNpcId: 'fic_sandy_macrury' },
+    { voice_id: 'V-spec-labour', outlet: 'O-hamspec', stance: 'the labour beat: plant closures, interest rates, the boss\'s friends', kind: 'column', register: 'angry, specific, union hall', bylineNpcId: 'fic_ted_wozniak' },
+    { voice_id: 'V-satnight', outlet: 'O-satnight', stance: 'the long view: character and the country', kind: 'column', register: 'literary, patient', bylineNpcId: 'fic_dorothy_ames' },
     { voice_id: 'V-letter-riding', outlet: 'local', stance: 'a reader in the riding', kind: 'letter', register: 'plain, local, signed with a town' },
-    { voice_id: 'V-openline', outlet: 'radio', stance: 'riding callers on the AM Open Line', kind: 'callin', register: 'plain, local, sometimes cranky' },
-    { voice_id: 'V-cartoon', outlet: 'O-ledger', stance: 'the editorial cartoon caption', kind: 'cartoon', register: 'satire dial; political metaphor only', bylineNpcId: 'fic_kip_lafferty' },
+    { voice_id: 'V-openline', outlet: 'radio', stance: 'riding callers on the local AM open-line show', kind: 'callin', register: 'plain, local, sometimes cranky' },
+    { voice_id: 'V-cartoon', outlet: 'O-globe', stance: 'the editorial cartoon caption', kind: 'cartoon', register: 'satire dial; political metaphor only', bylineNpcId: 'fic_kip_lafferty' },
     { voice_id: 'V-rival-mp', outlet: 'Hansard', stance: 'an opposition MP on the record', kind: 'mp_statement', register: 'partisan, parliamentary' },
   ],
 };
@@ -69,32 +69,32 @@ export const POLLSTERS = {
     { id: 'cipo', name: 'Canadian Institute of Public Opinion (Gallup)', short: 'Gallup', fictionalName: 'The Fairweather Survey', real: true,
       founded: 1941, foundedConf: 'fairly_sure', foundedSrc: 'recall (Gallup\'s Canadian affiliate from the early 1940s)', hq: 'Toronto',
       method: 'in-person', sample: [1000, 1100], fieldDays: 4, everyWeeks: 4, offset: 0, coverage: 'national',
-      houseEffect: { PC: -0.5, LIB: 0.8, NDP: 0, SC: 0 }, error: 0.6, rating: 75, clients: ['O-ledger'], clientsNote: 'in game, syndicated to the fictional National Ledger', internalFor: null,
+      houseEffect: { PC: -0.5, LIB: 0.8, NDP: 0, SC: 0 }, error: 0.6, rating: 75, clients: ['O-globe', 'O-ocitizen'], clientsNote: 'Gallup releases ran in these papers in 1979–80 (historicalReleases sources); the in-game syndication is design', clientsConf: 'fairly_sure', internalFor: null,
       conf: 'firm (it published the 1979–80 polls below)', src: '1980 Canadian federal election, opinion polls table' },
     { id: 'crop', name: 'CROP', short: 'CROP', fictionalName: 'Sondages Laurentides', real: true,
       founded: 1965, foundedConf: 'fairly_sure', foundedSrc: 'Wikipedia "CROP (polling firm)": founded 1965 by Yvan Corbeil, Montreal (single source)', hq: 'Montréal',
       method: 'in-person', sample: [900, 1100], fieldDays: 6, everyWeeks: 8, offset: 3, coverage: 'QC',
-      houseEffect: { PC: 0.5, LIB: -1.0, NDP: 0.3, SC: 0.6 }, error: 0.8, rating: 68, clients: ['O-reveil'], internalFor: null,
+      houseEffect: { PC: 0.5, LIB: -1.0, NDP: 0.3, SC: 0.6 }, error: 0.8, rating: 68, clients: ['O-lapresse'], clientsNote: 'in-game client (design); no 1979 commission is claimed', clientsConf: 'design', internalFor: null,
       conf: 'fairly_sure', src: 'Wikipedia "CROP (polling firm)"; it appears in the 1980 Quebec referendum polling table' },
     { id: 'sorecom', name: 'SORECOM', short: 'SORECOM', fictionalName: 'Recherches Saint-Laurent', real: true,
       founded: null, foundedConf: '?', foundedSrc: 'not found in the caches', hq: 'Montréal',
       method: 'telephone', sample: [800, 1000], fieldDays: 5, everyWeeks: 12, offset: 6, coverage: 'QC',
-      houseEffect: { PC: -0.3, LIB: 1.2, NDP: -0.4, SC: -0.2 }, error: 1.0, rating: 60, clients: ['O-tapageur'], internalFor: null,
+      houseEffect: { PC: -0.3, LIB: 1.2, NDP: -0.4, SC: -0.2 }, error: 1.0, rating: 60, clients: ['O-jdm'], clientsNote: 'in-game client (design); no 1979 commission is claimed', clientsConf: 'design', internalFor: null,
       conf: 'fairly_sure (active by 1980: it appears in the referendum polling table)', src: 'research cache: 1980 Quebec referendum page, polling table' },
     { id: 'iqop', name: 'Institut québécois d\'opinion publique', short: 'IQOP', fictionalName: 'Institut Sainte-Foy', real: true,
       founded: null, foundedConf: '?', hq: 'Montréal',
       method: 'telephone', sample: [600, 800], fieldDays: 5, everyWeeks: 13, offset: 8, coverage: 'QC',
-      houseEffect: { PC: -0.5, LIB: 1.5, NDP: 0, SC: -0.3 }, error: 1.2, rating: 52, clients: ['O-reveil'], internalFor: null,
+      houseEffect: { PC: -0.5, LIB: 1.5, NDP: 0, SC: -0.3 }, error: 1.2, rating: 52, clients: ['O-gazette'], clientsNote: 'the 1980 election page lists its 22 Dec 1979 Quebec poll as done for The Gazette', clientsConf: 'fairly_sure', internalFor: null,
       conf: '? (listed as "QIPO" in the Quebec table of the 1980 election page, poll of 22 Dec 1979 for The Gazette; the firm\'s exact name needs checking)', src: '1980 Canadian federal election, Quebec polling table' },
     { id: 'environics', name: 'Environics Research Group', short: 'Environics', fictionalName: 'Northfield Research', real: true,
       founded: 1970, foundedConf: '?', foundedSrc: 'recall; Wikipedia query rate-limited during this stage', hq: 'Toronto',
       method: 'in-person', sample: [1800, 2100], fieldDays: 10, everyWeeks: 13, offset: 9, coverage: 'national',
-      houseEffect: { PC: 0.6, LIB: -0.4, NDP: 0.5, SC: 0 }, error: 0.5, rating: 66, clients: ['O-monthly'], internalFor: null,
+      houseEffect: { PC: 0.6, LIB: -0.4, NDP: 0.5, SC: 0 }, error: 0.5, rating: 66, clients: ['O-macleans'], clientsNote: 'in-game client (design); no 1979 commission is claimed', clientsConf: 'design', internalFor: null,
       conf: '? (existed in 1979; whether it published federal vote intention then is unverified)' },
     { id: 'angus_reid', name: 'Angus Reid Associates', short: 'Angus Reid', fictionalName: 'Red River Polling', real: true,
       founded: 1979, foundedConf: '?', foundedSrc: 'recall (founded in Winnipeg in 1979; Wikipedia now redirects to Ipsos Canada)', hq: 'Winnipeg',
       method: 'telephone', sample: [600, 800], fieldDays: 5, everyWeeks: 8, offset: 5, coverage: 'West',
-      houseEffect: { PC: 1.0, LIB: -0.6, NDP: 0.4, SC: 0 }, error: 1.0, rating: 55, clients: ['O-chinook'], internalFor: null, activeFrom: '1979-09-01',
+      houseEffect: { PC: 1.0, LIB: -0.6, NDP: 0.4, SC: 0 }, error: 1.0, rating: 55, clients: ['O-calherald'], clientsNote: 'in-game client (design); no 1979 commission is claimed', clientsConf: 'design', internalFor: null, activeFrom: '1979-09-01',
       conf: '? (founding year to verify)' },
     { id: 'decima', name: 'Decima Research', short: 'Decima', fictionalName: 'Bluewater Strategy', real: true,
       founded: 1979, foundedConf: '?', foundedSrc: 'recall (Allan Gregg, the PC party\'s pollster); Wikipedia "Decima Research" intro gives no year', hq: 'Toronto',
@@ -129,12 +129,13 @@ export const POLLSTERS = {
 
 // ------------------------------------------------------------------------------------------------ templates-text
 export const TEMPLATES_TEXT = {
-  conf: 'fictional',
-  tvLeadIns: ['Good evening. Tonight on The Nightly:', 'Good evening. Our top story:', 'From Parliament Hill tonight:', 'Good evening. A long day in Ottawa, and it is not over:', 'Good evening. The minority government faces another test:'],
-  tvSignOffs: ['That is The Nightly. Good night.', 'And that is how it stood on the Hill tonight. Good night.', 'From all of us at DBC News, good night.'],
+  conf: 'invented words; real outlets are named, their stories are fiction',
+  tvLeadIns: ['Good evening. Our top story tonight:', 'Good evening. From Parliament Hill tonight:', 'Good evening. A long day in Ottawa, and it is not over:', 'Good evening. The minority government faces another test:', 'Good evening. On the Hill today:'],
+  tvLeadInsFr: ['Bonsoir. En manchette ce soir :', 'Bonsoir. Sur la colline parlementaire aujourd\'hui :'],
+  tvSignOffs: ['And that is how it stood on the Hill tonight. Good night.', 'That is the news for this evening. Good night.', 'From Parliament Hill, good night.'],
   tvItemPatterns: ['In {prov}, {headline}.', 'On the Hill, {headline}.', 'And in your riding\'s neck of the woods: {headline}.'],
-  radioPatter: ['You\'re on Open Line. Go ahead, caller.', 'Lines are full this morning, folks. Next caller.', 'We\'ll take one more before the farm report.', 'Our MP\'s office says they\'re listening. Let\'s hope so. Go ahead.', 'Keep it clean, keep it short. You\'re on the air.'],
-  radioSignOff: ['That\'s Open Line for today. Tomorrow: the price of gas, again.', 'Back after the news and the hog prices.'],
+  radioPatter: ['You\'re on the air. Go ahead, caller.', 'Lines are full this morning, folks. Next caller.', 'We\'ll take one more before the farm report.', 'Our MP\'s office says they\'re listening. Let\'s hope so. Go ahead.', 'Keep it clean, keep it short. You\'re on the air.'],
+  radioSignOff: ['That\'s the open line for today. Tomorrow: the price of gas, again.', 'Back after the news and the hog prices.'],
   callers: [
     'Caller from {town}: I don\'t care who\'s in Ottawa, my gas bill is too high.',
     'Caller from {town}: Our MP was at the Legion Saturday. That\'s more than the last fella did.',
@@ -160,7 +161,10 @@ export const TEMPLATES_TEXT = {
     'Une auditrice de {town} : six créditistes qui décident pour tout le pays, c\'est spécial pareil.',
   ],
   tickerFillers: ['DOLLAR CLOSES AT {cad} U.S. CENTS', 'PRIME RATE {prime} PER CENT', 'GALLERY: CAUCUS MEETS WEDNESDAY', 'WEATHER: COOLER WITH FLURRIES IN THE NORTH',
-    'TSX 300 UP {n} POINTS ON OIL STOCKS', 'GOLD HOLDS NEAR RECORD', 'HOUSE SITS LATE ON ESTIMATES', 'OPEC MEETS AGAIN', 'BANK RATE {bank} PER CENT', 'GAS UP A CENT AT THE PUMPS'],
+    'TSE 300 UP {n} POINTS ON OIL STOCKS', 'GOLD HOLDS NEAR RECORD', 'HOUSE SITS LATE ON ESTIMATES', 'OPEC MEETS AGAIN', 'BANK RATE {bank} PER CENT', 'GAS UP A CENT AT THE PUMPS',
+    'HOUSE ADJOURNS AT 10 P.M.', 'COMMITTEE HEARS WITNESSES ON THE ESTIMATES', 'SENATE SITS TUESDAY', 'WHEAT PRICES STEADY IN WINNIPEG', 'SNOW IN THE ROCKIES, RAIN ON THE COAST',
+    'MORTGAGE RATES EDGE UP AT THE BANKS', 'GALLERY: SCRUM AFTER QUESTION PERIOD', 'PREMIERS TRADE LETTERS WITH OTTAWA', 'HOUSING STARTS DOWN, STATSCAN SAYS'],
+  tickerNote: 'the engine should show each headline once and fill with these, never repeat a line in one ticker',
   kickers: ['LATE CITY', 'FINAL', 'EXTRA', 'HOME EDITION', 'METRO', 'SATURDAY'],
   editions: { weekday: 'LATE CITY', saturday: 'SATURDAY EDITION' },
   frontPageFallbacks: ['House returns to a minority knife edge', 'Tories count heads as budget nears', 'Interest rates climb again', 'Ottawa waits on the Créditistes',
@@ -217,7 +221,7 @@ export const TEMPLATES_TEXT = {
   worldDesk: ['Elsewhere this week: the dollar wobbled, the price of oil went up again, and Ottawa argued about both.',
     'In the provinces, premiers wrote letters. In Ottawa, ministers answered some of them.',
     'Abroad, OPEC met again; at home, the gas stations changed their signs.'],
-  wire: ['{time} OTTAWA (CWS): {headline}', '{time} URGENT OTTAWA (CWS): {headline}', '{time} WINNIPEG (Northam): {headline}', '{time} HALIFAX (Atlantic Wire): {headline}'],
+  wire: ['{time} OTTAWA (CP): {headline}', '{time} URGENT OTTAWA (CP): {headline}', '{time} OTTAWA (Southam News): {headline}', '{time} HALIFAX (CP): {headline}', '{time} WINNIPEG (CP): {headline}'],
   threadSummary: '{channel} with {npc} on {topic}: {n} exchanges. {outcome}',
   weeklySummary: 'Week {week}: {lead}',
   ledgerReasons: { stat_curve: 'diminishing returns', repeat: 'repeated activity', weekly_cap: 'weekly writing cap', reach: 'reach curve', profile_decay: 'old news', envy: 'colleagues\' envy', exposure: 'exposure growth' },
@@ -225,7 +229,7 @@ export const TEMPLATES_TEXT = {
     openers: ['Mr. {player}! A word?', 'Over here, {player}!', '{player}, just one question.', 'Monsieur {player}, en français s\'il vous plaît!'],
     closers: ['Thank you, that\'s all I have time for.', 'I\'ve got a vote to get to.', 'Merci, je dois y aller.'],
   },
-  disclaimer: 'AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. Newspapers, broadcasters and pollsters on screen are fictional.',
+  disclaimer: 'AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. The newspapers, magazines, networks, shows and wire services are real outlets of the period, but every story, headline, column, broadcast and byline they carry in the game is invented; their mastheads are original drawings, not the real nameplates. Poll figures are simulated.',
   privacy: 'The game stores your saves on this device. When the game master is online, your documents are sent to the server to be judged and are not kept. A device token limits how much each player can use the game master each day.',
   pollFootnote: 'Simulated poll. {pollster} is {fictional}. House effects are game inventions.',
   watermark: 'AllPol: alternate-history fiction',
@@ -272,7 +276,7 @@ export const MILESTONES = [
   M('ms_front_page', 'Front Page', 'Your story led a front page.', 'newspaper', 'silver', { id: 'front_page' }),
   M('ms_success', 'Well Said', 'A piece of writing rated a Success.', 'quill', 'bronze', { id: 'band_at_least', band: 'success' }),
   M('ms_triumph', 'Triumph', 'A piece of writing rated a Triumph.', 'quill', 'gold', { id: 'band_at_least', band: 'triumph' }),
-  M('ms_clip', 'Clip-Worthy', 'Your exchange made The Nightly.', 'camera', 'silver', { id: 'clip_worthy' }),
+  M('ms_clip', 'Clip-Worthy', 'Your exchange made the national news.', 'camera', 'silver', { id: 'clip_worthy' }),
   M('ms_casework_10', 'The Caseworker', 'Ten constituents\' files closed.', 'scroll', 'bronze', { id: 'casework_cleared', n: 10 }),
   M('ms_casework', 'Casework Clear', 'Fifty constituents\' files closed.', 'scroll', 'silver', { id: 'casework_cleared', n: 50 }),
   M('ms_kept_word', 'Kept My Word', 'Three promises kept on time.', 'handshake', 'bronze', { id: 'promises_kept', n: 3 }),

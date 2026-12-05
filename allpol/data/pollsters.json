@@ -32,15 +32,18 @@
    "error": 0.6,
    "rating": 75,
    "clients": [
-    "The National Ledger"
+    "The Globe and Mail",
+    "The Ottawa Citizen"
    ],
-   "clientsNote": "in game, syndicated to the fictional National Ledger",
+   "clientsNote": "Gallup releases ran in these papers in 1979–80 (historicalReleases sources); the in-game syndication is design",
+   "clientsConf": "fairly_sure",
    "internalFor": null,
    "conf": "firm",
    "src": "1980 Canadian federal election, opinion polls table",
    "confNote": "it published the 1979–80 polls below",
    "clientIds": [
-    "O-ledger"
+    "O-globe",
+    "O-ocitizen"
    ]
   },
   {
@@ -71,13 +74,15 @@
    "error": 0.8,
    "rating": 68,
    "clients": [
-    "La Boussole"
+    "La Presse"
    ],
+   "clientsNote": "in-game client (design); no 1979 commission is claimed",
+   "clientsConf": "design",
    "internalFor": null,
    "conf": "fairly_sure",
    "src": "Wikipedia \"CROP (polling firm)\"; it appears in the 1980 Quebec referendum polling table",
    "clientIds": [
-    "O-reveil"
+    "O-lapresse"
    ]
   },
   {
@@ -108,14 +113,16 @@
    "error": 1,
    "rating": 60,
    "clients": [
-    "Le Tapageur"
+    "Le Journal de Montréal"
    ],
+   "clientsNote": "in-game client (design); no 1979 commission is claimed",
+   "clientsConf": "design",
    "internalFor": null,
    "conf": "fairly_sure",
    "src": "research cache: 1980 Quebec referendum page, polling table",
    "confNote": "active by 1980: it appears in the referendum polling table",
    "clientIds": [
-    "O-tapageur"
+    "O-jdm"
    ]
   },
   {
@@ -145,14 +152,16 @@
    "error": 1.2,
    "rating": 52,
    "clients": [
-    "La Boussole"
+    "The Gazette"
    ],
+   "clientsNote": "the 1980 election page lists its 22 Dec 1979 Quebec poll as done for The Gazette",
+   "clientsConf": "fairly_sure",
    "internalFor": null,
    "conf": "?",
    "src": "1980 Canadian federal election, Quebec polling table",
    "confNote": "listed as \"QIPO\" in the Quebec table of the 1980 election page, poll of 22 Dec 1979 for The Gazette; the firm's exact name needs checking",
    "clientIds": [
-    "O-reveil"
+    "O-gazette"
    ]
   },
   {
@@ -183,13 +192,15 @@
    "error": 0.5,
    "rating": 66,
    "clients": [
-    "The Dominion Monthly"
+    "Maclean's"
    ],
+   "clientsNote": "in-game client (design); no 1979 commission is claimed",
+   "clientsConf": "design",
    "internalFor": null,
    "conf": "?",
    "confNote": "existed in 1979; whether it published federal vote intention then is unverified",
    "clientIds": [
-    "O-monthly"
+    "O-macleans"
    ]
   },
   {
@@ -220,14 +231,16 @@
    "error": 1,
    "rating": 55,
    "clients": [
-    "The Chinook Dispatch"
+    "Calgary Herald"
    ],
+   "clientsNote": "in-game client (design); no 1979 commission is claimed",
+   "clientsConf": "design",
    "internalFor": null,
    "activeFrom": "1979-09-01",
    "conf": "?",
    "confNote": "founding year to verify",
    "clientIds": [
-    "O-chinook"
+    "O-calherald"
    ]
   },
   {

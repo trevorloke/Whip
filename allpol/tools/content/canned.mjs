@@ -122,7 +122,7 @@ export const CANNED = [
     ['guarded', 'wants_something', 'scrum', 'Et les créditistes, qu\'est-ce qu\'ils veulent vraiment?'],
     ['hostile', 'cooler', 'scrum', 'Ce n\'est pas une réponse, ça.'],
   ]),
-  // Open Line callers (radio; channel 'callin' in the feed, 'town_hall' when live in the riding)
+  // open-line callers (radio; channel 'callin' in the feed, 'town_hall' when live in the riding)
   ...rows('caller', 'en', [
     ['friendly', 'warmer', 'town_hall', 'I just want to say the new MP answers his mail. Or her mail. Whoever. Thank you.'],
     ['friendly', 'no_change', 'town_hall', 'Long-time listener. What are you doing about the highway?'],
@@ -218,7 +218,7 @@ export const CANNED = [
     ['friendly', 'offers_deal', 'any', 'Des projets pour le Québec rural, par écrit, pis on sera à nos sièges.'],
     ['hostile', 'refuses', 'any', 'Nos votes, on les prête. On les donne pas.'],
   ]),
-  // the riding weekly editor and the Open Line host
+  // the local paper's editor and the open-line host
   ...rows('editor', 'en', [
     ['friendly', 'warmer', 'any', 'Good piece. I\'ll run it on page one if nobody\'s barn burns down.'],
     ['neutral', 'wants_something', 'any', 'Give me a quote I can use on {topic} and a photo where you\'re not squinting.'],

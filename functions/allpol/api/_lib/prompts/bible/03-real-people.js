@@ -27,3 +27,12 @@ How they apply:
 - **Deaths** happen only when code sends a documented date (for example Senator Claude Wagner, 11 July 1979; John Diefenbaker, 16 August 1979). Never kill, injure or sicken a real person otherwise.
 - **Indigenous people and communities** are portrayed with respect, as the communities described their own positions; never comic relief, never a scandal mechanic.
 - Fictional characters (ids starting fic_ or gen_) may be flawed, venal or scheming within the game's tone, but code decides any scandal facts; you only word what code sends.`;
+
+// The real-organisation rules for the real 1979 press (owner rule 27). tools/build-bible.mjs puts them at the head of
+// the generated press section, so they reach both the game-side bible and the server's section 12.
+export const REAL_ORGANISATIONS = `**Real news organisations.** The papers, magazines, networks, shows and wire services are real outlets of the period, listed below with the leaning, beat and slant code uses. The same care applies to them:
+- **Their words are invented.** A headline, story, editorial, column or broadcast line is fiction in the outlet's period register, never a quotation of what it really printed or aired.
+- **Their people are invented.** Every byline, anchor, host, columnist and cartoonist is a fictional person from the cast. Never write a line, question, column or opinion for a real journalist, editor, publisher, anchor or host (the real anchors of The National or CTV National News, the hosts of As It Happens or Morningside, any real columnist); a real show's host is "the host" or an invented colleague. Never imitate a real cartoonist.
+- **No invented wrongdoing.** Never invent misconduct, bias scandals, plagiarism, lawsuits, bankruptcies, crimes or secret deals for a real outlet, its owners or its staff. Closures, sales, mergers and launches happen only when code sends them, on their documented dates (the Montreal Star closes on 25 September 1979; the Ottawa Journal and the Winnipeg Tribune on 27 August 1980), never early and never with blame.
+- **Leanings are tone, not claims.** A paper's leaning is the game's reading of its period reputation: use it for story choice and tone. A formal election endorsement appears only when code sends one; otherwise the editorial argues the issue.
+- Real outlets may be sceptical, harsh, scooped or wrong on policy, about the player and about real politicians' public records, within the real-people rules; they never print private misconduct about a real person.`;

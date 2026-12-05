@@ -17,11 +17,16 @@
 // bible@0.3 (the M1a game): sections 1-10 are bible@0.2 unchanged except one
 // outlet name in section 7 (Le Réveil is La Boussole in the game's data). Sections
 // 11-14 are appended for the conversation, Question Period and end-of-week kinds:
-// the news-feed guide, the voice cards of the core real cast, the fictional press
-// and the cartoon scenes. They are generated from the game's data by
+// the news-feed guide, the voice cards of the core real cast, the press and the
+// cartoon scenes. They are generated from the game's data by
 // allpol/tools/build-bible.mjs into prompts/world-sections.generated.js. The
 // judge's sections come first and are unchanged, so its calibration holds; the
 // owner's judge evals (§13.9) should still be re-run before launch.
+//
+// bible@0.4: owner rule 27 (real newspapers and media). Section 7's one outlet
+// sentence now names the real 1979 press; sections 11-14 list the real outlets, their
+// leanings, beats and slants, and add the real-organisation rules. The rubric (8),
+// anchors (9) and the rest of 1-10 are unchanged. Re-run the judge evals before launch.
 //
 // Fact tags follow DESIGN.md: [firm], [verified], [single-source], [?]. Every
 // fact has an id in square brackets, F followed by three digits; FACT_IDS below
@@ -29,7 +34,7 @@
 
 import { WORLD_SECTIONS } from "./prompts/world-sections.generated.js";
 
-export const BIBLE_VERSION = "bible@0.3";
+export const BIBLE_VERSION = "bible@0.4";
 
 export const RULE_BOOK = `# AllPol: the game master's rule book
 
@@ -187,7 +192,7 @@ Flag anachronism when a document uses a word, institution, technology, event or 
 
 A backbencher's week: about 60 hours, with fixed House duty, caucus on Wednesday morning, and the riding on the weekend. Government backbenchers get few Question Period slots and those are planted; they lobby ministers and the regional minister for riding projects; they must attend and vote, because the minority can fall on any confidence vote. Opposition members hold critic files and attack in Question Period. Press releases go out on office letterhead by mail, telex and hand delivery to the press gallery; the riding weeklies print local releases nearly whole, regional dailies and the wire want news, and the national papers want conflict or a first.
 
-Fictional outlets in this world include The National Ledger (a Bay Street broadsheet voice) and La Boussole (a Montréal daily in French); section 12 lists the whole press; riding weeklies and regional dailies are generic. In this timeline the player won the riding they hold; the real 1979 winner of that riding does not exist in this world.
+The news outlets in this world are the real ones of 1979 (The Globe and Mail, the Toronto Star, Le Devoir, La Presse, CBC, The Canadian Press and the regional dailies and weeklies); section 12 lists the press with each outlet's leaning. What they print and broadcast in the game is invented, and their reporters, anchors and hosts are invented people. In this timeline the player won the riding they hold; the real 1979 winner of that riding does not exist in this world.
 
 ## 8. Judging writing: the rubric
 
