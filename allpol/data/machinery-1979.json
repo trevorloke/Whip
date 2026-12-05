@@ -1,0 +1,2933 @@
+{
+ "meta": {
+  "title": "Machinery of the Government of Canada, June 1979 (Clark ministry, 21st Ministry)",
+  "asOf": "1979-06-04",
+  "version": 1,
+  "confidenceKey": {
+   "firm": "Confirmed in a fetched source (Wikipedia page or Justice Laws text) this session",
+   "fairly_sure": "Researcher's knowledge consistent with sources; not directly confirmed",
+   "?": "Uncertain; verify before treating as history",
+   "est": "Order-of-magnitude estimate for game calibration, NOT a historical figure; plausible error ±30-50%"
+  },
+  "budgetNote": "All budget figures are 1979-80 order-of-magnitude estimates in millions of current CAD, built so that total budgetary spending lands near $52-53bn with a deficit near $11-12bn (Trudeau-era deficit about $12bn by 1979 per Wikipedia). Main Estimates 1979-80 were not reachable online (publications.gc.ca blocked). Crown commercial corporations show null: they are financed by revenue and borrowing, not appropriations. Staff figures are estimates.",
+  "sources": [
+   "Wikipedia: 21st-25th Canadian Ministry pages; Minister of State (Canada); Cabinet of Canada; individual agency/crown pages (cached in scratchpad src/mach)",
+   "Justice Laws: Public Service Rearrangement and Transfer of Duties Act (R.S.C. 1985 c. P-34); Ministries and Ministers of State Act (R.S.C. 1985 c. M-8); Salaries Act (S-3)",
+   "Wikipedia: 1979 Canadian federal budget"
+  ],
+  "cabinetSize": {
+   "value": 30,
+   "conf": "firm",
+   "note": "30 members including the PM (counted from the 21st Ministry list). Two cabinet ministers sat in the Senate (Flynn, de Cotret) plus Asselin as Minister of State."
+  },
+  "sumOfPortfolioEstimates_cadM": 53485
+ },
+ "legalMechanisms": [
+  {
+   "id": "psrtda",
+   "instrument": "Order in Council under the Public Service Rearrangement and Transfer of Duties Act (R.S.C. 1985 c. P-34; first enacted 1918)",
+   "conf": "firm",
+   "power": "GIC may (a) transfer any powers, duties or functions, or control or supervision of any portion of the public service, from one minister/department to another; (b) amalgamate two or more departments under one minister and one deputy minister. Transferee is substituted in every statute.",
+   "parliament": "None. No vote, no debate. Tabled in the Canada Gazette.",
+   "speed": "Immediate (same week)",
+   "limits": "Cannot create a new legal department or a new statutory office; cannot change an Act's substance; cannot create new spending authority (money follows via Appropriation Act transfer clauses / Treasury Board vote transfers)."
+  },
+  {
+   "id": "mmsa_ministry",
+   "instrument": "Proclamation establishing a Ministry of State (Ministries and Ministers of State Act, ss. 2-10; 1970-71)",
+   "conf": "firm",
+   "power": "GIC may establish a 'ministry of State' to formulate and develop new and comprehensive policies, name it, set its policy matters and powers; may rename, vary, or terminate it by proclamation.",
+   "parliament": "Establishing or varying requires the draft order to be laid before the House and APPROVED BY A HOUSE RESOLUTION after at most 7 hours of debate (s. 6). Termination needs no vote.",
+   "speed": "1-3 sitting weeks",
+   "limits": "Policy ministries only (no programme delivery of their own); headed by a Minister of State + a Secretary; annual report to Parliament. In a minority, the resolution can be defeated (not a confidence matter unless declared)."
+  },
+  {
+   "id": "mmsa_minister",
+   "instrument": "Appointment of a Minister of State to assist (Ministries and Ministers of State Act, ss. 11-12)",
+   "conf": "firm",
+   "power": "A minister of State appointed by commission may be assigned by GIC to assist any minister; uses that department's services; exercises powers transferred to him by statute or under PSRTDA.",
+   "parliament": "None",
+   "speed": "Immediate"
+  },
+  {
+   "id": "designation",
+   "instrument": "Designation order ('the Minister' for the purposes of an Act)",
+   "conf": "firm",
+   "power": "Most agency and crown acts define 'the Minister' as the member of the Privy Council designated by GIC (e.g. the Economic Council of Canada Act). The PM can hand CMHC, the CWB, the NCC, Statistics Canada, a crown corporation, to any minister by order.",
+   "parliament": "None",
+   "speed": "Immediate"
+  },
+  {
+   "id": "applied_title",
+   "instrument": "Applied title under the Federal Identity Program",
+   "conf": "fairly_sure",
+   "power": "A department can be renamed in public ('Health Canada', 'Canadian Heritage') immediately; the legal name changes only by Act. Campbell's June 1993 departments operated under applied titles until Chrétien's departmental acts 1994-96.",
+   "parliament": "None for the applied title; an Act for the legal name"
+  },
+  {
+   "id": "organization_act",
+   "instrument": "Government Organization Act / a new departmental Act",
+   "conf": "firm",
+   "power": "Creates, legally renames or abolishes departments and statutory offices; sets minister and deputy; the only way to give a new department its own legal powers. Examples: GOA 1966 (DIAND, Solicitor General), GOA 1969 (DREE, Communications, ITC, Supply and Services), GOA 1970-71 (Environment; MMSA), GO (Scientific Activities) Act 1976 (NSERC, SSHRC), Fisheries and Oceans Act 1979, GOA 1983 (DRIE), Western Economic Diversification Act 1988, Department of Forestry Act 1989-90, Department of Industry Act 1995, Department of Canadian Heritage Act 1995.",
+   "parliament": "Full bill: 2nd reading, committee, 3rd reading, Senate. A minority government needs a partner.",
+   "speed": "3-12 months"
+  },
+  {
+   "id": "crown_creation",
+   "instrument": "Crown corporation: special Act of Parliament, or incorporation under the Canada Business Corporations Act with GIC authority",
+   "conf": "fairly_sure",
+   "power": "Petro-Canada Act 1975; Air Canada Act 1977-78; Canada Post Corporation Act 1981 [firm]. Holding companies like Canada Development Investment Corporation (1982) were incorporated under the CBCA. FAA Part XII (1984) later required a parent-Crown accountability regime.",
+   "parliament": "An Act for a new statutory crown; selling one also usually needs an Act (Petro-Canada Public Participation Act 1991)"
+  },
+  {
+   "id": "salaries",
+   "instrument": "Salaries Act and Ministries and Ministers of State Act salaries",
+   "conf": "?",
+   "power": "Each salaried portfolio is listed in law; a new portfolio title without a statutory salary line must be paid as a minister of state or by amending the Salaries Act. Practical cap on how many salaried new posts a PM can create without a bill.",
+   "parliament": "Bill to add salaries"
+  },
+  {
+   "id": "deputy_minister",
+   "instrument": "GIC appointment of deputy heads on the PM's recommendation (Clerk advises)",
+   "conf": "firm",
+   "power": "The PM, not the minister, chooses deputy ministers; this is the PM's main lever over a department's competence and loyalty."
+  }
+ ],
+ "cabinetStructure": {
+  "innerCabinet": {
+   "name": "Inner Cabinet (Priorities and Planning)",
+   "size": 12,
+   "conf": "fairly_sure",
+   "note": "Clark formally split a decision-making inner cabinet of about 12 from the full ministry of 30; full cabinet met rarely. Exact membership [?]: most likely Clark, Flynn, Baker, Crosbie, F. MacDonald, Stevens, Hnatyshyn, de Cotret, Mazankowski, MacKay, Crombie, McKinnon/Lawrence.",
+   "likelyMembers": [
+    "Joe Clark",
+    "Jacques Flynn",
+    "Walter Baker",
+    "John Crosbie",
+    "Flora MacDonald",
+    "Sinclair Stevens",
+    "Ray Hnatyshyn",
+    "Robert de Cotret",
+    "Don Mazankowski",
+    "Elmer MacKay",
+    "David Crombie",
+    "Allan McKinnon"
+   ],
+   "membersConf": "?"
+  },
+  "committees": [
+   {
+    "id": "priorities_and_planning",
+    "name": "Inner Cabinet / Priorities and Planning",
+    "chair": "Prime Minister",
+    "role": "Sets fiscal framework, allocates envelopes, final decisions"
+   },
+   {
+    "id": "economic_development",
+    "name": "Cabinet Committee on Economic Development",
+    "chair": "Minister of State for Economic Development (de Cotret)",
+    "role": "Manages the economic development envelope with MSED as secretariat",
+    "conf": "fairly_sure"
+   },
+   {
+    "id": "social_development",
+    "name": "Cabinet Committee on Social Development",
+    "chair": "? (a Ministry of State for Social Development was created by proclamation in 1980 with Chrétien as minister [firm])",
+    "role": "Manages the social affairs and justice envelopes",
+    "conf": "fairly_sure"
+   },
+   {
+    "id": "foreign_and_defence",
+    "name": "Cabinet Committee on Foreign and Defence Policy",
+    "chair": "Secretary of State for External Affairs",
+    "conf": "fairly_sure"
+   },
+   {
+    "id": "federal_provincial_relations",
+    "name": "Cabinet Committee on Federal-Provincial Relations",
+    "chair": "PM or Jarvis",
+    "conf": "fairly_sure"
+   },
+   {
+    "id": "government_operations",
+    "name": "Cabinet Committee on Government Operations",
+    "conf": "fairly_sure"
+   },
+   {
+    "id": "legislation_and_house_planning",
+    "name": "Cabinet Committee on Legislation and House Planning",
+    "chair": "Government House Leader (Baker)",
+    "conf": "fairly_sure"
+   },
+   {
+    "id": "treasury_board",
+    "name": "Treasury Board (statutory committee of the Privy Council)",
+    "chair": "President of the Treasury Board (Stevens)",
+    "conf": "firm"
+   }
+  ],
+  "pems": {
+   "name": "Policy and Expenditure Management System (the 'envelope system')",
+   "introduced": "Announced by the Clark government 1979; first used for the 1979-80/1980-81 fiscal plan; kept and refined by Trudeau 1980; faded under Mulroney after 1984-89",
+   "conf": "fairly_sure",
+   "envelopes": [
+    {
+     "id": "economic_development",
+     "manager": "Economic Development committee + MSED",
+     "note": "Energy split off as its own envelope in 1980-81 under the NEP [fairly sure]"
+    },
+    {
+     "id": "energy",
+     "manager": "Economic Development committee (from 1980-81)"
+    },
+    {
+     "id": "social_affairs",
+     "manager": "Social Development committee (+ MSSD from 1980)"
+    },
+    {
+     "id": "justice_and_legal",
+     "manager": "Social Development committee"
+    },
+    {
+     "id": "external_affairs_and_aid",
+     "manager": "Foreign and Defence committee"
+    },
+    {
+     "id": "defence",
+     "manager": "Foreign and Defence committee"
+    },
+    {
+     "id": "services_to_government",
+     "manager": "Government Operations committee / Treasury Board"
+    },
+    {
+     "id": "parliament",
+     "manager": "Treasury Board"
+    },
+    {
+     "id": "fiscal_transfers",
+     "manager": "P&P (statutory; Finance)"
+    },
+    {
+     "id": "public_debt",
+     "manager": "P&P (statutory; Finance)"
+    }
+   ],
+   "rules": "Each committee got a multi-year envelope limit from P&P. New spending inside an envelope had to come from that envelope's reserve or from cuts to existing programmes in it; going outside needed P&P. Statutory programmes (OAS, equalization, debt) sat in envelopes but could not be cut without legislation."
+  }
+ },
+ "portfolios": [
+  {
+   "id": "pm",
+   "title": "Prime Minister",
+   "minister": "Joe Clark",
+   "seat": "House (Yellowhead)",
+   "titleConf": "firm",
+   "department": "Prime Minister's Office / Privy Council Office",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 60,
+    "conf": "est"
+   },
+   "deptStaff_est": 1000,
+   "pemsEnvelope": "parliament_and_services",
+   "cabinetCommittee": "priorities_and_planning",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "pco",
+     "name": "Privy Council Office (Clerk of the Privy Council and Secretary to the Cabinet)",
+     "kind": "secretariat",
+     "conf": "firm",
+     "armsLength": false,
+     "economicLevers": [],
+     "notes": "Clerk: Michael Pitfield until June 1979, replaced by Marcel Massé under Clark [fairly sure]; Pitfield returned March 1980 [firm, Wikipedia]."
+    },
+    {
+     "id": "fpro",
+     "name": "Federal-Provincial Relations Office",
+     "kind": "secretariat",
+     "conf": "fairly_sure",
+     "created": "1975",
+     "armsLength": false,
+     "economicLevers": [],
+     "notes": "Day-to-day minister: William Jarvis, Minister of State (Federal-Provincial Relations) [firm]."
+    },
+    {
+     "id": "pmo",
+     "name": "Prime Minister's Office",
+     "kind": "secretariat",
+     "conf": "firm",
+     "armsLength": false,
+     "economicLevers": [],
+     "notes": "Partisan staff; Clark's chief of staff William Neville [?]."
+    },
+    {
+     "id": "ecc",
+     "name": "Economic Council of Canada",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "created": "1963",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 150,
+     "armsLength": true,
+     "economicLevers": [
+      "economic_forecast_credibility"
+     ],
+     "notes": "Reports through a minister designated by the GIC [firm, Wikipedia]; usually the PM in this era [?]. Abolished in the 1992 budget [fairly sure]."
+    },
+    {
+     "id": "cuio",
+     "name": "Canadian Unity Information Office",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 10,
+      "conf": "est"
+     },
+     "staff_est": 60,
+     "armsLength": false,
+     "economicLevers": [
+      "unity_temperature"
+     ],
+     "notes": "Created 1977 after the PQ victory; referendum-era federal publicity [fairly sure]."
+    },
+    {
+     "id": "snrc",
+     "name": "Science Council of Canada",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 4,
+      "conf": "est"
+     },
+     "staff_est": 60,
+     "armsLength": true,
+     "economicLevers": [],
+     "notes": "Advisory crown; abolished 1992 [fairly sure]."
+    }
+   ],
+   "notes": "The PM alone advises the GG on the machinery of government (the 'prerogative of the PM' over organization, by convention)."
+  },
+  {
+   "id": "pcouncil",
+   "title": "President of the Queen's Privy Council for Canada; Government House Leader; Minister of National Revenue",
+   "minister": "Walter Baker",
+   "seat": "House (Grenville–Carleton)",
+   "titleConf": "firm",
+   "department": "Department of National Revenue (Customs and Excise; Taxation)",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 550,
+    "conf": "est"
+   },
+   "deptStaff_est": 22000,
+   "pemsEnvelope": "services_to_government",
+   "cabinetCommittee": "legislation_and_house_planning",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "rev_tax",
+     "name": "Taxation (Revenue Canada, Taxation)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 320,
+      "conf": "est"
+     },
+     "staff_est": 15000,
+     "armsLength": false,
+     "economicLevers": [
+      "tax_collection_efficiency",
+      "compliance"
+     ],
+     "notes": "Collects personal and corporate income tax; tax POLICY sits with Finance."
+    },
+    {
+     "id": "rev_cust",
+     "name": "Customs and Excise (Revenue Canada, Customs and Excise)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 230,
+      "conf": "est"
+     },
+     "staff_est": 8000,
+     "armsLength": false,
+     "economicLevers": [
+      "tariff_collection",
+      "excise_collection",
+      "border"
+     ]
+    },
+    {
+     "id": "tariff_appeal",
+     "name": "Tariff Board (appeals side) / Customs appeals",
+     "kind": "tribunal",
+     "conf": "?",
+     "armsLength": true,
+     "economicLevers": [],
+     "notes": "Tariff Board reported through Finance; listed here only for cross-reference."
+    }
+   ]
+  },
+  {
+   "id": "finance",
+   "title": "Minister of Finance",
+   "minister": "John Crosbie",
+   "seat": "House (St. John's West)",
+   "titleConf": "firm",
+   "department": "Department of Finance",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 12000,
+    "conf": "est"
+   },
+   "deptStaff_est": 900,
+   "pemsEnvelope": "fiscal_transfers + public_debt",
+   "cabinetCommittee": "priorities_and_planning",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "fin_policy",
+     "name": "Tax policy, fiscal framework, budget",
+     "kind": "dept_program",
+     "conf": "firm",
+     "staff_est": 700,
+     "armsLength": false,
+     "economicLevers": [
+      "tax_rates",
+      "deficit_target",
+      "tax_expenditures"
+     ],
+     "notes": "Writes the budget; the Minister of Finance alone tables Ways and Means."
+    },
+    {
+     "id": "pdc",
+     "name": "Public debt charges (statutory)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 8100,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "interest_rate_exposure"
+     ],
+     "notes": "Statutory; grows with the debt and interest rates. Value is an estimate of order of magnitude."
+    },
+    {
+     "id": "equal",
+     "name": "Equalization and fiscal arrangements (statutory transfers)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 3500,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "federal_provincial_temperature"
+     ],
+     "notes": "Federal-Provincial Fiscal Arrangements and Established Programs Financing Act, 1977 [firm, Wikipedia]. EPF cash for health and post-secondary partly shown in H&W and Secretary of State estimates [?]."
+    },
+    {
+     "id": "boc",
+     "name": "Bank of Canada (Governor Gerald Bouey)",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "staff_est": 1800,
+     "armsLength": true,
+     "economicLevers": [
+      "interest_rates",
+      "money_supply",
+      "exchange_rate"
+     ],
+     "notes": "Independent in operations; the Minister may issue a written directive (Bank of Canada Act s.14, 1967) — politically nuclear. Monetarist targeting of M1 1975–82 [fairly sure]."
+    },
+    {
+     "id": "igb",
+     "name": "Office of the Inspector General of Banks",
+     "kind": "regulator",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 3,
+      "conf": "est"
+     },
+     "staff_est": 40,
+     "armsLength": true,
+     "economicLevers": [
+      "bank_regulation",
+      "bank_failure_risk"
+     ],
+     "notes": "Bank Act decennial revision was due 1977–1980 (Bank Act 1980) [fairly sure]."
+    },
+    {
+     "id": "supins",
+     "name": "Department of Insurance (Superintendent of Insurance)",
+     "kind": "regulator",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 250,
+     "armsLength": true,
+     "economicLevers": [
+      "insurance_trust_regulation"
+     ],
+     "notes": "Merged with IGB into OSFI 1987 [firm, Wikipedia]."
+    },
+    {
+     "id": "cdic",
+     "name": "Canada Deposit Insurance Corporation",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "created": "1967",
+     "staff_est": 50,
+     "armsLength": false,
+     "economicLevers": [
+      "deposit_insurance",
+      "financial_stability"
+     ]
+    },
+    {
+     "id": "tariff_board",
+     "name": "Tariff Board",
+     "kind": "tribunal",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 2,
+      "conf": "est"
+     },
+     "staff_est": 60,
+     "armsLength": true,
+     "economicLevers": [
+      "tariff_advice"
+     ]
+    },
+    {
+     "id": "adt",
+     "name": "Anti-dumping Tribunal",
+     "kind": "tribunal",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1,
+      "conf": "est"
+     },
+     "staff_est": 30,
+     "armsLength": true,
+     "economicLevers": [
+      "trade_remedies"
+     ],
+     "notes": "Became the Canadian Import Tribunal 1984 [fairly sure]."
+    },
+    {
+     "id": "aib",
+     "name": "Anti-Inflation Board (winding down)",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 5,
+      "conf": "est"
+     },
+     "staff_est": 200,
+     "armsLength": false,
+     "economicLevers": [
+      "wage_price_controls"
+     ],
+     "notes": "Controls 1975–78 ended; board wound up 1979 [fairly sure]. A revived controls regime would need new legislation or the Anti-Inflation Act model."
+    },
+    {
+     "id": "cdc",
+     "name": "Canada Development Corporation (government share ~ majority, falling)",
+     "kind": "crown_commercial",
+     "conf": "?",
+     "armsLength": true,
+     "economicLevers": [
+      "state_equity"
+     ],
+     "notes": "Mixed-ownership holding company 1971; government stake moved to CDIC 1982, sold 1985–87 [fairly sure]."
+    }
+   ]
+  },
+  {
+   "id": "tb",
+   "title": "President of the Treasury Board",
+   "minister": "Sinclair Stevens",
+   "seat": "House (York–Peel)",
+   "titleConf": "firm",
+   "department": "Treasury Board Secretariat; Office of the Comptroller General",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 400,
+    "conf": "est"
+   },
+   "deptStaff_est": 900,
+   "pemsEnvelope": "services_to_government",
+   "cabinetCommittee": "treasury_board",
+   "ministersOfState": [
+    {
+     "name": "Perrin Beatty",
+     "title": "Minister of State (Treasury Board)",
+     "conf": "firm"
+    }
+   ],
+   "units": [
+    {
+     "id": "tbs",
+     "name": "Treasury Board Secretariat",
+     "kind": "secretariat",
+     "conf": "firm",
+     "staff_est": 700,
+     "armsLength": false,
+     "economicLevers": [
+      "spending_control",
+      "public_service_wages"
+     ],
+     "notes": "Statutory cabinet committee (only committee created by law) [firm]; employer of the public service; approves programme spending and votes transfers."
+    },
+    {
+     "id": "ocg",
+     "name": "Office of the Comptroller General",
+     "kind": "secretariat",
+     "conf": "fairly_sure",
+     "staff_est": 150,
+     "armsLength": false,
+     "economicLevers": [
+      "program_evaluation",
+      "financial_controls"
+     ],
+     "notes": "Created 1978 after the Auditor General's 'lost control' report [fairly sure]."
+    },
+    {
+     "id": "psc",
+     "name": "Public Service Commission (reports to Parliament; minister for tabling: Secretary of State)",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 80,
+      "conf": "est"
+     },
+     "staff_est": 1800,
+     "armsLength": false,
+     "economicLevers": [
+      "hiring_freeze",
+      "merit"
+     ],
+     "notes": "Clark's promise to cut 60,000 public service jobs by attrition [fairly sure]."
+    },
+    {
+     "id": "contingency",
+     "name": "Government contingencies vote and public service insurance/pensions",
+     "kind": "dept_program",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 800,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": []
+    }
+   ]
+  },
+  {
+   "id": "external",
+   "title": "Secretary of State for External Affairs",
+   "minister": "Flora MacDonald",
+   "seat": "House (Kingston and the Islands)",
+   "titleConf": "firm",
+   "department": "Department of External Affairs",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 450,
+    "conf": "est"
+   },
+   "deptStaff_est": 5000,
+   "pemsEnvelope": "external_affairs_and_aid",
+   "cabinetCommittee": "foreign_and_defence",
+   "ministersOfState": [
+    {
+     "name": "Martial Asselin",
+     "title": "Minister of State (CIDA and La Francophonie)",
+     "conf": "firm",
+     "seat": "Senate"
+    }
+   ],
+   "units": [
+    {
+     "id": "ea_dip",
+     "name": "Diplomatic missions, consular, multilateral",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 400,
+      "conf": "est"
+     },
+     "staff_est": 4500,
+     "armsLength": false,
+     "economicLevers": [
+      "international_standing"
+     ]
+    },
+    {
+     "id": "cida",
+     "name": "Canadian International Development Agency",
+     "kind": "agency",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 1100,
+      "conf": "est"
+     },
+     "staff_est": 1100,
+     "armsLength": false,
+     "economicLevers": [
+      "oda_level",
+      "tied_aid_exports"
+     ],
+     "notes": "Created 1968 [firm]; Martial Asselin was Minister of State (CIDA, Francophonie) [firm]. ODA about 0.46% of GNP late 1970s [?]."
+    },
+    {
+     "id": "idrc",
+     "name": "International Development Research Centre",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "created": "1970",
+     "budget1979_80_cadM": {
+      "value": 45,
+      "conf": "est"
+     },
+     "staff_est": 300,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "ijc",
+     "name": "International Joint Commission (Canadian section)",
+     "kind": "tribunal",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 2,
+      "conf": "est"
+     },
+     "staff_est": 20,
+     "armsLength": true,
+     "economicLevers": [
+      "boundary_waters"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "defence",
+   "title": "Minister of National Defence; Minister of Veterans Affairs; Minister responsible for Defence Construction Limited",
+   "minister": "Allan McKinnon",
+   "seat": "House (Victoria)",
+   "titleConf": "firm",
+   "department": "Department of National Defence; Department of Veterans Affairs",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 5100,
+    "conf": "est"
+   },
+   "deptStaff_est": 115000,
+   "pemsEnvelope": "defence (+ social_affairs for Veterans)",
+   "cabinetCommittee": "foreign_and_defence",
+   "ministersOfState": [
+    {
+     "name": "vacant",
+     "title": "Associate Minister of National Defence",
+     "conf": "firm"
+    }
+   ],
+   "units": [
+    {
+     "id": "cf",
+     "name": "Canadian Forces (regular force about 79,000)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 4400,
+      "conf": "est"
+     },
+     "staff_est": 113000,
+     "armsLength": false,
+     "economicLevers": [
+      "defence_procurement_jobs",
+      "nato_standing"
+     ],
+     "notes": "Includes civilians ~37,000 [est]. Major programmes: New Fighter Aircraft (CF-18 chosen April 1980) [firm], Canadian Patrol Frigate (approved 1977, contract 1983) [fairly sure], Leopard tanks (1976–78) [fairly sure], Aurora LRPA [fairly sure]."
+    },
+    {
+     "id": "dcl",
+     "name": "Defence Construction (1951) Limited",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 5,
+      "conf": "est"
+     },
+     "staff_est": 400,
+     "armsLength": false,
+     "economicLevers": [
+      "construction_contracts"
+     ]
+    },
+    {
+     "id": "epc",
+     "name": "Emergency Planning Canada",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 5,
+      "conf": "est"
+     },
+     "staff_est": 150,
+     "armsLength": false,
+     "economicLevers": [],
+     "notes": "Under DND until 1988 [firm]."
+    },
+    {
+     "id": "dva",
+     "name": "Department of Veterans Affairs (pensions, allowances, hospitals)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 700,
+      "conf": "est"
+     },
+     "staff_est": 4000,
+     "armsLength": false,
+     "economicLevers": [
+      "veterans_income"
+     ],
+     "notes": "Moved to Charlottetown 1984 [fairly sure]. Canadian Pension Commission, War Veterans Allowance Board, Bureau of Pensions Advocates [fairly sure]."
+    }
+   ]
+  },
+  {
+   "id": "justice",
+   "title": "Minister of Justice and Attorney General; Leader of the Government in the Senate",
+   "minister": "Jacques Flynn",
+   "seat": "Senate",
+   "titleConf": "firm",
+   "department": "Department of Justice",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 100,
+    "conf": "est"
+   },
+   "deptStaff_est": 2000,
+   "pemsEnvelope": "justice_and_legal",
+   "cabinetCommittee": "legislation_and_house_planning",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "just_legal",
+     "name": "Legal services, drafting, litigation",
+     "kind": "dept_program",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 80,
+      "conf": "est"
+     },
+     "staff_est": 1800,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "lrc",
+     "name": "Law Reform Commission of Canada",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "created": "1971",
+     "budget1979_80_cadM": {
+      "value": 5,
+      "conf": "est"
+     },
+     "staff_est": 60,
+     "armsLength": true,
+     "economicLevers": []
+    },
+    {
+     "id": "chrc",
+     "name": "Canadian Human Rights Commission",
+     "kind": "tribunal",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 150,
+     "armsLength": true,
+     "economicLevers": [
+      "employer_compliance"
+     ],
+     "notes": "Canadian Human Rights Act 1977 [firm]."
+    },
+    {
+     "id": "fca",
+     "name": "Federal Court; Supreme Court registry; judges' salaries (statutory)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 30,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": []
+    }
+   ]
+  },
+  {
+   "id": "solgen",
+   "title": "Solicitor General; Minister of Consumer and Corporate Affairs; Registrar General; responsible for Metric Commission and Standards Council",
+   "minister": "Allan Lawrence",
+   "seat": "House (Durham–Northumberland)",
+   "titleConf": "firm",
+   "department": "Ministry of the Solicitor General; Department of Consumer and Corporate Affairs",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 1300,
+    "conf": "est"
+   },
+   "deptStaff_est": 30000,
+   "pemsEnvelope": "justice_and_legal (+ economic_development for CCA)",
+   "cabinetCommittee": "economic_development / social_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "rcmp",
+     "name": "Royal Canadian Mounted Police (incl. Security Service)",
+     "kind": "agency",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 700,
+      "conf": "est"
+     },
+     "staff_est": 19000,
+     "armsLength": false,
+     "economicLevers": [
+      "policing_capacity",
+      "provincial_policing_contracts"
+     ],
+     "notes": "Contract policing in 8 provinces [fairly sure]. McDonald Commission into RCMP wrongdoing sitting 1977–81 [firm]. Security Service → CSIS 1984 [firm]."
+    },
+    {
+     "id": "csc",
+     "name": "Correctional Service of Canada",
+     "kind": "agency",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 450,
+      "conf": "est"
+     },
+     "staff_est": 10000,
+     "armsLength": false,
+     "economicLevers": [
+      "incarceration"
+     ],
+     "notes": "Formed 10 April 1979 by merging the Penitentiary Service and National Parole Service [firm, Wikipedia]."
+    },
+    {
+     "id": "npb",
+     "name": "National Parole Board",
+     "kind": "tribunal",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 15,
+      "conf": "est"
+     },
+     "staff_est": 300,
+     "armsLength": true,
+     "economicLevers": []
+    },
+    {
+     "id": "cca_comp",
+     "name": "Bureau of Competition Policy (Director of Investigation and Research, Combines Investigation Act)",
+     "kind": "regulator",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 250,
+     "armsLength": true,
+     "economicLevers": [
+      "competition_enforcement",
+      "merger_review"
+     ],
+     "notes": "Stage-two competition reform stalled 1977–86; Competition Act 1986 [firm]."
+    },
+    {
+     "id": "rtpc",
+     "name": "Restrictive Trade Practices Commission",
+     "kind": "tribunal",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 2,
+      "conf": "est"
+     },
+     "staff_est": 40,
+     "armsLength": true,
+     "economicLevers": [
+      "competition_enforcement"
+     ]
+    },
+    {
+     "id": "cca_corp",
+     "name": "Corporations, bankruptcy, patents, copyright, trade marks, consumer product safety, weights and measures, packaging and labelling",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 60,
+      "conf": "est"
+     },
+     "staff_est": 2000,
+     "armsLength": false,
+     "economicLevers": [
+      "corporate_law",
+      "consumer_protection"
+     ]
+    },
+    {
+     "id": "metric",
+     "name": "Metric Commission",
+     "kind": "council",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 100,
+     "armsLength": true,
+     "economicLevers": [
+      "metric_conversion"
+     ],
+     "notes": "Metric conversion was a live grievance (gasoline by the litre 1979) [fairly sure]."
+    },
+    {
+     "id": "scc",
+     "name": "Standards Council of Canada",
+     "kind": "council",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 4,
+      "conf": "est"
+     },
+     "staff_est": 50,
+     "armsLength": true,
+     "economicLevers": [
+      "standards"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "energy",
+   "title": "Minister of Energy, Mines and Resources; Minister of State for Science and Technology (to 9 Oct 1979)",
+   "minister": "Ray Hnatyshyn",
+   "seat": "House (Saskatoon West)",
+   "titleConf": "firm",
+   "department": "Department of Energy, Mines and Resources",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 2700,
+    "conf": "est"
+   },
+   "deptStaff_est": 4500,
+   "pemsEnvelope": "economic_development (energy envelope from 1980/81)",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "emr_energy",
+     "name": "Energy policy sector (incl. Oil Import Compensation Program under the Petroleum Administration Act 1974)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1900,
+      "conf": "est"
+     },
+     "staff_est": 600,
+     "armsLength": false,
+     "economicLevers": [
+      "domestic_oil_price",
+      "import_compensation_cost",
+      "export_tax"
+     ],
+     "notes": "Domestic crude price set by federal-provincial agreement below world price; compensation paid to eastern refiners on imported oil — cost exploded after the 1979 Iranian shock [fairly sure]. The Petroleum Administration Act page could not be fetched."
+    },
+    {
+     "id": "petrocan",
+     "name": "Petro-Canada",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "created": "1975",
+     "staff_est": 4000,
+     "armsLength": true,
+     "economicLevers": [
+      "state_oil_exploration",
+      "frontier_exploration",
+      "security_of_supply"
+     ],
+     "notes": "Created 1975, operating 1 Jan 1976, $1.5bn start-up; bought Atlantic Richfield Canada 1976 and Pacific Petroleums 1978 [firm, Wikipedia]. Clark promised privatization; not done in 1979–80 [firm]. President Wilbert Hopper 1976–79, then Andrew Janisch 1979–82 [firm]."
+    },
+    {
+     "id": "neb",
+     "name": "National Energy Board",
+     "kind": "regulator",
+     "conf": "firm",
+     "created": "1959",
+     "budget1979_80_cadM": {
+      "value": 15,
+      "conf": "est"
+     },
+     "staff_est": 400,
+     "armsLength": true,
+     "economicLevers": [
+      "pipeline_approval",
+      "gas_export_licences",
+      "oil_export_permits"
+     ]
+    },
+    {
+     "id": "aecb",
+     "name": "Atomic Energy Control Board",
+     "kind": "regulator",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 10,
+      "conf": "est"
+     },
+     "staff_est": 200,
+     "armsLength": true,
+     "economicLevers": [
+      "nuclear_licensing"
+     ],
+     "notes": "Three Mile Island (March 1979) put nuclear licensing in the news [firm]."
+    },
+    {
+     "id": "aecl",
+     "name": "Atomic Energy of Canada Limited",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "created": "1952",
+     "budget1979_80_cadM": {
+      "value": 250,
+      "conf": "est"
+     },
+     "staff_est": 7000,
+     "armsLength": true,
+     "economicLevers": [
+      "candu_exports",
+      "nuclear_rnd"
+     ],
+     "notes": "Pickering, Bruce online in 1970s [firm]. CANDU sales abroad heavily subsidized [fairly sure]."
+    },
+    {
+     "id": "eldorado",
+     "name": "Eldorado Nuclear Limited (uranium mining and refining)",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 1500,
+     "armsLength": true,
+     "economicLevers": [
+      "uranium_output"
+     ],
+     "notes": "Merged with SMDC into Cameco 1988 [firm]."
+    },
+    {
+     "id": "gsc",
+     "name": "Geological Survey of Canada; Surveys and Mapping; Polar Continental Shelf; CANMET",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 200,
+      "conf": "est"
+     },
+     "staff_est": 3000,
+     "armsLength": false,
+     "economicLevers": [
+      "resource_knowledge"
+     ]
+    },
+    {
+     "id": "npa",
+     "name": "Northern Pipeline Agency (Alaska Highway gas pipeline)",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 5,
+      "conf": "est"
+     },
+     "staff_est": 50,
+     "armsLength": false,
+     "economicLevers": [
+      "pipeline_megaproject"
+     ],
+     "notes": "Northern Pipeline Act 1978 [fairly sure]; minister responsible could be designated separately [?]."
+    },
+    {
+     "id": "esab",
+     "name": "Energy Supplies Allocation Board",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1,
+      "conf": "est"
+     },
+     "staff_est": 20,
+     "armsLength": false,
+     "economicLevers": [
+      "fuel_rationing_power"
+     ],
+     "notes": "Energy Supplies Emergency Act 1979 [fairly sure]; standby rationing power."
+    }
+   ]
+  },
+  {
+   "id": "science",
+   "title": "Minister of State for Science and Technology",
+   "minister": "Ray Hnatyshyn (4 Jun–9 Oct 1979); Heward Grafftey (from 9 Oct 1979)",
+   "seat": "House",
+   "titleConf": "firm",
+   "department": "Ministry of State for Science and Technology",
+   "departmentCreated": "1971",
+   "deptBudget1979_80_cadM": {
+    "value": 5,
+    "conf": "est"
+   },
+   "deptStaff_est": 250,
+   "pemsEnvelope": "economic_development",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "nrc",
+     "name": "National Research Council",
+     "kind": "crown_noncommercial",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 280,
+      "conf": "est"
+     },
+     "staff_est": 3500,
+     "armsLength": false,
+     "economicLevers": [
+      "industrial_rnd",
+      "irap"
+     ],
+     "notes": "University-grant role moved to NSERC 1 May 1978 under the Government Organization (Scientific Activities) Act [firm, Wikipedia]. Reporting minister [?]."
+    },
+    {
+     "id": "nserc",
+     "name": "Natural Sciences and Engineering Research Council",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "created": "1978",
+     "budget1979_80_cadM": {
+      "value": 140,
+      "conf": "est"
+     },
+     "staff_est": 150,
+     "armsLength": true,
+     "economicLevers": [
+      "university_research"
+     ]
+    }
+   ],
+   "notes": "A ministry of state proper (Ministries and Ministers of State Act, 1971). Policy-only: no programmes of its own."
+  },
+  {
+   "id": "itc",
+   "title": "Minister of Industry, Trade and Commerce; Minister of State for Economic Development",
+   "minister": "Robert de Cotret",
+   "seat": "Senate",
+   "titleConf": "firm",
+   "department": "Department of Industry, Trade and Commerce; Ministry of State for Economic Development",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 800,
+    "conf": "est"
+   },
+   "deptStaff_est": 6500,
+   "pemsEnvelope": "economic_development",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [
+    {
+     "name": "Ron Huntington",
+     "title": "Minister of State (Small Businesses and Industry)",
+     "conf": "firm"
+    },
+    {
+     "name": "Michael Wilson",
+     "title": "Minister of State (International Trade)",
+     "conf": "firm"
+    }
+   ],
+   "units": [
+    {
+     "id": "msed",
+     "name": "Ministry of State for Economic Development (secretariat to the Board of Economic Development Ministers / Economic Development committee; envelope manager)",
+     "kind": "secretariat",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 120,
+     "armsLength": false,
+     "economicLevers": [
+      "envelope_management"
+     ],
+     "notes": "Created Nov 1978 under Trudeau (Robert Andras) [fairly sure]; became MSERD Jan 1982, terminated 1 Sep 1984 by proclamation [firm]."
+    },
+    {
+     "id": "itc_industry",
+     "name": "Industry sector branches; Enterprise Development Program; Defence Industry Productivity Program; shipbuilding assistance; General Adjustment Assistance",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 350,
+      "conf": "est"
+     },
+     "staff_est": 3000,
+     "armsLength": false,
+     "economicLevers": [
+      "industrial_subsidy",
+      "bailouts"
+     ],
+     "notes": "Bailout events (Chrysler Canada 1980, Massey-Ferguson 1980–81, Maislin, Dome) route here [firm in outline]."
+    },
+    {
+     "id": "tcs",
+     "name": "Trade Commissioner Service; export promotion (PEMD)",
+     "kind": "dept_program",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 100,
+      "conf": "est"
+     },
+     "staff_est": 1200,
+     "armsLength": false,
+     "economicLevers": [
+      "export_promotion"
+     ],
+     "notes": "Transferred to External Affairs in the Jan 1982 reorganization [fairly sure]."
+    },
+    {
+     "id": "tourism",
+     "name": "Canadian Government Office of Tourism",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 40,
+      "conf": "est"
+     },
+     "staff_est": 400,
+     "armsLength": false,
+     "economicLevers": [
+      "tourism"
+     ]
+    },
+    {
+     "id": "statcan",
+     "name": "Statistics Canada",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 150,
+      "conf": "est"
+     },
+     "staff_est": 5000,
+     "armsLength": false,
+     "economicLevers": [
+      "data_quality",
+      "census"
+     ],
+     "notes": "Formed 1971 under the Statistics Act [firm]. Minister responsible usually ITC [fairly sure]. 1981 census due."
+    },
+    {
+     "id": "fira",
+     "name": "Foreign Investment Review Agency",
+     "kind": "regulator",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 6,
+      "conf": "est"
+     },
+     "staff_est": 250,
+     "armsLength": true,
+     "economicLevers": [
+      "fdi_screening",
+      "fdi_inflow"
+     ],
+     "notes": "Foreign Investment Review Act 1973 [firm]; replaced by Investment Canada 1985 [firm]. Clark's platform promised to loosen FIRA [fairly sure]."
+    },
+    {
+     "id": "edc",
+     "name": "Export Development Corporation",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 500,
+     "armsLength": true,
+     "economicLevers": [
+      "export_credit",
+      "concessional_finance"
+     ],
+     "notes": "Export Development Act 1969 [firm]. Section 31 'Canada Account' lets cabinet back deals EDC won't [fairly sure]."
+    },
+    {
+     "id": "fbdb",
+     "name": "Federal Business Development Bank",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 1800,
+     "armsLength": true,
+     "economicLevers": [
+      "small_business_credit"
+     ],
+     "notes": "Renamed FBDB 1975; launched Small Business Week 1979 [firm]."
+    },
+    {
+     "id": "textile",
+     "name": "Textile and Clothing Board",
+     "kind": "tribunal",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1,
+      "conf": "est"
+     },
+     "staff_est": 15,
+     "armsLength": true,
+     "economicLevers": [
+      "import_quotas"
+     ]
+    },
+    {
+     "id": "canadair",
+     "name": "Canadair Limited (nationalized 1976; Challenger programme)",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 6000,
+     "armsLength": true,
+     "economicLevers": [
+      "aerospace_jobs",
+      "loan_guarantees"
+     ],
+     "notes": "Challenger launched 1976 with federal backing [firm]; huge write-off 1982–83 [fairly sure]; sold to Bombardier 1986 [firm]."
+    },
+    {
+     "id": "dhc",
+     "name": "de Havilland Aircraft of Canada (federally owned from 1974)",
+     "kind": "crown_commercial",
+     "conf": "fairly_sure",
+     "staff_est": 5000,
+     "armsLength": true,
+     "economicLevers": [
+      "aerospace_jobs"
+     ],
+     "notes": "Sold to Boeing 1986 [firm]."
+    },
+    {
+     "id": "ccc",
+     "name": "Canadian Commercial Corporation",
+     "kind": "crown_noncommercial",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 3,
+      "conf": "est"
+     },
+     "staff_est": 100,
+     "armsLength": false,
+     "economicLevers": [
+      "government_to_government_sales"
+     ],
+     "notes": "Created 1946 [firm]; reporting minister in 1979 [?] (ITC or Supply and Services)."
+    }
+   ],
+   "notes": "Both posts held by a senator: de Cotret lost Ottawa Centre and was appointed to the Senate to sit in cabinet [fairly sure]."
+  },
+  {
+   "id": "dree",
+   "title": "Minister of Regional Economic Expansion; Minister responsible for CMHC",
+   "minister": "Elmer MacKay",
+   "seat": "House (Central Nova)",
+   "titleConf": "firm",
+   "department": "Department of Regional Economic Expansion",
+   "departmentCreated": "1969",
+   "deptBudget1979_80_cadM": {
+    "value": 700,
+    "conf": "est"
+   },
+   "deptStaff_est": 2200,
+   "pemsEnvelope": "economic_development (CMHC: social_affairs)",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "rdia",
+     "name": "Regional Development Incentives Act grants",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 150,
+      "conf": "est"
+     },
+     "staff_est": 300,
+     "armsLength": false,
+     "economicLevers": [
+      "regional_investment_subsidy"
+     ]
+    },
+    {
+     "id": "gda",
+     "name": "General Development Agreements and subsidiary agreements with provinces (10-year GDAs from 1974)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 400,
+      "conf": "est"
+     },
+     "staff_est": 800,
+     "armsLength": false,
+     "economicLevers": [
+      "regional_infrastructure",
+      "federal_provincial_temperature"
+     ]
+    },
+    {
+     "id": "pfra",
+     "name": "Prairie Farm Rehabilitation Administration",
+     "kind": "dept_program",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 40,
+      "conf": "est"
+     },
+     "staff_est": 800,
+     "armsLength": false,
+     "economicLevers": [
+      "drought_relief"
+     ],
+     "notes": "PFRA moved between Agriculture and DREE over time; in 1979 likely DREE [?]."
+    },
+    {
+     "id": "devco",
+     "name": "Cape Breton Development Corporation (DEVCO)",
+     "kind": "crown_commercial",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 100,
+      "conf": "est"
+     },
+     "staff_est": 4000,
+     "armsLength": true,
+     "economicLevers": [
+      "coal_jobs",
+      "cape_breton_economy"
+     ],
+     "notes": "Created 7 July 1967 [firm]; coal expansion after 1973 [firm]."
+    },
+    {
+     "id": "cmhc",
+     "name": "Canada Mortgage and Housing Corporation",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 1000,
+      "conf": "est"
+     },
+     "staff_est": 3500,
+     "armsLength": true,
+     "economicLevers": [
+      "mortgage_insurance",
+      "housing_starts",
+      "social_housing"
+     ],
+     "notes": "Minister responsible: MacKay [firm]. Ministry of State for Urban Affairs ended 31 Mar 1979 [firm], leaving CMHC without its old minister. Programmes: AHOP 1973, RRAP 1974 [firm]; mortgage interest and property tax credit (PC promise) [firm]."
+    }
+   ]
+  },
+  {
+   "id": "transport",
+   "title": "Minister of Transport; Minister responsible for the Canadian Wheat Board",
+   "minister": "Don Mazankowski",
+   "seat": "House (Vegreville)",
+   "titleConf": "firm",
+   "department": "Department of Transport (Transport Canada)",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 2500,
+    "conf": "est"
+   },
+   "deptStaff_est": 22000,
+   "pemsEnvelope": "economic_development",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [
+    {
+     "name": "Robert Howie",
+     "title": "Minister of State (Transport)",
+     "conf": "firm"
+    }
+   ],
+   "units": [
+    {
+     "id": "tc_air",
+     "name": "Canadian Air Transportation Administration (airports, air navigation)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 700,
+      "conf": "est"
+     },
+     "staff_est": 10000,
+     "armsLength": false,
+     "economicLevers": [
+      "airport_capacity"
+     ]
+    },
+    {
+     "id": "ccg",
+     "name": "Canadian Coast Guard",
+     "kind": "dept_program",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 350,
+      "conf": "est"
+     },
+     "staff_est": 6000,
+     "armsLength": false,
+     "economicLevers": [
+      "shipping",
+      "arctic_sovereignty"
+     ],
+     "notes": "Part of Transport 1962–1995 [firm]."
+    },
+    {
+     "id": "cn",
+     "name": "Canadian National Railways (incl. CN Marine, CN Hotels, CN Telecommunications)",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 75000,
+     "armsLength": true,
+     "economicLevers": [
+      "freight_rates",
+      "rail_jobs"
+     ],
+     "notes": "1977 restructuring into subsidiaries [firm]."
+    },
+    {
+     "id": "air_canada",
+     "name": "Air Canada",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 21000,
+     "armsLength": true,
+     "economicLevers": [
+      "air_fares",
+      "routes"
+     ],
+     "notes": "Independent crown from 1976–78; Air Canada Act 1978 ended direct route/fare control [firm]. Privatized 1988–89 [firm]."
+    },
+    {
+     "id": "via",
+     "name": "VIA Rail Canada",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 350,
+      "conf": "est"
+     },
+     "staff_est": 4000,
+     "armsLength": true,
+     "economicLevers": [
+      "passenger_rail_service"
+     ],
+     "notes": "Took over CP passenger trains 29 Oct 1978 [firm]; 1981 Pepin cuts removed ~40% of service [firm]. Subsidy value est."
+    },
+    {
+     "id": "ctc",
+     "name": "Canadian Transport Commission",
+     "kind": "regulator",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 40,
+      "conf": "est"
+     },
+     "staff_est": 1000,
+     "armsLength": true,
+     "economicLevers": [
+      "rail_rates",
+      "airline_licensing",
+      "crow_rate_administration"
+     ],
+     "notes": "Telecom moved to CRTC 1976 [firm]. Crow's Nest Pass grain rates (statutory) — reform 1983 (Western Grain Transportation Act) [firm]."
+    },
+    {
+     "id": "nhb",
+     "name": "National Harbours Board",
+     "kind": "crown_commercial",
+     "conf": "fairly_sure",
+     "staff_est": 3000,
+     "armsLength": true,
+     "economicLevers": [
+      "port_capacity"
+     ],
+     "notes": "Became Ports Canada 1983 [fairly sure]."
+    },
+    {
+     "id": "slsa",
+     "name": "St. Lawrence Seaway Authority",
+     "kind": "crown_commercial",
+     "conf": "fairly_sure",
+     "staff_est": 1200,
+     "armsLength": true,
+     "economicLevers": [
+      "seaway_tolls"
+     ]
+    },
+    {
+     "id": "pilot",
+     "name": "Pilotage authorities (Atlantic, Laurentian, Great Lakes, Pacific)",
+     "kind": "crown_commercial",
+     "conf": "fairly_sure",
+     "staff_est": 600,
+     "armsLength": true,
+     "economicLevers": []
+    },
+    {
+     "id": "ntcl",
+     "name": "Northern Transportation Company Limited",
+     "kind": "crown_commercial",
+     "conf": "?",
+     "staff_est": 600,
+     "armsLength": true,
+     "economicLevers": [
+      "arctic_resupply"
+     ],
+     "notes": "Eldorado subsidiary from 1944 [firm]; reporting line in 1979 [?]."
+    },
+    {
+     "id": "cwb",
+     "name": "Canadian Wheat Board",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 600,
+     "armsLength": true,
+     "economicLevers": [
+      "grain_marketing",
+      "farm_income"
+     ],
+     "notes": "Separate minister responsible (here Mazankowski) [firm]."
+    }
+   ]
+  },
+  {
+   "id": "agriculture",
+   "title": "Minister of Agriculture; Minister responsible for the Canadian Dairy Commission",
+   "minister": "John Wise",
+   "seat": "House (Elgin)",
+   "titleConf": "firm",
+   "department": "Department of Agriculture",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 900,
+    "conf": "est"
+   },
+   "deptStaff_est": 11000,
+   "pemsEnvelope": "economic_development",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "ag_research",
+     "name": "Research Branch, health of animals, food production and inspection",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 450,
+      "conf": "est"
+     },
+     "staff_est": 9000,
+     "armsLength": false,
+     "economicLevers": [
+      "farm_productivity",
+      "food_safety"
+     ]
+    },
+    {
+     "id": "asb",
+     "name": "Agricultural Stabilization Board; Western Grain Stabilization; crop insurance cost-sharing",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 250,
+      "conf": "est"
+     },
+     "staff_est": 200,
+     "armsLength": false,
+     "economicLevers": [
+      "farm_income_support"
+     ]
+    },
+    {
+     "id": "cdc_dairy",
+     "name": "Canadian Dairy Commission",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 300,
+      "conf": "est"
+     },
+     "staff_est": 100,
+     "armsLength": false,
+     "economicLevers": [
+      "dairy_supply_management",
+      "milk_subsidy"
+     ],
+     "notes": "Created 1966 [fairly sure]; consumer milk subsidy ~ $250-300M/yr [est]."
+    },
+    {
+     "id": "nfpmc",
+     "name": "National Farm Products Marketing Council (eggs, turkey, chicken boards)",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1,
+      "conf": "est"
+     },
+     "staff_est": 20,
+     "armsLength": true,
+     "economicLevers": [
+      "supply_management"
+     ]
+    },
+    {
+     "id": "fcc",
+     "name": "Farm Credit Corporation",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "created": "1959",
+     "staff_est": 800,
+     "armsLength": true,
+     "economicLevers": [
+      "farm_credit"
+     ]
+    },
+    {
+     "id": "cgc",
+     "name": "Canadian Grain Commission",
+     "kind": "regulator",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 30,
+      "conf": "est"
+     },
+     "staff_est": 900,
+     "armsLength": true,
+     "economicLevers": [
+      "grain_grading"
+     ]
+    },
+    {
+     "id": "clfb",
+     "name": "Canadian Livestock Feed Board",
+     "kind": "crown_noncommercial",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 20,
+      "conf": "est"
+     },
+     "staff_est": 30,
+     "armsLength": false,
+     "economicLevers": [
+      "feed_freight_assistance"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fisheries",
+   "title": "Minister of Fisheries and Oceans",
+   "minister": "James McGrath",
+   "seat": "House (St. John's East)",
+   "titleConf": "firm",
+   "department": "Department of Fisheries and Oceans",
+   "departmentCreated": "1979",
+   "deptBudget1979_80_cadM": {
+    "value": 350,
+    "conf": "est"
+   },
+   "deptStaff_est": 5500,
+   "pemsEnvelope": "economic_development",
+   "cabinetCommittee": "economic_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "dfo_mgmt",
+     "name": "Fisheries management, 200-mile zone enforcement, science, small craft harbours",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 300,
+      "conf": "est"
+     },
+     "staff_est": 5000,
+     "armsLength": false,
+     "economicLevers": [
+      "fish_quotas",
+      "coastal_jobs"
+     ],
+     "notes": "Department created 2 April 1979, split from Environment [fairly sure]. 200-mile limit 1977 [firm]."
+    },
+    {
+     "id": "fpsb",
+     "name": "Fisheries Prices Support Board",
+     "kind": "crown_noncommercial",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 10,
+      "conf": "est"
+     },
+     "staff_est": 10,
+     "armsLength": false,
+     "economicLevers": [
+      "fish_price_support"
+     ]
+    },
+    {
+     "id": "ffmc",
+     "name": "Freshwater Fish Marketing Corporation",
+     "kind": "crown_commercial",
+     "conf": "?",
+     "staff_est": 250,
+     "armsLength": true,
+     "economicLevers": []
+    },
+    {
+     "id": "csc_fish",
+     "name": "Canadian Saltfish Corporation",
+     "kind": "crown_commercial",
+     "conf": "?",
+     "staff_est": 100,
+     "armsLength": true,
+     "economicLevers": []
+    }
+   ]
+  },
+  {
+   "id": "environment",
+   "title": "Minister of the Environment; Postmaster General",
+   "minister": "John Fraser",
+   "seat": "House (Vancouver South)",
+   "titleConf": "firm",
+   "department": "Department of the Environment; Post Office Department",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 1500,
+    "conf": "est"
+   },
+   "deptStaff_est": 75000,
+   "pemsEnvelope": "economic_development (Environment) / services_to_government (Post Office)",
+   "cabinetCommittee": "economic_development / government_operations",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "aes",
+     "name": "Atmospheric Environment Service",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 120,
+      "conf": "est"
+     },
+     "staff_est": 2500,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "eps",
+     "name": "Environmental Protection Service; Federal Environmental Assessment Review Office",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 60,
+      "conf": "est"
+     },
+     "staff_est": 1000,
+     "armsLength": false,
+     "economicLevers": [
+      "pollution_regulation",
+      "project_assessment"
+     ],
+     "notes": "Acid rain an emerging Canada-US issue [fairly sure]."
+    },
+    {
+     "id": "cfs",
+     "name": "Canadian Forestry Service",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 60,
+      "conf": "est"
+     },
+     "staff_est": 1200,
+     "armsLength": false,
+     "economicLevers": [
+      "forest_industry"
+     ],
+     "notes": "Separate Department of Forestry 1990 [firm]."
+    },
+    {
+     "id": "cws",
+     "name": "Canadian Wildlife Service; Inland Waters",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 50,
+      "conf": "est"
+     },
+     "staff_est": 900,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "parks",
+     "name": "Parks Canada",
+     "kind": "agency",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 200,
+      "conf": "est"
+     },
+     "staff_est": 5000,
+     "armsLength": false,
+     "economicLevers": [
+      "tourism",
+      "land_use"
+     ],
+     "notes": "Moved from Indian and Northern Affairs to Environment in 1979 [? date]."
+    },
+    {
+     "id": "post",
+     "name": "Post Office Department",
+     "kind": "dept_program",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 450,
+      "conf": "est"
+     },
+     "staff_est": 60000,
+     "armsLength": false,
+     "economicLevers": [
+      "postal_service",
+      "postal_strikes"
+     ],
+     "notes": "A government department until the Canada Post Corporation Act (16 Oct 1981) made it a crown [firm]. Value = annual operating deficit, est. Militant CUPW; 1978 strike ended by back-to-work law [fairly sure]."
+    }
+   ]
+  },
+  {
+   "id": "diand",
+   "title": "Minister of Indian Affairs and Northern Development",
+   "minister": "Jake Epp",
+   "seat": "House (Provencher)",
+   "titleConf": "firm",
+   "department": "Department of Indian Affairs and Northern Development",
+   "departmentCreated": "1966",
+   "deptBudget1979_80_cadM": {
+    "value": 1400,
+    "conf": "est"
+   },
+   "deptStaff_est": 7000,
+   "pemsEnvelope": "social_affairs",
+   "cabinetCommittee": "social_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "iia",
+     "name": "Indian and Inuit Affairs Program (education, housing, band funding, Indian Act administration)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1000,
+      "conf": "est"
+     },
+     "staff_est": 5000,
+     "armsLength": false,
+     "economicLevers": [
+      "first_nations_services"
+     ]
+    },
+    {
+     "id": "nap",
+     "name": "Northern Affairs Program (territorial transfers, northern resources and land)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 350,
+      "conf": "est"
+     },
+     "staff_est": 1500,
+     "armsLength": false,
+     "economicLevers": [
+      "northern_development",
+      "territorial_relations"
+     ],
+     "notes": "Northern oil and gas lands under DIAND (frontier lands) — COGLA 1981 shared with EMR [fairly sure]."
+    },
+    {
+     "id": "ncpc",
+     "name": "Northern Canada Power Commission",
+     "kind": "crown_commercial",
+     "conf": "fairly_sure",
+     "staff_est": 600,
+     "armsLength": true,
+     "economicLevers": [
+      "northern_power"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hw",
+   "title": "Minister of National Health and Welfare",
+   "minister": "David Crombie",
+   "seat": "House (Rosedale)",
+   "titleConf": "firm",
+   "department": "Department of National Health and Welfare",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 13500,
+    "conf": "est"
+   },
+   "deptStaff_est": 10000,
+   "pemsEnvelope": "social_affairs",
+   "cabinetCommittee": "social_development",
+   "ministersOfState": [
+    {
+     "name": "Heward Grafftey",
+     "title": "Minister of State (Social Programmes) to 9 Oct 1979",
+     "conf": "firm"
+    },
+    {
+     "name": "Steve Paproski",
+     "title": "Minister of State (Fitness and Amateur Sport; Multiculturalism)",
+     "conf": "firm"
+    }
+   ],
+   "units": [
+    {
+     "id": "oas",
+     "name": "Old Age Security and Guaranteed Income Supplement (statutory)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 5500,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "seniors_income"
+     ],
+     "notes": "Indexed quarterly [fairly sure]."
+    },
+    {
+     "id": "fa",
+     "name": "Family Allowances (statutory)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1700,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "family_income"
+     ],
+     "notes": "Cut and paired with the refundable Child Tax Credit in 1978–79 [firm, Wikipedia]."
+    },
+    {
+     "id": "cap",
+     "name": "Canada Assistance Plan (50/50 cost-sharing with provinces, statutory)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1900,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "welfare_cost_sharing",
+      "federal_provincial_temperature"
+     ]
+    },
+    {
+     "id": "epf_health",
+     "name": "EPF health cash (hospital and medical insurance)",
+     "kind": "dept_program",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 3200,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "medicare",
+      "extra_billing_disputes"
+     ],
+     "notes": "Extra-billing and user fees issue → Hall review 1979–80 commissioned by Crombie [fairly sure]; Canada Health Act 1984 [firm]."
+    },
+    {
+     "id": "cpp",
+     "name": "Canada Pension Plan (outside the budget; contributory fund)",
+     "kind": "dept_program",
+     "conf": "firm",
+     "armsLength": false,
+     "economicLevers": [
+      "pension_contributions"
+     ],
+     "notes": "Changes need consent of 2/3 of provinces with 2/3 of population [fairly sure]."
+    },
+    {
+     "id": "hpb",
+     "name": "Health Protection Branch; Medical Services (Indian health)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 350,
+      "conf": "est"
+     },
+     "staff_est": 6000,
+     "armsLength": false,
+     "economicLevers": [
+      "drug_regulation",
+      "food_safety"
+     ]
+    },
+    {
+     "id": "fas",
+     "name": "Fitness and Amateur Sport",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 40,
+      "conf": "est"
+     },
+     "staff_est": 200,
+     "armsLength": false,
+     "economicLevers": [],
+     "notes": "Minister of State Steve Paproski [firm]."
+    },
+    {
+     "id": "mrc",
+     "name": "Medical Research Council",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 70,
+      "conf": "est"
+     },
+     "staff_est": 100,
+     "armsLength": true,
+     "economicLevers": [
+      "health_research"
+     ]
+    },
+    {
+     "id": "ncw",
+     "name": "National Council of Welfare",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1,
+      "conf": "est"
+     },
+     "staff_est": 10,
+     "armsLength": true,
+     "economicLevers": []
+    }
+   ]
+  },
+  {
+   "id": "eic",
+   "title": "Minister of Employment and Immigration",
+   "minister": "Ron Atkey",
+   "seat": "House (St. Paul's)",
+   "titleConf": "firm",
+   "department": "Department of Employment and Immigration; Canada Employment and Immigration Commission",
+   "departmentCreated": "1977",
+   "deptBudget1979_80_cadM": {
+    "value": 5000,
+    "conf": "est"
+   },
+   "deptStaff_est": 25000,
+   "pemsEnvelope": "social_affairs",
+   "cabinetCommittee": "social_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "ui",
+     "name": "Unemployment insurance (benefits largely premium-funded; government share for regional/extended benefits)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 2000,
+      "conf": "est"
+     },
+     "staff_est": 12000,
+     "armsLength": false,
+     "economicLevers": [
+      "ui_generosity",
+      "labour_supply"
+     ],
+     "notes": "1979 UI reforms tightened entrance requirements [fairly sure]. Budgetary cost is only the government's share; est."
+    },
+    {
+     "id": "training",
+     "name": "National Training Program; Canada Manpower centres; job creation (Canada Works, Young Canada Works)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1300,
+      "conf": "est"
+     },
+     "staff_est": 8000,
+     "armsLength": false,
+     "economicLevers": [
+      "job_creation",
+      "skills"
+     ]
+    },
+    {
+     "id": "immig",
+     "name": "Immigration (Immigration Act 1976, in force 1978; annual levels plan)",
+     "kind": "dept_program",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 120,
+      "conf": "est"
+     },
+     "staff_est": 4000,
+     "armsLength": false,
+     "economicLevers": [
+      "immigration_levels",
+      "labour_supply"
+     ],
+     "notes": "Vietnamese 'boat people': Atkey and MacDonald raised the 1979–80 refugee target to 50,000 with private sponsorship matching [fairly sure]."
+    },
+    {
+     "id": "iab",
+     "name": "Immigration Appeal Board",
+     "kind": "tribunal",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 5,
+      "conf": "est"
+     },
+     "staff_est": 150,
+     "armsLength": true,
+     "economicLevers": []
+    }
+   ]
+  },
+  {
+   "id": "labour",
+   "title": "Minister of Labour",
+   "minister": "Lincoln Alexander",
+   "seat": "House (Hamilton West)",
+   "titleConf": "firm",
+   "department": "Department of Labour",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 120,
+    "conf": "est"
+   },
+   "deptStaff_est": 800,
+   "pemsEnvelope": "social_affairs",
+   "cabinetCommittee": "social_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "clc",
+     "name": "Canada Labour Code administration; Federal Mediation and Conciliation Service",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 60,
+      "conf": "est"
+     },
+     "staff_est": 700,
+     "armsLength": false,
+     "economicLevers": [
+      "strike_risk_federal_sectors"
+     ]
+    },
+    {
+     "id": "clrb",
+     "name": "Canada Labour Relations Board",
+     "kind": "tribunal",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 8,
+      "conf": "est"
+     },
+     "staff_est": 150,
+     "armsLength": true,
+     "economicLevers": [
+      "certification",
+      "labour_peace"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secstate",
+   "title": "Secretary of State of Canada; Minister of Communications; Minister responsible for the Status of Women",
+   "minister": "David MacDonald",
+   "seat": "House (Egmont)",
+   "titleConf": "firm",
+   "department": "Department of the Secretary of State; Department of Communications",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 2900,
+    "conf": "est"
+   },
+   "deptStaff_est": 6000,
+   "pemsEnvelope": "social_affairs (culture) / economic_development (communications)",
+   "cabinetCommittee": "social_development",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "cbc",
+     "name": "Canadian Broadcasting Corporation / Société Radio-Canada",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 550,
+      "conf": "est"
+     },
+     "staff_est": 12000,
+     "armsLength": true,
+     "economicLevers": [
+      "cultural_content",
+      "quebec_unity_coverage"
+     ],
+     "notes": "Parliamentary appropriation est. Funding cut in real terms 1984–94 [firm]."
+    },
+    {
+     "id": "nfb",
+     "name": "National Film Board",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 50,
+      "conf": "est"
+     },
+     "staff_est": 1000,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "cfdc",
+     "name": "Canadian Film Development Corporation (Telefilm from 1984)",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 25,
+      "conf": "est"
+     },
+     "staff_est": 60,
+     "armsLength": false,
+     "economicLevers": [
+      "film_industry"
+     ],
+     "notes": "$25M/yr appropriation by 1976 [firm]; 100% CCA tax shelter boom 1979 [fairly sure]."
+    },
+    {
+     "id": "cc",
+     "name": "Canada Council",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 45,
+      "conf": "est"
+     },
+     "staff_est": 250,
+     "armsLength": true,
+     "economicLevers": [
+      "arts_funding"
+     ]
+    },
+    {
+     "id": "sshrc",
+     "name": "Social Sciences and Humanities Research Council",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "created": "1978",
+     "budget1979_80_cadM": {
+      "value": 45,
+      "conf": "est"
+     },
+     "staff_est": 100,
+     "armsLength": true,
+     "economicLevers": [
+      "university_research"
+     ]
+    },
+    {
+     "id": "nmc",
+     "name": "National Museums of Canada",
+     "kind": "crown_noncommercial",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 60,
+      "conf": "est"
+     },
+     "staff_est": 1500,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "nac",
+     "name": "National Arts Centre",
+     "kind": "crown_noncommercial",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 15,
+      "conf": "est"
+     },
+     "staff_est": 400,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "pac",
+     "name": "Public Archives; National Library",
+     "kind": "agency",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 40,
+      "conf": "est"
+     },
+     "staff_est": 1200,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "ol_prog",
+     "name": "Official languages programmes (minority-language education, bilingualism grants)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 250,
+      "conf": "est"
+     },
+     "staff_est": 300,
+     "armsLength": false,
+     "economicLevers": [
+      "unity_temperature",
+      "federal_provincial_temperature"
+     ]
+    },
+    {
+     "id": "epf_pse",
+     "name": "EPF post-secondary education cash and Canada Student Loans",
+     "kind": "dept_program",
+     "conf": "?",
+     "budget1979_80_cadM": {
+      "value": 1500,
+      "conf": "est"
+     },
+     "armsLength": false,
+     "economicLevers": [
+      "post_secondary_access"
+     ]
+    },
+    {
+     "id": "multic",
+     "name": "Multiculturalism and citizenship programmes",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 40,
+      "conf": "est"
+     },
+     "staff_est": 800,
+     "armsLength": false,
+     "economicLevers": [
+      "diaspora_blocs"
+     ]
+    },
+    {
+     "id": "transl",
+     "name": "Translation Bureau",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 80,
+      "conf": "est"
+     },
+     "staff_est": 2500,
+     "armsLength": false,
+     "economicLevers": []
+    },
+    {
+     "id": "acsw",
+     "name": "Advisory Council on the Status of Women; Status of Women Canada",
+     "kind": "council",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 3,
+      "conf": "est"
+     },
+     "staff_est": 50,
+     "armsLength": true,
+     "economicLevers": []
+    },
+    {
+     "id": "doc",
+     "name": "Department of Communications (spectrum, telecom policy, Communications Research Centre, Anik/Telesat stake)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 100,
+      "conf": "est"
+     },
+     "staff_est": 2000,
+     "armsLength": false,
+     "economicLevers": [
+      "telecom_policy",
+      "spectrum"
+     ]
+    },
+    {
+     "id": "crtc",
+     "name": "Canadian Radio-television and Telecommunications Commission",
+     "kind": "regulator",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 20,
+      "conf": "est"
+     },
+     "staff_est": 450,
+     "armsLength": true,
+     "economicLevers": [
+      "broadcast_licensing",
+      "cancon",
+      "telephone_rates_bell_bctel"
+     ],
+     "notes": "Telecom added 1976 [firm]; pay-TV licensing decision pending (1982) [fairly sure]."
+    },
+    {
+     "id": "teleglobe",
+     "name": "Teleglobe Canada (overseas telecom)",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 1200,
+     "armsLength": true,
+     "economicLevers": [
+      "overseas_telecom"
+     ],
+     "notes": "Renamed 1975; privatized 1987 [firm]."
+    }
+   ],
+   "notes": "In 1979 the cultural agencies reported through the Secretary of State; in 1980 most moved to Communications (Francis Fox) [fairly sure]. In 1979 the same minister held both, which makes the 1980 transfer a pure order in council."
+  },
+  {
+   "id": "pubworks",
+   "title": "Minister of Public Works; Minister responsible for the National Capital Commission",
+   "minister": "Erik Nielsen",
+   "seat": "House (Yukon)",
+   "titleConf": "firm",
+   "department": "Department of Public Works",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 900,
+    "conf": "est"
+   },
+   "deptStaff_est": 9000,
+   "pemsEnvelope": "services_to_government",
+   "cabinetCommittee": "government_operations",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "dpw",
+     "name": "Federal buildings, accommodation, wharves, roads in national parks; marine works",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 800,
+      "conf": "est"
+     },
+     "staff_est": 8500,
+     "armsLength": false,
+     "economicLevers": [
+      "riding_projects",
+      "construction_jobs"
+     ],
+     "notes": "Patronage engine: wharves, post offices, federal buildings [fairly sure]."
+    },
+    {
+     "id": "ncc",
+     "name": "National Capital Commission",
+     "kind": "crown_noncommercial",
+     "conf": "firm",
+     "budget1979_80_cadM": {
+      "value": 70,
+      "conf": "est"
+     },
+     "staff_est": 800,
+     "armsLength": false,
+     "economicLevers": []
+    }
+   ]
+  },
+  {
+   "id": "dss",
+   "title": "Minister of Supply and Services and Receiver General; Minister responsible for the Royal Canadian Mint",
+   "minister": "Roch La Salle",
+   "seat": "House (Joliette)",
+   "titleConf": "firm",
+   "department": "Department of Supply and Services",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": {
+    "value": 250,
+    "conf": "est"
+   },
+   "deptStaff_est": 10000,
+   "pemsEnvelope": "services_to_government",
+   "cabinetCommittee": "government_operations",
+   "ministersOfState": [],
+   "units": [
+    {
+     "id": "procure",
+     "name": "Government procurement and contracting; Receiver General (pays all government cheques)",
+     "kind": "dept_program",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 200,
+      "conf": "est"
+     },
+     "staff_est": 9000,
+     "armsLength": false,
+     "economicLevers": [
+      "procurement_regional_benefits"
+     ]
+    },
+    {
+     "id": "mint",
+     "name": "Royal Canadian Mint",
+     "kind": "crown_commercial",
+     "conf": "firm",
+     "staff_est": 600,
+     "armsLength": true,
+     "economicLevers": [
+      "coinage"
+     ],
+     "notes": "Crown since April 1969 [firm]."
+    },
+    {
+     "id": "cadc",
+     "name": "Crown Assets Disposal Corporation",
+     "kind": "crown_noncommercial",
+     "conf": "fairly_sure",
+     "budget1979_80_cadM": {
+      "value": 1,
+      "conf": "est"
+     },
+     "staff_est": 50,
+     "armsLength": false,
+     "economicLevers": [],
+     "notes": "Folded into DSS 1984 [firm]."
+    },
+    {
+     "id": "arsenals",
+     "name": "Canadian Arsenals Limited",
+     "kind": "crown_commercial",
+     "conf": "?",
+     "staff_est": 1500,
+     "armsLength": true,
+     "economicLevers": [
+      "munitions"
+     ],
+     "notes": "Sold 1986 [?]."
+    }
+   ]
+  },
+  {
+   "id": "fprel",
+   "title": "Minister of State (Federal-Provincial Relations)",
+   "minister": "William Jarvis",
+   "seat": "House (Perth)",
+   "titleConf": "firm",
+   "department": "(uses FPRO, PCO)",
+   "departmentCreated": null,
+   "deptBudget1979_80_cadM": null,
+   "deptStaff_est": null,
+   "pemsEnvelope": "parliament_and_services",
+   "cabinetCommittee": "federal_provincial_relations",
+   "ministersOfState": [],
+   "units": [],
+   "notes": "Minister of state under s.11 of the Ministries and Ministers of State Act: no department of his own."
+  }
+ ],
+ "reorganizationHistory": [
+  {
+   "date": "1966",
+   "event": "Government Organization Act creates DIAND, Solicitor General, Manpower and Immigration and others",
+   "conf": "fairly_sure",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1969",
+   "event": "Government Organization Act creates DREE, Communications, Supply and Services, Industry Trade and Commerce",
+   "conf": "fairly_sure",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1971",
+   "event": "Department of the Environment created; Ministries and Ministers of State Act; MS Urban Affairs and MS Science and Technology",
+   "conf": "firm",
+   "instrument": "organization_act + mmsa_ministry"
+  },
+  {
+   "date": "1976",
+   "event": "CRTC takes telecommunications from the Canadian Transport Commission",
+   "conf": "firm",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1977",
+   "event": "Employment and Immigration Reorganization Act creates the CEIC (UI Commission + Manpower and Immigration)",
+   "conf": "fairly_sure",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1977-78",
+   "event": "CN restructured into subsidiaries; VIA Rail created; Air Canada Act frees Air Canada from CN",
+   "conf": "firm",
+   "instrument": "crown_creation"
+  },
+  {
+   "date": "1978-05-01",
+   "event": "NSERC and SSHRC take university research granting from NRC and the Canada Council",
+   "conf": "firm",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1978-11",
+   "event": "Board of Economic Development Ministers and Ministry of State for Economic Development (Andras)",
+   "conf": "fairly_sure",
+   "instrument": "mmsa_ministry"
+  },
+  {
+   "date": "1979-03-31",
+   "event": "Ministry of State for Urban Affairs terminated (CMHC loses its minister)",
+   "conf": "firm",
+   "instrument": "mmsa_ministry termination"
+  },
+  {
+   "date": "1979-04-02",
+   "event": "Department of Fisheries and Oceans split from Environment",
+   "conf": "fairly_sure",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1979-04-10",
+   "event": "Correctional Service of Canada formed from the Penitentiary Service and National Parole Service",
+   "conf": "firm",
+   "instrument": "psrtda"
+  },
+  {
+   "date": "1979-06-04",
+   "event": "Clark: 30-member ministry; decision-making inner cabinet of ~12; PEMS envelope system announced",
+   "conf": "fairly_sure",
+   "instrument": "PM prerogative"
+  },
+  {
+   "date": "1980-03-03",
+   "event": "Trudeau restores Priorities and Planning; Ministry of State for Social Development (Chrétien); cultural agencies move to Communications",
+   "conf": "firm (MSSD) / fairly_sure (culture)",
+   "instrument": "mmsa_ministry + designation"
+  },
+  {
+   "date": "1980-10-28",
+   "event": "National Energy Program: PGRT, Petroleum Incentives Program, Canadian Ownership Account, Petroleum Monitoring Agency; COGLA 1981; Petro-Canada buys Petrofina 1981",
+   "conf": "firm (NEP, Petrofina) / fairly_sure (agencies)",
+   "instrument": "budget + new Acts"
+  },
+  {
+   "date": "1981-10-16",
+   "event": "Canada Post Corporation Act turns the Post Office Department into a crown corporation",
+   "conf": "firm",
+   "instrument": "crown_creation"
+  },
+  {
+   "date": "1982-01-12",
+   "event": "Trudeau reorganization: MSED becomes MS Economic and Regional Development; DREE abolished; trade promotion to External Affairs; regional ITC + DREE become Regional Industrial Expansion (minister renamed 7 Dec 1982, Act 1983)",
+   "conf": "firm (minister renamed) / fairly_sure (date, details)",
+   "instrument": "psrtda + mmsa + organization_act"
+  },
+  {
+   "date": "1982",
+   "event": "Canada Development Investment Corporation created to hold Canadair, de Havilland, Eldorado, Teleglobe and the CDC stake",
+   "conf": "fairly_sure",
+   "instrument": "crown_creation (CBCA)"
+  },
+  {
+   "date": "1984-06-30",
+   "event": "Turner: smaller cabinet; MSERD and MSSD terminated effective 1 Sep 1984 by proclamation",
+   "conf": "firm",
+   "instrument": "mmsa_ministry termination"
+  },
+  {
+   "date": "1984-07-16",
+   "event": "CSIS Act: RCMP Security Service replaced by CSIS after the McDonald Commission",
+   "conf": "firm",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1984-09-17",
+   "event": "Mulroney: 40-member ministry; Nielsen ministerial task force on programme review (1984-86); Minister responsible for Privatization and Regulatory Affairs",
+   "conf": "firm (privatization minister) / fairly_sure (task force)",
+   "instrument": "PM prerogative"
+  },
+  {
+   "date": "1985",
+   "event": "Investment Canada Act replaces FIRA",
+   "conf": "firm",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1986-1991",
+   "event": "Privatizations: de Havilland (1986), Canadair (1986), Teleglobe (1987), Eldorado/Cameco (1988), Air Canada (1988-89), Petro-Canada (1991)",
+   "conf": "firm",
+   "instrument": "Acts of Parliament"
+  },
+  {
+   "date": "1987-1988",
+   "event": "Western Diversification Office and ACOA (regional agencies); Emergency Preparedness Act 1988; OSFI 1987",
+   "conf": "firm",
+   "instrument": "organization_act"
+  },
+  {
+   "date": "1990-02-23",
+   "event": "Industry, Science and Technology Canada (DRIE + MSST); Department of Forestry",
+   "conf": "firm",
+   "instrument": "psrtda then organization_act"
+  },
+  {
+   "date": "1993-06-25",
+   "event": "Campbell: cabinet cut 35 to 23; departments consolidated (Health, Canadian Heritage, Public Security, Human Resources Development, Industry, Natural Resources, Government Services, Citizenship and Immigration); Secretary of State department dismantled (legally 1996)",
+   "conf": "firm (35 to 23; Health, Heritage, Public Security) / fairly_sure (others)",
+   "instrument": "psrtda + applied titles; Chrétien's departmental Acts 1994-96"
+  }
+ ]
+}

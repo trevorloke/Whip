@@ -1,0 +1,14 @@
+{
+  "name": "allpol",
+  "private": true,
+  "type": "module",
+  "description": "AllPol: static ES-module game. No dependencies, no build step. This file only tells Node the .js files are ES modules and names the test scripts.",
+  "scripts": {
+    "test": "node --test tests/engine/ tests/content/",
+    "test:engine": "node --test tests/engine/",
+    "test:content": "node --test tests/content/",
+    "test:ui": "node --test --test-concurrency=1 tests/ui/",
+    "sim": "node sim/run.js",
+    "serve": "node tests/ui/serve.mjs"
+  }
+}

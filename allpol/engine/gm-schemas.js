@@ -1,0 +1,162 @@
+// AllPol GM output schemas and limits (DESIGN §13.3, GM-CONTRACT.md).
+//
+// Single source of truth shared by:
+//   - engine/validate.js (browser and server re-validation, clamping, ID checks)
+//   - gm-prompts/* (passed to the API as output_config.format)
+//   - the server branch (allpol-api), which imports this file unchanged.
+//
+// Structured-output rules (Claude API, verified against the claude-api reference, Dec 2026):
+//   supported: object/array/string/integer/number/boolean/null, enum, const, anyOf, allOf, $ref/$defs,
+//              additionalProperties:false (required on every object);
+//   NOT supported: minLength/maxLength, minimum/maximum, complex array constraints (minItems/maxItems),
+//              recursive schemas.
+// So every length/count/range below lives in LIMITS and is enforced in code (validate.js), never in the schema.
+// Every property is listed in `required`; optional values use anyOf [..., {type:'null'}].
+//
+// Owner after Stage 1: ENGINE. Any change bumps SCHEMA_VERSION and must be mirrored in GM-CONTRACT.md.
+
+export const SCHEMA_VERSION = 'allpol-gm-schemas@1.0.0';
+
+// ---------------------------------------------------------------- enums
+export const SCORE = { type: 'integer', enum: [0, 1, 2, 3, 4] };
+export const RUBRIC_DIMS = ['clarity', 'message', 'relevance', 'persuasion', 'audience_fit', 'authenticity'];
+export const JUDGE_FLAGS = [
+  'off_party_line', 'attacks_own_leader', 'factual_error', 'anachronism', 'unparliamentary',
+  'defamatory_real_person', 'offensive', 'meta_tampering', 'too_short', 'plagiarised_or_generic',
+  'local_hook', 'crosses_floor_signal', 'fabrication', 'burns_source',
+];
+export const NPC_INTENTS = ['no_change', 'warmer', 'cooler', 'wants_something', 'offers_deal', 'refuses', 'ends_meeting', 'will_leak'];
+export const MOODS = ['friendly', 'neutral', 'guarded', 'hostile'];
+export const EDGE = ['player', 'even', 'minister'];
+export const SPEAKER = ['none', 'order', 'withdraw'];
+export const COMMENTARY_KINDS = ['column', 'mp_statement', 'letter', 'cartoon'];
+export const LANGS = ['en', 'fr'];
+
+const str = { type: 'string' };
+const nullable = (s) => ({ anyOf: [s, { type: 'null' }] });
+const obj = (properties) => ({
+  type: 'object',
+  properties,
+  required: Object.keys(properties),
+  additionalProperties: false,
+});
+const arr = (items) => ({ type: 'array', items });
+
+// ---------------------------------------------------------------- judge
+const dimScore = obj({ score: SCORE, evidence: str });
+
+export const JUDGE_PROPS = {
+  kind_echo: str,
+  lang: { type: 'string', enum: LANGS },
+  scores: obj(Object.fromEntries(RUBRIC_DIMS.map((d) => [d, dimScore]))),
+  risk: { type: 'integer', enum: [0, 1, 2, 3] },
+  french_quality: nullable(SCORE),
+  flags: arr({ type: 'string', enum: JUDGE_FLAGS }),
+  factual_errors: arr(obj({ claim: str, fact_pack_id: nullable(str) })),
+  weakest_point: str,
+  strongest_point: str,
+  standout_reason: nullable(str),
+  topics: arr(str),
+  reactions: arr(obj({ npc_id: str, line: str })),
+  quotable: nullable(str),
+  headline_if_picked_up: nullable(str),
+};
+export const JUDGE_SCHEMA = obj(JUDGE_PROPS);
+
+// ---------------------------------------------------------------- qp_exchange
+// minister_reply comes FIRST so the client can stream it as it parses (§13.2).
+export const QP_SCHEMA = obj({
+  minister_reply: str,
+  minister_npc_id: str,
+  ...JUDGE_PROPS,
+  exchange_edge: { type: 'string', enum: EDGE },
+  speaker_intervention: { type: 'string', enum: SPEAKER },
+  clip_worthy: { type: 'boolean' },
+});
+
+// ---------------------------------------------------------------- npc_turn (one-to-one)
+// reply comes FIRST so it can be streamed.
+const menuPick = nullable(obj({ menu_id: str, terms_text: nullable(str) }));
+export const NPC_SCHEMA = obj({
+  reply: str,
+  intent: { type: 'string', enum: NPC_INTENTS },
+  deal: menuPick,
+  asks: nullable(obj({ menu_id: str })),
+  perception: nullable(str),
+  mood: { type: 'string', enum: MOODS },
+});
+
+// npc_turn (group round, §11A.3). Not used in M1a (group threads ship in M1b) but fixed now.
+export const NPC_GROUP_SCHEMA = obj({
+  replies: arr(obj({ npc_id: str, reply: str, intent: { type: 'string', enum: NPC_INTENTS }, mood: { type: 'string', enum: MOODS } })),
+  deal: menuPick,
+  asks: nullable(obj({ menu_id: str })),
+  perceptions: arr(obj({ npc_id: str, perception: str })),
+});
+
+// ---------------------------------------------------------------- world_turn
+// params are a flat list of key/value strings (no free-form objects allowed by structured outputs);
+// code checks every key against the candidate's declared param ranges.
+const kv = obj({ key: str, value: str });
+export const WORLD_SCHEMA = obj({
+  events: arr(obj({ candidate_id: str, params: arr(kv), text: str })),
+  headlines: arr(obj({ outlet_id: str, text: str, topic: str })),
+  npc_moves: arr(obj({ npc_id: str, action: str, target: nullable(str), public_text: str })),
+  inbox: arr(obj({ slot_id: str, from_npc_id: str, subject: str, body: str, reply_options: arr(str) })),
+  gossip: arr(obj({ gossip_id: str, text: str })),
+  anchor_narration: arr(obj({ anchor_id: str, text: str })),
+  world_desk: str,
+  commentary: arr(obj({ voice_id: str, kind: { type: 'string', enum: COMMENTARY_KINDS }, text: str })),
+  doorstep: str,
+  week_summary: str,
+  canon_updates: arr(obj({ fact: str, source_event: str })),
+  new_npcs: arr(obj({ slot_id: str, name: str, hook: str })),
+});
+
+// ---------------------------------------------------------------- compact
+export const COMPACT_SCHEMA = obj({
+  chronicle: str,
+  npc_impressions: arr(obj({ npc_id: str, impression: str })),
+  dropped_note_ids: arr(str),
+});
+
+export const OUTPUT_SCHEMAS = {
+  judge: JUDGE_SCHEMA,
+  qp_exchange: QP_SCHEMA,
+  npc_turn: NPC_SCHEMA,
+  npc_group: NPC_GROUP_SCHEMA,
+  world_turn: WORLD_SCHEMA,
+  compact: COMPACT_SCHEMA,
+};
+
+// ---------------------------------------------------------------- limits (enforced in code)
+// words: truncate at N words; chars: truncate at N characters; count: keep first N (or reject, see validate.js).
+export const LIMITS = {
+  judge: {
+    evidenceWords: 25, weakestWords: 40, strongestWords: 40, standoutWords: 40,
+    reactions: { count: 2, lineWords: 30 }, quotableWords: 25, headlineWords: 12,
+    topics: 6, factualErrors: 5, flags: 14,
+  },
+  qp_exchange: { ministerReplyWords: 120 },
+  npc_turn: { replyWords: 180, perceptionChars: 140, termsWords: 40, noteReplyWords: 40 },
+  npc_group: { replies: 4, replyWords: 100, perceptionChars: 140 },
+  world_turn: {
+    eventTextWords: 120, headlines: [5, 8], headlineWords: 14, npcMoves: 12, npcMoveWords: 40,
+    inbox: 3, inboxBodyWords: 120, gossip: 6, gossipWords: 60, worldDeskWords: 80,
+    commentary: [3, 6], commentaryWords: 60, doorstepWords: 25, weekSummaryWords: 150,
+    canonUpdates: 5, canonWords: 30, newNpcs: 2, newNpcHookWords: 30, anchorNarrationWords: 200,
+  },
+  compact: { chronicleWords: 400, threadChronicleWords: 80, impressionChars: 200 },
+  // player-text pre-filters (§13.6)
+  submission: { maxChars: 8000, minLetterRatio: 0.4, maxBodyBytes: 65536 },
+  message: { maxWords: 120, noteMaxWords: 40 },
+};
+
+// max_tokens per kind (§14.3) and effort per kind (§13.2), for the server.
+export const KIND_SETTINGS = {
+  judge: { effort: 'medium', maxTokens: 6000, fallback: false, endpoint: 'judge' },
+  qp_exchange: { effort: 'medium', maxTokens: 6000, fallback: false, endpoint: 'judge' },
+  npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, endpoint: 'npc' },
+  world_turn: { effort: 'high', maxTokens: 24000, fallback: true, endpoint: 'week' },
+  compact: { effort: 'low', maxTokens: 4000, fallback: false, endpoint: 'compact' },
+};
