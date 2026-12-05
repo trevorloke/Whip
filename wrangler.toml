@@ -17,14 +17,14 @@ id = "6cce8d8e180a4e0dbd02a0b0bf9c02f3"
 # AllPol limits (SETUP.md §4). Changing one is a commit to main; it applies on the next deploy.
 [vars]
 MODEL = "claude-opus-5-5"
-NEW_PLAYER_DAILY_USD = "0.30"
+NEW_PLAYER_DAILY_USD = "10.00"
 NEW_PLAYER_DAYS = "3"
 PLAYER_DAILY_USD = "10.00"
 PLAYER_MONTHLY_USD = "100.00"
 PLAYER_LIFETIME_USD = "300.00"
 GLOBAL_DAILY_USD = "100.00"
 # The new-player pool (DESIGN §14.3): what all new players together may spend in a day.
-GLOBAL_NEW_DAILY_USD = "10.00"
+GLOBAL_NEW_DAILY_USD = "100.00"
 # Site-wide monthly stop, kept under the Anthropic workspace spend limit ($100/month).
 GLOBAL_MONTHLY_USD = "90.00"
 ALLOWED_ORIGINS = "https://whip-4wt.pages.dev"

@@ -132,7 +132,7 @@ These are `[vars]` in `wrangler.toml`, changeable without code (edit, push to `m
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `NEW_PLAYER_DAILY_USD` | 0.30 | New anonymous players, first 3 days |
+| `NEW_PLAYER_DAILY_USD` | 10.00 | New anonymous players, first 3 days (raised from 0.30 while the owner is the only player; lower it before sharing the game) |
 | `PLAYER_DAILY_USD` | 10.00 | Owner's choice: roughly 4–6 hours of play a day |
 | `PLAYER_MONTHLY_USD` | 100.00 | Placeholder; owner to confirm |
 | `PLAYER_LIFETIME_USD` | 300.00 | Placeholder; a full career to 1984 is about $80–130 |
