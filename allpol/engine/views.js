@@ -60,7 +60,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
   return {
     week: state.week, dateLabel: weekLabel(state.week), era: state.era || eraOf(state.week), sitting: !!state.house.sitting, phase: state.phase,
     sessionLabel: sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
-    hours: { budget: p.hours.budget, fixed: (p.hours.fixed || []).map((f) => ({ id: f.id, label: f.label || FIXED_BLOCKS[f.id]?.label || f.id, hours: f.hours })), plan, free: v.free, warnings: [...(v.errors || []), ...(v.warnings || [])] },
+    hours: { budget: p.hours.budget, fixed: (p.hours.fixed || []).map((f) => ({ id: f.id, label: f.label || FIXED_BLOCKS[f.id]?.label || f.id, hours: f.hours })), plan, free: v.free, suggested: (p.hours.suggested || []).map((a) => ({ activityId: a.activityId, label: ACTIVITIES[a.activityId]?.label || a.activityId, hours: a.hours })), warnings: [...(v.errors || []), ...(v.warnings || [])] },
     bars: summaryBars(state, world),
     stateBlock: {
       gallup: latest ? { published: true, week: latest.week, national: latest.national, footnote: latest.footnote || [] } : null,
@@ -184,7 +184,7 @@ export function voteView(state, world, voteId) {
 export function chamberView(state, world, division = state.house.lastDivision || null) {
   const plan = seatPlan(state, world);
   const out = { seats: plan.seats, speaker: plan.speaker ? who(state, world, plan.speaker) : null };
-  if (division?.sequence) out.division = { motion: division.motion, sequence: division.sequence, result: { yeas: division.yeas, nays: division.nays }, band: 'exact' };
+  if (division?.sequence) out.division = { motion: division.motion || division.title || null, title: division.title || division.motion || null, sequence: division.sequence, result: { yeas: division.yeas, nays: division.nays }, band: 'exact' };
   return out;
 }
 function seatCounts(state, world) {

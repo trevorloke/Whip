@@ -18,7 +18,7 @@ export const KINDS = {
   press_release: { label: 'Press release', doc: 'press_release', post: 'release', hint: 'For the riding weeklies and the wire (150–400 words). Lead with the news; use a local hook.' },
   statement: { label: 'Public statement', doc: 'statement', post: 'post', hint: 'A statement to the press (80–300 words).' },
   letter: { label: 'Letter to the editor', doc: 'statement', post: 'post', hint: 'A letter for the paper\'s letters page (80–300 words).' },
-  callin: { label: 'Phone in to Open Line', doc: 'statement', post: 'post', hint: 'You are on the air. Keep it short and plain (80–300 words).' },
+  callin: { label: 'Phone in to the open-line show', doc: 'statement', post: 'post', hint: 'You are on the air. Keep it short and plain (80–300 words).' },
   pitch_letter: { label: 'Pitch letter to a minister', doc: 'pitch_letter', post: 'post', hint: 'Make the case for your riding\'s project (150–500 words).' },
   town_hall: { label: 'Town hall remarks', doc: 'town_hall', post: 'post', hint: 'Remarks to a town hall in the riding (150–600 words).' },
   post: { label: 'Post (not judged)', doc: null, post: 'post', hint: 'An in-character post. Not judged by the game master; it moves nothing, but people read it.' },
@@ -486,15 +486,15 @@ function letterThreads(c) {
   return weeksBack(4).map((wk) => {
     const r = rng('let', wk);
     const lines = C.callers(wk, 3).map((t) => t.replace(/^Caller from ([^:]+):\s*/, (m0, town) => `[${town}] `));
-    return { id: `let-${wk}`, title: `Letters: ${weekOfLabel(wk)}`, starter: extra('fic_letters_ed', 'The letters editor', 'The National Ledger'), week: wk, posts: lines.map((t, i) => P('post', extra(`gen_letter_${wk}_${i}`, r.pick(['H. Moreau', 'E. Fraser', 'D. Kowalchuk', 'M. Leblanc', 'J. Peters', 'A. MacNeil']), 'Reader'), wk, 5, `0${6 + i}:00`, [t])) };
+    return { id: `let-${wk}`, title: `Letters: ${weekOfLabel(wk)}`, starter: extra('fic_letters_ed', 'The letters editor', 'Letters page'), week: wk, posts: lines.map((t, i) => P('post', extra(`gen_letter_${wk}_${i}`, r.pick(['H. Moreau', 'E. Fraser', 'D. Kowalchuk', 'M. Leblanc', 'J. Peters', 'A. MacNeil']), 'Reader'), wk, 5, `0${6 + i}:00`, [t])) };
   });
 }
 function broadcastThreads(c) {
   const out = [];
   for (const wk of weeksBack(4).filter((w2) => c.s.press.feed?.[w2]?.tv)) {
     const f = c.s.press.feed[wk];
-    out.push({ id: `tv-${wk}`, title: `${f.tv.network && /CBC/.test(f.tv.network) ? 'The National' : f.tv.show && f.tv.show !== 'The Nightly' ? f.tv.show : 'The National'}: ${f.tv.lead?.headline || weekOfLabel(wk)}`, starter: f.tv.anchor, week: wk, tv: f.tv, posts: [P('post', f.tv.anchor?.id || f.tv.anchor, wk, 4, '22:00', [f.tv.lead?.text || '', ...(f.tv.items || []).map((x) => `${x.headline}. ${x.text || ''}`)].filter(Boolean))] });
-    out.push({ id: `radio-${wk}`, title: `Open Line, ${f.radio?.station}: the callers`, starter: f.radio?.host, week: wk, radio: f.radio, posts: [P('post', f.radio?.host?.id || f.radio?.host, wk, 1, '09:05', [C.fill(rng('pat', wk).pick(c.w.templates?.radioPatter || ['You\'re on Open Line.']))]), ...(f.radio?.callers || []).map((x, i) => P('post', extra(`gen_caller_${wk}_${i}`, `Caller from ${x.from}`, 'Open Line'), wk, 1, `09:${String(10 + i * 6).padStart(2, '0')}`, [x.text]))] });
+    out.push({ id: `tv-${wk}`, title: `${f.tv.show || 'The National'}: ${f.tv.lead?.headline || weekOfLabel(wk)}`, starter: f.tv.anchor, week: wk, tv: f.tv, posts: [P('post', f.tv.anchor?.id || f.tv.anchor, wk, 4, '22:00', [f.tv.lead?.text || '', ...(f.tv.items || []).map((x) => `${x.headline}. ${x.text || ''}`)].filter(Boolean))] });
+    out.push({ id: `radio-${wk}`, title: `${f.radio?.show || 'The open-line show'}, ${f.radio?.station}: the callers`, starter: f.radio?.host, week: wk, radio: f.radio, posts: [P('post', f.radio?.host?.id || f.radio?.host, wk, 1, '09:05', [C.fill(rng('pat', wk).pick(c.w.templates?.radioPatter || ['You\'re on the air.']))]), ...(f.radio?.callers || []).map((x, i) => P('post', extra(`gen_caller_${wk}_${i}`, `Caller from ${x.from}`, 'Open Line'), wk, 1, `09:${String(10 + i * 6).padStart(2, '0')}`, [x.text]))] });
   }
   return out;
 }

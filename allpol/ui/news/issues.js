@@ -9,8 +9,22 @@ import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, callers
 const outletData = (id) => (W()?.outlets || []).find((o) => o.id === id) || null;
 const voicesFor = (id) => (W()?.voices || []).filter((v) => v.outlet === id);
 const factsAbout = (topics) => (W()?.factpack || []).filter((f) => f.conf === 'firm' && (f.topics || []).some((t) => topics.includes(t)));
+// A fact that names a date later than the paper's ("budget of 11 December 1979" in a June paper) is not printed yet.
+const MONTHS = { January: '01', February: '02', March: '03', April: '04', May: '05', June: '06', July: '07', August: '08', September: '09', October: '10', November: '11', December: '12' };
+function factAfter(f, date) {
+  const d = String(date || '');
+  if (f.date && String(f.date) > d) return true;
+  for (const m of String(f.text || '').matchAll(/\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December) (19\d\d)\b/g)) {
+    if (`${m[3]}-${MONTHS[m[2]]}-${m[1].padStart(2, '0')}` > d) return true;
+  }
+  for (const m of String(f.text || '').matchAll(/\b(19[89]\d)\b/g)) if (`${m[1]}-01-01` > d) return true;
+  return false;
+}
 const ISSUE_TOPICS = { embassy: ['foreign', 'government'], boat_people: ['immigration', 'refugees'], petro_can: ['energy'], oil_pricing: ['energy'], gas_tax: ['budget', 'energy'], mortgage_deductibility: ['budget', 'housing'], referendum: ['quebec', 'constitution'], inflation_rates: ['economy'], unemployment: ['economy'], fisheries: ['fisheries'], west_alienation: ['west', 'energy'], freedom_of_information: ['government'] };
 
+// French titles for the live issues (the data's titles are English) so a French paper never prints English.
+const ISSUE_FR = { embassy: "L'ambassade à Jérusalem", boat_people: 'Les réfugiés de la mer', petro_can: 'Petro-Canada', mortgage_deductibility: 'La déduction des intérêts hypothécaires', oil_pricing: 'Le prix du pétrole', gas_tax: "La taxe sur l'essence", referendum: 'Le référendum', inflation_rates: "L'inflation et les taux", freedom_of_information: "L'accès à l'information", unemployment: 'Le chômage', fisheries: 'Les pêches', west_alienation: "Le malaise de l'Ouest" };
+const titleOf = (issue, fr) => (fr ? ISSUE_FR[issue?.id] || 'Ottawa' : issue?.title || '');
 /** All the issues for a published week: one per front page. */
 export function issuesFor(week) {
   const s = st();
@@ -31,9 +45,11 @@ function buildIssue(fp, feed, week, idx) {
   const dateline = weekly ? (W().ridingById?.[s()?.player?.ridingId]?.name || 'LOCAL').split(/[—–-]/)[0] : od.city ? (o.lang === 'fr' ? od.city : 'OTTAWA') : 'OTTAWA';
   const sec = [];
   // ---- the lead, in full
-  const leadA = article(`a-${week}-${o.id}-lead`, fp.lead, { o, fp, r, dateline, week, top, lead: true });
+  // each article draws on the issue it is about (the engine names it); an anchor story or the player's own gets none
+  const issueOf = (x, fallback) => (x?.issueId ? issues.find((i) => i.id === x.issueId) || (W().issues || []).find((i) => i.id === x.issueId) || null : x?.anchorId || x?.tag === 'player' || x?.tag === 'riding' ? null : fallback);
+  const leadA = article(`a-${week}-${o.id}-lead`, fp.lead, { o, fp, r, dateline, week, top: issueOf(fp.lead, top), lead: true });
   // ---- the other front-page stories, in full
-  const storyA = (fp.stories || []).map((x, i) => article(`a-${week}-${o.id}-s${i}`, x, { o, fp, r, dateline, week, top: issues[(idx + i + 1) % Math.max(1, issues.length)] }));
+  const storyA = (fp.stories || []).map((x, i) => article(`a-${week}-${o.id}-s${i}`, x, { o, fp, r, dateline, week, top: issueOf(x, x.issueId === undefined ? issues[(idx + i + 1) % Math.max(1, issues.length)] : null) }));
   sec.push({ id: 'news', title: fr ? 'Nouvelles' : weekly ? 'Around the riding' : 'National', articles: [leadA, ...storyA] });
   // ---- the House page: Hansard and the week's procedure
   const house = houseArticle(week, o, r, fr);
@@ -71,22 +87,24 @@ function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
     const opp = r.pick(['LIB', 'NDP']);
     body.push(fr ? `L'opposition n'a pas tardé à réagir. « Des mots », a lancé un député ${opp === 'LIB' ? 'libéral' : 'néo-démocrate'}.` : `The opposition was not impressed. "Words," said a ${opp === 'LIB' ? 'Liberal' : 'New Democrat'} member who asked not to be named. "We will see what the minister actually signs."`);
     body.push(fr ? `Le bureau du député dit recevoir des appels de partout dans la circonscription.` : `${player.name}'s constituency office said the phones had been busy all week.`);
-  } else if (top) {
+  } else if (top && !fr) {
+    // the parties' lines are English: a French paper paraphrases (its own lead paragraph comes from the engine)
     const ln = partyLine(top, 'PC');
     const opp = partyLine(top, r.pick(['LIB', 'NDP']));
-    if (lead && ln) body.push(fr ? `Au gouvernement, on maintient le cap : « ${firstSentence(ln)} »` : `In Ottawa the government held its line. "${firstSentence(ln)}" a senior official said.`);
-    if (opp) body.push(fr ? `L'opposition y voit autre chose : « ${firstSentence(opp)} »` : `The opposition saw it differently. "${firstSentence(opp)}"`);
-    for (const f of factsAbout(ISSUE_TOPICS[top.id] || []).slice(0, lead ? 2 : 1)) body.push(f.text);
+    const has = (line) => body.some((b) => line && String(b).includes(firstSentence(line).slice(0, 40)));
+    if (lead && ln && !has(ln)) body.push(fr ? `Au gouvernement, on maintient le cap : « ${firstSentence(ln)} »` : `In Ottawa the government held its line. "${firstSentence(ln)}" a senior official said.`);
+    if (opp && !has(opp)) body.push(fr ? `L'opposition y voit autre chose : « ${firstSentence(opp)} »` : `The opposition saw it differently. "${firstSentence(opp)}"`);
+    for (const f of factsAbout(ISSUE_TOPICS[top.id] || []).filter((f) => !factAfter(f, fp.date)).slice(0, lead ? 2 : 1)) body.push(f.text);
   }
   if (lead && !mine) body.push(fr ? 'Les sondages de la semaine n\'ont guère changé la donne.' : r.pick(['On the Hill, members were already counting heads for the next vote.', 'Nobody on Parliament Hill expected the matter to be settled before Christmas.', 'The Press Gallery bar had its own view, which cannot be printed.']));
   const quotes = [];
-  if (top && !mine && x.photo && x.photo.party) {
+  if (top && !fr && !mine && x.photo && x.photo.party) {
     const ln = partyLine(top, x.photo.party);
     if (ln && x.photo.kind === 'real') quotes.push({ who: x.photo, text: firstSentence(ln) });
   }
   return {
     id, section: lead ? (fr ? 'À la une' : 'Front page') : null, headline: x.headline, deck: x.deck || null, kicker: x.kicker || null, byline: x.byline || reporterOf(o.id), dateline,
-    date: fp.date, body: body.length ? body : [fr ? 'Rien de neuf sur la Colline.' : 'Nothing new on the Hill.'], photo: x.photo || null, photoCaption: x.photo ? `${x.photo.name}${x.photo.role ? ', ' + x.photo.role : ''}` : null,
+    date: fp.date, body: body.length ? body : [fr ? 'Rien de neuf sur la Colline.' : 'Nothing new on the Hill.'], photo: x.photo || null, photoCaption: null, // the art adds "Name — role" itself
     quotes, pullQuote: mine && x.deck ? { text: x.deck.replace(/^"|"$/g, ''), who: who(player.id) } : null, threads: threadLinks(week, mine), tags: mine ? ['player'] : [],
   };
 }
@@ -132,16 +150,24 @@ function editorialFor(week, o, od, top, r, fr) {
   const p = st().player;
   const mine = Object.values(p.docs || {}).some((d) => d.week === week && d.result && ['triumph', 'success'].includes(d.result.band));
   const body = fr
-    ? [`${top.title} : le gouvernement Clark répète que ${firstSentence(gov || '').toLowerCase()}`, `L'opposition réplique que ${firstSentence(opp || '').toLowerCase()}`, 'Nous attendons des actes.']
+    ? [`${titleOf(top, true)} : le gouvernement Clark répète qu'il étudie la question, et l'opposition qu'il tarde trop.`, r.pick(['Les deux ont à moitié raison, ce qui, à Ottawa, fait une bonne semaine.', 'Personne n\'a encore dit combien cela coûtera, ni qui paiera.', 'Un Parlement minoritaire récompense la patience.']), 'Nous attendons des actes.']
     : [`On ${top.title.toLowerCase()}, the government's position is this: ${firstSentence(gov || 'it is studying the matter.')}`, `The Liberals answer that ${firstSentence(opp || 'it is not good enough.').replace(/^./, (c) => c.toLowerCase())}`,
       r.pick(['Both are half right, which in Ottawa is a good week.', 'Neither side has yet said what it would cost, or who would pay.', 'A minority Parliament rewards the patient. It punishes the clever.', 'Canadians have heard the speeches. They would like to see the bill.']),
       ...(mine && o.kind !== 'weekly' ? [`One backbencher, ${p.name} of ${W().ridingById[p.ridingId]?.name}, said something sensible about it this week. The front bench might listen.`] : [])];
-  return { headline: fr ? `${top.title} : assez d'hésitations` : r.pick([`${top.title}: time to decide`, `${top.title}, again`, `The trouble with ${top.title.toLowerCase()}`]), body, stance: stance ? `This paper's view: ${stance}.` : null, outlet: o };
+  return { headline: fr ? `${titleOf(top, true)} : assez d'hésitations` : r.pick([`${top.title}: time to decide`, `${top.title}, again`, `The trouble with ${top.title.toLowerCase()}`]), body, stance: stance && !fr ? `This paper's view: ${stance}.` : null, outlet: o };
 }
 function columnFor(week, v, issue, fr) {
   const r = rng('column', week, v.voice_id);
   const voice = who(v.bylineNpcId);
   const ln = issue ? partyLine(issue, r.pick(['PC', 'LIB', 'NDP'])) : '';
+  if (fr) {
+    return { voice, title: r.pick(['Lettre d\'Ottawa', 'Entre nous', 'Vu de la tribune']), body: [
+      r.pick(['Une semaine, en politique, c\'est long. En gouvernement minoritaire, c\'est une ère géologique.', 'J\'ai cherché le gouvernement cette semaine. J\'ai trouvé son attaché de presse.', 'Il faut bien que quelqu\'un le dise.']),
+      issue ? `${titleOf(issue, true)} : on nous répète la même ligne. Qu'on aille l'expliquer dans un sous-sol d'église.` : '',
+      r.pick(['Les conservateurs ont les bureaux, pas encore les habitudes du pouvoir.', 'Les libéraux ont les habitudes du pouvoir, pas les bureaux, et ça paraît.', 'Surveillez les créditistes : cinq votes peuvent en valoir cent.']),
+      `— ${voice?.name || ''}`.trim(),
+    ].filter(Boolean) };
+  }
   const body = [
     r.pick([`Ottawa, the week of ${isoOf(week, 0)}. The Hill smells of floor wax and ambition.`, 'They say a week is a long time in politics. In a minority it is a geological age.', 'I went looking for the government this week. I found its press secretary.', 'Somebody has to say it, so it may as well be me.']),
     issue ? `On ${issue.title.toLowerCase()}, the line this week was "${firstSentence(ln)}" Fine. Now try saying it in a Legion hall.` : '',
@@ -151,6 +177,11 @@ function columnFor(week, v, issue, fr) {
   return { voice, title: r.pick(['Notes from the Hill', 'Between ourselves', 'The view from the Gallery', 'Ottawa letter', 'Plain talk']), body };
 }
 function lettersFor(week, o, r, fr) {
+  if (fr) {
+    const T = W()?.templates?.callersFr || [];
+    const towns = ['Trois-Rivières', 'Rimouski', 'Sherbrooke', 'Chicoutimi', 'Hull', 'Joliette'];
+    return r.shuffle(T).slice(0, 3).map((t, i) => ({ headline: r.pick(['Assez, c\'est assez', 'Un mot pour Ottawa', 'Qui paie?']), text: t.replace(/^Une? auditr?[a-z]+ de \{town\}\s*:\s*/, '').replace(/^./, (c) => c.toUpperCase()), from: `${r.pick(['H. Moreau', 'M. Leblanc', 'J. Tremblay', 'L. Gagnon', 'R. Côté'])}, ${towns[(week + i) % towns.length]}` }));
+  }
   const lines = callers(week, 3).map((t) => t.replace(/^Caller from [^:]+:\s*/, ''));
   const towns = ['Kingston', 'Moose Jaw', 'Sudbury', 'Halifax', 'Red Deer', 'Trois-Rivières', 'Brandon', 'Nanaimo'];
   return lines.slice(0, 3).map((t, i) => ({ headline: r.pick(['Enough is enough', 'A word for Ottawa', 'Not in my name', 'Credit where due', 'Who pays?']), text: t, from: `${r.pick(['H. Moreau', 'E. Fraser', 'D. Kowalchuk', 'M. Leblanc', 'J. Peters', 'R. Singh', 'A. MacNeil'])}, ${towns[(week + i) % towns.length]}` }));

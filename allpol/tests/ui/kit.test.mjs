@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import { wireItems, wireHtml, calm } from '../../ui/kit/wire.js';
 import * as K from '../../ui/kit/forum.js';
 import { boardTile, TILE_IDS, heroScene, titlePoster, burstSvg, partyField } from '../../ui/kit/scene.js';
-import { partText } from '../../ui/screens/office.js';
+import { partText, rangeText } from '../../ui/screens/office.js';
+import { firstSentence } from '../../ui/forum/chatter.js';
+import { issuesFor } from '../../ui/news/issues.js';
 import { rackPages, tvShow } from '../../ui/screens/news.js';
 import { S } from '../../ui/core.js';
 import { openWeek, hoursLeft, planState, takeSuggestion, confirmPlan, suggestionHours } from '../../ui/forum/plan.js';
@@ -70,7 +72,7 @@ test('the newsstand marks a repeated lead and never shows the same face twice', 
   assert.equal(out[1].fp.lead.photo, null);
   assert.equal(out[2].dupOf, null);
   assert.equal(pages[1].lead.photo.id, 'npc_clark', 'the feed itself is not changed');
-  assert.equal(tvShow({ show: 'The Nightly', network: 'CBC Television' }), 'The National');
+  assert.equal(tvShow({ show: 'The National', network: 'CBC Television' }), 'The National');
 });
 
 test('every board has an illustrated poster tile, and the scenes draw', () => {
@@ -125,7 +127,8 @@ test('a new week opens with nothing booked; the aide suggestion is one click awa
   const g = await game({});
   S.world = world; S.game = g;
   try {
-    assert.ok(g.state.player.hours.plan.length > 0, 'the engine still pre-plans the week');
+    assert.equal(g.state.player.hours.plan.length, 0, 'the engine opens the week empty');
+    assert.ok(g.state.player.hours.suggested.length > 0, 'and keeps a preset as the aide\'s suggestion');
     assert.equal(openWeek({ fresh: true }), true);
     assert.equal(g.state.player.hours.plan.length, 0, 'the plan starts empty');
     const p = planState();
@@ -154,7 +157,10 @@ test('a save from before the rule keeps the plan it had', async () => {
   try {
     await g.endWeek(); g.nextWeek();
     delete g.state.ui?.plan;
+    // a save from before the engine opened weeks empty: the plan was booked and there was no suggestion
+    g.setPlan(g.state.player.hours.suggested); delete g.state.player.hours.suggested;
     const n = g.state.player.hours.plan.length;
+    assert.ok(n > 0);
     assert.equal(openWeek(), false);
     assert.equal(g.state.player.hours.plan.length, n);
     assert.equal(planState().confirmed, true);
@@ -178,5 +184,41 @@ test('career signatures read like the Hill: riding, province, years, offices', a
     }
     const d = dress({ id: g.state.player.id, kind: 'player', name: 'Me' });
     assert.ok(Array.isArray(d.sig) && d.stars >= 1 && d.posts >= 0);
+  } finally { S.game = null; }
+});
+
+test('expected ranges keep their signs; party lines are not cut at "Mr."', () => {
+  assert.equal(rangeText(2.5, 3.7), '+2.5–3.7');
+  assert.equal(rangeText(-25.2, -16.8), '−16.8 to −25.2');
+  assert.doesNotMatch(rangeText(-25.2, -16.8), /\+-/);
+  assert.equal(firstSentence('The Prime Minister made a commitment and Mr. Stanfield is reviewing it. Canada will not be bullied.'), 'The Prime Minister made a commitment and Mr. Stanfield is reviewing it.');
+});
+
+test('each paper\'s articles draw on their own story; a French paper prints no English party lines', async () => {
+  const world = await getWorld();
+  const g = await game({ seed: 9 });
+  S.world = world; S.game = g;
+  try {
+    for (let i = 0; i < 4; i++) { if (i) g.nextWeek(); g.useSuggestion(); await g.endWeek(); }
+    const issues = issuesFor(g.week);
+    assert.ok(issues.length >= 3);
+    const leads = issues.map((x) => x.front.lead.headline);
+    assert.equal(new Set(leads).size, leads.length, leads.join(' | '));
+    const devoir = issues.find((x) => x.outlet.lang === 'fr' && x.outlet.kind !== 'weekly');
+    assert.ok(devoir, 'a French daily on the rack');
+    const english = /\b(the government|the opposition|Canada will|the line this week|This paper's view)\b/i;
+    for (const sec of devoir.sections) for (const a of sec.articles) for (const b of a.body) assert.doesNotMatch(b, english, `${a.headline}: ${b}`);
+    for (const b of devoir.editorial?.body || []) assert.doesNotMatch(b, english);
+    for (const c of devoir.columns || []) for (const b of c.body) assert.doesNotMatch(b, english, b);
+    // nothing from the future: a June paper never prints the December budget
+    for (const x of issues) for (const sec of x.sections) for (const a of sec.articles) for (const b of a.body) assert.doesNotMatch(b, /(October|November|December) 1979|\b198\d\b/, `${x.outlet.name}: ${b}`);
+    for (const x of issues) for (const a of x.sections[0].articles) assert.equal(a.photoCaption, a.tags.includes('player') ? a.photoCaption : null);
+    // an English paper's issue lead quotes the lines of the issue it is about, not another one
+    for (const x of issues.filter((y) => y.outlet.lang === 'en' && y.front.lead.issueId)) {
+      const iss = world.issues.find((i) => i.id === x.front.lead.issueId);
+      const body = x.sections[0].articles[0].body.join(' ');
+      const other = world.issues.filter((i) => i.id !== iss.id).flatMap((i) => Object.values(i.partyLines || {})).map((l) => firstSentence(l).slice(0, 40));
+      for (const o of other) assert.ok(!body.includes(o), `${x.outlet.name} (${iss.id}) quotes another issue: ${o}`);
+    }
   } finally { S.game = null; }
 });

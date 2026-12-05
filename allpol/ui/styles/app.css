@@ -807,6 +807,10 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-chamber-svg { background: #0f3a26; border: var(--u-line); padding: 6px; margin: 0 0 14px; overflow: hidden; }
 .ui-chamber-svg--hub { margin: 12px 16px 16px; }
 .ui-chamber-svg svg { width: 100%; height: auto; display: block; }
+/* vote night: the chamber stays in view with the tally (no scrolling past a full-width chamber) */
+.ui-votenight .ui-chamber-svg { max-width: 720px; margin-left: auto; margin-right: auto; }
+.ui-chamber-svg--vote { max-width: 560px !important; }
+@media (max-width: 640px) { .ui-votenight .ui-chamber-svg { max-width: 360px; } .ui-chamber-svg--vote { max-width: 300px !important; } }
 .ui-seatbar { position: relative; display: flex; height: 30px; border: var(--u-line); background: var(--u-paper2); margin: 6px 0 30px; }
 .ui-seg { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; color: #fff; font: 400 13px var(--u-display); }
 .ui-seg + .ui-seg { border-left: 2px solid var(--u-edge); }

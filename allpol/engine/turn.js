@@ -45,7 +45,7 @@ export function startGame(state, world) {
 }
 
 // ------------------------------------------------------------------------------------------------ beginWeek (§6.1)
-export function beginWeek(state, world) {
+export function beginWeek(state, world, { autoPlan = false } = {}) {
   const p = state.player;
   state.week += 1;
   state.date = weekStart(state.week);
@@ -68,12 +68,15 @@ export function beginWeek(state, world) {
   scheduleVotes(state, world);
   qpRoster(state, world);
   openSetPieces(state, world);
-  // 3. the Standing Plan (or a preset), validated against this week
+  // 3. the plan (owner rule 30: the game books no hours for the player). The player's own Standing Plan carries
+  // over; otherwise the week opens empty and a preset waits as the aide's suggestion (hours.suggested), which the
+  // player confirms with one click. Fast-forward (autoPlan) takes the suggestion: the aide runs recess weeks.
   const standing = (p.hours.standing || []).filter((a) => validatePlan(state, world, [a]).ok);
-  let plan = standing.length ? standing : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding');
-  const v = validatePlan(state, world, plan);
-  if (!v.ok) plan = presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding');
-  p.hours.plan = plan.map((a) => ({ ...a }));
+  let suggestion = standing.length ? standing : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding');
+  if (!validatePlan(state, world, suggestion).ok) suggestion = presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding');
+  p.hours.suggested = suggestion.map((a) => ({ ...a }));
+  const own = standing.length && validatePlan(state, world, standing).ok;
+  p.hours.plan = own || autoPlan ? suggestion.map((a) => ({ ...a })) : [];
   // 4. deck
   drawCards(state, world);
   // 5. inbox: openers worded by last week's world turn; pool events from last week's picks
@@ -96,7 +99,7 @@ export function briefing(state, world) {
   for (const arc of Object.values(state.arcs).filter((a) => a.status === 'open').slice(0, 2)) hooks.push({ id: `h_arc_${arc.id}`, label: `${arc.title}: work on it`, action: { type: 'activity', ref: 'arc_work' } });
   const slip = state.inbox.slips.find((s) => !s.answered && s.kind === 'opener');
   if (slip) hooks.push({ id: `h_slip_${slip.id}`, label: slip.subject, action: { type: 'thread', ref: slip.id } });
-  if (state.hand[0]) hooks.push({ id: `h_card_${state.hand[0].cardId}`, label: world.cardById[state.hand[0].cardId]?.text?.slice(0, 60) || 'A card', action: { type: 'card', ref: state.hand[0].cardId } });
+  if (state.hand[0]) hooks.push({ id: `h_card_${state.hand[0].cardId}`, label: truncWords(world.cardById[state.hand[0].cardId]?.text || '', 14) || 'A card', action: { type: 'card', ref: state.hand[0].cardId } });
   const vote = state.house.pendingVotes.find((x) => x.confidence);
   const bigCall = vote ? { label: `The vote: ${vote.motion}`, action: { type: 'screen', ref: `vote:${vote.id}` } } : qp ? { label: 'Write your question', action: { type: 'compose', ref: 'qp_question' } } : null;
   return { week: state.week, hooks: hooks.slice(0, 4), bigCall, narrative: state.wraps[state.week - 1]?.nextBriefing || null };
@@ -344,7 +347,7 @@ export async function fastForward(state0, world, gm, { maxWeeks = 4, onProgress 
     const stops = stopConditions(state, world, w, last);
     if (stops.length && i > 0) { stopReason = stops[0]; break; }
     if (stops.length && i === 0) { stopReason = stops[0]; break; }
-    beginWeek(state, world);
+    beginWeek(state, world, { autoPlan: true });
     const r = await resolveWeek(state, world, gm, { halfVariance: true, noAI: true, onProgress });
     state = r.state;
     last = r.resolve;

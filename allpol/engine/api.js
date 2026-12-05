@@ -79,6 +79,8 @@ export class Game {
     this.changed();
     return { ok: v.ok, errors: v.errors || [], budget: this.state.player.hours.budget, fixed: this.state.player.hours.fixed, free: v.free, expected: plan.map((a) => ({ activityId: a.activityId, expected: safe(() => expected(this.state, this.world, a), []) })) };
   }
+  /** Put the aide's suggestion for this week on the desk (owner rule 30: the player confirms every booked hour). */
+  useSuggestion() { this.requireOpen(); return this.setPlan(this.state.player.hours.suggested || []); }
   applyPreset(id) { this.requireOpen(); const plan = presetPlan(this.state, this.world, id); this.state.player.hours.lastPreset = id; return this.setPlan(plan); }
   setStanding(allocs, watch = null) {
     this.state.player.hours.standing = (allocs || []).map((a) => ({ activityId: a.activityId, hours: +a.hours }));

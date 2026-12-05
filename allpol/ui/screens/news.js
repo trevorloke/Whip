@@ -1,5 +1,5 @@
 // The Newsstand (FORUM-UX §4): a rack of the week's papers, each a full issue (front page, sections with whole
-// articles, editorial, columns, letters, cartoon, poll box, obituaries); CBC's The National, Open Line on the riding's
+// articles, editorial, columns, letters, cartoon, poll box, obituaries); CBC's The National, the open-line show on the riding's
 // AM station, Gallery Gossip, Hansard and the polls. Back issues by week.
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, plural } from '../core.js';
 import { issuesFor } from '../news/issues.js';
@@ -23,7 +23,7 @@ const feedOf = (w) => st().press.feed[w];
 export function tvShow(tv) {
   if (!tv) return 'The National';
   const o = (W()?.outlets || []).find((x) => x.kind === 'tv' && x.show && (x.name === tv.network || x.network === tv.network || x.id === tv.outletId));
-  return o?.show || (tv.show && tv.show !== 'The Nightly' ? tv.show : 'The National');
+  return o?.show || tv.show || 'The National';
 }
 /**
  * The rack: one front page per paper. When several papers lead with the same story the client cannot invent a
@@ -44,7 +44,7 @@ export function rackPages(pages) {
   });
 }
 function navStrip(week, here) {
-  const items = [['', 'Papers'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', 'Open Line'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
+  const items = [['', 'Papers'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', feedOf(week)?.radio?.show || 'Open-line radio'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
   return `<nav class="ui-subtabs" aria-label="The Newsstand">${items.map(([id, l]) => `<a href="#news/${id ? `${id}/${week}` : week}" class="${here === id ? 'is-on' : ''}"${here === id ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
 }
 function rack(week, weeks) {

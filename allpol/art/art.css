@@ -306,7 +306,7 @@
 /* diary */
 .ap-diary { background: #fbf7ea; color: var(--ink); border-radius: 4px; font: 13px/1.35 var(--ap-sans); box-shadow: 0 6px 18px #0007; overflow: hidden; background-image: repeating-linear-gradient(#0000 0 23px, #4f86c626 23px 24px); }
 .ap-diary-head { display: flex; justify-content: space-between; padding: 8px 12px; background: #2b3a67; color: #f6eedb; font: 700 13px var(--ap-serif); }
-.ap-diary-hours { font: 600 12px var(--ap-sans); color: var(--ap-gold2); }
+.ap-diary-hours { font: 700 12px var(--ap-sans); color: #2b3a67; background: #f6d27a; padding: 1px 8px; border-radius: 999px; }
 .ap-diary-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; }
 @media (min-width: 700px) { .ap-diary-days { grid-template-columns: repeat(7, minmax(0, 1fr)); } .ap-diary-day { border-right: 1px solid #c94b4b55; min-height: 150px; } }
 .ap-diary-day { padding: 6px 8px; border-bottom: 1px solid #0002; }

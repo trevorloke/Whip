@@ -1,7 +1,7 @@
 // The week's hours as the player sees them (owner rule 30: the game books NO hours for the player). The engine
-// opens each week with a standing plan or a preset already filled in; the client takes that plan off the desk the
-// first time it sees a new week and keeps it only as your aide's suggestion, which one click puts back. Saves from
-// before this rule keep the plan they had for the week they were saved in.
+// opens each week empty and keeps a preset as the aide's suggestion (player.hours.suggested), which one click puts
+// on the desk; a Standing Plan the player set carries over as theirs. Saves made before the engine did this opened
+// with the plan already booked: the client takes that plan off the desk once and keeps it as the suggestion.
 import { g, st, touch } from '../core.js';
 import { ui } from './store.js';
 
@@ -24,6 +24,13 @@ export function openWeek(opts = {}) {
   const u = ui();
   if (u.plan && u.plan.week === s.week) return false;
   const plan = (s.player.hours.plan || []).map((a) => ({ activityId: a.activityId, hours: a.hours }));
+  const engineSuggests = Array.isArray(s.player.hours.suggested);
+  if (engineSuggests) {
+    // the engine already opened the week empty (or with the player's own Standing Plan)
+    u.plan = { week: s.week, suggestion: s.player.hours.suggested.map((a) => ({ activityId: a.activityId, hours: a.hours })), confirmed: plan.length > 0 };
+    touch();
+    return true;
+  }
   if (!u.plan && !opts.fresh && s.week > 1) { u.plan = { week: s.week, suggestion: plan, confirmed: true, kept: true }; return false; }
   u.plan = { week: s.week, suggestion: plan, confirmed: false };
   if (plan.length) {

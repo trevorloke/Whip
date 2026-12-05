@@ -8,7 +8,7 @@ const ROLE_WORDS = {
   association_president: 'Riding association president', treasurer_agent: 'Association treasurer', legislative_assistant: 'Legislative assistant',
   secretary: 'Constituency secretary', constituency_staff: 'Constituency office', notable_employer: 'Local employer', notable_union: 'Union local president',
   notable_clergy: 'Clergy', notable_reeve_or_mayor: 'Mayor', notable_farm_or_fish: 'Farm and fish leader', notable_community: 'Community leader',
-  local_rival: 'Ambitious local party member', local_editor: 'Editor, the riding weekly', phone_in_host: 'Open Line host', gallery_reporter: 'Press Gallery reporter',
+  local_rival: 'Ambitious local party member', local_editor: 'Editor, the local paper', phone_in_host: 'Open-line show host', gallery_reporter: 'Press Gallery reporter',
   regional_deputy_whip: 'Regional deputy whip', mp: 'Member of Parliament', campaign_chair: 'Campaign chair',
 };
 
@@ -21,7 +21,7 @@ export function roleOf(state, world, id) {
   const n = card(state, world, id);
   if (!n) return '';
   const min = (world.ministry || []).find((m) => m.npcId === id);
-  if (min) return String(min.portfolio || 'Minister').slice(0, 40);
+  if (min) return String(min.portfolio || min.title || min.portfolios?.[0] || 'Minister').replace(/^Minister\s*[—–-]\s*/, '').slice(0, 40);
   if (Object.entries(world.partyLeaders || {}).some(([, v]) => v === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 40);
   if (world.houseOfficers?.speaker === id) return 'Speaker of the House';
   if (n.role && ROLE_WORDS[n.role]) return ROLE_WORDS[n.role];
@@ -53,7 +53,7 @@ export function whoOf(state, world, id, { withRegard = false, mood = null, expre
 }
 export const MOOD_EXPRESSION = { friendly: 'smile', neutral: 'neutral', guarded: 'worried', hostile: 'frown' };
 
-/** OutletRef (ARCH §8.2). The riding weekly and the Open Line station are synthesized from the localPatterns. */
+/** OutletRef (ARCH §8.2). The riding paper and the open-line station are synthesized from the localPatterns. */
 export function outletRef(state, world, id) {
   const o = world.outletById?.[id];
   if (o) return { id: o.id, name: o.name, kind: o.kind, mastheadStyle: o.mastheadStyle || 'broadsheet_classic', lang: o.lang || 'en', motto: o.motto || '' };
@@ -62,7 +62,7 @@ export function outletRef(state, world, id) {
   const town = r ? r.name.split(/[—–-]/)[0].trim() : 'Town';
   if (String(id).startsWith('O-local')) {
     const fr = r?.language === 'francophone';
-    return { id, name: (fr ? lp.hebdo || 'Le Fanal de {town}' : lp.weekly || 'The {town} Lantern').replace('{town}', town), kind: 'weekly', mastheadStyle: fr ? lp.hebdoStyle || 'hebdo_local' : lp.mastheadStyle || 'weekly_local', lang: fr ? 'fr' : 'en', motto: lp.motto || '' };
+    return { id, name: (fr ? lp.hebdo || 'Le journal communautaire de {town}' : lp.weekly || 'The {town} community paper').replace('{town}', town), kind: 'weekly', mastheadStyle: fr ? lp.hebdoStyle || 'hebdo_local' : lp.mastheadStyle || 'weekly_local', lang: fr ? 'fr' : 'en', motto: lp.motto || '' };
   }
   if (String(id).startsWith('O-radio')) {
     const rp = world.outletsRaw?.radioPattern || {};

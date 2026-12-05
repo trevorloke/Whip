@@ -14,6 +14,15 @@ export function render({ args }) {
 
 // ------------------------------------------------------------------------------------------------ the desk
 /** One part of a standing bar, as words: numbers rounded, money in dollars, bands ("cold") as a word. Never NaN. */
+/** An expected-effect range with its signs: "+2.5–3.7", "−16.8 to −25.2". */
+export function rangeText(lo, hi) {
+  const a = Number(lo), b = Number(hi);
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return '';
+  const f = (x) => `${x < 0 ? '−' : '+'}${Math.abs(x)}`;
+  if (a >= 0 && b >= 0) return `+${Math.min(a, b)}–${Math.max(a, b)}`;
+  if (a <= 0 && b <= 0) { const [s1, s2] = Math.abs(a) <= Math.abs(b) ? [a, b] : [b, a]; return `${f(s1)} to ${f(s2)}`; }
+  return `${f(Math.min(a, b))} to ${f(Math.max(a, b))}`;
+}
 export function partText(p) {
   const v = p?.value;
   const label = String(p?.label || '');
@@ -82,7 +91,7 @@ function planner(d, left) {
   ${d.hours.fixed.length ? `<p class="ui-fixed">${art.icon('envelope', { size: 14 })} Invitations this week: ${d.hours.fixed.map((f) => `${esc(f.label)} (${f.hours} h)`).join(' · ')}</p>` : ''}
   ${sugg ? `<div class="ui-suggest"><span class="ui-suggest-stamp" data-stamp-in>${art.stamp('SUGGESTED', { tone: '#2b5fb4', size: 96 })}</span><div><b>Nothing is booked. Your week is yours.</b><p>Your aide has pencilled in a plan (${suggestionHours()} h). Take it, pick a preset, or add what you want below.</p><button type="button" class="ui-btn ui-btn--gold" data-action="plan-take">Use my aide's plan</button></div></div>` : ''}
   <div class="ui-presets" role="group" aria-label="Presets"><span>Presets</span>${Object.entries(PRESET_IC).map(([id, [ic, l]]) => `<button type="button" class="ui-pill" data-action="preset" data-preset="${id}">${art.icon(ic, { size: 16 })} ${l}</button>`).join('')}${d.hours.plan.length ? '<button type="button" class="ui-pill" data-action="plan-clear">Clear the plan</button>' : ''}</div>
-  ${d.hours.plan.length ? `<ul class="ui-plan">${d.hours.plan.map((a) => `<li><div><b>${esc(a.label)}</b>${a.writes ? ' <span class="ui-chip">writes</span>' : ''}${(a.expected || []).length ? `<span class="ui-dim">${a.expected.map((e) => `${esc(meterWord(e.meter))} +${e.lo}–${e.hi}`).join(', ')}</span>` : ''}</div><div class="ui-stepper"><button type="button" class="ui-btn ui-btn--small" data-action="plan-step" data-act="${esc(a.activityId)}" data-d="${-a.step}" aria-label="Fewer hours on ${esc(a.label)}" ${a.hours - a.step < a.min ? 'disabled' : ''}>−</button><output>${a.hours} h</output><button type="button" class="ui-btn ui-btn--small" data-action="plan-step" data-act="${esc(a.activityId)}" data-d="${a.step}" aria-label="More hours on ${esc(a.label)}" ${a.hours + a.step > a.max || left < a.step ? 'disabled' : ''}>+</button><button type="button" class="ui-btn ui-btn--small" data-action="plan-remove" data-act="${esc(a.activityId)}" aria-label="Drop ${esc(a.label)}">×</button></div></li>`).join('')}</ul>` : `<p class="ui-empty-plan">${sugg ? 'The diary is open.' : 'Nothing planned yet.'} Hours you leave free become rest at the end of the week.</p>`}
+  ${d.hours.plan.length ? `<ul class="ui-plan">${d.hours.plan.map((a) => `<li><div><b>${esc(a.label)}</b>${a.writes ? ' <span class="ui-chip">writes</span>' : ''}${(a.expected || []).length ? `<span class="ui-dim">${a.expected.map((e) => `${esc(meterWord(e.meter))} ${rangeText(e.lo, e.hi)}`).join(', ')}</span>` : ''}</div><div class="ui-stepper"><button type="button" class="ui-btn ui-btn--small" data-action="plan-step" data-act="${esc(a.activityId)}" data-d="${-a.step}" aria-label="Fewer hours on ${esc(a.label)}" ${a.hours - a.step < a.min ? 'disabled' : ''}>−</button><output>${a.hours} h</output><button type="button" class="ui-btn ui-btn--small" data-action="plan-step" data-act="${esc(a.activityId)}" data-d="${a.step}" aria-label="More hours on ${esc(a.label)}" ${a.hours + a.step > a.max || left < a.step ? 'disabled' : ''}>+</button><button type="button" class="ui-btn ui-btn--small" data-action="plan-remove" data-act="${esc(a.activityId)}" aria-label="Drop ${esc(a.label)}">×</button></div></li>`).join('')}</ul>` : `<p class="ui-empty-plan">${sugg ? 'The diary is open.' : 'Nothing planned yet.'} Hours you leave free become rest at the end of the week.</p>`}
   ${addable.length ? `<label class="ui-field ui-addact"><span>Add an activity</span><select data-action="plan-add"><option value="">Choose…</option>${groups.map((gp) => `<optgroup label="${esc(gp)}">${addable.filter((a) => a.group === gp).map((a) => `<option value="${esc(a.id)}">${esc(a.label)} (${a.hours[0]}${a.hours[1] !== a.hours[0] ? `–${a.hours[1]}` : ''} h)</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
   ${avail.filter((a) => !a.available && a.why).slice(0, 4).map((a) => `<p class="ui-dim">${art.icon('lock', { size: 12 })} ${esc(a.label)}: ${esc(a.why)}</p>`).join('')}</section>`;
 }

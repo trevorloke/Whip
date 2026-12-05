@@ -37,11 +37,11 @@ export function tvCard(tv, opts = {}) {
   const lead = t.lead || {};
   const maker = lead.who || (t.items && t.items[0] && t.items[0].who) || null;
   const key = broadcastKey(t);
-  return `<article class="ap-tv${key ? ' ap-tv--' + key : ''}" aria-label="${esc((t.show || 'The Nightly') + ' — ' + (lead.headline || ''))}">`
+  return `<article class="ap-tv${key ? ' ap-tv--' + key : ''}" aria-label="${esc((t.show || 'The National') + ' — ' + (lead.headline || ''))}">`
     + ident(key)
     + `<div class="ap-tv-set"><div class="ap-tv-screen"><div class="ap-tv-anchor">${face(t.anchor, { size: 'lg', frame: 'tv' })}</div>`
     + (maker ? `<div class="ap-tv-slide">${face(maker, { size: 'sm', frame: 'none', background: maker.party || 'night' })}</div>` : '')
-    + `<div class="ap-tv-lower"><span class="ap-tv-show">${esc(t.show || 'The Nightly')}</span><span class="ap-tv-hl">${esc(lead.headline || '')}</span></div><div class="ap-tv-scan" aria-hidden="true"></div></div>`
+    + `<div class="ap-tv-lower"><span class="ap-tv-show">${esc(t.show || 'The National')}</span><span class="ap-tv-hl">${esc(lead.headline || '')}</span></div><div class="ap-tv-scan" aria-hidden="true"></div></div>`
     + `<div class="ap-tv-knobs" aria-hidden="true"><i></i><i></i><span>${esc(t.network || '')}</span></div></div>`
     + (lead.text ? `<p class="ap-tv-script"><b>${esc(t.anchor ? t.anchor.name : '')}:</b> ${esc(lead.text)}</p>` : '')
     + ((t.items || []).length ? `<ol class="ap-tv-items">${t.items.map((it) => `<li>${it.who ? face(it.who, { size: 'xs' }) : ''}<div><b>${esc(it.headline)}</b>${it.text ? `<span>${esc(it.text)}</span>` : ''}</div></li>`).join('')}</ol>` : '')

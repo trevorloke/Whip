@@ -27,18 +27,18 @@ export const CAST = {
   chretien: W('npc_jean_chretien', 'Jean Chrétien', 'LIB', 'Liberal MP', { born: 1934 }),
   diefenbaker: W('npc_john_diefenbaker', 'John Diefenbaker', 'PC', 'MP for Prince Albert', { born: 1895 }),
   // fictional press and back rooms (data/npcs-fictional.json)
-  fennimore: W('fic_murray_fennimore', 'Murray Fennimore', null, 'The National Ledger', { born: 1926 }),
-  vachon: W('fic_claudette_vachon', 'Claudette Vachon', null, 'La Boussole', { gender: 'f', born: 1944 }),
-  thibodeau: W('fic_gilles_thibodeau', 'Gilles Thibodeau', null, 'Le Tapageur', { born: 1941 }),
-  tolliver: W('fic_bev_tolliver', 'Bev Tolliver', null, 'DBC · The Nightly', { gender: 'f', born: 1947 }),
-  rennick: W('fic_gordon_rennick', 'Gordon Rennick', null, 'Anchor, The Nightly', { born: 1929 }),
-  garneau: W('fic_phil_garneau', 'Phil Garneau', null, 'Gallery Gossip, The Capital Journal', { born: 1931 }),
-  banfield: W('fic_rusty_banfield', 'Rusty Banfield', null, 'Columnist, The Courier', { born: 1935 }),
-  kostecki: W('fic_anne_marie_kostecki', 'Anne-Marie Kostecki', null, 'The Courier', { gender: 'f', born: 1950 }),
+  fennimore: W('fic_murray_fennimore', 'Murray Fennimore', null, 'The Globe and Mail', { born: 1926 }),
+  vachon: W('fic_claudette_vachon', 'Claudette Vachon', null, 'Le Devoir', { gender: 'f', born: 1944 }),
+  thibodeau: W('fic_gilles_thibodeau', 'Gilles Thibodeau', null, 'Le Journal de Montréal', { born: 1941 }),
+  tolliver: W('fic_bev_tolliver', 'Bev Tolliver', null, 'CBC · The National', { gender: 'f', born: 1947 }),
+  rennick: W('fic_gordon_rennick', 'Gordon Rennick', null, 'Anchor, The National', { born: 1929 }),
+  garneau: W('fic_phil_garneau', 'Phil Garneau', null, 'Gallery Gossip, The Ottawa Journal', { born: 1931 }),
+  banfield: W('fic_rusty_banfield', 'Rusty Banfield', null, 'Columnist, Toronto Sun', { born: 1935 }),
+  kostecki: W('fic_anne_marie_kostecki', 'Anne-Marie Kostecki', null, 'Toronto Sun', { gender: 'f', born: 1950 }),
   whip: W('fic_ontario_deputy_whip', 'Harold Breen', 'PC', 'Deputy whip (Ontario)', { born: 1930 }),
   whitcombe: W('fic_nora_whitcombe', 'Nora Whitcombe', null, 'PMO, issues desk', { gender: 'f', born: 1949 }),
   halloran: W('fic_bryce_halloran', 'Bryce Halloran', null, 'Government relations', { born: 1940 }),
-  host: W('gen_0412', 'Dale McKinnon', null, 'Host, Open Line · CKOT 1150', { born: 1937 }),
+  host: W('gen_0412', 'Dale McKinnon', null, 'Host, Morning open line', { born: 1937 }),
   constituent: W('gen_0907', 'Edna Pilkey', null, 'Constituent, Lakefield', { gender: 'f', born: 1921 }),
 };
 const C = CAST;
@@ -48,19 +48,19 @@ CAST.whip.regard = { label: 'Warm', range: null, band5: 3 };
 CAST.fennimore.regard = { label: 'Neutral', range: null, band5: 2 };
 
 export const OUTLETS = {
-  ledger: { id: 'O-ledger', name: 'The National Ledger', kind: 'broadsheet', mastheadStyle: 'broadsheet_classic', lang: 'en', motto: 'Without fear, without favour', city: 'Toronto' },
-  capjournal: { id: 'O-capjournal', name: 'The Capital Journal', kind: 'broadsheet', mastheadStyle: 'broadsheet_modern', lang: 'en', motto: "Ottawa's newspaper since 1885", city: 'Ottawa' },
-  courier: { id: 'O-courier', name: 'The Courier', kind: 'tabloid', mastheadStyle: 'tabloid', lang: 'en', motto: '', city: 'Toronto' },
-  boussole: { id: 'O-reveil', name: 'La Boussole', kind: 'broadsheet', mastheadStyle: 'french_daily', lang: 'fr', motto: 'Le Nord, toujours', city: 'Montréal' },
-  chinook: { id: 'O-chinook', name: 'The Chinook Dispatch', kind: 'broadsheet', mastheadStyle: 'broadsheet_modern', lang: 'en', motto: 'The West wants in', city: 'Calgary' },
-  beacon: { id: 'O-beacon', name: 'The Harbour Beacon', kind: 'broadsheet', mastheadStyle: 'broadsheet_classic', lang: 'en', motto: 'A light on the Maritimes', city: 'Halifax' },
+  ledger: { id: 'O-ledger', name: 'The Globe and Mail', kind: 'broadsheet', mastheadStyle: 'broadsheet_classic', lang: 'en', motto: 'Without fear, without favour', city: 'Toronto' },
+  capjournal: { id: 'O-capjournal', name: 'The Ottawa Journal', kind: 'broadsheet', mastheadStyle: 'broadsheet_modern', lang: 'en', motto: "Ottawa's newspaper since 1885", city: 'Ottawa' },
+  courier: { id: 'O-courier', name: 'Toronto Sun', kind: 'tabloid', mastheadStyle: 'tabloid', lang: 'en', motto: '', city: 'Toronto' },
+  boussole: { id: 'O-reveil', name: 'Le Devoir', kind: 'broadsheet', mastheadStyle: 'french_daily', lang: 'fr', motto: 'Le Nord, toujours', city: 'Montréal' },
+  chinook: { id: 'O-chinook', name: 'Calgary Herald', kind: 'broadsheet', mastheadStyle: 'broadsheet_modern', lang: 'en', motto: 'The West wants in', city: 'Calgary' },
+  beacon: { id: 'O-beacon', name: 'The Chronicle-Herald', kind: 'broadsheet', mastheadStyle: 'broadsheet_classic', lang: 'en', motto: 'A light on the Maritimes', city: 'Halifax' },
   weekly: { id: 'O-kawartha', name: 'The Kawartha Examiner', kind: 'weekly', mastheadStyle: 'weekly_local', lang: 'en', motto: 'Serving Peterborough County', city: 'Peterborough' },
   hebdo: { id: 'O-hebdo', name: "L'Écho de la Beauce", kind: 'weekly', mastheadStyle: 'hebdo_local', lang: 'fr', motto: 'Hebdo régional', city: 'Saint-Georges' },
-  wire: { id: 'O-cws', name: 'Canadian Wire Service', kind: 'wire', mastheadStyle: 'wire_telex', lang: 'en', motto: '', city: 'Ottawa' },
-  monthly: { id: 'O-monthly', name: 'The Dominion Monthly', kind: 'magazine', mastheadStyle: 'monthly_magazine', lang: 'en', motto: 'Affairs of the nation', city: 'Toronto' },
-  shopfloor: { id: 'O-labourvoice', name: 'The Shop Floor', kind: 'union', mastheadStyle: 'union_weekly', lang: 'en', motto: 'An injury to one is an injury to all', city: 'Hamilton' },
-  tv: { id: 'O-nightly', name: 'DBC Television', kind: 'tv', mastheadStyle: 'tv_bulletin', lang: 'en', motto: 'The Nightly', city: 'Toronto' },
-  radio: { id: 'O-ckot', name: 'CKOT 1150', kind: 'radio', mastheadStyle: 'radio_open_line', lang: 'en', motto: 'Open Line', city: 'Peterborough' },
+  wire: { id: 'O-cws', name: 'The Canadian Press', kind: 'wire', mastheadStyle: 'wire_telex', lang: 'en', motto: '', city: 'Ottawa' },
+  monthly: { id: 'O-monthly', name: "Maclean's", kind: 'magazine', mastheadStyle: 'monthly_magazine', lang: 'en', motto: 'Affairs of the nation', city: 'Toronto' },
+  shopfloor: { id: 'O-labourvoice', name: 'The union weekly', kind: 'union', mastheadStyle: 'union_weekly', lang: 'en', motto: 'An injury to one is an injury to all', city: 'Hamilton' },
+  tv: { id: 'O-nightly', name: 'CBC Television', kind: 'tv', mastheadStyle: 'tv_bulletin', lang: 'en', motto: 'The National', city: 'Toronto' },
+  radio: { id: 'O-ckot', name: 'Peterborough AM radio', kind: 'radio', mastheadStyle: 'radio_open_line', lang: 'en', motto: 'Morning open line', city: 'Peterborough' },
 };
 
 export const POLL = {
@@ -74,14 +74,14 @@ export const POLL = {
     { date: '1979-12-08', PC: 28, LIB: 47, NDP: 20, OTH: 5, band: { PC: [25, 31], LIB: [44, 50], NDP: [18, 23] } },
   ],
   polls: [
-    { pollster: 'Gallup Canada', date: 'Dec. 1', client: 'The National Ledger', n: 1046, method: 'in-person', PC: 28, LIB: 47, NDP: 20, OTH: 5 },
-    { pollster: 'CROP', date: 'Nov. 24', client: 'La Boussole', n: 1002, method: 'telephone', PC: 25, LIB: 50, NDP: 18, OTH: 7 },
+    { pollster: 'Gallup Canada', date: 'Dec. 1', client: 'The Globe and Mail', n: 1046, method: 'in-person', PC: 28, LIB: 47, NDP: 20, OTH: 5 },
+    { pollster: 'CROP', date: 'Nov. 24', client: 'Le Devoir', n: 1002, method: 'telephone', PC: 25, LIB: 50, NDP: 18, OTH: 7 },
     { pollster: 'Decima Research', date: 'Nov. 20', client: 'PC caucus (internal)', n: 1500, internal: true, PC: 31, LIB: 44, NDP: 20, OTH: 5 },
   ],
   footnote: ['Simulated polls. House effects and ratings are game inventions, not claims about the real firms.'],
 };
 
-export const CARTOON = { sceneId: 'tightrope', cast: [{ who: C.crosbie, label: 'BUDGET' }], props: { rope: 'MINORITY', pole: '18¢' }, labels: { rope: 'THE MINORITY' }, caption: '"Short-term pain, long-term gain — assuming there IS a long term."', outletName: 'The National Ledger', signature: 'by "Kip"' };
+export const CARTOON = { sceneId: 'tightrope', cast: [{ who: C.crosbie, label: 'BUDGET' }], props: { rope: 'MINORITY', pole: '18¢' }, labels: { rope: 'THE MINORITY' }, caption: '"Short-term pain, long-term gain — assuming there IS a long term."', outletName: 'The Globe and Mail', signature: 'by "Kip"' };
 
 const LEAD_BODY = [
   'Finance Minister John Crosbie last night asked Canadians to swallow an 18-cent-a-gallon increase in the federal excise tax on gasoline, the centrepiece of a budget he called "short-term pain for long-term gain."',
@@ -99,7 +99,7 @@ export const FRONT = {
     { headline: 'Lakefield arena fund short $40,000', body: ['Organizers say the new roof will wait until spring.'], byline: null, photo: null, tag: 'riding' },
   ],
   poll: POLL, cartoon: CARTOON,
-  columns: [{ voice: C.banfield, outletName: 'The Courier', text: 'A government that taxes gasoline in December has either great courage or no calendar.' }],
+  columns: [{ voice: C.banfield, outletName: 'Toronto Sun', text: 'A government that taxes gasoline in December has either great courage or no calendar.' }],
   letters: [{ from: 'R. Hughes, Lindsay', text: 'Mr. Clark promised lower taxes. I heat my house with oil. Explain the difference to my furnace.' }],
   inside: [{ label: 'The budget in full', page: 'A6' }, { label: 'Editorial', page: 'A8' }, { label: 'Sports', page: 'C1' }],
   watermark: 'AllPol: alternate-history fiction',
@@ -148,10 +148,10 @@ export const FEED = {
   week: 28,
   ticker: [{ text: 'BUDGET: 18¢ gas tax at midnight' }, { text: 'Roy: Créditistes will "read every page"', urgent: false }, { text: 'Gallup: Liberals 47, PC 28, NDP 20' }, { text: 'Vote on NDP subamendment Thursday', urgent: true }, { text: 'Leafs fall 5-4 to Montreal' }],
   pages: [FRONT, FRONT_FR, FRONT_TABLOID, FRONT_WEEKLY],
-  tv: { show: 'The Nightly', network: 'DBC', anchor: C.rennick, lead: { headline: 'Budget night in Ottawa', text: 'Good evening. Finance Minister John Crosbie tonight asked Canadians to pay eighteen cents more for every gallon of gasoline.', who: C.crosbie }, items: [{ headline: 'Opposition counts heads', text: 'Liberals and New Democrats huddle.', who: C.trudeau }, { headline: 'At the pumps', text: 'Lines in Toronto before midnight.', who: C.tolliver }] },
-  radio: { show: 'Open Line', station: 'CKOT 1150', freq: 1150, host: C.host, topic: 'Is 18 cents too much?', callers: [{ from: 'Ernie, Lakefield', text: 'I drive forty miles a day to the plant. Who in Ottawa thought of that?' }, { from: 'Marg, Norwood', text: 'Somebody has to pay for the oil. I just wish it wasn\'t me.' }, { from: 'Ken, downtown', text: 'Where does our MP stand? That\'s all I want to know.' }] },
+  tv: { show: 'The National', network: 'CBC Television', anchor: C.rennick, lead: { headline: 'Budget night in Ottawa', text: 'Good evening. Finance Minister John Crosbie tonight asked Canadians to pay eighteen cents more for every gallon of gasoline.', who: C.crosbie }, items: [{ headline: 'Opposition counts heads', text: 'Liberals and New Democrats huddle.', who: C.trudeau }, { headline: 'At the pumps', text: 'Lines in Toronto before midnight.', who: C.tolliver }] },
+  radio: { show: 'Morning open line', station: 'Peterborough AM radio', freq: 1150, host: C.host, topic: 'Is 18 cents too much?', callers: [{ from: 'Ernie, Lakefield', text: 'I drive forty miles a day to the plant. Who in Ottawa thought of that?' }, { from: 'Marg, Norwood', text: 'Somebody has to pay for the oil. I just wish it wasn\'t me.' }, { from: 'Ken, downtown', text: 'Where does our MP stand? That\'s all I want to know.' }] },
   cartoon: CARTOON,
-  gossip: { columnist: C.garneau, title: 'Gallery Gossip', outletName: 'The Capital Journal', items: [{ id: 'g1', text: 'Which Ontario Tory was seen leaving the whip\'s office looking like he had swallowed a gallon of the stuff himself?', status: 'rumour' }, { id: 'g2', text: 'The Créditistes held their caucus in a hotel room with the curtains drawn.', status: 'confirmed' }, { id: 'g3', text: 'No, the Prime Minister has not cancelled his Christmas plans.', status: 'denied' }] },
+  gossip: { columnist: C.garneau, title: 'Gallery Gossip', outletName: 'The Ottawa Journal', items: [{ id: 'g1', text: 'Which Ontario Tory was seen leaving the whip\'s office looking like he had swallowed a gallon of the stuff himself?', status: 'rumour' }, { id: 'g2', text: 'The Créditistes held their caucus in a hotel room with the curtains drawn.', status: 'confirmed' }, { id: 'g3', text: 'No, the Prime Minister has not cancelled his Christmas plans.', status: 'denied' }] },
   hansard: [
     { date: '1979-12-12', speaker: C.trudeau, riding: 'Mount Royal', lang: 'en', kind: 'qp', text: 'Mr. Speaker, will the Prime Minister tell the House why he promised Canadians lower taxes and is now giving them the largest tax increase on energy in our history? [fixture placeholder]', translation: false, interjections: ['Some hon. Members: Hear, hear!'] },
     { date: '1979-12-12', speaker: C.clark, riding: 'Yellowhead', lang: 'en', kind: 'qp', text: 'Mr. Speaker, the government is asking Canadians to face the energy realities that the previous government ignored for eleven years. [fixture placeholder]', translation: false, interjections: ['Some hon. Members: Oh, oh!'] },
@@ -271,7 +271,7 @@ export const COMPOSER = { id: 'c1', newThread: false, kinds: [{ id: 'speech', la
 export const ACTIVITY = [
   { who: C.rae, text: 'replied in', threadId: 't-budget', threadTitle: 'Budget debate', at: '15:42' },
   { who: C.whip, text: 'posted a whip notice in', threadId: 't-whip', threadTitle: "The Whip's office", at: '10:41' },
-  { who: C.fennimore, text: 'filed for The National Ledger', threadId: 't-ledger', threadTitle: "Crosbie's gas tax", at: '06:00' },
+  { who: C.fennimore, text: 'filed for The Globe and Mail', threadId: 't-ledger', threadTitle: "Crosbie's gas tax", at: '06:00' },
 ];
 export const NOTES = [
   { kind: 'whip', text: 'Three-line whip: Thursday 20:00', ref: 'thread/t-whip', unread: true },

@@ -14,7 +14,8 @@ export function liveIssues(week = st()?.week || 1) {
 export function partyLine(issue, party) {
   return issue?.partyLines?.[party] || W()?.lexicon?.partyLines?.[party]?.[issue?.id] || null;
 }
-export const firstSentence = (t) => String(t || '').split(/(?<=[.!?])\s+/)[0];
+// split after . ! ? but never after a title or initial ("Mr.", "Mrs.", "Dr.", "St.", "U.S.", "J.")
+export const firstSentence = (t) => String(t || '').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt|Sen|U\.S|[A-Z])\.)(?<=[.!?])\s+/)[0];
 
 // ------------------------------------------------------------------------------------------------ people pools
 export function mpsOf(party, { exclude = [] } = {}) {

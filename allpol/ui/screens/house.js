@@ -29,12 +29,16 @@ function hub() {
 }
 
 // ------------------------------------------------------------------------------------------------ the chamber
+/** Phones get the chamber stood on end (Speaker at the top), desktops the landscape plan. */
+export const chamberOrientation = () => { try { return globalThis.matchMedia?.('(max-width: 640px)').matches ? 'portrait' : 'landscape'; } catch { return 'landscape'; } };
+const chamberOpts = (extra = {}) => ({ highlight: st().player.id, orientation: chamberOrientation(), ...extra });
 function chamberArt() {
-  try { return art.chamber(g().view('chamber'), { highlight: st().player.id, title: 'The House of Commons, 1979' }); } catch { return ''; }
+  // the hub shows the seats only: no Clerk's count reading 0–0 when no division is being taken
+  try { return art.chamber({ ...g().view('chamber'), division: null }, chamberOpts({ title: 'The House of Commons, 1979' })); } catch { return ''; }
 }
 function chamberPage() {
   const c = g().view('chamber');
-  return `<section class="ui-chamber"><header class="ui-pagehead"><h1>The chamber</h1><p>The government on the Speaker's right, the opposition facing. Your seat is marked.${c.division ? ` The last division: ${esc(c.division.motion || '')}.` : ''}</p></header><div class="ui-chamber-svg" data-chamber>${art.chamber(c, { highlight: st().player.id, title: 'The House of Commons, 1979' })}</div>${c.division ? '<button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Replay the last division</button>' : ''}<p class="ui-dim">The exact 1979 seating chart is a plausible layout, not a verified one.</p></section>`;
+  return `<section class="ui-chamber"><header class="ui-pagehead"><h1>The chamber</h1><p>A Westminster chamber: the Speaker in the Chair, the government on the Speaker's right, the opposition facing across the aisle and the Table. Your seat is marked.${c.division && (c.division.title || c.division.motion) ? ` The last division: ${esc(c.division.title || c.division.motion)}.` : ''}</p></header><div class="ui-chamber-svg" data-chamber>${art.chamber(c, chamberOpts({ title: 'The House of Commons, 1979', showStanding: !!c.division }))}</div>${c.division ? '<button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Replay the last division</button>' : ''}<p class="ui-dim">The exact 1979 seating chart is a plausible layout, not a verified one.</p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ vote night
@@ -49,7 +53,7 @@ function voteNight(id) {
     const carried = v.result.yeas > v.result.nays;
     const fell = v.confidence && v.result.survived === false;
     return `<section class="ui-votenight is-done"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
-    <div class="ui-chamber-svg" data-chamber data-vote="${esc(v.id)}">${v.chamber ? art.chamber(v.chamber, { highlight: s.player.id }) : ''}</div>
+    <div class="ui-chamber-svg" data-chamber data-vote="${esc(v.id)}">${v.chamber ? art.chamber(v.chamber, chamberOpts()) : ''}</div>
     <div class="ui-tally"><div><span>Yeas</span><b data-count-up="${v.result.yeas}">${v.result.yeas}</b></div><div><span>Nays</span><b data-count-up="${v.result.nays}">${v.result.nays}</b></div><div class="ui-tally-stamp" data-stamp>${art.stamp(carried ? 'CARRIED' : 'NEGATIVED', { tone: carried ? '#2f8a4c' : '#cf2a2f', size: 150 })}</div></div>
     ${fell ? `<p class="ui-fell">${art.stamp('GOVERNMENT DEFEATED', { tone: '#cf2a2f', size: 200 })} The government has lost the confidence of the House.</p>` : ''}
     <p>You voted <b>${esc(v.playerVote || 'with the line')}</b>. The whip's line was ${esc(lineWord)}.</p>
@@ -57,6 +61,7 @@ function voteNight(id) {
   }
   return `<section class="ui-votenight${v.confidence ? ' is-confidence' : ''}"><p class="ui-kicker"><a href="#house">The House</a> · ${v.confidence ? 'A confidence vote' : 'A recorded division'} · ${esc(weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
   ${v.stakes ? `<p class="ui-stakes">${esc(v.stakes)}</p>` : ''}
+  <div class="ui-chamber-svg ui-chamber-svg--vote">${(() => { try { return art.chamber({ ...(v.chamber || g().view('chamber')), division: null }, chamberOpts({ title: 'Where the members will rise' })); } catch { return ''; } })()}</div>
   <div class="ui-vote-grid"><div class="ui-panel">${art.envelope({ kind: 'whip', lines: v.confidence ? 3 : 1, text: `${v.confidence ? 'THREE-LINE WHIP. ' : ''}Members will vote ${lineWord.toUpperCase()} on: ${v.motion}.`, time: weekOfLabel(v.week) })}${v.whip.hours ? `<p class="ui-dim">Your whip duty this sitting: ${v.whip.hours} h.</p>` : ''}</div>
   <div class="ui-panel"><h2>The arithmetic</h2><p>${esc(v.tally?.text || '')}</p>${art.heckleMeter(Math.min(100, Math.max(0, 50 + (v.tally?.dealScore || 0) / 2)), { label: 'How close' })}
   <h3>The Créditistes (${socred.length})</h3>${art.faceStack(socred, { size: 'sm', max: 6 })}<p class="ui-dim">A deal with Social Credit looks <b>${esc(v.socred?.scoreBand || 'unlikely')}</b>.${(v.socred?.terms || []).length ? ` Terms: ${esc(v.socred.terms.join('; '))}.` : ''}</p><p><a href="#person/${esc(W().partyLeaders?.SC || '')}">Talk to ${esc(who(W().partyLeaders?.SC)?.name || 'their leader')} ›</a></p></div></div>

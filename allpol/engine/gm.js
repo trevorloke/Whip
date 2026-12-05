@@ -7,6 +7,8 @@ import { toBody } from './gmreq.js';
 import { makeRng, hashSeed } from './rng.js';
 import { anachronisms } from './lint.js';
 import { words, wordCount, truncWords, fill, clamp } from './util.js';
+import { leadPlan, weekStories } from './press.js';
+import { weekStart } from './time.js';
 
 // ------------------------------------------------------------------------------------------------ MockGM
 const pick = (rng, arr) => arr[Math.floor(rng.next() * arr.length)];
@@ -93,18 +95,23 @@ function worldResult(payload, world) {
   const anchors = ctx.anchorsDue || [];
   const leadTitle = anchors.find((a) => a.outcome)?.title;
   const headlines = [];
-  for (const o of ctx.outlets || []) {
-    if (o.kind === 'weekly') continue;
+  // each outlet its own lead and its own words (press.js leadPlan; the same plan assembleFeed uses)
+  const week = (ctx.weeks || [1])[0] || 1;
+  const national = (ctx.outlets || []).filter((o) => o.kind !== 'weekly');
+  const plan = world ? leadPlan(world, { week, outlets: national, stories: weekStories(world, { week, date: weekStart(week), anchors: anchors.filter((a) => !/^(did not happen|preconditions not met)$/.test(a.outcome || '')).map((a) => ({ ...a, fired: true })) }) }) : {};
+  for (const o of national) {
     const fb = (T.frontPageFallbacks || ['Ottawa watches and waits']);
-    headlines.push({ outlet_id: o.outlet_id, text: truncWords(leadTitle || pick(rng, fb), 12), topic: anchors[0]?.id ? 'anchor' : 'politics' });
+    const pl = plan[o.outlet_id];
+    headlines.push({ outlet_id: o.outlet_id, text: truncWords(pl?.headline || leadTitle || pick(rng, fb), 12), topic: pl?.topic || (anchors[0]?.id ? 'anchor' : 'politics') });
   }
   const weekly = (ctx.outlets || []).find((o) => o.kind === 'weekly');
-  if (weekly) headlines.push({ outlet_id: weekly.outlet_id, text: ctx.playerStory?.picked_up ? truncWords(ctx.playerStory.headline_hint, 12) : 'Member reports to the riding', topic: 'riding' });
+  if (weekly) headlines.push({ outlet_id: weekly.outlet_id, text: ctx.playerStory?.picked_up ? truncWords(ctx.playerStory.headline_hint, 12) : ridingLead(T, week), topic: 'riding' });
   if (ctx.playerStory?.picked_up && ctx.playerStory.outlet_id && !headlines.some((h) => h.outlet_id === ctx.playerStory.outlet_id)) headlines.push({ outlet_id: ctx.playerStory.outlet_id, text: truncWords(ctx.playerStory.headline_hint, 12), topic: 'player' });
   const [hlo, hhi] = LIMITS.world_turn.headlines;
   while (headlines.length < hlo && (ctx.outlets || []).length) headlines.push({ outlet_id: ctx.outlets[headlines.length % ctx.outlets.length].outlet_id, text: pick(rng, T.frontPageFallbacks || ['Ottawa watches']), topic: 'politics' });
   headlines.length = Math.min(headlines.length, hhi);
   const town = String(ctx.doorstepHint || '').split(':')[0] || 'the riding';
+  const doorProse = doorstepProse(ctx.doorstepHint);
   return {
     events, headlines,
     npc_moves: (ctx.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: truncWords(m.note || m.action, 40) })),
@@ -113,10 +120,28 @@ function worldResult(payload, world) {
     anchor_narration: anchors.map((a) => ({ anchor_id: a.id, text: truncWords(`${a.title}. ${a.outcome || ''}`, 120) })),
     world_desk: pick(rng, T.worldDesk || ['Elsewhere this week, the world went on.']),
     commentary: (ctx.commentaryVoices || []).map((v) => ({ voice_id: v.voice_id, kind: v.kind, text: v.kind === 'callin' ? fill(pick(rng, T.callers || ['Caller from {town}: Ottawa should listen.']), { town }) : v.kind === 'cartoon' ? (ctx.cartoon?.caption || 'Ottawa, this week.') : v.kind === 'letter' ? 'Sir: our member should spend less time in Ottawa and more at home.' : truncWords(`${v.outlet}: the government counts heads and hopes.`, 60) })),
-    doorstep: truncWords(ctx.doorstepHint || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
+    doorstep: truncWords(doorProse || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
     week_summary: truncWords(`Week ${(ctx.weeks || []).join('–')}: ${leadTitle || 'a working week in Ottawa and the riding'}.`, 150),
     canon_updates: [], new_npcs: [],
   };
+}
+/** The riding paper's lead in desk mode: CONTENT's weekly leads, in season, rotated by week. */
+function ridingLead(T, week) {
+  const month = Number(String(weekStart(week)).slice(5, 7)) || 6;
+  const leads = (T.riding?.weeklyLeads || []).filter((h) => !h.includes('{') && (!/fall fair/i.test(h) || (month >= 8 && month <= 10)));
+  const extra = ['Member back from Ottawa, office swamped', 'Riding office hears from the town', 'MP makes the rounds at home'];
+  const all = [...leads, ...extra];
+  return all[(week * 5) % all.length];
+}
+/** "Town: A (+1.2); B (+0.4)" (the code's doorstep facts) as a sentence a paper would print. */
+function doorstepProse(hint) {
+  const m = String(hint || '').match(/^([^:]+):\s*(.+)$/);
+  if (!m) return null;
+  const parts = m[2].split(';').map((x) => x.trim()).filter(Boolean);
+  const items = parts.map((x) => x.replace(/\s*\([^)]*\)\s*$/, '').replace(/:\s*\w+$/, '').trim().toLowerCase()).filter(Boolean);
+  if (!items.length) return null;
+  const up = parts.some((x) => /\(\+/.test(x)), down = parts.every((x) => /\(-|\(−/.test(x));
+  return `Around ${m[1].trim()} this week, the talk was of the member's ${items.join(' and ')}. ${down ? 'Not everyone was pleased.' : up ? 'The riding noticed.' : 'A steady week.'}`;
 }
 function compactResult(payload) {
   const t = payload.ctx?.thread || {};

@@ -281,7 +281,7 @@ function buildNpcs(W, files) {
   if (!W.partyLeaders.PC) W.partyLeaders.PC = 'npc_joe_clark';
   // Tier S defaults (DESIGN §11.2 spotlight for a PC player). npcs-core.json overrides everything below.
   const S = ['npc_joe_clark', 'npc_john_crosbie', 'npc_walter_baker', 'npc_flora_macdonald', 'npc_sinclair_stevens', 'npc_erik_nielsen',
-    'npc_don_mazankowski', 'npc_ray_hnatyshyn', 'npc_fabien_roy', 'npc_pierre_trudeau', 'npc_ed_broadbent', 'npc_allan_j_maceachen'];
+    'npc_don_mazankowski', 'npc_ray_hnatyshyn', 'npc_fabien_roy', 'npc_pierre_trudeau', 'npc_ed_broadbent', 'npc_allan_maceachen'];
   if (W.houseOfficers.chiefGovernmentWhip) S.push(W.houseOfficers.chiefGovernmentWhip);
   for (const id of S) if (npcs[id]) npcs[id].tier = 'S';
   for (const n of Object.values(npcs)) if (n.party === 'SC' && n.ridingId) n.tier = n.tier === 'B' ? 'A' : n.tier;
@@ -379,6 +379,6 @@ function buildOutlets(W) {
   W.voices = arr(o.voices);
   W.pollster = o.pollster || { name: 'Canadian Opinion Research', conf: 'fictional' };
   W.tv = o.tv || W.outlets.find((x) => x.kind === 'tv') || null;
-  W.radioPattern = o.radioPattern || { callLetters: 'CK{L}{L}', show: 'Open Line', conf: 'fictional' };
+  W.radioPattern = o.radioPattern || { name: '{town} AM radio', show: 'the morning open-line show', showTitle: 'Morning open line', conf: 'generic' };
   W.localPatterns = o.localPatterns || { weekly: '{town} Examiner', hebdo: "L'Hebdo de {town}" };
 }
