@@ -1,76 +1,79 @@
 # AllPol: the game-master contract (client ⇄ server ⇄ model)
 
-Status: **v1, written in Stage 1 (architect).** Owner from Stage 2: ENGINE (`engine/gm.js`, `engine/gmreq.js`, `engine/validate.js`, `engine/gm-schemas.js`). CONTENT writes the prompts against it (`gm-prompts/`). The server effort (branch `allpol-api`) implements the endpoints. No `allpol/API.md` existed on that branch when this was written; **if one appears, it wins on transport details (URLs, auth, SSE framing), and this file is updated to match.** Payload and result shapes below are the game's side and should be kept.
+Status: **v1.1, revised in Stage 1 (architect) to match `allpol-api/allpol/API.md`** (branch `allpol-api`, commit 4ca2235). Owner from Stage 2: ENGINE (`engine/gm.js`, `engine/gmreq.js`, `engine/validate.js`, `engine/gm-schemas.js`). CONTENT writes the prompts against it (`gm-prompts/`). **API.md wins on transport** (URLs, auth, body wrapper, SSE events, error codes); this file owns the **payload and result shapes**, which the server adopts at merge (§10 lists the differences today).
 
-Sources: DESIGN.md §11A, §13 (split, kinds, schemas, scores to effects, fairness, injection, memory, cost), §14.1–14.6 (shape, endpoints, limits, request shape, saves, desk mode).
+Sources: DESIGN.md §11A, §13 (split, kinds, schemas, scores to effects, fairness, injection, memory, cost), §14.1–14.6; API.md.
 
 ## 1. The rule
 
-**Code owns every number. The GM returns judged scores and chosen fields; code validates them and turns them into effects.** The client never sends a prompt, a model name or a key. It sends `{kind, payload}`; the server assembles the prompt from `gm-prompts/`, calls Claude, validates with `engine/validate.js`, and returns the validated result. The client validates again (same module, same menus), so a forged or broken server reply cannot move a number outside its range.
+**Code owns every number. The GM returns judged scores and chosen fields; code validates them and turns them into effects.** The client never sends a prompt, a model name or a key. It sends game data; the server assembles the prompt from the bible and per-kind instructions, calls Claude, schema-checks the result and streams it back. The client validates again with `engine/validate.js` (same menus it sent), so a forged or broken reply cannot move a number outside its range.
 
-## 2. Where the prompts live (temporary)
+## 2. Where the prompts live (temporary) and their module shape
 
-The GM system prompt (the L0 "world bible") and per-kind instructions are ES modules in `allpol/gm-prompts/`. **They belong on the server** (§14.1: "the Worker owns the prompts"). They sit in the game folder only until the server branch is merged; then they move to the server's source tree and are deleted from `allpol/`. Rules until then:
-- `engine/*` and `ui/*` must **never import** `gm-prompts/` (a test enforces this). Only the server and `tests/content/` import it.
-- Because the folder is served statically, the prompts are publicly readable during development. That is accepted for now and must be fixed before any public launch (move or exclude from the Pages build).
-- Do not create `allpol/api/` in the static tree: `/allpol/api/*` is reserved for Pages Functions.
+The GM system prompt (the L0 "world bible") and per-kind instructions are ES modules in `allpol/gm-prompts/`, written by CONTENT. **They belong on the server** (§14.1: "the Worker owns the prompts"; API.md: `_lib/bible.js` and `_lib/kinds.js` are placeholders marked `REAL PROMPTS GO HERE`). At merge they move into the server tree and are deleted from `allpol/`. The exports are shaped so the move is a re-export:
 
-## 3. Transport
+```js
+// gm-prompts/index.js
+export const BIBLE_VERSION = 'allpol-bible@0.2.0';          // → server _lib/bible.js BIBLE_VERSION
+export const BIBLE_TEXT = '…';                              // → server _lib/bible.js BIBLE_TEXT (byte-stable, ≤ 28k tokens)
+export const KIND_INSTRUCTIONS = {                          // → server _lib/kinds.js KINDS[kind].instructions
+  judge: (d) => '…', qp_exchange: (d) => '…', npc_turn: (d) => '…', world_turn: (d) => '…', compact: (d) => '…',
+};
+export { OUTPUT_SCHEMAS, KIND_SETTINGS, SCHEMA_VERSION } from '../engine/gm-schemas.js';   // → server _lib/schemas.js
+```
+- `d` is the request body's `data` object. An instruction function may interpolate **only** closed-list values (`d.doc_kind`, `d.request.docKind` checked against `GAME_DOC_KINDS`, `d.request.stage` ∈ {question, supplementary}, integers). Never free text.
+- The server wraps client data in tags itself: `<campaign_record>`, `<recent_state>`, `<request_data>`, `<player_document source="player">` (escaped JSON). Instructions and the bible refer to those tag names.
+- `engine/*`, `ui/*` and `art/*` must **never import** `gm-prompts/` (test-enforced). Only `tests/content/` and, at merge, the server import it.
+- The folder is served statically, so the prompts are publicly readable during development. Accepted for now; fix before any public launch (move, or exclude from the Pages build).
+- Do not create `allpol/api/` in the static tree: `/allpol/api/*` is the Pages Functions namespace.
 
-Base URL: **`/allpol/api/v1`** (same origin; Cloudflare Pages Functions). The DESIGN's `/v1/...` Worker paths map one to one.
+## 3. Transport (from API.md)
+
+Base URL: **`/allpol/api/v1`** (same origin).
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| POST | `/allpol/api/v1/session` | `{deviceId}` | `{token, expiresAt, tier: "new"\|"established"}` |
-| GET | `/allpol/api/v1/quota` | — | `{tier, dailyCentsCap, dailyCentsLeft, requestsLeftHour, requestsLeftDay, week: {n, judgeLeft, qpLeft, exchangesLeft, worldLeft}}` |
-| POST | `/allpol/api/v1/gm/judge` | envelope, kind `judge` or `qp_exchange` | SSE, then result |
-| POST | `/allpol/api/v1/gm/npc` | envelope, kind `npc_turn` | SSE (`delta` on `reply`), then result |
-| POST | `/allpol/api/v1/gm/week` | envelope, kind `world_turn` | SSE (`progress`), then result |
-| POST | `/allpol/api/v1/gm/compact` | envelope, kind `compact` | JSON |
-| POST | `/allpol/api/v1/feedback` | `{requestId, note}` | `{ok}` (opt-in eval corpus) |
+| POST | `/session` | none; `Authorization: Bearer <old token>` to renew | `{token, player_id, renewed, tier: "new"\|"established", expires_at}` |
+| POST | `/gm/<kind>` | §3.1 | `200 text/event-stream`, §3.2 |
+| GET | `/budget` | — | `{tier, remaining_usd, remaining_cents, caps: {...}, global_available, requests: {...}, desk_mode}` → the Desk's **GM ink** |
+| GET | `/health` | — | `{ok, service, api_version, bible_version, configured}` (503 when unconfigured, e.g. previews) |
 
-Headers: `Authorization: Bearer <token>`, `Content-Type: application/json`, `Accept: text/event-stream` (or `application/json` for a non-streamed reply with the same final object).
+`<kind>` ∈ `judge`, `qp_exchange`, `npc_turn`, `world_turn`, `compact` in M1a (`narrate`, `bio_check` exist on the server, unused in M1a). The token is kept in `localStorage['allpol.token']` (try/catch; a missing token just means a new `/session`). There is no `/feedback` or `/quota` endpoint yet; the "this judgement was unfair" button stores the request id locally until one exists.
 
-### 3.1 Request envelope
+### 3.1 Request body
 
 ```json
-{
-  "v": 1,
-  "kind": "judge",
-  "requestId": "r_7f3c…",
-  "schema": "allpol-gm-schemas@1.0.0",
-  "bible": "allpol-bible@0.1.0",
-  "week": 20,
-  "date": "1979-10-15",
-  "hash": "sha256 hex of normalize(submission text) + kind + week; null for world_turn",
-  "lang": "en",
-  "dials": {"satire": "sharp", "corruption": "full", "adult": true, "onScreenDeath": false, "director": "front_page"},
-  "record": { "…L1 campaign record, §4.1" },
-  "recent": { "…L2 recent context, §4.2" },
-  "ctx":    { "…L3 kind-specific context, §5" }
-}
+{ "v": 1,
+  "data": {
+    "campaign_record": { "…L1, §4.1" },
+    "recent":          { "…L2, §4.2" },
+    "request":         { "meta": { "requestId": "r_7f3c…", "schema": "allpol-gm-schemas@1.1.0", "week": 20, "date": "1979-10-15",
+                                   "hash": "sha256(normalize(text)+kind+week) or null",
+                                   "dials": {"satire":"sharp","corruption":"full","adult":false,"onScreenDeath":false,"director":"front_page"} },
+                         "…kind-specific ctx, §5": "…" },
+    "submission": "the player's text for this call (judge, qp_exchange, npc_turn only)",
+    "doc_kind": "server closed list (judge only): DOC_KIND_TO_SERVER[request.docKind]",
+    "group": false,
+    "lang": "en"
+  } }
 ```
+- Only those `data` keys (API.md: `400 unknown_field` otherwise). Everything else rides inside `request`.
+- **Player text appears only in `submission`** (the document, the QP question or supplementary, the player's message) and in transcript lines inside `request` (thread `last`, compact transcripts). All of it is tag-stripped by the client (`engine/lint.js: stripTags`) and again by the server (`sanitizePlayerText`).
+- Submission limits (server): judge 8,000 characters, qp_exchange 1,500, npc_turn 2,000; ≥ 40% letters; no repeated-character or repeated-text spam (`422 submission_*`). The client runs the same pre-filters first (`LIMITS.submission`) and shows the aide's message instead of calling.
+- Body ≤ 64 KB. `world_turn` ctx is the big one: `gmreq.js` trims cards (short cards ≤ 40) to stay under 48 KB and tests assert it.
+- `request.meta.hash` keys the **client-side** result store (`state.aiResults`): an identical resubmission in the same week returns the stored result with no call (DESIGN §13.5 rule 7; the server-side 30-day store is future work).
 
-- `hash` keys the server's 30-day result store (§13.5 rule 7): an identical resubmission returns the stored result free.
-- Player text appears only in `ctx.submission.text`, `ctx.playerMessage` and transcript lines, each **tag-stripped by the client** (`engine/lint.js: stripTags`) and again by the server, and rendered by the prompt inside `<player_document>` as a JSON string (§13.6).
-- Total body ≤ 64 KB; `ctx.submission.text` ≤ 8,000 characters with ≥ 40% letters (`LIMITS.submission`).
+### 3.2 SSE stream (API.md)
 
-### 3.2 SSE stream
-
-```
-event: meta      data: {"requestId":"r_…","model":"claude-opus-5-5","cache":"hit|miss"}
-event: delta     data: {"field":"reply","text":"…next chunk…"}        (npc_turn: reply; qp_exchange: minister_reply)
-event: progress  data: {"line":"The night editor is reading the wire…"} (world_turn)
-: hb                                                                    (heartbeat comment every 15 s)
-event: result    data: {"ok":true,"result":{…validated…},"model":"…","fallbackModel":null,"bible":"…","usage":{"in":…,"out":…,"cacheRead":…},"costCents":7,"stored":false}
-event: error     data: {"ok":false,"code":"quota|rate|refusal|schema|max_tokens|upstream|bad_request|auth","message":"…","desk":true}
-```
-
-The client shows `delta` text live (in-world wait card, the minister's voice, the NPC's voice). If the final `result` fails client validation, the streamed text stays on screen as flavour with no mechanical effect (§13.2).
+Events, in order: `meta {request_id, kind, max_tokens, reserved_usd}` → `heartbeat {t}` every 15 s → `progress {phase: "thinking"|"writing"}` → optional `fallback {from, to}` → `delta {text}` (raw JSON text of the model's output, **live-text kinds only**: `qp_exchange`, `npc_turn`) → exactly one of `result` / `refusal` / `error` → `done {request_id, cost_usd, remaining_usd}`.
+- `result {request_id, kind, stop_reason, valid, errors?, output, served_by, fallback_used, usage}`. `valid:false` ⇒ treat as a refusal.
+- **Live text.** `delta` carries raw JSON, not the field. `gm.js` runs an incremental extractor that finds the string value of `KIND_SETTINGS[kind].liveField` (`minister_reply`, `reply`) wherever it occurs in the stream, unescapes it as it arrives and calls `onDelta(textSoFar)`. Schemas put that field first, so it starts streaming at once.
+- `refusal {category, discard_partial: true, desk_mode: true, hold_for_gm, message}` ⇒ discard shown delta text; judge/QP with `hold_for_gm` ⇒ offer "Hold for GM".
+- `error {error, desk_mode: true, …}`; `max_tokens` carries `refund_hours: true`.
 
 ### 3.3 Errors and desk mode
 
-Any of these switches that request to **desk mode** (`MockGM`, §14.6) and records why: network failure; `error` with `desk:true`; codes `quota`, `rate`, `refusal`, `schema` (after the server's own retry), `max_tokens`; a client validation failure twice in a row; no session. Judge refusals never fall back to another model (§13.2); they go to desk mode plus "Hold for GM". When the daily cap is hit the Desk's GM ink reads empty and play continues in desk mode.
+Any of these switches that request to **desk mode** (`MockGM`, §14.6) and records why in `gm.status().lastError`: network failure; HTTP `401` after one `/session` renewal; `403`, `404 not_found`, `429 *` (`budget_exhausted` empties the GM ink until `resets_at`), `503 not_configured`; SSE `refusal`, `error`, or `result.valid:false`; client validation failing twice in a row for the same request. Judge refusals never fall back to another model (§13.2); they go to desk mode plus "Hold for GM". The game never shows a wall: the week goes on at the desk.
 
 ## 4. Shared context blocks (built by `engine/gmreq.js`)
 
@@ -84,7 +87,7 @@ Any of these switches that request to **desk mode** (`MockGM`, §14.6) and recor
   "divergence": {"govt":0,"leaders.LIB":0},
   "canon": [{"id":"C12","fact":"≤30 words","week":9}],
   "chronicle": "≤400 words: quarterly/yearly roll-up",
-  "fictionalNpcs": [{"id":"npc_f_012","name":"Doreen Tasse","role":"constituency secretary"}]
+  "fictionalNpcs": [{"id":"gen_0012","name":"Doreen Tasse","role":"constituency secretary"}]
 }
 ```
 Numbers about the player (meters, regard) are **not** in `record`; code inserts fresh numbers per request in `ctx.facts` (§13.7).
@@ -113,12 +116,12 @@ Real people carry `real: true` and the guardrail string; the prompt adds the §1
 `ctx`:
 ```json
 {
-  "docKind": "press_release|caucus_speech|caucus_submission|so43|maiden_speech|debate_speech|pitch_letter|statement",
+  "docKind": "one of GAME_DOC_KINDS (engine/gm-schemas.js); data.doc_kind carries DOC_KIND_TO_SERVER[docKind]",
   "rubricColumn": "press|speech|qp|convention|news|memo",
   "weights": {"clarity":0.20,"message":0.20,"relevance":0.20,"persuasion":0.20,"audience_fit":0.15,"authenticity":0.05},
   "brief": {"title":"Press release","audience":"riding weeklies","issue":"boat-people sponsorship","wordBand":[150,400],"cap":450,
             "partyLine":"≤60 words: the party's position, used ONLY to score `message`","newsHook":"≤30 words or null"},
-  "submission": {"title":"≤120 chars","text":"…","lang":"en|fr"},
+  "submissionMeta": {"title":"≤120 chars","lang":"en|fr","words":312},   // the text itself is data.submission
   "factPackIds": ["F001","F017"],
   "reactionVoices": ["short NPC cards, ≤8"],
   "weekIssues": ["energy","embassy"]
@@ -128,18 +131,18 @@ Result: `JUDGE_SCHEMA` (engine/gm-schemas.js). The judge never sees stats or tra
 
 ### 5.2 `qp_exchange` — Question Period (two calls)
 
-Call 1 `ctx.stage = "question"`: judge ctx (rubricColumn `qp`, cap 90 words) plus `{minister: fullCard, file: "Energy", maidenQuestion: true|false}`. Result: `QP_SCHEMA`; `minister_reply` is streamed.
-Call 2 `ctx.stage = "supplementary"`: same plus `{previous: {question, minister_reply}}` and the supplementary as `submission`. Its `exchange_edge`, `speaker_intervention` and `clip_worthy` are the exchange's. Code: Q = 0.5·Q(question) + 0.5·Q(supplementary). Validation: `minister_npc_id` must equal `ctx.minister.id`.
+Call 1 `ctx.stage = "question"`: judge ctx (rubricColumn `qp`, cap 90 words) plus `{minister: fullCard, file: "Energy", maidenQuestion: true|false, heckleMood: "quiet|lively|rowdy"}`; the question is `data.submission`. Result: `QP_SCHEMA`; `minister_reply` is streamed.
+Call 2 `ctx.stage = "supplementary"`: same plus `{previous: {question, minister_reply}}`; the supplementary is `data.submission`. Code also derives the **heckle meter** (0–100, cosmetic) from `exchange_edge`, `speaker_intervention`, `clip_worthy` and `risk`. Its `exchange_edge`, `speaker_intervention` and `clip_worthy` are the exchange's. Code: Q = 0.5·Q(question) + 0.5·Q(supplementary). Validation: `minister_npc_id` must equal `ctx.minister.id`.
 
 ### 5.3 `npc_turn` — one exchange in a one-to-one thread
 
 `ctx`:
 ```json
 {
-  "thread": {"id":"t_0042","channel":"phone|note|meeting|letter","privacy":"private","topic":"≤12 words","summary":"≤80 words or null",
+  "thread": {"id":"t_0042","channel":"phone|note|meeting|dinner|letter|scrum","privacy":"private","topic":"≤12 words","summary":"≤80 words or null",
              "last": [{"who":"player|npc_id","text":"…"}]},
   "npc": "full card (§4.3)",
-  "playerMessage": "≤120 words (≤40 for a note), tag-stripped",
+  "playerMessageWords": 64,
   "menus": {
     "intents": ["no_change","warmer","cooler","wants_something","offers_deal","refuses","ends_meeting"],
     "deals": [{"id":"D-04","label":"Support you for regional caucus deputy chair","terms":"≤30 words"}],
@@ -148,7 +151,8 @@ Call 2 `ctx.stage = "supplementary"`: same plus `{previous: {question, minister_
   "exchangeNo": 3, "exchangeCap": 6
 }
 ```
-`menus.intents` is code-filtered: `will_leak` only for fictional NPCs with Leaker/Gossip; `warmer` only once per meeting (§13.3). Deals are pre-filtered to ones the NPC's utility already accepts; an `offers_deal` triggers code's acceptance roll. Result: `NPC_SCHEMA`; `reply` streamed; `perception` stored as what the NPC believes, never as fact (§11.3). Validation: `intent` ∈ `menus.intents`, `deal.menu_id` ∈ `menus.deals`, `asks.menu_id` ∈ `menus.asks`; reply ≤ 180 words (≤ 40 for a note); the real-person lint (§13.6) on `reply`.
+The player's message itself is `data.submission` (≤ 120 words, ≤ 40 for a note, tag-stripped). `menus.intents` is code-filtered: `will_leak` only for fictional NPCs with Leaker/Gossip; `warmer` only once per meeting (§13.3). Deals are pre-filtered to ones the NPC's utility already accepts; an `offers_deal` triggers code's acceptance roll. Result: `NPC_SCHEMA`; `reply` streamed; `perception` stored as what the NPC believes, never as fact (§11.3). Validation: `intent` ∈ `menus.intents`, `deal.menu_id` ∈ `menus.deals`, `asks.menu_id` ∈ `menus.asks`; reply ≤ 180 words (≤ 40 for a note); the real-person lint (§13.6) on `reply`.
+**Scrums** (M1a public channel) are one-to-one exchanges in a `scrum` thread: 2–3 Gallery reporters are present, code picks which one asks each round (round-robin by regard and beat), and each exchange is an ordinary `npc_turn` with that reporter's full card; `ctx.thread.present` lists the others for colour. Up to 3 exchanges; `will_leak` is never offered (it is all on the record). The mood picks the reporter's caricature expression in the UI.
 Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship in M1b.
 
 ### 5.4 `world_turn` — end of week (or a bundle of fast-forwarded weeks)
@@ -161,23 +165,29 @@ Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship 
   "candidates": [{"id":"EV-B14#3","template":"B14","title":"Plant layoffs at Outboard Marine","region":"ON","params":[{"key":"severity","allowed":["minor","major"]}],"summary":"≤40 words"}],
   "maxEvents": 2,
   "anchorsDue": [{"id":"H-1979-12-13","title":"The budget subamendment vote","outcome":"code-computed: defeated 139–133","facts":["…"]}],
-  "npcMoves": [{"npc_id":"npc_stevens","action":"policy_crusade","target":null,"note":"≤20 words"}],
+  "npcMoves": [{"npc_id":"npc_sinclair_stevens","action":"policy_crusade","target":null,"note":"≤20 words"}],
   "gossip": [{"gossip_id":"G-20-3","about":"npc_x|pc_0","angle":"≤25 words (truth flag NOT sent)"}],
-  "inboxSlots": [{"slot_id":"S-20-1","from_npc_id":"npc_f_whip_on","purpose":"≤20 words","reply_options":["R-call","R-ignore"]}],
-  "commentaryVoices": [{"voice_id":"V-ledger-ed","outlet":"The National Ledger","stance":"Bay Street broadsheet","kind":"column"}],
-  "outlets": ["O-ledger","O-reveil","O-local-ON-071"],
+  "inboxSlots": [{"slot_id":"S-20-1","from_npc_id":"fic_ontario_deputy_whip","purpose":"≤20 words","reply_options":["R-call","R-ignore"]}],
+  "commentaryVoices": [{"voice_id":"V-ledger-ed","outlet":"The National Ledger","stance":"Bay Street broadsheet","kind":"column"},
+                       {"voice_id":"V-openline-ON-071","outlet":"Open Line, the riding's AM station (fictional)","stance":"riding callers","kind":"callin"},
+                       {"voice_id":"V-cartoon-ledger","outlet":"The National Ledger","stance":"editorial cartoon","kind":"cartoon"}],
+  "cartoon": {"scene_id":"tightrope","cast":[{"npc_id":"npc_joe_clark","name":"Joe Clark","label":"the Government"}],"props":{"rope":"the budget"},"topic":"budget"},
+  "outlets": [{"outlet_id":"O-ledger","kind":"broadsheet"},{"outlet_id":"O-nightly","kind":"tv"},{"outlet_id":"O-local-ON-071","kind":"weekly"}],
+  "playerStory": {"picked_up": true, "outlet_id": "O-ledger", "headline_hint": "≤12 words from the judge's headline_if_picked_up", "quotable": "≤25 words"},
   "newNpcSlots": [{"slot_id":"N-20-1","role":"riding weekly reporter","constraints":"fictional; anglophone; Peterborough"}],
   "headlineBand": [5,8],
   "doorstepHint": "≤25 words of code facts for the one-line doorstep read"
 }
 ```
-Result: `WORLD_SCHEMA`. Code chooses NPC actions, gossip truth, inbox senders and anchor outcomes; the GM only picks events from `candidates` (at most `maxEvents`, params within `allowed`) and writes the words. Validation: every `candidate_id`, `npc_id`+`action`, `gossip_id`, `slot_id`, `anchor_id`, `voice_id`, `outlet_id` and `new_npcs.slot_id` must be in what was sent; counts and lengths per `LIMITS.world_turn`; `canon_updates` kept only if `source_event` names an event or anchor that happened this turn and the fact passes the imperative/meta lint. A missing item is filled from templates (`data/templates-text.json`).
+Result: `WORLD_SCHEMA`. News-feed rules: at least one headline per outlet listed; the `tv` outlet's headline is the bulletin's lead (rendered as The Nightly card); when `playerStory.picked_up` is true one headline must be about the player and may adapt `headline_hint`; commentary of kind `callin` is 1–3 phone-in callers in plain voices (≤ 60 words, "Caller from Lakefield: …"); kind `cartoon` is the **caption** for `ctx.cartoon` (code chose the scene and cast; ART draws it); real-person rules apply to every line, cartoons included (political metaphor only). Code chooses NPC actions, gossip truth, inbox senders and anchor outcomes; the GM only picks events from `candidates` (at most `maxEvents`, params within `allowed`) and writes the words. Validation: every `candidate_id`, `npc_id`+`action`, `gossip_id`, `slot_id`, `anchor_id`, `voice_id`, `outlet_id` and `new_npcs.slot_id` must be in what was sent; counts and lengths per `LIMITS.world_turn`; `canon_updates` kept only if `source_event` names an event or anchor that happened this turn and the fact passes the imperative/meta lint. A missing item is filled from templates (`data/templates-text.json`).
 
 ### 5.5 `compact` — thread summary (M1a use only)
 
 `ctx`: `{mode: "thread", thread: {id, channel, participants, transcript: [{who, text}]}}`. Result: `COMPACT_SCHEMA` with `chronicle` ≤ 80 words (the thread summary), `npc_impressions` for participants only, `dropped_note_ids` empty. Threads under 4 exchanges get a code template and no call (§11A.5).
 
 ## 6. The adapter (`engine/gm.js`)
+
+Transport details are §3; this section is the in-game interface. `RemoteGM` builds the §3.1 body from `gmreq.buildPayload()` (`{record, recent, ctx, submission}` → `{campaign_record, recent, request: {meta, ...ctx}, submission, doc_kind, group: false, lang}`), POSTs to `KIND_SETTINGS[kind].path`, parses SSE with a `ReadableStream` reader (no library), extracts live text (§3.2) and validates `result.output`.
 
 ```js
 export function createGM({ mode = 'auto', fetchImpl, baseUrl = '/allpol/api/v1', mockOptions } = {})
@@ -189,9 +199,9 @@ export function createGM({ mode = 'auto', fetchImpl, baseUrl = '/allpol/api/v1',
 //   setMode(mode), status() → { mode, online, ink: {centsLeft, cap} | null, lastError }
 // }
 ```
-- `RemoteGM`: fetch + SSE parse (`ReadableStream`, no library), heartbeat-tolerant, abortable; incremental extraction of the first string field (`reply` / `minister_reply`) for `onDelta`; final `validate(kind, result, payload)`; on any §3.3 trigger returns the `MockGM` answer with `desk: true`.
+- `RemoteGM`: session handling (`POST /session`, renew once on 401), `GET /budget` for the GM ink (cached 60 s), fetch + SSE parse (`ReadableStream`, no library), heartbeat-tolerant, abortable; incremental extraction of the first string field (`reply` / `minister_reply`) for `onDelta`; final `validate(kind, result, payload)`; on any §3.3 trigger returns the `MockGM` answer with `desk: true`.
 - `MockGM` (deterministic, offline): seeded by `hash`; the desk heuristic judge (length band, readability, keyword hits on `weekIssues`, riding name and `partyLine`, the anachronism list) returns a valid `JudgeResult` with `desk: true`, which code resolves at a fixed 0.5× that can never Flop or Backfire (§14.6); canned NPC lines from `data/canned-lines.json` by archetype, mood and intent; world turns from `data/templates-text.json`. Options for tests and sims: `{judgePolicy: (payload) => scoreVector | null, desk: false}` makes it return full (non-desk) results with those scores so personas can be simulated.
-- Mode switch at runtime (Settings, or `?gm=desk|remote|mock` in the URL). `auto` = remote if `/session` and `/quota` answer, else desk.
+- Mode switch at runtime (Settings, or `?gm=desk|remote|mock` in the URL). `auto` = remote if `GET /health` says `ok` and `/session` answers, else desk (re-checked every 5 minutes while in desk mode).
 - **Hold for GM:** the full envelope is snapshotted into `state.held[]` with the hours reserved; `gm.flushHeld()` judges held items when the ink returns, against the state they were written in (§14.6).
 
 ## 7. Validation (`engine/validate.js`)
@@ -205,3 +215,21 @@ From `KIND_SETTINGS` in `engine/gm-schemas.js`: effort pinned at `medium` at the
 ## 9. Change control
 
 Any change to a shape here: bump `SCHEMA_VERSION` in `engine/gm-schemas.js`, update this file and the fixtures (`tests/fixtures/gm/`), and tell the server effort. The server rejects an envelope whose `schema` major version it does not know.
+
+## 10. Alignment with the server branch (allpol-api @ 4ca2235), settled at merge
+
+The server's `_lib/schemas.js` says it is a placeholder "to be generated from the same source as engine/validate.js". **`engine/gm-schemas.js` is that source.** Differences today, all resolved in the game's favour at merge (the server imports `engine/gm-schemas.js` and `gm-prompts/`):
+
+| Item | Server today | Game (binding) |
+|---|---|---|
+| `QP_SCHEMA` order | `minister_npc_id` first | `minister_reply` first (it streams) |
+| `WORLD_SCHEMA.events[].params` | `{name, value}` | `{key, value}` |
+| `WORLD_SCHEMA` | no `gossip`, no `doorstep`, inbox without `slot_id` | `gossip[{gossip_id,text}]`, `doorstep`, inbox `slot_id` (code chose the senders) |
+| `COMMENTARY_KINDS` | column, mp_statement, letter, cartoon | + `callin` |
+| `NPC_SCHEMA.perception`, `deal.terms_text`, `factual_errors[].fact_pack_id` | non-null strings | nullable |
+| `risk` | 0–4 | 0–3 |
+| `DOC_KINDS` (closed `doc_kind` list) | 12 generic kinds | the client maps with `DOC_KIND_TO_SERVER`; at merge the server accepts `GAME_DOC_KINDS` |
+| Prompts | `_lib/bible.js`, `_lib/kinds.js` placeholders | `gm-prompts/index.js` (§2) |
+
+Until the merge a live server checks against its own placeholder schemas, so the client validator is **tolerant of the server shapes** above (maps `name`→`key`, fills a missing `gossip`/`doorstep` from templates, assigns a missing inbox `slot_id` by order, treats a 0–4 `risk` of 4 as 3). ENGINE tests both shapes with fixtures.
+

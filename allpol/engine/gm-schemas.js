@@ -15,7 +15,9 @@
 //
 // Owner after Stage 1: ENGINE. Any change bumps SCHEMA_VERSION and must be mirrored in GM-CONTRACT.md.
 
-export const SCHEMA_VERSION = 'allpol-gm-schemas@1.0.0';
+export const SCHEMA_VERSION = 'allpol-gm-schemas@1.1.0';
+// 1.1.0 (Stage 1 revision): commentary kind 'callin' (radio phone-in callers, for the news feed);
+//        KIND_SETTINGS.path follows allpol-api/API.md (POST /gm/<kind>); SERVER_DOC_KINDS + DOC_KIND_TO_SERVER.
 
 // ---------------------------------------------------------------- enums
 export const SCORE = { type: 'integer', enum: [0, 1, 2, 3, 4] };
@@ -29,7 +31,7 @@ export const NPC_INTENTS = ['no_change', 'warmer', 'cooler', 'wants_something', 
 export const MOODS = ['friendly', 'neutral', 'guarded', 'hostile'];
 export const EDGE = ['player', 'even', 'minister'];
 export const SPEAKER = ['none', 'order', 'withdraw'];
-export const COMMENTARY_KINDS = ['column', 'mp_statement', 'letter', 'cartoon'];
+export const COMMENTARY_KINDS = ['column', 'mp_statement', 'letter', 'cartoon', 'callin'];
 export const LANGS = ['en', 'fr'];
 
 const str = { type: 'string' };
@@ -153,10 +155,29 @@ export const LIMITS = {
 };
 
 // max_tokens per kind (§14.3) and effort per kind (§13.2), for the server.
+// path: the endpoint under /allpol/api/v1 (allpol-api/API.md: POST /gm/<kind>).
 export const KIND_SETTINGS = {
-  judge: { effort: 'medium', maxTokens: 6000, fallback: false, endpoint: 'judge' },
-  qp_exchange: { effort: 'medium', maxTokens: 6000, fallback: false, endpoint: 'judge' },
-  npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, endpoint: 'npc' },
-  world_turn: { effort: 'high', maxTokens: 24000, fallback: true, endpoint: 'week' },
-  compact: { effort: 'low', maxTokens: 4000, fallback: false, endpoint: 'compact' },
+  judge: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: null, path: 'gm/judge' },
+  qp_exchange: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: 'minister_reply', path: 'gm/qp_exchange' },
+  npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'reply', path: 'gm/npc_turn' },
+  world_turn: { effort: 'high', maxTokens: 24000, fallback: true, liveField: null, path: 'gm/world_turn' },
+  compact: { effort: 'low', maxTokens: 4000, fallback: false, liveField: null, path: 'gm/compact' },
+};
+
+// The server accepts `doc_kind` only from its closed list (allpol-api _lib/kinds.js DOC_KINDS).
+// The game's finer document kind travels in request.docKind; this maps it to the server's list.
+// At merge the server should adopt GAME_DOC_KINDS directly (GM-CONTRACT.md §10).
+export const SERVER_DOC_KINDS = [
+  'press_release', 'speech', 'caucus_remark', 'letter', 'op_ed', 'memo', 'news_story', 'column',
+  'convention_speech', 'eulogy', 'trial_defence', 'cabinet_memo',
+];
+export const GAME_DOC_KINDS = [
+  'press_release', 'caucus_speech', 'caucus_submission', 'so43', 'maiden_speech', 'debate_speech',
+  'qp_question', 'qp_supplementary', 'pitch_letter', 'statement', 'town_hall', 'op_ed', 'cabinet_memo',
+];
+export const DOC_KIND_TO_SERVER = {
+  press_release: 'press_release', caucus_speech: 'caucus_remark', caucus_submission: 'memo',
+  so43: 'speech', maiden_speech: 'speech', debate_speech: 'speech', qp_question: 'speech',
+  qp_supplementary: 'speech', pitch_letter: 'letter', statement: 'press_release', town_hall: 'speech',
+  op_ed: 'op_ed', cabinet_memo: 'cabinet_memo',
 };

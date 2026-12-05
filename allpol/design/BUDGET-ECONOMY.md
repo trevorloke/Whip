@@ -6,7 +6,11 @@
 
 **Inputs:** `data/economy-1979.json` (baseline numbers, every value tagged), `data/machinery-1979.json` (24 portfolios, about 140 units, PEMS envelopes), the research notes `research-economy.md` and `research-machinery.md` in the scratchpad.
 
-**Reference implementation:** `design/calibration/econ-sim.mjs` is a runnable prototype of the quarterly model and the fiscal block (`node econ-sim.mjs`, `node econ-sim.mjs --calibrate`). `design/calibration/counterfactuals.mjs` runs the five policy experiments quoted in §2.11. Every number in §2 comes from those files. They are design tools, not shipped code; `engine/econ.js` will port them.
+**Reference implementation:** `design/calibration/econ-sim.mjs` is a runnable prototype of the quarterly model and the fiscal block (`node econ-sim.mjs`, `node econ-sim.mjs --calibrate`). `design/calibration/counterfactuals.mjs` runs the five policy experiments quoted in §2.11. They are design tools, not shipped code; `engine/econ.js` will port them.
+
+**Prototype version and model spec are not the same thing (revision 2).** The numbers in §2.10 and §2.11 are outputs of the **v0 prototype** as it stands. Two review passes (realism and playability) found that several v0 results come from hand-set plugs rather than from the mechanism: the fiscal stance is typed in rather than computed from the budget, the fiscal fit uses per-year plugs, and wage controls get a free lunch. The equations in §2.4 are now the **v1 spec** that the M0 port must implement. Where v1 differs from v0, the text says so ("v1 change") and states what the rerun is expected to show. No v0 number is quoted as a finding where the reviewers showed it to be an artefact.
+
+**Companions.** `design/MACHINERY.md` (the machinery of government; who holds which unit and lever) and `design/INTEGRATION-NOTES.md` (the exact edits DESIGN.md needs, to be applied by the maintainer).
 
 **Tags.** As in DESIGN.md: **[firm]** safe to state as history; **[hi]/[med]/[lo]** recalled, by confidence (from economy-1979.json); **[?]** must be checked in the M0 verification pass; **[est]** a design value, not history. Untagged content is design.
 
@@ -32,10 +36,10 @@
 ## 1. Principles
 
 1. **Code owns every number** (DESIGN §13.1). The GM never sets a growth rate, a deficit or a tax yield. It writes the budget-night broadcast, voices the governor of the Bank of Canada and the lobbyists, and judges the budget speech. The speech can change how a budget is *received* (framing and credibility), never what it *does*.
-2. **The world is real; Canada's response is yours.** World inputs (US rates and growth, world oil, the US dollar, US housing) are hard anchors that follow history, as DESIGN §12.3 already says (`economy` δ = 0). What changes is the **domestic transmission**: taxes, spending, administered energy prices, the governor's reaction, regulation, confidence. A player cannot stop the Volcker shock. A player can decide whether Canada imports it at 21%.
+2. **The world is real; Canada's response is yours.** World inputs (US rates and growth, world oil, the US dollar, US housing) are hard anchors that follow history, as DESIGN §12.3 already says (`economy` δ = 0). What changes is the **domestic transmission**: taxes, spending, administered energy prices, the governor's reaction, regulation, confidence. A player cannot stop the Volcker shock. A player can decide whether Canada imports it at 21%. **Nobody in the game can see the world path in advance:** every forecast, including the Budget Builder's preview, projects world inputs from the consensus outlook of its date (§3.6), not from the history the engine will actually play.
 3. **Hands-off reproduces history.** With the NPC government following the historical track (the Crosbie budget defeated, the NEP, 6 and 5, the Lalonde budgets), the model must return the real 1979–84 path within the tolerances of §2.10. Any divergence the player sees is then theirs.
 4. **Lags are the drama.** Rates bite after two quarters; a budget's full effect arrives in four to six; a recession raises unemployment for years after (hysteresis). A government is blamed for the economy it inherited, and credited for the one it leaves to its successor. The UI always shows "this quarter's numbers were mostly set by decisions made before 1 January".
-5. **Every effect is legible.** Each published number carries a footnote of its inputs, in the style of the poll footnote (DESIGN §9.3): "Unemployment 11.6% (+0.9): US recession −0.5 gap; Bank rate 17% two quarters ago −0.8 gap; business confidence −0.3 gap." That answers the forum polsims' "biased modeller" complaint here as it does for polls.
+5. **Every effect is legible.** Each published number carries a footnote of its inputs, in the style of the poll footnote (DESIGN §9.3): "Unemployment 11.6% (+0.9): US recession −0.5 gap; Bank rate 17% two quarters ago −0.8 gap; business confidence −0.3 gap." That answers the forum polsims' "biased modeller" complaint here as it does for polls. The contributions are computed, not narrated, by the attribution method in §2.4.
 6. **Detail where a politician would see it.** The budget exposes the tax schedule, credits, excise rates, envelopes, programmes and transfers at the level a 1979 budget paper did. The macro core stays small (about 25 equations) so it can be tuned and explained.
 7. **Realism first, with labelled stand-ins.** Every coefficient is [est] until the M0 verification pass replaces the historical inputs it is calibrated against.
 
@@ -58,7 +62,7 @@ The core steps **quarterly** (as the period's own Finance and Bank models did: R
 | Real GDP | Quarterly, about 9 weeks after quarter end | ±0.5 pts annualized | Twice, at +1 and +4 quarters |
 | Bank rate | Administered until 13 Mar 1980, then weekly, Thursday, at the T-bill auction yield + 0.25 [hi] | None | — |
 | Exchange rate, prime, mortgage rates | Daily, shown weekly | None | — |
-| Federal monthly statement of revenue and spending | Monthly, about 6 weeks after month end [?] | Accounting lags, not error | Final at Public Accounts (autumn) |
+| Federal monthly statement of revenue and spending (the "Monthly Statement"; the title "Fiscal Monitor" may be anachronistic for 1979 [?]) | Monthly, about 6 weeks after month end [?] | Accounting lags, not error | Final at Public Accounts (autumn) |
 | Business and consumer confidence | Quarterly (Conference Board style surveys [?]) | ±3 points | No |
 
 The **release calendar** is on the Economy dashboard (§7.3). Releases are events: a bad LFS Friday is a QP topic the following Monday.
@@ -69,21 +73,24 @@ Quarterly series from 1979Q1 to 1984Q4 are in `WORLD` in econ-sim.mjs. After 198
 
 | Series | Source tag | 1979 → 1984 shape |
 |---|---|---|
-| US federal funds rate | [hi] annual, quarterly [est] | 10.2 → 17.8 (1981Q2) → 8.7 (1983Q1) → 11.4 |
+| US federal funds rate | [hi] annual, quarterly [est] | 10.2 → 17.8 (1981Q2) → 8.7 (1983Q1) → 11.4. **Narrative only in v1** (the governor's letters, the press); the reaction function reads the T-bill below |
+| US 3-month Treasury bill (v1 addition) | [?] load in M0 | Runs 1.5–3 points under fed funds in 1980–81. The comparator for the Bank rate, because from 13 March 1980 the Bank rate was the Canadian 3-month T-bill + 0.25 [hi] |
 | US real growth (annualized q/q) | [hi] shape, [est] quarters | −8.0 in 1980Q2; −6.1 in 1982Q1; +9.4 in 1983Q2 |
 | US CPI inflation | [hi] | 13.5 peak 1980 → 3–4 by 1983 |
 | World crude, US$/bbl | [hi] annual (BP) | 16 (1979Q1) → 40 (1979Q4) → 29 (1983) |
 | Broad US dollar index (1979 = 100) | [med] | 100 → 152 (the 1981–85 dollar surge) |
 | US housing starts (millions) | [med] | 1.8 → 0.9 (1981Q4) → 1.9 |
-| Commodity prices: grain, metals, lumber, pulp | [?] to load in M0 | Follow US housing and the world cycle |
+| `pcom`: non-energy commodity price index, US$ (Bank of Canada-style: metals, forest products, grain, fish) (v1 addition) | [?] load in M0 | Falls sharply in 1981–82. Canada's 1981–82 recession and the C$ slide were heavily terms-of-trade driven, so `pcom` enters the IS curve, the dollar and the provincial sector shocks (§2.4, §2.9) |
 
 ### 2.3 State variables
 
 | Symbol | Meaning | Unit | Start (1979Q2) |
 |---|---|---|---|
-| y | Output gap | % of potential | +1.0 [est] |
+| y | Output gap | % of potential | +0.3 [est] (v0 used +1.0, which with u* 7.3 contradicted Okun's law and drove u to 6.8 in 1980Q1) |
 | Y* | Potential output | index | growth 3.0%/yr to 1980, 2.6% after [est] |
-| u, u* | Unemployment rate and its natural rate | % | 7.5 [med], 7.3 [est] |
+| u, u* | Unemployment rate and its natural rate | % | 7.5 [med]; u*₀ = u₀ + okun·y₀ ≈ 7.6–7.8 [est] |
+| lf | Labour-force participation index (v1) | 1979 = 100 | 100 |
+| bankCred | The Bank's anti-inflation credibility (v1) | 0–100 | 40 [est] |
 | π, πᵉ | CPI inflation (annualized q/q) and expected inflation | % | 9.5, 9.0 [hi]/[est] |
 | i | Bank rate | % | 11.25 [med] |
 | e, e_ppp | C$ in US cents, and its purchasing-power anchor | ¢ | 85.5 [hi], 84.5 [est] |
@@ -108,62 +115,93 @@ Policy shocks are set by code from §3.7 and §5 (the NEP announcement −4 to b
 **Output gap (IS curve)**
 
 ```
-F(t)  = aF · stance(t)                       stance = discretionary fiscal stance, % of GDP, vs the June 1979 structure (§3.7)
+F(t)  = fiscal impulse computed by the fiscal block (below), % of potential GDP
 r(t)  = i(t−2) − πᵉ(t−2)                     real Bank rate, two-quarter lag
 y(t)  = φ·(y(t−1) − F(t−1)) + F(t)
         + aUS·(gUS(t) − 2.75)
         − aR·(r(t) − r*)
         + aOil·Δ%oil_world_C$(t)
+        + aCom·Δ%pcom(t, 4-quarter)          v1: terms of trade, aCom ≈ 0.06
         + aConf·(C_b(t) − 50)/50 + 0.4·(C_c(t) − 50)/50
-        + regulatory and sector terms (§5.2)
+        + regulatory and sector terms (§5.4)
 ```
 
-A sustained stance holds the gap up by aF × stance, and fades only when the stance is withdrawn. That makes a "stimulus" an object with a cost every quarter it runs, which is what the player pays for in the fiscal block.
+A sustained impulse holds the gap up, and fades only when it is withdrawn. That makes a "stimulus" an object with a cost every quarter it runs, which is what the player pays for in the fiscal block.
+
+**The budget drives F(t) (v1 change; the reviewers' highest-impact fix).** In v0, `HIST.fiscalImpulse` was a hand-typed series (+1.0% of GDP by 1984), independent of the fiscal block, so the macro model never saw what a budget did. In v1:
+
+```
+F(t) = Σ_lines multiplier_line(age) × Δ(cyclically adjusted primary flow_line)(t) / Y*_nominal(t) × 100
+       flows on the spending side use deliveredSpending (§3.3), never planned
+       revenue-side flows use the measure's static + behavioural yield (§3.2), with the sign reversed
+       non-budgetary lines (loans, crown capital; §3.1) enter at their own multipliers but not the deficit
+each quarter: iterate run(macro) ⇄ fiscal() to a fixed point (|ΔF| < 0.005), normally 2–3 passes
+```
+
+`aF` survives only as a cross-check: the v1 F path for the hands-off run should be within ±0.3 points of the v0 hand series in every year, or the difference must be explained. Every policy change in the game (a measure, a lapse caused by a reorganization, a programme moved to a starved envelope) now reaches output through the same channel.
+
+**Attribution (the footnotes; computed, not narrated).** Each quarter, after the authoritative solve, code re-solves with one input group at a time reset to its hands-off baseline: (1) world inputs, (2) the Bank's deviation from its baseline path, (3) each budget's measures (one group per budget), (4) lever settings, (5) controls, (6) confidence shocks, (7) machinery delivery (lapses and delivery quality), (8) noise. `contribution_g = full − reset_g`. About 10 extra solves of 25 equations a quarter, which is trivial in JS. The save stores about 8 numbers per published series per quarter. The same machinery produces the dotted hands-off line (§7.3), a "without your budget" line, and the Budget report card (§4.7). Contributions do not sum exactly in a lagged, partly non-linear model; the residual is shown as "interaction" and is kept below 15% of the total in tests (§10).
 
 **Unemployment (Okun, with hysteresis)**
 
 ```
-u*(t) = u*(t−1) + h·(u(t−1) − u*(t−1)) + UI-generosity term (§5.2)
-u(t)  = u(t−1) + κ·(u*(t) − okun·y(t) − u(t−1))
+lf(t)  = lf(t−1) + 0.3·Δy(t)                                  v1: participation responds to the cycle
+u*(t)  = u*(t−1) + h·(u(t−1) − u*(t−1))                       h ≤ 0.05 in v1 (v0: 0.08, at its bound)
+         − 0.02·(u*(t−1) − u*_struct(t))                       v1: decay toward the structural rate
+         + UI-generosity term (§5.2)
+u*_struct(t) = 7.5 + UI term + demographic term (baby-boom entry fading after 1980) [est]
+u(t)   = u(t−1) + κ·(u*(t) − okun·y(t) − u(t−1)),  with u measured on the labour force lf
 ```
 
-Hysteresis is why unemployment stays above 11% in 1984 after growth returns, as it did [firm].
+Hysteresis is why unemployment stays above 11% in 1984 after growth returns, as it did [firm]. In v0 it drove u* from 7.3 to 9.8 by 1984Q4, at the top of published mid-1980s NAIRU estimates (about 8–9.5), which made every recession-era policy look permanent. v1 caps it and adds decay; the 1984 target for u* is 8.5–9.0 (§2.10). The participation term carries part of the cycle that v0 forced onto a too-high Okun coefficient.
 
 **Inflation (expectations-augmented Phillips curve)**
 
 ```
+π_LR(t)   = π_tgt(t)                                  v1: the governor's goal, not a hidden constant
+w_LR(t)   = 0.05 + 0.25·bankCred(t)/100               v1: anchoring depends on the Bank's credibility
 anchor(t) = w_LR·π_LR + (1 − w_LR)·πᵉ(t−1)
 π(t) = λ·π(t−1) + μ·πUS(t) + (1 − λ − μ)·anchor(t)
        + β·y(t−1)
        + oilPass·Δ%P_dom(t)                          (domestic administered oil price, not the world price)
        + fxPass·max(−Δ%e(t)·4, −10)                   (depreciation passes through; capped)
        + 2.4·indirectTaxShock(t)                      (a 1% price-level tax shock adds 0.6% to the level)
-       + ctrl·controls(t)                             (intensity 0–1; 6 and 5 = 0.5; a full AIB = 1)
+       + ctrl·controls(t)                             (intensity 0–1; a full AIB = 1; 6 and 5 capped at 0.3)
        + (controls(t) = 0 ? rebound·K(t−1) : 0)
-K(t)  = controls(t) > 0 ? K(t−1) − ctrl·controls(t) : K(t−1)·(1 − rebound)
+K(t)  = controls(t) > 0 ? K(t−1) − ctrl·controls(t)·coverage : K(t−1)·(1 − rebound)
+        coverage: AIB-style economy-wide controls 1.0; 6 and 5 (federal pay and administered prices) 0.2
 πᵉ(t) = 0.8·πᵉ(t−1) + 0.2·(π(t) − ctrl·controls(t))  (controls do not buy credibility)
+bankCred(t) = bankCred(t−1) + 1.25 per quarter while π is falling and above π_tgt
+              − 5 on a dovish appointment, −25 on a directive, −2 per quarter that π rises above π_tgt + 3
 ```
 
 The domestic price, not the world price, enters inflation. That is the made-in-Canada oil price's whole political economy: holding P_dom down holds inflation down and the deficit up (§3.5).
 
+**Why the v1 changes.** v0 used a fixed long-run anchor (π_LR 4.6, w_LR 0.17) that pulled expectations to 4.6% whatever policy did. That made the 1983 disinflation too fast (1983Q1 at 3.5% annualized) and meant even a reckless post-1984 government converged on 4.6%. In v1 the anchor is the governor's goal, weighted by how far markets believe him, so a dovish appointment or a directive de-anchors expectations (the point of §2.6). v0 also released the stock built under 6 and 5 at 25% a quarter on decontrol, giving a spurious 6.2% inflation spike in 1984Q3–Q4 (actual: about 4%). 6 and 5 covered only federal pay and administered prices and had no measurable catch-up, so its coverage is 0.2 and in HIST its intensity is 0.3 for 1982Q3–1984Q2.
+
 **The Bank of Canada (NPC governor, §2.6)**
 
 ```
-taylor(t) = r* + π(t−1) + 0.5·(π(t−1) − π_tgt) + 0.3·y(t−1)
+πU(t−1)   = π(t−1) − ctrl·controls(t−1) + rebound·K(t−1)       v1: underlying inflation (the governor looks through controls)
+taylor(t) = r* + πU(t−1) + 0.5·(πU(t−1) − π_tgt) + 0.3·y(t−1)
 fxDef(t)  = d·max(0, e_comfort − e(t))
-i*(t)     = w_US·(iUS(t) + s_US + fxDef(t)) + (1 − w_US)·taylor(t) + prem(t)
+i*(t)     = w_US·(tbUS(t) + s_US + fxDef(t)) + (1 − w_US)·taylor(t) + prem(t)    v1: US T-bill, not fed funds
 i(t)      = ρ·i(t−1) + (1 − ρ)·i*(t)
-prime = i + 0.75 to 1.0;  5-year mortgage = 0.6·i + 0.4·longBond + 1.5;  long bond = 0.4·i + 0.6·(r* + πᵉ) + prem
+prime     = i + 0.8 + 0.08·max(0, i − 12)                         v1: about 1.5 over the Bank rate at 18%
+5-year mortgage = 0.6·i + 0.4·longBond + 1.5;  long bond = 0.4·i + 0.6·(r* + πᵉ) + prem
 ```
 
 Before 13 March 1980 the Bank rate moves in announced steps of 0.25–1.0 points when i* drifts 0.5 points from it; after, it floats weekly [hi].
+
+**Why the v1 changes.** (1) In v0 the Taylor term reacted to measured inflation, so controls suppressed measured inflation, the governor eased, and controls bought a stronger dollar, lower rates and a smaller deficit: a free lunch that contradicted "controls do not buy credibility". Bouey did not ease into AIB-suppressed inflation. (2) v0 compared the Bank rate with fed funds + 0.6. From March 1980 the Bank rate was tied to Canadian T-bills, and in 1980–81 fed funds ran 1.5–3 points above US T-bills, so the spread arithmetic was wrong and is part of why v0 peaks at 17.2 rather than 21. `s_US` is re-estimated against T-bills (about 1.5–2.5 in 1981). (3) economy-1979.json's own averages give prime minus Bank rate of 0.8 (1979), 1.3 (1980), 1.4 (1981), 1.8 (1982), 1.7 (1983), 0.8 (1984); v0's fixed 0.75–1.0 was too narrow exactly when mortgages hurt most.
 
 **The dollar**
 
 ```
 e_ppp(t) = e_ppp(t−1)·exp(−(π(t−1) − πUS(t))/400)
 e*(t)    = e_ppp(t)·exp([kDiff·(i(t−1) − iUS(t) − s_US) − kUsd·100·ln(USD(t)/100)
-                         + kOil·Δ%oil/10 + kConf·(C_b(t) − 50) − credPenalty(t)]/100)
+                         + kOil·Δ%oil/10 + kCom·Δ%pcom(4-quarter) + kConf·(C_b(t) − 50) − credPenalty(t)]/100)
+                         v1: kCom ≈ 0.15; kDiff uses tbUS + s_US
 e(t)     = e(t−1) + 0.4·(e*(t) − e(t−1))
 ```
 
@@ -185,7 +223,7 @@ nominal GDP = Y·P scaled to $277bn in 1979 [med];   GDP deflator ≈ CPI − 1 
 
 ### 2.5 Coefficients (calibrated, all [est])
 
-Calibrated by bounded coordinate search (`--calibrate`) against the targets in §2.10, then rounded. Each is inside a range the period's literature would accept; two sit at their bounds and are flagged.
+These are the **v0** values: calibrated by bounded coordinate search (`--calibrate`) against the targets in §2.10, then rounded. **Five sit at their bounds (φ, aR, aConf, okun, hyst): a sign of a missing mechanism, not a finding.** Okun at 0.65 is well above the usual Canadian estimate of about 0.4–0.5 (economy-1979.json's own prior is 0.4), and φ and aUS have drifted far from the data file's priors (0.7 and 0.35). The v1 port adds the missing mechanisms (labour-force participation, commodity prices, the T-bill comparator, the NEP capital-account term of §2.10) and then re-calibrates with **okun bounded to 0.35–0.55** and hyst ≤ 0.05. A coefficient that still ends at a bound after that is reported to the owner, not hidden.
 
 | Coefficient | Value | Meaning | Bound |
 |---|---|---|---|
@@ -195,14 +233,17 @@ Calibrated by bounded coordinate search (`--calibrate`) against the targets in �
 | aF | 0.90 | Year-one multiplier on the stance (spending-weighted; §3.7 gives per-instrument multipliers) | — |
 | aOil | −0.01 | Gap per 1% rise in world oil in C$ (small: Canada was near balance in oil trade) | — |
 | aConf | 1.5 | Gap per 50 points of business confidence | 0.5–1.5 |
-| okun, κ, h | 0.65, 0.63, 0.08 | Okun coefficient; speed of adjustment; hysteresis per quarter | — |
+| okun, κ, h | 0.65, 0.63, 0.08 | Okun coefficient; speed of adjustment; hysteresis per quarter | okun and h at bound in v0; v1 bounds okun 0.35–0.55, h ≤ 0.05 |
+| participation | 0.3 (v1) | Labour-force index points per point of Δgap | 0.2–0.4 |
+| decay to u*_struct | 0.02 (v1) | Share of the u* gap closed per quarter | — |
+| aCom, kCom | 0.06, 0.15 (v1) | Gap and C$ response to the 4-quarter % change in `pcom` | to calibrate |
 | λ, μ | 0.48, 0.22 | Inflation persistence; weight on US inflation | — |
-| w_LR, π_LR | 0.17, 4.6 | Weight and level of the long-run anchor in expectations | — |
+| w_LR, π_LR | v0: 0.17, 4.6. **v1: 0.05 + 0.25·bankCred/100, and π_tgt** | Weight and level of the long-run anchor in expectations | — |
 | β | 0.24 | Phillips slope | 0.15–0.35 |
 | oilPass | 0.036 | CPI points per 1% rise in the domestic oil price (economy-1979.json suggests 0.04) | 0.03–0.06 |
 | fxPass | 0.20 | CPI points per 1% depreciation | — |
-| ctrl, rebound | −1.1, 0.25 | Inflation cut per unit of controls intensity; share of the suppressed stock released per quarter after decontrol | — |
-| ρ, w_US, s_US | 0.67, 0.72, 0.6 | Rate smoothing; weight on following the Fed; normal Canada–US spread | — |
+| ctrl, rebound, coverage | −1.1, 0.25; coverage 1.0 (AIB) / 0.2 (6 and 5) (v1) | Inflation cut per unit of controls intensity; share of the suppressed stock released per quarter after decontrol; share of the economy whose catch-up accumulates | — |
+| ρ, w_US, s_US | 0.67, 0.72, 0.6 (v0, against fed funds); v1 re-estimates s_US against the US T-bill (≈1.5–2.5 in 1981) | Rate smoothing; weight on following US rates; normal Canada–US spread | — |
 | d, e_comfort | 0.42, 85¢ | Dollar defence: extra points per cent below the comfort level | — |
 | π_tgt | 6.0 | Gradualism's implicit goal | — |
 | kDiff, kUsd, kOil, kConf | 1.08, 0.14, 0.04, 0.06 | C$ sensitivities | — |
@@ -211,7 +252,11 @@ Calibrated by bounded coordinate search (`--calibrate`) against the targets in �
 
 The Bank rate is set by the reaction function, and the reaction function belongs to a person.
 
-**Gerald Bouey** [firm: governor 1973–87]. His traits map to the coefficients: `followsFed` (w_US 0.72), `inflationHawk` (π_tgt 6 falling 0.5 a year while inflation is above it), `dollarDefender` (d 0.42), `gradualist` (ρ 0.67), `independent` (resists pressure: see below). His first term ends in **1980** [firm, economy-1979.json]; the PM decides whether to reappoint him, which is a real cabinet decision card (historical default: reappointed [fairly sure]).
+**Gerald Bouey** [firm: governor 1973–87]. His traits map to the coefficients: `followsFed` (w_US 0.72), `inflationHawk` (π_tgt 6 falling 0.5 a year while inflation is above it), `dollarDefender` (d 0.42), `gradualist` (ρ 0.67), `independent` (resists pressure: see below).
+
+**How a governor is appointed.** Under the Bank of Canada Act (s. 6) the governor is appointed **by the Bank's board of directors, with the approval of the Governor in Council**, for a seven-year term [firm in outline]. Bouey's first term, from 1 February 1973, expired at the start of **February 1980**, in the middle of the 1980 campaign with a caretaker government [fairly sure; verify the date of the 1980 reappointment]. So the game models it as **"the board proposes; cabinet approves or withholds"**: a decision card dated about January 1980 (historical default: the board proposes Bouey and cabinet approves). Refusing the board's choice is a market event (C$ −1 to −2%, `prem` +0.2 for 2 quarters, bankCred −5). If the House is dissolved, the caretaker convention applies: an NPC PM defers or approves, and a player PM who withholds approval during a campaign takes an extra Press −3 and a Commentariat "Coyne affair" piece.
+
+**How he speaks.** The reaction function in §2.4 is a reduced form. Publicly, from 1975 to 1982 the Bank targeted **M1 growth bands** [firm in outline], and Bouey's statements should speak in those terms. The governor's state carries `m1Band` for the GM's voice only (it never enters the numbers), plus a code event **"M1 targeting abandoned"** (default November 1982, or earlier if M1 velocity breaks in the run), after which he speaks of "a range of indicators". The line "we didn't abandon M1, M1 abandoned us" belongs to that event [fairly sure on the quotation; verify before it is quoted in-world].
 
 **What a PM or Finance minister can do:**
 
@@ -219,8 +264,8 @@ The Bank rate is set by the reaction function, and the reaction function belongs
 |---|---|---|---|
 | Ask privately | A meeting scene (npc_turn, Bouey's menu) | At most −0.25 on i* for 2 quarters, and only if the case fits his reaction function (inflation falling, gap negative) | Regard; a 15% leak chance ("PM leans on Bank") |
 | Public criticism | A speech or scrum line | None on i*; C$ −0.5%; Business confidence −2 | Press "Coyne affair" comparisons |
-| Appoint a successor at term end | Order in council | Choose from 3 generated or real candidates with visible trait sets (a dove: w_US 0.5, d 0.2) | Market reaction: C$ ±1–3% and `prem` ±0.3 for 4 quarters by how "political" the pick looks |
-| **Written directive** (Bank of Canada Act, after 1967 [firm]; never used) | A cabinet decision, then a public notice in the Canada Gazette | Rates follow the directive | The governor resigns [design default]; C$ −3 to −6%; `prem` +1.0 for 8 quarters; cred −25; Business −10; a constitutional-scale media event |
+| Approve or withhold the board's nominee at term end | Order in council approving the board's appointment | The board proposes one nominee (normally the incumbent or the senior deputy governor). Cabinet can withhold approval and signal a preference; the board then proposes from 3 generated or real candidates with visible trait sets (a dove: w_US 0.5, d 0.2). A board that is pushed twice may leak | Market reaction: C$ ±1–3%, `prem` ±0.3 for 4 quarters and bankCred −5 to −15 by how "political" the pick looks |
+| **Written directive** (Bank of Canada Act, after 1967 [firm]; never used) | A cabinet decision, then a public notice in the Canada Gazette | Rates follow the directive | The governor resigns (90%, MACHINERY.md §6.2); C$ −3 to −6%; `prem` +1.0 for 8 quarters; cred −25; Business −10; a constitutional-scale media event |
 | Change the mandate | A bill amending the Bank of Canada Act | Changes π_tgt or w_US permanently | A bill arc (§8), market reaction on first reading |
 
 Counterfactual C (§2.11) shows what a dovish governor buys and costs.
@@ -235,7 +280,7 @@ Three prices exist at once, which is the period's whole energy politics:
 
 Effects run through four channels:
 1. **Inflation**: oilPass on P_dom changes; the pump-tax change through `indirectTaxShock`.
-2. **The federal treasury** (§3.5): oil import compensation = eastern imports × (world C$ − P_dom); export charge = exports × (world C$ − P_dom) until the NEP replaced it; NEP taxes (PGRT 8% [firm], NGGLT, PCC).
+2. **The federal treasury** (§3.5): oil import compensation = eastern imports × (world C$ − P_dom); export charge = exports × (world C$ − P_dom) until the NEP replaced it; NEP taxes (PGRT on a schedule, §3.5; NGGLT; PCC; the incremental oil revenue tax).
 3. **Regions**: the producing-province netback `nb = P_dom × (1 − federalShare − royalty)` drives the energy sector index (§2.9), Alberta's treasury and Lougheed's temperature.
 4. **Federal–provincial**: the federal share of wellhead revenue (10% → 24% under the NEP [firm]) is a red-line variable for Alberta (§3.8).
 
@@ -243,7 +288,15 @@ Effects run through four channels:
 
 - **Business confidence C_b** and **consumer confidence C_c** (equations in §2.4). Both are published quarterly and appear on the dashboard.
 - **Fiscal credibility cred** (0–100, start 60 [est]) moves with:
-  - a deficit outturn above the budget forecast: −3 per $1bn of surprise;
+  - a deficit outturn above the budget forecast, measured as the **unexplained policy surprise** (v1 change):
+    ```
+    surprise      = outturn − forecast (deficit, % of GDP)
+    worldPart     = the part explained by world inputs differing from the forecast's vintage (§3.6), via the attribution re-solve (§2.4)
+    cyclicalPart  = the part explained by domestic growth differing from the consensus forecast
+    policyPart    = surprise − worldPart − cyclicalPart
+    Δcred         = −4 × policyPart/1% − 2 × cyclicalPart/1%     (worldPart costs nothing; cap −12 per fiscal year)
+    ```
+    v0 took −3 per $1bn of raw surprise. That gave the June 1982 budget's 1982-83 miss (about $10–19bn against the November 1981 plan) a −30 to −57 hit in one year, contradicting the hands-off path's own target, and punished players for the Volcker shock they cannot control. Real markets separated cyclical misses from policy misses. Test (§10): hands-off cred is 35–45 at 1984Q4;
   - a published medium-term plan that the following year's outturn meets: +5;
   - reversing a budget measure within 6 months: −4 (the MacEachen 1981 retreats);
   - a Bank directive: −25; a leaked budget: −5;
@@ -267,7 +320,7 @@ u_p(t) = u_p,1979 + β_p·(u(t) − 7.5) + Σ_s L_p,s · S_s(t) + policy_p(t) + 
 |---|---|
 | Energy | −20 × 4-quarter % change of the real producer netback × (1 − Canadianization uncertainty); drilling-rig migration to the US when the NEP's federal share exceeds 15% (+4 for 4 quarters); PIP grants (−1 per $500M) |
 | Autos | −0.4 × (US auto sales % gap); Auto Pact safeguards; Japanese restraint quotas (+1 to Canadian output) |
-| Forestry and mining | −0.12 × (US housing starts % gap) − 0.05 × metal price % gap |
+| Forestry and mining | −0.12 × (US housing starts % gap) − 0.05 × `pcom` metals and forest sub-index % gap |
 | Farm | Grain price, the Crow rate (§5), drought draws |
 | Fishery | Stock events, the 200-mile limit (1977), price support |
 | Manufacturing | −0.6 × y − 0.05 × C$ real appreciation % + tariff protection |
@@ -292,14 +345,14 @@ Riding unemployment is shown on the riding office cork board (§6.1) and feeds t
 
 The **hands-off run** means: the NPC government follows the historical track. The Crosbie budget is defeated on 13 Dec 1979; the Liberals win in Feb 1980; MacEachen's budgets (1980 with the NEP, 1981, 1982 with 6 and 5) and Lalonde's (1983, 1984) are applied as NPC budget packages; the Canada–Alberta deal lands in September 1981; Bouey is reappointed. Those inputs are the `HIST` and `HIST_FISCAL` objects in econ-sim.mjs.
 
-**Annual fit of the prototype** (model, with the target from economy-1979.json in brackets):
+**Annual fit of the v0 prototype** (model, with the target from economy-1979.json in brackets; cells outside the M0 tolerance are marked ✗, and 1980 CPI sits exactly on its edge):
 
 | Year | Real growth % | CPI % | Unemployment % | Bank rate % | C$ (US¢) |
 |---|---|---|---|---|---|
 | 1980 | 1.7 (2.1 [firm]) | 11.2 (10.2 [firm]) | 7.3 (7.5 [med]) | 13.8 (13.0 [med]) | 86.1 (85.5 [hi]) |
-| 1981 | 2.1 (3.5 [med]) | 12.1 (12.5 [firm]) | 7.7 (7.6 [firm]) | 16.3 (17.9 [med]) | 83.9 (83.4) |
+| 1981 | 2.1 ✗ (3.5 [med]) | 12.1 (12.5 [firm]) | 7.7 (7.6 [firm]) | 16.3 ✗ (17.9 [med]) | 83.9 (83.4) |
 | 1982 | −2.6 (−3.2 [firm]) | 10.0 (10.8 [firm]) | 11.1 (11.0 [firm]) | 15.1 (14.0) | 82.3 (81.0) |
-| 1983 | 4.0 (2.6 [firm]) | 4.7 (5.8 [firm]) | 12.1 (11.9 [firm]) | 11.1 (9.5) | 79.9 (81.1) |
+| 1983 | 4.0 ✗ (2.6 [firm]) | 4.7 ✗ (5.8 [firm]) | 12.1 (11.9 [firm]) | 11.1 ✗ (9.5) | 79.9 (81.1) |
 | 1984 | 5.6 (5.9 [med]) | 4.7 (4.3 [hi]) | 11.0 (11.3 [med]) | 11.4 (11.3) | 77.0 (77.2) |
 
 **Fiscal fit** (fiscal years, $bn, restated basis [firm targets]):
@@ -311,9 +364,11 @@ The **hands-off run** means: the NPC government follows the historical track. Th
 | 1981-82 | 66.5 (67.3) | 82.2 (83.0) | 15.7 (15.7) | 14.4 (15.0) |
 | 1982-83 | 65.7 (67.4) | 95.3 (96.5) | 29.6 (29.0) | 16.7 (17.0) |
 | 1983-84 | 66.0 (65.3) | 98.4 (97.6) | 32.5 (32.4) | 19.3 (18.0) |
-| 1984-85 | 72.4 (72.0) | 107.6 (109.2) | 35.1 (37.2) | 22.7 (22.5) |
+| 1984-85 | 72.4 (72.0) | 107.6 (109.2) | 35.1 ✗ (37.2) | 22.7 (22.5) |
 
-**Quarterly shape** (hands-off): the gap peaks at +0.5 in 1981Q1, falls to −7.1 in 1982Q4, and recovers to −1.8 by 1984Q4. Unemployment peaks at 12.5 in 1983Q1 (the real seasonally adjusted peak was about 12–13 in late 1982 [firm]). Inflation falls below 5% in 1983Q1.
+**This fiscal fit proves little, and the text says so.** v0's `HIST_FISCAL` has about 11 free parameters per fiscal year (PIT, CIT, energy revenue, a `realGrowth` plug and so on) fitted to three targets per year, so a ±$1bn fit is guaranteed. **v1 rule: no per-year plugs.** `HIST_FISCAL` is rebuilt from the historical budgets' published costings, measure by measure, through the §3.2 scoring, on top of the status-quo revenue and spending blocks. The residual is reported as model error. The gate (§10) becomes: revenue and spending residuals each within ±5% per fiscal year, with no per-year plugs. That also tests the measure scorer.
+
+**Quarterly shape** (hands-off, v0): the gap peaks at +0.5 in 1981Q1, falls to −7.1 in 1982Q4, and recovers to −1.8 by 1984Q4. Unemployment peaks at 12.5 in **1983Q1, one quarter late**: the real seasonally adjusted peak was about **12.8–13 in late 1982** [fairly sure; consistent with the 11.9 annual average for 1983], so the v1 shape target is **12.8 ± 0.5 in 1982Q4** (economy-1979.json's `peaks.unemployment` note of "~12% SA" is likely wrong and should be corrected in M0). Inflation falls below 5% in 1983Q1. u* ends v0 at 9.8; the v1 target for u* in 1984Q4 is **8.5–9.0**.
 
 **Tolerances for the M0 gate** (headless, 200 seeds with noise on):
 
@@ -322,26 +377,39 @@ The **hands-off run** means: the NPC government follows the historical track. Th
 | Real growth | ±1.0 pt each year; the sign of 1982 must be negative in ≥ 95% of seeds | |
 | CPI | ±1.0 pt | |
 | Unemployment | ±0.6 pt | The most visible number in the game |
-| Bank rate | ±1.5 pt; the 1981 peak quarter ≥ 18 | **Currently missed** (model peak 17.2): raise d or add a 1981 dollar-run shock; see below |
+| Bank rate | ±1.5 pt; the 1981 peak quarter ≥ 18 | **Currently missed** (model peak 17.2); see known miss (2) |
+| 5-year mortgage rate | ≥ 18% in 1981Q3 in ≥ 80% of seeds | **Gate before M1a ships**, not an M0 nicety: the 1981 renewal shock (18–21%) is the era's most-felt pocketbook number and feeds `mortgageShock` (§6.2) |
 | C$ | ±2¢ | |
 | Federal deficit | ±$2bn each FY | |
+| Revenue and spending (v1) | Residual within ±5% each FY with no per-year plugs | Replaces "fiscal fit ±$1bn" |
+| u* | 8.5–9.0 in 1984Q4 | v0: 9.8 |
+| Unemployment peak | 12.8 ± 0.5 in 1982Q4 (±1 quarter) | v0: 12.5 in 1983Q1 |
 | Provinces | ±1.5 pt (data [lo]) | |
 
-**Known misses to fix in the M0 port:** (1) 1981 growth is low (2.1 against 3.5) because the model has no 1981H1 energy-investment boom: add a Canadianization takeover-financing term (the 1981 takeover wave pushed capital spending up before it pushed the dollar down). (2) The Bank rate peaks at 17.2 against a real 21 [firm]: the 1981 run on the dollar after the NEP needs a capital-flight term tied to the takeover wave, which also raises fxDef. (3) The 1981–82 peak-to-trough fall in output is about 3.3% against 5% [firm]. (4) 1983 rates fall too slowly. All four are the same missing mechanism (the NEP's capital-account shock), so one term should fix them.
+**Known misses of v0 to fix in the M0 port:**
+1. 1981 growth is low (2.1 against 3.5): the model has no 1981H1 energy-investment boom. Add a Canadianization takeover-financing term (the 1981 takeover wave pushed capital spending up before it pushed the dollar down).
+2. The Bank rate peaks at 17.2 against a real 21 [firm]: the 1981 run on the dollar after the NEP needs a capital-flight term tied to the takeover wave, which also raises fxDef. The wrong US comparator (fed funds instead of T-bills, §2.4) is part of the miss.
+3. The 1981–82 peak-to-trough fall in output is about 3.3% against 5% [firm]. Commodity prices (`pcom`, §2.2) carry much of it.
+4. 1983 rates fall too slowly (11.1 against 9.5).
+5. 1983 growth is too high (4.0 against 2.6, outside ±1.0).
+6. 1983 CPI is too low (4.7 against 5.8, outside ±1.0); 1980 CPI (11.2 against 10.2) sits exactly on its tolerance edge.
+7. The FY1984-85 deficit is too small (35.1 against 37.2, outside ±$2bn).
+
+Misses (1)–(4) share the NEP capital-account mechanism, so one term should fix most of them, with `pcom` and the T-bill comparator helping (2) and (3). Misses (5) and (6) are an over-fast disinflation and rebound caused by the hidden 4.6% anchor and the spurious 6-and-5 rebound (§2.4 v1 changes). Miss (7) should move once the fiscal block is built from costings rather than plugs. **The capital-flight term is a requirement before M1a**, because the mortgage gate above depends on it.
 
 ### 2.11 What policy can do (counterfactual checks)
 
-`counterfactuals.mjs`, same world inputs, one change each:
+`counterfactuals.mjs`, same world inputs, one change each. The numeric columns are **v0 outputs**. The "Reading" column says honestly which part is mechanism and which part is an artefact or an assumption, and what the v1 rerun is expected to show.
 
 | Run | 1982 growth | 1983 unemployment | 1984 CPI | FY1984-85 deficit | Reading |
 |---|---|---|---|---|---|
-| A. Hands-off | −2.6 | 12.1 | 4.7 | 35.1 | The record |
-| B. Crosbie budget passes, no NEP (18¢ tax, Crosbie oil schedule, restraint of 0.5% of GDP) | −1.9 | 11.4 | 4.9 | 26.5 | Inflation +0.9 in 1980; a slightly milder recession (no NEP confidence shock); a much smaller deficit. The political cost is in §3.7, not here. |
-| C. Dovish governor (w_US 0.45, no dollar defence) | −2.4 | 12.0 | 5.7 | 28.5 | Rates 2 points lower by 1983; C$ 75¢ by 1984; inflation +1; growth 7.4 in 1984. The recession is still imported. |
-| D. AIB-style controls 1980Q3–1982Q2 | −2.5 | 11.8 | 4.1 | 30.2 | CPI 9.9 in 1981 and 7.1 in 1982, then the rebound; rates lower; labour fury (§5.3) |
-| E. Stimulus of 1.5% of GDP through 1982 | −1.2 | 11.6 | 5.2 | 35.0 | Unemployment 0.8 lower in 1982; costs $5–6bn; the deficit returns to baseline by 1984 because the economy is bigger |
+| A. Hands-off | −2.6 | 12.1 | 4.7 | 35.1 | The record, with the §2.10 misses |
+| B. Crosbie budget passes, no NEP (18¢ tax, Crosbie oil schedule, restraint of 0.5% of GDP) | −1.9 | 11.4 | 4.9 | 26.5 | **v0 is assumption, not result.** The $8.6bn smaller deficit and 0.8 lower 1984 unemployment come from hand overrides (energy revenue ×0.6 + 1.5, energy spending ×0.5, excise +2.0), from removing about 20 points of hand-set NEP confidence shocks, and from hysteresis carrying both into 1984. Economists still dispute the NEP's macro cost, so building a large permanent one into code would be a political stance. **v1:** B's energy lines are computed from the §3.5 EnergyRegime formulas (the Crosbie schedule against the world price, imports × gap), and the NEP business-confidence series is tagged [est, contested] with its total bounded at −12 points. The reading becomes **a range: deficit $4–9bn smaller, unemployment 0–0.6 lower, depending on the contested NEP confidence term**, and the game shows both ends. Inflation is about +0.9 higher in 1980 either way. The political cost is in §3.7, not here. |
+| C. Dovish governor (w_US 0.45, no dollar defence) | −2.4 | 12.0 | 5.7 | 28.5 | Rates 2 points lower by 1983; C$ 75¢ by 1984; inflation +1; growth 7.4 in 1984. The recession is still imported. In v1 the dovish pick also cuts bankCred, which loosens the anchor (§2.4), so expect inflation higher than +1 by 1984 and a smaller deficit gain. |
+| D. AIB-style controls 1980Q3–1982Q2 | −2.5 | 11.8 | 4.1 | 30.2 | **v0 is an artefact.** It shows controls buying a C$ 4¢ stronger, a Bank rate 1.5 points lower and a deficit $4.9bn smaller by 1984, because the governor's Taylor term eased into suppressed measured inflation. **v1** (the governor reads underlying inflation, §2.4) must leave the 1984 deficit within $1.5bn and the 1984 C$ within 1.5¢ of hands-off (§10 test). What remains is real: CPI about 10 in 1981 and 7 in 1982, then the rebound; labour fury (§5.2) |
+| E. Stimulus of 1.5% of GDP through 1982 | −1.2 | 11.6 | 5.2 | 35.0 | **v0 overstates self-financing.** It shows FY82-83 +3.5, FY83-84 −0.3 and FY84-85 −0.1 against baseline, so a deficit-financed stimulus whose extra debt (about $4–5bn at 12%) produces no interest cost two years later. That comes from higher inflation lifting nominal revenue, from hysteresis, and from entering the stimulus as a one-year growth plug. With revenue about 17% of GDP and a 0.9 multiplier, a stimulus recovers about 15% of its cost. **v1** (F computed from the fiscal block, debt charges on the extra debt): expect FY84-85 about $0.5–1.0bn **above** baseline, and unemployment about 0.6–0.8 lower in 1982–83. §10 test: a temporary stimulus of 1% of GDP is never more than 25% self-financing within 3 years |
 
-These ranges are the design's statement of how much power a government has: **a player can move unemployment by about one point and inflation by one to three points over two years, at a price**. They cannot abolish the 1981–82 recession. That matches the consensus of the period's own model simulations [est].
+These ranges are the design's statement of how much power a government has: **a player can move unemployment by about one point and inflation by one to three points over two years, at a price that shows up in the debt.** They cannot abolish the 1981–82 recession. That matches the consensus of the period's own model simulations [est]. The bands are re-checked after the v1 rerun and agreed with the owner (§10, "Policy sanity").
 
 ### 2.12 Shocks, noise and the generated years
 
@@ -368,12 +436,25 @@ A **FiscalPlan** is the single object a budget changes. The game always has a cu
   "transfers":  { "...": "TransferRules, §3.4" },
   "energy":     { "...": "EnergyRegime, §3.5" },
   "debt":       { "...": "DebtProgram, §3.6" },
+  "nonBudgetary": {                          // loans, investments and advances: count toward financial requirements, not the deficit
+    "loans":        ["CMHC mortgage lending, EDC, FBDB, farm credit ..."],
+    "crownCapital": ["Petro-Canada equity, CN and VIA advances, Canadair ..."],
+    "guarantees":   ["contingent liabilities (Chrysler, Massey-Ferguson, Dome ...): spending only on default"]
+  },
   "measures":   ["Measure, §3.7: the diff against the previous plan, each scored"],
   "forecast":   { "byFY": ["revenue, spending, deficit, debt, growth, CPI, u: Finance's forecast"], "bias": "Finance NPC optimism, §3.6" },
   "narrative":  { "speechDocId": "doc_...", "themes": ["restraint", "energy self-sufficiency"] },
   "secrecy":    { "knownBy": ["npc ids"], "leakRisk": 0.0 }
 }
 ```
+
+**Budgetary and non-budgetary money (v1).** In federal accounting, loans, investments and advances (CMHC mortgages, EDC and FBDB lending, Petro-Canada equity, CN advances) count toward the government's **financial requirements**, not the budgetary deficit; only write-downs and allowances for losses hit the deficit [firm in outline]. So:
+- `nonBudgetary` lines affect borrowing, debt charges and (at their own multipliers, §3.7) the fiscal impulse, but not the deficit;
+- the Monthly Statement and the Fiscal Monitor page show both the **deficit** and **financial requirements (excluding foreign-exchange transactions)**;
+- a loan guarantee is a **contingent liability**: zero cash until code rolls a default (by sector health), when it becomes budgetary spending;
+- a write-down (Canadair's Challenger, MACHINERY.md §3.5) is budgetary spending in the year it is booked.
+
+**Two bases, one engine.** Every amount carries a `basis`: `pa1979` (the 1979 Public Accounts basis, which in-world speeches and documents quote) or `restated` (the later restated series the calibration targets use). The engine simulates on `restated`. The main bridge items are the **UI Account** (on the restated basis both premiums, about $3.3bn, and benefits, about $4.0bn, are budgetary; on the 1979 basis only the government's contribution, about $2.0bn, appeared) and consolidation of some crown and specified-purpose accounts. `data/fiscal-1979.json` stores the bridge per line, and code converts in both directions.
 
 ### 3.2 Revenue: the tax parameters
 
@@ -401,12 +482,12 @@ Every line is a parameter the builder exposes. Values are the June 1979 settings
 |---|---|---|
 | General rate, gross / provincial abatement / net federal | 46% / 10 pts / 36% | [med] |
 | Small business rate, net federal | 15% | [med] |
-| Manufacturing and processing deduction | [?] | [?] |
-| Inventory allowance (3% of opening inventory) | [?] | [?] |
-| Investment tax credit: general and regional rates | [?] (higher in Atlantic and designated regions) | [?] |
-| Capital cost allowance classes (accelerated write-offs for M&P equipment) | [?] | [?] |
+| Manufacturing and processing deduction | 6 points off the general rate (5 points for small business M&P) | [fairly sure; verify in M0] |
+| Inventory allowance | 3% of opening inventory, deductible (1977–86) | [fairly sure; verify in M0] |
+| Investment tax credit: general and regional rates | 7% general; 10% in designated regions; about 20% in the Atlantic provinces and the Gaspé | [fairly sure; verify in M0] |
+| Capital cost allowance classes (accelerated write-offs for M&P equipment) | Two-year write-off for M&P machinery (class 29) | [fairly sure; verify in M0] |
 | Corporate surtax | None in force; Crosbie proposed 5% of tax (Wikipedia also says 1%) | [med] |
-| Resource allowance (25% of resource profits in lieu of royalty deductibility) | [?] | [?] |
+| Resource allowance (25% of resource profits in lieu of royalty deductibility) | 25%, since 1976 | [fairly sure; verify in M0] |
 
 **Sales, excise and customs**
 
@@ -419,7 +500,11 @@ Every line is a parameter the builder exposes. Values are the June 1979 settings
 | Customs tariff | Average about 13–15% on dutiable imports before the Tokyo Round, phased to about 9–10% over 1980–87 | [lo] / [med] |
 | Oil export charge | Per barrel, set to the world–domestic gap | [firm] in outline |
 
-**Payroll**: UI premium rates, employee and employer [?]; set by the UI Act formula, but a budget can override them. CPP contribution rates belong to the CPP (joint federal–provincial), not to the budget.
+**Payroll and UI** (1979, after Bill C-14 of 1978) [fairly sure; verify in M0]: benefit rate 60% of insurable earnings (cut from 66⅔%); a variable entrance requirement of 10–14 weeks by regional unemployment; 20 weeks for new entrants and repeaters; maximum insurable earnings about $265 a week. Premium rates, employee and employer [?], are set by the UI Act formula, but a budget can override them. The UI Account is stored whole: premiums about $3.3bn and benefits about $4.0bn, both budgetary on the restated basis (§3.1). CPP contribution rates belong to the CPP (joint federal–provincial), not to the budget.
+
+**Measure templates added in revision 2** (all real, all scored by the same code):
+- **Housing:** MURBs (multiple-unit residential building write-offs, 1974–81, closed in the November 1981 budget); the Canada Mortgage Renewal Plan (1981); CHOSP ($3,000 first-home grants, 1982) [fairly sure on all three; verify].
+- **The Scientific Research Tax Credit** (1983–85) and its "quick flip" losses of several $bn [fairly sure]: the template where the behavioural ε is the whole story. Its static costing looks modest; its behavioural cost is an order of magnitude larger, and code reveals that only as claims arrive.
 
 **Scoring a revenue measure** (code):
 
@@ -430,7 +515,7 @@ macro(yr)       = feedback from the model run with and without the measure
 cost(yr)        = static + behavioural + macro;   Finance's printed costing shows static + behavioural only (as real budget papers did)
 ```
 
-The revenue block (econ-sim.mjs `fiscal()`) gives each base its driver: PIT on nominal income (elasticity 1.0 indexed, 1.5 unindexed); CIT on profits, about 7% per point of the gap with a two-quarter lag (so a recession halves it); MST on nominal manufacturing; customs on imports; excise per unit (unindexed, so it erodes with inflation unless raised); energy taxes on volume × price gap; non-tax revenue on nominal GDP and the Bank of Canada's profits (which rise with rates).
+The revenue block (econ-sim.mjs `fiscal()`) gives each base its driver: PIT on nominal income (elasticity 1.0 indexed, 1.5 unindexed); CIT on profits, where (v1) `profits = nominal GDP × share × (1 + 0.045 × gap)` and **CIT cash = 0.6 × last year's profit basis + 0.4 × the current year's**, floored at 0.5 of the prior year, because instalments were based on the prior year (v0's "about 7% per point of the gap with a two-quarter lag, so a recession halves it" was too elastic and too fast: federal CIT fell only modestly from FY81-82 to FY82-83 although pre-tax profits fell about a third); MST on nominal manufacturing; customs on imports; excise per unit (unindexed, so it erodes with inflation unless raised); energy taxes on volume × price gap; non-tax revenue on nominal GDP and the Bank of Canada's profits (which rise with rates).
 
 ### 3.3 Spending: envelopes, programmes and machinery units
 
@@ -443,7 +528,14 @@ Envelope (PEMS; machinery-1979.json cabinetStructure.pems.envelopes)
           └ ProgramLine (what the money buys)
 ```
 
-The ten 1979–80 envelopes [fairly sure] are: economic development, energy (separate from 1980–81), social affairs, justice and legal, external affairs and aid, defence, services to government, Parliament, fiscal transfers, and public debt. **Statutory** lines (OAS, Family Allowances, equalization, EPF, CAP, UI, debt charges) sit in envelopes but cannot be cut without a bill. The rest are **voted** in the Estimates.
+**PEMS did not exist on 4 June 1979.** The 1979-80 Main Estimates predate it. Clark's government introduced the envelope system with the multi-year fiscal plan of the December 1979 budget, first applied to 1980-81 [fairly sure]. So:
+- From June 1979 the game runs the **old Estimates and Treasury Board system**: departments bid to Treasury Board, there are no envelopes and no committee reserves, and Finance and TB settle the totals.
+- **Adopting PEMS is a decision card for the Clark government** (default: adopted in autumn 1979, with the fiscal plan). An alternative PM, or a player PM, can decline it or adopt a different scheme; Trudeau kept it in 1980 [fairly sure].
+- Once adopted, the ten envelopes [fairly sure] are: economic development, energy (separate from 1980–81), social affairs, justice and legal, external affairs and aid, defence, services to government, Parliament, fiscal transfers, and public debt.
+
+**Statutory** lines (OAS, Family Allowances, equalization, EPF, CAP, UI, debt charges) sit in envelopes but cannot be cut without a bill. The rest are **voted** in the Estimates.
+
+**Envelope and committee ids are different things** and are kept distinct everywhere: a committee (`economic_development`, `social_development`, `foreign_and_defence`, `government_operations`, `priorities_and_planning`) manages one or more envelopes (`economic_development`, `energy`, `social_affairs`, `justice_and_legal`, …).
 
 **ProgramLine schema**
 
@@ -452,10 +544,12 @@ The ten 1979–80 envelopes [fairly sure] are: economic development, energy (sep
   "id": "pl_dree_rdia",
   "unitId": "rdia",                         // machinery-1979.json unit; follows the unit if the PM moves it
   "portfolioId": "dree",                    // derived from the unit's current home
-  "envelope": "economic_development",       // derived from the portfolio's committee
+  "envelope": "economic_development",       // derived: the host post's committee's envelope, unless the unit has envelopeOverride (MACHINERY.md §2.5)
   "label": "Regional Development Incentives Act grants",
   "authority": "statutory | voted",
-  "amount_fy": {"1979-80": 0.18},           // $bn [est]
+  "budgetary": true,                        // false for loans, investments and advances (§3.1)
+  "basis": "restated",                      // pa1979 | restated (§3.1)
+  "amount_fy": {"1979-80": 0.15},           // $bn [est]; machinery-1979.json is canonical for unit amounts
   "driver": "discretionary | formula:<name>",   // formula lines (OAS, UI, CAP, EPF) are computed, not typed
   "instrument": "grant | transfer_persons | transfer_provinces | goods_services | capital | loan | loan_guarantee | crown_capital | tax_expenditure",
   "multiplier": [0.9, 0.6],                 // year one, year two (§3.7)
@@ -469,41 +563,55 @@ The ten 1979–80 envelopes [fairly sure] are: economic development, energy (sep
 }
 ```
 
-**The 1979–80 spending tree** is seeded from two sources and reconciled to the firm total ($55.3bn): the 14 envelope lines in economy-1979.json `fiscal.spendingFY1979_80` and the portfolio and unit budget estimates in machinery-1979.json (which sum to about $53.5bn on the 1979 basis). M0 replaces both with the Public Accounts 1979–80 by vote.
+**The 1979–80 spending tree** is seeded from economy-1979.json `fiscal.spendingFY1979_80`, whose 14 lines sum exactly to the firm restated total of **$55.3bn**, and each line is assigned to **exactly one** envelope. The crown corporations line ($3.0bn) is not an envelope: it is spread into the envelopes of the crowns' hosts. Unit amounts come from machinery-1979.json, which is canonical for units; its unit budgets sum to about **$51.5bn** on a mix of bases (the 1979 Public Accounts basis for UI, about $2.0bn, and CMHC's $1.0bn including about $0.4bn of non-budgetary loans). M0 adds `basis` and `budgetary` to every unit budget, reconciles the two through the bridge (§3.1), and replaces both with the Public Accounts 1979–80 by vote.
 
-| Envelope | FY1979-80 $bn [lo/est] | Main lines (machinery unit ids) |
-|---|---|---|
-| Public debt | 8.5 | `pdc` |
-| Social affairs | about 18 | OAS/GIS 5.6 (`oas`), UI benefits 4.0 (`ui`), Family Allowances 1.7 (`fa`), CAP 1.9 (`cap`), Indian and Inuit Affairs (`iia`), CMHC social housing (`cmhc`), training and job creation (`training`), CBC and culture (`cbc`, `cc`, `cfdc`) |
-| Fiscal transfers | about 9.2 | Equalization 3.4 (`equal`), EPF cash 5.2 (`epf_health`, `epf_pse`), other 0.6 |
-| Defence | 4.4 | `cf`, `dcl`; veterans in social affairs (`dva`) |
-| Economic development | about 5.5 | DREE (`rdia`, `gda`, `devco`, `pfra`), ITC (`itc_industry`, `tcs`, `canadair`), agriculture (`asb`, `cdc_dairy`, `clfb`), fisheries (`dfo_mgmt`, `fpsb`), transport subsidies (`ctc` Crow payments, `via`), science (`nrc`, `nserc`) |
-| Energy | 2.0 | Oil import compensation (`emr_energy`), conservation; Petro-Canada capital (`petrocan`) |
-| Crowns (spread across envelopes) | about 3.0 | CN, VIA, CBC, AECL, Post Office deficit (`post`), CMHC |
-| External affairs and aid | 1.2 + 0.45 | `cida`, `ea_dip` |
-| Services to government, justice, Parliament | about 8.3 | Public Works (`dpw`), Supply and Services, RCMP (`rcmp`), CSC (`csc`), Revenue (`rev_tax`) |
+Restated for display as **FY1980-81 envelopes (1979-80 amounts restated)**, because the envelopes did not yet exist in 1979-80:
 
-**Moving a unit moves its money.** When the PM transfers a unit by order in council (MACHINERY.md), every ProgramLine with that `unitId` changes portfolio and envelope at the next quarter. Its competence yield uses the new department's competence, which drops for 2–4 quarters after a reorganization (research-machinery.md §5). Moving a programme into an envelope with slack lets it grow; moving it into a crowded one squeezes it. The PM can starve or feed a cabinet committee by re-homing programmes, as real PMs did (DREE into DRIE, January 1982 [hi]).
+| Envelope | $bn [lo/est] | Built from (economy-1979.json line → amount) | Main machinery units |
+|---|---|---|---|
+| Public debt | 8.50 | debt_charges 8.5 | `pdc` |
+| Fiscal transfers | 9.20 | equalization 3.4 + epf_cash 5.2 + other_prov 0.6 | `equal`, `epf_health`, `epf_pse` |
+| Social affairs | 18.05 | elderly 5.6 + ui_benefits 4.0 + family_allowances 1.7 + cap 1.9 + crowns 1.35 (CMHC budgetary 0.6, CBC 0.55, other cultural crowns 0.2) + operations 3.5 (Indian and Inuit Affairs, veterans, training and job creation, health programmes) [split est] | `oas`, `ui`, `fa`, `cap`, `cmhc`, `cbc`, `iia`, `dva`, `training` |
+| Defence | 4.40 | defence 4.4 | `cf`, `dcl` |
+| Economic development | 6.45 | econ_dev 5.5 + crowns 0.95 (CN and VIA) | `rdia` 0.15, `gda` 0.40, `devco` 0.10, `pfra` 0.04, ITC, agriculture, fisheries, `ctc`, `via` 0.35, science |
+| Energy | 2.20 | energy 2.0 + crowns 0.2 (AECL) | `emr_energy`, `aecl` |
+| External affairs and aid | 1.65 | aid 1.2 + operations 0.45 (diplomacy) | `cida`, `ea_dip` |
+| Justice and legal | 1.20 | operations 1.2 | `rcmp`, `csc`, Justice |
+| Parliament | 0.15 | operations 0.15 | — |
+| Services to government | 3.50 | operations 3.0 + crowns 0.5 (Post Office deficit) | `dpw`, DSS, `rev_tax`, `post`, PCO |
+| **Total** | **55.30** | | |
 
-**Competence and yield.** Each department has competence 0–100 (DESIGN §7.2). The real effect of a discretionary line is `amount × (0.6 + 0.4 × competence/100)` for lines with competenceSensitivity 1, scaled down for lower sensitivities. Waste is visible: the Auditor General's annual report (autumn) names the worst-yielding lines, which feed Public Accounts committee play (DESIGN §8.4).
+CAP sits in social affairs here (where PEMS put it) although economy-1979.json lists it among transfers to provinces; the transfers tab (§7.1) still shows it with the provinces. Petro-Canada's capital is **non-budgetary** (§3.1) and is not in this table. The splits of the "operations" and "crowns" lines are [est] until the Public Accounts are loaded. **Test (§10):** for every fiscal year, Σ ProgramLines = the FiscalPlan's total budgetary spending, on one basis.
+
+**Moving a unit moves its money.** When the PM transfers a unit by order in council (MACHINERY.md), authority, levers and crises transfer when the order takes effect; every ProgramLine with that `unitId`, and the matching slice of the envelope *limit*, changes portfolio and envelope at the **next quarter boundary** (both documents use this rule). A unit with `envelopeOverride` keeps its envelope until it moves; the override is cleared on any move. Its competence yield uses the new department's competence, which drops for 2–4 quarters after a reorganization (research-machinery.md §5). Moving a programme into an envelope with slack lets it grow; moving it into a crowded one squeezes it. The PM can starve or feed a cabinet committee by re-homing programmes, as real PMs did (DREE into DRIE, January 1982 [hi]).
+
+**Competence and delivery** (the interface is MACHINERY.md §5.1 and §6.5). Each quarter machinery gives every unit `plannedSpendingM`, `deliveredSpendingM = planned × (1 − lapse)` with `lapse = 1.5% + 0.12% × max(0, 70 − effective)`, applied to **voted** money only and capped at 10% (statutory lines do not lapse), and `deliveryQuality = effective/100`. That gives about 2.5% at a normal effective competence of about 62 and 7–8% for a shattered unit, in line with real lapses of voted appropriations of a few per cent, much of it money simply not needed (v0's `3% + 0.15% × (100 − effective)` gave about 8.7% normally, three times too high). The economy reads:
+- **money**: only `deliveredSpending` enters the fiscal stance F(t) and the deficit (lapses lower the deficit and weaken the impulse);
+- **policy effect beyond money** (a training programme's skills effect, RDIA's investment pull, CMHC's housing starts): scaled by `0.5 + 0.5 × deliveryQuality` for lines with competenceSensitivity 1, proportionally less for lower sensitivities.
+
+Waste is visible: the Auditor General's annual report (autumn) names the worst-delivering lines, which feed Public Accounts committee play (DESIGN §8.4). One-time reorganization costs appear as a single "Machinery of government" line in services to government (MACHINERY.md §5.7).
 
 ### 3.4 Transfers to provinces
 
 All three are code formulas run on each province's fiscal state (§3.8).
 
-**Equalization** (Federal-Provincial Fiscal Arrangements Act; national-average standard in 1979, 50% of resource revenues included since 1978 [firm]):
+**Equalization** (Federal-Provincial Fiscal Arrangements Act; national-average standard in 1979; non-renewable resource revenues included at 50% from the **1977** arrangements [fairly sure]). The real programme used a representative tax system of about 29 revenue sources [fairly sure]; the game uses **7 bases** as a labelled **[design simplification of the ~29-source RTS]**:
 
 ```
-for each province p and revenue base b in {PIT, CIT, sales, natural resources (50%), property and misc}:
+for each province p and revenue base b in {PIT, CIT, sales, oil and gas (50%), other resources (50%), property, other}:
   deficiency_p,b = stdRate_b × (stdBasePC_b − basePC_p,b) × pop_p
 E_p = max(0, Σ_b deficiency_p,b)                    // paid by Ottawa
 standard: "national_average" (1979) | "five_province" (ON, QC, MB, SK, BC: 1982 [firm]) | player-defined
-override: Ontario excluded by agreement (1978 [firm]); a "personal income override" rule [?]
+override: the personal-income override, which kept Ontario from qualifying; legislated in 1981 and applied
+          retroactively from 1977-78 [fairly sure; verify]. Before it passes, Ontario's eligibility is a live
+          problem the formula produces.
+revenue guarantee: a 1979 transfer line protecting provinces against losses from the 1972 tax reform;
+          ended by the 1982 renewal [fairly sure; several $bn over five years, verify]. A lever: keep, phase out, end.
 ```
 
 Rising oil prices raise Alberta's resource base and so the national-average standard, which raises everyone else's entitlement and threatens to make Ontario a recipient. That is the real 1978–82 problem [firm], and it emerges from the formula without scripting.
 
-**Established Programs Financing** (1977 [firm]): cash plus tax points (13.5 PIT points and 1 CIT point [med]) for health and post-secondary education, escalated by per-capita GNP growth [firm]. Levers: the escalator (GNP, GNP − 2, capped at 6 and 5 as in 1982–83 [firm]), the cash share, conditions (the Canada Health Act's dollar-for-dollar penalty for extra-billing and user fees, 1984 [firm]).
+**Established Programs Financing** (1977 [firm]): cash plus tax points (13.5 PIT points and 1 CIT point [med]) for health and post-secondary education, escalated by the **three-year moving average of nominal per-capita GNP growth** [fairly sure]. Levers: the escalator (GNP, GNP − 2, a cap); the historical cap applied **only to the post-secondary portion: 6% in 1983-84 and 5% in 1984-85** [firm in outline]; the cash share; conditions (the Canada Health Act's dollar-for-dollar penalty for extra-billing and user fees, 1984 [firm]).
 
 **Canada Assistance Plan**: open-ended 50/50 sharing of provincial welfare [firm]. It is counter-cyclical by construction: `CAP = 0.5 × provincialWelfare`, where welfare rises about 5% per point of unemployment above 7.4 [est]. Lever: a growth cap on the richest provinces (the 1990 "cap on CAP" [fairly sure]), available any year as a bill.
 
@@ -746,3 +854,358 @@ When the Finance minister is an NPC:
 - **A budget in an election year**: the "pre-election budget" effect: measures timed to land before polling day carry `salience × 1.3` and `credibility −2`.
 
 ---
+## 5. The regulatory environment as policy levers
+
+### 5.1 What a lever is
+
+A **lever** is a named, bounded setting with an owner, an instrument, a lag and documented effects. Every lever belongs to a machinery unit (machinery-1979.json `economicLevers[]`), so **whoever the PM puts in charge of the unit holds the lever**. Moving FIRA from Industry, Trade and Commerce to External Affairs, or the CTC from Transport to a new Ministry of State, moves the lever with it (MACHINERY.md).
+
+**Division of labour with MACHINERY.md.** The lever ids, ranges, 1979 settings, control channels (minister's direction, GIC regulation, cabinet appeal, appointment, statute, jawboning, directive) and lags are MACHINERY.md §6.1–6.3, and they are canonical. This section adds what each setting *does* to the economy and to politics. Where a row below speaks of an index, the engine maps it onto that lever's discrete steps (for FIRA, MACHINERY's 0–4 scale with 1979 = 2).
+
+The economic half of a lever record (`data/levers-1979.json`, keyed by MACHINERY's lever id; one array entry per step):
+
+```json
+{
+  "lever": "fira_stringency",                       // MACHINERY.md §6.3: unit fira, range 0–4, 1979 = 2
+  "econ": {
+    "gap":   [0.10, 0.05, 0, -0.10, -0.25],          // steady-state gap points via FDI (MACHINERY's fdi_inflow_mult), reached over 4 quarters
+    "Cb":    [3, 1, 0, -2, -5],                       // business confidence, once on change
+    "eStar": [0.4, 0.2, 0, -0.3, -0.8],               // % on the C$ target (capital flows)
+    "sector": {"energy": [0.2, 0.1, 0, -0.3, -0.6]}   // energy-sector S, more when Canadianization is on
+  },
+  "groups":    {"Business": [2, 1, 0, -1, -3], "Labour": [-1, 0, 0, 1, 1], "Nationalists": [-3, -1, 0, 2, 3]},
+  "provinces": {"ON": [-1, 0, 0, 1, 1], "AB": [2, 1, 0, -1, -3]},
+  "world":     {"usRelations": [2, 1, 0, -2, -5]},
+  "lobbies":   ["BCNI", "CMA", "Committee for an Independent Canada"],
+  "conf": "est"
+}
+```
+
+**Instruments and their speed** (summary; MACHINERY.md §6.2 is canonical, and a disrupted regulator adds `round((100 − cohesion)/20)` quarters):
+
+| Instrument | Who | Lag | Needs Parliament | Notes |
+|---|---|---|---|---|
+| Ministerial guideline or policy direction | The minister holding the unit | Next week | No | Only where the statute gives the minister discretion (FIRA's "significant benefit" test [firm]) |
+| Order in council / regulation | Cabinet (GIC) | 2–6 weeks | No | Published in the Canada Gazette; the 1979 rules on prepublication were looser than after 1986 [?] |
+| Arm's-length agency decision | The agency (CRTC, NEB, CTC, Tariff Board) | 1–4 quarters (hearings) | No | The minister can appoint members at term ends (trait shift), issue directions where the statute allows [?], and cabinet can vary or rescind certain decisions on petition [fairly sure for CRTC and CTC] |
+| Federal–provincial agreement | PM or minister with premiers | 1–3 quarters | No (but needs the premier) | Energy pricing, GDAs, EPF |
+| Bill | Government (or a PMB for non-money matters) | 2–4 quarters | Yes | New controls, the Crow, the Bank Act, UI, labour code |
+
+### 5.2 The levers
+
+All effect sizes are [est] design values, sized so that one lever at its extreme moves national unemployment by at most 0.3 points or inflation by at most 1 point a year, except energy pricing and controls, which were the period's two big levers.
+
+| Lever (unit) | Range and 1979 setting | Economic effect | Political effect and lobby |
+|---|---|---|---|
+| **Domestic oil price target** (`emr_energy`; agreement with AB/SK/BC or statute) | Share of world price 0.4–1.0; 1979 ≈ 0.45 rising $2/yr [lo] | P_dom path → CPI (oilPass); netback → energy sector S; compensation and export charge → deficit (§3.5); conservation: −0.3% oil demand per 1% price rise | Alberta temperature ±; Ontario and Quebec consumers; Resource/Energy group; CPA/IPAC; the 1979 PC promise of convergence |
+| **Federal share of energy revenue** (Finance + EMR; budget) | 10–30%; 1979 ≈ 10% [firm] | Treasury +; netback −; drilling rigs leave above 15% (S_energy shock) | Lougheed red line; western alienation index (+) |
+| **Canadianization** (`petrocan`, PIP, back-in) | 0–3; 1979 = 0 | Crown capital spending; takeover financing outflow (C$ −1 to −3% at 2+); C_b −4 at announcement; energy investment shifted to Canada Lands | Nationalist voters +; US relations −; Business −; Petro-Canada privatization promise |
+| **NEB gas exports** (`neb`) | Export volume cap and floor price | Trade balance; BC/AB revenue; small gap + | Producers vs "security of supply" nationalists |
+| **FIRA stringency** (`fira`) | 0–4 (MACHINERY); 1979 = 2 (≈90% approvals [med]) | FDI inflow → investment (gap −0.25 at step 4, over a year); C$ −0.8%; C_b −5 (§5.1 record) | Business, US relations (World track), the Reagan administration from 1981; nationalists |
+| **Tariff and quota policy** (Finance `tariff_board`, ITC `textile`) | Tokyo Round pace: on schedule / slowed / accelerated; quotas on textiles, clothing, footwear, Japanese autos | Quota on: +3–6% prices in that good (CPI +0.05–0.1), jobs protected in tagged ridings (QC and ON textile towns, Oshawa, Windsor) | GATT partners; consumers; CMA vs retailers; the Auto Pact |
+| **Banking** (`igb`; Bank Act revision 1980 [hi]) | Foreign-bank entry (Schedule B) 0–2; capital and reserve rules | Credit spread ±0.25; bank-failure hazard | The big five; western regional banks (CCB, Northland); Finance group |
+| **Wage and price controls** (`aib`, recreated by bill) | Intensity 0–1; 0 in 1979; AIB 1975–78 = 1 [hi]; 6 and 5 = 0.5 | §2.4: ctrl −1.1 per unit; rebound 25% a quarter after decontrol; public-sector strike risk ×1.5 | Labour −30 at once; a CLC day of protest risk (the 1976 day drew about 1M [hi]); Business + at first; the Supreme Court reference (1976 [firm]) means a peacetime programme needs an "emergency" case |
+| **UI generosity** (`ui`; UI Act) | Entrance weeks, benefit rate, regional extended benefits; index 0–100, 1979 ≈ 60 [?] | u* +0.1 per 10 points; spending (§3.4 formula); Atlantic incomes | Atlantic caucus; Business; Labour |
+| **Federal labour code and public-service bargaining** (`clc`, `clrb`, TBS) | Back-to-work readiness, right to strike for public servants, federal minimum wage | Strike-hazard per federal sector (rail, ports, post, air, grain handling); wage growth in federal sectors | Labour; the Post Office (strikes 1978, 1981 [firm in outline]) |
+| **Transport regulation** (`ctc`) | Crow rate (statutory, fixed since 1897 [firm]): keep / reform (WGTA 1983 [firm]); airline regulation strict / loose | Crow kept: rail investment shortfall → grain-handling bottlenecks (farm S −) and CN/CP losses; reform: farm costs + | Prairie farm groups, the Wheat Pools, Quebec farm interests in "method of payment"; a Prairie firestorm (Pepin [hi]) |
+| **Supply management** (`cdc_dairy`, `nfpmc`) | Quota growth, support price | Food CPI ±0.1; QC/ON dairy incomes | UPA, dairy farmers vs consumers' association |
+| **Environmental stringency** (`eps`) | 0–100; 1979 = 30 [est] | Compliance capital: investment shifts (gap ±0.1), forestry and mining S + at high values; acid-rain diplomacy (World track) | Environment group, Ontario cottage country, Inco and smelter ridings, the US acid-rain dispute (1980s) |
+| **Competition law** (`rtpc`, Combines Investigation Act) | Weak (1979) / strengthened (the 1986 Act [hi]) | Markups −; CPI −0.1 over 2 years at strong; merger blocks | Business, consumers' association |
+| **Housing finance** (`cmhc`) | Mortgage insurance terms; social housing units; first-time buyer grants (CHOSP 1982 [?]) | Housing starts → gap (+0.1 per 20k starts); mortgage-renewal shock relief (§6.2) | Suburban ridings; builders (HUDAC [?]); the mortgage-interest deductibility promise |
+| **Immigration levels** (`immig`) | Annual landings; 1979 ≈ 110k [?] | Potential growth +0.05 per 25k; short-run u +0.03 per 25k in recession | Ethnic community blocs (DESIGN §9.3), Labour in recession |
+| **Regional designations** (`rdia`, `gda`) | Which regions qualify for incentives | Investment shifts to designated ridings | Every regional caucus |
+| **Procurement regional benefits** (`procure`) | Weight of regional benefits in big contracts | Jobs in named ridings; cost +5–15% | The CF-18 maintenance fight (Montreal over Winnipeg, 1986 [firm]) is the template |
+| **Broadcasting and telecom** (`crtc`, `doc`) | Canadian content, cable and pay TV (licensed 1982 [fairly sure]), telephone rates | Small macro; large for media players (DESIGN §9C) | Cultural groups, Quebec, cable owners, the media empire |
+
+### 5.3 Lobbying
+
+Each organized interest is a **lobby NPC** (an organization with a spokesperson), with a budget, an access score per minister, and a position vector over levers and measures.
+
+- **Weekly**: each lobby picks an action from its menu by code: a meeting request, a brief, a public campaign (ads, a rally, a "day of protest"), a donation pattern shift (DESIGN §4.1 donors react), a threat (a plant relocation, an investment freeze: a real channel for Business and Resource/Energy), a court challenge, or recruiting a backbencher.
+- **Influence on NPC ministers**: `pull = access × budget^0.5 × regard × alignment`; an NPC minister's lever preference moves toward the lobby's position by `0.1 × pull` a quarter, capped.
+- **Influence on player ministers**: inbox items, meetings (npc_turn) and offers. Offers include legal ones (support at the next election, donors, an endorsement) and temptations (a post-politics board seat, "consulting"): DESIGN §10A corrupt acts with Evidence and Nerve. There is no lobbyist registry until the Lobbyists Registration Act (1989 [fairly sure]); a player can pass one earlier as a Nomic-style law (DESIGN §8.6) that raises Evidence discovery on lobby-linked acts by 30%.
+- **Countervailing groups**: every lever has at least two lobbies on opposite sides, so a minister always hears both, and the GM never invents a consensus that code did not compute.
+
+### 5.4 Regulation and the macro model
+
+Lever effects enter the §2.4 equations as additive terms (gap, u*, π, e*, C_b, sector S) with their lags. MACHINERY.md §6.4 sums settings into a **burden index per sector**, `burden_s` (1979 = 0). The economy reads it as:
+- sector investment −2% per burden point, over a 2–4 quarter lag [est; the value MACHINERY.md leaves to this document], which enters the gap as `−0.02 × investmentShare_s (≈0.2) × outputShare_s × burden_s × 100` and the sector shock S_s as `+0.15 × burden_s`;
+- potential growth g* −0.03 points per burden point averaged over sectors [est]. This is the mechanism by which a deregulating or re-regulating government changes the long run rather than the cycle.
+
+---
+
+## 6. How ordinary players feel the economy, and how they can change it
+
+### 6.1 The riding office cork board
+
+Every MP (and candidate, MLA and mayor) sees an **Economy card** for their riding:
+
+```
+┌─ CAPE BRETON–THE SYDNEYS ─────────────── March 1982 ─┐
+│ Unemployment (est.)  19.4%   ▲2.1 since the election │
+│ Nova Scotia 13.0% · Canada 10.6%                     │
+│ Employers to watch                                   │
+│   SYSCO steel works (provincial crown)   ■■■■□ stress│
+│   Devco coal (federal crown, `devco`)     ■■□□□       │
+│   Fish plant, Glace Bay (fictional)       ■■■■■ !     │
+│ Mortgages renewing this year: ~1,100 at ~19%         │
+│ UI office caseload: heavy (casework +40%)            │
+│ Projects in the pipeline: wharf repair (DPW, $1.2M)  │
+│   — needs the regional minister; 38% as things stand │
+│ Doorstep: jobs 46% · prices 22% · rates 18% · other  │
+└──────────────────────────────────────────────────────┘
+```
+
+Values come from §2.9 (riding unemployment), §6.3 (employer stress), the mortgage-renewal estimate (§6.2) and the doorstep weights (§6.5). The DESIGN §4 composite **Riding** bar gains an economy pip.
+
+### 6.2 The pocketbook term in the seat model
+
+DESIGN §9.3's riding share formula gains a term for the governing party (and its mirror for the opposition parties, split by their economic-credibility rating):
+
+```
+pocketbook_r = −0.50·(u_r − u_r,lastElection)                    (cap ±6)
+               −0.30·mortgageShock_r                             mortgageShock = share of households renewing × (rate now − rate 5 years ago)/5, suburban weight 1.5
+               −0.15·(π − 6)
+               +farm_r + fish_r + energy_r                       sector income terms, ±3, by riding tags
+               +0.5 per project delivered in the last 12 months  (cap +2; DESIGN §9.3 already has "project won +2")
+               −3 per major plant closure in the riding in the last 12 months unless the government visibly acted (then −1)
+```
+
+The term is printed in the poll footnote ("Liberals −2.5 in Windsor ridings: auto layoffs").
+
+### 6.3 Plant closures and openings
+
+Each tagged employer in `riding-economy-1979.json` has a **stress** value from its sector shock, the C$, interest rates and its own debt. Each quarter:
+
+```
+P(closure or major layoff) = 0.004 × exp(2.2 × stress)         stress ∈ [0, 2]; about 0.4% a quarter in good times, 3.2% at maximum
+P(expansion or new plant)  = 0.006 × exp(1.5 × (1 − stress)) × regionalIncentiveMultiplier
+```
+
+A closure is an event (DESIGN §10) with a jobs count, a timetable (90 days' notice), the local MP's response window and government options: a DREE grant, a loan guarantee (§4.13), procurement, a federal–provincial rescue, or nothing. Real documented closures (for example the Massey-Ferguson rescue [firm]) are anchors; everything else is generated with fictional names.
+
+### 6.4 Local projects
+
+Riding money flows through named programmes, each a ProgramLine with a unit: Public Works (`dpw`: wharves, post offices, federal buildings), DREE/GDA infrastructure (`gda`), job-creation programmes under Employment and Immigration (`training`; the period's Canada Works and LEAP [?]), Small Craft Harbours under Fisheries [?], the 1983 Special Recovery Capital Projects [med]. A backbencher's project request (DESIGN §7.1 patronage) now draws from that programme's real envelope room: in a restraint year the queue is long and the odds fall; in a recovery budget the queue clears. Delivered projects carry jobs (jobsPer$M) into riding unemployment for their construction period.
+
+### 6.5 What voters talk about
+
+The doorstep read (DESIGN §2.2) and the Pulse's top issues use weights computed from the economy:
+
+```
+jobs   ∝ 2.0·max(0, u_r − 5)
+prices ∝ 1.5·max(0, π − 3)
+rates  ∝ 1.2·max(0, mortgage5y − 10) × suburban weight
+energy ∝ 0.8·|Δ pump price, 12 months| + energy-riding weight
+deficit∝ 0.4·max(0, deficit/GDP − 3) × (1 + (60 − cred)/60)
+```
+
+In June 1979 the mix is prices first, then jobs and energy; by 1982 it is jobs and rates; the deficit becomes a real issue only as the debt piles up.
+
+### 6.6 How a player's own bills and motions change the economy
+
+The Constitution limits who can do what, and the game follows it:
+
+| Who | What they can do | Constraint |
+|---|---|---|
+| Any MP: private member's bill | Regulatory changes with no money: competition law, labour code, environmental standards, a lobbyist registry, metric exemptions | DESIGN §8.5's draw and first-hour odds. Bills appropriating money need a **royal recommendation**, which only a minister can give (Constitution Act, 1867, s. 54 [firm]); tax increases need a ways and means motion moved by a minister [firm in outline]. Whether a PMB that only reduces a tax is in order is [?]. |
+| Any MP: motion | A non-binding motion (an M-motion or opposition day) | Moves the relevant Pressure meter and the caucus pressure term; if passed in a minority, the government NPC must respond (DESIGN §7.4) |
+| Committee member | Amendments to government bills | May reduce a charge or a tax, never increase one [firm in outline]; estimates votes can be reduced, not increased |
+| Government backbencher | Caucus budget submission; riding project asks; regional caucus pressure; voting | Feeds §4.4 and §4.5; exposure shown before each budget vote |
+| Critic | Alternative budgets, costing attacks, amendment wording | §4.12 |
+| Minister | Every lever and ProgramLine in their units | §5, §4.5; the PM can take units away |
+| PM | The fiscal framework; the machinery (which minister holds which lever); the governor's appointment | §4.3, §2.6, MACHINERY.md |
+| Provincial player | Provincial budget; provincial regulation (labour, resources, royalties); federal–provincial deals | §3.8 |
+| Mayor or councillor | City capital budget (debt charges move with rates), property tax, development approvals | DESIGN §9B; housing starts feed the riding economy |
+| Journalist | Scoops (leaks, waste stories), the lock-up story, economic columns | Moves credibility and group moods; cannot change a number directly |
+| Nomic laws | A passed bill that changes an engine constant: indexation law, a Bank of Canada mandate, a balanced-budget act, a lobbyist registry | Shown in the ledger when it takes effect (DESIGN §8.6) |
+
+---
+
+## 7. Screens
+
+All screens follow DESIGN §15 (manila, newsprint, typewriter; tokens; dark "night sitting" mode; phone width with a 16px gutter). Tables collapse to stacked cards below 600px.
+
+### 7.1 The Budget Builder (Finance, PM; reduced version for provincial treasurers)
+
+A desk with seven tabs. Every change re-scores instantly in code (no AI call); the impact strip at the top updates.
+
+```
+┌ BUDGET 1979 — DRAFT 4 — SECRET ─────────────────────────────── Leak risk 6% ┐
+│ FY80-81 deficit  $10.2bn (target $10.0)  │ Growth 81 +0.3  CPI 81 +0.4  u 81 −0.1 │
+│ Credibility 60 → 63  │ Groups: Bus +2 Lab −4 Farm −3 Energy +5  │ Provinces: QC −6 AB +4│
+├ Revenue │ Spending │ Transfers │ Energy │ Debt │ Measures (11) │ Speech ┤
+│ Measures                                       FY79-80  FY80-81  FY81-82  Promise │
+│ ▸ Energy tax +18¢/gal (midnight)                 +0.25    +2.50    +2.60          │
+│ ▸ Energy Tax Credit $80/$30 refundable           −0.00    −0.95    −1.00          │
+│ ▸ Mortgage Interest & Property Tax Credit        −0.00    −0.43    −1.10   KEPT ✓ │
+│ ▸ Corporate surtax 5% (one year)                 +0.05    +0.20    +0.05          │
+│ ▸ Excise: spirits, wine, beer, tobacco            +0.03    +0.24    +0.25          │
+│ ▸ Domestic oil +$4/bbl 1980, +$4.50/yr            +0.10    +1.20    +2.10          │
+│ [+ Add measure ▾ template | parameter]   Sort: cost · region · group             │
+│ Selected: Energy tax +18¢ — CPI level +0.5% · stance −0.55% GDP · West/rural pay │
+│ more per head · QC: "occupies sales tax room" −6 · Your caucus: 9 MPs exposed ≤−4 │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Revenue tab**: the tax parameter tables of §3.2 as editable rows (rate, threshold, exemption, credit, excise rate), each with its base, yield and a sparkline of the five-year projection.
+- **Spending tab**: the envelope → portfolio → unit → programme tree, with limits, reserves, statutory locks (a padlock icon: "needs a bill"), and each line's minister. Moving a line is not done here: it is a machinery decision (MACHINERY.md), and the tab links to it. Each unit row shows planned and delivered spending (the lapse from MACHINERY's cohesion) and a "Machinery of government" line carries reorganization costs.
+- **Transfers tab**: equalization by province under the chosen standard; EPF and CAP; tax room. A "what each province gets" table and the premiers' temperatures.
+- **Energy tab**: the price schedule chart (world, domestic, the gap), the federal–provincial–industry revenue shares (the NEP pie), compensation cost.
+- **Debt tab**: borrowing requirement, maturity mix, CSB rate, debt charges projection.
+- **Measures tab**: the diff list (as above), with templates by category.
+- **Speech tab**: the Composer, with a sidebar listing the plan's key numbers (so the claim lint passes) and the promises the speech would create.
+- **Distribution view** (a toggle on any tab): who pays and who gains by income quintile, province, riding tag and interest group.
+- **Officials' advice** (code text from templates, GM-voiced only for colour): warnings such as "This raises the domestic price above the agreement with Alberta" or "MST changes are forestalled if announced in advance".
+
+### 7.2 The Fiscal Monitor
+
+A monthly public page (open to everyone; Finance players see a "Department view" with the forecast):
+
+| Section | Content |
+|---|---|
+| Year to date | Revenue, spending, deficit against budget forecast, by month; variance explained ("CIT −$0.6bn: profits down with the recession") |
+| The plan | Current FiscalPlan's five-year projection; the last three budgets' forecasts against outturn (a "how wrong were they" chart) |
+| Measures tracker | Each measure's legal status (announced, ways and means passed, bill at second reading, enacted, lapsed) |
+| Debt | Net debt, debt charges, share of revenue going to interest (the number that becomes politically lethal around 1984) |
+| Transfers | By province |
+| Credibility | The meter with its last five movements, each explained |
+
+### 7.3 The Economy dashboard (in The Pulse)
+
+- **Headline row**: unemployment, CPI, Bank rate, C$, real growth, the 5-year mortgage rate, with arrows and the release date of each.
+- **Charts**: each series since June 1979 with the hands-off "history" line dotted beside it (the divergence made visible); release calendar for the next four weeks.
+- **Map**: provinces shaded by unemployment; click a province for its sectors and its premier's fiscal temperature; zoom to ridings.
+- **Footnotes**: every number's inputs in plain words (§1.5).
+- **Forecasts**: the consensus (Economic Council, Conference Board, bank economists: NPC forecasts from the model with noise and their own biases).
+- **The governor**: Bouey's latest statement (GM-voiced from code-set content: the direction and size of his next move) and his regard for the government.
+
+### 7.4 Other screens
+
+- **Cabinet envelope board** (DESIGN §15 Cabinet screen): each envelope's limit, reserve, committed asks and the asks in queue; drag an IOU onto a committee member.
+- **Regulatory desk** (ministers): the levers they hold (MACHINERY.md §6.3), current settings, the mandate letter's `leverDirections`, pending agency decisions, lobbies' positions, and the effect preview from `data/levers-1979.json`.
+- **Budget night**: a broadcast card (streamed), the speech's grade, group and province reactions, the riding exposure line for the player's seat, markets the next morning.
+- **Budget vote live tally** (DESIGN §8.3): bands, the SoCred deal, "soft" government MPs from the exposure model.
+
+---
+
+## 8. The AI and code split
+
+| Area | Code owns | AI owns |
+|---|---|---|
+| Macro model, releases, revisions | Every equation, number, noise draw and footnote | Nothing; the GM may quote a number only from the state block it is sent |
+| Bank of Canada | The reaction function, the governor's traits, the directive mechanics | Bouey's voice in meetings and statements, chosen from code-set content ("hold", "+0.5 next month") |
+| Fiscal plan and measures | Scoring, multipliers, incidence, regional vectors, group and province deltas, caucus exposure | Nothing |
+| Budget speech | Claim lint, promise extraction, frame and credibility from the Score | `judge` (kind `budget_speech`), the opening Press line |
+| NPC budgets | Measure choice by rule (§4.11) | A 300-word speech excerpt from the measure list |
+| Consultations and envelope fights | Menus, deals pre-filtered to what each NPC accepts, votes in committee | NPC voices (npc_turn, group rounds) |
+| Leaks | knownBy list, leak rolls, forestalling cost | The leak story's headline and text |
+| Lobbies | Positions, budgets, action choice, influence | The lobby's brief and spokesperson's lines |
+| Budget night | Market reaction, polls, group moods | `narrate`: the broadcast |
+| Regulatory decisions by arm's-length agencies | The decision (from members' traits and the record) | The decision's summary text |
+
+**New request kinds**: none. The budget speech is a `judge` kind; consultations are `npc_turn`; budget night is `narrate`. **New rubric row** (DESIGN §13.3): `budget_speech` weights in §4.7. **Cost**: a budget cycle adds about 6–10 npc_turns, one judge and one narrate for the Finance player (about $1.00–1.40, inside DESIGN §13.8's set-piece week budget); other players see one narrate.
+
+**Prompt-injection and gaming defences** (DESIGN §13.6): the speech is data; the claim lint runs in code before judging; the judge never sees the FiscalPlan's political effects (only its key numbers, for `authenticity`), so it cannot be argued into rewarding a "popular" budget.
+
+---
+
+## 9. Data files, modules and saves
+
+| File | Content | Status |
+|---|---|---|
+| `data/economy-1979.json` | Baseline macro, fiscal, provincial and energy numbers; model parameters | Exists; [lo] lines to verify |
+| `data/machinery-1979.json` | Portfolios, units, levers, envelopes | Exists |
+| `data/fiscal-1979.json` | TaxParameters (§3.2) and the ProgramLine tree (§3.3) keyed to unit ids, reconciled to $55.3bn | New, M0 (from Public Accounts 1979–80) |
+| `data/world-1979-1984.json` | Quarterly world inputs (§2.2) | New, from WORLD in econ-sim.mjs, verified in M0 |
+| `data/measures.json` | About 80 measure templates with scores' parameters: every measure in the six historical budgets, the NEP instruments, Clark's platform, the period's think-tank and NDP proposals | New |
+| `data/levers-1979.json` | Economic and political effects per step for each MACHINERY.md §6.3 lever (§5.1) | New |
+| `data/lobbies.json` | Lobby NPCs, positions, budgets | New |
+| `data/riding-economy-1979.json` | Industry tags, employers, multipliers for 282 ridings | New; generated from census industry data in M0, hand-checked for about 60 one-industry ridings |
+
+| Module | Job |
+|---|---|
+| `engine/econ.js` | §2.4 equations; quarterly solve; weekly interpolation; releases and revisions |
+| `engine/bank.js` | Governor traits, reaction function, pressure, directives |
+| `engine/fiscal.js` | Revenue and spending blocks, transfers formulas, debt |
+| `engine/measures.js` | Scoring (§3.2, §3.7), incidence, group, province and caucus deltas |
+| `engine/budget.js` | The budget-cycle state machine (§4.1), secrecy, votes hook into `house.js` |
+| `engine/regulation.js` | Levers, instruments, lags, agency decisions, lobbies |
+| `engine/regions.js` | Provinces, ridings, employers, closures, pocketbook term |
+
+**Saves**: quarterly history of about 30 national series plus 12 provincial unemployment rates (a few KB a year); the current FiscalPlan and the list of past plans (measures only, about 5 KB each); lever settings; employer stress values. All seeded and deterministic (DESIGN §14.5).
+
+---
+
+## 10. Tests and calibration gates
+
+| Test | Pass condition | Milestone |
+|---|---|---|
+| Hands-off replay, 200 seeds | §2.10 tolerances on every annual series and fiscal year | M0 |
+| Known misses fixed | 1981 Bank rate peak quarter ≥ 18; 1981–82 output fall ≥ 4% | M0 |
+| Provincial replay | 1982 and 1983 provincial unemployment ±1.5 (after the data are verified) | M0 |
+| Policy sanity | Each §2.11 counterfactual stays inside a band agreed with the owner (for example, a 1% of GDP spending stimulus lowers unemployment 0.3–0.8 points in year one) | M0 |
+| Measure scoring | Each historical measure's static cost within ±25% of its budget-paper costing (once loaded) | M0 |
+| Exploit tests | A budget that cuts every tax by half: credibility < 20 within 4 quarters, `prem` > 2, C$ −10%; a budget that balances in one year: recession and unemployment +2; a governor directive: resignation and market event | M0 |
+| Determinism | Same seed and inputs → byte-identical state | M0 |
+| Speech independence | Same FiscalPlan with a Triumph and a Flop speech: identical economic paths; only frame and credibility differ | M1b |
+| Riding sanity | No riding above 30% or below 2% unemployment; one-industry ridings react to their sector | M2 |
+
+---
+
+## 11. Sample play
+
+### 11.1 The player is Finance minister, October–December 1979 (PC minority)
+
+- **Week of 15 Oct (B−8).** The fiscal outlook arrives: status-quo deficit for 1980-81 about $14bn (code), cred 60, Bouey's letter says rates will follow Washington after Volcker's 6 October shift. At P&P the player argues for a $10bn target; Clark's NPC (agenda: "short-term pain for long-term gain", the promise ledger's mortgage-interest pledge) accepts with the energy tax inside it. The Social Development envelope is cut 2%; Flora MacDonald's External envelope is frozen.
+- **Weeks of 22 Oct to 12 Nov.** Consultations: BCNI and the CPA want the domestic price moved toward world quickly; the CLC wants no consumer tax; the Quebec and Ontario treasurers reveal red lines (Ontario: no oil price above X without a federal offset; Quebec: no federal tax on gasoline that crowds its sales tax). The caucus budget committee submission (a player backbencher's memo, graded Success) warns of rural gas-tax anger; caucus pressure rises.
+- **Envelope fight.** The Minister of Transport wants VIA money; the Economic Development committee has $40M of reserve; the player trades an IOU for Mazankowski's support on the excise package.
+- **B−2.** Leak risk 6%: the printers and the PMO are on the knownBy list. The roll fails safe.
+- **Budget night, 11 Dec.** The player wears mukluks (+1 Press, +1 North). The speech grades 71 (Success): frame 1.1. Code applies: CPI level +0.5%, stance −0.55% of GDP in 1980Q1, Business +2, Labour −4, Farm −3, Quebec −6, Alberta +4, nine PC MPs with exposure ≤ −4. The SoCred Deal wants the gas tax revenue shared with Quebec.
+- **13 Dec.** The confidence engine counts. If the player and the whip did nothing different, PC absences and SoCred abstention reproduce 139–133 (DESIGN §7.3). If the player softened the tax to 12¢ for Quebec in the SoCred deal, the vote can pass, and counterfactual B's economy (§2.11) becomes the game's future: a smaller deficit, slightly higher 1980 inflation, no NEP.
+
+### 11.2 The player is a Liberal backbencher from Cape Breton, 1982
+
+The Economy card shows 19% local unemployment, a fish plant at maximum stress and 1,100 mortgages renewing near 19%. Through June 1982, the player: files casework for UI appeals (the queue is 40% larger); writes a caucus submission against the 6 and 5 cap on public-service wages (graded Muddle: the caucus is not listening); lobbies the regional minister for a wharf repair, whose programme has room again after the 1983 recovery budget; and moves an M-motion asking for regional extended UI benefits. When the plant announces a closure, the response window opens: the player arranges a meeting with the DRIE minister (a unit that only exists because the PM merged DREE and ITC in January 1982), wins a $3M loan guarantee, and the riding's pocketbook term records "the government visibly acted" (−1 instead of −3).
+
+### 11.3 The player is PM in 1981 and reorganizes
+
+The PM moves FIRA and the trade commissioners from Industry, Trade and Commerce to External Affairs, and DREE's incentives into a new regional department (MACHINERY.md). The PEMS money follows: $180M of RDIA grants leave the Economic Development envelope's DREE line and land in the new department's line; the Economic Development committee loses its largest discretionary programme, and its chair (a rival) loses leverage. FIRA's stringency lever is now held by the External Affairs minister, who is more sensitive to US relations; the minister's direction moves it from 3 to 2 a quarter later, C_b recovers 2 points, and the World track's US-relations meter improves by 2. The cost (MACHINERY.md §5.1): both units lose about 30 cohesion, so for three quarters RDIA's lapse rises from about 8% to 12% (about $7M of grants unspent, a smaller impulse in Atlantic ridings), its investment pull falls by a fifth, and two riding projects slip a quarter.
+
+---
+
+## 12. Edits for DESIGN.md, open questions, verification list
+
+### 12.1 Edits the DESIGN editor should fold in
+
+1. **§7.1 governing meters**: "inflation, unemployment and interest rates, from a background economy fed by the external event track" → "from the economy model in design/BUDGET-ECONOMY.md §2, fed by external world inputs and moved by budgets, regulation and the Bank of Canada".
+2. **§7.2**: add the President of the Treasury Board and the envelope rules of BUDGET-ECONOMY §4.5; the decision record gains an optional `fiscal` diff (a Measure list) and a `levers` diff.
+3. **§7.3 and §8.7**: the budget debate's amendment and subamendment votes, supply periods and special warrants per BUDGET-ECONOMY §4.8 and §4.10.
+4. **§9.3 seat model**: add the `pocketbook_r` term (§6.2) and the `budgetReception` and `economicVote` Gallup terms (§3.7), each footnoted.
+5. **§12.3 divergence index**: split `economy` into `economy.world` (always 0: world inputs follow history) and the domestic economy, which is not an index but the model's state. Remove "the player can only cushion them": the player can change the domestic path within the bounds of §2.11.
+6. **§13.3**: add `budget_speech` to the rubric table (§4.7).
+7. **§15**: add the Budget Builder, Fiscal Monitor, Economy dashboard, envelope board, regulatory desk and riding Economy card (§7).
+8. **§16**: M0 gains `econ.js`, `fiscal.js`, `measures.js` and the calibration gate (§10); M1a shows the Economy card and the dashboard (read-only); M2 ships the budget cycle for a player Finance minister and the regulatory desk.
+
+### 12.2 Open questions for the owner
+
+1. **Model depth.** The core is about 25 equations, calibrated to annual targets. Should the M0 port also add an explicit investment and housing block (closer to the period's real models, harder to explain)? Recommendation: not before M2.
+2. **How much power?** §2.11 says a government can move unemployment by about one point and inflation by one to three. Is that the right amount of agency for a game? Higher values make play more exciting and history less sticky.
+3. **Hands-off is the NPC historical track.** Agreed? The alternative is "no new policy after June 1979", which would not reproduce history (the NEP and 6 and 5 matter).
+4. **Detail in the builder.** The PIT schedule has 13 brackets. Expose all of them, or offer "simple mode" (a few sliders that code maps to the brackets) with an "expert mode" toggle? Recommendation: both.
+5. **Generated years after 1984.** Keep the world inputs stochastic around trends, or replay real world history (the 1986 oil collapse, the 1987 crash, the 1990–91 recession) as hard anchors? Recommendation: replay through 1993, stochastic after.
+
+### 12.3 Verification list (feeds DESIGN §16 M0)
+
+1. The 1979 federal PIT schedule (thresholds), exemptions, the child tax credit amount, the federal tax reduction, RRSP limits.
+2. CIT details: M&P deduction, inventory allowance, ITC rates by region, CCA classes, resource allowance.
+3. MST rate and exemptions in 1979 (9%?), excise rates on alcohol and tobacco.
+4. UI parameters in 1979 (benefit rate, entrance requirement, premium rates), OAS and Family Allowance amounts.
+5. Quarterly world inputs (US fed funds, US GDP, US CPI, oil, USD index, US housing starts).
+6. The domestic oil price path 1979–84 and eastern import volumes.
+7. Public Accounts 1979–80 revenue and spending by line and by vote (replaces the [lo] decompositions).
+8. Provincial unemployment 1979–84 (LFS) and provincial fiscal positions.
+9. Procedure: the budget debate's length in 1979, the supply calendar and allotted days, special warrants in 1979–80, the Main Estimates tabling date, whether a PMB reducing a tax was in order.
+10. Budget lock-up practice in 1979; the 1983 budget leak details; Crosbie's mukluks.
+11. Bouey's reappointment date (1980) and the Bank rate change dates in 1979.
+12. Lobby organizations active in 1979 and their leaders (for real-people rules, DESIGN §12.4).
