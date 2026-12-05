@@ -1,0 +1,507 @@
+[
+ {
+  "id": "P-boat-people",
+  "title": "Sponsor a boat-people family",
+  "kind": "prologue",
+  "template": null,
+  "weeks": [
+   2,
+   3
+  ],
+  "eligibility": {
+   "weeks": [
+    2,
+    3
+   ]
+  },
+  "gatekeepers": [
+   "role:notable_clergy"
+  ],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "drive",
+    "weeks": [
+     1,
+     2
+    ],
+    "hoursNeeded": 6,
+    "writing": "press_release",
+    "success": "church group regard ≥ 20 and hours met"
+   }
+  ],
+  "cost": {
+   "opportunity": "six riding hours in the first busy fortnight"
+  },
+  "reward": {
+   "local": 3,
+   "groups": {
+    "churches": 1,
+    "ethnic": 1
+   },
+   "accomplishment": null
+  },
+  "text": "Churches and service clubs across Canada are forming groups of five to sponsor Indochinese refugee families. Your clergy notable wants the MP at the first meeting and a release in the weekly.",
+  "conf": "firm",
+  "confNote": "private sponsorship of Indochinese refugees, 1979 ; the riding group is fictional"
+ },
+ {
+  "id": "P-nl-election",
+  "title": "Newfoundland votes",
+  "kind": "prologue",
+  "template": null,
+  "weeks": [
+   3,
+   3
+  ],
+  "eligibility": {
+   "weeks": [
+    2,
+    3
+   ],
+   "regions": [
+    "Atlantic"
+   ]
+  },
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "phone_canvass",
+    "weeks": [
+     1,
+     1
+    ],
+    "hoursNeeded": 4,
+    "writing": null,
+    "success": "hours only; the result is history"
+   }
+  ],
+  "reward": {
+   "partyBase": 1,
+   "caucus": 1
+  },
+  "text": "Brian Peckford's PCs face the voters on 18 June. Atlantic Tory MPs are asked for phone-canvass evenings. The result does not depend on you.",
+  "conf": "firm",
+  "confNote": "Newfoundland general election, 18 June 1979; PC majority"
+ },
+ {
+  "id": "S-prince-albert",
+  "title": "Help in the Prince Albert by-election",
+  "kind": "setpiece",
+  "template": "E38",
+  "weeks": [
+   22,
+   25
+  ],
+  "eligibility": {
+   "anchor": "S-1979-11-19-prince-albert",
+   "flags": [
+    "diefenbaker_died"
+   ]
+  },
+  "gatekeepers": [
+   "role:campaign_chair"
+  ],
+  "competitors": [
+   {
+    "name": "the NDP campaign",
+    "strength": 60
+   },
+   {
+    "name": "the Liberal campaign",
+    "strength": 35
+   }
+  ],
+  "phases": [
+   {
+    "key": "travel",
+    "weeks": [
+     1,
+     2
+    ],
+    "hoursNeeded": 8,
+    "writing": null,
+    "success": "hours on the ground in Prince Albert"
+   },
+   {
+    "key": "canvass",
+    "weeks": [
+     2,
+     4
+    ],
+    "hoursNeeded": 10,
+    "writing": "statement",
+    "success": "the seat model decides (swing ×1.5 against the government; Diefenbaker's personal vote removed)"
+   }
+  ],
+  "cost": {
+   "opportunity": "travel to Saskatchewan in a sitting month; the whip wants you in the House"
+  },
+  "reward": {
+   "partyBase": 2,
+   "leader": 2,
+   "caucus": 1
+  },
+  "text": "John Diefenbaker had sat in the Commons since 1940 and for Prince Albert since 1953. His death leaves the seat open; polling day is 19 November. The NDP has a strong local candidate. Volunteers from across the caucus are asked for weekends.",
+  "realOutcome": "Stan Hovdebo (NDP) won the by-election on 19 November 1979",
+  "conf": "firm",
+  "confNote": "by-election date and winner: people-1979.json byElections1979"
+ },
+ {
+  "id": "S-december-vote",
+  "title": "Count the House",
+  "kind": "setpiece",
+  "template": null,
+  "weeks": [
+   26,
+   28
+  ],
+  "eligibility": {
+   "anchor": "S-1979-12-13-confidence-vote"
+  },
+  "gatekeepers": [
+   "role:deputy_whip",
+   "npc_fabien_roy"
+  ],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "attendance",
+    "weeks": [
+     1,
+     3
+    ],
+    "hoursNeeded": 6,
+    "writing": null,
+    "success": "whip_duty and House-duty hours lower PC absence odds (house.confidenceVote)"
+   },
+   {
+    "key": "creditistes",
+    "weeks": [
+     1,
+     3
+    ],
+    "hoursNeeded": 4,
+    "writing": "caucus_submission",
+    "success": "Deal score ≥ 60 with the Social Credit MPs (code acceptance)"
+   }
+  ],
+  "reward": {
+   "whip": 3,
+   "leader": 2
+  },
+  "engineHandled": true,
+  "text": "The budget is coming and the government is six votes short of a majority. The whips want every Tory in the chamber, and somebody has to talk to the Créditistes.",
+  "realOutcome": "Defeated 139–133 on 13 December 1979 on the NDP subamendment; Social Credit abstained",
+  "conf": "firm"
+ },
+ {
+  "id": "A2",
+  "title": "Bring the Canada Games home",
+  "kind": "pitch",
+  "template": "A2",
+  "weeks": null,
+  "deadlineWeeks": 40,
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban",
+    "rural"
+   ],
+   "minElectors": 40000
+  },
+  "gatekeepers": [
+   "role:notable_reeve_or_mayor",
+   "role:minister_sport",
+   "role:premier"
+  ],
+  "competitors": [
+   {
+    "name": "a larger city in the province",
+    "strength": 55
+   },
+   {
+    "name": "a neighbouring town",
+    "strength": 40
+   }
+  ],
+  "phases": [
+   {
+    "key": "local_committee",
+    "weeks": [
+     1,
+     10
+    ],
+    "hoursNeeded": 14,
+    "writing": "pitch_letter",
+    "success": "3 of 4 local leaders regard ≥ 20"
+   },
+   {
+    "key": "federal_share",
+    "weeks": [
+     8,
+     26
+    ],
+    "hoursNeeded": 18,
+    "writing": "caucus_submission",
+    "success": "Sport Canada share approved (minister regard ≥ 30) and the province matches"
+   },
+   {
+    "key": "bid_book",
+    "weeks": [
+     20,
+     40
+    ],
+    "hoursNeeded": 12,
+    "writing": "statement",
+    "success": "bid score vs competitors"
+   }
+  ],
+  "cost": {
+   "risk": "arena-not-ready seed",
+   "opportunity": "neighbouring MPs resent −3"
+  },
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 2
+   },
+   "local": 10,
+   "profile": 3,
+   "project": true
+  },
+  "text": "The Canada Games Council will choose a host for a future Games. A mid-sized town with a new arena and enough volunteers can win it.",
+  "conf": "template; no real bid or host is named"
+ },
+ {
+  "id": "A5",
+  "title": "A federal office for the riding",
+  "kind": "pitch",
+  "template": "A5",
+  "weeks": null,
+  "deadlineWeeks": 36,
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban",
+    "rural"
+   ]
+  },
+  "gatekeepers": [
+   "role:regional_minister",
+   "role:president_treasury_board"
+  ],
+  "competitors": [
+   {
+    "name": "two other ridings",
+    "strength": 55
+   }
+  ],
+  "phases": [
+   {
+    "key": "dossier",
+    "weeks": [
+     1,
+     10
+    ],
+    "hoursNeeded": 12,
+    "writing": "pitch_letter",
+    "success": "a credible dossier: office space, a bilingual workforce, a commute"
+   },
+   {
+    "key": "cabinet_case",
+    "weeks": [
+     8,
+     26
+    ],
+    "hoursNeeded": 18,
+    "writing": "caucus_submission",
+    "success": "Treasury Board and the receiving minister agree"
+   }
+  ],
+  "cost": {
+   "risk": "the public-service union fights the move; the \"pork\" story"
+  },
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 2
+   },
+   "local": 8,
+   "project": true
+  },
+  "text": "The government talks about moving federal work out of Ottawa. A regional processing office with 150 jobs is on somebody's list.",
+  "conf": "template"
+ },
+ {
+  "id": "A7",
+  "title": "A harbour, post office or airport terminal",
+  "kind": "pitch",
+  "template": "A7",
+  "weeks": null,
+  "deadlineWeeks": 30,
+  "eligibility": {
+   "settings": [
+    "rural",
+    "suburban",
+    "urban"
+   ]
+  },
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "competitors": [
+   {
+    "name": "a neighbouring riding",
+    "strength": 45
+   }
+  ],
+  "phases": [
+   {
+    "key": "local_case",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 10,
+    "writing": "pitch_letter",
+    "success": "regional minister regard ≥ 20"
+   },
+   {
+    "key": "department",
+    "weeks": [
+     6,
+     20
+    ],
+    "hoursNeeded": 14,
+    "writing": "caucus_submission",
+    "success": "the department moves it up its priority list"
+   }
+  ],
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 1
+   },
+   "local": 6,
+   "project": true
+  },
+  "text": "Small, frequent, classic constituency work: a small-craft harbour, a post office or a regional airport terminal. Persistence wins it.",
+  "conf": "template"
+ },
+ {
+  "id": "A12",
+  "title": "A highway, bridge or ferry",
+  "kind": "pitch",
+  "template": "A12",
+  "weeks": null,
+  "deadlineWeeks": 40,
+  "eligibility": {
+   "settings": [
+    "rural",
+    "suburban"
+   ]
+  },
+  "gatekeepers": [
+   "role:regional_minister",
+   "role:premier"
+  ],
+  "competitors": [
+   {
+    "name": "the province's own list",
+    "strength": 55
+   }
+  ],
+  "phases": [
+   {
+    "key": "coalition",
+    "weeks": [
+     1,
+     10
+    ],
+    "hoursNeeded": 12,
+    "writing": "pitch_letter",
+    "success": "the mayors on side"
+   },
+   {
+    "key": "cost_share",
+    "weeks": [
+     8,
+     30
+    ],
+    "hoursNeeded": 20,
+    "writing": "caucus_submission",
+    "success": "a federal-provincial cost-share agreement"
+   }
+  ],
+  "cost": {
+   "risk": "cost overrun seed",
+   "opportunity": "the province takes the credit"
+  },
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 2
+   },
+   "local": 8,
+   "project": true
+  },
+  "text": "The twinning, the bridge or the ferry everyone at the Legion has wanted since 1958. The province is the gatekeeper.",
+  "conf": "template"
+ },
+ {
+  "id": "A11",
+  "title": "A centennial worth remembering",
+  "kind": "pitch",
+  "template": "A11",
+  "weeks": null,
+  "deadlineWeeks": 30,
+  "eligibility": {
+   "settings": [
+    "rural",
+    "suburban",
+    "urban"
+   ]
+  },
+  "gatekeepers": [
+   "role:minister_secretary_of_state",
+   "role:notable_community"
+  ],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "committee",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 8,
+    "writing": "pitch_letter",
+    "success": "a local committee with every community represented"
+   },
+   {
+    "key": "funding",
+    "weeks": [
+     6,
+     20
+    ],
+    "hoursNeeded": 10,
+    "writing": "statement",
+    "success": "Secretary of State funding and a commemorative day that goes well"
+   }
+  ],
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 1
+   },
+   "local": 6,
+   "groups": {
+    "community": 2
+   }
+  },
+  "text": "A town anniversary is coming. Done well, it brings everyone in. Done badly, it reopens old quarrels (Indigenous and Acadian sensitivities are handled with care).",
+  "conf": "template"
+ }
+]

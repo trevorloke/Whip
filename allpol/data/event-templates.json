@@ -1,0 +1,1411 @@
+[
+ {
+  "id": "A1",
+  "family": "A",
+  "title": "Olympic bid",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {
+   "cities": [
+    "Calgary",
+    "Toronto",
+    "Vancouver",
+    "Montréal"
+   ]
+  },
+  "params": [],
+  "effects": {},
+  "levers": [
+   "lobby_minister",
+   "social_circuit"
+  ],
+  "writing": "statement",
+  "text": "A city bids for the Olympics; Ottawa's guarantee is the price of entry.",
+  "conf": "template",
+  "arc": true,
+  "realExamples": [
+   {
+    "text": "Calgary was chosen for 1988 on 30 Sep 1981",
+    "conf": "firm"
+   }
+  ]
+ },
+ {
+  "id": "A2",
+  "family": "A",
+  "title": "Canada Games",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [
+   "arc_work",
+   "lobby_minister"
+  ],
+  "writing": "pitch_letter",
+  "text": "A winnable early prize for backbenchers.",
+  "conf": "template",
+  "arc": "A2"
+ },
+ {
+  "id": "A3",
+  "family": "A",
+  "title": "Commonwealth, Pan Am or University Games",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "pitch_letter",
+  "text": "A middle-tier games bid with an External Affairs angle (the 1977 Gleneagles Agreement).",
+  "conf": "template",
+  "arc": true,
+  "realExamples": [
+   {
+    "text": "Edmonton hosted the 1983 Universiade",
+    "conf": "firm"
+   }
+  ]
+ },
+ {
+  "id": "A4",
+  "family": "A",
+  "title": "World's fair or expo",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "statement",
+  "text": "A multi-year federal pavilion and cost-share fight.",
+  "conf": "template",
+  "arc": true,
+  "realExamples": [
+   {
+    "text": "Expo 86, Vancouver",
+    "conf": "firm"
+   }
+  ]
+ },
+ {
+  "id": "A5",
+  "family": "A",
+  "title": "A federal office moved to the riding",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [
+   "lobby_minister"
+  ],
+  "writing": "pitch_letter",
+  "text": "Decentralization: 150 jobs on somebody's list.",
+  "conf": "template",
+  "arc": "A5"
+ },
+ {
+  "id": "A6",
+  "family": "A",
+  "title": "Military base, contract or maintenance work",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "caucus_submission",
+  "text": "Keep a base open or win a contract; politics over price ignites regional fury.",
+  "conf": "template",
+  "arc": true
+ },
+ {
+  "id": "A7",
+  "family": "A",
+  "title": "Federal building, wharf, harbour or airport",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [
+   "arc_work",
+   "lobby_minister"
+  ],
+  "writing": "pitch_letter",
+  "text": "Classic constituency pork; persistence wins it.",
+  "conf": "template",
+  "arc": "A7"
+ },
+ {
+  "id": "A8",
+  "family": "A",
+  "title": "Regional development grant for a plant",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "caucus_submission",
+  "text": "A firm will locate here or in the next riding, for a DREE incentive.",
+  "conf": "template",
+  "arc": true
+ },
+ {
+  "id": "A9",
+  "family": "A",
+  "title": "Crown corporation headquarters or a lab",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "caucus_submission",
+  "text": "Like a federal office, larger and slower.",
+  "conf": "template",
+  "arc": true
+ },
+ {
+  "id": "A10",
+  "family": "A",
+  "title": "Host a festival, convention or summit",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "pitch_letter",
+  "text": "Venue, security and hotel rooms, plus a minister's favour.",
+  "conf": "template",
+  "arc": true,
+  "realExamples": [
+   {
+    "text": "Montebello G7, July 1981",
+    "conf": "firm"
+   }
+  ]
+ },
+ {
+  "id": "A11",
+  "family": "A",
+  "title": "Anniversary or heritage celebration",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "statement",
+  "text": "A centennial done well brings everyone in.",
+  "conf": "template",
+  "arc": "A11"
+ },
+ {
+  "id": "A12",
+  "family": "A",
+  "title": "Highway, bridge or ferry",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "pitch_letter",
+  "text": "A long arc; the province is the gatekeeper.",
+  "conf": "template",
+  "arc": "A12"
+ },
+ {
+  "id": "A13",
+  "family": "A",
+  "title": "Arts or cultural institution",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "settings": [
+    "urban"
+   ]
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "pitch_letter",
+  "text": "A museum branch or a regional production centre; \"elitist spending\" attacks follow.",
+  "conf": "template",
+  "arc": true
+ },
+ {
+  "id": "B14",
+  "family": "B",
+  "title": "Plant layoffs",
+  "weight": 2,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban"
+   ]
+  },
+  "params": [
+   {
+    "key": "severity",
+    "allowed": [
+     "a shift",
+     "a third of the workforce",
+     "closure"
+    ]
+   },
+   {
+    "key": "industry",
+    "allowed": [
+     "auto parts",
+     "appliances",
+     "textiles",
+     "food processing",
+     "steel fabrication"
+    ]
+   }
+  ],
+  "effects": {
+   "local": [
+    -3,
+    -1
+   ],
+   "caseQueue": [
+    2,
+    6
+   ],
+   "groups": {
+    "labour": [
+     -1,
+     0
+    ]
+   },
+   "gallupGov": [
+    -0.2,
+    0
+   ]
+  },
+  "levers": [
+   "casework",
+   "lobby_minister",
+   "press_release",
+   "town_hall"
+  ],
+  "writing": "press_release",
+  "text": "A branch plant announces layoffs; the union local calls the MP before the company does.",
+  "conf": "template"
+ },
+ {
+  "id": "B15",
+  "family": "B",
+  "title": "Resource-industry layoffs",
+  "weight": 2,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "settings": [
+    "rural"
+   ]
+  },
+  "params": [
+   {
+    "key": "industry",
+    "allowed": [
+     "mining",
+     "forestry",
+     "the fishery",
+     "a pulp mill"
+    ]
+   }
+  ],
+  "effects": {
+   "local": [
+    -2,
+    0
+   ],
+   "caseQueue": [
+    1,
+    4
+   ]
+  },
+  "levers": [
+   "casework",
+   "lobby_minister",
+   "statement"
+  ],
+  "writing": "statement",
+  "text": "A mill or mine cuts a shift; the town counts its mortgages.",
+  "conf": "template"
+ },
+ {
+  "id": "B16",
+  "family": "B",
+  "title": "Farm crisis and foreclosures",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "settings": [
+    "rural"
+   ],
+   "regions": [
+    "Prairies",
+    "Ontario",
+    "Quebec"
+   ]
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Interest rates and land prices meet; the tractor convoy forms.",
+  "conf": "template"
+ },
+ {
+  "id": "B17",
+  "family": "B",
+  "title": "Mortgage renewal shock",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "minDate": "1981-01-01"
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Renewals at 18 per cent (1981–82).",
+  "conf": "template"
+ },
+ {
+  "id": "B18",
+  "family": "B",
+  "title": "A strike in federal jurisdiction",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Back-to-work legislation; every member must vote.",
+  "conf": "template"
+ },
+ {
+  "id": "B19",
+  "family": "B",
+  "title": "A bailout request",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A Massey or Dome type asks for help; jobs in your region decide your side.",
+  "conf": "template"
+ },
+ {
+  "id": "B20",
+  "family": "B",
+  "title": "Fishery quota cut",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "regions": [
+    "Atlantic",
+    "BC",
+    "Quebec"
+   ],
+   "settings": [
+    "rural"
+   ]
+  },
+  "params": [
+   {
+    "key": "species",
+    "allowed": [
+     "northern cod",
+     "herring",
+     "lobster",
+     "salmon",
+     "redfish"
+    ]
+   }
+  ],
+  "effects": {
+   "local": [
+    -3,
+    -1
+   ],
+   "caseQueue": [
+    2,
+    4
+   ],
+   "groups": {
+    "fisheries": [
+     -2,
+     -1
+    ]
+   }
+  },
+  "levers": [
+   "lobby_minister",
+   "casework",
+   "statement"
+  ],
+  "writing": "press_release",
+  "text": "Fisheries and Oceans trims a quota; the wharf is angry and the plant is worried.",
+  "conf": "template"
+ },
+ {
+  "id": "B21",
+  "family": "B",
+  "title": "The Crow Rate",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {
+   "regions": [
+    "Prairies"
+   ],
+   "minDate": "1981-01-01"
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A divisive multi-month fight; every Prairie MP picks a side.",
+  "conf": "template"
+ },
+ {
+  "id": "B22",
+  "family": "B",
+  "title": "Save our train",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "minDate": "1981-06-01"
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "VIA service cuts (1981) close a station.",
+  "conf": "template",
+  "realExamples": [
+   {
+    "text": "VIA cut about 40% of service in 1981",
+    "conf": "fairly_sure"
+   }
+  ]
+ },
+ {
+  "id": "B23",
+  "family": "B",
+  "title": "Tight-money protest",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "High rates split government backbenchers from Finance.",
+  "conf": "template"
+ },
+ {
+  "id": "C24",
+  "family": "C",
+  "title": "Flood or high water",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "months": [
+    "06",
+    "07"
+   ]
+  },
+  "params": [
+   {
+    "key": "waterway",
+    "allowed": [
+     "the river",
+     "the creek",
+     "the lake"
+    ]
+   }
+  ],
+  "effects": {
+   "caseQueue": [
+    2,
+    6
+   ],
+   "local": [
+    -1,
+    2
+   ]
+  },
+  "levers": [
+   "casework",
+   "statement"
+  ],
+  "writing": "statement",
+  "text": "High water threatens homes; disaster assistance is a federal-provincial tangle.",
+  "conf": "template"
+ },
+ {
+  "id": "C25",
+  "family": "C",
+  "title": "Forest fire or evacuation",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "months": [
+    "06",
+    "07",
+    "08",
+    "09"
+   ],
+   "settings": [
+    "rural"
+   ],
+   "regions": [
+    "BC",
+    "Prairies",
+    "Ontario",
+    "Quebec",
+    "North"
+   ]
+  },
+  "params": [
+   {
+    "key": "scale",
+    "allowed": [
+     "a cottage road",
+     "a reserve community",
+     "a mill town"
+    ]
+   }
+  ],
+  "effects": {
+   "caseQueue": [
+    1,
+    4
+   ],
+   "local": [
+    -1,
+    2
+   ],
+   "stress": [
+    1,
+    2
+   ]
+  },
+  "levers": [
+   "casework",
+   "statement"
+  ],
+  "writing": "statement",
+  "text": "Smoke over the riding; an evacuation; the MP is expected on the scene, not in the way.",
+  "conf": "template"
+ },
+ {
+  "id": "C26",
+  "family": "C",
+  "title": "Blizzard, ice storm or tornado",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "months": [
+    "06",
+    "07",
+    "08",
+    "11",
+    "12",
+    "01",
+    "02"
+   ]
+  },
+  "params": [
+   {
+    "key": "storm",
+    "allowed": [
+     "a tornado",
+     "an ice storm",
+     "a blizzard"
+    ]
+   }
+  ],
+  "effects": {
+   "caseQueue": [
+    1,
+    5
+   ],
+   "local": [
+    -1,
+    2
+   ]
+  },
+  "levers": [
+   "casework",
+   "statement"
+  ],
+  "writing": "statement",
+  "text": "Weather does what weather does; the lines are down and the phones ring.",
+  "conf": "template"
+ },
+ {
+  "id": "C27",
+  "family": "C",
+  "title": "Mine disaster",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "settings": [
+    "rural"
+   ]
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Handled as respectful news; families are never characters.",
+  "conf": "template"
+ },
+ {
+  "id": "C28",
+  "family": "C",
+  "title": "Pollution or contamination",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Acid rain, a PCB spill. Grassy Narrows is portrayed only as its community describes it, never as a mechanic.",
+  "conf": "template"
+ },
+ {
+  "id": "C29",
+  "family": "C",
+  "title": "Derailment and evacuation",
+  "weight": 0,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "anchorOnly": "H-1979-11-10-mississauga"
+  },
+  "params": [
+   {
+    "key": "cargo",
+    "allowed": [
+     "chlorine and propane"
+    ]
+   }
+  ],
+  "effects": {
+   "caseQueue": [
+    1,
+    3
+   ]
+  },
+  "levers": [
+   "casework",
+   "statement",
+   "press_release"
+  ],
+  "writing": "press_release",
+  "text": "In M1a this template fires only as the real Mississauga anchor (10 Nov 1979); the win is turning disaster into dangerous-goods rules.",
+  "conf": "firm",
+  "confNote": "the anchor ; template otherwise"
+ },
+ {
+  "id": "C30",
+  "family": "C",
+  "title": "Offshore disaster",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "The Ocean Ranger (15 Feb 1982) is an unchangeable hard anchor; play covers only the response.",
+  "conf": "template"
+ },
+ {
+  "id": "C31",
+  "family": "C",
+  "title": "Public health scare",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A product recall; handled with care.",
+  "conf": "template"
+ },
+ {
+  "id": "D32",
+  "family": "D",
+  "title": "A personal scandal surfaces",
+  "weight": 0,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "baggageOnly": true
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": "statement",
+  "text": "Fired by baggage (DESIGN §3.8) with the storylet frames; about the player only.",
+  "conf": "template"
+ },
+ {
+  "id": "D33",
+  "family": "D",
+  "title": "A patronage story",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "party": "PC",
+   "weeks": [
+    6,
+    40
+   ]
+  },
+  "params": [
+   {
+    "key": "angle",
+    "allowed": [
+     "a riding executive on a federal board",
+     "a contract to a party donor",
+     "a summer-job list"
+    ]
+   }
+  ],
+  "effects": {
+   "press": [
+    -4,
+    -1
+   ],
+   "local": [
+    -1,
+    1
+   ]
+  },
+  "levers": [
+   "statement",
+   "press_release"
+  ],
+  "writing": "statement",
+  "text": "A fictional riding-level patronage story touches the player's association; the player answers. Never involves a real person.",
+  "conf": "template",
+  "realPeople": "never"
+ },
+ {
+  "id": "D34",
+  "family": "D",
+  "title": "A minister's scandal in your party",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "fictionalMinistersOnly": true,
+   "minDate": "1980-03-01"
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Only fictional ministers appointed in play. Disabled in M1a (every 1979 minister is real).",
+  "conf": "template",
+  "realPeople": "never"
+ },
+ {
+  "id": "D35",
+  "family": "D",
+  "title": "Leaks",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Cabinet or budget leaks; you may be the leaker, the accused or the beneficiary.",
+  "conf": "template"
+ },
+ {
+  "id": "D36",
+  "family": "D",
+  "title": "Expenses or a junket",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "weeks": [
+    8,
+    40
+   ]
+  },
+  "params": [
+   {
+    "key": "item",
+    "allowed": [
+     "a riding office lease",
+     "a travel claim",
+     "a parliamentary trip"
+    ]
+   }
+  ],
+  "effects": {
+   "press": [
+    -3,
+    0
+   ],
+   "whip": [
+    -1,
+    0
+   ]
+  },
+  "levers": [
+   "statement"
+  ],
+  "writing": "statement",
+  "text": "A reporter asks about one of the player's own claims. It is either clean, sloppy or worse, by code.",
+  "conf": "template"
+ },
+ {
+  "id": "D37",
+  "family": "D",
+  "title": "A media gaffe",
+  "weight": 2,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [
+   {
+    "key": "setting",
+    "allowed": [
+     "a hot microphone",
+     "a scrum",
+     "an Open Line call-in",
+     "a Rotary lunch"
+    ]
+   }
+  ],
+  "effects": {
+   "press": [
+    -4,
+    -1
+   ],
+   "leader": [
+    -2,
+    0
+   ]
+  },
+  "levers": [
+   "statement",
+   "scrum"
+  ],
+  "writing": "statement",
+  "text": "The player's own words, clipped. Quick-response writing is judged.",
+  "conf": "template"
+ },
+ {
+  "id": "E38",
+  "family": "E",
+  "title": "By-election",
+  "weight": 1,
+  "m1a": false,
+  "scale": "regional",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A seat opens; campaign in someone else's riding. Prince Albert is the M1a set piece.",
+  "conf": "template"
+ },
+ {
+  "id": "E39",
+  "family": "E",
+  "title": "Free vote",
+  "weight": 1,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "sitting": true
+  },
+  "params": [
+   {
+    "key": "question",
+    "allowed": [
+     "restoring capital punishment",
+     "a lottery bill",
+     "Sunday shopping",
+     "a private member's motion on metric"
+    ]
+   }
+  ],
+  "effects": {
+   "caucus": [
+    -1,
+    1
+   ],
+   "local": [
+    -2,
+    2
+   ]
+  },
+  "levers": [
+   "debate_speech",
+   "caucus_speech"
+  ],
+  "writing": "caucus_speech",
+  "text": "A conscience vote; no party penalty, but factions remember.",
+  "conf": "template",
+  "realExamples": [
+   {
+    "text": "capital punishment was abolished in 1976",
+    "conf": "firm"
+   }
+  ]
+ },
+ {
+  "id": "E40",
+  "family": "E",
+  "title": "Royal or papal visit",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Get the riding on the itinerary; protocol and protest.",
+  "conf": "template"
+ },
+ {
+  "id": "E41",
+  "family": "E",
+  "title": "Foreign leader's visit or summit",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Diplomatic risk and protest.",
+  "conf": "template"
+ },
+ {
+  "id": "E42",
+  "family": "E",
+  "title": "Leadership review or convention",
+  "weight": 1,
+  "m1a": false,
+  "scale": "national",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Pick a side, chair a campaign, or run.",
+  "conf": "template"
+ },
+ {
+  "id": "E43",
+  "family": "E",
+  "title": "Special committee",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "sitting": true
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Seek appointment through the whip; draft the report.",
+  "conf": "template"
+ },
+ {
+  "id": "E44",
+  "family": "E",
+  "title": "Private member's bill",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "sitting": true
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Win the draw, draft the bill, survive the hour.",
+  "conf": "template"
+ },
+ {
+  "id": "E45",
+  "family": "E",
+  "title": "Floor-crossing approach",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Someone wants to cross, or you are courted.",
+  "conf": "template"
+ },
+ {
+  "id": "E46",
+  "family": "E",
+  "title": "Shuffle",
+  "weight": 0.5,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "weeks": [
+    19,
+    40
+   ]
+  },
+  "params": [
+   {
+    "key": "scope",
+    "allowed": [
+     "parliamentary secretaries",
+     "committee chairs"
+    ]
+   }
+  ],
+  "effects": {
+   "caucus": [
+    -1,
+    1
+   ]
+  },
+  "levers": [
+   "social_circuit",
+   "lobby_minister"
+  ],
+  "writing": null,
+  "text": "Posts below cabinet rotate in the fall; code runs the selection round (D19). Cabinet itself does not change in M1a.",
+  "conf": "template"
+ },
+ {
+  "id": "E47",
+  "family": "E",
+  "title": "Caucus revolt or letter",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Sign, organize or squash.",
+  "conf": "template"
+ },
+ {
+  "id": "E48",
+  "family": "E",
+  "title": "Fundraising crisis",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "The riding association is broke; the 1974 Election Expenses Act frames the fix.",
+  "conf": "template"
+ },
+ {
+  "id": "E49",
+  "family": "E",
+  "title": "Provincial election in your province",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "provincialElection": true
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Help, endorse or run (§9A). Newfoundland (18 June 1979) is the M1a prologue beat.",
+  "conf": "template"
+ },
+ {
+  "id": "E50",
+  "family": "E",
+  "title": "SoCred revival",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {
+   "party": "SC"
+  },
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Rebuild a national party from a by-election and a Western movement.",
+  "conf": "template"
+ },
+ {
+  "id": "E51",
+  "family": "E",
+  "title": "City election",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Help, endorse or run (§9B).",
+  "conf": "template"
+ },
+ {
+  "id": "E52",
+  "family": "E",
+  "title": "Media acquisition",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A paper or station for sale (§9C).",
+  "conf": "template"
+ },
+ {
+  "id": "E53",
+  "family": "E",
+  "title": "Inquiry",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A royal commission or police inquiry (§10A).",
+  "conf": "template"
+ },
+ {
+  "id": "E54",
+  "family": "E",
+  "title": "Foreign campaign",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Advise a sister party abroad (§10B).",
+  "conf": "template"
+ },
+ {
+  "id": "E55",
+  "family": "E",
+  "title": "Death of a colleague",
+  "weight": 0,
+  "m1a": true,
+  "scale": "riding",
+  "eligibility": {
+   "realDeathsOnly": true
+  },
+  "params": [],
+  "effects": {},
+  "levers": [
+   "statement"
+  ],
+  "writing": "statement",
+  "text": "In M1a it fires only for documented deaths (Wagner, Diefenbaker): a tribute, and in Prince Albert a by-election. Never a fictional death of a real person.",
+  "conf": "firm",
+  "confNote": "the anchors"
+ },
+ {
+  "id": "F56",
+  "family": "F",
+  "title": "A language-rights flashpoint",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Bilingual services in town; Manitoba 1983–84 as the model.",
+  "conf": "template"
+ },
+ {
+  "id": "F57",
+  "family": "F",
+  "title": "An Indigenous land claim",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Handled with respect; never resolved by a speech alone.",
+  "conf": "template"
+ },
+ {
+  "id": "F58",
+  "family": "F",
+  "title": "An immigration case",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A constituent facing deportation (the M1a deck carries the small version).",
+  "conf": "template"
+ },
+ {
+  "id": "F59",
+  "family": "F",
+  "title": "Northern sovereignty",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "An Arctic incident; the Polar Sea (1985) as the archetype.",
+  "conf": "template"
+ },
+ {
+  "id": "F60",
+  "family": "F",
+  "title": "Acid-rain diplomacy",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "A hot issue with the United States, 1980–84.",
+  "conf": "template"
+ },
+ {
+  "id": "F61",
+  "family": "F",
+  "title": "Metric backlash",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Gas stations, grocers and defiant MPs.",
+  "conf": "template"
+ },
+ {
+  "id": "F62",
+  "family": "F",
+  "title": "Criminal law reform",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "The Young Offenders Act era.",
+  "conf": "template"
+ },
+ {
+  "id": "F63",
+  "family": "F",
+  "title": "Lotteries and sport funding",
+  "weight": 1,
+  "m1a": false,
+  "scale": "riding",
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "levers": [],
+  "writing": null,
+  "text": "Loto-Canada's wind-down [?: check the 1979 transfer to the provinces].",
+  "conf": "?"
+ }
+]

@@ -42,7 +42,7 @@ Caveat: en and fr Wikipedia are not fully independent (both often draw on the Li
 - The Liberal shadow cabinet (Oct–Dec 1979) and almost all NDP critic files. No reachable source lists them.
 - The federal NDP whip, the NDP federal president in 1979, and the Social Credit party president.
 - Pre-dissolution standings for Newfoundland and Quebec after floor-crossings and by-elections. The 1975 and 1976 election results are given instead.
-- Some premiers' swearing-in dates (Buchanan, Hatfield, Lyon) come from memory.
+- Some premiers' swearing-in dates (Buchanan, Lyon) come from memory. Hatfield's was corrected to 11 Nov 1970 in the Dec 2026 audit (Richard Hatfield; List of premiers of New Brunswick).
 - Exact municipal election dates for Halifax, Regina, Saskatoon, Victoria and Quebec City (1981 is inferred), and for Calgary (15 Oct 1980). For Ontario cities, Nov 1980 is well established, but the exact day is inferred.
 - No dates at all for Al Gleeson, Henry Baker or Robin Sears.
 - Conflicts to resolve by hand: Thomas Cossitt's birth (infobox says 1923, category says 1927; 1927 is likely); Peter Lougheed's birth (en says 1928, fr says 1926; 1928 is correct); John McDermid's death (en says 2024-12-06, fr says 2012).

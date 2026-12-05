@@ -1,0 +1,1549 @@
+{
+ "conf": "design",
+ "archetypeMap": {
+  "whip": "whip",
+  "deputy_whip": "whip",
+  "regional_deputy_whip": "whip",
+  "reporter": "reporter",
+  "gallery_reporter": "reporter",
+  "media": "reporter",
+  "anchor": "reporter",
+  "columnist": "reporter",
+  "minister": "minister",
+  "regional_minister": "minister",
+  "old_guard_president": "association",
+  "careful_accountant": "association",
+  "executive_member": "association",
+  "young_la": "staff",
+  "hill_secretary": "staff",
+  "riding_caseworker": "staff",
+  "staff": "staff",
+  "pmo_confidant": "staff",
+  "plant_manager": "notable",
+  "union_local_president": "notable",
+  "parish_or_united_church": "notable",
+  "local_mayor": "notable",
+  "association_head": "notable",
+  "community_leader": "notable",
+  "lobbyist": "lobbyist",
+  "nomination_rival": "rival",
+  "weekly_editor": "editor",
+  "open_line_host": "host",
+  "socred_mp": "socred",
+  "caller": "caller"
+ },
+ "items": [
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Good to hear from you, {player}. Let me think on {topic}."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'm with you in spirit on {topic}. In practice, let me see."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "That's just what I needed to hear. Count me in on {topic}."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "You know, you're easier to work with than they told me."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "Hm. I thought you'd be on side for this one."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I like you, {player}, but that one stung a little."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Tell you what, {player}: help me with something and I'll help you."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "There's a small thing I'd like your help with, while we're talking."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Here's what I can do for you, if you'll do one thing for me."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Let's make this simple. You scratch mine, I'll scratch yours."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'd like to, {player}, but I can't this time."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "Not this one. Ask me again in a month."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "I've got to run. Let's talk again soon."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "The bells are ringing. Walk with me as far as the door?"
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "I hear you on {topic}. Leave it with me."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Noted. I'll be honest, I haven't made up my mind."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "Fair enough. You make a decent case on {topic}."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "All right. That's more sense than I've heard all week."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "That's not going to go over well, {player}."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I don't see it that way. I don't think I will."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Before we go on, there's something I need."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "I might be able to help. What's in it for my people?"
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "I can see a way through this, if we both give a little."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Here's a proposal. Take it or leave it, but take it."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "No. Not on {topic}."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'm afraid that's a no, {player}."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "I think we've said what there is to say."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "I have another meeting. My secretary will be in touch."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'll take that under advisement."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Interesting. Why are you telling me this?"
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "Well. Maybe I misjudged you."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "That's fair. I'll give you that much."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'd be careful with that kind of talk, {player}."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I see. I'll remember that."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "If I'm going to stick my neck out, I need something in return."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "What I'd want first is your word on {topic}. In writing."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Perhaps we can be useful to each other. Perhaps."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "There may be something here. Small steps."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "I don't think so."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "Not while I'm sitting where I'm sitting."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "I think that's enough for today."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "Thank you for your time. I mean that more or less."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Is that all?"
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "You called me for this?"
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "Huh. That's the first sensible thing you've said."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "All right. One point to you. Don't get used to it."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "You've got some nerve, {player}."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I won't forget this."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "You want my help? Then you'll do something for me first."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Make it right on {topic} and then we'll talk."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'll make you one offer. One."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Here's the price. It isn't going down."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "Absolutely not."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "Over my dead body, and I plan to live a long time."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "We're done here."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "Get out of my office."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "Between us, and I mean between us, I heard something about {topic}."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "I shouldn't tell you this, but you'll hear it anyway."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "You didn't hear this from me."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "People are talking about you, {player}. I'd listen if I were you."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "note",
+   "lang": "en",
+   "text": "Got your note. Later. —"
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "note",
+   "lang": "en",
+   "text": "Good point in there today. Hear, hear."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "note",
+   "lang": "en",
+   "text": "Can't. Sorry."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "phone",
+   "lang": "en",
+   "text": "Operator's cutting in, {player}. I'll call you back."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "dinner",
+   "lang": "en",
+   "text": "Order the trout. Now, about {topic}..."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "letter",
+   "lang": "en",
+   "text": "Thank you for your letter regarding {topic}. Its contents have been noted."
+  },
+  {
+   "archetype": "whip",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Good. Keep doing what you're doing and keep your Thursday nights free."
+  },
+  {
+   "archetype": "whip",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "You were in your seat every time this month. I noticed. So did upstairs."
+  },
+  {
+   "archetype": "whip",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "No pairs Thursday. That's all I called to say."
+  },
+  {
+   "archetype": "whip",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "I need you on House duty Tuesday night. Bring a book."
+  },
+  {
+   "archetype": "whip",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Do NOT book the 6:15. I don't care whose fall fair it is."
+  },
+  {
+   "archetype": "whip",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "Your attendance is the worst in the region. That's not a compliment."
+  },
+  {
+   "archetype": "whip",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "A pair? This week? Not a chance."
+  },
+  {
+   "archetype": "whip",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "You missed a recorded division. Do you know what that means in a minority?"
+  },
+  {
+   "archetype": "whip",
+   "mood": "hostile",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "You will be in your seat, or you will explain to the Leader why you weren't."
+  },
+  {
+   "archetype": "whip",
+   "mood": "neutral",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Cover two House duties for me and I'll find you a committee seat you actually want."
+  },
+  {
+   "archetype": "whip",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Help me count heads before the vote and I'll remember it at shuffle time."
+  },
+  {
+   "archetype": "whip",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "phone",
+   "lang": "en",
+   "text": "That's it. Thursday. In your seat."
+  },
+  {
+   "archetype": "whip",
+   "mood": "guarded",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "Between us: the House leader is counting heads, and he doesn't like the number."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "{player}, does the government have the votes on {topic}?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Are you with the Prime Minister on {topic}, or with your riding?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "What do you tell people at home about eighteen cents a gallon?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Is it true the caucus is split on Petro-Canada?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Have you talked to the Créditistes? What do they want?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "You said one thing in the House and another to your local paper. Which is it?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Will you vote for the budget if it costs you your seat?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "guarded",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Your own regional minister seemed to disagree with you this morning. Comment?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "hostile",
+   "intent": "wants_something",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Yes or no, {player}: are you happy with your leader?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "That's not an answer. Shall I quote you as refusing to answer?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "That's a good line. Can I use it?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Quick one for the six o'clock: in ten words, why should anyone care about {topic}?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "scrum",
+   "lang": "en",
+   "text": "Thanks. We'll run that."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "phone",
+   "lang": "en",
+   "text": "I'm filing at four. Anything for me on {topic}?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "phone",
+   "lang": "en",
+   "text": "Give me the story first and I'll give you a fair shake."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "guarded",
+   "intent": "no_change",
+   "channel": "phone",
+   "lang": "en",
+   "text": "I hear your riding president isn't happy. True?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "friendly",
+   "intent": "will_leak",
+   "channel": "dinner",
+   "lang": "en",
+   "text": "Off the record? Two ministers think the budget is suicide. Not my words."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "will_leak",
+   "channel": "phone",
+   "lang": "en",
+   "text": "I hear the Créditistes met the Liberals last night. You didn't hear it from me."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "hostile",
+   "intent": "refuses",
+   "channel": "phone",
+   "lang": "en",
+   "text": "I don't do favours, {player}. I do stories."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "phone",
+   "lang": "en",
+   "text": "I can't hold it. My editor wants it tonight."
+  },
+  {
+   "archetype": "reporter",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "scrum",
+   "lang": "fr",
+   "text": "Monsieur, madame, en français : le gouvernement a-t-il les votes?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "scrum",
+   "lang": "fr",
+   "text": "Et les créditistes, qu'est-ce qu'ils veulent vraiment?"
+  },
+  {
+   "archetype": "reporter",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "scrum",
+   "lang": "fr",
+   "text": "Ce n'est pas une réponse, ça."
+  },
+  {
+   "archetype": "caller",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "I just want to say the new MP answers his mail. Or her mail. Whoever. Thank you."
+  },
+  {
+   "archetype": "caller",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Long-time listener. What are you doing about the highway?"
+  },
+  {
+   "archetype": "caller",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Never mind Ottawa. When does the post office open Saturdays again?"
+  },
+  {
+   "archetype": "caller",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "My boy needs a job. You need a vote. Just saying."
+  },
+  {
+   "archetype": "caller",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Eighteen cents a gallon. I voted for you. I won't say it twice."
+  },
+  {
+   "archetype": "caller",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "You people are all the same once you get to Ottawa."
+  },
+  {
+   "archetype": "caller",
+   "mood": "hostile",
+   "intent": "refuses",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Don't bother sending me a calendar this year."
+  },
+  {
+   "archetype": "caller",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Is it true they're closing the federal office downtown?"
+  },
+  {
+   "archetype": "caller",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "My church sponsored a family from Vietnam. The little girl is reading already."
+  },
+  {
+   "archetype": "caller",
+   "mood": "guarded",
+   "intent": "no_change",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Interest rates. That's my question. Interest rates."
+  },
+  {
+   "archetype": "caller",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "That's all I wanted to say. Turn your radio down, I'm getting feedback."
+  },
+  {
+   "archetype": "caller",
+   "mood": "hostile",
+   "intent": "wants_something",
+   "channel": "town_hall",
+   "lang": "en",
+   "text": "Fix the wharf or don't come back."
+  },
+  {
+   "archetype": "minister",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "My officials are looking at it. I've asked them to look harder."
+  },
+  {
+   "archetype": "minister",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "That was a helpful intervention in caucus. The Prime Minister mentioned it."
+  },
+  {
+   "archetype": "minister",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "The department has a process, and I'm bound by it, mostly."
+  },
+  {
+   "archetype": "minister",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'll need some help on the estimates in committee. Can I count on you?"
+  },
+  {
+   "archetype": "minister",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "Not this fiscal year. Talk to me in the spring."
+  },
+  {
+   "archetype": "minister",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I read your release. My deputy read it twice."
+  },
+  {
+   "archetype": "minister",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "You'll understand I can't make promises about your riding in particular."
+  },
+  {
+   "archetype": "minister",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "If you want to be a minister someday, you'll learn when to keep quiet."
+  },
+  {
+   "archetype": "minister",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Get me three letters from your mayors and I'll put it on the list. Near the top."
+  },
+  {
+   "archetype": "minister",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "Cabinet in twenty minutes. My assistant will follow up."
+  },
+  {
+   "archetype": "association",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "The executive was pleased. Mrs. Dunlop actually smiled."
+  },
+  {
+   "archetype": "association",
+   "mood": "friendly",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "We need you at the Christmas dinner. Head table. Speech. Short speech."
+  },
+  {
+   "archetype": "association",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "The executive meets Tuesday. I'll pass it on."
+  },
+  {
+   "archetype": "association",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Forty tickets. Sell them yourself and the executive will sing your praises."
+  },
+  {
+   "archetype": "association",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "People are asking whether you remember where the riding is."
+  },
+  {
+   "archetype": "association",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "There's a federal board appointment coming up. My brother-in-law would be ideal."
+  },
+  {
+   "archetype": "association",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "If you can't come home on weekends, maybe someone else should have the nomination."
+  },
+  {
+   "archetype": "association",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "The executive won't spend that kind of money before an election is called."
+  },
+  {
+   "archetype": "association",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "You come to the annual meeting and I'll make sure the membership is behind you."
+  },
+  {
+   "archetype": "staff",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "I've put the casework in three piles: urgent, very urgent and Mrs. Kowalski."
+  },
+  {
+   "archetype": "staff",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "That draft was good. I only changed the adjectives."
+  },
+  {
+   "archetype": "staff",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "I need four hours of your time this week for the backlog. Four. Not two."
+  },
+  {
+   "archetype": "staff",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "phone",
+   "lang": "en",
+   "text": "Your 3 o'clock is waiting and the whip's office called twice."
+  },
+  {
+   "archetype": "staff",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "With respect, you promised the Legion and you promised the Rotary. Same night."
+  },
+  {
+   "archetype": "staff",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I've had an offer from a minister's office. I'm thinking about it."
+  },
+  {
+   "archetype": "staff",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Let me take the S.O. 43 drafts off your hands and you take the weekend off."
+  },
+  {
+   "archetype": "staff",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'll type it up. Sign before five."
+  },
+  {
+   "archetype": "staff",
+   "mood": "neutral",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "The secretary in the next office says her MP is jumping to the Liberals. She says a lot of things."
+  },
+  {
+   "archetype": "notable",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "The town council voted you a thank-you. It's framed. It's a bit crooked."
+  },
+  {
+   "archetype": "notable",
+   "mood": "friendly",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "We'd love you to cut the ribbon. Bring the cheque if you can."
+  },
+  {
+   "archetype": "notable",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Four hundred jobs depend on that contract. I'd like you to remember that in Ottawa."
+  },
+  {
+   "archetype": "notable",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "The congregation prays for all our leaders. Some need it more."
+  },
+  {
+   "archetype": "notable",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "The local voted NDP and will again. But we'll take your help."
+  },
+  {
+   "archetype": "notable",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "The quota decides whether my members eat this winter. What can you do?"
+  },
+  {
+   "archetype": "notable",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "Ottawa promised us this in 1974 and in 1968. We're keeping score."
+  },
+  {
+   "archetype": "notable",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "I can't put the association's name to that. Not yet."
+  },
+  {
+   "archetype": "notable",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Get us the meeting with the minister and I'll fill the hall for you."
+  },
+  {
+   "archetype": "notable",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "I've got a council meeting. Call me when you know something."
+  },
+  {
+   "archetype": "lobbyist",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'm only here to brief you. Here's our industry's view, with charts."
+  },
+  {
+   "archetype": "lobbyist",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Our members would be glad to explain the issue at your Rotary lunch."
+  },
+  {
+   "archetype": "lobbyist",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "A question on the Order Paper would help us more than you'd think."
+  },
+  {
+   "archetype": "lobbyist",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "I'm afraid my members can't support that position publicly."
+  },
+  {
+   "archetype": "lobbyist",
+   "mood": "neutral",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "en",
+   "text": "Lunch is on the association. Within the rules, of course."
+  },
+  {
+   "archetype": "rival",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Anything I can do to help, just ask. Anything at all."
+  },
+  {
+   "archetype": "rival",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "I was at the Legion Saturday. You weren't. Just mentioning it."
+  },
+  {
+   "archetype": "rival",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "People ask me what you're doing in Ottawa. I tell them I'm sure it's important."
+  },
+  {
+   "archetype": "rival",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "There's a nomination meeting before every election, you know."
+  },
+  {
+   "archetype": "rival",
+   "mood": "neutral",
+   "intent": "will_leak",
+   "channel": "any",
+   "lang": "en",
+   "text": "Funny thing: I hear the executive is unhappy. Not from me, of course."
+  },
+  {
+   "archetype": "socred",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "Six of us, {player}. Six. And we all read the budget."
+  },
+  {
+   "archetype": "socred",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Party status. Twelve seats is a number somebody made up. Change the number."
+  },
+  {
+   "archetype": "socred",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "The excise on gasoline falls on the farmer and the trucker. Cut it, and we can talk."
+  },
+  {
+   "archetype": "socred",
+   "mood": "guarded",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "en",
+   "text": "We do not give our votes away. We lend them. With interest."
+  },
+  {
+   "archetype": "socred",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "en",
+   "text": "Projects for rural Quebec, in writing, and we will be in our seats."
+  },
+  {
+   "archetype": "socred",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "Your House leader forgot we exist. On the thirteenth he will remember."
+  },
+  {
+   "archetype": "socred",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "fr",
+   "text": "On est six, {player}. Six. Pis on a toute lu le budget."
+  },
+  {
+   "archetype": "socred",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "fr",
+   "text": "La taxe sur l'essence, c'est le cultivateur pis le camionneur qui la paient."
+  },
+  {
+   "archetype": "socred",
+   "mood": "friendly",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Des projets pour le Québec rural, par écrit, pis on sera à nos sièges."
+  },
+  {
+   "archetype": "socred",
+   "mood": "hostile",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Nos votes, on les prête. On les donne pas."
+  },
+  {
+   "archetype": "editor",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "en",
+   "text": "Good piece. I'll run it on page one if nobody's barn burns down."
+  },
+  {
+   "archetype": "editor",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Give me a quote I can use on {topic} and a photo where you're not squinting."
+  },
+  {
+   "archetype": "editor",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "The last MP sent me a release every week. Some of them were even news."
+  },
+  {
+   "archetype": "editor",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "I print letters to the editor. I got six about you this week."
+  },
+  {
+   "archetype": "host",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "en",
+   "text": "We're on the air, {player}. Lines are lit up. Ready?"
+  },
+  {
+   "archetype": "host",
+   "mood": "neutral",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "en",
+   "text": "Come on the show Friday. The listeners want to hear about the gas tax."
+  },
+  {
+   "archetype": "host",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "en",
+   "text": "You said you'd come on in September. It's November."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Content d'avoir de vos nouvelles, {player}. Laissez-moi y penser."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "warmer",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Ça, c'est parlé! Je suis avec vous."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "no_change",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Je vous entends. On verra."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "refuses",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Non. Pas là-dessus."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Faites attention à ce que vous dites, {player}."
+  },
+  {
+   "archetype": "any",
+   "mood": "guarded",
+   "intent": "wants_something",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Si je vous aide, j'ai besoin de quelque chose en retour."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "cooler",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Vous avez du front tout le tour de la tête."
+  },
+  {
+   "archetype": "any",
+   "mood": "hostile",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "fr",
+   "text": "C'est assez. Bonne journée."
+  },
+  {
+   "archetype": "any",
+   "mood": "neutral",
+   "intent": "offers_deal",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Je vois une façon de s'entendre, si chacun met de l'eau dans son vin."
+  },
+  {
+   "archetype": "any",
+   "mood": "friendly",
+   "intent": "ends_meeting",
+   "channel": "any",
+   "lang": "fr",
+   "text": "Il faut que j'y aille. On se reparle."
+  }
+ ]
+}

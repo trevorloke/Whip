@@ -1,0 +1,73 @@
+{
+ "conf": "fictional; political metaphor only (DESIGN §12.4: never personal misconduct)",
+ "tightrope": {
+  "dry": "\"Steady as she goes,\" says {cast0}.",
+  "sharp": "{cast0} discovers the net was sold to pay for {label}.",
+  "savage": "{cast0}, halfway across {label}, asks who is holding the other end."
+ },
+ "seesaw": {
+  "dry": "{cast0} and {cast1}: a delicate balance.",
+  "sharp": "Six Créditistes, one plank.",
+  "savage": "Whoever sits down last wins the country."
+ },
+ "budget_axe": {
+  "dry": "A trim, not a cut.",
+  "sharp": "\"It's short-term pain,\" says {cast0}, holding {label}.",
+  "savage": "{cast0} sharpens {label} on the taxpayer."
+ },
+ "the_long_wait": {
+  "dry": "The backbench, waiting.",
+  "sharp": "\"He said he'd see me after the shuffle.\"",
+  "savage": "Still waiting. Bring a lunch."
+ },
+ "hot_potato": {
+  "dry": "{cast0} passes {label} to {cast1}.",
+  "sharp": "Nobody wants {label}.",
+  "savage": "{label}: now with extra butter."
+ },
+ "calendar_countdown": {
+  "dry": "Days to {label}.",
+  "sharp": "{cast0} counts the days to {label}.",
+  "savage": "{cast0} counts heads instead."
+ },
+ "gas_pump": {
+  "dry": "{cast0} at the pumps: \"Fill 'er up?\"",
+  "sharp": "\"Eighteen cents,\" says {cast0}. \"Think of it as a donation.\"",
+  "savage": "The pump says {label}. The motorist says something unprintable."
+ },
+ "rowboat": {
+  "dry": "All rowing the same way, more or less.",
+  "sharp": "{cast0} rows; {cast1} bails.",
+  "savage": "Who invited the Créditistes into the boat? Who invited the boat?"
+ },
+ "tug_of_war": {
+  "dry": "{cast0} and {cast1} disagree about {label}.",
+  "sharp": "Ottawa and the provinces: the rope is {label}.",
+  "savage": "The rope is the country. Pull harder."
+ },
+ "crystal_ball": {
+  "dry": "{cast0} consults the polls.",
+  "sharp": "\"I see... a spring election,\" says {cast0}.",
+  "savage": "The crystal ball has been sent out for privatization."
+ },
+ "open_door": {
+  "dry": "{cast0} waits outside the door marked {label}.",
+  "sharp": "The door marked {label} is open. Nobody can find the handle.",
+  "savage": "The door marked {label} turns out to be painted on."
+ },
+ "snowball": {
+  "dry": "{label} keeps rolling.",
+  "sharp": "{cast0} pushes {label} uphill. In December.",
+  "savage": "{label}, now the size of a by-election."
+ },
+ "phone_booth": {
+  "dry": "{cast0} on the long-distance line.",
+  "sharp": "\"Operator? Get me the Créditistes.\"",
+  "savage": "{cast0} has run out of dimes."
+ },
+ "report_card": {
+  "dry": "{cast0}'s report card: \"Shows promise.\"",
+  "sharp": "\"Could try harder,\" says the teacher. The teacher is {label}.",
+  "savage": "{label}: F. See me."
+ }
+}

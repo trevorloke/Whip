@@ -22,6 +22,11 @@ const HOUSE_OFFICERS = new Set(['bill-kempling', 'allan-maceachen', 'thomas-lefe
 // Anchored seats: Prince Albert (Diefenbaker; vacancy and by-election set piece) and Burin—St. George's
 // (Jamieson leaves to lead the Newfoundland Liberals; by-election 19 Sep 1979).
 const ANCHORED = new Set(['john-diefenbaker', 'donald-jamieson']);
+// Core cast (Stage 2 CONTENT): voiced Tier S/A figures in npcs-core.json keep their seats, so no player start
+// writes them out of the world. Social Credit MPs other than Roy stay pickable (DESIGN §3.3: a SoCred player
+// displaces one of the other five). lockReason 'anchor' (they are anchored figures, DESIGN §3.3).
+const CORE_CAST = new Set(['bob-rae', 'jean-chretien', 'marc-lalonde', 'andre-ouellet', 'herb-gray', 'jeanne-sauve',
+  'lloyd-axworthy', 'monique-begin', 'bill-blaikie', 'pauline-jewett', 'george-hees', 'robert-coates']);
 const isMinister = (roles) => roles.some((r) => /^(Minister|Secretary of State|President of the|Leader of the Government|Postmaster|Solicitor General|Prime Minister)/.test(r));
 
 function shares(o) {
@@ -49,6 +54,7 @@ const out = src.map((r) => {
   else if (isMinister(mp.roles1979)) lockReason = 'minister';
   else if (HOUSE_OFFICERS.has(pid)) lockReason = 'house_officer';
   else if (ANCHORED.has(pid)) lockReason = 'anchor';
+  else if (CORE_CAST.has(pid)) lockReason = 'anchor';
   const r80 = r.result1980 || null;
   return {
     id,

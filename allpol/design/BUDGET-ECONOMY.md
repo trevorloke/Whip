@@ -1,6 +1,6 @@
 # AllPol: The Federal Budget and the Economy
 
-**Companion to DESIGN.md** (revision 4). It expands §7.1 (governing meters), §7.2 (envelopes and the budget decision), §7.3 (the budget as a confidence vote), §8 (supply and debates), §12.3 (the divergence index), §13 (code owns numbers) and §15 (screens). DESIGN.md is being edited elsewhere, so nothing here changes it directly; §12 of this document lists the edits the DESIGN editor should fold in.
+**Companion to DESIGN.md** (revision 4). It expands §7.1 (governing meters), §7.2 (envelopes and the budget decision), §7.3 (the budget as a confidence vote), §8 (supply and debates), §12.3 (the divergence index), §13 (code owns numbers) and §15 (screens). DESIGN.md is being edited elsewhere, so nothing here changes it directly; `design/INTEGRATION-NOTES.md` lists the exact edits the DESIGN maintainer should fold in, and §12 summarizes them. **Revision 2** applies two review passes (realism: an economist and a former PCO official's reading; playability and feasibility).
 
 **Owner request (verbatim):** "allow the PM to rename and change ministries; they would decide the agencies, etc... that the minister/ministry is in charge of. Likewise, the federal budget is a big deal and needs a lot of detail to be brought in - the economics in game need to be impacted by the budget, regulatory environment, etc..." This document covers the second half. The machinery half (moving units between ministers) is the subject of its own companion, `design/MACHINERY.md`, and of `data/machinery-1979.json`. The two meet at one point: **every spending line and every regulatory lever in this document belongs to a machinery unit**, so whoever the PM puts in charge of a unit controls its money and its levers (§3.3, §5.1).
 
@@ -936,7 +936,7 @@ Every lever has **named steps** (3–5, such as "Rubber stamp / Normal / Tight /
 
 ### 5.2 The levers
 
-All effect sizes are [est] design values, sized so that one lever at its extreme moves national unemployment by at most 0.3 points or inflation by at most 1 point a year, except energy pricing and controls, which were the period's two big levers. Every lever below has an owner in MACHINERY.md §6.3 (ids in `code`), named steps, and exactly one economic channel. This table lists effects only; ranges, owners and controls are MACHINERY's.
+All effect sizes are [est] design values, sized so that one lever at its extreme moves national unemployment by at most 0.3 points or inflation by at most 1 point a year, except energy pricing and controls, which were the period's two big levers. Every lever below has an owner in MACHINERY.md §6.3 (ids in `code`), named steps, and exactly one economic channel. This table lists effects only; ranges, owners and controls are MACHINERY's. The catalogue has **32 levers** (MACHINERY.md §6.3). Grouped rows below map to ids as follows: tariff and quota policy → `tariff_protection`, `import_quotas_textiles`; transport regulation → `crow_rate`, `freight_rates_general`, `airline_entry`; supply management → `dairy_support_price`, `supply_management_quota`; competition law → `combines_enforcement`; housing finance → `mortgage_insurance_ratio`, `social_housing_units`; regional designations → `regional_incentive_rate`; procurement → `procurement_regional_benefits`; broadcasting and telecom → `cancon_quota`, `telecom_rates`. Levers whose effects are specified elsewhere: `boc_policy_rate` (§2.4, §2.6), `oil_import_compensation` (§3.5). Small levers with effects only in the data file: `export_credit_posture`, `small_business_credit`, `fisheries_quotas`, `postal_rates`, `public_service_wages`. `environmental_stringency` is the one burden-only lever.
 
 | Lever (unit) | Range and 1979 setting | Economic effect | Political effect and lobby |
 |---|---|---|---|
@@ -1303,14 +1303,17 @@ The exact edits DESIGN.md needs are in **`design/INTEGRATION-NOTES.md`**, for th
 ### 12.3 Verification list (feeds DESIGN §16 M0)
 
 1. The 1979 federal PIT schedule (thresholds), exemptions, the child tax credit amount, the federal tax reduction, RRSP limits.
-2. CIT details: M&P deduction, inventory allowance, ITC rates by region, CCA classes, resource allowance.
+2. CIT details now filled as [fairly sure]: the M&P deduction (6 points, 5 for small business), the inventory allowance (3%, 1977–86), ITC rates (7/10/about 20), class 29 CCA, the resource allowance (25% since 1976).
 3. MST rate and exemptions in 1979 (9%?), excise rates on alcohol and tobacco.
-4. UI parameters in 1979 (benefit rate, entrance requirement, premium rates), OAS and Family Allowance amounts.
-5. Quarterly world inputs (US fed funds, US GDP, US CPI, oil, USD index, US housing starts).
-6. The domestic oil price path 1979–84 and eastern import volumes.
-7. Public Accounts 1979–80 revenue and spending by line and by vote (replaces the [lo] decompositions).
-8. Provincial unemployment 1979–84 (LFS) and provincial fiscal positions.
-9. Procedure: the budget debate's length in 1979, the supply calendar and allotted days, special warrants in 1979–80, the Main Estimates tabling date, whether a PMB reducing a tax was in order.
-10. Budget lock-up practice in 1979; the 1983 budget leak details; Crosbie's mukluks.
-11. Bouey's reappointment date (1980) and the Bank rate change dates in 1979.
-12. Lobby organizations active in 1979 and their leaders (for real-people rules, DESIGN §12.4).
+4. UI parameters in 1979 now filled as [fairly sure] (60% benefit rate, VER 10–14 weeks, 20 for new entrants and repeaters, maximum insurable earnings about $265 a week); premium rates; the UI Account's premiums and benefits on the restated basis; OAS and Family Allowance amounts.
+5. Quarterly world inputs (US fed funds, **US 3-month T-bill**, US GDP, US CPI, oil, USD index, US housing starts, **the non-energy commodity index**), and the consensus world outlook at each budget date (forecast vintages).
+6. The domestic oil price path 1979–84 and eastern import volumes; the PGRT schedule (8% from 1981; 16% from 1982, about 12% effective); the IORT; the NORP.
+7. Public Accounts 1979–80 revenue and spending by line and by vote (replaces the [lo] decompositions and the [est] splits of the "operations" and "crowns" lines); budgetary and non-budgetary amounts per unit; the bridge between the 1979 and restated bases.
+8. Provincial unemployment 1979–84 (LFS) and provincial fiscal positions; the seasonally adjusted unemployment peak of late 1982 (12.8–13?) and economy-1979.json's `peaks.unemployment` note.
+9. Procedure: the budget debate's length in 1979, the supply calendar and allotted days, special warrants in 1979–80, the Main Estimates tabling date, whether a PMB reducing a tax was in order, Supplementary Estimates timing.
+10. Budget lock-up practice in 1979; the 1983 budget leak details; Gordon 1963; Crosbie's mukluks; when "The Fiscal Monitor" was first published.
+11. The Bank of Canada Act s. 6 appointment procedure as it stood in 1980; the date and government of Bouey's 1980 reappointment; the Bank rate change dates in 1979; the M1 targeting dates and the "M1 abandoned us" quotation.
+12. Equalization: the 1977 resource inclusion; the personal-income override's legislation date and retroactivity; the revenue guarantee's amount and end; EPF's escalator definition and the 1983-85 PSE caps.
+13. The NEB export surplus test (25-year, later 15-year); the Schedule B 8% cap; FIRA's GIC determination procedure.
+14. Massey-Ferguson (1980) and Chrysler Canada guarantees, federal and provincial shares; MURB, CMRP, CHOSP and SRTC dates and costs.
+15. Lobby organizations active in 1979 and their leaders (for real-people rules, DESIGN §12.4).

@@ -1,0 +1,964 @@
+{
+ "conf": "design (fictional baggage; DESIGN §3.8, §11.5)",
+ "items": [
+  {
+   "id": "st_impaired_driving_1",
+   "baggageId": "impaired_driving",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 25
+   },
+   "title": "At the Legion",
+   "text": "A Legion regular buys you a rye and says, loud enough for the next table, that he remembers \"that business after the wedding\". He is smiling. Mostly.",
+   "choices": [
+    {
+     "id": "own",
+     "label": "Laugh and own it: \"I was young and I was wrong\"",
+     "exposure": -6,
+     "local": 1
+    },
+    {
+     "id": "change",
+     "label": "Change the subject",
+     "exposure": 4
+    },
+    {
+     "id": "quiet",
+     "label": "Take him aside later and ask him to keep it to himself",
+     "exposure": 2,
+     "nerve": 1
+    }
+   ]
+  },
+  {
+   "id": "st_impaired_driving_2",
+   "baggageId": "impaired_driving",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 50
+   },
+   "title": "The court clerk",
+   "text": "Your riding secretary says a reporter from the Capital Journal asked the county court clerk for \"old records under your name\".",
+   "choices": [
+    {
+     "id": "disclose",
+     "label": "Tell the reporter yourself before he finds it",
+     "exposure": -30,
+     "press": -3,
+     "closes": true
+    },
+    {
+     "id": "wait",
+     "label": "Wait and see",
+     "exposure": 8
+    },
+    {
+     "id": "whip",
+     "label": "Tell your deputy whip, so nobody is surprised",
+     "exposure": 0,
+     "regard": {
+      "role": "deputy_whip",
+      "amount": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "st_bankruptcy_1",
+   "baggageId": "bankruptcy",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 15
+   },
+   "title": "A trustee's letter",
+   "text": "A form letter from the old trustee in bankruptcy arrives at the riding office, opened by the volunteer who does the mail.",
+   "choices": [
+    {
+     "id": "file",
+     "label": "File it quietly",
+     "exposure": 3
+    },
+    {
+     "id": "disclose",
+     "label": "Tell your association president the whole story",
+     "exposure": -8,
+     "regard": {
+      "role": "association_president",
+      "amount": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "st_bankruptcy_2",
+   "baggageId": "bankruptcy",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 45
+   },
+   "title": "The banker",
+   "text": "The bank manager who handled the bankruptcy is now the riding's biggest Liberal fundraiser. He sends regards.",
+   "choices": [
+    {
+     "id": "call",
+     "label": "Call him and clear the air",
+     "exposure": -5,
+     "stress": 1
+    },
+    {
+     "id": "ignore",
+     "label": "Ignore it",
+     "exposure": 6
+    }
+   ]
+  },
+  {
+   "id": "st_padded_cv_1",
+   "baggageId": "padded_cv",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 20
+   },
+   "title": "The registrar calls",
+   "text": "A university registrar's office calls the riding office \"to confirm a degree\" for an alumni magazine profile.",
+   "choices": [
+    {
+     "id": "correct",
+     "label": "Correct the record in your parliamentary biography",
+     "exposure": -12,
+     "press": -2
+    },
+    {
+     "id": "stall",
+     "label": "Stall",
+     "exposure": 6
+    },
+    {
+     "id": "decline",
+     "label": "Decline the profile",
+     "exposure": 2
+    }
+   ]
+  },
+  {
+   "id": "st_padded_cv_2",
+   "baggageId": "padded_cv",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 50
+   },
+   "title": "The Parliamentary Guide",
+   "text": "The editor of the Parliamentary Guide sends your entry for annual correction. It still lists the degree.",
+   "choices": [
+    {
+     "id": "fix",
+     "label": "Fix the entry and say nothing",
+     "exposure": -15,
+     "closes": false
+    },
+    {
+     "id": "leave",
+     "label": "Leave it",
+     "exposure": 10
+    }
+   ]
+  },
+  {
+   "id": "st_radical_record_1",
+   "baggageId": "radical_record",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 25
+   },
+   "title": "The leaflet",
+   "text": "An old classmate turns up at the fall fair with a 1969 leaflet that has your name and a clenched fist on it.",
+   "choices": [
+    {
+     "id": "joke",
+     "label": "Joke about it: \"I had more hair and fewer answers\"",
+     "exposure": -4,
+     "local": 1
+    },
+    {
+     "id": "buy",
+     "label": "Buy him a drink and ask for the leaflet",
+     "exposure": 2,
+     "money": -50
+    }
+   ]
+  },
+  {
+   "id": "st_radical_record_2",
+   "baggageId": "radical_record",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 55
+   },
+   "title": "In caucus",
+   "text": "A caucus rival mentions, in front of the regional caucus, that \"some of us were burning flags while others were in uniform\".",
+   "choices": [
+    {
+     "id": "answer",
+     "label": "Answer it in the room, calmly",
+     "exposure": -5,
+     "caucus": 1
+    },
+    {
+     "id": "silent",
+     "label": "Say nothing",
+     "exposure": 5,
+     "caucus": -1
+    }
+   ]
+  },
+  {
+   "id": "st_nepotism_1",
+   "baggageId": "nepotism",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 30
+   },
+   "title": "Late again",
+   "text": "Your nephew on the riding staff is late again. The constituency secretary has started keeping a log.",
+   "choices": [
+    {
+     "id": "move",
+     "label": "Move him off the payroll",
+     "exposure": -12,
+     "regard": {
+      "role": "secretary",
+      "amount": 2
+     },
+     "family": -1
+    },
+    {
+     "id": "keep",
+     "label": "Keep him on",
+     "exposure": 5
+    }
+   ]
+  },
+  {
+   "id": "st_nepotism_2",
+   "baggageId": "nepotism",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 55
+   },
+   "title": "The payroll list",
+   "text": "The House publishes members' staff lists. A Liberal researcher is reading yours with a family tree beside it.",
+   "choices": [
+    {
+     "id": "disclose",
+     "label": "Announce he is leaving for school",
+     "exposure": -20,
+     "closes": true
+    },
+    {
+     "id": "brazen",
+     "label": "Brazen it out",
+     "exposure": 10
+    }
+   ]
+  },
+  {
+   "id": "st_failed_business_1",
+   "baggageId": "failed_business",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 20
+   },
+   "title": "The creditor",
+   "text": "A supplier from the old store calls the riding office about the unpaid account: $4,300, with interest \"if you are counting, which I am\".",
+   "choices": [
+    {
+     "id": "pay",
+     "label": "Pay something on it",
+     "exposure": -10,
+     "money": -1500
+    },
+    {
+     "id": "ignore",
+     "label": "Ignore him",
+     "exposure": 8
+    },
+    {
+     "id": "lie",
+     "label": "Say it was settled years ago",
+     "exposure": 4,
+     "nerve": 1
+    }
+   ]
+  },
+  {
+   "id": "st_failed_business_2",
+   "baggageId": "failed_business",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 50
+   },
+   "title": "The creditor again",
+   "text": "The same supplier has written to the editor of the riding weekly. The editor calls you first, as a courtesy.",
+   "choices": [
+    {
+     "id": "settle",
+     "label": "Settle in full and say so",
+     "exposure": -30,
+     "money": -4300,
+     "closes": true
+    },
+    {
+     "id": "plead",
+     "label": "Ask the editor to hold it",
+     "exposure": 0,
+     "regard": {
+      "role": "local_editor",
+      "amount": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "st_expense_padding_1",
+   "baggageId": "expense_padding",
+   "step": 1,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 20
+   },
+   "title": "The accountant",
+   "text": "Your old firm's accountant asks a pointed question at a reception about \"the Palm Springs file\".",
+   "choices": [
+    {
+     "id": "repay",
+     "label": "Offer to repay quietly",
+     "exposure": -10,
+     "money": -2000
+    },
+    {
+     "id": "deny",
+     "label": "Deny everything",
+     "exposure": 6
+    }
+   ]
+  },
+  {
+   "id": "st_expense_padding_2",
+   "baggageId": "expense_padding",
+   "step": 2,
+   "trigger": {
+    "kind": "exposure",
+    "atLeast": 50
+   },
+   "title": "An audit",
+   "text": "The old firm has a new managing partner and an audit. Your name is on a list of \"items for discussion\".",
+   "choices": [
+    {
+     "id": "lawyer",
+     "label": "Hire a lawyer and repay everything",
+     "exposure": -25,
+     "money": -5000,
+     "closes": true
+    },
+    {
+     "id": "wait",
+     "label": "Wait for the call",
+     "exposure": 10
+    }
+   ]
+  },
+  {
+   "id": "st_lightweight_1",
+   "baggageId": "lightweight",
+   "step": 1,
+   "trigger": {
+    "kind": "week",
+    "atLeast": 4
+   },
+   "title": "Nothing to say",
+   "text": "A columnist calls you \"a pleasant member with nothing to say, which in this Parliament is a qualification\".",
+   "choices": [
+    {
+     "id": "study",
+     "label": "Hit the books: a week of file study",
+     "exposure": 0,
+     "fileMastery": 3,
+     "hours": 4
+    },
+    {
+     "id": "shrug",
+     "label": "Shrug",
+     "exposure": 0
+    }
+   ]
+  },
+  {
+   "id": "st_lightweight_2",
+   "baggageId": "lightweight",
+   "step": 2,
+   "trigger": {
+    "kind": "week",
+    "atLeast": 12
+   },
+   "title": "The panel",
+   "text": "A television producer wants you on a panel \"for balance\". You suspect you are the balance.",
+   "choices": [
+    {
+     "id": "prepare",
+     "label": "Accept and prepare hard (5 h)",
+     "exposure": 0,
+     "hours": 5,
+     "profile": 1
+    },
+    {
+     "id": "decline",
+     "label": "Decline",
+     "exposure": 0
+    }
+   ]
+  }
+ ],
+ "surfacing": {
+  "responses": [
+   {
+    "id": "get_ahead",
+    "label": "Get ahead of it",
+    "docKind": "statement",
+    "scale": [
+     0.5,
+     1
+    ]
+   },
+   {
+    "id": "deny",
+    "label": "Deny",
+    "docKind": "statement",
+    "scale": [
+     0.7,
+     1.5
+    ],
+    "note": "A denial that later proves false doubles the hit and adds Rumour"
+   },
+   {
+    "id": "apologise",
+    "label": "Apologise",
+    "docKind": "statement",
+    "scale": [
+     0.5,
+     1.1
+    ]
+   },
+   {
+    "id": "counter_attack",
+    "label": "Counter-attack",
+    "docKind": "press_release",
+    "scale": [
+     0.6,
+     1.5
+    ]
+   },
+   {
+    "id": "resign_post",
+    "label": "Resign your post",
+    "docKind": "statement",
+    "scale": [
+     0.5,
+     0.8
+    ],
+    "note": "Only if you hold a post"
+   }
+  ],
+  "headlines": {
+   "impaired_driving": "Tory MP's 196{x} drunk-driving conviction surfaces",
+   "bankruptcy": "MP went bankrupt in 197{x}, records show",
+   "padded_cv": "MP's degree \"never awarded,\" university says",
+   "radical_record": "MP signed radical manifesto as a student",
+   "nepotism": "MP's nephew on Commons payroll",
+   "failed_business": "Creditors still unpaid by MP's failed store",
+   "expense_padding": "MP's former firm questioned his expenses",
+   "lightweight": null
+  },
+  "note": "Headlines are templates for desk mode and hints for the GM; {x} is filled from the gmNote year. Every item is fictional and about the player."
+ },
+ "storylines": [
+  {
+   "id": "storyline_deputy_whip_ontario",
+   "npcRef": "fic_ontario_deputy_whip",
+   "title": "The deputy whip's ambition",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      2,
+      6
+     ],
+     "text": "Your deputy whip asks you to be his or her \"eyes\" in the regional caucus: who is grumbling, who is booking flights.",
+     "choices": [
+      "agree",
+      "decline"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      8,
+      16
+     ],
+     "text": "The deputy whip hints that a bigger job in the whip's office may open within a year, and means to have it.",
+     "choices": [
+      "encourage",
+      "stay_neutral"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      19,
+      24
+     ],
+     "text": "Before the session opens the deputy whip wants a clean attendance record from every member covered, and asks you to lean on one who travels too much.",
+     "choices": [
+      "lean",
+      "refuse"
+     ]
+    },
+    {
+     "n": 4,
+     "weeks": [
+      26,
+      28
+     ],
+     "text": "Vote week: every body in the chamber, and you on the phone every evening.",
+     "choices": [
+      "whip_duty",
+      "riding_first"
+     ]
+    }
+   ],
+   "note": "Fictional (ARCH D2). Never implies anything about the real Chief Government Whip."
+  },
+  {
+   "id": "storyline_deputy_whip_atlantic",
+   "npcRef": "fic_atlantic_deputy_whip",
+   "title": "The deputy whip's ambition",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      2,
+      6
+     ],
+     "text": "Your deputy whip asks you to be his or her \"eyes\" in the regional caucus: who is grumbling, who is booking flights.",
+     "choices": [
+      "agree",
+      "decline"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      8,
+      16
+     ],
+     "text": "The deputy whip hints that a bigger job in the whip's office may open within a year, and means to have it.",
+     "choices": [
+      "encourage",
+      "stay_neutral"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      19,
+      24
+     ],
+     "text": "Before the session opens the deputy whip wants a clean attendance record from every member covered, and asks you to lean on one who travels too much.",
+     "choices": [
+      "lean",
+      "refuse"
+     ]
+    },
+    {
+     "n": 4,
+     "weeks": [
+      26,
+      28
+     ],
+     "text": "Vote week: every body in the chamber, and you on the phone every evening.",
+     "choices": [
+      "whip_duty",
+      "riding_first"
+     ]
+    }
+   ],
+   "note": "Fictional (ARCH D2). Never implies anything about the real Chief Government Whip."
+  },
+  {
+   "id": "storyline_deputy_whip_prairies",
+   "npcRef": "fic_prairies_deputy_whip",
+   "title": "The deputy whip's ambition",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      2,
+      6
+     ],
+     "text": "Your deputy whip asks you to be his or her \"eyes\" in the regional caucus: who is grumbling, who is booking flights.",
+     "choices": [
+      "agree",
+      "decline"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      8,
+      16
+     ],
+     "text": "The deputy whip hints that a bigger job in the whip's office may open within a year, and means to have it.",
+     "choices": [
+      "encourage",
+      "stay_neutral"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      19,
+      24
+     ],
+     "text": "Before the session opens the deputy whip wants a clean attendance record from every member covered, and asks you to lean on one who travels too much.",
+     "choices": [
+      "lean",
+      "refuse"
+     ]
+    },
+    {
+     "n": 4,
+     "weeks": [
+      26,
+      28
+     ],
+     "text": "Vote week: every body in the chamber, and you on the phone every evening.",
+     "choices": [
+      "whip_duty",
+      "riding_first"
+     ]
+    }
+   ],
+   "note": "Fictional (ARCH D2). Never implies anything about the real Chief Government Whip."
+  },
+  {
+   "id": "storyline_deputy_whip_bc",
+   "npcRef": "fic_bc_deputy_whip",
+   "title": "The deputy whip's ambition",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      2,
+      6
+     ],
+     "text": "Your deputy whip asks you to be his or her \"eyes\" in the regional caucus: who is grumbling, who is booking flights.",
+     "choices": [
+      "agree",
+      "decline"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      8,
+      16
+     ],
+     "text": "The deputy whip hints that a bigger job in the whip's office may open within a year, and means to have it.",
+     "choices": [
+      "encourage",
+      "stay_neutral"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      19,
+      24
+     ],
+     "text": "Before the session opens the deputy whip wants a clean attendance record from every member covered, and asks you to lean on one who travels too much.",
+     "choices": [
+      "lean",
+      "refuse"
+     ]
+    },
+    {
+     "n": 4,
+     "weeks": [
+      26,
+      28
+     ],
+     "text": "Vote week: every body in the chamber, and you on the phone every evening.",
+     "choices": [
+      "whip_duty",
+      "riding_first"
+     ]
+    }
+   ],
+   "note": "Fictional (ARCH D2). Never implies anything about the real Chief Government Whip."
+  },
+  {
+   "id": "storyline_pmo_confidant",
+   "npcRef": "fic_nora_whitcombe",
+   "title": "A friend in the PMO",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      3,
+      8
+     ],
+     "text": "A PMO legislative-liaison officer you met at the swearing-in asks how the riding is taking the first month.",
+     "choices": [
+      "candid",
+      "loyal_line"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      10,
+      18
+     ],
+     "text": "She tells you which backbenchers the Boss has noticed, and that you are \"on the list, low down\".",
+     "choices": [
+      "ask_how",
+      "thank"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      20,
+      25
+     ],
+     "text": "She asks for your read on the Petro-Canada mood in caucus, for a memo that will not carry your name.",
+     "choices": [
+      "give_read",
+      "decline"
+     ]
+    },
+    {
+     "n": 4,
+     "weeks": [
+      26,
+      28
+     ],
+     "text": "She warns you the House leader is counting heads for the budget vote and that \"nobody here expects it to be close\".",
+     "choices": [
+      "warn_whip",
+      "keep_quiet"
+     ]
+    }
+   ],
+   "note": "Fictional. Reveals Leader Ledger bands only (DESIGN §11.2)."
+  },
+  {
+   "id": "storyline_local_rival",
+   "npcRef": "role:local_rival",
+   "title": "The one who wanted your nomination",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      4,
+      10
+     ],
+     "text": "Your rival for the nomination is friendly, helpful, and at every event you miss.",
+     "choices": [
+      "welcome",
+      "watch"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      12,
+      20
+     ],
+     "text": "The riding executive hears memberships are being signed up \"for the next nomination\".",
+     "choices": [
+      "confront",
+      "outwork"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      21,
+      27
+     ],
+     "text": "The rival tells the riding weekly the MP is \"never home\".",
+     "choices": [
+      "answer_in_print",
+      "more_riding_hours"
+     ]
+    }
+   ],
+   "note": "Fictional; dormant until you stumble (DESIGN §11.2)."
+  },
+  {
+   "id": "storyline_president_retiring",
+   "npcRef": "role:association_president",
+   "title": "The president is retiring",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      2,
+      8
+     ],
+     "text": "Your association president says this is the last year, and has a successor in mind who is not your choice.",
+     "choices": [
+      "back_their_pick",
+      "find_your_own"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      10,
+      18
+     ],
+     "text": "The president wants a federal appointment for a family member to a regional board as a parting gift.",
+     "choices": [
+      "pass_name_on",
+      "say_no"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      20,
+      28
+     ],
+     "text": "The annual meeting is called for the week before the Christmas dinner. The vote for president will be close.",
+     "choices": [
+      "attend_and_whip",
+      "stay_out"
+     ]
+    }
+   ],
+   "note": "Fictional. Passing a name on is lawful; promising the appointment is a promise the ledger tracks."
+  },
+  {
+   "id": "storyline_la_job_offer",
+   "npcRef": "role:legislative_assistant",
+   "title": "Your LA has an offer",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      8,
+      14
+     ],
+     "text": "Your legislative assistant is overworked and brilliant, and a minister's office has noticed.",
+     "choices": [
+      "raise",
+      "more_help"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      16,
+      22
+     ],
+     "text": "A formal offer arrives from the minister's chief of staff, with a note asking whether you would mind.",
+     "choices": [
+      "let_go",
+      "ask_to_stay"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      23,
+      28
+     ],
+     "text": "If your LA stayed, the drafts get better; if not, the new one needs a month.",
+     "choices": [
+      "train",
+      "hire_fast"
+     ]
+    }
+   ],
+   "note": "Fictional."
+  },
+  {
+   "id": "storyline_capjournal_folds",
+   "npcRef": "fic_phil_garneau",
+   "title": "The Capital Journal is in trouble",
+   "steps": [
+    {
+     "n": 1,
+     "weeks": [
+      10,
+      20
+     ],
+     "text": "Phil Garneau mentions over a drink that the Capital Journal's owners are \"looking at the numbers\".",
+     "choices": [
+      "sympathize",
+      "ask_for_a_scoop"
+     ]
+    },
+    {
+     "n": 2,
+     "weeks": [
+      21,
+      30
+     ],
+     "text": "Garneau starts sounding out MPs for a column that would make him unfireable.",
+     "choices": [
+      "give_story",
+      "decline"
+     ]
+    },
+    {
+     "n": 3,
+     "weeks": [
+      40,
+      64
+     ],
+     "text": "The paper may fold in August 1980 (a design echo of the Ottawa Journal, which closed in 1980).",
+     "choices": [
+      "help_him_land",
+      "move_on"
+     ]
+    }
+   ],
+   "note": "Fictional outlet and reporter; DESIGN §9C names the fold date as a design echo."
+  }
+ ],
+ "temptation": {
+  "kind": "temptation",
+  "fields": [
+   "nerve",
+   "evidenceRange",
+   "rumourRange",
+   "money"
+  ],
+  "m1aCount": 0,
+  "note": "DESIGN §2.5 and §10A.3; enabled from M2"
+ }
+}

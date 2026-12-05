@@ -6915,13 +6915,23 @@
     "personId": "richard-hatfield",
     "name": "Richard Hatfield",
     "party": "PC",
-    "since": "1970-11-12 (leader since 1967)"
+    "since": "1970-11-11 (party leader from the 14 June 1969 convention; House leader from February 1968)",
+    "sinceSources": [
+     "en.wikipedia: Richard Hatfield (infobox term_start)",
+     "en.wikipedia: List of premiers of New Brunswick",
+     "en.wikipedia: Progressive Conservative Party of New Brunswick leadership elections (1969 convention)"
+    ],
+    "sinceConfidence": "verified (premier date); leader date single-source: Hatfield infobox and premiers list say 1967, the leadership-elections page says 1969 convention"
    },
    "oppositionLeader": {
     "personId": "joseph-daigle",
     "name": "Joseph Daigle",
     "party": "LIB",
-    "since": "1978-05-06"
+    "since": "1978-05-06",
+    "sinceSources": [
+     "en.wikipedia: New Brunswick Liberal Association leadership elections (1978 convention, 6 May 1978)",
+     "en.wikipedia: Joseph Daigle (New Brunswick politician)"
+    ]
    },
    "otherLeaders": [
     {
@@ -6935,7 +6945,7 @@
     "en.wikipedia: 1978 New Brunswick general election"
    ],
    "confidence": "single-source",
-   "note": "Hatfield premier-since date from memory (unverified); seats verified"
+   "note": "Hatfield sworn in 11 Nov 1970 (audit Dec 2026: was 12 Nov from memory); Daigle leader 6 May 1978 verified; seats verified"
   },
   {
    "province": "Quebec",

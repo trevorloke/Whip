@@ -1,0 +1,420 @@
+{
+ "conf": "design (DESIGN §3); BP figures echo engine/rules/creation.js and are checked by tests/content",
+ "startModes": {
+  "backbench": {
+   "bp": 40,
+   "effects": "Sitting MP for a riding your party won on 22 May 1979.",
+   "flavour": "The House sits in October. The riding calls on Monday."
+  },
+  "activist": {
+   "bp": 46,
+   "effects": "Riding president, organizer or failed 1979 candidate. No seat, no indemnity, no Hill pass.",
+   "flavour": "First a nomination, then a by-election."
+  },
+  "provincial": {
+   "bp": 44,
+   "effects": "Backbench member of a real provincial legislature.",
+   "flavour": "Queen's Park, the Assemblée nationale or a Prairie legislature."
+  },
+  "councillor": {
+   "bp": 46,
+   "effects": "Alderman in one of the sixteen big cities.",
+   "flavour": "Zoning, snow removal and the mayor's temper."
+  },
+  "journalist": {
+   "bp": 44,
+   "effects": "Junior reporter on a beat at a fictional outlet.",
+   "flavour": "The Press Gallery bar is open until two."
+  }
+ },
+ "ridingPrice": {
+  "safe": {
+   "bp": 8,
+   "effects": "Won by 20 points or more. Low hidden risk at the next election."
+  },
+  "likely": {
+   "bp": 5,
+   "effects": "Won by 10 to 20 points. Medium risk."
+  },
+  "lean": {
+   "bp": 2,
+   "effects": "Won by 5 to 10 points. High risk."
+  },
+  "tossup": {
+   "bp": 0,
+   "effects": "Won by under 5 points. Very high risk."
+  }
+ },
+ "rareVoice": {
+  "bp": -3,
+  "effects": "Your party holds 3 or fewer seats in the province: refund 3 BP and a permanent Rare Voice tag (+10 regional need for promotion), but −3 to your party's base in the riding at each general election."
+ },
+ "priorService": {
+  "first": {
+   "bp": 0,
+   "effects": "First term, elected 1979. No effect."
+  },
+  "second": {
+   "bp": 4,
+   "effects": "Second term, elected 1974: +10 Caucus, two years of seniority, one minor Accomplishment."
+  },
+  "veteran": {
+   "bp": 8,
+   "effects": "Three terms or more: +20 Caucus, six years of seniority, one minor Accomplishment, and the Passed Over tag (Leader Ledger −10)."
+  }
+ },
+ "attributes": {
+  "oratory": "Commons speeches, QP delivery, convention speeches, all-candidates meetings.",
+  "media": "Scrums, interviews, release reach, damage control.",
+  "retail": "Doorsteps, constituency events, Local gains, getting out the vote.",
+  "organization": "Fundraising yield, membership drives, delegates, the campaign machine.",
+  "policy": "Committee work, file mastery, memo quality, critic work.",
+  "backroom": "Caucus manoeuvres, whipping, deals, leaks, persuading people.",
+  "stamina": "Weekly hours, stress resistance, campaign endurance."
+ },
+ "attrCostNote": "All attributes start at 3. Raising costs 1, 2, 4, 6, 9, 13, 18 BP cumulative for 4 to 10. Lowering to 2 refunds 1 BP, to 1 refunds 2 BP; at most two may be lowered.",
+ "languageNote": "Your native language starts at 3 and is free. A second language costs 1, 3 or 6 BP for levels 1, 2 or 3. Learning one in play takes about 26 weeks of 4 hours a week per level.",
+ "backgrounds": {
+  "lawyer": {
+   "bp": 2,
+   "effects": "+1 Policy, +1 Backroom; bar donors (+$4k a year); \"another lawyer\": −2 Local in rural ridings."
+  },
+  "notaire": {
+   "bp": 2,
+   "effects": "+1 Organization; Local +5 in francophone ridings; a credit-union donor network."
+  },
+  "farmer": {
+   "bp": 1,
+   "effects": "+1 Retail; Farm groups +2; +5 Local in rural ridings."
+  },
+  "teacher": {
+   "bp": 1,
+   "effects": "+1 Policy; Education and union groups +1; the \"egghead\" press tag."
+  },
+  "union": {
+   "bp": 1,
+   "effects": "+1 Organization; Labour +3, Business −2."
+  },
+  "small_business": {
+   "bp": 1,
+   "effects": "+1 Organization; Business +1; a chamber of commerce ally."
+  },
+  "executive": {
+   "bp": 3,
+   "effects": "Donors +$8k a year; Business +3; Labour −2."
+  },
+  "journalist": {
+   "bp": 2,
+   "effects": "+1 Media; Press +10; one friendly journalist."
+  },
+  "municipal": {
+   "bp": 2,
+   "effects": "+1 Retail; a riding machine (Local +5); a mayor ally."
+  },
+  "former_mla": {
+   "bp": 3,
+   "effects": "The provincial leader is an ally; +1 Backroom; provincial standing +15."
+  },
+  "physician": {
+   "bp": 2,
+   "effects": "Health-file credibility; Local +5; Profile +3."
+  },
+  "clergy": {
+   "bp": 1,
+   "effects": "Churches +2; +1 Oratory; free votes weigh heavily."
+  },
+  "veteran": {
+   "bp": 1,
+   "effects": "Veterans +3; +1 Stamina; Defence file mastery starts at 20."
+  },
+  "staffer": {
+   "bp": 2,
+   "effects": "+1 Backroom; Caucus +5; a senior staff ally; the \"backroom boy\" tag: Press −5."
+  },
+  "fisher": {
+   "bp": 1,
+   "effects": "Fisheries +3; +5 Local in coastal ridings."
+  },
+  "activist": {
+   "bp": 1,
+   "effects": "One interest group +3; +1 Retail."
+  },
+  "indigenous_leader": {
+   "bp": 2,
+   "effects": "Indigenous groups +3; Indian Affairs file mastery 30; a band council network. Content reviewed by a consultant before shipping."
+  },
+  "oilpatch": {
+   "bp": 2,
+   "effects": "Energy +3; Calgary donors (+$5k a year); Ontario Local −2."
+  }
+ },
+ "secondBackgroundNote": "A second background costs 2 BP and gives half its effects.",
+ "traits": {
+  "silver_tongue": {
+   "bp": 3,
+   "effects": "Spoken items (speech, QP, debate) +8 on the outcome score."
+  },
+  "telegenic": {
+   "bp": 3,
+   "effects": "TV and scrum outcomes +6; Profile gains ×1.15."
+  },
+  "workhorse": {
+   "bp": 4,
+   "effects": "+5 weekly hours."
+  },
+  "thick_skin": {
+   "bp": 3,
+   "effects": "Stress gain ×0.75."
+  },
+  "iron_constitution": {
+   "bp": 3,
+   "effects": "Health loss ×0.5; no exhaustion event below 80 Stress."
+  },
+  "networker": {
+   "bp": 3,
+   "effects": "NPC regard gains ×1.25."
+  },
+  "fundraisers_touch": {
+   "bp": 3,
+   "effects": "Fundraising yield ×1.25."
+  },
+  "policy_wonk": {
+   "bp": 2,
+   "effects": "File mastery gain ×1.5."
+  },
+  "local_legend": {
+   "bp": 3,
+   "effects": "Local +12 at start; Local never falls below 35."
+  },
+  "quick_study": {
+   "bp": 2,
+   "effects": "Language and file learning ×1.5."
+  },
+  "party_loyalist": {
+   "bp": 2,
+   "effects": "Whip and Leader Loyalty +10 at start; dissent costs ×1.5."
+  },
+  "maverick": {
+   "bp": 2,
+   "effects": "Press +10, Whip −10; dissent and free-vote Press gains ×1.5."
+  },
+  "steady_hand": {
+   "bp": 2,
+   "effects": "Crisis outcomes +6."
+  },
+  "dynasty": {
+   "bp": 4,
+   "effects": "Profile +10, Party Base +10; three caucus colleagues start at −15."
+  },
+  "old_money": {
+   "bp": 4,
+   "effects": "Personal funds +$60k; \"out of touch\": Labour −1."
+  },
+  "humble_origins": {
+   "bp": 1,
+   "effects": "Local +5 in working-class ridings; Business −1."
+  },
+  "unflappable": {
+   "bp": 2,
+   "effects": "One \"recover\" retry per live scene."
+  },
+  "bilingual_champion": {
+   "bp": 2,
+   "effects": "Regard gains with Quebec NPCs ×1.25. Needs English and French at 2 or more."
+  },
+  "short_fuse": {
+   "bp": -3,
+   "effects": "15% chance a hostile live scene triggers an outburst."
+  },
+  "gaffe_prone": {
+   "bp": -3,
+   "effects": "+4% gaffe chance on every public action."
+  },
+  "aloof": {
+   "bp": -2,
+   "effects": "Retail −1 effective; Local gains ×0.8."
+  },
+  "homebody": {
+   "bp": -3,
+   "effects": "−5 weekly hours; Family decays half as fast."
+  },
+  "poor_health": {
+   "bp": -3,
+   "effects": "Health starts at 60; stress hurts health ×1.5."
+  },
+  "loose_lips": {
+   "bp": -2,
+   "effects": "Your leaks are traced twice as often; confidants share less."
+  },
+  "stubborn": {
+   "bp": -2,
+   "effects": "Flipping a public position within 8 weeks costs Press −10."
+  },
+  "abrasive": {
+   "bp": -2,
+   "effects": "NPC regard gains ×0.75."
+  },
+  "indecisive": {
+   "bp": -2,
+   "effects": "Crisis decisions take an extra week, or Press −5."
+  },
+  "heavy_drinker": {
+   "bp": -3,
+   "effects": "Rest relieves Stress ×1.3; 3% weekly incident chance above 60 Stress."
+  },
+  "vain": {
+   "bp": -1,
+   "effects": "Leader Liability +5; demotions refused ungracefully."
+  },
+  "greedy": {
+   "bp": -3,
+   "effects": "Starts with Nerve 2; corrupt opportunities appear twice as often (none in M1a)."
+  }
+ },
+ "traitLimitsNote": "At most 4 positive and 3 negative traits.",
+ "baggage": {
+  "impaired_driving": {
+   "bp": -2,
+   "severity": "minor",
+   "effects": "Starting Exposure 20. If it surfaces: Press −8, Local −5 before your response.",
+   "story": "A Saturday night in another decade. The riding mostly forgot. Not everyone did."
+  },
+  "bankruptcy": {
+   "bp": -2,
+   "severity": "minor",
+   "effects": "Starting Exposure 10. If it surfaces: Business −2; finance-type posts barred for 26 weeks.",
+   "story": "The trustee's file is closed. The creditors' memories are not."
+  },
+  "padded_cv": {
+   "bp": -2,
+   "severity": "minor",
+   "effects": "Starting Exposure 15. If it surfaces: Press −10 and a \"credibility\" tag.",
+   "story": "That degree, that title, that year abroad. Close enough, you thought."
+  },
+  "radical_record": {
+   "bp": -2,
+   "severity": "minor",
+   "effects": "Starting Exposure 25. If it surfaces: Press −6; caucus rivals gain a lever.",
+   "story": "A petition, a placard, a speech at nineteen. Somebody kept the leaflet."
+  },
+  "nepotism": {
+   "bp": -2,
+   "severity": "minor",
+   "effects": "Starting Exposure 30. If it surfaces: Press −8, Whip −5.",
+   "story": "Family is family. The payroll is public."
+  },
+  "failed_business": {
+   "bp": -3,
+   "severity": "major",
+   "effects": "Starting Exposure 15. If it surfaces: Local −10, and a creditor talks to the press.",
+   "story": "The store closed. Two suppliers were never paid in full."
+  },
+  "expense_padding": {
+   "bp": -3,
+   "severity": "major",
+   "effects": "Starting Exposure 15. If it surfaces: Press −12; a 20% chance of a police inquiry.",
+   "story": "Club dues, a trip to Palm Springs, a \"client dinner\". The old firm's books remember."
+  },
+  "lightweight": {
+   "bp": -2,
+   "severity": "reputation",
+   "effects": "Active from day one: Press −15 at start; your first Accomplishment also gives Press +10.",
+   "story": "The Gallery has decided you are pleasant and empty. Prove it wrong."
+  }
+ },
+ "baggageCapsNote": "Baggage refunds at most 15 BP, at most one grave item (none in M1a). Each item beyond the first adds +5 starting Exposure to every item; when one surfaces the others gain +15. Every item is fictional and about you; baggage never implicates a real person.",
+ "skills": {
+  "procedure": {
+   "bp": 2,
+   "effects": "Procedural plays; Whip and House-officer merit +5."
+  },
+  "file": {
+   "bp": 1,
+   "effects": "One file starts at 40 mastery instead of 10. Up to 3 files."
+  },
+  "tv_training": {
+   "bp": 2,
+   "effects": "Media +1 on television only."
+  },
+  "campaign_mgmt": {
+   "bp": 2,
+   "effects": "Organization +1 during elections and leadership races."
+  },
+  "direct_mail": {
+   "bp": 2,
+   "effects": "Direct-mail fundraising at full yield from week 1."
+  },
+  "polling": {
+   "bp": 1,
+   "effects": "Your riding poll shows ±3 error instead of ±8."
+  },
+  "debating": {
+   "bp": 2,
+   "effects": "All-candidates and leaders' debates +6."
+  },
+  "negotiation": {
+   "bp": 2,
+   "effects": "Deal scenes: people accept terms 10 points worse for them."
+  }
+ },
+ "files": {
+  "energy": "Energy",
+  "finance": "Finance",
+  "agriculture": "Agriculture",
+  "fisheries": "Fisheries",
+  "health": "Health",
+  "defence": "Defence",
+  "constitution": "Constitution",
+  "labour": "Labour",
+  "transport": "Transport",
+  "regional_development": "Regional Development",
+  "justice": "Justice",
+  "external": "External Affairs",
+  "indian_affairs": "Indian Affairs and Northern Development",
+  "communications": "Communications and Culture",
+  "environment": "Environment",
+  "urban_affairs": "Urban Affairs"
+ },
+ "ambitionsNote": "Pick 1 to 3. Ambitions set your legacy score and which arcs the game offers more often. They never lower a gate.",
+ "bioCapNote": "No biography source may add more than +15 in total to any promotion or nomination score, or more than ±15% to any single outcome, and none adds an Accomplishment. A maxed biography makes you competitive sooner. It never makes you the pick.",
+ "gmNoteHelp": "Up to 60 words the game master reads about you: the hooks you want used. Your longer biography is shown on your Career screen but is never sent to the game master.",
+ "sessionZero": {
+  "corruption": {
+   "full": "Corruption plays out in full (temptation cards, inquiries).",
+   "rumour_only": "Corruption appears as rumour only; no temptation cards.",
+   "off": "No corruption content."
+  },
+  "satire": {
+   "dry": "Dry: columnists and cartoons tut.",
+   "sharp": "Sharp: they bite.",
+   "savage": "Savage: nobody is spared (real people still only politically)."
+  },
+  "deaths": {
+   "offscreen": "Deaths and violence are reported, not shown.",
+   "onscreen": "Deaths and violence may be described."
+  },
+  "historicalDeaths": "Real people die on their documented dates (Wagner, Diefenbaker). Off: they live on in this timeline, and Prince Albert has no by-election.",
+  "ownDeath": "Your own character can die (off by default).",
+  "director": {
+   "front_page": "Front Page: a steady build to big set pieces.",
+   "slow_news": "Slow News Summer: long calm stretches.",
+   "wire_chaos": "Wire Service Chaos: random swings."
+  }
+ },
+ "ambitions": {
+  "pm": "Prime Minister",
+  "leader": "Leader of my party",
+  "finance_external": "Finance or External Affairs",
+  "speaker": "Speaker",
+  "premier": "Premier of my province",
+  "mayor": "Mayor of my city",
+  "build_party": "Build the party in my province",
+  "socred_national": "Make SoCred a national force",
+  "bring_home": "Bring the Games / an agency / a base home",
+  "pass_bill": "Pass my bill",
+  "constitution": "Change the Constitution",
+  "serve_25": "Serve 25 years",
+  "run_paper": "Run the paper everyone reads",
+  "kingmaker": "Kingmaker"
+ }
+}

@@ -2,7 +2,9 @@
 
 A companion to DESIGN.md. It extends §4 (stats), §5.5 (government activities), §6 (the ladder), §7.1–7.2 (governing meters and cabinet decisions), §8 (Parliament), §11 (NPCs), §12 (divergence), §13 (the AI game master), §15 (UI) and §16 (build plan). **It does not edit DESIGN.md.** Where this document and DESIGN.md disagree, DESIGN.md wins until the owner merges the two.
 
-**What the owner asked for:** "allow the PM to rename and change ministries; they would decide the agencies, etc... that the minister/ministry is in charge of." This document covers that request and the link that lets a portfolio's agencies drive the economy. The budget itself, the tax and spending detail and the economic model are in the budget and economy companion (expected at `design/BUDGET.md`; until then, `research-economy.md` §9 and `data/economy-1979.json`). This document defines the interface between the two: **who owns which lever, and how well it is delivered.**
+**What the owner asked for:** "allow the PM to rename and change ministries; they would decide the agencies, etc... that the minister/ministry is in charge of." This document covers that request and the link that lets a portfolio's agencies drive the economy. The budget itself, the tax and spending detail and the economic model are in the budget and economy companion, **`design/BUDGET-ECONOMY.md`** (§2 the model, §3.3 spending and envelopes, §5 the levers' economic effects; its engine module is `engine/econ.js`). This document defines the interface between the two: **who owns which lever, and how well it is delivered.** The exact edits DESIGN.md needs are in `design/INTEGRATION-NOTES.md`.
+
+**Revision 2** applies two review passes: a realism reading (a former PCO official's eye on routes, timing, people and money) and a playability and feasibility reading (phone screens, chores, AI cost, milestone fit).
 
 **Sources:**
 - `data/machinery-1979.json`: 24 portfolios and 140 units, the legal instruments, the cabinet structure, PEMS, and the 1966–93 reorganizations.
@@ -35,7 +37,7 @@ A companion to DESIGN.md. It extends §4 (stats), §5.5 (government activities),
 
 1. **A department is a container of movable units.** The atom is the *unit*: a programme, agency, crown, regulator, tribunal or council. Ministries are made from units. A PM never edits a ministry's numbers directly. The PM moves units, and every ministry property (budget, staff, levers, risk, patronage, workload, footprint) is derived from the units it holds.
 2. **Each instrument has its own legal route, and each route has a price.** The game uses the real Canadian toolbox:
-   - an order in council under the *Public Service Rearrangement and Transfer of Duties Act* (PSRTDA) takes effect this week and needs no vote [firm];
+   - an order in council under the *Public Service Rearrangement and Transfer of Duties Act* (PSRTDA) needs no vote [firm] and normally takes about 3 weeks (drafting, PCO and Justice review, Treasury Board vote restructuring), or takes effect at swearing-in if a transition team prepared it;
    - a policy ministry of state needs a House resolution [firm];
    - a legal new department or statutory crown needs a bill [firm].
 
@@ -88,7 +90,10 @@ This extends the `units[]` objects already in `machinery-1979.json`. Fields in *
     "sellBy": "bill",                    // bill | oic | n/a
     "abolishBy": "bill"
   },
-  "budget": { "votedM": 600, "statutoryM": 0, "loansM": 400, "conf": "est" },
+  "budget": { "votedM": 600, "statutoryM": 0, "nonBudgetaryM": 400, "basis": "restated", "conf": "est" },
+                                          // nonBudgetary = loans, investments, advances: financial requirements, not the deficit
+                                          // (BUDGET-ECONOMY §3.1). machinery-1979.json today stores CMHC as one 1,000 figure
+  "envelopeOverride": "social_affairs",   // the 1979 pemsEnvelope where it differs from the host committee's; cleared on any move
   "staff": 3500,
   "hq": { "city": "Ottawa", "prov": "ON" },
   "footprint": { "ON": 0.34, "QC": 0.24, "BC": 0.11, "AB": 0.09, "MB": 0.05, "SK": 0.05, "NS": 0.05, "NB": 0.04, "NL": 0.02, "PE": 0.01 },
@@ -188,8 +193,12 @@ A department **has no numbers of its own**. Budget, staff, levers, workload and 
 }
 ```
 
+**PEMS starts with a decision, not on day one.** The 1979-80 Main Estimates predate PEMS; Clark's government introduced envelopes with the multi-year fiscal plan of the December 1979 budget, first applied to 1980-81 [fairly sure]. In June 1979 the game runs the old Estimates and Treasury Board system with no envelopes; adopting PEMS is a decision card for the Clark government (default: adopted in autumn 1979; BUDGET-ECONOMY §3.3). Until then, moving a unit moves its money between departments only.
+
+**Committee ids and envelope ids are different things** and are never used interchangeably: committees are `priorities_and_planning`, `economic_development`, `social_development`, `foreign_and_defence`, `government_operations`; envelopes are `economic_development`, `energy`, `social_affairs`, `justice_and_legal`, `external_affairs_and_aid`, `defence`, `services_to_government`, `parliament`, `fiscal_transfers`, `public_debt`.
+
 **Rules** (PEMS, research-machinery §2 [fairly sure]):
-- A unit's spending counts against the envelope of the committee its host post belongs to (`pemsEnvelope` in the JSON is the 1979 default).
+- **One rule for envelopes:** a unit's spending counts against the envelope managed by its host post's committee (for a committee managing two envelopes, the one matching the unit's kind of spending), **unless** the unit has `envelopeOverride` (seeded from the 1979 `pemsEnvelope`, for example CMHC's social affairs while it sits under DREE). The override is cleared when the unit moves.
 - New spending comes out of the envelope's reserve, or from cuts inside the envelope. Crossing envelopes needs P&P.
 - Statutory spending counts against an envelope but cannot be cut without a bill.
 - The envelope *limits* themselves are set in the fiscal plan by P&P and the Minister of Finance (owned by the budget companion).
@@ -220,7 +229,10 @@ Every change is one order. Code validates it, prices it (§5) and runs it throug
 
 ### 2.7 Deputy ministers
 
-Every department has a deputy head, an NPC drawn from a "mandarin" pool. Real names for 1979 go in the verification list; Gordon Osbaldeston, Michael Pitfield, Marcel Massé and Tommy Shoyama are the kind of figure meant [fairly sure], all to be checked against ParlInfo or the PCO lists.
+Every department has a deputy head, an NPC drawn from a "mandarin" pool. `data/mandarins-1979.json` is seeded with these first verification targets [fairly sure; check against the PCO lists]:
+- **Clerk of the Privy Council:** Marcel Massé under Clark (from June 1979); Michael Pitfield before, and again from March 1980.
+- **Finance:** Grant Reuber (1979–80), then Ian Stewart (1980–82), then Mickey Cohen (1982–85). Tommy Shoyama is tagged "pre-June 1979" (he had left Finance).
+- **Others:** Gordon Osbaldeston and the rest of the 1979 deputy heads from the PCO lists; generated stand-ins where unknown, under DESIGN §11's stand-in rules.
 
 | Field | Range | Effect |
 |---|---|---|
@@ -251,7 +263,7 @@ W measures how much a post matters. It drives cabinet clout, Profile, gates and 
 W = 100 × (0.30·B + 0.20·L + 0.15·S + 0.10·P + 0.10·V + 0.15·C)
 
 B = log10(1 + discretionaryM) / log10(1 + maxDiscretionaryM)
-    discretionaryM = votedM + 0.25·statutoryM + 0.10·loansM
+    discretionaryM = votedM + 0.25·statutoryM + 0.10·nonBudgetaryM
     (OAS and equalization swell budgets, but a minister can't steer them; the 0.25 keeps
      Health and Welfare heavy without making it outweigh Finance)
 L = Σ leverWeight(levers held) / Σ leverWeight(all levers)      (lever weights in §6.3)
@@ -297,14 +309,17 @@ The minister's portfolio slider (DESIGN §5.5, 10–30 hours) is measured agains
 DESIGN §5.5 says department competence "drifts toward hours × staff quality". This makes that concrete at unit level:
 
 ```
-targetUnit = 25
-           + 45 · min(1, hoursGiven / H)^0.7        (the minister's attention)
-           + 25 · (DM.quality / 100)                 (the deputy)
+att        = min(1, hoursGiven / H)                  (floor 0.6 for arm's-length units)
+targetUnit = 5
+           + 45 · att^0.7                            (the minister's attention)
+           + 30 · (DM.quality / 100)                 (the deputy)
            + 5  · (PSmorale − 50) / 50               (the public service mood)
            − span                                    (§3.4)
 competence(t+1) = competence + 0.10 · (targetUnit − competence)        (weekly)
 effective = competence × cohesion / 100              (what delivery, mishaps and the economy read)
 ```
+
+**Calibration (revision 2).** The first version (a constant of 25 and 25 × DM) put a well-attended unit with a good deputy at about 84, which drove most mishap chances down to about 5% and contradicted the 1979 cards (around 61). Rescaled, an average minister (attention 0.8, DM 65) lands near 63; full attention and a DM of 85 reach about 76; a neglected unit (attention 0.4) with a weak DM (50) sits near 44. **Test:** the 1979 department competences have a mean of 55–65 and a spread (s.d.) of at least 15.
 
 - An arm's-length unit (`armsLength: true`) uses `hoursGiven / H` with a floor of 0.6: crowns and regulators run themselves. Neglect hurts them less, and attention helps them less.
 - **Department competence** (DESIGN's single number) = the staff-weighted mean of `effective` over the department's units. DESIGN's mishap rule is unchanged: 30% − 0.3 × competence per quarter.
@@ -340,7 +355,7 @@ A hit draws from `risk.templates` into the week's event candidates (DESIGN §10,
 | Post Office | `crisis_postal_strike` | CUPW strikes, including 1978, ended by back-to-work legislation [fairly sure] |
 | Canadair | `crisis_crown_writedown` | The Challenger programme's write-down of about $1.4bn, 1982–83 [fairly sure on order of magnitude] |
 | Fisheries | `scandal_tainted_food_approval` | The StarKist tuna affair; Fraser resigned in Sept 1985 [fairly sure] |
-| CSC | `crisis_penitentiary_riot` | The 1976 B.C. Penitentiary hostage-taking; the 1971 Kingston riot [fairly sure] |
+| CSC | `crisis_penitentiary_riot` | The June 1975 B.C. Penitentiary hostage-taking; the 1971 Kingston riot [fairly sure] |
 | Coast Guard | `crisis_spill_or_rescue` | The *Kurdistan* tanker break-up off Nova Scotia, March 1979 [fairly sure] |
 | CEIC (immigration) | `crisis_refugee_intake` | The boat people, 1979–80 [firm, DESIGN §12.1] |
 
@@ -354,11 +369,11 @@ All of these are available to a PM (player or NPC) from the **Machinery screen**
 
 | # | Action | Legal route | Lead time | Disruption (base) | Notes |
 |---|---|---|---|---|---|
-| 1 | **Move a unit** between posts or departments | PSRTDA OIC [firm] | Effective next week | 18 (into a department); 6 (re-designating an arm's-length unit) | The commonest real move. Money follows to the new envelope |
-| 2 | **Merge (amalgamate) departments** under one minister and one deputy | PSRTDA OIC [firm] | Next week | 28 to every unit of both | Legal names survive until a bill; the applied name changes at once |
-| 3 | **Split a department**: carve units into a new administrative entity under a new post | OIC for the post and the transfer; **bill** to make it a legal department | OIC next week; bill 12–40 weeks | 22 for units moved; 8 for units left behind | Until the bill passes, the new body is a "portion of the public service" under the new minister |
+| 1 | **Move a unit** between posts or departments | PSRTDA OIC [firm] | 3 weeks [est]; at swearing-in if transition-staged | 18 (into a department); 6 (re-designating an arm's-length unit) | The commonest real move. Money follows to the new envelope at the next quarter boundary |
+| 2 | **Merge (amalgamate) departments** under one minister and one deputy | PSRTDA OIC [firm] | 3 weeks; at swearing-in if transition-staged | 28 to every unit of both | Legal names survive until a bill; the applied name changes when the order takes effect |
+| 3 | **Split a department**: carve units into a new administrative entity under a new post | OIC for the post and the transfer; **bill** to make it a legal department | OIC 3 weeks (or at swearing-in if staged); bill 12–40 weeks | 22 for units moved; 8 for units left behind | Until the bill passes, the new body is a "portion of the public service" under the new minister |
 | 4 | **Create a department** (new legal entity) | Bill (Government Organization Act or a departmental act) [firm] | 12–40 sitting-weeks, Senate included | 30 for units brought in | Can run on OIC in the meantime, as in move 3 (Campbell 1993 → acts of 1994–96 [fairly sure]) |
-| 5 | **Abolish a department** | Units moved out by OIC; legal repeal by bill | Effective by OIC next week | 25 for the dispersed units | DREE in 1982: abolished by OIC and announcement, legally by the 1983 act [fairly sure] |
+| 5 | **Abolish a department** | Units moved out by OIC; legal repeal by bill | Effective by OIC in 3 weeks (at swearing-in if staged) | 25 for the dispersed units | DREE in 1982: abolished by OIC and announcement, legally by the 1983 act [fairly sure] |
 | 6 | **Rename: applied title** | Prerogative / Federal Identity Program [fairly sure] | Immediate | 3 to every unit (stationery, signage, confusion) | The public name only. Free text, linted (§10.4) |
 | 7 | **Rename: legal title** | Bill | As move 4 | 5 | Usually folded into a larger organization bill |
 | 8 | **Retitle a minister** ("Minister responsible for X") | Prerogative / OIC | Immediate | 0 | Costs Press if it looks like a bauble (§5.3) |
@@ -374,6 +389,8 @@ All of these are available to a PM (player or NPC) from the **Machinery screen**
 | 18 | **Relocate a unit's headquarters** (decentralization) | Administrative (Treasury Board) | 26–104 weeks, staged | 25 at the move date; morale −2 nationally, −10 in the unit | Veterans Affairs to Charlottetown (decided 1976, done 1984 [fairly sure]) |
 | 19 | **Issue a mandate letter** | Prerogative; confidential in this era [?] | Immediate | 0 | §4.8 |
 | 20 | **Royal commission or inquiry** | *Inquiries Act* OIC [firm] | Immediate; reports in 52–156 weeks | 0 | A legitimate way to park a file (DESIGN §7.2's Petro-Canada option C) |
+
+**Lead times and transition planning.** In normal operation an OIC takes about 2–6 weeks (drafting, PCO and Justice review, Treasury Board's restructuring of the votes); the game uses 3 weeks [est]. Only orders staged by a transition team take effect at swearing-in, as Turner's (1984) and Campbell's (1993) did [fairly sure]. So an incoming PM (or a leader expecting to form a government) gets a **"transition planning"** action in the two weeks before swearing-in: orders drafted then take effect the day the ministry is sworn. Prerogative acts (retitling, committees, inner cabinet, mandate letters) remain immediate.
 
 **Route resolution.** An order's route is the strictest any of its ops needs: `bill` > `resolution` > `oic` > `prerogative`. A PM can split one plan into an OIC part now and a bill later. That is the real 1982 and 1993 pattern, and the **"do it now, legalize later"** choice is shown on the order (§9.2).
 
@@ -392,6 +409,14 @@ All of these are available to a PM (player or NPC) from the **Machinery screen**
 - The **judge** sees every new name with its announcement and can flag `anachronism` ("Department of Digital Economy" in 1981): **Press −2** and a Commentariat jab. The name is still accepted. The game does not block the player's choice; the press mocks it.
 - **Era vocabulary** helps: names in the 1979–93 style ("Expansion", "Regional Industrial Expansion", "Supply and Services", "State for Social Development") cost nothing.
 - **Rename cost** [est]: $0.5M + $0.1M per 1,000 staff for signage and stationery, charged to the services-to-government envelope. A rename within 104 weeks of the last rename of the same post doubles the cost and the Press risk ("the third name in four years").
+- **French for player-typed names** is served from the name bank's stem pairs (§10.4) with no AI call; only a free-text name with no stem match asks the player for the French.
+
+**Naming a post after an issue makes its holder the issue's owner** (so a rename is a play, not cosmetics). When a post's title contains a name-bank stem mapped to an issue tag (housing, unemployment, energy, small business, multiculturalism, fitness and amateur sport, seniors, …), that minister becomes the **named owner** of the issue:
+- the Pulse attributes the issue's movement to them, for credit and blame, with Profile and Pressure on that file at 1.5× for as long as the title stands;
+- the issue's doorstep weight (BUDGET-ECONOMY §6.5) gets +10% salience for 4 quarters: the government is seen to care;
+- if the issue gets worse, the named minister is the first target in QP and the Commentariat.
+
+This is realistic signalling, and it makes "Minister of State (Housing)" in a year of 19% mortgages a gamble.
 
 ### 4.4 Convention-bound units
 
@@ -407,7 +432,16 @@ Some moves are legal but break convention. Each is flagged in the data and price
 
 ### 4.5 Ministers of state and the policy ministries
 
-- **Minister of State to assist** (move 9): a junior post with no department, attached to a host department and using its staff. **The holder gets the units the PM delegates** (`assists` + `designated[]`). It is a tier-3 rung (DESIGN §6.1) and the PM's cheapest reward. Clark had Asselin (CIDA), Howie (Transport), Paproski (Fitness and Amateur Sport) and others [firm for the names].
+- **Minister of State to assist** (move 9): a junior post with no department, attached to a host department and using its staff. **The holder gets the units the PM delegates** (`assists` + `designated[]`). It is a tier-3 rung (DESIGN §6.1) and the PM's cheapest reward. Clark's ministers of state [fairly sure; the names are already in machinery-1979.json under `ministersOfState`] must become **`mos_assist` posts with their designations** in the data, because the 1979 overlaps and hours relief depend on them:
+  - Michael Wilson, International Trade (assisting ITC; this is what makes the ITC ↔ External trade overlap real in 1979);
+  - Perrin Beatty, Treasury Board;
+  - Robert Howie, Transport;
+  - Senator Martial Asselin, CIDA and La Francophonie (assisting External);
+  - Steve Paproski, Fitness and Amateur Sport and Multiculturalism (assisting Health and Welfare);
+  - Ron Huntington, Small Businesses and Industry (assisting ITC);
+  - Heward Grafftey, Social Programmes (to 9 October 1979).
+
+  Each takes hours off the host minister's H for the units designated to it, and each counts against the salary lines (§4.6).
 - **Policy ministry of state** (move 10): a coordinating body (Urban Affairs 1971–79; Science and Technology 1971–90; Economic Development 1978 → Economic and Regional Development 1982–84; Social Development 1980–84 [firm for dates as listed in the research]).
   - **Mechanics:** it gets a `secretariat` unit (staff 100–250, budget $8–25M [est]). If the PM makes it chair a committee, it manages that committee's envelope. Its minister has W driven by C and L via the envelope (§3.1). Line ministers in the envelope lose regard with it each quarter that it vetoes their proposals (§7.3).
   - **The vote:** in a minority House, the resolution is a full House division (DESIGN §7.3 engine). A defeat costs PM Leader Ledger competence −5 and government Press −3 [est]. It is not a confidence vote unless the PM declares it one.
@@ -416,7 +450,7 @@ Some moves are legal but break convention. Each is flagged in the data and price
 
 The *Salaries Act* lists paid ministerial offices. Ministers of state are paid under the M-8 regime "as Parliament provides" [? on the exact mechanism].
 
-- The government has `salaryLines.cabinet` and `salaryLines.mos`. In 1979 they are set to the June 1979 count plus 3 slack [est].
+- The government has `salaryLines.cabinet` and `salaryLines.mos`. In 1979 they are set to the June 1979 count (including the ministers of state of §4.5) plus 3 slack [est].
 - A post with no line can exist, but its holder is unpaid. The holder's regard toward the PM falls 2 a month, and the Commentariat runs "the volunteer minister" once.
 - A *Salaries Act* amendment is a small bill: 2–4 sitting weeks, rarely contested, and it adds lines.
 - **Cabinet size has a Press price** (§5.3). Mulroney's 40 in 1984 was mocked [fairly sure]; Campbell's cut to 23 in 1993 was praised [fairly sure].
@@ -450,14 +484,19 @@ A mandate letter is the PM's written instructions to a minister.
   "leverDirections": [ { "lever": "fira_stringency", "toward": 1 } ],     // §6.2; only for levers the post holds
   "constraints": ["no_new_crowns", "envelope_neutral"],
   "coordination": [ { "with": "post_itc", "on": "industrial_incentives" } ],
-  "prose": "judged text, 150–600 words"
+  "prose": "optional judged text, 150–600 words"
 }
 ```
+
+**The structured part is enough.** A player PM taking office faces about 30 letters; writing them all would be a 9,000-word chore. So:
+- by default a letter is **structured only** (menus), and an unwritten letter gets a fixed clarity bonus of +0.05;
+- the player writes judged prose only for the letters they choose, **at most 3 a quarter**;
+- NPC PMs' letter prose is generated **lazily**: only if a player is the recipient or the letter leaks.
 
 **Effects:**
 - **Priorities become the minister's quarterly objectives** on the PM confidence bar (DESIGN §4.5). For a player minister they are the visible objectives; for an NPC they drive what the NPC sponsors (its decision records, DESIGN §7.2).
 - **Compliance** for an NPC minister = alignment of the priority with the minister's own agenda (§11.3 ideology) × (0.5 + regard to the PM / 200). Below 0.4, the minister drags their feet: the priority proceeds at half speed, and a "minister at odds with PMO" rumour can surface.
-- **The prose is judged** (new judge kind `mandate_letter`, §10.2). Its grade sets the **clarity bonus**, from 0 to +0.15 on compliance, and the leak headline if it leaks. A vague letter gets a vague minister.
+- **The prose, if written, is judged** (new judge kind `mandate_letter`, §10.2). Its grade sets the **clarity bonus**, from 0 to +0.15 on compliance (+0.05 fixed for a structured-only letter), and the leak headline if it leaks. A vague letter gets a vague minister.
 - **Constraints** are checked by code. `envelope_neutral` means the minister's decision records cannot draw on the reserve. Breaking a constraint costs PM regard toward the minister −10.
 
 ---
@@ -469,9 +508,10 @@ A mandate letter is the PM's written instructions to a minister.
 On each order, each affected unit loses cohesion:
 
 ```
+L = min(reorgLoad, 150)                            (capped inside both formulas)
 d = base(op)                                       (table §4.1)
   × size = clamp(0.6 + 0.2·log10(staff/100), 0.6, 1.4)
-  × (1 + reorgLoad/100)                            (a government already reorganizing does it worse)
+  × (1 + L/100)                                    (a government already reorganizing does it worse)
   × (1.5 if the unit has an open crisis)
   × (0.8 if the receiving DM is quality ≥ 80)
 cohesion = max(20, cohesion − d)
@@ -480,15 +520,25 @@ cohesion = max(20, cohesion − d)
 **Recovery** (weekly):
 
 ```
-cohesion += (100 − cohesion) × r
-r = 0.04 × (0.75 + 0.5·DM.quality/100) × (1 − 0.4·min(1, reorgLoad/100)) × (0.8 + 0.4·PSmorale/100)
+cohesion += (cap − cohesion) × r,   cap = 85 while a legalizing bill for the unit's new home is pending, else 100
+r = r_op × (0.75 + 0.5·DM.quality/100) × (1 − 0.4·min(1, L/100)) × (0.8 + 0.4·PSmorale/100)
+r_op = 0.05 (re-designation of an arm's-length unit, retitling)
+     = 0.035 (moving a unit between departments)
+     = 0.02 (merging or splitting departments, creating or abolishing one)
 ```
 
-**Calibration.** A full amalgamation of two mid-size departments, with average deputies, morale at 50 and load 20, gives d ≈ 28–34 and r ≈ 0.034. It takes about 26 weeks to recover two-thirds of the loss and about 60 weeks to get back within 5 points. That matches the 6–18 months in research-machinery §4.
+While the bill is pending, dual authorities and the old votes structure persist, so a merged department cannot fully settle until it is a legal department.
+
+**Calibration (revision 2).** The first version used one rate (r ≈ 0.034) for everything, which gave about 60% recovery from a full merger in 26 weeks. But the 1982 DRIE merger and the 1993 HRDC merger took two years or more to settle [fairly sure, qualitative]; research-machinery's "6–18 months" fits re-designations and single moves, not full mergers. Now, with average deputies (quality 65), morale 50 and load 20:
+- **merger:** d ≈ 28–34, r ≈ 0.020: two-thirds of the loss back in about 55 weeks; within 5 points after about 90 weeks, and not above 85 until the bill passes;
+- **unit move:** r ≈ 0.035: two-thirds back in about 31 weeks;
+- **re-designation:** r ≈ 0.05: two-thirds back in about 22 weeks.
+
+**Test:** no single order raises reorg load by more than 80.
 
 **What low cohesion does** (all reading `effective = competence × cohesion/100`):
 - **Mishaps** use the DESIGN §7.2 formula on department competence. A department at cohesion 70 with competence 65 has effective 45.5, and its quarterly mishap chance rises from 10.5% to 16.4%.
-- **Lapsed funds:** a share of the unit's voted budget is not spent this fiscal year: `lapse = 3% + 0.15% × (100 − effective)` [est]. Lapses lower the deficit, but they weaken the fiscal impulse (the economy companion reads `deliveredSpending`) and anger the unit's clienteles: interest group −1 per $50M lapsed [est].
+- **Lapsed funds:** a share of the unit's **voted** budget is not spent this fiscal year: `lapse = 1.5% + 0.12% × max(0, 70 − effective)`, capped at 10% [est]. Statutory lines never lapse. That is about 2.5% for a normally run unit (effective about 62) and 7–8% for a shattered one; real lapses of voted appropriations were a few per cent, much of it money simply not needed (the first version's `3% + 0.15% × (100 − effective)` gave about 8.7% normally, three times too high). Lapses lower the deficit, but they weaken the fiscal impulse (BUDGET-ECONOMY §2.4 reads `deliveredSpending`) and anger the unit's clienteles: interest group −1 per $50M lapsed [est].
 - **Regulatory lag:** a setting change ordered through a disrupted regulator takes effect `1 + round((100 − cohesion)/20)` quarters later (§6.2).
 - **Leaks:** each unit with cohesion below 60 adds 2% to the weekly leak roll for documents touching it.
 - **Programme rollouts** (new programmes from budget measures, owned by the budget companion) use the host unit's effective competence for their rollout quality.
@@ -496,7 +546,7 @@ r = 0.04 × (0.75 + 0.5·DM.quality/100) × (1 − 0.4·min(1, reorgLoad/100)) �
 ### 5.2 Reorg load and public-service reaction
 
 ```
-reorgLoad = Σ over units (100 − cohesion) × staff / 2,000     (displayed capped at 100)
+reorgLoad = Σ over units (100 − cohesion) × staff / 2,000     (displayed capped at 100; used capped at 150 in §5.1)
 ```
 
 Above 60, **"machinery fatigue"** sets in:
@@ -557,7 +607,7 @@ Balance = 100 − 6·Σ gap_p − 8·francoGap − 5·womenGap  (floor 0)
 **Effects:**
 - Each point of `gap_p` costs the governing party −0.3 points in that province's poll and +2 to that premier's federal-provincial temperature (DESIGN §9A) [est].
 - **Senators as ministers** close a gap at 60% value. This is the real fix for a party with no MPs in a region:
-  - Clark: Flynn and Asselin for Quebec [firm];
+  - Clark: Flynn and Asselin for Quebec [firm]; and **Robert de Cotret** for Ontario (ITC and MoS Economic Development), appointed to the Senate to sit in cabinet after losing Ottawa Centre [fairly sure; machinery-1979.json already has `seat: Senate`];
   - Trudeau 1980: senators for the West, with Olson (Alberta), Perrault (BC) and Argue (Saskatchewan) [fairly sure].
 
   Each senator-minister costs Press −1 a quarter ("unelected").
@@ -581,7 +631,9 @@ memory salience = 3 if |ΔW| ≥ 10, else 2
 
 ### 5.6 Money follows units
 
-- **Mid-year moves:** the unit's remaining voted budget transfers to the receiving envelope through a Treasury Board vote transfer [fairly sure on the mechanism]. The losing envelope's *limit* drops by the same amount. Its *reserve* does not drop: reserves belong to the committee, not to the units.
+- **Timing (the same rule in both companions):** authority, levers and crises transfer when the order takes effect; the unit's **ProgramLine money and the matching slice of the envelope limit transfer at the next quarter boundary**, through a Treasury Board vote transfer [fairly sure on the mechanism].
+- **Mid-year moves:** the losing envelope's *limit* drops by the unit's remaining voted budget. Its *reserve* does not drop: reserves belong to the committee, not to the units. Before PEMS is adopted (§2.5), money moves between departments' votes only.
+- **Only budgetary money moves an envelope.** A crown's non-budgetary lending (CMHC's mortgage loans, EDC) moves with the unit but counts toward financial requirements, not the envelope (BUDGET-ECONOMY §3.1).
 - **Strategic use:** a PM can starve a committee by moving its programmes out, or feed a coordinating minister by moving programmes in. This was the substance of the MSED/MSERD fights [fairly sure].
 - **Statutory spending moves too,** as an accounting line, but stays uncuttable (§2.5). Moving OAS to a new "Minister of Seniors" changes W, the files and the crisis exposure, not the cost.
 
@@ -616,25 +668,37 @@ Reorganization is not only a cost. It opens these:
 - a **programme** (money, delivered at the host's effective competence);
 - a **flag** (information only, such as `riding_projects`).
 
+**One file, one record per lever, two owners.** `data/levers-1979.json` is shared with BUDGET-ECONOMY.md. Each record has a `machinery` half, owned here (who holds the lever, how it can change, what an NPC holder wants), and an economic half (`econ`, `groups`, `provinces`, `world`, `lobbies`), owned by BUDGET-ECONOMY §5. This document never states a lever's economic effect; that document never states its owner or control.
+
 ```json
 {
-  "id": "fira_stringency",
-  "unit": "fira",
-  "kind": "setting",
-  "range": [0, 4],                       // 0 = rubber stamp … 4 = blocks most takeovers
-  "value1979": 2,                         // [est]: about 90% approval rate, slow reviews [fairly sure on the high approval rate]
-  "control": "minister_direction",        // minister_direction | gic_regulation | gic_appeal | statute_only | arms_length
-  "economyInputs": { "fdi_inflow_mult": [1.10, 1.05, 1.00, 0.90, 0.75], "us_relations": [2, 1, 0, -2, -5] },
-  "sectorsBurden": { "resources": [0, 0, 0, 1, 2], "manufacturing": [0, 0, 0, 1, 2] },
-  "weight": 3                             // for W (§3.1), 1–5
+  "lever": "fira_stringency",
+  "machinery": {
+    "unit": "fira",
+    "kind": "setting",
+    "steps": ["Rubber stamp", "Light", "Normal", "Tight", "Blocking"],   // every lever has 3–5 named steps; no 0–100 indexes
+    "value1979": 2,                       // [est]: about 90% approval rate, slow reviews [fairly sure on the high approval rate]
+    "control": "gic_decision",            // minister_direction | gic_decision | gic_regulation | gic_appeal | statute_only | arms_length
+    "ministerShare": 0.5,                 // for gic_decision: the share of a step the holder can move alone (guidelines, speed, recommendations)
+    "weight": 3,                          // for W (§3.1), 1–5
+    "neutral": 2,                         // the step a centrist NPC with no lobby pressure prefers
+    "ideologyLoad": { "econ": -0.8, "nationalism": 1.2 },   // steps per unit of the holder's ideology axis (DESIGN §11.3)
+    "agendaTags": ["foreign_investment", "economic_nationalism", "us_relations"]
+  },
+  "econ": "… BUDGET-ECONOMY §5.1 …"
 }
 ```
+
+**FIRA's control is cabinet's, not the minister's.** Under the Foreign Investment Review Act the Governor in Council made the "significant benefit" determination on the minister's recommendation; FIRA and the minister screened applications and negotiated undertakings [fairly sure]. So the holder sets guidelines, screening speed and the recommendation (`ministerShare` 0.5 of a step), and the final step moves only with a cabinet decision record. Moving FIRA still matters (who recommends, how fast files move, who answers in QP), but it does not by itself buy a PM the whole setting.
+
+**A lever enters the economy through exactly one channel**: either a direct `econ` entry (BUDGET-ECONOMY §5.2) or a `sectorsBurden` entry in the burden index (§6.4), never both. `sectorsBurden` is kept only for **burden-only levers** (in 1979, `environmental_stringency`; later regulatory-cost levers such as occupational health or product standards join it), which have no direct `econ` entry. A test fails any record with both. (The first version gave FIRA `economyInputs` and `sectorsBurden` here while BUDGET-ECONOMY gave it direct effects, which would have counted it twice.)
 
 ### 6.2 How a setting can change
 
 | Channel | Who | Speed | Cost | Applies to |
 |---|---|---|---|---|
-| **Minister's direction** (the statute lets the minister direct policy, or the unit is departmental) | The holding minister, with PM consent if the change is in the mandate letter's `leverDirections`; otherwise a cabinet decision record | One step a quarter, after the lag in §5.1 | A decision record if the change goes beyond the mandate | FIRA guidelines, CMHC programme terms, CEIC programmes, the EDC and FBDB lending posture, the Petroleum Administration Act compensation rate |
+| **Minister's direction** (the statute lets the minister direct policy, or the unit is departmental) | The holding minister, with PM consent if the change is in the mandate letter's `leverDirections`; otherwise a cabinet decision record | One step a quarter, after the lag in §5.1 | A decision record if the change goes beyond the mandate | CMHC programme terms, CEIC programmes, the EDC and FBDB lending posture, the Petroleum Administration Act compensation rate; FIRA's guidelines and screening speed only |
+| **GIC decision on the minister's recommendation** | The holder recommends; cabinet decides | The holder's share (`ministerShare`) at once; the rest with a decision record, 4–8 weeks | A decision record | FIRA's "significant benefit" determinations |
 | **GIC regulation or approval** | Cabinet, on the minister's memo | 4–8 weeks | A decision record | NEB export licences (GIC approval [fairly sure]), tariff and quota orders, Dairy Commission support prices, the domestic oil price under the Petroleum Administration Act (where the provinces fail to agree [fairly sure]) |
 | **Cabinet appeal or variance** of a single decision | Cabinet, on a petition | 6–12 weeks | Press −2 ("political interference") unless popular in the region | CTC decisions (National Transportation Act s. 64 appeal [fairly sure]); CRTC licence decisions set aside or referred back [fairly sure] |
 | **Appointment** of the chair and members as terms expire | The minister holding the unit, then GIC | When terms expire (data: `terms[]`) | Patronage Press risk | All regulators and tribunals. The board's **disposition** moves the setting one step toward it every 2 quarters |
@@ -642,19 +706,36 @@ Reorganization is not only a cost. It opens these:
 | **Jawboning** | Any minister or the PM, in public or in private | Next quarter, 30% success [est] | Arm's-length breach: regulator chair regard −15; if public, a "meddling" story with Press −3 | Any arm's-length unit |
 | **Bank of Canada directive** | Minister of Finance, in writing and published (s. 14 [firm]) | Immediate | The Governor resigns (90% [est]); market shock as in §4.4; never used in history [firm] | `boc_policy_rate` only |
 
-**Why ownership matters.** A setting can be changed only by the minister holding the unit, or by cabinet. Moving FIRA from Industry, Trade and Commerce (pro-investment clientele) to a nationalist minister changes who writes the direction memos, which settings the NPC minister pushes toward (their ideology), and who answers for them in QP. Moving the unit is how a PM changes a policy without a public fight about the policy. **This is the core mechanic the owner asked for.**
+**Why ownership matters.** A setting can be changed only by the minister holding the unit, or by cabinet. Moving FIRA from Industry, Trade and Commerce (pro-investment clientele) to a nationalist minister changes who writes the recommendations and direction memos, which settings the NPC minister pushes toward (their ideology), and who answers for them in QP. Moving the unit is how a PM changes a policy without a public fight about the policy. **This is the core mechanic the owner asked for.**
+
+**What an NPC holder wants** (code; the same function BUDGET-ECONOMY §5.3 feeds with lobby pull):
+
+```
+pref_L(m) = clamp( round( neutral_L
+                        + Σ_k axis_k(m) · ideologyLoad_L,k          (the minister's ideology, DESIGN §11.3)
+                        + lobbyPull_L(m)                            (BUDGET-ECONOMY §5.3)
+                        + mandateDirection_L ),                     (the mandate letter's leverDirections, §4.8)
+                 steps_L )
+each quarter, if compliance ≥ 0.4 (§4.8) the holder moves one step toward pref_L
+(for a gic_decision lever: its ministerShare at once, the rest when its decision record passes)
+```
+
+The Machinery screen's preview (§9.1) shows this before a unit is moved: **"fira_stringency: under Hnatyshyn → Tight by Q+2 (70%); under F. MacDonald → Light (80%)"**, with the expected business-confidence and output effect read from `levers-1979.json`. `agendaTags` also tells the NPC PM's algorithm (§8.3 step 1) which levers serve which agenda.
 
 ### 6.3 The 1979 lever catalogue (first pass) [settings and coefficients est]
 
-The full list lives in the data file. This is the core set the economy companion must read. Each lever's economic channel is named, not computed here.
+The full list lives in `data/levers-1979.json`. This is the catalogue both companions read: **32 levers**, of which the one marked (B) is burden-only (§6.4) and the rest have direct `econ` entries (BUDGET-ECONOMY §5.2 maps its grouped rows onto these ids). The count grows only by adding rows here and in BUDGET-ECONOMY together. Each lever's economic channel is named, not computed here. Every lever has named steps; ranges written as numbers below are shorthand for those steps.
 
-| Lever | Unit (1979 host) | Range and 1979 value | Control | Economic channel | Weight |
+| Lever | Unit (1979 host) | Steps and 1979 value | Control | Economic channel | Weight |
 |---|---|---|---|---|---|
-| `boc_policy_rate` | Bank of Canada (Finance) | Its own reaction function (economy doc) | Arm's length; directive | Rates, C$, inflation | 5 |
-| `domestic_oil_price` | EMR (Petroleum Administration Act) | $/bbl path, set with Alberta [fairly sure] | GIC regulation + federal-provincial deal | CPI, Alberta revenue, the deficit via compensation | 5 |
+| `boc_policy_rate` | Bank of Canada (Finance) | Its own reaction function (BUDGET-ECONOMY §2.4, §2.6) | Arm's length; directive; governor approval at term end | Rates, C$, inflation | 5 |
+| `domestic_oil_price` | EMR (Petroleum Administration Act) | Hold / Gradual / Convergence / Near world; 1979 = Gradual [lo] | Federal-provincial deal, or GIC under the Act (the **statute route** of November 1980, with Alberta's production-cut response) | CPI, Alberta revenue, the deficit via compensation | 5 |
+| `energy_revenue_share` | Finance (FiscalPlan EnergyRegime) | ~10% / 15% / 20% / 25%+; 1979 = ~10% [firm] | Budget measure; EMR consent through the Energy ↔ Finance overlap pair (§7.4) | Treasury, netback, drilling | 4 |
+| `canadianization` | Petro-Canada (EMR) | None / Petro-Canada growth / PIP and back-in / Full NEP targets; 1979 = None | Statute and budget | Crown capital, takeovers, C$, confidence | 4 |
 | `oil_import_compensation` | EMR | Formula-driven | Minister direction / statute | Deficit (programme, $bn) | 4 |
-| `gas_export_licences` | NEB | Surplus test strict / moderate / loose | GIC approval | Exports, Alberta and BC GDP | 3 |
-| `fira_stringency` | FIRA (ITC) | 0–4, 1979 = 2 | Minister direction; statute | FDI, US relations, resource investment | 3 |
+| `gas_export_licences` | NEB | Surplus test: Strict (25-year) / Moderate (15-year) / Loose [verify] | GIC approval | Exports, Alberta and BC GDP | 3 |
+| `fira_stringency` | FIRA (ITC) | Rubber stamp / Light / Normal / Tight / Blocking; 1979 = Normal | **GIC decision** on the minister's recommendation (`ministerShare` 0.5); statute | FDI, US relations, resource investment | 3 |
+| `foreign_bank_entry` | Inspector General of Banks (Finance) | Closed / Capped (Schedule B, at most 8% of domestic bank assets [fairly sure]) / Open; 1979 = Closed | Statute (the 1980 Bank Act) | Credit spreads, bank-failure hazard | 2 |
 | `crow_rate` | CTC (Transport) | Statutory; frozen at the 1897 level | Statute only (WGTA 1983 [firm]) | Prairie farm income, rail investment, CN and CP losses | 4 |
 | `freight_rates_general` | CTC | Regulated / partly deregulated | Cabinet appeal; statute | Shipper costs, regional prices | 2 |
 | `airline_entry` | CTC (air licensing) | Closed / regional / open | Statute and policy direction | Air fares, Air Canada profit (deregulation came 1984–88 [fairly sure]) | 2 |
@@ -670,9 +751,11 @@ The full list lives in the data file. This is the core set the economy companion
 | `tariff_protection` | Tariff Board / Finance | By sector (textiles, autos and so on) | GIC order; Tokyo Round schedule [fairly sure] | Sector output, CPI, US relations | 3 |
 | `import_quotas_textiles` | Textile and Clothing Board (ITC) | Quota level | GIC | Quebec garment jobs, CPI clothing | 2 |
 | `combines_enforcement` | Combines Director / RTPC (CCA) | Weak / moderate / active | Minister direction; statute (the 1986 Competition Act [firm]) | Markups, merger activity | 1 |
-| `ui_generosity` | CEIC | Entrance and benefit rules | Statute and regulation | Unemployment, labour supply, the deficit | 4 |
-| `immigration_levels` | CEIC | Target a year | Minister direction (levels plan) | Labour force, housing demand | 2 |
-| `wage_price_controls` | (none in 1979; the AIB wound up) | Off / guidelines / statutory | Statute (a new board unit) | Inflation, labour peace, PS morale | 4 |
+| `environmental_stringency` | Environmental Protection Service (Environment) | Lax / 1979 / Strict / Very strict | Minister direction; GIC regulation | (B) Resource and manufacturing investment; acid-rain diplomacy | 2 |
+| `federal_labour_code` | Labour; Canada Labour Relations Board | Restrictive / 1979 / Permissive | Statute; regulation | Strike hazard in federal sectors, federal-sector wages | 2 |
+| `ui_generosity` | CEIC | Restrictive / 1979 rules / Generous / Expanded regional | Statute and regulation | Unemployment, labour supply, the deficit | 4 |
+| `immigration_levels` | CEIC | Target a year, in 4 steps | Minister direction (levels plan) | Labour force, housing demand | 2 |
+| `wage_price_controls` | (none in 1979; the AIB wound up) | Off / public-sector guideline (6 and 5 style) / statutory economy-wide | Statute (a new board unit) | Inflation, labour peace, PS morale | 4 |
 | `fisheries_quotas` | DFO | TAC by stock | Minister direction | Atlantic and BC incomes, stock health | 2 |
 | `postal_rates` | Post Office | Rate schedule | GIC regulation | The postal deficit, business costs | 1 |
 | `public_service_wages` | TBS | Settlement guideline | Minister direction; bargaining | The deficit, PS morale, strike risk | 3 |
@@ -680,11 +763,13 @@ The full list lives in the data file. This is the core set the economy companion
 
 ### 6.4 The regulatory environment index
 
-For the economy companion, code sums lever settings into a **burden index per sector**. The sectors are resources, energy, manufacturing, agriculture, transport, communications, finance, construction and services.
+For the economy companion, code sums the settings of **burden-only levers** into a **burden index per sector**. The sectors are resources, energy, manufacturing, agriculture, transport, communications, finance, construction and services.
 
 ```
-burden_s = Σ over settings L: L.sectorsBurden[s][L.value]     (1979 baseline normalized to 0)
+burden_s = Σ over burden-only levers L: L.sectorsBurden[s][L.value]     (1979 baseline normalized to 0)
 ```
+
+A lever with a direct `econ` entry never appears in this sum (§6.1).
 
 The economy model reads `burden_s` in its investment and productivity terms. That coefficient belongs to the budget companion; [est] starting value: sector investment −2% per burden point, a lag of 2–4 quarters. The **machinery side guarantees** three things:
 - every setting has an owner;
@@ -695,7 +780,8 @@ The economy model reads `burden_s` in its investment and productivity terms. Tha
 
 The economy companion gets, each quarter and for each unit:
 - `plannedSpendingM`, from the budget;
-- `deliveredSpendingM = planned × (1 − lapse)` (§5.1);
+- `deliveredSpendingM = planned × (1 − lapse)` (§5.1; voted money only);
+- the budgetary and non-budgetary split of the unit's money, and its `basis` (BUDGET-ECONOMY §3.1);
 - `deliveryQuality = effective / 100`. This scales the *policy effect* of a programme beyond its money: training's effect on skills, or RDIA's effect on regional investment, at `0.5 + 0.5·deliveryQuality` [est].
 
 **Statutory transfers** (OAS, EPF, equalization, UI benefits) are paid regardless of competence. Cheques go out even in a chaotic department, but a low-competence CEIC raises UI error and fraud costs: +0.5% of benefits per 10 points below 60 [est].
@@ -772,7 +858,7 @@ Below 0.5: "Not now." There is a 104-week cooldown per unit after a successful b
 ### 7.6 Backbench and opposition play
 
 - **Backbenchers** can lobby for a **regional office** or an HQ relocation into their riding: the decentralization arc, 13–52 weeks, ending in a Constituency Accomplishment. They can also lobby the PM, through the caucus committee, against moving a unit away from their region.
-- **Shadow cabinets mirror the machinery.** When the government reorganizes, critic files re-map to the new posts automatically. A critic whose file is split keeps the larger half and the leader assigns the other (a free promotion slot). Pressure meters (DESIGN §7.4) move with the units.
+- **Shadow cabinets mirror the machinery.** When the government reorganizes, critic files re-map to the new posts automatically. A critic whose file is split **chooses which half to keep within 1 week** (default: the larger half), and the leader fills the other (a free promotion slot). An NPC critic keeps the larger half. Pressure meters (DESIGN §7.4) move with the units.
 - **Opposition opportunities:**
   - the policy-ministry resolution (move 10) and every organization bill are debates the opposition can win in a minority;
   - "bloated cabinet" and "mid-crisis shuffle" lines get QP rubric relevance +1 that week.
@@ -786,7 +872,11 @@ At M7 (the leadership and long-game milestone), a player PM gets:
 - the deputy-minister shuffle;
 - a **Clerk of the Privy Council** NPC as adviser, who gives one free machinery critique a quarter: "Prime Minister, three amalgamations in one year will cost you the fall."
 
-**PM hours:** each machinery order takes 2–6 hours to plan, and a mandate letter 1–2 hours each to write. A full reorganization on taking office is a 2-week project, which is why real PMs did it at swearing-in.
+**PM hours:** each machinery order takes 2–6 hours to plan, and a mandate letter's prose 1–2 hours to write (structured-only letters take 0.25 hours). A full reorganization on taking office is a 2-week project, which is why real PMs did it in transition and had it take effect at swearing-in (§4.1).
+
+**Starter orders.** On taking office the PM is offered 4 pre-built orders to tweak rather than a blank wall chart: **"As inherited"**, **"Lean cabinet of 25"**, **"Super-ministries (1982-style)"** and **"Regional balance first"**. Each is priced by the normal §5 pricing, so the choice is informed.
+
+Before M7, the Machinery screen is reachable only through the proposed **Scenario mode** (§12.3), never as a career start.
 
 ---
 
@@ -819,7 +909,7 @@ At M7 (the leadership and long-game milestone), a player PM gets:
 ### 8.3 The selection algorithm (code)
 
 1. **Gather candidates.**
-   - For each of the PM's top 3 agenda priorities, find the levers that serve it. If no single post holds at least 70% of their weight, propose consolidation moves, or a coordinating MoS or committee when `centralizer` ≥ 0.6.
+   - For each of the PM's top 3 agenda priorities, find the levers that serve it (matched through each lever's `agendaTags`, §6.1). If no single post holds at least 70% of their weight, propose consolidation moves, or a coordinating MoS or committee when `centralizer` ≥ 0.6. Also propose moving a lever's unit to a minister whose `pref_L` (§6.2) is nearer the PM's own.
    - If the cabinet is more than 3 off `sizeTarget`, propose mergers (fold the lowest-W posts) or splits and new MoS posts.
    - For each Cabinet balance gap, propose a post for an under-represented region, which needs a slate candidate from there (DESIGN §6.3).
    - Propose moving units away from ministers below 30 on the PM's Leader bar, as a demotion without dismissal.
@@ -834,7 +924,7 @@ At M7 (the leadership and long-game milestone), a player PM gets:
 
 3. **Take candidates greedily** while U > 0, up to the trigger's max ops. Prefer a single order with an OIC route, then plan the bill.
 4. **Name new posts** from an era name bank (§10.4), or let the GM propose from a code-supplied menu.
-5. **Issue mandate letters** to every changed post, generated from the PM's agenda (structured part by code; prose by the GM, at low effort, once per order).
+5. **Issue mandate letters** to every changed post, generated from the PM's agenda (structured part by code). Prose is generated **lazily**, by the GM at low effort, only when a player is the recipient or the letter leaks.
 
 ### 8.4 Historical replay
 
@@ -871,11 +961,12 @@ These extend DESIGN §15. The look stays the same: manila, typewriter, PCO "SECR
 
 ### 9.1 The Machinery screen (PM only; read-only for ministers and the press gallery)
 
-A wall chart in the style of the government's own organization charts. Columns are the cabinet committees, and the envelope bar sits at the top of each column. Each column holds **post cards**, and each post card holds **unit chips**. Units are dragged between posts. Every drag adds an op to the **draft order** in the right-hand tray.
+A wall chart in the style of the government's own organization charts. Columns are the cabinet committees, and the bars of the envelopes each committee manages sit at the top of each column. Each column holds **post cards**, and each post card holds **unit chips**. Units are dragged between posts. Every drag adds an op to the **draft order** in the right-hand tray.
 
 ```
 ┌─ MACHINERY OF GOVERNMENT ─ week 41, 14 Mar 1980 ──────── Reorg load ▓▓░░░░ 22 ─ PS morale 48 ─┐
-│ ECONOMIC DEVELOPMENT  env $4.8bn (res 150)   │ SOCIAL DEVELOPMENT  env $27.1bn (res 210) │ ... │
+│ ECON. DEV. COMMITTEE                         │ SOCIAL DEV. COMMITTEE                     │ ... │
+│  env economic_development $6.4bn (res 150)   │  env social_affairs $18.1bn (res 210)     │     │
 │ ┌ Min. of State, Econ. Dev. ── de Cotret  W70 ┐ ┌ National Health & Welfare ─ Crombie W58  │     │
 │ │ [MSED secretariat]                           │ │ [OAS/GIS st.] [Family Allow.] [CAP]    │     │
 │ └──────────────────────────────────────────────┘ │ [EPF health st.] [HPB] [Fitness]       │     │
@@ -885,16 +976,22 @@ A wall chart in the style of the government's own organization charts. Columns a
 │ └──────────────────────────────────────────────┘  1. Move CMHC → new MoS (Housing)            │
 │ ┌ Energy, Mines & Resources ─ Hnatyshyn   W72 ┐  2. Create post: Minister of State (Housing),  │
 │ │ [Oil comp. $1.9bn] [Petro-Can] [NEB ⚖] [AECL]│     assisting DREE                            │
-│ └──────────────────────────────────────────────┘  Route: ORDER IN COUNCIL · effective wk 42     │
-│                                                   Disruption: CMHC −7 cohesion (~12 wks)        │
+│ └──────────────────────────────────────────────┘  Route: ORDER IN COUNCIL · effective wk 44     │
+│                                                   Disruption: CMHC −7 cohesion (~22 wks to 2/3) │
 │                                                   MacKay W 51→39 · regard −6 · "wounded"       │
 │                                                   Balance: Ontario +1 minister → 84 (+3)       │
-│                                                   Envelope: $1.0bn econ dev → social dev       │
+│                                                   Envelope: no change (already social_affairs) │
+│                                                   Policy: mortgage_insurance_ratio → .95 by Q+2 │
+│                                                     (70%) · housing starts +3% · Owner: Housing │
 │                                                   Salary line: 1 of 3 MoS slack used           │
 │                                                   Press: 25% chance · tone +0 · cost $1.8M      │
 │                                                   [ Write announcement ]  [ Sign the order ]   │
 └──────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+The tray's **Policy** line is the consequence the PM actually cares about: for each lever the moved units carry, the new holder's `pref_L` (§6.2), how soon they get there and with what probability, and the expected effect read from `levers-1979.json`. Without it, moving a unit to change a policy would be a blind move.
+
+**Phone width and overload.** Below 600 px the wall chart becomes a **list mode**: tap a unit, then "Move to…" with a post picker, and the same live tray. Chips can be filtered by "has levers", "▲ risk" or "my agenda", so the 140 chips are rarely all on screen. On taking office the screen opens on the starter orders of §7.7.
 
 **Chip markers:**
 - ▲ risk: crisis or scandal odds in the top quartile.
@@ -934,10 +1031,10 @@ MINISTER OF REGIONAL ECONOMIC EXPANSION                     ministre de l'Expans
 Holder: Hon. Elmer MacKay (Central Nova, NS) · Regional minister NS · Inner cabinet
 Weight 51  ▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░   Hours demand 19   (you give 16 → competence target 63)
 Dept competence 61 · cohesion 100 · DM: (NPC) quality 74, "manager"
-Units  RDIA grants $280M · GDAs $210M · PFRA $45M · DEVCO $95M ▲ · CMHC (designated) ⚖
+Units  RDIA grants $150M · GDAs $400M · PFRA $40M · DEVCO $100M ▲ · CMHC (designated) ⚖ $600M + $400M loans
 Levers regional_incentive_rate 3 (minister) · mortgage_insurance_ratio .90 · social_housing 18,000/yr
 Exposure ~0.9 crises/yr · ~0.4 scandals/yr        Patronage 41 posts (9 expire within a year)
-Envelope Economic development (CMHC counts against Social development)
+Envelope economic_development (CMHC: envelopeOverride social_affairs)
 Mandate (CONFIDENTIAL) 1 Mortgage interest credit by wk 52 ●●○  2 Cut 5% by wk 44 ●○○  3 Hold DEVCO
 Files  regional_development 64 · housing 38 · atlantic_coal 55
 ```
@@ -994,14 +1091,16 @@ This is added to `world_turn` and to `npc_turn` when a minister or the PM is in 
 |---|---|---|
 | The PM's **reorganization announcement** (an NPC PM's, or a ghost draft for a player PM who asks the aide) | `world_turn` field `machinery_announcements[]` (≤ 120 words each) | Must name only the ops in the order |
 | **Judging** a player PM's announcement | `judge`, new kind `machinery_announcement`; weights as for a press release | Sets the §5.3 tone bonus |
-| **Judging** a player PM's mandate letter | `judge`, new kind `mandate_letter`; weights clarity .30, message .25, relevance .25, persuasion .10, audience_fit .10, authenticity 0 | Sets the §4.8 clarity bonus; `factual_error` flags only against the fact pack |
+| **Judging** a player PM's mandate letter (only the letters the player chose to write, at most 3 a quarter) | `judge`, new kind `mandate_letter`; weights clarity .30, message .25, relevance .25, persuasion .10, audience_fit .10, authenticity 0 | Sets the §4.8 clarity bonus; `factual_error` flags only against the fact pack |
 | **Judging** a minister's unit bid (§7.5) | `judge`, existing kind `cabinet_memo` | |
 | **Name proposals** for NPC-created posts | `world_turn` picks from a code menu of 3–5 era names, or proposes one free name that code lints (§10.4) | Free names: at most 1 a quarter |
-| **Ministers' reactions** to losing or gaining units | `npc_turn` (voice, intent from the menu) | Regard changes stay code's (§5.5). The AI's `intent` may add `will_leak` or `wants_something` from the menu |
+| **Ministers' reactions** to losing or gaining units | `npc_turn` (voice, intent from the menu), **only** when the NPC is in a thread with a player or is chosen as a Commentariat item; otherwise code applies the regard change silently and picks the intent from the menu by rule | Regard changes stay code's (§5.5). The AI's `intent` may add `will_leak` or `wants_something` from the menu |
 | **The Clerk's critique**, the PSAC president, mandarin gossip | `npc_turn`; Commentariat items in `world_turn` | |
 | **Unit crises and scandals** | `world_turn` picks from the candidates and sets parameters inside code's ranges (DESIGN §13.1, Events row) | |
 | **Columns** on "the bloated cabinet", "deckchairs", "superministry" | `world_turn` Commentariat, when the §5.3 roll fires | Tone given by code |
 | **Swearing-in narration** after a new ministry or major shuffle | `narrate` | The outcome is fixed; the AI narrates |
+
+**Cost.** Name proposals by the GM: at most 1 a quarter. French names come from the name bank's stem pairs (no call). NPC mandate-letter prose and NPC ministers' reactions are lazy (above). A swearing-in with a full reorganization costs one `narrate`, one `world_turn` item and voiced reactions only for NPCs already in a player's threads.
 
 ### 10.3 What the AI never does
 
@@ -1028,12 +1127,13 @@ This is added to `world_turn` and to `npc_turn` when a minister or the PM is in 
 
 **Setup.** Clark survives the December 1979 vote (say the player whipped two absentees back in). It is week 41, March 1980. Mortgage rates are about 14% [fairly sure, order of magnitude] and rising. The mortgage-interest and property-tax credit is a promise (DESIGN §7.1), and Ontario seats are soft.
 
-**The order.** The player drags **CMHC** off MacKay's post and creates **Minister of State (Housing)**, assisting DREE, for a Toronto MP. The preview (§9.1):
-- route: OIC, effective next week;
-- CMHC cohesion −7 (base 6 for a designation × size factor 0.91 for 3,500 staff × load factor 1.22);
+**The order.** The player drags **CMHC** off MacKay's post and creates **Minister of State (Housing)**, assisting DREE, for a Toronto MP, and seats the new minister on the social development committee. The preview (§9.1):
+- route: OIC, effective in 3 weeks (week 44);
+- CMHC cohesion −7 (base 6 for a designation × size factor 0.91 for 3,500 staff × load factor 1.22); a re-designation recovers fast (r ≈ 0.05);
 - MacKay W 51 → 39, his regard toward the PM −6;
 - Ontario balance +3;
-- CMHC's ~$1.0bn moves from the economic-development envelope to the social-development envelope;
+- **envelope: no change.** CMHC's budgetary money (about $0.6bn; its $0.4bn of mortgage lending is non-budgetary) already counted against social affairs through its 1979 `envelopeOverride`. The override is cleared by the move, but the new minister sits on the social development committee, so the money stays in social affairs. Had the player seated the new minister on the economic development committee, the tray would have shown "$0.6bn social_affairs → economic_development at the next quarter";
+- **policy:** the new minister's preference for `mortgage_insurance_ratio` is 0.95 (70% by Q+2), and the post's title makes them the **named owner** of housing (§4.3);
 - 1 MoS salary line used;
 - Press roll 25%.
 
@@ -1041,7 +1141,7 @@ This is added to `world_turn` and to `npc_turn` when a minister or the PM is in 
 
 **Consequences.**
 - **Week 43:** MacKay's `npc_turn` opener in Conversations. He is wounded and asks for DEVCO's capital budget as compensation (intent `wants_something`). The player grants it, a +$15M draw on the economic-development reserve, and MacKay's regard recovers +4.
-- **Week 52:** the new minister's mandate priority 1 (deliver the credit) comes due. CMHC's cohesion is back to 98, but its competence has drifted to 58 under a minister giving 8 of 9 hours, so effective competence is 57, the rollout quality is 0.57 and the programme lapses 9.5% (§5.1). The economy companion gets `deliveredSpending` and the `mortgage_insurance_ratio` change. Housing starts are +3% against the do-nothing path [est].
+- **Week 52:** the new minister's mandate priority 1 (deliver the credit) comes due. CMHC's cohesion is back to 98, and its competence has drifted from 62 to about 65 under a minister giving 8 of 9 hours with a DM of 65 (§3.3), so effective competence is about 64, the rollout quality is 0.64 and the programme lapses about 2.2% (§5.1). The economy companion gets `deliveredSpending` and the `mortgage_insurance_ratio` change. Housing starts are +3% against the do-nothing path [est]. Mortgage rates keep climbing, and as the named owner of housing the new minister takes 1.5× Pressure in QP: the gamble of a title.
 
 ### 11.2 Player PM, alternate 1982: a superministry and its bill
 
@@ -1051,15 +1151,15 @@ This is added to `world_turn` and to `npc_turn` when a minister or the PM is in 
 
 **The preview:**
 - 9 units affected;
-- reorg load 22 → 71: **machinery fatigue**;
+- reorg load 22 → 71: **machinery fatigue** (the order adds 49, inside the 80 cap of §5.2);
 - disruption 28–36 per unit;
-- expected recovery to within 5 points by week +62;
+- expected recovery: two-thirds by about week +55; cohesion capped at 85 until the bill passes; within 5 points by about week +90;
 - the ITC minister loses W 70 → 48 (regard −11, Ambitious ×1.5 = −16.5);
 - External gains W +8;
 - the resolution passes easily in a majority (debate ≤ 7 hours);
 - Press roll 70%, tone −1 ("Ottawa reorganizes while Canada loses jobs").
 
-**Six months later.** Regional incentive approvals are delayed: regulatory lag of 2 quarters at cohesion 62. The RDIA lapse is 9.5%, which the deficit likes and the Atlantic premiers do not (temperature +4). The Clerk's quarterly critique says: "We are spending the recovery reorganizing." The player can:
+**Six months later.** Regional incentive approvals are delayed: regulatory lag of 2 quarters at cohesion 62. RDIA's effective competence is about 37, so its lapse is about 5.5% (§5.1; about $8M of its $150M), which the deficit likes and the Atlantic premiers do not (temperature +4). The Clerk's quarterly critique says: "We are spending the recovery reorganizing." The player can:
 - accept the cost;
 - appoint a quality-90 deputy (move 14) to speed recovery; or
 - slow-walk the bill.
@@ -1104,18 +1204,18 @@ The total of 0.725 beats the move's U. **The NPC PM drops the move.** The player
 
 | File | Status | Work needed |
 |---|---|---|
-| `data/machinery-1979.json` | Exists: 24 portfolios, 140 units | Add the bold §2.2 fields: legal routes, footprint, francophone share, workload, visibility, clienteles, risk templates, patronage posts and board terms. Split portfolios into Posts and Departments (§2.1). About 2–3 days of data work; most new values are [est] |
-| `data/levers-1979.json` | New | The §6.3 catalogue: about 60 levers with ranges, controls, economy inputs and sector burdens. Shared with the budget companion |
-| `data/machinery-names.json` | New | The era name bank (§10.4) |
+| `data/machinery-1979.json` | Exists: 24 portfolios, 140 units; it is **canonical for unit amounts** (both companions quote it) | Add the bold §2.2 fields: legal routes, footprint, francophone share, workload, visibility, clienteles, risk templates, patronage posts and board terms; `budgetary`/`nonBudgetary` and `basis` on every budget; `envelopeOverride`. Split portfolios into Posts and Departments (§2.1). Turn `ministersOfState` into `mos_assist` posts with designations (§4.5). Use **kind-level default templates** (workload, risk, visibility and patronage by `kind` and staff band) with hand overrides only for about 30 high-visibility units (CN, Petro-Canada, CMHC, the RCMP, CBC, FIRA, the NEB, the CTC, the Post Office, DEVCO, Air Canada, AECL, Canadair, the CWB, VIA …). **About 6–8 days** of data work; most new values are [est] |
+| `data/levers-1979.json` | New | **One file shared with BUDGET-ECONOMY.md** (§6.1): 32 levers, each with a `machinery` half (unit, steps, value1979, control, ministerShare, weight, neutral, ideologyLoad, agendaTags) and an economic half. **About 3 days** |
+| `data/machinery-names.json` | New | The era name bank (§10.4), with English–French stem pairs and issue tags |
 | `data/machinery-anchors.json` | New | The §8.4 replay rows as event anchors |
-| `data/mandarins-1979.json` | New | About 30 deputy heads (real names to verify; generated stand-ins where unknown, under DESIGN §11's stand-in rules) |
+| `data/mandarins-1979.json` | New | About 30 deputy heads, seeded with the §2.7 verification targets (Massé, Pitfield, Reuber, Stewart, Cohen, Osbaldeston; Shoyama tagged pre-June 1979); generated stand-ins where unknown, under DESIGN §11's stand-in rules |
 
 ### 12.2 Engine
 
 | Module | Responsibility |
 |---|---|
 | `engine/machinery.js` | The data model; derived W, H and span; order validation and route resolution; pricing (§5); applying orders; cohesion recovery; reorg load; Gazette text |
-| `engine/levers.js` | Lever ownership; §6.2 channels; lags; the burden index; the delivered-spending feed to `engine/economy.js` (budget companion) |
+| `engine/levers.js` | Lever ownership; §6.2 channels; lags; `pref_L`; the burden index; the delivered-spending feed to `engine/econ.js` and `engine/fiscal.js` (BUDGET-ECONOMY §9). BUDGET-ECONOMY's `engine/regulation.js` (agency decisions, lobbies) calls it; the two may be merged in M0 |
 | `engine/npc_pm.js` | The §8 algorithm and the anchor replay |
 
 **Changes to existing modules:**
@@ -1126,7 +1226,10 @@ The total of 0.725 beats the move's U. **The NPC PM drops the move.** The player
 **Tests:**
 - 1979 W ordering (§3.1);
 - H ranges (§3.2);
-- recovery-curve calibration (§5.1);
+- 1979 department competence: mean 55–65, s.d. ≥ 15 (§3.3);
+- recovery-curve calibration by operation (§5.1), the cohesion cap of 85 while a bill is pending, and no order adding more than 80 to reorg load;
+- lever records: every lever has one owner, matching named steps in both halves, and exactly one economic channel (§6.1);
+- envelope rule: a unit's envelope follows its host's committee unless `envelopeOverride` is set, and any move clears the override (§2.5);
 - the route of each §4.1 move;
 - "Campbell 1993" as a property test: 35 → 23 by OIC only, with zero bills required to take effect;
 - the Bank of Canada directive path;
@@ -1136,14 +1239,15 @@ The total of 0.725 beats the move's U. **The NPC PM drops the move.** The player
 
 | Milestone | Machinery content |
 |---|---|
-| M0 | Schema, data split into Posts, Departments and Units, derived W and H, and the tests above (headless) |
-| M1a | Read-only: the Portfolio card for the scripted cabinet-memo demo; unit risk feeding the event candidates |
-| M2 | Cabinet decisions for promoted players (DESIGN §16 M2), so ministers' hours, crises, mandate objectives (NPC-written), turf fights and unit bids arrive. NPC PM shuffles move units. The 1980–81 anchors (MSSD, culture, NEP agencies, Canada Post) replay. The Gazette column. The levers feed the economy as soon as the budget companion's model exists |
+| M0 | Schema, data split into Posts, Departments and Units, derived W and H, `levers-1979.json` (shared), and the tests above (headless). The levers feed `econ.js` from M0 |
+| M1a | Read-only: the Portfolio card for the scripted cabinet-memo demo; unit risk feeding the event candidates; the PEMS decision card for the Clark government (NPC-decided) |
+| M1b | The Bouey reappointment card and the caretaker convention (BUDGET-ECONOMY §2.6) |
+| M2 | Cabinet decisions for promoted players (DESIGN §16 M2), so ministers' hours, crises, mandate objectives (NPC-written), turf fights and unit bids arrive. NPC PM shuffles move units. The 1980–81 anchors (MSSD, culture, NEP agencies, Canada Post) replay. The Gazette column. **Scenario mode "Clark's cabinet, 4 June 1979"** if the owner agrees (below) |
 | M3 | Federal-provincial temperature uses Cabinet balance and footprints |
-| M7 | **The player PM:** the full Machinery screen, the order tray, mandate letters with judging, the Cabinet table, the deputy-minister shuffle, the Clerk adviser, renames with lint and judge. The 1982–93 anchors |
+| M7 | **The player PM:** the full Machinery screen (with list mode, filters and starter orders), the order tray with the Policy line, transition planning, mandate letters with optional judging, the Cabinet table, the deputy-minister shuffle, the Clerk adviser, renames with lint, judge and issue ownership. The 1982–93 anchors |
 | M8 | Long-run privatization and the regional-agency anchors; legacy scoring ("Builder of the state" or "Dismantler" in Legends) |
 
-**◆ Owner checkpoint (proposed).** The owner wants PM machinery play early. A cheap **"PM sandbox" start mode** at M2 would let a player begin as Clark on 4 June 1979 with the Machinery screen unlocked. It reuses the M2 engine and needs only the screen. Recommended if the owner agrees.
+**◆ Owner checkpoint (proposed; needs sign-off because it touches a settled decision).** The owner wants PM machinery play, but DESIGN §3.1 (owner answer 14) says there is no start as a minister or leader, and a career reaches the PMO only at M7. So this is **not** a start mode. The proposal is a separate **Scenario mode**, outside the career, with no Legends credit and labelled as a sandbox: **"Clark's cabinet, 4 June 1979"** (the Machinery screen, starter orders and the first two quarters of consequences) alongside BUDGET-ECONOMY's "Crosbie's budget, Oct–Dec 1979". Both ship at M2 for owner feedback, reusing the M2 engine; only the screens are new. Recommended if the owner agrees.
 
 ---
 
@@ -1153,7 +1257,14 @@ The total of 0.725 beats the move's U. **The NPC PM drops the move.** The player
 
 - The 1979–80 Main Estimates by vote, for each unit's budget and staff. Source: the Public Accounts 1979–80, or Finance's Fiscal Reference Tables. Every unit budget is [est] today.
 - Clark's inner cabinet membership and committee chairs (PCO's Guide to Canadian Ministries; Simpson, *Discipline of Power*).
-- 1979 deputy heads by department (ParlInfo or the PCO lists).
+- 1979 deputy heads by department (ParlInfo or the PCO lists), starting with Massé (Clerk from June 1979), Reuber, Stewart and Cohen (Finance), and Shoyama's departure date.
+- Clark's ministers of state and their designations; de Cotret's Senate appointment.
+- Typical OIC lead times in 1979–84, and which transition orders took effect at swearing-in (Turner 1984, Campbell 1993).
+- How long the DRIE (1982) and HRDC (1993) mergers took to settle (memoirs, Auditor General reports).
+- FIRA's decision procedure (GIC determination on the minister's recommendation) and approval rates by year.
+- When PEMS was first applied (the December 1979 fiscal plan for 1980-81?).
+- The June 1975 B.C. Penitentiary hostage-taking date.
+- CMHC's 1979-80 budgetary and non-budgetary amounts; RDIA, GDA, PFRA and DEVCO amounts against the 1979-80 Main Estimates (DREE's total of about $0.6–0.7bn should be consistent with RDIA ≈ 0.15 and GDAs ≈ 0.4).
 - The salary-line mechanism for ministers of state in 1979 (M-8 and S-3 as they stood then).
 - The routes by which Canadair and de Havilland (share-held) could be sold, and the actual 1986 instruments.
 - The NEB export-licence GIC approval rule, the National Transportation Act s. 64 appeal and the CRTC set-aside power, as they stood in 1979.
@@ -1164,8 +1275,10 @@ The total of 0.725 beats the move's U. **The NPC PM drops the move.** The player
 
 ### 13.2 Questions for the owner
 
-1. **Sandbox PM start at M2?** (§12.3) Recommended yes.
+1. **Scenario mode at M2?** (§12.3) Not a career start (DESIGN §3.1 stays as settled), but a labelled sandbox outside the career with no Legends credit. Recommended yes.
 2. **Strict legal realism or a lighter mode?** The default is strict: bills for legal departments, resolutions for policy ministries. A "lighter" director setting could make every op an OIC.
 3. **Are player-typed names shown to other players** in a shared world (M9)? If yes, the name lint needs the same moderation path as player writing (DESIGN §13).
 4. **Should mandate letters be public?** They were confidential in this era [?]. An option to publish them, anachronistically, would let a player PM gain Press for transparency. Recommend no by default, with publication as a deliberate act that costs cabinet trust.
 5. **Should the NPC PM replay history exactly when preconditions hold** (soft anchors), or always run the generic algorithm with the anchors as strong priors? Recommend soft anchors, consistent with DESIGN §12.
+6. **Should naming a post after an issue make its holder the issue's named owner** (§4.3: 1.5× credit and blame on that file, +10% doorstep salience for 4 quarters)? Recommended yes: it makes a rename a real political choice.
+7. **Should PEMS be a decision rather than a given?** (§2.5) In June 1979 there were no envelopes; adopting them is a Clark decision card, adopted by default in autumn 1979. Recommended yes.

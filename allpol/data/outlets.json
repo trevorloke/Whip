@@ -1,0 +1,331 @@
+{
+ "conf": "fictional",
+ "outlets": [
+  {
+   "id": "O-ledger",
+   "name": "The National Ledger",
+   "kind": "broadsheet",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "Bay Street establishment; sceptical of Clark, sceptical of everyone",
+   "mastheadStyle": "broadsheet_classic",
+   "motto": "Without fear, without favour",
+   "reporterId": "fic_murray_fennimore",
+   "price": "25¢",
+   "founded": 1871,
+   "editions": [
+    "METRO",
+    "LATE CITY",
+    "FINAL"
+   ]
+  },
+  {
+   "id": "O-capjournal",
+   "name": "The Capital Journal",
+   "kind": "broadsheet",
+   "lang": "en",
+   "city": "Ottawa",
+   "stance": "the Hill insiders' paper; public-service grievances",
+   "mastheadStyle": "broadsheet_modern",
+   "motto": "Ottawa's own since 1885",
+   "reporterId": "fic_phil_garneau",
+   "gossipColumn": "Gallery Gossip",
+   "price": "20¢"
+  },
+  {
+   "id": "O-courier",
+   "name": "The Courier",
+   "kind": "tabloid",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "populist, punchy, suspicious of Ottawa",
+   "mastheadStyle": "tabloid",
+   "motto": "Tells it like it is",
+   "reporterId": "fic_anne_marie_kostecki",
+   "columnistId": "fic_rusty_banfield",
+   "price": "20¢"
+  },
+  {
+   "id": "O-reveil",
+   "name": "La Boussole",
+   "kind": "french_daily",
+   "lang": "fr",
+   "city": "Montréal",
+   "stance": "nationalist-curious elite daily",
+   "mastheadStyle": "french_daily",
+   "motto": "Tenir le cap",
+   "reporterId": "fic_claudette_vachon",
+   "price": "25¢"
+  },
+  {
+   "id": "O-tapageur",
+   "name": "Le Tapageur",
+   "kind": "tabloid",
+   "lang": "fr",
+   "city": "Montréal",
+   "stance": "popular French tabloid; scandal, sport, the limousines",
+   "mastheadStyle": "tabloid",
+   "motto": "Le monde tel qu'il est",
+   "reporterId": "fic_gilles_thibodeau",
+   "price": "20¢"
+  },
+  {
+   "id": "O-chinook",
+   "name": "The Chinook Dispatch",
+   "kind": "broadsheet",
+   "lang": "en",
+   "city": "Calgary",
+   "stance": "Western, oilpatch, free enterprise; Ottawa is far away",
+   "mastheadStyle": "broadsheet_modern",
+   "motto": "West of the Fifth Meridian",
+   "reporterId": "fic_ray_dubchak",
+   "price": "20¢"
+  },
+  {
+   "id": "O-beacon",
+   "name": "The Harbour Beacon",
+   "kind": "broadsheet",
+   "lang": "en",
+   "city": "Halifax",
+   "stance": "Maritime, Tory-leaning, fisheries and patronage",
+   "mastheadStyle": "broadsheet_classic",
+   "motto": "A light on the shore",
+   "reporterId": "fic_sandy_macrury",
+   "price": "20¢"
+  },
+  {
+   "id": "O-northam",
+   "name": "Northam News Service",
+   "kind": "wire",
+   "lang": "en",
+   "city": "Winnipeg",
+   "stance": "Western chain wire",
+   "mastheadStyle": "wire_telex",
+   "motto": "From the West, for the West",
+   "reporterId": "fic_ray_dubchak"
+  },
+  {
+   "id": "O-cws",
+   "name": "Canadian Wire Service",
+   "kind": "wire",
+   "lang": "en",
+   "city": "Ottawa",
+   "stance": "neutral national wire",
+   "mastheadStyle": "wire_telex",
+   "motto": "First, fast, fair",
+   "reporterId": "fic_doug_inkster"
+  },
+  {
+   "id": "O-atlanticwire",
+   "name": "Atlantic Wire",
+   "kind": "wire",
+   "lang": "en",
+   "city": "Halifax",
+   "stance": "the Atlantic angle on everything",
+   "mastheadStyle": "wire_telex",
+   "motto": "Down home, up to date",
+   "reporterId": "fic_sandy_macrury"
+  },
+  {
+   "id": "O-labourvoice",
+   "name": "The Shop Floor",
+   "kind": "union_weekly",
+   "lang": "en",
+   "city": "Hamilton",
+   "stance": "labour; plant closures and strikes",
+   "mastheadStyle": "union_weekly",
+   "motto": "Solidarity, from the shop floor up",
+   "reporterId": "fic_ted_wozniak",
+   "price": "10¢"
+  },
+  {
+   "id": "O-monthly",
+   "name": "The Dominion Monthly",
+   "kind": "monthly",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "long profiles for long winters",
+   "mastheadStyle": "monthly_magazine",
+   "motto": "The country, at length",
+   "reporterId": "fic_dorothy_ames",
+   "price": "$1.25"
+  },
+  {
+   "id": "O-nightly",
+   "name": "DBC Television",
+   "kind": "tv",
+   "lang": "en",
+   "city": "Ottawa",
+   "stance": "the public broadcaster's national news",
+   "mastheadStyle": "tv_bulletin",
+   "motto": "The Nightly",
+   "show": "The Nightly",
+   "network": "DBC",
+   "networkName": "Dominion Broadcasting Corporation",
+   "anchorNpcId": "fic_gordon_rennick",
+   "reporterId": "fic_bev_tolliver",
+   "airs": "10:00 p.m."
+  },
+  {
+   "id": "O-tctv",
+   "name": "TransCanada Television",
+   "kind": "tv",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "private network; panels and personalities",
+   "mastheadStyle": "tv_bulletin",
+   "motto": "Sunday Panorama",
+   "show": "Sunday Panorama",
+   "network": "TCTV",
+   "anchorNpcId": "fic_hal_pruett",
+   "airs": "Sunday 11:30 a.m."
+  }
+ ],
+ "localPatterns": {
+  "weekly": "The {town} Lantern",
+  "hebdo": "Le Fanal de {town}",
+  "mastheadStyle": "weekly_local",
+  "hebdoStyle": "hebdo_local",
+  "motto": "Your town, your news",
+  "mottoFr": "Votre ville, vos nouvelles",
+  "price": "15¢",
+  "publishes": "Thursday",
+  "conf": "fictional pattern; never a real local paper"
+ },
+ "radioPattern": {
+  "name": "Radio {town} {freq}",
+  "show": "Open Line",
+  "showFr": "Ligne ouverte",
+  "mastheadStyle": "radio_open_line",
+  "freqs": [
+   "580",
+   "680",
+   "790",
+   "900",
+   "1050",
+   "1150",
+   "1240",
+   "1340",
+   "1450",
+   "1490"
+  ],
+  "airs": "weekdays 9 to 11 a.m.",
+  "conf": "fictional (no call letters, so no clash with real 1979 call signs)"
+ },
+ "pollster": {
+  "id": "O-fairweather",
+  "name": "The Fairweather Survey",
+  "fullName": "The Fairweather Survey of Canadian Opinion",
+  "directorNpcId": "fic_lise_bergeron_haddad",
+  "footnote": "The Fairweather Survey is fictional. Simulated polls; see Help.",
+  "conf": "fictional (DESIGN §12.7: rendered poll boxes carry a fictional pollster's name)"
+ },
+ "tv": {
+  "outletId": "O-nightly",
+  "show": "The Nightly",
+  "network": "DBC"
+ },
+ "gossipColumn": {
+  "name": "Gallery Gossip",
+  "outletId": "O-capjournal",
+  "columnistId": "fic_phil_garneau",
+  "itemsPerWeek": [
+   3,
+   6
+  ],
+  "conf": "fictional (DESIGN §12.8)"
+ },
+ "cartoonist": {
+  "npcId": "fic_kip_lafferty",
+  "signature": "by \"Kip\"",
+  "outletId": "O-ledger"
+ },
+ "voices": [
+  {
+   "voice_id": "V-ledger-ed",
+   "outlet": "O-ledger",
+   "stance": "Bay Street broadsheet: fiscal prudence, national unity, faint disdain",
+   "kind": "column",
+   "register": "dry, establishment, epigrammatic",
+   "bylineNpcId": "fic_murray_fennimore"
+  },
+  {
+   "voice_id": "V-courier-col",
+   "outlet": "O-courier",
+   "stance": "populist tabloid: gas prices, mortgages, \"the little guy\"",
+   "kind": "column",
+   "register": "punchy, short sentences, nicknames",
+   "bylineNpcId": "fic_rusty_banfield"
+  },
+  {
+   "voice_id": "V-reveil-ed",
+   "outlet": "O-reveil",
+   "stance": "Quebec nationalist-curious: the referendum, the constitution, Ottawa's blind spots",
+   "kind": "column",
+   "register": "elegant, sceptical, in French",
+   "bylineNpcId": "fic_claudette_vachon",
+   "lang": "fr"
+  },
+  {
+   "voice_id": "V-chinook-col",
+   "outlet": "O-chinook",
+   "stance": "Western: the world price, the Crow, Ottawa's indifference",
+   "kind": "column",
+   "register": "plain-spoken, aggrieved, funny",
+   "bylineNpcId": "fic_ray_dubchak"
+  },
+  {
+   "voice_id": "V-beacon-col",
+   "outlet": "O-beacon",
+   "stance": "Maritime: fish, DREE, who got the wharf",
+   "kind": "column",
+   "register": "wry, local, long memory",
+   "bylineNpcId": "fic_sandy_macrury"
+  },
+  {
+   "voice_id": "V-shopfloor",
+   "outlet": "O-labourvoice",
+   "stance": "labour: plant closures, interest rates, the boss's friends",
+   "kind": "column",
+   "register": "angry, specific, union hall",
+   "bylineNpcId": "fic_ted_wozniak"
+  },
+  {
+   "voice_id": "V-monthly",
+   "outlet": "O-monthly",
+   "stance": "the long view: character and the country",
+   "kind": "column",
+   "register": "literary, patient",
+   "bylineNpcId": "fic_dorothy_ames"
+  },
+  {
+   "voice_id": "V-letter-riding",
+   "outlet": "local",
+   "stance": "a reader in the riding",
+   "kind": "letter",
+   "register": "plain, local, signed with a town"
+  },
+  {
+   "voice_id": "V-openline",
+   "outlet": "radio",
+   "stance": "riding callers on the AM Open Line",
+   "kind": "callin",
+   "register": "plain, local, sometimes cranky"
+  },
+  {
+   "voice_id": "V-cartoon",
+   "outlet": "O-ledger",
+   "stance": "the editorial cartoon caption",
+   "kind": "cartoon",
+   "register": "satire dial; political metaphor only",
+   "bylineNpcId": "fic_kip_lafferty"
+  },
+  {
+   "voice_id": "V-rival-mp",
+   "outlet": "Hansard",
+   "stance": "an opposition MP on the record",
+   "kind": "mp_statement",
+   "register": "partisan, parliamentary"
+  }
+ ]
+}

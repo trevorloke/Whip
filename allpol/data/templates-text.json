@@ -1,0 +1,239 @@
+{
+ "conf": "fictional",
+ "tvLeadIns": [
+  "Good evening. Tonight on The Nightly:",
+  "Good evening. Our top story:",
+  "From Parliament Hill tonight:",
+  "Good evening. A long day in Ottawa, and it is not over:",
+  "Good evening. The minority government faces another test:"
+ ],
+ "tvSignOffs": [
+  "That is The Nightly. Good night.",
+  "And that is how it stood on the Hill tonight. Good night.",
+  "From all of us at DBC News, good night."
+ ],
+ "tvItemPatterns": [
+  "In {prov}, {headline}.",
+  "On the Hill, {headline}.",
+  "And in your riding's neck of the woods: {headline}."
+ ],
+ "radioPatter": [
+  "You're on Open Line. Go ahead, caller.",
+  "Lines are full this morning, folks. Next caller.",
+  "We'll take one more before the farm report.",
+  "Our MP's office says they're listening. Let's hope so. Go ahead.",
+  "Keep it clean, keep it short. You're on the air."
+ ],
+ "radioSignOff": [
+  "That's Open Line for today. Tomorrow: the price of gas, again.",
+  "Back after the news and the hog prices."
+ ],
+ "callers": [
+  "Caller from {town}: I don't care who's in Ottawa, my gas bill is too high.",
+  "Caller from {town}: Our MP was at the Legion Saturday. That's more than the last fella did.",
+  "Caller from {town}: Interest rates are killing the young families on my street.",
+  "Caller from {town}: Somebody tell Ottawa the wharf is falling into the harbour.",
+  "Caller from {town}: Eighteen cents a gallon more? For what?",
+  "Caller from {town}: I sponsored one of those refugee families with my church and I'd do it again.",
+  "Caller from {town}: Why does my pension cheque come late when the tax man is never late?",
+  "Caller from {town}: Six Créditistes holding the whole country hostage. Only in Canada.",
+  "Caller from {town}: Petro-Canada is ours. Leave it alone.",
+  "Caller from {town}: Sell Petro-Canada and give us all a share, I say.",
+  "Caller from {town}: The new MP answered my letter in a week. I nearly fell over.",
+  "Caller from {town}: When are they going to fix the highway to the city?",
+  "Caller from {town}: Joe Clark lost his luggage and they want to run the country? (laughs) No, I'm kidding, he's doing all right.",
+  "Caller from {town}: My son can't find work and they're talking about a referendum.",
+  "Caller from {town}: I wrote the MP about my mother's immigration papers. He got it done. That's all I wanted to say.",
+  "Caller from {town}: Metric this, metric that. I'll buy my gas by the gallon, thank you."
+ ],
+ "callersFr": [
+  "Une auditrice de {town} : l'essence, c'est rendu un luxe.",
+  "Un auditeur de {town} : le député est venu au sous-sol de l'église. Ça, ça compte.",
+  "Un auditeur de {town} : les taux d'intérêt, ça va finir quand?",
+  "Une auditrice de {town} : six créditistes qui décident pour tout le pays, c'est spécial pareil."
+ ],
+ "tickerFillers": [
+  "DOLLAR CLOSES AT {cad} U.S. CENTS",
+  "PRIME RATE {prime} PER CENT",
+  "GALLERY: CAUCUS MEETS WEDNESDAY",
+  "WEATHER: COOLER WITH FLURRIES IN THE NORTH",
+  "TSX 300 UP {n} POINTS ON OIL STOCKS",
+  "GOLD HOLDS NEAR RECORD",
+  "HOUSE SITS LATE ON ESTIMATES",
+  "OPEC MEETS AGAIN",
+  "BANK RATE {bank} PER CENT",
+  "GAS UP A CENT AT THE PUMPS"
+ ],
+ "kickers": [
+  "LATE CITY",
+  "FINAL",
+  "EXTRA",
+  "HOME EDITION",
+  "METRO",
+  "SATURDAY"
+ ],
+ "editions": {
+  "weekday": "LATE CITY",
+  "saturday": "SATURDAY EDITION"
+ },
+ "frontPageFallbacks": [
+  "House returns to a minority knife edge",
+  "Tories count heads as budget nears",
+  "Interest rates climb again",
+  "Ottawa waits on the Créditistes",
+  "Gas prices to rise, Crosbie hints",
+  "Petro-Can future splits Tory caucus",
+  "Embassy row shadows Clark",
+  "Refugee sponsors swamp churches",
+  "Dollar slips as rates rise"
+ ],
+ "frontPageFallbacksFr": [
+  "Ottawa compte ses votes",
+  "Les créditistes font monter les enchères",
+  "L'essence va coûter plus cher",
+  "Le référendum se précise"
+ ],
+ "riding": {
+  "weeklyLeads": [
+   "MP's office swamped with cases",
+   "Council wants federal help for {project}",
+   "Fall fair draws record crowd",
+   "Legion honours its veterans",
+   "Plant workers wait for word",
+   "Churches open doors to refugee families"
+  ],
+  "letterOpeners": [
+   "Sir:",
+   "To the Editor:",
+   "Dear Editor,"
+  ],
+  "letterSignOffs": [
+   "{name}, {town}",
+   "A long-time reader, {town}",
+   "Name withheld, {town}"
+  ],
+  "weather": [
+   "Sunny, high 22",
+   "Showers, high 14",
+   "Cloudy, flurries late, high 2",
+   "Clearing, cold, low −12"
+  ]
+ },
+ "doorstep": [
+  "At the Legion they say you're working.",
+  "The coffee shop crowd didn't mention you this week.",
+  "Your name came up at the hockey rink. Mostly kindly.",
+  "The fall fair crowd thinks you're working.",
+  "A lady at the post office says she wrote you twice.",
+  "At the barber's they think you've gone Ottawa.",
+  "The church supper crowd liked your picture in the weekly.",
+  "Somebody at the arena said you voted the wrong way. You didn't vote at all.",
+  "The plant gate was polite this week. Polite is not warm.",
+  "Your riding president says the phones are quiet. Quiet is good."
+ ],
+ "slips": {
+  "whip_warning": "The whip wants a word. Your numbers are slipping.",
+  "no_pairs": "No pairs Thursday. Do NOT book the 6:15.",
+  "association_cool": "Your riding president called. Cooler than usual.",
+  "donors_quiet": "Two regular donors have stopped returning calls.",
+  "promise_due": "Reminder: you promised {npc}. It is due this week.",
+  "favour_due": "{npc} is calling in the favour you owe.",
+  "objectives": "New quarter: {patron} has set objectives.",
+  "caucus_revolt": "Murmurs in caucus about you. Watch your back.",
+  "casework_pile": "The constituency office has {n} open files. Somebody has to read them.",
+  "reporter_called": "{npc} called twice. Wants a comment by four.",
+  "maiden_speech": "You have not made your maiden speech. The Speaker's office has a slot on {date}.",
+  "vote_tonight": "Vote at 9:45 p.m. Three-line whip."
+ },
+ "pinkSlip": {
+  "header": "WHILE YOU WERE OUT",
+  "fields": [
+   "To",
+   "From",
+   "Of",
+   "Phone",
+   "Message"
+  ],
+  "checkboxes": [
+   "Telephoned",
+   "Please call",
+   "Came to see you",
+   "Will call again",
+   "URGENT"
+  ]
+ },
+ "letterTemplates": {
+  "ministerReply": "Dear Colleague,\n\nThank you for your letter of {date} concerning {topic}. I have asked officials to look into the matter and will write again when I have more to report.\n\nYours sincerely,",
+  "constituent": "Dear {mp},\n\nI am writing about {topic}.",
+  "whip": "MEMORANDUM\nTO: Members of the Government caucus\nFROM: the Whip's Office\nRE: {topic}"
+ },
+ "telex": {
+  "header": "TELEX  OTTAWA  {date} {time}",
+  "footer": "END MSG"
+ },
+ "hansard": {
+  "interjection": "Some hon. Members: Oh, oh!",
+  "hear": "Some hon. Members: Hear, hear!",
+  "order": "Mr. Speaker: Order, please.",
+  "withdraw": "Mr. Speaker: I would ask the hon. member to withdraw that remark.",
+  "translation": "[Translation]",
+  "english": "[English]",
+  "so43Refused": "Mr. Speaker: Is there unanimous consent? Some hon. Members: Agreed. Some hon. Members: No.",
+  "so43Intro": "Mr. {name} ({riding}): Mr. Speaker, I seek unanimous consent under Standing Order 43 to move the following motion:",
+  "oralQuestions": "ORAL QUESTION PERIOD",
+  "divisionYeas": "YEAS",
+  "divisionNays": "NAYS",
+  "motionAgreed": "Motion agreed to.",
+  "motionNegatived": "Motion negatived.",
+  "watermark": "AllPol: alternate-history fiction"
+ },
+ "gossipFallbacks": [
+  "Which government backbencher was seen leaving the Château bar at two in the morning, humming \"The Maple Leaf Forever\"?",
+  "A Grit front-bencher is telling friends the party will be back \"by spring\".",
+  "Créditiste whispers: they want something in writing before any vote.",
+  "The Parliamentary Restaurant has run out of the good sherry. The Tories blame the Liberals. The Liberals blame the deficit.",
+  "A deputy whip has started keeping a little black book of members who book the Friday flight.",
+  "One Ontario Tory has been heard practising his French in the Centre Block washroom. Bonne chance.",
+  "A Press Gallery veteran is taking bets on the date of the next election. The favourite is \"sooner than you think\".",
+  "Overheard on the Hill shuttle bus: \"If the Créditistes want party status, let them win twelve seats.\""
+ ],
+ "worldDesk": [
+  "Elsewhere this week: the dollar wobbled, the price of oil went up again, and Ottawa argued about both.",
+  "In the provinces, premiers wrote letters. In Ottawa, ministers answered some of them.",
+  "Abroad, OPEC met again; at home, the gas stations changed their signs."
+ ],
+ "wire": [
+  "{time} OTTAWA (CWS): {headline}",
+  "{time} URGENT OTTAWA (CWS): {headline}",
+  "{time} WINNIPEG (Northam): {headline}",
+  "{time} HALIFAX (Atlantic Wire): {headline}"
+ ],
+ "threadSummary": "{channel} with {npc} on {topic}: {n} exchanges. {outcome}",
+ "weeklySummary": "Week {week}: {lead}",
+ "ledgerReasons": {
+  "stat_curve": "diminishing returns",
+  "repeat": "repeated activity",
+  "weekly_cap": "weekly writing cap",
+  "reach": "reach curve",
+  "profile_decay": "old news",
+  "envy": "colleagues' envy",
+  "exposure": "exposure growth"
+ },
+ "scrum": {
+  "openers": [
+   "Mr. {player}! A word?",
+   "Over here, {player}!",
+   "{player}, just one question.",
+   "Monsieur {player}, en français s'il vous plaît!"
+  ],
+  "closers": [
+   "Thank you, that's all I have time for.",
+   "I've got a vote to get to.",
+   "Merci, je dois y aller."
+  ]
+ },
+ "disclaimer": "AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. Newspapers, broadcasters and pollsters on screen are fictional.",
+ "privacy": "The game stores your saves on this device. When the game master is online, your documents are sent to the server to be judged and are not kept. A device token limits how much each player can use the game master each day.",
+ "pollFootnote": "Simulated poll. {pollster} is {fictional}. House effects are game inventions.",
+ "watermark": "AllPol: alternate-history fiction"
+}

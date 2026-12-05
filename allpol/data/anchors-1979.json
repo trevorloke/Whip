@@ -292,6 +292,34 @@
   "week": 22
  },
  {
+  "id": "H-1979-11-04-tehran-embassy",
+  "date": "1979-11-04",
+  "kind": "hard",
+  "title": "The American embassy in Tehran is seized",
+  "domain": "external",
+  "p_hist": 1,
+  "weight": 1,
+  "preconditions": [],
+  "realOutcome": "Iranian students seize the US embassy in Tehran and take its staff hostage; a few Americans who escaped are later sheltered by Canadian diplomats (kept secret until January)",
+  "levers": [
+   "statement"
+  ],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "tehran_hostages"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [
+   "F092"
+  ],
+  "conf": "fairly_sure",
+  "confNote": "date single-source (calendar-1979-1990.json); never mention the sheltered Americans in play before the Caper anchor fires",
+  "week": 22
+ },
+ {
   "id": "H-1979-11-10-mississauga",
   "date": "1979-11-10",
   "kind": "hard",
@@ -535,7 +563,8 @@
   "factIds": [
    "F061"
   ],
-  "conf": "firm",
+  "conf": "fairly_sure",
+  "confNote": "the return is firm; the day (18 Dec) is unverified in calendar-1979-1990.json, so narrate it as \"the week before Christmas\"",
   "npcId": "npc_pierre_trudeau",
   "week": 29
  },
@@ -568,15 +597,15 @@
   "week": 29
  },
  {
-  "id": "H-1979-12-27-afghanistan",
-  "date": "1979-12-27",
+  "id": "H-1979-12-25-afghanistan",
+  "date": "1979-12-25",
   "kind": "hard",
   "title": "Soviet troops in Afghanistan",
   "domain": "external",
   "p_hist": 1,
   "weight": 1,
   "preconditions": [],
-  "realOutcome": "The Soviet Union intervenes in Afghanistan in the last week of December; a Western boycott of the Moscow Olympics follows in 1980",
+  "realOutcome": "The Soviet Union intervenes in Afghanistan from 24-25 December; a Western boycott of the Moscow Olympics follows in 1980",
   "levers": [
    "statement"
   ],
@@ -591,19 +620,20 @@
   "factIds": [
    "F090"
   ],
-  "conf": "firm",
+  "conf": "fairly_sure",
+  "confNote": "start date single-source (calendar-1979-1990.json: 1979-12-25); the intervention itself is firm",
   "week": 30
  },
  {
-  "id": "H-1980-01-28-canadian-caper",
-  "date": "1980-01-28",
+  "id": "H-1980-01-29-canadian-caper",
+  "date": "1980-01-29",
   "kind": "hard",
   "title": "The Canadian Caper",
   "domain": "external",
   "p_hist": 1,
   "weight": 1,
   "preconditions": [],
-  "realOutcome": "Six American diplomats sheltered by Canadians in Tehran leave Iran on Canadian passports; the embassy closes; Ambassador Ken Taylor is hailed",
+  "realOutcome": "Six American diplomats sheltered by Canadians in Tehran left Iran on Canadian passports on 27 January; the story breaks in Canada; the embassy closes; Ambassador Ken Taylor is hailed",
   "levers": [
    "statement"
   ],
@@ -617,13 +647,16 @@
     }
    ],
    "meters": [],
-   "flags": []
+   "flags": [
+    "canadian_caper"
+   ]
   },
   "fastForwardStop": true,
   "factIds": [
    "F091"
   ],
-  "conf": "firm",
+  "conf": "fairly_sure",
+  "confNote": "departure 27 Jan 1980 single-source (calendar-1979-1990.json); the news date (29 Jan) is from memory, so the anchor is placed in week 35 and narrated without a day",
   "week": 35
  },
  {

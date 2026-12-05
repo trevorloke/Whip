@@ -1,0 +1,437 @@
+{
+ "conf": "mixed: real firm names and founding years are tagged per firm; house effects, error and ratings are design",
+ "disclaimer": "Simulated polls. House effects and ratings are game inventions, not claims about the real firms.",
+ "defaultDisplay": "real",
+ "displayNote": "DESIGN §12.7 and ARCH D29 render poll boxes under fictional names; the owner's follow-up (FORUM-UX §7) asks for the real 1979 roster. Both are carried: `name` (real) and `fictionalName`. settings.realPollsters (engine default: real names (owner follow-up), with settings.realPollsters = false showing the fictional names; open until the owner and a lawyer's read decide, DESIGN §17 Q24) picks which one the UI shows. \"Gallup\" may always appear in dialogue as period voice.",
+ "items": [
+  {
+   "id": "cipo",
+   "name": "Canadian Institute of Public Opinion (Gallup)",
+   "short": "Gallup",
+   "fictionalName": "The Fairweather Survey",
+   "real": true,
+   "founded": 1941,
+   "foundedConf": "fairly_sure",
+   "foundedSrc": "recall (Gallup's Canadian affiliate from the early 1940s)",
+   "hq": "Toronto",
+   "method": "in-person",
+   "sample": [
+    1000,
+    1100
+   ],
+   "fieldDays": 4,
+   "everyWeeks": 4,
+   "offset": 0,
+   "coverage": "national",
+   "houseEffect": {
+    "PC": -0.5,
+    "LIB": 0.8,
+    "NDP": 0,
+    "SC": 0
+   },
+   "error": 0.6,
+   "rating": 75,
+   "clients": [
+    "The National Ledger"
+   ],
+   "clientsNote": "in game, syndicated to the fictional National Ledger",
+   "internalFor": null,
+   "conf": "firm",
+   "src": "1980 Canadian federal election, opinion polls table",
+   "confNote": "it published the 1979–80 polls below",
+   "clientIds": [
+    "O-ledger"
+   ]
+  },
+  {
+   "id": "crop",
+   "name": "CROP",
+   "short": "CROP",
+   "fictionalName": "Sondages Laurentides",
+   "real": true,
+   "founded": 1965,
+   "foundedConf": "fairly_sure",
+   "foundedSrc": "Wikipedia \"CROP (polling firm)\": founded 1965 by Yvan Corbeil, Montreal (single source)",
+   "hq": "Montréal",
+   "method": "in-person",
+   "sample": [
+    900,
+    1100
+   ],
+   "fieldDays": 6,
+   "everyWeeks": 8,
+   "offset": 3,
+   "coverage": "QC",
+   "houseEffect": {
+    "PC": 0.5,
+    "LIB": -1,
+    "NDP": 0.3,
+    "SC": 0.6
+   },
+   "error": 0.8,
+   "rating": 68,
+   "clients": [
+    "La Boussole"
+   ],
+   "internalFor": null,
+   "conf": "fairly_sure",
+   "src": "Wikipedia \"CROP (polling firm)\"; it appears in the 1980 Quebec referendum polling table",
+   "clientIds": [
+    "O-reveil"
+   ]
+  },
+  {
+   "id": "sorecom",
+   "name": "SORECOM",
+   "short": "SORECOM",
+   "fictionalName": "Recherches Saint-Laurent",
+   "real": true,
+   "founded": null,
+   "foundedConf": "?",
+   "foundedSrc": "not found in the caches",
+   "hq": "Montréal",
+   "method": "telephone",
+   "sample": [
+    800,
+    1000
+   ],
+   "fieldDays": 5,
+   "everyWeeks": 12,
+   "offset": 6,
+   "coverage": "QC",
+   "houseEffect": {
+    "PC": -0.3,
+    "LIB": 1.2,
+    "NDP": -0.4,
+    "SC": -0.2
+   },
+   "error": 1,
+   "rating": 60,
+   "clients": [
+    "Le Tapageur"
+   ],
+   "internalFor": null,
+   "conf": "fairly_sure",
+   "src": "research cache: 1980 Quebec referendum page, polling table",
+   "confNote": "active by 1980: it appears in the referendum polling table",
+   "clientIds": [
+    "O-tapageur"
+   ]
+  },
+  {
+   "id": "iqop",
+   "name": "Institut québécois d'opinion publique",
+   "short": "IQOP",
+   "fictionalName": "Institut Sainte-Foy",
+   "real": true,
+   "founded": null,
+   "foundedConf": "?",
+   "hq": "Montréal",
+   "method": "telephone",
+   "sample": [
+    600,
+    800
+   ],
+   "fieldDays": 5,
+   "everyWeeks": 13,
+   "offset": 8,
+   "coverage": "QC",
+   "houseEffect": {
+    "PC": -0.5,
+    "LIB": 1.5,
+    "NDP": 0,
+    "SC": -0.3
+   },
+   "error": 1.2,
+   "rating": 52,
+   "clients": [
+    "La Boussole"
+   ],
+   "internalFor": null,
+   "conf": "?",
+   "src": "1980 Canadian federal election, Quebec polling table",
+   "confNote": "listed as \"QIPO\" in the Quebec table of the 1980 election page, poll of 22 Dec 1979 for The Gazette; the firm's exact name needs checking",
+   "clientIds": [
+    "O-reveil"
+   ]
+  },
+  {
+   "id": "environics",
+   "name": "Environics Research Group",
+   "short": "Environics",
+   "fictionalName": "Northfield Research",
+   "real": true,
+   "founded": 1970,
+   "foundedConf": "?",
+   "foundedSrc": "recall; Wikipedia query rate-limited during this stage",
+   "hq": "Toronto",
+   "method": "in-person",
+   "sample": [
+    1800,
+    2100
+   ],
+   "fieldDays": 10,
+   "everyWeeks": 13,
+   "offset": 9,
+   "coverage": "national",
+   "houseEffect": {
+    "PC": 0.6,
+    "LIB": -0.4,
+    "NDP": 0.5,
+    "SC": 0
+   },
+   "error": 0.5,
+   "rating": 66,
+   "clients": [
+    "The Dominion Monthly"
+   ],
+   "internalFor": null,
+   "conf": "?",
+   "confNote": "existed in 1979; whether it published federal vote intention then is unverified",
+   "clientIds": [
+    "O-monthly"
+   ]
+  },
+  {
+   "id": "angus_reid",
+   "name": "Angus Reid Associates",
+   "short": "Angus Reid",
+   "fictionalName": "Red River Polling",
+   "real": true,
+   "founded": 1979,
+   "foundedConf": "?",
+   "foundedSrc": "recall (founded in Winnipeg in 1979; Wikipedia now redirects to Ipsos Canada)",
+   "hq": "Winnipeg",
+   "method": "telephone",
+   "sample": [
+    600,
+    800
+   ],
+   "fieldDays": 5,
+   "everyWeeks": 8,
+   "offset": 5,
+   "coverage": "West",
+   "houseEffect": {
+    "PC": 1,
+    "LIB": -0.6,
+    "NDP": 0.4,
+    "SC": 0
+   },
+   "error": 1,
+   "rating": 55,
+   "clients": [
+    "The Chinook Dispatch"
+   ],
+   "internalFor": null,
+   "activeFrom": "1979-09-01",
+   "conf": "?",
+   "confNote": "founding year to verify",
+   "clientIds": [
+    "O-chinook"
+   ]
+  },
+  {
+   "id": "decima",
+   "name": "Decima Research",
+   "short": "Decima",
+   "fictionalName": "Bluewater Strategy",
+   "real": true,
+   "founded": 1979,
+   "foundedConf": "?",
+   "foundedSrc": "recall (Allan Gregg, the PC party's pollster); Wikipedia \"Decima Research\" intro gives no year",
+   "hq": "Toronto",
+   "method": "telephone",
+   "sample": [
+    1500,
+    1500
+   ],
+   "fieldDays": 7,
+   "everyWeeks": 6,
+   "offset": 2,
+   "coverage": "national",
+   "houseEffect": {
+    "PC": 1.2,
+    "LIB": -0.8,
+    "NDP": 0,
+    "SC": 0
+   },
+   "error": 0.6,
+   "rating": 62,
+   "clients": [
+    "the PC party (private)"
+   ],
+   "internalFor": "PC",
+   "public": false,
+   "conf": "fairly_sure",
+   "confNote": "Decima was the PC pollster under Gregg; the 1979 founding year is unverified",
+   "clientIds": [
+    "party:PC"
+   ]
+  },
+  {
+   "id": "goldfarb",
+   "name": "Goldfarb Consultants",
+   "short": "Goldfarb",
+   "fictionalName": "Kingsway Associates",
+   "real": true,
+   "founded": 1966,
+   "foundedConf": "?",
+   "hq": "Toronto",
+   "method": "in-person",
+   "sample": [
+    1500,
+    1500
+   ],
+   "fieldDays": 7,
+   "everyWeeks": 6,
+   "offset": 4,
+   "coverage": "national",
+   "houseEffect": {
+    "PC": -0.8,
+    "LIB": 1.2,
+    "NDP": 0,
+    "SC": 0
+   },
+   "error": 0.6,
+   "rating": 64,
+   "clients": [
+    "the Liberal party (private)"
+   ],
+   "internalFor": "LIB",
+   "public": false,
+   "conf": "fairly_sure",
+   "confNote": "Martin Goldfarb was the Liberal party's pollster in the Trudeau years; founding year unverified",
+   "clientIds": [
+    "party:LIB"
+   ]
+  },
+  {
+   "id": "ndp_internal",
+   "name": "NDP internal polling",
+   "short": "NDP internal",
+   "fictionalName": "NDP internal polling",
+   "real": false,
+   "founded": null,
+   "foundedConf": "design",
+   "hq": "Ottawa",
+   "method": "telephone",
+   "sample": [
+    700,
+    900
+   ],
+   "fieldDays": 7,
+   "everyWeeks": 10,
+   "offset": 7,
+   "coverage": "national",
+   "houseEffect": {
+    "PC": -0.5,
+    "LIB": -0.5,
+    "NDP": 1.5,
+    "SC": 0
+   },
+   "error": 1.2,
+   "rating": 50,
+   "clients": [
+    "the NDP (private)"
+   ],
+   "internalFor": "NDP",
+   "public": false,
+   "conf": "design",
+   "confNote": "the NDP's real 1979 pollster is not named here",
+   "clientIds": [
+    "party:NDP"
+   ]
+  }
+ ],
+ "historicalReleases": [
+  {
+   "pollsterId": "cipo",
+   "fieldMonth": "1979-06",
+   "published": "1979-07-11",
+   "LIB": 40,
+   "PC": 38,
+   "NDP": 18,
+   "OTH": null,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election (The Citizen, 11 Jul 1979, p. 10)"
+  },
+  {
+   "pollsterId": "cipo",
+   "fieldMonth": "1979-07",
+   "published": null,
+   "LIB": 43,
+   "PC": 38,
+   "NDP": 20,
+   "OTH": 3,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election (The Citizen, 13 Oct 1979)"
+  },
+  {
+   "pollsterId": "cipo",
+   "fieldMonth": "1979-09",
+   "published": "1979-10-13",
+   "LIB": 41,
+   "PC": 37,
+   "NDP": 19,
+   "OTH": 3,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election (The Citizen, 13 Oct 1979, p. 1)"
+  },
+  {
+   "pollsterId": "cipo",
+   "fieldMonth": "1980-01",
+   "published": "1980-01-30",
+   "LIB": 49,
+   "PC": 28,
+   "NDP": 20,
+   "OTH": null,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election (The Globe and Mail, 30 Jan 1980)"
+  },
+  {
+   "pollsterId": "cipo",
+   "fieldMonth": "1980-02",
+   "published": "1980-02-18",
+   "LIB": 48,
+   "PC": 28,
+   "NDP": 23,
+   "OTH": null,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election (The Globe and Mail, 18 Feb 1980)"
+  },
+  {
+   "pollsterId": "tv_network",
+   "fieldMonth": "1980-02",
+   "published": "1980-02-04",
+   "LIB": 46,
+   "PC": 33,
+   "NDP": 17,
+   "OTH": 4,
+   "sample": 2039,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election (a private TV network poll, The Citizen, 4 Feb 1980)"
+  },
+  {
+   "pollsterId": "iqop",
+   "region": "QC",
+   "fieldMonth": "1979-12",
+   "published": "1979-12-26",
+   "LIB": 74,
+   "PC": 11,
+   "NDP": 11,
+   "SC": 4,
+   "sample": 699,
+   "conf": "fairly_sure",
+   "src": "1980 Canadian federal election, Quebec table (The Gazette, 26 Dec 1979)"
+  }
+ ],
+ "aggregate": {
+  "windowWeeks": 10,
+  "halfLifeWeeks": 3,
+  "sampleRef": 1000,
+  "designEffect": 1.4,
+  "bandZ": 1.64,
+  "ratingStep": 4,
+  "conf": "design values (match engine/rules/polls.js)"
+ }
+}

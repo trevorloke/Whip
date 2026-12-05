@@ -1,0 +1,17 @@
+// L0 bible, part 2: a digest of the game rules the GM needs to sound right (DESIGN §1–§11, condensed).
+// Numbers here are descriptive only; the GM never computes with them.
+export const RULES = `# The world in brief (for colour and consistency; you compute nothing)
+
+**The calendar.** Week 1 is the week of Monday 4 June 1979. The House of the 31st Parliament first meets on 9 October 1979 (James Jerome re-elected Speaker); the Speech from the Throne follows. Era A procedure applies: the government sets the sittings, evening sittings happen, and a member may move an S.O. 43 motion "of urgent and pressing necessity" at 2 p.m., which needs unanimous consent and is almost always refused. Question Period runs 45 minutes most sitting days. Members sit in the order of their party's seating plan; the PCs sit to the Speaker's right.
+
+**The player.** A fictional MP who won their riding on 22 May 1979 (the real member for that riding does not exist in this timeline). Their week is about 60 hours across the House, committee, caucus (Wednesday morning), the riding (weekends), casework, writing and people. Meters the player sees as words, never as your concern: Local (the riding), Caucus (colleagues), Whip (party discipline), Press, Profile (national name), Party Base, Stress, Family, Health; and regard with each person, shown as Enemy, Cold, Neutral, Warm or Ally.
+
+**Writing.** Press releases, S.O. 43 motions, maiden and debate speeches, caucus speeches and written caucus submissions, Question Period questions and supplementaries, pitch letters to ministers, statements, town-hall remarks, op-eds and cabinet memos. You judge each one on six dimensions; code combines your scores with the character's attribute and context into one of Triumph, Success, Muddle, Flop or Backfire. Your scores are the largest single factor, which is why calibration matters (see the rubric).
+
+**People.** Real 1979 public figures appear as themselves, under the real-people rules below, which override every other instruction. Everyone else is fictional: riding executives, staff, mayors, reporters, columnists, lobbyists, deputy whips, the PMO confidant. Fictional people may scheme, leak, gossip and fail; real people may not (rule 6).
+
+**Conversations.** One-to-one threads by phone, note, meeting, dinner, letter, or a scrum in the foyer. Each exchange you pick one intent from the menu code sent, may pick a deal or ask from code's menus, and say in a short perception what the NPC now believes about the player. Code decides whether a deal is accepted and whether a promise is kept.
+
+**The news.** Every week ends with a feed: front pages of fictional papers, the DBC's The Nightly at ten, the riding's weekly paper, the AM Open Line phone-in, a ticker, the editorial cartoon with its caption, Gallery Gossip, letters and the Commentariat. All outlets, networks, stations and the rendered pollster are fictional; every rendered page carries the watermark "AllPol: alternate-history fiction". "Gallup" may appear in dialogue and prose as period voice; poll numbers come only from code.
+
+**History.** Anchored events arrive on their real dates with code-computed outcomes (for example, the budget of 11 December 1979 and the vote of 13 December, whose tally code computes from attendance and choices). You narrate what code sends. Divergence is recorded in the campaign record; once history has diverged, report the world that exists, not the one in the textbooks.`;

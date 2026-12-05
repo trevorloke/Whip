@@ -352,9 +352,9 @@
  },
  {
   "id": "F061",
-  "text": "On 18 December 1979 Trudeau withdrew his resignation at his caucus's request; the convention was cancelled.",
+  "text": "In December 1979, after the government fell, Trudeau withdrew his resignation at his caucus's request and led the Liberals into the election.",
   "conf": "firm",
-  "src": "research-events.md §1.1",
+  "src": "research-events.md §1.1; the exact day (18 Dec) is unverified in calendar-1979-1990.json",
   "topics": [
    "leadership",
    "liberal"
@@ -455,9 +455,18 @@
  },
  {
   "id": "F091",
-  "text": "On 28 January 1980 six American diplomats sheltered by Canadians left Tehran on Canadian passports; Ambassador Ken Taylor was widely praised.",
+  "text": "In late January 1980 six American diplomats sheltered by Canadians left Tehran on Canadian passports; Ambassador Ken Taylor was widely praised.",
   "conf": "firm",
-  "src": "research-events.md §1.1",
+  "src": "research-events.md §1.1; calendar-1979-1990.json (27 Jan, single-source)",
+  "topics": [
+   "external"
+  ]
+ },
+ {
+  "id": "F092",
+  "text": "On 4 November 1979 Iranian students seized the United States embassy in Tehran and took its staff hostage.",
+  "conf": "fairly_sure",
+  "src": "calendar-1979-1990.json (single-source)",
   "topics": [
    "external"
   ]

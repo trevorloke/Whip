@@ -1,0 +1,869 @@
+[
+ {
+  "id": "pc_peterborough_teacher",
+  "party": "PC",
+  "enabled": true,
+  "order": 1,
+  "title": "Peterborough schoolteacher",
+  "pitch": "A history teacher and two-term alderman who took a lean seat on the strength of the Lift Lock, the fall fair and a thousand doorsteps.",
+  "hook": "Knows every Legion hall in the county. Wants a federal project for Peterborough before the next election.",
+  "difficulty": "Gentle start",
+  "lookPreset": "schoolteacher",
+  "choices": {
+   "startMode": "backbench",
+   "party": "PC",
+   "ridingId": "ON-061",
+   "name": "Peg Hollis",
+   "gender": "f",
+   "age": 41,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Peterborough",
+   "religion": null,
+   "attrs": {
+    "oratory": 6,
+    "media": 5,
+    "retail": 7,
+    "organization": 5,
+    "policy": 7,
+    "backroom": 4,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 3,
+    "fr": 1
+   },
+   "native": "en",
+   "background": [
+    "teacher",
+    "municipal"
+   ],
+   "traits": [
+    "networker",
+    "local_legend",
+    "policy_wonk",
+    "quick_study"
+   ],
+   "baggage": [
+    "failed_business"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "transport"
+    },
+    {
+     "id": "procedure"
+    },
+    {
+     "id": "polling"
+    }
+   ],
+   "ambitions": [
+    "bring_home",
+    "finance_external"
+   ],
+   "gmNote": "High-school history teacher and Peterborough alderman. Her late husband's hardware store failed in 1975 and two suppliers were never paid in full. Loves the Lift Lock; wary of Toronto developers.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "schoolteacher"
+  },
+  "source": "DESIGN §2.6 (Peg Hollis); fictional",
+  "bp": {
+   "spent": 40,
+   "budget": 40
+  }
+ },
+ {
+  "id": "pc_calgary_lawyer",
+  "party": "PC",
+  "enabled": true,
+  "order": 2,
+  "title": "Calgary oilpatch lawyer",
+  "pitch": "A sharp oil-and-gas lawyer in a safe Calgary seat who wants the world price, a smaller Petro-Canada and a seat at the table.",
+  "hook": "The oilpatch expects you to deliver; Ontario expects you to lose. Your firm's old expense accounts are a little too creative.",
+  "difficulty": "Standard",
+  "lookPreset": "oilpatch",
+  "choices": {
+   "startMode": "backbench",
+   "party": "PC",
+   "ridingId": "AB-006",
+   "name": "Wes Kincaid",
+   "gender": "m",
+   "age": 46,
+   "family": "married",
+   "priorService": "first",
+   "hometown": "Calgary",
+   "religion": null,
+   "attrs": {
+    "oratory": 6,
+    "media": 6,
+    "retail": 4,
+    "organization": 6,
+    "policy": 5,
+    "backroom": 6,
+    "stamina": 4
+   },
+   "lang": {
+    "en": 3,
+    "fr": 1
+   },
+   "native": "en",
+   "background": [
+    "lawyer",
+    "oilpatch"
+   ],
+   "traits": [
+    "fundraisers_touch",
+    "telegenic",
+    "stubborn"
+   ],
+   "baggage": [
+    "expense_padding"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "energy"
+    },
+    {
+     "id": "negotiation"
+    },
+    {
+     "id": "polling"
+    },
+    {
+     "id": "debating"
+    }
+   ],
+   "ambitions": [
+    "finance_external",
+    "leader"
+   ],
+   "gmNote": "Oil-and-gas lawyer from a downtown Calgary firm; believes in the world price and a smaller Petro-Canada. Billed some club dues and travel to clients in the early 1970s that were never repaid.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "oilpatch"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 40,
+   "budget": 40
+  }
+ },
+ {
+  "id": "pc_south_shore_fisheries",
+  "party": "PC",
+  "enabled": true,
+  "order": 3,
+  "title": "Nova Scotia fisheries Tory",
+  "pitch": "A fish-plant foreman and navy veteran who won the South Shore and is at home on any wharf from Lunenburg to Liverpool.",
+  "hook": "Strong hands, short fuse. The harbour wants a new breakwater and the plant wants its quota back.",
+  "difficulty": "Standard",
+  "lookPreset": "fisherman",
+  "choices": {
+   "startMode": "backbench",
+   "party": "PC",
+   "ridingId": "NS-010",
+   "name": "Angus Rafuse",
+   "gender": "m",
+   "age": 52,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Lunenburg",
+   "religion": "United Church",
+   "attrs": {
+    "oratory": 5,
+    "media": 4,
+    "retail": 7,
+    "organization": 5,
+    "policy": 5,
+    "backroom": 5,
+    "stamina": 6
+   },
+   "lang": {
+    "en": 3,
+    "fr": 0
+   },
+   "native": "en",
+   "background": [
+    "fisher",
+    "veteran"
+   ],
+   "traits": [
+    "workhorse",
+    "humble_origins",
+    "local_legend",
+    "steady_hand",
+    "short_fuse"
+   ],
+   "baggage": [
+    "impaired_driving"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "fisheries"
+    },
+    {
+     "id": "campaign_mgmt"
+    },
+    {
+     "id": "procedure"
+    }
+   ],
+   "ambitions": [
+    "bring_home",
+    "serve_25"
+   ],
+   "gmNote": "Fish-plant foreman, Korea-era navy veteran, Legion member, plain speaker. Convicted of impaired driving in 1966 after a wedding in Bridgewater; the riding mostly forgot. Wants a breakwater for the harbour.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "fisherman"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 40,
+   "budget": 40
+  }
+ },
+ {
+  "id": "lib_montreal_notaire",
+  "party": "LIB",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 4,
+  "title": "Montreal notaire Grit",
+  "pitch": "An east-end notaire and caisse populaire board member, fluent, careful and loyal to Trudeau until it stops being wise.",
+  "hook": "The referendum is coming to your street. Your own riding executive has two quiet PQ voters on it.",
+  "difficulty": "Standard",
+  "lookPreset": "notaire",
+  "choices": {
+   "startMode": "backbench",
+   "party": "LIB",
+   "ridingId": "QC-058",
+   "name": "Gérald Beaudoin-Lacasse",
+   "gender": "m",
+   "age": 44,
+   "family": "married_children",
+   "priorService": "second",
+   "hometown": "Montréal",
+   "religion": "Catholic",
+   "attrs": {
+    "oratory": 5,
+    "media": 4,
+    "retail": 5,
+    "organization": 6,
+    "policy": 5,
+    "backroom": 6,
+    "stamina": 4
+   },
+   "lang": {
+    "en": 2,
+    "fr": 3
+   },
+   "native": "fr",
+   "background": [
+    "notaire"
+   ],
+   "traits": [
+    "bilingual_champion",
+    "party_loyalist",
+    "steady_hand",
+    "aloof"
+   ],
+   "baggage": [
+    "nepotism"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "constitution"
+    },
+    {
+     "id": "procedure"
+    }
+   ],
+   "ambitions": [
+    "constitution",
+    "finance_external"
+   ],
+   "gmNote": "Notaire in the east end of Montreal; sits on a caisse populaire board. His nephew works in the riding office. Federalist, cautious, bilingual.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "notaire"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 38,
+   "budget": 40
+  }
+ },
+ {
+  "id": "lib_acadian_madawaska",
+  "party": "LIB",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 5,
+  "title": "Acadian Grit from Madawaska–Victoria",
+  "pitch": "A potato-country lawyer from Edmundston who speaks for the Republic of Madawaska in both languages.",
+  "hook": "The mill and the potato board both want you. So does the Moncton wing of the party.",
+  "difficulty": "Standard",
+  "lookPreset": "country_lawyer",
+  "choices": {
+   "startMode": "backbench",
+   "party": "LIB",
+   "ridingId": "NB-004",
+   "name": "Yvette Cyr-Ouellette",
+   "gender": "f",
+   "age": 38,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Edmundston",
+   "religion": "Catholic",
+   "attrs": {
+    "oratory": 5,
+    "media": 5,
+    "retail": 6,
+    "organization": 5,
+    "policy": 5,
+    "backroom": 4,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 3,
+    "fr": 3
+   },
+   "native": "fr",
+   "background": [
+    "lawyer"
+   ],
+   "traits": [
+    "bilingual_champion",
+    "networker",
+    "thick_skin"
+   ],
+   "baggage": [
+    "padded_cv"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "agriculture"
+    },
+    {
+     "id": "file",
+     "file": "regional_development"
+    }
+   ],
+   "ambitions": [
+    "bring_home",
+    "premier"
+   ],
+   "gmNote": "Edmundston lawyer; the first woman to chair the local chamber of commerce. Her résumé claims a master's degree she never finished.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "country_lawyer"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 39,
+   "budget": 40
+  }
+ },
+ {
+  "id": "lib_toronto_organizer",
+  "party": "LIB",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 6,
+  "title": "Toronto immigrant-community organizer",
+  "pitch": "A Davenport community organizer who built the Grit machine one church basement and soccer club at a time.",
+  "hook": "Every family in the riding has a cousin with an immigration case. Every one of them has your home number.",
+  "difficulty": "Standard",
+  "lookPreset": "organizer",
+  "choices": {
+   "startMode": "backbench",
+   "party": "LIB",
+   "ridingId": "ON-010",
+   "name": "Tony Medeiros",
+   "gender": "m",
+   "age": 35,
+   "family": "married",
+   "priorService": "first",
+   "hometown": "Toronto",
+   "religion": "Catholic",
+   "attrs": {
+    "oratory": 5,
+    "media": 4,
+    "retail": 7,
+    "organization": 6,
+    "policy": 4,
+    "backroom": 6,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 3,
+    "fr": 1
+   },
+   "native": "en",
+   "background": [
+    "activist"
+   ],
+   "traits": [
+    "networker",
+    "workhorse",
+    "loose_lips"
+   ],
+   "baggage": [
+    "radical_record"
+   ],
+   "skills": [
+    {
+     "id": "campaign_mgmt"
+    },
+    {
+     "id": "direct_mail"
+    }
+   ],
+   "ambitions": [
+    "kingmaker",
+    "serve_25"
+   ],
+   "gmNote": "Portuguese-Canadian community organizer in west-end Toronto; ran a legal clinic for new arrivals. Signed a Waffle-era student manifesto in 1970.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "organizer"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 37,
+   "budget": 40
+  }
+ },
+ {
+  "id": "ndp_steelworker_soo",
+  "party": "NDP",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 7,
+  "title": "Steelworker Dipper (Sault Ste. Marie)",
+  "pitch": "A Algoma steelworker and union steward who knows the price of a ton of steel and a week on strike.",
+  "hook": "The local wants a voice, the caucus wants a team player, and Algoma wants a tariff.",
+  "difficulty": "Hard",
+  "lookPreset": "steelworker",
+  "choices": {
+   "startMode": "backbench",
+   "party": "NDP",
+   "ridingId": "ON-066",
+   "name": "Stan Kowalchuk",
+   "gender": "m",
+   "age": 43,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Sault Ste. Marie",
+   "religion": "Ukrainian Catholic",
+   "attrs": {
+    "oratory": 6,
+    "media": 4,
+    "retail": 6,
+    "organization": 6,
+    "policy": 4,
+    "backroom": 5,
+    "stamina": 6
+   },
+   "lang": {
+    "en": 3,
+    "fr": 0
+   },
+   "native": "en",
+   "background": [
+    "union"
+   ],
+   "traits": [
+    "iron_constitution",
+    "humble_origins",
+    "thick_skin",
+    "abrasive"
+   ],
+   "baggage": [
+    "bankruptcy"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "labour"
+    },
+    {
+     "id": "negotiation"
+    }
+   ],
+   "ambitions": [
+    "pass_bill",
+    "serve_25"
+   ],
+   "gmNote": "Steelworkers union steward at the Algoma mill; went personally bankrupt during the 1975 strike. Blunt, loyal to the local.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "steelworker"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 27,
+   "budget": 40
+  }
+ },
+ {
+  "id": "ndp_coop_farmer",
+  "party": "NDP",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 8,
+  "title": "Saskatchewan co-op farmer (Yorkton–Melville)",
+  "pitch": "A wheat-and-cattle farmer, Wheat Pool delegate and co-op board member who can talk the Crow Rate till the cows come home.",
+  "hook": "The Crow is sacred, the rail line is threatened, and the elevator in town might close.",
+  "difficulty": "Hard",
+  "lookPreset": "farmer",
+  "choices": {
+   "startMode": "backbench",
+   "party": "NDP",
+   "ridingId": "SK-014",
+   "name": "Marlene Hrycenko",
+   "gender": "f",
+   "age": 49,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Canora",
+   "religion": "Ukrainian Orthodox",
+   "attrs": {
+    "oratory": 5,
+    "media": 4,
+    "retail": 6,
+    "organization": 6,
+    "policy": 5,
+    "backroom": 4,
+    "stamina": 6
+   },
+   "lang": {
+    "en": 3,
+    "fr": 0
+   },
+   "native": "en",
+   "background": [
+    "farmer"
+   ],
+   "traits": [
+    "local_legend",
+    "workhorse",
+    "stubborn"
+   ],
+   "baggage": [
+    "lightweight"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "agriculture"
+    },
+    {
+     "id": "file",
+     "file": "transport"
+    }
+   ],
+   "ambitions": [
+    "build_party",
+    "pass_bill"
+   ],
+   "gmNote": "Grain and cattle farmer near Canora; Wheat Pool delegate; co-op board. Ottawa columnists think she is a pleasant farm wife with nothing to say.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "farmer"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 29,
+   "budget": 40
+  }
+ },
+ {
+  "id": "ndp_island_teacher",
+  "party": "NDP",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 9,
+  "title": "Vancouver Island teacher (Nanaimo–Alberni)",
+  "pitch": "A high-school English teacher and BCTF activist with a mill town, a fishing fleet and a ferry schedule to answer for.",
+  "hook": "The forestry layoffs are coming and the federal fisheries officer is not answering your calls.",
+  "difficulty": "Hard",
+  "lookPreset": "schoolteacher",
+  "choices": {
+   "startMode": "backbench",
+   "party": "NDP",
+   "ridingId": "BC-013",
+   "name": "Dennis Arsenault",
+   "gender": "m",
+   "age": 37,
+   "family": "single",
+   "priorService": "first",
+   "hometown": "Port Alberni",
+   "religion": null,
+   "attrs": {
+    "oratory": 6,
+    "media": 5,
+    "retail": 5,
+    "organization": 5,
+    "policy": 6,
+    "backroom": 4,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 3,
+    "fr": 2
+   },
+   "native": "en",
+   "background": [
+    "teacher"
+   ],
+   "traits": [
+    "silver_tongue",
+    "maverick",
+    "short_fuse"
+   ],
+   "baggage": [
+    "radical_record"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "environment"
+    },
+    {
+     "id": "debating"
+    }
+   ],
+   "ambitions": [
+    "leader",
+    "constitution"
+   ],
+   "gmNote": "English teacher in Port Alberni; organizer in the BC teachers' federation; was arrested at a 1971 Amchitka protest and released without charge.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "schoolteacher"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 26,
+   "budget": 40
+  }
+ },
+ {
+  "id": "sc_lotbiniere_creditiste",
+  "party": "SC",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 10,
+  "title": "Lotbinière Créditiste",
+  "pitch": "A rural Créditiste auctioneer from the south shore of the St. Lawrence, preaching social credit to a party of six.",
+  "hook": "Fabien Roy needs every vote. The PCs need yours more. Nobody needs the party to survive except you.",
+  "difficulty": "Very hard",
+  "lookPreset": "auctioneer",
+  "choices": {
+   "startMode": "backbench",
+   "party": "SC",
+   "ridingId": "QC-039",
+   "name": "Réal Bilodeau",
+   "gender": "m",
+   "age": 50,
+   "family": "married_children",
+   "priorService": "second",
+   "hometown": "Sainte-Croix",
+   "religion": "Catholic",
+   "attrs": {
+    "oratory": 7,
+    "media": 5,
+    "retail": 6,
+    "organization": 4,
+    "policy": 3,
+    "backroom": 5,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 1,
+    "fr": 3
+   },
+   "native": "fr",
+   "background": [
+    "small_business"
+   ],
+   "traits": [
+    "silver_tongue",
+    "local_legend",
+    "gaffe_prone"
+   ],
+   "baggage": [
+    "failed_business"
+   ],
+   "skills": [
+    {
+     "id": "negotiation"
+    }
+   ],
+   "ambitions": [
+    "socred_national",
+    "kingmaker"
+   ],
+   "gmNote": "Livestock auctioneer and former mayor's right hand; a fiery Créditiste stump speaker. His farm-equipment dealership went under in 1972.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "auctioneer"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 27,
+   "budget": 40
+  }
+ },
+ {
+  "id": "sc_abitibi_caisse",
+  "party": "SC",
+  "enabled": false,
+  "arrives": "M1b",
+  "order": 11,
+  "title": "Abitibi caisse manager",
+  "pitch": "A caisse populaire manager from mining country who thinks Ottawa forgot the North and Quebec City forgot the miners.",
+  "hook": "The mine is cutting a shift and the caisse holds half the town's mortgages.",
+  "difficulty": "Very hard",
+  "lookPreset": "notaire",
+  "choices": {
+   "startMode": "backbench",
+   "party": "SC",
+   "ridingId": "QC-001",
+   "name": "Lucie Gagnon-Rioux",
+   "gender": "f",
+   "age": 39,
+   "family": "married",
+   "priorService": "first",
+   "hometown": "Rouyn",
+   "religion": "Catholic",
+   "attrs": {
+    "oratory": 5,
+    "media": 5,
+    "retail": 5,
+    "organization": 6,
+    "policy": 5,
+    "backroom": 5,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 1,
+    "fr": 3
+   },
+   "native": "fr",
+   "background": [
+    "notaire"
+   ],
+   "traits": [
+    "steady_hand",
+    "unflappable",
+    "homebody"
+   ],
+   "baggage": [
+    "nepotism"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "regional_development"
+    },
+    {
+     "id": "polling"
+    }
+   ],
+   "ambitions": [
+    "socred_national",
+    "premier"
+   ],
+   "gmNote": "Manages a caisse populaire in Rouyn; hired her brother as the riding office driver. Practical, numerate, unimpressed by Ottawa.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "notaire"
+  },
+  "source": "DESIGN §3 archetype table; fictional",
+  "bp": {
+   "spent": 25,
+   "budget": 40
+  }
+ },
+ {
+  "id": "sc_alberta_activist",
+  "party": "SC",
+  "enabled": false,
+  "arrives": "M2",
+  "order": 12,
+  "title": "Alberta Socred activist (outsider)",
+  "pitch": "A Red Deer radio-shop owner who wants to make Social Credit a national force again, starting from no seat at all.",
+  "hook": "The provincial cousins remember Aberhart. The federal party has six MPs, all in Quebec. You have a microphone.",
+  "difficulty": "Very hard",
+  "lookPreset": "prairie_populist",
+  "choices": {
+   "startMode": "activist",
+   "party": "SC",
+   "ridingId": "AB-018",
+   "name": "Duane Ostrander",
+   "gender": "m",
+   "age": 33,
+   "family": "married",
+   "priorService": "first",
+   "hometown": "Red Deer",
+   "religion": "Baptist",
+   "attrs": {
+    "oratory": 6,
+    "media": 6,
+    "retail": 6,
+    "organization": 6,
+    "policy": 4,
+    "backroom": 5,
+    "stamina": 6
+   },
+   "lang": {
+    "en": 3,
+    "fr": 1
+   },
+   "native": "en",
+   "background": [
+    "small_business",
+    "journalist"
+   ],
+   "traits": [
+    "silver_tongue",
+    "maverick",
+    "telegenic",
+    "vain"
+   ],
+   "baggage": [
+    "lightweight"
+   ],
+   "skills": [
+    {
+     "id": "direct_mail"
+    },
+    {
+     "id": "campaign_mgmt"
+    }
+   ],
+   "ambitions": [
+    "socred_national",
+    "build_party"
+   ],
+   "gmNote": "Runs a radio and television repair shop in Red Deer and a Sunday-night call-in show on the local station. Owner answer: the Albertan who joins SoCred and makes it a national force (DESIGN §7.6).",
+   "bio": "",
+   "look": null,
+   "lookPreset": "prairie_populist"
+  },
+  "source": "DESIGN §3 and §7.6; fictional",
+  "bp": {
+   "spent": 36,
+   "budget": 46
+  }
+ }
+]

@@ -1,0 +1,422 @@
+[
+ {
+  "id": "ms_first_doc",
+  "title": "First Draft",
+  "text": "Your first piece of writing was judged.",
+  "icon": "typewriter",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_first_release",
+  "title": "Hot Off the Press",
+  "text": "Your first press release went out on the wire.",
+  "icon": "newspaper",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged",
+   "kind": "press_release"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_maiden_speech",
+  "title": "Maiden Speech",
+  "text": "You rose in the House for the first time.",
+  "icon": "mace",
+  "tier": "silver",
+  "test": {
+   "id": "maiden_speech"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_maiden_question",
+  "title": "First Question",
+  "text": "Your first question in Question Period.",
+  "icon": "microphone",
+  "tier": "bronze",
+  "test": {
+   "id": "maiden_question"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_so43",
+  "title": "Unanimous Consent?",
+  "text": "You moved your first S.O. 43 motion. It was refused, as they all are.",
+  "icon": "scroll",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged",
+   "kind": "so43"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_caucus_speech",
+  "title": "Wednesday Morning",
+  "text": "You spoke in national caucus.",
+  "icon": "coffee",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged",
+   "kind": "caucus_speech"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_caucus_paper",
+  "title": "Into the Minutes",
+  "text": "A written submission to caucus.",
+  "icon": "quill",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged",
+   "kind": "caucus_submission"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_pitch",
+  "title": "The Ask",
+  "text": "Your first pitch letter for the riding.",
+  "icon": "bridge",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged",
+   "kind": "pitch_letter"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_town_hall",
+  "title": "Town Hall",
+  "text": "You faced the riding in a church basement.",
+  "icon": "church",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged",
+   "kind": "town_hall"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_first_ink",
+  "title": "First Ink",
+  "text": "A paper picked up your words.",
+  "icon": "newspaper",
+  "tier": "bronze",
+  "test": {
+   "id": "pickup"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_wire",
+  "title": "On the Wire",
+  "text": "The national wire carried your story.",
+  "icon": "typewriter",
+  "tier": "silver",
+  "test": {
+   "id": "pickup",
+   "channel": "wire"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_national",
+  "title": "Coast to Coast",
+  "text": "A national outlet carried your story.",
+  "icon": "maple_leaf",
+  "tier": "gold",
+  "test": {
+   "id": "pickup",
+   "channel": "national"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_front_page",
+  "title": "Front Page",
+  "text": "Your story led a front page.",
+  "icon": "newspaper",
+  "tier": "silver",
+  "test": {
+   "id": "front_page"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_success",
+  "title": "Well Said",
+  "text": "A piece of writing rated a Success.",
+  "icon": "quill",
+  "tier": "bronze",
+  "test": {
+   "id": "band_at_least",
+   "band": "success"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_triumph",
+  "title": "Triumph",
+  "text": "A piece of writing rated a Triumph.",
+  "icon": "quill",
+  "tier": "gold",
+  "test": {
+   "id": "band_at_least",
+   "band": "triumph"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_clip",
+  "title": "Clip-Worthy",
+  "text": "Your exchange made The Nightly.",
+  "icon": "camera",
+  "tier": "silver",
+  "test": {
+   "id": "clip_worthy"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_casework_10",
+  "title": "The Caseworker",
+  "text": "Ten constituents' files closed.",
+  "icon": "scroll",
+  "tier": "bronze",
+  "test": {
+   "id": "casework_cleared",
+   "n": 10
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_casework",
+  "title": "Casework Clear",
+  "text": "Fifty constituents' files closed.",
+  "icon": "scroll",
+  "tier": "silver",
+  "test": {
+   "id": "casework_cleared",
+   "n": 50
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_kept_word",
+  "title": "Kept My Word",
+  "text": "Three promises kept on time.",
+  "icon": "handshake",
+  "tier": "bronze",
+  "test": {
+   "id": "promises_kept",
+   "n": 3
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_kept_word_5",
+  "title": "A Man of His Word",
+  "text": "Five promises kept. (Or a woman of hers.)",
+  "icon": "handshake",
+  "tier": "silver",
+  "test": {
+   "id": "promises_kept",
+   "n": 5
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_whisperer",
+  "title": "Back-Bench Whisperer",
+  "text": "Someone on the Hill counts you an Ally.",
+  "icon": "telephone",
+  "tier": "silver",
+  "test": {
+   "id": "regard_label",
+   "label": "Ally"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_scrum",
+  "title": "Survived the Scrum",
+  "text": "Three questions in the foyer and no gaffe.",
+  "icon": "microphone",
+  "tier": "bronze",
+  "test": {
+   "id": "scrum_survived"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_order",
+  "title": "Order!",
+  "text": "The Speaker had a word with you.",
+  "icon": "gavel",
+  "tier": "bronze",
+  "test": {
+   "id": "speaker_intervention"
+  },
+  "hidden": true
+ },
+ {
+  "id": "ms_iron_bottom",
+  "title": "Iron Bottom",
+  "text": "Present for every recorded division this session.",
+  "icon": "ballot_box",
+  "tier": "silver",
+  "test": {
+   "id": "votes_attended_all",
+   "n": 1
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_bilingual",
+  "title": "Bilingual Débutant",
+  "text": "A judged document in French.",
+  "icon": "maple_leaf",
+  "tier": "silver",
+  "test": {
+   "id": "french_doc"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_objectives",
+  "title": "Objectives Met",
+  "text": "A full quarter's objectives from a patron.",
+  "icon": "key",
+  "tier": "silver",
+  "test": {
+   "id": "objective_set_done"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_post",
+  "title": "A Rung Up",
+  "text": "You won your first post.",
+  "icon": "rosette",
+  "tier": "gold",
+  "test": {
+   "id": "post_won",
+   "tier": 0.5
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_summer",
+  "title": "Summer Recess",
+  "text": "You made it to the end of the summer.",
+  "icon": "lamp",
+  "tier": "bronze",
+  "test": {
+   "id": "week_reached",
+   "n": 13
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_throne",
+  "title": "The Throne Speech",
+  "text": "You were in the Senate chamber for the Speech from the Throne.",
+  "icon": "mace",
+  "tier": "bronze",
+  "test": {
+   "id": "week_reached",
+   "n": 19
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_december",
+  "title": "The Thirteenth",
+  "text": "You were there on 13 December 1979.",
+  "icon": "ballot_box",
+  "tier": "gold",
+  "test": {
+   "id": "week_reached",
+   "n": 28
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_arc_done",
+  "title": "Ribbon Cutter",
+  "text": "A project for the riding, delivered.",
+  "icon": "bridge",
+  "tier": "gold",
+  "test": {
+   "id": "arc_done"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_deal",
+  "title": "Done Deal",
+  "text": "You struck your first deal.",
+  "icon": "handshake",
+  "tier": "bronze",
+  "test": {
+   "id": "deal_struck"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_rolodex",
+  "title": "The Rolodex",
+  "text": "Ten conversations on the go.",
+  "icon": "telephone",
+  "tier": "bronze",
+  "test": {
+   "id": "thread_count",
+   "n": 10
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_rolodex_25",
+  "title": "Everybody's Number",
+  "text": "Twenty-five conversations.",
+  "icon": "telephone",
+  "tier": "silver",
+  "test": {
+   "id": "thread_count",
+   "n": 25
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_wharf",
+  "title": "Down at the Wharf",
+  "text": "A harbour or wharf project for the riding.",
+  "icon": "wharf",
+  "tier": "silver",
+  "test": {
+   "id": "arc_done"
+  },
+  "hidden": true
+ },
+ {
+  "id": "ms_late_night",
+  "title": "Night Sitting",
+  "text": "Ten Triumph-or-Success documents. The cleaners know your name.",
+  "icon": "lamp",
+  "tier": "gold",
+  "test": {
+   "id": "band_at_least",
+   "band": "success",
+   "n": 10
+  },
+  "hidden": true
+ }
+]

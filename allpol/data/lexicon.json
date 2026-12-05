@@ -1,0 +1,274 @@
+{
+ "conf": "design (DESIGN §12.5); dates are firm where given",
+ "anachronisms": [
+  {
+   "term": "email",
+   "suggest": "a telex or a letter"
+  },
+  {
+   "term": "e-mail",
+   "suggest": "a telex or a letter"
+  },
+  {
+   "term": "internet",
+   "suggest": "the wire"
+  },
+  {
+   "term": "online",
+   "suggest": "on the wire"
+  },
+  {
+   "term": "cell phone",
+   "suggest": "a phone"
+  },
+  {
+   "term": "cellphone",
+   "suggest": "a phone"
+  },
+  {
+   "term": "mobile phone",
+   "suggest": "a car phone, if you are rich"
+  },
+  {
+   "term": "website",
+   "suggest": "a pamphlet"
+  },
+  {
+   "term": "social media",
+   "suggest": "the papers"
+  },
+  {
+   "term": "tweet",
+   "suggest": "a press release"
+  },
+  {
+   "term": "texted",
+   "suggest": "phoned"
+  },
+  {
+   "term": "fax",
+   "until": "1985-01-01",
+   "suggest": "a telex"
+  },
+  {
+   "term": "optics",
+   "suggest": "how it looks"
+  },
+  {
+   "term": "comms team",
+   "suggest": "the press office"
+  },
+  {
+   "term": "spin doctor",
+   "until": "1984-01-01",
+   "suggest": "a flack"
+  },
+  {
+   "term": "messaging",
+   "suggest": "the line"
+  },
+  {
+   "term": "stakeholders",
+   "suggest": "the people involved"
+  },
+  {
+   "term": "aggregate",
+   "suggest": "Gallup"
+  },
+  {
+   "term": "the Charter",
+   "until": "1982-04-17",
+   "suggest": "a charter of rights"
+  },
+  {
+   "term": "Canada Day",
+   "until": "1982-10-27",
+   "suggest": "Dominion Day"
+  },
+  {
+   "term": "GST",
+   "until": "1991-01-01",
+   "suggest": "the manufacturers' sales tax"
+  },
+  {
+   "term": "NAFTA",
+   "until": "1994-01-01",
+   "suggest": "the Auto Pact"
+  },
+  {
+   "term": "free trade agreement",
+   "until": "1988-01-02",
+   "suggest": "sectoral free trade"
+  },
+  {
+   "term": "Nunavut",
+   "until": "1999-04-01",
+   "suggest": "the Northwest Territories"
+  },
+  {
+   "term": "Reform Party",
+   "until": "1987-11-01",
+   "suggest": "Western Canada Concept"
+  },
+  {
+   "term": "Bloc Québécois",
+   "until": "1991-06-15",
+   "suggest": "the Créditistes"
+  },
+  {
+   "term": "CPC",
+   "suggest": "the Tories"
+  },
+  {
+   "term": "Conservative Party of Canada",
+   "until": "2003-12-08",
+   "suggest": "the Progressive Conservatives"
+  },
+  {
+   "term": "National Energy Program",
+   "until": "1980-10-28",
+   "suggest": "a made-in-Canada oil price"
+  },
+  {
+   "term": "NEP",
+   "until": "1980-10-28",
+   "suggest": "energy pricing"
+  },
+  {
+   "term": "Meech Lake",
+   "until": "1987-04-30",
+   "suggest": "constitutional talks"
+  },
+  {
+   "term": "Constitution Act, 1982",
+   "until": "1982-04-17",
+   "suggest": "the BNA Act"
+  },
+  {
+   "term": "Toronto Blue Jays win",
+   "until": "1992-10-24",
+   "suggest": "the Blue Jays lose again"
+  },
+  {
+   "term": "loonie",
+   "until": "1987-06-30",
+   "suggest": "the dollar bill"
+  },
+  {
+   "term": "VCR",
+   "until": "1980-01-01",
+   "suggest": "the television",
+   "soft": true
+  },
+  {
+   "term": "personal computer",
+   "until": "1981-08-12",
+   "suggest": "a typewriter",
+   "soft": true
+  }
+ ],
+ "periodWords": [
+  "telex",
+  "the wire",
+  "Gallup",
+  "pink slip",
+  "long distance",
+  "Dominion Day",
+  "gallon",
+  "Grits",
+  "Tories",
+  "Dippers",
+  "Créditistes",
+  "the Hill shuttle bus",
+  "the Château",
+  "the Parliamentary Restaurant",
+  "the Rideau Club",
+  "the Press Gallery",
+  "Centre Block",
+  "the Order Paper",
+  "Hansard",
+  "the Speaker",
+  "S.O. 43",
+  "Ms. (rare)",
+  "dictaphone",
+  "carbon copy",
+  "Gestetner"
+ ],
+ "misconductTerms": [
+  "affair",
+  "mistress",
+  "adultery",
+  "bribe",
+  "bribed",
+  "kickback",
+  "embezzle",
+  "embezzled",
+  "fraud",
+  "crooked",
+  "arrested",
+  "charged with",
+  "indicted",
+  "convicted",
+  "drunk",
+  "drunken",
+  "alcoholic",
+  "addict",
+  "addiction",
+  "cocaine",
+  "heroin",
+  "illness",
+  "cancer",
+  "dementia",
+  "senile",
+  "breakdown",
+  "abuse",
+  "abused",
+  "beat his wife",
+  "divorce",
+  "pregnant",
+  "lover",
+  "blackmail",
+  "blackmailed",
+  "paid off",
+  "on the take",
+  "under investigation",
+  "RCMP probe",
+  "secret account",
+  "Swiss account",
+  "love child",
+  "harassment",
+  "assault"
+ ],
+ "partyLines": {
+  "PC": {
+   "energy": "Move Canadian oil toward the world price at a measured pace; more for producing provinces; conservation through price; Petro-Canada to be scaled back and partly privatized.",
+   "budget": "Short-term pain for long-term gain: bring the deficit down; an 18-cent-a-gallon excise on gasoline offset by an energy tax credit for lower-income families.",
+   "embassy": "The government reviewed the Jerusalem embassy question carefully (the Stanfield mission) and will not move the embassy.",
+   "petro_can": "Return most of Petro-Canada to private hands, keeping a public role in frontier exploration, with shares for Canadians.",
+   "mortgage_deductibility": "Make mortgage interest and property tax partly deductible, phased in, to help families own homes.",
+   "boat_people": "Canada will take thousands of Indochinese refugees, matching each privately sponsored refugee with a government-assisted one.",
+   "referendum": "A renewed federalism: a community of communities. Quebec's place is in Canada.",
+   "freedom_of_information": "Open government: a freedom of information act.",
+   "default": "Prudent management, a smaller federal government, co-operation with the provinces."
+  },
+  "LIB": {
+   "energy": "A made-in-Canada price below the world price; Petro-Canada stays public and grows; Ottawa takes its share.",
+   "budget": "The Tory budget hits ordinary families: 18 cents a gallon is a tax on driving to work.",
+   "embassy": "The embassy fiasco showed a government not ready to govern.",
+   "petro_can": "Petro-Canada belongs to Canadians. Keep it.",
+   "referendum": "A strong federal government and a new constitution with a charter of rights.",
+   "default": "A strong central government that speaks for all Canadians."
+  },
+  "NDP": {
+   "energy": "Public ownership and a made-in-Canada price; no windfall for the oil companies.",
+   "budget": "A budget for the oil companies, paid for at the pumps by working people.",
+   "petro_can": "Expand Petro-Canada; never sell it.",
+   "unemployment": "Full employment first: interest rates are throwing people out of work.",
+   "default": "Ordinary Canadians first: jobs, pensions, medicare."
+  },
+  "SC": {
+   "budget": "The excise falls hardest on rural Quebec; cut it or we will not vote for it.",
+   "default": "Party status for Social Credit and a fair deal for rural Quebec."
+  }
+ }
+}

@@ -1,0 +1,1283 @@
+[
+ {
+  "conf": "template",
+  "id": "card_immigration_case",
+  "kind": "constituency",
+  "weight": 3,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "A deportation order",
+  "text": "A family from the Azores who overstayed a visitor visa face a removal order in three weeks. Their parish priest is in your waiting room.",
+  "choices": [
+   {
+    "id": "permit",
+    "label": "Ask the minister's office for a permit (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2,
+     "caseQueue": -1,
+     "groups": {
+      "ethnic": 1,
+      "churches": 1
+     }
+    },
+    "opens": {
+     "thread": "role:minister_immigration"
+    }
+   },
+   {
+    "id": "letter",
+    "label": "Write a letter and hope (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "caseQueue": -1
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Pass it to the constituency office",
+    "hours": 0,
+    "effects": {
+     "caseQueue": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_pension_cheque",
+  "kind": "constituency",
+  "weight": 3,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "The missing cheque",
+  "text": "A widow's Old Age Security cheque has not come for three months. Her son says the department lost her file twice.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Call the regional office yourself (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "caseQueue": -1,
+     "groups": {
+      "seniors": 1
+     }
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Leave it with the office",
+    "hours": 0,
+    "effects": {
+     "caseQueue": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_uic_claim",
+  "kind": "constituency",
+  "weight": 3,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "An unemployment insurance claim",
+  "text": "A laid-off millwright has waited nine weeks for his UIC claim. The mortgage is due on the first.",
+  "choices": [
+   {
+    "id": "push",
+    "label": "Push the Commission (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 2,
+     "caseQueue": -1,
+     "groups": {
+      "labour": 1
+     }
+    }
+   },
+   {
+    "id": "form",
+    "label": "Send the form letter",
+    "hours": 0,
+    "effects": {
+     "local": 0,
+     "caseQueue": 0
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_passport_rush",
+  "kind": "constituency",
+  "weight": 2,
+  "eligibility": {},
+  "urgent": true,
+  "expiresAfter": 1,
+  "title": "A passport by Friday",
+  "text": "A constituent's mother is dying in Glasgow and the passport office says six weeks.",
+  "choices": [
+   {
+    "id": "walk",
+    "label": "Have your Ottawa office walk it through (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 2,
+     "caseQueue": -1
+    }
+   },
+   {
+    "id": "sorry",
+    "label": "Explain that rules are rules",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_veterans_pension",
+  "kind": "constituency",
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "A veteran's appeal",
+  "text": "A Dieppe veteran's disability pension appeal has been stuck at the Pension Review Board since 1977.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Take it up with the Board (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 2,
+     "caseQueue": -1,
+     "groups": {
+      "veterans": 2
+     }
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Pass it to the Legion service officer",
+    "hours": 0,
+    "effects": {
+     "groups": {
+      "veterans": -1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_farm_credit",
+  "kind": "constituency",
+  "weight": 2,
+  "eligibility": {
+   "settings": [
+    "rural"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "A Farm Credit loan",
+  "text": "A young couple bought the home quarter at 1977 prices and the Farm Credit Corporation will not reschedule.",
+  "choices": [
+   {
+    "id": "meet",
+    "label": "Meet the FCC manager with them (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2,
+     "caseQueue": -1,
+     "groups": {
+      "farm": 2
+     }
+    }
+   },
+   {
+    "id": "letter",
+    "label": "Write a letter (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "caseQueue": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_wharf_repair",
+  "kind": "constituency",
+  "weight": 2,
+  "eligibility": {
+   "settings": [
+    "rural"
+   ],
+   "regions": [
+    "Atlantic",
+    "BC",
+    "Quebec"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 6,
+  "title": "The wharf is falling in",
+  "text": "The harbour authority sends a photograph of the government wharf with a lobster boat tied to what is left of it.",
+  "choices": [
+   {
+    "id": "pitch",
+    "label": "Start a pitch for repairs (opens the harbour project)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "fisheries": 1
+     }
+    },
+    "opens": {
+     "arc": "A7"
+    }
+   },
+   {
+    "id": "note",
+    "label": "Note it for later",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_post_office",
+  "kind": "constituency",
+  "weight": 2,
+  "eligibility": {
+   "settings": [
+    "rural",
+    "suburban"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Save the post office",
+  "text": "Canada Post plans to close the post office in a village of 400. The petition has 380 names.",
+  "choices": [
+   {
+    "id": "fight",
+    "label": "Present the petition in the House (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 3,
+     "whip": -1
+    },
+    "needs": {
+     "sitting": true
+    }
+   },
+   {
+    "id": "write",
+    "label": "Write to the Postmaster General (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_student_loan",
+  "kind": "constituency",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "A student loan mix-up",
+  "text": "A first-year nursing student's Canada Student Loan was sent to the wrong college.",
+  "choices": [
+   {
+    "id": "fix",
+    "label": "Make two calls (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "caseQueue": -1,
+     "groups": {
+      "education": 1
+     }
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Pass it on",
+    "hours": 0,
+    "effects": {
+     "caseQueue": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_customs_seizure",
+  "kind": "constituency",
+  "weight": 1,
+  "eligibility": {
+   "regions": [
+    "Ontario",
+    "Quebec",
+    "Atlantic",
+    "BC",
+    "Prairies"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Customs held the truck",
+  "text": "A local trucker's load of American seed potatoes has been sitting at the border for four days.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Call the Collector of Customs (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "business": 1
+     }
+    }
+   },
+   {
+    "id": "none",
+    "label": "Not your business",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_band_council",
+  "kind": "constituency",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 6,
+  "title": "A letter from the band council",
+  "text": "The chief and council of a reserve in or near your riding ask for a meeting about a housing allocation the department cut. They want you to listen first.",
+  "choices": [
+   {
+    "id": "meet",
+    "label": "Go and listen (4 h)",
+    "hours": 4,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "community": 1
+     }
+    },
+    "note": "Handled with respect: no speech resolves it (DESIGN §12.4 rule 5)."
+   },
+   {
+    "id": "staff",
+    "label": "Send your constituency assistant",
+    "hours": 1,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_flood_claim",
+  "kind": "constituency",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "06",
+    "07"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Spring flood claims",
+  "text": "Twelve families from the spring high water say the disaster-assistance money has not come.",
+  "choices": [
+   {
+    "id": "push",
+    "label": "Push the province and Ottawa together (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2,
+     "caseQueue": -2
+    }
+   },
+   {
+    "id": "wait",
+    "label": "Wait for the province",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_committee_opening",
+  "kind": "committee",
+  "weight": 2,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "A committee seat",
+  "text": "A seat opens on the Transport committee. The whip is taking names until Thursday.",
+  "choices": [
+   {
+    "id": "ask",
+    "label": "Ask the whip (1 h)",
+    "hours": 1,
+    "effects": {
+     "whip": 1
+    },
+    "opens": {
+     "thread": "role:deputy_whip"
+    }
+   },
+   {
+    "id": "skip",
+    "label": "Not now",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_special_committee",
+  "kind": "committee",
+  "weight": 1,
+  "eligibility": {
+   "sitting": true,
+   "weeks": [
+    19,
+    27
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A special committee",
+  "text": "The House is striking a special committee on a matter close to your file. Two government backbench seats are open.",
+  "choices": [
+   {
+    "id": "volunteer",
+    "label": "Volunteer and send a note to the House leader (2 h)",
+    "hours": 2,
+    "effects": {
+     "whip": 1,
+     "caucus": 1
+    },
+    "opens": {
+     "post": "special_committee_seat"
+    }
+   },
+   {
+    "id": "skip",
+    "label": "Too busy",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_estimates_homework",
+  "kind": "committee",
+  "weight": 1,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Estimates homework",
+  "text": "The committee chair needs someone to read the department's Main Estimates and find three good questions.",
+  "choices": [
+   {
+    "id": "do",
+    "label": "Do the reading (5 h)",
+    "hours": 5,
+    "effects": {
+     "caucus": 1,
+     "whip": 1
+    },
+    "fileMastery": 3
+   },
+   {
+    "id": "pass",
+    "label": "Let someone else",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_caucus_committee",
+  "kind": "committee",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "The caucus committee needs a secretary",
+  "text": "The caucus committee on your file needs someone to keep the minutes and draft its submissions.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Take the minutes (2 h a week for a month)",
+    "hours": 2,
+    "effects": {
+     "caucus": 2
+    },
+    "opens": {
+     "post": "caucus_committee_secretary"
+    }
+   },
+   {
+    "id": "skip",
+    "label": "No thanks",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_reporter_tip",
+  "kind": "tip",
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 2,
+  "title": "A reporter calls",
+  "text": "A Gallery reporter says a story about your region is coming on Thursday and wants a comment before deadline.",
+  "choices": [
+   {
+    "id": "comment",
+    "label": "Give a comment (1 h)",
+    "hours": 1,
+    "effects": {
+     "press": 1
+    },
+    "opens": {
+     "thread": "role:gallery_reporter"
+    }
+   },
+   {
+    "id": "decline",
+    "label": "No comment",
+    "hours": 0,
+    "effects": {
+     "press": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_leaked_memo",
+  "kind": "tip",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 2,
+  "title": "A brown envelope",
+  "text": "An unsigned envelope arrives: a departmental memo saying a regional office in your province will be \"rationalized\". It looks genuine.",
+  "choices": [
+   {
+    "id": "whip",
+    "label": "Take it to your deputy whip (1 h)",
+    "hours": 1,
+    "effects": {
+     "whip": 2
+    },
+    "opens": {
+     "thread": "role:deputy_whip"
+    }
+   },
+   {
+    "id": "reporter",
+    "label": "Give it to a reporter",
+    "hours": 0,
+    "effects": {
+     "press": 2,
+     "whip": -4,
+     "caucus": -2,
+     "rumour": 1
+    }
+   },
+   {
+    "id": "drawer",
+    "label": "Put it in a drawer",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_editor_lunch",
+  "kind": "tip",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Lunch with the editor",
+  "text": "The editor of your riding weekly offers lunch at the Legion and \"an interview, if you have anything to say\".",
+  "choices": [
+   {
+    "id": "lunch",
+    "label": "Go (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "press": 1
+    },
+    "opens": {
+     "thread": "role:local_editor"
+    }
+   },
+   {
+    "id": "later",
+    "label": "Another week",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_open_line",
+  "kind": "tip",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 2,
+  "title": "Open Line wants you",
+  "text": "The riding AM station's Open Line host wants you on Friday morning. The lines will be full.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go on the air (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 2,
+     "press": 1,
+     "stress": 1
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Send a statement instead",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_tv_panel",
+  "kind": "tip",
+  "weight": 1,
+  "eligibility": {
+   "minProfile": 20
+  },
+  "urgent": false,
+  "expiresAfter": 2,
+  "title": "A television panel",
+  "text": "TransCanada Television's Sunday panel needs a government backbencher to sit across from a Liberal and a Dipper.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Do the panel (3 h)",
+    "hours": 3,
+    "effects": {
+     "profile": 2,
+     "press": 1,
+     "stress": 2
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Not this week",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_legion_dinner",
+  "kind": "invitation",
+  "weight": 2,
+  "eligibility": {
+   "months": [
+    "10",
+    "11"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Remembrance dinner",
+  "text": "The Legion branch invites you to speak at its Remembrance dinner. They mean the full speech.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go and speak (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2,
+     "groups": {
+      "veterans": 1
+     }
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Send regrets",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_fall_fair",
+  "kind": "invitation",
+  "weight": 2,
+  "eligibility": {
+   "months": [
+    "08",
+    "09",
+    "10"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Judge the pies",
+  "text": "The fall fair board wants you to judge the pie contest. Last year's judge lost a seat over the rhubarb.",
+  "choices": [
+   {
+    "id": "judge",
+    "label": "Judge the pies (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Send regrets",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_rotary_lunch",
+  "kind": "invitation",
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Rotary wants a speaker",
+  "text": "The Rotary Club needs a speaker for Thursday lunch: \"Ottawa, the minority and you\".",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Speak (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "business": 1
+     }
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Regrets",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_dominion_day",
+  "kind": "invitation",
+  "weight": 2,
+  "eligibility": {
+   "weeks": [
+    3,
+    4
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 1,
+  "title": "Dominion Day in the park",
+  "text": "The town wants its MP on the bandstand on the first of July, with the mayor, the pipe band and the cake.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go (4 h)",
+    "hours": 4,
+    "effects": {
+     "local": 3,
+     "family": -1
+    }
+   },
+   {
+    "id": "ottawa",
+    "label": "Stay for the Hill ceremony",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_church_supper",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Church supper",
+  "text": "Three churches are holding fall suppers on the same Saturday. Each expects you.",
+  "choices": [
+   {
+    "id": "all",
+    "label": "Eat three suppers (5 h)",
+    "hours": 5,
+    "effects": {
+     "local": 3,
+     "groups": {
+      "churches": 1
+     },
+     "health": -1
+    }
+   },
+   {
+    "id": "one",
+    "label": "Go to one (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_school_visit",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "09",
+    "10",
+    "11"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "Grade 9 civics",
+  "text": "A Grade 9 teacher asks you to explain minority government to thirty fourteen-year-olds.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "education": 1
+     }
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Regrets",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_trip_abroad",
+  "kind": "invitation_abroad",
+  "weight": 1,
+  "eligibility": {
+   "sitting": false
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A parliamentary delegation",
+  "text": "A seat opens on a parliamentary friendship delegation to Western Europe in the summer recess. Ten days, all paid.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go (the riding notices)",
+    "hours": 20,
+    "effects": {
+     "profile": 1,
+     "caucus": 1,
+     "local": -2,
+     "family": -2
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Stay home",
+    "hours": 0,
+    "effects": {
+     "local": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_trip_washington",
+  "kind": "invitation_abroad",
+  "weight": 1,
+  "eligibility": {
+   "minProfile": 15
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Washington on acid rain",
+  "text": "An environmental coalition invites a government backbencher to testify informally to a congressional staff briefing on acid rain.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go (12 h)",
+    "hours": 12,
+    "effects": {
+     "profile": 2,
+     "press": 1,
+     "whip": -1
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Decline",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_colleague_shift",
+  "kind": "npc_ask",
+  "weight": 2,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 1,
+  "title": "Cover my duty?",
+  "text": "A caucus colleague asks you to cover his House duty Thursday night so he can make his daughter's recital.",
+  "choices": [
+   {
+    "id": "cover",
+    "label": "Cover it (3 h)",
+    "hours": 3,
+    "effects": {
+     "whip": 1,
+     "caucus": 1,
+     "favourOwedToPlayer": 1
+    }
+   },
+   {
+    "id": "refuse",
+    "label": "Can't do it",
+    "hours": 0,
+    "effects": {
+     "caucus": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_whip_pairing",
+  "kind": "npc_ask",
+  "weight": 2,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": true,
+  "expiresAfter": 1,
+  "title": "No pairs Thursday",
+  "text": "A pink slip from the whip's office: no pairs Thursday, every member in the chamber for the vote.",
+  "choices": [
+   {
+    "id": "stay",
+    "label": "Cancel the riding dinner and stay (4 h)",
+    "hours": 4,
+    "effects": {
+     "whip": 2,
+     "local": -1
+    }
+   },
+   {
+    "id": "go",
+    "label": "Fly home anyway",
+    "hours": 0,
+    "effects": {
+     "whip": -6,
+     "leader": -2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_president_fundraiser",
+  "kind": "npc_ask",
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "The president wants a dinner",
+  "text": "Your riding association president wants a fundraising dinner before Christmas and wants you to sell forty tickets yourself.",
+  "choices": [
+   {
+    "id": "sell",
+    "label": "Make the calls (4 h)",
+    "hours": 4,
+    "effects": {
+     "ridingFunds": 3000,
+     "regard": {
+      "role": "association_president",
+      "amount": 3
+     }
+    }
+   },
+   {
+    "id": "delegate",
+    "label": "Leave it to the executive",
+    "hours": 0,
+    "effects": {
+     "regard": {
+      "role": "association_president",
+      "amount": -2
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_minister_favour",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {
+   "party": "PC"
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Help on estimates",
+  "text": "Your regional minister's executive assistant asks whether you would carry some of the load on the department's estimates in committee.",
+  "choices": [
+   {
+    "id": "help",
+    "label": "Agree (3 h)",
+    "hours": 3,
+    "effects": {
+     "favourOwedToPlayer": 1,
+     "regard": {
+      "role": "regional_minister",
+      "amount": 3
+     }
+    }
+   },
+   {
+    "id": "busy",
+    "label": "Plead the riding",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_union_local",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "The union local",
+  "text": "The union local's president wants you at a plant-gate meeting about pensions. He voted NDP and says so.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go to the plant gate (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "labour": 2,
+      "business": -1
+     }
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Decline politely",
+    "hours": 0,
+    "effects": {
+     "groups": {
+      "labour": -1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_mayor_grant",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "The mayor has a list",
+  "text": "The mayor has a list of four federal grants the town is \"owed\" and wants to know which you will deliver.",
+  "choices": [
+   {
+    "id": "pick",
+    "label": "Pick one and start a pitch",
+    "hours": 2,
+    "effects": {
+     "regard": {
+      "role": "notable_reeve_or_mayor",
+      "amount": 3
+     }
+    },
+    "opens": {
+     "arc": "A7",
+     "pitchFamily": "A"
+    }
+   },
+   {
+    "id": "stall",
+    "label": "Promise to look into all four",
+    "hours": 0,
+    "effects": {
+     "regard": {
+      "role": "notable_reeve_or_mayor",
+      "amount": -1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_lobbyist_lunch",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Lunch at the Rideau Club",
+  "text": "A trade-association lobbyist invites you to lunch \"to brief you on the industry's view\". Strictly above board, he says, and it is.",
+  "choices": [
+   {
+    "id": "lunch",
+    "label": "Go to lunch (2 h)",
+    "hours": 2,
+    "effects": {
+     "fileMastery": 2,
+     "regard": {
+      "role": "lobbyist",
+      "amount": 2
+     }
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Decline",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "template",
+  "id": "card_rival_friendly",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "title": "A friendly offer",
+  "text": "The man who lost the nomination to you offers to \"help with the riding newsletter\". He has a key to the office already.",
+  "choices": [
+   {
+    "id": "accept",
+    "label": "Accept the help",
+    "hours": 0,
+    "effects": {
+     "regard": {
+      "role": "local_rival",
+      "amount": 3
+     }
+    },
+    "opens": {
+     "storyline": "storyline_local_rival"
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Thank him and decline",
+    "hours": 0,
+    "effects": {
+     "regard": {
+      "role": "local_rival",
+      "amount": -2
+     }
+    }
+   }
+  ]
+ }
+]
