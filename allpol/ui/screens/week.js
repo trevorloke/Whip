@@ -1,0 +1,119 @@
+// The week's wrap (Saturday's front page revealed, the ledger counted up, the commentariat, gossip, milestones),
+// fast-forward through a quiet recess, and the end of the slice (the December 1979 confidence vote: the government
+// falls or survives), with the scorecard.
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who } from '../core.js';
+import { meterLabel } from '../forum/actions.js';
+
+export function render({ sub, args }) {
+  if (sub === 'ff') return ffPage();
+  if (sub === 'end') return ending();
+  return wrap(+args[0] || st().week);
+}
+
+// ------------------------------------------------------------------------------------------------ the wrap
+function wrap(week) {
+  const s = st();
+  let w = null;
+  try { w = g().view(`wrap:${week}`); } catch { w = null; }
+  if (!w) return `<section class="ui-panel"><p>No wrap for that week.</p><a href="#office">My Office</a></section>`;
+  const current = s.phase === 'wrap' && week === s.week;
+  const d = g().view('desk');
+  const ledger = (w.ledger || []).map((l) => {
+    const delta = Math.round((l.after - l.before) * 10) / 10;
+    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b><span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>${delta >= 0 ? '+' : ''}${delta}</i></span></div>${art.meter(l.after / 100, { kind: 'bar', label: l.label })}<ul>${(l.reasons || []).slice(0, 6).map((r) => `<li>${esc(r.label)} <i>${r.amount >= 0 ? '+' : ''}${Math.round(r.amount * 10) / 10}</i></li>`).join('')}</ul></li>`;
+  }).join('');
+  const ms = (w.milestones || []);
+  return `<section class="ui-wrap"><header class="ui-pagehead"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
+  ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full' })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
+  ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#ff8a8a', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
+  <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ledger</h2><p class="ui-dim">Net movement this week: ${w.net >= 0 ? '+' : ''}${Math.round((w.net || 0) * 10) / 10}.</p><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet week.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</div>
+  <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote"><p>${esc(c.text)}</p><cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
+  ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
+  ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
+  ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}
+  ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div></div>
+  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? '<a class="ap-btn" href="#ff">Fast-forward the recess</a>' : ''}<button type="button" class="ap-btn ap-btn--gold" data-action="next-week">${s.ending ? 'How it ends ›' : 'On to next week ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
+}
+function voiceName(id) { const v = (W().voices || []).find((x) => x.voice_id === id); if (!v) return ''; const n = v.bylineNpcId ? who(v.bylineNpcId)?.name : null; const o = (W().outlets || []).find((x) => x.id === v.outlet)?.name; return [n, o].filter(Boolean).join(', ') || (v.kind === 'letter' ? 'A reader writes' : ''); }
+
+// ------------------------------------------------------------------------------------------------ fast-forward
+let ffRunning = false;
+function ffPage() {
+  const s = st();
+  const v = g().view('ff');
+  if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
+    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward</h1><p>Up to four quiet weeks of recess, run on your current plan. It stops the moment something needs you.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ap-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ap-btn ap-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
+  }
+  S.ffDone = false;
+  return `<section class="ui-ff"><header class="ui-pagehead"><h1>While the House was up</h1><p>${esc(v.digest || '')}</p></header>
+  ${v.stopReason ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>Stopped:</b> ${esc(v.stopReason.text || v.stopReason.kind)}</p></div>` : ''}
+  <ul class="ui-ffweeks">${(v.weeks || []).map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>
+  <div class="ui-endbar"><a class="ap-btn" href="#wrap/${s.week}">This week's wrap</a><button type="button" class="ap-btn ap-btn--gold" data-action="next-week">On to next week ›</button></div></section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the ending
+function ending() {
+  const s = st();
+  const e = s.ending ? g().view('ending') : null;
+  if (!e) return `<section class="ui-panel"><p>The story is still being written.</p><a href="#index">The forum</a></section>`;
+  const fell = e.kind === 'government_fell';
+  const look = s.player.look;
+  return `<section class="ui-ending ${fell ? 'is-fell' : 'is-survived'}"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(e.week))}</p><h1>${esc(e.title)}</h1></header>
+  <div class="ui-ending-stamp" data-stamp-text="${fell ? 'GOVERNMENT DEFEATED' : 'GOVERNMENT SURVIVES'}" data-stamp-tone="${fell ? '#ff8a8a' : '#8fe09a'}"></div>
+  <p class="ui-ending-text">${esc(e.text)}</p>${e.broughtDown ? '<p class="ui-warn">Your vote helped bring it down. The party will not forget.</p>' : ''}
+  <div class="ui-ending-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: e.who.name, riding: e.who.ridingName, slogan: fell ? 'Re-elect' : 'Still on the job' }) : art.face(e.who, { size: 'xl' })}</div>
+  <div class="ui-panel"><h2>Your scorecard</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul>${e.nextDoor ? `<p>The next door: <b>${esc(e.nextDoor.label)}</b> ${e.nextDoor.ok ? '(within reach)' : '(not yet)'}</p>` : ''}</div>
+  <div class="ui-panel">${art.hemicycle(e.seats || {}, { highlightParty: s.player.party })}<p class="ui-dim">The House at the end: ${Object.entries(e.seats || {}).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}</p></div></div>
+  <div class="ui-panel"><h2>Milestones</h2>${g().milestones().length ? art.badgeShelf(g().milestones()) : '<p class="ui-dim">None.</p>'}</div>
+  <p class="ui-help">${fell ? 'The winter campaign of 1980 is the next chapter (a later milestone). Your save is kept.' : 'The Clark government lives to fight another week. The next chapter arrives in a later milestone. Your save is kept.'}</p>
+  <div class="ui-endbar"><a class="ap-btn" href="#news">Read the papers</a><a class="ap-btn" href="#career">Your career</a><button type="button" class="ap-btn" data-action="export-save">Export your save</button><a class="ap-btn ap-btn--gold" href="#zero">A new member</a></div></section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ wiring
+export function mount(root, { sub }) {
+  const rev = root.querySelector('[data-reveal] .ap-fp, [data-reveal] > *');
+  if (rev) { try { art.revealFrontPage(rev); } catch { /* ignore */ } }
+  root.querySelectorAll('[data-countup]').forEach((el) => { try { art.countUp(el, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
+  const st0 = root.querySelector('.ui-ending-stamp[data-stamp-text]');
+  if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg); } catch { st0.innerHTML = svg; } }
+}
+export async function onAction(act) {
+  if (act === 'next-week') {
+    if (S.busy) return true;
+    const s = st();
+    if (s.ending) { location.hash = '#end'; return true; }
+    if (s.phase !== 'wrap') { location.hash = '#index'; return true; }
+    g().nextWeek();
+    touch();
+    await g().autosave?.();
+    location.hash = '#index';
+    return true;
+  }
+  if (act === 'run-ff') {
+    if (S.busy) return true;
+    S.busy = true; ffRunning = true;
+    const box = document.querySelector('[data-out="progress"]');
+    if (box) box.hidden = false;
+    const ol = box?.querySelector('ol');
+    try {
+      await g().fastForward({ maxWeeks: 4, onProgress: (p) => { if (ol) ol.insertAdjacentHTML('beforeend', `<li>${esc(p.label || (p.week ? `Week ${p.week}` : '…'))}</li>`); } });
+      touch();
+    } catch (e) { toast(esc(e.message), { kind: 'error' }); }
+    finally { S.busy = false; ffRunning = false; }
+    S.ffDone = true;
+    S.render();
+    return true;
+  }
+  if (act === 'export-save') { await exportSave(); return true; }
+  return false;
+}
+export async function exportSave() {
+  try {
+    const blob = await g().exportFile();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `allpol-${st().player.name.replace(/\W+/g, '-').toLowerCase()}-week${st().week}.allpol`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) { toast(`Export failed: ${esc(e.message)}`, { kind: 'error' }); }
+}

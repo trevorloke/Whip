@@ -1,0 +1,12 @@
+// The engine seams the client needs beyond engine/api.js. ARCH §2 says CLIENT imports api.js and art/index.js
+// only; the Game facade does not yet expose the activity table, the doc-kind table, the channel table or a
+// Who builder for arbitrary ids, so they are re-exported here (read-only, one file) until api.js grows them.
+// Nothing here mutates state.
+export { ACTIVITIES, PRESETS } from '../engine/rules/activities.js';
+export { availableActivities } from '../engine/activities.js';
+export { DOC_KINDS } from '../engine/rules/writing.js';
+export { CHANNELS, freeHours, reachChance, inRolodex } from '../engine/conversations.js';
+export { whoOf } from '../engine/who.js';
+export { weekStart, weekLabel, longDate as isoLongDate, isSitting, diary as diaryFor } from '../engine/time.js';
+export { POSTS, METER_LABELS } from '../engine/rules/thresholds.js';
+export { memoryStore } from '../engine/save.js';

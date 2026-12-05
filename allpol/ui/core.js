@@ -1,0 +1,178 @@
+// Client runtime shared by every screen: the session (world, game), viewer preferences, the art kit with the
+// viewer's Faces mode injected, a seeded RNG for presentation-only variety, date/time labels, and Who helpers.
+// Presentation never moves a number: everything numeric comes from the engine's views.
+import * as A from '../art/index.js';
+import { whoOf, weekStart, isoLongDate } from './bridge.js';
+
+// ------------------------------------------------------------------------------------------------ preferences
+// Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
+const PREF_KEY = 'allpol.ui.prefs';
+const DEFAULT_PREFS = { faces: 'caricature', motion: 'system', theme: 'night', gm: 'desk', collapsed: {}, lastSlot: null, seenIntro: false };
+function readPrefs() {
+  try { return { ...DEFAULT_PREFS, ...(JSON.parse(globalThis.localStorage?.getItem(PREF_KEY) || '{}') || {}) }; } catch { return { ...DEFAULT_PREFS }; }
+}
+export const prefs = readPrefs();
+export function setPref(k, v) {
+  prefs[k] = v;
+  try { globalThis.localStorage?.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* private mode: keep in memory */ }
+  applyPrefs();
+}
+export function applyPrefs() {
+  const root = document.documentElement;
+  root.dataset.theme = prefs.theme === 'day' ? 'day' : 'night';
+  A.setMotion(prefs.motion === 'reduce' ? 'reduce' : prefs.motion === 'full' ? 'full' : 'system');
+  root.classList.toggle('is-reduced', A.reduced());
+}
+
+// ------------------------------------------------------------------------------------------------ the session
+export const S = {
+  world: null, game: null, route: { name: 'title', args: [] }, creation: null, zero: null, busy: false,
+  toasts: [], url: new URLSearchParams(globalThis.location?.search || ''), version: 0,
+};
+export const g = () => S.game;
+export const st = () => S.game?.state;
+export const W = () => S.world;
+/** Bump after any change so memoized forum builds refresh. */
+export function touch() { S.version++; }
+
+// ------------------------------------------------------------------------------------------------ art with the viewer's Faces mode
+const mode = () => (prefs.faces === 'photo' ? 'photo' : 'caricature');
+const m = (o) => ({ mode: mode(), ...(o || {}) });
+export const art = {
+  ...A,
+  face: (w, o) => A.face(fixWho(w), m(o)),
+  faceStack: (l, o) => A.faceStack((l || []).map(fixWho), m(o)),
+  frontPage: (fp, o) => A.frontPage(fixDeep(fp), m(o)),
+  articlePage: (a, o) => A.articlePage(fixDeep(a), m(o)),
+  column: (c, o) => A.column(c, m(o)),
+  newspaperIssue: (i, o) => A.newspaperIssue(fixDeep(i), m(o)),
+  newsstand: (p, o) => A.newsstand(p, m(o)),
+  tvCard: (t, o) => A.tvCard(fixDeep(t), m(o)),
+  radioCard: (r, o) => A.radioCard(r, m(o)),
+  gossipColumn: (x, o) => A.gossipColumn(x, m(o)),
+  boardIndex: (c, o) => A.boardIndex(c, m(o)),
+  threadList: (v, o) => A.threadList(v, m(o)),
+  thread: (t, o) => A.thread(fixDeep(t), m(o)),
+  post: (p, o) => A.post(fixDeep(p), m(o)),
+  authorCard: (w, o) => A.authorCard(fixWho(w), m(o)),
+  whoAround: (l, o) => A.whoAround((l || []).map(fixWho), m(o)),
+  activityFeed: (l, o) => A.activityFeed(l, m(o)),
+  notifications: (l, o) => A.notifications(l, m(o)),
+  conversation: (c, o) => A.conversation(fixDeep(c), m(o)),
+  chatMessage: (p, o) => A.chatMessage(p, m(o)),
+  pmList: (l, o) => A.pmList(l, m(o)),
+  personCard: (w, o) => A.personCard(fixWho(w), m(o)),
+  channelChrome: (c, o) => A.channelChrome(c, m(o)),
+  forumHeader: (h, o) => A.forumHeader(h, m(o)),
+  composer: (c, o) => A.composer(c, m(o)),
+  envelope: (s, o) => A.envelope(s, m(o)),
+};
+export const esc = A.esc;
+export const PARTY = A.PARTY;
+
+// ------------------------------------------------------------------------------------------------ presentation RNG
+export function hash(str) {
+  let h = 2166136261 >>> 0;
+  for (const c of String(str)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+export function rng(...seed) {
+  let a = hash(seed.join('|')) || 1;
+  const next = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return {
+    next, int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)), pick: (arr) => (arr && arr.length ? arr[Math.floor(next() * arr.length)] : undefined),
+    chance: (p) => next() < p, shuffle: (arr) => { const a2 = [...arr]; for (let i = a2.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [a2[i], a2[j]] = [a2[j], a2[i]]; } return a2; },
+  };
+}
+
+// ------------------------------------------------------------------------------------------------ dates
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+const DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const toDate = (iso) => new Date(`${iso}T12:00:00Z`);
+export function addDays(iso, n) { const d = toDate(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const DAY_INDEX = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+/** A day offset from Monday: numbers pass through; 'Tue' and the like map; anything else is Wednesday. */
+export const dayIndex = (d) => (typeof d === 'number' && Number.isFinite(d) ? d : DAY_INDEX[String(d || '').slice(0, 3)] ?? 2);
+export const isoOf = (week, day = 0) => addDays(weekStart(Math.max(1, week)), dayIndex(day));
+/** "Tue 9 Oct, 14:05" for a week and a day offset (0 = Monday). */
+export function at(week, day = 0, time = null) {
+  const d = toDate(isoOf(week, day));
+  return `${DOWS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}${time ? ', ' + time : ''}`;
+}
+export function weekOfLabel(week) {
+  const d = toDate(isoOf(week, 0));
+  return `Week of ${d.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+export const longIso = (iso) => { try { return isoLongDate(iso); } catch { return iso; } };
+export const clock = (r) => `${String(r.int(8, 22)).padStart(2, '0')}:${String(r.int(0, 11) * 5).padStart(2, '0')}`;
+
+// ------------------------------------------------------------------------------------------------ people
+/** Who for any id, corrected where the engine's label is thin (ministers' titles). */
+export function who(id, opts) {
+  const s = st(), w = W();
+  if (!id || !s || !w) return null;
+  let x = null;
+  try { x = whoOf(s, w, id, opts); } catch { x = null; }
+  if (!x) return null;
+  return fixWho(x);
+}
+export function fixWho(x) {
+  if (!x || typeof x !== 'object') return x;
+  const w = W();
+  if (w && x.kind === 'real') {
+    const min = (w.ministry || []).find((mm) => mm.npcId === x.id);
+    if (min && (!x.role || x.role === 'Minister')) x = { ...x, role: shortTitle(min) };
+    const off = w.houseOfficers || {};
+    if (off.speaker === x.id) x = { ...x, role: 'Speaker of the House' };
+  }
+  return x;
+}
+/** Walks a view model and fixes every real person's Who in it (front pages, issues, threads, conversations). */
+export function fixDeep(v, depth = 0) {
+  if (!v || typeof v !== 'object' || depth > 7) return v;
+  if (Array.isArray(v)) return v.map((x) => fixDeep(x, depth + 1));
+  let out = v;
+  if (v.kind === 'real' && v.id && v.name) out = fixWho(v);
+  let copy = null;
+  for (const [k, x] of Object.entries(out)) {
+    if (x && typeof x === 'object') { const y = fixDeep(x, depth + 1); if (y !== x) { copy ||= { ...out }; copy[k] = y; } }
+  }
+  return copy || out;
+}
+function shortTitle(min) {
+  const ps = min.portfolios || [min.title];
+  const main = ps.find((p) => /^(Prime Minister|Minister of|Secretary of State|President of|Solicitor|Deputy Prime|Leader of)/.test(p)) || min.title || 'Minister';
+  return String(main).slice(0, 40);
+}
+/** A Who for a person who exists only in the client's chatter (callers, generic reporters). Fictional, seeded. */
+export function extra(id, name, role = '', o = {}) { return { id, name, kind: 'generated', party: o.party || null, role, gender: o.gender || '?', born: o.born || null, real: false, look: null }; }
+export const me = () => who(st()?.player?.id);
+export const ptag = (p) => (p && PARTY[p] ? PARTY[p].tag : '');
+export const partyName = (p) => (p && PARTY[p] ? PARTY[p].name : p || '');
+
+// ------------------------------------------------------------------------------------------------ small DOM helpers
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+export function toast(html, { kind = 'info', ms = 4200 } = {}) {
+  const box = document.getElementById('ui-toasts');
+  if (!box) return;
+  const el = document.createElement('div');
+  el.className = `ui-toast ui-toast--${kind}`;
+  el.setAttribute('role', 'status');
+  el.innerHTML = html;
+  box.appendChild(el);
+  while (box.children.length > 2) box.firstElementChild.remove();
+  setTimeout(() => { el.classList.add('is-out'); setTimeout(() => el.remove(), 400); }, ms);
+}
+export const n1 = (x) => (x == null || Number.isNaN(+x) ? '—' : (Math.round(+x * 10) / 10).toString());
+export const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
+export const words = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+/** The GM mode for a new or loaded game: ?gm=mock (tests) or ?gm=desk override the viewer's preference. */
+export const gmMode = () => { const q = S.url.get('gm'); return q === 'mock' ? 'mock' : q === 'desk' ? 'desk' : prefs.gm === 'desk' ? 'desk' : 'auto'; };
+/** A phone slip's sender as a Who (the engine stores an id or a Who) and a one-line subject. */
+export function slipFrom(x) { const f = x?.from; return !f ? null : typeof f === 'string' ? who(f) : f.id && !f.name ? who(f.id) : f; }
+export function slipSubject(x) { const t = x?.subject || String(x?.text || '').split(/(?<=[.!?])\s+/)[0] || 'please call'; return t.length > 90 ? t.slice(0, 88) + '…' : t; }
+/** "Ann Smith has news from the riding executive" or "Wendy Anderson: Your legislative assistant". */
+export function slipLine(x) { const f = slipFrom(x); const sub = slipSubject(x); return /^[a-z]/.test(sub) ? `${f?.name || 'Someone'} ${sub}` : `${f?.name || 'A message'}: ${sub}`; }
+/** Slip options as {id, label} whether the engine stored ids or objects. */
+export function slipOptions(x) { return (x?.options || []).map((o) => (typeof o === 'string' ? { id: o, label: o.replace(/^R-/, '') } : o)); }

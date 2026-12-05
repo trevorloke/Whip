@@ -1,0 +1,82 @@
+// The Newsstand (FORUM-UX §4): a rack of the week's papers, each a full issue (front page, sections with whole
+// articles, editorial, columns, letters, cartoon, poll box, obituaries); the Nightly on DBC, Open Line on the riding's
+// AM station, Gallery Gossip, Hansard and the polls. Back issues by week.
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel } from '../core.js';
+import { issuesFor } from '../news/issues.js';
+import { ui } from '../forum/store.js';
+
+export function render({ args }) {
+  const s = st();
+  const weeks = Object.keys(s.press.feed || {}).map(Number).filter((w) => s.press.feed[w]?.pages).sort((a, b) => b - a);
+  if (!weeks.length) return `<section class="ui-panel ui-news-empty"><h1>The Newsstand</h1><p>The first papers come off the presses at the end of your first week. Saturday's editions will be here.</p>${art.icon('newspaper', { size: 64 })}</section>`;
+  const [a0, a1] = args;
+  if (a0 === 'tv') return tv(+a1 || weeks[0]);
+  if (a0 === 'radio') return radio(+a1 || weeks[0]);
+  if (a0 === 'gossip') return gossip(+a1 || weeks[0]);
+  if (a0 === 'hansard') return hansard();
+  if (a0 === 'polls') return polls(+a1 || weeks[0]);
+  if (a0 === 'paper') return paper(+a1 || weeks[0], args[2], args[3]);
+  return rack(+a0 || weeks[0], weeks);
+}
+const feedOf = (w) => st().press.feed[w];
+function navStrip(week, here) {
+  const items = [['', 'Papers'], ['tv', 'The Nightly'], ['radio', 'Open Line'], ['gossip', 'Gallery Gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
+  return `<nav class="ui-subtabs" aria-label="The Newsstand">${items.map(([id, l]) => `<a href="#news/${id ? `${id}/${week}` : week}" class="${here === id ? 'is-on' : ''}"${here === id ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
+}
+function rack(week, weeks) {
+  const f = feedOf(week);
+  if (!f) return rack(weeks[0], weeks);
+  ui().seen.news = Math.max(ui().seen.news || 0, week);
+  return `<section class="ui-news"><header class="ui-pagehead"><p class="ui-kicker">Sparks Street newsstand</p><h1>The Newsstand</h1><p>Saturday's editions, ${esc(weekOfLabel(week))}. Pick a paper to read the whole issue.</p></header>${navStrip(week, '')}
+  <div class="ui-rack">${f.pages.map((fp) => `<a class="ui-rack-item" href="#news/paper/${week}/${esc(fp.outlet.id)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(fp.outlet.name)}</span></a>`).join('')}</div>
+  <div class="ui-news-extras"><a class="ui-extra" href="#news/tv/${week}">${art.icon('tv', { size: 24 })}<span><b>${esc(f.tv?.show || 'The Nightly')}</b>${esc(f.tv?.lead?.headline || '')}</span></a><a class="ui-extra" href="#news/radio/${week}">${art.icon('radio', { size: 24 })}<span><b>${esc(f.radio?.show || 'Open Line')}</b>${esc((f.radio?.callers || []).length)} callers</span></a><a class="ui-extra" href="#news/gossip/${week}">${art.icon('eye', { size: 24 })}<span><b>Gallery Gossip</b>${esc((f.gossip?.items || []).length)} items</span></a><a class="ui-extra" href="#news/polls/${week}">${art.icon('ballot_box', { size: 24 })}<span><b>The polls</b>${esc(f.poll?.pollster || '')}</span></a></div>
+  ${f.cartoon ? `<figure class="ui-cartoon">${art.cartoon(f.cartoon, { width: 520 })}<figcaption>${esc(f.cartoon.caption || '')}</figcaption></figure>` : ''}
+  <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ap-btn ap-btn--small${w === week ? ' ap-btn--gold' : ''}" href="#news/${w}">${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
+}
+function paper(week, outletId, articleId) {
+  const issues = issuesFor(week);
+  const iss = issues.find((x) => x.outlet?.id === outletId) || issues[0];
+  if (!iss) return '<p>That edition is not on the rack.</p>';
+  ui().seen.news = Math.max(ui().seen.news || 0, week);
+  const pinned = (g().view(`papers:${week}`).pinned || []).some((p) => p.outletId === iss.outlet.id || p === iss.outlet.id);
+  const art1 = articleId ? [...(iss.sections || []).flatMap((s) => s.articles || [])].find((a) => a.id === articleId) : null;
+  return `<section class="ui-paper"><p class="ui-kicker"><a href="#news/${week}">The Newsstand</a> · ${esc(weekOfLabel(week))}</p>
+  <div class="ui-paper-tools"><div class="ui-chips">${issues.map((x) => `<a class="ap-btn ap-btn--small${x.outlet.id === iss.outlet.id ? ' ap-btn--gold' : ''}" href="#news/paper/${week}/${esc(x.outlet.id)}">${esc(x.outlet.name)}</a>`).join('')}</div><button type="button" class="ap-btn ap-btn--small" data-action="pin-page" data-week="${week}" data-outlet="${esc(iss.outlet.id)}">${pinned ? 'In your scrapbook' : 'Clip for the scrapbook'}</button></div>
+  ${art1 ? art.articlePage(art1, { outlet: iss.outlet }) : art.newspaperIssue(iss)}</section>`;
+}
+function tv(week) {
+  const f = feedOf(week);
+  return `<section class="ui-news">${navStrip(week, 'tv')}${f?.tv ? art.tvCard(f.tv) : '<p class="ui-empty">No broadcast that week.</p>'}</section>`;
+}
+function radio(week) {
+  const f = feedOf(week);
+  const r = f?.radio ? { ...f.radio, station: String(f.radio.station || '').replace('{freq}', '1420'), freq: f.radio.freq || 1420 } : null;
+  return `<section class="ui-news">${navStrip(week, 'radio')}${r ? art.radioCard(r) : '<p class="ui-empty">Off the air.</p>'}<p class="ui-help">Call in from the forum: <a href="#board/broadcast">Radio and television ›</a></p></section>`;
+}
+function gossip(week) {
+  const f = feedOf(week);
+  return `<section class="ui-news">${navStrip(week, 'gossip')}${f?.gossip ? art.gossipColumn({ ...f.gossip, title: 'Gallery Gossip' }) : '<p class="ui-empty">Quiet week.</p>'}</section>`;
+}
+function polls(week) {
+  const p = g().view('pulse');
+  const f = feedOf(week);
+  return `<section class="ui-news">${navStrip(week, 'polls')}<div class="ui-panel">${art.pollChart(p.poll, { width: 640 })}${art.pollList(f?.poll || p.poll)}<p class="ui-dim">${esc(p.disclaimer || '')}</p></div><a href="#pulse">The full picture: the map, the economy and the seat count ›</a></section>`;
+}
+function hansard() {
+  const h = g().view('hansard');
+  const week = st().week;
+  return `<section class="ui-news">${navStrip(week, 'hansard')}${h.entries.length ? art.hansard(h.entries) : '<p class="ui-empty">Nothing of yours in Hansard yet. The House sits from 9 October 1979.</p>'}</section>`;
+}
+export function mount(root) {
+  root.querySelectorAll('.ap-issue-nav a[data-section]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const id = a.dataset.section;
+    const t = id === 'front' ? root.querySelector('.ap-issue .ap-fp, .ap-issue > *:nth-child(2)') : root.querySelector(`.ap-issue [data-section="${CSS.escape(id)}"]:not(a)`);
+    t?.scrollIntoView?.({ behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth', block: 'start' });
+  }));
+}
+export async function onAction(act, el) {
+  if (act === 'pin-page') { const r = g().pinPage(+el.dataset.week, el.dataset.outlet); touch(); toast(r?.ok === false ? esc(r.error || 'Could not clip it.') : 'Clipped for your scrapbook.'); S.keepScroll = true; S.render(); return true; }
+  return false;
+}
+void W;

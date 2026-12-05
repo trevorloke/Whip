@@ -1,0 +1,324 @@
+// The forum itself (FORUM-UX §1–§4): the board index with this week's briefing, board thread lists, threads with
+// posts and author sidebars, the composer (judged writing costs hours and is graded by the game master; plain posts
+// are free and move nothing), and the panels a thread can carry: a vote to cast, a QP slot, a scrum, a venue.
+import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, words as wc, plural, slipFrom } from '../core.js';
+import { BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand } from '../forum/boards.js';
+import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
+import { markRead, readCount, saveDraft, draft } from '../forum/store.js';
+import * as C from '../forum/chatter.js';
+import { DOC_KINDS } from '../bridge.js';
+
+const PER = 15;
+const comp = {}; // composer state per place: {kind, docId}
+
+export function render({ sub, args }) {
+  if (sub === 'index') return index();
+  if (sub === 'board') return board(args[0], +args[1] || 1);
+  if (sub === 'thread') return threadView(args[0], args[1]);
+  if (sub === 'compose') return composePage(args[0]);
+  if (sub === 'unread') return unread();
+  if (sub === 'search') return search(args[0] || '');
+  return index();
+}
+
+// ------------------------------------------------------------------------------------------------ the index
+function index() {
+  const s = st();
+  const d = g().view('desk');
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sr">Boards</h2>${art.boardIndex(indexView())}${art.forumLegend()}${online()}</section>`;
+}
+function hookHref(h) {
+  const a = h.action || {};
+  if (a.type === 'compose') return composeHref(a.ref);
+  if (a.type === 'card' || a.type === 'arc' || a.type === 'storylet') return '#intray';
+  if (a.type === 'thread' || a.type === 'slip') return `#pm/slip/${a.ref}`;
+  if (a.type === 'vote') return `#vote/${a.ref}`;
+  if (a.type === 'npc') return `#person/${a.ref}`;
+  return '#office';
+}
+export function composeHref(docKind) {
+  const s = st();
+  if (docKind === 'qp_question') return `#thread/qp-${s.week}`;
+  if (docKind === 'maiden_speech' || docKind === 'debate_speech') return `#compose/commons/${docKind}`;
+  if (docKind === 'so43') return `#compose/so43/so43`;
+  if (docKind === 'caucus_speech') return `#thread/cau-w${s.week}`;
+  if (docKind === 'caucus_submission') return '#compose/caucus_committees/caucus_submission';
+  if (docKind === 'pitch_letter') return '#compose/riding/pitch_letter';
+  return `#compose/releases/press_release`;
+}
+function hookLabel(h) {
+  const a = h.action || {};
+  if (a.type === 'card') { const c = (st().hand || []).find((x) => (x.cardId || x.id) === a.ref); const cv = c ? null : g().view('intray').cards.find((x) => x.cardId === a.ref); const t = cv?.title || c?.title; if (t) return `${t}: ${cv?.text || ''}`.replace(/: $/, ''); }
+  if ((a.type === 'thread' || a.type === 'slip') && /^[a-z]/.test(h.label)) {
+    const sl = (st().inbox.slips || []).find((x) => x.id === a.ref);
+    const f = sl ? slipFrom(sl) : null;
+    if (f?.name) return `${f.name} ${h.label}`;
+  }
+  return h.label;
+}
+function briefing(d) {
+  const s = st();
+  const sb = d.stateBlock || {};
+  const conf = (sb.confidence || []).map((c) => `<li>${art.meter(c.value / 100, { kind: 'bar', label: c.label, band: c.band })}</li>`).join('');
+  const digest = [...(d.briefing.digest || []), ...(d.briefing.houseBusiness || [])].slice(0, 5);
+  const narrative = digest.length ? digest.map((x) => `<p>${esc(typeof x === 'string' ? x : x.text || x.headline || '')}</p>`).join('') : `<p>${esc(openingLine(s.week, d))}</p>`;
+  const hooks = (d.hooks || []).slice(0, 7).map((h) => `<li><a href="${hookHref(h)}">${art.icon(h.action?.type === 'compose' ? 'quill' : h.action?.type === 'card' ? 'star' : 'envelope', { size: 16 })}<span>${esc(hookLabel(h))}</span></a></li>`).join('');
+  const big = d.bigCall ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#c0392b', size: 90 })}<div><b>${esc(d.bigCall.title || d.bigCall.label || '')}</b><p>${esc(d.bigCall.text || '')}</p><a class="ap-btn ap-btn--gold" href="${d.bigCall.voteId ? `#vote/${d.bigCall.voteId}` : '#house'}">Decide</a></div></div>` : '';
+  return `<section class="ui-briefing" aria-label="This week's briefing"><header><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>Ottawa · ${esc(weekOfLabel(s.week))}</h1></header>
+  <div class="ui-briefing-cols"><div class="ui-briefing-text">${narrative}${hooks ? `<h3>On your plate</h3><ul class="ui-hooks">${hooks}</ul>` : ''}</div>
+  <div class="ui-briefing-state">${sb.gallup ? `<p class="ui-gallup">Latest poll: ${Object.entries(sb.gallup).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${esc(k)} ${Math.round(v * (v <= 1 ? 100 : 1))}`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}<a class="ap-btn ap-btn--wide" href="#office">My Office: plan the week</a></div></div>${big}</section>`;
+}
+function openingLine(week, d) {
+  if (week === 1) return 'Your first week as a Member of Parliament. The Clerk has your file, the whip has your number, and the riding expects you home on Friday. The House does not sit until the autumn: this summer is for the riding, the caucus and learning the place.';
+  if (d.sitting) return 'The House sits. Question Period at 2:15, statements before it, caucus on Wednesday morning. The Gallery is watching the minority arithmetic.';
+  return 'Recess. The riding, the barbecue circuit and the phone. The government is settling in; the Opposition is regrouping.';
+}
+function online() {
+  const s = st();
+  const r = rng('online', s.week);
+  const L = C.leaders(), O = C.officers();
+  const ids = [...new Set([L.PC, L.LIB, L.NDP, L.SC, O.chiefGovernmentWhip, O.oppositionHouseLeader, ...r.shuffle(C.mpsOf('PC')).slice(0, 6), ...r.shuffle(C.mpsOf('LIB')).slice(0, 4), ...r.shuffle(C.mpsOf('NDP')).slice(0, 2), ...r.shuffle(C.reporters()).slice(0, 3)])].filter(Boolean);
+  return art.onlineList(ids.map((id) => who(id)).filter(Boolean), { summary: `${ids.length + 211} members, staff and journalists about the Hill this week` });
+}
+
+// ------------------------------------------------------------------------------------------------ a board
+function rowOf(t) {
+  const n = t.allPosts.length;
+  const last = [...t.allPosts].reverse().find((p) => p.author);
+  return { id: t.id, title: t.title, starter: t.starter, replies: Math.max(0, n - 1), views: 20 + (rng('v', t.id).int(5, 400)) + n * 7, unread: n > readCount(t.id), sticky: !!t.sticky, tags: t.tags || [], stage: t.stage, locked: !!t.locked, hot: n > 8, last: last ? { who: last.author, at: last.at } : null, pages: Math.ceil(n / PER) };
+}
+function board(id, page) {
+  const b = BOARDS[id];
+  if (!b) return `<section class="ui-panel"><h2>No such board.</h2><p><a href="#index">Back to the index</a></p></section>`;
+  if (b.href) { setTimeout(() => { location.hash = b.href; }, 0); return ''; }
+  const c = ctxLite();
+  const lock = b.lock?.(c) || null;
+  const all = threadsOf(id);
+  const pages = Math.max(1, Math.ceil(all.length / 25));
+  S.pageBase = `#board/${id}/`;
+  const kinds = lock ? [] : (b.kinds?.(c) || []);
+  const html = art.threadList({ board: { id, name: boardName(id), desc: b.desc, icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages });
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: b.catTitle }, { label: boardName(id) }])}${html}${all.length ? '' : '<p class="ui-empty">No threads yet.</p>'}`;
+}
+function ctxLite() {
+  const s = st(), w = W();
+  const p = s.player, r = w.ridingById[p.ridingId];
+  return { s, w, p, r, week: s.week, sitting: g().view('desk').sitting, gov: p.party === s.government?.party, region: r?.region, prov: r?.prov };
+}
+const crumbs = (trail) => art.breadcrumbs(trail);
+
+// ------------------------------------------------------------------------------------------------ a thread
+function threadView(id, pageArg) {
+  const t = findThread(id);
+  if (!t) return `<section class="ui-panel"><h2>That thread has gone.</h2><p>It may belong to an earlier week. <a href="#index">Back to the index</a></p></section>`;
+  const b = BOARDS[t.board] || {};
+  const n = t.allPosts.length;
+  const pages = Math.max(1, Math.ceil(n / PER));
+  const page = pageArg === 'last' ? pages : Math.min(pages, +pageArg || 1);
+  S.pageBase = `#thread/${id}/`;
+  S.curThread = t;
+  const posts = t.allPosts.slice((page - 1) * PER, page * PER).map((p) => decoratePost(p, t));
+  const html = art.thread({ id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages });
+  const c = ctxLite();
+  const lock = b.lock?.(c);
+  let kinds = lock ? [] : (b.kinds?.(c) || []);
+  if (t.board === 'qp') kinds = t.slot ? kinds : [];
+  if (t.board === 'commons' && t.id !== `floor-w${st().week}` && t.id !== 'floor-throne' && t.id !== 'floor-budget' && !t.player) kinds = kinds.filter((k) => k !== 'maiden_speech');
+  const panels = [t.slot ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.tv || t.radio ? '' : ''].join('');
+  const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
+  return `${panels}${html}${composer}`;
+}
+function decoratePost(p, t) {
+  const x = { ...p };
+  if (x.kind === 'gm' && x.result && !x.result.preview) x.result.preview = [];
+  if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = ['reply', 'quote', 'hear', 'pm'];
+  return x;
+}
+function slotPanel(slot) {
+  const m = slot.ministerId ? who(slot.ministerId) : null;
+  const done = Object.values(st().player.docs).some((d) => d.week === st().week && d.kind === 'qp_question' && d.status !== 'draft');
+  return `<aside class="ui-panel ui-slot">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? '<p class="ui-ok">Asked and answered this week.</p>' : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
+}
+function votePanel(v) {
+  const mine = v.playerVote || st().house.pendingVotes.find((x) => x.id === v.id)?.playerVote;
+  const lineWord = { yea: 'Yea', nay: 'Nay', free: 'a free vote' }[v.line] || v.line;
+  return `<aside class="ui-panel ui-votepanel${v.confidence ? ' is-confidence' : ''}"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">${v.confidence ? 'Confidence · three-line whip' : 'Recorded division'} · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>The whip's line: <b>${esc(lineWord)}</b>.${v.confidence ? ' If the government loses, Parliament is dissolved.' : ''}</p>
+  <div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ap-btn${mine === c ? ' ap-btn--gold' : ''}${c === v.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${mine === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}</button>`).join('')}</div>${mine ? `<p class="ui-ok">You will vote <b>${esc(mine)}</b>. The division is taken when the week ends.</p>` : ''}<a href="#vote/${esc(v.id)}">Go to the chamber ›</a></div></aside>`;
+}
+function scrumPanel(t) {
+  return `<aside class="ui-panel ui-scrum">${art.icon('microphone', { size: 28 })}<div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a camera from the Nightly. Say something quotable, or nothing at all.</p><button type="button" class="ap-btn ap-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;
+}
+function venuePanel(t) {
+  const v = t.venue;
+  return `<aside class="ui-panel ui-venue"><h3>${esc(v.name)}</h3><p>${esc(v.desc || '')}</p><ul class="ui-venue-people">${(t.here || []).map((id) => { const w = who(id); return w ? `<li>${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}<i>${esc(w.role || '')}</i></span><button type="button" class="ap-btn ap-btn--small" data-action="venue-join" data-npc="${esc(id)}" data-channel="${esc(v.channel || 'meeting')}" data-topic="${esc(v.name)}">Join</button></li>` : ''; }).join('')}</ul></aside>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the composer
+function composerHtml(key, kinds, place, opts = {}) {
+  const cs = (comp[key] ||= { kind: opts.kind && kinds.includes(opts.kind) ? opts.kind : kinds[0] });
+  if (!kinds.includes(cs.kind)) cs.kind = kinds[0];
+  const dr = draft(key) || {};
+  const K = KINDS[cs.kind];
+  const hours = kindHours(cs.kind);
+  const band = kindBand(cs.kind);
+  const left = hoursLeft();
+  const n = wc(dr.text || '');
+  const judged = !!K.doc;
+  return `<form class="ap-composer ui-composer" data-composer="${esc(key)}" data-thread="${esc(place.threadId || '')}" data-board="${esc(place.board || '')}" onsubmit="return false">
+  <h3 class="ui-comp-title">${place.threadId ? 'Reply' : 'New thread'}</h3>
+  ${kinds.length > 1 ? `<div class="ap-comp-kinds" role="radiogroup" aria-label="What you are writing">${kinds.map((k) => `<label class="ap-comp-kind${k === cs.kind ? ' is-on' : ''}"><input type="radio" name="kind-${esc(key)}" value="${esc(k)}" data-comp="kind" ${k === cs.kind ? 'checked' : ''}><span>${esc(KINDS[k].label)}</span><i>${kindHours(k)} h</i></label>`).join('')}</div>` : `<p class="ui-comp-kind"><b>${esc(K.label)}</b>${judged ? ` · ${hours} h · judged by the game master` : ' · free · not judged'}</p>`}
+  ${!place.threadId ? `<label class="ap-comp-field"><span>Thread title</span><input type="text" data-comp="title" maxlength="90" value="${esc(dr.title || '')}" placeholder="A clear, specific title"></label>` : ''}
+  <label class="ap-comp-field ap-comp-text"><span class="ui-sr">Text</span><textarea data-comp="text" rows="${cs.kind === 'maiden_speech' || cs.kind === 'debate_speech' ? 14 : 8}" placeholder="${esc(K.hint)}">${esc(dr.text || '')}</textarea></label>
+  ${cs.kind === 'qp_question' ? `<label class="ap-comp-field"><span>Supplementary (optional)</span><textarea data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
+  <div class="ap-comp-bar"><span class="ap-comp-words" data-out="words"><b>${n}</b> words${band ? ` <i>(${band[0]}–${band[1]})</i>` : ''}</span>${judged ? `<span class="ap-comp-cost">Costs <b>${hours}</b> h · ${left} h left this week</span>` : '<span class="ap-comp-cost">Free</span>'}</div>
+  <div class="ui-preread" data-out="preread" aria-live="polite"></div>
+  <div class="ap-comp-actions"><button type="button" class="ap-btn" data-action="comp-draft">Save draft</button>${judged ? '<button type="button" class="ap-btn" data-action="comp-preread">Aide pre-read</button><button type="button" class="ap-btn" data-action="comp-delegate">Give it to my aide</button>' : ''}<button type="button" class="ap-btn ap-btn--gold" data-action="comp-submit">${judged ? (place.threadId ? 'Post it (judged)' : 'Post thread (judged)') : place.threadId ? 'Post reply' : 'Post thread'}</button></div>
+  <div class="ui-wait" data-out="wait" hidden></div></form>`;
+}
+function hoursLeft() {
+  const s = st();
+  const d = g().view('desk');
+  return Math.max(0, Math.round((d.hours.free - d.hours.plan.reduce((n, a) => n + a.hours, 0) - (s.player.hours.talkHours || 0) - (s.player.hours.cardHours || 0)) * 10) / 10);
+}
+function composePage(boardId) {
+  const b = BOARDS[boardId];
+  if (!b) return '<p>No such board.</p>';
+  const c = ctxLite();
+  const lock = b.lock?.(c);
+  const kinds = lock ? [] : (b.kinds?.(c) || []);
+  const want = S.route.args[1];
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: boardName(boardId), href: `#board/${boardId}` }, { label: 'New thread' }])}${lock ? `<p class="ui-lockline">${esc(lock)}</p>` : kinds.length ? composerHtml(`b:${boardId}`, kinds, { board: boardId }, { kind: want }) : '<p class="ui-panel">Nothing to post on this board this week.</p>'}`;
+}
+function readForm(form) {
+  const get = (f) => form.querySelector(`[data-comp="${f}"]`);
+  return { text: get('text')?.value || '', title: get('title')?.value || '', supp: get('supp')?.value || '' };
+}
+
+// ------------------------------------------------------------------------------------------------ unread and search
+function allThreads() { return Object.keys(BOARDS).filter((b) => !BOARDS[b].href).flatMap((b) => threadsOf(b)); }
+function unread() {
+  const list = allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= st().week - 1).slice(0, 60);
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Unread posts' }])}<section class="ap-threadlist"><header class="ap-board-head"><div><h2>Unread posts</h2><p>New since you last looked, this week and last.</p></div><button type="button" class="ap-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ap-trows">${list.map((t) => art.threadRow({ ...rowOf(t), tags: [boardName(t.board), ...(t.tags || [])] })).join('') || '<li class="ui-empty">You are all caught up.</li>'}</ul></section>`;
+}
+function search(q) {
+  const ql = q.toLowerCase();
+  const list = ql ? allThreads().filter((t) => t.title.toLowerCase().includes(ql) || t.allPosts.some((p) => (Array.isArray(p.body) ? p.body.join(' ') : String(p.body || '')).toLowerCase().includes(ql))).slice(0, 50) : [];
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search" onsubmit="return false"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ap-btn ap-btn--gold" data-action="do-search">Search</button></form><ul class="ap-trows">${list.map((t) => art.threadRow({ ...rowOf(t), tags: [boardName(t.board)] })).join('') || (q ? '<li class="ui-empty">Nothing found.</li>' : '')}</ul>`;
+}
+
+// ------------------------------------------------------------------------------------------------ wiring
+export function mount(root, { sub, args }) {
+  root.querySelectorAll('a[href^="#page/"]').forEach((a) => { a.setAttribute('href', (S.pageBase || '#index/') + a.getAttribute('href').slice(6)); });
+  root.querySelectorAll('.ap-board[data-board="newsstand"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#news'));
+  root.querySelectorAll('.ap-board[data-board="pm"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#pm'));
+  if (sub === 'thread' && S.curThread) markRead(S.curThread.id, S.curThread.allPosts.length);
+  for (const form of root.querySelectorAll('form.ui-composer')) {
+    const key = form.dataset.composer;
+    const ta = form.querySelector('[data-comp="text"]');
+    const out = form.querySelector('[data-out="words"] b');
+    ta?.addEventListener('input', () => { if (out) out.textContent = String(wc(ta.value)); });
+    form.addEventListener('change', (e) => {
+      if (e.target.dataset.comp === 'kind') { saveDraft(key, { ...readForm(form) }); comp[key].kind = e.target.value; comp[key].docId = null; S.keepScroll = true; S.render(); }
+    });
+    form.addEventListener('focusout', () => saveDraft(key, readForm(form)));
+  }
+  const sq = root.querySelector('[data-search]');
+  sq?.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.hash = `#search/${encodeURIComponent(sq.value)}`; });
+  if (sub === 'thread' && args[1] === 'last') root.querySelector('.ap-posts .ap-post:last-of-type')?.scrollIntoView?.({ block: 'start' });
+}
+
+export async function onAction(act, el) {
+  const form = el.closest?.('form.ui-composer');
+  if (act === 'new-thread') { location.hash = `#compose/${el.dataset.board}`; return true; }
+  if (act === 'comp-draft' && form) { saveDraft(form.dataset.composer, readForm(form)); toast('Draft saved with your game.'); return true; }
+  if (act === 'comp-preread' && form) { preread(form); return true; }
+  if (act === 'comp-delegate' && form) { delegate(form); return true; }
+  if (act === 'comp-submit' && form) { await submit(form); return true; }
+  if (act === 'cast-vote') { const r = g().setVote(el.dataset.vote, el.dataset.choice); touch(); if (r.ok === false) toast(esc(r.error || 'Not now.'), { kind: 'warn' }); else toast(r.offLine ? `Recorded: ${esc(el.dataset.choice)}. Off the whip's line (${esc(r.line)}): the whip will hear of it.` : `Recorded: ${esc(el.dataset.choice)}, with the line.`, { kind: r.offLine ? 'warn' : 'info' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'join-scrum') { const r = g().openScrum({ topic: el.dataset.topic }); touch(); if (r?.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r?.reason || 'The scrum has moved on.')); return true; }
+  if (act === 'venue-join') { const r = talkTo(el.dataset.npc, el.dataset.channel, el.dataset.topic); if (r.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r.reason || 'Not now.')); return true; }
+  if (act === 'mark-all-read') { for (const t of allThreads()) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
+  if (act === 'do-search') { const q = document.querySelector('[data-search]')?.value || ''; location.hash = `#search/${encodeURIComponent(q)}`; return true; }
+  if (act === 'reply' || act === 'quote') {
+    const ta = document.querySelector('form.ui-composer [data-comp="text"]');
+    if (!ta) { toast('There is nothing you can post in this thread this week.'); return true; }
+    if (act === 'quote') { const p = S.curThread?.allPosts.find((x) => x.id === el.dataset.post); if (p) { const body = Array.isArray(p.body) ? p.body.join(' ') : String(p.body || ''); ta.value = `${ta.value ? ta.value + '\n\n' : ''}"${body.slice(0, 200)}${body.length > 200 ? '…' : ''}" (${p.author?.name || ''})\n\n`; } }
+    ta.focus(); ta.scrollIntoView?.({ block: 'center' });
+    return true;
+  }
+  if (act === 'hear') { el.textContent = 'Hear, hear!'; el.disabled = true; el.classList.add('ap-btn--gold'); return true; }
+  if (act === 'pm') {
+    const p = S.curThread?.allPosts.find((x) => x.id === el.dataset.post);
+    const id = p?.author?.id;
+    if (!id || /^fic_(office|library|pc_head)/.test(id)) { toast('That is an office, not someone you can ring.'); return true; }
+    const r = talkTo(id, 'phone', S.curThread?.title || '');
+    if (r.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r.reason || 'No answer.'));
+    return true;
+  }
+  return false;
+}
+
+function docFor(form, kind) {
+  const key = form.dataset.composer;
+  const cs = comp[key];
+  if (cs.docId && st().player.docs[cs.docId]?.status === 'draft') return cs.docId;
+  const tgt = S.curThread?.slot?.ministerId || null;
+  cs.docId = g().newDocument(KINDS[kind].doc, { target: tgt });
+  return cs.docId;
+}
+function preread(form) {
+  const key = form.dataset.composer;
+  const kind = comp[key].kind;
+  const { text } = readForm(form);
+  const box = form.querySelector('[data-out="preread"]');
+  if (!text.trim()) { box.innerHTML = '<p class="ui-warn">Your aide needs something to read.</p>'; return; }
+  try {
+    const r = g().preRead(docFor(form, kind), text);
+    const la = Object.values(W().npcs).find((n) => n.kind === 'staff') || null;
+    box.innerHTML = `<div class="ui-aide">${art.envelope({ kind: 'memo', from: 'Your legislative assistant', subject: 'Pre-read', text: [`${r.words} words (${r.band === 'ok' ? 'right length' : r.band}).`, r.localHook ? 'Good: there is a local hook.' : 'No local hook yet.', r.anachronisms?.length ? `Careful, not in 1979: ${r.anachronisms.join(', ')}.` : '', ...(r.tips || [])].filter(Boolean).join(' ') })}</div>`;
+    void la;
+  } catch (e) { box.innerHTML = `<p class="ui-warn">${esc(e.message)}</p>`; }
+}
+function delegate(form) {
+  const key = form.dataset.composer;
+  const kind = comp[key].kind;
+  const r = ensurePlanned(KINDS[kind].doc);
+  touch();
+  if (r.ok) toast(`Your aide will write the ${esc(KINDS[kind].label.toLowerCase())} this week (${kindHours(kind)} h). An aide's draft is safe and unremarkable.`);
+  else toast(`Not enough hours: ${esc((r.errors || []).join('; '))}`, { kind: 'warn' });
+}
+async function submit(form) {
+  if (S.busy) return;
+  const key = form.dataset.composer;
+  const kind = comp[key].kind;
+  const K = KINDS[kind];
+  const { text, title, supp } = readForm(form);
+  const place = form.dataset.thread ? { threadId: form.dataset.thread } : { board: form.dataset.board, title };
+  if (!text.trim()) { toast('Write something first.', { kind: 'warn' }); return; }
+  if (!place.threadId && !title.trim()) { toast('Give the thread a title.', { kind: 'warn' }); return; }
+  S.busy = true;
+  form.classList.add('is-busy');
+  const wait = form.querySelector('[data-out="wait"]');
+  try {
+    let res;
+    if (K.doc) {
+      const gmName = g().gmStatus().mode === 'desk' ? 'Your aide is reading it' : 'The Gallery is reading it';
+      wait.hidden = false;
+      wait.innerHTML = `<div class="ui-waitcard"><p class="ui-kicker">${esc(gmName)}…</p><div class="ui-stream" data-out="stream"></div></div>`;
+      const stream = wait.querySelector('[data-out="stream"]');
+      const docId = docFor(form, kind);
+      res = await postWriting(place, { kind, text, title, supplementary: supp, docId, onDelta: (soFar) => { try { art.typeOut(stream, soFar); } catch { /* ignore */ } } });
+      try { art.typeDone(stream); } catch { /* ignore */ }
+      if (res.error) { toast(`Not posted: ${esc(res.error)}`, { kind: 'error' }); return; }
+      comp[key] = { kind };
+      toast(`${art.stamp(bandLabel(res.result.band), { tone: res.result.band === 'flop' || res.result.band === 'backfire' ? '#ff8a8a' : res.result.band === 'desk' ? '#e3b54a' : '#8fe09a', size: 90 })}<span>${esc(K.label)} posted.</span>`, { kind: 'result', ms: 5200 });
+    } else {
+      res = await postPlain(place, { kind, text, title });
+    }
+    saveDraft(key, null);
+    touch();
+    location.hash = `#thread/${res.threadId}/last`;
+    if (location.hash === `#thread/${res.threadId}/last`) S.render();
+  } finally { S.busy = false; form.classList.remove('is-busy'); }
+}
+void DOC_KINDS; void BOARDS;
