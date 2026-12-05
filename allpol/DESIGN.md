@@ -4,11 +4,21 @@
 
 The game follows the forum polsims it is modelled on: PolUK (politicsuk.net) first, then PolCan and the US Gov Sims, along with r/MHOC, r/cmhoc and Model US Gov. It keeps what made them fun: weekly turns, writing that visibly moves the numbers, a historical start that you then make your own, a press as a second career, and a provincial ladder below the national one. The AI-run cast fixes what killed them: too few players for too many seats, burnout among the human moderators and suspicion that the modellers were biased.
 
-**Status:** design, revision 4, ready to build. Revision 3 applied two reviews (one on player experience; one on feasibility, cost and legal risk) to the merged systems, game-master and NPC/narrative designs, the research notes and both rounds of owner answers. Revision 4 folds in the forum-games mechanics catalogue (owner answer 8): every catalogue mechanic that fits now lives in its home section, and where the catalogue and revision 3 disagreed, one rule was picked and logged in §18.2. A consistency check on revision 4 also added owner answers 13 and 14: conversations and channels as a core system (§11A), owner funding with a $10 daily cap (§13.8), all start modes as equal options (§3.1), and a verification pass as a ship gate (§16 M0). Source files are in `scratchpad/allpol/` (research-parliament, research-procedure, research-events, research-ridings, forum-polsims, forum-rpg, forum-media-corruption-world, MECHANICS-CATALOGUE, design-npcs-narrative, ridings-1979.json, owner-answers-2).
+**Status:** design, revision 4 with M0 verification round 1 applied, ready to build. Revision 3 applied two reviews (one on player experience; one on feasibility, cost and legal risk) to the merged systems, game-master and NPC/narrative designs, the research notes and both rounds of owner answers. Revision 4 folds in the forum-games mechanics catalogue (owner answer 8): every catalogue mechanic that fits now lives in its home section, and where the catalogue and revision 3 disagreed, one rule was picked and logged in §18.2. A consistency check on revision 4 also added owner answers 13 and 14: conversations and channels as a core system (§11A), owner funding with a $10 daily cap (§13.8), all start modes as equal options (§3.1), and a verification pass as a ship gate (§16 M0). The first round of that pass (December 2026) is folded in: every [?] line was checked against English and French Wikipedia and Elections Canada's *A History of the Vote in Canada*, the results are in `scratchpad/allpol/facts-check.md` (112 rows), and three sourced data files now seed the game (`data/ridings-1979.json`, `data/people-1979.json`, `data/calendar-1979-1990.json`). Source files are in `scratchpad/allpol/` (research-parliament, research-procedure, research-events, research-ridings, forum-polsims, forum-rpg, forum-media-corruption-world, MECHANICS-CATALOGUE, design-npcs-narrative, ridings-1979.json, owner-answers-2).
 
-**Fact tags:** **[firm]** means safe to state as history. **[?]** means a placeholder that must be checked against ParlInfo, Elections Canada or the Library of Parliament. Owner answer 14 asks for everything to be as realistic as possible, so every [?] value is resolved by the M0 verification pass before any milestone ships (§16, §17 Q11); until then, development builds may run mechanics on [?] values as they stand. Untagged content is design, not history.
+**Fact tags:**
+- **[firm]** means safe to state as history.
+- **[verified: source]** means the M0 verification pass confirmed it from an authoritative source (Elections Canada) or from two pages that agree. Source names are Wikipedia page titles unless marked otherwise.
+- **[single-source: source]** means one accessible source states it. It may ship, but it is the first thing to recheck when ParlInfo can be read.
+- **[?: what to check]** means no accessible source could confirm it. It is phrased vaguely in play and must not ship as history (§16, §17 Q11).
+- **[design value]** marks a game number with no historical counterpart.
 
-**Riding data:** `allpol/data/ridings-1979.json` holds all 282 ridings of the 1976 Representation Order with the 1979 winner, a margin band, setting, language and the winning MP where known. It matches the seat totals by province and party exactly. It was reconstructed without web access, so riding-level confidence is mixed: 99 high, 144 medium, 39 low. Margins are design estimates, not vote counts. A few Quebec and Ontario district names and about 20 individual winners need checking first (listed in research-ridings.md). Treat it as game data until it is checked against Elections Canada.
+Untagged content is design, not history. "Verified" here means two Wikipedia pages (or Wikipedia and Elections Canada) agree. Wikipedia largely draws on ParlInfo, which (with ourcommons.ca) refused scripted access in this round, so no primary parliamentary record has been read yet. Development builds may run mechanics on [?] values as they stand.
+
+**Data files** (each has a `.SOURCES.md` beside it with coverage, confidence and gaps; every record names its source pages and a confidence per field):
+- **`data/ridings-1979.json`**: all 282 ridings of the 1976 Representation Order, rebuilt from Wikipedia. For 1979: every candidate and their votes, party shares (PC, LIB, NDP, SC, OTH), the margin in votes and points, and the winner and runner-up. The 1979 winner is verified for 282 of 282 (riding article and the 1980 results page agree). The votes are single-source per riding, but the party sums equal the national totals exactly (PC 4,111,606; Lib 4,595,319; NDP 2,048,988; SC 527,604). For 1980: winner, winner's name, shares, margin and hold or gain for all 282, with 3 small vote conflicts flagged (Lisgar, Cumberland—Colchester, Terrebonne). Turnout exists for only 59 ridings. `setting`, `language` and `region` are still design estimates [?: census]. The rebuild corrected 10 wrong 1979 winners and 6 wrong or invented riding names in the earlier hand-built file (old names kept in `nameLegacy`).
+- **`data/people-1979.json`**: the real cast at 4 June 1979. All 282 MPs elected on 22 May 1979 (277 verified, 5 single-source), the 30-member Clark ministry with portfolios and dates, House officers, party leaders and presidents, all ten provinces (premier, Opposition leader, seats), all sixteen §9B mayors, the 1979 by-elections, and a mortality index of 337 real people with birth and death dates (`people{}`; §11.7).
+- **`data/calendar-1979-1990.json`**: 285 dated events from 1979 to 1990 (102 verified, 147 single-source, 36 unverified, each unverified one with a `note`): federal and provincial general elections with seats, all 26 federal by-elections, sessions, Throne Speeches, budgets, ministries, 58 leadership events, 64 municipal elections, and 32 world and national events. It seeds the timeline (§12.2) and the election calendars (§9A.2, §9B.2).
 
 ## Contents
 
@@ -90,8 +100,8 @@ One turn is one week. Week 1 is Monday 4 June 1979.
 
 | Era | Dates | Rules |
 |---|---|---|
-| **A, pre-reform** | June 1979 to Nov 1982 | The government sets the sittings. Evening sittings. S.O. 43 motions (almost always refused). Supply periods end about 10 Dec, 26 Mar and 30 Jun, with 25 opposition days a year [firm in outline]. |
-| **B, post-reform** | Dec 1982 on | Fixed calendar with constituency weeks. No evening sittings. Statements by Members replace S.O. 43. |
+| **A, pre-reform** | June 1979 to Nov 1982 | The government sets the sittings. Evening sittings. S.O. 43 motions (almost always refused). Supply periods end about 10 Dec, 26 Mar and 30 Jun, with 25 allotted (opposition) days a year [?: the 1979 Standing Orders]. |
+| **B, post-reform** | Dec 1982 on | Fixed calendar with constituency weeks. No evening sittings. A 15-minute Statements by Members period replaces S.O. 43 [single-source: research-procedure.md, citing Speaker Sauvé's decisions]. |
 
 **Summer 1979: a played prologue, then fast-forward.** The House does not sit until the Throne Speech on 9 October 1979 [firm], 18 weeks after the start. The first six weeks are hand-authored and played in full, and each teaches one system:
 
@@ -192,7 +202,7 @@ Two devices keep the cadence without requiring long writing every week.
 
 **Monday. Briefing.**
 - The wire: *PC caucus rift over Petro-Canada expected Wednesday.*
-- Gallup (October): PC 33, Lib 43, NDP 18.
+- Gallup (published 13 October): Lib 41, PC 37, NDP 19 [single-source: 1980 Canadian federal election, polling table].
 - In-tray: a pink slip from the Chief Whip, "No pairs Thursday. Do NOT book the 6:15"; the Rotary dinner invitation she had accepted for Thursday; a letter from the Kawartha Ledger's editor.
 - Opportunity card: "A Toronto developer would like a word about the Lift Lock parking lands" (she ignores it).
 
@@ -218,7 +228,7 @@ The judge scores it clarity 3, message 2 (knowingly off the line), relevance 4, 
 - The speech also feeds the **caucus-pressure term** of the coming Petro-Canada decision (§7.2): option B gains a little support.
 - An Alberta backbencher with the Gossip trait was in the room. The code rolls a 40% leak to the Gallery within 3 weeks, and it succeeds for week 22.
 
-**Wednesday, 2 p.m. S.O. 43.** She moves to recognize the Lift Lock's 75th anniversary [?]. Unanimous consent is refused, as it almost always is in Era A. The scores are modest (Q 0.56).
+**Wednesday, 2 p.m. S.O. 43.** She moves to mark the Lift Lock's 75th anniversary year (it opened on 9 July 1904) [verified: Peterborough Lift Lock]. Unanimous consent is refused, as it almost always is in Era A. The scores are modest (Q 0.56).
 - The whip notes "S.O. 43 on a local item on a busy day": Whip −2.
 - The local editor gives +6 and puts the line on Saturday's front page.
 
@@ -297,10 +307,10 @@ Each party has state:
 ### 3.3 Riding (or home base)
 
 **Backbench MP:**
-- Pick from ridings-1979.json, filtered to seats your party won.
+- Pick from `data/ridings-1979.json`, filtered to seats your party won. The picker shows the real 1979 shares and margin.
 - **Locked ridings** cannot be chosen: seats held by party leaders, cabinet ministers, House leaders and anchored figures (Yellowhead, Mount Royal, Oshawa, Beauce, Kingston and the Islands, St. John's West, Prince Albert, and the rest of the ministry). The picker shows "held by [name]".
 - **Displacement.** In this timeline you won your seat. The real 1979 winner of that riding does not exist in this world. No real person is written out or given invented motives.
-- **Consequences of the lock.** Both PC seats in Quebec belong to ministers: Joliette (Roch LaSalle) and Brome–Missisquoi (Heward Grafftey, Minister of State [fairly sure]). So **no PC player can start as a Quebec MP**. A Quebec Tory starts as an outsider (a failed 1979 PC candidate in a Quebec riding, §3.1) and aims at a by-election or the 1980 nomination. Beauce (Roy) is locked too, so a SoCred player displaces one of the other five SoCred MPs.
+- **Consequences of the lock.** Both PC seats in Quebec belong to ministers: Joliette (Roch La Salle, Supply and Services) and Missisquoi (Heward Grafftey, Minister of State for Social Programs, then for Science and Technology from 9 Oct 1979) [verified: 21st Canadian Ministry; Missisquoi (federal electoral district)]. The riding was renamed Brome—Missisquoi only in 1983. So **no PC player can start as a Quebec MP**. A Quebec Tory starts as an outsider (a failed 1979 PC candidate in a Quebec riding, §3.1) and aims at a by-election or the 1980 nomination. Beauce (Roy) is locked too, so a SoCred player displaces one of the other five SoCred MPs.
 
 **Riding price** (BP paid, or refunded if negative):
 
@@ -308,6 +318,8 @@ Each party has state:
 |---|---|---|---|---|
 | BP cost | 8 | 5 | 2 | 0 |
 | Hidden risk at the next election | low | medium | high | very high |
+
+The band comes from the real 1979 margin in the riding file: tossup under 5 points, lean 5–10, likely 10–20, safe 20 or more (53, 28, 60 and 141 ridings).
 
 **Riding modifiers:**
 - **Rare voice:** your party holds 3 or fewer seats in the province (a Liberal in BC or Manitoba, the NDP in Newfoundland or the NWT; a Quebec PC outsider who wins a seat gains it then).
@@ -558,7 +570,7 @@ Mixing the pots is a scandal.
 
 | Pot | Source | Use |
 |---|---|---|
-| **Personal funds** | Salary (MP indemnity about $30k a year plus allowance [?]; MLA, councillor and reporter salaries by track), background bonuses, book deals, fees | Living costs, loans to your own campaign (counted against the cap), leadership races, buying into a publication. Below $0 → "financial trouble" event |
+| **Personal funds** | Salary (MP indemnity about $30k a year plus a tax-free expense allowance [?: ParlInfo, "Indemnities, Salaries and Allowances", 1979 row]; MLA, councillor and reporter salaries by track), background bonuses, book deals, fees | Living costs, loans to your own campaign (counted against the cap), leadership races, buying into a publication. Below $0 → "financial trouble" event |
 | **Riding association / campaign** | Dinners, the donor list, direct mail, party transfers; the campaign account opens at the writ | Office extras, local ads, campaigns, nomination fights. Spending is capped at the riding level (§9.2) |
 | **Party or leadership war chest** | Leadership donors | Leadership races only (§9.5) |
 | **Company** (media owners) | Circulation, advertising, investors, loans | Payroll, presses, licences (§9C) |
@@ -566,8 +578,8 @@ Mixing the pots is a scandal.
 **The donor list is the real asset.** It is a count of donors with an average gift.
 - Yield per appeal = donors × gift × response, where response runs from 0.15 to 0.4 and is set by the appeal's grade and Organization.
 - Donors churn 10% a year, and 25% after a scandal.
-- Gifts over $100 are disclosed [firm], so a donor flagged `shady` creates disclosure risk.
-- The 1974 Election Expenses Act tax credit (75% of the first $100 [firm]) makes small donors and direct mail the efficient route.
+- Gifts over $100 are disclosed [verified: Elections Canada, *A History of the Vote*, ch. 3], so a donor flagged `shady` creates disclosure risk.
+- The 1974 Election Expenses Act tax credit (75% of the first $100 [?: the tiers below the cap]; at most $500 a year [verified: Elections Canada, *A History of the Vote*]) makes small donors and direct mail the efficient route.
 
 ### 4.2 Reputation meters
 
@@ -806,10 +818,10 @@ Each is presented plainly, with its odds, before you commit. Most arrive as temp
 |---|---|---|---|---|---|
 | 0 | Backbencher | Backbencher | — | — | — |
 | 0.5 | Caucus committee secretary; special-committee seat; deputy regional caucus chair; government lead on one bill in committee | The party's critic for a single bill; special-committee seat; deputy regional chair; task-force chair | Whip or caucus chair | Many: about 1 for every 4 backbenchers | Each session |
-| 1 | Seat on a prized committee; regional caucus chair; **parliamentary secretary** | Committee seat; regional caucus chair; **critic** for a minor file | Whip; regional caucus vote; PM | About 25 PS; critics about 25 Lib, 10 NDP, 6 SoCred (informal) | PS one-year terms rotated each fall; critics at shuffles |
+| 1 | Seat on a prized committee; regional caucus chair; **parliamentary secretary** | Committee seat; regional caucus chair; **critic** for a minor file | Whip; regional caucus vote; PM | About 25 PS (19 flagged on the 1979 member list [single-source: 31st Canadian Parliament]); critics about 25 Lib, 10 NDP, 6 SoCred (informal) | PS one-year terms rotated each fall [?: ParlInfo]; critics at shuffles |
 | 2 | Committee chair; deputy whip; national caucus chair | Senior critic (Finance, Energy, External, Justice); Public Accounts chair; deputy whip; caucus chair | Leader; caucus vote | About 20 chairs; 4–6 senior critics | Shuffles |
 | 3 | Chief whip; deputy House leader; Minister of State | Chief whip; Opposition House leader; deputy leader | Leader | One to a few each | Rare |
-| 4 | Cabinet minister (outer) | Front-bench shadow cabinet | PM or leader | About 30 ministers | Shuffles every 18–30 months; resignations |
+| 4 | Cabinet minister (outer) | Front-bench shadow cabinet | PM or leader | About 30 ministers (30 sworn in on 4 June 1979, 3 of them senators [verified: 21st Canadian Ministry]) | Shuffles every 18–30 months; resignations |
 | 5 | Inner cabinet (Priorities and Planning); senior portfolio (Finance, External, Justice, Energy, Treasury Board) | Deputy leader plus a senior critic | PM | About 12 | Rare |
 | 6 | Party leader (PM in government) | Party leader | Delegated convention (§9.5) | 1 | A vacancy or a review |
 | Side tracks | Speaker or Deputy Speaker (chosen by the government before 1986); Senate (PM appointment); provincial (§9A), municipal (§9B), media (§9C) and party office (president, campaign chair) | | | | |
@@ -1051,14 +1063,14 @@ On the government benches (PC at the start), a backbencher:
 - inflation, unemployment and interest rates, from a background economy fed by the external event track;
 - federal-provincial temperature per premier (§9A);
 - unity temperature (Quebec);
-- the **promise ledger**: each platform promise is kept, bent, broken or quietly dropped. Examples are the Jerusalem embassy (dropped 29 Oct 1979 on the historical track [firm]), Petro-Canada privatization, and mortgage-interest deductibility.
+- the **promise ledger**: each platform promise is kept, bent, broken or quietly dropped. Examples are the Jerusalem embassy (suspended 29 Oct 1979 on the historical track [single-source: Joe Clark]), Petro-Canada privatization, and mortgage-interest deductibility.
 
 ### 7.2 Cabinet decisions (the minister's core loop)
 
 **Structure:**
-- Full cabinet (about 30) and the inner cabinet, Priorities and Planning (about 12) [?].
-- Cabinet committees: Economic Development, Social Development, Foreign & Defence, Government Operations, Federal-Provincial Relations, Legislation & House Planning.
-- **Envelopes** (PEMS). Each policy area has a yearly envelope with a small reserve. New spending comes out of that reserve or out of cuts within the envelope. Raiding another envelope needs P&P approval.
+- Full cabinet (about 30 [verified: 21st Canadian Ministry]) and Clark's Inner Cabinet (about 12) [?: PCO ministry records].
+- Cabinet committees: Economic Development, Social Development, Foreign & Defence, Government Operations, Federal-Provincial Relations, Legislation & House Planning [?: research-machinery.md only].
+- **Envelopes** (PEMS). Each policy area has a yearly envelope with a small reserve. New spending comes out of that reserve or out of cuts within the envelope. Raiding another envelope needs Inner Cabinet approval [?: research-machinery.md only].
 
 **A decision record:**
 
@@ -1098,7 +1110,7 @@ On the government benches (PC at the start), a backbencher:
 
 - Every confidence vote is a count: Yeas and Nays = Σ members present × whip compliance.
 - **Attendance** per NPC MP is 94% at base. It drops with illness, travel or a junket (the GM's "abroad" list) and with neglect by the whip. Pairs are negotiated by the whips.
-- **The full House in 1979:** PC 136 + SC 6 = 142, against Lib 113 (Speaker Jerome excluded) + NDP 26 = 139. Without SoCred, the government loses 136–139.
+- **The full House in June 1979:** PC 136 + SC 6 = 142, against Lib 113 (Speaker Jerome excluded) + NDP 26 = 139. Without SoCred, the government loses 136–139. By the December vote it stood at PC 136 (Diefenbaker's seat lost to the NDP; SoCred Richard Janelle crossed to the PCs during 1979), SC 5, Lib 113, NDP 27 [single-source: 1979 Canadian federal budget; Richard Janelle; Janelle's crossing date ?]. Burin—St. George's was vacant from Don Jamieson's resignation until the 19 Sep 1979 by-election (§12.2).
 - **The SoCred position is an explicit negotiated variable:** a **Deal** object, `{terms[], partyStatusCountdown, publicity}`, covering party status, the excise tax and Quebec projects.
 
 **Player levers:**
@@ -1109,7 +1121,7 @@ On the government benches (PC at the start), a backbencher:
 - write the caucus case for delaying the budget vote;
 - (as a minister or House officer) negotiate the SoCred deal or soften the gas tax.
 
-**Historical default.** The Crosbie budget lands on 11 Dec 1979 and the subamendment vote follows on 13 Dec [firm]. If the player and the world do nothing different, PC absences of about 3–4 [?] plus SoCred abstention reproduce the 139–133 defeat.
+**Historical default.** The Crosbie budget lands on 11 Dec 1979 and the subamendment vote follows on 13 Dec [verified: 1979 Canadian federal budget; calendar-1979-1990.json]. If the player and the world do nothing different, 3 PC absences (and 1 Liberal absence) plus the abstention of the 5 SoCreds reproduce the 139–133 defeat on Bob Rae's subamendment [single-source: 1979 Canadian federal budget, vote table; ?: the 13 Dec 1979 Journals for the division list].
 
 **Missed votes.** missChance = 6% × House-duty shortfall in hours. Missing a confidence vote the government loses by your margin costs Leader Ledger −50 and triggers the event "the member who brought down the government".
 
@@ -1159,10 +1171,10 @@ The owner's answer: "it is very hard, but it is up to the player what to make of
 
 | Verb | How it works |
 |---|---|
-| **Party-status countdown** | 12 seats bring official party status [firm in outline]: research money, QP slots by right, committee seats. The countdown is always on screen. Reaching it, by by-elections or at a general election, is a major Organizational Accomplishment for every player who helped. |
-| **The Deal with Clark** | The excise-tax and party-status bargain is a `Deal` object (§7.3). A SoCred player can negotiate the terms: party status by a rule change, the 18-cent-a-gallon excise tax [firm] softened, Quebec projects. Each kept term raises SoCred in its ridings; each broken one moves Quebec voters to the Liberals. |
+| **Party-status countdown** | 12 seats bring official party status [verified: Social Credit Party of Canada]: research money, QP slots by right, committee seats. The countdown is always on screen. Reaching it, by by-elections or at a general election, is a major Organizational Accomplishment for every player who helped. |
+| **The Deal with Clark** | The excise-tax and party-status bargain is a `Deal` object (§7.3). A SoCred player can negotiate the terms: party status by a rule change, the 18-cent-a-gallon gasoline "energy tax" [verified: 1979 Canadian federal budget] softened, Quebec projects. Each kept term raises SoCred in its ridings; each broken one moves Quebec voters to the Liberals. |
 | **Ralliement fundraising loop** | No big donors. Money comes from parish suppers, caisse networks and direct mail in rural Quebec: lower yield per hour, but loyal donors (5% churn, not 10%). |
-| **Western cousins** | BC Social Credit governs the province; Alberta Social Credit is the Official Opposition with 4 seats under Bob Clark [fairly sure] (§9A.1). Recruiting candidates, organizers and money from them is a multi-week arc per province. Each has its own agenda and may refuse to be tied to a Quebec party. |
+| **Western cousins** | BC Social Credit governs the province; Alberta Social Credit is the Official Opposition with 4 seats under Bob Clark [verified: 1979 Alberta general election] (§9A.1). Recruiting candidates, organizers and money from them is a multi-week arc per province. Each has its own agenda and may refuse to be tied to a Quebec party. |
 | **Name and brand** | Stay Social Credit, rename, merge with a movement (the WCC from 1980), or turn Quebec-nationalist. The choice changes which voters and cousins respond, and it is a convention vote you must win. |
 | **Floor crossing** | Always available; the GM never treats it as illegitimate (§11.6). |
 | **Party Strength** (Politics & War alliance-building) | Every party carries `strength` 0–100 per province: riding associations, organizers, money and candidates. It grows with Organization-driven hours (recruiting, fundraising, founding associations: +1 to +3 per 6 h) and decays 1 a quarter without work. **Below 25** in a province, the party's candidates there have their base share capped at the provincial poll and no star can be recruited; **at 25 or more** they are viable and the seat model treats them normally. SoCred starts near 15 in Quebec and under 10 elsewhere [design values]. |
@@ -1181,7 +1193,7 @@ The **SoCred Revival** arc (E50) strings these together for an outsider or a sur
   - government backbenchers: 1 every 8–12 weeks (planted);
   - SoCred, without party status: at the Speaker's discretion, about 1 every 2 weeks for the whole caucus;
   - **every player's maiden question**, guaranteed within the first sitting month, whatever the party list says.
-- **Writing.** The question and supplementary are at most 90 words each; a 1979 question ran about 35 seconds.
+- **Writing.** The question and supplementary are at most 90 words each [design value] (today's negotiated limit is 35 seconds a question; the 1979 norm is [?: Procedure and Practice]).
 - **The exchange.** The judge scores the question. The minister NPC's reply is generated and streamed, then the supplementary is played live.
 - **Result fields:**
   - `exchange_edge` (player, even or minister);
@@ -1189,7 +1201,7 @@ The **SoCred Revival** arc (E50) strings these together for an outsider or a sur
   - `clip_worthy`, which raises the evening-news pickup roll from 10% to 35% (code rolls it).
 - **Unparliamentary language** draws a Speaker ruling. Refusing to withdraw gets you **named**: suspended, with no House actions for a week.
 - **Ministers answering.** The judge scores the answer, and opposition NPC questions are generated from Pressure meters. A minister's QP week is a real defence.
-- **Clip of the Week** (the Commons was televised from 1977 [firm in outline]). Each sitting week code shortlists the three most `clip_worthy` exchanges, the player's and NPCs', and the GM picks one as the evening news clip. If it is yours, Profile +3 (inside the weekly writing cap, §13.4), and Favourability moves with `exchange_edge`. A clip where the minister had the edge on you goes into your opponents' **ad bank** and returns at the next campaign as a local set piece you must answer (§9.2).
+- **Clip of the Week** (the Commons was televised from October 1977 [single-source: CPAC]). Each sitting week code shortlists the three most `clip_worthy` exchanges, the player's and NPCs', and the GM picks one as the evening news clip. If it is yours, Profile +3 (inside the weekly writing cap, §13.4), and Favourability moves with `exchange_edge`. A clip where the minister had the edge on you goes into your opponents' **ad bank** and returns at the next campaign as a local set piece you must answer (§9.2).
 
 ### 8.2 Debates
 
@@ -1211,18 +1223,18 @@ The **SoCred Revival** arc (E50) strings these together for an outsider or a sur
   - propose amendments (W);
   - grill witnesses (L);
   - draft a dissent or majority report (W).
-- **Special and joint committees** are showcase arcs: for example the Special Joint Committee on the Constitution of 1980–81, where s. 28 and s. 35 were won [firm]. Winning a real amendment there is a model earned achievement.
+- **Special and joint committees** are showcase arcs: for example the Special Joint Committee on the Constitution of 1980–81, whose hearings opened the Charter to women's and Aboriginal lobbying. The sex-equality clause (s. 28) entered the April 1981 draft, after the committee had reported [single-source: Section 28 of the Canadian Charter of Rights and Freedoms], and Aboriginal rights (later s. 35) were added in the same process [?: date]. Winning a real amendment there is a model earned achievement.
 - **Public Accounts** is chaired by the opposition. It is the scandal engine against the government and draws on Evidence (§10A).
 
 ### 8.5 Private member's bills (hard by design)
 
 **The bill is a document.** You write its text and explanatory note (W, judged as a policy document), and it appears on the Order Paper. A bill that is never drawn still has uses: it can be adopted as a policy-convention resolution, written into the party platform, or moved as a committee amendment to a government bill (a minor Legislative Accomplishment).
 
-1. **The draw.** About 20–30 items per session out of everything submitted; about a 15% chance [?].
+1. **The draw.** Before 1986 the order of private members' items was set by lot and most never reached a vote; from February 1986, 20 items are drawn at random and a committee makes 6 of them votable [single-source: Private member's bill; research-procedure.md]. The pre-1986 odds are [?: Procedure and Practice], so the game uses about a 15% chance per session [design value].
 2. **The first hour.** The bill is talked out 85% of the time. That falls 10 points per cross-party NPC co-sponsor won over and by 30 if a minister signals support, to a minimum of 20%.
 3. **The unanimous-consent ambush.** Possible on a quiet Friday with the Procedure skill. Success = 10% + 5% per IOU from other parties' House leaders. One "No" kills it.
 4. **Government adoption.** The minister takes up the idea, and you get a minor Accomplishment.
-5. **Passage.** A notable Legislative Accomplishment, or a major one if it is significant: the Canada Day bill, rushed through on 9 July 1982 [firm], is the precedent.
+5. **Passage.** A notable Legislative Accomplishment, or a major one if it is significant: the Canada Day bill, rushed through on 9 July 1982 [verified: Canada Day], is the precedent.
 
 ### 8.6 Procedure as editable rules (Nomic, lightly)
 
@@ -1234,13 +1246,13 @@ The **SoCred Revival** arc (E50) strings these together for an outsider or a sur
   - an ethics commissioner (a generated-years possibility) raises Evidence discovery by 25%.
 - **Speaker rulings** (Nomic's Calls for Judgement) are stored as precedent records `{id, week, question, ruling, citedBy[]}`. Later rulings must stay consistent with them: the GM is sent the relevant precedents with each point of order. You can cite a precedent by ID in a point of order or question of privilege, and a matching citation adds +10 to that procedural play. Patriation (1980–82) is the big rules-change set piece.
 - **Era B procedure** (Dec 1982) is a scheduled rule swap that play can delay or change.
-- **The bell-ringing crisis** (March 1982 [firm] on the historical track) is available as an opposition play once the conditions exist: weeks of paralysis, high stakes and a rules change afterwards.
+- **The bell-ringing crisis** (about two weeks in March 1982 on the historical track [?: exact dates]) is available as an opposition play once the conditions exist: weeks of paralysis, high stakes and a rules change afterwards.
 
 ### 8.7 Confidence and dissolution
 
 - **Confidence votes:** the Throne Speech, budget motions, supply, and any motion the government declares a confidence matter.
 - **When the government loses**, the PM NPC asks for dissolution. The Governor General follows convention; Schreyer grants it (an anchor).
-- **The writ** sets polling day at least 50 days out [firm in outline], and the campaign begins (§9.2).
+- **The writ** sets polling day at least 47 days out (the minimum until 1997) [single-source: Elections Canada, *A History of the Vote*, ch. 4], and the campaign begins (§9.2).
 
 ---
 
@@ -1253,17 +1265,17 @@ The **SoCred Revival** arc (E50) strings these together for an outsider or a sur
   - a 4–6 week membership sign-up race; new members per week = Organization × hours × 1.5 + allies;
   - meeting night: turnout weighted by enthusiasm; multiple ballots with 3 or more candidates; your speech (W) swings 3–10% of the room;
   - abuses (instant members, buses) are available, with Evidence and Rumour.
-- **The leader's signature.** The leader can refuse to sign your nomination papers [firm]. With Leader Loyalty < 15 and an active scandal, the veto chance is 50%. You can still run as an independent.
+- **The leader's signature.** The leader can refuse to endorse your candidacy, which keeps the party name off your ballot (Canada Elections Act since 1970) [single-source: research-procedure.md; Elections Canada, *A History of the Vote*]. With Leader Loyalty < 15 and an active scandal, the veto chance is 50%. You can still run as an independent.
 - **Outsiders and the defeated** must win an open nomination. Opportunities come from the GM's list of retiring members, by-elections and unheld ridings. Unheld ridings are easier to get and harder to win.
 - **Star candidates.** A leader may recruit a high-Profile outsider, such as a journalist or mayor, and parachute them in, which angers the local association.
 
 ### 9.2 Campaigns
 
-A campaign runs 7–8 weekly turns, with at least 50 days of writ [firm in outline]. Weekly hours rise to 80.
+A campaign runs 7–8 weekly turns, with at least 47 days of writ [single-source: Elections Canada, *A History of the Vote*]; the 1979 campaign ran 57 days. Weekly hours rise to 80.
 
 **Money:**
-- **Spending cap:** about $1 per elector for the first 15k, $0.50 for the next 10k and $0.25 beyond that, plus a rural allowance; typically $25k–$40k [?]. Overspending is an offence (Evidence).
-- **Reimbursement:** 50% of expenses at 15% of the vote [firm in outline, the share is ?]. This is a real stake for NDP and SoCred candidates.
+- **Spending cap:** about $1 per elector for the first 15k, $0.50 for the next 10k and $0.25 beyond that, plus a rural allowance, indexed [?: the formula, in the Chief Electoral Officer's 1979 report]; typically $25k–$40k [?: 1979 candidate limits, same report]. The 1974 Act's candidate limits themselves are [verified: Elections Canada, *A History of the Vote*]. Overspending is an offence (Evidence).
+- **Reimbursement:** a candidate with at least 15% of the valid vote gets a partial refund set by a per-elector formula; registered parties get back 50% of their radio and TV advertising [verified: Elections Canada, *A History of the Vote*, ch. 3]. The game approximates the candidate refund as about 50% of expenses [design value]. This is a real stake for NDP and SoCred candidates.
 
 **Local meters:**
 - canvass coverage (0–100%);
@@ -1293,11 +1305,10 @@ A campaign runs 7–8 weekly turns, with at least 50 days of writ [firm in outli
 
 ### 9.3 The seat model (all 282 ridings)
 
-**Base shares.** ridings-1979.json holds a winner and a margin band, not vote counts. Owner answer 14 makes the **actual 1979 riding vote shares** (public Elections Canada and Library of Parliament results) the required seed, which will also settle the 39 low-confidence ridings; loading them is part of the M0 verification pass (§16, §17 Q11). The estimate below is a development stand-in only, and nothing built on it ships:
-- the winner's share = provincial party share + lead/2, where lead is 22 (safe), 12 (likely), 6 (lean) or 2 (tossup);
-- the remainder is split in proportion to provincial shares;
-- a one-off normalization keeps provincial totals near the 1979 results [?];
-- the result is stored as `baseShares`.
+**Base shares.** Owner answer 14 makes the **actual 1979 riding vote shares** the required seed, and they are now loaded: `baseShares` = `shares1979` from `data/ridings-1979.json` (PC, LIB, NDP, SC and OTH for every riding) [single-source per riding: each riding's article; party sums equal the national totals]. No estimate or normalization is needed; the margin-band stand-in of revision 4 is retired.
+- `OTH` (minor parties and independents) is carried as a fixed share and does not swing.
+- A party with no 1979 candidate in a riding (often SoCred outside Quebec) has share 0 and stays at 0 unless it nominates one. A new candidate starts at a floor of 1–3 points [design value].
+- The riding's real 1979 turnout, where known (59 of 282), sets its turnout; elsewhere code uses the provincial average [design value].
 
 **Each riding:**
 
@@ -1319,9 +1330,9 @@ normalize → first past the post → flag 15% reimbursement
 
 Each published poll carries a **footnote listing its inputs** in plain words ("Tories −1.5: budget backlash; −0.5: Sleaze"), the transparent model that answers the polsims' "biased modeller" complaint. Your own writing shows up there through Local and Profile, and weekly in the doorstep read (§2.2).
 
-**Diaspora and community blocs.** The Ethnic communities interest group is split into blocs (Ukrainian, Polish, Jewish, Arab, Sikh, Portuguese, Greek, Italian and Chinese Canadians, among others), each with a weight per riding taken from census-based data [?]. Foreign-policy votes, statements and World Desk decisions (§10B.1) move a bloc's term by ±1–4 points in the ridings where it is weighted. Blocs react to documented policy stakes (a boycott, an immigration case, a homeland crisis), never to stereotypes, and generated bloc leaders are reviewed with the other community content (§17, Q13).
+**Diaspora and community blocs.** The Ethnic communities interest group is split into blocs (Ukrainian, Polish, Jewish, Arab, Sikh, Portuguese, Greek, Italian and Chinese Canadians, among others), each with a weight per riding taken from census-based data (an open M0 data task: the weights are not yet loaded, and `setting`, `language` and `region` in the riding file are still estimates [?: 1976 and 1981 census]). Foreign-policy votes, statements and World Desk decisions (§10B.1) move a bloc's term by ±1–4 points in the ridings where it is weighted. Blocs react to documented policy stakes (a boycott, an immigration case, a homeland crisis), never to stereotypes, and generated bloc leaders are reviewed with the other community content (§17, Q13).
 
-**Calibration.** Replaying 1979 is only a sanity check, because base shares are built from the 1979 winners. **The real test is 1980:** feed in the real 1980 regional swings, and the model must return Lib 147, PC 103, NDP 32, SC 0 [firm], ±5 per party.
+**Calibration.** Replaying 1979 is only a sanity check, because base shares are the 1979 results. **The real test is 1980:** feed in the real 1980 regional swings, and the model must return Lib 147, PC 103, NDP 32, SC 0 [verified: 1980 Canadian federal election; riding file], ±5 per party. Because the riding file holds every riding's 1980 result (`result1980`), the test also reports how many ridings the model calls correctly and how many of the 46 seats that really changed hands it flips; both are tracked across tuning runs. (Frontenac voted late, on 24 March 1980.)
 
 **Election night:**
 - Results come in by region in poll-closing order: Atlantic, then Quebec and Ontario, the Prairies, BC and the North.
@@ -1336,8 +1347,8 @@ Each published poll carries a **footnote listing its inputs** in plain words ("T
 **By-elections:**
 - The same model on one riding, with swing = national mood × 1.5 against the government.
 - They draw high attention: the parties send MPs, and the player can be sent too.
-- **Vacancy timing:** the government must call the by-election within 180 days [?]. Code sets polling day **13–26 weeks** after the vacancy, earlier when the government thinks it can win, so there is nearly always a by-election somewhere on the calendar.
-- **Redistribution** (generated years): the next Representation Order [?: about 295 seats, first used in 1988] redraws the map. Merged ridings force incumbents of the same party into nomination fights; that churn is deliberate.
+- **Vacancy timing:** the writ must be issued between 11 and 180 days after the Speaker's warrant reaches the Chief Electoral Officer [single-source: Casual vacancy; ?: whether the 1979 Act said the same], and polling day follows at least 47 days later. Code sets polling day **13–26 weeks** after the vacancy, earlier when the government thinks it can win, so there is nearly always a by-election somewhere on the calendar.
+- **Redistribution** (generated years): the next Representation Order (295 seats under the Representation Act, 1985, first used in 1988 [verified: 1988 Canadian federal election; Representation Act, 1985]) redraws the map. Merged ridings force incumbents of the same party into nomination fights; that churn is deliberate.
 
 ### 9.4 Leadership reviews
 
@@ -1374,7 +1385,7 @@ Each term decays (§11.6). Starting values: PC 18, LIB 22, NDP 5, SC 30.
 - French ≥ 2 for the PCs and Liberals, or a francophone co-chair with Profile ≥ 40;
 - an endorsement threshold: 8 caucus members or senators, or 25 riding presidents;
 - 150 committed delegates within the first 4 weeks;
-- a war chest of $50k before declaring and $150k by convention (1983 money [?]), plus the entry fee [?].
+- a war chest of $50k before declaring and $150k by convention [design values], plus the entry fee ($5,000 at the 1983 PC convention [single-source: 1983 Progressive Conservative leadership election]).
 
 **Running anyway is allowed.** The Career screen states plainly how a non-credible run tends to end. Alternatives:
 - run as a "message candidate" (Party Base ≥ 30: Profile gains and a few delegates);
@@ -1384,13 +1395,13 @@ Each term decays (§11.6). Starting values: PC 18, LIB 22, NDP 5, SC 30.
 **Organizer races come first.** Most players meet a leadership race as a **delegate organizer**: you back a candidate and run delegate slates in your region, and posts repay you if they win. This mode ships first (M2). It covers the Liberal convention of about March 1980 that follows if Clark survives December 1979 (branch card 1). Running yourself uses the full rules below (M7).
 
 **The race** (8–16 weekly turns):
-- **Delegates** [?]: PC about 3,000 (6 per riding plus ex officio, youth and campus); Liberal about 3,400; NDP about 2,000+, including union-affiliated delegates.
+- **Delegates:** PC about 3,000 (2,988 voted on the first ballot in 1983: 6 per riding, 2 of them youth, plus 3 per campus club, ex officio and at-large) [verified: 1983 Progressive Conservative leadership election]; Liberal about 3,450 (3,437 voted in 1984) [verified: 1984 Liberal Party of Canada leadership election]; NDP about 1,650 (1975), including union-affiliated delegates [single-source: 1975 New Democratic Party leadership election].
 - **Delegate selection meetings** in each riding, as scheduled:
   - you allocate **organizers**, a pool driven by Organization, money and endorsements;
   - each riding's split = softmax(effort × 0.08 + baseline), where the baseline comes from regional standing, faction and Party Base;
   - youth and campus slates are cheap and volatile ("kiddie delegates", with scandal risk).
 - **Debates** (W/L): 3–4 forums, one in French; each swings undecided delegates by 1–4%.
-- **Money:** hundreds of thousands [?]. Debt after the race becomes a personal-finance event.
+- **Money:** hundreds of thousands [?: 1983 campaign spending]. Debt after the race becomes a personal-finance event.
 
 **The convention:**
 - Your speech (W, 1,200–2,000 words) moves 3–8% of the floor on the first ballot only.
@@ -1420,21 +1431,21 @@ All ten provinces, plus the Yukon and NWT as a lighter layer. Each has:
 
 | Data | Contents |
 |---|---|
-| `province` | Code, legislature name (Legislative Assembly or National Assembly), seats, parties, current premier and government, a seat-count snapshot at June 1979 [?], `nextElectionWindow`, provincial Gallup |
+| `province` | Code, legislature name (Legislative Assembly or National Assembly), seats, parties, current premier and government, a seat-count snapshot at June 1979 (from `people-1979.json` `provinces[]`: each province's last general election before June 1979; 6 provinces verified, 4 single-source; by-elections and floor-crossings since then not applied, and Newfoundland and Quebec pre-dissolution standings are [?: legislature records; the 1975 and 1976 results stand in]), `nextElectionWindow`, provincial Gallup |
 | Premier NPC | Tier S for your own province, Tier A elsewhere. Has a `federalAsk` list and red lines. |
 | Provincial cabinet | 3–6 named members (Tier B), the rest as stats only |
-| Opposition leaders | Real where verified (Ryan QC [firm]; Barrett BC [firm]; in Alberta, Robert (Bob) Clark of Social Credit as Leader of the Opposition [fairly sure], with Grant Notley the NDP leader and its sole MLA [firm]; others [?]), otherwise generated |
+| Opposition leaders | All real (`people-1979.json`): Ryan QC (Liberal leader; MNA for Argenteuil from 1979) [single-source]; Barrett BC [verified]; Robert (Bob) Clark of Social Credit AB [verified], with Grant Notley the NDP leader and its sole MLA [verified]; Don Jamieson NL (Lib, from the 18 June 1979 election); Bennett Campbell PE (Lib); Gerald Regan NS (Lib); Joseph Daigle NB (Lib); Stuart Smith ON (Lib); Howard Pawley MB (NDP, interim leader from 22 Jan 1979); Dick Collver, then Eric Berntson later in 1979, SK (PC) [verified: provincial election pages and the leaders' articles] |
 | Seats | Counts by party, plus 6–15 named marginal seats per province with `baseShares`. The game needs results, not 700 biographies. |
 | Party links | Provincial "cousins" of each federal party (often a different name or alignment: BC Social Credit, the PQ, the Union nationale) |
 
-**Alberta Social Credit is a live party.** The 14 March 1979 Alberta election gave PC 74, Social Credit 4, NDP 1 [firm in outline]. Social Credit is the Official Opposition: declining, but with a real machine. It is the natural vehicle for the owner's "Albertan makes SoCred a national force" path (§7.6). The Western Canada Concept appears from 1980.
+**Alberta Social Credit is a live party.** The 14 March 1979 Alberta election gave PC 74, Social Credit 4, NDP 1 [verified: 1979 Alberta general election]. Social Credit is the Official Opposition: declining, but with a real machine. It is the natural vehicle for the owner's "Albertan makes SoCred a national force" path (§7.6). The Western Canada Concept appears from 1980 [single-source: Western Canada Concept; the article also says 1981].
 
-**Premiers at the start** [firm unless marked]:
+**Premiers at the start** [verified: provincial election pages; `people-1979.json`] (Hatfield was sworn in on 11 November 1970 [verified: Richard Hatfield; List of premiers of New Brunswick]; the swearing-in dates of Buchanan and Lyon are [?: from memory; check each premier's article or the Executive Council records]):
 
 | Province | Premier | Federal ask |
 |---|---|---|
 | NL | Peckford (PC) | Offshore jurisdiction (Hibernia) |
-| PE | MacLean (PC), sworn in May 1979 | Federal transfers, ferries |
+| PE | MacLean (PC), sworn in 3 May 1979 after the 23 April election | Federal transfers, ferries |
 | NS | Buchanan (PC) | Offshore, Cape Breton coal and steel |
 | NB | Hatfield (PC) | Bilingualism, regional development |
 | QC | Lévesque (PQ) | The referendum on sovereignty-association |
@@ -1446,20 +1457,20 @@ All ten provinces, plus the Yukon and NWT as a lighter layer. Each has:
 
 ### 9A.2 Provincial election calendar
 
-These are real dates where known. Newfoundland's 18 June 1979 is [firm]; the rest are [?] to verify. Divergence can move them: a premier calls early when polls favour it. After 1984, elections follow generated four-year cycles.
+These are real dates [verified: each election page; `calendar-1979-1990.json` holds seats, vote shares and the premier after for all 33 provincial general elections of 1979–1990]. Divergence can move them: a premier calls early when polls favour it. After 1984, elections follow generated four-year cycles.
 
 | Province | Elections in the window |
 |---|---|
-| NL | 18 Jun 1979 (week 3); Apr 1982 |
-| PE | (Apr 1979, before the start); Sep 1982 |
-| NS | Oct 1981; Nov 1984 |
-| NB | Oct 1982 |
-| QC | **20 May 1980 referendum** (a hard anchor if the PQ governs); Apr 1981 general; then 1985 |
-| ON | Mar 1981; then 1985 |
-| MB | Nov 1981 (NDP gain on the real track) |
-| SK | Apr 1982 (PC landslide on the real track) |
-| AB | Nov 1982 (plus the Olds–Didsbury WCC by-election, Feb 1982 [firm]) |
-| BC | (May 1979, before the start); May 1983 |
+| NL | 18 Jun 1979 (week 3); 6 Apr 1982 |
+| PE | (23 Apr 1979, before the start); 27 Sep 1982 |
+| NS | 6 Oct 1981; 6 Nov 1984 |
+| NB | 12 Oct 1982 |
+| QC | **20 May 1980 referendum** (a hard anchor if the PQ governs); 13 Apr 1981 general; then 2 Dec 1985 |
+| ON | 19 Mar 1981; then 2 May 1985 |
+| MB | 17 Nov 1981 (NDP gain on the real track) |
+| SK | 26 Apr 1982 (PC landslide on the real track) |
+| AB | 2 Nov 1982 (plus the Olds–Didsbury by-election of 17 Feb 1982, won by Gordon Kesler of the WCC) |
+| BC | (10 May 1979, before the start); 5 May 1983 |
 
 ### 9A.3 How federal players interact
 
@@ -1536,32 +1547,41 @@ Each city has:
 - `grandProject` and `federalAsks` lists;
 - an election calendar.
 
-**Mayors in mid-1979.** Verify before shipping; an unverified mayor is replaced by a generated one:
+**Mayors in mid-1979** (all sixteen real, from `people-1979.json` `cities[]`; sources are each city's *List of mayors* page and the mayor's article; 10 verified, 6 single-source). A mayor who later fails a check is replaced by a generated one:
 
 | City | Mayor | Confidence |
 |---|---|---|
-| Montreal | Jean Drapeau | firm |
-| Toronto | John Sewell | firm |
-| Ottawa | Marion Dewar | firm |
-| Vancouver | Jack Volrich | fairly sure |
-| Calgary | Ross Alger | fairly sure |
-| Edmonton | Cec Purves | fairly sure |
-| Quebec City | Jean Pelletier | fairly sure |
-| St. John's | Dorothy Wyatt | fairly sure |
-| Winnipeg | Robert Steen died in 1979; Bill Norrie succeeded | ? |
-| Hamilton, Halifax, Regina, Saskatoon, Victoria, London, Windsor | — | ? Generated unless verified. Each generated mayor still gets a full voice card, a `grandProject` and a federal ask, so these cities play as fully as Montreal |
+| Montreal | Jean Drapeau | verified |
+| Toronto | John Sewell | verified |
+| Ottawa | Marion Dewar | verified |
+| Vancouver | Jack Volrich | verified |
+| Calgary | Ross Alger | verified |
+| Edmonton | Cec Purves | verified |
+| Quebec City | Jean Pelletier | verified |
+| St. John's | Dorothy Wyatt | verified |
+| Winnipeg | Robert Steen died in office on 10 May 1979; Bill Norrie succeeded him later in 1979 [single-source: Robert Steen; Bill Norrie]. Until then an unnamed acting mayor holds the chair (who it was, and Norrie's start date, are [?: Winnipeg council minutes]) | single-source |
+| Hamilton | Jack MacDonald | verified |
+| Halifax | Edmund Morris | single-source |
+| Regina | Henry Baker (Larry Schneider from the fall 1979 election) | single-source |
+| Saskatoon | Cliff Wright | single-source |
+| Victoria | Michael Young (William Tindall from late 1979) | single-source |
+| London | Al Gleeson | single-source |
+| Windsor | Bert Weeks | verified |
+
+Each of the seven smaller-city mayors gets a full voice card, a `grandProject` and a federal ask, so these cities play as fully as Montreal.
 
 **Drapeau is the template for a mayor who is a force:** Olympic debt, grand plans and a direct line to Ottawa. His `grandProject` field creates bid rivalries between cities and pulls MPs into them.
 
 ### 9B.2 Municipal election calendar
 
-All [?] to verify; real dates where known, otherwise generated:
-- **Ontario cities:** November 1980 and November 1982 (two-year terms), then 1985.
-- **Montreal:** November 1982.
-- **Vancouver:** November 1980, then every two years.
-- **Calgary, Edmonton and Winnipeg:** October 1980 and October 1983.
-- **Quebec City:** November 1981.
-- **Others:** generated three-year cycles.
+Real dates, from `calendar-1979-1990.json` (64 municipal elections for the sixteen cities, 1979–1990):
+- **Ontario cities:** 10 November 1980 and 8 November 1982 (two-year terms), then November 1985 (three-year) [verified: the 1980 and 1982 Toronto and Ottawa municipal elections].
+- **Montreal:** 14 November 1982 [verified].
+- **Vancouver:** November 1980, then every two years [single-source: Mike Harcourt] (the exact polling days before 1990 are [?: Vancouver city archives]).
+- **Calgary, Edmonton and Winnipeg:** October 1980 and October 1983 (Edmonton 15 Oct 1980 and 17 Oct 1983; Winnipeg 22 Oct 1980 and 26 Oct 1983; Calgary 15 Oct 1980 and 17 Oct 1983) [verified for Edmonton; single-source for Calgary and Winnipeg].
+- **Quebec City:** 15 November 1981 [verified: calendar-1979-1990.json].
+- **St. John's:** 3 November 1981 [single-source].
+- **Halifax, Regina, Saskatoon and Victoria:** the mayors elected are sourced, but the polling days follow a guessed statutory pattern (NS third Saturday in October; SK fourth Wednesday in October; BC third Saturday in November) [?: city archives]. Victoria and Regina change mayor in the fall of 1979 on the real track.
 
 The real 1980 races are hooks: new mayors were elected in Calgary, Vancouver and Toronto. The real people who won are **soft anchors**, played straight. A player candidate can change the outcome.
 
@@ -1589,7 +1609,7 @@ The real 1980 races are hooks: new mayors were elected in Calgary, Vancouver and
 
 ### 9B.4 Municipal ladder
 
-- **Ladder:** alderman → board of control or executive committee → mayor. In 1979 Ottawa, Hamilton and London had boards of control with elected controllers [verify dates; Ottawa's ended about 1980 [?]]. Toronto abolished its board of control in 1969 and used an executive committee [fairly sure]; Montreal and Quebec City had executive committees.
+- **Ladder:** alderman → board of control or executive committee → mayor. In 1979 Ottawa, Hamilton and London had boards of control with elected controllers; Ottawa's and Hamilton's were abolished in 1980, London's lasted until 2010 [verified: Ottawa Board of Control; Hamilton City Council; London City Council]. Toronto abolished its board of control in 1969 and replaced it with an executive committee [verified: Toronto Board of Control]; Montreal and Quebec City had executive committees.
 - **Fixed load:** 8–12 hours a week, so municipal work combines well with a day job, which is realistic.
 - **Gates:** smaller than federal, with the same shape. A mayoral run needs Profile in the city ≥ 30, Accomplishment weight ≥ 2 and a slate or machine.
 - **Elections** use the seat model on wards, and the mayoral race is a citywide single riding. Slates (Civic Party, MCM, TEAM, COPE, NPA) work as parties.
@@ -1658,7 +1678,7 @@ Fixed load: 25–35 hours of deadlines; a daily is heavier than a weekly. **The 
 
 This is the single tier table; the catalogue's six tiers and revision 3's capital ranges are merged here. Tiers unlock **in order**: to found or buy tier N you must own a going outlet of tier N − 1, with one exception: an acquisition card (E52, often when an NPC owner dies or sells) lets anyone with the capital buy a daily outright. Founding tier 0 needs Byline ≥ 40 or Readership ≥ 20; owning tier 1 or above needs Byline ≥ 60 (or a tycoon background) and the Business management skill (or 26 more weeks). Personal funds, investors or loans must cover the capital.
 
-| Tier | Outlet | Capital [all ?] | Revenue drivers | Regulatory step |
+| Tier | Outlet | Capital [design values] | Revenue drivers | Regulatory step |
 |---|---|---|---|---|
 | 0 | Newsletter or Hill insider sheet | $5k–20k | Subscriptions | none |
 | 1 | Political magazine, tabloid weekly or community weekly | $80k–150k | Local ads, circulation | none |
@@ -1745,7 +1765,7 @@ The 48 research templates plus 7 added by the round-2 answers. Details for each 
 | A8 | A regional development grant for a plant (DREE/DRIE) |
 | A9 | A Crown corporation headquarters or research lab |
 | A10 | Host a festival, convention or summit (Montebello G7 1981 [firm]; your party's convention) |
-| A11 | An anniversary or heritage celebration (Toronto 150, the 1984 bicentennials, Québec 84) |
+| A11 | An anniversary or heritage celebration (Toronto 150, the 1984 bicentennials, Québec 84 [?: not checked]) |
 | A12 | A highway, bridge or ferry |
 | A13 | An arts or cultural institution |
 
@@ -1758,10 +1778,10 @@ The 48 research templates plus 7 added by the round-2 answers. Details for each 
 | B16 | Farm crisis and foreclosures |
 | B17 | Mortgage renewal shock (1981–82) |
 | B18 | A strike in federal jurisdiction (back-to-work) |
-| B19 | A Crown corporation or company bailout (Chrysler, Massey, Dome [firm in outline]) |
+| B19 | A Crown corporation or company bailout (Chrysler, Massey, Dome; Massey-Ferguson's federal-Ontario rescue [single-source: Massey Ferguson], Chrysler and Dome [?: not rechecked]) |
 | B20 | A fishery quota cut |
 | B21 | The Crow Rate |
-| B22 | "Save our train" (VIA cuts, Nov 1981 [firm]) |
+| B22 | "Save our train" (VIA cuts of about 40%, 1981 [single-source: Via Rail]; November effective date [?: Via Rail annual report]) |
 | B23 | A tight-money protest |
 
 **C. Disasters**
@@ -1913,7 +1933,7 @@ Stigma tags are permanent: "widely suspected", "under a cloud", "resigned in dis
 
 ### 10A.5 The investigation and inquiry tracks
 
-Modelled on recurring Canadian patterns (bid-rigging and kickbacks on public works, bagman influence peddling, caucus-expense frauds, allegations that resurface decades later [memory, see forum-media-corruption-world.md]), all played out on fictional people only. Two tracks run separately, and both can run at once:
+Modelled on recurring Canadian patterns (bid-rigging and kickbacks on public works, bagman influence peddling, caucus-expense frauds, allegations that resurface decades later: design patterns from forum-media-corruption-world.md, never stated as history), all played out on fictional people only. Two tracks run separately, and both can run at once:
 
 | Track | Stages | Weekly pressure |
 |---|---|---|
@@ -1939,14 +1959,14 @@ Modelled on recurring Canadian patterns (bid-rigging and kickbacks on public wor
 
 - A conviction brings a fine, or a sentence of **3–60 months** of game time for indictable offences [design values].
 - In prison the character's only actions are writing: a memoir (§6B.3), letters, interviews and columns. Fast-forward runs in monthly batches. The memoir can expose others.
-- On release the character is barred from office for **5 years** [?: the real disqualification rules for corrupt practices need checking] but can work in media, lobbying or the backroom.
+- On release the character is barred from office for **5 years** [design value; the real corrupt-practice disqualification period is ?: Canada Elections Act, 1979 text] but can work in media, lobbying or the backroom.
 - The player can switch to a successor at any point (§6B.3).
 
 ### 10A.7 The money trail and party Sleaze
 
 - **Pots.** Money moves between the pots of §4.1 (personal, campaign, war chest, company) only by logged legal transfers. An illegal move adds Evidence = amount ÷ $10k (minimum 1, maximum 3 per act), which makes the audit trail something a player can follow.
-- **Era rules.** Corporate and union donations are legal federally in 1979 [firm in outline], as they stayed until 2004; Quebec's 1977 law banned them provincially [memory, check]. A campaign-finance law passed in play changes this (§8.6).
-- **Sleaze** (the 1990s British "sleaze" pattern, and runs of ministerial resignations that tarred whole governments [memory]). Each party's Sleaze = (sum of its members' Rumour above 3) ÷ 10, counting the player and fictional NPCs (real people's Rumour is always 0). Each point costs the party 0.5 national points (§9.3). Above 3 it triggers an NPC purge or reform push, which can turn caucus against the most suspected member, possibly you. Your corruption hurts your friends; theirs hurts you.
+- **Era rules.** Corporate and union donations are legal federally in 1979; they were capped from 2004 and banned from 2007 [verified: Federal political financing in Canada]. Quebec's 1977 law limited party donations to individual electors [?: the French page was not found]. A campaign-finance law passed in play changes this (§8.6).
+- **Sleaze** (the 1990s British "sleaze" pattern, and runs of ministerial resignations that tarred whole governments; a design pattern, not stated as history). Each party's Sleaze = (sum of its members' Rumour above 3) ÷ 10, counting the player and fictional NPCs (real people's Rumour is always 0). Each point costs the party 0.5 national points (§9.3). Above 3 it triggers an NPC purge or reform push, which can turn caucus against the most suspected member, possibly you. Your corruption hurts your friends; theirs hurts you.
 
 ### 10A.8 The long tail
 
@@ -1961,12 +1981,12 @@ From owner answer 9, run as a weekly **World Desk** bulletin in the style of alt
 ### 10B.1 The world track
 
 External events are hard anchors. Canada bends the response, not the cause:
-- the Iran hostage crisis and the Canadian Caper (28 Jan 1980 [firm]);
+- the Iran hostage crisis and the Canadian Caper (escape 27 Jan 1980, made public 29 Jan [verified: Canadian Caper]);
 - the Soviet invasion of Afghanistan and the Moscow boycott;
 - Thatcher (1979) and Reagan (1980);
 - the Volcker rate shock;
 - oil prices;
-- the Falklands (1982); KAL 007 (1983); cruise-missile testing over Alberta (1983);
+- the Falklands (1982); KAL 007 (1983); cruise-missile testing over Alberta (agreed 1983 [?: agreement and first-test dates]);
 - the G7 summits;
 - apartheid sport boycotts (Gleneagles).
 
@@ -1984,7 +2004,7 @@ These feed the economy model, the foreign-affairs critic's material, External Af
 
 The structure follows Diplomacy: secret orders resolved simultaneously.
 
-**Who.** Any player with Organization ≥ 6, a campaign Accomplishment, International standing ≥ 10, or a party connection (the Socialist International for the NDP, the Liberal International for the Liberals, and, from 1983, the International Democrat Union for the PCs [memory]), especially when out of office (a natural Wilderness job).
+**Who.** Any player with Organization ≥ 6, a campaign Accomplishment, International standing ≥ 10, or a party connection (the Socialist International for the NDP, the Liberal International for the Liberals, and, from 1983, the International Democrat Union for the PCs [single-source: International Democracy Union; founded 24 June 1983]), especially when out of office (a natural Wilderness job).
 
 **Clients** (offered as E54 cards) are always **fictional people inside real contests**:
 - a fictional candidate, riding campaign or party official within a sister party in the UK (1983), the US (1980 and 1984 primaries and generals), France (1981), Australia (1983) or New Zealand (1984);
@@ -2044,9 +2064,9 @@ When a tier is full, the least relevant NPC drops: ranked by weeks since contact
 
 | Group | Content |
 |---|---|
-| Real 1979 figures (about 140, from research-parliament.md) | Leaders, the Clark ministry, Liberal and NDP front benches, SoCred, out-of-House heavyweights (Turner, Mulroney, Stanfield, Douglas), premiers, verified provincial opposition leaders, verified mayors, labour and business voices. Each carries `real:true` and an anchor: **fixed** (life events follow history: Diefenbaker's death), **soft** (career moves follow history when preconditions hold) or **free** (agenda engine from day one). |
-| **Verification gate** | A real person ships only if their name, seat and role check out against ParlInfo. Any MP whose riding data is medium or low confidence becomes a **generated MP**. |
-| Generated MPs (about 140–180) | Name pools by region, language and birth decade; age N(49, 9); careers by setting; ideology prior = party mean + regional offset + noise; seniority from margin; **exactly one hook** each (40% ambition, 20% cause, 15% grievance, 15% secret, 10% eccentric); women at a default of 3.5% (10 of 282 in 1979 [firm]), rising at each election (a setting, §17) |
+| Real 1979 figures (about 140, drawn from `people-1979.json`: the ministry, House officers, leaders and party presidents, premiers and provincial opposition leaders, the sixteen mayors and selected MPs) | Leaders, the Clark ministry, Liberal and NDP front benches, SoCred, out-of-House heavyweights (Turner, Mulroney, Stanfield, Douglas), premiers, verified provincial opposition leaders, verified mayors, labour and business voices. Each carries `real:true` and an anchor: **fixed** (life events follow history: Diefenbaker's death), **soft** (career moves follow history when preconditions hold) or **free** (agenda engine from day one). |
+| **Verification gate** | A real person ships only if their name, seat and role are **verified** in `people-1979.json` (two sources agree). All 282 MPs elected in 1979 are there: 277 verified and 5 single-source (McCain, Corbin, Geoffrey Scott, Paul Dick, William C. Scott), who stay generated stand-ins until rechecked. A ParlInfo check is still wanted before public launch (§17 Q3). |
+| Generated MPs (about 140–180) | Name pools by region, language and birth decade; age N(49, 9); careers by setting; ideology prior = party mean + regional offset + noise; seniority from margin; **exactly one hook** each (40% ambition, 20% cause, 15% grievance, 15% secret, 10% eccentric); women at a default of 3.5% (10 of 282 in 1979 [single-source: Women in Canadian politics]), rising at each election (a setting, §17) |
 | **Stand-ins for real seats** | A generated MP who sits in a real riding in place of its real 1979 member could be read as that person. So stand-ins follow the real-person rules: no secret, no hidden role, no corruption, and they do not copy the real member's first-election year or biography. Their one hook is drawn from ambition, cause, grievance or eccentric. Secrets and hidden roles go only to fully fictional roles: staff, riding people, lobbyists, reporters, and MPs first elected in-game after June 1979. |
 | Senators (about 104) | Summarized; named only when relevant |
 | Press Gallery (12 fictional reporters at fictional outlets) | The National Ledger (Fennimore), Le Réveil (Vachon), La Voix de l'Est (Thibodeau), Northam News (Dubchak), DBC's The Nightly (Tolliver), TransCanada TV (Pruett), The Courier (Kostash), Canadian Wire Service (Inkster), The Capital Journal (Garneau; can fold in Aug 1980), Atlantic Wire (MacRury), a union weekly (Wozniak), a Saturday Night-style monthly (Ames). Each riding also gets a fictional local weekly, an AM phone-in host, and in Quebec, *L'Hebdo de [town]*. |
@@ -2230,6 +2250,7 @@ The target rate is 1–3 crossings per Parliament (Horner in 1977 [firm]). A SoC
 - **Owner answer 11, made a test:** with about 450 fictional NPCs, the table gives roughly 2 deaths a year, and fewer than 1 in 10 of them under 55 (§13.9).
 - At most 1 fictional death per quarter, from any party, the player's own party, the media, the provinces or the cities.
 - **Real people die only on their documented death dates** (if the toggle is on), never earlier and never by invented causes. People still alive today never die in-game; in generated years they retire off-stage.
+- **The real dates come from `people-1979.json` `people{}`**: 337 real people, 255 dead (all but Steen after June 1979), 80 living and 2 unknown (Gleeson and Henry Baker, treated as living). Death dates are 119 verified, 135 single-source and 1 conflict. Rules: a year-only date (`diedPrecision: "year"`) puts the death off-stage on 31 December of that year, so it is never early; an unknown or conflicting date counts as living until resolved. The open conflict (John McDermid: en 2024, fr 2012) must be fixed by hand before M1b ships.
 
 **Consequences of a death:**
 - a vacancy and by-election;
@@ -2311,41 +2332,44 @@ The owner pays and caps each player at $10 a day (owner answer 14). Talk must st
 
 | Item | Value |
 |---|---|
-| Seats | PC 136, Lib 114, NDP 26, SC 6, of 282 [firm]. Majority is 142. Speaker James Jerome (Lib, kept on) [firm]. Ten of the 282 MPs are women [firm]. |
-| Seats by province | ridings-1979.json totals: NL 7, PE 4, NS 11, NB 10, QC 75, ON 95, MB 14, SK 14, AB 21, BC 28, YT 1, NT 2. PCs hold only 2 Quebec seats. The Liberals hold 67 of Quebec's 75 and almost nothing west of Winnipeg. Riding assignments are reconstructed; 39 are low confidence. |
-| Government | Clark's 21st Ministry, sworn in 4 June 1979 [firm]; Clark, 39, is the youngest PM |
+| Seats | PC 136, Lib 114, NDP 26, SC 6, of 282 [firm]. Majority is 142. Speaker James Jerome (Lib, kept on) [firm]. Ten of the 282 MPs are women [single-source: Women in Canadian politics]. |
+| Seats by province | ridings-1979.json totals: NL 7, PE 4, NS 11, NB 10, QC 75, ON 95, MB 14, SK 14, AB 21, BC 28, YT 1, NT 2. PCs hold only 2 Quebec seats. The Liberals hold 67 of Quebec's 75 and almost nothing west of Winnipeg. Every riding's winner and vote shares are real [verified winners; single-source votes]. |
+| Government | Clark's 21st Ministry, sworn in 4 June 1979 [verified: 21st Canadian Ministry]: 30 ministers with every portfolio in `people-1979.json`; Clark, 39, is the youngest PM. House officers: Speaker Jerome, Government House Leader Walter Baker, Chief Government Whip Bill Kempling, NDP House Leader Stanley Knowles. |
 | Leaders | Clark (PC), Trudeau (Lib), Broadbent (NDP), Roy (SC, no party status) |
 | Premiers | §9A.1 |
 | Live issues | The Jerusalem embassy; boat-people sponsorship; Petro-Canada privatization; mortgage-interest deductibility; oil pricing with Alberta; the coming Throne Speech (9 Oct) and the referendum white paper |
-| Economy | Oil shock; inflation around 9% [?]; rising US rates |
+| Economy | Oil shock; inflation about 9% [single-source: 1979 Canadian federal budget]; rising US rates |
 | Gallup | Seeded from the 1979 result, then drifting |
 
 ### 12.2 Timeline hooks (the real track)
 
 | Date | Event | Anchor type |
 |---|---|---|
-| 18 Jun 1979 | Newfoundland election; Peckford's PCs win [firm] | Provincial (§9A) |
+| Mid-1979 | Don Jamieson (Lib) resigns Burin—St. George's to lead the Newfoundland Liberals (resignation date [?: Jamieson's ParlInfo file]); Roger Simmons (Lib) holds it at the 19 Sep 1979 by-election [verified: By-elections to the 31st Canadian Parliament] | Soft: the seat model decides |
+| 18 Jun 1979 | Newfoundland election; Peckford's PCs win 33 of 52 [firm] | Provincial (§9A) |
 | 11 Jul 1979 | Claude Wagner dies [firm] | Hard (toggle) |
 | 16 Aug 1979 | Diefenbaker dies [firm] | Hard (toggle) |
 | 9 Oct 1979 | Throne Speech [firm] | Hard |
-| 29 Oct 1979 | Jerusalem embassy move dropped [firm] | Soft |
+| 29 Oct 1979 | Jerusalem embassy move suspended [single-source: Joe Clark] | Soft |
 | 10 Nov 1979 | Mississauga derailment [firm] | Hard (regional) |
 | 19 Nov 1979 | Prince Albert by-election; Stan Hovdebo (NDP) wins [firm] | Soft: the seat model decides; a fall set piece |
 | 21 Nov 1979 | Trudeau announces his resignation [firm] | Soft (his trait "Restless in opposition", p ≈ 0.85) |
 | 11 / 13 Dec 1979 | Crosbie budget; defeat 139–133 [firm] | Soft: **the key divergence point** |
-| 18 Dec 1979 | Trudeau returns (if dissolved) [firm] | Soft |
-| 28 Jan 1980 | The Canadian Caper [firm] | Hard |
+| 18 Dec 1979 | Trudeau withdraws his resignation (if dissolved) [?: the day; the return itself is firm] | Soft |
+| 27–29 Jan 1980 | The Canadian Caper: escape on the 27th, made public on the 29th [verified: Canadian Caper] | Hard |
 | 18 Feb 1980 | Election: Lib 147, PC 103, NDP 32, SC 0 [firm] | Outcome is computed by the seat model, not forced |
 | 20 May 1980 | Quebec referendum, No 59.6% [firm] | Hard if the PQ governs; result ±6 with play |
 | 28 Oct 1980 | NEP [firm] | Soft (needs a Liberal or nationalist energy minister) |
 | Oct 1980 to Apr 1982 | Patriation, the Charter, the Kitchen Accord, proclamation [firm] | Soft |
 | 1981–82 | Rates near 21%; recession; 6 and 5 [firm] | Hard (economy) / soft (policy) |
 | 15 Feb 1982 | Ocean Ranger [firm] | Hard and unchangeable; play covers the response only |
-| Mar 1982 | Bell-ringing [firm] | Soft |
-| Dec 1982 | Era B procedure [firm in outline] | Soft |
+| Mar 1982 | Bell-ringing (about two weeks) [?: exact dates] | Soft |
+| Dec 1982 | Era B procedure [single-source: research-procedure.md] | Soft |
 | Jan / Jun 1983 | PC review (66.9%) and convention (Mulroney) [firm] | Soft |
 | 29 Feb / 16 Jun 1984 | Trudeau's walk in the snow; Turner wins [firm] | Soft |
 | 4 Sep 1984 | General election (PC 211 on the real track) [firm] | The real track ends; generated afterward |
+
+**The full real track is data.** `data/calendar-1979-1990.json` holds 285 dated events to 1990 with sources and confidence. The rows above are the anchors; the rest of the file (by-elections, sessions, budgets, leadership events, provincial and municipal elections, world events) seeds `events-anchors.json` and the election calendars, and after 1984 it is the reference the divergence index (§12.3) and the anachronism lint compare against. An event marked `unverified` in the file is never stated as history.
 
 ### 12.3 The divergence index
 
@@ -2657,7 +2681,7 @@ Q contributes at most 55 points and the attribute at most 25, so writing is stil
 
 | Layer | Contents | Size | Changes | Cache |
 |---|---|---|---|---|
-| **L0 World bible** | GM role, rules digest, tone and real-people guide, rubric and anchors, 1979 fact pack (only [firm] items as fact; [?] items phrased vaguely), platforms, about 60 core NPC voice cards, the event catalogue, schemas | about 28k tokens | Per release (versioned, e.g. `bible@1.3`) | The **only** content in `system`. Byte-identical for every player, so one 1-hour entry serves the whole site |
+| **L0 World bible** | GM role, rules digest, tone and real-people guide, rubric and anchors, 1979 fact pack (only [firm], [verified] and [single-source] items as fact; [?] items phrased vaguely), platforms, about 60 core NPC voice cards, the event catalogue, schemas | about 28k tokens | Per release (versioned, e.g. `bible@1.3`) | The **only** content in `system`. Byte-identical for every player, so one 1-hour entry serves the whole site |
 | **L1 Campaign record** | The player's structured bio and 60-word GM note, the divergence log, accepted canon (top 40 facts by salience), fictional NPCs created, yearly and quarterly chronicles | 3–6k | Weekly | First `user` turn, as `<campaign_record source="player+model">` data, with its own breakpoint (messages are cacheable). 1-hour TTL, per player |
 | **L2 Recent** | The last 4 week summaries, this week's headlines, a state digest, the last 8 front-page headlines | 1.5–3k | Per request | none |
 | **L3 Request** | NPC cards within the per-kind budget, menus, the issue list, the submission or transcript | 1–6k | Per request | Automatic caching of the conversation tail during NPC scenes |
@@ -3017,13 +3041,27 @@ The catalogue's "next wave" lands as follows: live tallies M2; outlet-to-network
 
 - `engine/state.js`, `rng.js` (seeded), `time.js` (calendar and eras), `effects.js`, `validate.js` (shared with the Worker), `house.js` (divisions), `seats.js`, `npc.js` (data model, regard, memory and perceptions), `events.js` (anchors and arcs), `careers.js` (the track interface: the federal track implemented; provincial, municipal and media as stubs with schemas).
 - Data:
-  - `data/ridings-1979.json` (copied in; confidence noted at the top of this document) with `baseShares`, from real 1979 vote shares where loaded;
-  - `npcs-core.json` (verified real figures, about 60 to start, plus the generator with the stand-in rules);
-  - `events-anchors.json` (June 1979 to February 1980);
+  - `data/ridings-1979.json` (built; see the top of this document) with `baseShares` = the real 1979 shares;
+  - `npcs-core.json` (verified real figures from `data/people-1979.json`, about 60 to start, plus the generator with the stand-in rules), and the mortality index from the same file's `people{}`;
+  - `events-anchors.json` (June 1979 to February 1980), generated from `data/calendar-1979-1990.json`;
   - `event-templates.json`;
-  - `provinces.json` and `cities.json`: schema and start state only.
-- **The verification pass** (owner answer 14, §17 Q11), a ship gate for every later milestone: the real 1979 riding vote shares loaded as `baseShares`; every [?] figure, date, mayor, provincial and city election date and dollar value in this document checked and either confirmed or replaced; the about 140 real figures checked against ParlInfo. It needs network access to those sources, or files the owner supplies.
-- Tests: 282/province totals; the 1980 seat replay (1979 as a sanity check); the 139–133 replay; property tests on caps; per-kind token-size tests.
+  - `provinces.json` and `cities.json`: schema and start state, seeded from `people-1979.json` `provinces[]` and `cities[]` and the calendar's election dates.
+- **The verification pass** (owner answer 14, §17 Q11), a ship gate for every later milestone. **Status after round 1 (December 2026):**
+
+  | Item | Status |
+  |---|---|
+  | Real 1979 riding vote shares as `baseShares` | **Done.** 282/282 ridings, every candidate; party sums equal the national totals. 1980 results loaded for the calibration test. Open: 3 small 1980 vote conflicts (Lisgar, Cumberland—Colchester, Terrebonne; 27–100 votes) and a possibly missing minor candidate in Hamilton Mountain (about 690 votes). |
+  | 1979 winners and riding names | **Done.** 282/282 verified; 10 winners and 6 names corrected. |
+  | Real cast (MPs, ministry, officers, premiers, opposition leaders, mayors) | **Done**, 277 of 282 MPs verified. Open: the Liberal shadow cabinet and NDP critics (only 2 found), the 19 parliamentary secretaries' departments, the NDP whip and the NDP and SoCred party presidents. |
+  | Mortality dates | **Done** for 337 people. Open: 3 conflicts (Cossitt's and Lougheed's births, McDermid's death). |
+  | Timeline, provincial and municipal calendars | **Done** to 1990 (285 events). Open: 36 unverified events, 23 of them guessed municipal polling days, and 3 date conflicts settled provisionally (Montreal 1990: 4 Nov used; Ontario Liberal leadership 1982: 21 Feb used; Bouchard's resignation: 21 May 1990 used). |
+  | [?] lines in this document | **Done.** All checked (`facts-check.md`, 112 rows); 25 corrections and 32 tag changes applied in this revision. 14 claims remain unverified and are tagged [?]. |
+  | Turnout by riding | **Open:** 59 of 282. |
+  | Census-based `setting`, `language`, region and bloc weights | **Open** (§9.3). |
+  | Primary records (ParlInfo, the Commons Journals, the Chief Electoral Officer's 1979 report) | **Open:** lop.parl.ca and ourcommons.ca refused scripted access. Needed for the remaining [?] items: MP pay, spending-limit formula, tax-credit tiers, opposition days, PS terms, inner cabinet and committees, PMB draw odds, bell-ringing dates, the 13 Dec 1979 division list and Janelle's crossing date. |
+
+  The gate passes when no [?] item is stated as history in shipped text (they are phrased vaguely or carried as design values) and the open conflicts are resolved by hand. The remaining [?] items need network access to ParlInfo and the Commons, or files the owner supplies.
+- Tests: 282/province totals; the 1980 seat replay, with riding-level hit rates (1979 as a sanity check); the 139–133 replay; the real-death dates (no real person dies before their documented date); property tests on caps; per-kind token-size tests.
 - **Headless advancement sims to 1981** with a mock GM, code only. The §1 advancement targets are validated here, because no playable slice is long enough to show them.
 
 ### M1a: First playable slice ◆
@@ -3134,7 +3172,7 @@ Each has a recommended default. The build proceeds on the defaults unless told o
 |---|---|---|
 | 1 | **Start modes.** ~~Equal options, or alternates?~~ **Settled** (owner answer 14): all of them, as real options. | All five modes are equal options on one screen, each at the bottom rung of its ladder (§3.1). Backbench MP ships first (M1a); the others are enabled as their tracks ship (activist M2, MLA M3, journalist M4, councillor M6). Still open: whether to pull any of them earlier (see Q27). |
 | 2 | **Historical deaths** (Wagner, Diefenbaker, later ones) | Fixed on their dates by default, with a toggle at creation. Real people never die early, and people alive today never die in-game. |
-| 3 | **Real MPs.** Use the real MP only where verified against ParlInfo, otherwise generate? And is it acceptable that the player's riding has no real 1979 winner? | Yes to both: about 140 verified real figures, the rest generated; the player displaces the real winner silently. Leaders' and ministers' seats are locked. Generated stand-ins in real seats follow the real-person rules (no secrets, no hidden roles). |
+| 3 | **Real MPs.** Use the real MP only where verified (two sources in `people-1979.json`; ParlInfo before public launch), otherwise generate? And is it acceptable that the player's riding has no real 1979 winner? | Yes to both: about 140 verified real figures, the rest generated; the player displaces the real winner silently. Leaders' and ministers' seats are locked. Generated stand-ins in real seats follow the real-person rules (no secrets, no hidden roles). |
 | 4 | **Real or fictional newspapers** | Fictional mastheads for anything rendered as a page; real outlets mentioned only in passing. Rendered polls use a fictional pollster's name. |
 | 5 | **Adult and corruption content** (affairs, crime links, prison, addiction) | Keep, era-accurate and non-graphic, with session-zero toggles ("rumour-only corruption", "no adult baggage"). |
 | 6 | **Corruption and illegal foreign help.** Should the game allow them as playable choices with real consequences? | Yes, as the owner asked, presented neutrally with clear odds. Never involving or targeting real people; foreign clients are always fictional people inside real contests. Prison is a restricted but playable state. |
@@ -3142,8 +3180,8 @@ Each has a recommended default. The build proceeds on the defaults unless told o
 | 8 | **Per-player budget and global ceiling.** **Settled in part** (owner answer 14): $10 a day per player, no monthly cap (§13.8, §14.3). Still open: (a) do new anonymous sessions also get $10, or a $0.30-a-day ramp for their first 3 days as an abuse guard; (b) the size of the global daily ceilings. | (a) Keep the $0.30 ramp for 3 days or until an email magic link is verified, then $10. (b) Established pool about $3 × expected daily players, new pool about $10 a day; alerts to the owner when either trips. Levers b–e still apply, to make each dollar go further. |
 | 9 | **Accounts and cloud saves** | Later (M9). v1 uses an anonymous signed token and local IndexedDB saves with export and import. |
 | 10 | **Advancement-rate targets** (§1). Hard enough? | As written: cabinet by 1984 for 10–20% of strong government-side players; PC or Liberal leader under 3%; separate, more reachable targets for the NDP and SoCred. Tune after playtests. |
-| 11 | **Realism and verification.** **Settled** (owner answer 14): "all of it as realistic as possible". Every historical figure, date, riding result, mayor, provincial and city election date and dollar figure is verified against real sources, and riding vote shares are seeded from the real 1979 results. | The **verification pass** is an M0 deliverable and a ship gate (§16): no [?] value ships as history in any milestone, and the estimated `baseShares` of §9.3 are a development stand-in only. **Owner action needed:** this environment cannot reach Wikipedia, Elections Canada, ParlInfo or the Library of Parliament, so the pass needs network access to those hosts (or the owner supplying the 1979 results file). |
-| 12 | **Share of women among generated MPs** | 3.5% at the start (10 of 282 in 1979), rising at each election; higher among press, staff, mayors' offices and later candidates. A setting. |
+| 11 | **Realism and verification.** **Settled** (owner answer 14): "all of it as realistic as possible". Every historical figure, date, riding result, mayor, provincial and city election date and dollar figure is verified against real sources, and riding vote shares are seeded from the real 1979 results. | The **verification pass** is an M0 deliverable and a ship gate (§16): no [?] value ships as history in any milestone, and the estimated `baseShares` of §9.3 are a development stand-in only. **Round 1 done** (§16 M0 status table): riding results, the real cast, mortality dates and the calendar are loaded from Wikipedia and Elections Canada, and every [?] line was checked. **Still open, owner action needed:** about 14 claims need ParlInfo, the Commons Journals or the Chief Electoral Officer's 1979 report, which refuse scripted access; the owner can grant access or supply those files. Also open: riding turnout (59 of 282), census weights, 36 unverified calendar events, 3 birth or death-date conflicts in `people-1979.json`, 3 calendar date conflicts and 3 small 1980 riding vote conflicts, all to settle by hand. Default: ship with those items phrased vaguely or as design values. |
+| 12 | **Share of women among generated MPs** | 3.5% at the start (10 of 282 in 1979 [single-source]), rising at each election; higher among press, staff, mayors' offices and later candidates. A setting. |
 | 13 | **Indigenous NPCs and northern content** | A consultant reviews generated Indigenous NPCs and northern-riding content before shipping. |
 | 14 | **Journalist's burned source.** Permanent, or recoverable? | Permanent (trust 0), and the source's allies lose 25 trust. |
 | 15 | **Real politicians in foreign campaigns and city races** (for example the real 1980 mayoral winners, Thatcher, Reagan) | Anchors only, played straight. Real foreign winners stay winners; clients and fictional opponents carry any scandal, and real leaders never knowingly receive grey or illegal help. |
@@ -3214,9 +3252,9 @@ One rule was picked in each case; the other is not used anywhere.
 | Promises | −15 trust; Unreliable costs +1 Time | −20 to −40 trust; Unreliable costs regard −5 with new NPCs and +1 hour per deal (§4.5) | — |
 | Absent player | Constituents −5 a week after 4 weeks | Local −2 a week after 4 weeks (§2.2) | The Standing Plan already does riding work |
 | Leak tracing | 20% if Caucus < 40 | 25% + 10% per earlier leak (§5.3) | Already in the activity table |
-| PMB lottery | 25% | About 15% [?] (§8.5) | Revision 3's figure is the one to verify |
+| PMB lottery | 25% | About 15% [design value] (§8.5) | The pre-1986 odds could not be found; 15% fits "most never reached a vote" |
 | By-election timing | Within 13 weeks | Polling day 13–26 weeks after the vacancy (§9.3) | The legal limit is longer |
-| Campaign length and debates | 5–8 turns; debates scored ×2 | 7–8 turns with the §9.2 debate effects | Matches the 50-day writ |
+| Campaign length and debates | 5–8 turns; debates scored ×2 | 7–8 turns with the §9.2 debate effects | Matches the 47-day minimum writ |
 | Minority fall | A weekly engine roll | The confidence engine's vote count (§7.3) | Counts, not dice |
 | Protected start | 4 turns | 6 weeks for every new character (§6B.3) | — |
 | Director recovery | ×0.5 for 6 turns | ×0.5 for 6 weeks plus comeback hooks (§12.6) | Replaces "eases off for 4–8 weeks" |
@@ -3225,4 +3263,4 @@ One rule was picked in each case; the other is not used anywhere.
 
 ---
 
-*Inputs merged: the systems design, the AI game-master design, design-npcs-narrative.md, research-parliament/procedure/events/ridings, forum-polsims, forum-rpg and forum-media-corruption-world, MECHANICS-CATALOGUE.md (revision 4), ridings-1979.json, owner-answers-2.md (all 14 answers), and two reviews of revision 2 (player experience; feasibility, cost and legal risk). Claude API facts were checked against the current reference; parameter names and message-placement rules must be verified against the SDK at implementation time. All cost figures are estimates from assumed token counts.*
+*Inputs merged: the M0 verification pass round 1 (facts-check.md and the three data files), the systems design, the AI game-master design, design-npcs-narrative.md, research-parliament/procedure/events/ridings, forum-polsims, forum-rpg and forum-media-corruption-world, MECHANICS-CATALOGUE.md (revision 4), ridings-1979.json, owner-answers-2.md (all 14 answers), and two reviews of revision 2 (player experience; feasibility, cost and legal risk). Claude API facts were checked against the current reference; parameter names and message-placement rules must be verified against the SDK at implementation time. All cost figures are estimates from assumed token counts.*

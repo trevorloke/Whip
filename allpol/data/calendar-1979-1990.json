@@ -1,0 +1,4731 @@
+{
+ "meta": {
+  "title": "AllPol calendar, June 1979 to 1990",
+  "gameStart": "1979-06-04",
+  "range": [
+   "1979-01-01",
+   "1990-12-31"
+  ],
+  "built": "2026-12-05",
+  "sourcesDoc": "calendar.SOURCES.md",
+  "confidence": {
+   "verified": "date found in the cited page and in at least one other independent page (or cross-checked data)",
+   "single-source": "date found in one cited Wikipedia page only",
+   "unverified": "not found in any fetched source; from memory or derived"
+  },
+  "notes": [
+   "Events before 1979-06-04 carry preStart:true (background for the game start).",
+   "sources are English or French Wikipedia page titles (fr: prefix in calendar.SOURCES.md).",
+   "Seat counts are from each election page's infobox; OTH is the remainder up to the seat total."
+  ],
+  "countsByType": {
+   "leadership": 58,
+   "provincialElection": 33,
+   "federalElection": 4,
+   "ministry": 4,
+   "federalByElection": 26,
+   "territorialElection": 6,
+   "session": 8,
+   "throneSpeech": 7,
+   "worldEvent": 18,
+   "nationalEvent": 14,
+   "municipalElection": 64,
+   "federalEvent": 21,
+   "budget": 12,
+   "confidenceVote": 1,
+   "dissolution": 3,
+   "referendum": 1,
+   "prorogation": 3,
+   "leadersDebate": 2
+  },
+  "countsByConfidence": {
+   "single-source": 147,
+   "verified": 102,
+   "unverified": 36
+  }
+ },
+ "eras": [
+  {
+   "id": "A",
+   "from": "1979-06-04",
+   "to": "1982-11-30",
+   "rule": "Government sets sittings; evening sittings; S.O. 43; supply periods end about 10 Dec, 26 Mar, 30 Jun (design doc, not re-verified here)"
+  },
+  {
+   "id": "B",
+   "from": "1982-12-01",
+   "to": "1990-12-31",
+   "rule": "Fixed calendar with constituency weeks (design doc, not re-verified here)"
+  }
+ ],
+ "events": [
+  {
+   "date": "1979-02-19",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia Liberal Party: 1979 leadership convention",
+   "party": "British Columbia Liberal Party",
+   "winner": "Jev Tothill",
+   "detail": "Held on February 19, 1979 * {{blue ribbon|alt=Winner}} Jev Tothill 250 * Hugh Chesley 51 (Source: Globe and Mail, February 19, 1979)",
+   "confidence": "single-source",
+   "sources": [
+    "British Columbia Liberal Party leadership elections"
+   ],
+   "preStart": true,
+   "id": "1979-02-19-leadership-000"
+  },
+  {
+   "date": "1979-03-14",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Alberta general election",
+   "seatsTotal": 79,
+   "seats": {
+    "PC": 74,
+    "SC": 4,
+    "NDP": 1,
+    "LIB": 0
+   },
+   "votePct": {
+    "PC": 57.4,
+    "SC": 19.87,
+    "NDP": 15.75,
+    "LIB": 6.16
+   },
+   "premierAfter": "Peter Lougheed",
+   "preStart": true,
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1979 Alberta general election",
+    "1982 Alberta general election"
+   ],
+   "id": "1979-03-14-provincialElection-001"
+  },
+  {
+   "date": "1979-03-16",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Progressive Conservative Party of Newfoundland and Labrador: 1979 leadership convention",
+   "party": "Progressive Conservative Party of Newfoundland and Labrador",
+   "winner": "Brian Peckford",
+   "end": "1979-03-17",
+   "note": "Convention ran March 16–17, 1979; final ballot normally on the last day",
+   "detail": "(Held March 16–17, 1979) First Ballot: *Brian Peckford 200 *C. William Doody 157 *Leo Barry 87 *Walter Carter 84 *James Morgan 56 *Ed Maynard 26 *Tom Hickey 24 *Ralph Trask 2 *Kenneth R.J. Prowse 0 *Dorothy Wyatt 0 Secon",
+   "confidence": "single-source",
+   "sources": [
+    "Progressive Conservative Party of Newfoundland and Labrador leadership elections"
+   ],
+   "preStart": true,
+   "id": "1979-03-16-leadership-002"
+  },
+  {
+   "date": "1979-04-23",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Prince Edward Island general election",
+   "seatsTotal": 32,
+   "seats": {
+    "PC": 21,
+    "LIB": 11
+   },
+   "votePct": {
+    "PC": 53.3,
+    "LIB": 45.3
+   },
+   "premierAfter": "Angus MacLean",
+   "preStart": true,
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1979 Prince Edward Island general election"
+   ],
+   "id": "1979-04-23-provincialElection-003"
+  },
+  {
+   "date": "1979-05-10",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia general election",
+   "seatsTotal": 57,
+   "seats": {
+    "SC": 31,
+    "NDP": 26,
+    "PC": 0
+   },
+   "votePct": {
+    "SC": 48.23,
+    "NDP": 45.99,
+    "PC": 5.06
+   },
+   "premierAfter": "Bill Bennett",
+   "preStart": true,
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1979 British Columbia general election"
+   ],
+   "id": "1979-05-10-provincialElection-004"
+  },
+  {
+   "date": "1979-05-22",
+   "type": "federalElection",
+   "scope": "federal",
+   "title": "Federal general election",
+   "seatsTotal": 282,
+   "seats": {
+    "PC": 136,
+    "LIB": 114,
+    "NDP": 26,
+    "SC": 6
+   },
+   "votePct": {
+    "PC": 35.89,
+    "LIB": 40.11,
+    "NDP": 17.88,
+    "SC": 4.61
+   },
+   "pmAfter": "Joe Clark",
+   "preStart": true,
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1979 Canadian federal election",
+    "1980 Canadian federal election",
+    "31st Canadian Parliament",
+    "(seat totals cross-checked against data/ridings-1979.json riding sums)"
+   ],
+   "id": "1979-05-22-federalElection-005"
+  },
+  {
+   "date": "1979-05-27",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Liberal Party of Newfoundland and Labrador: 1979 leadership election",
+   "party": "Liberal Party of Newfoundland and Labrador",
+   "detail": "Following Rowe's resignation on May 27, 1979 the Party Executive elected Don Jamieson leader.",
+   "confidence": "single-source",
+   "sources": [
+    "Liberal Party of Newfoundland and Labrador leadership elections"
+   ],
+   "preStart": true,
+   "id": "1979-05-27-leadership-006"
+  },
+  {
+   "date": "1979-06-04",
+   "type": "ministry",
+   "scope": "federal",
+   "title": "Joe Clark's ministry sworn in (21st Ministry)",
+   "confidence": "verified",
+   "sources": [
+    "21st Canadian Ministry",
+    "Joe Clark"
+   ],
+   "id": "1979-06-04-ministry-007"
+  },
+  {
+   "date": "1979-06-18",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Newfoundland general election",
+   "seatsTotal": 52,
+   "seats": {
+    "PC": 33,
+    "LIB": 19,
+    "NDP": 0
+   },
+   "votePct": {
+    "PC": 50.25,
+    "LIB": 40.46,
+    "NDP": 7.8
+   },
+   "premierAfter": "Brian Peckford",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1979 Newfoundland general election"
+   ],
+   "id": "1979-06-18-provincialElection-008"
+  },
+  {
+   "date": "1979-09-19",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Burin—St. George's",
+   "riding": "Burin—St. George's",
+   "result": {
+    "incumbent": "Don Jamieson",
+    "incumbentParty": "LIB",
+    "winner": "Roger Simmons",
+    "winnerParty": "LIB",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 31st Canadian Parliament"
+   ],
+   "id": "1979-09-19-federalByElection-009"
+  },
+  {
+   "date": "1979-10-01",
+   "type": "territorialElection",
+   "scope": "provincial",
+   "province": "NT",
+   "title": "Northwest Territories general election (non-partisan)",
+   "confidence": "single-source",
+   "sources": [
+    "1979 Northwest Territories general election"
+   ],
+   "id": "1979-10-01-territorialElection-010"
+  },
+  {
+   "date": "1979-10-09",
+   "type": "session",
+   "scope": "federal",
+   "title": "31st Parliament, session 1 (opening to prorogation/dissolution)",
+   "parliament": "31st",
+   "confidence": "single-source",
+   "sources": [
+    "31st Canadian Parliament"
+   ],
+   "id": "1979-10-09-session-011"
+  },
+  {
+   "date": "1979-10-09",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "31st Parliament, 1st session opens: Speech from the Throne; James Jerome re-elected Speaker",
+   "confidence": "single-source",
+   "sources": [
+    "31st Canadian Parliament"
+   ],
+   "id": "1979-10-09-throneSpeech-012"
+  },
+  {
+   "date": "1979-11-04",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba New Democratic Party: Leadership convention (Pawley interim leader since 22 Jan 1979)",
+   "party": "Manitoba New Democratic Party",
+   "winner": "Howard Pawley",
+   "confidence": "verified",
+   "sources": [
+    "Howard Pawley",
+    "1981 Manitoba general election",
+    "1986 Manitoba general election",
+    "New Democratic Party of Manitoba"
+   ],
+   "id": "1979-11-04-leadership-013"
+  },
+  {
+   "date": "1979-11-04",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Iran",
+   "title": "Iran hostage crisis begins: US embassy in Tehran seized",
+   "confidence": "single-source",
+   "sources": [
+    "Iran hostage crisis"
+   ],
+   "id": "1979-11-04-worldEvent-014"
+  },
+  {
+   "date": "1979-11-09",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "SK",
+   "title": "Progressive Conservative Party of Saskatchewan: 1979 Progressive Conservative leadership convention",
+   "party": "Progressive Conservative Party of Saskatchewan",
+   "winner": "Grant Devine",
+   "detail": "(Held on November 9, 1979.) *Grant Devine 418 *Graham Taylor 201 *Paul Emile Rousseau 74",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Saskatchewan leadership elections",
+    "1982 Saskatchewan general election",
+    "1986 Saskatchewan general election"
+   ],
+   "id": "1979-11-09-leadership-015"
+  },
+  {
+   "date": "1979-11-10",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "disaster",
+   "title": "Mississauga train derailment; over 200,000 evacuated",
+   "confidence": "single-source",
+   "sources": [
+    "Mississauga train derailment of 1979"
+   ],
+   "id": "1979-11-10-nationalEvent-016"
+  },
+  {
+   "date": "1979-11-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "William Tindall",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1979-11-17-municipalElection-017"
+  },
+  {
+   "date": "1979-11-19",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Prince Albert",
+   "riding": "Prince Albert",
+   "result": {
+    "incumbent": "John Diefenbaker",
+    "incumbentParty": "PC",
+    "winner": "Stan Hovdebo",
+    "winnerParty": "NDP",
+    "cause": "Death (heart attack)",
+    "held": false
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 31st Canadian Parliament"
+   ],
+   "id": "1979-11-19-federalByElection-018"
+  },
+  {
+   "date": "1979-11-21",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "leadership",
+   "title": "Pierre Trudeau announces he will resign as Liberal leader",
+   "confidence": "single-source",
+   "sources": [
+    "1980 Liberal Party of Canada leadership election"
+   ],
+   "id": "1979-11-21-federalEvent-019"
+  },
+  {
+   "date": "1979-12-11",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (John Crosbie)",
+   "minister": "John Crosbie",
+   "confidence": "verified",
+   "sources": [
+    "1979 Canadian federal budget",
+    "1980 Quebec referendum"
+   ],
+   "id": "1979-12-11-budget-020"
+  },
+  {
+   "date": "1979-12-13",
+   "type": "confidenceVote",
+   "scope": "federal",
+   "title": "Clark government defeated 139-133 on Bob Rae's subamendment to the budget motion",
+   "confidence": "verified",
+   "sources": [
+    "1979 Canadian federal budget",
+    "31st Canadian Parliament",
+    "Joe Clark"
+   ],
+   "id": "1979-12-13-confidenceVote-021"
+  },
+  {
+   "date": "1979-12-14",
+   "type": "dissolution",
+   "scope": "federal",
+   "title": "Parliament dissolved; election called for 18 February 1980",
+   "confidence": "single-source",
+   "sources": [
+    "31st Canadian Parliament"
+   ],
+   "id": "1979-12-14-dissolution-022"
+  },
+  {
+   "date": "1979-12-18",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "leadership",
+   "title": "Trudeau withdraws his resignation and agrees to lead the Liberals into the election",
+   "confidence": "unverified",
+   "sources": [
+    "Pierre Trudeau",
+    "1980 Liberal Party of Canada leadership election"
+   ],
+   "id": "1979-12-18-federalEvent-023"
+  },
+  {
+   "date": "1979-12-25",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "USSR",
+   "title": "Soviet invasion of Afghanistan begins",
+   "confidence": "single-source",
+   "sources": [
+    "Soviet–Afghan War"
+   ],
+   "id": "1979-12-25-worldEvent-024"
+  },
+  {
+   "date": "1980-01-27",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Iran",
+   "title": "Canadian Caper: six US diplomats leave Iran on Canadian passports",
+   "confidence": "single-source",
+   "sources": [
+    "Canadian Caper"
+   ],
+   "id": "1980-01-27-worldEvent-025"
+  },
+  {
+   "date": "1980-02-18",
+   "type": "federalElection",
+   "scope": "federal",
+   "title": "Federal general election",
+   "seatsTotal": 282,
+   "seats": {
+    "LIB": 147,
+    "PC": 103,
+    "NDP": 32,
+    "SC": 0
+   },
+   "votePct": {
+    "LIB": 44.34,
+    "PC": 32.45,
+    "NDP": 19.77,
+    "SC": 1.7
+   },
+   "pmAfter": "Pierre Trudeau",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1980 Canadian federal election",
+    "1980 Liberal Party of Canada leadership election",
+    "1980 Quebec referendum",
+    "32nd Canadian Parliament",
+    "(seat totals cross-checked against data/ridings-1979.json riding sums)"
+   ],
+   "id": "1980-02-18-federalElection-026"
+  },
+  {
+   "date": "1980-03-03",
+   "type": "ministry",
+   "scope": "federal",
+   "title": "Trudeau's fourth ministry sworn in (22nd Ministry)",
+   "confidence": "verified",
+   "sources": [
+    "22nd Canadian Ministry",
+    "Pierre Trudeau"
+   ],
+   "id": "1980-03-03-ministry-027"
+  },
+  {
+   "date": "1980-04-12",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "Fox",
+   "title": "Terry Fox begins the Marathon of Hope in St. John's",
+   "confidence": "single-source",
+   "sources": [
+    "Marathon of Hope"
+   ],
+   "id": "1980-04-12-nationalEvent-028"
+  },
+  {
+   "date": "1980-04-14",
+   "type": "session",
+   "scope": "federal",
+   "title": "32nd Parliament, session 1 (opening to prorogation/dissolution)",
+   "parliament": "32nd",
+   "confidence": "single-source",
+   "sources": [
+    "32nd Canadian Parliament"
+   ],
+   "id": "1980-04-14-session-029"
+  },
+  {
+   "date": "1980-04-14",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "32nd Parliament, 1st session opens: Speech from the Throne; Jeanne Sauvé elected Speaker",
+   "confidence": "single-source",
+   "sources": [
+    "32nd Canadian Parliament"
+   ],
+   "id": "1980-04-14-throneSpeech-030"
+  },
+  {
+   "date": "1980-04-22",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Olympics",
+   "title": "Canada announces it will boycott the Moscow Olympics",
+   "note": "Source confirms Canada set a 20 Feb 1980 withdrawal deadline; the formal announcement date (22 Apr) is from memory",
+   "confidence": "unverified",
+   "sources": [
+    "1980 Summer Olympics boycott"
+   ],
+   "id": "1980-04-22-worldEvent-031"
+  },
+  {
+   "date": "1980-05-20",
+   "type": "referendum",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Quebec referendum on sovereignty-association",
+   "results": {
+    "No": 59.56,
+    "Yes": 40.44
+   },
+   "confidence": "verified",
+   "sources": [
+    "1980 Quebec referendum"
+   ],
+   "id": "1980-05-20-referendum-032"
+  },
+  {
+   "date": "1980-06-08",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NS",
+   "title": "Nova Scotia Liberal Party: 1980 leadership convention",
+   "party": "Nova Scotia Liberal Party",
+   "winner": "Sandy Cameron",
+   "detail": "(Held on June 8, 1980) First Ballot: *Sandy Cameron 340 *Vincent MacLean 244 *Fraser Mooney 192 *Ken MacInnis 138 Second Ballot (MacInnis eliminated): *Sandy Cameron 412 *Vincent MacLean 317 *Fraser Mooney 187 Third Ball",
+   "confidence": "verified",
+   "sources": [
+    "Nova Scotia Liberal Party leadership elections",
+    "1981 Nova Scotia general election",
+    "1984 Nova Scotia general election"
+   ],
+   "id": "1980-06-08-leadership-033"
+  },
+  {
+   "date": "1980-09-01",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "Fox",
+   "title": "Terry Fox stops his run near Thunder Bay",
+   "confidence": "single-source",
+   "sources": [
+    "Marathon of Hope"
+   ],
+   "id": "1980-09-01-nationalEvent-034"
+  },
+  {
+   "date": "1980-09-08",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Hamilton West",
+   "riding": "Hamilton West",
+   "result": {
+    "incumbent": "Lincoln Alexander",
+    "incumbentParty": "PC",
+    "winner": "Stan Hudecki",
+    "winnerParty": "LIB",
+    "cause": "Resignation",
+    "held": false
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1980-09-08-federalByElection-035"
+  },
+  {
+   "date": "1980-10-15",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Edmonton",
+   "province": "AB",
+   "title": "Edmonton municipal election",
+   "mayorElected": "Cec Purves",
+   "confidence": "single-source",
+   "sources": [
+    "1980 Edmonton municipal election"
+   ],
+   "id": "1980-10-15-municipalElection-036"
+  },
+  {
+   "date": "1980-10-15",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Calgary",
+   "province": "AB",
+   "title": "Calgary municipal election",
+   "mayorElected": "Ralph Klein",
+   "note": "Klein defeated incumbent Ross Alger; election day from the table's election-day column (day and month only); same day as Edmonton",
+   "confidence": "single-source",
+   "sources": [
+    "Municipal elections in Calgary",
+    "List of mayors of Calgary"
+   ],
+   "id": "1980-10-15-municipalElection-037"
+  },
+  {
+   "date": "1980-10-18",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Halifax",
+   "province": "NS",
+   "title": "Halifax municipal election",
+   "mayorElected": "Ron Wallace",
+   "note": "Wallace mayor 1980-1991 per the list (Edmund Morris to 1980, Ronald Hanson briefly in 1980). Election years and polling days generated: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Halifax, Nova Scotia"
+   ],
+   "id": "1980-10-18-municipalElection-038"
+  },
+  {
+   "date": "1980-10-22",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Winnipeg",
+   "province": "MB",
+   "title": "Winnipeg municipal election",
+   "mayorElected": "Bill Norrie",
+   "confidence": "single-source",
+   "sources": [
+    "1980 Manitoba municipal elections"
+   ],
+   "id": "1980-10-22-municipalElection-039"
+  },
+  {
+   "date": "1980-10-28",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Allan MacEachen)",
+   "minister": "Allan MacEachen",
+   "confidence": "verified",
+   "sources": [
+    "1980 Canadian federal budget",
+    "National Energy Program",
+    "Pierre Trudeau"
+   ],
+   "id": "1980-10-28-budget-040"
+  },
+  {
+   "date": "1980-10-28",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "policy",
+   "title": "National Energy Program announced with the MacEachen budget",
+   "confidence": "verified",
+   "sources": [
+    "National Energy Program",
+    "1980 Canadian federal budget"
+   ],
+   "id": "1980-10-28-federalEvent-041"
+  },
+  {
+   "date": "1980-11-01",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Liberal Party of Newfoundland and Labrador: 1980 leadership convention",
+   "party": "Liberal Party of Newfoundland and Labrador",
+   "winner": "Len Stirling",
+   "detail": "(Held November 1, 1980) *Len Stirling 666 *Les Thoms 140 *Ted Noseworthy 1 Stirling was personally defeated in the 1982 general election. On October 16, 1982 Steve Neary was named interim leader.",
+   "confidence": "single-source",
+   "sources": [
+    "Liberal Party of Newfoundland and Labrador leadership elections"
+   ],
+   "id": "1980-11-01-leadership-042"
+  },
+  {
+   "date": "1980-11-04",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "US",
+   "title": "Ronald Reagan elected US President",
+   "confidence": "single-source",
+   "sources": [
+    "1980 United States presidential election"
+   ],
+   "id": "1980-11-04-worldEvent-043"
+  },
+  {
+   "date": "1980-11-10",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Toronto",
+   "province": "ON",
+   "title": "Toronto municipal election",
+   "mayorElected": "Art Eggleton",
+   "note": "defeated incumbent John Sewell",
+   "confidence": "verified",
+   "sources": [
+    "1980 Ontario municipal elections",
+    "1980 Toronto municipal election",
+    "1980 Ottawa municipal election"
+   ],
+   "id": "1980-11-10-municipalElection-044"
+  },
+  {
+   "date": "1980-11-10",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Ottawa",
+   "province": "ON",
+   "title": "Ottawa municipal election",
+   "mayorElected": "Marion Dewar",
+   "confidence": "verified",
+   "sources": [
+    "1980 Ontario municipal elections",
+    "1980 Ottawa municipal election",
+    "1980 Toronto municipal election"
+   ],
+   "id": "1980-11-10-municipalElection-045"
+  },
+  {
+   "date": "1980-11-10",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Hamilton",
+   "province": "ON",
+   "title": "Hamilton municipal election",
+   "mayorElected": "Bill Powell",
+   "note": "ousted incumbent Jack MacDonald",
+   "confidence": "verified",
+   "sources": [
+    "1980 Ontario municipal elections",
+    "1980 Ottawa municipal election",
+    "1980 Toronto municipal election"
+   ],
+   "id": "1980-11-10-municipalElection-046"
+  },
+  {
+   "date": "1980-11-10",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "London",
+   "province": "ON",
+   "title": "London municipal election",
+   "mayorElected": "Al Gleeson",
+   "confidence": "verified",
+   "sources": [
+    "1980 Ontario municipal elections",
+    "1980 Ottawa municipal election",
+    "1980 Toronto municipal election"
+   ],
+   "id": "1980-11-10-municipalElection-047"
+  },
+  {
+   "date": "1980-11-10",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Windsor",
+   "province": "ON",
+   "title": "Windsor municipal election",
+   "mayorElected": "Bert Weeks",
+   "confidence": "verified",
+   "sources": [
+    "1980 Ontario municipal elections",
+    "1980 Ottawa municipal election",
+    "1980 Toronto municipal election"
+   ],
+   "id": "1980-11-10-municipalElection-048"
+  },
+  {
+   "date": "1980-11-15",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Vancouver",
+   "province": "BC",
+   "title": "Vancouver municipal election",
+   "mayorElected": "Michael Harcourt",
+   "note": "Harcourt defeated Jack Volrich. Mayor from the list of mayors (two-year terms to 1990); polling day generated as the third Saturday of November: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Vancouver"
+   ],
+   "id": "1980-11-15-municipalElection-049"
+  },
+  {
+   "date": "1980-11-16",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NS",
+   "title": "Nova Scotia New Democratic Party: 1980 leadership convention",
+   "party": "Nova Scotia New Democratic Party",
+   "winner": "Alexa McDonough",
+   "detail": "{{main|1980 Nova Scotia New Democratic Party leadership election}} (Held on November 16, 1980) *Alexa McDonough 237 *Len J. Arsenault 42 *Buddy MacEachern 41",
+   "confidence": "verified",
+   "sources": [
+    "Nova Scotia New Democratic Party leadership elections",
+    "1980 Nova Scotia New Democratic Party leadership election",
+    "1981 Nova Scotia general election",
+    "1984 Nova Scotia general election"
+   ],
+   "id": "1980-11-16-leadership-050"
+  },
+  {
+   "date": "1980-11-30",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba Liberal Party: 1980 leadership convention",
+   "party": "Manitoba Liberal Party",
+   "winner": "Doug Lauchlan",
+   "detail": "(Held on November 30, 1980.) *Doug Lauchlan 493 *Hugh Moran 300 Bill Jackson was originally a candidate, but dropped out in October 1980. He had been considered a frontrunner.",
+   "confidence": "verified",
+   "sources": [
+    "Manitoba Liberal Party leadership elections",
+    "1981 Manitoba general election"
+   ],
+   "id": "1980-11-30-leadership-051"
+  },
+  {
+   "date": "1981-01-09",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Union Nationale: 1981 leadership convention",
+   "party": "Union Nationale",
+   "winner": "Roch La Salle",
+   "acclaimed": true,
+   "detail": "(Held January 9, 1981) *Roch La Salle acclaimed",
+   "confidence": "verified",
+   "sources": [
+    "Union Nationale leadership elections",
+    "1981 Quebec general election"
+   ],
+   "id": "1981-01-09-leadership-052"
+  },
+  {
+   "date": "1981-01-20",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Iran",
+   "title": "US hostages in Iran released as Reagan is inaugurated",
+   "confidence": "single-source",
+   "sources": [
+    "Iran hostage crisis"
+   ],
+   "id": "1981-01-20-worldEvent-053"
+  },
+  {
+   "date": "1981-02-28",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "PC",
+   "title": "PC national convention: 33.5% of delegates back a leadership review; Clark carries on",
+   "confidence": "single-source",
+   "sources": [
+    "Joe Clark"
+   ],
+   "id": "1981-02-28-leadership-054"
+  },
+  {
+   "date": "1981-03-19",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Ontario general election",
+   "seatsTotal": 125,
+   "seats": {
+    "PC": 70,
+    "LIB": 33,
+    "NDP": 21,
+    "OTH": 1
+   },
+   "votePct": {
+    "PC": 44.38,
+    "LIB": 33.48,
+    "NDP": 21.14
+   },
+   "premierAfter": "Bill Davis",
+   "seatsNote": "1 seat Liberal-Labour (sat with the Liberals; the seat bar on the page shows Liberal/Liberal-Labour 34)",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); remainder stored as OTH",
+   "sources": [
+    "1981 Ontario general election",
+    "1985 Ontario general election"
+   ],
+   "id": "1981-03-19-provincialElection-055"
+  },
+  {
+   "date": "1981-04-13",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: London West",
+   "riding": "London West",
+   "result": {
+    "incumbent": "Judd Buchanan",
+    "incumbentParty": "LIB",
+    "winner": "Jack Burghardt",
+    "winnerParty": "LIB",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1981-04-13-federalByElection-056"
+  },
+  {
+   "date": "1981-04-13",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Cardigan",
+   "riding": "Cardigan",
+   "result": {
+    "incumbent": "Daniel J. MacDonald",
+    "incumbentParty": "LIB",
+    "winner": "W. Bennett Campbell",
+    "winnerParty": "LIB",
+    "cause": "Death",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1981-04-13-federalByElection-057"
+  },
+  {
+   "date": "1981-04-13",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Quebec general election",
+   "seatsTotal": 122,
+   "seats": {
+    "PQ": 80,
+    "LIB": 42,
+    "UN": 0
+   },
+   "votePct": {
+    "PQ": 49.26,
+    "LIB": 46.07,
+    "UN": 4.0
+   },
+   "premierAfter": "René Lévesque",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1981 Quebec general election",
+    "32nd Canadian Parliament",
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1981-04-13-provincialElection-058"
+  },
+  {
+   "date": "1981-05-04",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Lévis",
+   "riding": "Lévis",
+   "result": {
+    "incumbent": "Raynald Guay",
+    "incumbentParty": "LIB",
+    "winner": "Gaston Gourde",
+    "winnerParty": "LIB",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1981-05-04-federalByElection-059"
+  },
+  {
+   "date": "1981-05-25",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia Liberal Party: 1981 leadership convention",
+   "party": "British Columbia Liberal Party",
+   "winner": "Shirley McLoughlin",
+   "detail": "Held on May 25, 1981 * {{blue ribbon|alt=Winner}} Shirley McLoughlin 195 *Tom Finkelstein 146 *Roland Bouwman 48 (Note: There were six spoiled ballots.)",
+   "confidence": "single-source",
+   "sources": [
+    "British Columbia Liberal Party leadership elections"
+   ],
+   "id": "1981-05-25-leadership-060"
+  },
+  {
+   "date": "1981-06-13",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "SK",
+   "title": "Saskatchewan Liberal Party: Liberal leadership convention, 1981",
+   "party": "Saskatchewan Liberal Party",
+   "winner": "Ralph Goodale",
+   "acclaimed": true,
+   "detail": "(Held on June 13, 1981.) *Ralph Goodale acclaimed",
+   "confidence": "verified",
+   "sources": [
+    "Saskatchewan Liberal Party leadership elections",
+    "1986 Saskatchewan general election"
+   ],
+   "id": "1981-06-13-leadership-061"
+  },
+  {
+   "date": "1981-08-17",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Spadina",
+   "riding": "Spadina",
+   "result": {
+    "incumbent": "Peter Stollery",
+    "incumbentParty": "LIB",
+    "winner": "Dan Heap",
+    "winnerParty": "NDP",
+    "cause": "Called to the Senate",
+    "held": false
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament",
+    "1980 Toronto municipal election"
+   ],
+   "id": "1981-08-17-federalByElection-062"
+  },
+  {
+   "date": "1981-08-17",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Joliette",
+   "riding": "Joliette",
+   "result": {
+    "incumbent": "Roch La Salle",
+    "incumbentParty": "PC",
+    "winner": "Roch La Salle",
+    "winnerParty": "PC",
+    "cause": "Resignation to contest the 1981 Quebec election",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1981-08-17-federalByElection-063"
+  },
+  {
+   "date": "1981-09-28",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "constitution",
+   "title": "Supreme Court rules in the Patriation Reference",
+   "confidence": "verified",
+   "sources": [
+    "Patriation Reference",
+    "Patriation"
+   ],
+   "id": "1981-09-28-federalEvent-064"
+  },
+  {
+   "date": "1981-09-30",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Olympics",
+   "title": "IOC awards the 1988 Winter Olympics to Calgary (Baden-Baden)",
+   "confidence": "single-source",
+   "sources": [
+    "1988 Winter Olympics"
+   ],
+   "id": "1981-09-30-worldEvent-065"
+  },
+  {
+   "date": "1981-10-06",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NS",
+   "title": "Nova Scotia general election",
+   "seatsTotal": 52,
+   "seats": {
+    "PC": 37,
+    "LIB": 13,
+    "NDP": 1,
+    "OTH": 1
+   },
+   "votePct": {
+    "PC": 47.28,
+    "LIB": 32.96,
+    "NDP": 18.01
+   },
+   "premierAfter": "John Buchanan",
+   "seatsNote": "1 seat not in the infobox: Independent/other (Paul MacEwan, Cape Breton Nova, from memory: unverified)",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); remainder stored as OTH",
+   "sources": [
+    "1981 Nova Scotia general election"
+   ],
+   "id": "1981-10-06-provincialElection-066"
+  },
+  {
+   "date": "1981-10-24",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Prince Edward Island Liberal Party: Leadership convention",
+   "party": "Prince Edward Island Liberal Party",
+   "winner": "Joe Ghiz",
+   "note": "Date from Ghiz's infobox (term start as leader)",
+   "confidence": "verified",
+   "sources": [
+    "Joe Ghiz",
+    "1982 Prince Edward Island general election",
+    "1986 Prince Edward Island general election",
+    "1989 Prince Edward Island general election"
+   ],
+   "id": "1981-10-24-leadership-067"
+  },
+  {
+   "date": "1981-11-03",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "St. John's",
+   "province": "NL",
+   "title": "St. John's municipal election",
+   "mayorElected": "John Murphy",
+   "note": "Date is the start of Murphy's term in the list (election held that day or just before): single-source",
+   "confidence": "single-source",
+   "sources": [
+    "List of mayors of St. John's, Newfoundland and Labrador"
+   ],
+   "id": "1981-11-03-municipalElection-068"
+  },
+  {
+   "date": "1981-11-04",
+   "end": "1981-11-05",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "constitution",
+   "title": "Kitchen Accord negotiated overnight; Ottawa and nine provinces agree on patriation the next day, Quebec excluded",
+   "confidence": "verified",
+   "sources": [
+    "Kitchen Accord",
+    "Patriation"
+   ],
+   "id": "1981-11-04-federalEvent-069"
+  },
+  {
+   "date": "1981-11-07",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Progressive Conservative Party of Prince Edward Island: 1981 leadership convention",
+   "party": "Progressive Conservative Party of Prince Edward Island",
+   "winner": "James Lee",
+   "detail": "(Held on November 7, 1981) First Ballot: *James Lee 581 *Barry Clark 348 *Fred Driscoll 282 *Pat Binns 237 Second Ballot (Binns eliminated): *James Lee 665 *Barry Clark 463 *Fred Driscoll 281 Third Ballot (Driscoll elimi",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Prince Edward Island leadership elections",
+    "1982 Prince Edward Island general election",
+    "1986 Prince Edward Island general election"
+   ],
+   "id": "1981-11-07-leadership-070"
+  },
+  {
+   "date": "1981-11-12",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Allan MacEachen)",
+   "minister": "Allan MacEachen",
+   "confidence": "single-source",
+   "sources": [
+    "1981 Canadian federal budget"
+   ],
+   "id": "1981-11-12-budget-071"
+  },
+  {
+   "date": "1981-11-15",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Quebec City",
+   "province": "QC",
+   "title": "Quebec City municipal election",
+   "mayorElected": "Jean Pelletier",
+   "note": "French page is tagged 'à sourcer'",
+   "confidence": "verified",
+   "sources": [
+    "fr:Élections municipales de 1981 à Québec",
+    "Élections municipales de 1981 à Québec"
+   ],
+   "id": "1981-11-15-municipalElection-072"
+  },
+  {
+   "date": "1981-11-17",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba general election",
+   "seatsTotal": 57,
+   "seats": {
+    "NDP": 34,
+    "PC": 23,
+    "LIB": 0
+   },
+   "votePct": {
+    "NDP": 47.38,
+    "PC": 43.82,
+    "LIB": 6.7
+   },
+   "premierAfter": "Howard Pawley",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1981 Manitoba general election",
+    "1986 Manitoba general election",
+    "Elijah Harper"
+   ],
+   "id": "1981-11-17-provincialElection-073"
+  },
+  {
+   "date": "1981-11-21",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "Peter Pollen",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1981-11-21-municipalElection-074"
+  },
+  {
+   "date": "1981-12-13",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Poland",
+   "title": "Martial law declared in Poland",
+   "confidence": "single-source",
+   "sources": [
+    "Martial law in Poland"
+   ],
+   "id": "1981-12-13-worldEvent-075"
+  },
+  {
+   "date": "1982-02-07",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Ontario New Democratic Party: Leadership convention (5-7 Feb 1982)",
+   "party": "Ontario New Democratic Party",
+   "winner": "Bob Rae",
+   "confidence": "verified",
+   "sources": [
+    "1982 Ontario New Democratic Party leadership election",
+    "1985 Ontario general election",
+    "1987 Ontario general election",
+    "1990 Ontario general election"
+   ],
+   "id": "1982-02-07-leadership-076"
+  },
+  {
+   "date": "1982-02-15",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "disaster",
+   "title": "Ocean Ranger rig sinks off Newfoundland; 84 dead",
+   "confidence": "single-source",
+   "sources": [
+    "Ocean Ranger"
+   ],
+   "id": "1982-02-15-nationalEvent-077"
+  },
+  {
+   "date": "1982-02-21",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Ontario Liberal Party: 1982 leadership convention",
+   "party": "Ontario Liberal Party",
+   "winner": "David Peterson",
+   "note": "Conflict: the party's leadership-elections page says 21 Feb 1982; the 1982 convention's own page says 22 Feb 1982 (a Monday, so 21 Feb is more likely)",
+   "detail": "{{main|1982 Ontario Liberal Party leadership election}} (Held on February 21, 1982 at the Sheraton Centre Toronto Hotel, Toronto). :{{Color box|pink|border=darkgray}} = Eliminated from next round :{{Color box|lightblue|b",
+   "confidence": "single-source",
+   "sources": [
+    "Ontario Liberal Party leadership elections",
+    "1985 Ontario general election",
+    "1987 Ontario general election",
+    "1990 Ontario general election"
+   ],
+   "id": "1982-02-21-leadership-078"
+  },
+  {
+   "date": "1982-02-27",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NB",
+   "title": "New Brunswick Liberal Association: 1982 leadership convention",
+   "party": "New Brunswick Liberal Association",
+   "winner": "Doug Young",
+   "detail": "(Held on February 27, 1982) *Doug Young 1,324 *Joseph A. Day 811 *Ray Frenette 308 *Allan E. Maher 160",
+   "confidence": "single-source",
+   "sources": [
+    "New Brunswick Liberal Association leadership elections"
+   ],
+   "id": "1982-02-27-leadership-079"
+  },
+  {
+   "date": "1982-04-02",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "war",
+   "title": "Falklands War begins",
+   "confidence": "single-source",
+   "sources": [
+    "Falklands War"
+   ],
+   "id": "1982-04-02-worldEvent-080"
+  },
+  {
+   "date": "1982-04-06",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Newfoundland general election",
+   "seatsTotal": 52,
+   "seats": {
+    "PC": 44,
+    "LIB": 8
+   },
+   "votePct": {
+    "PC": 61.19,
+    "LIB": 34.89
+   },
+   "premierAfter": "Brian Peckford",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1982 Newfoundland general election"
+   ],
+   "id": "1982-04-06-provincialElection-081"
+  },
+  {
+   "date": "1982-04-17",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "constitution",
+   "title": "Constitution Act, 1982 proclaimed by the Queen in Ottawa; Charter of Rights in force",
+   "confidence": "verified",
+   "sources": [
+    "Constitution Act, 1982",
+    "Patriation"
+   ],
+   "id": "1982-04-17-federalEvent-082"
+  },
+  {
+   "date": "1982-04-26",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "SK",
+   "title": "Saskatchewan general election",
+   "seatsTotal": 64,
+   "seats": {
+    "PC": 55,
+    "NDP": 9
+   },
+   "votePct": {
+    "PC": 54.07,
+    "NDP": 37.64
+   },
+   "premierAfter": "Grant Devine",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1982 Saskatchewan general election",
+    "1986 Saskatchewan general election"
+   ],
+   "id": "1982-04-26-provincialElection-083"
+  },
+  {
+   "date": "1982-06-07",
+   "type": "territorialElection",
+   "scope": "provincial",
+   "province": "YT",
+   "title": "Yukon general election",
+   "seatsTotal": 16,
+   "seats": {
+    "PC": 10,
+    "NDP": 6,
+    "LIB": 0
+   },
+   "votePct": {
+    "PC": 45.79,
+    "NDP": 35.42,
+    "LIB": 15.02
+   },
+   "premierAfter": "Chris Pearson",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1982 Yukon general election"
+   ],
+   "id": "1982-06-07-territorialElection-084"
+  },
+  {
+   "date": "1982-06-28",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Allan MacEachen)",
+   "minister": "Allan MacEachen",
+   "confidence": "single-source",
+   "sources": [
+    "1982 Canadian federal budget"
+   ],
+   "id": "1982-06-28-budget-085"
+  },
+  {
+   "date": "1982-07-03",
+   "type": "leadership",
+   "scope": "federal",
+   "title": "Social Credit Party of Canada: 1982 leadership convention",
+   "party": "Social Credit Party of Canada",
+   "winner": "Martin Hattersley",
+   "detail": "The convention was held on July 3, 1982 in Regina, Saskatchewan. *Martin Hattersley *Ken Sweigard *Anne McBride *Poldi Meindl Hattersley won on the first ballot; vote totals were not released. Hattersley was an Edmonton ",
+   "confidence": "single-source",
+   "sources": [
+    "Social Credit Party of Canada leadership elections"
+   ],
+   "id": "1982-07-03-leadership-086"
+  },
+  {
+   "date": "1982-09-27",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Prince Edward Island general election",
+   "seatsTotal": 32,
+   "seats": {
+    "PC": 21,
+    "LIB": 11
+   },
+   "votePct": {
+    "PC": 53.7,
+    "LIB": 45.8
+   },
+   "premierAfter": "James Lee",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1982 Prince Edward Island general election",
+    "Joe Ghiz"
+   ],
+   "id": "1982-09-27-provincialElection-087"
+  },
+  {
+   "date": "1982-10-12",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Broadview—Greenwood",
+   "riding": "Broadview—Greenwood",
+   "result": {
+    "incumbent": "Bob Rae",
+    "incumbentParty": "NDP",
+    "winner": "Lynn McDonald",
+    "winnerParty": "NDP",
+    "cause": "Resigned to become leader of New Democratic Party of Ontario",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1982-10-12-federalByElection-088"
+  },
+  {
+   "date": "1982-10-12",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Leeds—Grenville",
+   "riding": "Leeds—Grenville",
+   "result": {
+    "incumbent": "Tom Cossitt",
+    "incumbentParty": "PC",
+    "winner": "Jennifer Cossitt",
+    "winnerParty": "PC",
+    "cause": "Death (heart attack)",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1982-10-12-federalByElection-089"
+  },
+  {
+   "date": "1982-10-12",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Timiskaming",
+   "riding": "Timiskaming",
+   "result": {
+    "incumbent": "Bruce Lonsdale",
+    "incumbentParty": "LIB",
+    "winner": "John A. MacDougall",
+    "winnerParty": "PC",
+    "cause": "Death (car accident)",
+    "held": false
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1982-10-12-federalByElection-090"
+  },
+  {
+   "date": "1982-10-12",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NB",
+   "title": "New Brunswick general election",
+   "seatsTotal": 58,
+   "seats": {
+    "PC": 39,
+    "LIB": 18,
+    "NDP": 1
+   },
+   "votePct": {
+    "PC": 47.45,
+    "LIB": 41.3,
+    "NDP": 10.2
+   },
+   "premierAfter": "Richard Hatfield",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1982 New Brunswick general election",
+    "1987 New Brunswick general election"
+   ],
+   "id": "1982-10-12-provincialElection-091"
+  },
+  {
+   "date": "1982-10-16",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Halifax",
+   "province": "NS",
+   "title": "Halifax municipal election",
+   "mayorElected": "Ron Wallace",
+   "note": "Wallace mayor 1980-1991 per the list (Edmund Morris to 1980, Ronald Hanson briefly in 1980). Election years and polling days generated: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Halifax, Nova Scotia"
+   ],
+   "id": "1982-10-16-municipalElection-092"
+  },
+  {
+   "date": "1982-10-24",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Union Nationale: 1982 leadership convention",
+   "party": "Union Nationale",
+   "winner": "Jean-Marc Béliveau",
+   "acclaimed": true,
+   "detail": "(Held October 24, 1982) *Jean-Marc Béliveau acclaimed",
+   "confidence": "single-source",
+   "sources": [
+    "Union Nationale leadership elections"
+   ],
+   "id": "1982-10-24-leadership-093"
+  },
+  {
+   "date": "1982-10-27",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Regina",
+   "province": "SK",
+   "title": "Regina municipal election",
+   "mayorElected": "Larry Schneider",
+   "note": "Mayor from the list of mayors (term years only). Election years and polling days generated on a three-year cycle (fourth Wednesday of October): unverified. Regina's list shows Doreen Hamilton briefly mayor in 1988",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Regina, Saskatchewan"
+   ],
+   "id": "1982-10-27-municipalElection-094"
+  },
+  {
+   "date": "1982-10-27",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Saskatoon",
+   "province": "SK",
+   "title": "Saskatoon municipal election",
+   "mayorElected": "Cliff Wright",
+   "note": "Mayor from the list of mayors (term years only). Election years and polling days generated on a three-year cycle (fourth Wednesday of October): unverified. Regina's list shows Doreen Hamilton briefly mayor in 1988",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Saskatoon"
+   ],
+   "id": "1982-10-27-municipalElection-095"
+  },
+  {
+   "date": "1982-11-02",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Alberta general election",
+   "seatsTotal": 79,
+   "seats": {
+    "PC": 75,
+    "NDP": 2,
+    "WCC": 0,
+    "SC": 0,
+    "ARM": 0,
+    "OTH": 2
+   },
+   "votePct": {
+    "PC": 62.3,
+    "NDP": 18.7,
+    "WCC": 11.8,
+    "SC": 0.8,
+    "ARM": 0.7
+   },
+   "premierAfter": "Peter Lougheed",
+   "seatsNote": "2 seats not in the infobox: Independents Ray Speaker and Walt Buck (ex-Social Credit; named in the article text: single-source)",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); remainder stored as OTH",
+   "sources": [
+    "1982 Alberta general election",
+    "Alberta Heritage Savings Trust Fund"
+   ],
+   "id": "1982-11-02-provincialElection-096"
+  },
+  {
+   "date": "1982-11-08",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Toronto",
+   "province": "ON",
+   "title": "Toronto municipal election",
+   "mayorElected": "Art Eggleton",
+   "confidence": "verified",
+   "sources": [
+    "1982 Ontario municipal elections",
+    "1982 Toronto municipal election",
+    "1982 Ottawa municipal election"
+   ],
+   "id": "1982-11-08-municipalElection-097"
+  },
+  {
+   "date": "1982-11-08",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Ottawa",
+   "province": "ON",
+   "title": "Ottawa municipal election",
+   "mayorElected": "Marion Dewar",
+   "confidence": "verified",
+   "sources": [
+    "1982 Ontario municipal elections",
+    "1982 Ottawa municipal election",
+    "1982 Toronto municipal election"
+   ],
+   "id": "1982-11-08-municipalElection-098"
+  },
+  {
+   "date": "1982-11-08",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Hamilton",
+   "province": "ON",
+   "title": "Hamilton municipal election",
+   "mayorElected": "Bob Morrow",
+   "confidence": "verified",
+   "sources": [
+    "1982 Ontario municipal elections",
+    "1982 Ottawa municipal election",
+    "1982 Toronto municipal election"
+   ],
+   "id": "1982-11-08-municipalElection-099"
+  },
+  {
+   "date": "1982-11-08",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "London",
+   "province": "ON",
+   "title": "London municipal election",
+   "mayorElected": "Al Gleeson",
+   "confidence": "verified",
+   "sources": [
+    "1982 Ontario municipal elections",
+    "1982 Ottawa municipal election",
+    "1982 Toronto municipal election"
+   ],
+   "id": "1982-11-08-municipalElection-100"
+  },
+  {
+   "date": "1982-11-08",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Windsor",
+   "province": "ON",
+   "title": "Windsor municipal election",
+   "mayorElected": "Elizabeth Kishkon",
+   "confidence": "verified",
+   "sources": [
+    "1982 Ontario municipal elections",
+    "1982 Ottawa municipal election",
+    "1982 Toronto municipal election"
+   ],
+   "id": "1982-11-08-municipalElection-101"
+  },
+  {
+   "date": "1982-11-14",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Montreal",
+   "province": "QC",
+   "title": "Montreal municipal election",
+   "mayorElected": "Jean Drapeau",
+   "confidence": "verified",
+   "sources": [
+    "1982 Montreal municipal election",
+    "fr:Élections municipales de 1982 à Montréal",
+    "Élections municipales de 1982 à Montréal"
+   ],
+   "id": "1982-11-14-municipalElection-102"
+  },
+  {
+   "date": "1982-11-20",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Vancouver",
+   "province": "BC",
+   "title": "Vancouver municipal election",
+   "mayorElected": "Michael Harcourt",
+   "note": "Mayor from the list of mayors (two-year terms to 1990); polling day generated as the third Saturday of November: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Vancouver"
+   ],
+   "id": "1982-11-20-municipalElection-103"
+  },
+  {
+   "date": "1983-01-29",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "PC",
+   "title": "Winnipeg convention: 66.9% against a review (33.1% for); Clark resigns and calls a leadership convention",
+   "note": "Month verified; exact day (29 Jan, the vote) from memory",
+   "confidence": "verified",
+   "sources": [
+    "1983 Progressive Conservative leadership election",
+    "Joe Clark"
+   ],
+   "id": "1983-01-29-leadership-104"
+  },
+  {
+   "date": "1983-04-19",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Marc Lalonde)",
+   "minister": "Marc Lalonde",
+   "confidence": "single-source",
+   "sources": [
+    "1983 Canadian federal budget"
+   ],
+   "id": "1983-04-19-budget-105"
+  },
+  {
+   "date": "1983-05-05",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia general election",
+   "seatsTotal": 57,
+   "seats": {
+    "SC": 35,
+    "NDP": 22
+   },
+   "votePct": {
+    "SC": 49.76,
+    "NDP": 44.94
+   },
+   "premierAfter": "Bill Bennett",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1983 British Columbia general election",
+    "1986 British Columbia general election"
+   ],
+   "id": "1983-05-05-provincialElection-106"
+  },
+  {
+   "date": "1983-05-24",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Brandon—Souris",
+   "riding": "Brandon—Souris",
+   "result": {
+    "incumbent": "Walter Dinsdale",
+    "incumbentParty": "PC",
+    "winner": "Lee Clark",
+    "winnerParty": "PC",
+    "cause": "Death (kidney failure)",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1983-05-24-federalByElection-107"
+  },
+  {
+   "date": "1983-06-11",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "PC",
+   "title": "PC leadership convention, Ottawa: Brian Mulroney elected on the 4th ballot",
+   "confidence": "single-source",
+   "sources": [
+    "1983 Progressive Conservative leadership election"
+   ],
+   "id": "1983-06-11-leadership-108"
+  },
+  {
+   "date": "1983-08-29",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Mission—Port Moody",
+   "riding": "Mission—Port Moody",
+   "result": {
+    "incumbent": "Mark Rose",
+    "incumbentParty": "NDP",
+    "winner": "Gerry St. Germain",
+    "winnerParty": "PC",
+    "cause": "Resignation",
+    "held": false
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament"
+   ],
+   "id": "1983-08-29-federalByElection-109"
+  },
+  {
+   "date": "1983-08-29",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Central Nova",
+   "riding": "Central Nova",
+   "result": {
+    "incumbent": "Elmer M. MacKay",
+    "incumbentParty": "PC",
+    "winner": "Brian Mulroney",
+    "winnerParty": "PC",
+    "cause": "Resignation to provide a seat for Mulroney",
+    "held": true
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 32nd Canadian Parliament",
+    "Brian Mulroney"
+   ],
+   "id": "1983-08-29-federalByElection-110"
+  },
+  {
+   "date": "1983-09-01",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "USSR",
+   "title": "Korean Air Lines Flight 007 shot down by the USSR; Canadians among the dead",
+   "confidence": "single-source",
+   "sources": [
+    "Korean Air Lines Flight 007"
+   ],
+   "id": "1983-09-01-worldEvent-111"
+  },
+  {
+   "date": "1983-10-15",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Quebec Liberal Party: 1983 leadership convention",
+   "party": "Quebec Liberal Party",
+   "winner": "Robert Bourassa",
+   "detail": "(Held October 15, 1983) *Robert Bourassa 2,138 (75.4%) *Pierre Paradis 353 (12.5%) *Daniel Johnson, Jr. 343 (12.1%)",
+   "confidence": "verified",
+   "sources": [
+    "Quebec Liberal Party leadership elections",
+    "1985 Quebec general election",
+    "1989 Quebec general election"
+   ],
+   "id": "1983-10-15-leadership-112"
+  },
+  {
+   "date": "1983-10-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Edmonton",
+   "province": "AB",
+   "title": "Edmonton municipal election",
+   "mayorElected": "Laurence Decore",
+   "confidence": "verified",
+   "sources": [
+    "1983 Edmonton municipal election",
+    "List of mayors of Edmonton"
+   ],
+   "id": "1983-10-17-municipalElection-113"
+  },
+  {
+   "date": "1983-10-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Calgary",
+   "province": "AB",
+   "title": "Calgary municipal election",
+   "mayorElected": "Ralph Klein",
+   "note": "election day from the table's election-day column (day and month only); same day as Edmonton",
+   "confidence": "single-source",
+   "sources": [
+    "Municipal elections in Calgary",
+    "List of mayors of Calgary"
+   ],
+   "id": "1983-10-17-municipalElection-114"
+  },
+  {
+   "date": "1983-10-25",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "US",
+   "title": "US invasion of Grenada",
+   "confidence": "single-source",
+   "sources": [
+    "United States invasion of Grenada"
+   ],
+   "id": "1983-10-25-worldEvent-115"
+  },
+  {
+   "date": "1983-10-26",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Winnipeg",
+   "province": "MB",
+   "title": "Winnipeg municipal election",
+   "mayorElected": "Bill Norrie",
+   "confidence": "single-source",
+   "sources": [
+    "1983 Winnipeg municipal election"
+   ],
+   "id": "1983-10-26-municipalElection-116"
+  },
+  {
+   "date": "1983-11-19",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "Peter Pollen",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1983-11-19-municipalElection-117"
+  },
+  {
+   "date": "1983-11-21",
+   "type": "territorialElection",
+   "scope": "provincial",
+   "province": "NT",
+   "title": "Northwest Territories general election (non-partisan)",
+   "confidence": "single-source",
+   "sources": [
+    "1983 Northwest Territories general election"
+   ],
+   "id": "1983-11-21-territorialElection-118"
+  },
+  {
+   "date": "1983-11-30",
+   "type": "prorogation",
+   "scope": "federal",
+   "title": "32nd Parliament, 1st session prorogued",
+   "confidence": "single-source",
+   "sources": [
+    "32nd Canadian Parliament"
+   ],
+   "id": "1983-11-30-prorogation-119"
+  },
+  {
+   "date": "1983-12-07",
+   "type": "session",
+   "scope": "federal",
+   "title": "32nd Parliament, session 2 (opening to prorogation/dissolution)",
+   "parliament": "32nd",
+   "confidence": "single-source",
+   "sources": [
+    "32nd Canadian Parliament"
+   ],
+   "id": "1983-12-07-session-120"
+  },
+  {
+   "date": "1983-12-07",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "32nd Parliament, 2nd session opens: Speech from the Throne",
+   "confidence": "single-source",
+   "sources": [
+    "32nd Canadian Parliament"
+   ],
+   "id": "1983-12-07-throneSpeech-121"
+  },
+  {
+   "date": "1983-12-10",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Progressive Conservative Party of Manitoba: 1983 Progressive Conservative leadership convention",
+   "party": "Progressive Conservative Party of Manitoba",
+   "winner": "Gary Filmon",
+   "detail": "(Held on December 10, 1983) First ballot: *Gary Filmon 261 *Brian Ransom 217 *Clayton Manness 71 Second ballot (Manness eliminated): *Gary Filmon 297 *Brian Ransom 251",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Manitoba leadership elections",
+    "1986 Manitoba general election",
+    "1988 Manitoba general election",
+    "1990 Manitoba general election"
+   ],
+   "id": "1983-12-10-leadership-122"
+  },
+  {
+   "date": "1984-02-15",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Marc Lalonde)",
+   "minister": "Marc Lalonde",
+   "confidence": "single-source",
+   "sources": [
+    "1984 Canadian federal budget"
+   ],
+   "id": "1984-02-15-budget-123"
+  },
+  {
+   "date": "1984-02-29",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "leadership",
+   "title": "Trudeau announces his retirement (the 'walk in the snow')",
+   "confidence": "single-source",
+   "sources": [
+    "Pierre Trudeau"
+   ],
+   "id": "1984-02-29-federalEvent-124"
+  },
+  {
+   "date": "1984-03-04",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba Liberal Party: 1984 leadership convention",
+   "party": "Manitoba Liberal Party",
+   "winner": "Sharon Carstairs",
+   "detail": "(Held on, March 4, 1984.) *Sharon Carstairs 307 *Bill Ridgeway 238 *Alan de Jardin 21 *Stephen Zaretski 11",
+   "confidence": "verified",
+   "sources": [
+    "Manitoba Liberal Party leadership elections",
+    "1986 Manitoba general election",
+    "1988 Manitoba general election",
+    "1990 Manitoba general election"
+   ],
+   "id": "1984-03-04-leadership-125"
+  },
+  {
+   "date": "1984-03-31",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia Liberal Party: 1984 leadership convention",
+   "party": "British Columbia Liberal Party",
+   "winner": "Art Lee",
+   "detail": "Held on March 31, 1984, in Richmond, British Columbia * {{blue ribbon|alt=Winner}} Art Lee 319 *Stan Roberts 126 *William Pryhitko 43 *Ron Biggs 36",
+   "confidence": "verified",
+   "sources": [
+    "British Columbia Liberal Party leadership elections",
+    "1986 British Columbia general election"
+   ],
+   "id": "1984-03-31-leadership-126"
+  },
+  {
+   "date": "1984-05-20",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia New Democratic Party: 1984 leadership convention",
+   "party": "British Columbia New Democratic Party",
+   "winner": "Robert Skelly",
+   "detail": "(Held on May 20, 1984.) First ballot: *David Vickers 269 *William Stewart King 240 *Robert Skelly 171 *Margaret Birrell 141 *David Stupich 132 *Graham Lea 101 Lea was eliminated, and endorsed Stupich. Second ballot: *Dav",
+   "confidence": "verified",
+   "sources": [
+    "British Columbia New Democratic Party leadership elections",
+    "1986 British Columbia general election"
+   ],
+   "id": "1984-05-20-leadership-127"
+  },
+  {
+   "date": "1984-06-16",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "LIB",
+   "title": "Liberal leadership convention, Ottawa: John Turner elected on the 2nd ballot",
+   "confidence": "single-source",
+   "sources": [
+    "1984 Liberal Party of Canada leadership election"
+   ],
+   "id": "1984-06-16-leadership-128"
+  },
+  {
+   "date": "1984-06-30",
+   "type": "ministry",
+   "scope": "federal",
+   "title": "John Turner sworn in as Prime Minister (23rd Ministry)",
+   "confidence": "verified",
+   "sources": [
+    "23rd Canadian Ministry",
+    "John Turner"
+   ],
+   "id": "1984-06-30-ministry-129"
+  },
+  {
+   "date": "1984-07-09",
+   "type": "dissolution",
+   "scope": "federal",
+   "title": "Parliament dissolved; election called for 4 September 1984",
+   "confidence": "single-source",
+   "sources": [
+    "32nd Canadian Parliament"
+   ],
+   "id": "1984-07-09-dissolution-130"
+  },
+  {
+   "date": "1984-07-25",
+   "type": "leadersDebate",
+   "scope": "federal",
+   "title": "English leaders' debate ('You had an option, sir')",
+   "confidence": "unverified",
+   "sources": [
+    "1984 Canadian federal election",
+    "You had an option, sir"
+   ],
+   "id": "1984-07-25-leadersDebate-131"
+  },
+  {
+   "date": "1984-09-04",
+   "type": "federalElection",
+   "scope": "federal",
+   "title": "Federal general election",
+   "seatsTotal": 282,
+   "seats": {
+    "PC": 211,
+    "LIB": 40,
+    "NDP": 30,
+    "OTH": 1
+   },
+   "votePct": {
+    "PC": 50.03,
+    "LIB": 28.02,
+    "NDP": 18.81
+   },
+   "pmAfter": "Brian Mulroney",
+   "seatsNote": "1 seat Independent (Tony Roman, York North, from memory: unverified)",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); remainder stored as OTH",
+   "sources": [
+    "1984 Canadian federal election",
+    "33rd Canadian Parliament"
+   ],
+   "id": "1984-09-04-federalElection-132"
+  },
+  {
+   "date": "1984-09-09",
+   "end": "1984-09-20",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "Pope",
+   "title": "Pope John Paul II begins his visit to Canada",
+   "confidence": "unverified",
+   "sources": [
+    "List of pastoral visits of Pope John Paul II outside Italy"
+   ],
+   "id": "1984-09-09-nationalEvent-133"
+  },
+  {
+   "date": "1984-09-17",
+   "type": "ministry",
+   "scope": "federal",
+   "title": "Brian Mulroney sworn in as Prime Minister (24th Ministry)",
+   "confidence": "verified",
+   "sources": [
+    "24th Canadian Ministry",
+    "Brian Mulroney"
+   ],
+   "id": "1984-09-17-ministry-134"
+  },
+  {
+   "date": "1984-10-13",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Liberal Party of Newfoundland and Labrador: 1984 leadership convention",
+   "party": "Liberal Party of Newfoundland and Labrador",
+   "winner": "Leo Barry",
+   "detail": "(Held October 13, 1984) *Leo Barry 517 *Eugene Hiscock 51 *Hugh Shea 24",
+   "confidence": "single-source",
+   "sources": [
+    "Liberal Party of Newfoundland and Labrador leadership elections"
+   ],
+   "id": "1984-10-13-leadership-135"
+  },
+  {
+   "date": "1984-11-05",
+   "type": "session",
+   "scope": "federal",
+   "title": "33rd Parliament, session 1 (opening to prorogation/dissolution)",
+   "parliament": "33rd",
+   "confidence": "single-source",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1984-11-05-session-136"
+  },
+  {
+   "date": "1984-11-05",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "33rd Parliament, 1st session opens: Speech from the Throne; John Bosley elected Speaker",
+   "confidence": "single-source",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1984-11-05-throneSpeech-137"
+  },
+  {
+   "date": "1984-11-06",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NS",
+   "title": "Nova Scotia general election",
+   "seatsTotal": 52,
+   "seats": {
+    "PC": 42,
+    "LIB": 6,
+    "NDP": 3,
+    "CBL": 1
+   },
+   "votePct": {
+    "PC": 50.41,
+    "LIB": 31.15,
+    "NDP": 15.87,
+    "CBL": 2.0
+   },
+   "premierAfter": "John Buchanan",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1984 Nova Scotia general election",
+    "1988 Nova Scotia general election"
+   ],
+   "id": "1984-11-06-provincialElection-138"
+  },
+  {
+   "date": "1984-11-10",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Alberta New Democratic Party: 1984 leadership convention",
+   "party": "Alberta New Democratic Party",
+   "winner": "Ray Martin",
+   "acclaimed": true,
+   "detail": "(Held on November 10, 1984) *Ray Martin acclaimed",
+   "confidence": "verified",
+   "sources": [
+    "Alberta New Democratic Party leadership elections",
+    "1986 Alberta general election",
+    "1989 Alberta general election"
+   ],
+   "id": "1984-11-10-leadership-139"
+  },
+  {
+   "date": "1984-11-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Vancouver",
+   "province": "BC",
+   "title": "Vancouver municipal election",
+   "mayorElected": "Michael Harcourt",
+   "note": "Mayor from the list of mayors (two-year terms to 1990); polling day generated as the third Saturday of November: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Vancouver"
+   ],
+   "id": "1984-11-17-municipalElection-140"
+  },
+  {
+   "date": "1985-01-26",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Progressive Conservative Party of Ontario: January 1985 Progressive Conservative leadership convention",
+   "party": "Progressive Conservative Party of Ontario",
+   "winner": "Frank Miller",
+   "detail": "{{main|Progressive Conservative Party of Ontario leadership elections, 1985#The January Convention}} (Held in Toronto on January 26, 1985.) {| class=\"wikitable\" |+ Delegate support by ballot |- ! colspan = \"1\" | Candidat",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Ontario leadership elections",
+    "1985 Ontario general election",
+    "1985 Progressive Conservative Party of Ontario leadership elections"
+   ],
+   "id": "1985-01-26-leadership-141"
+  },
+  {
+   "date": "1985-02-11",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "energy",
+   "title": "Atlantic Accord on offshore oil signed with Newfoundland",
+   "confidence": "unverified",
+   "sources": [
+    "Atlantic Accord"
+   ],
+   "id": "1985-02-11-nationalEvent-142"
+  },
+  {
+   "date": "1985-03-17",
+   "end": "1985-03-18",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "diplomacy",
+   "title": "Shamrock Summit with Ronald Reagan in Quebec City",
+   "confidence": "single-source",
+   "sources": [
+    "Shamrock Summit"
+   ],
+   "id": "1985-03-17-federalEvent-143"
+  },
+  {
+   "date": "1985-03-28",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "energy",
+   "title": "Western Accord on oil pricing signed with Alberta, BC and Saskatchewan",
+   "confidence": "unverified",
+   "sources": [
+    "National Energy Program",
+    "Peter Lougheed"
+   ],
+   "id": "1985-03-28-nationalEvent-144"
+  },
+  {
+   "date": "1985-04-02",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Newfoundland general election",
+   "seatsTotal": 52,
+   "seats": {
+    "PC": 36,
+    "LIB": 15,
+    "NDP": 1
+   },
+   "votePct": {
+    "PC": 48.6,
+    "LIB": 36.7,
+    "NDP": 14.4
+   },
+   "premierAfter": "Brian Peckford",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1985 Newfoundland general election"
+   ],
+   "id": "1985-04-02-provincialElection-145"
+  },
+  {
+   "date": "1985-05-02",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Ontario general election",
+   "seatsTotal": 125,
+   "seats": {
+    "PC": 52,
+    "LIB": 48,
+    "NDP": 25
+   },
+   "votePct": {
+    "PC": 37.1,
+    "LIB": 37.9,
+    "NDP": 23.6
+   },
+   "premierAfter": "David Peterson",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1985 Ontario general election",
+    "1987 Ontario general election",
+    "Bill Davis",
+    "Bob Rae"
+   ],
+   "id": "1985-05-02-provincialElection-146"
+  },
+  {
+   "date": "1985-05-04",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NB",
+   "title": "New Brunswick Liberal Association: 1985 leadership convention",
+   "party": "New Brunswick Liberal Association",
+   "winner": "Frank McKenna",
+   "detail": "{{main|1985 New Brunswick Liberal Association leadership election}} (Held May 4, 1985) *Frank McKenna 1,901 *Ray Frenette 847",
+   "confidence": "verified",
+   "sources": [
+    "New Brunswick Liberal Association leadership elections",
+    "1985 New Brunswick Liberal Association leadership election"
+   ],
+   "id": "1985-05-04-leadership-147"
+  },
+  {
+   "date": "1985-05-13",
+   "type": "territorialElection",
+   "scope": "provincial",
+   "province": "YT",
+   "title": "Yukon general election",
+   "seatsTotal": 16,
+   "seats": {
+    "NDP": 8,
+    "PC": 6,
+    "LIB": 2
+   },
+   "votePct": {
+    "NDP": 41.1,
+    "PC": 46.91,
+    "LIB": 7.64
+   },
+   "premierAfter": "Tony Penikett",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1985 Yukon general election"
+   ],
+   "id": "1985-05-13-territorialElection-148"
+  },
+  {
+   "date": "1985-05-23",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Michael Wilson)",
+   "minister": "Michael Wilson",
+   "confidence": "verified",
+   "sources": [
+    "1985 Canadian federal budget",
+    "Brian Mulroney",
+    "National Energy Program"
+   ],
+   "id": "1985-05-23-budget-149"
+  },
+  {
+   "date": "1985-06-23",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "terror",
+   "title": "Air India Flight 182 bombed off Ireland; 329 dead, most Canadian",
+   "confidence": "single-source",
+   "sources": [
+    "Air India Flight 182"
+   ],
+   "id": "1985-06-23-worldEvent-150"
+  },
+  {
+   "date": "1985-09-23",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "scandal",
+   "title": "Tunagate: Fisheries Minister John Fraser resigns over rancid tuna",
+   "note": "Derived: CBC report Tue 17 Sep 1985, recall Thursday, resignation the following Monday",
+   "confidence": "single-source",
+   "sources": [
+    "Tunagate"
+   ],
+   "id": "1985-09-23-federalEvent-151"
+  },
+  {
+   "date": "1985-09-29",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Parti Québécois: 1985 leadership election",
+   "party": "Parti Québécois",
+   "winner": "Pierre-Marc Johnson",
+   "detail": "{{Main|Parti Québécois leadership election, 1985}} (Held September 29, 1985) {| class=\"wikitable\" |- ! Candidate ! Votes ! Percentage |- |Pierre-Marc Johnson |align=\"right\"| 56,925 |align=\"right\"| 58.7% |- |Pauline Maroi",
+   "confidence": "verified",
+   "sources": [
+    "Parti Québécois leadership elections",
+    "1985 Parti Québécois leadership election",
+    "1985 Quebec general election"
+   ],
+   "id": "1985-09-29-leadership-152"
+  },
+  {
+   "date": "1985-10-13",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Progressive Conservative Association of Alberta: 1985 leadership convention",
+   "party": "Progressive Conservative Association of Alberta",
+   "winner": "Don Getty",
+   "detail": "(Held on October 13, 1985) First Ballot: *Don Getty 913 *Julian Koziak 545 *Ron Ghitter 428 Second Ballot (Ghitter eliminated): *Don Getty 1061 *Julian Koziak 827",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Association of Alberta leadership elections",
+    "Peter Lougheed"
+   ],
+   "id": "1985-10-13-leadership-153"
+  },
+  {
+   "date": "1985-10-19",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Halifax",
+   "province": "NS",
+   "title": "Halifax municipal election",
+   "mayorElected": "Ron Wallace",
+   "note": "Wallace mayor 1980-1991 per the list (Edmund Morris to 1980, Ronald Hanson briefly in 1980). Election years and polling days generated: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Halifax, Nova Scotia"
+   ],
+   "id": "1985-10-19-municipalElection-154"
+  },
+  {
+   "date": "1985-10-23",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Regina",
+   "province": "SK",
+   "title": "Regina municipal election",
+   "mayorElected": "Larry Schneider",
+   "note": "Mayor from the list of mayors (term years only). Election years and polling days generated on a three-year cycle (fourth Wednesday of October): unverified. Regina's list shows Doreen Hamilton briefly mayor in 1988",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Regina, Saskatchewan"
+   ],
+   "id": "1985-10-23-municipalElection-155"
+  },
+  {
+   "date": "1985-10-23",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Saskatoon",
+   "province": "SK",
+   "title": "Saskatoon municipal election",
+   "mayorElected": "Cliff Wright",
+   "note": "Mayor from the list of mayors (term years only). Election years and polling days generated on a three-year cycle (fourth Wednesday of October): unverified. Regina's list shows Doreen Hamilton briefly mayor in 1988",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Saskatoon"
+   ],
+   "id": "1985-10-23-municipalElection-156"
+  },
+  {
+   "date": "1985-11-05",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "St. John's",
+   "province": "NL",
+   "title": "St. John's municipal election",
+   "mayorElected": "John Murphy",
+   "note": "Murphy served 1981-1990 per the list; a 1985 election is assumed and its date generated: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of St. John's, Newfoundland and Labrador"
+   ],
+   "id": "1985-11-05-municipalElection-157"
+  },
+  {
+   "date": "1985-11-12",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Toronto",
+   "province": "ON",
+   "title": "Toronto municipal election",
+   "mayorElected": "Art Eggleton",
+   "confidence": "verified",
+   "sources": [
+    "1985 Ontario municipal elections",
+    "1985 Toronto municipal election",
+    "1985 Hamilton, Ontario, municipal election",
+    "1985 Ottawa municipal election"
+   ],
+   "id": "1985-11-12-municipalElection-158"
+  },
+  {
+   "date": "1985-11-12",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Ottawa",
+   "province": "ON",
+   "title": "Ottawa municipal election",
+   "mayorElected": "Jim Durrell",
+   "note": "Durrell succeeded Marion Dewar",
+   "confidence": "verified",
+   "sources": [
+    "1985 Ontario municipal elections",
+    "1985 Ottawa municipal election",
+    "1985 Hamilton, Ontario, municipal election",
+    "1985 Toronto municipal election"
+   ],
+   "id": "1985-11-12-municipalElection-159"
+  },
+  {
+   "date": "1985-11-12",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Hamilton",
+   "province": "ON",
+   "title": "Hamilton municipal election",
+   "mayorElected": "Bob Morrow",
+   "confidence": "verified",
+   "sources": [
+    "1985 Ontario municipal elections",
+    "1985 Hamilton, Ontario, municipal election",
+    "1985 Ottawa municipal election",
+    "1985 Toronto municipal election"
+   ],
+   "id": "1985-11-12-municipalElection-160"
+  },
+  {
+   "date": "1985-11-12",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "London",
+   "province": "ON",
+   "title": "London municipal election",
+   "mayorElected": "Tom Gosnell",
+   "confidence": "verified",
+   "sources": [
+    "1985 Ontario municipal elections",
+    "1985 Hamilton, Ontario, municipal election",
+    "1985 Ottawa municipal election",
+    "1985 Toronto municipal election"
+   ],
+   "id": "1985-11-12-municipalElection-161"
+  },
+  {
+   "date": "1985-11-12",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Windsor",
+   "province": "ON",
+   "title": "Windsor municipal election",
+   "mayorElected": "David Burr",
+   "confidence": "verified",
+   "sources": [
+    "1985 Ontario municipal elections",
+    "1985 Hamilton, Ontario, municipal election",
+    "1985 Ottawa municipal election",
+    "1985 Toronto municipal election"
+   ],
+   "id": "1985-11-12-municipalElection-162"
+  },
+  {
+   "date": "1985-11-16",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Progressive Conservative Party of Ontario: November 1985 Progressive Conservative leadership convention",
+   "party": "Progressive Conservative Party of Ontario",
+   "winner": "Larry Grossman",
+   "detail": "{{main|Progressive Conservative Party of Ontario leadership elections, 1985#The November Convention}} (Held on November 16, 1985.) First ballot: *Larry Grossman 752 *Dennis Timbrell 661 *Alan Pope 271 Second ballot: *Lar",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Ontario leadership elections",
+    "1985 Progressive Conservative Party of Ontario leadership elections",
+    "1987 Ontario general election"
+   ],
+   "id": "1985-11-16-leadership-163"
+  },
+  {
+   "date": "1985-11-16",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "Gretchen Brewin",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1985-11-16-municipalElection-164"
+  },
+  {
+   "date": "1985-11-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Quebec City",
+   "province": "QC",
+   "title": "Quebec City municipal election",
+   "mayorElected": "Jean Pelletier",
+   "confidence": "verified",
+   "sources": [
+    "fr:Élections municipales de 1985 à Québec",
+    "Élections municipales de 1985 à Québec"
+   ],
+   "id": "1985-11-17-municipalElection-165"
+  },
+  {
+   "date": "1985-12-02",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Quebec general election",
+   "seatsTotal": 122,
+   "seats": {
+    "LIB": 99,
+    "PQ": 23
+   },
+   "votePct": {
+    "LIB": 55.99,
+    "PQ": 38.69
+   },
+   "premierAfter": "Robert Bourassa",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1985 Quebec general election",
+    "1989 Quebec general election",
+    "René Lévesque"
+   ],
+   "id": "1985-12-02-provincialElection-166"
+  },
+  {
+   "date": "1985-12-12",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "disaster",
+   "title": "Arrow Air crash at Gander kills 248 US soldiers",
+   "confidence": "single-source",
+   "sources": [
+    "Arrow Air Flight 1285R"
+   ],
+   "id": "1985-12-12-nationalEvent-167"
+  },
+  {
+   "date": "1986-02-22",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NS",
+   "title": "Nova Scotia Liberal Party: 1986 leadership convention",
+   "party": "Nova Scotia Liberal Party",
+   "winner": "Vincent MacLean",
+   "detail": "(Held on February 22, 1986) *Vincent MacLean 1082 *Jim Cowan 721",
+   "confidence": "verified",
+   "sources": [
+    "Nova Scotia Liberal Party leadership elections",
+    "1988 Nova Scotia general election"
+   ],
+   "id": "1986-02-22-leadership-168"
+  },
+  {
+   "date": "1986-02-26",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Michael Wilson)",
+   "minister": "Michael Wilson",
+   "confidence": "single-source",
+   "sources": [
+    "1986 Canadian federal budget"
+   ],
+   "id": "1986-02-26-budget-169"
+  },
+  {
+   "date": "1986-03-18",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba general election",
+   "seatsTotal": 57,
+   "seats": {
+    "NDP": 30,
+    "PC": 26,
+    "LIB": 1
+   },
+   "votePct": {
+    "NDP": 41.5,
+    "PC": 40.56,
+    "LIB": 13.92
+   },
+   "premierAfter": "Howard Pawley",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1986 Manitoba general election",
+    "1988 Manitoba general election",
+    "Gary Doer"
+   ],
+   "id": "1986-03-18-provincialElection-170"
+  },
+  {
+   "date": "1986-04-21",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Prince Edward Island general election",
+   "seatsTotal": 32,
+   "seats": {
+    "LIB": 21,
+    "PC": 11
+   },
+   "votePct": {
+    "LIB": 50.3,
+    "PC": 45.5
+   },
+   "premierAfter": "Joe Ghiz",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1986 Prince Edward Island general election",
+    "1989 Prince Edward Island general election"
+   ],
+   "id": "1986-04-21-provincialElection-171"
+  },
+  {
+   "date": "1986-04-26",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "disaster",
+   "title": "Chernobyl nuclear disaster",
+   "confidence": "single-source",
+   "sources": [
+    "Chernobyl disaster"
+   ],
+   "id": "1986-04-26-worldEvent-172"
+  },
+  {
+   "date": "1986-05-02",
+   "end": "1986-10-13",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "Expo",
+   "title": "Expo 86 opens in Vancouver",
+   "confidence": "single-source",
+   "sources": [
+    "Expo 86"
+   ],
+   "id": "1986-05-02-nationalEvent-173"
+  },
+  {
+   "date": "1986-05-08",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Alberta general election",
+   "seatsTotal": 83,
+   "seats": {
+    "PC": 61,
+    "NDP": 16,
+    "LIB": 4,
+    "REP": 2
+   },
+   "votePct": {
+    "PC": 51.4,
+    "NDP": 29.2,
+    "LIB": 12.2,
+    "REP": 5.1
+   },
+   "premierAfter": "Don Getty",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1986 Alberta general election"
+   ],
+   "id": "1986-05-08-provincialElection-174"
+  },
+  {
+   "date": "1986-05-12",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "scandal",
+   "title": "Sinclair Stevens resigns from cabinet over conflict-of-interest allegations",
+   "confidence": "unverified",
+   "sources": [
+    "Sinclair Stevens"
+   ],
+   "id": "1986-05-12-federalEvent-175"
+  },
+  {
+   "date": "1986-06-21",
+   "type": "leadership",
+   "scope": "federal",
+   "title": "Social Credit Party of Canada: 1986 leadership convention",
+   "party": "Social Credit Party of Canada",
+   "winner": "Harvey Lainson",
+   "detail": "The convention was held on June 21, 1986 in Toronto. *Harvey Lainson 67 (58.77%) *Jim Keegstra 38 (33.33%) *Ken Sweigard 9 (7.9%) A fourth candidate, retired grocer James Green of Bentley, Alberta, dropped out before the",
+   "confidence": "single-source",
+   "sources": [
+    "Social Credit Party of Canada leadership elections"
+   ],
+   "id": "1986-06-21-leadership-176"
+  },
+  {
+   "date": "1986-07-29",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia Social Credit Party: 1986 leadership convention",
+   "party": "British Columbia Social Credit Party",
+   "winner": "Bill Vander Zalm",
+   "end": "1986-07-30",
+   "note": "Convention ran July 29–30, 1986; final ballot normally on the last day",
+   "detail": "(Held on July 29–30, 1986.) First Ballot: *Bill Vander Zalm 367 *Grace McCarthy 244 *Bud Smith 202 *Brian Smith 196 *Jim Nielsen 54 *John Reynolds 54 *Stephen Rogers 43 *Bob Wenman 40 *Cliff Michael 32 *Bill Ritchie 28 *",
+   "confidence": "single-source",
+   "sources": [
+    "British Columbia Social Credit Party leadership elections"
+   ],
+   "id": "1986-07-29-leadership-177"
+  },
+  {
+   "date": "1986-08-28",
+   "type": "prorogation",
+   "scope": "federal",
+   "title": "33rd Parliament, 1st session prorogued",
+   "confidence": "single-source",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1986-08-28-prorogation-178"
+  },
+  {
+   "date": "1986-09-29",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Pembina",
+   "riding": "Pembina",
+   "result": {
+    "incumbent": "Peter Elzinga",
+    "incumbentParty": "PC",
+    "winner": "Walter van de Walle",
+    "winnerParty": "PC",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 33rd Canadian Parliament"
+   ],
+   "id": "1986-09-29-federalByElection-179"
+  },
+  {
+   "date": "1986-09-29",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Saint-Maurice",
+   "riding": "Saint-Maurice",
+   "result": {
+    "incumbent": "Jean Chrétien",
+    "incumbentParty": "LIB",
+    "winner": "Gilles Grondin",
+    "winnerParty": "LIB",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 33rd Canadian Parliament"
+   ],
+   "id": "1986-09-29-federalByElection-180"
+  },
+  {
+   "date": "1986-09-30",
+   "type": "session",
+   "scope": "federal",
+   "title": "33rd Parliament, session 2 (opening to prorogation/dissolution)",
+   "parliament": "33rd",
+   "confidence": "single-source",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1986-09-30-session-181"
+  },
+  {
+   "date": "1986-09-30",
+   "type": "session",
+   "scope": "federal",
+   "title": "33rd Parliament, 2nd session opens; John Fraser elected Speaker, the first chosen by secret ballot",
+   "confidence": "single-source",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1986-09-30-session-182"
+  },
+  {
+   "date": "1986-10-01",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "33rd Parliament, 2nd session: Speech from the Throne",
+   "note": "Session start 30 Sep is in the source; the Throne Speech day (1 Oct) is from memory",
+   "confidence": "unverified",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1986-10-01-throneSpeech-183"
+  },
+  {
+   "date": "1986-10-20",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Edmonton",
+   "province": "AB",
+   "title": "Edmonton municipal election",
+   "mayorElected": "Laurence Decore",
+   "note": "Decore resigned in 1988; Terry Cavanagh served the rest of the term",
+   "confidence": "single-source",
+   "sources": [
+    "1986 Edmonton municipal election"
+   ],
+   "id": "1986-10-20-municipalElection-184"
+  },
+  {
+   "date": "1986-10-20",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Calgary",
+   "province": "AB",
+   "title": "Calgary municipal election",
+   "mayorElected": "Ralph Klein",
+   "note": "Klein resigned 21 Mar 1989 to enter provincial politics; Don Hartman appointed; election day from the table's election-day column (day and month only); same day as Edmonton",
+   "confidence": "single-source",
+   "sources": [
+    "Municipal elections in Calgary",
+    "List of mayors of Calgary"
+   ],
+   "id": "1986-10-20-municipalElection-185"
+  },
+  {
+   "date": "1986-10-20",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "SK",
+   "title": "Saskatchewan general election",
+   "seatsTotal": 64,
+   "seats": {
+    "PC": 38,
+    "NDP": 25,
+    "LIB": 1
+   },
+   "votePct": {
+    "PC": 44.6,
+    "NDP": 45.2,
+    "LIB": 9.99
+   },
+   "premierAfter": "Grant Devine",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1986 Saskatchewan general election"
+   ],
+   "id": "1986-10-20-provincialElection-186"
+  },
+  {
+   "date": "1986-10-22",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Winnipeg",
+   "province": "MB",
+   "title": "Winnipeg municipal election",
+   "mayorElected": "Bill Norrie",
+   "confidence": "single-source",
+   "sources": [
+    "1986 Winnipeg municipal election"
+   ],
+   "id": "1986-10-22-municipalElection-187"
+  },
+  {
+   "date": "1986-10-22",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia general election",
+   "seatsTotal": 69,
+   "seats": {
+    "SC": 47,
+    "NDP": 22,
+    "LIB": 0
+   },
+   "votePct": {
+    "SC": 49.32,
+    "NDP": 42.6,
+    "LIB": 6.74
+   },
+   "premierAfter": "Bill Vander Zalm",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1986 British Columbia general election"
+   ],
+   "id": "1986-10-22-provincialElection-188"
+  },
+  {
+   "date": "1986-11-09",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Montreal",
+   "province": "QC",
+   "title": "Montreal municipal election",
+   "mayorElected": "Jean Doré",
+   "note": "Drapeau retired; Doré's MCM swept council",
+   "confidence": "verified",
+   "sources": [
+    "1986 Montreal municipal election",
+    "1986 Quebec municipal elections"
+   ],
+   "id": "1986-11-09-municipalElection-189"
+  },
+  {
+   "date": "1986-11-15",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Vancouver",
+   "province": "BC",
+   "title": "Vancouver municipal election",
+   "mayorElected": "Gordon Campbell",
+   "note": "Mayor from the list of mayors (two-year terms to 1990); polling day generated as the third Saturday of November: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Vancouver"
+   ],
+   "id": "1986-11-15-municipalElection-190"
+  },
+  {
+   "date": "1986-11-29",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "LIB",
+   "title": "Liberal convention leadership review: Turner wins just over 75% (76.3%)",
+   "note": "Year and result in source; exact day (29 Nov) from memory; NYT report dated 1 Dec 1986",
+   "confidence": "single-source",
+   "sources": [
+    "John Turner"
+   ],
+   "id": "1986-11-29-leadership-191"
+  },
+  {
+   "date": "1987-02-18",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Michael Wilson)",
+   "minister": "Michael Wilson",
+   "confidence": "single-source",
+   "sources": [
+    "1987 Canadian federal budget"
+   ],
+   "id": "1987-02-18-budget-192"
+  },
+  {
+   "date": "1987-04-12",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia New Democratic Party: 1987 leadership convention",
+   "party": "British Columbia New Democratic Party",
+   "winner": "Michael Harcourt",
+   "acclaimed": true,
+   "detail": "(Held on April 12, 1987.) *Michael Harcourt acclaimed",
+   "confidence": "single-source",
+   "sources": [
+    "British Columbia New Democratic Party leadership elections"
+   ],
+   "id": "1987-04-12-leadership-193"
+  },
+  {
+   "date": "1987-04-30",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "constitution",
+   "title": "Meech Lake Accord agreed by the First Ministers",
+   "confidence": "single-source",
+   "sources": [
+    "Meech Lake Accord"
+   ],
+   "id": "1987-04-30-federalEvent-194"
+  },
+  {
+   "date": "1987-06-05",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Liberal Party of Newfoundland and Labrador: 1987 leadership convention",
+   "party": "Liberal Party of Newfoundland and Labrador",
+   "winner": "Clyde Wells",
+   "detail": "(Held June 5, 1987) *Clyde Wells 564 *Winston Baker 67 *Ted Noseworthy 10",
+   "confidence": "single-source",
+   "sources": [
+    "Liberal Party of Newfoundland and Labrador leadership elections"
+   ],
+   "id": "1987-06-05-leadership-195"
+  },
+  {
+   "date": "1987-07-20",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: St. John's East",
+   "riding": "St. John's East",
+   "result": {
+    "incumbent": "James A. McGrath",
+    "incumbentParty": "PC",
+    "winner": "Jack Harris",
+    "winnerParty": "NDP",
+    "cause": "Resignation",
+    "held": false
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 33rd Canadian Parliament",
+    "33rd Canadian Parliament"
+   ],
+   "id": "1987-07-20-federalByElection-196"
+  },
+  {
+   "date": "1987-07-20",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Hamilton Mountain",
+   "riding": "Hamilton Mountain",
+   "result": {
+    "incumbent": "Ian Deans",
+    "incumbentParty": "NDP",
+    "winner": "Marion Dewar",
+    "winnerParty": "NDP",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 33rd Canadian Parliament"
+   ],
+   "id": "1987-07-20-federalByElection-197"
+  },
+  {
+   "date": "1987-07-20",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Yukon",
+   "riding": "Yukon",
+   "result": {
+    "incumbent": "Erik Nielsen",
+    "incumbentParty": "PC",
+    "winner": "Audrey McLaughlin",
+    "winnerParty": "NDP",
+    "cause": "Resignation",
+    "held": false
+   },
+   "confidence": "single-source",
+   "sources": [
+    "By-elections to the 33rd Canadian Parliament"
+   ],
+   "id": "1987-07-20-federalByElection-198"
+  },
+  {
+   "date": "1987-07-31",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "disaster",
+   "title": "Edmonton tornado ('Black Friday'); 27 dead",
+   "confidence": "single-source",
+   "sources": [
+    "Edmonton tornado"
+   ],
+   "id": "1987-07-31-nationalEvent-199"
+  },
+  {
+   "date": "1987-09-10",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Ontario general election",
+   "seatsTotal": 130,
+   "seats": {
+    "LIB": 95,
+    "NDP": 19,
+    "PC": 16
+   },
+   "votePct": {
+    "LIB": 47.3,
+    "NDP": 25.7,
+    "PC": 24.7
+   },
+   "premierAfter": "David Peterson",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1987 Ontario general election",
+    "1990 Ontario general election",
+    "Bob Rae"
+   ],
+   "id": "1987-09-10-provincialElection-200"
+  },
+  {
+   "date": "1987-10-04",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "trade",
+   "title": "Canada-US free trade negotiators reach agreement in principle",
+   "confidence": "single-source",
+   "sources": [
+    "Canada–United States Free Trade Agreement"
+   ],
+   "id": "1987-10-04-federalEvent-201"
+  },
+  {
+   "date": "1987-10-05",
+   "type": "territorialElection",
+   "scope": "provincial",
+   "province": "NT",
+   "title": "Northwest Territories general election (non-partisan)",
+   "confidence": "single-source",
+   "sources": [
+    "1987 Northwest Territories general election"
+   ],
+   "id": "1987-10-05-territorialElection-202"
+  },
+  {
+   "date": "1987-10-13",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NB",
+   "title": "New Brunswick general election",
+   "seatsTotal": 58,
+   "seats": {
+    "LIB": 58,
+    "PC": 0,
+    "NDP": 0
+   },
+   "votePct": {
+    "LIB": 60.39,
+    "PC": 28.59,
+    "NDP": 10.55
+   },
+   "premierAfter": "Frank McKenna",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1987 New Brunswick general election",
+    "Richard Hatfield"
+   ],
+   "id": "1987-10-13-provincialElection-203"
+  },
+  {
+   "date": "1987-10-19",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "markets",
+   "title": "Black Monday stock market crash",
+   "confidence": "single-source",
+   "sources": [
+    "Black Monday (1987)"
+   ],
+   "id": "1987-10-19-worldEvent-204"
+  },
+  {
+   "date": "1987-10-30",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "BC",
+   "title": "British Columbia Liberal Party: 1987 leadership convention",
+   "party": "British Columbia Liberal Party",
+   "winner": "Gordon Wilson",
+   "acclaimed": true,
+   "detail": "Held on October 30, 1987, in Richmond, British Columbia * {{blue ribbon|alt=Winner}} Gordon Wilson (acclaimed) One other candidate, Clive Tanner, had been in the race through the spring and summer, but withdrew in August",
+   "confidence": "single-source",
+   "sources": [
+    "British Columbia Liberal Party leadership elections"
+   ],
+   "id": "1987-10-30-leadership-205"
+  },
+  {
+   "date": "1987-11-01",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "REF",
+   "title": "Reform Party founding assembly in Winnipeg; Preston Manning chosen leader",
+   "confidence": "single-source",
+   "sources": [
+    "Reform Party of Canada"
+   ],
+   "id": "1987-11-01-leadership-206"
+  },
+  {
+   "date": "1987-11-07",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "SK",
+   "title": "Saskatchewan CCF/NDP: 1987 New Democratic Party leadership convention",
+   "party": "Saskatchewan CCF/NDP",
+   "winner": "Roy Romanow",
+   "acclaimed": true,
+   "detail": "(Held on November 7, 1987.) *Roy Romanow acclaimed",
+   "confidence": "single-source",
+   "sources": [
+    "Saskatchewan CCF/NDP leadership elections"
+   ],
+   "id": "1987-11-07-leadership-207"
+  },
+  {
+   "date": "1987-11-21",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "Gretchen Brewin",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1987-11-21-municipalElection-208"
+  },
+  {
+   "date": "1988-01-02",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "trade",
+   "title": "Canada-United States Free Trade Agreement signed",
+   "confidence": "single-source",
+   "sources": [
+    "Canada–United States Free Trade Agreement"
+   ],
+   "id": "1988-01-02-federalEvent-209"
+  },
+  {
+   "date": "1988-02-10",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Michael Wilson)",
+   "minister": "Michael Wilson",
+   "confidence": "single-source",
+   "sources": [
+    "1988 Canadian federal budget"
+   ],
+   "id": "1988-02-10-budget-210"
+  },
+  {
+   "date": "1988-02-13",
+   "end": "1988-02-28",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "Olympics",
+   "title": "Calgary Winter Olympics open",
+   "confidence": "single-source",
+   "sources": [
+    "1988 Winter Olympics"
+   ],
+   "id": "1988-02-13-nationalEvent-211"
+  },
+  {
+   "date": "1988-03-18",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Parti Québécois: 1988 leadership election",
+   "party": "Parti Québécois",
+   "winner": "Jacques Parizeau",
+   "acclaimed": true,
+   "detail": "(Held on March 18, 1988) *Jacques Parizeau acclaimed",
+   "confidence": "verified",
+   "sources": [
+    "Parti Québécois leadership elections",
+    "1989 Quebec general election"
+   ],
+   "id": "1988-03-18-leadership-212"
+  },
+  {
+   "date": "1988-03-30",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba New Democratic Party: Leadership convention",
+   "party": "Manitoba New Democratic Party",
+   "winner": "Gary Doer",
+   "note": "Date from Doer's infobox (term start as leader 30 March 1988)",
+   "confidence": "verified",
+   "sources": [
+    "Gary Doer",
+    "1988 Manitoba general election",
+    "1990 Manitoba general election",
+    "Howard Pawley"
+   ],
+   "id": "1988-03-30-leadership-213"
+  },
+  {
+   "date": "1988-04-26",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba general election",
+   "seatsTotal": 57,
+   "seats": {
+    "PC": 25,
+    "LIB": 20,
+    "NDP": 12
+   },
+   "votePct": {
+    "PC": 38.37,
+    "LIB": 35.52,
+    "NDP": 23.62
+   },
+   "premierAfter": "Gary Filmon",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1988 Manitoba general election",
+    "1990 Manitoba general election",
+    "Howard Pawley"
+   ],
+   "id": "1988-04-26-provincialElection-214"
+  },
+  {
+   "date": "1988-06-11",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Progressive Conservative Party of Prince Edward Island: 1988 leadership convention",
+   "party": "Progressive Conservative Party of Prince Edward Island",
+   "winner": "Melbourne Gass",
+   "detail": "(Held on June 11, 1988) *Melbourne Gass 599 *Andy Walker 572",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Prince Edward Island leadership elections",
+    "1989 Prince Edward Island general election"
+   ],
+   "id": "1988-06-11-leadership-215"
+  },
+  {
+   "date": "1988-06-18",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NB",
+   "title": "New Brunswick New Democratic Party: Leadership convention",
+   "party": "New Brunswick New Democratic Party",
+   "winner": "Elizabeth Weir",
+   "confidence": "single-source",
+   "sources": [
+    "1988 New Brunswick New Democratic Party leadership election"
+   ],
+   "id": "1988-06-18-leadership-216"
+  },
+  {
+   "date": "1988-06-20",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Lac-Saint-Jean",
+   "riding": "Lac-Saint-Jean",
+   "result": {
+    "incumbent": "Clément Côté",
+    "incumbentParty": "PC",
+    "winner": "Lucien Bouchard",
+    "winnerParty": "PC",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 33rd Canadian Parliament",
+    "Lucien Bouchard"
+   ],
+   "id": "1988-06-20-federalByElection-217"
+  },
+  {
+   "date": "1988-08-09",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "sport",
+   "title": "Wayne Gretzky traded to Los Angeles",
+   "confidence": "single-source",
+   "sources": [
+    "Wayne Gretzky"
+   ],
+   "id": "1988-08-09-nationalEvent-218"
+  },
+  {
+   "date": "1988-09-06",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NS",
+   "title": "Nova Scotia general election",
+   "seatsTotal": 52,
+   "seats": {
+    "PC": 28,
+    "LIB": 21,
+    "NDP": 2,
+    "OTH": 1
+   },
+   "votePct": {
+    "PC": 43.21,
+    "LIB": 39.37,
+    "NDP": 15.67
+   },
+   "premierAfter": "John Buchanan",
+   "seatsNote": "1 seat not in the infobox: Independent/other (Paul MacEwan, from memory: unverified)",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); remainder stored as OTH",
+   "sources": [
+    "1988 Nova Scotia general election"
+   ],
+   "id": "1988-09-06-provincialElection-219"
+  },
+  {
+   "date": "1988-09-27",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "sport",
+   "title": "Ben Johnson stripped of his Seoul 100 m gold for doping",
+   "confidence": "unverified",
+   "sources": [
+    "Ben Johnson (sprinter)"
+   ],
+   "id": "1988-09-27-worldEvent-220"
+  },
+  {
+   "date": "1988-10-01",
+   "type": "dissolution",
+   "scope": "federal",
+   "title": "Parliament dissolved; election called for 21 November 1988",
+   "confidence": "single-source",
+   "sources": [
+    "33rd Canadian Parliament"
+   ],
+   "id": "1988-10-01-dissolution-221"
+  },
+  {
+   "date": "1988-10-09",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Alberta Liberal Party: 1988 leadership convention",
+   "party": "Alberta Liberal Party",
+   "winner": "Laurence Decore",
+   "detail": "(Held October 9, 1988) *Laurence Decore 801 *Grant Mitchell 385 *Nicholas Taylor 259",
+   "confidence": "verified",
+   "sources": [
+    "Alberta Liberal Party leadership elections",
+    "1989 Alberta general election"
+   ],
+   "id": "1988-10-09-leadership-222"
+  },
+  {
+   "date": "1988-10-15",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Halifax",
+   "province": "NS",
+   "title": "Halifax municipal election",
+   "mayorElected": "Ron Wallace",
+   "note": "Wallace mayor 1980-1991 per the list (Edmund Morris to 1980, Ronald Hanson briefly in 1980). Election years and polling days generated: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Halifax, Nova Scotia"
+   ],
+   "id": "1988-10-15-municipalElection-223"
+  },
+  {
+   "date": "1988-10-24",
+   "end": "1988-10-25",
+   "type": "leadersDebate",
+   "scope": "federal",
+   "title": "Leaders' debates, French then English (Turner-Mulroney free trade exchange)",
+   "confidence": "single-source",
+   "sources": [
+    "1988 Canadian federal election"
+   ],
+   "id": "1988-10-24-leadersDebate-224"
+  },
+  {
+   "date": "1988-10-26",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Regina",
+   "province": "SK",
+   "title": "Regina municipal election",
+   "mayorElected": "Doug Archer",
+   "note": "Mayor from the list of mayors (term years only). Election years and polling days generated on a three-year cycle (fourth Wednesday of October): unverified. Regina's list shows Doreen Hamilton briefly mayor in 1988",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Regina, Saskatchewan"
+   ],
+   "id": "1988-10-26-municipalElection-225"
+  },
+  {
+   "date": "1988-10-26",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Saskatoon",
+   "province": "SK",
+   "title": "Saskatoon municipal election",
+   "mayorElected": "Henry Dayday",
+   "note": "Mayor from the list of mayors (term years only). Election years and polling days generated on a three-year cycle (fourth Wednesday of October): unverified. Regina's list shows Doreen Hamilton briefly mayor in 1988",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Saskatoon"
+   ],
+   "id": "1988-10-26-municipalElection-226"
+  },
+  {
+   "date": "1988-11-08",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "US",
+   "title": "George H. W. Bush elected US President",
+   "confidence": "single-source",
+   "sources": [
+    "1988 United States presidential election"
+   ],
+   "id": "1988-11-08-worldEvent-227"
+  },
+  {
+   "date": "1988-11-14",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Toronto",
+   "province": "ON",
+   "title": "Toronto municipal election",
+   "mayorElected": "Art Eggleton",
+   "confidence": "verified",
+   "sources": [
+    "1988 Ontario municipal elections",
+    "1988 Toronto municipal election",
+    "1988 Hamilton, Ontario, municipal election",
+    "1988 Ottawa municipal election"
+   ],
+   "id": "1988-11-14-municipalElection-228"
+  },
+  {
+   "date": "1988-11-14",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Ottawa",
+   "province": "ON",
+   "title": "Ottawa municipal election",
+   "mayorElected": "Jim Durrell",
+   "confidence": "verified",
+   "sources": [
+    "1988 Ontario municipal elections",
+    "1988 Ottawa municipal election",
+    "1988 Hamilton, Ontario, municipal election",
+    "1988 Toronto municipal election"
+   ],
+   "id": "1988-11-14-municipalElection-229"
+  },
+  {
+   "date": "1988-11-14",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Hamilton",
+   "province": "ON",
+   "title": "Hamilton municipal election",
+   "mayorElected": "Bob Morrow",
+   "confidence": "verified",
+   "sources": [
+    "1988 Ontario municipal elections",
+    "1988 Hamilton, Ontario, municipal election",
+    "1988 Ottawa municipal election",
+    "1988 Toronto municipal election"
+   ],
+   "id": "1988-11-14-municipalElection-230"
+  },
+  {
+   "date": "1988-11-14",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "London",
+   "province": "ON",
+   "title": "London municipal election",
+   "mayorElected": "Tom Gosnell",
+   "confidence": "verified",
+   "sources": [
+    "1988 Ontario municipal elections",
+    "1988 Hamilton, Ontario, municipal election",
+    "1988 Ottawa municipal election",
+    "1988 Toronto municipal election"
+   ],
+   "id": "1988-11-14-municipalElection-231"
+  },
+  {
+   "date": "1988-11-14",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Windsor",
+   "province": "ON",
+   "title": "Windsor municipal election",
+   "mayorElected": "John Millson",
+   "confidence": "verified",
+   "sources": [
+    "1988 Ontario municipal elections",
+    "1988 Hamilton, Ontario, municipal election",
+    "1988 Ottawa municipal election",
+    "1988 Toronto municipal election"
+   ],
+   "id": "1988-11-14-municipalElection-232"
+  },
+  {
+   "date": "1988-11-19",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Vancouver",
+   "province": "BC",
+   "title": "Vancouver municipal election",
+   "mayorElected": "Gordon Campbell",
+   "note": "Mayor from the list of mayors (two-year terms to 1990); polling day generated as the third Saturday of November: unverified",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Vancouver"
+   ],
+   "id": "1988-11-19-municipalElection-233"
+  },
+  {
+   "date": "1988-11-21",
+   "type": "federalElection",
+   "scope": "federal",
+   "title": "Federal general election",
+   "seatsTotal": 295,
+   "seats": {
+    "PC": 169,
+    "LIB": 83,
+    "NDP": 43
+   },
+   "votePct": {
+    "PC": 43.02,
+    "LIB": 31.92,
+    "NDP": 20.38
+   },
+   "pmAfter": "Brian Mulroney",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1988 Canadian federal election",
+    "1990 York North federal by-election",
+    "34th Canadian Parliament",
+    "John Turner"
+   ],
+   "id": "1988-11-21-federalElection-234"
+  },
+  {
+   "date": "1988-12-12",
+   "type": "session",
+   "scope": "federal",
+   "title": "34th Parliament, session 1 (opening to prorogation/dissolution)",
+   "parliament": "34th",
+   "confidence": "single-source",
+   "sources": [
+    "34th Canadian Parliament"
+   ],
+   "id": "1988-12-12-session-235"
+  },
+  {
+   "date": "1988-12-12",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "34th Parliament, 1st session opens: Speech from the Throne; John Fraser re-elected Speaker",
+   "confidence": "single-source",
+   "sources": [
+    "34th Canadian Parliament"
+   ],
+   "id": "1988-12-12-throneSpeech-236"
+  },
+  {
+   "date": "1988-12-15",
+   "type": "federalEvent",
+   "scope": "provincial",
+   "topic": "language",
+   "title": "Supreme Court strikes down Quebec's French-only sign law (Ford v Quebec)",
+   "confidence": "single-source",
+   "sources": [
+    "Ford v Quebec (AG)"
+   ],
+   "id": "1988-12-15-federalEvent-237"
+  },
+  {
+   "date": "1988-12-30",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "trade",
+   "title": "Canada-United States Free Trade Agreement Implementation Act receives Royal Assent",
+   "confidence": "unverified",
+   "sources": [
+    "Canada–United States Free Trade Agreement"
+   ],
+   "id": "1988-12-30-federalEvent-238"
+  },
+  {
+   "date": "1989-01-01",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "trade",
+   "title": "Canada-US Free Trade Agreement takes effect",
+   "confidence": "single-source",
+   "sources": [
+    "Canada–United States Free Trade Agreement"
+   ],
+   "id": "1989-01-01-federalEvent-239"
+  },
+  {
+   "date": "1989-02-20",
+   "type": "territorialElection",
+   "scope": "provincial",
+   "province": "YT",
+   "title": "Yukon general election",
+   "seatsTotal": 16,
+   "seats": {
+    "NDP": 9,
+    "PC": 7,
+    "LIB": 0
+   },
+   "votePct": {
+    "NDP": 44.89,
+    "PC": 44.02,
+    "LIB": 11.09
+   },
+   "premierAfter": "Tony Penikett",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1989 Yukon general election"
+   ],
+   "id": "1989-02-20-territorialElection-240"
+  },
+  {
+   "date": "1989-02-28",
+   "type": "prorogation",
+   "scope": "federal",
+   "title": "34th Parliament, 1st session prorogued",
+   "confidence": "single-source",
+   "sources": [
+    "34th Canadian Parliament"
+   ],
+   "id": "1989-02-28-prorogation-241"
+  },
+  {
+   "date": "1989-03-04",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "NDP",
+   "title": "Ed Broadbent announces he will step down as NDP leader",
+   "confidence": "unverified",
+   "sources": [
+    "1989 New Democratic Party leadership election"
+   ],
+   "id": "1989-03-04-leadership-242"
+  },
+  {
+   "date": "1989-03-11",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Progressive Conservative Party of Newfoundland and Labrador: 1989 leadership convention",
+   "party": "Progressive Conservative Party of Newfoundland and Labrador",
+   "winner": "Tom Rideout",
+   "detail": "(Held on March 11, 1989) First Ballot: *Tom Rideout 313 *Len Simms 262 *Neil Windsor 109 *Loyola Hearn 83 *Hal Barrett 22 Second Ballot (Barrett eliminated): *Tom Rideout 363 *Len Simms 318 *Neil Windsor 64 *Loyola Hearn",
+   "confidence": "single-source",
+   "sources": [
+    "Progressive Conservative Party of Newfoundland and Labrador leadership elections"
+   ],
+   "id": "1989-03-11-leadership-243"
+  },
+  {
+   "date": "1989-03-13",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Beaver River",
+   "riding": "Beaver River",
+   "result": {
+    "incumbent": "John Dahmer",
+    "incumbentParty": "PC",
+    "winner": "Deborah Grey",
+    "winnerParty": "REF",
+    "cause": "Death (cancer)",
+    "held": false
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 34th Canadian Parliament",
+    "1989 Beaver River federal by-election"
+   ],
+   "id": "1989-03-13-federalByElection-244"
+  },
+  {
+   "date": "1989-03-18",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "New Democratic Party of Newfoundland: Leadership convention",
+   "party": "New Democratic Party of Newfoundland",
+   "winner": "Cle Newhook",
+   "confidence": "single-source",
+   "sources": [
+    "1989 New Democratic Party of Newfoundland leadership election"
+   ],
+   "id": "1989-03-18-leadership-245"
+  },
+  {
+   "date": "1989-03-20",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "AB",
+   "title": "Alberta general election",
+   "seatsTotal": 83,
+   "seats": {
+    "PC": 59,
+    "NDP": 16,
+    "LIB": 8
+   },
+   "votePct": {
+    "PC": 44.3,
+    "NDP": 26.3,
+    "LIB": 28.7
+   },
+   "premierAfter": "Don Getty",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1989 Alberta general election"
+   ],
+   "id": "1989-03-20-provincialElection-246"
+  },
+  {
+   "date": "1989-04-02",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "SK",
+   "title": "Saskatchewan Liberal Party: Liberal leadership convention, 1989",
+   "party": "Saskatchewan Liberal Party",
+   "winner": "Lynda Haverstock",
+   "detail": "(Held on April 2, 1989.) *Lynda Haverstock *BLAU, June *CURRIE, Neil (Note: The results were not announced, but it is believed that Haverstock won by a significant majority on the first ballot.)",
+   "confidence": "single-source",
+   "sources": [
+    "Saskatchewan Liberal Party leadership elections"
+   ],
+   "id": "1989-04-02-leadership-247"
+  },
+  {
+   "date": "1989-04-03",
+   "type": "session",
+   "scope": "federal",
+   "title": "34th Parliament, session 2 (opening to prorogation/dissolution)",
+   "parliament": "34th",
+   "confidence": "single-source",
+   "sources": [
+    "34th Canadian Parliament"
+   ],
+   "id": "1989-04-03-session-248"
+  },
+  {
+   "date": "1989-04-03",
+   "type": "throneSpeech",
+   "scope": "federal",
+   "title": "34th Parliament, 2nd session opens: Speech from the Throne",
+   "confidence": "single-source",
+   "sources": [
+    "34th Canadian Parliament"
+   ],
+   "id": "1989-04-03-throneSpeech-249"
+  },
+  {
+   "date": "1989-04-20",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "NL",
+   "title": "Newfoundland general election",
+   "seatsTotal": 52,
+   "seats": {
+    "LIB": 31,
+    "PC": 21,
+    "NDP": 0
+   },
+   "votePct": {
+    "LIB": 47.2,
+    "PC": 47.6,
+    "NDP": 4.4
+   },
+   "premierAfter": "Clyde Wells",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1989 Newfoundland general election"
+   ],
+   "id": "1989-04-20-provincialElection-250"
+  },
+  {
+   "date": "1989-04-27",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Michael Wilson)",
+   "minister": "Michael Wilson",
+   "confidence": "single-source",
+   "sources": [
+    "1989 Canadian federal budget"
+   ],
+   "id": "1989-04-27-budget-251"
+  },
+  {
+   "date": "1989-05-29",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Prince Edward Island general election",
+   "seatsTotal": 32,
+   "seats": {
+    "LIB": 30,
+    "PC": 2
+   },
+   "votePct": {
+    "LIB": 60.7,
+    "PC": 35.8
+   },
+   "premierAfter": "Joe Ghiz",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1989 Prince Edward Island general election"
+   ],
+   "id": "1989-05-29-provincialElection-252"
+  },
+  {
+   "date": "1989-09-25",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "QC",
+   "title": "Quebec general election",
+   "seatsTotal": 125,
+   "seats": {
+    "LIB": 92,
+    "PQ": 29,
+    "EQ": 4
+   },
+   "votePct": {
+    "LIB": 49.95,
+    "PQ": 40.16,
+    "EQ": 3.69
+   },
+   "premierAfter": "Robert Bourassa",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1989 Quebec general election"
+   ],
+   "id": "1989-09-25-provincialElection-253"
+  },
+  {
+   "date": "1989-10-16",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Edmonton",
+   "province": "AB",
+   "title": "Edmonton municipal election",
+   "mayorElected": "Jan Reimer",
+   "confidence": "single-source",
+   "sources": [
+    "List of mayors of Edmonton"
+   ],
+   "id": "1989-10-16-municipalElection-254"
+  },
+  {
+   "date": "1989-10-16",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Calgary",
+   "province": "AB",
+   "title": "Calgary municipal election",
+   "mayorElected": "Al Duerr",
+   "note": "election day from the table's election-day column (day and month only); same day as Edmonton",
+   "confidence": "single-source",
+   "sources": [
+    "Municipal elections in Calgary",
+    "List of mayors of Calgary"
+   ],
+   "id": "1989-10-16-municipalElection-255"
+  },
+  {
+   "date": "1989-10-25",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Winnipeg",
+   "province": "MB",
+   "title": "Winnipeg municipal election",
+   "mayorElected": "Bill Norrie",
+   "confidence": "verified",
+   "sources": [
+    "1989 Winnipeg municipal election",
+    "1989 Manitoba municipal elections"
+   ],
+   "id": "1989-10-25-municipalElection-256"
+  },
+  {
+   "date": "1989-11-04",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "NB",
+   "title": "Progressive Conservative Party of New Brunswick: 1989 leadership convention",
+   "party": "Progressive Conservative Party of New Brunswick",
+   "winner": "Barbara Baird Filliter",
+   "detail": "{{Main|1989 Progressive Conservative Party of New Brunswick leadership election}} (Held November 4, 1989) *Barbara Baird Filliter 1,021 *Hazen Myers 348",
+   "confidence": "single-source",
+   "sources": [
+    "Progressive Conservative Party of New Brunswick leadership elections"
+   ],
+   "id": "1989-11-04-leadership-257"
+  },
+  {
+   "date": "1989-11-05",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Quebec City",
+   "province": "QC",
+   "title": "Quebec City municipal election",
+   "mayorElected": "Jean-Paul L'Allier",
+   "note": "Ends 25 years of Progrès civique rule",
+   "confidence": "verified",
+   "sources": [
+    "1989 Quebec municipal elections",
+    "fr:Élections municipales de 1989 à Québec",
+    "List of mayors of Quebec City",
+    "Élections municipales de 1989 à Québec"
+   ],
+   "id": "1989-11-05-municipalElection-258"
+  },
+  {
+   "date": "1989-11-09",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Europe",
+   "title": "Fall of the Berlin Wall",
+   "confidence": "single-source",
+   "sources": [
+    "Fall of the Berlin Wall"
+   ],
+   "id": "1989-11-09-worldEvent-259"
+  },
+  {
+   "date": "1989-11-18",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "Gretchen Brewin",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1989-11-18-municipalElection-260"
+  },
+  {
+   "date": "1989-11-30",
+   "end": "1989-12-03",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "NDP",
+   "title": "NDP leadership convention, Winnipeg: Audrey McLaughlin elected on the 4th ballot",
+   "confidence": "single-source",
+   "sources": [
+    "1989 New Democratic Party leadership election"
+   ],
+   "id": "1989-11-30-leadership-261"
+  },
+  {
+   "date": "1989-12-06",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "tragedy",
+   "title": "École Polytechnique massacre in Montreal",
+   "confidence": "single-source",
+   "sources": [
+    "École Polytechnique massacre"
+   ],
+   "id": "1989-12-06-nationalEvent-262"
+  },
+  {
+   "date": "1990-02-12",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Chambly",
+   "riding": "Chambly",
+   "result": {
+    "incumbent": "Richard Grisé",
+    "incumbentParty": "PC",
+    "winner": "Phil Edmonston",
+    "winnerParty": "NDP",
+    "cause": "Resignation",
+    "held": false
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 34th Canadian Parliament",
+    "1990 Chambly federal by-election",
+    "1990 Liberal Party of Canada leadership election"
+   ],
+   "id": "1990-02-12-federalByElection-263"
+  },
+  {
+   "date": "1990-02-20",
+   "type": "budget",
+   "scope": "federal",
+   "title": "Federal budget (Michael Wilson)",
+   "minister": "Michael Wilson",
+   "confidence": "single-source",
+   "sources": [
+    "1990 Canadian federal budget"
+   ],
+   "id": "1990-02-20-budget-264"
+  },
+  {
+   "date": "1990-05-12",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Progressive Conservative Party of Ontario: 1990 Progressive Conservative leadership convention",
+   "party": "Progressive Conservative Party of Ontario",
+   "winner": "Mike Harris",
+   "detail": "{{main|Progressive Conservative Party of Ontario leadership election, 1990}} (Held on May 12, 1990.) {| class=\"wikitable\" |- ! colspan = \"1\" | Candidate ! colspan = \"2\" | 1st ballot |- |Name | Votes cast | % |- | Mike Ha",
+   "confidence": "verified",
+   "sources": [
+    "Progressive Conservative Party of Ontario leadership elections",
+    "1990 Ontario general election",
+    "1990 Progressive Conservative Party of Ontario leadership election"
+   ],
+   "id": "1990-05-12-leadership-265"
+  },
+  {
+   "date": "1990-05-21",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "party",
+   "title": "Lucien Bouchard leaves cabinet and the PC caucus over the Charest report on Meech Lake",
+   "note": "Source infobox gives his ministerial term end as 21 May 1990; resignation is often dated 22 May",
+   "confidence": "single-source",
+   "sources": [
+    "Lucien Bouchard"
+   ],
+   "id": "1990-05-21-federalEvent-266"
+  },
+  {
+   "date": "1990-06-15",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "party",
+   "title": "Bloc Québécois formed in the House of Commons",
+   "confidence": "unverified",
+   "sources": [
+    "Bloc Québécois"
+   ],
+   "id": "1990-06-15-federalEvent-267"
+  },
+  {
+   "date": "1990-06-22",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "constitution",
+   "title": "Meech Lake Accord fails: Manitoba (Elijah Harper) and Newfoundland do not ratify by the deadline",
+   "confidence": "single-source",
+   "sources": [
+    "Meech Lake Accord"
+   ],
+   "id": "1990-06-22-federalEvent-268"
+  },
+  {
+   "date": "1990-06-23",
+   "type": "leadership",
+   "scope": "federal",
+   "party": "LIB",
+   "title": "Liberal leadership convention, Calgary: Jean Chrétien elected on the 1st ballot",
+   "confidence": "single-source",
+   "sources": [
+    "1990 Liberal Party of Canada leadership election"
+   ],
+   "id": "1990-06-23-leadership-269"
+  },
+  {
+   "date": "1990-07-11",
+   "end": "1990-09-26",
+   "type": "nationalEvent",
+   "scope": "national",
+   "topic": "Oka",
+   "title": "Oka Crisis begins with the police raid at Kanesatake",
+   "confidence": "single-source",
+   "sources": [
+    "Oka Crisis"
+   ],
+   "id": "1990-07-11-nationalEvent-270"
+  },
+  {
+   "date": "1990-08-02",
+   "type": "worldEvent",
+   "scope": "world",
+   "topic": "Gulf",
+   "title": "Iraq invades Kuwait",
+   "confidence": "verified",
+   "sources": [
+    "Iraqi invasion of Kuwait",
+    "Gulf War"
+   ],
+   "id": "1990-08-02-worldEvent-271"
+  },
+  {
+   "date": "1990-08-13",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Oshawa",
+   "riding": "Oshawa",
+   "result": {
+    "incumbent": "Ed Broadbent",
+    "incumbentParty": "NDP",
+    "winner": "Mike Breaugh",
+    "winnerParty": "NDP",
+    "cause": "Resignation",
+    "held": true
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 34th Canadian Parliament",
+    "1990 Laurier—Sainte-Marie federal by-election",
+    "1990 Oshawa federal by-election"
+   ],
+   "id": "1990-08-13-federalByElection-272"
+  },
+  {
+   "date": "1990-08-13",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Laurier—Sainte-Marie",
+   "riding": "Laurier—Sainte-Marie",
+   "result": {
+    "incumbent": "Jean-Claude Malépart",
+    "incumbentParty": "LIB",
+    "winner": "Gilles Duceppe",
+    "winnerParty": "IND",
+    "cause": "Death",
+    "held": false
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 34th Canadian Parliament",
+    "1990 Laurier—Sainte-Marie federal by-election",
+    "34th Canadian Parliament",
+    "Bloc Québécois"
+   ],
+   "id": "1990-08-13-federalByElection-273"
+  },
+  {
+   "date": "1990-09-06",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "ON",
+   "title": "Ontario general election",
+   "seatsTotal": 130,
+   "seats": {
+    "NDP": 74,
+    "LIB": 36,
+    "PC": 20
+   },
+   "votePct": {
+    "NDP": 37.6,
+    "LIB": 32.4,
+    "PC": 23.5
+   },
+   "premierAfter": "Bob Rae",
+   "confidence": "single-source",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1990 Ontario general election"
+   ],
+   "id": "1990-09-06-provincialElection-274"
+  },
+  {
+   "date": "1990-09-11",
+   "type": "provincialElection",
+   "scope": "provincial",
+   "province": "MB",
+   "title": "Manitoba general election",
+   "seatsTotal": 57,
+   "seats": {
+    "PC": 30,
+    "NDP": 20,
+    "LIB": 7
+   },
+   "votePct": {
+    "PC": 41.99,
+    "NDP": 28.8,
+    "LIB": 28.15
+   },
+   "premierAfter": "Gary Filmon",
+   "confidence": "verified",
+   "seatConfidence": "single-source (infobox); sums to the seat total",
+   "sources": [
+    "1990 Manitoba general election",
+    "Gary Doer"
+   ],
+   "id": "1990-09-11-provincialElection-275"
+  },
+  {
+   "date": "1990-09-27",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "senate",
+   "title": "Mulroney uses section 26 to appoint eight extra senators to pass the GST",
+   "confidence": "unverified",
+   "sources": [
+    "Goods and services tax (Canada)"
+   ],
+   "id": "1990-09-27-federalEvent-276"
+  },
+  {
+   "date": "1990-11-04",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Montreal",
+   "province": "QC",
+   "title": "Montreal municipal election",
+   "mayorElected": "Jean Doré",
+   "note": "English page body says 4 Nov, its infobox says 5 Nov; French page says 4 Nov",
+   "confidence": "verified",
+   "sources": [
+    "1990 Montreal municipal election",
+    "fr:Élections municipales de 1990 à Montréal",
+    "1990 Quebec municipal elections",
+    "Élections municipales de 1990 à Montréal"
+   ],
+   "id": "1990-11-04-municipalElection-277"
+  },
+  {
+   "date": "1990-11-10",
+   "type": "leadership",
+   "scope": "provincial",
+   "province": "PE",
+   "title": "Progressive Conservative Party of Prince Edward Island: 1990 leadership convention",
+   "party": "Progressive Conservative Party of Prince Edward Island",
+   "winner": "Pat Mella",
+   "detail": "(Held on November 10, 1990) *Pat Mella 473 *Barry Clark 382 *Roger Whittaker 32",
+   "confidence": "single-source",
+   "sources": [
+    "Progressive Conservative Party of Prince Edward Island leadership elections"
+   ],
+   "id": "1990-11-10-leadership-278"
+  },
+  {
+   "date": "1990-11-13",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "St. John's",
+   "province": "NL",
+   "title": "St. John's municipal election",
+   "mayorElected": "Shannie Duff",
+   "note": "Date is the start of Duff's term in the list: single-source",
+   "confidence": "single-source",
+   "sources": [
+    "List of mayors of St. John's, Newfoundland and Labrador"
+   ],
+   "id": "1990-11-13-municipalElection-279"
+  },
+  {
+   "date": "1990-11-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Vancouver",
+   "province": "BC",
+   "title": "Vancouver municipal election",
+   "mayorElected": "Gordon Campbell",
+   "note": "First three-year term",
+   "confidence": "single-source",
+   "sources": [
+    "1990 Vancouver municipal election"
+   ],
+   "id": "1990-11-17-municipalElection-280"
+  },
+  {
+   "date": "1990-11-17",
+   "type": "municipalElection",
+   "scope": "municipal",
+   "city": "Victoria",
+   "province": "BC",
+   "title": "Victoria municipal election",
+   "mayorElected": "David Turner",
+   "note": "Mayor from the list of mayors (term years only); polling day generated (third Saturday of November): unverified. The list shows Brewin from 1986 and Turner from 1991, i.e. taking office after a November election",
+   "confidence": "unverified",
+   "sources": [
+    "List of mayors of Victoria, British Columbia"
+   ],
+   "id": "1990-11-17-municipalElection-281"
+  },
+  {
+   "date": "1990-12-10",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: Beauséjour",
+   "riding": "Beauséjour",
+   "result": {
+    "incumbent": "Fernand Robichaud",
+    "incumbentParty": "LIB",
+    "winner": "Jean Chrétien",
+    "winnerParty": "LIB",
+    "cause": "Resignation to provide a seat for Chrétien",
+    "held": true
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 34th Canadian Parliament",
+    "1990 Beauséjour federal by-election",
+    "1990 York North federal by-election"
+   ],
+   "id": "1990-12-10-federalByElection-282"
+  },
+  {
+   "date": "1990-12-10",
+   "type": "federalByElection",
+   "scope": "federal",
+   "title": "Federal by-election: York North",
+   "riding": "York North",
+   "result": {
+    "incumbent": "Maurizio Bevilacqua",
+    "incumbentParty": "LIB",
+    "winner": "Maurizio Bevilacqua",
+    "winnerParty": "LIB",
+    "cause": "Election declared void",
+    "held": true
+   },
+   "confidence": "verified",
+   "sources": [
+    "By-elections to the 34th Canadian Parliament",
+    "1990 Beauséjour federal by-election",
+    "1990 York North federal by-election"
+   ],
+   "id": "1990-12-10-federalByElection-283"
+  },
+  {
+   "date": "1991-01-01",
+   "type": "federalEvent",
+   "scope": "federal",
+   "topic": "policy",
+   "title": "GST takes effect (outside window; anchor)",
+   "confidence": "single-source",
+   "sources": [
+    "Goods and services tax (Canada)"
+   ],
+   "id": "1991-01-01-federalEvent-284"
+  }
+ ]
+}
