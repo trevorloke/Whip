@@ -1,0 +1,7 @@
+# trace_atlas.py (stage 1). Versions used for the committed map:
+numpy==2.5.5
+scipy==1.18.1
+scikit-image==0.26.0
+opencv-python-headless==5.1.0.95
+rasterio==1.5.2
+pillow==13.0.0

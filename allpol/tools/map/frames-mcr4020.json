@@ -1,0 +1,229 @@
+{
+ "source": "Atlas of Canada 5th ed., MCR 4020 (1980), scan mcr4020.jpg_orig 6935x5360",
+ "frames": {
+  "national": {
+   "rect": [
+    2385,
+    190,
+    6832,
+    5182
+   ],
+   "exclude": [
+    [
+     2385,
+     190,
+     6832,
+     338
+    ],
+    [
+     2414,
+     338,
+     3556,
+     1614
+    ]
+   ],
+   "title": "Canada",
+   "scale": "1:7 500 000"
+  },
+  "montreal": {
+   "rect": [
+    4834,
+    187,
+    5812,
+    1096
+   ],
+   "title": "Montréal",
+   "scale": "1:250 000"
+  },
+  "quebec": {
+   "rect": [
+    5836,
+    187,
+    6810,
+    1094
+   ],
+   "title": "Québec",
+   "scale": "1:250 000"
+  },
+  "toronto": {
+   "rect": [
+    5205,
+    1095,
+    6226,
+    1776
+   ],
+   "title": "Toronto",
+   "scale": "1:250 000"
+  },
+  "ottawa": {
+   "rect": [
+    6250,
+    1094,
+    6809,
+    1776
+   ],
+   "title": "Ottawa",
+   "scale": "1:250 000"
+  },
+  "victoria": {
+   "rect": [
+    2415,
+    4002,
+    2811,
+    4368
+   ],
+   "title": "Victoria",
+   "scale": "1:500 000"
+  },
+  "vancouver": {
+   "rect": [
+    2414,
+    4391,
+    3209,
+    5160
+   ],
+   "title": "Vancouver",
+   "scale": "1:500 000"
+  },
+  "edmonton": {
+   "rect": [
+    3233,
+    4391,
+    3607,
+    4764
+   ],
+   "title": "Edmonton",
+   "scale": "1:500 000"
+  },
+  "calgary": {
+   "rect": [
+    3232,
+    4788,
+    3606,
+    5161
+   ],
+   "title": "Calgary",
+   "scale": "1:500 000"
+  },
+  "saskatoon": {
+   "rect": [
+    3632,
+    4391,
+    4002,
+    4764
+   ],
+   "title": "Saskatoon",
+   "scale": "1:500 000"
+  },
+  "regina": {
+   "rect": [
+    3631,
+    4788,
+    4001,
+    5161
+   ],
+   "title": "Regina",
+   "scale": "1:500 000"
+  },
+  "winnipeg": {
+   "rect": [
+    4026,
+    4390,
+    4495,
+    5161
+   ],
+   "title": "Winnipeg",
+   "scale": "1:500 000"
+  },
+  "sudbury": {
+   "rect": [
+    4520,
+    4389,
+    4835,
+    4703
+   ],
+   "title": "Sudbury",
+   "scale": "1:500 000"
+  },
+  "windsor": {
+   "rect": [
+    4520,
+    4728,
+    4835,
+    5160
+   ],
+   "title": "Windsor",
+   "scale": "1:500 000"
+  },
+  "london": {
+   "rect": [
+    4858,
+    4728,
+    5177,
+    5160
+   ],
+   "title": "London",
+   "scale": "1:500 000"
+  },
+  "stcatharines": {
+   "rect": [
+    5202,
+    4558,
+    5671,
+    5161
+   ],
+   "title": "St. Catharines",
+   "scale": "1:500 000"
+  },
+  "chicoutimi": {
+   "rect": [
+    5696,
+    4392,
+    6347,
+    4703
+   ],
+   "title": "Chicoutimi",
+   "scale": "1:500 000"
+  },
+  "stjohns": {
+   "rect": [
+    6373,
+    4391,
+    6747,
+    4764
+   ],
+   "title": "St. John's",
+   "scale": "1:500 000"
+  },
+  "kitchener": {
+   "rect": [
+    5696,
+    4728,
+    6011,
+    5160
+   ],
+   "title": "Kitchener",
+   "scale": "1:500 000"
+  },
+  "hamilton": {
+   "rect": [
+    6033,
+    4728,
+    6347,
+    5160
+   ],
+   "title": "Hamilton",
+   "scale": "1:500 000"
+  },
+  "halifax": {
+   "rect": [
+    6373,
+    4789,
+    6747,
+    5161
+   ],
+   "title": "Halifax",
+   "scale": "1:500 000"
+  }
+ }
+}

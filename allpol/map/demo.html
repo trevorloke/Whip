@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riding Map Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12151c;--panel:#1b2029;--panel2:#232a35;--line:#2c3443;--ink:#ece6d8;--dim:#9aa3b2;--gold:#e3b54a;--gold2:#f6d27a;
+--serif:'Playfair Display',Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13.5px}
+a{color:var(--gold2);text-decoration:none}
+header{display:flex;align-items:center;gap:18px;padding:10px 16px;border-bottom:1px solid var(--line);background:#141821}
+.logo{font-family:var(--serif);font-size:22px;letter-spacing:3px}.logo span{color:var(--gold)}
+header nav{display:flex;gap:4px;flex-wrap:wrap}
+header nav a{color:var(--dim);padding:6px 10px;border-radius:6px}
+header nav a.on{background:var(--panel2);color:var(--ink)}
+header .when{margin-left:auto;text-align:right;font-size:11px;color:var(--dim)}
+header .when b{display:block;color:var(--gold2);font-family:var(--serif);font-size:15px}
+main{max-width:1500px;margin:0 auto;padding:12px 16px 40px}
+.crumb{color:var(--dim);font-size:12px;margin:2px 0 12px}.crumb b{color:var(--ink)}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cat h1{margin:0;padding:10px 14px;font-family:var(--serif);font-size:20px;background:linear-gradient(90deg,#28303d,#1d232d);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cat h1 small{font-family:var(--sans);font-weight:400;color:var(--dim);font-size:12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.tabs,.chips{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:#46516a}
+button[aria-pressed=true]{background:var(--gold);color:#1d1a14;border-color:var(--gold);font-weight:700}
+button.cta{margin-left:auto;background:var(--gold);color:#1d1a14;font-weight:800;border-color:var(--gold)}
+button:focus-visible,.rm-r:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.chips{padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.chips button{font-size:12px;padding:4px 9px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px}
+.side{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;align-self:start}
+.side h3{margin:0 0 2px;font-family:var(--serif);font-size:18px}
+.side .dim{color:var(--dim);font-size:12px}
+.side table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px}
+.side td{padding:3px 0;border-bottom:1px solid var(--line)}
+.side td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.note{color:var(--dim);font-size:11.5px;margin-top:10px;line-height:1.45}
+.claimbox{margin-top:10px;padding:8px 10px;border-radius:6px;background:#2b2516;border:1px solid #5d4c22;color:var(--gold2);font-size:12.5px}
+footer{color:var(--dim);font-size:11.5px;padding:0 14px 14px;line-height:1.5}
+@media (max-width:900px){.grid{grid-template-columns:1fr}header nav{display:none}}
+@media (max-width:520px){main{padding:8px 8px 30px}.grid{padding:8px}.bar{padding:8px}button.cta{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">All<span>Pol</span></div>
+  <nav><a>Forums</a><a>Newsstand</a><a class="on">Library of Parliament</a><a>My office</a><a>Hansard</a></nav>
+  <div class="when"><b>Riding map</b>Week of 3 Dec 1979</div>
+</header>
+<main>
+  <div class="crumb"><b>AllPol</b> › Board index › Library of Parliament › <span id="crumb">Standings in the House of Commons</span></div>
+  <section class="cat">
+    <h1><span id="h">Standings in the House of Commons</span><small id="hs"></small></h1>
+    <div class="bar">
+      <div class="tabs" role="group" aria-label="Map view" id="tabs"></div>
+      <button class="cta" id="export">Export PNG</button>
+    </div>
+    <div class="chips" role="group" aria-label="Inset" id="chips"></div>
+    <div class="grid">
+      <div id="map"></div>
+      <aside class="side" id="side" aria-live="polite"></aside>
+    </div>
+    <footer id="foot"></footer>
+  </section>
+</main>
+<script type="module">
+import { loadRidingMap, createRidingMap, standardViews, DEFAULT_PARTIES } from './map.js';
+
+const [geo, crosswalk, ridings] = await Promise.all([
+  loadRidingMap('./ridings-1976ro.topo.json'),
+  fetch('../data/riding-ids-1976ro.json').then((r) => r.json()),
+  fetch('../data/ridings-1979.json').then((r) => r.json()),
+]);
+const byName = new Map(ridings.map((r) => [r.name, r]));
+const rec = (id) => byName.get(crosswalk.ridings.find((r) => r.id === id)?.name);
+
+// demo game state: the two by-elections of 19 November 1979 (printed on MCR 4020), a claimed riding, leaders' seats locked
+const state = {
+  date: '3 December 1979',
+  byElections: [
+    { id: 'NL-002', date: '19 Nov 1979', winner: 'LIB', winnerName: 'Roger Simmons', prevParty: 'LIB' },
+    { id: 'SK-006', date: '19 Nov 1979', winner: 'NDP', winnerName: 'Stan Hovdebo', prevParty: 'PC' },
+  ],
+  claims: { 'AB-005': 'player', 'ON-052': 'Ed Broadbent (NDP leader)' },
+  unavailable: ['AB-021', 'QC-047', 'ON-052', 'QC-003'],
+};
+const views = standardViews(ridings, crosswalk, state);
+const params = new URLSearchParams(location.search);
+const LABELS = { current: 'Current House', result1979: '1979 result', result1980: '1980 result', flips: 'Flips 1979→1980', byelections: 'By-elections', claim: 'Claim a riding' };
+
+const map = createRidingMap(document.getElementById('map'), {
+  geo, ridings: crosswalk.ridings, parties: DEFAULT_PARTIES, views,
+  view: params.get('view') || 'current', frame: params.get('frame') || 'sheet',
+  date: 'Week of 3 Dec 1979',
+  onSelect: (id) => {
+    if (map.view === 'claim') {
+      for (const k of Object.keys(state.claims)) if (state.claims[k] === 'player') delete state.claims[k];
+      if (!state.claims[id]) state.claims[id] = 'player';
+      map.refresh();
+    }
+    showRiding(id);
+  },
+  onFrame: (f) => document.querySelectorAll('#chips button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.frame === f)),
+});
+
+function showRiding(id) {
+  const m = crosswalk.ridings.find((r) => r.id === id);
+  const r = rec(id);
+  const d = views[map.view].data(id) || {};
+  const P = DEFAULT_PARTIES;
+  const rows = (votes, shares) => Object.entries(shares).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1])
+    .map(([k, s]) => `<tr><td><span class="chip" style="background:${P[k]?.colour || '#888'}"></span>${P[k]?.short || k}</td><td class="n">${(votes[k] || 0).toLocaleString('en-CA')}</td><td class="n">${s.toFixed(1)}%</td></tr>`).join('');
+  document.getElementById('side').innerHTML = `
+    <h3>${m.name}</h3><div class="dim">${r.province} · riding ${id} · Atlas map code ${m.atlasCode}${m.inset ? ' · inset: ' + geo.frames[m.inset].title : ''}</div>
+    <div style="margin-top:8px"><span class="chip" style="background:${P[d.party]?.colour}"></span><b>${d.mp || ''}</b> (${P[d.party]?.short || ''})</div>
+    <div class="dim">${['result1980', 'flips'].includes(map.view) ? 'Elected 18 Feb 1980 (real history)' : d.byElection ? 'Elected at the by-election of ' + d.byElection.date : 'Elected 22 May 1979'}</div>
+    <div class="dim" style="margin-top:8px">22 May 1979</div><table>${rows(r.votes1979, r.shares1979)}</table>
+    <div class="dim" style="margin-top:8px">18 Feb 1980 (real history, for comparison)</div><table>${rows(r.result1980.votes, r.result1980.shares)}</table>
+    ${map.view === 'claim' ? `<div class="claimbox">${state.claims[id] === 'player' ? 'You have claimed ' + m.name + '. The claim is posted to the Step 2 registry thread.' : d.unavailable ? 'This seat is not available.' : 'Click to claim this riding.'}</div>` : ''}
+    <div class="note">Click any riding for its page; Tab moves between ridings and Enter opens one. Double-click an inset, or use the chips, to zoom; Esc zooms out.</div>`;
+}
+
+const tabs = document.getElementById('tabs');
+for (const [k, label] of Object.entries(LABELS)) {
+  const b = document.createElement('button');
+  b.textContent = label; b.dataset.view = k;
+  b.onclick = () => setView(k);
+  tabs.appendChild(b);
+}
+function setView(k) {
+  map.setView(k);
+  tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === k));
+  document.getElementById('h').textContent = views[k].title;
+  document.getElementById('crumb').textContent = views[k].title;
+  document.getElementById('hs').textContent = views[k].subtitle || '';
+  showRiding('AB-005');
+}
+const chips = document.getElementById('chips');
+for (const f of ['sheet', ...Object.keys(geo.frames).filter((f) => f !== 'national')]) {
+  const b = document.createElement('button');
+  b.textContent = f === 'sheet' ? 'All Canada' : geo.frames[f].title; b.dataset.frame = f;
+  b.onclick = () => map.setFrame(f);
+  chips.appendChild(b);
+}
+document.getElementById('export').onclick = () => map.exportPNG();
+document.getElementById('foot').textContent = 'Boundaries: 1976 Representation Order, traced from Natural Resources Canada, Atlas of Canada 5th ed., MCR 4020 "Canada – The 31st Parliament" (1980). Contains information licensed under the Open Government Licence – Canada. Results after 22 May 1979 in a game are AllPol game results; the 1980 view shows real history.';
+setView(map.view);
+map.setFrame(map.frame, { animate: false });
+window.__map = map;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
