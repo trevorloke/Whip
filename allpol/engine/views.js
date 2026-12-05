@@ -139,7 +139,7 @@ export function docResultView(state, world, d, { milestones = [] } = {}) {
   const r = d.result || {};
   const ps = (state.press.playerStories[d.week] || []).find((x) => x.docId === d.id);
   return {
-    docId: d.id, band: r.band || null, score: r.score ?? null, Q: r.Q ?? null, scores: r.scores || {}, flags: r.flags || [], weakest: r.weakest || null, strongest: r.strongest || null,
+    docId: d.id, band: r.band || null, score: r.score ?? null, Q: r.Q ?? null, scores: r.scores || {}, flags: r.flags || [], weakest: r.weakest || null, strongest: r.strongest || null, rewrite: r.rewrite || null,
     desk: !!r.desk, held: d.status === 'held', preview: previewOf(d), pickup: ps ? { outlet: outletRef(state, world, ps.outletId), headline: ps.headline, quote: ps.quote } : r.headline ? { outlet: null, headline: r.headline, quote: r.quotable || null } : null,
     hansard: d.hansard || undefined, heckle: d.heckle ?? undefined, minister: d.qp?.ministerId ? who(state, world, d.qp.ministerId) : undefined, edge: d.qp?.edge || undefined, milestones,
   };

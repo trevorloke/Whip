@@ -1,0 +1,181 @@
+// The release smoke check (stage 4): the real server (`wrangler pages dev`, running the committed _worker.js bundle)
+// in front of a local mock of the Anthropic API (functions-test/mock-anthropic.mjs; no key, no network). With
+// Playwright at 390 px and 1280 px: load the game with no overrides (online by default), check the AI game master is
+// in, quick-start a character, play two weeks with the AI game master (a judged press release, a phone call, a
+// caucus speech, two end-of-week turns), switch to desk mode in the header and play two more weeks without a single
+// call to the server, then reload and continue the save. Fails on any console or page error, any request to a host
+// other than 127.0.0.1 and Google Fonts, any HTTP error, and any horizontal overflow.
+// Run from the repository root after `npm ci`:  node --test allpol/tests/ui/online.test.mjs
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { startMockAnthropic } from '../../../functions-test/mock-anthropic.mjs';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')); }
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const SHOTS = process.env.ALLPOL_SHOTS || fileURLToPath(new URL('./shots/online/', import.meta.url));
+mkdirSync(SHOTS, { recursive: true });
+const ALLOWED = new Set(['127.0.0.1', 'fonts.googleapis.com', 'fonts.gstatic.com']);
+const PORT = 8797;
+
+const RELEASE = `Peterborough member presses for Lift Lock repairs
+
+PETERBOROUGH, June 1979. Peg Hollis, Member of Parliament for Peterborough, today asked Ottawa to put the repairs to the Lift Lock and the Trent-Severn locks on this year's list.
+
+"Every boat that comes through brings business to our marinas, our restaurants and our shops on George Street," said Mrs. Hollis. "I will be asking the Minister of the Environment, who answers for Parks Canada, to fund the repairs before next season."
+
+Mrs. Hollis will hold office hours every Friday this summer at her constituency office on Water Street.`;
+const CAUCUS = 'Colleagues, a word from Peterborough. People at home are watching the price of gasoline and the mortgage rate. I will support the government, but I ask the Finance minister to meet the Ontario members before the budget is final.';
+
+let mock, wrangler, persist;
+before(async () => {
+  mock = await startMockAnthropic();
+  persist = mkdtempSync(path.join(tmpdir(), 'allpol-online-'));
+  const bindings = { ANTHROPIC_API_KEY: 'not-a-real-key', TOKEN_SECRET: 'x'.repeat(48), ANTHROPIC_BASE_URL: mock.url, ALLOW_LOCALHOST: 'true', SESSIONS_PER_IP_DAILY: '100', HEARTBEAT_SECONDS: '2' };
+  const args = ['wrangler', 'pages', 'dev', '.', '--port', String(PORT), '--inspector-port', String(PORT + 1000), '--ip', '127.0.0.1', '--persist-to', persist];
+  for (const [k, v] of Object.entries(bindings)) args.push('--binding', `${k}=${v}`);
+  wrangler = spawn('npx', args, { cwd: ROOT, env: { ...process.env, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+  let log = '';
+  wrangler.stdout.on('data', (d) => { log += d; });
+  wrangler.stderr.on('data', (d) => { log += d; });
+  for (let i = 0; i < 180; i++) {
+    try { const r = await fetch(`http://127.0.0.1:${PORT}/allpol/api/v1/health`); if (r.status === 200) return; } catch { /* starting */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`wrangler did not start:\n${log}`);
+});
+after(async () => {
+  try { process.kill(-wrangler.pid, 'SIGTERM'); } catch { /* gone */ }
+  await mock?.close();
+  try { rmSync(persist, { recursive: true, force: true }); } catch { /* temp */ }
+});
+
+const kindOf = (r) => { const p = r.params?.output_config?.format?.schema?.properties || {}; return p.minister_reply ? 'qp_exchange' : p.scores ? 'judge' : p.reply ? 'npc_turn' : p.events ? 'world_turn' : p.chronicle ? 'compact' : 'other'; };
+const upstream = () => mock.requests.filter((r) => r.url.startsWith('/v1/messages')).map(kindOf);
+
+async function play(width) {
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 800 } });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(30000);
+    const problems = [];
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('request', (r) => { const u = r.url(); if (u.startsWith('data:') || u.startsWith('blob:')) return; if (!ALLOWED.has(new URL(u).hostname)) problems.push(`external request: ${u}`); });
+    page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
+    const shot = async (name) => { await page.waitForTimeout(150); await page.screenshot({ path: `${SHOTS}/${width}-${name}.png` }); };
+    const overflow = async (where) => { const [sw, iw] = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); if (sw > iw) problems.push(`horizontal overflow at ${where}: ${sw} > ${iw}`); };
+    const go = async (hash, sel, name) => { await page.evaluate((h) => { location.hash = h; }, hash); if (sel) await page.waitForSelector(sel); await page.waitForTimeout(150); await overflow(hash); if (name) await shot(name); };
+    const gmLabel = () => page.evaluate(() => globalThis.__ALLPOL__.game.gmStatus());
+    const post = async (hash, { title, text, kind, name }) => {
+      await go(hash, 'form.ui-composer');
+      if (kind) { const r = page.locator(`form.ui-composer input[data-comp="kind"][value="${kind}"]`); if (await r.count()) { await r.check(); await page.waitForTimeout(200); } }
+      if (title) await page.fill('form.ui-composer [data-comp="title"]', title);
+      await page.fill('form.ui-composer [data-comp="text"]', text);
+      await page.click('form.ui-composer [data-action="comp-submit"]');
+      await page.waitForFunction(() => location.hash.startsWith('#thread/') && location.hash.endsWith('/last'));
+      await page.waitForSelector('.ap-post--gm');
+      await overflow(`${hash} posted`);
+      if (name) await shot(name);
+      return page.locator('.ap-post--gm .ap-post-kind--gm').last().textContent();
+    };
+    const endWeek = async (name) => {
+      await go('#office/end', '[data-action="commit-week"]');
+      await page.click('[data-action="commit-week"]');
+      await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 60000 });
+      await page.waitForSelector('.ui-wrap');
+      await page.waitForTimeout(800);
+      await overflow('wrap');
+      if (name) await shot(name);
+      await page.click('[data-action="next-week"]');
+      await page.waitForFunction(() => location.hash === '#index');
+    };
+    const phoneKempling = async (text, name) => {
+      await go('#pm/new', '[data-pm-q]');
+      await page.fill('[data-pm-q]', 'Kempling'); await page.waitForTimeout(600);
+      await page.locator('[data-action="pm-to"]').first().click();
+      await page.waitForSelector('[data-action="pm-open"]');
+      await page.fill('[data-pm-topic]', 'the whip line on the excise tax');
+      await page.click('[data-action="pm-open"]');
+      await page.waitForFunction(() => location.hash.startsWith('#pm/t_'));
+      await page.fill('[data-pm-text]', text);
+      await page.click('[data-action="pm-send"]');
+      await page.waitForFunction(() => document.querySelectorAll('.ap-convo .ap-chat').length >= 2);
+      await overflow('pm'); if (name) await shot(name);
+      return page.locator('.ap-convo .ap-chat').last().textContent();
+    };
+
+    // ------------------------------------------------------------------ online by default
+    const before = upstream().length;
+    await page.goto(`http://127.0.0.1:${PORT}/allpol/?gm=auto&seed=7`);
+    await page.waitForSelector('.ui-title');
+    await page.waitForFunction(() => /is in/.test(document.querySelector('.ui-gm-status')?.textContent || ''));
+    await overflow('title'); await shot('01-title-online');
+    await page.click('a[href="#zero"]');
+    await page.waitForSelector('.ui-satire-sample');
+    await go('#new', '.ui-arch-grid');
+    await page.click('[data-action="quick-start"][data-arch="pc_peterborough_teacher"]');
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
+    await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
+    await page.waitForSelector('.ui-gm-pill.is-online');
+    await overflow('welcome'); await shot('02-welcome-online');
+
+    // week 1 online
+    const label1 = await post('#compose/releases/press_release', { title: 'Hollis presses for Lift Lock repairs', text: RELEASE, name: '03-release-online' });
+    assert.equal(label1.trim(), 'Game Master', 'the AI game master judged the release');
+    const reply = await phoneKempling('Bill, Peg Hollis here. I want to support the government on the budget, but my riding is nervous about the gas tax. Can we talk before caucus?', '04-call-online');
+    assert.match(reply, /Leave it with me/, 'the AI game master played the whip');
+    await endWeek('05-wrap1-online');
+    // week 2 online
+    const label2 = await post('#compose/caucus/caucus_speech', { title: 'A word from Peterborough', text: CAUCUS, kind: 'caucus_speech', name: '06-caucus-online' });
+    assert.equal(label2.trim(), 'Game Master');
+    await endWeek('07-wrap2-online');
+    const online = upstream().slice(before);
+    for (const k of ['judge', 'npc_turn', 'world_turn']) assert.ok(online.includes(k), `a ${k} call reached the server (${online.join(', ')})`);
+    assert.equal((await gmLabel()).mode, 'remote');
+    await go('#settings', '.ui-settings', '08-settings-online');
+    assert.match(await page.textContent('[data-gm-status]'), /is in/);
+
+    // ------------------------------------------------------------------ desk mode for two weeks
+    await go('#index', '.ap-index');
+    await page.click('.ui-gm-pill');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.gmStatus().want === 'desk');
+    await page.waitForSelector('.ui-gm-pill.is-desk');
+    const deskStart = upstream().length;
+    const label3 = await post('#compose/releases/press_release', { title: 'Hollis on the fall fair', text: RELEASE.replace('Lift Lock repairs', 'the fall fair'), name: '09-release-desk' });
+    assert.equal(label3.trim(), "The aide's read");
+    await endWeek('10-wrap3-desk');
+    await phoneKempling('Bill, it is Peg again. Any word on the caucus schedule for September?', '11-call-desk');
+    await endWeek('12-wrap4-desk');
+    assert.equal(upstream().length, deskStart, 'desk mode makes no calls to the server');
+
+    // ------------------------------------------------------------------ save, reload, continue
+    const week = await page.evaluate(() => globalThis.__ALLPOL__.game.state.week);
+    await page.goto(`http://127.0.0.1:${PORT}/allpol/?gm=auto&seed=7#title`);
+    await page.waitForSelector('[data-action="continue"]');
+    await shot('13-title-continue');
+    await page.click('[data-action="continue"]');
+    await page.waitForFunction(() => location.hash === '#index');
+    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.state.week), week, 'the save continues where it left off');
+    assert.equal((await gmLabel()).want, 'desk', 'the desk choice is remembered');
+    await overflow('continued'); await shot('14-continued');
+    await ctx.close();
+    return { problems, online };
+  } finally { await browser.close().catch(() => {}); }
+}
+
+for (const width of [390, 1280]) {
+  test(`online with the AI game master (mock upstream), then desk mode, at ${width}px`, { timeout: 600000 }, async () => {
+    const { problems, online } = await play(width);
+    console.log(`  ${width}px: upstream calls while online: ${online.join(', ')}`);
+    assert.deepEqual(problems, [], problems.join('\n'));
+  });
+}

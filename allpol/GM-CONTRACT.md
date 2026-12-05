@@ -10,6 +10,8 @@ Sources: DESIGN.md §11A, §13 (split, kinds, schemas, scores to effects, fairne
 
 ## 2. Where the prompts live (temporary) and their module shape
 
+**Done at the M1a checkpoint:** the prompts now live server-side in `functions/allpol/api/_lib/prompts/` (see its README); `allpol/gm-prompts/` is gone, the server's system prompt is `_lib/bible.js` (`bible@0.3`), and the client sends only game data. The rest of this section is the original plan, kept for history.
+
 The GM system prompt (the L0 "world bible") and per-kind instructions are ES modules in `allpol/gm-prompts/`, written by CONTENT. **They belong on the server** (§14.1: "the Worker owns the prompts"; API.md: `_lib/bible.js` and `_lib/kinds.js` are placeholders marked `REAL PROMPTS GO HERE`). At merge they move into the server tree and are deleted from `allpol/`. The exports are shaped so the move is a re-export:
 
 ```js
@@ -217,6 +219,8 @@ From `KIND_SETTINGS` in `engine/gm-schemas.js`: effort pinned at `medium` at the
 Any change to a shape here: bump `SCHEMA_VERSION` in `engine/gm-schemas.js`, update this file and the fixtures (`tests/fixtures/gm/`), and tell the server effort. The server rejects an envelope whose `schema` major version it does not know.
 
 ## 10. Alignment with the server branch (allpol-api @ 4ca2235), settled at merge
+
+**Settled at the M1a checkpoint.** The server re-exports `NPC_SCHEMA`, `NPC_GROUP_SCHEMA`, `WORLD_SCHEMA` and `COMPACT_SCHEMA` from `engine/gm-schemas.js` and uses the game's instructions for those kinds. The judge keeps the server's calibrated schema and instructions (with `rewrite`, `risk` 0–4 and fact ids or `"none"`), and `qp_exchange` uses the judge's fields plus the exchange; the client validator accepts them (risk 4 is read as 3, `"none"` as null, `rewrite` is shown to the player). `DOC_KIND_TO_SERVER` maps the game's document kinds to the server's `doc_kind`. The table below is the state before the merge.
 
 The server's `_lib/schemas.js` says it is a placeholder "to be generated from the same source as engine/validate.js". **`engine/gm-schemas.js` is that source.** Differences today, all resolved in the game's favour at merge (the server imports `engine/gm-schemas.js` and `gm-prompts/`):
 

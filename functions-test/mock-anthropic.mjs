@@ -53,13 +53,15 @@ const FIXTURES = {
     mood: "guarded",
   },
   world: {
-    events: [{ candidate_id: "EV-T12#3", params: [{ name: "severity", value: "minor" }], text: "A minor scandal." }],
+    events: [{ candidate_id: "EV-T12#3", params: [{ key: "severity", value: "minor" }], text: "A minor scandal." }],
     headlines: [{ outlet_id: "globe", text: "Clark government steadies", topic: "government" }],
     npc_moves: [],
     inbox: [],
+    gossip: [],
     anchor_narration: [],
     world_desk: "Quiet week.",
     commentary: [],
+    doorstep: "The furnace oil bill is what people talk about.",
     week_summary: "A quiet week on the Hill.",
     canon_updates: [],
     new_npcs: [],
@@ -72,7 +74,7 @@ function fixtureFor(params) {
   const schema = params.output_config?.format?.schema;
   if (!schema) return null;
   const p = schema.properties || {};
-  if (p.minister_reply) return { minister_npc_id: "npc_minister", minister_reply: "The member opposite knows better.", ...FIXTURES.judge, exchange_edge: "even", speaker_intervention: "none", clip_worthy: false };
+  if (p.minister_reply) return { minister_reply: "The member opposite knows better.", minister_npc_id: "npc_minister", ...FIXTURES.judge, exchange_edge: "even", speaker_intervention: "none", clip_worthy: false };
   if (p.scores) return FIXTURES.judge;
   if (p.replies) return { replies: [{ npc_id: "npc_a", reply: "Hm.", intent: "no_change", mood: "neutral" }], deal: null, asks: null, perceptions: [] };
   if (p.reply) return FIXTURES.npc;
@@ -80,6 +82,82 @@ function fixtureFor(params) {
   if (p.chronicle) return FIXTURES.compact;
   if (p.flags) return FIXTURES.bio;
   return {};
+}
+
+// ------------------------------------------------------------------ request-aware answers
+// When the request carries the game's own data (a minister card, NPC menus, the
+// week's outlets and slots), answer with the ids the game sent, as the real model
+// must, so the game's client-side validator accepts the result. Used by the
+// game's end-to-end smoke test (allpol/tests/ui/online.test.mjs); requests
+// without such data get the fixed fixtures above, which the API tests check.
+function tagged(params, tag) {
+  const texts = (params.messages || []).flatMap((m) => (Array.isArray(m.content) ? m.content.map((c) => c.text || "") : [String(m.content || "")]));
+  for (const t of texts) {
+    const m = new RegExp(`<${tag}[^>]*>\\n([\\s\\S]*?)\\n</${tag}>`).exec(t);
+    if (m) { try { return JSON.parse(m[1]); } catch { return null; } }
+  }
+  return null;
+}
+function quoteOf(doc, from = 0, n = 6) {
+  const w = String(doc || "").split(/\s+/).filter(Boolean);
+  if (w.length < 3) return "none";
+  const start = Math.min(from, Math.max(0, w.length - n));
+  return w.slice(start, start + n).join(" ").replace(/[.,;:!?]+$/, "");
+}
+function smartFixture(params, fixture) {
+  const req = tagged(params, "request_data");
+  const doc = tagged(params, "player_document");
+  // Only the game sends request.meta.schema; the API tests never do.
+  if (!req || typeof req !== "object" || !fixture || !req.meta || typeof req.meta.schema !== "string") return fixture;
+  const p = params.output_config?.format?.schema?.properties || {};
+  const npcIds = Array.isArray(req.npcs) ? req.npcs.map((n) => (n && typeof n === "object" ? n.id : n)).filter(Boolean) : [];
+  const judged = () => ({
+    ...FIXTURES.judge,
+    scores: {
+      clarity: { score: 3, evidence: quoteOf(doc, 0) },
+      message: { score: 2, evidence: "none" },
+      relevance: { score: 3, evidence: quoteOf(doc, 6) },
+      persuasion: { score: 2, evidence: "none" },
+      audience_fit: { score: 2, evidence: "none" },
+      authenticity: { score: 2, evidence: "none" },
+    },
+    flags: [],
+    topics: ["riding"],
+    rewrite: { original: quoteOf(doc, 0), revised: "Say what the riding gets, and when." },
+    reactions: npcIds.slice(0, 1).map((id) => ({ npc_id: id, line: "That will play at home." })),
+    quotable: quoteOf(doc, 0) === "none" ? null : quoteOf(doc, 0),
+    headline_if_picked_up: "Member presses Ottawa for the riding",
+  });
+  if (p.minister_reply && req.minister && req.minister.id) {
+    return { minister_reply: "Mr. Speaker, the honourable member raises a fair point, and the government is looking at it closely.", minister_npc_id: req.minister.id, ...judged(), kind_echo: "qp_question", exchange_edge: "even", speaker_intervention: "none", clip_worthy: false };
+  }
+  if (p.scores && !p.minister_reply && req.context) return { ...judged(), kind_echo: fixture.kind_echo };
+  if (p.reply && req.menus && Array.isArray(req.menus.intents)) {
+    const intent = ["warmer", "no_change"].find((i) => req.menus.intents.includes(i)) || req.menus.intents[0] || "no_change";
+    return { reply: "Leave it with me. I will see what can be done before the House rises.", intent, deal: null, asks: null, perception: "Keen, and means it.", mood: "friendly" };
+  }
+  if (p.events && (Array.isArray(req.outlets) || Array.isArray(req.candidates))) {
+    const outlets = Array.isArray(req.outlets) ? req.outlets : [];
+    const cand = (req.candidates || []).find((c) => c && typeof c === "object");
+    const headlines = outlets.map((o, i) => ({ outlet_id: o.outlet_id, text: ["Clark minority braces for a long autumn", "Ottawa counts heads", "Local member makes the rounds"][i % 3], topic: "politics" }));
+    while (headlines.length < 5 && outlets.length) headlines.push({ outlet_id: outlets[headlines.length % outlets.length].outlet_id, text: "The Hill waits on the numbers", topic: "politics" });
+    return {
+      events: cand ? [{ candidate_id: cand.id, params: (cand.params || []).filter((x) => x && x.allowed && x.allowed.length).map((x) => ({ key: x.key, value: x.allowed[0] })), text: "It happened much as the wire said it would." }] : [],
+      headlines: headlines.slice(0, 8),
+      npc_moves: (req.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: "Seen working the phones on the Hill." })),
+      inbox: (req.inboxSlots || []).map((s) => ({ slot_id: s.slot_id, from_npc_id: s.from_npc_id, subject: "A word, when you have one", body: "Can you call back this week? It will not take long.", reply_options: s.reply_options || [] })),
+      gossip: (req.gossip || []).map((g) => ({ gossip_id: g.gossip_id, text: "Which backbencher was seen lingering by the whip's door this week?" })),
+      anchor_narration: (req.anchorsDue || []).map((a) => ({ anchor_id: a.id, text: "It went as the record says it went." })),
+      world_desk: "Ottawa: a working week. The government counts heads; the opposition counts days.",
+      commentary: (req.commentaryVoices || []).slice(0, 6).map((v) => ({ voice_id: v.voice_id, kind: v.kind, text: v.kind === "callin" ? "Caller from Lakefield: they should fix the roads first." : "The government has a minority and a majority's habits." })),
+      doorstep: "People ask about the price of furnace oil.",
+      week_summary: "You put in the hours, in Ottawa and at home.",
+      canon_updates: [],
+      new_npcs: [],
+    };
+  }
+  if (p.chronicle && req.thread) return { chronicle: "They spoke, and agreed to speak again.", npc_impressions: [], dropped_note_ids: [] };
+  return fixture;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -121,7 +199,7 @@ export function startMockAnthropic() {
     const maxTok = raw.includes("MOCK_MAXTOKENS");
     const badJson = raw.includes("MOCK_BADJSON");
 
-    const fixture = fixtureFor(params);
+    const fixture = smartFixture(params, fixtureFor(params));
     let text = fixture ? JSON.stringify(fixture) : "On election night the returns came in from [[RIDING:ON-047]] first.";
     if (badJson) text = '{"reply": "unterminated';
     if (raw.includes("MOCK_INVALID") && fixture) text = JSON.stringify({ ...fixture, scores: undefined, extra_field: true });

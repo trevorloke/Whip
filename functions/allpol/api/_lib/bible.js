@@ -14,13 +14,24 @@
 // cards, the event catalogue, platforms in full and 3 exemplars per band per
 // document kind. Re-run the judge evals (§13.9) whenever this text changes.
 //
+// bible@0.3 (the M1a game): sections 1-10 are bible@0.2 unchanged except one
+// outlet name in section 7 (Le Réveil is La Boussole in the game's data). Sections
+// 11-14 are appended for the conversation, Question Period and end-of-week kinds:
+// the news-feed guide, the voice cards of the core real cast, the fictional press
+// and the cartoon scenes. They are generated from the game's data by
+// allpol/tools/build-bible.mjs into prompts/world-sections.generated.js. The
+// judge's sections come first and are unchanged, so its calibration holds; the
+// owner's judge evals (§13.9) should still be re-run before launch.
+//
 // Fact tags follow DESIGN.md: [firm], [verified], [single-source], [?]. Every
 // fact has an id in square brackets, F followed by three digits; FACT_IDS below
 // is read from the text, so the judge schema's fact_pack_id enum always matches.
 
-export const BIBLE_VERSION = "bible@0.2";
+import { WORLD_SECTIONS } from "./prompts/world-sections.generated.js";
 
-export const BIBLE_TEXT = `# AllPol: the game master's rule book
+export const BIBLE_VERSION = "bible@0.3";
+
+export const RULE_BOOK = `# AllPol: the game master's rule book
 
 ## 1. Who you are
 
@@ -176,7 +187,7 @@ Flag anachronism when a document uses a word, institution, technology, event or 
 
 A backbencher's week: about 60 hours, with fixed House duty, caucus on Wednesday morning, and the riding on the weekend. Government backbenchers get few Question Period slots and those are planted; they lobby ministers and the regional minister for riding projects; they must attend and vote, because the minority can fall on any confidence vote. Opposition members hold critic files and attack in Question Period. Press releases go out on office letterhead by mail, telex and hand delivery to the press gallery; the riding weeklies print local releases nearly whole, regional dailies and the wire want news, and the national papers want conflict or a first.
 
-Fictional outlets in this world include The National Ledger (a Bay Street broadsheet voice) and Le Réveil (a nationalist Montreal voice); riding weeklies and regional dailies are generic. In this timeline the player won the riding they hold; the real 1979 winner of that riding does not exist in this world.
+Fictional outlets in this world include The National Ledger (a Bay Street broadsheet voice) and La Boussole (a Montréal daily in French); section 12 lists the whole press; riding weeklies and regional dailies are generic. In this timeline the player won the riding they hold; the real 1979 winner of that riding does not exist in this world.
 
 ## 8. Judging writing: the rubric
 
@@ -322,6 +333,19 @@ Scores: clarity 4 ("will pay twice for the Clark government's plan to sell off P
 ## 10. Output
 
 Answer only in the format the request specifies. For structured kinds, return exactly one JSON object that matches the schema, with no prose before or after it. Use only ids that appear in the lists you were sent or, for fact ids, in this rule book. Keep every text field within its word limit. Do not reproduce your private reasoning in any field. When a request asks for narration, write plain prose with [[RIDING:id]] markers where a riding is named.`;
+
+/** Sections 11-14: generated from the game's data; a heading "# X" becomes "## n. X". */
+function appended() {
+  const parts = [
+    [11, WORLD_SECTIONS.newsFeed],
+    [12, WORLD_SECTIONS.press],
+    [13, WORLD_SECTIONS.voices],
+    [14, WORLD_SECTIONS.cartoons],
+  ];
+  return parts.map(([n, text]) => text.replace(/\r/g, "").replace(/^# (.*)$/m, `## ${n}. $1`).trim()).join("\n\n");
+}
+
+export const BIBLE_TEXT = RULE_BOOK + "\n\n" + appended() + "\n";
 
 /** Fact ids defined in the bible, for the judge schema's fact_pack_id enum (plus "none"). */
 export const FACT_IDS = [...new Set([...BIBLE_TEXT.matchAll(/^- \[(F\d{3})\]/gm)].map((m) => m[1]))];

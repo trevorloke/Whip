@@ -8,8 +8,8 @@
 // The judge schema is real (bible@0.2): evidence comes before score in each
 // dimension so the model quotes before it grades (§13.5), `rewrite` gives one
 // concrete improvement, and fact_pack_id is limited to the bible's fact ids.
-// The other kinds still follow the design document as drafted. The game's real
-// schemas should come from the same source as allpol/engine/validate.js (M0).
+// Question Period reuses the judge's fields; the other kinds' shapes come from
+// the game (allpol/engine/gm-schemas.js).
 import { FACT_IDS } from "./bible.js";
 
 const str = { type: "string" };
@@ -57,50 +57,22 @@ const judgeProps = {
 
 export const JUDGE_SCHEMA = obj(judgeProps);
 
+// Question Period: the judge's fields (this file's, so the rubric, risk 0-4, the
+// fact ids and the rewrite match the judge) plus the exchange. minister_reply comes
+// first so it streams to the player as it is written.
 export const QP_SCHEMA = obj({
-  minister_npc_id: str,
   minister_reply: str,
+  minister_npc_id: str,
   ...judgeProps,
   exchange_edge: { type: "string", enum: ["player", "even", "minister"] },
   speaker_intervention: { type: "string", enum: ["none", "order", "withdraw"] },
   clip_worthy: { type: "boolean" },
 });
 
-const intent = {
-  type: "string",
-  enum: ["no_change", "warmer", "cooler", "wants_something", "offers_deal", "refuses", "ends_meeting", "will_leak"],
-};
-const mood = { type: "string", enum: ["friendly", "neutral", "guarded", "hostile"] };
-const deal = nullable(obj({ menu_id: str, terms_text: str }));
-const asks = nullable(obj({ menu_id: str }));
-
-export const NPC_SCHEMA = obj({ reply: str, intent, deal, asks, perception: str, mood });
-
-export const NPC_GROUP_SCHEMA = obj({
-  replies: arr(obj({ npc_id: str, reply: str, intent, mood })),
-  deal,
-  asks,
-  perceptions: arr(obj({ npc_id: str, perception: str })),
-});
-
-export const WORLD_SCHEMA = obj({
-  events: arr(obj({ candidate_id: str, params: arr(obj({ name: str, value: str })), text: str })),
-  headlines: arr(obj({ outlet_id: str, text: str, topic: str })),
-  npc_moves: arr(obj({ npc_id: str, action: str, target: nullable(str), public_text: str })),
-  inbox: arr(obj({ from_npc_id: str, subject: str, body: str, reply_options: arr(str) })),
-  anchor_narration: arr(obj({ anchor_id: str, text: str })),
-  world_desk: str,
-  commentary: arr(obj({ voice_id: str, kind: { type: "string", enum: ["column", "mp_statement", "letter", "cartoon"] }, text: str })),
-  week_summary: str,
-  canon_updates: arr(obj({ fact: str, source_event: str })),
-  new_npcs: arr(obj({ slot_id: str, name: str, hook: str })),
-});
-
-export const COMPACT_SCHEMA = obj({
-  chronicle: str,
-  npc_impressions: arr(obj({ npc_id: str, impression: str })),
-  dropped_note_ids: arr(str),
-});
+// The conversation, end-of-week and compaction shapes are the game's own
+// (allpol/engine/gm-schemas.js, GM-CONTRACT.md §5), imported so the server and the
+// client's validator (allpol/engine/validate.js) can never disagree.
+export { NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA } from "../../../../allpol/engine/gm-schemas.js";
 
 // §13.2 says "flags only"; the flag list is a placeholder until §3's bio rules are written up.
 export const BIO_FLAGS = ["real_person_allegation", "offensive", "meta_tampering", "anachronism", "implausible", "too_powerful"];

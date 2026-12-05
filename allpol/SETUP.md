@@ -13,6 +13,51 @@ nothing here needs coding.
 **Never paste an API key into a chat, an email, an issue or a commit.** Keys go
 only into the Anthropic Console, Cloudflare's secret store, or a password manager.
 
+## 0. The M1a checkpoint: what the owner does to play
+
+The game is at `/allpol/` on the site (`https://whip-4wt.pages.dev/allpol/`). It
+is reachable by its address only: the hub card on the front page still says
+"In development". It plays **online by default**: on load it asks
+`/allpol/api/v1/health` whether the AI game master is in, and uses it if so;
+otherwise (no secrets, a preview deployment, a cap reached, the server down) the
+week goes on at the desk with a short notice. The header pill and **Settings →
+Game master** switch between the two at any time.
+
+1. If not done yet, set the two secrets (§2.4; nothing else is a secret):
+
+   ```bash
+   wrangler pages secret put ANTHROPIC_API_KEY --project-name whip
+   wrangler pages secret put TOKEN_SECRET --project-name whip
+   ```
+
+   The KV binding is already in `wrangler.toml` (`ALLPOL_LIMITS`, namespace
+   `allpol-limits`, §2.2); nothing to do in the dashboard.
+2. Merge the `allpol-game` branch into `main` and push. Pushing `main` deploys the
+   site and the server together (§2.7). The server bundle `_worker.js/index.js` is
+   committed on the branch and already contains the game master's prompts.
+3. Open `https://whip-4wt.pages.dev/allpol/api/v1/health`. It should say
+   `"ok": true`, `"bible_version": "bible@0.3"` and every `configured` value `true`.
+4. Open `https://whip-4wt.pages.dev/allpol/`. The title screen says "The AI
+   game master is in." Start a new game (Quick start is one click) and play.
+   Saves stay in that browser (Settings → Saves; export a `.allpol` file to move
+   one). The header pill shows the GM ink left today.
+
+**What it costs.** Each player is capped by the `[vars]` in §4 (at present
+$10 a day, while the owner is the only player). Expect roughly $0.30–0.75 a
+game week with the AI (one world turn a week, about $0.27, plus about $0.05–0.10
+for each piece of writing judged or call answered), so an evening's play is a
+few dollars. Every week makes one world-turn call, recess weeks included. The
+rule book that every call shares (about 15k tokens) is cached for an hour:
+about $0.10 to write the first time each hour, then about a tenth of that per
+call. The Anthropic workspace limit (§1.4) and `GLOBAL_MONTHLY_USD` stop all
+spending well before the credit runs out. Desk mode costs nothing.
+
+**Before re-checking the judge's calibration:** the server's rule book moved
+from `bible@0.2` to `bible@0.3` in this release (the world sections for the
+newsroom, the press, the voices and the cartoons were appended after the
+judge's sections, which are unchanged). Re-run the judge evals against the live
+key before sharing the game with anyone else.
+
 ## 1. Anthropic API account (the AI)
 
 1. Create a Claude Console account at <https://platform.claude.com> (this is
@@ -122,8 +167,11 @@ that custom domain; it isn't possible on a `pages.dev` address, which is why the
 server is built as Pages Functions.
 
 **The static site serves nothing sensitive.** The game master's prompts and rule
-book are in `functions/`, which Cloudflare compiles into the server and never
-serves as a file; `node_modules/` is not uploaded either. The files that are
+book are in `functions/` (`functions/allpol/api/_lib/bible.js`, `judge.js` and
+`prompts/`), which Cloudflare compiles into the server and never uploads as
+files (Wrangler's upload skips `functions/`, `_worker.js`, `node_modules` and
+`.git`). The game client in `allpol/` sends only game data: no prompt text
+ever reaches a player's browser; `node_modules/` is not uploaded either. The files that are
 served (pages, docs, `wrangler.toml`, `package.json`, the test files) hold no key
 or prompt. The repository itself is on GitHub, so anyone who can see the
 repository can read the prompts there; the key and `TOKEN_SECRET` exist only in
@@ -140,7 +188,7 @@ These are `[vars]` in `wrangler.toml`, changeable without code (edit, push to `m
 | `PLAYER_MONTHLY_USD` | 100.00 | Placeholder; owner to confirm |
 | `PLAYER_LIFETIME_USD` | 300.00 | Placeholder; a full career to 1984 is about $80–130 |
 | `GLOBAL_DAILY_USD` | 30.00 | Daily stop for the whole site; kept well under `GLOBAL_MONTHLY_USD` so one day can't eat the month |
-| `GLOBAL_NEW_DAILY_USD` | 10.00 | The new-player pool: all new players together, per day (DESIGN §14.3). It runs out first and alone, so someone creating many new sessions can't push established players into desk mode |
+| `GLOBAL_NEW_DAILY_USD` | 100.00 | The new-player pool: all new players together, per day (DESIGN §14.3). It runs out first and alone, so someone creating many new sessions can't push established players into desk mode |
 | `GLOBAL_MONTHLY_USD` | 90.00 | Monthly stop for the whole site. Keep it just below the Anthropic workspace spend limit (§1.4) |
 | `MODEL` | `claude-opus-5-5` | The game master's model |
 | `NEW_PLAYER_DAYS` | 3 | A player is "new" until their first session is this many days old **and** they have played on this many different days |

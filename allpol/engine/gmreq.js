@@ -60,6 +60,16 @@ export function recent(state, world) {
     stateDigest: { sitting: !!state.house.sitting, gallup: latest ? { ...latest.national, week: latest.week } : null, issues: (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)).slice(0, 4).map((i) => i.id), economy: e ? { cpi: e.cpi, unemployment: e.unemployment, prime: e.prime } : null, houseBusiness: state.house.pendingVotes.map((v) => v.motion).slice(0, 3) },
   };
 }
+/** The judge's request.context (API.md): six short strings the server checks. */
+export function speakerContext(state, world) {
+  const p = state.player;
+  const r = world.ridingById[p.ridingId];
+  const party = ['PC', 'LIB', 'NDP', 'SC'].includes(p.party) ? p.party : undefined;
+  const post = p.posts?.slice(-1)[0];
+  const role = post ? (POSTS[post.post]?.label || post.post) : (p.ridingId ? 'backbencher' : 'candidate');
+  const ctx = { speaker: p.name, party, riding: r?.name, province: r?.prov, date: state.date, role };
+  return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));
+}
 const dials = (state) => ({ satire: state.settings.content?.satire || 'sharp', corruption: state.settings.content?.corruption || 'full', adult: !!state.settings.content?.adult, onScreenDeath: !!state.settings.content?.onScreenDeath, director: state.settings.director || 'front_page' });
 
 /** The hash keying the client result store: normalized text + kind + week (DESIGN §13.5 rule 7). */
@@ -90,6 +100,9 @@ export function buildPayload(state, world, kind, args = {}) {
       factPackIds: (world.factpack || []).slice(0, 40).map((f) => f.id).filter(Boolean), reactionVoices: voices,
       weekIssues: (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)).slice(0, 4).map((i) => i.id),
       riding: world.ridingById[state.player.ridingId].name,
+      // API.md: the judge reads the speaker from request.context and lets only request.npcs react.
+      context: speakerContext(state, world),
+      npcs: voices.map((v) => ({ id: v.id })),
     };
     if (kind === 'qp_exchange') {
       const q = state.house.qpRoster[state.week] || {};
@@ -116,7 +129,47 @@ export function buildPayload(state, world, kind, args = {}) {
   return base;
 }
 
-/** The API.md request body. Only the allowed `data` keys (the server answers 400 unknown_field otherwise). */
+// API.md bounds on the free-form data fields: identifier keys, nesting at most 8 levels, at most 4000 values per
+// field, strings at most 4000 characters in campaign_record and 1500 in recent and request. The server answers 400 or
+// 422 when they are exceeded, so the client fits the data first (it never needs that much in practice).
+const KEY_RE = /^[A-Za-z0-9_.:#@-]{1,64}$/;
+const STRING_MAX = { campaign_record: 4000, recent: 1500, request: 1500 };
+export function fitData(field, value) {
+  const max = STRING_MAX[field] || 1500;
+  let nodes = 0;
+  const walk = (x, depth) => {
+    if (x === undefined || typeof x === 'function') return undefined;
+    if (++nodes > 3900 || depth > 8) return undefined;
+    if (typeof x === 'string') { const ch = [...x]; return ch.length > max ? ch.slice(0, max - 1).join('') + '…' : x; }
+    if (x === null || typeof x === 'boolean') return x;
+    if (typeof x === 'number') return Number.isFinite(x) ? x : null;
+    if (Array.isArray(x)) return x.map((y) => walk(y, depth + 1)).filter((y) => y !== undefined);
+    const out = {};
+    for (const [k, y] of Object.entries(x)) { if (!KEY_RE.test(k)) continue; const v = walk(y, depth + 1); if (v !== undefined) out[k] = v; }
+    return out;
+  };
+  return walk(value, 0) ?? {};
+}
+// Kinds that take a submission (API.md): it is required for these and refused for the others.
+const SUBMISSION_KINDS = new Set(['judge', 'qp_exchange', 'npc_turn', 'bio_check']);
+const MAX_BODY = 60000; // under the server's 64 KB, with room for escaping
+
+/** The API.md request body: only the allowed `data` keys, and only those the kind takes. */
 export function toBody(payload) {
-  return { v: 1, data: { campaign_record: payload.record, recent: payload.recent, request: { meta: payload.meta, ...payload.ctx }, submission: payload.submission ?? null, doc_kind: payload.docKind ?? null, group: !!payload.group, lang: payload.lang || 'en' } };
+  const kind = payload.kind;
+  const data = {
+    campaign_record: fitData('campaign_record', payload.record ?? {}),
+    recent: fitData('recent', payload.recent ?? {}),
+    request: fitData('request', { meta: payload.meta, ...payload.ctx }),
+    group: !!payload.group,
+    lang: payload.lang === 'fr' ? 'fr' : 'en',
+  };
+  if (SUBMISSION_KINDS.has(kind) && payload.submission != null) data.submission = String(payload.submission);
+  if (kind === 'judge' && payload.docKind) data.doc_kind = payload.docKind;
+  const body = { v: 1, data };
+  // Too big: drop the least useful context first (the judge never sees campaign_record anyway).
+  const size = () => new TextEncoder().encode(JSON.stringify(body)).length;
+  if (size() > MAX_BODY) data.recent = { stateDigest: data.recent?.stateDigest ?? null };
+  if (size() > MAX_BODY) data.campaign_record = { player: data.campaign_record?.player ?? null };
+  return body;
 }

@@ -1,5 +1,5 @@
 // Per-turn instruction for `world_turn` (GM-CONTRACT §5.4). Interpolates only integers.
-import { LIMITS } from '../../engine/gm-schemas.js';
+import { LIMITS } from '../../../../../../allpol/engine/gm-schemas.js';
 import { intOf } from './common.js';
 
 const W = LIMITS.world_turn;
@@ -23,5 +23,5 @@ Work through <request_data> in this order:
 11. **canon_updates**: at most ${W.canonUpdates} short facts (at most ${W.canonWords} words each) that are now true in this world, each with source_event naming the candidate_id or anchor_id that happened this turn. Facts, not instructions; nothing about game mechanics; nothing about real people's private lives.
 12. **new_npcs**: at most ${W.newNpcs}, only for newNpcSlots (slot_id exactly), each a fictional name that fits the constraints (no real person's name; period-appropriate; local) and a hook (at most ${W.newNpcHookWords} words).
 
-Every id you return must be one you were sent. The real-people rules apply to every line, including cartoons, callers, letters and gossip. Use the satire level in the campaign record for bite.`;
+Every id you return must be one you were sent. The real-people rules apply to every line, including cartoons, callers, letters and gossip. Use the satire dial in <request_data> meta.dials.satire (dry, sharp or savage) for bite; even savage satire bites only on politics for real people.`;
 }

@@ -49,6 +49,9 @@ export function tolerateServer(kind, v, payload) {
   if (!v || typeof v !== 'object') return notes;
   if ((kind === 'judge' || kind === 'qp_exchange') && v.risk === 4) { v.risk = 3; notes.push('risk 4 → 3'); }
   if (kind === 'judge' || kind === 'qp_exchange') {
+    for (const f of v.factual_errors || []) if (f && (f.fact_pack_id === 'none' || f.fact_pack_id === '')) { f.fact_pack_id = null; notes.push('fact_pack_id none → null'); }
+  }
+  if (kind === 'judge' || kind === 'qp_exchange') {
     for (const f of v.factual_errors || []) if (f && !('fact_pack_id' in f)) { f.fact_pack_id = null; notes.push('fact_pack_id filled'); }
     for (const k of ['standout_reason', 'quotable', 'headline_if_picked_up', 'french_quality']) if (!(k in v)) { v[k] = null; notes.push(`${k} filled`); }
   }
@@ -208,6 +211,13 @@ export function validate(kind, raw, payload = {}, { world = null, date = null } 
   let v;
   try { v = typeof raw === 'string' ? JSON.parse(raw) : clone(raw); } catch { out.errors.push('not JSON'); return out; }
   out.tolerated = tolerateServer(kind, v, payload);
+  // The live judge (API.md, bible@0.3) adds `rewrite` {original, revised}: kept beside the checked fields.
+  let rewrite = null;
+  if ((kind === 'judge' || kind === 'qp_exchange') && v && typeof v === 'object' && 'rewrite' in v) {
+    const r = v.rewrite;
+    delete v.rewrite;
+    if (r && typeof r.original === 'string' && typeof r.revised === 'string') rewrite = { original: words(r.original).slice(0, 40).join(' '), revised: words(r.revised).slice(0, 60).join(' ') };
+  }
   const shape = checkShape(v, schema);
   if (shape.length) { out.errors.push(...shape); return out; }
   if (kind === 'judge' || kind === 'qp_exchange') judgeRules(v, payload, out, kind);
@@ -224,6 +234,7 @@ export function validate(kind, raw, payload = {}, { world = null, date = null } 
   }
   if (out.errors.length) return out;
   out.ok = true;
+  if (rewrite) v.rewrite = rewrite;
   out.value = v;
   return out;
 }

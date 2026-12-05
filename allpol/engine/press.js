@@ -141,20 +141,24 @@ export function assembleFeed(state, world, wt, facts = {}) {
     return { voice: whoOf(state, world, v?.bylineNpcId || null) || whoOf(state, world, p.people.local_editor), outletName: v?.outlet || '', text: c.text };
   }).slice(0, 2);
   const letters = (wt?.commentary || []).filter((c) => c.kind === 'letter').map((c) => ({ from: `A reader in ${town(world, state)}`.slice(0, 40), text: c.text })).slice(0, 2);
+  const month = Number(String(date).slice(5, 7)) || 6;
+  const season = month >= 11 || month <= 3 ? 'winter' : month <= 5 ? 'spring' : month <= 8 ? 'summer' : 'fall';
+  const WEATHER = { winter: ['Cloudy, flurries late', 'Clearing and cold', 'Snow, blowing snow', 'Sunny, bitterly cold'], spring: ['Showers, clearing', 'Cool, clearing', 'Sunny and mild', 'Rain, then sun'], summer: ['Sunny and warm', 'Hazy, hot, humid', 'Thundershowers late', 'Sunny and mild'], fall: ['Cool, clearing', 'Rain, then flurries', 'Sunny and crisp', 'Cloudy, cold'] }[season];
+  const ROUNDS = { winter: ['back from Ottawa', 'at the winter carnival', 'on the doorsteps', 'hears from the riding'], spring: ['back from Ottawa', 'at the spring show', 'on the doorsteps', 'hears from the riding'], summer: ['back from Ottawa', 'at the summer fair', 'on the doorsteps', 'hears from the riding'], fall: ['back from Ottawa', 'at the fall fair', 'on the doorsteps', 'hears from the riding'] }[season];
   const pages = outlets.map((o, i) => {
     const ref = outletRef(state, world, o.outlet_id);
     const mine = playerStory && (playerStory.outletId === o.outlet_id || (o.kind === 'weekly' && playerStory.channel === 'local'));
     const hs = heads[o.outlet_id] || [];
     let lead;
     if (mine) lead = { headline: playerStory.headline, deck: playerStory.quote ? `"${playerStory.quote}"` : null, byline: reporterFor(state, world, o.outlet_id), body: [playerStoryBody(state, world, playerStory)], photo: whoOf(state, world, p.id), kicker: o.kind === 'weekly' ? 'LOCAL' : null, tag: 'player' };
-    else if (o.kind === 'weekly') lead = { headline: hs[0]?.text || `${p.name.split(' ').slice(-1)[0]} ${['back from Ottawa', 'at the fall fair', 'on the doorsteps', 'hears from the riding'][state.week % 4]}`, deck: null, byline: whoOf(state, world, p.people.local_editor), body: [facts.doorstep || 'The member was in the riding this week.'], photo: whoOf(state, world, p.id), kicker: 'LOCAL', tag: 'riding' };
+    else if (o.kind === 'weekly') lead = { headline: hs[0]?.text || `${p.name.split(' ').slice(-1)[0]} ${ROUNDS[state.week % 4]}`, deck: null, byline: whoOf(state, world, p.people.local_editor), body: [facts.doorstep || 'The member was in the riding this week.'], photo: whoOf(state, world, p.id), kicker: 'LOCAL', tag: 'riding' };
     else lead = { headline: hs[0]?.text || (anchorLead ? anchorLead.title : fallback(i)), deck: anchorLead ? truncWords(narration[anchorLead.id] || anchorLead.outcome || '', 30) : null, byline: reporterFor(state, world, o.outlet_id), body: [truncWords(narration[anchorLead?.id] || wt?.week_summary || wt?.world_desk || fallback(i + 1), 120)], photo: newsmakerFor(state, world, anchorLead) || pmWho, kicker: anchorLead?.kind === 'setpiece' ? 'EXTRA' : null, tag: 'world' };
     const stories = hs.slice(1, 3).map((h) => ({ headline: h.text, body: [], byline: null, photo: null, tag: 'world' }));
     if (!mine && playerStory && o.kind === 'weekly') stories.unshift({ headline: playerStory.headline, body: [playerStoryBody(state, world, playerStory)], byline: null, photo: whoOf(state, world, p.id), tag: 'player' });
     return {
       outlet: ref, date, dateLine: longDate(date), edition: o.kind === 'tabloid' ? 'HOME EDITION' : o.kind === 'weekly' ? null : (tpl.kickers || ['LATE CITY'])[0], price: o.kind === 'weekly' ? '15¢' : '25¢',
       lead, stories, poll: o.kind === 'broadsheet' ? poll : null, cartoon: o.kind === 'broadsheet' ? cartoon : null, columns: o.kind === 'broadsheet' ? columns : [], letters: o.kind === 'weekly' ? letters : [],
-      weather: ['Cool, clearing', 'Rain, then flurries', 'Sunny and mild', 'Cloudy, cold'][rng.int(0, 3)], watermark: WATERMARK,
+      weather: WEATHER[rng.int(0, 3)], watermark: WATERMARK,
     };
   });
   const tvO = (world.outlets || []).find((x) => x.kind === 'tv');

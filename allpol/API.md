@@ -8,9 +8,11 @@ Base URL: `https://whip-4wt.pages.dev/allpol/api/v1`
 
 The client sends **only game data**, never a prompt. The rule book ("bible") and
 every per-turn instruction live on the server (`_lib/bible.js`, `_lib/kinds.js`,
-`_lib/judge.js`). The bible (`bible@0.2`, about 40 KB) and the `judge` kind are
-real; the other kinds' instructions are still placeholders, marked
-`REAL PROMPTS GO HERE`. Client data is put
+`_lib/judge.js`, `_lib/prompts/`). The bible (`bible@0.3`, about 61 KB: the
+judge's rule book of `bible@0.2`, unchanged, plus the world sections 11–14) and
+the instructions for `judge`, `qp_exchange`, `npc_turn`, `world_turn` and
+`compact` are real; `narrate` and `bio_check` (not used by the M1a game) keep
+short drafts. Client data is put
 in user turns inside tags (`<campaign_record>`, `<recent_state>`,
 `<request_data>`, `<player_document source="player">`) as escaped JSON, so it can
 never close its tag or pose as an instruction.
@@ -96,7 +98,7 @@ Claude it must pass the DESIGN §13.6 pre-filters, else `422` with one of
 `judge` only. `lang` (`en` by default) is passed to the model: a French document
 is graded in French.
 
-**The judge** (`judge`, `bible@0.2`): `doc_kind` is one of `press_release`,
+**The judge** (`judge`, `bible@0.3`): `doc_kind` is one of `press_release`,
 `speech`, `caucus_remark`, `letter`, `op_ed`, `memo`, `news_story`, `column`,
 `convention_speech`, `eulogy`, `trial_defence`, `cabinet_memo` (default
 `press_release`). The speaker goes in `request.context`, which the server checks

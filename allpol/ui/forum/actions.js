@@ -58,7 +58,7 @@ export async function postWriting(place, { kind, text, title = '', supplementary
     if (supplementary) posts.push({ id: newId('p'), author: s.player.id, week: s.week, day: dayFor(kind), time: '14:26', kind: 'question', title: 'Supplementary', body: [supplementary] });
     if (d.qp?.speaker_intervention && d.qp.speaker_intervention !== 'none') posts.push({ id: newId('p'), author: W().houseOfficers?.speaker, week: s.week, day: dayFor(kind), time: '14:27', kind: 'speaker', body: [d.qp.speaker_intervention === 'order' ? 'Order. Order, please. The hon. member will put the question.' : 'Order. The hon. member knows better than that. Order.'] });
   }
-  posts.push({ id: newId('p'), author: null, week: s.week, day: dayFor(kind), time: '18:00', kind: 'gm', label: res.desk ? "The aide's read" : 'Game Master', title: narrationTitle(res, kind), body: narration(res, kind), result: { band: bandLabel(res.band), preview: (res.preview || []).map((p) => ({ meter: meterLabel(p.meter), delta: p.delta })), strongest: res.strongest, weakest: res.weakest }, docId, heckle: res.heckle });
+  posts.push({ id: newId('p'), author: null, week: s.week, day: dayFor(kind), time: '18:00', kind: 'gm', label: res.desk ? "The aide's read" : 'Game Master', title: narrationTitle(res, kind), body: narration(res, kind), result: { band: bandLabel(res.band), preview: (res.preview || []).map((p) => ({ meter: meterLabel(p.meter), delta: p.delta })), strongest: res.strongest, weakest: res.weakest, rewrite: res.rewrite }, docId, heckle: res.heckle });
   if (res.pickup?.headline) posts.push({ id: newId('p'), author: null, week: s.week, day: 4, time: '06:00', kind: 'system', body: `${res.pickup.outlet?.name || 'The papers'} picks it up: "${res.pickup.headline}"` });
   for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, band: res.band, seed: docId })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: Math.min(6, dayFor(kind) + 1), time: '09:30', kind: 'post', body: [r.text], expression: r.mood === 'friendly' ? 'smile' : r.mood === 'hostile' ? 'frown' : r.mood === 'guarded' ? 'worried' : 'neutral' });
   addPosts(threadId, posts);
@@ -125,7 +125,7 @@ const FAQ = [
 ];
 function gmAnswer(q) {
   const hit = FAQ.find(([re]) => re.test(q));
-  return [hit ? hit[1] : 'The desk has no rulebook answer for that. With the AI game master online, questions are answered in character-free plain English in the next weekly turn.', 'Out of character answers are kept to this board.'];
+  return [hit ? hit[1] : 'The desk has no rulebook answer for that one yet. The Library of Parliament board has the period reference, and the Clerk\'s office has the rules of the House.', 'Out of character answers are kept to this board.'];
 }
 
 // ------------------------------------------------------------------------------------------------ conversations from forum places

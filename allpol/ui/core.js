@@ -7,13 +7,18 @@ import { whoOf, weekStart, isoLongDate } from './bridge.js';
 // ------------------------------------------------------------------------------------------------ preferences
 // Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
 const PREF_KEY = 'allpol.ui.prefs';
-const DEFAULT_PREFS = { faces: 'caricature', motion: 'system', theme: 'night', gm: 'desk', collapsed: {}, lastSlot: null, seenIntro: false };
+const DEFAULT_PREFS = { faces: 'caricature', motion: 'system', theme: 'night', gm: 'auto', gmChosen: false, collapsed: {}, lastSlot: null, seenIntro: false };
 function readPrefs() {
-  try { return { ...DEFAULT_PREFS, ...(JSON.parse(globalThis.localStorage?.getItem(PREF_KEY) || '{}') || {}) }; } catch { return { ...DEFAULT_PREFS }; }
+  try {
+    const p = { ...DEFAULT_PREFS, ...(JSON.parse(globalThis.localStorage?.getItem(PREF_KEY) || '{}') || {}) };
+    if (!p.gmChosen) p.gm = 'auto'; // online by default; desk only when the player chose it
+    return p;
+  } catch { return { ...DEFAULT_PREFS }; }
 }
 export const prefs = readPrefs();
 export function setPref(k, v) {
   prefs[k] = v;
+  if (k === 'gm') prefs.gmChosen = true;
   try { globalThis.localStorage?.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* private mode: keep in memory */ }
   applyPrefs();
 }
@@ -168,7 +173,30 @@ export const n1 = (x) => (x == null || Number.isNaN(+x) ? '—' : (Math.round(+x
 export const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;
 export const words = (t) => String(t || '').trim().split(/\s+/).filter(Boolean).length;
 /** The GM mode for a new or loaded game: ?gm=mock (tests) or ?gm=desk override the viewer's preference. */
-export const gmMode = () => { const q = S.url.get('gm'); return q === 'mock' ? 'mock' : q === 'desk' ? 'desk' : prefs.gm === 'desk' ? 'desk' : 'auto'; };
+// ?gm=mock|desk|remote overrides the player's choice; ?gm=auto (or no ?gm) follows it: online unless they chose the desk.
+export const gmMode = () => { const q = S.url.get('gm'); return q === 'mock' ? 'mock' : q === 'desk' ? 'desk' : q === 'remote' ? 'remote' : prefs.gm === 'desk' ? 'desk' : 'auto'; };
+
+// ------------------------------------------------------------------------------------------------ the game master's server
+// GET /allpol/api/v1/health on load (before a game exists), so the title screen can say whether the AI is in.
+export const API_BASE = new URL('../api/v1', import.meta.url).pathname;
+export async function checkServer() {
+  try {
+    const r = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
+    let j = null;
+    try { j = await r.json(); } catch { j = null; }
+    S.server = { checked: true, ok: !!(r.ok && j?.ok), status: r.status };
+  } catch { S.server = { checked: true, ok: false, status: 0 }; }
+  return S.server;
+}
+/** The header pill and settings label for the game master's state. */
+export function gmLabel(gs) {
+  if (!gs || gs.want === 'desk') return { short: 'Desk', long: 'Desk mode', online: false };
+  if (gs.want === 'mock') return { short: 'Desk', long: 'Desk mode (practice)', online: false };
+  if (gs.mode === 'desk') return { short: 'Desk', long: 'Desk mode · the AI is not available', online: false };
+  const ink = gs.ink && gs.ink.cap ? Math.max(0, Math.min(100, Math.round((gs.ink.centsLeft / gs.ink.cap) * 100))) : null;
+  if (gs.blocked === 'budget_exhausted') return { short: 'Desk', long: "Desk mode · today's GM ink is used up", online: false };
+  return { short: 'AI GM', long: `AI game master${ink != null ? ` · ink ${ink}%` : ''}`, online: true };
+}
 /** A phone slip's sender as a Who (the engine stores an id or a Who) and a one-line subject. */
 export function slipFrom(x) { const f = x?.from; return !f ? null : typeof f === 'string' ? who(f) : f.id && !f.name ? who(f.id) : f; }
 export function slipSubject(x) { const t = x?.subject || String(x?.text || '').split(/(?<=[.!?])\s+/)[0] || 'please call'; return t.length > 90 ? t.slice(0, 88) + '…' : t; }

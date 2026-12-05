@@ -1,7 +1,7 @@
 // My Office (the Desk): the diary, the five relationship bars, the week's hours (fixed blocks, the plan with steppers,
 // presets, add an activity), the in-tray (phone slips, letters, cards, storylets, arcs to pitch), the conversation
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
-import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, plural, slipFrom, slipSubject, slipOptions } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, plural, slipFrom, slipSubject, slipOptions, gmLabel } from '../core.js';
 import { ACTIVITIES, availableActivities, diaryFor } from '../bridge.js';
 import { composeHref } from './forum.js';
 
@@ -32,7 +32,7 @@ function desk() {
     <div class="ui-office-side">
       <section class="ui-panel"><h2>Where you stand</h2><ul class="ui-bars">${bars}</ul></section>
       <section class="ui-panel ui-allow"><h2>Conversations</h2>${art.meter(1 - d.allowance.used / d.allowance.cap, { kind: 'bar', label: 'Conversation allowance', showValue: true, valueText: `${d.allowance.cap - d.allowance.used} of ${d.allowance.cap} exchanges left` })}<a href="#pm">Messages ›</a></section>
-      <section class="ui-panel"><h2>The game master</h2><p>${d.gm.mode === 'desk' ? 'Desk mode: offline. Your aide reads your writing at half strength and the world turns by its own rules.' : d.gm.online === false ? 'AI game master selected, but the server is not answering: desk reads until it does.' : 'The AI game master is online.'}</p>${d.gm.capCents ? art.meter(1 - (d.gm.inkCents || 0) / d.gm.capCents, { kind: 'thermo', label: 'Ink left this week' }) : ''}<button type="button" class="ap-btn" data-action="gm-mode">${d.gm.mode === 'desk' ? 'Use the AI game master' : 'Switch to desk mode'}</button></section>
+      ${gmPanel()}
       ${d.wire.length ? art.wireStrip(d.wire.map((x) => (typeof x === 'string' ? { text: x } : x))) : ''}
     </div>
   </div>
@@ -152,4 +152,13 @@ export async function onAction(act, el) {
   if (act === 'commit-week') { await commitWeek(false); return true; }
   if (act === 'hold-week') { location.hash = '#office/end'; return true; }
   return false;
+}
+function gmPanel() {
+  const gs = g().gmStatus();
+  const L = gmLabel(gs);
+  const ink = gs.ink?.cap ? Math.max(0, Math.min(1, gs.ink.centsLeft / gs.ink.cap)) : null;
+  const text = gs.want === 'desk' ? 'Desk mode: no server. Your aide reads your writing at half strength and the world turns by its own rules.'
+    : L.online ? 'The AI game master is in: it judges your writing, plays the people you talk to and writes the week\'s papers.'
+    : `${L.long.replace(/^Desk mode · /, '').replace(/^./, (c) => c.toUpperCase())}. The week goes on at your desk; the game tries the server again every few minutes.`;
+  return `<section class="ui-panel"><h2>The game master</h2><p>${esc(text)}</p>${ink != null && L.online ? art.meter(ink, { kind: 'thermo', label: 'GM ink left today' }) : ''}<button type="button" class="ap-btn" data-action="gm-mode">${gs.want === 'desk' ? 'Use the AI game master' : 'Switch to desk mode'}</button></section>`;
 }

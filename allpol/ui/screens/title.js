@@ -20,11 +20,12 @@ export function render() {
         <label class="ap-btn ap-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
       </div>
       <fieldset class="ui-gm-choose"><legend>Game master</legend>
+        <p class="ui-gm-status">${prefs.gm === 'desk' ? 'Desk mode is on.' : !S.server?.checked ? 'Checking whether the game master is in…' : S.server.ok ? 'The AI game master is in.' : 'The AI game master is not available right now. You can still play at your desk.'}</p>
         <label><input type="radio" name="gm" value="auto" ${prefs.gm !== 'desk' ? 'checked' : ''} data-action="gm-pref"> <b>AI game master (online)</b><span>Your writing is judged and the world turned by the AI game master. Falls back to the desk when the server is unreachable.</span></label>
         <label><input type="radio" name="gm" value="desk" ${prefs.gm === 'desk' ? 'checked' : ''} data-action="gm-pref"> <b>Desk mode (offline)</b><span>No server: your aide reads your work at half strength and the world turns on its own rules.</span></label>
       </fieldset>
       <details class="ui-disclaimer" open><summary>Before you start</summary><p>${esc(T.disclaimer || 'AllPol is alternate-history fiction.')}</p><p>${esc(T.privacy || '')}</p></details>
-      <p class="ui-title-foot"><a href="#settings">Settings, credits and privacy</a> · <a href="../art/gallery.html">Art gallery</a> · <a href="../">The Whip</a></p>
+      <p class="ui-title-foot"><a href="#settings">Settings, credits and privacy</a> · <a href="../">The Whip</a></p>
     </div>
   </section>`;
 }
@@ -42,7 +43,7 @@ export async function onAction(act, el) {
     try { S.game = await loadGame(S.world, saves[0].slot, { gmMode: gmMode(), now: () => new Date().toISOString() }); S.wireGame(); location.hash = '#index'; } catch (e) { toast(`Could not load: ${esc(e.message)}`, { kind: 'error' }); }
     return true;
   }
-  if (act === 'gm-pref') { setPref('gm', el.value); return true; }
+  if (act === 'gm-pref') { await S.switchGm(el.value); return true; }
   return false;
 }
 function tower() {

@@ -1,5 +1,5 @@
 // Per-turn instruction for `compact` (GM-CONTRACT §5.5). M1a uses thread mode only.
-import { LIMITS } from '../../engine/gm-schemas.js';
+import { LIMITS } from '../../../../../../allpol/engine/gm-schemas.js';
 
 const C = LIMITS.compact;
 

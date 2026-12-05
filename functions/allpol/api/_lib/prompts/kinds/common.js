@@ -1,6 +1,6 @@
 // Shared helpers for per-turn instructions. An instruction may interpolate ONLY closed-list values and integers
 // (GM-CONTRACT §2): everything here maps request values onto fixed strings, never echoes request text.
-import { GAME_DOC_KINDS, SERVER_DOC_KINDS, LIMITS } from '../../engine/gm-schemas.js';
+import { GAME_DOC_KINDS, SERVER_DOC_KINDS, LIMITS } from '../../../../../../allpol/engine/gm-schemas.js';
 
 /** The game document kind, from request.docKind (checked) or the server doc_kind (checked), else null. */
 export function docKindOf(d) {

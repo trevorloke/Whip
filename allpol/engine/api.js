@@ -53,11 +53,12 @@ export class Game {
   constructor(world, state, { gm = null, gmMode = null, store = null, now = null, fetchImpl, baseUrl, mockOptions } = {}) {
     this.world = world;
     this.state = state;
-    this.gm = gm || createGM({ mode: gmMode || state.settings.gmMode || 'auto', world, fetchImpl, baseUrl, mockOptions });
+    this.gm = gm || createGM({ mode: gmMode || state.settings.gmMode || 'auto', world, fetchImpl, baseUrl, mockOptions, clock: now ? () => Date.parse(now()) : null });
     this.store = store || defaultStore();
     this.now = now;
     this.listeners = {};
     this.lastFF = null;
+    this.gm.onNotice?.((text, info) => this.emit('gm-notice', { text, ...info }));
   }
   // -------------------------------------------------------------------------------------------- events
   on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
@@ -259,6 +260,9 @@ export class Game {
   async exportFile() { return exportFile(this.state, { savedAt: this.now ? this.now() : null }); }
   setGmMode(m) { this.gm.setMode?.(m); this.state.settings.gmMode = m; prefs.set('gmMode', m); this.changed(); }
   gmStatus() { return this.gm.status ? this.gm.status() : { mode: 'desk', online: false }; }
+  /** Ask the server now whether the AI game master is available (GET /health, then a session and the GM ink). */
+  async probeGm() { const st = this.gm.probe ? await this.gm.probe() : this.gmStatus(); this.changed(); return st; }
+  async gmQuota() { const q = this.gm.quota ? await this.gm.quota() : null; this.changed(); return q; }
   settings(patch = {}) {
     const s = this.state.settings;
     for (const [k, v] of Object.entries(patch || {})) s[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...(s[k] || {}), ...v } : v;

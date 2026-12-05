@@ -154,10 +154,18 @@ after(async () => {
 test("the committed bundle (_worker.js) carries the current bible", async () => {
   // `wrangler pages dev` runs _worker.js, not functions/: a stale bundle would test old code.
   const { readFileSync } = await import("node:fs");
-  const { BIBLE_VERSION, BIBLE_TEXT } = await import("../functions/allpol/api/_lib/bible.js");
+  const { BIBLE_VERSION, RULE_BOOK } = await import("../functions/allpol/api/_lib/bible.js");
+  const { WORLD_SECTIONS } = await import("../functions/allpol/api/_lib/prompts/world-sections.generated.js");
   const bundle = readFileSync(path.join(ROOT, "_worker.js", "index.js"), "utf8");
   assert.ok(bundle.includes(`"${BIBLE_VERSION}"`), "rebuild with `npm run build:worker`");
-  assert.ok(bundle.includes(BIBLE_TEXT.slice(-400)), "the bundle's bible text differs from the source: rebuild");
+  assert.ok(bundle.includes(RULE_BOOK.slice(-400)), "the bundle's bible text differs from the source: rebuild");
+  // sections 11-14 are generated data; the bundler may re-quote them, so compare line by line
+  for (const [k, text] of Object.entries(WORLD_SECTIONS)) {
+    const lines = text.split("\n").filter((l) => l.length > 20).slice(-3);
+    const ascii = (l) => l.replace(/[^\x00-\x7f]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    const forms = (l) => [l, JSON.stringify(l).slice(1, -1), ascii(l), ascii(JSON.stringify(l).slice(1, -1))];
+    for (const l of lines) assert.ok(forms(l).some((f) => bundle.includes(f) || bundle.toLowerCase().includes(f.toLowerCase())), `the bundle's ${k} section differs from the source: rebuild`);
+  }
 });
 
 test("health reports a configured deployment without revealing values", async () => {
@@ -165,7 +173,7 @@ test("health reports a configured deployment without revealing values", async ()
   assert.equal(r.status, 200);
   assert.deepEqual(r.json.configured, { anthropic_key: true, token_secret: true, kv: true, turnstile: false });
   assert.equal(r.json.ok, true);
-  assert.equal(r.json.bible_version, "bible@0.2");
+  assert.equal(r.json.bible_version, (await import("../functions/allpol/api/_lib/bible.js")).BIBLE_VERSION);
 });
 
 const TURNSTILE_OK = { turnstile_token: "good-token" };

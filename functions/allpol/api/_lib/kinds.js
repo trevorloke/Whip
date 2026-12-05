@@ -15,6 +15,10 @@
 // postprocess: optional; code checks on a schema-valid output (DESIGN §13.5), returned
 //              to the client beside the model's output.
 import { checkJudgeData, cutToJudgedLength, judgeInstructions, checkJudgeOutput } from "./judge.js";
+import { qp_exchange as qpInstructions } from "./prompts/kinds/qp_exchange.js";
+import { npc_turn as npcInstructions } from "./prompts/kinds/npc_turn.js";
+import { world_turn as worldInstructions } from "./prompts/kinds/world_turn.js";
+import { compact as compactInstructions } from "./prompts/kinds/compact.js";
 import { JUDGE_SCHEMA, QP_SCHEMA, NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA, BIO_SCHEMA } from "./schemas.js";
 
 export const DOC_KINDS = [
@@ -23,11 +27,13 @@ export const DOC_KINDS = [
 ];
 
 // ============================================================================
-// The judge's instructions are real (judge.js, with the rubric and anchors in
-// the bible). The other kinds' instructions are still placeholders: REAL PROMPTS
-// GO HERE. All are fixed server-side text: nothing the client sends is
-// interpolated into them except values checked against a closed list (doc_kind)
-// or plain integers.
+// The judge's instructions are the smoke slice's (judge.js, with the rubric and
+// anchors in the bible). Question Period, conversations, the end of the week and
+// compaction use the game's instructions (prompts/kinds/*.js, GM-CONTRACT §5).
+// narrate and bio_check are not used by the M1a game and keep short drafts. All
+// are fixed server-side text: nothing the client sends is interpolated into them
+// except values checked against a closed list (doc_kind, stage, group) or plain
+// integers.
 // ============================================================================
 export const KINDS = {
   judge: {
@@ -61,10 +67,7 @@ export const KINDS = {
     liveText: true,
     submission: 1500,
     schema: () => QP_SCHEMA,
-    instructions: () =>
-      "This is a Question Period exchange. The player_document is the player's question. " +
-      "Write minister_reply first (at most 120 words, in the voice of the minister named in the request data), then judge the question as a JudgeResult " +
-      "and set exchange_edge, speaker_intervention and clip_worthy.",
+    instructions: (d) => qpInstructions(d),
   },
   npc_turn: {
     effort: "low",
@@ -74,12 +77,7 @@ export const KINDS = {
     liveText: true,
     submission: 2000,
     schema: (d) => (d.group ? NPC_GROUP_SCHEMA : NPC_SCHEMA),
-    instructions: (d) =>
-      d.group
-        ? "Play one round of the group conversation in the request data. Only NPCs in its speakers list may speak, at most 4, each reply at most 100 words. " +
-          "Choose intents from the schema and deals or asks only from the menus in the request data. Perceptions at most 140 characters, written as what that NPC believes."
-        : "Reply in character as the NPC in the request data (at most 180 words). The player_document is what the player just said or wrote. " +
-          "Choose the intent from the schema and any deal or ask only from the menus in the request data. perception: at most 140 characters, what this NPC now believes.",
+    instructions: (d) => npcInstructions(d),
   },
   world_turn: {
     effort: "high",
@@ -89,10 +87,7 @@ export const KINDS = {
     liveText: false,
     submission: 0,
     schema: () => WORLD_SCHEMA,
-    instructions: () =>
-      "Run the end of the week described in the request data. Pick events only from its candidates (no more than its max_events) and set their parameters inside the ranges given. " +
-      "5-8 headlines; at most 12 NPC moves, each from that NPC's menu; 3 inbox items; 3-6 commentary pieces from the voices listed; at most 5 canon updates, each citing an event id that happened; " +
-      "at most 2 new NPCs, only for the open slots listed. week_summary at most 150 words.",
+    instructions: (d) => worldInstructions(d),
   },
   narrate: {
     effort: "low",
@@ -114,9 +109,7 @@ export const KINDS = {
     liveText: false,
     submission: 0,
     schema: () => COMPACT_SCHEMA,
-    instructions: () =>
-      "Compact the notes in the request data into a chronicle of at most 400 words and NPC impressions of at most 200 characters each. " +
-      "List the ids of notes the chronicle now covers in dropped_note_ids.",
+    instructions: (d) => compactInstructions(d),
   },
   bio_check: {
     effort: "low",

@@ -95,7 +95,8 @@ const KIND_NOTES = {
 };
 
 /** The judge's per-turn instructions. Only closed-list values and integers are interpolated. */
-export function judgeInstructions(d) {
+export function judgeInstructions(d = {}) {
+  d = d || {};
   const docKind = DOC_RULES[d.doc_kind] ? d.doc_kind : "press_release";
   const r = DOC_RULES[docKind];
   const parts = [

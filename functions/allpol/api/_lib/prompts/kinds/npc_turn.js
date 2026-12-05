@@ -1,5 +1,5 @@
 // Per-turn instruction for `npc_turn` (GM-CONTRACT §5.3). Interpolates only integers and a closed-list group flag.
-import { LIMITS } from '../../engine/gm-schemas.js';
+import { LIMITS } from '../../../../../../allpol/engine/gm-schemas.js';
 import { intOf } from './common.js';
 
 const L = LIMITS.npc_turn;

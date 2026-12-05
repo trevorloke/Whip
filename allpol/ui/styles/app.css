@@ -46,7 +46,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .ui-top { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; background: var(--ap-bg); border-bottom: 1px solid var(--ap-line); padding: 0 8px 0 0; min-width: 0; }
 .ui-top > .ap-fh { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
 .ui-top-tools { display: flex; align-items: center; gap: 6px; flex: none; }
-.ui-gm-pill { font: 600 11.5px/1.1 var(--ap-sans); padding: 6px 10px; min-height: 36px; border-radius: 999px; border: 1px solid var(--ap-line); background: var(--ap-panel2); cursor: pointer; max-width: 120px; }
+.ui-gm-pill { font: 600 11.5px/1.1 var(--ap-sans); padding: 6px 10px; min-height: 36px; border-radius: 999px; border: 1px solid var(--ap-line); background: var(--ap-panel2); cursor: pointer; max-width: 230px; }
 .ui-gm-pill.is-online { border-color: var(--ap-green); color: #b6e3b9; }
 .ui-gm-pill.is-desk { border-color: var(--ap-gold); color: var(--ap-gold2); }
 .ui-iconbtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ap-text); }
@@ -80,7 +80,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visib
 .ui-toasts { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 76px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; align-items: center; }
 .ui-toast { pointer-events: auto; max-width: 520px; width: 100%; background: var(--ap-panel2); border: 1px solid var(--ap-line); border-left: 4px solid var(--ap-gold); border-radius: 8px; padding: 10px 14px; box-shadow: 0 8px 24px #000a; display: flex; align-items: center; gap: 10px; animation: ui-in .25s ease-out; }
 .ui-toast svg { max-width: 90px; height: auto; flex: none; }
-.ui-toast--warn { border-left-color: #e0a040; } .ui-toast--error { border-left-color: var(--ap-red); } .ui-toast--milestone, .ui-toast--result { border-left-color: var(--ap-green); }
+.ui-toast--warn, .ui-toast--gm { border-left-color: #e0a040; }
+.ui-gm-status { margin: 6px 0 8px; font-size: 14px; color: var(--ap-gold2); } .ui-toast--error { border-left-color: var(--ap-red); } .ui-toast--milestone, .ui-toast--result { border-left-color: var(--ap-green); }
 .ui-toast.is-out { opacity: 0; transition: opacity .35s; }
 @media (min-width: 1000px) { .ui-toasts { bottom: 24px; left: auto; right: 24px; align-items: flex-end; } }
 @keyframes ui-in { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }

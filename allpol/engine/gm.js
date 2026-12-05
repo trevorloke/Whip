@@ -194,13 +194,46 @@ export function parseSSE(text) {
 }
 function storage() { try { return globalThis.localStorage || null; } catch { return null; } }
 
-export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', world = null, fallback } = {}) {
-  const st = { online: null, ink: null, inkAt: null, lastError: null, failures: {} };
+/** Friendly words for why a call went to the desk (shown once as a notice; the week never stops). */
+const DESK_WORDS = {
+  budget_exhausted: "Today's GM ink is used up. The week goes on at your desk.",
+  rate_limited: 'The game master needs a breather. Your aide takes this one at the desk.',
+  request_in_flight: 'The game master is still on your last piece. Your aide takes this one at the desk.',
+  too_many_sessions: 'The game master is not taking new players from this network today. You are playing at your desk.',
+  turnstile_failed: 'The game master could not check this browser. You are playing at your desk.',
+  not_configured: 'The game master is not set up on this site yet. You are playing at your desk.',
+  origin_not_allowed: 'The game master only answers on the game\'s own site. You are playing at your desk.',
+  network: 'The game master could not be reached. The week goes on at your desk.',
+  refusal: 'The game master declined this one. Your aide handles it at the desk.',
+  invalid: 'The game master\'s answer did not add up. Your aide handles this one at the desk.',
+  submission: 'Your aide could not send that to the game master (check its length). Read at the desk instead.',
+  default: 'The game master hit a problem. The week goes on at your desk.',
+};
+
+/**
+ * RemoteGM (API.md): POST /session for an anonymous token (renewed once on 401), POST /gm/<kind> streamed as SSE
+ * (meta, heartbeat, progress, fallback, delta, then exactly one of result/refusal/error, then done), GET /budget for
+ * the GM ink and GET /health. Every failure answers from `fallback` (the desk) with `desk: true` and a `notice`.
+ */
+export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', world = null, fallback, clock = null } = {}) {
+  // Wall-clock time (ms) comes from the caller: the engine never reads the clock itself. Without one, refusals are
+  // not remembered between calls (each call simply asks the server again).
+  const now = typeof clock === 'function' ? () => Number(clock()) || 0 : null;
+  const until = (ms) => (now ? now() + ms : 0);
+  const isBlocked = () => !!now && now() < st.blockedUntil;
+  const st = { online: null, ink: null, inkAt: 0, lastError: null, failures: {}, blockedUntil: 0, blockedWhy: null, servedBy: null };
   let token = null;
   try { token = storage()?.getItem('allpol.token') || null; } catch { token = null; }
+  const fetchJ = (url, init = {}) => fetchImpl(url, { credentials: 'same-origin', ...init });
+  class ApiError extends Error { constructor(code, status, body) { super(code); this.code = code; this.status = status; this.body = body || {}; } }
+  async function readErr(r) { let j = {}; try { j = await r.json(); } catch { /* not JSON */ } return new ApiError(j.error || `http_${r.status}`, r.status, j); }
   async function session(renew = false) {
-    const r = await fetchImpl(`${baseUrl}/session`, { method: 'POST', headers: renew && token ? { Authorization: `Bearer ${token}` } : {} });
-    if (!r.ok) throw new Error(`session ${r.status}`);
+    const r = await fetchJ(`${baseUrl}/session`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(renew && token ? { Authorization: `Bearer ${token}` } : {}) }, body: '{}' });
+    if (!r.ok) {
+      const e = await readErr(r);
+      if (renew && (r.status === 401 || r.status === 400)) { token = null; return session(false); }
+      throw e;
+    }
     const j = await r.json();
     token = j.token;
     try { storage()?.setItem('allpol.token', token); } catch { /* private mode */ }
@@ -208,17 +241,20 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
   }
   async function post(kind, body, signal, renewed = false) {
     if (!token) await session();
-    const r = await fetchImpl(`${baseUrl}/${KIND_SETTINGS[kind].path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal });
+    const r = await fetchJ(`${baseUrl}/${KIND_SETTINGS[kind].path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', Authorization: `Bearer ${token}` }, body: JSON.stringify(body), signal });
     if (r.status === 401 && !renewed) { await session(true); return post(kind, body, signal, true); }
     return r;
   }
   async function readStream(r, kind, onDelta, onProgress) {
     const ex = KIND_SETTINGS[kind].liveField ? liveExtractor(KIND_SETTINGS[kind].liveField) : null;
-    let text = '';
-    const handle = (events) => {
-      for (const e of events) {
+    const events = [];
+    const handle = (evs) => {
+      for (const e of evs) {
+        events.push(e);
         if (e.event === 'delta' && ex && onDelta) { const t = ex(e.data?.text || ''); if (t != null) onDelta(t); }
         if (e.event === 'progress' && onProgress) onProgress(e.data);
+        if (e.event === 'fallback' && onProgress) onProgress({ phase: 'fallback', ...e.data });
+        // heartbeats only keep the connection open
       }
     };
     if (r.body?.getReader) {
@@ -228,73 +264,169 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        const chunk = dec.decode(value, { stream: true });
-        text += chunk; pending += chunk;
+        pending += dec.decode(value, { stream: true }).replace(/\r\n/g, '\n');
         const cut = pending.lastIndexOf('\n\n');
         if (cut >= 0) { handle(parseSSE(pending.slice(0, cut))); pending = pending.slice(cut + 2); }
       }
-      if (pending) handle(parseSSE(pending));
-    } else { text = await r.text(); handle(parseSSE(text)); }
-    return parseSSE(text);
+      pending += dec.decode();
+      if (pending.trim()) handle(parseSSE(pending));
+    } else handle(parseSSE((await r.text()).replace(/\r\n/g, '\n')));
+    return events;
   }
+  const inkFromBudget = (j) => {
+    const caps = j?.caps || {};
+    const daily = caps.player_daily || caps.new_player_daily || null;
+    return { centsLeft: j?.remaining_cents ?? Math.round((j?.remaining_usd || 0) * 100), cap: daily ? Math.round(daily.limit_usd * 100) : null, resetsAt: daily?.resets_at || null, tier: j?.tier || null, globalAvailable: j?.global_available !== false };
+  };
   const api = {
     mode: 'remote',
     async call(kind, payload, { onDelta, onProgress, signal } = {}) {
-      const desk = async (why) => { st.lastError = why; const f = await fallback.call(kind, payload, { onDelta }); return { ...f, source: 'desk', desk: true, why }; };
-      try {
-        const r = await post(kind, toBody(payload), signal);
-        if (!r.ok) return desk(`http ${r.status}`);
-        const events = await readStream(r, kind, onDelta, onProgress);
+      const desk = async (code, extra = {}) => {
+        const notice = extra.message || DESK_WORDS[code] || DESK_WORDS.default;
+        st.lastError = code;
+        const f = await fallback.call(kind, payload, { onDelta });
+        return { ...f, source: 'desk', desk: true, why: code, notice, ...extra.keep };
+      };
+      if (isBlocked()) return desk(st.blockedWhy || 'budget_exhausted');
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let r;
+        try {
+          r = await post(kind, toBody(payload), signal);
+        } catch (e) {
+          if (e instanceof ApiError) {
+            if (e.status === 429) { st.blockedUntil = until(10 * 60 * 1000); st.blockedWhy = e.code; }
+            return desk(e.code, { message: DESK_WORDS[e.code] ? undefined : e.body?.message });
+          }
+          if (e?.name === 'AbortError') return desk('network');
+          st.online = false;
+          return desk('network');
+        }
+        if (!r.ok) {
+          const e = await readErr(r);
+          if (e.code === 'budget_exhausted') {
+            const reset = e.body.resets_at ? Date.parse(e.body.resets_at) : NaN;
+            st.blockedUntil = now ? (Number.isFinite(reset) ? reset : until(3600 * 1000)) : 0; st.blockedWhy = e.code;
+            st.ink = { ...(st.ink || {}), centsLeft: 0, resetsAt: e.body.resets_at || null };
+            return desk('budget_exhausted', { message: e.body.message, keep: { holdForGm: !!e.body.hold_for_gm } });
+          }
+          if (e.code === 'rate_limited') { st.blockedUntil = until(Math.min(600, Number(e.body.retry_after_s) || 120) * 1000); st.blockedWhy = e.code; }
+          if (r.status === 422) return desk('submission');
+          if (r.status === 503) st.online = false;
+          return desk(e.code);
+        }
+        let events;
+        try { events = await readStream(r, kind, onDelta, onProgress); } catch { st.online = false; return desk('network'); }
         const end = events.find((e) => ['result', 'refusal', 'error'].includes(e.event));
         const done = events.find((e) => e.event === 'done');
-        if (done?.data?.remaining_usd != null) st.ink = { centsLeft: Math.round(done.data.remaining_usd * 100), cap: st.ink?.cap ?? null };
-        if (!end) return desk('no result');
-        if (end.event !== 'result' || end.data?.valid === false) { const f = await desk(end.event); return { ...f, refusal: end.event === 'refusal' ? end.data : null, holdForGm: !!end.data?.hold_for_gm }; }
+        if (done?.data?.remaining_usd != null) st.ink = { ...(st.ink || {}), centsLeft: Math.round(done.data.remaining_usd * 100) };
+        if (!end) return desk('network');
+        if (end.event === 'refusal') return desk('refusal', { message: end.data?.message, keep: { refusal: end.data, holdForGm: !!end.data?.hold_for_gm } });
+        if (end.event === 'error') return desk(end.data?.error || 'default', { message: end.data?.message, keep: { refundHours: !!end.data?.refund_hours } });
+        if (end.data?.valid === false) return desk('invalid');
         const v = validate(kind, end.data.output, payload, { world, date: payload.meta?.date });
         if (!v.ok) {
-          const key = payload.meta?.requestId;
+          const key = payload.meta?.requestId || kind;
           st.failures[key] = (st.failures[key] || 0) + 1;
-          if (st.failures[key] >= 2) return desk('validation failed twice');
-          return { ok: false, retry: true, errors: v.errors, source: 'remote', desk: false };
+          if (st.failures[key] >= 2 || attempt === 1) return desk('invalid');
+          continue; // one more try: the contract allows a second answer before the desk takes over
         }
         st.online = true;
-        return { ok: true, result: v.value, warnings: v.warnings, source: 'remote', desk: false, meta: { requestId: end.data.request_id, usage: end.data.usage, servedBy: end.data.served_by } };
-      } catch (e) { st.online = false; return desk(`network: ${e?.message || e}`); }
+        st.servedBy = end.data.served_by || null;
+        return { ok: true, result: v.value, warnings: v.warnings, source: 'remote', desk: false, meta: { requestId: end.data.request_id, usage: end.data.usage, servedBy: end.data.served_by, fallbackUsed: !!end.data.fallback_used, costUsd: done?.data?.cost_usd ?? null, judgement: end.data.judgement || null } };
+      }
+      return desk('invalid');
     },
     async quota() {
-      try { const r = await fetchImpl(`${baseUrl}/budget`, { headers: token ? { Authorization: `Bearer ${token}` } : {} }); if (!r.ok) return null; const j = await r.json(); st.ink = { centsLeft: j.remaining_cents, cap: j.caps?.daily_cents ?? null }; return j; } catch { return null; }
+      try {
+        if (!token) await session();
+        let r = await fetchJ(`${baseUrl}/budget`, { headers: { Authorization: `Bearer ${token}` } });
+        if (r.status === 401) { await session(true); r = await fetchJ(`${baseUrl}/budget`, { headers: { Authorization: `Bearer ${token}` } }); }
+        if (!r.ok) return null;
+        const j = await r.json();
+        st.ink = inkFromBudget(j); st.inkAt = now ? now() : 0;
+        if (j.desk_mode || j.remaining_cents === 0) { st.blockedUntil = now ? (Date.parse(st.ink.resetsAt || '') || until(3600e3)) : 0; st.blockedWhy = 'budget_exhausted'; }
+        else if (st.blockedWhy === 'budget_exhausted') { st.blockedUntil = 0; st.blockedWhy = null; }
+        return j;
+      } catch { return null; }
     },
-    async health() { try { const r = await fetchImpl(`${baseUrl}/health`); const j = await r.json(); st.online = !!j.ok; return j; } catch { st.online = false; return null; } },
+    /** GET /health: {ok, ...} or null. A 503 (not configured) answers {ok:false}. */
+    async health() {
+      try {
+        const ctl = typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+        const r = await fetchJ(`${baseUrl}/health`, { signal: ctl });
+        let j = null;
+        try { j = await r.json(); } catch { j = null; }
+        st.online = !!(r.ok && j?.ok);
+        if (!st.online) st.lastError = r.status === 503 ? 'not_configured' : r.status === 404 ? 'not_found' : 'network';
+        return j ? { ...j, ok: st.online } : { ok: false, status: r.status };
+      } catch { st.online = false; st.lastError = 'network'; return null; }
+    },
+    /** Make sure there is a session (POST /session); false if the server will not issue one. */
+    async ensureSession() { try { if (!token) await session(); return true; } catch (e) { st.lastError = e?.code || 'network'; if (e?.status === 429) { st.blockedUntil = until(3600e3); st.blockedWhy = e.code; } return false; } },
     setMode() {},
-    status() { return { mode: 'remote', online: st.online, ink: st.ink, lastError: st.lastError }; },
+    status() { return { mode: 'remote', online: st.online, ink: st.ink, lastError: st.lastError, blocked: isBlocked() ? st.blockedWhy : (st.blockedWhy === 'budget_exhausted' && !now ? st.blockedWhy : null), servedBy: st.servedBy }; },
   };
   return api;
 }
 
+const RECHECK_MS = 5 * 60 * 1000;
 /**
- * createGM({mode: 'auto'|'remote'|'desk'|'mock', fetchImpl, baseUrl, mockOptions, world}) → the adapter.
- * 'auto' = remote when /health is ok, else desk. 'desk' = MockGM desk reads; 'mock' = MockGM with mockOptions.
+ * createGM({mode: 'auto'|'remote'|'desk'|'mock', fetchImpl, baseUrl, mockOptions, world, onNotice}) → the adapter.
+ * 'auto' (the default) = the AI game master when GET /health says ok and a session can be had, else the desk,
+ * re-checked every 5 minutes. 'desk' = MockGM desk reads, never a fetch; 'mock' = MockGM with mockOptions.
+ * onNotice(text, info) is called (at most once a minute for the same text) when a call falls back to the desk.
  */
-export function createGM({ mode = 'auto', fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', mockOptions = {}, world = null } = {}) {
+export function createGM({ mode = 'auto', fetchImpl = globalThis.fetch, baseUrl = '/allpol/api/v1', mockOptions = {}, world = null, onNotice = null, clock = null } = {}) {
+  const now = typeof clock === 'function' ? () => Number(clock()) || 0 : () => 0;
   const deskGM = createMockGM({ world, desk: true });
   const mockGM = createMockGM({ world, ...mockOptions });
-  const remote = fetchImpl ? createRemoteGM({ fetchImpl, baseUrl, world, fallback: deskGM }) : null;
+  const remote = fetchImpl ? createRemoteGM({ fetchImpl, baseUrl, world, fallback: deskGM, clock }) : null;
   let cur = mode;
-  let checked = false;
+  let auto = { decided: null, at: 0, why: null }; // 'remote' | 'desk'
   const held = [];
+  let lastNotice = { text: null, at: 0 };
+  let noticeFn = onNotice;
+  const notify = (text, info) => {
+    if (!text || !noticeFn) return;
+    if (lastNotice.text === text && (!clock || now() - lastNotice.at < 60000)) return;
+    lastNotice = { text, at: now() };
+    try { noticeFn(text, info); } catch { /* UI only */ }
+  };
+  async function decide(force = false) {
+    if (!remote) { auto = { decided: 'desk', at: now(), why: 'offline' }; return auto; }
+    if (!force && auto.decided && (auto.decided === 'remote' || !clock || now() - auto.at < RECHECK_MS)) return auto;
+    const h = await remote.health();
+    const ok = !!h?.ok && (await remote.ensureSession());
+    auto = { decided: ok ? 'remote' : 'desk', at: now(), why: ok ? null : remote.status().lastError || 'network' };
+    return auto;
+  }
   const pickImpl = async () => {
     if (cur === 'mock') return mockGM;
     if (cur === 'desk' || !remote) return deskGM;
     if (cur === 'remote') return remote;
-    if (!checked) { checked = true; const h = await remote.health(); if (!h?.ok) cur = 'desk'; }
-    return cur === 'desk' ? deskGM : remote;
+    const a = await decide();
+    return a.decided === 'remote' ? remote : deskGM;
   };
   return {
-    get mode() { return cur === 'auto' ? 'remote' : cur; },
-    async call(kind, payload, opts = {}) { const impl = await pickImpl(); return impl.call(kind, payload, opts); },
-    async quota() { return remote ? remote.quota() : null; },
-    setMode(m) { cur = m; checked = false; },
-    status() { return cur === 'mock' ? mockGM.status() : cur === 'desk' || !remote ? { mode: 'desk', online: false, ink: null, lastError: remote?.status().lastError || null } : remote.status(); },
+    get mode() { return cur === 'auto' ? (auto.decided === 'desk' ? 'desk' : 'remote') : cur; },
+    async call(kind, payload, opts = {}) {
+      const impl = await pickImpl();
+      const res = await impl.call(kind, payload, opts);
+      if (impl === remote && res?.desk && res.notice) notify(res.notice, { why: res.why, kind });
+      return res;
+    },
+    async quota() { return remote && cur !== 'desk' && cur !== 'mock' ? remote.quota() : null; },
+    /** Check the server now (on load and when the player switches the AI on). Returns status(). */
+    async probe() { if (cur === 'auto' || cur === 'remote') { await decide(true); if (auto.decided === 'remote') await remote.quota(); } return this.status(); },
+    setMode(m) { cur = m; auto = { decided: null, at: 0, why: null }; },
+    onNotice(fn) { noticeFn = fn; },
+    status() {
+      if (cur === 'mock') return { ...mockGM.status(), want: 'mock' };
+      if (cur === 'desk' || !remote) return { mode: 'desk', want: 'desk', online: false, ink: null, lastError: null };
+      const r = remote.status();
+      if (cur === 'auto' && auto.decided === 'desk') return { ...r, mode: 'desk', want: 'auto', online: false, lastError: auto.why || r.lastError };
+      return { ...r, mode: 'remote', want: cur, checked: !!auto.decided || cur === 'remote' };
+    },
     hold(item) { held.push(item); return held.length; },
     async flushHeld(handler) { const out = []; while (held.length) { const it = held.shift(); out.push(await handler(it)); } return out; },
   };
