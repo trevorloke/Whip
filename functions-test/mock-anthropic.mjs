@@ -10,6 +10,8 @@
 //   MOCK_MAXTOKENS   stop_reason "max_tokens"
 //   MOCK_BADJSON     text that is not valid JSON
 //   MOCK_401_ECHO    a 401 whose error message echoes the credentials it received
+// It also stands in for Turnstile's siteverify (POST /turnstile/v0/siteverify):
+// the token "good-token" passes, anything else fails.
 import http from "node:http";
 
 const FIXTURES = {
@@ -78,11 +80,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function startMockAnthropic() {
   const requests = [];
+  const turnstile = [];
   const server = http.createServer(async (req, res) => {
     let raw = "";
     for await (const chunk of req) raw += chunk;
     let params = {};
     try { params = JSON.parse(raw); } catch { /* recorded as-is */ }
+    if (req.url.startsWith("/turnstile/v0/siteverify")) {
+      turnstile.push(params);
+      const ok = params.response === "good-token" && typeof params.secret === "string" && params.secret.length > 0;
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(ok ? { success: true, "error-codes": [] } : { success: false, "error-codes": ["invalid-input-response"] }));
+      return;
+    }
     requests.push({ method: req.method, url: req.url, headers: req.headers, raw, params });
 
     if (req.method !== "POST" || !req.url.startsWith("/v1/messages")) {
@@ -166,7 +176,7 @@ export function startMockAnthropic() {
   return new Promise((resolve) => {
     server.listen(0, "127.0.0.1", () => {
       const { port } = server.address();
-      resolve({ url: `http://127.0.0.1:${port}`, requests, close: () => new Promise((r) => server.close(r)) });
+      resolve({ url: `http://127.0.0.1:${port}`, requests, turnstile, close: () => new Promise((r) => server.close(r)) });
     });
   });
 }

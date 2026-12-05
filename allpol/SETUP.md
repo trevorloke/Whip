@@ -23,7 +23,8 @@ only into the Anthropic Console, Cloudflare's secret store, or a password manage
 3. **Workspace:** create a workspace named `allpol` so AllPol's usage and limits
    are separate from anything else.
 4. **Spend limit:** in that workspace, set a monthly spend limit. Suggested:
-   US$100/month during development (raise it to about `GLOBAL_DAILY_USD` × 30 at launch; see §4).
+   US$100/month during development. The server's own monthly stop,
+   `GLOBAL_MONTHLY_USD` (§4), must stay a little below it.
 5. **API key:** in the `allpol` workspace, create a key named
    `allpol-worker-prod`. Copy it straight into a password manager. It is entered
    once, into Cloudflare (step 2.4), and nowhere else.
@@ -58,7 +59,23 @@ only into the Anthropic Console, Cloudflare's secret store, or a password manage
      caps, on their next visit).
 
    Use `wrangler pages secret put`, not `wrangler secret put` (that one targets a
-   standalone Worker). Secrets set this way apply to **production** deployments
+   standalone Worker).
+
+   **Before launch, a third secret, `TURNSTILE_SECRET`** (DESIGN §14.2: a bot
+   check before a new anonymous player is created). In the Cloudflare dashboard
+   go to **Turnstile → Add widget**, name it `allpol`, add the hostname
+   `whip-4wt.pages.dev` (and `localhost` for development), and choose the
+   **Managed** mode. Copy the **site key** into the game client (it is public)
+   and store the **secret key** the same way as the others:
+
+   ```bash
+   wrangler pages secret put TURNSTILE_SECRET --project-name whip
+   ```
+
+   Until it is set the server issues sessions without the check, which is fine
+   while there is no public game page. Once it is set, `POST /session` refuses new
+   players without a valid widget token, so set it only when the game client sends
+   one (see `API.md`). Secrets set this way apply to **production** deployments
    only. Preview deployments (any branch other than `main`) have no secrets, so
    their API answers `503 not_configured` and the game plays in desk mode. That is
    deliberate: a preview build can't spend money.
@@ -68,11 +85,17 @@ only into the Anthropic Console, Cloudflare's secret store, or a password manage
    from it, and the dashboard shows those fields as read-only. Change them by
    editing the file and pushing. Secrets are not in the file and stay in the
    dashboard/Wrangler.
-6. In the Pages project's settings, check that **Build system version** is 2 or
-   later (needed to read `wrangler.toml` and to install dependencies). The build
-   command stays empty and the output directory `/`. During the build Cloudflare
-   runs `npm install` on the root `package.json` (for `@anthropic-ai/sdk`) and
-   bundles `functions/` itself.
+6. In the Pages project's settings (**Settings → Build**), check that **Build
+   system version** is 2 or later (needed to read `wrangler.toml`); version 3 is
+   preferred. The build command stays empty and the output directory `/`. The
+   repository's `.nvmrc` asks for Node.js 22 (build system v2 otherwise uses Node
+   18). Cloudflare installs the dependencies from the root `package.json` and
+   `package-lock.json` (for `@anthropic-ai/sdk`) and bundles `functions/` itself.
+   That the install also runs with an empty build command is our reading of the
+   Pages build documentation, not something tested here, so check it in the first
+   build log (step 7). If the log shows no "Installing project dependencies" line
+   and the Functions fail to compile with "Could not resolve @anthropic-ai/sdk",
+   set the build command to `npm ci` and push again.
 7. **Deploying = pushing to `main`.** Every push to `main` rebuilds the site and
    the API together. There is no `wrangler deploy` step. Check the first build's
    log for the dependency install and the Functions being compiled, then open
@@ -113,19 +136,25 @@ These are `[vars]` in `wrangler.toml`, changeable without code (edit, push to `m
 | `PLAYER_DAILY_USD` | 10.00 | Owner's choice: roughly 4–6 hours of play a day |
 | `PLAYER_MONTHLY_USD` | 100.00 | Placeholder; owner to confirm |
 | `PLAYER_LIFETIME_USD` | 300.00 | Placeholder; a full career to 1984 is about $80–130 |
-| `GLOBAL_DAILY_USD` | 100.00 | Hard stop for the whole site; placeholder |
+| `GLOBAL_DAILY_USD` | 100.00 | Daily stop for the whole site; placeholder |
+| `GLOBAL_NEW_DAILY_USD` | 10.00 | The new-player pool: all new players together, per day (DESIGN §14.3). It runs out first and alone, so someone creating many new sessions can't push established players into desk mode |
+| `GLOBAL_MONTHLY_USD` | 90.00 | Monthly stop for the whole site. Keep it just below the Anthropic workspace spend limit (§1.4) |
 | `MODEL` | `claude-opus-5-5` | The game master's model |
-| `NEW_PLAYER_DAYS` | 3 | How long the new-player cap applies |
+| `NEW_PLAYER_DAYS` | 3 | A player is "new" until their first session is this many days old **and** they have played on this many different days |
 | `REQUESTS_PER_HOUR` / `REQUESTS_PER_DAY` | 120 / 400 | Per-player request rate limits |
-| `SESSIONS_PER_IP_DAILY` | 5 | New anonymous players per network address per day |
+| `SESSIONS_PER_IP_DAILY` | 5 | New anonymous players per network per day (an IPv4 address, or an IPv6 /64) |
 | `ALLOWED_ORIGINS`, `ALLOW_LOCALHOST` | the site, `true` | Who may call the API from a browser |
 
 When a player hits a cap, the game keeps running in a cheaper offline "desk"
 mode rather than stopping. The Anthropic workspace spend limit (§1.4) is the last
-line of defence above the global cap: set it a little above
-`GLOBAL_DAILY_USD × 30`. With the current $100/month workspace limit and a
-$100/day global cap, the workspace limit binds first; that is fine during
-development, but raise one or lower the other before launch. Days run on UTC.
+line of defence above the server's caps. `GLOBAL_MONTHLY_USD` ($90) sits just
+under the current $100/month workspace limit, so the server switches players to
+desk mode before Anthropic starts refusing calls. With a $100/day global cap
+that monthly stop can still be reached in one day; before launch, decide the
+daily and monthly figures together (for example, a workspace limit of $3,000 a
+month with `GLOBAL_MONTHLY_USD` at $2,900 and `GLOBAL_DAILY_USD` at $100). The
+account's credit is also a limit: auto-reload is off, so calls stop when the
+balance runs out. Days and months run on UTC.
 
 ## 5. What to send back to the developer
 

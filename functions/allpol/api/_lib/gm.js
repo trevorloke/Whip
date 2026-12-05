@@ -1,11 +1,10 @@
-// The GM endpoint: admission (lock, rate limits, caps, reservation), then the
+// The GM endpoint: admission (rate limits, caps, lock, reservation), then the
 // upstream Claude call streamed to the client as SSE, then settlement.
 import Anthropic from "@anthropic-ai/sdk";
 import { readConfig, configStatus, microsToUsd } from "./config.js";
 import { errorJson, readJson, json } from "./http.js";
 import { authenticate } from "./auth.js";
-import { KINDS } from "./kinds.js";
-import { parseGmBody, buildRequest } from "./request.js";
+import { parseGmBody, buildRequest, setMaxTokens, kindOf } from "./request.js";
 import { validate } from "./schemas.js";
 import { estimateTokens, reservationMicros, maxTokensWithin, messageCostMicros, usageSummary } from "./pricing.js";
 import { acquireLock, releaseLock, playerState, globalSpent, reserve, settle, startOfNextDayIso } from "./ledger.js";
@@ -19,10 +18,78 @@ const SSE_HEADERS = {
   "x-accel-buffering": "no",
 };
 
+// Per-isolate memory of recent refusals, so a player who keeps calling after a
+// rate limit or a cap costs no KV operations at all until it could have changed.
+// Keys: "<pid>" for rate limits, "<pid>:<kind>" for caps (a cheaper kind may still fit).
+const refusals = new Map();
+const RATE_REFUSAL_MS = 2 * 60 * 1000;
+const CAP_REFUSAL_MS = 10 * 60 * 1000;
+
+function rememberRefusal(key, until, status, body) {
+  if (refusals.size > 5000) refusals.clear();
+  refusals.set(key, { until, status, body });
+}
+
+function recalledRefusal(pid, kind, now) {
+  for (const key of [pid, `${pid}:${kind}`]) {
+    const r = refusals.get(key);
+    if (!r) continue;
+    if (r.until <= now) { refusals.delete(key); continue; }
+    const retry = Math.max(1, Math.ceil((r.until - now) / 1000));
+    return json(r.status, { ...r.body, retry_after_s: retry }, { "retry-after": String(retry) });
+  }
+  return null;
+}
+
+function inFlightReply() {
+  return errorJson(429, "request_in_flight", "Another game-master request for this player is still running.", { desk_mode: false, retry_after_s: 5 }, { "retry-after": "5" });
+}
+
+/**
+ * Read-only admission: rate limits and caps, and the output budget that fits.
+ * Returns {refusal} (a Response, already remembered) or the admitted request.
+ * Does no KV writes, so a refused request costs only reads.
+ */
+async function admit({ kv, cfg, kind, k, data, pid, created, now }) {
+  const state = await playerState(kv, pid, created, now);
+  if (state.hourN >= cfg.requestsPerHour || state.dayN >= cfg.requestsPerDay) {
+    const hourly = state.hourN >= cfg.requestsPerHour;
+    const retry = hourly ? 600 : retryAfterSeconds(startOfNextDayIso(now), now);
+    const body = { error: "rate_limited", message: hourly ? "Too many game-master requests this hour." : "Too many game-master requests today.", limit: hourly ? "per_hour" : "per_day", desk_mode: true, retry_after_s: retry };
+    rememberRefusal(pid, now + Math.min(retry * 1000, RATE_REFUSAL_MS), 429, body);
+    return { refusal: json(429, body, { "retry-after": String(retry) }) };
+  }
+  const global = await globalSpent(kv, now, cfg.globalCacheMs);
+  const evald = evaluateCaps(cfg, state, global, created, now);
+
+  const model = cfg.model;
+  const built = buildRequest(kind, data, { model, tier: evald.tier });
+  const est = { stableTokens: estimateTokens(built.stableText), variableTokens: estimateTokens(built.variableText), fallback: built.fallback };
+  let maxTokens = k.maxTokens;
+  if (reservationMicros(model, { ...est, maxTokens }) > evald.remaining) {
+    // Shrink the output budget to what is left; below the kind's floor, refuse.
+    maxTokens = Math.floor(maxTokensWithin(model, evald.remaining, est) / 100) * 100;
+    if (maxTokens < k.minTokens) {
+      if (state.inFlight > 0) {
+        // Another call's reservation is still open and will likely settle lower:
+        // answer as the lock would, and remember nothing.
+        return { refusal: inFlightReply() };
+      }
+      const capped = cappedBody(evald.binding, kind);
+      const retry = retryAfterSeconds(capped.resets_at, now);
+      const until = now + Math.min(retry ? retry * 1000 : CAP_REFUSAL_MS, CAP_REFUSAL_MS);
+      rememberRefusal(`${pid}:${kind}`, until, 429, capped);
+      return { refusal: json(429, capped, retry ? { "retry-after": String(retry) } : {}) };
+    }
+  }
+  setMaxTokens(built, maxTokens);
+  return { built, maxTokens, reserved: reservationMicros(model, { ...est, maxTokens }), evald };
+}
+
 export async function handleGm(context) {
   const { request, env } = context;
   const kind = String(context.params.kind || "");
-  const k = KINDS[kind];
+  const k = kindOf(kind);
   if (!k) return errorJson(404, "unknown_kind", "No such GM request kind.");
 
   const status = configStatus(env);
@@ -37,38 +104,23 @@ export async function handleGm(context) {
   const body = await readJson(request);
   const data = parseGmBody(kind, body);
 
+  const recalled = recalledRefusal(pid, kind, now);
+  if (recalled) return recalled;
+
+  // Check before taking the lock, so refused requests write nothing to KV.
+  const pre = await admit({ kv, cfg, kind, k, data, pid, created, now });
+  if (pre.refusal) return pre.refusal;
+
   const rid = crypto.randomUUID();
-  if (!(await acquireLock(kv, pid, rid, cfg.lockVerifyMs))) {
-    return errorJson(429, "request_in_flight", "Another game-master request for this player is still running.", { desk_mode: false, retry_after_s: 5 }, { "retry-after": "5" });
-  }
+  if (!(await acquireLock(kv, pid, rid, cfg.lockVerifyMs))) return inFlightReply();
 
   let handed = false; // once the stream job owns the lock, it releases it
   try {
-    const state = await playerState(kv, pid, created, now);
-    if (state.hourN >= cfg.requestsPerHour || state.dayN >= cfg.requestsPerDay) {
-      const hourly = state.hourN >= cfg.requestsPerHour;
-      const retry = hourly ? 600 : retryAfterSeconds(startOfNextDayIso(now), now);
-      return errorJson(429, "rate_limited", hourly ? "Too many game-master requests this hour." : "Too many game-master requests today.", { limit: hourly ? "per_hour" : "per_day", desk_mode: true, retry_after_s: retry }, { "retry-after": String(retry) });
-    }
-    const globalU = await globalSpent(kv, now, cfg.globalCacheMs);
-    const evald = evaluateCaps(cfg, state, globalU, created, now);
-
-    const model = cfg.model;
-    let built = buildRequest(kind, data, { model, maxTokens: k.maxTokens });
-    const est = { stableTokens: estimateTokens(built.stableText), variableTokens: estimateTokens(built.variableText) };
-    let maxTokens = k.maxTokens;
-    if (reservationMicros(model, { ...est, maxTokens }) > evald.remaining) {
-      // Shrink the output budget to what is left; below the kind's floor, refuse.
-      maxTokens = Math.floor(maxTokensWithin(model, evald.remaining, est) / 100) * 100;
-      if (maxTokens < k.minTokens) {
-        const capped = cappedBody(evald.binding, kind);
-        const retry = retryAfterSeconds(capped.resets_at, now);
-        return json(429, capped, retry ? { "retry-after": String(retry) } : {});
-      }
-      built.params.max_tokens = maxTokens;
-    }
-    const reserved = reservationMicros(model, { ...est, maxTokens });
-    const handle = await reserve(kv, { pid, rid, now, micros: reserved, kind });
+    // Check again under the lock: a request that just finished may have spent.
+    const adm = await admit({ kv, cfg, kind, k, data, pid, created, now: Date.now() });
+    if (adm.refusal) return adm.refusal;
+    const { built, maxTokens, reserved, evald } = adm;
+    const handle = await reserve(kv, { pid, rid, now, micros: reserved, kind, tier: evald.tier });
 
     const { readable, writable } = new TransformStream();
     const job = runStream({ env, cfg, kv, kind, k, built, handle, pid, rid, now, reserved, remainingBefore: evald.remaining, maxTokens });
@@ -220,12 +272,13 @@ function runStream({ env, cfg, kv, kind, k, built, handle, pid, rid, now, reserv
       } catch {
         logExtra.settle_failed = true; // the reservation stays in the ledger: over-counts, never under-counts
       }
+      // Release before `done`, so a client that starts its next call on `done` finds the lock free.
+      await releaseLock(kv, pid, rid);
       await send("done", {
         request_id: rid,
         cost_usd: microsToUsd(settled),
         remaining_usd: microsToUsd(Math.max(0, remainingBefore - settled)),
       });
-      await releaseLock(kv, pid, rid);
       try { await writer.close(); } catch { /* client gone */ }
       // One log line per request: ids, numbers and outcome only. No player text, prompt or output.
       console.log(JSON.stringify({

@@ -2,7 +2,7 @@
 // It must stay byte-identical for every player and every request kind, so one
 // 1-hour cache entry serves the whole site. Never interpolate dates, ids, names,
 // settings or anything per-player or per-request into it: per-turn instructions go
-// in the mid-conversation system message built in prompts.js.
+// in the mid-conversation system message built from kinds.js (request.js).
 //
 // ============================================================================
 // REAL PROMPTS GO HERE. This is a short placeholder so the server, caching and

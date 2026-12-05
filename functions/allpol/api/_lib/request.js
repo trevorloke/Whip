@@ -9,6 +9,61 @@ import { BIBLE_TEXT } from "./bible.js";
 const DATA_KEYS = new Set(["campaign_record", "recent", "request", "submission", "doc_kind", "group", "lang"]);
 const TOP_KEYS = new Set(["v", "data"]);
 
+/**
+ * The refusal-fallback model for the kinds that use one. Named explicitly rather
+ * than `fallbacks: "default"`: "default" may route a decline to Claude Opus 4.8,
+ * which does not accept the effort-only mid-conversation system message these
+ * requests carry, and a fallback request "must be valid as a direct request to
+ * that entry's model" (claude-api skill, model-migration.md). Claude Opus 5
+ * accepts every part of the request (mid-conversation system messages,
+ * per-message effort, structured outputs, 1-hour caching).
+ */
+export const FALLBACK_MODEL = "claude-opus-5";
+
+/** The kind's settings, for own kind names only ("constructor" and the like are not kinds). */
+export function kindOf(kind) {
+  return Object.hasOwn(KINDS, kind) ? KINDS[kind] : null;
+}
+
+// Bounds on the free-form data fields (DESIGN §13.6, §14.1: the server must not be
+// a general-purpose Claude endpoint). Until the shared engine/validate.js defines a
+// closed schema per kind, every field is held to a generic shape: identifier-like
+// keys, bounded nesting and size, and short strings, each stripped of tag-like and
+// role-like tokens like the player's document. `narrate` reports an outcome the
+// engine computed, so its data may hold ids, numbers and short labels only.
+const KEY_RE = /^[A-Za-z0-9_.:#@-]{1,64}$/;
+const MAX_DEPTH = 8;
+const MAX_NODES = 4000;
+const STRING_LIMITS = {
+  campaign_record: 4000, // the bio note (bio_check takes 4000), chronicles of at most 400 words
+  recent: 1500,          // recent lines of dialogue, headlines
+  request: 1500,         // menus, briefs, NPC cards
+};
+const NARRATE_STRING_LIMIT = 160;
+
+function boundData(field, value, maxString) {
+  let nodes = 0;
+  const walk = (v, depth) => {
+    if (++nodes > MAX_NODES) throw new HttpError(400, "invalid_field", `\`data.${field}\` is too large.`, { field });
+    if (depth > MAX_DEPTH) throw new HttpError(400, "invalid_field", `\`data.${field}\` is nested too deeply.`, { field });
+    if (typeof v === "string") {
+      if ([...v].length > maxString) {
+        throw new HttpError(422, "data_string_too_long", `A text value in \`data.${field}\` is longer than ${maxString} characters.`, { field, max_chars: maxString });
+      }
+      return sanitizePlayerText(v);
+    }
+    if (v === null || typeof v === "number" || typeof v === "boolean") return v;
+    if (Array.isArray(v)) return v.map((x) => walk(x, depth + 1));
+    const out = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (!KEY_RE.test(k)) throw new HttpError(400, "invalid_field", `\`data.${field}\` has a key that is not an identifier.`, { field });
+      out[k] = walk(x, depth + 1);
+    }
+    return out;
+  };
+  return walk(value, 0);
+}
+
 /** JSON with sorted keys, so the same data always produces the same bytes (cache-friendly). */
 export function stableStringify(v) {
   if (v === null || typeof v !== "object") return JSON.stringify(v);
@@ -46,7 +101,8 @@ export function prefilterSubmission(text, maxChars) {
 
 /** Validate the client's body for a kind. Throws HttpError(4xx) with a fixed message. */
 export function parseGmBody(kind, body) {
-  const k = KINDS[kind];
+  const k = kindOf(kind);
+  if (!k) throw new HttpError(404, "unknown_kind", "No such GM request kind.");
   for (const key of Object.keys(body)) {
     if (!TOP_KEYS.has(key)) throw new HttpError(400, "unknown_field", "The body may contain only `v` and `data`.");
   }
@@ -86,7 +142,23 @@ export function parseGmBody(kind, body) {
   } else if (data.submission !== undefined) {
     throw new HttpError(400, "unknown_field", "This request does not take a submission.");
   }
-  return data;
+  const out = { ...data };
+  for (const key of ["campaign_record", "recent", "request"]) {
+    if (data[key] === undefined) continue;
+    const limit = kind === "narrate" && key !== "campaign_record" ? NARRATE_STRING_LIMIT : STRING_LIMITS[key];
+    out[key] = boundData(key, data[key], limit);
+  }
+  return out;
+}
+
+/** The language line of the per-turn instructions. `lang` is checked against a closed list. */
+function languageLine(kind, lang) {
+  const judged = kind === "judge" || kind === "qp_exchange";
+  if (lang === "fr") {
+    return "Language: French (lang \"fr\"). The player writes in French; write in-world text (replies, quotes, reactions, headlines) in French." +
+      (judged ? " Set lang to \"fr\", grade the document in French and score french_quality." : "");
+  }
+  return "Language: English (lang \"en\")." + (judged ? " Set lang to \"en\" and french_quality to null." : "");
 }
 
 function tagged(tag, attrs, value) {
@@ -102,11 +174,13 @@ function tagged(tag, attrs, value) {
  *   user    = L2 recent state + L3 request data + the player's document, as data
  *   system  = this turn's instructions (server-side text; the operator channel)
  */
-export function buildRequest(kind, data, { model, maxTokens }) {
-  const k = KINDS[kind];
+export function buildRequest(kind, data, { model, tier }) {
+  const k = kindOf(kind);
   const schema = k.schema(data);
+  const lang = data.lang === "fr" ? "fr" : "en";
+  const instructions = k.instructions(data) + " " + languageLine(kind, lang);
   const l1 = tagged("campaign_record", ' source="player+model"', data.campaign_record ?? {});
-  const parts = [tagged("recent_state", "", data.recent ?? {}), tagged("request_data", ` kind="${kind}"`, data.request ?? {})];
+  const parts = [tagged("recent_state", "", data.recent ?? {}), tagged("request_data", ` kind="${kind}" lang="${lang}"`, data.request ?? {})];
   if (k.submission > 0) {
     parts.push(tagged("player_document", ' source="player"', sanitizePlayerText(data.submission)));
   }
@@ -117,22 +191,34 @@ export function buildRequest(kind, data, { model, maxTokens }) {
     messages.push({ role: "system", content: [], output_config: { effort: k.effort } });
   }
   messages.push({ role: "user", content: [{ type: "text", text: parts.join("\n") }] });
-  messages.push({ role: "system", content: k.instructions(data) });
+  messages.push({ role: "system", content: instructions });
 
   const betas = ["mid-conversation-output-config-2026-07-01"];
   const params = {
     model,
-    max_tokens: maxTokens,
+    max_tokens: k.maxTokens,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium", ...(schema ? { format: { type: "json_schema", schema } } : {}) },
     system: [{ type: "text", text: BIBLE_TEXT, cache_control: { type: "ephemeral", ttl: "1h" } }],
     messages,
     betas,
   };
-  if (k.fallbacks) {
+  // New players get no refusal fallback: it would need a second attempt reserved
+  // out of a $0.30 day. A refusal sends them to desk mode instead.
+  const fallback = k.fallbacks && tier !== "new" ? FALLBACK_MODEL : null;
+  if (fallback) {
     betas.push("server-side-fallback-2026-07-01");
-    params.fallbacks = "default";
+    // The entry's own max_tokens bounds the fallback attempt, which is reserved too.
+    params.fallbacks = [{ model: fallback, max_tokens: k.maxTokens }];
   }
-  const variableText = l1 + parts.join("\n") + k.instructions(data) + (schema ? stableStringify(schema) : "");
-  return { params, schema, stableText: BIBLE_TEXT, variableText };
+  const variableText = l1 + parts.join("\n") + instructions + (schema ? stableStringify(schema) : "");
+  return { params, schema, fallback, stableText: BIBLE_TEXT, variableText };
+}
+
+/** Set the output ceiling of every attempt (the request and its fallback entry). */
+export function setMaxTokens(built, maxTokens) {
+  built.params.max_tokens = maxTokens;
+  if (Array.isArray(built.params.fallbacks)) {
+    built.params.fallbacks = built.params.fallbacks.map((f) => ({ ...f, max_tokens: maxTokens }));
+  }
 }

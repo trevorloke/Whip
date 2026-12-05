@@ -4,6 +4,7 @@
 # the dashboard. Secrets are NOT set here; see allpol/SETUP.md §2:
 #   wrangler pages secret put ANTHROPIC_API_KEY --project-name whip
 #   wrangler pages secret put TOKEN_SECRET --project-name whip
+#   wrangler pages secret put TURNSTILE_SECRET --project-name whip   (before launch)
 name = "whip"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-01"
@@ -22,6 +23,10 @@ PLAYER_DAILY_USD = "10.00"
 PLAYER_MONTHLY_USD = "100.00"
 PLAYER_LIFETIME_USD = "300.00"
 GLOBAL_DAILY_USD = "100.00"
+# The new-player pool (DESIGN §14.3): what all new players together may spend in a day.
+GLOBAL_NEW_DAILY_USD = "10.00"
+# Site-wide monthly stop, kept under the Anthropic workspace spend limit ($100/month).
+GLOBAL_MONTHLY_USD = "90.00"
 ALLOWED_ORIGINS = "https://whip-4wt.pages.dev"
 ALLOW_LOCALHOST = "true"
 SESSIONS_PER_IP_DAILY = "5"

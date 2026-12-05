@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env }) {
   const now = Date.now();
   const { pid, created } = await authenticate(request, env, now);
   const state = await playerState(env.ALLPOL_LIMITS, pid, created, now);
-  const globalU = await globalSpent(env.ALLPOL_LIMITS, now, cfg.globalCacheMs);
-  const evald = evaluateCaps(cfg, state, globalU, created, now);
+  const global = await globalSpent(env.ALLPOL_LIMITS, now, cfg.globalCacheMs);
+  const evald = evaluateCaps(cfg, state, global, created, now);
   return json(200, budgetView(cfg, evald, state));
 }

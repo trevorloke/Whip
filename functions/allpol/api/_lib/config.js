@@ -13,6 +13,8 @@ const DEFAULTS = {
   PLAYER_MONTHLY_USD: "100.00",
   PLAYER_LIFETIME_USD: "300.00",
   GLOBAL_DAILY_USD: "100.00",
+  GLOBAL_NEW_DAILY_USD: "10.00",
+  GLOBAL_MONTHLY_USD: "90.00",
   ALLOWED_ORIGINS: "https://whip-4wt.pages.dev",
   ALLOW_LOCALHOST: "true",
   SESSIONS_PER_IP_DAILY: "5",
@@ -48,6 +50,8 @@ export function readConfig(env) {
       playerMonthly: usdToMicros(num(get("PLAYER_MONTHLY_USD"), DEFAULTS.PLAYER_MONTHLY_USD)),
       playerLifetime: usdToMicros(num(get("PLAYER_LIFETIME_USD"), DEFAULTS.PLAYER_LIFETIME_USD)),
       globalDaily: usdToMicros(num(get("GLOBAL_DAILY_USD"), DEFAULTS.GLOBAL_DAILY_USD)),
+      globalNewDaily: usdToMicros(num(get("GLOBAL_NEW_DAILY_USD"), DEFAULTS.GLOBAL_NEW_DAILY_USD)),
+      globalMonthly: usdToMicros(num(get("GLOBAL_MONTHLY_USD"), DEFAULTS.GLOBAL_MONTHLY_USD)),
     },
     allowedOrigins: get("ALLOWED_ORIGINS")
       .split(",")
@@ -62,6 +66,10 @@ export function readConfig(env) {
     lockVerifyMs: num(get("LOCK_VERIFY_MS"), DEFAULTS.LOCK_VERIFY_MS),
     // Only for local tests against a mock upstream. Never set in wrangler.toml or the dashboard.
     anthropicBaseUrl: env.ANTHROPIC_BASE_URL ? String(env.ANTHROPIC_BASE_URL) : undefined,
+    // Turnstile on new sessions (DESIGN §14.2): enforced once the TURNSTILE_SECRET secret is set.
+    turnstileSecret: typeof env.TURNSTILE_SECRET === "string" && env.TURNSTILE_SECRET ? env.TURNSTILE_SECRET : null,
+    // Only for local tests against a mock siteverify. Never set in wrangler.toml or the dashboard.
+    turnstileVerifyUrl: env.TURNSTILE_VERIFY_URL ? String(env.TURNSTILE_VERIFY_URL) : "https://challenges.cloudflare.com/turnstile/v0/siteverify",
   };
 }
 
@@ -71,5 +79,6 @@ export function configStatus(env) {
     anthropic_key: typeof env.ANTHROPIC_API_KEY === "string" && env.ANTHROPIC_API_KEY.length > 0,
     token_secret: typeof env.TOKEN_SECRET === "string" && env.TOKEN_SECRET.length >= 32,
     kv: !!(env.ALLPOL_LIMITS && typeof env.ALLPOL_LIMITS.get === "function"),
+    turnstile: typeof env.TURNSTILE_SECRET === "string" && env.TURNSTILE_SECRET.length > 0,
   };
 }

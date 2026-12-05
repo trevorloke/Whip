@@ -1,8 +1,9 @@
 // Token prices in microdollars per token ($ per MTok == µ$ per token).
 // Source: the claude-api skill (cached 2026-11): Claude Opus 5.5 $4 in / $20 out,
 // cache reads $0.20, 5-minute cache writes $5, 1-hour cache writes $8 per MTok.
-// Refusal fallbacks may be served by Claude Opus 5 or Claude Opus 4.8 ($5 / $25,
-// cache reads 0.1x, writes 1.25x / 2x). Any model not listed is priced
+// Refusal fallbacks are served by Claude Opus 5 (the only fallback this server
+// names; Opus 4.8 is listed in case a sticky route serves it) at $5 / $25,
+// cache reads 0.1x, writes 1.25x / 2x. Any model not listed is priced
 // conservatively so an unexpected fallback can only over-count, never under-count.
 
 export const PRICES = {
@@ -17,11 +18,14 @@ export function priceFor(model) {
 }
 
 /**
- * Conservative token estimate for text we send. Claude's tokenizer averages
- * roughly 3.5–4.5 UTF-8 bytes per token on English prose and JSON; dividing by 3
- * over-estimates for those. Text that tokenizes worse (long runs of non-Latin
- * script, emoji) can exceed it; the 64 KB body cap bounds that error, and the
- * reconcile step charges the real usage either way.
+ * Token estimate for text we send: UTF-8 bytes / 3. Claude Opus 5.5 uses the
+ * Opus 4.7+ tokenizer, which produces about 1–1.35x more tokens than older
+ * models for the same text (claude-api skill, model-migration.md), so this is
+ * not a guaranteed over-estimate: dense JSON, French and non-Latin text can come
+ * out above it. The reservation still covers the real cost in practice, because
+ * all variable input is reserved at the 1-hour cache-write rate ($8/M, twice the
+ * $4/M base rate) and output at the full max_tokens; the settle step charges the
+ * real usage either way, and the 64 KB body cap bounds the error.
  */
 export function estimateTokens(text) {
   const bytes = new TextEncoder().encode(text).byteLength;
@@ -38,17 +42,35 @@ export function estimateTokens(text) {
  *  - variableTokens: everything else, reserved at the 1-hour cache-write price,
  *    the dearest input rate.
  *  - maxTokens: the output ceiling (thinking counts as output), at the output price.
+ *  - fallback: the refusal-fallback model, when the request names one. A decline
+ *    mid-stream is billed at normal rates and the fallback attempt is billed again
+ *    at its own model's rates, with its own max_tokens (claude-api skill,
+ *    model-migration.md, refusal section). So both attempts are reserved: the
+ *    fallback's whole prompt at its 1-hour cache-write rate (its cache may be
+ *    cold), the declined attempt's partial text (at most maxTokens) as plain
+ *    input, and maxTokens of output.
  */
-export function reservationMicros(model, { stableTokens, variableTokens, maxTokens }) {
+function parts(model, { stableTokens, variableTokens, fallback }) {
   const p = priceFor(model);
-  return Math.ceil(stableTokens * p.cacheRead + variableTokens * p.cacheWrite1h + maxTokens * p.output);
+  let input = stableTokens * p.cacheRead + variableTokens * p.cacheWrite1h;
+  let perOutputToken = p.output;
+  if (fallback) {
+    const f = priceFor(fallback);
+    input += (stableTokens + variableTokens) * f.cacheWrite1h;
+    perOutputToken += f.output + f.input;
+  }
+  return { input, perOutputToken };
 }
 
-/** Output tokens that fit in `budgetMicros` after the input part of the reservation. */
-export function maxTokensWithin(model, budgetMicros, { stableTokens, variableTokens }) {
-  const p = priceFor(model);
-  const inputPart = stableTokens * p.cacheRead + variableTokens * p.cacheWrite1h;
-  return Math.floor((budgetMicros - inputPart) / p.output);
+export function reservationMicros(model, { stableTokens, variableTokens, maxTokens, fallback = null }) {
+  const { input, perOutputToken } = parts(model, { stableTokens, variableTokens, fallback });
+  return Math.ceil(input + maxTokens * perOutputToken);
+}
+
+/** Output tokens (per attempt) that fit in `budgetMicros` after the input part of the reservation. */
+export function maxTokensWithin(model, budgetMicros, { stableTokens, variableTokens, fallback = null }) {
+  const { input, perOutputToken } = parts(model, { stableTokens, variableTokens, fallback });
+  return Math.floor((budgetMicros - input) / perOutputToken);
 }
 
 function usageCost(u, model) {

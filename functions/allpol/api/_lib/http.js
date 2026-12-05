@@ -104,6 +104,35 @@ export function clientIp(request) {
   return request.headers.get("cf-connecting-ip") || "unknown";
 }
 
+/**
+ * The client's network, for per-network limits: an IPv4 address as is, an IPv6
+ * address cut to its /64. One home line or server gets a whole /64 (2^64
+ * addresses), so counting full IPv6 addresses would limit nothing.
+ * IPv4-mapped IPv6 (::ffff:1.2.3.4) counts as the IPv4 address.
+ */
+export function clientNet(request) {
+  return networkOf(clientIp(request));
+}
+
+export function networkOf(ip) {
+  const addr = String(ip).trim().toLowerCase().replace(/%.*$/, ""); // drop a zone id
+  if (!addr.includes(":")) return addr;
+  const mapped = /^(?:0{0,4}:){0,5}:?ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(addr);
+  if (mapped) return mapped[1];
+  const halves = addr.split("::");
+  if (halves.length > 2) return addr;
+  const head = halves[0] ? halves[0].split(":") : [];
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  // An embedded IPv4 tail (a:b::1.2.3.4) is two groups; it lies outside the /64 either way.
+  const tailGroups = tail.reduce((n, g) => n + (g.includes(".") ? 2 : 1), 0);
+  const fill = halves.length === 2 ? 8 - head.length - tailGroups : 0;
+  if (fill < 0) return addr;
+  const groups = [...head, ...Array(fill).fill("0"), ...tail];
+  const first4 = groups.slice(0, 4);
+  if (first4.length < 4 || first4.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return addr;
+  return first4.map((g) => parseInt(g, 16).toString(16)).join(":") + "::/64";
+}
+
 /** The Cloudflare location serving this request, used to shard nothing but logs. */
 export function colo(request) {
   return (request.cf && request.cf.colo) || "local";
