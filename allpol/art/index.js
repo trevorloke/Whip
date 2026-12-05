@@ -1,0 +1,29 @@
+// AllPol art kit: the single entry point CLIENT imports (ARCH §9.2). Pure functions return HTML/SVG strings
+// (every text value escaped inside); the animation kit and the avatar builder work on elements CLIENT hands in.
+// Styles: link art/art.css. Fonts (Google Fonts): Playfair Display, Inter, Old Standard TT, Oswald, Courier Prime,
+// UnifrakturMaguntia.
+
+// faces
+export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram } from './faces.js';
+export { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, LOOK_ENUMS, LOOK_RANGES, LOOK_BOOLS, EXPRESSIONS, MOOD_TO_EXPRESSION, PRESETS, applyPreset, DEFAULT_LOOK, SKIN } from './caricature.js';
+export { REAL_LOOKS, FICTIONAL_LOOKS } from './looks.js';
+export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
+// party and place
+export { emblem, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
+export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
+export { chamber, divisionText } from './chamber.js';
+// news kit
+export { masthead, longDate, shortDate, MASTHEAD_STYLES, WATERMARK } from './news/masthead.js';
+export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand } from './news/frontpage.js';
+export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution } from './news/broadcast.js';
+export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';
+export { cartoon, SCENES, SCENE_IDS } from './cartoons.js';
+// juice
+export { badge, badgeShelf, milestoneToast, stamp, STAMP_WORDS, meter, heckleMeter, diary, channelChrome, envelope, resultBox } from './juice.js';
+export { icon, ICON_IDS, BADGE_ICONS } from './icons.js';
+// forum
+export { forumHeader, breadcrumbs, pager, boardIndex, boardRow, forumLegend, threadList, threadRow, tagChip, post, gmPost, divisionPost, authorCard, thread, composer, whoAround, onlineList, activityFeed, notifications, hoursPanel, chatMessage, conversation, pmList, personCard, nameTag } from './forum.js';
+// animation kit
+export { animateDivision, revealFrontPage, stampOn, countUp, typeOut, typeDone, pulse, shake, flipCard, slideIn, setHeckle, cascade, setMotion, reduced } from './anim.js';
+// helpers CLIENT may want
+export { esc, PARTY } from './util.js';

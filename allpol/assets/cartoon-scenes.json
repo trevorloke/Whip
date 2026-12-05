@@ -1,0 +1,434 @@
+[
+ {
+  "id": "tightrope",
+  "title": "The tightrope",
+  "castSlots": 1,
+  "labelSlots": [
+   "rope"
+  ],
+  "propSlots": [
+   "pole"
+  ],
+  "topics": [
+   "minority",
+   "confidence",
+   "budget"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "seesaw",
+  "title": "The seesaw",
+  "castSlots": 2,
+  "labelSlots": [
+   "fulcrum"
+  ],
+  "propSlots": [],
+  "topics": [
+   "minority",
+   "socred",
+   "confidence"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "budget_axe",
+  "title": "The budget axe",
+  "castSlots": 1,
+  "labelSlots": [
+   "axe"
+  ],
+  "propSlots": [
+   "log"
+  ],
+  "topics": [
+   "budget",
+   "economy"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "the_long_wait",
+  "title": "The long wait",
+  "castSlots": 1,
+  "labelSlots": [
+   "door"
+  ],
+  "propSlots": [
+   "bench"
+  ],
+  "topics": [
+   "backbench",
+   "minority"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "hot_potato",
+  "title": "Hot potato",
+  "castSlots": 2,
+  "labelSlots": [
+   "potato"
+  ],
+  "propSlots": [],
+  "topics": [
+   "budget",
+   "economy",
+   "backbench",
+   "minority"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "calendar_countdown",
+  "title": "The countdown",
+  "castSlots": 1,
+  "labelSlots": [
+   "date"
+  ],
+  "propSlots": [
+   "calendar"
+  ],
+  "topics": [
+   "confidence",
+   "budget"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "gas_pump",
+  "title": "At the pumps",
+  "castSlots": 1,
+  "labelSlots": [
+   "price"
+  ],
+  "propSlots": [
+   "pump"
+  ],
+  "topics": [
+   "budget",
+   "economy"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "rowboat",
+  "title": "All in one boat",
+  "castSlots": 2,
+  "labelSlots": [
+   "boat"
+  ],
+  "propSlots": [
+   "oars"
+  ],
+  "topics": [
+   "minority",
+   "socred",
+   "backbench"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "tug_of_war",
+  "title": "Tug of war",
+  "castSlots": 2,
+  "labelSlots": [
+   "rope"
+  ],
+  "propSlots": [],
+  "topics": [
+   "economy",
+   "minority",
+   "budget"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "crystal_ball",
+  "title": "The crystal ball",
+  "castSlots": 1,
+  "labelSlots": [
+   "ball"
+  ],
+  "propSlots": [],
+  "topics": [
+   "confidence",
+   "economy",
+   "minority"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "open_door",
+  "title": "The open door",
+  "castSlots": 1,
+  "labelSlots": [
+   "door"
+  ],
+  "propSlots": [],
+  "topics": [
+   "backbench",
+   "minority"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "snowball",
+  "title": "The snowball",
+  "castSlots": 1,
+  "labelSlots": [
+   "snowball"
+  ],
+  "propSlots": [
+   "hill"
+  ],
+  "topics": [
+   "budget",
+   "economy",
+   "confidence"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "phone_booth",
+  "title": "Long distance",
+  "castSlots": 1,
+  "labelSlots": [
+   "booth"
+  ],
+  "propSlots": [],
+  "topics": [
+   "socred",
+   "minority",
+   "confidence"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "report_card",
+  "title": "The report card",
+  "castSlots": 1,
+  "labelSlots": [
+   "teacher"
+  ],
+  "propSlots": [
+   "card"
+  ],
+  "topics": [
+   "backbench",
+   "budget",
+   "economy"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "lifeboat",
+  "title": "The lifeboat",
+  "castSlots": 3,
+  "labelSlots": [
+   "boat"
+  ],
+  "propSlots": [],
+  "topics": [
+   "confidence",
+   "minority"
+  ],
+  "satire": [
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "boxing_ring",
+  "title": "The ring",
+  "castSlots": 2,
+  "labelSlots": [
+   "belt"
+  ],
+  "propSlots": [],
+  "topics": [
+   "confidence",
+   "economy",
+   "budget"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "house_of_cards",
+  "title": "House of cards",
+  "castSlots": 1,
+  "labelSlots": [
+   "card"
+  ],
+  "propSlots": [],
+  "topics": [
+   "minority",
+   "confidence"
+  ],
+  "satire": [
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "ship_of_state",
+  "title": "The ship of state",
+  "castSlots": 2,
+  "labelSlots": [
+   "ship"
+  ],
+  "propSlots": [
+   "wheel"
+  ],
+  "topics": [
+   "economy",
+   "minority",
+   "budget"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "snakes_and_ladders",
+  "title": "Snakes and ladders",
+  "castSlots": 1,
+  "labelSlots": [
+   "ladder",
+   "snake"
+  ],
+  "propSlots": [],
+  "topics": [
+   "backbench",
+   "minority"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "hockey_faceoff",
+  "title": "The faceoff",
+  "castSlots": 2,
+  "labelSlots": [
+   "puck"
+  ],
+  "propSlots": [],
+  "topics": [
+   "confidence",
+   "minority",
+   "economy"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "canoe_one_paddle",
+  "title": "One paddle",
+  "castSlots": 2,
+  "labelSlots": [
+   "canoe"
+  ],
+  "propSlots": [
+   "paddle"
+  ],
+  "topics": [
+   "minority",
+   "socred",
+   "backbench"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ }
+]
