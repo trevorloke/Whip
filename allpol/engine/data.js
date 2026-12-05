@@ -14,7 +14,7 @@ export const SOURCE_FILES = ['ridings-1979.json', 'people-1979.json', 'machinery
 export const CONTENT_FILES = ['ridings.json', 'npcs-mps.json', 'npcs-core.json', 'npcs-fictional.json', 'names.json', 'archetypes.json',
   'calendar-1979.json', 'anchors-1979.json', 'branch-cards.json', 'event-templates.json', 'arcs.json', 'cards.json', 'storylets.json',
   'outlets.json', 'templates-text.json', 'canned-lines.json', 'factpack-1979.json', 'lexicon.json', 'issues-1979.json',
-  'provinces.json', 'cities.json', 'milestones.json', 'cartoon-captions.json', 'world-1979-1984.json'];
+  'provinces.json', 'cities.json', 'milestones.json', 'cartoon-captions.json', 'world-1979-1984.json', 'parties.json', 'pollsters.json', 'calendar-1979-1990.json'];
 // Files the fixture mini-world provides when CONTENT's are absent (the rest are derived from SOURCE files).
 const FIXTURE_OK = new Set(['npcs-fictional.json', 'names.json', 'archetypes.json', 'calendar-1979.json', 'anchors-1979.json', 'branch-cards.json',
   'event-templates.json', 'arcs.json', 'cards.json', 'storylets.json', 'outlets.json', 'templates-text.json', 'canned-lines.json',
@@ -119,6 +119,9 @@ export function buildWorld(files, sources = {}) {
     worldSeries: files['world-1979-1984.json'] || null,
     archetypes: arr(files['archetypes.json']),
     names: files['names.json'] || null,
+    partiesData: arr(files['parties.json']),
+    pollstersData: arr(files['pollsters.json']),
+    calendarLong: files['calendar-1979-1990.json'] || null,
   };
   buildRidings(W, files);
   buildNpcs(W, files);
@@ -163,6 +166,15 @@ function buildRidings(W, files) {
   W.vote1979 = shareOf(nat79); W.vote1980 = shareOf(nat80);
   W.provVote1979 = Object.fromEntries(Object.entries(prov79).map(([k, v]) => [k, shareOf(v)]));
   W.provVote1980 = Object.fromEntries(Object.entries(prov80).map(([k, v]) => [k, shareOf(v)]));
+  const reg79 = {}, reg80 = {}, regTot = {};
+  for (const r of list) {
+    sumObj(reg79[r.region] ||= {}, r.votes1979 || {}); sumObj(reg80[r.region] ||= {}, r.votes1980 || {});
+    regTot[r.region] = (regTot[r.region] || 0) + Object.values(r.votes1979 || {}).reduce((s, v) => s + v, 0);
+  }
+  W.regionVote1979 = Object.fromEntries(Object.entries(reg79).map(([k, v]) => [k, shareOf(v)]));
+  W.regionVote1980 = Object.fromEntries(Object.entries(reg80).map(([k, v]) => [k, shareOf(v)]));
+  const natTot = Object.values(regTot).reduce((s, v) => s + v, 0) || 1;
+  W.regionWeight = Object.fromEntries(Object.entries(regTot).map(([k, v]) => [k, v / natTot]));
   W.seats1979 = {};
   for (const r of list) W.seats1979[r.winner1979] = (W.seats1979[r.winner1979] || 0) + 1;
 }

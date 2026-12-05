@@ -1,0 +1,72 @@
+// The `Who` view model (ARCH §8.2): every person in every view. Shared by views.js and press.js.
+import { personKind } from './ids.js';
+import { card, regardView } from './npc.js';
+import { partyOf } from './parties.js';
+import { POSTS } from './rules/thresholds.js';
+
+const ROLE_WORDS = {
+  association_president: 'Riding association president', treasurer_agent: 'Association treasurer', legislative_assistant: 'Legislative assistant',
+  secretary: 'Constituency secretary', constituency_staff: 'Constituency office', notable_employer: 'Local employer', notable_union: 'Union local president',
+  notable_clergy: 'Clergy', notable_reeve_or_mayor: 'Mayor', notable_farm_or_fish: 'Farm and fish leader', notable_community: 'Community leader',
+  local_rival: 'Ambitious local party member', local_editor: 'Editor, the riding weekly', phone_in_host: 'Open Line host', gallery_reporter: 'Press Gallery reporter',
+  regional_deputy_whip: 'Regional deputy whip', mp: 'Member of Parliament', campaign_chair: 'Campaign chair',
+};
+
+/** A short role line (≤ 40 chars). */
+export function roleOf(state, world, id) {
+  if (id === state.player?.id) {
+    const post = state.player.posts.filter((x) => (POSTS[x.post]?.tier ?? 0) > 0).slice(-1)[0];
+    return (post ? POSTS[post.post].label : `MP for ${world.ridingById[state.player.ridingId]?.name || ''}`).slice(0, 40);
+  }
+  const n = card(state, world, id);
+  if (!n) return '';
+  const min = (world.ministry || []).find((m) => m.npcId === id);
+  if (min) return String(min.portfolio || 'Minister').slice(0, 40);
+  if (Object.entries(world.partyLeaders || {}).some(([, v]) => v === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 40);
+  if (world.houseOfficers?.speaker === id) return 'Speaker of the House';
+  if (n.role && ROLE_WORDS[n.role]) return ROLE_WORDS[n.role];
+  if (n.kind === 'reporter') return (world.outletById?.[n.outlet || n.outletId]?.name ? `Reporter, ${world.outletById[n.outlet || n.outletId].name}` : 'Press Gallery reporter').slice(0, 40);
+  const rid = n.ridingId || Object.keys(state.ridings || {}).find((k) => state.ridings[k].mp === id);
+  if (rid && state.ridings?.[rid]?.mp === id) return `MP for ${world.ridingById[rid]?.name || rid}`.slice(0, 40);
+  return String(n.roleLabel || n.role || n.kind || '').replace(/_/g, ' ').slice(0, 40);
+}
+
+/**
+ * Build a Who. `withRegard` adds the regard label (Rolodex and thread views). `mood`/`expression` pass through.
+ * @returns {{id, name, kind, party, role, ridingName?, gender, born, real, look, mood?, expression?, regard?}}
+ */
+export function whoOf(state, world, id, { withRegard = false, mood = null, expression = null } = {}) {
+  if (!id) return null;
+  const isPlayer = id === state.player?.id;
+  const n = isPlayer ? state.player : card(state, world, id);
+  const kind = isPlayer ? 'player' : personKind(id) || 'fictional';
+  const rid = isPlayer ? state.player.ridingId : n?.ridingId;
+  const w = {
+    id, name: n?.name || 'Unknown', kind: kind === 'unknown' ? 'fictional' : kind, party: partyOf(state, world, id) || null, role: roleOf(state, world, id),
+    gender: n?.gender === 'f' || n?.gender === 'm' ? n.gender : '?', born: n?.born ?? null, real: !!(n?.real && !isPlayer), look: isPlayer ? state.player.look ?? null : null,
+  };
+  if (rid && world.ridingById?.[rid]) w.ridingName = world.ridingById[rid].name;
+  if (mood) w.mood = mood;
+  if (expression) w.expression = expression;
+  if (withRegard && !isPlayer) w.regard = regardView(state, world, id);
+  return w;
+}
+export const MOOD_EXPRESSION = { friendly: 'smile', neutral: 'neutral', guarded: 'worried', hostile: 'frown' };
+
+/** OutletRef (ARCH §8.2). The riding weekly and the Open Line station are synthesized from the localPatterns. */
+export function outletRef(state, world, id) {
+  const o = world.outletById?.[id];
+  if (o) return { id: o.id, name: o.name, kind: o.kind, mastheadStyle: o.mastheadStyle || 'broadsheet_classic', lang: o.lang || 'en', motto: o.motto || '' };
+  const r = world.ridingById?.[state.player?.ridingId];
+  const lp = world.outletsRaw?.localPatterns || {};
+  const town = r ? r.name.split(/[—–-]/)[0].trim() : 'Town';
+  if (String(id).startsWith('O-local')) {
+    const fr = r?.language === 'francophone';
+    return { id, name: (fr ? lp.hebdo || 'Le Fanal de {town}' : lp.weekly || 'The {town} Lantern').replace('{town}', town), kind: 'weekly', mastheadStyle: fr ? lp.hebdoStyle || 'hebdo_local' : lp.mastheadStyle || 'weekly_local', lang: fr ? 'fr' : 'en', motto: lp.motto || '' };
+  }
+  if (String(id).startsWith('O-radio')) {
+    const rp = world.outletsRaw?.radioPattern || {};
+    return { id, name: (rp.name || 'Radio {town}').replace('{town}', town), kind: 'radio', mastheadStyle: rp.mastheadStyle || 'radio_open_line', lang: 'en', motto: '' };
+  }
+  return { id, name: id, kind: 'broadsheet', mastheadStyle: 'broadsheet_classic', lang: 'en', motto: '' };
+}

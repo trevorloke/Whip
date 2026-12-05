@@ -1,0 +1,333 @@
+// Careers (DESIGN §4.5 bars and objectives, §6.1–§6.3 gates and selection, §6A tracks; ARCH §3 careers.js).
+// The federal track is implemented; provincial, municipal and media are stubs with schemas (M3, M6, M4).
+import { POSTS } from './rules/thresholds.js';
+import { SELECTION, HOUSE } from './rules/balance.js';
+import { rngFor, rngFrom } from './rng.js';
+import { applyDelta } from './effects.js';
+import { weeksInHouse, weekStart, quarterOf } from './time.js';
+import { clamp, round } from './util.js';
+import { objCounters } from './activities.js';
+import { partyOf } from './parties.js';
+
+// ------------------------------------------------------------------------------------------------ tracks
+export const TRACKS = Object.freeze({
+  federal: { implemented: true, label: 'Federal (House of Commons)', posts: Object.keys(POSTS), bars: ['leader', 'whip', 'caucus', 'association', 'constituents', 'donors'] },
+  provincial: { implemented: false, arrives: 'M3', label: 'Provincial legislature', schema: { posts: ['backbencher', 'critic', 'minister', 'premier'], bars: ['leader', 'whip', 'caucus', 'association', 'constituents', 'donors'], meters: ['local', 'caucus', 'whip', 'press', 'profile'] } },
+  municipal: { implemented: false, arrives: 'M6', label: 'City council', schema: { posts: ['councillor', 'committee_chair', 'deputy_mayor', 'mayor'], bars: ['mayor', 'council', 'ward', 'donors'], meters: ['local', 'press', 'profile'] } },
+  media: { implemented: false, arrives: 'M4', label: 'Press Gallery and the papers', schema: { posts: ['reporter', 'columnist', 'bureau_chief', 'editor', 'owner'], bars: ['editor', 'readers'], meters: ['byline', 'editorConfidence', 'readership', 'sources'] } },
+});
+
+// ------------------------------------------------------------------------------------------------ bars (§4.5)
+export const BAR_LABELS = { leader: 'Leader', whip: 'Whip', caucus: 'Caucus', association: 'Riding association', constituents: 'Constituents', donors: 'Donors' };
+export const leaderScore = (m) => clamp(0.4 * m.leader.loyalty + 0.6 * m.leader.competence - 0.5 * m.leader.liability, 0, 100);
+
+/** The six patron bars for an MP, as views over existing meters (§4.5). */
+export function bars(state) {
+  const p = state.player, m = p.meters;
+  const v = {
+    leader: { value: leaderScore(m), parts: [{ label: 'Loyalty', value: m.leader.loyalty }, { label: 'Competence', value: m.leader.competence }, { label: 'Liability', value: m.leader.liability }] },
+    whip: { value: (m.whip + 100) / 2, parts: [{ label: 'Whip', value: m.whip }] },
+    caucus: { value: m.caucus, parts: [{ label: 'Caucus', value: m.caucus }] },
+    association: { value: p.association.health, parts: [{ label: 'Health', value: p.association.health }, { label: 'Members', value: p.association.members }] },
+    constituents: { value: m.local, parts: [{ label: 'Local', value: m.local }, { label: 'Open cases', value: p.caseQueue.length }] },
+    donors: { value: p.money.donors.confidence, parts: [{ label: 'Donors', value: Math.round(p.money.donors.count) }, { label: 'Avg gift $', value: p.money.donors.avgGift }] },
+  };
+  return Object.entries(v).map(([id, x]) => ({ id, patron: id, label: BAR_LABELS[id], value: round(x.value, 1), band: x.value < 15 ? 'collapsed' : x.value < 30 ? 'low' : x.value >= 70 ? 'high' : 'ok', parts: x.parts }));
+}
+/** The underlying meter a bar rule moves (§4.5: "a rule that moves a bar applies to the underlying meter"). */
+function moveBar(state, id, amount, reason) {
+  const path = { leader: 'leader.loyalty', whip: 'whip', caucus: 'caucus', association: 'association', constituents: 'local', donors: null }[id];
+  if (id === 'whip') return applyDelta(state, { path, amount: amount * 2, reason, kind: 'system', noCurve: true });
+  if (id === 'donors') { state.player.money.donors.confidence = clamp(state.player.money.donors.confidence + amount, 0, 100); return amount; }
+  return applyDelta(state, { path, amount, reason, kind: 'system', noCurve: true });
+}
+
+/** 30/15 thresholds: warnings and collapses, once per crossing (Resolve step 12). Returns slips for the in-tray. */
+export function checkBars(state, world) {
+  const p = state.player;
+  const slips = [];
+  const flags = (p.barFlags ||= {});
+  for (const b of bars(state)) {
+    const f = (flags[b.id] ||= { warned: false, collapsed: false });
+    if (b.value < 30 && !f.warned) { f.warned = true; slips.push(warningSlip(state, world, b)); state.log.push({ week: state.week, type: 'bar_warning', ref: b.id }); }
+    if (b.value >= 30) { f.warned = false; if (f.collapsed) { f.collapsed = false; state.log.push({ week: state.week, type: 'bar_recovered', ref: b.id }); if (b.id === 'whip') p.noSlots = false; } }
+    if (b.value < 15 && !f.collapsed) {
+      f.collapsed = true;
+      state.log.push({ week: state.week, type: 'bar_collapse', ref: b.id });
+      if (b.id === 'leader') p.posts = p.posts.filter((x) => POSTS[x.post]?.tier === 0 && x.post !== 'committee_member');
+      if (b.id === 'whip') p.noSlots = true;
+      if (b.id === 'caucus') { applyDelta(state, { path: 'caucus', amount: -5, reason: 'A caucus revolt against you', kind: 'event' }); }
+      if (b.id === 'association') (state.flags ||= {}).nominationChallenge = true;
+      if (b.id === 'constituents') (state.flags ||= {}).absenteeStoryline = true;
+      if (b.id === 'donors') p.money.donors.yieldMult = (p.money.donors.yieldMult ?? 1) * 0.5;
+      slips.push({ ...warningSlip(state, world, b), urgent: true, text: `${BAR_LABELS[b.id]} confidence has collapsed.` });
+    }
+  }
+  p.bars = Object.fromEntries(bars(state).map((b) => [b.id, { value: b.value, band: b.band, collapsed: flags[b.id]?.collapsed || false }]));
+  return slips;
+}
+function warningSlip(state, world, b) {
+  const p = state.player;
+  const from = { leader: world.partyLeaders?.[p.party], whip: p.people.deputy_whip || world.houseOfficers?.chiefGovernmentWhip, caucus: p.people.deputy_whip, association: p.association.presidentNpcId, constituents: p.people.local_editor, donors: p.people.treasurer }[b.id];
+  const text = { leader: "The leader's office has noticed.", whip: 'The whip wants a word about attendance and loyalty.', caucus: 'Colleagues are cooling on you.', association: 'The association president called: the executive is restless.', constituents: 'The local weekly asks where its MP has been.', donors: "A big donor has stopped returning calls." }[b.id];
+  return { id: `s_bar_${b.id}_${state.week}`, from, week: state.week, text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
+}
+
+// ------------------------------------------------------------------------------------------------ objectives
+const OBJ = {
+  whip: [
+    { id: 'attend_caucus', text: 'Attend every national caucus', test: 'caucus_all', end: true },
+    { id: 'duty_hours', text: 'Take 6 hours of extra House or whip duty', test: 'hours', acts: ['house_duty_extra', 'whip_duty'], n: 6, sitting: true },
+    { id: 'casework_lt_10', text: 'Keep the casework queue under 10', test: 'casework_lt', n: 10, end: true },
+    { id: 'confidence_votes', text: 'Attend every confidence vote', test: 'confidence_all', end: true, sitting: true },
+  ],
+  association: [
+    { id: 'raise', text: 'Raise $3,000', test: 'raised', n: 3000 },
+    { id: 'members', text: 'Sign up 50 new members', test: 'members', n: 50 },
+    { id: 'exec', text: 'Meet the executive three times', test: 'exec', n: 3 },
+  ],
+  leader: [
+    { id: 'caucus_voice', text: 'Speak (or submit) in caucus once', test: 'docs', kinds: ['caucus_speech', 'caucus_submission'], n: 1 },
+    { id: 'no_off_line', text: 'Stay on the party line', test: 'off_line_zero', end: true },
+    { id: 'release', text: 'Put out a press release', test: 'docs', kinds: ['press_release', 'statement'], n: 1 },
+  ],
+  caucus: [
+    { id: 'social', text: 'Six hours on the social circuit', test: 'hours', acts: ['social_circuit'], n: 6 },
+    { id: 'committee', text: 'Nine hours of committee work', test: 'hours', acts: ['committee_work'], n: 9, sitting: true },
+  ],
+  constituents: [
+    { id: 'clinics', text: 'Hold two constituency clinics', test: 'hours', acts: ['clinic'], n: 8 },
+    { id: 'events', text: 'Twelve hours on the local events circuit', test: 'hours', acts: ['events_circuit', 'door_knock'], n: 12 },
+    { id: 'local_55', text: 'Local standing at 55 or better', test: 'local_at_least', n: 55, end: true },
+  ],
+  donors: [
+    { id: 'calls', text: 'Ten hours of fundraising calls', test: 'hours', acts: ['fundraising_calls'], n: 10 },
+    { id: 'keep_list', text: 'Keep the donor list from shrinking', test: 'donors_kept', end: true },
+  ],
+};
+
+/** The current objective quarter: weeks 1–17 (prologue and summer), 18–31 (Q4 1979), then calendar quarters (D18). */
+export function objectiveQuarter(week) {
+  if (week <= 17) return { id: '1979-summer', from: 1, to: 17 };
+  if (week <= 31) return { id: '1979Q4', from: 18, to: 31 };
+  const q = quarterOf(week);
+  let from = week, to = week;
+  while (from > 32 && quarterOf(from - 1) === q) from--;
+  while (quarterOf(to + 1) === q) to++;
+  return { id: q, from, to };
+}
+
+/** Issue the quarter's objectives (2–3 per patron, chosen by code so ordinary play can meet them). */
+export function issueObjectives(state, world) {
+  const p = state.player;
+  const Q = objectiveQuarter(state.week);
+  if (p.objectives.some((o) => o.quarter === Q.id)) return [];
+  p.objectiveQuarter = Q.id;
+  const sittingWeeks = countSitting(world, Q.from, Q.to);
+  const rng = rngFor(state, 'objectives', Q.id);
+  const issued = [];
+  for (const [patron, menu] of Object.entries(OBJ)) {
+    const ok = menu.filter((o) => !o.sitting || sittingWeeks >= 3).filter((o) => o.id !== 'confidence_votes' || (state.house?.pendingVotes || []).some((v) => v.week >= Q.from && v.week <= Q.to));
+    const n = Math.min(ok.length, patron === 'caucus' || patron === 'donors' ? 2 : rng.int(2, 3));
+    const items = rng.shuffle(ok).slice(0, n).map((o) => ({ id: `obj_${Q.id}_${patron}_${o.id}`, key: o.id, text: o.text, test: o.test, done: false }));
+    const set = { patron, quarter: Q.id, fromWeek: Q.from, toWeek: Q.to, items, status: 'open', startDonors: Math.round(p.money.donors.count) };
+    p.objectives.push(set);
+    issued.push(set);
+  }
+  return issued;
+}
+function countSitting(world, a, b) {
+  let n = 0;
+  const sits = world.calendar?.sittings || [];
+  for (let w = a; w <= b; w++) { const d = weekStart(w); if (sits.some((s) => s.from <= d && s.to >= d)) n++; }
+  return n;
+}
+function itemDone(state, set, item, atEnd) {
+  const p = state.player;
+  const def = OBJ[set.patron].find((o) => o.id === item.key);
+  const c = (p.objCounters || {})[set.quarter] || { hours: {}, docs: {}, confidenceVotes: {} };
+  switch (def.test) {
+    case 'hours': return def.acts.reduce((s, a) => s + (c.hours[a] || 0), 0) >= def.n;
+    case 'docs': return def.kinds.reduce((s, k) => s + (c.docs[k] || 0), 0) >= def.n;
+    case 'raised': return (c.raised || 0) >= def.n;
+    case 'members': return (c.members || 0) >= def.n;
+    case 'exec': return (c.exec || 0) >= def.n;
+    case 'caucus_all': return atEnd && (c.caucusSkipped || 0) === 0 && (c.caucusAttended || 0) >= 1;
+    case 'casework_lt': return atEnd && p.caseQueue.length < def.n;
+    case 'confidence_all': return atEnd && (c.confidenceVotes?.missed || 0) === 0 && (c.confidenceVotes?.attended || 0) >= 1;
+    case 'off_line_zero': return atEnd && (c.offLine || 0) === 0;
+    case 'local_at_least': return atEnd && p.meters.local >= def.n;
+    case 'donors_kept': return atEnd && p.money.donors.count >= set.startDonors - 1;
+    default: return false;
+  }
+}
+
+/** Update objective progress; close sets at quarter end (Resolve step 12). Returns completed/missed events. */
+export function checkObjectives(state, world) {
+  const p = state.player;
+  const out = [];
+  for (const set of p.objectives.filter((s) => s.status === 'open')) {
+    const atEnd = state.week >= set.toWeek;
+    for (const it of set.items) if (!it.done && itemDone(state, set, it, atEnd)) it.done = true;
+    if (set.items.every((i) => i.done)) {
+      set.status = 'done'; set.doneWeek = state.week;
+      const gain = 8 + rngFor(state, 'obj-gain', set.patron).int(0, 7);
+      moveBar(state, set.patron, gain, `${BAR_LABELS[set.patron]} objectives met`);
+      p.objectiveSetsDone = (p.objectiveSetsDone || 0) + 1;
+      state.log.push({ week: state.week, type: 'objective_set_done', ref: set.patron });
+      out.push({ kind: 'done', patron: set.patron, gain });
+    } else if (atEnd) {
+      set.status = 'missed';
+      const missed = set.items.filter((i) => !i.done).length;
+      moveBar(state, set.patron, -3 * missed, `${BAR_LABELS[set.patron]} objectives missed`);
+      out.push({ kind: 'missed', patron: set.patron, missed });
+    }
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------------------------------------ gates (§6.2)
+export function accomplishmentWeight(p, week) {
+  return (p.accomplishments || []).reduce((s, a) => s + (week - a.week > 156 ? a.weight / 2 : a.weight), 0);
+}
+const majorScandalRecent = (state, weeks) => (state.player.accomplishmentsLog || []).some((x) => x.kind === 'scandal_major' && state.week - x.week < weeks);
+
+/** Gate check for a post: {ok, unmet: [{req, have, need, how}]}. */
+export function gates(state, world, post) {
+  const p = state.player, m = p.meters;
+  const wih = weeksInHouse(state);
+  const acc = accomplishmentWeight(p, state.week);
+  const unmet = [];
+  const need = (cond, req, have, needV, how) => { if (!cond) unmet.push({ req, have, need: needV, how }); };
+  const tier = POSTS[post]?.tier;
+  if (tier == null) return { ok: false, unmet: [{ req: 'unknown post' }] };
+  if (p.menaces.rumour >= 5) unmet.push({ req: 'Rumour below 5', have: p.menaces.rumour, need: '< 5', how: ['wait it out', 'stay clean'] });
+  if (p.outOfCaucus) unmet.push({ req: 'Sit in caucus', have: 'out', need: 'in', how: ['bring Rumour below 5'] });
+  if (tier === 0.5) {
+    need(wih >= 8, 'Weeks in the House', wih, 8, ['time']);
+    need(m.whip >= 0 || (p.objectiveSetsDone || 0) > 0, 'Whip ≥ 0 or a completed objective set', m.whip, '≥ 0', ['whip_duty', 'house_duty_extra', 'objectives']);
+  } else if (post === 'prized_committee') {
+    need(wih >= 8, 'Weeks in the House', wih, 8, ['time']);
+    need(m.whip >= 10, 'Whip ≥ 10', round(m.whip, 1), 10, ['whip_duty', 'house_duty_extra', 'attend caucus']);
+  } else if (post === 'regional_chair') {
+    need(wih >= 26, 'Weeks in the House', wih, 26, ['time']);
+    need(acc >= 1, 'Accomplishment weight', acc, 1, ['finish an arc']);
+  } else if (post === 'parl_secretary' || post === 'critic') {
+    need(wih >= 26, 'Weeks in the House', wih, 26, ['time']);
+    need(acc >= 1, 'Accomplishment weight', acc, 1, ['finish an arc', 'two Triumphs on one file']);
+    need(m.leader.competence >= 40, 'Leader: competence ≥ 40', round(m.leader.competence, 1), 40, ['caucus_submission', 'qp', 'committee_work']);
+    need(m.whip >= 20, 'Whip ≥ 20', round(m.whip, 1), 20, ['whip_duty', 'house_duty_extra']);
+    need(!majorScandalRecent(state, 26), 'No major scandal in 26 weeks', 'surfaced', 'none', ['time']);
+  }
+  return { ok: unmet.length === 0, unmet };
+}
+
+/** The Career screen's "next door": the nearest gate, its 1–3 unmet requirements and what moves them. */
+export function nextDoor(state, world) {
+  const order = ['caucus_committee_secretary', 'prized_committee', 'parl_secretary', 'regional_chair'];
+  const held = new Set(state.player.posts.map((x) => x.post));
+  let best = null;
+  for (const post of order) {
+    if (held.has(post)) continue;
+    const g = gates(state, world, post);
+    if (!best || g.unmet.length < best.unmet.length) best = { post, label: POSTS[post].label, tier: POSTS[post].tier, ...g };
+    if (g.ok) break;
+  }
+  if (best) best.unmet = best.unmet.slice(0, 3);
+  return best;
+}
+
+// ------------------------------------------------------------------------------------------------ selection (§6.3)
+const REGION_NEED = { PC: { Quebec: 95, Atlantic: 55, BC: 45, Ontario: 35, Prairies: 30, North: 60 }, LIB: { Prairies: 95, BC: 90, Quebec: 30, Ontario: 35, Atlantic: 45, North: 60 } };
+
+/** Merit with its named terms (for the debrief's weakest term and the ledger). */
+export function merit(state, world, { file = null } = {}) {
+  const p = state.player, m = p.meters;
+  const region = world.ridingById[p.ridingId]?.region;
+  const fm = file ? p.fileMastery[file] || 0 : Math.max(0, ...Object.values(p.fileMastery || { x: 0 }));
+  const competence = Math.min(50, 0.5 * fm + 10 * accomplishmentWeight(p, state.week));
+  const regionNeed = REGION_NEED[p.party]?.[region] ?? SELECTION.regionNeedDefault;
+  const seniority = Math.min(100, weeksInHouse(state) / 5);
+  const scandal = 15 * (p.liabilities || []).filter((l) => l.surfaced && l.severity === 'major' && state.week - (l.surfacedWeek || 0) < 52).length + 4 * p.menaces.rumour;
+  const envy = 5 * p.posts.filter((x) => (POSTS[x.post]?.tier || 0) > 0 && state.week - x.since < 104).length;
+  const bio = Math.min(15, (p.traits.includes('dynasty') ? 5 : 0) + (p.traits.includes('networker') ? 3 : 0));
+  const objectives = SELECTION.objectiveSetBonus * Math.min(2, p.objectiveSetsDone || 0);
+  const terms = [
+    { id: 'leader', label: 'The leader\'s view', value: 0.30 * leaderScore(m), max: 30 },
+    { id: 'caucus', label: 'Caucus standing', value: 0.20 * m.caucus, max: 20 },
+    { id: 'press', label: 'Press', value: 0.15 * m.press, max: 15 },
+    { id: 'competence', label: 'Competence on the file', value: 0.15 * competence, max: 7.5 },
+    { id: 'region', label: 'Regional need', value: 0.10 * regionNeed, max: 10 },
+    { id: 'seniority', label: 'Seniority', value: 0.10 * seniority, max: 10 },
+    { id: 'objectives', label: 'Patron objectives met', value: objectives, max: 12 },
+    { id: 'bio', label: 'Biography', value: bio, max: 15 },
+    { id: 'scandal', label: 'Scandal drag', value: -scandal, max: 0 },
+    { id: 'envy', label: 'Envy (the tall poppy)', value: -envy, max: 0 },
+  ];
+  return { merit: round(terms.reduce((s, t) => s + t.value, 0), 2), terms };
+}
+
+/**
+ * A tier-0.5 selection round (weeks 19 and 24; D19). The field is the party's backbenchers in the player's region;
+ * about 1 role per 4 backbenchers per session, split over the two rounds. Returns the debrief.
+ */
+export function selectionRound(state, world, { tier = 0.5 } = {}) {
+  const p = state.player;
+  const region = world.ridingById[p.ridingId]?.region;
+  const ministers = new Set((world.ministry || []).map((x) => x.npcId));
+  const officers = new Set(Object.values(world.houseOfficers || {}));
+  const field = Object.keys(state.ridings).map((rid) => state.ridings[rid].mp).filter((id) => id && id !== p.id && partyOf(state, world, id) === p.party
+    && world.ridingById[Object.keys(state.ridings).find((k) => state.ridings[k].mp === id)]?.region === region && !ministers.has(id) && !officers.has(id)
+    && !(state.npcs[id]?.posts || []).some((x) => (POSTS[x]?.tier ?? 0) >= 0.5));
+  const roles = Math.max(1, Math.round((field.length + 1) / HOUSE.rolesPerBackbenchers / 2));
+  const g = gates(state, world, 'caucus_committee_secretary');
+  const rng = rngFor(state, 'selection', tier);
+  const scored = field.map((id) => {
+    const d = state.npcs[id] || {};
+    const base = d.merit ?? round(rngFrom(state.seed, 'npc-merit', id).normal(SELECTION.rivalMean, SELECTION.rivalSd), 1);
+    return { id, score: base + rng.range(-SELECTION.poolNoise, SELECTION.poolNoise) };
+  });
+  const M = merit(state, world);
+  const mine = { id: p.id, score: M.merit + rng.range(-SELECTION.poolNoise, SELECTION.poolNoise) };
+  if (g.ok) scored.push(mine);
+  scored.sort((a, b) => b.score - a.score);
+  const winners = scored.slice(0, roles);
+  for (const w of winners) if (w.id !== p.id) { const d = state.npcs[w.id] ||= {}; (d.posts ||= []).push('caucus_committee_secretary'); }
+  const rank = g.ok ? scored.findIndex((s) => s.id === p.id) + 1 : null;
+  const won = !!winners.find((w) => w.id === p.id);
+  let post = null;
+  if (won) {
+    post = rng.pick(['caucus_committee_secretary', 'special_committee_seat', 'deputy_regional_chair', 'bill_lead']);
+    p.posts.push({ post, detail: POSTS[post].label, since: state.week, tier: 0.5 });
+    state.log.push({ week: state.week, type: 'post_won', ref: post, tier: 0.5 });
+  }
+  const winnerScore = winners[winners.length - 1]?.score ?? 0;
+  const gap = g.ok ? winnerScore - mine.score : null;
+  const weakest = [...M.terms].filter((t) => t.max > 0).sort((a, b) => a.value / a.max - b.value / b.max)[0];
+  const debrief = {
+    week: state.week, tier, roles, fieldSize: scored.length, rank, won, post,
+    gap: gap == null ? null : gap <= 0 ? 'won' : gap < 5 ? 'close' : gap < 12 ? 'clear' : 'distant',
+    weakest: weakest ? weakest.label : null, gated: !g.ok, unmet: g.unmet,
+    line: !g.ok ? `You were not on the slate: ${g.unmet.map((u) => u.req).join('; ')}.`
+      : won ? `You got it: ${POSTS[post].label}. ${rank === 1 ? 'Top of the slate.' : `${ordinal(rank)} of ${scored.length}.`}`
+        : `${ordinal(rank)} of ${scored.length}; ${gap < 5 ? 'close' : gap < 12 ? 'a clear gap' : 'a distant'} ${gap < 5 ? '' : 'gap '}behind the last pick. The whip's office says: "${WEAK_LINES[weakest?.id] || 'not yet'}".`,
+  };
+  p.debriefs.push(debrief);
+  p.slate = scored.slice(0, 7).map((s) => ({ id: s.id, rankOnly: true }));
+  return debrief;
+}
+const WEAK_LINES = { leader: "the leader's office wants to see more of you", caucus: 'colleagues do not know you yet', press: 'the Gallery has not noticed you', competence: 'not ready on the file', region: 'the region is already well served', seniority: 'wait your turn', objectives: 'meet your objectives first', bio: 'nobody knows your story' };
+const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || 'th'}`;
+
+/** Week-20 committee assignment (Striking Committee list): the player's best file. */
+export function assignCommittee(state, world) {
+  const p = state.player;
+  if (p.house.committee) return null;
+  const COMMITTEES = { transport: 'Transport and Communications', finance: 'Finance, Trade and Economic Affairs', agriculture: 'Agriculture', fisheries: 'Fisheries and Forestry', health: 'Health, Welfare and Social Affairs', defence: 'External Affairs and National Defence', external: 'External Affairs and National Defence', energy: 'National Resources and Public Works', justice: 'Justice and Legal Affairs', labour: 'Labour, Manpower and Immigration', indian_affairs: 'Indian Affairs and Northern Development', regional_development: 'Regional Development', communications: 'Broadcasting, Films and Assistance to the Arts', environment: 'Fisheries and Forestry', urban_affairs: 'Miscellaneous Estimates', constitution: 'Justice and Legal Affairs' };
+  const file = Object.entries(p.fileMastery).sort((a, b) => b[1] - a[1])[0]?.[0] || 'transport';
+  p.house.committee = COMMITTEES[file] || 'Miscellaneous Estimates';
+  p.house.committeeFile = file;
+  p.posts.push({ post: 'committee_member', detail: p.house.committee, since: state.week, tier: 0 });
+  state.log.push({ week: state.week, type: 'committee', ref: p.house.committee });
+  return p.house.committee;
+}

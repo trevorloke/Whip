@@ -84,3 +84,5 @@ export const SELECTION = F({ poolNoise: 8, rivalMean: 33, rivalSd: 7, objectiveS
 export const OBJECTIVES = F({ perPatron: 3 });
 export const NMR = F({ holdMult: 0.5, missedForPenalty: 4, localPenalty: -2 });
 export const STRESS = F({ netPositiveRelief: -5 });
+export const WEEKLY = F({ caucusWhip: 0.5, dutyWhip: 0.5, caucusCaucus: 0.3 });   // attending national caucus / full House duty (design values)
+export const SOCIAL = F({ regardPerHour: 1, people: 3 });                              // social circuit: regard spread over caucus colleagues (design value)

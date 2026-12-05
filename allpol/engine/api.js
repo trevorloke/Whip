@@ -1,0 +1,271 @@
+// The engine API the client uses (ARCH §8.1). A Game wraps one state, the world and a GM adapter; every method is a
+// player action from §6.2, and views come from views.js. The engine reads no clock: autosave timestamps come from an
+// injected `now()` (the CLIENT passes one; sims and tests leave it null).
+import { loadWorld } from './data.js';
+import { catalog, bpPreview, finalize, applyArchetype } from './creation.js';
+import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument } from './turn.js';
+import { createGM } from './gm.js';
+import { buildPayload, payloadHash } from './gmreq.js';
+import { validatePlan, presetPlan, expected } from './activities.js';
+import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './writing.js';
+import { openThread as openT, prepareExchange, applyReply, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
+import { playCard as play, discardCard as discard } from './deck.js';
+import { openArc } from './events.js';
+import { respondStorylet as storylet } from './menaces.js';
+import { heckle } from './house.js';
+import { checkMilestones } from './milestones.js';
+import { queueRegard } from './npc.js';
+import { whoOf, MOOD_EXPRESSION } from './who.js';
+import { view as makeView, docResultView, wrapView, milestoneView } from './views.js';
+import { checkInvariants } from './state.js';
+import { defaultStore, saveGame, loadSlot, listSaves as listSlots, exportFile, importFile, restore, prefs } from './save.js';
+import { LIMITS } from './gm-schemas.js';
+import { ACTIVITIES } from './rules/activities.js';
+import { wordCount } from './util.js';
+
+export { loadWorld, bpPreview, applyArchetype };
+export const creationCatalog = (world) => catalog(world);
+
+/**
+ * Start a new game from creation choices. opts: {seed, gmMode, gm, store, now, settings}.
+ * @returns {Promise<Game>}
+ */
+export async function newGame(world, choices, opts = {}) {
+  const state = finalize(world, choices, opts.seed ?? 1, { settings: opts.settings });
+  state.settings.gmMode = opts.gmMode || state.settings.gmMode;
+  startGame(state, world);
+  const g = new Game(world, state, opts);
+  return g;
+}
+/** Load a game from a slot id (string) or a save object/state. */
+export async function loadGame(world, slotOrSave, opts = {}) {
+  const store = opts.store || defaultStore();
+  const state = typeof slotOrSave === 'string' ? await loadSlot(store, slotOrSave) : restore(slotOrSave);
+  if (!state) throw new Error('No such save.');
+  return new Game(world, state, { ...opts, store });
+}
+export async function listSaves(store = defaultStore()) { return listSlots(store); }
+export async function importSave(world, file, opts = {}) { const state = await importFile(file); return new Game(world, state, opts); }
+
+const VOTES = new Set(['yea', 'nay', 'abstain', 'absent']);
+
+export class Game {
+  constructor(world, state, { gm = null, gmMode = null, store = null, now = null, fetchImpl, baseUrl, mockOptions } = {}) {
+    this.world = world;
+    this.state = state;
+    this.gm = gm || createGM({ mode: gmMode || state.settings.gmMode || 'auto', world, fetchImpl, baseUrl, mockOptions });
+    this.store = store || defaultStore();
+    this.now = now;
+    this.listeners = {};
+    this.lastFF = null;
+  }
+  // -------------------------------------------------------------------------------------------- events
+  on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
+  emit(evt, data) { for (const f of this.listeners[evt] || []) { try { f(data); } catch { /* a listener never breaks the game */ } } }
+  changed() { this.emit('change'); }
+  view(name, opts = {}) { return makeView(this.state, this.world, name, { gm: this.gm, canFF: this.state.phase === 'wrap' && canFastForward(this.state, this.world), lastFF: this.lastFF, ...opts }); }
+  invariants() { return checkInvariants(this.state, this.world); }
+  get week() { return this.state.week; }
+  get phase() { return this.state.phase; }
+  requireOpen() { if (this.state.phase !== 'open') throw new Error(`Not during the ${this.state.phase} phase.`); }
+
+  // -------------------------------------------------------------------------------------------- plan
+  setPlan(allocs) {
+    this.requireOpen();
+    const plan = (allocs || []).filter((a) => a && a.hours > 0).map((a) => ({ activityId: a.activityId, hours: +a.hours }));
+    const v = validatePlan(this.state, this.world, plan);
+    if (v.ok) this.state.player.hours.plan = plan;
+    this.changed();
+    return { ok: v.ok, errors: v.errors || [], budget: this.state.player.hours.budget, fixed: this.state.player.hours.fixed, free: v.free, expected: plan.map((a) => ({ activityId: a.activityId, expected: safe(() => expected(this.state, this.world, a), []) })) };
+  }
+  applyPreset(id) { this.requireOpen(); const plan = presetPlan(this.state, this.world, id); this.state.player.hours.lastPreset = id; return this.setPlan(plan); }
+  setStanding(allocs, watch = null) {
+    this.state.player.hours.standing = (allocs || []).map((a) => ({ activityId: a.activityId, hours: +a.hours }));
+    if (watch) this.state.player.hours.watch = watch;
+    this.changed();
+    return { ok: true };
+  }
+  skipBlock(id, skip = true) { const s = new Set(this.state.player.skipBlocks || []); if (skip) s.add(id); else s.delete(id); this.state.player.skipBlocks = [...s]; this.changed(); }
+
+  // -------------------------------------------------------------------------------------------- write
+  newDocument(kind, { target = null, issue = null, activityId = null } = {}) {
+    this.requireOpen();
+    const id = mkDoc(this.state, this.world, kind, { target, issue, activityId: activityId || Object.keys(ACTIVITIES).find((k) => ACTIVITIES[k].writes === kind) || null });
+    this.changed();
+    return id;
+  }
+  preRead(docId, text) { const d = this.doc(docId); return aidePreRead(this.state, this.world, d, text); }
+  doc(docId) { const d = this.state.player.docs[docId]; if (!d) throw new Error('No such document.'); return d; }
+  /**
+   * Submit for judgement now (§2.2 "judged as they are submitted"); effects apply at Resolve.
+   * input: {text, title, lang, supplementary?}. QP runs two calls when a supplementary is given.
+   * @returns {Promise<DocResult>}
+   */
+  async submitDocument(docId, { text, title = '', lang = 'en', supplementary = null } = {}, { onDelta = null } = {}) {
+    this.requireOpen();
+    const s = this.state, w = this.world, d = this.doc(docId);
+    if (['judged', 'applied', 'aide'].includes(d.status)) return docResultView(s, w, d);
+    const clean = String(text || '').trim();
+    const maxChars = d.kind === 'qp_question' ? LIMITS.submission?.qpMaxChars || 1500 : LIMITS.submission?.maxChars || 8000;
+    if (!clean || wordCount(clean) < 3) return { docId, error: 'Write something first.', band: null };
+    Object.assign(d, { text: clean.slice(0, maxChars), title: String(title).slice(0, 120), lang });
+    aidePreRead(s, w, d, d.text);
+    let first, second = null;
+    if (d.kind === 'qp_question') {
+      const q = s.house.qpRoster[s.week] || {};
+      first = await this.gm.call('qp_exchange', buildPayload(s, w, 'qp_exchange', { doc: d, stage: 'question', ministerId: q.ministerId }), { onDelta });
+      if (first?.ok && supplementary) {
+        const prev = { question: d.text, minister_reply: first.result.minister_reply };
+        second = await this.gm.call('qp_exchange', buildPayload(s, w, 'qp_exchange', { doc: d, text: supplementary, stage: 'supplementary', previous: prev, ministerId: q.ministerId }), { onDelta });
+      }
+    } else first = await this.gm.call('judge', buildPayload(s, w, 'judge', { doc: d }), { onDelta });
+    if (!first?.ok) {
+      // offline and not desk-capable: the aide's read at 0.5× (never a Flop)
+      d.result = scoreJudgement(s, w, d, { scores: {}, flags: [] }, { desk: true });
+      d.status = 'judged';
+    } else {
+      const desk = !!first.desk;
+      judgeDocument(s, w, d, first.result, { desk, qpSecond: second?.ok ? second.result : null });
+      if (d.kind === 'qp_question') {
+        const r2 = second?.ok ? second.result : first.result;
+        d.qp = { ministerId: first.result.minister_npc_id, minister_reply: first.result.minister_reply, edge: r2.exchange_edge, speaker_intervention: r2.speaker_intervention, clip_worthy: !!r2.clip_worthy, risk: r2.risk };
+        d.heckle = heckle(r2, { mood: s.week >= 26 ? 'rowdy' : 'lively' });
+        if (r2.speaker_intervention && r2.speaker_intervention !== 'none') s.stats.speakerInterventions++;
+        if (r2.clip_worthy) s.stats.clips++;
+      }
+      const hash = payloadHash(d.kind, s.week, d.text);
+      if (hash) s.aiResults[hash] = { kind: d.kind, week: s.week, docId, band: d.result.band, score: d.result.score, source: first.source, desk };
+    }
+    const ms = checkMilestones(s, w, 'doc');
+    for (const m of ms) this.emit('milestone', m);
+    this.autosave();
+    this.changed();
+    return docResultView(s, w, d, { milestones: ms });
+  }
+  /** "Give to my LA": an aide draft at 0.5× with no AI call. */
+  delegateToAide(docId) {
+    this.requireOpen();
+    const d = this.doc(docId);
+    d.status = 'aide'; d.aide = true;
+    d.result = { Q: 0.5, score: null, band: 'desk', mult: 0.5, desk: true, flags: [] };
+    this.changed();
+    return docResultView(this.state, this.world, d);
+  }
+  /** "Hold for GM": keep the draft; it is judged when the GM is back (or lapses at the week's end). */
+  holdDocument(docId) { const d = this.doc(docId); d.status = 'held'; this.gm.hold?.({ docId, week: this.state.week }); this.changed(); return { ok: true }; }
+
+  // -------------------------------------------------------------------------------------------- talk
+  openThread({ npcId, channel = 'phone', topic = '' }) {
+    this.requireOpen();
+    const r = openT(this.state, this.world, { npcId, channel, topic });
+    if (r.threadId) this.state.stats.threadsOpened++;
+    this.changed();
+    return r;
+  }
+  /** @returns {Promise<ExchangeResult>} */
+  async sendMessage(threadId, text, { onDelta = null } = {}) {
+    this.requireOpen();
+    const s = this.state, w = this.world;
+    const prep = prepareExchange(s, w, threadId, text);
+    if (!prep.ok) return { threadId, error: prep.error, allowance: { used: s.allowance.used, cap: s.allowance.cap } };
+    const t = s.threads[threadId];
+    const payload = buildPayload(s, w, 'npc_turn', { thread: t, text: prep.text, menus: prep.menus, exchangeNo: prep.exchangeNo, cap: prep.cap });
+    const res = await this.gm.call('npc_turn', payload, { onDelta });
+    const reply = res?.ok ? res.result : { reply: 'Let me get back to you on that.', mood: 'neutral', intent: 'no_change' };
+    const out = applyReply(s, w, threadId, prep.text, reply, { exchangeNo: prep.exchangeNo, hours: prep.hours, desk: !!res?.desk || !res?.ok });
+    const ms = checkMilestones(s, w, 'any');
+    for (const m of ms) this.emit('milestone', m);
+    this.changed();
+    return { ...out, speaker: whoOf(s, w, out.speakerId, { withRegard: true, mood: out.mood, expression: MOOD_EXPRESSION[out.mood] || 'neutral' }), expression: MOOD_EXPRESSION[out.mood] || 'neutral' };
+  }
+  proposeMenu(threadId, menuId) { this.requireOpen(); const r = propose(this.state, this.world, threadId, menuId); this.changed(); return r; }
+  closeThread(threadId) { const r = closeT(this.state, this.world, threadId); this.changed(); return r; }
+  pinThread(threadId) { const t = this.state.threads[threadId]; if (t) t.pinned = !t.pinned; this.changed(); return { ok: !!t, pinned: !!t?.pinned }; }
+  openScrum({ topic = '' } = {}) {
+    this.requireOpen();
+    const r = scrumOpen(this.state, this.world, { topic });
+    if (r.threadId) { this.state.stats.threadsOpened++; r.reporters = (r.reporters || []).map((id) => whoOf(this.state, this.world, id)); }
+    this.changed();
+    return r;
+  }
+
+  // -------------------------------------------------------------------------------------------- in-tray
+  answerSlip(slipId, optionId) {
+    const s = this.state;
+    const slip = s.inbox.slips.find((x) => x.id === slipId);
+    if (!slip || slip.answered) return { ok: false, error: 'That slip is gone.' };
+    slip.answered = optionId; slip.answeredWeek = s.week;
+    let threadId = null;
+    if (optionId === 'R-call' && slip.from) { const r = this.openThread({ npcId: slip.from, channel: 'phone', topic: slip.subject || '' }); threadId = r.threadId || null; }
+    else if (optionId === 'R-ignore' && slip.from) queueRegard(s, slip.from, -1, 'did not return the call', { source: 'code' });
+    s.log.push({ week: s.week, type: 'slip', ref: slipId, choice: optionId });
+    this.changed();
+    return { ok: true, threadId };
+  }
+  playCard(cardId, choiceId) { this.requireOpen(); const r = play(this.state, this.world, cardId, choiceId); this.changed(); return r; }
+  discardCard(cardId) { const r = discard(this.state, cardId); this.changed(); return { ok: r }; }
+  startArc(templateId, opts = {}) { this.requireOpen(); const r = openArc(this.state, this.world, templateId, opts); this.changed(); return r; }
+  respondStorylet(id, choiceId) { const r = storylet(this.state, this.world, id, choiceId); this.changed(); return r; }
+  setVote(voteId, choice) {
+    if (!VOTES.has(choice)) return { ok: false, error: 'Unknown vote.' };
+    const v = this.state.house.pendingVotes.find((x) => x.id === voteId);
+    if (!v) return { ok: false, error: 'No such vote pending.' };
+    v.playerVote = choice;
+    this.changed();
+    return { ok: true, vote: choice, line: v.line || null, offLine: !!v.line && choice !== v.line };
+  }
+  pinPage(week, outletId) {
+    const sb = this.state.press.scrapbook;
+    if (!sb.some((x) => x.week === week && x.outletId === outletId)) sb.push({ week, outletId });
+    this.changed();
+    return { ok: true };
+  }
+
+  // -------------------------------------------------------------------------------------------- the week
+  /** Commit and resolve the week. @returns {Promise<WrapView>} */
+  async endWeek({ onProgress = null, hold = false } = {}) {
+    this.requireOpen();
+    const r = await resolveWeek(this.state, this.world, this.gm, { hold, onProgress });
+    this.state = r.state;
+    for (const m of r.wrap.milestones || []) this.emit('milestone', m);
+    for (const x of r.wrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
+    await this.autosave();
+    this.changed();
+    return wrapView(this.state, this.world, this.state.week);
+  }
+  holdWeek(opts = {}) { return this.endWeek({ ...opts, hold: true }); }
+  /** After reading the wrap: open the next week. */
+  nextWeek() {
+    if (this.state.phase !== 'wrap') throw new Error('Finish this week first.');
+    if (this.state.ending) return this.view('ending');
+    beginWeek(this.state, this.world);
+    this.changed();
+    return this.view('desk');
+  }
+  /** From a wrap, fast-forward a recess batch. @returns {Promise<{weeks, stopReason, wrap}>} */
+  async fastForward({ onProgress = null, maxWeeks = 4 } = {}) {
+    if (this.state.phase !== 'wrap') throw new Error('Fast-forward starts from a wrap.');
+    const r = await ffBatch(this.state, this.world, this.gm, { maxWeeks, onProgress });
+    this.state = r.state;
+    this.lastFF = { weeks: r.weeks, stopReason: r.stopReason };
+    await this.autosave();
+    this.changed();
+    return { weeks: r.weeks, stopReason: r.stopReason, wrap: r.weeks.length ? wrapView(this.state, this.world, this.state.week) : null };
+  }
+
+  // -------------------------------------------------------------------------------------------- housekeeping
+  async save(slot = 'auto') { return saveGame(this.store, this.state, { slot, savedAt: this.now ? this.now() : null }); }
+  async autosave() { if (this.noAutosave) return null; try { return await this.save('auto'); } catch { return null; } }
+  async exportFile() { return exportFile(this.state, { savedAt: this.now ? this.now() : null }); }
+  setGmMode(m) { this.gm.setMode?.(m); this.state.settings.gmMode = m; prefs.set('gmMode', m); this.changed(); }
+  gmStatus() { return this.gm.status ? this.gm.status() : { mode: 'desk', online: false }; }
+  settings(patch = {}) {
+    const s = this.state.settings;
+    for (const [k, v] of Object.entries(patch || {})) s[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...(s[k] || {}), ...v } : v;
+    this.changed();
+    return { ...s };
+  }
+  setLook(look) { this.state.player.look = look && typeof look === 'object' ? { ...look } : null; this.changed(); return { ok: true }; }
+  milestones() { return this.state.milestones.map((m) => milestoneView(this.world, m)).filter(Boolean); }
+}
+function safe(f, d) { try { return f(); } catch { return d; } }

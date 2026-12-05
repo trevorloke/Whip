@@ -1,0 +1,177 @@
+// The seat model (DESIGN §9.3; ARCH §3 seats.js, D15) on all 282 ridings: the real 1979 riding shares as the base,
+// uniform-plus-proportional swing by region (or province), incumbency, the player's Local and Rumour, noise, first past
+// the post. By-elections run the same model on one riding with the national mood × 1.5 against the government.
+import { rngFor, rngFrom } from './rng.js';
+import { transformShares, partyOf, partyIds, recountSeats, regionOfProv } from './parties.js';
+import { regionalOpinion } from './polls.js';
+import { generateNpc, dyn } from './npc.js';
+import { normalize, round, clamp, argmax } from './util.js';
+
+export const SEAT_MODEL = Object.freeze({ rel: 0.5, abs: 0.5, incumbencyPts: 2, playerLocalDiv: 8, playerLocalCap: 6, rumourPts: -0.5, noiseSd: 2.2, byElectionSwingMult: 1.5, majority: 142, byElectionHelpPerHour: 0.08, byElectionHelpCap: 2 });
+
+/** A riding's base shares (fractions) after the party-system transforms. */
+export function baseShares(state, world, ridingId) {
+  const r = world.ridingById[ridingId];
+  return state ? transformShares(state, r.baseShares, r.region) : { ...r.baseShares };
+}
+
+/** Swing of one unit: target and base are fractions per party. Returns {rel, abs} per party. */
+export function swingOf(target, base) {
+  const out = {};
+  for (const k of new Set([...Object.keys(target), ...Object.keys(base)])) {
+    const t = target[k] || 0, b = base[k] || 0;
+    out[k] = { rel: b > 0.005 ? t / b - 1 : 0, abs: t - b };
+  }
+  return out;
+}
+
+/**
+ * Project one riding. `swing` maps party → {rel, abs} for the riding's unit. Options: noise (bool), rng, extra
+ * points by party (events, campaign), playerLocal, incumbentParty.
+ * @returns {{shares: Record<string, number>, winner: string, margin: number}}
+ */
+export function projectRiding(state, world, ridingId, swing, { noise = true, rng = null, extraPts = {}, base = null } = {}) {
+  const r = world.ridingById[ridingId];
+  const b = base || baseShares(state, world, ridingId);
+  const s = {};
+  for (const k of Object.keys({ ...b, ...swing })) {
+    const sw = swing[k] || { rel: 0, abs: 0 };
+    s[k] = (b[k] || 0) * (1 + SEAT_MODEL.rel * sw.rel) + SEAT_MODEL.abs * sw.abs;
+  }
+  const pts = { ...extraPts };
+  if (state) {
+    const mp = state.ridings[ridingId]?.mp;
+    const mpParty = mp ? partyOf(state, world, mp) : null;
+    if (mp && mp === state.player?.id) {
+      pts[mpParty] = (pts[mpParty] || 0) + clamp((state.player.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + SEAT_MODEL.rumourPts * state.player.menaces.rumour;
+    } else if (mp && mpParty && mpParty !== r.winner1979) {
+      pts[mpParty] = (pts[mpParty] || 0) + SEAT_MODEL.incumbencyPts;           // a new incumbent (by-election, crossing)
+    } else if (!mp && r.personalVote) {
+      pts[r.personalVote.party] = (pts[r.personalVote.party] || 0) - r.personalVote.pts; // the personal vote leaves with the member
+    }
+  }
+  for (const [k, v] of Object.entries(pts)) s[k] = (s[k] || 0) + v / 100;
+  if (noise && rng) for (const k of Object.keys(s)) if (s[k] > 0.005) s[k] += rng.normal(0, SEAT_MODEL.noiseSd) / 100;
+  for (const k of Object.keys(s)) s[k] = Math.max(0, s[k]);
+  const shares = normalize(s);
+  const sorted = Object.entries(shares).sort((a, b2) => b2[1] - a[1]);
+  return { shares, winner: sorted[0][0], margin: round((sorted[0][1] - (sorted[1]?.[1] || 0)) * 100, 2) };
+}
+
+/**
+ * Project all ridings. `targets` maps unit → party → fraction (unit = region or province per `unit`).
+ * `baseUnits` maps unit → 1979 fractions (defaults: the world's regional or provincial 1979 vote).
+ */
+export function projectAll(state, world, targets, { unit = 'region', noise = true, seedKey = 'project', baseUnits = null, extraPts = null } = {}) {
+  const bu = baseUnits || (unit === 'prov' ? world.provVote1979 : world.regionVote1979);
+  const seats = {};
+  const byRiding = {};
+  const swings = {};
+  for (const [u, t] of Object.entries(targets)) swings[u] = swingOf(t, state ? transformShares(state, bu[u] || {}, unit === 'prov' ? regionOfProv(u) : u) : bu[u] || {});
+  for (const r of world.ridings) {
+    const u = unit === 'prov' ? r.prov : r.region;
+    const rng = noise ? (state ? rngFor(state, seedKey, r.id) : rngFrom(1, seedKey, r.id)) : null;
+    const res = projectRiding(state, world, r.id, swings[u] || {}, { noise, rng, extraPts: extraPts?.[r.id] || {} });
+    byRiding[r.id] = res;
+    seats[res.winner] = (seats[res.winner] || 0) + 1;
+  }
+  return { seats, byRiding };
+}
+
+/** The 1980 replay harness (§9.3 calibration): real 1980 provincial swings on the 1979 base. */
+export function replay1980(world, { noise = false, seed = 1, unit = 'prov' } = {}) {
+  const targets = unit === 'prov' ? world.provVote1980 : world.regionVote1980;
+  const bu = unit === 'prov' ? world.provVote1979 : world.regionVote1979;
+  const seats = {};
+  const byRiding = {};
+  for (const r of world.ridings) {
+    const u = unit === 'prov' ? r.prov : r.region;
+    const sw = swingOf(targets[u] || {}, bu[u] || {});
+    const rng = noise ? rngFrom(seed, 'replay1980', r.id) : null;
+    const res = projectRiding(null, world, r.id, sw, { noise, rng });
+    byRiding[r.id] = res;
+    seats[res.winner] = (seats[res.winner] || 0) + 1;
+  }
+  const hits = world.ridings.filter((r) => r.winner1980 && byRiding[r.id].winner === r.winner1980).length;
+  return { seats, byRiding, hits };
+}
+
+/** The current regional targets from true opinion (fractions), for elections and the Pulse projection. */
+export function regionalTargets(state, world) {
+  const out = {};
+  for (const reg of Object.keys(world.regionVote1979 || {})) out[reg] = normalize(regionalOpinion(state, world, reg));
+  return out;
+}
+
+/** A projection of the House now (no noise), for the Pulse. */
+export function projectNow(state, world) {
+  return projectAll(state, world, regionalTargets(state, world), { noise: false }).seats;
+}
+
+// ------------------------------------------------------------------------------------------------ by-elections
+/**
+ * Hold a by-election in one riding: the national movement since 1979 × 1.5 against the government, applied in the
+ * riding's region; the personal vote of a departed member is removed; player help adds a few points to their party.
+ * Sets the new MP (a generated stand-in candidate when the winner is not the player) and recounts seats.
+ */
+export function byElection(state, world, ridingId, { playerHours = 0, candidates = {} } = {}) {
+  const r = world.ridingById[ridingId];
+  const govt = state.government?.party || 'PC';
+  const nat79 = world.vote1979 || {};
+  const op = state.polls.opinion;
+  const reg = regionalOpinion(state, world, r.region);
+  const base = transformShares(state, world.regionVote1979[r.region] || {}, r.region);
+  const target = {};
+  for (const k of Object.keys(reg)) {
+    const natMove = (op[k] || 0) / 100 - (nat79[k] || 0);
+    const mult = k === govt && natMove < 0 ? SEAT_MODEL.byElectionSwingMult : natMove < 0 ? 1 : k !== govt ? SEAT_MODEL.byElectionSwingMult : 1;
+    target[k] = Math.max(0, (base[k] || 0) + natMove * mult);
+  }
+  const help = Math.min(SEAT_MODEL.byElectionHelpCap, playerHours * SEAT_MODEL.byElectionHelpPerHour);
+  const extra = { [state.player.party]: help };
+  const res = projectRiding(state, world, ridingId, swingOf(normalize(target), base), { noise: true, rng: rngFor(state, 'byelection', ridingId), extraPts: extra });
+  let mp = candidates[res.winner] || null;
+  if (!mp) mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: res.winner, tier: 'B', standIn: true, extra: { ridingId } });
+  state.ridings[ridingId].mp = mp;
+  dyn(state, mp).status = 'active';
+  recountSeats(state, world);
+  state.log.push({ week: state.week, type: 'byelection', ref: ridingId, winner: res.winner, mp });
+  return { ...res, mp, help: round(help, 2) };
+}
+
+// ------------------------------------------------------------------------------------------------ general election
+/**
+ * An instant general election (the M0 continuation; M1b plays the campaign). Winners keep a sitting member of
+ * the same party, else a generated stand-in; the player's riding is decided by the model with their Local.
+ * Returns {seats, playerWon, government}.
+ */
+export function generalElection(state, world, { seedKey = 'general', targets = null } = {}) {
+  const t = targets || regionalTargets(state, world);
+  const { seats, byRiding } = projectAll(state, world, t, { noise: true, seedKey });
+  const p = state.player;
+  let playerWon = true;
+  for (const r of world.ridings) {
+    const res = byRiding[r.id];
+    const cur = state.ridings[r.id].mp;
+    const curParty = cur ? partyOf(state, world, cur) : null;
+    if (cur === p.id) { if (res.winner !== p.party) { playerWon = false; state.ridings[r.id].mp = null; } continue; }
+    if (cur && curParty === res.winner) continue;
+    if (cur && state.npcs[cur]) state.npcs[cur].status = 'defeated';
+    state.ridings[r.id].mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: res.winner, tier: 'C', standIn: true, extra: { ridingId: r.id } });
+  }
+  if (!playerWon) {
+    const r = world.ridingById[p.ridingId];
+    const w = byRiding[p.ridingId].winner;
+    state.ridings[p.ridingId].mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: w, tier: 'B', standIn: true, extra: { ridingId: r.id } });
+  }
+  recountSeats(state, world);
+  const largest = argmax(seats);
+  const prevGov = state.government?.party;
+  const majority = (seats[largest] || 0) >= SEAT_MODEL.majority;
+  state.government = { ...state.government, party: largest, minority: !majority, since: state.date, confidenceLost: false, pm: largest === prevGov ? state.government?.pm : null };
+  state.log.push({ week: state.week, type: 'general_election', seats, playerWon, government: largest, majority });
+  return { seats, playerWon, government: largest, majority, playerShare: byRiding[p.ridingId].shares[p.party], playerMargin: byRiding[p.ridingId].margin };
+}
+
+/** Seat totals by party (current House). */
+export const seatTotals = (state) => Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats || 0]));
