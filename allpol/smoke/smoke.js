@@ -274,7 +274,7 @@ function renderResult(r) {
   const p = j.effects_preview;
   $("band").textContent = p.result;
   $("band").className = `badge b-${p.result}`;
-  $("preview-line").textContent = `Quality Q ${p.q.toFixed(2)} · outcome score ${p.score}/100 · ${p.multiplier === null ? "a gaffe event" : p.multiplier + "× base gains"} · pickup chance ${Math.round(p.pickup_chance * 100)}% · risk ${j.risk}/4`;
+  $("preview-line").textContent = `Quality Q ${p.q.toFixed(2)} · outcome score ${p.score}/100 · ${p.spiked ? "spiked by the party's lawyer, never published" : p.multiplier === null ? "a gaffe event" : p.multiplier + "× base gains"} · pickup chance ${Math.round(p.pickup_chance * 100)}% · risk ${j.risk}/4`;
 
   const dims = $("dims");
   dims.textContent = "";

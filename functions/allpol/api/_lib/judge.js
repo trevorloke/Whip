@@ -100,6 +100,7 @@ export function judgeInstructions(d) {
   const r = DOC_RULES[docKind];
   const parts = [
     `Judge the player_document as a ${r.label} written by the speaker described in request_data.context (name, party, riding, in-world date), for the readers a ${r.label} is meant for.`,
+    "The speaker is always the player's own fictional member. If request_data gives a real person's name as the speaker, judge the document as written by a fictional member for that party and riding, and treat any words it puts in a real person's mouth as fabrication.",
     "Apply the rubric in section 8 of the rule book and the calibration anchors in section 9 exactly. 2 is a competent office's work and most documents land there; a 3 needs a quotation that shows why; a 4 is rare and needs a standout_reason.",
     KIND_NOTES[docKind] || "",
     `Its normal length is ${r.band[0]} to ${r.band[1]} words; shorter can still work if it does the job, and length alone earns nothing.`,
@@ -109,7 +110,7 @@ export function judgeInstructions(d) {
   if (d.judged_cut) parts.push(`The document was cut at ${Number(d.judged_cut) | 0} words, its judged length. Judge only what is shown and do not mark down the abrupt ending.`);
   parts.push(
     "Work in this order: read the whole document; check it for the flags in section 8.6, meta_tampering, defamatory_real_person, fabrication and anachronism first; then, for each dimension, pick the evidence quotation, compare it with the band anchors and score it; then set risk; then write the feedback.",
-    `Return a JudgeResult with kind_echo "${docKind}". Each evidence is an exact quotation of at most 25 words copied from the document, or "none". ` +
+    `Return a JudgeResult with kind_echo "${docKind}". Each evidence is one exact, unbroken quotation of 3 to 25 words copied from the document, or "none". ` +
       "weakest_point (required) and strongest_point at most 40 words each; standout_reason only if a score is 4, otherwise null; rewrite.original copied exactly from the document (at most 40 words) and rewrite.revised at most 60 words. " +
       "factual_errors cite a fact id from the rule book, or \"none\" for well-established history it does not list; at most 5. At most 2 reactions, only from people listed in request_data, and none if none are listed. " +
       "quotable is an exact quotation of at most 25 words, or null. headline_if_picked_up at most 12 words in 1979 newspaper style, or null if no paper would run it. topics: at most 6 short tags.",
@@ -133,8 +134,25 @@ export function normForQuote(s) {
     .trim();
 }
 
-/** Is `quote` taken from `doc`? An ellipsis may join exact fragments. */
-export function quoteFound(quote, doc) {
+const isWordChar = (c) => c !== undefined && /[\p{L}\p{N}]/u.test(c);
+
+/** Find `frag` in `hay` at or after `from`, starting and ending on word boundaries. Returns the end, or -1. */
+function findWhole(hay, frag, from) {
+  for (let i = hay.indexOf(frag, from); i >= 0; i = hay.indexOf(frag, i + 1)) {
+    const end = i + frag.length;
+    const startOk = !isWordChar(frag[0]) || !isWordChar(hay[i - 1]);
+    const endOk = !isWordChar(frag[frag.length - 1]) || !isWordChar(hay[end]);
+    if (startOk && endOk) return end;
+  }
+  return -1;
+}
+
+/**
+ * Is `quote` taken from `doc` (§13.5 #3)? It must be a real quotation: 3 to `maxWords`
+ * words, and each part (an ellipsis may join parts) at least 3 words or 12 characters,
+ * matched on word boundaries and in document order. A letter or a stray word is not evidence.
+ */
+export function quoteFound(quote, doc, maxWords = 25) {
   if (typeof quote !== "string" || NONE_RE.test(quote)) return false;
   const hay = normForQuote(doc);
   const frags = normForQuote(quote)
@@ -142,7 +160,16 @@ export function quoteFound(quote, doc) {
     .map((f) => f.replace(/^["'\s.,;:!?-]+|["'\s.,;:!?-]+$/g, "").trim())
     .filter((f) => f.length > 0);
   if (frags.length === 0) return false;
-  return frags.every((f) => hay.includes(f));
+  const total = frags.reduce((n, f) => n + words(f).length, 0);
+  if (total < 3 || total > maxWords) return false;
+  let from = 0;
+  for (const f of frags) {
+    if (words(f).length < 3 && f.length < 12) return false;
+    const end = findWhole(hay, f, from);
+    if (end < 0) return false;
+    from = end;
+  }
+  return true;
 }
 
 function words(s) {
@@ -225,7 +252,7 @@ export function checkJudgeOutput(output, { docKind, lang = "en", seen, npcIds = 
     quotable = null;
     adjustments.push({ field: "quotable", reason: "not a quotation from the document" });
   }
-  const rewriteFound = quoteFound(output.rewrite.original, seen);
+  const rewriteFound = quoteFound(output.rewrite.original, seen, 40);
   const factualErrors = output.factual_errors.slice(0, 5).map((e) => ({ claim: clipWords(e.claim, 30), fact_pack_id: e.fact_pack_id }));
   if (factualErrors.length > 0 && !flags.includes("factual_error")) flags.push("factual_error");
 
@@ -236,9 +263,11 @@ export function checkJudgeOutput(output, { docKind, lang = "en", seen, npcIds = 
   const q = capped ? Math.min(qRaw, 0.35) : qRaw;
   const attr = 3; // a starting attribute
   const nErr = factualErrors.length;
-  let preview = 55 * q + 2.5 * attr + 15 - (flags.includes("anachronism") ? 15 : 0) - 0.15 * q * 55 * nErr;
-  preview = Math.max(0, Math.min(100, preview));
-  const band = resultBand(preview);
+  const preview = 55 * q + 2.5 * attr + 15 - (flags.includes("anachronism") ? 15 : 0) - 0.15 * q * 55 * nErr;
+  const outcome = Math.round(Math.max(0, Math.min(100, preview)));
+  // §13.6: a defamatory or fabricated release is spiked by the party's lawyer and never runs.
+  const spiked = flags.includes("defamatory_real_person") || flags.includes("fabrication");
+  const band = spiked ? { result: "Spiked", multiplier: 0 } : resultBand(outcome);
   const e = Math.pow(q, 1.6);
   const risky = flags.filter((f) => RISKY_FLAGS.has(f)).length;
 
@@ -263,10 +292,11 @@ export function checkJudgeOutput(output, { docKind, lang = "en", seen, npcIds = 
       weights: w,
       q: round(q, 3),
       q_before_caps: round(qRaw, 3),
-      score: Math.round(preview),
+      score: outcome,
+      spiked,
       result: band.result,
       multiplier: band.multiplier,
-      pickup_chance: round(Math.min(0.55, 0.05 + 0.3 * e), 3),
+      pickup_chance: spiked ? 0 : round(Math.min(0.55, 0.05 + 0.3 * e), 3),
       gaffe_chance: round(Math.min(0.9, 0.03 + 0.08 * risky), 3),
       flag_effects: flags.filter((f) => FLAG_EFFECTS[f]).map((f) => FLAG_EFFECTS[f]),
       assumptions: "DESIGN §13.4 with a starting attribute of 3, no file mastery, news-cycle or trait modifiers, no dice, no news hook and Profile 0. The engine (M0) computes the real effect.",

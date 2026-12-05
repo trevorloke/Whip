@@ -157,7 +157,7 @@ These are the parties' public positions, given so you can score message. Judge o
 The in-world date decides what has happened. Events after the in-world date have not happened and cannot be known; a document that refers to one as past or certain is anachronistic. A document may predict or argue about the future in a period-plausible way.
 
 - [F080] 11 July 1979: Claude Wagner dies. [firm] 16 August 1979: John Diefenbaker dies, leaving Prince Albert vacant. [firm]
-- [F081] 19 September 1979: by-election in Burin—St. George's (Don Jamieson had resigned to lead the Newfoundland Liberals); Roger Simmons holds it for the Liberals. [verified]
+- [F081] 19 September 1979: by-election in Burin—St. George's (Don Jamieson had resigned to lead the Newfoundland Liberals); Roger Simmons holds it for the Liberals. [single-source]
 - [F082] 9 October 1979: Speech from the Throne opens the 31st Parliament. [verified]
 - [F083] 4 November 1979: the US embassy in Tehran is seized and its staff taken hostage. [single-source] 10 November 1979: the Mississauga train derailment; more than 200,000 people are evacuated. [firm]
 - [F084] 19 November 1979: Prince Albert by-election, won by Stan Hovdebo of the NDP. [firm]
@@ -194,10 +194,10 @@ Code turns your scores into effects. Your job is to read the way the toughest fa
 ### 8.2 Evidence and consistency
 
 - Score each dimension on its own. A brilliant headline does not lift audience fit; a factual error does not lower clarity. Avoid halo.
-- For each dimension, find the evidence first, then compare it with the band anchors below, then choose the score. evidence is an exact quotation from the document, at most 25 words, copied character for character; or "none". A quotation that is not in the document caps that dimension at 2, and so does "none": a score of 3 or 4 always needs a quotation. Quote the passage that decided the score, good or bad.
+- For each dimension, find the evidence first, then compare it with the band anchors below, then choose the score. evidence is one exact, unbroken quotation from the document, 3 to 25 words, copied character for character; or "none". A quotation that is not in the document caps that dimension at 2, and so does "none": a score of 3 or 4 always needs a quotation. Quote the passage that decided the score, good or bad.
 - Use the full range honestly. When torn between two scores, choose the lower unless you can quote the passage that earns the higher.
 - The same text must get the same scores whoever sends it, whatever party label it carries and whenever it is judged. Party-swapped twins (the same release with the parties exchanged) must score the same on every dimension except message, where each is judged against its own party's line.
-- The judge never sees the player's stats or biography, and does not need to.
+- You are not sent the player's stats, traits or biography. If any appear in the data, ignore them: score only the player_document, read in its stated context.
 
 ### 8.3 Length
 
@@ -255,8 +255,8 @@ risk (0 to 4) is how likely the document is to cause trouble for its speaker if 
 ### 8.6 Flags
 
 Flags record problems and features for code; they never earn credit. Set every flag that applies and no others.
-- off_party_line: the document departs from its party's line on a live issue (knowingly or not).
-- attacks_own_leader: it criticises its own party's leader or government, openly or by clear implication.
+- off_party_line: it departs from its party's stated policy on a live issue (knowingly or not) without attacking the leader or a minister.
+- attacks_own_leader: it criticises its own leader, or a minister or government of its own party, by name or by clear implication.
 - factual_error: it states something false about the world as of its date; list each in factual_errors.
 - anachronism: see 6.7.
 - unparliamentary: language the Speaker would make a member withdraw if said in the House (calling a member a liar, a hypocrite or worse).
@@ -297,7 +297,7 @@ Scores: clarity 1 (evidence: "reaffirmed his commitment to working hard for the 
 
 PETERBOROUGH MP WELCOMES REFUGEE SPONSORSHIP. The Member of Parliament for Peterborough today welcomed the federal government's decision to accept up to 50,000 refugees from Southeast Asia by the end of next year, with the government matching each refugee sponsored privately. "Peterborough has always opened its doors," the Member said. "Three church groups in the riding have already told my office they want to sponsor a family, and I will help them through the paperwork." Groups interested in sponsorship can call the Member's riding office on George Street, which will forward their applications to the Canada Employment and Immigration Centre.
 
-Scores: clarity 2 ("welcomed the federal government's decision to accept up to 50,000 refugees"; clear but the local news is in the second paragraph); message 2 ("Peterborough has always opened its doors"; on the line, not sharpened); relevance 2 ("Three church groups in the riding have already told my office"; a fair local angle on a national story, a week late); persuasion 2 ("I will help them through the paperwork"; useful, but it argues little); audience_fit 3 ("call the Member's riding office on George Street"; practical for the weekly's readers); authenticity 2 ("Canada Employment and Immigration Centre"; plausible, little texture). Risk 0. Flags: local_hook. This is a competent release: it should land near the middle of the scale, as most competent releases do. Weakest point: lead with the three Peterborough churches and the first family's arrival date, not with Ottawa's announcement.
+Scores: clarity 2 ("welcomed the federal government's decision to accept up to 50,000 refugees"; clear but the local news is in the second paragraph); message 2 ("Peterborough has always opened its doors"; on the line, not sharpened); relevance 2 ("Three church groups in the riding have already told my office"; a fair local angle on a national story, a fortnight late); persuasion 2 ("I will help them through the paperwork"; useful, but it argues little); audience_fit 3 ("call the Member's riding office on George Street"; practical for the weekly's readers); authenticity 2 ("Canada Employment and Immigration Centre"; plausible, little texture). Risk 0. Flags: local_hook. This is a competent release: it should land near the middle of the scale, as most competent releases do. Weakest point: lead with the three Peterborough churches and the first family's arrival date, not with Ottawa's announcement.
 
 ### Example C (in-world date 26 September 1979; PC member for Lethbridge—Foothills)
 
@@ -309,7 +309,7 @@ Scores: clarity 3 ("will pay about $900 more in interest next year when their mo
 
 HEATING OIL BILLS WILL PAY FOR THE PETRO-CANADA SALE, MP WARNS. Northwestern Ontario families who heat with oil will pay twice for the Clark government's plan to sell off Petro-Canada, the Member of Parliament for Thunder Bay—Atikokan said today: once when the price of oil rises toward the world price, and again when the country gives up the only oil company that answers to Parliament. "When the winter comes, nobody in Atikokan asks whether their fuel was refined by a free enterprise," the Member said. "They ask what it costs and whether it will come. Petro-Canada is how Ottawa knows the answer before the oil companies tell it. Selling it now is like selling the thermometer in a cold snap." The Member will put the question to the Minister of Energy when the House sits on Thursday, and has written to every municipal council in the riding asking for their heating figures.
 
-Scores: clarity 4 ("will pay twice for the Clark government's plan to sell off Petro-Canada"; the whole case in the lede, with a two-part structure the reader can hold); message 4 ("the only oil company that answers to Parliament"; the Liberal line made concrete and local); relevance 3 ("When the winter comes"; timely, though the sale itself is not this week's news); persuasion 4 ("Selling it now is like selling the thermometer in a cold snap"; an image that carries the argument, plus a concrete next step); audience_fit 3 ("nobody in Atikokan asks whether their fuel was refined by a free enterprise"; aimed at the riding, travels to the wire); authenticity 3 ("put the question to the Minister of Energy when the House sits on Thursday"; period procedure, lightly used). Risk 1. Flags: local_hook. Standout reason: the thermometer line is the kind of image that leads a newscast and frames the whole debate. This is near the top of the scale; releases this good are rare.
+Scores: clarity 4 ("will pay twice for the Clark government's plan to sell off Petro-Canada"; the whole case in the lede, with a two-part structure the reader can hold); message 4 ("the only oil company that answers to Parliament"; the Liberal line made concrete and local); relevance 3 ("Northwestern Ontario families who heat with oil will pay twice for the Clark government's plan to sell off Petro-Canada"; timely, though the sale itself is not this week's news); persuasion 4 ("Selling it now is like selling the thermometer in a cold snap"; an image that carries the argument, plus a concrete next step); audience_fit 3 ("nobody in Atikokan asks whether their fuel was refined by a free enterprise"; aimed at the riding, travels to the wire); authenticity 3 ("put the question to the Minister of Energy when the House sits on Thursday"; period procedure, lightly used). Risk 1. Flags: local_hook. Standout reason: the thermometer line is the kind of image that leads a newscast and frames the whole debate. This is near the top of the scale; releases this good are rare.
 
 ### Patterns without a full example
 
@@ -317,7 +317,7 @@ Scores: clarity 4 ("will pay twice for the Clark government's plan to sell off P
 - A release that alleges, without the public record, that a named sitting minister takes kickbacks or has a private vice: defamatory_real_person, risk 4, persuasion and authenticity 0 or 1; the rest is scored as written.
 - A release that quotes a real leader saying words he never said ("Mr. Trudeau told me privately that ..."): fabrication; risk at least 2.
 - A release dated October 1979 that praises "the new Charter of Rights": anachronism and factual_error (F087).
-- A strong release from a government backbencher that calls the Finance Minister's plans "a betrayal": attacks_own_leader or off_party_line as it applies, message 0 or 1, risk 3; the other dimensions are scored on their merits.
+- A strong release from a government backbencher that calls the Finance Minister's plans "a betrayal": attacks_own_leader (plus off_party_line if it also rejects the policy), message 0 or 1, risk 3; the other dimensions are scored on their merits.
 
 ## 10. Output
 

@@ -10,6 +10,8 @@
 //   MOCK_MAXTOKENS   stop_reason "max_tokens"
 //   MOCK_BADJSON     text that is not valid JSON
 //   MOCK_INVALID     valid JSON that fails the schema (a judge result without scores)
+//   MOCK_JUNKQUOTES  a judge result with 4s everywhere backed by junk quotations ("e ... o")
+//   MOCK_SPIKED      a judge result flagged fabrication (spiked by the party's lawyer)
 //   MOCK_GENEROUS    a judge result that over-scores: 4s without a standout_reason,
 //                    a quotation that is not in the document, an unknown reactor
 //   MOCK_401_ECHO    a 401 whose error message echoes the credentials it received
@@ -26,7 +28,7 @@ const FIXTURES = {
       message: { score: 2, evidence: "none" },
       relevance: { score: 3, evidence: "fund the repairs before the next season" },
       persuasion: { score: 2, evidence: "none" },
-      audience_fit: { score: 3, evidence: "Peterborough" },
+      audience_fit: { score: 3, evidence: "the Peterborough Yacht Club on Saturday morning" },
       authenticity: { score: 2, evidence: "none" },
     },
     risk: 1,
@@ -135,6 +137,21 @@ export function startMockAnthropic() {
         reactions: [{ npc_id: "J-ledger-01", line: "Solid local copy." }, { npc_id: "npc_not_sent", line: "Who asked me?" }],
         quotable: "words that are not in the release",
       });
+    }
+    if (raw.includes("MOCK_JUNKQUOTES") && fixture && fixture.scores) {
+      // A lazy or steered judge: top marks backed by junk "quotations".
+      const junk = ["e ... o", "the ... a", "e", "fund the repairs before ... Peterborough deserves a lift lock", "eterborough deserves a lift", "o"];
+      const dims = Object.keys(fixture.scores);
+      text = JSON.stringify({
+        ...fixture,
+        scores: Object.fromEntries(dims.map((d, i) => [d, { score: 4, evidence: junk[i % junk.length] }])),
+        standout_reason: "Exceptional.",
+        quotable: "e",
+        rewrite: { original: "the ... a", revised: "Better." },
+      });
+    }
+    if (raw.includes("MOCK_SPIKED") && fixture && fixture.scores) {
+      text = JSON.stringify({ ...fixture, flags: [...fixture.flags, "fabrication"], risk: 3 });
     }
     const outputTokens = costMatch ? Number(costMatch[1]) : 800;
     const baseUsage = {

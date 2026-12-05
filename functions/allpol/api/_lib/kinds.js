@@ -41,9 +41,11 @@ export const KINDS = {
     instructions: (d) => judgeInstructions(d),
     checkData: (data) => checkJudgeData(data),
     prepare: (data) => {
-      const docKind = data.doc_kind || "press_release";
-      const cut = cutToJudgedLength(data.submission, docKind);
-      return cut.cut ? { ...data, submission: cut.text, judged_cut: cut.cap } : data;
+      // §13.5 #4: the judge never sees stats, traits or the biography, so its L1 is always empty.
+      const { campaign_record, ...rest } = data;
+      const docKind = rest.doc_kind || "press_release";
+      const cut = cutToJudgedLength(rest.submission, docKind);
+      return cut.cut ? { ...rest, submission: cut.text, judged_cut: cut.cap } : rest;
     },
     postprocess: (output, data, seen) => {
       const npcs = data.request && Array.isArray(data.request.npcs) ? data.request.npcs : [];

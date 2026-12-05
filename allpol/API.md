@@ -147,7 +147,11 @@ breakpoints, and structured outputs (`output_config.format`) for the JSON kinds.
 For a valid `judge` result, `judgement` is what the game would use: the code
 checks of DESIGN §13.5 applied to `output` (which is passed through untouched).
 A score above 2 whose evidence is `"none"` or not a quotation from the document
-(case, whitespace, curly quotes and dashes normalised) is capped at 2; a 4 with no
+is capped at 2. A quotation is 3 to 25 words (40 for `rewrite.original`) found in
+the document on word boundaries, with case, whitespace, curly quotes and dashes
+normalised; parts joined by an ellipsis must each be at least 3 words or 12
+characters and appear in document order, so a letter or scattered words never
+count; a 4 with no
 `standout_reason` becomes 3; reactions from people not in `request.npcs`, and a
 `quotable` that is not a quotation, are dropped; `too_short` is added below the
 kind's floor (press release 60 words); text fields are clipped to their word
@@ -155,8 +159,12 @@ limits. Each change is listed in `judgement.adjustments`. `judgement.scores` hol
 `{score, model_score, evidence, quote_found}` per dimension, and
 `judgement.effects_preview` the §13.4 mapping (Q with the press-release weights,
 the flag caps, the outcome score for a starting attribute of 3 with no modifiers
-or dice, the result band, multiplier and pickup chance). It is a preview: the
-engine (M0) computes real effects.
+or dice, the result band, multiplier and pickup chance; a release flagged
+`defamatory_real_person` or `fabrication` is `spiked: true`, result `"Spiked"`,
+multiplier 0 and pickup chance 0, since the party's lawyer stops it). It is a
+preview: the engine (M0) computes real effects. The judge is never sent
+`campaign_record` (DESIGN §13.5 #4: no stats, traits or biography); it is
+dropped server-side for `judge`.
 
 Exactly one of `result`, `refusal` or `error` comes before `done`. For JSON kinds
 `output` is the parsed object; `valid: false` (with `errors`) means it failed the
