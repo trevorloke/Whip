@@ -1,0 +1,69 @@
+// Forum furniture for people: the PolUK-style career signature under each post ("Member of Parliament for
+// Peterborough (1979–present)"), the post count and the standing stars in the author sidebar. Built from the world's
+// public record (riding, first election, ministry, House officers, party leaders, a reporter's paper) and the
+// player's own sheet. Presentation only: nothing here moves a number. Dates never run past the game's present.
+import { st, W, rng } from '../core.js';
+import { ui } from './store.js';
+
+const PROV = { NL: 'Nfld.', PE: 'P.E.I.', NS: 'N.S.', NB: 'N.B.', QC: 'Que.', ON: 'Ont.', MB: 'Man.', SK: 'Sask.', AB: 'Alta.', BC: 'B.C.', YT: 'Yukon', NT: 'N.W.T.' };
+const OFFICER = { speaker: 'Speaker of the House of Commons', governmentHouseLeader: 'Government House Leader', chiefGovernmentWhip: 'Chief Government Whip', oppositionHouseLeader: 'Opposition House Leader', chiefOppositionWhip: 'Chief Opposition Whip', ndpHouseLeader: 'NDP House Leader' };
+const LEADER = { PC: 'Leader of the Progressive Conservative Party', LIB: 'Leader of the Liberal Party', NDP: 'Leader of the New Democratic Party', SC: 'Leader of Social Credit' };
+const BG = { teacher: 'schoolteacher', municipal: 'municipal councillor', lawyer: 'lawyer', farmer: 'farmer', business: 'businessman', union: 'trade unionist', journalist: 'journalist', doctor: 'physician', military: 'served in the Forces', staffer: 'political staffer', clergy: 'clergy', fisher: 'fisherman', oil: 'oilpatch', academic: 'professor' };
+const year = () => { const s = st(); return 1979 + Math.floor(((s?.week || 1) + 22) / 52); };
+
+/** The career lines for a Who (2–3 short lines, most senior first). */
+export function signature(w) {
+  if (!w || !w.id) return [];
+  const s = st(), world = W();
+  if (!s || !world) return [];
+  if (w.kind === 'player' || w.id === s.player?.id) {
+    const p = s.player, r = world.ridingById[p.ridingId];
+    const lines = [`Member of Parliament for ${r?.name || 'the riding'}${r?.prov ? `, ${PROV[r.prov] || r.prov}` : ''} (${String(p.electedOn || '1979').slice(0, 4)}–present)`];
+    lines.push(`${partyLong(p.party)} caucus${s.government?.party === p.party ? ' · government backbench' : ''}`);
+    const was = (p.background || []).map((b) => BG[b] || String(b).replace(/_/g, ' ')).filter(Boolean);
+    if (was.length) lines.push(`Formerly ${was.join(', ')}${p.hometown ? `, ${p.hometown}` : ''}`);
+    return lines;
+  }
+  const n = world.npcs[w.id] || s.generated?.[w.id];
+  if (!n) return w.role ? [w.role] : [];
+  if (n.kind === 'reporter' || n.kind === 'media') {
+    const o = world.outletById?.[n.outletId || n.outlet];
+    return [`Parliamentary Press Gallery${o ? ` · ${o.name}` : ''}`, n.beat ? String(n.beat).split(';')[0].replace(/^./, (c) => c.toUpperCase()) : null].filter(Boolean);
+  }
+  const lines = [];
+  const min = (world.ministry || []).find((m) => m.npcId === w.id);
+  for (const [k, id] of Object.entries(world.houseOfficers || {})) if (id === w.id && OFFICER[k]) lines.push(`${OFFICER[k]} (1979–present)`);
+  for (const [party, id] of Object.entries(world.partyLeaders || {})) if (id === w.id && LEADER[party]) lines.push(LEADER[party]);
+  if (min) lines.push(...(min.portfolios || [min.title]).slice(0, 2).map((t) => `${t} (1979–present)`));
+  if (n.riding) { const fe = Number(n.firstElected); lines.push(`Member of Parliament for ${n.riding}${n.prov ? `, ${PROV[n.prov] || n.prov}` : ''}${fe && fe <= year() ? ` (${fe}–present)` : ''}`); }
+  if (!lines.length && w.role) lines.push(w.role);
+  return lines.slice(0, 3);
+}
+const partyLong = (p) => ({ PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[p] || 'Independent');
+
+/** Post count and standing stars: the player's are earned (posts, profile); everyone else's are seeded by stature. */
+export function standing(w) {
+  const s = st(), world = W();
+  if (!w || !s) return {};
+  if (w.kind === 'player' || w.id === s.player?.id) {
+    const u = ui();
+    const mine = Object.values(u.posts || {}).flat().filter((p) => p && p.author === s.player.id).length;
+    const docs = Object.values(s.player.docs || {}).filter((d) => d.status && d.status !== 'draft').length;
+    const prof = Number(s.player.meters?.profile) || 0;
+    return { posts: mine + docs, stars: Math.max(1, Math.min(5, 1 + Math.floor(prof / 20))) };
+  }
+  const n = world?.npcs[w.id];
+  const r = rng('standing', w.id);
+  const tier = n?.tier || (w.kind === 'generated' ? 'C' : 'B');
+  const base = { S: [900, 3200, 5], A: [300, 1100, 4], B: [80, 420, 3], C: [12, 160, 2] }[tier] || [12, 160, 2];
+  return { posts: r.int(base[0], base[1]), stars: base[2] };
+}
+/** A Who dressed for a post: signature, post count, stars. */
+export function dress(w) {
+  if (!w || typeof w !== 'object' || !w.id) return w;
+  if (/^fic_(office|library|pc_head)/.test(w.id)) return w;
+  return { ...w, sig: signature(w), ...standing(w) };
+}
+/** "Hear, hear!" bookkeeping: seeded applause on others' posts, plus the player's own (kept with the save). */
+export function hearBase(postId, kind) { if (kind === 'gm' || kind === 'system' || kind === 'division') return 0; return rng('hear', postId).int(0, 24); }
+export function heard() { const u = ui(); u.heard ||= {}; return u.heard; }

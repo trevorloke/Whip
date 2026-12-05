@@ -4,14 +4,17 @@ import { g, st, W, art, esc, rng, who, weekOfLabel, slipFrom, slipLine } from '.
 import { threadsOf, BOARDS, boardName } from '../forum/boards.js';
 import { readCount } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
+import * as K from '../kit/forum.js';
+import { hoursLeft } from '../forum/plan.js';
 
 export function side() {
   const s = st();
   const d = g().view('desk');
-  if (s.ending) return `<section class="ap-side"><h3>The end of the chapter</h3><a class="ap-btn ap-btn--gold ap-btn--wide" href="#end">How it ends</a></section>`;
-  if (d.phase === 'wrap') return `<section class="ap-side"><h3>The week is done</h3><a class="ap-btn ap-btn--gold ap-btn--wide" href="#wrap/${s.week}">The week in review</a></section>${notes()}`;
-  const left = Math.max(0, Math.round((d.hours.free - d.hours.plan.reduce((n, a) => n + a.hours, 0) - (s.player.hours.talkHours || 0) - (s.player.hours.cardHours || 0)) * 10) / 10);
-  return `${art.hoursPanel(left, d.hours.budget, { week: weekOfLabel(s.week) })}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
+  if (s.ending) return `<section class="ui-sidecard ui-sidecard--hours"><h3>The end of the chapter</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#end">How it ends</a></section>`;
+  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The week is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The week in review</a></section>${notes()}`;
+  const left = hoursLeft(d);
+  const planned = d.hours.plan.reduce((n, a) => n + a.hours, 0);
+  return `${K.hoursCard(left, d.hours.budget, { week: weekOfLabel(s.week), note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' })}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
 }
 function notes() {
   const s = st();
@@ -23,14 +26,14 @@ function notes() {
   if ((s.hand || []).length) items.push({ kind: 'invite', text: `${s.hand.length} on the desk`, ref: 'intray', unread: false });
   const latest = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a)[0];
   if (latest && (s.ui?.seen?.news || 0) < latest) items.push({ kind: 'press', text: "Saturday's papers are out", ref: `news/${latest}`, unread: true });
-  return items.length ? art.notifications(items.slice(0, 7)) : '';
+  return K.notesCard(items.slice(0, 7));
 }
 function around() {
   const s = st();
   const r = rng('around', s.week);
   const O = C.officers();
   const ids = [...new Set([O.chiefGovernmentWhip, ...r.shuffle(C.mpsOf(s.player.party)).slice(0, 3), r.pick(C.mpsOf('LIB')), r.pick(C.reporters())])].filter(Boolean);
-  return art.whoAround(ids.map((id) => who(id)).filter(Boolean), { title: "Who's around" });
+  return K.whoCard(ids.map((id) => who(id)).filter(Boolean), "Who's around");
 }
 function activity() {
   const s = st();
@@ -45,17 +48,17 @@ function activity() {
       if (p && t.lastWeek >= s.week - 1) items.push({ who: p.author, text: `in ${boardName(b)}: ${t.title}`, threadId: t.id, at: p.at, unread: t.allPosts.length > readCount(t.id) });
     }
   }
-  return art.activityFeed(items.slice(0, 6), { title: 'Latest activity' }).replace(/href="#thread\/"/g, 'href="#index"');
+  return K.activityCard(items.slice(0, 6));
 }
 function poll() {
   const p = g().view('pulse').poll;
   if (!p?.national) return '';
-  return `<section class="ap-side"><h3>The polls</h3>${art.pollList(p)}<a href="#pulse">The Pulse ›</a></section>`;
+  return `<section class="ui-sidecard"><h3>The polls</h3>${art.pollList(p)}<a href="#pulse">The Pulse ›</a></section>`;
 }
 function nextDoor() {
   const c = g().view('career');
   const nd = c.nextDoor;
   if (!nd) return '';
-  return `<section class="ap-side"><h3>The next door</h3><p><b>${esc(nd.label)}</b></p>${nd.ok ? '<p class="ui-ok">Within reach.</p>' : (nd.unmet || []).slice(0, 2).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(Math.round(u.have * 10) / 10)} of ${esc(u.need)}</p>`).join('')}<a href="#career">Your career ›</a></section>`;
+  return `<section class="ui-sidecard"><h3>The next door</h3><p><b>${esc(nd.label)}</b></p>${nd.ok ? '<p class="ui-ok">Within reach.</p>' : (nd.unmet || []).slice(0, 2).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(Math.round(u.have * 10) / 10)} of ${esc(u.need)}</p>`).join('')}<a href="#career">Your career ›</a></section>`;
 }
 void W;

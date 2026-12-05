@@ -87,9 +87,9 @@ const CATS = [
     { id: 'scrums', name: 'Scrums', icon: 'microphone', desc: 'Outside the Chamber after QP: reporters, notebooks and microphones.', kinds: () => [], threads: scrumThreads },
     { id: 'columns', name: 'Columns and op-eds', icon: 'quill', desc: 'The Commentariat, each with a voice. Op-ed pitches arrive in a later milestone.', kinds: () => ['letter'], threads: columnThreads },
     { id: 'letters', name: 'Letters to the editor', icon: 'envelope', desc: 'Readers write in. So can you.', kinds: () => ['letter'], threads: letterThreads },
-    { id: 'broadcast', name: 'Radio and television', icon: 'tv', desc: 'The Nightly on DBC, and Open Line on your local AM station.', kinds: () => ['callin'], threads: broadcastThreads },
-    { id: 'gossip', name: 'Gallery Gossip', icon: 'eye', desc: 'The Capital Journal\'s column. Rumours, confirmed and denied.', kinds: () => [], threads: gossipThreads },
-    { id: 'bookshop', name: 'Books on Sparks Street', icon: 'book', desc: 'A bookseller near the Hill where members publish memoirs and tracts.', lock: () => 'Writing a book arrives in a later milestone.', readable: true, kinds: () => [], threads: () => [] },
+    { id: 'broadcast', name: 'Radio and television', icon: 'tv', desc: "CBC's The National, Radio-Canada's Téléjournal, CTV News, and the open-line show on your local AM station.", kinds: () => ['callin'], threads: broadcastThreads },
+    { id: 'gossip', name: 'Gallery gossip', icon: 'eye', desc: 'What the Press Gallery hears in the corridors. Rumours, confirmed and denied.', kinds: () => [], threads: gossipThreads },
+    { id: 'bookshop', name: 'The bookshop', icon: 'book', desc: 'A bookseller near the Hill where members publish memoirs and tracts.', lock: () => 'Writing a book arrives in a later milestone.', readable: true, kinds: () => [], threads: () => [] },
   ] },
   { id: 'country', title: 'Across the country', desc: 'Your riding, the provinces, the cities, the by-elections and the lobbies.', boards: [
     { id: 'riding', name: 'Your riding: the constituency office', icon: 'lamp', desc: 'Casework, the riding association, the local weekly, the in-tray.', kinds: () => ['press_release', 'post'], threads: ridingThreads },
@@ -452,7 +452,7 @@ function releaseThreads(c) {
     const r = rng('rel', wk);
     const posts = [];
     for (const id of r.shuffle([...C.ministers()]).slice(0, 2)) { const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '10:30', [`${who(id)?.name}, ${who(id)?.role}, said today: ${C.partyLine(i2, 'PC') || ''}`], { title: i2?.title })); }
-    for (const party of ['LIB', 'NDP']) { const id = r.pick(C.mpsOf(party)); const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '13:15', [C.partyLine(i2, party) || ''], { title: i2?.title, releaseFrom: `Office of ${who(id)?.name}, ${ptag(party)}` })); }
+    for (const party of ['LIB', 'NDP']) { const id = r.pick(C.mpsOf(party)); const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '13:15', [C.partyLine(i2, party) || ''], { title: i2?.title, releaseFrom: `Office of ${who(id)?.name}, ${{ LIB: "Liberal Party of Canada", NDP: "New Democratic Party" }[party] || ptag(party)}` })); }
     out.push({ id: `rel-${wk}`, title: `Releases: ${weekOfLabel(wk)}`, starter: posts[0]?.author, week: wk, posts });
   }
   return out;
@@ -493,7 +493,7 @@ function broadcastThreads(c) {
   const out = [];
   for (const wk of weeksBack(4).filter((w2) => c.s.press.feed?.[w2]?.tv)) {
     const f = c.s.press.feed[wk];
-    out.push({ id: `tv-${wk}`, title: `The Nightly: ${f.tv.lead?.headline || weekOfLabel(wk)}`, starter: f.tv.anchor, week: wk, tv: f.tv, posts: [P('post', f.tv.anchor?.id || f.tv.anchor, wk, 4, '22:00', [f.tv.lead?.text || '', ...(f.tv.items || []).map((x) => `${x.headline}. ${x.text || ''}`)].filter(Boolean))] });
+    out.push({ id: `tv-${wk}`, title: `${f.tv.network && /CBC/.test(f.tv.network) ? 'The National' : f.tv.show && f.tv.show !== 'The Nightly' ? f.tv.show : 'The National'}: ${f.tv.lead?.headline || weekOfLabel(wk)}`, starter: f.tv.anchor, week: wk, tv: f.tv, posts: [P('post', f.tv.anchor?.id || f.tv.anchor, wk, 4, '22:00', [f.tv.lead?.text || '', ...(f.tv.items || []).map((x) => `${x.headline}. ${x.text || ''}`)].filter(Boolean))] });
     out.push({ id: `radio-${wk}`, title: `Open Line, ${f.radio?.station}: the callers`, starter: f.radio?.host, week: wk, radio: f.radio, posts: [P('post', f.radio?.host?.id || f.radio?.host, wk, 1, '09:05', [C.fill(rng('pat', wk).pick(c.w.templates?.radioPatter || ['You\'re on Open Line.']))]), ...(f.radio?.callers || []).map((x, i) => P('post', extra(`gen_caller_${wk}_${i}`, `Caller from ${x.from}`, 'Open Line'), wk, 1, `09:${String(10 + i * 6).padStart(2, '0')}`, [x.text]))] });
   }
   return out;

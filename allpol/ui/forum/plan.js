@@ -1,0 +1,48 @@
+// The week's hours as the player sees them (owner rule 30: the game books NO hours for the player). The engine
+// opens each week with a standing plan or a preset already filled in; the client takes that plan off the desk the
+// first time it sees a new week and keeps it only as your aide's suggestion, which one click puts back. Saves from
+// before this rule keep the plan they had for the week they were saved in.
+import { g, st, touch } from '../core.js';
+import { ui } from './store.js';
+
+const sum = (plan) => (plan || []).reduce((n, a) => n + (Number(a.hours) || 0), 0);
+const r1 = (x) => Math.round(x * 10) / 10;
+/** Hours still free this week: the free hours less the plan, conversations and cards. */
+export function hoursLeft(d = g().view('desk')) {
+  const s = st();
+  return Math.max(0, r1((d.hours.free || 0) - sum(d.hours.plan) - (s.player.hours.talkHours || 0) - (s.player.hours.cardHours || 0)));
+}
+export function planState() { const u = ui(); return u.plan || null; }
+
+/**
+ * Called before every in-game render. On a new open week: remember the engine's plan as the aide's suggestion and
+ * clear the desk. opts.fresh marks a brand-new game (its first week is cleared too).
+ */
+export function openWeek(opts = {}) {
+  const game = g(), s = st();
+  if (!game || !s || s.phase !== 'open' || s.ending) return false;
+  const u = ui();
+  if (u.plan && u.plan.week === s.week) return false;
+  const plan = (s.player.hours.plan || []).map((a) => ({ activityId: a.activityId, hours: a.hours }));
+  if (!u.plan && !opts.fresh && s.week > 1) { u.plan = { week: s.week, suggestion: plan, confirmed: true, kept: true }; return false; }
+  u.plan = { week: s.week, suggestion: plan, confirmed: false };
+  if (plan.length) {
+    let r = null;
+    try { r = game.setPlan([]); } catch { r = { ok: false }; }
+    if (r && r.ok === false) u.plan.confirmed = true; // the engine would not take an empty week: leave its plan
+  }
+  touch();
+  return true;
+}
+/** The player chose: mark the week's plan as theirs (any edit, preset or "use the suggestion"). */
+export function confirmPlan() { const u = ui(); if (u.plan) u.plan.confirmed = true; }
+/** Put the aide's suggestion on the desk. */
+export function takeSuggestion() {
+  const p = planState();
+  if (!p?.suggestion?.length) return { ok: false, errors: ['Your aide has no suggestion this week.'] };
+  const r = g().setPlan(p.suggestion);
+  if (r.ok !== false) confirmPlan();
+  touch();
+  return r;
+}
+export const suggestionHours = () => r1(sum(planState()?.suggestion));

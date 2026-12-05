@@ -1,7 +1,7 @@
 // The Newsstand (FORUM-UX §4): a rack of the week's papers, each a full issue (front page, sections with whole
-// articles, editorial, columns, letters, cartoon, poll box, obituaries); the Nightly on DBC, Open Line on the riding's
+// articles, editorial, columns, letters, cartoon, poll box, obituaries); CBC's The National, Open Line on the riding's
 // AM station, Gallery Gossip, Hansard and the polls. Back issues by week.
-import { S, g, st, W, art, esc, toast, touch, weekOfLabel } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel, plural } from '../core.js';
 import { issuesFor } from '../news/issues.js';
 import { ui } from '../forum/store.js';
 
@@ -19,19 +19,43 @@ export function render({ args }) {
   return rack(+a0 || weeks[0], weeks);
 }
 const feedOf = (w) => st().press.feed[w];
+/** The newscast's real name: the engine's TV item names its network; the outlet register names the show. */
+export function tvShow(tv) {
+  if (!tv) return 'The National';
+  const o = (W()?.outlets || []).find((x) => x.kind === 'tv' && x.show && (x.name === tv.network || x.network === tv.network || x.id === tv.outletId));
+  return o?.show || (tv.show && tv.show !== 'The Nightly' ? tv.show : 'The National');
+}
+/**
+ * The rack: one front page per paper. When several papers lead with the same story the client cannot invent a
+ * different one (the engine writes the leads), but it never repeats the same face down the rack: a repeated lead
+ * shows its paper's masthead without the photo, marked "Same lead as …".
+ */
+export function rackPages(pages) {
+  const seenHead = new Map(), seenFace = new Set();
+  return (pages || []).map((fp) => {
+    const h = String(fp.lead?.headline || '').trim().toLowerCase();
+    const pid = fp.lead?.photo?.id || null;
+    const dupOf = h && seenHead.has(h) ? seenHead.get(h) : null;
+    if (h && !seenHead.has(h)) seenHead.set(h, fp.outlet?.name || '');
+    const dupFace = pid && seenFace.has(pid);
+    if (pid) seenFace.add(pid);
+    if (!dupOf && !dupFace) return { fp, dupOf: null };
+    return { fp: { ...fp, lead: { ...fp.lead, photo: null } }, dupOf };
+  });
+}
 function navStrip(week, here) {
-  const items = [['', 'Papers'], ['tv', 'The Nightly'], ['radio', 'Open Line'], ['gossip', 'Gallery Gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
+  const items = [['', 'Papers'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', 'Open Line'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
   return `<nav class="ui-subtabs" aria-label="The Newsstand">${items.map(([id, l]) => `<a href="#news/${id ? `${id}/${week}` : week}" class="${here === id ? 'is-on' : ''}"${here === id ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
 }
 function rack(week, weeks) {
   const f = feedOf(week);
   if (!f) return rack(weeks[0], weeks);
   ui().seen.news = Math.max(ui().seen.news || 0, week);
-  return `<section class="ui-news"><header class="ui-pagehead"><p class="ui-kicker">Sparks Street newsstand</p><h1>The Newsstand</h1><p>Saturday's editions, ${esc(weekOfLabel(week))}. Pick a paper to read the whole issue.</p></header>${navStrip(week, '')}
-  <div class="ui-rack">${f.pages.map((fp) => `<a class="ui-rack-item" href="#news/paper/${week}/${esc(fp.outlet.id)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(fp.outlet.name)}</span></a>`).join('')}</div>
-  <div class="ui-news-extras"><a class="ui-extra" href="#news/tv/${week}">${art.icon('tv', { size: 24 })}<span><b>${esc(f.tv?.show || 'The Nightly')}</b>${esc(f.tv?.lead?.headline || '')}</span></a><a class="ui-extra" href="#news/radio/${week}">${art.icon('radio', { size: 24 })}<span><b>${esc(f.radio?.show || 'Open Line')}</b>${esc((f.radio?.callers || []).length)} callers</span></a><a class="ui-extra" href="#news/gossip/${week}">${art.icon('eye', { size: 24 })}<span><b>Gallery Gossip</b>${esc((f.gossip?.items || []).length)} items</span></a><a class="ui-extra" href="#news/polls/${week}">${art.icon('ballot_box', { size: 24 })}<span><b>The polls</b>${esc(f.poll?.pollster || '')}</span></a></div>
-  ${f.cartoon ? `<figure class="ui-cartoon">${art.cartoon(f.cartoon, { width: 520 })}<figcaption>${esc(f.cartoon.caption || '')}</figcaption></figure>` : ''}
-  <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ap-btn ap-btn--small${w === week ? ' ap-btn--gold' : ''}" href="#news/${w}">${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
+  return `<section class="ui-news"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The papers, the wire and the networks</p><h1>The Newsstand</h1><p>Saturday's editions, ${esc(weekOfLabel(week))}. Pick a paper to read the whole issue.</p></header>${navStrip(week, '')}
+  <div class="ui-rack">${rackPages(f.pages).map(({ fp, dupOf }, i) => `<a class="ui-rack-item${dupOf ? ' is-dup' : ''}" style="--tilt:${[-1.2, 0.8, -0.4, 1.1, -0.9, 0.5][i % 6]}deg" href="#news/paper/${week}/${esc(fp.outlet.id)}">${art.frontPage(fp, { size: 'thumb' })}<span class="ui-rack-name">${esc(fp.outlet.name)}${dupOf ? `<i>Same lead as ${esc(dupOf)}</i>` : ''}</span></a>`).join('')}</div>
+  <div class="ui-news-extras"><a class="ui-extra ui-extra--tv" href="#news/tv/${week}">${art.icon('tv', { size: 24 })}<span><b>${esc(tvShow(f.tv))}</b>${esc(f.tv?.network || 'CBC Television')}: ${esc(f.tv?.lead?.headline || '')}</span></a><a class="ui-extra" href="#news/radio/${week}">${art.icon('radio', { size: 24 })}<span><b>${esc(f.radio?.show || 'Open Line')}</b>${esc(plural((f.radio?.callers || []).length, 'caller'))} on the line</span></a><a class="ui-extra" href="#news/gossip/${week}">${art.icon('eye', { size: 24 })}<span><b>Gallery gossip</b>${esc(plural((f.gossip?.items || []).length, 'item'))} from the Press Gallery</span></a><a class="ui-extra" href="#news/polls/${week}">${art.icon('ballot_box', { size: 24 })}<span><b>The polls</b>${esc(f.poll?.pollster || '')}</span></a></div>
+  ${f.cartoon ? `<figure class="ui-cartoon">${art.cartoon(f.cartoon, { width: 520 })}<figcaption class="ui-sr">${esc(f.cartoon.caption || '')}</figcaption></figure>` : ''}
+  <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ui-btn ui-btn--small${w === week ? ' ui-btn--gold' : ''}" href="#news/${w}">${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
 }
 function paper(week, outletId, articleId) {
   const issues = issuesFor(week);
@@ -41,12 +65,12 @@ function paper(week, outletId, articleId) {
   const pinned = (g().view(`papers:${week}`).pinned || []).some((p) => p.outletId === iss.outlet.id || p === iss.outlet.id);
   const art1 = articleId ? [...(iss.sections || []).flatMap((s) => s.articles || [])].find((a) => a.id === articleId) : null;
   return `<section class="ui-paper"><p class="ui-kicker"><a href="#news/${week}">The Newsstand</a> · ${esc(weekOfLabel(week))}</p>
-  <div class="ui-paper-tools"><div class="ui-chips">${issues.map((x) => `<a class="ap-btn ap-btn--small${x.outlet.id === iss.outlet.id ? ' ap-btn--gold' : ''}" href="#news/paper/${week}/${esc(x.outlet.id)}">${esc(x.outlet.name)}</a>`).join('')}</div><button type="button" class="ap-btn ap-btn--small" data-action="pin-page" data-week="${week}" data-outlet="${esc(iss.outlet.id)}">${pinned ? 'In your scrapbook' : 'Clip for the scrapbook'}</button></div>
+  <div class="ui-paper-tools"><div class="ui-chips">${issues.map((x) => `<a class="ui-btn ui-btn--small${x.outlet.id === iss.outlet.id ? ' ui-btn--gold' : ''}" href="#news/paper/${week}/${esc(x.outlet.id)}">${esc(x.outlet.name)}</a>`).join('')}</div><button type="button" class="ui-btn ui-btn--small" data-action="pin-page" data-week="${week}" data-outlet="${esc(iss.outlet.id)}">${pinned ? 'In your scrapbook' : 'Clip for the scrapbook'}</button></div>
   ${art1 ? art.articlePage(art1, { outlet: iss.outlet }) : art.newspaperIssue(iss)}</section>`;
 }
 function tv(week) {
   const f = feedOf(week);
-  return `<section class="ui-news">${navStrip(week, 'tv')}${f?.tv ? art.tvCard(f.tv) : '<p class="ui-empty">No broadcast that week.</p>'}</section>`;
+  return `<section class="ui-news">${navStrip(week, 'tv')}${f?.tv ? art.tvCard({ ...f.tv, show: tvShow(f.tv) }) : '<p class="ui-empty">No broadcast that week.</p>'}</section>`;
 }
 function radio(week) {
   const f = feedOf(week);
@@ -55,7 +79,7 @@ function radio(week) {
 }
 function gossip(week) {
   const f = feedOf(week);
-  return `<section class="ui-news">${navStrip(week, 'gossip')}${f?.gossip ? art.gossipColumn({ ...f.gossip, title: 'Gallery Gossip' }) : '<p class="ui-empty">Quiet week.</p>'}</section>`;
+  return `<section class="ui-news">${navStrip(week, 'gossip')}${f?.gossip ? art.gossipColumn({ ...f.gossip, title: 'Gallery gossip' }) : '<p class="ui-empty">Quiet week.</p>'}</section>`;
 }
 function polls(week) {
   const p = g().view('pulse');

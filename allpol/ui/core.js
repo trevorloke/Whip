@@ -7,10 +7,15 @@ import { whoOf, weekStart, isoLongDate } from './bridge.js';
 // ------------------------------------------------------------------------------------------------ preferences
 // Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
 const PREF_KEY = 'allpol.ui.prefs';
-const DEFAULT_PREFS = { faces: 'caricature', motion: 'system', theme: 'night', gm: 'auto', gmChosen: false, collapsed: {}, lastSlot: null, seenIntro: false };
+// Themes: 'poster' (warm paper, the Parliament Hill Poster look; the default) or 'night' (the same poster at a night
+// sitting). Faces are always drawn (owner rule 26: drawings, never photos), so there is no faces preference.
+const DEFAULT_PREFS = { motion: 'system', theme: 'poster', gm: 'auto', gmChosen: false, collapsed: {}, lastSlot: null, seenIntro: false, look: 2 };
 function readPrefs() {
   try {
     const p = { ...DEFAULT_PREFS, ...(JSON.parse(globalThis.localStorage?.getItem(PREF_KEY) || '{}') || {}) };
+    if (p.look !== 2) { p.theme = 'poster'; p.look = 2; } // everyone starts in the new look once
+    if (p.theme !== 'night') p.theme = 'poster';
+    delete p.faces;
     if (!p.gmChosen) p.gm = 'auto'; // online by default; desk only when the player chose it
     return p;
   } catch { return { ...DEFAULT_PREFS }; }
@@ -24,7 +29,8 @@ export function setPref(k, v) {
 }
 export function applyPrefs() {
   const root = document.documentElement;
-  root.dataset.theme = prefs.theme === 'day' ? 'day' : 'night';
+  root.dataset.theme = prefs.theme === 'night' ? 'night' : 'day'; // art.css: 'day' = paper tokens for ART's inserts
+  root.dataset.look = prefs.theme === 'night' ? 'night' : 'poster';
   A.setMotion(prefs.motion === 'reduce' ? 'reduce' : prefs.motion === 'full' ? 'full' : 'system');
   root.classList.toggle('is-reduced', A.reduced());
 }
@@ -41,7 +47,7 @@ export const W = () => S.world;
 export function touch() { S.version++; }
 
 // ------------------------------------------------------------------------------------------------ art with the viewer's Faces mode
-const mode = () => (prefs.faces === 'photo' ? 'photo' : 'caricature');
+const mode = () => 'caricature';
 const m = (o) => ({ mode: mode(), ...(o || {}) });
 export const art = {
   ...A,

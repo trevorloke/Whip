@@ -2,22 +2,24 @@
 // Continue / New / Import, and the game-master switch. No real person's face appears here (ARCH §9.1).
 import { S, W, art, esc, prefs, setPref, toast, gmMode } from '../core.js';
 import { listSaves, loadGame, importSave } from '../../engine/api.js';
+import { titlePoster } from '../kit/scene.js';
 
 let saves = [];
 export function render() {
   const T = W()?.templates || {};
   const cont = saves[0];
   return `<section class="ui-title">
-    <div class="ui-title-sky" aria-hidden="true">${tower()}</div>
+    <div class="ui-title-sky">${titlePoster()}</div>
     <div class="ui-title-card">
       <p class="ui-kicker">Ottawa · June 1979</p>
-      <h1 class="ui-title-name">AllPol</h1>
+      <h1 class="ui-title-name ui-wordmark">AllPol</h1>
+      <p class="ui-title-band">The 31st Parliament · Ottawa</p>
       <p class="ui-title-sub">A forum game of Canadian federal politics. The Clark minority has just been sworn in: 136 seats of 282, six short of a majority. You are one of them.</p>
-      <div class="ui-emblems">${['PC', 'LIB', 'NDP', 'SC'].map((p) => art.emblem(p, { size: 72 })).join('')}</div>
+      <div class="ui-emblems">${['PC', 'LIB', 'NDP', 'SC'].map((p) => art.emblem(p, { size: 64 })).join('')}</div>
       <div class="ui-title-actions">
-        ${cont ? `<button type="button" class="ap-btn ap-btn--gold ap-btn--wide" data-action="continue">Continue: ${esc(cont.player || 'your member')}, week ${esc(cont.week ?? cont.savedWeek ?? '')}</button>` : ''}
-        <a class="ap-btn ${cont ? '' : 'ap-btn--gold '}ap-btn--wide" href="#zero">New game</a>
-        <label class="ap-btn ap-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
+        ${cont ? `<button type="button" class="ui-btn ui-btn--gold ui-btn--wide" data-action="continue">Continue: ${esc(cont.player || 'your member')}, week ${esc(cont.week ?? cont.savedWeek ?? '')}</button>` : ''}
+        <a class="ui-btn ${cont ? '' : 'ui-btn--gold '}ui-btn--wide" href="#zero">New game</a>
+        <label class="ui-btn ui-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
       </div>
       <fieldset class="ui-gm-choose"><legend>Game master</legend>
         <p class="ui-gm-status">${prefs.gm === 'desk' ? 'Desk mode is on.' : !S.server?.checked ? 'Checking whether the game master is in…' : S.server.ok ? 'The AI game master is in.' : 'The AI game master is not available right now. You can still play at your desk.'}</p>
@@ -45,13 +47,4 @@ export async function onAction(act, el) {
   }
   if (act === 'gm-pref') { await S.switchGm(el.value); return true; }
   return false;
-}
-function tower() {
-  // An original silhouette of a Gothic clock tower over a parliament roofline, with stars. Not a photo, no faces.
-  const stars = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 800}" cy="${(i * 53) % 260}" r="${(i % 3) * 0.5 + 0.6}" fill="#f6d27a" opacity="${0.3 + (i % 5) / 8}"/>`).join('');
-  return `<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A clock tower over a parliament roofline at night"><defs><linearGradient id="ui-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0e15"/><stop offset="1" stop-color="#1d2433"/></linearGradient></defs><rect width="800" height="420" fill="url(#ui-sky)"/>${stars}<circle cx="640" cy="80" r="26" fill="#efe3c2" opacity=".85"/><circle cx="650" cy="74" r="24" fill="#141a26"/>
-  <g fill="#0a0d13"><path d="M0 420 V330 h60 v-20 h20 v20 h80 v-30 l20 -20 l20 20 v30 h70 V300 h30 V420 Z"/><path d="M800 420 V330 h-60 v-20 h-20 v20 h-80 v-30 l-20 -20 l-20 20 v30 h-70 V300 h-30 V420 Z"/>
-  <path d="M370 420 V170 h-8 v-20 h8 v-30 l30 -40 l30 40 v30 h8 v20 h-8 V420 Z"/><path d="M386 80 L400 20 L414 80 Z"/></g>
-  <circle cx="400" cy="150" r="13" fill="#e3b54a" opacity=".9"/><path d="M400 150 v-9 M400 150 h6" stroke="#0a0d13" stroke-width="2"/>
-  ${[200, 230, 260, 540, 570, 600].map((x) => `<rect x="${x}" y="345" width="8" height="14" fill="#e3b54a" opacity=".55"/>`).join('')}${[380, 392, 404, 416].map((x) => `<rect x="${x}" y="200" width="5" height="12" fill="#e3b54a" opacity=".45"/>`).join('')}</svg>`;
 }

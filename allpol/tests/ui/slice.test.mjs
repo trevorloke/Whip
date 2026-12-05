@@ -80,7 +80,7 @@ async function run(width, srv, browser) {
     if (preread) { await page.click('form.ui-composer [data-action="comp-preread"]'); await page.waitForSelector('.ui-preread .ap-slip'); await overflow(`${hash} pre-read`); if (name) await shot(`${name}-preread`); }
     await page.click('form.ui-composer [data-action="comp-submit"]');
     await page.waitForFunction(() => location.hash.startsWith('#thread/') && location.hash.endsWith('/last'), null, { timeout: 20000 });
-    if (kind !== 'post') await page.waitForSelector('.ap-post--gm', { timeout: 15000 }); else await page.waitForSelector('.ap-posts .ap-post');
+    if (kind !== 'post') await page.waitForSelector('.ui-post--gm', { timeout: 15000 }); else await page.waitForSelector('.ui-posts .ui-post');
     await overflow(`${hash} posted`);
     if (name) await shot(name);
   };
@@ -132,14 +132,22 @@ async function run(width, srv, browser) {
   assert.match(bpText, /\/ 40 BP/);
   // Back to the quick start: Peg Hollis of Peterborough.
   await go('#new', '.ui-arch-grid', '11-quick-start');
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.ui-arch')].filter((c) => { const p = c.querySelector('.ui-arch-portrait')?.getBoundingClientRect(); const t = c.querySelector('.ui-arch-text')?.getBoundingClientRect(); return !p || !t || p.bottom > t.top + 0.5; }).length), 0, 'no quick-start portrait overlaps its text');
   await page.click('[data-action="quick-start"][data-arch="pc_peterborough_teacher"]');
   await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 15000 });
-  await page.waitForSelector('.ap-thread');
+  await page.waitForSelector('.ui-thread');
   await overflow('welcome'); await shot('12-clerk-welcome');
+  // Owner rule 30: the week opens with nothing booked; the engine's plan is only the aide's suggestion.
+  await go('#office', '.ui-planner');
+  assert.equal(await page.locator('.ui-plan li').count(), 0, 'the week opens with an empty plan');
+  assert.ok(await page.locator('.ui-suggest [data-action="plan-take"]').isVisible(), "the aide's suggestion is offered");
+  const officeText = await page.textContent('.ui-office');
+  assert.doesNotMatch(officeText, /NaN|undefined/, 'My Office prints no NaN');
+  assert.match(await page.textContent('.ui-hours-big b'), /^\d+(\.\d)?$/);
 
   // -------------------------------------------------------------------------- week 1: the forum, writing, talking, planning
-  await go('#index', '.ap-index', '13-index');
-  await go('#board/library', '.ap-threadlist', '14-board-library');
+  await go('#index', '.ui-boards', '13-index');
+  await go('#board/library', '.ui-tlist', '14-board-library');
   await post('#compose/releases/press_release', { title: 'Hollis welcomes summer season on the Trent-Severn', text: RELEASE, name: '15-press-release', preread: true });
   await post('#compose/caucus/caucus_speech', { title: 'A word from Peterborough on the budget', text: CAUCUS, kind: 'caucus_speech', name: '16-caucus-speech' });
   await go('#intray', '.ui-intray', '17-intray');
@@ -164,10 +172,16 @@ async function run(width, srv, browser) {
   await page.click('[data-action="preset"][data-preset="riding"]'); await page.waitForTimeout(300);
   await overflow('office'); await shot('21-office');
   await go('#house', '.ui-house', '22-house');
+  const legend = await page.textContent('.ui-seat-legend');
+  for (const t of ['Progressive Conservative', 'Liberal', 'New Democratic', 'Social Credit']) assert.ok(legend.includes(t), `legend shows ${t}`);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.ui-seat-legend li')].filter((li) => li.scrollWidth > li.clientWidth + 1 || li.getBoundingClientRect().right > innerWidth).length), 0, 'no legend chip is clipped');
   await go('#rolodex', '.ui-rolodex', '23-rolodex');
   await go('#person/npc_joe_clark', '.ui-person', '24-person');
   await endWeek('25-week1');
   await go('#news', '.ui-rack', '26-newsstand');
+  const wire = await page.$$eval('.ui-wire-run:not([aria-hidden]) .ui-wire-item', (els) => els.map((e) => e.firstChild.textContent.trim().toLowerCase()));
+  assert.ok(wire.length >= 1);
+  assert.equal(new Set(wire).size, wire.length, 'the Wire repeats no headline');
   const firstPaper = page.locator('.ui-rack-item').first();
   await firstPaper.click();
   await page.waitForSelector('.ap-issue');
@@ -194,15 +208,15 @@ async function run(width, srv, browser) {
       await go(`#thread/qp-${s.week}`, '.ui-slot', '32-qp-slot');
       await post(`#thread/qp-${s.week}`, { text: QP, supp: SUPP, name: '33-qp-exchange' });
       await post('#compose/commons/maiden_speech', { title: 'Maiden speech: the Member for Peterborough', text: MAIDEN, kind: 'maiden_speech', name: '34-maiden-speech' });
-      await go('#board/commons', '.ap-threadlist', '35-commons');
+      await go('#board/commons', '.ui-tlist', '35-commons');
     } else if (s.qp) {
       await post(`#thread/qp-${s.week}`, { text: QP });
     }
     if (s.sitting && !shotsTaken.has('so43')) {
       shotsTaken.add('so43');
       await post('#compose/so43/so43', { title: 'The Peterborough fall fair', text: SO43, kind: 'so43', name: '36-so43' });
-      await go('#board/qp', '.ap-threadlist', '37-board-qp');
-      await go('#board/division', '.ap-threadlist', '38-division-lobby');
+      await go('#board/qp', '.ui-tlist', '37-board-qp');
+      await go('#board/division', '.ui-tlist', '38-division-lobby');
     }
     s = await S();
     for (const v of s.votes.filter((x) => x.week <= s.week && !x.mine)) {
@@ -213,7 +227,7 @@ async function run(width, srv, browser) {
       await page.waitForTimeout(250);
     }
     const conf = s.votes.find((x) => x.confidence && x.week <= s.week);
-    if (s.week === 22 || s.week === 24) await go('#board/byelections', '.ap-threadlist', `40-byelections-w${s.week}`);
+    if (s.week === 22 || s.week === 24) await go('#board/byelections', '.ui-tlist', `40-byelections-w${s.week}`);
     await endWeek(conf ? '41-confidence' : [3, 19, 20].includes(s.week) ? `wk${s.week}` : null);
     if (conf) {
       await go(`#vote/${conf.id}`, '.ui-votenight.is-done');

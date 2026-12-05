@@ -3,6 +3,8 @@
 // falls or survives), with the scorecard.
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who } from '../core.js';
 import { meterLabel } from '../forum/actions.js';
+import { seatLegend, seatBar } from '../kit/forum.js';
+import { sunburst } from '../kit/delight.js';
 
 export function render({ sub, args }) {
   if (sub === 'ff') return ffPage();
@@ -23,16 +25,16 @@ function wrap(week) {
     return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b><span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>${delta >= 0 ? '+' : ''}${delta}</i></span></div>${art.meter(l.after / 100, { kind: 'bar', label: l.label })}<ul>${(l.reasons || []).slice(0, 6).map((r) => `<li>${esc(r.label)} <i>${r.amount >= 0 ? '+' : ''}${Math.round(r.amount * 10) / 10}</i></li>`).join('')}</ul></li>`;
   }).join('');
   const ms = (w.milestones || []);
-  return `<section class="ui-wrap"><header class="ui-pagehead"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
+  return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
   ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full' })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
-  ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#ff8a8a', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
+  ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#cf2a2f', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ledger</h2><p class="ui-dim">Net movement this week: ${w.net >= 0 ? '+' : ''}${Math.round((w.net || 0) * 10) / 10}.</p><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet week.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</div>
   <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote"><p>${esc(c.text)}</p><cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
   ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}
   ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div></div>
-  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? '<a class="ap-btn" href="#ff">Fast-forward the recess</a>' : ''}<button type="button" class="ap-btn ap-btn--gold" data-action="next-week">${s.ending ? 'How it ends ›' : 'On to next week ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
+  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? '<a class="ui-btn" href="#ff">Fast-forward the recess</a>' : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'How it ends ›' : 'On to next week ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
 }
 function voiceName(id) { const v = (W().voices || []).find((x) => x.voice_id === id); if (!v) return ''; const n = v.bylineNpcId ? who(v.bylineNpcId)?.name : null; const o = (W().outlets || []).find((x) => x.id === v.outlet)?.name; return [n, o].filter(Boolean).join(', ') || (v.kind === 'letter' ? 'A reader writes' : ''); }
 
@@ -42,13 +44,13 @@ function ffPage() {
   const s = st();
   const v = g().view('ff');
   if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
-    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward</h1><p>Up to four quiet weeks of recess, run on your current plan. It stops the moment something needs you.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ap-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ap-btn ap-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
+    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward</h1><p>Up to four quiet weeks of recess, run on your current plan. It stops the moment something needs you.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
   }
   S.ffDone = false;
   return `<section class="ui-ff"><header class="ui-pagehead"><h1>While the House was up</h1><p>${esc(v.digest || '')}</p></header>
   ${v.stopReason ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>Stopped:</b> ${esc(v.stopReason.text || v.stopReason.kind)}</p></div>` : ''}
   <ul class="ui-ffweeks">${(v.weeks || []).map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>
-  <div class="ui-endbar"><a class="ap-btn" href="#wrap/${s.week}">This week's wrap</a><button type="button" class="ap-btn ap-btn--gold" data-action="next-week">On to next week ›</button></div></section>`;
+  <div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">This week's wrap</a><button type="button" class="ui-btn ui-btn--gold" data-action="next-week">On to next week ›</button></div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the ending
@@ -59,18 +61,22 @@ function ending() {
   const fell = e.kind === 'government_fell';
   const look = s.player.look;
   return `<section class="ui-ending ${fell ? 'is-fell' : 'is-survived'}"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(e.week))}</p><h1>${esc(e.title)}</h1></header>
-  <div class="ui-ending-stamp" data-stamp-text="${fell ? 'GOVERNMENT DEFEATED' : 'GOVERNMENT SURVIVES'}" data-stamp-tone="${fell ? '#ff8a8a' : '#8fe09a'}"></div>
+  <div class="ui-ending-stamp" data-stamp-text="${fell ? 'GOVERNMENT DEFEATED' : 'GOVERNMENT SURVIVES'}" data-stamp-tone="${fell ? '#cf2a2f' : '#2f8a4c'}"></div>
   <p class="ui-ending-text">${esc(e.text)}</p>${e.broughtDown ? '<p class="ui-warn">Your vote helped bring it down. The party will not forget.</p>' : ''}
   <div class="ui-ending-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: e.who.name, riding: e.who.ridingName, slogan: fell ? 'Re-elect' : 'Still on the job' }) : art.face(e.who, { size: 'xl' })}</div>
   <div class="ui-panel"><h2>Your scorecard</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul>${e.nextDoor ? `<p>The next door: <b>${esc(e.nextDoor.label)}</b> ${e.nextDoor.ok ? '(within reach)' : '(not yet)'}</p>` : ''}</div>
-  <div class="ui-panel">${art.hemicycle(e.seats || {}, { highlightParty: s.player.party })}<p class="ui-dim">The House at the end: ${Object.entries(e.seats || {}).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}</p></div></div>
+  <div class="ui-panel"><h2>The House at the end</h2>${seatLegend(e.seats || {}, { mine: s.player.party })}${seatBar(e.seats || {}, { total: 282, majority: 142 })}</div></div>
   <div class="ui-panel"><h2>Milestones</h2>${g().milestones().length ? art.badgeShelf(g().milestones()) : '<p class="ui-dim">None.</p>'}</div>
   <p class="ui-help">${fell ? 'The winter campaign of 1980 is the next chapter (a later milestone). Your save is kept.' : 'The Clark government lives to fight another week. The next chapter arrives in a later milestone. Your save is kept.'}</p>
-  <div class="ui-endbar"><a class="ap-btn" href="#news">Read the papers</a><a class="ap-btn" href="#career">Your career</a><button type="button" class="ap-btn" data-action="export-save">Export your save</button><a class="ap-btn ap-btn--gold" href="#zero">A new member</a></div></section>`;
+  <div class="ui-endbar"><a class="ui-btn" href="#news">Read the papers</a><a class="ui-btn" href="#career">Your career</a><button type="button" class="ui-btn" data-action="export-save">Export your save</button><a class="ui-btn ui-btn--gold" href="#zero">A new member</a></div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
+const burst = new Set();
 export function mount(root, { sub }) {
+  const wr = root.querySelector('.ui-wrap[data-current]');
+  if (wr && !burst.has(wr.dataset.week)) { burst.add(wr.dataset.week); sunburst('The week is done', { tone: 'gold', sub: weekOfLabel(+wr.dataset.week) }); }
+  if (sub === 'end' && !burst.has('end')) { burst.add('end'); const fell = root.querySelector('.ui-ending.is-fell'); sunburst(fell ? 'The government falls' : 'The government survives', { tone: fell ? 'red' : 'green' }); }
   const rev = root.querySelector('[data-reveal] .ap-fp, [data-reveal] > *');
   if (rev) { try { art.revealFrontPage(rev); } catch { /* ignore */ } }
   root.querySelectorAll('[data-countup]').forEach((el) => { try { art.countUp(el, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });

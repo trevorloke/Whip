@@ -82,10 +82,10 @@ async function play(width) {
       await page.fill('form.ui-composer [data-comp="text"]', text);
       await page.click('form.ui-composer [data-action="comp-submit"]');
       await page.waitForFunction(() => location.hash.startsWith('#thread/') && location.hash.endsWith('/last'));
-      await page.waitForSelector('.ap-post--gm');
+      await page.waitForSelector('.ui-post--gm');
       await overflow(`${hash} posted`);
       if (name) await shot(name);
-      return page.locator('.ap-post--gm .ap-post-kind--gm').last().textContent();
+      return page.locator('.ui-post--gm .ui-post-kind--gm').last().textContent();
     };
     const endWeek = async (name) => {
       await go('#office/end', '[data-action="commit-week"]');
@@ -145,7 +145,7 @@ async function play(width) {
     assert.match(await page.textContent('[data-gm-status]'), /is in/);
 
     // ------------------------------------------------------------------ desk mode for two weeks
-    await go('#index', '.ap-index');
+    await go('#index', '.ui-boards');
     await page.click('.ui-gm-pill');
     await page.waitForFunction(() => globalThis.__ALLPOL__.game.gmStatus().want === 'desk');
     await page.waitForSelector('.ui-gm-pill.is-desk');

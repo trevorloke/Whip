@@ -14,6 +14,10 @@ import * as week from './screens/week.js';
 import * as settings from './screens/settings.js';
 import { side } from './screens/side.js';
 import { ui } from './forum/store.js';
+import { openWeek, hoursLeft } from './forum/plan.js';
+import { heroScene } from './kit/scene.js';
+import { wireItems, wireHtml } from './kit/wire.js';
+import { enter, stampsIn } from './kit/delight.js';
 
 // ------------------------------------------------------------------------------------------------ routes
 // '#index', '#board/<id>', '#thread/<id>/<page>', '#person/<id>', '#pm', '#pm/<id>', '#news', ...
@@ -50,13 +54,15 @@ export async function render() {
     if (S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }
     const root = document.getElementById('ui-root');
     const inGame = !!S.game && needsGame;
+    if (inGame) { try { openWeek(); } catch (e) { console.warn('plan', e); } }
     let body;
     try { body = mod.render({ sub, args: S.route.args }); } catch (e) { console.error(e); body = `<section class="ui-panel ui-error"><h2>Something went wrong drawing this page.</h2><p>${esc(e.message)}</p><p><a href="#index">Back to the forum</a></p></section>`; }
     root.innerHTML = inGame ? shell(body) : `<main class="ui-plain" id="ui-main">${body}</main>`;
     root.dataset.route = S.route.name;
     if (mod.mount) { try { await mod.mount(root, { sub, args: S.route.args }); } catch (e) { console.error(e); } }
     if (inGame) mountShell(root);
-    if (!S.keepScroll) window.scrollTo(0, 0);
+    stampsIn(root);
+    if (!S.keepScroll) { window.scrollTo(0, 0); enter(root.querySelector('#ui-main')); }
     S.keepScroll = false;
   } finally { rendering = false; }
   if (again) { again = false; S.keepScroll = true; await render(); }
@@ -65,30 +71,37 @@ export async function render() {
 function shell(body) {
   const s = st();
   const desk = S.game.view('desk');
-  const left = Math.max(0, Math.round((desk.hours.free - desk.hours.plan.reduce((n, a) => n + a.hours, 0) - (s.player.hours.talkHours || 0) - (s.player.hours.cardHours || 0)) * 10) / 10);
+  const left = hoursLeft(desk);
   const feed = latestFeed();
-  const tick = feed?.ticker?.length ? feed.ticker : [{ text: `${weekOfLabel(s.week).toUpperCase()} · ${desk.sessionLabel.toUpperCase()}` }];
-  const unread = notifCount();
+  const outletName = (id) => W()?.outletById?.[id]?.name || null;
+  const wire = wireItems(feed?.ticker || [], outletName);
   const gm = S.game.gmStatus();
+  const L = gmLabel(gm);
+  const me = who(s.player.id);
   const tabs = [['index', 'Forum', 'speech'], ['office', 'My Office', 'lamp'], ['pm', 'Messages', 'telephone'], ['news', 'Newsstand', 'newspaper'], ['house', 'The House', 'mace'], ['more', 'More', 'star']];
   const cur = S.route.name;
-  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings'].includes(cur));
+  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings'].includes(cur));
+  const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
+  const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
-  <div class="ui-top">${art.forumHeader({ site: 'AllPol', dateLine: `Ottawa · ${weekOfLabel(s.week)}${desk.sitting ? ' · The House sits' : ' · Recess'}`, player: who(s.player.id), hoursLeft: left, hoursTotal: desk.hours.budget, unread })}
-    <div class="ui-top-tools">${(() => { const L = gmLabel(gm); return `<button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button>`; })()}<a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div></div>
-  <div class="ui-ticker">${art.ticker(tick, { label: 'THE WIRE' })}</div>
+  <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
+    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">The 31st Parliament · Ottawa</span></a>
+    <div class="ui-hero-tools"><button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
+    <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · <a href="#office"><b>${esc(left)} h</b> free</a>${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
+  </header>
+  ${wireHtml(wire, { fallback: `${weekOfLabel(s.week)} · ${desk.sessionLabel}` })}
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic]) => id === 'more'
-    ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more">${art.icon(ic, { size: 18 })}<span>${label}</span></button>`
-    : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''}>${art.icon(ic, { size: 18 })}<span>${label}</span>${id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : ''}${id === 'house' && s.house.pendingVotes.length ? '<b class="ui-badge">!</b>' : ''}</a>`).join('')}</nav>
-  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} Unread posts</a><a href="#settings">${art.icon('key', { size: 16 })} Settings &amp; saves</a></div>
-  <div class="ui-layout"><main class="ui-main" id="ui-main">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
-  <footer class="ui-foot"><p>AllPol is alternate-history fiction. Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;
+    ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more">${art.icon(ic, { size: 18 })}<span>${label}</span></button>`
+    : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''}>${art.icon(ic, { size: 18 })}<span>${label}</span>${badge(id)}</a>`).join('')}</nav>
+  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} Unread posts</a><a href="#settings">${art.icon('key', { size: 16 })} Settings &amp; saves</a></div>
+  <div class="ui-layout"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
+  <footer class="ui-foot"><p><b>Alternate-history fiction.</b> Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period with original drawn mastheads, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;
 }
 export function latestFeed() { const s = st(); const ws = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a); return ws.length ? s.press.feed[ws[0]] : null; }
+const newPapers = () => { const s = st(); const latest = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a)[0]; return latest && (s.ui?.seen?.news || 0) < latest; };
 const pendingPm = () => (st().inbox.slips || []).filter((x) => !x.answered && (x.lapseWeek == null || x.lapseWeek >= st().week)).length;
-function notifCount() { const s = st(); return pendingPm() + s.house.pendingVotes.filter((v) => !v.playerVote).length + (s.hand || []).length; }
 function mountShell(root) {
-  const t = root.querySelector('.ap-ticker');
+  const t = root.querySelector('.ui-wire');
   if (t && document.documentElement.classList.contains('is-reduced')) t.classList.add('is-static');
 }
 
@@ -101,7 +114,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const act = a.dataset.action;
-  if (act === 'more') { const m = document.getElementById('ui-more'); if (m) m.hidden = !m.hidden; return; }
+  if (act === 'more') { const m = document.getElementById('ui-more'); if (m) { m.hidden = !m.hidden; a.setAttribute('aria-expanded', String(!m.hidden)); } return; }
   if (act === 'gm-mode') { await switchGm(S.game.gmStatus().want === 'desk' ? 'auto' : 'desk'); return; }
   if (act === 'end-week') { location.hash = '#office/end'; return; }
   if (act === 'unread') { location.hash = '#unread'; return; }
@@ -110,6 +123,7 @@ document.addEventListener('click', async (e) => {
   }
 });
 window.addEventListener('hashchange', () => render());
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('ui-more'); if (m && !m.hidden) { m.hidden = true; document.querySelector('[data-action="more"]')?.focus(); } } });
 
 // ------------------------------------------------------------------------------------------------ boot
 export async function boot() {
@@ -118,7 +132,7 @@ export async function boot() {
   applyPrefs();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { applyPrefs(); });
   const root = document.getElementById('ui-root');
-  root.innerHTML = '<div class="ui-loading"><div class="ui-loading-tower" aria-hidden="true"></div><p>Opening the doors of the Centre Block…</p></div>';
+  root.innerHTML = `<div class="ui-loading">${heroScene({ mood: prefs.theme === 'night' ? 'night' : 'day' })}<div><div class="ui-loading-sun" aria-hidden="true"></div><p class="ui-wordmark">AllPol</p><p>Opening the doors of the Centre Block…</p></div></div>`;
   try {
     // data/parties.json is optional in the engine and not shipped yet; skip the request so a 404 does not reach the console.
     const fetchImpl = (url) => (/\/data\/parties\.json$/.test(String(url)) ? Promise.resolve(new Response('null', { status: 404 })) : fetch(url));

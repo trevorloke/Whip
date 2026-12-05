@@ -7,6 +7,10 @@ import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../for
 import { markRead, readCount, saveDraft, draft } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
 import { DOC_KINDS } from '../bridge.js';
+import * as K from '../kit/forum.js';
+import { dress, hearBase, heard } from '../forum/people.js';
+import { cheer, stampsIn } from '../kit/delight.js';
+import { hoursLeft } from '../forum/plan.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -25,7 +29,8 @@ export function render({ sub, args }) {
 function index() {
   const s = st();
   const d = g().view('desk');
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sr">Boards</h2>${art.boardIndex(indexView())}${art.forumLegend()}${online()}</section>`;
+  const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Forum</span><small>${esc(weekOfLabel(s.week))}</small></h2>${K.boardIndex(cats)}${K.legend()}${online()}</section>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -46,9 +51,15 @@ export function composeHref(docKind) {
   if (docKind === 'pitch_letter') return '#compose/riding/pitch_letter';
   return `#compose/releases/press_release`;
 }
+const clip = (t, n) => { const x = String(t || '').trim(); if (x.length <= n) return x; const cut = x.slice(0, n); return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), n * 0.6)).replace(/[\s,;:.]+$/, '')}…`; };
 function hookLabel(h) {
   const a = h.action || {};
-  if (a.type === 'card') { const c = (st().hand || []).find((x) => (x.cardId || x.id) === a.ref); const cv = c ? null : g().view('intray').cards.find((x) => x.cardId === a.ref); const t = cv?.title || c?.title; if (t) return `${t}: ${cv?.text || ''}`.replace(/: $/, ''); }
+  if (a.type === 'card') {
+    const c = (st().hand || []).find((x) => (x.cardId || x.id) === a.ref); const cv = c ? null : g().view('intray').cards.find((x) => x.cardId === a.ref); const t = cv?.title || c?.title;
+    if (t) return `${t}: ${cv?.text || ''}`.replace(/: $/, '');
+    const full = W()?.cardById?.[a.ref]?.text; // the engine cuts the hook at 60 characters, mid-word
+    if (full) return clip(full, 110);
+  }
   if ((a.type === 'thread' || a.type === 'slip') && /^[a-z]/.test(h.label)) {
     const sl = (st().inbox.slips || []).find((x) => x.id === a.ref);
     const f = sl ? slipFrom(sl) : null;
@@ -62,11 +73,13 @@ function briefing(d) {
   const conf = (sb.confidence || []).map((c) => `<li>${art.meter(c.value / 100, { kind: 'bar', label: c.label, band: c.band })}</li>`).join('');
   const digest = [...(d.briefing.digest || []), ...(d.briefing.houseBusiness || [])].slice(0, 5);
   const narrative = digest.length ? digest.map((x) => `<p>${esc(typeof x === 'string' ? x : x.text || x.headline || '')}</p>`).join('') : `<p>${esc(openingLine(s.week, d))}</p>`;
-  const hooks = (d.hooks || []).slice(0, 7).map((h) => `<li><a href="${hookHref(h)}">${art.icon(h.action?.type === 'compose' ? 'quill' : h.action?.type === 'card' ? 'star' : 'envelope', { size: 16 })}<span>${esc(hookLabel(h))}</span></a></li>`).join('');
-  const big = d.bigCall ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#c0392b', size: 90 })}<div><b>${esc(d.bigCall.title || d.bigCall.label || '')}</b><p>${esc(d.bigCall.text || '')}</p><a class="ap-btn ap-btn--gold" href="${d.bigCall.voteId ? `#vote/${d.bigCall.voteId}` : '#house'}">Decide</a></div></div>` : '';
-  return `<section class="ui-briefing" aria-label="This week's briefing"><header><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>Ottawa · ${esc(weekOfLabel(s.week))}</h1></header>
-  <div class="ui-briefing-cols"><div class="ui-briefing-text">${narrative}${hooks ? `<h3>On your plate</h3><ul class="ui-hooks">${hooks}</ul>` : ''}</div>
-  <div class="ui-briefing-state">${sb.gallup ? `<p class="ui-gallup">Latest poll: ${Object.entries(sb.gallup).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${esc(k)} ${Math.round(v * (v <= 1 ? 100 : 1))}`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}<a class="ap-btn ap-btn--wide" href="#office">My Office: plan the week</a></div></div>${big}</section>`;
+  const tone = (h) => (h.action?.type === 'compose' ? ['quill', 'lib'] : h.action?.type === 'card' ? ['star', 'gold'] : h.action?.type === 'vote' ? ['ballot_box', 'green'] : ['telephone', 'pc']);
+  const hooks = (d.hooks || []).slice(0, 6).map((h) => { const [ic, col] = tone(h); return `<li><a class="ui-hook ui-hook--${col}" href="${hookHref(h)}"><span class="ui-hook-ic">${art.icon(ic, { size: 22 })}</span><span>${esc(hookLabel(h))}</span><b aria-hidden="true">›</b></a></li>`; }).join('');
+  const bc = d.bigCall;
+  const big = bc ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#cf2a2f', size: 96 })}<div><b>${esc(bc.title || bc.label || '')}</b>${bc.text ? `<p>${esc(bc.text)}</p>` : ''}<a class="ui-btn ui-btn--gold" href="${bc.voteId ? `#vote/${bc.voteId}` : bc.action?.type === 'screen' && String(bc.action.ref).startsWith('vote:') ? `#vote/${String(bc.action.ref).slice(5)}` : bc.action?.type === 'compose' ? composeHref(bc.action.ref) : '#house'}">Decide ›</a></div></div>` : '';
+  return `<section class="ui-briefing" aria-label="This week's briefing"><div class="ui-briefing-text"><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>This week on the Hill</h1>${narrative}</div>
+  <div class="ui-briefing-plate"><h2>On your plate</h2>${hooks ? `<ul class="ui-hooks">${hooks}</ul>` : '<p class="ui-dim">A quiet desk. Read the boards, ring someone, or plan the week.</p>'}<a class="ui-btn ui-btn--ink ui-btn--wide" href="#office">${art.icon('lamp', { size: 18 })} Plan the week in My Office</a></div>
+  ${conf || sb.gallup ? `<div class="ui-briefing-state">${sb.gallup ? `<p class="ui-gallup">Latest poll: ${Object.entries(sb.gallup).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${esc(k)} ${Math.round(v * (v <= 1 ? 100 : 1))}`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : ''}${big}</section>`;
 }
 function openingLine(week, d) {
   if (week === 1) return 'Your first week as a Member of Parliament. The Clerk has your file, the whip has your number, and the riding expects you home on Friday. The House does not sit until the autumn: this summer is for the riding, the caucus and learning the place.';
@@ -78,7 +91,7 @@ function online() {
   const r = rng('online', s.week);
   const L = C.leaders(), O = C.officers();
   const ids = [...new Set([L.PC, L.LIB, L.NDP, L.SC, O.chiefGovernmentWhip, O.oppositionHouseLeader, ...r.shuffle(C.mpsOf('PC')).slice(0, 6), ...r.shuffle(C.mpsOf('LIB')).slice(0, 4), ...r.shuffle(C.mpsOf('NDP')).slice(0, 2), ...r.shuffle(C.reporters()).slice(0, 3)])].filter(Boolean);
-  return art.onlineList(ids.map((id) => who(id)).filter(Boolean), { summary: `${ids.length + 211} members, staff and journalists about the Hill this week` });
+  return K.onlineLine(ids.map((id) => who(id)).filter(Boolean), `${ids.length + 211} members, staff and journalists about the Hill this week`);
 }
 
 // ------------------------------------------------------------------------------------------------ a board
@@ -97,7 +110,7 @@ function board(id, page) {
   const pages = Math.max(1, Math.ceil(all.length / 25));
   S.pageBase = `#board/${id}/`;
   const kinds = lock ? [] : (b.kinds?.(c) || []);
-  const html = art.threadList({ board: { id, name: boardName(id), desc: b.desc, icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages });
+  const html = K.threadList({ board: { id, name: boardName(id), desc: b.desc, icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/` });
   return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: b.catTitle }, { label: boardName(id) }])}${html}${all.length ? '' : '<p class="ui-empty">No threads yet.</p>'}`;
 }
 function ctxLite() {
@@ -105,7 +118,7 @@ function ctxLite() {
   const p = s.player, r = w.ridingById[p.ridingId];
   return { s, w, p, r, week: s.week, sitting: g().view('desk').sitting, gov: p.party === s.government?.party, region: r?.region, prov: r?.prov };
 }
-const crumbs = (trail) => art.breadcrumbs(trail);
+const crumbs = (trail) => K.crumbs(trail);
 
 // ------------------------------------------------------------------------------------------------ a thread
 function threadView(id, pageArg) {
@@ -118,7 +131,7 @@ function threadView(id, pageArg) {
   S.pageBase = `#thread/${id}/`;
   S.curThread = t;
   const posts = t.allPosts.slice((page - 1) * PER, page * PER).map((p) => decoratePost(p, t));
-  const html = art.thread({ id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages });
+  const html = K.thread({ id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages }, { heard: new Set(Object.keys(heard())), base: `#thread/${id}/` });
   const c = ctxLite();
   const lock = b.lock?.(c);
   let kinds = lock ? [] : (b.kinds?.(c) || []);
@@ -131,7 +144,9 @@ function threadView(id, pageArg) {
 function decoratePost(p, t) {
   const x = { ...p };
   if (x.kind === 'gm' && x.result && !x.result.preview) x.result.preview = [];
-  if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = ['reply', 'quote', 'hear', 'pm'];
+  if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = t.board === 'qp' || t.board === 'commons' ? ['reply', 'quote', 'hear', 'heckle', 'pm'] : ['reply', 'quote', 'hear', 'pm'];
+  if (x.author && x.kind !== 'gm' && x.kind !== 'chat') x.author = dress(x.author);
+  if (x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.reactions = { hear: (x.reactions?.hear || 0) + hearBase(x.id, x.kind), heckle: x.reactions?.heckle || (t.board === 'qp' ? hearBase(`h${x.id}`, x.kind) % 9 : 0) };
   return x;
 }
 function slotPanel(slot) {
@@ -143,14 +158,14 @@ function votePanel(v) {
   const mine = v.playerVote || st().house.pendingVotes.find((x) => x.id === v.id)?.playerVote;
   const lineWord = { yea: 'Yea', nay: 'Nay', free: 'a free vote' }[v.line] || v.line;
   return `<aside class="ui-panel ui-votepanel${v.confidence ? ' is-confidence' : ''}"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">${v.confidence ? 'Confidence · three-line whip' : 'Recorded division'} · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>The whip's line: <b>${esc(lineWord)}</b>.${v.confidence ? ' If the government loses, Parliament is dissolved.' : ''}</p>
-  <div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ap-btn${mine === c ? ' ap-btn--gold' : ''}${c === v.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${mine === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}</button>`).join('')}</div>${mine ? `<p class="ui-ok">You will vote <b>${esc(mine)}</b>. The division is taken when the week ends.</p>` : ''}<a href="#vote/${esc(v.id)}">Go to the chamber ›</a></div></aside>`;
+  <div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn${mine === c ? ' ui-btn--gold' : ''}${c === v.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${mine === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}</button>`).join('')}</div>${mine ? `<p class="ui-ok">You will vote <b>${esc(mine)}</b>. The division is taken when the week ends.</p>` : ''}<a href="#vote/${esc(v.id)}">Go to the chamber ›</a></div></aside>`;
 }
 function scrumPanel(t) {
-  return `<aside class="ui-panel ui-scrum">${art.icon('microphone', { size: 28 })}<div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a camera from the Nightly. Say something quotable, or nothing at all.</p><button type="button" class="ap-btn ap-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;
+  return `<aside class="ui-panel ui-scrum">${art.icon('microphone', { size: 28 })}<div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a CBC camera. Say something quotable, or nothing at all.</p><button type="button" class="ui-btn ui-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;
 }
 function venuePanel(t) {
   const v = t.venue;
-  return `<aside class="ui-panel ui-venue"><h3>${esc(v.name)}</h3><p>${esc(v.desc || '')}</p><ul class="ui-venue-people">${(t.here || []).map((id) => { const w = who(id); return w ? `<li>${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}<i>${esc(w.role || '')}</i></span><button type="button" class="ap-btn ap-btn--small" data-action="venue-join" data-npc="${esc(id)}" data-channel="${esc(v.channel || 'meeting')}" data-topic="${esc(v.name)}">Join</button></li>` : ''; }).join('')}</ul></aside>`;
+  return `<aside class="ui-panel ui-venue"><h3>${esc(v.name)}</h3><p>${esc(v.desc || '')}</p><ul class="ui-venue-people">${(t.here || []).map((id) => { const w = who(id); return w ? `<li>${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}<i>${esc(w.role || '')}</i></span><button type="button" class="ui-btn ui-btn--small" data-action="venue-join" data-npc="${esc(id)}" data-channel="${esc(v.channel || 'meeting')}" data-topic="${esc(v.name)}">Join</button></li>` : ''; }).join('')}</ul></aside>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the composer
@@ -164,21 +179,16 @@ function composerHtml(key, kinds, place, opts = {}) {
   const left = hoursLeft();
   const n = wc(dr.text || '');
   const judged = !!K.doc;
-  return `<form class="ap-composer ui-composer" data-composer="${esc(key)}" data-thread="${esc(place.threadId || '')}" data-board="${esc(place.board || '')}" onsubmit="return false">
+  return `<form class="ui-composer" data-composer="${esc(key)}" data-thread="${esc(place.threadId || '')}" data-board="${esc(place.board || '')}" onsubmit="return false">
   <h3 class="ui-comp-title">${place.threadId ? 'Reply' : 'New thread'}</h3>
-  ${kinds.length > 1 ? `<div class="ap-comp-kinds" role="radiogroup" aria-label="What you are writing">${kinds.map((k) => `<label class="ap-comp-kind${k === cs.kind ? ' is-on' : ''}"><input type="radio" name="kind-${esc(key)}" value="${esc(k)}" data-comp="kind" ${k === cs.kind ? 'checked' : ''}><span>${esc(KINDS[k].label)}</span><i>${kindHours(k)} h</i></label>`).join('')}</div>` : `<p class="ui-comp-kind"><b>${esc(K.label)}</b>${judged ? ` · ${hours} h · judged by the game master` : ' · free · not judged'}</p>`}
-  ${!place.threadId ? `<label class="ap-comp-field"><span>Thread title</span><input type="text" data-comp="title" maxlength="90" value="${esc(dr.title || '')}" placeholder="A clear, specific title"></label>` : ''}
-  <label class="ap-comp-field ap-comp-text"><span class="ui-sr">Text</span><textarea data-comp="text" rows="${cs.kind === 'maiden_speech' || cs.kind === 'debate_speech' ? 14 : 8}" placeholder="${esc(K.hint)}">${esc(dr.text || '')}</textarea></label>
-  ${cs.kind === 'qp_question' ? `<label class="ap-comp-field"><span>Supplementary (optional)</span><textarea data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
-  <div class="ap-comp-bar"><span class="ap-comp-words" data-out="words"><b>${n}</b> words${band ? ` <i>(${band[0]}–${band[1]})</i>` : ''}</span>${judged ? `<span class="ap-comp-cost">Costs <b>${hours}</b> h · ${left} h left this week</span>` : '<span class="ap-comp-cost">Free</span>'}</div>
+  ${kinds.length > 1 ? `<div class="ui-comp-kinds" role="radiogroup" aria-label="What you are writing">${kinds.map((k) => `<label class="ui-comp-kind${k === cs.kind ? ' is-on' : ''}"><input type="radio" name="kind-${esc(key)}" value="${esc(k)}" data-comp="kind" ${k === cs.kind ? 'checked' : ''}><span>${esc(KINDS[k].label)}</span><i>${kindHours(k)} h</i></label>`).join('')}</div>` : `<p class="ui-comp-kind"><b>${esc(K.label)}</b>${judged ? ` · ${hours} h · judged by the game master` : ' · free · not judged'}</p>`}
+  ${!place.threadId ? `<label class="ui-comp-field"><span>Thread title</span><input type="text" data-comp="title" maxlength="90" value="${esc(dr.title || '')}" placeholder="A clear, specific title"></label>` : ''}
+  <label class="ui-comp-field ui-comp-text"><span class="ui-sr">Text</span><textarea data-comp="text" rows="${cs.kind === 'maiden_speech' || cs.kind === 'debate_speech' ? 14 : 8}" placeholder="${esc(K.hint)}">${esc(dr.text || '')}</textarea></label>
+  ${cs.kind === 'qp_question' ? `<label class="ui-comp-field"><span>Supplementary (optional)</span><textarea data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
+  <div class="ui-comp-bar"><span class="ui-comp-words" data-out="words"><b>${n}</b> words${band ? ` <i>(${band[0]}–${band[1]})</i>` : ''}</span>${judged ? `<span class="ui-comp-cost">Costs <b>${hours}</b> h · ${left} h left this week</span>` : '<span class="ui-comp-cost">Free</span>'}</div>
   <div class="ui-preread" data-out="preread" aria-live="polite"></div>
-  <div class="ap-comp-actions"><button type="button" class="ap-btn" data-action="comp-draft">Save draft</button>${judged ? '<button type="button" class="ap-btn" data-action="comp-preread">Aide pre-read</button><button type="button" class="ap-btn" data-action="comp-delegate">Give it to my aide</button>' : ''}<button type="button" class="ap-btn ap-btn--gold" data-action="comp-submit">${judged ? (place.threadId ? 'Post it (judged)' : 'Post thread (judged)') : place.threadId ? 'Post reply' : 'Post thread'}</button></div>
+  <div class="ui-comp-actions"><button type="button" class="ui-btn" data-action="comp-draft">Save draft</button>${judged ? '<button type="button" class="ui-btn" data-action="comp-preread">Aide pre-read</button><button type="button" class="ui-btn" data-action="comp-delegate">Give it to my aide</button>' : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="comp-submit">${judged ? (place.threadId ? 'Post it (judged)' : 'Post thread (judged)') : place.threadId ? 'Post reply' : 'Post thread'}</button></div>
   <div class="ui-wait" data-out="wait" hidden></div></form>`;
-}
-function hoursLeft() {
-  const s = st();
-  const d = g().view('desk');
-  return Math.max(0, Math.round((d.hours.free - d.hours.plan.reduce((n, a) => n + a.hours, 0) - (s.player.hours.talkHours || 0) - (s.player.hours.cardHours || 0)) * 10) / 10);
 }
 function composePage(boardId) {
   const b = BOARDS[boardId];
@@ -198,19 +208,19 @@ function readForm(form) {
 function allThreads() { return Object.keys(BOARDS).filter((b) => !BOARDS[b].href).flatMap((b) => threadsOf(b)); }
 function unread() {
   const list = allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= st().week - 1).slice(0, 60);
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Unread posts' }])}<section class="ap-threadlist"><header class="ap-board-head"><div><h2>Unread posts</h2><p>New since you last looked, this week and last.</p></div><button type="button" class="ap-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ap-trows">${list.map((t) => art.threadRow({ ...rowOf(t), tags: [boardName(t.board), ...(t.tags || [])] })).join('') || '<li class="ui-empty">You are all caught up.</li>'}</ul></section>`;
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Unread posts' }])}<section class="ui-tlist"><header class="ui-board-head"><div><h1>Unread posts</h1><p>New since you last looked, this week and last.</p></div><button type="button" class="ui-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ui-trows">${list.map((t) => K.threadRow({ ...rowOf(t), tags: [boardName(t.board), ...(t.tags || [])] })).join('') || '<li class="ui-empty">You are all caught up.</li>'}</ul></section>`;
 }
 function search(q) {
   const ql = q.toLowerCase();
   const list = ql ? allThreads().filter((t) => t.title.toLowerCase().includes(ql) || t.allPosts.some((p) => (Array.isArray(p.body) ? p.body.join(' ') : String(p.body || '')).toLowerCase().includes(ql))).slice(0, 50) : [];
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search" onsubmit="return false"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ap-btn ap-btn--gold" data-action="do-search">Search</button></form><ul class="ap-trows">${list.map((t) => art.threadRow({ ...rowOf(t), tags: [boardName(t.board)] })).join('') || (q ? '<li class="ui-empty">Nothing found.</li>' : '')}</ul>`;
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search" onsubmit="return false"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--gold" data-action="do-search">Search</button></form><ul class="ui-trows">${list.map((t) => K.threadRow({ ...rowOf(t), tags: [boardName(t.board)] })).join('') || (q ? '<li class="ui-empty">Nothing found.</li>' : '')}</ul>`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
 export function mount(root, { sub, args }) {
-  root.querySelectorAll('a[href^="#page/"]').forEach((a) => { a.setAttribute('href', (S.pageBase || '#index/') + a.getAttribute('href').slice(6)); });
-  root.querySelectorAll('.ap-board[data-board="newsstand"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#news'));
-  root.querySelectorAll('.ap-board[data-board="pm"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#pm'));
+  root.querySelectorAll('.ui-board[data-board="newsstand"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#news'));
+  root.querySelectorAll('.ui-board[data-board="pm"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#pm'));
+  stampsIn(root);
   if (sub === 'thread' && S.curThread) markRead(S.curThread.id, S.curThread.allPosts.length);
   for (const form of root.querySelectorAll('form.ui-composer')) {
     const key = form.dataset.composer;
@@ -224,7 +234,7 @@ export function mount(root, { sub, args }) {
   }
   const sq = root.querySelector('[data-search]');
   sq?.addEventListener('keydown', (e) => { if (e.key === 'Enter') location.hash = `#search/${encodeURIComponent(sq.value)}`; });
-  if (sub === 'thread' && args[1] === 'last') root.querySelector('.ap-posts .ap-post:last-of-type')?.scrollIntoView?.({ block: 'start' });
+  if (sub === 'thread' && args[1] === 'last') root.querySelector('.ui-posts .ui-post:last-of-type')?.scrollIntoView?.({ block: 'start' });
 }
 
 export async function onAction(act, el) {
@@ -246,7 +256,16 @@ export async function onAction(act, el) {
     ta.focus(); ta.scrollIntoView?.({ block: 'center' });
     return true;
   }
-  if (act === 'hear') { el.textContent = 'Hear, hear!'; el.disabled = true; el.classList.add('ap-btn--gold'); return true; }
+  if (act === 'hear') {
+    const h = heard(), id = el.dataset.post;
+    const n = el.querySelector('[data-out="n"]');
+    const base = +(String(n?.textContent || '').replace(/\D/g, '') || 0) - (h[id] ? 1 : 0);
+    if (h[id]) { delete h[id]; } else { h[id] = st().week; cheer(el, 'Hear, hear!'); }
+    el.classList.toggle('is-on', !!h[id]); el.setAttribute('aria-pressed', h[id] ? 'true' : 'false');
+    if (n) n.textContent = base + (h[id] ? 1 : 0) ? `· ${base + (h[id] ? 1 : 0)}` : '';
+    return true;
+  }
+  if (act === 'heckle') { cheer(el, ['Shame!', 'Order!', 'Resign!', 'Oh, oh!'][Math.floor(Math.random() * 4)]); el.classList.add('is-on'); return true; }
   if (act === 'pm') {
     const p = S.curThread?.allPosts.find((x) => x.id === el.dataset.post);
     const id = p?.author?.id;
@@ -311,7 +330,7 @@ async function submit(form) {
       try { art.typeDone(stream); } catch { /* ignore */ }
       if (res.error) { toast(`Not posted: ${esc(res.error)}`, { kind: 'error' }); return; }
       comp[key] = { kind };
-      toast(`${art.stamp(bandLabel(res.result.band), { tone: res.result.band === 'flop' || res.result.band === 'backfire' ? '#ff8a8a' : res.result.band === 'desk' ? '#e3b54a' : '#8fe09a', size: 90 })}<span>${esc(K.label)} posted.</span>`, { kind: 'result', ms: 5200 });
+      toast(`${art.stamp(bandLabel(res.result.band), { tone: res.result.band === 'flop' || res.result.band === 'backfire' ? '#cf2a2f' : res.result.band === 'desk' ? '#b8860b' : '#2f8a4c', size: 90 })}<span>${esc(K.label)} posted.</span>`, { kind: 'result', ms: 5200 });
     } else {
       res = await postPlain(place, { kind, text, title });
     }
