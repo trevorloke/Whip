@@ -3,7 +3,7 @@
 // API.md request body {v:1, data:{campaign_record, recent, request:{meta,...ctx}, submission, doc_kind, group, lang}}.
 import { SCHEMA_VERSION, DOC_KIND_TO_SERVER, LIMITS } from './gm-schemas.js';
 import { stripTags } from './lint.js';
-import { card, regard, regardView, relOf, traitsOf } from './npc.js';
+import { card, regardView, relOf, traitsOf } from './npc.js';
 import { partyOf } from './parties.js';
 import { roleOf } from './who.js';
 import { hashSeed } from './rng.js';
@@ -102,7 +102,6 @@ export function buildPayload(state, world, kind, args = {}) {
     ctx = {
       thread: { id: t.id, channel: t.channel, privacy: t.privacy, topic: t.topic, summary: t.summary, last: t.exchanges.slice(-6).map((e) => ({ who: e.who === state.player.id ? 'player' : e.who, text: e.text })), present: t.present || undefined },
       npc: fullCard(state, world, t.npcId), playerMessageWords: wordCount(text), menus: args.menus, exchangeNo: args.exchangeNo, exchangeCap: args.cap,
-      regardNow: Math.round(regard(state, world, t.npcId)),
     };
     if (!ctx.thread.present) delete ctx.thread.present;
     Object.assign(base, { submission: text, lang: ctx.npc?.lang || 'en' });

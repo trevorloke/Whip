@@ -92,6 +92,12 @@ export function outletsForWeek(state, world) {
   const out = [];
   for (const k of want) { const o = (world.outlets || []).find((x) => x.kind === k); if (o) out.push({ outlet_id: o.id, kind: k }); }
   out.push({ outlet_id: `O-local-${state.player.ridingId}`, kind: 'weekly' });
+  // the player's story runs where it was picked up: add that outlet's page when it is not one of the usual four
+  for (const st of state.press.playerStories[state.week] || []) {
+    if (!st.outletId || out.some((o) => o.outlet_id === st.outletId) || String(st.outletId).startsWith('O-local')) continue;
+    const o = world.outletById?.[st.outletId];
+    if (o && o.kind !== 'tv' && o.kind !== 'radio') out.push({ outlet_id: o.id, kind: o.kind });
+  }
   return out;
 }
 

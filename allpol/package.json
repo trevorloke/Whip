@@ -4,13 +4,16 @@
   "type": "module",
   "description": "AllPol: static ES-module game. No dependencies, no build step. This file only tells Node the .js files are ES modules and names the test scripts.",
   "scripts": {
-    "test": "node --test tests/engine/ tests/content/ tests/art/",
-    "test:engine": "node --test tests/engine/",
-    "test:content": "node --test tests/content/",
-    "test:art": "node --test tests/art/",
-    "test:ui": "node --test --test-concurrency=1 tests/ui/",
+    "test": "node --test 'tests/engine/**/*.test.js' 'tests/content/**/*.test.js' 'tests/art/**/*.test.js'",
+    "test:engine": "node --test 'tests/engine/**/*.test.js'",
+    "test:content": "node --test 'tests/content/**/*.test.js'",
+    "test:art": "node --test 'tests/art/**/*.test.js'",
+    "test:ui": "node --test --test-concurrency=1 'tests/ui/**/*.test.mjs'",
     "sim": "node sim/run.js",
     "sim:econ": "node sim/econ.js",
-    "serve": "node tests/ui/serve.mjs"
+    "serve": "node tests/ui/serve.mjs",
+    "sim:ci": "node sim/run.js --persona grinder,loyalist,idle --runs 50 --to 29",
+    "sim:gate": "node sim/run.js --persona grinder,loyalist,idle,maxer --runs 500 --to 29",
+    "sim:continue": "node sim/run.js --persona grinder,loyalist --runs 50 --to 135 --continue"
   }
 }

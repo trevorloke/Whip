@@ -90,7 +90,9 @@ export function checkInvariants(state, world) {
     const n = Object.keys(state.ridings).length;
     if (n !== world.ridings.length) errs.push(`ridings in state ${n} != ${world.ridings.length}`);
     const mine = Object.entries(state.ridings).filter(([, r]) => r.mp === p.id);
-    if (mine.length !== 1) errs.push(`player holds ${mine.length} ridings`);
+    // A player defeated in a general election (the continuation's 1980 vote) legitimately holds none.
+    const allowed = state.ending?.kind === 'defeated' ? [0] : [1];
+    if (!allowed.includes(mine.length)) errs.push(`player holds ${mine.length} ridings`);
     let seats = 0;
     for (const party of Object.keys(state.parties)) seats += state.parties[party].seats || 0;
     const vacant = Object.values(state.ridings).filter((r) => !r.mp).length;

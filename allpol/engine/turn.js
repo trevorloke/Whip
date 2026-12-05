@@ -1,7 +1,7 @@
 // The weekly turn (ARCH §6): beginWeek (code only), the open phase (api.js), resolveWeek in strict code order
 // (§6.3), the one world_turn call, the feed and the wrap; fast-forward batches; NMR holds; the M1a set pieces and
 // the chapter end; and the code-only continuation (to 1981) for the M0 sims.
-import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR } from './rules/balance.js';
+import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR, STRESS } from './rules/balance.js';
 import { DOC_KINDS, DESK_MULT } from './rules/writing.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { weekStart, era, isSitting, quarterOf, isFirstWeekOfMonth } from './time.js';
@@ -18,7 +18,7 @@ import { tickWorld } from './world.js';
 import { initEconomy } from './econ.js';
 import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces, stopConditions } from './events.js';
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
-import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter } from './careers.js';
+import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed } from './press.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
@@ -119,7 +119,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // NMR bookkeeping
   if (hold) {
     p.nmr.missed++; p.nmr.consecutive++;
-    p.hours.plan = (p.hours.standing?.length ? p.hours.standing : p.hours.plan).filter((a) => !ACTIVITIES[a.activityId]?.writes);
+    // the Standing Plan only (none set: just the fixed blocks), at 0.5×, no writing
+    p.hours.plan = (p.hours.standing || []).filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(state, world, [a]).ok).map((a) => ({ ...a }));
     for (const d of Object.values(p.docs)) if (d.week === wk && d.status !== 'applied') d.status = 'held_nmr';
     for (const v of state.house.pendingVotes) v.playerVote = null;
     p.skipBlocks = [];
@@ -173,6 +174,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 11. vacancies and selection rounds
   let debrief = null;
   if (HOUSE.selectionWeeks.includes(wk) && p.party === state.government?.party) debrief = selectionRound(state, world);
+  if (state.settings.continuation && wk > CONTINUATION_ELECTION_WEEK && (wk - CONTINUATION_ELECTION_WEEK) % 13 === 0) debrief = tier1Round(state, world) || debrief;
+  if (state.settings.continuation && wk > CONTINUATION_ELECTION_WEEK && (wk - CONTINUATION_ELECTION_WEEK) % 26 === 6 && !p.posts.some((x) => x.tier === 0.5)) debrief = selectionRound(state, world) || debrief;
   // 12. careers: bars, objectives, NMR, next door
   const barSlips = checkBars(state, world);
   for (const s of barSlips) if (!state.inbox.slips.some((x) => x.id === s.id)) state.inbox.slips.push(s);
@@ -189,7 +192,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     state.flags.election_1980_held = true;
     if (!election.playerWon) state.ending = { kind: 'defeated', week: wk, text: 'Defeated in your riding.' };
   }
-  // 14. ledger finalized (applyDelta wrote it as we went)
+  // 14. ledger finalized (applyDelta wrote it as we went); a net-positive week relieves Stress (§4.4)
+  const netNow = netForWeek(state, wk);
+  if (!hold && netNow > 0) applyDelta(state, { path: 'stress', amount: STRESS.netPositiveRelief, reason: 'A good week', kind: 'system' });
   const ledger = ledgerFor(state);
   // 15. gossip, voices, cartoon, openers, candidates
   step(15, 'The Gallery');
@@ -294,7 +299,6 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     outlets: outletsForWeek(state, world),
     playerStory: ps ? { picked_up: true, outlet_id: ps.outletId, headline_hint: truncWords(ps.headline, 12), quotable: ps.quote } : { picked_up: false, outlet_id: null, headline_hint: null, quotable: null },
     newNpcSlots: [], headlineBand: [5, 8], doorstepHint: truncWords(doorstep.text, 25),
-    meters: { local: round(p.meters.local, 0), localStart: round(startMeters.local, 0) },
   };
 }
 const deskCache = new WeakMap();

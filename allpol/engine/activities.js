@@ -197,7 +197,7 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
   for (const a of plan) {
     const def = ACTIVITIES[a.activityId];
     if (!a.hours) continue;
-    worked += a.hours;
+    if (a.activityId !== 'rest' && a.activityId !== 'family_time') worked += a.hours;   // rest is not work (§4.4)
     by[a.activityId] = a.hours;
     ctr.hours[a.activityId] = (ctr.hours[a.activityId] || 0) + a.hours;
     if (def.writes) continue; // documents (or the aide's draft) resolve in writing.js
@@ -226,7 +226,9 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
     if (a.activityId === 'whip_duty' || a.activityId === 'house_duty_extra') { (state.house.whipHours ||= {})[state.week] = (state.house.whipHours[state.week] || 0) + a.hours; }
   }
   // unspent hours → rest at 0.5/h; overwork → stress
-  const unspent = Math.max(0, v.budget - worked);
+  const restH = plan.reduce((t, a) => t + (a.activityId === 'rest' || a.activityId === 'family_time' ? a.hours || 0 : 0), 0);
+  worked += (p.hours.talkHours || 0) + (p.hours.cardHours || 0);
+  const unspent = Math.max(0, v.budget - worked - restH);
   if (unspent > 0) applyDelta(state, { path: 'stress', amount: -2 * 0.5 * unspent * mult, reason: 'Unspent hours (rest)', source: 'hours', kind: 'hours' });
   const over = Math.max(0, worked - 55);
   if (over > 0) applyDelta(state, { path: 'stress', amount: HOURS.stressPerHourOver55 * over * (state.flags?.campaign ? 1.5 : 1), reason: 'Long hours', source: 'hours', kind: 'system' });

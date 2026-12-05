@@ -56,7 +56,7 @@ export const WRITING = F({
 
 export const GALLUP = F({
   honeymoon: { PC: 1.5, decayPerWeek: 0.15 },        // design value
-  economyDrag: 0.06,                                   // govt points per week per CPI point above 8 (design value)
+  economyDrag: 0.2,                                    // govt points (level, 26-week decay) per week per CPI point above 8 (design value; tuned by sim/run.js so Dec 1979 PC sits near 30 and Prince Albert goes NDP)
   noise: 0.35,                                         // weekly N(0, noise) per party (design value)
   meanRevert: 0.02,
   timeForChange: 0.5,                                  // §9.3 per full year in office after the first

@@ -169,7 +169,8 @@ export function checkObjectives(state, world) {
   for (const set of p.objectives.filter((s) => s.status === 'open')) {
     const atEnd = state.week >= set.toWeek;
     for (const it of set.items) if (!it.done && itemDone(state, set, it, atEnd)) it.done = true;
-    if (set.items.every((i) => i.done)) {
+    // a set completes only in a week the member actually played (a held week never completes one, §6.5)
+    if (set.items.every((i) => i.done) && !(p.nmr?.consecutive > 0)) {
       set.status = 'done'; set.doneWeek = state.week;
       const gain = 8 + rngFor(state, 'obj-gain', set.patron).int(0, 7);
       moveBar(state, set.patron, gain, `${BAR_LABELS[set.patron]} objectives met`);
@@ -202,6 +203,7 @@ export function gates(state, world, post) {
   const tier = POSTS[post]?.tier;
   if (tier == null) return { ok: false, unmet: [{ req: 'unknown post' }] };
   if (p.menaces.rumour >= 5) unmet.push({ req: 'Rumour below 5', have: p.menaces.rumour, need: '< 5', how: ['wait it out', 'stay clean'] });
+  if ((p.nmr?.consecutive || 0) >= 2) unmet.push({ req: 'Be seen to show up', have: `${p.nmr.consecutive} weeks absent`, need: 'present', how: ['play a week'] });
   if (p.outOfCaucus) unmet.push({ req: 'Sit in caucus', have: 'out', need: 'in', how: ['bring Rumour below 5'] });
   if (tier === 0.5) {
     need(wih >= 8, 'Weeks in the House', wih, 8, ['time']);
@@ -330,4 +332,38 @@ export function assignCommittee(state, world) {
   p.posts.push({ post: 'committee_member', detail: p.house.committee, since: state.week, tier: 0 });
   state.log.push({ week: state.week, type: 'committee', ref: p.house.committee });
   return p.house.committee;
+}
+
+/**
+ * Tier-1 round for the code-only continuation (M0 sims, ARCH §14): a quarterly shuffle after the 1980 election.
+ * Government members compete for parliamentary secretary / regional chair / prized committee; opposition members
+ * for minor critic files. Gated by gates(); the field is the player's party in the region. Returns a debrief or null.
+ */
+export function tier1Round(state, world) {
+  const p = state.player;
+  if (p.posts.some((x) => (x.tier ?? POSTS[x.post]?.tier ?? 0) >= 1)) return null;
+  const inGov = state.government?.party === p.party;
+  const options = inGov ? ['parl_secretary', 'regional_chair', 'prized_committee'] : ['critic', 'prized_committee'];
+  const open = options.filter((post) => gates(state, world, post).ok);
+  const region = world.ridingById[p.ridingId]?.region;
+  const field = Object.keys(state.ridings).map((rid) => [rid, state.ridings[rid].mp]).filter(([rid, id]) => id && id !== p.id && partyOf(state, world, id) === p.party && world.ridingById[rid]?.region === region)
+    .map(([, id]) => id).filter((id) => !(state.npcs[id]?.posts || []).some((x) => (POSTS[x]?.tier ?? 0) >= 1));
+  const roles = Math.max(1, Math.round(field.length / (inGov ? 6 : 4)));
+  const rng = rngFor(state, 'selection-t1');
+  const scored = field.map((id) => ({ id, score: (state.npcs[id]?.merit ?? round(rngFrom(state.seed, 'npc-merit', id).normal(SELECTION.rivalMean, SELECTION.rivalSd), 1)) + rng.range(-SELECTION.poolNoise, SELECTION.poolNoise) }));
+  const M = merit(state, world);
+  if (open.length) scored.push({ id: p.id, score: M.merit + rng.range(-SELECTION.poolNoise, SELECTION.poolNoise) });
+  scored.sort((a, b) => b.score - a.score);
+  const winners = scored.slice(0, roles);
+  for (const w of winners) if (w.id !== p.id) { const d = state.npcs[w.id] ||= {}; (d.posts ||= []).push(inGov ? 'parl_secretary' : 'critic'); }
+  const won = winners.some((w) => w.id === p.id);
+  let post = null;
+  if (won) {
+    post = open[0];
+    p.posts.push({ post, detail: POSTS[post].label, since: state.week, tier: POSTS[post].tier });
+    state.log.push({ week: state.week, type: 'post_won', ref: post, tier: POSTS[post].tier });
+  }
+  const d = { week: state.week, tier: 1, roles, fieldSize: scored.length, won, post, gated: !open.length, rank: open.length ? scored.findIndex((s) => s.id === p.id) + 1 : null };
+  p.debriefs.push(d);
+  return d;
 }

@@ -70,8 +70,9 @@ function judgeResult(payload, world, scores, flags, rng, kind) {
 const INTENT_BY_MOOD = { friendly: ['warmer', 'no_change', 'wants_something', 'offers_deal'], neutral: ['no_change', 'wants_something', 'offers_deal', 'warmer'], guarded: ['no_change', 'cooler', 'refuses'], hostile: ['cooler', 'refuses', 'ends_meeting'] };
 function npcResult(payload, world, rng) {
   const ctx = payload.ctx || {};
-  const reg = ctx.regardNow ?? 0;
-  const mood = reg >= 40 ? 'friendly' : reg >= 0 ? 'neutral' : reg >= -40 ? 'guarded' : 'hostile';
+  // the card's code-written facts carry the regard label (GM-CONTRACT §4.3): "Regard: Warm"
+  const label = String((ctx.npc?.facts || []).find((f) => String(f).startsWith('Regard:')) || '').toLowerCase();
+  const mood = /ally|warm/.test(label) ? 'friendly' : /enemy/.test(label) ? 'hostile' : /cold/.test(label) ? 'guarded' : 'neutral';
   const menus = ctx.menus || { intents: ['no_change'], deals: [], asks: [] };
   let intents = INTENT_BY_MOOD[mood].filter((i) => menus.intents.includes(i));
   if (!menus.deals?.length) intents = intents.filter((i) => i !== 'offers_deal');

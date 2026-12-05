@@ -4,7 +4,7 @@
 
 The game follows the forum polsims it is modelled on: PolUK (politicsuk.net) first, then PolCan and the US Gov Sims, along with r/MHOC, r/cmhoc and Model US Gov. It keeps what made them fun: weekly turns, writing that visibly moves the numbers, a historical start that you then make your own, a press as a second career, and a provincial ladder below the national one. The AI-run cast fixes what killed them: too few players for too many seats, burnout among the human moderators and suspicion that the modellers were biased.
 
-**Status:** design, revision 4 with M0 verification round 1 applied, ready to build. Revision 3 applied two reviews (one on player experience; one on feasibility, cost and legal risk) to the merged systems, game-master and NPC/narrative designs, the research notes and both rounds of owner answers. Revision 4 folds in the forum-games mechanics catalogue (owner answer 8): every catalogue mechanic that fits now lives in its home section, and where the catalogue and revision 3 disagreed, one rule was picked and logged in §18.2. A consistency check on revision 4 also added owner answers 13 and 14: conversations and channels as a core system (§11A), owner funding with a $10 daily cap (§13.8), all start modes as equal options (§3.1), and a verification pass as a ship gate (§16 M0). The first round of that pass (December 2026) is folded in: every [?] line was checked against English and French Wikipedia and Elections Canada's *A History of the Vote in Canada*, the results are in `scratchpad/allpol/facts-check.md` (112 rows), and three sourced data files now seed the game (`data/ridings-1979.json`, `data/people-1979.json`, `data/calendar-1979-1990.json`). Source files are in `scratchpad/allpol/` (research-parliament, research-procedure, research-events, research-ridings, forum-polsims, forum-rpg, forum-media-corruption-world, MECHANICS-CATALOGUE, design-npcs-narrative, ridings-1979.json, owner-answers-2).
+**Status:** design, revision 4 with M0 verification round 1 applied, ready to build, plus the December 2026 additions from owner answers 17–20 and the forum-UX direction: a dynamic party system with mergers (§9D), census and redistribution (§9E), many pollsters and a polling average (§9.6), generated events after 1990 (§12.9) and the client as a forum (§15). Revision 3 applied two reviews (one on player experience; one on feasibility, cost and legal risk) to the merged systems, game-master and NPC/narrative designs, the research notes and both rounds of owner answers. Revision 4 folds in the forum-games mechanics catalogue (owner answer 8): every catalogue mechanic that fits now lives in its home section, and where the catalogue and revision 3 disagreed, one rule was picked and logged in §18.2. A consistency check on revision 4 also added owner answers 13 and 14: conversations and channels as a core system (§11A), owner funding with a $10 daily cap (§13.8), all start modes as equal options (§3.1), and a verification pass as a ship gate (§16 M0). The first round of that pass (December 2026) is folded in: every [?] line was checked against English and French Wikipedia and Elections Canada's *A History of the Vote in Canada*, the results are in `scratchpad/allpol/facts-check.md` (112 rows), and three sourced data files now seed the game (`data/ridings-1979.json`, `data/people-1979.json`, `data/calendar-1979-1990.json`). Source files are in `scratchpad/allpol/` (research-parliament, research-procedure, research-events, research-ridings, forum-polsims, forum-rpg, forum-media-corruption-world, MECHANICS-CATALOGUE, design-npcs-narrative, ridings-1979.json, owner-answers-2).
 
 **Fact tags:**
 - **[firm]** means safe to state as history.
@@ -36,6 +36,8 @@ Untagged content is design, not history. "Verified" here means two Wikipedia pag
    - 9A. Provincial politics
    - 9B. Municipal politics
    - 9C. Media careers and the media empire
+   - 9D. The party system: new parties, decline and mergers
+   - 9E. Census and redistribution
 10. Special events
    - 10A. Corruption, scandal and the law
    - 10B. Global politics and foreign advising
@@ -44,7 +46,7 @@ Untagged content is design, not history. "Verified" here means two Wikipedia pag
 12. The world and how history diverges
 13. The AI game master
 14. Server and architecture
-15. UI and screens
+15. UI: the forum
 16. Build plan
 17. Open questions for the owner
 18. Inspirations (and the catalogue reconciliation log)
@@ -83,6 +85,8 @@ Untagged content is design, not history. "Verified" here means two Wikipedia pag
 | Perfect writer who skips caucus and riding work reaches cabinet by 1984 | under 3% |
 | Keep a PC tossup or lean seat in Feb 1980 with good play | 55–70%; with no campaign work, at least 60% lose |
 | SoCred MP keeps their seat in 1980 without an extraordinary arc | under 20% |
+| A committed player's new party wins a seat within two general elections (§9D.4) | 10–20%; official status (12 seats) under 5% |
+| Major party-system events (a new party winning a seat, a merger, a represented party's death), 1979–2009 | median 2, never more than 4 (§9D.3) |
 | Comeback after a defeat, within one cycle, with heavy work | 30–50% |
 | A maximum-effort player burns out | in 8–12 weeks unless they rest about 6 hours a week |
 | The median week of a competent player (all-2s writing, starting stats) | net-positive deltas |
@@ -119,7 +123,7 @@ From week 7 the summer **fast-forwards in batches** (§2.4) under your watch con
 The turn follows play-by-mail Diplomacy: talk freely, then lock orders that all resolve together.
 
 1. **Briefing** (GM, about 400–700 words). Every briefing uses the same three-part template (play-by-post GM craft), so hundreds of turns stay readable at a glance:
-   - **State block** (code-rendered, never written by the GM): date, sitting or recess, Gallup (first week of the month), your confidence bars (§4.5), key meters, Nerve, Rumour (Evidence only as a heat band), open arcs and deadlines, promises outstanding;
+   - **State block** (code-rendered, never written by the GM): date, sitting or recess, the polling average and the latest polls (§9.6), your confidence bars (§4.5), key meters, Nerve, Rumour (Evidence only as a heat band), open arcs and deadlines, promises outstanding;
    - **Narrative:** the news digest (three to six items), Gallery Gossip (§12.8), the in-tray (pink slips, letters, invitations, favours falling due, the **opportunity deck**, §2.5), and House business for the week;
    - **Hooks:** 2–4 suggested moves for the week, built by code from open arcs, cards and NPC asks, plus a free-text line. Hooks are suggestions; the Plan step is where you commit.
 2. **Negotiate** (optional, mid-week). Conversations in any channel (§11A): phone calls, notes, dinners, letters, back-room group threads and party meetings, within the weekly allowance of 24 voiced exchanges (§11A.5). At least one thread a week is **NPC-initiated**: the phone rings, someone wants something, and you reply in your own words. Promises made here go into the Promises ledger. Nothing is binding until committed.
@@ -127,7 +131,7 @@ The turn follows play-by-mail Diplomacy: talk freely, then lock orders that all 
 4. **Write.** Each written activity opens a composer with a brief and a word band, for example "Press release, 150–400 words, audience: riding weeklies". Writing can be done in French, and is graded in French.
 5. **Commit.** Orders lock: votes, speeches, filed stories, donations accepted, secret actions.
 6. **Resolve.** In code order:
-   - the world tick (economy, Gallup drift, calendar);
+   - the world tick (economy, opinion drift and poll releases, calendar);
    - anchor checks;
    - NPC actions;
    - the player's hours-only activities;
@@ -144,7 +148,7 @@ The turn follows play-by-mail Diplomacy: talk freely, then lock orders that all 
 - The **Standing Plan** carries over by default, with presets (Riding week, Ottawa week, Campaign week). The Desk highlights one **big call this week**.
 - The expected judged load is **1–3 items a week**. Routine items (S.O. 43, the weekly column, form letters) can go to your **legislative assistant**: an aide draft costs LA hours, resolves at a fixed 0.5× that can never Flop or Backfire, and makes no AI call. Writing yourself is the lever for the pieces that matter.
 - Before you submit, the **aide's pre-read** (code only, free) flags the length band, a missing local hook and period-wrong words. Judging is final, so this is how players learn without paying for re-rolls.
-- Each week ends with a one-line **doorstep read** from the riding ("At the Legion they liked your piece on the Lift Lock"). Gallup is monthly; the doorstep read shows writing moving something every week.
+- Each week ends with a one-line **doorstep read** from the riding ("At the Legion they liked your piece on the Lift Lock"). National polls arrive a few times a month (§9.6); the doorstep read shows writing moving something every week.
 
 ### 2.3 Time budget
 
@@ -296,8 +300,8 @@ Every mode starts at the **bottom rung** of its ladder: backbencher, rank-and-fi
 
 Outsiders and provincial or city starts may also choose provincial parties (§9A): PQ, Union nationale, BC Social Credit, Western Canada Concept from 1980, or a municipal slate such as Montreal's Civic Party or MCM.
 
-Each party has state:
-- `cohesion`, `treasury`, `pollsByRegion`, `leaderSecurity`, `discontent` (§11.6);
+Each party is a data record (§9D.1); these four are the starting House parties, not a fixed list, and new parties can form, merge or die in play (§9D). Each party has state:
+- `cohesion`, `treasury`, `leaderSecurity`, `discontent` (§11.6); its regional standing lives in the opinion state (§9.6);
 - `factions[]`, for example:
   - PC: Red Tories, Western populists, Quebec nationalists, Bay Street;
   - Liberal: Trudeau loyalists, Turnerites, Western Liberals, the Quebec caucus;
@@ -1175,7 +1179,7 @@ The owner's answer: "it is very hard, but it is up to the player what to make of
 | **The Deal with Clark** | The excise-tax and party-status bargain is a `Deal` object (§7.3). A SoCred player can negotiate the terms: party status by a rule change, the 18-cent-a-gallon gasoline "energy tax" [verified: 1979 Canadian federal budget] softened, Quebec projects. Each kept term raises SoCred in its ridings; each broken one moves Quebec voters to the Liberals. |
 | **Ralliement fundraising loop** | No big donors. Money comes from parish suppers, caisse networks and direct mail in rural Quebec: lower yield per hour, but loyal donors (5% churn, not 10%). |
 | **Western cousins** | BC Social Credit governs the province; Alberta Social Credit is the Official Opposition with 4 seats under Bob Clark [verified: 1979 Alberta general election] (§9A.1). Recruiting candidates, organizers and money from them is a multi-week arc per province. Each has its own agenda and may refuse to be tied to a Quebec party. |
-| **Name and brand** | Stay Social Credit, rename, merge with a movement (the WCC from 1980), or turn Quebec-nationalist. The choice changes which voters and cousins respond, and it is a convention vote you must win. |
+| **Name and brand** | Stay Social Credit, rename, merge with a movement (the WCC from 1980), or turn Quebec-nationalist. The choice changes which voters and cousins respond, and it is a convention vote you must win. A merger needs a supermajority at both parties' votes (§9D.6). |
 | **Floor crossing** | Always available; the GM never treats it as illegitimate (§11.6). |
 | **Party Strength** (Politics & War alliance-building) | Every party carries `strength` 0–100 per province: riding associations, organizers, money and candidates. It grows with Organization-driven hours (recruiting, fundraising, founding associations: +1 to +3 per 6 h) and decays 1 a quarter without work. **Below 25** in a province, the party's candidates there have their base share capped at the provincial poll and no star can be recruited; **at 25 or more** they are viable and the seat model treats them normally. SoCred starts near 15 in Quebec and under 10 elsewhere [design values]. |
 
@@ -1214,7 +1218,7 @@ The **SoCred Revival** arc (E50) strings these together for an outsider or a sur
 
 - Every recorded division is computed in code: whip lists, attendance, pairs, free votes and party lines.
 - Each NPC MP votes by party line × whip compliance, adjusted by ideology distance, riding interest and debts to the player.
-- **Live tallies** (Mafia's day-phase vote count). For set-piece votes (confidence votes, close divisions, caucus revolts, leadership reviews, nomination meetings and convention ballots) the screen shows a **live count** during the week that moves as NPCs respond to your negotiate-phase calls, and locks at the deadline. Everyone sees it as a band ("140–146 for"); the exact count needs a whip post, a confidant in the whip's office, or, for a party vote, an organizer's role. Ordinary divisions show only the result.
+- **Live tallies** (Mafia's day-phase vote count). For set-piece votes (confidence votes, close divisions, caucus revolts, leadership reviews, nomination meetings, convention ballots and merger ratification votes, §9D.6) the screen shows a **live count** during the week that moves as NPCs respond to your negotiate-phase calls, and locks at the deadline. Everyone sees it as a band ("140–146 for"); the exact count needs a whip post, a confidant in the whip's office, or, for a party vote, an organizer's role. Ordinary divisions show only the result.
 
 ### 8.4 Committees
 
@@ -1300,13 +1304,14 @@ A campaign runs 7–8 weekly turns, with at least 47 days of writ [single-source
 
 **The national campaign:**
 - Each leader NPC runs a campaign with a pre-set quality and events: gaffes, platform rollouts, debates.
-- Gallup by region is published weekly (±3).
+- Several firms publish during a campaign (Gallup weekly; Quebec firms on Quebec; others every week or two, §9.6); regional numbers carry wider error.
 - Your influence on national numbers comes only through your role, for example a platform plank you wrote, or your national tour.
 
 ### 9.3 The seat model (all 282 ridings)
 
 **Base shares.** Owner answer 14 makes the **actual 1979 riding vote shares** the required seed, and they are now loaded: `baseShares` = `shares1979` from `data/ridings-1979.json` (PC, LIB, NDP, SC and OTH for every riding) [single-source per riding: each riding's article; party sums equal the national totals]. No estimate or normalization is needed; the margin-band stand-in of revision 4 is retired.
 - `OTH` (minor parties and independents) is carried as a fixed share and does not swing.
+- **Any number of parties.** Shares run over the party list (§9D.1). A party founded in play gets riding shares from its regional opinion spread by its base weights, and a party that dies passes its voters to the orphaned-base pressure (§9D.3) and back into the opinion state.
 - A party with no 1979 candidate in a riding (often SoCred outside Quebec) has share 0 and stays at 0 unless it nominates one. A new candidate starts at a floor of 1–3 points [design value].
 - The riding's real 1979 turnout, where known (59 of 282), sets its turnout; elsewhere code uses the provincial average [design value].
 
@@ -1324,11 +1329,11 @@ share_p = baseShares_p × (1 + 0.5·relSwing_p,region) + 0.5·absSwing_p,region
 normalize → first past the post → flag 15% reimbursement
 ```
 
-**Where the swing comes from.** relSwing and absSwing come from Gallup, which code drifts each week from events, leaders' campaigns and two churn terms that stop anyone staying on top for good (a cross-cutting lesson of the polsims):
+**Where the swing comes from.** relSwing and absSwing come from the true opinion state (§9.6), which no one sees directly and which code drifts each week from events, leaders' campaigns and two churn terms that stop anyone staying on top for good (a cross-cutting lesson of the polsims):
 - **party Sleaze:** −0.5 national points per Sleaze point (§10A.7);
 - **time for a change:** a governing party loses 0.5 points for each full year in office after the first.
 
-Each published poll carries a **footnote listing its inputs** in plain words ("Tories −1.5: budget backlash; −0.5: Sleaze"), the transparent model that answers the polsims' "biased modeller" complaint. Your own writing shows up there through Local and Profile, and weekly in the doorstep read (§2.2).
+The polling average carries a **footnote listing the opinion state's inputs** in plain words ("Tories −1.5: budget backlash; −0.5: Sleaze"), the transparent model that answers the polsims' "biased modeller" complaint. Your own writing shows up there through Local and Profile, and weekly in the doorstep read (§2.2).
 
 **Diaspora and community blocs.** The Ethnic communities interest group is split into blocs (Ukrainian, Polish, Jewish, Arab, Sikh, Portuguese, Greek, Italian and Chinese Canadians, among others), each with a weight per riding taken from census-based data (an open M0 data task: the weights are not yet loaded, and `setting`, `language` and `region` in the riding file are still estimates [?: 1976 and 1981 census]). Foreign-policy votes, statements and World Desk decisions (§10B.1) move a bloc's term by ±1–4 points in the ridings where it is weighted. Blocs react to documented policy stakes (a boycott, an immigration case, a homeland crisis), never to stereotypes, and generated bloc leaders are reviewed with the other community content (§17, Q13).
 
@@ -1348,12 +1353,12 @@ Each published poll carries a **footnote listing its inputs** in plain words ("T
 - The same model on one riding, with swing = national mood × 1.5 against the government.
 - They draw high attention: the parties send MPs, and the player can be sent too.
 - **Vacancy timing:** the writ must be issued between 11 and 180 days after the Speaker's warrant reaches the Chief Electoral Officer [single-source: Casual vacancy; ?: whether the 1979 Act said the same], and polling day follows at least 47 days later. Code sets polling day **13–26 weeks** after the vacancy, earlier when the government thinks it can win, so there is nearly always a by-election somewhere on the calendar.
-- **Redistribution** (generated years): the next Representation Order (295 seats under the Representation Act, 1985, first used in 1988 [verified: 1988 Canadian federal election; Representation Act, 1985]) redraws the map. Merged ridings force incumbents of the same party into nomination fights; that churn is deliberate.
+- **Redistribution:** each decennial census starts a readjustment of seats and boundaries (§9E). The real track's next map is the 1987 Representation Order of 295 seats, first used in 1988 [verified: 1988 Canadian federal election; Representation Act, 1985]. Merged ridings force incumbents of the same party into nomination fights; that churn is deliberate.
 
 ### 9.4 Leadership reviews
 
 **Party discontent** D (0–100) is recomputed weekly from:
-- the Gallup gap to the best rival;
+- the gap to the best rival in the polling average (§9.6);
 - the leader's approval;
 - by-election losses;
 - aggrieved MPs;
@@ -1418,6 +1423,56 @@ Each term decays (§11.6). Starting values: PC 18, LIB 22, NDP 5, SC 30.
 - Leader duties take 15–35 hours a week, player-set like a portfolio (§5.5), plus a national tour.
 - The minimum time before a review is 2 years.
 - A leader without a seat must find one through a by-election, with an NPC asked to stand aside (a debt). This is template E38, the Central Nova model [firm].
+
+### 9.6 Polls, pollsters and the polling average
+
+From the owner's forum-UX direction (FORUM-UX.md §7): "make the polling bar an aggregate, not just one pollster, and give each pollster a bias and whatnot to make it unique." Polls are instruments that sample the world; they are never the world.
+
+**The true opinion state (code).** `opinion[region][party]` (vote intention, undecided share and leader approval, for every party on the party list, §9D.1) is the hidden state that the seat model reads (§9.3). Code drifts it weekly from events, campaigns, Sleaze, the time-for-a-change drag and the churn terms. Nobody in the game, the player included, ever sees it directly: they see polls of it. It is seeded on 4 June 1979 from the 22 May 1979 result by region [verified: ridings-1979.json totals].
+
+**Each published poll** is generated by code: `poll = opinion(at the field midpoint) + houseEffect(firm) + methodEffect + samplingNoise`, then rounded to whole points as the period's papers printed them, with the undecided share reported separately.
+- **Sampling noise:** for each party, N(0, SE) with SE = √(p(1 − p)/n_eff) and n_eff = n ÷ design effect (1.5 for in-person household interviews, 1.3 for telephone) [design values]. Regional subsamples use their own n, so a Prairie number from a national poll is much noisier.
+- **House effect:** a per-firm, per-party lean of ±0.5 to ±2 points, plus a small lean on the undecided share. House effects are **game inventions**, drawn from the world's seed when a new world starts, so no real firm has a fixed lean across worlds. They are modest by rule (|effect| ≤ 2 [design value]), and the Library of Parliament help board and the credits say so plainly (§12.7).
+- **Field and lag:** a poll's numbers reflect the opinion state at its field midpoint, and it is published 1–2 weeks later (a few days in a campaign) [design values]. A poll can therefore miss a late shift, as the final 1979 Gallup poll did: PC 37.5, Liberal 37.5, against a result of PC 35.9, Liberal 40.1 [single-source: Opinion polling for the 1979 Canadian federal election].
+
+**The roster.** Only firms active at the in-game date appear. The table below is the starting roster and its historical additions to 1990. Code may found a fictional new firm at most once every 4 in-game years in generated years, and a firm whose rating falls below 0.3 for two elections can fold [design values].
+
+| Firm | Active in game from | Coverage and clients | Method of the era | Typical sample | Frequency | Tags |
+|---|---|---|---|---|---|---|
+| Canadian Institute of Public Opinion (the Gallup Poll) | Start | National and regional; syndicated to papers | In-person household interviews [?: method in 1979] | about 1,000 [design value] | Monthly; weekly in campaigns | Monthly published polls [single-source: research-procedure.md]; the most frequent published firm in 1979, 1984 and 1988 [verified: Opinion polling for the 1979, 1984 and 1988 Canadian federal elections]; founding year [?: commonly given as 1941] |
+| Carleton University surveys | Start | National, academic, for broadcasters and chains | Telephone [?: survey method] | about 2,000 [design value] | Campaigns only | CBC–Carleton in 1979 and Carleton–Southam in 1984 [single-source: the 1979 and 1984 polling pages] |
+| CROP | Start | Quebec specialist; national for a Toronto daily in 1984 | In-person and telephone [?: survey method] | about 1,000–1,500 | Quarterly; campaigns | The Globe–CROP series of 1984 [single-source: Opinion polling for the 1984 Canadian federal election]; founding year [?: firm history] |
+| SORECOM | Start | Quebec | [?: survey method] | about 1,000 | Irregular | Published in 1984 and 1988 [single-source: the 1984 and 1988 polling pages]; founding year [?: firm history] |
+| Environics | Start | National; Toronto | Telephone [?: survey method] | about 1,500 | Quarterly | Founded 1970, founding president Michael Adams [single-source: Environics]; published in 1988 [single-source: Opinion polling for the 1988 Canadian federal election] |
+| Angus Reid Group | Start, as a small Winnipeg firm polling the Prairies; national after it first rates well at an election | Prairies, then national | Telephone | about 1,500 (the 1988 polls had about 1,500 at ±2.5) | Monthly once national | Founded 1979 in Winnipeg [verified: Angus Reid (entrepreneur); fr: Angus Reid]; 1988 sample sizes [single-source: Opinion polling for the 1988 Canadian federal election] |
+| Decima Research | 1980 | The PCs' internal pollster; occasional commercial releases | Telephone | 1,000–2,000 | Continuous for the party | Founded by Allan Gregg "soon after" the 1979 campaign; the PC pollster in 1984 and 1988 [single-source: Allan Gregg] |
+| Goldfarb Consultants | Start | The Liberals' internal pollster | [?: survey method] | [?: sample sizes] | Continuous for the party | Martin Goldfarb as the Liberal pollster [single-source: research-procedure.md, marked as recollection; ?: dates and firm name] |
+| Ekos Research Associates | 1980 | Government contracts; later public polls | Telephone | about 1,000 | Irregular | Founded 1980 by Frank Graves [single-source: Ekos Research Associates] |
+| Insight Canada Research | 1985 | National | Telephone | about 1,000 | Campaigns | Founded 1985 by Michael Marzolini, later Pollara [single-source: Pollara]; published in 1988 [single-source: Opinion polling for the 1988 Canadian federal election] |
+| Léger & Léger | 1986 | Quebec, then national | Telephone | about 1,000 | Monthly in Quebec | Founded 1986 by Marcel and Jean-Marc Léger [single-source: Léger (company)] |
+| The NDP's pollster | Start | Internal | Telephone | 500–1,000 | Before conventions and campaigns | A fictional firm [design value]; the NDP's real pollster is not identified [?: NDP campaign histories] |
+
+Social Credit has no pollster; any new party (§9D) can hire one once it has $25,000 a year to spare [design value].
+
+**Ratings.** Each firm starts with a rating of 0.5–0.8 [design value]; the Gallup Poll starts at 0.65, bruised by its tied final 1979 poll [design value]. After each general election (and, for regional firms, each provincial election and major by-election in their area), code scores the firm's final poll by its mean absolute error and updates the rating: `rating ← 0.7·rating + 0.3·accuracyScore` [design value]. An Editorials and Polls column, "How the pollsters did", reports the scores in period voice.
+
+**The polling average** (game chrome, shown on the Pulse and in the side panel's poll widget, §15):
+- **Weights:** recency (a half-life of 3 weeks, 1 week during a campaign) × √n × rating. Leaked internal polls count at 0.3 weight, riding polls not at all [design values].
+- **Display:** the average for each party, a trend line, an uncertainty band (the weighted standard error plus the spread between firms), and the list of the latest polls, each with firm, client paper, field dates, sample, method, numbers and undecided share.
+- **No house-effect correction by default.** After two general elections the player can switch on an "adjusted average", which uses code's estimate of each firm's lean from its record, never the hidden true value.
+- **The inputs footnote** (§9.3) belongs to the average: it lists in plain words what drifted the opinion state this period. Each individual poll carries only "includes this firm's house effect and sampling error".
+- **Period voice.** The average is a game tool. In-world text (papers, NPCs, the Commentariat) cites individual polls by firm ("the latest Gallup", "the CROP poll in *Le Réveil*") and never says "aggregate" (§12.5).
+
+**Internal party polls.** Each party's pollster runs private national, regional and riding polls for the party, from code, with the same noise and a smaller house effect [design value].
+- Who sees them: the leader's office sees the full report; a caucus member sees the summary on the national caucus board; a minister sees the regional tables for their region; others see nothing.
+- **Leaks.** Leaking an internal poll (selectively, with spin) is an action for a player with access, or an NPC move. It runs as a leak: traced at 25% + 10% per earlier leak (§5.3), with Leader Loyalty −5 to −20 if traced. A leaked poll runs in a paper as "party sources" and enters the average at 0.3 weight.
+- Internal polls feed party decisions in code: a leader's election call, a leadership review push (§9.4 at D 70), merger talks (§9D.6).
+
+**Commissioned riding polls.** A player can buy a riding poll for $1,500–4,000 (1979 dollars), with n of 300–500 and an error of ±8 points, or ±3 with the Polling literacy skill (§3.9) [design values]. Riding polls never enter the national average.
+
+**Releases are news.** Every published poll is posted in the Editorials and Polls board, runs in its client paper's poll box and front page, and goes to the side panel. NPCs react to polls (discontent uses the average, §9.4), and a poll showing a party collapsing in a region raises that region's emergence pressure (§9D.3).
+
+**The GM never invents a number.** It may write a poll's headline and the client paper's spin from the computed release.
 
 ---
 
@@ -1515,7 +1570,7 @@ These are real dates [verified: each election page; `calendar-1979-1990.json` ho
 | A province changes government | The premier NPC is replaced; federal-provincial temperature resets; the federal party's regional polls move ±2 for its cousin |
 | Premier regard toward the PM | Conference outcomes, energy and constitutional deals, endorsements in federal campaigns |
 | The Quebec referendum result | Unity temperature; Quebec seat swings; the constitutional path (§12.3) |
-| Western alienation (NEP, Crow Rate) | WCC and separatist strength; Western swing against the federal government |
+| Western alienation (NEP, Crow Rate) | WCC and separatist strength; Western swing against the federal government; the Western emergence-pressure meter (§9D.3) |
 | The provincial machine's health | Federal organizers and volunteers in that province (±GOTV) |
 
 ### 9A.6 The 1980 Quebec referendum as a playable set piece
@@ -1711,6 +1766,270 @@ The fictional Press Gallery (§11.2) are your colleagues and rivals. **NPC journ
 
 ---
 
+## 9D. The party system: new parties, decline and mergers
+
+From owner answers 17 and 18: "In real life some of these parties came and went, new ones emerged... allow for this rare but possible event in game; it might happen once per decade or less", and mergers "must absolutely be possible", but only by a supermajority at **both** parties' conventions or delegate votes. The game starts with four parties in the House and a fringe of small registered ones, but no system is written for four.
+
+### 9D.1 Parties are data
+
+Every party, real or founded in play, is a record:
+
+```jsonc
+{
+  "id": "PC", "real": true, "founded": "1942",
+  "name": {"en": "Progressive Conservative Party of Canada", "fr": "Parti progressiste-conservateur du Canada"},
+  "short": "PC", "tag": "PC", "nicknames": ["Tories"], "colours": {"primary": "#1a4b8c", "ink": "#ffffff"},
+  "emblem": "emblems/pc.svg",
+  "ideology": {"econ": 20, "fed": 25, "quebec": -20, "energy": 30, "social": 15, "continental": 20},   // party mean, §11.3
+  "base": {"regions": {"AB": 0.9, "QC": 0.2}, "groups": {"business": 2, "farmers": 1}},
+  "lifecycle": "official",        // movement | registered | represented | official | unrepresented | deregistered | receivership | merged | dissolved
+  "registration": {"registered": true, "since": "1970", "candidatesLastGE": 282},
+  "constitution": {"leaderReview": {"threshold": 0.67}, "mergerThreshold": 0.667, "ratificationBody": "delegates",
+                   "amendThreshold": 0.667},           // data objects, changeable by convention (§8.6)
+  "pollster": "pollster_decima", "provincialCousins": ["PC-ON", "PC-AB"], "factions": ["Red Tories", "Western populists"],
+  "state": {"seats": 136, "cohesion": 64, "treasury": 0, "strength": {}, "sleaze": 0, "discontent": 18, "leaderSecurity": 58}
+}
+```
+
+**Lifecycle.** A `movement` (no legal standing) becomes `registered` with Elections Canada (§9D.2), `represented` with its first MP and `official` at 12 seats. Going down, it becomes `unrepresented` (no MPs), `deregistered` (it fell short of the registration rule), `receivership` (debts it cannot service for 4 quarters [design value]), and finally `merged` or `dissolved`. The party list in the save holds every party ever active; dead parties stay as records for Hansard, the Hall of Records and the riding history.
+
+**How every system handles any number of parties.** An engine fixture with seven parties (two founded in play, one merged away, one deregistered) runs every system test from M0 (§16).
+
+| System | Rule |
+|---|---|
+| **Seats** (§9.3) | Share vectors run over the party list plus `OTH`. A party with no candidate in a riding has share 0. A new party's first riding shares come from its regional opinion, spread by its base weights by riding setting and language [design value]; a party with a sitting MP gets that MP's incumbency term. First past the post is unchanged. |
+| **Opinion and polls** (§9.6) | The opinion state has one entry per active party per region. Pollsters name a party once it is registered and averages 2% nationally or 5% in a region over a quarter; below that it is in "other" [design values]. |
+| **The House** (§8) | Seating, QP slot lists, committee seats and research money follow lifecycle status: `official` parties get slots and seats by right in proportion to their numbers; members of other parties are treated like SoCred in 1979 (§8.1: at the Speaker's discretion). Divisions iterate over members, never over parties. |
+| **Caucus and whips** | Every party with an MP has a caucus board, a whip (a role, not a post with money, below 12 seats) and party-line logic (§7.5). |
+| **Defections** (§11.6) | The "other party" term in the defection formula ranges over every represented party, new ones included, so a floor crossing to a brand-new party uses the same engine. |
+| **Media** | Outlets' editorial lines are ideology vectors, not party lists, so a paper's stance toward a new party falls out of its ideology. Endorsements pick from the parties running in that riding or nationally. |
+| **GM** | Party cards for prompts are generated from the record. The bible's fact pack lists real parties with their founding dates; the anachronism lint (§12.5) keys real party names by date, so "Reform" or "Bloc" before their in-game founding is flagged, while a party founded in play under any name is not. The GM never creates or dissolves a party: code does, and the GM narrates. |
+| **UI** (§15) | Colours, emblem and tag come from the record. Every name in the forum carries its party tag ("Deborah Grey (Ref)"); each represented party gets its own private board set; dead parties' boards move to Archives. |
+
+### 9D.2 The rules of the period
+
+- **Registration.** The Canada Elections Act has let parties register since 1970, and a registered party's name appears on the ballot under its candidate's name [verified: Elections Canada, *A History of the Vote*, ch. 3]. To qualify, a party had to run candidates in at least 50 ridings; the rule stood until the Supreme Court struck it down in *Figueroa* (2003), and the Communist Party was deregistered in 1993 for falling short [verified: Elections Canada, *A History of the Vote*, ch. 4]. Other registration requirements of the period (officers, an auditor, a deadline before polling day) are [?: the 1970 and 1974 Acts' text]; the game requires a leader, two other officers and an application filed before the writ [design value].
+- **What registration buys.** The 1974 Election Expenses Act gave registered parties tax-credit receipts for donations, spending limits, reimbursement of half their broadcast advertising and broadcast time [verified: Elections Canada, *A History of the Vote*, ch. 3] (§4.1, §9.2). An unregistered movement cannot issue receipts, so its money comes from its founders and direct mail at a lower yield [design value].
+- **Losing registration.** In play, a registered party that runs fewer than 50 candidates at a general election is deregistered: its name leaves the ballot and it loses its tax receipts [design value applying the 50-candidate rule]. Social Credit dissolved in 1993 after struggling to keep 50 candidates [single-source: Social Credit Party of Canada].
+- **Official party status** in the House needs 12 seats [verified: Social Credit Party of Canada]. It brings research money, QP slots by right and committee seats (§7.6). Social Credit won 11 seats in 1974, one short [single-source: Social Credit Party of Canada].
+- These are data objects (§8.6): Parliament can change the 50-candidate rule or the 12-seat threshold by law or by a Standing Orders motion, and a governing party has its own reasons to.
+
+### 9D.3 Emergence pressure
+
+New parties grow out of pressure, never out of a scripted date. Code keeps a **pressure meter** (0–100) for each cause in each region where it can arise [design values throughout this subsection]:
+
+| Cause | Regions | Rises with | Falls with |
+|---|---|---|---|
+| Western alienation | BC, AB, SK, MB | NEP-type energy policy, Crow Rate fights, contracts sent east over Western bids (the CF-18 lesson, §10.3 A6), a government with few Western MPs, Northam News coverage | A Western-heavy cabinet, an energy deal, a big party adopting the grievance |
+| Quebec sovereignty and the constitution | QC | A failed constitutional round, language rulings, a federalist party's Quebec collapse, a referendum aftermath | A constitutional deal Quebec signs, a strong Quebec lieutenant |
+| Atlantic grievance | NL, PE, NS, NB | Fishery quota cuts, DREE cuts, base closures | Regional development spending |
+| Language backlash | Anglophone ridings in NB, ON, the West | Bilingualism rulings, official-languages rows | Calm years |
+| Environment | National, urban | Pollution events (§10.3 C28), acid rain, a big party ignoring them | A big party taking up the cause |
+| Moral traditionalism | National, rural | Free votes on abortion or capital punishment that go the other way, court rulings | A big party courting the vote |
+| Fiscal revolt | National, strongest in the West | Deficits, tax rises, high rates | Balanced budgets |
+| An orphaned base | Wherever a party collapses | A party falling below 10% in a region it once held, a leader scandal, a merger that leaves holdouts (§9D.6) | Recovery |
+| A charismatic defector | Wherever a Tier S or A figure with Profile ≥ 40 breaks with their party | The defector's grievance and Profile | Reconciliation |
+
+- **Weekly inputs:** event tags, the representation gap (the distance between a region's median ideology and the nearest viable party, §11.3), regional unemployment, party discontent (§9.4), the polling average (§9.6) and sympathetic coverage.
+- **Decay:** −2 a month, so most pressure fades. A big party that adopts the grievance (a policy turn, a cabinet post, a regional deal) cuts it by 10–25 at once, which is how real systems absorbed most insurgencies.
+- **Thresholds:**
+
+| Pressure | What happens |
+|---|---|
+| 40 | **A movement.** Conferences, a newsletter, a petition, a fictional organizer NPC (§11.2); Gallery Gossip and the regional papers notice. Code opens a `movement` record. |
+| 60 | **The founding window.** A founding assembly can be called if the movement has a leader with Profile ≥ 30 (an NPC or the player), at least $100,000 pledged, 3 organizers and Party Strength ≥ 15 in its core province (§7.6). For an NPC-led movement, code rolls once a quarter: 10% + 1% per point above 60. |
+| 75 | **Pull.** MPs and provincial members whose ideology is close get a defection term toward the movement (§11.6), and provincial cousins may offer their machine. |
+
+- **Frequency.** Most movements fade: in the headless sims, 70–85% of movements that reach 40 never found a party, and NPC-led foundings are capped at **one national party every 8 in-game years**. Counting new parties that win a seat, mergers and the death of a party with seats as **major party-system events**, a 30-year run (1979–2009) should see a median of 2 and never more than 4 (§13.9). A player-founded party does not count toward the NPC cap but must pass every gate below.
+- **Fringe parties** (Rhinoceros, Libertarian, Marxist–Leninist, Communist and the like) are background: they run candidates, take part of `OTH`, and never trigger the cap. In 1980 the Rhinoceros Party ran 121 candidates and the Marxist–Leninists 177 [single-source: List of federal political parties in Canada].
+
+**Real analogues in the game's window.** These are pressures the GM may echo, not dates. On the historical track (low divergence in the domain), a real founding fires as a soft anchor with p_hist × (1 − δ) only if its region's pressure meter has crossed 60 (§10.2); the real founders lead it only under the real-people rules (§12.4).
+
+| Analogue | What happened | Tags |
+|---|---|---|
+| Western Canada Concept | A Western separatist party; Gordon Kesler won the Olds–Didsbury provincial by-election of 17 Feb 1982 (§9A.2) | Founded 1980 or 1981 [?: founding year; Western Canada Concept gives 1981, §3.2 says 1980] |
+| Parti nationaliste du Québec | A federal sovereigntist party; 74 candidates in 1984 | [single-source: List of federal political parties in Canada]; founding year [?: party history] |
+| Green Party of Canada | Founded at Carleton University, Ottawa, on 4 Nov 1983; 60 candidates in 1984 under Trevor Hancock | [single-source: Green Party of Canada] |
+| Confederation of Regions | Founded in 1984 by Elmer Knutson, out of the Western Canada Federation; 55 candidates in 1984 | [single-source: Confederation of Regions Party of Canada] |
+| Christian Heritage Party | Founded 1987 at a convention in Hamilton; 63 candidates in 1988 | [single-source: Christian Heritage Party of Canada; List of federal political parties in Canada] |
+| Reform Party | A Western Assembly in Vancouver in May 1987; founded at a Winnipeg convention in October 1987, Preston Manning leader on 1 Nov 1987; first MP Deborah Grey, Beaver River by-election, 13 Mar 1989 | Founding [single-source: Reform Party of Canada]; the by-election [verified: calendar-1979-1990.json] |
+| Bloc Québécois | Lucien Bouchard left cabinet and the PC caucus in May 1990 over the Charest report on Meech Lake; Quebec PC and Liberal MPs formed a group around Meech's failure (22 Jun 1990); Gilles Duceppe won Laurier—Sainte-Marie on 13 Aug 1990 as an independent because the Bloc was not registered; the party was formally founded on 15 Jun 1991 | Bouchard and Meech [single-source: calendar-1979-1990.json]; Duceppe [verified: calendar-1979-1990.json; Bloc Québécois]; the group's 1990 date [?: calendar marks 15 Jun 1990 unverified]; the 1991 founding [single-source: Bloc Québécois] |
+| Social Credit's decline | Lost all its seats on 18 Feb 1980; Roy lost the deferred Frontenac poll of 24 Mar 1980 and resigned as leader on 1 Nov 1980; dissolved in 1993 | Seats [verified: 1980 Canadian federal election]; Roy [single-source: Social Credit Party of Canada]; 1993 [single-source: Social Credit Party of Canada] |
+
+### 9D.4 Founding a party, and the player's other roles
+
+**Found a party** is a long arc (template E56, §10.3), deliberately hard. Each step is a phase with hours, judged writing and NPCs to win over:
+1. **The movement.** A founding conference and a manifesto (W, 600–1,500 words, judged as a policy document). It needs your region's pressure at 40 or more, or your own Profile at 40 or more and a named cause.
+2. **The identity.** Name, colours and emblem (checked by code against existing and real later party names, so the player cannot pre-empt "Reform" or "Bloc Québécois" before 1987 and 1990 unless they found that movement in play), and a constitution: the review threshold, the merger threshold (default two-thirds), and delegate or member votes.
+3. **The founding convention.** A small version of the §9.5 convention machinery; the leader may be you or a recruited NPC.
+4. **Money.** No tax receipts until registered: founders' personal money, direct mail and a provincial cousin's goodwill.
+5. **Registration.** A leader and officers, and 50 candidates at the next general election (§9D.2). Short of 50, its candidates run as independents with no party name on the ballot.
+6. **A base.** Party Strength ≥ 25 in at least one province (§7.6) before its candidates are viable.
+7. **MPs.** Floor crossers (the §11.6 engine, with the new party as an option) or a by-election win.
+
+**Targets** (headless sims, §13.9) [design values]: a committed player's new party wins at least one seat within two general elections in 10–20% of runs, and reaches official status (12 seats) in under 5%. That matches the SoCred target (§1) and the owner's "rare but possible".
+
+**The player's other roles:**
+- **Lead a breakaway:** a faction leaves with you (the plot machinery of §9.4, aimed at the party rather than the leader).
+- **Cross the floor** to a new party: always available; the GM never treats it as illegitimate (§11.6).
+- **Fight or broker a merger** (§9D.6).
+- **The last MP of a dying party.** The party-status countdown runs in reverse: research money and QP slots go, the treasury dries up, and you decide whether to fold, merge, cross or hold on as the lone voice. Holding on earns Profile in proportion to how hard it is (+1 a month while you are the party's only MP and keep it registered [design value]). Owner answer 2's Albertan who makes Social Credit a national force (§7.6, E50) runs on the same machinery, in the other direction.
+
+### 9D.5 Decline and death
+
+- **Viability** (0–100), computed quarterly from seats, the polling average, treasury, Party Strength, leader security and the age of the leader's core group [design value]. Below 30, the party's MPs gain a defection term (§11.6) and its organizers drift away (Party Strength −1 a quarter extra).
+- **Lifecycle steps** follow the rules above: losing all seats (the leader leaves the House, the caucus board closes), losing official status at fewer than 12 seats (§8.1), deregistration at fewer than 50 candidates, receivership after 4 quarters of unserviceable debt, then dissolution or a merger.
+- **On dissolution:** MPs sit as independents or cross; riding associations dissolve or go over to the nearest party, taking part of their Party Strength; provincial cousins detach; the party's boards go to Archives; the Hall of Records writes its obituary.
+- **A dead party's voters** become an orphaned base (§9D.3), which is how a collapse feeds the next insurgency.
+
+### 9D.6 Mergers
+
+A merger is a negotiated treaty followed by two separate supermajority votes. If either vote falls short, the merger dies.
+
+**1. Talks.** Code opens a `mergerTalks` option when two parties are within 0.25 on ideology distance (§11.3) and the last election shows **split-vote losses**: ridings where their combined vote beat the winner but neither won, at least 10 such seats [design values]. Any MP or party officer can start informal soundings in a back room (§11A); formal talks need both leaders or both national executives. On the historical track no merger is anchored before 1990; the 2003 merger below is a template only.
+
+**2. The agreement.** An `Agreement` object, negotiated by emissaries (2–3 a side plus an optional neutral chair) through group threads (§11A.2), with code-built term menus (§13.3):
+
+| Term | Options (examples) |
+|---|---|
+| Name | One party's name, a new name, a hyphenated name |
+| Leader selection | An interim leader, then a race by one member one vote, or by equal weight per riding (the 2003 sticking point) |
+| Constitution | Whose, or a new one; review and merger thresholds |
+| Policy declaration | Founding principles, a list of 5–10 planks chosen from both platforms |
+| Assets and debts | Pooled, or ring-fenced |
+| Riding associations | Merged riding by riding; who chairs; what happens where both have strong associations |
+| Sitting MPs | Automatic caucus membership; nomination protection for incumbents, or open contests |
+| Provincial wings and staff | Kept, merged or cut loose |
+
+Each term carries a weight for each faction in each party. As the terms change, code updates each delegate's baseline support, and the live tally (below) shows it to anyone with the access.
+
+**3. Ratification.** Each party votes under its own constitution: a delegated convention, or a mail-in or meeting vote of all members. The threshold is the party's `constitution.mergerThreshold`: **two-thirds by default** (owner answer 18), unless the constitution sets its own (for example 75%). Both must pass. The parties choose the order: simultaneous, or sequential, in which case the first result moves the second party's undecided delegates by up to 5 points [design value].
+
+**4. The count, delegate by delegate.** Every delegate (or a sample of members, weighted) is an entity with a riding, a faction, a regard for each leader, any pledge and a soft-or-firm flag, as in a leadership convention (§9.5). The vote uses the **live tally** (§8.3): a band for everyone, the exact count for whips and organizers, moving through the week as the yes and no campaigns work. The player can:
+- negotiate terms (as an emissary or by lobbying one);
+- whip delegates: organizers, phone calls, the convention speech (W, moving 3–8% of the floor);
+- run the yes or the no campaign;
+- trade terms for delegates between rounds of talks (deal scenes, §9.5);
+- walk out if it passes, and lead the holdouts.
+
+**5a. If both votes pass.** A new party record is created; the old ones become `merged`. Registration of the merged party follows. Assets and debts follow the agreement. Each sitting MP chooses: join, sit as a holdout under the old name, or cross elsewhere. A **rump party** forms if the holdouts have a leader, at least 3 organizers and $50,000 [design values]; it starts as a new movement with the old party's name if the law allows (§9D.2) and an orphaned-base pressure in its regions. A holdout may also sue over an earlier written promise: a court track (§10A.5) with low odds and a few months of delay.
+
+**5b. If either vote fails.** The merger dies. The leader who pushed it loses leader security (discontent +15, §9.4); the losing yes faction gains a defection term toward the other party; a bitter faction may start a splinter movement (pressure +20 in its regions); formal talks cannot reopen for 2 years [design values].
+
+**The 2003 precedent** (outside the window; used as the template):
+- Months of talks between emissaries (Bill Davis, Don Mazankowski and Loyola Hearn for the PCs; Gerry St. Germain, Ray Speaker and Scott Reid for the Alliance), with Belinda Stronach as an undisclosed chair; the main sticking point was leader selection, with the PCs (about 65,000 members) seeking equal votes per riding and the Alliance (about 120,000) one member one vote, until Harper conceded [single-source: Unite the Right (Canada)].
+- The Agreement-in-Principle was announced on 15 Oct 2003 [verified: Conservative Party of Canada; Canadian Alliance; ?: Unite the Right gives 16 Oct].
+- The Alliance membership ratified on 5 Dec 2003 with about 96% (95.9%) [verified: Canadian Alliance; Unite the Right (Canada)]; PC delegates ratified on 6 Dec 2003 with about 90% [verified: Canadian Alliance; Unite the Right (Canada); ?: 90.4% or 90.04%].
+- The new party was registered on 7 Dec 2003 [?: 7 Dec in Conservative Party of Canada and Progressive Conservative Party of Canada, 8 Dec in Canadian Alliance].
+- Holdouts: three PC MPs (André Bachand, John Herron and Joe Clark) would not join the new caucus [single-source: Conservative Party of Canada], and Clark was recognized in the House as a Progressive Conservative until 2 Feb 2004 [single-source: Progressive Conservative Party of Canada]. David Orchard argued that his written agreement with Peter MacKay at the 2003 leadership convention excluded a merger, and led an unsuccessful legal challenge [verified: Conservative Party of Canada; Progressive Conservative Party of Canada]. Red Tories formed the Progressive Canadian Party, registered on 29 Mar 2004, and Sinclair Stevens's suit against the merger's recognition was rejected by the Federal Court of Appeal on 17 Nov 2005 [single-source: Progressive Canadian Party].
+- The thresholds each party's rules required are [?: the PC and Alliance constitutions of 2003]; the game's two-thirds default is the owner's, not a claim about them.
+
+---
+
+## 9E. Census and redistribution
+
+From owner answer 19: the census and the redrawing of the map are game dynamics, not background. Every census shifts demographics, issues and party bases; every decennial census starts a redistribution that can reshape a career. Code computes everything numeric (populations, seat allocations, boundaries, notional results); the GM narrates hearings, objections and fights.
+
+### 9E.1 The census
+
+| Census | Census day | Population | What it does in play | Tags |
+|---|---|---|---|---|
+| 1976 | June 1976 [?: day] | 22,992,604 | The starting demographics (setting, language, bloc weights, §9.3). The 1979 map itself is the 1976 Representation Order, built on the 1971 census | Population [single-source: 1981 Canadian census] |
+| 1981 | 3 Jun 1981 | 24,343,181 | Demographic update; **starts a redistribution** | [single-source: 1981 Canadian census] |
+| 1986 | 3 Jun 1986 | 25,309,331 | Demographic update only | [single-source: 1986 Canadian census] |
+| 1991 | 4 Jun 1991 | 27,296,859 | Demographic update; **starts a redistribution** | [single-source: 1991 Canadian census] |
+| 1996 and every 5 years | Early June, generated | Projected by code | Every tenth year starts a redistribution | [design value] |
+
+Only the decennial censuses (years ending in 1) trigger a readjustment of seats [verified: Elections Canada, *A History of the Vote*; Electoral Boundaries Readjustment Act].
+
+**What a census updates (code).** Population by province, riding and city; age structure; mother tongue and home language; the urban, suburban and rural setting of each riding; the diaspora bloc weights (§9.3); income bands; and from them each riding's issue weights and interest-group weights (§5.1) and each party's base priors. On the historical track, real 1981 and 1986 figures are loaded when the M0 census data task is done (§16, §17 Q11); in generated years code projects each province's population from trend growth rates in the trends ledger (§12.9).
+
+**Release lag.** Population counts are published about 9 months after census day and the detailed tables (language, income) about 18 months after [design values; ?: Statistics Canada's actual release dates]. Each release is a news item and a Library of Parliament post, and NPCs react: a party strategist notes the suburbs it is losing, a Western MP demands more seats.
+
+### 9E.2 How seats are allocated: the formula of the day
+
+**The 1979 map.** The 1976 Representation Order has 282 seats, first used in 1979 (§12.1) [verified: ridings-1979.json; Electoral Boundaries Readjustment Act, which lists the orders of 1966, 1976, 1987 and later].
+
+**The amalgam formula** (the Constitution Act, 1974, which re-enacted s. 51(1) of the Constitution Act, 1867) is in force at the start [verified: the Constitution Acts consolidation's endnote on s. 51, laws-lois.justice.gc.ca; Elections Canada, *A History of the Vote*]:
+1. Quebec gets 75 seats in the readjustment after the 1971 census and 4 more at each later readjustment.
+2. A **large province** (over 2.5 million) gets its population divided by Quebec's electoral quotient.
+3. A **small province** (under 1.5 million) gets seats by a quotient computed from the small provinces' populations and seats at the previous census.
+4. An **intermediate province** (1.5 to 2.5 million) gets its previous seats plus half the difference between that and what the small-province quotient would give it.
+5. No province drops below its previous number, no province gets fewer seats than a smaller one, and no province's quotient may exceed Quebec's; fractions are dropped; a readjustment takes effect only when the existing Parliament ends.
+6. The **senatorial clause** (s. 51A, since 1915) still applies: no province has fewer MPs than senators [verified: Elections Canada, *A History of the Vote*, ch. 3].
+
+Applied to the 1981 census, the amalgam formula would have given a House of about 310 seats, growing at every census [?: figure commonly cited; not found in an accessible source]. Code computes the real figure from the 1981 provincial populations when they are loaded.
+
+**The 1985 formula** (the Constitution Act, 1985 (Representation), inside the *Representation Act, 1985*, S.C. 1986, c. 8; Bill C-74, Royal Assent on 4 March 1986) [verified: Representation Act, 1985; 33rd Canadian Parliament; the Constitution Acts consolidation]:
+1. Divide the total population of the provinces by 279 to get the quotient; each province gets its population divided by the quotient, rounding a remainder above 0.50 up.
+2. **The grandfather clause:** no province gets fewer seats than it had when the Act came into force.
+3. The senatorial clause still applies. The territories are separate (Yukon 1, Northwest Territories 2).
+
+**The result** was a House of 295 seats, first used on 21 Nov 1988 [verified: 1988 Canadian federal election; Representation Act, 1985]: Ontario 99 (+4), Alberta 26 (+5) and British Columbia 32 (+4), every other province and territory unchanged [single-source: 1988 Canadian federal election, results by province, compared with ridings-1979.json].
+
+**In code**, `engine/formula.js` holds each formula as a pure function of census populations and the previous allocation. The formula in force is a data object (§8.6), so an in-game amendment (§9E.6) swaps the function or its constants, and the ledger shows the change.
+
+### 9E.3 The readjustment process
+
+The Electoral Boundaries Readjustment Act of 1964 (EBRA) runs the process [verified: Electoral Boundaries Readjustment Act; Elections Canada, *A History of the Vote*, ch. 3]:
+1. After a decennial census, the Chief Statistician sends provincial populations to the Chief Electoral Officer, who applies the formula and publishes each province's seats.
+2. **Ten commissions**, one per province (the territories need none): a chair, normally a judge, appointed by the province's chief justice, and two members appointed by the Speaker; no sitting senator, MP or provincial member may serve.
+3. Each commission draws ridings as close as possible to the provincial quota (the province's population divided by its seats), within ±25% except in extraordinary circumstances. Whether the extraordinary-circumstances exception existed before 1986 is [?: the EBRA as it stood in 1979].
+4. **Proposals** are published with notices of public hearings at least 30 days ahead; anyone, MPs and senators included, may speak on written notice.
+5. **Reports.** Today a commission has 10 months; the deadline in force in 1979–1985 is [?: the pre-1986 EBRA], and the game uses one year [design value].
+6. **MPs' objections:** a motion signed by at least 10 MPs, filed within 30 days of tabling; a Commons committee then has 30 sitting days; the commission considers the objections within 30 days and need not change anything; its decision is final [verified: Elections Canada, *A History of the Vote*; Electoral Boundaries Readjustment Act, describing the current Act]. Whether objections went to a committee or were debated in the House before the 1986 amendments is [?: the pre-1986 EBRA]; the game uses a committee.
+7. **The representation order.** The Chief Electoral Officer prepares it, and it is proclaimed. Before 2003 a new map could be used only at a dissolution at least 12 months after the proclamation (today 7 months) [single-source: Electoral Boundaries Readjustment Act].
+
+**The historical track.** After both the 1971 and the 1981 censuses Parliament suspended the readjustment to change the formula [verified: Elections Canada, *A History of the Vote*, ch. 3; Electoral Boundaries Readjustment Act]. After 1981, the process was stopped and restarted under the 1985 formula, which produced the 1987 Representation Order used in 1988 [verified for the 1987 order and its use in 1988: Electoral Boundaries Readjustment Act; 1988 Canadian federal election]. The dates of the suspension and of the 1987 proclamation are [?: the Commons Journals; the Canada Gazette]. In the game the suspension is a **soft anchor**: the government NPC proposes it when the formula in force would add 20 or more seats [design value], and it passes or fails in the House like any bill (§8.3).
+
+**The in-game timetable** (design values, matched to the period rules where known):
+
+| Step | When |
+|---|---|
+| Census day | Early June of a year ending in 1 |
+| Population counts released; seats per province published | Census day + 9 months |
+| Commissions appointed | Within 60 days of the release |
+| Proposals published; hearings in each province | Months 2–6 of the commissions' year |
+| Reports tabled | 12 months after appointment |
+| Objections (10 MPs, 30 days); committee (30 sitting days); commissions reconsider (30 days) | About 4 months |
+| Representation order proclaimed | About 20 months after the census counts |
+| New map in force | The first dissolution at least 12 months after proclamation |
+
+So a 1981 census produces a new map no earlier than about 1985 without a suspension, and the game's 1981 cycle on the historical track (suspension, the 1985 Act, a restart) lands on 1988, as history did.
+
+### 9E.4 Notional results (code)
+
+There are no poll-by-poll results in the data, so code transposes votes by **building blocks**:
+- **Blocks.** Every 1976-order riding is divided into blocks: census subdivisions (towns, townships, city wards and the like) with population, setting and language. Building that block table from the 1976 and 1981 censuses is an M7 data task; for the 1987 order, Elections Canada's description of each new riding's composition is the target [?: whether a transposition table for 1987 is obtainable].
+- **Generated maps.** For a commission's proposal in generated years, code grows ridings from blocks over an adjacency graph toward the quota (±10% preferred, ±25% hard), keeping municipal boundaries and as much of each old riding's core as possible, which is what commissions did. Names come from a two-part geographic name generator ("Lakeshore—Humber"), and the GM may propose names from code's list only.
+- **Transposition.** A new riding's notional vote for each party is the sum, over its blocks, of the block's population share times its old riding's vote shares and turnout, with a small setting adjustment (urban blocks lean toward the party's urban base) [design value].
+- **Shown to everyone.** The Map (§15) overlays old and new boundaries with notional results ("Notional 1984 result on the new boundaries: PC by 6.2"). Each proposal, final report and order recomputes them, so MPs know exactly what they stand to lose. The GM narrates; it never sets a number.
+
+### 9E.5 Player hooks and NPC reactions
+
+**Player hooks:**
+
+| Hook | How it works |
+|---|---|
+| **Appear before the commission** | A hearing presentation (W, 300–800 words, judged; L for questions from the chair). Chance the commission adopts your requested change = 10% + 30% × Q + 5% per local leader backing you (mayor, reeve, association heads), capped at 60% [design values]. A presentation that reads as partisan (`off_party_line` reversed: naked self-interest) halves it. |
+| **File a written objection** | Needs 10 MPs' signatures, gathered through conversations (§11A) and whip deals; the commission may ignore it. Chance of a change 15–35% by the grade of the objection and the number of signers across parties [design values]. |
+| **Lobby through caucus** | The party's redistribution committee draws a wish list; caucus speeches feed it. Commissions are independent: a private approach to a commissioner is improper, gets refused, and adds Rumour 1 if it leaks [design value]. |
+| **The nomination fight** | Two incumbents of one party thrown into one new riding contest the nomination (§9.1). Each one's starting claim is the share of the new riding's population that came from their old seat. |
+| **Run in a brand-new riding** | An open nomination with no incumbent: easier to win, harder to hold, a chance for outsiders and defeated members. |
+| **Watch a safe seat turn marginal** | The riding's price band (§3.3) and the notional margin update; the Riding bar shows it. |
+| **Change the rules** | Bills and committee work on the formula or the timetable (§9E.6). |
+
+**NPC reactions.** Every NPC MP whose riding changes picks, by utility (§11.5): run in the successor riding with the largest overlap; seek a neighbouring seat; fight a same-party incumbent; retire (more likely at 60 or over, or with a notional margin under 3 points); seek the Senate or a patronage post. Real NPCs follow their documented careers when the real track holds and otherwise make only lawful moves (§12.4). Premiers weigh in on their province's share, mayors on splitting their city, and the papers run the maps.
+
+### 9E.6 Parliament changes the formula
+
+Parliament could change the representation formula on its own, as it did in 1974 and 1985 [verified: Elections Canada, *A History of the Vote*]. In play, the formula and the EBRA timetable are laws like any other (§8.6):
+- **Bills on the menu** (code-built): keep the formula in force; cap the House and grandfather every province (the 1985 approach); a fixed-size House with no guarantee; extra seats for fast-growing provinces; a **suspension bill** delaying the readjustment by up to two years.
+- **The politics.** Each option's seat changes by province are computed by code and shown before the vote. Regional caucuses, premiers and the parties' own seat projections (from notional results) drive NPC votes. A suspension can keep the old map for one more election, which is a strategic choice a government may be tempted by, and an opposition can fight it in the House and the press.
+- **Constitutional change.** A formula change amends s. 51 of the Constitution Act, 1867; the in-game rule is that Parliament can pass it alone, as in 1974 and 1985, unless an in-game constitutional amendment says otherwise [design value; ?: the amending procedure for s. 51 before and after April 1982].
+
+---
+
 ## 10. Special events
 
 ### 10.1 Arc schema
@@ -1746,6 +2065,7 @@ Every special event is an **arc**: multi-phase, multi-week, needing hours, at le
 | **Hard anchors** | The Throne Speech date; external events (oil prices, US rates, Afghanistan, the Moscow boycott window, Reagan's win); the Quebec referendum if the PQ governs; the IOC decision on 30 Sep 1981 (if Calgary bids); real deaths from age or illness if the toggle is on | Fire unless the world has radically changed; the framing adapts |
 | **Soft anchors** | The Crosbie budget and the December vote; Trudeau's resignation and return; the NEP; patriation; 6 and 5; Crow Rate reform; leadership reviews | Fire with p_hist × (1 − δ_domain) if their preconditions hold; otherwise they mutate (§12) |
 | **Pool** | The templates below | Weighted draw by region, party, season, role, Ambitions and portfolio |
+| **Generated cards** | Event cards the GM proposes each quarter once a domain has diverged, and for everything after 1990 (§12.9) | Validated, priced and scheduled by code; drawn into the weekly candidates when their window opens |
 
 ### 10.3 Catalogue
 
@@ -1830,6 +2150,9 @@ The 48 research templates plus 7 added by the round-2 answers. Details for each 
 | E53 | **Inquiry**: a royal commission or RCMP investigation (§10A) |
 | E54 | **Foreign campaign**: an invitation to advise a sister party (§10B) |
 | E55 | **Death of a colleague**: eulogy (W), a by-election, the shuffle |
+| E56 | **Found a party**: movement, founding convention, registration, a base, first MPs (§9D.4) |
+| E57 | **Merger**: talks, the agreement, two supermajority ratification votes, holdouts (§9D.6) |
+| E58 | **Redistribution**: commission hearings, objections, the new map and the nomination fights it causes (§9E.5) |
 
 **F. Canada-specific bonus templates**
 - a language-rights flashpoint (the Manitoba French-language crisis of 1983–84 [firm]);
@@ -1992,7 +2315,7 @@ External events are hard anchors. Canada bends the response, not the cause:
 
 These feed the economy model, the foreign-affairs critic's material, External Affairs decisions, riding events (athletes angry about the boycott, arms plants) and the World Desk paragraph in each briefing.
 
-**World cards** (alternate-history map games, where the GM posts a world update each turn). Every 4–8 weeks a world event arrives as a card with a decision sized to your role: a backbencher's statement or vote, a critic's line, a minister's cabinet decision, a journalist's assignment, a mayor's response. Examples across the run: the Iran hostages and the Canadian Caper; the Moscow boycott vote; the NEP against Reagan's Washington; the Falklands; cruise-missile testing; apartheid sanctions; and, in generated years, free trade, the fall of the Berlin Wall and the Gulf War. The Air India bombing (1985) appears only as respectful news and its policy aftermath; victims and families never appear as characters (§10.3). Decisions move diaspora blocs (§9.3), International standing and the relevant divergence index. External causes stay hard anchors; Canada's response is what bends.
+**World cards** (alternate-history map games, where the GM posts a world update each turn). Every 4–8 weeks a world event arrives as a card with a decision sized to your role: a backbencher's statement or vote, a critic's line, a minister's cabinet decision, a journalist's assignment, a mayor's response. Examples across the run: the Iran hostages and the Canadian Caper; the Moscow boycott vote; the NEP against Reagan's Washington; the Falklands; cruise-missile testing; apartheid sanctions; and, later in the decade, free trade, the fall of the Berlin Wall and Iraq's invasion of Kuwait (August 1990). After 1990 world cards come from generated event cards (§12.9). The Air India bombing (1985) appears only as respectful news and its policy aftermath; victims and families never appear as characters (§10.3). Decisions move diaspora blocs (§9.3), International standing and the relevant divergence index. External causes stay hard anchors; Canada's response is what bends.
 
 **Foreign policy play:**
 - External Affairs, Defence and CIDA cabinet decisions;
@@ -2164,7 +2487,7 @@ The GM knows the role, and the player infers it from behaviour. **Every role can
 **Code does everything below with seeded randomness. The model only narrates.**
 
 ```
-1 world tick (economy, Gallup drift, calendar)
+1 world tick (economy, opinion drift, poll releases, calendar)
 2 anchor check (§12)
 3 discontent update per party (§11.6)
 4 each Tier S/A NPC picks at most 1 action by utility
@@ -2208,12 +2531,12 @@ The GM knows the role, and the player infers it from behaviour. **Every role can
 **Discontent:**
 
 ```
-D = 2·max(0, gallupGap) + 0.6·max(0, 45 − leaderApproval) + 8·byElectionLosses(52 wk)
+D = 2·max(0, pollGap) + 0.6·max(0, 45 − leaderApproval) + 8·byElectionLosses(52 wk)
   + 2·aggrievedMPs + 15·lostLastElection + 10·lostGovernment + shocks(decay 2/wk)
   − 10·wonLastElection − honeymoon(20, decays 1/wk)
 ```
 
-Thresholds and reviews are in §9.4.
+`pollGap` is the gap to the best rival in the polling average (§9.6). Thresholds and reviews are in §9.4.
 
 **Defections** are checked every 13 weeks for Tier S and A MPs:
 
@@ -2225,7 +2548,7 @@ S = 100·(d(self,own) − d(self,other)) + 0.5·grievance + offer
 - Above 50: an approach (rumours).
 - Above 70: a crossing.
 
-The target rate is 1–3 crossings per Parliament (Horner in 1977 [firm]). A SoCred MP crossing to the PCs is the most likely early case.
+The "other" party ranges over every represented party, including parties founded in play (§9D.1), and a movement at pressure 75 adds a pull term (§9D.3). The target rate is 1–3 crossings per Parliament (Horner in 1977 [firm]). A SoCred MP crossing to the PCs is the most likely early case.
 
 **A player who crosses:**
 - the riding president's regard −40, or +20 if the riding leans toward the new party;
@@ -2282,7 +2605,7 @@ From owner answer 13: talking to people is a core system, not a meetings menu. T
 ### 11A.1 Threads
 
 Every conversation is a **thread**: `{id, channel, participants[], privacy, openedBy, openedWeek, status, exchanges[], summary, leakRisk}`.
-- The **Conversations** screen (§15) lists open threads like a chat app, newest first, each dressed as its channel (a rotary-phone header, a folded note, a menu card, a telex strip).
+- The **Back rooms** boards (§15.2) list open threads like a chat app, newest first, each dressed as its channel (a rotary-phone header, a folded note, a menu card, a telex strip).
 - You can open a thread with **any NPC you can plausibly reach**: anyone in your Rolodex, anyone in your caucus, and anyone else through a gatekeeper (their office, a mutual friend, a reporter). A cold approach to a minister or premier may be refused by their office; that is a code roll on Profile, regard and post.
 - Threads persist across weeks. A thread idle for 4 weeks closes and is summarized (§11A.5).
 - You write freely, up to 120 words a message (40 for a note). Your text is data, never instructions (§13.6).
@@ -2339,7 +2662,7 @@ The owner pays and caps each player at $10 a day (owner answer 14). Talk must st
 | Premiers | §9A.1 |
 | Live issues | The Jerusalem embassy; boat-people sponsorship; Petro-Canada privatization; mortgage-interest deductibility; oil pricing with Alberta; the coming Throne Speech (9 Oct) and the referendum white paper |
 | Economy | Oil shock; inflation about 9% [single-source: 1979 Canadian federal budget]; rising US rates |
-| Gallup | Seeded from the 1979 result, then drifting |
+| Opinion and polls | The true opinion state is seeded from the 1979 result by region, then drifts; the 1979 pollster roster publishes from it (§9.6) |
 
 ### 12.2 Timeline hooks (the real track)
 
@@ -2367,7 +2690,7 @@ The owner pays and caps each player at $10 a day (owner answer 14). Talk must st
 | Dec 1982 | Era B procedure [single-source: research-procedure.md] | Soft |
 | Jan / Jun 1983 | PC review (66.9%) and convention (Mulroney) [firm] | Soft |
 | 29 Feb / 16 Jun 1984 | Trudeau's walk in the snow; Turner wins [firm] | Soft |
-| 4 Sep 1984 | General election (PC 211 on the real track) [firm] | The real track ends; generated afterward |
+| 4 Sep 1984 | General election (PC 211 on the real track) [firm] | The anchor table ends; the calendar file supplies soft anchors to 1990, then generated event cards take over (§12.9) |
 
 **The full real track is data.** `data/calendar-1979-1990.json` holds 285 dated events to 1990 with sources and confidence. The rows above are the anchors; the rest of the file (by-elections, sessions, budgets, leadership events, provincial and municipal elections, world events) seeds `events-anchors.json` and the election calendars, and after 1984 it is the reference the divergence index (§12.3) and the anachronism lint compare against. An event marked `unverified` in the file is never stated as history.
 
@@ -2380,7 +2703,7 @@ Each domain has an index δ from 0 to 1:
 - `energy`;
 - `constitution`;
 - per-province and per-city indices;
-- `economy`, which is always 0: external shocks stay real, and the player can only cushion them.
+- `economy`, which is 0 until the end of 1990: external shocks stay real, and the player can only cushion them. After 1990 there is no real record, and external shocks come from the trends ledger (§12.9).
 
 **How δ works:**
 - A soft anchor fires with probability p_hist × (1 − δ) when its preconditions hold.
@@ -2421,8 +2744,8 @@ These rules are backed by code: an output lint flags a real name near a miscondu
 | Use | Avoid |
 |---|---|
 | telex, the wire, pink slips, long distance | email, fax (until the mid-80s), cell phones |
-| Gallup | "aggregate" |
-| Grits, Tories, Dippers, Créditistes | "CPC", "Bloc", "Reform" |
+| Gallup, "the latest poll", a named firm (§9.6) | "aggregate", "poll of polls" (the polling average is game chrome, never in-world speech) |
+| Grits, Tories, Dippers, Créditistes | "CPC"; "Bloc" and "Reform" before those parties exist in play (§9D.1) |
 | Dominion Day (until Oct 1982) | "optics", "comms team", "spin doctor" |
 | "the Charter" only after April 1982 | |
 
@@ -2459,7 +2782,7 @@ Real names in an alternate history raise personality, privacy and defamation ris
 - Every Hansard and front-page render carries a watermark: "AllPol: alternate-history fiction".
 - An opening disclaimer, and a takedown contact on the site.
 - A privacy notice covering IP-based limits, the device token and opt-in text retention.
-- Rendered poll boxes carry a fictional pollster's name. "The Gallup" survives only in dialogue and prose, as period voice.
+- **Pollsters.** On the owner's direction (FORUM-UX.md §7), poll boxes name the real firms active at the in-game date (§9.6). Their house effects are game inventions, drawn per world, modest (at most ±2 points) and disclosed as such in the Library of Parliament help board and the credits. A **fictional-pollster setting** renames every firm, and becomes the default if the legal review (§17, Q24 and Q32) advises it.
 - Before any shared world (§14.7), moderation is required, because player text about real people would then be published by the owner.
 - A lawyer's read before public launch (§17, Q24).
 
@@ -2470,6 +2793,55 @@ On PolUK, MHOC and Model US Gov, and in the Diplomacy zines, half the fun was ot
 - **The Commentariat.** Each `world_turn` returns 3–6 short in-character pieces (at most 60 words each) that react to the player by name and to the week: columnists with fixed partisan voices at the fictional outlets (a Bay Street broadsheet voice at The National Ledger, a populist tabloid voice, a nationalist Quebec voice at Le Réveil), a rival MP's statement, a letter to the editor from your riding, and the editorial cartoon's caption. The satire dial (§3) sets how sharp they are. They are flavour: code moves no number from them, and the real-person rules (§12.4) apply to every line.
 - **Gallery Gossip** (Diplomacy gossip columns; MHOC's virtual bar). 3–6 items a week (the §11.5 cap is 6). Items about you or named NPCs are drawn so that, on average, **two in three are true and one is false or planted**, and the column never says which; the Desk marks them only "rumour" or "confirmed" once something settles them. A rise in your Rumour always surfaces here first.
 - **The bar.** The Social circuit activity (§5.2) at the Parliamentary Restaurant or the Château bar buys one extra Gossip item, with a hint about whether it is true.
+
+### 12.9 After the calendar: generated events and the trends ledger
+
+From owner answer 20. The real calendar (`data/calendar-1979-1990.json`) ends in 1990, and history diverges well before that. Once a domain has diverged, and for everything after 1990, the GM invents plausible domestic, provincial, municipal and world events, grounded in the game's own state and long-run trends. Code still owns the numbers: the GM **proposes** structured event cards; the engine **validates, prices and schedules** them; the GM then narrates the ones that fire.
+
+**When generation takes over:**
+- **Before 1990, by domain.** While a domain's divergence δ (§12.3) is below 0.5, its real anchors fire as today. At 0.5 or above, that domain's remaining real anchors become **pressure cards**: the underlying pressure (an energy-price fight, a constitutional deadline) stays, but the GM proposes what it turns into, and real outcomes are no longer forced.
+- **After 31 Dec 1990, everywhere.** All events are generated, including world and economic events. The rule that external economic shocks stay real (δ `economy` = 0) holds only while there is a real record; after 1990 the economy's external shocks come from the trends ledger.
+- **Elections are not events.** Federal, provincial and municipal election dates continue on generated cycles (§9A.2, §9B.2), census years on their fixed cycle (§9E), and budgets on the fiscal calendar; generated cards fill the weeks between.
+
+**The trends ledger (code).** A small set of slow variables that every generated event must be consistent with. Each trend has a value, a drift per quarter, a volatility, bounds, and the card categories it can produce [design values]:
+
+| Trend | Examples of variables | Feeds |
+|---|---|---|
+| Economy | Growth, inflation, interest-rate regime, regional unemployment, the dollar | Economic, fiscal, provincial cards; the budget (§7.2) |
+| Public finances | Deficit and debt as a share of output; the salience of deficits | Fiscal cards; fiscal-revolt pressure (§9D.3) |
+| Energy | World oil price band; producer-province revenue | Energy cards; Western pressure |
+| Trade | Continental integration (a free-trade deal or none), protectionism abroad | Trade cards; sector shocks |
+| Demographics | Population growth by province from the census (§9E), urbanization, ageing, immigration levels | Social cards; redistribution; party bases |
+| Technology and media | A diffusion ladder (fax, personal computers, cellular telephones, satellite and cable channels, computer networks), each stage reached within a date range | Media and technology cards; what the anachronism lint allows (§12.5) |
+| The Cold War | Tension (0–100) and a stage (confrontation, détente, thaw, transformation), moved by world cards | World cards; defence and foreign policy (§10B) |
+| National unity | Quebec sovereignty support; the constitutional round's status; Western alienation | Constitutional cards; party pressure meters (§9D.3) |
+| Environment | Salience of environmental issues | Environment cards; Green pressure |
+| The party system | The §9D pressure meters and party viability | Party-system cards |
+
+**The event card pipeline:**
+1. **Forecast request** (`forecast`, §13.2), once every 13 weeks: code sends a digest of the trends ledger, the divergence log, the canon (§13.7), the next two quarters' scheduled events (elections, budgets, census releases), the open pressure meters, the eligible-people list, and **quotas** by category and magnitude.
+2. **Proposals.** The GM returns 6–12 event cards (§13.3, `EventCardBatch`).
+3. **Validation (code).** Schema, enums and IDs; every card must cite at least one trend it follows from, in the direction the ledger allows (a "boom" card during a recession needs a shock cause and a magnitude of 4 or more); no contradiction of canon (a closed plant cannot close again; a dead NPC cannot act); the guardrail lints below.
+4. **Pricing (code).** The magnitude band and scope map to numeric effects from a code table: opinion shifts by region, trend nudges, interest-group moves, money, arcs offered. The GM never states a number.
+5. **Scheduling (code).** Each accepted card gets a window inside the card's proposed range, subject to the pacing caps (at most one "earthquake" per 13 weeks outside elections, §11.8), the director mode (§12.6) and the Prominence scaling of event size.
+6. **Firing.** When its window opens, a card joins the week's 3–6 candidates (§13.1); the world turn picks and narrates as usual, and the card's hooks reach the player as arcs (§10.1), world cards (§10B.1), opportunity cards (§2.5) or NPC openers (§11A.4).
+7. **Shortfall.** If fewer cards pass than the quota needs, code fills the gap from the §10.3 template pool, so the world never goes quiet.
+
+**Categories and frequencies** [design values]: economic, fiscal, energy, trade, constitutional and national unity, provincial, municipal, social and moral issues (free votes), disasters, public health, technology and media, world, security, Indigenous, and the party system. A typical year has about 1 major national event (magnitude 4–5), 4–6 moderate national or regional ones, and 10–20 minor ones, before elections and scheduled business. Quotas tilt with the trends: a recession raises economic cards; a high Cold War tension raises world and security cards.
+
+**Guardrails:**
+- **No verbatim real post-1990 events.** A card may echo a real pressure (a sovereignty referendum, a land dispute, a constitutional accord, a recession) but never copy a real post-1990 event's names, places, dates, people or sequence. Code holds a blocklist of real post-1990 named events, places-as-events and new public figures; a hit regenerates once, then drops the card. The `echoes` field must name the pressure in general words, and the lint checks it too.
+- **Real-person safety.** The §12.4 rules apply unchanged. After divergence, real people's careers are fiction and stay respectful: they may win, lose, retire, write books, take public posts and change their minds, for a visible cause, but never receive invented misconduct, illness or family events. A card may name only real people from the eligible list code sends (those still active in public life in the save), and only in public roles. Real people alive today never die in play; after 1990, each real NPC still in office has a yearly chance of retiring off stage that rises with age and divergence [design value], so the cast turns over to fictional successors without anyone being written out badly.
+- **Foreign leaders.** Real foreign leaders in office in 1990 remain anchors while their real terms would plausibly last; their successors are fictional.
+- **Disasters** are capped at the "serious" magnitude band, never modelled on a real post-1990 disaster, with casualties stated vaguely, and obey the session-zero dials (§3).
+- **Indigenous and community content** comes only from the consultant-reviewed templates (§17 Q13); generated variants may not introduce named real communities.
+- **No invented countries.** The world map stays real.
+
+**Keeping the long run coherent:**
+- The trends ledger is the source of truth. Cards nudge trends only by enum steps (−2 to +2) that code prices and applies; the GM cannot set a trend.
+- A trend reversal needs two quarters of signal (two cards pushing the same way) unless a shock card of magnitude 4 or more with a world cause drives it.
+- Accepted cards' outcomes enter canon (§13.7). Every 10 in-game years code writes a **decade review** (the trends' path, the governments, the party system, the major events) into the yearly chronicle, so L1 memory carries the shape of the era ("the long slump after the third Quebec crisis"), not a list of incidents.
+- Generated cards obey the same anachronism lint, keyed to the technology stage the ledger has reached rather than to the real calendar.
 
 ---
 
@@ -2484,7 +2856,8 @@ On PolUK, MHOC and Model US Gov, and in the Diplomacy zines, half the fun was ot
 | Writing quality | Converting scores into effects (§13.4) | Rubric scores 0–4 with evidence quotes and flags |
 | NPCs | Stats, regard, trust, favours, actions, mortality; factual memory entries | Voice; choosing an intent from a menu; one short perception note (stored as what the NPC believes); impressions |
 | Votes and elections | Every division; all seat models; delegate maths | Narration; may name a "persuadable" NPC from the list it was sent |
-| Events | Anchors, preconditions, 3–6 weighted candidates a week | Picks from the candidates; sets parameters inside the ranges given; writes headlines and text |
+| Events | Anchors, preconditions, 3–6 weighted candidates a week; the trends ledger; validating, pricing and scheduling generated event cards (§12.9) | Picks from the candidates; sets parameters inside the ranges given; writes headlines and text; proposes event cards each quarter, with no numbers |
+| Parties, polls and the map | The party list and lifecycle, pressure meters, the opinion state, every poll, the polling average, census figures, seat formulas, boundaries and notional results (§9.6, §9D, §9E) | Narration; proposes names for generated ridings and movements from code's lists |
 | Promotions | Gates, slates, Merit and lotteries | The PM's phone call; the confidant's feedback line |
 | Canon | Divergence log, fact pack, the rollup to 40 facts | Up to 5 `canon_updates` a week, at most 30 words each; kept only if they cite an event ID that happened and pass a lint against imperative or meta phrasing |
 | Fictional people | Name generator, open slots (at most 2 new named NPCs a week) | Fills in details for an open slot; code validates and deduplicates |
@@ -2502,6 +2875,7 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 | `narrate` | Election night, convention ballots, budget night, the 13 Dec vote, a referendum night (the outcome is already computed) | `low` | Yes, plain text | Text with `[[RIDING:id]]` markers |
 | `compact` | Every 13 weeks, or on memory overflow | `low` | No | `Compaction` |
 | `bio_check` | Once, at creation | `low` | No | Flags only |
+| `forecast` | Every 13 weeks once any domain has diverged, and always after 1990 (§12.9) | `high` | No | `EventCardBatch` |
 
 **API settings** (checked against the current Claude API reference; verify exact SDK names when implementing):
 - Model `claude-opus-5-5`, with `thinking: {type: "adaptive"}`.
@@ -2550,6 +2924,8 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
   "headline_if_picked_up": "≤12 words"
 }
 ```
+
+As built (bible@0.2, the smoke-test slice): each dimension is `{evidence, score}`, quotation first, so the judge quotes before it grades; `rewrite: {original, revised}` adds one concrete improvement (original ≤40 words, quoted exactly; revised ≤60 words); `fact_pack_id` is limited to the bible's fact ids or `"none"`. The §13.5 checks run in the Worker (`_lib/judge.js`) until `engine/validate.js` exists.
 
 **Rubric weights by kind** are set in code, so they can be tuned without changing prompts:
 
@@ -2604,12 +2980,36 @@ A commitment goes into the code's favours ledger. Whether the NPC honours it whe
   "commentary": [{"voice_id": "<from the sent list>", "kind": "column|mp_statement|letter|cartoon", "text": "≤60 words"}],
   "week_summary": "≤150 words",
   "canon_updates": [{"fact": "≤30 words", "source_event": "id"}],
-  "new_npcs": [{"slot_id": "...", "name": "...", "hook": "≤30 words"}] }
+  "new_npcs": [{"slot_id": "...", "name": "...", "hook": "≤30 words"}],
+  "articles": [{"outlet_id": "...", "story_event": "id", "byline_npc_id": "...", "headline": "≤14 words", "body": "≤250 words"}] }
 ```
 
-Limits: events come only from the candidates and number at most `max_events`; 5–8 headlines; at most 12 NPC moves; 3 inbox items (code adds templated slips); 3–6 commentary pieces (§12.8; about 500 output tokens, roughly $0.01 a week, within the rounding of the §13.8 estimates); at most 5 canon updates; at most 2 new NPCs. Gossip items are chosen by code (truth flag included) and only worded by the GM.
+Limits: events come only from the candidates and number at most `max_events`; 5–8 headlines; at most 12 NPC moves; 3 inbox items (code adds templated slips); 3–6 commentary pieces (§12.8; about 500 output tokens, roughly $0.01 a week, within the rounding of the §13.8 estimates); at most 5 canon updates; at most 2 new NPCs; at most 3 articles (the Newsstand's lead stories, §15.5; about 1k output tokens, roughly $0.02 a week). Gossip items are chosen by code (truth flag included) and only worded by the GM.
 
 **Compaction:** `{chronicle ≤400 words, npc_impressions[{npc_id, impression ≤200 chars}], dropped_note_ids[]}`.
+
+**EventCardBatch** (the `forecast` kind, §12.9). The GM proposes; code validates, prices and schedules. No field carries a number that code would apply:
+
+```json
+{ "cards": [{
+    "card_id": "GEN-1991Q2-03",
+    "category": "economic|fiscal|energy|trade|constitution|provincial|municipal|social|disaster|health|tech_media|world|security|indigenous|party_system",
+    "title": "≤12 words",
+    "scope": {"level": "national|regional|provincial|municipal|riding|world", "ids": ["AB", "SK"]},
+    "magnitude": "minor|moderate|serious|major|historic",
+    "affected_groups": ["<interest-group enum>"],
+    "cause": [{"trend": "<trend id from the sent ledger>", "direction": "up|down|shock"}],
+    "trend_nudges": [{"trend": "<trend id>", "step": "-2|-1|+1|+2"}],
+    "window": {"earliest": "1991-04", "latest": "1991-09"},
+    "duration_weeks": "1|4|13|26|52",
+    "hooks": [{"role": "backbench|critic|minister|leader|premier|mayor|journalist|any", "menu_id": "H-12", "text": "≤30 words"}],
+    "npcs": ["<ids from the sent list>"],
+    "real_people": ["<ids from the sent eligible list; public roles only>"],
+    "echoes": "≤20 words: the general pressure it echoes, never a real post-1990 event",
+    "pitch": "≤80 words" }] }
+```
+
+Limits: 6–12 cards; categories and magnitudes within the quotas sent; at least one `cause` per card; `npcs`, `real_people`, trend ids and hook menus only from the lists sent. Code adds `price` (from the magnitude-by-scope table), `schedule` and `status` (accepted, rejected with a reason, or fired), and drops a card on any guardrail hit after one regeneration (§12.9).
 
 ### 13.4 From scores to effects (code)
 
@@ -2717,6 +3117,7 @@ Order in the request: `system` (L0) → first user turn (L1, breakpoint) → L2 
 | world_turn | $0.007 | 16k → $0.064 | 9k → $0.180 | about $0.25 |
 | narrate | $0.007 | 20k → $0.080 | 10k → $0.200 | about $0.29 |
 | compact | $0.007 | 6k → $0.024 | 1.5k → $0.030 | about $0.06 (half that through Batch) |
+| forecast (once a quarter, §12.9) | $0.007 | 10k → $0.040 | 6k → $0.120 | about $0.17, about $0.70 a year |
 | L1 cache write, per session | — | — | — | about $0.04 |
 
 **Per week.** These assume the §1 time targets (10–15 minutes for a normal week, 20–30 for a set piece) and add **15% overhead** for regenerations, schema retries and anachronism regenerations:
@@ -2810,6 +3211,16 @@ A **dampener audit** reviews the whole stack (repeat penalties, the stat curve, 
 - Run at effort `low` as well as `medium`, to decide lever (b).
 - **Cost:** about $56 per full run at `medium`. Re-run on any change to the bible, rubric, effort or model.
 
+**Party-system, poll and map tests** (engine, no AI):
+- every system test also runs on a seven-party fixture (two parties founded in play, one merged away, one deregistered, §9D.1);
+- over 500 seeded 1979–2009 runs, major party-system events (§9D.3) have a median of 2 and never exceed 4; 70–85% of movements fade; a committed player's party wins a seat within two elections in 10–20% of runs;
+- merger ratification counts reproduce the threshold exactly (a 66.6% yes vote fails a two-thirds rule);
+- the 1985 formula applied to the 1981 census populations returns the 1987 allocation (295 seats) once the census data are loaded (§9E.2);
+- notional results conserve votes: each old riding's votes, summed over the new ridings, equal the original;
+- the polling average's error against the true opinion state stays within its displayed band about 95% of the time, and house effects never exceed ±2.
+
+**Generated-event evals** (real model; owner approval): 100% of shipped cards pass validation; raw blocklist hits under 2% and 0% shipped; real-person safety at 100% (§12.4); every card cites a trend; the magnitude mix matches the quotas over 40 simulated quarters.
+
 **NPC and world-turn evals:**
 - intents stay in the menu 100% of the time;
 - 100% of events come from the candidate list;
@@ -2850,6 +3261,7 @@ Claude API (claude-opus-5-5)
 | POST | `/v1/gm/week` | World turn; SSE progress, then JSON |
 | POST | `/v1/gm/narrate` | SSE text |
 | POST | `/v1/gm/compact` | Housekeeping |
+| POST | `/v1/gm/forecast` | Quarterly event-card proposals (§12.9); JSON |
 | GET | `/v1/quota` | Remaining daily budget in cents, this week's conversation allowance, and requests left (shown on the Desk as GM ink) |
 | GET/PUT/DELETE | `/v1/saves/:slot` | Optional cloud saves (KV or R2, ≤ 2 MB, 5 slots, ETag versioning) |
 | POST | `/v1/feedback` | "This judgement was unfair": stores request and response IDs for the eval corpus (opt-in) |
@@ -2866,6 +3278,7 @@ Limits are kept in a Durable Object per player, so the counters are exact.
   - QP 5;
   - conversation: 24 voiced exchanges (30 in a campaign week), a group round counting 1.5 (§11A.5);
   - world turn 1, or 1 recess digest;
+  - forecast 1 per 13 game-weeks;
   - at most 20 game-weeks a day.
 - **Result store:** identical resubmissions are served free from the 30-day store (§13.5).
 - **Per IP:** 60 unauthenticated requests an hour; 5 new sessions a day.
@@ -2933,6 +3346,9 @@ client.beta.messages.stream({                       // always streamed upstream
   "provinces": {"AB": {"premier": "npc_lougheed", "seats": {}, "nextElection": "1982-11", "temp": 40}},
   "cities": {"MTL": {"mayor": "npc_drapeau", "nextElection": "1982-11", "grandProject": "…"}},
   "outlets": [], "stories": [], "arcs": [], "events": [], "anchors": {}, "divergence": {"govt": 0},
+  "partyList": ["PC", "LIB", "NDP", "SC"], "movements": [], "pressure": {"west.alienation": {"AB": 22}},
+  "opinion": {}, "pollsters": [], "polls": [], "census": {"last": 1976}, "seatFormula": "amalgam-1974",
+  "redistribution": null, "trends": {}, "eventCards": [],
   "precedents": [], "adBank": [],
   "canon": [], "chronicles": [], "log": [], "aiResults": {}
 }
@@ -2971,46 +3387,131 @@ Human players would replace AI NPCs one slot at a time, in the style of Mafia re
 
 ---
 
-## 15. UI and screens
+## 15. UI: the forum
 
-The look is a 1979 office: manila, newsprint, typewriter. Plain HTML, CSS and JS, as in Floor Fight.
+The owner rejected a card-based client ("these just 4 are limiting, in the forum games a player has a wide range of where to go and what to do, do not lose that"). AllPol's client is a **forum**: a living phpBB-style message board for the whole Canadian political world of 1979, in the spirit of PolUK and PolCan, dressed in the AllPol look. Its structure follows the real PolUK (2004–2012) and PolCan (2007) boards the owner supplied (FORUM-UX.md §8).
 
-**Fonts** (Google Fonts):
-- Courier Prime for memos and slips;
-- Libre Caslon Text or Old Standard TT for Hansard and newspapers;
-- Oswald for headlines;
-- IBM Plex Sans for game chrome.
+**Freedom of movement is the core rule.** The player can open any board, read anything public and post wherever their role allows. Reading is always free. Posting is an act and costs hours from the weekly budget (§2.3); hours never restrict **where** the player may go.
 
-**Colours** are tokens on `:root`, with a dark "night sitting" mode. Layouts work at phone width. The UI string table is English first (M1a) and gains French in M1b; in-world French (writing, NPC lines, Hansard) is there from the start.
+**Look.** Dark navy and gold, Playfair Display headings, editorial caricatures, party emblems, newsprint for the papers, typewriter for telexes and the diary; plain HTML, CSS and JS, as in Floor Fight. Fonts (Google Fonts): Playfair Display for headings and mastheads, Libre Caslon Text for Hansard and newspaper body, Courier Prime for memos, slips, telexes and the diary, IBM Plex Sans for forum chrome. Colours are tokens on `:root`; the navy "night sitting" theme is the default and a light newsprint theme is offered. Layouts work at phone width. The UI string table is English first (M1a) and gains French in M1b; in-world French (writing, NPC lines, Hansard) is there from the start.
 
-| Screen | Purpose | Notes |
+**Caricatures** (FORUM-UX.md §7). Editorial-illustration caricatures, not flat faces: layered SVG with real facial structure and affectionate exaggeration, shading, textured hair, period clothes, age lines driven by age, and a pen-and-ink cross-hatched variant for newspaper cartoons. Real figures get hand-tuned parameter sets checked against free-licensed photos; the player's avatar builder exposes the same parameters. Never demeaning, never racialised exaggeration; skin tones across a diverse range, done respectfully. Free-licensed photos are an optional display mode inside play only (§12.7).
+
+### 15.1 The frame
+
+- **Header:** the site name, and under it the **in-game date**, separate from real time: "AllPol — Ottawa, week of 3 December 1979", with a sitting or recess badge and the era (§2.1). Then the player's name with party tag, the **hours left** this week (a typewriter-ribbon bar), the GM ink (§13.8) and one **End the week** button.
+- **Breadcrumbs** on every page: AllPol › Parliament › Bills: Second reading › Bill C-xx, *An Act respecting Petro-Canada* (illustrative).
+- **Side panel** (right on desktop, a bottom sheet on phones): **Who's around** (NPCs active this week, with faces and party tags), **Latest activity** across boards, **Notifications** (§15.7), the week's **Diary**, and the **poll widget** (§9.6).
+- **Index footer**, as the polsims had it: **Who is online** (this week's active characters, every name with its party tag, e.g. "Erik Nielsen (PC)", "Pauline Jewett (NDP)"), totals of threads, posts and characters, "View posts since last visit", "View unanswered posts", "Mark all boards read", "Jump to board", and the legend of icons (new posts, no new posts, locked, private, leaked).
+- **Search** across everything the character can read (Hansard included), and keyboard navigation (next and previous thread, reply, jump to board).
+
+### 15.2 The board index
+
+The home screen is a board index grouped into collapsible categories. Each board row shows an icon, the name, a one-line description, thread and post counts, an unread marker and the **latest post** (caricature, author with party tag, thread title, time). Boards the character cannot post in are visible but locked, with the reason ("Cabinet: ministers only"; "Alberta PC caucus: Alberta PC MPs only"). Private boards appear only to members. Out of character comes first, as it did on PolUK.
+
+| Category | Boards | PolUK / PolCan origin |
 |---|---|---|
-| **Session zero and creation** | Quick start from a party archetype (under 3 minutes), or the full 8 steps: content settings, start mode, party, riding or base, identity, attributes, background, traits, baggage, skills, ambitions | A running BP total; a live stat preview; the riding map; locked ridings show "held by" |
-| **The Desk** (home) | The weekly hours allocator, calendar strip, five composite bars (§4), the week's big call, GM ink | A typewriter-ribbon hours bar; fixed blocks locked; Standing Plan presets; expected-effect ranges |
-| **In-tray** | Pink slips, letters, invitations, favours due, promises due, the card hand (up to 5) | Unanswered slips decay into lost regard; temptations show their odds |
-| **Composer** | Writing with a brief, word band, audience and an optional French toggle | Published rubric visible; the aide's pre-read; "Give to my LA" for routine items; "Hold for GM" in desk mode |
-| **Conversations** | Every open thread (§11A): phone calls, notes, dinners, letters and telexes, back-room groups, party meetings, NPC openers | A chat-style list of threads, each dressed as its channel (rotary-phone header, folded note, menu card, telex strip); leak risk and the weekly allowance shown; transcripts pinnable to the Rolodex |
-| **Caucus room** | Agenda, speakers' list, your speech | Seating by region; Discontent shown as murmurs |
-| **The House** | Order Paper, QP slot, S.O. 43, debates, votes, committee | Live tallies on set-piece votes (a band for everyone, exact with a whip post, §8.3); Clip of the Week |
-| **Hansard** | A typeset record of what you said | Bilingual, "[Translation]", "Some hon. Members: Oh, oh!"; watermarked (§12.7) |
-| **Front page** | Weekly national and local papers, plus the Commentariat (§12.8) | Fictional mastheads; a poll box under a fictional pollster's name; columns, letters and the cartoon caption; watermarked |
-| **Gallery Gossip and World Desk** | Things you did not cause | Items marked rumour or confirmed |
-| **Riding office** | Casework, association mood, notables, nomination watch, money, Election Expenses gauge | A cork board of index cards |
-| **Rolodex** | Every NPC met: known information, regard label or range, memory snippets, what they believe, favours, promises | Unknown fields show "—" until learned |
-| **Cabinet** | Memoranda, envelopes, decisions | A "SECRET" stamp; minutes |
-| **The Pulse** | Monthly national and regional polls, leader approval, top issues; provincial polls; party Sleaze; the weekly doorstep read | Every poll carries its inputs footnote (§9.3) |
-| **The Map** | 282 ridings; provincial maps; city icons | Riding popovers; election-night reveal |
-| **The Wire** | Breaking events mid-week | Telex animation; interrupts allocation when urgent |
-| **Career** | Bio, tags, offices, gates ("doors open / doors closed"), confidence bars and quarterly objectives, Accomplishments, Rumour, Evidence and Stigma | The "next door" panel; slate debriefs; shows exactly why a gate is shut |
-| **Wilderness** | Job offers after a loss | Football Manager style |
-| **Newsroom** (journalists) | Assignments, sources, the story pipeline board (§9C.3), the editor's bar | Each story card shows its stage, libel risk and scoop risk; published stories render as front pages |
-| **Boardroom** (owners) | Circulation, ads, debt, investors, licences | Quarterly ledger |
-| **Legislature / City Hall** | Provincial and municipal versions of the House | Reuses the House components |
-| **Election night** | Regional reveal, seat counter, your riding pinned | Streamed broadcast narration |
-| **Convention floor** | Ballots, delegate flows, the deal scene between ballots | Reuses Floor Fight's convention pattern |
-| **Legends** | Chronicle, obituaries, Hall of Fame and Shame, Speaker's precedents, the circle | One "Age" per Parliament, with its scorecard |
+| **Out of character** | **New Members' Orientation** (start here: session zero and character creation, §3); **The Library of Parliament** (period information, how procedure works, the published rubric, §13.5, pollster house-effect disclaimer, §9.6); **The Game Master's Desk** (rules, help, appeals and "this judgement was unfair", §14.2, the GM's weekly digest); **The Green Room** (out-of-character chat; in single-player the GM answers here as itself, never in character; FORUM-UX.md suggested "the Château Laurier bar", but the Château bar is an in-character venue, §12.8); **The Hall of Records** (history so far, elections, past Parliaments, your career, Legends, §6B.4) | New Players; The Information Bank; Game Affairs and Game News; the Red Lion Pub |
+| **Parliament** | **Routine proceedings and Business of the House** (the Order Paper and Notice Paper, the House Leader's Thursday statement); **Ministerial statements**; **Question Period** (one thread per sitting day; slot requests; who has the floor); **Statements by Members** (S.O. 43 in Era A, the 15-minute statements in Era B, §2.1); **Bills: First reading** (anyone may table a bill; private members' bills enter the draw, §8.5); **Bills: Second reading** (debate in principle); **Bills: Committee and report stage**; **Bills: Third reading** (then to the Senate); **The Division** (Yeas and Nays: every recorded division is a thread with the live tally and the final list, §8.3); **Committees** (a sub-board for each standing, special and joint committee; Public Accounts); **Emergency and take-note debates**; **Private Members' Business** (the draw, the first hour); **The Senate** (read-mostly; senators post); **The Members' bar and the Parliamentary Restaurant** (the candid in-character room: a group channel with the "seen together" risk, §11A.2) | The Palace of Westminster: Parliamentary Business, Ministerial Statements, Question Time, New Bills / Second Reading / Third Reading, the Division Lobby, the House of Lords, the Debating Chamber, Annie's Bar |
+| **Hansard and the archives** (read-only, searchable) | **Debates**; **Senate debates**; **Divisions** (how every member voted on every recorded division, sortable by member, party, riding and date; every member's page lists their voting record, the player's included); **Question Period archive**; **Statutes and the Canada Gazette** (bills passed, Orders in Council); **Failed bills** (died on the Order Paper); **Speaker's rulings** (precedents you can cite, §8.6) | The Commons Library: the Stationery Office, Hansard, Parliamentary Divisions, Failed Bills, Question Time archives |
+| **Your party** (one set per represented party, private to members; §9D.1) | **National caucus** (Wednesday); **Regional caucus**; **The Whip's office** (whip notices pinned, pairs, vote instructions, discipline); **The Leader's office** (the PMO in government); **Party headquarters** (fundraising, membership, the internal pollster's reports, §9.6); **Party forum** (grassroots members, resolutions, leadership chatter); **Party information** (the constitution, including the review and merger thresholds, and the rules of leadership); **Conventions** (one board per convention, archived after) | The Parties: Party Information; party conference boards |
+| **Government** (members of the governing party see it; ministers can post) | **The Cabinet room**; **cabinet committees** (Priorities and Planning, Treasury Board and the rest); **one board per department**, renamed, merged and split as the PM reorganizes the machinery of government (owner answer 15); **Orders in Council** | — |
+| **The public arena** | **The Press Office** (every MP's and party's press releases; anyone may post one); **Party fundraising** (dinners, direct-mail appeals); **Notices of motion and petitions**; **Open letters**; **Interest groups and lobbies** (farmers, unions, the oil patch, business councils, churches, ethnic associations) | The Public Arena: the Press Office, Party Fundraising; Early Day Motions |
+| **Press Gallery and media** | **The Newsstand** (§15.5); **Editorials and polls** ("each paper's opinions and polls; note they may be biased"); **Scrums** (post-QP and hallway); **Columns and op-eds** (and the pitch desk for player op-eds); **Letters to the editor**; **Radio and TV** (open-line shows, panels, the evening news and Clip of the Week, §8.1); **Gallery Gossip** (§12.8); **The Wire** (breaking telex items); **Sparks Street Books** (a fictional Ottawa bookseller: write and publish a political memoir or book, a long judged project with effects on Profile and money, §6B.4) | The British Press; the Editorials Section; Waterstones |
+| **Across the country** | **Your riding** (constituency office: casework, town halls, the local weekly, the riding association); **The Provinces** (a board per province and territory, with each legislature as a sub-board, §9A); **Major cities** (the sixteen cities, §9B); **Regional events**; **Special events** (a board per open arc: an Olympic bid, the Canada Games, an agency relocation, §10); **Redistribution hearings** (a board per provincial commission while a readjustment runs, §9E) | Regional Events; the Olympic Committee |
+| **Elections** | **Elections Canada** (writs, results, party registration, representation orders); a **campaign board for every by-election** (Prince Albert first) and for each general election, with regional sub-boards and an election-night thread; **provincial and municipal elections**; **referendums** (1980 Quebec); **leadership races and conventions**; **merger ratification votes** (§9D.6) | Election Campaigns: a campaigning area per by-election; referendums |
+| **The law** | **The courts** (Federal Court, Supreme Court references such as the 1981 patriation reference); **Lawsuits and libel**; **The RCMP and inquiries** (§10A) | The Legal System: Legal Library, the High Courts of Justice |
+| **The world** | **Foreign affairs** (embassies, summits, allies' elections, the Commonwealth, the UN; the World Desk, §10B.1); **Foreign campaigns** (a private sub-board for each advising gig, §10B.2) | The United Nations |
+| **My Office** (the actions boards) | **This week** (the Plan: hours by activity, the Standing Plan presets, fixed blocks locked, expected-effect ranges; constituency walkabouts, clinics, local events); **In-tray** (pink slips, letters, invitations, favours and promises due, the card hand of up to 5, §2.5); **Rolodex** (§11); **Career** (gates, confidence bars, Accomplishments, Rumour, Evidence and Stigma, the "next door" panel); **Purse** (the money pots); **Job offers** (after a loss, §6A.3) | The MP's Office: the Actions Board |
+| **Back rooms** (private, invitation only) | **Private messages** (one-to-one threads, dressed by medium: a phone call, a note passed in the House, a letter, a telex, a dinner, §11A.2); **Group rooms** (cliques, plotters, campaign teams, cross-party dinners, the Press Gallery bar) | Private messages |
+| **Archives** (locked) | Past Parliaments, past conventions, past elections, dead parties' boards (§9D.5) | Past conferences; Archives |
 
-**Mock-ups of the Desk, pink slip, front page, Hansard, Rolodex card and cabinet memo** are in design-npcs-narrative.md §6.2. They are carried into the UI spec unchanged.
+Journalists add **Your newsroom** (assignments, sources, the story pipeline, §9C.3) under Press Gallery; owners add **The boardroom** (§9C.4); provincial members and councillors see their legislature or council as their "Parliament" category, built from the same components.
+
+### 15.3 Threads and posts
+
+- **A board** lists threads with title, starter (face), replies, views, last post (face, name with party tag, time) and tags (Government bill, Whip notice, Breaking, Private, Locked, Leaked). Sticky threads sit at the top ("Whip notice: three-line whip on the budget, Thursday 13 December").
+- **A thread** is a run of posts. Each post has an author sidebar: caricature, name, role ("Minister of Finance", "PC backbench · Calgary North"), party emblem and tag, riding or province, and for NPCs the player's regard band (§4.5). The body is a speech, a statement, a release, an article or a message. Actions: Reply, Quote, "Hear, hear!", Heckle (in the House), Send privately, Report to the whip, and Rise on a point of order (in the House).
+- **Procedure-aware threads.** In the House the Speaker's posts have their own style (rulings, "Order!"); a bill thread shows its stage; a division appears as a **division post** with an animated tally (a band during the week, exact for whips, §8.3) and then the full list of names; a QP thread shows who has the floor.
+- **GM narration** posts have their own style: scene setting, outcomes, and a small results box with the grade, `weakest_point` or `strongest_point`, and the stat changes with their reasons.
+- **NPCs post everywhere, all the time.** Ministers announce, critics attack, backbenchers grumble in caucus, reporters file, premiers fire back. Cost control: NPC posts come from the week's `world_turn` output (headlines, NPC moves, commentary, inbox, articles, §13.3), from voiced conversation turns, and from templates for Tier B and C NPCs; no post costs its own AI call.
+
+### 15.4 The composer, hours and the week
+
+- **The composer** sits on every board where the character can post. It offers only the post kinds valid there (a speech, a question, a statement, a press release, an op-ed pitch, a letter, a private note, a cabinet memo, a bill's text, a written objection to a commission), a title for new threads, the brief and word band, the audience, the French toggle, the aide's pre-read (§2.2), "Give to my LA" for routine items, and the **hours it will cost**, shown before posting. Drafts save; "Hold for GM" appears in desk mode (§14.6). The published rubric is one click away.
+- **Hours.** Reading is free. Posting charges the activity's hours (§2.3, §5); acts that need a slot (QP, a debate) show the slot's status; the header bar updates at once.
+- **The week on the forum** (§2.2):
+
+| Turn phase | Where it happens |
+|---|---|
+| Briefing | The GM's weekly digest, pinned in The Game Master's Desk and linked from the header; the state block at the top of My Office › This week; the Wire; notifications |
+| Negotiate | Back rooms and private messages; party boards |
+| Plan | My Office › This week |
+| Write | The composer, on whatever board the act belongs to |
+| Commit | **End the week**, which first lists everything queued: votes, posts awaiting judgement, secret actions, orders |
+| Resolve and wrap | The digest thread; new Newsstand issues; the ledger post in My Office; Hansard updated; the Division board's lists |
+
+Public posts appear at once as text; their effects resolve with the week, judged in the background. House posts attach to their sitting day.
+
+### 15.5 The Newsstand and the poll widget
+
+**The Newsstand** carries several fictional papers (never real mastheads, §12.7), each with its own bias [design values]:
+
+| Paper | Where and what | Lean | Language |
+|---|---|---|---|
+| *The National Ledger* | Toronto establishment broadsheet | Bay Street; fiscally conservative, centrist on the constitution | English |
+| *The Courier* | Toronto mass daily | Liberal-leaning; social policy and human stories | English |
+| *The Spur* | Toronto tabloid | Populist, anti-tax, PC-leaning, loud | English |
+| *The Capital Journal* | Ottawa daily | Public service and Hill gossip; can fold in August 1980 (§11.2) | English |
+| *Le Réveil* | Montreal elite daily | Nationalist-curious; the constitution and the referendum | French (graded in French) |
+| *La Voix de l'Est* | Popular French chain | Scandal and populism | French |
+| *The Chinook* | Calgary flagship of the Northam News chain | Western alienation; oil and wheat | English |
+| *The Morning Tide* | Halifax daily, with Atlantic Wire | Fisheries, regional development, patronage | English |
+
+Each riding's fictional local weekly (§11.2) is on the Newsstand too, under Your riding.
+
+- **Each issue** (a small one most days, a big Saturday edition) has a front page with a lead story, secondary stories and photographs; **full articles** with datelines, bylines with the reporter's face, and quotations from NPCs and from the player's own words (sometimes unflatteringly); an **editorial**; **columns** with fixed voices (§12.8); **letters to the editor**; an **editorial cartoon** in pen and ink; a **poll box** from the paper's client pollster (§9.6); regional and business pages; and obituaries when NPCs die.
+- **Cost.** Up to 3 lead articles a week (≤ 250 words each) are written in the `world_turn` output (`articles`, §13.3); the rest of each issue is assembled by code from the week's events, headlines, commentary, gossip and templates.
+- **Every article links** to the threads it is based on, and offers Discuss (opens a thread), Respond (a press-release composer), Call the reporter (a phone thread, §11A.2) and Write a letter.
+- **Radio and TV** bulletins carry headlines and a short script; open-line shows are threads where NPC callers phone in.
+
+**The poll widget** (side panel and the Pulse page, §9.6) shows the polling average with its trend line and uncertainty band, the latest individual polls (firm, client, field dates, sample, method, undecided), regional tabs, leader approval and party Sleaze, with the inputs footnote one click away. The full **Pulse** page adds regional and provincial polls, top issues, the pollster report card and the weekly doorstep read.
+
+### 15.6 Where the old screens went
+
+Every screen of revision 4 survives as a board or a view reached from one:
+
+| Screen | On the forum |
+|---|---|
+| Session zero and creation | New Members' Orientation |
+| The Desk, In-tray, Riding office, Rolodex, Career, Wilderness | My Office, the header bar and Your riding; Rolodex cards also pop up from any author's name |
+| Composer | The composer on every board |
+| Conversations | Back rooms (§11A) |
+| Caucus room | Your party › National caucus (seating by region; discontent shown as murmurs) |
+| The House | The Parliament boards |
+| Hansard | Hansard and the archives (bilingual, "[Translation]", "Some hon. Members: Oh, oh!", watermarked, §12.7) |
+| Front page | The Newsstand |
+| Gallery Gossip and World Desk | Gallery Gossip; The world › Foreign affairs |
+| Cabinet | The Government boards ("SECRET" stamps; minutes) |
+| The Pulse | The poll widget and the Pulse page |
+| The Map | A view from Elections Canada and Your riding: 282 ridings (295 after 1988 on the real track), provincial maps, city icons, election-night reveal, and redistribution overlays with notional results (§9E.4) |
+| The Wire | The Wire board, plus urgent notifications that interrupt |
+| Newsroom and Boardroom | Your newsroom; The boardroom |
+| Legislature and City Hall | The Provinces and Major cities sub-boards, reusing the House components |
+| Election night | The election board's live results thread, streamed narration (§13.2) |
+| Convention floor | The convention board's ballot thread with live tallies and the deal scene; merger ratification votes use the same view (§9D.6) |
+| Legends | The Hall of Records |
+
+### 15.7 Notifications
+
+Kinds: replies, quotes and mentions; **whip notices** (always on top); invitations to back rooms; NPC openers (§11A.4); a story or poll about you; a leak of one of your private threads (linked to the source thread); a Speaker's ruling on you; arc and deadline reminders; election calls. Urgent items (an anchor, an urgent card, the leader calling) interrupt like the Wire and stop fast-forward (§2.4). Notifications group by thread, and "mark all read" works per category.
+
+### 15.8 Consistency rules
+
+- The forum is a presentation of the systems above, never a second set of rules: every act on a board is one of the §5 activities or a §11A channel, costs its listed hours and resolves in the §2.2 order.
+- Back-room threads are §11A threads: the 24-exchange weekly allowance, the leak rolls and the summaries all apply. The Members' bar is the group channel with the public-room "seen together" risk.
+- Anything public can be read, quoted and reacted to by NPCs and the press; private threads can leak, and a leaked item shows up in Gallery Gossip or a paper, linked back to its source.
+- **Mock-ups.** The forum mock-up (`scratchpad/mock/forum.html`, with `art.js` and the screenshots `f-index-desk.png`, `f-thread-desk.png` and `f-news-desk.png`) is the visual and structural baseline; the real build should be richer, not poorer. The earlier Desk, pink slip, front page, Hansard, Rolodex card and cabinet memo mock-ups (design-npcs-narrative.md §6.2) are reused as post and page styles inside it.
 
 ---
 
@@ -3035,17 +3536,36 @@ Each milestone ends playable and tested. Owner checkpoints are marked ◆.
 | 11 | Investigation and inquiry tracks with Stigma | §10A.4–10A.5 | M2 (to charges, inquiries, Stigma floors); M5 (trials, sentences) |
 | 12 | Promises ledger | §4.5 | M1a |
 
+**Where the December 2026 additions land** (owner answers 17–20 and FORUM-UX.md):
+
+| Addition | Section | Milestone |
+|---|---|---|
+| Parties as data; every system handles N parties (seven-party test fixture) | §9D.1 | M0 |
+| The forum client: frame, board index, threads, composer, Hansard with every division, My Office, back rooms, out-of-character boards | §15 | M0 (shell), M1a (the slice's boards), then each track's boards with its milestone |
+| The Newsstand | §15.5 | M1a (*The National Ledger*, *The Courier*, *The Capital Journal*); M1b (all eight papers, French included) |
+| Opinion state, the 1979 pollster roster, house effects, the polling average | §9.6 | M0 (engine), M1a (widget and published polls) |
+| Internal polls and leaks; pollster ratings after the 1980 election | §9.6 | M1b |
+| Official party status and the registration rule (12 seats; 50 candidates) | §9D.2 | M1b (status), M2 (registration) |
+| Emergence pressure meters and NPC movements; decline and death | §9D.3, §9D.5 | M2 (meters and movements), M7 (founding and death in full) |
+| Founding a party as a player (E56) | §9D.4 | M7 (a skeleton with the activist start and E50 in M2) |
+| Mergers with two supermajority votes and delegate-by-delegate live tallies (E57) | §9D.6 | M7 |
+| The 1981 census as a demographic update | §9E.1 | M2 |
+| Seat formulas, commissions, hearings, objections, notional results, formula bills (E58) | §9E.2–9E.6 | M7 |
+| Trends ledger, `forecast` and event cards; play past 1990 | §12.9, §13.3 | M2 (schema and validator, used for pressure cards on diverged domains); M7 (full generation) |
+
 The catalogue's "next wave" lands as follows: live tallies M2; outlet-to-network M4; hidden roles M5; Nomic laws M7; foreign advising M8. Director modes are already in session zero from M1a, with the recovery rule from M1b.
 
 ### M0: Foundations (engine with no AI)
 
-- `engine/state.js`, `rng.js` (seeded), `time.js` (calendar and eras), `effects.js`, `validate.js` (shared with the Worker), `house.js` (divisions), `seats.js`, `npc.js` (data model, regard, memory and perceptions), `events.js` (anchors and arcs), `careers.js` (the track interface: the federal track implemented; provincial, municipal and media as stubs with schemas).
+- `engine/state.js`, `rng.js` (seeded), `time.js` (calendar and eras), `effects.js`, `validate.js` (shared with the Worker), `house.js` (divisions), `seats.js`, `parties.js` (party records and lifecycle, §9D.1), `opinion.js` and `polls.js` (the opinion state, pollsters and the average, §9.6), `formula.js` (seat formulas, §9E.2), `npc.js` (data model, regard, memory and perceptions), `events.js` (anchors and arcs), `careers.js` (the track interface: the federal track implemented; provincial, municipal and media as stubs with schemas).
 - Data:
   - `data/ridings-1979.json` (built; see the top of this document) with `baseShares` = the real 1979 shares;
   - `npcs-core.json` (verified real figures from `data/people-1979.json`, about 60 to start, plus the generator with the stand-in rules), and the mortality index from the same file's `people{}`;
   - `events-anchors.json` (June 1979 to February 1980), generated from `data/calendar-1979-1990.json`;
   - `event-templates.json`;
-  - `provinces.json` and `cities.json`: schema and start state, seeded from `people-1979.json` `provinces[]` and `cities[]` and the calendar's election dates.
+  - `provinces.json` and `cities.json`: schema and start state, seeded from `people-1979.json` `provinces[]` and `cities[]` and the calendar's election dates;
+  - `parties.json` (the four House parties and the registered fringe of 1979) and `pollsters.json` (the §9.6 roster with its tags).
+- **The forum shell** (§15): the frame, the board index, thread and post components and the composer, running on the engine with templated NPC posts.
 - **The verification pass** (owner answer 14, §17 Q11), a ship gate for every later milestone. **Status after round 1 (December 2026):**
 
   | Item | Status |
@@ -3057,11 +3577,11 @@ The catalogue's "next wave" lands as follows: live tallies M2; outlet-to-network
   | Timeline, provincial and municipal calendars | **Done** to 1990 (285 events). Open: 36 unverified events, 23 of them guessed municipal polling days, and 3 date conflicts settled provisionally (Montreal 1990: 4 Nov used; Ontario Liberal leadership 1982: 21 Feb used; Bouchard's resignation: 21 May 1990 used). |
   | [?] lines in this document | **Done.** All checked (`facts-check.md`, 112 rows); 25 corrections and 32 tag changes applied in this revision. 14 claims remain unverified and are tagged [?]. |
   | Turnout by riding | **Open:** 59 of 282. |
-  | Census-based `setting`, `language`, region and bloc weights | **Open** (§9.3). |
+  | Census-based `setting`, `language`, region and bloc weights | **Open** (§9.3, §9E.1); the census subdivision tables for notional results are an M7 task (§9E.4, §17 Q37). |
   | Primary records (ParlInfo, the Commons Journals, the Chief Electoral Officer's 1979 report) | **Open:** lop.parl.ca and ourcommons.ca refused scripted access. Needed for the remaining [?] items: MP pay, spending-limit formula, tax-credit tiers, opposition days, PS terms, inner cabinet and committees, PMB draw odds, bell-ringing dates, the 13 Dec 1979 division list and Janelle's crossing date. |
 
   The gate passes when no [?] item is stated as history in shipped text (they are phrased vaguely or carried as design values) and the open conflicts are resolved by hand. The remaining [?] items need network access to ParlInfo and the Commons, or files the owner supplies.
-- Tests: 282/province totals; the 1980 seat replay, with riding-level hit rates (1979 as a sanity check); the 139–133 replay; the real-death dates (no real person dies before their documented date); property tests on caps; per-kind token-size tests.
+- Tests: 282/province totals; the seven-party fixture (§9D.1); the 1980 seat replay, with riding-level hit rates (1979 as a sanity check); the 139–133 replay; the real-death dates (no real person dies before their documented date); property tests on caps; per-kind token-size tests.
 - **Headless advancement sims to 1981** with a mock GM, code only. The §1 advancement targets are validated here, because no playable slice is long enough to show them.
 
 ### M1a: First playable slice ◆
@@ -3072,13 +3592,14 @@ Done means a PC backbencher can play from swearing-in to the 13 December 1979 vo
 3. **Writing:** press releases, caucus speeches, caucus committee submissions, S.O. 43, the maiden speech and maiden QP; aide drafts and the aide's pre-read.
 4. **AI kinds:** `judge`, `qp_exchange`, `npc_turn` and `world_turn`, plus `compact` only for thread summaries.
 5. **The career loop:** caucus, whip, the Leader Ledger, confidence bars with their 30 and 15 thresholds, patron objectives, tier-0.5 roles, the five-bar Desk and the "next door" panel; the briefing's state block, narrative and hooks template; the opportunity deck (without temptations); the poll footnote and doorstep read.
-6. **NPCs:** the PC Tier S cast, Rolodex, favours and the Promises ledger (with the Unreliable tag), perceptions, cast storylines; the Commentariat and Gallery Gossip (§12.8).
-7. **Conversations (§11A):** the Conversations screen; one-to-one threads by phone, note, meeting or dinner, and letter; NPC-initiated openers; leak rolls and being seen together; thread memory and summaries; the weekly allowance (past it, in M1a, the other side's office takes a message until next week; canned desk-mode replies arrive in M1b). Public channels: scrums, town halls, the House and national caucus.
-8. **Events:** one arc with pitch-a-project, and the Prince Albert by-election as a fall set piece.
-9. **The climax:** the December 1979 budget vote, whip by whip, with the SoCred deal levers. If the government falls, a closing "election called" chapter; if it survives, the alt-1980 epilogue.
-10. **The Worker:** session, judge, npc, week, quota, limits, the result store, the two ceiling pools. Desk mode is limited to "Hold for GM" plus a templated week.
-11. **Language:** English UI; French in-world and graded in French.
-12. **Evals:** engine tests; 3 personas (Grinder, Loyalist, Idle) against the slice targets (a net-positive median week; a tier-0.5 role or objective set by week 26 in at least 80% of hard-working runs). ◆ A judge eval on a 40-item starter corpus and the 50-item real-person safety set, run with owner approval.
+6. **The forum and the press (§15):** the board index with the slice's boards (Parliament, Hansard with every division, the PC party boards, Press Gallery, Your riding, My Office, Back rooms, the out-of-character boards); three Newsstand papers; the 1979 pollster roster and the polling average in the side panel (§9.6).
+7. **NPCs:** the PC Tier S cast, Rolodex, favours and the Promises ledger (with the Unreliable tag), perceptions, cast storylines; the Commentariat and Gallery Gossip (§12.8).
+8. **Conversations (§11A):** the Back rooms boards; one-to-one threads by phone, note, meeting or dinner, and letter; NPC-initiated openers; leak rolls and being seen together; thread memory and summaries; the weekly allowance (past it, in M1a, the other side's office takes a message until next week; canned desk-mode replies arrive in M1b). Public channels: scrums, town halls, the House and national caucus.
+9. **Events:** one arc with pitch-a-project, and the Prince Albert by-election as a fall set piece.
+10. **The climax:** the December 1979 budget vote, whip by whip, with the SoCred deal levers. If the government falls, a closing "election called" chapter; if it survives, the alt-1980 epilogue.
+11. **The Worker:** session, judge, npc, week, quota, limits, the result store, the two ceiling pools. Desk mode is limited to "Hold for GM" plus a templated week.
+12. **Language:** English UI; French in-world and graded in French.
+13. **Evals:** engine tests; 3 personas (Grinder, Loyalist, Idle) against the slice targets (a net-positive median week; a tier-0.5 role or objective set by week 26 in at least 80% of hard-working runs). ◆ A judge eval on a 40-item starter corpus and the 50-item real-person safety set, run with owner approval.
 
 **Out of M1a:** the other three parties; cabinet play (beyond a scripted cabinet-memo demo for a PC player who earns parliamentary secretary, which is unlikely by design); the campaign; provincial and municipal play; the media track; corruption acts (Rumour, Evidence and Nerve exist and the §10A.2 thresholds are live, fed only by baggage and NPC attacks); death and succession; foreign advising.
 
@@ -3086,11 +3607,12 @@ Done means a PC backbencher can play from swearing-in to the 13 December 1979 vo
 
 - The Liberal, NDP and SoCred casts (about 30 verified voice cards in all), the small-caucus critic rule and the opposition-backbench activities.
 - The full six-week prologue.
+- All eight Newsstand papers; the party boards for all four parties; campaign and election-night boards; internal polls and leaks; pollster ratings scored on the 1980 result (§9.6, §15); official party status rules (§9D.2).
 - Full desk mode (the heuristic judge and about 600 canned lines).
 - A lean 7-week campaign with the local set-piece deck and platform planks, election night, and the 18 February 1980 result from the seat model.
 - French UI strings.
 - **Group conversations (§11A):** back-room threads (caucus cliques, the regional caucus's inner circle, cross-party friendships, the Press Gallery bar), letters to the editor, open letters and call-in shows.
-- **Temptations:** temptation cards with the entry-level corrupt acts (gift, steering a contract, split donations, instant members), Nerve with its weekly brake, and party Sleaze in Gallup.
+- **Temptations:** temptation cards with the entry-level corrupt acts (gift, steering a contract, split donations, instant members), Nerve with its weekly brake, and party Sleaze in the opinion state (§9.6).
 - **The story pipeline** run by NPC journalists against players (§9C.5).
 - **NPC mortality** on the §11.7 table, with E55 eulogies and the resulting by-elections; the time-for-a-change drag; Clip of the Week and the ad bank; the director's recovery rule.
 - All 9 personas × 500 runs.
@@ -3103,6 +3625,9 @@ Done means a PC backbencher can play from swearing-in to the 13 December 1979 vo
 - **Live tallies** on set-piece votes (§8.3).
 - **World cards** every 4–8 weeks and the diaspora blocs (§10B.1, §9.3), so the Caper, the Moscow boycott and the NEP fight reach every player.
 - **Party Strength** per province (§7.6).
+- **The party system, first part** (§9D): the registration rule, emergence pressure meters and NPC movements (shown on the GM's Desk), and party viability.
+- **The 1981 census** as a demographic update (§9E.1); the event-card schema and validator for pressure cards on diverged domains (§12.9).
+- Forum boards for the courts, the world and special events (§15.2).
 - The 32nd Parliament through 1981, with Era A.
 - Cabinet decisions for promoted players; election-night cabinet.
 - The opposition Pressure meters.
@@ -3119,11 +3644,13 @@ Done means a PC backbencher can play from swearing-in to the 13 December 1979 vo
 - Federal-provincial temperature and First Ministers' Conferences.
 - **The full 1980 referendum set piece.**
 - The provincial start mode and career track up to premier, with the MLA's week (§9A.4).
+- The Provinces boards with their legislatures; provincial polls, with the Quebec and Prairie firms (§9.6).
 
 ### M4: Media track
 
 - The journalist start mode, the newsroom, sources, the story pipeline as a player (stages, libel and scoop risk), stories as news (one judged piece a week).
 - Switching into politics.
+- Your newsroom board; the Sparks Street Books board for memoirs and books (§15.2).
 - Then the six media tiers and the boardroom (investors' Favour, the editorial line, meddling and newsroom revolts), the CRTC, ownership controversies at 15% of a market, and the Conflict tag.
 
 ### M5: Corruption and the law
@@ -3142,8 +3669,10 @@ Done means a PC backbencher can play from swearing-in to the 13 December 1979 vo
 - Leader and PM play.
 - Era B procedure, patriation, the NEP, the recession.
 - Nomic laws as data patches, and Speaker's precedents the player can cite (§8.6).
-- Redistribution in generated years.
-- Through to the 1984 election and generated years after it, in the cheaper post-1984 cost mode.
+- **Census and redistribution** (§9E): commissions, hearings, objections, notional results, the formula as law, and the 1981 cycle on the historical track.
+- **The party system** (§9D): founding a party as a player (E56), mergers with two ratification votes and live tallies (E57), rump parties and holdouts.
+- **Generated events** (§12.9): the trends ledger, the `forecast` kind and event cards, so play continues past 1990.
+- Through to the 1984 election and generated years after it, in the cheaper post-1984 cost mode, and past 1990 on generated events.
 
 ### M8: Mortality, succession and the world
 
@@ -3173,7 +3702,7 @@ Each has a recommended default. The build proceeds on the defaults unless told o
 | 1 | **Start modes.** ~~Equal options, or alternates?~~ **Settled** (owner answer 14): all of them, as real options. | All five modes are equal options on one screen, each at the bottom rung of its ladder (§3.1). Backbench MP ships first (M1a); the others are enabled as their tracks ship (activist M2, MLA M3, journalist M4, councillor M6). Still open: whether to pull any of them earlier (see Q27). |
 | 2 | **Historical deaths** (Wagner, Diefenbaker, later ones) | Fixed on their dates by default, with a toggle at creation. Real people never die early, and people alive today never die in-game. |
 | 3 | **Real MPs.** Use the real MP only where verified (two sources in `people-1979.json`; ParlInfo before public launch), otherwise generate? And is it acceptable that the player's riding has no real 1979 winner? | Yes to both: about 140 verified real figures, the rest generated; the player displaces the real winner silently. Leaders' and ministers' seats are locked. Generated stand-ins in real seats follow the real-person rules (no secrets, no hidden roles). |
-| 4 | **Real or fictional newspapers** | Fictional mastheads for anything rendered as a page; real outlets mentioned only in passing. Rendered polls use a fictional pollster's name. |
+| 4 | **Real or fictional newspapers and pollsters.** **Settled for pollsters** by the owner's forum-UX direction: real firms, with house effects disclosed as game inventions (§9.6, §12.7). | Fictional mastheads for anything rendered as a page (the eight Newsstand papers, §15.5); real outlets mentioned only in passing. Poll boxes name the real firm active at the in-game date; the fictional-pollster setting stays available (Q32). |
 | 5 | **Adult and corruption content** (affairs, crime links, prison, addiction) | Keep, era-accurate and non-graphic, with session-zero toggles ("rumour-only corruption", "no adult baggage"). |
 | 6 | **Corruption and illegal foreign help.** Should the game allow them as playable choices with real consequences? | Yes, as the owner asked, presented neutrally with clear odds. Never involving or targeting real people; foreign clients are always fictional people inside real contests. Prison is a restricted but playable state. |
 | 7 | **Cheaper models.** Haiku 5.5 for non-spotlight NPC chatter, impressions and compaction; Sonnet 5.5 for world turns? | Neither by default. Haiku is your call behind a flag (lever f: about $10 less per heavy career; weaker voice, separate cache, no server-side refusal fallback). Sonnet for world turns only after a side-by-side eval (lever g). The judge and spotlight NPCs stay on Opus 5.5. |
@@ -3201,6 +3730,13 @@ Each has a recommended default. The build proceeds on the defaults unless told o
 | 29 | **NPC deaths under 55.** The §11.7 table gives about 2 fictional deaths a year, fewer than 1 in 10 under 55. Rare enough? | Yes; owner answer 11 says "almost never under 55". The 40–54 rate (0.04%) is the dial if it feels too quiet or too morbid. |
 | 30 | **Diaspora blocs** (§9.3) model community voting on foreign policy. They need care to avoid stereotyping. | Keep them, tied only to documented policy stakes, with the consultant review of Q13 extended to bloc leaders and bloc events. |
 | 31 | **Conversation allowance** (owner answer 13, §11A.5). 24 voiced exchanges a week (30 in campaigns); a week at the full allowance adds about $1. Enough to make chat feel core, or should it be larger under the $10 daily cap? | Start at 24 and measure in the beta; the cap leaves room to double it. If it is raised a lot, the Haiku flag (Q7) for non-spotlight NPCs becomes the main saving. |
+| 32 | **Real pollster names with invented house effects** (§9.6). The owner asked for the real firms (Gallup, CROP, SORECOM, Environics, Angus Reid, Decima, Goldfarb). Is a disclosed, per-world, at-most-±2-point house effect safe enough to attach to a real firm's name? | Yes for development and the beta, with the disclosure in help and credits and effects re-drawn per world. The lawyer's read (Q24) decides public launch; if advised, switch on the fictional-pollster setting. |
+| 33 | **How often the party system changes** (owner answer 17: "once per decade or less") | Settled in spirit; the dials are the NPC founding cap (one national party per 8 in-game years) and the 1979–2009 target of a median of 2 major party-system events, never more than 4 (§9D.3). Tune after the sims. |
+| 34 | **Merger threshold** (owner answer 18: a supermajority at both parties) | Settled: two-thirds by default, or whatever a party's constitution says (§9D.6). Open: the real 1979 PC, Liberal, NDP and SoCred constitutions' rules on dissolution or merger are [?: party constitutions]; until checked, all four use the default. |
+| 35 | **The 1981 redistribution on the historical track.** History suspended it and passed the 1985 formula (295 seats in 1988). Follow history, or let the amalgam formula run? | A soft anchor (§9E.3): the government NPC proposes the suspension when the formula would add 20 or more seats; it can fail in the House, giving a larger House under the amalgam formula. Divergence decides. |
+| 36 | **Real people after 1990** (owner answer 20: their later careers are fiction and must stay respectful) | Real NPCs stay while their public careers would plausibly continue, take only lawful public moves, never get invented misconduct, illness or family events, and retire off stage with a yearly chance that rises with age and divergence; living people never die in play; new foreign leaders after 1990 are fictional (§12.9). |
+| 37 | **Census and boundary data** for notional results (§9E.4): the 1976 and 1981 census subdivision tables and the 1987 order's riding composition are not yet loaded. | An M7 data task. Until then, notional results use riding-level transposition with design weights and are labelled "estimated". |
+| 38 | **Forum density.** The board index (§15.2) is larger than PolUK's. Collapse rarely used categories by default for new players? | Yes: New Members' Orientation, Parliament, Your party, Press Gallery, Your riding, My Office and Back rooms open by default; the rest collapsed until first visited. |
 
 ---
 
@@ -3263,4 +3799,4 @@ One rule was picked in each case; the other is not used anywhere.
 
 ---
 
-*Inputs merged: the M0 verification pass round 1 (facts-check.md and the three data files), the systems design, the AI game-master design, design-npcs-narrative.md, research-parliament/procedure/events/ridings, forum-polsims, forum-rpg and forum-media-corruption-world, MECHANICS-CATALOGUE.md (revision 4), ridings-1979.json, owner-answers-2.md (all 14 answers), and two reviews of revision 2 (player experience; feasibility, cost and legal risk). Claude API facts were checked against the current reference; parameter names and message-placement rules must be verified against the SDK at implementation time. All cost figures are estimates from assumed token counts.*
+*Inputs merged: the M0 verification pass round 1 (facts-check.md and the three data files), the systems design, the AI game-master design, design-npcs-narrative.md, research-parliament/procedure/events/ridings, forum-polsims, forum-rpg and forum-media-corruption-world, MECHANICS-CATALOGUE.md (revision 4), ridings-1979.json, owner-answers-2.md (answers 1–20; 17–20 folded in December 2026), FORUM-UX.md (the forum client, pollsters and the PolUK/PolCan board structure), and two reviews of revision 2 (player experience; feasibility, cost and legal risk). Claude API facts were checked against the current reference; parameter names and message-placement rules must be verified against the SDK at implementation time. All cost figures are estimates from assumed token counts.*
