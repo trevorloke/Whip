@@ -3,91 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Floor Fight</title>
+<title>Whip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&family=Old+Standard+TT:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="primaries.css">
-<link rel="stylesheet" href="convention.css">
-<link rel="stylesheet" href="campaign.css">
-<link rel="stylesheet" href="midterm.css">
-<link rel="stylesheet" href="results.css">
-<link rel="stylesheet" href="events.css">
-<link rel="stylesheet" href="wing.css">
-<link rel="stylesheet" href="floor.css">
-<link rel="stylesheet" href="races.css">
-<link rel="stylesheet" href="house.css">
-<link rel="stylesheet" href="indie.css">
-<link rel="stylesheet" href="caucus.css">
-<link rel="stylesheet" href="local.css">
-<link rel="stylesheet" href="org.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12151c;--panel:#1b2029;--panel2:#232a35;--line:#323b4a;--ink:#ece6d8;--dim:#9aa3b2;--gold:#e3b54a;--gold2:#f6d27a;--red:#c8323c;
+  --serif:'Playfair Display',Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px}
+body{background:radial-gradient(ellipse at top,#1d2433 0%,var(--bg) 60%) fixed}
+main{max-width:980px;margin:0 auto;padding:56px 16px 40px}
+header{text-align:center;margin-bottom:40px}
+.kick{letter-spacing:3px;text-transform:uppercase;font-size:12px;color:var(--gold)}
+h1{font-family:var(--serif);font-size:72px;letter-spacing:8px;margin:8px 0 6px;line-height:1}
+.tag{color:var(--dim);font-style:italic;margin:0}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit;text-decoration:none;transition:.15s}
+a.card:hover{border-color:var(--gold);transform:translateY(-2px);background:#202734}
+.card .flag{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)}
+.card h2{font-family:var(--serif);font-size:34px;margin:6px 0 4px}
+.card h2 span{color:var(--gold)}
+.card p{color:var(--dim);line-height:1.55;margin:8px 0 18px;flex:1}
+.card .go{align-self:flex-start;background:var(--gold);color:#1a1405;font-weight:700;border-radius:8px;padding:9px 16px}
+.card.soon{opacity:.85}
+.card.soon .go{background:var(--panel2);color:var(--dim);border:1px solid var(--line)}
+footer{text-align:center;color:var(--dim);font-size:12px;margin-top:40px}
+@media (max-width:480px){h1{font-size:48px;letter-spacing:5px}main{padding-top:36px}}
+</style>
 </head>
 <body>
-<div id="app">
-  <!-- MENU -->
-  <section id="menu" class="screen">
-    <div class="hero" id="hero"></div>
-    <div class="menu-inner">
-      <div class="logo">
-        <div class="kick">★ The United States Senate ★</div>
-        <h1>FLOOR <span>FIGHT</span></h1>
-        <p class="tag">100 senators. 50 states. One whip. Count the votes, twist the arms, survive the roll call and the next election.</p>
-      </div>
-      <div class="menu-buttons">
-        <div class="side-pick"><button id="btn-new-d" class="btn big dem"><span class="emb">★</span> Whip for the Democrats</button><button id="btn-new-r" class="btn big rep"><span class="emb">★</span> Whip for the Republicans</button></div>
-        <div class="side-pick"><button id="btn-new-i" class="btn big ind"><span class="emb">★</span> Lead the Independents</button></div>
-        <div class="side-pick"><button id="btn-continue" class="btn big">Continue Career</button><button id="btn-how" class="btn ghost big">How to Play</button></div>
-      </div>
-      <div id="records" class="records"></div>
-      <div id="legacy" class="legacy"></div>
+<main>
+  <header>
+    <div class="kick">★ Political games ★</div>
+    <h1>WHIP</h1>
+    <p class="tag">Count the votes. Work the room. Win the seat.</p>
+  </header>
+  <section class="games">
+    <a class="card" href="floorfight/">
+      <div class="flag">🇺🇸 United States Senate</div>
+      <h2>Floor <span>Fight</span></h2>
+      <p>Whip votes in a fictional US Senate as a Democrat, a Republican or the leader of the independents. Twist arms, survive the roll call, and fight primaries, conventions and elections across a whole career.</p>
+      <span class="go">Play</span>
+    </a>
+    <div class="card soon">
+      <div class="flag">🇨🇦 House of Commons · 1979</div>
+      <h2>All<span>Pol</span></h2>
+      <p>A text-driven political roleplay. Start as a backbench MP after Canada's 1979 election and write your way up: press releases, Question Period, caucus intrigue, campaigns and cabinet, with an AI game master running the world.</p>
+      <span class="go">In development</span>
     </div>
   </section>
-
-  <!-- GAME -->
-  <section id="game" class="screen hidden">
-    <header id="topbar"></header>
-    <main id="board">
-      <div id="left">
-        <div id="bill"></div>
-        <div id="chamber-wrap">
-          <div class="viewtabs"><button class="btn" data-view="chamber">Chamber</button><button class="btn" data-view="map">Map</button><button class="btn" data-view="factions">Factions</button></div><svg id="chamber" viewBox="-285 -272 570 300"></svg><div id="facview" class="hidden"></div><div id="mapview" class="hidden"></div>
-          <div id="count"></div>
-        </div>
-        <div id="floor-actions"></div>
-      </div>
-      <div id="right">
-        <div id="member"></div>
-        <div id="log"></div>
-      </div>
-    </main>
-  </section>
-
-  <div id="modal" class="modal hidden"><div class="modal-card" id="modal-card"></div></div>
-  <div id="toasts"></div>
-</div>
-<script src="game.js"></script>
-<script src="content.js"></script>
-<script src="names.js"></script>
-<script src="usmap.js"></script>
-<script src="art.js"></script>
-<script src="depth.js"></script>
-<script src="world.js"></script>
-<script src="floor.js"></script>
-<script src="org.js"></script>
-<script src="local.js"></script>
-<script src="primaries.js"></script>
-<script src="convention.js"></script>
-<script src="campaign.js"></script>
-<script src="midterm.js"></script>
-<script src="events.js"></script>
-<script src="wing.js"></script>
-<script src="races.js"></script>
-<script src="indie.js"></script>
-<script src="house.js"></script>
-<script src="night.js"></script>
-<script src="results.js"></script>
-<script src="caucus.js"></script>
-<script>showMenu();</script>
+  <footer>Whip</footer>
+</main>
 </body>
 </html>
