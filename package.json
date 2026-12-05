@@ -1,0 +1,23 @@
+{
+  "name": "whip",
+  "private": true,
+  "type": "module",
+  "description": "Whip games site. Static files at the repo root; AllPol's API is Cloudflare Pages Functions in functions/.",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "test": "npm run test:api && npm run test:page",
+    "test:api": "node --test functions-test/ledger.test.mjs functions-test/api.test.mjs",
+    "test:page": "node --test functions-test/smoke-page.test.mjs",
+    "build:worker": "node -e \"require('fs').rmSync('_worker.js',{recursive:true,force:true})\" && wrangler pages functions build --outdir _worker.js",
+    "map:crosswalk": "node allpol/tools/map/make-crosswalk.mjs",
+    "map:build": "node allpol/tools/map/build-map.mjs",
+    "test:map": "node --test allpol/map/map.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0"
+  },
+  "devDependencies": {
+    "mapshaper": "0.8.18",
+    "wrangler": "4.171.0"
+  }
+}

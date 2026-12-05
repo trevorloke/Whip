@@ -7,8 +7,10 @@ project; setup is in [`SETUP.md`](SETUP.md) §2–§3.
 Base URL: `https://whip-4wt.pages.dev/allpol/api/v1`
 
 The client sends **only game data**, never a prompt. The rule book ("bible") and
-every per-turn instruction live on the server (`_lib/bible.js`, `_lib/kinds.js`;
-both are placeholders today, marked `REAL PROMPTS GO HERE`). Client data is put
+every per-turn instruction live on the server (`_lib/bible.js`, `_lib/kinds.js`,
+`_lib/judge.js`). The bible (`bible@0.2`, about 40 KB) and the `judge` kind are
+real; the other kinds' instructions are still placeholders, marked
+`REAL PROMPTS GO HERE`. Client data is put
 in user turns inside tags (`<campaign_record>`, `<recent_state>`,
 `<request_data>`, `<player_document source="player">`) as escaped JSON, so it can
 never close its tag or pose as an instruction.
@@ -94,6 +96,25 @@ Claude it must pass the DESIGN §13.6 pre-filters, else `422` with one of
 `judge` only. `lang` (`en` by default) is passed to the model: a French document
 is graded in French.
 
+**The judge** (`judge`, `bible@0.2`): `doc_kind` is one of `press_release`,
+`speech`, `caucus_remark`, `letter`, `op_ed`, `memo`, `news_story`, `column`,
+`convention_speech`, `eulogy`, `trial_defence`, `cabinet_memo` (default
+`press_release`). The speaker goes in `request.context`, which the server checks
+(`400 invalid_field` otherwise):
+
+```json
+"request": { "context": { "speaker": "Peg Hollis", "party": "PC", "riding": "Peterborough",
+                          "province": "ON", "date": "1979-10-16", "role": "backbencher" } }
+```
+
+All fields optional; strings at most 80 characters; `party` one of `PC`, `LIB`,
+`NDP`, `SC`; `date` a real date from 1979-05-22 to 1990-12-31. It travels to the
+model as data, like everything else; the rubric (six dimensions 0–4, risk 0–4,
+flags, band anchors and graded examples) is in the bible. A document longer than
+its kind's judged length (press release 450 words; DESIGN §13.5 #5) is cut there
+before it is sent. `request.npcs` (`[{id}]`) lists who may react; with none,
+reactions are dropped.
+
 `campaign_record`, `recent` and `request` are free-form for now (the closed
 schema per kind belongs in the shared `engine/validate.js`, not written yet), but
 bounded: keys must be identifiers (`[A-Za-z0-9_.:#@-]`, at most 64 characters),
@@ -118,10 +139,32 @@ breakpoints, and structured outputs (`output_config.format`) for the JSON kinds.
 | `progress` | `{phase: "thinking" \| "writing"}` |
 | `fallback` | `{from, to}` when the platform switched to the fallback model |
 | `delta` | `{text}`: live text, for the "live text" kinds only |
-| `result` | `{request_id, kind, stop_reason, valid, errors?, output, served_by, fallback_used, usage}` |
+| `result` | `{request_id, kind, stop_reason, valid, errors?, output, judgement?, served_by, fallback_used, usage}` |
 | `refusal` | `{request_id, category, fallback_used, discard_partial: true, desk_mode: true, hold_for_gm, message}` |
 | `error` | `{request_id, error, desk_mode: true, message, …}` (see below) |
 | `done` | `{request_id, cost_usd, remaining_usd}`, always last |
+
+For a valid `judge` result, `judgement` is what the game would use: the code
+checks of DESIGN §13.5 applied to `output` (which is passed through untouched).
+A score above 2 whose evidence is `"none"` or not a quotation from the document
+is capped at 2. A quotation is 3 to 25 words (40 for `rewrite.original`) found in
+the document on word boundaries, with case, whitespace, curly quotes and dashes
+normalised; parts joined by an ellipsis must each be at least 3 words or 12
+characters and appear in document order, so a letter or scattered words never
+count; a 4 with no
+`standout_reason` becomes 3; reactions from people not in `request.npcs`, and a
+`quotable` that is not a quotation, are dropped; `too_short` is added below the
+kind's floor (press release 60 words); text fields are clipped to their word
+limits. Each change is listed in `judgement.adjustments`. `judgement.scores` holds
+`{score, model_score, evidence, quote_found}` per dimension, and
+`judgement.effects_preview` the §13.4 mapping (Q with the press-release weights,
+the flag caps, the outcome score for a starting attribute of 3 with no modifiers
+or dice, the result band, multiplier and pickup chance; a release flagged
+`defamatory_real_person` or `fabrication` is `spiked: true`, result `"Spiked"`,
+multiplier 0 and pickup chance 0, since the party's lawyer stops it). It is a
+preview: the engine (M0) computes real effects. The judge is never sent
+`campaign_record` (DESIGN §13.5 #4: no stats, traits or biography); it is
+dropped server-side for `judge`.
 
 Exactly one of `result`, `refusal` or `error` comes before `done`. For JSON kinds
 `output` is the parsed object; `valid: false` (with `errors`) means it failed the
@@ -255,9 +298,19 @@ The Anthropic workspace spend limit is the hard backstop above all of this.
 
 ## Abuse controls and privacy
 
-- **Origin:** non-GET requests must come from `ALLOWED_ORIGINS` or (while
-  `ALLOW_LOCALHOST` is true) `http://localhost`/`127.0.0.1`; any other `Origin`
-  is refused on every method. CORS headers are sent only to allowed origins.
+- **Origin:** non-GET requests (`POST /session`, `POST /gm/<kind>`) must carry
+  an `Origin` of `ALLOWED_ORIGINS` (production: `https://whip-4wt.pages.dev`
+  only; `ALLOW_LOCALHOST` is `"false"` in `wrangler.toml`). A foreign `Origin`,
+  `Origin: null`, a preview subdomain, `localhost`, or **no `Origin` at all** is
+  `403 origin_not_allowed`. Browsers always send `Origin` on a POST, including
+  same-origin ones, so the site works. A `GET` with a foreign `Origin` is refused
+  too; a `GET` with no `Origin` (`/health`, or `/budget` with a valid token) is
+  answered, because it only reads. CORS headers are sent only to allowed
+  origins. The origin lock stops other web pages from using a visitor's browser
+  to call the API; it is not authentication, since a non-browser client can set
+  any `Origin` header. Spending is bounded by the token, the per-network session
+  limit, the caps and (before launch) Turnstile. For local development set
+  `ALLOW_LOCALHOST=true` (in `.dev.vars`, or `--binding` as the tests do).
 - **Size:** 64 KB per body, per-kind submission limits, pre-filters.
 - **Rate:** one call in flight per player, per-hour and per-day request limits,
   new sessions per network per day (IPv6 counted per /64), Turnstile on new
@@ -286,10 +339,20 @@ npm run test:api          # unit tests + end-to-end against a mock Anthropic ser
 
 The end-to-end tests start `wrangler pages dev` three times (ports 8791–8793)
 with a fake key and a local mock of the Messages API and of Turnstile's siteverify
-(`functions-test/mock-anthropic.mjs`); no real key or network is used.
+(`functions-test/mock-anthropic.mjs`); no real key or network is used. While
+`_worker.js/` exists, `wrangler pages dev` runs the **bundle**, not
+`functions/`: run `npm run build:worker` before testing a change, and commit
+the bundle with it.
+
+`npm run test:page` drives the unlinked smoke page (`/allpol/smoke/`) in
+Chromium at 390 px against the same mock (port 8794): session, GM ink, one
+judged release, and desk mode on a refusal, an invalid answer and an exhausted
+budget. It needs Playwright (a local or global install) and Chromium or Chrome.
+`npm test` runs both.
 
 To run the server by hand, create `.dev.vars` (gitignored) in an editor with two
-lines, `TOKEN_SECRET=<output of openssl rand -hex 32>` and
-`ANTHROPIC_API_KEY=<a development key>`, then run `npx wrangler pages dev .`.
+lines, `TOKEN_SECRET=<output of openssl rand -hex 32>`,
+`ANTHROPIC_API_KEY=<a development key>` and `ALLOW_LOCALHOST=true`, then run
+`npx wrangler pages dev .`.
 Only ever use a development key there, never the production key, and never
 commit the file.
