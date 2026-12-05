@@ -15,7 +15,8 @@ const ROLE_WORDS = {
 /** A short role line (≤ 40 chars). */
 export function roleOf(state, world, id) {
   if (id === state.player?.id) {
-    const post = state.player.posts.filter((x) => (POSTS[x.post]?.tier ?? 0) > 0).slice(-1)[0];
+    // a caption names the seat; only a post the papers would print (parliamentary secretary, regional chair) replaces it
+    const post = state.player.posts.filter((x) => (POSTS[x.post]?.tier ?? 0) >= 1 && ['parl_secretary', 'regional_chair'].includes(x.post)).slice(-1)[0];
     return (post ? POSTS[post.post].label : `MP for ${world.ridingById[state.player.ridingId]?.name || ''}`).slice(0, 40);
   }
   const n = card(state, world, id);
@@ -66,7 +67,11 @@ export function outletRef(state, world, id) {
   }
   if (String(id).startsWith('O-radio')) {
     const rp = world.outletsRaw?.radioPattern || {};
-    return { id, name: (rp.name || 'Radio {town}').replace('{town}', town), kind: 'radio', mastheadStyle: rp.mastheadStyle || 'radio_open_line', lang: 'en', motto: '' };
+    // a station is a dial position, not a riding (facts review: a station named after the electoral district)
+    const freqs = rp.freqs || ['1150'];
+    const key = String(r?.id || 'x');
+    let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return { id, name: `AM ${freqs[h % freqs.length]}`, kind: 'radio', mastheadStyle: rp.mastheadStyle || 'radio_open_line', lang: 'en', motto: '' };
   }
   return { id, name: id, kind: 'broadsheet', mastheadStyle: 'broadsheet_classic', lang: 'en', motto: '' };
 }

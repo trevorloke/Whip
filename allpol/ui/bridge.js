@@ -10,3 +10,6 @@ export { whoOf } from '../engine/who.js';
 export { weekStart, weekLabel, longDate as isoLongDate, isSitting, diary as diaryFor } from '../engine/time.js';
 export { POSTS, METER_LABELS } from '../engine/rules/thresholds.js';
 export { memoryStore } from '../engine/save.js';
+export { issueLabel, lowerLead } from '../engine/newsdesk.js';
+export { firstSentenceOf, skipAddress } from '../engine/press.js';
+export { lettersCopy } from '../engine/newsdesk.js';

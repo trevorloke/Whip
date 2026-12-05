@@ -42,7 +42,7 @@ export function provinceMap(mapView, opts = {}) {
     if (labels) {
       let [x, y] = shape.label;
       const small = CALLOUT[code];
-      const txt = pv.label || (tot ? String(tot) : '');
+      const txt = (pv.label && pv.label !== code ? pv.label : '') || (tot ? String(tot) : '');
       if (small) {
         lab.push(`<path d="M${n(x)} ${n(y)} L${small[0]} ${small[1]}" stroke="#3b3326" stroke-width="1.4" stroke-dasharray="3 3"/>`);
         [x, y] = small;

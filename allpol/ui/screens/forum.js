@@ -72,15 +72,18 @@ function briefing(d) {
   const sb = d.stateBlock || {};
   const conf = (sb.confidence || []).map((c) => `<li>${art.meter(c.value / 100, { kind: 'bar', label: c.label, band: c.band })}</li>`).join('');
   const digest = [...(d.briefing.digest || []), ...(d.briefing.houseBusiness || [])].slice(0, 5);
-  const narrative = digest.length ? digest.map((x) => `<p>${esc(typeof x === 'string' ? x : x.text || x.headline || '')}</p>`).join('') : `<p>${esc(openingLine(s.week, d))}</p>`;
+  const line = (x) => (typeof x === 'string' ? x : x.text || x.headline || (x.motion ? (x.id === 'V-1979-12-13' ? `Thursday 13 December, late in the evening: the House votes on ${x.motion.replace(/\s*\(non-confidence\)$/, '')}. If it carries, the government falls.` : `${x.confidence ? 'A confidence vote' : 'A recorded division'} this week: ${x.motion}.`) : ''));
+  const paras = digest.map(line).filter(Boolean);
+  const narrative = (paras.length ? paras : [openingLine(s.week, d)]).map((t) => `<p>${esc(t)}</p>`).join('');
   const tone = (h) => (h.action?.type === 'compose' ? ['quill', 'lib'] : h.action?.type === 'card' ? ['star', 'gold'] : h.action?.type === 'vote' ? ['ballot_box', 'green'] : ['telephone', 'pc']);
   const hooks = (d.hooks || []).slice(0, 6).map((h) => { const [ic, col] = tone(h); return `<li><a class="ui-hook ui-hook--${col}" href="${hookHref(h)}"><span class="ui-hook-ic">${art.icon(ic, { size: 22 })}</span><span>${esc(hookLabel(h))}</span><b aria-hidden="true">›</b></a></li>`; }).join('');
   const bc = d.bigCall;
   const big = bc ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#cf2a2f', size: 96 })}<div><b>${esc(bc.title || bc.label || '')}</b>${bc.text ? `<p>${esc(bc.text)}</p>` : ''}<a class="ui-btn ui-btn--gold" href="${bc.voteId ? `#vote/${bc.voteId}` : bc.action?.type === 'screen' && String(bc.action.ref).startsWith('vote:') ? `#vote/${String(bc.action.ref).slice(5)}` : bc.action?.type === 'compose' ? composeHref(bc.action.ref) : '#house'}">Decide ›</a></div></div>` : '';
   return `<section class="ui-briefing" aria-label="This week's briefing"><div class="ui-briefing-text"><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>This week on the Hill</h1>${narrative}</div>
   <div class="ui-briefing-plate"><h2>On your plate</h2>${hooks ? `<ul class="ui-hooks">${hooks}</ul>` : '<p class="ui-dim">A quiet desk. Read the boards, ring someone, or plan the week.</p>'}<a class="ui-btn ui-btn--ink ui-btn--wide" href="#office">${art.icon('lamp', { size: 18 })} Plan the week in My Office</a></div>
-  ${conf || sb.gallup ? `<div class="ui-briefing-state">${sb.gallup ? `<p class="ui-gallup">Latest poll: ${Object.entries(sb.gallup).filter(([, v]) => typeof v === 'number').map(([k, v]) => `${esc(k)} ${Math.round(v * (v <= 1 ? 100 : 1))}`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : ''}${big}</section>`;
+  ${conf || sb.gallup ? `<div class="ui-briefing-state">${sb.gallup?.national ? `<p class="ui-gallup">Gallup, ${esc(weekOfLabel(sb.gallup.week))}: ${Object.entries(sb.gallup.national).filter(([k, v]) => typeof v === 'number' && k !== 'OTH').map(([k, v]) => `${esc(PARTY_SHORT[k] || k)} ${Math.round(v)}%`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : ''}${big}</section>`;
 }
+const PARTY_SHORT = { PC: 'PC', LIB: 'Liberal', NDP: 'NDP', SC: 'Créditiste' };
 function openingLine(week, d) {
   if (week === 1) return 'Your first week as a Member of Parliament. The Clerk has your file, the whip has your number, and the riding expects you home on Friday. The House does not sit until the autumn: this summer is for the riding, the caucus and learning the place.';
   if (d.sitting) return 'The House sits. Question Period at 2:15, statements before it, caucus on Wednesday morning. The Gallery is watching the minority arithmetic.';

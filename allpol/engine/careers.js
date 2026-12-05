@@ -37,9 +37,11 @@ export function bars(state) {
 /** The underlying meter a bar rule moves (§4.5: "a rule that moves a bar applies to the underlying meter"). */
 function moveBar(state, id, amount, reason) {
   const path = { leader: 'leader.loyalty', whip: 'whip', caucus: 'caucus', association: 'association', constituents: 'local', donors: null }[id];
-  if (id === 'whip') return applyDelta(state, { path, amount: amount * 2, reason, kind: 'system', noCurve: true });
+  // rewards ride the stat curve like any gain (balance review: a quarter's objectives took Local from 80 to 96);
+  // penalties land in full
+  if (id === 'whip') return applyDelta(state, { path, amount: amount * 2, reason, kind: amount < 0 ? 'system' : 'event', noCurve: amount < 0 });
   if (id === 'donors') { state.player.money.donors.confidence = clamp(state.player.money.donors.confidence + amount, 0, 100); return amount; }
-  return applyDelta(state, { path, amount, reason, kind: 'system', noCurve: true });
+  return applyDelta(state, { path, amount, reason, kind: amount < 0 ? 'system' : 'event', noCurve: amount < 0 });
 }
 
 /** 30/15 thresholds: warnings and collapses, once per crossing (Resolve step 12). Returns slips for the in-tray. */

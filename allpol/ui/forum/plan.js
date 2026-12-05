@@ -47,7 +47,7 @@ export function confirmPlan() { const u = ui(); if (u.plan) u.plan.confirmed = t
 export function takeSuggestion() {
   const p = planState();
   if (!p?.suggestion?.length) return { ok: false, errors: ['Your aide has no suggestion this week.'] };
-  const r = g().setPlan(p.suggestion);
+  const r = g().useSuggestion(); // the plan and the week's invitations, as the aide pencilled them
   if (r.ok !== false) confirmPlan();
   touch();
   return r;

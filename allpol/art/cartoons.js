@@ -191,7 +191,7 @@ export function cartoon(view, opts = {}) {
   const caption = v.caption || '';
   const capLines = wrap(caption, 52);
   const H = 300 + 18 + capLines.length * 17 + 10;
-  const sig = v.signature || 'by "Kip"';
+  const sig = v.signature || SIGS[hash(String(v.outletName || '')) % SIGS.length];
   SUITS = cast.map((c) => CLOTH[(c.v === 1 ? c : lookFor(c)).outfitColor] || CLOTH.navy); suitIdx = 0;
   const inner = (DRAW[scene.id] || DRAW.tightrope)(cast, labels).replace(/url\(#ch\)/g, `url(#${id}h)`);
   const t = `Editorial cartoon${v.outletName ? ' from ' + v.outletName : ''}: ${scene.title}. ${caption}`;
@@ -207,6 +207,9 @@ export function cartoon(view, opts = {}) {
     + capLines.map((l, i) => `<text x="200" y="${318 + i * 17}" text-anchor="middle" font-family="'Old Standard TT', Georgia, serif" font-style="italic" font-size="15" fill="${INK}">${esc(l)}</text>`).join('')
     + `</svg>`;
 }
+
+// Invented cartoonists' signatures, one per paper (chosen by the outlet's name).
+const SIGS = ['by "Kip"', '— Dunphy', 'Marcotte ’79', '— Halloran', 'Sid B.', 'Lafleche', '— Tibbs', 'Moreau ’79'];
 
 function wrap(text, max) {
   const words = String(text || '').split(/\s+/).filter(Boolean);

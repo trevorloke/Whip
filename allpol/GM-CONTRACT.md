@@ -174,7 +174,9 @@ Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship 
                        {"voice_id":"V-openline-ON-071","outlet":"Open Line, the riding's AM station (fictional)","stance":"riding callers","kind":"callin"},
                        {"voice_id":"V-cartoon-ledger","outlet":"The National Ledger","stance":"editorial cartoon","kind":"cartoon"}],
   "cartoon": {"scene_id":"tightrope","cast":[{"npc_id":"npc_joe_clark","name":"Joe Clark","label":"the Government"}],"props":{"rope":"the budget"},"topic":"budget"},
-  "outlets": [{"outlet_id":"O-ledger","kind":"broadsheet"},{"outlet_id":"O-nightly","kind":"tv"},{"outlet_id":"O-local-ON-071","kind":"weekly"}],
+  "outlets": [{"outlet_id":"O-globe","kind":"broadsheet","lead_topic":"house","lead_story":"The vote on the budget subamendment","headline_hint":"Clark government defeated on the budget; Canadians vote Feb. 18"},{"outlet_id":"O-national","kind":"tv","lead_topic":"house","lead_story":"…","headline_hint":"…"},{"outlet_id":"O-local-ON-071","kind":"weekly"}],
+  // lead_topic / lead_story / headline_hint: the code's news judgement for that outlet (press.js weekPlan). Write that
+  // outlet's lead about that story; you may reword the hint in the outlet's own voice, never move to another story.
   "playerStory": {"picked_up": true, "outlet_id": "O-ledger", "headline_hint": "≤12 words from the judge's headline_if_picked_up", "quotable": "≤25 words"},
   "newNpcSlots": [{"slot_id":"N-20-1","role":"riding weekly reporter","constraints":"fictional; anglophone; Peterborough"}],
   "headlineBand": [5,8],

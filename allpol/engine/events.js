@@ -65,7 +65,7 @@ export function fireAnchor(state, world, a, { halfVariance = false } = {}) {
   if (a.domain === 'confidence') {
     const res = confidenceVote(state, world, {});
     rec.outcome = `${res.survived ? 'The government survives' : 'The government is defeated'} ${Math.max(res.yeas, res.nays)}–${Math.min(res.yeas, res.nays)}${res.socred === 'government' ? ', the Créditistes voting with it' : ', the Créditistes abstaining'}`;
-    rec.vote = { yeas: res.yeas, nays: res.nays, survived: res.survived, delayed: res.delayed };
+    rec.vote = { yeas: res.yeas, nays: res.nays, survived: res.survived, delayed: res.delayed, socred: res.socred };
     rec.facts.push(`Yeas ${res.yeas}, nays ${res.nays}`);
     if (res.survived && a.branchCard) rec.branch = applyBranch(state, world, a.branchCard, a);
   }
@@ -124,6 +124,7 @@ function princeAlbert(state, world, a, rec) {
   if (last?.type === 'byelection' && res.winner !== loser) last.loser = loser;
   rec.outcome = `${card(state, world, res.mp)?.name || 'The new member'} (${res.winner}) wins ${world.ridingById[rid].name} by ${round(res.margin, 1)} points`;
   rec.byElection = be.result;
+  rec.result = { name: card(state, world, res.mp)?.name || null, party: res.winner };
   const arc = Object.values(state.arcs).find((x) => x.anchorId === a.id && x.status === 'open');
   if (arc) closeArc(state, world, arc, res.winner === state.player.party, 'by-election result');
   if (res.winner === state.player.party && (be.playerHours || 0) > 0) applyDelta(state, { path: 'partyBase', amount: 3, reason: 'Helped hold Prince Albert', kind: 'event' });
@@ -334,11 +335,13 @@ export function closeArc(state, world, arc, success, why) {
  */
 export function stopConditions(state, world, w = state.week + 1, lastResolve = null) {
   const reasons = [];
-  for (const a of world.anchorsByWeek?.[w] || []) if (a.fastForwardStop && !state.anchors[a.id] && (a.preconditions || []).every((n) => preconditionHolds(state, world, n) || n === 'budget_tabled' || n === 'govt_defeated' || n === 'prince_albert_vacant')) reasons.push({ kind: 'anchor', ref: a.id, text: a.title });
+  // only news the player must act on stops the clock: a death in the news, however big, is read in the wrap (player review)
+  const readOnly = (a) => /dies$/.test(a.title || '') || /boat-people|embassy-dropped|mississauga/.test(a.id);
+  for (const a of world.anchorsByWeek?.[w] || []) if (a.fastForwardStop && !readOnly(a) && !state.anchors[a.id] && (a.preconditions || []).every((n) => preconditionHolds(state, world, n) || n === 'budget_tabled' || n === 'govt_defeated' || n === 'prince_albert_vacant')) reasons.push({ kind: 'anchor', ref: a.id, text: a.title });
   if (lastResolve?.menaces?.surfaced?.length) reasons.push({ kind: 'scandal', text: 'Something from your past has surfaced.' });
   if (lastResolve?.menaces?.crossings?.length) reasons.push({ kind: 'threshold', text: 'A rumour has crossed a line.' });
   for (const arc of Object.values(state.arcs)) if (arc.status === 'open' && arc.deadlineWeek === w) reasons.push({ kind: 'arc', ref: arc.id, text: `${arc.title}: deadline` });
-  if (state.hand.some((h) => h.urgent)) reasons.push({ kind: 'card', text: 'An urgent card is in your hand.' });
+  // an urgent card no longer blocks the recess: fast-forward lets it lapse and says so (turn.js fastForward)
   const region = world.ridingById[state.player.ridingId].region;
   for (const be of Object.values(state.house.byElections)) if (be.status === 'vacant' && be.vacantWeek === state.week && world.ridingById[be.ridingId].region === region) reasons.push({ kind: 'byelection', ref: be.ridingId, text: `A by-election in ${world.ridingById[be.ridingId].name}` });
   if ((state.player.hours.watch || []).includes('my_riding') && (lastResolve?.riding?.big || false)) reasons.push({ kind: 'watch', text: 'Something happened in your riding.' });

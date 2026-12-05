@@ -247,3 +247,31 @@ test('the seat count is a bar with a winning line and a legend that never drops 
   assert.ok(!/<circle/.test(svg), 'no hemicycle dots');
 });
 
+
+test('the map prints a province code once, with its seat count, even when the view labels it by code', () => {
+  const mv = { provinces: { ON: { seats: { PC: 57, LIB: 32, NDP: 6 }, label: 'ON' } } };
+  const svg = A.provinceMap(mv, { labels: true });
+  const lab = svg.match(/<g class="ap-prov-label"[^]*?<\/g>/g).find((g) => />ON</.test(g));
+  assert.equal((lab.match(/>ON</g) || []).length, 1, 'ON once');
+  assert.match(lab, />95</, 'with the seat total');
+});
+
+test('real-paper nameplates are drawn for AllPol: no globe for the Globe, no sunburst box for the Sun', () => {
+  const globe = A.masthead({ id: 'O-globe', name: 'The Globe and Mail', mastheadStyle: 'broadsheet_classic' }, { date: '1979-12-12' });
+  const sun = A.masthead({ id: 'O-tsun', name: 'The Toronto Sun', mastheadStyle: 'tabloid' }, { date: '1979-12-12' });
+  assert.match(globe, /The Globe and Mail/);
+  assert.doesNotMatch(globe, /<ellipse/, 'no drawn globe');
+  assert.match(sun, /ap-np-band/);
+  assert.doesNotMatch(sun, /ap-np-box|>SUN</, 'not the boxed SUN');
+});
+
+test('a poll with fewer than three readings draws bars with the change, not a lonely trend line', () => {
+  const one = A.pollChart({ series: [{ week: 3, PC: 36, LIB: 40, NDP: 19 }] });
+  assert.match(one, /<rect /);
+  assert.doesNotMatch(one, /ap-poll-line/);
+  assert.match(one, /trend line after three readings/);
+  const two = A.pollChart({ series: [{ week: 3, PC: 36, LIB: 40, NDP: 19 }, { week: 4, PC: 34, LIB: 42, NDP: 19 }] });
+  assert.match(two, />42 \(\+2\)</);
+  const three = A.pollChart({ series: [{ week: 3, PC: 36, LIB: 40 }, { week: 4, PC: 34, LIB: 42 }, { week: 5, PC: 33, LIB: 43 }] });
+  assert.match(three, /ap-poll-line/);
+});

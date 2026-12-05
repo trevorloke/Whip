@@ -22,7 +22,7 @@ function wrap(week) {
   const d = g().view('desk');
   const ledger = (w.ledger || []).map((l) => {
     const delta = Math.round((l.after - l.before) * 10) / 10;
-    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b><span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>${delta >= 0 ? '+' : ''}${delta}</i></span></div>${art.meter(l.after / 100, { kind: 'bar', label: l.label })}<ul>${(l.reasons || []).slice(0, 6).map((r) => `<li>${esc(r.label)} <i>${r.amount >= 0 ? '+' : ''}${Math.round(r.amount * 10) / 10}</i></li>`).join('')}</ul></li>`;
+    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b><span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>${delta >= 0 ? '+' : ''}${delta}</i></span></div>${art.meter(l.after / 100, { kind: 'bar', label: l.label })}<ul>${ledgerReasons(l.reasons)}</ul></li>`;
   }).join('');
   const ms = (w.milestones || []);
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
@@ -34,7 +34,20 @@ function wrap(week) {
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
   ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}
   ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div></div>
-  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? '<a class="ui-btn" href="#ff">Fast-forward the recess</a>' : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'How it ends ›' : 'On to next week ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
+  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'How it ends ›' : 'On to next week ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
+}
+// one line per cause (the same cause twice is summed), no internal tags, the small change folded into one line
+function ledgerReasons(reasons = []) {
+  const by = new Map();
+  for (const r of reasons) {
+    const label = String(r.label || '').replace(/^\[[^\]]*\]\s*/, '').replace(/^(file|groups)\./, '').replace(/_/g, ' ').trim() || 'Other';
+    by.set(label, (by.get(label) || 0) + (Number(r.amount) || 0));
+  }
+  const rows = [...by].filter(([, a]) => Math.abs(a) >= 0.05).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  const fmt = (a) => `${a >= 0 ? '+' : ''}${Math.round(a * 10) / 10}`;
+  const top = rows.slice(0, 6).map(([lab, a]) => `<li>${esc(lab)} <i>${fmt(a)}</i></li>`).join('');
+  const rest = rows.slice(6);
+  return top + (rest.length ? `<li class="ui-dim">${rest.length} smaller item${rest.length > 1 ? 's' : ''} <i>${fmt(rest.reduce((n, [, a]) => n + a, 0))}</i></li>` : '');
 }
 function voiceName(id) { const v = (W().voices || []).find((x) => x.voice_id === id); if (!v) return ''; const n = v.bylineNpcId ? who(v.bylineNpcId)?.name : null; const o = (W().outlets || []).find((x) => x.id === v.outlet)?.name; return [n, o].filter(Boolean).join(', ') || (v.kind === 'letter' ? 'A reader writes' : ''); }
 
@@ -44,11 +57,13 @@ function ffPage() {
   const s = st();
   const v = g().view('ff');
   if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
-    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward</h1><p>Up to four quiet weeks of recess, run on your current plan. It stops the moment something needs you.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
+    const to = v.until ? `to ${v.until.why} (${weekOfLabel(v.until.week)})` : 'through the recess';
+    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>Your aide runs the quiet weeks of recess on the plan it suggests, saying yes to the invitations. It stops the moment something needs you, and tells you why. Urgent cards in your hand lapse.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
   }
   S.ffDone = false;
   return `<section class="ui-ff"><header class="ui-pagehead"><h1>While the House was up</h1><p>${esc(v.digest || '')}</p></header>
   ${v.stopReason ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>Stopped:</b> ${esc(v.stopReason.text || v.stopReason.kind)}</p></div>` : ''}
+  ${(v.lapsed || []).length ? `<p class="ui-dim">Cards that lapsed while you were away: ${esc(v.lapsed.join(', '))}.</p>` : ''}
   <ul class="ui-ffweeks">${(v.weeks || []).map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>
   <div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">This week's wrap</a><button type="button" class="ui-btn ui-btn--gold" data-action="next-week">On to next week ›</button></div></section>`;
 }
@@ -102,7 +117,7 @@ export async function onAction(act) {
     if (box) box.hidden = false;
     const ol = box?.querySelector('ol');
     try {
-      await g().fastForward({ maxWeeks: 4, onProgress: (p) => { if (ol) ol.insertAdjacentHTML('beforeend', `<li>${esc(p.label || (p.week ? `Week ${p.week}` : '…'))}</li>`); } });
+      await g().fastForward({ maxWeeks: 12, onProgress: (p) => { if (ol) ol.insertAdjacentHTML('beforeend', `<li>${esc(p.label || (p.week ? `Week ${p.week}` : '…'))}</li>`); } });
       touch();
     } catch (e) { toast(esc(e.message), { kind: 'error' }); }
     finally { S.busy = false; ffRunning = false; }

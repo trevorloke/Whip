@@ -59,8 +59,36 @@ export function doorstepFacts(state, world) {
   const L = ledgerFor(state);
   const e = L.find((x) => x.path === 'local');
   const r = world.ridingById[state.player.ridingId];
-  if (!e || !e.reasons.length) return { text: `Quiet week on the doorsteps of ${r.name}.`, tone: 'neutral', reasons: [] };
-  const top = [...e.reasons].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 2);
+  const town = r.name.split(/[—–-]/)[0].trim();
+  if (!e || !e.reasons.length) return { text: `Quiet week on the doorsteps of ${r.name}.`, prose: `A quiet week around ${town}; the member's name hardly came up.`, tone: 'neutral', reasons: [] };
+  const top = [...e.reasons].sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount)).slice(0, 3);
   const tone = e.after - e.before > 0.5 ? 'up' : e.after - e.before < -0.5 ? 'down' : 'flat';
-  return { text: `${r.name}: ${top.map((t) => `${t.label} (${t.amount > 0 ? '+' : ''}${round(t.amount, 1)})`).join('; ')}`, tone, reasons: top };
+  return { text: `${r.name}: ${top.map((t) => `${t.label} (${t.amount > 0 ? '+' : ''}${round(t.amount, 1)})`).join('; ')}`, prose: doorstepProse(top, town, tone, state.week), tone, reasons: top };
+}
+// What people said at the doorstep, in words a paper would print (owner review: the riding paper printed the ledger's
+// labels, "the member's memories fade and casework"). Only labels with a known phrase are used; card texts, menace
+// labels and internal reasons never reach print.
+const DOOR_PHRASES = {
+  'Casework': 'the constituency office getting people\'s cases moving', 'Constituency clinic': 'the Saturday clinic at the riding office', 'Local events circuit': 'the member turning up at the local events',
+  'Town hall': 'the town hall meeting', 'Riding association executive': 'the riding association\'s new energy', 'Membership drive': 'the membership drive', 'Fundraising calls': 'the fundraising calls',
+  'Door-knocking': 'the member knocking on doors', 'Take credit for an announcement': 'the federal announcement and who should get the credit', 'Petition': 'the petition the member presented in the House',
+  'Picked up by the papers': 'seeing the member in the papers',
+};
+export function doorstepProse(reasons = [], town = 'the riding', tone = 'flat', week = 0) {
+  const good = [], bad = [];
+  for (const r of reasons) {
+    const lbl = String(r.label || '');
+    if (DOOR_PHRASES[lbl]) (r.amount >= 0 ? good : bad).push(DOOR_PHRASES[lbl]);
+    else if (/cases older than a month/.test(lbl)) bad.push('cases left waiting at the riding office');
+    else if (/absentee MP/i.test(lbl)) bad.push('how seldom the member is seen at home');
+    else if (/: fell through$/.test(lbl)) bad.push('a riding project that fell through');
+  }
+  const OPEN = [`Around ${town} this week`, `On the doorsteps of ${town}`, `At the coffee shops in ${town}`, `In ${town} this week`];
+  const open = OPEN[((week % OPEN.length) + OPEN.length) % OPEN.length];
+  if (!good.length && !bad.length) return tone === 'down' ? `${open}, people said they had not seen much of the member lately.` : tone === 'up' ? `${open}, the member's name came up, mostly kindly.` : `${open}, a quiet week; the member's name hardly came up.`;
+  const parts = [];
+  const n = good.length && bad.length ? 1 : 2;
+  if (good.length) parts.push(`${open}, people talked about ${good.slice(0, n).join(' and ')}.`);
+  if (bad.length) parts.push(`${good.length ? 'Some grumbled about' : `${open}, the grumbling was about`} ${bad.slice(0, n).join(' and ')}.`);
+  return parts.join(' ');
 }

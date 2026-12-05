@@ -52,11 +52,12 @@ export async function postWriting(place, { kind, text, title = '', supplementary
   if (res.error) return { error: res.error };
   const threadId = place.threadId || startThread(place.board, title || `${K.label}: ${firstWords(text)}`, kind);
   const d = s.player.docs[docId];
-  const posts = [{ id: newId('p'), author: s.player.id, week: s.week, day: dayFor(kind), time: timeFor(kind), kind: K.post, title: kind === 'press_release' ? title || null : null, body: paras(text), docId, lang: d.lang }];
+  const qpDay = kind === 'qp_question' ? s.house.qpRoster?.[s.week]?.day ?? null : null;
+  const posts = [{ id: newId('p'), author: s.player.id, week: s.week, day: qpDay ?? dayFor(kind), time: timeFor(kind), kind: K.post, title: kind === 'press_release' ? title || null : null, body: paras(text), docId, lang: d.lang }];
   if (kind === 'qp_question') {
-    if (d.qp?.minister_reply) posts.push({ id: newId('p'), author: d.qp.ministerId, week: s.week, day: dayFor(kind), time: '14:24', kind: 'answer', body: [d.qp.minister_reply], interjections: heckleLines(res.heckle) });
-    if (supplementary) posts.push({ id: newId('p'), author: s.player.id, week: s.week, day: dayFor(kind), time: '14:26', kind: 'question', title: 'Supplementary', body: [supplementary] });
-    if (d.qp?.speaker_intervention && d.qp.speaker_intervention !== 'none') posts.push({ id: newId('p'), author: W().houseOfficers?.speaker, week: s.week, day: dayFor(kind), time: '14:27', kind: 'speaker', body: [d.qp.speaker_intervention === 'order' ? 'Order. Order, please. The hon. member will put the question.' : 'Order. The hon. member knows better than that. Order.'] });
+    if (d.qp?.minister_reply) posts.push({ id: newId('p'), author: d.qp.ministerId, week: s.week, day: qpDay ?? dayFor(kind), time: '14:24', kind: 'answer', body: [d.qp.minister_reply], interjections: heckleLines(res.heckle) });
+    if (supplementary) posts.push({ id: newId('p'), author: s.player.id, week: s.week, day: qpDay ?? dayFor(kind), time: '14:26', kind: 'question', title: 'Supplementary', body: [supplementary] });
+    if (d.qp?.speaker_intervention && d.qp.speaker_intervention !== 'none') posts.push({ id: newId('p'), author: W().houseOfficers?.speaker, week: s.week, day: qpDay ?? dayFor(kind), time: '14:27', kind: 'speaker', body: [d.qp.speaker_intervention === 'order' ? 'Order. Order, please. The hon. member will put the question.' : 'Order. The hon. member knows better than that. Order.'] });
   }
   posts.push({ id: newId('p'), author: null, week: s.week, day: dayFor(kind), time: '18:00', kind: 'gm', label: res.desk ? "The aide's read" : 'Game Master', title: narrationTitle(res, kind), body: narration(res, kind), result: { band: bandLabel(res.band), preview: (res.preview || []).map((p) => ({ meter: meterLabel(p.meter), delta: p.delta })), strongest: res.strongest, weakest: res.weakest, rewrite: res.rewrite }, docId, heckle: res.heckle });
   if (res.pickup?.headline) posts.push({ id: newId('p'), author: null, week: s.week, day: 4, time: '06:00', kind: 'system', body: `${res.pickup.outlet?.name || 'The papers'} picks it up: "${res.pickup.headline}"` });
@@ -114,10 +115,10 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
 // ------------------------------------------------------------------------------------------------ the GM's desk (offline answers)
 const FAQ = [
-  [/hour|time|budget|plan/i, 'Your week has a budget of hours (about 60). Fixed blocks such as caucus and House duty come off first. The rest you plan in My Office. Posting judged writing books the hours its activity takes; talking costs a little per call or meeting.'],
+  [/hour|time|budget|plan/i, 'Your week has about a hundred waking hours and nothing is booked for you. Caucus and House duty are invitations: say yes or send regrets in My Office, then plan the rest. Posting judged writing books the hours its activity takes; talking costs a little per call or meeting.'],
   [/judg|grade|score|band|rubric/i, 'The game master grades your writing on six dimensions (clarity, message, relevance, persuasion, fit to the audience, authenticity), with weights that depend on the form. Code turns the grade into a band (Triumph, Success, Muddle, Flop, Backfire) and the effects. Offline, your aide reads it at half strength.'],
   [/qp|question period|slot/i, 'The whip hands out Question Period slots. When you have one, the Question Period board shows it and you can post your question and a supplementary. The minister answers; the heckle meter shows how the House took it.'],
-  [/vote|division|confidence|whip/i, 'Votes to come are in the Division Lobby and the Whip\'s office. The line is shown on each. Breaking it costs you with the whip and the leader; on a confidence vote, a lot.'],
+  [/vote|division|confidence|whip/i, 'Votes to come are under Recorded Divisions and in the Whip\'s office. The line is shown on each. Breaking it costs you with the whip and the leader; on a confidence vote, a lot.'],
   [/regard|relationship|friend|enemy/i, 'Regard is shown as a word (Enemy to Ally), never a number. It moves when you keep or break promises, help or hurt people, and through conversations.'],
   [/poll|gallup|average/i, 'The polls are simulated by the game from the true state of opinion, each pollster\'s lean and sampling noise. The average is the game\'s own chrome, not something people in 1979 talked about.'],
   [/real|history|true|fact/i, 'Real people of 1979 appear in their public roles. Words the game gives them are invented. History runs as it did unless something you do changes it.'],

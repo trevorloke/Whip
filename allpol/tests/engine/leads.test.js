@@ -8,7 +8,7 @@ import { leadPlan, weekStories, outletLive, gossipOutletId } from '../../engine/
 
 test('twelve weeks of papers: distinct headlines and distinct faces on every rack, real show names, no repeated ticker line', async () => {
   const g = await game({ seed: 11 });
-  const fr = /[éèàçêôœÉÈÀÇ]|\b(le|la|les|des|du|et|sa|ses)\b/i;
+  const fr = /[éèàçêôœÉÈÀÇ]|\b(le|la|les|des|du|de|et|sa|ses|l')\b/i;
   for (let i = 0; i < 12 && !g.state.ending; i++) {
     if (i) g.nextWeek();
     g.useSuggestion();
@@ -18,8 +18,8 @@ test('twelve weeks of papers: distinct headlines and distinct faces on every rac
     assert.equal(new Set(heads).size, heads.length, `week ${g.week}: ${heads.join(' | ')}`);
     const faces = f.pages.map((p) => p.lead.photo?.id).filter(Boolean);
     assert.equal(new Set(faces).size, faces.length, `week ${g.week} faces: ${faces.join(',')}`);
-    assert.equal(f.tv.show, 'The National');
-    assert.equal(f.tv.network, 'CBC Television');
+    assert.ok(['The National', 'CTV National News'].includes(f.tv.show), f.tv.show);
+    assert.equal(f.tv.network, f.tv.show === 'The National' ? 'CBC Television' : 'CTV');
     assert.ok(!heads.includes(f.tv.lead.headline.toLowerCase()), `TV leads with its own line: ${f.tv.lead.headline}`);
     const tick = f.ticker.map((t) => t.text);
     assert.equal(new Set(tick).size, tick.length, tick.join(' • '));

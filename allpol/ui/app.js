@@ -78,21 +78,22 @@ function shell(body) {
   const gm = S.game.gmStatus();
   const L = gmLabel(gm);
   const me = who(s.player.id);
-  const tabs = [['index', 'Forum', 'speech'], ['office', 'My Office', 'lamp'], ['pm', 'Messages', 'telephone'], ['news', 'Newsstand', 'newspaper'], ['house', 'The House', 'mace'], ['more', 'More', 'star']];
+  // [id, label, icon, phone label]: a phone tab is too narrow for "Newsstand" (art review: NEWSST…, THE HOU…)
+  const tabs = [['index', 'Forum', 'speech', 'Forum'], ['office', 'My Office', 'lamp', 'Office'], ['pm', 'Messages', 'telephone', 'Calls'], ['news', 'Newsstand', 'newspaper', 'News'], ['house', 'The House', 'mace', 'House'], ['more', 'More', 'star', 'More']];
   const cur = S.route.name;
   const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings'].includes(cur));
   const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
   <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
-    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">The 31st Parliament · Ottawa</span></a>
+    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : 'The 31st Parliament · Ottawa'}</span></a>
     <div class="ui-hero-tools"><button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
-    <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · <a href="#office"><b>${esc(left)} h</b> free</a>${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
+    <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free</a>` : '<a href="#wrap">the week is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
   </header>
   ${wireHtml(wire, { fallback: `${weekOfLabel(s.week)} · ${desk.sessionLabel}` })}
-  <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic]) => id === 'more'
-    ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more">${art.icon(ic, { size: 18 })}<span>${label}</span></button>`
-    : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''}>${art.icon(ic, { size: 18 })}<span>${label}</span>${badge(id)}</a>`).join('')}</nav>
+  <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short]) => id === 'more'
+    ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
+    : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
   <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} Unread posts</a><a href="#settings">${art.icon('key', { size: 16 })} Settings &amp; saves</a></div>
   <div class="ui-layout"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
   <footer class="ui-foot"><p><b>Alternate-history fiction.</b> Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period with original drawn mastheads, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;

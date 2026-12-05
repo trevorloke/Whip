@@ -31,6 +31,7 @@ export function pollChart(poll, opts = {}) {
   const parties = (opts.parties || PARTIES).filter((k) => P.series.some((s) => s.vals[k] !== null && !Number.isNaN(s.vals[k])) || P.polls.some((p) => p.vals[k] !== null));
   const maxV = Math.max(50, ...P.series.flatMap((s) => parties.map((k) => (s.band && s.band[k] ? s.band[k][1] : s.vals[k]) || 0)), ...P.polls.flatMap((p) => parties.map((k) => p.vals[k] || 0)));
   const yMax = Math.ceil(maxV / 10) * 10;
+  if (P.series.length < 3 && !opts.line) return pollBars(P, parties, W, opts);
   const nX = Math.max(2, P.series.length);
   const X = (i) => pad.l + ((W - pad.l - pad.r) * i) / (nX - 1);
   const Y = (v) => pad.t + (H - pad.t - pad.b) * (1 - v / yMax);
@@ -69,6 +70,19 @@ export function pollChart(poll, opts = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-pollchart" role="img" aria-label="${esc(title)}"><title>${esc(title)}</title>${g.join('')}${lines.join('')}${lab}</svg>`;
 }
 
+// Under three readings: the latest as bars, with the change since the one before.
+function pollBars(P, ks, W, o) {
+  const L = P.series[P.series.length - 1] || { vals: {} }, R = P.series[P.series.length - 2], v = (k) => L.vals[k];
+  const rows = ks.filter((k) => v(k) != null && !Number.isNaN(v(k))).sort((a, b) => v(b) - v(a));
+  const H = rows.length * 26 + 30, mx = Math.max(50, ...rows.map(v)), sc = (W - 108) / mx;
+  const body = rows.map((k, i) => {
+    const y = 8 + i * 26, w = Math.max(2, v(k) * sc), d = R && R.vals[k] != null ? Math.round(v(k) - R.vals[k]) : 0, c = PARTY[k].color;
+    return `<text x="38" y="${y + 15}" text-anchor="end" font-size="11" font-weight="700" fill="${c}">${esc(PARTY[k].tag)}</text><rect x="44" y="${y + 3}" width="${n(w)}" height="16" fill="${c}"/><text x="${n(50 + w)}" y="${y + 15}" font-size="11" font-weight="700" fill="currentColor">${Math.round(v(k))}${d ? ` (${d > 0 ? '+' : '−'}${Math.abs(d)})` : ''}</text>`;
+  }).join('');
+  const t = o.title || `${P.kind === 'aggregate' ? 'Polling average' : (P.pollster || 'Poll')}: ${rows.map((k) => `${PARTY[k].tag} ${v(k)}`).join(', ') || 'no data'}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-pollchart" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title>${body}<text x="44" y="${H - 6}" font-size="9" fill="currentColor" opacity="0.7">${esc(L.label || '')}${R ? ` · change since ${esc(R.label || 'the last poll')}` : ' · a trend line after three readings'}</text></svg>`;
+}
+
 function mark(kind, x, y, col, t) {
   const tt = `<title>${esc(t)}</title>`;
   switch (kind) {
@@ -91,6 +105,8 @@ export function pollList(poll, opts = {}) {
   return `<table class="ap-table ap-poll-list"><caption>${opts.lang === 'fr' ? 'Derniers sondages' : 'Latest polls'}</caption><thead><tr><th scope="col">${opts.lang === 'fr' ? 'Sondeur' : 'Pollster'}</th><th scope="col">${opts.lang === 'fr' ? 'Date' : 'Fielded'}</th>${parties.map((k) => `<th scope="col" class="ap-ptag--${k}">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">n</th></tr></thead><tbody>${P.polls.map((p) => `<tr${p.internal ? ' class="is-internal"' : ''}><th scope="row">${esc(p.pollster)}${p.internal ? ' <i>(internal)</i>' : ''}${p.client ? `<small>${esc(p.client)}</small>` : ''}</th><td>${esc(p.date)}</td>${parties.map((k) => `<td>${p.vals[k] === null || Number.isNaN(p.vals[k]) ? '–' : esc(p.vals[k])}</td>`).join('')}<td>${esc(p.n || '')}</td></tr>`).join('')}</tbody></table>`;
 }
 
+// French papers print the French party initials and a space before the per cent sign ("35 %")
+const TAG_FR = { LIB: 'PLC', NDP: 'NPD', SC: 'CS' };
 /** Newspaper poll box: bars for the latest numbers, the pollster's name and the fictional-sim footnote. */
 export function pollBox(poll, opts = {}) {
   const P = normalizePoll(poll);
@@ -100,5 +116,5 @@ export function pollBox(poll, opts = {}) {
   const max = Math.max(...parties.map((k) => last.vals[k]), 1);
   const fr = opts.lang === 'fr';
   const head = P.kind === 'aggregate' ? (fr ? 'Moyenne des sondages' : 'Poll of polls') : esc(P.pollster || (fr ? 'Sondage' : 'Poll'));
-  return `<aside class="ap-pollbox"><h4>${head}</h4>${P.published ? `<div class="ap-pollbox-date">${esc(shortDate(P.published, opts.lang))}</div>` : ''}<ul>${parties.map((k) => `<li><span class="ap-pollbox-p">${esc(PARTY[k].tag)}</span><span class="ap-pollbox-bar"><i style="width:${n((100 * last.vals[k]) / max)}%;background:${PARTY[k].color}"></i></span><b>${esc(Math.round(last.vals[k]))}%</b></li>`).join('')}</ul>${P.series.length > 1 ? pollChart(poll, { width: 220, height: 110 }) : ''}${P.footnote.length ? `<p class="ap-pollbox-note">${P.footnote.map(esc).join(' ')}</p>` : ''}</aside>`;
+  return `<aside class="ap-pollbox"><h4>${head}</h4>${P.published ? `<div class="ap-pollbox-date">${esc(shortDate(P.published, opts.lang))}</div>` : ''}<ul>${parties.map((k) => `<li><span class="ap-pollbox-p">${esc(fr ? TAG_FR[k] || PARTY[k].tag : PARTY[k].tag)}</span><span class="ap-pollbox-bar"><i style="width:${n((100 * last.vals[k]) / max)}%;background:${PARTY[k].color}"></i></span><b>${esc(Math.round(last.vals[k]))}${fr ? '\u00a0%' : '%'}</b></li>`).join('')}</ul>${P.series.length > 1 ? pollChart(poll, { width: 220, height: 110 }) : ''}${P.footnote.length ? `<p class="ap-pollbox-note">${P.footnote.map(esc).join(' ')}</p>` : ''}</aside>`;
 }

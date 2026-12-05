@@ -649,17 +649,18 @@
 .ap-np small { font-size: .38em; letter-spacing: .12em; text-transform: uppercase; align-self: center; }
 .ap-np-orn { width: .9em; height: .9em; flex: none; color: var(--ink); }
 .ap-np-flip { transform: scaleX(-1); }
-.ap-np--globe { font: 700 clamp(26px, 6.4vw, 48px)/1 var(--ap-news) !important; text-transform: uppercase; letter-spacing: .06em; }
-.ap-np--globe .ap-np-orn { width: .8em; height: .8em; }
 .ap-np--star { font: 900 clamp(28px, 7vw, 52px)/1 'Playfair Display', serif !important; letter-spacing: -.01em; }
 .ap-np--star small { font-family: var(--ap-sans); font-weight: 700; }
-.ap-np--tsun { justify-content: flex-start; }
-.ap-np--tsun .ap-np-box { display: inline-flex; align-items: center; gap: .18em; background: #c8202f; color: #fff; padding: .06em .22em; border: 3px solid #fff; outline: 2px solid #c8202f; }
-.ap-np--tsun b { font: 700 1.2em/1 var(--ap-poster); letter-spacing: .02em; font-style: normal; }
-.ap-np--tsun small { font: 700 .34em var(--ap-cond); writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .1em; }
-.ap-np--tsun .ap-np-orn { width: .8em; height: .8em; }
 .ap-np--lapresse { font: 700 italic clamp(34px, 9vw, 62px)/1 'Playfair Display', 'Bodoni 72', Didot, serif !important; letter-spacing: -.02em; border-top: 5px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 4px 0; }
 .ap-np--ledevoir { flex-direction: column; font: 700 clamp(30px, 8vw, 54px)/1 var(--ap-news) !important; text-transform: uppercase; letter-spacing: .14em; }
+.ap-np--globe { flex-wrap: wrap; font: 400 clamp(24px, 6vw, 46px)/1 var(--ap-news) !important; letter-spacing: .01em; }
+.ap-np--globe .ap-np-rule { flex: 1 1 1.2em; min-width: .8em; height: 0; border-top: 3px double currentColor; align-self: center; }
+.ap-np--globe .ap-np-ribbon { flex-basis: 100%; text-align: center; background: none; color: inherit; font-size: .3em; }
+.ap-np--globe .ap-np-orn { width: 1em; height: 1em; vertical-align: -.15em; }
+.ap-np--tsun { justify-content: flex-start; }
+.ap-np--tsun .ap-np-band { display: inline-flex; flex-direction: column; align-items: flex-start; background: #c8202f; color: #fff; padding: .08em .3em .12em; transform: skew(-6deg); }
+.ap-np--tsun b { font: 900 .62em/1 var(--ap-cond); letter-spacing: -.01em; text-transform: uppercase; font-style: normal; }
+.ap-np--tsun small { font: 700 .2em/1.4 var(--ap-cond); letter-spacing: .18em; text-transform: uppercase; color: #ffe9a8; }
 .ap-np-ribbon { display: inline-block; margin-top: 4px; font: italic 400 .26em/1 var(--ap-news); letter-spacing: .05em; text-transform: none; background: var(--ink); color: var(--newsprint); padding: 3px 14px; clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%); }
 .ap-np--ocitizen { font: 700 clamp(26px, 6.6vw, 48px)/1 'Playfair Display', serif !important; }
 .ap-np--ocitizen .ap-np-orn { width: 1.05em; height: 1.05em; }

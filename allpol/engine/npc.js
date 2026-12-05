@@ -310,6 +310,8 @@ const DECADES = ['1910s', '1920s', '1930s', '1940s', '1950s'];
  * Generate a fictional person (riding staff, notables, local rival, by-election candidates). No look: ART derives
  * faces from the id (ARCH §9.3). Stand-in rules for people in real seats: no secrets, no hidden role.
  */
+// Names a reader would take for a real public figure (facts review: a riding notable called "Harold Wilson").
+const FAMOUS = new Set('Harold Wilson|John Major|Tony Blair|Gordon Brown|John Smith|Margaret Thatcher|Jimmy Carter|Ronald Reagan|George Bush|Bill Clinton|John Kennedy|Richard Nixon|Gerald Ford|Ted Kennedy|John Lennon|Paul Anka|Michael Jackson|Elvis Presley|Johnny Carson|Peter Jennings|Lloyd Robertson|Knowlton Nash|Barbara Frum|Pierre Berton|Margaret Atwood|Leonard Cohen|Glenn Gould|Terry Fox|David Suzuki|Don Cherry|John Candy|Dan Aykroyd|Anne Murray|Neil Young|Gordon Lightfoot|Wayne Gretzky|Bobby Orr|Bobby Hull|Gordie Howe|Ken Dryden|Paul Henderson|Tom Jones|John Williams|Paul Simon|James Taylor|David Bowie|George Harrison|Bob Dylan|Charles Taylor|Paul Martin|John Turner|Bob Rae|Jean Charest|Brian Mulroney|Kim Campbell|Jean Chrétien|Stephen Harper|Jack Layton|Tommy Douglas|Ed Broadbent|Joe Clark|John Diefenbaker|Lester Pearson|Mike Harris|Bill Davis|Peter Lougheed|Ralph Klein|René Lévesque|Robert Bourassa|Jacques Parizeau|Lucien Bouchard|Robert Stanfield|David Lewis|Stephen Lewis|Grant Notley|Allan Blakeney|Sterling Lyon|Ed Schreyer|Bill Bennett|Dave Barrett|Brian Peckford|Richard Hatfield|John Buchanan|Frank Moores|John Crosbie|Marc Lalonde|Lloyd Axworthy|John Roberts|David Johnston|Michael Wilson|Bill Vander Zalm|Gary Doer|Roy Romanow|Frank McKenna|Joe Ghiz|Clyde Wells'.split('|'));
 export function generateNpc(state, world, { role, kind = 'riding', region, lang = 'en', gender = null, party = null, tier = 'A', born = null, traits = null, standIn = false, extra = {} } = {}) {
   const id = generatedId(state.nextGenId++);
   const r = rngFrom(state.seed, 'gen', id);
@@ -321,8 +323,9 @@ export function generateNpc(state, world, { role, kind = 'riding', region, lang 
   const firstPool = names.first?.[L]?.[g]?.[dec] || names.first?.en?.[g]?.[dec] || ['Pat'];
   const lastPool = names.last?.[region]?.[L] || names.last?.[region]?.en || names.last?.Ontario?.en || ['Smith'];
   const used = new Set(Object.values(state.generated).map((x) => x.name));
+  const realNames = world._realNames ||= new Set(Object.values(world.npcs || {}).filter((x) => x.real).map((x) => x.name));
   let name;
-  for (let i = 0; i < 20; i++) { name = `${r.pick(firstPool)} ${r.pick(lastPool)}`; if (!used.has(name)) break; }
+  for (let i = 0; i < 40; i++) { name = `${r.pick(firstPool)} ${r.pick(lastPool)}`; if (!used.has(name) && !FAMOUS.has(name) && !realNames.has(name)) break; }
   const tpl = (world.ridingPeopleTemplates || []).find((t) => t.role === role);
   const pool = tpl?.traitsPool || ['Cautious', 'Proud', 'Clubbable'];
   const rec = {

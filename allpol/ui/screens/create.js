@@ -61,14 +61,18 @@ function archetypeLook(a) {
 function quick() {
   const arch = cat().archetypes;
   return `<section class="ui-create">${header('Choose your member', 'Take the oath as one of these members, or build your own from scratch on the full route.')}
-  <div class="ui-arch-grid">${arch.map((a) => {
+  <div class="ui-arch-grid">${arch.filter((a) => a.enabled).map((a) => card(a)).join('')}</div>
+  ${arch.some((a) => !a.enabled) ? `<details class="ui-arch-later"><summary>Coming in later milestones: ${arch.filter((a) => !a.enabled).length} more members</summary><ul>${arch.filter((a) => !a.enabled).map((a) => `<li><b>${esc(a.choices?.name || '')}</b>, ${esc(a.title)} <span class="ui-dim">(${esc(a.arrives || 'later')})</span></li>`).join('')}</ul></details>` : ''}
+  <div class="ui-create-nav"><a class="ui-btn" href="#zero">‹ Session zero</a><a class="ui-btn ui-btn--gold" href="#new/full/1">Build your own member ›</a></div></section>`;
+}
+function card(a) {
+  {
     const ch = a.choices || {};
     const r = W().ridingById[ch.ridingId];
     const look = archetypeLook(a);
     const w = { id: `pc_arch_${a.id}`, name: ch.name, kind: 'player', party: a.party, role: a.title, gender: ch.gender, born: 1979 - (ch.age || 40), look, ridingName: r?.name };
-    return `<article class="ui-arch${a.enabled ? '' : ' is-disabled'}"><div class="ui-arch-portrait" style="--field:${partyField(a.party)}">${art.face(w, { size: 'lg', frame: 'card' })}<span class="ui-arch-emblem">${art.emblem(a.party, { size: 40 })}</span></div><div class="ui-arch-text"><p class="ui-arch-party">${esc(a.title)}</p><h3>${esc(ch.name)}</h3><p class="ui-arch-riding">${esc(r?.name || '')}, ${esc(r?.prov || '')} · won by ${esc(r?.marginPct != null ? r.marginPct.toFixed(1) : '?')} points in 1979</p><p>${esc(a.pitch || '')}</p>${a.enabled ? `<label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(ch.name)}" data-arch-name="${esc(a.id)}"></label><button type="button" class="ui-btn ui-btn--gold" data-action="quick-start" data-arch="${esc(a.id)}">Take the oath as ${esc(ch.name.split(' ')[0])}</button>` : `<p class="ui-dim">Arrives in M1b: ${esc((cat().parties[a.party] || {}).label || a.party)} play.</p>`}</div></article>`;
-  }).join('')}</div>
-  <div class="ui-create-nav"><a class="ui-btn" href="#zero">‹ Session zero</a><a class="ui-btn ui-btn--gold" href="#new/full/1">Build your own member ›</a></div></section>`;
+    return `<article class="ui-arch${a.enabled ? '' : ' is-disabled'}"><div class="ui-arch-portrait" style="--field:${partyField(a.party)}">${art.face(w, { size: 'lg', frame: 'card' })}<span class="ui-arch-emblem">${art.emblem(a.party, { size: 40 })}</span></div><div class="ui-arch-text"><p class="ui-arch-party">${esc(a.title)}</p><h3>${esc(ch.name)}</h3><p class="ui-arch-riding">${ch.startMode === 'activist' ? `From ${esc(ch.hometown || r?.name || '')}, ${esc(r?.prov || '')} · no seat yet` : `${esc(r?.name || '')}, ${esc(r?.prov || '')} · won by ${esc(r?.marginPct != null ? r.marginPct.toFixed(1) : '?')} points in 1979`}</p><p>${esc(a.pitch || '')}</p>${a.enabled ? `<label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(ch.name)}" data-arch-name="${esc(a.id)}"></label><button type="button" class="ui-btn ui-btn--gold" data-action="quick-start" data-arch="${esc(a.id)}">Take the oath as ${esc(ch.name.split(' ')[0])}</button>` : `<p class="ui-dim">Arrives in M1b: ${esc((cat().parties[a.party] || {}).label || a.party)} play.</p>`}</div></article>`;
+  }
 }
 
 // ------------------------------------------------------------------------------------------------ the full route

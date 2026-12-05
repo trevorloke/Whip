@@ -37,7 +37,7 @@ export function boardRow(b) {
     : `<div class="ui-latest ui-latest--none">${b.locked ? 'Closed to you' : 'No posts yet'}</div>`;
   const sub = (b.sub || []).length ? `<div class="ui-subboards">${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}>${esc(s.name)}</a>`).join('')}</div>` : '';
   const lock = b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 12 })} ${esc(b.locked.reason || 'Locked')}</p>` : '';
-  return `<li class="ui-board${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}">${boardTile(b.id, { unread: b.unread, locked: b.locked, icon: b.locked ? 'lock' : null })}<div class="ui-board-main"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}">${esc(b.name)}</a>${b.unread ? '<span class="ui-new">New</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}<p class="ui-board-desc">${esc(b.desc || '')}</p>${sub}${lock}</div><div class="ui-board-counts"><span><b>${esc(b.threads ?? 0)}</b> threads</span><span><b>${esc(b.posts ?? 0)}</b> posts</span></div>${latest}</li>`;
+  return `<li class="ui-board${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}">${boardTile(b.id, { unread: b.unread, locked: b.locked, icon: b.locked ? 'lock' : null })}<div class="ui-board-main"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}">${esc(b.name)}</a>${b.unread ? '<span class="ui-new">New</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}<p class="ui-board-desc">${esc(b.desc || '')}</p>${sub}${lock}</div><div class="ui-board-counts"><span><b>${esc(b.threads ?? 0)}</b> thread${(b.threads ?? 0) === 1 ? '' : 's'}</span><span><b>${esc(b.posts ?? 0)}</b> post${(b.posts ?? 0) === 1 ? '' : 's'}</span></div>${latest}</li>`;
 }
 /** boardIndex([Category]) → html: collapsible poster panels of board rows. */
 export function boardIndex(cats) {
@@ -152,8 +152,9 @@ export function notesCard(items) {
   if (!(items || []).length) return '';
   return card('On your desk', `<ul class="ui-notes">${items.map((x) => `<li class="${x.unread ? 'is-unread' : ''}"><a href="${esc(x.ref ? '#' + x.ref : '#')}">${x.who ? face(x.who, { size: 'xs', frame: 'card' }) : `<span class="ui-note-ic">${icon(ic[x.kind] || 'bell', { size: 16 })}</span>`}<span>${esc(x.text || '')}</span></a></li>`).join('')}</ul>`, 'ui-sidecard--notes');
 }
-export function whoCard(people, title = "Who's around") {
-  return card(esc(title), `<ul class="ui-who">${(people || []).map((w) => `<li>${face(w, { size: 'sm', frame: 'card' })}<div>${nameTag(w)}${w.role ? `<i>${esc(w.role)}</i>` : ''}</div></li>`).join('')}</ul>`);
+export function whoCard(people, title = "Who's around", more = null) {
+  const tail = more && more.n > 0 ? `<a class="ui-who-more" href="${esc(more.href || '#rolodex')}">+${more.n} more on the Hill this week</a>` : '';
+  return card(esc(title), `<ul class="ui-who">${(people || []).map((w) => `<li>${face(w, { size: 'sm', frame: 'card' })}<div>${nameTag(w)}${w.role ? `<i>${esc(w.role)}</i>` : ''}</div></li>`).join('')}</ul>${tail}`);
 }
 export function activityCard(items, title = 'Latest on the boards') {
   if (!(items || []).length) return '';

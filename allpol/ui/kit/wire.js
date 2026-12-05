@@ -21,11 +21,22 @@ export function wireItems(items, outletName = () => null) {
   return out;
 }
 /** Sentence case for the wire's all-caps headlines ("THE CLARK MINISTRY IS SWORN IN" → "The Clark ministry is sworn in"). */
+// proper nouns and acronyms the wire's capitals hide (player review: "bay street", "canada" in lower case)
+const PROPER = ['bay street', 'wall street', 'parliament hill', 'prince albert', 'prince edward island', 'british columbia', 'nova scotia', 'new brunswick', 'west block', 'east block', 'centre block', 'united states', 'soviet union', 'throne speech', 'question period',
+  'clark', 'trudeau', 'broadbent', 'crosbie', 'diefenbaker', 'dief', 'wagner', 'lougheed', 'davis', 'lévesque', 'levesque', 'rae', 'stanfield', 'macdonald', 'mackay', 'flora', 'joe', 'pierre', 'carter', 'khomeini', 'jerome', 'fabien', 'roy',
+  'ottawa', 'canada', 'canadian', 'canadians', 'quebec', 'québec', 'ontario', 'alberta', 'manitoba', 'saskatchewan', 'newfoundland', 'labrador', 'yukon', 'toronto', 'montreal', 'montréal', 'winnipeg', 'vancouver', 'edmonton', 'calgary', 'halifax', 'regina', 'hamilton', 'mississauga', 'moncton', 'saint', 'washington', 'tehran', 'iran', 'afghanistan', 'jerusalem', 'israel', 'geneva', 'caracas', 'american', 'americans', 'british', 'french', 'english', 'arab',
+  'petro-canada', 'petro-can', 'socred', 'socreds', 'créditiste', 'créditistes', 'liberal', 'liberals', 'tory', 'tories', 'grit', 'grits', 'conservative', 'conservatives', 'commons', 'senate', 'gallup', 'christmas',
+  'january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const ACRONYM = new Set(['ndp', 'pc', 'cbc', 'ctv', 'opec', 'tse', 'gnp', 'cp', 'mp', 'mps', 'pmo', 'u.s.', 'u.k.', 'uic', 'cmhc', 'rcmp', 'un', 'nato', 'cn', 'cp']);
+const PROPER_RE = new RegExp(`(^|[^a-zà-ÿ])(${PROPER.sort((x, y) => y.length - x.length).map((w) => w.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|')})(?![a-zà-ÿ])`, 'g');
+const cap = (w) => w.split(/([ -])/).map((x) => (x.length > 1 ? x.charAt(0).toUpperCase() + x.slice(1) : x)).join('');
+/** Sentence case for the wire's all-caps headlines ("THE CLARK MINISTRY IS SWORN IN" → "The Clark ministry is sworn in"). */
 export function calm(t) {
   const s = String(t || '');
   if (s !== s.toUpperCase() || !/[A-Z]/.test(s)) return s;
-  const low = s.toLowerCase();
-  return low.charAt(0).toUpperCase() + low.slice(1).replace(/\b(clark|trudeau|broadbent|ottawa|canada|quebec|québec|ontario|alberta|u\.s\.|crosbie|petro-canada|socreds?|liberals?|tor(y|ies)|ndp|pc|gallup|cbc|ctv)\b/g, (w) => (w.length <= 3 ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)));
+  let low = s.toLowerCase().replace(PROPER_RE, (m, pre, w) => pre + cap(w));
+  low = low.replace(/(^|[^a-zà-ÿ.])([a-z]{2,4}|u\.s\.|u\.k\.)(?![a-zà-ÿ])/g, (m, pre, w) => (ACRONYM.has(w) ? pre + w.toUpperCase() : m));
+  return low.charAt(0).toUpperCase() + low.slice(1);
 }
 /** wireHtml(items) → the ticker strip; the track is doubled so the CSS loop is seamless. */
 export function wireHtml(items, o = {}) {

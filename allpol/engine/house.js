@@ -87,7 +87,7 @@ export function division(state, world, motion = {}, opts = {}) {
   // the Speaker's casting vote on a tie keeps the status quo: the motion fails
   const carried = tally.yea > tally.nay;
   const survived = confidence ? (sponsorYea ? !carried : carried) : null;
-  const sequence = divisionSequence(state, world, byMp);
+  const sequence = divisionSequence(state, world, byMp, { sponsor: motion.sponsor || 'government', moverId: motion.moverId || (motion.id === 'V-1979-12-13' ? 'npc_bob_rae' : null) });
   return { motion, yeas: tally.yea, nays: tally.nay, abstain: tally.abstain, absent: tally.absent, byParty, byMp, sequence, carried, survived, tie: tally.yea === tally.nay, margin: tally.yea - tally.nay, socred: scMode };
 }
 
@@ -98,18 +98,27 @@ export function whipAbsenceCut(state) {
 }
 
 /** Standing order for the animation: yeas then nays, by bench rows (each voting MP exactly once). */
-export function divisionSequence(state, world, byMp) {
+// How the Commons divides (Westminster, no lobbies): the members in favour rise in their places, the mover first,
+// then the mover's side row by row from the front, then the other side; then those opposed, the same way, the
+// side that opposes beginning with its front bench. Rows are numbered; never sorted as strings (facts review).
+export function divisionSequence(state, world, byMp, { sponsor = 'government', moverId = null } = {}) {
   const plan = seatPlan(state, world);
-  const phase = (v) => {
-    const rows = {};
+  const opp = (side) => (side === 'government' ? 'opposition' : 'government');
+  const phase = (v, firstSide, first) => {
+    const rows = new Map();
     for (const s of plan.seats) {
-      if (!s.mpId || byMp[s.mpId] !== v) continue;
-      const key = `${s.side}-${s.row}`;
-      (rows[key] ||= []).push(s.mpId);
+      if (!s.mpId || s.side === 'speaker' || byMp[s.mpId] !== v || s.mpId === first) continue;
+      const key = `${s.side}|${s.row}`;
+      if (!rows.has(key)) rows.set(key, { side: s.side, row: s.row, ids: [] });
+      rows.get(key).ids.push({ id: s.mpId, col: s.col ?? 0 });
     }
-    return Object.keys(rows).sort().map((k) => rows[k]);
+    const order = [...rows.values()].sort((a, b) => (a.side === b.side ? a.row - b.row : a.side === firstSide ? -1 : 1));
+    const out = order.map((r) => r.ids.sort((a, b) => a.col - b.col).map((x) => x.id));
+    if (first && byMp[first] === v) out.unshift([first]);
+    return out;
   };
-  return [{ phase: 'yeas', rows: phase('yea') }, { phase: 'nays', rows: phase('nay') }];
+  const moverSide = sponsor === 'opposition' ? 'opposition' : 'government';
+  return [{ phase: 'yeas', rows: phase('yea', moverSide, moverId) }, { phase: 'nays', rows: phase('nay', opp(moverSide), null) }];
 }
 
 /**
@@ -157,7 +166,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   state.flags.december_vote_held = true;
   // SoCred members remember the deal
   if (res.socred === 'government') for (const id of state.house.deal.SC.brokers || []) addMemory(state, world, id, { what: 'kept the government alive on your terms', effect: 5, salience: 4, tags: ['deal'] });
-  const rec = { id: voteId, week: state.week, title: v.motion, confidence: true, yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
+  const rec = { id: voteId, week: state.week, title: v.motion, confidence: true, sponsor: 'opposition', line: v.line || 'nay', yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
   state.house.divisions.push(rec);
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== voteId);
   state.house.lastDivision = { ...rec, sequence: res.sequence };
@@ -174,7 +183,7 @@ export function routineDivision(state, world, vote) {
   else { p.votes.attended++; state.stats.votes.attended++; }
   const line = vote.sponsor === 'opposition' ? 'nay' : 'yea';
   if (mine !== 'absent' && mine !== line) applyDelta(state, { path: 'whip', amount: mine === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' });
-  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine, confidence: !!vote.confidence });
+  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine, confidence: !!vote.confidence });
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== vote.id);
   return res;
 }
@@ -199,17 +208,39 @@ export function qpRoster(state, world) {
     slot = state.week - last >= gap;
   }
   if (!slot) return null;
-  const minister = pickMinister(state, world);
-  const entry = { week: state.week, maiden, ministerId: minister?.npcId || null, file: minister?.portfolio || 'the government', day: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][rngFor(state, 'qp-day').int(0, 4)] };
+  const pickd = pickMinister(state, world);
+  const minister = pickd?.m;
+  const entry = { week: state.week, maiden, ministerId: minister?.npcId || null, file: pickd?.file || 'the government', day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][rngFor(state, 'qp-day').int(0, 4)] };
   state.house.qpRoster[state.week] = entry;
   return entry;
 }
+// The question goes to the minister whose file it is: the player's own file first, then the week's live issue,
+// and never the same minister twice running (player review: the same minister every time).
+const FILE_WORDS = {
+  transport: ['Transport'], agriculture: ['Agriculture', 'Wheat Board'], energy: ['Energy'], finance: ['Finance'], fisheries: ['Fisheries'],
+  health: ['Health'], labour: ['Labour'], immigration: ['Immigration'], justice: ['Justice'], environment: ['Environment'], housing: ['Mortgage and Housing'],
+  external: ['External Affairs'], defence: ['Defence'], indian: ['Indian Affairs'], communications: ['Communications'], trade: ['International Trade'], small_business: ['Small Businesses'],
+  oil_pricing: ['Energy'], petro_can: ['Energy'], gas_tax: ['Finance'], mortgage_deductibility: ['Finance'], boat_people: ['Immigration'], embassy: ['External Affairs'],
+  interest_rates: ['Finance'], budget: ['Finance'], unemployment: ['Employment'], referendum: ['Federal-Provincial'], unity: ['Federal-Provincial'],
+};
+const ISSUE_LABEL = { embassy: 'the Jerusalem embassy', boat_people: 'the Indochinese refugees', petro_can: 'Petro-Canada', mortgage_deductibility: 'the mortgage interest credit', oil_pricing: 'the price of oil', gas_tax: 'the 18-cent excise', referendum: 'the Quebec referendum', inflation_rates: 'interest rates', freedom_of_information: 'freedom of information', unemployment: 'unemployment', fisheries: 'the Atlantic fishery', west_alienation: 'the West' };
+const FILE_LABEL = { 'Minister of Energy, Mines, and Resources': 'energy', 'Minister of Finance': 'the economy', 'Minister of Employment and Immigration': 'immigration and jobs', 'Secretary of State for External Affairs': 'foreign affairs' };
 function pickMinister(state, world) {
   const r = world.ridingById[state.player.ridingId];
-  const file = Object.entries(state.player.fileMastery).sort((x, y) => y[1] - x[1])[0]?.[0];
-  const ministry = (world.ministry || []).filter((m) => m.house !== 'Senate' && isActive(state, world, m.npcId));
-  const byFile = ministry.find((m) => file && String(m.portfolio || '').toLowerCase().includes(file));
-  return byFile || ministry.find((m) => m.prov === r.prov) || ministry[0] || null;
+  const ministry = (world.ministry || []).filter((m) => m.house !== 'Senate' && m.npcId !== 'npc_joe_clark' && isActive(state, world, m.npcId));
+  if (!ministry.length) return null;
+  const last = Object.values(state.house.qpRoster || {}).filter((x) => x.week < state.week).sort((a, b) => b.week - a.week)[0]?.ministerId;
+  const holds = (m, key) => (FILE_WORDS[key] || [key]).some((w) => (m.portfolios || [m.title || '']).some((p) => String(p).toLowerCase().includes(String(w).toLowerCase())));
+  const keys = [...Object.entries(state.player.fileMastery || {}).sort((x, y) => y[1] - x[1]).map(([k]) => k), ...(world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)).map((i) => i.id)];
+  const rot = rngFor(state, 'qp-minister', state.week).int(0, 9);
+  for (const key of rot % 3 === 0 ? keys.slice(1).concat(keys.slice(0, 1)) : keys) {
+    const m = ministry.find((x) => holds(x, key) && x.npcId !== last);
+    if (m) { const iss = (world.issues || []).find((i) => i.id === key); return { m, file: ISSUE_LABEL[key] || (iss ? iss.title.replace(/^The /, 'the ') : null) || FILE_LABEL[m.title] || String(key).replace(/_/g, ' ') }; }
+  }
+  const near = ministry.filter((m) => m.prov === r.prov && m.npcId !== last);
+  const pool = near.length ? near : ministry.filter((m) => m.npcId !== last);
+  const m = pool[rot % pool.length] || ministry[0];
+  return { m, file: String(m.title || '').replace(/^Minister (of|for|responsible for) /, '').replace(/^the /, '').toLowerCase() };
 }
 /** S.O. 43 is open to the player on any sitting week (one a week). */
 export const so43Open = (state, world) => isSitting(world, state.week) && !Object.values(state.player.docs).some((d) => d.kind === 'so43' && d.week === state.week && d.status !== 'draft');
@@ -259,7 +290,7 @@ export function scheduleVotes(state, world) {
   }
   if (isSitting(world, state.week) && state.week >= 20 && state.week % 2 === 0 && state.week !== 28) {
     const id = `V-${state.week}-routine`;
-    if (!state.house.pendingVotes.some((v) => v.id === id)) state.house.pendingVotes.push({ id, week: state.week, deadline: state.week, motion: rngFor(state, 'routine-motion').pick(['Second reading of a government bill', 'An opposition motion on energy prices', 'Concurrence in a committee report', 'Supplementary estimates (B)']), sponsor: 'government', confidence: false, line: 'yea', playerVote: null });
+    if (!state.house.pendingVotes.some((v) => v.id === id)) state.house.pendingVotes.push({ id, week: state.week, deadline: state.week, ...(() => { const m = rngFor(state, 'routine-motion').pick([['Second reading of a government bill', 'government'], ['An opposition motion on energy prices', 'opposition'], ['Concurrence in a committee report', 'government'], ['Supplementary estimates (B)', 'government']]); return { motion: m[0], sponsor: m[1], line: m[1] === 'opposition' ? 'nay' : 'yea' }; })(), confidence: false, playerVote: null });
   }
   return state.house.pendingVotes;
 }
@@ -269,6 +300,7 @@ export function tallyBand(state, world) {
   const score = dealScore(state, world);
   const sc = score >= HOUSE.socredDealBar ? 'leaning to the government' : 'abstaining';
   const cut = whipAbsenceCut(state);
-  const expAbsent = round(136 * (1 - HOUSE.confidenceAttendancePC) * (1 - cut), 1);
-  return { exact: false, text: `Créditistes ${sc}; expect about ${expAbsent} Tory absences`, dealScore: score, whipCut: round(cut, 2) };
+  // members are whole people: a count, not a decimal (player review: "about 2.7 Tory absences")
+  const expAbsent = Math.max(0, Math.round(136 * (1 - HOUSE.confidenceAttendancePC) * (1 - cut)));
+  return { exact: false, text: `Créditistes ${sc}; expect ${expAbsent === 0 ? 'no' : expAbsent === 1 ? 'one' : `about ${expAbsent}`} Tory absence${expAbsent === 1 ? '' : 's'}`, dealScore: score, whipCut: round(cut, 2) };
 }

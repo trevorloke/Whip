@@ -25,7 +25,7 @@ function hub() {
   ${h.qp ? `<h2>${art.icon('microphone', { size: 20 })} Question Period</h2><p>${h.qp.maiden ? 'Your maiden question' : 'Your question'}, ${esc(h.qp.day)}: to ${art.nameTag(h.qp.minister)} on ${esc(h.qp.file)}. <a href="#thread/qp-${s.week}">Write it ›</a></p>` : ''}
   ${h.maidenSpeechOffered && !h.maiden.speech ? `<p>${art.icon('mace', { size: 16 })} The whip has offered you a slot for your maiden speech. <a href="#compose/commons/maiden_speech">Write it ›</a></p>` : ''}</div>
   <div class="ui-panel"><h2>Divisions taken</h2>${divs.length ? `<ul class="ui-divs">${divs.map((d) => `<li><a href="#vote/${esc(d.id)}">${art.stamp(d.yeas > d.nays ? 'CARRIED' : 'NEGATIVED', { tone: d.yeas > d.nays ? '#2f8a4c' : '#cf2a2f', size: 70 })}<span><b>${esc(d.title || d.motion || '')}</b> ${d.yeas}–${d.nays} · ${esc(weekOfLabel(d.week))}${d.playerVote ? ` · you voted ${esc(d.playerVote)}` : ''}</span></a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet this Parliament.</p>'}</div></div>
-  <p class="ui-more-link"><a href="#board/division">The Division Lobby ›</a> · <a href="#board/qp">Question Period ›</a> · <a href="#pulse">Polls and the map ›</a></p></section>`;
+  <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#board/qp">Question Period ›</a> · <a href="#pulse">Polls and the map ›</a></p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the chamber
@@ -42,6 +42,21 @@ function chamberPage() {
 }
 
 // ------------------------------------------------------------------------------------------------ vote night
+const VOTE_DAY = { 'V-1979-12-13': 'Thursday 13 December 1979' };
+// The set piece as the Commons does it (Standing Orders, no lobbies): bells, the whips, the Speaker, members rising.
+function ceremony(v) {
+  const mover = v.id === 'V-1979-12-13' ? 'Bob Rae, who moved the subamendment,' : 'The mover';
+  const fell = v.confidence && v.result?.survived === false;
+  const steps = [
+    ['bell', 'The division bells ring through the Centre Block. Members come in from the lobbies, the Parliamentary Restaurant and the West Block.'],
+    ['handshake', 'The party whips walk up the aisle together, bow to the Speaker and take their seats. The Speaker rises: "Call in the members."'],
+    ['scroll', `The Clerk reads the motion. "All those in favour of the motion will please rise." ${mover} rises first; then the members behind, row by row, as the Clerk calls each name.`],
+    ['ballot_box', '"All those opposed will please rise." The front bench rises first, then each row behind it, the Clerk calling every name.'],
+    ['microphone', v.result ? `The Clerk reads the numbers: yeas, ${v.result.yeas}; nays, ${v.result.nays}. "I declare the motion ${v.result.yeas > v.result.nays ? 'carried' : 'lost'}."` : 'The Clerk reads the numbers and the Speaker declares the result.'],
+    ['star', fell ? 'The opposition benches erupt in desk-thumping. On the government side, members sit very still.' : 'Desk-thumping on the government benches; the opposition files out.'],
+  ];
+  return `<ol class="ui-ceremony">${steps.map(([ic, t]) => `<li>${art.icon(ic, { size: 18 })}<span>${esc(t)}</span></li>`).join('')}</ol>`;
+}
 function voteNight(id) {
   const s = st();
   const v = id ? g().view(`vote:${id}`) : null;
@@ -52,20 +67,21 @@ function voteNight(id) {
   if (done) {
     const carried = v.result.yeas > v.result.nays;
     const fell = v.confidence && v.result.survived === false;
-    return `<section class="ui-votenight is-done"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
+    return `<section class="ui-votenight is-done${v.confidence ? ' is-confidence' : ''}${fell ? ' is-fell' : ''}"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(VOTE_DAY[v.id] || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
     <div class="ui-chamber-svg" data-chamber data-vote="${esc(v.id)}">${v.chamber ? art.chamber(v.chamber, chamberOpts()) : ''}</div>
-    <div class="ui-tally"><div><span>Yeas</span><b data-count-up="${v.result.yeas}">${v.result.yeas}</b></div><div><span>Nays</span><b data-count-up="${v.result.nays}">${v.result.nays}</b></div><div class="ui-tally-stamp" data-stamp>${art.stamp(carried ? 'CARRIED' : 'NEGATIVED', { tone: carried ? '#2f8a4c' : '#cf2a2f', size: 150 })}</div></div>
+    <div class="ui-tally"><div><span>Yeas</span><b data-count-up="${v.result.yeas}">${v.result.yeas}</b></div><div><span>Nays</span><b data-count-up="${v.result.nays}">${v.result.nays}</b></div><div class="ui-tally-stamp" data-stamp>${art.stamp(carried ? 'CARRIED' : 'NEGATIVED', { tone: carried && !fell ? '#2f8a4c' : '#cf2a2f', size: 150 })}</div></div>
     ${fell ? `<p class="ui-fell">${art.stamp('GOVERNMENT DEFEATED', { tone: '#cf2a2f', size: 200 })} The government has lost the confidence of the House.</p>` : ''}
+    <details class="ui-panel ui-ceremony-box"${v.confidence ? ' open' : ''}><summary>How the House divided</summary>${ceremony(v)}</details>
     <p>You voted <b>${esc(v.playerVote || 'with the line')}</b>. The whip's line was ${esc(lineWord)}.</p>
-    <div class="ui-tray-acts"><button type="button" class="ui-btn" data-action="replay-division">Watch the members rise</button><button type="button" class="ui-btn" data-action="skip-division" hidden>Skip</button><a class="ui-btn" href="#board/division">The Division Lobby</a></div></section>`;
+    <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Watch the members rise again</button><button type="button" class="ui-btn" data-action="skip-division" hidden>Skip</button><a class="ui-btn" href="#board/division">The Division Lobby</a></div></section>`;
   }
-  return `<section class="ui-votenight${v.confidence ? ' is-confidence' : ''}"><p class="ui-kicker"><a href="#house">The House</a> · ${v.confidence ? 'A confidence vote' : 'A recorded division'} · ${esc(weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
+  return `<section class="ui-votenight${v.confidence ? ' is-confidence' : ''}"><p class="ui-kicker"><a href="#house">The House</a> · ${v.confidence ? 'A confidence vote' : 'A recorded division'} · ${esc(VOTE_DAY[v.id] || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
   ${v.stakes ? `<p class="ui-stakes">${esc(v.stakes)}</p>` : ''}
   <div class="ui-chamber-svg ui-chamber-svg--vote">${(() => { try { return art.chamber({ ...(v.chamber || g().view('chamber')), division: null }, chamberOpts({ title: 'Where the members will rise' })); } catch { return ''; } })()}</div>
   <div class="ui-vote-grid"><div class="ui-panel">${art.envelope({ kind: 'whip', lines: v.confidence ? 3 : 1, text: `${v.confidence ? 'THREE-LINE WHIP. ' : ''}Members will vote ${lineWord.toUpperCase()} on: ${v.motion}.`, time: weekOfLabel(v.week) })}${v.whip.hours ? `<p class="ui-dim">Your whip duty this sitting: ${v.whip.hours} h.</p>` : ''}</div>
   <div class="ui-panel"><h2>The arithmetic</h2><p>${esc(v.tally?.text || '')}</p>${art.heckleMeter(Math.min(100, Math.max(0, 50 + (v.tally?.dealScore || 0) / 2)), { label: 'How close' })}
   <h3>The Créditistes (${socred.length})</h3>${art.faceStack(socred, { size: 'sm', max: 6 })}<p class="ui-dim">A deal with Social Credit looks <b>${esc(v.socred?.scoreBand || 'unlikely')}</b>.${(v.socred?.terms || []).length ? ` Terms: ${esc(v.socred.terms.join('; '))}.` : ''}</p><p><a href="#person/${esc(W().partyLeaders?.SC || '')}">Talk to ${esc(who(W().partyLeaders?.SC)?.name || 'their leader')} ›</a></p></div></div>
-  <div class="ui-panel ui-yourvote"><h2>Your vote</h2><div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn ui-vbtn ui-vbtn--${c}${v.playerVote === c ? ' ui-btn--gold' : ''}${c === v.whip.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${v.playerVote === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}${c === v.whip.line ? ' <i>(the line)</i>' : ''}</button>`).join('')}</div>
+  <div class="ui-panel ui-yourvote"><h2>Your vote</h2><div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn ui-vbtn ui-vbtn--${c}${v.playerVote === c ? ' ui-btn--gold' : ''}${c === v.whip.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${v.playerVote === c}">${{ yea: 'Rise for the yeas', nay: 'Rise for the nays', abstain: 'Stay seated (abstain)', absent: 'Stay away' }[c]}${c === v.whip.line ? ' <i>(the line)</i>' : ''}</button>`).join('')}</div>
   ${v.playerVote ? `<p class="ui-ok">You will vote <b>${esc(v.playerVote)}</b>.${v.playerVote !== v.whip.line ? ' Off the line: the whip will remember it.' : ''} The division is taken when the week ends.</p>` : '<p class="ui-dim">If you do not decide, you vote with the line.</p>'}
   <a class="ui-btn ui-btn--gold" href="#office/end">End the week and take the division ›</a></div></section>`;
 }

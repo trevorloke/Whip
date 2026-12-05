@@ -20,12 +20,12 @@
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
 import { whoOf, outletRef, MOOD_EXPRESSION, roleOf } from './who.js';
-import { weekLabel, era as eraOf, diary, sittingInfo, longDate } from './time.js';
+import { weekLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek } from './time.js';
 import { ACTIVITIES, FIXED_SITTING, FIXED_RECESS } from './rules/activities.js';
 const FIXED_BLOCKS = { ...FIXED_SITTING, ...FIXED_RECESS };
 import { METER_LABELS, POSTS } from './rules/thresholds.js';
 import { DOC_KINDS } from './rules/writing.js';
-import { validatePlan, expected, repeatFactor, availableActivities } from './activities.js';
+import { validatePlan, expected, repeatFactor, availableActivities, fixedBlocks } from './activities.js';
 import { bars as patronBars, gates, nextDoor, merit } from './careers.js';
 import { partyIds, partyOf } from './parties.js';
 import { seatPlan, tallyBand, members } from './house.js';
@@ -60,7 +60,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
   return {
     week: state.week, dateLabel: weekLabel(state.week), era: state.era || eraOf(state.week), sitting: !!state.house.sitting, phase: state.phase,
     sessionLabel: sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
-    hours: { budget: p.hours.budget, fixed: (p.hours.fixed || []).map((f) => ({ id: f.id, label: f.label || FIXED_BLOCKS[f.id]?.label || f.id, hours: f.hours })), plan, free: v.free, suggested: (p.hours.suggested || []).map((a) => ({ activityId: a.activityId, label: ACTIVITIES[a.activityId]?.label || a.activityId, hours: a.hours })), warnings: [...(v.errors || []), ...(v.warnings || [])] },
+    hours: { budget: p.hours.budget, fixed: fixedBlocks(state, world).map((f) => ({ id: f.id, label: f.label || FIXED_BLOCKS[f.id]?.label || f.id, hours: f.hours, accepted: !!f.accepted, declined: !!f.declined, withDuty: f.id === 'travel' })), plan, free: v.free, suggested: (p.hours.suggested || []).map((a) => ({ activityId: a.activityId, label: ACTIVITIES[a.activityId]?.label || a.activityId, hours: a.hours })), warnings: [...(v.errors || []), ...(v.warnings || [])] },
     bars: summaryBars(state, world),
     stateBlock: {
       gallup: latest ? { published: true, week: latest.week, national: latest.national, footnote: latest.footnote || [] } : null,
@@ -175,7 +175,7 @@ export function voteView(state, world, voteId) {
   return {
     ...voteSummary(state, world, v), stakes: v.confidence ? 'A confidence vote: if the government loses, Parliament is dissolved.' : null,
     socred: { members: sc, terms: deal.terms, scoreBand: deal.score >= 60 ? 'likely' : deal.score >= 35 ? 'possible' : 'unlikely' },
-    whip: { line: v.line || 'yea', hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
+    whip: { line: v.line || (v.sponsor === 'opposition' || v.confidence ? 'nay' : 'yea'), hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
     result: div ? { yeas: div.yeas, nays: div.nays, carried: div.carried, survived: div.survived ?? null, margin: div.margin ?? null } : null,
     chamber: div ? chamberView(state, world, div) : null,
   };
@@ -317,7 +317,13 @@ export function wrapView(state, world, week = state.week) {
   };
 }
 export function ffView(state, world, last = null) {
-  return { week: state.week, weeks: last?.weeks || [], stopReason: last?.stopReason || null, digest: last?.weeks?.length ? state.wraps[last.weeks[last.weeks.length - 1]]?.digest || null : null };
+  const next = state.week + 1;
+  const sitsNext = isSittingWeek(world, next);
+  // where the clock would stop and why (player review: fast-forward was silently blocked)
+  let until = null;
+  for (let w = next; w < next + 12; w++) { if (isSittingWeek(world, w)) { until = { week: w, why: w === 19 ? 'the Speech from the Throne' : 'the House sits' }; break; } }
+  return { week: state.week, weeks: last?.weeks || [], stopReason: last?.stopReason || null, digest: last?.weeks?.length ? state.wraps[last.weeks[last.weeks.length - 1]]?.digest || null : null,
+    until, blocked: sitsNext ? 'The House sits next week.' : null, lapsed: last?.lapsed || [] };
 }
 export function endingView(state, world) {
   if (!state.ending) return null;

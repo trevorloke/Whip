@@ -24,6 +24,14 @@ export function longDate(iso, withDow = true) {
   const s = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
   return withDow ? `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()]}, ${s}` : s;
 }
+/** The French long date a Montreal paper prints: "le lundi 4 juin 1979". */
+export function longDateFr(iso, withDow = true) {
+  const d = new Date(toDay(iso) * DAY);
+  const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const day = d.getUTCDate() === 1 ? '1er' : String(d.getUTCDate());
+  const s = `${day} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return withDow ? `${['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][d.getUTCDay()]} ${s}` : s;
+}
 export function shortDate(iso) {
   const d = new Date(toDay(iso) * DAY);
   return `${d.getUTCDate()} ${MON3[d.getUTCMonth()]} ${d.getUTCFullYear()}`;

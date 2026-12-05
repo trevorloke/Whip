@@ -11,7 +11,8 @@ import { clamp } from './util.js';
 export function tickMenaces(state, world, { halfVariance = false } = {}) {
   const p = state.player;
   const out = { surfaced: [], storylets: [], crossings: [] };
-  const protectedNow = state.week <= (p.protectedUntil || 0);
+  // nothing surfaces in the week of the December vote: that week belongs to the vote (player review); it waits a week
+  const protectedNow = state.week <= (p.protectedUntil || 0) || (state.week === 28 && !state.flags?.december_vote_held);
   for (const L of p.liabilities) {
     const def = BAGGAGE[L.id];
     if (!def || L.surfaced || def.exposure == null) continue;

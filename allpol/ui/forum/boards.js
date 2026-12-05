@@ -55,14 +55,14 @@ const CATS = [
     { id: 'library', name: 'The Library of Parliament', icon: 'book', desc: 'Reference: procedure, the 1979 House in figures, the calendar. Every fact carries its confidence.', kinds: () => [], threads: libraryThreads },
     { id: 'archives', name: 'The Archives', icon: 'key', desc: 'Your weeks on the Hill, the divisions and your scrapbook.', kinds: () => [], threads: archiveThreads },
   ] },
-  { id: 'parliament', title: 'Parliament', desc: 'The floor of the House, Question Period, statements, bills, committees, the division lobby, the Senate and Hansard.', boards: [
+  { id: 'parliament', title: 'Parliament', desc: 'The floor of the House, Question Period, statements, bills, committees, the recorded divisions, the Senate and Hansard.', boards: [
     { id: 'commons', name: 'House of Commons: the floor', icon: 'mace', desc: 'Debates on government business: the Address in Reply, bills, the budget. One thread per item.', lock: (c) => (c.sitting || c.week >= 19 ? null : 'The House does not sit until the Speech from the Throne on 9 October 1979.'), kinds: (c) => [c.s.house.maidenSpeechOffered && !c.p.maiden.speech ? 'maiden_speech' : null, c.sitting ? 'debate_speech' : null].filter(Boolean), threads: commonsThreads },
     { id: 'business', name: 'Business of the House', icon: 'gavel', desc: 'The Government House Leader\'s Thursday statement; routine proceedings.', kinds: () => [], threads: businessThreads },
     { id: 'qp', name: 'Question Period', icon: 'microphone', desc: 'One thread per sitting week. The whip hands out the slots; the Speaker keeps order (mostly).', kinds: (c) => (c.s.house.qpRoster[c.week] && !docDone('qp_question') ? ['qp_question'] : []), threads: qpThreads },
     { id: 'so43', name: 'Statements by Members (S.O. 43)', icon: 'speech', desc: 'Sixty seconds before Question Period: a riding, a tribute, a grievance.', kinds: (c) => (c.sitting && !docDone('so43') ? ['so43'] : []), threads: so43Threads },
     { id: 'bills', name: 'Bills: first, second and third reading', icon: 'scroll', desc: 'The Order Paper: government bills by stage. Private members\' bills arrive in a later milestone.', kinds: () => [], threads: billThreads },
     { id: 'committees', name: 'Standing committees', icon: 'people', desc: 'Agriculture; Finance, Trade and Economic Affairs; Transport; External Affairs and National Defence; Justice; Fisheries.', kinds: () => [], threads: committeeThreads },
-    { id: 'division', name: 'The Division Lobby (Yeas and Nays)', icon: 'ballot_box', desc: 'Every recorded vote, how each party voted, and the votes still to come. Cast yours here.', kinds: () => [], threads: divisionThreads },
+    { id: 'division', name: 'Recorded Divisions (Yeas and Nays)', icon: 'ballot_box', desc: 'Every recorded vote, how each party voted, and the votes still to come. Cast yours here.', kinds: () => [], threads: divisionThreads },
     { id: 'senate', name: 'The Senate', icon: 'courthouse', desc: 'The Red Chamber. Read-mostly: Senators post.', lock: () => 'Senators only may post.', readable: true, kinds: () => [], threads: senateThreads },
     { id: 'hansard', name: 'Hansard', icon: 'book', desc: 'The record: what you said in the House, and what was said back.', kinds: () => [], threads: hansardThreads },
   ] },
@@ -170,8 +170,10 @@ export function boardSummary(id, c = ctx()) {
   const lockReason = b.lock?.(c) || null;
   const ths = b.href ? [] : threadsOf(id);
   const posts = ths.reduce((n, t) => n + t.allPosts.length, 0);
-  const latestT = ths.filter((t) => t.allPosts.some((x) => x.author)).sort((a, x) => x.lastWeek - a.lastWeek)[0];
-  const lp = latestT ? [...latestT.allPosts].reverse().find((x) => x.author) : null;
+  // the latest thread, signed by its last poster or (a Clerk's record with no author) by whoever started it
+  const latestT = ths.filter((t) => t.allPosts.length).sort((a, x) => (x.lastWeek ?? x.week ?? 0) - (a.lastWeek ?? a.week ?? 0))[0];
+  const lp0 = latestT ? [...latestT.allPosts].reverse().find((x) => x.author) : null;
+  const lp = lp0 || (latestT?.starter ? { author: latestT.starter, at: latestT.allPosts[latestT.allPosts.length - 1]?.at } : null);
   const unread = ths.some((t) => t.allPosts.length > readCount(t.id));
   const special = id === 'newsstand' ? newsstandSummary() : id === 'pm' ? pmSummary() : null;
   return {
@@ -309,7 +311,7 @@ function qpThreads(c) {
       posts.push(P('question', e.asker, wk, 1 + (i % 3), `14:${String(16 + i * 4).padStart(2, '0')}`, [e.q], { interjections: e.interjections }));
       posts.push(P('answer', e.answerer, wk, 1 + (i % 3), `14:${String(18 + i * 4).padStart(2, '0')}`, [e.a]));
     });
-    if (slot && wk === c.week && !docDone('qp_question')) posts.push(P('system', null, wk, slot.day ?? 2, '14:00', `The whip has put ${c.p.name} on the list for ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][dayIndex(slot.day)] || 'this week'}, to the ${who(slot.ministerId)?.role || 'minister'} (${who(slot.ministerId)?.name || ''})${slot.maiden ? ': your maiden question' : ''}.`));
+    if (slot && wk === c.week && !docDone('qp_question')) posts.push(P('system', null, wk, 0, '09:30', `The whip has put ${c.p.name} on the list for ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][dayIndex(slot.day)] || 'this week'}, to the ${who(slot.ministerId)?.role || 'minister'} (${who(slot.ministerId)?.name || ''})${slot.maiden ? ': your maiden question' : ''}.`));
     out.push({ id: `qp-${wk}`, title: `Oral Questions: ${weekOfLabel(wk)}`, starter: who(sp), week: wk, tags: wk === c.week ? ['Breaking'] : [], floor: wk === c.week ? who(ex[0]?.asker) : null, posts, slot: wk === c.week ? slot : null });
   }
   return out;
@@ -328,7 +330,7 @@ function billThreads(c) {
     const stage = c.week >= 19 + 2 + k * 2 ? (c.week >= 25 + k ? 'Committee stage' : 'Second reading') : 'First reading';
     const minister = C.ministerOnIssue(i);
     return { id: `bill-${i.id}`, title: `Government measure: ${i.title}`, starter: who(minister), week: 19 + k, stage, tags: ['Government bill'], posts: [
-      P('post', minister, 19 + k, 1, '15:00', [`Mr. Speaker, the government's measure on ${i.title.toLowerCase()}. ${C.partyLine(i, 'PC') || ''}`]),
+      P('post', minister, 19 + k, 1, '15:00', [`Mr. Speaker, on ${C.issueLabel(i)}: ${C.partyLine(i, 'PC') || 'the government will set out its measure in due course.'}`]),
       P('post', C.mpsOf('LIB')[k] || C.leaders().LIB, 19 + k, 2, '16:00', [C.partyLine(i, 'LIB') || 'We oppose it.']),
       P('system', null, 19 + k, 2, '16:30', `Stage: ${stage}. (Bill numbers and stages are game-generated, not the historical Order Paper.)`),
     ] };
@@ -368,8 +370,9 @@ function hansardThreads(c) {
   for (const h of [...(c.s.press.hansard || [])].reverse().slice(0, 20)) {
     const d = docs[h.docId];
     if (!d) continue;
-    const posts = [P(d.kind === 'qp_question' ? 'question' : 'post', c.p.id, h.week || d.week, 2, '14:20', [d.text], { title: DOC_KINDS[d.kind]?.label })];
-    if (d.qp?.minister_reply) posts.push(P('answer', d.qp.ministerId, d.week, 2, '14:22', [d.qp.minister_reply]));
+    const day = d.kind === 'qp_question' ? c.s.house.qpRoster?.[d.week]?.day ?? 2 : 2;
+    const posts = [P(d.kind === 'qp_question' ? 'question' : 'post', c.p.id, h.week || d.week, day, '14:20', [d.text], { title: DOC_KINDS[d.kind]?.label })];
+    if (d.qp?.minister_reply) posts.push(P('answer', d.qp.ministerId, d.week, day, '14:24', [d.qp.minister_reply]));
     out.push({ id: `hans-${h.docId}`, title: `${DOC_KINDS[d.kind]?.label || 'Speech'}: ${c.p.name}, ${weekOfLabel(d.week)}`, starter: who(c.p.id), week: d.week, posts });
   }
   if (!out.length) out.push({ id: 'hans-empty', title: 'Hansard: the Debates of the House of Commons', starter: CLERK(), week: 1, posts: [P('system', null, 1, 0, '09:00', 'Nothing of yours is in Hansard yet. When the House sits, your questions, statements and speeches are printed here the next morning.')] });
@@ -463,8 +466,8 @@ function scrumThreads(c) {
     const rep = r.shuffle(C.reporters()).slice(0, 3);
     const target = r.pick(C.ministers());
     const issue = r.pick(C.liveIssues(wk));
-    return { id: `scrum-${wk}`, title: `Scrum after QP: ${who(target)?.name} on ${issue?.title?.toLowerCase()}`, starter: who(rep[0]), week: wk, scrum: wk === c.week, posts: [
-      P('post', rep[0], wk, 2, '15:05', [`Minister, ${issue?.title?.toLowerCase()}: yes or no?`]),
+    return { id: `scrum-${wk}`, title: `Scrum after QP: ${who(target)?.name} on ${C.issueLabel(issue)}`, starter: who(rep[0]), week: wk, scrum: wk === c.week, posts: [
+      P('post', rep[0], wk, 2, '15:05', [`Minister, on ${C.issueLabel(issue)}: yes or no?`]),
       P('post', target, wk, 2, '15:06', [C.firstSentence(C.partyLine(issue, 'PC') || 'We are looking at it.')]),
       P('post', rep[1], wk, 2, '15:06', [C.canned('reporter', { mood: 'guarded', intent: 'wants_something', r })]),
       P('post', target, wk, 2, '15:07', ['That is all for today. Thank you.']),

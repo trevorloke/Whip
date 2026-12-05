@@ -9,7 +9,7 @@ import { clamp, round } from './util.js';
 
 export { ACTIVITIES, PRESETS };
 
-/** H = 60 + (Stamina − 5) + trait modifiers; stress penalty ×0.9 above 70, ×0.8 above 85; campaign 80. */
+/** H = 100 + (Stamina − 5) + trait modifiers; stress penalty ×0.9 above 70, ×0.8 above 85; campaign 110 (owner rule 30). */
 export function hoursBudget(state) {
   const p = state.player;
   if (state.flags?.campaign) return HOURS.campaign;
@@ -31,21 +31,29 @@ function houseDutyHours(state) {
   return FIXED_SITTING.house_duty.opposition;
 }
 
-/** Fixed blocks this week: [{id, label, hours, skippable}]. */
+/**
+ * This week's invitations (owner rule 30): [{id, label, hours, skippable, accepted, declined}]. None is booked until the
+ * player accepts it; travel home comes with House duty. Only accepted ones take hours (validatePlan).
+ */
 export function fixedBlocks(state, world) {
   const sitting = isSitting(world, state.week);
   const r = world.ridingById[state.player.ridingId];
+  const acc = new Set(state.player.acceptBlocks || []);
+  const dec = new Set(state.player.skipBlocks || []);
+  const mark = (b) => ({ ...b, accepted: acc.has(b.id) || (b.id === 'travel' && acc.has('house_duty')), declined: dec.has(b.id) });
   if (sitting) {
     const out = [
       { id: 'caucus', label: FIXED_SITTING.caucus.label, hours: FIXED_SITTING.caucus.hours, skippable: true },
       { id: 'regional_caucus', label: FIXED_SITTING.regional_caucus.label, hours: FIXED_SITTING.regional_caucus.hours, skippable: true },
-      { id: 'house_duty', label: FIXED_SITTING.house_duty.label, hours: houseDutyHours(state), skippable: false },
+      { id: 'house_duty', label: FIXED_SITTING.house_duty.label, hours: houseDutyHours(state), skippable: true },
     ];
-    if (r?.travelBand) out.push({ id: 'travel', label: `Travel home (${r.travelBand} h)`, hours: r.travelBand, skippable: false });
-    return out;
+    if (r?.travelBand) out.push({ id: 'travel', label: `Travel home (${r.travelBand} h)`, hours: r.travelBand, skippable: true });
+    return out.map(mark);
   }
-  return [{ id: 'caucus_phone', label: FIXED_RECESS.caucus_phone.label, hours: FIXED_RECESS.caucus_phone.hours, skippable: true }];
+  return [{ id: 'caucus_phone', label: FIXED_RECESS.caucus_phone.label, hours: FIXED_RECESS.caucus_phone.hours, skippable: true }].map(mark);
 }
+/** The invitations' ids the aide would accept (the suggestion): all of them. */
+export const invitationIds = (state, world) => fixedBlocks(state, world).filter((b) => b.id !== 'travel').map((b) => b.id);
 
 /** Activities the player may plan this week (hidden ones excluded unless opened by House business). */
 export function availableActivities(state, world) {
@@ -138,7 +146,7 @@ export function expected(state, world, alloc) {
  */
 export function validatePlan(state, world, plan) {
   const budget = hoursBudget(state);
-  const fixed = fixedBlocks(state, world).filter((b) => !(state.player.skipBlocks || []).includes(b.id));
+  const fixed = fixedBlocks(state, world).filter((b) => b.accepted);
   const fixedHours = fixed.reduce((s, b) => s + b.hours, 0);
   const free = Math.max(0, budget - fixedHours);
   const errors = [];
@@ -159,14 +167,14 @@ export function validatePlan(state, world, plan) {
 }
 
 /** Scale a preset to the free hours and drop what is unavailable this week. */
-export function presetPlan(state, world, presetId) {
+export function presetPlan(state, world, presetId, { scaleMax = 1.5 } = {}) {
   const preset = PRESETS[presetId];
   if (!preset) throw new Error(`unknown preset ${presetId}`);
   const v = validatePlan(state, world, []);
   const avail = Object.fromEntries(availableActivities(state, world).map((a) => [a.id, a]));
   const rows = preset.filter(([id]) => avail[id]?.available);
   const tot = rows.reduce((s, [, h]) => s + h, 0) || 1;
-  const scale = Math.min(1.5, v.free / tot);
+  const scale = Math.min(scaleMax, v.free / tot);
   const plan = [];
   let used = 0;
   for (const [id, h] of rows) {
@@ -229,9 +237,9 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
   const restH = plan.reduce((t, a) => t + (a.activityId === 'rest' || a.activityId === 'family_time' ? a.hours || 0 : 0), 0);
   worked += (p.hours.talkHours || 0) + (p.hours.cardHours || 0);
   const unspent = Math.max(0, v.budget - worked - restH);
-  if (unspent > 0) applyDelta(state, { path: 'stress', amount: -2 * 0.5 * unspent * mult, reason: 'Unspent hours (rest)', source: 'hours', kind: 'hours' });
-  const over = Math.max(0, worked - 55);
-  if (over > 0) applyDelta(state, { path: 'stress', amount: HOURS.stressPerHourOver55 * over * (state.flags?.campaign ? 1.5 : 1), reason: 'Long hours', source: 'hours', kind: 'system' });
+  if (unspent > 0) applyDelta(state, { path: 'stress', amount: Math.max(HOURS.unspentStressCap, HOURS.unspentStressPerHour * unspent) * mult, reason: 'Unbooked hours (a little rest)', source: 'hours', kind: 'hours' });
+  const over = Math.max(0, worked - HOURS.longHours);
+  if (over > 0) applyDelta(state, { path: 'stress', amount: HOURS.stressPerHourOver * over * (state.flags?.campaign ? 1.5 : 1), reason: 'Long hours', source: 'hours', kind: 'system' });
   p.hoursWorked = worked;
   return { worked, byActivity: by };
 }
@@ -248,7 +256,7 @@ export function objCounters(state) {
 export function houseDutyShortfall(state, world) {
   if (!isSitting(world, state.week)) return 0;
   const need = houseDutyHours(state);
-  const skipped = (state.player.skipBlocks || []).includes('house_duty');
-  return skipped ? need : 0;
+  const there = (state.player.acceptBlocks || []).includes('house_duty');
+  return there ? 0 : need;
 }
 export const MISS_PER_SHORT_HOUR = HOUSE.missChancePerShortHour;

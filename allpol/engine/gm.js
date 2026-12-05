@@ -8,6 +8,7 @@ import { makeRng, hashSeed } from './rng.js';
 import { anachronisms } from './lint.js';
 import { words, wordCount, truncWords, fill, clamp } from './util.js';
 import { leadPlan, weekStories } from './press.js';
+import { columnCopy, lettersCopy, gossipLine, voiceOf, isFrenchVoice, localLead } from './newsdesk.js';
 import { weekStart } from './time.js';
 
 // ------------------------------------------------------------------------------------------------ MockGM
@@ -46,25 +47,85 @@ export function deskScores(payload, world) {
   };
   return { scores: s, flags: [...(n < lo / 2 ? ['too_short'] : []), ...(anach ? ['anachronism'] : []), ...(riding ? ['local_hook'] : [])] };
 }
+// The desk's notes come from the scores it gave: the strongest and weakest dimensions, the flags, the brief.
+const DIM_PRAISE = {
+  clarity: ['The sentences are short and plain; nobody has to read a line twice.', 'It reads cleanly, one idea to a sentence.'],
+  message: ['It carries the party line without sounding like a press office.', 'The message is on the line the whip wanted.'],
+  relevance: ['It is about this week, not last month.', 'It hangs on the story everyone is already talking about.'],
+  persuasion: ['It makes a case rather than a complaint.', 'There is an argument here a fence-sitter could follow.'],
+  audience_fit: ['It is pitched at the people who will actually read it.', 'The tone suits the room.'],
+  authenticity: ['It sounds like you and like 1979.', 'Nothing in it rings false for the period.'],
+};
+const DIM_CRITIQUE = {
+  clarity: ['Some sentences run long; break them up.', 'Too many clauses per sentence. Cut.'],
+  message: ['The party line is missing. Say what the caucus wants said.', 'It wanders off the message the whip sent round.'],
+  relevance: ['Nothing ties it to this week\'s news.', 'It could have been written any week. Name what is in the papers.'],
+  persuasion: ['It states a position but never argues for it.', 'Give the reader one reason to agree.'],
+  audience_fit: ['It is not clear who this is for.', 'Write for the people who will read it, not for the Gallery.'],
+  authenticity: ['A phrase or two does not belong in 1979.', 'It sounds more like a briefing note than a Member.'],
+};
+function deskNotes(payload, scores, flags, rng) {
+  const ctx = payload.ctx || {};
+  const n = wordCount(String(payload.submission || ''));
+  const [lo, hi] = ctx.brief?.wordBand || [50, 400];
+  const ranked = RUBRIC_DIMS.map((d) => [d, scores[d] ?? 2]).sort((a, b) => b[1] - a[1]);
+  const [bestDim, bestScore] = ranked[0];
+  const [worstDim, worstScore] = ranked[ranked.length - 1];
+  let weakest;
+  if (flags.includes('too_short')) weakest = `At ${n} words it is too thin; the brief wants ${lo} to ${hi}.`;
+  else if (n > (ctx.brief?.cap || hi * 1.2)) weakest = `At ${n} words it runs long; the brief wants ${lo} to ${hi}. Cut.`;
+  else if (flags.includes('anachronism')) weakest = 'Something in it does not belong in 1979. A reporter will notice.';
+  else if (worstScore >= 3) weakest = 'Hard to fault. Perhaps one line too many.';
+  else weakest = pick(rng, DIM_CRITIQUE[worstDim]);
+  if (!flags.includes('local_hook') && worstScore < 3 && ctx.riding && rng.next() < 0.5 && !flags.includes('too_short')) weakest += ` And there is nothing in it for ${String(ctx.riding).split(/[—–]/)[0].trim()}.`;
+  let strongest;
+  if (bestScore <= 1) strongest = n ? 'It is on paper, which is a start.' : 'Nothing yet.';
+  else if (flags.includes('local_hook') && rng.next() < 0.5) strongest = 'It speaks to the riding by name; the folks at home will notice.';
+  else strongest = pick(rng, DIM_PRAISE[bestDim]);
+  if (ctx.brief?.issue && scores.relevance >= 3) strongest += ` Good use of ${ctx.brief.issue}.`;
+  return { weakest_point: truncWords(weakest, LIMITS.judge.weakestWords), strongest_point: truncWords(strongest, LIMITS.judge.strongestWords) };
+}
+const REACT = { high: ['That one will be read in caucus.', 'Good work. Keep it up.', 'You can quote me: well done.'], mid: ['Not bad. It needs another pass.', 'Serviceable. The next one sharper.', 'It will do.'], low: ['We need to talk about this one.', 'Was this written in the car?', 'I have seen better from you.'] };
+// The minister answers in the first person, in the House's manner, from the government's line on the question's file.
+const QP_OPEN = ['Mr. Speaker,', 'Mr. Speaker, the honourable member', 'Mr. Speaker, I thank the honourable member for the question, but'];
+const QP_BODY = {
+  even: ['the government has been clear on {file}: we are acting, and the House will have our proposals in due course.', 'I would remind the honourable member that on {file} this government has done more in six months than the last one did in eleven years.'],
+  player: ['I will take the question as notice and report back to the House.', 'the matter of {file} is under active review, and I will not anticipate the decision of the Cabinet.'],
+  minister: ['the honourable member is mistaken about {file}, and I will be happy to send over the figures.', 'if the honourable member had read the statement I made on {file} last week, the question would not need asking.'],
+};
+function ministerReply(m, file, edge, rng, fr) {
+  if (fr) {
+    const body = edge === 'player' ? 'je prends la question en délibéré et je ferai rapport à la Chambre.' : edge === 'minister' ? `l'honorable député se trompe au sujet de ${file}, et je lui enverrai volontiers les chiffres.` : `le gouvernement a été clair au sujet de ${file} : nous agissons, et la Chambre sera saisie de nos propositions en temps utile.`;
+    return `Monsieur le Président, ${body}`;
+  }
+  const open = pick(rng, QP_OPEN);
+  let body = pick(rng, QP_BODY[edge] || QP_BODY.even).replace('{file}', file);
+  if (open.endsWith('member')) body = /^the honourable member /.test(body) ? body.replace(/^the honourable member /, '') : body.replace(/^(I |the |if )/, (x) => ({ 'I ': 'will know that I ', 'the ': 'will know that the ', 'if ': 'should know that if ' })[x]);
+  return `${open} ${body}`.replace(/\s+/g, ' ');
+}
 function judgeResult(payload, world, scores, flags, rng, kind) {
   const text = String(payload.submission || '');
   const any4 = Object.values(scores).some((x) => x === 4);
+  const avg = Object.values(scores).reduce((a, b) => a + b, 0) / Math.max(1, Object.values(scores).length);
+  const notes = deskNotes(payload, scores, flags, rng);
+  const tone = avg >= 2.5 ? 'high' : avg >= 1.5 ? 'mid' : 'low';
   const out = {
     kind_echo: payload.ctx?.docKind || 'document', lang: payload.lang === 'fr' ? 'fr' : 'en',
     scores: Object.fromEntries(RUBRIC_DIMS.map((d, i) => [d, { score: scores[d] ?? 2, evidence: quoteFrom(text, i) }])),
     risk: Math.min(3, Math.floor(rng.next() * 2)), french_quality: payload.lang === 'fr' ? 2 : null, flags,
-    factual_errors: [], weakest_point: 'The aide thinks it could say more about the riding.', strongest_point: 'It is clear about what it wants.',
+    factual_errors: [], ...notes,
     standout_reason: any4 ? 'A line the Gallery will quote.' : null, topics: (payload.ctx?.weekIssues || []).slice(0, 2),
-    reactions: (payload.ctx?.reactionVoices || []).slice(0, 1).map((v) => ({ npc_id: v.id, line: 'Not bad. Not bad at all.' })),
+    reactions: (payload.ctx?.reactionVoices || []).slice(0, 1).map((v) => ({ npc_id: v.id, line: pick(rng, REACT[tone]) })),
     quotable: truncWords(quoteFrom(text, 3), LIMITS.judge.quotableWords) || null, headline_if_picked_up: null,
   };
   if (kind === 'qp_exchange') {
     const m = payload.ctx?.minister;
-    const avg = Object.values(scores).reduce((a, b) => a + b, 0) / 6;
+    const edge = avg >= 2.6 ? 'player' : avg >= 1.6 ? 'even' : 'minister';
+    const file = String(payload.ctx?.file || payload.ctx?.brief?.issue || 'this file').replace(/^the government$/, 'this file');
     return {
-      minister_reply: `${m?.name ? 'The minister' : 'The government'} thanks the honourable member and assures the House the matter is under active review.`,
+      minister_reply: truncWords(ministerReply(m, file, edge, rng, payload.lang === 'fr' || m?.lang === 'fr'), LIMITS.qp_exchange.ministerReplyWords),
       minister_npc_id: m?.id || 'npc_unknown', ...out,
-      exchange_edge: avg >= 3 ? 'player' : avg >= 2 ? 'even' : 'minister', speaker_intervention: rng.next() < 0.08 ? 'order' : 'none', clip_worthy: avg >= 3 && rng.next() < 0.5,
+      exchange_edge: edge, speaker_intervention: rng.next() < 0.08 ? 'order' : 'none', clip_worthy: avg >= 2.8 && rng.next() < 0.5,
     };
   }
   return out;
@@ -95,36 +156,54 @@ function worldResult(payload, world) {
   const anchors = ctx.anchorsDue || [];
   const leadTitle = anchors.find((a) => a.outcome)?.title;
   const headlines = [];
-  // each outlet its own lead and its own words (press.js leadPlan; the same plan assembleFeed uses)
+  // each outlet its own lead and its own words: the code's plan rides along in ctx.outlets (press.js weekPlan);
+  // without one (old payloads, tests) the desk works it out the same way
   const week = (ctx.weeks || [1])[0] || 1;
   const national = (ctx.outlets || []).filter((o) => o.kind !== 'weekly');
-  const plan = world ? leadPlan(world, { week, outlets: national, stories: weekStories(world, { week, date: weekStart(week), anchors: anchors.filter((a) => !/^(did not happen|preconditions not met)$/.test(a.outcome || '')).map((a) => ({ ...a, fired: true })) }) }) : {};
+  const plan = world && national.some((o) => !o.headline_hint) ? leadPlan(world, { week, outlets: national, stories: weekStories(world, { week, date: weekStart(week), anchors: anchors.filter((a) => !/^(did not happen|preconditions not met)$/.test(a.outcome || '')).map((a) => ({ ...a, fired: true })) }) }) : {};
   for (const o of national) {
     const fb = (T.frontPageFallbacks || ['Ottawa watches and waits']);
     const pl = plan[o.outlet_id];
-    headlines.push({ outlet_id: o.outlet_id, text: truncWords(pl?.headline || leadTitle || pick(rng, fb), 12), topic: pl?.topic || (anchors[0]?.id ? 'anchor' : 'politics') });
+    headlines.push({ outlet_id: o.outlet_id, text: truncWords(o.headline_hint || pl?.headline || leadTitle || pick(rng, fb), 12), topic: o.lead_topic || pl?.topic || (anchors[0]?.id ? 'anchor' : 'politics') });
   }
   const weekly = (ctx.outlets || []).find((o) => o.kind === 'weekly');
-  if (weekly) headlines.push({ outlet_id: weekly.outlet_id, text: ctx.playerStory?.picked_up ? truncWords(ctx.playerStory.headline_hint, 12) : ridingLead(T, week), topic: 'riding' });
+  if (weekly) headlines.push({ outlet_id: weekly.outlet_id, text: ctx.playerStory?.picked_up ? truncWords(ctx.playerStory.headline_hint, 12) : localLead(week, weekStart(week)).headline, topic: 'riding' });
   if (ctx.playerStory?.picked_up && ctx.playerStory.outlet_id && !headlines.some((h) => h.outlet_id === ctx.playerStory.outlet_id)) headlines.push({ outlet_id: ctx.playerStory.outlet_id, text: truncWords(ctx.playerStory.headline_hint, 12), topic: 'player' });
   const [hlo, hhi] = LIMITS.world_turn.headlines;
   while (headlines.length < hlo && (ctx.outlets || []).length) headlines.push({ outlet_id: ctx.outlets[headlines.length % ctx.outlets.length].outlet_id, text: pick(rng, T.frontPageFallbacks || ['Ottawa watches']), topic: 'politics' });
   headlines.length = Math.min(headlines.length, hhi);
-  const town = String(ctx.doorstepHint || '').split(':')[0] || 'the riding';
-  const doorProse = doorstepProse(ctx.doorstepHint);
+  const town = String(payload.record?.player?.riding?.name || '').split(/[—–-]/)[0].trim() || (/:/.test(String(ctx.doorstepHint || '')) ? String(ctx.doorstepHint).split(':')[0] : 'the riding');
+  const doorProse = doorstepProse(ctx.doorstepHint, week);
+  // the week's lead, for the columnists to chew on
+  const top = national[0]?.lead_story || leadTitle || null;
+  const topics = [...new Set(national.map((o) => o.lead_topic).filter(Boolean))];
+  const letterTopics = topics.length ? topics : ['house', 'economy'];
+  const letters = lettersCopy({ topics: letterTopics, n: 3, k: week * 3 });
+  let li = 0;
+  const commentary = (ctx.commentaryVoices || []).map((v, i) => {
+    if (v.kind === 'callin') { const coast = ['NL', 'PE', 'NS', 'NB', 'BC'].includes(payload.record?.player?.riding?.province); const cs = (T.callers || ['Caller from {town}: Ottawa should listen.']).filter((t) => coast || !/wharf|harbour|fish|boat\b/i.test(t)); return { voice_id: v.voice_id, kind: v.kind, text: fill(rot(cs, week * 5 + i)[0], { town }) }; }
+    if (v.kind === 'cartoon') return { voice_id: v.voice_id, kind: v.kind, text: ctx.cartoon?.caption || 'Ottawa, this week.' };
+    if (v.kind === 'letter') { const l = letters[li++ % Math.max(1, letters.length)]; return { voice_id: v.voice_id, kind: v.kind, text: l ? `${l.text} — ${l.from}` : 'Sir: the riding is watching.' }; }
+    const o = { slant: world?.outletById?.[v.outlet_id]?.slant, kind: world?.outletById?.[v.outlet_id]?.kind, lang: v.lang || world?.outletById?.[v.outlet_id]?.lang };
+    const voice = voiceOf(o);
+    const c = columnCopy({ voice, topic: isFrenchVoice(voice) ? 'la question du jour' : (topics[0] ? TOPIC_WORDS[topics[0]] : 'the week'), lead: isFrenchVoice(voice) ? null : top && i % 2 === 0 ? top : null, k: week + i * 3 });
+    return { voice_id: v.voice_id, kind: v.kind, text: truncWords(c.body.join('\n'), 60) };
+  });
   return {
     events, headlines,
     npc_moves: (ctx.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: truncWords(m.note || m.action, 40) })),
     inbox: (ctx.inboxSlots || []).map((s) => ({ slot_id: s.slot_id, from_npc_id: s.from_npc_id, subject: truncWords(s.purpose, 10), body: `${s.purpose}. Can you call back this week?`, reply_options: s.reply_options || ['R-call', 'R-ignore'] })),
-    gossip: (ctx.gossip || []).map((g) => ({ gossip_id: g.gossip_id, text: `Overheard in the lobby: ${g.angle}.` })),
+    gossip: (ctx.gossip || []).map((g, i) => ({ gossip_id: g.gossip_id, text: gossipLine(g.angle, week + i) })),
     anchor_narration: anchors.map((a) => ({ anchor_id: a.id, text: truncWords(`${a.title}. ${a.outcome || ''}`, 120) })),
-    world_desk: pick(rng, T.worldDesk || ['Elsewhere this week, the world went on.']),
-    commentary: (ctx.commentaryVoices || []).map((v) => ({ voice_id: v.voice_id, kind: v.kind, text: v.kind === 'callin' ? fill(pick(rng, T.callers || ['Caller from {town}: Ottawa should listen.']), { town }) : v.kind === 'cartoon' ? (ctx.cartoon?.caption || 'Ottawa, this week.') : v.kind === 'letter' ? 'Sir: our member should spend less time in Ottawa and more at home.' : truncWords(`${v.outlet}: the government counts heads and hopes.`, 60) })),
+    world_desk: rot((T.worldDesk || ['Elsewhere this week, the world went on.']).filter((t) => !(/OPEC/.test(t) && weekStart(week) < '1979-06-28')), week)[0] || 'Elsewhere this week, the world went on.',
+    commentary,
     doorstep: truncWords(doorProse || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
     week_summary: truncWords(`Week ${(ctx.weeks || []).join('–')}: ${leadTitle || 'a working week in Ottawa and the riding'}.`, 150),
     canon_updates: [], new_npcs: [],
   };
 }
+const TOPIC_WORDS = { house: 'the minority\'s arithmetic', economy: 'interest rates', energy: 'the price of oil', unity: 'Quebec', world: 'Canada\'s place abroad', social: 'the refugee sponsorships', west: 'the West', atlantic: 'the fishery', local: 'the regions' };
+const rot = (arr, k) => (arr.length ? arr.map((_, i) => arr[(((i + k) % arr.length) + arr.length) % arr.length]) : arr);
 /** The riding paper's lead in desk mode: CONTENT's weekly leads, in season, rotated by week. */
 function ridingLead(T, week) {
   const month = Number(String(weekStart(week)).slice(5, 7)) || 6;
@@ -133,15 +212,11 @@ function ridingLead(T, week) {
   const all = [...leads, ...extra];
   return all[(week * 5) % all.length];
 }
-/** "Town: A (+1.2); B (+0.4)" (the code's doorstep facts) as a sentence a paper would print. */
+/** The doorstep hint is prose already (riding.js doorstepProse); an old "Town: A (+1.2)" hint is not printed. */
 function doorstepProse(hint) {
-  const m = String(hint || '').match(/^([^:]+):\s*(.+)$/);
-  if (!m) return null;
-  const parts = m[2].split(';').map((x) => x.trim()).filter(Boolean);
-  const items = parts.map((x) => x.replace(/\s*\([^)]*\)\s*$/, '').replace(/:\s*\w+$/, '').trim().toLowerCase()).filter(Boolean);
-  if (!items.length) return null;
-  const up = parts.some((x) => /\(\+/.test(x)), down = parts.every((x) => /\(-|\(−/.test(x));
-  return `Around ${m[1].trim()} this week, the talk was of the member's ${items.join(' and ')}. ${down ? 'Not everyone was pleased.' : up ? 'The riding noticed.' : 'A steady week.'}`;
+  const h = String(hint || '').trim();
+  if (!h || /\([+−-]?\d/.test(h)) return null;
+  return h;
 }
 function compactResult(payload) {
   const t = payload.ctx?.thread || {};

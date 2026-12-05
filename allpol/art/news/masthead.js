@@ -32,9 +32,8 @@ export function shortDate(iso, lang = 'en') {
 // ---- nameplates for real papers -------------------------------------------------------------------------
 // Small ornaments, drawn for AllPol. 40x40 boxes, currentColor unless a colour is part of the idea.
 const ORN = {
-  globe: '<circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/><ellipse cx="20" cy="20" rx="6.5" ry="15" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20H35M8 12H32M8 28H32" stroke="currentColor" stroke-width="1.4"/>',
+  maple: '<path d="M20 3L22.5 10L27 7.5L26 15L33 12L30.5 19L37 21L29 25L31 30L22.5 28L21.5 36H18.5L17.5 28L9 30L11 25L3 21L9.5 19L7 12L14 15L13 7.5L17.5 10Z" fill="#c8202f"/>',
   star: '<path d="M20 3 L24.5 15 L37 15.5 L27 23.5 L30.5 36 L20 28.5 L9.5 36 L13 23.5 L3 15.5 L15.5 15 Z" fill="#c8202f" stroke="currentColor" stroke-width="1.2"/>',
-  sunburst: '<g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M20 3V9M20 31V37M3 20H9M31 20H37M8 8L12 12M28 28L32 32M32 8L28 12M8 32L12 28"/></g><circle cx="20" cy="20" r="7.5" fill="#fff"/>',
   tower: '<path d="M16 38V14L20 6L24 14V38Z" fill="currentColor"/><rect x="17.5" y="17" width="5" height="5" fill="#f3ecda"/><path d="M10 38V28H30V38" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 6V1" stroke="currentColor" stroke-width="1.4"/>',
   liftlock: '<path d="M3 34H37M6 34V16H17V34M23 34V10H34V34" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6 24H17M23 18H34" stroke="currentColor" stroke-width="1.4"/><path d="M4 16L11.5 9L19 16M21 10L28.5 3L36 10" fill="none" stroke="currentColor" stroke-width="1.6"/>',
   derrick: '<path d="M14 38L20 4L26 38M15.5 30H24.5M16.8 22H23.2M18 14H22M15.5 30L23.2 22M16.8 22L22 14" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 38H32" stroke="currentColor" stroke-width="2.4"/>',
@@ -47,9 +46,9 @@ const orn = (k, cls = '') => `<svg class="ap-np-orn${cls ? ' ' + cls : ''}" view
 
 /** Real-paper nameplates: key -> { names (lower-case matches), html(name) }. */
 const NAMEPLATES = {
-  globe: { names: ['the globe and mail', 'globe and mail'], html: () => `<span>The Globe</span>${orn('globe')}<span>and Mail</span>` },
+  globe: { names: ['the globe and mail', 'globe and mail'], html: () => `<span class="ap-np-rule"></span><span>The Globe and Mail</span><span class="ap-np-rule"></span><small class="ap-np-ribbon">${orn('maple')} Published in Toronto · since 1844 ${orn('maple')}</small>` },
   star: { names: ['the toronto star', 'toronto star'], html: () => `<small>The</small><span>Toronto</span>${orn('star')}<span>Star</span>` },
-  tsun: { names: ['toronto sun', 'the toronto sun'], html: () => `<span class="ap-np-box"><small>Toronto</small><b>SUN</b>${orn('sunburst')}</span>` },
+  tsun: { names: ['toronto sun', 'the toronto sun'], html: () => `<span class="ap-np-band"><b>The Toronto Sun</b><small>Seven mornings a week</small></span>` },
   lapresse: { names: ['la presse'], html: () => `<span>La Presse</span>` },
   ledevoir: { names: ['le devoir'], html: () => `<span>Le Devoir</span><span class="ap-np-ribbon">Penser juste, écrire droit</span>` },
   ocitizen: { names: ['the ottawa citizen', 'ottawa citizen'], html: () => `<span>The Ottawa</span>${orn('tower')}<span>Citizen</span>` },

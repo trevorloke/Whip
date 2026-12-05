@@ -4,12 +4,15 @@
 const F = (o) => Object.freeze(o);
 
 // §2.3 Fixed blocks and hours.
+// Owner rule 30: a member's week is far longer than 60 hours, and the game books none of them. The fixed events
+// are invitations the player accepts or declines; unbooked hours are simply the player's own.
 export const HOURS = F({
-  base: 60, workhorse: 5, homebody: -5,
+  base: 100, workhorse: 8, homebody: -8,
   stress70: 0.9, stress85: 0.8,
-  campaign: 80,
+  campaign: 110,
   unspentToRest: 0.5,
-  stressPerHourOver55: 0.5,
+  unspentStressPerHour: -0.1, unspentStressCap: -4,   // idle hours rest a little, never a free cure (balance review)
+  longHours: 80, stressPerHourOver: 0.5,
 });
 export const FIXED_SITTING = F({
   caucus: { label: 'National caucus (Wednesday)', hours: 3, skip: { caucus: -3, whip: -5 } },
@@ -71,8 +74,8 @@ export const ACTIVITIES = F({
 
 // Presets (§2.2 Standing Plan presets). Hours are scaled to fit the free budget by activities.applyPreset.
 export const PRESETS = F({
-  ottawa: [['casework', 6], ['house_duty_extra', 3], ['committee_work', 5], ['caucus_speech', 1], ['so43', 1], ['press_release', 2], ['social_circuit', 2], ['file_study', 2], ['events_circuit', 4], ['rest', 6]],
-  riding: [['casework', 8], ['clinic', 4], ['events_circuit', 6], ['door_knock', 4], ['riding_exec', 2], ['fundraising_calls', 4], ['press_release', 2], ['file_study', 2], ['rest', 8], ['family_time', 4]],
+  ottawa: [['casework', 6], ['house_duty_extra', 3], ['committee_work', 5], ['caucus_speech', 1], ['so43', 1], ['press_release', 2], ['social_circuit', 2], ['file_study', 2], ['events_circuit', 4], ['rest', 3]],
+  riding: [['casework', 8], ['clinic', 4], ['events_circuit', 6], ['door_knock', 4], ['riding_exec', 2], ['fundraising_calls', 4], ['press_release', 2], ['file_study', 2], ['rest', 4], ['family_time', 3]],
   campaign: [['door_knock', 8], ['events_circuit', 8], ['fundraising_calls', 6], ['casework', 4], ['press_release', 2], ['rest', 4]],
 });
 

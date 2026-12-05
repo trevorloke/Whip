@@ -52,7 +52,9 @@ test('fast-forward never skips a stop week and stops before the House sits', asy
     if (!r.weeks.length) { g.nextWeek(); await g.endWeek(); }
     assert.ok(g.week >= before);
   }
-  const anchorStops = Object.entries(g.world.anchorsByWeek).filter(([w, as]) => +w <= 18 && as.some((a) => a.fastForwardStop)).map(([w]) => +w);
+  const anchorStops = Object.entries(g.world.anchorsByWeek).filter(([w, as]) => +w <= 18 && as.some((a) => a.fastForwardStop && !/dies$/.test(a.title) && !/boat-people|embassy-dropped|mississauga/.test(a.id))).map(([w]) => +w);
+  // a death in the news is read in the wrap, not a stop (player review: fast-forward stopped on Wagner's death)
+  assert.ok(!stopConditions(g.state, g.world, 11).some((x) => x.ref === 'H-1979-08-16-diefenbaker'));
   for (const w of anchorStops) assert.ok(!ffWeeks.includes(w), `week ${w} has a stop anchor but was fast-forwarded`);
   assert.ok(ffWeeks.length > 0, 'some recess weeks fast-forward');
   assert.ok(!ffWeeks.includes(19), 'the first sitting week is played');

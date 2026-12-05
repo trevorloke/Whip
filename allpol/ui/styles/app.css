@@ -210,7 +210,7 @@ table { border-collapse: collapse; }
 
 /* toasts --------------------------------------------------------- */
 .ui-toasts { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: 80px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; align-items: center; }
-.ui-toast { pointer-events: auto; max-width: 520px; width: 100%; background: var(--u-card); color: var(--u-text); border: var(--u-line); border-left-width: 10px; border-left-color: var(--u-gold); box-shadow: var(--u-shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; animation: ui-in .25s ease-out; }
+.ui-toast { pointer-events: auto; cursor: pointer; max-width: 520px; width: 100%; background: var(--u-card); color: var(--u-text); border: var(--u-line); border-left-width: 10px; border-left-color: var(--u-gold); box-shadow: var(--u-shadow); padding: 10px 14px; display: flex; align-items: center; gap: 10px; animation: ui-in .25s ease-out; }
 .ui-toast svg { max-width: 90px; height: auto; flex: none; }
 .ui-toast--warn, .ui-toast--gm { border-left-color: var(--u-orange); }
 .ui-toast--error { border-left-color: var(--u-lib); }
@@ -832,7 +832,17 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-tally > div:not(.ui-tally-stamp) { display: flex; flex-direction: column; align-items: center; min-width: 96px; padding: 8px 12px; background: var(--u-card); border: 2.5px solid var(--u-edge); box-shadow: var(--u-shadow-sm); }
 .ui-tally b { font: 400 38px/1.05 var(--u-display); }
 .ui-tally-stamp svg { width: 150px; height: auto; }
+.ui-who-more { display: block; margin-top: 8px; font: 700 13px var(--u-sans); }
 .ui-fell svg, .ui-ending-stamp svg { max-width: 100%; height: auto; }
+/* vote night, the result: the count fills the width in giant numerals */
+.ui-votenight.is-done .ui-tally { justify-content: center; gap: 18px; margin: 18px 0; }
+.ui-votenight.is-done .ui-tally > div:not(.ui-tally-stamp) { flex: 1 1 140px; max-width: 280px; padding: 10px 14px 14px; box-shadow: var(--u-shadow); }
+.ui-votenight.is-done .ui-tally span { font: 700 13px var(--u-sans); letter-spacing: .14em; text-transform: uppercase; }
+.ui-votenight.is-done .ui-tally b { font-size: clamp(64px, 13vw, 128px); line-height: .92; }
+.ui-votenight.is-done .ui-tally-stamp svg { width: clamp(140px, 24vw, 240px); }
+.ui-votenight.is-fell .ui-tally > div:not(.ui-tally-stamp) { border-color: #cf2a2f; }
+.ui-votenight.is-fell .ui-fell { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 16px; margin: 0 0 16px; background: #cf2a2f; color: #fff; font: 400 clamp(20px, 3.6vw, 30px)/1.15 var(--u-display); border: var(--u-line); box-shadow: var(--u-shadow); }
+.ui-votenight.is-fell .ui-fell svg { width: clamp(220px, 50vw, 420px); background: #fff; padding: 6px; transform: rotate(-3deg); }
 .ui-stakes { font: 17px var(--u-serif); color: var(--u-red-text); }
 .ui-votenight.is-confidence h1 { color: var(--u-lib); }
 .ui-yourvote { border-color: var(--u-edge); box-shadow: 6px 6px 0 var(--u-gold), 6px 6px 0 3px var(--u-edge); }
@@ -900,14 +910,14 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 [data-stamp-in].is-armed { opacity: 0; transform: scale(1.8) rotate(-12deg); }
 [data-stamp-in].is-armed.is-stamped { opacity: 1; transform: none; transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .12s; }
 /* the big moment */
-.ui-burst { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: none; overflow: hidden; animation: ui-burst-in .35s ease-out; }
+.ui-burst { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: auto; cursor: pointer; overflow: hidden; animation: ui-burst-in .35s ease-out; }
 .ui-burst > svg { position: absolute; left: 50%; top: 50%; width: 140vmax; height: 140vmax; max-width: none; margin: -70vmax 0 0 -70vmax; opacity: .88; }
 .ui-burst-rays { transform-box: view-box; transform-origin: 50% 50%; animation: ui-spin 14s linear infinite; }
 .ui-burst-word { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 26px; max-width: calc(100vw - 32px); background: var(--u-card); color: #2a1c18; border: 4px solid #2a1c18; box-shadow: 10px 10px 0 #2a1c18; transform: rotate(-3deg); animation: ui-slam .45s cubic-bezier(.3, 1.6, .5, 1); text-align: center; }
 .ui-burst-word b { font: 400 clamp(30px, 9vw, 64px)/1 var(--u-display); letter-spacing: -.5px; text-transform: uppercase; }
 .ui-burst-word span { font: 700 13px var(--u-sans); letter-spacing: .2em; text-transform: uppercase; }
 .ui-burst--red .ui-burst-word b { color: var(--u-lib); } .ui-burst--green .ui-burst-word b { color: #23683a; } .ui-burst--blue .ui-burst-word b { color: var(--u-pc); }
-.ui-burst.is-out { opacity: 0; transition: opacity .4s; }
+.ui-burst.is-out { opacity: 0; transition: opacity .4s; pointer-events: none; }
 .ui-burst.is-still { animation: none; }
 .ui-burst.is-still .ui-burst-rays, .ui-burst.is-still .ui-burst-word { animation: none; }
 @keyframes ui-burst-in { from { opacity: 0; } to { opacity: 1; } }
@@ -944,3 +954,29 @@ html.is-reduced .ui-wire-window { overflow-x: auto; }
   .ui-div-side b { font-size: 26px; }
   .ui-burst-word { padding: 14px 16px; }
 }
+/* the week's invitations (owner rule 30): each one a yes or a no, nothing booked by the game */
+.ui-invites { margin: 8px 0 12px; }
+.ui-invites ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.ui-invites li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 10px; border: 1.5px dashed var(--u-edge); border-radius: 4px; font-size: 14px; }
+.ui-invites li.is-yes { border-style: solid; border-color: var(--u-green); background: var(--u-card2); }
+.ui-invites li.is-no { opacity: .7; }
+.ui-invite-btns { display: inline-flex; gap: 6px; }
+.ui-invite-btns .ui-pill { min-height: 36px; padding: 4px 10px; }
+/* vote night: the ceremony, step by step */
+.ui-ceremony { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; counter-reset: step; }
+.ui-ceremony li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; font-size: 15px; line-height: 1.45; }
+.ui-ceremony-box summary { cursor: pointer; font-weight: 700; }
+.ui-arch-later { margin: 14px 0; padding: 10px 14px; border: 2px dashed var(--u-edge); border-radius: 6px; background: var(--u-card); }
+.ui-arch-later summary { cursor: pointer; font-weight: 700; }
+.ui-arch-later ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+/* phone header (art review at 390 px): short tab labels, a compact date card that leaves the Peace Tower in view */
+.ui-tab-s { display: inline; }
+.ui-tab-l { display: none; }
+.ui-datecard-me { white-space: nowrap; display: inline-block; }
+@media (max-width: 639px) {
+  .ui-datecard { align-self: flex-start; max-width: 64%; padding: 6px 10px; box-shadow: 3px 3px 0 #2a1c18; border-width: 2.5px; }
+  .ui-datecard-k { display: none; }
+  .ui-datecard-d { font-size: 15px; }
+  .ui-datecard-s { font-size: 12px; }
+}
+@media (min-width: 640px) { .ui-tab-s { display: none; } .ui-tab-l { display: inline; } }

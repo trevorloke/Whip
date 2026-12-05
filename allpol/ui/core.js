@@ -171,9 +171,12 @@ export function toast(html, { kind = 'info', ms = 4200 } = {}) {
   el.className = `ui-toast ui-toast--${kind}`;
   el.setAttribute('role', 'status');
   el.innerHTML = html;
+  el.title = 'Click to dismiss';
+  const out = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 400); };
+  el.addEventListener('click', out, { once: true });
   box.appendChild(el);
   while (box.children.length > 2) box.firstElementChild.remove();
-  setTimeout(() => { el.classList.add('is-out'); setTimeout(() => el.remove(), 400); }, ms);
+  setTimeout(out, ms);
 }
 export const n1 = (x) => (x == null || Number.isNaN(+x) ? '—' : (Math.round(+x * 10) / 10).toString());
 export const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;

@@ -7,7 +7,7 @@ import { ACTIVITIES } from './rules/activities.js';
 import { weekStart, era, isSitting, quarterOf, isFirstWeekOfMonth } from './time.js';
 import { rngFor } from './rng.js';
 import { applyDelta, ledgerFor, netForWeek } from './effects.js';
-import { hoursBudget, fixedBlocks, validatePlan, presetPlan, resolveActivities, objCounters } from './activities.js';
+import { hoursBudget, fixedBlocks, validatePlan, presetPlan, resolveActivities, objCounters, invitationIds } from './activities.js';
 import { drawCards } from './deck.js';
 import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceStorylines, queueRegard, dyn } from './npc.js';
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
@@ -19,7 +19,7 @@ import { initEconomy } from './econ.js';
 import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces, stopConditions } from './events.js';
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
 import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
-import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed } from './press.js';
+import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
@@ -54,7 +54,7 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   state.allowance = { week: state.week, used: 0, cap: state.flags.campaign ? 30 : 24 };
   p.weekCaps = { week: state.week, profileNat: 0, localRiding: 0, regard: {} };
   p.hours.talkHours = 0; p.hours.cardHours = 0; p.hours.docHours = 0;
-  p.skipBlocks = [];
+  p.skipBlocks = []; p.acceptBlocks = [];
   // 2. hours
   p.hours.budget = hoursBudget(state);
   p.hours.fixed = fixedBlocks(state, world);
@@ -72,10 +72,16 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   // over; otherwise the week opens empty and a preset waits as the aide's suggestion (hours.suggested), which the
   // player confirms with one click. Fast-forward (autoPlan) takes the suggestion: the aide runs recess weeks.
   const standing = (p.hours.standing || []).filter((a) => validatePlan(state, world, [a]).ok);
-  let suggestion = standing.length ? standing : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding');
-  if (!validatePlan(state, world, suggestion).ok) suggestion = presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding');
+  // the aide pencils in the preset at face value (no stretching to fill the week: balance review, meters saturated)
+  let suggestion = standing.length ? standing : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
+  if (!validatePlan(state, world, suggestion).ok) suggestion = presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
+  // the aide's suggestion never books writing (the player writes; balance review) and leaves hours free
+  if (!standing.length) suggestion = suggestion.filter((a) => !ACTIVITIES[a.activityId]?.writes);
   p.hours.suggested = suggestion.map((a) => ({ ...a }));
+  p.hours.suggestedBlocks = invitationIds(state, world);
   const own = standing.length && validatePlan(state, world, standing).ok;
+  if (own || autoPlan) p.acceptBlocks = [...p.hours.suggestedBlocks];
+  p.hours.fixed = fixedBlocks(state, world);
   p.hours.plan = own || autoPlan ? suggestion.map((a) => ({ ...a })) : [];
   // 4. deck
   drawCards(state, world);
@@ -126,7 +132,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     p.hours.plan = (p.hours.standing || []).filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(state, world, [a]).ok).map((a) => ({ ...a }));
     for (const d of Object.values(p.docs)) if (d.week === wk && d.status !== 'applied') d.status = 'held_nmr';
     for (const v of state.house.pendingVotes) v.playerVote = null;
-    p.skipBlocks = [];
+    p.skipBlocks = []; p.acceptBlocks = [];
   } else p.nmr.consecutive = 0;
   // 1. world tick
   step(1, 'The world turns');
@@ -168,7 +174,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   step(10, 'The House');
   const divisions = [];
   for (const v of [...state.house.pendingVotes].filter((x) => x.week === wk)) {
-    if (v.id === 'V-1979-12-13') { if (!state.flags.december_vote_held) { const res = confidenceVote(state, world, {}); anchors.push({ id: v.id, title: 'The vote on the budget subamendment', fired: true, outcome: `${res.survived ? 'Survives' : 'Defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived } }); } continue; }
+    if (v.id === 'V-1979-12-13') { if (!state.flags.december_vote_held) { const res = confidenceVote(state, world, {}); anchors.push({ id: v.id, title: 'The vote on the budget subamendment', fired: true, outcome: `${res.survived ? 'Survives' : 'Defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred } }); } continue; }
     if (hold) v.playerVote = null;
     const res = routineDivision(state, world, v);
     divisions.push({ id: v.id, yeas: res.yeas, nays: res.nays });
@@ -205,12 +211,14 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const gossip = pickGossip(state, world, seeds);
   const voices = commentaryVoices(state, world);
   const newsmakers = anchors.filter((a) => a.fired).map((a) => world.anchors.find((x) => x.id === a.id)?.npcId).filter(Boolean);
-  const cartoon = pickCartoon(state, world, { newsmakers });
+  // the week's news judgement, once: who leads with what (the world turn and the feed share it)
+  const wp = weekPlan(state, world, anchors);
+  const cartoon = pickCartoon(state, world, { newsmakers, story: wp.stories[0] || null });
   const openers = chooseOpeners(state, world, moved.openers);
   const cands = candidates(state, world);
   // 16. the world turn (one call; MockGM in desk mode or when noAI)
   step(16, 'The papers');
-  const ctx = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters });
+  const ctx = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp });
   const payload = buildPayload(state, world, 'world_turn', { ctx });
   let wt = null, wtSource = 'desk';
   const caller = noAI || !gm ? deskWorld(world) : gm;
@@ -224,13 +232,13 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 18. feed and wrap
   step(18, 'The wrap');
   const poll = W.poll;
-  const feed = assembleFeed(state, world, wt, { anchors, poll, cartoon, cartoonCaption: (wt.commentary || []).find((c) => c.kind === 'cartoon')?.text || cartoonCaption(state, world, cartoon || { sceneId: null, cast: [], labels: {} }), voices, doorstep: wt.doorstep || doorstep.text, wire: [...crossings.map((c) => ({ text: c.text, urgent: true })), ...anchors.filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, urgent: true }))] });
+  const feed = assembleFeed(state, world, wt, { anchors, poll, cartoon, cartoonCaption: (wt.commentary || []).find((c) => c.kind === 'cartoon')?.text || cartoonCaption(state, world, cartoon || { sceneId: null, cast: [], labels: {} }), voices, doorstep: wt.doorstep || doorstep.prose || doorstep.text, wire: [...crossings.map((c) => ({ text: c.text, urgent: true })), ...anchors.filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, urgent: true }))] });
   const milestones = checkMilestones(state, world, 'wrap');
   const net = round(netForWeek(state, wk), 2);
   state.stats.weeks.push({ week: wk, net, hours: acts.worked, hold, stress: round(p.meters.stress, 1), local: round(p.meters.local, 1), whip: round(p.meters.whip, 1), caucus: round(p.meters.caucus, 1) });
   const wrap = {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
-    commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
+    commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
     nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle,
   };
@@ -251,12 +259,18 @@ function fixedBlockEffects(state, world) {
   const p = state.player;
   const ctr = objCounters(state);
   const sitting = isSitting(world, state.week);
-  const skipped = new Set(p.skipBlocks || []);
+  // an invitation not accepted is an absence (owner rule 30: the player books every hour, the aide only suggests)
+  const acc = new Set(p.acceptBlocks || []);
+  const skipped = { has: (id) => !acc.has(id) };
   if (sitting) {
-    if (skipped.has('caucus')) { ctr.caucusSkipped++; applyDelta(state, { path: 'caucus', amount: CAUCUS_SKIP.caucus, reason: 'Skipped national caucus', kind: 'system' }); applyDelta(state, { path: 'whip', amount: CAUCUS_SKIP.whip, reason: 'Skipped national caucus', kind: 'system' }); }
+    if (skipped.has('caucus')) { ctr.caucusSkipped++; applyDelta(state, { path: 'caucus', amount: CAUCUS_SKIP.caucus, reason: 'Not at national caucus', kind: 'system' }); applyDelta(state, { path: 'whip', amount: CAUCUS_SKIP.whip, reason: 'Not at national caucus', kind: 'system' }); }
     else { ctr.caucusAttended++; applyDelta(state, { path: 'whip', amount: WEEKLY.caucusWhip, reason: 'At national caucus', kind: 'hours' }); applyDelta(state, { path: 'caucus', amount: WEEKLY.caucusCaucus, reason: 'At national caucus', kind: 'hours' }); }
     if (!skipped.has('house_duty')) applyDelta(state, { path: 'whip', amount: WEEKLY.dutyWhip, reason: 'House duty done', kind: 'hours' });
   } else if (!skipped.has('caucus_phone')) ctr.caucusAttended++;
+  // the climb to the December vote: the minority's arithmetic weighs on every government member (balance review)
+  if (sitting && state.week >= 26 && state.week <= 28 && !state.flags.december_vote_held && p.party === (state.government?.party || 'PC')) {
+    applyDelta(state, { path: 'stress', amount: 3 + (state.week - 26) * 2, reason: 'The budget vote looms', kind: 'event' });
+  }
 }
 /** Writing activities planned without a submitted document: the LA drafts it at 0.5× (never a Flop). */
 function aideDrafts(state, world) {
@@ -286,7 +300,7 @@ function processSocial(state, world) {
     if (p.people.deputy_whip) queueRegard(state, p.people.deputy_whip, 1, 'seen around the Hill', { source: 'hours' });
   }
 }
-function worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters }) {
+function worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp = null }) {
   const p = state.player;
   const ps = (state.press.playerStories[state.week] || [])[0];
   return {
@@ -297,11 +311,12 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     npcMoves: moves.map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target, note: truncWords(m.note, 20) })),
     gossip: gossip.map((g) => ({ gossip_id: g.gossip_id, about: g.about, angle: g.angle })),
     inboxSlots: openers.map((o) => ({ slot_id: o.slotId, from_npc_id: o.from, purpose: truncWords(o.purpose, 20), reply_options: ['R-call', 'R-ignore'] })),
-    commentaryVoices: voices.map((v) => ({ voice_id: v.voice_id, outlet: v.outlet, stance: v.stance, kind: v.kind })),
+    commentaryVoices: voices.map((v) => ({ voice_id: v.voice_id, outlet: v.outlet, outlet_id: v.outletId || null, stance: v.stance, kind: v.kind, lang: v.lang || 'en' })),
     cartoon: cartoon ? { scene_id: cartoon.sceneId, cast: cartoon.cast.map((c) => ({ npc_id: c.npcId, name: c.npcId === p.id ? p.name : world.npcs[c.npcId]?.name || '', label: c.label })), props: cartoon.props, topic: cartoon.topic, caption: cartoonCaption(state, world, cartoon) } : null,
-    outlets: outletsForWeek(state, world),
+    // each outlet's planned lead (facts review: send the live GM the same plan the desk uses)
+    outlets: (wp?.outlets || outletsForWeek(state, world)).map((o) => { const pl = wp?.plan?.[o.outlet_id]; return pl ? { outlet_id: o.outlet_id, kind: o.kind, lead_topic: pl.topic, lead_story: pl.title || null, headline_hint: pl.headline } : { outlet_id: o.outlet_id, kind: o.kind }; }),
     playerStory: ps ? { picked_up: true, outlet_id: ps.outletId, headline_hint: truncWords(ps.headline, 12), quotable: ps.quote } : { picked_up: false, outlet_id: null, headline_hint: null, quotable: null },
-    newNpcSlots: [], headlineBand: [5, 8], doorstepHint: truncWords(doorstep.text, 25),
+    newNpcSlots: [], headlineBand: [5, 8], doorstepHint: truncWords(doorstep.prose || doorstep.text, 25),
   };
 }
 const deskCache = new WeakMap();
@@ -335,25 +350,28 @@ export function canFastForward(state, world) {
  * Fast-forward up to `maxWeeks` recess weeks from the wrap of the current week: each with the Standing Plan, halved
  * variance and no AI call per week; one digest call after the batch. Returns {state, weeks, stopReason, wraps}.
  */
-export async function fastForward(state0, world, gm, { maxWeeks = 4, onProgress = null } = {}) {
+export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress = null } = {}) {
   let state = state0;
   const weeks = [];
   const wraps = [];
   let stopReason = null;
   let last = null;
+  const lapsedCards = [];
   for (let i = 0; i < maxWeeks; i++) {
     const w = state.week + 1;
     if (isSitting(world, w)) { stopReason = { kind: 'sitting', text: 'The House sits.' }; break; }
     const stops = stopConditions(state, world, w, last);
-    if (stops.length && i > 0) { stopReason = stops[0]; break; }
-    if (stops.length && i === 0) { stopReason = stops[0]; break; }
+    if (stops.length) { stopReason = stops[0]; break; }
+    // urgent cards lapse while the aide runs the recess; the wrap names them
+    const lapsed = state.hand.filter((h) => h.urgent);
+    if (lapsed.length) { state.hand = state.hand.filter((h) => !h.urgent); state.log.push({ week: state.week, type: 'cards_lapsed', n: lapsed.length }); lapsedCards.push(...lapsed.map((h) => h.title || h.cardId || h.id)); }
     beginWeek(state, world, { autoPlan: true });
     const r = await resolveWeek(state, world, gm, { halfVariance: true, noAI: true, onProgress });
     state = r.state;
     last = r.resolve;
     weeks.push(w); wraps.push(r.wrap);
     if (state.ending) break;
-    if (r.resolve.menaces.surfaced.length || r.resolve.menaces.crossings.length) { stopReason = { kind: 'scandal', text: 'Something surfaced.' }; break; }
+    if (r.resolve.menaces.surfaced.length || r.resolve.menaces.crossings.length) { stopReason = { kind: 'scandal', text: r.resolve.menaces.surfaced.length ? 'Something from your past has surfaced in the papers. Read the wrap.' : 'A rumour about you has crossed a line.' }; break; }
   }
   if (weeks.length && gm && !gm.noDigest) {
     const payload = buildPayload(state, world, 'world_turn', { ctx: { weeks, ledgerDigest: [], candidates: [], maxEvents: 0, anchorsDue: [], npcMoves: [], gossip: [], inboxSlots: [], commentaryVoices: [], cartoon: null, outlets: outletsForWeek(state, world), playerStory: { picked_up: false, outlet_id: null, headline_hint: null, quotable: null }, newNpcSlots: [], headlineBand: [5, 8], doorstepHint: '' } });
@@ -361,7 +379,7 @@ export async function fastForward(state0, world, gm, { maxWeeks = 4, onProgress 
     const v = res?.ok ? res.result : null;
     if (v) state.wraps[weeks[weeks.length - 1]].digest = v.week_summary;
   }
-  return { state, weeks, stopReason, wraps, wrap: wraps[wraps.length - 1] || null };
+  return { state, weeks, stopReason, wraps, wrap: wraps[wraps.length - 1] || null, lapsed: lapsedCards };
 }
 
 /** Score a judged document now (the judgement is shown at once; effects apply at Resolve, D13). */

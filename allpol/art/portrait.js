@@ -238,9 +238,10 @@ export function drawPortrait(L, opts) {
     for (const k of [-1, 1]) h.push(ln(`M${n(cxF + k * G.cw * 0.92)},${n(y(0.56))} Q${n(cxF + k * G.cw * 0.62)},${n(y(0.63))} ${n(cxF + k * G.cw * 0.48)},${n(y(0.75))}`, lo ? 2.4 : 2.2, k > 0 ? P.deep : P.shS, ` opacity="${n(0.25 + 0.5 * Math.max(G.aget, L.cheekbones - 0.3))}"`));
   }
   // blush and freckles
-  if (P.blush && (expr === 'smile' || expr === 'grin' || expr === 'shout' || L.cheeks > 0.6 || L.makeup)) {
-    const op = expr === 'shout' ? 0.5 : L.makeup ? 0.42 : 0.32;
-    for (const k of [-1, 1]) h.push(`<ellipse cx="${n(cxF + k * (G.ex + 6))}" cy="${n(eyeY + 17)}" rx="9.5" ry="5.5" fill="${P.blush}" opacity="${n(op)}"/>`);
+  // a touch of colour, not two pink discs (art review)
+  if (P.blush && (expr === 'grin' || expr === 'shout' || L.cheeks > 0.75 || L.makeup)) {
+    const op = expr === 'shout' ? 0.3 : L.makeup ? 0.26 : 0.16;
+    for (const k of [-1, 1]) h.push(`<ellipse cx="${n(cxF + k * (G.ex + 6))}" cy="${n(eyeY + 17)}" rx="8" ry="4.2" fill="${P.blush}" opacity="${n(op)}"/>`);
   }
   if (L.freckles && !lo) h.push([[-14, 14], [-10, 17], [-17, 18], [-7, 13], [12, 15], [9, 18], [16, 17], [6, 13], [-12, 20], [14, 20]].map(([dx, dy]) => `<circle cx="${n(cxF + dx)}" cy="${n(eyeY + dy)}" r="0.9" fill="${P.deep}" opacity=".4"/>`).join(''));
   // hair casts a shadow on the forehead
@@ -395,7 +396,7 @@ function mouth(L, G, P, lo, expr, id, FW, ln, fl) {
     const ww = expr === 'shout' ? mw * 0.78 : mw;
     const m = expr === 'shout'
       ? `M${n(mx - ww)},${n(my - 1)} Q${n(mx)},${n(my - 5)} ${n(mx + ww)},${n(my - 1)} Q${n(mx + ww * 0.9)},${n(my + mh * 1.3)} ${n(mx)},${n(my + mh * 1.4)} Q${n(mx - ww * 0.9)},${n(my + mh * 1.3)} ${n(mx - ww)},${n(my - 1)}Z`
-      : `M${n(mx - ww)},${n(my - 2)} Q${n(mx)},${n(my + 3)} ${n(mx + ww)},${n(my - 2)} Q${n(mx + ww * 0.6)},${n(my + mh * 1.3)} ${n(mx)},${n(my + mh * 1.25)} Q${n(mx - ww * 0.6)},${n(my + mh * 1.3)} ${n(mx - ww)},${n(my - 2)}Z`;
+      : `M${n(mx - ww)},${n(my - 2)} Q${n(mx)},${n(my - 3.5)} ${n(mx + ww)},${n(my - 2)} Q${n(mx + ww * 0.6)},${n(my + mh * 1.3)} ${n(mx)},${n(my + mh * 1.25)} Q${n(mx - ww * 0.6)},${n(my + mh * 1.3)} ${n(mx - ww)},${n(my - 2)}Z`;
     s.push(`<clipPath id="${id}m"><path d="${m}"/></clipPath><path d="${m}" fill="${P.ink ? '#2b2826' : '#5a1d24'}"/><g clip-path="url(#${id}m)"><rect x="${n(mx - ww)}" y="${n(my - 6)}" width="${n(ww * 2)}" height="${n(expr === 'shout' ? 7.5 : mh * 0.55 + 5)}" fill="#fbf5ea"/>${lo ? '' : `<path d="M${n(mx - ww * 0.45)},${n(my)} v5 M${n(mx + ww * 0.45)},${n(my)} v5 M${n(mx)},${n(my)} v6" stroke="#e1d6c4" stroke-width="1"/>`}<ellipse cx="${n(mx)}" cy="${n(my + mh * 1.3)}" rx="${n(ww * 0.55)}" ry="${n(mh * 0.45)}" fill="${P.ink ? '#77736d' : '#b8454f'}"/></g><path d="${m}" fill="none" stroke="${P.line}" stroke-width="${FW + 0.2}" stroke-linejoin="round"/>`);
     if (L.makeup) s.push(`<path d="M${n(mx - ww)},${n(my - 2)} Q${n(mx - ww * 0.4)},${n(my - 7)} ${n(mx)},${n(my - 4)} Q${n(mx + ww * 0.4)},${n(my - 7)} ${n(mx + ww)},${n(my - 2)} Q${n(mx)},${n(my + 2)} ${n(mx - ww)},${n(my - 2)}Z" fill="${lip}" stroke="${P.line}" stroke-width="1.2"/>`);
     for (const k of [-1, 1]) s.push(ln(`M${n(mx + k * (ww + 1))},${n(my - 6)} q${n(k * 4)},3 ${n(k * 1)},8`, 1.8, P.shS));
@@ -463,9 +464,11 @@ function sideburns(L, G, P, OW, fillOf) {
   const s = [];
   const cxE = 100 - G.fx * 0.35;
   for (const k of [-1, 1]) {
+    // a tapered lock that follows the cheek and thins to a point (art review: the old four-point slabs read as blocks)
     const x0 = cxE + k * (G.tw - 1);
-    const d = `M${n(x0)},${n(G.y(0.36))} L${n(x0 - k * 7)},${n(G.y(0.38))} L${n(x0 - k * 6)},${n(G.y(len))} L${n(x0 + k * 1)},${n(G.y(len + 0.02))}Z`;
-    s.push(`<path d="${d}" fill="${fillOf(k > 0 ? P.hairSh : P.hair)}" stroke="${P.line}" stroke-width="${OW * 0.75}" stroke-linejoin="round"/>`);
+    const w0 = L.sideburns === 2 ? 7 : 5.5;
+    const d = `M${n(x0)},${n(G.y(0.35))} Q${n(x0 - k * (w0 + 1))},${n(G.y(0.4))} ${n(x0 - k * w0)},${n(G.y((0.36 + len) / 2))} Q${n(x0 - k * (w0 - 1.5))},${n(G.y(len - 0.03))} ${n(x0 - k * 2)},${n(G.y(len))} Q${n(x0 + k * 0.5)},${n(G.y(len - 0.06))} ${n(x0 + k * 0.6)},${n(G.y((0.36 + len) / 2))} Z`;
+    s.push(`<path d="${d}" fill="${fillOf(k > 0 ? P.hairSh : P.hair)}" stroke="${P.line}" stroke-width="${OW * 0.5}" stroke-linejoin="round"/>`);
   }
   return s.join('');
 }

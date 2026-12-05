@@ -6,7 +6,7 @@ import { catalog, bpPreview, finalize, applyArchetype } from './creation.js';
 import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument } from './turn.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
-import { validatePlan, presetPlan, expected } from './activities.js';
+import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
 import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './writing.js';
 import { openThread as openT, prepareExchange, applyReply, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
@@ -80,7 +80,13 @@ export class Game {
     return { ok: v.ok, errors: v.errors || [], budget: this.state.player.hours.budget, fixed: this.state.player.hours.fixed, free: v.free, expected: plan.map((a) => ({ activityId: a.activityId, expected: safe(() => expected(this.state, this.world, a), []) })) };
   }
   /** Put the aide's suggestion for this week on the desk (owner rule 30: the player confirms every booked hour). */
-  useSuggestion() { this.requireOpen(); return this.setPlan(this.state.player.hours.suggested || []); }
+  useSuggestion() {
+    this.requireOpen();
+    const p = this.state.player;
+    p.acceptBlocks = [...new Set([...(p.acceptBlocks || []), ...(p.hours.suggestedBlocks || [])])].filter((id) => !(p.skipBlocks || []).includes(id));
+    p.hours.fixed = fixedBlocks(this.state, this.world);
+    return this.setPlan(p.hours.suggested || []);
+  }
   applyPreset(id) { this.requireOpen(); const plan = presetPlan(this.state, this.world, id); this.state.player.hours.lastPreset = id; return this.setPlan(plan); }
   setStanding(allocs, watch = null) {
     this.state.player.hours.standing = (allocs || []).map((a) => ({ activityId: a.activityId, hours: +a.hours }));
@@ -88,7 +94,19 @@ export class Game {
     this.changed();
     return { ok: true };
   }
-  skipBlock(id, skip = true) { const s = new Set(this.state.player.skipBlocks || []); if (skip) s.add(id); else s.delete(id); this.state.player.skipBlocks = [...s]; this.changed(); }
+  /** Accept (true) or decline (false) one of the week's invitations (owner rule 30). Travel comes with House duty. */
+  acceptBlock(id, yes = true) {
+    const p = this.state.player;
+    const a = new Set(p.acceptBlocks || []), d = new Set(p.skipBlocks || []);
+    if (yes) { a.add(id); d.delete(id); } else { a.delete(id); d.add(id); }
+    p.acceptBlocks = [...a]; p.skipBlocks = [...d];
+    p.hours.fixed = fixedBlocks(this.state, this.world);
+    // an accepted invitation can squeeze the plan: drop the last rows until it fits
+    while (p.hours.plan.length && !validatePlan(this.state, this.world, p.hours.plan).ok) p.hours.plan.pop();
+    this.changed();
+    return { ok: true, fixed: p.hours.fixed, free: validatePlan(this.state, this.world, p.hours.plan).free };
+  }
+  skipBlock(id, skip = true) { return this.acceptBlock(id, !skip); }
 
   // -------------------------------------------------------------------------------------------- write
   newDocument(kind, { target = null, issue = null, activityId = null } = {}) {
@@ -246,11 +264,11 @@ export class Game {
     return this.view('desk');
   }
   /** From a wrap, fast-forward a recess batch. @returns {Promise<{weeks, stopReason, wrap}>} */
-  async fastForward({ onProgress = null, maxWeeks = 4 } = {}) {
+  async fastForward({ onProgress = null, maxWeeks = 12 } = {}) {
     if (this.state.phase !== 'wrap') throw new Error('Fast-forward starts from a wrap.');
     const r = await ffBatch(this.state, this.world, this.gm, { maxWeeks, onProgress });
     this.state = r.state;
-    this.lastFF = { weeks: r.weeks, stopReason: r.stopReason };
+    this.lastFF = { weeks: r.weeks, stopReason: r.stopReason, lapsed: r.lapsed || [] };
     await this.autosave();
     this.changed();
     return { weeks: r.weeks, stopReason: r.stopReason, wrap: r.weeks.length ? wrapView(this.state, this.world, this.state.week) : null };

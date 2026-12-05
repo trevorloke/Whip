@@ -33,7 +33,9 @@ function around() {
   const r = rng('around', s.week);
   const O = C.officers();
   const ids = [...new Set([O.chiefGovernmentWhip, ...r.shuffle(C.mpsOf(s.player.party)).slice(0, 3), r.pick(C.mpsOf('LIB')), r.pick(C.reporters())])].filter(Boolean);
-  return K.whoCard(ids.map((id) => who(id)).filter(Boolean), "Who's around");
+  const people = ids.map((id) => who(id)).filter(Boolean);
+  const total = new Set([...C.mpsOf(s.player.party), ...C.mpsOf('LIB'), ...C.mpsOf('NDP'), ...C.reporters()]).size;
+  return K.whoCard(people, "Who's around", { n: Math.max(0, total - people.length - 1), href: '#rolodex' });
 }
 function activity() {
   const s = st();

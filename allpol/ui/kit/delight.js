@@ -16,7 +16,12 @@ export function sunburst(word, o = {}) {
   el.innerHTML = `${burstSvg(o.tone === 'red' ? ['#cf2a2f', '#f2a43a'] : o.tone === 'green' ? ['#2f8a4c', '#e9b23a'] : o.tone === 'blue' ? ['#2b5fb4', '#f3c64b'] : ['#f3c64b', '#f2a43a'])}<div class="ui-burst-word"><b>${esc(word)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ''}</div>`;
   d.body.appendChild(el);
   const ms = reduced() ? 900 : o.ms || 1900;
-  setTimeout(() => { el.classList.add('is-out'); setTimeout(() => el.remove(), 450); }, ms);
+  let gone = false;
+  const out = () => { if (gone) return; gone = true; el.classList.add('is-out'); d.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 450); };
+  const onKey = (e) => { if (e.key === 'Escape') out(); };
+  el.addEventListener('click', out);
+  d.addEventListener('keydown', onKey);
+  setTimeout(out, ms);
   return el;
 }
 /** A little pop of words and confetti from an element (Hear, hear!). */

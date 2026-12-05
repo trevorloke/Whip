@@ -4,6 +4,8 @@
 // Real people speak only in their public register on policy (DESIGN §12.4): party lines, procedure, courtesies.
 // Words attributed to real people are invented and are never presented as quotations (the footer says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
+import { issueLabel, lowerLead } from '../bridge.js';
+export { issueLabel, lowerLead };
 
 export const PARTY_WORD = { PC: 'Tory', LIB: 'Grit', NDP: 'Dipper', SC: 'Créditiste' };
 
@@ -66,12 +68,12 @@ export function qpExchanges(week, n = 3) {
     const asker = askers[i % askers.length];
     const ap = W().npcs[asker]?.party || 'LIB';
     const answerer = i === 0 ? L.PC : ministerOnIssue(issue);
-    const qLine = partyLine(issue, ap) || `What does the government intend to do about ${issue.title.toLowerCase()}?`;
+    const qLine = partyLine(issue, ap) || `What does the government intend to do about ${issueLabel(issue)}?`;
     const aLine = partyLine(issue, 'PC') || 'The government is studying the matter carefully.';
     return {
       issue, asker, answerer,
       q: `Mr. Speaker, my question is for the ${i === 0 ? 'Prime Minister' : 'minister'}. ${firstSentence(qLine)} ${r.pick(['Will the government come clean with this House?', 'When will the government act?', 'Why should Canadians believe a word of it?', 'Is that the policy, or is it not?'])}`,
-      a: `Mr. Speaker, ${r.pick(['the hon. member knows perfectly well that', 'I would remind the hon. member that', 'as I told the House yesterday,', 'the answer is simple:'])} ${aLine.charAt(0).toLowerCase()}${aLine.slice(1)}`,
+      a: `Mr. Speaker, ${r.pick(['the hon. member knows perfectly well that', 'I would remind the hon. member that', 'as I told the House yesterday,', 'the answer is simple:'])} ${lowerLead(aLine)}`,
       interjections: r.pick([['Some hon. Members: Hear, hear!'], ['Some hon. Members: Oh, oh!'], ['An hon. Member: Answer!', 'Some hon. Members: Order!'], []]),
     };
   });
@@ -107,7 +109,7 @@ const GRUMBLES = [
 export function caucusLine(mpId, week, i = 0) {
   const r = rng('caucus', mpId, week, i);
   const issue = r.pick(liveIssues(week));
-  return fill(r.pick(GRUMBLES), { issue: issue?.title?.toLowerCase() || 'the budget', line: firstSentence(partyLine(issue, 'PC') || '') });
+  return fill(r.pick(GRUMBLES), { issue: issue ? issueLabel(issue) : 'the budget', line: firstSentence(partyLine(issue, 'PC') || '') });
 }
 
 // ------------------------------------------------------------------------------------------------ grassroots and interest groups
@@ -122,7 +124,7 @@ const MEMBER_POSTS = [
 export function memberPost(id, week, i = 0) {
   const r = rng('member', id, week, i);
   const issue = r.pick(liveIssues(week));
-  return fill(r.pick(MEMBER_POSTS), { issue: issue?.title?.toLowerCase() || 'prices', town: r.pick(['Brandon', 'Kamloops', 'Truro', 'Belleville', 'Red Deer', 'Moncton', 'Owen Sound', 'Lethbridge', 'Sherbrooke', 'Nanaimo']) });
+  return fill(r.pick(MEMBER_POSTS), { issue: issue ? issueLabel(issue) : 'prices', town: r.pick(['Brandon', 'Kamloops', 'Truro', 'Belleville', 'Red Deer', 'Moncton', 'Owen Sound', 'Lethbridge', 'Sherbrooke', 'Nanaimo']) });
 }
 export const LOBBIES = [
   { id: 'farm', name: 'The farm groups', icon: 'tractor', who: 'Prairie wheat pool delegate', issue: 'inflation_rates', text: 'Input costs are up again and interest on operating loans is murder. The Wheat Board and the rail rates are the only things that matter on our side of the Shield.' },
@@ -151,7 +153,7 @@ export function repliesFor(board, text, { week, band = null, seed = '' } = {}) {
   const r = rng('reply', board, week, seed, text.length);
   const s = st();
   const mood = band === 'triumph' || band === 'success' ? 'friendly' : band === 'flop' || band === 'backfire' ? 'hostile' : r.pick(['friendly', 'neutral', 'guarded']);
-  const topic = (liveIssues(week)[0]?.title || 'this').toLowerCase();
+  const topic = liveIssues(week)[0] ? issueLabel(liveIssues(week)[0]) : 'this';
   const pcs = mpsOf(s.player.party), libs = mpsOf('LIB'), ndps = mpsOf('NDP');
   const out = [];
   const add = (id, archetype, m, intent) => out.push({ author: id, text: canned(archetype, { mood: m, intent, r, vars: { topic } }), mood: m });
