@@ -1,0 +1,76 @@
+{
+ "conf": "fictional",
+ "tvLeadIns": [
+  "Good evening. Tonight on The Nightly:",
+  "Good evening. Our top story:",
+  "From Parliament Hill tonight:"
+ ],
+ "tvSignOffs": [
+  "That is The Nightly. Good night.",
+  "And that is the way it is on the Hill tonight."
+ ],
+ "radioPatter": [
+  "You're on Open Line. Go ahead, caller.",
+  "Lines are full tonight, folks. Next caller.",
+  "We'll take one more before the farm report."
+ ],
+ "callers": [
+  "Caller from {town}: I don't care who's in Ottawa, my gas bill is too high.",
+  "Caller from {town}: Our MP was at the Legion Saturday. That's more than the last fella did.",
+  "Caller from {town}: Interest rates are killing the young families on my street.",
+  "Caller from {town}: Somebody tell Ottawa the wharf is falling into the harbour."
+ ],
+ "tickerFillers": [
+  "DOLLAR CLOSES AT {cad} U.S. CENTS",
+  "PRIME RATE {prime} PER CENT",
+  "GALLERY: CAUCUS MEETS WEDNESDAY",
+  "WEATHER: COOLER WITH FLURRIES IN THE NORTH"
+ ],
+ "kickers": [
+  "LATE CITY",
+  "FINAL",
+  "EXTRA",
+  "HOME EDITION"
+ ],
+ "doorstep": [
+  "At the Legion they say you're working.",
+  "The coffee shop crowd didn't mention you this week.",
+  "Your name came up at the hockey rink. Mostly kindly.",
+  "The fall fair crowd thinks you're working.",
+  "A lady at the post office says she wrote you twice."
+ ],
+ "slips": {
+  "whip_warning": "The whip wants a word. Your numbers are slipping.",
+  "association_cool": "Your riding president called. Cooler than usual.",
+  "donors_quiet": "Two regular donors have stopped returning calls.",
+  "promise_due": "Reminder: you promised {npc} — due this week.",
+  "favour_due": "{npc} is calling in the favour you owe.",
+  "objectives": "New quarter: {patron} has set objectives.",
+  "caucus_revolt": "Murmurs in caucus about you. Watch your back Wednesday."
+ },
+ "hansard": {
+  "interjection": "Some hon. Members: Oh, oh!",
+  "hear": "Some hon. Members: Hear, hear!",
+  "order": "Mr. Speaker: Order, please.",
+  "translation": "[Translation]",
+  "so43Refused": "Mr. Speaker: Is there unanimous consent? Some hon. Members: No."
+ },
+ "frontPageFallbacks": [
+  "House returns to a minority knife edge",
+  "Tories count heads as budget nears",
+  "Interest rates climb again",
+  "Ottawa waits on the Créditistes"
+ ],
+ "gossipFallbacks": [
+  "Which Tory backbencher was seen leaving the Château bar at two in the morning, humming the Maple Leaf Forever?",
+  "A Grit front-bencher is telling friends the party will be back \"by spring\".",
+  "Créditiste whispers: Roy wants something in writing."
+ ],
+ "worldDesk": [
+  "Elsewhere this week: the dollar wobbled, the price of oil went up again, and Ottawa argued about both."
+ ],
+ "threadSummary": "{channel} with {npc} on {topic}: {n} exchanges. {outcome}",
+ "weeklySummary": "Week {week}: {lead}",
+ "disclaimer": "AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you.",
+ "privacy": "The game stores your saves on this device. When the game master is online, your documents are sent to the server to be judged and are not kept."
+}

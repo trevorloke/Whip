@@ -1,0 +1,64 @@
+[
+ {
+  "id": "embassy",
+  "label": "The Jerusalem embassy",
+  "conf": "firm",
+  "weightByRegion": {
+   "Ontario": 1,
+   "Quebec": 0.6
+  }
+ },
+ {
+  "id": "boat_people",
+  "label": "Boat-people sponsorship",
+  "conf": "firm",
+  "weightByRegion": {}
+ },
+ {
+  "id": "petro_can",
+  "label": "Petro-Canada privatization",
+  "conf": "firm",
+  "weightByRegion": {
+   "Prairies": 1.2,
+   "Ontario": 1
+  }
+ },
+ {
+  "id": "mortgage_deductibility",
+  "label": "Mortgage-interest deductibility",
+  "conf": "firm",
+  "weightByRegion": {
+   "Ontario": 1.2
+  }
+ },
+ {
+  "id": "oil_pricing",
+  "label": "Oil pricing with Alberta",
+  "conf": "firm",
+  "weightByRegion": {
+   "Prairies": 1.5,
+   "Atlantic": 1,
+   "Quebec": 1
+  }
+ },
+ {
+  "id": "interest_rates",
+  "label": "Interest rates",
+  "conf": "firm",
+  "weightByRegion": {}
+ },
+ {
+  "id": "referendum",
+  "label": "The Quebec referendum white paper",
+  "conf": "firm",
+  "weightByRegion": {
+   "Quebec": 2
+  }
+ },
+ {
+  "id": "budget",
+  "label": "The budget",
+  "conf": "firm",
+  "weightByRegion": {}
+ }
+]

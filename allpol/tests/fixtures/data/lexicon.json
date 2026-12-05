@@ -1,0 +1,106 @@
+{
+ "conf": "design",
+ "anachronisms": [
+  {
+   "term": "email",
+   "suggest": "telex or letter"
+  },
+  {
+   "term": "e-mail",
+   "suggest": "telex or letter"
+  },
+  {
+   "term": "internet",
+   "suggest": "the wire"
+  },
+  {
+   "term": "cell phone",
+   "suggest": "phone"
+  },
+  {
+   "term": "cellphone",
+   "suggest": "phone"
+  },
+  {
+   "term": "website",
+   "suggest": "pamphlet"
+  },
+  {
+   "term": "the Charter",
+   "until": "1982-04-17",
+   "suggest": "a charter of rights"
+  },
+  {
+   "term": "GST",
+   "until": "1991-01-01",
+   "suggest": "the manufacturers' sales tax"
+  },
+  {
+   "term": "NAFTA",
+   "until": "1994-01-01",
+   "suggest": "the Auto Pact"
+  },
+  {
+   "term": "Nunavut",
+   "until": "1999-04-01",
+   "suggest": "the Northwest Territories"
+  },
+  {
+   "term": "social media",
+   "suggest": "the papers"
+  },
+  {
+   "term": "tweet",
+   "suggest": "press release"
+  },
+  {
+   "term": "PMO staffer texted",
+   "suggest": "PMO staffer phoned"
+  },
+  {
+   "term": "Reform Party",
+   "until": "1987-11-01",
+   "suggest": "Western Canada Concept"
+  },
+  {
+   "term": "Bloc Québécois",
+   "until": "1991-06-15",
+   "suggest": "the Créditistes"
+  }
+ ],
+ "periodWords": [
+  "telex",
+  "Gallup",
+  "pink slip",
+  "Dominion Day",
+  "gallon",
+  "Grits",
+  "Tories",
+  "Dippers",
+  "Créditistes"
+ ],
+ "misconductTerms": [
+  "affair",
+  "bribe",
+  "kickback",
+  "drunk",
+  "arrested",
+  "fraud",
+  "embezzle",
+  "mistress",
+  "cocaine",
+  "charged",
+  "crooked",
+  "adultery",
+  "illness",
+  "cancer"
+ ],
+ "partyLines": {
+  "PC": {
+   "energy": "A made-in-Canada price moving toward the world price; Petro-Canada to be returned to private hands.",
+   "budget": "Short-term pain for long-term gain: the deficit must come down.",
+   "embassy": "The government is reviewing the embassy question through Mr. Stanfield.",
+   "boat_people": "Canada will welcome its share of the refugees from Indochina, with private sponsors leading the way."
+  }
+ }
+}

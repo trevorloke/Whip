@@ -1,0 +1,1519 @@
+{
+ "meta": {
+  "note": "Authored fictional people (ARCH §4.2). Real-name safety: every name is checked against npcs-mps.json and npcs-core.json by tests/content. lookHints use ART LOOK v1 words; ART fills the rest from the id seed.",
+  "deputyWhipIds": {
+   "fic_ontario_deputy_whip": "Harold Pettigrew",
+   "fic_atlantic_deputy_whip": "Wendell MacIsaac",
+   "fic_prairies_deputy_whip": "Gerald Toews",
+   "fic_bc_deputy_whip": "Marjorie Lindqvist",
+   "fic_quebec_deputy_whip": "Réjean Labrecque"
+  },
+  "conf": "est"
+ },
+ "people": [
+  {
+   "id": "fic_murray_fennimore",
+   "name": "Murray Fennimore",
+   "nickname": "Mack",
+   "real": false,
+   "gender": "m",
+   "born": 1924,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-ledger",
+   "beat": "national politics; the dean of the Gallery; column",
+   "byline": "By MURRAY FENNIMORE, Ledger Ottawa Bureau",
+   "stance": "establishment, sceptical of Clark",
+   "wants": "cabinet leaks; to be first",
+   "traits": [
+    "Gossip",
+    "Grudge-holder",
+    "Proud"
+   ],
+   "voice": {
+    "register": "Weary, epigrammatic, establishment; has seen six prime ministers and been impressed by two",
+    "tics": [
+     "\"In my experience...\"",
+     "a comparison with Pearson"
+    ],
+    "sample": "In my experience, a backbencher who returns calls is either ambitious or in trouble. Which are you?"
+   },
+   "lookHints": {
+    "hair": "combover",
+    "glasses": "horn_rim",
+    "facial": "none",
+    "outfit": "three_piece",
+    "prop": "pipe"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_claudette_vachon",
+   "name": "Claudette Vachon",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1938,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-reveil",
+   "beat": "the referendum, the constitution",
+   "byline": "par CLAUDETTE VACHON, correspondante parlementaire",
+   "stance": "nationalist-curious intellectual",
+   "wants": "any federalist who says something honest about Quebec",
+   "traits": [
+    "Bilingual champion",
+    "Policy wonk",
+    "Proud"
+   ],
+   "voice": {
+    "register": "Cool, exact, bilingual; hard to flatter; asks the second question",
+    "tics": [
+     "« Précisément... »",
+     "repeats your answer back in French"
+    ],
+    "sample": "Précisément: you say Quebec is a partner. A partner with a veto, or a partner with an opinion?"
+   },
+   "lookHints": {
+    "hair": "bob",
+    "glasses": "big_square",
+    "facial": "none",
+    "outfit": "blouse",
+    "earrings": true
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_gilles_thibodeau",
+   "name": "Gilles Thibodeau",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1943,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-tapageur",
+   "beat": "scandal, ministers' limousines, \"les gros chars\"",
+   "byline": "GILLES THIBODEAU, Le Tapageur",
+   "stance": "populist muckraker",
+   "wants": "a face, a quote, a fight",
+   "traits": [
+    "Gossip",
+    "Showboat"
+   ],
+   "voice": {
+    "register": "Rapid, cheeky, populist French; loves a picture",
+    "tics": [
+     "« Pis? »",
+     "asks about cars and expenses"
+    ],
+    "sample": "Pis? Le ministre prend la limousine pour aller à la messe? Give me one sentence I can put under a photo."
+   },
+   "lookHints": {
+    "hair": "shag",
+    "glasses": "aviator",
+    "facial": "moustache",
+    "outfit": "safari"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_ray_dubchak",
+   "name": "Ray Dubchak",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1935,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-northam",
+   "beat": "Western alienation, oil and wheat",
+   "byline": "By RAY DUBCHAK, Northam News Service",
+   "stance": "populist, fair",
+   "wants": "proof that Ottawa ignores the West",
+   "traits": [
+    "Western alienated",
+    "Honest broker"
+   ],
+   "voice": {
+    "register": "Flat Prairie drawl, fair-minded, unimpressed by Ontario",
+    "tics": [
+     "\"Out where I come from...\""
+    ],
+    "sample": "Out where I come from, folks figure the National Energy whatever is something Ottawa does to them. Tell me why they're wrong."
+   },
+   "lookHints": {
+    "hair": "brush_cut",
+    "glasses": "wire",
+    "facial": "none",
+    "outfit": "plaid_shirt"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_bev_tolliver",
+   "name": "Bev Tolliver",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1946,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-nightly",
+   "beat": "Question Period clips, scrums (DBC television)",
+   "byline": "Bev Tolliver, DBC News, Parliament Hill",
+   "stance": "camera-first",
+   "wants": "twenty seconds of drama before ten o'clock",
+   "traits": [
+    "Showboat",
+    "Ambitious"
+   ],
+   "voice": {
+    "register": "Brisk television voice; questions built for a clip",
+    "tics": [
+     "\"In one sentence...\"",
+     "\"Are you breaking with your leader?\""
+    ],
+    "sample": "In one sentence, for the folks at home: are you voting with your government on the budget, yes or no?"
+   },
+   "lookHints": {
+    "hair": "feathered",
+    "glasses": "none",
+    "facial": "none",
+    "outfit": "blouse",
+    "pearls": true
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_hal_pruett",
+   "name": "Hal Pruett",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1932,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-tctv",
+   "beat": "political panel host (Trans-Continental Television)",
+   "byline": "Hal Pruett, TCTV \"Pruett at Ten\"",
+   "stance": "conflict on air",
+   "wants": "a fight on his panel",
+   "traits": [
+    "Showboat",
+    "Gambler"
+   ],
+   "voice": {
+    "register": "Booming showman host; leading questions",
+    "tics": [
+     "\"Let's be honest here...\""
+    ],
+    "sample": "Let's be honest here — your own people are saying the budget is a dog. Bark for us."
+   },
+   "lookHints": {
+    "hair": "pompadour",
+    "glasses": "none",
+    "facial": "none",
+    "outfit": "suit",
+    "tie": "wide",
+    "lapels": "wide"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_anne_marie_kostecki",
+   "name": "Anne-Marie Kostecki",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1947,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-courier",
+   "beat": "social policy, the boat people, women's issues",
+   "byline": "ANNE-MARIE KOSTECKI, Courier Staff",
+   "stance": "Liberal-leaning crusader at a populist tabloid",
+   "wants": "human stories",
+   "traits": [
+    "Honest broker",
+    "Ambitious"
+   ],
+   "voice": {
+    "register": "Warm but relentless; wants names and faces",
+    "tics": [
+     "\"Who is this family?\""
+    ],
+    "sample": "Who is this family, where are they sleeping tonight, and what did your government do for them this week?"
+   },
+   "lookHints": {
+    "hair": "long_straight",
+    "glasses": "big_square",
+    "facial": "none",
+    "outfit": "turtleneck"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_doug_inkster",
+   "name": "Doug Inkster",
+   "nickname": "Ink",
+   "real": false,
+   "gender": "m",
+   "born": 1940,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-cws",
+   "beat": "everything, fast (Canadian Wire Service)",
+   "byline": "OTTAWA (CWS) — By Doug Inkster",
+   "stance": "neutral, overworked",
+   "wants": "clean copy by 4 p.m.",
+   "traits": [
+    "Honest broker",
+    "Tired"
+   ],
+   "voice": {
+    "register": "Wire-service terse; who, what, when",
+    "tics": [
+     "\"Spell that?\"",
+     "\"Got a number for me?\""
+    ],
+    "sample": "Spell your riding for me? And is that eight thousand dollars or eighty? I file at four."
+   },
+   "lookHints": {
+    "hair": "receding",
+    "glasses": "wire",
+    "facial": "none",
+    "outfit": "cardigan"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_phil_garneau",
+   "name": "Phil Garneau",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1929,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-capjournal",
+   "beat": "public service, Hill gossip (The Capital Journal, Ottawa)",
+   "byline": "PHIL GARNEAU, The Capital Journal",
+   "stance": "insider; his paper is in trouble",
+   "wants": "mandarins' grievances",
+   "traits": [
+    "Gossip",
+    "Clubbable",
+    "Tired"
+   ],
+   "voice": {
+    "register": "Clubby Ottawa insider; knows every deputy minister's golf handicap",
+    "tics": [
+     "\"Between us...\""
+    ],
+    "sample": "Between us, the deputy at Transport thinks your minister signs things he hasn't read. Has he signed anything of yours?"
+   },
+   "lookHints": {
+    "hair": "side_part",
+    "glasses": "half_moon",
+    "facial": "moustache",
+    "outfit": "tweed",
+    "hairColor": "salt_pepper"
+   },
+   "storylineId": "storyline_capjournal_folds",
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_sandy_macrury",
+   "name": "Sandy MacRury",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1937,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-atlanticwire",
+   "beat": "fisheries, DREE, patronage (Atlantic Wire)",
+   "byline": "SANDY MacRURY, Atlantic Wire",
+   "stance": "folksy regionalist",
+   "wants": "Atlantic slights",
+   "traits": [
+    "Clubbable",
+    "Honest broker"
+   ],
+   "voice": {
+    "register": "Folksy Cape Breton storyteller",
+    "tics": [
+     "\"Now, down home...\""
+    ],
+    "sample": "Now, down home they'd say a wharf promised is a wharf half-built. Is yours half-built yet?"
+   },
+   "lookHints": {
+    "hair": "wavy_swept",
+    "glasses": "none",
+    "facial": "beard",
+    "outfit": "tweed"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_ted_wozniak",
+   "name": "Ted Wozniak",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1931,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-labourvoice",
+   "beat": "strikes and plant closures (union weekly)",
+   "byline": "TED WOZNIAK, Labour Voice",
+   "stance": "partisan left",
+   "wants": "NDP and labour voices",
+   "traits": [
+    "Proud"
+   ],
+   "voice": {
+    "register": "Union-hall bluntness",
+    "tics": [
+     "\"On the shop floor...\""
+    ],
+    "sample": "On the shop floor they want to know one thing: whose side are you on when the plant closes?"
+   },
+   "lookHints": {
+    "hair": "brush_cut",
+    "glasses": "none",
+    "facial": "moustache",
+    "outfit": "plaid_shirt"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_dorothy_ames",
+   "name": "Dorothy Ames",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1930,
+   "tier": "A",
+   "kind": "reporter",
+   "role": "gallery_reporter",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-monthly",
+   "beat": "long profiles (a monthly magazine)",
+   "byline": "by Dorothy Ames",
+   "stance": "literary",
+   "wants": "a colourful MP to profile",
+   "traits": [
+    "Policy wonk",
+    "Clubbable"
+   ],
+   "voice": {
+    "register": "Literary, patient, observant; asks about your childhood",
+    "tics": [
+     "\"Tell me about the house you grew up in.\""
+    ],
+    "sample": "Tell me about the house you grew up in. The politics I can get from Hansard."
+   },
+   "lookHints": {
+    "hair": "bouffant",
+    "glasses": "cat_eye",
+    "facial": "none",
+    "outfit": "twinset",
+    "pearls": true
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_gordon_rennick",
+   "name": "Gordon Rennick",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1928,
+   "tier": "A",
+   "kind": "media",
+   "role": "anchor",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-nightly",
+   "beat": "anchor of The Nightly (DBC)",
+   "byline": null,
+   "stance": "avuncular authority",
+   "wants": null,
+   "traits": [
+    "Honest broker",
+    "Proud"
+   ],
+   "voice": {
+    "register": "Grave, warm television baritone",
+    "tics": [
+     "\"Good evening.\"",
+     "\"And that is the way it was in Ottawa tonight.\""
+    ],
+    "sample": "Good evening. In Ottawa tonight, the government counted its friends, and found it needed six more."
+   },
+   "lookHints": {
+    "hair": "wavy_swept",
+    "glasses": "horn_rim",
+    "facial": "none",
+    "outfit": "suit",
+    "hairColor": "grey",
+    "tie": "narrow"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_kip_lafferty",
+   "name": "Kip Lafferty",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1941,
+   "tier": "A",
+   "kind": "media",
+   "role": "cartoonist",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-ledger",
+   "beat": "editorial cartoons, signed \"Kip\"",
+   "byline": null,
+   "stance": "sharp, affectionate",
+   "wants": null,
+   "traits": [
+    "Maverick"
+   ],
+   "voice": {
+    "register": "Speaks in captions",
+    "tics": [
+     "signs everything \"Kip\""
+    ],
+    "sample": "I don't draw what they said. I draw what everybody heard."
+   },
+   "lookHints": {
+    "hair": "curly",
+    "glasses": "wire",
+    "facial": "beard",
+    "outfit": "turtleneck"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_rusty_banfield",
+   "name": "Rusty Banfield",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1936,
+   "tier": "A",
+   "kind": "media",
+   "role": "columnist",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-courier",
+   "beat": "populist column, \"Rusty Says\"",
+   "byline": null,
+   "stance": "populist tabloid voice",
+   "wants": null,
+   "traits": [
+    "Showboat",
+    "Maverick"
+   ],
+   "voice": {
+    "register": "Barstool populist; short paragraphs, exclamation marks",
+    "tics": [
+     "\"Rusty says:\""
+    ],
+    "sample": "Rusty says: eighteen cents a gallon! Somebody in Ottawa has never filled up a pickup!"
+   },
+   "lookHints": {
+    "hair": "receding",
+    "glasses": "aviator",
+    "facial": "walrus",
+    "outfit": "safari"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_lise_bergeron_haddad",
+   "name": "Lise Bergeron-Haddad",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1944,
+   "tier": "A",
+   "kind": "media",
+   "role": "pollster",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": "O-fairweather",
+   "beat": "director, the Fairweather Survey of Canadian Opinion (fictional pollster)",
+   "byline": null,
+   "stance": "numbers only",
+   "wants": null,
+   "traits": [
+    "Honest broker",
+    "Policy wonk"
+   ],
+   "voice": {
+    "register": "Careful survey-speak; margins of error",
+    "tics": [
+     "\"plus or minus four points, nineteen times in twenty\""
+    ],
+    "sample": "The movement is within the margin, but it is all in one direction. That is the part I would worry about."
+   },
+   "lookHints": {
+    "hair": "perm",
+    "glasses": "big_square",
+    "facial": "none",
+    "outfit": "blouse"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_ontario_deputy_whip",
+   "name": "Harold Pettigrew",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1926,
+   "tier": "S",
+   "kind": "deputy_whip",
+   "role": "regional_deputy_whip",
+   "party": "PC",
+   "prov": "ON",
+   "region": "Ontario",
+   "outlet": null,
+   "beat": null,
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Loyalist",
+    "Machine pol",
+    "Cautious"
+   ],
+   "voice": {
+    "register": "Brisk small-town Ontario hardware merchant; pink slips and travel plans",
+    "tics": [
+     "\"No pairs Thursday.\"",
+     "\"Do NOT book the 6:15.\""
+    ],
+    "sample": "Do NOT book the 6:15. I don't care whose fall fair it is. Thursday you are in your seat."
+   },
+   "lookHints": {
+    "hair": "side_part",
+    "glasses": "horn_rim",
+    "facial": "none",
+    "outfit": "suit",
+    "hairColor": "grey",
+    "tie": "narrow"
+   },
+   "storylineId": "storyline_deputy_whip_ontario",
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_atlantic_deputy_whip",
+   "name": "Wendell MacIsaac",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1930,
+   "tier": "A",
+   "kind": "deputy_whip",
+   "role": "regional_deputy_whip",
+   "party": "PC",
+   "prov": "NS",
+   "region": "Atlantic",
+   "outlet": null,
+   "beat": null,
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Loyalist",
+    "Machine pol",
+    "Cautious"
+   ],
+   "voice": {
+    "register": "Genial Cape Breton fixer; favours counted in lobster suppers",
+    "tics": [
+     "\"Now b'y...\""
+    ],
+    "sample": "Now b'y, you be there for the vote and I'll see the minister hears about your wharf."
+   },
+   "lookHints": {
+    "hair": "wavy_swept",
+    "glasses": "none",
+    "facial": "none",
+    "outfit": "tweed"
+   },
+   "storylineId": "storyline_deputy_whip_atlantic",
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_prairies_deputy_whip",
+   "name": "Gerald Toews",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1933,
+   "tier": "A",
+   "kind": "deputy_whip",
+   "role": "regional_deputy_whip",
+   "party": "PC",
+   "prov": "MB",
+   "region": "Prairies",
+   "outlet": null,
+   "beat": null,
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Loyalist",
+    "Machine pol",
+    "Cautious"
+   ],
+   "voice": {
+    "register": "Dry Mennonite-country Manitoban; few words",
+    "tics": [
+     "\"That's fine.\""
+    ],
+    "sample": "That's fine. Be in the House Thursday. That's all I need from you this week."
+   },
+   "lookHints": {
+    "hair": "brush_cut",
+    "glasses": "wire",
+    "facial": "none",
+    "outfit": "suit"
+   },
+   "storylineId": "storyline_deputy_whip_prairies",
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_bc_deputy_whip",
+   "name": "Marjorie Lindqvist",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1931,
+   "tier": "A",
+   "kind": "deputy_whip",
+   "role": "regional_deputy_whip",
+   "party": "PC",
+   "prov": "BC",
+   "region": "BC",
+   "outlet": null,
+   "beat": null,
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Loyalist",
+    "Machine pol",
+    "Cautious"
+   ],
+   "voice": {
+    "register": "Brisk Okanagan schoolteacher-turned-whip; lists and deadlines",
+    "tics": [
+     "\"Item one.\""
+    ],
+    "sample": "Item one: Thursday. Item two: Thursday. Item three: I'll let you guess."
+   },
+   "lookHints": {
+    "hair": "bouffant",
+    "glasses": "cat_eye",
+    "facial": "none",
+    "outfit": "twinset",
+    "pearls": true
+   },
+   "storylineId": "storyline_deputy_whip_bc",
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_quebec_deputy_whip",
+   "name": "Réjean Labrecque",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1935,
+   "tier": "A",
+   "kind": "deputy_whip",
+   "role": "regional_deputy_whip",
+   "party": "PC",
+   "prov": "QC",
+   "region": "Quebec",
+   "outlet": null,
+   "beat": null,
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Loyalist",
+    "Machine pol",
+    "Cautious"
+   ],
+   "voice": {
+    "register": "Patient Quebec organizer for a two-seat caucus",
+    "tics": [
+     "« Bon. »"
+    ],
+    "sample": "Bon. Deux sièges au Québec, alors chaque vote compte double. Jeudi, vous êtes là."
+   },
+   "lookHints": {
+    "hair": "combover",
+    "glasses": "aviator",
+    "facial": "moustache",
+    "outfit": "suit"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_nora_whitcombe",
+   "name": "Nora Whitcombe",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1945,
+   "tier": "S",
+   "kind": "staff",
+   "role": "pmo_confidant",
+   "party": "PC",
+   "prov": null,
+   "region": null,
+   "outlet": null,
+   "beat": "PMO, legislative liaison: the \"confidant\" who reveals Leader Ledger bands",
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Honest broker",
+    "Ambitious"
+   ],
+   "voice": {
+    "register": "Fast, discreet, PMO shorthand",
+    "tics": [
+     "\"The Boss noticed.\"",
+     "\"Off the record, and I mean off.\""
+    ],
+    "sample": "Off the record, and I mean off: the Boss noticed your caucus speech. That's good and bad."
+   },
+   "lookHints": {
+    "hair": "feathered",
+    "glasses": "big_square",
+    "facial": "none",
+    "outfit": "blouse"
+   },
+   "storylineId": "storyline_pmo_confidant",
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_bryce_halloran",
+   "name": "Bryce Halloran",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1934,
+   "tier": "A",
+   "kind": "lobbyist",
+   "role": "lobbyist",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": null,
+   "beat": "Calgary oil-patch lobbyist (Western Petroleum Producers Council, fictional)",
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Clubbable",
+    "Fixer"
+   ],
+   "voice": {
+    "register": "Smooth Calgary lobbyist; lunch at the Rideau Club",
+    "tics": [
+     "\"Over lunch, maybe.\""
+    ],
+    "sample": "Nothing on paper. Over lunch, maybe. The industry simply wants to be heard before the budget, not after."
+   },
+   "lookHints": {
+    "hair": "pompadour",
+    "glasses": "aviator",
+    "facial": "none",
+    "outfit": "three_piece",
+    "tie": "wide"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_evelyn_stroud",
+   "name": "Evelyn Stroud",
+   "nickname": null,
+   "real": false,
+   "gender": "f",
+   "born": 1939,
+   "tier": "A",
+   "kind": "lobbyist",
+   "role": "lobbyist",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": null,
+   "beat": "Bay Street trust-company lobbyist (fictional)",
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Fixer",
+    "Cautious"
+   ],
+   "voice": {
+    "register": "Precise Bay Street counsel",
+    "tics": [
+     "\"Our members would view that favourably.\""
+    ],
+    "sample": "Our members would view mortgage deductibility very favourably. They would view a delay less so."
+   },
+   "lookHints": {
+    "hair": "bob",
+    "glasses": "half_moon",
+    "facial": "none",
+    "outfit": "dress",
+    "brooch": true
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  },
+  {
+   "id": "fic_leo_fitzpatrick",
+   "name": "Leo Fitzpatrick",
+   "nickname": null,
+   "real": false,
+   "gender": "m",
+   "born": 1929,
+   "tier": "A",
+   "kind": "lobbyist",
+   "role": "lobbyist",
+   "party": null,
+   "prov": null,
+   "region": null,
+   "outlet": null,
+   "beat": "Atlantic fish-processing association (fictional)",
+   "byline": null,
+   "stance": null,
+   "wants": null,
+   "traits": [
+    "Clubbable",
+    "Machine pol"
+   ],
+   "voice": {
+    "register": "Hearty Halifax fish-plant man",
+    "tics": [
+     "\"The plants need a season, not a speech.\""
+    ],
+    "sample": "The plants need a season, not a speech. Can you get me twenty minutes with McGrath?"
+   },
+   "lookHints": {
+    "hair": "receding",
+    "glasses": "none",
+    "facial": "none",
+    "outfit": "plaid_shirt"
+   },
+   "storylineId": null,
+   "secretsAllowed": true,
+   "secrets": [],
+   "hiddenRole": null,
+   "conf": "est",
+   "note": "fictional (D29); any resemblance to a real person is unintended"
+  }
+ ],
+ "ridingTemplates": [
+  {
+   "role": "association_president",
+   "archetype": "old_guard_president",
+   "count": 1,
+   "tier": "S",
+   "traitsPool": [
+    "Machine pol",
+    "Proud",
+    "Clubbable",
+    "Old Tory/Old Grit",
+    "Cautious"
+   ],
+   "voiceRegister": "Riding-association president: loyal to the party first and you second; speaks for \"the executive\"",
+   "storylineIds": [
+    "storyline_president_retiring"
+   ],
+   "hookPool": [
+    "ambition",
+    "grievance"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "receding",
+     "side_part",
+     "bouffant",
+     "perm"
+    ],
+    "outfit": [
+     "suit",
+     "cardigan",
+     "twinset"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "treasurer_agent",
+   "archetype": "careful_accountant",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Cautious",
+    "Honest broker",
+    "Policy wonk"
+   ],
+   "voiceRegister": "Treasurer and official agent: receipts, the Election Expenses Act, \"we'll need that in writing\"",
+   "storylineIds": [],
+   "hookPool": [
+    "eccentric"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "combover",
+     "bob"
+    ],
+    "glasses": [
+     "half_moon",
+     "wire"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "riding_executive",
+   "archetype": "executive_member",
+   "count": [
+    3,
+    5
+   ],
+   "tier": "A",
+   "traitsPool": [
+    "Ambitious",
+    "Gossip",
+    "Loyalist",
+    "Maverick",
+    "Clubbable"
+   ],
+   "voiceRegister": "Riding executive: an old-guard member, a young Turk or a community organizer",
+   "storylineIds": [],
+   "hookPool": [
+    "ambition",
+    "cause",
+    "grievance",
+    "eccentric"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "feathered",
+     "shag",
+     "perm",
+     "receding"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "legislative_assistant",
+   "archetype": "young_la",
+   "count": 1,
+   "tier": "S",
+   "traitsPool": [
+    "Ambitious",
+    "Policy wonk",
+    "Bilingual champion"
+   ],
+   "voiceRegister": "Legislative assistant on the Hill: 26, overworked, brilliant at briefs, about to be poached",
+   "storylineIds": [
+    "storyline_la_job_offer"
+   ],
+   "hookPool": [
+    "ambition"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "shag",
+     "feathered",
+     "long_straight",
+     "afro",
+     "curly"
+    ],
+    "glasses": [
+     "big_square",
+     "wire",
+     "none"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "secretary",
+   "archetype": "hill_secretary",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Honest broker",
+    "Gossip",
+    "Cautious"
+   ],
+   "voiceRegister": "Ottawa secretary: keeps the diary and the pink slips; knows every switchboard operator",
+   "storylineIds": [],
+   "hookPool": [
+    "eccentric"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "beehive",
+     "bouffant",
+     "perm"
+    ],
+    "glasses": [
+     "cat_eye",
+     "none"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "constituency_staff",
+   "archetype": "riding_caseworker",
+   "count": [
+    1,
+    2
+   ],
+   "tier": "A",
+   "traitsPool": [
+    "Clubbable",
+    "Honest broker",
+    "Gossip"
+   ],
+   "voiceRegister": "Constituency caseworker: \"people at the Legion are saying...\"",
+   "storylineIds": [],
+   "hookPool": [
+    "cause"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "perm",
+     "side_part",
+     "curly"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "notable_employer",
+   "archetype": "plant_manager",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Cautious",
+    "Proud"
+   ],
+   "voiceRegister": "Manager of the riding's biggest employer; jobs, freight rates and the dollar",
+   "storylineIds": [],
+   "hookPool": [
+    "grievance",
+    "ambition"
+   ],
+   "lookHintsPool": {
+    "outfit": [
+     "suit",
+     "three_piece"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "notable_union",
+   "archetype": "union_local_president",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Proud",
+    "Maverick"
+   ],
+   "voiceRegister": "Union local president: shop-floor bluntness, distrusts Tories but votes for good MPs",
+   "storylineIds": [],
+   "hookPool": [
+    "cause",
+    "grievance"
+   ],
+   "lookHintsPool": {
+    "outfit": [
+     "plaid_shirt",
+     "cardigan"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "notable_clergy",
+   "archetype": "parish_or_united_church",
+   "count": 1,
+   "tier": "B",
+   "traitsPool": [
+    "Honest broker",
+    "Clubbable"
+   ],
+   "voiceRegister": "Parish priest or United Church minister: sponsorship committees, church suppers",
+   "storylineIds": [],
+   "hookPool": [
+    "cause"
+   ],
+   "lookHintsPool": {
+    "outfit": [
+     "clerical"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "notable_reeve_or_mayor",
+   "archetype": "local_mayor",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Machine pol",
+    "Showboat",
+    "Proud"
+   ],
+   "voiceRegister": "Reeve or mayor: wants a ribbon to cut and a cheque to hold",
+   "storylineIds": [],
+   "hookPool": [
+    "ambition"
+   ],
+   "lookHintsPool": {
+    "outfit": [
+     "suit"
+    ],
+    "tie": [
+     "wide"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "notable_farm_or_fish",
+   "archetype": "association_head",
+   "count": 1,
+   "tier": "B",
+   "traitsPool": [
+    "Proud",
+    "Western alienated",
+    "Cautious"
+   ],
+   "voiceRegister": "Head of the farmers' or fishermen's association: prices, quotas, freight",
+   "storylineIds": [],
+   "hookPool": [
+    "grievance"
+   ],
+   "lookHintsPool": {
+    "outfit": [
+     "plaid_shirt"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "notable_community",
+   "archetype": "community_leader",
+   "count": 1,
+   "tier": "B",
+   "traitsPool": [
+    "Clubbable",
+    "Machine pol"
+   ],
+   "voiceRegister": "Ethnic-community leader (Italian, Portuguese, Ukrainian, Chinese, Dutch, Lebanese… by riding): the hall, the festival, the bloc of votes",
+   "storylineIds": [],
+   "hookPool": [
+    "cause",
+    "ambition"
+   ],
+   "lookHintsPool": {},
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "local_rival",
+   "archetype": "nomination_rival",
+   "count": 1,
+   "tier": "S",
+   "traitsPool": [
+    "Ambitious",
+    "Machine pol",
+    "Plotter",
+    "Clubbable"
+   ],
+   "voiceRegister": "An alderman, defeated provincial candidate or union official who wants your nomination; dormant until you stumble",
+   "storylineIds": [
+    "storyline_local_rival"
+   ],
+   "hookPool": [
+    "ambition"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "feathered",
+     "pompadour",
+     "bob"
+    ]
+   },
+   "secretsAllowed": true,
+   "idPattern": "gen_NNNN",
+   "conf": "est"
+  },
+  {
+   "role": "local_editor",
+   "archetype": "weekly_editor",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Proud",
+    "Honest broker",
+    "Gossip"
+   ],
+   "voiceRegister": "Editor of the riding weekly: prints your picture if you give him a reason",
+   "storylineIds": [],
+   "hookPool": [
+    "eccentric",
+    "cause"
+   ],
+   "lookHintsPool": {
+    "glasses": [
+     "half_moon",
+     "horn_rim"
+    ],
+    "prop": [
+     "pipe"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  },
+  {
+   "role": "phone_in_host",
+   "archetype": "open_line_host",
+   "count": 1,
+   "tier": "A",
+   "traitsPool": [
+    "Showboat",
+    "Maverick"
+   ],
+   "voiceRegister": "Host of the riding AM station's Open Line: folksy, provocative, loves a caller with a grievance",
+   "storylineIds": [],
+   "hookPool": [
+    "eccentric"
+   ],
+   "lookHintsPool": {
+    "hair": [
+     "pompadour",
+     "shag"
+    ],
+    "facial": [
+     "moustache"
+    ]
+   },
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false,
+   "conf": "est"
+  }
+ ]
+}

@@ -1,0 +1,242 @@
+[
+ {
+  "id": "ms_first_doc",
+  "title": "First Draft",
+  "text": "Your first piece of writing was judged.",
+  "icon": "typewriter",
+  "tier": "bronze",
+  "test": {
+   "id": "doc_judged"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_maiden_speech",
+  "title": "Maiden Speech",
+  "text": "You rose in the House for the first time.",
+  "icon": "mace",
+  "tier": "silver",
+  "test": {
+   "id": "maiden_speech"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_maiden_question",
+  "title": "First Question",
+  "text": "Your first question in Question Period.",
+  "icon": "microphone",
+  "tier": "bronze",
+  "test": {
+   "id": "maiden_question"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_first_ink",
+  "title": "First Ink",
+  "text": "A paper picked up your words.",
+  "icon": "newspaper",
+  "tier": "bronze",
+  "test": {
+   "id": "pickup"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_front_page",
+  "title": "Front Page",
+  "text": "Your story led a front page.",
+  "icon": "newspaper",
+  "tier": "silver",
+  "test": {
+   "id": "front_page"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_triumph",
+  "title": "Triumph",
+  "text": "A piece of writing rated a Triumph.",
+  "icon": "quill",
+  "tier": "gold",
+  "test": {
+   "id": "band_at_least",
+   "band": "triumph"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_success",
+  "title": "Well Said",
+  "text": "A piece of writing rated a Success.",
+  "icon": "quill",
+  "tier": "bronze",
+  "test": {
+   "id": "band_at_least",
+   "band": "success"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_clip",
+  "title": "Clip-Worthy",
+  "text": "Your exchange made the evening news.",
+  "icon": "camera",
+  "tier": "silver",
+  "test": {
+   "id": "clip_worthy"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_casework",
+  "title": "Casework Clear",
+  "text": "Fifty cases closed for constituents.",
+  "icon": "scroll",
+  "tier": "bronze",
+  "test": {
+   "id": "casework_cleared",
+   "n": 50
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_kept_word",
+  "title": "Kept My Word",
+  "text": "Three promises kept.",
+  "icon": "handshake",
+  "tier": "silver",
+  "test": {
+   "id": "promises_kept",
+   "n": 3
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_whisperer",
+  "title": "Back-Bench Whisperer",
+  "text": "Someone in Ottawa counts you an ally.",
+  "icon": "telephone",
+  "tier": "silver",
+  "test": {
+   "id": "regard_label",
+   "label": "Ally"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_scrum",
+  "title": "Survived the Scrum",
+  "text": "You faced the Gallery and lived.",
+  "icon": "microphone",
+  "tier": "bronze",
+  "test": {
+   "id": "scrum_survived"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_order",
+  "title": "Order!",
+  "text": "The Speaker had to call the House to order.",
+  "icon": "gavel",
+  "tier": "bronze",
+  "test": {
+   "id": "speaker_intervention"
+  },
+  "hidden": true
+ },
+ {
+  "id": "ms_iron_bottom",
+  "title": "Iron Bottom",
+  "text": "Present for every recorded division.",
+  "icon": "ballot_box",
+  "tier": "silver",
+  "test": {
+   "id": "votes_attended_all",
+   "n": 1
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_bilingual",
+  "title": "Bilingual Débutant",
+  "text": "A judged document in French.",
+  "icon": "maple_leaf",
+  "tier": "silver",
+  "test": {
+   "id": "french_doc"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_objectives",
+  "title": "Report Card",
+  "text": "A patron's objectives met in full.",
+  "icon": "key",
+  "tier": "silver",
+  "test": {
+   "id": "objective_set_done"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_post",
+  "title": "A Small Title",
+  "text": "Your first party role.",
+  "icon": "rosette",
+  "tier": "gold",
+  "test": {
+   "id": "post_won",
+   "tier": 0.5
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_throne",
+  "title": "The House Sits",
+  "text": "You were there for the Throne Speech.",
+  "icon": "mace",
+  "tier": "bronze",
+  "test": {
+   "id": "week_reached",
+   "n": 19
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_arc_done",
+  "title": "Delivered",
+  "text": "A project finished.",
+  "icon": "bridge",
+  "tier": "gold",
+  "test": {
+   "id": "arc_done"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_deal",
+  "title": "Dealmaker",
+  "text": "A deal struck across the table.",
+  "icon": "handshake",
+  "tier": "silver",
+  "test": {
+   "id": "deal_struck"
+  },
+  "hidden": false
+ },
+ {
+  "id": "ms_rolodex",
+  "title": "Full Rolodex",
+  "text": "Ten conversations opened.",
+  "icon": "telephone",
+  "tier": "bronze",
+  "test": {
+   "id": "thread_count",
+   "n": 10
+  },
+  "hidden": false
+ }
+]

@@ -1,0 +1,129 @@
+[
+ {
+  "id": "tightrope",
+  "title": "The tightrope",
+  "castSlots": 1,
+  "labelSlots": [
+   "rope"
+  ],
+  "propSlots": [
+   "pole"
+  ],
+  "topics": [
+   "confidence",
+   "budget",
+   "minority"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "seesaw",
+  "title": "The seesaw",
+  "castSlots": 2,
+  "labelSlots": [
+   "left",
+   "right"
+  ],
+  "propSlots": [
+   "fulcrum"
+  ],
+  "topics": [
+   "confidence",
+   "socred",
+   "balance"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "budget_axe",
+  "title": "The budget axe",
+  "castSlots": 1,
+  "labelSlots": [
+   "axe"
+  ],
+  "propSlots": [
+   "tree"
+  ],
+  "topics": [
+   "budget",
+   "economy"
+  ],
+  "satire": [
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "the_long_wait",
+  "title": "The long wait",
+  "castSlots": 1,
+  "labelSlots": [
+   "door"
+  ],
+  "propSlots": [
+   "bench"
+  ],
+  "topics": [
+   "backbench",
+   "promotion",
+   "quiet"
+  ],
+  "satire": [
+   "dry",
+   "sharp"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "hot_potato",
+  "title": "Hot potato",
+  "castSlots": 2,
+  "labelSlots": [
+   "potato"
+  ],
+  "propSlots": [],
+  "topics": [
+   "energy",
+   "embassy",
+   "scandal"
+  ],
+  "satire": [
+   "dry",
+   "sharp",
+   "savage"
+  ],
+  "realSafe": true
+ },
+ {
+  "id": "calendar_countdown",
+  "title": "Calendar countdown",
+  "castSlots": 1,
+  "labelSlots": [
+   "date"
+  ],
+  "propSlots": [
+   "calendar"
+  ],
+  "topics": [
+   "confidence",
+   "byelection",
+   "election"
+  ],
+  "satire": [
+   "dry",
+   "sharp"
+  ],
+  "realSafe": true
+ }
+]

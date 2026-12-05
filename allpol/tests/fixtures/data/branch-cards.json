@@ -1,0 +1,66 @@
+[
+ {
+  "id": "B1-clark-survives",
+  "trigger": "S-1979-12-13-vote not defeated",
+  "options": [
+   {
+    "id": "amended_budget",
+    "weightBy": "deal.score",
+    "summary": "Crosbie amends the excise; the budget passes with Créditiste votes.",
+    "effects": {
+     "gallup": [
+      {
+       "party": "PC",
+       "amount": 1.5,
+       "decayWeeks": 10,
+       "label": "survived the budget"
+      }
+     ]
+    }
+   },
+   {
+    "id": "socred_deal",
+    "weightBy": "deal.terms",
+    "summary": "A formal understanding with Fabien Roy keeps the government alive into 1980.",
+    "effects": {
+     "gallup": [
+      {
+       "party": "PC",
+       "amount": 1,
+       "decayWeeks": 10,
+       "label": "Roy deal"
+      }
+     ]
+    }
+   },
+   {
+    "id": "liberal_convention",
+    "weightBy": "trudeau_resigns",
+    "summary": "The Liberals call a leadership convention for March 1980.",
+    "effects": {
+     "gallup": [
+      {
+       "party": "LIB",
+       "amount": -1,
+       "decayWeeks": 12,
+       "label": "Liberal race"
+      }
+     ]
+    }
+   }
+  ],
+  "gmNotes": "The government survives December 1979. Divergence govt = 1, leaders.LIB +0.5."
+ },
+ {
+  "id": "B2-trudeau-stays",
+  "trigger": "S-1979-11-21-trudeau not fired",
+  "options": [
+   {
+    "id": "stays",
+    "summary": "Trudeau stays on as Liberal leader.",
+    "effects": {}
+   }
+  ],
+  "gmNotes": ""
+ }
+]

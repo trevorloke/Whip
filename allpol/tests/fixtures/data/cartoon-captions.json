@@ -1,0 +1,33 @@
+{
+ "conf": "fictional",
+ "tightrope": {
+  "dry": "\"Steady as she goes,\" says {cast0}.",
+  "sharp": "{cast0} discovers the net was sold to pay for {label}.",
+  "savage": "{cast0}, halfway across {label}, asks who cut the rope."
+ },
+ "seesaw": {
+  "dry": "{cast0} and {cast1}: a delicate balance.",
+  "sharp": "Six Créditistes, one plank.",
+  "savage": "Whoever sits last wins."
+ },
+ "budget_axe": {
+  "dry": "A trim, not a cut.",
+  "sharp": "\"It's short-term pain,\" says {cast0}, holding {label}.",
+  "savage": "{cast0} sharpens {label} on the taxpayer."
+ },
+ "the_long_wait": {
+  "dry": "The backbench, waiting.",
+  "sharp": "\"He said he'd see me after the shuffle.\"",
+  "savage": "Still waiting."
+ },
+ "hot_potato": {
+  "dry": "{cast0} passes {label} to {cast1}.",
+  "sharp": "Nobody wants {label}.",
+  "savage": "{label}: now with extra butter."
+ },
+ "calendar_countdown": {
+  "dry": "Days to {label}.",
+  "sharp": "{cast0} counts the days to {label}.",
+  "savage": "{cast0} counts heads instead."
+ }
+}

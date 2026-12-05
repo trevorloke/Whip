@@ -1,0 +1,341 @@
+[
+ {
+  "id": "card_immigration_case",
+  "kind": "constituency",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A family facing deportation asks for a ministerial permit.",
+  "choices": [
+   {
+    "id": "take",
+    "label": "Take it on (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 2,
+     "caseQueue": -1
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Pass it to the office",
+    "hours": 0,
+    "effects": {
+     "caseQueue": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_pension_cheque",
+  "kind": "constituency",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A widow's pension cheque has not come for three months.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Call the department (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "caseQueue": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_committee_opening",
+  "kind": "committee",
+  "weight": 1,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A seat opens on a special committee; the whip is taking names.",
+  "choices": [
+   {
+    "id": "ask",
+    "label": "Ask the whip (1 h)",
+    "hours": 1,
+    "effects": {
+     "whip": 1
+    },
+    "opens": {
+     "thread": "whip"
+    }
+   },
+   {
+    "id": "skip",
+    "label": "Not now",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "id": "card_reporter_tip",
+  "kind": "tip",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A Gallery reporter says a story about your region is coming and wants a comment.",
+  "choices": [
+   {
+    "id": "comment",
+    "label": "Give a comment (1 h)",
+    "hours": 1,
+    "effects": {
+     "press": 1
+    },
+    "opens": {
+     "thread": "reporter"
+    }
+   },
+   {
+    "id": "decline",
+    "label": "No comment",
+    "hours": 0,
+    "effects": {
+     "press": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_legion_dinner",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "10",
+    "11"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "The Legion branch invites you to speak at its Remembrance dinner.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go and speak (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2,
+     "groups": {
+      "veterans": 1
+     }
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Send regrets",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_fall_fair",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "08",
+    "09",
+    "10"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "The fall fair board wants you to judge the pie contest.",
+  "choices": [
+   {
+    "id": "judge",
+    "label": "Judge the pies (3 h)",
+    "hours": 3,
+    "effects": {
+     "local": 2
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Send regrets",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "id": "card_colleague_shift",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A caucus colleague asks you to cover his House duty Thursday night.",
+  "choices": [
+   {
+    "id": "cover",
+    "label": "Cover it (3 h)",
+    "hours": 3,
+    "effects": {
+     "whip": 1,
+     "caucus": 1,
+     "favourOwedToPlayer": 1
+    }
+   },
+   {
+    "id": "refuse",
+    "label": "Can't do it",
+    "hours": 0,
+    "effects": {
+     "caucus": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_project_idea",
+  "kind": "project",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "The town council wants federal money for its harbour. Pitch a project?",
+  "choices": [
+   {
+    "id": "pitch",
+    "label": "Start the bid",
+    "hours": 1,
+    "effects": {},
+    "opens": {
+     "arc": "A7"
+    }
+   },
+   {
+    "id": "later",
+    "label": "Later",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "id": "card_school_visit",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A grade-eight civics class wants the MP to visit.",
+  "choices": [
+   {
+    "id": "visit",
+    "label": "Visit (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_union_meeting",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "The union local asks you to hear its members on plant safety.",
+  "choices": [
+   {
+    "id": "attend",
+    "label": "Attend (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "labour": 1
+     }
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Decline",
+    "hours": 0,
+    "effects": {
+     "groups": {
+      "labour": -1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "id": "card_trip_abroad",
+  "kind": "invitation",
+  "weight": 1,
+  "eligibility": {
+   "recess": true
+  },
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A parliamentary association trip to Europe has a spare seat.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Take the trip (the whole week)",
+    "hours": 20,
+    "effects": {
+     "stress": -15,
+     "profile": 1,
+     "local": -2
+    }
+   },
+   {
+    "id": "no",
+    "label": "Stay home",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "id": "card_donor_lunch",
+  "kind": "npc_ask",
+  "weight": 1,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 4,
+  "text": "A local developer offers lunch and a cheque for the association.",
+  "choices": [
+   {
+    "id": "lunch",
+    "label": "Have lunch (2 h)",
+    "hours": 2,
+    "effects": {
+     "money": {
+      "riding": 1000
+     },
+     "donors": 3
+    }
+   },
+   {
+    "id": "no",
+    "label": "Decline politely",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ }
+]

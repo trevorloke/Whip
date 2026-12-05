@@ -1,0 +1,704 @@
+[
+ {
+  "id": "AB-006",
+  "name": "Calgary South",
+  "prov": "AB",
+  "region": "Prairies",
+  "setting": "suburban",
+  "language": "anglophone",
+  "margin": "safe",
+  "marginPct": 40.49,
+  "electors": 76158,
+  "turnoutPct": 74.94,
+  "baseShares": {
+   "PC": 0.6654,
+   "LIB": 0.2605,
+   "NDP": 0.0629,
+   "SC": 0.0081,
+   "OTH": 0.0031
+  },
+  "votes1979": {
+   "PC": 37900,
+   "LIB": 14839,
+   "NDP": 3584,
+   "SC": 460,
+   "OTH": 174
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_john_william_thomson",
+  "locked": false,
+  "heldBy": null,
+  "lockReason": null,
+  "travelBand": 10,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.6812,
+   "LIB": 0.2296,
+   "NDP": 0.0549,
+   "SC": 0.006,
+   "OTH": 0.0283
+  },
+  "winner1980": "PC",
+  "winner1980Name": "John William Thomson",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 34873,
+   "LIB": 11754,
+   "NDP": 2812,
+   "SC": 305,
+   "OTH": 1448
+  }
+ },
+ {
+  "id": "AB-021",
+  "name": "Yellowhead",
+  "prov": "AB",
+  "region": "Prairies",
+  "setting": "rural",
+  "language": "anglophone",
+  "margin": "safe",
+  "marginPct": 52.82,
+  "electors": 60462,
+  "turnoutPct": 68.4,
+  "baseShares": {
+   "PC": 0.7,
+   "LIB": 0.1719,
+   "NDP": 0.0874,
+   "SC": 0,
+   "OTH": 0.0407
+  },
+  "votes1979": {
+   "PC": 28849,
+   "LIB": 7083,
+   "NDP": 3600,
+   "SC": 0,
+   "OTH": 1678
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_joe_clark",
+  "locked": true,
+  "heldBy": "npc_joe_clark",
+  "lockReason": "leader",
+  "travelBand": 10,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.6947,
+   "LIB": 0.1815,
+   "NDP": 0.1134,
+   "SC": 0,
+   "OTH": 0.0104
+  },
+  "winner1980": "PC",
+  "winner1980Name": "Joe Clark",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 27953,
+   "LIB": 7302,
+   "NDP": 4562,
+   "SC": 0,
+   "OTH": 419
+  }
+ },
+ {
+  "id": "NL-007",
+  "name": "St. John's West",
+  "prov": "NL",
+  "region": "Atlantic",
+  "setting": "urban",
+  "language": "anglophone",
+  "margin": "likely",
+  "marginPct": 19.87,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.4749,
+   "LIB": 0.2762,
+   "NDP": 0.2489,
+   "SC": 0,
+   "OTH": 0
+  },
+  "votes1979": {
+   "PC": 17236,
+   "LIB": 10024,
+   "NDP": 9033,
+   "SC": 0,
+   "OTH": 0
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_john_crosbie",
+  "locked": true,
+  "heldBy": "npc_john_crosbie",
+  "lockReason": "minister",
+  "travelBand": 8,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.552,
+   "LIB": 0.3307,
+   "NDP": 0.1148,
+   "SC": 0,
+   "OTH": 0.0025
+  },
+  "winner1980": "PC",
+  "winner1980Name": "John Crosbie",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 19067,
+   "LIB": 11423,
+   "NDP": 3967,
+   "SC": 0,
+   "OTH": 86
+  }
+ },
+ {
+  "id": "NS-010",
+  "name": "South Shore",
+  "prov": "NS",
+  "region": "Atlantic",
+  "setting": "rural",
+  "language": "anglophone",
+  "margin": "safe",
+  "marginPct": 25.19,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.5714,
+   "LIB": 0.3194,
+   "NDP": 0.1092,
+   "SC": 0,
+   "OTH": 0
+  },
+  "votes1979": {
+   "PC": 20867,
+   "LIB": 11666,
+   "NDP": 3988,
+   "SC": 0,
+   "OTH": 0
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_lloyd_crouse",
+  "locked": false,
+  "heldBy": null,
+  "lockReason": null,
+  "travelBand": 8,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.4439,
+   "LIB": 0.3831,
+   "NDP": 0.1611,
+   "SC": 0,
+   "OTH": 0.0119
+  },
+  "winner1980": "PC",
+  "winner1980Name": "Lloyd Crouse",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 16139,
+   "LIB": 13926,
+   "NDP": 5856,
+   "SC": 0,
+   "OTH": 433
+  }
+ },
+ {
+  "id": "ON-007",
+  "name": "Burlington",
+  "prov": "ON",
+  "region": "Ontario",
+  "setting": "suburban",
+  "language": "anglophone",
+  "margin": "safe",
+  "marginPct": 28.2,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.5636,
+   "LIB": 0.2816,
+   "NDP": 0.1473,
+   "SC": 0,
+   "OTH": 0.0075
+  },
+  "votes1979": {
+   "PC": 32225,
+   "LIB": 16100,
+   "NDP": 8421,
+   "SC": 0,
+   "OTH": 427
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_bill_kempling",
+  "locked": true,
+  "heldBy": "npc_bill_kempling",
+  "lockReason": "house_officer",
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.5076,
+   "LIB": 0.3278,
+   "NDP": 0.1571,
+   "SC": 0,
+   "OTH": 0.0075
+  },
+  "winner1980": "PC",
+  "winner1980Name": "Bill Kempling",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 27212,
+   "LIB": 17574,
+   "NDP": 8421,
+   "SC": 0,
+   "OTH": 404
+  }
+ },
+ {
+  "id": "ON-052",
+  "name": "Oshawa",
+  "prov": "ON",
+  "region": "Ontario",
+  "setting": "urban",
+  "language": "anglophone",
+  "margin": "likely",
+  "marginPct": 18.89,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.3237,
+   "LIB": 0.1603,
+   "NDP": 0.5127,
+   "SC": 0,
+   "OTH": 0.0033
+  },
+  "votes1979": {
+   "PC": 18369,
+   "LIB": 9099,
+   "NDP": 29090,
+   "SC": 0,
+   "OTH": 189
+  },
+  "winner1979": "NDP",
+  "secondPlace1979": "PC",
+  "mpNpcId": "npc_ed_broadbent",
+  "locked": true,
+  "heldBy": "npc_ed_broadbent",
+  "lockReason": "leader",
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.2826,
+   "LIB": 0.1955,
+   "NDP": 0.5163,
+   "SC": 0,
+   "OTH": 0.0056
+  },
+  "winner1980": "NDP",
+  "winner1980Name": "Ed Broadbent",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 14645,
+   "LIB": 10129,
+   "NDP": 26761,
+   "SC": 0,
+   "OTH": 288
+  }
+ },
+ {
+  "id": "ON-061",
+  "name": "Peterborough",
+  "prov": "ON",
+  "region": "Ontario",
+  "setting": "urban",
+  "language": "anglophone",
+  "margin": "lean",
+  "marginPct": 7.83,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.4446,
+   "LIB": 0.3664,
+   "NDP": 0.1693,
+   "SC": 0,
+   "OTH": 0.0197
+  },
+  "votes1979": {
+   "PC": 22195,
+   "LIB": 18288,
+   "NDP": 8451,
+   "SC": 0,
+   "OTH": 984
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_bill_domm",
+  "locked": false,
+  "heldBy": null,
+  "lockReason": null,
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.4025,
+   "LIB": 0.3566,
+   "NDP": 0.2234,
+   "SC": 0,
+   "OTH": 0.0175
+  },
+  "winner1980": "PC",
+  "winner1980Name": "Bill Domm",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 19417,
+   "LIB": 17202,
+   "NDP": 10776,
+   "SC": 0,
+   "OTH": 848
+  }
+ },
+ {
+  "id": "ON-076",
+  "name": "Sudbury",
+  "prov": "ON",
+  "region": "Ontario",
+  "setting": "urban",
+  "language": "mixed",
+  "margin": "likely",
+  "marginPct": 15.32,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.1358,
+   "LIB": 0.4953,
+   "NDP": 0.3421,
+   "SC": 0,
+   "OTH": 0.0268
+  },
+  "votes1979": {
+   "PC": 5656,
+   "LIB": 20634,
+   "NDP": 14252,
+   "SC": 0,
+   "OTH": 1117
+  },
+  "winner1979": "LIB",
+  "secondPlace1979": "NDP",
+  "mpNpcId": "npc_james_jerome",
+  "locked": true,
+  "heldBy": "npc_james_jerome",
+  "lockReason": "speaker",
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.1182,
+   "LIB": 0.5571,
+   "NDP": 0.3115,
+   "SC": 0,
+   "OTH": 0.0132
+  },
+  "winner1980": "LIB",
+  "winner1980Name": "Doug Frith",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 4661,
+   "LIB": 21954,
+   "NDP": 12280,
+   "SC": 0,
+   "OTH": 522
+  }
+ },
+ {
+  "id": "QC-003",
+  "name": "Beauce",
+  "prov": "QC",
+  "region": "Quebec",
+  "setting": "rural",
+  "language": "francophone",
+  "margin": "safe",
+  "marginPct": 22.09,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.0624,
+   "LIB": 0.3504,
+   "NDP": 0.005,
+   "SC": 0.5713,
+   "OTH": 0.0109
+  },
+  "votes1979": {
+   "PC": 2704,
+   "LIB": 15193,
+   "NDP": 215,
+   "SC": 24770,
+   "OTH": 472
+  },
+  "winner1979": "SC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_fabien_roy",
+  "locked": true,
+  "heldBy": "npc_fabien_roy",
+  "lockReason": "leader",
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.0193,
+   "LIB": 0.5088,
+   "NDP": 0.0095,
+   "SC": 0.4404,
+   "OTH": 0.022
+  },
+  "winner1980": "LIB",
+  "winner1980Name": "Normand Lapointe",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 819,
+   "LIB": 21647,
+   "NDP": 404,
+   "SC": 18734,
+   "OTH": 938
+  }
+ },
+ {
+  "id": "QC-039",
+  "name": "Lotbinière",
+  "prov": "QC",
+  "region": "Quebec",
+  "setting": "rural",
+  "language": "francophone",
+  "margin": "lean",
+  "marginPct": 7.43,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.0866,
+   "LIB": 0.4034,
+   "NDP": 0.0276,
+   "SC": 0.4777,
+   "OTH": 0.0047
+  },
+  "votes1979": {
+   "PC": 3639,
+   "LIB": 16958,
+   "NDP": 1159,
+   "SC": 20083,
+   "OTH": 202
+  },
+  "winner1979": "SC",
+  "secondPlace1979": "LIB",
+  "mpNpcId": "npc_richard_janelle",
+  "locked": false,
+  "heldBy": null,
+  "lockReason": null,
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.2175,
+   "LIB": 0.5911,
+   "NDP": 0.0725,
+   "SC": 0.0884,
+   "OTH": 0.0305
+  },
+  "winner1980": "LIB",
+  "winner1980Name": "Jean-Guy Dubois",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 9117,
+   "LIB": 24780,
+   "NDP": 3041,
+   "SC": 3707,
+   "OTH": 1280
+  }
+ },
+ {
+  "id": "QC-047",
+  "name": "Mount Royal",
+  "prov": "QC",
+  "region": "Quebec",
+  "setting": "urban",
+  "language": "anglophone",
+  "margin": "safe",
+  "marginPct": 77.95,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.0722,
+   "LIB": 0.8516,
+   "NDP": 0.0399,
+   "SC": 0.0207,
+   "OTH": 0.0156
+  },
+  "votes1979": {
+   "PC": 3660,
+   "LIB": 43202,
+   "NDP": 2023,
+   "SC": 1049,
+   "OTH": 791
+  },
+  "winner1979": "LIB",
+  "secondPlace1979": "PC",
+  "mpNpcId": "npc_pierre_trudeau",
+  "locked": true,
+  "heldBy": "npc_pierre_trudeau",
+  "lockReason": "leader",
+  "travelBand": 4,
+  "personalVote": null,
+  "shares1980": {
+   "PC": 0.1057,
+   "LIB": 0.8123,
+   "NDP": 0.0566,
+   "SC": 0,
+   "OTH": 0.0254
+  },
+  "winner1980": "LIB",
+  "winner1980Name": "Pierre Trudeau",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 4402,
+   "LIB": 33821,
+   "NDP": 2356,
+   "SC": 0,
+   "OTH": 1058
+  }
+ },
+ {
+  "id": "SK-006",
+  "name": "Prince Albert",
+  "prov": "SK",
+  "region": "Prairies",
+  "setting": "urban",
+  "language": "anglophone",
+  "margin": "likely",
+  "marginPct": 13.28,
+  "electors": null,
+  "turnoutPct": null,
+  "baseShares": {
+   "PC": 0.4896,
+   "LIB": 0.1536,
+   "NDP": 0.3568,
+   "SC": 0,
+   "OTH": 0
+  },
+  "votes1979": {
+   "PC": 16438,
+   "LIB": 5158,
+   "NDP": 11979,
+   "SC": 0,
+   "OTH": 0
+  },
+  "winner1979": "PC",
+  "secondPlace1979": "NDP",
+  "mpNpcId": "npc_john_diefenbaker",
+  "locked": true,
+  "heldBy": "npc_john_diefenbaker",
+  "lockReason": "anchor",
+  "travelBand": 10,
+  "personalVote": {
+   "party": "PC",
+   "npcId": "npc_john_diefenbaker",
+   "pts": 12,
+   "conf": "est",
+   "note": "design value: share of the 1979 PC vote that was Diefenbaker's own; removed when the seat falls vacant (ARCH §6.6)"
+  },
+  "shares1980": {
+   "PC": 0.3245,
+   "LIB": 0.3275,
+   "NDP": 0.348,
+   "SC": 0,
+   "OTH": 0
+  },
+  "winner1980": "NDP",
+  "winner1980Name": "Stan Hovdebo",
+  "conf": {
+   "winner1979": "firm",
+   "shares1979": "fairly_sure",
+   "results1980": "firm",
+   "setting": "est",
+   "language": "est",
+   "travelBand": "est"
+  },
+  "votes1980": {
+   "PC": 10819,
+   "LIB": 10919,
+   "NDP": 11601,
+   "SC": 0,
+   "OTH": 0
+  }
+ }
+]

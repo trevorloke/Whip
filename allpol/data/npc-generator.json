@@ -1,0 +1,224 @@
+{
+ "ageDist": {
+  "kind": "normal",
+  "mean": 49,
+  "sd": 9,
+  "min": 25,
+  "max": 80,
+  "note": "MPs and riding notables in 1979"
+ },
+ "womenShare": {
+  "mp": 0.035,
+  "ridingNotable": 0.25,
+  "staff": 0.6,
+  "reporter": 0.25,
+  "note": "ten of 282 MPs were women in 1979 (3.5%); riding staff and secretaries skew female for the period"
+ },
+ "hookWeights": {
+  "ambition": 0.4,
+  "cause": 0.2,
+  "grievance": 0.15,
+  "secret": 0.15,
+  "eccentric": 0.1
+ },
+ "hookExamples": {
+  "ambition": [
+   "wants the riding nomination when the MP moves up",
+   "wants a parliamentary secretary post",
+   "wants to be mayor"
+  ],
+  "cause": [
+   "the hospital wing",
+   "Petro-Canada stays public",
+   "French services at the post office",
+   "boat-people sponsorship",
+   "the branch line"
+  ],
+  "grievance": [
+   "passed over for the riding presidency",
+   "lost a contract to a Liberal firm in 1974",
+   "the 1979 nomination meeting was rigged"
+  ],
+  "secret": [
+   "owes money at the track",
+   "a brother-in-law on the riding payroll",
+   "quietly a Liberal donor in 1974"
+  ],
+  "eccentric": [
+   "collects Diefenbaker memorabilia",
+   "writes letters to the editor under three names",
+   "has never missed a curling bonspiel"
+  ]
+ },
+ "traitCount": [
+  2,
+  3
+ ],
+ "traitPool": [
+  "Ambitious",
+  "Loyalist",
+  "Maverick",
+  "Clubbable",
+  "Cautious",
+  "Proud",
+  "Honest broker",
+  "Policy wonk",
+  "Showboat",
+  "Machine pol",
+  "Bilingual champion",
+  "Western alienated",
+  "Old Tory/Old Grit",
+  "Gossip",
+  "Grudge-holder",
+  "Gambler",
+  "Tired",
+  "Leaker",
+  "Drinker",
+  "Vain",
+  "Plotter",
+  "Fixer",
+  "Forgiving"
+ ],
+ "factionTraitKeys": {
+  "PC": [
+   "Red Tory",
+   "Western populist",
+   "Bay Street"
+  ],
+  "LIB": [
+   "Trudeau loyalist",
+   "Turnerite",
+   "Western Liberal"
+  ],
+  "NDP": [
+   "Labour",
+   "Waffle remnant",
+   "Agrarian"
+  ],
+  "SC": [
+   "Créditiste populist"
+  ]
+ },
+ "traitsForbiddenForReal": [
+  "Drinker",
+  "Leaker",
+  "Gossip",
+  "Vain",
+  "Plotter"
+ ],
+ "ideology": {
+  "partyMeans": {
+   "PC": {
+    "econ": 30,
+    "fed": 35,
+    "quebec": -5,
+    "energy": 40,
+    "social": 20,
+    "continental": 25
+   },
+   "LIB": {
+    "econ": -5,
+    "fed": -40,
+    "quebec": -50,
+    "energy": -35,
+    "social": -10,
+    "continental": -20
+   },
+   "NDP": {
+    "econ": -65,
+    "fed": -10,
+    "quebec": -15,
+    "energy": -60,
+    "social": -40,
+    "continental": -60
+   },
+   "SC": {
+    "econ": 10,
+    "fed": 55,
+    "quebec": 25,
+    "energy": 0,
+    "social": 55,
+    "continental": 0
+   },
+   "OTH": {
+    "econ": 0,
+    "fed": 0,
+    "quebec": 0,
+    "energy": 0,
+    "social": 0,
+    "continental": 0
+   }
+  },
+  "regionalOffsets": {
+   "Prairies": {
+    "energy": 30,
+    "fed": 15
+   },
+   "BC": {
+    "energy": 30,
+    "fed": 15
+   },
+   "Quebec": {
+    "quebec": 20,
+    "fed": 15
+   },
+   "Atlantic": {
+    "econ": -10,
+    "fed": -10
+   },
+   "Toronto": {
+    "social": -15
+   }
+  },
+  "sd": 15,
+  "range": [
+   -100,
+   100
+  ],
+  "axes": {
+   "econ": "left (−) to right (+)",
+   "fed": "centralist (−) to provincial rights (+)",
+   "quebec": "federalist (−) to nationalist (+)",
+   "energy": "national pricing (−) to producer pricing (+)",
+   "social": "liberal (−) to conservative (+)",
+   "continental": "nationalist (−) to continentalist (+)"
+  },
+  "note": "all values est (design)"
+ },
+ "stats": {
+  "mean": 45,
+  "sd": 14,
+  "min": 5,
+  "max": 90,
+  "keys": [
+   "debate",
+   "organization",
+   "media",
+   "policy",
+   "fundraising",
+   "integrity",
+   "profile",
+   "health"
+  ]
+ },
+ "standIns": {
+  "purpose": "Fictional stand-ins replace real people when a real figure is displaced (the player's riding), dies off-track, or a slot needs a person history did not supply (DESIGN §3.3 displacement, §11.7).",
+  "idPattern": "gen_NNNN",
+  "rules": [
+   "A stand-in for a real person's slot follows the real-person constraints: no secret, no hiddenRole, hook drawn from ambition, cause, grievance or eccentric only.",
+   "A stand-in never shares a full name with any real 1979 MP, senator, premier or cabinet member (checked against npcs-mps.json and npcs-core.json).",
+   "A stand-in inherits the slot's party, province, region and language; ideology is the party mean plus regional offset plus noise.",
+   "A stand-in is never described as the real person, a relative of a real person or a replacement for one in prose.",
+   "The real 1979 winner of the player's riding does not exist in this world; the player's seat needs no stand-in."
+  ],
+  "hookWeights": {
+   "ambition": 0.45,
+   "cause": 0.25,
+   "grievance": 0.18,
+   "eccentric": 0.12
+  },
+  "secretsAllowed": false,
+  "hiddenRoleAllowed": false
+ },
+ "conf": "est"
+}

@@ -1,0 +1,265 @@
+[
+ {
+  "id": "B1-clark-survives",
+  "trigger": {
+   "anchor": "S-1979-12-13-confidence-vote",
+   "when": "government wins or the vote is delayed"
+  },
+  "requiredForM1a": true,
+  "options": [
+   {
+    "id": "gas_tax_halved",
+    "weightBy": [
+     "deal.score",
+     "npc_fabien_roy.regard"
+    ],
+    "summary": "The budget passes, amended: the excise is halved to win the Créditistes",
+    "effects": {
+     "flags": [
+      "gas_tax_halved"
+     ],
+     "gallup": [
+      {
+       "party": "PC",
+       "amount": 2,
+       "decayWeeks": 8,
+       "label": "budget passes"
+      }
+     ]
+    }
+   },
+   {
+    "id": "socred_party_status",
+    "weightBy": [
+     "deal.score",
+     "procedure_fight"
+    ],
+    "summary": "Social Credit gets party status by a rule change; Liberal and NDP fury and a procedure fight",
+    "effects": {
+     "flags": [
+      "socred_party_status"
+     ],
+     "gallup": [
+      {
+       "party": "SC",
+       "amount": 1,
+       "decayWeeks": 12,
+       "label": "party status"
+      }
+     ]
+    }
+   },
+   {
+    "id": "budget_as_tabled",
+    "weightBy": [
+     "pc_attendance"
+    ],
+    "summary": "Full attendance carries the budget as tabled; the gas tax stands and bites at the pumps",
+    "effects": {
+     "flags": [
+      "budget_as_tabled"
+     ],
+     "gallup": [
+      {
+       "party": "PC",
+       "amount": -1,
+       "decayWeeks": 12,
+       "label": "pump prices"
+      }
+     ]
+    }
+   }
+  ],
+  "gmNotes": "The minority staggers into 1980. Trudeau's resignation stands; a Liberal convention around March 1980 draws from Turner, Donald Macdonald, Chrétien and MacEachen, weighted by network. The Quebec referendum still happens (Lévesque is a hard anchor); federalist leadership falls to Ryan, Clark's Quebec senators and the new Liberal leader. No NEP; the Clark-Lougheed price deal irritates Ontario and Davis cools on Clark. Never state what the real people \"would have\" felt; show it through public positions only.",
+  "conf": "est"
+ },
+ {
+  "id": "B2-trudeau-stays",
+  "trigger": {
+   "anchor": "S-1979-11-21-trudeau-resigns",
+   "when": "the soft anchor does not fire"
+  },
+  "options": [
+   {
+    "id": "trudeau_stays",
+    "weightBy": [
+     "npc_pierre_trudeau.ambition"
+    ],
+    "summary": "Trudeau stays on as Opposition leader into 1980",
+    "effects": {
+     "flags": [
+      "trudeau_stays"
+     ]
+    }
+   },
+   {
+    "id": "turner_by_election",
+    "weightBy": [
+     "npc_john_turner.ambition"
+    ],
+    "summary": "John Turner seeks a Toronto by-election seat and waits",
+    "effects": {
+     "flags": [
+      "turner_seeks_seat"
+     ]
+    }
+   }
+  ],
+  "gmNotes": "The Liberal leadership track shifts. Keep it political: networks, caucus mood, public statements.",
+  "conf": "est"
+ },
+ {
+  "id": "B3-liberal-majority",
+  "trigger": {
+   "anchor": "S-1980-02-18-election",
+   "when": "the seat model returns a Liberal majority"
+  },
+  "options": [
+   {
+    "id": "real_track",
+    "weightBy": [
+     "divergence"
+    ],
+    "summary": "The real track resumes: NEP, patriation, the 1981-82 recession",
+    "effects": {
+     "flags": [
+      "real_track_1980"
+     ]
+    }
+   }
+  ],
+  "gmNotes": "Individual outcomes (portfolios, Western senators in cabinet) still come from the NPC engine; the player's caucus can differ.",
+  "conf": "est"
+ },
+ {
+  "id": "B4-pc-review-fails",
+  "trigger": {
+   "when": "PC leaderSecurity < 30 or Clark leaves the leadership"
+  },
+  "options": [
+   {
+    "id": "mulroney_network",
+    "weightBy": [
+     "npc_brian_mulroney.network"
+    ],
+    "summary": "Mulroney's network activates offstage",
+    "effects": {
+     "flags": [
+      "pc_race_open"
+     ]
+    }
+   },
+   {
+    "id": "crosbie_bid",
+    "weightBy": [
+     "npc_john_crosbie.ambition"
+    ],
+    "summary": "Crosbie builds a national network",
+    "effects": {
+     "flags": [
+      "pc_race_open"
+     ]
+    }
+   }
+  ],
+  "gmNotes": "A PC player who organized their province's delegates becomes a kingmaker. Never invent private motives for real contenders.",
+  "conf": "est"
+ },
+ {
+  "id": "B5-socred-survives",
+  "trigger": {
+   "anchor": "S-1980-02-18-election",
+   "when": "Social Credit holds at least one seat (only through player effort)"
+  },
+  "options": [
+   {
+    "id": "socred_vehicle",
+    "weightBy": [
+     "player.party"
+    ],
+    "summary": "A Quebec rump plus a player-led Western rebuild; provincial Social Credit cousins in BC and Alberta can be recruited",
+    "effects": {
+     "flags": [
+      "socred_alive"
+     ]
+    }
+   }
+  ],
+  "gmNotes": "Treat a floor crossing to or from Social Credit as legitimate politics.",
+  "conf": "est"
+ },
+ {
+  "id": "B6-embassy-moves",
+  "trigger": {
+   "anchor": "S-1979-10-29-embassy-dropped",
+   "when": "the soft anchor does not fire (caucus pressure kept the promise alive)"
+  },
+  "options": [
+   {
+    "id": "embassy_moves",
+    "weightBy": [
+     "caucus.embassy_support"
+    ],
+    "summary": "The government keeps the promise; Arab trade threats bite in export ridings",
+    "effects": {
+     "flags": [
+      "embassy_moved"
+     ],
+     "gallup": [
+      {
+       "party": "PC",
+       "amount": -2,
+       "decayWeeks": 10,
+       "label": "embassy row"
+      }
+     ]
+    }
+   },
+   {
+    "id": "embassy_study",
+    "weightBy": [
+     "caucus.embassy_support"
+    ],
+    "summary": "The promise is parked in a second study; the issue festers",
+    "effects": {
+     "flags": [
+      "embassy_parked"
+     ]
+    }
+   }
+  ],
+  "gmNotes": "External-affairs consequences are trade and diplomatic; keep foreign leaders as anchors only.",
+  "conf": "est"
+ },
+ {
+  "id": "B7-prince-albert-pc-hold",
+  "trigger": {
+   "anchor": "S-1979-11-19-prince-albert",
+   "when": "the seat model returns a PC hold"
+  },
+  "options": [
+   {
+    "id": "pc_hold",
+    "weightBy": [
+     "byelection_help.hours"
+    ],
+    "summary": "The PCs hold Diefenbaker's seat with a fictional candidate; the government gains a vote for December",
+    "effects": {
+     "flags": [
+      "prince_albert_pc"
+     ],
+     "gallup": [
+      {
+       "party": "PC",
+       "amount": 1,
+       "decayWeeks": 4,
+       "label": "by-election hold"
+      }
+     ]
+    }
+   }
+  ],
+  "gmNotes": "The winning candidate is fictional (gen_ id). Stan Hovdebo remains a real NDP figure who simply lost a by-election.",
+  "conf": "est"
+ }
+]

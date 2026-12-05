@@ -1,0 +1,373 @@
+[
+ {
+  "code": "NL",
+  "name": "Newfoundland",
+  "seatsLegislature": 51,
+  "standings": {
+   "PC": 30,
+   "LIB": 16,
+   "Reform LIB": 4,
+   "other": 1
+  },
+  "standingsAsOf": "1975 general election (House dissolved for 18 June 1979 election)",
+  "premier": {
+   "npcId": "npc_brian_peckford",
+   "name": "Brian Peckford",
+   "party": "PC",
+   "since": "1979-03-26"
+  },
+  "oppositionLeader": {
+   "name": "Don Jamieson",
+   "party": "LIB",
+   "npcId": "npc_don_jamieson"
+  },
+  "nextEvent": {
+   "event": "Provincial general election",
+   "date": "1979-06-18",
+   "historicalResult": {
+    "PC": 33,
+    "LIB": 19,
+    "NDP": 0
+   },
+   "newSeatTotal": 52
+  },
+  "nextElection": "1979-06-18",
+  "federalSeats": 7,
+  "temperature": 55,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "firm",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "PE",
+  "name": "Prince Edward Island",
+  "seatsLegislature": 32,
+  "standings": {
+   "PC": 21,
+   "LIB": 11
+  },
+  "standingsAsOf": "23 April 1979 general election",
+  "premier": {
+   "npcId": "npc_angus_maclean",
+   "name": "Angus MacLean",
+   "party": "PC",
+   "since": "1979-05-03"
+  },
+  "oppositionLeader": {
+   "name": "Bennett Campbell",
+   "party": "LIB",
+   "npcId": "npc_bennett_campbell"
+  },
+  "nextEvent": null,
+  "nextElection": "1982-09-27",
+  "federalSeats": 4,
+  "temperature": 40,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "firm",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "NS",
+  "name": "Nova Scotia",
+  "seatsLegislature": 52,
+  "standings": {
+   "PC": 31,
+   "LIB": 17,
+   "NDP": 4
+  },
+  "standingsAsOf": "19 Sep 1978 general election",
+  "premier": {
+   "npcId": "npc_john_buchanan",
+   "name": "John Buchanan",
+   "party": "PC",
+   "since": "1978-10-05 (sworn in; leader since 1971)"
+  },
+  "oppositionLeader": {
+   "name": "Gerald Regan",
+   "party": "LIB",
+   "npcId": "npc_gerald_regan"
+  },
+  "nextEvent": null,
+  "nextElection": "1981-10-06",
+  "federalSeats": 11,
+  "temperature": 45,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "fairly_sure",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "NB",
+  "name": "New Brunswick",
+  "seatsLegislature": 58,
+  "standings": {
+   "PC": 30,
+   "LIB": 28
+  },
+  "standingsAsOf": "23 Oct 1978 general election",
+  "premier": {
+   "npcId": "npc_richard_hatfield",
+   "name": "Richard Hatfield",
+   "party": "PC",
+   "since": "1970-11-12 (leader since 1967)"
+  },
+  "oppositionLeader": {
+   "name": "Joseph Daigle",
+   "party": "LIB",
+   "npcId": "npc_joseph_daigle"
+  },
+  "nextEvent": null,
+  "nextElection": "1982-10-12",
+  "federalSeats": 10,
+  "temperature": 45,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "fairly_sure",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "QC",
+  "name": "Quebec",
+  "seatsLegislature": 110,
+  "standings": {
+   "PQ": 71,
+   "LIB": 26,
+   "UN": 11,
+   "Ralliement créditiste": 1,
+   "PNP": 1
+  },
+  "standingsAsOf": "15 Nov 1976 general election (by-election changes not tracked)",
+  "premier": {
+   "npcId": "npc_rene_levesque",
+   "name": "René Lévesque",
+   "party": "PQ",
+   "since": "1976-11-25"
+  },
+  "oppositionLeader": {
+   "name": "Claude Ryan",
+   "party": "LIB",
+   "npcId": "npc_claude_ryan"
+  },
+  "nextEvent": {
+   "event": "Sovereignty-association referendum",
+   "date": "1980-05-20"
+  },
+  "nextElection": "1981-04-13",
+  "federalSeats": 75,
+  "temperature": 75,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "firm",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "ON",
+  "name": "Ontario",
+  "seatsLegislature": 125,
+  "standings": {
+   "PC": 58,
+   "LIB": 33,
+   "Liberal-Labour": 1,
+   "NDP": 33
+  },
+  "standingsAsOf": "9 June 1977 general election",
+  "premier": {
+   "npcId": "npc_bill_davis",
+   "name": "Bill Davis",
+   "party": "PC",
+   "since": "1971-03-01 (leader since 12 Feb 1971)"
+  },
+  "oppositionLeader": {
+   "name": "Stuart Smith",
+   "party": "LIB",
+   "npcId": "npc_stuart_lyon_smith"
+  },
+  "nextEvent": null,
+  "nextElection": "1981-03-19",
+  "federalSeats": 95,
+  "temperature": 50,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "firm",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "MB",
+  "name": "Manitoba",
+  "seatsLegislature": 57,
+  "standings": {
+   "PC": 33,
+   "NDP": 23,
+   "LIB": 1
+  },
+  "standingsAsOf": "11 Oct 1977 general election",
+  "premier": {
+   "npcId": "npc_sterling_lyon",
+   "name": "Sterling Lyon",
+   "party": "PC",
+   "since": "1977-10-24"
+  },
+  "oppositionLeader": {
+   "name": "Howard Pawley",
+   "party": "NDP",
+   "npcId": "npc_howard_pawley"
+  },
+  "nextEvent": null,
+  "nextElection": "1981-11-17",
+  "federalSeats": 14,
+  "temperature": 45,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "firm",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "SK",
+  "name": "Saskatchewan",
+  "seatsLegislature": 61,
+  "standings": {
+   "NDP": 44,
+   "PC": 17,
+   "LIB": 0
+  },
+  "standingsAsOf": "18 Oct 1978 general election",
+  "premier": {
+   "npcId": "npc_allan_blakeney",
+   "name": "Allan Blakeney",
+   "party": "NDP",
+   "since": "1971-06-30"
+  },
+  "oppositionLeader": {
+   "name": "Dick Collver",
+   "party": "PC",
+   "npcId": "npc_dick_collver"
+  },
+  "nextEvent": null,
+  "nextElection": "1982-04-26",
+  "federalSeats": 14,
+  "temperature": 50,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "firm",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "AB",
+  "name": "Alberta",
+  "seatsLegislature": 79,
+  "standings": {
+   "PC": 74,
+   "Social Credit": 4,
+   "NDP": 1,
+   "LIB": 0
+  },
+  "standingsAsOf": "14 Mar 1979 general election",
+  "premier": {
+   "npcId": "npc_peter_lougheed",
+   "name": "Peter Lougheed",
+   "party": "PC",
+   "since": "1971-09-10"
+  },
+  "oppositionLeader": {
+   "name": "Robert C. Clark",
+   "party": "Social Credit",
+   "npcId": "npc_robert_curtis_clark"
+  },
+  "nextEvent": null,
+  "nextElection": "1982-11-02",
+  "federalSeats": 21,
+  "temperature": 65,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "fairly_sure",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "BC",
+  "name": "British Columbia",
+  "seatsLegislature": 57,
+  "standings": {
+   "Social Credit": 31,
+   "NDP": 26,
+   "PC": 0
+  },
+  "standingsAsOf": "10 May 1979 general election",
+  "premier": {
+   "npcId": "npc_bill_bennett",
+   "name": "Bill Bennett",
+   "party": "BCSC",
+   "since": "1975-12-22"
+  },
+  "oppositionLeader": {
+   "name": "Dave Barrett",
+   "party": "NDP",
+   "npcId": "npc_dave_barrett"
+  },
+  "nextEvent": null,
+  "nextElection": "1983-05-05",
+  "federalSeats": 28,
+  "temperature": 55,
+  "temperatureNote": "federal-provincial temperature 0-100 (higher = more friction) [est]",
+  "conf": {
+   "identity": "fairly_sure",
+   "nextElection": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "code": "YT",
+  "name": "Yukon",
+  "territory": true,
+  "seatsLegislature": null,
+  "standings": null,
+  "premier": null,
+  "oppositionLeader": null,
+  "nextEvent": null,
+  "nextElection": null,
+  "federalSeats": 1,
+  "temperature": 35,
+  "conf": {
+   "identity": "firm",
+   "temperature": "est"
+  },
+  "note": "1979 territorial government not modelled in M1a (NWT includes today's Nunavut)"
+ },
+ {
+  "code": "NT",
+  "name": "Northwest Territories",
+  "territory": true,
+  "seatsLegislature": null,
+  "standings": null,
+  "premier": null,
+  "oppositionLeader": null,
+  "nextEvent": null,
+  "nextElection": null,
+  "federalSeats": 2,
+  "temperature": 35,
+  "conf": {
+   "identity": "firm",
+   "temperature": "est"
+  },
+  "note": "1979 territorial government not modelled in M1a (NWT includes today's Nunavut)"
+ }
+]

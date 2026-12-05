@@ -1,0 +1,451 @@
+{
+ "meta": {
+  "composition": "first = first[lang][gender][birthDecade]; last = last[region][lang]",
+  "conf": "fictional"
+ },
+ "first": {
+  "en": {
+   "m": {
+    "1910s": [
+     "Doug",
+     "Gord",
+     "Bill",
+     "Ron",
+     "Ken",
+     "Murray",
+     "Don",
+     "Bob",
+     "Jim",
+     "Wayne",
+     "Larry",
+     "Dave",
+     "Ted",
+     "Al",
+     "Harold",
+     "Ross",
+     "Cliff",
+     "Stan",
+     "Earl",
+     "Norm",
+     "Walt",
+     "Glen"
+    ],
+    "1920s": [
+     "Doug",
+     "Gord",
+     "Bill",
+     "Ron",
+     "Ken",
+     "Murray",
+     "Don",
+     "Bob",
+     "Jim",
+     "Wayne",
+     "Larry",
+     "Dave",
+     "Ted",
+     "Al",
+     "Harold",
+     "Ross",
+     "Cliff",
+     "Stan",
+     "Earl",
+     "Norm",
+     "Walt",
+     "Glen"
+    ],
+    "1930s": [
+     "Doug",
+     "Gord",
+     "Bill",
+     "Ron",
+     "Ken",
+     "Murray",
+     "Don",
+     "Bob",
+     "Jim",
+     "Wayne",
+     "Larry",
+     "Dave",
+     "Ted",
+     "Al",
+     "Harold",
+     "Ross",
+     "Cliff",
+     "Stan",
+     "Earl",
+     "Norm",
+     "Walt",
+     "Glen"
+    ],
+    "1940s": [
+     "Doug",
+     "Gord",
+     "Bill",
+     "Ron",
+     "Ken",
+     "Murray",
+     "Don",
+     "Bob",
+     "Jim",
+     "Wayne",
+     "Larry",
+     "Dave",
+     "Ted",
+     "Al",
+     "Harold",
+     "Ross",
+     "Cliff",
+     "Stan",
+     "Earl",
+     "Norm",
+     "Walt",
+     "Glen"
+    ],
+    "1950s": [
+     "Doug",
+     "Gord",
+     "Bill",
+     "Ron",
+     "Ken",
+     "Murray",
+     "Don",
+     "Bob",
+     "Jim",
+     "Wayne",
+     "Larry",
+     "Dave",
+     "Ted",
+     "Al",
+     "Harold",
+     "Ross",
+     "Cliff",
+     "Stan",
+     "Earl",
+     "Norm",
+     "Walt",
+     "Glen"
+    ]
+   },
+   "f": {
+    "1910s": [
+     "Marg",
+     "Doreen",
+     "Shirley",
+     "Joan",
+     "Bev",
+     "Linda",
+     "Carol",
+     "Elaine",
+     "Myrna",
+     "Pat",
+     "Gail",
+     "Donna",
+     "Irene",
+     "Lois",
+     "Peggy"
+    ],
+    "1920s": [
+     "Marg",
+     "Doreen",
+     "Shirley",
+     "Joan",
+     "Bev",
+     "Linda",
+     "Carol",
+     "Elaine",
+     "Myrna",
+     "Pat",
+     "Gail",
+     "Donna",
+     "Irene",
+     "Lois",
+     "Peggy"
+    ],
+    "1930s": [
+     "Marg",
+     "Doreen",
+     "Shirley",
+     "Joan",
+     "Bev",
+     "Linda",
+     "Carol",
+     "Elaine",
+     "Myrna",
+     "Pat",
+     "Gail",
+     "Donna",
+     "Irene",
+     "Lois",
+     "Peggy"
+    ],
+    "1940s": [
+     "Marg",
+     "Doreen",
+     "Shirley",
+     "Joan",
+     "Bev",
+     "Linda",
+     "Carol",
+     "Elaine",
+     "Myrna",
+     "Pat",
+     "Gail",
+     "Donna",
+     "Irene",
+     "Lois",
+     "Peggy"
+    ],
+    "1950s": [
+     "Marg",
+     "Doreen",
+     "Shirley",
+     "Joan",
+     "Bev",
+     "Linda",
+     "Carol",
+     "Elaine",
+     "Myrna",
+     "Pat",
+     "Gail",
+     "Donna",
+     "Irene",
+     "Lois",
+     "Peggy"
+    ]
+   }
+  },
+  "fr": {
+   "m": {
+    "1910s": [
+     "Réjean",
+     "Gaston",
+     "Marcel",
+     "Yvon",
+     "Jean-Guy",
+     "Normand",
+     "Gilles",
+     "Claude",
+     "André",
+     "Roger",
+     "Denis",
+     "Pierre-Paul"
+    ],
+    "1920s": [
+     "Réjean",
+     "Gaston",
+     "Marcel",
+     "Yvon",
+     "Jean-Guy",
+     "Normand",
+     "Gilles",
+     "Claude",
+     "André",
+     "Roger",
+     "Denis",
+     "Pierre-Paul"
+    ],
+    "1930s": [
+     "Réjean",
+     "Gaston",
+     "Marcel",
+     "Yvon",
+     "Jean-Guy",
+     "Normand",
+     "Gilles",
+     "Claude",
+     "André",
+     "Roger",
+     "Denis",
+     "Pierre-Paul"
+    ],
+    "1940s": [
+     "Réjean",
+     "Gaston",
+     "Marcel",
+     "Yvon",
+     "Jean-Guy",
+     "Normand",
+     "Gilles",
+     "Claude",
+     "André",
+     "Roger",
+     "Denis",
+     "Pierre-Paul"
+    ],
+    "1950s": [
+     "Réjean",
+     "Gaston",
+     "Marcel",
+     "Yvon",
+     "Jean-Guy",
+     "Normand",
+     "Gilles",
+     "Claude",
+     "André",
+     "Roger",
+     "Denis",
+     "Pierre-Paul"
+    ]
+   },
+   "f": {
+    "1910s": [
+     "Ghislaine",
+     "Lise",
+     "Huguette",
+     "Thérèse",
+     "Francine",
+     "Monique",
+     "Diane",
+     "Nicole",
+     "Jocelyne"
+    ],
+    "1920s": [
+     "Ghislaine",
+     "Lise",
+     "Huguette",
+     "Thérèse",
+     "Francine",
+     "Monique",
+     "Diane",
+     "Nicole",
+     "Jocelyne"
+    ],
+    "1930s": [
+     "Ghislaine",
+     "Lise",
+     "Huguette",
+     "Thérèse",
+     "Francine",
+     "Monique",
+     "Diane",
+     "Nicole",
+     "Jocelyne"
+    ],
+    "1940s": [
+     "Ghislaine",
+     "Lise",
+     "Huguette",
+     "Thérèse",
+     "Francine",
+     "Monique",
+     "Diane",
+     "Nicole",
+     "Jocelyne"
+    ],
+    "1950s": [
+     "Ghislaine",
+     "Lise",
+     "Huguette",
+     "Thérèse",
+     "Francine",
+     "Monique",
+     "Diane",
+     "Nicole",
+     "Jocelyne"
+    ]
+   }
+  }
+ },
+ "last": {
+  "Ontario": {
+   "en": [
+    "McTavish",
+    "Henderson",
+    "Brennan",
+    "Kowalski",
+    "Doyle",
+    "Fraser",
+    "Lockhart",
+    "Pettigrew",
+    "Varga",
+    "Thompson",
+    "Ruddick",
+    "Kerr"
+   ],
+   "fr": [
+    "Leblanc",
+    "Gagnon"
+   ]
+  },
+  "Atlantic": {
+   "en": [
+    "MacIsaac",
+    "Doucette",
+    "LeBlanc",
+    "Fitzgerald",
+    "Hynes",
+    "Murphy",
+    "Chiasson",
+    "Rafuse",
+    "Zinck",
+    "Publicover"
+   ],
+   "fr": [
+    "Leblanc",
+    "Gagnon"
+   ]
+  },
+  "Prairies": {
+   "en": [
+    "Hrynchuk",
+    "Olson",
+    "Lindgren",
+    "Schmidt",
+    "Pawlak",
+    "MacLeod",
+    "Wiebe",
+    "Kowalchuk",
+    "Sigurdson"
+   ],
+   "fr": [
+    "Leblanc",
+    "Gagnon"
+   ]
+  },
+  "BC": {
+   "en": [
+    "Lum",
+    "Gill",
+    "Harrington",
+    "Nakamura",
+    "Sorensen",
+    "Bowie"
+   ],
+   "fr": [
+    "Leblanc",
+    "Gagnon"
+   ]
+  },
+  "Quebec": {
+   "en": [
+    "Smith",
+    "MacDonald"
+   ],
+   "fr": [
+    "Tremblay",
+    "Gagnon",
+    "Bouchard",
+    "Lavoie",
+    "Côté",
+    "Pelletier",
+    "Morin",
+    "Fortin",
+    "Gauthier",
+    "Bélanger"
+   ]
+  },
+  "North": {
+   "en": [
+    "Kuptana",
+    "Lafferty",
+    "Erasmus",
+    "McLeod"
+   ],
+   "fr": [
+    "Leblanc",
+    "Gagnon"
+   ]
+  }
+ }
+}

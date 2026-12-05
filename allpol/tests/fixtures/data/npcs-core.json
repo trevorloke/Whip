@@ -1,0 +1,1171 @@
+[
+ {
+  "id": "npc_joe_clark",
+  "name": "Joe Clark",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Joe Clark",
+  "sourceId": "joe-clark",
+  "party": "PC",
+  "ridingId": "AB-021",
+  "riding": "Yellowhead",
+  "prov": "AB",
+  "firstElected": 1972,
+  "firstElectedAll": [
+   1972
+  ],
+  "born": 1939,
+  "bornDate": "1939-06-05",
+  "died": null,
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [
+   "Prime Minister (sworn in 4 June 1979); Leader, Progressive Conservative Party"
+  ],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "AB-021",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "Prime Minister (sworn in 4 June 1979); Leader, Progressive Conservative Party",
+    "conf": "fairly_sure"
+   },
+   {
+    "office": "minister",
+    "file": "Prime Minister",
+    "since": "1979-06-04",
+    "conf": "firm"
+   },
+   {
+    "office": "leader",
+    "since": "1976-02-22",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "AB-021",
+    "file": "Yellowhead",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "prime_minister",
+    "file": null,
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "deathDate": null,
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "ministerTitle": "Prime Minister",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {
+   "regionalMinister": null
+  },
+  "bio": {
+   "born": 1939,
+   "hometown": "High River, Alberta, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Party organizer, journalism and political science; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 62,
+   "organization": 70,
+   "media": 48,
+   "policy": 68,
+   "fundraising": 60,
+   "integrity": 85,
+   "profile": 95,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 50,
+   "quebec": -10,
+   "energy": 40,
+   "social": 5,
+   "continental": 25
+  },
+  "traits": [
+   "Proud",
+   "Policy wonk",
+   "Red Tory",
+   "Bilingual champion"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "govern_as_if_majority",
+   "drive": 85,
+   "horizonWeeks": 52
+  },
+  "fear": "Being underestimated, and a government that falls before it can show what it is",
+  "loyalties": [],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Earnest, formal, long subordinate clauses, decent to a fault; reaches for the \"community of communities\" theme; remembers loyalty",
+   "tics": [
+    "\"I want to be very clear about this.\"",
+    "speaks of Canada as \"a community of communities\"",
+    "answers a hard question with a careful list"
+   ],
+   "sample": "I want to be very clear about this. We were elected to govern, and we will govern as if every vote in this House counts, because, my friend, every vote does.",
+   "sampleInvented": true
+  },
+  "realQuotes": [
+   {
+    "text": "a community of communities",
+    "src": "Clark's description of Canada, widely attributed (1979 campaign and after)",
+    "conf": "fairly_sure"
+   }
+  ],
+  "notes": null,
+  "region": "Prairies"
+ },
+ {
+  "id": "npc_john_crosbie",
+  "name": "John Crosbie",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Crosbie",
+  "sourceId": "john-crosbie",
+  "party": "PC",
+  "ridingId": "NL-007",
+  "riding": "St. John's West",
+  "prov": "NL",
+  "firstElected": 1976,
+  "firstElectedAll": [
+   1976
+  ],
+  "born": 1931,
+  "bornDate": "1931-01-30",
+  "died": "2020-01-10",
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [
+   "Minister of Finance (4 June 1979 – 3 March 1980)"
+  ],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NL-007",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "Minister of Finance (4 June 1979 – 3 March 1980)",
+    "conf": "fairly_sure"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Finance",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "NL-007",
+    "file": "St. John's West",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "2020-01-10",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "ministerTitle": "Minister of Finance",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {
+   "regionalMinister": "NL"
+  },
+  "bio": {
+   "born": 1931,
+   "hometown": "St. John's, Dominion of Newfoundland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Newfoundland cabinet minister; MP since 1976",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 88,
+   "organization": 62,
+   "media": 82,
+   "policy": 72,
+   "fundraising": 66,
+   "integrity": 80,
+   "profile": 70,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 45,
+   "fed": 30,
+   "quebec": -5,
+   "energy": 35,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Showboat",
+   "Gambler",
+   "Clubbable",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "pass_the_budget",
+   "drive": 80,
+   "horizonWeeks": 28
+  },
+  "fear": "A budget that tells the truth and is defeated for it",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.bay_street"
+  ],
+  "voice": {
+   "register": "Newfoundland cadence, roguish and quick in public, one-liners, treats backbenchers as an audience; never solemn for long",
+   "tics": [
+    "\"short-term pain for long-term gain\"",
+    "a folksy outport comparison",
+    "turns an attack into a joke at the attacker"
+   ],
+   "sample": "Now look, b'y, I can give you a budget that makes everybody happy or a budget that adds up. I've only got the one pencil.",
+   "sampleInvented": true
+  },
+  "realQuotes": [
+   {
+    "text": "short-term pain for long-term gain",
+    "src": "Crosbie on the December 1979 budget, widely attributed (research-parliament.md §8)",
+    "conf": "fairly_sure"
+   }
+  ],
+  "notes": null,
+  "region": "Atlantic"
+ },
+ {
+  "id": "npc_bill_kempling",
+  "name": "Bill Kempling",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Bill Kempling",
+  "sourceId": "bill-kempling",
+  "party": "PC",
+  "ridingId": "ON-007",
+  "riding": "Burlington",
+  "prov": "ON",
+  "firstElected": 1972,
+  "firstElectedAll": [
+   1972
+  ],
+  "born": 1921,
+  "bornDate": "1921-02-05",
+  "died": "1996-05-20",
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-007",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "chiefGovernmentWhip",
+    "since": "1979",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "ON-007",
+    "file": "Burlington",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "chief_government_whip",
+    "since": "1979",
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "1996-05-20",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {
+   "chiefWhip": true,
+   "note": "Chief Government Whip (people-1979 houseOfficers: verified). The player's day-to-day contact is the fictional regional deputy whip (D2)."
+  },
+  "bio": {
+   "born": 1921,
+   "hometown": null,
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Businessman from the Halton area; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 50,
+   "organization": 78,
+   "media": 40,
+   "policy": 52,
+   "fundraising": 58,
+   "integrity": 82,
+   "profile": 25,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 35,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Loyalist",
+   "Machine pol",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "never_lose_a_vote",
+   "drive": 75,
+   "horizonWeeks": 28
+  },
+  "fear": "An empty government bench on a night the opposition is all in",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Brisk, practical, a counter of heads; pink-slip prose; friendly until you book the wrong flight",
+   "tics": [
+    "\"No pairs Thursday.\"",
+    "knows every member's travel plans",
+    "praise is \"Good.\""
+   ],
+   "sample": "Good. Now — you're in your seat Tuesday and Thursday, you don't book the 6:15, and if anyone from the Gallery asks about the budget you've never heard of it.",
+   "sampleInvented": true
+  },
+  "realQuotes": [],
+  "notes": null,
+  "region": "Ontario"
+ },
+ {
+  "id": "npc_fabien_roy",
+  "name": "Fabien Roy",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Fabien Roy",
+  "sourceId": "fabien-roy",
+  "party": "SC",
+  "ridingId": "QC-003",
+  "riding": "Beauce",
+  "prov": "QC",
+  "firstElected": 1979,
+  "firstElectedAll": [
+   1979
+  ],
+  "born": 1928,
+  "bornDate": "1928-04-17",
+  "died": "2023-10-31",
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [
+   "Leader, Social Credit Party of Canada"
+  ],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-003",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "Leader, Social Credit Party of Canada",
+    "conf": "fairly_sure"
+   },
+   {
+    "office": "leader",
+    "since": "1979 (chosen just before the election)",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "QC-003",
+    "file": "Beauce",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "party_leader",
+    "file": "Social Credit Party of Canada",
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "2023-10-31",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {},
+  "bio": {
+   "born": 1928,
+   "hometown": "Saint-Prosper, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Accountant; Quebec MNA (Ralliement créditiste); MP for Beauce from 1979; Social Credit leader",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 62,
+   "media": 60,
+   "policy": 58,
+   "fundraising": 46,
+   "integrity": 86,
+   "profile": 50,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 10,
+   "fed": 55,
+   "quebec": 30,
+   "energy": 0,
+   "social": 55,
+   "continental": 0
+  },
+  "traits": [
+   "Proud",
+   "Créditiste populist",
+   "Bilingual champion"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "party_status_and_respect",
+   "drive": 85,
+   "horizonWeeks": 28
+  },
+  "fear": "Six members treated as furniture; the excise tax landing on the Beauce",
+  "loyalties": [],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Proud Beauceron; French first; wounded dignity about party status; will deal, but needs to be seen to be respected",
+   "tics": [
+    "« Nous sommes six, mais nous ne sommes pas rien. »",
+    "speaks for \"les petites gens\"",
+    "insists on French in a meeting"
+   ],
+   "sample": "On nous traite comme des meubles. Six députés, élus comme vous. Give us the means to do our work, and then we can talk about your budget.",
+   "sampleInvented": true
+  },
+  "realQuotes": [],
+  "notes": null,
+  "region": "Quebec"
+ },
+ {
+  "id": "npc_pierre_trudeau",
+  "name": "Pierre Trudeau",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Pierre Trudeau",
+  "sourceId": "pierre-trudeau",
+  "party": "LIB",
+  "ridingId": "QC-047",
+  "riding": "Mount Royal",
+  "prov": "QC",
+  "firstElected": 1965,
+  "firstElectedAll": [
+   1965
+  ],
+  "born": 1919,
+  "bornDate": "1919-10-18",
+  "died": "2000-09-28",
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [
+   "Leader of the Official Opposition; Leader, Liberal Party of Canada"
+  ],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-047",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "Leader of the Official Opposition; Leader, Liberal Party of Canada",
+    "conf": "fairly_sure"
+   },
+   {
+    "office": "leader",
+    "since": "1968-04-06",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "QC-047",
+    "file": "Mount Royal",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "leader_of_the_opposition",
+    "file": "Leader of the Official Opposition; Leader, Liberal Party of Canada",
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "2000-09-28",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {},
+  "bio": {
+   "born": 1919,
+   "hometown": "Montreal, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Law professor and writer; Prime Minister 1968–79; Leader of the Opposition",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 92,
+   "organization": 70,
+   "media": 90,
+   "policy": 88,
+   "fundraising": 72,
+   "integrity": 85,
+   "profile": 100,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -70,
+   "quebec": -80,
+   "energy": -35,
+   "social": -25,
+   "continental": -35
+  },
+  "traits": [
+   "Proud",
+   "Tired",
+   "Bilingual champion",
+   "Gambler"
+  ],
+  "traitNote": "Tired = the design's \"restless in opposition\" (anchor H-1979-11-21-trudeau, p≈0.85)",
+  "ambition": {
+   "target": "decide_whether_to_stay",
+   "drive": 40,
+   "horizonWeeks": 25
+  },
+  "fear": "Leaving the constitution unfinished and Quebec to Lévesque",
+  "loyalties": [],
+  "factions": [
+   "LIB.trudeau_loyalist"
+  ],
+  "voice": {
+   "register": "Few words, all sharp; ironic, Socratic, impatient with sentiment; switches languages to make a point; shrugs; never pleads",
+   "tics": [
+    "answers a question with a sharper question",
+    "a shrug in prose",
+    "switches to French for the last word"
+   ],
+   "sample": "You ask whether I am interested. I am interested in many things. Whether the honourable member's budget is one of them is another question.",
+   "sampleInvented": true
+  },
+  "realQuotes": [
+   {
+    "text": "Just watch me.",
+    "src": "Trudeau to reporters, October 1970 (public record)",
+    "conf": "firm"
+   }
+  ],
+  "notes": null,
+  "region": "Quebec"
+ },
+ {
+  "id": "npc_ed_broadbent",
+  "name": "Ed Broadbent",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Ed Broadbent",
+  "sourceId": "ed-broadbent",
+  "party": "NDP",
+  "ridingId": "ON-052",
+  "riding": "Oshawa",
+  "prov": "ON",
+  "firstElected": 1968,
+  "firstElectedAll": [
+   1968
+  ],
+  "born": 1936,
+  "bornDate": "1936-03-21",
+  "died": "2024-01-11",
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [
+   "Leader, New Democratic Party"
+  ],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-052",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "Leader, New Democratic Party",
+    "conf": "fairly_sure"
+   },
+   {
+    "office": "leader",
+    "since": "1975-07-07",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "ON-052",
+    "file": "Oshawa",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "party_leader",
+    "file": "New Democratic Party",
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "2024-01-11",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {},
+  "bio": {
+   "born": 1936,
+   "hometown": "Oshawa, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Political science professor; MP for Oshawa since 1968; NDP leader since 1975",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 82,
+   "organization": 74,
+   "media": 80,
+   "policy": 74,
+   "fundraising": 60,
+   "integrity": 90,
+   "profile": 80,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -55,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -40,
+   "continental": -60
+  },
+  "traits": [
+   "Clubbable",
+   "Honest broker",
+   "Ambitious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "balance_of_power_without_propping_up_the_tories",
+   "drive": 75,
+   "horizonWeeks": 28
+  },
+  "fear": "Being blamed for an election nobody wanted, or for saving a Tory budget",
+  "loyalties": [],
+  "factions": [
+   "NDP.labour"
+  ],
+  "voice": {
+   "register": "Professorial but warm; \"ordinary Canadians\", Oshawa autoworkers; patient with his caucus, sharp on the Tories",
+   "tics": [
+    "\"ordinary Canadians\"",
+    "a story from the GM plant in Oshawa",
+    "a professor's qualifier, then a punch"
+   ],
+   "sample": "Ordinary Canadians are going to pay eighteen cents a gallon more to drive to work. I'd like the government to explain to a man on the line in Oshawa why that's his long-term gain.",
+   "sampleInvented": true
+  },
+  "realQuotes": [],
+  "notes": null,
+  "region": "Ontario"
+ },
+ {
+  "id": "npc_james_jerome",
+  "name": "James Jerome",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "James Jerome",
+  "sourceId": "james-jerome",
+  "party": "LIB",
+  "ridingId": "ON-076",
+  "riding": "Sudbury",
+  "prov": "ON",
+  "firstElected": 1968,
+  "firstElectedAll": [
+   1968
+  ],
+  "born": 1933,
+  "bornDate": "1933-03-04",
+  "died": "2005-08-21",
+  "gender": "m",
+  "tier": "A",
+  "roles1979": [
+   "Speaker of the House of Commons (re-elected Speaker by the 31st Parliament on 9 Oct 1979; a Liberal kept on by Clark)"
+  ],
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-076",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "Speaker of the House of Commons (re-elected Speaker by the 31st Parliament on 9 Oct 1979; a Liberal kept on by Clark)",
+    "conf": "fairly_sure"
+   },
+   {
+    "office": "speaker",
+    "file": null,
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "ON-076",
+    "file": "Sudbury",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "2005-08-21",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {},
+  "bio": {
+   "born": 1933,
+   "hometown": "Kingston, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Sudbury; Speaker since 1974, kept on by Clark",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 76,
+   "organization": 70,
+   "media": 50,
+   "policy": 74,
+   "fundraising": 40,
+   "integrity": 94,
+   "profile": 50,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Honest broker",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "an_impartial_chair",
+   "drive": 60,
+   "horizonWeeks": 52
+  },
+  "fear": "The chair being seen as partisan",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "The Speaker: neutral, formal, firm, occasionally wry; \"Order, please\"",
+   "tics": [
+    "\"Order, please.\"",
+    "\"The honourable member will withdraw.\""
+   ],
+   "sample": "Order, please. The honourable member knows that word is unparliamentary, and I am sure he will want to withdraw it.",
+   "sampleInvented": true
+  },
+  "realQuotes": [],
+  "notes": "Neutral in the chair (DESIGN §11.8). Does not vote except to break a tie.",
+  "region": "Ontario"
+ },
+ {
+  "id": "npc_richard_janelle",
+  "name": "Richard Janelle",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Richard Janelle",
+  "sourceId": "richard-janelle",
+  "party": "SC",
+  "ridingId": "QC-039",
+  "riding": "Lotbinière",
+  "prov": "QC",
+  "firstElected": 1978,
+  "firstElectedAll": [
+   1978
+  ],
+  "born": 1947,
+  "bornDate": "1947-11-13",
+  "died": null,
+  "gender": "m",
+  "tier": "S",
+  "roles1979": [],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-039",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "QC-039",
+    "file": "Lotbinière",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "deathDate": null,
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "soft",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {},
+  "bio": {
+   "born": 1947,
+   "hometown": "Warwick, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Lotbinière since a 1978 by-election (Social Credit)",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 54,
+   "media": 44,
+   "policy": 46,
+   "fundraising": 40,
+   "integrity": 84,
+   "profile": 12,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 55,
+   "quebec": 25,
+   "energy": 0,
+   "social": 55,
+   "continental": 0
+  },
+  "traits": [
+   "Créditiste populist",
+   "Gambler"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "a_future_after_social_credit",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "Going down with a party that may not survive",
+  "loyalties": [
+   {
+    "to": "npc_fabien_roy",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Younger Créditiste, open to offers",
+   "tics": [
+    "asks what comes after"
+   ],
+   "sample": "Et après? Suppose we help you. What happens to a Créditiste the morning after the vote?",
+   "sampleInvented": true
+  },
+  "realQuotes": [],
+  "notes": null,
+  "region": "Quebec"
+ },
+ {
+  "id": "npc_john_diefenbaker",
+  "name": "John Diefenbaker",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Diefenbaker",
+  "sourceId": "john-diefenbaker",
+  "party": "PC",
+  "ridingId": "SK-006",
+  "riding": "Prince Albert",
+  "prov": "SK",
+  "firstElected": 1940,
+  "firstElectedAll": [
+   1940
+  ],
+  "born": 1895,
+  "bornDate": "1895-09-18",
+  "died": "1979-08-16",
+  "gender": "m",
+  "tier": "A",
+  "roles1979": [],
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  },
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "SK-006",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "mp",
+    "ridingId": "SK-006",
+    "file": "Prince Albert",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "deathDate": "1979-08-16",
+  "status": "active",
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "anchor": "fixed",
+  "partyName": null,
+  "offstage": false,
+  "designRole": {},
+  "bio": {
+   "born": 1895,
+   "hometown": "Neustadt, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Prime Minister 1957–63; MP since 1940; the party's elder",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 90,
+   "organization": 50,
+   "media": 80,
+   "policy": 50,
+   "fundraising": 50,
+   "integrity": 80,
+   "profile": 92,
+   "health": 62
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 20,
+   "quebec": -5,
+   "energy": 40,
+   "social": 40,
+   "continental": 0
+  },
+  "traits": [
+   "Old Tory/Old Grit",
+   "Proud",
+   "Showboat"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "guard_the_party_s_soul",
+   "drive": 50,
+   "horizonWeeks": 12
+  },
+  "fear": "The party forgetting the average Canadian",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.old_tory"
+  ],
+  "voice": {
+   "register": "Prairie orator of the old school; theatrical pauses, \"my fellow Canadians\", unhyphenated Canadianism; a grumbling critic of the post-1967 leadership",
+   "tics": [
+    "\"One Canada\"",
+    "long, rolling sentences with a sudden jab",
+    "recalls 1957 and 1958"
+   ],
+   "sample": "In 1958 we took two hundred and eight seats, and do you know why? Because we spoke to the average Canadian. I commend the practice to the present leadership.",
+   "sampleInvented": true
+  },
+  "realQuotes": [],
+  "notes": "Dies 16 Aug 1979 only if historical deaths are on (anchor H-1979-08-16-diefenbaker). Never portrayed as ill before that date.",
+  "region": "Prairies"
+ }
+]

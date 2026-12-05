@@ -1,0 +1,267 @@
+[
+ {
+  "id": "embassy",
+  "title": "Jerusalem embassy",
+  "live": "1979-06-04",
+  "until": "1979-10-29",
+  "regionWeights": {
+   "Ontario": 1.2,
+   "Quebec": 1,
+   "Atlantic": 0.7,
+   "Prairies": 0.8,
+   "BC": 0.8,
+   "North": 0.5
+  },
+  "partyLines": {
+   "PC": "The Prime Minister made a commitment and Mr. Stanfield is reviewing how best to honour it. Canada will not be bullied by trade threats, and we will protect Canadian firms and jobs.",
+   "LIB": "A careless campaign promise is costing Canadian jobs and Canada's standing in the Middle East. Drop it.",
+   "NDP": "Foreign policy by campaign gimmick. Canada should work for peace in the region, not play riding politics with it.",
+   "SC": "Les promesses électorales ne doivent pas coûter des emplois aux Québécois."
+  },
+  "conf": "firm",
+  "liveWeek": 1,
+  "untilWeek": 22
+ },
+ {
+  "id": "boat_people",
+  "title": "Indochinese refugees",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 1.1,
+   "Quebec": 1,
+   "Atlantic": 1,
+   "Prairies": 1,
+   "BC": 1.2,
+   "North": 0.6
+  },
+  "partyLines": {
+   "PC": "Canada will do its share and more. Private sponsorship lets every church, club and family group save a life, and the government will match them.",
+   "LIB": "Canada's generosity is welcome; the government must make sure settlement services keep up with the target.",
+   "NDP": "Welcome them, and fund the language training and jobs they need to start again here.",
+   "SC": "Accueillons-les, mais aidons d'abord nos chômeurs."
+  },
+  "conf": "fairly_sure",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "petro_can",
+  "title": "Petro-Canada privatization",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 1.2,
+   "Quebec": 0.9,
+   "Atlantic": 1,
+   "Prairies": 1.3,
+   "BC": 1,
+   "North": 0.8
+  },
+  "partyLines": {
+   "PC": "Government should not be in the gas-station business. We will return Petro-Canada to the private sector in a way that protects Canadians' interests and security of supply.",
+   "LIB": "Petro-Canada is Canada's window on the oil industry. Selling it hands our energy future to foreign multinationals.",
+   "NDP": "Save Petro-Canada. It belongs to the people of Canada and should be expanded, not sold.",
+   "SC": "Petro-Canada doit servir les consommateurs, pas les bureaucrates."
+  },
+  "conf": "firm",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "mortgage_deductibility",
+  "title": "Mortgage interest and property tax credit",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 1.4,
+   "Quebec": 0.8,
+   "Atlantic": 0.8,
+   "Prairies": 1,
+   "BC": 1.2,
+   "North": 0.5
+  },
+  "partyLines": {
+   "PC": "Homeowners have carried high interest rates long enough. Our credit puts money back in the pockets of ordinary families, phased in responsibly.",
+   "LIB": "A costly gift that helps those who already own homes and does nothing for renters.",
+   "NDP": "A regressive tax break for the comfortable. Help renters and first-time buyers instead.",
+   "SC": "Un bon début pour les familles propriétaires."
+  },
+  "conf": "fairly_sure",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "oil_pricing",
+  "title": "Oil pricing with Alberta",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 1.3,
+   "Quebec": 1,
+   "Atlantic": 1.1,
+   "Prairies": 1.4,
+   "BC": 1.1,
+   "North": 0.8
+  },
+  "partyLines": {
+   "PC": "Canadians must move toward world prices to encourage supply and conservation, at a pace the consumer can bear and in partnership with the producing provinces.",
+   "LIB": "Made-in-Canada prices protect consumers; the government is giving Alberta whatever it asks.",
+   "NDP": "Ordinary Canadians should not pay OPEC prices for Canadian oil.",
+   "SC": "Les consommateurs du Québec ne doivent pas payer pour l'Alberta."
+  },
+  "conf": "firm",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "gas_tax",
+  "title": "The 18-cent excise",
+  "live": "1979-12-11",
+  "regionWeights": {
+   "Ontario": 1.2,
+   "Quebec": 1.3,
+   "Atlantic": 1.3,
+   "Prairies": 1.1,
+   "BC": 1.1,
+   "North": 1
+  },
+  "partyLines": {
+   "PC": "Short-term pain for long-term gain. The excise funds energy security and cuts the deficit; the energy tax credit protects lower-income families.",
+   "LIB": "Eighteen cents a gallon at the pump, in a Canadian winter. The government has broken faith with working people.",
+   "NDP": "A tax on everyone who drives to work. We will vote against it.",
+   "SC": "Dix-huit cents le gallon, c'est trop pour les régions."
+  },
+  "conf": "firm",
+  "liveWeek": 28,
+  "untilWeek": null
+ },
+ {
+  "id": "referendum",
+  "title": "The Quebec referendum",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 0.9,
+   "Quebec": 1.6,
+   "Atlantic": 0.8,
+   "Prairies": 0.7,
+   "BC": 0.7,
+   "North": 0.5
+  },
+  "partyLines": {
+   "PC": "A community of communities: renewed federalism that respects Quebec and every province.",
+   "LIB": "Canada is one country. We will fight for a No and renew the federation from strength.",
+   "NDP": "Quebecers will decide; we want them in a Canada that works for working people.",
+   "SC": "Le Québec doit rester dans le Canada, avec plus de respect."
+  },
+  "conf": "firm",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "inflation_rates",
+  "title": "Inflation and interest rates",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 1.1,
+   "Quebec": 1.1,
+   "Atlantic": 1.1,
+   "Prairies": 1,
+   "BC": 1,
+   "North": 0.9
+  },
+  "partyLines": {
+   "PC": "The deficit must come down so that interest rates can.",
+   "LIB": "Tory policies are pushing up rates and prices together.",
+   "NDP": "High-rate policy throws people out of work. Lower rates and create jobs.",
+   "SC": "Le crédit social: de l'argent à bon marché pour les familles."
+  },
+  "conf": "firm",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "freedom_of_information",
+  "title": "Freedom of information",
+  "live": "1979-10-09",
+  "regionWeights": {
+   "Ontario": 1,
+   "Quebec": 0.9,
+   "Atlantic": 0.9,
+   "Prairies": 1,
+   "BC": 1,
+   "North": 0.8
+  },
+  "partyLines": {
+   "PC": "Open government: Canadians have a right to know what their government does with their money.",
+   "LIB": "We support openness that protects cabinet confidence and national security.",
+   "NDP": "Give it real teeth.",
+   "SC": "Plus de transparence, moins de bureaucratie."
+  },
+  "conf": "?",
+  "liveWeek": 19,
+  "untilWeek": null
+ },
+ {
+  "id": "unemployment",
+  "title": "Jobs and unemployment",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 1,
+   "Quebec": 1.2,
+   "Atlantic": 1.4,
+   "Prairies": 0.8,
+   "BC": 1,
+   "North": 1
+  },
+  "partyLines": {
+   "PC": "Lasting jobs come from private investment and a smaller deficit.",
+   "LIB": "Unemployment is rising and the government has no plan.",
+   "NDP": "Full employment first: public investment and an industrial strategy.",
+   "SC": "Des emplois en région, pas seulement à Montréal."
+  },
+  "conf": "firm",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "fisheries",
+  "title": "The Atlantic fishery",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 0.3,
+   "Quebec": 0.6,
+   "Atlantic": 1.8,
+   "Prairies": 0.2,
+   "BC": 1.2,
+   "North": 0.4
+  },
+  "partyLines": {
+   "PC": "The 200-mile limit must benefit Canadian fishermen first, with fair quotas and modern plants.",
+   "LIB": "The 200-mile zone was our achievement; the Tories are mismanaging it.",
+   "NDP": "Inshore fishermen and plant workers must come before the big companies.",
+   "SC": "Les pêcheurs gaspésiens méritent mieux."
+  },
+  "conf": "fairly_sure",
+  "liveWeek": 1,
+  "untilWeek": null
+ },
+ {
+  "id": "west_alienation",
+  "title": "Western alienation",
+  "live": "1979-06-04",
+  "regionWeights": {
+   "Ontario": 0.6,
+   "Quebec": 0.4,
+   "Atlantic": 0.5,
+   "Prairies": 1.6,
+   "BC": 1.4,
+   "North": 0.8
+  },
+  "partyLines": {
+   "PC": "For the first time in years the West has a strong voice at the cabinet table.",
+   "LIB": "We will rebuild in the West by governing for the whole country.",
+   "NDP": "The West needs fair freight rates and fair prices, not just a seat at the table.",
+   "SC": "L'Ouest et le Québec ont le même problème: Ottawa."
+  },
+  "conf": "fairly_sure",
+  "liveWeek": 1,
+  "untilWeek": null
+ }
+]

@@ -1,0 +1,48 @@
+[
+ {
+  "id": "F001",
+  "text": "The 22 May 1979 election returned PC 136, Liberal 114, NDP 26, Social Credit 6.",
+  "conf": "firm",
+  "src": "ridings-1979.json",
+  "topics": [
+   "election"
+  ]
+ },
+ {
+  "id": "F002",
+  "text": "Joe Clark was sworn in as Prime Minister on 4 June 1979, the day before he turned 40.",
+  "conf": "firm",
+  "src": "people-1979.json",
+  "topics": [
+   "govt"
+  ]
+ },
+ {
+  "id": "F003",
+  "text": "The Throne Speech opening the 31st Parliament was read on 9 October 1979.",
+  "conf": "firm",
+  "src": "DESIGN §2.1",
+  "topics": [
+   "house"
+  ]
+ },
+ {
+  "id": "F004",
+  "text": "The Crosbie budget of 11 December 1979 proposed an 18-cent-a-gallon excise on transportation fuel.",
+  "conf": "firm",
+  "src": "economy-1979.json",
+  "topics": [
+   "budget",
+   "energy"
+  ]
+ },
+ {
+  "id": "F005",
+  "text": "Stan Hovdebo (NDP) won the Prince Albert by-election on 19 November 1979.",
+  "conf": "firm",
+  "src": "people-1979.json",
+  "topics": [
+   "byelection"
+  ]
+ }
+]

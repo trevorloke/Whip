@@ -1,0 +1,511 @@
+[
+ {
+  "id": "F001",
+  "text": "The 22 May 1979 election returned PC 136, Liberal 114, NDP 26, Social Credit 6, of 282 seats; a majority is 142.",
+  "conf": "firm",
+  "src": "DESIGN §12.1; ridings-1979.json",
+  "topics": [
+   "parliament",
+   "seats"
+  ]
+ },
+ {
+  "id": "F002",
+  "text": "Joe Clark was sworn in as Prime Minister on 4 June 1979, aged 39, the youngest Prime Minister to that date.",
+  "conf": "firm",
+  "src": "people-1979.json; Wikipedia Joe Clark",
+  "topics": [
+   "government"
+  ]
+ },
+ {
+  "id": "F003",
+  "text": "Ten of the 282 MPs elected in 1979 are women.",
+  "conf": "firm",
+  "src": "DESIGN §12.1; people-1979.json",
+  "topics": [
+   "parliament"
+  ]
+ },
+ {
+  "id": "F004",
+  "text": "The Progressive Conservatives won only two seats in Quebec in 1979.",
+  "conf": "firm",
+  "src": "ridings-1979.json",
+  "topics": [
+   "quebec",
+   "seats"
+  ]
+ },
+ {
+  "id": "F005",
+  "text": "James Jerome, a Liberal, remains Speaker of the House.",
+  "conf": "firm",
+  "src": "people-1979.json houseOfficers",
+  "topics": [
+   "parliament"
+  ]
+ },
+ {
+  "id": "F006",
+  "text": "Social Credit's six MPs are all from Quebec; it lacks the 12 seats needed for official party status.",
+  "conf": "firm",
+  "src": "DESIGN §3.2; ridings-1979.json",
+  "topics": [
+   "socred",
+   "parliament"
+  ]
+ },
+ {
+  "id": "F007",
+  "text": "Fabien Roy, MP for Beauce, leads the federal Social Credit party (the Ralliement créditiste tradition).",
+  "conf": "firm",
+  "src": "people-1979.json partyLeaders",
+  "topics": [
+   "socred"
+  ]
+ },
+ {
+  "id": "F008",
+  "text": "Ed Broadbent leads the NDP; Pierre Trudeau leads the Liberal Official Opposition.",
+  "conf": "firm",
+  "src": "people-1979.json partyLeaders",
+  "topics": [
+   "parties"
+  ]
+ },
+ {
+  "id": "F009",
+  "text": "Edward Schreyer is Governor General.",
+  "conf": "firm",
+  "src": "people-1979.json governorGeneral",
+  "topics": [
+   "crown"
+  ]
+ },
+ {
+  "id": "F010",
+  "text": "In summer 1979 the government expanded the intake of Indochinese refugees and matched private sponsorships by churches and community groups.",
+  "conf": "fairly_sure",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "boat_people",
+   "immigration"
+  ]
+ },
+ {
+  "id": "F011",
+  "text": "Clark promised during the 1979 campaign to move Canada's embassy in Israel from Tel Aviv to Jerusalem.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "embassy",
+   "external"
+  ]
+ },
+ {
+  "id": "F012",
+  "text": "Robert Stanfield was asked to study the embassy question; the move was dropped on 29 October 1979.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "embassy"
+  ]
+ },
+ {
+  "id": "F013",
+  "text": "The government promised to privatize Petro-Canada; polls showed most Canadians opposed.",
+  "conf": "fairly_sure",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "petro_can",
+   "energy"
+  ]
+ },
+ {
+  "id": "F014",
+  "text": "The PCs promised a mortgage-interest and property-tax credit for homeowners, to be phased in.",
+  "conf": "fairly_sure",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "mortgage_deductibility"
+  ]
+ },
+ {
+  "id": "F015",
+  "text": "Ray Hnatyshyn, Minister of Energy, Mines and Resources, negotiated oil prices with Alberta.",
+  "conf": "fairly_sure",
+  "src": "research-events.md §1.1; people-1979.json cabinet",
+  "topics": [
+   "oil_pricing",
+   "energy"
+  ]
+ },
+ {
+  "id": "F016",
+  "text": "John Crosbie is Minister of Finance.",
+  "conf": "firm",
+  "src": "people-1979.json cabinet",
+  "topics": [
+   "budget",
+   "government"
+  ]
+ },
+ {
+  "id": "F017",
+  "text": "Flora MacDonald is Secretary of State for External Affairs.",
+  "conf": "firm",
+  "src": "people-1979.json cabinet",
+  "topics": [
+   "external",
+   "government"
+  ]
+ },
+ {
+  "id": "F018",
+  "text": "Walter Baker is President of the Privy Council and Government House Leader.",
+  "conf": "fairly_sure",
+  "src": "people-1979.json cabinet",
+  "topics": [
+   "parliament",
+   "government"
+  ]
+ },
+ {
+  "id": "F019",
+  "text": "Bill Kempling is Chief Government Whip.",
+  "conf": "firm",
+  "src": "people-1979.json houseOfficers",
+  "topics": [
+   "parliament",
+   "whip"
+  ]
+ },
+ {
+  "id": "F020",
+  "text": "Newfoundland voted on 18 June 1979; Brian Peckford's PCs won 33 of 52 seats.",
+  "conf": "firm",
+  "src": "people-1979.json provinces",
+  "topics": [
+   "provincial"
+  ]
+ },
+ {
+  "id": "F021",
+  "text": "Don Jamieson left federal politics to lead the Newfoundland Liberals; Roger Simmons (Liberal) won Burin—St. George's on 19 September 1979.",
+  "conf": "firm",
+  "src": "people-1979.json byElections1979",
+  "topics": [
+   "byelection"
+  ]
+ },
+ {
+  "id": "F022",
+  "text": "René Lévesque's Parti Québécois governs Quebec and has promised a referendum on sovereignty-association.",
+  "conf": "firm",
+  "src": "people-1979.json provinces",
+  "topics": [
+   "referendum",
+   "quebec"
+  ]
+ },
+ {
+  "id": "F023",
+  "text": "Claude Ryan leads the Quebec Liberal Party.",
+  "conf": "firm",
+  "src": "Wikipedia Claude Ryan",
+  "topics": [
+   "referendum",
+   "quebec"
+  ]
+ },
+ {
+  "id": "F024",
+  "text": "Peter Lougheed is Premier of Alberta; Bill Davis is Premier of Ontario.",
+  "conf": "firm",
+  "src": "people-1979.json provinces",
+  "topics": [
+   "oil_pricing",
+   "provincial"
+  ]
+ },
+ {
+  "id": "F025",
+  "text": "Allan Blakeney's NDP governs Saskatchewan; Bill Bennett's Social Credit governs British Columbia.",
+  "conf": "firm",
+  "src": "people-1979.json provinces",
+  "topics": [
+   "provincial"
+  ]
+ },
+ {
+  "id": "F026",
+  "text": "Every other province in June 1979 has a PC premier except Quebec (PQ), Saskatchewan (NDP) and British Columbia (Social Credit).",
+  "conf": "firm",
+  "src": "people-1979.json provinces",
+  "topics": [
+   "provincial"
+  ]
+ },
+ {
+  "id": "F027",
+  "text": "The Election Expenses Act of 1974 introduced tax credits for political donations and spending limits.",
+  "conf": "firm",
+  "src": "research-events.md Part 2 #48",
+  "topics": [
+   "fundraising"
+  ]
+ },
+ {
+  "id": "F028",
+  "text": "Capital punishment was abolished in Canada in 1976.",
+  "conf": "firm",
+  "src": "research-events.md Part 2 #39",
+  "topics": [
+   "free_vote"
+  ]
+ },
+ {
+  "id": "F029",
+  "text": "Members' statements under Standing Order 43 precede Question Period on sitting days.",
+  "conf": "fairly_sure",
+  "src": "research-procedure.md",
+  "topics": [
+   "parliament"
+  ]
+ },
+ {
+  "id": "F030",
+  "text": "Senator Claude Wagner died on 11 July 1979.",
+  "conf": "firm",
+  "src": "people-1979.json people",
+  "topics": [
+   "death"
+  ]
+ },
+ {
+  "id": "F031",
+  "text": "John Diefenbaker, Prime Minister from 1957 to 1963 and MP for Prince Albert, died on 16 August 1979.",
+  "conf": "firm",
+  "src": "people-1979.json people",
+  "topics": [
+   "death",
+   "prince_albert"
+  ]
+ },
+ {
+  "id": "F032",
+  "text": "Diefenbaker was buried in Saskatoon after a state funeral.",
+  "conf": "fairly_sure",
+  "src": "Wikipedia John Diefenbaker",
+  "topics": [
+   "death"
+  ]
+ },
+ {
+  "id": "F033",
+  "text": "Stan Hovdebo (NDP) won the Prince Albert by-election on 19 November 1979.",
+  "conf": "firm",
+  "src": "people-1979.json byElections1979",
+  "topics": [
+   "byelection",
+   "prince_albert"
+  ]
+ },
+ {
+  "id": "F040",
+  "text": "The 31st Parliament opened with the Speech from the Throne on 9 October 1979.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "parliament"
+  ]
+ },
+ {
+  "id": "F041",
+  "text": "Freedom-of-information legislation was introduced in the autumn of 1979.",
+  "conf": "?",
+  "src": "research-events.md §1.1 [check]",
+  "topics": [
+   "freedom_of_information"
+  ]
+ },
+ {
+  "id": "F050",
+  "text": "On 10 November 1979 a CP Rail train carrying chlorine and propane derailed in Mississauga; about 220,000 people were evacuated and no one died.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "disaster",
+   "mississauga"
+  ]
+ },
+ {
+  "id": "F060",
+  "text": "Pierre Trudeau announced on 21 November 1979 that he would resign as Liberal leader; a convention was planned for March 1980.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "leadership",
+   "liberal"
+  ]
+ },
+ {
+  "id": "F061",
+  "text": "On 18 December 1979 Trudeau withdrew his resignation at his caucus's request; the convention was cancelled.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "leadership",
+   "liberal"
+  ]
+ },
+ {
+  "id": "F070",
+  "text": "John Crosbie's budget of 11 December 1979 included an excise tax of 18 cents a gallon on gasoline.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "budget",
+   "gas_tax"
+  ]
+ },
+ {
+  "id": "F071",
+  "text": "Crosbie described his budget as \"short-term pain for long-term gain\".",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "budget"
+  ]
+ },
+ {
+  "id": "F072",
+  "text": "On 13 December 1979 the government was defeated 139 to 133 on an NDP subamendment to the budget motion, moved by Bob Rae.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "confidence",
+   "budget"
+  ]
+ },
+ {
+  "id": "F073",
+  "text": "The Social Credit MPs abstained on the 13 December vote.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "confidence",
+   "socred"
+  ]
+ },
+ {
+  "id": "F074",
+  "text": "Parliament was dissolved on 14 December 1979 and an election called for 18 February 1980.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "election"
+  ]
+ },
+ {
+  "id": "F075",
+  "text": "The 18 February 1980 election returned Liberal 147, PC 103, NDP 32, Social Credit 0.",
+  "conf": "firm",
+  "src": "DESIGN §12.2",
+  "topics": [
+   "election"
+  ]
+ },
+ {
+  "id": "F080",
+  "text": "The Quebec government made its referendum question public in December 1979.",
+  "conf": "fairly_sure",
+  "src": "recall",
+  "topics": [
+   "referendum"
+  ]
+ },
+ {
+  "id": "F081",
+  "text": "The Quebec referendum was held on 20 May 1980; No won with 59.6%.",
+  "conf": "firm",
+  "src": "people-1979.json provinces[QC]; DESIGN §12.2",
+  "topics": [
+   "referendum"
+  ]
+ },
+ {
+  "id": "F082",
+  "text": "Quebec's white paper on sovereignty-association appeared in late 1979.",
+  "conf": "fairly_sure",
+  "src": "recall",
+  "topics": [
+   "referendum"
+  ]
+ },
+ {
+  "id": "F090",
+  "text": "Soviet forces intervened in Afghanistan in the last week of December 1979.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "external"
+  ]
+ },
+ {
+  "id": "F091",
+  "text": "On 28 January 1980 six American diplomats sheltered by Canadians left Tehran on Canadian passports; Ambassador Ken Taylor was widely praised.",
+  "conf": "firm",
+  "src": "research-events.md §1.1",
+  "topics": [
+   "external"
+  ]
+ },
+ {
+  "id": "F100",
+  "text": "The world oil price roughly doubled in 1979 after the Iranian revolution.",
+  "conf": "firm",
+  "src": "research-economy.md",
+  "topics": [
+   "energy",
+   "economy"
+  ]
+ },
+ {
+  "id": "F101",
+  "text": "Inflation in Canada ran at roughly 9 per cent in 1979.",
+  "conf": "?",
+  "src": "DESIGN §12.1 [?]",
+  "topics": [
+   "economy"
+  ]
+ },
+ {
+  "id": "F102",
+  "text": "Gerald Bouey is Governor of the Bank of Canada.",
+  "conf": "firm",
+  "src": "Wikipedia Gerald Bouey",
+  "topics": [
+   "economy"
+  ]
+ },
+ {
+  "id": "F103",
+  "text": "Prices were still quoted in gallons and miles in 1979; metric conversion was under way.",
+  "conf": "fairly_sure",
+  "src": "research-events.md F bonus",
+  "topics": [
+   "period"
+  ]
+ },
+ {
+  "id": "F104",
+  "text": "Francis Fox resigned from the Trudeau cabinet in 1978.",
+  "conf": "firm",
+  "src": "DESIGN §12.4 rule 8 (fact pack only; neutral wording; never extended)",
+  "topics": [
+   "public_record"
+  ]
+ }
+]

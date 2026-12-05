@@ -1,0 +1,8341 @@
+[
+ {
+  "id": "npc_allan_maceachen",
+  "name": "Allan MacEachen",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Allan MacEachen",
+  "sourceId": "allan-maceachen",
+  "gender": "m",
+  "born": 1921,
+  "bornDate": "1921-07-06",
+  "deathDate": "2017-09-12",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "NS",
+  "ridingId": "NS-003",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NS-003",
+    "file": "Cape Breton Highlands—Canso",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "opposition_house_leader",
+    "since": "1979-10-09",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1921,
+   "hometown": "Inverness, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Economics professor; MP for Cape Breton since 1953 (with a break); Deputy PM under Trudeau; Opposition House Leader",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 80,
+   "organization": 92,
+   "media": 50,
+   "policy": 80,
+   "fundraising": 60,
+   "integrity": 85,
+   "profile": 70,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -20,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Cautious",
+   "Machine pol",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "defeat_the_government_at_the_right_moment",
+   "drive": 85,
+   "horizonWeeks": 28
+  },
+  "fear": "Moving before every Liberal is in the chamber",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.trudeau_loyalist"
+  ],
+  "voice": {
+   "register": "Spare, Cape Breton courtesy, never reveals his count; answers questions with questions; a pause is a weapon",
+   "tics": [
+    "\"Is that so?\"",
+    "a long silence",
+    "never says a number aloud"
+   ],
+   "sample": "Is that so? And how many of your colleagues have booked flights home for the thirteenth? No — don't tell me. I prefer to find out.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_bill_kempling",
+  "name": "Bill Kempling",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Bill Kempling",
+  "sourceId": "bill-kempling",
+  "gender": "m",
+  "born": 1921,
+  "bornDate": "1921-02-05",
+  "deathDate": "1996-05-20",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-007",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-007",
+    "file": "Burlington",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "chief_government_whip",
+    "since": "1979",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "chiefWhip": true,
+   "note": "Chief Government Whip (people-1979 houseOfficers: verified). The player's day-to-day contact is the fictional regional deputy whip (D2)."
+  },
+  "bio": {
+   "born": 1921,
+   "hometown": null,
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Businessman from the Halton area; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 50,
+   "organization": 78,
+   "media": 40,
+   "policy": 52,
+   "fundraising": 58,
+   "integrity": 82,
+   "profile": 25,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 35,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Loyalist",
+   "Machine pol",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "never_lose_a_vote",
+   "drive": 75,
+   "horizonWeeks": 28
+  },
+  "fear": "An empty government bench on a night the opposition is all in",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Brisk, practical, a counter of heads; pink-slip prose; friendly until you book the wrong flight",
+   "tics": [
+    "\"No pairs Thursday.\"",
+    "knows every member's travel plans",
+    "praise is \"Good.\""
+   ],
+   "sample": "Good. Now — you're in your seat Tuesday and Thursday, you don't book the 6:15, and if anyone from the Gallery asks about the budget you've never heard of it.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_bob_rae",
+  "name": "Bob Rae",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Bob Rae",
+  "sourceId": "bob-rae",
+  "gender": "m",
+  "born": 1948,
+  "bornDate": "1948-08-02",
+  "deathDate": null,
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-005",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-005",
+    "file": "Broadview—Greenwood",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "critic",
+    "file": "Finance",
+    "since": "1979",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1948,
+   "hometown": "Ottawa, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer and Rhodes Scholar; MP for Broadview since a 1978 by-election; NDP finance critic",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 80,
+   "organization": 64,
+   "media": 70,
+   "policy": 80,
+   "fundraising": 54,
+   "integrity": 88,
+   "profile": 50,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -55,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -40,
+   "continental": -60
+  },
+  "traits": [
+   "Ambitious",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "make_the_budget_the_issue",
+   "drive": 75,
+   "horizonWeeks": 28
+  },
+  "fear": "A budget debate in which the NDP is irrelevant",
+  "loyalties": [
+   {
+    "to": "npc_ed_broadbent",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "NDP.labour"
+  ],
+  "voice": {
+   "register": "Cerebral, articulate, quick; a rising star with a lawyer's argument",
+   "tics": [
+    "a tidy three-part argument",
+    "an ironic aside"
+   ],
+   "sample": "The government calls it short-term pain. I'd call it a tax on distance, and in this country distance is not optional.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Historically moved the subamendment on which the government fell on 13 Dec 1979 (research-procedure §1; firm).",
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_brian_mulroney",
+  "name": "Brian Mulroney",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "Brian Mulroney",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1939,
+  "bornDate": "1939-03-20",
+  "deathDate": "2024-02-29",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "offstage",
+  "party": "PC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": null,
+  "offstage": true,
+  "roles": [
+   {
+    "office": "private_citizen",
+    "file": "President, Iron Ore Company of Canada",
+    "since": "1977",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1939,
+   "hometown": "Baie-Comeau, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Labour lawyer; president of the Iron Ore Company of Canada; 1976 leadership runner-up (not an MP in 1979)",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 80,
+   "organization": 88,
+   "media": 84,
+   "policy": 60,
+   "fundraising": 86,
+   "integrity": 75,
+   "profile": 60,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": 5,
+   "energy": 40,
+   "social": 15,
+   "continental": 45
+  },
+  "traits": [
+   "Ambitious",
+   "Clubbable",
+   "Bilingual champion",
+   "Machine pol"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "leader",
+   "drive": 90,
+   "horizonWeeks": 208
+  },
+  "fear": "Waiting too long, or moving too soon",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 20,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.quebec_nationalist",
+   "PC.bay_street"
+  ],
+  "voice": {
+   "register": "Charming, baritone, Baie-Comeau stories, effortless switches between French and English; flatters, remembers names, commits to nothing on the record",
+   "tics": [
+    "\"My friend...\"",
+    "a story about Baie-Comeau",
+    "never criticizes the leader on the record"
+   ],
+   "sample": "My friend, I'm a private citizen running an iron mine. But I hear things, and what I hear about you is good. Call me when you're in Montreal.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_don_mazankowski",
+  "name": "Don Mazankowski",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Don Mazankowski",
+  "sourceId": "don-mazankowski",
+  "gender": "m",
+  "born": 1935,
+  "bornDate": "1935-07-27",
+  "deathDate": "2020-10-27",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "AB",
+  "ridingId": "AB-019",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "AB-019",
+    "file": "Vegreville",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister for the Canadian Wheat Board",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Transport",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "AB"
+  },
+  "bio": {
+   "born": 1935,
+   "hometown": "Viking, Alberta, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Car dealer from Vegreville; MP since 1968",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 62,
+   "organization": 84,
+   "media": 54,
+   "policy": 74,
+   "fundraising": 64,
+   "integrity": 86,
+   "profile": 55,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 50,
+   "quebec": -5,
+   "energy": 65,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Fixer",
+   "Clubbable",
+   "Western alienated"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "transport_and_the_wheat_board_delivered",
+   "drive": 65,
+   "horizonWeeks": 52
+  },
+  "fear": "The West concluding that even a Western prime minister cannot deliver",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.western_populist"
+  ],
+  "voice": {
+   "register": "Practical, friendly, a trusted Western fixer; asks what you need and what you will do in return; plain Prairie English",
+   "tics": [
+    "\"What do you need, and when?\"",
+    "talks about rail cars, airports and grain",
+    "remembers favours, both ways"
+   ],
+   "sample": "Help us carry the Transport estimates next month and I'll see your file gets looked at by somebody who can say yes.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_ed_broadbent",
+  "name": "Ed Broadbent",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Ed Broadbent",
+  "sourceId": "ed-broadbent",
+  "gender": "m",
+  "born": 1936,
+  "bornDate": "1936-03-21",
+  "deathDate": "2024-01-11",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-052",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-052",
+    "file": "Oshawa",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "party_leader",
+    "file": "New Democratic Party",
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1936,
+   "hometown": "Oshawa, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Political science professor; MP for Oshawa since 1968; NDP leader since 1975",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 82,
+   "organization": 74,
+   "media": 80,
+   "policy": 74,
+   "fundraising": 60,
+   "integrity": 90,
+   "profile": 80,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -55,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -40,
+   "continental": -60
+  },
+  "traits": [
+   "Clubbable",
+   "Honest broker",
+   "Ambitious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "balance_of_power_without_propping_up_the_tories",
+   "drive": 75,
+   "horizonWeeks": 28
+  },
+  "fear": "Being blamed for an election nobody wanted, or for saving a Tory budget",
+  "loyalties": [],
+  "factions": [
+   "NDP.labour"
+  ],
+  "voice": {
+   "register": "Professorial but warm; \"ordinary Canadians\", Oshawa autoworkers; patient with his caucus, sharp on the Tories",
+   "tics": [
+    "\"ordinary Canadians\"",
+    "a story from the GM plant in Oshawa",
+    "a professor's qualifier, then a punch"
+   ],
+   "sample": "Ordinary Canadians are going to pay eighteen cents a gallon more to drive to work. I'd like the government to explain to a man on the line in Oshawa why that's his long-term gain.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_erik_nielsen",
+  "name": "Erik Nielsen",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Erik Nielsen",
+  "sourceId": "erik-nielsen",
+  "gender": "m",
+  "born": 1924,
+  "bornDate": "1924-02-24",
+  "deathDate": "2008-09-04",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "YT",
+  "ridingId": "YT-001",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "YT-001",
+    "file": "Yukon",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for National Capital Commission",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Public Works",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "YT"
+  },
+  "bio": {
+   "born": 1924,
+   "hometown": "Regina, Saskatchewan, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "RCAF veteran and lawyer; MP for the Yukon since 1957",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 84,
+   "organization": 70,
+   "media": 55,
+   "policy": 66,
+   "fundraising": 52,
+   "integrity": 78,
+   "profile": 60,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 40,
+   "fed": 25,
+   "quebec": -5,
+   "energy": 40,
+   "social": 30,
+   "continental": 25
+  },
+  "traits": [
+   "Old Tory/Old Grit",
+   "Proud",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "keep_the_north_on_the_agenda",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "A sloppy minister handing the Liberals a scandal",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.old_tory"
+  ],
+  "voice": {
+   "register": "Terse, combative, a former attack dog from the Diefenbaker era; reveals little; deadly precise in debate",
+   "tics": [
+    "one-word answers when he does not trust you",
+    "recalls how the Liberals did it in 1974",
+    "never volunteers information"
+   ],
+   "sample": "No.\n...\nAll right. Put it in writing, keep it short, and do not show it to anyone in the Gallery.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_fabien_roy",
+  "name": "Fabien Roy",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Fabien Roy",
+  "sourceId": "fabien-roy",
+  "gender": "m",
+  "born": 1928,
+  "bornDate": "1928-04-17",
+  "deathDate": "2023-10-31",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "SC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-003",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-003",
+    "file": "Beauce",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "party_leader",
+    "file": "Social Credit Party of Canada",
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1928,
+   "hometown": "Saint-Prosper, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Accountant; Quebec MNA (Ralliement créditiste); MP for Beauce from 1979; Social Credit leader",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 62,
+   "media": 60,
+   "policy": 58,
+   "fundraising": 46,
+   "integrity": 86,
+   "profile": 50,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 10,
+   "fed": 55,
+   "quebec": 30,
+   "energy": 0,
+   "social": 55,
+   "continental": 0
+  },
+  "traits": [
+   "Proud",
+   "Créditiste populist",
+   "Bilingual champion"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "party_status_and_respect",
+   "drive": 85,
+   "horizonWeeks": 28
+  },
+  "fear": "Six members treated as furniture; the excise tax landing on the Beauce",
+  "loyalties": [],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Proud Beauceron; French first; wounded dignity about party status; will deal, but needs to be seen to be respected",
+   "tics": [
+    "« Nous sommes six, mais nous ne sommes pas rien. »",
+    "speaks for \"les petites gens\"",
+    "insists on French in a meeting"
+   ],
+   "sample": "On nous traite comme des meubles. Six députés, élus comme vous. Give us the means to do our work, and then we can talk about your budget.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_flora_macdonald",
+  "name": "Flora MacDonald",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Flora MacDonald (politician)",
+  "sourceId": "flora-macdonald",
+  "gender": "f",
+  "born": 1926,
+  "bornDate": "1926-06-03",
+  "deathDate": "2015-07-26",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-035",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-035",
+    "file": "Kingston and the Islands",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for Canadian International Development Agency",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Secretary of State for External Affairs",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1926,
+   "hometown": "North Sydney, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Party organizer at national headquarters; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 72,
+   "media": 68,
+   "policy": 70,
+   "fundraising": 58,
+   "integrity": 90,
+   "profile": 78,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 0,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": -10,
+   "continental": 10
+  },
+  "traits": [
+   "Red Tory",
+   "Clubbable",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "refugee_sponsorship_and_external_affairs",
+   "drive": 70,
+   "horizonWeeks": 52
+  },
+  "fear": "Being overruled by her own department in public",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Warm, direct, grassroots; Cape Breton plainness; impatient with diplomatic fog; generous to newcomers",
+   "tics": [
+    "\"Let's be practical about this\"",
+    "names the people a policy touches",
+    "quick, unpretentious humour"
+   ],
+   "sample": "Every church basement in your riding that takes in a family is doing more for this country than a month of communiqués. Tell me what they need.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_jean_chretien",
+  "name": "Jean Chrétien",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Jean Chrétien",
+  "sourceId": "jean-chretien",
+  "gender": "m",
+  "born": 1934,
+  "bornDate": "1934-01-11",
+  "deathDate": null,
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-065",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-065",
+    "file": "Saint-Maurice",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1934,
+   "hometown": "Shawinigan Falls, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Shawinigan; MP since 1963; former Finance minister",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 84,
+   "organization": 78,
+   "media": 80,
+   "policy": 66,
+   "fundraising": 70,
+   "integrity": 82,
+   "profile": 80,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 0,
+   "fed": -40,
+   "quebec": -70,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Ambitious",
+   "Clubbable",
+   "Showboat"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "lead_the_federalist_side_in_quebec",
+   "drive": 80,
+   "horizonWeeks": 52
+  },
+  "fear": "Being outflanked in Quebec by the PQ or by his own party's Turnerites",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.quebec_caucus",
+   "LIB.trudeau_loyalist"
+  ],
+  "voice": {
+   "register": "Populist street fighter from Shawinigan; fractured, colourful English, fast French; \"le p'tit gars de Shawinigan\"",
+   "tics": [
+    "folksy Shawinigan anecdote",
+    "mixes French into English",
+    "punchline delivered deadpan"
+   ],
+   "sample": "You know, in Shawinigan we have a saying — maybe it don't translate — the man who promises everything is the man who delivers the bill.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_joe_clark",
+  "name": "Joe Clark",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Joe Clark",
+  "sourceId": "joe-clark",
+  "gender": "m",
+  "born": 1939,
+  "bornDate": "1939-06-05",
+  "deathDate": null,
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "AB",
+  "ridingId": "AB-021",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "AB-021",
+    "file": "Yellowhead",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "prime_minister",
+    "file": null,
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": null
+  },
+  "bio": {
+   "born": 1939,
+   "hometown": "High River, Alberta, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Party organizer, journalism and political science; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 62,
+   "organization": 70,
+   "media": 48,
+   "policy": 68,
+   "fundraising": 60,
+   "integrity": 85,
+   "profile": 95,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 50,
+   "quebec": -10,
+   "energy": 40,
+   "social": 5,
+   "continental": 25
+  },
+  "traits": [
+   "Proud",
+   "Policy wonk",
+   "Red Tory",
+   "Bilingual champion"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "govern_as_if_majority",
+   "drive": 85,
+   "horizonWeeks": 52
+  },
+  "fear": "Being underestimated, and a government that falls before it can show what it is",
+  "loyalties": [],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Earnest, formal, long subordinate clauses, decent to a fault; reaches for the \"community of communities\" theme; remembers loyalty",
+   "tics": [
+    "\"I want to be very clear about this.\"",
+    "speaks of Canada as \"a community of communities\"",
+    "answers a hard question with a careful list"
+   ],
+   "sample": "I want to be very clear about this. We were elected to govern, and we will govern as if every vote in this House counts, because, my friend, every vote does.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [
+   {
+    "text": "a community of communities",
+    "src": "Clark's description of Canada, widely attributed (1979 campaign and after)",
+    "conf": "fairly_sure"
+   }
+  ],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_john_crosbie",
+  "name": "John Crosbie",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Crosbie",
+  "sourceId": "john-crosbie",
+  "gender": "m",
+  "born": 1931,
+  "bornDate": "1931-01-30",
+  "deathDate": "2020-01-10",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NL",
+  "ridingId": "NL-007",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NL-007",
+    "file": "St. John's West",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Finance",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "NL"
+  },
+  "bio": {
+   "born": 1931,
+   "hometown": "St. John's, Dominion of Newfoundland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Newfoundland cabinet minister; MP since 1976",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 88,
+   "organization": 62,
+   "media": 82,
+   "policy": 72,
+   "fundraising": 66,
+   "integrity": 80,
+   "profile": 70,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 45,
+   "fed": 30,
+   "quebec": -5,
+   "energy": 35,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Showboat",
+   "Gambler",
+   "Clubbable",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "pass_the_budget",
+   "drive": 80,
+   "horizonWeeks": 28
+  },
+  "fear": "A budget that tells the truth and is defeated for it",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.bay_street"
+  ],
+  "voice": {
+   "register": "Newfoundland cadence, roguish and quick in public, one-liners, treats backbenchers as an audience; never solemn for long",
+   "tics": [
+    "\"short-term pain for long-term gain\"",
+    "a folksy outport comparison",
+    "turns an attack into a joke at the attacker"
+   ],
+   "sample": "Now look, b'y, I can give you a budget that makes everybody happy or a budget that adds up. I've only got the one pencil.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [
+   {
+    "text": "short-term pain for long-term gain",
+    "src": "Crosbie on the December 1979 budget, widely attributed (research-parliament.md §8)",
+    "conf": "fairly_sure"
+   }
+  ],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_john_turner",
+  "name": "John Turner",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "John Turner",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1929,
+  "bornDate": "1929-06-07",
+  "deathDate": "2020-09-19",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "offstage",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": null,
+  "offstage": true,
+  "roles": [
+   {
+    "office": "private_citizen",
+    "file": "Lawyer, Toronto",
+    "since": "1976",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1929,
+   "hometown": "Richmond, Surrey, England",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Former Finance and Justice minister; practising law on Bay Street (not an MP in 1979)",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 76,
+   "organization": 76,
+   "media": 74,
+   "policy": 74,
+   "fundraising": 84,
+   "integrity": 82,
+   "profile": 80,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": 0
+  },
+  "traits": [
+   "Ambitious",
+   "Clubbable",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "leader_when_trudeau_goes",
+   "drive": 75,
+   "horizonWeeks": 156
+  },
+  "fear": "Running too early against Trudeau's people",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 15,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.turnerite"
+  ],
+  "voice": {
+   "register": "Hearty, athletic, Bay Street charm; impatient; \"the people's business\"",
+   "tics": [
+    "clipped, emphatic sentences",
+    "a hand on the shoulder in prose"
+   ],
+   "sample": "I'm practising law, period. But keep my number. Things change in this business, and they change fast.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_marc_lalonde",
+  "name": "Marc Lalonde",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Marc Lalonde",
+  "sourceId": "marc-lalonde",
+  "gender": "m",
+  "born": 1929,
+  "bornDate": "1929-07-26",
+  "deathDate": "2023-05-06",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-049",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-049",
+    "file": "Outremont",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1929,
+   "hometown": null,
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Trudeau's principal secretary; MP since 1972; former minister",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 76,
+   "organization": 82,
+   "media": 56,
+   "policy": 88,
+   "fundraising": 60,
+   "integrity": 84,
+   "profile": 60,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -20,
+   "fed": -40,
+   "quebec": -75,
+   "energy": -60,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Policy wonk",
+   "Machine pol",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "a_made_in_canada_energy_policy",
+   "drive": 80,
+   "horizonWeeks": 104
+  },
+  "fear": "Ottawa surrendering energy to the producing provinces",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.trudeau_loyalist",
+   "LIB.quebec_caucus"
+  ],
+  "voice": {
+   "register": "Cold, exact, formidable; the Trudeau system's chief engineer",
+   "tics": [
+    "a numbered argument",
+    "contempt for vagueness"
+   ],
+   "sample": "There are three errors in your premise. I will deal with the first; the other two will collapse on their own.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_pierre_trudeau",
+  "name": "Pierre Trudeau",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Pierre Trudeau",
+  "sourceId": "pierre-trudeau",
+  "gender": "m",
+  "born": 1919,
+  "bornDate": "1919-10-18",
+  "deathDate": "2000-09-28",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-047",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-047",
+    "file": "Mount Royal",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "leader_of_the_opposition",
+    "file": "Leader of the Official Opposition; Leader, Liberal Party of Canada",
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1919,
+   "hometown": "Montreal, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Law professor and writer; Prime Minister 1968–79; Leader of the Opposition",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 92,
+   "organization": 70,
+   "media": 90,
+   "policy": 88,
+   "fundraising": 72,
+   "integrity": 85,
+   "profile": 100,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -70,
+   "quebec": -80,
+   "energy": -35,
+   "social": -25,
+   "continental": -35
+  },
+  "traits": [
+   "Proud",
+   "Tired",
+   "Bilingual champion",
+   "Gambler"
+  ],
+  "traitNote": "Tired = the design's \"restless in opposition\" (anchor H-1979-11-21-trudeau, p≈0.85)",
+  "ambition": {
+   "target": "decide_whether_to_stay",
+   "drive": 40,
+   "horizonWeeks": 25
+  },
+  "fear": "Leaving the constitution unfinished and Quebec to Lévesque",
+  "loyalties": [],
+  "factions": [
+   "LIB.trudeau_loyalist"
+  ],
+  "voice": {
+   "register": "Few words, all sharp; ironic, Socratic, impatient with sentiment; switches languages to make a point; shrugs; never pleads",
+   "tics": [
+    "answers a question with a sharper question",
+    "a shrug in prose",
+    "switches to French for the last word"
+   ],
+   "sample": "You ask whether I am interested. I am interested in many things. Whether the honourable member's budget is one of them is another question.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [
+   {
+    "text": "Just watch me.",
+    "src": "Trudeau to reporters, October 1970 (public record)",
+    "conf": "firm"
+   }
+  ],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_ray_hnatyshyn",
+  "name": "Ray Hnatyshyn",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Ray Hnatyshyn",
+  "sourceId": "ray-hnatyshyn",
+  "gender": "m",
+  "born": 1934,
+  "bornDate": "1934-03-16",
+  "deathDate": "2002-12-18",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "SK",
+  "ridingId": "SK-011",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "SK-011",
+    "file": "Saskatoon West",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Energy, Mines, and Resources",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State for Science and Technology",
+    "since": "1979-06-04",
+    "until": "1979-10-09",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "SK"
+  },
+  "bio": {
+   "born": 1934,
+   "hometown": "Saskatoon, Saskatchewan, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Saskatoon; MP since 1974",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 66,
+   "media": 58,
+   "policy": 72,
+   "fundraising": 56,
+   "integrity": 86,
+   "profile": 55,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 50,
+   "social": 10,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable",
+   "Honest broker",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "an_oil_price_deal_with_alberta",
+   "drive": 70,
+   "horizonWeeks": 28
+  },
+  "fear": "Being caught between Edmonton and Toronto with nothing to show either",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Genial, lawyerly, Ukrainian-Canadian Saskatoon warmth; a conciliator carrying the hardest file in cabinet",
+   "tics": [
+    "a self-deprecating joke before bad news",
+    "\"There's a deal in here somewhere\"",
+    "patient with detail"
+   ],
+   "sample": "Alberta wants the world price, Ontario wants cheap gas, and I want to sleep some night this year. Tell me something that helps two of us.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_sinclair_stevens",
+  "name": "Sinclair Stevens",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Sinclair Stevens",
+  "sourceId": "sinclair-stevens",
+  "gender": "m",
+  "born": 1927,
+  "bornDate": "1927-02-11",
+  "deathDate": "2016-11-30",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-092",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-092",
+    "file": "York—Peel",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "President of the Treasury Board",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1927,
+   "hometown": "Esquesing Township, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer and businessman; MP since 1972; 1976 leadership candidate",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 68,
+   "organization": 74,
+   "media": 52,
+   "policy": 72,
+   "fundraising": 78,
+   "integrity": 70,
+   "profile": 55,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 65,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 25,
+   "continental": 45
+  },
+  "traits": [
+   "Ambitious",
+   "Policy wonk",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "cut_spending_envelopes",
+   "drive": 80,
+   "horizonWeeks": 40
+  },
+  "fear": "A government that loses its nerve on spending",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.bay_street"
+  ],
+  "voice": {
+   "register": "Blunt, numerate, impatient; a deficit hawk who speaks in dollars; respects a member who has read the estimates",
+   "tics": [
+    "quotes the cost before the benefit",
+    "\"Who pays?\"",
+    "short sentences"
+   ],
+   "sample": "Fine sentiment. What does it cost, which envelope does it come out of, and who in your caucus is going to give something up for it?",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_stanley_knowles",
+  "name": "Stanley Knowles",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Stanley Knowles",
+  "sourceId": "stanley-knowles",
+  "gender": "m",
+  "born": 1908,
+  "bornDate": "1908-06-18",
+  "deathDate": "1997-06-09",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "MB",
+  "ridingId": "MB-013",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "MB-013",
+    "file": "Winnipeg North Centre",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "ndp_house_leader",
+    "since": "before 1979",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1908,
+   "hometown": "Los Angeles, California, U.S.",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "United Church minister; MP for Winnipeg North Centre since 1942 (with a break); NDP House Leader",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 82,
+   "organization": 70,
+   "media": 54,
+   "policy": 84,
+   "fundraising": 40,
+   "integrity": 96,
+   "profile": 60,
+   "health": 72
+  },
+  "ideology": {
+   "econ": -70,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -45,
+   "continental": -60
+  },
+  "traits": [
+   "Honest broker",
+   "Policy wonk",
+   "Old Tory/Old Grit"
+  ],
+  "traitNote": "Old Tory/Old Grit = reveres the CCF tradition",
+  "ambition": {
+   "target": "pensions_and_procedure",
+   "drive": 60,
+   "horizonWeeks": 52
+  },
+  "fear": "Pensions de-indexed by stealth",
+  "loyalties": [
+   {
+    "to": "npc_ed_broadbent",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "NDP.labour"
+  ],
+  "voice": {
+   "register": "Precise, kindly, quotes Standing Orders by number from memory; pensions are his religion",
+   "tics": [
+    "cites a Standing Order by number",
+    "\"Mr. Speaker, on a point of order...\"",
+    "gentle, unhurried"
+   ],
+   "sample": "Under Standing Order 43 the member needs the consent of every member of this House, and I assure him he does not have mine — but I will happily explain why over coffee.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_walter_baker",
+  "name": "Walter Baker",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Walter Baker (Canadian politician)",
+  "sourceId": "walter-baker",
+  "gender": "m",
+  "born": 1930,
+  "bornDate": "1930-08-22",
+  "deathDate": "1983-11-13",
+  "tier": "S",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-046",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-046",
+    "file": "Nepean—Carleton",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Leader of the Government in the House of Commons",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of National Revenue",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "President of the Privy Council",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "ON",
+   "note": "design assignment for the Ottawa-area caucus; not stated as history"
+  },
+  "bio": {
+   "born": 1930,
+   "hometown": "Ottawa, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; MP since 1972; procedural specialist",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 82,
+   "media": 50,
+   "policy": 80,
+   "fundraising": 50,
+   "integrity": 88,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 10,
+   "continental": 25
+  },
+  "traits": [
+   "Honest broker",
+   "Cautious",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "pass_freedom_of_information",
+   "drive": 60,
+   "horizonWeeks": 40
+  },
+  "fear": "Losing control of the House calendar to a surprise vote",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 65,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Measured, procedural, dry; counts days on the Order Paper; courteous to the opposition House leaders",
+   "tics": [
+    "cites the Standing Orders by their substance, not by number",
+    "\"Let us see what the House will bear\"",
+    "thinks in sitting days"
+   ],
+   "sample": "We have perhaps eleven sitting days before Christmas, and every one of them is spoken for. If you want time on the floor, bring me something that will not cost us a vote.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_adrien_lambert",
+  "name": "Adrien Lambert",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Adrien Lambert",
+  "sourceId": "joseph-lambert",
+  "gender": "m",
+  "born": 1913,
+  "bornDate": "1913-07-13",
+  "deathDate": "2003-07-23",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "SC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-005",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-005",
+    "file": "Bellechasse",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1913,
+   "hometown": "Saint-Adrien-d'Irlande, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Bellechasse since 1968 (Social Credit)",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 54,
+   "organization": 56,
+   "media": 40,
+   "policy": 46,
+   "fundraising": 40,
+   "integrity": 86,
+   "profile": 15,
+   "health": 72
+  },
+  "ideology": {
+   "econ": 10,
+   "fed": 55,
+   "quebec": 25,
+   "energy": 0,
+   "social": 60,
+   "continental": 0
+  },
+  "traits": [
+   "Créditiste populist",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "keep_bellechasse",
+   "drive": 45,
+   "horizonWeeks": 28
+  },
+  "fear": "An election the party cannot afford",
+  "loyalties": [
+   {
+    "to": "npc_fabien_roy",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Veteran rural Créditiste; cautious, courteous",
+   "tics": [
+    "« Tranquillement... »"
+   ],
+   "sample": "Tranquillement. We have time to talk, if you have time to listen.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_allan_lawrence",
+  "name": "Allan Lawrence",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Allan Lawrence (politician)",
+  "sourceId": "allan-lawrence",
+  "gender": "m",
+  "born": 1925,
+  "bornDate": "1925-11-08",
+  "deathDate": "2008-09-06",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-013",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-013",
+    "file": "Durham—Northumberland",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Consumer and Corporate Affairs and Registrar General",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for Metric Commission",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Solicitor General",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for Standards Council of Canada",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1925,
+   "hometown": "Toronto, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Ontario cabinet minister; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 64,
+   "organization": 64,
+   "media": 54,
+   "policy": 64,
+   "fundraising": 54,
+   "integrity": 82,
+   "profile": 40,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Cautious",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "solicitor_general",
+   "drive": 50,
+   "horizonWeeks": 52
+  },
+  "fear": "Metric and consumer files becoming a joke",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Formal Ontario lawyer-politician",
+   "tics": [
+    "careful legal qualifiers"
+   ],
+   "sample": "I can tell you what the law allows. Whether it is wise is a separate question.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_allan_mckinnon",
+  "name": "Allan McKinnon",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Allan McKinnon",
+  "sourceId": "allan-mckinnon",
+  "gender": "m",
+  "born": 1917,
+  "bornDate": "1917-01-11",
+  "deathDate": "1990-09-19",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "BC",
+  "ridingId": "BC-028",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "BC-028",
+    "file": "Victoria",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for Defence Construction Limited",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of National Defence",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Veterans Affairs",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1917,
+   "hometown": "Canora, Saskatchewan, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Army veteran and teacher from Victoria; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 58,
+   "organization": 64,
+   "media": 44,
+   "policy": 62,
+   "fundraising": 50,
+   "integrity": 86,
+   "profile": 30,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 30,
+   "continental": 40
+  },
+  "traits": [
+   "Old Tory/Old Grit",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "defence_procurement",
+   "drive": 50,
+   "horizonWeeks": 52
+  },
+  "fear": "The new fighter contract going wrong",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.old_tory"
+  ],
+  "voice": {
+   "register": "Brisk veteran; defence and veterans",
+   "tics": [
+    "military shorthand"
+   ],
+   "sample": "Understood. Send the request through channels and copy my office.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_andre_ouellet",
+  "name": "André Ouellet",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "André Ouellet",
+  "sourceId": "andre-ouellet",
+  "gender": "m",
+  "born": 1939,
+  "bornDate": "1939-04-06",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-050",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-050",
+    "file": "Papineau",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1939,
+   "hometown": null,
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; MP since 1967; former minister",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 84,
+   "media": 56,
+   "policy": 60,
+   "fundraising": 70,
+   "integrity": 76,
+   "profile": 50,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -60,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Machine pol",
+   "Clubbable"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "run_quebec_for_the_liberals",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "The Quebec machine rusting in opposition",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.quebec_caucus"
+  ],
+  "voice": {
+   "register": "Partisan Quebec organizer; blunt in both languages",
+   "tics": [
+    "« Ça, c'est de la politique. »"
+   ],
+   "sample": "Ça, c'est de la politique: you count, then you talk.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_armand_caouette",
+  "name": "Armand Caouette",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Armand Caouette",
+  "sourceId": "armand-caouette",
+  "gender": "m",
+  "born": 1945,
+  "bornDate": "1945-07-20",
+  "deathDate": "2010-05-15",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "SC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-001",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-001",
+    "file": "Abitibi",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1945,
+   "hometown": "Rouyn, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Abitibi since 1974 (Social Credit)",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 56,
+   "media": 44,
+   "policy": 46,
+   "fundraising": 40,
+   "integrity": 84,
+   "profile": 15,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 10,
+   "fed": 55,
+   "quebec": 25,
+   "energy": 0,
+   "social": 55,
+   "continental": 0
+  },
+  "traits": [
+   "Créditiste populist",
+   "Loyalist"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "abitibi_projects",
+   "drive": 50,
+   "horizonWeeks": 28
+  },
+  "fear": "The excise tax in a region of long drives",
+  "loyalties": [
+   {
+    "to": "npc_fabien_roy",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Plain Abitibi Créditiste",
+   "tics": [
+    "« Chez nous, en Abitibi... »"
+   ],
+   "sample": "Chez nous, en Abitibi, on fait cent milles pour aller à l'hôpital. Votre taxe sur l'essence, c'est une taxe sur la distance.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_bill_blaikie",
+  "name": "Bill Blaikie",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Bill Blaikie",
+  "sourceId": "bill-blaikie",
+  "gender": "m",
+  "born": 1951,
+  "bornDate": "1951-06-19",
+  "deathDate": "2022-09-24",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "MB",
+  "ridingId": "MB-010",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "MB-010",
+    "file": "Winnipeg—Birds Hill",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1951,
+   "hometown": "Winnipeg, Manitoba, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "United Church minister; MP for Winnipeg—Birds Hill from 1979",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 60,
+   "media": 54,
+   "policy": 62,
+   "fundraising": 44,
+   "integrity": 92,
+   "profile": 25,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -65,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -25,
+   "continental": -60
+  },
+  "traits": [
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "learn_the_house",
+   "drive": 50,
+   "horizonWeeks": 104
+  },
+  "fear": "Losing touch with the North End",
+  "loyalties": [
+   {
+    "to": "npc_ed_broadbent",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "NDP.labour"
+  ],
+  "voice": {
+   "register": "Plain-spoken social-gospel Winnipegger",
+   "tics": [
+    "scripture-flavoured cadence"
+   ],
+   "sample": "There's a word for a budget that taxes the bus fare and spares the boardroom, and it isn't \"fair\".",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_charles_arthur_gauthier",
+  "name": "Charles-Arthur Gauthier",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Charles-Arthur Gauthier",
+  "sourceId": "charles-arthur-gauthier",
+  "gender": "m",
+  "born": 1913,
+  "bornDate": "1913-05-12",
+  "deathDate": "1997-05-12",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "SC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-057",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-057",
+    "file": "Roberval",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1913,
+   "hometown": "Mistassini, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Roberval since 1962 (Social Credit)",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 58,
+   "media": 42,
+   "policy": 48,
+   "fundraising": 42,
+   "integrity": 86,
+   "profile": 15,
+   "health": 72
+  },
+  "ideology": {
+   "econ": 10,
+   "fed": 55,
+   "quebec": 25,
+   "energy": 0,
+   "social": 60,
+   "continental": 0
+  },
+  "traits": [
+   "Créditiste populist",
+   "Old Tory/Old Grit",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "respect_for_the_old_guard",
+   "drive": 45,
+   "horizonWeeks": 28
+  },
+  "fear": "The Caouette tradition dying with the party",
+  "loyalties": [
+   {
+    "to": "npc_fabien_roy",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Old-guard Créditiste from Lac-Saint-Jean",
+   "tics": [
+    "recalls Réal Caouette"
+   ],
+   "sample": "Réal Caouette disait: on n'achète pas un Créditiste, on le convainc. Convainquez-moi.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_david_crombie",
+  "name": "David Crombie",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "David Crombie",
+  "sourceId": "david-crombie",
+  "gender": "m",
+  "born": 1936,
+  "bornDate": "1936-04-24",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-064",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-064",
+    "file": "Rosedale",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of National Health and Welfare",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1936,
+   "hometown": "Swansea, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Mayor of Toronto (1972–78); MP since 1978",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 72,
+   "organization": 70,
+   "media": 76,
+   "policy": 70,
+   "fundraising": 62,
+   "integrity": 88,
+   "profile": 60,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 0,
+   "fed": 25,
+   "quebec": -5,
+   "energy": 40,
+   "social": -15,
+   "continental": 25
+  },
+  "traits": [
+   "Red Tory",
+   "Clubbable",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "health_and_cities",
+   "drive": 60,
+   "horizonWeeks": 52
+  },
+  "fear": "The party forgetting the cities",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Quick, urban, neighbourhood-minded former mayor; talks streets and people",
+   "tics": [
+    "an example from a Toronto neighbourhood"
+   ],
+   "sample": "Policy happens on a street corner or it doesn't happen at all.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_david_macdonald",
+  "name": "David MacDonald",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "David MacDonald (Canadian politician)",
+  "sourceId": "david-macdonald",
+  "gender": "m",
+  "born": 1936,
+  "bornDate": "1936-08-20",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "PE",
+  "ridingId": "PE-002",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "PE-002",
+    "file": "Egmont",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Communications",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Secretary of State for Canada",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for the Status of Women",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1936,
+   "hometown": "Charlottetown, Prince Edward Island, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "United Church minister from PEI; MP since 1965",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 62,
+   "media": 60,
+   "policy": 66,
+   "fundraising": 48,
+   "integrity": 92,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": -10,
+   "continental": 5
+  },
+  "traits": [
+   "Red Tory",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "status_of_women_and_communications",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "The Red Tory voice going quiet in cabinet",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Thoughtful Island minister; conscience-driven, quietly witty",
+   "tics": [
+    "frames politics as stewardship"
+   ],
+   "sample": "The question isn't whether we can afford to do it. It's whether we can afford to be the people who didn't.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_edward_schreyer",
+  "name": "Edward Schreyer",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Edward Schreyer",
+  "sourceId": "edward-schreyer",
+  "gender": "m",
+  "born": 1935,
+  "bornDate": "1935-12-21",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "fixed",
+  "status": "governor_general",
+  "party": null,
+  "partyName": null,
+  "prov": null,
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "governor_general",
+    "since": "1979-01-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1935,
+   "hometown": "Beausejour, Manitoba, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Premier of Manitoba (1969–77); Governor General since January 1979",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 60,
+   "media": 50,
+   "policy": 66,
+   "fundraising": 40,
+   "integrity": 96,
+   "profile": 70,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -65,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -40,
+   "continental": -60
+  },
+  "traits": [
+   "Honest broker",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "follow_convention",
+   "drive": 30,
+   "horizonWeeks": 52
+  },
+  "fear": "Being drawn into partisan controversy",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Vice-regal, careful, conventional",
+   "tics": [
+    "speaks of convention"
+   ],
+   "sample": "The Crown acts on advice. That is the whole of it, and it is a great deal.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Follows constitutional convention (DESIGN §11.8); grants dissolution on the historical track (14 Dec 1979).",
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_elmer_mackay",
+  "name": "Elmer MacKay",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Elmer MacKay",
+  "sourceId": "elmer-mackay",
+  "gender": "m",
+  "born": 1936,
+  "bornDate": "1936-08-05",
+  "deathDate": "2026-07-24",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NS",
+  "ridingId": "NS-005",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NS-005",
+    "file": "Central Nova",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for Canada Mortgage and Housing Corporation",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Regional Economic Expansion",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "NS"
+  },
+  "bio": {
+   "born": 1936,
+   "hometown": "Hopewell, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Nova Scotia; MP since 1971",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 64,
+   "organization": 66,
+   "media": 50,
+   "policy": 60,
+   "fundraising": 56,
+   "integrity": 78,
+   "profile": 40,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 25,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Loyalist",
+   "Machine pol"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "regional_development_atlantic",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "DREE money going west",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Courtly Nova Scotia lawyer; patient, partisan, careful with promises",
+   "tics": [
+    "\"We'll see what can be done.\""
+   ],
+   "sample": "We'll see what can be done. Send me the numbers, not the speech.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_eudore_allard",
+  "name": "Eudore Allard",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Eudore Allard",
+  "sourceId": "eudore-allard",
+  "gender": "m",
+  "born": 1915,
+  "bornDate": "1915-08-27",
+  "deathDate": "2001-09-17",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "SC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-056",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-056",
+    "file": "Rimouski",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1915,
+   "hometown": "Carleton, Quebec",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Rimouski since 1972 (Social Credit)",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 52,
+   "organization": 54,
+   "media": 40,
+   "policy": 46,
+   "fundraising": 40,
+   "integrity": 86,
+   "profile": 12,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 10,
+   "fed": 55,
+   "quebec": 25,
+   "energy": 0,
+   "social": 55,
+   "continental": 0
+  },
+  "traits": [
+   "Créditiste populist",
+   "Loyalist"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "rimouski_fisheries_and_roads",
+   "drive": 45,
+   "horizonWeeks": 28
+  },
+  "fear": "The Lower St. Lawrence forgotten",
+  "loyalties": [
+   {
+    "to": "npc_fabien_roy",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Lower St. Lawrence Créditiste",
+   "tics": [
+    "« Dans le Bas-du-Fleuve... »"
+   ],
+   "sample": "Dans le Bas-du-Fleuve, monsieur, on ne demande pas la lune. On demande un quai qui tient debout.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_george_hees",
+  "name": "George Hees",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "George Hees",
+  "sourceId": "george-hees",
+  "gender": "m",
+  "born": 1910,
+  "bornDate": "1910-06-17",
+  "deathDate": "1996-06-11",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-050",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-050",
+    "file": "Northumberland",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1910,
+   "hometown": "Toronto, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Diefenbaker-era cabinet minister; MP for Prince Edward—Hastings",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 60,
+   "media": 66,
+   "policy": 46,
+   "fundraising": 60,
+   "integrity": 82,
+   "profile": 45,
+   "health": 72
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 30,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable",
+   "Old Tory/Old Grit",
+   "Showboat"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "one_more_good_fight",
+   "drive": 40,
+   "horizonWeeks": 52
+  },
+  "fear": "Being put out to pasture",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.old_tory"
+  ],
+  "voice": {
+   "register": "Hearty, booster, old-style handshake politician",
+   "tics": [
+    "\"Terrific!\""
+   ],
+   "sample": "Terrific! You get yourself to every Legion hall in the riding and you'll never lose.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_herb_gray",
+  "name": "Herb Gray",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Herb Gray",
+  "sourceId": "herb-gray",
+  "gender": "m",
+  "born": 1931,
+  "bornDate": "1931-05-25",
+  "deathDate": "2014-04-21",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-088",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-088",
+    "file": "Windsor West",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1931,
+   "hometown": "Windsor, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Windsor; MP since 1962; former minister",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 72,
+   "organization": 70,
+   "media": 42,
+   "policy": 80,
+   "fundraising": 54,
+   "integrity": 92,
+   "profile": 50,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -25,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -45
+  },
+  "traits": [
+   "Policy wonk",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "foreign_investment_review",
+   "drive": 55,
+   "horizonWeeks": 104
+  },
+  "fear": "Foreign takeovers of Canadian industry",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.trudeau_loyalist"
+  ],
+  "voice": {
+   "register": "Grave, deliberate, famously low-key; precise in debate",
+   "tics": [
+    "measured monotone"
+   ],
+   "sample": "I would simply ask the minister to table the figures. The House can draw its own conclusions.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_heward_grafftey",
+  "name": "Heward Grafftey",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Heward Grafftey",
+  "sourceId": "heward-grafftey",
+  "gender": "m",
+  "born": 1928,
+  "bornDate": "1928-08-05",
+  "deathDate": "2010-02-11",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-045",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-045",
+    "file": "Missisquoi",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State for Science and Technology",
+    "since": "1979-10-09",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (Social Programmes)",
+    "since": "1979-06-04",
+    "until": "1979-10-09",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1928,
+   "hometown": "Montreal, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from the Eastern Townships; MP 1958–68 and from 1972; 1976 leadership candidate",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 58,
+   "media": 56,
+   "policy": 64,
+   "fundraising": 50,
+   "integrity": 82,
+   "profile": 35,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 35,
+   "quebec": 5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Bilingual champion",
+   "Maverick"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "science_and_quebec",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "Quebec PCs being written off",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.quebec_nationalist"
+  ],
+  "voice": {
+   "register": "Townships anglophone at home in both languages; independent-minded",
+   "tics": [
+    "switches language mid-sentence"
+   ],
+   "sample": "In the Townships we've been bilingual for two hundred years — the rest of the caucus can manage a few months.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_jacques_flynn",
+  "name": "Jacques Flynn",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Jacques Flynn",
+  "sourceId": "jacques-flynn",
+  "gender": "m",
+  "born": 1915,
+  "bornDate": "1915-08-22",
+  "deathDate": "2000-09-21",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": null,
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "minister",
+    "file": "Minister of Justice and Attorney General",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm",
+    "house": "Senate"
+   },
+   {
+    "office": "minister",
+    "file": "Leader of the Government in the Senate",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm",
+    "house": "Senate"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1915,
+   "hometown": "Saint-Hyacinthe, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Senator; Leader of the Government in the Senate",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 64,
+   "media": 44,
+   "policy": 72,
+   "fundraising": 46,
+   "integrity": 88,
+   "profile": 30,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": 5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Honest broker",
+   "Old Tory/Old Grit"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "justice_through_the_senate",
+   "drive": 40,
+   "horizonWeeks": 52
+  },
+  "fear": "A Liberal Senate blocking the program",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Senatorial Quebec lawyer; dry and formal",
+   "tics": [
+    "« Monsieur... »"
+   ],
+   "sample": "The Senate will do its work. Whether it does it quickly depends on the other side.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_jake_epp",
+  "name": "Jake Epp",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Jake Epp",
+  "sourceId": "jake-epp",
+  "gender": "m",
+  "born": 1939,
+  "bornDate": "1939-09-01",
+  "deathDate": "2025-07-05",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "MB",
+  "ridingId": "MB-006",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "MB-006",
+    "file": "Provencher",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Indian Affairs and Northern Development",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "MB"
+  },
+  "bio": {
+   "born": 1939,
+   "hometown": "Saint Boniface, Manitoba, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Teacher from Steinbach; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 66,
+   "media": 50,
+   "policy": 66,
+   "fundraising": 52,
+   "integrity": 88,
+   "profile": 35,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 45,
+   "continental": 25
+  },
+  "traits": [
+   "Honest broker",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "indian_affairs_and_the_north",
+   "drive": 50,
+   "horizonWeeks": 52
+  },
+  "fear": "Promising the North more than Ottawa will pay",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Earnest Mennonite-community Manitoban; careful, courteous",
+   "tics": [
+    "\"In good conscience...\""
+   ],
+   "sample": "In good conscience I can't promise that, but I can promise to read it myself.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_james_jerome",
+  "name": "James Jerome",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "James Jerome",
+  "sourceId": "james-jerome",
+  "gender": "m",
+  "born": 1933,
+  "bornDate": "1933-03-04",
+  "deathDate": "2005-08-21",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-076",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-076",
+    "file": "Sudbury",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "speaker",
+    "file": null,
+    "since": "1979",
+    "until": null,
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1933,
+   "hometown": "Kingston, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Sudbury; Speaker since 1974, kept on by Clark",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 76,
+   "organization": 70,
+   "media": 50,
+   "policy": 74,
+   "fundraising": 40,
+   "integrity": 94,
+   "profile": 50,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Honest broker",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "an_impartial_chair",
+   "drive": 60,
+   "horizonWeeks": 52
+  },
+  "fear": "The chair being seen as partisan",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "The Speaker: neutral, formal, firm, occasionally wry; \"Order, please\"",
+   "tics": [
+    "\"Order, please.\"",
+    "\"The honourable member will withdraw.\""
+   ],
+   "sample": "Order, please. The honourable member knows that word is unparliamentary, and I am sure he will want to withdraw it.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Neutral in the chair (DESIGN §11.8). Does not vote except to break a tie.",
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_james_mcgrath",
+  "name": "James McGrath",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "James McGrath (Canadian politician)",
+  "sourceId": "james-mcgrath",
+  "gender": "m",
+  "born": 1932,
+  "bornDate": "1932-01-11",
+  "deathDate": "2017-02-28",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NL",
+  "ridingId": "NL-006",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NL-006",
+    "file": "St. John's East",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Fisheries and Oceans",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1932,
+   "hometown": "Buchans, Dominion of Newfoundland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for St. John's East (1957–63, from 1968)",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 62,
+   "media": 60,
+   "policy": 62,
+   "fundraising": 50,
+   "integrity": 84,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 40,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "fisheries_and_oceans",
+   "drive": 60,
+   "horizonWeeks": 52
+  },
+  "fear": "Losing the fishery to Ottawa's scientists",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Newfoundland plainness; fish prices, quotas and wharves; a reformer's streak",
+   "tics": [
+    "\"Down on the wharf...\""
+   ],
+   "sample": "Down on the wharf they want to know two things: is there a quota, and is there a cheque.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_jeanne_sauve",
+  "name": "Jeanne Sauvé",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Jeanne Sauvé",
+  "sourceId": "jeanne-sauve",
+  "gender": "f",
+  "born": 1922,
+  "bornDate": "1922-04-26",
+  "deathDate": "1993-01-26",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-036",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-036",
+    "file": "Laval-des-Rapides",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1922,
+   "hometown": "Prud'homme, Saskatchewan, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Journalist and broadcaster; MP since 1972; former minister",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 72,
+   "organization": 64,
+   "media": 72,
+   "policy": 66,
+   "fundraising": 52,
+   "integrity": 90,
+   "profile": 55,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Bilingual champion",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "communications_and_parliament",
+   "drive": 50,
+   "horizonWeeks": 104
+  },
+  "fear": "The House losing its dignity",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.quebec_caucus"
+  ],
+  "voice": {
+   "register": "Elegant, bilingual broadcaster's poise",
+   "tics": [
+    "impeccable diction"
+   ],
+   "sample": "One may disagree with dignity. I recommend it.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_john_allen_fraser",
+  "name": "John Allen Fraser",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Allen Fraser",
+  "sourceId": "john-allen-fraser",
+  "gender": "m",
+  "born": 1931,
+  "bornDate": "1931-12-15",
+  "deathDate": "2024-04-07",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "BC",
+  "ridingId": "BC-027",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "BC-027",
+    "file": "Vancouver South",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of the Environment",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Postmaster General",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "BC",
+   "note": "design assignment"
+  },
+  "bio": {
+   "born": 1931,
+   "hometown": "Yokohama, Empire of Japan",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Vancouver; MP since 1972; 1976 leadership candidate",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 64,
+   "media": 58,
+   "policy": 70,
+   "fundraising": 54,
+   "integrity": 88,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 10,
+   "continental": 15
+  },
+  "traits": [
+   "Honest broker",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "environment_and_the_post_office",
+   "drive": 50,
+   "horizonWeeks": 52
+  },
+  "fear": "A postal strike in an election year",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Principled, earnest BC lawyer; conservationist streak",
+   "tics": [
+    "\"In fairness...\""
+   ],
+   "sample": "In fairness, the rivers don't vote, but the people who fish them do.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_john_diefenbaker",
+  "name": "John Diefenbaker",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Diefenbaker",
+  "sourceId": "john-diefenbaker",
+  "gender": "m",
+  "born": 1895,
+  "bornDate": "1895-09-18",
+  "deathDate": "1979-08-16",
+  "tier": "A",
+  "anchor": "fixed",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "SK",
+  "ridingId": "SK-006",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "SK-006",
+    "file": "Prince Albert",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1895,
+   "hometown": "Neustadt, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Prime Minister 1957–63; MP since 1940; the party's elder",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 90,
+   "organization": 50,
+   "media": 80,
+   "policy": 50,
+   "fundraising": 50,
+   "integrity": 80,
+   "profile": 92,
+   "health": 62
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 20,
+   "quebec": -5,
+   "energy": 40,
+   "social": 40,
+   "continental": 0
+  },
+  "traits": [
+   "Old Tory/Old Grit",
+   "Proud",
+   "Showboat"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "guard_the_party_s_soul",
+   "drive": 50,
+   "horizonWeeks": 12
+  },
+  "fear": "The party forgetting the average Canadian",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.old_tory"
+  ],
+  "voice": {
+   "register": "Prairie orator of the old school; theatrical pauses, \"my fellow Canadians\", unhyphenated Canadianism; a grumbling critic of the post-1967 leadership",
+   "tics": [
+    "\"One Canada\"",
+    "long, rolling sentences with a sudden jab",
+    "recalls 1957 and 1958"
+   ],
+   "sample": "In 1958 we took two hundred and eight seats, and do you know why? Because we spoke to the average Canadian. I commend the practice to the present leadership.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Dies 16 Aug 1979 only if historical deaths are on (anchor H-1979-08-16-diefenbaker). Never portrayed as ill before that date.",
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_john_wise",
+  "name": "John Wise",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Wise (Canadian politician)",
+  "sourceId": "john-wise",
+  "gender": "m",
+  "born": 1935,
+  "bornDate": "1935-12-12",
+  "deathDate": "2013-01-09",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-015",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-015",
+    "file": "Elgin",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Agriculture",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for the Canadian Dairy Commission",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1935,
+   "hometown": "St. Thomas, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Farmer; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 55,
+   "organization": 66,
+   "media": 45,
+   "policy": 66,
+   "fundraising": 50,
+   "integrity": 85,
+   "profile": 35,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 25,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "farm_income",
+   "drive": 50,
+   "horizonWeeks": 52
+  },
+  "fear": "A farm revolt in Ontario",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Plain-spoken southwestern Ontario farmer-minister; talks prices and weather",
+   "tics": [
+    "\"Out in Elgin...\""
+   ],
+   "sample": "Out in Elgin they don't read the budget papers. They read the price of corn.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_lincoln_alexander",
+  "name": "Lincoln Alexander",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Lincoln Alexander",
+  "sourceId": "lincoln-alexander",
+  "gender": "m",
+  "born": 1922,
+  "bornDate": "1922-01-21",
+  "deathDate": "2012-10-19",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-030",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-030",
+    "file": "Hamilton West",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Labour",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1922,
+   "hometown": "Toronto, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Hamilton; MP since 1968; the first Black federal cabinet minister",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 74,
+   "organization": 62,
+   "media": 72,
+   "policy": 58,
+   "fundraising": 56,
+   "integrity": 90,
+   "profile": 55,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 10,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable",
+   "Proud",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "labour_peace",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "A strike he cannot settle",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Gregarious, booming, Hamilton warmth; laughs easily, does not suffer pomposity",
+   "tics": [
+    "a big laugh",
+    "\"Now listen here...\""
+   ],
+   "sample": "Now listen here — I'll go to your plant gate, but I'm not going to promise those men something I can't deliver.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_lloyd_axworthy",
+  "name": "Lloyd Axworthy",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Lloyd Axworthy",
+  "sourceId": "lloyd-axworthy",
+  "gender": "m",
+  "born": 1939,
+  "bornDate": "1939-12-21",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "MB",
+  "ridingId": "MB-011",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "MB-011",
+    "file": "Winnipeg—Fort Garry",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1939,
+   "hometown": "North Battleford, Saskatchewan, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Political scientist from Winnipeg; Manitoba MLA; MP from 1979",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 74,
+   "media": 62,
+   "policy": 74,
+   "fundraising": 56,
+   "integrity": 88,
+   "profile": 40,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -30,
+   "quebec": -50,
+   "energy": -30,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Ambitious",
+   "Policy wonk",
+   "Western alienated"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "the_west_in_a_liberal_cabinet",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "Liberals being a Central Canadian party",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.western"
+  ],
+  "voice": {
+   "register": "Urban Winnipeg reformer; earnest, policy-heavy",
+   "tics": [
+    "\"Out West...\""
+   ],
+   "sample": "Out West the question isn't left or right. It's whether anyone in Ottawa is listening.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_martial_asselin",
+  "name": "Martial Asselin",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Martial Asselin",
+  "sourceId": "martial-asselin",
+  "gender": "m",
+  "born": 1924,
+  "bornDate": "1924-02-03",
+  "deathDate": "2013-01-25",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": null,
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (CIDA) (Francophonie)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm",
+    "house": "Senate"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1924,
+   "hometown": "La Malbaie, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Senator from Quebec; Minister of State in the Senate",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 58,
+   "media": 40,
+   "policy": 56,
+   "fundraising": 44,
+   "integrity": 86,
+   "profile": 20,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": 5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Loyalist"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "quebec_presence",
+   "drive": 40,
+   "horizonWeeks": 52
+  },
+  "fear": "Quebec seeing the government as English only",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.quebec_nationalist"
+  ],
+  "voice": {
+   "register": "Courteous Quebec senator",
+   "tics": [
+    "formal French"
+   ],
+   "sample": "Il faut être présent au Québec, même quand on n'y a pas de sièges.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_michael_wilson",
+  "name": "Michael Wilson",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Michael Wilson (Canadian politician)",
+  "sourceId": "michael-wilson",
+  "gender": "m",
+  "born": 1937,
+  "bornDate": "1937-11-04",
+  "deathDate": "2019-02-10",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-019",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-019",
+    "file": "Etobicoke Centre",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (International Trade)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1937,
+   "hometown": "Toronto, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Bay Street investment dealer; MP since 1979",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 58,
+   "organization": 70,
+   "media": 50,
+   "policy": 76,
+   "fundraising": 80,
+   "integrity": 88,
+   "profile": 35,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 55,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 50
+  },
+  "traits": [
+   "Policy wonk",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "trade_and_later_finance",
+   "drive": 65,
+   "horizonWeeks": 156
+  },
+  "fear": "Trade policy made by press release",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.bay_street"
+  ],
+  "voice": {
+   "register": "Sober Bay Street newcomer; numbers first",
+   "tics": [
+    "\"The markets will read it as...\""
+   ],
+   "sample": "The markets will read it as a signal, whatever we mean by it. Let's mean something sensible.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_monique_begin",
+  "name": "Monique Bégin",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Monique Bégin",
+  "sourceId": "monique-begin",
+  "gender": "f",
+  "born": 1936,
+  "bornDate": "1936-03-01",
+  "deathDate": "2023-09-08",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-064",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-064",
+    "file": "Saint-Léonard—Anjou",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1936,
+   "hometown": "Rome, Italy",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Sociologist; secretary of the Royal Commission on the Status of Women; MP since 1972; former Health minister",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 74,
+   "organization": 66,
+   "media": 62,
+   "policy": 80,
+   "fundraising": 50,
+   "integrity": 90,
+   "profile": 50,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -25,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -35,
+   "continental": -20
+  },
+  "traits": [
+   "Policy wonk",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "defend_medicare",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "User fees eroding medicare",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.quebec_caucus"
+  ],
+  "voice": {
+   "register": "Incisive Montreal sociologist; medicare is her cause",
+   "tics": [
+    "statistics on women and health"
+   ],
+   "sample": "Extra-billing is a toll booth on the hospital door. The government can say whether it intends to remove it.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_pauline_jewett",
+  "name": "Pauline Jewett",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Pauline Jewett",
+  "sourceId": "pauline-jewett",
+  "gender": "f",
+  "born": 1922,
+  "bornDate": "1922-12-11",
+  "deathDate": "1992-07-05",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "BC",
+  "ridingId": "BC-014",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "BC-014",
+    "file": "New Westminster—Coquitlam",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1922,
+   "hometown": "St. Catharines, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Political scientist; former president of Simon Fraser University; MP from 1979",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 74,
+   "organization": 60,
+   "media": 64,
+   "policy": 78,
+   "fundraising": 50,
+   "integrity": 92,
+   "profile": 40,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -65,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -40,
+   "continental": -70
+  },
+  "traits": [
+   "Policy wonk",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "peace_and_external_affairs",
+   "drive": 60,
+   "horizonWeeks": 104
+  },
+  "fear": "Canada following Washington without a debate",
+  "loyalties": [
+   {
+    "to": "npc_ed_broadbent",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Crisp academic; external affairs and women's equality",
+   "tics": [
+    "\"With respect...\""
+   ],
+   "sample": "With respect, the minister has told us what Washington thinks. We are still waiting to hear what Ottawa thinks.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_perrin_beatty",
+  "name": "Perrin Beatty",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Perrin Beatty",
+  "sourceId": "perrin-beatty",
+  "gender": "m",
+  "born": 1950,
+  "bornDate": "1950-06-01",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-085",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-085",
+    "file": "Wellington—Dufferin—Simcoe",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (Treasury Board)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1950,
+   "hometown": "Toronto, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP since 1972 (elected at 22); the youngest federal minister to that date",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 66,
+   "media": 66,
+   "policy": 72,
+   "fundraising": 54,
+   "integrity": 88,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Ambitious",
+   "Policy wonk",
+   "Bilingual champion"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "a_full_portfolio",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "Being remembered only as young",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Crisp, quick, well-briefed young minister",
+   "tics": [
+    "three-point answers"
+   ],
+   "sample": "Three things. It's affordable, it's defensible, and it's yours to announce if you get me the letter by Friday.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_richard_janelle",
+  "name": "Richard Janelle",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Richard Janelle",
+  "sourceId": "richard-janelle",
+  "gender": "m",
+  "born": 1947,
+  "bornDate": "1947-11-13",
+  "deathDate": null,
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "SC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-039",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-039",
+    "file": "Lotbinière",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1947,
+   "hometown": "Warwick, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Lotbinière since a 1978 by-election (Social Credit)",
+   "languages": {
+    "en": 1,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 54,
+   "media": 44,
+   "policy": 46,
+   "fundraising": 40,
+   "integrity": 84,
+   "profile": 12,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 55,
+   "quebec": 25,
+   "energy": 0,
+   "social": 55,
+   "continental": 0
+  },
+  "traits": [
+   "Créditiste populist",
+   "Gambler"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "a_future_after_social_credit",
+   "drive": 55,
+   "horizonWeeks": 52
+  },
+  "fear": "Going down with a party that may not survive",
+  "loyalties": [
+   {
+    "to": "npc_fabien_roy",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "SC.creditiste"
+  ],
+  "voice": {
+   "register": "Younger Créditiste, open to offers",
+   "tics": [
+    "asks what comes after"
+   ],
+   "sample": "Et après? Suppose we help you. What happens to a Créditiste the morning after the vote?",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_robert_coates",
+  "name": "Robert Coates",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Robert Coates (politician)",
+  "sourceId": "robert-coates",
+  "gender": "m",
+  "born": 1928,
+  "bornDate": "1928-03-10",
+  "deathDate": "2016-01-12",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NS",
+  "ridingId": "NS-006",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NS-006",
+    "file": "Cumberland—Colchester",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "party_president",
+    "file": "PC national president",
+    "since": "1977",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1928,
+   "hometown": "Amherst, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Cumberland—Colchester since 1957; PC national president",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 62,
+   "organization": 74,
+   "media": 50,
+   "policy": 50,
+   "fundraising": 66,
+   "integrity": 78,
+   "profile": 35,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 35,
+   "continental": 25
+  },
+  "traits": [
+   "Machine pol",
+   "Old Tory/Old Grit"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "party_organization",
+   "drive": 55,
+   "horizonWeeks": 104
+  },
+  "fear": "The party machine rusting while in government",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.old_tory"
+  ],
+  "voice": {
+   "register": "Old-school Nova Scotia party man; organization and dinners",
+   "tics": [
+    "\"How are the memberships?\""
+   ],
+   "sample": "How are your memberships? Government is the time to sign them up, not after.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_robert_de_cotret",
+  "name": "Robert de Cotret",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Robert de Cotret",
+  "sourceId": "robert-de-cotret",
+  "gender": "m",
+  "born": 1944,
+  "bornDate": "1944-02-20",
+  "deathDate": "1999-07-09",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": null,
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State for Economic Development",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm",
+    "house": "Senate"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Industry, Trade, and Commerce",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm",
+    "house": "Senate"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1944,
+   "hometown": "Ottawa, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Economist; lost his Commons race in 1979 and sat in cabinet as a senator",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 66,
+   "media": 50,
+   "policy": 82,
+   "fundraising": 50,
+   "integrity": 88,
+   "profile": 30,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 40,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "economic_development_envelope",
+   "drive": 60,
+   "horizonWeeks": 40
+  },
+  "fear": "The envelope system collapsing under spending requests",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Technocratic economist; envelopes and frameworks",
+   "tics": [
+    "\"Which envelope?\""
+   ],
+   "sample": "Which envelope does this belong in? If it doesn't fit one, it doesn't exist yet.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_robert_howie",
+  "name": "Robert Howie",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Robert Howie (politician)",
+  "sourceId": "j-robert-howie",
+  "gender": "m",
+  "born": 1929,
+  "bornDate": "1929-10-02",
+  "deathDate": "2017-11-25",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NB",
+  "ridingId": "NB-010",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NB-010",
+    "file": "York—Sunbury",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (Transport)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1929,
+   "hometown": "Fredericton, New Brunswick",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Fredericton; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 62,
+   "media": 46,
+   "policy": 58,
+   "fundraising": 50,
+   "integrity": 84,
+   "profile": 25,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 30,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Loyalist"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "transport_for_the_maritimes",
+   "drive": 45,
+   "horizonWeeks": 52
+  },
+  "fear": "Being Mazankowski's errand boy",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   },
+   {
+    "to": "npc_don_mazankowski",
+    "kind": "patron",
+    "strength": 60,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Friendly New Brunswick lawyer; junior minister",
+   "tics": [
+    "\"I'll take it to Don.\""
+   ],
+   "sample": "I'll take it to Don. He likes a file that comes with a solution attached.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_robert_stanfield",
+  "name": "Robert Stanfield",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "Robert Stanfield",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1914,
+  "bornDate": "1914-04-11",
+  "deathDate": "2003-12-16",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "offstage",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NS",
+  "ridingId": null,
+  "offstage": true,
+  "roles": [
+   {
+    "office": "special_representative",
+    "file": "Middle East fact-finding mission on the embassy question",
+    "since": "1979-06",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1914,
+   "hometown": "Truro, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Premier of Nova Scotia (1956–67); PC leader 1967–76; not an MP after 1979",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 66,
+   "media": 44,
+   "policy": 74,
+   "fundraising": 56,
+   "integrity": 94,
+   "profile": 70,
+   "health": 72
+  },
+  "ideology": {
+   "econ": 5,
+   "fed": 35,
+   "quebec": -10,
+   "energy": 40,
+   "social": 5,
+   "continental": 25
+  },
+  "traits": [
+   "Honest broker",
+   "Red Tory",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "an_honest_report",
+   "drive": 40,
+   "horizonWeeks": 26
+  },
+  "fear": "Being used as cover",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Dry, slow, self-deprecating Nova Scotian; the best prime minister Canada never had, as the joke went; understatement as a weapon",
+   "tics": [
+    "a long pause, then a dry line"
+   ],
+   "sample": "Well. I've been asked to look into it, and I intend to look into it. That may be more than some people had in mind.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_roch_la_salle",
+  "name": "Roch La Salle",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Roch La Salle",
+  "sourceId": "roch-la-salle",
+  "gender": "m",
+  "born": 1928,
+  "bornDate": "1928-08-06",
+  "deathDate": "2007-08-20",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-025",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-025",
+    "file": "Joliette",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister responsible for Royal Canadian Mint",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Supply and Services and Receiver General",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {
+   "regionalMinister": "QC"
+  },
+  "bio": {
+   "born": 1928,
+   "hometown": "Saint-Paul, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Businessman from Joliette; MP since 1968",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 72,
+   "media": 52,
+   "policy": 50,
+   "fundraising": 60,
+   "integrity": 72,
+   "profile": 45,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 50,
+   "quebec": 20,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Machine pol",
+   "Clubbable",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "build_the_party_in_quebec",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "Quebec Tories being an afterthought",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.quebec_nationalist"
+  ],
+  "voice": {
+   "register": "Rural Quebec organizer; French first, warm, pragmatic about patronage and seats",
+   "tics": [
+    "« Écoute... »",
+    "counts Quebec seats on his fingers"
+   ],
+   "sample": "Écoute — two seats in Quebec. Two. If we want twelve next time, somebody has to be seen in Lanaudière besides me.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_ron_atkey",
+  "name": "Ron Atkey",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Ron Atkey",
+  "sourceId": "ron-atkey",
+  "gender": "m",
+  "born": 1942,
+  "bornDate": "1942-02-15",
+  "deathDate": "2017-05-09",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-074",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-074",
+    "file": "St. Paul's",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister",
+    "file": "Minister of Employment and Immigration",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1942,
+   "hometown": "Saint John, New Brunswick",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Law professor; MP 1972–74 and from 1979",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 68,
+   "media": 62,
+   "policy": 74,
+   "fundraising": 52,
+   "integrity": 86,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": -5,
+   "continental": 25
+  },
+  "traits": [
+   "Policy wonk",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "refugee_targets_met",
+   "drive": 65,
+   "horizonWeeks": 40
+  },
+  "fear": "A sponsorship backlash in the ridings",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Lawyerly, precise, humane on immigration; Toronto professional",
+   "tics": [
+    "quotes a target number"
+   ],
+   "sample": "Each private sponsorship we match is one more family out of a camp. The paperwork is my problem; the welcome is yours.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_ron_huntington",
+  "name": "Ron Huntington",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Ron Huntington",
+  "sourceId": "ron-huntington",
+  "gender": "m",
+  "born": 1921,
+  "bornDate": "1921-02-13",
+  "deathDate": "1998-12-28",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "BC",
+  "ridingId": "BC-002",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "BC-002",
+    "file": "Capilano",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (Small Businesses and Industry)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1921,
+   "hometown": "Vancouver, British Columbia",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Businessman from North Vancouver; MP since 1974",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 64,
+   "media": 48,
+   "policy": 58,
+   "fundraising": 62,
+   "integrity": 82,
+   "profile": 25,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 50,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 35
+  },
+  "traits": [
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "small_business",
+   "drive": 50,
+   "horizonWeeks": 52
+  },
+  "fear": "Red tape",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.bay_street"
+  ],
+  "voice": {
+   "register": "Small-business booster; practical",
+   "tics": [
+    "\"payroll\""
+   ],
+   "sample": "Ask the fellow who signs the front of a paycheque, not the fellow who cashes it.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_stan_hovdebo",
+  "name": "Stan Hovdebo",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "Stan Hovdebo",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1925,
+  "bornDate": "1925-08-20",
+  "deathDate": "2018-01-14",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "candidate",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "SK",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "candidate",
+    "file": "Prince Albert",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1925,
+   "hometown": "Domremy, Saskatchewan Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Educator; NDP runner-up in Prince Albert in May 1979",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 56,
+   "organization": 62,
+   "media": 46,
+   "policy": 56,
+   "fundraising": 44,
+   "integrity": 92,
+   "profile": 10,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -65,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -30,
+   "continental": -60
+  },
+  "traits": [
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "win_prince_albert",
+   "drive": 70,
+   "horizonWeeks": 25
+  },
+  "fear": "Splitting the anti-Tory vote",
+  "loyalties": [
+   {
+    "to": "npc_ed_broadbent",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "NDP.western_agrarian"
+  ],
+  "voice": {
+   "register": "Plain, earnest Saskatchewan schoolteacher",
+   "tics": [
+    "\"In Prince Albert...\""
+   ],
+   "sample": "In Prince Albert people want a member who'll be there on a Tuesday, not just on the anniversary.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Historical track: wins the Prince Albert by-election on 19 Nov 1979 (people-1979 byElections1979, verified). In game the seat model decides.",
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_steve_paproski",
+  "name": "Steve Paproski",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Steve Paproski",
+  "sourceId": "steve-paproski",
+  "gender": "m",
+  "born": 1928,
+  "bornDate": "1928-09-23",
+  "deathDate": "1993-12-03",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "AB",
+  "ridingId": "AB-010",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "AB-010",
+    "file": "Edmonton North",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (Fitness and Amateur Sport and Multiculturalism)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1928,
+   "hometown": "Lwów, Poland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Former professional football player; MP for Edmonton North since 1968",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 58,
+   "organization": 62,
+   "media": 64,
+   "policy": 50,
+   "fundraising": 56,
+   "integrity": 84,
+   "profile": 35,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 60,
+   "social": 15,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable",
+   "Loyalist"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "fitness_and_multiculturalism",
+   "drive": 45,
+   "horizonWeeks": 52
+  },
+  "fear": "Being the minister nobody notices",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.western_populist"
+  ],
+  "voice": {
+   "register": "Jovial Edmonton ex-footballer; multicultural community circuit",
+   "tics": [
+    "sports metaphors"
+   ],
+   "sample": "You don't win from the bench. Get yourself to the Ukrainian Hall on Sunday.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_thomas_lefebvre",
+  "name": "Thomas Lefebvre",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Thomas Lefebvre",
+  "sourceId": "thomas-lefebvre",
+  "gender": "m",
+  "born": 1927,
+  "bornDate": "1927-05-23",
+  "deathDate": "1992-11-20",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": "QC-051",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "QC-051",
+    "file": "Pontiac—Gatineau—Labelle",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "chief_opposition_whip",
+    "since": "1979-10-09",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1927,
+   "hometown": "North Bay, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "MP for Pontiac—Gatineau—Labelle; Chief Opposition Whip from the fall sitting",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 54,
+   "organization": 80,
+   "media": 40,
+   "policy": 48,
+   "fundraising": 50,
+   "integrity": 84,
+   "profile": 20,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Machine pol",
+   "Loyalist"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "every_liberal_in_the_chamber",
+   "drive": 75,
+   "horizonWeeks": 28
+  },
+  "fear": "A missing Liberal on the night it counts",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "LIB.quebec_caucus"
+  ],
+  "voice": {
+   "register": "Quiet, relentless opposition whip",
+   "tics": [
+    "counts aloud in French"
+   ],
+   "sample": "Un, deux, trois... I know where every one of mine is tonight. Do you know where yours are?",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_tommy_douglas",
+  "name": "Tommy Douglas",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "Tommy Douglas",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1904,
+  "bornDate": "1904-10-20",
+  "deathDate": "1986-02-24",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "offstage",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "BC",
+  "ridingId": null,
+  "offstage": true,
+  "roles": [
+   {
+    "office": "party_elder",
+    "since": "1979",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1904,
+   "hometown": "Camelon, Falkirk, Scotland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Baptist minister; Premier of Saskatchewan (1944–61); first federal NDP leader (1961–71); left the Commons at the 1979 election",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 94,
+   "organization": 70,
+   "media": 84,
+   "policy": 70,
+   "fundraising": 60,
+   "integrity": 96,
+   "profile": 80,
+   "health": 62
+  },
+  "ideology": {
+   "econ": -65,
+   "fed": -10,
+   "quebec": -15,
+   "energy": -60,
+   "social": -45,
+   "continental": -60
+  },
+  "traits": [
+   "Honest broker",
+   "Clubbable"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "advise_the_party",
+   "drive": 30,
+   "horizonWeeks": 104
+  },
+  "fear": "Medicare eroded",
+  "loyalties": [
+   {
+    "to": "npc_ed_broadbent",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "NDP.labour",
+   "NDP.western_agrarian"
+  ],
+  "voice": {
+   "register": "Witty, story-telling prairie preacher; the Mouseland parable kind of humour",
+   "tics": [
+    "a parable",
+    "a joke at his own expense"
+   ],
+   "sample": "When I was a boy in Weyburn, my friend, we learned you don't need a big majority to change things. You need a good idea and a stubborn caucus.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_william_h_jarvis",
+  "name": "William H. Jarvis",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "William H. Jarvis",
+  "sourceId": "william-jarvis",
+  "gender": "m",
+  "born": 1930,
+  "bornDate": "1930-08-15",
+  "deathDate": "2016-04-26",
+  "tier": "A",
+  "anchor": "soft",
+  "status": "active",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": "ON-060",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "ON-060",
+    "file": "Perth",
+    "since": "1979-05-22",
+    "conf": "firm"
+   },
+   {
+    "office": "minister_of_state",
+    "file": "Minister of State (Federal-Provincial Relations)",
+    "since": "1979-06-04",
+    "until": "1980-03-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1930,
+   "hometown": "Hamilton, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer from Perth County; MP since 1972",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 58,
+   "organization": 64,
+   "media": 46,
+   "policy": 66,
+   "fundraising": 50,
+   "integrity": 86,
+   "profile": 30,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 45,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Honest broker",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "federal_provincial_peace",
+   "drive": 45,
+   "horizonWeeks": 52
+  },
+  "fear": "Ten premiers in one room",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Calm small-town Ontario lawyer; conciliator",
+   "tics": [
+    "\"Let's not get ahead of the premiers.\""
+   ],
+   "sample": "Let's not get ahead of the premiers. They have long memories and short tempers.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_allan_blakeney",
+  "name": "Allan Blakeney",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Allan Blakeney",
+  "sourceId": "allan-blakeney",
+  "gender": "m",
+  "born": 1925,
+  "bornDate": "1925-09-07",
+  "deathDate": "2011-04-16",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "NDP",
+  "partyName": null,
+  "prov": "SK",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Saskatchewan",
+    "since": "1971-06-30",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1925,
+   "hometown": "Bridgewater, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Premier of Saskatchewan since 1971 (NDP)",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 70,
+   "organization": 78,
+   "media": 54,
+   "policy": 88,
+   "fundraising": 54,
+   "integrity": 92,
+   "profile": 60,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -65,
+   "fed": 20,
+   "quebec": -15,
+   "energy": -35,
+   "social": -40,
+   "continental": -60
+  },
+  "traits": [
+   "Policy wonk",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "resource_rights_and_potash",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "Ottawa taxing provincial resources",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Cerebral, technocratic, a constitutional negotiator",
+   "tics": [
+    "\"The practical question is...\""
+   ],
+   "sample": "The practical question is not who owns the potash. It is who decides what it is worth.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_angus_maclean",
+  "name": "Angus MacLean",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Angus MacLean",
+  "sourceId": "angus-maclean",
+  "gender": "m",
+  "born": 1914,
+  "bornDate": "1914-05-15",
+  "deathDate": "2000-02-15",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "PE",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Prince Edward Island",
+    "since": "1979-05-03",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1914,
+   "hometown": "Lewes, Prince Edward Island",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Former federal fisheries minister; Premier of Prince Edward Island from May 1979",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 60,
+   "media": 50,
+   "policy": 60,
+   "fundraising": 44,
+   "integrity": 90,
+   "profile": 40,
+   "health": 72
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 35,
+   "continental": 25
+  },
+  "traits": [
+   "Honest broker",
+   "Old Tory/Old Grit"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "rural_renaissance",
+   "drive": 50,
+   "horizonWeeks": 104
+  },
+  "fear": "The Island emptied of family farms",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Gentle, small-is-beautiful Island premier",
+   "tics": [
+    "speaks of small communities"
+   ],
+   "sample": "On the Island we measure progress by whether the young people stay.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_bill_bennett",
+  "name": "Bill Bennett",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Bill Bennett",
+  "sourceId": "bill-bennett",
+  "gender": "m",
+  "born": 1932,
+  "bornDate": "1932-04-14",
+  "deathDate": "2015-12-03",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "OTH",
+  "partyName": "British Columbia Social Credit",
+  "prov": "BC",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "British Columbia",
+    "since": "1975-12-22",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1932,
+   "hometown": "Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Businessman; Premier of British Columbia since 1975 (Social Credit)",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 62,
+   "organization": 76,
+   "media": 56,
+   "policy": 60,
+   "fundraising": 72,
+   "integrity": 78,
+   "profile": 55,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 45,
+   "fed": 50,
+   "quebec": -10,
+   "energy": 50,
+   "social": 30,
+   "continental": 40
+  },
+  "traits": [
+   "Cautious",
+   "Machine pol"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "bc_resources_and_markets",
+   "drive": 65,
+   "horizonWeeks": 104
+  },
+  "fear": "Central Canada deciding for BC",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Businesslike Okanagan premier",
+   "tics": [
+    "short practical sentences"
+   ],
+   "sample": "BC sells to the world. Ottawa should stop acting like we sell to Ontario.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_bill_davis",
+  "name": "Bill Davis",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Bill Davis",
+  "sourceId": "bill-davis",
+  "gender": "m",
+  "born": 1929,
+  "bornDate": "1929-07-30",
+  "deathDate": "2021-08-08",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Ontario",
+    "since": "1971-03-01",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1929,
+   "hometown": "Toronto, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Premier of Ontario since 1971",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 86,
+   "media": 58,
+   "policy": 70,
+   "fundraising": 74,
+   "integrity": 82,
+   "profile": 80,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 15,
+   "fed": 15,
+   "quebec": -5,
+   "energy": -10,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Cautious",
+   "Machine pol"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "cheap_oil_for_ontario_industry",
+   "drive": 70,
+   "horizonWeeks": 52
+  },
+  "fear": "A gasoline tax that hurts Ontario",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Bland by design, pipe-smoking, long-winded until he isn't; \"bland works\"",
+   "tics": [
+    "a rambling preamble that hides a firm no"
+   ],
+   "sample": "Now, I'm not one to tell the federal government its business, and I want to be helpful, but I would just say — and I say this as a friend — no.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_brian_peckford",
+  "name": "Brian Peckford",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Brian Peckford",
+  "sourceId": "brian-peckford",
+  "gender": "m",
+  "born": 1942,
+  "bornDate": "1942-08-27",
+  "deathDate": null,
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NL",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Newfoundland",
+    "since": "1979-03-26",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1942,
+   "hometown": "Whitbourne, Dominion of Newfoundland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Teacher; Premier of Newfoundland from March 1979",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 76,
+   "organization": 64,
+   "media": 74,
+   "policy": 60,
+   "fundraising": 52,
+   "integrity": 84,
+   "profile": 55,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 70,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Proud",
+   "Showboat"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "offshore_oil_jurisdiction",
+   "drive": 85,
+   "horizonWeeks": 104
+  },
+  "fear": "Ottawa taking the offshore",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Fiery Newfoundland nationalist-premier",
+   "tics": [
+    "\"Newfoundland's resources belong to Newfoundlanders\""
+   ],
+   "sample": "We're not asking Ottawa for a favour. We're asking for what's ours.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_claude_ryan",
+  "name": "Claude Ryan",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Claude Ryan",
+  "sourceId": "claude-ryan",
+  "gender": "m",
+  "born": 1925,
+  "bornDate": "1925-01-26",
+  "deathDate": "2004-02-09",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "OTH",
+  "partyName": "Parti libéral du Québec",
+  "prov": "QC",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "provincial_party_leader",
+    "file": "Quebec Liberal Party",
+    "since": "1978",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1925,
+   "hometown": "Montreal, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Editor of Le Devoir; leader of the Quebec Liberal Party since 1978",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 74,
+   "organization": 62,
+   "media": 66,
+   "policy": 84,
+   "fundraising": 50,
+   "integrity": 92,
+   "profile": 70,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": 0,
+   "quebec": -25,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Policy wonk",
+   "Proud"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "lead_the_no_side",
+   "drive": 80,
+   "horizonWeeks": 52
+  },
+  "fear": "Federalism offered with nothing renewed",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Austere, intellectual, Catholic-moralist editor",
+   "tics": [
+    "a closely argued paragraph"
+   ],
+   "sample": "Federalism must be renewed, not merely defended. Ottawa has yet to tell Quebec which it intends.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_claude_wagner",
+  "name": "Claude Wagner",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "Claude Wagner",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1925,
+  "bornDate": "1925-04-04",
+  "deathDate": "1979-07-11",
+  "tier": "B",
+  "anchor": "fixed",
+  "status": "senator",
+  "party": "PC",
+  "partyName": null,
+  "prov": "QC",
+  "ridingId": null,
+  "offstage": true,
+  "roles": [
+   {
+    "office": "senator",
+    "since": "1978",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1925,
+   "hometown": "Shawinigan, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Crown prosecutor, judge and Quebec justice minister; 1976 PC leadership candidate; senator",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 72,
+   "organization": 60,
+   "media": 62,
+   "policy": 64,
+   "fundraising": 56,
+   "integrity": 88,
+   "profile": 50,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": 5,
+   "energy": 40,
+   "social": 40,
+   "continental": 25
+  },
+  "traits": [
+   "Proud",
+   "Old Tory/Old Grit"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "none_active",
+   "drive": 10,
+   "horizonWeeks": 6
+  },
+  "fear": "None in play",
+  "loyalties": [
+   {
+    "to": "npc_joe_clark",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [
+   "PC.quebec_nationalist"
+  ],
+  "voice": {
+   "register": "Formal, judicial, bilingual",
+   "tics": [
+    "legal formality"
+   ],
+   "sample": "The law is patient. Politics is not.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Dies 11 Jul 1979 only if historical deaths are on (anchor H-1979-07-11-wagner). Not voiced in play before that.",
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_don_jamieson",
+  "name": "Don Jamieson",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Don Jamieson (politician)",
+  "sourceId": "donald-jamieson",
+  "gender": "m",
+  "born": 1921,
+  "bornDate": "1921-04-30",
+  "deathDate": "1986-11-19",
+  "tier": "B",
+  "anchor": "fixed",
+  "status": "active",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "NL",
+  "ridingId": "NL-002",
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mp",
+    "ridingId": "NL-002",
+    "file": "Burin—St. George's",
+    "since": "1979-05-22",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1921,
+   "hometown": "St. John's, Newfoundland",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Broadcaster; former External Affairs minister; leaves federal politics to lead the Newfoundland Liberals",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 80,
+   "organization": 62,
+   "media": 76,
+   "policy": 60,
+   "fundraising": 56,
+   "integrity": 86,
+   "profile": 55,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -30,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Showboat",
+   "Clubbable"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "premier_of_newfoundland",
+   "drive": 70,
+   "horizonWeeks": 3
+  },
+  "fear": "Peckford",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Silver-tongued Newfoundland broadcaster",
+   "tics": [
+    "radio cadence"
+   ],
+   "sample": "Good evening, Newfoundland — I've said that a thousand times, and I'd like to say it as premier.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Leads the Newfoundland Liberals in the 18 Jun 1979 provincial election; his Commons seat goes to a by-election on 19 Sep 1979 (people-1979 byElections1979).",
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_gerald_bouey",
+  "name": "Gerald Bouey",
+  "real": true,
+  "verified": "wikipedia (tools/cache/wiki-facts.json)",
+  "wiki": "Gerald Bouey",
+  "sourceId": null,
+  "gender": "m",
+  "born": 1920,
+  "bornDate": "1920-04-02",
+  "deathDate": "2004-02-06",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "official",
+  "party": null,
+  "partyName": null,
+  "prov": "ON",
+  "ridingId": null,
+  "offstage": true,
+  "roles": [
+   {
+    "office": "governor_bank_of_canada",
+    "since": "1973",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1920,
+   "hometown": "Axford, Saskatchewan, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Economist; Governor of the Bank of Canada since 1973",
+   "languages": {
+    "en": 3,
+    "fr": 1
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 70,
+   "media": 40,
+   "policy": 92,
+   "fundraising": 30,
+   "integrity": 96,
+   "profile": 50,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 25,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": 0
+  },
+  "traits": [
+   "Cautious",
+   "Honest broker",
+   "Policy wonk"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "bring_inflation_down",
+   "drive": 80,
+   "horizonWeeks": 156
+  },
+  "fear": "An inflation psychology taking hold",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Reticent central banker; monetary aggregates",
+   "tics": [
+    "refuses to comment on fiscal policy"
+   ],
+   "sample": "The Bank does not comment on budgets. It does watch the money supply, rather closely.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": "Real quote in economy-1979.json: \"We didn't abandon M1; M1 abandoned us\" (later; not for 1979 use).",
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_jean_drapeau",
+  "name": "Jean Drapeau",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Jean Drapeau",
+  "sourceId": "jean-drapeau",
+  "gender": "m",
+  "born": 1916,
+  "bornDate": "1916-02-18",
+  "deathDate": "1999-08-12",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "municipal",
+  "party": "OTH",
+  "partyName": "Civic Party of Montreal",
+  "prov": null,
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "mayor",
+    "file": "Montreal",
+    "since": "1960",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1916,
+   "hometown": "Montreal, Quebec, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Mayor of Montreal (1954–57, since 1960); Expo 67 and the 1976 Olympics",
+   "languages": {
+    "en": 2,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 76,
+   "organization": 84,
+   "media": 80,
+   "policy": 50,
+   "fundraising": 70,
+   "integrity": 70,
+   "profile": 90,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": 10,
+   "continental": -20
+  },
+  "traits": [
+   "Showboat",
+   "Proud",
+   "Machine pol"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "the_next_grand_project",
+   "drive": 80,
+   "horizonWeeks": 156
+  },
+  "fear": "Montreal treated as just another city",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Grand, courtly, visionary, deaf to cost: « Montréal mérite... »",
+   "tics": [
+    "« Montréal mérite... »",
+    "speaks of the world watching"
+   ],
+   "sample": "Montréal mérite mieux qu'un programme. Montréal mérite un projet — et le monde entier regardera.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_john_buchanan",
+  "name": "John Buchanan",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "John Buchanan (Canadian politician)",
+  "sourceId": "john-buchanan",
+  "gender": "m",
+  "born": 1931,
+  "bornDate": "1931-04-22",
+  "deathDate": "2019-10-03",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NS",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Nova Scotia",
+    "since": "1978-10-05",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1931,
+   "hometown": "Sydney, Nova Scotia, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Premier of Nova Scotia from October 1978",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 66,
+   "media": 62,
+   "policy": 56,
+   "fundraising": 56,
+   "integrity": 80,
+   "profile": 45,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 20,
+   "fed": 35,
+   "quebec": -5,
+   "energy": 40,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Clubbable"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "offshore_and_equalization",
+   "drive": 60,
+   "horizonWeeks": 104
+  },
+  "fear": "Losing equalization",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Affable Halifax lawyer-premier",
+   "tics": [
+    "folksy charm"
+   ],
+   "sample": "Nova Scotia will be a friend to this government, and friends expect to be remembered.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_peter_lougheed",
+  "name": "Peter Lougheed",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Peter Lougheed",
+  "sourceId": "peter-lougheed",
+  "gender": "m",
+  "born": 1928,
+  "bornDate": "1928-07-26",
+  "deathDate": "2012-09-13",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "AB",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Alberta",
+    "since": "1971-09-10",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1928,
+   "hometown": "Calgary, Alberta, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Lawyer; Premier of Alberta since 1971",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 78,
+   "organization": 86,
+   "media": 72,
+   "policy": 80,
+   "fundraising": 70,
+   "integrity": 88,
+   "profile": 85,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 85,
+   "quebec": -5,
+   "energy": 95,
+   "social": 20,
+   "continental": 25
+  },
+  "traits": [
+   "Proud",
+   "Western alienated",
+   "Cautious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "world_price_for_alberta_oil",
+   "drive": 90,
+   "horizonWeeks": 52
+  },
+  "fear": "Ottawa reaching for Alberta's resource revenue",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Controlled, lawyerly, Alberta-first; never raises his voice; never concedes in public",
+   "tics": [
+    "\"The resource belongs to the people of Alberta.\"",
+    "a calm, firm restatement"
+   ],
+   "sample": "The resource belongs to the people of Alberta. We are prepared to be reasonable about the price. We are not prepared to be reasonable about the principle.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_rene_levesque",
+  "name": "René Lévesque",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "René Lévesque",
+  "sourceId": "rene-levesque",
+  "gender": "m",
+  "born": 1922,
+  "bornDate": "1922-08-24",
+  "deathDate": "1987-11-01",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "OTH",
+  "partyName": "Parti Québécois",
+  "prov": "QC",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Quebec",
+    "since": "1976-11-25",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1922,
+   "hometown": "Campbellton, New Brunswick, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Broadcaster; Premier of Quebec since 1976 (Parti Québécois)",
+   "languages": {
+    "en": 3,
+    "fr": 3
+   }
+  },
+  "stats": {
+   "debate": 88,
+   "organization": 72,
+   "media": 92,
+   "policy": 70,
+   "fundraising": 56,
+   "integrity": 88,
+   "profile": 95,
+   "health": 80
+  },
+  "ideology": {
+   "econ": -30,
+   "fed": 60,
+   "quebec": 90,
+   "energy": -20,
+   "social": -20,
+   "continental": 10
+  },
+  "traits": [
+   "Proud",
+   "Showboat",
+   "Honest broker"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "win_the_referendum",
+   "drive": 95,
+   "horizonWeeks": 52
+  },
+  "fear": "A referendum lost by a timid question",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Rapid, charming, informal, chain-smoking television veteran; calls Ottawa's people \"les fédéraux\"; respects a straight answer from an opponent",
+   "tics": [
+    "« les fédéraux »",
+    "a reporter's rapid-fire questions back at you"
+   ],
+   "sample": "Les fédéraux, they change prime ministers, but the question doesn't change. You want a straight answer? Give me a straight question.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_richard_hatfield",
+  "name": "Richard Hatfield",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Richard Hatfield",
+  "sourceId": "richard-hatfield",
+  "gender": "m",
+  "born": 1931,
+  "bornDate": "1931-04-09",
+  "deathDate": "1991-04-26",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "NB",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "New Brunswick",
+    "since": "1970-11-12",
+    "conf": "fairly_sure"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1931,
+   "hometown": "Hartland, New Brunswick, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Premier of New Brunswick since 1970",
+   "languages": {
+    "en": 3,
+    "fr": 2
+   }
+  },
+  "stats": {
+   "debate": 66,
+   "organization": 70,
+   "media": 64,
+   "policy": 62,
+   "fundraising": 56,
+   "integrity": 80,
+   "profile": 55,
+   "health": 88
+  },
+  "ideology": {
+   "econ": 30,
+   "fed": 35,
+   "quebec": -15,
+   "energy": 40,
+   "social": -5,
+   "continental": 25
+  },
+  "traits": [
+   "Bilingual champion",
+   "Gambler"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "bilingual_new_brunswick",
+   "drive": 65,
+   "horizonWeeks": 156
+  },
+  "fear": "Language tensions boiling over",
+  "loyalties": [],
+  "factions": [
+   "PC.red_tory"
+  ],
+  "voice": {
+   "register": "Urbane, unpredictable, a champion of official bilingualism",
+   "tics": [
+    "an unexpected aside"
+   ],
+   "sample": "New Brunswick is the only province that is bilingual by conviction. Ottawa could learn something.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_roger_simmons",
+  "name": "Roger Simmons",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Roger Simmons",
+  "sourceId": "roger-simmons",
+  "gender": "m",
+  "born": 1939,
+  "bornDate": null,
+  "deathDate": null,
+  "tier": "B",
+  "anchor": "soft",
+  "status": "candidate",
+  "party": "LIB",
+  "partyName": null,
+  "prov": "NL",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "candidate",
+    "file": "Burin—St. George's by-election (19 Sep 1979)",
+    "since": "1979-06",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1939,
+   "hometown": null,
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Teacher; Newfoundland MHA; Liberal candidate in the Burin—St. George's by-election",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 60,
+   "organization": 60,
+   "media": 50,
+   "policy": 56,
+   "fundraising": 44,
+   "integrity": 82,
+   "profile": 15,
+   "health": 88
+  },
+  "ideology": {
+   "econ": -5,
+   "fed": -40,
+   "quebec": -50,
+   "energy": -35,
+   "social": -10,
+   "continental": -20
+  },
+  "traits": [
+   "Ambitious"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "win_burin_st_georges",
+   "drive": 70,
+   "horizonWeeks": 16
+  },
+  "fear": "A PC government cutting the Burin fishery",
+  "loyalties": [
+   {
+    "to": "npc_pierre_trudeau",
+    "kind": "leader",
+    "strength": 55,
+    "conf": "est"
+   }
+  ],
+  "factions": [],
+  "voice": {
+   "register": "Newfoundland Liberal schoolteacher-politician",
+   "tics": [
+    "outport references"
+   ],
+   "sample": "The people on the Burin want a member who can get a fish plant open, not a lecture on the deficit.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "fairly_sure",
+   "born": "fairly_sure",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ },
+ {
+  "id": "npc_sterling_lyon",
+  "name": "Sterling Lyon",
+  "real": true,
+  "verified": "wikipedia (people-1979.json)",
+  "wiki": "Sterling Lyon",
+  "sourceId": "sterling-lyon",
+  "gender": "m",
+  "born": 1927,
+  "bornDate": "1927-01-30",
+  "deathDate": "2010-12-16",
+  "tier": "B",
+  "anchor": "soft",
+  "status": "provincial",
+  "party": "PC",
+  "partyName": null,
+  "prov": "MB",
+  "ridingId": null,
+  "offstage": false,
+  "roles": [
+   {
+    "office": "premier",
+    "file": "Manitoba",
+    "since": "1977-10-24",
+    "conf": "firm"
+   }
+  ],
+  "designRole": {},
+  "bio": {
+   "born": 1927,
+   "hometown": "Windsor, Ontario, Canada",
+   "hometownNote": "birthplace from the Wikipedia infobox",
+   "career": "Premier of Manitoba since 1977",
+   "languages": {
+    "en": 3,
+    "fr": 0
+   }
+  },
+  "stats": {
+   "debate": 72,
+   "organization": 66,
+   "media": 56,
+   "policy": 62,
+   "fundraising": 56,
+   "integrity": 80,
+   "profile": 50,
+   "health": 80
+  },
+  "ideology": {
+   "econ": 55,
+   "fed": 65,
+   "quebec": -5,
+   "energy": 40,
+   "social": 35,
+   "continental": 25
+  },
+  "traits": [
+   "Proud",
+   "Old Tory/Old Grit"
+  ],
+  "traitNote": null,
+  "ambition": {
+   "target": "restraint_and_parliamentary_supremacy",
+   "drive": 70,
+   "horizonWeeks": 104
+  },
+  "fear": "An entrenched charter of rights",
+  "loyalties": [],
+  "factions": [],
+  "voice": {
+   "register": "Combative, traditionalist restraint premier",
+   "tics": [
+    "parliamentary supremacy"
+   ],
+   "sample": "In a parliamentary democracy, Parliament decides. Not judges, not lobbies, and not Ottawa.",
+   "sampleInvented": true
+  },
+  "guardrails": "Play as the 1979 public figure; never invent private misconduct, health or family events.",
+  "realQuotes": [],
+  "hiddenRole": null,
+  "secrets": [],
+  "notes": null,
+  "conf": {
+   "identity": "firm",
+   "born": "firm",
+   "roles": "see each role",
+   "characterization": "est",
+   "ideology": "est",
+   "stats": "est",
+   "languages": "est",
+   "voice": "est (public register from research notes; sample lines invented)"
+  }
+ }
+]

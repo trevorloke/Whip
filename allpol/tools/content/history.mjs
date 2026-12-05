@@ -1,0 +1,195 @@
+// Time and history content (ARCH §4.2): calendar-1979, anchors-1979, branch-cards, issues-1979, factpack-1979.
+// Sources: DESIGN §12.1-12.2, research-events.md §1.0-1.1, research-procedure.md §1-2,
+// data/people-1979.json (SOURCE), design-npcs-narrative.md §4.2. Weeks are computed by the builder from dates.
+// Gallup effect sizes, weights and probabilities are design values [est]; dates and outcomes carry their own conf.
+
+export const CALENDAR = {
+  startDate: '1979-06-04',
+  weekOneMonday: '1979-06-04',
+  sittings: [
+    { from: '1979-10-09', to: '1979-12-14', session: 1, parliament: 31, conf: 'firm', note: 'opened with the Throne Speech; ended by dissolution on 14 Dec 1979' },
+  ],
+  recessNote: 'The 31st Parliament first met on 9 Oct 1979; weeks 1-18 are a summer and early-autumn recess (fast-forward allowed). No sitting break inside the autumn session is modelled [?].',
+  holidays: [
+    { date: '1979-06-24', name: 'Saint-Jean-Baptiste Day (Quebec)', scope: 'QC', conf: 'firm' },
+    { date: '1979-07-01', name: 'Dominion Day', scope: 'national', conf: 'firm', note: 'fell on a Sunday; observed Monday 2 July [fairly_sure]' },
+    { date: '1979-09-03', name: 'Labour Day', scope: 'national', conf: 'firm' },
+    { date: '1979-10-08', name: 'Thanksgiving', scope: 'national', conf: 'firm' },
+    { date: '1979-11-11', name: 'Remembrance Day', scope: 'national', conf: 'firm' },
+    { date: '1979-12-25', name: 'Christmas Day', scope: 'national', conf: 'firm' },
+    { date: '1979-12-26', name: 'Boxing Day', scope: 'national', conf: 'firm' },
+    { date: '1980-01-01', name: 'New Year\'s Day', scope: 'national', conf: 'firm' },
+  ],
+  supplyPeriodEnds: ['12-10', '03-26', '06-30'],
+  caucusDay: 'Wed',
+  qpDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+  so43Note: 'Members\' statements under S.O. 43 precede Question Period on sitting days (research-procedure.md §2) [fairly_sure]',
+  provincialElections: [
+    { prov: 'NL', date: '1979-06-18', kind: 'general', result: 'PC (Peckford) 33 of 52', conf: 'firm', src: 'people-1979.json provinces[NL].scheduled' },
+    { prov: 'QC', date: '1980-05-20', kind: 'referendum', result: 'No 59.6%', conf: 'firm', src: 'people-1979.json provinces[QC].scheduled; DESIGN §12.2' },
+    { prov: 'ON', date: '1981-03-19', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'QC', date: '1981-04-13', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'NS', date: '1981-10-06', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'MB', date: '1981-11-17', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'NL', date: '1982-04-06', kind: 'general', result: null, conf: '?', src: 'recall; verify before M3' },
+    { prov: 'SK', date: '1982-04-26', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'PE', date: '1982-09-27', kind: 'general', result: null, conf: '?', src: 'recall; verify before M3' },
+    { prov: 'NB', date: '1982-10-12', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'AB', date: '1982-11-02', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+    { prov: 'BC', date: '1983-05-05', kind: 'general', result: null, conf: 'fairly_sure', src: 'recall; verify before M3' },
+  ],
+  federalElection: { date: '1980-02-18', conf: 'firm', note: 'only if the government falls; the outcome is computed by the seat model' },
+};
+
+const g = (party, amount, decayWeeks, label) => ({ party, amount, decayWeeks, label });
+
+/** Anchors June 1979 → Feb 1980. `week` is filled by the builder from `date`. */
+export const ANCHORS = [
+  { id: 'H-1979-06-04-swearing-in', date: '1979-06-04', kind: 'setpiece', title: 'The Clark ministry is sworn in', domain: 'government', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'Joe Clark, 39, sworn in as Prime Minister of a PC minority (136 of 282)', levers: [], effects: { gallup: [g('PC', 2, 8, 'honeymoon')], meters: [], flags: ['prologue_open'] }, fastForwardStop: true, factIds: ['F001', 'F002', 'F003'], conf: 'firm' },
+  { id: 'S-1979-06-11-boat-people', date: '1979-06-11', kind: 'setpiece', title: 'The boat-people sponsorship drive', domain: 'immigration', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'Private sponsorship matching scheme; the government target rises over the summer', levers: ['arc_work', 'press_release', 'events_circuit'], effects: { gallup: [], meters: [{ meter: 'local', amount: [0, 4] }], flags: ['arc_boat_people'] }, fastForwardStop: true, arcId: 'arc_prologue_boat_people', factIds: ['F010'], conf: 'fairly_sure' },
+  { id: 'P-1979-06-18-nl-election', date: '1979-06-18', kind: 'provincial', title: 'Newfoundland votes', domain: 'provincial', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'Brian Peckford\'s PCs win 33 of 52 seats', levers: ['byelection_help'], effects: { gallup: [g('PC', 1, 4, 'Peckford win')], meters: [], flags: [] }, fastForwardStop: false, factIds: ['F020'], conf: 'firm' },
+  { id: 'H-1979-07-01-dominion-day', date: '1979-07-01', kind: 'hard', title: 'Dominion Day on the Hill', domain: 'ceremony', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'Celebrations on Parliament Hill', levers: ['events_circuit'], effects: { gallup: [], meters: [], flags: [] }, fastForwardStop: false, factIds: [], conf: 'firm' },
+  { id: 'H-1979-07-11-wagner', date: '1979-07-11', kind: 'hard', toggle: 'historicalDeaths', title: 'Senator Claude Wagner dies', domain: 'death', p_hist: 1, weight: 1, preconditions: ['historicalDeaths'], realOutcome: 'Claude Wagner, Clark\'s Quebec lieutenant in the 1976 race, dies in Montreal; a Senate seat falls vacant', levers: ['statement'], effects: { gallup: [], meters: [], flags: ['wagner_dead'] }, fastForwardStop: true, factIds: ['F030'], conf: 'firm', npcId: 'npc_claude_wagner' },
+  { id: 'H-1979-08-16-diefenbaker', date: '1979-08-16', kind: 'hard', toggle: 'historicalDeaths', title: 'John Diefenbaker dies', domain: 'death', p_hist: 1, weight: 1, preconditions: ['historicalDeaths'], realOutcome: 'The former Prime Minister dies in Ottawa at 83; state funeral; burial at Saskatoon. Prince Albert falls vacant', levers: ['statement', 'events_circuit'], effects: { gallup: [g('PC', 1, 3, 'national mourning')], meters: [], flags: ['diefenbaker_dead', 'prince_albert_vacant'] }, fastForwardStop: true, factIds: ['F031', 'F032'], conf: 'firm', npcId: 'npc_john_diefenbaker' },
+  { id: 'H-1979-09-19-burin-byelection', date: '1979-09-19', kind: 'soft', title: 'Burin—St. George\'s by-election', domain: 'byelection', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'Roger Simmons (Liberal) holds the seat Don Jamieson left to lead the Newfoundland Liberals', levers: ['byelection_help'], effects: { gallup: [], meters: [], flags: [] }, fastForwardStop: false, factIds: ['F021'], conf: 'firm', ridingName: 'Burin—St. George\'s' },
+  { id: 'H-1979-10-09-throne-speech', date: '1979-10-09', kind: 'hard', title: 'The Speech from the Throne', domain: 'parliament', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'The 31st Parliament opens; the House sits for the first time since the election; Question Period begins', levers: ['caucus_speech', 'house_duty_extra'], effects: { gallup: [], meters: [], flags: ['house_sitting'] }, fastForwardStop: true, factIds: ['F040'], conf: 'firm' },
+  { id: 'S-1979-10-29-embassy-dropped', date: '1979-10-29', kind: 'soft', title: 'The Jerusalem embassy move is dropped', domain: 'external', p_hist: 0.9, weight: 1, preconditions: ['embassy_promise_open'], realOutcome: 'On Robert Stanfield\'s advice, the government drops the promise to move the embassy from Tel Aviv to Jerusalem', levers: ['caucus_submission', 'caucus_speech'], effects: { gallup: [g('PC', -1, 6, 'embassy climbdown')], meters: [], flags: ['embassy_closed'] }, fastForwardStop: true, factIds: ['F011', 'F012'], conf: 'firm' },
+  { id: 'H-1979-11-10-mississauga', date: '1979-11-10', kind: 'hard', title: 'Train derailment at Mississauga', domain: 'disaster', p_hist: 1, weight: 1, preconditions: [], regional: { prov: 'ON', ridingNames: ['Mississauga North', 'Mississauga South'] }, realOutcome: 'A CP freight carrying chlorine and propane derails and burns; about 220,000 people are evacuated; no one dies', levers: ['casework', 'statement', 'press_release'], effects: { gallup: [], meters: [], flags: ['mississauga_derailment'] }, fastForwardStop: true, template: 'C29', factIds: ['F050'], conf: 'firm' },
+  { id: 'S-1979-11-19-prince-albert', date: '1979-11-19', kind: 'setpiece', title: 'Prince Albert by-election', domain: 'byelection', p_hist: 1, weight: 1, preconditions: ['prince_albert_vacant'], realOutcome: 'Stan Hovdebo (NDP) wins the seat Diefenbaker held', levers: ['byelection_help', 'press_release'], effects: { gallup: [], meters: [], flags: ['prince_albert_decided'] }, fastForwardStop: true, arcId: 'arc_prince_albert', computed: 'seat model: swing x 1.5 against the government; Diefenbaker personal vote removed', factIds: ['F033'], conf: 'firm', ridingName: 'Prince Albert' },
+  { id: 'S-1979-11-21-trudeau-resigns', date: '1979-11-21', kind: 'soft', title: 'Trudeau announces his resignation', domain: 'leadership', p_hist: 0.85, weight: 1, preconditions: ['govt_standing'], realOutcome: 'Pierre Trudeau announces he will step down as Liberal leader; a convention is planned for March 1980', levers: [], effects: { gallup: [g('LIB', -2, 6, 'leaderless Liberals')], meters: [], flags: ['lib_leadership_open'] }, fastForwardStop: true, branchCard: 'B2-trudeau-stays', factIds: ['F060'], conf: 'firm', npcId: 'npc_pierre_trudeau' },
+  { id: 'S-1979-12-11-budget', date: '1979-12-11', kind: 'soft', title: 'The Crosbie budget', domain: 'budget', p_hist: 1, weight: 1, preconditions: ['house_sitting'], realOutcome: 'John Crosbie\'s budget: an 18-cents-a-gallon excise tax on gasoline, the mortgage-interest credit, energy measures. "Short-term pain for long-term gain"', levers: ['caucus_submission', 'caucus_speech', 'lobby_minister'], effects: { gallup: [g('PC', -3, 8, 'the gas tax')], meters: [], flags: ['budget_tabled'] }, fastForwardStop: true, factIds: ['F070', 'F071'], conf: 'firm' },
+  { id: 'S-1979-12-13-confidence-vote', date: '1979-12-13', kind: 'setpiece', title: 'The vote on the budget subamendment', domain: 'confidence', p_hist: 1, weight: 1, preconditions: ['budget_tabled'], realOutcome: 'The government is defeated 139-133 on Bob Rae\'s NDP subamendment; the Social Credit MPs abstain', computed: 'house.confidenceVote (ARCH §6.6)', levers: ['house_duty_extra', 'whip_duty', 'meeting', 'caucus_submission'], effects: { gallup: [], meters: [], flags: ['december_vote_held'] }, fastForwardStop: true, branchCard: 'B1-clark-survives', factIds: ['F072', 'F073'], conf: 'firm' },
+  { id: 'S-1979-12-14-dissolution', date: '1979-12-14', kind: 'soft', title: 'Parliament is dissolved', domain: 'election', p_hist: 1, weight: 1, preconditions: ['govt_defeated'], realOutcome: 'Governor General Schreyer grants dissolution; the election is set for 18 February 1980', levers: [], effects: { gallup: [], meters: [], flags: ['election_called'] }, fastForwardStop: true, factIds: ['F074'], conf: 'firm' },
+  { id: 'S-1979-12-18-trudeau-returns', date: '1979-12-18', kind: 'soft', title: 'Trudeau returns', domain: 'leadership', p_hist: 0.9, weight: 1, preconditions: ['govt_defeated', 'lib_leadership_open'], realOutcome: 'At the caucus\'s request Trudeau withdraws his resignation and leads the Liberals into the election; the convention is cancelled', levers: [], effects: { gallup: [g('LIB', 3, 10, 'Trudeau back')], meters: [], flags: ['trudeau_returned'] }, fastForwardStop: true, factIds: ['F061'], conf: 'firm', npcId: 'npc_pierre_trudeau' },
+  { id: 'S-1979-12-20-referendum-question', date: '1979-12-20', kind: 'soft', title: 'Lévesque tables the referendum question', domain: 'quebec', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'The Quebec government makes public the wording of its sovereignty-association question', levers: ['statement'], effects: { gallup: [], meters: [], flags: ['referendum_question'] }, fastForwardStop: false, factIds: ['F080'], conf: 'fairly_sure', npcId: 'npc_rene_levesque' },
+  { id: 'H-1979-12-27-afghanistan', date: '1979-12-27', kind: 'hard', title: 'Soviet troops in Afghanistan', domain: 'external', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'The Soviet Union intervenes in Afghanistan in the last week of December; a Western boycott of the Moscow Olympics follows in 1980', levers: ['statement'], effects: { gallup: [], meters: [], flags: ['afghanistan'] }, fastForwardStop: false, factIds: ['F090'], conf: 'firm' },
+  { id: 'H-1980-01-28-canadian-caper', date: '1980-01-28', kind: 'hard', title: 'The Canadian Caper', domain: 'external', p_hist: 1, weight: 1, preconditions: [], realOutcome: 'Six American diplomats sheltered by Canadians in Tehran leave Iran on Canadian passports; the embassy closes; Ambassador Ken Taylor is hailed', levers: ['statement'], effects: { gallup: [g('PC', 2, 3, 'Canadian Caper')], meters: [], flags: [] }, fastForwardStop: true, factIds: ['F091'], conf: 'firm' },
+  { id: 'S-1980-02-18-election', date: '1980-02-18', kind: 'soft', title: 'Election day', domain: 'election', p_hist: 1, weight: 1, preconditions: ['election_called'], realOutcome: 'Liberal 147, PC 103, NDP 32, Social Credit 0', computed: 'seat model (M1b); M1a ends at the chapter screen', levers: [], effects: { gallup: [], meters: [], flags: ['election_1980'] }, fastForwardStop: true, factIds: ['F075'], conf: 'firm' },
+];
+
+const opt = (id, weightBy, summary, effects) => ({ id, weightBy, summary, effects });
+export const BRANCH_CARDS = [
+  {
+    id: 'B1-clark-survives', trigger: { anchor: 'S-1979-12-13-confidence-vote', when: 'government wins or the vote is delayed' }, requiredForM1a: true,
+    options: [
+      opt('gas_tax_halved', ['deal.score', 'npc_fabien_roy.regard'], 'The budget passes, amended: the excise is halved to win the Créditistes', { flags: ['gas_tax_halved'], gallup: [g('PC', 2, 8, 'budget passes')] }),
+      opt('socred_party_status', ['deal.score', 'procedure_fight'], 'Social Credit gets party status by a rule change; Liberal and NDP fury and a procedure fight', { flags: ['socred_party_status'], gallup: [g('SC', 1, 12, 'party status')] }),
+      opt('budget_as_tabled', ['pc_attendance'], 'Full attendance carries the budget as tabled; the gas tax stands and bites at the pumps', { flags: ['budget_as_tabled'], gallup: [g('PC', -1, 12, 'pump prices')] }),
+    ],
+    gmNotes: 'The minority staggers into 1980. Trudeau\'s resignation stands; a Liberal convention around March 1980 draws from Turner, Donald Macdonald, Chrétien and MacEachen, weighted by network. The Quebec referendum still happens (Lévesque is a hard anchor); federalist leadership falls to Ryan, Clark\'s Quebec senators and the new Liberal leader. No NEP; the Clark-Lougheed price deal irritates Ontario and Davis cools on Clark. Never state what the real people "would have" felt; show it through public positions only.',
+    conf: 'est',
+  },
+  {
+    id: 'B2-trudeau-stays', trigger: { anchor: 'S-1979-11-21-trudeau-resigns', when: 'the soft anchor does not fire' },
+    options: [
+      opt('trudeau_stays', ['npc_pierre_trudeau.ambition'], 'Trudeau stays on as Opposition leader into 1980', { flags: ['trudeau_stays'] }),
+      opt('turner_by_election', ['npc_john_turner.ambition'], 'John Turner seeks a Toronto by-election seat and waits', { flags: ['turner_seeks_seat'] }),
+    ],
+    gmNotes: 'The Liberal leadership track shifts. Keep it political: networks, caucus mood, public statements.', conf: 'est',
+  },
+  {
+    id: 'B3-liberal-majority', trigger: { anchor: 'S-1980-02-18-election', when: 'the seat model returns a Liberal majority' },
+    options: [opt('real_track', ['divergence'], 'The real track resumes: NEP, patriation, the 1981-82 recession', { flags: ['real_track_1980'] })],
+    gmNotes: 'Individual outcomes (portfolios, Western senators in cabinet) still come from the NPC engine; the player\'s caucus can differ.', conf: 'est',
+  },
+  {
+    id: 'B4-pc-review-fails', trigger: { when: 'PC leaderSecurity < 30 or Clark leaves the leadership' },
+    options: [
+      opt('mulroney_network', ['npc_brian_mulroney.network'], 'Mulroney\'s network activates offstage', { flags: ['pc_race_open'] }),
+      opt('crosbie_bid', ['npc_john_crosbie.ambition'], 'Crosbie builds a national network', { flags: ['pc_race_open'] }),
+    ],
+    gmNotes: 'A PC player who organized their province\'s delegates becomes a kingmaker. Never invent private motives for real contenders.', conf: 'est',
+  },
+  {
+    id: 'B5-socred-survives', trigger: { anchor: 'S-1980-02-18-election', when: 'Social Credit holds at least one seat (only through player effort)' },
+    options: [opt('socred_vehicle', ['player.party'], 'A Quebec rump plus a player-led Western rebuild; provincial Social Credit cousins in BC and Alberta can be recruited', { flags: ['socred_alive'] })],
+    gmNotes: 'Treat a floor crossing to or from Social Credit as legitimate politics.', conf: 'est',
+  },
+  {
+    id: 'B6-embassy-moves', trigger: { anchor: 'S-1979-10-29-embassy-dropped', when: 'the soft anchor does not fire (caucus pressure kept the promise alive)' },
+    options: [
+      opt('embassy_moves', ['caucus.embassy_support'], 'The government keeps the promise; Arab trade threats bite in export ridings', { flags: ['embassy_moved'], gallup: [g('PC', -2, 10, 'embassy row')] }),
+      opt('embassy_study', ['caucus.embassy_support'], 'The promise is parked in a second study; the issue festers', { flags: ['embassy_parked'] }),
+    ],
+    gmNotes: 'External-affairs consequences are trade and diplomatic; keep foreign leaders as anchors only.', conf: 'est',
+  },
+  {
+    id: 'B7-prince-albert-pc-hold', trigger: { anchor: 'S-1979-11-19-prince-albert', when: 'the seat model returns a PC hold' },
+    options: [opt('pc_hold', ['byelection_help.hours'], 'The PCs hold Diefenbaker\'s seat with a fictional candidate; the government gains a vote for December', { flags: ['prince_albert_pc'], gallup: [g('PC', 1, 4, 'by-election hold')] })],
+    gmNotes: 'The winning candidate is fictional (gen_ id). Stan Hovdebo remains a real NDP figure who simply lost a by-election.', conf: 'est',
+  },
+];
+
+/** Live issues at game start (DESIGN §12.1). Party lines are ≤ 60 words, written as each party's public line [est]. */
+export const ISSUES = [
+  { id: 'embassy', title: 'Jerusalem embassy', live: '1979-06-04', until: '1979-10-29', regionWeights: { Ontario: 1.2, Quebec: 1.0, Atlantic: 0.7, Prairies: 0.8, BC: 0.8, North: 0.5 }, partyLines: { PC: 'The Prime Minister made a commitment and Mr. Stanfield is reviewing how best to honour it. Canada will not be bullied by trade threats, and we will protect Canadian firms and jobs.', LIB: 'A careless campaign promise is costing Canadian jobs and Canada\'s standing in the Middle East. Drop it.', NDP: 'Foreign policy by campaign gimmick. Canada should work for peace in the region, not play riding politics with it.', SC: 'Les promesses électorales ne doivent pas coûter des emplois aux Québécois.' }, conf: 'firm' },
+  { id: 'boat_people', title: 'Indochinese refugees', live: '1979-06-04', regionWeights: { Ontario: 1.1, Quebec: 1.0, Atlantic: 1.0, Prairies: 1.0, BC: 1.2, North: 0.6 }, partyLines: { PC: 'Canada will do its share and more. Private sponsorship lets every church, club and family group save a life, and the government will match them.', LIB: 'Canada\'s generosity is welcome; the government must make sure settlement services keep up with the target.', NDP: 'Welcome them, and fund the language training and jobs they need to start again here.', SC: 'Accueillons-les, mais aidons d\'abord nos chômeurs.' }, conf: 'fairly_sure' },
+  { id: 'petro_can', title: 'Petro-Canada privatization', live: '1979-06-04', regionWeights: { Ontario: 1.2, Quebec: 0.9, Atlantic: 1.0, Prairies: 1.3, BC: 1.0, North: 0.8 }, partyLines: { PC: 'Government should not be in the gas-station business. We will return Petro-Canada to the private sector in a way that protects Canadians\' interests and security of supply.', LIB: 'Petro-Canada is Canada\'s window on the oil industry. Selling it hands our energy future to foreign multinationals.', NDP: 'Save Petro-Canada. It belongs to the people of Canada and should be expanded, not sold.', SC: 'Petro-Canada doit servir les consommateurs, pas les bureaucrates.' }, conf: 'firm' },
+  { id: 'mortgage_deductibility', title: 'Mortgage interest and property tax credit', live: '1979-06-04', regionWeights: { Ontario: 1.4, Quebec: 0.8, Atlantic: 0.8, Prairies: 1.0, BC: 1.2, North: 0.5 }, partyLines: { PC: 'Homeowners have carried high interest rates long enough. Our credit puts money back in the pockets of ordinary families, phased in responsibly.', LIB: 'A costly gift that helps those who already own homes and does nothing for renters.', NDP: 'A regressive tax break for the comfortable. Help renters and first-time buyers instead.', SC: 'Un bon début pour les familles propriétaires.' }, conf: 'fairly_sure' },
+  { id: 'oil_pricing', title: 'Oil pricing with Alberta', live: '1979-06-04', regionWeights: { Ontario: 1.3, Quebec: 1.0, Atlantic: 1.1, Prairies: 1.4, BC: 1.1, North: 0.8 }, partyLines: { PC: 'Canadians must move toward world prices to encourage supply and conservation, at a pace the consumer can bear and in partnership with the producing provinces.', LIB: 'Made-in-Canada prices protect consumers; the government is giving Alberta whatever it asks.', NDP: 'Ordinary Canadians should not pay OPEC prices for Canadian oil.', SC: 'Les consommateurs du Québec ne doivent pas payer pour l\'Alberta.' }, conf: 'firm' },
+  { id: 'gas_tax', title: 'The 18-cent excise', live: '1979-12-11', regionWeights: { Ontario: 1.2, Quebec: 1.3, Atlantic: 1.3, Prairies: 1.1, BC: 1.1, North: 1.0 }, partyLines: { PC: 'Short-term pain for long-term gain. The excise funds energy security and cuts the deficit; the energy tax credit protects lower-income families.', LIB: 'Eighteen cents a gallon at the pump, in a Canadian winter. The government has broken faith with working people.', NDP: 'A tax on everyone who drives to work. We will vote against it.', SC: 'Dix-huit cents le gallon, c\'est trop pour les régions.' }, conf: 'firm' },
+  { id: 'referendum', title: 'The Quebec referendum', live: '1979-06-04', regionWeights: { Ontario: 0.9, Quebec: 1.6, Atlantic: 0.8, Prairies: 0.7, BC: 0.7, North: 0.5 }, partyLines: { PC: 'A community of communities: renewed federalism that respects Quebec and every province.', LIB: 'Canada is one country. We will fight for a No and renew the federation from strength.', NDP: 'Quebecers will decide; we want them in a Canada that works for working people.', SC: 'Le Québec doit rester dans le Canada, avec plus de respect.' }, conf: 'firm' },
+  { id: 'inflation_rates', title: 'Inflation and interest rates', live: '1979-06-04', regionWeights: { Ontario: 1.1, Quebec: 1.1, Atlantic: 1.1, Prairies: 1.0, BC: 1.0, North: 0.9 }, partyLines: { PC: 'The deficit must come down so that interest rates can.', LIB: 'Tory policies are pushing up rates and prices together.', NDP: 'High-rate policy throws people out of work. Lower rates and create jobs.', SC: 'Le crédit social: de l\'argent à bon marché pour les familles.' }, conf: 'firm' },
+  { id: 'freedom_of_information', title: 'Freedom of information', live: '1979-10-09', regionWeights: { Ontario: 1.0, Quebec: 0.9, Atlantic: 0.9, Prairies: 1.0, BC: 1.0, North: 0.8 }, partyLines: { PC: 'Open government: Canadians have a right to know what their government does with their money.', LIB: 'We support openness that protects cabinet confidence and national security.', NDP: 'Give it real teeth.', SC: 'Plus de transparence, moins de bureaucratie.' }, conf: '?' },
+  { id: 'unemployment', title: 'Jobs and unemployment', live: '1979-06-04', regionWeights: { Ontario: 1.0, Quebec: 1.2, Atlantic: 1.4, Prairies: 0.8, BC: 1.0, North: 1.0 }, partyLines: { PC: 'Lasting jobs come from private investment and a smaller deficit.', LIB: 'Unemployment is rising and the government has no plan.', NDP: 'Full employment first: public investment and an industrial strategy.', SC: 'Des emplois en région, pas seulement à Montréal.' }, conf: 'firm' },
+  { id: 'fisheries', title: 'The Atlantic fishery', live: '1979-06-04', regionWeights: { Ontario: 0.3, Quebec: 0.6, Atlantic: 1.8, Prairies: 0.2, BC: 1.2, North: 0.4 }, partyLines: { PC: 'The 200-mile limit must benefit Canadian fishermen first, with fair quotas and modern plants.', LIB: 'The 200-mile zone was our achievement; the Tories are mismanaging it.', NDP: 'Inshore fishermen and plant workers must come before the big companies.', SC: 'Les pêcheurs gaspésiens méritent mieux.' }, conf: 'fairly_sure' },
+  { id: 'west_alienation', title: 'Western alienation', live: '1979-06-04', regionWeights: { Ontario: 0.6, Quebec: 0.4, Atlantic: 0.5, Prairies: 1.6, BC: 1.4, North: 0.8 }, partyLines: { PC: 'For the first time in years the West has a strong voice at the cabinet table.', LIB: 'We will rebuild in the West by governing for the whole country.', NDP: 'The West needs fair freight rates and fair prices, not just a seat at the table.', SC: 'L\'Ouest et le Québec ont le même problème: Ottawa.' }, conf: 'fairly_sure' },
+];
+
+/** Fact pack: only firm items are stated as fact by the GM; others are phrased vaguely (DESIGN §13.7). */
+export const FACTS = [
+  ['F001', 'The 22 May 1979 election returned PC 136, Liberal 114, NDP 26, Social Credit 6, of 282 seats; a majority is 142.', 'firm', 'DESIGN §12.1; ridings-1979.json', ['parliament', 'seats']],
+  ['F002', 'Joe Clark was sworn in as Prime Minister on 4 June 1979, aged 39, the youngest Prime Minister to that date.', 'firm', 'people-1979.json; Wikipedia Joe Clark', ['government']],
+  ['F003', 'Ten of the 282 MPs elected in 1979 are women.', 'firm', 'DESIGN §12.1; people-1979.json', ['parliament']],
+  ['F004', 'The Progressive Conservatives won only two seats in Quebec in 1979.', 'firm', 'ridings-1979.json', ['quebec', 'seats']],
+  ['F005', 'James Jerome, a Liberal, remains Speaker of the House.', 'firm', 'people-1979.json houseOfficers', ['parliament']],
+  ['F006', 'Social Credit\'s six MPs are all from Quebec; it lacks the 12 seats needed for official party status.', 'firm', 'DESIGN §3.2; ridings-1979.json', ['socred', 'parliament']],
+  ['F007', 'Fabien Roy, MP for Beauce, leads the federal Social Credit party (the Ralliement créditiste tradition).', 'firm', 'people-1979.json partyLeaders', ['socred']],
+  ['F008', 'Ed Broadbent leads the NDP; Pierre Trudeau leads the Liberal Official Opposition.', 'firm', 'people-1979.json partyLeaders', ['parties']],
+  ['F009', 'Edward Schreyer is Governor General.', 'firm', 'people-1979.json governorGeneral', ['crown']],
+  ['F010', 'In summer 1979 the government expanded the intake of Indochinese refugees and matched private sponsorships by churches and community groups.', 'fairly_sure', 'research-events.md §1.1', ['boat_people', 'immigration']],
+  ['F011', 'Clark promised during the 1979 campaign to move Canada\'s embassy in Israel from Tel Aviv to Jerusalem.', 'firm', 'research-events.md §1.1', ['embassy', 'external']],
+  ['F012', 'Robert Stanfield was asked to study the embassy question; the move was dropped on 29 October 1979.', 'firm', 'research-events.md §1.1', ['embassy']],
+  ['F013', 'The government promised to privatize Petro-Canada; polls showed most Canadians opposed.', 'fairly_sure', 'research-events.md §1.1', ['petro_can', 'energy']],
+  ['F014', 'The PCs promised a mortgage-interest and property-tax credit for homeowners, to be phased in.', 'fairly_sure', 'research-events.md §1.1', ['mortgage_deductibility']],
+  ['F015', 'Ray Hnatyshyn, Minister of Energy, Mines and Resources, negotiated oil prices with Alberta.', 'fairly_sure', 'research-events.md §1.1; people-1979.json cabinet', ['oil_pricing', 'energy']],
+  ['F016', 'John Crosbie is Minister of Finance.', 'firm', 'people-1979.json cabinet', ['budget', 'government']],
+  ['F017', 'Flora MacDonald is Secretary of State for External Affairs.', 'firm', 'people-1979.json cabinet', ['external', 'government']],
+  ['F018', 'Walter Baker is President of the Privy Council and Government House Leader.', 'fairly_sure', 'people-1979.json cabinet', ['parliament', 'government']],
+  ['F019', 'Bill Kempling is Chief Government Whip.', 'firm', 'people-1979.json houseOfficers', ['parliament', 'whip']],
+  ['F020', 'Newfoundland voted on 18 June 1979; Brian Peckford\'s PCs won 33 of 52 seats.', 'firm', 'people-1979.json provinces', ['provincial']],
+  ['F021', 'Don Jamieson left federal politics to lead the Newfoundland Liberals; Roger Simmons (Liberal) won Burin—St. George\'s on 19 September 1979.', 'firm', 'people-1979.json byElections1979', ['byelection']],
+  ['F022', 'René Lévesque\'s Parti Québécois governs Quebec and has promised a referendum on sovereignty-association.', 'firm', 'people-1979.json provinces', ['referendum', 'quebec']],
+  ['F023', 'Claude Ryan leads the Quebec Liberal Party.', 'firm', 'Wikipedia Claude Ryan', ['referendum', 'quebec']],
+  ['F024', 'Peter Lougheed is Premier of Alberta; Bill Davis is Premier of Ontario.', 'firm', 'people-1979.json provinces', ['oil_pricing', 'provincial']],
+  ['F025', 'Allan Blakeney\'s NDP governs Saskatchewan; Bill Bennett\'s Social Credit governs British Columbia.', 'firm', 'people-1979.json provinces', ['provincial']],
+  ['F026', 'Every other province in June 1979 has a PC premier except Quebec (PQ), Saskatchewan (NDP) and British Columbia (Social Credit).', 'firm', 'people-1979.json provinces', ['provincial']],
+  ['F027', 'The Election Expenses Act of 1974 introduced tax credits for political donations and spending limits.', 'firm', 'research-events.md Part 2 #48', ['fundraising']],
+  ['F028', 'Capital punishment was abolished in Canada in 1976.', 'firm', 'research-events.md Part 2 #39', ['free_vote']],
+  ['F029', 'Members\' statements under Standing Order 43 precede Question Period on sitting days.', 'fairly_sure', 'research-procedure.md', ['parliament']],
+  ['F030', 'Senator Claude Wagner died on 11 July 1979.', 'firm', 'people-1979.json people', ['death']],
+  ['F031', 'John Diefenbaker, Prime Minister from 1957 to 1963 and MP for Prince Albert, died on 16 August 1979.', 'firm', 'people-1979.json people', ['death', 'prince_albert']],
+  ['F032', 'Diefenbaker was buried in Saskatoon after a state funeral.', 'fairly_sure', 'Wikipedia John Diefenbaker', ['death']],
+  ['F033', 'Stan Hovdebo (NDP) won the Prince Albert by-election on 19 November 1979.', 'firm', 'people-1979.json byElections1979', ['byelection', 'prince_albert']],
+  ['F040', 'The 31st Parliament opened with the Speech from the Throne on 9 October 1979.', 'firm', 'research-events.md §1.1', ['parliament']],
+  ['F041', 'Freedom-of-information legislation was introduced in the autumn of 1979.', '?', 'research-events.md §1.1 [check]', ['freedom_of_information']],
+  ['F050', 'On 10 November 1979 a CP Rail train carrying chlorine and propane derailed in Mississauga; about 220,000 people were evacuated and no one died.', 'firm', 'research-events.md §1.1', ['disaster', 'mississauga']],
+  ['F060', 'Pierre Trudeau announced on 21 November 1979 that he would resign as Liberal leader; a convention was planned for March 1980.', 'firm', 'research-events.md §1.1', ['leadership', 'liberal']],
+  ['F061', 'On 18 December 1979 Trudeau withdrew his resignation at his caucus\'s request; the convention was cancelled.', 'firm', 'research-events.md §1.1', ['leadership', 'liberal']],
+  ['F070', 'John Crosbie\'s budget of 11 December 1979 included an excise tax of 18 cents a gallon on gasoline.', 'firm', 'research-events.md §1.1', ['budget', 'gas_tax']],
+  ['F071', 'Crosbie described his budget as "short-term pain for long-term gain".', 'firm', 'research-events.md §1.1', ['budget']],
+  ['F072', 'On 13 December 1979 the government was defeated 139 to 133 on an NDP subamendment to the budget motion, moved by Bob Rae.', 'firm', 'research-events.md §1.1', ['confidence', 'budget']],
+  ['F073', 'The Social Credit MPs abstained on the 13 December vote.', 'firm', 'research-events.md §1.1', ['confidence', 'socred']],
+  ['F074', 'Parliament was dissolved on 14 December 1979 and an election called for 18 February 1980.', 'firm', 'research-events.md §1.1', ['election']],
+  ['F075', 'The 18 February 1980 election returned Liberal 147, PC 103, NDP 32, Social Credit 0.', 'firm', 'DESIGN §12.2', ['election']],
+  ['F080', 'The Quebec government made its referendum question public in December 1979.', 'fairly_sure', 'recall', ['referendum']],
+  ['F081', 'The Quebec referendum was held on 20 May 1980; No won with 59.6%.', 'firm', 'people-1979.json provinces[QC]; DESIGN §12.2', ['referendum']],
+  ['F082', 'Quebec\'s white paper on sovereignty-association appeared in late 1979.', 'fairly_sure', 'recall', ['referendum']],
+  ['F090', 'Soviet forces intervened in Afghanistan in the last week of December 1979.', 'firm', 'research-events.md §1.1', ['external']],
+  ['F091', 'On 28 January 1980 six American diplomats sheltered by Canadians left Tehran on Canadian passports; Ambassador Ken Taylor was widely praised.', 'firm', 'research-events.md §1.1', ['external']],
+  ['F100', 'The world oil price roughly doubled in 1979 after the Iranian revolution.', 'firm', 'research-economy.md', ['energy', 'economy']],
+  ['F101', 'Inflation in Canada ran at roughly 9 per cent in 1979.', '?', 'DESIGN §12.1 [?]', ['economy']],
+  ['F102', 'Gerald Bouey is Governor of the Bank of Canada.', 'firm', 'Wikipedia Gerald Bouey', ['economy']],
+  ['F103', 'Prices were still quoted in gallons and miles in 1979; metric conversion was under way.', 'fairly_sure', 'research-events.md F bonus', ['period']],
+  ['F104', 'Francis Fox resigned from the Trudeau cabinet in 1978.', 'firm', 'DESIGN §12.4 rule 8 (fact pack only; neutral wording; never extended)', ['public_record']],
+];

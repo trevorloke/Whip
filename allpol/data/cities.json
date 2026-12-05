@@ -1,0 +1,274 @@
+[
+ {
+  "id": "CITY-TORONTO",
+  "name": "Toronto",
+  "prov": "ON",
+  "mayor": {
+   "name": "John Sewell",
+   "npcId": null
+  },
+  "inOfficeSince": "1978-12-01",
+  "nextElection": "1980-11-10",
+  "nextElectionNote": "Ontario municipal elections Nov 1980 (two-year terms); Sewell lost to Art Eggleton (historical track)",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-MONTREAL",
+  "name": "Montreal",
+  "prov": "QC",
+  "mayor": {
+   "name": "Jean Drapeau",
+   "npcId": "npc_jean_drapeau"
+  },
+  "inOfficeSince": "1960 (also 1954–57)",
+  "nextElection": "1982-11",
+  "nextElectionNote": "1982 Montreal municipal election (Drapeau re-elected, 48%)",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-VANCOUVER",
+  "name": "Vancouver",
+  "prov": "BC",
+  "mayor": {
+   "name": "Jack Volrich",
+   "npcId": null
+  },
+  "inOfficeSince": "1977",
+  "nextElection": "1980-11",
+  "nextElectionNote": "Mike Harcourt elected 1980 (historical track)",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-CALGARY",
+  "name": "Calgary",
+  "prov": "AB",
+  "mayor": {
+   "name": "Ross Alger",
+   "npcId": null
+  },
+  "inOfficeSince": "1977-10-31",
+  "nextElection": "1980-10-15",
+  "nextElectionNote": "Ralph Klein took office 27 Oct 1980 (election date 15 Oct 1980 unverified)",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-EDMONTON",
+  "name": "Edmonton",
+  "prov": "AB",
+  "mayor": {
+   "name": "Cec Purves",
+   "npcId": null
+  },
+  "inOfficeSince": "1977-10-19",
+  "nextElection": "1980-10",
+  "nextElectionNote": "Purves re-elected 1980; Laurence Decore elected 1983",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-WINNIPEG",
+  "name": "Winnipeg",
+  "prov": "MB",
+  "mayor": {
+   "name": "Bill Norrie",
+   "npcId": null
+  },
+  "inOfficeSince": "1979 (exact date unverified)",
+  "nextElection": "1980-10",
+  "nextElectionNote": null,
+  "temperature": 40,
+  "conf": {
+   "mayor": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-OTTAWA",
+  "name": "Ottawa",
+  "prov": "ON",
+  "mayor": {
+   "name": "Marion Dewar",
+   "npcId": null
+  },
+  "inOfficeSince": "1978-12",
+  "nextElection": "1980-11-10",
+  "nextElectionNote": "Dewar re-elected 1980 and 1982; later NDP president (1985–87) and MP",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-HAMILTON",
+  "name": "Hamilton",
+  "prov": "ON",
+  "mayor": {
+   "name": "Jack MacDonald",
+   "npcId": null
+  },
+  "inOfficeSince": "1977",
+  "nextElection": "1980-11-10",
+  "nextElectionNote": "Bill Powell elected 1980",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-QUEBEC_CITY",
+  "name": "Quebec City",
+  "prov": "QC",
+  "mayor": {
+   "name": "Jean Pelletier",
+   "npcId": null
+  },
+  "inOfficeSince": "1977-12-01",
+  "nextElection": "1981-11",
+  "nextElectionNote": "Four-year term from the 1977 election (1981 date inferred, unverified); Pelletier re-elected twice",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-HALIFAX",
+  "name": "Halifax",
+  "prov": "NS",
+  "mayor": {
+   "name": "Edmund L. Morris",
+   "npcId": null
+  },
+  "inOfficeSince": "1974",
+  "nextElection": "1980 (Morris left office in 1980 after winning Halifax federally in Feb 1980; Ronald Hanson acting, then Ronald Wallace)",
+  "nextElectionNote": null,
+  "temperature": 40,
+  "conf": {
+   "mayor": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-REGINA",
+  "name": "Regina",
+  "prov": "SK",
+  "mayor": {
+   "name": "Henry H. P. Baker",
+   "npcId": null
+  },
+  "inOfficeSince": "1974",
+  "nextElection": "1979-10 (Larry Schneider won; in office 1979–1988)",
+  "nextElectionNote": null,
+  "temperature": 40,
+  "conf": {
+   "mayor": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-SASKATOON",
+  "name": "Saskatoon",
+  "prov": "SK",
+  "mayor": {
+   "name": "Cliff Wright",
+   "npcId": null
+  },
+  "inOfficeSince": "1976",
+  "nextElection": "1979-10 (generated date; Saskatchewan city elections were held in the autumn; exact date unverified)",
+  "nextElectionNote": null,
+  "temperature": 40,
+  "conf": {
+   "mayor": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-ST_JOHN_S",
+  "name": "St. John's",
+  "prov": "NL",
+  "mayor": {
+   "name": "Dorothy Wyatt",
+   "npcId": null
+  },
+  "inOfficeSince": "1973-11-13",
+  "nextElection": "1981-11-03",
+  "nextElectionNote": "John J. Murphy elected 1981",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-VICTORIA",
+  "name": "Victoria",
+  "prov": "BC",
+  "mayor": {
+   "name": "Michael Young",
+   "npcId": null
+  },
+  "inOfficeSince": "1975",
+  "nextElection": "1979-11",
+  "nextElectionNote": "William Tindall elected 1979 (mayor 1979–1981); exact date unverified",
+  "temperature": 40,
+  "conf": {
+   "mayor": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-LONDON",
+  "name": "London",
+  "prov": "ON",
+  "mayor": {
+   "name": "Al Gleeson (Martin Alphonse Gleeson)",
+   "npcId": null
+  },
+  "inOfficeSince": "1979",
+  "nextElection": "1980-11-10",
+  "nextElectionNote": null,
+  "temperature": 40,
+  "conf": {
+   "mayor": "fairly_sure",
+   "temperature": "est"
+  }
+ },
+ {
+  "id": "CITY-WINDSOR",
+  "name": "Windsor",
+  "prov": "ON",
+  "mayor": {
+   "name": "Bert Weeks",
+   "npcId": null
+  },
+  "inOfficeSince": "1975",
+  "nextElection": "1980-11-10",
+  "nextElectionNote": "Weeks re-elected 1980; retired 1982",
+  "temperature": 40,
+  "conf": {
+   "mayor": "firm",
+   "temperature": "est"
+  }
+ }
+]

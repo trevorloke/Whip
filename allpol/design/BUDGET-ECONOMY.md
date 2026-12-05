@@ -627,10 +627,15 @@ The **EnergyRegime** block holds the administered price schedule and every energ
 | Oil import compensation (spending) | imports_east × (world C$ − P_dom − PCC) | Imports about 0.4M bbl/day [?] |
 | Oil export charge (revenue) | exports × (world C$ − P_dom) | In force [firm] |
 | Federal energy excise | consumer volume × rate | 10¢/gal on gasoline [med] |
-| PGRT, NGGLT, PCC, COSC, PIP grants, Crown back-in | NEP instruments [firm], available as builder templates whatever the party | Not in force |
+| PGRT (petroleum and gas revenue tax) | Rate schedule on net operating revenue: 8% from 1 January 1981; raised to 16% from 1982 under the September 1981 Canada–Alberta agreement, about 12% effective after the 25% resource allowance [fairly sure; verify] | Not in force |
+| Incremental oil revenue tax (IORT) | A tax on the windfall when old-oil prices rise under an agreement [fairly sure; rate verify] | Not in force |
+| New oil reference price (NORP) | The price for new conventional and frontier oil under the 1981 agreement; $49.22/bbl for July 1982 (economy-1979.json) [firm in the data file] | Not in force |
+| NGGLT, PCC, COSC, PIP grants, Crown back-in | NEP instruments [firm], available as builder templates whatever the party | Not in force |
 | Federal share of wellhead revenue | Derived | About 10% [firm] |
 
-The deficit effect is large and visible. Under the hands-off NEP track the energy lines run at $3–6bn a year on each side of the ledger (econ-sim.mjs `HIST_FISCAL`), which is why counterfactual B (§2.11) ends with a deficit $8.6bn smaller.
+The deficit effect is large and visible. Under the hands-off NEP track the energy lines run at $3–6bn a year on each side of the ledger. **In v1 every energy line is computed from these formulas**, never overridden: a counterfactual (such as §2.11 B, Crosbie's schedule) changes the schedule and the instruments, and code computes compensation (imports × gap), the export charge and the taxes from the world price. v0's counterfactual B used hand multipliers on the energy lines, which is why its deficit result is restated as a range in §2.11.
+
+**The statute route.** If producing provinces refuse an agreement, Ottawa can impose prices under the Petroleum Administration Act, as it did with the NEP in October–November 1980 [fairly sure]. The lever (§5.2) shows that route, priced: Alberta's production-cut response (§3.8) and a court reference become candidates.
 
 ### 3.6 Debt, debt management and the forecast
 
@@ -640,6 +645,10 @@ The deficit effect is large and visible. Under the hands-off NEP track the energ
 - maturity mix: T-bills / marketable bonds / Canada Savings Bonds / foreign-currency issues. Shorter debt reprices faster (cheap when rates fall, ruinous in 1981);
 - the **Canada Savings Bond rate**, set each autumn: too low and the campaign fails (the shortfall goes to T-bills at market); too high and it is a windfall for savers that the Press notices (the November 1981 CSB paid 19.5% in its first year [fairly sure]);
 - foreign borrowing: cheaper, but a C$ fall raises the charge (`charge × (e_issue/e_now − 1)`), and it shows up in the Economy dashboard as currency exposure.
+
+**Debt management in play** is one yearly card for the Finance player (the full tab is expert mode, §7.1): the CSB rate (three options: below market, at market, above market) and the maturity stance (short, balanced, long).
+
+**Forecasts never see the future (v1).** Every forecast and every preview (Finance's printed forecast, the Budget Builder's live impact strip, the Economic Council, the Conference Board, bank economists) projects world inputs from an **expectations vintage**, not the actual path: `data/world-forecast-vintages.json` holds the consensus outlook for US rates, US growth, oil and the US dollar at each historical budget date (verified in M0). As a fallback, and after 1984, the vintage is an AR(1) reversion from the last observed quarter. Projections run with noise off. Only the authoritative quarterly solve on the server uses actual WORLD. Without this rule a player Finance minister in October 1979 would watch the builder foresee Volcker, the 1981 rate peak and the 1982 recession, and the credibility mechanics (outturn against forecast) would mean nothing. Each forecaster applies its own bias to the same vintage.
 
 **Finance's forecast.** The Finance NPC (or the player) publishes a five-year forecast with each budget. If the Finance minister is an NPC, code biases it by the minister's `optimism` trait (+0.3 to +1.0 points of growth [est]; real budgets of 1980–82 forecast deficits well below outturn [firm]). Outturn against forecast is what moves credibility (§2.8). The Economic Council of Canada (`ecc`, a machinery unit under the PM) publishes an annual review with the model's own unbiased forecast plus noise; a government can abolish it (the real abolition was 1992 [fairly sure]) and lose that check.
 
@@ -682,26 +691,33 @@ Every change in a budget is a **Measure**. Templates cover about 80 historical a
 | MST cut | 0.6 | 0.5 | −0.5% CPI level per point of MST |
 | Excise increase | −0.4 | −0.4 | +0.6 × the tax's share of the price |
 | Energy price held below world (compensation) | 0.3 | 0.3 | Holds P_dom: lower oilPass |
-| Crown capital (CN, Petro-Canada) | 0.7 | 0.5 | — |
-| Loan guarantee (bailout) | 0.1 | 0.1 | Prevents a sector shock in named ridings (§6.3) |
+| Crown capital (CN, Petro-Canada) (non-budgetary, §3.1) | 0.7 | 0.5 | — |
+| Direct loans (CMHC, EDC, FBDB) (non-budgetary) | 0.3 | 0.3 | — |
+| Loan guarantee (bailout) (contingent; no cash unless it defaults) | 0.1 | 0.1 | Prevents a sector shock in named ridings (§6.3) |
 
-`F(t) = Σ_m multiplier_m(age) × size_m(t) / nominalGDP(t) × 100`; the engine computes F directly from the measures, and aF in §2.4 is only used for the aggregated historical stance.
+`F(t)` is built from these multipliers as specified in §2.4: by line, from delivered spending and measure yields, iterated to a fixed point with the macro model each quarter. aF survives only as a cross-check on the historical path.
 
 **Approval among groups.** Each interest group in DESIGN §4.2 has a national mood toward the government, M_g ∈ [−100, 100], and a per-province mood. After budget night:
 
 ```
-ΔM_g = Σ_m salience_m × stake_m,g × 6 × frame        stake ∈ [−3, +3]; frame from the speech (§4.7): 0.7–1.3
+ΔM_g = clamp(Σ_m salience_m × stake_m,g × 6 × frame, −25, +25)    per group per budget, capped after summing
+                                                       stake ∈ [−3, +3]; frame from the speech (§4.7): 0.7–1.3
 ΔM_g also drifts each quarter with the group's economic interest: Labour −2 per point of unemployment rise; Business −1 per point of real-rate rise and +3 per point of growth; Farm with grain prices and the Crow; Resource/Energy with the netback
 ```
+
+The cap keeps a 12-measure budget from swinging a group by 100 points. The builder shows when it binds ("Labour already maximally angry: further measures cost nothing more with this group").
 
 **From groups and pocketbooks to the polls.** The weekly Gallup drift (DESIGN §9.3) gains two terms, each footnoted:
 
 ```
 budgetReception = 0.04 × Σ_g popWeight_g × ΔM_g          once, spread over 3 weeks; typical budget ±1 to ±4 points
-economicVote    = −0.6 × Δu(over 6 months) − 0.15 × (π − 6) − 0.10 × (mortgage5y − 12)   per quarter, against the governing party
+
+economic vote (v1: a level target, not a flow):
+govtTarget_econ = −1.2·(u − u_lastElection) − 0.3·(π − 6) − 0.15·(mortgage5y − 12)    points of government support
+each quarter, the economic component of Gallup moves 25% of the way toward govtTarget_econ
 ```
 
-`economicVote` is national; the seat model gets a riding version in §6.2.
+v0 made the economic vote a per-quarter flow, so 18% mortgages and 12% inflation cost about 1.5 points every quarter, without limit. Canadian vote-function estimates are **level** effects of about 1–1.5 points of government support per point of unemployment [est from the literature], so v1 uses a target with partial adjustment. The seat model's riding version (§6.2) uses only the riding's **deviation from the national economy**, so the national economy is not counted twice.
 
 **Provinces.** Each measure's provincial fiscal impact (lost transfers, tax-on-tax revenue changes, energy revenue) is computed in dollars, then `Δtemp_p = −8 × impact_p / provincialRevenue_p × 100 + ideology term + red-line hits`. A red-line hit is a −15 temperature shock and a premier action from the premier's menu (§3.8).
 
@@ -729,30 +745,37 @@ Each province has a reduced fiscal block (revenue by PIT, CIT, sales, resources,
 
 The fiscal year runs from 1 April [firm]. A budget can come in any month; the period's budgets fell in October, November, December, February, April and June (economy-1979.json `historicalBudgets` [firm]). The engine runs this cycle from the date the Finance minister picks:
 
-| Week (B = budget day) | Step | Who acts | Mechanic |
-|---|---|---|---|
-| B−16 | Fiscal outlook | Finance officials (NPC) | Code produces the status-quo projection and the "fiscal room" memo |
-| B−14 to B−10 | Fiscal framework at Priorities and Planning | PM, Finance, P&P | Deficit target, envelope limits (§4.3) |
-| B−12 to B−6 | Consultations | Finance minister, groups, provinces | Meetings with lobby NPCs; finance ministers' conference (§4.4) |
-| B−10 to B−5 | Envelope fights | Ministers, committee chairs, Treasury Board | Asks, trades, reallocations (§4.5) |
-| B−6 to B−3 | Budget building | Finance minister (and the PM's veto) | The builder (§7.1); officials' costing; the speech draft |
-| B−3 to B−1 | Lock-down | Finance, printers | Secrecy and leak rolls (§4.6) |
-| B | Budget night | Finance minister; the whole House | Lock-up, speech, ways and means motion tabled, broadcast (§4.7) |
-| B+1 to B+6 sitting days | Budget debate | All MPs | Amendment and subamendment votes: confidence (§4.8) |
-| B+2 to B+30 | Implementation | Finance, House | Ways and means motions, tax bills, regulations; measures can lapse (§4.9) |
-| Continuous | Estimates and supply | Treasury Board, committees, opposition days | Main Estimates by 1 March [?], supplementaries, interim supply (§4.10) |
+| Week (B = budget day) | Step | Who acts | Mechanic | Hours (DESIGN §5) [est] |
+|---|---|---|---|---|
+| B−16 | Fiscal outlook | Finance officials (NPC) | Code produces the status-quo projection and the "fiscal room" memo | 0 (a briefing card) |
+| B−14 to B−10 | Fiscal framework at Priorities and Planning | PM, Finance, P&P | Deficit target, envelope limits, the PM's theme, must-haves and red lines (§4.3) | 4 for the PM, 4 for Finance |
+| B−12 to B−6 | Consultations | Finance minister, groups, provinces; backbenchers' riding asks | Brief cards by default; up to 3 voiced meetings (§4.4) | 0.5 per brief card read; 2 per voiced meeting |
+| B−10 to B−5 | Envelope fights (after PEMS is adopted; before it, Treasury Board bids) | Ministers, committee chairs, Treasury Board | Asks, trades, reallocations (§4.5) | 2 per ask for the sponsoring minister |
+| B−6 to B−3 | Budget building | Finance minister (and the PM's veto) | The builder (§7.1): the officials' draft, then the minister's changes; the speech draft | A fixed 6 a week for Finance |
+| B−3 to B−1 | Lock-down | Finance, printers | Secrecy and leak rolls (§4.6) | 0 |
+| B (budget week) | Budget night and the first votes | Finance minister; the whole House | Two mini-turns (below) | A fixed 20 for Finance; 8 for writing the speech; 6 for critics; 4 per budget-debate speech slot |
+| B+1 to B+6 sitting days | Budget debate | All MPs | Amendment and subamendment votes: confidence (§4.8) | 4 per speech slot |
+| B+2 to B+30 | Implementation | Finance, House | Ways and means motions, tax bills, regulations; measures can lapse (§4.9) | Bill-arc hours (DESIGN §8) |
+| B+4 quarters | Budget report card | Code | Forecast against outturn, measure by measure (§4.7) | 0 |
+| Continuous | Estimates and supply | Treasury Board, committees, opposition days | Main Estimates by 1 March [?], supplementaries, interim supply (§4.10) | Committee hours (DESIGN §8.4) |
+
+Every step that needs a player decision is a **fast-forward stop** (DESIGN §2.4). For the Crosbie cycle (budget 11 December 1979), B−16 falls in the late-summer batches, so its framework step is the first stop after the Throne Speech.
+
+**Budget week runs as two mini-turns**, because the measures are secret until Tuesday night, so whipping and deal-making have to happen between the reveal and the vote (the 1979 speech was Tuesday 11 December and the subamendment vote Thursday 13 December [firm]):
+1. **Budget night**: Tuesday's lock-up, the speech, Wednesday's scrums, the first news cycle, the riding exposure cards and the whip's "soft MP" list.
+2. **Negotiate and commit**: deals (the SoCred term), whip work, hold-outs (§4.4) and speeches, ending in Thursday's vote.
 
 ### 4.2 Who plays what
 
 | Player position | What they do in the budget cycle |
 |---|---|
-| **Prime Minister** | Sets the fiscal framework with Finance; adjudicates envelope fights at P&P; holds a veto on any measure; can move programmes between envelopes by moving their units (MACHINERY.md); decides whether to make the budget vote a confidence matter beyond the convention (it already is). |
+| **Prime Minister** | Sets the fiscal framework with Finance, including a **budget theme** and up to 2 must-haves and 2 red lines (§4.3); adjudicates envelope fights at P&P; holds a veto on any measure; can move programmes between envelopes before the budget by moving their units (MACHINERY.md §5.6), which reshapes the envelope fights; decides whether to adopt PEMS (§3.3). |
 | **Minister of Finance** | Builds the budget; runs consultations; writes the budget speech (judged); manages secrecy; pilots the ways and means motion and the tax bills; owns the Bank of Canada relationship, the debt program and the forecast. |
 | **President of the Treasury Board** | Owns the Estimates, envelope reserves and spending control (TBS, Comptroller General); runs the restraint exercises ("find 3% in your department"); wage policy for the public service. |
 | **Spending minister** | Submits asks with costings (a Memorandum to Cabinet, DESIGN §7.2); defends their envelope; trades support; delivers programmes, whose yield depends on department competence. |
 | **Minister of State for Economic Development** (and later MSSD) | Chairs the envelope committee; allocates within the envelope; the real power broker of PEMS. |
-| **Government backbencher** | Caucus budget committee submissions; lobbying the Finance minister for a riding measure; voting; selling the budget at home; the riding exposure card shows what it does to their seat. |
-| **Opposition critic** (Finance or a spending file) | Pre-budget positioning; the reply speech; the amendment wording; costing attacks; estimates committee grilling; opposition days. |
+| **Government backbencher** | The **Riding ask** card (§4.4); caucus budget committee submissions; in a minority, a **Hold-out** if badly exposed (§4.4); voting; selling the budget at home; the riding exposure card shows what it does to their seat. |
+| **Opposition critic** (Finance or a spending file) | Pre-budget positioning; an alternative budget built in the reduced builder; the reply speech; the amendment wording; costing attacks that can expose Finance's numbers; estimates committee grilling; opposition days (§4.12). |
 | **Journalist** | Lock-up story (write it in 3 hours), leak hunting, the Commentariat budget columns. |
 | **Premier or provincial treasurer** | Federal–provincial finance ministers' meetings; reactions; the provincial budget. |
 | **Lobby-linked player** (party bagman, business or labour background) | Pre-budget submissions on behalf of groups; donor pressure (DESIGN §4.1 donor list reacts to measures). |
@@ -765,15 +788,19 @@ A negotiation between the PM and the Finance minister, then ratified by Prioriti
 
 - **Inputs on the table** (from code): the status-quo deficit projection; fiscal credibility; the governor's view (a one-paragraph letter voiced by the GM from code-set content); the Economic Council's forecast; polls; the promise ledger's fiscal promises (mortgage-interest deductibility, Petro-Canada, the stimulus Clark promised [?]).
 - **Choices**: a deficit target for the next two fiscal years (in $0.5bn steps); envelope limits for each of the ten envelopes (each ± up to 10% of the status-quo path); the size of the central reserve; the energy pricing stance; whether to cut or index statutory programmes (needs a bill).
+- **The PM's part**: a **budget theme** from a code menu ("restraint", "energy security", "jobs", "fairness", "recovery" …; it feeds the speech's `relevance` check), and up to **2 must-haves and 2 red lines** for Finance (for example "the mortgage credit is in", "no new tax on gasoline above 10¢"). Code enforces them in the builder. Breaching one needs a memo from the Finance minister; if the PM's NPC still refuses, the measure is struck; if a player PM is overruled at P&P, the PM's regard toward Finance falls −10.
 - **Resolution**: code checks the framework is arithmetically consistent with the projection (no hidden "savings to be identified" above 1% of spending; above that, a credibility penalty of −3 per $0.5bn). The PM NPC's acceptance uses the DESIGN §7.2 decision weights, where the Finance minister's memo grade is the memo term.
 
 ### 4.4 Pre-budget consultations
 
 Historically these were private: the Finance minister met business, labour and provincial treasurers; the Commons finance committee's formal pre-budget hearings began only in 1994 [fairly sure]. The game follows that.
 
-- **Group meetings**: one scene each (npc_turn) with a lobby NPC from a code-built list: Business Council on National Issues (founded 1976 [fairly sure]), Canadian Manufacturers' Association, Canadian Federation of Independent Business, Canadian Labour Congress, Canadian Federation of Agriculture, Canadian Petroleum Association and IPAC, the Canadian Bankers' Association, the Consumers' Association of Canada, the Canadian Council on Social Development. Each brings a **brief** (code: its top three asks from its interest vector and the economy) and a stance. A meeting can move that group's mood by up to ±5 before budget day and commits nothing unless the minister makes a promise, which enters the promise ledger.
+- **Brief cards by default; voiced meetings by choice.** Every lobby and premier delivers a **code brief card** (no AI). The Finance player can turn **at most 3** of them into voiced meetings, which count against the DESIGN §11A.5 weekly allowance.
+- **Group meetings**: one scene each (npc_turn, when voiced) with a lobby NPC from a code-built list: Business Council on National Issues (founded 1976 [fairly sure]), Canadian Manufacturers' Association, Canadian Federation of Independent Business, Canadian Labour Congress, Canadian Federation of Agriculture, Canadian Petroleum Association and IPAC, the Canadian Bankers' Association, the Consumers' Association of Canada, the Canadian Council on Social Development. Each brings a **brief** (code: its top three asks from its interest vector and the economy) and a stance. A meeting can move that group's mood by up to ±5 before budget day and commits nothing unless the minister makes a promise, which enters the promise ledger.
 - **Finance ministers' meeting**: federal and provincial treasurers. Premiers' red lines are revealed here (code reveals one red line per province per meeting, more with a high regard).
 - **Caucus**: the government caucus's budget committee files a submission (written by player backbenchers; judged as a policy memo) whose grade sets the caucus pressure term (DESIGN §7.2, 10%).
+- **The Riding ask** (a government backbencher's own decision with a visible payoff). Code offers 3 measures tied to the riding's `industryTags` (for example a wharf line, a regional ITC zone, a fuel-tax rebate for fishers), each a real template sized for one riding. The player picks one and writes a 150–300-word letter to the Finance minister, judged as a policy memo. `P(accepted) = memo grade × regard for Finance × envelope room × the player's Loyalty factor` (each normalized to 0–1, then rescaled so a Success letter from a loyal MP with room has about a 50% chance). On budget night the card shows "your measure made it" (Local +3) or "not this year".
+- **The Hold-out** (minority only). A government MP whose riding exposure is −4 or worse can open a Deal (DESIGN §2.2) with the whip: the abstention threat against a riding concession. It is priced in Whip and Leader Loyalty per DESIGN §7.5, and it can be refused.
 - **Leaks during consultation**: every meeting where the minister reveals intent rolls a leak (15% + 10% per hostile participant).
 
 ### 4.5 Envelopes and spending fights
@@ -784,33 +811,38 @@ PEMS rules [fairly sure] are code rules:
 2. A new spending ask must be funded from the envelope's reserve or by cuts inside the envelope. The committee (its chair and members, mostly NPCs) ranks the asks.
 3. Crossing envelopes needs P&P: the asking minister writes an MC; the PM decides with the DESIGN §7.2 weights.
 4. Statutory programmes count against their envelope but are cut only by a bill.
-5. **Treasury Board** controls the release of money even after approval (a 1–3 quarter lag, longer with low TB competence) and runs restraint: an across-the-board cut instruction makes every department choose (the NPC chooses its lowest-salience lines; a player minister chooses on a screen).
+5. **Treasury Board** controls the release of money even after approval and runs restraint: an across-the-board cut instruction makes every department choose (the NPC chooses its lowest-salience lines; a player minister chooses on a screen). Timing: a Treasury Board submission takes **4–12 weeks** (longer with low TBS competence). New money outside the Main Estimates waits for the next **Supplementary Estimates**, which pass at supply-period ends (December, March, June) [fairly sure].
 
-**A spending ask** is a ProgramLine draft plus an MC. Code scores its effects with §3.7 and shows them to the committee; the committee's vote depends on members' regional interests (the regionVector against their ridings), regard for the sponsor, and the envelope's remaining room. Trading is explicit: an IOU from the favours ledger can buy a committee vote.
+**A spending ask** is built from the unit's programme templates in `data/fiscal-1979.json`, not typed in. The player picks a **size** (S, M or L = 0.5×, 1× or 2× the template) and a **region set** from a list; code fills every other field (multipliers, regionVector, jobsPer$M, delivery lag). It goes forward with an MC. Code scores its effects with §3.7 and shows them to the committee; the committee's vote depends on members' regional interests (the regionVector against their ridings), regard for the sponsor, and the envelope's remaining room. Trading is explicit: an IOU from the favours ledger can buy a committee vote.
+
+**Lever changes can ride in the budget.** A lever change that needs a statute or money (§5) may travel in the budget bill or the ways and means motion (the omnibus vehicle) if the minister holding the lever **co-signs**. Without the co-signature, Finance needs a P&P override, which costs the holder's regard toward Finance −10. Getting a lever change into the budget is therefore a goal a spending minister can pursue.
 
 **Restraint exercises** (6 and 5, the November 1984 Wilson cuts of $4.2bn [firm]) are a cut target spread over envelopes. Each line a minister gives up has visible group, riding and provincial costs; the opposition and the press get a list.
 
 ### 4.6 Secrecy, the lock-up and leaks
 
-Budget secrecy was a strict convention: a leak of tax measures before the speech was treated as grounds for the Finance minister's resignation [fairly sure; a 1963 precedent and the April 1989 Wilson leak, when Wilson presented the budget early, are both firm in outline]. The game makes secrecy a resource:
+Budget secrecy was a strict convention. The resignation rule comes from **Westminster** (Hugh Dalton, 1947; J.H. Thomas, 1936 [firm]). **In Canada, leaks brought resignation demands but no resignations** [fairly sure]: Marc Lalonde survived the 1983 leak (a page of the speech was filmed by a television camera, and he rewrote parts of the budget [fairly sure]), and Michael Wilson survived the April 1989 leak by presenting the budget early [firm in outline]. Walter Gordon's 1963 budget trouble was about outside consultants working in the department, not a leak; he offered to resign and Pearson refused [fairly sure]. The game makes secrecy a resource:
 
 - **knownBy** list: everyone who has seen tax measures (Finance officials, the PM, the PMO, printers, ministers briefed early). Each name adds leak risk: officials 0.2% a week each, ministers 1%, the PMO 1.5%, a minister with a high-Rumour aide 3%, printers in the last 10 days 0.5% a day [est].
 - **Tax changes are market-sensitive.** A leaked tax measure lets people act on it (forestalling: a rush to the pumps, to sell shares, to buy tobacco), which costs revenue: the measure's first-year yield −10% to −40% [est].
-- **Leak consequences**: the opposition demands the minister's resignation (a Pressure meter at 70 immediately, DESIGN §7.4); credibility −5; the PM decides: hold the minister (Press −10), accept resignation (a shuffle), or **bring the budget forward** (as Wilson did in 1989: the speech is delivered that night with a press conference instead of the House; the opposition protests procedure).
+- **Leak consequences**: the opposition demands the minister's resignation (a Pressure meter at 70 immediately, DESIGN §7.4); credibility −5; the PM decides: hold the minister (Press −10; **the PM NPC's default**, with a resignation chance of at most 15% driven by the minister's regard and the leak's size), accept resignation (a shuffle), **rewrite the affected measures** (Lalonde 1983: the leaked measures are re-scored, the budget slips a few days) or **bring the budget forward** (as Wilson did in 1989: the speech is delivered that night with a press conference instead of the House; the opposition protests procedure).
 - **Who leaks**: code rolls by NPC traits (ambition, grievance, Rumour) or a journalist player's source work (DESIGN §9C.3 pipeline). A journalist who obtains budget papers faces an editor's decision and a police inquiry roll [est 30%].
-- **The lock-up**: on budget day, journalists and analysts read the documents for several hours in a locked room before the speech [lock-up existence and length in 1979: ?]. A journalist player gets a 3-hour timed composer slot to file before the speech ends; the story's grade sets its pickup and how the budget is framed in the first news cycle.
+- **The lock-up**: on budget day, journalists and analysts read the documents for several hours in a locked room before the speech [lock-up existence and length in 1979: ?]. A journalist player gets **3 in-game hours** (no wall-clock timer) to file a 400–700-word story before the speech ends; the story's grade sets its pickup and how the budget is framed in the first news cycle.
 - **The shoes.** Finance ministers buy new shoes for budget day [fairly sure as a tradition]. Crosbie wore **mukluks** made by Inuit craftspeople for his December 1979 budget [fairly sure]. The player's choice of footwear (new shoes, old shoes, a regional symbol) is a free cosmetic choice with a small Press and regional effect (±1), and the GM always mentions it in the broadcast.
 
 ### 4.7 Budget night and the speech
 
 **If the Finance minister is a player**, they write the budget speech in the Composer.
-- Kind `budget_speech`. Judged length cap: 2,000 words (real budget speeches ran longer; text past the cap is printed in Hansard but not judged, and the player is told).
+- Kind `budget_speech`. Judged word band: **600–1,500 words** (real budget speeches ran much longer; text past the cap is printed in Hansard but not judged, and the player is told).
+- **The officials' draft** (DESIGN's aide rule): the player may deliver a speech drafted by officials at a fixed 0.5× effect: `frame` 0.9, credibility +0, never a Flop. A busy Finance minister can get through budget week without writing.
 - **Rubric weights** (code, added to DESIGN §13.3's table): clarity .15, message .20, relevance .15, persuasion .25, audience_fit .15, authenticity .10 (here: whether the speech's claims match the fiscal plan).
 - **Claim lint (code, before judging).** The speech's numbers are extracted and checked against the FiscalPlan: a stated deficit, tax rate, programme amount or forecast that contradicts the plan by more than rounding is a `factual_error` flag (DESIGN §13.4: −0.15 Q each and a 25% chance the opposition calls it out the next day). Promises in the speech ("no new taxes on…") are written into the promise ledger automatically.
 - **What the grade does**: it sets `frame` (0.7 at Score 25 to 1.3 at Score 90) in the group-approval equation (§3.7), adds credibility (+3 for a Success, +6 for a Triumph, −4 for a Flop), and sets the opening Press line on budget night. **It never changes the measures' fiscal or economic effects.** A brilliant speech sells a bad budget for about three weeks; then the pocketbook terms take over.
 - **The broadcast**: a `narrate` request after the speech: the speech's key lines, the opposition leaders' reactions (NPC lines from their menus), markets the next morning (code numbers: the C$ and bond yields move by `prem` and confidence effects), the premiers, the lock-up headlines, and the shoes.
 
-**If the Finance minister is an NPC**, code applies the NPC's budget (§4.11) and the GM writes a 300-word speech excerpt in the minister's voice from the measure list; players respond.
+**If the Finance minister is an NPC**, code applies the NPC's budget (§4.11), and the broadcast `narrate` includes a 300-word speech excerpt in the minister's voice from the measure list (no separate call); players respond. **This NPC path ships in M1a** for the Crosbie budget (§12.1): the PC backbencher's levers in the December 1979 climax (caucus exposure, soft MPs, the riding ask, the hold-out, softening the gas tax in the SoCred deal) all need `measures.js` scoring, riding exposure and the budget-night broadcast. When the SoCred deal changes the gas-tax term, `measures.js` re-scores it, so the exposure cards and the economic path both change.
+
+**The Budget report card** (code, at B + 4 quarters). Using the attribution of §2.4, it compares each measure's forecast cost and effect with its outturn and prints one line: "attributable to this budget: unemployment −0.3, deficit +$2.1bn, CPI +0.2". It appears on the Fiscal Monitor page and in the Finance player's briefing; the Commentariat gets one "one year later" item in that week's `world_turn` (no new call kind). Lagged effects get their payoff moment.
 
 ### 4.8 The ways and means motion and the budget debate
 
@@ -841,16 +873,19 @@ When the Finance minister is an NPC:
 
 ### 4.12 The opposition's budget play
 
-- **Pre-budget**: an alternative budget or a "fiscal stance" statement (judged); positioning questions in QP ("Will the minister rule out a gas tax?") that raise Pressure meters and can box in the Finance minister (a ruled-out measure gets a promise-ledger entry).
+- **Pre-budget**: a "fiscal stance" statement (judged); positioning questions in QP ("Will the minister rule out a gas tax?") that raise Pressure meters and can box in the Finance minister (a ruled-out measure gets a promise-ledger entry).
+- **The alternative budget**: the critic builds it in the reduced builder (§7.1), scored by the same `measures.js`, so its figures are real and can be linted. Party policy must allow each measure (a critic cannot promise what the leader has ruled out without a Leader Ledger cost). The speech presenting it is judged as usual.
 - **Budget night**: the Finance critic's reply speech (opening the debate the next sitting day, judged) and the leader's scrum line.
-- **Costing attacks**: the opposition can commission a costing from an outside forecaster (the Conference Board, a bank economist, an academic: NPC sources with a credibility score) or the Economic Council. There is no Parliamentary Budget Officer (created 2006 [firm]). A costing that contradicts Finance's by more than 20% becomes a story.
+- **Costing attacks** (mechanics): the critic picks a measure and a forecaster NPC (the Conference Board, a bank economist, an academic, the Economic Council: each with a credibility score). Code reveals the gap between Finance's printed costing (static + behavioural, plus the NPC Finance minister's optimism bias) and the full model cost (with macro feedback and the realistic behavioural ε). A gap over 20% adds Pressure +5 to +10 on the Finance file (scaled by the forecaster's credibility) and becomes a story card. There is no Parliamentary Budget Officer (created 2006 [firm]).
+- **Research**: shadow research hours (DESIGN §5.6) can expose hidden "savings to be identified" above 1% of spending (§4.3): Pressure +8 on Finance.
+- **Moving the regulatory environment from opposition**: when a Pressure meter on a minister reaches 60, the government's response menu (DESIGN §7.4) includes "move lever L one step toward the critic" as its policy-retreat option, so a critic can shift a regulatory setting without holding it.
 - **Committee**: estimates hearings and the Public Accounts committee (opposition chair; the Auditor General's report).
 - **Opposition days**: a motion condemning a measure; in a minority, a confidence-worded motion is the leader's call (DESIGN §7.4).
 
 ### 4.13 Mini-budgets, economic statements and emergencies
 
 - **Economic statement** (Wilson, 8 November 1984 [firm]): a mid-year fiscal update with spending cuts and a few measures; it is a FiscalPlan diff without a ways and means vote unless taxes change.
-- **Emergency packages**: bailouts (B19 in DESIGN: Chrysler 1980, Massey-Ferguson $250M 1980 [firm], Dome 1982), back-to-work legislation, disaster relief. Each is a cabinet decision record with a fiscal diff and a loan-guarantee contingent liability that can later turn into spending (code rolls default risk by sector health).
+- **Emergency packages**: bailouts (B19 in DESIGN: Chrysler Canada 1980; Massey-Ferguson 1980, about $200M of guarantees on preferred shares, about $125M federal and $75M Ontario [verify]; Dome 1982), back-to-work legislation, disaster relief. Each is a cabinet decision record with a fiscal diff and a loan-guarantee contingent liability (§3.1) that can later turn into spending (code rolls default risk by sector health). The data store Ottawa's and the province's shares separately.
 - **A budget in an election year**: the "pre-election budget" effect: measures timed to land before polling day carry `salience × 1.3` and `credibility −2`.
 
 ---
@@ -860,15 +895,21 @@ When the Finance minister is an NPC:
 
 A **lever** is a named, bounded setting with an owner, an instrument, a lag and documented effects. Every lever belongs to a machinery unit (machinery-1979.json `economicLevers[]`), so **whoever the PM puts in charge of the unit holds the lever**. Moving FIRA from Industry, Trade and Commerce to External Affairs, or the CTC from Transport to a new Ministry of State, moves the lever with it (MACHINERY.md).
 
-**Division of labour with MACHINERY.md.** The lever ids, ranges, 1979 settings, control channels (minister's direction, GIC regulation, cabinet appeal, appointment, statute, jawboning, directive) and lags are MACHINERY.md §6.1–6.3, and they are canonical. This section adds what each setting *does* to the economy and to politics. Where a row below speaks of an index, the engine maps it onto that lever's discrete steps (for FIRA, MACHINERY's 0–4 scale with 1979 = 2).
+**One file, two owners.** `data/levers-1979.json` is **one file**, shared with MACHINERY.md, with one record per lever keyed by MACHINERY's lever id. Each record has two halves:
+- `machinery: {unit, kind, steps, value1979, control, ministerShare, weight, ideologyLoad, neutral, agendaTags}`, owned by MACHINERY.md §6.1–6.3 (who holds it, how it changes, what an NPC holder wants);
+- `econ`, `groups`, `provinces`, `world`, `lobbies`, owned by this section (what each step *does*).
 
-The economic half of a lever record (`data/levers-1979.json`, keyed by MACHINERY's lever id; one array entry per step):
+Every lever has **named steps** (3–5, such as "Rubber stamp / Normal / Tight / Blocking"); there are no free 0–100 indexes. The step count in both halves must match, and a test checks it.
+
+**A lever enters the economy through exactly one channel.** Either it has an `econ` entry here (direct effects on the gap, C_b, e*, sector shocks) or it has a `sectorsBurden` entry in the burden index (§5.4, MACHINERY.md §6.4), never both. FIRA is a direct-`econ` lever; it has no burden entry and no `economyInputs` (v0 had FIRA in both places, which would have counted its effect twice). A test fails any record with both.
 
 ```json
 {
-  "lever": "fira_stringency",                       // MACHINERY.md §6.3: unit fira, range 0–4, 1979 = 2
+  "lever": "fira_stringency",
+  "machinery": {"unit": "fira", "steps": ["Rubber stamp", "Light", "Normal", "Tight", "Blocking"], "value1979": 2,
+                "control": "gic_decision", "ministerShare": 0.5, "weight": 3},
   "econ": {
-    "gap":   [0.10, 0.05, 0, -0.10, -0.25],          // steady-state gap points via FDI (MACHINERY's fdi_inflow_mult), reached over 4 quarters
+    "gap":   [0.10, 0.05, 0, -0.10, -0.25],          // steady-state gap points via FDI inflows, reached over 4 quarters
     "Cb":    [3, 1, 0, -2, -5],                       // business confidence, once on change
     "eStar": [0.4, 0.2, 0, -0.3, -0.8],               // % on the C$ target (capital flows)
     "sector": {"energy": [0.2, 0.1, 0, -0.3, -0.6]}   // energy-sector S, more when Canadianization is on
@@ -881,11 +922,13 @@ The economic half of a lever record (`data/levers-1979.json`, keyed by MACHINERY
 }
 ```
 
+**FIRA is not a minister's toy.** Under the Foreign Investment Review Act the **Governor in Council** made the "significant benefit" determination, on the minister's recommendation; FIRA and the minister screened applications and negotiated undertakings [fairly sure]. So `control: "gic_decision"` with `ministerShare: 0.5`: the holding minister sets guidelines, screening speed and the recommendation (half the effect, by their own direction), while the final step moves only with a **cabinet decision record**. Moving FIRA to a new minister changes who writes the recommendations and how fast files move, which is real power, but it does not by itself move the whole setting.
+
 **Instruments and their speed** (summary; MACHINERY.md §6.2 is canonical, and a disrupted regulator adds `round((100 − cohesion)/20)` quarters):
 
 | Instrument | Who | Lag | Needs Parliament | Notes |
 |---|---|---|---|---|
-| Ministerial guideline or policy direction | The minister holding the unit | Next week | No | Only where the statute gives the minister discretion (FIRA's "significant benefit" test [firm]) |
+| Ministerial guideline or policy direction | The minister holding the unit | Next week | No | Only where the statute gives the minister discretion (CMHC programme terms, EDC posture). For FIRA the minister controls guidelines and the recommendation (`ministerShare` 0.5); the determination is cabinet's |
 | Order in council / regulation | Cabinet (GIC) | 2–6 weeks | No | Published in the Canada Gazette; the 1979 rules on prepublication were looser than after 1986 [?] |
 | Arm's-length agency decision | The agency (CRTC, NEB, CTC, Tariff Board) | 1–4 quarters (hearings) | No | The minister can appoint members at term ends (trait shift), issue directions where the statute allows [?], and cabinet can vary or rescind certain decisions on petition [fairly sure for CRTC and CTC] |
 | Federal–provincial agreement | PM or minister with premiers | 1–3 quarters | No (but needs the premier) | Energy pricing, GDAs, EPF |
@@ -893,23 +936,23 @@ The economic half of a lever record (`data/levers-1979.json`, keyed by MACHINERY
 
 ### 5.2 The levers
 
-All effect sizes are [est] design values, sized so that one lever at its extreme moves national unemployment by at most 0.3 points or inflation by at most 1 point a year, except energy pricing and controls, which were the period's two big levers.
+All effect sizes are [est] design values, sized so that one lever at its extreme moves national unemployment by at most 0.3 points or inflation by at most 1 point a year, except energy pricing and controls, which were the period's two big levers. Every lever below has an owner in MACHINERY.md §6.3 (ids in `code`), named steps, and exactly one economic channel. This table lists effects only; ranges, owners and controls are MACHINERY's.
 
 | Lever (unit) | Range and 1979 setting | Economic effect | Political effect and lobby |
 |---|---|---|---|
-| **Domestic oil price target** (`emr_energy`; agreement with AB/SK/BC or statute) | Share of world price 0.4–1.0; 1979 ≈ 0.45 rising $2/yr [lo] | P_dom path → CPI (oilPass); netback → energy sector S; compensation and export charge → deficit (§3.5); conservation: −0.3% oil demand per 1% price rise | Alberta temperature ±; Ontario and Quebec consumers; Resource/Energy group; CPA/IPAC; the 1979 PC promise of convergence |
-| **Federal share of energy revenue** (Finance + EMR; budget) | 10–30%; 1979 ≈ 10% [firm] | Treasury +; netback −; drilling rigs leave above 15% (S_energy shock) | Lougheed red line; western alienation index (+) |
-| **Canadianization** (`petrocan`, PIP, back-in) | 0–3; 1979 = 0 | Crown capital spending; takeover financing outflow (C$ −1 to −3% at 2+); C_b −4 at announcement; energy investment shifted to Canada Lands | Nationalist voters +; US relations −; Business −; Petro-Canada privatization promise |
-| **NEB gas exports** (`neb`) | Export volume cap and floor price | Trade balance; BC/AB revenue; small gap + | Producers vs "security of supply" nationalists |
-| **FIRA stringency** (`fira`) | 0–4 (MACHINERY); 1979 = 2 (≈90% approvals [med]) | FDI inflow → investment (gap −0.25 at step 4, over a year); C$ −0.8%; C_b −5 (§5.1 record) | Business, US relations (World track), the Reagan administration from 1981; nationalists |
+| **Domestic oil price target** (`domestic_oil_price`, EMR; agreement with AB/SK/BC, or imposed under the Petroleum Administration Act) | Steps: Hold / Gradual ($2/yr) / Convergence path / Near world; 1979 = Gradual [lo]. The **statute route** (unilateral federal pricing, as in November 1980) is shown with Alberta's production-cut response | P_dom path → CPI (oilPass); netback → energy sector S; compensation and export charge → deficit (§3.5); conservation: −0.3% oil demand per 1% price rise | Alberta temperature ±; Ontario and Quebec consumers; Resource/Energy group; CPA/IPAC; the 1979 PC promise of convergence |
+| **Federal share of energy revenue** (`energy_revenue_share`, owner **Finance**, set through the FiscalPlan EnergyRegime; EMR's consent through the Energy ↔ Finance overlap pair, MACHINERY.md §7.4) | Steps: ~10% / 15% / 20% / 25%+; 1979 = ~10% [firm] | Treasury +; netback −; drilling rigs leave above 15% (S_energy shock) | Lougheed red line; western alienation index (+) |
+| **Canadianization** (`canadianization`, held with `petrocan`; PIP, back-in) | Steps: None / Petro-Canada growth / PIP and back-in / Full NEP targets; 1979 = None | Crown capital (non-budgetary) and PIP grants (budgetary); takeover financing outflow (C$ −1 to −3% at step 2+); C_b −4 at announcement; energy investment shifted to Canada Lands | Nationalist voters +; US relations −; Business −; Petro-Canada privatization promise |
+| **NEB gas exports** (`gas_export_licences`, NEB) | Steps on the reserves-surplus test: Strict (25-year) / Moderate (15-year) / Loose [fairly sure on the 25-year test and its later relaxation to 15; verify] | Trade balance; BC/AB revenue; small gap + | Producers vs "security of supply" nationalists |
+| **FIRA stringency** (`fira_stringency`; GIC decision on the minister's recommendation) | 5 steps (MACHINERY); 1979 = Normal (≈90% approvals [med]) | FDI inflow → investment (gap −0.25 at Blocking, over a year); C$ −0.8%; C_b −5 (§5.1 record) | Business, US relations (World track), the Reagan administration from 1981; nationalists |
 | **Tariff and quota policy** (Finance `tariff_board`, ITC `textile`) | Tokyo Round pace: on schedule / slowed / accelerated; quotas on textiles, clothing, footwear, Japanese autos | Quota on: +3–6% prices in that good (CPI +0.05–0.1), jobs protected in tagged ridings (QC and ON textile towns, Oshawa, Windsor) | GATT partners; consumers; CMA vs retailers; the Auto Pact |
-| **Banking** (`igb`; Bank Act revision 1980 [hi]) | Foreign-bank entry (Schedule B) 0–2; capital and reserve rules | Credit spread ±0.25; bank-failure hazard | The big five; western regional banks (CCB, Northland); Finance group |
-| **Wage and price controls** (`aib`, recreated by bill) | Intensity 0–1; 0 in 1979; AIB 1975–78 = 1 [hi]; 6 and 5 = 0.5 | §2.4: ctrl −1.1 per unit; rebound 25% a quarter after decontrol; public-sector strike risk ×1.5 | Labour −30 at once; a CLC day of protest risk (the 1976 day drew about 1M [hi]); Business + at first; the Supreme Court reference (1976 [firm]) means a peacetime programme needs an "emergency" case |
-| **UI generosity** (`ui`; UI Act) | Entrance weeks, benefit rate, regional extended benefits; index 0–100, 1979 ≈ 60 [?] | u* +0.1 per 10 points; spending (§3.4 formula); Atlantic incomes | Atlantic caucus; Business; Labour |
-| **Federal labour code and public-service bargaining** (`clc`, `clrb`, TBS) | Back-to-work readiness, right to strike for public servants, federal minimum wage | Strike-hazard per federal sector (rail, ports, post, air, grain handling); wage growth in federal sectors | Labour; the Post Office (strikes 1978, 1981 [firm in outline]) |
+| **Banking** (`foreign_bank_entry`, held with `igb`; Bank Act revision 1980 [hi]) | Schedule B foreign-bank entry steps: Closed / Capped / Open, with the 1980 Act's cap of **8% of total domestic bank assets** as the upper bound of "Capped" [fairly sure]; capital and reserve rules | Credit spread ±0.25; bank-failure hazard | The big five; western regional banks (CCB, Northland); Finance group |
+| **Wage and price controls** (`wage_price_controls`, `aib` recreated by bill) | Steps: Off / Public-sector guideline (6 and 5: intensity capped at 0.3, coverage 0.2) / Statutory economy-wide (AIB 1975–78: intensity 1, coverage 1 [hi]); Off in 1979 | §2.4: ctrl −1.1 per unit of intensity; the catch-up stock grows with coverage and is released at 25% a quarter after decontrol; the governor looks through controls; public-sector strike risk ×1.5 | Labour −30 at once; a CLC day of protest risk (the 1976 day drew about 1M [hi]); Business + at first; the Supreme Court reference (1976 [firm]) means a peacetime programme needs an "emergency" case |
+| **UI generosity** (`ui_generosity`, CEIC; UI Act) | Steps: Restrictive / 1979 rules (60% rate, VER 10–14 weeks, 20 for new entrants) / 1971-style generous / Expanded regional benefits | u*: −0.2 / 0 / +0.2 / +0.35; spending through the UI Account formula; Atlantic incomes | Atlantic caucus; Business; Labour |
+| **Federal labour code and public-service bargaining** (`federal_labour_code`, held with `clrb`; TBS for its own bargaining) | Steps: Restrictive / 1979 / Permissive (back-to-work readiness, public-service right to strike, federal minimum wage) | Strike hazard per federal sector (rail, ports, post, air, grain handling); wage growth in federal sectors | Labour; the Post Office (strikes 1978, 1981 [firm in outline]) |
 | **Transport regulation** (`ctc`) | Crow rate (statutory, fixed since 1897 [firm]): keep / reform (WGTA 1983 [firm]); airline regulation strict / loose | Crow kept: rail investment shortfall → grain-handling bottlenecks (farm S −) and CN/CP losses; reform: farm costs + | Prairie farm groups, the Wheat Pools, Quebec farm interests in "method of payment"; a Prairie firestorm (Pepin [hi]) |
 | **Supply management** (`cdc_dairy`, `nfpmc`) | Quota growth, support price | Food CPI ±0.1; QC/ON dairy incomes | UPA, dairy farmers vs consumers' association |
-| **Environmental stringency** (`eps`) | 0–100; 1979 = 30 [est] | Compliance capital: investment shifts (gap ±0.1), forestry and mining S + at high values; acid-rain diplomacy (World track) | Environment group, Ontario cottage country, Inco and smelter ridings, the US acid-rain dispute (1980s) |
+| **Environmental stringency** (`environmental_stringency`, held with `eps`; burden-only lever) | Steps: Lax / 1979 / Strict / Very strict; 1979 = "1979" [est] | Through the burden index only (§5.4): resources and manufacturing burden −1 / 0 / +1 / +2 by step; acid-rain diplomacy (World track) | Environment group, Ontario cottage country, Inco and smelter ridings, the US acid-rain dispute (1980s) |
 | **Competition law** (`rtpc`, Combines Investigation Act) | Weak (1979) / strengthened (the 1986 Act [hi]) | Markups −; CPI −0.1 over 2 years at strong; merger blocks | Business, consumers' association |
 | **Housing finance** (`cmhc`) | Mortgage insurance terms; social housing units; first-time buyer grants (CHOSP 1982 [?]) | Housing starts → gap (+0.1 per 20k starts); mortgage-renewal shock relief (§6.2) | Suburban ridings; builders (HUDAC [?]); the mortgage-interest deductibility promise |
 | **Immigration levels** (`immig`) | Annual landings; 1979 ≈ 110k [?] | Potential growth +0.05 per 25k; short-run u +0.03 per 25k in recession | Ethnic community blocs (DESIGN §9.3), Labour in recession |
@@ -922,13 +965,13 @@ All effect sizes are [est] design values, sized so that one lever at its extreme
 Each organized interest is a **lobby NPC** (an organization with a spokesperson), with a budget, an access score per minister, and a position vector over levers and measures.
 
 - **Weekly**: each lobby picks an action from its menu by code: a meeting request, a brief, a public campaign (ads, a rally, a "day of protest"), a donation pattern shift (DESIGN §4.1 donors react), a threat (a plant relocation, an investment freeze: a real channel for Business and Resource/Energy), a court challenge, or recruiting a backbencher.
-- **Influence on NPC ministers**: `pull = access × budget^0.5 × regard × alignment`; an NPC minister's lever preference moves toward the lobby's position by `0.1 × pull` a quarter, capped.
+- **Influence on NPC ministers**: `pull = access × budget^0.5 × regard × alignment`. It enters the NPC holder's lever preference `pref_L(m)` (defined in MACHINERY.md §6.2: the lever's neutral step, plus the minister's ideology times the lever's `ideologyLoad`, plus lobby pull, plus the mandate letter's direction). The holder steps one notch a quarter toward `pref_L` when mandate compliance is ≥ 0.4. This is what the Machinery screen's "Policy" preview shows a PM before a unit is moved.
 - **Influence on player ministers**: inbox items, meetings (npc_turn) and offers. Offers include legal ones (support at the next election, donors, an endorsement) and temptations (a post-politics board seat, "consulting"): DESIGN §10A corrupt acts with Evidence and Nerve. There is no lobbyist registry until the Lobbyists Registration Act (1989 [fairly sure]); a player can pass one earlier as a Nomic-style law (DESIGN §8.6) that raises Evidence discovery on lobby-linked acts by 30%.
 - **Countervailing groups**: every lever has at least two lobbies on opposite sides, so a minister always hears both, and the GM never invents a consensus that code did not compute.
 
 ### 5.4 Regulation and the macro model
 
-Lever effects enter the §2.4 equations as additive terms (gap, u*, π, e*, C_b, sector S) with their lags. MACHINERY.md §6.4 sums settings into a **burden index per sector**, `burden_s` (1979 = 0). The economy reads it as:
+Lever effects enter the §2.4 equations through **exactly one channel per lever** (§5.1): either as direct additive terms (gap, u*, π, e*, C_b, sector S) with their lags, or through the burden index. MACHINERY.md §6.4 sums the settings of **burden-only levers** into a **burden index per sector**, `burden_s` (1979 = 0). The economy reads it as:
 - sector investment −2% per burden point, over a 2–4 quarter lag [est; the value MACHINERY.md leaves to this document], which enters the gap as `−0.02 × investmentShare_s (≈0.2) × outputShare_s × burden_s × 100` and the sector shock S_s as `+0.15 × burden_s`;
 - potential growth g* −0.03 points per burden point averaged over sectors [est]. This is the mechanism by which a deregulating or re-regulating government changes the long run rather than the cycle.
 
@@ -962,10 +1005,11 @@ Values come from §2.9 (riding unemployment), §6.3 (employer stress), the mortg
 
 DESIGN §9.3's riding share formula gains a term for the governing party (and its mirror for the opposition parties, split by their economic-credibility rating):
 
+The national economy already reaches every riding through Gallup (§3.7), so the riding term uses only the riding's **deviation** from the national change (v1), to avoid counting the national economy twice:
+
 ```
-pocketbook_r = −0.50·(u_r − u_r,lastElection)                    (cap ±6)
-               −0.30·mortgageShock_r                             mortgageShock = share of households renewing × (rate now − rate 5 years ago)/5, suburban weight 1.5
-               −0.15·(π − 6)
+pocketbook_r = −0.50·[(u_r − u_nat) − (u_r − u_nat)_lastElection]     (cap ±6)
+               −0.30·(mortgageShock_r − mortgageShock_nat)       mortgageShock = share of households renewing × (rate now − rate 5 years ago)/5, suburban weight 1.5
                +farm_r + fish_r + energy_r                       sector income terms, ±3, by riding tags
                +0.5 per project delivered in the last 12 months  (cap +2; DESIGN §9.3 already has "project won +2")
                −3 per major plant closure in the riding in the last 12 months unless the government visibly acted (then −1)
@@ -1028,13 +1072,32 @@ All screens follow DESIGN §15 (manila, newsprint, typewriter; tokens; dark "nig
 
 ### 7.1 The Budget Builder (Finance, PM; reduced version for provincial treasurers)
 
-A desk with seven tabs. Every change re-scores instantly in code (no AI call); the impact strip at the top updates.
+**It never starts blank.** The builder opens on the **Officials' draft**: the status-quo plan, already adjusted by officials to hit the P&P deficit target and the PM's must-haves. The default **Minister's view** shows only three things:
+1. the **deficit-target slider**, with plain consequences;
+2. the **energy-price deal** (three options, from the current negotiation with the producing provinces);
+3. **up to 5 signature measures**, chosen from a code-curated shortlist of about 12 templates fitted to the party, the promise ledger, the economy and group moods.
+
+Everything else sits in a collapsed **"Technical package (officials)"**. **Expert mode** (a toggle; §12.2 Q4) opens the full seven tabs below, the 13-bracket PIT schedule and the debt tab. Debt management outside expert mode is the one yearly card of §3.6.
+
+Every change re-scores in code (no AI call). The preview is computed **on the client, with noise off, against the forecast vintage of §3.6**, and is labelled "officials' estimate": it cannot see the world's future, and the authoritative quarterly solve runs on the server (§9).
+
+**The impact strip speaks plain language.** The economist's numbers (stance as % of GDP, growth points) move to the footnotes. The strip shows, all code-computed:
+- **jobs**, in thousands, converted from u through the labour force;
+- the **pump price** in ¢ a gallon;
+- the **monthly payment on a $50,000 mortgage renewal**;
+- **three representative households**, $ a year from the incidence vectors: a Windsor autoworker family, a Calgary engineer, a PEI fisher (replaced by households from the player's own riding tags where possible);
+- **"your riding: Local ±N"**;
+- a **headline preview**: code picks a template headline from the highest-salience measure ("CROSBIE TAXES GAS 18 CENTS").
+
+**Every fiscal number carries a basis toggle.** In-world text and the default display use the **1979 Public Accounts basis** (the "$10.2bn" a 1979 budget paper would print); hovering shows the restated figure the engine simulates (§3.1). The status-quo 1980-81 deficit is about $14bn restated; the bridge (the UI Account, consolidation) is stored per line in `fiscal-1979.json`.
 
 ```
-┌ BUDGET 1979 — DRAFT 4 — SECRET ─────────────────────────────── Leak risk 6% ┐
-│ FY80-81 deficit  $10.2bn (target $10.0)  │ Growth 81 +0.3  CPI 81 +0.4  u 81 −0.1 │
+┌ BUDGET 1979 — DRAFT 4 — SECRET ─────────────────── Leak risk 6% · [1979 basis ▾] ┐
+│ FY80-81 deficit $10.2bn (target $10.0) │ Jobs 1981: −8,000 │ Pump +18¢/gal          │
+│ $50k renewal: +$4/month │ Windsor family −$190/yr · Calgary engineer −$240 · PEI fisher −$160 │
+│ Your riding: Local −2   │ Headline: "CROSBIE TAXES GAS 18 CENTS"                  │
 │ Credibility 60 → 63  │ Groups: Bus +2 Lab −4 Farm −3 Energy +5  │ Provinces: QC −6 AB +4│
-├ Revenue │ Spending │ Transfers │ Energy │ Debt │ Measures (11) │ Speech ┤
+├ Minister's view │ Technical package ▸ │ [Expert: Revenue · Spending · Transfers · Energy · Debt · Measures · Speech] ┤
 │ Measures                                       FY79-80  FY80-81  FY81-82  Promise │
 │ ▸ Energy tax +18¢/gal (midnight)                 +0.25    +2.50    +2.60          │
 │ ▸ Energy Tax Credit $80/$30 refundable           −0.00    −0.95    −1.00          │
@@ -1043,13 +1106,16 @@ A desk with seven tabs. Every change re-scores instantly in code (no AI call); t
 │ ▸ Excise: spirits, wine, beer, tobacco            +0.03    +0.24    +0.25          │
 │ ▸ Domestic oil +$4/bbl 1980, +$4.50/yr            +0.10    +1.20    +2.10          │
 │ [+ Add measure ▾ template | parameter]   Sort: cost · region · group             │
-│ Selected: Energy tax +18¢ — CPI level +0.5% · stance −0.55% GDP · West/rural pay │
-│ more per head · QC: "occupies sales tax room" −6 · Your caucus: 9 MPs exposed ≤−4 │
+│ Selected: Energy tax +18¢ — prices +0.5% once · West/rural pay more per head ·    │
+│ QC: "occupies sales tax room" −6 · Your caucus: 9 MPs exposed ≤−4                  │
+│ Footnote: stance −0.55% of GDP (1980Q1) · growth 81 +0.3 · CPI 81 +0.4 · u 81 −0.1 │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+The household figures in the mock-up are illustrative placeholders; code computes them.
+
 - **Revenue tab**: the tax parameter tables of §3.2 as editable rows (rate, threshold, exemption, credit, excise rate), each with its base, yield and a sparkline of the five-year projection.
-- **Spending tab**: the envelope → portfolio → unit → programme tree, with limits, reserves, statutory locks (a padlock icon: "needs a bill"), and each line's minister. Moving a line is not done here: it is a machinery decision (MACHINERY.md), and the tab links to it. Each unit row shows planned and delivered spending (the lapse from MACHINERY's cohesion) and a "Machinery of government" line carries reorganization costs.
+- **Spending tab**: the envelope → portfolio → unit → programme tree (or, before PEMS is adopted, the department → unit → programme tree), with limits, reserves, statutory locks (a padlock icon: "needs a bill"), and each line's minister. Moving a line is not done here: it is a machinery decision (MACHINERY.md), and the tab links to it. Lines **moved by the PM this year** are marked. Each unit row shows planned and delivered spending (the lapse from MACHINERY's cohesion) and a "Machinery of government" line carries reorganization costs. Non-budgetary lines (loans, crown capital) sit in a separate band below the total, so they cannot be mistaken for deficit money.
 - **Transfers tab**: equalization by province under the chosen standard; EPF and CAP; tax room. A "what each province gets" table and the premiers' temperatures.
 - **Energy tab**: the price schedule chart (world, domestic, the gap), the federal–provincial–industry revenue shares (the NEP pie), compensation cost.
 - **Debt tab**: borrowing requirement, maturity mix, CSB rate, debt charges projection.
@@ -1058,14 +1124,18 @@ A desk with seven tabs. Every change re-scores instantly in code (no AI call); t
 - **Distribution view** (a toggle on any tab): who pays and who gains by income quintile, province, riding tag and interest group.
 - **Officials' advice** (code text from templates, GM-voiced only for colour): warnings such as "This raises the domestic price above the agreement with Alberta" or "MST changes are forestalled if announced in advance".
 
-### 7.2 The Fiscal Monitor
+**The reduced builder** (critics' alternative budgets, provincial treasurers): the Minister's view plus the Revenue and Spending tabs, scored by the same `measures.js`.
 
-A monthly public page (open to everyone; Finance players see a "Department view" with the forecast):
+### 7.2 The Fiscal Monitor (in-world: the Monthly Statement)
+
+A monthly public page (open to everyone; Finance players see a "Department view" with the forecast). The in-world title is "Monthly Statement of Financial Transactions" until the M0 check confirms when "The Fiscal Monitor" was first published [?]; the game's own menu label can stay "Fiscal Monitor".
 
 | Section | Content |
 |---|---|
 | Year to date | Revenue, spending, deficit against budget forecast, by month; variance explained ("CIT −$0.6bn: profits down with the recession") |
+| Financial requirements | The deficit plus non-budgetary transactions (loans, investments, advances): **financial requirements excluding foreign-exchange transactions** |
 | The plan | Current FiscalPlan's five-year projection; the last three budgets' forecasts against outturn (a "how wrong were they" chart) |
+| Budget report cards | Each budget at B + 4 quarters (§4.7) |
 | Measures tracker | Each measure's legal status (announced, ways and means passed, bill at second reading, enacted, lapsed) |
 | Debt | Net debt, debt charges, share of revenue going to interest (the number that becomes politically lethal around 1984) |
 | Transfers | By province |
@@ -1074,11 +1144,11 @@ A monthly public page (open to everyone; Finance players see a "Department view"
 ### 7.3 The Economy dashboard (in The Pulse)
 
 - **Headline row**: unemployment, CPI, Bank rate, C$, real growth, the 5-year mortgage rate, with arrows and the release date of each.
-- **Charts**: each series since June 1979 with the hands-off "history" line dotted beside it (the divergence made visible); release calendar for the next four weeks.
+- **Charts**: each series since June 1979 with the hands-off "history" line dotted beside it (the divergence made visible), plus a "without your budget" line for a Finance or PM player (§2.4 attribution); release calendar for the next four weeks.
 - **Map**: provinces shaded by unemployment; click a province for its sectors and its premier's fiscal temperature; zoom to ridings.
 - **Footnotes**: every number's inputs in plain words (§1.5).
 - **Forecasts**: the consensus (Economic Council, Conference Board, bank economists: NPC forecasts from the model with noise and their own biases).
-- **The governor**: Bouey's latest statement (GM-voiced from code-set content: the direction and size of his next move) and his regard for the government.
+- **The governor**: Bouey's latest statement (GM-voiced from code-set content: the direction and size of his next move, framed in M1 terms until the M1 event of §2.6) and his regard for the government.
 
 ### 7.4 Other screens
 
@@ -1097,14 +1167,17 @@ A monthly public page (open to everyone; Finance players see a "Department view"
 | Bank of Canada | The reaction function, the governor's traits, the directive mechanics | Bouey's voice in meetings and statements, chosen from code-set content ("hold", "+0.5 next month") |
 | Fiscal plan and measures | Scoring, multipliers, incidence, regional vectors, group and province deltas, caucus exposure | Nothing |
 | Budget speech | Claim lint, promise extraction, frame and credibility from the Score | `judge` (kind `budget_speech`), the opening Press line |
-| NPC budgets | Measure choice by rule (§4.11) | A 300-word speech excerpt from the measure list |
-| Consultations and envelope fights | Menus, deals pre-filtered to what each NPC accepts, votes in committee | NPC voices (npc_turn, group rounds) |
+| NPC budgets | Measure choice by rule (§4.11) | A 300-word speech excerpt, inside budget night's `narrate` |
+| Consultations and envelope fights | Brief cards (template text), menus, deals pre-filtered to what each NPC accepts, votes in committee | NPC voices only for the player's chosen voiced meetings (at most 3) and threads the player is in |
 | Leaks | knownBy list, leak rolls, forestalling cost | The leak story's headline and text |
 | Lobbies | Positions, budgets, action choice, influence | The lobby's brief and spokesperson's lines |
 | Budget night | Market reaction, polls, group moods | `narrate`: the broadcast |
-| Regulatory decisions by arm's-length agencies | The decision (from members' traits and the record) | The decision's summary text |
+| Regulatory decisions by arm's-length agencies | The decision (from members' traits and the record) | Template text by default; an AI summary only when the decision touches a player's unit or riding |
+| Budget report card | Every number (§4.7) | One Commentariat item inside the week's `world_turn` |
 
-**New request kinds**: none. The budget speech is a `judge` kind; consultations are `npc_turn`; budget night is `narrate`. **New rubric row** (DESIGN §13.3): `budget_speech` weights in §4.7. **Cost**: a budget cycle adds about 6–10 npc_turns, one judge and one narrate for the Finance player (about $1.00–1.40, inside DESIGN §13.8's set-piece week budget); other players see one narrate.
+**New request kinds**: none. The budget speech is a `judge` kind; consultations are `npc_turn`; budget night is `narrate`. **New rubric row** (DESIGN §13.3): `budget_speech` weights in §4.7.
+
+**Cost (restated in revision 2).** The first estimate ($1.00–1.40) counted too few calls: the cycle as first written had about 9 lobby meetings of 4 exchanges each (about $0.16 a meeting), a finance ministers' round, the P&P thread, envelope fights, a Bouey meeting, the judge and the narrate, which is closer to $3–5. With the defaults above (brief cards, at most 3 voiced meetings counted against the weekly allowance, the NPC speech inside `narrate`, template agency summaries), a budget cycle costs about **$1.50–2.50 for the Finance player** and about **$0.29 (one narrate) for everyone else**. That fits DESIGN §13.8's set-piece week for a Finance player only if the voiced meetings fall in different weeks, which the B−12 to B−6 window allows.
 
 **Prompt-injection and gaming defences** (DESIGN §13.6): the speech is data; the claim lint runs in code before judging; the judge never sees the FiscalPlan's political effects (only its key numbers, for `authenticity`), so it cannot be argued into rewarding a "popular" budget.
 
@@ -1116,10 +1189,11 @@ A monthly public page (open to everyone; Finance players see a "Department view"
 |---|---|---|
 | `data/economy-1979.json` | Baseline macro, fiscal, provincial and energy numbers; model parameters | Exists; [lo] lines to verify |
 | `data/machinery-1979.json` | Portfolios, units, levers, envelopes | Exists |
-| `data/fiscal-1979.json` | TaxParameters (§3.2) and the ProgramLine tree (§3.3) keyed to unit ids, reconciled to $55.3bn | New, M0 (from Public Accounts 1979–80) |
-| `data/world-1979-1984.json` | Quarterly world inputs (§2.2) | New, from WORLD in econ-sim.mjs, verified in M0 |
-| `data/measures.json` | About 80 measure templates with scores' parameters: every measure in the six historical budgets, the NEP instruments, Clark's platform, the period's think-tank and NDP proposals | New |
-| `data/levers-1979.json` | Economic and political effects per step for each MACHINERY.md §6.3 lever (§5.1) | New |
+| `data/fiscal-1979.json` | TaxParameters (§3.2); the ProgramLine tree (§3.3) keyed to unit ids, with `basis` and `budgetary` on every line, reconciled to $55.3bn; the per-line bridge between the 1979 and restated bases; programme templates for spending asks (§4.5); historical budgets as measure lists with their published costings (§2.10) | New, M0 (from Public Accounts 1979–80 and the budget papers) |
+| `data/world-1979-1984.json` | Quarterly world inputs (§2.2), now including the US T-bill and `pcom` | New, from WORLD in econ-sim.mjs, verified in M0 |
+| `data/world-forecast-vintages.json` | The consensus world outlook at each historical budget date (§3.6) | New, M0 |
+| `data/measures.json` | About 85 measure templates with scores' parameters: every measure in the six historical budgets, the NEP instruments, Clark's platform, the period's think-tank and NDP proposals, MURB, CMRP, CHOSP, SRTC | New |
+| `data/levers-1979.json` | **One file shared with MACHINERY.md**: per lever, the `machinery` half (owner, steps, control, weight, ideology load) and the economic and political half (§5.1). Lever count = the MACHINERY.md §6.3 catalogue (direct-`econ` levers plus burden-only levers) | New |
 | `data/lobbies.json` | Lobby NPCs, positions, budgets | New |
 | `data/riding-economy-1979.json` | Industry tags, employers, multipliers for 282 ridings | New; generated from census industry data in M0, hand-checked for about 60 one-industry ridings |
 
@@ -1133,7 +1207,9 @@ A monthly public page (open to everyone; Finance players see a "Department view"
 | `engine/regulation.js` | Levers, instruments, lags, agency decisions, lobbies |
 | `engine/regions.js` | Provinces, ridings, employers, closures, pocketbook term |
 
-**Saves**: quarterly history of about 30 national series plus 12 provincial unemployment rates (a few KB a year); the current FiscalPlan and the list of past plans (measures only, about 5 KB each); lever settings; employer stress values. All seeded and deterministic (DESIGN §14.5).
+**Saves**: quarterly history of about 30 national series plus 12 provincial unemployment rates (a few KB a year); the attribution contributions (about 8 numbers per published series per quarter); the current FiscalPlan and the list of past plans (measures only, about 5 KB each); lever settings; employer stress values. All seeded and deterministic (DESIGN §14.5).
+
+**Where the engine runs, and determinism.** `Math.exp` and `Math.pow` are not guaranteed bit-identical across JS engines. So the **authoritative quarterly solve runs only on the Worker**, and stored state is rounded to 4 decimal places at each quarter end. The client runs the same module with noise off for previews (the builder, the Machinery screen's policy line), labelled "estimate". Determinism tests compare Worker runs only.
 
 ---
 
@@ -1141,14 +1217,27 @@ A monthly public page (open to everyone; Finance players see a "Department view"
 
 | Test | Pass condition | Milestone |
 |---|---|---|
-| Hands-off replay, 200 seeds | §2.10 tolerances on every annual series and fiscal year | M0 |
-| Known misses fixed | 1981 Bank rate peak quarter ≥ 18; 1981–82 output fall ≥ 4% | M0 |
+| Hands-off replay, 200 seeds | §2.10 tolerances on every annual series and fiscal year, including all seven v0 known misses | M0 |
+| Known misses fixed | 1981 Bank rate peak quarter ≥ 18; 1981–82 output fall ≥ 4%; unemployment peak 12.8 ± 0.5 in 1982Q4 ± 1 quarter; u* 8.5–9.0 in 1984Q4 | M0 |
+| **Mortgage gate** | 5-year mortgage rate ≥ 18% in 1981Q3 in ≥ 80% of seeds | **Before M1a ships** |
+| No fiscal plugs | Historical budgets enter only as costed measures; revenue and spending residuals each within ±5% per FY; no per-year parameter in `HIST_FISCAL` | M0 |
+| Budget drives the economy | F(t) is computed from the fiscal block with delivered spending; the hands-off F path is within ±0.3 points of the v0 hand series each year or the difference is explained | M0 |
+| Spending tree sums | For every FY, Σ ProgramLines = total budgetary spending on one basis; non-budgetary lines never touch the deficit | M0 |
+| Controls are not a free lunch | Counterfactual D changes the 1984 deficit by less than $1.5bn and the 1984 C$ by less than 1.5¢ against hands-off | M0 |
+| Stimulus is not self-financing | A temporary stimulus of 1% of GDP is never more than 25% self-financing within 3 years | M0 |
+| Credibility path | Hands-off cred is 35–45 at 1984Q4 | M0 |
+| Coefficient bounds | After the v1 re-calibration, okun is 0.35–0.55; every coefficient still at a bound is reported to the owner | M0 |
+| Attribution | Contributions plus the "interaction" residual equal the full change; the residual is under 15% of the total in 95% of quarters | M0 |
 | Provincial replay | 1982 and 1983 provincial unemployment ±1.5 (after the data are verified) | M0 |
-| Policy sanity | Each §2.11 counterfactual stays inside a band agreed with the owner (for example, a 1% of GDP spending stimulus lowers unemployment 0.3–0.8 points in year one) | M0 |
+| Policy sanity | Each §2.11 counterfactual (rerun on v1) stays inside a band agreed with the owner (for example, a 1% of GDP spending stimulus lowers unemployment 0.3–0.8 points in year one) | M0 |
 | Measure scoring | Each historical measure's static cost within ±25% of its budget-paper costing (once loaded) | M0 |
+| Lever records | Every lever in `levers-1979.json` has an owner, named steps matching in both halves, and exactly one economic channel (`econ` or `sectorsBurden`, never both) | M0 |
+| Group caps | No group's mood moves more than ±25 from one budget | M0 |
+| No foresight | Builder previews and every NPC forecast use the forecast vintage; a test that swaps the actual 1981 world path changes no preview made before 1981 | M0 |
 | Exploit tests | A budget that cuts every tax by half: credibility < 20 within 4 quarters, `prem` > 2, C$ −10%; a budget that balances in one year: recession and unemployment +2; a governor directive: resignation and market event | M0 |
-| Determinism | Same seed and inputs → byte-identical state | M0 |
-| Speech independence | Same FiscalPlan with a Triumph and a Flop speech: identical economic paths; only frame and credibility differ | M1b |
+| Determinism | Same seed and inputs → byte-identical state on the Worker | M0 |
+| Crosbie budget night (NPC path) | The 1979 budget's measures scored by `measures.js`; riding exposure; the SoCred gas-tax term re-scored when changed; the 139–133 replay with no player action | M1a |
+| Speech independence | Same FiscalPlan with a Triumph and a Flop speech: identical economic paths; only frame and credibility differ | M2 |
 | Riding sanity | No riding above 30% or below 2% unemployment; one-industry ridings react to their sector | M2 |
 
 ---
@@ -1157,12 +1246,16 @@ A monthly public page (open to everyone; Finance players see a "Department view"
 
 ### 11.1 The player is Finance minister, October–December 1979 (PC minority)
 
-- **Week of 15 Oct (B−8).** The fiscal outlook arrives: status-quo deficit for 1980-81 about $14bn (code), cred 60, Bouey's letter says rates will follow Washington after Volcker's 6 October shift. At P&P the player argues for a $10bn target; Clark's NPC (agenda: "short-term pain for long-term gain", the promise ledger's mortgage-interest pledge) accepts with the energy tax inside it. The Social Development envelope is cut 2%; Flora MacDonald's External envelope is frozen.
-- **Weeks of 22 Oct to 12 Nov.** Consultations: BCNI and the CPA want the domestic price moved toward world quickly; the CLC wants no consumer tax; the Quebec and Ontario treasurers reveal red lines (Ontario: no oil price above X without a federal offset; Quebec: no federal tax on gasoline that crowds its sales tax). The caucus budget committee submission (a player backbencher's memo, graded Success) warns of rural gas-tax anger; caucus pressure rises.
-- **Envelope fight.** The Minister of Transport wants VIA money; the Economic Development committee has $40M of reserve; the player trades an IOU for Mazankowski's support on the excise package.
+(This is the Scenario mode of §12.2 Q6, or a career that has reached Finance by an alternate path; in the standard M1a career the same budget is an NPC budget and the player is a backbencher, as in §11.4.)
+
+- **Week of 15 Oct (B−8).** The fiscal outlook arrives: status-quo deficit for 1980-81 about $14bn restated (shown on the 1979 basis by default, §7.1), cred 60, Bouey's letter (in M1 language) says rates will follow Washington after Volcker's 6 October shift. The **PEMS card** comes first: the player and Clark adopt the envelope system with this fiscal plan. At P&P (4 hours) the player argues for a $10bn target on the 1979 basis; Clark's NPC accepts, sets the theme "short-term pain for long-term gain", one must-have (the mortgage interest and property tax credit) and one red line (no cut to OAS). The social affairs envelope is cut 2%; the external affairs and aid envelope is frozen. The forecast the player sees uses the October 1979 consensus for US rates, not the Volcker path that will actually come.
+- **Weeks of 22 Oct to 12 Nov.** Consultations arrive as brief cards; the player voices three: BCNI (wants the domestic price moved toward world quickly), the CLC (no consumer tax) and Ontario's treasurer (red line: no oil price above X without a federal offset). Quebec's red line arrives on its brief card: no federal tax on gasoline that crowds its sales tax. The caucus budget committee submission (a player backbencher's memo, graded Success) warns of rural gas-tax anger; caucus pressure rises. Three backbenchers' riding asks arrive; the player accepts one (a Nova Scotia wharf line).
+- **Envelope fight.** The Minister of Transport wants VIA money; the economic development envelope has $40M of reserve; the player trades an IOU for Mazankowski's support on the excise package.
+- **The builder (B−6 to B−3, 6 hours a week).** It opens on the officials' draft at $10.0bn. The player picks five signature measures (the 18¢ energy tax, the Energy Tax Credit, the mortgage credit, the corporate surtax, the excise package) and the Crosbie oil schedule. The strip shows a Windsor family paying about $190 a year more and "your riding: Local −2".
 - **B−2.** Leak risk 6%: the printers and the PMO are on the knownBy list. The roll fails safe.
-- **Budget night, 11 Dec.** The player wears mukluks (+1 Press, +1 North). The speech grades 71 (Success): frame 1.1. Code applies: CPI level +0.5%, stance −0.55% of GDP in 1980Q1, Business +2, Labour −4, Farm −3, Quebec −6, Alberta +4, nine PC MPs with exposure ≤ −4. The SoCred Deal wants the gas tax revenue shared with Quebec.
-- **13 Dec.** The confidence engine counts. If the player and the whip did nothing different, PC absences and SoCred abstention reproduce 139–133 (DESIGN §7.3). If the player softened the tax to 12¢ for Quebec in the SoCred deal, the vote can pass, and counterfactual B's economy (§2.11) becomes the game's future: a smaller deficit, slightly higher 1980 inflation, no NEP.
+- **Budget night, Tuesday 11 Dec (mini-turn 1).** The player wears mukluks (+1 Press, +1 North). The speech grades 71 (Success): frame 1.1. Code applies: CPI level +0.5%, the impulse falls about 0.55% of GDP in 1980Q1 (footnote), Business +2, Labour −4, Farm −3, Quebec −6, Alberta +4, nine PC MPs with exposure ≤ −4. The SoCred Deal wants the gas tax revenue shared with Quebec.
+- **Wednesday–Thursday (mini-turn 2).** The whip works the soft list; one exposed MP opens a hold-out for a riding concession. On 13 Dec the confidence engine counts. If the player and the whip did nothing different, PC absences and SoCred abstention reproduce 139–133 (DESIGN §7.3). If the player softened the tax to 12¢ for Quebec in the SoCred deal, `measures.js` re-scores it, the vote can pass, and counterfactual B's economy (§2.11) becomes the game's future: a smaller deficit (by $4–9bn by 1984, depending on the contested NEP confidence term), about 0.9 point higher 1980 inflation, no NEP.
+- **December 1980 (B + 4 quarters).** The report card: the energy tax raised about what was forecast; the deficit is $1.4bn above plan, of which $1.1bn is explained by world rates the October 1979 forecast did not foresee (no credibility cost) and $0.3bn by policy (cred −1).
 
 ### 11.2 The player is a Liberal backbencher from Cape Breton, 1982
 
@@ -1170,22 +1263,30 @@ The Economy card shows 19% local unemployment, a fish plant at maximum stress an
 
 ### 11.3 The player is PM in 1981 and reorganizes
 
-The PM moves FIRA and the trade commissioners from Industry, Trade and Commerce to External Affairs, and DREE's incentives into a new regional department (MACHINERY.md). The PEMS money follows: $180M of RDIA grants leave the Economic Development envelope's DREE line and land in the new department's line; the Economic Development committee loses its largest discretionary programme, and its chair (a rival) loses leverage. FIRA's stringency lever is now held by the External Affairs minister, who is more sensitive to US relations; the minister's direction moves it from 3 to 2 a quarter later, C_b recovers 2 points, and the World track's US-relations meter improves by 2. The cost (MACHINERY.md §5.1): both units lose about 30 cohesion, so for three quarters RDIA's lapse rises from about 8% to 12% (about $7M of grants unspent, a smaller impulse in Atlantic ridings), its investment pull falls by a fifth, and two riding projects slip a quarter.
+The PM moves FIRA and the trade commissioners from Industry, Trade and Commerce to External Affairs, and DREE's incentives into a new regional department under a minister who sits on the social development committee (MACHINERY.md). The PEMS money follows at the next quarter boundary: the **$150M** of RDIA grants (machinery-1979.json) leave the economic development envelope and land in the social affairs envelope, with the matching slice of the limit; the economic development committee loses its largest discretionary programme, and its chair (a rival) loses leverage. FIRA's lever is now held by the External Affairs minister, who is more sensitive to US relations. The new minister immediately speeds screening and changes the recommendations (half the effect, `ministerShare` 0.5); the full move from Tight to Normal needs a **cabinet decision record**, which the PM's agenda carries a quarter later; C_b then recovers 2 points, and the World track's US-relations meter improves by 2. The cost (MACHINERY.md §5.1): both units lose about 25–30 cohesion and recover slowly (a split, r ≈ 0.02 a week, capped at 85 until the department's bill passes), so for about a year RDIA's lapse rises from about 2.5% to about 5% (about $4M of grants unspent, a smaller impulse in Atlantic ridings), its investment pull falls by about a fifth, and two riding projects slip a quarter.
+
+### 11.4 The player is a PC backbencher in the M1a climax (Crosbie, December 1979)
+
+This is the standard M1a path (§12.1). The player is a first-term PC MP for a rural Ontario riding.
+- **November (B−4).** A Riding ask card offers three measures from the riding's tags (a farm-fuel rebate, a regional ITC zone, a rural post-office line). The player writes a 220-word letter for the farm-fuel rebate, graded Success; with Loyalty high and some room in the envelope, P(accepted) is 0.46. The player also co-writes the caucus budget committee submission warning about a gas tax.
+- **Budget night (mini-turn 1).** The NPC Crosbie delivers the real package; the broadcast `narrate` carries his speech excerpt and the mukluks. The rebate did not make it. The player's riding exposure card reads −5: rural, long commutes, the 18¢ tax. The whip's soft list includes the player.
+- **Wednesday–Thursday (mini-turn 2).** The player can (a) hold firm and vote; (b) open a **Hold-out** with the whip (a farm-fuel rebate promised in the spring, at a Whip regard cost); or (c) work the SoCred deal from the caucus side, pressing for 12¢ for Quebec. In the third case `measures.js` re-scores the softened tax, every PC MP's exposure improves, and the confidence engine recounts. What the player does here is the M1a climax's whole economic stake: if the budget passes, the game's economy follows counterfactual B; if it falls, the NEP track.
 
 ---
 
 ## 12. Edits for DESIGN.md, open questions, verification list
 
-### 12.1 Edits the DESIGN editor should fold in
+### 12.1 Edits for DESIGN.md, and the milestone plan
 
-1. **§7.1 governing meters**: "inflation, unemployment and interest rates, from a background economy fed by the external event track" → "from the economy model in design/BUDGET-ECONOMY.md §2, fed by external world inputs and moved by budgets, regulation and the Bank of Canada".
-2. **§7.2**: add the President of the Treasury Board and the envelope rules of BUDGET-ECONOMY §4.5; the decision record gains an optional `fiscal` diff (a Measure list) and a `levers` diff.
-3. **§7.3 and §8.7**: the budget debate's amendment and subamendment votes, supply periods and special warrants per BUDGET-ECONOMY §4.8 and §4.10.
-4. **§9.3 seat model**: add the `pocketbook_r` term (§6.2) and the `budgetReception` and `economicVote` Gallup terms (§3.7), each footnoted.
-5. **§12.3 divergence index**: split `economy` into `economy.world` (always 0: world inputs follow history) and the domestic economy, which is not an index but the model's state. Remove "the player can only cushion them": the player can change the domestic path within the bounds of §2.11.
-6. **§13.3**: add `budget_speech` to the rubric table (§4.7).
-7. **§15**: add the Budget Builder, Fiscal Monitor, Economy dashboard, envelope board, regulatory desk and riding Economy card (§7).
-8. **§16**: M0 gains `econ.js`, `fiscal.js`, `measures.js` and the calibration gate (§10); M1a shows the Economy card and the dashboard (read-only); M2 ships the budget cycle for a player Finance minister and the regulatory desk.
+The exact edits DESIGN.md needs are in **`design/INTEGRATION-NOTES.md`**, for the maintainer to apply. In summary, this document asks for: the economy model behind DESIGN §7.1's governing meters; the President of the Treasury Board, PEMS (as a Clark decision) and the `fiscal` and `levers` diffs in §7.2; the budget debate, supply periods and special warrants in §7.3 and §8.7; the economic vote (as a level target) and the pocketbook term (as a riding deviation) in §9.3; `economy.world` = 0 in §12.3; the `budget_speech` rubric row in §13.3; the restated cost in §13.8; the screens in §15; and the milestone plan below in §16.
+
+**Milestones** (revised: the budget is needed in M1a, because the 13 December 1979 Crosbie budget vote is the M1a climax):
+- **M0:** `econ.js` (v1 equations of §2.4, with attribution), `fiscal.js`, `measures.js` and `bank.js`; the Crosbie package and the historical budgets as costed measure data; `fiscal-1979.json`, `world-1979-1984.json`, `world-forecast-vintages.json`, `levers-1979.json`; the calibration gates of §10. The NEP capital-flight term.
+- **M1a:** **Crosbie budget night as an NPC budget** (§4.7 NPC path): the riding exposure card; the Riding ask; the caucus budget committee submission feeding caucus pressure; the soft-MP whip flow and the Hold-out; the SoCred deal's gas-tax term re-scored by `measures.js`; the two budget-week mini-turns; the broadcast. The Economy card and the dashboard (read-only). **The mortgage gate (§10) must pass before M1a ships.**
+- **M1b:** the 1980 campaign reads the economy (the economic vote and pocketbook terms); the Bouey reappointment card under the caretaker convention.
+- **M2:** the player Finance builder (Minister's view, officials' draft, expert mode), the full budget cycle for promoted players, spending asks, the regulatory desk, the critic's alternative budget and costing attacks, the Budget report card; **Scenario mode "Crosbie's budget, Oct–Dec 1979"** if the owner agrees (§12.2 Q6).
+- **M3:** provincial fiscal blocks and the reduced builder for provincial treasurers; equalization and EPF fights at First Ministers' Conferences.
+- **M7:** the player PM's fiscal framework and Bank appointments; the NEP, 6 and 5 and the recession as player-shaped history.
 
 ### 12.2 Open questions for the owner
 
@@ -1194,6 +1295,10 @@ The PM moves FIRA and the trade commissioners from Industry, Trade and Commerce 
 3. **Hands-off is the NPC historical track.** Agreed? The alternative is "no new policy after June 1979", which would not reproduce history (the NEP and 6 and 5 matter).
 4. **Detail in the builder.** The PIT schedule has 13 brackets. Expose all of them, or offer "simple mode" (a few sliders that code maps to the brackets) with an "expert mode" toggle? Recommendation: both.
 5. **Generated years after 1984.** Keep the world inputs stochastic around trends, or replay real world history (the 1986 oil collapse, the 1987 crash, the 1990–91 recession) as hard anchors? Recommendation: replay through 1993, stochastic after.
+6. **Scenario mode (needs the owner's sign-off, because it touches a settled decision).** DESIGN §3.1 (owner answer 14) says there is no start as a minister or leader, and a career reaches Finance only years in, so the builder serves almost nobody before M7. Proposal: a separate **Scenario mode**, outside the career, with no Legends credit and labelled as such: "Crosbie's budget, Oct–Dec 1979" (the builder) and "Clark's cabinet, 4 June 1979" (the Machinery screen), both shipped at M2 for owner feedback. Recommendation: yes, as a labelled sandbox that does not change the career's start modes.
+7. **Minister's view as the default.** Should the builder's Minister's view (officials' draft plus up to 5 signature measures) be the default for everyone, with expert mode opt-in? Recommendation: yes.
+8. **The contested NEP cost.** The NEP's confidence effect is disputed by economists. Show counterfactual B as a range (both ends of the contested term) rather than pick one? Recommendation: yes; the default run uses the midpoint.
+9. **The Clark government's PEMS decision.** PEMS becomes a decision card (default: adopted in autumn 1979) rather than a given. Agreed?
 
 ### 12.3 Verification list (feeds DESIGN §16 M0)
 

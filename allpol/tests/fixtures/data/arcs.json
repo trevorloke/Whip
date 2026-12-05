@@ -1,0 +1,290 @@
+[
+ {
+  "id": "P-boat-people",
+  "title": "Sponsor a boat-people family",
+  "kind": "prologue",
+  "weeks": [
+   2,
+   2
+  ],
+  "gatekeepers": [
+   "role:notable_clergy"
+  ],
+  "phases": [
+   {
+    "key": "drive",
+    "hoursNeeded": 6,
+    "writing": "press_release",
+    "success": "church group regard ≥ 20 and hours",
+    "weeks": [
+     1,
+     1
+    ]
+   }
+  ],
+  "reward": {
+   "local": 3,
+   "groups": {
+    "churches": 1
+   },
+   "accomplishment": null
+  },
+  "conf": "firm (the 1979 sponsorship drive)",
+  "eligibility": {
+   "weeks": [
+    2,
+    3
+   ]
+  }
+ },
+ {
+  "id": "S-prince-albert",
+  "title": "Help in the Prince Albert by-election",
+  "kind": "setpiece",
+  "weeks": [
+   22,
+   25
+  ],
+  "gatekeepers": [],
+  "phases": [
+   {
+    "key": "campaign",
+    "hoursNeeded": 12,
+    "writing": null,
+    "success": "by-election result",
+    "weeks": [
+     1,
+     4
+    ]
+   }
+  ],
+  "reward": {
+   "partyBase": 3
+  },
+  "eligibility": {
+   "anchor": "S-1979-11-19-prince-albert"
+  }
+ },
+ {
+  "id": "A7",
+  "title": "A small-craft harbour, post office or airport terminal",
+  "kind": "pitch",
+  "template": "A7",
+  "competitors": [
+   {
+    "name": "a neighbouring riding",
+    "strength": 45
+   }
+  ],
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "eligibility": {
+   "settings": [
+    "rural",
+    "urban",
+    "suburban"
+   ]
+  },
+  "phases": [
+   {
+    "key": "local_case",
+    "hoursNeeded": 10,
+    "writing": "pitch_letter",
+    "success": "regional minister regard ≥ 20",
+    "weeks": [
+     1,
+     8
+    ]
+   },
+   {
+    "key": "department",
+    "hoursNeeded": 14,
+    "writing": "caucus_submission",
+    "success": "department decision",
+    "weeks": [
+     6,
+     20
+    ]
+   }
+  ],
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 1
+   },
+   "local": 6,
+   "project": true
+  },
+  "deadlineWeeks": 30
+ },
+ {
+  "id": "A12",
+  "title": "A highway, bridge or ferry project",
+  "kind": "pitch",
+  "template": "A12",
+  "competitors": [
+   {
+    "name": "the province's own list",
+    "strength": 55
+   }
+  ],
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "eligibility": {
+   "settings": [
+    "rural",
+    "suburban"
+   ]
+  },
+  "phases": [
+   {
+    "key": "coalition",
+    "hoursNeeded": 12,
+    "writing": "pitch_letter",
+    "success": "mayors on side",
+    "weeks": [
+     1,
+     10
+    ]
+   },
+   {
+    "key": "cost_share",
+    "hoursNeeded": 20,
+    "writing": "caucus_submission",
+    "success": "federal-provincial share",
+    "weeks": [
+     8,
+     30
+    ]
+   }
+  ],
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 2
+   },
+   "local": 8,
+   "project": true
+  },
+  "deadlineWeeks": 40
+ },
+ {
+  "id": "A5",
+  "title": "A federal agency office for the riding",
+  "kind": "pitch",
+  "template": "A5",
+  "competitors": [
+   {
+    "name": "two other ridings",
+    "strength": 55
+   }
+  ],
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban",
+    "rural"
+   ]
+  },
+  "phases": [
+   {
+    "key": "dossier",
+    "hoursNeeded": 12,
+    "writing": "pitch_letter",
+    "success": "a credible dossier",
+    "weeks": [
+     1,
+     10
+    ]
+   },
+   {
+    "key": "cabinet_case",
+    "hoursNeeded": 18,
+    "writing": "caucus_submission",
+    "success": "Treasury Board approval",
+    "weeks": [
+     8,
+     26
+    ]
+   }
+  ],
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 2
+   },
+   "local": 8,
+   "project": true
+  },
+  "deadlineWeeks": 36
+ },
+ {
+  "id": "A2",
+  "title": "Bring the Canada Games to town",
+  "kind": "pitch",
+  "template": "A2",
+  "competitors": [
+   {
+    "name": "a rival city",
+    "strength": 60
+   }
+  ],
+  "gatekeepers": [
+   "role:notable_mayor",
+   "role:regional_minister"
+  ],
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban"
+   ]
+  },
+  "phases": [
+   {
+    "key": "committee",
+    "hoursNeeded": 10,
+    "writing": "pitch_letter",
+    "success": "local committee formed",
+    "weeks": [
+     1,
+     8
+    ]
+   },
+   {
+    "key": "sport_canada",
+    "hoursNeeded": 16,
+    "writing": "caucus_submission",
+    "success": "Sport Canada share",
+    "weeks": [
+     6,
+     24
+    ]
+   },
+   {
+    "key": "bid",
+    "hoursNeeded": 10,
+    "writing": "press_release",
+    "success": "score vs competitor",
+    "weeks": [
+     20,
+     34
+    ]
+   }
+  ],
+  "reward": {
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 3
+   },
+   "local": 10,
+   "profile": 4,
+   "project": true
+  },
+  "deadlineWeeks": 40
+ }
+]

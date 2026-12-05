@@ -1,0 +1,567 @@
+[
+ {
+  "id": "H-1979-06-04-swearing-in",
+  "date": "1979-06-04",
+  "week": 1,
+  "kind": "setpiece",
+  "title": "The Clark ministry is sworn in at Rideau Hall",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "Joe Clark, 39, becomes the youngest Prime Minister.",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": 1,
+     "decayWeeks": 8,
+     "label": "new-government honeymoon"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-06-embassy-backlash",
+  "date": "1979-06-06",
+  "week": 1,
+  "kind": "soft",
+  "title": "The Jerusalem embassy promise draws Arab-world protests and business alarm",
+  "preconditions": [],
+  "p_hist": 0.95,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": -1.5,
+     "decayWeeks": 30,
+     "label": "Jerusalem embassy row"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "fairly_sure"
+ },
+ {
+  "id": "P-1979-06-18-nl",
+  "date": "1979-06-18",
+  "week": 3,
+  "kind": "provincial",
+  "title": "Newfoundland election: Peckford's PCs win 33 of 52 seats",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "provinces",
+  "weight": 0.3,
+  "realOutcome": "PC 33, LIB 19",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": 0.3,
+     "decayWeeks": 4,
+     "label": "Peckford win in Newfoundland"
+    }
+   ],
+   "meters": [],
+   "flags": [
+    "provincial_election:NL"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1979-07-01-dominion-day",
+  "date": "1979-07-01",
+  "week": 4,
+  "kind": "hard",
+  "title": "Dominion Day",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "holiday"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1979-07-11-wagner",
+  "date": "1979-07-11",
+  "week": 6,
+  "kind": "hard",
+  "title": "Senator Claude Wagner dies",
+  "preconditions": [
+   "setting:historicalDeaths"
+  ],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "A Quebec Tory voice lost.",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "death_toggle"
+   ]
+  },
+  "fastForwardStop": true,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1979-08-16-dief",
+  "date": "1979-08-16",
+  "week": 11,
+  "kind": "hard",
+  "title": "John Diefenbaker dies; Prince Albert is vacant",
+  "preconditions": [
+   "setting:historicalDeaths"
+  ],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "State funeral; burial in Saskatoon.",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": 0.4,
+     "decayWeeks": 4,
+     "label": "mourning the Chief"
+    }
+   ],
+   "meters": [],
+   "flags": [
+    "death_toggle"
+   ]
+  },
+  "fastForwardStop": true,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-petrocan",
+  "date": "1979-09-04",
+  "week": 14,
+  "kind": "soft",
+  "title": "The Petro-Canada privatization plan draws fire",
+  "preconditions": [],
+  "p_hist": 0.9,
+  "domain": "energy",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": -1.5,
+     "decayWeeks": 40,
+     "label": "Petro-Canada sell-off"
+    },
+    {
+     "party": "LIB",
+     "amount": 0.8,
+     "decayWeeks": 30,
+     "label": "Petro-Canada sell-off"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "fairly_sure"
+ },
+ {
+  "id": "H-1979-09-19-burin",
+  "date": "1979-09-19",
+  "week": 16,
+  "kind": "setpiece",
+  "title": "By-election in Burin—St. George's",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "Roger Simmons (LIB) holds the seat vacated by Don Jamieson.",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "byelection_poll:NL-002"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1979-10-06-rates",
+  "date": "1979-10-06",
+  "week": 18,
+  "kind": "hard",
+  "title": "The US Federal Reserve tightens; Canadian rates follow",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "economy",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": -1.2,
+     "decayWeeks": 26,
+     "label": "interest rates climbing"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "fairly_sure"
+ },
+ {
+  "id": "H-1979-10-09-throne",
+  "date": "1979-10-09",
+  "week": 19,
+  "kind": "hard",
+  "title": "The Speech from the Throne opens the 31st Parliament",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "sitting_start"
+   ]
+  },
+  "fastForwardStop": true,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-10-29-embassy",
+  "date": "1979-10-29",
+  "week": 22,
+  "kind": "soft",
+  "title": "The government drops the Jerusalem embassy move",
+  "preconditions": [],
+  "p_hist": 0.9,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "Stanfield report; promise abandoned.",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": 0.3,
+     "decayWeeks": 6,
+     "label": "embassy dropped"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1979-11-10-mississauga",
+  "date": "1979-11-10",
+  "week": 23,
+  "kind": "hard",
+  "title": "Mississauga train derailment forces a mass evacuation",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "regional",
+  "weight": 0.3,
+  "realOutcome": "About 220,000 evacuated; no deaths.",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "region:ON"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-11-19-prince-albert",
+  "date": "1979-11-19",
+  "week": 25,
+  "kind": "setpiece",
+  "title": "Prince Albert by-election",
+  "preconditions": [
+   "setting:historicalDeaths"
+  ],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "Stan Hovdebo (NDP) gains the seat.",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "byelection_poll:SK-006"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-11-21-trudeau",
+  "date": "1979-11-21",
+  "week": 25,
+  "kind": "soft",
+  "title": "Pierre Trudeau announces he will resign as Liberal leader",
+  "preconditions": [],
+  "p_hist": 0.85,
+  "domain": "leaders.LIB",
+  "weight": 0.5,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "LIB",
+     "amount": -0.8,
+     "decayWeeks": 6,
+     "label": "Liberals leaderless"
+    }
+   ],
+   "meters": [],
+   "flags": [
+    "trudeau_resigns"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm",
+  "branchCard": "B2-trudeau-stays"
+ },
+ {
+  "id": "S-1979-12-11-budget",
+  "date": "1979-12-11",
+  "week": 28,
+  "kind": "soft",
+  "title": "Crosbie budget: 18 cents a gallon on transportation fuel",
+  "preconditions": [],
+  "p_hist": 0.95,
+  "domain": "economy",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": -2,
+     "decayWeeks": 20,
+     "label": "the 18-cent excise"
+    }
+   ],
+   "meters": [],
+   "flags": [
+    "budget"
+   ]
+  },
+  "fastForwardStop": true,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-12-13-vote",
+  "date": "1979-12-13",
+  "week": 28,
+  "kind": "setpiece",
+  "title": "The budget subamendment vote",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.6,
+  "realOutcome": "Defeated 139–133; the government falls.",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "confidence_vote:V-1979-12-13"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm",
+  "branchCard": "B1-clark-survives"
+ },
+ {
+  "id": "S-1979-12-14-dissolution",
+  "date": "1979-12-14",
+  "week": 28,
+  "kind": "setpiece",
+  "title": "Parliament dissolved; election called for 18 February 1980",
+  "preconditions": [
+   "govt_fell"
+  ],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "dissolution"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1979-12-18-trudeau-returns",
+  "date": "1979-12-18",
+  "week": 29,
+  "kind": "soft",
+  "title": "Trudeau withdraws his resignation and leads the Liberals into the election",
+  "preconditions": [
+   "govt_fell",
+   "trudeau_resigns"
+  ],
+  "p_hist": 0.9,
+  "domain": "leaders.LIB",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "LIB",
+     "amount": 1,
+     "decayWeeks": 10,
+     "label": "Trudeau is back"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1979-12-27-afghanistan",
+  "date": "1979-12-27",
+  "week": 30,
+  "kind": "hard",
+  "title": "Soviet forces enter Afghanistan",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "world",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "H-1980-01-28-caper",
+  "date": "1980-01-28",
+  "week": 35,
+  "kind": "hard",
+  "title": "Six Americans smuggled out of Tehran with Canadian help",
+  "preconditions": [],
+  "p_hist": 1,
+  "domain": "world",
+  "weight": 0.3,
+  "realOutcome": "",
+  "levers": [],
+  "effects": {
+   "gallup": [
+    {
+     "party": "PC",
+     "amount": 1,
+     "decayWeeks": 6,
+     "label": "the Canadian Caper"
+    }
+   ],
+   "meters": [],
+   "flags": []
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ },
+ {
+  "id": "S-1980-02-18-election",
+  "date": "1980-02-18",
+  "week": 38,
+  "kind": "setpiece",
+  "title": "General election",
+  "preconditions": [
+   "govt_fell"
+  ],
+  "p_hist": 1,
+  "domain": "govt",
+  "weight": 0.3,
+  "realOutcome": "LIB 147, PC 103, NDP 32, SC 0 (computed by the seat model in play).",
+  "levers": [],
+  "effects": {
+   "gallup": [],
+   "meters": [],
+   "flags": [
+    "general_election"
+   ]
+  },
+  "fastForwardStop": false,
+  "factIds": [],
+  "conf": "firm"
+ }
+]

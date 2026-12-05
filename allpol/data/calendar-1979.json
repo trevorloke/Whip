@@ -1,0 +1,210 @@
+{
+ "startDate": "1979-06-04",
+ "weekOneMonday": "1979-06-04",
+ "sittings": [
+  {
+   "from": "1979-10-09",
+   "to": "1979-12-14",
+   "session": 1,
+   "parliament": 31,
+   "conf": "firm",
+   "note": "opened with the Throne Speech; ended by dissolution on 14 Dec 1979"
+  }
+ ],
+ "recessNote": "The 31st Parliament first met on 9 Oct 1979; weeks 1-18 are a summer and early-autumn recess (fast-forward allowed). No sitting break inside the autumn session is modelled [?].",
+ "holidays": [
+  {
+   "date": "1979-06-24",
+   "name": "Saint-Jean-Baptiste Day (Quebec)",
+   "scope": "QC",
+   "conf": "firm",
+   "week": 3
+  },
+  {
+   "date": "1979-07-01",
+   "name": "Dominion Day",
+   "scope": "national",
+   "conf": "firm",
+   "note": "fell on a Sunday; observed Monday 2 July [fairly_sure]",
+   "week": 4
+  },
+  {
+   "date": "1979-09-03",
+   "name": "Labour Day",
+   "scope": "national",
+   "conf": "firm",
+   "week": 14
+  },
+  {
+   "date": "1979-10-08",
+   "name": "Thanksgiving",
+   "scope": "national",
+   "conf": "firm",
+   "week": 19
+  },
+  {
+   "date": "1979-11-11",
+   "name": "Remembrance Day",
+   "scope": "national",
+   "conf": "firm",
+   "week": 23
+  },
+  {
+   "date": "1979-12-25",
+   "name": "Christmas Day",
+   "scope": "national",
+   "conf": "firm",
+   "week": 30
+  },
+  {
+   "date": "1979-12-26",
+   "name": "Boxing Day",
+   "scope": "national",
+   "conf": "firm",
+   "week": 30
+  },
+  {
+   "date": "1980-01-01",
+   "name": "New Year's Day",
+   "scope": "national",
+   "conf": "firm",
+   "week": 31
+  }
+ ],
+ "supplyPeriodEnds": [
+  "12-10",
+  "03-26",
+  "06-30"
+ ],
+ "caucusDay": "Wed",
+ "qpDays": [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri"
+ ],
+ "so43Note": "Members' statements under S.O. 43 precede Question Period on sitting days (research-procedure.md §2) [fairly_sure]",
+ "provincialElections": [
+  {
+   "prov": "NL",
+   "date": "1979-06-18",
+   "kind": "general",
+   "result": "PC (Peckford) 33 of 52",
+   "conf": "firm",
+   "src": "people-1979.json provinces[NL].scheduled",
+   "week": 3
+  },
+  {
+   "prov": "QC",
+   "date": "1980-05-20",
+   "kind": "referendum",
+   "result": "No 59.6%",
+   "conf": "firm",
+   "src": "people-1979.json provinces[QC].scheduled; DESIGN §12.2",
+   "week": 51
+  },
+  {
+   "prov": "ON",
+   "date": "1981-03-19",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 94
+  },
+  {
+   "prov": "QC",
+   "date": "1981-04-13",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 98
+  },
+  {
+   "prov": "NS",
+   "date": "1981-10-06",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 123
+  },
+  {
+   "prov": "MB",
+   "date": "1981-11-17",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 129
+  },
+  {
+   "prov": "NL",
+   "date": "1982-04-06",
+   "kind": "general",
+   "result": null,
+   "conf": "?",
+   "src": "recall; verify before M3",
+   "week": 149
+  },
+  {
+   "prov": "SK",
+   "date": "1982-04-26",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 152
+  },
+  {
+   "prov": "PE",
+   "date": "1982-09-27",
+   "kind": "general",
+   "result": null,
+   "conf": "?",
+   "src": "recall; verify before M3",
+   "week": 174
+  },
+  {
+   "prov": "NB",
+   "date": "1982-10-12",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 176
+  },
+  {
+   "prov": "AB",
+   "date": "1982-11-02",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 179
+  },
+  {
+   "prov": "BC",
+   "date": "1983-05-05",
+   "kind": "general",
+   "result": null,
+   "conf": "fairly_sure",
+   "src": "recall; verify before M3",
+   "week": 205
+  }
+ ],
+ "federalElection": {
+  "date": "1980-02-18",
+  "conf": "firm",
+  "note": "only if the government falls; the outcome is computed by the seat model"
+ },
+ "sittingWeeks": [
+  {
+   "from": 19,
+   "to": 28
+  }
+ ],
+ "conf": "firm for the dates marked firm; see each item"
+}

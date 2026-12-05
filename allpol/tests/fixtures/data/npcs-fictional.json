@@ -1,0 +1,608 @@
+{
+ "meta": {
+  "note": "fixture stand-in for CONTENT",
+  "conf": "fictional"
+ },
+ "people": [
+  {
+   "id": "fic_mack_fennimore",
+   "name": "Murray \"Mack\" Fennimore",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1924,
+   "party": null,
+   "role": "columnist reporter",
+   "beat": "columnist",
+   "traits": [
+    "gossip"
+   ],
+   "lookHints": {
+    "hair": "receding",
+    "glasses": "horn_rim",
+    "facial": "none",
+    "outfit": "tweed"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-ledger",
+   "region": null
+  },
+  {
+   "id": "fic_claudette_vachon",
+   "name": "Claudette Vachon",
+   "real": false,
+   "tier": "A",
+   "gender": "f",
+   "born": 1941,
+   "party": null,
+   "role": "constitution reporter",
+   "beat": "constitution",
+   "traits": [
+    "honest_broker"
+   ],
+   "lookHints": {
+    "hair": "bob",
+    "glasses": "big_square",
+    "outfit": "blouse"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-reveil",
+   "region": null
+  },
+  {
+   "id": "fic_gilles_thibodeau",
+   "name": "Gilles Thibodeau",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1938,
+   "party": null,
+   "role": "scandal reporter",
+   "beat": "scandal",
+   "traits": [
+    "gossip"
+   ],
+   "lookHints": {
+    "hair": "shag",
+    "facial": "moustache",
+    "outfit": "suit"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-tapageur",
+   "region": null
+  },
+  {
+   "id": "fic_ray_dubchak",
+   "name": "Ray Dubchak",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1935,
+   "party": null,
+   "role": "western reporter",
+   "beat": "western",
+   "traits": [],
+   "lookHints": {
+    "hair": "brush_cut",
+    "outfit": "plaid_shirt"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-northam",
+   "region": null
+  },
+  {
+   "id": "fic_bev_tolliver",
+   "name": "Bev Tolliver",
+   "real": false,
+   "tier": "A",
+   "gender": "f",
+   "born": 1944,
+   "party": null,
+   "role": "television reporter",
+   "beat": "television",
+   "traits": [],
+   "lookHints": {
+    "hair": "feathered",
+    "outfit": "blouse"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-nightly",
+   "region": null
+  },
+  {
+   "id": "fic_hal_pruett",
+   "name": "Hal Pruett",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1932,
+   "party": null,
+   "role": "panel host reporter",
+   "beat": "panel host",
+   "traits": [],
+   "lookHints": {
+    "hair": "pompadour",
+    "outfit": "suit"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-tctv",
+   "region": null
+  },
+  {
+   "id": "fic_anne_marie_kostash",
+   "name": "Anne-Marie Kostash",
+   "real": false,
+   "tier": "A",
+   "gender": "f",
+   "born": 1946,
+   "party": null,
+   "role": "social policy reporter",
+   "beat": "social policy",
+   "traits": [],
+   "lookHints": {
+    "hair": "long_straight",
+    "glasses": "wire",
+    "outfit": "turtleneck"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-courier",
+   "region": null
+  },
+  {
+   "id": "fic_doug_inkster",
+   "name": "Doug \"Ink\" Inkster",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1940,
+   "party": null,
+   "role": "general reporter",
+   "beat": "general",
+   "traits": [
+    "leaker"
+   ],
+   "lookHints": {
+    "hair": "side_part",
+    "glasses": "wire",
+    "outfit": "cardigan"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-cws",
+   "region": null
+  },
+  {
+   "id": "fic_phil_garneau",
+   "name": "Phil Garneau",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1929,
+   "party": null,
+   "role": "Hill gossip reporter",
+   "beat": "Hill gossip",
+   "traits": [
+    "gossip"
+   ],
+   "lookHints": {
+    "hair": "combover",
+    "outfit": "three_piece"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-capjournal",
+   "region": null
+  },
+  {
+   "id": "fic_sandy_macrury",
+   "name": "Sandy MacRury",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1937,
+   "party": null,
+   "role": "fisheries reporter",
+   "beat": "fisheries",
+   "traits": [],
+   "lookHints": {
+    "hair": "wavy_swept",
+    "facial": "beard",
+    "outfit": "tweed"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-atlanticwire",
+   "region": null
+  },
+  {
+   "id": "fic_ted_wozniak",
+   "name": "Ted Wozniak",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1933,
+   "party": null,
+   "role": "labour reporter",
+   "beat": "labour",
+   "traits": [],
+   "lookHints": {
+    "hair": "brush_cut",
+    "outfit": "plaid_shirt"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-labourvoice",
+   "region": null
+  },
+  {
+   "id": "fic_dorothy_ames",
+   "name": "Dorothy Ames",
+   "real": false,
+   "tier": "A",
+   "gender": "f",
+   "born": 1930,
+   "party": null,
+   "role": "profiles reporter",
+   "beat": "profiles",
+   "traits": [],
+   "lookHints": {
+    "hair": "perm",
+    "glasses": "cat_eye",
+    "outfit": "twinset"
+   },
+   "status": "active",
+   "kind": "reporter",
+   "outlet": "O-monthly",
+   "region": null
+  },
+  {
+   "id": "fic_ontario_deputy_whip",
+   "name": "Gord McTeer",
+   "real": false,
+   "tier": "S",
+   "gender": "m",
+   "born": 1934,
+   "party": "PC",
+   "role": "regional_deputy_whip",
+   "traits": [
+    "loyalist",
+    "machine_pol"
+   ],
+   "lookHints": {
+    "hair": "brush_cut",
+    "glasses": "horn_rim",
+    "outfit": "suit"
+   },
+   "status": "active",
+   "fictionalMp": false,
+   "kind": "deputy_whip",
+   "outlet": null,
+   "region": "Ontario"
+  },
+  {
+   "id": "fic_atlantic_deputy_whip",
+   "name": "Alma Rousseau",
+   "real": false,
+   "tier": "S",
+   "gender": "f",
+   "born": 1931,
+   "party": "PC",
+   "role": "regional_deputy_whip",
+   "traits": [
+    "loyalist",
+    "forgiving"
+   ],
+   "lookHints": {
+    "hair": "perm",
+    "outfit": "twinset",
+    "pearls": true
+   },
+   "status": "active",
+   "kind": "deputy_whip",
+   "outlet": null,
+   "region": "Atlantic"
+  },
+  {
+   "id": "fic_prairies_deputy_whip",
+   "name": "Hank Brodeur",
+   "real": false,
+   "tier": "S",
+   "gender": "m",
+   "born": 1929,
+   "party": "PC",
+   "role": "regional_deputy_whip",
+   "traits": [
+    "loyalist",
+    "grudge_holder"
+   ],
+   "lookHints": {
+    "hair": "receding",
+    "facial": "moustache",
+    "outfit": "tweed"
+   },
+   "status": "active",
+   "kind": "deputy_whip",
+   "outlet": null,
+   "region": "Prairies"
+  },
+  {
+   "id": "fic_quebec_deputy_whip",
+   "name": "Lise Tanguay",
+   "real": false,
+   "tier": "S",
+   "gender": "f",
+   "born": 1940,
+   "party": "PC",
+   "role": "regional_deputy_whip",
+   "traits": [
+    "honest_broker"
+   ],
+   "lookHints": {
+    "hair": "bouffant",
+    "outfit": "dress"
+   },
+   "status": "active",
+   "kind": "deputy_whip",
+   "outlet": null,
+   "region": "Quebec"
+  },
+  {
+   "id": "fic_bryce_holloway",
+   "name": "Bryce Holloway",
+   "real": false,
+   "tier": "A",
+   "gender": "m",
+   "born": 1946,
+   "party": "PC",
+   "role": "PMO staffer (the confidant)",
+   "traits": [
+    "gossip",
+    "ambitious"
+   ],
+   "lookHints": {
+    "hair": "feathered",
+    "glasses": "aviator",
+    "outfit": "suit"
+   },
+   "status": "active",
+   "kind": "staff",
+   "outlet": null,
+   "region": null
+  },
+  {
+   "id": "fic_deirdre_vance",
+   "name": "Deirdre Vance",
+   "real": false,
+   "tier": "A",
+   "gender": "f",
+   "born": 1938,
+   "party": null,
+   "role": "Lobbyist, Bay Street firm",
+   "traits": [
+    "fixer"
+   ],
+   "lookHints": {
+    "hair": "bouffant",
+    "outfit": "dress",
+    "pearls": true
+   },
+   "status": "active",
+   "kind": "lobbyist",
+   "outlet": null,
+   "region": null
+  }
+ ],
+ "ridingTemplates": [
+  {
+   "role": "association_president",
+   "archetype": "staff",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "treasurer",
+   "archetype": "staff",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "legislative_assistant",
+   "archetype": "staff",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "secretary",
+   "archetype": "staff",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "constituency_staff",
+   "archetype": "staff",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "notable_employer",
+   "archetype": "notable",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "notable_union",
+   "archetype": "notable",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "notable_clergy",
+   "archetype": "notable",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "notable_mayor",
+   "archetype": "notable",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "local_rival",
+   "archetype": "rival",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "local_editor",
+   "archetype": "reporter",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  },
+  {
+   "role": "phone_in_host",
+   "archetype": "reporter",
+   "traitsPool": [
+    "gossip",
+    "loyalist",
+    "ambitious",
+    "forgiving",
+    "cautious",
+    "clubbable",
+    "vain"
+   ],
+   "voiceRegister": "plain small-town",
+   "count": 1,
+   "idPattern": "gen_NNNN",
+   "secretsAllowed": false
+  }
+ ]
+}

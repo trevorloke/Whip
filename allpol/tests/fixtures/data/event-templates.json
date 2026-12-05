@@ -1,0 +1,272 @@
+[
+ {
+  "id": "B14",
+  "family": "B",
+  "title": "Plant layoffs in the region",
+  "weight": 1,
+  "eligibility": {
+   "settings": [
+    "urban",
+    "suburban"
+   ]
+  },
+  "params": [
+   {
+    "key": "severity",
+    "allowed": [
+     "minor",
+     "major"
+    ]
+   }
+  ],
+  "effects": {
+   "local": [
+    -2,
+    -1
+   ],
+   "caseQueue": [
+    2,
+    5
+   ],
+   "gallupGov": [
+    -0.2,
+    0
+   ]
+  },
+  "text": "A branch plant announces layoffs; the union local calls the MP.",
+  "conf": "template"
+ },
+ {
+  "id": "B15",
+  "family": "B",
+  "title": "Resource-industry layoffs",
+  "weight": 1,
+  "eligibility": {
+   "settings": [
+    "rural"
+   ]
+  },
+  "params": [
+   {
+    "key": "industry",
+    "allowed": [
+     "mining",
+     "forestry",
+     "fishery"
+    ]
+   }
+  ],
+  "effects": {
+   "local": [
+    -2,
+    0
+   ],
+   "caseQueue": [
+    1,
+    4
+   ]
+  },
+  "text": "A mill or mine cuts a shift.",
+  "conf": "template"
+ },
+ {
+  "id": "B20",
+  "family": "B",
+  "title": "Fishery quota cut",
+  "weight": 1,
+  "eligibility": {
+   "regions": [
+    "Atlantic",
+    "BC"
+   ]
+  },
+  "params": [
+   {
+    "key": "species",
+    "allowed": [
+     "cod",
+     "herring",
+     "lobster",
+     "salmon"
+    ]
+   }
+  ],
+  "effects": {
+   "local": [
+    -3,
+    -1
+   ],
+   "caseQueue": [
+    2,
+    4
+   ]
+  },
+  "text": "Fisheries and Oceans trims a quota; the wharf is angry.",
+  "conf": "template"
+ },
+ {
+  "id": "C24",
+  "family": "C",
+  "title": "Spring flood or high water",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "04",
+    "05",
+    "06"
+   ]
+  },
+  "params": [
+   {
+    "key": "river",
+    "allowed": [
+     "the river",
+     "the creek"
+    ]
+   }
+  ],
+  "effects": {
+   "caseQueue": [
+    2,
+    6
+   ],
+   "local": [
+    -1,
+    1
+   ]
+  },
+  "text": "High water threatens homes.",
+  "conf": "template"
+ },
+ {
+  "id": "C25",
+  "family": "C",
+  "title": "Forest fire forces an evacuation",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "06",
+    "07",
+    "08"
+   ],
+   "settings": [
+    "rural"
+   ]
+  },
+  "params": [],
+  "effects": {
+   "caseQueue": [
+    1,
+    3
+   ]
+  },
+  "text": "A northern fire jumps a firebreak.",
+  "conf": "template"
+ },
+ {
+  "id": "C26",
+  "family": "C",
+  "title": "Early-winter storm",
+  "weight": 1,
+  "eligibility": {
+   "months": [
+    "11",
+    "12",
+    "01",
+    "02"
+   ]
+  },
+  "params": [],
+  "effects": {
+   "caseQueue": [
+    1,
+    3
+   ]
+  },
+  "text": "A storm closes the highway for two days.",
+  "conf": "template"
+ },
+ {
+  "id": "D33",
+  "family": "D",
+  "title": "Patronage story in the party",
+  "weight": 1,
+  "eligibility": {},
+  "params": [],
+  "effects": {
+   "gallupGov": [
+    -0.4,
+    -0.1
+   ]
+  },
+  "text": "A Tory organizer lands a board appointment; the Grits cry patronage.",
+  "conf": "template"
+ },
+ {
+  "id": "D36",
+  "family": "D",
+  "title": "Junket controversy",
+  "weight": 1,
+  "eligibility": {},
+  "params": [],
+  "effects": {
+   "gallupGov": [
+    -0.3,
+    0
+   ]
+  },
+  "text": "An MP's trip to a sunny conference draws a tabloid headline.",
+  "conf": "template"
+ },
+ {
+  "id": "D37",
+  "family": "D",
+  "title": "A gaffe in the media",
+  "weight": 1,
+  "eligibility": {},
+  "params": [],
+  "effects": {
+   "gallupGov": [
+    -0.3,
+    0
+   ]
+  },
+  "text": "A minister's hot-mic remark runs on the evening news.",
+  "conf": "template"
+ },
+ {
+  "id": "E39",
+  "family": "E",
+  "title": "Capital punishment motion stirs the backbench",
+  "weight": 1,
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "text": "A Tory backbencher gives notice of a motion to restore the death penalty; the whip calls it a free vote.",
+  "conf": "template"
+ },
+ {
+  "id": "E46",
+  "family": "E",
+  "title": "Shuffle rumours",
+  "weight": 1,
+  "eligibility": {},
+  "params": [],
+  "effects": {},
+  "text": "Gallery talk of a spring shuffle sends backbenchers to the phones.",
+  "conf": "template"
+ },
+ {
+  "id": "E55",
+  "family": "E",
+  "title": "Tributes in the House",
+  "weight": 1,
+  "eligibility": {
+   "sitting": true
+  },
+  "params": [],
+  "effects": {},
+  "text": "The House pauses for tributes to a former member.",
+  "conf": "template"
+ }
+]

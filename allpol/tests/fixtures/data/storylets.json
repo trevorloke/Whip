@@ -1,0 +1,164 @@
+[
+ {
+  "id": "st_impaired_driving_1",
+  "baggageId": "impaired_driving",
+  "trigger": "exposure",
+  "text": "A Legion regular mentions he remembers \"that business in '66\" over a beer.",
+  "choices": [
+   {
+    "id": "own",
+    "label": "Laugh and own it",
+    "exposure": -5
+   },
+   {
+    "id": "change",
+    "label": "Change the subject",
+    "exposure": 4
+   }
+  ]
+ },
+ {
+  "id": "st_bankruptcy_1",
+  "baggageId": "bankruptcy",
+  "trigger": "exposure",
+  "text": "A trustee's letter about the old bankruptcy arrives at the riding office.",
+  "choices": [
+   {
+    "id": "file",
+    "label": "File it quietly",
+    "exposure": 3
+   },
+   {
+    "id": "disclose",
+    "label": "Tell your president",
+    "exposure": -8,
+    "regard": {
+     "role": "association_president",
+     "amount": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "st_padded_cv_1",
+  "baggageId": "padded_cv",
+  "trigger": "exposure",
+  "text": "A university registrar's office calls to \"confirm a degree\".",
+  "choices": [
+   {
+    "id": "correct",
+    "label": "Correct the record",
+    "exposure": -10,
+    "press": -2
+   },
+   {
+    "id": "stall",
+    "label": "Stall",
+    "exposure": 6
+   }
+  ]
+ },
+ {
+  "id": "st_radical_record_1",
+  "baggageId": "radical_record",
+  "trigger": "exposure",
+  "text": "An old classmate turns up at the fall fair with a 1969 leaflet.",
+  "choices": [
+   {
+    "id": "joke",
+    "label": "Joke about it",
+    "exposure": -3
+   },
+   {
+    "id": "buy",
+    "label": "Buy him a drink and ask for the leaflet",
+    "exposure": 2,
+    "money": -50
+   }
+  ]
+ },
+ {
+  "id": "st_nepotism_1",
+  "baggageId": "nepotism",
+  "trigger": "exposure",
+  "text": "Your nephew on the riding staff is late again; the secretary notices.",
+  "choices": [
+   {
+    "id": "move",
+    "label": "Move him off staff",
+    "exposure": -12,
+    "regard": {
+     "role": "secretary",
+     "amount": 2
+    }
+   },
+   {
+    "id": "keep",
+    "label": "Keep him on",
+    "exposure": 5
+   }
+  ]
+ },
+ {
+  "id": "st_failed_business_1",
+  "baggageId": "failed_business",
+  "trigger": "exposure",
+  "text": "A creditor from the old store calls the riding office about the unpaid account.",
+  "choices": [
+   {
+    "id": "pay",
+    "label": "Pay something on it",
+    "exposure": -10,
+    "money": -1500
+   },
+   {
+    "id": "ignore",
+    "label": "Ignore him",
+    "exposure": 8
+   },
+   {
+    "id": "lie",
+    "label": "Say it was settled",
+    "exposure": 4,
+    "nerve": 1
+   }
+  ]
+ },
+ {
+  "id": "st_expense_padding_1",
+  "baggageId": "expense_padding",
+  "trigger": "exposure",
+  "text": "Your old firm's accountant asks a pointed question at a reception.",
+  "choices": [
+   {
+    "id": "repay",
+    "label": "Offer to repay quietly",
+    "exposure": -10,
+    "money": -2000
+   },
+   {
+    "id": "deny",
+    "label": "Deny everything",
+    "exposure": 6
+   }
+  ]
+ },
+ {
+  "id": "st_lightweight_1",
+  "baggageId": "lightweight",
+  "trigger": "exposure",
+  "text": "A columnist calls you \"a nice person with nothing to say\".",
+  "choices": [
+   {
+    "id": "study",
+    "label": "Hit the books",
+    "exposure": 0
+   },
+   {
+    "id": "shrug",
+    "label": "Shrug",
+    "exposure": 0
+   }
+  ]
+ }
+]

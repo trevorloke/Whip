@@ -1,0 +1,176 @@
+[
+ {
+  "id": "pc_peterborough_teacher",
+  "party": "PC",
+  "enabled": true,
+  "title": "Peterborough schoolteacher",
+  "pitch": "A history teacher and alderman who won a lean seat on the Lift Lock and the fall fair.",
+  "lookPreset": "schoolteacher",
+  "choices": {
+   "startMode": "backbench",
+   "party": "PC",
+   "ridingId": "ON-061",
+   "name": "Peg Hollis",
+   "gender": "f",
+   "age": 41,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Peterborough",
+   "attrs": {
+    "oratory": 5,
+    "media": 4,
+    "retail": 6,
+    "organization": 4,
+    "policy": 5,
+    "backroom": 4,
+    "stamina": 5
+   },
+   "lang": {
+    "en": 3,
+    "fr": 1
+   },
+   "native": "en",
+   "background": [
+    "teacher"
+   ],
+   "traits": [
+    "networker",
+    "local_legend",
+    "policy_wonk"
+   ],
+   "baggage": [
+    "failed_business"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "transport"
+    }
+   ],
+   "ambitions": [
+    "bring_home"
+   ],
+   "gmNote": "Former alderman and history teacher; owes her start to the Lift Lock crowd; the old hardware store went under in 1975.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "schoolteacher"
+  }
+ },
+ {
+  "id": "pc_calgary_lawyer",
+  "party": "PC",
+  "enabled": true,
+  "title": "Calgary oilpatch lawyer",
+  "pitch": "A sharp oil-and-gas lawyer in a safe Calgary seat who wants the world price and a seat at the table.",
+  "lookPreset": "oilpatch",
+  "choices": {
+   "startMode": "backbench",
+   "party": "PC",
+   "ridingId": "AB-006",
+   "name": "Wes Kincaid",
+   "gender": "m",
+   "age": 46,
+   "family": "married",
+   "priorService": "first",
+   "hometown": "Calgary",
+   "attrs": {
+    "oratory": 5,
+    "media": 5,
+    "retail": 4,
+    "organization": 6,
+    "policy": 5,
+    "backroom": 5,
+    "stamina": 4
+   },
+   "lang": {
+    "en": 3,
+    "fr": 0
+   },
+   "native": "en",
+   "background": [
+    "lawyer"
+   ],
+   "traits": [
+    "fundraisers_touch",
+    "telegenic",
+    "stubborn"
+   ],
+   "baggage": [
+    "expense_padding"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "energy"
+    },
+    {
+     "id": "negotiation"
+    }
+   ],
+   "ambitions": [
+    "finance_external"
+   ],
+   "gmNote": "Oil-and-gas lawyer; Petro-Canada sceptic; believes in the world price; a little too fond of the firm's expense account once.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "oilpatch"
+  }
+ },
+ {
+  "id": "pc_south_shore_fisheries",
+  "party": "PC",
+  "enabled": true,
+  "title": "Nova Scotia fisheries Tory",
+  "pitch": "A fish-plant foreman turned MP for the South Shore, at home on any wharf from Lunenburg to Liverpool.",
+  "lookPreset": "prairie_populist",
+  "choices": {
+   "startMode": "backbench",
+   "party": "PC",
+   "ridingId": "NS-010",
+   "name": "Angus Rafuse",
+   "gender": "m",
+   "age": 52,
+   "family": "married_children",
+   "priorService": "first",
+   "hometown": "Lunenburg",
+   "attrs": {
+    "oratory": 4,
+    "media": 3,
+    "retail": 6,
+    "organization": 5,
+    "policy": 4,
+    "backroom": 4,
+    "stamina": 6
+   },
+   "lang": {
+    "en": 3,
+    "fr": 0
+   },
+   "native": "en",
+   "background": [
+    "fisher"
+   ],
+   "traits": [
+    "workhorse",
+    "humble_origins"
+   ],
+   "baggage": [
+    "impaired_driving"
+   ],
+   "skills": [
+    {
+     "id": "file",
+     "file": "fisheries"
+    }
+   ],
+   "ambitions": [
+    "bring_home",
+    "serve_25"
+   ],
+   "gmNote": "Fish-plant foreman, Legion member, plain speaker; a 1966 impaired-driving conviction the riding mostly forgot.",
+   "bio": "",
+   "look": null,
+   "lookPreset": "union_hall"
+  }
+ }
+]

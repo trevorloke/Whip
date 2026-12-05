@@ -1,0 +1,212 @@
+{
+ "conf": "fictional",
+ "outlets": [
+  {
+   "id": "O-ledger",
+   "name": "The National Ledger",
+   "kind": "broadsheet",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "Bay Street establishment",
+   "mastheadStyle": "broadsheet_classic",
+   "motto": "Canada's paper of record since 1871",
+   "reporterId": "fic_mack_fennimore"
+  },
+  {
+   "id": "O-reveil",
+   "name": "Le Réveil",
+   "kind": "french_daily",
+   "lang": "fr",
+   "city": "Montréal",
+   "stance": "nationalist-curious elite daily",
+   "mastheadStyle": "french_daily",
+   "motto": "Fais ce que dois",
+   "reporterId": "fic_claudette_vachon"
+  },
+  {
+   "id": "O-courier",
+   "name": "The Courier",
+   "kind": "tabloid",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "populist, Liberal-leaning",
+   "mastheadStyle": "tabloid",
+   "motto": "The people's paper",
+   "reporterId": "fic_anne_marie_kostash"
+  },
+  {
+   "id": "O-tapageur",
+   "name": "La Voix de l'Est",
+   "kind": "french_daily",
+   "lang": "fr",
+   "city": "Sherbrooke",
+   "stance": "popular French chain",
+   "mastheadStyle": "french_daily",
+   "motto": "Le monde chez vous",
+   "reporterId": "fic_gilles_thibodeau"
+  },
+  {
+   "id": "O-capjournal",
+   "name": "The Capital Journal",
+   "kind": "broadsheet",
+   "lang": "en",
+   "city": "Ottawa",
+   "stance": "Hill insiders' paper",
+   "mastheadStyle": "broadsheet_modern",
+   "motto": "Ottawa's own",
+   "reporterId": "fic_phil_garneau"
+  },
+  {
+   "id": "O-northam",
+   "name": "Northam News Service",
+   "kind": "wire",
+   "lang": "en",
+   "city": "Winnipeg",
+   "stance": "Western chain",
+   "mastheadStyle": "wire_telex",
+   "motto": "From the West, for the West",
+   "reporterId": "fic_ray_dubchak"
+  },
+  {
+   "id": "O-cws",
+   "name": "Canadian Wire Service",
+   "kind": "wire",
+   "lang": "en",
+   "city": "Ottawa",
+   "stance": "neutral wire",
+   "mastheadStyle": "wire_telex",
+   "motto": "First, fast, fair",
+   "reporterId": "fic_doug_inkster"
+  },
+  {
+   "id": "O-atlanticwire",
+   "name": "Atlantic Wire",
+   "kind": "wire",
+   "lang": "en",
+   "city": "Halifax",
+   "stance": "Atlantic slights",
+   "mastheadStyle": "wire_telex",
+   "motto": "Down home, up to date",
+   "reporterId": "fic_sandy_macrury"
+  },
+  {
+   "id": "O-labourvoice",
+   "name": "The Union Weekly",
+   "kind": "union_weekly",
+   "lang": "en",
+   "city": "Hamilton",
+   "stance": "labour",
+   "mastheadStyle": "union_weekly",
+   "motto": "An injury to one is an injury to all",
+   "reporterId": "fic_ted_wozniak"
+  },
+  {
+   "id": "O-monthly",
+   "name": "The Dominion Monthly",
+   "kind": "monthly",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "long profiles",
+   "mastheadStyle": "monthly_magazine",
+   "motto": "Long reads for long winters",
+   "reporterId": "fic_dorothy_ames"
+  },
+  {
+   "id": "O-nightly",
+   "name": "DBC Television",
+   "kind": "tv",
+   "lang": "en",
+   "city": "Ottawa",
+   "stance": "public broadcaster",
+   "mastheadStyle": "tv_bulletin",
+   "motto": "The Nightly",
+   "show": "The Nightly",
+   "network": "DBC",
+   "anchorNpcId": "fic_bev_tolliver"
+  },
+  {
+   "id": "O-tctv",
+   "name": "TransCanada Television",
+   "kind": "tv",
+   "lang": "en",
+   "city": "Toronto",
+   "stance": "private network",
+   "mastheadStyle": "tv_bulletin",
+   "motto": "Panorama",
+   "show": "Panorama",
+   "network": "TCTV",
+   "anchorNpcId": "fic_hal_pruett"
+  }
+ ],
+ "localPatterns": {
+  "weekly": "The {town} Lantern",
+  "hebdo": "Le Fanal de {town}",
+  "mastheadStyle": "weekly_local",
+  "hebdoStyle": "hebdo_local",
+  "motto": "Your town, your news"
+ },
+ "radioPattern": {
+  "name": "Radio {town} 1340",
+  "show": "Open Line",
+  "mastheadStyle": "radio_open_line",
+  "conf": "fictional (no call letters, to avoid real 1979 call signs)"
+ },
+ "pollster": {
+  "name": "The Northcote Poll",
+  "conf": "fictional"
+ },
+ "voices": [
+  {
+   "voice_id": "V-ledger-ed",
+   "outlet": "O-ledger",
+   "stance": "Bay Street broadsheet",
+   "kind": "column",
+   "register": "dry, establishment",
+   "bylineNpcId": "fic_mack_fennimore"
+  },
+  {
+   "voice_id": "V-courier-col",
+   "outlet": "O-courier",
+   "stance": "populist tabloid",
+   "kind": "column",
+   "register": "punchy",
+   "bylineNpcId": "fic_anne_marie_kostash"
+  },
+  {
+   "voice_id": "V-reveil-ed",
+   "outlet": "O-reveil",
+   "stance": "Quebec nationalist-curious",
+   "kind": "column",
+   "register": "elegant, sceptical",
+   "bylineNpcId": "fic_claudette_vachon"
+  },
+  {
+   "voice_id": "V-letter-riding",
+   "outlet": "local",
+   "stance": "a reader in the riding",
+   "kind": "letter",
+   "register": "plain"
+  },
+  {
+   "voice_id": "V-openline",
+   "outlet": "radio",
+   "stance": "riding callers",
+   "kind": "callin",
+   "register": "plain, local"
+  },
+  {
+   "voice_id": "V-cartoon",
+   "outlet": "O-ledger",
+   "stance": "editorial cartoon",
+   "kind": "cartoon",
+   "register": "satire dial"
+  },
+  {
+   "voice_id": "V-rival-mp",
+   "outlet": "Hansard",
+   "stance": "an opposition MP",
+   "kind": "mp_statement",
+   "register": "partisan"
+  }
+ ]
+}
