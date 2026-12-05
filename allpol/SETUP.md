@@ -1,11 +1,13 @@
 # AllPol: setting up the AI service
 
 AllPol's game master is Claude, called through Anthropic's API. Players never see
-the API key: a small Cloudflare Worker sits between the game and Anthropic, holds
-the key, and enforces spending limits per player. The owner pays for the AI.
+the API key: a small server sits between the game and Anthropic, holds the key,
+and enforces spending limits per player. The owner pays for the AI.
 
-This is the checklist for whoever sets the accounts up. The Worker code itself
-is written in this repository (`allpol/worker/`, coming with milestone M0/M1);
+The server is **Cloudflare Pages Functions** in this repository
+(`functions/allpol/api/`), deployed with the static site by the `whip` Pages
+project. It answers at `https://whip-4wt.pages.dev/allpol/api/` (see
+[`API.md`](API.md)). This is the checklist for whoever sets the accounts up;
 nothing here needs coding.
 
 **Never paste an API key into a chat, an email, an issue or a commit.** Keys go
@@ -24,49 +26,86 @@ only into the Anthropic Console, Cloudflare's secret store, or a password manage
    US$100/month during development (raise it to about `GLOBAL_DAILY_USD` × 30 at launch; see §4).
 5. **API key:** in the `allpol` workspace, create a key named
    `allpol-worker-prod`. Copy it straight into a password manager. It is entered
-   once, into Cloudflare (step 2.5), and nowhere else.
+   once, into Cloudflare (step 2.4), and nowhere else.
 6. Optional, for development: a second key `allpol-worker-dev` with its own small
    limit, so testing can't touch production budget.
 
 ## 2. Cloudflare account (the server)
 
-1. Create a Cloudflare account at <https://dash.cloudflare.com>.
-2. Subscribe to **Workers Paid** (US$5/month). The free plan's CPU limits are too
-   tight for streaming the game master's replies.
-3. Create a **KV namespace** named `allpol-limits` (Workers & Pages → KV). The
-   Worker uses it to count each player's daily and monthly spend.
-4. Install the Wrangler CLI on the machine that will deploy
+1. Create a Cloudflare account at <https://dash.cloudflare.com> and subscribe to
+   **Workers Paid** (US$5/month). Pages Functions are billed as Workers; the free
+   plan's CPU limits are too tight for streaming the game master's replies.
+2. Create a **KV namespace** named `allpol-limits` (Workers & Pages → KV). The
+   server keeps each player's spend ledger, rate counters and the site-wide daily
+   total in it. Its ID goes in `wrangler.toml` (already filled in:
+   `6cce8d8e180a4e0dbd02a0b0bf9c02f3`, binding name `ALLPOL_LIMITS`). The ID is
+   not a secret.
+3. Install the Wrangler CLI on the machine that sets secrets
    (`npm install -g wrangler`, then `wrangler login`).
-5. When the Worker code is in the repo, store the key as a secret, typed in at the
+4. Store the **two secrets** on the `whip` Pages project. Type each value at the
    prompt, never on the command line or in a file:
 
    ```bash
-   cd allpol/worker && wrangler secret put ANTHROPIC_API_KEY
+   wrangler pages secret put ANTHROPIC_API_KEY --project-name whip
+   wrangler pages secret put TOKEN_SECRET --project-name whip
    ```
 
-6. Deploy with `wrangler deploy` (the repo will include `wrangler.toml` with the
-   KV binding and the limits below as plain settings).
+   - `ANTHROPIC_API_KEY`: the `allpol-worker-prod` key from the password manager.
+   - `TOKEN_SECRET`: a random string of at least 32 characters that signs the
+     players' anonymous session tokens. Generate one with `openssl rand -hex 32`
+     and paste it at the prompt; keep a copy in the password manager. Changing
+     it later signs every player out (they get new anonymous ids, and new-player
+     caps, on their next visit).
+
+   Use `wrangler pages secret put`, not `wrangler secret put` (that one targets a
+   standalone Worker). Secrets set this way apply to **production** deployments
+   only. Preview deployments (any branch other than `main`) have no secrets, so
+   their API answers `503 not_configured` and the game plays in desk mode. That is
+   deliberate: a preview build can't spend money.
+5. **The settings file is `wrangler.toml` at the repository root.** Because it has
+   `pages_build_output_dir`, Cloudflare treats it as the source of truth for the
+   Pages project: the KV binding, compatibility date and the limits in §4 come
+   from it, and the dashboard shows those fields as read-only. Change them by
+   editing the file and pushing. Secrets are not in the file and stay in the
+   dashboard/Wrangler.
+6. In the Pages project's settings, check that **Build system version** is 2 or
+   later (needed to read `wrangler.toml` and to install dependencies). The build
+   command stays empty and the output directory `/`. During the build Cloudflare
+   runs `npm install` on the root `package.json` (for `@anthropic-ai/sdk`) and
+   bundles `functions/` itself.
+7. **Deploying = pushing to `main`.** Every push to `main` rebuilds the site and
+   the API together. There is no `wrangler deploy` step. Check the first build's
+   log for the dependency install and the Functions being compiled, then open
+   `https://whip-4wt.pages.dev/allpol/api/v1/health`: it should say `"ok": true`
+   with every `configured` value `true`.
 
 ## 3. Hosting the site and the domain
 
-The Whip site (hub, Floor Fight, AllPol) is static files. Decide where it is
-served from:
+The Whip site (hub, Floor Fight, AllPol) is served by Cloudflare Pages, project
+`whip`, connected to `trevorloke/whip`, branch `main`, no build command, output
+directory `/`, at <https://whip-4wt.pages.dev>. The API lives on the same address
+under `/allpol/api/`, so the game calls its own origin and needs no cross-site
+setup. Pages routes only `/allpol/api/*` to the Functions; everything else is
+served as static files.
 
-- **Recommended: Cloudflare Pages**, connected to the GitHub repository
-  `trevorloke/whip`, branch `main`, no build command, output directory `/`.
-  Then the site and the Worker share one Cloudflare account and one domain.
-- Add the domain (for example `whip.example`) to Cloudflare and route the Worker
-  at `whip.example/allpol/api/*`, so the game calls its own domain and no
-  cross-site setup is needed.
-- If the site stays on GitHub Pages or elsewhere, the Worker gets its own
-  subdomain (for example `api.whip.example`), and the Worker's allowed-origins
-  setting must list the site's address.
+The server accepts browser requests only from `ALLOWED_ORIGINS` (the site) and,
+while `ALLOW_LOCALHOST` is `"true"`, from `localhost` for development. If a custom
+domain is added later, add it to `ALLOWED_ORIGINS` in `wrangler.toml`. A
+standalone Worker on a route such as `whip.example/allpol/api/*` would also need
+that custom domain; it isn't possible on a `pages.dev` address, which is why the
+server is built as Pages Functions.
 
-Tell the developer the final site URL and the Worker URL.
+**The static site serves nothing sensitive.** The game master's prompts and rule
+book are in `functions/`, which Cloudflare compiles into the server and never
+serves as a file; `node_modules/` is not uploaded either. The files that are
+served (pages, docs, `wrangler.toml`, `package.json`, the test files) hold no key
+or prompt. The repository itself is on GitHub, so anyone who can see the
+repository can read the prompts there; the key and `TOKEN_SECRET` exist only in
+Cloudflare and the password manager.
 
 ## 4. Spending limits (owner's decisions, defaults shown)
 
-These are settings in `wrangler.toml`, changeable without code:
+These are `[vars]` in `wrangler.toml`, changeable without code (edit, push to `main`):
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -76,19 +115,23 @@ These are settings in `wrangler.toml`, changeable without code:
 | `PLAYER_LIFETIME_USD` | 300.00 | Placeholder; a full career to 1984 is about $80–130 |
 | `GLOBAL_DAILY_USD` | 100.00 | Hard stop for the whole site; placeholder |
 | `MODEL` | `claude-opus-5-5` | The game master's model |
+| `NEW_PLAYER_DAYS` | 3 | How long the new-player cap applies |
+| `REQUESTS_PER_HOUR` / `REQUESTS_PER_DAY` | 120 / 400 | Per-player request rate limits |
+| `SESSIONS_PER_IP_DAILY` | 5 | New anonymous players per network address per day |
+| `ALLOWED_ORIGINS`, `ALLOW_LOCALHOST` | the site, `true` | Who may call the API from a browser |
 
 When a player hits a cap, the game keeps running in a cheaper offline "desk"
 mode rather than stopping. The Anthropic workspace spend limit (§1.4) is the last
 line of defence above the global cap: set it a little above
-`GLOBAL_DAILY_USD × 30`.
+`GLOBAL_DAILY_USD × 30`. With the current $100/month workspace limit and a
+$100/day global cap, the workspace limit binds first; that is fine during
+development, but raise one or lower the other before launch. Days run on UTC.
 
 ## 5. What to send back to the developer
 
-- Confirmation that the Anthropic workspace, key and spend limit exist (not the key).
-- The Cloudflare account is on Workers Paid, the KV namespace ID, and who will run
-  `wrangler deploy`.
-- The site URL and the Worker URL / route.
-- The chosen limits if they differ from §4.
+- Confirmation that both secrets are set (never the values) and the health check
+  at `/allpol/api/v1/health` reports `"ok": true`.
+- The chosen limits if they differ from §4, and any custom domain.
 
 ## 6. Optional: letting the development session test against the real API
 

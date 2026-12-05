@@ -1,0 +1,16 @@
+{
+  "name": "whip",
+  "private": true,
+  "type": "module",
+  "description": "Whip games site. Static files at the repo root; AllPol's API is Cloudflare Pages Functions in functions/.",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "test:api": "node --test functions-test/ledger.test.mjs functions-test/api.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.17.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}

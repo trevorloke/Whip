@@ -1,0 +1,30 @@
+# Cloudflare Pages configuration for the Whip site (Pages project "whip").
+# Once this file is deployed it is the source of truth for the project's
+# Functions settings: bindings and variables below can no longer be edited in
+# the dashboard. Secrets are NOT set here; see allpol/SETUP.md §2:
+#   wrangler pages secret put ANTHROPIC_API_KEY --project-name whip
+#   wrangler pages secret put TOKEN_SECRET --project-name whip
+name = "whip"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+
+# AllPol's spend ledger, rate limits and in-flight locks (namespace "allpol-limits").
+[[kv_namespaces]]
+binding = "ALLPOL_LIMITS"
+id = "6cce8d8e180a4e0dbd02a0b0bf9c02f3"
+
+# AllPol limits (SETUP.md §4). Changing one is a commit to main; it applies on the next deploy.
+[vars]
+MODEL = "claude-opus-5-5"
+NEW_PLAYER_DAILY_USD = "0.30"
+NEW_PLAYER_DAYS = "3"
+PLAYER_DAILY_USD = "10.00"
+PLAYER_MONTHLY_USD = "100.00"
+PLAYER_LIFETIME_USD = "300.00"
+GLOBAL_DAILY_USD = "100.00"
+ALLOWED_ORIGINS = "https://whip-4wt.pages.dev"
+ALLOW_LOCALHOST = "true"
+SESSIONS_PER_IP_DAILY = "5"
+REQUESTS_PER_HOUR = "120"
+REQUESTS_PER_DAY = "400"
+HEARTBEAT_SECONDS = "15"
