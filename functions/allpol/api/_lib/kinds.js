@@ -10,6 +10,11 @@
 //              model would silently change its calibration.
 // liveText:    forward text deltas to the client (fields shown as they parse).
 // submission:  max characters of player-written text the kind accepts (0 = none).
+// checkData:   optional; extra checks on the client's data for this kind (throws HttpError).
+// prepare:     optional; returns the data as it will be sent (e.g. the judged-length cut).
+// postprocess: optional; code checks on a schema-valid output (DESIGN §13.5), returned
+//              to the client beside the model's output.
+import { checkJudgeData, cutToJudgedLength, judgeInstructions, checkJudgeOutput } from "./judge.js";
 import { JUDGE_SCHEMA, QP_SCHEMA, NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA, BIO_SCHEMA } from "./schemas.js";
 
 export const DOC_KINDS = [
@@ -18,9 +23,11 @@ export const DOC_KINDS = [
 ];
 
 // ============================================================================
-// REAL PROMPTS GO HERE. The per-turn instructions below are placeholders. They
-// are fixed server-side text: nothing the client sends is interpolated into them
-// except values checked against a closed list (doc_kind) or plain integers.
+// The judge's instructions are real (judge.js, with the rubric and anchors in
+// the bible). The other kinds' instructions are still placeholders: REAL PROMPTS
+// GO HERE. All are fixed server-side text: nothing the client sends is
+// interpolated into them except values checked against a closed list (doc_kind)
+// or plain integers.
 // ============================================================================
 export const KINDS = {
   judge: {
@@ -31,12 +38,18 @@ export const KINDS = {
     liveText: false,
     submission: 8000,
     schema: () => JUDGE_SCHEMA,
-    instructions: (d) =>
-      `Judge the player_document as a ${(d.doc_kind || "press_release").replace(/_/g, " ")}. ` +
-      "Return a JudgeResult. Score each dimension 0-4 with an exact quote of at most 25 words as evidence, or \"none\". " +
-      "weakest_point is required (at most 40 words); strongest_point at most 40 words; standout_reason only if a score is 4. " +
-      "At most 2 reactions, each at most 30 words, from NPCs listed in the request data. quotable (at most 25 words) and " +
-      "headline_if_picked_up (at most 12 words) may be null. Use only fact_pack_id values present in the request data.",
+    instructions: (d) => judgeInstructions(d),
+    checkData: (data) => checkJudgeData(data),
+    prepare: (data) => {
+      const docKind = data.doc_kind || "press_release";
+      const cut = cutToJudgedLength(data.submission, docKind);
+      return cut.cut ? { ...data, submission: cut.text, judged_cut: cut.cap } : data;
+    },
+    postprocess: (output, data, seen) => {
+      const npcs = data.request && Array.isArray(data.request.npcs) ? data.request.npcs : [];
+      const npcIds = npcs.map((n) => (n && typeof n === "object" ? n.id : n)).filter((x) => typeof x === "string");
+      return checkJudgeOutput(output, { docKind: data.doc_kind || "press_release", lang: data.lang === "fr" ? "fr" : "en", seen, npcIds });
+    },
   },
   qp_exchange: {
     effort: "medium",

@@ -142,12 +142,14 @@ export function parseGmBody(kind, body) {
   } else if (data.submission !== undefined) {
     throw new HttpError(400, "unknown_field", "This request does not take a submission.");
   }
-  const out = { ...data };
+  if (k.checkData) k.checkData(data);
+  let out = { ...data };
   for (const key of ["campaign_record", "recent", "request"]) {
     if (data[key] === undefined) continue;
     const limit = kind === "narrate" && key !== "campaign_record" ? NARRATE_STRING_LIMIT : STRING_LIMITS[key];
     out[key] = boundData(key, data[key], limit);
   }
+  if (k.prepare) out = k.prepare(out);
   return out;
 }
 

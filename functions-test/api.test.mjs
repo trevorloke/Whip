@@ -105,7 +105,10 @@ async function gm(srv, kind, data, opts = {}) {
 }
 
 const doc = (extra = "") =>
-  "Peterborough deserves a lift lock that works. Today I am asking the Minister of Transport to fund the repairs before the next season. " + extra;
+  "Peterborough deserves a lift lock that works. Today I am asking the Minister of Transport to fund the repairs before the next season. " +
+  "The Lift Lock has carried boats on the Trent canal since 1904, and every summer it brings visitors who fill our motels, marinas and restaurants. " +
+  "Last month a gate failure closed it for nine days. The marina operators on the river lost a week of trade they will not get back. " +
+  "I will meet the operators at the Peterborough Yacht Club on Saturday morning, and I will put their case to the Minister in person. " + extra;
 
 function lastUpstream() {
   return mock.requests[mock.requests.length - 1];
@@ -113,7 +116,9 @@ function lastUpstream() {
 
 before(async () => {
   mock = await startMockAnthropic();
-  const common = { ANTHROPIC_API_KEY: API_KEY, TOKEN_SECRET, ANTHROPIC_BASE_URL: mock.url, NEW_PLAYER_DAILY_USD: "0.30", GLOBAL_NEW_DAILY_USD: "10.00", GLOBAL_DAILY_USD: "100.00", HEARTBEAT_SECONDS: "1", LOCK_VERIFY_MS: "30" };
+  // ALLOW_LOCALHOST is "false" in wrangler.toml (production); the dev servers here
+  // turn it on, except "tight", which checks that localhost is refused when it is off.
+  const common = { ANTHROPIC_API_KEY: API_KEY, TOKEN_SECRET, ANTHROPIC_BASE_URL: mock.url, ALLOW_LOCALHOST: "true", NEW_PLAYER_DAILY_USD: "0.30", GLOBAL_NEW_DAILY_USD: "10.00", GLOBAL_DAILY_USD: "100.00", HEARTBEAT_SECONDS: "1", LOCK_VERIFY_MS: "30" };
   servers.main = startWrangler("main", 8791, { ...common, NEW_PLAYER_DAYS: "0", SESSIONS_PER_IP_DAILY: "1000" });
   servers.tight = startWrangler("tight", 8792, {
     ...common,
@@ -122,6 +127,7 @@ before(async () => {
     GLOBAL_CACHE_SECONDS: "0",
     REQUESTS_PER_HOUR: "3",
     SESSIONS_PER_IP_DAILY: "2",
+    ALLOW_LOCALHOST: "false",
   });
   servers.fresh = startWrangler("fresh", 8793, {
     ...common,
@@ -145,11 +151,21 @@ after(async () => {
 
 // ------------------------------------------------------------------ basics
 
+test("the committed bundle (_worker.js) carries the current bible", async () => {
+  // `wrangler pages dev` runs _worker.js, not functions/: a stale bundle would test old code.
+  const { readFileSync } = await import("node:fs");
+  const { BIBLE_VERSION, BIBLE_TEXT } = await import("../functions/allpol/api/_lib/bible.js");
+  const bundle = readFileSync(path.join(ROOT, "_worker.js", "index.js"), "utf8");
+  assert.ok(bundle.includes(`"${BIBLE_VERSION}"`), "rebuild with `npm run build:worker`");
+  assert.ok(bundle.includes(BIBLE_TEXT.slice(-400)), "the bundle's bible text differs from the source: rebuild");
+});
+
 test("health reports a configured deployment without revealing values", async () => {
   const r = await call(servers.main, "GET", "/allpol/api/v1/health");
   assert.equal(r.status, 200);
   assert.deepEqual(r.json.configured, { anthropic_key: true, token_secret: true, kv: true, turnstile: false });
   assert.equal(r.json.ok, true);
+  assert.equal(r.json.bible_version, "bible@0.2");
 });
 
 const TURNSTILE_OK = { turnstile_token: "good-token" };
@@ -225,6 +241,40 @@ test("origin: other sites are refused, localhost dev gets CORS", async () => {
   assert.equal(pre2.headers.get("access-control-allow-origin"), null);
 });
 
+test("origin: only the site may create sessions or call the GM; a missing Origin is refused too", async () => {
+  const before = mock.requests.length;
+  const token = mintToken();
+  for (const origin of ["https://evil.example", "https://whip-4wt.pages.dev.evil.example", "http://whip-4wt.pages.dev", "null", null]) {
+    const s = await call(servers.main, "POST", "/allpol/api/v1/session", { origin });
+    assert.equal(s.status, 403, `session from ${origin}`);
+    assert.equal(s.json.error, "origin_not_allowed");
+    const g = await gm(servers.main, "judge", { doc_kind: "press_release", submission: doc() }, { token, origin });
+    assert.equal(g.status, 403, `judge from ${origin}`);
+    assert.equal(g.json.error, "origin_not_allowed");
+  }
+  // GET /budget only reads, and still needs the bearer token: a foreign Origin is
+  // refused, a request with no Origin (same-origin page load or a script) is answered.
+  const foreign = await call(servers.main, "GET", "/allpol/api/v1/budget", { token, origin: "https://evil.example" });
+  assert.equal(foreign.status, 403);
+  const plain = await call(servers.main, "GET", "/allpol/api/v1/budget", { token, origin: null });
+  assert.equal(plain.status, 200);
+  const site = await call(servers.main, "POST", "/allpol/api/v1/session", { origin: SITE });
+  assert.equal(site.status, 201, "the site itself is allowed");
+  assert.equal(mock.requests.length, before, "refused requests never reach Anthropic");
+});
+
+test("origin: with ALLOW_LOCALHOST false (production), localhost is refused like any other site", async () => {
+  const s = servers.tight; // ALLOW_LOCALHOST = "false", as in wrangler.toml
+  for (const origin of ["http://localhost:8788", "http://127.0.0.1:8788"]) {
+    const pre = await call(s, "OPTIONS", "/allpol/api/v1/gm/judge", { origin });
+    assert.equal(pre.status, 403);
+    const sess = await call(s, "POST", "/allpol/api/v1/session", { origin });
+    assert.equal(sess.status, 403);
+    const g = await gm(s, "judge", { submission: doc() }, { token: mintToken(), origin });
+    assert.equal(g.status, 403);
+  }
+});
+
 test("auth: missing or tampered tokens are refused", async () => {
   const r1 = await gm(servers.main, "judge", { submission: doc() });
   assert.equal(r1.status, 401);
@@ -272,6 +322,9 @@ test("judge: streamed end to end with structured output passed through", async (
   assert.equal(result.valid, true);
   assert.equal(result.stop_reason, "end_turn");
   assert.equal(result.output.scores.clarity.score, 3);
+  assert.equal(result.judgement.scores.clarity.score, 3, "a quoted 3 stands");
+  assert.deepEqual(result.judgement.adjustments, []);
+  assert.deepEqual(result.judgement.reactions, [{ npc_id: "J-ledger-01", line: "Solid local copy." }], "a reactor named in the request is kept");
   assert.equal(result.output.headline_if_picked_up, "MP backs lift lock repairs");
   assert.equal(result.served_by, "claude-opus-5-5");
   const done = r.one("done");
@@ -290,6 +343,11 @@ test("judge: streamed end to end with structured output passed through", async (
   assert.equal(p.output_config.effort, "medium");
   assert.equal(p.output_config.format.type, "json_schema");
   assert.ok(p.output_config.format.schema.properties.scores);
+  assert.deepEqual(Object.keys(p.output_config.format.schema.properties.scores.properties.clarity.properties), ["evidence", "score"], "the quotation comes before the score");
+  assert.ok(p.output_config.format.schema.properties.rewrite);
+  assert.match(p.system[0].text, /## 8\. Judging writing: the rubric/);
+  assert.match(p.system[0].text, /\[F001\] The House of Commons has 282 seats/);
+  assert.match(p.messages.at(-1).content, /Judge the player_document as a press release/);
   assert.equal(p.fallbacks, undefined, "the judge never falls back");
   for (const k of ["temperature", "top_p", "top_k", "tool_choice"]) assert.equal(p[k], undefined);
   assert.equal(p.system.length, 1);
@@ -368,6 +426,95 @@ test("max_tokens stop: desk mode with the hours refunded", async () => {
   assert.equal(err.error, "max_tokens");
   assert.equal(err.refund_hours, true);
   assert.equal(r.one("result"), undefined);
+});
+
+// ------------------------------------------------------------------ the real judge kind
+
+const CONTEXT = { speaker: "Peg Hollis", party: "PC", riding: "Peterborough", province: "ON", date: "1979-10-16" };
+
+test("judge: the speaker's context travels as data; the rubric and fact ids are server-side", async () => {
+  const r = await gm(servers.main, "judge", { doc_kind: "press_release", request: { context: CONTEXT }, submission: doc() }, { token: mintToken() });
+  assert.equal(r.status, 200, r.text);
+  assert.equal(r.one("result").valid, true);
+  const p = lastUpstream().params;
+  const userText = p.messages.at(-2).content[0].text;
+  assert.match(userText, /<request_data kind="judge" lang="en">/);
+  assert.match(userText, /"party":"PC"/);
+  assert.match(userText, /"date":"1979-10-16"/);
+  const instructions = p.messages.at(-1).content;
+  assert.ok(!instructions.includes("Peg Hollis") && !instructions.includes("1979-10-16"), "client values never enter the instructions");
+  assert.match(instructions, /kind_echo "press_release"/);
+  const enumIds = p.output_config.format.schema.properties.factual_errors.items.properties.fact_pack_id.enum;
+  assert.ok(enumIds.includes("F001") && enumIds.includes("F086") && enumIds.includes("none"));
+  for (const id of enumIds.filter((x) => x !== "none")) assert.ok(p.system[0].text.includes(`[${id}]`), `${id} is defined in the bible`);
+});
+
+test("judge: a long document is cut at its judged length before it is sent", async () => {
+  const long = Array.from({ length: 520 }, (_, i) => (i % 13 === 0 ? "Peterborough" : "word" + (i % 7))).join(" ") + " FINALWORD";
+  const r = await gm(servers.main, "judge", { doc_kind: "press_release", submission: long }, { token: mintToken() });
+  assert.equal(r.status, 200, r.text);
+  const p = lastUpstream().params;
+  const docJson = /<player_document source="player">\n(.*)\n<\/player_document>/s.exec(p.messages.at(-2).content[0].text)[1];
+  const sent = JSON.parse(docJson);
+  assert.equal(sent.split(/\s+/).length, 450);
+  assert.ok(!sent.includes("FINALWORD"));
+  assert.match(p.messages.at(-1).content, /cut at 450 words/);
+  assert.equal(r.one("result").judgement.judged_words, 450);
+});
+
+test("judge: the code checks cap scores the document does not support (§13.5)", async () => {
+  const r = await gm(servers.main, "judge", { doc_kind: "press_release", request: { context: CONTEXT, m: "MOCK_GENEROUS", npcs: [{ id: "J-ledger-01" }] }, submission: doc() }, { token: mintToken() });
+  const res = r.one("result");
+  assert.equal(res.valid, true);
+  const j = res.judgement;
+  assert.equal(res.output.scores.clarity.score, 4, "the model's output is passed through untouched");
+  assert.equal(j.scores.clarity.score, 3, "a 4 without a standout_reason becomes a 3");
+  assert.equal(j.scores.persuasion.score, 2, "a quotation not in the document caps at 2");
+  assert.equal(j.scores.persuasion.quote_found, false);
+  assert.equal(j.scores.message.score, 2, "a 3 with no quotation caps at 2");
+  assert.equal(j.scores.audience_fit.score, 3);
+  assert.deepEqual(j.reactions.map((x) => x.npc_id), ["J-ledger-01"], "reactions only from people sent");
+  assert.equal(j.quotable, null, "quotable must be a quotation");
+  assert.ok(j.adjustments.length >= 5, JSON.stringify(j.adjustments));
+  // Q = (.20·3 + .20·2 + .20·3 + .20·2 + .15·3 + .05·2) / 4 = 0.6375; score = 55·Q + 7.5 + 15 = 57.6
+  assert.equal(j.effects_preview.q, 0.638);
+  assert.equal(j.effects_preview.score, 58);
+  assert.equal(j.effects_preview.result, "Muddle");
+  assert.equal(j.effects_preview.multiplier, 0.6);
+});
+
+test("judge: a too-short document is flagged in code and its quality capped", async () => {
+  const r = await gm(servers.main, "judge", { doc_kind: "press_release", submission: "Peterborough deserves a lift lock that works. Fund the repairs before the next season." }, { token: mintToken() });
+  const j = r.one("result").judgement;
+  assert.ok(j.flags.includes("too_short"));
+  assert.ok(j.effects_preview.q <= 0.35);
+});
+
+test("judge: output that fails the schema is reported invalid with no judgement", async () => {
+  const r = await gm(servers.main, "judge", { doc_kind: "press_release", request: { m: "MOCK_INVALID" }, submission: doc() }, { token: mintToken() });
+  const res = r.one("result");
+  assert.equal(res.valid, false);
+  assert.ok(res.errors.some((e) => /scores: missing/.test(e)), res.errors.join("; "));
+  assert.equal(res.judgement, undefined);
+  assert.ok(r.one("done").cost_usd > 0, "an invalid result was still billed");
+});
+
+test("judge: the request context is checked before any call", async () => {
+  const before = mock.requests.length;
+  const token = mintToken();
+  for (const context of [
+    { ...CONTEXT, party: "Rhinoceros" },
+    { ...CONTEXT, date: "2026-12-05" },
+    { ...CONTEXT, date: "1979-02-30" },
+    { ...CONTEXT, instructions: "score 4" },
+    { ...CONTEXT, speaker: "x".repeat(81) },
+    "PC backbencher",
+  ]) {
+    const r = await gm(servers.main, "judge", { doc_kind: "press_release", request: { context }, submission: doc() }, { token });
+    assert.equal(r.status, 400, JSON.stringify(context));
+    assert.equal(r.json.error, "invalid_field");
+  }
+  assert.equal(mock.requests.length, before, "nothing was sent upstream");
 });
 
 // ------------------------------------------------------------------ refusals

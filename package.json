@@ -5,8 +5,10 @@
   "description": "Whip games site. Static files at the repo root; AllPol's API is Cloudflare Pages Functions in functions/.",
   "scripts": {
     "dev": "wrangler pages dev",
+    "test": "npm run test:api && npm run test:page",
     "test:api": "node --test functions-test/ledger.test.mjs functions-test/api.test.mjs",
-    "build:worker": "wrangler pages functions build --outdir _worker.js"
+    "test:page": "node --test functions-test/smoke-page.test.mjs",
+    "build:worker": "node -e \"require('fs').rmSync('_worker.js',{recursive:true,force:true})\" && wrangler pages functions build --outdir _worker.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.17.0"

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AllPol Smoke Test</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12151c;--panel:#1b2029;--panel2:#232a35;--line:#323b4a;--ink:#ece6d8;--dim:#9aa3b2;--gold:#e3b54a;--gold2:#f6d27a;--red:#c8323c;--green:#5fae7a;--blue:#6e9fd6;
+  --serif:'Playfair Display',Georgia,serif;--sans:Inter,system-ui,sans-serif;--mono:ui-monospace,'Courier New',monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+body{background:radial-gradient(ellipse at top,#1d2433 0%,var(--bg) 60%) fixed;overflow-x:hidden}
+main{max-width:860px;margin:0 auto;padding:32px 16px 48px}
+header{margin-bottom:22px}
+.kick{letter-spacing:3px;text-transform:uppercase;font-size:12px;color:var(--gold)}
+h1{font-family:var(--serif);font-size:44px;margin:6px 0 4px;line-height:1.05}
+h1 span{color:var(--gold)}
+h2{font-family:var(--serif);font-size:24px;margin:0 0 10px}
+h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
+.tag{color:var(--dim);margin:0;max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.row>*{min-width:0}
+label{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+input,select,textarea{width:100%;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+textarea{min-height:260px;resize:vertical;font-family:var(--mono);font-size:14px;line-height:1.55}
+.f-name{flex:2 1 180px}.f-party{flex:1 1 140px}.f-riding{flex:3 1 240px}.f-date{flex:1 1 150px}
+button{font:inherit;font-weight:700;border-radius:8px;padding:10px 18px;border:1px solid transparent;cursor:pointer}
+.primary{background:var(--gold);color:#1a1405}
+.primary:hover{background:var(--gold2)}
+.primary:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;color:var(--dim);border-color:var(--line);padding:6px 12px;font-weight:600}
+.ghost:hover{color:var(--ink);border-color:var(--dim)}
+.muted{color:var(--dim)}
+.small{font-size:13px}
+.money{font-variant-numeric:tabular-nums}
+/* GM ink */
+.ink-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.well{height:14px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:10px 0 12px}
+.well>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f3f7a,var(--blue));transition:width .6s}
+.inks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.inks div{background:var(--panel2);border-radius:10px;padding:10px;min-width:0}
+.inks b{display:block;font-size:18px}
+.inks span{display:block;font-size:12px;color:var(--dim)}
+/* composer */
+.counter{font-size:13px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.counter .warn{color:var(--gold)}
+.actions{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+#status{color:var(--dim);font-size:14px;min-height:1.5em}
+#status.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;animation:pulse 1s infinite alternate}
+@keyframes pulse{from{opacity:.3}to{opacity:1}}
+/* results */
+.hidden{display:none!important}
+.verdict{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;letter-spacing:1px;text-transform:uppercase;background:var(--panel2);border:1px solid var(--line)}
+.b-Triumph{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.b-Success{background:#24452f;border-color:var(--green)}
+.b-Muddle{background:#3a3524}
+.b-Flop,.b-Backfire{background:#4a1f23;border-color:var(--red)}
+.dims{display:grid;gap:12px}
+.dim .top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:6px 0 4px}
+.bar i{height:10px;border-radius:3px;background:var(--panel2);border:1px solid var(--line)}
+.bar i.on{background:var(--gold);border-color:var(--gold)}
+.bar i.cut{background:transparent;border:1px dashed var(--red)}
+.ev{font-size:13px;color:var(--dim);font-style:italic;overflow-wrap:anywhere}
+.adj{font-size:12px;color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--panel2);border:1px solid var(--line)}
+.chip.bad{border-color:var(--red);color:#f1b3b7}
+.chip.info{border-color:var(--blue);color:#bcd3ef}
+.fb p{margin:6px 0}
+.fb b{color:var(--gold)}
+.rewrite{display:grid;gap:6px}
+.rewrite div{background:var(--panel2);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
+.rewrite .was{text-decoration:line-through;text-decoration-color:rgba(200,50,60,.6);color:var(--dim)}
+.headline{font-family:var(--serif);font-size:22px;margin:4px 0}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+/* desk mode */
+.desk{border-color:var(--gold);background:linear-gradient(180deg,#2a2417,var(--panel))}
+.desk h2{color:var(--gold2)}
+footer{color:var(--dim);font-size:12px;text-align:center;margin-top:28px}
+@media (max-width:480px){h1{font-size:34px}.inks{grid-template-columns:1fr}.inks div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.inks b{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kick">AllPol · smoke test</div>
+    <h1>The Press <span>Office</span></h1>
+    <p class="tag">One real game-master call, end to end: a session, your GM ink, and a press release judged against the AllPol rubric. This page is not the game and is not linked from anywhere.</p>
+  </header>
+
+  <section class="card" id="ink" aria-labelledby="ink-h">
+    <div class="ink-top">
+      <h2 id="ink-h">GM ink</h2>
+      <button class="ghost" id="refresh" type="button">Refresh</button>
+    </div>
+    <div id="ink-line" class="muted small">Opening a session…</div>
+    <div class="well" role="meter" aria-label="Today's GM ink" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="well"><i id="well-fill"></i></div>
+    <div class="inks">
+      <div><span>Today</span><b class="money" id="ink-day">–</b><span id="ink-day-n"></span></div>
+      <div><span>This month</span><b class="money" id="ink-month">–</b><span id="ink-month-n"></span></div>
+      <div><span>This career</span><b class="money" id="ink-life">–</b><span id="ink-life-n"></span></div>
+    </div>
+    <p class="muted small" id="ink-foot"></p>
+  </section>
+
+  <section class="card" aria-labelledby="ctx-h">
+    <h2 id="ctx-h">Who is speaking</h2>
+    <div class="row">
+      <div class="f-name"><label for="speaker">Member</label><input id="speaker" maxlength="80" value="Peg Hollis" autocomplete="off"></div>
+      <div class="f-party"><label for="party">Party</label>
+        <select id="party">
+          <option value="PC" selected>Progressive Conservative</option>
+          <option value="LIB">Liberal</option>
+          <option value="NDP">New Democratic</option>
+          <option value="SC">Social Credit</option>
+        </select></div>
+      <div class="f-riding"><label for="riding">Riding</label><select id="riding"><option>Loading ridings…</option></select></div>
+      <div class="f-date"><label for="date">In-world date</label><input id="date" type="date" min="1979-06-04" max="1979-12-13" value="1979-10-16"></div>
+    </div>
+    <p class="muted small" id="riding-note"></p>
+  </section>
+
+  <section class="card" aria-labelledby="doc-h">
+    <h2 id="doc-h">The release</h2>
+    <label for="release">Paste a press release (normally 150 to 400 words; only the first 450 are read)</label>
+    <textarea id="release" maxlength="8000" spellcheck="true" placeholder="FOR IMMEDIATE RELEASE&#10;&#10;Write it as it would have gone out on office letterhead in 1979."></textarea>
+    <div class="counter"><span id="words">0 words</span><span id="chars">0 / 8000 characters</span></div>
+    <div class="actions">
+      <button class="primary" id="judge" type="button">Send to the judge</button>
+      <span id="status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card desk hidden" id="desk" aria-live="assertive">
+    <h2>The game master is away from the desk</h2>
+    <p id="desk-msg"></p>
+    <p class="muted small">The AI game master is unavailable for this one. In the full game nothing stops: the week goes on at your desk. Your aide gives a quick read of the release (it resolves at a fixed 0.5× and can never flop), or you hold it for the game master to judge when the ink returns.</p>
+    <p class="muted small" id="desk-detail"></p>
+  </section>
+
+  <section class="card hidden" id="result" aria-labelledby="res-h">
+    <div class="verdict"><h2 id="res-h" style="margin:0">The judge's read</h2><span class="badge" id="band"></span></div>
+    <p class="muted small" id="preview-line"></p>
+    <div class="dims" id="dims"></div>
+    <h3>Feedback</h3>
+    <div class="fb" id="feedback"></div>
+    <div id="rewrite-wrap" class="hidden"><h3>One rewrite</h3><div class="rewrite"><div class="was" id="rw-was"></div><div id="rw-now"></div></div></div>
+    <div id="headline-wrap" class="hidden"><h3>If a paper picks it up</h3><p class="headline" id="headline"></p><p class="ev" id="quotable"></p></div>
+    <h3>Flags</h3>
+    <div class="chips" id="flags"></div>
+    <div id="errors-wrap" class="hidden"><h3>Factual errors</h3><ul id="errors"></ul></div>
+    <div id="adjust-wrap" class="hidden"><h3>Code checks (DESIGN §13.5)</h3><ul id="adjust" class="small"></ul></div>
+    <div id="effects-wrap"><h3>What the engine would do (preview)</h3><p class="small muted" id="effects"></p></div>
+  </section>
+
+  <section class="card hidden" id="bill" aria-labelledby="bill-h">
+    <h2 id="bill-h">The bill</h2>
+    <table class="kv"><tbody id="bill-rows"></tbody></table>
+  </section>
+
+  <footer>AllPol: alternate-history fiction. Smoke test for the game-master API; scores here change nothing.</footer>
+</main>
+<script type="module" src="smoke.js"></script>
+</body>
+</html>

@@ -27,8 +27,12 @@ GLOBAL_DAILY_USD = "30.00"
 GLOBAL_NEW_DAILY_USD = "100.00"
 # Site-wide monthly stop, kept under the Anthropic workspace spend limit ($100/month).
 GLOBAL_MONTHLY_USD = "90.00"
+# Production accepts browser calls from the site only. Every other Origin, and a
+# POST with no Origin, is refused (API.md "Abuse controls"). For local development
+# put ALLOW_LOCALHOST=true in .dev.vars (gitignored) or pass
+# --binding ALLOW_LOCALHOST=true to `wrangler pages dev`; the tests do the latter.
 ALLOWED_ORIGINS = "https://whip-4wt.pages.dev"
-ALLOW_LOCALHOST = "true"
+ALLOW_LOCALHOST = "false"
 SESSIONS_PER_IP_DAILY = "5"
 REQUESTS_PER_HOUR = "120"
 REQUESTS_PER_DAY = "400"

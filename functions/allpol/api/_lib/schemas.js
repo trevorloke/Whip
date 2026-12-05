@@ -5,8 +5,12 @@
 // shared engine/validate.js still to be written). Fields shown live to the player
 // (reply, minister_reply) come first so the client can parse them incrementally.
 //
-// PLACEHOLDER NOTE: these follow the design document. The game's real schemas
-// should be generated from the same source as allpol/engine/validate.js once it exists.
+// The judge schema is real (bible@0.2): evidence comes before score in each
+// dimension so the model quotes before it grades (§13.5), `rewrite` gives one
+// concrete improvement, and fact_pack_id is limited to the bible's fact ids.
+// The other kinds still follow the design document as drafted. The game's real
+// schemas should come from the same source as allpol/engine/validate.js (M0).
+import { FACT_IDS } from "./bible.js";
 
 const str = { type: "string" };
 const nullable = (s) => ({ anyOf: [s, { type: "null" }] });
@@ -18,7 +22,7 @@ const obj = (properties) => ({
   additionalProperties: false,
 });
 const score = { type: "integer", enum: [0, 1, 2, 3, 4] };
-const dim = obj({ score, evidence: str });
+const dim = obj({ evidence: str, score });
 
 export const JUDGE_FLAGS = [
   "off_party_line", "attacks_own_leader", "factual_error", "anachronism", "unparliamentary",
@@ -40,10 +44,11 @@ const judgeProps = {
   risk: score,
   french_quality: nullable(score),
   flags: arr({ type: "string", enum: JUDGE_FLAGS }),
-  factual_errors: arr(obj({ claim: str, fact_pack_id: str })),
+  factual_errors: arr(obj({ claim: str, fact_pack_id: { type: "string", enum: [...FACT_IDS, "none"] } })),
   weakest_point: str,
   strongest_point: str,
   standout_reason: nullable(str),
+  rewrite: obj({ original: str, revised: str }),
   topics: arr(str),
   reactions: arr(obj({ npc_id: str, line: str })),
   quotable: nullable(str),

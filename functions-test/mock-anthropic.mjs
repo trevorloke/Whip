@@ -9,6 +9,9 @@
 //   MOCK_SLOW_<ms>   wait <ms> before finishing the stream
 //   MOCK_MAXTOKENS   stop_reason "max_tokens"
 //   MOCK_BADJSON     text that is not valid JSON
+//   MOCK_INVALID     valid JSON that fails the schema (a judge result without scores)
+//   MOCK_GENEROUS    a judge result that over-scores: 4s without a standout_reason,
+//                    a quotation that is not in the document, an unknown reactor
 //   MOCK_401_ECHO    a 401 whose error message echoes the credentials it received
 // It also stands in for Turnstile's siteverify (POST /turnstile/v0/siteverify):
 // the token "good-token" passes, anything else fails.
@@ -21,7 +24,7 @@ const FIXTURES = {
     scores: {
       clarity: { score: 3, evidence: "Peterborough deserves a lift lock that works" },
       message: { score: 2, evidence: "none" },
-      relevance: { score: 3, evidence: "the lift lock" },
+      relevance: { score: 3, evidence: "fund the repairs before the next season" },
       persuasion: { score: 2, evidence: "none" },
       audience_fit: { score: 3, evidence: "Peterborough" },
       authenticity: { score: 2, evidence: "none" },
@@ -33,6 +36,7 @@ const FIXTURES = {
     weakest_point: "No concrete ask of the minister.",
     strongest_point: "A clear local hook.",
     standout_reason: null,
+    rewrite: { original: "Peterborough deserves a lift lock that works.", revised: "The Lift Lock has carried boats since 1904; Peterborough needs it working by the spring." },
     topics: ["infrastructure", "riding:ON-047"],
     reactions: [{ npc_id: "J-ledger-01", line: "Solid local copy." }],
     quotable: null,
@@ -118,6 +122,20 @@ export function startMockAnthropic() {
     const fixture = fixtureFor(params);
     let text = fixture ? JSON.stringify(fixture) : "On election night the returns came in from [[RIDING:ON-047]] first.";
     if (badJson) text = '{"reply": "unterminated';
+    if (raw.includes("MOCK_INVALID") && fixture) text = JSON.stringify({ ...fixture, scores: undefined, extra_field: true });
+    if (raw.includes("MOCK_GENEROUS") && fixture && fixture.scores) {
+      text = JSON.stringify({
+        ...fixture,
+        scores: {
+          ...fixture.scores,
+          clarity: { score: 4, evidence: "Peterborough deserves a lift lock that works" },
+          persuasion: { score: 4, evidence: "a sentence the player never wrote" },
+          message: { score: 3, evidence: "none" },
+        },
+        reactions: [{ npc_id: "J-ledger-01", line: "Solid local copy." }, { npc_id: "npc_not_sent", line: "Who asked me?" }],
+        quotable: "words that are not in the release",
+      });
+    }
     const outputTokens = costMatch ? Number(costMatch[1]) : 800;
     const baseUsage = {
       input_tokens: 1200,

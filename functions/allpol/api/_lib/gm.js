@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { readConfig, configStatus, microsToUsd } from "./config.js";
 import { errorJson, readJson, json } from "./http.js";
 import { authenticate } from "./auth.js";
-import { parseGmBody, buildRequest, setMaxTokens, kindOf } from "./request.js";
+import { parseGmBody, buildRequest, setMaxTokens, kindOf, sanitizePlayerText } from "./request.js";
 import { validate } from "./schemas.js";
 import { estimateTokens, reservationMicros, maxTokensWithin, messageCostMicros, usageSummary } from "./pricing.js";
 import { acquireLock, releaseLock, playerState, globalSpent, reserve, settle, startOfNextDayIso } from "./ledger.js";
@@ -123,7 +123,7 @@ export async function handleGm(context) {
     const handle = await reserve(kv, { pid, rid, now, micros: reserved, kind, tier: evald.tier });
 
     const { readable, writable } = new TransformStream();
-    const job = runStream({ env, cfg, kv, kind, k, built, handle, pid, rid, now, reserved, remainingBefore: evald.remaining, maxTokens });
+    const job = runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, reserved, remainingBefore: evald.remaining, maxTokens });
     handed = true;
     const done = job(writable);
     if (typeof context.waitUntil === "function") context.waitUntil(done);
@@ -133,7 +133,7 @@ export async function handleGm(context) {
   }
 }
 
-function runStream({ env, cfg, kv, kind, k, built, handle, pid, rid, now, reserved, remainingBefore, maxTokens }) {
+function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, reserved, remainingBefore, maxTokens }) {
   return async (writable) => {
     const writer = writable.getWriter();
     const enc = new TextEncoder();
@@ -223,9 +223,24 @@ function runStream({ env, cfg, kv, kind, k, built, handle, pid, rid, now, reserv
           }
         }
         outcome = valid ? "ok" : "invalid_output";
+        // Code checks on a schema-valid output (DESIGN §13.5): what the game would use.
+        let checked;
+        if (valid && k.postprocess) {
+          try {
+            checked = k.postprocess(output, data, typeof data.submission === "string" ? sanitizePlayerText(data.submission) : "");
+          } catch {
+            valid = false;
+            outcome = "invalid_output";
+            errors = ["$: failed the code checks"];
+          }
+        }
         if (kind === "judge" && valid) {
           logExtra.scores = Object.fromEntries(Object.entries(output.scores).map(([d, v]) => [d, v.score]));
           logExtra.flags = output.flags.length;
+          if (checked) {
+            logExtra.q = checked.effects_preview.q;
+            logExtra.adjusted = checked.adjustments.length;
+          }
         }
         await send("result", {
           request_id: rid,
@@ -234,6 +249,7 @@ function runStream({ env, cfg, kv, kind, k, built, handle, pid, rid, now, reserv
           valid,
           errors: valid ? undefined : errors.slice(0, 10),
           output,
+          ...(checked ? { judgement: checked } : {}),
           served_by: servedBy,
           fallback_used: fallbackUsed,
           usage: usageSummary(final),

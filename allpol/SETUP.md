@@ -92,7 +92,9 @@ only into the Anthropic Console, Cloudflare's secret store, or a password manage
    the API is shipped **pre-bundled**: `_worker.js/index.js` at the repo root is
    the compiled server (with `@anthropic-ai/sdk` inside it), and Pages runs it
    directly ("advanced mode"). The source stays in `functions/`; after changing
-   it, rebuild and commit the bundle: `npm ci && npm run build:worker`. While
+   it, rebuild and commit the bundle: `npm ci && npm run build:worker` (the script
+   deletes the old `_worker.js/` first: while it exists, `wrangler pages functions
+   build` silently re-bundles it instead of `functions/`). While
    `_worker.js/` exists Pages ignores `functions/`, so a stale bundle means the
    old server keeps running. (Alternative: set the build command to `npm ci`,
    delete `_worker.js/`, and Pages will bundle `functions/` itself.)
@@ -110,8 +112,10 @@ under `/allpol/api/`, so the game calls its own origin and needs no cross-site
 setup. Pages routes only `/allpol/api/*` to the Functions; everything else is
 served as static files.
 
-The server accepts browser requests only from `ALLOWED_ORIGINS` (the site) and,
-while `ALLOW_LOCALHOST` is `"true"`, from `localhost` for development. If a custom
+The server accepts browser requests only from `ALLOWED_ORIGINS` (the site).
+`ALLOW_LOCALHOST` is `"false"` in `wrangler.toml`, so production refuses
+`localhost` too; for local development put `ALLOW_LOCALHOST=true` in `.dev.vars`
+(gitignored) or pass `--binding ALLOW_LOCALHOST=true` to `wrangler pages dev`. If a custom
 domain is added later, add it to `ALLOWED_ORIGINS` in `wrangler.toml`. A
 standalone Worker on a route such as `whip.example/allpol/api/*` would also need
 that custom domain; it isn't possible on a `pages.dev` address, which is why the
@@ -142,7 +146,7 @@ These are `[vars]` in `wrangler.toml`, changeable without code (edit, push to `m
 | `NEW_PLAYER_DAYS` | 3 | A player is "new" until their first session is this many days old **and** they have played on this many different days |
 | `REQUESTS_PER_HOUR` / `REQUESTS_PER_DAY` | 120 / 400 | Per-player request rate limits |
 | `SESSIONS_PER_IP_DAILY` | 5 | New anonymous players per network per day (an IPv4 address, or an IPv6 /64) |
-| `ALLOWED_ORIGINS`, `ALLOW_LOCALHOST` | the site, `true` | Who may call the API from a browser |
+| `ALLOWED_ORIGINS`, `ALLOW_LOCALHOST` | the site, `false` | Who may call the API from a browser (localhost only in local development) |
 
 When a player hits a cap, the game keeps running in a cheaper offline "desk"
 mode rather than stopping. The Anthropic workspace spend limit (§1.4) is the last

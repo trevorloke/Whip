@@ -16,7 +16,7 @@ const DEFAULTS = {
   GLOBAL_NEW_DAILY_USD: "10.00",
   GLOBAL_MONTHLY_USD: "90.00",
   ALLOWED_ORIGINS: "https://whip-4wt.pages.dev",
-  ALLOW_LOCALHOST: "true",
+  ALLOW_LOCALHOST: "false", // production refuses localhost; local dev and tests pass ALLOW_LOCALHOST=true
   SESSIONS_PER_IP_DAILY: "5",
   REQUESTS_PER_HOUR: "120",
   REQUESTS_PER_DAY: "400",

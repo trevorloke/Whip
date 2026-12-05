@@ -2551,6 +2551,8 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 }
 ```
 
+As built (bible@0.2, the smoke-test slice): each dimension is `{evidence, score}`, quotation first, so the judge quotes before it grades; `rewrite: {original, revised}` adds one concrete improvement (original ≤40 words, quoted exactly; revised ≤60 words); `fact_pack_id` is limited to the bible's fact ids or `"none"`. The §13.5 checks run in the Worker (`_lib/judge.js`) until `engine/validate.js` exists.
+
 **Rubric weights by kind** are set in code, so they can be tuned without changing prompts:
 
 | Dimension | Press release | Speech | QP | Convention speech | News story | Cabinet memo |
