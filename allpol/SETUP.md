@@ -87,18 +87,17 @@ only into the Anthropic Console, Cloudflare's secret store, or a password manage
    dashboard/Wrangler.
 6. In the Pages project's settings (**Settings → Build**), check that **Build
    system version** is 2 or later (needed to read `wrangler.toml`); version 3 is
-   preferred. The build command stays empty and the output directory `/`. The
-   repository's `.nvmrc` asks for Node.js 22 (build system v2 otherwise uses Node
-   18). Cloudflare installs the dependencies from the root `package.json` and
-   `package-lock.json` (for `@anthropic-ai/sdk`) and bundles `functions/` itself.
-   That the install also runs with an empty build command is our reading of the
-   Pages build documentation, not something tested here, so check it in the first
-   build log (step 7). If the log shows no "Installing project dependencies" line
-   and the Functions fail to compile with "Could not resolve @anthropic-ai/sdk",
-   set the build command to `npm ci` and push again.
+   preferred. The build command stays empty and the output directory `/`.
+   Cloudflare does not install npm packages when the build command is empty, so
+   the API is shipped **pre-bundled**: `_worker.js/index.js` at the repo root is
+   the compiled server (with `@anthropic-ai/sdk` inside it), and Pages runs it
+   directly ("advanced mode"). The source stays in `functions/`; after changing
+   it, rebuild and commit the bundle: `npm ci && npm run build:worker`. While
+   `_worker.js/` exists Pages ignores `functions/`, so a stale bundle means the
+   old server keeps running. (Alternative: set the build command to `npm ci`,
+   delete `_worker.js/`, and Pages will bundle `functions/` itself.)
 7. **Deploying = pushing to `main`.** Every push to `main` rebuilds the site and
-   the API together. There is no `wrangler deploy` step. Check the first build's
-   log for the dependency install and the Functions being compiled, then open
+   the API together. There is no `wrangler deploy` step. Then open
    `https://whip-4wt.pages.dev/allpol/api/v1/health`: it should say `"ok": true`
    with every `configured` value `true`.
 
@@ -136,7 +135,7 @@ These are `[vars]` in `wrangler.toml`, changeable without code (edit, push to `m
 | `PLAYER_DAILY_USD` | 10.00 | Owner's choice: roughly 4–6 hours of play a day |
 | `PLAYER_MONTHLY_USD` | 100.00 | Placeholder; owner to confirm |
 | `PLAYER_LIFETIME_USD` | 300.00 | Placeholder; a full career to 1984 is about $80–130 |
-| `GLOBAL_DAILY_USD` | 100.00 | Daily stop for the whole site; placeholder |
+| `GLOBAL_DAILY_USD` | 30.00 | Daily stop for the whole site; kept well under `GLOBAL_MONTHLY_USD` so one day can't eat the month |
 | `GLOBAL_NEW_DAILY_USD` | 10.00 | The new-player pool: all new players together, per day (DESIGN §14.3). It runs out first and alone, so someone creating many new sessions can't push established players into desk mode |
 | `GLOBAL_MONTHLY_USD` | 90.00 | Monthly stop for the whole site. Keep it just below the Anthropic workspace spend limit (§1.4) |
 | `MODEL` | `claude-opus-5-5` | The game master's model |
@@ -149,10 +148,13 @@ When a player hits a cap, the game keeps running in a cheaper offline "desk"
 mode rather than stopping. The Anthropic workspace spend limit (§1.4) is the last
 line of defence above the server's caps. `GLOBAL_MONTHLY_USD` ($90) sits just
 under the current $100/month workspace limit, so the server switches players to
-desk mode before Anthropic starts refusing calls. With a $100/day global cap
-that monthly stop can still be reached in one day; before launch, decide the
-daily and monthly figures together (for example, a workspace limit of $3,000 a
-month with `GLOBAL_MONTHLY_USD` at $2,900 and `GLOBAL_DAILY_USD` at $100). The
+desk mode before Anthropic starts refusing calls. `GLOBAL_DAILY_USD` ($30) is
+kept well under the monthly stop so no single day can use up the month. Note
+that one player at the $10/day cap would reach the $90 monthly stop in about
+nine days; raise the workspace limit and `GLOBAL_MONTHLY_USD` together if you
+play more than that. Before launch, decide the daily and monthly figures
+together (for example, a workspace limit of $3,000 a month with
+`GLOBAL_MONTHLY_USD` at $2,900 and `GLOBAL_DAILY_USD` at $100). The
 account's credit is also a limit: auto-reload is off, so calls stop when the
 balance runs out. Days and months run on UTC.
 

@@ -113,7 +113,7 @@ function lastUpstream() {
 
 before(async () => {
   mock = await startMockAnthropic();
-  const common = { ANTHROPIC_API_KEY: API_KEY, TOKEN_SECRET, ANTHROPIC_BASE_URL: mock.url, HEARTBEAT_SECONDS: "1", LOCK_VERIFY_MS: "30" };
+  const common = { ANTHROPIC_API_KEY: API_KEY, TOKEN_SECRET, ANTHROPIC_BASE_URL: mock.url, NEW_PLAYER_DAILY_USD: "0.30", GLOBAL_NEW_DAILY_USD: "10.00", GLOBAL_DAILY_USD: "100.00", HEARTBEAT_SECONDS: "1", LOCK_VERIFY_MS: "30" };
   servers.main = startWrangler("main", 8791, { ...common, NEW_PLAYER_DAYS: "0", SESSIONS_PER_IP_DAILY: "1000" });
   servers.tight = startWrangler("tight", 8792, {
     ...common,
