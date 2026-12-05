@@ -11,7 +11,8 @@ const listOf = (d) => (Array.isArray(d) ? d : d.npcs || d.people || d.mps || Obj
 const REAL = [...listOf(data('npcs-core.json')), ...listOf(data('npcs-mps.json'))].filter((p) => p && p.id && p.id.startsWith('npc_'));
 const FIC = listOf(data('npcs-fictional.json')).filter((p) => p && p.id);
 
-const skinOf = (svg) => (svg.match(/<radialGradient id="[^"]+s"[^>]*><stop[^>]*\/><stop offset="0\.62" stop-color="(#[0-9a-f]{6})"/) || [])[1];
+// the lit skin layer of the poster portrait (the shade tone sits under it)
+const skinOf = (svg) => (svg.match(/class="ap-skin"[^>]* fill="(#[0-9a-f]{6})"/) || [])[1];
 
 test('the real cast data is present', () => { assert.ok(REAL.length > 100, `real people: ${REAL.length}`); });
 

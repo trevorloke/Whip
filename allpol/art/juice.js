@@ -52,7 +52,7 @@ export function milestoneToast(m) {
   return `<div class="ap-toast ap-toast--milestone" role="status">${badge(m, { size: 54 })}<div><span class="ap-toast-kicker">Milestone · ${esc((TIER[m.tier] || TIER.bronze).label)}</span><b>${esc(m.title || '')}</b><span>${esc(m.text || '')}</span></div></div>`;
 }
 
-// ---------------------------------------------------------------- stamps
+// -- stamps
 const STAMP_TONE = { red: '#b3262d', blue: '#2b4d9a', black: '#26231f', green: '#2f7a3b', violet: '#6b3fa0' };
 export const STAMP_WORDS = { FILED: 'red', SENT: 'blue', PASSED: 'green', CARRIED: 'green', DEFEATED: 'red', NEGATIVED: 'red', SECRET: 'red', CONFIDENTIAL: 'red', CONFIRMED: 'green', DENIED: 'black', RUMOUR: 'violet', RECEIVED: 'blue', APPROVED: 'green', HELD: 'black', LEAKED: 'red', 'ON THE RECORD': 'blue', 'OFF THE RECORD': 'black', 'ORDER!': 'red' };
 
@@ -92,7 +92,7 @@ export function stamp(text, opts = {}) {
     + `</g></svg>`;
 }
 
-// ---------------------------------------------------------------- meters
+// -- meters
 const REGARD = ['Enemy', 'Cold', 'Neutral', 'Warm', 'Ally'];
 const REGARD_COL = ['#b3262d', '#d0703a', '#9aa3b2', '#6fae5a', '#2f8f4a'];
 
@@ -151,7 +151,7 @@ export function heckleMeter(value0to100, opts = {}) {
   return meter(v, { kind: 'dial', label: opts.label || 'The House', zones: ['Quiet', 'Murmurs', 'Uproar', 'Order!'], valueText: zone, width: opts.width || 160 });
 }
 
-// ---------------------------------------------------------------- diary
+// -- diary
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 /**
  * diary(days: DiaryDay[], { today, weekLabel, hoursLeft? }) -> html: a Hilroy-style desk diary week.
@@ -169,7 +169,7 @@ export function diary(days, opts = {}) {
 }
 void DOW;
 
-// ---------------------------------------------------------------- conversation chrome
+// -- conversation chrome
 /**
  * channelChrome(channel, { who: Who, title, venue?, mode }) -> html header for a conversation thread.
  * channel: 'phone'|'note'|'letter'|'telex'|'dinner'|'lunch'|'drinks'|'scrum'|'meeting'|'caucus'|'chat'

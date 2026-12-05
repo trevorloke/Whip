@@ -41,7 +41,7 @@ test('the gallery renders cleanly at 390 and 1280 px', { skip: !pw && 'Playwrigh
   fs.mkdirSync(SHOTS, { recursive: true });
   try {
     for (const [w, h] of [[390, 844], [1280, 900]]) {
-      for (const q of ['', '?photos=1&day=1&divide=done']) {
+      for (const q of ['', '?day=1&divide=done']) {
         const page = await browser.newPage({ viewport: { width: w, height: h } });
         const errors = [];
         const external = [];
@@ -64,7 +64,7 @@ test('the gallery renders cleanly at 390 and 1280 px', { skip: !pw && 'Playwrigh
           dupIds: (() => { const seen = new Set(), dup = new Set(); document.querySelectorAll('svg defs [id], svg filter[id], svg pattern[id], svg linearGradient[id], svg radialGradient[id]').forEach((e) => { if (seen.has(e.id)) dup.add(e.id); seen.add(e.id); }); return [...dup].slice(0, 5); })(),
           broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.getAttribute('src')),
         }));
-        const tag = `${w}${q ? '-photos-day' : ''}`;
+        const tag = `${w}${q ? '-day' : ''}`;
         await page.screenshot({ path: path.join(SHOTS, `gallery-${tag}.png`), fullPage: true });
         await page.close();
         assert.deepEqual(errors, [], `console errors at ${tag}`);

@@ -7,12 +7,12 @@ import { pollBox } from './poll.js';
 import { cartoon } from '../cartoons.js';
 
 const paras = (body) => (Array.isArray(body) ? body : body ? [body] : []).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
-const byline = (who, opts = {}, prefix = 'By') => (who ? `<div class="ap-byline">${face(who, { size: 'xs', frame: opts.mode === 'photo' ? 'round' : 'news', mode: opts.mode })}<span>${esc(prefix)} <b>${esc(who.name || '')}</b>${who.role ? `<i>${esc(who.role)}</i>` : ''}</span></div>` : '');
-const photoBlock = (who, opts = {}, caption) => (who ? `<figure class="ap-news-photo">${face(who, { size: opts.big ? 'lg' : 'md', frame: opts.mode === 'photo' ? 'none' : 'news', mode: opts.mode, credit: true })}<figcaption>${esc(caption || who.name || '')}${who.role ? ` — ${esc(who.role)}` : ''}</figcaption></figure>` : '');
+const byline = (who, opts = {}, prefix = 'By') => (who ? `<div class="ap-byline">${face(who, { size: 'xs', frame: 'news' })}<span>${esc(prefix)} <b>${esc(who.name || '')}</b>${who.role ? `<i>${esc(who.role)}</i>` : ''}</span></div>` : '');
+const photoBlock = (who, opts = {}, caption) => (who ? `<figure class="ap-news-photo">${face(who, { size: opts.big ? 'lg' : 'md', frame: 'news' })}<figcaption>${esc(caption || who.name || '')}${who.role ? ` — ${esc(who.role)}` : ''}</figcaption></figure>` : '');
 const actionBar = (ref, lang) => `<div class="ap-news-actions" role="group" aria-label="${lang === 'fr' ? 'Réagir' : 'Respond'}">${[['discuss', 'Discuss in a thread'], ['respond', 'Issue a release'], ['letter', 'Write to the editor'], ['call', 'Call the reporter']].map(([a, t]) => `<button type="button" class="ap-btn ap-btn--small" data-action="${a}"${ref ? ` data-ref="${esc(ref)}"` : ''}>${esc(t)}</button>`).join('')}</div>`;
 
 /**
- * frontPage(frontPage, { size: 'full'|'card'|'thumb', mode: 'caricature'|'photo', actions?: bool }) -> html
+ * frontPage(frontPage, { size: 'full'|'card'|'thumb', actions?: bool }) -> html
  * Shapes: ARCH §8.2 FrontPage. Stories may carry `id` (article id) so CLIENT can open the full article.
  */
 export function frontPage(fp, opts = {}) {
@@ -25,14 +25,14 @@ export function frontPage(fp, opts = {}) {
   const mh = masthead(o, { date: fp.date, dateLine: fp.dateLine, edition: fp.edition, price: fp.price, weather: fp.weather });
   const wm = `<div class="ap-watermark">${esc(fp.watermark || WATERMARK)}</div>`;
   if (size === 'thumb') {
-    return `<article class="${cls}" lang="${esc(lang)}" aria-label="${esc((o.name || '') + ': ' + (lead.headline || ''))}">${mh}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.photo ? `<div class="ap-thumb-photo">${face(lead.photo, { size: 'sm', frame: 'news', mode: opts.mode })}</div>` : ''}</article>`;
+    return `<article class="${cls}" lang="${esc(lang)}" aria-label="${esc((o.name || '') + ': ' + (lead.headline || ''))}">${mh}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.photo ? `<div class="ap-thumb-photo">${face(lead.photo, { size: 'sm', frame: 'news' })}</div>` : ''}</article>`;
   }
   if (size === 'card') {
     return `<article class="${cls}" lang="${esc(lang)}">${mh}${lead.kicker ? `<div class="ap-kicker">${esc(lead.kicker)}</div>` : ''}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.deck ? `<p class="ap-deck">${esc(lead.deck)}</p>` : ''}<div class="ap-card-row">${lead.photo ? photoBlock(lead.photo, opts) : ''}<div class="ap-card-body">${byline(lead.byline, opts)}${paras((lead.body || []).slice(0, 1))}</div></div>${(fp.stories || []).length ? `<ul class="ap-briefs">${fp.stories.slice(0, 3).map((s) => `<li${s.tag === 'player' ? ' class="is-player"' : ''}>${esc(s.headline)}</li>`).join('')}</ul>` : ''}${wm}</article>`;
   }
   const tabloid = style === 'tabloid';
   const leadHtml = `<section class="ap-fp-lead"${lead.id ? ` data-article="${esc(lead.id)}"` : ''}>${lead.kicker ? `<div class="ap-kicker">${esc(lead.kicker)}</div>` : ''}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.deck ? `<p class="ap-deck">${esc(lead.deck)}</p>` : ''}${photoBlock(lead.photo, { ...opts, big: true }, lead.photoCaption)}${byline(lead.byline, opts)}<div class="ap-cols">${paras(lead.body)}</div>${lead.id ? `<a class="ap-more" href="#article/${esc(lead.id)}" data-article="${esc(lead.id)}">${lang === 'fr' ? 'Suite en page A2' : 'Continued on A2'} ›</a>` : ''}</section>`;
-  const stories = (fp.stories || []).map((s) => `<section class="ap-fp-story${s.tag === 'player' ? ' is-player' : ''}"${s.id ? ` data-article="${esc(s.id)}"` : ''}><h3 class="ap-hl">${esc(s.headline)}</h3>${s.photo ? `<div class="ap-story-photo">${face(s.photo, { size: 'sm', frame: 'news', mode: opts.mode })}</div>` : ''}${byline(s.byline, opts)}${paras(s.body)}</section>`).join('');
+  const stories = (fp.stories || []).map((s) => `<section class="ap-fp-story${s.tag === 'player' ? ' is-player' : ''}"${s.id ? ` data-article="${esc(s.id)}"` : ''}><h3 class="ap-hl">${esc(s.headline)}</h3>${s.photo ? `<div class="ap-story-photo">${face(s.photo, { size: 'sm', frame: 'news' })}</div>` : ''}${byline(s.byline, opts)}${paras(s.body)}</section>`).join('');
   const side = [
     fp.poll ? pollBox(fp.poll, { lang }) : '',
     fp.cartoon ? `<figure class="ap-fp-cartoon">${cartoon(fp.cartoon, { width: 360 })}</figure>` : '',
@@ -57,7 +57,7 @@ export function articlePage(a, opts = {}) {
   const rest = body.slice(1);
   const pq = a.pullQuote ? `<blockquote class="ap-pullquote"><p>${esc(a.pullQuote.text || a.pullQuote)}</p>${a.pullQuote.who ? `<cite>— ${esc(a.pullQuote.who.name || a.pullQuote.who)}</cite>` : ''}</blockquote>` : '';
   const mid = Math.min(2, rest.length);
-  const quotes = (a.quotes || []).map((q) => `<div class="ap-quote">${face(q.who, { size: 'sm', frame: 'news', mode: opts.mode })}<blockquote><p>${esc(q.text)}</p><cite>— ${esc(q.who && q.who.name)}${q.who && q.who.party && PARTY[q.who.party] ? ` (${esc(PARTY[q.who.party].tag)})` : ''}</cite></blockquote></div>`).join('');
+  const quotes = (a.quotes || []).map((q) => `<div class="ap-quote">${face(q.who, { size: 'sm', frame: 'news' })}<blockquote><p>${esc(q.text)}</p><cite>— ${esc(q.who && q.who.name)}${q.who && q.who.party && PARTY[q.who.party] ? ` (${esc(PARTY[q.who.party].tag)})` : ''}</cite></blockquote></div>`).join('');
   const threads = (a.threads || []).length ? `<aside class="ap-related"><h4>${lang === 'fr' ? 'Discussions liées' : 'On the boards'}</h4><ul>${a.threads.map((t) => `<li><a href="#thread/${esc(t.id)}" data-thread="${esc(t.id)}">${esc(t.title)}</a></li>`).join('')}</ul></aside>` : '';
   return `<article class="ap-paper ap-article ap-paper--${esc(o.mastheadStyle || 'broadsheet_modern')}" lang="${esc(lang)}" data-article="${esc(a.id || '')}">`
     + `<div class="ap-article-flag">${esc(o.name || '')}${a.section ? ` · ${esc(a.section)}` : ''}${a.date ? ` · ${esc(longDate(a.date, lang))}` : ''}</div>`
@@ -78,7 +78,7 @@ export function editorial(ed, opts = {}) {
 
 /** column({voice: Who, title, body|text, outletName}) -> html: a signed column with the columnist's caricature. */
 export function column(c, opts = {}) {
-  return `<article class="ap-paper ap-column"><header class="ap-column-head">${face(c.voice, { size: 'md', frame: 'news', mode: opts.mode })}<div><div class="ap-article-flag">${esc(c.outletName || '')}</div><h3 class="ap-hl">${esc(c.title || '')}</h3><div class="ap-column-by">${esc(c.voice ? c.voice.name : '')}</div></div></header><div class="ap-article-body">${paras(c.body || c.text)}</div></article>`;
+  return `<article class="ap-paper ap-column"><header class="ap-column-head">${face(c.voice, { size: 'md', frame: 'news' })}<div><div class="ap-article-flag">${esc(c.outletName || '')}</div><h3 class="ap-hl">${esc(c.title || '')}</h3><div class="ap-column-by">${esc(c.voice ? c.voice.name : '')}</div></div></header><div class="ap-article-body">${paras(c.body || c.text)}</div></article>`;
 }
 
 /** letters([{from, text, headline?}]) -> html */
@@ -89,7 +89,7 @@ export function letters(list, opts = {}) {
 
 /** obituaries([{who: Who, text, born?, died?}]) -> html */
 export function obituaries(list, opts = {}) {
-  return `<section class="ap-paper ap-obits"><h3 class="ap-hl">${opts.lang === 'fr' ? 'Nécrologie' : 'Deaths'}</h3>${(list || []).map((x) => `<div class="ap-obit">${face(x.who, { size: 'sm', frame: 'news', mode: opts.mode })}<div><b>${esc(x.who ? x.who.name : '')}</b>${x.born ? ` <i>(${esc(x.born)}–${esc(x.died || '')})</i>` : ''}<p>${esc(x.text)}</p></div></div>`).join('')}</section>`;
+  return `<section class="ap-paper ap-obits"><h3 class="ap-hl">${opts.lang === 'fr' ? 'Nécrologie' : 'Deaths'}</h3>${(list || []).map((x) => `<div class="ap-obit">${face(x.who, { size: 'sm', frame: 'news' })}<div><b>${esc(x.who ? x.who.name : '')}</b>${x.born ? ` <i>(${esc(x.born)}–${esc(x.died || '')})</i>` : ''}<p>${esc(x.text)}</p></div></div>`).join('')}</section>`;
 }
 
 /**
@@ -113,5 +113,5 @@ export function newspaperIssue(issue, opts = {}) {
 
 /** The newsstand rack: one thumb per paper. */
 export function newsstand(pages, opts = {}) {
-  return `<div class="ap-rack">${(pages || []).map((fp) => `<button type="button" class="ap-rack-item" data-outlet="${esc(fp.outlet && fp.outlet.id)}">${frontPage(fp, { size: 'thumb', mode: opts.mode })}<span class="ap-rack-name">${esc(fp.outlet && fp.outlet.name)}</span></button>`).join('')}</div>`;
+  return `<div class="ap-rack">${(pages || []).map((fp) => `<button type="button" class="ap-rack-item" data-outlet="${esc(fp.outlet && fp.outlet.id)}">${frontPage(fp, { size: 'thumb' })}<span class="ap-rack-name">${esc(fp.outlet && fp.outlet.name)}</span></button>`).join('')}</div>`;
 }

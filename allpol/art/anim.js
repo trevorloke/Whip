@@ -127,7 +127,7 @@ export async function animateDivision(svgEl, division, opts = {}) {
   svgEl.querySelectorAll('.ap-seat').forEach((g) => seatOf.set(g.getAttribute('data-mp'), g));
   const counters = { yeas: svgEl.querySelector('[data-count="yeas"]'), nays: svgEl.querySelector('[data-count="nays"]') };
   const tally = { yeas: 0, nays: 0 };
-  svgEl.querySelectorAll('.ap-seat').forEach((g) => g.classList.remove('is-standing', 'is-yea', 'is-nay'));
+  svgEl.querySelectorAll('.ap-seat').forEach((g) => g.classList.remove('is-standing', 'is-yea', 'is-nay', 'is-counted'));
   const finish = () => {
     for (const ph of d.sequence || []) for (const row of ph.rows || []) for (const id of row) { const g = seatOf.get(id); if (g) g.classList.add('is-standing', ph.phase === 'yeas' ? 'is-yea' : 'is-nay'); }
     if (counters.yeas) counters.yeas.textContent = String(result.yeas);
@@ -165,9 +165,9 @@ function banner(svgEl, d) {
   const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] * 0.45;
   const col = passed ? '#2f7a3b' : '#b3262d';
   const word = passed ? 'CARRIED' : 'NEGATIVED';
-  g.innerHTML = `<g class="ap-banner-stamp" transform="translate(${cx} ${cy}) rotate(-8)"><rect x="-92" y="-26" width="184" height="52" rx="6" fill="#f6f1e4" opacity="0.94" stroke="${col}" stroke-width="5"/><text y="11" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="32" letter-spacing="4" fill="${col}">${word}</text></g>`;
+  g.innerHTML = `<g class="ap-banner-stamp" transform="translate(${cx} ${cy}) rotate(-6)"><rect x="-110" y="-34" width="220" height="68" rx="6" fill="#f6f1e4" opacity="0.96" stroke="${col}" stroke-width="5"/><text y="6" text-anchor="middle" font-family="'Archivo Black', Oswald, sans-serif" font-size="30" letter-spacing="3" fill="${col}">${word}</text><text y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#3a2a1e">Yeas ${Number(d.result.yeas) || 0} · Nays ${Number(d.result.nays) || 0}</text></g>`;
   g.setAttribute('aria-label', `${word}: yeas ${d.result.yeas}, nays ${d.result.nays}`);
-  if (!reduced()) play(g.firstElementChild, [{ opacity: 0, transform: `translate(${cx}px, ${cy}px) scale(2.2) rotate(-14deg)` }, { opacity: 1, transform: `translate(${cx}px, ${cy}px) scale(1) rotate(-8deg)` }], { duration: 360, easing: 'cubic-bezier(.3,1.4,.6,1)' });
+  if (!reduced()) play(g.firstElementChild, [{ opacity: 0, transform: `translate(${cx}px, ${cy}px) scale(2.2) rotate(-12deg)` }, { opacity: 1, transform: `translate(${cx}px, ${cy}px) scale(1) rotate(-6deg)` }], { duration: 360, easing: 'cubic-bezier(.3,1.4,.6,1)' });
 }
 
 /** Swing the heckle-meter needle to a new value (0–100). */

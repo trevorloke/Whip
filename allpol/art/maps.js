@@ -77,50 +77,48 @@ export function provinceTable(mapView) {
 }
 
 /**
- * hemicycle(seats {PC, LIB, NDP, SC, OTH, vacant}, { highlightParty?, size?, order?, majority? }) -> svg
- * A seat-count chart (it is a chart, not the chamber: see chamber()).
+ * hemicycle(seats {PC, LIB, NDP, SC, OTH, vacant}, { highlightParty, majority, size, order }) -> svg.
+ * (Name kept for callers.) The House as one stacked bar, the winning line marked "142 to win", and a legend
+ * that wraps instead of clipping its counts.
  */
 export function hemicycle(seats, opts = {}) {
   const s = seats || {};
-  const order = opts.order || ['NDP', 'LIB', 'OTH', 'SC', 'PC', 'vacant'];
-  const total = order.reduce((a, k) => a + (Number(s[k]) || 0), 0) || 1;
-  const rows = Math.max(4, Math.round(Math.sqrt(total / 4.2)));
-  const R0 = 40, R1 = 96;
-  // seats per row proportional to radius
-  const radii = Array.from({ length: rows }, (_, i) => R0 + ((R1 - R0) * i) / (rows - 1));
-  const sumR = radii.reduce((a, b) => a + b, 0);
-  let counts = radii.map((r) => Math.floor((total * r) / sumR));
-  let diff = total - counts.reduce((a, b) => a + b, 0);
-  for (let i = rows - 1; diff > 0; i = (i - 1 + rows) % rows) { counts[i]++; diff--; }
-  const pts = [];
-  radii.forEach((r, i) => {
-    const k = counts[i];
-    for (let j = 0; j < k; j++) {
-      const a = Math.PI * (1 - (k === 1 ? 0.5 : j / (k - 1)));
-      pts.push({ a, x: 100 + Math.cos(a) * r, y: 104 - Math.sin(a) * r, r });
-    }
-  });
-  pts.sort((p, q) => q.a - p.a || p.r - q.r);
-  const dotR = Math.min(4.2, Math.max(1.6, 300 / total + 1.3));
-  let idx = 0;
-  const dots = [];
-  for (const k of order) {
-    const c = Number(s[k]) || 0;
-    const col = k === 'vacant' ? '#c9c3b4' : PARTY[k].color;
-    const hl = opts.highlightParty && opts.highlightParty !== k;
-    for (let j = 0; j < c && idx < pts.length; j++, idx++) {
-      const p = pts[idx];
-      dots.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(dotR)}" fill="${col}"${hl ? ' opacity="0.35"' : ''}/>`);
-    }
-  }
+  const order = opts.order || ['PC', 'LIB', 'NDP', 'SC', 'OTH', 'vacant'];
+  const parts = order.map((k) => [k, Math.max(0, Number(s[k]) || 0)]).filter(([, c]) => c > 0);
+  const total = parts.reduce((a, [, c]) => a + c, 0) || 1;
   const maj = opts.majority || Math.floor(total / 2) + 1;
-  const legend = order.filter((k) => s[k]).map((k) => `${k === 'vacant' ? 'Vacant' : PARTY[k].tag} ${s[k]}`).join(' · ');
-  const label = `Seats in the House of Commons: ${legend}. Majority ${maj}.`;
-  const px = opts.size ? (typeof opts.size === 'number' ? opts.size : { sm: 160, md: 260, lg: 380 }[opts.size] || 260) : null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 128" class="ap-hemi"${px ? ` width="${px}" height="${Math.round(px * 0.64)}"` : ''} role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
-    + dots.join('')
-    + `<path d="M100 104 L100 ${n(104 - R1 - 6)}" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 2" opacity="0.6"/>`
-    + `<text x="100" y="98" text-anchor="middle" font-size="15" font-weight="700" font-family="Oswald, sans-serif" fill="currentColor">${esc(total)}</text>`
-    + `<text x="100" y="112" text-anchor="middle" font-size="7" font-family="Inter, sans-serif" fill="currentColor" opacity="0.8">seats · ${esc(maj)} for a majority</text>`
-    + `<text x="100" y="125" text-anchor="middle" font-size="7" font-family="Inter, sans-serif" fill="currentColor">${esc(legend)}</text></svg>`;
+  const W = 320, X0 = 10, BW = 300, Y0 = 30, BH = 26;
+  const nameOf = (k) => (k === 'vacant' ? 'Vacant' : PARTY[k] ? PARTY[k].tag : k);
+  const colOf = (k) => (k === 'vacant' ? '#c9c3b4' : PARTY[k] ? PARTY[k].color : '#7d8696');
+  let x = X0;
+  const segs = parts.map(([k, c]) => {
+    const w = (BW * c) / total;
+    const hl = opts.highlightParty === k;
+    const dim = opts.highlightParty && !hl && k !== 'vacant';
+    const seg = `<g data-party="${esc(k)}"><rect x="${n(x)}" y="${Y0}" width="${n(Math.max(0.5, w))}" height="${BH}" fill="${colOf(k)}"${dim ? ' opacity="0.72"' : ''}/>`
+      + (w >= 24 ? `<text x="${n(x + w / 2)}" y="${Y0 + 18}" text-anchor="middle" font-size="12" font-weight="700" font-family="Oswald, 'Archivo Black', sans-serif" fill="${k === 'vacant' ? '#141820' : '#fff'}">${esc(c)}</text>` : '')
+      + (hl ? `<rect x="${n(x + 1)}" y="${Y0 + 1}" width="${n(Math.max(0.5, w - 2))}" height="${BH - 2}" fill="none" stroke="#f6d27a" stroke-width="2"/>` : '') + '</g>';
+    x += w;
+    return seg;
+  }).join('');
+  const mx = X0 + (BW * (maj - 0.5)) / total;
+  const marker = `<path d="M${n(mx)} ${Y0 - 6} V${Y0 + BH + 4}" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>`
+    + `<text x="${n(Math.min(W - 12, Math.max(12, mx)))}" y="${Y0 - 9}" text-anchor="${mx > W - 60 ? 'end' : mx < 60 ? 'start' : 'middle'}" font-size="9.5" font-weight="700" font-family="Inter, sans-serif" fill="currentColor">${esc(maj)} to win</text>`;
+  // legend: chips that wrap
+  const items = parts.map(([k, c]) => ({ k, label: `${nameOf(k)} ${c}`, w: 20 + 6.4 * `${nameOf(k)} ${c}`.length }));
+  let lx = X0, ly = Y0 + BH + 20;
+  const leg = items.map((it) => {
+    if (lx + it.w > X0 + BW) { lx = X0; ly += 16; }
+    const out = `<g transform="translate(${n(lx)} ${ly})"><rect y="-8.5" width="10" height="10" rx="2" fill="${colOf(it.k)}" stroke="currentColor" stroke-width="0.6"/><text x="14" y="0" font-size="10.5" font-family="Inter, sans-serif" fill="currentColor"${opts.highlightParty === it.k ? ' font-weight="700"' : ''}>${esc(it.label)}</text></g>`;
+    lx += it.w;
+    return out;
+  }).join('');
+  const H = ly + 10;
+  const legend = parts.map(([k, c]) => `${nameOf(k)} ${c}`).join(' · ');
+  const label = `Seats in the House of Commons: ${legend}. ${maj} to win a majority.`;
+  const px = opts.size ? (typeof opts.size === 'number' ? opts.size : { sm: 200, md: 300, lg: 420 }[opts.size] || 300) : null;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-hemi ap-seatbar"${px ? ` width="${px}" height="${Math.round((px * H) / W)}"` : ''} role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
+    + `<text x="${X0}" y="12" font-size="11" font-weight="700" letter-spacing="1" font-family="Oswald, 'Archivo Black', sans-serif" fill="currentColor">${esc(total)} SEATS</text>`
+    + `<rect x="${X0 - 1}" y="${Y0 - 1}" width="${BW + 2}" height="${BH + 2}" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>`
+    + segs + marker + leg + '</svg>';
 }

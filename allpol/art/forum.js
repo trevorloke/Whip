@@ -29,7 +29,7 @@ export function nameTag(who, opts = {}) {
   return `<a class="ap-name${me}" href="#person/${esc(who.id || '')}" data-person="${esc(who.id || '')}">${esc(who.name || '')}</a>${opts.noParty ? '' : ' ' + ptag(who)}`;
 }
 
-// ---------------------------------------------------------------- chrome
+// -- chrome
 /** forumHeader(ForumHeader, { mode }) -> html: site name, the in-game date line, the player's chip and hours. */
 export function forumHeader(h, opts = {}) {
   const x = h || {};
@@ -53,7 +53,7 @@ export function pager(page, pages, opts = {}) {
   return `<nav class="ap-pager" aria-label="Pages">${p > 1 ? `<a href="${esc((opts.base || '#page/') + (p - 1))}" data-page="${p - 1}" rel="prev">‹ Prev</a>` : ''}${nums.map((x) => (x === '…' ? '<span class="ap-pager-gap">…</span>' : x === p ? `<b aria-current="page">${x}</b>` : `<a href="${esc((opts.base || '#page/') + x)}" data-page="${x}">${x}</a>`)).join('')}${p < P ? `<a href="${esc((opts.base || '#page/') + (p + 1))}" data-page="${p + 1}" rel="next">Next ›</a>` : ''}</nav>`;
 }
 
-// ---------------------------------------------------------------- board index
+// -- board index
 function boardIconBox(b) {
   const state = b.locked ? 'is-locked' : b.unread ? 'is-unread' : '';
   return `<span class="ap-bicon ${state}" aria-hidden="true">${icon(b.locked ? 'lock' : (b.icon || 'speech'), { size: 26 })}</span>`;
@@ -79,7 +79,7 @@ export function forumLegend() {
   return `<ul class="ap-legend"><li>${boardIconBox({ unread: true })}New posts</li><li>${boardIconBox({})}No new posts</li><li>${boardIconBox({ locked: true })}Locked</li><li><span class="ap-tag ap-tag--private">Private</span>Members only</li></ul>`;
 }
 
-// ---------------------------------------------------------------- thread list
+// -- thread list
 const TAG_CLASS = { 'Government bill': 'gov', 'Whip notice': 'whip', Breaking: 'breaking', Private: 'private', Locked: 'locked', Leaked: 'leaked', 'Private member': 'pmb', Question: 'question', Division: 'division', Sticky: 'sticky', GM: 'gm' };
 export function tagChip(t) { return `<span class="ap-tag ap-tag--${esc(TAG_CLASS[t] || 'plain')}">${esc(t)}</span>`; }
 
@@ -99,7 +99,7 @@ export function threadList(view, opts = {}) {
   return `<section class="ap-threadlist" data-board="${esc(b.id || '')}">${head}${pager(v.page, v.pages)}<ul class="ap-trows">${sticky.map((t) => threadRow(t, opts)).join('')}${sticky.length && rest.length ? '<li class="ap-trow-sep" aria-hidden="true">Threads</li>' : ''}${rest.map((t) => threadRow(t, opts)).join('')}</ul>${pager(v.page, v.pages)}</section>`;
 }
 
-// ---------------------------------------------------------------- posts
+// -- posts
 /** The author sidebar (top bar on phones): face, name + party, emblem, role, riding, regard meter for NPCs. */
 export function authorCard(who, opts = {}) {
   if (!who) return '';
@@ -176,7 +176,7 @@ export function thread(t, opts = {}) {
   return `<section class="ap-thread" data-thread="${esc(x.id || '')}">${head}${pager(x.page, x.pages)}<div class="ap-posts">${posts}</div>${pager(x.page, x.pages)}${x.locked ? `<div class="ap-thread-locked">${icon('lock', { size: 16 })} This thread is closed.</div>` : ''}</section>`;
 }
 
-// ---------------------------------------------------------------- composer
+// -- composer
 /**
  * composer({ kinds: [{id, label, hours, hint?}], kind, newThread?: bool, title?, text?, hoursLeft, words?: {min, max},
  *            aide?: bool, lang?, to?: Who, channel? }) -> html
@@ -198,7 +198,7 @@ export function composer(c, opts = {}) {
     + `<div class="ap-comp-actions"><button type="button" class="ap-btn" data-action="save-draft">Save draft</button><button type="button" class="ap-btn" data-action="preview">Preview</button><button type="submit" class="ap-btn ap-btn--gold" data-action="submit">${esc(x.submitLabel || (x.newThread ? 'Post thread' : 'Post reply'))}</button></div></form>`;
 }
 
-// ---------------------------------------------------------------- side panel and messages
+// -- side panel and messages
 /** whoAround([Who], { mode, title }) -> html: NPCs active this week, with faces and party tags. */
 export function whoAround(people, opts = {}) {
   return `<section class="ap-side ap-side--who"><h3>${esc(opts.title || "Who's around")}</h3><ul class="ap-who">${(people || []).map((w) => `<li>${face(w, { size: 'sm', mode: opts.mode })}<div>${nameTag(w)}${w.role ? `<i>${esc(w.role)}</i>` : ''}</div></li>`).join('')}</ul></section>`;

@@ -1,8 +1,7 @@
-// Faces for every person (ARCH §9.2–9.4): caricature always, licensed photo in Photos mode where one exists.
+// Faces for every person (ARCH §9.2–9.4): a drawn poster portrait, always. No photographs ship with the game.
 import { esc, hash, attrs, sizePx, PARTY, initials, uid } from './util.js';
 import { renderCaricature, normalizeLook, randomLook, MOOD_TO_EXPRESSION, EXPRESSIONS } from './caricature.js';
 import { REAL_LOOKS, FICTIONAL_LOOKS } from './looks.js';
-import { PORTRAITS } from './portrait-index.js';
 import { personKind } from '../engine/ids.js';
 
 // Where assets live, as a path (never an origin, so output carries no http: URL). Derived from this module's URL.
@@ -81,46 +80,28 @@ export function labelOf(who) {
   return (who.name || 'Unknown') + tag + (who.role ? ', ' + who.role : '');
 }
 
-/** Credit for a licensed photo, or null. */
-export function portraitCredit(npcId) {
-  const p = PORTRAITS[npcId];
-  return p ? { credit: p.credit, licence: p.licence, sourceUrl: p.sourceUrl, author: p.author, title: p.title } : null;
-}
-/** A photo is used in Photos mode only when it is a period photo (taken 1968–1990) or its date is unknown:
- *  a 2025 photo of someone who is 31 in 1979 would mislead. Gallery and credits can still list the others. */
-function usablePhoto(npcId) { const p = PORTRAITS[npcId]; return p && p.period !== false ? p : null; }
-export function hasPhoto(npcId) { return !!usablePhoto(npcId); }
-/** Raw index entry (any period), for credits pages and the gallery. */
-export function portraitInfo(npcId) { return PORTRAITS[npcId] || null; }
-export function portraitCount() { return Object.keys(PORTRAITS).filter((k) => usablePhoto(k)).length; }
+/** Photos were retired: the game draws everyone. These stay as stubs so older callers keep working. */
+export function portraitCredit() { return null; }
+export function hasPhoto() { return false; }
+export function portraitInfo() { return null; }
+export function portraitCount() { return 0; }
 
 /**
- * face(who, {size, mode: 'photo'|'caricature', frame: 'round'|'card'|'news'|'tv'|'polaroid'|'none',
- *            expression, caption, credit}) -> html
- * Photo mode falls back to the caricature when no licensed photo exists. Newspaper frames use pen-and-ink.
+ * face(who, {size, frame: 'round'|'card'|'news'|'tv'|'polaroid'|'none', expression, caption}) -> html
+ * Always the drawn portrait (any legacy `mode: 'photo'` is ignored). Newspaper frames use pen-and-ink.
  */
 export function face(who, opts = {}) {
   const size = opts.size || 'md';
   const px = sizePx(size);
   const frame = opts.frame || 'round';
-  const mode = opts.mode === 'photo' ? 'photo' : 'caricature';
   const w = who || { id: 'anon', name: 'Unknown' };
-  const photo = mode === 'photo' ? usablePhoto(w.id) : null;
   const label = labelOf(w);
   const ink = frame === 'news' || opts.ink;
-  let inner;
-  if (photo) {
-    inner = `<img class="ap-photo" src="${esc(assetUrl('portraits/' + photo.file))}" alt="${esc(label)}" width="${px}" height="${Math.round(px * 1.25)}" loading="lazy" decoding="async" title="${esc(photo.credit)}">`;
-  } else {
-    const bg = frame === 'news' ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);
-    inner = caricature(w, { size: px, expression: opts.expression, background: bg, mode: ink ? 'ink' : 'color', title: false, label: label || false, idPrefix: uid('f') });
-  }
-  const credit = photo && opts.credit !== false
-    ? `<button type="button" class="ap-credit" aria-label="Photo credit for ${esc(w.name || '')}">i</button><span class="ap-credit-text" role="tooltip">${esc(photo.credit)}${photo.title ? ' — ' + esc(photo.title.replace(/^File:/, '')) : ''}</span>`
-    : '';
+  const bg = frame === 'news' ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);
+  const inner = caricature(w, { size: px, expression: opts.expression, background: bg, mode: ink ? 'ink' : 'color', title: false, label: label || false, idPrefix: uid('f') });
   const cap = opts.caption ? `<figcaption class="ap-face-cap"><span class="ap-face-name">${esc(w.name || '')}</span>${w.party ? `<span class="ap-ptag ap-ptag--${esc(w.party)}">${esc(PARTY[w.party] ? PARTY[w.party].tag : w.party)}</span>` : ''}${w.role ? `<span class="ap-face-role">${esc(w.role)}</span>` : ''}</figcaption>` : '';
-  const cls = `ap-face ap-face--${esc(typeof size === 'number' ? 'px' : size)} ap-frame--${esc(frame)}${photo ? ' ap-face--photo' : ''}${w.party ? ' ap-party--' + esc(w.party) : ''}`;
-  return `<figure${attrs({ class: cls, 'data-person': w.id || null, style: `--ap-face:${px}px` })}><span class="ap-face-img">${inner}</span>${credit}${cap}</figure>`;
+  const cls = `ap-face ap-face--${esc(typeof size === 'number' ? 'px' : size)} ap-frame--${esc(frame)}${w.party ? ' ap-party--' + esc(w.party) : ''}`;
+  return `<figure${attrs({ class: cls, 'data-person': w.id || null, style: `--ap-face:${px}px` })}><span class="ap-face-img">${inner}</span>${cap}</figure>`;
 }
 
 /** A row of small faces ("who's around"). */
@@ -128,7 +109,7 @@ export function faceStack(people, opts = {}) {
   const max = opts.max || 6;
   const shown = (people || []).slice(0, max);
   const more = (people || []).length - shown.length;
-  return `<span class="ap-stack">${shown.map((p) => face(p, { size: opts.size || 'xs', mode: opts.mode, frame: 'round' })).join('')}${more > 0 ? `<span class="ap-stack-more">+${more}</span>` : ''}</span>`;
+  return `<span class="ap-stack">${shown.map((p) => face(p, { size: opts.size || 'xs', frame: 'round' })).join('')}${more > 0 ? `<span class="ap-stack-more">+${more}</span>` : ''}</span>`;
 }
 
 /** Fallback monogram (used only when a face cannot be drawn, e.g. no who at all). */

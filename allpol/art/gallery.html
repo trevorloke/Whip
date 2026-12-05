@@ -27,12 +27,6 @@
   .g-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
   .g-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 300px)), 1fr)); align-items: start; }
   .g-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: var(--ap-dim); text-align: center; }
-  .g-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; background: var(--ap-panel); border: 1px solid var(--ap-line); border-radius: 10px; }
-  .g-pair .g-name { grid-column: 1 / -1; font: 600 12.5px var(--ap-sans); color: var(--ap-text); text-align: center; }
-  .g-pair .g-cue { grid-column: 1 / -1; font: 11px/1.35 var(--ap-sans); color: var(--ap-dim); }
-  .g-pair .g-nophoto { display: grid; place-items: center; border: 1px dashed var(--ap-line); border-radius: 8px; font-size: 11px; color: var(--ap-dim); min-height: 120px; }
-  .g-pair img.g-late { opacity: .55; filter: grayscale(1); }
-  .g-pair img, .g-pair svg { aspect-ratio: 4 / 5; object-fit: cover;  width: 100%; height: auto; border-radius: 8px; display: block; }
   .g-light { background: #efe4c8; color: #1c1a17; padding: 14px; border-radius: 10px; }
   .g-forum { display: grid; gap: 14px; }
   @media (min-width: 1000px) { .g-forum { grid-template-columns: minmax(0, 1fr) 300px; } }
@@ -44,7 +38,6 @@
 <body>
 <header class="g-top">
   <h1>AllPol art gallery</h1>
-  <label><input type="checkbox" id="g-photos"> Photos</label>
   <label><input type="checkbox" id="g-day"> Day sitting</label>
   <label><input type="checkbox" id="g-reduce"> Reduce motion</label>
 </header>
@@ -57,11 +50,10 @@
 <script type="module">
 import * as A from './index.js';
 import * as F from './fixtures.js';
-import { PORTRAITS } from './portrait-index.js';
 import { BADGE_ICONS } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
-const prefs = { mode: 'caricature' };
+const prefs = { mode: 'color' };
 const titleCase = (id) => id.replace(/^npc_/, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 const C = F.CAST;
 
@@ -85,13 +77,12 @@ function render() {
     + `<h3 class="g-sub">Forty seeded faces</h3><div class="g-row">${seeded.map((w) => A.face(w, { size: 'md', frame: 'card' })).join('')}</div>`
     + `<h3 class="g-sub">Pen and ink (newspapers, cartoons)</h3><div class="g-row g-light">${seeded.slice(0, 12).map((w) => A.face(w, { size: 'md', frame: 'news' })).join('')}</div>`));
   // ---------------------------------------------------------------- real cast
-  const realIds = [...new Set([...Object.keys(A.REAL_LOOKS), ...Object.keys(PORTRAITS)])].sort((a, b) => (A.REAL_LOOKS[b] ? 1 : 0) - (A.REAL_LOOKS[a] ? 1 : 0) || a.localeCompare(b));
-  out.push(section('real', `Real cast: caricature beside photo (${Object.keys(A.REAL_LOOKS).length} hand-tuned, ${Object.keys(PORTRAITS).length} free-licensed photos)`, 'Hand-tuned likenesses set from each person\'s free-licensed Wikimedia Commons photo (credits on hover or tap of the ⓘ). Exaggeration capped at 0.6 and limited to neutral features. People without a tuned look get a plain seeded face with no invented distinctive features.',
-    `<div class="g-grid" style="--min:220px">${realIds.map((id) => {
+  const realIds = Object.keys(A.REAL_LOOKS).sort();
+  out.push(section('real', `Real cast (${realIds.length} hand-tuned likenesses)`, 'Affectionate poster portraits. Exaggeration capped at 0.6 and limited to neutral features; skin from the natural palette only. People without a tuned look get a plain seeded face with no invented distinctive features. No photographs ship with the game.',
+    `<div class="g-row">${realIds.map((id) => {
       const t = A.REAL_LOOKS[id];
-      const p = PORTRAITS[id];
-      const who = { id, name: (p && p.name) || titleCase(id), kind: 'real', real: true, gender: (t && t.gender) || 'm', born: (t && t.born) || 1930, party: null };
-      return `<figure class="g-pair" data-person="${id}">${A.caricature(who, { size: 160, background: 'night' })}${p ? `<img src="${A.assetUrl('portraits/' + p.file)}" alt="${A.esc(who.name)} (photo)" title="${A.esc(p.credit)}" loading="lazy" class="${p.period === false ? 'g-late' : ''}">` : '<div class="g-nophoto">no free photo</div>'}<figcaption class="g-name">${who.name}</figcaption>${t ? `<span class="g-cue">${t.note}${t.photoChecked ? '' : ' (not yet checked against a photo)'}</span>` : '<span class="g-cue">Seeded plain look (no hand-tuned entry yet)</span>'}${p ? `<span class="g-cue">${p.year ? p.year + ' · ' : ''}${p.period === false ? '<b>not a period photo: Photos mode shows the caricature</b> · ' : ''}${A.esc(p.credit)}</span>` : ''}</figure>`;
+      const who = { id, name: titleCase(id), kind: 'real', real: true, gender: t.gender || 'm', born: t.born || 1930, party: null };
+      return A.face(who, { size: 'lg', frame: 'card', caption: true });
     }).join('')}</div>`));
   // ---------------------------------------------------------------- fictional
   out.push(section('fictional', 'Fictional cast (journalists, whips, staff, lobbyists)', 'Looks from CONTENT\'s lookHints, mirrored in art/looks.js. Bylines and the Press Gallery show these faces.',
@@ -101,16 +92,17 @@ function render() {
     `<div id="g-builder"></div><h3 class="g-sub">Poster preview</h3><div class="g-row">${A.posterPreview(F.PLAYER_LOOK, { name: 'Alex Morrow', riding: 'Peterborough', party: 'PC' })}${A.posterPreview(A.randomLook('poster-2', { gender: 'f', born: 1938 }), { name: 'Hélène Gagnon', riding: 'Beauce', party: 'SC', slogan: 'Notre voix à Ottawa' })}${A.posterPreview(A.randomLook('poster-3', { gender: 'm', born: 1931 }), { name: 'Walt Dyck', riding: 'Saskatoon East', party: 'NDP', slogan: 'People first' })}</div>`));
   // ---------------------------------------------------------------- place
   const ch = F.chamberFixture();
-  out.push(section('place', 'Canada, the House and the seats', 'The 1979 map (ten provinces and the undivided Northwest Territories) coloured by seat leader, with the text table; the seat-count hemicycle; and the Commons chamber with facing benches, government on the Speaker\'s right. The exact 1979 seating chart is not verified [?]: this is a plausible layout.',
+  out.push(section('place', 'Canada, the House and the seats', 'The 1979 map (ten provinces and the undivided Northwest Territories) coloured by seat leader, with the text table; the seat-count bar; and the Commons chamber: the Speaker in the Chair, the Table and Clerks, the Mace, facing benches with the government on the Speaker\'s right. The exact 1979 seating chart is not verified [?]: this is a plausible layout.',
     `<div class="g-grid" style="--min:340px"><div>${A.provinceMap(F.MAPVIEW, { interactive: true, highlight: 'ON' })}</div><div>${A.provinceTable(F.MAPVIEW)}</div></div>`
-    + `<h3 class="g-sub">Hemicycle</h3><div class="g-row"><div style="width:min(100%,380px)">${A.hemicycle(F.MAPVIEW.hemicycle, { size: 'lg' })}</div><div style="width:200px">${A.hemicycle(F.MAPVIEW.hemicycle, { size: 'sm', highlightParty: 'SC' })}</div></div>`
+    + `<h3 class="g-sub">Seat count</h3><div class="g-row"><div style="width:min(100%,380px)">${A.hemicycle(F.MAPVIEW.hemicycle, { size: 'lg' })}</div><div style="width:200px">${A.hemicycle(F.MAPVIEW.hemicycle, { size: 'sm', highlightParty: 'SC' })}</div></div>`
     + `<h3 class="g-sub">The chamber: division on Bob Rae's subamendment, 13 December 1979 (139 to 133)</h3><button type="button" class="ap-btn ap-btn--gold" id="g-divide">Call in the members</button> <button type="button" class="ap-btn" id="g-skip">Skip</button><div id="g-chamber" style="max-width:720px;margin-top:10px">${A.chamber(ch, { title: 'Fixture chamber (layout illustrative)' })}</div><p class="g-note">${A.divisionText(ch.division)}</p>`));
   // ---------------------------------------------------------------- news
-  out.push(section('news', 'The news kit', 'Fictional mastheads in eleven styles; front pages full, card and thumb; poll aggregate with the latest individual polls; wire, ticker, gossip and Hansard.',
+  out.push(section('news', 'The news kit', 'Mastheads in eleven period styles, and nameplates for the real papers; front pages full, card and thumb; poll aggregate with the latest individual polls; wire, ticker, gossip and Hansard.',
     `<h3 class="g-sub">The Newsstand rack</h3>${A.newsstand(F.FEED.pages, { mode })}`
     + `<h3 class="g-sub">Front page (full)</h3>${A.frontPage(F.FRONT, { size: 'full', mode, actions: true })}`
     + `<h3 class="g-sub">Cards</h3><div class="g-grid" style="--min:300px">${[F.FRONT_FR, F.FRONT_TABLOID, F.FRONT_WEEKLY].map((p) => A.frontPage(p, { size: 'card', mode })).join('')}</div>`
     + `<h3 class="g-sub">Mastheads (all eleven styles)</h3><div class="g-grid" style="--min:300px">${A.MASTHEAD_STYLES.map((s, i) => `<div class="ap-paper">${A.masthead({ name: ['The National Ledger', 'The Capital Journal', 'The Courier', 'La Boussole', 'The Kawartha Examiner', "L'Écho de la Beauce", 'Canadian Wire Service', 'The Dominion Monthly', 'The Shop Floor', 'The Nightly', 'Open Line'][i], mastheadStyle: s, lang: s.includes('french') || s.includes('hebdo') ? 'fr' : 'en', motto: 'Motto line', city: 'Ottawa' }, { date: '1979-12-12', edition: 'LATE CITY' })}<small>${s}</small></div>`).join('')}</div>`
+    + `<h3 class="g-sub">Nameplates for the real 1979 papers (our own lettering, no logos)</h3><div class="g-grid" style="--min:300px">${[['O-globe', 'The Globe and Mail', 'broadsheet_classic'], ['O-star', 'The Toronto Star', 'broadsheet_modern'], ['O-tsun', 'Toronto Sun', 'tabloid'], ['O-lapresse', 'La Presse', 'french_daily', 'fr'], ['O-ledevoir', 'Le Devoir', 'french_daily', 'fr'], ['O-ocitizen', 'The Ottawa Citizen', 'broadsheet_modern'], ['O-ptbo', 'The Peterborough Examiner', 'broadsheet_classic'], ['O-calherald', 'Calgary Herald', 'broadsheet_modern'], ['O-chronicle', 'The Chronicle-Herald', 'broadsheet_classic'], ['O-gazette', 'The Gazette', 'broadsheet_classic'], ['O-wfp', 'Winnipeg Free Press', 'broadsheet_classic'], ['O-vsun', 'The Vancouver Sun', 'broadsheet_modern'], ['O-macleans', "Maclean's", 'monthly_magazine']].map(([id, name, st, lang]) => `<div class="ap-paper">${A.masthead({ id, name, mastheadStyle: st, lang: lang || 'en' }, { date: '1979-12-12' })}</div>`).join('')}</div>`
     + `<h3 class="g-sub">Polls</h3><div class="g-grid" style="--min:320px"><div class="ap-side">${A.pollChart(F.POLL, { width: 420 })}${A.pollList(F.POLL)}</div><div class="ap-paper">${A.pollBox(F.POLL)}</div></div>`
     + `<h3 class="g-sub">Ticker and wire</h3>${A.ticker(F.FEED.ticker)}<div style="margin-top:12px;max-width:640px">${A.wireStrip(F.FEED.wire)}</div>`
     + `<h3 class="g-sub">Gossip and Hansard</h3><div class="g-grid" style="--min:340px">${A.gossipColumn(F.FEED.gossip, { mode })}${A.hansard(F.FEED.hansard, { title: 'Oral Questions' })}</div>`));
@@ -118,10 +110,11 @@ function render() {
     A.newspaperIssue(F.ISSUE, { mode })));
   // ---------------------------------------------------------------- broadcast
   out.push(section('broadcast', 'TV and radio', '"The Nightly" on the fictional DBC; "Open Line" phone-in on the fictional CKOT.',
-    `<div class="g-grid" style="--min:320px">${A.tvCard(F.FEED.tv, { mode })}${A.radioCard(F.FEED.radio, { mode })}</div>`));
+    `<div class="g-grid" style="--min:320px">${A.tvCard(F.FEED.tv, { mode })}${A.radioCard(F.FEED.radio, { mode })}</div>`
+    + `<h3 class="g-sub">The real programmes (our own title cards)</h3><div class="g-grid" style="--min:320px">${[['The National', 'CBC'], ['Le Téléjournal', 'Radio-Canada'], ['CTV National News', 'CTV']].map(([show, network]) => A.tvCard({ ...F.FEED.tv, show, network })).join('')}${A.radioCard({ ...F.FEED.radio, show: 'As It Happens', station: 'CBC Radio' })}</div>`));
   // ---------------------------------------------------------------- cartoons
   const castPool = [C.clark, C.trudeau, C.broadbent, C.crosbie, C.roy, C.flora, C.player];
-  out.push(section('cartoons', `Editorial cartoons (${A.SCENES.length} scenes)`, 'Political metaphors only, always pen-and-ink caricatures (even in Photos mode). Code picks the scene and cast; the GM writes only the caption.',
+  out.push(section('cartoons', `Editorial cartoons (${A.SCENES.length} scenes)`, 'Political metaphors only, drawn in the poster style. Code picks the scene and cast; the GM writes only the caption.',
     `<div class="g-grid" style="--min:300px">${A.SCENES.map((s, i) => `<div>${A.cartoon({ sceneId: s.id, cast: Array.from({ length: s.castSlots }, (_, k) => ({ who: castPool[(i + k * 2) % castPool.length], label: null })), labels: Object.fromEntries(s.labelSlots.map((l) => [l, l.toUpperCase()])), caption: `${s.title}: a caption from the GM goes here.`, outletName: 'The National Ledger', signature: 'by "Kip"' }, { width: 400 })}</div>`).join('')}</div>`));
   // ---------------------------------------------------------------- juice
   out.push(section('juice', 'Juice: badges, stamps, meters, diary, chrome, slips', 'Visual juice never moves a number. Everything here shows a value the engine computed.',
@@ -163,14 +156,11 @@ function wire() {
   document.getElementById('g-stamp-btn').onclick = () => A.stampOn(document.getElementById('g-stampcard'), A.stamp('FILED', { size: 140 }));
   let noise = 20;
   document.getElementById('g-heckle-btn').onclick = () => { noise = noise >= 95 ? 10 : noise + 25; A.setHeckle(document.querySelector('#g-heckle .ap-meter--dial'), noise); };
-  document.querySelectorAll('.ap-credit').forEach((b) => b.addEventListener('click', () => b.closest('.ap-face').classList.toggle('show-credit')));
 }
 
-$('#g-photos').onchange = (e) => { prefs.mode = e.target.checked ? 'photo' : 'caricature'; render(); };
 $('#g-day').onchange = (e) => { document.documentElement.dataset.theme = e.target.checked ? 'day' : ''; document.documentElement.style.colorScheme = e.target.checked ? 'light' : 'dark'; };
 $('#g-reduce').onchange = (e) => { A.setMotion(e.target.checked ? 'reduce' : 'system'); document.documentElement.dataset.motion = e.target.checked ? 'reduce' : ''; };
 const q = new URLSearchParams(location.search);
-if (q.get('photos') === '1') { prefs.mode = 'photo'; $('#g-photos').checked = true; }
 if (q.get('day') === '1') { $('#g-day').checked = true; document.documentElement.dataset.theme = 'day'; }
 render();
 if (q.get('divide') === 'done') { A.setMotion('reduce'); A.animateDivision(document.querySelector('#g-chamber svg'), F.chamberFixture().division); }

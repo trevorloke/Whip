@@ -1,7 +1,7 @@
 // AllPol art kit: the single entry point CLIENT imports (ARCH §9.2). Pure functions return HTML/SVG strings
 // (every text value escaped inside); the animation kit and the avatar builder work on elements CLIENT hands in.
 // Styles: link art/art.css. Fonts (Google Fonts): Playfair Display, Inter, Old Standard TT, Oswald, Courier Prime,
-// UnifrakturMaguntia.
+// UnifrakturMaguntia; Archivo Black and Jost if linked (all have fallbacks). Faces are always drawn: no photographs.
 
 // faces
 export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram } from './faces.js';
@@ -11,11 +11,11 @@ export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
 // party and place
 export { emblem, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
-export { chamber, divisionText } from './chamber.js';
+export { chamber, divisionText, layoutSeats } from './chamber.js';
 // news kit
-export { masthead, longDate, shortDate, MASTHEAD_STYLES, WATERMARK } from './news/masthead.js';
+export { masthead, longDate, shortDate, MASTHEAD_STYLES, WATERMARK, NAMEPLATE_KEYS, nameplateKey } from './news/masthead.js';
 export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand } from './news/frontpage.js';
-export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution } from './news/broadcast.js';
+export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
 export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';
 export { cartoon, SCENES, SCENE_IDS } from './cartoons.js';
 // juice

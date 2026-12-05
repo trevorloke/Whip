@@ -1,69 +1,34 @@
-// Photo policy, emblems, map, chamber, the division animation and the size budgets (ARCH §13.3).
+// No photographs, emblems, map, the Westminster chamber, the division animation, news nameplates and the size
+// budgets (ARCH §13.3).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import * as A from '../../art/index.js';
 import * as F from '../../art/fixtures.js';
-import { PORTRAITS } from '../../art/portrait-index.js';
-import { personKind } from '../../engine/ids.js';
 
 const root = new URL('../../', import.meta.url);
 const P = (rel) => new URL(rel, root);
-const LICENCE = /^(Public domain.*|CC0.*|CC BY(-SA)? [\d.]+.*|Attribution|Attribution-ShareAlike)$/;
-const KINDS = ['pd', 'cc0', 'cc-by', 'cc-by-sa'];
 
-// ---------------------------------------------------------------- photos
-const index = JSON.parse(readFileSync(P('assets/portraits/index.json'), 'utf8'));
-const credits = readFileSync(P('assets/CREDITS.md'), 'utf8');
-
-test('every portrait index entry is a free, credited, small photo of a real person', () => {
-  assert.ok(Object.keys(index).length > 0);
-  for (const [id, e] of Object.entries(index)) {
-    assert.equal(personKind(id), 'real', `${id} must be a real person's id (no fic_/gen_/pc_)`);
-    assert.ok(!/^(fic|gen|pc)_/.test(id));
-    const f = P('assets/portraits/' + e.file);
-    assert.ok(existsSync(f), `${e.file} on disk`);
-    assert.ok(statSync(f).size <= 20 * 1024, `${e.file} ≤ 20 KB`);
-    assert.match(e.licence, LICENCE, `${id} licence ${e.licence}`);
-    assert.ok(KINDS.includes(e.licenceKind), `${id} kind ${e.licenceKind}`);
-    assert.ok(e.author && e.author.trim(), `${id} author`);
-    assert.match(e.sourceUrl, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, `${id} file page`);
-    assert.ok(e.credit && e.credit.includes(e.licence), `${id} credit`);
-    assert.ok(credits.includes('`' + id + '`') && credits.includes(e.sourceUrl), `CREDITS.md lists ${id}`);
-    assert.ok(!/\b(NC|ND|non-?commercial|no ?deriv|fair use)\b/i.test(e.licence));
+// ---------------------------------------------------------------- no photographs
+test('no photographs ship: no portrait files, no photo index, no <img> in any face', () => {
+  assert.ok(!existsSync(P('assets/portraits/')), 'assets/portraits/ is gone');
+  assert.ok(!existsSync(P('art/portrait-index.js')), 'art/portrait-index.js is gone');
+  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) walk(new URL(e.name + '/', url), out); else out.push(e.name); } return out; };
+  assert.ok(!walk(P('assets/')).some((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)), 'no raster images in assets/');
+  for (const who of [F.CAST.clark, F.CAST.trudeau, { id: 'fic_somebody', name: 'Somebody', party: 'LIB' }]) {
+    for (const mode of ['photo', 'caricature', undefined]) {
+      const html = A.face(who, { mode, size: 'lg', credit: true });
+      assert.ok(!html.includes('<img'), `${who.id} ${mode}: drawn, never a photo`);
+      assert.ok(!html.includes('ap-credit'), 'no photo-credit button');
+      assert.match(html, /<svg[\s>]/);
+    }
   }
-});
-
-test('every file on disk is in the index, and art/portrait-index.js matches it', () => {
-  const files = readdirSync(P('assets/portraits/')).filter((f) => f.endsWith('.jpg'));
-  const indexed = new Set(Object.values(index).map((e) => e.file));
-  for (const f of files) assert.ok(indexed.has(f), `${f} is not in index.json`);
-  const FIELDS = ['file', 'name', 'title', 'author', 'licence', 'sourceUrl', 'credit', 'year', 'period'];
-  assert.deepEqual(Object.keys(PORTRAITS).sort(), Object.keys(index).sort());
-  for (const [id, e] of Object.entries(index)) for (const k of FIELDS) assert.deepEqual(PORTRAITS[id][k], e[k] ?? null, `${id}.${k}`);
-});
-
-test('portraits are only for real people in the data; photos outside the period are flagged', () => {
-  const listOf = (d) => (Array.isArray(d) ? d : Object.values(d).find(Array.isArray) || []);
-  const ids = new Set([...listOf(JSON.parse(readFileSync(P('data/npcs-core.json')))), ...listOf(JSON.parse(readFileSync(P('data/npcs-mps.json'))))].map((p) => p.id));
-  for (const [id, e] of Object.entries(index)) {
-    assert.ok(ids.has(id), `${id} not in data`);
-    if (e.year != null && (e.year < 1968 || e.year > 1990)) assert.equal(e.period, false, `${id} (${e.year}) must be marked non-period`);
-  }
-  for (const id of Object.keys(index)) assert.equal(A.hasPhoto(id), index[id].period !== false);
-});
-
-test('face() uses the photo only in Photos mode, credits it, and never hotlinks', () => {
-  const id = Object.keys(index).find((k) => index[k].period !== false);
-  if (!id) return;
-  const photo = A.face({ id, name: index[id].name, party: 'PC' }, { mode: 'photo', size: 'lg', credit: true });
-  assert.match(photo, /<img [^>]*src="[^"]*portraits\/[^"]+\.jpg"/);
-  assert.ok(!/src="https?:/.test(photo));
-  assert.ok(photo.includes(A.esc(index[id].author)) || photo.includes(A.esc(index[id].credit)) || /title="[^"]*Wikimedia/.test(photo));
-  const car = A.face({ id, name: index[id].name, party: 'PC' }, { mode: 'caricature', size: 'lg' });
-  assert.ok(!car.includes('<img'));
-  const fic = A.face({ id: 'fic_somebody', name: 'Somebody', party: 'LIB' }, { mode: 'photo' });
-  assert.ok(!fic.includes('<img'), 'fictional people never get a photo');
+  assert.equal(A.hasPhoto('npc_joe_clark'), false);
+  assert.equal(A.portraitCredit('npc_joe_clark'), null);
+  assert.equal(A.portraitCount(), 0);
+  const credits = readFileSync(P('assets/CREDITS.md'), 'utf8');
+  assert.ok(!/wikimedia|commons\.wikimedia/i.test(credits), 'CREDITS.md lists no photos');
+  assert.match(credits, /no photographs/i);
 });
 
 // ---------------------------------------------------------------- emblems
@@ -110,17 +75,61 @@ test('the map: 12 provinces and territories, NWT as one shape, labels and a matc
 test('the chamber: 282 seats including the Speaker; the government on the Speaker\'s right', () => {
   const view = F.chamberFixture();
   const svg = A.chamber(view);
-  const seats = [...svg.matchAll(/<g class="ap-seat[^"]*" data-mp="[^"]*" data-party="([A-Z]*)" data-side="(\w+)"[^>]*transform="translate\(([\d.]+) /g)];
+  const seats = [...svg.matchAll(/<g class="ap-seat[^"]*" data-mp="[^"]*" data-party="([A-Z]*)" data-side="(\w+)"[^>]*transform="translate\(([\d.]+) ([\d.]+)\)/g)];
   assert.equal(seats.length, 282);
   assert.equal(seats.filter((m) => m[2] === 'speaker').length, 1);
   const by = (side) => seats.filter((m) => m[2] === side);
   assert.equal(by('government').length, 136);
   assert.equal(by('opposition').length, 145);
-  const vb = svg.match(/viewBox="0 0 ([\d.]+)/)[1] / 2;
-  // the Speaker faces down the chamber, so his right is screen left
-  assert.ok(by('government').every((m) => Number(m[3]) < vb));
-  assert.ok(by('opposition').every((m) => Number(m[3]) > vb));
+  // landscape (default): the Speaker at the left, so his right hand is the bottom of the picture
+  const [, , W, H] = svg.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
+  assert.ok(W > H);
+  const spk = by('speaker')[0];
+  assert.ok(Number(spk[3]) < W * 0.2, 'the Speaker sits at the head of the room');
+  assert.ok(by('government').every((m) => Number(m[4]) > H / 2));
+  assert.ok(by('opposition').every((m) => Number(m[4]) < H / 2));
+  // portrait: the Speaker at the top, his right is screen left (seen from above, he faces down the room)
+  const ps = A.chamber(view, { orientation: 'portrait' });
+  const pseats = [...ps.matchAll(/data-side="(government|opposition)"[^>]*transform="translate\(([\d.]+) ([\d.]+)\)/g)];
+  const pw = Number(ps.match(/viewBox="0 0 ([\d.]+)/)[1]);
+  assert.ok(pseats.filter((m) => m[1] === 'government').every((m) => Number(m[2]) < pw / 2));
+  assert.ok(pseats.filter((m) => m[1] === 'opposition').every((m) => Number(m[2]) > pw / 2));
+  // furniture from the research: the Speaker drawn in the chair, the Table, the Mace, the Bar, galleries, labels
+  for (const s of [/class="ap-speaker"/, /class="ap-table-of-house"/, /class="ap-mace"/, /THE BAR/, /PRESS GALLERY/, /SPEAKER&#39;S RIGHT/, /SPEAKER&#39;S LEFT/, /SERGEANT-AT-ARMS/]) assert.match(svg, s);
+  assert.match(svg, /data-count="yeas"/);
+  assert.match(svg, /class="ap-division-banner"/);
   assert.match(A.divisionText(view.division), /139/);
+});
+
+test('seat layout follows the research fill rule: leaders at seat 11, party blocks from the Speaker end', () => {
+  const view = F.chamberFixture();
+  const lay = A.layoutSeats(view.seats.filter((s) => s.side !== 'speaker'));
+  const first = (party) => view.seats.find((s) => s.party === party && s.side !== 'speaker');
+  assert.deepEqual(lay.get(first('PC').mpId), { side: 'government', row: 1, k: 11 });
+  assert.deepEqual(lay.get(first('LIB').mpId), { side: 'opposition', row: 1, k: 11 });
+  assert.equal(lay.get(first('SC').mpId).k, 25, 'the Créditistes have the last block');
+  assert.equal(lay.get(first('SC').mpId).row, 1);
+  const ndp = lay.get(first('NDP').mpId);
+  assert.ok(ndp.k >= 20 && ndp.row === 1);
+  const seen = new Set();
+  for (const s of view.seats) { if (s.side === 'speaker') continue; const p = lay.get(s.mpId); const key = p.side + p.row + '-' + p.k; assert.ok(!seen.has(key), 'one member per place'); seen.add(key); assert.ok(p.row >= 1 && p.row <= 6 && p.k >= 1 && p.k <= 26); }
+  // overflow: a 200-member government spills to the far end of the other side
+  const big = Array.from({ length: 200 }, (_, i) => ({ mpId: 'g' + i, party: 'LIB', side: 'government' }));
+  const L2 = A.layoutSeats(big);
+  assert.equal([...big].filter((m) => L2.get(m.mpId)).length, 200);
+  assert.ok([...big].some((m) => L2.get(m.mpId).side === 'opposition'));
+});
+
+test('the chamber shows a finished division: tally, badges and the result banner', () => {
+  const view = F.chamberFixture();
+  const svg = A.chamber(view, { showStanding: true });
+  assert.equal((svg.match(/class="ap-seat[^"]*is-yea/g) || []).length, 139);
+  assert.equal((svg.match(/class="ap-seat[^"]*is-nay/g) || []).length, 133);
+  assert.match(svg, /data-count="yeas">139</);
+  assert.match(svg, /CARRIED/);
+  const cow = A.chamber(view, { committee: true });
+  assert.ok(!/class="ap-speaker"/.test(cow), 'in committee the Speaker\'s chair is empty');
+  assert.match(cow, /MACE BELOW THE TABLE/);
 });
 
 function fakeSvg(svgString) {
@@ -195,3 +204,46 @@ test('size budgets: assets ≤ 8 MB, art code ≤ 400 KB', () => {
   walk(P('art/'));
   assert.ok(art <= 400 * 1024, `art ${art}`);
 });
+
+// ---------------------------------------------------------------- news kit
+test('real papers get their own nameplates, matched by id or name; fictional ones keep the period styles', () => {
+  const real = [['O-globe', 'The Globe and Mail'], ['O-star', 'The Toronto Star'], ['O-lapresse', 'La Presse'], ['O-ledevoir', 'Le Devoir'], ['O-ocitizen', 'The Ottawa Citizen'], ['O-ptbo', 'The Peterborough Examiner'], ['O-calherald', 'Calgary Herald'], ['O-chronicle', 'The Chronicle-Herald'], ['O-tsun', 'Toronto Sun'], ['O-gazette', 'The Gazette'], ['O-wfp', 'Winnipeg Free Press'], ['O-vsun', 'The Vancouver Sun'], ['O-macleans', "Maclean's"]];
+  const keys = new Set();
+  for (const [id, name] of real) {
+    for (const o of [{ id, name, mastheadStyle: 'broadsheet_classic' }, { id: 'O-local-XX-001', name, mastheadStyle: 'broadsheet_modern' }]) {
+      const h = A.masthead(o, { date: '1979-12-12' });
+      const k = h.match(/data-nameplate="(\w+)"/);
+      assert.ok(k, `${name} (${o.id}) has a nameplate`);
+      keys.add(k[1]);
+      assert.match(h, new RegExp(`aria-label="${A.esc(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+      assert.ok(!/<img/.test(h), 'drawn, not a logo image');
+    }
+  }
+  assert.equal(keys.size, real.length);
+  assert.ok(!/data-nameplate/.test(A.masthead({ name: 'The National Ledger', mastheadStyle: 'broadsheet_classic' })));
+});
+
+test('the real programmes get title cards; the ticker drops repeats and does not loop one headline', () => {
+  assert.match(A.tvCard({ show: 'The National', network: 'CBC', lead: { headline: 'x' } }), /ap-ident--national/);
+  assert.match(A.tvCard({ show: 'Le Téléjournal', network: 'Radio-Canada', lead: {} }), /ap-ident--telejournal/);
+  assert.match(A.tvCard({ show: 'CTV National News', network: 'CTV', lead: {} }), /ap-ident--ctv/);
+  assert.match(A.radioCard({ show: 'As It Happens', station: 'CBC Radio' }), /ap-ident--aih/);
+  assert.ok(!/ap-ident/.test(A.tvCard({ show: 'The Nightly', network: 'DBC Television', lead: {} })));
+  const one = A.ticker([{ text: 'Budget tonight' }, { text: 'Budget  tonight' }, 'budget tonight']);
+  assert.equal((one.match(/class="ap-tick"/g) || []).length, 1);
+  assert.match(one, /is-static/);
+  assert.ok(!/ap-ticker-dup/.test(one));
+  const two = A.ticker(['A', 'B', 'A']);
+  assert.equal((two.match(/<span class="ap-tick">A</g) || []).length, 2, 'A once in the track and once in the loop copy');
+  assert.match(two, /ap-ticker-dup/);
+});
+
+test('the seat count is a bar with a winning line and a legend that never drops a count', () => {
+  const svg = A.hemicycle({ PC: 136, LIB: 114, NDP: 26, SC: 6, OTH: 0, vacant: 0 }, { highlightParty: 'PC', majority: 142 });
+  assert.match(svg, /142 to win/);
+  for (const t of ['PC 136', 'Lib 114', 'NDP 26', 'SC 6']) assert.ok(svg.includes(t), t);
+  const [, , W, H] = svg.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
+  for (const m of svg.matchAll(/translate\(([\d.]+) ([\d.]+)\)/g)) { assert.ok(Number(m[1]) < W && Number(m[2]) < H, 'legend inside the frame'); }
+  assert.ok(!/<circle/.test(svg), 'no hemicycle dots');
+});
+

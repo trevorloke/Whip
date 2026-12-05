@@ -179,7 +179,8 @@ export function chamberFixture() {
   const yeaIds = seats.filter((s) => (s.party === 'LIB' || s.party === 'NDP') && s.side === 'opposition').map((s) => s.mpId).slice(0, 139);
   const nayIds = seats.filter((s) => s.party === 'PC').map((s) => s.mpId).slice(0, 133);
   const rowsOf = (ids) => { const by = new Map(); for (const id of ids) { const s = seats.find((x) => x.mpId === id); const k = s.side + s.row; if (!by.has(k)) by.set(k, []); by.get(k).push(id); } return [...by.values()].flatMap((r) => { const out = []; for (let i = 0; i < r.length; i += 10) out.push(r.slice(i, i + 10)); return out; }); };
-  return { seats, division: { motion: 'Subamendment (Mr. Rae) to the budget motion', sequence: [{ phase: 'yeas', rows: rowsOf(yeaIds) }, { phase: 'nays', rows: rowsOf(nayIds) }], result: { yeas: 139, nays: 133 }, band: 'exact' } };
+  const speaker = { id: 'npc_james_jerome', name: 'James Jerome', gender: 'm', born: 1933, real: true, kind: 'real', party: 'LIB', role: 'Speaker' };
+  return { seats, speaker, division: { motion: 'Subamendment (Mr. Rae) to the budget motion', sequence: [{ phase: 'yeas', rows: rowsOf(yeaIds) }, { phase: 'nays', rows: rowsOf(nayIds) }], result: { yeas: 139, nays: 133 }, band: 'exact' } };
 }
 
 export const MAPVIEW = {

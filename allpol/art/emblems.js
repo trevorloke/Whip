@@ -1,8 +1,19 @@
-// Original party emblems (ARCH §9.1 rule 5, §9.5). Period campaign-badge style in each party's colour,
+// Original party emblems (ARCH §9.1 rule 5, §9.5). Poster-style campaign badges in each party's colour (flat
+// fields, a sunburst behind the motif, one shade tone and a hard highlight, a heavy outline),
 // with the party's name as text. NOT the parties' logos: no maple-leaf box, no arrow, no wordmark.
 // Motifs are AllPol inventions: PC the Peace Tower, Liberal an oil lamp, NDP a sunrise over a field,
 // Social Credit a wheat sheaf, Other a ballot box.
 import { esc, n, PARTY, sizePx, darken, lighten } from './util.js';
+
+/** Sunburst wedges inside radius r, alternating with the field (poster backgrounds, same as the portraits'). */
+function rays(r, color, count = 12) {
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2, b = a + Math.PI / count;
+    d += `M0 0 L${n(Math.cos(a) * r)} ${n(Math.sin(a) * r)} L${n(Math.cos(b) * r)} ${n(Math.sin(b) * r)} Z`;
+  }
+  return `<path d="${d}" fill="${color}"/>`;
+}
 
 const MOTIF = {
   // all motifs drawn in a 40x40 box centred on (0,0)
@@ -44,8 +55,9 @@ export function emblem(party, opts = {}) {
     const w = px * 3.2, h = px;
     const text = (opts.text || P.short).toUpperCase();
     return head('0 0 160 50', w, h)
-      + `<rect x="1" y="1" width="158" height="48" rx="8" fill="${P.color}" stroke="${darken(P.color, 0.35)}" stroke-width="2"/>`
-      + `<g transform="translate(25 25) scale(0.85)"><circle r="20" fill="#fff" opacity="0.95"/>${MOTIF[p](P.color)}</g>`
+      + `<rect x="1.5" y="1.5" width="157" height="47" rx="8" fill="${P.color}" stroke="#141820" stroke-width="3"/>`
+      + `<path d="M52 49 L76 1 H92 L68 49 Z" fill="${darken(P.color, 0.18)}"/><path d="M3 10 Q3 3 10 3 H150" fill="none" stroke="#fff" stroke-width="2" opacity="0.35"/>`
+      + `<g transform="translate(25 25) scale(0.85)"><circle r="20" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>${MOTIF[p](P.color)}</g>`
       + `<text x="100" y="27" text-anchor="middle" dominant-baseline="central" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${text.length > 9 ? 15 : 19}" letter-spacing="1" fill="#fff">${esc(text)}</text></svg>`;
   }
   if (variant === 'rosette') {
@@ -65,12 +77,14 @@ export function emblem(party, opts = {}) {
   const ink = mono ? (opts.color || 'currentColor') : '#fff';
   const field = mono ? 'none' : P.color;
   return head('-50 -50 100 100', px, px)
-    + (mono ? '' : `<circle r="49" fill="${darken(P.color, 0.35)}"/>`)
+    + (mono ? '' : `<circle r="49" fill="#141820"/>`)
     + `<circle r="${mono ? 47 : 46}" fill="${field}" stroke="${mono ? ink : '#e3b54a'}" stroke-width="${mono ? 2.5 : 2}"/>`
-    + `<circle r="31" fill="${mono ? 'none' : '#f7f1e1'}" stroke="${mono ? ink : '#e3b54a'}" stroke-width="${mono ? 2 : 1.6}"/>`
+    + (mono ? '' : `<path d="M32.5 -32.5 A46 46 0 0 1 -32.5 32.5 A40 40 0 0 0 32.5 -32.5 Z" fill="${darken(P.color, 0.22)}"/>`)
+    + `<circle r="31" fill="${mono ? 'none' : '#f7f1e1'}" stroke="${mono ? ink : '#141820'}" stroke-width="${mono ? 2 : 2.4}"/>`
+    + (mono ? '' : rays(30, lighten(P.color, 0.78)) + `<circle r="30" fill="none" stroke="#e3b54a" stroke-width="1"/>`)
     + ringText(NAME_LONG[p], 38.5, NAME_LONG[p].length > 20 ? 7.2 : 8.4, ink, -90, NAME_LONG[p].length > 20 ? 300 : 250)
     + `<g transform="scale(0.95)">${MOTIF[p](mono ? ink : P.color)}</g>`
-    + (mono ? '' : `<path d="M-30 -10 A31 31 0 0 1 10 -30" fill="none" stroke="#fff" stroke-width="3" opacity="0.25"/>`)
+    + (mono ? '' : `<path d="M-38 -14 A40 40 0 0 1 -14 -38" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`)
     + `</svg>`;
 }
 
