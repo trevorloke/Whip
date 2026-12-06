@@ -41,3 +41,25 @@ test('owner rules 34-36: a blank builder is refused; a non-MP keeps the real mem
     assert.equal(acts.find((a) => a.id === 'write_story')?.available, true);
   }
 });
+
+test('rule 32: play a real person (PM Clark) through the December vote; any party; no baggage', async () => {
+  const { realPeopleForPicker, applyRealPerson } = await import('../../engine/creation.js');
+  const { newGame } = await import('../../engine/api.js');
+  const { memoryStore } = await import('../../engine/save.js');
+  const w = await getWorld();
+  const all = realPeopleForPicker(w);
+  assert.ok(new Set(all.map((p) => p.party)).size >= 3, 'any party');
+  assert.ok(realPeopleForPicker(w, 'clark').some((p) => p.id === 'npc_joe_clark'));
+  const ch = applyRealPerson(w, 'npc_joe_clark', { attrs: {}, background: ['lawyer'], traits: [], skills: [], ambitions: ['pm'] });
+  assert.ok(bpPreview(w, { ...ch, baggage: ['affair'] }).errors.length > 0, 'no invented misconduct');
+  assert.deepEqual(bpPreview(w, ch).errors, []);
+  const g = await newGame(w, ch, { seed: 3, gmMode: 'mock', store: memoryStore() });
+  g.noAutosave = true;
+  const s = g.state;
+  assert.equal(s.player.name, 'Joe Clark');
+  assert.equal(s.player.alternateHistory, true);
+  assert.match(s.player.office || '', /Prime Minister/);
+  assert.equal(s.government.pm, s.player.id);
+  assert.equal(s.npcs.npc_joe_clark?.status, 'absent_from_world');
+  while (g.week < 30 && !g.state.ending) { await g.holdWeek(); if (g.state.ending) break; g.nextWeek(); }
+});

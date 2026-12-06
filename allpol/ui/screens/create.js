@@ -2,7 +2,8 @@
 // builder over nine steps with a running Bio Point ledger and a live sheet on every step. The BP figures come
 // from the engine's catalogue and bpPreview; the descriptions from CONTENT's creation-text.json.
 import { S, W, art, esc, prefs, toast, rng, gmMode } from '../core.js';
-import { creationCatalog, bpPreview, ridingsForPicker, newGame } from '../../engine/api.js';
+import { creationCatalog, bpPreview, ridingsForPicker, newGame, realPeopleForPicker, applyRealPerson } from '../../engine/api.js';
+let realQ = '';
 import { partyField } from '../kit/scene.js';
 import { openWeek } from '../forum/plan.js';
 import { sunburst } from '../kit/delight.js';
@@ -90,9 +91,16 @@ function full(n) {
 const radio = (name, val, cur, label, desc, extra2 = '') => `<label class="ui-opt${cur === val ? ' is-on' : ''}${extra2.includes('disabled') ? ' is-disabled' : ''}"><input type="radio" name="${name}" value="${esc(val)}" data-action="choose" data-field="${name}" ${cur === val ? 'checked' : ''} ${extra2}><b>${esc(label)}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label>`;
 const check = (name, val, on, label, desc, bp) => `<label class="ui-opt ui-opt--check${on ? ' is-on' : ''}"><input type="checkbox" value="${esc(val)}" data-action="toggle" data-field="${name}" ${on ? 'checked' : ''}><b>${esc(label)}${bp != null ? ` <i class="ui-bp-chip ${bp < 0 ? 'is-refund' : ''}">${bp > 0 ? '+' : ''}${bp} BP</i>` : ''}</b>${desc ? `<span>${esc(desc)}</span>` : ''}</label>`;
 
+function realPicker(c) {
+  const n = c.realNpcId ? W().npcs[c.realNpcId] : null;
+  if (n) return `<fieldset class="ui-fs"><legend>Playing a real person</legend><p><b>${esc(n.name)}</b>${n.roles1979?.[0] ? ` · ${esc(n.roles1979[0])}` : ''}</p><p class="ui-help">Alternate history: from 4 June 1979 their story is yours. The game never invents misconduct by real people, so baggage stays empty. They are no longer an NPC.</p><button type="button" class="ui-btn ui-btn--small" data-action="real-clear">Build my own instead</button></fieldset>`;
+  const list = realQ.trim().length >= 2 ? realPeopleForPicker(W(), realQ).slice(0, 30) : [];
+  return `<fieldset class="ui-fs"><legend>Or play a real person</legend><p class="ui-help">Any real 1979 MP, minister or leader, any party (alternate history). Type 2+ letters of a name, riding or office.</p><input type="search" class="ui-input" placeholder="e.g. Clark, Trudeau, Broadbent" value="${esc(realQ)}" data-action="real-q" aria-label="Search real people">
+  <ul class="ui-real-list">${list.map((p) => `<li><button type="button" class="ui-btn ui-btn--small" data-action="real-pick" data-id="${esc(p.id)}">${esc(p.name)}</button> ${esc(p.party)} · ${esc(p.riding)}${p.office ? ` · ${esc(p.office)}` : ''}</li>`).join('')}</ul></fieldset>`;
+}
 function stepStart(c) {
   const C2 = cat();
-  return `<fieldset class="ui-fs"><legend>Your position ${dice('position')}</legend>${Object.entries(C2.positions).map(([k, m]) => radio('position', k, c.position, m.label, POS_HELP[k])).join('')}</fieldset>
+  return `${realPicker(c)}<fieldset class="ui-fs"><legend>Your position ${dice('position')}</legend>${Object.entries(C2.positions).map(([k, m]) => radio('position', k, c.position, m.label, POS_HELP[k])).join('')}</fieldset>
   ${c.position === 'media' ? `<fieldset class="ui-fs"><legend>Your outlet ${dice('outlet')}</legend>${C2.outlets.map((o) => radio('outlet', o.id, c.outlet, o.name, '')).join('')}</fieldset>` : ''}
   <fieldset class="ui-fs"><legend>${c.position === 'media' ? 'Your political sympathies' : 'Party'} ${dice('party')}</legend><div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => `<label class="ui-party${c.party === k ? ' is-on' : ''}${p.enabled ? '' : ' is-disabled'}"><input type="radio" name="party" value="${k}" data-action="choose" data-field="party" ${c.party === k ? 'checked' : ''} ${p.enabled ? '' : 'disabled'}>${art.emblem(k, { size: 64 })}<b>${esc(p.label)}</b><span>${p.seats} seats · ${esc(p.difficulty)}${p.enabled ? '' : ` · arrives in ${esc(p.arrives)}`}</span></label>`).join('')}</div></fieldset>`;
 }
@@ -151,6 +159,7 @@ function stepTraits(c) {
 function stepBaggage(c) {
   const C2 = cat();
   const bg = c.baggage || [];
+  if (c.realNpcId) return '<p class="ui-help">You are playing a real person. The game never invents misconduct by real people, so there is no baggage to take.</p>';
   return `<p class="ui-help">${esc(CT?.baggageCapsNote || '')}</p>${bg.length > 1 ? '<p class="ui-warn">Stacking: each item beyond the first raises the starting exposure of every item.</p>' : ''}<div class="ui-checkgrid ui-checkgrid--baggage">${Object.entries(C2.baggage).map(([k, b]) => `<label class="ui-opt ui-opt--check ui-baggage${bg.includes(k) ? ' is-on' : ''}"><input type="checkbox" value="${k}" data-action="toggle" data-field="baggage" ${bg.includes(k) ? 'checked' : ''}><b>${esc(b.label)} <i class="ui-bp-chip is-refund">−${b.refund} BP</i> <i class="ui-sev ui-sev--${esc(b.severity)}">${esc(b.severity)}</i></b><span>${esc(CT?.baggage?.[k]?.effects || '')}</span>${CT?.baggage?.[k]?.story ? `<em>${esc(CT.baggage[k].story)}</em>` : ''}</label>`).join('')}</div>`;
 }
 function stepReview(c) {
@@ -177,9 +186,11 @@ export function mount(root, { args }) {
   root.querySelectorAll('input[data-action="text"], textarea[data-action="text"]').forEach((i) => i.addEventListener('change', () => { const c = choices(); const f = i.dataset.field; c[f] = f === 'age' ? +i.value : i.value; S.keepScroll = true; S.render(); }));
   const q = root.querySelector('input[data-action="riding-q"]');
   q?.addEventListener('input', () => { ridingFilter.q = q.value; clearTimeout(q._t); q._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('input[data-action="riding-q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
+  const rq = root.querySelector('input[data-action="real-q"]');
+  rq?.addEventListener('input', () => { realQ = rq.value; clearTimeout(rq._t); rq._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('input[data-action="real-q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
   root.querySelectorAll('[data-prov]').forEach((el) => { if (el.tagName !== 'BUTTON') el.addEventListener('click', () => { ridingFilter = { prov: el.dataset.prov, q: '' }; S.keepScroll = true; S.render(); }); });
   root.querySelectorAll('input[data-action="zero"]').forEach((i) => i.addEventListener('change', () => { const z = zero(); z[i.dataset.field] = i.type === 'checkbox' ? i.checked : i.value; S.keepScroll = true; S.render(); }));
-  root.querySelectorAll('input[data-action="choose"]').forEach((i) => i.addEventListener('change', () => { const c = choices(); c[i.dataset.field] = i.value; S.keepScroll = true; S.render(); }));
+  root.querySelectorAll('input[data-action="choose"]').forEach((i) => i.addEventListener('change', () => { const c = choices(); c[i.dataset.field] = i.value; if (['position', 'party', 'ridingId'].includes(i.dataset.field)) delete c.realNpcId; S.keepScroll = true; S.render(); }));
   root.querySelectorAll('input[data-action="toggle"]').forEach((i) => i.addEventListener('change', () => {
     const c = choices(); const f = i.dataset.field;
     if (f === 'skills') { const l = (c.skills || []).map((s) => (typeof s === 'string' ? { id: s } : s)); c.skills = i.checked ? [...l, { id: i.value }] : l.filter((s) => s.id !== i.value); }
@@ -195,6 +206,8 @@ export async function onAction(act, el) {
   if (act === 'attr') { const a = el.dataset.attr; c.attrs = { ...(c.attrs || {}) }; c.attrs[a] = Math.max(1, Math.min(10, (c.attrs[a] ?? 3) + +el.dataset.d)); S.keepScroll = true; S.render(); return true; }
   if (act === 'lang') { const l = el.dataset.lang; c.lang = { ...(c.lang || {}) }; c.lang[l] = Math.max(0, Math.min(3, (c.lang[l] ?? 0) + +el.dataset.d)); S.keepScroll = true; S.render(); return true; }
   if (act === 'file') { const f = el.dataset.file; const l = (c.skills || []).map((s) => (typeof s === 'string' ? { id: s } : s)); const has = l.some((s) => s.id === 'file' && s.file === f); c.skills = has ? l.filter((s) => !(s.id === 'file' && s.file === f)) : [...l, { id: 'file', file: f }]; S.keepScroll = true; S.render(); return true; }
+  if (act === 'real-pick') { S.creation = applyRealPerson(W(), el.dataset.id, { ...c, baggage: [] }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'real-clear') { delete c.realNpcId; S.keepScroll = true; S.render(); return true; }
   if (act === 'riding-prov') { ridingFilter = { prov: el.dataset.prov, q: '' }; S.keepScroll = true; S.render(); return true; }
   return false;
 }

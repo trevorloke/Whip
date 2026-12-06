@@ -52,6 +52,26 @@ export function ridingsForPicker(world, party = 'PC', any = false) {
   return byProv;
 }
 
+/** Rule 32: the real 1979 MPs (any party, ministers and leaders included) the player may play, filtered by `q`. */
+export function realPeopleForPicker(world, q = '') {
+  const needle = String(q || '').toLowerCase().trim(), out = [];
+  for (const r of world.ridings) {
+    const n = world.npcs[r.mpNpcId];
+    if (!n?.real) continue;
+    const office = (n.roles1979 || [])[0] || null;
+    const row = { id: n.id, name: n.name, party: n.party, ridingId: r.id, riding: r.name, prov: r.prov, office };
+    if (!needle || `${n.name} ${r.name} ${n.party} ${office || ''}`.toLowerCase().includes(needle)) out.push(row);
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Choices that adopt a real person: their name, party, riding and office (DESIGN 12.4: alternate history). */
+export function applyRealPerson(world, npcId, base = {}) {
+  const n = world.npcs[npcId], r = world.ridings.find((x) => x.mpNpcId === npcId);
+  if (!n?.real || !r) throw new Error(`not a playable real person: ${npcId}`);
+  return { ...base, position: 'mp', realNpcId: n.id, name: n.name, party: n.party, ridingId: r.id, gender: n.gender || '?', age: n.born ? 1979 - n.born : (base.age || 40), outlet: null };
+}
+
 export function applyArchetype(world, id) {
   const a = (world.archetypes || []).find((x) => x.id === id);
   if (!a) throw new Error(`unknown archetype ${id}`);
@@ -74,13 +94,15 @@ export function bpPreview(world, c = {}) {
   const posn = c.position === undefined ? 'mp' : c.position;
   if (!POSITIONS[posn]) errors.push('Pick a position.');
   if (!c.party) errors.push('Pick a party.');
+  if (c.realNpcId && (posn !== 'mp' || world.ridingById?.[c.ridingId]?.mpNpcId !== c.realNpcId)) errors.push('A real person keeps their own seat.');
+  if (c.realNpcId && (c.baggage || []).length) errors.push('No invented misconduct for a real person: clear the baggage.');
   if (!String(c.name || '').trim()) errors.push('Pick a name.');
   const r = world.ridingById?.[c.ridingId];
   if (!r) errors.push(posn === 'mp' || posn === 'candidate' ? 'Pick a riding.' : 'Pick a home riding.');
   else if (posn !== 'mp') { /* home base or the riding being contested: no seat, no price */ }
   else {
     if (r.winner1979 !== party) errors.push(`${r.name} was not won by your party in 1979.`);
-    if (r.locked) errors.push(`${r.name} is held by ${world.npcs[r.heldBy]?.name || 'a minister or officer'} (${r.lockReason}).`);
+    if (r.locked && !(c.realNpcId && r.mpNpcId === c.realNpcId)) errors.push(`${r.name} is held by ${world.npcs[r.heldBy]?.name || 'a minister or officer'} (${r.lockReason}).`);
     const price = RIDING_PRICE[r.margin] ?? 0;
     if (price) lines.push({ label: `Riding: ${r.name} (${r.margin})`, bp: price });
   }
@@ -249,9 +271,12 @@ export function finalize(world, choices, seed = 1, opts = {}) {
     xp: { fr: 0, en: 0 }, accomplishmentsLog: [], votes: { attended: 0, missed: 0, confidenceMissed: 0 }, house: { qpWeeks: [], committee: null, named: 0 },
     stressHistory: [], burnout: null, hoursWorked: 0,
   };
+  const realN = c.realNpcId ? world.npcs[c.realNpcId] : null;
+  if (realN) Object.assign(s.player, { realPersonId: realN.id, real: true, alternateHistory: true, office: (realN.roles1979 || [])[0] || null, roles1979: realN.roles1979 || [], name: realN.name, wiki: realN.wiki || null });
   // the world
   initParties(s, world);
   s.government = { party: 'PC', pm: world.partyLeaders?.PC || 'npc_joe_clark', minority: true, since: '1979-06-04', confidenceLost: false };
+  if (realN && s.government.pm === realN.id) s.government.pm = id;
   for (const rr of world.ridings) s.ridings[rr.id] = { mp: rr.mpNpcId };
   if (isMP(c)) s.ridings[r.id].mp = id;
   initNpcs(s, world);
