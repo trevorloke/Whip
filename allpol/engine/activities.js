@@ -65,6 +65,9 @@ export function availableActivities(state, world) {
     let ok = true, why = null;
     if (a.hidden && !(id === 'maiden_speech' && state.house?.maidenSpeechOffered && !p.maiden.speech)) { ok = false; why = 'not offered'; }
     if (a.when === 'sitting' && !sitting) { ok = false; why = 'the House is not sitting'; }
+    const pos = p.position || 'mp';
+    if (a.positions && !a.positions.includes(pos)) { ok = false; why = 'not your job'; }
+    if (!a.positions && pos !== 'mp' && a.group === 'ottawa') { ok = false; why = 'Members of Parliament only'; }
     if (a.gov && !govt) { ok = false; why = 'government members only'; }
     if (a.gate?.whip != null && p.meters.whip < a.gate.whip) { ok = false; why = 'needs the whip on side'; }
     if (a.needsSlot && !state.house?.qpRoster?.[state.week]) { ok = false; why = 'no QP slot this week'; }
@@ -110,6 +113,11 @@ export function baseEffects(state, world, id, hours) {
     case 'written_question': add(`file.${state.player.house?.committeeFile || 'transport'}`, 1); break;
     case 'committee_work': add(`file.${state.player.house?.committeeFile || 'transport'}`, (hours / 3) * e.filePer3h); add('caucus', (hours / 6) * e.caucusPer6h); break;
     case 'lobby_minister': break;
+    case 'write_story': add('profile', e.profile * hours / 2); add('press', e.press); break;
+    case 'work_sources': add('caucus', e.caucus * hours); break;
+    case 'senate_sitting': case 'brief_principal': add(`file.${topFile(state)}`, (hours / 3) * e.filePer3h); if (e.caucus) add('caucus', e.caucus); break;
+    case 'speechwrite': add('caucus', e.caucus); break;
+    case 'nomination_work': add('association', e.association); add('local', e.local); break;
     case 'social_circuit': add('caucus', 0.25 * hours); add('money.personal', -100); break;
     case 'scrum': add('press', 1); add('profile', e.profile * 0.5); break;
     case 'cultivate_journalist': add('press', e.press); break;

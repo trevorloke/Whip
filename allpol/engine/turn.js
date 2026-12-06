@@ -198,7 +198,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   if (state.settings.continuation && wk === CONTINUATION_ELECTION_WEEK && state.flags.govt_defeated && !state.flags.election_1980_held) {
     election = generalElection(state, world, { seedKey: 'election-1980' });
     state.flags.election_1980_held = true;
-    if (!election.playerWon) state.ending = { kind: 'defeated', week: wk, text: 'Defeated in your riding.' };
+    if (!election.playerWon && !state.player.candidateLost) state.ending = { kind: 'defeated', week: wk, text: 'Defeated in your riding.' };
   }
   // 14. ledger finalized (applyDelta wrote it as we went); a net-positive week relieves Stress (§4.4)
   const netNow = netForWeek(state, wk);

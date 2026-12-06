@@ -195,7 +195,7 @@ export function routineDivision(state, world, vote) {
  */
 export function qpRoster(state, world) {
   const p = state.player;
-  if (!isSitting(world, state.week)) return null;
+  if (!isSitting(world, state.week) || (p.position && p.position !== 'mp')) return null;
   const [a, b] = HOUSE.maidenQuestionWeeks;
   let slot = false, maiden = false;
   if (!p.maiden.question && state.week >= a && state.week <= b) {

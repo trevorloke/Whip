@@ -21,16 +21,27 @@ export function catalog(world) {
     startModes: START_MODES, parties: PARTY_INFO, ages: AGE, priorService: PRIOR_SERVICE, family: FAMILY,
     attrs: ATTRS, attrCost: ATTR_COST, langCost: LANG_COST, backgrounds: BACKGROUNDS, traits: TRAITS, traitLimits: TRAIT_LIMITS,
     baggage: BAGGAGE, baggageLimits: BAGGAGE_LIMITS, skills: SKILLS, files: FILES, ambitions: AMBITIONS, bioCap: BIO_CAP,
-    archetypes: (world.archetypes || []).map((a) => ({ id: a.id, title: a.title, pitch: a.pitch, party: a.party, enabled: a.enabled !== false, lookPreset: a.lookPreset || a.choices?.lookPreset || null, choices: a.choices })),
+    positions: POSITIONS, outlets: ((world.outletsRaw?.outlets || []).filter((o) => o.real)).map((o) => ({ id: o.id, name: o.name })),
     ridings: ridingsForPicker(world, 'PC'),
   };
 }
 
+/** Owner rules 35-36: the player's position. Only an MP holds a seat in the Commons. */
+export const POSITIONS = Object.freeze({
+  mp: { label: 'Member of Parliament', seat: true },
+  candidate: { label: 'Candidate without a seat', seat: false },
+  senator: { label: 'Senator', seat: false },
+  staffer: { label: 'Party staffer / strategist', seat: false },
+  organiser: { label: 'Party organiser', seat: false },
+  media: { label: 'Press Gallery journalist', seat: false },
+});
+export const isMP = (p) => !p?.position || p.position === 'mp';
+
 /** Ridings a party's player may pick (seats it won in 1979), grouped by province, with price and lock. */
-export function ridingsForPicker(world, party = 'PC') {
+export function ridingsForPicker(world, party = 'PC', any = false) {
   const byProv = {};
   for (const r of world.ridings) {
-    if (r.winner1979 !== party) continue;
+    if (!any && r.winner1979 !== party) continue;
     (byProv[r.prov] ||= []).push({
       id: r.id, name: r.name, prov: r.prov, region: r.region, setting: r.setting, language: r.language, margin: r.margin, marginPct: r.marginPct,
       shares: r.baseShares, price: RIDING_PRICE[r.margin] ?? 0, locked: !!r.locked, lockReason: r.lockReason, heldBy: r.heldBy, travelBand: r.travelBand,
@@ -58,9 +69,15 @@ export function bpPreview(world, c = {}) {
   if (!mode?.enabled) errors.push('That start mode arrives in a later milestone.');
   let budget = mode?.bp ?? 40;
   const party = c.party || 'PC';
+  if (c.position === 'media' && !c.outlet) errors.push('Pick your outlet.');
   if (!PARTY_INFO[party]?.enabled) errors.push(`${PARTY_INFO[party]?.label || party} arrives in ${PARTY_INFO[party]?.arrives || 'a later milestone'}.`);
+  const posn = c.position === undefined ? 'mp' : c.position;
+  if (!POSITIONS[posn]) errors.push('Pick a position.');
+  if (!c.party) errors.push('Pick a party.');
+  if (!String(c.name || '').trim()) errors.push('Pick a name.');
   const r = world.ridingById?.[c.ridingId];
-  if (!r) errors.push('Pick a riding.');
+  if (!r) errors.push(posn === 'mp' || posn === 'candidate' ? 'Pick a riding.' : 'Pick a home riding.');
+  else if (posn !== 'mp') { /* home base or the riding being contested: no seat, no price */ }
   else {
     if (r.winner1979 !== party) errors.push(`${r.name} was not won by your party in 1979.`);
     if (r.locked) errors.push(`${r.name} is held by ${world.npcs[r.heldBy]?.name || 'a minister or officer'} (${r.lockReason}).`);
@@ -211,8 +228,8 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   const ideology = Object.fromEntries(AXES.map((a) => [a, clamp((PARTY_IDEOLOGY[c.party][a] || 0) + ((REGION_OFFSETS[region] || {})[a] || 0) * 0.5, -100, 100)]));
   const bgDonors = (c.background || []).reduce((sum, b, i) => sum + (BACKGROUNDS[b]?.donorsPerYear || 0) * (i ? 0.5 : 1), 0);
   s.player = {
-    id, track: 'federal', startMode: c.startMode || 'backbench', name: String(c.name).trim().slice(0, 60), gender: c.gender || '?', age: +c.age || 40,
-    born: 1979 - (+c.age || 40), party: c.party, ridingId: r.id, displacedNpcId: r.mpNpcId, electedOn: '1979-05-22', hometown: c.hometown || r.name,
+    id, position: c.position || 'mp', outlet: c.outlet || null, track: 'federal', startMode: c.startMode || 'backbench', name: String(c.name).trim().slice(0, 60), gender: c.gender || '?', age: +c.age || 40,
+    born: 1979 - (+c.age || 40), party: c.party, ridingId: r.id, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? '1979-05-22' : null, hometown: c.hometown || r.name,
     lang: { en: 0, fr: 0, ...(c.lang || {}), [c.native || 'en']: 3 }, native: c.native || 'en', attrs, background: c.background || [], traits: c.traits || [],
     skills: c.skills || [], ambitions: c.ambitions || [], look: c.look ?? null, lookPreset: c.lookPreset || null,
     priorService: c.priorService || 'first', family: c.family || 'married', gmNote: String(c.gmNote || '').slice(0, 400), bio: String(c.bio || '').slice(0, 1200),
@@ -236,9 +253,9 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   initParties(s, world);
   s.government = { party: 'PC', pm: world.partyLeaders?.PC || 'npc_joe_clark', minority: true, since: '1979-06-04', confidenceLost: false };
   for (const rr of world.ridings) s.ridings[rr.id] = { mp: rr.mpNpcId };
-  s.ridings[r.id].mp = id;
+  if (isMP(c)) s.ridings[r.id].mp = id;
   initNpcs(s, world);
-  dyn(s, r.mpNpcId).status = 'absent_from_world';
+  if (isMP(c)) dyn(s, r.mpNpcId).status = 'absent_from_world';
   recountSeats(s, world);
   initPolls(s, world);
   // the player's people (§11.2): always fictional

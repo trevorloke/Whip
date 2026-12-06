@@ -214,7 +214,7 @@ function clerkThreads(c) {
       P('gm', null, 1, 0, '09:05', ['Out of character, once: everything in AllPol is alternate-history fiction. Real people of 1979 appear in their public roles; words the game puts in their mouths are invented, not quotations. The newspapers and networks are real outlets of the period, but every story and quote they carry here is invented, and the reporters and many minor characters are fictional.'], { label: 'Game Master' }),
     ] },
     { id: 'cl-oath', title: `Sworn in: ${p.name}, ${r.name}`, starter: CLERK(), week: 1, posts: [
-      P('system', null, 1, 0, '10:30', `${p.name} took the oath of allegiance before the Clerk and signed the Test Roll as Member for ${r.name}.`),
+      P('system', null, 1, 0, '10:30', (!p.position || p.position === 'mp' ? `${p.name} took the oath of allegiance before the Clerk and signed the Test Roll as Member for ${r.name}.` : `${p.name} starts work this week (${({ candidate: 'candidate in ' + r.name, senator: 'Senator', staffer: 'party staffer', organiser: 'party organiser', media: 'Press Gallery' })[p.position] || p.position}).`)),
       P('post', p.id, 1, 0, '10:45', ['Thank you. I intend to earn it.']),
     ] },
     { id: 'cl-file', title: `Member's file: ${p.name}`, starter: CLERK(), week: 1, posts: [P('post', CLERK(), 1, 0, '11:00', sheet), ...(p.gmNote ? [P('post', p.id, 1, 0, '11:05', [`For the game master: ${p.gmNote}`])] : [])] },

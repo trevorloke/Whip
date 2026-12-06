@@ -69,6 +69,13 @@ export const ACTIVITIES = F({
   rest: { label: 'Rest', group: 'self', hours: [0, 30], step: 0.5, exempt: true, when: 'any', effects: { stressPerHour: -2 } },
   family_time: { label: 'Family time', group: 'self', hours: [0, 20], step: 0.5, exempt: true, when: 'any', effects: { familyPerHour: 2, stressPerHour: -1.5 } },
   // Hidden: opened by House business, not by the planner (ARCH §6.1 step 6).
+  // position activities (owner rules 35-36)
+  write_story: { label: 'Write a story or column', group: 'press', hours: [2, 8], step: 1, when: 'any', attr: 'media', positions: ['media'], effects: { profile: 1, press: 1 } },
+  work_sources: { label: 'Work your sources', group: 'press', hours: [2, 6], step: 1, when: 'any', attr: 'backroom', positions: ['media'], effects: { caucus: 0.2 } },
+  senate_sitting: { label: 'Senate sitting', group: 'ottawa', hours: [3, 9], step: 1, when: 'sitting', attr: 'policy', positions: ['senator'], effects: { filePer3h: 2 } },
+  brief_principal: { label: 'Brief your principal', group: 'ottawa', hours: [2, 6], step: 1, when: 'any', attr: 'policy', positions: ['staffer'], effects: { filePer3h: 2, caucus: 0.5 } },
+  speechwrite: { label: 'Write a speech for your principal', group: 'ottawa', hours: [2, 6], step: 1, when: 'any', attr: 'oratory', positions: ['staffer'], effects: { caucus: 1 } },
+  nomination_work: { label: 'Work toward a nomination', group: 'riding', hours: [2, 8], step: 1, when: 'any', attr: 'organization', positions: ['candidate', 'organiser'], effects: { association: 2, local: 1 } },
   maiden_speech: { label: 'Maiden speech', group: 'ottawa', hours: [3, 3], step: 3, writes: 'maiden_speech', when: 'sitting', hidden: true, attr: 'oratory' },
 });
 

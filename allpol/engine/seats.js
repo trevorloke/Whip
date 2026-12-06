@@ -154,12 +154,16 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
     const res = byRiding[r.id];
     const cur = state.ridings[r.id].mp;
     const curParty = cur ? partyOf(state, world, cur) : null;
+    if (p.position === 'candidate' && r.id === p.ridingId) {
+      if (res.winner === p.party) { if (cur && state.npcs[cur]) state.npcs[cur].status = 'defeated'; state.ridings[r.id].mp = p.id; p.position = 'mp'; p.electedOn = state.date; continue; }
+      playerWon = false; p.candidateLost = true;
+    }
     if (cur === p.id) { if (res.winner !== p.party) { playerWon = false; state.ridings[r.id].mp = null; } continue; }
     if (cur && curParty === res.winner) continue;
     if (cur && state.npcs[cur]) state.npcs[cur].status = 'defeated';
     state.ridings[r.id].mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: res.winner, tier: 'C', standIn: true, extra: { ridingId: r.id } });
   }
-  if (!playerWon) {
+  if (!playerWon && !p.candidateLost) {
     const r = world.ridingById[p.ridingId];
     const w = byRiding[p.ridingId].winner;
     state.ridings[p.ridingId].mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: w, tier: 'B', standIn: true, extra: { ridingId: r.id } });

@@ -13,9 +13,9 @@ export const START_MODES = F({
 // §3.2 Parties. PC enabled in M1a; the others arrive in M1b.
 export const PARTY_INFO = F({
   PC: { label: 'Progressive Conservative', short: 'PC', seats: 136, difficulty: 'Normal', enabled: true, govt: true },
-  LIB: { label: 'Liberal', short: 'Liberal', seats: 114, difficulty: 'Normal', enabled: false, arrives: 'M1b' },
-  NDP: { label: 'New Democratic', short: 'NDP', seats: 26, difficulty: 'Hard', enabled: false, arrives: 'M1b' },
-  SC: { label: 'Social Credit', short: 'Social Credit', seats: 6, difficulty: 'Very hard', enabled: false, arrives: 'M1b' },
+  LIB: { label: 'Liberal', short: 'Liberal', seats: 114, difficulty: 'Normal', enabled: true },
+  NDP: { label: 'New Democratic', short: 'NDP', seats: 26, difficulty: 'Hard', enabled: true },
+  SC: { label: 'Social Credit', short: 'Social Credit', seats: 6, difficulty: 'Very hard', enabled: true },
 });
 
 // §3.3 Riding price by margin for your party.

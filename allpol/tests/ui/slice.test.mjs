@@ -105,6 +105,7 @@ async function run(width, srv, browser) {
   assert.match(await page.textContent('.ui-satire-sample blockquote'), /\S/);
   await overflow('zero'); await shot('02-session-zero');
   await go('#new/full/1', '.ui-ledger', '03-full-1-party');
+  await page.evaluate(() => Object.assign(globalThis.__ALLPOL__.creation, { position: "mp", party: "PC" }));
   await go('#new/full/2', '.ui-rlist', '04-full-2-riding');
   await page.click('[data-action="riding-prov"][data-prov="NS"]');
   await page.waitForTimeout(250);
@@ -130,10 +131,10 @@ async function run(width, srv, browser) {
   await go('#new/full/9', '.ui-poster', '10-full-9-review');
   const bpText = await page.textContent('.ui-bp');
   assert.match(bpText, /\/ 40 BP/);
-  // Back to the quick start: Peg Hollis of Peterborough.
-  await go('#new', '.ui-arch-grid', '11-quick-start');
-  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.ui-arch')].filter((c) => { const p = c.querySelector('.ui-arch-portrait')?.getBoundingClientRect(); const t = c.querySelector('.ui-arch-text')?.getBoundingClientRect(); return !p || !t || p.bottom > t.top + 0.5; }).length), 0, 'no quick-start portrait overlaps its text');
-  await page.click('[data-action="quick-start"][data-arch="pc_peterborough_teacher"]');
+  // No quick start (owner rule 34): fill the blank builder as Peg Hollis of Peterborough and begin.
+  await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
+  await go('#new/full/9', '.ui-poster');
+  await page.click('[data-action="take-oath"]');
   await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 15000 });
   await page.waitForSelector('.ui-thread');
   await overflow('welcome'); await shot('12-clerk-welcome');

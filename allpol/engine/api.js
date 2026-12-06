@@ -2,7 +2,7 @@
 // player action from §6.2, and views come from views.js. The engine reads no clock: autosave timestamps come from an
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
 import { loadWorld } from './data.js';
-import { catalog, bpPreview, finalize, applyArchetype } from './creation.js';
+import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker } from './creation.js';
 import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument } from './turn.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
@@ -23,7 +23,7 @@ import { LIMITS } from './gm-schemas.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
 
-export { loadWorld, bpPreview, applyArchetype };
+export { loadWorld, bpPreview, applyArchetype, ridingsForPicker };
 export const creationCatalog = (world) => catalog(world);
 
 /**
