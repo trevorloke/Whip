@@ -70,7 +70,7 @@ test('a week opens with nothing booked; the aide suggests a preset; a Standing P
   for (const x of Array.isArray(h) ? h : []) assert.doesNotMatch(String(x.label || ''), /\w-$/);
 });
 
-test('fast-forward through recess books the aide\'s plan (the player chose to skip ahead)', async () => {
+test('fast-forward through recess books nothing without a Standing Plan (owner rule 30)', async () => {
   const g = await game({ seed: 4 });
   await playTo(g, 3);
   await g.endWeek();
@@ -78,5 +78,5 @@ test('fast-forward through recess books the aide\'s plan (the player chose to sk
   const r = await g.fastForward({ maxWeeks: 2 });
   const ws = g.state.stats.weeks.slice(before);
   assert.equal(ws.length, r.weeks.length);
-  for (const w of ws) assert.ok(w.hours > 20, `fast-forwarded week ${w.week} worked ${w.hours} h`);
+  for (const w of ws) assert.equal(w.hours, 0, `fast-forwarded week ${w.week} worked ${w.hours} h`);
 });

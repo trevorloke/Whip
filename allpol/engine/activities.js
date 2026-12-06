@@ -13,7 +13,7 @@ export { ACTIVITIES, PRESETS };
 export function hoursBudget(state) {
   const p = state.player;
   if (state.flags?.campaign) return HOURS.campaign;
-  let h = HOURS.base + ((p.attrs?.stamina ?? 5) - 5);
+  let h = HOURS.base;
   if (p.traits?.includes('workhorse')) h += HOURS.workhorse;
   if (p.traits?.includes('homebody')) h += HOURS.homebody;
   const st = p.meters.stress;

@@ -58,7 +58,7 @@ function ffPage() {
   const v = g().view('ff');
   if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
     const to = v.until ? `to ${v.until.why} (${weekOfLabel(v.until.week)})` : 'through the recess';
-    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>Your aide runs the quiet weeks of recess on the plan it suggests, saying yes to the invitations. It stops the moment something needs you, and tells you why. Urgent cards in your hand lapse.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
+    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>The quiet weeks of recess run on your saved Standing Plan only. Nothing else is booked and no invitation is accepted for you. It stops the moment something needs you, and tells you why. Urgent cards in your hand lapse.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
   }
   S.ffDone = false;
   return `<section class="ui-ff"><header class="ui-pagehead"><h1>While the House was up</h1><p>${esc(v.digest || '')}</p></header>

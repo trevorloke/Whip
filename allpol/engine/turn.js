@@ -70,7 +70,7 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   openSetPieces(state, world);
   // 3. the plan (owner rule 30: the game books no hours for the player). The player's own Standing Plan carries
   // over; otherwise the week opens empty and a preset waits as the aide's suggestion (hours.suggested), which the
-  // player confirms with one click. Fast-forward (autoPlan) takes the suggestion: the aide runs recess weeks.
+  // player confirms with one click. Nothing is auto-accepted; fast-forward runs only a Standing Plan the player saved.
   const standing = (p.hours.standing || []).filter((a) => validatePlan(state, world, [a]).ok);
   // the aide pencils in the preset at face value (no stretching to fill the week: balance review, meters saturated)
   let suggestion = standing.length ? standing : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
@@ -80,9 +80,8 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   p.hours.suggested = suggestion.map((a) => ({ ...a }));
   p.hours.suggestedBlocks = invitationIds(state, world);
   const own = standing.length && validatePlan(state, world, standing).ok;
-  if (own || autoPlan) p.acceptBlocks = [...p.hours.suggestedBlocks];
   p.hours.fixed = fixedBlocks(state, world);
-  p.hours.plan = own || autoPlan ? suggestion.map((a) => ({ ...a })) : [];
+  p.hours.plan = own ? standing.map((a) => ({ ...a })) : [];
   // 4. deck
   drawCards(state, world);
   // 5. inbox: openers worded by last week's world turn; pool events from last week's picks
@@ -362,7 +361,7 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
     if (isSitting(world, w)) { stopReason = { kind: 'sitting', text: 'The House sits.' }; break; }
     const stops = stopConditions(state, world, w, last);
     if (stops.length) { stopReason = stops[0]; break; }
-    // urgent cards lapse while the aide runs the recess; the wrap names them
+    // urgent cards lapse while the weeks run; the wrap names them
     const lapsed = state.hand.filter((h) => h.urgent);
     if (lapsed.length) { state.hand = state.hand.filter((h) => !h.urgent); state.log.push({ week: state.week, type: 'cards_lapsed', n: lapsed.length }); lapsedCards.push(...lapsed.map((h) => h.title || h.cardId || h.id)); }
     beginWeek(state, world, { autoPlan: true });

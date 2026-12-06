@@ -36,13 +36,13 @@ test('desk reads resolve at 0.5× and never Flop or Backfire', async () => {
     assert.equal(r.band, 'desk'); assert.equal(r.mult, 0.5);
   }
 });
-test('hours budget: 100 + (Stamina − 5) (owner rule 30); stress penalties', async () => {
+test('hours budget: 112 a week (owner rule 30); stress penalties', async () => {
   const g = await game();
   const p = g.state.player;
   p.traits = []; p.attrs.stamina = 7; p.meters.stress = 10;
-  assert.equal(hoursBudget(g.state), 102);
-  p.meters.stress = 80; assert.equal(hoursBudget(g.state), Math.round(102 * 0.9 * 2) / 2);
-  p.meters.stress = 90; assert.equal(hoursBudget(g.state), Math.round(102 * 0.8 * 2) / 2);
+  assert.equal(hoursBudget(g.state), 112);
+  p.meters.stress = 80; assert.equal(hoursBudget(g.state), Math.round(112 * 0.9 * 2) / 2);
+  p.meters.stress = 90; assert.equal(hoursBudget(g.state), Math.round(112 * 0.8 * 2) / 2);
 });
 test('stat curve dampens gains near the top and the ledger names it', async () => {
   const g = await game();

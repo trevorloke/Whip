@@ -7,9 +7,9 @@ const F = (o) => Object.freeze(o);
 // Owner rule 30: a member's week is far longer than 60 hours, and the game books none of them. The fixed events
 // are invitations the player accepts or declines; unbooked hours are simply the player's own.
 export const HOURS = F({
-  base: 100, workhorse: 8, homebody: -8,
+  base: 112, workhorse: 0, homebody: 0,   // owner rule 30: 7 x 16 h
   stress70: 0.9, stress85: 0.8,
-  campaign: 110,
+  campaign: 112,
   unspentToRest: 0.5,
   unspentStressPerHour: -0.1, unspentStressCap: -4,   // idle hours rest a little, never a free cure (balance review)
   longHours: 80, stressPerHourOver: 0.5,
