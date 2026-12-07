@@ -278,3 +278,73 @@ test('B8: every candidate is a named person who persists: the same name before a
   assert.equal(card(g.state, w, res.mp).name, slate.find((c) => c.party === res.winner).name);
   assert.equal(res.cands[res.winner].name, card(g.state, w, res.mp).name);
 });
+
+// ------------------------------------------------------------------------------------------------ lobbying, both ways
+import { POSITIONS } from '../../engine/creation.js';
+test('B1: lobbyists come to every position with an ask that fits it; agreeing is a promise in the ledger', async () => {
+  const seen = {};
+  for (const position of Object.keys(POSITIONS).filter((p) => p !== 'lobbyist')) {
+    const g = await as(position, {}, { seed: 17 });
+    let ask = g.office().lobby.open[0];
+    for (let i = 0; !ask && i < 8; i++) { await g.endWeek(); g.nextWeek(); ask = g.office().lobby.open[0]; }
+    assert.ok(ask, `${position}: a lobbyist came`);
+    assert.equal(ask.role, position);
+    assert.ok(ask.npcId && (g.world.npcs[ask.npcId] || g.state.generated[ask.npcId]), `${position}: the lobbyist is a person`);
+    seen[position] = ask.ask;
+    const q0 = g.office().quests.length;
+    const r = g.answerLobbyist(ask.id, 'agree');
+    assert.equal(r.ok, true);
+    const led = g.office().lobby.ledger[0];
+    assert.equal(led.how, 'agree'); assert.ok(led.effects.length, `${position}: visible results`);
+    assert.equal(g.office().quests.length, q0 + 1, `${position}: a promise to keep`);
+    const step = g.office().quests.slice(-1)[0].steps[0];
+    assert.ok(step.activity, `${position}: the promise has a step`);
+    if (position === 'media') assert.ok(g.notebook().some((q) => q.background && q.tip), 'a reporter gets the lobbyist as a source, on background');
+  }
+  assert.match(seen.senator, /Senate/); assert.match(seen.media, /Gallery|write/); assert.match(seen.mayor, /town|city hall/); assert.match(seen.staffer, /principal/);
+  assert.ok(new Set(Object.values(seen)).size >= 8, 'the ask fits the position');
+});
+
+test('B1: a lobbyist player has clients, takes the case to named people of every kind, hears from them, and the ledger shows it all', async () => {
+  const g = await as('lobbyist', { attrs: { policy: 5, backroom: 5, organization: 4, retail: 4 } }, { seed: 6 });
+  let book = g.office().lobby.book;
+  assert.equal(book.clients.length, 1, 'a first client on the books');
+  const c = book.clients[0];
+  const kinds = c.targets.map((t) => t.kind);
+  for (const k of ['minister', 'staff', 'senator', 'mp', 'organiser', 'reporter', 'mla', 'mayor']) assert.ok(kinds.includes(k), `targets include ${k}`);
+  assert.ok(c.targets.find((t) => t.kind === 'minister').items.some((i) => i.fit), 'the minister who holds the file is marked');
+  const outcomes = new Set();
+  let delivered = false, inbound = 0;
+  for (let wk = 0; wk < 14 && !delivered; wk++) {
+    book = g.office().lobby.book;
+    const cl = book.clients.find((x) => x.id === c.id);
+    if (!cl) break;
+    const order = ['minister', 'staff', 'senator', 'organiser', 'reporter', 'mayor', 'mla', 'mp'];
+    let n = 0;
+    for (const kind of order.slice(wk % 3).concat(order)) {
+      if (n >= 3) break;
+      const grp = cl.targets.find((t) => t.kind === kind);
+      const item = grp?.items.find((i) => !i.seen);
+      if (!item) continue;
+      const r = g.lobbyApproach({ clientId: c.id, target: item.key, pitch: ['brief', 'favour', 'quiet', 'pressure'][(wk + n) % 4] });
+      if (!r.ok) continue;
+      n++;
+      outcomes.add(r.outcome);
+      assert.ok(r.text.includes(r.name), 'the account names the person');
+      assert.ok(g.state.generated[r.targetId] || g.world.npcs[r.targetId], 'a real record behind the name');
+      if (r.delivered) { delivered = true; break; }
+    }
+    assert.equal(g.lobbyApproach({ clientId: 'nope', target: 'x' }).ok, false);
+    const open = g.office().lobby.open[0];
+    if (open) { assert.equal(open.kind, 'inbound'); assert.ok(open.npcId && open.ask.length > 30); assert.equal(g.answerLobbyist(open.id, inbound % 3 === 2 ? 'refuse' : 'agree').ok, true); inbound++; }
+    await g.endWeek(); g.nextWeek();
+  }
+  assert.ok(outcomes.size >= 2, `several outcomes (${[...outcomes]})`);
+  assert.ok(inbound >= 2, 'people come to the lobbyist with asks of their own');
+  const ledger = g.state.player.office.lobby.ledger;
+  assert.ok(ledger.some((l) => l.dir === 'out') && ledger.some((l) => l.dir === 'in'), 'two-way dealings in the ledger');
+  assert.ok(ledger.filter((l) => l.dir === 'out').every((l) => l.name && l.role != null && l.client && l.how), 'each entry says who, for whom and how it went');
+  assert.ok(ledger.some((l) => l.effects.length), 'with what it moved');
+  if (delivered) assert.ok(ledger.some((l) => l.how === 'delivered' && l.effects.some((e) => e.path === 'money.personal' && e.amount > 0)), 'a delivered file pays its success fee');
+  assert.deepEqual(g.invariants().filter((x) => !x.startsWith('plan')), []);
+});

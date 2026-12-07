@@ -17,6 +17,8 @@ import { qpPlan } from './live.js';
 import { ministersNow } from './ministry.js';
 import { workNarration } from './worktold.js';
 import { knownCandidates, candidatesView, meetCandidate } from './candidates.js';
+import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
+import { knownNotables } from './notables.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -248,40 +250,16 @@ export function aideDraft(state, world, doc) {
 }
 
 // ------------------------------------------------------------------------------------------------ lobbyists
-export const LOBBYISTS = F([
-  { id: 'lob_rail', name: 'Gerald Ashworth', firm: 'Ashworth Public Affairs', client: 'the railway car builders', group: 'business', file: 'transport', ask: 'Ask a question about rolling-stock contracts in committee', offer: 'their plant manager will host your next riding event' },
-  { id: 'lob_banks', name: 'Hélène Marchand', firm: 'Government Consultants Ltd.', client: 'the chartered banks', group: 'business', file: 'finance', ask: 'Go easy on the Bank Act amendments in caucus', offer: 'a quiet word to a few donors' },
-  { id: 'lob_farm', name: 'Ray Olafson', firm: 'the Federation of Agriculture', client: 'grain farmers', group: 'farm', file: 'agriculture', ask: 'Speak up for the Crow rate in caucus', offer: 'the farm vote in your riding hears your name' },
-  { id: 'lob_union', name: 'Dennis Kerrigan', firm: 'the Canadian Labour Congress', client: 'organised labour', group: 'labour', file: 'labour', ask: 'Oppose back-to-work legislation if it comes', offer: 'volunteers on the doorsteps next campaign' },
-  { id: 'lob_oil', name: 'Bruce Tate', firm: 'the Petroleum Association', client: 'the oil producers', group: 'business', file: 'energy', ask: 'Talk up world prices for oil in a speech', offer: 'a corporate table at your fundraiser' },
-  { id: 'lob_env', name: 'Ann Whitfield', firm: 'Pollution Probe', client: 'the environmental groups', group: 'education', file: 'environment', ask: 'Write to the minister about acid rain', offer: 'a good word in the Toronto papers' },
-]);
-function newLobby(state, world, rng) {
-  const o = state.player.office;
-  if (o.lobby.asks.some((a) => a.status === 'open') || !rng.chance(0.55)) return;
-  const L = rng.pick(LOBBYISTS);
-  o.lobby.asks.push({ id: `lob_${state.week}`, lobbyistId: L.id, name: L.name, firm: L.firm, client: L.client, ask: L.ask, offer: L.offer, group: L.group, file: L.file, week: state.week, status: 'open' });
-}
+// Lobbyists deal with every position, and a lobbyist player deals with everyone (lobby.js). The office keeps the
+// approaches and the influence ledger; a promise made to a lobbyist becomes a side quest.
+export { LOBBYISTS } from './lobby.js';
 /** Take the meeting and agree, take the meeting and decline, or refuse to see them. Influence is logged, visibly. */
 export function answerLobbyist(state, world, id, how) {
-  const o = ensureOffice(state);
-  const a = o.lobby.asks.find((x) => x.id === id && x.status === 'open');
-  if (!a) return { ok: false, error: 'That lobbyist has gone.' };
-  a.status = how;
-  const fx = [];
-  const d = (path, amount, reason) => { applyDelta(state, { path, amount, reason, kind: 'lobby' }); fx.push({ path, amount }); };
-  if (how === 'agree') {
-    d(`groups.${a.group}`, 1.5, `Did ${a.client} a favour`);
-    if (/donor|fundraiser|table/.test(a.offer)) d('money.riding', 1500, `${a.firm}: friends at the fundraiser`);
-    else d('local', 1, `${a.firm}: ${a.offer}`);
-    d('rumour', 0.5, 'Seen with a lobbyist');
-    o.quests.push(questFrom(state, { id: `q_lob_${a.id}`, title: `Deliver for ${a.client}`, text: `You told ${a.name} you would: ${lowerKeep(a.ask)}.`, steps: [{ activity: /question/.test(a.ask) ? 'committee_work' : /letter|Write/.test(a.ask) ? 'lobby_minister' : 'caucus_speech', times: 1 }], weeks: 4, reward: { [`groups.${a.group}`]: 1, local: 0.5 }, broken: { [`groups.${a.group}`]: -2, press: -1 }, commitment: true }));
-  } else if (how === 'listen') d(`groups.${a.group}`, 0.3, `Heard out ${a.client}`);
-  else d(`groups.${a.group}`, -0.5, `Turned away ${a.client}`);
-  o.lobby.ledger.push({ week: state.week, name: a.name, firm: a.firm, client: a.client, ask: a.ask, how, effects: fx });
-  const text = how === 'agree' ? `${a.name} shakes your hand. It is in your diary now, and in theirs.` : how === 'listen' ? `You listen and promise nothing. ${a.name} leaves a card.` : `Your Hill staffer shows ${a.name} out.`;
-  return { ok: true, text, effects: fx };
+  ensureOffice(state);
+  return answerApproach(state, world, id, how, { questFrom: (q) => questFrom(state, q) });
 }
+/** A lobbyist player takes a client's case to someone (lobby.js). */
+export function lobbyApproach(state, world, o) { ensureOffice(state); return lobbyApproachTo(state, world, o); }
 
 // ------------------------------------------------------------------------------------------------ side quests and commitments
 const QUEST_POOL = F([
@@ -321,7 +299,10 @@ function progressQuests(state, lastWeek) {
       const uses = (p.repeatWindow[s.activity] || []).filter((w) => w >= q.start && w <= lastWeek).length;
       const docs = Object.values(p.docs || {}).filter((d) => d.week >= q.start && d.week <= lastWeek && (d.kind === s.activity || d.activityId === s.activity) && ['applied', 'judged', 'aide'].includes(d.status)).length;
       const appear = (o.appearances || []).filter((a) => a.week >= q.start && a.week <= lastWeek && a.kind === s.activity).length;
-      s.done = Math.min(s.times, Math.max(s.done || 0, uses + docs + appear));
+      // a position's own work (a question in the legislature, a delegation to Ottawa) and a reporter's filing count too
+      const own = (o.work || []).filter((w) => w.week >= q.start && w.week <= lastWeek && (w.id === s.activity || (s.activity === 'write_story' && false))).length;
+      const filed = s.activity === 'write_story' ? Object.values(p.docs || {}).filter((d) => d.week >= q.start && d.week <= lastWeek && ['news_story', 'column'].includes(d.kind) && ['applied', 'judged'].includes(d.status)).length : s.activity === 'work_sources' ? (o.work || []).filter((w) => w.week >= q.start && w.week <= lastWeek && w.kind === 'interview' && w.threadId).length : 0;
+      s.done = Math.min(s.times, Math.max(s.done || 0, uses + docs + appear + own + filed));
     }
     if (q.steps.every((s) => s.done >= s.times)) {
       q.status = 'done';
@@ -433,7 +414,9 @@ export function openOfficeWeek(state, world) {
   progressQuests(state, state.week - 1);
   for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
   if (hasOffice(state)) newRequests(state, world, rng);
-  if (hasOffice(state)) newLobby(state, world, rng);
+  // lobbyists come to every position where it makes sense; a lobbyist hears from the people they lobby
+  tickLobby(state, world);
+  newApproach(state, world, rng);
   o.work = (o.work || []).filter((x) => x.week >= state.week - 12);
   offerQuests(state, world, rng);
   o.appearances = o.appearances.filter((a) => a.week >= state.week - 12);
@@ -447,7 +430,7 @@ export function officeView(state, world) {
   return {
     hasOffice: hasOffice(state), travel: travelFor(r), staff: o.staff, applicants: o.applicants, roles: STAFF_ROLES,
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
-    lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-8).reverse() },
+    lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-10).reverse(), book: lobbyBook(state, world) },
     quests: o.quests.filter((q) => q.status === 'active'), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers,
     appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
     press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse(), editor: editorOf(state, world), notebook: notebookFor(state, world, { weeks: 8 }).slice(0, 10) } : null,
@@ -546,6 +529,9 @@ export function doWork(state, world, id, { topic = '' } = {}) {
   }
   // told as what happened, from the state of the game (the game master may rewrite it at the turn's end)
   const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic });
+  // a lobbyist who lands a client has a new file on the books
+  let signed = null;
+  if (id === 'lob_client' && band !== 'rough') { signed = signClient(state, world, rngFor(state, `client_${state.week}`)); if (signed) N.text += ` ${signed.name.charAt(0).toUpperCase()}${signed.name.slice(1)} signed: they want ${signed.want}, and they will give you twelve weeks.`; }
   o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, narration: N.text, facts: N.facts, effects: fx });
   logLive(state, { kind: 'press', private: true, won: band === 'strong' ? true : band === 'rough' ? false : null, topic: topic || null, what: `${lowerKeep(W.label)}${topic ? ` (${topic})` : ''}`, how: truncWords(N.text, 40) });
   return { ok: true, band, effects: fx, narration: N.text, text: N.text };
@@ -562,6 +548,7 @@ export function interviewees(state, world, limit = 60) {
   const seen = new Set(list.map((x) => x.id));
   const more = [];
   for (const c of knownCandidates(state, world)) if (!seen.has(c.id)) { seen.add(c.id); more.push({ id: c.id, name: c.name, party: c.party, minister: false, note: c.sitting ? `MP, ${c.riding}` : `candidate, ${c.riding}` }); }
+  for (const n of knownNotables(state, world)) if (!seen.has(n.id)) { seen.add(n.id); more.push({ id: n.id, name: n.name, party: n.party, minister: false, note: n.role }); }
   for (const c of candidatesView(state, world)) if (!c.player && !(c.id && seen.has(c.id))) { if (c.id) seen.add(c.id); more.push({ id: c.id || `cand:${c.rid}:${c.party}`, name: c.name, party: c.party, minister: false, note: `${c.incumbent ? 'MP' : 'candidate'}, ${c.riding}` }); }
   return [...list, ...more];
 }

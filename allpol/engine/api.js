@@ -136,6 +136,8 @@ export class Game {
   fireStaff(role) { const r = office.fire(this.state, role); this.changed(); return r; }
   manageStaff(role, how) { const r = office.manageStaff(this.state, role, how); this.changed(); return r; }
   answerLobbyist(id, how) { this.requireOpen(); const r = office.answerLobbyist(this.state, this.world, id, how); this.changed(); return r; }
+  /** A lobbyist takes a client's case to someone: {clientId, target, pitch}. */
+  lobbyApproach(o = {}) { this.requireOpen(); const r = office.lobbyApproach(this.state, this.world, o); this.changed(); return r; }
   takeQuest(id) { const r = office.takeQuest(this.state, this.world, id); this.changed(); return r; }
   holdAppearance(kind, opts = {}) { this.requireOpen(); const r = office.holdAppearance(this.state, this.world, kind, opts); this.changed(); return r; }
   /** Both staffers read a written piece before it goes public (oral pieces are exempt: returns null). */
