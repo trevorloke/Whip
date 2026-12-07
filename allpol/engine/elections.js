@@ -8,7 +8,7 @@ import { rngFor } from './rng.js';
 import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { byElection, projectNow, SEAT_MODEL } from './seats.js';
-import { normalize, round, clamp, lowerKeep } from './util.js';
+import { normalize, round, clamp, lowerKeep, partyTag } from './util.js';
 import { logLive } from './liverecord.js';
 import { issueTrust } from './applause.js';
 import { candName, candidatesView, meetCandidate } from './candidates.js';
@@ -101,7 +101,7 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
     turnout: round(world.ridings.reduce((t, r) => t + (r.turnoutPct || 70), 0) / world.ridings.length, 1), provs, changes: changes.sort((a, b) => a.margin - b.margin), gains, notable: notable.slice(0, 12), close, mine, debrief, ridings,
     // every riding's ballot, compactly: [[party, candidate, per cent], ...] (kept for the latest election only)
     ballots: Object.fromEntries(world.ridings.map((r) => [r.id, Object.entries(byRiding[r.id].shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, byRiding[r.id].cands?.[k]?.name || candidateName(state, world, r.id, k), round(v * 100, 1)])])),
-    headline: `${pn(res.government)} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`,
+    headline: `${pn(res.government)} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${partyTag(k)} ${n}`).join(', ')}`,
   };
   state.lastVote = vote;
   (state.elections ||= []).push(rep);
@@ -186,7 +186,7 @@ export function holdByElection(state, world, rid) {
     playerWon = res.winner === p.party;
     if (playerWon) { p.position = 'mp'; p.electedOn = state.date; p.contest = null; } else p.candidateLost = false;
     const R = world.ridingById[rid];
-    logLive(state, { kind: 'seat', won: playerWon, what: `${playerWon ? 'won' : 'lost'} the ${R.name} by-election${be.leaderSeat ? `, the seat ${nameOf(state, world, be.formerMp) || 'a colleague'} gave up so that the leader could enter the House` : ''}`, how: `${playerWon ? `The margin was ${round(res.margin, 1)} points.` : `${nameOf(state, world, res.mp) || 'The winner'} (${res.winner}) took it by ${round(res.margin, 1)} points.`}${be.leaderSeat ? (playerWon ? ' The party has its leader on the floor of the House at last.' : ' The leader is still outside the House, and the party has lost a seat it held.') : ''}` });
+    logLive(state, { kind: 'seat', won: playerWon, what: `${playerWon ? 'won' : 'lost'} the ${R.name} by-election${be.leaderSeat ? `, the seat ${nameOf(state, world, be.formerMp) || 'a colleague'} gave up so that the leader could enter the House` : ''}`, how: `${playerWon ? `The margin was ${round(res.margin, 1)} points.` : `${nameOf(state, world, res.mp) || 'The winner'} (${partyTag(res.winner)}) took it by ${round(res.margin, 1)} points.`}${be.leaderSeat ? (playerWon ? ' The party has its leader on the floor of the House at last.' : ' The leader is still outside the House, and the party has lost a seat it held.') : ''}` });
   }
   const holders = { [res.winner]: res.mp };
   if (be.playerCandidate) holders[p.party] = p.id;
@@ -195,6 +195,28 @@ export function holdByElection(state, world, rid) {
   return rep;
 }
 
+const GOV_ADJ = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
+/** Feedback and advice after a by-election, for the parties that ran, each from its own night. */
+function byDebriefs(state, r, res, swing, formerParty) {
+  const ran = majorParties(state).filter((k) => (res.shares[k] || 0) >= 0.004).sort((a, b) => (res.shares[b] || 0) - (res.shares[a] || 0));
+  const gov = state.government?.party;
+  const out = {};
+  ran.forEach((k, i) => {
+    const pct = round((res.shares[k] || 0) * 100, 1), sw = swing[k] || 0;
+    const behind = round(((res.shares[res.winner] || 0) - (res.shares[k] || 0)) * 100, 1);
+    const west = r.region === 'Prairies' || r.region === 'BC' ? 'the West' : r.region;
+    let advice;
+    if (k === res.winner) advice = formerParty && formerParty !== k ? `A seat taken from the ${pn(formerParty)}: put the new member in front of the cameras this week, and take the same message to the neighbouring ridings.` : 'A hold. Bank it quietly; the margin, not the win, is what the other war rooms will study.';
+    else if (k === formerParty) advice = `The seat is gone. Find out before the next general election whether ${r.name} left the party or only left this candidate.`;
+    else if (i === 1 && behind <= 8) advice = `${behind} points short. The nomination should stay with a candidate who can start again tomorrow; this is now a target seat.`;
+    else if (sw >= 2) advice = `Up ${sw} points: not a win, but the organisation built here is worth keeping together for the general election.`;
+    else if (sw <= -4) advice = k === gov ? `Down ${Math.abs(sw)} points while in office. ${west[0].toUpperCase()}${west.slice(1)} is sending the government a message, and it will be read in caucus on Wednesday.` : `Down ${Math.abs(sw)} points with a government to run against. The message did not travel to ${r.name}.`;
+    else if (pct < 10) advice = `A token showing. Decide whether ${r.prov} is worth a real campaign next time or only a name on the ballot.`;
+    else advice = `Little moved for the party in ${r.name}; nothing here changes the plan for ${west}.`;
+    out[k] = { feedback: `${pn(k)}: ${pct}% (${sw >= 0 ? '+' : ''}${sw} since 1979).`, advice };
+  });
+  return out;
+}
 /** A by-election report (also used by the scripted Prince Albert by-election). */
 export function byReport(state, world, rid, res, { formerParty = null, holders = {}, playerWon = null } = {}) {
   const r = world.ridingById[rid];
@@ -204,9 +226,9 @@ export function byReport(state, world, rid, res, { formerParty = null, holders =
   const rep = {
     kind: 'by', week: state.week, date: state.date, ridingId: rid, name: r.name, prov: r.prov, region: r.region, winner: res.winner, formerParty, margin: round(res.margin, 1), swing, playerWon,
     ballot: ballot(state, world, rid, res.shares, holders, res.cands || null),
-    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${res.winner}) ${gained ? `takes the seat from the ${pn(formerParty)}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
-    reading: gained ? `A gain for the ${pn(res.winner)}: national commentators will read it as a verdict on the ${pn(state.government?.party)} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
-    debrief: Object.fromEntries(majorParties(state).map((k) => [k, { feedback: `${pn(k)}: ${round((res.shares[k] || 0) * 100, 1)}% (${(swing[k] || 0) >= 0 ? '+' : ''}${swing[k] || 0} since 1979).`, advice: k === res.winner ? 'Bank the momentum: get the new member in front of the press within a week.' : (swing[k] || 0) > 0 ? 'Moving the right way; the riding is worth a full general-election effort.' : 'A warning light for the next general election in this region.' }])),
+    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${partyTag(res.winner)}) ${gained ? `takes the seat from the ${pn(formerParty)}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
+    reading: gained ? `A gain for the ${pn(res.winner)}: national commentators will read it as a verdict on the ${GOV_ADJ[state.government?.party] || 'present'} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
+    debrief: byDebriefs(state, r, res, swing, formerParty),
   };
   (state.elections ||= []).push(rep);
   if (state.elections.length > 6) state.elections.splice(0, state.elections.length - 6);

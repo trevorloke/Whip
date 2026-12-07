@@ -41,6 +41,26 @@ export const POSITIONS = Object.freeze({
   business: { label: 'Business leader / party fundraiser', seat: false },
 });
 export const isMP = (p) => !p?.position || p.position === 'mp';
+const ASSISTANT_LABEL = { media: 'News desk assistant', lobbyist: 'Office assistant', candidate: 'Campaign assistant', senator: 'Senate office assistant', staffer: 'Party office assistant', organiser: 'Party office assistant', mla: 'Legislature assistant', mayor: 'City Hall assistant', union: 'Union office assistant', business: 'Executive assistant' };
+/**
+ * The people of the player's riding (always fictional): the association's president and treasurer, the office staff,
+ * the local notables, a rival and the local press. Made at creation, or on the day a riding put off is chosen.
+ */
+export function settleLocalPeople(s, world, r) {
+  const p = s.player, region = r.region, lang = r.language === 'francophone' ? 'fr' : 'en';
+  const mk = (role, o = {}) => generateNpc(s, world, { role, region, lang, party: ['local_editor', 'phone_in_host', 'notable_union', 'notable_clergy'].includes(role) ? null : p.party, ...o });
+  p.association.presidentNpcId = mk('association_president', { tier: 'S' });
+  p.people.president = p.association.presidentNpcId;
+  p.people.treasurer = mk('treasurer_agent');
+  if (!p.staff.la) p.staff.la = mk('legislative_assistant', { tier: 'S' });
+  p.staff.secretary = mk('secretary');
+  p.staff.constituency = [mk('constituency_staff')];
+  for (const role of ['notable_employer', 'notable_union', 'notable_clergy', 'notable_reeve_or_mayor', 'notable_farm_or_fish', 'notable_community']) p.people[role] = mk(role, { tier: role === 'notable_clergy' ? 'B' : 'A' });
+  p.people.local_rival = mk('local_rival', { tier: 'S' });
+  p.people.local_editor = mk('local_editor');
+  p.people.phone_in_host = mk('phone_in_host');
+}
+
 
 /** Parties whose rules let a member contest a sitting member's nomination (1979 practice: open conventions). */
 export const NOMINATION_OPEN = Object.freeze({ PC: true, LIB: true, NDP: true, SC: false });
@@ -277,17 +297,11 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   initPolls(s, world);
   // the player's people (§11.2): always fictional
   const lang = r.language === 'francophone' ? 'fr' : 'en';
-  const mk = (role, o = {}) => generateNpc(s, world, { role, region, lang, party: ['local_editor', 'phone_in_host', 'notable_union', 'notable_clergy'].includes(role) ? null : c.party, ...o });
-  s.player.association.presidentNpcId = mk('association_president', { tier: 'S' });
-  s.player.people.president = s.player.association.presidentNpcId;
-  s.player.people.treasurer = mk('treasurer_agent');
-  s.player.staff.la = mk('legislative_assistant', { tier: 'S' });
-  s.player.staff.secretary = mk('secretary');
-  s.player.staff.constituency = [mk('constituency_staff')];
-  for (const role of ['notable_employer', 'notable_union', 'notable_clergy', 'notable_reeve_or_mayor', 'notable_farm_or_fish', 'notable_community']) s.player.people[role] = mk(role, { tier: role === 'notable_clergy' ? 'B' : 'A' });
-  s.player.people.local_rival = mk('local_rival', { tier: 'S' });
-  s.player.people.local_editor = mk('local_editor');
-  s.player.people.phone_in_host = mk('phone_in_host');
+  if (deferred) {
+    // no riding: nobody at home. One assistant answers the telephone; the rest arrive with a riding (settleLocalPeople).
+    s.player.association.presidentNpcId = null;
+    s.player.staff.la = generateNpc(s, world, { role: 'assistant', region, lang, party: (c.position || 'mp') === 'media' ? null : c.party, tier: 'S', extra: { roleLabel: ASSISTANT_LABEL[c.position] || 'Assistant' } });
+  } else settleLocalPeople(s, world, r);
   pickRivals(s, world);
   // the regional deputy whip (fictional, §15 D2) and the confidant slot
   const dw = isMP(c) ? Object.values(world.npcs).find((n) => n.kind === 'deputy_whip' && (!n.party || n.party === c.party) && (n.region === region || n.regionKey === region)) : null;

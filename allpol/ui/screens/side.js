@@ -27,7 +27,8 @@ function notes() {
   const s = st();
   const items = [];
   for (const v of s.house.pendingVotes || []) if (!v.playerVote) items.push({ kind: 'whip', text: `${v.confidence ? 'Three-line whip' : 'Vote'}: ${v.motion}`, ref: `vote/${v.id}`, unread: true });
-  for (const x of (s.inbox.slips || []).filter((y) => !y.answered && (y.lapseWeek == null || y.lapseWeek >= s.week)).slice(0, 4)) { const f = slipFrom(x); items.push({ kind: 'pm', text: slipLine(x), ref: `pm/slip/${x.id}`, unread: true, who: f }); }
+  const seenSlip = new Set();
+  for (const x of (s.inbox.slips || []).filter((y) => !y.answered && (y.lapseWeek == null || y.lapseWeek >= s.week)).reverse()) { const f = slipFrom(x); const line = slipLine(x); if (seenSlip.has(line) || seenSlip.size >= 4) continue; seenSlip.add(line); items.push({ kind: 'pm', text: line, ref: `pm/slip/${x.id}`, unread: true, who: f }); }
   const r = s.house.qpRoster?.[s.week];
   if (r && !Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === 'qp_question' && d.status !== 'draft')) items.push({ kind: 'mention', text: 'You have a slot in Question Period', ref: `thread/qp-${s.week}`, unread: true });
   if ((s.hand || []).length) items.push({ kind: 'invite', text: `${s.hand.length} on the desk`, ref: 'intray', unread: false });
@@ -69,6 +70,6 @@ function nextDoor() {
   const c = g().view('career');
   const nd = c.nextDoor;
   if (!nd) return '';
-  return `<section class="ui-sidecard"><h3>The next door</h3><p><b>${esc(nd.label)}</b></p>${nd.ok ? '<p class="ui-ok">Within reach.</p>' : (nd.unmet || []).slice(0, 2).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(Math.round(u.have * 10) / 10)} of ${esc(u.need)}</p>`).join('')}<a href="#career">Your career ›</a></section>`;
+  return `<section class="ui-sidecard"><h3>The next door</h3><p><b>${esc(nd.label)}</b></p>${nd.ok ? '<p class="ui-ok">Within reach.</p>' : (nd.unmet || []).slice(0, 2).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}</p>`).join('')}<a href="#career">Your career ›</a></section>`;
 }
 void W;

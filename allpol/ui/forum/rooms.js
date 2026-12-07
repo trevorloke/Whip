@@ -5,7 +5,7 @@
 // office, the seat count, the polls, the economy, the votes held and pending, the by-elections and races under way
 // and the candidates by name. Cosmetic like the rest of the forum: nothing here moves a number.
 import { st, W, g, rng, who, extra, weekOfLabel } from '../core.js';
-import { sceneFacts, lowerKeep } from '../bridge.js';
+import { sceneFacts, lowerKeep, partyTag } from '../bridge.js';
 import * as C from './chatter.js';
 
 const FULL = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
@@ -239,16 +239,16 @@ export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
       const cs = (() => { try { return g().candidates([b.rid]); } catch { return []; } })();
       const posts = [P('system', null, b.vacantWeek || 1, 3, '12:00', `${former ? `${former}, the member for ${b.name}, has ${cause(b)}` : `The seat of ${b.name} is vacant`}. The Speaker has issued his warrant; the Prime Minister must name a date within six months.`, { id: `by-${b.rid}-v` })];
       if (b.status === 'called' || b.status === 'held') {
-        posts.push(P('post', WIRE(), b.calledWeek || b.vacantWeek || 1, 1, '10:00', [`${b.name} will vote ${weekOfLabel(b.pollingWeek || c.week).replace(/^Week of /, 'in the week of ')}. ${cs.length ? `On the ballot: ${cs.map((x) => `${x.name} (${x.party}${x.player ? ', and that is you' : ''})`).join(', ')}.` : ''} ${S.minority ? `In a House where the government is ${num(S.short)} short, one seat is not a small thing.` : 'It changes nothing in the House and a good deal in the newspapers.'}`], { id: `by-${b.rid}-c` }));
+        posts.push(P('post', WIRE(), b.calledWeek || b.vacantWeek || 1, 1, '10:00', [`${b.name} will vote ${weekOfLabel(b.pollingWeek || c.week).replace(/^Week of /, 'in the week of ')}. ${cs.length ? `On the ballot: ${cs.map((x) => `${x.name} (${partyTag(x.party)}${x.player ? ', and that is you' : ''})`).join(', ')}.` : ''} ${S.minority ? `In a House where the government is ${num(S.short)} short, one seat is not a small thing.` : 'It changes nothing in the House and a good deal in the newspapers.'}`], { id: `by-${b.rid}-c` }));
         const gl = S.L[S.gov], ol = S.L[S.opp];
         if (gl && b.status === 'called') posts.push(P('post', gl, (b.calledWeek || c.week), 2, '11:30', [`We will fight for ${b.name}, and we will fight on our record. I will be there myself before polling day.`], { id: `by-${b.rid}-g` }));
         if (ol && b.status === 'called') posts.push(P('post', ol, (b.calledWeek || c.week), 2, '14:10', [`The people of ${b.name} have a chance the rest of the country does not have yet: to tell this government what they think of it.`], { id: `by-${b.rid}-o` }));
       }
-      if (rep) posts.push(P('system', null, rep.week, 0, '23:30', `${rep.headline}. ${rep.ballot.map((x) => `${x.name} (${x.party}) ${x.votes.toLocaleString('en-CA')}`).join('; ')}. ${rep.reading}`, { id: `by-${b.rid}-r` }));
+      if (rep) posts.push(P('system', null, rep.week, 0, '23:30', `${rep.headline}. ${rep.ballot.map((x) => `${x.name} (${partyTag(x.party)}) ${x.votes.toLocaleString('en-CA')}`).join('; ')}. ${rep.reading}`, { id: `by-${b.rid}-r` }));
       out.push({ id: `by-${b.rid}`, title: `${b.name} by-election${b.status === 'held' ? ': the result' : b.status === 'called' ? `: polling ${weekOfLabel(b.pollingWeek || c.week).replace(/^Week of /, '')}` : ': the seat is vacant'}`, starter: CLERK(), week: rep?.week || b.calledWeek || b.vacantWeek || 1, tags: b.status === 'called' ? ['Breaking'] : [], posts });
     }
     // by-elections already held whose vacancy record is gone (a general election clears the list): the reports remain
-    for (const rep of S.reports.filter((e) => !S.byes.some((b) => b.rid === e.ridingId))) out.push({ id: `by-rep-${rep.ridingId}-${rep.week}`, title: `${rep.name} by-election: the result`, starter: CLERK(), week: rep.week, posts: [P('system', null, rep.week, 0, '23:30', `${rep.headline}. ${rep.ballot.map((x) => `${x.name} (${x.party}) ${x.votes.toLocaleString('en-CA')}`).join('; ')}. ${rep.reading}`, { id: `by-rep-${rep.ridingId}-${rep.week}-0` })] });
+    for (const rep of S.reports.filter((e) => !S.byes.some((b) => b.rid === e.ridingId))) out.push({ id: `by-rep-${rep.ridingId}-${rep.week}`, title: `${rep.name} by-election: the result`, starter: CLERK(), week: rep.week, posts: [P('system', null, rep.week, 0, '23:30', `${rep.headline}. ${rep.ballot.map((x) => `${x.name} (${partyTag(x.party)}) ${x.votes.toLocaleString('en-CA')}`).join('; ')}. ${rep.reading}`, { id: `by-rep-${rep.ridingId}-${rep.week}-0` })] });
     if (!out.length) out.push({ id: 'by-none', title: 'No seat is vacant', starter: CLERK(), week: Math.max(1, c.week), posts: [P('system', null, Math.max(1, c.week), 1, '09:00', `All ${S.total} seats are filled: ${S.tally}. A by-election is called when a member dies or resigns; the candidates will be listed here by name, and anyone without a seat may seek a nomination.`, { id: 'by-none-0' })] });
     return out;
   }

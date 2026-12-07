@@ -50,11 +50,42 @@ export function entryOf(state, world, rid, party, { create = true } = {}) {
   const B = bench(state);
   const i = B.findIndex((e) => e.rid === rid && e.party === party && !e.out && (!e.id || !['dead', 'retired', 'absent_from_world'].includes(state.npcs?.[e.id]?.status)));
   if (i >= 0) { const [e] = B.splice(i, 1); delete e.rid; delete e.party; e.since = state.week; R[party] = e; return e; }
+  // a real person the record shows as this party's candidate here (Hovdebo in Prince Albert) is the candidate
+  const real = realCandidate(state, world, rid, party);
+  if (real && !Object.values(R).some((e) => e.id === real.id)) { R[party] = { n: real.name, g: real.gender === 'f' ? 'f' : 'm', since: state.week, runs: [], id: real.id }; return R[party]; }
   const slot = (state.candSlots ||= {})[`${rid}|${party}`] = ((state.candSlots || {})[`${rid}|${party}`] || 0) + 1;
   R[party] = { ...newName(state, world, rid, party, slot), since: state.week, runs: [] };
   return R[party];
 }
 
+/** The real candidate the data names for a party in a riding (alive, not sitting elsewhere), or null. */
+export function realCandidate(state, world, rid, party) {
+  const M = (world._realCands ||= (() => { const m = {}; for (const n of Object.values(world.npcs || {})) if (n.status === 'candidate') for (const x of n.roles || []) if (x.office === 'candidate' && x.file) m[`${x.file}|${n.party}`] = n.id; return m; })());
+  const id = M[`${world.ridingById[rid]?.name}|${party}`];
+  if (!id || ['dead', 'retired', 'absent_from_world'].includes(state.npcs?.[id]?.status)) return null;
+  if (Object.values(state.ridings || {}).some((r) => r.mp === id)) return null;
+  return world.npcs[id];
+}
+/** Put a named person on the ballot for a party (a scripted or chosen candidate): whoever held the nomination steps back. */
+export function nominate(state, world, rid, party, id) {
+  if (!id || id === state.player?.id) return null;
+  const R = (roster(state)[rid] ||= {});
+  if (R[party]?.id === id) return R[party];
+  const n = card(state, world, id);
+  if (!n) return null;
+  if (R[party]) bench(state).push({ ...R[party], rid, party });
+  R[party] = { n: n.name, g: n.gender === 'f' ? 'f' : 'm', since: state.week, runs: [], id };
+  return R[party];
+}
+/** Does a party field a candidate here at all? (A party with no vote in the riding puts up nobody.) */
+export function runsHere(state, world, rid, party) {
+  const r = world.ridingById[rid];
+  const h = holderOf(state, world, rid);
+  if (h?.party === party || playerRunsHere(state, rid, party)) return true;
+  if (roster(state)[rid]?.[party]?.id) return true;
+  const last = state.ridings?.[rid]?.lastShares?.[party];
+  return ((last ?? r?.baseShares?.[party]) || 0) >= 0.01;
+}
 /**
  * Who carries a party's colours in a riding: {id, name, incumbent, player, entry, runs}. The sitting member runs
  * again for their party; the player is their own candidate; otherwise the party's standing candidate (`id` is null
@@ -205,6 +236,7 @@ export function candidatesView(state, world, { rids = null, create = true } = {}
     const r = world.ridingById[rid];
     if (!r) continue;
     for (const k of partyIds(state, { includeOther: false })) {
+      if (!runsHere(state, world, rid, k)) continue;
       const w = whoRuns(state, world, rid, k, { create });
       if (!w) continue;
       out.push({ rid, riding: r.name, prov: r.prov, party: k, name: w.name, id: w.id, incumbent: w.incumbent, player: w.player, runs: w.runs || [] });

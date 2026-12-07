@@ -4,6 +4,7 @@
 // reveals itself a step at a time: the player waits, watches, and acts when their turn comes.
 import { S, g, st, art, esc, toast, weekOfLabel } from '../core.js';
 import { shareBars } from './elections.js';
+import { partyTag } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 
@@ -230,7 +231,7 @@ function night(arg) {
   return `<section class="ui-live ui-night"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))}</p><h1>${done ? esc(e.headline) : 'The polls are closing'}</h1><p>${done ? `Turnout ${esc(e.turnout)}%. ${esc(e.changes.length)} seats changed hands.` : 'The results come in from east to west, as they did on every election night before the networks could count faster than the clocks.'}</p></header>
   <div class="ui-panel">${seatLegend(done ? e.seats : run, { mine: st().player.party })}${seatBar(done ? e.seats : run, { total: 282, majority: 142 })}</div>
   <div class="ui-panel">${blocks || '<p>The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland.</p>'}
-  ${done ? `${e.mine ? `<div class="ui-live-result"><p><b>Your riding, ${esc(e.mine.name)}:</b> ${esc(e.mine.ballot.map((c) => `${c.name} (${c.party}) ${c.votes.toLocaleString('en-CA')}`).join('; '))}.</p></div>` : ''}<div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#results/${idx}">The full results, riding by riding ›</a><a class="ui-btn" href="#house">The House</a></div>` : `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`}</div>${back}</section>`;
+  ${done ? `${e.mine ? `<div class="ui-live-result"><p><b>Your riding, ${esc(e.mine.name)}:</b> ${esc(e.mine.ballot.map((c) => `${c.name} (${partyTag(c.party)}) ${c.votes.toLocaleString('en-CA')}`).join('; '))}.</p></div>` : ''}<div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#results/${idx}">The full results, riding by riding ›</a><a class="ui-btn" href="#house">The House</a></div>` : `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`}</div>${back}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring

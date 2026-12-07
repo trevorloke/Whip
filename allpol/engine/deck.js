@@ -6,6 +6,27 @@ import { applyDelta } from './effects.js';
 import { isSitting } from './time.js';
 import { queueRegard } from './npc.js';
 
+// A card is somebody's business: casework and local invitations need a riding and a member's office, committee and
+// whip cards need a seat, and nobody tips off a reporter about their own trade.
+const NPC_ASK = { card_colleague_shift: 'mp', card_whip_pairing: 'mp', card_president_fundraiser: 'home', card_minister_favour: 'gov', card_union_local: 'mphome', card_mayor_grant: 'mphome', card_lobbyist_lunch: 'notlobby', card_rival_friendly: 'mp' };
+function fitsPosition(state, c) {
+  const p = state.player, pos = p.position || 'mp', mp = pos === 'mp', home = !p.ridingDeferred && !!p.ridingId && pos !== 'media';
+  if (c.kind === 'constituency') return mp && home;
+  if (c.kind === 'committee') return mp;
+  if (c.kind === 'invitation') return home && ['mp', 'candidate', 'mla', 'mayor', 'senator'].includes(pos);
+  if (c.kind === 'invitation_abroad') return mp || pos === 'senator';
+  if (c.kind === 'tip') return pos !== 'media' && (home || !['card_editor_lunch', 'card_open_line'].includes(c.id));
+  if (c.kind === 'npc_ask') {
+    const need = NPC_ASK[c.id];
+    if (need === 'mp') return mp;
+    if (need === 'home') return home && (mp || pos === 'candidate');
+    if (need === 'gov') return mp && p.party === (state.government?.party || 'PC');
+    if (need === 'mphome') return mp && home;
+    if (need === 'notlobby') return !['lobbyist', 'media'].includes(pos);
+    return pos !== 'media';
+  }
+  return true;
+}
 function eligible(state, world, c) {
   if (c.kind === 'temptation') return false;                      // M1a
   const e = c.eligibility || {};
@@ -16,12 +37,17 @@ function eligible(state, world, c) {
   if (e.minWeek && state.week < e.minWeek) return false;
   if (e.maxWeek && state.week > e.maxWeek) return false;
   if (e.party && e.party !== state.player.party) return false;
-  return true;
+  if (e.months && !e.months.includes(String(state.date || '').slice(5, 7))) return false;
+  if (e.weeks && (state.week < e.weeks[0] || state.week > e.weeks[1])) return false;
+  if (e.minProfile && (state.player.meters?.profile || 0) < e.minProfile) return false;
+  return fitsPosition(state, c);
 }
 
 /** Expire old cards and draw up to 3 new ones (hand ≤ 5). Returns the drawn cards. */
 export function drawCards(state, world) {
   state.hand = state.hand.filter((h) => h.urgent || state.week - h.drawnWeek < DECK.expireWeeks);
+  // a card that no longer fits who the player is (a seat lost, a riding given up) leaves the hand
+  state.hand = state.hand.filter((h) => { const c = (world.cards || []).find((x) => x.id === h.cardId); return !c || fitsPosition(state, c); });
   const rng = rngFor(state, 'deck');
   const inHand = new Set(state.hand.map((h) => h.cardId));
   const recent = new Set((state.deck.discards || []).filter((d) => state.week - d.week < 3).map((d) => d.cardId));

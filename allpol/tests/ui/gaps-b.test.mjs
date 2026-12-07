@@ -91,6 +91,28 @@ test('the end of a character: the obituary page, a way back, and on to a new cha
     assert.match(await page.locator('.ui-obit').innerHTML(), /leaves public life/);
     await page.click('[data-action="death-successor"]');
     await page.waitForFunction(() => location.hash.startsWith('#new'));
+    // the builder really opens (the obituary is gone), at this width and at desktop width, and Home leads out too
+    await page.waitForSelector('.ui-create-head');
+    assert.equal(await page.locator('.ui-obit').count(), 0, 'the obituary is no longer drawn over the builder');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await go('#end', '.ui-obit');
+    await go('#title', '.ui-title');
+    assert.equal(await page.locator('.ui-obit').count(), 0, 'Home is the title page, not the obituary');
+    await go('#zero', '.ui-create-head');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await go('#end', '.ui-obit');
+    await page.click('[data-action="death-successor"]');
+    await page.waitForSelector('.ui-create-head');
+    // a new character is chosen and takes up the same world
+    const before = await page.evaluate(() => ({ week: globalThis.__ALLPOL__.game.state.week, name: globalThis.__ALLPOL__.game.state.player.name }));
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.successor = 'retire'; globalThis.__ALLPOL__.creation = { ...a.choices, name: 'Marguerite Lachance', position: 'organiser', ridingId: null, ridingDeferred: true }; });
+    await go('#new/full/5', '[data-action="take-oath"]');
+    await page.click('[data-action="take-oath"]');
+    await page.waitForFunction(() => location.hash.startsWith('#office'), null, { timeout: 15000 });
+    const after = await page.evaluate(() => ({ week: globalThis.__ALLPOL__.game.state.week, name: globalThis.__ALLPOL__.game.state.player.name, ending: globalThis.__ALLPOL__.game.state.ending || null, legacy: (globalThis.__ALLPOL__.game.state.circle?.legacy || []).map((x) => x.name) }));
+    assert.equal(after.name, 'Marguerite Lachance'); assert.equal(after.ending, null); assert.ok(after.week >= before.week && after.week <= before.week + 2, 'the same world goes on');
+    assert.ok(after.legacy.includes(before.name), 'the old character is part of the world\'s past');
+    await page.waitForSelector('.ui-office');
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

@@ -2,7 +2,7 @@
 // what they remember of you, what is owed, promises, conversations, and ways to get in touch), and your Career
 // (the campaign poster, the five bars, merit, objectives, the next door, milestones and the scrapbook).
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel } from '../core.js';
-import { CHANNELS } from '../bridge.js';
+import { CHANNELS, partyLong } from '../bridge.js';
 
 export function render({ sub, args }) {
   if (sub === 'person') return person(args[0]);
@@ -18,7 +18,7 @@ function rolodex() {
   const list = r.people.filter((p) => filter === 'all' || (filter === 'none' ? !p.party : p.party === filter));
   return `<section class="ui-rolodex"><header class="ui-pagehead"><h1>The Rolodex</h1><p>${r.count} cards. Regard is a word, never a number: Enemy, Cool, Neutral, Warm, Ally.</p></header>
   <div class="ui-chips" role="group" aria-label="Filter">${Object.entries(groups).map(([k, l]) => `<button type="button" class="ui-btn ui-btn--small${filter === k ? ' ui-btn--gold' : ''}" data-action="rolo-filter" data-f="${k}">${esc(l)}</button>`).join('')}</div>
-  <div class="ui-cards-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p, { note: p.regard?.label })}</a>`).join('') || '<p class="ui-empty">No cards.</p>'}</div><p><a class="ui-btn" href="#pm/new">Find someone not in the Rolodex ›</a></p></section>`;
+  <div class="ui-cards-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p, { note: p.regard?.label })}</a>`).join('') || '<p class="ui-empty">No cards.</p>'}</div><p><a class="ui-btn" href="#pm/new">Find anyone by name: members, candidates past and present ›</a></p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a person
@@ -33,10 +33,12 @@ function person(id) {
   const sitting = g().view('desk').sitting;
   const facts = [raw.riding ? `Member for ${raw.riding}${raw.prov ? `, ${raw.prov}` : ''}` : null, raw.firstElected ? `First elected ${raw.firstElected}` : null, raw.born && raw.real ? `Born ${raw.born}` : null, raw.kind === 'reporter' || raw.kind === 'media' ? (raw.outlet ? `Writes for ${raw.outlet}` : 'Press Gallery') : null,
     // a candidate's record: where they stood, and how each run went
-    raw.candidate ? `${raw.kind === 'mp' ? 'Elected' : 'Stood'} in ${W().ridingById[raw.candidate.rid]?.name || 'a riding'} for the ${raw.candidate.party}` : null,
+    raw.candidate ? `${raw.kind === 'mp' ? 'Elected' : 'Stood'} in ${W().ridingById[raw.candidate.rid]?.name || 'a riding'} for the ${partyLong(raw.candidate.party)}s` : null,
     raw.lastRun ? `Last run: ${raw.lastRun.kind === 'n' ? `the nomination, ${raw.lastRun.won ? 'won' : 'lost'}` : `${raw.lastRun.kind === 'b' ? 'by-election' : 'general election'}, ${raw.lastRun.pct}%, ${raw.lastRun.won ? 'won' : 'lost'}`} (${weekOfLabel(raw.lastRun.week)})` : null,
     s.npcs?.[id]?.status === 'defeated' ? 'Lost the seat at the last election; still in public life' : null].filter(Boolean);
-  const chans = Object.entries(CHANNELS).filter(([k, c]) => k !== 'scrum' && !(c.sittingOnly && !sitting));
+  const okCh = g().channelsFor(id);
+  const chans = Object.entries(CHANNELS).filter(([k]) => okCh.includes(k));
+  void sitting;
   return `<section class="ui-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
   <div class="ui-person-head">${art.face(w, { size: 'xl', frame: 'card', credit: true })}<div><h1>${esc(w.name)} ${w.party ? art.partyChip(w.party) : ''}</h1><p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="ui-dim">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}<b>${esc(w.regard.label)}</b></div>` : ''}${w.real ? '<p class="ui-dim">A real person of 1979, in their public role. Words the game gives them are invented.</p>' : ''}</div></div>
   <div class="ui-panel"><h2>Get in touch</h2><div class="ui-chips">${chans.map(([k, c]) => `<button type="button" class="ui-btn ui-btn--small" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}">${art.icon({ phone: 'telephone', note: 'scroll', meeting: 'handshake', dinner: 'glass', letter: 'envelope' }[k] || 'speech', { size: 14 })} ${esc(c.label)}</button>`).join('')}</div></div>
@@ -55,10 +57,10 @@ function career() {
   const ms = g().milestones();
   const scrap = s.press.scrapbook || [];
   const nd = c.nextDoor;
-  return `<section class="ui-career"><header class="ui-pagehead"><h1>${esc(c.who.name)}</h1><p>${esc(c.who.role)} · ${esc(s.player.party)} · ${esc(weekOfLabel(s.week))}</p></header>
-  <div class="ui-career-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: c.who.name, riding: r?.name || '' }) : art.face(c.who, { size: 'xl', frame: 'card' })}<button type="button" class="ui-btn ui-btn--small" data-action="edit-look">Change your likeness</button><div id="ui-builder" class="ui-builder" hidden></div></div>
+  return `<section class="ui-career"><header class="ui-pagehead"><h1>${esc(c.who.name)}</h1><p>${esc(c.who.role)}${s.player.position === 'media' ? '' : ` · ${esc(partyLong(s.player.party))}`} · ${esc(weekOfLabel(s.week))}</p></header>
+  <div class="ui-career-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: c.who.name, riding: s.player.ridingDeferred ? '' : r?.name || '' }) : art.face(c.who, { size: 'xl', frame: 'card' })}<button type="button" class="ui-btn ui-btn--small" data-action="edit-look">Change your likeness</button><div id="ui-builder" class="ui-builder" hidden></div></div>
   <div><div class="ui-panel"><h2>Where you stand</h2><ul class="ui-bars">${c.bars.map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
-  <div class="ui-panel"><h2>The next door</h2>${nd ? `<p><b>${esc(nd.label)}</b> ${nd.ok ? art.stamp('ELIGIBLE', { tone: '#2f8a4c', size: 80 }) : ''}</p>${(nd.unmet || []).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(Math.round(u.have * 10) / 10)} of ${esc(u.need)}</p>`).join('')}` : '<p class="ui-dim">No door in view.</p>'}
+  <div class="ui-panel"><h2>The next door</h2>${nd ? `<p><b>${esc(nd.label)}</b> ${nd.ok ? art.stamp('ELIGIBLE', { tone: '#2f8a4c', size: 80 }) : ''}</p>${(nd.unmet || []).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}</p>`).join('')}` : '<p class="ui-dim">No door in view.</p>'}
   <p>Merit: ${Math.round(c.merit?.merit || 0)} of 100.</p><ul class="ui-merit">${(c.merit?.terms || []).map((t) => `<li>${art.meter(t.value / t.max, { kind: 'bar', label: t.label, showValue: true, valueText: `${Math.round(t.value * 10) / 10} / ${t.max}` })}</li>`).join('')}</ul></div></div></div>
   <div class="ui-panel"><h2>This quarter's objectives</h2>${c.objectives.map((o) => `<div class="ui-obj"><h3>${esc(o.patron.charAt(0).toUpperCase() + o.patron.slice(1))} <span class="ui-chip">${esc(o.status)}</span></h3><ul>${o.items.map((i) => `<li class="${i.done ? 'is-done' : ''}">${i.done ? '✓' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`).join('') || '<p class="ui-dim">None set.</p>'}</div>
   <div class="ui-panel"><h2>Milestones</h2>${ms.length ? art.badgeShelf(ms) : '<p class="ui-dim">Your first milestone is a week away.</p>'}</div>
@@ -104,7 +106,7 @@ export async function onAction(act, el) {
     if (!box.hidden) { box.hidden = true; builder?.destroy?.(); S.render(); return true; }
     box.hidden = false;
     const s = st();
-    builder = art.avatarBuilder(box, { look: s.player.look || undefined, gender: s.player.gender || 'm', born: s.player.born || 1940, name: s.player.name, party: s.player.party, riding: W().ridingById[s.player.ridingId]?.name || '', seed: `player-${s.player.name}`, onChange: (look) => { g().setLook(look); } });
+    builder = art.avatarBuilder(box, { look: s.player.look || undefined, gender: s.player.gender || 'm', born: s.player.born || 1940, name: s.player.name, party: s.player.party, riding: s.player.ridingDeferred ? '' : W().ridingById[s.player.ridingId]?.name || '', seed: `player-${s.player.name}`, onChange: (look) => { g().setLook(look); } });
     el.textContent = 'Done';
     return true;
   }

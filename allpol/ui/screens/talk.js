@@ -1,7 +1,7 @@
 // Private messages (FORUM-UX §5): phone calls, notes passed in the House, meetings, dinners, letters and scrums,
 // each dressed by its medium. Every exchange goes through the engine (allowance, reachability, regard, deals and
 // promises); the reply streams in as the game master writes it.
-import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, slipFrom, slipSubject, slipOptions } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, slipFrom, slipBody, slipSubject, slipOptions } from '../core.js';
 import { CHANNELS, inRolodex } from '../bridge.js';
 
 const MENU_LABEL = {
@@ -46,7 +46,7 @@ function slipView(id) {
   const x = (s.inbox.slips || []).find((y) => y.id === id);
   if (!x) return `<section class="ui-panel"><p>That message has gone.</p><a href="#pm">Messages</a></section>`;
   const from = slipFrom(x);
-  return `<section class="ui-pm-slip"><p class="ui-kicker"><a href="#pm">Messages</a></p>${art.envelope({ kind: 'slip', from: from?.name, of: from?.role, who: from, text: [x.subject, x.text].filter(Boolean).join('. '), callBack: true, time: weekOfLabel(s.week) })}
+  return `<section class="ui-pm-slip"><p class="ui-kicker"><a href="#pm">Messages</a></p>${art.envelope({ kind: 'slip', from: from?.name, of: from?.role, who: from, text: slipBody(x), callBack: true, time: weekOfLabel(s.week) })}
   <div class="ui-tray-acts">${x.answered ? `<p class="ui-ok">Answered.</p>` : slipOptions(x).map((o) => `<button type="button" class="ui-btn${o.id === 'R-call' ? ' ui-btn--gold' : ''}" data-action="slip" data-slip="${esc(x.id)}" data-opt="${esc(o.id)}">${esc({ 'R-call': 'Call back now', 'R-ignore': 'Ignore it' }[o.id] || o.label.charAt(0).toUpperCase() + o.label.slice(1))}</button>`).join('')}</div></section>`;
 }
 
@@ -55,10 +55,12 @@ function newConvo() {
   const s = st();
   const rol = g().view('rolodex').people;
   const ql = q.toLowerCase();
-  const pool = ql ? Object.values(W().npcs).filter((n) => n.name?.toLowerCase().includes(ql) && n.status !== 'dead').slice(0, 30).map((n) => who(n.id)) : rol;
+  // everyone, by name: the people of the period, the game's own new members, and every candidate who has stood
+  const pool = ql.length >= 2 ? g().findPeople(ql, 30).map((x) => x.who || { id: x.id, name: x.name, party: x.party, role: x.note || 'Candidate', kind: 'fictional', gender: '?' }) : rol;
   const sitting = g().view('desk').sitting;
   const to = newTo ? who(newTo) : null;
-  const chans = Object.entries(CHANNELS).filter(([k]) => k !== 'scrum');
+  const okCh = newTo ? g().channelsFor(newTo) : [];
+  const chans = Object.entries(CHANNELS).filter(([k]) => k !== 'scrum' && (!newTo || okCh.includes(k)));
   return `<section class="ui-pm-new"><p class="ui-kicker"><a href="#pm">Messages</a></p><h1>Start a conversation</h1>
   <label class="ui-field"><span>Who? Your Rolodex, or search everyone on the Hill</span><input type="search" value="${esc(q)}" data-pm-q placeholder="A name"></label>
   <ul class="ui-people-pick">${pool.filter(Boolean).map((w) => `<li class="${newTo === w.id ? 'is-on' : ''}"><button type="button" data-action="pm-to" data-npc="${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}<i>${esc(w.role || '')}</i>${w.regard ? `<i>${esc(w.regard.label)}</i>` : ''}</span></button></li>`).join('') || '<li class="ui-empty">Nobody by that name.</li>'}</ul>
@@ -101,7 +103,7 @@ export function mount(root) {
   if (body) body.scrollTop = body.scrollHeight;
 }
 export async function onAction(act, el) {
-  if (act === 'pm-to') { newTo = el.dataset.npc; S.keepScroll = true; S.render(); return true; }
+  if (act === 'pm-to') { newTo = g().resolvePerson(el.dataset.npc) || null; if (!newTo) toast('They could not be found.', { kind: 'warn' }); touch(); S.keepScroll = true; S.render(); return true; }
   if (act === 'pm-open') {
     const ch = document.querySelector('input[name="pm-ch"]:checked')?.value || 'phone';
     const topic = document.querySelector('[data-pm-topic]')?.value || '';

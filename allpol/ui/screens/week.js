@@ -24,7 +24,7 @@ function wrap(week) {
   const d = g().view('desk');
   const ledger = (w.ledger || []).map((l) => {
     const delta = Math.round((l.after - l.before) * 10) / 10;
-    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b><span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>${delta >= 0 ? '+' : ''}${delta}</i></span></div>${art.meter(l.after / 100, { kind: 'bar', label: l.label })}<ul>${ledgerReasons(l.reasons)}</ul></li>`;
+    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b>${l.path === 'whip' ? `<span>${Math.round(l.after) < 0 ? `${-Math.round(l.after)} owed to the Whip` : `${Math.round(l.after)} in credit`} <i>(${delta >= 0 ? 'up' : 'down'} ${Math.abs(delta)} this week)</i></span>` : `<span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>(${delta >= 0 ? '+' : '−'}${Math.abs(delta)})</i></span>`}</div>${art.meter(l.path === 'whip' ? (l.after + 100) / 200 : Math.max(0, l.after) / 100, { kind: 'bar', label: l.label })}<ul>${ledgerReasons(l.reasons)}</ul></li>`;
   }).join('');
   const ms = (w.milestones || []);
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>

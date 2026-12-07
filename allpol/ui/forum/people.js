@@ -18,9 +18,19 @@ export function signature(w) {
   const s = st(), world = W();
   if (!s || !world) return [];
   if (w.kind === 'player' || w.id === s.player?.id) {
-    const p = s.player, r = world.ridingById[p.ridingId];
-    const lines = [`Member of Parliament for ${r?.name || 'the riding'}${r?.prov ? `, ${PROV[r.prov] || r.prov}` : ''} (${String(p.electedOn || '1979').slice(0, 4)}–present)`];
-    lines.push(`${partyLong(p.party)} caucus${s.government?.party === p.party ? ' · government backbench' : ''}`);
+    const p = s.player, r = p.ridingDeferred ? null : world.ridingById[p.ridingId], pos = p.position || 'mp';
+    const where = r ? `${r.name}${r.prov ? `, ${PROV[r.prov] || r.prov}` : ''}` : '';
+    const leads = s.parties?.[p.party]?.leaderId === p.id, pm = s.government?.pm === p.id;
+    const lines = [];
+    if (pos === 'media') { lines.push(`Parliamentary Press Gallery · ${world.outletById?.[p.outlet]?.name || 'the Gallery'}`); }
+    else {
+      if (pm) lines.push('Prime Minister of Canada'); else if (leads) lines.push(`Leader of the ${partyLong(p.party)} Party`);
+      if (pos === 'mp') lines.push(`Member of Parliament for ${where || 'the riding'} (${String(p.electedOn || '1979').slice(0, 4)}–present)`);
+      else if (pos === 'candidate') lines.push(where ? `${partyLong(p.party)} candidate for ${where}` : `Seeking a ${partyLong(p.party)} nomination`);
+      else lines.push(({ senator: 'Senator', staffer: 'Party strategist', organiser: 'Party organiser', mla: `Member of the provincial legislature${r?.prov ? `, ${PROV[r.prov] || r.prov}` : ''}`, mayor: `Mayor${r ? ` of ${String(r.name).split('—')[0]}` : ''}`, lobbyist: 'Government relations consultant, Ottawa', union: 'Labour leader', business: 'Business leader' })[pos] || 'In public life');
+      if (pos === 'mp' || pos === 'senator') lines.push(`${partyLong(p.party)} caucus${pm || leads ? '' : s.government?.party === p.party ? (pos === 'mp' ? ' · government backbench' : ' · government side') : ''}`);
+      else if (!['lobbyist', 'union', 'business'].includes(pos)) lines.push(`${partyLong(p.party)} Party of Canada`);
+    }
     const was = (p.background || []).map((b) => BG[b] || String(b).replace(/_/g, ' ')).filter(Boolean);
     if (was.length) lines.push(`Formerly ${was.join(', ')}${p.hometown ? `, ${p.hometown}` : ''}`);
     return lines;

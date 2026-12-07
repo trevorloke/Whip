@@ -132,7 +132,7 @@ export function holidaysIn(world, n) {
  * The seven days of week n for the desk diary (ARCH §8.2 DiaryDay). `extra` lets callers add dated
  * entries (anchors, votes, deadlines): [{date, time?, label, kind, ref?}].
  */
-export function diary(world, n, { sitting = isSitting(world, n), travel = 0, extra = [] } = {}) {
+export function diary(world, n, { sitting = isSitting(world, n), travel = 0, extra = [], member = true, caucus = member } = {}) {
   const days = [];
   for (let i = 0; i < 7; i++) {
     const date = addDays(weekStart(n), i), dow = dowOf(date);
@@ -140,12 +140,12 @@ export function diary(world, n, { sitting = isSitting(world, n), travel = 0, ext
     const hol = cal(world).holidays.find((h) => h.date === date);
     if (hol) entries.push({ label: hol.name, kind: 'holiday' });
     if (sitting && !hol && i < 5) {
-      if (dow === (cal(world).caucusDay || 'Wed')) entries.push({ time: '09:30', label: 'National caucus', kind: 'fixed', ref: 'caucus' });
-      if (dow === 'Tue') entries.push({ time: '08:00', label: 'Regional caucus breakfast', kind: 'fixed', ref: 'regional_caucus' });
-      entries.push({ time: dow === 'Fri' ? '11:00' : '14:00', label: 'Question Period', kind: 'house', ref: 'qp' });
+      if (caucus && dow === (cal(world).caucusDay || 'Wed')) entries.push({ time: '09:30', label: 'National caucus', kind: 'fixed', ref: 'caucus' });
+      if (caucus && dow === 'Tue') entries.push({ time: '08:00', label: 'Regional caucus breakfast', kind: 'fixed', ref: 'regional_caucus' });
+      entries.push({ time: dow === 'Fri' ? '11:00' : '14:00', label: member ? 'Question Period' : 'Question Period (from the gallery)', kind: 'house', ref: 'qp' });
     }
-    if (!sitting && dow === 'Wed') entries.push({ time: '10:00', label: 'Caucus conference call', kind: 'fixed', ref: 'caucus_phone' });
-    if (sitting && travel > 0 && dow === 'Fri') entries.push({ time: '17:00', label: `Travel home (${travel} h)`, kind: 'fixed', ref: 'travel' });
+    if (caucus && !sitting && dow === 'Wed') entries.push({ time: '10:00', label: 'Caucus conference call', kind: 'fixed', ref: 'caucus_phone' });
+    if (member && sitting && travel > 0 && dow === 'Fri') entries.push({ time: '17:00', label: `Travel home (${travel} h)`, kind: 'fixed', ref: 'travel' });
     for (const e of extra) if (e.date === date) entries.push({ time: e.time, label: e.label, kind: e.kind || 'event', ref: e.ref });
     days.push({ date, dow, entries });
   }

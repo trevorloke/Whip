@@ -7,7 +7,7 @@
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
-import { round, cap1, truncWords, words } from './util.js';
+import { round, cap1, truncWords, words, partyTag } from './util.js';
 import { liveRecord } from './liverecord.js';
 
 // ------------------------------------------------------------------------------------------------ small helpers
@@ -371,7 +371,7 @@ export function electionStory(state, world, rep, { S, odef = {}, k = 0 } = {}) {
     const b = rep.ballot || [];
     return { headline: truncWords(rep.headline, 14), deck: rep.reading ? first(rep.reading) : null, topic: 'election', body: [
       `${rep.headline}.`,
-      b.length ? `The count: ${b.map((x) => `${x.name || x.candidate || 'the candidate'} (${x.party}) ${x.votes != null ? `${Number(x.votes).toLocaleString('en-CA')} votes` : `${round((x.share || 0) * (x.share <= 1 ? 100 : 1), 1)} per cent`}`).join('; ')}.` : null,
+      b.length ? `The count: ${b.map((x) => `${x.name || x.candidate || 'the candidate'} (${partyTag(x.party)}) ${x.votes != null ? `${Number(x.votes).toLocaleString('en-CA')} votes` : `${round((x.share || 0) * (x.share <= 1 ? 100 : 1), 1)} per cent`}`).join('; ')}.` : null,
       rep.reading || null,
       ...Object.entries(rep.debrief || {}).slice(0, 4).map(([p, d]) => `${partyName(state, p)}: ${d.feedback} ${d.advice}`),
       arithmetic(S, state, hash(odef.id, S.wk)),

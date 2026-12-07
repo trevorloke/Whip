@@ -49,7 +49,7 @@ export function startGame(state, world) {
   state.week = 0;
   const p = state.player;
   // the prologue's in-tray: choose the LA (two generated candidates; the first is pre-hired)
-  state.inbox.slips.push({ id: 'S-1-hire-la', from: p.staff.la, week: 1, subject: 'Your legislative assistant', text: 'Two candidates for your LA. The first has Hill experience; the second knows the riding.', options: ['R-keep', 'R-riding'], lapseWeek: 4, kind: 'hire', answered: false });
+  if ((p.position || 'mp') === 'mp') state.inbox.slips.push({ id: 'S-1-hire-la', from: p.staff.la, week: 1, subject: 'Your legislative assistant', text: 'Two candidates for your LA. The first has Hill experience; the second knows the riding.', options: ['R-keep', 'R-riding'], lapseWeek: 4, kind: 'hire', answered: false });
   return beginWeek(state, world);
 }
 
@@ -434,7 +434,7 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
     if (stops.length) { stopReason = stops[0]; break; }
     // urgent cards lapse while the weeks run; the wrap names them
     const lapsed = state.hand.filter((h) => h.urgent);
-    if (lapsed.length) { state.hand = state.hand.filter((h) => !h.urgent); state.log.push({ week: state.week, type: 'cards_lapsed', n: lapsed.length }); lapsedCards.push(...lapsed.map((h) => h.title || h.cardId || h.id)); }
+    if (lapsed.length) { state.hand = state.hand.filter((h) => !h.urgent); state.log.push({ week: state.week, type: 'cards_lapsed', n: lapsed.length }); for (const h of lapsed) { const t = h.title || (world.cards || []).find((c) => c.id === h.cardId)?.title || 'An urgent matter'; if (!lapsedCards.includes(t)) lapsedCards.push(t); } }
     beginWeek(state, world, { autoPlan: true });
     // The quiet weeks run at the desk. The week the batch is expected to end on gets the one world turn, built by
     // the same context builder as any turn (every context key, the live-scene record included) and told which

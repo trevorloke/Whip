@@ -12,7 +12,7 @@ import { partyOf, recountSeats } from './parties.js';
 import { byElection } from './seats.js';
 import { byReport } from './elections.js';
 import { confidenceVote } from './house.js';
-import { clamp, round, truncWords } from './util.js';
+import { clamp, round, truncWords, partyTag } from './util.js';
 import { isSitting } from './time.js';
 
 // ------------------------------------------------------------------------------------------------ anchors
@@ -135,7 +135,7 @@ function princeAlbert(state, world, a, rec) {
   const loser = partyOf(state, world, be.formerMp) || 'PC';
   const last = state.log[state.log.length - 1];
   if (last?.type === 'byelection' && res.winner !== loser) last.loser = loser;
-  rec.outcome = `${card(state, world, res.mp)?.name || 'The new member'} (${res.winner}) wins ${world.ridingById[rid].name} by ${round(res.margin, 1)} points`;
+  rec.outcome = `${card(state, world, res.mp)?.name || 'The new member'} (${partyTag(res.winner)}) wins ${world.ridingById[rid].name} by ${round(res.margin, 1)} points`;
   rec.byElection = be.result;
   rec.result = { name: card(state, world, res.mp)?.name || null, party: res.winner };
   const arc = Object.values(state.arcs).find((x) => x.anchorId === a.id && x.status === 'open');

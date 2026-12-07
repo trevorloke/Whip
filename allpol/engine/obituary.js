@@ -12,7 +12,7 @@ import { POSITIONS } from './creation.js';
 import { leaderNow, pmNow, govParty, ministerEntry } from './ministry.js';
 import { longDate } from './time.js';
 import { rngFrom } from './rng.js';
-import { round, lowerKeep, truncWords } from './util.js';
+import { round, lowerKeep, truncWords, partyLong } from './util.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
 const PRON = { m: ['he', 'him', 'his', 'He', 'His'], f: ['she', 'her', 'her', 'She', 'Her'] };
@@ -181,7 +181,7 @@ export function obituary(state, world, { mode = 'death' } = {}) {
     { label: 'Promises', value: `${T.promises + T.quests} kept, ${T.broken} broken` },
     { label: 'Standing at the end', value: `${R && pos !== 'media' ? `home ${Math.round(m.local || 0)}, ` : ''}${pos === 'mp' || pos === 'senator' ? `caucus ${Math.round(m.caucus || 0)}, ` : ''}press ${Math.round(m.press || 0)}, profile ${Math.round(m.profile || 0)}` },
   ];
-  const headline = death ? `${p.name}, ${pm ? 'Prime Minister' : leader ? `${party} leader` : pos === 'mp' ? `${p.party} member for ${place}` : ROLE[pos] || 'public figure'}, dead at ${age}` : `${p.name} leaves public life`;
+  const headline = death ? `${p.name}, ${pm ? 'Prime Minister' : leader ? `${party} leader` : pos === 'mp' ? `${partyLong(p.party)} member for ${place}` : ROLE[pos] || 'public figure'}, dead at ${age}` : `${p.name} leaves public life`;
   const dek = death ? `${band(m.profile || 0, ['A national figure', 'A known name on the Hill', 'A working politician', 'A quiet presence'])}${pos === 'media' ? ' in the Press Gallery' : ''} for ${T.weeks >= 52 ? `${num(Math.max(1, Math.round(T.weeks / 52)))} ${Math.round(T.weeks / 52) <= 1 ? 'year' : 'years'}` : `${T.weeks} week${T.weeks === 1 ? '' : 's'}`}; ${T.triumphs ? `remembered for ${his} ${T.best ? lowerKeep(T.best.kind) : 'words'}` : R && (m.local || 0) >= 55 ? `remembered at home in ${town}` : 'remembered by those who worked beside ' + him}` : `After ${T.weeks} week${T.weeks === 1 ? '' : 's'}, ${first} hands the story on`;
   return {
     kind: death ? 'death' : 'retired', week: state.week, date: state.date, when, paper, headline, dek, byline: `Special to ${paper}`, paragraphs, record, tributes: tributes.slice(0, 3),

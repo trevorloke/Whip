@@ -1,7 +1,7 @@
 // The seat model (DESIGN §9.3; ARCH §3 seats.js, D15) on all 282 ridings: the real 1979 riding shares as the base,
 // uniform-plus-proportional swing by region (or province), incumbency, the player's Local and Rumour, noise, first past
 // the post. By-elections run the same model on one riding with the national mood × 1.5 against the government.
-import { slateSnapshot, recordContest, seatWinner, unseat } from './candidates.js';
+import { slateSnapshot, recordContest, seatWinner, unseat, nominate } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { transformShares, partyOf, partyIds, recountSeats, regionOfProv } from './parties.js';
 import { regionalOpinion } from './polls.js';
@@ -135,6 +135,7 @@ export function byElection(state, world, ridingId, { playerHours = 0, candidates
   const res = projectRiding(state, world, ridingId, swingOf(normalize(target), base), { noise: true, rng: rngFor(state, 'byelection', ridingId), extraPts: extra });
   // every candidate is a named person: the ballot is fixed before the count, the winner is that person, and the
   // beaten stay on the roster (or step aside) with the run on their record
+  for (const [k, id] of Object.entries(candidates || {})) nominate(state, world, ridingId, k, id);
   const cands = slateSnapshot(state, world, ridingId, Object.keys(res.shares));
   recordContest(state, world, ridingId, res.shares, res.winner, 'b');
   let mp = candidates[res.winner] || null;

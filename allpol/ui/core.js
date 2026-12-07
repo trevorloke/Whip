@@ -211,5 +211,7 @@ export function slipFrom(x) { const f = x?.from; return !f ? null : typeof f ===
 export function slipSubject(x) { const t = x?.subject || String(x?.text || '').split(/(?<=[.!?])\s+/)[0] || 'please call'; return t.length > 90 ? t.slice(0, 88) + '…' : t; }
 /** "Ann Smith has news from the riding executive" or "Wendy Anderson: Your legislative assistant". */
 export function slipLine(x) { const f = slipFrom(x); const sub = slipSubject(x); return /^[a-z]/.test(sub) ? `${f?.name || 'Someone'} ${sub}` : `${f?.name || 'A message'}: ${sub}`; }
+/** A slip's words: the subject as a heading line only when the message does not already say it. */
+export function slipBody(x) { const sub = String(x?.subject || '').trim(), t = String(x?.text || '').trim(); if (!t) return sub; if (!sub || t.toLowerCase().includes(sub.toLowerCase().replace(/[.:]$/, '')) || /^[a-z]/.test(sub)) return t; return `${sub.replace(/[.:]$/, '')}: ${t}`; }
 /** Slip options as {id, label} whether the engine stored ids or objects. */
 export function slipOptions(x) { return (x?.options || []).map((o) => (typeof o === 'string' ? { id: o, label: o.replace(/^R-/, '') } : o)); }

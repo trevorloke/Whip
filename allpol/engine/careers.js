@@ -45,13 +45,31 @@ function moveBar(state, id, amount, reason) {
   return applyDelta(state, { path, amount, reason, kind: amount < 0 ? 'system' : 'event', noCurve: amount < 0 });
 }
 
+/** Which patrons a position has: a reporter has no party room, nobody outside the House has a whip, no riding means nobody at home. */
+export function hasPatron(state, id) {
+  const p = state.player, pos = p.position || 'mp';
+  if (pos === 'media') return false;
+  if (id === 'whip') return pos === 'mp' || pos === 'senator';
+  if (id === 'association' || id === 'constituents') return !p.ridingDeferred && ['mp', 'candidate', 'mla', 'mayor'].includes(pos);
+  if (id === 'donors') return !['lobbyist', 'staffer'].includes(pos);
+  return true;
+}
+/** The bars shown on the Career page: the patrons this position has; a reporter's standing is with readers and sources. */
+export function shownBars(state) {
+  const p = state.player, m = p.meters;
+  if ((p.position || 'mp') === 'media') {
+    const band = (v) => (v < 15 ? 'collapsed' : v < 30 ? 'low' : v >= 70 ? 'high' : 'ok');
+    return [{ id: 'press', patron: 'press', label: 'Standing in the Gallery', value: round(m.press, 1), band: band(m.press), parts: [] }, { id: 'profile', patron: 'profile', label: 'Readers who know your byline', value: round(m.profile, 1), band: band(m.profile), parts: [] }];
+  }
+  return bars(state).filter((b) => hasPatron(state, b.id)).map((b) => (b.id === 'caucus' && (p.position || 'mp') !== 'mp' && p.position !== 'senator' ? { ...b, label: 'The party' } : b));
+}
 /** 30/15 thresholds: warnings and collapses, once per crossing (Resolve step 12). Returns slips for the in-tray. */
 export function checkBars(state, world) {
   const p = state.player;
   const slips = [];
   const flags = (p.barFlags ||= {});
   for (const b of bars(state)) {
-    if (p.ridingDeferred && (b.id === 'association' || b.id === 'constituents')) continue; // no riding: nobody at home to lose
+    if (!hasPatron(state, b.id)) continue; // no riding: nobody at home to lose; no seat: no whip; the Gallery: no party room
     const f = (flags[b.id] ||= { warned: false, collapsed: false });
     if (b.value < 30 && !f.warned) { f.warned = true; slips.push(warningSlip(state, world, b)); state.log.push({ week: state.week, type: 'bar_warning', ref: b.id }); }
     if (b.value >= 30) { f.warned = false; if (f.collapsed) { f.collapsed = false; state.log.push({ week: state.week, type: 'bar_recovered', ref: b.id }); if (b.id === 'whip') p.noSlots = false; } }
@@ -130,7 +148,11 @@ export function issueObjectives(state, world) {
   const sittingWeeks = countSitting(world, Q.from, Q.to);
   const rng = rngFor(state, 'objectives', Q.id);
   const issued = [];
-  for (const [patron, menu] of Object.entries(OBJ)) {
+  for (let [patron, menu] of Object.entries(OBJ)) {
+    if (!hasPatron(state, patron)) continue; // a patron the position does not have sets no objectives
+    const mpOnly = new Set(['attend_caucus', 'duty_hours', 'casework_lt_10', 'confidence_votes', 'committee', 'caucus_voice', 'clinics']);
+    if ((p.position || 'mp') !== 'mp') menu = menu.filter((o) => !mpOnly.has(o.id));
+    if (!menu.length) continue;
     const ok = menu.filter((o) => !o.sitting || sittingWeeks >= 3).filter((o) => o.id !== 'confidence_votes' || (state.house?.pendingVotes || []).some((v) => v.week >= Q.from && v.week <= Q.to));
     const n = Math.min(ok.length, patron === 'caucus' || patron === 'donors' ? 2 : rng.int(2, 3));
     const items = rng.shuffle(ok).slice(0, n).map((o) => ({ id: `obj_${Q.id}_${patron}_${o.id}`, key: o.id, text: o.text, test: o.test, done: false }));
@@ -230,6 +252,8 @@ export function gates(state, world, post) {
 
 /** The Career screen's "next door": the nearest gate, its 1–3 unmet requirements and what moves them. */
 export function nextDoor(state, world) {
+  // the caucus ladder is for a sitting member: nobody else is shown a door that is not theirs
+  if ((state.player.position || 'mp') !== 'mp' || state.player.seatless) return null;
   const order = ['caucus_committee_secretary', 'prized_committee', 'parl_secretary', 'regional_chair'];
   const held = new Set(state.player.posts.map((x) => x.post));
   let best = null;

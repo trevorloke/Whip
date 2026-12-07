@@ -11,7 +11,7 @@ import { rngFrom } from './rng.js';
 import { queueRegard, card, isActive } from './npc.js';
 import { addDriver } from './world.js';
 import { DOC_KINDS } from './rules/writing.js';
-import { clamp, round, lowerKeep } from './util.js';
+import { clamp, round, lowerKeep, partyTag, partyLong } from './util.js';
 
 export const APPLAUSE = Object.freeze({
   bands: { triumph: [28, 60], success: [14, 30], muddle: [3, 9], flop: [0, 3], backfire: [0, 2], desk: [3, 10] },
@@ -151,7 +151,7 @@ export function settleApplause(state, world) {
     if (r.issue) fx.push(`${r.issue.party} trusted a little more on ${lowerKeep(r.issue.title)} (+${r.issue.amount})`);
     lines.push(`${r.count} said "Hear, hear!" to your ${lowerKeep(r.kind)}${who}.${fx.length ? ` ${fx.join('; ')}.` : ' The week\'s applause had already counted for all it could.'}`);
   }
-  for (const g of L.given) lines.push(`Your "Hear, hear!" for ${g.name || 'a colleague'} (${g.party})${g.issue ? ` lent ${g.party} +${g.issue.amount} on ${lowerKeep(g.issue.title)}` : ' was noticed'}.`);
+  for (const g of L.given) lines.push(`Your "Hear, hear!" for ${g.name || 'a colleague'} (${partyTag(g.party)})${g.issue ? ` lent the ${partyLong(g.party)} side +${g.issue.amount} on ${lowerKeep(g.issue.title)}` : ' was noticed'}.`);
   for (const s of side) lines.push(`The week's applause moved the ${s.party} standing by +${s.amount} of a point.`);
   const report = { week: state.week, received: L.received, given: L.given, side, lines };
   L.report = report;

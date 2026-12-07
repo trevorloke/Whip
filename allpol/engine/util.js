@@ -71,3 +71,11 @@ export function properPlace(t) {
   if (/^(bc|on|qc|ab|sk|mb|ns|nb|pe|nl|yt|nt)$/i.test(s)) return s.toUpperCase();
   return PROPER_BY_LOWER.get(s.toLowerCase()) || (s === s.toLowerCase() && s ? s.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : s);
 }
+
+/** A party as a paper prints it after a name: never an engine code. `long` gives the adjective ("Liberal"). */
+const PARTY_TAGS = { PC: 'PC', LIB: 'Lib.', NDP: 'NDP', SC: 'Socred', OTH: 'Ind.', IND: 'Ind.', RHINO: 'Rhino', ML: 'M-L', COMM: 'Comm.', LBT: 'Libert.', UQ: 'Union populaire' };
+const PARTY_LONG = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Social Credit', OTH: 'Independent', IND: 'Independent' };
+export const partyTag = (k) => PARTY_TAGS[k] || (k ? String(k) : '');
+export const partyLong = (k) => PARTY_LONG[k] || PARTY_TAGS[k] || (k ? String(k) : '');
+/** The possessive of a name or a plural: "the banks'", "Hollis's", "farmers'". */
+export const poss = (t) => { const x = String(t || '').trim(); return !x ? x : /s$/i.test(x) && !/ss$/i.test(x) ? `${x}'` : `${x}'s`; };

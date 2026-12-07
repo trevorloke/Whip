@@ -15,7 +15,7 @@ import { senators, organiserOf, staffOf, mlaOf, mayorOf, TOWNS } from './notable
 import { candidatesView, meetCandidate } from './candidates.js';
 import { freeHours } from './conversations.js';
 import { fresh } from './lines.js';
-import { clamp, round, lowerKeep } from './util.js';
+import { clamp, round, lowerKeep, poss } from './util.js';
 
 const F = (o) => Object.freeze(o);
 const posOf = (state) => state.player.position || 'mp';
@@ -48,38 +48,38 @@ const ASKS = F({
   mp: (L) => [T(L.ask, L.offer, /question/.test(L.ask) ? 'committee_work' : /letter|Write/.test(L.ask) ? 'lobby_minister' : 'caucus_speech', /donor|fundraiser|table|Bay Street/.test(L.offer) ? { 'money.riding': 1500 } : { local: 1 })],
   minister: (L) => [
     T(`See ${L.client} for half an hour before the ${L.file} regulation is gazetted`, 'their own figures, a week before the department has them', 'briefing_books', { [`file.${L.file}`]: 2 }, { rumour: 0.8 }),
-    T(`Take ${L.client}'s case to the cabinet committee on economic development`, 'a public word of support when the announcement comes', 'file_study', { press: 0.5 }, { rumour: 0.8 }),
+    T(`Take ${poss(L.client)} case to the cabinet committee on economic development`, 'a public word of support when the announcement comes', 'file_study', { press: 0.5 }, { rumour: 0.8 }),
   ],
   senator: (L) => [
     T(`Move an amendment to the ${L.file} bill in the Senate committee`, 'the research their lawyers have already done', 'senate_sitting', { caucus: 0.5, [`file.${L.file}`]: 1 }),
     T(`Ask the government leader in the Senate what is planned for ${L.client}`, 'a seat on the head table at their annual dinner', 'senate_sitting', { profile: 0.5 }),
   ],
   candidate: (L) => [
-    T(`Put ${L.client}'s position on ${L.file} in your campaign literature`, 'a cheque for the campaign and twenty lawn-sign locations', 'fundraising_calls', { 'money.riding': 1200 }),
-    T(`Meet ${L.client}'s local members before polling day`, 'their endorsement in the weekly', 'coffee_row', { local: 1 }),
+    T(`Put ${poss(L.client)} position on ${L.file} in your campaign literature`, 'a cheque for the campaign and twenty lawn-sign locations', 'fundraising_calls', { 'money.riding': 1200 }),
+    T(`Meet ${poss(L.client)} local members before polling day`, 'their endorsement in the weekly', 'coffee_row', { local: 1 }),
   ],
   organiser: (L) => [
     T(`Get a resolution on ${L.file} to the floor of the party's next policy convention`, 'three tables bought at the leader\'s dinner', 'regional_tour', { partyBase: 1.5 }),
-    T(`Seat ${L.client}'s people beside the leader at the next fundraiser`, 'a list of two hundred new donors', 'fundraising_calls', { donors: 20, partyBase: 0.5 }),
+    T(`Seat ${poss(L.client)} people beside the leader at the next fundraiser`, 'a list of two hundred new donors', 'fundraising_calls', { donors: 20, partyBase: 0.5 }),
   ],
   staffer: (L) => [
-    T(`Put ${L.client}'s two-page brief on ${L.file} in your principal's weekend reading`, 'early warning of what the industry will say in public', 'brief_principal', { 'leader.competence': 0.5 }, { rumour: 0.6 }),
+    T(`Put ${poss(L.client)} two-page brief on ${L.file} in your principal's weekend reading`, 'early warning of what the industry will say in public', 'brief_principal', { 'leader.competence': 0.5 }, { rumour: 0.6 }),
     T(`Find ${L.client} fifteen minutes on your principal's calendar`, 'a friendly audience for the next speech', 'brief_principal', { caucus: 0.5 }, { rumour: 0.6 }),
   ],
   media: (L) => [
     T(`Look at a document on ${L.file} before anyone else in the Gallery sees it`, 'the document, on background: a story nobody else has', 'write_story', { press: 0.5 }, { tip: true, rumour: 0 }),
-    T(`Hear ${L.client}'s side on ${L.file} before you write about it`, 'an interview with their president, on the record', 'work_sources', { press: 0.3 }, { tip: true, rumour: 0 }),
+    T(`Hear ${poss(L.client)} side on ${L.file} before you write about it`, 'an interview with their president, on the record', 'work_sources', { press: 0.3 }, { tip: true, rumour: 0 }),
   ],
   mla: (L) => [
     T(`Raise ${L.file} and ${L.client} in the legislature`, 'their members in your constituency hear who spoke for them', 'mla_question', { local: 1 }, { work: true }),
-    T(`Carry ${L.client}'s case on ${L.file} to the provincial cabinet`, 'a plant tour with the cameras along', 'mla_file', { profile: 0.5 }, { work: true }),
+    T(`Carry ${poss(L.client)} case on ${L.file} to the provincial cabinet`, 'a plant tour with the cameras along', 'mla_file', { profile: 0.5 }, { work: true }),
   ],
   mayor: (L) => [
     T(`Write to Ottawa, on town letterhead, in support of ${L.client} on ${L.file}`, 'a promise to keep the local payroll where it is', 'mayor_ottawa', { local: 1 }, { work: true }),
     T(`Receive a delegation from ${L.client} at city hall`, 'a cheque for the arena fund', 'mayor_council', { local: 0.8 }, { work: true }),
   ],
   union: (L) => [T(`Sign a joint letter with ${L.client} on ${L.file}`, 'their support the next time your members are on a picket line', 'union_rally', { profile: 0.5 }, { work: true })],
-  business: (L) => [T(`Join ${L.client}'s coalition on ${L.file} and lend it your name`, 'a seat on the delegation that sees the minister', 'biz_minister', { profile: 0.5 }, { work: true })],
+  business: (L) => [T(`Join ${poss(L.client)} coalition on ${L.file} and lend it your name`, 'a seat on the delegation that sees the minister', 'biz_minister', { profile: 0.5 }, { work: true })],
 });
 const STEP_LABEL = F({ mla_question: 'Question in the legislature', mla_file: 'Carry a federal-provincial file', mayor_ottawa: 'Take the town\'s case to Ottawa', mayor_council: 'Chair council', union_rally: 'Call a rally', biz_minister: 'A word with the minister', write_story: 'Write a story', work_sources: 'Work your sources', senate_sitting: 'Sit in the Senate', brief_principal: 'Brief your principal', briefing_books: 'Read the briefing books', file_study: 'Study the file', coffee_row: 'Coffee row and main street', fundraising_calls: 'Fundraising calls', regional_tour: 'Tour the neighbouring ridings' });
 export const stepLabel = (id) => STEP_LABEL[id] || null;
@@ -404,7 +404,7 @@ function answerInbound(state, world, a, how) {
     if (t.owed) addFavour(state, a.npcId, 'owedToPlayer', 1);
     if (c && c.status === 'active' && t.progress) c.progress = round(clamp(c.progress + t.progress, 0, NEED + 1), 2);
     if (t.client) signClient(state, world, rngFor(state, 'client-in', a.id));
-    text = `You say yes to ${a.name}.${t.owed ? ' That is a favour owed to you, and it will be remembered.' : ''}${c && t.progress ? ` It moves ${c.name}'s file along.` : ''}`;
+    text = `You say yes to ${a.name}.${t.owed ? ' That is a favour owed to you, and it will be remembered.' : ''}${c && t.progress ? ` It moves ${poss(c.name)} file along.` : ''}`;
     if (c && c.status === 'active' && c.progress >= NEED) { const dl = deliver(state, world, c); fx.push(...dl.effects); text += ` ${dl.text}`; }
   } else if (how === 'listen') {
     queueRegard(state, a.npcId, 0.3, 'was heard out', { source: 'code', salience: 1, tags: ['lobby'] });
@@ -434,6 +434,25 @@ export function tickLobby(state, world) {
     }
   }
   b.clients = b.clients.filter((c) => c.status === 'active' || (c.doneWeek ?? c.due) >= state.week - 12);
+  // word travels: a firm with room on its books is approached (an empty book never stays empty for long), and a
+  // result delivered brings the next client sooner
+  const active = b.clients.filter((c) => c.status === 'active').length;
+  const justDelivered = b.clients.some((c) => c.status === 'delivered' && (c.doneWeek ?? -9) >= state.week - 3);
+  const idle = active === 0 ? state.week - Math.max(0, ...b.clients.map((c) => c.doneWeek ?? c.due ?? 0), b.lastInbound || 0) : 0;
+  const chance = active === 0 ? (idle >= 2 ? 1 : 0.6) : active === 1 ? (justDelivered ? 0.5 : 0.22) : active < 4 ? (justDelivered ? 0.25 : 0.08) : 0;
+  if (chance && rngFor(state, 'client-walkin', state.week).chance(chance)) {
+    const c = addClient(state, world, rngFor(state, 'client-walkin-pick', state.week));
+    if (c) {
+      b.lastInbound = state.week;
+      const why = justDelivered ? 'They heard what you delivered for your last client.' : active === 0 ? 'They were told your book has room.' : 'Somebody on the Hill gave them your name.';
+      const text = `${c.name.charAt(0).toUpperCase()}${c.name.slice(1)} have retained you. ${why} They want ${c.want}, and they will give you twelve weeks.`;
+      (b.news ||= []).push({ week: state.week, text });
+      if (b.news.length > 6) b.news.splice(0, b.news.length - 6);
+      lobbyOf(state).ledger.push({ week: state.week, dir: 'in', name: c.name, role: 'a new client', client: c.name, ask: c.want, how: 'retained', effects: [], progress: 0 });
+      state.inbox.slips.push({ id: `S-client-${state.week}-${c.id}`, from: state.player.staff?.la || null, week: state.week, subject: `A new client: ${c.name}`, text: `${text} The file is open on your desk in My Office, under "Your clients".`, options: ['R-noted'], lapseWeek: state.week + 2, kind: 'note' });
+      out.push({ text });
+    }
+  }
   return out;
 }
 
@@ -445,6 +464,6 @@ export function lobbyBook(state, world) {
   return {
     clients: b.clients.filter((c) => c.status === 'active').map((c) => ({ id: c.id, name: c.name, want: c.want, file: c.file, fee: c.fee, progress: c.progress, need: NEED, weeksLeft: Math.max(0, c.due - state.week), log: c.log.slice(-4).reverse(), targets: lobbyTargets(state, world, c).map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, seen: used.some((u) => u.targetId === i.key) })) })) })),
     past: b.clients.filter((c) => c.status !== 'active').map((c) => ({ name: c.name, status: c.status, want: c.want })),
-    pitches: Object.entries(PITCHES).map(([id, p]) => ({ id, ...p })), left: Math.max(0, 3 - used.length),
+    pitches: Object.entries(PITCHES).map(([id, p]) => ({ id, ...p })), left: Math.max(0, 3 - used.length), news: (b.news || []).filter((x) => x.week >= state.week - 3).slice(-2).reverse(),
   };
 }

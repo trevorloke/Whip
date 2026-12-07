@@ -9,7 +9,7 @@ import { longDate, longDateFr, weekStart, dowOf, addDays, isSitting } from './ti
 import { BAGGAGE } from './rules/creation.js';
 import { whoOf, outletRef } from './who.js';
 import { card, isActive } from './npc.js';
-import { fill, truncWords, cap1, words, lowerKeep } from './util.js';
+import { fill, truncWords, cap1, words, lowerKeep, partyLong } from './util.js';
 import { pollsterName } from './polls.js';
 import { situation, composeStory, composeColumn, composeLocal, specialStories, tvGraphics, composeBroadcast, lineOf } from './copydesk.js';
 import { pollingBrief } from './elections.js';
@@ -17,7 +17,9 @@ import { framedHeadlines, titledHeadlines } from './newsdesk.js';
 import { voiceOf, isFrenchVoice, storyTier, storyRank, anchorCopy, anchorHeadlines, issueHeadlines, issueTvLine, gossipLine, ISSUE_FR, FR_BODY, storyFaces, frIssueBody, tvLeadIn, localLead, isLocalLeadHeadline } from './newsdesk.js';
 
 export const WATERMARK = 'AllPol: a work of fiction';
-const town = (world, state) => world.ridingById[state.player.ridingId].name.split(/[—–-]/)[0].trim();
+// a player with no riding hears from the whole country, a different town each time
+const NO_HOME_TOWNS = ['Kamloops', 'Sudbury', 'Moncton', 'Brandon', 'Sherbrooke', 'Red Deer', 'Thunder Bay', 'Truro', 'Lethbridge', 'Rimouski', 'Kitchener', 'Prince George', 'Corner Brook', 'Moose Jaw', 'Kingston', 'Chicoutimi'];
+const town = (world, state, i = 0) => (state.player.ridingDeferred ? NO_HOME_TOWNS[(state.week * 3 + (state.seed % 5) + i) % NO_HOME_TOWNS.length] : world.ridingById[state.player.ridingId].name.split(/[—–-]/)[0].trim());
 
 // ------------------------------------------------------------------------------------------------ gossip
 /** Pick ≤ 6 gossip items from seeds; truth flags by code (~2 in 3 true); the GM words them (truth not sent). */
@@ -154,7 +156,9 @@ export function outletsForWeek(state, world) {
   const region = (state.week % 2 === 0 && home.length ? home[hashStr(`${state.seed}|${state.week}`) % home.length].id : null) || free('region', `${state.seed}|${state.week}|region`);
   if (region && !out.some((o) => o.outlet_id === region)) out.push({ outlet_id: region, kind: 'broadsheet' });
   for (const [id] of RACK.tv) if (!out.some((o) => o.outlet_id === id) && outletLive(world.outletById?.[id], date) && world.outletById?.[id]) out.push({ outlet_id: id, kind: 'tv', second: true });
-  out.push({ outlet_id: ridingPaperId(state), kind: 'weekly' });
+  // the riding's own weekly; a player with no riding gets another of the country's dailies instead
+  if (state.player?.ridingDeferred) { const more = free('region', `${state.seed}|${state.week}|region2`) || free('second', `${state.seed}|${state.week}|second2`); if (more) out.push({ outlet_id: more, kind: 'broadsheet' }); }
+  else out.push({ outlet_id: ridingPaperId(state), kind: 'weekly' });
   // the player's story runs where it was picked up: add that outlet's page when it is not one of the usual four
   for (const st of state.press.playerStories[state.week] || []) {
     if (!st.outletId || out.some((o) => o.outlet_id === st.outletId) || String(st.outletId).startsWith('O-local')) continue;
@@ -588,16 +592,16 @@ export function assembleFeed(state, world, wt, facts = {}) {
   });
   // the radio open line: several callers, never the same one twice
   const host = p.people.phone_in_host;
-  const callins = (wt?.commentary || []).filter((c) => c.kind === 'callin').map((c) => ({ from: (c.text.match(/^Caller from ([^:]+):/) || [])[1] || town(world, state), text: c.text.replace(/^Caller from [^:]+:\s*/, '') }));
+  const callins = (wt?.commentary || []).filter((c) => c.kind === 'callin').map((c) => ({ from: (c.text.match(/^Caller from ([^:]+):/) || [])[1] || town(world, state, 7), text: c.text.replace(/^Caller from [^:]+:\s*/, '') }));
   const rfr = false;
   const coastal = ['Atlantic', 'BC'].includes(world.ridingById[p.ridingId]?.region);
   const pool = (rfr ? tpl.callersFr || [] : tpl.callers || []).filter((t) => coastal || !/wharf|harbour|fish|boat\b/i.test(t));
   const k0 = (state.week * 5 + (state.seed % 7)) % Math.max(1, pool.length);
-  const extra = rot(pool, k0).slice(0, 3).map((t) => ({ from: town(world, state), text: fill(t, { town: town(world, state) }).replace(/^Caller from [^:]+:\s*/, '').replace(/^Une? auditr?[a-zé]+ de [^:]+\s*:\s*/, '') }));
+  const extra = rot(pool, k0).slice(0, 3).map((t, ti) => ({ from: town(world, state, ti), text: fill(t, { town: town(world, state, ti) }).replace(/^Caller from [^:]+:\s*/, '').replace(/^Une? auditr?[a-zé]+ de [^:]+\s*:\s*/, '') }));
   const seenC = new Set();
   const callers = [...callins, ...extra].filter((c) => c.text && !seenC.has(c.text) && seenC.add(c.text)).slice(0, 3);
   const rp = world.outletsRaw?.radioPattern || world.radioPattern || {};
-  const radio = { show: (rfr ? rp.showFr : rp.showTitle) || cap1(rp.show || 'Morning open line'), station: outletRef(state, world, `O-radio-${p.ridingId}`).name, host: whoOf(state, world, host), callers };
+  const radio = { show: p.ridingDeferred ? 'Cross Country Checkup' : (rfr ? rp.showFr : rp.showTitle) || cap1(rp.show || 'Morning open line'), station: p.ridingDeferred ? 'CBC Radio' : outletRef(state, world, `O-radio-${p.ridingId}`).name, host: whoOf(state, world, host), callers };
   // Gallery Gossip: its own columnist, in its own paper
   const gw = Object.fromEntries((wt?.gossip || []).map((g) => [g.gossip_id, g.text]));
   const gossipItems = (state.press.gossip[state.week] || []).map((g, i) => ({ id: g.gossip_id, text: cleanGossip(gw[g.gossip_id] || g.fallback || gossipLine(g.angle, state.week + i)), status: 'rumour' }));
@@ -610,7 +614,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const sitting = isSitting(world, state.week);
   const fits = (t) => !(/OPEC/.test(t) && state.date < '1979-06-28') && !(/FLURRIES/.test(t) && mo >= 5 && mo <= 9) && !(/^HOUSE (SITS|ADJOURNS)/.test(t) && !sitting) && !(/CAUCUS MEETS/.test(t) && !sitting);
   const fillers = (tpl.tickerFillers || []).filter(fits);
-  const tickerT = rot(fillers.map((t) => fill(t, { cad: econ?.cad ?? '85', prime: econ?.prime ?? '13' })), state.week % Math.max(1, fillers.length));
+  const tickerT = rot(fillers.map((t) => fill(t, { cad: econ?.cad ?? '85', prime: econ?.prime ?? '13', bank: econ?.bankRate ?? '11.75', n: 4 + ((state.week * 7 + (state.seed || 0)) % 23) })).filter((t) => !/[{}]/.test(t)), state.week % Math.max(1, fillers.length));
   const tickerRaw = [...firedAnchors.map((a) => ({ text: a.title.toUpperCase(), outletId: 'O-cp' })), ...pages.map((pg) => ({ text: pg.lead.headline.toUpperCase(), outletId: pg.outlet.id })), { text: tv.lead.headline.toUpperCase(), outletId: tv.outletId || 'O-cp' }, ...tickerT.slice(0, 3).map((t) => ({ text: t, outletId: 'O-cp' }))];
   const seenT = new Set();
   const ticker = tickerRaw.filter((t) => t.text && !seenT.has(t.text) && seenT.add(t.text)).slice(0, 8);
@@ -664,7 +668,7 @@ function playerStoryBody(state, world, s, fr = false) {
   // a reporter's own story: the by-line, and the source's words where the piece quoted one from the notebook
   if (pos === 'media') return `${pl.name} reports for ${world.outletById?.[pl.outlet]?.name || 'the paper'}${s.quote ? (s.quoteBy ? `. "${s.quote}" ${s.quoteBy} told ${pl.gender === 'f' ? 'her' : pl.gender === 'm' ? 'him' : 'the paper'} on the record.` : `: "${s.quote}"`) : '.'}`;
   // anyone who is not a sitting member is described as what they are (owner feedback 7 Dec)
-  if (pos !== 'mp') { const tag = pos === 'senator' ? 'the Senator' : pos === 'candidate' ? (pl.ridingDeferred ? `a ${pl.party} candidate` : `the ${pl.party} candidate in ${r.name}`) : { staffer: 'a party strategist', organiser: 'a party organiser', mla: 'a provincial member', mayor: 'the mayor', lobbyist: 'a government-relations consultant', union: 'a labour leader', business: 'a business leader' }[pos] || 'a party figure'; return `${pl.name}, ${tag}, said this week${s.quote ? `: "${s.quote}"` : '.'}`; }
+  if (pos !== 'mp') { const tag = pos === 'senator' ? 'the Senator' : pos === 'candidate' ? (pl.ridingDeferred ? `a ${partyLong(pl.party)} candidate` : `the ${partyLong(pl.party)} candidate in ${r.name}`) : { staffer: 'a party strategist', organiser: 'a party organiser', mla: 'a provincial member', mayor: 'the mayor', lobbyist: 'a government-relations consultant', union: 'a labour leader', business: 'a business leader' }[pos] || 'a party figure'; return `${pl.name}, ${tag}, said this week${s.quote ? `: "${s.quote}"` : '.'}`; }
   if (fr) return `${state.player.name}, député de ${r.name}, ${s.kind === 'qp_question' ? 'a interrogé le gouvernement à la période des questions' : s.kind === 'so43' ? 'a pris la parole aux Communes' : 'a fait une déclaration cette semaine'}${s.quote ? ` : « ${s.quote} »` : '.'}`;
   return `${state.player.name}, the member for ${r.name}, ${s.kind === 'qp_question' ? 'rose in Question Period' : s.kind === 'so43' ? 'told the House' : 'said this week'}${s.quote ? `: "${s.quote}"` : '.'}`;
 }

@@ -8,7 +8,7 @@ import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
 import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
 import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './writing.js';
-import { openThread as openT, prepareExchange, applyReply, deliverUnanswered, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
+import { openThread as openT, prepareExchange, applyReply, deliverUnanswered, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen, channelsFor } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
 import { openArc, stopConditions } from './events.js';
 import { contestByElection } from './elections.js';
@@ -235,8 +235,14 @@ export class Game {
   holdDocument(docId) { const d = this.doc(docId); d.status = 'held'; this.gm.hold?.({ docId, week: this.state.week }); this.changed(); return { ok: true }; }
 
   // -------------------------------------------------------------------------------------------- talk
+  /** Find anyone by name (real people, new members, candidates past and present). */
+  findPeople(q, limit = 30) { return office.findPeople(this.state, this.world, q, limit).map((x) => ({ ...x, who: /^cand:/.test(x.id) ? null : whoOf(this.state, this.world, x.id) })); }
+  resolvePerson(id) { return office.resolvePerson(this.state, this.world, id); }
+  channelsFor(npcId) { return channelsFor(this.state, this.world, npcId); }
   openThread({ npcId, channel = 'phone', topic = '' }) {
     this.requireOpen();
+    npcId = office.resolvePerson(this.state, this.world, npcId);
+    if (!channelsFor(this.state, this.world, npcId).includes(channel) && channel !== 'scrum') channel = 'phone';
     const r = openT(this.state, this.world, { npcId, channel, topic });
     if (r.threadId) this.state.stats.threadsOpened++;
     this.changed();

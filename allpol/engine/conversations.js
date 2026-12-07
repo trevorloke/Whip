@@ -11,7 +11,7 @@ import { applyDelta } from './effects.js';
 import { card, dyn, relOf, regard, regardView, traitsOf, queueRegard, addMemory, addPerception, noteScene, addFavour, isActive } from './npc.js';
 import { partyOf } from './parties.js';
 import { stripTags } from './lint.js';
-import { clamp, wordCount, truncWords, round } from './util.js';
+import { clamp, wordCount, truncWords, round, lowerKeep } from './util.js';
 import { objCounters } from './activities.js';
 import { logLive } from './liverecord.js';
 
@@ -24,6 +24,12 @@ export const CHANNELS = Object.freeze({
   scrum: { label: 'Scrum', cap: 3, private: false },
 });
 
+/** The ways the player can reach someone: a note crosses the floor only between two sitting members while the House sits. */
+export function channelsFor(state, world, npcId) {
+  const p = state.player;
+  const bothSit = (!p.position || p.position === 'mp') && Object.values(state.ridings || {}).some((r) => r.mp === p.id) && Object.values(state.ridings || {}).some((r) => r.mp === npcId);
+  return Object.keys(CHANNELS).filter((k) => k !== 'scrum' && !(CHANNELS[k].sittingOnly && !(state.house?.sitting && bothSit)));
+}
 // ------------------------------------------------------------------------------------------------ allowance and hours
 export function allowance(state) {
   const cap = state.flags?.campaign ? CONVERSATION.campaignAllowance : CONVERSATION.allowance;
@@ -387,26 +393,61 @@ export function chooseOpeners(state, world, wanted = []) {
   if (p.people.deputy_whip && (state.week % 3 === 0 || p.meters.whip < 15)) pool.push({ from: p.people.deputy_whip, purpose: p.meters.whip < 15 ? 'wants to talk about your attendance' : 'checks in before the week', kind: 'whip' });
   if (p.people.president && state.week % 4 === 1) pool.push({ from: p.people.president, purpose: 'has news from the riding executive', kind: 'riding' });
   const reporters = Object.values(world.npcs).filter((n) => n.kind === 'reporter').map((n) => n.id).sort();
-  if (reporters.length && (p.meters.profile > 15 || state.press.playerStories[state.week]?.length)) pool.push({ from: rng.pick(reporters), purpose: 'calls for comment on a story', kind: 'reporter' });
+  const posn = p.position || 'mp';
+  if (posn !== 'media' && reporters.length && (p.meters.profile > 15 || state.press.playerStories[state.week]?.length)) pool.push({ from: rng.pick(reporters), purpose: 'calls for comment on a story', kind: 'reporter' });
+  // a reporter's callers are sources: a member or a minister with something for the notebook
+  if (posn === 'media') { const srcs = Object.values(state.ridings || {}).map((x) => x.mp).filter((id) => id && id !== p.id && world.npcs?.[id]).sort(); if (srcs.length && rng.chance(0.75)) pool.push({ from: srcs[rng.int(0, srcs.length - 1)], purpose: 'has something for your notebook', kind: 'source' }); }
   if (p.rivals.length && rng.chance(0.3)) pool.push({ from: rng.pick(p.rivals), purpose: 'sounds you out over coffee', kind: 'rival' });
   if (p.people.treasurer && p.money.donors.confidence < 40) pool.push({ from: p.people.treasurer, purpose: 'worries about the donor list', kind: 'donor' });
-  if (state.week >= 25 && state.week <= 27 && p.party === 'PC') {
+  if (state.week >= 25 && state.week <= 27 && p.party === 'PC' && posn === 'mp' && state.government?.party === 'PC' && state.flags?.budget_tabled) {
     const sc = Object.entries(state.ridings).map(([, r]) => r.mp).filter((id) => id && partyOf(state, world, id) === 'SC').sort();
     if (sc.length) pool.push({ from: rng.pick(sc), purpose: 'wants to talk about the budget vote', kind: 'socred' });
   }
   if (!pool.length && p.people.local_editor) pool.push({ from: p.people.local_editor, purpose: 'wants a quote for this week\'s paper', kind: 'riding' });
-  const seen = new Set();
+  // nobody who already has an unanswered slip on the desk rings again
+  const seen = new Set((state.inbox?.slips || []).filter((x) => !x.answered && x.from).map((x) => (typeof x.from === 'string' ? x.from : x.from.id)));
   const uniq = pool.filter((o) => o.from && isActive(state, world, o.from) && !seen.has(o.from) && seen.add(o.from));
   const n = clamp(1 + (rng.chance(0.5) ? 1 : 0) + (uniq.length > 3 && rng.chance(0.3) ? 1 : 0), 1, 3);
   const picked = uniq.slice(0, n).map((o, i) => ({ ...o, slotId: `S-${state.week + 1}-${i + 1}` }));
   state.openersNext = picked;
   return picked;
 }
+// What the slip says: a subject that stands on its own, and a message with something in it (written from the game).
+const OPENER_TEXT = {
+  'wants to talk about your attendance': ['Your attendance', (c) => [`The Whip's office has your attendance sheet in front of it and it is not flattering. I would rather hear your side before the Whip does. Call me today.`, `You have been missed on duty days, and people have started keeping count. Ring me back before Wednesday's caucus.`, `I am told to ask where you have been. I would prefer to ask as a friend. Call when you get this.`]],
+  'checks in before the week': ['The week ahead', (c) => [`A word about the week before it starts: who is on House duty, and what the Whip expects of the back row${c.sitting ? ' while the House sits' : ' before the House comes back'}. Five minutes.`, `Nothing alarming. I like to know where my members are and what they are working on${c.vote ? `, and there is the vote on ${c.vote} to plan for` : ''}. Call when you have a moment.`, `Checking in, as I do with everyone in the region. If there is anything you need from the Whip's office this week, now is the time to ask.`]],
+  'has news from the riding executive': ['News from the riding executive', (c) => [`The executive met on ${c.night} night. Membership stands at ${c.members}, and there were questions about when you will next be home. Call me and I will give you the rest.`, `Two things from the executive: the date of the annual meeting, and a motion about ${c.issue} that passed without you in the room. You will want to hear about the second.`, `The executive wants you at the next meeting in ${c.town}. There is some grumbling, nothing that an evening of your time would not cure.`]],
+  'calls for comment on a story': ['A request for comment', (c) => [`I am writing about ${c.issue} for the weekend paper and your name has come up. I would like a comment before I file${c.day ? ` on ${c.day}` : ''}.`, `A story of mine on ${c.issue} runs this week. You are in it. I would sooner have your words than describe you as unavailable.`, `Two people have told me where you stand on ${c.issue}. I would like to hear it from you. I am at the Gallery number until six.`]],
+  'sounds you out over coffee': ['Coffee, when you have a moment', (c) => [`Not business, exactly. I would like twenty minutes over coffee in the West Block cafeteria about ${c.issue}, and about where people in the party think you are going.`, `Some of us have been talking about ${c.issue}, and your name came up kindly. Coffee this week? I am buying.`, `I have been meaning to sit down with you since ${c.month}. No agenda I can put on a telephone slip. Call me back.`]],
+  'worries about the donor list': ['The donor list', (c) => [`The donor list is shrinking and I have to tell the executive something. ${c.donors} names, and fewer cheques each month. Can we talk before I do?`, `Three of our regular givers did not renew. Nobody will say why to me. They might say why to you. Please call.`, `I cannot balance the association's books on what came in last month. I need an evening of your telephone time. Ring me.`]],
+  'wants to talk about the budget vote': ['The budget vote', (c) => [`Our caucus has not decided how it votes on the budget. Before it does, I would like to know whether anyone on your side is prepared to talk about what matters to us. Call me.`, `Six votes can matter in this House, as your Whip knows. I am free for a conversation about the budget tomorrow.`]],
+  'wants a quote for this week\'s paper': ['A quote for the weekly', (c) => [`We go to press ${c.day || 'Wednesday'}. I have space on the front for the member's view on ${c.issue}, if the member has one. Call the newsroom.`, `The paper would like a line from you on ${c.issue}. Two sentences will do. I am at my desk all afternoon.`]],
+  'has something for your notebook': ['Something for your notebook', (c) => [`I have something on ${c.issue} that your readers have not seen. Not on this telephone. Call me back and bring a pencil.`, `You have been fair to me in print, so I will be straight: there is movement on ${c.issue} this week. Ring me before the others do.`, `If you are writing about ${c.issue}, you should hear our side before you file. I am in my office until the bells.`]],
+};
+function openerBody(state, world, o, n) {
+  const T = OPENER_TEXT[o.purpose];
+  const name = n?.name || 'Someone';
+  if (!T) { const pur = String(o.purpose || 'would like a word'); return { subject: `${name} ${pur}`, text: `${name} ${pur}. Please call back this week.` }; }
+  const rng = rngFor(state, 'opener-text', o.slotId || o.from);
+  const p = state.player;
+  const live = (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date));
+  const iss = live.length ? live[rng.int(0, live.length - 1)] : null;
+  const r = p.ridingDeferred ? null : world.ridingById?.[p.ridingId];
+  const c = {
+    sitting: !!state.house?.sitting, vote: (state.house?.pendingVotes || [])[0]?.motion ? lowerKeep(String(state.house.pendingVotes[0].motion)).slice(0, 60) : null,
+    night: rng.pick(['Monday', 'Tuesday', 'Thursday']), members: p.association?.members ?? 0, town: r ? String(r.name).split(/[—–-]/)[0].trim() : 'town',
+    issue: iss ? lowerKeep(iss.title) : 'the week in Ottawa', day: rng.pick(['Thursday', 'Friday', null]), donors: Math.round(p.money?.donors?.count || 0),
+    month: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][(Number(String(state.date).slice(5, 7)) || 6) - 1],
+  };
+  const lines = T[1](c);
+  return { subject: T[0], text: lines[rng.int(0, lines.length - 1)] };
+}
 /** Deliver openers as in-tray slips (beginWeek step 5). */
 export function deliverOpeners(state, world, bodies = {}) {
   for (const o of state.openersNext || []) {
     const n = card(state, world, o.from);
-    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: bodies[o.slotId]?.subject || `${n?.name || 'Someone'} ${o.purpose}`, text: bodies[o.slotId]?.body || `${n?.name || 'Someone'} ${o.purpose}. Call back?`, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip' });
+    const B = openerBody(state, world, o, n);
+    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: bodies[o.slotId]?.subject || B.subject, text: bodies[o.slotId]?.body || B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip' });
   }
   state.openersNext = [];
 }

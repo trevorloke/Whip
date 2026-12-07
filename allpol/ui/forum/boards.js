@@ -3,7 +3,7 @@
 // (ui/forum/store.js). Procedure is expressed as separate boards, the way PolUK and PolCan did it. Reading is
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
-import { isSitting, DOC_KINDS, lowerKeep } from '../bridge.js';
+import { isSitting, DOC_KINDS, lowerKeep, partyTag } from '../bridge.js';
 import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
 import { makeRooms } from './rooms.js';
@@ -568,7 +568,7 @@ function provinceThreads(c) {
     const st0 = Object.entries(pv.standings || {}).map(([k, v]) => `${k} ${v}`).join(', ');
     const posts = [P('post', premier, wk, 1, '11:00', [`${pv.name}: ${pv.seatsLegislature} seats in the legislature (${st0}; ${pv.standingsAsOf}). ${pv.federalSeats} federal seats.`, `Federal–provincial temperature: ${pv.temperature}/100 (a game estimate).`])];
     if (pv.nextEvent?.historicalResult && pv.nextElection && pv.nextElection <= isoOf(c.week, 6)) posts.push(P('system', null, weekOfIso(pv.nextElection), 1, '23:00', `${pv.nextEvent.event}, ${pv.nextElection}: ${Object.entries(pv.nextEvent.historicalResult).map(([k, v]) => `${k} ${v}`).join(', ')} [${pv.conf?.nextElection || 'firm'}].`));
-    return { id: `prov-${pv.code}`, title: `${pv.name}${pv.premier ? ` · Premier ${pv.premier.name} (${pv.premier.party})` : ''}`, starter: premier, week: posts.length > 1 ? weekOfIso(pv.nextElection) : 1, tags: pv.code === c.prov ? ['Your province'] : [], posts };
+    return { id: `prov-${pv.code}`, title: `${pv.name}${pv.premier ? ` · Premier ${pv.premier.name} (${partyTag(pv.premier.party)})` : ''}`, starter: premier, week: posts.length > 1 ? weekOfIso(pv.nextElection) : 1, tags: pv.code === c.prov ? ['Your province'] : [], posts };
   })];
 }
 const mapParty = (p) => ({ PC: 'PC', LIB: 'LIB', NDP: 'NDP', SC: 'SC', SoCred: 'SC', 'Social Credit': 'SC', PQ: 'OTH', UN: 'OTH' }[p] || 'OTH');

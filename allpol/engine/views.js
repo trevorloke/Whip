@@ -28,7 +28,7 @@ const FIXED_BLOCKS = { ...FIXED_SITTING, ...FIXED_RECESS };
 import { METER_LABELS, POSTS } from './rules/thresholds.js';
 import { DOC_KINDS } from './rules/writing.js';
 import { validatePlan, expected, repeatFactor, availableActivities, fixedBlocks } from './activities.js';
-import { bars as patronBars, gates, nextDoor, merit } from './careers.js';
+import { bars as patronBars, shownBars, gates, nextDoor, merit } from './careers.js';
 import { partyIds, partyOf } from './parties.js';
 import { seatPlan, tallyBand, members } from './house.js';
 import { pollView, cartoonView, hansardEntry } from './press.js';
@@ -72,7 +72,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
       rumour: round(p.menaces.rumour, 1), nerve: round(p.menaces.nerve, 1), evidenceBand: evidenceBand(p.menaces.evidence),
       arcs: Object.values(state.arcs).filter((a) => a.status === 'open').map((a) => ({ id: a.id, title: a.title, due: a.dueWeek ?? null, progress: round(a.progress ?? (a.phase || 0) / Math.max(1, a.phases || 1), 2) })),
       promises: p.promises.filter((x) => x.status === 'open').map((x) => ({ to: who(state, world, x.to), text: x.text, due: x.dueWeek })),
-      confidence: patronBars(state).map((b) => ({ patron: b.id, label: b.label, value: b.value, band: b.band })),
+      confidence: shownBars(state).map((b) => ({ patron: b.id, label: b.label, value: b.value, band: b.band })),
     },
     briefing: {
       digest: (state.lastWrap?.anchors || []).filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, tag: 'history' })),
@@ -93,14 +93,16 @@ export function summaryBars(state, world) {
   const p = state.player, m = p.meters;
   const pb = Object.fromEntries(patronBars(state).map((b) => [b.id, b.value]));
   const party = (pb.caucus + pb.whip + pb.leader) / 3;
-  const purse = clamp((p.money.riding / 400) + (p.money.personal / 1000), 0, 100);
+  const mp = (p.position || 'mp') === 'mp', media = p.position === 'media', home = !p.ridingDeferred && !media;
+  const purse = clamp((home ? p.money.riding / 400 : 0) + (p.money.personal / (home ? 1000 : 600)), 0, 100);
   const heat = clamp(p.menaces.rumour * 8 + p.menaces.evidence * 5 + Math.max(0, m.stress - 50) / 2, 0, 100);
   const B = (id, label, value, parts) => ({ id, label, value: round(value, 1), band: id === 'heat' ? (value >= 60 ? 'high' : value >= 30 ? 'ok' : 'low') : band3(value), parts });
   return [
     p.ridingDeferred ? { id: 'riding', label: 'Riding', value: 0, band: 'low', none: true, parts: [{ label: 'No riding chosen', value: 'nothing accrues at home' }] } : B('riding', 'Riding', m.local, [{ label: 'Local', value: round(m.local, 1) }, { label: 'Association', value: round(p.association.health, 1) }, { label: 'Open cases', value: p.caseQueue.length }]),
-    B('party', 'Party', party, [{ label: 'Caucus', value: round(m.caucus, 1) }, { label: 'Whip', value: round(m.whip, 1) }, { label: 'Leader', value: round(pb.leader, 1) }]),
+    media ? { id: 'party', label: 'Party', value: 0, band: 'low', none: true, noneText: 'The Gallery belongs to no party room.', parts: [] }
+      : B('party', 'Party', mp ? party : (pb.caucus + pb.leader) / 2, [{ label: mp ? 'Caucus' : 'The party', value: round(m.caucus, 1) }, ...(mp ? [{ label: 'Whip', value: round(m.whip, 1) }] : []), { label: 'Leader', value: round(pb.leader, 1) }]),
     B('press', 'Press', m.press, [{ label: 'Press', value: round(m.press, 1) }, { label: 'Profile', value: round(m.profile, 1) }]),
-    B('purse', 'Purse', purse, [{ label: 'Riding $', value: Math.round(p.money.riding) }, { label: 'Personal $', value: Math.round(p.money.personal) }, { label: 'Donors', value: Math.round(p.money.donors.count) }]),
+    B('purse', 'Purse', purse, [...(home ? [{ label: 'Riding $', value: Math.round(p.money.riding) }] : []), { label: 'Personal $', value: Math.round(p.money.personal) }, ...(media || !home ? [] : [{ label: 'Donors', value: Math.round(p.money.donors.count) }])]),
     B('heat', 'Heat', heat, [{ label: 'Rumour', value: round(p.menaces.rumour, 1) }, { label: 'Evidence', value: evidenceBand(p.menaces.evidence) }, { label: 'Stress', value: round(m.stress, 1) }]),
   ];
 }
@@ -288,7 +290,7 @@ export function careerView(state, world) {
   const nd = safe(() => nextDoor(state, world), null);
   return {
     who: who(state, world, p.id), track: p.track, posts: p.posts.map((x) => ({ post: x.post, label: POSTS[x.post]?.label || x.post, tier: x.tier ?? POSTS[x.post]?.tier ?? 0, since: x.week })),
-    bars: patronBars(state), objectives: objectivesView(state), nextDoor: nd, merit: safe(() => merit(state, world), null),
+    bars: shownBars(state), objectives: objectivesView(state), nextDoor: nd, merit: safe(() => merit(state, world), null),
     accomplishments: p.accomplishments.map((a) => ({ id: a.id, title: a.title || a.id, week: a.week, weight: a.weight })), tags: p.tags,
     rivals: (p.rivals || []).map((id) => who(state, world, id, { withRegard: true })), debriefs: p.debriefs.slice(-4),
     meters: Object.fromEntries(Object.keys(METER_LABELS).filter((k) => k in p.meters || k.startsWith('leader.')).map((k) => [k, round(k.startsWith('leader.') ? p.meters.leader[k.slice(7)] : p.meters[k], 1)])),

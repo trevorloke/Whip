@@ -10,13 +10,13 @@ import { clamp, lowerKeep, truncWords } from './util.js';
 import { freeHours, openThread } from './conversations.js';
 import { isActive } from './npc.js';
 import { partyOf } from './parties.js';
-import { NOMINATION_OPEN } from './creation.js';
+import { NOMINATION_OPEN, settleLocalPeople } from './creation.js';
 import { logLive } from './liverecord.js';
 import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editorOf } from './gallery.js';
 import { qpPlan } from './live.js';
 import { ministersNow } from './ministry.js';
 import { workNarration } from './worktold.js';
-import { knownCandidates, candidatesView, meetCandidate } from './candidates.js';
+import { knownCandidates, candidatesView, meetCandidate, meetByName, candName } from './candidates.js';
 import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
 import { knownNotables } from './notables.js';
 
@@ -288,7 +288,9 @@ function offerQuests(state, world, rng) {
   if (o.questOffers.length >= 2) return;
   const r = riding(state, world);
   const used = new Set([...o.quests.map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
-  const pool = QUEST_POOL.filter((q) => !used.has(q.id) && (hasOffice(state) || !/so43|committee|town_hall/.test(JSON.stringify(q.steps))));
+  // a quest about a town needs a town; the association's needs a riding; a lobbyist's promises are to clients
+  const needsHome = new Set(['q_bridge', 'q_plant', 'q_members', 'q_promise']);
+  const pool = pos(state) === 'lobbyist' ? [] : QUEST_POOL.filter((q) => !used.has(q.id) && (r || !needsHome.has(q.id)) && (hasOffice(state) || !/so43|committee|town_hall/.test(JSON.stringify(q.steps))));
   if (pool.length && rng.chance(0.4)) { const t = rng.pick(pool); o.questOffers.push({ id: t.id, title: t.title.replace('{town}', place(r)), text: t.text.replace('{town}', place(r)), weeks: t.weeks, steps: t.steps }); }
 }
 /** Count progress from what the player actually did (the repeat window and documents applied). */
@@ -341,7 +343,8 @@ export function holdAppearance(state, world, kind, { topic = '' } = {}) {
   const rng = rngFor(state, `appear_${kind}_${state.week}`);
   const p = state.player;
   p.hours.cardHours = (p.hours.cardHours || 0) + A.hours;
-  if (A.cost) applyDelta(state, { path: 'money.riding', amount: -A.cost, reason: A.label, kind: 'office' });
+  // a member's office pays from the riding account; anyone without a riding office pays out of pocket
+  if (A.cost) applyDelta(state, { path: hasOffice(state) && !state.player.ridingDeferred ? 'money.riding' : 'money.personal', amount: -A.cost, reason: A.label, kind: 'office' });
   const pressCame = rng.chance(clamp(A.attend + (p.meters.profile - 20) / 200, 0.1, 1));
   const skill = (p.attrs?.media ?? 3) + (kind === 'speech' || kind === 'public_event' ? (p.attrs?.retail ?? 3) - 3 : 0);
   const roll = rng.next() * 6 + skill;
@@ -528,22 +531,36 @@ export function doWork(state, world, id, { topic = '' } = {}) {
     fx.push({ path, amount: Math.round(amt * 10) / 10 });
   }
   // told as what happened, from the state of the game (the game master may rewrite it at the turn's end)
-  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic });
-  // a lobbyist who lands a client has a new file on the books
+  // a lobbyist who lands a client has a new file on the books: the firm that was pitched is the firm that signs
   let signed = null;
-  if (id === 'lob_client' && band !== 'rough') { signed = signClient(state, world, rngFor(state, `client_${state.week}`)); if (signed) N.text += ` ${signed.name.charAt(0).toUpperCase()}${signed.name.slice(1)} signed: they want ${signed.want}, and they will give you twelve weeks.`; }
+  if (id === 'lob_client' && band !== 'rough') signed = signClient(state, world, rngFor(state, `client_${state.week}`));
+  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic, client: signed?.name || null });
+  if (id === 'lob_client') N.text += signed ? ` They signed before the coffee came: they want ${signed.want}, and they will give you twelve weeks.` : band === 'rough' ? ' They said they would think about it, which in this town means no.' : ' They liked what they heard, but your book is full: four clients is all one name on a door can carry.';
   o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, narration: N.text, facts: N.facts, effects: fx });
   logLive(state, { kind: 'press', private: true, won: band === 'strong' ? true : band === 'rough' ? false : null, topic: topic || null, what: `${lowerKeep(W.label)}${topic ? ` (${topic})` : ''}`, how: truncWords(N.text, 40) });
   return { ok: true, band, effects: fx, narration: N.text, text: N.text };
 }
 
 // ------------------------------------------------------------------------------------------------ the Press Gallery
-/** Anyone a reporter might interview: every party's notables, ministers first, then the rest of the House. */
+/**
+ * Anyone a reporter might interview: the Prime Minister and the party leaders first, then the ministry, then the best
+ * known of every party's benches, then candidates and notables. (Anyone else is one search away: findPeople.)
+ */
 export function interviewees(state, world, limit = 60) {
   const min = new Set(ministersNow(state, world).map((m) => m.npcId));
-  const list = Object.values(world.npcs || {}).filter((n) => n.party && n.kind !== 'reporter' && isActive(state, world, n.id))
-    .sort((a, b) => (min.has(b.id) - min.has(a.id)) || ((b.prominence || 0) - (a.prominence || 0)) || String(a.name).localeCompare(String(b.name)))
-    .slice(0, limit).map((n) => ({ id: n.id, name: n.name, party: n.party, minister: min.has(n.id) }));
+  const leaders = Object.values(state.parties || {}).map((x) => x.leaderId).filter(Boolean);
+  const pm = state.government?.pm || null;
+  const rank = (n) => (n.id === pm ? 0 : leaders.includes(n.id) ? 1 : min.has(n.id) ? 2 : Object.values(world.partyLeaders || {}).includes(n.id) ? 3 : n.tier === 'S' ? 4 : n.tier === 'A' ? 5 : 6);
+  const sits = new Set(Object.values(state.ridings || {}).map((r) => r.mp).filter(Boolean));
+  const all = Object.values(world.npcs || {}).filter((n) => n.party && n.kind !== 'reporter' && n.id !== state.player.id && isActive(state, world, n.id));
+  const sorted = all.sort((a, b) => (rank(a) - rank(b)) || (sits.has(b.id) - sits.has(a.id)) || String(a.name.split(' ').slice(-1)[0]).localeCompare(String(b.name.split(' ').slice(-1)[0])));
+  // the front of every party's bench, not one party's alphabet
+  const top = sorted.filter((n) => rank(n) <= 5).slice(0, Math.max(20, limit - 12));
+  const rest = sorted.filter((n) => rank(n) > 5 && sits.has(n.id));
+  const rng = rngFor(state, 'interviewees', state.week);
+  const fillN = Math.max(0, limit - top.length);
+  const fill = rest.length > fillN ? rng.shuffle([...rest]).slice(0, fillN).sort((a, b) => String(a.party).localeCompare(String(b.party)) || a.name.localeCompare(b.name)) : rest;
+  const list = [...top, ...fill].map((n) => ({ id: n.id, name: n.name, party: n.party, minister: min.has(n.id), note: n.id === pm ? 'Prime Minister' : leaders.includes(n.id) ? 'party leader' : null }));
   // candidates are people too: anyone who has stood and been met, and everyone on the ballot where a vote is coming
   const seen = new Set(list.map((x) => x.id));
   const more = [];
@@ -551,6 +568,33 @@ export function interviewees(state, world, limit = 60) {
   for (const n of knownNotables(state, world)) if (!seen.has(n.id)) { seen.add(n.id); more.push({ id: n.id, name: n.name, party: n.party, minister: false, note: n.role }); }
   for (const c of candidatesView(state, world)) if (!c.player && !(c.id && seen.has(c.id))) { if (c.id) seen.add(c.id); more.push({ id: c.id || `cand:${c.rid}:${c.party}`, name: c.name, party: c.party, minister: false, note: `${c.incumbent ? 'MP' : 'candidate'}, ${c.riding}` }); }
   return [...list, ...more];
+}
+/**
+ * Find anyone by name: the real people of the period, everyone the game has made (new members, candidates who have
+ * been met, notables), and every candidate who is standing or has stood, beaten or not. A candidate who is still only
+ * a name comes back with an id of the form `cand:<riding>:<party>:<name>`; resolvePerson makes them a person.
+ */
+export function findPeople(state, world, q, limit = 30) {
+  const ql = String(q || '').trim().toLowerCase();
+  if (ql.length < 2) return [];
+  const out = [], seen = new Set(), names = new Set();
+  const hit = (name) => String(name || '').toLowerCase().includes(ql);
+  const add = (x) => { if (out.length < limit && !seen.has(x.id) && !names.has(`${x.name}|${x.party}`)) { seen.add(x.id); names.add(`${x.name}|${x.party}`); out.push(x); } };
+  for (const n of Object.values(world.npcs || {})) if (hit(n.name) && n.id !== state.player.id && state.npcs?.[n.id]?.status !== 'dead' && n.status !== 'dead') add({ id: n.id, name: n.name, party: partyOf(state, world, n.id) || n.party || null });
+  for (const n of Object.values(state.generated || {})) if (hit(n.name) && state.npcs?.[n.id]?.status !== 'dead') add({ id: n.id, name: n.name, party: n.party || null });
+  const R = (rid) => world.ridingById[rid]?.name || '';
+  for (const [rid, row] of Object.entries(state.cands || {})) for (const [party, e] of Object.entries(row)) if (hit(e.n)) add({ id: e.id || `cand:${rid}:${party}:${e.n}`, name: e.n, party, note: `${e.runs?.length ? 'candidate again' : 'candidate'}, ${R(rid)}` });
+  for (const e of state.candsPast || []) if (hit(e.n)) add({ id: e.id || `cand:${e.rid}:${e.party}:${e.n}`, name: e.n, party: e.party, note: `stood in ${R(e.rid)}` });
+  const last = (state.elections || []).filter((e) => e.kind === 'general').slice(-1)[0];
+  for (const [rid, rows] of Object.entries(last?.ballots || {})) for (const [party, name] of rows) if (hit(name)) add({ id: `cand:${rid}:${party}:${name}`, name, party, note: `stood in ${R(rid)}` });
+  return out;
+}
+/** Turn a finder id into a person's id (making a candidate who was only a name into a person). */
+export function resolvePerson(state, world, id) {
+  const m = /^cand:([^:]+):([^:]+)(?::(.+))?$/.exec(String(id || ''));
+  if (!m) return id || null;
+  const [, rid, party, name] = m;
+  return (name ? meetByName(state, world, rid, party, name) : null) || (!name || candName(state, world, rid, party) === name ? meetCandidate(state, world, rid, party) : null);
 }
 /** What there is to cover this week: the House, the parties, whatever the calendar holds. Never the private rooms. */
 export function eventsToCover(state, world) {
@@ -593,8 +637,8 @@ export function coverEvent(state, world, id) {
 export function pressInterview(state, world, npcId, topic = '') {
   if (pos(state) !== 'media') return { ok: false, error: 'Reporters only.' };
   // a candidate known only by name on a ballot becomes a person when the reporter calls
-  const cm = /^cand:([^:]+):(.+)$/.exec(String(npcId || ''));
-  if (cm) npcId = meetCandidate(state, world, cm[1], cm[2]);
+  npcId = resolvePerson(state, world, npcId);
+  if (!npcId) return { ok: false, error: 'Nobody by that name could be found.' };
   const t = String(topic || '').trim().slice(0, 80) || 'the week in politics';
   const quiet = state.npcs?.[npcId]?.rel?.noInterviewUntil;
   if (quiet && quiet > state.week) { const nm = world.npcs?.[npcId]?.name || state.generated?.[npcId]?.name || 'They'; return { ok: false, error: `${nm} will not take your calls after the way they were quoted. Try again in ${quiet - state.week} week${quiet - state.week === 1 ? '' : 's'}.` }; }
@@ -633,6 +677,7 @@ export function chooseRiding(state, world, ridingId) {
   // a newcomer: known to nobody at home yet, an association that has only just met them
   p.meters.local = Math.min(p.meters.local, 30); p.association.health = Math.min(p.association.health, 50); p.caseQueue.length = 0;
   p.chosenRidingWeek = state.week;
+  if (!p.people?.president) settleLocalPeople(state, world, r);
   if (pos(state) === 'candidate') p.contest = { kind: own ? 'nomination' : 'general', incumbentNpcId: holder && holder !== p.id ? holder : null, ridingId: r.id };
   state.log.push({ week: state.week, type: 'riding_chosen', ref: r.id });
   return { ok: true, text: `${r.name} it is. You start as a newcomer there: standing at home now builds from what you do.${p.contest?.kind === 'nomination' ? ' Your own party holds the seat, so you must win the nomination first.' : ''}` };

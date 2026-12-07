@@ -6,7 +6,7 @@ import { card, isActive } from './npc.js';
 import { partyOf, partyIds } from './parties.js';
 import { fresh, sceneFacts } from './lines.js';
 import { ministersNow, leaderNow, pmNow, govParty } from './ministry.js';
-import { lowerKeep } from './util.js';
+import { lowerKeep, poss } from './util.js';
 
 const LEG = {
   ON: ['Queen\'s Park', 'Toronto'], QC: ['the National Assembly', 'Quebec City'], NS: ['Province House', 'Halifax'], NB: ['the Legislative Assembly', 'Fredericton'], PE: ['Province House', 'Charlottetown'],
@@ -33,7 +33,7 @@ const fxWord = (e) => { const w = WORDS[e.path] || (/^prov\./.test(e.path) ? 'yo
  * The account of one piece of position work. @returns {{text, facts}}
  * @param {object} W the POSITION_WORK entry; band 'strong'|'fine'|'rough'; fx the effects applied
  */
-export function workNarration(state, world, W, band, rng, { fx = [], topic = '' } = {}) {
+export function workNarration(state, world, W, band, rng, { fx = [], topic = '', client: clientGiven = null } = {}) {
   const p = state.player;
   const F = sceneFacts(state, world);
   const nm = (id) => (id === p.id ? p.name : card(state, world, id)?.name || null);
@@ -56,7 +56,7 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '' 
   const n = (band === 'rough' ? rng.int(3, 9) : rng.int(12, 40)) * 10;
   const president = nm(p.association?.presidentNpcId) || 'the association president';
   const editor = nm(p.people?.local_editor) || 'the editor of the weekly';
-  const client = fresh(state, rng, 'work.client', CLIENTS);
+  const client = clientGiven || fresh(state, rng, 'work.client', CLIENTS);
   const employer = fresh(state, rng, 'work.employer', EMPLOYERS);
   const govAdj = { PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' }[gov] || gov;
   const others = partyIds(state, { includeOther: false }).filter((k) => k !== p.party);
@@ -69,7 +69,7 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '' 
       break;
     case 'mla_file':
       who = pick('who', [`You carried ${on || 'the cost-sharing file'} between ${capital} and Ottawa: two days of meetings, the second in the office of ${minName}.`, `The federal-provincial officials met in ${capital} on ${on || 'the shared-cost programs'}; you were the only elected person who stayed for all of it.`, `${minName} was in ${capital}, and you had forty minutes with the federal side on ${on || 'the file Ottawa and the province share'}.`]);
-      said = pick('said', [`${minShort}'s people wanted to know what the province would accept; you told them, and told them what it would not.`, `The argument was over who pays, as it always is. You had the province's numbers in your head and the federal ones in your briefcase.`, `You left a two-page note with the federal office. A member of the federal caucus, ${own[0] || 'a friend of yours'}, asked for a copy.`]);
+      said = pick('said', [`${poss(minShort)} people wanted to know what the province would accept; you told them, and told them what it would not.`, `The argument was over who pays, as it always is. You had the province's numbers in your head and the federal ones in your briefcase.`, `You left a two-page note with the federal office. A member of the federal caucus, ${own[0] || 'a friend of yours'}, asked for a copy.`]);
       break;
     case 'mla_organise':
       who = pick('who', [`You put your provincial poll captains to work for the federal riding: ${president} chaired, and ${n / 10} of your people came out on a weeknight.`, `Your machine met the federal association's in the same church hall; ${president} had the membership lists and you had the people who knock on doors.`]);
@@ -100,7 +100,7 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '' 
       said = pick('said', [`You did not make a speech. You made nine introductions, and the client met the two people who matter.`, `The talk at the bar was all ${figure}. Yours, quietly, was about who sits on the committee that will see the bill.`, `${mps[2] || 'One member'} asked what you wanted. You said nothing tonight, and meant it.`]);
       break;
     case 'union_bargain':
-      who = pick('who', [`You led the bargaining with ${employer}${on ? ` on ${on}` : ''}: eleven hours across a table with a conciliator in the next room.`, `The committee met ${employer}'s lawyers at the Holiday Inn${on ? ` over ${on}` : ''}; you spoke for ${n * 6} members and they knew the strike vote was in your pocket.`]);
+      who = pick('who', [`You led the bargaining with ${employer}${on ? ` on ${on}` : ''}: eleven hours across a table with a conciliator in the next room.`, `The committee met ${poss(employer)} lawyers at the Holiday Inn${on ? ` over ${on}` : ''}; you spoke for ${n * 6} members and they knew the strike vote was in your pocket.`]);
       said = pick('said', [`With ${figure}, the wage offer was a cut in everything but name. You said so, with the arithmetic.`, `They moved on wages when you moved on the length of the contract. Nobody shook hands until the language was typed.`, `The sticking point was the cost-of-living clause. You would not sign without it.`]);
       break;
     case 'union_rally':
@@ -117,7 +117,7 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '' 
       break;
     case 'biz_chamber':
       who = pick('who', [`You spoke to the Chamber of Commerce at lunch${on ? ` on ${on}` : ''}: ${n} members, the bank managers at one table and a reporter from the business page at the back.`, `The Board of Trade gave you the after-lunch slot${on ? ` for ${on}` : ''}: ${n} in the room and the chairman keeping an eye on the clock.`]);
-      said = pick('said', [`You said what ${figure} does to a firm that has to borrow to meet a payroll, and what Ottawa should do about it.`, `You were asked whether you would run. You said a businessman who complains about government ought to be willing to try it.`, `You named ${pm}'s government and the opposition both, and the room liked that you spared neither.`]);
+      said = pick('said', [`You said what ${figure} does to a firm that has to borrow to meet a payroll, and what Ottawa should do about it.`, `You were asked whether you would run. You said a businessman who complains about government ought to be willing to try it.`, `You named ${poss(pm)} government and the opposition both, and the room liked that you spared neither.`]);
       break;
     case 'biz_minister':
       who = pick('who', [`Lunch at the Rideau Club with ${minName}${on ? `, about ${on}` : ''}. You asked for nothing.`, `${minName} took your call and then your lunch invitation${on ? ` on ${on}` : ''}; the executive assistant came too and ate nothing.`]);

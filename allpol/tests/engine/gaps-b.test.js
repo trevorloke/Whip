@@ -113,8 +113,10 @@ function spy(g, onNpc = null) {
 test('B2+B3: an interview fills the notebook; the editor reads the story against it; a faithful quote lifts the piece and the source reacts', async () => {
   const g = await as('media');
   const seen = spy(g, () => ({ reply: 'The price will be settled with Alberta before Christmas, and not one day sooner than the province is ready. But I will not sign anything that Ontario cannot live with.', mood: 'neutral', intent: 'no_change' }));
-  const src = g.office().press.sources.find((n) => n.minister) || g.office().press.sources[0];
-  const iv = g.pressInterview(src.id, 'the price of oil');
+  assert.match(g.office().press.sources[0].note || '', /Prime Minister/, 'the Prime Minister heads the list of sources');
+  assert.ok(g.office().press.sources.slice(0, 8).filter((n) => n.note === 'party leader').length >= 2, 'the leaders can be reached from the desk');
+  let src = null, iv = null;
+  for (const n of g.office().press.sources.filter((x) => x.minister)) { iv = g.pressInterview(n.id, 'the price of oil'); if (iv.ok) { src = n; break; } }
   assert.equal(iv.ok, true, iv.error);
   const r1 = await g.sendMessage(iv.threadId, 'Minister, on the record: when will the price of oil be settled with Alberta?');
   assert.ok(r1.noted && !r1.noted.background, 'the answer is in the notebook, on the record');
@@ -151,11 +153,11 @@ test('B2+B3: an interview fills the notebook; the editor reads the story against
 test('B3: an invented quotation and a burned background source are caught, cost the piece and anger the source', async () => {
   const g = await as('media', {}, { seed: 33 });
   spy(g, () => ({ reply: 'Between us, the caucus is restless and three members have told the whip they will not vote for the excise tax as it stands.', mood: 'guarded', intent: 'no_change' }));
-  const [a, b] = g.office().press.sources;
-  const i1 = g.pressInterview(a.id, 'the caucus');
+  const takers = [];
+  for (const n of g.office().press.sources) { const iv = g.pressInterview(n.id, takers.length ? 'the budget' : 'the caucus'); if (iv.ok) takers.push([n, iv]); if (takers.length === 2) break; }
+  const [[a, i1], [b, i2]] = takers;
   const r = await g.sendMessage(i1.threadId, 'Put the notebook down for a moment. Not for attribution: what is really going on in caucus?');
   assert.equal(r.noted.background, true);
-  const i2 = g.pressInterview(b.id, 'the budget');
   await g.sendMessage(i2.threadId, 'On the record: will you vote for the budget?');
   const q = g.notebook().find((x) => x.npcId === a.id);
   assert.match(q.line, /would not be named/);
