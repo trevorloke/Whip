@@ -49,3 +49,5 @@ Writing quality (top priority for the GM):
 - Give Canadian names to the forums and to the parts of the game (real Ottawa and Canadian places, institutions and expressions of the period instead of generic labels).
 Party membership:
 - Owner, 7 Dec (party membership): 'Allow a player to become an independent, get booted from their party (automatic independent) and to apply to defect (pending approval from that party, whether independent or a member of another party)'
+Character creation and backstory:
+- Owner, 7 Dec (character creation and backstory): 'keep simplifying the biography process and make character creation and backstory fun. Auto populate the biography based on selections but allow a player to make changes. If a player is a Mayor or former Mayor or Premier or whatever.... ask them for things like dates, geography, party, etc... so that it can factor in to the game more'
