@@ -11,7 +11,7 @@ import { fill, truncWords, cap1 } from './util.js';
 import { pollsterName } from './polls.js';
 import { voiceOf, isFrenchVoice, storyTier, storyRank, anchorCopy, anchorHeadlines, issueHeadlines, issueTvLine, gossipLine, ISSUE_FR, FR_BODY, storyFaces, frIssueBody, tvLeadIn, localLead, isLocalLeadHeadline } from './newsdesk.js';
 
-export const WATERMARK = 'AllPol: alternate-history fiction';
+export const WATERMARK = 'AllPol: a work of fiction';
 const town = (world, state) => world.ridingById[state.player.ridingId].name.split(/[—–-]/)[0].trim();
 
 // ------------------------------------------------------------------------------------------------ gossip

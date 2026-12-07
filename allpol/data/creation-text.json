@@ -2,8 +2,8 @@
  "conf": "design (DESIGN §3); BP figures echo engine/rules/creation.js and are checked by tests/content",
  "startModes": {
   "backbench": {
-   "bp": 40,
-   "effects": "Sitting MP for a riding your party won on 22 May 1979.",
+   "bp": 50,
+   "effects": "Sitting MP for a riding your party holds.",
    "flavour": "The House sits in October. The riding calls on Monday."
   },
   "activist": {

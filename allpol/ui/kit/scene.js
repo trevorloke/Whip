@@ -95,7 +95,7 @@ const TILE = {
   division: ['green', 'lib', 'split', 'ballot_box'], senate: ['lib', 'gold', 'arch', 'courthouse'], hansard: ['ink', 'paper', 'half', 'book'],
   caucus: ['pc', 'gold', 'disc', 'people'], regional_caucus: ['pc', 'sky', 'tri', 'map'], caucus_committees: ['navy', 'gold', 'half', 'quill'],
   whip: ['ink', 'lib', 'tri', 'mace'], pmo: ['navy', 'sun', 'arch', 'key'], hq: ['pc', 'sun', 'disc', 'dollar'], party_forum: ['sky', 'pc', 'half', 'speech'],
-  cabinet: ['ink', 'gold', 'disc', 'lock'], ministries: ['stone', 'pc', 'arch', 'courthouse'], treasury: ['green', 'gold', 'tri', 'dollar'],
+  cabinet: ['ink', 'gold', 'disc', 'lock'], department: ['stone', 'navy', 'tri', 'scroll'], ministries: ['stone', 'pc', 'arch', 'courthouse'], treasury: ['green', 'gold', 'tri', 'dollar'],
   newsstand: ['paper2', 'ink', 'half', 'newspaper'], editorials: ['card', 'lib', 'disc', 'ballot_box'], releases: ['orange', 'ink', 'tri', 'typewriter'],
   scrums: ['lib', 'sun', 'half', 'microphone'], columns: ['plum', 'sun', 'disc', 'quill'], letters: ['sky', 'card', 'tri', 'envelope'],
   broadcast: ['ink', 'orange', 'disc', 'tv'], gossip: ['plum', 'gold', 'half', 'eye'], bookshop: ['green', 'orange', 'arch', 'book'],

@@ -4,7 +4,7 @@
 import { esc } from '../util.js';
 
 export const MASTHEAD_STYLES = ['broadsheet_classic', 'broadsheet_modern', 'tabloid', 'french_daily', 'weekly_local', 'hebdo_local', 'wire_telex', 'monthly_magazine', 'union_weekly', 'tv_bulletin', 'radio_open_line'];
-export const WATERMARK = 'AllPol: alternate-history fiction';
+export const WATERMARK = 'AllPol: a work of fiction';
 
 const DOW_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

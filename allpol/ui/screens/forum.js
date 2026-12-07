@@ -2,7 +2,7 @@
 // posts and author sidebars, the composer (judged writing costs hours and is graded by the game master; plain posts
 // are free and move nothing), and the panels a thread can carry: a vote to cast, a QP slot, a scrum, a venue.
 import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, words as wc, plural, slipFrom } from '../core.js';
-import { BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand } from '../forum/boards.js';
+import { BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags } from '../forum/boards.js';
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
 import { markRead, readCount, saveDraft, draft } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
@@ -30,7 +30,7 @@ function index() {
   const s = st();
   const d = g().view('desk');
   const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Forum</span><small>${esc(weekOfLabel(s.week))}</small></h2>${K.boardIndex(cats)}${K.legend()}${online()}</section>`;
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Forum</span><small>${esc(weekOfLabel(s.week))}</small></h2>${K.boardIndex(cats)}${K.legend()}</section>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -85,16 +85,11 @@ function briefing(d) {
 }
 const PARTY_SHORT = { PC: 'PC', LIB: 'Liberal', NDP: 'NDP', SC: 'Créditiste' };
 function openingLine(week, d) {
+  const pos = st().player.position || 'mp';
+  if (week === 1 && pos !== 'mp') return ({ candidate: 'Your first week as a candidate. No seat yet: the riding, the doorsteps and the local paper are where you win one. The House is something you watch from the gallery, for now.', senator: 'Your first week in the Senate. The Red Chamber sits on its own calendar; your caucus still meets on Wednesday.', staffer: 'Your first week on the party staff. Your principal needs lines, briefs and someone who answers the phone.', organiser: 'Your first week as a party organiser. Nominations, memberships, money and the next campaign.', media: 'Your first week in the Press Gallery. Find the story before your rivals do.' })[pos] || '';
   if (week === 1) return 'Your first week as a Member of Parliament. The Clerk has your file, the whip has your number, and the riding expects you home on Friday. The House does not sit until the autumn: this summer is for the riding, the caucus and learning the place.';
   if (d.sitting) return 'The House sits. Question Period at 2:15, statements before it, caucus on Wednesday morning. The Gallery is watching the minority arithmetic.';
   return 'Recess. The riding, the barbecue circuit and the phone. The government is settling in; the Opposition is regrouping.';
-}
-function online() {
-  const s = st();
-  const r = rng('online', s.week);
-  const L = C.leaders(), O = C.officers();
-  const ids = [...new Set([L.PC, L.LIB, L.NDP, L.SC, O.chiefGovernmentWhip, O.oppositionHouseLeader, ...r.shuffle(C.mpsOf('PC')).slice(0, 6), ...r.shuffle(C.mpsOf('LIB')).slice(0, 4), ...r.shuffle(C.mpsOf('NDP')).slice(0, 2), ...r.shuffle(C.reporters()).slice(0, 3)])].filter(Boolean);
-  return K.onlineLine(ids.map((id) => who(id)).filter(Boolean), `${ids.length + 211} members, staff and journalists about the Hill this week`);
 }
 
 // ------------------------------------------------------------------------------------------------ a board
@@ -119,7 +114,7 @@ function board(id, page) {
 function ctxLite() {
   const s = st(), w = W();
   const p = s.player, r = w.ridingById[p.ridingId];
-  return { s, w, p, r, week: s.week, sitting: g().view('desk').sitting, gov: p.party === s.government?.party, region: r?.region, prov: r?.prov };
+  return { s, w, p, r, week: s.week, sitting: g().view('desk').sitting, gov: p.party === s.government?.party, region: r?.region, prov: r?.prov, ...roleFlags(s) };
 }
 const crumbs = (trail) => K.crumbs(trail);
 
@@ -158,6 +153,7 @@ function slotPanel(slot) {
   return `<aside class="ui-panel ui-slot">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? '<p class="ui-ok">Asked and answered this week.</p>' : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
 }
 function votePanel(v) {
+  if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
   const mine = v.playerVote || st().house.pendingVotes.find((x) => x.id === v.id)?.playerVote;
   const lineWord = { yea: 'Yea', nay: 'Nay', free: 'a free vote' }[v.line] || v.line;
   return `<aside class="ui-panel ui-votepanel${v.confidence ? ' is-confidence' : ''}"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">${v.confidence ? 'Confidence · three-line whip' : 'Recorded division'} · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>The whip's line: <b>${esc(lineWord)}</b>.${v.confidence ? ' If the government loses, Parliament is dissolved.' : ''}</p>

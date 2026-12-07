@@ -70,7 +70,7 @@ export function checkBars(state, world) {
 }
 function warningSlip(state, world, b) {
   const p = state.player;
-  const from = { leader: world.partyLeaders?.[p.party], whip: p.people.deputy_whip || world.houseOfficers?.chiefGovernmentWhip, caucus: p.people.deputy_whip, association: p.association.presidentNpcId, constituents: p.people.local_editor, donors: p.people.treasurer }[b.id];
+  const from = { leader: world.partyLeaders?.[p.party], whip: p.people.deputy_whip || (p.party === (state.government?.party || 'PC') ? world.houseOfficers?.chiefGovernmentWhip : p.party === 'LIB' ? world.houseOfficers?.chiefOppositionWhip : world.partyLeaders?.[p.party]), caucus: p.people.deputy_whip, association: p.association.presidentNpcId, constituents: p.people.local_editor, donors: p.people.treasurer }[b.id];
   const text = { leader: "The leader's office has noticed.", whip: 'The whip wants a word about attendance and loyalty.', caucus: 'Colleagues are cooling on you.', association: 'The association president called: the executive is restless.', constituents: 'The local weekly asks where its MP has been.', donors: "A big donor has stopped returning calls." }[b.id];
   return { id: `s_bar_${b.id}_${state.week}`, from, week: state.week, text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
 }

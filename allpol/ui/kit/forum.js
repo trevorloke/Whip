@@ -153,7 +153,7 @@ export function notesCard(items) {
   return card('On your desk', `<ul class="ui-notes">${items.map((x) => `<li class="${x.unread ? 'is-unread' : ''}"><a href="${esc(x.ref ? '#' + x.ref : '#')}">${x.who ? face(x.who, { size: 'xs', frame: 'card' }) : `<span class="ui-note-ic">${icon(ic[x.kind] || 'bell', { size: 16 })}</span>`}<span>${esc(x.text || '')}</span></a></li>`).join('')}</ul>`, 'ui-sidecard--notes');
 }
 export function whoCard(people, title = "Who's around", more = null) {
-  const tail = more && more.n > 0 ? `<a class="ui-who-more" href="${esc(more.href || '#rolodex')}">+${more.n} more on the Hill this week</a>` : '';
+  const tail = more && more.n > 0 ? `<a class="ui-who-more" href="${esc(more.href || '#rolodex')}">+${more.n} more in your Rolodex</a>` : '';
   return card(esc(title), `<ul class="ui-who">${(people || []).map((w) => `<li>${face(w, { size: 'sm', frame: 'card' })}<div>${nameTag(w)}${w.role ? `<i>${esc(w.role)}</i>` : ''}</div></li>`).join('')}</ul>${tail}`);
 }
 export function activityCard(items, title = 'Latest on the boards') {

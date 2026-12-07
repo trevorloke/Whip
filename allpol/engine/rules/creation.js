@@ -3,7 +3,7 @@ const F = (o) => Object.freeze(o);
 
 // §3.1 Start modes. Only backbench is enabled in M1a (the others are real options shown disabled).
 export const START_MODES = F({
-  backbench: { label: 'Backbench MP', bp: 40, enabled: true, arrives: null },
+  backbench: { label: 'Backbench MP', bp: 50, enabled: true, arrives: null },
   activist: { label: 'Outsider: party activist', bp: 46, enabled: false, arrives: 'M2' },
   provincial: { label: 'Outsider: provincial member', bp: 44, enabled: false, arrives: 'M3' },
   councillor: { label: 'Outsider: city councillor', bp: 46, enabled: false, arrives: 'M6' },

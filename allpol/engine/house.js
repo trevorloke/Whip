@@ -178,11 +178,14 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
 export function routineDivision(state, world, vote) {
   const res = division(state, world, { id: vote.id, title: vote.motion, sponsor: vote.sponsor || 'government' }, { confidence: !!vote.confidence, playerVote: vote.playerVote || null, rngKey: 'routine' });
   const p = state.player;
-  const mine = res.byMp[p.id];
-  if (mine === 'absent') { p.votes.missed++; state.stats.votes.missed++; applyDelta(state, { path: 'whip', amount: -3, reason: 'Missed a recorded division', kind: 'system' }); }
+  const seated = !p.position || p.position === 'mp';
+  const mine = seated ? res.byMp[p.id] : null;
+  if (!seated) { /* not in the House: no vote, no whip */ }
+  else if (mine === 'absent') { p.votes.missed++; state.stats.votes.missed++; applyDelta(state, { path: 'whip', amount: -3, reason: 'Missed a recorded division', kind: 'system' }); }
   else { p.votes.attended++; state.stats.votes.attended++; }
-  const line = vote.sponsor === 'opposition' ? 'nay' : 'yea';
-  if (mine !== 'absent' && mine !== line) applyDelta(state, { path: 'whip', amount: mine === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' });
+  const govLine = vote.sponsor === 'opposition' ? 'nay' : 'yea';
+  const line = p.party === (state.government?.party || 'PC') ? govLine : govLine === 'yea' ? 'nay' : 'yea';
+  if (seated && mine && mine !== 'absent' && mine !== line) applyDelta(state, { path: 'whip', amount: mine === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' });
   state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine, confidence: !!vote.confidence });
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== vote.id);
   return res;

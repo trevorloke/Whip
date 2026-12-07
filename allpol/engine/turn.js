@@ -100,7 +100,7 @@ export function briefing(state, world) {
   const hooks = [];
   const qp = state.house.qpRoster[state.week];
   if (qp) hooks.push({ id: 'h_qp', label: qp.maiden ? 'Your maiden question in Question Period' : 'You have a QP slot this week', action: { type: 'compose', ref: 'qp_question' } });
-  if (state.house.maidenSpeechOffered && !p.maiden.speech) hooks.push({ id: 'h_maiden', label: 'The whip offers you a slot for your maiden speech', action: { type: 'compose', ref: 'maiden_speech' } });
+  if (state.house.maidenSpeechOffered && !p.maiden.speech && (!p.position || p.position === 'mp')) hooks.push({ id: 'h_maiden', label: 'The whip offers you a slot for your maiden speech', action: { type: 'compose', ref: 'maiden_speech' } });
   for (const arc of Object.values(state.arcs).filter((a) => a.status === 'open').slice(0, 2)) hooks.push({ id: `h_arc_${arc.id}`, label: `${arc.title}: work on it`, action: { type: 'activity', ref: 'arc_work' } });
   const slip = state.inbox.slips.find((s) => !s.answered && s.kind === 'opener');
   if (slip) hooks.push({ id: `h_slip_${slip.id}`, label: slip.subject, action: { type: 'thread', ref: slip.id } });
@@ -261,10 +261,12 @@ function fixedBlockEffects(state, world) {
   // an invitation not accepted is an absence (owner rule 30: the player books every hour, the aide only suggests)
   const acc = new Set(p.acceptBlocks || []);
   const skipped = { has: (id) => !acc.has(id) };
-  if (sitting) {
+  const pos = p.position || 'mp';
+  if (pos !== 'mp' && pos !== 'senator') { /* no caucus, no House duty */ }
+  else if (sitting) {
     if (skipped.has('caucus')) { ctr.caucusSkipped++; applyDelta(state, { path: 'caucus', amount: CAUCUS_SKIP.caucus, reason: 'Not at national caucus', kind: 'system' }); applyDelta(state, { path: 'whip', amount: CAUCUS_SKIP.whip, reason: 'Not at national caucus', kind: 'system' }); }
     else { ctr.caucusAttended++; applyDelta(state, { path: 'whip', amount: WEEKLY.caucusWhip, reason: 'At national caucus', kind: 'hours' }); applyDelta(state, { path: 'caucus', amount: WEEKLY.caucusCaucus, reason: 'At national caucus', kind: 'hours' }); }
-    if (!skipped.has('house_duty')) applyDelta(state, { path: 'whip', amount: WEEKLY.dutyWhip, reason: 'House duty done', kind: 'hours' });
+    if (pos === 'mp' && !skipped.has('house_duty')) applyDelta(state, { path: 'whip', amount: WEEKLY.dutyWhip, reason: 'House duty done', kind: 'hours' });
   } else if (!skipped.has('caucus_phone')) ctr.caucusAttended++;
   // the climb to the December vote: the minority's arithmetic weighs on every government member (balance review)
   if (sitting && state.week >= 26 && state.week <= 28 && !state.flags.december_vote_held && p.party === (state.government?.party || 'PC')) {
@@ -330,7 +332,7 @@ export function chapterEnding(state, world) {
   return {
     kind: fell ? 'government_fell' : state.flags.december_vote_held ? 'government_survived' : 'chapter_end', week: state.week,
     title: fell ? 'Election called' : 'The government survives',
-    text: fell ? 'Parliament is dissolved on 14 December. The country votes on 18 February 1980. The campaign is the next chapter.' : 'The Clark government lives into 1980. The alternate 1980 begins.',
+    text: fell ? 'Parliament is dissolved on 14 December. The country votes on 18 February 1980. The campaign is the next chapter.' : 'The Clark government lives into 1980. 1980 begins.',
     broughtDown: !!state.flags.broughtDownGovernment, nextDoor: nextDoor(state, world),
   };
 }

@@ -33,7 +33,19 @@ function ctx() {
   const s = st(), w = W();
   const p = s.player;
   const r = w.ridingById[p.ridingId];
-  return { s, w, p, r, week: s.week, sitting: isSitting(w, s.week), gov: p.party === s.government?.party, region: r?.region, prov: r?.prov };
+  return { s, w, p, r, week: s.week, sitting: isSitting(w, s.week), gov: p.party === s.government?.party, region: r?.region, prov: r?.prov, ...roleFlags(s) };
+}
+/**
+ * What the player's position lets them see and do (owner feedback 7 Dec): only MPs sit in the House; caucus is for
+ * MPs and Senators of the party; the PMO for ministers and government staffers; cabinet and the department for
+ * ministers; a journalist belongs to no party room.
+ */
+export function roleFlags(s = st()) {
+  const p = s.player, pos = p.position || 'mp';
+  const gov = p.party === (s.government?.party || 'PC');
+  const mp = pos === 'mp';
+  const cabinet = (mp || pos === 'senator') && (s.government?.pm === p.id || (p.posts || []).some((x) => /minister|cabinet/i.test(x.post || '')) || !!p.minister);
+  return { mp, gov, cabinet, partyMember: pos !== 'media', caucus: mp || pos === 'senator', pmo: gov && (cabinet || pos === 'staffer'), media: pos === 'media', govParty: s.government?.party || 'PC' };
 }
 const weeksBack = (n, from = st().week) => Array.from({ length: n }, (_, i) => from - i).filter((x) => x >= 1);
 const sittingWeeks = (n) => { const w = W(); return weeksBack(30).filter((x) => isSitting(w, x)).slice(0, n); };
@@ -45,7 +57,9 @@ function P(kind, authorId, week, day, time, body, extra2 = {}) {
 }
 const CLERK = () => extra('fic_office_of_the_clerk', 'Office of the Clerk', 'House of Commons', {});
 const LIBRARY = () => extra('fic_library_research', 'Research Branch', 'Library of Parliament', {});
-const HQ = () => extra('fic_pc_headquarters', 'PC Canada Fund', 'Party headquarters, Ottawa', { party: 'PC' });
+const HQ = () => { const pa = st().player.party; const [n, r] = C.PARTY_HQ[pa] || C.PARTY_HQ.PC; return extra(`fic_${pa.toLowerCase()}_headquarters`, n, r, { party: pa }); };
+const myWhip = (c) => C.whipOf(c.p.party, c.govParty);
+const NOT_MP = 'Only Members of Parliament speak and vote in the House. You can watch from the public gallery.';
 
 // ------------------------------------------------------------------------------------------------ the boards
 // lock(c) → null | reason; kinds(c) → composer kinds for new threads and replies; threads(c) → ThreadDef[]
@@ -56,29 +70,30 @@ const CATS = [
     { id: 'archives', name: 'The Archives', icon: 'key', desc: 'Your weeks on the Hill, the divisions and your scrapbook.', kinds: () => [], threads: archiveThreads },
   ] },
   { id: 'parliament', title: 'Parliament', desc: 'The floor of the House, Question Period, statements, bills, committees, the recorded divisions, the Senate and Hansard.', boards: [
-    { id: 'commons', name: 'House of Commons: the floor', icon: 'mace', desc: 'Debates on government business: the Address in Reply, bills, the budget. One thread per item.', lock: (c) => (c.sitting || c.week >= 19 ? null : 'The House does not sit until the Speech from the Throne on 9 October 1979.'), kinds: (c) => [c.s.house.maidenSpeechOffered && !c.p.maiden.speech ? 'maiden_speech' : null, c.sitting ? 'debate_speech' : null].filter(Boolean), threads: commonsThreads },
+    { id: 'commons', name: 'House of Commons: the floor', icon: 'mace', desc: 'Debates on government business: the Address in Reply, bills, the budget. One thread per item.', readable: true, lock: (c) => (!c.mp ? NOT_MP : c.sitting || c.week >= 19 ? null : 'The House does not sit until the Speech from the Throne on 9 October 1979.'), kinds: (c) => !c.mp ? [] : [c.s.house.maidenSpeechOffered && !c.p.maiden.speech ? 'maiden_speech' : null, c.sitting ? 'debate_speech' : null].filter(Boolean), threads: commonsThreads },
     { id: 'business', name: 'Business of the House', icon: 'gavel', desc: 'The Government House Leader\'s Thursday statement; routine proceedings.', kinds: () => [], threads: businessThreads },
-    { id: 'qp', name: 'Question Period', icon: 'microphone', desc: 'One thread per sitting week. The whip hands out the slots; the Speaker keeps order (mostly).', kinds: (c) => (c.s.house.qpRoster[c.week] && !docDone('qp_question') ? ['qp_question'] : []), threads: qpThreads },
-    { id: 'so43', name: 'Statements by Members (S.O. 43)', icon: 'speech', desc: 'Sixty seconds before Question Period: a riding, a tribute, a grievance.', kinds: (c) => (c.sitting && !docDone('so43') ? ['so43'] : []), threads: so43Threads },
+    { id: 'qp', name: 'Question Period', icon: 'microphone', desc: 'One thread per sitting week. The whip hands out the slots; the Speaker keeps order (mostly).', kinds: (c) => (c.mp && c.s.house.qpRoster[c.week] && !docDone('qp_question') ? ['qp_question'] : []), threads: qpThreads },
+    { id: 'so43', name: 'Statements by Members (S.O. 43)', icon: 'speech', desc: 'Sixty seconds before Question Period: a riding, a tribute, a grievance.', kinds: (c) => (c.mp && c.sitting && !docDone('so43') ? ['so43'] : []), threads: so43Threads },
     { id: 'bills', name: 'Bills: first, second and third reading', icon: 'scroll', desc: 'The Order Paper: government bills by stage. Private members\' bills arrive in a later milestone.', kinds: () => [], threads: billThreads },
     { id: 'committees', name: 'Standing committees', icon: 'people', desc: 'Agriculture; Finance, Trade and Economic Affairs; Transport; External Affairs and National Defence; Justice; Fisheries.', kinds: () => [], threads: committeeThreads },
-    { id: 'division', name: 'Recorded Divisions (Yeas and Nays)', icon: 'ballot_box', desc: 'Every recorded vote, how each party voted, and the votes still to come. Cast yours here.', kinds: () => [], threads: divisionThreads },
-    { id: 'senate', name: 'The Senate', icon: 'courthouse', desc: 'The Red Chamber. Read-mostly: Senators post.', lock: () => 'Senators only may post.', readable: true, kinds: () => [], threads: senateThreads },
+    { id: 'division', name: 'Recorded Divisions (Yeas and Nays)', icon: 'ballot_box', desc: 'Every recorded vote, how each party voted, and the votes still to come. Members cast theirs here.', kinds: () => [], threads: divisionThreads },
+    { id: 'senate', name: 'The Senate', icon: 'courthouse', desc: 'The Red Chamber. Read-mostly: Senators post.', lock: (c) => (c.p.position === 'senator' ? null : 'Senators only may post.'), readable: true, kinds: (c) => (c.p.position === 'senator' ? ['post'] : []), threads: senateThreads },
     { id: 'hansard', name: 'Hansard', icon: 'book', desc: 'The record: what you said in the House, and what was said back.', kinds: () => [], threads: hansardThreads },
   ] },
-  { id: 'party', title: 'Your party: Progressive Conservative', desc: 'Private to members of the PC caucus and party.', boards: [
-    { id: 'caucus', name: 'National caucus (Wednesdays, in camera)', icon: 'people', priv: true, desc: 'Room 237-C, Wednesday mornings. What is said here stays here (mostly).', kinds: () => (docDone('caucus_speech') ? ['post'] : ['caucus_speech', 'post']), threads: caucusThreads },
-    { id: 'regional_caucus', name: 'Regional caucus', icon: 'map', priv: true, desc: 'Your province\'s PC members and the regional deputy whip.', kinds: () => ['caucus_speech', 'post'], threads: regionalThreads },
-    { id: 'caucus_committees', name: 'Caucus committees', icon: 'quill', priv: true, desc: 'Policy committees of the government caucus. Submissions go to the ministers.', lock: (c) => (c.gov ? (c.p.meters.whip < 0 ? 'The whip has to be on side before a caucus committee will hear you.' : null) : 'Government caucus only.'), kinds: () => ['caucus_submission', 'post'], threads: caucusCommitteeThreads },
-    { id: 'whip', name: "The Whip's office", icon: 'mace', priv: true, desc: 'Whip notices, vote instructions, pairing and discipline.', kinds: () => ['post'], threads: whipThreads },
-    { id: 'pmo', name: "The Prime Minister's Office", icon: 'key', priv: true, desc: 'The Langevin Block. Staff and ministers.', lock: () => 'PMO staff and ministers only. A backbencher reaches the PMO by phone or letter, if it answers.', kinds: () => [], threads: () => [] },
-    { id: 'hq', name: 'Party headquarters', icon: 'dollar', desc: 'The PC Canada Fund, membership, policy resolutions and the next convention.', kinds: () => ['post'], threads: hqThreads },
+  { id: 'party', title: 'Your party', desc: 'Private to members of your caucus and party.', show: (c) => c.partyMember, boards: [
+    { id: 'caucus', name: 'National caucus (Wednesdays, in camera)', icon: 'people', priv: true, show: (c) => c.caucus, desc: 'Wednesday mornings. What is said here stays here (mostly).', kinds: () => (docDone('caucus_speech') ? ['post'] : ['caucus_speech', 'post']), threads: caucusThreads },
+    { id: 'regional_caucus', name: 'Regional caucus', icon: 'map', priv: true, show: (c) => c.caucus, desc: 'Your province\'s caucus members and the regional whip.', kinds: () => ['caucus_speech', 'post'], threads: regionalThreads },
+    { id: 'caucus_committees', name: 'Caucus committees', icon: 'quill', priv: true, show: (c) => c.caucus && c.gov, desc: 'Policy committees of the government caucus. Submissions go to the ministers.', lock: (c) => (c.gov ? (c.p.meters.whip < 0 ? 'The whip has to be on side before a caucus committee will hear you.' : null) : 'Government caucus only.'), kinds: () => ['caucus_submission', 'post'], threads: caucusCommitteeThreads },
+    { id: 'whip', name: "The Whip's office", icon: 'mace', priv: true, show: (c) => c.caucus, desc: 'Whip notices, vote instructions, pairing and discipline.', kinds: () => ['post'], threads: whipThreads },
+    { id: 'pmo', name: "The Prime Minister's Office", icon: 'key', priv: true, show: (c) => c.pmo, desc: 'The Langevin Block. Staff and ministers.', kinds: () => ['post'], threads: pmoThreads },
+    { id: 'hq', name: 'Party headquarters', icon: 'dollar', desc: 'Fundraising, membership, policy resolutions and the next convention.', kinds: () => ['post'], threads: hqThreads },
     { id: 'party_forum', name: 'Party forum (grassroots)', icon: 'speech', desc: 'Members across the country: resolutions, complaints, leadership chatter.', kinds: () => ['post'], threads: partyForumThreads },
   ] },
-  { id: 'government', title: 'Government', desc: 'The Clark ministry. Visible to all; posting is for ministers.', boards: [
-    { id: 'cabinet', name: 'Cabinet room', icon: 'lock', priv: true, desc: 'Cabinet and its committees (the inner cabinet first).', lock: () => 'You need to be a minister.', kinds: () => [], threads: () => [] },
+  { id: 'government', title: 'Government', desc: 'The ministry. Departmental announcements are public; cabinet and the departments are for ministers.', boards: [
+    { id: 'cabinet', name: 'Cabinet room', icon: 'lock', priv: true, show: (c) => c.cabinet, desc: 'Cabinet and its committees (the inner cabinet first).', kinds: () => ['post'], threads: cabinetThreads },
+    { id: 'department', name: 'Your department: the deputy minister\'s office', icon: 'scroll', priv: true, show: (c) => c.cabinet, desc: 'The bureaucracy: briefing notes, memoranda to cabinet, and what the officials will and will not do.', kinds: () => ['post'], threads: departmentThreads },
     { id: 'ministries', name: 'The ministries', icon: 'courthouse', desc: 'Departmental announcements from each minister\'s office.', lock: () => 'Ministers and their parliamentary secretaries post here.', readable: true, kinds: () => [], threads: ministryThreads },
-    { id: 'treasury', name: 'Treasury Board and Orders in Council', icon: 'dollar', priv: true, desc: 'Spending decisions and appointments.', lock: () => 'Cabinet ministers only.', kinds: () => [], threads: () => [] },
+    { id: 'treasury', name: 'Treasury Board and Orders in Council', icon: 'dollar', priv: true, show: (c) => c.cabinet, desc: 'Spending decisions and appointments.', kinds: () => [], threads: () => [] },
   ] },
   { id: 'media', title: 'Press Gallery and media', desc: 'The papers, the wire, radio and television. Note they might be biased.', boards: [
     { id: 'newsstand', name: 'The Newsstand', icon: 'newspaper', desc: 'Several full papers each week: front pages, articles, editorials, columns, letters, cartoons, polls.', href: '#news', kinds: () => [], threads: () => [] },
@@ -92,7 +107,7 @@ const CATS = [
     { id: 'bookshop', name: 'The bookshop', icon: 'book', desc: 'A bookseller near the Hill where members publish memoirs and tracts.', lock: () => 'Writing a book arrives in a later milestone.', readable: true, kinds: () => [], threads: () => [] },
   ] },
   { id: 'country', title: 'Across the country', desc: 'Your riding, the provinces, the cities, the by-elections and the lobbies.', boards: [
-    { id: 'riding', name: 'Your riding: the constituency office', icon: 'lamp', desc: 'Casework, the riding association, the local weekly, the in-tray.', kinds: () => ['press_release', 'post'], threads: ridingThreads },
+    { id: 'riding', name: 'Your riding', icon: 'lamp', desc: 'Casework, the riding association, the local weekly, the in-tray.', kinds: () => ['press_release', 'post'], threads: ridingThreads },
     { id: 'provinces', name: 'The provinces and territories', icon: 'map', desc: 'Premiers, legislatures and provincial elections.', kinds: () => ['post'], threads: provinceThreads },
     { id: 'cities', name: 'The cities', icon: 'bridge', desc: 'Toronto, Montreal, Vancouver, Calgary, Edmonton, Winnipeg, Ottawa, Halifax…', kinds: () => ['post'], threads: cityThreads },
     { id: 'byelections', name: 'By-elections and Elections Canada', icon: 'ballot_box', desc: 'One campaign thread per by-election.', kinds: () => ['post'], threads: byelectionThreads },
@@ -103,7 +118,7 @@ const CATS = [
   ] },
   { id: 'backrooms', title: 'Back rooms', desc: 'Private: invitation only.', boards: [
     { id: 'pm', name: 'Private messages', icon: 'telephone', priv: true, desc: 'Phone calls, notes passed in the House, letters, meetings and dinners.', href: '#pm', kinds: () => [], threads: () => [] },
-    { id: 'groups', name: 'Group chats', icon: 'glass', priv: true, desc: 'Tables and cliques: the Ontario Tory table, the Press Gallery bar, the Friday flight.', kinds: () => ['post'], threads: groupThreads },
+    { id: 'groups', name: 'Group chats', icon: 'glass', priv: true, desc: 'Tables and cliques: your regional table, the Press Gallery bar, the Friday flight.', kinds: () => ['post'], threads: groupThreads },
   ] },
   { id: 'ottawa', title: 'Around Ottawa', desc: 'In-character venues where being seen together matters. Chance meetings happen here.', boards: [
     { id: 'venues', name: 'Venues on and off the Hill', icon: 'coffee', desc: 'The Members\' lounge, the Parliamentary Restaurant, the Château Laurier bar, the Rideau Club, the Press Club…', kinds: () => ['post'], threads: venueThreads },
@@ -113,9 +128,12 @@ const CATS = [
     { id: 'gm_suggest', name: 'Suggestions', icon: 'bell', desc: 'Ideas for the game. Kept with your save.', kinds: () => ['suggestion'], threads: () => [] },
   ] },
 ];
-export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => [b.id, { ...b, cat: c.id, catTitle: c.title }])));
-export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? `${W().ridingById[st().player.ridingId]?.name}: the constituency office` : BOARDS[id]?.name || id);
-function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} PC caucus`; }
+const HIDDEN = 'This room is not open to you in your present position.';
+// a board hidden from the player's position is locked (never readable), and left off the index
+export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
+export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : BOARDS[id]?.name || id);
+function ridingBoardName() { const p = st().player, n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
+function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 
 // ------------------------------------------------------------------------------------------------ memo
@@ -147,7 +165,7 @@ export function findThread(id) {
   for (const b of Object.keys(BOARDS)) { const t = threadsOf(b).find((x) => x.id === id); if (t) return t; }
   return null;
 }
-const THREAD_PREFIX = { qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees' };
+const THREAD_PREFIX = { qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', pmo: 'pmo', cab: 'cabinet', dept: 'department', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees' };
 function resolvePost(x) {
   const author = x.authorWho || (x.author ? who(x.author) : null);
   return { ...x, author, at: x.at || at(x.week || st().week, x.day ?? 2, x.time || null) };
@@ -159,10 +177,10 @@ function playerThreadDef(t) {
 // ------------------------------------------------------------------------------------------------ the index
 export function indexView() {
   const c = ctx();
-  return CATS.map((cat) => ({
-    id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.p.party)}` : cat.title, desc: cat.desc,
-    boards: cat.boards.map((b) => boardSummary(b.id, c)),
-  }));
+  return CATS.filter((cat) => !cat.show || cat.show(c)).map((cat) => ({
+    id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.p.party)}` : cat.title, desc: cat.id === 'party' ? `Private to the ${ptagLong(c.p.party)} caucus and party.` : cat.desc,
+    boards: cat.boards.filter((b) => BOARDS[b.id].show(c)).map((b) => boardSummary(b.id, c)),
+  })).filter((cat) => cat.boards.length);
 }
 const ptagLong = (p) => ({ PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[p] || p);
 export function boardSummary(id, c = ctx()) {
@@ -211,7 +229,7 @@ function clerkThreads(c) {
   return [
     { id: 'cl-welcome', title: 'Welcome to the 31st Parliament: read this first', starter: CLERK(), week: 1, sticky: true, tags: ['Sticky'], posts: [
       P('post', CLERK(), 1, 0, '09:00', ['Welcome to Ottawa. This is a forum for the whole political world of 1979: the House, your party, the press, the provinces and the back rooms. Go anywhere and read anything. Post wherever your role allows.', 'Each week you have a budget of hours. Writing in the House, to the papers or to caucus costs the hours the form takes; a phone call costs a little; reading is free. Plan the rest of your week in My Office (the Desk). When you are done, End the week: the game master turns the world, the papers come out, and the next week opens.', 'Your words are judged by the game master on a published rubric. Numbers are kept by the game, never by the game master. In Desk mode (offline) your aide reads your work instead, at half strength, and never calls it a flop.', 'The House rises for the summer. It returns with the Speech from the Throne on Tuesday 9 October 1979. Until then you may fast-forward quiet weeks; the calendar stops you when something happens.']),
-      P('gm', null, 1, 0, '09:05', ['Out of character, once: everything in AllPol is alternate-history fiction. Real people of 1979 appear in their public roles; words the game puts in their mouths are invented, not quotations. The newspapers and networks are real outlets of the period, but every story and quote they carry here is invented, and the reporters and many minor characters are fictional.'], { label: 'Game Master' }),
+      P('gm', null, 1, 0, '09:05', ['Out of character, once: everything in AllPol is a work of fiction. Real people of 1979 appear in their public roles; words the game puts in their mouths are invented, not quotations. The newspapers and networks are real outlets of the period, but every story and quote they carry here is invented, and the reporters and many minor characters are fictional.'], { label: 'Game Master' }),
     ] },
     { id: 'cl-oath', title: `Sworn in: ${p.name}, ${r.name}`, starter: CLERK(), week: 1, posts: [
       P('system', null, 1, 0, '10:30', (!p.position || p.position === 'mp' ? `${p.name} took the oath of allegiance before the Clerk and signed the Test Roll as Member for ${r.name}.` : `${p.name} starts work this week (${({ candidate: 'candidate in ' + r.name, senator: 'Senator', staffer: 'party staffer', organiser: 'party organiser', media: 'Press Gallery' })[p.position] || p.position}).`)),
@@ -284,7 +302,7 @@ function commonsThreads(c) {
       P('post', fin, 28, 1, '20:00', ['Mr. Speaker, I move that this House approves in general the budgetary policy of the government. Short-term pain for long-term gain: the excise on transportation fuels, the mortgage-interest and property-tax credit, and a plan to bring the deficit down.'], { interjections: ['Some hon. Members: Hear, hear!', 'Some hon. Members: Oh, oh!'] }),
       P('post', C.leaders().LIB, 28, 2, '15:20', [C.partyLine(c.w.issueById?.gas_tax, 'LIB') || 'Eighteen cents a gallon. The government should be ashamed.']),
       P('post', 'npc_bob_rae', 28, 2, '16:40', ['Mr. Speaker, I move, seconded by the member for Winnipeg North Centre, that the amendment be amended by adding thereto the words: "and this House unreservedly condemns the government for its betrayal of its election promises."'], { quote: null }),
-      ...(div ? [P('system', null, 28, 3, '22:15', `The question was put on the subamendment: yeas ${div.yeas}, nays ${div.nays}. ${div.survived ? 'Negatived. The government survives.' : 'Carried. The government is defeated.'}`)] : [P('whip', C.officers().chiefGovernmentWhip, 28, 2, '18:00', 'All members are to be in the House Thursday evening for the vote on the subamendment. No pairs. No exceptions.', { whipLines: 3, title: 'Three-line whip' })]),
+      ...(div ? [P('system', null, 28, 3, '22:15', `The question was put on the subamendment: yeas ${div.yeas}, nays ${div.nays}. ${div.survived ? 'Negatived. The government survives.' : 'Carried. The government is defeated.'}`)] : [P('whip', myWhip(c), 28, 2, '18:00', 'All members are to be in the House Thursday evening for the vote on the subamendment. No pairs. No exceptions.', { whipLines: 3, title: 'Three-line whip' })]),
     ] });
   }
   return out;
@@ -348,8 +366,8 @@ function committeeThreads(c) {
 function divisionThreads(c) {
   const out = [];
   for (const v of c.s.house.pendingVotes || []) {
-    out.push({ id: `vote-${v.id}`, title: `To be put: ${v.motion}`, starter: who(C.officers().chiefGovernmentWhip), week: v.week, sticky: true, tags: [v.confidence ? 'Whip notice' : 'Division', ...(v.confidence ? ['Breaking'] : [])], vote: v, posts: [
-      P('whip', C.officers().chiefGovernmentWhip, v.week, 1, '10:00', `${v.confidence ? 'A confidence vote. ' : ''}The line is ${String(v.line || 'yea').toUpperCase()}. ${v.confidence ? 'All members in the House. No pairs.' : 'Members are expected in their places.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' }),
+    out.push({ id: `vote-${v.id}`, title: `To be put: ${v.motion}`, starter: who(myWhip(c)), week: v.week, sticky: true, tags: [v.confidence ? 'Whip notice' : 'Division', ...(v.confidence ? ['Breaking'] : [])], vote: v, posts: [
+      P('whip', myWhip(c), v.week, 1, '10:00', `${v.confidence ? 'A confidence vote. ' : ''}The line is ${(c.gov ? String(v.line || 'yea') : String(v.line || 'yea') === 'yea' ? 'nay' : 'yea').toUpperCase()}. ${v.confidence ? 'All members in the House. No pairs.' : 'Members are expected in their places.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' }),
       ...(v.playerVote ? [P('system', null, v.week, 2, '11:00', `You have told the whip: ${v.playerVote.toUpperCase()}.`)] : []),
     ] });
   }
@@ -385,11 +403,11 @@ function caucusThreads(c) {
     const sit = isSitting(c.w, wk);
     const r = rng('cau', wk);
     const pcs = r.shuffle(C.mpsOf(c.p.party)).slice(0, 3);
-    const whipId = C.officers().chiefGovernmentWhip;
+    const whipId = myWhip(c);
     out.push({ id: `cau-w${wk}`, title: sit ? `Wednesday caucus: ${weekOfLabel(wk)}` : `Caucus by conference call: ${weekOfLabel(wk)}`, starter: who(whipId), week: wk, tags: ['Private'], posts: [
-      P('post', whipId, wk, 2, '09:30', [`Agenda: the week in the House; ${C.liveIssues(wk)[0]?.title || 'the economy'}; attendance. ${sit ? 'Members are reminded that the government has no majority. Be in your seats.' : 'Members are asked to hold their riding events to the weekends where possible.'}`]),
+      P('post', whipId, wk, 2, '09:30', [`Agenda: the week in the House; ${C.liveIssues(wk)[0]?.title || 'the economy'}; attendance. ${sit ? (c.gov ? 'Members are reminded that the government has no majority. Be in your seats.' : 'Members are reminded that every vote can bring this government down. Be in your seats.') : 'Members are asked to hold their riding events to the weekends where possible.'}`]),
       ...pcs.map((id, i) => P('post', id, wk, 2, `10:${String(5 + i * 12).padStart(2, '0')}`, [C.caucusLine(id, wk, i)])),
-      ...(wk >= 25 && c.s.flags?.budget_tabled !== false ? [P('post', C.leaders().PC, wk, 2, '11:30', ['We will govern as if we had a majority. Budget day is coming. I need every one of you in the House.'])] : []),
+      ...(wk >= 25 && c.s.flags?.budget_tabled !== false ? [P('post', C.leaders()[c.p.party], wk, 2, '11:30', [c.gov ? 'We will govern as if we had a majority. Budget day is coming. I need every one of you in the House.' : 'Budget day is coming. Read it, find what hurts people, and be in the House when the bells ring.'])] : []),
     ] });
   }
   return out;
@@ -404,14 +422,15 @@ function regionalThreads(c) {
   ] }));
 }
 function caucusCommitteeThreads(c) {
-  return ['Energy', 'Economic development', 'Social policy', 'Justice and legal affairs'].map((name, i) => ({ id: `ccm-${i}`, title: `Caucus committee on ${name.toLowerCase()}`, starter: who(rng('ccm', i).pick(C.mpsOf('PC'))), week: Math.max(1, c.week - i), tags: ['Private'], posts: [P('post', rng('ccm', i).pick(C.mpsOf('PC')), Math.max(1, c.week - i), 1, '17:30', [`The committee meets Tuesday at 17:30. Submissions on ${name.toLowerCase()} by noon Monday; the minister's staff will attend.`])] }));
+  return ['Energy', 'Economic development', 'Social policy', 'Justice and legal affairs'].map((name, i) => ({ id: `ccm-${i}`, title: `Caucus committee on ${name.toLowerCase()}`, starter: who(rng('ccm', i).pick(C.mpsOf(c.p.party))), week: Math.max(1, c.week - i), tags: ['Private'], posts: [P('post', rng('ccm', i).pick(C.mpsOf(c.p.party)), Math.max(1, c.week - i), 1, '17:30', [`The committee meets Tuesday at 17:30. Submissions on ${name.toLowerCase()} by noon Monday; the minister's staff will attend.`])] }));
 }
 function whipThreads(c) {
   const out = [];
-  const whip = C.officers().chiefGovernmentWhip;
+  const whip = myWhip(c);
   const dw = c.p.people.deputy_whip;
-  for (const v of c.s.house.pendingVotes || []) out.push({ id: `whip-${v.id}`, title: `${v.confidence ? 'Three-line whip' : 'Whip'}: ${v.motion}`, starter: who(whip), week: v.week, sticky: true, tags: ['Whip notice'], vote: v, posts: [P('whip', whip, v.week, 1, '09:00', `The line is ${String(v.line || 'yea').toUpperCase()}. ${v.confidence ? 'Every member in the House for the vote. No pairs. No exceptions.' : 'Members in their places, please.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' })] });
-  out.push({ id: 'whip-duty', title: 'House duty and pairing', starter: who(dw) || who(whip), week: Math.min(c.week, 19), posts: [P('post', dw || whip, Math.min(c.week, 19), 0, '09:00', [`House duty is twelve hours a sitting week for every government member: minority rules. If you must be away, ask for a pair through this office; the opposition whips decide whether to grant it. ${c.p.meters.whip < 0 ? 'Your attendance has been noted.' : ''}`])] });
+  const lineOf = (v) => { const l = String(v.line || 'yea'); return c.gov ? l : l === 'yea' ? 'nay' : 'yea'; };
+  for (const v of c.s.house.pendingVotes || []) out.push({ id: `whip-${v.id}`, title: `${v.confidence ? 'Three-line whip' : 'Whip'}: ${v.motion}`, starter: who(whip), week: v.week, sticky: true, tags: ['Whip notice'], vote: v, posts: [P('whip', whip, v.week, 1, '09:00', `The line is ${lineOf(v).toUpperCase()}. ${v.confidence ? 'Every member in the House for the vote. No pairs. No exceptions.' : 'Members in their places, please.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' })] });
+  out.push({ id: 'whip-duty', title: 'House duty and pairing', starter: who(dw) || who(whip), week: Math.min(c.week, 19), posts: [P('post', dw || whip, Math.min(c.week, 19), 0, '09:00', [`House duty is twelve hours a sitting week for every ${c.gov ? 'government' : 'caucus'} member: minority rules. If you must be away, ask for a pair through this office; the opposition whips decide whether to grant it. ${c.p.meters.whip < 0 ? 'Your attendance has been noted.' : ''}`])] });
   return out;
 }
 function hqThreads(c) {
@@ -551,7 +570,7 @@ function byelectionThreads(c) {
     const arc = Object.values(c.s.arcs || {}).find((a) => /prince albert/i.test(a.title || ''));
     const res = (c.w.anchors || []).find((a) => a.id === 'S-1979-11-19-prince-albert');
     const posts = [P('system', null, 11, 3, '12:00', 'John Diefenbaker, member for Prince Albert since 1953, has died. The seat is vacant.'),
-      ...(c.week >= 20 ? [P('post', C.leaders().PC, 20, 1, '10:00', ['We will fight for Prince Albert. Every member who can spare a weekend should be in Saskatchewan.'])] : []),
+      ...(c.week >= 20 ? [P('post', C.leaders()[c.p.party] || C.leaders().PC, 20, 1, '10:00', ['We will fight for Prince Albert. Every member who can spare a weekend should be in Saskatchewan.'])] : []),
       ...(arc ? [P('system', null, c.week, 0, '09:00', `Campaign work for the by-election is planned in My Office (${arc.title}).`)] : []),
       ...(c.week > 25 && res ? [P('system', null, 25, 0, '23:30', c.s.flags?.pa_won ? 'Prince Albert: the PC candidate is elected.' : `Prince Albert: ${res.realOutcome}.`)] : [])];
     out.push({ id: 'by-prince-albert', title: 'Prince Albert by-election (19 November 1979)', starter: CLERK(), week: Math.min(c.week, 25), tags: c.week >= 20 && c.week <= 25 ? ['Breaking'] : [], posts });
@@ -571,7 +590,7 @@ function groupThreads(c) {
   const pcs = r.shuffle(C.mpsOf(c.p.party).filter((id) => c.w.ridingById[c.w.npcs[id]?.ridingId]?.prov === c.prov)).slice(0, 3);
   const reps = r.shuffle(C.reporters()).slice(0, 3);
   return [
-    { id: 'grp-table', title: `The ${regionalName().replace(' PC caucus', '')} Tory table, Parliamentary Restaurant`, starter: who(pcs[0]), week: c.week, tags: ['Private'], posts: pcs.map((id, i) => P('chat', id, c.week, 1, `12:${String(10 + i * 5).padStart(2, '0')}`, [r.pick(['Who has the whip\'s ear this week?', 'Soup is cold again.', 'Did anyone else get the call from the PMO?', 'My riding president wants a minister for the dinner. Fat chance.', 'Is it true about the Créditistes?'])])) },
+    { id: 'grp-table', title: `The ${regionalName().replace(/ \S+ caucus$/, '')} ${C.PARTY_ADJ[c.p.party] || ''} table, Parliamentary Restaurant`, starter: who(pcs[0]), week: c.week, tags: ['Private'], posts: pcs.map((id, i) => P('chat', id, c.week, 1, `12:${String(10 + i * 5).padStart(2, '0')}`, [r.pick(['Who has the whip\'s ear this week?', 'Soup is cold again.', 'Did anyone else get the call from the PMO?', 'My riding president wants a minister for the dinner. Fat chance.', 'Is it true about the Créditistes?'])])) },
     { id: 'grp-gallery-bar', title: 'The Press Gallery bar (members welcome, nothing on the record)', starter: who(reps[0]), week: c.week, tags: ['Private'], posts: reps.map((id, i) => P('chat', id, c.week, 3, `18:${String(10 + i * 9).padStart(2, '0')}`, [C.canned('reporter', { mood: r.pick(['friendly', 'neutral']), r })])) },
     { id: 'grp-flight', title: 'The Friday flight home', starter: who(c.p.id), week: c.week, tags: ['Private'], posts: [P('chat', r.pick(C.mpsOf('LIB')), c.week, 4, '17:40', ['Same row as last week. Do you people never go home?'])] },
   ];
@@ -596,4 +615,24 @@ function venueThreads(c) {
 }
 function gmThreads(c) {
   return [{ id: 'gm-faq', title: 'How to play: questions answered', starter: extra('fic_gm', 'The Game Master', 'Out of character'), week: 1, sticky: true, tags: ['GM'], posts: [P('gm', null, 1, 0, '09:00', ['Ask anything here. In Desk mode (offline) the desk answers from the rulebook; with the AI game master online, questions are answered in the next weekly turn.', 'Quick answers: hours are planned in My Office; writing is judged when you post it and its effects land when the week ends; reading never costs anything; your regard with people shows as words, never numbers; the polls you see are simulated.'], { label: 'Game Master' })] }];
+}
+
+// ------------------------------------------------------------------------------------------------ PMO, cabinet, department
+const PMO_STAFF = () => extra('fic_pmo_principal_secretary', 'Principal Secretary', "Prime Minister's Office", { party: st().government?.party || 'PC' });
+const DEPUTY = (c) => extra('fic_deputy_minister', 'The Deputy Minister', `Deputy minister${c.p.posts?.slice(-1)[0]?.file ? `, ${c.p.posts.slice(-1)[0].file}` : ''}`, {});
+const CLERK_PC = () => extra('fic_clerk_privy_council', 'Clerk of the Privy Council', 'Privy Council Office', {});
+function pmoThreads(c) {
+  return weeksBack(3).map((wk) => { const r = rng('pmo', wk); const iss = C.liveIssues(wk); return { id: `pmo-w${wk}`, title: `Morning issues meeting: ${weekOfLabel(wk)}`, starter: PMO_STAFF(), week: wk, tags: ['Private'], posts: [
+    P('post', PMO_STAFF(), wk, 0, '08:15', [`Three things this week. One: ${iss[0]?.title || 'the economy'}. Two: ${iss[1]?.title || 'the House calendar'}. Three: ${r.pick(['the caucus is restless', 'the polls are soft in Ontario', 'the Quebec ministers want to be heard', 'the press gallery smells a story'])}.`, 'Ministers: lines to the issues desk by noon. Nobody freelances in the scrum.']),
+  ] }; });
+}
+function cabinetThreads(c) {
+  return weeksBack(3).map((wk) => { const iss = C.liveIssues(wk); return { id: `cab-w${wk}`, title: `Cabinet: ${weekOfLabel(wk)}`, starter: CLERK_PC(), week: wk, tags: ['Secret'], posts: [
+    P('post', CLERK_PC(), wk, 3, '09:00', [`Agenda: ${iss.slice(0, 3).map((i) => i.title).join('; ') || 'the fiscal framework'}. Memoranda to cabinet circulate Monday; ministers who want an item added see the Privy Council Office.`, 'Cabinet confidence applies to everything said in this room.']),
+  ] }; });
+}
+function departmentThreads(c) {
+  return weeksBack(3).map((wk) => { const r = rng('dept', wk); const i = r.pick(C.liveIssues(wk)) || null; return { id: `dept-w${wk}`, title: `Briefing note: ${i?.title || 'the estimates'}`, starter: DEPUTY(c), week: wk, tags: ['Private'], posts: [
+    P('post', DEPUTY(c), wk, 1, '07:30', [`Minister, the department's advice on ${i?.title?.toLowerCase() || 'the estimates'}: ${r.pick(['proceed, but slowly; the provinces have not been consulted', 'the cost is higher than the platform assumed', 'it can be done by regulation, without a bill', 'we would recommend a task force first'])}.`, r.pick(['Officials stand ready to draft a memorandum to cabinet.', 'Your exempt staff and the department should not be briefing the press separately.', 'We can have options on your desk by Friday.'])]),
+  ] }; });
 }

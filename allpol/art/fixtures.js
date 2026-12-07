@@ -102,25 +102,25 @@ export const FRONT = {
   columns: [{ voice: C.banfield, outletName: 'Toronto Sun', text: 'A government that taxes gasoline in December has either great courage or no calendar.' }],
   letters: [{ from: 'R. Hughes, Lindsay', text: 'Mr. Clark promised lower taxes. I heat my house with oil. Explain the difference to my furnace.' }],
   inside: [{ label: 'The budget in full', page: 'A6' }, { label: 'Editorial', page: 'A8' }, { label: 'Sports', page: 'C1' }],
-  watermark: 'AllPol: alternate-history fiction',
+  watermark: 'AllPol: a work of fiction',
 };
 export const FRONT_FR = {
   outlet: OUTLETS.boussole, date: '1979-12-12', edition: null, price: '20¢',
   lead: { headline: 'Essence : 18 cents de plus le gallon', deck: 'Le budget Crosbie divise la Chambre; les créditistes tiennent la clé', byline: C.vachon, body: ['Le ministre des Finances, John Crosbie, a annoncé hier soir une hausse de 18 cents le gallon de la taxe d’accise sur l’essence.'], photo: C.roy },
   stories: [{ headline: 'Fabien Roy prendra « tout son temps »', body: ['Le chef créditiste promet de lire le budget page par page.'], byline: null, photo: null, tag: 'world' }],
-  poll: null, cartoon: null, columns: [], letters: [], watermark: 'AllPol: alternate-history fiction',
+  poll: null, cartoon: null, columns: [], letters: [], watermark: 'AllPol: a work of fiction',
 };
 export const FRONT_TABLOID = {
   outlet: OUTLETS.courier, date: '1979-12-12', edition: 'FINAL', price: '20¢',
   lead: { kicker: 'EXCLUSIVE', headline: 'PUMP SHOCK!', deck: '18¢ a gallon — and Joe wants your vote Thursday', byline: C.kostecki, body: ['Motorists lined up at Toronto stations last night to fill up before midnight.'], photo: C.clark },
   stories: [{ headline: 'Leafs blow 3-goal lead', body: ['Again.'], byline: null, photo: null, tag: 'world' }],
-  poll: null, cartoon: null, columns: [], letters: [], watermark: 'AllPol: alternate-history fiction',
+  poll: null, cartoon: null, columns: [], letters: [], watermark: 'AllPol: a work of fiction',
 };
 export const FRONT_WEEKLY = {
   outlet: OUTLETS.weekly, date: '1979-12-12', price: '15¢',
   lead: { headline: 'Morrow: "I will read every page"', body: ['Our MP spent Wednesday on the telephone with oil dealers from Lakefield to Norwood.'], byline: null, photo: C.player },
   stories: [{ headline: 'St. Paul’s Anglican turkey supper Saturday', body: ['Tickets $3.50 at the door; the Legion’s euchre night moves to Tuesday.'], byline: null, photo: null, tag: 'riding' }],
-  poll: null, cartoon: null, columns: [], letters: [], watermark: 'AllPol: alternate-history fiction',
+  poll: null, cartoon: null, columns: [], letters: [], watermark: 'AllPol: a work of fiction',
 };
 
 export const ARTICLE = {

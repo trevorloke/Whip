@@ -9,6 +9,7 @@ import { roleOf } from './who.js';
 import { hashSeed } from './rng.js';
 import { truncWords, wordCount } from './util.js';
 import { POSTS } from './rules/thresholds.js';
+import { POSITIONS } from './creation.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -66,7 +67,7 @@ export function speakerContext(state, world) {
   const r = world.ridingById[p.ridingId];
   const party = ['PC', 'LIB', 'NDP', 'SC'].includes(p.party) ? p.party : undefined;
   const post = p.posts?.slice(-1)[0];
-  const role = post ? (POSTS[post.post]?.label || post.post) : (p.ridingId ? 'backbencher' : 'candidate');
+  const role = post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
   const ctx = { speaker: p.name, party, riding: r?.name, province: r?.prov, date: state.date, role };
   return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));
 }

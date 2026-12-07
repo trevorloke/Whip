@@ -122,7 +122,7 @@ async function play(width) {
     await page.click('a[href="#zero"]');
     await page.waitForSelector('.ui-satire-sample');
     await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
-    await go('#new/full/9', '.ui-poster');
+    await go('#new/full/5', '.ui-poster');
     await page.click('[data-action="take-oath"]');
     await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
     await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });

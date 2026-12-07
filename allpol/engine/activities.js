@@ -41,13 +41,16 @@ export function fixedBlocks(state, world) {
   const acc = new Set(state.player.acceptBlocks || []);
   const dec = new Set(state.player.skipBlocks || []);
   const mark = (b) => ({ ...b, accepted: acc.has(b.id) || (b.id === 'travel' && acc.has('house_duty')), declined: dec.has(b.id) });
+  // owner feedback 7 Dec: only an MP has House duty; caucus is for MPs and Senators; the rest get no invitations
+  const pos = state.player.position || 'mp';
+  if (pos !== 'mp' && pos !== 'senator') return [];
   if (sitting) {
     const out = [
       { id: 'caucus', label: FIXED_SITTING.caucus.label, hours: FIXED_SITTING.caucus.hours, skippable: true },
       { id: 'regional_caucus', label: FIXED_SITTING.regional_caucus.label, hours: FIXED_SITTING.regional_caucus.hours, skippable: true },
-      { id: 'house_duty', label: FIXED_SITTING.house_duty.label, hours: houseDutyHours(state), skippable: true },
+      ...(pos === 'mp' ? [{ id: 'house_duty', label: FIXED_SITTING.house_duty.label, hours: houseDutyHours(state), skippable: true }] : []),
     ];
-    if (r?.travelBand) out.push({ id: 'travel', label: `Travel home (${r.travelBand} h)`, hours: r.travelBand, skippable: true });
+    if (pos === 'mp' && r?.travelBand) out.push({ id: 'travel', label: `Travel home (${r.travelBand} h)`, hours: r.travelBand, skippable: true });
     return out.map(mark);
   }
   return [{ id: 'caucus_phone', label: FIXED_RECESS.caucus_phone.label, hours: FIXED_RECESS.caucus_phone.hours, skippable: true }].map(mark);

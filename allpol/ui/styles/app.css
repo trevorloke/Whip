@@ -980,3 +980,26 @@ html.is-reduced .ui-wire-window { overflow-x: auto; }
   .ui-datecard-s { font-size: 12px; }
 }
 @media (min-width: 640px) { .ui-tab-s { display: none; } .ui-tab-l { display: inline; } }
+
+/* ------------------------------------------------------------ readability (owner feedback 7 Dec)
+   No dark text on dark fields, no light text on light fields, in either look: every dark panel redefines the text
+   tokens light for everything inside it, and in the night look every light panel redefines them dark. Text wraps
+   rather than being cut off. */
+.ui-hero, .ui-author, .ui-author--gm, .ui-briefing-text, .ui-cat-head, .ui-rack, .ui-chamber-svg, .ui-extra--tv, .ui-wire, .ui-div-head,
+.ui-cat--1 .ui-cat-head, .ui-cat--2 .ui-cat-head, .ui-cat--4 .ui-cat-head {
+  --u-text: #fff6e6; --u-dim: #eadfc8; --u-link: #fff6e6; --u-red-text: #ffb3aa; --u-green-text: #b6efc5; color: #fff6e6;
+}
+.ui-cat--3 .ui-cat-head { --u-text: #2a1c18; --u-dim: #3d2e26; --u-link: #2a1c18; color: #2a1c18; }
+.ui-hero a, .ui-author a, .ui-briefing-text a, .ui-rack a, .ui-cat-head a { color: inherit; }
+:root[data-look="night"] :is(.ui-opt.is-on, .ui-rlist li.is-on, .ui-bigcall, .ui-trow.is-sticky, .ui-comp-text, .ui-vbtn--yea:hover, .ui-vbtn--nay:hover,
+  .ui-suggest, .ui-card, .ui-card--storylet, .ui-commons, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-datecard, .ui-gm-pill, .ui-party.is-on, .ui-btn--gold,
+  .ui-chip, .ui-bp-chip, .ui-office-head, .ui-burst-word, .ui-hourbank-key .ui-hb-free, label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked)) {
+  --u-text: #2a1c18; --u-dim: #4d3d33; --u-link: #1f4aa0; --u-red-text: #b0201f; --u-green-text: #23683a; color: #2a1c18;
+}
+:root[data-look="night"] :is(.ui-gm-status, .ui-bp b, .ui-trow.is-unread .ui-trow-title, .ui-comp-cost, .ui-hours-big b, .ui-progress ol, .ui-burst--blue .ui-burst-word b) { color: var(--u-sky); }
+:root[data-look="night"] :is(a:hover, .ui-board-name:hover, .ui-trow-title:hover, .ui-notes a:hover, .ui-office-tray b, .ui-votenight.is-confidence h1) { color: #ff9a8f; }
+:root[data-look="night"] .ui-datecard-k { color: #b0201f; }
+/* minimal: wrap, never cut */
+.ui-tab span, .ui-latest-title, .ap-latest-title, .ap-pm-main span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ui-gm-pill { max-width: none; }
+.ui-panel, .ui-post, .ui-trow, .ui-board, .ui-opt, .ui-rlist li, .ui-author-text, .ui-briefing-text, .ui-office-head { overflow-wrap: anywhere; min-width: 0; }

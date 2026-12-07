@@ -40,6 +40,25 @@ export function ministerFor(keyword) {
 export const reporters = () => Object.values(W()?.npcs || {}).filter((n) => n.kind === 'reporter' || n.kind === 'media').map((n) => n.id);
 export const leaders = () => W()?.partyLeaders || {};
 export const officers = () => W()?.houseOfficers || {};
+/** The whip of a party in the House (owner feedback 7 Dec: whip and party contacts follow the player's own party). */
+export function whipOf(party, gov = 'PC') {
+  const O = officers(), L = leaders();
+  if (party === gov) return O.chiefGovernmentWhip || L[party] || null;
+  if (party === 'LIB') return O.chiefOppositionWhip || L.LIB || null;
+  if (party === 'NDP') return O.ndpWhip || O.ndpHouseLeader || L.NDP || null;
+  return L[party] || null;
+}
+/** The House leader of a party. */
+export function houseLeaderOf(party, gov = 'PC') {
+  const O = officers(), L = leaders();
+  if (party === gov) return O.governmentHouseLeader || L[party] || null;
+  if (party === 'LIB') return O.oppositionHouseLeader || L.LIB || null;
+  if (party === 'NDP') return O.ndpHouseLeader || L.NDP || null;
+  return L[party] || null;
+}
+export const PARTY_HQ = { PC: ['PC Canada Fund', 'Party headquarters, Ottawa'], LIB: ['Liberal Party of Canada', 'Party headquarters, Ottawa'], NDP: ['New Democratic Party', 'Federal office, Ottawa'], SC: ['Ralliement créditiste', 'Party office'] };
+export const PARTY_NAME = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
+export const PARTY_ADJ = { PC: 'Tory', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' };
 const ISSUE_MINISTER = { embassy: 'External Affairs', boat_people: 'Employment and Immigration|Immigration', petro_can: 'Energy', mortgage_deductibility: 'Finance', oil_pricing: 'Energy', gas_tax: 'Finance', referendum: 'Federal-Provincial|Justice', inflation_rates: 'Finance', freedom_of_information: 'Secretary of State|Justice', unemployment: 'Employment', fisheries: 'Fisheries', west_alienation: 'Energy' };
 export const ministerOnIssue = (issue) => ministerFor(ISSUE_MINISTER[issue?.id] || 'Finance') || leaders().PC;
 

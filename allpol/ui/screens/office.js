@@ -67,10 +67,13 @@ const WRITE_COL = { press_release: 'orange', so43: 'gold', qp_question: 'lib', m
 function writeLinks(d) {
   const s = st();
   const items = [['press_release', 'A press release', 'typewriter']];
-  if (d.sitting) items.push(['so43', 'An S.O. 43 statement', 'speech']);
-  if (s.house.qpRoster[s.week]) items.push(['qp_question', 'Your question in QP', 'microphone']);
-  if (s.house.maidenSpeechOffered && !s.player.maiden.speech) items.push(['maiden_speech', 'Your maiden speech', 'mace']);
-  items.push(['caucus_speech', 'A word in caucus', 'people'], ['caucus_submission', 'A caucus committee submission', 'scroll'], ['pitch_letter', 'A pitch letter to a minister', 'envelope']);
+  const pos = s.player.position || 'mp', mp = pos === 'mp';
+  if (mp && d.sitting) items.push(['so43', 'An S.O. 43 statement', 'speech']);
+  if (mp && s.house.qpRoster[s.week]) items.push(['qp_question', 'Your question in QP', 'microphone']);
+  if (mp && s.house.maidenSpeechOffered && !s.player.maiden.speech) items.push(['maiden_speech', 'Your maiden speech', 'mace']);
+  if (mp || pos === 'senator') items.push(['caucus_speech', 'A word in caucus', 'people']);
+  if ((mp || pos === 'senator') && s.player.party === s.government?.party) items.push(['caucus_submission', 'A caucus committee submission', 'scroll']);
+  if (pos !== 'media') items.push(['pitch_letter', 'A pitch letter to a minister', 'envelope']);
   return items.map(([k, l, ic]) => `<a class="ui-write ui-write--${WRITE_COL[k] || 'gold'}" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('');
 }
 const PRESET_IC = { ottawa: ['mace', 'An Ottawa week'], riding: ['lamp', 'A riding week'], campaign: ['ballot_box', 'Campaign mode'] };
@@ -137,7 +140,7 @@ function endWeekPage() {
   if (s.phase === 'wrap') { setTimeout(() => { location.hash = `#wrap/${s.week}`; }, 0); return ''; }
   const d = g().view('desk');
   const left = hoursLeft(d);
-  const pending = s.house.pendingVotes.filter((v) => !v.playerVote && v.week <= s.week);
+  const pending = s.player.position && s.player.position !== 'mp' ? [] : s.house.pendingVotes.filter((v) => !v.playerVote && v.week <= s.week);
   const slips = (s.inbox.slips || []).filter((x) => !x.answered && x.lapseWeek === s.week);
   return `<section class="ui-endweek"><header class="ui-pagehead"><h1>End the week</h1><p>${esc(weekOfLabel(s.week))}</p></header>
   <ul class="ui-checklist">

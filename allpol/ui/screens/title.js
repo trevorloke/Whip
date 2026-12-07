@@ -23,10 +23,10 @@ export function render() {
       </div>
       <fieldset class="ui-gm-choose"><legend>Game master</legend>
         <p class="ui-gm-status">${prefs.gm === 'desk' ? 'Desk mode is on.' : !S.server?.checked ? 'Checking whether the game master is in…' : S.server.ok ? 'The AI game master is in.' : 'The AI game master is not available right now. You can still play at your desk.'}</p>
-        <label><input type="radio" name="gm" value="auto" ${prefs.gm !== 'desk' ? 'checked' : ''} data-action="gm-pref"> <b>AI game master (online)</b><span>Your writing is judged and the world turned by the AI game master. Falls back to the desk when the server is unreachable.</span></label>
-        <label><input type="radio" name="gm" value="desk" ${prefs.gm === 'desk' ? 'checked' : ''} data-action="gm-pref"> <b>Desk mode (offline)</b><span>No server: your aide reads your work at half strength and the world turns on its own rules.</span></label>
+        <label><input type="radio" name="gm" value="auto" ${prefs.gm !== 'desk' ? 'checked' : ''} data-action="gm-pref"> <b>AI game master</b><span>Your writing is judged and the world turned by the AI game master. Falls back to the desk when the server is unreachable.</span></label>
+        <label><input type="radio" name="gm" value="desk" ${prefs.gm === 'desk' ? 'checked' : ''} data-action="gm-pref"> <b>Desk mode</b><span>No server: your aide reads your work at half strength and the world turns on its own rules.</span></label>
       </fieldset>
-      <details class="ui-disclaimer" open><summary>Before you start</summary><p>${esc(T.disclaimer || 'AllPol is alternate-history fiction.')}</p><p>${esc(T.privacy || '')}</p></details>
+      <details class="ui-disclaimer" open><summary>Before you start</summary><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><p>${esc(T.privacy || '')}</p></details>
       <p class="ui-title-foot"><a href="#settings">Settings, credits and privacy</a> · <a href="../">The Whip</a></p>
     </div>
   </section>`;

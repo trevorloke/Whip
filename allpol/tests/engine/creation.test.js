@@ -14,7 +14,7 @@ test('every enabled archetype is within its BP budget and finalizes', async () =
     assert.equal(s.ridings[a.choices.ridingId].mp, s.player.id);
   }
 });
-test('creation caps: > 4 positive traits, too much baggage and locked ridings are refused', async () => {
+test('creation caps: > 4 positive traits, locked ridings are refused', async () => {
   const w = await getWorld();
   const base = applyArchetype(w, 'pc_peterborough_teacher');
   const cat = bpPreview(w, base);
@@ -42,24 +42,23 @@ test('owner rules 34-36: a blank builder is refused; a non-MP keeps the real mem
   }
 });
 
-test('rule 32: play a real person (PM Clark) through the December vote; any party; no baggage', async () => {
-  const { realPeopleForPicker, applyRealPerson } = await import('../../engine/creation.js');
-  const { newGame } = await import('../../engine/api.js');
-  const { memoryStore } = await import('../../engine/save.js');
+test('owner feedback 7 Dec: no real-person play, no baggage; candidates challenge any riding or contest a nomination', async () => {
+  const cr = await import('../../engine/creation.js');
+  assert.equal(cr.applyRealPerson, undefined);
+  assert.equal(cr.realPeopleForPicker, undefined);
   const w = await getWorld();
-  const all = realPeopleForPicker(w);
-  assert.ok(new Set(all.map((p) => p.party)).size >= 3, 'any party');
-  assert.ok(realPeopleForPicker(w, 'clark').some((p) => p.id === 'npc_joe_clark'));
-  const ch = applyRealPerson(w, 'npc_joe_clark', { attrs: {}, background: ['lawyer'], traits: [], skills: [], ambitions: ['pm'] });
-  assert.ok(bpPreview(w, { ...ch, baggage: ['affair'] }).errors.length > 0, 'no invented misconduct');
+  const base = applyArchetype(w, 'pc_peterborough_teacher');
+  const s0 = finalize(w, { ...base, baggage: ['affair'] }, 2);
+  assert.deepEqual(s0.player.liabilities, [], 'no up-front baggage');
+  const libSeat = w.ridings.find((r) => r.winner1979 === 'LIB');
+  assert.ok(bpPreview(w, { ...base, ridingId: libSeat.id }).errors.length > 0, 'an MP cannot take another party\'s seat');
+  const ch = { ...base, position: 'candidate', ridingId: libSeat.id };
   assert.deepEqual(bpPreview(w, ch).errors, []);
-  const g = await newGame(w, ch, { seed: 3, gmMode: 'mock', store: memoryStore() });
-  g.noAutosave = true;
-  const s = g.state;
-  assert.equal(s.player.name, 'Joe Clark');
-  assert.equal(s.player.alternateHistory, true);
-  assert.match(s.player.office || '', /Prime Minister/);
-  assert.equal(s.government.pm, s.player.id);
-  assert.equal(s.npcs.npc_joe_clark?.status, 'absent_from_world');
-  while (g.week < 30 && !g.state.ending) { await g.holdWeek(); if (g.state.ending) break; g.nextWeek(); }
+  const s = finalize(w, ch, 3);
+  assert.equal(s.player.contest.kind, 'general');
+  assert.equal(s.ridings[libSeat.id].mp, libSeat.mpNpcId, 'the incumbent keeps the seat until beaten');
+  const pcSeat = Object.values(ridingsForPicker(w, 'PC')).flat().find((r) => r.locked) || Object.values(ridingsForPicker(w, 'PC')).flat()[0];
+  const s2 = finalize(w, { ...base, position: 'candidate', ridingId: pcSeat.id }, 4);
+  assert.equal(s2.player.contest.kind, 'nomination');
+  assert.ok(Object.values(ridingsForPicker(w, 'PC', true)).flat().length > Object.values(ridingsForPicker(w, 'PC')).flat().length);
 });

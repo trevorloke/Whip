@@ -32,10 +32,11 @@ function around() {
   const s = st();
   const r = rng('around', s.week);
   const O = C.officers();
-  const ids = [...new Set([O.chiefGovernmentWhip, ...r.shuffle(C.mpsOf(s.player.party)).slice(0, 3), r.pick(C.mpsOf('LIB')), r.pick(C.reporters())])].filter(Boolean);
+  const mine = s.player.position === 'media' ? null : C.whipOf(s.player.party, s.government?.party || 'PC');
+  const ids = [...new Set([mine, ...r.shuffle(C.mpsOf(s.player.party)).slice(0, 3), r.pick(C.mpsOf('LIB')), r.pick(C.reporters())])].filter(Boolean);
   const people = ids.map((id) => who(id)).filter(Boolean);
   const total = new Set([...C.mpsOf(s.player.party), ...C.mpsOf('LIB'), ...C.mpsOf('NDP'), ...C.reporters()]).size;
-  return K.whoCard(people, "Who's around", { n: Math.max(0, total - people.length - 1), href: '#rolodex' });
+  return K.whoCard(people, 'People to know', { n: Math.max(0, total - people.length - 1), href: '#rolodex' });
 }
 function activity() {
   const s = st();

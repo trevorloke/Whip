@@ -2,7 +2,7 @@
 // player action from §6.2, and views come from views.js. The engine reads no clock: autosave timestamps come from an
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
 import { loadWorld } from './data.js';
-import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, realPeopleForPicker, applyRealPerson } from './creation.js';
+import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN } from './creation.js';
 import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument } from './turn.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
@@ -23,7 +23,7 @@ import { LIMITS } from './gm-schemas.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
 
-export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, realPeopleForPicker, applyRealPerson };
+export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
 
 /**
@@ -229,6 +229,7 @@ export class Game {
   respondStorylet(id, choiceId) { const r = storylet(this.state, this.world, id, choiceId); this.changed(); return r; }
   setVote(voteId, choice) {
     if (!VOTES.has(choice)) return { ok: false, error: 'Unknown vote.' };
+    if (this.state.player.position && this.state.player.position !== 'mp') return { ok: false, error: 'Only Members of Parliament vote in the House.' };
     const v = this.state.house.pendingVotes.find((x) => x.id === voteId);
     if (!v) return { ok: false, error: 'No such vote pending.' };
     v.playerVote = choice;
