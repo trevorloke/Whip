@@ -11,6 +11,9 @@ import { OFFICES, PLACES, PREMIERS, PROV_PARTIES, BANNERS, PROV_ORDER, KNOWN_FOR
 import { blankLife, lifeToChoices, attrsFromLife, lifeErrors, tuneMove, cleanTune, POSITION_CARDS, TRADES, TEMPERS, FLAWS, COLOURS, JOB, wantCards, tradeCards } from '../../engine/life.js';
 import { newEntry, checkRecord, applyFix, stature, styleAs, titleOf, neighbours, recordEffects, bannersFor, governmentIn, recordLines, bannerMismatch, presentOffice } from '../../engine/record.js';
 import { compose, syncBio, editBio, bioText, bioPending, resolvePending } from '../../engine/biography.js';
+import { newGame, loadGame } from '../../engine/api.js';
+import { memoryStore } from '../../engine/save.js';
+import { game } from './_helpers.js';
 
 const riding = (w, re) => w.ridings.find((r) => re.test(r.name));
 function base(w, over = {}) {
@@ -323,4 +326,89 @@ test('choices made the old way still start, and get a biography written from wha
   assert.equal(p.styledAs, ''); assert.deepEqual(p.record, []);
   const typed = finalize(w, JSON.parse(JSON.stringify({ ...a, baggage: [], bio: 'I wrote this myself.' })), 3).player;
   assert.ok(typed.bio.startsWith('I wrote this myself.'), 'a typed biography is kept, first');
+});
+
+test('after the start: the Career page reads the life; the biography is edited there; the story can be added to', async () => {
+  const w = await getWorld();
+  const c = { name: 'Agnes Kowalchuk', position: 'organiser', party: 'NDP', ridingId: null, ridingDeferred: true, life: { ...blankLife(21), styled: 'mrs', born: 1930, homeProv: 'SK', hometown: 'Moose Jaw' }, record: [] };
+  const g = await newGame(w, c, { seed: 4, gmMode: 'mock', store: memoryStore(), settings: { turnWeeks: 1 }, mockOptions: { desk: true } });
+  g.noAutosave = true;
+  let v = g.backstory();
+  assert.deepEqual(v.open, ['before', 'like', 'want'], 'the quick start left three questions open');
+  assert.ok(v.timeline.length >= 3 && v.explain.some((x) => x.title === 'A fresh face'));
+  // a question left open is answered later, once, at full effect
+  const total = () => ATTRS.reduce((n, a) => n + g.state.player.attrs[a], 0);
+  const t0 = total();
+  assert.equal(g.answerLater({ trade: 'farmer' }).ok, true);
+  assert.equal(total(), t0, 'the same number of steps, placed where the answer puts them');
+  assert.deepEqual(g.state.player.background, ['farmer']); assert.ok(g.state.player.fileMastery.agriculture >= 40); assert.ok(g.state.player.groups.farm >= 2);
+  assert.match(g.state.player.bio, /farm/);
+  assert.equal(g.answerLater({ trade: 'lawyer' }).ok, false, 'once');
+  assert.equal(g.answerLater({ temper: ['hall', 'names'], flaw: 'stubborn' }).ok, true);
+  assert.deepEqual(g.state.player.traits, ['silver_tongue', 'networker', 'stubborn']);
+  assert.deepEqual(g.backstory().open, ['want']);
+  // the biography is the player's: edited on the Career page, kept through later additions
+  const mine = 'She has never once been on time for a meeting she did not call herself.';
+  g.setBiography(`${g.state.player.bio}\n\n${mine}`);
+  assert.ok(g.state.player.bio.endsWith(mine));
+  // an office held and only now told: possible, closed before 1979, at half weight, with its people and its news
+  const prov0 = g.state.player.provincialStanding.SK ?? 20;
+  const e = Object.assign(newEntry(w, { ...c, record: [] }, 'member'), { from: 1971, to: 1978, banner: 'NDP', known: ['the hospital grant'] });
+  assert.equal(g.addToRecord({ ...e, to: null }).ok, false, 'not something still going on');
+  assert.match(g.addToRecord({ ...e, from: 1948 }).error, /at 18/);
+  const r = g.addToRecord(e);
+  assert.equal(r.ok, true); assert.equal(r.style, 'the former MLA for Moose Jaw');
+  const p = g.state.player;
+  assert.equal(p.provincialStanding.SK, prov0 + 6, 'half of what it would have been worth at the start');
+  assert.ok(p.recordPeople.some((x) => x.role === 'old_opponent') && p.recordPeople.some((x) => x.real && w.npcs[x.id].name === 'Allan Blakeney'));
+  assert.ok(g.state.recordNews.some((x) => /it turns out, was MLA for Moose Jaw/.test(x.text)));
+  assert.match(p.bio, /MLA for Moose Jaw/); assert.ok(p.bio.endsWith(mine), 'the player\'s own paragraph is untouched');
+  assert.match(p.bioSig, /former MLA for Moose Jaw \(1971–78\)/);
+  assert.match(g.addToRecord(Object.assign(newEntry(w, { ...c, record: [] }, 'trustee'), { from: 1960, to: 1964 })).error, /One new chapter at a time/);
+  // a date put right; an impossible correction refused with a way out
+  assert.equal(g.amendRecord(e.id, { from: 1975 }).ok, true); assert.equal(p.record[0].from, 1975); assert.match(p.bio, /1975/);
+  const bad = g.amendRecord(e.id, { from: 1940 }); assert.equal(bad.ok, false); assert.ok(bad.fixes.length >= 1);
+  assert.deepEqual(g.invariants(), []);
+  // saved and loaded, the life is all there
+  const store = memoryStore(); g.store = store; await g.save('s1');
+  const g2 = await loadGame(w, 's1', { store, gmMode: 'mock' });
+  assert.equal(g2.state.player.bio, p.bio); assert.equal(g2.backstory().record.length, 1); assert.equal(g2.state.player.styledAs, 'the former MLA for Moose Jaw');
+});
+
+test('an old save loads: its character gets a biography from what it holds, keeps a typed one, and can add a record', async () => {
+  const w = await getWorld();
+  const g = await game({ seed: 12 });
+  const p = g.state.player;
+  // as an old save would be: no life, no record, no composed biography; a typed one
+  for (const k of ['life', 'record', 'recordPeople', 'bioMeta', 'bioKit', 'bioSig', 'paper', 'styledAs', 'expect', 'cityStanding', 'present', 'stature']) delete p[k];
+  p.bio = 'Widow of a hardware man; history teacher; loves the Lift Lock.';
+  const attrs = JSON.stringify(p.attrs);
+  const store = memoryStore(); g.store = store; await g.save('old');
+  const g2 = await loadGame(w, 'old', { store, gmMode: 'mock' });
+  const q = g2.state.player;
+  assert.equal(JSON.stringify(q.attrs), attrs, 'the sheet is untouched');
+  assert.ok(q.bio.startsWith('Widow of a hardware man'), 'the typed biography is kept, first');
+  assert.match(q.bio, /Peg Hollis/); assert.match(q.bio, /Peterborough/); assert.ok(q.bio.split('\n\n').length >= 4);
+  assert.ok(q.bioKit && q.bioSig); assert.deepEqual(q.record, []);
+  const v = g2.backstory();
+  assert.ok(v.timeline.some((t) => /Born/.test(t.label))); assert.deepEqual(v.open, [], 'an old sheet has nothing left open'); assert.equal(v.canAdd, true);
+  const r = g2.addToRecord(Object.assign(newEntry(w, { party: 'PC', ridingId: q.ridingId, born: q.born, life: { born: q.born }, record: [] }, 'trustee'), { from: 1968, to: 1972 }));
+  assert.equal(r.ok, true); assert.match(g2.state.player.bio, /school trustee in Peterborough/);
+  assert.deepEqual(g2.invariants(), []);
+});
+
+test('a successor is built by the same builder, in the same world', async () => {
+  const w = await getWorld();
+  const g = await game({ seed: 3 });
+  const canon0 = g.state.canon.length;
+  const c = { name: 'Lucien Beaudry', position: 'organiser', party: 'LIB', ridingId: null, ridingDeferred: true, life: { ...blankLife(8), styled: 'mr', born: 1921, homeProv: 'QC', hometown: 'Trois-Rivières', trade: 'notaire', temper: ['room', 'loyal'], want: 'kingmaker', native: 'fr', second: 2 }, record: [] };
+  c.record.push(Object.assign(newEntry(w, c, 'minister'), { from: 1968, to: 1970, banner: 'UN', ended: 'defeated', portfolio: 'Municipal Affairs' }));
+  await g.succeed(c, { mode: 'retire' });
+  const p = g.state.player;
+  assert.equal(p.name, 'Lucien Beaudry'); assert.equal(p.styledAs, 'the former Quebec cabinet minister'); assert.equal(p.bannerMismatch.banner, 'UN');
+  assert.match(p.bio, /Jean-Jacques Bertrand/); assert.match(p.bio, /notar/);
+  for (const x of p.recordPeople.filter((y) => !y.real)) { assert.ok(g.state.generated[x.id], 'the implied people live in the continuing world'); assert.equal(g.state.npcs[x.id].rel.memory.length, 1); }
+  assert.ok(p.recordPeople.some((x) => x.role === 'cabinet_colleague'));
+  assert.ok(g.state.canon.length > canon0 && g.state.canon.some((x) => /Lucien Beaudry was Quebec minister of Municipal Affairs/.test(x.fact)));
+  assert.deepEqual(g.invariants(), []);
 });

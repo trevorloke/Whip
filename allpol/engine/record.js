@@ -17,7 +17,9 @@ const yearsOf = (e) => Math.max(0, (e.to ?? GAME_YEAR) - e.from);
 const span = (e) => (e.to == null ? `since ${e.from}` : e.to === e.from ? `in ${e.from}` : `${e.from}–${String(e.to).slice(2)}`);
 export const spanLong = (e) => (e.to == null ? `since ${e.from}` : e.to === e.from ? `in ${e.from}` : `from ${e.from} to ${e.to}`);
 export const officeDef = (kind) => OFFICES[kind] || null;
-const bornOf = (c) => +c.life?.born || (c.age ? GAME_YEAR - c.age : null) || +c.born || GAME_YEAR - 40;
+/** The year of birth a position suggests until the player says otherwise (shown, and editable, in the builder). */
+export const BORN_DEFAULT = Object.freeze({ mp: 1937, candidate: 1941, senator: 1921, staffer: 1946, organiser: 1939, media: 1943, mla: 1935, mayor: 1930, lobbyist: 1932, union: 1930, business: 1928 });
+const bornOf = (c) => +c.life?.born || (c.age ? GAME_YEAR - c.age : null) || +c.born || BORN_DEFAULT[c.position] || GAME_YEAR - 40;
 const fedLabel = (p) => PARTY_INFO[p]?.label || p;
 /** The banner as words ("Progressive Conservative", "non-partisan"). */
 export const bannerLabel = (b) => BANNERS[b]?.short || (PARTY_INFO[b]?.short) || '';
@@ -224,7 +226,7 @@ export function checkRecord(world, c) {
     if (ageAt < d.minAge) {
       const fx = [fix(`Begin in ${born + d.minAge}`, { from: born + d.minAge, ...(e.to != null && e.to < born + d.minAge + 1 ? { to: Math.min(GAME_YEAR, born + d.minAge + d.term) } : {}) }, e.id)];
       if (e.from - d.minAge >= 1911) fx.push(fix(`Be born in ${e.from - d.minAge} (${GAME_YEAR - (e.from - d.minAge)} now)`, { born: e.from - d.minAge }));
-      add(`That makes you ${what.replace(/^./, (m) => m.toLowerCase())} at ${Math.max(0, ageAt)}.`, fx.filter((f) => !('from' in f.set) || f.set.from <= GAME_YEAR));
+      add(`That makes you ${titleOf(e)} at ${Math.max(0, ageAt)}.`, fx.filter((f) => !('from' in f.set) || f.set.from <= GAME_YEAR));
     }
     if (e.to == null && !e.current && !(d.current || []).includes(c.position)) add(`${what}: you cannot still hold it and do what you do now.`, [fix(`End it in ${GAME_YEAR}`, { to: GAME_YEAR, ended: 'retired' }, e.id), fix('End it last year', { to: GAME_YEAR - 1, ended: 'retired' }, e.id)]);
     if (e.kind === 'premier' && e.to == null) add('The Premier\'s chair is taken this year. Yours ended before now.', [fix('End it in 1978', { to: 1978, ended: 'retired' }, e.id)]);

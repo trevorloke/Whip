@@ -6,7 +6,7 @@ import { OFFICES, BANNERS, PROV_REGION, PROV_NAME, PROV_ADJ, placeOf } from './r
 import { BACKGROUNDS } from './rules/creation.js';
 import { METER_RANGES } from './rules/thresholds.js';
 import { recordEffects, neighbours, titleOf, styleAs, officeWeight, stature, expectationLevel, EXPECTATION, presentOffice, recordLines, checkRecord, normalizeEntry, fedFamily, spanLong, GAME_YEAR, MAX_ENTRIES } from './record.js';
-import { lifeEffects, lifeToChoices, attrsFromLife, TRADES, TEMPERS, FLAWS } from './life.js';
+import { lifeEffects, lifeToChoices, attrsFromLife, TRADES, TEMPERS, FLAWS, tradeLabel } from './life.js';
 import { compose, syncBio, bioText, editBio, resolvePending, rewriteBio, bioPending } from './biography.js';
 import { generateNpc, addMemory, addFavour, dyn } from './npc.js';
 import { clamp } from './util.js';
@@ -159,7 +159,7 @@ export function backstoryView(state, world) {
     timeline: composed.timeline, born, styledAs: p.styledAs || '', expect: p.expect || { level: 0, label: EXPECTATION[0].label }, explain: fx.explain,
     record: (p.record || []).map((e) => ({ ...e, title: e.title, text: cap(titleOf(e)), span: spanLong(e), late: !!e.addedWeek })), recordLines: recordLines(p.record),
     people: (p.recordPeople || []).map((x) => ({ id: x.id, role: x.role, line: x.line, real: !!x.real })), present: p.present || null,
-    open: openQuestions(p), canAdd: (p.record || []).length < MAX_ENTRIES && (p.recordAddedWeek == null || state.week - p.recordAddedWeek >= 4 || state.week <= 1),
+    open: openQuestions(p), canAdd: (p.record || []).length < MAX_ENTRIES && (p.recordAddedWeek == null || state.week - p.recordAddedWeek >= 4),
   };
 }
 /** Questions the quick path left open (they can be answered later, once, at full effect). */
@@ -229,7 +229,7 @@ export function addToRecord(state, world, entry) {
   const p = state.player;
   p.record ||= [];
   if (p.record.length >= MAX_ENTRIES) return { ok: false, error: `A life has room for ${MAX_ENTRIES} offices here.` };
-  if (p.recordAddedWeek != null && state.week > 1 && state.week - p.recordAddedWeek < 4) return { ok: false, error: 'One new chapter at a time: give the last one a few weeks to be talked about.' };
+  if (p.recordAddedWeek != null && state.week - p.recordAddedWeek < 4) return { ok: false, error: 'One new chapter at a time: give the last one a few weeks to be talked about.' };
   if (!OFFICES[entry?.kind]) return { ok: false, error: 'Choose an office.' };
   const c0 = playerAsChoices(p);
   const e = normalizeEntry(c0, { ...JSON.parse(JSON.stringify(entry)), id: entry.id || `o${state.week}_${p.record.length}`, current: false, addedWeek: state.week });
@@ -292,5 +292,39 @@ function contradicts(state, world, e) {
   const told = (state.canon || []).some((c) => !c.record && typeof c.fact === 'string' && c.fact.includes(p.name) && /never held|first time in public office|no record/.test(c.fact));
   if (told) return 'The game has already said, in so many words, that you had never held office. That stands.';
   return null;
+}
+/**
+ * A save from before the builder: give its character a biography written from what the save already holds (a
+ * typed one is kept, first, as the player's own), and the empty shelves a record and its people live on. The
+ * sheet is not touched. Safe to call on every load.
+ */
+export function adoptOldSave(state, world) {
+  const p = state?.player;
+  if (!p || p.bioMeta) return false;
+  p.record ||= []; p.recordPeople ||= []; p.cityStanding ||= {}; p.provincialStanding ||= {};
+  if (p.styledAs == null) p.styledAs = '';
+  if (!p.expect) p.expect = { level: 0, label: EXPECTATION[0].label };
+  const typed = typeof p.bio === 'string' ? p.bio : '';
+  writeBio(state, world, { meta: null, typed });
+  return true;
+}
+/** The player's lines for a forum signature: the office the press names them by, and what they did before. */
+export function sigLines(state, world) {
+  const p = state.player;
+  if (!p?.life || p.life.fromSheet) return null;
+  const out = [];
+  const top = (p.record || []).filter((e) => OFFICES[e.kind]).sort((a, b) => officeWeight(b) - officeWeight(a))[0];
+  if (p.styledAs && top) out.push(`${cap(p.styledAs.replace(/^the /, ''))}${top.to != null ? ` (${top.from}–${String(top.to).slice(2)})` : ` since ${top.from}`}`);
+  const r = p.ridingDeferred ? null : world?.ridingById?.[p.ridingId];
+  const trades = [p.life.trade, p.life.trade2].filter((t) => TRADES[t]).map((t) => tradeLabel(t, p.life.homeProv || r?.prov, p.gender).replace(/ or .*/, ''));
+  if (trades.length) out.push(`${trades.join(' and ')}${p.hometown ? `, ${p.hometown}` : ''}`);
+  else if (p.hometown && !out.length) out.push(`Of ${p.hometown}`);
+  return out;
+}
+/** A short line of biography for under the player's posts (the press kit, cut to a signature's length). */
+export function sigBio(state) {
+  const kit = String(state.player?.bioKit || '');
+  const rest = kit.split(/(?<=[.!?])\s+/).slice(1, 3).join(' ');
+  return rest.length > 220 ? `${rest.slice(0, 217).replace(/\s+\S*$/, '')}…` : rest;
 }
 export { recordEffects, PROV_ADJ };

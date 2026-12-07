@@ -9,6 +9,14 @@ import { initRiding } from './riding.js';
 import { beginWeek } from './turn.js';
 import { openRace } from './continuity.js';
 import { obituary } from './obituary.js';
+import { settlePeople } from './backstory.js';
+
+/** The people a successor's record implies, and the world's record of it, made in the continuing world. */
+function resettle(state, world, p) {
+  for (const x of p.recordPeople || []) if (!x.real && state.generated[x.id]?.recordOf) delete state.generated[x.id];
+  p.recordPeople = [];
+  settlePeople(state, world);
+}
 
 export function retire(state, world, choices, { mode = 'retire' } = {}) {
   const old = state.player;
@@ -59,6 +67,8 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
   p.statsBase = { casesCleared: state.stats.casesCleared || 0, promisesKept: state.stats.promisesKept || 0, deals: state.stats.deals || 0, pickups: state.stats.pickups || 0, frontPages: state.stats.frontPages || 0 };
   state.player = p;
   resetMembership(state);
+  // the new character's record is written into THIS world: its people are made here, its canon kept here
+  resettle(state, world, p);
   state.circle.active = newId;
   state.circle.members.push(newId);
   // 4. the in-tray, the hand and open conversations belonged to the old character

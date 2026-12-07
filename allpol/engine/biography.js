@@ -114,7 +114,7 @@ function ledePara(x) {
       ['P', `${where} knew ${x.full} long before Ottawa did.`],
       ['N', `${x.full} ${x.top.to == null ? 'is' : 'has already been'} ${t}; ${x.he} ${comes} as ${pos} with a record most people in this town spend a career trying to assemble.`],
       ['D', `In ${x.top.from}, when ${x.full} became ${t}, nobody in ${where} was talking about Ottawa.`],
-      ['O', `Ottawa is full of people who have never run anything larger than an office. ${x.full}, ${t} ${spanLong(x.top)}, is not one of them.`],
+      officeWeight(x.top) < 18 ? null : ['O', `Ottawa is full of people who have never run anything larger than an office. ${x.full}, ${t} ${spanLong(x.top)}, is not one of them.`],
       ['Q', style ? `"${cap(style)}" is how ${x.full} will be introduced for the rest of ${x.his} life, and ${x.he} knows it.` : null],
     ]);
   } else {
@@ -541,7 +541,13 @@ export function syncBio(meta, composed) {
     else out.push({ ...old, pending: old.auto !== p.text ? p.text : old.pending && old.pending !== p.text ? p.text : old.pending || null });
   }
   // the player's own paragraphs, and edited paragraphs whose source has gone, stay where they were
-  prev.forEach((q, i) => { if (seen.has(q.key) || !q.mine) return; const at = Math.min(out.length, i); out.splice(at, 0, { ...q, pending: null, orphan: !String(q.key).startsWith('mine:') }); });
+  prev.forEach((q, i) => {
+    if (seen.has(q.key) || !q.mine) return;
+    // after the paragraph it used to follow (so a paragraph added at the end stays at the end)
+    let at = 0;
+    for (let k = i - 1; k >= 0; k--) { const j = out.findIndex((o) => o.key === prev[k].key); if (j >= 0) { at = j + 1; break; } }
+    out.splice(at, 0, { ...q, pending: null, orphan: !String(q.key).startsWith('mine:') });
+  });
   return { paras: out };
 }
 /** The biography as one text (paragraphs separated by a blank line). */

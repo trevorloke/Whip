@@ -5,6 +5,7 @@
 import { st, W, rng, who } from '../core.js';
 import { ui } from './store.js';
 import { ministersNow, officersNow, leadersNow } from '../bridge.js';
+import { sigLines, sigBio } from '../../engine/backstory.js';
 
 const PROV = { NL: 'Nfld.', PE: 'P.E.I.', NS: 'N.S.', NB: 'N.B.', QC: 'Que.', ON: 'Ont.', MB: 'Man.', SK: 'Sask.', AB: 'Alta.', BC: 'B.C.', YT: 'Yukon', NT: 'N.W.T.' };
 const OFFICER = { speaker: 'Speaker of the House of Commons', governmentHouseLeader: 'Government House Leader', chiefGovernmentWhip: 'Chief Government Whip', oppositionHouseLeader: 'Opposition House Leader', chiefOppositionWhip: 'Chief Opposition Whip', ndpHouseLeader: 'NDP House Leader' };
@@ -34,6 +35,9 @@ export function signature(w) {
       else if (pos === 'mp' || pos === 'senator') lines.push(`${partyLong(p.party)} caucus${pm || leads ? '' : s.government?.party === p.party ? (pos === 'mp' ? ' · government backbench' : ' · government side') : ''}`);
       else if (!['lobbyist', 'union', 'business'].includes(pos) && ms === 'member') lines.push(`${partyLong(p.party)} Party of Canada`);
     }
+    // a life told in the builder signs with its record and its trade; an older sheet with its backgrounds
+    const told = sigLines(s, world);
+    if (told) { lines.push(...told); return lines; }
     const was = (p.background || []).map((b) => BG[b] || String(b).replace(/_/g, ' ')).filter(Boolean);
     if (was.length) lines.push(`Formerly ${was.join(', ')}${p.hometown ? `, ${p.hometown}` : ''}`);
     return lines;
@@ -80,7 +84,7 @@ export function dress(w) {
   if (!w || typeof w !== 'object' || !w.id) return w;
   if (/^fic_(office|library|pc_head)/.test(w.id)) return w;
   const me = w.kind === 'player' || w.id === st()?.player?.id;
-  return { ...w, sig: signature(w), sigCustom: me ? (ui().sig || '') : '', sigBio: me ? '' : bioLine(w), ...standing(w) };
+  return { ...w, sig: signature(w), sigCustom: me ? (ui().sig || '') : '', sigBio: me ? sigBio(st()) : bioLine(w), ...standing(w) };
 }
 /** An NPC's signature bio (owner feedback 7 Dec): career and hometown from the record, else birth and first election. */
 export function bioLine(w) {

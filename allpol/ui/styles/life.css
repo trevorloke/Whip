@@ -17,7 +17,7 @@
 .ui-q--done > span { font: 700 12px var(--u-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--u-dim); flex: 0 0 100%; }
 .ui-q--done > b { font: 400 19px/1.2 var(--u-display); flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 @media (min-width: 620px) { .ui-q--done > span { flex: 0 0 170px; } }
-.ui-life .ui-pill, .ui-life .ui-card, .ui-life .ui-blank, .ui-life .ui-life-tab, .ui-life .ui-pip-row, .ui-life .ui-party, .ui-story .ui-pill, .ui-story .ui-card, .ui-story .ui-blank { text-transform: none; letter-spacing: 0; }
+.ui-life .ui-pill, .ui-life .ui-card, .ui-life .ui-blank, .ui-life .ui-life-tab, .ui-life .ui-pip-row, .ui-life .ui-party, .ui-career .ui-pill, .ui-career .ui-card, .ui-career .ui-blank { text-transform: none; letter-spacing: 0; }
 /* cards: two to four words and one line */
 .ui-cards { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin: 0 0 10px; }
 .ui-cards--towns { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
@@ -146,3 +146,9 @@
 .ui-why h3 { margin: 0 0 4px; font: 400 16px var(--u-display); }
 .ui-why p { margin: 0 0 4px; font-size: 14.5px; }
 .ui-story-open .ui-cards { margin-top: 8px; }
+.ui-story-rec { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.ui-story-rec li { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; border-top: 2px dotted var(--u-stone); padding-top: 8px; }
+.ui-story-open { margin: 0 0 14px; }
+.ui-story-open h3 { margin: 0 0 4px; }
+.ui-story-panel .ui-timeline { margin-top: 4px; }
+.ui-story .ui-life-paper { box-shadow: none; }

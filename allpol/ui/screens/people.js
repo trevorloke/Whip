@@ -4,6 +4,9 @@
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, inWeekOf } from '../core.js';
 import { CHANNELS, partyLong } from '../bridge.js';
 import { partyPanel } from './party.js';
+import { storyPanels, mount as storyMount, onAction as storyAction } from './story.js';
+
+export function mount(root) { storyMount(root); }
 
 export function render({ sub, args }) {
   if (sub === 'person') return person(args[0]);
@@ -69,7 +72,7 @@ function career() {
   <div class="ui-panel"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
   ${(c.accomplishments || []).length ? `<div class="ui-panel"><h2>Accomplishments</h2><ul>${c.accomplishments.map((a) => `<li>${esc(a.label || a.text || a)}</li>`).join('')}</ul></div>` : ''}
   ${partyPanel()}${partyRecord(c)}${racesPanel()}
-  ${s.player.bio ? `<div class="ui-panel"><h2>Biography</h2><p>${esc(s.player.bio)}</p></div>` : ''}</section>`;
+  ${storyPanels()}</section>`;
 }
 
 function racesPanel() {
@@ -88,6 +91,7 @@ function partyRecord(c) {
 
 let builder = null;
 export async function onAction(act, el) {
+  if (await storyAction(act, el)) return true;
   if (act === 'race-endorse') { const r = g().endorse(el.dataset.id); toast(r.ok ? 'Your endorsement is in the papers.' : esc(r.error), { kind: r.ok ? 'info' : 'error' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'race-run') { const r = g().enterRace(); toast(r.ok ? 'You are in the race.' : esc(r.error), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'rolo-filter') { filter = el.dataset.f; S.keepScroll = true; S.render(); return true; }

@@ -6,7 +6,7 @@
 // question left open stays open (its steps are spread evenly) and can be answered later from the Career page.
 import { ATTRS, AGE, AMBITIONS, FILES } from './rules/creation.js';
 import { PROV_REGION, PLACES, placeOf } from './rules/offices.js';
-import { stature } from './record.js';
+import { stature, BORN_DEFAULT } from './record.js';
 
 const F = (o) => Object.freeze(o);
 export const GAME_YEAR = 1979;
@@ -19,17 +19,17 @@ export const STYLED = F({
 
 /** The eleven positions as cards: two to four words and one line. `party`: asks for a banner; `outlet`: asks for a paper. */
 export const POSITION_CARDS = F({
-  mp: { label: 'Member of Parliament', line: 'You sit in the Commons: votes, Question Period, the whip.', party: true, born: 1937 },
-  candidate: { label: 'Candidate', line: 'No seat yet. A nomination to win, then a riding.', party: true, born: 1941 },
-  senator: { label: 'Senator', line: 'The Red Chamber: committees, sober second thought, no voters.', party: true, born: 1921 },
-  staffer: { label: 'Party strategist', line: 'You work for the party in Ottawa: briefs, speeches, the back room.', party: true, born: 1946 },
-  organiser: { label: 'Party organiser', line: 'You build it on the ground: members, nominations, money.', party: true, born: 1939 },
-  media: { label: 'Press Gallery', line: 'Reporter, columnist or broadcaster. You cover them all.', outlet: true, born: 1943 },
-  mla: { label: 'Provincial member', line: 'A seat in the legislature back home, and an eye on Ottawa.', party: true, born: 1935 },
-  mayor: { label: 'Mayor or reeve', line: 'You run the town. Ottawa has the money.', party: true, born: 1930 },
-  lobbyist: { label: 'Lobbyist', line: 'Clients, briefs and lunches. You know who decides.', party: true, born: 1932 },
-  union: { label: 'Labour leader', line: 'Your members pay your salary and watch what you do with it.', party: true, born: 1930 },
-  business: { label: 'Business leader', line: 'A payroll to meet, and a party that likes your cheques.', party: true, born: 1928 },
+  mp: { label: 'Member of Parliament', line: 'You sit in the Commons: votes, Question Period, the whip.', party: true },
+  candidate: { label: 'Candidate', line: 'No seat yet. A nomination to win, then a riding.', party: true },
+  senator: { label: 'Senator', line: 'The Red Chamber: committees, sober second thought, no voters.', party: true },
+  staffer: { label: 'Party strategist', line: 'You work for the party in Ottawa: briefs, speeches, the back room.', party: true },
+  organiser: { label: 'Party organiser', line: 'You build it on the ground: members, nominations, money.', party: true },
+  media: { label: 'Press Gallery', line: 'Reporter, columnist or broadcaster. You cover them all.', outlet: true },
+  mla: { label: 'Provincial member', line: 'A seat in the legislature back home, and an eye on Ottawa.', party: true },
+  mayor: { label: 'Mayor or reeve', line: 'You run the town. Ottawa has the money.', party: true },
+  lobbyist: { label: 'Lobbyist', line: 'Clients, briefs and lunches. You know who decides.', party: true },
+  union: { label: 'Labour leader', line: 'Your members pay your salary and watch what you do with it.', party: true },
+  business: { label: 'Business leader', line: 'A payroll to meet, and a party that likes your cheques.', party: true },
 });
 
 /**
@@ -165,7 +165,7 @@ export const BASE_ATTR = 4;
 
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const ageOf = (life) => GAME_YEAR - (+life?.born || GAME_YEAR - 40);
-export const bornDefault = (position) => POSITION_CARDS[position]?.born || 1939;
+export const bornDefault = (position) => BORN_DEFAULT[position] || 1939;
 const ageBand = (age) => AGE.bands.find((b) => age >= b.from && age <= b.to) || AGE.bands[1];
 
 /** A blank life: nothing answered. */
