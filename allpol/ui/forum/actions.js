@@ -118,6 +118,7 @@ function narration(res, kind) {
   if (res.edge) out.push(`The exchange: ${String(res.edge).replace(/_/g, ' ')}.`);
   if (res.heckle != null) out.push(`The heckle meter reached ${Math.round(res.heckle)}.`);
   if ((res.flags || []).includes('off_party_line')) out.push('The whip\'s office will have noticed that it strayed from the party line.');
+  if (res.sourcing?.line) out.push(`${res.sourcing.line}${res.sourcing.pts > 0 ? ' The piece is stronger for it.' : res.sourcing.pts < 0 ? ' It cost the piece.' : ''} The people you quoted will read it when the paper is out.`);
   return out;
 }
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);

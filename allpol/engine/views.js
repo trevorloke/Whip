@@ -145,7 +145,7 @@ export function docResultView(state, world, d, { milestones = [] } = {}) {
   const ps = (state.press.playerStories[d.week] || []).find((x) => x.docId === d.id);
   return {
     docId: d.id, band: r.band || null, score: r.score ?? null, Q: r.Q ?? null, scores: r.scores || {}, flags: r.flags || [], weakest: r.weakest || null, strongest: r.strongest || null, advice: r.advice || [], rewrite: r.rewrite || null,
-    desk: !!r.desk, held: d.status === 'held', preview: previewOf(d), pickup: ps ? { outlet: outletRef(state, world, ps.outletId), headline: ps.headline, quote: ps.quote } : r.headline ? { outlet: null, headline: r.headline, quote: r.quotable || null } : null,
+    desk: !!r.desk, held: d.status === 'held', sourcing: r.sourcing || null, preview: previewOf(d), pickup: ps ? { outlet: outletRef(state, world, ps.outletId), headline: ps.headline, quote: ps.quote } : r.headline ? { outlet: null, headline: r.headline, quote: r.quotable || null } : null,
     hansard: d.hansard || undefined, heckle: d.heckle ?? undefined, minister: d.qp?.ministerId ? who(state, world, d.qp.ministerId) : undefined, edge: d.qp?.edge || undefined, milestones,
   };
 }
@@ -324,7 +324,7 @@ export function wrapView(state, world, week = state.week) {
   if (!w) return state.wraps[week] ? { week, reveal: null, feed: feedView(state, world, week), ledger: [], commentary: [], doorstep: null, gossip: [], worldDesk: state.wraps[week].nextBriefing, events: [], milestones: [], nextWeekTeaser: null, ending: state.ending, summary: state.wraps[week].summary, advice: state.wraps[week].advice || null } : null;
   return {
     week, reveal: w.reveal, feed: feedView(state, world, week), ledger: w.ledger, commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
-    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
+    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, sources: w.sources || [], work: w.work || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
   };
 }
 export function ffView(state, world, last = null) {

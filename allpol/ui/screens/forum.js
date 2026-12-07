@@ -206,9 +206,19 @@ function composerHtml(key, kinds, place, opts = {}) {
   <label class="ui-comp-field ui-comp-text"><span class="ui-sr">Text</span><textarea data-comp="text" rows="${cs.kind === 'maiden_speech' || cs.kind === 'debate_speech' ? 14 : 8}" placeholder="${esc(K.hint)}">${esc(dr.text || '')}</textarea></label>
   ${cs.kind === 'qp_question' ? `<label class="ui-comp-field"><span>Supplementary (optional)</span><textarea data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
   <div class="ui-comp-bar"><span class="ui-comp-words" data-out="words"><b>${n}</b> words${band ? ` <i>(${band[0]}–${band[1]})</i>` : ''}</span>${judged ? `<span class="ui-comp-cost">Costs <b>${hours}</b> h · ${left} h left this week</span>` : '<span class="ui-comp-cost">Free</span>'}</div>
+  ${notebookHtml(cs.kind)}
   <div class="ui-preread" data-out="preread" aria-live="polite"></div>
   <div class="ui-comp-actions"><button type="button" class="ui-btn" data-action="comp-draft">Save draft</button>${judged ? '<button type="button" class="ui-btn" data-action="comp-aidedraft" title="A skeleton from your Hill staffer to rewrite in your own words">Aide first draft</button><button type="button" class="ui-btn" data-action="comp-preread">Aide pre-read</button><button type="button" class="ui-btn" data-action="comp-delegate">Give it to my aide</button>' : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="comp-submit">${judged ? (place.threadId ? 'Post it (judged)' : 'Post thread (judged)') : place.threadId ? 'Post reply' : 'Post thread'}</button></div>
   <div class="ui-wait" data-out="wait" hidden></div></form>`;
+}
+// A reporter's notebook in the story composer: what interviewees said, ready to drop into the piece.
+function notebookHtml(kind) {
+  if (!['news_story', 'column', 'op_ed'].includes(KINDS[kind]?.doc)) return '';
+  let book = [];
+  try { book = g().notebook({ weeks: 8 }); } catch { book = []; }
+  if ((st().player.position || 'mp') !== 'media') return '';
+  if (!book.length) return '<details class="ui-notebook"><summary>Your notebook is empty</summary><p class="ui-help">Interview someone from My Office (on the record, or on background) and what they say is saved here, ready to quote. Your editor reads the story against it before it runs.</p></details>';
+  return `<details class="ui-notebook" open><summary>Your notebook: ${book.length} quotation${book.length === 1 ? '' : 's'} from your interviews</summary><p class="ui-help">Use their words as they said them. A quotation from your notes is sourcing; one that is not in your notes, or a background source named, will be caught.</p><ul class="ui-reqs">${book.slice(0, 8).map((q) => `<li class="ui-req"><b>${esc(q.name)}</b>${q.party ? ` <span class="ui-dim">(${esc(q.party)})</span>` : ''} <span class="ui-chip">${q.background ? 'on background' : q.declined ? 'declined to comment' : 'on the record'}</span> <span class="ui-dim">week ${q.week} · ${esc(q.topic)}${q.used?.length ? ' · already used' : ''}</span><p>“${esc(q.text)}”</p><button type="button" class="ui-btn ui-btn--small" data-action="comp-quote" data-q="${esc(q.id)}">Put it in the story</button></li>`).join('')}</ul></details>`;
 }
 function composePage(boardId) {
   const b = BOARDS[boardId];
@@ -274,6 +284,12 @@ export async function onAction(act, el) {
     const r = g().aideDraft(docFor(form, comp[form.dataset.composer].kind));
     ta.value = r.text; ta.dispatchEvent(new Event('input', { bubbles: true }));
     toast(`${esc(r.by)} left a first draft. ${esc(r.note)}`);
+    return true;
+  }
+  if (act === 'comp-quote' && form) {
+    const q = g().notebook({ weeks: 12 }).find((x) => x.id === el.dataset.q);
+    const ta = form.querySelector('[data-comp="text"]');
+    if (q && ta) { ta.value = `${ta.value.replace(/\s+$/, '')}${ta.value.trim() ? '\n\n' : ''}${q.line}`; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); toast(q.background ? 'In the story, without the name: they spoke on background.' : `In the story, with ${esc(q.name)}'s name on it.`); }
     return true;
   }
   if (act === 'comp-submit' && form) { await submit(form); return true; }
@@ -367,7 +383,7 @@ async function submit(form) {
       if (rv) {
         rv.read = text;
         const box = form.querySelector('[data-out="preread"]');
-        box.innerHTML = `<div class="ui-aide ui-staffread">${rv.notes.map((n) => art.envelope({ kind: 'memo', from: n.name, subject: `${n.role === 'hill' ? 'Hill' : 'Riding'} staffer: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.join(' or '))} staffer to read it: hire one from My Office.</p>` : ''}<p class="ui-help">Your staff have read it. Revise, or press the button again to publish as it stands.</p></div>`;
+        box.innerHTML = `<div class="ui-aide ui-staffread">${rv.notes.map((n) => art.envelope({ kind: 'memo', from: n.name, from: n.title || n.name, subject: `${n.role === 'hill' ? 'Hill staffer' : n.role === 'riding' ? 'Riding staffer' : n.role === 'editor' ? 'Your editor' : 'The desk'}: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : n.role === 'editor' ? 'Nothing to add. It runs.' : n.role === 'copy' ? 'Clean copy. No marks.' : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.join(' or '))} staffer to read it: hire one from My Office.</p>` : ''}<p class="ui-help">${rv.editor ? 'Your editor and the desk have read it. Revise, or press the button again to file it as it stands.' : 'Your staff have read it. Revise, or press the button again to publish as it stands.'}</p></div>`;
         box.scrollIntoView?.({ block: 'center' });
         return;
       }

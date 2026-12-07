@@ -6,12 +6,16 @@ import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { DOC_KINDS, SPOKEN } from './rules/writing.js';
-import { clamp, lowerKeep } from './util.js';
+import { clamp, lowerKeep, truncWords } from './util.js';
 import { freeHours, openThread } from './conversations.js';
 import { isActive } from './npc.js';
 import { partyOf } from './parties.js';
 import { NOMINATION_OPEN } from './creation.js';
 import { logLive } from './liverecord.js';
+import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editorOf } from './gallery.js';
+import { qpPlan } from './live.js';
+import { ministersNow } from './ministry.js';
+import { workNarration } from './worktold.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -184,9 +188,11 @@ export function handleRequest(state, world, id, how) {
 
 // ------------------------------------------------------------------------------------------------ staff advice on writing
 /** Written pieces (not spoken ones) get both staffers' notes before they go public. Returns null for oral pieces. */
-export function needsStaffReview(state, kind) { return hasOffice(state) && !SPOKEN.includes(kind) && !!DOC_KINDS[kind]; }
+export function needsStaffReview(state, kind) { return (hasOffice(state) && !SPOKEN.includes(kind) && !!DOC_KINDS[kind]) || (isPress(state) && PRESS_KINDS.includes(kind)); }
 export function staffReview(state, world, doc, text) {
   if (!needsStaffReview(state, doc.kind)) return null;
+  // a reporter has no staff: the editor and the copy desk read a story or a column before it runs
+  if (isPress(state)) return editorReview(state, world, doc, text);
   const o = ensureOffice(state);
   const t = String(text || '');
   const lower = t.toLowerCase();
@@ -443,7 +449,7 @@ export function officeView(state, world) {
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-8).reverse() },
     quests: o.quests.filter((q) => q.status === 'active'), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers,
     appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
-    press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse() } : null,
+    press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse(), editor: editorOf(state, world), notebook: notebookFor(state, world, { weeks: 8 }).slice(0, 10) } : null,
   };
 }
 
@@ -508,7 +514,7 @@ export const POSITION_WORK = F({
 export function workFor(state, world) {
   const list = POSITION_WORK[pos(state)] || [];
   const done = state.player.office?.work || [];
-  return list.map((w) => ({ ...w, done: done.some((x) => x.week === state.week && x.id === w.id) }));
+  return list.map((w) => { const last = done.filter((x) => x.id === w.id && x.narration).slice(-1)[0]; return { ...w, done: done.some((x) => x.week === state.week && x.id === w.id), told: last && last.week >= state.week - 1 ? last.narration : null }; });
 }
 function rollWork(state, key, attr) {
   const rng = rngFor(state, `work_${key}_${state.week}`);
@@ -516,7 +522,6 @@ function rollWork(state, key, attr) {
   const band = roll >= 7.5 ? 'strong' : roll >= 4.2 ? 'fine' : 'rough';
   return { rng, band, mult: band === 'strong' ? 1.5 : band === 'fine' ? 1 : -0.4 };
 }
-const BAND_WORD = { strong: 'It went very well', fine: 'It went well enough', rough: 'It went badly' };
 /** Do one piece of your own position's work now. */
 export function doWork(state, world, id, { topic = '' } = {}) {
   const W = (POSITION_WORK[pos(state)] || []).find((w) => w.id === id);
@@ -538,8 +543,11 @@ export function doWork(state, world, id, { topic = '' } = {}) {
     applyDelta(state, { path, amount: amt, reason: `${W.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
     fx.push({ path, amount: Math.round(amt * 10) / 10 });
   }
-  o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band });
-  return { ok: true, band, effects: fx, text: `${W.label}${topic ? ` (${topic})` : ''}. ${BAND_WORD[band]}.` };
+  // told as what happened, from the state of the game (the game master may rewrite it at the turn's end)
+  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic });
+  o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, narration: N.text, facts: N.facts, effects: fx });
+  logLive(state, { kind: 'press', private: true, won: band === 'strong' ? true : band === 'rough' ? false : null, topic: topic || null, what: `${lowerKeep(W.label)}${topic ? ` (${topic})` : ''}`, how: truncWords(N.text, 40) });
+  return { ok: true, band, effects: fx, narration: N.text, text: N.text };
 }
 
 // ------------------------------------------------------------------------------------------------ the Press Gallery
@@ -579,18 +587,33 @@ export function coverEvent(state, world, id) {
   const fx = [];
   const d = (path, amount) => { if (!amount) return; applyDelta(state, { path, amount, reason: `Covered: ${E.label}`, kind: 'office' }); fx.push({ path, amount: Math.round(amount * 10) / 10 }); };
   d('press', 1 * mult); d('profile', (E.hours >= 6 ? 1.5 : 0.8) * mult);
-  const got = rng.pick(COVER_GOT[band]);
-  o.work.push({ week: state.week, id: `cover_${id}`, kind: 'cover', label: E.label, band, got });
-  return { ok: true, band, effects: fx, got, text: `${E.label}: you came away with ${got}. Write it up while it is fresh.` };
+  // told as what happened there, from the state of the game (the game master may rewrite it at the turn's end)
+  let plan = null;
+  if (id === 'qp') { try { plan = qpPlan(state, world, state.week); } catch { plan = null; } }
+  const N = coverNarration(state, world, E, band, rng, { fx, plan });
+  o.work.push({ week: state.week, id: `cover_${id}`, kind: 'cover', label: E.label, band, got: N.facts.got, narration: N.text, facts: N.facts, effects: fx });
+  logLive(state, { kind: 'press', won: band === 'strong' ? true : band === 'rough' ? false : null, what: `covered ${lowerKeep(E.label)} for ${world.outletById?.[p.outlet]?.name || 'the paper'}`, how: truncWords(N.text, 40) });
+  return { ok: true, band, effects: fx, got: N.facts.got, narration: N.text, text: `${N.text} Write it up while it is fresh.` };
 }
 /** An on-the-record interview with anyone in any party. They may refuse; a refusal is itself a line in a story. */
 export function pressInterview(state, world, npcId, topic = '') {
   if (pos(state) !== 'media') return { ok: false, error: 'Reporters only.' };
   const t = String(topic || '').trim().slice(0, 80) || 'the week in politics';
-  const r = openThread(state, world, { npcId, channel: 'phone', topic: `Interview, on the record: ${t}` });
+  const quiet = state.npcs?.[npcId]?.rel?.noInterviewUntil;
+  if (quiet && quiet > state.week) { const nm = world.npcs?.[npcId]?.name || state.generated?.[npcId]?.name || 'They'; return { ok: false, error: `${nm} will not take your calls after the way they were quoted. Try again in ${quiet - state.week} week${quiet - state.week === 1 ? '' : 's'}.` }; }
+  // politicians want ink: a Gallery card and a known outlet get a reporter put through far more often than a cold call
+  const reach = world.outletById?.[state.player.outlet]?.reach?.national ?? 0.3;
+  const r = openThread(state, world, { npcId, channel: 'phone', topic: `Interview, on the record: ${t}`, boost: 0.3 + reach * 0.25 });
   const o = ensureOffice(state);
   o.work ||= [];
-  const name = world.npcs?.[npcId]?.name || 'They';
+  const name = world.npcs?.[npcId]?.name || state.generated?.[npcId]?.name || 'They';
+  if (r.unsolicited) {
+    // not put through: no interview. The refusal is a line for a story ("did not return calls"), and the thread closes.
+    const th = state.threads?.[r.threadId];
+    if (th) { th.status = 'closed'; th.closedWeek = state.week; th.summary = `${name} did not come to the phone for an interview on ${t}.`; }
+    o.work.push({ week: state.week, id: `int_${npcId}`, kind: 'interview', label: `${name} did not return your calls about ${t}`, band: 'rough' });
+    return { ok: false, declined: true, error: `${name}'s office says there will be no interview this week. "Did not return calls" is a line you can print.` };
+  }
   if (r.refused) { o.work.push({ week: state.week, id: `int_${npcId}`, kind: 'interview', label: `${name} declined an interview`, band: 'rough' }); return { ok: false, error: r.reason || `${name} would not come to the phone.` }; }
   if (state.threads?.[r.threadId]) state.threads[r.threadId].interview = true;
   o.work.push({ week: state.week, id: `int_${npcId}`, kind: 'interview', label: `Interview with ${name}: ${t}`, band: 'fine', threadId: r.threadId });

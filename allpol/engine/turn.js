@@ -13,6 +13,9 @@ import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceSt
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
 import { applyDocApplause, settleApplause } from './applause.js';
+import { applyQuoted } from './gallery.js';
+import { workSlots, keepWorkLines } from './worktold.js';
+import { LIMITS } from './gm-schemas.js';
 import { tickMenaces } from './menaces.js';
 import { tickRiding, doorstepFacts, initRiding } from './riding.js';
 import { tickWorld } from './world.js';
@@ -166,9 +169,11 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 6. documents judged this week
   step(6, 'Your words');
   const docs = [];
+  const sources = [];   // the people a reporter quoted, and how they took it
   for (const d of Object.values(p.docs).filter((x) => x.week <= wk && (x.status === 'judged' || x.status === 'aide'))) {
     const r = applyDocument(state, world, d);
     applyDocApplause(state, world, d);
+    sources.push(...applyQuoted(state, world, d));
     docs.push({ id: d.id, kind: d.kind, band: d.result?.band, pickup: r?.pickup || null });
   }
   // "Hear, hear!": the week's applause, given and received, settles with small capped effects
@@ -256,7 +261,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   forum[wk] = slots.map((sl) => ({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, replyTo: sl.reply_to || null, text: gmPosts[sl.slot_id] || deskForumPost(state, world, sl, { S }), gm: !!gmPosts[sl.slot_id] }));
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
-  if ((wt.scene_lines || []).length) keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world)]);
+  if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world)]); keepWorkLines(state, wt.scene_lines); }
   // a private word from the GM's desk, now and then
   const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S }) : null);
   // 18. feed and wrap
@@ -270,7 +275,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
     commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
-    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause,
+    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, sources, work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
   };
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
   if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);
@@ -360,7 +365,9 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     liveScenes: liveLines(state, world),
     // the live scenes the game master may write: next week's Question Period, exchange by exchange, and the lines
     // of a leaders' debate held this week (who did well in each round is already decided)
-    sceneSlots: [...qpSlots(state, world, state.week + 1), ...debateSlots(state, world)].map(({ speaker_id, to_id, topic_id, ...x }) => x),
+    // ... and this turn's own work and coverage (a provincial member's question, a reporter's day in the Gallery):
+    // a few short accounts the game master may rewrite from the desk's, the result already decided
+    sceneSlots: [...qpSlots(state, world, state.week + 1), ...debateSlots(state, world), ...workSlots(state, { max: 3 })].slice(0, LIMITS.world_turn?.sceneLines || 20).map(({ speaker_id, to_id, topic_id, ...x }) => x),
   };
 }
 /** What a later world turn needs to know of an earlier week it also covers (a two-week turn, a fast-forward). */

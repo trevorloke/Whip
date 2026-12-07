@@ -1173,3 +1173,11 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-live-leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; text-align: center; } .ui-live-leader { padding: 8px; border: 2px solid var(--ap-line); } .ui-live-leader.is-mine { border-color: var(--u-lib); } .ui-live-leader .ap-face { margin: 0 auto 4px; } .ui-live-leader p { margin: 2px 0; }
 .ui-live-ballot .ui-sb-track { display: block; min-width: 70px; } .ui-live-ballot .ui-sb-track > span { background: var(--u-gold); } .ui-live-ballot tr.is-mine td { text-decoration: underline; }
 .ui-sidecard--live .ui-live-list a { padding: 6px 8px; }
+
+/* notebook, told work, sources (gap batch B) */
+.ui-notebook { border: 1px solid var(--line, #d8cfbd); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--paper-2, rgba(0,0,0,.03)); }
+.ui-notebook summary { cursor: pointer; font-weight: 600; }
+.ui-notebook .ui-req p { font-style: italic; }
+.ui-told { margin: 6px 0 8px; padding: 6px 12px; border-left: 3px solid var(--line, #d8cfbd); }
+.ui-told p { margin: 0; }
+.ui-sources li, .ui-applause-report li, .ui-ledger-told li { margin: 6px 0; }

@@ -1,6 +1,7 @@
 // Writing (DESIGN §13.3–§13.4, §2.2; ARCH §3 writing.js): briefs, the aide's pre-read (code only, free), aide
 // drafts (0.5×, never a Flop), Q and Score, result bands, reach and pickup, Triumph tracking, and the player's
 // story for the front page when a pickup roll succeeds.
+import { sourcingMod } from './gallery.js';
 import { RUBRIC, DOC_KINDS, SCORE, BANDS, DESK_MULT, REACH, PICKUP, QP, TRAIT_MODS, SPOKEN } from './rules/writing.js';
 import { DOC_KIND_TO_SERVER, RUBRIC_DIMS } from './gm-schemas.js';
 import { WRITING } from './rules/balance.js';
@@ -79,7 +80,8 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
   const flags = new Set([...(judge.flags || []), ...((qpSecond?.flags) || [])]);
   if (flags.has('too_short') || flags.has('plagiarised_or_generic')) Q = Math.min(Q, 0.35);
   if (desk) {
-    return { Q: round(Q, 3), score: null, band: 'desk', mult: DESK_MULT, desk: true, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null };
+    const s0 = sourcingMod(doc);
+    return { sourcing: s0.line ? { pts: 0, line: s0.line } : undefined, Q: round(Q, 3), score: null, band: 'desk', mult: DESK_MULT, desk: true, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null };
   }
   const attr = state.player.attrs[k.attr] ?? 3;
   const rng = rngFor(state, 'score', doc.id);
@@ -89,6 +91,10 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
   if (flags.has('anachronism')) ctx += SCORE.anachronism;
   const factErrs = (judge.factual_errors || []).length;
   ctx -= SCORE.factErrorPerQ * Q * SCORE.q * factErrs;
+  // a reporter's sourcing: quotations that match the notebook lift the piece; invented or burned ones sink it
+  const src = sourcingMod(doc);
+  ctx += src.pts;
+  for (const f of src.flags) flags.add(f);
   let trait = 0;
   if (state.player.traits.includes('silver_tongue') && SPOKEN.includes(doc.kind)) trait += TRAIT_MODS.silver_tongue.spoken;
   let raw = SCORE.q * Q + SCORE.attr * attr + SCORE.baseline + ctx + rng.range(-SCORE.noise, SCORE.noise);
@@ -96,7 +102,7 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
   const score = clamp(Math.round(raw + trait), 0, 100);
   let band = BANDS.find((b) => score >= b.min) || BANDS[BANDS.length - 1];
   if (k.minBand === 'muddle' && ['flop', 'backfire'].includes(band.id)) band = BANDS.find((b) => b.id === 'muddle');
-  return { Q: round(Q, 3), score, band: band.id, mult: band.mult, desk: false, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null, factualErrors: factErrs };
+  return { Q: round(Q, 3), score, band: band.id, mult: band.mult, desk: false, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null, factualErrors: factErrs, sourcing: src.line ? { pts: src.pts, line: src.line } : undefined };
 }
 const ISSUE_FILE = { embassy: 'external', boat_people: 'external', petro_can: 'energy', mortgage_deductibility: 'finance', oil_pricing: 'energy', referendum: 'constitution', budget: 'finance', excise: 'finance', fisheries: 'fisheries', agriculture: 'agriculture', unemployment: 'labour', inflation: 'finance', transport: 'transport', crow_rate: 'transport' };
 export const fileForIssue = (id) => ISSUE_FILE[id] || null;

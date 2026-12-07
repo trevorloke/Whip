@@ -127,6 +127,7 @@ export async function onAction(act, el) {
       touch();
       if (r?.refused || r?.error) toast(esc(r.reason || r.error), { kind: 'warn' });
       if (r?.noReply) toast('Delivered. No reply: they may never answer.');
+      if (r?.noted) toast(`In your notebook${r.noted.background ? ' (on background, not for attribution)' : ' (on the record)'}: “${esc(r.noted.text)}” <a href="#compose/columns/news_story">Write the story ›</a>`, { ms: 6500 });
       if (r?.promise) toast(`A promise is on the books: ${esc(r.promise.text || r.promise.label || 'see your Career page')}.`);
       if (r?.deal?.accepted) toast('A deal. It is on the books.');
     } catch (e) { toast(esc(e.message), { kind: 'error' }); }

@@ -77,7 +77,7 @@ export function reachChance(state, world, id) {
  * Open a thread. Returns {threadId} or {refused, reason}. A refusal costs nothing but the attempt (once a week per NPC).
  * @param {{npcId: string, channel: string, topic?: string, opener?: object}} o
  */
-export function openThread(state, world, { npcId, channel = 'phone', topic = '', opener = null }) {
+export function openThread(state, world, { npcId, channel = 'phone', topic = '', opener = null, boost = 0 }) {
   const p = state.player;
   const ch = CHANNELS[channel];
   if (!ch) return { refused: true, reason: 'Unknown channel.' };
@@ -94,7 +94,9 @@ export function openThread(state, world, { npcId, channel = 'phone', topic = '',
   const tried = (state.flags.reachTried ||= {});
   let unsolicited = false, reason = null, chance = null;
   if (!opener) {
-    const c = reachChance(state, world, npcId);
+    // `boost`: a reporter asking for an interview, a lobbyist with a client behind them (people take those calls)
+    const c0 = reachChance(state, world, npcId);
+    const c = c0 < 1 ? clamp(c0 + boost, 0.05, 0.97) : 1;
     if (c < 1) {
       chance = round(c, 2);
       if (tried[npcId] === state.week) { unsolicited = true; reason = 'Their office has already said no this week. You can still leave a message; they may not reply.'; }

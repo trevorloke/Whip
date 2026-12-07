@@ -96,3 +96,130 @@ test('B6: applause for the player\'s piece is real (capped), and the player\'s o
   assert.ok(g.state.ledger[wrap.week || g.state.week].some((e) => e.reasons.some((x) => /Hear, hear! from/.test(x.label))), 'the ledger names it');
   void wrap;
 });
+
+// ------------------------------------------------------------------------------------------------ the Press Gallery
+import { createMockGM } from '../../engine/gm.js';
+import { buildPayload } from '../../engine/gmreq.js';
+import { workSlots, keepWorkLines } from '../../engine/worktold.js';
+import { regard } from '../../engine/npc.js';
+const story = (extra) => `OTTAWA. The government will not say what its energy policy will cost a family this winter, and 136 Conservative members are being asked to defend it anyway. ${extra} Liberals said the House deserves a figure before the vote on Thursday. The minister's office would not comment. ` + Array.from({ length: 40 }, (_, i) => `The price of oil rose again in week ${i + 1} and Ottawa watched.`).join(' ');
+function spy(g, onNpc = null) {
+  const seen = [];
+  const mock = createMockGM({ world: g.world });
+  g.gm = { async call(kind, payload, o) { seen.push({ kind, payload }); if (kind === 'npc_turn' && onNpc) return { ok: true, result: onNpc(payload) }; return mock.call(kind, payload, o); }, status: () => ({ mode: 'mock' }) };
+  return seen;
+}
+
+test('B2+B3: an interview fills the notebook; the editor reads the story against it; a faithful quote lifts the piece and the source reacts', async () => {
+  const g = await as('media');
+  const seen = spy(g, () => ({ reply: 'The price will be settled with Alberta before Christmas, and not one day sooner than the province is ready. But I will not sign anything that Ontario cannot live with.', mood: 'neutral', intent: 'no_change' }));
+  const src = g.office().press.sources.find((n) => n.minister) || g.office().press.sources[0];
+  const iv = g.pressInterview(src.id, 'the price of oil');
+  assert.equal(iv.ok, true, iv.error);
+  const r1 = await g.sendMessage(iv.threadId, 'Minister, on the record: when will the price of oil be settled with Alberta?');
+  assert.ok(r1.noted && !r1.noted.background, 'the answer is in the notebook, on the record');
+  const book = g.notebook();
+  assert.equal(book.length, 1); assert.equal(book[0].npcId, src.id); assert.match(book[0].line, /said\.$/);
+  assert.equal(g.office().press.notebook.length, 1);
+  // the editor before it runs: an unsourced story is sent back with the notebook pointed out
+  const id = g.newDocument('news_story');
+  const bare = g.staffReview(id, 'I think the government is shameful. It is obvious.');
+  assert.ok(bare && bare.editor, 'a reporter gets an editor, not staffers');
+  assert.equal(bare.notes[0].role, 'editor'); assert.match(bare.notes[0].verdict, /rewrite|first/i);
+  assert.ok(bare.notes[0].lines.some((l) => l.includes(src.name)), 'the editor names the interview left in the notebook');
+  assert.ok(bare.notes[0].lines.some((l) => /opinion/.test(l)));
+  assert.equal(bare.notes[1].role, 'copy');
+  const good = story(book[0].line);
+  const rv = g.staffReview(id, good);
+  assert.ok(rv.uses.some((u) => u.how === 'faithful' && u.npcId === src.id));
+  assert.ok(!rv.notes[0].lines.some((l) => /left it in the notebook/.test(l)));
+  const before = regard(g.state, g.world, src.id);
+  const res = await g.submitDocument(id, { text: good, title: 'No price for oil before Christmas' });
+  const doc = g.state.player.docs[id];
+  assert.equal(doc.quotes.length, 1); assert.equal(doc.quotes[0].how, 'faithful');
+  assert.match(res.sourcing.line, new RegExp(src.name));
+  const jp = seen.find((x) => x.kind === 'judge').payload;
+  assert.equal(jp.ctx.interviewQuotes.notebook[0].who, src.name);
+  assert.equal(jp.ctx.interviewQuotes.used[0].how, 'faithful');
+  await g.endWeek();
+  const w = g.view('wrap');
+  assert.equal(w.sources.length, 1); assert.equal(w.sources[0].how, 'faithful'); assert.match(w.sources[0].line, /quoted fairly/);
+  assert.ok(regard(g.state, g.world, src.id) > before, 'the source thinks better of the reporter');
+  assert.ok(g.state.inbox.slips.some((s) => s.kind === 'quoted' && s.from === src.id), 'and says so');
+});
+
+test('B3: an invented quotation and a burned background source are caught, cost the piece and anger the source', async () => {
+  const g = await as('media', {}, { seed: 33 });
+  spy(g, () => ({ reply: 'Between us, the caucus is restless and three members have told the whip they will not vote for the excise tax as it stands.', mood: 'guarded', intent: 'no_change' }));
+  const [a, b] = g.office().press.sources;
+  const i1 = g.pressInterview(a.id, 'the caucus');
+  const r = await g.sendMessage(i1.threadId, 'Put the notebook down for a moment. Not for attribution: what is really going on in caucus?');
+  assert.equal(r.noted.background, true);
+  const i2 = g.pressInterview(b.id, 'the budget');
+  await g.sendMessage(i2.threadId, 'On the record: will you vote for the budget?');
+  const q = g.notebook().find((x) => x.npcId === a.id);
+  assert.match(q.line, /would not be named/);
+  const id = g.newDocument('news_story');
+  const bad = story(`"${q.text}" ${a.name} said. "I will bring this government down myself on Thursday night and enjoy doing it," ${b.name} said.`);
+  const rv = g.staffReview(id, bad);
+  assert.ok(rv.uses.some((u) => u.how === 'burned' && u.npcId === a.id));
+  assert.ok(rv.uses.some((u) => u.how === 'invented' && u.npcId === b.id));
+  assert.ok(rv.notes[0].lines.some((l) => /background/.test(l)) && rv.notes[0].lines.some((l) => /not in your notes/.test(l)));
+  await g.submitDocument(id, { text: bad, title: 'Caucus revolt' });
+  const doc = g.state.player.docs[id];
+  assert.ok(doc.result.flags.includes('fabrication') || doc.result.desk, 'flagged');
+  const before = regard(g.state, g.world, a.id);
+  const press0 = g.state.player.meters.press;
+  await g.endWeek();
+  const w = g.view('wrap');
+  assert.ok(w.sources.some((s) => s.how === 'burned') && w.sources.some((s) => s.how === 'invented'));
+  assert.ok(regard(g.state, g.world, a.id) < before);
+  assert.ok(g.state.player.meters.press < press0 + 3, 'no free ride');
+  g.nextWeek();
+  assert.equal(g.pressInterview(a.id, 'anything').ok, false, 'a burned source stops taking the calls');
+});
+
+test('B4: coverage and position work come back as an account from the game, never twice the same, and the game master may rewrite it', async () => {
+  const g = await as('media', {}, { seed: 4 });
+  const told = new Set();
+  for (let wk = 0; wk < 5; wk++) {
+    for (const e of g.office().press.events.filter((x) => !x.done && x.hours <= 3)) {
+      const r = g.coverEvent(e.id);
+      assert.equal(r.ok, true, r.error);
+      assert.ok(r.narration.split(/[.!?]\s/).length >= 3, 'who, what was said, what changed');
+      assert.match(r.narration, /press [+-]|profile [+-]/); assert.match(r.narration, /because/);
+      assert.ok(!told.has(r.narration), 'never the same account twice'); told.add(r.narration);
+    }
+    await g.endWeek();
+    assert.ok(g.view('wrap').work.length >= 1 && g.view('wrap').work[0].narration);
+    g.nextWeek();
+  }
+  assert.ok(told.size >= 8);
+  const names = [...told].join(' ');
+  const mins = (await import('../../engine/ministry.js')).ministersNow(g.state, g.world);
+  assert.ok(mins.some((m) => names.includes(m.name)), 'the accounts name the ministers of this game');
+  // each position's own work
+  for (const pos of ['mla', 'mayor', 'lobbyist', 'union', 'business']) {
+    const h = await as(pos, {}, { seed: 12 });
+    const seen = new Set();
+    for (let wk = 0; wk < 3; wk++) {
+      for (const w of h.office().work) { const r = h.doWork(w.id, { topic: wk ? '' : 'the Crow rate' }); if (!r.ok) continue; assert.match(r.narration, /What moved|Nothing moved/); assert.ok(!seen.has(r.narration)); seen.add(r.narration); }
+      await h.endWeek(); h.nextWeek();
+    }
+    assert.ok(seen.size >= 6, `${pos}: ${seen.size} accounts`);
+    assert.ok(h.office().work.some((w) => w.told), `${pos}: the account stays on the office page`);
+  }
+  // the game master's rewrite rides the world turn (no extra call): a slot per piece of work, kept by slot id
+  const m = await as('mayor', {}, { seed: 2 });
+  const seen = spy(m);
+  const first = m.office().work[0];
+  assert.equal(m.doWork(first.id).ok, true);
+  const slots = workSlots(m.state);
+  assert.equal(slots.length, 1); assert.equal(slots[0].kind, 'report'); assert.match(slots[0].note, /The desk's account:/);
+  assert.ok(buildPayload && true);
+  await m.endWeek();
+  const wt = seen.find((x) => x.kind === 'world_turn');
+  assert.ok(wt.payload.ctx.sceneSlots.some((s) => s.slot_id === slots[0].slot_id), 'the slot travels in the world turn');
+  assert.equal(keepWorkLines(m.state, [{ slot_id: slots[0].slot_id, text: 'Council sat late and you carried the by-law, six to three.' }]), 1);
+  assert.equal(m.state.player.office.work[0].gm, true); assert.match(m.state.player.office.work[0].narration, /six to three/);
+});

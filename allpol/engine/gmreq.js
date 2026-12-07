@@ -1,6 +1,7 @@
 // GM payloads from state (GM-CONTRACT §4–§5): the campaign record (L1), the recent block (L2), NPC cards and the
 // per-kind ctx. Player text is tag-stripped here (and again on the server). toBody() wraps a payload into the
 // API.md request body {v:1, data:{campaign_record, recent, request:{meta,...ctx}, submission, doc_kind, group, lang}}.
+import { quotesForJudge } from './gallery.js';
 import { SCHEMA_VERSION, DOC_KIND_TO_SERVER, LIMITS } from './gm-schemas.js';
 import { stripTags } from './lint.js';
 import { card, regardView, relOf, traitsOf } from './npc.js';
@@ -147,6 +148,9 @@ export function buildPayload(state, world, kind, args = {}) {
       // the reactions and the advice; never a reason to change a score
       liveScenes: liveLines(state, world, { max: 6 }),
     };
+    // a reporter's piece: the notebook (who said what, on what terms) and how the piece used it
+    const iq = quotesForJudge(state, world, d);
+    if (iq) ctx.interviewQuotes = iq;
     if (kind === 'qp_exchange') {
       const q = state.house.qpRoster[state.week] || {};
       ctx = { ...ctx, stage: args.stage || 'question', minister: fullCard(state, world, args.ministerId || q.ministerId), file: q.file || 'the government', maidenQuestion: !!q.maiden, heckleMood: state.week >= 26 ? 'rowdy' : 'lively', previous: args.previous || null };

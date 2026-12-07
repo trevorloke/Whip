@@ -27,6 +27,7 @@ import { LIMITS } from './gm-schemas.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
 import * as office from './office.js';
+import * as gallery from './gallery.js';
 import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
 import { deskAnswer } from './askgm.js';
@@ -145,6 +146,8 @@ export class Game {
   coverEvent(id) { this.requireOpen(); const r = office.coverEvent(this.state, this.world, id); this.changed(); return r; }
   pressInterview(npcId, topic) { this.requireOpen(); const r = office.pressInterview(this.state, this.world, npcId, topic); this.changed(); return r; }
   /** A non-MP who put off choosing a riding settles on one. */
+  /** The reporter's notebook: what interviewees said, offered in the story composer. */
+  notebook(opts = {}) { return gallery.isPress(this.state) ? gallery.notebookFor(this.state, this.world, opts) : []; }
   chooseRiding(ridingId) { const r = office.chooseRiding(this.state, this.world, ridingId); this.changed(); return r; }
   responseOptions(threadId) { return office.responseOptions(this.state, this.world, threadId); }
 
@@ -173,6 +176,7 @@ export class Game {
     aidePreRead(s, w, d, d.text);
     // every written piece goes past both staffers before it goes public (owner feedback 7 Dec)
     if (office.needsStaffReview(s, d.kind) && d.staffReview?.text !== d.text) { office.staffReview(s, w, d, d.text); d.staffReview.text = d.text; }
+    gallery.markQuotes(s, w, d);   // a reporter's piece is read against the notebook as it is filed
     let first, second = null;
     if (d.kind === 'qp_question') {
       const q = s.house.qpRoster[s.week] || {};
@@ -239,6 +243,9 @@ export class Game {
     const res = await this.gm.call('npc_turn', payload, { onDelta });
     const reply = res?.ok ? res.result : { reply: 'Let me get back to you on that.', mood: 'neutral', intent: 'no_change' };
     const out = applyReply(s, w, threadId, prep.text, reply, { exchangeNo: prep.exchangeNo, hours: prep.hours, desk: !!res?.desk || !res?.ok });
+    // an interview: what was just said goes into the reporter's notebook, on the record or on background
+    const noted = gallery.noteQuote(s, w, threadId);
+    if (noted) out.noted = { text: noted.text, background: noted.background };
     const ms = checkMilestones(s, w, 'any');
     for (const m of ms) this.emit('milestone', m);
     this.changed();
@@ -379,6 +386,8 @@ export class Game {
       w.turnWeeks = [first.week, w.week];
       for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats']) w[k] = [...(first[k] || []), ...(w[k] || [])];
       if (first.applause || w.applause) w.applause = { week: w.week, received: [...(first.applause?.received || []), ...(w.applause?.received || [])], given: [...(first.applause?.given || []), ...(w.applause?.given || [])], side: [...(first.applause?.side || []), ...(w.applause?.side || [])], lines: [...(first.applause?.lines || []), ...(w.applause?.lines || [])] };
+      w.sources = [...(first.sources || []), ...(w.sources || [])];
+      { const told = Object.fromEntries((this.state.player.office?.work || []).map((x) => [`${x.week}:${x.id}`, x])); w.work = [...(first.work || []), ...(w.work || [])].map((x) => ({ ...x, narration: told[`${x.week}:${x.id}`]?.narration || x.narration, gm: !!told[`${x.week}:${x.id}`]?.gm })); }
       w.election = w.election || first.election;
       w.debrief = w.debrief || first.debrief;
       w.chapter = w.chapter || first.chapter;
