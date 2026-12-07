@@ -1,7 +1,7 @@
 // Parties are data (owner answers 17–18, 5 Dec 2026). The engine never hard-codes the four 1979 parties:
 // seats, polls, the House, caucus, the press and the GM all iterate over the party registry in the state.
-// data/parties.json (CONTENT) overrides these defaults when present. Colours are the period colours ART uses
-// for its ORIGINAL emblems (ARCH §9.1 rule 5); nothing here describes a real party logo.
+// data/parties.json (CONTENT) overrides these defaults when present. Colours are the period colours ART uses;
+// the four 1979 parties' badges are their real period logos (art/emblems.js, assets/logos/).
 const F = (o) => Object.freeze(o);
 
 /** Party definitions at 4 June 1979. `real: true` parties use their real names; status per the 1979 House. */

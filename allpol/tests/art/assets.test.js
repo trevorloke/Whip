@@ -13,8 +13,10 @@ const P = (rel) => new URL(rel, root);
 test('no photographs ship: no portrait files, no photo index, no <img> in any face', () => {
   assert.ok(!existsSync(P('assets/portraits/')), 'assets/portraits/ is gone');
   assert.ok(!existsSync(P('art/portrait-index.js')), 'art/portrait-index.js is gone');
-  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) walk(new URL(e.name + '/', url), out); else out.push(e.name); } return out; };
-  assert.ok(!walk(P('assets/')).some((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)), 'no raster images in assets/');
+  // the only image files that ship are the four parties' real logos (owner: "use real logos"), never a photo
+  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) { if (e.name !== 'logos') walk(new URL(e.name + '/', url), out); } else out.push(e.name); } return out; };
+  assert.ok(!walk(P('assets/')).some((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)), 'no raster images in assets/ outside logos/');
+  assert.deepEqual(readdirSync(P('assets/logos/')).sort(), ['lib.png', 'ndp.png', 'pc.png', 'sc.png']);
   for (const who of [F.CAST.clark, F.CAST.trudeau, { id: 'fic_somebody', name: 'Somebody', party: 'LIB' }]) {
     for (const mode of ['photo', 'caricature', undefined]) {
       const html = A.face(who, { mode, size: 'lg', credit: true });
@@ -27,7 +29,8 @@ test('no photographs ship: no portrait files, no photo index, no <img> in any fa
   assert.equal(A.portraitCredit('npc_joe_clark'), null);
   assert.equal(A.portraitCount(), 0);
   const credits = readFileSync(P('assets/CREDITS.md'), 'utf8');
-  assert.ok(!/wikimedia|commons\.wikimedia/i.test(credits), 'CREDITS.md lists no photos');
+  assert.ok(!/portrait photo|photo credit/i.test(credits), 'CREDITS.md lists no photos');
+  assert.match(credits, /## Party logos/);
   assert.match(credits, /no photographs/i);
 });
 
@@ -43,7 +46,9 @@ test('five parties × four variants, with the party name as text and the token c
       assert.match(svg, new RegExp(`data-party="${p}"`));
       assert.match(svg, /<title>[^<]+<\/title>/);
       if (variant !== 'mono') assert.ok(svg.toLowerCase().includes(c), `${p} ${variant} uses ${c}`);
-      assert.match(svg, /<text[\s>]/, `${p} ${variant} names the party in text`);
+      // the four 1979 parties' default badge is their real logo (an image file); every other emblem names the party in text
+      if (variant === 'badge' && p !== 'OTH') { assert.match(svg, /<image href="[^"]*assets\/logos\/\w+\.png"/, `${p} badge is the real logo`); assert.ok(existsSync(new URL(svg.match(/<image href="([^"]+)"/)[1])), `${p} logo file ships`); }
+      else assert.match(svg, /<text[\s>]/, `${p} ${variant} names the party in text`);
     }
   }
 });
