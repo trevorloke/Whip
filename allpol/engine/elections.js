@@ -7,8 +7,9 @@ import { rngFor } from './rng.js';
 import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { byElection, projectNow, SEAT_MODEL } from './seats.js';
-import { normalize, round, clamp } from './util.js';
+import { normalize, round, clamp, lowerKeep } from './util.js';
 import { logLive } from './liverecord.js';
+import { issueTrust } from './applause.js';
 
 const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
 const pn = (k) => PN[k] || k;
@@ -322,7 +323,8 @@ export function pollingBrief(state, world) {
   const tw = pool.reduce((t, i) => t + i.w, 0);
   const issues = pool.map((i) => {
     const r2 = rngFor(state, 'issue-poll', i.id, Math.floor(state.week / 2));
-    const trust = normalize(Object.fromEntries(parties.map((k) => [k, Math.max(0.5, (avg[k] || 0) + r2.normal(0, 4))])), 100);
+    const moved = issueTrust(state, i.id);   // applause for a side on this issue (applause.js)
+    const trust = normalize(Object.fromEntries(parties.map((k) => [k, Math.max(0.5, (avg[k] || 0) + r2.normal(0, 4) + (moved[k] || 0))])), 100);
     const owner = parties.slice().sort((a, b) => trust[b] - trust[a])[0];
     return { id: i.id, title: i.title, important: round((i.w / tw) * 100, 0), owner, trust: Object.fromEntries(Object.entries(trust).map(([k, v]) => [k, round(v, 0)])) };
   }).sort((a, b) => b.important - a.important).slice(0, 6);
@@ -339,8 +341,8 @@ export function pollingBrief(state, world) {
     lines.push(n.change > 0.8 ? `Momentum: up ${n.change} in a month.` : n.change < -0.8 ? `Slipping: down ${Math.abs(n.change)} in a month; stop the bleeding before it becomes the story.` : 'Flat: nothing is moving the numbers.');
     if (close.length) lines.push(`Competitive in ${close.join(', ')}: that is where seats change hands.`);
     if (best.length) lines.push(`Protect the lead in ${best.join(', ')}.`);
-    if (ownIssue) lines.push(`Talk about ${ownIssue.title.toLowerCase()}: voters trust you most on it.`);
-    else if (weakIssue) lines.push(`You trail on ${weakIssue.title.toLowerCase()}, the issue voters rank ${issues.indexOf(weakIssue) + 1 === 1 ? 'first' : 'high'}; find a credible answer.`);
+    if (ownIssue) lines.push(`Talk about ${lowerKeep(ownIssue.title)}: voters trust you most on it.`);
+    else if (weakIssue) lines.push(`You trail on ${lowerKeep(weakIssue.title)}, the issue voters rank ${issues.indexOf(weakIssue) + 1 === 1 ? 'first' : 'high'}; find a credible answer.`);
     advice[k] = { seats: seats[k] || 0, text: lines.join(' ') };
   }
   return { week: state.week, nPolls: L.nPolls || 0, estimated: !!L.estimated, national, regions, leaders, issues, seats, advice, mine: state.player.party, trend: hist.slice(-16) };

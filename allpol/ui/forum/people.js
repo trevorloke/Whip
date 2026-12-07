@@ -104,6 +104,9 @@ export function applause(post, { band = null, mine = false } = {}) {
   const r = rng('applause', post.id);
   const isPlayer = a.kind === 'player';
   let count = (post.reactions?.hear || 0);
+  // the player's judged pieces: the engine fixed who applauded and how many (it has real effects at the turn's end)
+  const real = isPlayer && post.docId ? st()?.player?.docs?.[post.docId]?.applause : null;
+  if (real) { const names = (real.by || []).map((id) => who(id)?.name).filter(Boolean); return { count: real.count + (mine ? 1 : 0), names: names.slice(0, 2), mine, much: real.count >= 20, real: true }; }
   if (isPlayer) { const [lo, hi] = BAND_HEARS[band] || [2, 14]; count += r.int(lo, hi); } else count += hearBase(post.id, post.kind);
   const pool = partyMembers(a.party).filter((id) => id !== a.id);
   const names = [];

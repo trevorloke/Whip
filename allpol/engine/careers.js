@@ -50,6 +50,7 @@ export function checkBars(state, world) {
   const slips = [];
   const flags = (p.barFlags ||= {});
   for (const b of bars(state)) {
+    if (p.ridingDeferred && (b.id === 'association' || b.id === 'constituents')) continue; // no riding: nobody at home to lose
     const f = (flags[b.id] ||= { warned: false, collapsed: false });
     if (b.value < 30 && !f.warned) { f.warned = true; slips.push(warningSlip(state, world, b)); state.log.push({ week: state.week, type: 'bar_warning', ref: b.id }); }
     if (b.value >= 30) { f.warned = false; if (f.collapsed) { f.collapsed = false; state.log.push({ week: state.week, type: 'bar_recovered', ref: b.id }); if (b.id === 'whip') p.noSlots = false; } }

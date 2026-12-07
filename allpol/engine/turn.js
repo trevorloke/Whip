@@ -12,6 +12,7 @@ import { drawCards } from './deck.js';
 import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceStorylines, queueRegard, dyn } from './npc.js';
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
+import { applyDocApplause, settleApplause } from './applause.js';
 import { tickMenaces } from './menaces.js';
 import { tickRiding, doorstepFacts, initRiding } from './riding.js';
 import { tickWorld } from './world.js';
@@ -167,8 +168,11 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const docs = [];
   for (const d of Object.values(p.docs).filter((x) => x.week <= wk && (x.status === 'judged' || x.status === 'aide'))) {
     const r = applyDocument(state, world, d);
+    applyDocApplause(state, world, d);
     docs.push({ id: d.id, kind: d.kind, band: d.result?.band, pickup: r?.pickup || null });
   }
+  // "Hear, hear!": the week's applause, given and received, settles with small capped effects
+  const applause = settleApplause(state, world);
   // 7. conversations
   step(7, 'Conversations');
   const promises = checkPromises(state, world);
@@ -266,7 +270,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
     commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
-    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice,
+    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause,
   };
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
   if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);

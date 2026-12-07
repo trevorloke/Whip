@@ -2,7 +2,7 @@
 // plan validation, expected-effect ranges, resolution of hours-only activities, the 4-week repeat window.
 import { HOURS, FIXED_SITTING, FIXED_RECESS, REPEAT, ACTIVITIES, PRESETS } from './rules/activities.js';
 import { HOUSE } from './rules/balance.js';
-import { applyDelta, DAMPENERS } from './effects.js';
+import { applyDelta, DAMPENERS, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
 import { isSitting } from './time.js';
 import { clamp, round } from './util.js';
@@ -67,6 +67,9 @@ export function fixedBlocks(state, world) {
 /** The invitations' ids the aide would accept (the suggestion): all of them. */
 export const invitationIds = (state, world) => fixedBlocks(state, world).filter((b) => b.id !== 'travel').map((b) => b.id);
 
+// Work that happens in a riding: closed to a player who has not chosen one (nothing local accrues without a riding).
+const RIDING_BOUND = new Set(['local_ads', 'all_candidates_debate', 'canvass', 'endorsements', 'gotv', 'leader_tour_stop', 'nomination_work']);
+const NEEDS_RIDING = (id, a) => RIDING_BOUND.has(id) || (a.group === 'riding' && id !== 'fundraising_calls');
 /** Activities the player may plan this week (hidden ones excluded unless opened by House business). */
 export function availableActivities(state, world) {
   const sitting = isSitting(world, state.week);
@@ -85,6 +88,7 @@ export function availableActivities(state, world) {
     // a reporter runs no riding and sends no releases; only a sitting member has a constituency office
     if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help', 'arc_work'].includes(id))) { ok = false; why = 'not your job'; }
     if (pos !== 'mp' && (id === 'casework' || id === 'clinic')) { ok = false; why = 'Members of Parliament only'; }
+    if (p.ridingDeferred && NEEDS_RIDING(id, a)) { ok = false; why = 'choose a riding first (My Office)'; }
     if (a.gov && !govt) { ok = false; why = 'government members only'; }
     if (a.gate?.whip != null && p.meters.whip < a.gate.whip) { ok = false; why = 'needs the whip on side'; }
     if (a.needsSlot && !state.house?.qpRoster?.[state.week]) { ok = false; why = 'no QP slot this week'; }
@@ -175,7 +179,7 @@ const topFile = (state) => Object.entries(state.player.fileMastery || {}).sort((
 export function expected(state, world, alloc) {
   const eff = baseEffects(state, world, alloc.activityId, alloc.hours);
   const m = attrMult(state, alloc.activityId) * repeatFactor(state, alloc.activityId);
-  return Object.entries(eff).filter(([k]) => !k.startsWith('money.')).map(([meter, v]) => {
+  return Object.entries(eff).filter(([k]) => !k.startsWith('money.') && accruesLocally(state, k)).map(([meter, v]) => {
     const lo = v * m * 0.8, hi = v * m * 1.2;
     return { meter, lo: round(Math.min(lo, hi), 1), hi: round(Math.max(lo, hi), 1) };
   });

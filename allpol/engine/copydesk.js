@@ -28,7 +28,7 @@ const qa = (line) => `"${first(line).replace(/[.]$/, ',')}"`;
 const num = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] ?? String(n);
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
 const sgn = (x) => (x > 0 ? `up ${round(x, 1)}` : x < 0 ? `down ${round(-x, 1)}` : 'unchanged');
-const ridingOf = (state, world) => world.ridingById?.[state.player.ridingId]?.name || 'the riding';
+const ridingOf = (state, world) => (state.player.ridingDeferred ? 'Ottawa' : world.ridingById?.[state.player.ridingId]?.name || 'the riding');
 const POSITION = { mp: 'the member for', candidate: 'the candidate in', senator: 'the Senator from', staffer: 'a party strategist from', organiser: 'a party organiser from', media: 'the Gallery reporter from' };
 export const playerTag = (state, world) => {
   const p = state.player;

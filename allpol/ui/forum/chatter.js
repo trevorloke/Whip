@@ -74,10 +74,10 @@ export function canned(archetype, { mood = null, intent = null, lang = 'en', r, 
 }
 export function fill(t, vars = {}) {
   const s = st();
-  const base = { player: s?.player?.name || 'you', topic: vars.topic || 'that', town: vars.town || townOf(), riding: W()?.ridingById?.[s?.player?.ridingId]?.name || 'the riding', ...vars };
+  const base = { player: s?.player?.name || 'you', topic: vars.topic || 'that', town: vars.town || townOf(), riding: (s?.player?.ridingDeferred ? null : W()?.ridingById?.[s?.player?.ridingId]?.name) || 'the riding', ...vars };
   return String(t).replace(/\{(\w+)\}/g, (_, k) => (base[k] != null ? base[k] : ''));
 }
-export function townOf() { const r = W()?.ridingById?.[st()?.player?.ridingId]; return r ? r.name.split(/[—–-]/)[0].trim() : 'town'; }
+export function townOf() { const r = st()?.player?.ridingDeferred ? null : W()?.ridingById?.[st()?.player?.ridingId]; return r ? r.name.split(/[—–-]/)[0].trim() : 'town'; }
 
 // ------------------------------------------------------------------------------------------------ Question Period (the NPC exchanges)
 /** A sitting week's QP: opposition questions on the live issues, answered with the government's line. */

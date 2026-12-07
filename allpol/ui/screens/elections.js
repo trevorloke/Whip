@@ -56,7 +56,7 @@ function results(arg) {
 export function pollsPanel(b, { full = false } = {}) {
   const mine = b.mine;
   const adv = Object.entries(b.advice).sort(([a], [c]) => (c === mine) - (a === mine));
-  const head = `<h2>The polling brief</h2><p class="ui-dim">${b.estimated ? 'No fresh polls: an estimate from the last ones.' : `${esc(b.nPolls)} polls in the average.`} Projected seats: ${Object.entries(b.seats).filter(([, n]) => n).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}.</p>
+  const head = `<h2>${full ? 'The national numbers' : 'The polling brief'}</h2><p class="ui-dim">${b.estimated ? 'No fresh polls: an estimate from the last ones.' : `${esc(b.nPolls)} polls in the average.`} Projected seats: ${Object.entries(b.seats).filter(([, n]) => n).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}.</p>
   ${shareBars(b.national.map((n) => ({ party: n.party, pct: n.pct, delta: n.change })), { mine })}`;
   if (!full) return `${head}<p class="ui-help"><b>Your strategists:</b> ${esc(b.advice[mine]?.text || '')}</p><a href="#polls">Regions, leaders, issues and advice for every party ›</a>`;
   return `${head}

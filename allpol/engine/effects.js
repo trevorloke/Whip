@@ -30,11 +30,13 @@ function locate(path) {
   return { full: `player.${path}`, range: [-1e9, 1e9] };
 }
 
+export const PROV_NAMES = Object.freeze({ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'the Northwest Territories' });
 export function labelFor(path) {
   if (METER_LABELS[path]) return METER_LABELS[path];
   if (path.startsWith('groups.')) return `Group: ${path.slice(7)}`;
   if (path.startsWith('file.')) return `File: ${path.slice(5).replace(/_/g, ' ')}`;
   if (path.startsWith('money.')) return path === 'money.riding' ? 'Riding account ($)' : 'Personal money ($)';
+  if (path.startsWith('prov.')) return `Standing in ${PROV_NAMES[path.slice(5)] || path.slice(5)}`;
   if (path === 'members') return 'Association members';
   if (path === 'donors') return 'Donors';
   return path;
@@ -52,6 +54,14 @@ function ledgerEntry(state, path, before) {
   return e;
 }
 
+// A player who has put off choosing a riding has no riding at all (owner feedback 7 Dec): no standing at home, no
+// association, no members. Nothing moves on those paths until a riding is chosen from My Office.
+const LOCAL_PATHS = new Set(['local', 'association', 'members']);
+/** Does the player have a riding (false while the choice is put off)? */
+export const hasRiding = (state) => !!state?.player && !state.player.ridingDeferred && !!state.player.ridingId;
+/** False for the local meters of a player with no riding: the delta is dropped. */
+export const accruesLocally = (state, path) => !(state?.player?.ridingDeferred && LOCAL_PATHS.has(path));
+
 /**
  * Apply one delta.
  * @param {object} state
@@ -61,6 +71,7 @@ function ledgerEntry(state, path, before) {
  */
 export function applyDelta(state, d) {
   if (!d || !d.path || !Number.isFinite(d.amount) || d.amount === 0) return 0;
+  if (!accruesLocally(state, d.path)) return 0;
   const { full, range, meter } = locate(d.path);
   const before = Number(getPath(state, full) ?? 0);
   const e = ledgerEntry(state, d.path, round(before));

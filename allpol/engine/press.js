@@ -7,7 +7,7 @@ import { longDate, longDateFr, weekStart, dowOf, addDays, isSitting } from './ti
 import { BAGGAGE } from './rules/creation.js';
 import { whoOf, outletRef } from './who.js';
 import { card, isActive } from './npc.js';
-import { fill, truncWords, cap1, words } from './util.js';
+import { fill, truncWords, cap1, words, lowerKeep } from './util.js';
 import { pollsterName } from './polls.js';
 import { situation, composeStory, composeColumn, composeLocal, specialStories, tvGraphics, composeBroadcast, lineOf } from './copydesk.js';
 import { pollingBrief } from './elections.js';
@@ -90,7 +90,7 @@ export function pickCartoon(state, world, { topic = null, newsmakers = [], story
   const LABEL_WORDS = { confidence: 'the confidence vote', budget: 'the budget', minority: 'the minority', backbench: 'the backbench', socred: 'six Créditistes', economy: 'interest rates' };
   const props = {};
   for (const ps of scene.propSlots || []) props[ps] = ps;
-  const label = story && !story.anchor && story.title ? story.title.toLowerCase().replace(/^the /, 'the ') : LABEL_WORDS[tp] || tp;
+  const label = story && !story.anchor && story.title ? lowerKeep(story.title) : LABEL_WORDS[tp] || tp;
   const out = { sceneId: scene.id, topic: tp, cast, props, labels: Object.fromEntries(labels.map((l) => [l, label])), satire: dial, gag: spec?.caption?.[scene.id] || null };
   state.press.cartoon = { ...(state.press.cartoon || {}), [state.week]: out };
   return out;

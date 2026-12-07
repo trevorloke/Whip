@@ -11,7 +11,7 @@ import { isSitting } from './time.js';
 import { whoOf } from './who.js';
 import { campaignPush, playerByPts } from './elections.js';
 import { byElectionOdds } from './seats.js';
-import { clamp, round } from './util.js';
+import { clamp, round, lowerKeep } from './util.js';
 import { logLive, recordLines } from './liverecord.js';
 import { sceneFacts, composeExchange, composeChoices, composeReply, composeDebate, composeRaceDebate, composeRaceTour, fresh, INTERVIEW_LINES, TOUR_LINES } from './lines.js';
 
@@ -472,13 +472,13 @@ export function raceWeek(state, world, race) {
     const n = (race.debates ||= []).length + 1;
     race.debates.push({ week: state.week, n, order: scores.map((x) => x.id), style: race.candidates.some((c) => c.id === p.id) ? style : null });
     scores.forEach((x, i2) => { const c = race.candidates.find((y) => y.id === x.id); c.support = Math.max(1, c.support + (i2 === 0 ? 2.6 : i2 === scores.length - 1 ? -1.2 : 0.3)); if (x.id === p.id && style === 'unity') c.second = (c.second || 0) + 0.15; });
-    push('debate', scores[0].id, composeRaceDebate(state, rng, { nth: ordinal(n), city: rng.pick(CITIES), win: nm(scores[0].id), lose: nm(scores[scores.length - 1].id), second: scores.length > 2 ? nm(scores[1].id) : null, plank: platformOf(state, world, race, scores[0].id).planks[0].toLowerCase() }));
+    push('debate', scores[0].id, composeRaceDebate(state, rng, { nth: ordinal(n), city: rng.pick(CITIES), win: nm(scores[0].id), lose: nm(scores[scores.length - 1].id), second: scores.length > 2 ? nm(scores[1].id) : null, plank: lowerKeep(platformOf(state, world, race, scores[0].id).planks[0]) }));
     const place = scores.findIndex((x) => x.id === p.id);
     if (place >= 0) logLive(state, { kind: 'race', won: place === 0 ? true : place === scores.length - 1 ? false : null, what: `fought the ${ordinal(n)} all-candidates debate of the ${pname(state, race.party)} leadership race (the plan: ${DEBATE_STYLE[style].label.toLowerCase()})`, how: place === 0 ? 'The reporters in the hall judged it the winning performance.' : place === scores.length - 1 ? `It was a difficult night; ${nm(scores[0].id)} was judged the winner.` : `${nm(scores[0].id)} was judged the winner; it was a steady night, ${ordinal(place + 1)} of ${scores.length}.` });
     if (race.plan) race.plan.debate = null;
   }
   const t = rng.pick(race.candidates);
-  if (t) push('tour', t.id, composeRaceTour(state, rng, { name: nm(t.id), n: rng.int(12, 90) * 10, city: rng.pick(CITIES), plank: platformOf(state, world, race, t.id).planks[rng.int(0, 2)].toLowerCase() }), 0.4);
+  if (t) push('tour', t.id, composeRaceTour(state, rng, { name: nm(t.id), n: rng.int(12, 90) * 10, city: rng.pick(CITIES), plank: lowerKeep(platformOf(state, world, race, t.id).planks[rng.int(0, 2)]) }), 0.4);
   if (rng.chance(0.6)) {
     const taken = new Set([...Object.keys(race.endorsements || {}), ...race.candidates.map((c) => c.id), p.id]);
     const pool = Object.values(state.ridings).map((r) => r.mp).filter((id) => id && !taken.has(id) && partyOf(state, world, id) === race.party && isActive(state, world, id));
@@ -563,7 +563,7 @@ export function raceAct(state, world, raceId, act, arg = null) {
   if (act === 'cover') { text = 'Your piece on the race runs with a photograph. Two campaigns call to complain, which means it was read.'; fx = [['press', 0.8], ['profile', 0.4]]; }
   if (me && gain) me.support = Math.max(1, me.support + gain);
   (race.acts ||= {})[state.week] = act;
-  (race.events ||= []).push({ week: state.week, kind: 'you', cand: me?.id || null, text: `You: ${def.label.toLowerCase()}.` });
+  (race.events ||= []).push({ week: state.week, kind: 'you', cand: me?.id || null, text: `You: ${lowerKeep(def.label)}.` });
   logLive(state, { kind: 'race', what: { phones: `spent the week on the telephone to riding presidents, working the delegate lists for the ${pname(state, race.party)} leadership`, tour: `took the ${pname(state, race.party)} leadership campaign on the road, three provinces in five days`, paper: `released a policy paper in the ${pname(state, race.party)} leadership race`, organize: `organized delegates for ${nameOf(state, world, endorsed)} in the ${pname(state, race.party)} leadership race`, cover: `filed from the ${pname(state, race.party)} leadership trail` }[act], how: text });
   return { ok: true, text, effects: apply(state, fx, 'The leadership race'), gain: round(gain, 1) };
 }

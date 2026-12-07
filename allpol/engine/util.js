@@ -42,3 +42,32 @@ export const argmax = (m) => Object.entries(m).reduce((b, e) => (b == null || e[
 
 /** Stable deep copy for JSON states (structuredClone where present). */
 export const clone = (x) => (typeof structuredClone === 'function' ? structuredClone(x) : JSON.parse(JSON.stringify(x)));
+
+// Proper nouns that must keep their capital when a title is dropped into the middle of a sentence (owner review:
+// "talk about national unity and quebec").
+const PROPER_NOUNS = ['British Columbia', 'Nova Scotia', 'New Brunswick', 'Prince Edward Island', 'Northwest Territories', 'Newfoundland', 'Labrador', 'Quebec', 'Québec', 'Ontario', 'Manitoba', 'Saskatchewan', 'Alberta', 'Yukon',
+  'Atlantic', 'Maritimes', 'Maritime', 'Prairies', 'Prairie', 'the West', 'Western', 'the North', 'Northern', 'Arctic', 'Acadia', 'Acadian', 'Cape Breton', 'Canada', 'Canadian', 'Canadians', 'Ottawa', 'Toronto', 'Montreal', 'Montréal', 'Vancouver', 'Calgary', 'Edmonton',
+  'Winnipeg', 'Halifax', 'Regina', 'Saskatoon', 'St. John\'s', 'Jerusalem', 'Israel', 'Iran', 'Tehran', 'Afghanistan', 'United States', 'American', 'Americans', 'Washington', 'British', 'Britain', 'French', 'English', 'Indian', 'Inuit', 'Métis', 'Indochinese', 'Vietnamese',
+  'Petro-Canada', 'Crow', 'Bank Act', 'Bank of Canada', 'Commons', 'Senate', 'Parliament', 'Treasury Board', 'Privy Council', 'Gallup',
+  'Liberal', 'Liberals', 'Conservative', 'Conservatives', 'Tory', 'Tories', 'Grit', 'Grits', 'New Democrat', 'New Democrats', 'Créditiste', 'Créditistes', 'Social Credit', 'Parti', 'Québécois', 'Bloc Québécois',
+  'January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Christmas', 'Easter'];
+const PROPER_ACR = new Set(['NDP', 'PC', 'PQ', 'CBC', 'CTV', 'OPEC', 'RCMP', 'UIC', 'CMHC', 'NATO', 'PMO', 'PCO', 'MP', 'MPs', 'CN', 'CP', 'VIA', 'FIRA', 'NEP', 'U.S.', 'GNP', 'CPP', 'MLA', 'CRTC']);
+const PROPER_KEEP_RE = new RegExp(`(^|[^\\p{L}])(${PROPER_NOUNS.slice().sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
+const PROPER_BY_LOWER = new Map(PROPER_NOUNS.map((w) => [w.toLowerCase(), w]));
+/**
+ * Lower-case a title for the middle of a sentence, keeping provinces, regions, places, parties, institutions and
+ * acronyms as they are written ("National unity and Quebec" → "national unity and Quebec").
+ */
+export function lowerKeep(t) {
+  const s = String(t ?? '');
+  const keep = [];
+  const hold = (m) => `\u0001${keep.push(m) - 1}\u0001`;
+  const held = s.replace(/(?<![\p{L}])[A-Z][A-Za-z.]*[A-Z.]s?(?![\p{L}])/gu, (m) => (PROPER_ACR.has(m) ? hold(m) : m)).replace(PROPER_KEEP_RE, (m, pre, w) => pre + hold(w));
+  return held.toLowerCase().replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
+}
+/** The province or region as it is written: "quebec" → "Quebec", "bc" → "BC", "prairies" → "Prairies". */
+export function properPlace(t) {
+  const s = String(t ?? '');
+  if (/^(bc|on|qc|ab|sk|mb|ns|nb|pe|nl|yt|nt)$/i.test(s)) return s.toUpperCase();
+  return PROPER_BY_LOWER.get(s.toLowerCase()) || (s === s.toLowerCase() && s ? s.replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : s);
+}

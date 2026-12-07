@@ -3,7 +3,7 @@
 // (ui/forum/store.js). Procedure is expressed as separate boards, the way PolUK and PolCan did it. Reading is
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
-import { isSitting, DOC_KINDS } from '../bridge.js';
+import { isSitting, DOC_KINDS, lowerKeep } from '../bridge.js';
 import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
 
@@ -156,7 +156,7 @@ const HIDDEN = 'This room is not open to you in your present position.';
 // a board hidden from the player's position is locked (never readable), and left off the index
 export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
 export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : BOARDS[id]?.name || id);
-function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'Home base (no riding chosen yet)'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
+function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'No riding chosen yet'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 
@@ -351,8 +351,8 @@ function commonsThreads(c) {
     const pcs = C.mpsOf('PC'), libs = C.mpsOf('LIB'), ndps = C.mpsOf('NDP');
     const motion = vote.title || vote.motion;
     out.push({ id: `floor-w${wk}`, title: `Government orders: ${motion}`, starter: who(C.officers().governmentHouseLeader), week: wk, stage: /reading/i.test(motion) ? 'Second reading' : 'Debate', tags: ['Government bill'], posts: [
-      P('post', C.officers().governmentHouseLeader, wk, 1, '15:30', [`Mr. Speaker, I move the motion standing in my name: ${motion.toLowerCase()}.`]),
-      P('post', r.pick(libs), wk, 1, '15:50', [C.canned('any', { mood: 'hostile', intent: 'cooler', r, vars: { topic: motion.toLowerCase() } }), 'The government has not made its case.']),
+      P('post', C.officers().governmentHouseLeader, wk, 1, '15:30', [`Mr. Speaker, I move the motion standing in my name: ${lowerKeep(motion)}.`]),
+      P('post', r.pick(libs), wk, 1, '15:50', [C.canned('any', { mood: 'hostile', intent: 'cooler', r, vars: { topic: lowerKeep(motion) } }), 'The government has not made its case.']),
       P('post', r.pick(pcs), wk, 2, '11:10', ['Mr. Speaker, the people of my riding sent me here to get things done, and this measure does exactly that.'], { interjections: ['Some hon. Members: Hear, hear!'] }),
       P('post', r.pick(ndps), wk, 2, '11:40', ['Mr. Speaker, we will judge it on whether it helps the people who are hurting. So far, it does not.']),
     ] });
@@ -598,6 +598,8 @@ function ridingThreads(c) {
   const p = c.p;
   const rv = g().view('riding');
   const out = [];
+  if (rv.none) return [{ id: 'rid-none', title: 'You have not chosen a riding', starter: who(p.id), week: c.week, sticky: true, tags: ['Sticky'], posts: [
+    P('post', p.id, c.week, 0, '09:00', ['You put off choosing a riding, so there is nothing here yet: no constituency office, no association, no local paper and no standing at home. Nothing you do builds a name in any riding until you choose one.'], { figure: '<p><a class="ui-btn" href="#office">Choose a riding from My Office ›</a></p>' })] }];
   out.push({ id: 'rid-office', title: `The constituency office, ${rv.riding.name}`, starter: who(p.staff.secretary) || who(p.id), week: c.week, sticky: true, tags: ['Sticky'], posts: [
     P('post', p.staff.secretary, c.week, 0, '08:45', [`Good morning. ${rv.cases.open} open cases on the desk; the oldest has waited ${rv.cases.oldest} week${rv.cases.oldest === 1 ? '' : 's'}. ${rv.cases.cleared} cleared since the election.`, `Riding account: $${rv.money.riding.toLocaleString('en-CA')}. Donors on the list: ${rv.money.donors.count}.`]),
     ...(p.staff.constituency?.[0] ? [P('post', p.staff.constituency[0], c.week, 0, '09:10', [rng('case', c.week).pick(['Mrs. Pilkey called again about her pension cheque.', 'The Legion wants a letter of congratulations for the anniversary dinner.', 'Two passport files, one UIC appeal and a fellow who wants the post office moved back.', 'The mayor\'s office asked whether you will be at the ribbon-cutting on Saturday.'])])] : []),
@@ -700,6 +702,6 @@ function cabinetThreads(c) {
 }
 function departmentThreads(c) {
   return weeksBack(3).map((wk) => { const r = rng('dept', wk); const i = r.pick(C.liveIssues(wk)) || null; return { id: `dept-w${wk}`, title: `Briefing note: ${i?.title || 'the estimates'}`, starter: DEPUTY(c), week: wk, tags: ['Private'], posts: [
-    P('post', DEPUTY(c), wk, 1, '07:30', [`Minister, the department's advice on ${i?.title?.toLowerCase() || 'the estimates'}: ${r.pick(['proceed, but slowly; the provinces have not been consulted', 'the cost is higher than the platform assumed', 'it can be done by regulation, without a bill', 'we would recommend a task force first'])}.`, r.pick(['Officials stand ready to draft a memorandum to cabinet.', 'Your exempt staff and the department should not be briefing the press separately.', 'We can have options on your desk by Friday.'])]),
+    P('post', DEPUTY(c), wk, 1, '07:30', [`Minister, the department's advice on ${(i?.title ? lowerKeep(i.title) : 'the estimates')}: ${r.pick(['proceed, but slowly; the provinces have not been consulted', 'the cost is higher than the platform assumed', 'it can be done by regulation, without a bill', 'we would recommend a task force first'])}.`, r.pick(['Officials stand ready to draft a memorandum to cabinet.', 'Your exempt staff and the department should not be briefing the press separately.', 'We can have options on your desk by Friday.'])]),
   ] }; });
 }

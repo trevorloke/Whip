@@ -297,12 +297,12 @@ export async function onAction(act, el) {
     if (!p) return true;
     const key = hearKey(S.curThread, p);
     const on = !heard()[key];
-    const r = g().hearHear({ postId: key, authorId: p?.author?.id || null, threadId: S.curThread?.id || null, on });
+    const r = g().hearHear({ postId: key, authorId: p?.author?.id || null, threadId: S.curThread?.id || null, on, title: `${S.curThread?.title || ''} ${Array.isArray(p?.body) ? p.body.join(' ') : p?.body || ''}`.slice(0, 600) });
     if (!on) unhear(key);
     touch();
     if (on) {
       cheer(el, 'Hear, hear!');
-      const bits = [r.regard ? `${esc(r.name || p?.author?.name || 'The author')} will remember it.` : r.name ? `${esc(r.name)} has heard plenty from you this week.` : 'Noted in the room.', r.side === 'own' ? 'The caucus likes a team player.' : r.side === 'other' ? 'Your whip saw you applaud the other side.' : ''];
+      const bits = [r.regard ? `${esc(r.name || p?.author?.name || 'The author')} will remember it.` : r.name ? `${esc(r.name)} has heard plenty from you this week.` : 'Noted in the room.', r.side === 'own' ? 'The caucus likes a team player.' : r.side === 'other' ? 'Your whip saw you applaud the other side.' : '', r.party ? `It lends a little to the ${esc(r.party)} side${r.issueId ? ' on this issue' : ''}; the turn report will show how much.` : ''];
       toast(`<b>Hear, hear!</b> ${bits.filter(Boolean).join(' ')}`, { kind: r.side === 'other' ? 'warn' : 'info', ms: 3200 });
     }
     S.keepScroll = true; S.render();

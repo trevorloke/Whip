@@ -20,6 +20,19 @@ export function tickRiding(state, world, { halfVariance = false } = {}) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   const rng = rngFor(state, 'riding');
+  if (p.ridingDeferred) {
+    // no riding chosen: no cases arrive, no association meets, nothing at home fades. Only the person's own life runs.
+    p.caseQueue.length = 0;
+    const d0 = p.money.donors;
+    d0.confidence = clamp(d0.confidence + (50 - d0.confidence) * 0.03, 0, 100);
+    p.money.personal = Math.round(p.money.personal + RIDING.indemnityWeekly - RIDING.livingWeekly);
+    if (p.meters.stress > 75) applyDelta(state, { path: 'health', amount: -1, reason: 'Stress above 75', kind: 'system' });
+    else if (p.meters.stress < 40 && p.meters.health < 85) applyDelta(state, { path: 'health', amount: 0.5, reason: 'Rested', kind: 'system' });
+    p.stressHistory.push(round(p.meters.stress, 1));
+    if (p.stressHistory.length > 6) p.stressHistory.shift();
+    if (!p.burnout && p.stressHistory.slice(-3).length === 3 && p.stressHistory.slice(-3).every((x) => x >= 99.5)) { p.burnout = state.week; state.log.push({ week: state.week, type: 'burnout' }); }
+    return;
+  }
   // casework grows; the constituency staff clear some; aged cases cost Local
   const grow = rng.int(CASES.growMin, CASES.growMax) + (r.setting === 'urban' ? CASES.urbanExtra : 0);
   for (let i = 0; i < grow; i++) p.caseQueue.push({ id: `case_${state.week}_${i}`, week: state.week, kind: rng.pick(CASE_KINDS), story: rng.chance(0.05) });
@@ -58,6 +71,7 @@ export function tickRiding(state, world, { halfVariance = false } = {}) {
 export function doorstepFacts(state, world) {
   const L = ledgerFor(state);
   const e = L.find((x) => x.path === 'local');
+  if (state.player.ridingDeferred) return { text: 'No riding chosen: there are no doorsteps to read yet.', prose: 'You have no riding yet, so there is no talk at home to report. Choose one from My Office when you are ready.', tone: 'neutral', reasons: [] };
   const r = world.ridingById[state.player.ridingId];
   const town = r.name.split(/[—–-]/)[0].trim();
   if (!e || !e.reasons.length) return { text: `Quiet week on the doorsteps of ${r.name}.`, prose: `A quiet week around ${town}; the member's name hardly came up.`, tone: 'neutral', reasons: [] };

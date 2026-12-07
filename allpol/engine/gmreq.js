@@ -47,7 +47,7 @@ export function record(state, world) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   return {
-    player: { id: p.id, name: p.name, party: p.party, riding: { id: r.id, name: r.name, province: r.prov, language: r.language, setting: r.setting }, age: p.age, gender: p.gender, languages: p.lang, background: p.background, traits: p.traits, posts: p.posts.map((x) => POSTS[x.post]?.label || x.post), ambitions: p.ambitions, gmNote: truncWords(stripTags(p.gmNote), 60) },
+    player: { id: p.id, name: p.name, party: p.party, riding: p.ridingDeferred ? null : { id: r.id, name: r.name, province: r.prov, language: r.language, setting: r.setting }, ...(p.ridingDeferred ? { noRiding: 'has not chosen a riding: based in Ottawa, with no constituency, no association and no local standing' } : {}), age: p.age, gender: p.gender, languages: p.lang, background: p.background, traits: p.traits, posts: p.posts.map((x) => POSTS[x.post]?.label || x.post), ambitions: p.ambitions, gmNote: truncWords(stripTags(p.gmNote), 60) },
     divergence: Object.fromEntries(Object.entries(state.divergence).filter(([, v]) => v)),
     canon: state.canon.slice(-20),
     chronicle: truncWords(state.chronicles.slice(-1)[0]?.text || '', 400),
@@ -71,7 +71,7 @@ export function speakerContext(state, world) {
   const party = ['PC', 'LIB', 'NDP', 'SC'].includes(p.party) ? p.party : undefined;
   const post = p.posts?.slice(-1)[0];
   const role = post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
-  const ctx = { speaker: p.name, party, riding: r?.name, province: r?.prov, date: state.date, role };
+  const ctx = { speaker: p.name, party, riding: p.ridingDeferred ? undefined : r?.name, province: p.ridingDeferred ? undefined : r?.prov, date: state.date, role };
   return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));
 }
 const METER_LABEL = { local: 'Riding', whip: 'Whip', caucus: 'Caucus', press: 'Press', profile: 'Profile', stress: 'Stress', partyBase: 'Party base', family: 'Family', health: 'Health' };
@@ -139,7 +139,7 @@ export function buildPayload(state, world, kind, args = {}) {
       submissionMeta: { title: String(d.title || '').slice(0, 120), lang: d.lang || 'en', words: wordCount(text) },
       factPackIds: (world.factpack || []).slice(0, 40).map((f) => f.id).filter(Boolean), reactionVoices: voices,
       weekIssues: (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)).slice(0, 4).map((i) => i.id),
-      riding: world.ridingById[state.player.ridingId].name,
+      riding: state.player.ridingDeferred ? null : world.ridingById[state.player.ridingId].name,
       // API.md: the judge reads the speaker from request.context and lets only request.npcs react.
       context: speakerContext(state, world),
       npcs: voices.map((v) => ({ id: v.id })),

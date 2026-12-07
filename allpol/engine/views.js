@@ -97,7 +97,7 @@ export function summaryBars(state, world) {
   const heat = clamp(p.menaces.rumour * 8 + p.menaces.evidence * 5 + Math.max(0, m.stress - 50) / 2, 0, 100);
   const B = (id, label, value, parts) => ({ id, label, value: round(value, 1), band: id === 'heat' ? (value >= 60 ? 'high' : value >= 30 ? 'ok' : 'low') : band3(value), parts });
   return [
-    B('riding', 'Riding', m.local, [{ label: 'Local', value: round(m.local, 1) }, { label: 'Association', value: round(p.association.health, 1) }, { label: 'Open cases', value: p.caseQueue.length }]),
+    p.ridingDeferred ? { id: 'riding', label: 'Riding', value: 0, band: 'low', none: true, parts: [{ label: 'No riding chosen', value: 'nothing accrues at home' }] } : B('riding', 'Riding', m.local, [{ label: 'Local', value: round(m.local, 1) }, { label: 'Association', value: round(p.association.health, 1) }, { label: 'Open cases', value: p.caseQueue.length }]),
     B('party', 'Party', party, [{ label: 'Caucus', value: round(m.caucus, 1) }, { label: 'Whip', value: round(m.whip, 1) }, { label: 'Leader', value: round(pb.leader, 1) }]),
     B('press', 'Press', m.press, [{ label: 'Press', value: round(m.press, 1) }, { label: 'Profile', value: round(m.profile, 1) }]),
     B('purse', 'Purse', purse, [{ label: 'Riding $', value: Math.round(p.money.riding) }, { label: 'Personal $', value: Math.round(p.money.personal) }, { label: 'Donors', value: Math.round(p.money.donors.count) }]),
@@ -220,6 +220,12 @@ export function ridingView(state, world) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   const ind = safe(() => indicatorsAt(state, world), null);
+  if (p.ridingDeferred) return {
+    none: true, riding: { id: null, name: 'No riding chosen', prov: null, region: null, setting: null, language: null, margin1979: null },
+    local: null, association: { health: null, members: 0, president: null },
+    money: { riding: Math.round(p.money.riding), personal: Math.round(p.money.personal), warChest: Math.round(p.money.warChest), donors: { count: Math.round(p.money.donors.count), avgGift: p.money.donors.avgGift, confidence: round(p.money.donors.confidence, 1) } },
+    cases: { open: 0, oldest: 0, cleared: state.stats.casesCleared }, people: [], staff: [], doorstep: null, economy: ind,
+  };
   return {
     riding: { id: r.id, name: r.name, prov: r.prov, region: r.region, setting: r.setting, language: r.language, margin1979: r.marginPct ?? r.margin ?? null },
     local: round(p.meters.local, 1), association: { health: round(p.association.health, 1), members: p.association.members, president: who(state, world, p.association.presidentNpcId) },
@@ -272,7 +278,7 @@ export function mapView(state, world) {
     if (!mp) continue;
     const pt = partyOf(state, world, mp) || 'OTH';
     pv.seats[PARTY_SET.includes(pt) ? pt : 'OTH']++;
-    if (r.id === p.ridingId) pv.playerHere = true;
+    if (r.id === p.ridingId && !p.ridingDeferred) pv.playerHere = true;
   }
   for (const pv of Object.values(provinces)) pv.leader = Object.entries(pv.seats).sort((a, b) => b[1] - a[1])[0][0];
   return { provinces, hemicycle: seatCounts(state, world) };
@@ -318,7 +324,7 @@ export function wrapView(state, world, week = state.week) {
   if (!w) return state.wraps[week] ? { week, reveal: null, feed: feedView(state, world, week), ledger: [], commentary: [], doorstep: null, gossip: [], worldDesk: state.wraps[week].nextBriefing, events: [], milestones: [], nextWeekTeaser: null, ending: state.ending, summary: state.wraps[week].summary, advice: state.wraps[week].advice || null } : null;
   return {
     week, reveal: w.reveal, feed: feedView(state, world, week), ledger: w.ledger, commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
-    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
+    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
   };
 }
 export function ffView(state, world, last = null) {

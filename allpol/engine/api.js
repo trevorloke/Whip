@@ -27,6 +27,7 @@ import { LIMITS } from './gm-schemas.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
 import * as office from './office.js';
+import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
 import { deskAnswer } from './askgm.js';
 
@@ -198,6 +199,7 @@ export class Game {
       const hash = payloadHash(d.kind, s.week, d.text);
       if (hash) s.aiResults[hash] = { kind: d.kind, week: s.week, docId, band: d.result.band, score: d.result.score, source: first.source, desk };
     }
+    docApplause(s, w, d);
     const ms = checkMilestones(s, w, 'doc');
     for (const m of ms) this.emit('milestone', m);
     this.autosave();
@@ -210,6 +212,7 @@ export class Game {
     const d = this.doc(docId);
     d.status = 'aide'; d.aide = true;
     d.result = { Q: 0.5, score: null, band: 'desk', mult: 0.5, desk: true, flags: [] };
+    docApplause(this.state, this.world, d);
     this.changed();
     return docResultView(this.state, this.world, d);
   }
@@ -295,10 +298,12 @@ export class Game {
    * "Hear, hear!" on someone's post: a public nod, like a like. Toggles. It lifts the author's regard for the player
    * a little (twice per author per week counts; the weekly regard cap applies), and lends a little weight to the
    * side the post speaks for: the player's own caucus when the author is a party colleague; applauding another
-   * party's member pleases them more but the player's whip notices (three a week count either way).
+   * party's member pleases them more but the player's whip notices (three a week count either way). At the end of
+   * the turn it also lends a little to the standing of the author's party and of that party on the thread's issue
+   * (applause.js), and the turn report says so.
    * @returns {{ok: boolean, on?: boolean, regard?: number, side?: 'own'|'other'|null, sideAmount?: number, name?: string}}
    */
-  hearHear({ postId, authorId = null, threadId = null, on = true } = {}) {
+  hearHear({ postId, authorId = null, threadId = null, on = true, title = '', issueId = null } = {}) {
     const s = this.state, p = s.player;
     if (!postId) return { ok: false };
     p.hears ||= {};
@@ -314,7 +319,9 @@ export class Game {
     if (had) return { ok: true, on: true, regard: had.regard || 0, side: had.side || null, sideAmount: had.sideAmount || 0 };
     const c = authorId && authorId !== p.id ? npcCard(s, this.world, authorId) : null;
     const week = Object.values(p.hears).filter((h) => h.week === s.week);
-    const rec = { week: s.week, authorId: c ? authorId : null, threadId, regard: 0, side: null, sideAmount: 0 };
+    // what the post speaks for: its author's party, and the live issue the thread is about (settled at the turn's end)
+    const iss = issueId || issueOfText(s, this.world, title)?.id || null;
+    const rec = { week: s.week, authorId: c ? authorId : null, threadId, regard: 0, side: null, sideAmount: 0, party: c?.party || null, issueId: c?.party ? iss : null };
     if (c) {
       const other = !!(c.party && p.party && c.party !== p.party);
       if (week.filter((h) => h.authorId === authorId && h.regard).length < 2) {
@@ -329,7 +336,7 @@ export class Game {
     }
     p.hears[postId] = rec;
     this.changed();
-    return { ok: true, on: true, regard: rec.regard, side: rec.side, sideAmount: rec.sideAmount, name: c?.name || null };
+    return { ok: true, on: true, regard: rec.regard, side: rec.side, sideAmount: rec.sideAmount, name: c?.name || null, party: rec.party, issueId: rec.issueId };
   }
   setVote(voteId, choice) {
     if (!VOTES.has(choice)) return { ok: false, error: 'Unknown vote.' };
@@ -371,6 +378,7 @@ export class Game {
       const w = this.state.lastWrap;
       w.turnWeeks = [first.week, w.week];
       for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats']) w[k] = [...(first[k] || []), ...(w[k] || [])];
+      if (first.applause || w.applause) w.applause = { week: w.week, received: [...(first.applause?.received || []), ...(w.applause?.received || [])], given: [...(first.applause?.given || []), ...(w.applause?.given || [])], side: [...(first.applause?.side || []), ...(w.applause?.side || [])], lines: [...(first.applause?.lines || []), ...(w.applause?.lines || [])] };
       w.election = w.election || first.election;
       w.debrief = w.debrief || first.debrief;
       w.chapter = w.chapter || first.chapter;

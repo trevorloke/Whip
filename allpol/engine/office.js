@@ -2,19 +2,21 @@
 // manages (one in the riding, one on the Hill), their advice on every written piece before it goes public, the staff's
 // proposed schedule (a proposal only, never booked), real travel time from Ottawa, lobbyists who come calling with a
 // visible ledger of their influence, side quests that turn commitments into work, and the aide's first drafts.
-import { applyDelta } from './effects.js';
+import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { DOC_KINDS, SPOKEN } from './rules/writing.js';
-import { clamp } from './util.js';
+import { clamp, lowerKeep } from './util.js';
 import { freeHours, openThread } from './conversations.js';
 import { isActive } from './npc.js';
+import { partyOf } from './parties.js';
+import { NOMINATION_OPEN } from './creation.js';
 import { logLive } from './liverecord.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
 export const hasOffice = (state) => pos(state) === 'mp';
-const riding = (state, world) => world.ridingById?.[state.player.ridingId] || null;
+const riding = (state, world) => (state.player.ridingDeferred ? null : world.ridingById?.[state.player.ridingId] || null);
 const place = (r) => (r ? String(r.name).split('—')[0] : 'the riding');
 
 // ------------------------------------------------------------------------------------------------ travel time
@@ -266,7 +268,7 @@ export function answerLobbyist(state, world, id, how) {
     if (/donor|fundraiser|table/.test(a.offer)) d('money.riding', 1500, `${a.firm}: friends at the fundraiser`);
     else d('local', 1, `${a.firm}: ${a.offer}`);
     d('rumour', 0.5, 'Seen with a lobbyist');
-    o.quests.push(questFrom(state, { id: `q_lob_${a.id}`, title: `Deliver for ${a.client}`, text: `You told ${a.name} you would: ${a.ask.toLowerCase()}.`, steps: [{ activity: /question/.test(a.ask) ? 'committee_work' : /letter|Write/.test(a.ask) ? 'lobby_minister' : 'caucus_speech', times: 1 }], weeks: 4, reward: { [`groups.${a.group}`]: 1, local: 0.5 }, broken: { [`groups.${a.group}`]: -2, press: -1 }, commitment: true }));
+    o.quests.push(questFrom(state, { id: `q_lob_${a.id}`, title: `Deliver for ${a.client}`, text: `You told ${a.name} you would: ${lowerKeep(a.ask)}.`, steps: [{ activity: /question/.test(a.ask) ? 'committee_work' : /letter|Write/.test(a.ask) ? 'lobby_minister' : 'caucus_speech', times: 1 }], weeks: 4, reward: { [`groups.${a.group}`]: 1, local: 0.5 }, broken: { [`groups.${a.group}`]: -2, press: -1 }, commitment: true }));
   } else if (how === 'listen') d(`groups.${a.group}`, 0.3, `Heard out ${a.client}`);
   else d(`groups.${a.group}`, -0.5, `Turned away ${a.client}`);
   o.lobby.ledger.push({ week: state.week, name: a.name, firm: a.firm, client: a.client, ask: a.ask, how, effects: fx });
@@ -359,6 +361,7 @@ export function holdAppearance(state, world, kind, { topic = '' } = {}) {
   const mult = band === 'strong' ? 1.5 : band === 'fine' ? 1 : -0.5;
   const fx = [];
   for (const [k, v] of Object.entries(A.base)) {
+    if (!accruesLocally(state, k)) continue; // no riding chosen: nothing accrues at home
     const amt = (k === 'local' ? v : pressCame ? v : v * 0.2) * mult;
     applyDelta(state, { path: k, amount: amt, reason: `${A.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
     fx.push({ path: k, amount: Math.round(amt * 10) / 10 });
@@ -531,7 +534,7 @@ export function doWork(state, world, id, { topic = '' } = {}) {
     const path = k === 'prov' ? `prov.${provOf(state, world)}` : k;
     // money and donors come only when it works; a bad day costs standing, not cash
     const amt = /^money|^donors/.test(k) ? (mult > 0 ? v * mult : 0) : v < 0 ? v : v * mult;
-    if (!amt) continue;
+    if (!amt || !accruesLocally(state, path)) continue;
     applyDelta(state, { path, amount: amt, reason: `${W.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
     fx.push({ path, amount: Math.round(amt * 10) / 10 });
   }
@@ -601,8 +604,16 @@ export function chooseRiding(state, world, ridingId) {
   if (pos(state) === 'mp') return { ok: false, error: 'A sitting member already has a riding.' };
   if (!p.ridingDeferred) return { ok: false, error: 'You have already chosen your riding.' };
   if (!r) return { ok: false, error: 'No such riding.' };
-  p.ridingId = r.id; p.ridingDeferred = false; p.hometown ||= r.name;
+  const holder = state.ridings?.[r.id]?.mp || null;
+  const own = holder ? partyOf(state, world, holder) === p.party : false;
+  if (pos(state) === 'candidate' && own && !NOMINATION_OPEN[p.party]) return { ok: false, error: `Your party protects a sitting member's nomination in ${r.name}: pick a seat another party holds.` };
+  p.ridingId = r.id; p.ridingDeferred = false;
+  if (!p.hometown || p.hometown === 'Ottawa') p.hometown = String(r.name).split('—')[0];
   p.provincialStanding ||= {}; if (p.provincialStanding[r.prov] == null) p.provincialStanding[r.prov] = 20;
-  if (pos(state) === 'candidate') p.contest = { kind: r.winner1979 === p.party ? 'nomination' : 'general', incumbentNpcId: r.mpNpcId || null, ridingId: r.id };
-  return { ok: true, text: `${r.name} it is.` };
+  // a newcomer: known to nobody at home yet, an association that has only just met them
+  p.meters.local = Math.min(p.meters.local, 30); p.association.health = Math.min(p.association.health, 50); p.caseQueue.length = 0;
+  p.chosenRidingWeek = state.week;
+  if (pos(state) === 'candidate') p.contest = { kind: own ? 'nomination' : 'general', incumbentNpcId: holder && holder !== p.id ? holder : null, ridingId: r.id };
+  state.log.push({ week: state.week, type: 'riding_chosen', ref: r.id });
+  return { ok: true, text: `${r.name} it is. You start as a newcomer there: standing at home now builds from what you do.${p.contest?.kind === 'nomination' ? ' Your own party holds the seat, so you must win the nomination first.' : ''}` };
 }

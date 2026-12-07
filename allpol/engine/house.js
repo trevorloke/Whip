@@ -8,7 +8,7 @@ import { applyDelta } from './effects.js';
 import { partyOf, partyIds } from './parties.js';
 import { isActive, addMemory } from './npc.js';
 import { objCounters, houseDutyShortfall, MISS_PER_SHORT_HOUR } from './activities.js';
-import { clamp, round } from './util.js';
+import { clamp, round, lowerKeep } from './util.js';
 import { oppositionAppetite } from './continuity.js';
 
 // ------------------------------------------------------------------------------------------------ members
@@ -252,7 +252,7 @@ function pickMinister(state, world) {
   const near = ministry.filter((m) => m.prov === r.prov && m.npcId !== last);
   const pool = near.length ? near : ministry.filter((m) => m.npcId !== last);
   const m = pool[rot % pool.length] || ministry[0];
-  return { m, file: String(m.title || '').replace(/^Minister (of|for|responsible for) /, '').replace(/^the /, '').toLowerCase() };
+  return { m, file: lowerKeep(String(m.title || '').replace(/^Minister (of|for|responsible for) /, '').replace(/^the /, '')) };
 }
 /** S.O. 43 is open to the player on any sitting week (one a week). */
 export const so43Open = (state, world) => isSitting(world, state.week) && !Object.values(state.player.docs).some((d) => d.kind === 'so43' && d.week === state.week && d.status !== 'draft');
