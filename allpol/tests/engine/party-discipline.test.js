@@ -341,3 +341,16 @@ test('a player who leads a party brings, hears and decides a case against a name
   assert.equal(g.partyAct('decide-case', { id: c2.id, decision: 'clear' }).ok, true);
   assert.ok(!g.party().pending.some((x) => x.id.startsWith('npc-case-')));
 });
+
+test('the aides never answer for the member\'s place in a party: a warning or a summons is held for the player', async () => {
+  const { sweep } = await import('../../engine/aides.js');
+  const g = await game({ seed: 67 });
+  await holdTo(g, 20);
+  noteOffence(g.state, g.world, 'confidence_against', {});
+  await g.holdWeek(); g.nextWeek();
+  const slip = g.state.inbox.slips.find((x) => x.kind === 'party');
+  assert.ok(slip && !slip.answered);
+  sweep(g.state, g.world, { mode: 'ff' });
+  assert.ok(!slip.answered, 'not answered by staff');
+  assert.ok(!slip.aide || slip.aide.held, 'held, with at most a holding reply');
+});

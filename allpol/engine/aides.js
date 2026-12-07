@@ -374,6 +374,9 @@ function slipInfo(state, world, s) {
     const key = { whip: 'whip', leader: 'leader', donors: 'money' }[s.patron] || 'self';
     return { cls: s.patron === 'constituents' ? 'constituents' : 'party', fam, needs: { key, why: `${sub || 'A warning'}: a patron's confidence in you is slipping, and only you can mend it` } };
   }
+  // party membership (membership.js): a warning from the whip, a summons to a hearing, another leader's invitation.
+  // Nobody on staff answers for the member's place in a party.
+  if (s.kind === 'party') return { cls: 'party', fam, needs: { key: 'self', why: `${sub || 'It'}: this is about your place in the party, and nobody answers that for you` } };
   if (s.kind === 'quoted') return { cls: 'colleagues', fam: 'source', needs: (s.options || []).length ? { key: s.urgent ? 'crisis' : 'self', why: 'a source is unhappy with how they were quoted, and wants you' } : null, note: true };
   if (s.kind === 'note' || !(s.options || []).length) return { cls, fam, needs: null, note: true };
   if (k === 'leader' || (from && from === state.parties?.[p.party]?.leaderId)) { cls = 'party'; needs = { key: 'leader', why: 'the leader is calling, and a leader is not answered by staff' }; }
