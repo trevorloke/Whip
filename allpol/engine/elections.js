@@ -3,6 +3,7 @@
 // (tours, ads, the platform, the leaders' debate) and many local opportunities for the player, by-elections that are
 // called on a schedule and contestable by a seatless player, and a detailed polling brief every turn with advice for
 // every party.
+import { issueLive } from './issues.js';
 import { rngFor } from './rng.js';
 import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
@@ -313,7 +314,7 @@ export function pollingBrief(state, world) {
   const tp = leaders.reduce((t, x) => t + x.pull, 0) || 1;
   for (const x of leaders) { x.bestPm = round((x.pull / tp) * 85, 0); delete x.pull; }
   // issues: what voters call the most important problem, and which party they trust on it
-  const live = (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date));
+  const live = (world.issues || []).filter((i) => issueLive(state, i));
   const econ = state.economy || {};
   const pool = [
     { id: 'inflation', title: 'Inflation and interest rates', w: 20 + (econ.cpi || econ.inflation || 9) },

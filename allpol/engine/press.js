@@ -2,6 +2,7 @@
 // the Commentariat and the phone-in voices, the cartoon pick (scene and cast by code; the GM writes only the
 // caption), front pages per outlet, the TV bulletin, the radio open-line show, the ticker, Hansard records, the player's
 // story and the doorstep read. Code facts + the GM's words (templates when the GM is offline).
+import { issueLive } from './issues.js';
 import { staleNames } from './history.js';
 import { rngFor } from './rng.js';
 import { longDate, longDateFr, weekStart, dowOf, addDays, isSitting } from './time.js';
@@ -204,7 +205,7 @@ const rot = (arr, k) => (arr.length ? arr.map((_, i) => arr[(i + k) % arr.length
  * news moves.
  * @param {{week:number, date:string, anchors:Array<{id,title,fired?,npcId?,vote?,result?}>}} o
  */
-export function weekStories(world, { week = 1, date = null, anchors = [], seed = 0 } = {}) {
+export function weekStories(world, { week = 1, date = null, anchors = [], seed = 0, live: liveOf = null } = {}) {
   const LT = world.outletsRaw?.leadTopics || {};
   const d = date || weekStart(week);
   const out = [];
@@ -220,7 +221,8 @@ export function weekStories(world, { week = 1, date = null, anchors = [], seed =
     v.dissolved = true;
     out.splice(out.findIndex((s) => s.id === 'S-1979-12-14-dissolution'), 1);
   }
-  const live = (world.issues || []).filter((i) => (!i.live || i.live <= d) && (!i.until || d <= i.until));
+  // `liveOf` lets a caller with the game in hand say which issues are live in it (issues.js); the dates otherwise
+  const live = (world.issues || []).filter((i) => (liveOf ? liveOf(i, d) : (!i.live || i.live <= d) && (!i.until || d <= i.until)));
   const order = live.slice().sort((a, b) => hashStr(`${seed}|${week}|${a.id}`) - hashStr(`${seed}|${week}|${b.id}`));
   for (const i of order.slice(0, 6)) out.push({ id: `I-${i.id}`, topic: LT.byIssue?.[i.id] || 'house', title: i.title, issueId: i.id, anchor: false });
   return out;
@@ -319,7 +321,7 @@ export function weekPlan(state, world, anchors = []) {
   const cached = state.press.plans?.[state.week];
   if (cached) return cached;
   const outlets = outletsForWeek(state, world);
-  const stories = weekStories(world, { week: state.week, date: state.date, anchors: anchors.filter((a) => a.fired && !a.skipped), seed: state.seed });
+  const stories = weekStories(world, { week: state.week, date: state.date, anchors: anchors.filter((a) => a.fired && !a.skipped), seed: state.seed, live: (i, d) => issueLive(state, i, d) });
   const plan = leadPlan(world, { week: state.week, outlets: outlets.filter((o) => o.kind !== 'weekly'), stories, isActive: (id) => isActive(state, world, id), skipPhotos: [state.player.id], recent: recentLeads(state), seed: state.seed, stale: (x) => staleNames(state, world, x) });
   const out = { outlets, stories, plan };
   (state.press.plans ||= {})[state.week] = out;

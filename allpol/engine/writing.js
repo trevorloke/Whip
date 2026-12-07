@@ -1,6 +1,7 @@
 // Writing (DESIGN §13.3–§13.4, §2.2; ARCH §3 writing.js): briefs, the aide's pre-read (code only, free), aide
 // drafts (0.5×, never a Flop), Q and Score, result bands, reach and pickup, Triumph tracking, and the player's
 // story for the front page when a pickup roll succeeds.
+import { issueLive } from './issues.js';
 import { sourcingMod } from './gallery.js';
 import { RUBRIC, DOC_KINDS, SCORE, BANDS, DESK_MULT, REACH, PICKUP, QP, TRAIT_MODS, SPOKEN } from './rules/writing.js';
 import { DOC_KIND_TO_SERVER, RUBRIC_DIMS } from './gm-schemas.js';
@@ -33,7 +34,7 @@ export function briefFor(state, world, kind, { target = null, issue = null } = {
 /** Issues live at the current date (issues-1979.json `live`/`until`), riding-weighted first. */
 export function liveIssues(state, world) {
   const region = world.ridingById[state.player.ridingId]?.region;
-  return (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date))
+  return (world.issues || []).filter((i) => issueLive(state, i))
     .sort((a, b) => (b.regionWeights?.[region] ?? 1) - (a.regionWeights?.[region] ?? 1));
 }
 

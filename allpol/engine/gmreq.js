@@ -1,6 +1,7 @@
 // GM payloads from state (GM-CONTRACT §4–§5): the campaign record (L1), the recent block (L2), NPC cards and the
 // per-kind ctx. Player text is tag-stripped here (and again on the server). toBody() wraps a payload into the
 // API.md request body {v:1, data:{campaign_record, recent, request:{meta,...ctx}, submission, doc_kind, group, lang}}.
+import { issueLive } from './issues.js';
 import { quotesForJudge } from './gallery.js';
 import { SCHEMA_VERSION, DOC_KIND_TO_SERVER, LIMITS } from './gm-schemas.js';
 import { stripTags } from './lint.js';
@@ -62,7 +63,7 @@ export function recent(state, world) {
   return {
     weekSummaries: Object.entries(state.wraps).sort((a, b) => b[0] - a[0]).slice(0, 4).map(([w, x]) => `wk ${w}: ${truncWords(x.summary || '', 40)}`),
     headlines: Object.entries(state.press.frontPages).sort((a, b) => b[0] - a[0]).flatMap(([, pgs]) => pgs.map((x) => x.headline)).slice(0, 8),
-    stateDigest: { sitting: !!state.house.sitting, gallup: latest ? { ...latest.national, week: latest.week } : null, issues: (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)).slice(0, 4).map((i) => i.id), economy: e ? { cpi: e.cpi, unemployment: e.unemployment, prime: e.prime } : null, houseBusiness: state.house.pendingVotes.map((v) => v.motion).slice(0, 3) },
+    stateDigest: { sitting: !!state.house.sitting, gallup: latest ? { ...latest.national, week: latest.week } : null, issues: (world.issues || []).filter((i) => issueLive(state, i)).slice(0, 4).map((i) => i.id), economy: e ? { cpi: e.cpi, unemployment: e.unemployment, prime: e.prime } : null, houseBusiness: state.house.pendingVotes.map((v) => v.motion).slice(0, 3) },
   };
 }
 /** The judge's request.context (API.md): six short strings the server checks. */
@@ -139,7 +140,7 @@ export function buildPayload(state, world, kind, args = {}) {
       brief: { title: b.title, audience: b.audience, issue: b.issue?.title || null, wordBand: b.wordBand, cap: b.cap, partyLine: b.partyLine, newsHook: b.newsHook },
       submissionMeta: { title: String(d.title || '').slice(0, 120), lang: d.lang || 'en', words: wordCount(text) },
       factPackIds: (world.factpack || []).slice(0, 40).map((f) => f.id).filter(Boolean), reactionVoices: voices,
-      weekIssues: (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)).slice(0, 4).map((i) => i.id),
+      weekIssues: (world.issues || []).filter((i) => issueLive(state, i)).slice(0, 4).map((i) => i.id),
       riding: state.player.ridingDeferred ? null : world.ridingById[state.player.ridingId].name,
       // API.md: the judge reads the speaker from request.context and lets only request.npcs react.
       context: speakerContext(state, world),

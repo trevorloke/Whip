@@ -4,7 +4,7 @@
 // Real people speak only in their public register on policy (DESIGN §12.4): party lines, procedure, courtesies.
 // Words attributed to real people are invented and are never presented as quotations (the footer says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
-import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow } from '../bridge.js';
+import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow, issueLive } from '../bridge.js';
 import { lineOf } from '../../engine/copydesk.js';
 export { issueLabel, lowerLead };
 
@@ -12,7 +12,8 @@ export const PARTY_WORD = { PC: 'Tory', LIB: 'Grit', NDP: 'Dipper', SC: 'Crédit
 
 export function liveIssues(week = st()?.week || 1) {
   const date = isoOf(week, 3);
-  return (W()?.issues || []).filter((i) => (!i.live || i.live <= date) && (!i.until || i.until >= date));
+  // by the game, not only by the calendar: an issue made by one of history's events needs that event to have happened here
+  return (W()?.issues || []).filter((i) => (st() ? issueLive(st(), i, date) : (!i.live || i.live <= date) && (!i.until || i.until >= date)));
 }
 export function partyLine(issue, party) {
   // English only (owner feedback 7 Dec): the Créditistes' lines appear translated

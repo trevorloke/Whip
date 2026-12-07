@@ -469,3 +469,17 @@ test('B10: a character\'s end is a proper obituary from the record, and a new ch
   assert.doesNotMatch(f.paragraphs.join(' '), /undefined|NaN|\[object/);
   assert.doesNotMatch(all, /undefined|NaN|\[object/);
 });
+
+test('B9: an issue made by one of history\'s events is live only if that event happened in this game', async () => {
+  const { issueLive } = await import('../../engine/issues.js');
+  const g = await game({ seed: 11 });
+  const s = g.state, w = g.world;
+  const gas = w.issues.find((i) => i.id === 'gas_tax'), petro = w.issues.find((i) => i.id === 'petro_can');
+  s.date = '1979-12-20';
+  assert.equal(issueLive(s, petro), true);
+  assert.equal(issueLive(s, gas), false, 'no budget of history, no 18-cent excise to argue about');
+  s.flags.budget_tabled = true; s.anchors['S-1979-12-11-budget'] = { id: 'S-1979-12-11-budget', fired: true };
+  assert.equal(issueLive(s, gas), true);
+  s.anchors['S-1979-12-11-budget'].adapted = true;
+  assert.equal(issueLive(s, gas), false, 'another minister\'s budget is not that budget');
+});
