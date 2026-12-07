@@ -33,3 +33,4 @@ Writing quality (top priority for the GM):
 - Consistent AI judgements with better feedback and advice.
 - "Writing needs to 100x"; every interaction deeply considered; make the game more fun.
 - English-only game: French papers and broadcasts (La Presse, Le Devoir, Le Téléjournal, etc.) and francophone characters appear in English, as if translated. Keep French names/mastheads, but all text is English.
+- Leadership races are involved, major events too (own party or observing): candidate platforms, tours, debates, in-depth interviews, endorsements, delegate counts, convention night with ballots. Every election (general, by-election, leadership) is a key component: the player always has lots to do and/or see, whether running, organising, endorsing, covering (media) or watching.
