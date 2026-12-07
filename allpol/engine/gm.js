@@ -69,14 +69,25 @@ const sentencesOf = (text) => String(text || '').replace(/\s+/g, ' ').split(/(?<
 const NUMBERY = /\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|per cent|percent|half|dozen)\b/i;
 const BOILER = /^(for immediate release|my question is for|i rise today|the member will raise|i thank the)|will raise the matter|question is for the/i;
 const ASKS = /\b(call(s|ed)? on|urg(e|es|ed)|ask(s|ed|ing)?|demand(s|ed)?|propos(e|es|ed)|move that|should|must|will the (minister|prime minister|government)|when will|commit)\b/i;
-const head = (t, n = 9) => { const w = words(t); return w.slice(0, n).join(' ') + (w.length > n ? '…' : ''); };
+// a passage quoted back inside the desk's own quotation marks carries no double quotes of its own
+const head = (t, n = 9) => { const w = words(String(t || '').replace(/["“”]/g, '')); return w.slice(0, n).join(' ') + (w.length > n ? '…' : ''); };
+// the copy without its furniture: no dateline, no "FOR IMMEDIATE RELEASE", no headline in capitals
+const proseOf = (text) => String(text || '').split(/\n+/).map((l) => l.trim()).filter((l) => l && !/^(for immediate release|-30-|###)$/i.test(l) && !(l === l.toUpperCase() && /[A-Z]/.test(l) && wordCount(l) <= 12)).join(' ').replace(/^(?:[A-Z][A-Z .'-]{2,30}(?:,\s*[A-Za-z. ]{2,12})?)\s*(?:[—–-]+|\(CP\)\s*[—–-]*)\s*/, '').replace(/\b[A-Z]{3,}(?:,\s*[A-Z][a-z.]+)?\s*[—–]\s*/g, '');
+/** The sentence of a piece most worth quoting: a whole sentence, never a fragment or a dateline. */
+function bestSentence(text, maxWords = 30) {
+  const sents = sentencesOf(proseOf(text)).filter((x) => x !== x.toUpperCase() && wordCount(x) >= 5);
+  if (!sents.length) return '';
+  const score = (x) => (NUMBERY.test(x) ? 3 : 0) + (BOILER.test(x) ? -6 : 0) + (wordCount(x) > maxWords ? -4 : 0) - Math.abs(wordCount(x) - 14) / 6 + (/\?$/.test(x) ? -1 : 0);
+  const b = sents.slice().sort((a, c) => score(c) - score(a))[0];
+  return b.replace(/^["“]|["”]$/g, '');
+}
 /** The desk's read, tied to the player's own words (owner feedback 7 Dec: never generic): the passage, the reason, the fix. */
 function deskNotes(payload, scores, flags, rng, world = null) {
   const ctx = payload.ctx || {};
   const text = String(payload.submission || '');
   const n = wordCount(text);
   const [lo, hi] = ctx.brief?.wordBand || [50, 400];
-  const sents = sentencesOf(text);
+  const sents = sentencesOf(proseOf(text));
   const longest = sents.slice().sort((a, b2) => wordCount(b2) - wordCount(a))[0] || '';
   const lineScore = (x) => (NUMBERY.test(x) ? 3 : 0) + (/["“”]/.test(x) ? 2 : 0) + (BOILER.test(x) ? -6 : 0) - Math.abs(wordCount(x) - 14) / 6;
   const ranked0 = sents.slice().sort((a, b2) => lineScore(b2) - lineScore(a));
@@ -90,13 +101,15 @@ function deskNotes(payload, scores, flags, rng, world = null) {
   const [bestDim, bestScore] = ranked[0];
   const [worstDim, worstScore] = ranked[ranked.length - 1];
   const kind = ctx.docKind || payload.docKind || 'document';
+  // a reporter's copy is read as an editor reads it: no party line to carry, no riding to name
+  const press = ['news_story', 'column'].includes(kind) || /press gallery|reporter|columnist|broadcaster/i.test(String(ctx.role || ''));
   const FIX = {
     clarity: longest && wordCount(longest) > 28 ? `The sentence beginning "${head(longest)}" runs to ${wordCount(longest)} words. Split it in two and put the point in the first half.` : `Your opening, "${head(sents[0] || text)}", takes too long to arrive. Lead with the news, then explain it.`,
-    message: line ? `The party's line is missing. It is: "${head(line, 22)}" Say it once, in your own words, near the top.` : `It never says where your party stands. One sentence of position, near the top, before "${head(sents[1] || sents[0] || text, 6)}".`,
+    message: press ? `It is not clear what the story is. Say in one sentence, near the top, what happened and why it matters, before "${head(sents[1] || sents[0] || text, 6)}".` : line ? `The party's line is missing. It is: "${head(line, 22)}" Say it once, in your own words, near the top.` : `It never says where your party stands. One sentence of position, near the top, before "${head(sents[1] || sents[0] || text, 6)}".`,
     relevance: issue ? `Nothing ties it to this week. ${cap(issue)} is in every paper: name it in your first paragraph, then say what you want done.` : `"${head(sents[0] || text)}" could have been written any week. Hang it on something that happened in the last few days.`,
-    persuasion: `You state a position but give the reader no reason. After "${head(sents[Math.min(1, sents.length - 1)] || text, 7)}", add one figure or one example from ${town || 'the riding'}.`,
-    audience_fit: town && !flags.includes('local_hook') ? `It never mentions ${town}. Put a local name, place or number in the first two sentences, or the weekly will not run it.` : `It is not clear who "${head(sents[0] || text, 7)}" is written for. Pick the reader and speak to them.`,
-    authenticity: anach ? `"${anach}" does not belong in ${year}. A Gallery reporter will notice; find the period word.` : wordCount(longest) > 30 ? `"${head(longest || text, 8)}" is written, not spoken. Read it aloud and cut where you run out of breath.` : `It is correct and a little bloodless. One sentence in your own voice, about a person you have actually met${town ? ` in ${town}` : ''}, would make it yours.`,
+    persuasion: press ? `The reader is told, not shown. After "${head(sents[Math.min(1, sents.length - 1)] || text, 7)}", put a named source and a figure.` : `You state a position but give the reader no reason. After "${head(sents[Math.min(1, sents.length - 1)] || text, 7)}", add one figure or one example from ${town || 'the riding'}.`,
+    audience_fit: press ? `Who is "${head(sents[0] || text, 7)}" written for? A reader outside Ottawa needs the stakes in the second paragraph, not the tenth.` : town && !flags.includes('local_hook') ? `It never mentions ${town}. Put a local name, place or number in the first two sentences, or the weekly will not run it.` : `It is not clear who "${head(sents[0] || text, 7)}" is written for. Pick the reader and speak to them.`,
+    authenticity: anach ? `"${anach}" does not belong in ${year}. A Gallery reporter will notice; find the period word.` : wordCount(longest) > 30 ? `"${head(longest || text, 8)}" is written, not spoken. Read it aloud and cut where you run out of breath.` : `It is correct and a little bloodless. One sentence in your own voice, about a person you have actually ${press ? 'spoken to' : 'met'}${town && !press ? ` in ${town}` : ''}, would make it yours.`,
   };
   let weakest;
   if (flags.includes('too_short')) weakest = `At ${n} words it is too thin to do the job; the brief wants ${lo} to ${hi}. You have the opening ("${head(sents[0] || text, 7)}"); now add the fact and the ask.`;
@@ -107,8 +120,8 @@ function deskNotes(payload, scores, flags, rng, world = null) {
   let strongest;
   if (bestScore <= 1) strongest = n ? `"${head(punchy, 10)}" is the line to build on. Everything else should serve it.` : 'Nothing yet.';
   else {
-    const WHY = { clarity: 'it says one thing and says it plainly', message: 'it carries the party line without sounding like a press office', relevance: 'it is about this week, not last month', persuasion: 'it gives a reason, not just a position', audience_fit: 'it is pitched at the people who will actually read it', authenticity: `it sounds like you and like ${year}` };
-    strongest = `Your best line is "${head(punchy, 24)}": ${flags.includes('local_hook') && town && new RegExp(town, 'i').test(punchy) ? `it names ${town}, and the people at home will notice` : WHY[bestDim]}.`;
+    const WHY = { clarity: 'it says one thing and says it plainly', message: press ? 'it tells the reader what the story is' : 'it carries the party line without sounding like a press office', relevance: 'it is about this week, not last month', persuasion: 'it gives a reason, not just a position', audience_fit: 'it is pitched at the people who will actually read it', authenticity: `it sounds like you and like ${year}` };
+    strongest = `Your best line is "${head(punchy, 24)}": ${!press && flags.includes('local_hook') && town && new RegExp(town, 'i').test(punchy) ? `it names ${town}, and the people at home will notice` : WHY[bestDim]}.`;
   }
   // concrete next steps, most valuable first
   const advice = [];
@@ -117,11 +130,15 @@ function deskNotes(payload, scores, flags, rng, world = null) {
   else if (!has(/\d/) && !/^qp_/.test(kind)) advice.push('Put your strongest number in figures and move it into the first two sentences; an editor skims for digits.');
   if (/^qp_/.test(kind) && !has(/\?/)) advice.push('End with a direct question the minister must answer: "Will the minister…?" A statement is not a question.');
   if (['press_release', 'statement'].includes(kind) && !has(/["“”]/)) advice.push('Put one sentence in quotation marks under your own name. Papers print quotations; they paraphrase everything else.');
-  if (town && !flags.includes('local_hook') && !/^qp_|cabinet|caucus/.test(kind)) advice.push(`Name ${town} and one person, place or employer in it. A local name is what gets the piece into the weekly.`);
-  if (!ASKS.test(text)) advice.push('Say what you want done, by whom and by when. At the moment it describes a problem and stops.');
+  if (press && !has(/["“”]/)) advice.push('Nobody is quoted. Put one named person in quotation marks, from your notebook, in the first three paragraphs.');
+  if (press && kind === 'news_story' && /\b(I think|I believe|in my view|clearly|obviously)\b/i.test(text)) advice.push('Your own opinion is in a news story. Take it out, or give it to someone you can name.');
+  if (!press && town && !flags.includes('local_hook') && !/^qp_|cabinet|caucus/.test(kind)) advice.push(`Name ${town} and one person, place or employer in it. A local name is what gets the piece into the weekly.`);
+  if (!press && !ASKS.test(text)) advice.push('Say what you want done, by whom and by when. At the moment it describes a problem and stops.');
+  if (press && !has(/\b(said|told|according to|asked|replied)\b/i)) advice.push('Attribute it. Who said so, and to whom? A fact without a source is a rumour in print.');
   if (worstScore < 3 && advice.length < 3 && FIX[worstDim] !== weakest) advice.push(FIX[worstDim]);
   if (/^qp_/.test(kind) && advice.length < 3) advice.push(`Have the supplementary ready before you stand. If the minister dodges, repeat ${(text.match(/\$[\d,.]+|\d[\d,.]*\s?(?:per cent|jobs|families)/) || ['your figure'])[0]} and ask for a date.`);
-  if (!/^qp_/.test(kind) && advice.length < 2 && issue) advice.push(`Follow it up: a question in the House or a letter to the minister on ${issue} would make this a campaign instead of a statement.`);
+  if (!press && !/^qp_/.test(kind) && advice.length < 2 && issue) advice.push(`Follow it up: a question in the House or a letter to the minister on ${issue} would make this a campaign instead of a statement.`);
+  if (press && advice.length < 2) advice.push('Ring the other side before you file. One line from the people the story is about makes it harder to deny.');
   if (advice.length < 2) advice.push(`Read "${head(longest || sents[0] || text, 8)}" aloud. If you run out of breath, so will the reader; cut until you do not.`);
   void rng;
   return { weakest_point: truncWords(weakest, LIMITS.judge.weakestWords), strongest_point: truncWords(strongest, LIMITS.judge.strongestWords), advice: advice.slice(0, LIMITS.judge.advice.count).map((x) => truncWords(x, LIMITS.judge.advice.words)) };
@@ -183,7 +200,7 @@ function judgeResult(payload, world, scores, flags, rng, kind) {
     factual_errors: [], ...notes,
     standout_reason: any4 ? 'A line the Gallery will quote.' : null, topics: (payload.ctx?.weekIssues || []).slice(0, 2),
     reactions: deskReactions(payload, text, tone, rng),
-    quotable: truncWords(quoteFrom(text, 3), LIMITS.judge.quotableWords) || null, headline_if_picked_up: null,
+    quotable: truncWords(bestSentence(text, LIMITS.judge.quotableWords), LIMITS.judge.quotableWords) || null, headline_if_picked_up: null,
   };
   if (kind === 'qp_exchange') {
     const m = payload.ctx?.minister;

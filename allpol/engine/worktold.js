@@ -6,7 +6,7 @@ import { card, isActive } from './npc.js';
 import { partyOf, partyIds } from './parties.js';
 import { fresh, sceneFacts } from './lines.js';
 import { ministersNow, leaderNow, pmNow, govParty } from './ministry.js';
-import { lowerKeep, poss } from './util.js';
+import { lowerKeep, poss, seatsWord } from './util.js';
 
 const LEG = {
   ON: ['Queen\'s Park', 'Toronto'], QC: ['the National Assembly', 'Quebec City'], NS: ['Province House', 'Halifax'], NB: ['the Legislative Assembly', 'Fredericton'], PE: ['Province House', 'Charlottetown'],
@@ -51,7 +51,7 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const sitting = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && isActive(state, world, id));
   const mps = rng.shuffle(sitting).slice(0, 3).map(nm).filter(Boolean);
   const own = rng.shuffle(sitting.filter((id) => partyOf(state, world, id) === p.party)).slice(0, 2).map(nm).filter(Boolean);
-  const figure = fresh(state, rng, 'work.figure', [`inflation at ${F.pi} per cent`, `the bank rate at ${F.bank} per cent`, `unemployment at ${F.u} per cent`, F.minority ? `a government ${F.short} votes short of a majority` : `a government with ${F.govSeats} seats`, F.poll ? `the ${F.poll.pollster} that has the government at ${F.poll.gov}` : `a House of ${F.total} with no party sure of it`]);
+  const figure = fresh(state, rng, 'work.figure', [`inflation at ${F.pi} per cent`, `the bank rate at ${F.bank} per cent`, `unemployment at ${F.u} per cent`, F.minority ? `a government ${F.short} votes short of a majority` : `a government with ${seatsWord(F.govSeats)}`, F.poll ? `the ${F.poll.pollster} that has the government at ${F.poll.gov}` : `a House of ${F.total} with no party sure of it`]);
   const on = topic ? lowerKeep(topic) : null;
   const n = (band === 'rough' ? rng.int(3, 9) : rng.int(12, 40)) * 10;
   const president = nm(p.association?.presidentNpcId) || 'the association president';

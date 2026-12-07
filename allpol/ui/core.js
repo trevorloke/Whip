@@ -110,6 +110,8 @@ export function at(week, day = 0, time = null) {
   const d = toDate(isoOf(week, day));
   return `${DOWS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}${time ? ', ' + time : ''}`;
 }
+/** A week named inside a sentence: "in the week of 12 November 1979". */
+export function inWeekOf(week) { return String(weekOfLabel(week)).replace(/^Week of /, 'in the week of '); }
 export function weekOfLabel(week) {
   const d = toDate(isoOf(week, 0));
   return `Week of ${d.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCFullYear()}`;

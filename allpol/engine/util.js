@@ -79,3 +79,7 @@ export const partyTag = (k) => PARTY_TAGS[k] || (k ? String(k) : '');
 export const partyLong = (k) => PARTY_LONG[k] || PARTY_TAGS[k] || (k ? String(k) : '');
 /** The possessive of a name or a plural: "the banks'", "Hollis's", "farmers'". */
 export const poss = (t) => { const x = String(t || '').trim(); return !x ? x : /s$/i.test(x) && !/ss$/i.test(x) ? `${x}'` : `${x}'s`; };
+/** "1 seat", "26 seats". */
+export const seatsWord = (n) => `${n} seat${Number(n) === 1 ? '' : 's'}`;
+/** "32nd", "33rd". */
+export const ordinalNum = (n) => { const k = Number(n) || 0, t = k % 100; return `${k}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][Math.min(k % 10, 4) % 4] || 'th'}`; };

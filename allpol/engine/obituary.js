@@ -133,7 +133,7 @@ export function obituary(state, world, { mode = 'death' } = {}) {
   }
   if (T.judged === 1) work.push(`${He} wrote one piece that went out under ${his} own name, and it ${T.triumphs ? 'was a triumph' : T.successes ? 'landed well' : T.flops ? 'is better forgotten' : 'did its work'}.`);
   else if (T.judged) work.push(`${He} wrote ${num(T.judged)} pieces that went out under ${his} own name: ${T.triumphs ? `${num(T.triumphs)} ${T.triumphs === 1 ? 'was a triumph' : 'were triumphs'}` : 'none was a triumph'}${T.successes ? `, ${num(T.successes)} landed well` : ''}${T.flops ? `, and ${num(T.flops)} ${T.flops === 1 ? 'is' : 'are'} better forgotten` : ''}.`);
-  if (T.best && ['triumph', 'success'].includes(T.best.band)) work.push(`${His} ${lowerKeep(T.best.kind)}${T.best.title ? ` "${truncWords(T.best.title, 12)}"` : ''} is the one people quote${T.best.quote ? `: "${truncWords(T.best.quote, 26)}"` : '.'}`);
+  if (T.best && ['triumph', 'success'].includes(T.best.band)) work.push(`${His} ${lowerKeep(T.best.kind)}${T.best.title ? ` "${truncWords(T.best.title, 12)}"` : ''} is the one people quote${T.best.quote && /[.!?…]$/.test(String(T.best.quote).trim()) && String(T.best.quote).trim().split(/\s+/).length >= 6 ? `: "${truncWords(String(T.best.quote).replace(/["“”]/g, ''), 30)}"` : '.'}`);
   if ((p.accomplishments || []).length) work.push(`${He} ${has} to ${his} name ${list((p.accomplishments || []).slice(0, 2).map((a) => `work on ${lowerKeep(String(a.file || a.kind).replace(/_/g, ' '))}`))}.`);
   if (work.length) paragraphs.push(work.join(' '));
   // 4. elections

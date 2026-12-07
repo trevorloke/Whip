@@ -1,7 +1,8 @@
 // Elections and polling (owner feedback 7 Dec): election night results (general and by-elections) with the seat bar,
 // the province map, vote and swing bars, seats changing hands, notable results, the player's riding ballot and a
 // debrief for every party; the campaign desk; and the polling brief (national, regions, leaders, issues, advice).
-import { S, g, st, W, art, esc, toast, weekOfLabel } from '../core.js';
+import { seatsWord, ordinalNum } from '../bridge.js';
+import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Other' };
@@ -47,7 +48,7 @@ function results(arg) {
   }
   const provs = Object.fromEntries(Object.entries(e.provs).map(([p, P]) => [p, { seats: P.seats, leader: P.leader, label: p, playerHere: e.mine && W().ridingById[e.mine.id]?.prov === p }]));
   const gains = Object.entries(e.gains || {}).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
-  return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(e.parliament)}th Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${esc(e.changes.length)} seats changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PN[e.oldGov])}s are out.` : ''}</p></header>${nav}
+  return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(ordinalNum(e.parliament))} Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changes.length))} changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PN[e.oldGov])}s are out.` : ''}</p></header>${nav}
   <div class="ui-panel"><h2>The new House</h2>${seatLegend(e.seats, { mine })}${seatBar(e.seats, { total: 282, majority: 142 })}<p class="ui-dim">${Object.entries(e.seats).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n} (${sign(n - (e.prevSeats[k] || 0))})`).join(' · ')}</p></div>
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The popular vote</h2>${shareBars(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, pct: v, delta: e.swing[k] })), { mine })}<p class="ui-dim">Change from the last election in small type.</p></div>
   <div class="ui-panel">${art.provinceMap({ provinces: provs, hemicycle: {} }, { labels: true, title: 'Who won each province' })}<details open><summary>Province by province</summary><table class="ui-table"><thead><tr><th>Prov.</th><th>Seats</th><th>Vote</th></tr></thead><tbody>${Object.entries(e.provs).map(([p, P]) => `<tr><td><i class="ui-dot ui-dot--${esc(P.leader)}"></i>${esc(p)}</td><td>${Object.entries(P.seats).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</td><td>${Object.entries(P.vote).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</td></tr>`).join('')}</tbody></table></details></div></div>
@@ -89,7 +90,7 @@ export function pollsPanel(b, { full = false } = {}) {
 export function campaignPanel(c) {
   if (!c) return '';
   const cal = c.general ? `<ol class="ui-campaign-cal">${c.calendar.map((x) => `<li class="${x.done ? 'is-done' : ''}${x.now ? ' is-now' : ''}"><b>${esc(x.label)}</b> <small>${esc(x.weeksLeft)} wk${x.weeksLeft === 1 ? '' : 's'} out</small>${x.text ? `<br><span class="ui-dim">${esc(x.text)}</span>` : ''}</li>`).join('')}</ol>` : '';
-  const by = c.byElections.map((b) => `<li><b>${esc(b.name)}</b>: polling day ${esc(weekOfLabel(b.pollingWeek))}${b.playerCandidate ? ' · <b>you are the candidate</b>' : b.playerHours ? ` · you have given ${esc(b.playerHours)} h` : ''}${b.canContest ? ` <button type="button" class="ui-btn ui-btn--small" data-action="by-contest" data-id="${esc(b.ridingId)}">Run here</button>` : ''}${slateList(b.candidates || [])}</li>`).join('');
+  const by = c.byElections.map((b) => `<li><b>${esc(b.name)}</b>: polling day ${esc(inWeekOf(b.pollingWeek))}${b.playerCandidate ? ' · <b>you are the candidate</b>' : b.playerHours ? ` · you have given ${esc(b.playerHours)} h` : ''}${b.canContest ? ` <button type="button" class="ui-btn ui-btn--small" data-action="by-contest" data-id="${esc(b.ridingId)}">Run here</button>` : ''}${slateList(b.candidates || [])}</li>`).join('');
   return `<div class="ui-panel ui-campaign"><h2>${c.general ? `The campaign: ${esc(c.weeksLeft)} weeks to polling day` : 'By-elections'}</h2>${cal}${by ? `<ul>${by}</ul>` : ''}${(c.candidates || []).length ? `<h3>On the ballot in your riding</h3>${slateList(c.candidates)}` : ''}
   <p class="ui-help">Campaign activities are open in your plan: canvassing, local ads, the all-candidates debate, the leader's tour stop, endorsements, platform pitches, debate prep and get-out-the-vote.${c.general ? ` Your work has added ${esc(Math.round(c.push * 100) / 100)} points to the party nationally.` : ''}</p><p class="ui-more-link">${c.general ? '<a href="#campaign">The campaign trail: the tours and the leaders\' debate ›</a> · ' : ''}<a href="#polls">The polling brief ›</a></p></div>`;
 }

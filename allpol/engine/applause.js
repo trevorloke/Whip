@@ -36,7 +36,20 @@ export function issueOfText(state, world, text) {
   const lower = String(text || '').toLowerCase();
   if (!lower) return null;
   const live = (world.issues || []).filter((i) => issueLive(state, i));
-  return live.find((i) => String(i.title || '').toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 4).some((w) => lower.includes(w)) || lower.includes(String(i.id).replace(/_/g, ' '))) || null;
+  // the issue whose own words the text uses most (not merely the first one that shares a word)
+  let best = null, bestN = 0;
+  for (const i of live) {
+    const ws = [...new Set([...String(i.title || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.say || '').toLowerCase().split(/[^\p{L}]+/u), ...(i.words || [])].filter((w) => w.length > 4 && !GENERIC_WORDS.has(w)))];
+    let n = lower.includes(String(i.id).replace(/_/g, ' ')) ? 2 : 0;
+    for (const w of ws) { let at = lower.indexOf(w); while (at >= 0) { n++; at = lower.indexOf(w, at + w.length); } }
+    if (n > bestN) { best = i; bestN = n; }
+  }
+  return best;
+}
+const GENERIC_WORDS = new Set(['canada', 'canadian', 'federal', 'government', 'credit', 'rates', 'prices', 'policy', 'national', 'issue']);
+/** What a document is about: its title counts most, then its text; the brief's issue only when the words name none. */
+export function issueOfDoc(state, world, doc) {
+  return issueOfText(state, world, `${doc.title || ''} ${doc.title || ''} ${doc.title || ''} ${doc.text || ''}`) || (doc.brief?.issue?.id ? (world.issues || []).find((i) => i.id === doc.brief.issue.id) || doc.brief.issue : null);
 }
 
 function roomOf(state) {
@@ -97,7 +110,7 @@ export function applyDocApplause(state, world, doc) {
     }
     if (entry.names.length) entry.regard = entry.names.slice(0, L.named);
     // what the piece spoke for: the issue, and the side
-    const issue = doc.brief?.issue || null;
+    const issue = issueOfDoc(state, world, doc);
     const party = posOf(state) === 'media' ? null : p.party;
     if (issue?.id && party) {
       const amt = Math.min(APPLAUSE.issueCapWeek - L.issue, (a.count / 10) * APPLAUSE.issuePer10);

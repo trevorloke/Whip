@@ -19,7 +19,7 @@ import { workSlots, keepWorkLines } from './worktold.js';
 import { LIMITS } from './gm-schemas.js';
 import { tickMenaces } from './menaces.js';
 import { tickRiding, doorstepFacts, initRiding } from './riding.js';
-import { tickWorld } from './world.js';
+import { tickWorld, addDriver } from './world.js';
 import { initEconomy } from './econ.js';
 import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces, stopConditions } from './events.js';
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
@@ -202,6 +202,27 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     if (hold) v.playerVote = null;
     const res = routineDivision(state, world, v);
     divisions.push({ id: v.id, yeas: res.yeas, nays: res.nays });
+    // a division the government loses is not routine: it is news, it costs the government standing, and a lost
+    // bill or lost supply is followed by a vote of confidence at the next sitting
+    {
+      const gov = state.government?.party || 'PC';
+      const govSponsored = (v.sponsor || 'government') !== 'opposition';
+      const lost = govSponsored ? res.yeas < res.nays : res.yeas > res.nays;
+      if (lost && !hold) {
+        const what = String(v.motion || 'the motion').replace(/^(Second|Third) reading of Bill (C-\d+), /, 'Bill $2, ').replace(/^Concurrence in /, '').replace(/^An opposition motion/, 'an opposition motion').replace(/^Supplementary estimates \(B\)/, 'the supplementary estimates');
+        addDriver(state, { party: gov, amount: govSponsored ? -0.3 : -0.15, label: govSponsored ? 'Defeated in the House' : 'Lost a vote to the opposition', decayWeeks: 6, source: 'house' });
+        if (state.parties?.[gov]) state.parties[gov].leaderSecurity = Math.max(0, (state.parties[gov].leaderSecurity ?? 70) - (govSponsored ? 3 : 1));
+        (state.house.govDefeats ||= []).push({ week: wk, id: v.id, motion: v.motion, yeas: res.yeas, nays: res.nays });
+        if (state.house.govDefeats.length > 12) state.house.govDefeats.shift();
+        let next = null;
+        for (let n = wk + 1; n <= wk + 8; n++) if (isSitting(world, n)) { next = n; break; }
+        // the opposition's next motion of non-confidence comes at once (continuity.scheduleConfidence holds the vote);
+        // before the December budget vote that vote is already the test
+        const follows = !!(govSponsored && next && !state.flags.campaign && state.government?.minority && state.house.nextConfidenceWeek && !state.house.pendingVotes.some((x) => x.confidence));
+        if (follows) state.house.nextConfidenceWeek = Math.min(state.house.nextConfidenceWeek, next);
+        anchors.push({ id: `${v.id}-lost`, title: govSponsored ? `The government's defeat on ${what}` : `The government's loss on ${what}`, fired: true, outcome: `${govSponsored ? `The government lost the vote on ${what}, ${res.yeas} to ${res.nays}` : `The House passed ${what} against the government, ${res.yeas} to ${res.nays}`}${follows ? '; the opposition will move non-confidence when the House next sits' : ''}`, division: { yeas: res.yeas, nays: res.nays } });
+      }
+    }
   }
   if (wk === HOUSE.committeeWeek) assignCommittee(state, world);
   // 11. vacancies and selection rounds

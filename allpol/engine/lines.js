@@ -8,7 +8,7 @@
 // week) and the memory moves on. No number is invented: figures come from the economy, the polls, the seat count and
 // the divisions the engine holds. Real people are given only ordinary parliamentary argument.
 import { liveRecord } from './liverecord.js';
-import { round, truncWords } from './util.js';
+import { round, truncWords, seatsWord } from './util.js';
 
 const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 const low = (t) => (t && /^[A-Z][a-z]/.test(t) && !/^(Mr|Mrs|Madam|Canada|Canadian|Canadians|Quebec|Quebecers|Alberta|Ontario|Ottawa|Petro|Jerusalem|Indochinese|I|Liberal|Tory|Conservative|New Democrat|Parliament|Atlantic|British|Newfoundland|Western)\b/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
@@ -134,7 +134,7 @@ const Q_EVIDENCE = {
     return `The front page of ${h.outlet} this week reads "${h.headline}". That is the country this government is supposed to be running.`;
   },
   poll: (c) => (c.F.poll && c.F.poll.lead !== c.F.gov && c.party !== c.F.gov ? `The ${c.F.poll.pollster} has this government at ${c.F.poll.gov} per cent, and the country is trying to tell it something.` : null),
-  seats: (c) => (c.F.minority && c.lead ? `This government has ${c.F.govSeats} seats in a House where ${c.F.majority} is a majority, and it governs as though it had never counted.` : null),
+  seats: (c) => (c.F.minority && c.lead ? `This government has ${seatsWord(c.F.govSeats)} in a House where ${c.F.majority} is a majority, and it governs as though it had never counted.` : null),
   division: (c) => (c.F.div ? `This House divided ${c.F.div.yeas} to ${c.F.div.nays} on ${c.F.div.title} only days ago.` : null),
   home: (c, rng) => `At ${homeOf(c.R, rng)} in ${c.riding} they do not read the minister's statements; they read their bills.`,
   home2: (c, rng) => `I was at ${homeOf(c.R, rng)} in ${c.riding} on Saturday. Nobody there asked me about procedure.`,
@@ -219,7 +219,7 @@ const A_BODY = {
   process: (c) => `The government has set out its course on ${c.topic} in this House, and it will bring its measures forward in the proper way, at the proper time, where every member can vote on them.`,
   work: (c) => `Ministers have been at work on ${c.topic} since the day they were sworn in. The honourable member will see the results in legislation, not in headlines.`,
   listen: (c) => `I have met the people affected by ${c.topic}, in their communities and not only in this city, and the policy will show that somebody listened.`,
-  minority: (c) => (c.F.minority ? `In a House where no party has ${c.F.majority} seats, the government will govern by putting its program forward and letting every member answer for a vote.` : null),
+  minority: (c) => (c.F.minority ? `In a House where no party has ${seatsWord(c.F.majority)}, the government will govern by putting its program forward and letting every member answer for a vote.` : null),
   poll: (c) => (c.F.poll && c.F.poll.lead === c.F.gov ? `The honourable member may have noticed that the country, when it is asked, prefers this government to the alternative.` : null),
 };
 const A_CLOSE = [

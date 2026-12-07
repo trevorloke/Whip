@@ -1,7 +1,7 @@
 // People: the Rolodex (cards with faces, party emblems and regard as a word), a person's page (their public file,
 // what they remember of you, what is owed, promises, conversations, and ways to get in touch), and your Career
 // (the campaign poster, the five bars, merit, objectives, the next door, milestones and the scrapbook).
-import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, inWeekOf } from '../core.js';
 import { CHANNELS, partyLong } from '../bridge.js';
 
 export function render({ sub, args }) {
@@ -44,7 +44,7 @@ function person(id) {
   <div class="ui-panel"><h2>Get in touch</h2><div class="ui-chips">${chans.map(([k, c]) => `<button type="button" class="ui-btn ui-btn--small" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}">${art.icon({ phone: 'telephone', note: 'scroll', meeting: 'handshake', dinner: 'glass', letter: 'envelope' }[k] || 'speech', { size: 14 })} ${esc(c.label)}</button>`).join('')}</div></div>
   ${v ? `<div class="ui-person-grid"><div class="ui-panel"><h2>What they remember</h2>${v.memory.length ? `<ul>${v.memory.slice(-8).reverse().map((m) => `<li>${esc(typeof m === 'string' ? m : m.text || m.label || '')}${m.week ? ` <i class="ui-dim">${esc(weekOfLabel(m.week))}</i>` : ''}</li>`).join('')}</ul>` : '<p class="ui-dim">Nothing yet. You are a name on a list.</p>'}
   <p>Favours: ${v.owed.toYou ? `they owe you ${v.owed.toYou}` : 'they owe you nothing'}; ${v.owed.byYou ? `you owe them ${v.owed.byYou}` : 'you owe them nothing'}.</p></div>
-  <div class="ui-panel"><h2>Promises</h2>${v.promises.length ? `<ul>${v.promises.map((p) => `<li>${esc(p.text || p.label || '')} <span class="ui-chip">${esc(p.status || 'open')}</span>${p.dueWeek ? ` <i>due ${esc(weekOfLabel(p.dueWeek))}</i>` : ''}</li>`).join('')}</ul>` : '<p class="ui-dim">None.</p>'}
+  <div class="ui-panel"><h2>Promises</h2>${v.promises.length ? `<ul>${v.promises.map((p) => `<li>${esc(p.text || p.label || '')} <span class="ui-chip">${esc(p.status || 'open')}</span>${p.dueWeek ? ` <i>due ${esc(inWeekOf(p.dueWeek))}</i>` : ''}</li>`).join('')}</ul>` : '<p class="ui-dim">None.</p>'}
   <h2>Conversations</h2>${v.threads.length ? `<ul>${v.threads.map((t) => `<li><a href="#pm/${esc(t.id)}">${esc(t.topic || CHANNELS[t.channel]?.label || 'Conversation')}</a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet.</p>'}</div></div>` : ''}</section>`;
 }
 

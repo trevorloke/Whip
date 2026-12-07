@@ -123,7 +123,9 @@ export const activeRace = (state, party) => (state.races || []).find((r) => r.pa
 
 function realContenders(state, world, party, n) {
   const leader = state.parties[party]?.leaderId;
-  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && x.ridingId && state.ridings[x.ridingId]?.mp === x.id && isActive(state, world, x.id))
+  // a leader who has stepped down stays stepped down (owner feedback 7 Dec): no former leader comes back for the crown
+  const former = new Set([...(state.parties[party]?.formerLeaders || []), ...Object.keys(state.npcs || {}).filter((id) => state.npcs[id]?.leaderEmeritus)]);
+  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && !former.has(x.id) && x.ridingId && state.ridings[x.ridingId]?.mp === x.id && isActive(state, world, x.id))
     .sort((a, b) => (b.stats?.profile || 0) - (a.stats?.profile || 0)).slice(0, n);
 }
 
@@ -133,8 +135,13 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   const rng = rngFor(state, 'race', party, state.week);
   const region = () => rng.pick(['Ontario', 'Quebec', 'Atlantic', 'Prairies', 'BC']);
   const cands = [];
-  for (const x of realContenders(state, world, party, 2)) cands.push({ id: x.id, support: 18 + (x.stats?.profile || 30) / 6 });
-  const nNew = rng.int(2, 3);
+  // the first race in a party has two established names; later ones belong more and more to new faces
+  const nth = (state.races || []).filter((r) => r.party === party).length;
+  for (const x of realContenders(state, world, party, nth === 0 ? 2 : 1)) cands.push({ id: x.id, support: (nth === 0 ? 18 : 15) + (x.stats?.profile || 30) / 6 });
+  // the leader who is going is out of it for good
+  const going = state.parties[party].leaderId;
+  if (going) { const fl = (state.parties[party].formerLeaders ||= []); if (!fl.includes(going)) fl.push(going); }
+  const nNew = rng.int(2, 3) + (nth > 0 ? 1 : 0);
   for (let i = 0; i < nNew; i++) {
     const reg = region();
     const id = generateNpc(state, world, { role: 'leadership_candidate', kind: 'mp', region: reg, lang: reg === 'Quebec' ? 'fr' : 'en', party, tier: 'S', born: rng.int(1925, 1945) });
@@ -200,6 +207,8 @@ export function tickRaces(state, world) {
     for (const k of partyIds(state, { includeOther: false })) {
       const party = state.parties[k];
       if (activeRace(state, k) || state.flags.campaign || !party.leaderId) continue;
+      // a leader the party has only just chosen is given time
+      if (party.leaderSince != null && state.week - party.leaderSince < 60) continue;
       const risk = (party.leaderSecurity ?? 70) < 40 ? 0.35 : (party.discontent || 0) > 60 ? 0.2 : 0.03;
       if (rngFor(state, 'leader-review', k, state.week).chance(risk)) out.push({ text: `${pname(state, k)} leader ${nameOf(state, world, party.leaderId)} announces a resignation.`, race: openRace(state, world, k, { cause: 'review' }) });
     }
@@ -241,6 +250,9 @@ function convention(state, world, race) {
   party.leaderId = race.winner;
   party.leadershipOpen = false;
   party.leaderSecurity = 85;
+  party.leaderSince = state.week;
+  party.discontent = Math.min(party.discontent || 0, 20);
+  if (prev && prev !== race.winner) { const fl = (party.formerLeaders ||= []); if (!fl.includes(prev)) fl.push(prev); }
   state.flags[`${race.party.toLowerCase()}_leadership_open`] = false;
   if (prev && prev !== race.winner && prev !== state.player.id && state.npcs[prev] !== undefined) dyn(state, prev).leaderEmeritus = true;
   if (state.government?.party === race.party) state.government.pm = race.winner;

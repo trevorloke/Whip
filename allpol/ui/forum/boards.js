@@ -3,7 +3,7 @@
 // (ui/forum/store.js). Procedure is expressed as separate boards, the way PolUK and PolCan did it. Reading is
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
-import { isSitting, DOC_KINDS, lowerKeep, partyTag } from '../bridge.js';
+import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord } from '../bridge.js';
 import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
 import { makeRooms } from './rooms.js';
@@ -319,7 +319,7 @@ function referenceFigure(c, topics) {
   const bar = (st0, total) => `<span class="ui-ref-bar" role="img" aria-label="${esc(Object.entries(st0 || {}).map(([k, v]) => `${k} ${v}`).join(', '))}">${Object.entries(st0 || {}).map(([k, v]) => `<i style="width:${((100 * v) / Math.max(1, total)).toFixed(1)}%;background:${PROV_PARTY_COL[k] || PROV_PARTY_COL[mapParty(k)] || '#8a8f99'}" title="${esc(k)} ${esc(v)}"></i>`).join('')}</span>`;
   const rows = pv.map((x) => {
     const prem = x.premier?.npcId ? who(x.premier.npcId) : null;
-    return `<tr${x.code === c.prov ? ' class="is-mine"' : ''}><th scope="row">${esc(x.name)}</th><td class="ui-ref-prem">${prem ? art.face(prem, { size: 'xs' }) : ''}<span>${esc(x.premier?.name || '—')}${x.premier?.party ? ` <b>${esc(x.premier.party)}</b>` : ''}</span></td><td>${bar(x.standings, x.seatsLegislature)}<small>${esc(x.seatsLegislature)} seats</small></td><td><span class="ui-ref-fed" style="width:${Math.max(4, (100 * (x.federalSeats || 0)) / fedTotal * 2.5).toFixed(0)}%"></span><small>${esc(x.federalSeats)}</small></td><td><span class="ui-ref-temp" style="--t:${Number(x.temperature) || 50}"></span><small>${esc(x.temperature)}</small></td></tr>`;
+    return `<tr${x.code === c.prov ? ' class="is-mine"' : ''}><th scope="row">${esc(x.name)}</th><td class="ui-ref-prem">${prem ? art.face(prem, { size: 'xs' }) : ''}<span>${esc(x.premier?.name || '—')}${x.premier?.party ? ` <b>${esc(x.premier.party)}</b>` : ''}</span></td><td>${bar(x.standings, x.seatsLegislature)}<small>${seatsWord(esc(x.seatsLegislature))}</small></td><td><span class="ui-ref-fed" style="width:${Math.max(4, (100 * (x.federalSeats || 0)) / fedTotal * 2.5).toFixed(0)}%"></span><small>${esc(x.federalSeats)}</small></td><td><span class="ui-ref-temp" style="--t:${Number(x.temperature) || 50}"></span><small>${esc(x.temperature)}</small></td></tr>`;
   }).join('');
   const table = pv.length ? `<figure class="ui-ref"><figcaption>The provinces and territories. Legislature standings as of each one's last general election; federal seats under the 1976 representation order; federal–provincial temperature is a game estimate (0 cold, 100 warm).</figcaption><div class="ui-ref-scroll"><table class="ui-table ui-ref-table"><thead><tr><th scope="col">Province</th><th scope="col">Premier</th><th scope="col">Legislature</th><th scope="col">Federal seats</th><th scope="col">Temperature</th></tr></thead><tbody>${rows}</tbody></table></div></figure>` : '';
   const notes = Object.entries(topics).slice(0, 12).map(([t, list]) => `<details class="ui-ref-notes"><summary>${esc(t.replace(/_/g, ' ').replace(/^./, (m) => m.toUpperCase()))} <small>${list.length} note${list.length === 1 ? '' : 's'}</small></summary><ul>${list.slice(0, 12).map((f) => `<li>${esc(f.text)} <span class="ui-conf">${esc(f.conf || '')}</span></li>`).join('')}</ul></details>`).join('');
@@ -566,7 +566,7 @@ function provinceThreads(c) {
     const wk = pv.nextElection && pv.nextElection <= isoOf(c.week, 6) && pv.nextElection >= '1979-06-04' ? Math.max(1, Math.min(c.week, weekOfIso(pv.nextElection))) : 1;
     const premier = pv.premier?.npcId ? who(pv.premier.npcId) : pv.premier ? extra(`gen_premier_${pv.code}`, pv.premier.name, `Premier of ${pv.name}`, { party: mapParty(pv.premier.party) }) : CLERK();
     const st0 = Object.entries(pv.standings || {}).map(([k, v]) => `${k} ${v}`).join(', ');
-    const posts = [P('post', premier, wk, 1, '11:00', [`${pv.name}: ${pv.seatsLegislature} seats in the legislature (${st0}; ${pv.standingsAsOf}). ${pv.federalSeats} federal seats.`, `Federal–provincial temperature: ${pv.temperature}/100 (a game estimate).`])];
+    const posts = [P('post', premier, wk, 1, '11:00', [`${pv.name}: ${seatsWord(pv.seatsLegislature)} in the legislature (${st0}; ${pv.standingsAsOf}). ${pv.federalSeats} federal seats.`, `Federal–provincial temperature: ${pv.temperature}/100 (a game estimate).`])];
     if (pv.nextEvent?.historicalResult && pv.nextElection && pv.nextElection <= isoOf(c.week, 6)) posts.push(P('system', null, weekOfIso(pv.nextElection), 1, '23:00', `${pv.nextEvent.event}, ${pv.nextElection}: ${Object.entries(pv.nextEvent.historicalResult).map(([k, v]) => `${k} ${v}`).join(', ')} [${pv.conf?.nextElection || 'firm'}].`));
     return { id: `prov-${pv.code}`, title: `${pv.name}${pv.premier ? ` · Premier ${pv.premier.name} (${partyTag(pv.premier.party)})` : ''}`, starter: premier, week: posts.length > 1 ? weekOfIso(pv.nextElection) : 1, tags: pv.code === c.prov ? ['Your province'] : [], posts };
   })];

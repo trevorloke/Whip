@@ -1,6 +1,7 @@
 // The House: the hub (seats, votes to come, divisions taken, your QP slot), the chamber drawn top-down, vote night
 // (the whip's line, the Créditistes, the tally band, your vote, then members rising row by row), and the Pulse
 // (polls, the map, the seat count, the parties).
+import { seatsWord, ordinalNum } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel } from '../core.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
@@ -20,7 +21,7 @@ function hub() {
   const gov = h.government;
   const divs = [...(s.house.divisions || [])].reverse().slice(0, 8);
   return `<section class="ui-house"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. 142 makes a majority.</p></header>
-  <div class="ui-panel ui-commons"><div class="ui-commons-cap"><span>The House of Commons · 31st Parliament · 282 seats</span></div>${seatLegend(h.seats, { mine: s.player.party })}<div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div>${seatBar(h.seats, { total: 282, majority: 142 })}<p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></div>
+  <div class="ui-panel ui-commons"><div class="ui-commons-cap"><span>The House of Commons · ${ordinalNum(s.parliament || 31)} Parliament · ${Object.keys(s.ridings || {}).length || 282} seats</span></div>${seatLegend(h.seats, { mine: s.player.party })}<div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div>${seatBar(h.seats, { total: 282, majority: 142 })}<p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></div>
   ${(() => { const on = g().live(); return on.length ? `<div class="ui-panel ui-live-hub"><h2>${art.icon('microphone', { size: 20 })} On now</h2>${liveList(on)}</div>` : ''; })()}
   ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}
   <div class="ui-house-grid">
@@ -96,7 +97,7 @@ function pulse() {
   return `<section class="ui-pulse"><header class="ui-pagehead"><h1>The Pulse</h1><p>${esc(p.disclaimer || '')}</p></header>
   <div class="ui-pulse-grid"><div class="ui-panel">${art.pollChart(p.poll, { width: 620 })}${art.pollList(p.poll)}${avg ? `<p class="ui-dim">Polling average, week ${avg.week}: ${Object.entries(avg.avg).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}${(p.poll?.footnote || []).map((f) => `<p class="ui-dim">${esc(f)}</p>`).join('')}</div>
   <div class="ui-panel">${art.provinceMap(p.map, { highlight: W().ridingById[st().player.ridingId]?.prov, labels: true, title: 'Seats by province' })}<details><summary>Seats by province, in a table</summary>${art.provinceTable(p.map)}</details></div></div>
-  <div class="ui-panel"><h2>The parties</h2><ul class="ui-parties">${(p.parties || []).map((x) => `<li>${art.emblem(x.id, { size: 40 })}<div><b>${esc(x.name)}</b><span>${x.seats} seats</span><span>Leader: ${x.leader ? art.nameTag(x.leader) : '—'}</span></div>${x.leader ? art.face(x.leader, { size: 'sm' }) : ''}</li>`).join('')}</ul></div>
+  <div class="ui-panel"><h2>The parties</h2><ul class="ui-parties">${(p.parties || []).map((x) => `<li>${art.emblem(x.id, { size: 40 })}<div><b>${esc(x.name)}</b><span>${seatsWord(x.seats)}</span><span>Leader: ${x.leader ? art.nameTag(x.leader) : '—'}</span></div>${x.leader ? art.face(x.leader, { size: 'sm' }) : ''}</li>`).join('')}</ul></div>
   ${p.economy ? `<div class="ui-panel"><h2>The economy</h2>${econ(p.economy)}</div>` : ''}${(p.drivers || []).length ? `<div class="ui-panel"><h2>What moved the numbers</h2><ul>${p.drivers.map((d) => `<li>${esc(typeof d === 'string' ? d : d.label || d.text || '')}</li>`).join('')}</ul></div>` : ''}</section>`;
 }
 function econ(e) {

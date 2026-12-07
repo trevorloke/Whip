@@ -24,7 +24,7 @@ const SETUPS = {
   objective_set_done: (s) => { s.player.objectiveSetsDone = 1; },
   post_won: (s) => { s.player.posts.push({ post: 'parl_secretary', tier: 1 }); },
   week_reached: (s) => { s.week = 500; },
-  arc_done: (s) => { s.arcs.a = { id: 'a', status: 'done' }; },
+  arc_done: (s) => { s.arcs.A7 = { id: 'A7', title: 'A harbour, post office or airport terminal', status: 'done' }; },
   deal_struck: (s) => { s.stats.deals = 1; },
   thread_count: (s) => { s.stats.threadsOpened = 1000; },
 };

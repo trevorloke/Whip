@@ -18,6 +18,7 @@ import { side } from './screens/side.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
 import { heroScene } from './kit/scene.js';
+import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
 
@@ -94,7 +95,7 @@ function shell(body) {
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
   <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
-    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : 'The 31st Parliament · Ottawa'}</span></a>
+    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : `The ${ordinalNum(s.parliament || 31)} Parliament · Ottawa`}</span></a>
     <div class="ui-hero-tools"><button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
     <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free</a>` : '<a href="#wrap">the week is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
   </header>

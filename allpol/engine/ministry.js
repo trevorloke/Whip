@@ -33,7 +33,7 @@ export function ministersNow(state, world) {
   const gov = govParty(state);
   // the key follows anything that can change who is a minister: the government, the week, and who has left the stage
   const gone = (world.ministry || []).map((m) => (state.npcs?.[m.npcId]?.status || 'a')[0]).join('');
-  const key = `${gov}|${state.government?.since || ''}|${state.week}|${state.phase}|${pmNow(state)}|${gone}|${state.parties?.[gov]?.seats || 0}`;
+  const key = `${gov}|${state.government?.since || ''}|${state.week}|${state.phase}|${pmNow(state)}|${gone}|${state.parties?.[gov]?.seats || 0}|${(state.parties?.[gov]?.formerLeaders || []).length}`;
   const hit = cache.get(state);
   if (hit && hit.key === key) return hit.list;
   const pm = pmNow(state);
@@ -44,14 +44,16 @@ export function ministersNow(state, world) {
   if (original) {
     for (const m of world.ministry || []) {
       if (/^Prime Minister$/i.test(m.title || '')) continue;
-      const ok = m.npcId && m.npcId !== pm && isActive(state, world, m.npcId) && partyOf(state, world, m.npcId) === gov && (m.house === 'Senate' || sits(state, m.npcId));
+      const ok = m.npcId && m.npcId !== pm && !(state.parties?.[gov]?.formerLeaders || []).includes(m.npcId) && isActive(state, world, m.npcId) && partyOf(state, world, m.npcId) === gov && (m.house === 'Senate' || sits(state, m.npcId));
       if (ok && !taken.has(m.npcId)) { taken.add(m.npcId); list.push({ npcId: m.npcId, name: card(state, world, m.npcId)?.name || m.name, title: m.title, portfolios: m.portfolios || [m.title], house: m.house || 'Commons', original: true }); }
       else if (!ok) vacant.push(m.title);
     }
   }
   const titles = original ? vacant : CORE;
   if (titles.length) {
-    const bench = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && !taken.has(id) && isActive(state, world, id) && partyOf(state, world, id) === gov)
+    // a former leader does not serve under a successor
+    const former = new Set(state.parties?.[gov]?.formerLeaders || []);
+    const bench = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && !taken.has(id) && !former.has(id) && !state.npcs?.[id]?.leaderEmeritus && isActive(state, world, id) && partyOf(state, world, id) === gov)
       .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
     titles.forEach((title, i) => { const id = bench[i]; if (!id) return; taken.add(id); list.push({ npcId: id, name: card(state, world, id)?.name || id, title, portfolios: [title], house: 'Commons', original: false }); });
   }

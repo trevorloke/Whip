@@ -8,7 +8,7 @@ import { rngFor } from './rng.js';
 import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { byElection, projectNow, SEAT_MODEL } from './seats.js';
-import { normalize, round, clamp, lowerKeep, partyTag } from './util.js';
+import { normalize, round, clamp, lowerKeep, partyTag, seatsWord } from './util.js';
 import { logLive } from './liverecord.js';
 import { issueTrust } from './applause.js';
 import { candName, candidatesView, meetCandidate } from './candidates.js';
@@ -119,7 +119,7 @@ function partyDebriefs(state, world, { seats, prevSeats, vote, swing, provs, gov
     const strong = Object.entries(provs).filter(([, P]) => P.leader === k).map(([pv]) => pv);
     const weak = Object.entries(provs).filter(([, P]) => (P.vote[k] || 0) < (vote[k] || 0) * 0.6 && (P.seats[k] || 0) === 0).map(([pv]) => pv);
     const verdict = k === gov ? (majority ? 'A majority: four years to govern without asking anyone.' : 'Government, but a minority: every confidence vote is a negotiation.') : k === oldGov ? 'Power lost. The post-mortem starts tonight and the leader\'s future with it.' : d > 0 ? 'A good night that grows the caucus.' : d < 0 ? 'A bad night: seats lost and questions to answer.' : 'Standing still.';
-    const fb = `${pn(k)}: ${n} seats (${d >= 0 ? '+' : ''}${d}), ${vote[k] ?? 0}% of the vote (${sw >= 0 ? '+' : ''}${sw}). ${verdict}${strong.length ? ` First in ${strong.join(', ')}.` : ''}`;
+    const fb = `${pn(k)}: ${seatsWord(n)} (${d >= 0 ? '+' : ''}${d}), ${vote[k] ?? 0}% of the vote (${sw >= 0 ? '+' : ''}${sw}). ${verdict}${strong.length ? ` First in ${strong.join(', ')}.` : ''}`;
     const adv = [];
     if (weak.length) adv.push(`Rebuild in ${weak.slice(0, 3).join(', ')}, where the party took no seats and ran well below its national vote.`);
     const near = Object.entries(provs).filter(([, P]) => P.leader !== k && (P.vote[k] || 0) >= (P.vote[P.leader] || 0) - 6).map(([pv]) => pv);

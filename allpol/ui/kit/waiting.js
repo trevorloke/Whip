@@ -37,7 +37,7 @@ function headlines(sinceWeek) {
   const feed = s?.press?.feed || {};
   const fresh = [], old = [];
   for (const wk of Object.keys(feed).map(Number).sort((a, b) => b - a).slice(0, 3)) {
-    for (const it of feed[wk]?.ticker || []) { const t = calm(String((typeof it === 'string' ? it : it?.text) || '').trim()); if (t) (wk > sinceWeek ? fresh : old).push(t); }
+    for (const it of feed[wk]?.ticker || []) { const t = (typeof it === 'object' && it?.plain && it.plain !== String(it.plain).toUpperCase() ? String(it.plain).trim() : null) || calm(String((typeof it === 'string' ? it : it?.text) || '').trim()); if (t) (wk > sinceWeek ? fresh : old).push(t); }
   }
   return { fresh: [...new Set(fresh)], old: [...new Set(old)] };
 }

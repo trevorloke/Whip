@@ -24,7 +24,7 @@ export const TESTS = {
   objective_set_done: (s) => (s.player.objectiveSetsDone || 0) > 0,
   post_won: (s, w, t) => s.player.posts.some((p) => (p.tier ?? 0) >= (t.tier ?? 0.5)),
   week_reached: (s, w, t) => s.week >= (t.n || 1),
-  arc_done: (s) => Object.values(s.arcs).some((a) => a.status === 'done'),
+  arc_done: (s, w, t) => Object.values(s.arcs).some((a) => a.status === 'done' && (!t?.arc || String(a.templateId || a.id || '').startsWith(t.arc)) && (!t?.match || new RegExp(t.match, 'i').test(`${a.title || ''} ${a.project || ''} ${a.what || ''}`))),
   deal_struck: (s) => s.stats.deals > 0,
   thread_count: (s, w, t) => s.stats.threadsOpened >= (t.n || 10),
 };

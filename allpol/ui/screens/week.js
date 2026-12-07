@@ -1,7 +1,7 @@
 // The week's wrap (Saturday's front page revealed, the ledger counted up, the commentariat, gossip, milestones),
 // fast-forward through a quiet recess, and the end of the slice (the December 1979 confidence vote: the government
 // falls or survives), with the scorecard.
-import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, inWeekOf } from '../core.js';
 import { meterLabel } from '../forum/actions.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
@@ -35,7 +35,7 @@ function wrap(week) {
   ${w.election ? `<div class="ui-panel ui-election-note"><h2>The country has voted</h2><p><b>${esc(w.election.headline || '')}</b></p>${seatLegend(w.election.seats || {}, { mine: s.player.party })}${seatBar(w.election.seats || {}, { total: 282, majority: 142 })}<p>${w.election.playerWon ? 'You are in the new Parliament.' : 'You are not in the new Parliament; the next campaign starts now.'}</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#night">Watch election night unfold ›</a><a class="ui-btn" href="#results/0">The full results ›</a></div></div>` : ''}
   ${(w.elections || []).filter((e) => e.kind === 'by').map((e) => `<div class="ui-panel ui-election-note"><h2>By-election night</h2><p>${esc(e.headline)}</p><a class="ui-btn" href="#results">The full result ›</a></div>`).join('')}
   ${current ? `<div class="ui-panel">${pollsPanel(g().view('polls'))}</div>` : ''}
-  ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks: ${esc(weekOfLabel(w.turnWeeks[0]))} and ${esc(weekOfLabel(w.turnWeeks[1]))}.</p>` : ''}
+  ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks: ${esc(weekOfLabel(w.turnWeeks[0]))} and ${esc(inWeekOf(w.turnWeeks[1]))}.</p>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ledger</h2><p class="ui-dim">Net movement this week: ${w.net >= 0 ? '+' : ''}${Math.round((w.net || 0) * 10) / 10}.</p><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet week.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</div>
   <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote">${String(c.text || '').split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}<cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}

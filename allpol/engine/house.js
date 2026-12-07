@@ -298,6 +298,18 @@ export function seatPlan(state, world) {
   return { seats, government: gSide.length, opposition: oSide.length, speaker: sp?.mpId || null };
 }
 
+// The House's ordinary business has names: a bill on a file that is live this week, an opposition day on another.
+const BILL_FOR = { oil_pricing: 'the Petroleum Administration Act amendments', petro_can: 'the Petro-Canada bill', mortgage_deductibility: 'the mortgage interest and property tax credit bill', freedom_of_information: 'the Freedom of Information bill', unemployment: 'the Unemployment Insurance Act amendments', fisheries: 'the Fisheries Act amendments', inflation_rates: 'the Borrowing Authority bill', boat_people: 'the Immigration Act amendments', west_alienation: 'the Western Grain Transportation bill', gas_tax: 'the Excise Tax Act amendments', referendum: 'the federal-provincial fiscal arrangements bill', embassy: 'the Export and Import Permits Act amendments' };
+function routineMotion(state, world) {
+  const rng = rngFor(state, 'routine-motion');
+  const live = (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date));
+  const iss = live.length ? live[rng.int(0, live.length - 1)] : null;
+  const bill = (iss && (BILL_FOR[iss.id] || iss.bill)) || 'the Borrowing Authority bill';
+  const n = 10 + ((state.week * 7 + (state.seed || 0)) % 60);
+  const say = iss ? (ISSUE_LABEL[iss.id] || iss.say || String(iss.title || '').replace(/^The /, 'the ')) : 'the cost of living';
+  const m = rng.pick([[`Second reading of Bill C-${n}, ${bill}`, 'government'], [`An opposition motion on ${say}`, 'opposition'], [`Concurrence in the committee report on ${say}`, 'government'], ['Supplementary estimates (B)', 'government'], [`Third reading of Bill C-${n}, ${bill}`, 'government']]);
+  return { motion: m[0], sponsor: m[1], line: m[1] === 'opposition' ? 'nay' : 'yea' };
+}
 /** Pending votes for the week (beginWeek step 6): the December subamendment and its budget in week 28. */
 export function scheduleVotes(state, world) {
   if (state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.id === 'V-1979-12-13')) {
@@ -311,7 +323,7 @@ export function scheduleVotes(state, world) {
   }
   if (isSitting(world, state.week) && state.week >= 20 && state.week % 2 === 0 && state.week !== 28) {
     const id = `V-${state.week}-routine`;
-    if (!state.house.pendingVotes.some((v) => v.id === id)) state.house.pendingVotes.push({ id, week: state.week, deadline: state.week, ...(() => { const m = rngFor(state, 'routine-motion').pick([['Second reading of a government bill', 'government'], ['An opposition motion on energy prices', 'opposition'], ['Concurrence in a committee report', 'government'], ['Supplementary estimates (B)', 'government']]); return { motion: m[0], sponsor: m[1], line: m[1] === 'opposition' ? 'nay' : 'yea' }; })(), confidence: false, playerVote: null });
+    if (!state.house.pendingVotes.some((v) => v.id === id)) state.house.pendingVotes.push({ id, week: state.week, deadline: state.week, ...routineMotion(state, world), confidence: false, playerVote: null });
   }
   return state.house.pendingVotes;
 }

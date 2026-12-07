@@ -535,6 +535,15 @@ export function assembleFeed(state, world, wt, facts = {}) {
         stories.push({ headline: truncWords(h, 10), body: [`${d.kind === 'press_release' ? 'In a statement from the constituency office' : 'In Ottawa'}, ${p.name} said: "${truncWords(firstSentenceOf(skipAddress(d.text)), 45)}"`], byline: null, photo: null, tag: 'player' });
       }
     }
+    // one page never says the same thing twice: a paragraph already printed on it is cut from the later story, and the
+    // count of the House (the arithmetic every desk reaches for) is made once
+    {
+      const seenP = new Set(); let counted = false;
+      const COUNT = /short of a majority|a majority begins|is a majority|need \d+\b|\bHouse of \d+|-seat House|majority of \d+ in a House/;
+      const keep = (b) => { const t = String(b || '').trim(); if (!t) return false; const k = t.toLowerCase(); if (seenP.has(k)) return false; if (COUNT.test(t)) { if (counted) return false; counted = true; } seenP.add(k); return true; };
+      if (Array.isArray(lead.body)) lead.body = lead.body.filter(keep);
+      for (const st of stories) if (Array.isArray(st.body)) { const kept = st.body.filter(keep); st.body = kept.length ? kept : st.body.slice(0, 1); }
+    }
     // a riding served by a metro daily (outlets.json aliasOf) prints that daily's edition and price, not a weekly's
     const pk = odef.aliasOf && world.outletById?.[odef.aliasOf] ? world.outletById[odef.aliasOf].kind : o.kind;
     return {
@@ -615,7 +624,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const fits = (t) => !(/OPEC/.test(t) && state.date < '1979-06-28') && !(/FLURRIES/.test(t) && mo >= 5 && mo <= 9) && !(/^HOUSE (SITS|ADJOURNS)/.test(t) && !sitting) && !(/CAUCUS MEETS/.test(t) && !sitting);
   const fillers = (tpl.tickerFillers || []).filter(fits);
   const tickerT = rot(fillers.map((t) => fill(t, { cad: econ?.cad ?? '85', prime: econ?.prime ?? '13', bank: econ?.bankRate ?? '11.75', n: 4 + ((state.week * 7 + (state.seed || 0)) % 23) })).filter((t) => !/[{}]/.test(t)), state.week % Math.max(1, fillers.length));
-  const tickerRaw = [...firedAnchors.map((a) => ({ text: a.title.toUpperCase(), outletId: 'O-cp' })), ...pages.map((pg) => ({ text: pg.lead.headline.toUpperCase(), outletId: pg.outlet.id })), { text: tv.lead.headline.toUpperCase(), outletId: tv.outletId || 'O-cp' }, ...tickerT.slice(0, 3).map((t) => ({ text: t, outletId: 'O-cp' }))];
+  const tickerRaw = [...firedAnchors.map((a) => ({ text: a.title.toUpperCase(), plain: a.title, outletId: 'O-cp' })), ...pages.map((pg) => ({ text: pg.lead.headline.toUpperCase(), plain: pg.lead.headline, outletId: pg.outlet.id })), { text: tv.lead.headline.toUpperCase(), plain: tv.lead.headline, outletId: tv.outletId || 'O-cp' }, ...tickerT.slice(0, 3).map((t) => ({ text: t, outletId: 'O-cp' }))];
   const seenT = new Set();
   const ticker = tickerRaw.filter((t) => t.text && !seenT.has(t.text) && seenT.add(t.text)).slice(0, 8);
   // the media calendar (real closures and mergers on their documented dates) runs on the wire that week

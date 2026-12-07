@@ -402,7 +402,9 @@
   "icon": "wharf",
   "tier": "silver",
   "test": {
-   "id": "arc_done"
+   "id": "arc_done",
+   "arc": "A7",
+   "match": "harbour|wharf"
   },
   "hidden": true
  },

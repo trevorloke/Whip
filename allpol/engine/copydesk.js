@@ -7,7 +7,7 @@
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
-import { round, cap1, truncWords, words, partyTag } from './util.js';
+import { round, cap1, truncWords, words, partyTag, seatsWord } from './util.js';
 import { liveRecord } from './liverecord.js';
 
 // ------------------------------------------------------------------------------------------------ small helpers
@@ -132,14 +132,14 @@ function pollLine(S, state) {
 function arithmetic(S, state, k) {
   const g = partyNick(state, S.gov);
   const others = S.opp.slice(0, 3).map((x) => `${num(S.seats[x])} ${partyNick(state, x)}`.replace(/^one (.*)s$/, 'one $1'));
-  if (!S.minority) return pk([`With ${S.seats[S.gov]} of the ${S.total} seats, the ${g} can pass what they like; the only arithmetic that matters is inside their own caucus room.`, `The ${g} hold a majority of ${S.seats[S.gov]} in a House of ${S.total}. The opposition can delay and embarrass. It cannot defeat.`], k);
+  if (!S.minority) return pk([`With ${S.seats[S.gov]} of the ${seatsWord(S.total)}, the ${g} can pass what they like; the only arithmetic that matters is inside their own caucus room.`, `The ${g} hold a majority of ${S.seats[S.gov]} in a House of ${S.total}. The opposition can delay and embarrass. It cannot defeat.`], k);
   return pk([
-    `Nothing moves in this Parliament without a count. The ${g} hold ${S.seats[S.gov]} of ${S.total} seats; ${S.majority} is a majority; the difference is made up, or not, one conversation at a time.`,
+    `Nothing moves in this Parliament without a count. The ${g} hold ${S.seats[S.gov]} of ${seatsWord(S.total)}; ${S.majority} is a majority; the difference is made up, or not, one conversation at a time.`,
     `Behind every speech is the same sum: ${S.seats[S.gov]} government members, ${S.total - S.seats[S.gov]} others, and a majority that begins at ${S.majority}.`,
     `The government survives on the opposition's unwillingness to combine. Should ${others.slice(0, 2).join(' and ')} ever vote together with the rest, ${S.seats[S.gov]} ${g} would not be enough.`,
     `The arithmetic has not changed: ${S.seats[S.gov]} ${g} in a House of ${S.total}, ${num(S.short)} short of a majority, with ${others.join(', ')} across the floor. Every division is a negotiation.`,
-    `The ${g} have ${S.seats[S.gov]} seats and need ${S.majority}. The gap of ${num(S.short)} has to be found, vote by vote, among ${others.join(' and ')}, and none of them is selling cheaply.`,
-    `In a ${S.total}-seat House the government sits ${num(S.short)} short with ${S.seats[S.gov]}. That is why a file like this one is counted before it is debated, and why the whips of all ${num(S.opp.length + 1)} parties were busier this week than the ministers.`,
+    `The ${g} have ${seatsWord(S.seats[S.gov])} and need ${S.majority}. The gap of ${num(S.short)} has to be found, vote by vote, among ${others.join(' and ')}, and none of them is selling cheaply.`,
+    `In a ${S.total}-seat House the government sits ${num(S.short)} short with ${S.seats[S.gov]}. That is why a file like this one is counted before it is debated, and why the whips of all ${num(Math.max(2, Object.keys(S.seats).filter((x) => x !== 'OTH' && S.seats[x] > 0).length))} parties were busier this week than the ministers.`,
   ], k);
 }
 function econLine(S, slant, k) {
@@ -343,7 +343,7 @@ export function conventionStory(state, world, r, { S, odef = {}, k = 0 } = {}) {
     ...rounds,
     `The winner's speech promised ${r.cands.find((c) => c.name === r.winner)?.plank || 'a united party'} and asked the defeated camps to "come home tonight, not next year". The losers came to the stage; not all of them smiled.`,
     r.endorsed ? `${state.player.name} had endorsed ${r.endorsed}${r.endorsed === r.winner ? ', and will be remembered for it' : '. That, too, will be remembered'}.` : null,
-    S.gov === r.party ? `The new leader becomes Prime Minister, inheriting ${S.seats[r.party]} seats${S.minority ? ', a minority' : ''} and every problem the old one left on the desk.` : `The new leader inherits ${S.seats[r.party] || 0} seats in the House and a caucus that must now be persuaded it chose well. The first test is the next Question Period.`,
+    S.gov === r.party ? `The new leader becomes Prime Minister, inheriting ${seatsWord(S.seats[r.party])}${S.minority ? ', a minority' : ''} and every problem the old one left on the desk.` : `The new leader inherits ${seatsWord(S.seats[r.party] || 0)} in the House and a caucus that must now be persuaded it chose well. The first test is the next Question Period.`,
   ].filter(Boolean);
   return { headline: `${sur(r.winner)} wins ${partyAdj(state, r.party)} leadership on ${ORD[r.ballots.length - 1] || 'final'} ballot`, deck: `${r.ballots.length} ballot${r.ballots.length === 1 ? '' : 's'}; ${r.cands.length} candidates`, body, topic: 'leadership' };
 }
@@ -385,11 +385,11 @@ export function electionStory(state, world, rep, { S, odef = {}, k = 0 } = {}) {
   return { headline: truncWords(rep.headline, 14), deck: `${order.map(([p, n]) => `${p} ${n}`).join(', ')}; turnout ${rep.turnout} per cent`, topic: 'election', body: [
     `The ${partyNick(state, win)} will form ${rep.majority ? 'a majority government' : 'a minority government'} after a general election that ${rep.oldGov && rep.oldGov !== win ? `turned the ${partyNick(state, rep.oldGov)} out of office` : 'returned the government to office'}: ${order.map(([p, n]) => `${partyNick(state, p)} ${n}`).join(', ')} in a House of ${order.reduce((t, [, n]) => t + n, 0)}.`,
     `The popular vote: ${votes.join('; ')}. Turnout was ${rep.turnout} per cent.`,
-    ch.length ? `${(rep.changes || []).length} seats changed hands. The closest: ${ch.join('; ')}.` : 'Remarkably few seats changed hands.',
+    ch.length ? `${seatsWord((rep.changes || []).length)} changed hands. The closest: ${ch.join('; ')}.` : 'Remarkably few seats changed hands.',
     provs.length ? `By province: ${provs.join('. ')}.` : null,
     `${S.leader(win) || 'The winner'} told a hall of supporters the country had "asked for a government that listens"; ${rep.oldGov && rep.oldGov !== win ? `${S.leader(rep.oldGov) || 'the defeated leader'} conceded shortly before midnight and said the party would "take its lesson and its time".` : `the opposition leaders conceded one by one and promised to hold the result to account.`}`,
     ...Object.entries(rep.debrief || {}).slice(0, 4).map(([p, d]) => `${partyName(state, p)}: ${[d.feedback, d.advice].filter(Boolean).join(' ')}`),
-    rep.majority ? 'With a majority, the new Parliament will be run from the Prime Minister\'s Office. The opposition\'s work now is the long kind.' : `Without a majority, the first confidence vote of the new Parliament is already being counted: ${rep.seats[win]} seats, ${S.majority} needed.`,
+    rep.majority ? 'With a majority, the new Parliament will be run from the Prime Minister\'s Office. The opposition\'s work now is the long kind.' : `Without a majority, the first confidence vote of the new Parliament is already being counted: ${seatsWord(rep.seats[win])}, ${S.majority} needed.`,
   ].filter(Boolean) };
 }
 /** The stories the week's races, campaigns and results add to the papers (most newsworthy first). */
@@ -399,7 +399,7 @@ export function specialStories(state, world, { S = situation(state, world), odef
   for (const r of S.decided) if (r.ballots.length) out.push(conventionStory(state, world, r, { S, odef }));
   if (S.campaign) out.push(campaignStory(state, world, { S, odef, brief }));
   for (const r of S.races) out.push(raceStory(state, world, r, { S, odef }));
-  for (const b of S.byCalled.slice(0, 1)) out.push({ headline: `${b.name}: by-election campaign under way`, deck: null, topic: 'election', body: [`Voters in ${b.name} go to the polls in ${num(Math.max(1, b.week - S.wk))} week${b.week - S.wk === 1 ? '' : 's'} to fill the vacant seat, and every party has sent organisers.${b.player ? ` ${state.player.name} is on the ballot.` : ''}`, `In a House where the government has ${S.seats[S.gov]} seats and needs ${S.majority}, a single by-election is read as a national verdict whether it is one or not. ${arithmetic(S, state, hash(b.name, S.wk))}`] });
+  for (const b of S.byCalled.slice(0, 1)) out.push({ headline: `${b.name}: by-election campaign under way`, deck: null, topic: 'election', body: [`Voters in ${b.name} go to the polls in ${num(Math.max(1, b.week - S.wk))} week${b.week - S.wk === 1 ? '' : 's'} to fill the vacant seat, and every party has sent organisers.${b.player ? ` ${state.player.name} is on the ballot.` : ''}`, `In a House where the government has ${seatsWord(S.seats[S.gov])} and needs ${S.majority}, a single by-election is read as a national verdict whether it is one or not. ${arithmetic(S, state, hash(b.name, S.wk))}`] });
   return out;
 }
 
@@ -523,7 +523,7 @@ export function composeBroadcast(state, world, { S = situation(state, world), ou
   if (items[2] && seg.length < 7) seg.push(report(items[2], 2));
   // the panel: three positions on the top story, each with a fact from the week
   const L = pollLine(S, state);
-  const facts = [L ? `The ${L.pollster} has ${L.text}.` : null, S.minority ? `The government has ${S.seats[S.gov]} seats and needs ${S.majority}.` : `The government has ${S.seats[S.gov]} seats, a majority.`, S.divisions[0] ? `The House divided ${S.divisions[S.divisions.length - 1].yeas} to ${S.divisions[S.divisions.length - 1].nays} this week.` : null, S.econ?.prime != null ? `The prime rate is ${S.econ.prime} per cent.` : null, S.races[0] ? `${S.races[0].cands[0].name} leads the ${S.races[0].name} race at about ${S.races[0].cands[0].share} per cent.` : null, S.campaign?.weeksLeft != null ? `There are ${num(Math.max(0, S.campaign.weeksLeft))} weeks to polling day.` : null].filter(Boolean);
+  const facts = [L ? `The ${L.pollster} has ${L.text}.` : null, S.minority ? `The government has ${seatsWord(S.seats[S.gov])} and needs ${S.majority}.` : `The government has ${seatsWord(S.seats[S.gov])}, a majority.`, S.divisions[0] ? `The House divided ${S.divisions[S.divisions.length - 1].yeas} to ${S.divisions[S.divisions.length - 1].nays} this week.` : null, S.econ?.prime != null ? `The prime rate is ${S.econ.prime} per cent.` : null, S.races[0] ? `${S.races[0].cands[0].name} leads the ${S.races[0].name} race at about ${S.races[0].cands[0].share} per cent.` : null, S.campaign?.weeksLeft != null ? `There are ${num(Math.max(0, S.campaign.weeksLeft))} weeks to polling day.` : null].filter(Boolean);
   if (S.live?.[0]) { const e = S.live[0]; facts.unshift(`${state.player.name}, ${playerTag(state, world)}, ${e.what}.${e.how ? ` ${e.how}` : ''}`); }
   const ps = panelists(state, world).slice(0, 3);
   const turns = ps.map((p, i) => { const fam = PANEL_LINE[p.pos] ? p.pos : ['establishment', 'liberal_progressive', 'populist_right'][i % 3]; return `${p.name} (${p.tag}): ${pk(PANEL_LINE[fam], outletId, S.wk, i).replace('{fact}', facts[(i + hash(outletId, S.wk)) % Math.max(1, facts.length)] || '')}`; });
@@ -685,7 +685,7 @@ export function composeLocal(state, world, { S = situation(state, world), lede =
   const body = lede.filter(Boolean).map(String);
   const did = S.docs.slice(0, 3).map((d) => ({ press_release: 'put out a statement', qp_question: 'put a question to a minister in the House', so43: 'rose on a Standing Order 43 motion', maiden_speech: 'gave a maiden speech', debate_speech: 'spoke in debate', op_ed: 'wrote for the papers', town_hall: 'held a public meeting', pitch_letter: 'wrote to a minister on the riding\'s behalf', caucus_speech: null, caucus_submission: null, news_story: 'filed a story', column: 'wrote a column' }[d.kind])).filter(Boolean);
   const uniq = [...new Set(did)];
-  if (pos !== 'media') body.push(uniq.length ? `${p.name}, ${playerTag(state, world)}, ${uniq.length > 1 ? `${uniq.slice(0, -1).join(', ')} and ${uniq[uniq.length - 1]}` : uniq[0]} this week${S.sitting ? ', with the House sitting' : ', with the House away'}. ${pk(['The office on the main street says the phone has not stopped.', 'Copies are available at the constituency office.', 'The riding association was told first, which it appreciated.'], town, S.wk)}` : `${p.name}, ${playerTag(state, world)}, made no public statement this week. ${S.sitting ? 'The House was sitting, and the office says the work was in committee rooms and corridors.' : 'The office says the time went to casework.'}`);
+  if (pos !== 'media') body.push(uniq.length ? `${p.name}, ${playerTag(state, world)}, ${uniq.length > 1 ? `${uniq.slice(0, -1).join(', ')} and ${uniq[uniq.length - 1]}` : uniq[0]} this week${S.sitting ? ', with the House sitting' : ', with the House away'}. ${pk(['The office on the main street says the phone has not stopped.', 'Copies are available at the constituency office.', 'The riding association was told first, which it appreciated.'], town, S.wk)}` : S.live?.length ? `${p.name}, ${playerTag(state, world)}, put nothing on paper this week, but was not silent.` : `${p.name}, ${playerTag(state, world)}, made no public statement this week. ${S.sitting ? 'The House was sitting, and the office says the work was in committee rooms and corridors.' : 'The office says the time went to casework.'}`);
   if (pos !== 'media' && S.live?.length) { const lp = livePara(S, state, world, hash(town, S.wk)); if (lp) body.push(lp); }
   if (doorstep && !body.includes(doorstep)) body.push(`${pk(['On the doorsteps', 'At the coffee counter', 'Outside the post office'], town, S.wk, 1)}, the talk was plainer. ${doorstep}`);
   const e = S.econ;

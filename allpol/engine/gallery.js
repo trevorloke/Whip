@@ -16,7 +16,7 @@ import { DOC_KINDS } from './rules/writing.js';
 import { anachronisms, realPersonHits } from './lint.js';
 import { fresh, sceneFacts } from './lines.js';
 import { ministersNow, leaderNow, pmNow, govParty } from './ministry.js';
-import { clamp, truncWords, lowerKeep } from './util.js';
+import { clamp, truncWords, lowerKeep, seatsWord } from './util.js';
 
 const posOf = (state) => state.player.position || 'mp';
 export const isPress = (state) => posOf(state) === 'media';
@@ -312,7 +312,7 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
   const why = fresh(state, rng, `cover.why.${band}`, WHY[band]);
   const press = fx.find((e) => e.path === 'press')?.amount || 0, prof = fx.find((e) => e.path === 'profile')?.amount || 0;
   const moved = `${press >= 0 ? 'Your name among sources went up' : 'Your name among sources slipped'} (press ${press >= 0 ? '+' : ''}${press}, profile ${prof >= 0 ? '+' : ''}${prof}) ${why}.`;
-  const figure = fresh(state, rng, 'cover.figure', [`inflation at ${F.pi} per cent`, `unemployment at ${F.u} per cent`, `the bank rate at ${F.bank} per cent`, F.poll ? `a ${F.poll.pollster} that puts the government at ${F.poll.gov}` : `a House where the government has ${F.govSeats} of ${F.total} seats`, F.minority ? `a government ${F.short} votes short of a majority` : `a majority of ${F.govSeats - F.majority + 1}`]);
+  const figure = fresh(state, rng, 'cover.figure', [`inflation at ${F.pi} per cent`, `unemployment at ${F.u} per cent`, `the bank rate at ${F.bank} per cent`, F.poll ? `a ${F.poll.pollster} that puts the government at ${F.poll.gov}` : `a House where the government has ${F.govSeats} of ${seatsWord(F.total)}`, F.minority ? `a government ${F.short} votes short of a majority` : `a majority of ${F.govSeats - F.majority + 1}`]);
   let who = '', said = '', facts = {};
   if (E.id === 'qp' && plan?.ex?.length) {
     const x = plan.ex.slice().sort((a, b) => b.heat - a.heat)[rng.int(0, Math.min(1, plan.ex.length - 1))];

@@ -73,7 +73,8 @@ export function speakerContext(state, world) {
   const party = ['PC', 'LIB', 'NDP', 'SC'].includes(p.party) ? p.party : undefined;
   const post = p.posts?.slice(-1)[0];
   const role = post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
-  const ctx = { speaker: p.name, party, riding: p.ridingDeferred ? undefined : r?.name, province: p.ridingDeferred ? undefined : r?.prov, date: state.date, role };
+  const noHome = p.ridingDeferred || p.position === 'media';
+  const ctx = { speaker: p.name, party: p.position === 'media' ? undefined : party, riding: noHome ? undefined : r?.name, province: noHome ? undefined : r?.prov, date: state.date, role: p.position === 'media' ? `Press Gallery reporter, ${world.outletById?.[p.outlet]?.name || 'the Gallery'}` : role };
   return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));
 }
 const METER_LABEL = { local: 'Riding', whip: 'Whip', caucus: 'Caucus', press: 'Press', profile: 'Profile', stress: 'Stress', partyBase: 'Party base', family: 'Family', health: 'Health' };
