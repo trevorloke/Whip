@@ -53,6 +53,7 @@ const judgeProps = {
   reactions: arr(obj({ npc_id: str, line: str })),
   quotable: nullable(str),
   headline_if_picked_up: nullable(str),
+  advice: arr(str),
 };
 
 export const JUDGE_SCHEMA = obj(judgeProps);

@@ -29,6 +29,7 @@ function wrap(week) {
   const ms = (w.milestones || []);
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
   ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full' })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
+  ${w.advice ? `<aside class="ui-panel ui-gm-word" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${String(w.advice).split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}</aside>` : ''}
   ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#cf2a2f', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
   ${w.chapter ? `<div class="ui-panel ui-chapter-note"><h2>${esc(w.chapter.title)}</h2><p>${esc(w.chapter.text)}</p><p class="ui-help">The game goes on from here.</p></div>` : ''}
   ${w.election ? `<div class="ui-panel ui-election-note"><h2>The country has voted</h2><p><b>${esc(w.election.headline || '')}</b></p>${seatLegend(w.election.seats || {}, { mine: s.player.party })}${seatBar(w.election.seats || {}, { total: 282, majority: 142 })}<p>${w.election.playerWon ? 'You are in the new Parliament.' : 'You are not in the new Parliament; the next campaign starts now.'}</p><a class="ui-btn ui-btn--gold" href="#results/0">Election night: the full results ›</a></div>` : ''}
@@ -36,7 +37,7 @@ function wrap(week) {
   ${current ? `<div class="ui-panel">${pollsPanel(g().view('polls'))}</div>` : ''}
   ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks: ${esc(weekOfLabel(w.turnWeeks[0]))} and ${esc(weekOfLabel(w.turnWeeks[1]))}.</p>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ledger</h2><p class="ui-dim">Net movement this week: ${w.net >= 0 ? '+' : ''}${Math.round((w.net || 0) * 10) / 10}.</p><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet week.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</div>
-  <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote"><p>${esc(c.text)}</p><cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
+  <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote">${String(c.text || '').split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}<cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
   ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}

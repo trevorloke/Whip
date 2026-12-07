@@ -79,7 +79,7 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
   const flags = new Set([...(judge.flags || []), ...((qpSecond?.flags) || [])]);
   if (flags.has('too_short') || flags.has('plagiarised_or_generic')) Q = Math.min(Q, 0.35);
   if (desk) {
-    return { Q: round(Q, 3), score: null, band: 'desk', mult: DESK_MULT, desk: true, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, rewrite: judge.rewrite || null };
+    return { Q: round(Q, 3), score: null, band: 'desk', mult: DESK_MULT, desk: true, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null };
   }
   const attr = state.player.attrs[k.attr] ?? 3;
   const rng = rngFor(state, 'score', doc.id);
@@ -96,7 +96,7 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
   const score = clamp(Math.round(raw + trait), 0, 100);
   let band = BANDS.find((b) => score >= b.min) || BANDS[BANDS.length - 1];
   if (k.minBand === 'muddle' && ['flop', 'backfire'].includes(band.id)) band = BANDS.find((b) => b.id === 'muddle');
-  return { Q: round(Q, 3), score, band: band.id, mult: band.mult, desk: false, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, rewrite: judge.rewrite || null, factualErrors: factErrs };
+  return { Q: round(Q, 3), score, band: band.id, mult: band.mult, desk: false, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null, factualErrors: factErrs };
 }
 const ISSUE_FILE = { embassy: 'external', boat_people: 'external', petro_can: 'energy', mortgage_deductibility: 'finance', oil_pricing: 'energy', referendum: 'constitution', budget: 'finance', excise: 'finance', fisheries: 'fisheries', agriculture: 'agriculture', unemployment: 'labour', inflation: 'finance', transport: 'transport', crow_rate: 'transport' };
 export const fileForIssue = (id) => ISSUE_FILE[id] || null;

@@ -406,7 +406,7 @@ test("world_turn, narrate, compact, qp_exchange and bio_check work", async () =>
   const token = mintToken();
   const w = await gm(servers.main, "world_turn", { request: { candidates: ["EV-T12#3"] } }, { token });
   assert.equal(w.one("result").valid, true);
-  assert.equal(lastUpstream().params.max_tokens, 24000);
+  assert.equal(lastUpstream().params.max_tokens, 32000);
   assert.deepEqual(lastUpstream().params.messages.find((m) => m.output_config)?.output_config, { effort: "high" });
   const n = await gm(servers.main, "narrate", { request: { night: "1980-02-18" } }, { token });
   assert.equal(typeof n.one("result").output, "string");
@@ -707,7 +707,7 @@ test("new player: a world turn is shrunk to fit the remaining budget", async () 
   const r = await gm(s, "world_turn", { request: { candidates: [] } }, { token });
   assert.equal(r.status, 200, r.text);
   const meta = r.one("meta");
-  assert.ok(meta.max_tokens < 24000 && meta.max_tokens >= 6000, `max_tokens ${meta.max_tokens}`);
+  assert.ok(meta.max_tokens < 32000 && meta.max_tokens >= 6000, `max_tokens ${meta.max_tokens}`);
   assert.equal(lastUpstream().params.max_tokens, meta.max_tokens);
   assert.ok(meta.reserved_usd <= 0.3);
 });

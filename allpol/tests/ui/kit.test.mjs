@@ -194,7 +194,7 @@ test('expected ranges keep their signs; party lines are not cut at "Mr."', () =>
   assert.equal(firstSentence('The Prime Minister made a commitment and Mr. Stanfield is reviewing it. Canada will not be bullied.'), 'The Prime Minister made a commitment and Mr. Stanfield is reviewing it.');
 });
 
-test('each paper\'s articles draw on their own story; a French paper prints no English party lines', async () => {
+test('each paper\'s articles draw on their own story; a French paper appears in English', async () => {
   const world = await getWorld();
   const g = await game({ seed: 9 });
   S.world = world; S.game = g;
@@ -206,10 +206,12 @@ test('each paper\'s articles draw on their own story; a French paper prints no E
     assert.equal(new Set(leads).size, leads.length, leads.join(' | '));
     const devoir = issues.find((x) => x.outlet.lang === 'fr' && x.outlet.kind !== 'weekly');
     assert.ok(devoir, 'a French daily on the rack');
-    const english = /\b(the government|the opposition|Canada will|the line this week|This paper's view)\b/i;
-    for (const sec of devoir.sections) for (const a of sec.articles) for (const b of a.body) assert.doesNotMatch(b, english, `${a.headline}: ${b}`);
-    for (const b of devoir.editorial?.body || []) assert.doesNotMatch(b, english);
-    for (const c of devoir.columns || []) for (const b of c.body) assert.doesNotMatch(b, english, b);
+    // English only (owner feedback 7 Dec): the French daily appears in translation, under its own masthead
+    const french = /\b(le gouvernement|l'opposition|les libéraux|député|cette semaine|selon|a déclaré)\b/i;
+    for (const sec of devoir.sections) { assert.doesNotMatch(sec.title, /Nouvelles|Économie|Communes/); for (const a of sec.articles) for (const b of a.body) assert.doesNotMatch(b, french, `${a.headline}: ${b}`); }
+    for (const b of devoir.editorial?.body || []) assert.doesNotMatch(b, french);
+    for (const c of devoir.columns || []) for (const b of c.body) assert.doesNotMatch(b, french, b);
+    assert.ok(devoir.sections[0].articles[0].body.length >= 3, 'the lead runs to several paragraphs');
     // nothing from the future: a June paper never prints the December budget
     for (const x of issues) for (const sec of x.sections) for (const a of sec.articles) for (const b of a.body) assert.doesNotMatch(b, /(October|November|December) 1979|\b198\d\b/, `${x.outlet.name}: ${b}`);
     for (const x of issues) for (const a of x.sections[0].articles) assert.equal(a.photoCaption, a.tags.includes('player') ? a.photoCaption : null);

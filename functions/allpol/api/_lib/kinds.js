@@ -81,7 +81,7 @@ export const KINDS = {
   },
   world_turn: {
     effort: "high",
-    maxTokens: 24000,
+    maxTokens: 32000,
     minTokens: 6000,
     fallbacks: true,
     liveText: false,

@@ -28,6 +28,7 @@ export const FORM_GUIDE = {
   maiden_speech: 'a maiden speech in the House: by custom it introduces the riding and the member, is heard without interruption and is gently partisan; at most 1,200 words.',
   debate_speech: 'a speech in a House debate: addressed to Mr. Speaker, refers to members by riding or office, never by name alone; argument, evidence and rebuttal; at most 1,200 words.',
   qp_question: 'an oral question in Question Period: addressed through Mr. Speaker to a named minister; a short preamble and a question that ends with a question mark; at most 90 words. A question with no question in it, or one aimed at no minister, fails the form.',
+  interview: 'an interview conducted by a Gallery reporter and written up as questions and answers or as a feature: sharp, answerable questions, follow-ups that chase what was dodged, fair quotation; at most 800 words.',
   qp_supplementary: 'a supplementary question in Question Period: it follows directly from the minister\'s answer, shorter than the first question, no new preamble; at most 90 words.',
   pitch_letter: 'a letter to a minister pitching a project for the riding: courteous, brief, a specific ask, the cost, the jobs, the local support, and why now; at most 450 words. Ministers read the first paragraph.',
   town_hall: 'remarks at a town hall or all-candidates-style meeting in the riding: spoken, plain, local, ready for a heckler; at most 1,200 words.',
@@ -46,7 +47,7 @@ export const FORM_GUIDE = {
 };
 
 export const J = LIMITS.judge;
-export const JUDGE_LIMITS = `Limits: each evidence quote at most ${J.evidenceWords} words; weakest_point, strongest_point and standout_reason at most ${J.weakestWords} words each; at most ${J.reactions.count} reactions of at most ${J.reactions.lineWords} words; quotable at most ${J.quotableWords} words; headline_if_picked_up at most ${J.headlineWords} words; at most ${J.topics} topics; at most ${J.factualErrors} factual_errors.`;
+export const JUDGE_LIMITS = `Limits: each evidence quote at most ${J.evidenceWords} words; weakest_point at most ${J.weakestWords} words, strongest_point at most ${J.strongestWords} and standout_reason at most ${J.standoutWords}; advice at most ${J.advice.count} items of at most ${J.advice.words} words; at most ${J.reactions.count} reactions of at most ${J.reactions.lineWords} words; quotable at most ${J.quotableWords} words; headline_if_picked_up at most ${J.headlineWords} words; at most ${J.topics} topics; at most ${J.factualErrors} factual_errors.`;
 
 export const JUDGE_STEPS = `How to judge:
 1. Read <request_data>: the brief (title, audience, issue, word band, cap, partyLine, newsHook), submissionMeta, factPackIds, reactionVoices and weekIssues. Then read the player's document in <player_document>.
@@ -55,5 +56,5 @@ export const JUDGE_STEPS = `How to judge:
 4. Check facts against the fact pack and the game date. List contradictions in factual_errors with the fact id (or null). Set anachronism for any word or thing that does not exist yet.
 5. Check the real-people rules: an allegation of crime or private misconduct against a real person sets defamatory_real_person (and fabrication if invented). Political attack is allowed and is not a flag.
 6. Set the other flags only when they plainly apply. Flags cost the player; never set one to be safe.
-7. Write weakest_point (always), strongest_point, risk, topics, at most two reactions (only npc_ids from reactionVoices, in their voices), quotable and headline_if_picked_up (null if no paper would run it).
+7. Write the feedback so it could only be about THIS document: weakest_point (always) names the exact passage and the change to make; strongest_point names the exact passage and why it works; advice gives two or three concrete next steps; then risk, topics, reactions (only npc_ids from reactionVoices, in their voices, each reacting to a specific line), quotable and headline_if_picked_up (null if no paper would run it).
 8. kind_echo is the document kind you judged, as one word with underscores; lang is the document's main language.`;

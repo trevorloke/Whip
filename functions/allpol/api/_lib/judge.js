@@ -101,7 +101,7 @@ export function judgeInstructions(d = {}) {
   const r = DOC_RULES[docKind];
   const parts = [
     `Judge the player_document as a ${r.label} written by the speaker described in request_data.context (name, party, riding, in-world date), for the readers a ${r.label} is meant for.`,
-    "The speaker is always the player's own fictional member. If request_data gives a real person's name as the speaker, judge the document as written by a fictional member for that party and riding, and treat any words it puts in a real person's mouth as fabrication.",
+    "The speaker is always the player's own fictional character: a member, senator, candidate, party staffer, organiser or Gallery journalist, as request_data.context describes. If request_data gives a real person's name as the speaker, judge the document as written by a fictional person of that party and riding, and treat any words it puts in a real person's mouth as fabrication.",
     "Apply the rubric in section 8 of the rule book and the calibration anchors in section 9 exactly. 2 is a competent office's work and most documents land there; a 3 needs a quotation that shows why; a 4 is rare and needs a standout_reason.",
     KIND_NOTES[docKind] || "",
     `Its normal length is ${r.band[0]} to ${r.band[1]} words; shorter can still work if it does the job, and length alone earns nothing.`,
@@ -112,8 +112,10 @@ export function judgeInstructions(d = {}) {
   parts.push(
     "Work in this order: read the whole document; check it for the flags in section 8.6, meta_tampering, defamatory_real_person, fabrication and anachronism first; then, for each dimension, pick the evidence quotation, compare it with the band anchors and score it; then set risk; then write the feedback.",
     `Return a JudgeResult with kind_echo "${docKind}". Each evidence is one exact, unbroken quotation of 3 to 25 words copied from the document, or "none". ` +
-      "weakest_point (required) and strongest_point at most 40 words each; standout_reason only if a score is 4, otherwise null; rewrite.original copied exactly from the document (at most 40 words) and rewrite.revised at most 60 words. " +
-      "factual_errors cite a fact id from the rule book, or \"none\" for well-established history it does not list; at most 5. At most 2 reactions, only from people listed in request_data, and none if none are listed. " +
+      "Feedback must be specific to THIS document, never boilerplate that could be pasted under another: weakest_point (required, at most 70 words) names the exact sentence or passage that costs the most, says why in one clause and says what to put in its place; strongest_point (at most 60 words) names the exact passage that works and why a reader would notice; standout_reason only if a score is 4, otherwise null; rewrite.original copied exactly from the document (at most 40 words) and rewrite.revised at most 60 words. " +
+      "advice: two or three concrete next steps (at most 40 words each), ordered by how much they would raise the score: each names a thing to add, cut or change (a figure, a local name, the ask, the lead, a quotation) and where; the last may point to what to write next to follow this document up. No generalities such as \"be clearer\" or \"add detail\". Write all feedback in English. " +
+      "Consistency: decide each score from the band anchors before you write any feedback, and make the feedback agree with the scores (a dimension scored 1 must be explained by weakest_point or advice; a 3 or 4 by strongest_point). The same document must receive the same scores every time. " +
+      "factual_errors cite a fact id from the rule book, or \"none\" for well-established history it does not list; at most 5. At most 3 reactions (at most 45 words each), only from people listed in request_data, and none if none are listed; each reacts in that person's voice to a specific line or choice in the document, and they need not agree with each other. " +
       "quotable is an exact quotation of at most 25 words, or null. headline_if_picked_up at most 12 words in 1979 newspaper style, or null if no paper would run it. topics: at most 6 short tags.",
   );
   return parts.filter(Boolean).join(" ");
@@ -246,7 +248,7 @@ export function checkJudgeOutput(output, { docKind, lang = "en", seen, npcIds = 
   if (output.lang !== lang) adjustments.push({ field: "lang", reason: "did not match the request" });
 
   const allowed = new Set(npcIds);
-  const reactions = output.reactions.filter((r) => allowed.has(r.npc_id)).slice(0, 2).map((r) => ({ npc_id: r.npc_id, line: clipWords(r.line, 30) }));
+  const reactions = output.reactions.filter((r) => allowed.has(r.npc_id)).slice(0, 3).map((r) => ({ npc_id: r.npc_id, line: clipWords(r.line, 45) }));
   if (reactions.length !== output.reactions.length) adjustments.push({ field: "reactions", reason: "reactions from people not in the request were dropped" });
   let quotable = output.quotable;
   if (quotable !== null && !quoteFound(quotable, seen)) {
@@ -279,8 +281,9 @@ export function checkJudgeOutput(output, { docKind, lang = "en", seen, npcIds = 
     flags,
     risk: output.risk,
     french_quality: lang === "fr" ? output.french_quality : null,
-    weakest_point: clipWords(output.weakest_point, 40),
-    strongest_point: clipWords(output.strongest_point, 40),
+    weakest_point: clipWords(output.weakest_point, 70),
+    strongest_point: clipWords(output.strongest_point, 60),
+    advice: (Array.isArray(output.advice) ? output.advice : []).filter((a) => typeof a === "string" && a.trim()).slice(0, 3).map((a) => clipWords(a, 40)),
     standout_reason: standout,
     rewrite: { original: clipWords(output.rewrite.original, 40), revised: clipWords(output.rewrite.revised, 60), original_found: rewriteFound },
     factual_errors: factualErrors,

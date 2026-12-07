@@ -92,11 +92,13 @@ test('world_turn: an event not in the candidates is dropped; too many headlines 
   const { payload, good } = await worldCase();
   const a = clone(good);
   a.events = [{ candidate_id: 'EV-not-sent', params: [], text: 'x' }];
-  a.headlines = Array.from({ length: 12 }, (_, i) => ({ outlet_id: i % 2 ? 'O-a' : 'O-b', text: `Headline ${i}`, topic: 'politics' }));
+  a.headlines = Array.from({ length: 24 }, (_, i) => ({ outlet_id: i % 2 ? 'O-a' : 'O-b', text: `Headline ${i}`, topic: 'politics' }));
   const v = validate('world_turn', a, payload);
   assert.ok(v.ok, v.errors.join(';'));
   assert.equal(v.value.events.length, 0);
-  assert.ok(v.value.headlines.length <= 8);
+  assert.ok(v.value.headlines.length <= 16);
+  assert.ok(v.value.headlines.every((h) => typeof h.body === 'string' && typeof h.deck === 'string'), 'older outputs get empty long-form fields');
+  assert.deepEqual(v.value.broadcasts, []); assert.equal(v.value.gm_advice, null);
   assert.ok(v.warnings.some((w) => /headlines/.test(w)));
 });
 test('world_turn: the server placeholder shapes are normalized (params name → key, gossip/doorstep filled, inbox slot by order)', async () => {

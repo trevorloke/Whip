@@ -15,7 +15,10 @@
 //
 // Owner after Stage 1: ENGINE. Any change bumps SCHEMA_VERSION and must be mirrored in GM-CONTRACT.md.
 
-export const SCHEMA_VERSION = 'allpol-gm-schemas@1.1.0';
+export const SCHEMA_VERSION = 'allpol-gm-schemas@1.2.0';
+// 1.2.0 (owner feedback 7 Dec, writing quality): the judge's `advice`; a headline carries its `deck` and its
+//        story `body`; `broadcasts` (a newscast as segments, with code-owned graphics by id); `forum_posts`
+//        (NPC posts in code-chosen slots); `gm_advice` (a private word from the GM's desk). Longer word limits.
 // 1.1.0 (Stage 1 revision): commentary kind 'callin' (radio phone-in callers, for the news feed);
 //        KIND_SETTINGS.path follows allpol-api/API.md (POST /gm/<kind>); SERVER_DOC_KINDS + DOC_KIND_TO_SERVER.
 
@@ -32,6 +35,7 @@ export const MOODS = ['friendly', 'neutral', 'guarded', 'hostile'];
 export const EDGE = ['player', 'even', 'minister'];
 export const SPEAKER = ['none', 'order', 'withdraw'];
 export const COMMENTARY_KINDS = ['column', 'mp_statement', 'letter', 'cartoon', 'callin'];
+export const SEGMENT_KINDS = ['open', 'report', 'graphic', 'interview', 'panel', 'close'];
 export const LANGS = ['en', 'fr'];
 
 const str = { type: 'string' };
@@ -62,6 +66,7 @@ export const JUDGE_PROPS = {
   reactions: arr(obj({ npc_id: str, line: str })),
   quotable: nullable(str),
   headline_if_picked_up: nullable(str),
+  advice: arr(str),
 };
 export const JUDGE_SCHEMA = obj(JUDGE_PROPS);
 
@@ -102,7 +107,7 @@ export const NPC_GROUP_SCHEMA = obj({
 const kv = obj({ key: str, value: str });
 export const WORLD_SCHEMA = obj({
   events: arr(obj({ candidate_id: str, params: arr(kv), text: str })),
-  headlines: arr(obj({ outlet_id: str, text: str, topic: str })),
+  headlines: arr(obj({ outlet_id: str, text: str, topic: str, deck: str, body: str })),
   npc_moves: arr(obj({ npc_id: str, action: str, target: nullable(str), public_text: str })),
   inbox: arr(obj({ slot_id: str, from_npc_id: str, subject: str, body: str, reply_options: arr(str) })),
   gossip: arr(obj({ gossip_id: str, text: str })),
@@ -113,6 +118,9 @@ export const WORLD_SCHEMA = obj({
   week_summary: str,
   canon_updates: arr(obj({ fact: str, source_event: str })),
   new_npcs: arr(obj({ slot_id: str, name: str, hook: str })),
+  broadcasts: arr(obj({ outlet_id: str, segments: arr(obj({ kind: { type: 'string', enum: SEGMENT_KINDS }, title: str, speaker: str, text: str, graphic_id: nullable(str) })) })),
+  forum_posts: arr(obj({ slot_id: str, text: str })),
+  gm_advice: nullable(str),
 });
 
 // ---------------------------------------------------------------- compact
@@ -135,18 +143,19 @@ export const OUTPUT_SCHEMAS = {
 // words: truncate at N words; chars: truncate at N characters; count: keep first N (or reject, see validate.js).
 export const LIMITS = {
   judge: {
-    evidenceWords: 25, weakestWords: 40, strongestWords: 40, standoutWords: 40,
-    reactions: { count: 2, lineWords: 30 }, quotableWords: 25, headlineWords: 12,
-    topics: 6, factualErrors: 5, flags: 14,
+    evidenceWords: 25, weakestWords: 70, strongestWords: 60, standoutWords: 40,
+    reactions: { count: 3, lineWords: 45 }, quotableWords: 25, headlineWords: 12,
+    topics: 6, factualErrors: 5, flags: 14, advice: { count: 3, words: 40 },
   },
-  qp_exchange: { ministerReplyWords: 120 },
-  npc_turn: { replyWords: 180, perceptionChars: 140, termsWords: 40, noteReplyWords: 40 },
-  npc_group: { replies: 4, replyWords: 100, perceptionChars: 140 },
+  qp_exchange: { ministerReplyWords: 170 },
+  npc_turn: { replyWords: 260, perceptionChars: 140, termsWords: 40, noteReplyWords: 60 },
+  npc_group: { replies: 5, replyWords: 140, perceptionChars: 140 },
   world_turn: {
-    eventTextWords: 120, headlines: [5, 8], headlineWords: 14, npcMoves: 12, npcMoveWords: 40,
-    inbox: 3, inboxBodyWords: 120, gossip: 6, gossipWords: 60, worldDeskWords: 80,
-    commentary: [3, 6], commentaryWords: 60, doorstepWords: 25, weekSummaryWords: 150,
-    canonUpdates: 5, canonWords: 30, newNpcs: 2, newNpcHookWords: 30, anchorNarrationWords: 200,
+    eventTextWords: 160, headlines: [6, 16], headlineWords: 14, deckWords: 30, bodyWords: 420, npcMoves: 12, npcMoveWords: 60,
+    inbox: 3, inboxBodyWords: 170, gossip: 6, gossipWords: 80, worldDeskWords: 220,
+    commentary: [4, 9], commentaryWords: 240, captionWords: 20, doorstepWords: 40, weekSummaryWords: 220,
+    canonUpdates: 5, canonWords: 30, newNpcs: 2, newNpcHookWords: 30, anchorNarrationWords: 320,
+    broadcasts: 3, segments: 9, segmentWords: 170, segmentTitleWords: 12, forumPosts: 16, forumPostWords: 140, adviceWords: 180,
   },
   compact: { chronicleWords: 400, threadChronicleWords: 80, impressionChars: 200 },
   // player-text pre-filters (§13.6)
@@ -160,7 +169,7 @@ export const KIND_SETTINGS = {
   judge: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: null, path: 'gm/judge' },
   qp_exchange: { effort: 'medium', maxTokens: 6000, fallback: false, liveField: 'minister_reply', path: 'gm/qp_exchange' },
   npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'reply', path: 'gm/npc_turn' },
-  world_turn: { effort: 'high', maxTokens: 24000, fallback: true, liveField: null, path: 'gm/world_turn' },
+  world_turn: { effort: 'high', maxTokens: 32000, fallback: true, liveField: null, path: 'gm/world_turn' },
   compact: { effort: 'low', maxTokens: 4000, fallback: false, liveField: null, path: 'gm/compact' },
 };
 

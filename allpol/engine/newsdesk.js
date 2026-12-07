@@ -8,15 +8,16 @@
 export const VOICE_BY_SLANT = {
   establishment: 'broad', capital: 'broad', anglo_quebec: 'broad', atlantic: 'broad', western: 'broad', prairie: 'broad', pacific: 'broad',
   regional_en: 'broad', local_weekly: 'broad', magazine: 'broad', wire: 'broad', liberal_progressive: 'liberal', populist_right: 'tabloid',
-  nationalist_fr: 'devoir', federalist_fr: 'presse', acadian: 'presse', populist_fr: 'jdm', broadcast_en: 'tv', broadcast_fr: 'tvfr',
+  // English-only game (owner feedback 7 Dec): the French papers and Le Téléjournal print English, as if translated
+  nationalist_fr: 'broad', federalist_fr: 'liberal', acadian: 'broad', populist_fr: 'tabloid', broadcast_en: 'tv', broadcast_fr: 'tv',
 };
-const KIND_VOICE = { broadsheet: 'broad', tabloid: 'tabloid', french_daily: 'devoir', tv: 'tv', weekly: 'broad', wire: 'broad' };
+const KIND_VOICE = { broadsheet: 'broad', tabloid: 'tabloid', french_daily: 'broad', tv: 'tv', weekly: 'broad', wire: 'broad' };
 export function voiceOf(o = {}) {
   const v = VOICE_BY_SLANT[o.slant] || KIND_VOICE[o.kind] || 'broad';
-  if (o.lang === 'fr' && !['devoir', 'presse', 'jdm', 'tvfr'].includes(v)) return o.kind === 'tv' ? 'tvfr' : o.kind === 'tabloid' ? 'jdm' : 'presse';
   return v;
 }
-export const isFrenchVoice = (v) => v === 'devoir' || v === 'presse' || v === 'jdm' || v === 'tvfr';
+/** No voice prints French any more (the tables stay for the record). */
+export const isFrenchVoice = () => false;
 
 /**
  * How big an anchor is. 'mega': every paper and the newscast lead with it (the government falls, a former Prime
@@ -293,6 +294,27 @@ export function issueHeadlines(issueId, voice, k = 0) {
   if (!b) return [];
   const list = voice === 'jdm' ? (b.fr || []).map((h) => h.toUpperCase()) : isFrenchVoice(voice) ? b.fr || [] : voice === 'tabloid' ? [...(b.tabloid || []), ...(b.en || []).map((h) => h.toUpperCase())] : b.en || [];
   return rot(list, k);
+}
+// When a paper has used up an issue's own lines (seven papers a week now, for years), the desk frames the issue
+// afresh. Neutral frames only: no invented splits, leaks or numbers.
+const ISSUE_NOUN = { embassy: 'the embassy pledge', boat_people: 'the refugee plan', petro_can: 'Petro-Canada', mortgage_deductibility: 'the mortgage credit', oil_pricing: 'oil prices', gas_tax: 'the gas tax', referendum: 'the referendum', inflation_rates: 'interest rates', freedom_of_information: 'the access bill', unemployment: 'jobs', fisheries: 'the fishery', west_alienation: 'the West' };
+const FRAMES = ['Opposition presses Ottawa on {n}', '{N} back before the House', 'No answer yet on {n}', 'Premiers want a say on {n}', '{N}: a test for the government', 'Backbenchers uneasy over {n}', 'What {n} will cost, and who pays', '{N}: the numbers Ottawa has not given', 'The clock runs on {n}', 'Ministers hold the line on {n}', '{N} divides the House', 'Ottawa under fire over {n}', 'New questions on {n}', '{N}: decision put off again', 'Where the parties stand on {n}', '{N}: the regions want answers', 'Caucus hears an earful on {n}', 'A long week for {n}', '{N}: both sides dig in', 'Time running short on {n}', 'The quiet fight over {n}', '{N}: what the polls say', 'Who speaks for the government on {n}?', '{N}, and the vote nobody wants'];
+const TAB_FRAMES = ['{N}: PAY UP', 'WHO PAYS FOR {N}?', '{N}: STILL WAITING', 'OTTAWA DUCKS ON {N}', '{N} MESS DRAGS ON', 'ENOUGH TALK ON {N}', '{N}: THE REAL COST', 'HEAT RISES OVER {N}', 'MPs FEEL THE HEAT ON {N}', '{N}: ANSWER THE QUESTION', '{N}: WHO BLINKS?', 'NO DEAL ON {N}'];
+/** Fresh headlines for an issue once its bank is used up. */
+export function framedHeadlines(issueId, voice, k = 0) {
+  const n = ISSUE_NOUN[issueId];
+  if (!n) return [];
+  const N = n.replace(/^the /, '');
+  const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  if (voice === 'tabloid') return rot(TAB_FRAMES, k).map((f) => f.replace('{N}', N.toUpperCase()));
+  return rot(FRAMES, k).map((f) => f.replace('{N}', up(N === 'West' ? 'The West' : N)).replace('{n}', n));
+}
+/** Fresh angles on a titled story (an anchor), each paper from its own city. */
+export function titledHeadlines(title, o = {}, voice = 'broad', k = 0) {
+  if (!title) return [];
+  const city = o.city || 'Ottawa';
+  const list = [`${title}: the view from ${city}`, `After ${title}: what happens now`, `${title}: who gains, who loses`, `${title}: the questions that remain`, `${city} reacts: ${title}`, `${title}: the morning after`];
+  return rot(list, k).map((h) => (voice === 'tabloid' ? h.toUpperCase() : h));
 }
 export function issueTvLine(issueId, fr = false) { return (fr ? ISSUE_TV_FR[issueId] : null) || (fr ? null : ISSUE_TV[issueId]) || null; }
 

@@ -43,6 +43,7 @@ const FIXTURES = {
     reactions: [{ npc_id: "J-ledger-01", line: "Solid local copy." }],
     quotable: null,
     headline_if_picked_up: "MP backs lift lock repairs",
+    advice: ["Name the minister and the sum you are asking for in the first paragraph."],
   },
   npc: {
     reply: "Well now, that depends on what you can do for me in caucus.",
@@ -54,7 +55,7 @@ const FIXTURES = {
   },
   world: {
     events: [{ candidate_id: "EV-T12#3", params: [{ key: "severity", value: "minor" }], text: "A minor scandal." }],
-    headlines: [{ outlet_id: "globe", text: "Clark government steadies", topic: "government" }],
+    headlines: [{ outlet_id: "globe", text: "Clark government steadies", topic: "government", deck: "", body: "" }],
     npc_moves: [],
     inbox: [],
     gossip: [],
@@ -65,6 +66,9 @@ const FIXTURES = {
     week_summary: "A quiet week on the Hill.",
     canon_updates: [],
     new_npcs: [],
+    broadcasts: [],
+    forum_posts: [],
+    gm_advice: null,
   },
   compact: { chronicle: "The summer passed.", npc_impressions: [], dropped_note_ids: ["n1"] },
   bio: { flags: [] },
@@ -139,11 +143,11 @@ function smartFixture(params, fixture) {
   if (p.events && (Array.isArray(req.outlets) || Array.isArray(req.candidates))) {
     const outlets = Array.isArray(req.outlets) ? req.outlets : [];
     const cand = (req.candidates || []).find((c) => c && typeof c === "object");
-    const headlines = outlets.map((o, i) => ({ outlet_id: o.outlet_id, text: ["Clark minority braces for a long autumn", "Ottawa counts heads", "Local member makes the rounds"][i % 3], topic: "politics" }));
-    while (headlines.length < 5 && outlets.length) headlines.push({ outlet_id: outlets[headlines.length % outlets.length].outlet_id, text: "The Hill waits on the numbers", topic: "politics" });
+    const headlines = outlets.map((o, i) => ({ outlet_id: o.outlet_id, text: ["Clark minority braces for a long autumn", "Ottawa counts heads", "Local member makes the rounds"][i % 3], topic: "politics", deck: "", body: "" }));
+    while (headlines.length < 5 && outlets.length) headlines.push({ outlet_id: outlets[headlines.length % outlets.length].outlet_id, text: "The Hill waits on the numbers", topic: "politics", deck: "", body: "" });
     return {
       events: cand ? [{ candidate_id: cand.id, params: (cand.params || []).filter((x) => x && x.allowed && x.allowed.length).map((x) => ({ key: x.key, value: x.allowed[0] })), text: "It happened much as the wire said it would." }] : [],
-      headlines: headlines.slice(0, 8),
+      headlines: headlines.slice(0, 16),
       npc_moves: (req.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: "Seen working the phones on the Hill." })),
       inbox: (req.inboxSlots || []).map((s) => ({ slot_id: s.slot_id, from_npc_id: s.from_npc_id, subject: "A word, when you have one", body: "Can you call back this week? It will not take long.", reply_options: s.reply_options || [] })),
       gossip: (req.gossip || []).map((g) => ({ gossip_id: g.gossip_id, text: "Which backbencher was seen lingering by the whip's door this week?" })),
@@ -154,6 +158,12 @@ function smartFixture(params, fixture) {
       week_summary: "You put in the hours, in Ottawa and at home.",
       canon_updates: [],
       new_npcs: [],
+    broadcasts: [],
+    forum_posts: [],
+    gm_advice: null,
+      broadcasts: [],
+      forum_posts: (req.forumSlots || []).slice(0, 4).map((f) => ({ slot_id: f.slot_id, text: "I read the member's statement twice. The second paragraph is the one the minister will have to answer." })),
+      gm_advice: null,
     };
   }
   if (p.chronicle && req.thread) return { chronicle: "They spoke, and agreed to speak again.", npc_impressions: [], dropped_note_ids: [] };

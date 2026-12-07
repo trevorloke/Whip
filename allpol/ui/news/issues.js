@@ -39,7 +39,7 @@ function buildIssue(fp, feed, week, idx) {
   const o = fp.outlet || {};
   const od = outletData(o.id) || {};
   const r = rng('issue', week, o.id);
-  const fr = o.lang === 'fr';
+  const fr = false; // English only (owner feedback 7 Dec): French papers appear translated; mastheads and names stay French
   const weekly = o.kind === 'weekly';
   const issues = liveIssues(week);
   const top = issues[idx % Math.max(1, issues.length)] || issues[0];
@@ -61,7 +61,7 @@ function buildIssue(fp, feed, week, idx) {
   // ---- opinion
   const editorial = editorialFor(week, o, od, top, r, fr);
   const voices = voicesFor(o.id);
-  const columns = [...(fp.columns || []).map((c) => ({ voice: c.voice, title: c.title || (fr ? 'Chronique' : 'Column'), body: [c.text] })),
+  const columns = [...(fp.columns || []).map((c) => ({ voice: c.voice, title: c.title || (fr ? 'Chronique' : 'Column'), body: String(c.text || '').split(/\n+/).filter(Boolean) })),
     ...voices.filter((v) => v.kind === 'column' && v.bylineNpcId).slice(0, 2).map((v, i) => columnFor(week, v, issues[(idx + i + 2) % Math.max(1, issues.length)], fr))].slice(0, 2);
   const letters = (fp.letters || []).length ? fp.letters : lettersFor(week, o, r, fr);
   return {
@@ -74,21 +74,22 @@ function buildIssue(fp, feed, week, idx) {
 const s = st;
 
 function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
-  const fr = o.lang === 'fr';
+  const fr = false;
   const body = [...(x.body || []).filter(Boolean)];
+  const full = x.long || body.length >= 4; // the copy desk already wrote the story in full: add nothing generic to it
   const player = st().player;
   const mine = x.tag === 'player';
   if (mine) {
     const doc = latestPlayerDoc(week);
     if (doc?.text) {
       const sents = String(doc.text).split(/(?<=[.!?])\s+/).filter((t) => t.length > 20);
-      if (sents[1]) body.push(`${fr ? 'Le député a ajouté' : 'The member went on'}: "${sents[1].slice(0, 220)}"`);
+      if (sents[1]) body.push(`${player.name} went on: "${sents[1].slice(0, 220)}"`);
       if (sents[2] && r.chance(0.6)) body.push(`${fr ? 'Puis' : 'And'}: "${sents[2].slice(0, 200)}"`);
     }
     const opp = r.pick(['LIB', 'NDP']);
     body.push(fr ? `L'opposition n'a pas tardé à réagir. « Des mots », a lancé un député ${opp === 'LIB' ? 'libéral' : 'néo-démocrate'}.` : `The opposition was not impressed. "Words," said a ${opp === 'LIB' ? 'Liberal' : 'New Democrat'} member who asked not to be named. "We will see what the minister actually signs."`);
     body.push(fr ? `Le bureau du député dit recevoir des appels de partout dans la circonscription.` : `${player.name}'s constituency office said the phones had been busy all week.`);
-  } else if (top && !fr) {
+  } else if (top && !fr && !full) {
     // the parties' lines are English: a French paper paraphrases (its own lead paragraph comes from the engine)
     const ln = partyLine(top, 'PC');
     const opp = partyLine(top, r.pick(['LIB', 'NDP']));
@@ -97,7 +98,7 @@ function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
     if (opp && !has(opp)) body.push(fr ? `L'opposition y voit autre chose : « ${firstSentence(opp)} »` : `The opposition saw it differently. "${firstSentence(opp)}"`);
     for (const f of factsAbout(ISSUE_TOPICS[top.id] || []).filter((f) => !factAfter(f, fp.date)).slice(0, lead ? 2 : 1)) body.push(f.text);
   }
-  if (lead && !mine) body.push(fr ? 'Les sondages de la semaine n\'ont guère changé la donne.' : r.pick(['On the Hill, members were already counting heads for the next vote.', 'Nobody on Parliament Hill expected the matter to be settled before Christmas.', 'The Press Gallery bar had its own view, which cannot be printed.']));
+  if (lead && !mine && !full) body.push(fr ? 'Les sondages de la semaine n\'ont guère changé la donne.' : r.pick(['On the Hill, members were already counting heads for the next vote.', 'Nobody on Parliament Hill expected the matter to be settled before Christmas.', 'The Press Gallery bar had its own view, which cannot be printed.']));
   const quotes = [];
   if (top && !fr && !mine && x.photo && x.photo.party) {
     const ln = partyLine(top, x.photo.party);

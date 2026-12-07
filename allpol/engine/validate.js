@@ -54,6 +54,7 @@ export function tolerateServer(kind, v, payload) {
   if (kind === 'judge' || kind === 'qp_exchange') {
     for (const f of v.factual_errors || []) if (f && !('fact_pack_id' in f)) { f.fact_pack_id = null; notes.push('fact_pack_id filled'); }
     for (const k of ['standout_reason', 'quotable', 'headline_if_picked_up', 'french_quality']) if (!(k in v)) { v[k] = null; notes.push(`${k} filled`); }
+    if (!Array.isArray(v.advice)) { v.advice = typeof v.advice === 'string' && v.advice.trim() ? [v.advice] : []; notes.push('advice filled'); }
   }
   if (kind === 'npc_turn') {
     if (!('perception' in v)) { v.perception = null; notes.push('perception filled'); }
@@ -70,6 +71,11 @@ export function tolerateServer(kind, v, payload) {
     for (const k of ['anchor_narration', 'canon_updates', 'new_npcs', 'npc_moves', 'commentary', 'headlines', 'events']) if (!Array.isArray(v[k])) { v[k] = []; notes.push(`${k} filled`); }
     for (const k of ['world_desk', 'week_summary']) if (typeof v[k] !== 'string') { v[k] = ''; notes.push(`${k} filled`); }
     for (const m of v.npc_moves || []) if (m && !('target' in m)) m.target = null;
+    // schema 1.2: older outputs (and the desk) may leave the long-form fields out
+    for (const h of v.headlines || []) if (h && typeof h === 'object') { if (typeof h.deck !== 'string') h.deck = ''; if (typeof h.body !== 'string') h.body = ''; }
+    for (const k of ['broadcasts', 'forum_posts']) if (!Array.isArray(v[k])) { v[k] = []; notes.push(`${k} filled`); }
+    for (const b of v.broadcasts || []) for (const g of (b && b.segments) || []) if (g && typeof g === 'object') { if (!('graphic_id' in g)) g.graphic_id = null; if (typeof g.speaker !== 'string') g.speaker = ''; if (typeof g.title !== 'string') g.title = ''; }
+    if (typeof v.gm_advice !== 'string') v.gm_advice = null;
   }
   if (kind === 'compact') {
     if (!Array.isArray(v.dropped_note_ids)) { v.dropped_note_ids = []; notes.push('dropped_note_ids filled'); }
@@ -83,6 +89,20 @@ function truncField(obj, key, maxWords, out, label) {
   if (typeof obj?.[key] !== 'string') return;
   const w = words(obj[key]);
   if (w.length > maxWords) { obj[key] = w.slice(0, maxWords).join(' ') + '…'; out.warnings.push(`${label || key} truncated to ${maxWords} words`); out.clamped.push(label || key); }
+}
+/** Like truncField, but keeps paragraph breaks: whole paragraphs while they fit, then the last one cut at a sentence. */
+function truncParas(obj, key, maxWords, out, label) {
+  if (typeof obj?.[key] !== 'string' || words(obj[key]).length <= maxWords) return;
+  const kept = [];
+  let left = maxWords;
+  for (const para of obj[key].split(/\n+/).map((x) => x.trim()).filter(Boolean)) {
+    const w = words(para);
+    if (w.length <= left) { kept.push(para); left -= w.length; continue; }
+    if (left >= 12) { const cut = w.slice(0, left).join(' '); const m = cut.match(/^[\s\S]*[.!?]["”']?(?=\s|$)/); kept.push(m && words(m[0]).length >= left / 2 ? m[0] : `${cut}…`); }
+    break;
+  }
+  obj[key] = kept.join('\n');
+  out.warnings.push(`${label || key} truncated to ${maxWords} words`); out.clamped.push(label || key);
 }
 function truncChars(obj, key, n, out) {
   if (typeof obj?.[key] === 'string' && obj[key].length > n) { obj[key] = obj[key].slice(0, n); out.warnings.push(`${key} truncated to ${n} chars`); out.clamped.push(key); }
@@ -107,6 +127,9 @@ function judgeRules(v, payload, out, kind) {
   truncField(v, 'standout_reason', L.standoutWords, out);
   truncField(v, 'quotable', L.quotableWords, out);
   truncField(v, 'headline_if_picked_up', L.headlineWords, out);
+  v.advice = (v.advice || []).filter((a) => typeof a === 'string' && a.trim());
+  keepFirst(v.advice, L.advice.count, out, 'advice');
+  v.advice = v.advice.map((a) => words(a).slice(0, L.advice.words).join(' '));
   keepFirst(v.topics, L.topics, out, 'topics');
   keepFirst(v.flags, L.flags, out, 'flags');
   v.flags = [...new Set(v.flags)];
@@ -158,7 +181,7 @@ function worldRules(v, payload, out) {
   const outlets = new Set((ctx.outlets || []).map((o) => o.outlet_id));
   if (outlets.size) { const b = v.headlines.length; v.headlines = v.headlines.filter((h) => outlets.has(h.outlet_id)); if (v.headlines.length < b) out.warnings.push('headlines: unknown outlet dropped'); }
   keepFirst(v.headlines, L.headlines[1], out, 'headlines');
-  for (const h of v.headlines) truncField(h, 'text', L.headlineWords, out, 'headline');
+  for (const h of v.headlines) { truncField(h, 'text', L.headlineWords, out, 'headline'); truncField(h, 'deck', L.deckWords, out, 'deck'); truncParas(h, 'body', L.bodyWords, out, 'story body'); }
   const moves = new Set((ctx.npcMoves || []).map((m) => `${m.npc_id}|${m.action}`));
   { const b = v.npc_moves.length; v.npc_moves = v.npc_moves.filter((m) => moves.has(`${m.npc_id}|${m.action}`)); if (v.npc_moves.length < b) out.warnings.push('npc_moves: moves code did not choose were dropped'); }
   keepFirst(v.npc_moves, L.npcMoves, out, 'npc_moves');
@@ -178,7 +201,7 @@ function worldRules(v, payload, out) {
   const vids = new Set((ctx.commentaryVoices || []).map((c) => c.voice_id));
   { const b = v.commentary.length; v.commentary = v.commentary.filter((c) => vids.has(c.voice_id)); if (v.commentary.length < b) out.warnings.push('commentary: unknown voice dropped'); }
   keepFirst(v.commentary, L.commentary[1], out, 'commentary');
-  for (const c of v.commentary) truncField(c, 'text', L.commentaryWords, out, 'commentary');
+  for (const c of v.commentary) truncParas(c, 'text', c.kind === 'cartoon' ? L.captionWords : L.commentaryWords, out, 'commentary');
   truncField(v, 'world_desk', L.worldDeskWords, out);
   truncField(v, 'doorstep', L.doorstepWords, out);
   truncField(v, 'week_summary', L.weekSummaryWords, out);
@@ -190,6 +213,22 @@ function worldRules(v, payload, out) {
   v.new_npcs = v.new_npcs.filter((n) => nslots.has(n.slot_id));
   keepFirst(v.new_npcs, L.newNpcs, out, 'new_npcs');
   for (const n of v.new_npcs) truncField(n, 'hook', L.newNpcHookWords, out, 'new npc hook');
+  // the newscasts: only the networks code sent; a graphic is one of code's (its numbers are code's)
+  const tvIds = new Set((ctx.outlets || []).filter((o) => o.kind === 'tv').map((o) => o.outlet_id));
+  const gids2 = new Set((ctx.tvGraphics || []).map((g) => g.id));
+  v.broadcasts = v.broadcasts.filter((b) => tvIds.has(b.outlet_id));
+  keepFirst(v.broadcasts, L.broadcasts, out, 'broadcasts');
+  for (const b of v.broadcasts) {
+    keepFirst(b.segments, L.segments, out, 'segments');
+    for (const g of b.segments) { if (g.graphic_id && !gids2.has(g.graphic_id)) g.graphic_id = null; truncField(g, 'title', L.segmentTitleWords, out, 'segment title'); truncParas(g, 'text', L.segmentWords, out, 'segment'); }
+    b.segments = b.segments.filter((g) => g.text || g.graphic_id);
+  }
+  v.broadcasts = v.broadcasts.filter((b) => b.segments.length);
+  const fslots = new Set((ctx.forumSlots || []).map((f) => f.slot_id));
+  { const seen = new Set(); v.forum_posts = v.forum_posts.filter((f) => fslots.has(f.slot_id) && String(f.text || '').trim() && !seen.has(f.slot_id) && seen.add(f.slot_id)); }
+  keepFirst(v.forum_posts, L.forumPosts, out, 'forum_posts');
+  for (const f of v.forum_posts) truncParas(f, 'text', L.forumPostWords, out, 'forum post');
+  if (v.gm_advice != null) { if (!String(v.gm_advice).trim()) v.gm_advice = null; else truncParas(v, 'gm_advice', L.adviceWords, out, 'advice'); }
 }
 function compactRules(v, payload, out) {
   const thread = payload?.ctx?.mode === 'thread';

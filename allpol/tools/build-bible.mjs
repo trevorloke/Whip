@@ -87,15 +87,15 @@ ${anchors.map((a) => `- ${a.date} (week ${a.week}) ${a.title}${a.conf !== 'firm'
     establishment: 'measured, Bay Street, the national stakes', liberal_progressive: 'crusading, people first, the cost to families', populist_right: 'shouting capitals, taxes, gas, perks, the little guy',
     capital: 'the Hill and the public service, insider detail', anglo_quebec: 'anglophone Montreal, business and the referendum', atlantic: 'down home: fish, wharves, freight, DREE',
     western: 'the oilpatch and the West, Ottawa far away', prairie: 'grain, freight, the farm, the Prairies', pacific: 'the coast, housing, lumber, three time zones from Ottawa',
-    regional_en: 'the city and its MP first, the nation second', local_weekly: 'the county first: the fair, the wharf, the member at the Legion', nationalist_fr: 'in French; elegant, nationalist, the Quebec question first',
-    federalist_fr: 'in French; federalist, broad, the region\'s share', populist_fr: 'in French; loud capitals, prices, perks', acadian: 'in French; Acadian New Brunswick first',
-    wire: 'terse, neutral, who-what-when', broadcast_en: 'spoken, a late-evening lead line', broadcast_fr: 'spoken, in French', magazine: 'the weekly or monthly long view',
+    regional_en: 'the city and its MP first, the nation second', local_weekly: 'the county first: the fair, the wharf, the member at the Legion', nationalist_fr: 'a French-language paper rendered in English; elegant, nationalist, the Quebec question first',
+    federalist_fr: 'a French-language paper rendered in English; federalist, broad, the region\'s share', populist_fr: 'a French-language tabloid rendered in English; loud, prices, perks', acadian: 'a French-language paper rendered in English; Acadian New Brunswick first',
+    wire: 'terse, neutral, who-what-when', broadcast_en: 'spoken, a late-evening lead line', broadcast_fr: 'spoken; the French-language network, rendered in English', magazine: 'the weekly or monthly long view',
   };
   const outletText = `# The press (real 1979 outlets; every story invented)
 
 ${REAL_ORGANISATIONS}
 
-The outlets (id: name, kind, language, city; leaning; beat, in order of preference; slant). A request's outlets list says which ones lead this week.
+The outlets (id: name, kind, language of the original, city; leaning; beat, in order of preference; slant). Whatever its language, every outlet's copy is written in English (French outlets as if translated). A request's outlets list says which ones lead this week.
 ${real.map((o) => `- ${o.id}: ${o.name}${o.show ? ` (${o.show})` : ''}, ${o.kind}, ${o.lang}, ${o.city}; ${LEAN(o.lean)}${dates(o)}. Beat: ${o.beat.join(', ')}. Slant: ${SLANT_WORDS[o.slant] || o.slant}.`).join('\n')}
 - The riding's own paper: an outlet_id O-local-<riding id> is that riding's real paper (a daily or a community weekly), leading with the riding. Territories without one get "${outlets.localPatterns.weekly}".
 - The riding's phone-in is its local AM station's open-line show ("${outlets.radioPattern.name}", ${outlets.radioPattern.show}), with an invented host and callers.

@@ -10,6 +10,7 @@ import { words, wordCount, truncWords, fill, clamp } from './util.js';
 import { leadPlan, weekStories } from './press.js';
 import { columnCopy, lettersCopy, gossipLine, voiceOf, isFrenchVoice, localLead } from './newsdesk.js';
 import { weekStart } from './time.js';
+import { lineOf, issuePhrase } from './copydesk.js';
 
 // ------------------------------------------------------------------------------------------------ MockGM
 const pick = (rng, arr) => arr[Math.floor(rng.next() * arr.length)];
@@ -64,27 +65,61 @@ const DIM_CRITIQUE = {
   audience_fit: ['It is not clear who this is for.', 'Write for the people who will read it, not for the Gallery.'],
   authenticity: ['A phrase or two does not belong in 1979.', 'It sounds more like a briefing note than a Member.'],
 };
-function deskNotes(payload, scores, flags, rng) {
+const sentencesOf = (text) => String(text || '').replace(/\s+/g, ' ').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt)\.)(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => wordCount(x) >= 3);
+const head = (t, n = 9) => { const w = words(t); return w.slice(0, n).join(' ') + (w.length > n ? '…' : ''); };
+/** The desk's read, tied to the player's own words (owner feedback 7 Dec: never generic): the passage, the reason, the fix. */
+function deskNotes(payload, scores, flags, rng, world = null) {
   const ctx = payload.ctx || {};
-  const n = wordCount(String(payload.submission || ''));
+  const text = String(payload.submission || '');
+  const n = wordCount(text);
   const [lo, hi] = ctx.brief?.wordBand || [50, 400];
-  const ranked = RUBRIC_DIMS.map((d) => [d, scores[d] ?? 2]).sort((a, b) => b[1] - a[1]);
+  const sents = sentencesOf(text);
+  const longest = sents.slice().sort((a, b2) => wordCount(b2) - wordCount(a))[0] || '';
+  const punchy = sents.filter((x) => wordCount(x) >= 5 && wordCount(x) <= 16).sort((a, b2) => (/\d/.test(b2) ? 1 : 0) - (/\d/.test(a) ? 1 : 0))[0] || sents[0] || '';
+  const town = ctx.riding ? String(ctx.riding).split(/[—–]/)[0].trim() : null;
+  const issue = ctx.brief?.issue ? String(ctx.brief.issue).replace(/_/g, ' ') : (ctx.weekIssues || [])[0] ? String(ctx.weekIssues[0]).replace(/_/g, ' ') : null;
+  const line = ctx.brief?.partyLine ? String(ctx.brief.partyLine).split(/(?<=[.!?])\s+/)[0] : null;
+  const year = String(payload.meta?.date || '1979').slice(0, 4);
+  const anach = world ? anachronisms(world, text, payload.meta?.date || '1979-06-04')[0]?.term : null;
+  const ranked = RUBRIC_DIMS.map((d) => [d, scores[d] ?? 2]).sort((a, b2) => b2[1] - a[1]);
   const [bestDim, bestScore] = ranked[0];
   const [worstDim, worstScore] = ranked[ranked.length - 1];
+  const kind = ctx.docKind || payload.docKind || 'document';
+  const FIX = {
+    clarity: longest && wordCount(longest) > 28 ? `The sentence beginning "${head(longest)}" runs to ${wordCount(longest)} words. Split it in two and put the point in the first half.` : `Your opening, "${head(sents[0] || text)}", takes too long to arrive. Lead with the news, then explain it.`,
+    message: line ? `The party's line is missing. It is: "${head(line, 22)}" Say it once, in your own words, near the top.` : `It never says where your party stands. One sentence of position, near the top, before "${head(sents[1] || sents[0] || text, 6)}".`,
+    relevance: issue ? `Nothing ties it to this week. ${cap(issue)} is in every paper: name it in your first paragraph, then say what you want done.` : `"${head(sents[0] || text)}" could have been written any week. Hang it on something that happened in the last few days.`,
+    persuasion: `You state a position but give the reader no reason. After "${head(sents[Math.min(1, sents.length - 1)] || text, 7)}", add one figure or one example from ${town || 'the riding'}.`,
+    audience_fit: town && !flags.includes('local_hook') ? `It never mentions ${town}. Put a local name, place or number in the first two sentences, or the weekly will not run it.` : `It is not clear who "${head(sents[0] || text, 7)}" is written for. Pick the reader and speak to them.`,
+    authenticity: anach ? `"${anach}" does not belong in ${year}. A Gallery reporter will notice; find the period word.` : `"${head(longest || text, 8)}" sounds like a briefing note. Say it the way you would say it at a Legion hall.`,
+  };
   let weakest;
-  if (flags.includes('too_short')) weakest = `At ${n} words it is too thin; the brief wants ${lo} to ${hi}.`;
-  else if (n > (ctx.brief?.cap || hi * 1.2)) weakest = `At ${n} words it runs long; the brief wants ${lo} to ${hi}. Cut.`;
-  else if (flags.includes('anachronism')) weakest = 'Something in it does not belong in 1979. A reporter will notice.';
-  else if (worstScore >= 3) weakest = 'Hard to fault. Perhaps one line too many.';
-  else weakest = pick(rng, DIM_CRITIQUE[worstDim]);
-  if (!flags.includes('local_hook') && worstScore < 3 && ctx.riding && rng.next() < 0.5 && !flags.includes('too_short')) weakest += ` And there is nothing in it for ${String(ctx.riding).split(/[—–]/)[0].trim()}.`;
+  if (flags.includes('too_short')) weakest = `At ${n} words it is too thin to do the job; the brief wants ${lo} to ${hi}. You have the opening ("${head(sents[0] || text, 7)}"); now add the fact and the ask.`;
+  else if (n > (ctx.brief?.cap || hi * 1.2)) weakest = `At ${n} words it runs long; the brief wants ${lo} to ${hi}. Start by cutting the sentence beginning "${head(longest, 7)}".`;
+  else if (flags.includes('anachronism')) weakest = FIX.authenticity;
+  else if (worstScore >= 3) weakest = `Hard to fault. If anything goes, it is the sentence beginning "${head(longest, 7)}": the piece is stronger without it.`;
+  else weakest = FIX[worstDim];
   let strongest;
-  if (bestScore <= 1) strongest = n ? 'It is on paper, which is a start.' : 'Nothing yet.';
-  else if (flags.includes('local_hook') && rng.next() < 0.5) strongest = 'It speaks to the riding by name; the folks at home will notice.';
-  else strongest = pick(rng, DIM_PRAISE[bestDim]);
-  if (ctx.brief?.issue && scores.relevance >= 3) strongest += ` Good use of ${ctx.brief.issue}.`;
-  return { weakest_point: truncWords(weakest, LIMITS.judge.weakestWords), strongest_point: truncWords(strongest, LIMITS.judge.strongestWords) };
+  if (bestScore <= 1) strongest = n ? `"${head(punchy, 10)}" is the line to build on. Everything else should serve it.` : 'Nothing yet.';
+  else {
+    const WHY = { clarity: 'short, plain, one idea', message: 'it carries the party line without sounding like a press office', relevance: 'it is about this week, not last month', persuasion: 'it gives a reason, not just a position', audience_fit: 'it is pitched at the people who will actually read it', authenticity: `it sounds like you and like ${year}` };
+    strongest = `Your best line is "${head(punchy, 16)}": ${flags.includes('local_hook') && town && new RegExp(town, 'i').test(punchy) ? `it names ${town}, and the people at home will notice` : WHY[bestDim]}.`;
+  }
+  // concrete next steps, most valuable first
+  const advice = [];
+  const has = (re) => re.test(text);
+  if (!has(/\d/)) advice.push('Add one figure: a dollar amount, a date, a number of jobs or families. There is not a single number in it.');
+  if (/^qp_/.test(kind) && !has(/\?/)) advice.push('End with a direct question the minister must answer: "Will the minister…?" A statement is not a question.');
+  if (['press_release', 'statement'].includes(kind) && !has(/["“”]/)) advice.push('Put one sentence in quotation marks under your own name. Papers print quotations; they paraphrase everything else.');
+  if (town && !flags.includes('local_hook') && !/^qp_|cabinet|caucus/.test(kind)) advice.push(`Name ${town} and one person, place or employer in it. A local name is what gets the piece into the weekly.`);
+  if (!has(/\b(call on|calls on|urge|ask|asks|demand|propose|move that|should|must)\b/i)) advice.push('Say what you want done, by whom and by when. At the moment it describes a problem and stops.');
+  if (worstScore < 3 && advice.length < 3 && FIX[worstDim] !== weakest) advice.push(FIX[worstDim]);
+  if (advice.length < 2 && issue) advice.push(`Follow it up: a question in the House or a letter to the minister on ${issue} would make this a campaign instead of a statement.`);
+  if (advice.length < 2) advice.push(`Read "${head(sents[0] || text, 8)}" aloud. If you run out of breath, so will the reader; cut until you do not.`);
+  void rng;
+  return { weakest_point: truncWords(weakest, LIMITS.judge.weakestWords), strongest_point: truncWords(strongest, LIMITS.judge.strongestWords), advice: advice.slice(0, LIMITS.judge.advice.count).map((x) => truncWords(x, LIMITS.judge.advice.words)) };
 }
+const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 const REACT = { high: ['That one will be read in caucus.', 'Good work. Keep it up.', 'You can quote me: well done.'], mid: ['Not bad. It needs another pass.', 'Serviceable. The next one sharper.', 'It will do.'], low: ['We need to talk about this one.', 'Was this written in the car?', 'I have seen better from you.'] };
 // The minister answers in the first person, in the House's manner, from the government's line on the question's file.
 const QP_OPEN = ['Mr. Speaker,', 'Mr. Speaker, the honourable member', 'Mr. Speaker, I thank the honourable member for the question, but'];
@@ -93,29 +128,32 @@ const QP_BODY = {
   player: ['I will take the question as notice and report back to the House.', 'the matter of {file} is under active review, and I will not anticipate the decision of the Cabinet.'],
   minister: ['the honourable member is mistaken about {file}, and I will be happy to send over the figures.', 'if the honourable member had read the statement I made on {file} last week, the question would not need asking.'],
 };
-function ministerReply(m, file, edge, rng, fr) {
-  if (fr) {
-    const body = edge === 'player' ? 'je prends la question en délibéré et je ferai rapport à la Chambre.' : edge === 'minister' ? `l'honorable député se trompe au sujet de ${file}, et je lui enverrai volontiers les chiffres.` : `le gouvernement a été clair au sujet de ${file} : nous agissons, et la Chambre sera saisie de nos propositions en temps utile.`;
-    return `Monsieur le Président, ${body}`;
-  }
+function ministerReply(m, file, edge, rng, question = '', govLine = null) {
   const open = pick(rng, QP_OPEN);
   let body = pick(rng, QP_BODY[edge] || QP_BODY.even).replace('{file}', file);
   if (open.endsWith('member')) body = /^the honourable member /.test(body) ? body.replace(/^the honourable member /, '') : body.replace(/^(I |the |if )/, (x) => ({ 'I ': 'will know that I ', 'the ': 'will know that the ', 'if ': 'should know that if ' })[x]);
-  return `${open} ${body}`.replace(/\s+/g, ' ');
+  // take up what was actually asked: the question's own words, a figure it cited, then the government's line on the file
+  const qs = sentencesOf(question).filter((x) => /\?$/.test(x));
+  const asked = (qs[qs.length - 1] || '').replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '').replace(/\?$/, '');
+  const fig = (String(question).match(/\$?\d[\d,.]*\s?(?:per cent|percent|million|billion|cents|jobs|families|dollars)?/) || [])[0];
+  const took = asked ? pick(rng, [`The honourable member asks, in the member's own words, "${head(asked, 18)}".`, `The question was "${head(asked, 18)}", and it deserves a plain answer.`, `"${head(asked, 16)}": that is what the honourable member wants to know.`]) : '';
+  const figure = fig && fig.trim().length > 1 ? pick(rng, [` The member cites ${fig.trim()}; I do not accept the figure without its source, and I invite the member to table it.`, ` As for the figure of ${fig.trim()}, the member might tell the House where it comes from.`]) : '';
+  const lineBit = govLine ? ` ${pick(rng, ['The government\'s position is on the record:', 'Let me repeat what this government has said:', 'The policy has not changed:'])} ${String(govLine).split(/(?<=[.!?])\s+/)[0]}` : '';
+  return `${open} ${body}`.replace(/\s+/g, ' ') + (took ? ` ${took}` : '') + figure + lineBit;
 }
 function judgeResult(payload, world, scores, flags, rng, kind) {
   const text = String(payload.submission || '');
   const any4 = Object.values(scores).some((x) => x === 4);
   const avg = Object.values(scores).reduce((a, b) => a + b, 0) / Math.max(1, Object.values(scores).length);
-  const notes = deskNotes(payload, scores, flags, rng);
+  const notes = deskNotes(payload, scores, flags, rng, world);
   const tone = avg >= 2.5 ? 'high' : avg >= 1.5 ? 'mid' : 'low';
   const out = {
-    kind_echo: payload.ctx?.docKind || 'document', lang: payload.lang === 'fr' ? 'fr' : 'en',
+    kind_echo: payload.ctx?.docKind || 'document', lang: 'en',
     scores: Object.fromEntries(RUBRIC_DIMS.map((d, i) => [d, { score: scores[d] ?? 2, evidence: quoteFrom(text, i) }])),
     risk: Math.min(3, Math.floor(rng.next() * 2)), french_quality: payload.lang === 'fr' ? 2 : null, flags,
     factual_errors: [], ...notes,
     standout_reason: any4 ? 'A line the Gallery will quote.' : null, topics: (payload.ctx?.weekIssues || []).slice(0, 2),
-    reactions: (payload.ctx?.reactionVoices || []).slice(0, 1).map((v) => ({ npc_id: v.id, line: pick(rng, REACT[tone]) })),
+    reactions: (payload.ctx?.reactionVoices || []).slice(0, 2).map((v, i) => ({ npc_id: v.id, line: i === 0 && quoteFrom(text, 3) ? `${pick(rng, REACT[tone])} ${tone === 'low' ? 'What did you mean by' : 'I marked'} "${quoteFrom(text, 3)}".` : pick(rng, REACT[tone]) })),
     quotable: truncWords(quoteFrom(text, 3), LIMITS.judge.quotableWords) || null, headline_if_picked_up: null,
   };
   if (kind === 'qp_exchange') {
@@ -123,7 +161,7 @@ function judgeResult(payload, world, scores, flags, rng, kind) {
     const edge = avg >= 2.6 ? 'player' : avg >= 1.6 ? 'even' : 'minister';
     const file = String(payload.ctx?.file || payload.ctx?.brief?.issue || 'this file').replace(/^the government$/, 'this file');
     return {
-      minister_reply: truncWords(ministerReply(m, file, edge, rng, payload.lang === 'fr' || m?.lang === 'fr'), LIMITS.qp_exchange.ministerReplyWords),
+      minister_reply: truncWords(ministerReply(m, file, edge, rng, text, world && payload.ctx?.brief?.issue ? lineOf(world, payload.ctx.brief.issue, m?.party || 'PC') : null), LIMITS.qp_exchange.ministerReplyWords),
       minister_npc_id: m?.id || 'npc_unknown', ...out,
       exchange_edge: edge, speaker_intervention: rng.next() < 0.08 ? 'order' : 'none', clip_worthy: avg >= 2.8 && rng.next() < 0.5,
     };
@@ -142,11 +180,53 @@ function npcResult(payload, world, rng) {
   const intent = intents.length ? pick(rng, intents) : menus.intents[0] || 'no_change';
   const deal = intent === 'offers_deal' && menus.deals?.length ? { menu_id: pick(rng, menus.deals).id, terms_text: null } : null;
   const asks = intent === 'wants_something' && menus.asks?.length ? { menu_id: pick(rng, menus.asks).id } : null;
-  const lines = (world?.cannedLines || []).filter((l) => (l.mood === mood || l.mood === 'any') && l.intent === (deal ? 'offers_deal' : intent) && (l.lang || 'en') === (payload.lang === 'fr' ? 'fr' : 'en') && (l.channel === 'any' || l.channel === ctx.thread?.channel || !l.channel));
-  const pool = lines.length ? lines : (world?.cannedLines || []).filter((l) => l.intent === intent);
+  const lines = (world?.cannedLines || []).filter((l) => (l.mood === mood || l.mood === 'any') && l.intent === (deal ? 'offers_deal' : intent) && (l.lang || 'en') === 'en' && (l.channel === 'any' || l.channel === ctx.thread?.channel || !l.channel));
+  const pool = lines.length ? lines : (world?.cannedLines || []).filter((l) => l.intent === intent && (l.lang || 'en') === 'en');
   const tpl = pool.length ? pick(rng, pool).text : 'Leave it with me.';
-  const reply = fill(tpl, { player: 'friend', topic: ctx.thread?.topic || 'that', riding: ctx.npc?.region || 'the riding' });
-  return { reply: truncWords(reply, ctx.thread?.channel === 'note' ? 40 : 180), intent, deal, asks, perception: null, mood };
+  const base = fill(tpl, { player: 'friend', topic: ctx.thread?.topic || 'that', riding: ctx.npc?.region || 'the riding' });
+  const note = ctx.thread?.channel === 'note';
+  const reply = note ? base : responsive(payload, world, { base, mood, intent, rng });
+  return { reply: truncWords(reply, note ? LIMITS.npc_turn.noteReplyWords : LIMITS.npc_turn.replyWords), intent, deal, asks, perception: null, mood };
+}
+// The desk's NPC answers what the player actually wrote (owner feedback 7 Dec): it takes up the player's own words,
+// answers a question when one was asked, gives the speaker's party line when an issue was raised, and ends with
+// something that moves the conversation on. Promises still come only through the menus (the canned line carries them).
+const ACK = {
+  friendly: ['You say "{s}". I think that is right, as far as it goes.', '"{s}" Good. That is plainer than most of what I hear in this place.', 'I take the point about "{s}", and I am glad you came to me with it.'],
+  neutral: ['"{s}", you say. Perhaps. I have heard it put more carefully.', 'You put it as "{s}". I would want to see that on paper before I repeat it.', 'Let me be sure I have you right: "{s}". Yes?'],
+  guarded: ['"{s}", you say. That depends who is asking, and why now.', 'I heard "{s}". I also heard what you did not say.', 'You tell me "{s}". Others tell me something different.'],
+  hostile: ['"{s}"? You will forgive me if I do not take that at face value.', '"{s}". That is not how it looked from where I sit.', 'You come to me with "{s}", after the last few weeks?'],
+};
+const ANSWER = {
+  warmer: ['You asked {q}. The short answer is yes in principle; the longer one is that I need to know who else is on side.', 'To your question ({q}): I am closer to yes than I was when you started talking.'],
+  no_change: ['You asked {q}. I will not give you an answer today that I might have to take back on Wednesday.', 'On your question ({q}): not yet, and not because I do not understand it.', 'You asked {q}. It depends on the count, and I have not finished counting.'],
+  cooler: ['You asked {q}. I would have answered that more kindly an hour ago.', 'As for {q}: the way you ask it tells me more than the question does.'],
+  refuses: ['You asked {q}. The answer is no, and it would be no from anyone who has to face the caucus afterwards.', 'To your question ({q}): no. Ask me something I can say yes to.'],
+  wants_something: ['You asked {q}. Before I answer, there is something I need from you.', 'On {q}: possibly. It would help if you helped me first.'],
+  offers_deal: ['You asked {q}. I think there is an arrangement to be made here.', 'As to {q}: let me put a proposal to you instead.'],
+  ends_meeting: ['You asked {q}. I have said what I can, and I have another meeting.', 'On {q}, we are finished for today.'],
+  will_leak: ['You asked {q}. You did not hear this from me.'],
+};
+const BACK = ['What would you do in my place?', 'Who else have you said this to?', 'What do you want from me, exactly, and by when?', 'And if the leader says no?', 'How does that play in your own riding?', 'Is that your view or the view you were sent with?'];
+const PRESS_BACK = ['Is that the party\'s position or your own?', 'Can I quote you on that, by name?', 'What is the figure behind it?', 'Have you told your leader, or will the leader read it in my paper?', 'Who disagrees with you in caucus?'];
+function responsive(payload, world, { base, mood, intent, rng }) {
+  const ctx = payload.ctx || {};
+  const msg = String(payload.submission || '').replace(/\s+/g, ' ').trim();
+  if (!msg) return base;
+  const sents = sentencesOf(msg);
+  const q = sents.filter((x) => /\?$/.test(x)).slice(-1)[0] || null;
+  const claim = sents.filter((x) => x !== q && wordCount(x) >= 4).sort((a, b2) => Math.abs(wordCount(a) - 12) - Math.abs(wordCount(b2) - 12))[0] || null;
+  const lower = msg.toLowerCase();
+  const issue = (world?.issues || []).find((i) => String(i.title || '').toLowerCase().split(/\W+/).filter((w) => w.length > 4).some((w) => lower.includes(w)) || lower.includes(String(i.id).replace(/_/g, ' ')));
+  const party = ctx.npc?.party || null;
+  const press = /reporter|gallery|columnist|editor|correspondent|anchor/i.test(`${ctx.npc?.role || ''} ${ctx.npc?.kind || ''}`) || ctx.thread?.channel === 'scrum';
+  const parts = [];
+  if (claim) parts.push(pick(rng, ACK[mood] || ACK.neutral).replace('{s}', head(claim.replace(/[.!]$/, ''), 16)));
+  if (q) parts.push(pick(rng, ANSWER[intent] || ANSWER.no_change).replace('{q}', `"${head(q.replace(/\?$/, ''), 14)}"`));
+  if (issue && world) { const l = party ? lineOf(world, issue.id, party) : null; parts.push(press ? `On ${issuePhrase(world, issue.id)}, my readers have heard every party's line. What they have not heard is what you would actually do.` : l ? `On ${issuePhrase(world, issue.id)}, you know where I stand: ${l.split(/(?<=[.!?])\s+/)[0]}` : `On ${issuePhrase(world, issue.id)}, I have not said anything publicly, and I would rather hear your reasons before I do.`); }
+  parts.push(base);
+  if (!['ends_meeting', 'refuses', 'offers_deal', 'wants_something'].includes(intent) && !/\?\s*$/.test(base)) parts.push(pick(rng, press ? PRESS_BACK : BACK));
+  return parts.join(' ');
 }
 function worldResult(payload, world) {
   const ctx = payload.ctx || {};

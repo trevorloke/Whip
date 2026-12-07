@@ -26,7 +26,13 @@ test('twelve weeks of papers: distinct headlines and distinct faces on every rac
     for (const t of f.ticker) assert.ok(!/O-cws|O-ledger/.test(t.outletId));
     assert.doesNotMatch(f.radio.show, /Open Line/);
     const devoir = f.pages.find((p) => p.outlet.lang === 'fr' && p.outlet.kind !== 'weekly');
-    if (devoir) { assert.match(devoir.lead.headline, fr, devoir.lead.headline); assert.match(devoir.lead.body[0], fr); }
+    // English-only game (owner feedback 7 Dec): a French paper keeps its masthead and prints English, at length
+    if (devoir) { const all = `${devoir.lead.headline} ${devoir.lead.body.join(' ')}`; assert.doesNotMatch(all, /\b(les|des|une|dans|avec|sont|c'est|n'est)\b/i, all); assert.ok(devoir.lead.body.length >= 3, 'a full story'); }
+    void fr;
+    const nat = f.pages.filter((p) => p.outlet.kind !== 'weekly');
+    assert.ok(nat.length >= 5, `more outlets on the rack: ${nat.length}`);
+    for (const pg of nat) assert.ok(pg.lead.body.join(' ').split(/\s+/).length >= (pg.outlet.kind === 'tabloid' ? 90 : 120), `${pg.outlet.name}: a long lead (${pg.lead.body.join(' ').split(/\s+/).length} words)`);
+    assert.ok(f.broadcasts.length >= 2 && f.broadcasts.every((b) => b.segments.length >= 6 && b.segments.some((x) => x.kind === 'panel') && b.segments.some((x) => x.graphicId)), 'two full newscasts with graphics and a panel');
     const local = f.pages.find((p) => p.outlet.kind === 'weekly');
     assert.doesNotMatch(local.lead.body[0], /\(\+\d|\(-\d/, 'the riding paper prints prose, not the ledger');
     assert.ok(f.cartoon == null || f.cartoon.outletName === 'The Globe and Mail');

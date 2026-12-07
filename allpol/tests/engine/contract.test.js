@@ -5,7 +5,7 @@ import { game, text } from './_helpers.js';
 import { buildPayload } from '../../engine/gmreq.js';
 import { createMockGM } from '../../engine/gm.js';
 
-const WORLD_KEYS = ['weeks', 'ledgerDigest', 'candidates', 'maxEvents', 'anchorsDue', 'npcMoves', 'gossip', 'inboxSlots', 'commentaryVoices', 'cartoon', 'outlets', 'playerStory', 'newNpcSlots', 'headlineBand', 'doorstepHint'];
+const WORLD_KEYS = ['weeks', 'ledgerDigest', 'candidates', 'maxEvents', 'anchorsDue', 'npcMoves', 'gossip', 'inboxSlots', 'commentaryVoices', 'cartoon', 'outlets', 'playerStory', 'newNpcSlots', 'headlineBand', 'doorstepHint', 'standings', 'playerActs', 'tvGraphics', 'forumSlots', 'coverage', 'adviceDue', 'adviceHints'];
 const NPC_KEYS = ['thread', 'npc', 'playerMessageWords', 'menus', 'exchangeNo', 'exchangeCap'];
 const THREAD_KEYS = ['id', 'channel', 'privacy', 'topic', 'summary', 'last', 'present'];
 

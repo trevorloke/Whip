@@ -20,6 +20,7 @@ import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, ap
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
 import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
+import { situation, tvGraphics, forumSlots, deskForumPost, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
@@ -223,7 +224,12 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const cands = candidates(state, world);
   // 16. the world turn (one call; MockGM in desk mode or when noAI)
   step(16, 'The papers');
-  const ctx = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp });
+  // the copy desk's facts (copydesk.js): the graphics a newscast may show, the forum slots NPCs fill, what the desk
+  // would say to the player in private, and the races and campaigns that must be covered
+  const S = situation(state, world);
+  const slots = forumSlots(state, world, { S, stories: wp.stories });
+  const dueAdvice = adviceDue(state, world, { S });
+  const ctx = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp, S, slots, dueAdvice });
   const payload = buildPayload(state, world, 'world_turn', { ctx });
   let wt = null, wtSource = 'desk';
   const caller = noAI || !gm ? deskWorld(world) : gm;
@@ -234,6 +240,15 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   for (const e of wt.events || []) applyEvent(state, world, e.candidate_id, e.params);
   for (const c of wt.canon_updates || []) state.canon.push({ id: `C${state.canon.length + 1}`, fact: c.fact, week: wk });
   state.openerBodies = Object.fromEntries((wt.inbox || []).map((m) => [m.slot_id, { subject: m.subject, body: m.body }]));
+  // the forums: every slot gets its post, the live GM's own words where it wrote them (owner feedback 7 Dec: NPCs post much more)
+  const gmPosts = Object.fromEntries((wt.forum_posts || []).map((f) => [f.slot_id, f.text]));
+  const forum = (state.press.forum ||= {});
+  const lastOn = {}; // within a thread a poster answers the one before (the desk's posts read as a conversation)
+  for (const sl of slots) { const tk = `${sl.board}|${sl.topic}`; sl.prev = lastOn[tk] || null; lastOn[tk] = world.npcs?.[sl.npc_id]?.name || null; }
+  forum[wk] = slots.map((sl) => ({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, replyTo: sl.reply_to || null, text: gmPosts[sl.slot_id] || deskForumPost(state, world, sl, { S }), gm: !!gmPosts[sl.slot_id] }));
+  for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
+  // a private word from the GM's desk, now and then
+  const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S }) : null);
   // 18. feed and wrap
   step(18, 'The wrap');
   const poll = W.poll;
@@ -245,12 +260,12 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
     commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
-    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle,
+    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice,
   };
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
   if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);
   if (state.ending) wrap.ending = state.ending;
-  state.wraps[wk] = { summary: wt.week_summary, net, nextBriefing: wt.world_desk, headlines: feed.pages.map((x) => x.lead.headline) };
+  state.wraps[wk] = { summary: wt.week_summary, net, nextBriefing: wt.world_desk, headlines: feed.pages.map((x) => x.lead.headline), advice: advice || undefined };
   state.lastWrap = wrap;
   pruneFeeds(state);
   state.phase = 'wrap';
@@ -304,7 +319,9 @@ function processSocial(state, world) {
     if (p.people.deputy_whip) queueRegard(state, p.people.deputy_whip, 1, 'seen around the Hill', { source: 'hours' });
   }
 }
-function worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp = null }) {
+function worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp = null, S = null, slots = [], dueAdvice = false }) {
+  S = S || situation(state, world);
+  const said = (d) => truncWords(String(d.text || '').replace(/\s+/g, ' '), 30);
   const p = state.player;
   const ps = (state.press.playerStories[state.week] || [])[0];
   return {
@@ -320,7 +337,14 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     // each outlet's planned lead (facts review: send the live GM the same plan the desk uses)
     outlets: (wp?.outlets || outletsForWeek(state, world)).map((o) => { const pl = wp?.plan?.[o.outlet_id]; return pl ? { outlet_id: o.outlet_id, kind: o.kind, lead_topic: pl.topic, lead_story: pl.title || null, headline_hint: pl.headline } : { outlet_id: o.outlet_id, kind: o.kind }; }),
     playerStory: ps ? { picked_up: true, outlet_id: ps.outletId, headline_hint: truncWords(ps.headline, 12), quotable: ps.quote } : { picked_up: false, outlet_id: null, headline_hint: null, quotable: null },
-    newNpcSlots: [], headlineBand: [5, 8], doorstepHint: truncWords(doorstep.prose || doorstep.text, 25),
+    newNpcSlots: [], headlineBand: [6, 16], doorstepHint: truncWords(doorstep.prose || doorstep.text, 25),
+    // schema 1.2 (owner feedback 7 Dec): what the long-form fields are built from
+    standings: `${S.ids.map((k) => `${k} ${S.seats[k]}`).join(', ')}; ${S.majority} for a majority; government: ${S.gov}${S.minority ? ' (minority)' : ''}`,
+    playerActs: S.docs.slice(0, 4).map((d) => `${String(d.kind).replace(/_/g, ' ')} (${landed(d) === 'good' ? 'landed well' : landed(d) === 'bad' ? 'went badly' : 'passable'}): "${said(d)}"`),
+    tvGraphics: tvGraphics(state, world, { S }).map((g) => ({ id: g.id, title: g.title, rows: g.rows.map((r) => `${r.label} ${r.value}${g.unit === '%' ? '%' : ''}${r.note ? ` (${r.note})` : ''}`).join('; '), foot: g.foot || '' })),
+    forumSlots: slots.map((f) => ({ slot_id: f.slot_id, npc_id: f.npc_id, name: world.npcs[f.npc_id]?.name || '', party: world.npcs[f.npc_id]?.party || null, board: f.board, topic: truncWords(f.topic, 14), reply_to: f.reply_to || null })),
+    coverage: specialStories(state, world, { S, odef: { id: 'ctx' } }).slice(0, 4).map((x) => ({ topic: x.topic, headline: x.headline, facts: truncWords(x.body.slice(0, x.topic === 'election' ? 4 : 2).join(' '), 150) })),
+    adviceDue: !!dueAdvice, adviceHints: adviceHints(state, world, { S }),
   };
 }
 const deskCache = new WeakMap();
