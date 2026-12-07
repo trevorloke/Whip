@@ -9,13 +9,15 @@ import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
 import { isActive, regard, addFavour, dyn } from './npc.js';
-import { isSitting } from './time.js';
+import { isSitting, weekEnd } from './time.js';
 import { whoOf } from './who.js';
 import { campaignPush, playerByPts } from './elections.js';
 import { byElectionOdds } from './seats.js';
 import { clamp, round, lowerKeep } from './util.js';
 import { logLive, recordLines } from './liverecord.js';
-import { sceneFacts, composeExchange, composeChoices, composeReply, composeDebate, composeRaceDebate, composeRaceTour, fresh, INTERVIEW_LINES, TOUR_LINES } from './lines.js';
+import { sceneFacts, composeExchange, composeChoices, composeReply, composeDebate, composeRaceDebate, composeRaceTour, composeResult, fresh, INTERVIEW_LINES, TOUR_LINES } from './lines.js';
+import { issueLive } from './issues.js';
+import { roleLines } from './issuemeta.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, k) => state.parties?.[k]?.short || PN[k] || k;
@@ -50,26 +52,27 @@ function qpTopics(state, world, week = state.week) {
   const gov = state.government?.party || 'PC';
   const T = [
     { id: 'rates', file: 'Finance', title: 'interest rates',
-      q: [`Inflation is running at ${pi} per cent and the bank rate stands at ${i}. A family renewing a mortgage this month will pay hundreds of dollars more a year. What will the minister do before the next renewal notices go out?`, `The bank rate is ${i} per cent. Small businesses in my part of the country cannot borrow at that price and stay open. Does the minister have a plan, or only sympathy?`],
-      a: [`The honourable member knows that rates of ${i} per cent were not made in a single season. The government's course is restraint, and it will hold to it because the alternative is worse.`, `Every government in the western world faces the same pressure. This one will not pretend that spending more borrowed money brings rates down.`] },
+      q: [`Inflation is running at ${pi} per cent and the bank rate stands at ${i}. A family renewing a mortgage this month will pay hundreds of dollars more a year. What will the minister do before the next renewal notices go out?`, `The bank rate is ${i} per cent. Small businesses in my part of the country cannot borrow at that price and stay open. Does the minister have a plan, or only sympathy?`, `Prices are up ${pi} per cent on the year and the bank rate is ${i}. Which of those two numbers does the minister regard as the government's achievement?`, `A young couple cannot buy a first house at these rates and an old one cannot keep theirs. The bank rate is ${i} per cent. What does the minister propose to say to them?`],
+      a: [`The honourable member knows that rates of ${i} per cent were not made in a single season. The government's course is restraint, and it will hold to it because the alternative is worse.`, `No government in the western world has brought rates down by spending more borrowed money, and this one does not propose to be the first to try.`, `The Bank of Canada sets its rate and the government sets its budget. The second is the one I answer for, and it is not adding to the first.`, `If the honourable member knows a way to bring ${pi} per cent inflation down without discomfort, the finance ministers of seven countries would like to hear it.`] },
     { id: 'jobs', file: 'Employment', title: 'unemployment',
-      q: [`Unemployment stands at ${u} per cent. Behind that number are people who have used up their benefits and their patience. When will the minister bring in a jobs program worth the name?`, `With ${u} per cent of Canadians out of work, the government has found time to study the problem. Has it found a single job?`],
-      a: [`The honourable member wants a program. The government wants jobs that last when the program ends, and that means an economy that employers trust.`, `There are more Canadians at work today than a year ago. I do not say that is enough. I say the direction is right.`] },
+      q: [`Unemployment stands at ${u} per cent. Behind that number are people who have used up their benefits and their patience. When will the minister bring in a jobs program worth the name?`, `With ${u} per cent of Canadians out of work, the government has found time to study the problem. Has it found a single job?`, `The rate is ${u} per cent across the country and a good deal worse east of the Ottawa River. What is the minister's target, and by what date?`, `A man who has been out of work since the spring does not want retraining for a job that is not there. At ${u} per cent, what does the minister offer him?`],
+      a: [`The honourable member wants a program. The government wants jobs that last when the program ends, and that means an economy that employers trust.`, `There are more Canadians at work today than a year ago. I do not say that is enough. I say the direction is right.`, `At ${u} per cent nobody on this side is satisfied. The measures the government has taken are aimed at the regions and the young, where the need is greatest.`, `The honourable member can have a make-work program by Friday or lasting employment in time. The government has chosen the second and will be judged on it.`] },
     { id: 'energy', file: 'Energy', title: 'the price of oil and gasoline',
-      q: ['Canadians filling their tanks want to know what they will pay next winter. Will the minister tell the House what price the government has agreed with the producing provinces?', 'The minister negotiates with Alberta in private and with Ontario in the newspapers. When will this House be told what the government is prepared to sign?'],
-      a: ['Negotiations with the producing provinces continue. I will not conduct them from this place, and the honourable member would not either if the responsibility were ever to be the member\'s own.', 'The government seeks a price that is fair to the people who own the resource and to the people who buy it. When there is an agreement the House will be the first to know.'] },
-    { id: 'unity', file: 'Federal-Provincial', title: 'national unity',
+      q: ['Canadians filling their tanks want to know what they will pay next winter. Will the minister tell the House what price the government has agreed with the producing provinces?', 'The minister negotiates with Alberta in private and with Ontario in the newspapers. When will this House be told what the government is prepared to sign?', 'Every cent on a gallon is paid by somebody driving to work. Will the minister tell the House how many cents the government has in mind?', 'The producing provinces know what they want and the consumers know what they fear. Does the minister know what the government intends?'],
+      a: ['Negotiations with the producing provinces continue. I will not conduct them from this place, and the honourable member would not either if the responsibility were ever to be the member\'s own.', 'The government seeks a price that is fair to the people who own the resource and to the people who buy it. When there is an agreement the House will be the first to know.', 'No Canadian will be asked to pay a price the government has not defended in this House. I will defend it when it is settled.', 'The honourable member wants the price announced before it is agreed. That is not how one buys anything, least of all oil.'] },
+    ...(state.flags?.referendum_no != null || weekEnd(week) >= '1980-06-01' ? [] : [{ id: 'unity', file: 'Federal-Provincial', title: 'national unity',
       q: ['The people of Quebec will be asked a question about their future in this country. What is the government\'s plan to speak for Canada in that debate, or does it intend to watch?', 'Will the Prime Minister tell the House who speaks for Canada in Quebec, and what that person is authorized to say?'],
-      a: ['The government speaks for a federalism that listens. Quebecers will decide, and they will decide knowing that this country is ready to change with them.', 'There are members on every side of this House who will make the case for Canada. I would ask the honourable member to make it with us and not against us.'] },
+      a: ['The government speaks for a federalism that listens. Quebecers will decide, and they will decide knowing that this country is ready to change with them.', 'There are members on every side of this House who will make the case for Canada. I would ask the honourable member to make it with us and not against us.'] }]),
     { id: 'regions', file: 'Finance', title: 'the regions',
-      q: ['The government promised that the regions would be heard. In my province we are still waiting to be asked. When will the minister meet the people who actually live with these decisions?', 'What does the government say to a town whose one employer has just announced lay-offs: wait for the budget?'],
-      a: ['Ministers have been in every province since the House rose, and they will be again. I would be glad to arrange a meeting in the honourable member\'s own constituency.', 'The government will not make policy one town at a time. It will make policy that reaches every town, including that one.'] },
+      q: ['The government promised that the regions would be heard. In my province we are still waiting to be asked. When will the minister meet the people who actually live with these decisions?', 'What does the government say to a town whose one employer has just announced lay-offs: wait for the budget?', 'Decisions about my region are taken by people who have flown over it. Will the minister name one that was taken after asking us?', 'The same dollar buys less every month in the regions and there are fewer of them. What does the government have for the parts of the country it does not hear from?'],
+      a: ['Ministers have been in every province since the House rose, and they will be again. I would be glad to arrange a meeting in the honourable member\'s own constituency.', 'The government will not make policy one town at a time. It will make policy that reaches every town, including that one.', 'The regions are represented in this government by ministers who live in them. They do not need the honourable member to introduce them.', 'I will meet any delegation the honourable member cares to bring, and I will meet them there, not here.'] },
   ];
-  if (gov === 'PC') {
-    for (const iss of world.issues || []) {
-      if ((iss.liveWeek || 1) > week || (iss.untilWeek && iss.untilWeek < week) || !iss.partyLines?.PC) continue;
-      T.push({ id: iss.id, file: ISSUE_FILE[iss.id] || 'Finance', title: ISSUE_SAY[iss.id] || inSentence(iss.title), lines: iss.partyLines });
-    }
+  // every live file, with each party's lines for the side of the House it sits on in this game
+  for (const iss of world.issues || []) {
+    if ((iss.liveWeek || 1) > week || (iss.untilWeek && iss.untilWeek < week) || !issueLive(state, iss, weekEnd(week))) continue;
+    const lines = roleLines(iss, gov);
+    if (!lines[gov] && Object.keys(lines).length < 2) continue;
+    T.push({ id: iss.id, file: ISSUE_FILE[iss.id] || iss.file || 'Finance', title: ISSUE_SAY[iss.id] || iss.say || inSentence(iss.title), lines });
   }
   if (state.government?.minority) T.push({ id: 'confidence', file: 'PM', title: 'the confidence of the House',
     q: ['The Prime Minister governs without a majority and without asking anyone for one. Will the Prime Minister tell the House which party it expects to vote with the government on the next question of confidence?'],
@@ -324,6 +327,7 @@ export function qpAct(state, world, choice) {
   const mineEx = sc.exchanges.find((x) => x.mine);
   const min = mineEx?.minister?.name || 'the minister';
   const rc = { minName: min, topic: mineEx?.topic || 'the business of the day', riding: state.player.ridingDeferred ? 'the honourable member\'s part of the country' : world.ridingById[state.player.ridingId]?.name || 'the honourable member\'s constituency' };
+  const RC = { min, topic: typeof rc.topic === 'string' ? rc.topic : rc.topic?.title || 'the business of the day', riding: state.player.ridingDeferred ? 'your part of the country' : world.ridingById[state.player.ridingId]?.name || 'your riding' };
   let won = null, text = '', fx = [], reply = null, heat = mineEx?.heat ?? 50, topic = null;
   const K = sc.turn.kind;
   if (K === 'ask') {
@@ -331,23 +335,23 @@ export function qpAct(state, world, choice) {
     if (choice === 'sharp') {
       won = roll('oratory'); heat = won ? 88 : 64;
       reply = composeReply(state, rng, won ? 'sharp_won' : 'sharp_lost', rc);
-      text = won ? `It lands. ${min} has no answer ready, which is as close as a minister comes to saying ouch. The Gallery is writing.` : `${min} swats it away and the government benches laugh. Tomorrow is another day.`;
+      text = composeResult(state, rng, won ? 'sharp_won' : 'sharp_lost', RC);
       fx = won ? [['profile', lead ? 1.5 : 1], ['press', 1], ['caucus', own ? -0.5 : 0.8], ['whip', own ? -1.5 : 0]] : [['profile', -0.3], ['caucus', -0.4], ['whip', own ? -1 : 0]];
     } else if (choice === 'riding') {
       won = true; heat = 38;
       reply = composeReply(state, rng, 'riding', rc);
-      text = 'A sound question, and the local paper will carry it. The minister promises to follow it up.';
+      text = composeResult(state, rng, 'riding', RC);
       fx = [['local', 1.2], ['profile', 0.2]];
     } else {
       won = true; heat = own ? 24 : 55;
       reply = composeReply(state, rng, own ? 'line_own' : 'line_opp', rc);
-      text = own ? 'The whip nods from the end of the row. Nobody will remember the question, which was the point.' : 'On message. The leader\'s office will be pleased, and the clip is the party\'s if not your own.';
+      text = composeResult(state, rng, own ? 'line_own' : 'line_opp', RC);
       fx = own ? [['whip', 1.2], ['leader.loyalty', 0.6]] : [['leader.loyalty', 1], ['caucus', 0.5]];
     }
   } else if (K === 'answer') {
-    if (choice === 'straight') { won = attr(state, 'policy') + rng.normal(0, 2) >= 5; heat = 50; text = won ? 'A clean answer with the numbers in it. Your benches thump; the Gallery writes "assured".' : 'The answer runs long and loses the House halfway through. No harm, no clip.'; fx = won ? [['caucus', 1], ['press', 0.8], ['profile', 0.5]] : [['press', -0.3]]; }
-    else if (choice === 'attack') { won = roll('oratory'); heat = won ? 92 : 78; text = won ? 'The government benches are on their feet. It will lead the evening news.' : 'The Speaker calls for order, and the story tonight is a Prime Minister losing patience with the House.'; fx = won ? [['profile', 1.5], ['caucus', 1.2], ['press', 0.4]] : [['press', -1], ['profile', -0.5]]; }
-    else { won = null; heat = 44; text = 'Nothing given, nothing lost in the chamber. The columnists will call it a non-answer.'; fx = [['press', -0.4], ['stress', -0.5]]; }
+    if (choice === 'straight') { won = attr(state, 'policy') + rng.normal(0, 2) >= 5; heat = 50; text = composeResult(state, rng, won ? 'straight_won' : 'straight_lost', RC); fx = won ? [['caucus', 1], ['press', 0.8], ['profile', 0.5]] : [['press', -0.3]]; }
+    else if (choice === 'attack') { won = roll('oratory'); heat = won ? 92 : 78; text = composeResult(state, rng, won ? 'attack_won' : 'attack_lost', RC); fx = won ? [['profile', 1.5], ['caucus', 1.2], ['press', 0.4]] : [['press', -1], ['profile', -0.5]]; }
+    else { won = null; heat = 44; text = composeResult(state, rng, 'deflect', RC); fx = [['press', -0.4], ['stress', -0.5]]; }
   } else if (K === 'direct') {
     // the leader's plan, the stand-in's delivery: both count, and the result is credited (or charged) to the leader
     const si = mineEx?.asker?.name || 'your House leader', sl = si.split(' ').slice(-1)[0];

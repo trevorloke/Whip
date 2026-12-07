@@ -10,7 +10,14 @@ export function issueLive(state, i, date = state.date) {
   if (!i) return false;
   if ((i.live && i.live > date) || (i.until && i.until < date)) return false;
   const need = NEEDS[i.id];
-  return need ? !!need(state) : true;
+  if (need && !need(state)) return false;
+  // what the data says the file depends on: who governs, whether Quebec has voted
+  for (const n of String(i.needs || '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    if (n.startsWith('gov:') && (state.government?.party || 'PC') !== n.slice(4)) return false;
+    if (n === 'referendum_pending' && (state.flags?.referendum_no != null || date >= '1980-06-01')) return false;
+    if (n === 'referendum_done' && state.flags?.referendum_no == null) return false;
+  }
+  return true;
 }
 /** The live issues of the game, in the data's order. */
 export const liveIssues = (state, world, date = state.date) => (world.issues || []).filter((i) => issueLive(state, i, date));

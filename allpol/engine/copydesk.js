@@ -4,6 +4,7 @@
 // campaigns under way, the party lines on the live issues and what the player did. It never invents a number.
 // French outlets and francophone people appear in English, as if translated; names and mastheads stay French.
 // Pure functions of (state, world); no randomness beyond a hash of week and outlet, so a save replays the same paper.
+import { im, linesFor } from './issuemeta.js';
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
@@ -48,8 +49,12 @@ const SC_EN = {
 };
 const FRENCHY = /[éèêàçùûôîï]|\b(les|des|du|pas|pour|doit|doivent)\b/i;
 /** A party's line on an issue, in English. */
-export function lineOf(world, issueId, party) {
+export function lineOf(world, issueId, party, { gov = null, k = 0 } = {}) {
   const i = world.issueById?.[issueId] || (world.issues || []).find((x) => x.id === issueId);
+  if (!i) return null;
+  // with the government named, the line is the one the party would speak from its side of this House
+  if (gov && (i.lines || !(gov === 'PC'))) { const v = linesFor(i, party, gov); return v.length ? v[Math.abs(Math.trunc(k)) % v.length] : null; }
+  if (i.lines) { const v = linesFor(i, party, gov || 'PC'); if (v.length) return v[Math.abs(Math.trunc(k)) % v.length]; }
   const l = i?.partyLines?.[party];
   if (!l) return null;
   return FRENCHY.test(l) ? SC_EN[issueId] || null : l;
@@ -57,10 +62,10 @@ export function lineOf(world, issueId, party) {
 const issueOf = (world, id) => world.issueById?.[id] || (world.issues || []).find((x) => x.id === id) || null;
 const ISSUE_MIN = { embassy: 'External Affairs', boat_people: 'Immigration', petro_can: 'Energy', mortgage_deductibility: 'Finance', oil_pricing: 'Energy', gas_tax: 'Finance', referendum: 'Federal-Provincial', inflation_rates: 'Finance', freedom_of_information: 'Justice', unemployment: 'Employment', fisheries: 'Fisheries', west_alienation: 'Energy' };
 const ISSUE_PHRASE = { embassy: 'the Jerusalem embassy promise', boat_people: 'the Indochinese refugees', petro_can: 'the sale of Petro-Canada', mortgage_deductibility: 'the mortgage interest credit', oil_pricing: 'the price of Alberta oil', gas_tax: 'the 18-cent excise on gasoline', referendum: 'the Quebec referendum', inflation_rates: 'inflation and interest rates', freedom_of_information: 'freedom of information', unemployment: 'jobs', fisheries: 'the Atlantic fishery', west_alienation: 'the anger in the West' };
-export const issuePhrase = (world, id) => ISSUE_PHRASE[id] || lower1(issueOf(world, id)?.title || 'the matter');
+export const issuePhrase = (world, id) => ISSUE_PHRASE[id] || im(id)?.say || lower1(issueOf(world, id)?.title || 'the matter');
 function ministerOn(state, world, issueId) {
   // the minister who holds the file in this game (a new government names its own: ministry.js)
-  const key = ISSUE_MIN[issueId];
+  const key = ISSUE_MIN[issueId] || im(issueId)?.file;
   const m = key && ministersNow(state, world).find((x) => (x.portfolios || [x.title]).some((p) => new RegExp(key, 'i').test(p)));
   const w = m?.npcId ? whoOf(state, world, m.npcId) : null;
   const port = m ? (m.portfolios || [m.title]).find((p) => new RegExp(key, 'i').test(p)) || m.title : null;
@@ -165,13 +170,13 @@ function econLine(S, slant, k) {
 const SAID = ['said', 'told reporters', 'insisted', 'said in the foyer', 'replied', 'argued'];
 function reaction(S, state, world, issueId, k, { max = 3 } = {}) {
   const out = [];
-  const gl = lineOf(world, issueId, S.gov === 'PC' ? 'PC' : S.gov);
+  const gl = lineOf(world, issueId, S.gov, { gov: S.gov, k });
   const min = ministerOn(state, world, issueId);
   if (gl) out.push(min ? `${qa(gl)} ${min.name}, the ${min.title}, ${pk(SAID, k, 1)}.` : `${qa(gl)} a government spokesman ${pk(SAID, k, 1)}.`);
-  const opps = S.opp.filter((x) => lineOf(world, issueId, x));
+  const opps = S.opp.filter((x) => lineOf(world, issueId, x, { gov: S.gov, k }));
   const order = [opps[k % Math.max(1, opps.length)], ...opps.filter((_, i) => i !== k % Math.max(1, opps.length))].filter(Boolean).slice(0, max - 1);
   const VERB = { 0: ['were having none of it', 'called that an evasion', 'said the answer changes nothing'], 1: ['went further', 'came at it from the other side', 'had their own grievance'], 2: ['added a warning of their own', 'spoke for the regions'] };
-  order.forEach((x, i) => { const l = lineOf(world, issueId, x); out.push(i === 0 ? `The ${partyNick(state, x)} ${pk(VERB[0], k, x)}. ${qa(l)} ${pk(['a front-bencher said', 'the party\'s critic said', 'one of its members said in the foyer'], k, i)}.` : `The ${partyNick(state, x)} ${pk(VERB[i] || VERB[1], k, x)}: "${first(l)}"`); });
+  order.forEach((x, i) => { const l = lineOf(world, issueId, x, { gov: S.gov, k: k + i }); out.push(i === 0 ? `The ${partyNick(state, x)} ${pk(VERB[0], k, x)}. ${qa(l)} ${pk(['a front-bencher said', 'the party\'s critic said', 'one of its members said in the foyer'], k, i)}.` : `The ${partyNick(state, x)} ${pk(VERB[i] || VERB[1], k, x)}: "${first(l)}"`); });
   return out;
 }
 function playerPara(S, state, world, issueId, k) {
@@ -243,7 +248,7 @@ function background(S, world, issueId, k) {
     fisheries: ['Canada declared its 200-mile fishing limit on 1 January 1977. Who fishes inside it, how much, and which plants get the catch have been argued over in every port since.'],
     west_alienation: ['The West sent Conservatives to Ottawa from almost every seat it has, and expects the result to count for something. The old complaint has not changed: decisions about Western resources are taken where the votes are, and the votes are in Ontario and Quebec.'],
   };
-  return pk(B[issueId] || [], issueId, k) || null;
+  return pk(B[issueId] || im(issueId)?.body || [], issueId, k) || null;
 }
 // A fictional local voice for the human angle (invented people; no real person is quoted here).
 const VOX = {
@@ -272,7 +277,7 @@ const ORDER = {
  * opening), then the paragraphs that paper would add. Returns an array of paragraphs (four to seven for a lead).
  */
 const ISSUE_TOPIC = { embassy: 'world', boat_people: 'social', petro_can: 'energy', mortgage_deductibility: 'economy', oil_pricing: 'energy', gas_tax: 'energy', referendum: 'unity', inflation_rates: 'economy', freedom_of_information: 'house', unemployment: 'economy', fisheries: 'atlantic', west_alienation: 'west' };
-const issueTopic = (id) => ISSUE_TOPIC[id] || 'house';
+const issueTopic = (id) => ISSUE_TOPIC[id] || im(id)?.topic || 'house';
 export function composeStory(state, world, { S = situation(state, world), odef = {}, lede = [], issueId = null, topic = null, lead = true, k = 0, mega = false } = {}) {
   const slant = odef.slant || 'establishment';
   const body = lede.filter(Boolean).map(String);
@@ -429,7 +434,7 @@ export function composeColumn(state, world, voice = {}, { S = situation(state, w
   const key = `${voice.voice_id || od.id}|${S.wk}|${k}`;
   const fillv = (t) => t.replace(/\{issue\}/g, iss).replace(/\{Issue\}/g, cap1(iss)).replace(/\{prime\}/g, S.econ?.prime != null ? `${S.econ.prime} per cent` : 'more than you have').replace(/\{gov\}/g, `The ${partyNick(state, S.gov)}`);
   const paras = [fillv(pk(COL_THESIS[fam], key, 1))];
-  const gl = issueId && lineOf(world, issueId, S.gov), ol = issueId && lineOf(world, issueId, S.opp[hash(key) % Math.max(1, S.opp.length)] || 'LIB');
+  const gl = issueId && lineOf(world, issueId, S.gov, { gov: S.gov, k: hash(key, 5) }), ol = issueId && lineOf(world, issueId, S.opp[hash(key) % Math.max(1, S.opp.length)] || 'LIB', { gov: S.gov, k: hash(key, 6) });
   const L = pollLine(S, state);
   // the middle: two or three of the week's facts, a different set and order for every columnist
   const pool = [];

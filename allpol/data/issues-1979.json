@@ -16,11 +16,42 @@
    "PC": "The Prime Minister made a commitment and Mr. Stanfield is reviewing how best to honour it. Canada will not be bullied by trade threats, and we will protect Canadian firms and jobs.",
    "LIB": "A careless campaign promise is costing Canadian jobs and Canada's standing in the Middle East. Drop it.",
    "NDP": "Foreign policy by campaign gimmick. Canada should work for peace in the region, not play riding politics with it.",
-   "SC": "Les promesses électorales ne doivent pas coûter des emplois aux Québécois."
+   "SC": "Les promesses \u00e9lectorales ne doivent pas co\u00fbter des emplois aux Qu\u00e9b\u00e9cois."
   },
   "conf": "firm",
   "liveWeek": 1,
-  "untilWeek": 22
+  "untilWeek": 22,
+  "needs": "gov:PC",
+  "file": "External Affairs",
+  "say": "the Jerusalem embassy promise",
+  "noun": "the embassy pledge",
+  "topic": "world",
+  "lines": {
+   "PC": {
+    "gov": [
+     "The Prime Minister made a commitment and Mr. Stanfield is reviewing how best to honour it. Canada will not be bullied by trade threats, and we will protect Canadian firms and jobs.",
+     "Mr. Stanfield has been asked to report, and the government will wait for a careful man to finish a careful job. Canadian firms and Canadian jobs will be protected in the meantime.",
+     "This country decides where its embassies stand. It will decide after hearing from everyone with a stake in the region, and not under threat from anyone."
+    ],
+    "opp": []
+   },
+   "LIB": {
+    "gov": [],
+    "opp": [
+     "A careless campaign promise is costing Canadian jobs and Canada's standing in the Middle East. Drop it.",
+     "Contracts are being cancelled while the government waits for a report it commissioned to save its own face. Withdraw the promise today.",
+     "It took forty years to build Canada's name as an honest broker and one election rally to spend it."
+    ]
+   },
+   "NDP": [
+    "Foreign policy by campaign gimmick. Canada should work for peace in the region, not play riding politics with it.",
+    "The promise was made to win seats in Toronto, and it is workers in export plants who are paying for it."
+   ],
+   "SC": [
+    "Election promises must not cost Quebecers their jobs.",
+    "The engineers of Montreal should not lose their contracts over a speech made in Toronto."
+   ]
+  }
  },
  {
   "id": "boat_people",
@@ -38,11 +69,49 @@
    "PC": "Canada will do its share and more. Private sponsorship lets every church, club and family group save a life, and the government will match them.",
    "LIB": "Canada's generosity is welcome; the government must make sure settlement services keep up with the target.",
    "NDP": "Welcome them, and fund the language training and jobs they need to start again here.",
-   "SC": "Accueillons-les, mais aidons d'abord nos chômeurs."
+   "SC": "Accueillons-les, mais aidons d'abord nos ch\u00f4meurs."
   },
   "conf": "fairly_sure",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": 83,
+  "until": "1980-12-31",
+  "file": "Immigration",
+  "say": "the Indochinese refugees",
+  "noun": "the refugee plan",
+  "topic": "social",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Canada will do its share and more. Private sponsorship lets every church, club and family group save a life, and the government will match them.",
+     "Fifty thousand people will be given a new start in this country, and ordinary Canadians have signed the forms faster than the department can stamp them.",
+     "The government matched the generosity of its citizens one for one. I am told no other country has tried it."
+    ],
+    "opp": [
+     "Canadians opened their doors before Ottawa did. The government should match every private sponsorship and stop counting the forms.",
+     "The sponsors are ready and the paperwork is not. Clear the backlog in the visa offices."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "Canada will meet its target and settle these families properly, with language classes and work, and not only a welcome at the airport.",
+     "The numbers are set by what the country can settle well. The government will not make a promise it cannot house."
+    ],
+    "opp": [
+     "Canada's generosity is welcome; the government must make sure settlement services keep up with the target.",
+     "Families are arriving in winter in towns with no language teacher. Welcoming them is the easy half.",
+     "The government matched the sponsors and then trimmed its own share. Which is the policy?"
+    ]
+   },
+   "NDP": [
+    "Welcome them, and fund the language training and jobs they need to start again here.",
+    "A refugee policy without a settlement budget is a photograph at an airport.",
+    "Bring them in, and bring the provinces and the unions to the table on work for them."
+   ],
+   "SC": [
+    "Let us welcome them, but help our own unemployed first.",
+    "Charity is a virtue. So is a job for the man in Rouyn who has been out of work a year."
+   ]
+  }
  },
  {
   "id": "petro_can",
@@ -64,7 +133,40 @@
   },
   "conf": "firm",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": 109,
+  "needs": "gov:PC",
+  "until": "1981-06-30",
+  "file": "Energy",
+  "say": "the sale of Petro-Canada",
+  "noun": "Petro-Canada",
+  "topic": "energy",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Government should not be in the gas-station business. We will return Petro-Canada to the private sector in a way that protects Canadians' interests and security of supply.",
+     "Canadians will be offered shares in their own oil company. That is not selling Petro-Canada. It is giving it back.",
+     "A national oil company that answers to shareholders across the country will find oil. One that answers to a minister finds reasons."
+    ],
+    "opp": []
+   },
+   "LIB": {
+    "gov": [],
+    "opp": [
+     "Petro-Canada is Canada's window on the oil industry. Selling it hands our energy future to foreign multinationals.",
+     "Canadians bought Petro-Canada with their taxes. The government now proposes to sell them what they already own.",
+     "At the moment oil matters most, the government wants to give up the one instrument it has."
+    ]
+   },
+   "NDP": [
+    "Save Petro-Canada. It belongs to the people of Canada and should be expanded, not sold.",
+    "Every survey says the same thing: Canadians want to keep their oil company. The government is not listening.",
+    "Sell Petro-Canada and the next shortage is managed from Houston."
+   ],
+   "SC": [
+    "Petro-Canada should serve consumers, not bureaucrats.",
+    "Keep it or sell it, the price at the pump in the Beauce is what counts."
+   ]
+  }
  },
  {
   "id": "mortgage_deductibility",
@@ -82,11 +184,44 @@
    "PC": "Homeowners have carried high interest rates long enough. Our credit puts money back in the pockets of ordinary families, phased in responsibly.",
    "LIB": "A costly gift that helps those who already own homes and does nothing for renters.",
    "NDP": "A regressive tax break for the comfortable. Help renters and first-time buyers instead.",
-   "SC": "Un bon début pour les familles propriétaires."
+   "SC": "Un bon d\u00e9but pour les familles propri\u00e9taires."
   },
   "conf": "fairly_sure",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": 83,
+  "needs": "gov:PC",
+  "until": "1980-12-31",
+  "file": "Finance",
+  "say": "the mortgage interest credit",
+  "noun": "the mortgage credit",
+  "topic": "economy",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Homeowners have carried high interest rates long enough. Our credit puts money back in the pockets of ordinary families, phased in responsibly.",
+     "A family that pays its mortgage and its property tax will keep more of what it earns. The promise was made and it will be kept, in stages the Treasury can bear.",
+     "Home ownership is the one investment most Canadians ever make. This government intends to make it easier, not to apologize for it."
+    ],
+    "opp": []
+   },
+   "LIB": {
+    "gov": [],
+    "opp": [
+     "A costly gift that helps those who already own homes and does nothing for renters.",
+     "The credit will cost billions the government says it does not have, and most of it goes to people who need it least.",
+     "First it was a promise, then a phase-in, now a study. Homeowners renewing this month would like to know which."
+    ]
+   },
+   "NDP": [
+    "A regressive tax break for the comfortable. Help renters and first-time buyers instead.",
+    "A banker with a large mortgage gets a large credit. A pensioner who rents gets nothing. That is the policy.",
+    "Spend the same money on housing people can afford and call it what it is."
+   ],
+   "SC": [
+    "A good start for families who own their homes.",
+    "The family with a small house and a large mortgage is who we speak for. Make the credit work for them."
+   ]
+  }
  },
  {
   "id": "oil_pricing",
@@ -104,11 +239,49 @@
    "PC": "Canadians must move toward world prices to encourage supply and conservation, at a pace the consumer can bear and in partnership with the producing provinces.",
    "LIB": "Made-in-Canada prices protect consumers; the government is giving Alberta whatever it asks.",
    "NDP": "Ordinary Canadians should not pay OPEC prices for Canadian oil.",
-   "SC": "Les consommateurs du Québec ne doivent pas payer pour l'Alberta."
+   "SC": "Les consommateurs du Qu\u00e9bec ne doivent pas payer pour l'Alberta."
   },
   "conf": "firm",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": 122,
+  "until": "1981-09-30",
+  "file": "Energy",
+  "say": "oil pricing with Alberta",
+  "noun": "oil prices",
+  "topic": "energy",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Canadians must move toward world prices to encourage supply and conservation, at a pace the consumer can bear and in partnership with the producing provinces.",
+     "An agreement with the producing provinces is worth more than a price imposed on them. The government will take the time to get one.",
+     "Cheap oil that runs out is no bargain. The price must rise to bring on supply, and the consumer will be protected as it does."
+    ],
+    "opp": [
+     "A government that picks a fight with the producing provinces gets neither oil nor peace. Negotiate.",
+     "The price of oil cannot be set in Ottawa against the people who own the resource. Sit down with Alberta."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The price will be made in Canada, for Canadians, and it will rise at a pace families and factories can bear.",
+     "The resource belongs to the provinces; the country belongs to everyone. The price must be fair to both."
+    ],
+    "opp": [
+     "Made-in-Canada prices protect consumers; the government is giving Alberta whatever it asks.",
+     "Every dollar on a barrel is a hundred million out of consumers' pockets. The government signs first and counts later.",
+     "Ontario's factories run on that oil. Who at the table speaks for them?"
+    ]
+   },
+   "NDP": [
+    "Ordinary Canadians should not pay OPEC prices for Canadian oil.",
+    "The oil is ours. The price should be what it costs to produce, plus a fair return, and not what a cartel can extract.",
+    "World price is a number set in Vienna. Why is it the policy of the Government of Canada?"
+   ],
+   "SC": [
+    "Quebec consumers must not pay for Alberta.",
+    "Heating oil in January is not a luxury. Ask anyone in Abitibi."
+   ]
+  }
  },
  {
   "id": "gas_tax",
@@ -126,11 +299,43 @@
    "PC": "Short-term pain for long-term gain. The excise funds energy security and cuts the deficit; the energy tax credit protects lower-income families.",
    "LIB": "Eighteen cents a gallon at the pump, in a Canadian winter. The government has broken faith with working people.",
    "NDP": "A tax on everyone who drives to work. We will vote against it.",
-   "SC": "Dix-huit cents le gallon, c'est trop pour les régions."
+   "SC": "Dix-huit cents le gallon, c'est trop pour les r\u00e9gions."
   },
   "conf": "firm",
   "liveWeek": 28,
-  "untilWeek": null
+  "untilWeek": 83,
+  "until": "1980-12-31",
+  "file": "Finance",
+  "say": "the 18-cent excise on gasoline",
+  "noun": "the gas tax",
+  "topic": "energy",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Short-term pain for long-term gain. The excise funds energy security and cuts the deficit; the energy tax credit protects lower-income families.",
+     "Eighteen cents is the price of ending the country's dependence on imported oil. The credit sends it back to the families who can least afford it.",
+     "Every party in this House says it wants conservation. This government put a price on it."
+    ],
+    "opp": []
+   },
+   "LIB": {
+    "gov": [],
+    "opp": [
+     "Eighteen cents a gallon at the pump, in a Canadian winter. The government has broken faith with working people.",
+     "The Prime Minister promised to cut taxes and found eighteen cents a gallon instead.",
+     "A farmer, a trucker, a commuter: the excise finds them all, and the credit finds very few."
+    ]
+   },
+   "NDP": [
+    "A tax on everyone who drives to work. We will vote against it.",
+    "The oil companies keep their profits and the commuter gets the bill. We will not vote for that.",
+    "If the government wants to cut the deficit, there are people in this country better able to pay than a man driving to shift work."
+   ],
+   "SC": [
+    "Eighteen cents a gallon is too much for the regions.",
+    "In the country there is no subway. Eighteen cents is a tax on distance."
+   ]
+  }
  },
  {
   "id": "referendum",
@@ -148,11 +353,49 @@
    "PC": "A community of communities: renewed federalism that respects Quebec and every province.",
    "LIB": "Canada is one country. We will fight for a No and renew the federation from strength.",
    "NDP": "Quebecers will decide; we want them in a Canada that works for working people.",
-   "SC": "Le Québec doit rester dans le Canada, avec plus de respect."
+   "SC": "Le Qu\u00e9bec doit rester dans le Canada, avec plus de respect."
   },
   "conf": "firm",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": null,
+  "needs": "referendum_pending",
+  "file": "Federal-Provincial",
+  "say": "the Quebec referendum",
+  "noun": "the referendum",
+  "topic": "unity",
+  "lines": {
+   "PC": {
+    "gov": [
+     "A community of communities: renewed federalism that respects Quebec and every province.",
+     "Quebecers will be asked a question, and this government will answer it with a federalism that listens.",
+     "The case for Canada is made best by showing that the federation can change. That is the government's work."
+    ],
+    "opp": [
+     "The case for Canada must be made by every party in this House, and made with respect.",
+     "A community of communities: renewed federalism that respects Quebec and every province."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "Canada is one country. The government will fight for a No and renew the federation from strength.",
+     "A vote for sovereignty-association is a vote for an association nobody else has agreed to. The government will say so plainly."
+    ],
+    "opp": [
+     "Canada is one country. We will fight for a No and renew the federation from strength.",
+     "Who speaks for Canada in Quebec? The government has left the question unanswered for too long.",
+     "The government offers Quebec a slogan. The other side is offering a country."
+    ]
+   },
+   "NDP": [
+    "Quebecers will decide; we want them in a Canada that works for working people.",
+    "The answer to separation is a Canada worth staying in: jobs, pensions, and respect for the French fact.",
+    "Let Quebecers decide without threats from anyone, and let us give them reasons to stay."
+   ],
+   "SC": [
+    "Quebec must stay in Canada, with more respect.",
+    "Our people are Quebecers and Canadians both. Do not ask them to choose; give them a federation that fits."
+   ]
+  }
  },
  {
   "id": "inflation_rates",
@@ -170,11 +413,48 @@
    "PC": "The deficit must come down so that interest rates can.",
    "LIB": "Tory policies are pushing up rates and prices together.",
    "NDP": "High-rate policy throws people out of work. Lower rates and create jobs.",
-   "SC": "Le crédit social: de l'argent à bon marché pour les familles."
+   "SC": "Le cr\u00e9dit social: de l'argent \u00e0 bon march\u00e9 pour les familles."
   },
   "conf": "firm",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": null,
+  "file": "Finance",
+  "say": "inflation and interest rates",
+  "noun": "interest rates",
+  "topic": "economy",
+  "lines": {
+   "PC": {
+    "gov": [
+     "The deficit must come down so that interest rates can.",
+     "Restraint is not popular and it is not optional. A government that borrows less leaves more for the family at the bank counter.",
+     "No government sets the world's interest rates. This one can stop adding to them."
+    ],
+    "opp": [
+     "The government spends, borrows, and then wonders aloud why money is dear.",
+     "Bring the deficit down and rates will follow. Every month of delay is paid at the mortgage desk."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government will not fight inflation on the backs of the unemployed. It will bring prices and rates down together, and carefully.",
+     "High rates were imported with high oil prices. The government's course protects those least able to bear them."
+    ],
+    "opp": [
+     "The government's policies are pushing up rates and prices together.",
+     "A mortgage renewed this month costs a family hundreds more a year, and the government's answer is patience.",
+     "The Bank raises its rate and the minister applauds. Who in this government speaks for the borrower?"
+    ]
+   },
+   "NDP": [
+    "High-rate policy throws people out of work. Lower rates and create jobs.",
+    "The banks have never done better and their customers have never done worse. Cap the rates on homes and farms.",
+    "Tight money is a policy, not the weather. Someone chose it."
+   ],
+   "SC": [
+    "Social credit means cheap money for families.",
+    "The banks create money with a pen and charge the farmer fourteen per cent for it."
+   ]
+  }
  },
  {
   "id": "freedom_of_information",
@@ -196,7 +476,43 @@
   },
   "conf": "?",
   "liveWeek": 19,
-  "untilWeek": null
+  "untilWeek": 161,
+  "until": "1982-07-01",
+  "file": "Justice",
+  "say": "the freedom of information bill",
+  "noun": "the access bill",
+  "topic": "house",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Open government: Canadians have a right to know what their government does with their money.",
+     "The burden will be on the government to show why a document should be secret, and no longer on the citizen to show why it should not.",
+     "A government sure of its conduct has nothing to fear from the public reading its mail."
+    ],
+    "opp": [
+     "The government promised openness and delivers exemptions. Table the bill without the escape clauses.",
+     "Canadians have a right to know what is done with their money, and a right to find out without a lawsuit."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government supports openness that protects cabinet confidence, national security and the privacy of citizens.",
+     "The right to know must be balanced with the duty to govern. The bill does both."
+    ],
+    "opp": [
+     "We support openness that protects cabinet confidence and national security.",
+     "A good principle, drafted with care, deserves support. The exemptions deserve a close reading."
+    ]
+   },
+   "NDP": [
+    "Give it real teeth: a commissioner who can order release, not merely suggest it.",
+    "A freedom of information law with forty exemptions is a secrecy law with a new title."
+   ],
+   "SC": [
+    "More openness, less bureaucracy.",
+    "The citizen pays for the filing cabinets. Let the citizen see inside."
+   ]
+  }
  },
  {
   "id": "unemployment",
@@ -214,11 +530,48 @@
    "PC": "Lasting jobs come from private investment and a smaller deficit.",
    "LIB": "Unemployment is rising and the government has no plan.",
    "NDP": "Full employment first: public investment and an industrial strategy.",
-   "SC": "Des emplois en région, pas seulement à Montréal."
+   "SC": "Des emplois en r\u00e9gion, pas seulement \u00e0 Montr\u00e9al."
   },
   "conf": "firm",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": null,
+  "file": "Employment",
+  "say": "jobs and unemployment",
+  "noun": "unemployment",
+  "topic": "economy",
+  "lines": {
+   "PC": {
+    "gov": [
+     "Lasting jobs come from private investment and a smaller deficit.",
+     "Programs end. Jobs built on investment do not, and that is the kind this government means to create.",
+     "The young and the regions carry too much of the burden. The government's measures are aimed at them first."
+    ],
+    "opp": [
+     "Lasting jobs come from employers who trust the government's arithmetic. They do not trust this one.",
+     "The government announces programs and the unemployment line gets longer. Try a different approach."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government will use every instrument it has to put Canadians to work, and it will not wait for the market to remember the regions.",
+     "There is work to be done in this country and people ready to do it. The government's job is to bring them together."
+    ],
+    "opp": [
+     "Unemployment is rising and the government has no plan.",
+     "Behind every tenth of a point are thousands of families. The government studies them.",
+     "The minister has a task force. The unemployed have a waiting room."
+    ]
+   },
+   "NDP": [
+    "Full employment first: public investment and an industrial strategy.",
+    "Full employment was the promise of a generation. Governments stopped believing in it; the unemployed did not.",
+    "An industrial strategy means deciding what this country makes. Someone will decide; it should be us."
+   ],
+   "SC": [
+    "Jobs in the regions, not only in Montreal.",
+    "A young man in the Gasp\u00e9 should not need a bus ticket to find work."
+   ]
+  }
  },
  {
   "id": "fisheries",
@@ -236,11 +589,46 @@
    "PC": "The 200-mile limit must benefit Canadian fishermen first, with fair quotas and modern plants.",
    "LIB": "The 200-mile zone was our achievement; the Tories are mismanaging it.",
    "NDP": "Inshore fishermen and plant workers must come before the big companies.",
-   "SC": "Les pêcheurs gaspésiens méritent mieux."
+   "SC": "Les p\u00eacheurs gasp\u00e9siens m\u00e9ritent mieux."
   },
   "conf": "fairly_sure",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": null,
+  "file": "Fisheries",
+  "say": "the Atlantic fishery",
+  "noun": "the fishery",
+  "topic": "atlantic",
+  "lines": {
+   "PC": {
+    "gov": [
+     "The 200-mile limit must benefit Canadian fishermen first, with fair quotas and modern plants.",
+     "The fish inside two hundred miles are a Canadian resource, and the plants that process them should be in Canadian ports.",
+     "Quotas will be set on the science and shared with the communities that have nothing else."
+    ],
+    "opp": [
+     "The government manages the fishery from an office in Ottawa that has never smelled a wharf.",
+     "The 200-mile limit must benefit Canadian fishermen first. Under this government it benefits the paperwork."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The 200-mile zone was won for Canada, and the government will manage it for the inshore fisherman and the plant worker alike.",
+     "The stocks are recovering because the limit is enforced. The government will not trade that away."
+    ],
+    "opp": [
+     "The 200-mile zone was our achievement; this government is mismanaging it.",
+     "Licences, quotas, foreign fleets: on every one the minister says a review is under way."
+    ]
+   },
+   "NDP": [
+    "Inshore fishermen and plant workers must come before the big companies.",
+    "The catch should belong to the people who live beside the water, not to whoever owns the biggest trawler."
+   ],
+   "SC": [
+    "The fishermen of the Gasp\u00e9 deserve better.",
+    "Ottawa counts the fish and forgets the fisherman."
+   ]
+  }
  },
  {
   "id": "west_alienation",
@@ -258,10 +646,903 @@
    "PC": "For the first time in years the West has a strong voice at the cabinet table.",
    "LIB": "We will rebuild in the West by governing for the whole country.",
    "NDP": "The West needs fair freight rates and fair prices, not just a seat at the table.",
-   "SC": "L'Ouest et le Québec ont le même problème: Ottawa."
+   "SC": "L'Ouest et le Qu\u00e9bec ont le m\u00eame probl\u00e8me: Ottawa."
   },
   "conf": "fairly_sure",
   "liveWeek": 1,
-  "untilWeek": null
+  "untilWeek": null,
+  "file": "Energy",
+  "say": "Western alienation",
+  "noun": "the West",
+  "topic": "west",
+  "lines": {
+   "PC": {
+    "gov": [
+     "For the first time in years the West has a strong voice at the cabinet table.",
+     "Western members sit at the cabinet table and Western resources are treated as Western. That is new, and it is this government's doing.",
+     "The West does not ask for favours. It asks to be consulted before decisions are made about what it owns."
+    ],
+    "opp": [
+     "The West elects members and Ottawa governs without them. No country holds together that way for long.",
+     "Decisions about Western resources are being taken where the votes are. The West has noticed."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government governs for the whole country, and it means to earn the West's trust rather than assume it.",
+     "Fair freight rates, a fair share of industry, a hearing in cabinet: the West will have all three."
+    ],
+    "opp": [
+     "We will rebuild in the West by governing for the whole country.",
+     "A voice at the cabinet table has not lowered a freight rate or built a plant. The West was promised more than a voice."
+    ]
+   },
+   "NDP": [
+    "The West needs fair freight rates and fair prices, not just a seat at the table.",
+    "The West has been a colony of the banks and the railways since before it had provinces. Change that, and the alienation goes with it."
+   ],
+   "SC": [
+    "The West and Quebec have the same problem: Ottawa.",
+    "A farmer in the Peace River and a farmer in the Beauce would understand each other at once."
+   ]
+  }
+ },
+ {
+  "id": "constitution",
+  "title": "The constitution",
+  "live": "1980-05-12",
+  "regionWeights": {
+   "Ontario": 1,
+   "Quebec": 1.5,
+   "Atlantic": 0.8,
+   "Prairies": 1,
+   "BC": 0.9,
+   "North": 0.6
+  },
+  "partyLines": {
+   "PC": "A constitution imposed on the provinces is not renewed federalism. It is the old kind in a new coat.",
+   "LIB": "The country was promised change, and it will have it: a constitution made in Canada, with the rights of every citizen written into it.",
+   "NDP": "A charter must protect working people and native peoples, not only governments from each other.",
+   "SC": "Quebec did not say yes to being ignored."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The promises made to Quebec will be kept by agreement with the provinces, not over their heads.",
+     "A constitution is the property of the whole federation. The government will bring the premiers to the table and keep them there."
+    ],
+    "opp": [
+     "A constitution imposed on the provinces is not renewed federalism. It is the old kind in a new coat.",
+     "The government should bring the premiers along, or it will bring the country apart."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The country was promised change, and it will have it: a constitution made in Canada, with the rights of every citizen written into it.",
+     "The government would rather act with the provinces. It will not let eleven vetoes stand between Canadians and their own constitution."
+    ],
+    "opp": [
+     "Quebecers were promised renewal. The government has offered them a conference.",
+     "Bring the constitution home, and put a charter of rights in it. What is the government waiting for?"
+    ]
+   },
+   "NDP": [
+    "A charter must protect working people and native peoples, not only governments from each other.",
+    "Patriation, yes. Resources for the provinces that own them, yes. And rights that a court can enforce."
+   ],
+   "SC": [
+    "Quebec did not say yes to being ignored.",
+    "Respect the provinces. That is the whole constitution in three words."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 50,
+  "untilWeek": null,
+  "needs": "referendum_done",
+  "file": "Justice",
+  "say": "the constitution",
+  "noun": "the constitution",
+  "topic": "unity",
+  "mastery": "constitution",
+  "bill": "the constitutional resolution",
+  "heads": [
+   "After the vote, the constitution",
+   "Premiers and Ottawa: who speaks for the federation?",
+   "A new constitution, on whose terms?",
+   "The amending formula nobody agrees on",
+   "Renewed federalism: the bill comes due",
+   "Quebec waits to see what its answer was worth"
+  ],
+  "lede": "With the referendum decided, Ottawa and the provinces turn to the constitution itself.",
+  "body": [
+   "The British North America Act is a statute of the British Parliament. Bringing it home, with a way to amend it and perhaps a charter of rights, has defeated every government that has tried since 1927.",
+   "The premiers want powers; Ottawa wants a deal; Quebec wants proof that what was promised before the vote was meant."
+  ]
+ },
+ {
+  "id": "auto_industry",
+  "title": "The auto industry and imports",
+  "live": "1980-05-01",
+  "until": "1982-12-31",
+  "regionWeights": {
+   "Ontario": 1.6,
+   "Quebec": 1,
+   "Atlantic": 0.5,
+   "Prairies": 0.5,
+   "BC": 0.6,
+   "North": 0.3
+  },
+  "partyLines": {
+   "PC": "The government watches the plants close and commissions a paper. Windsor cannot eat a paper.",
+   "LIB": "Any help for the companies will be tied to jobs and investment in Canada, in writing.",
+   "NDP": "Content rules: a company that sells cars in Canada should build cars in Canada.",
+   "SC": "The parts plants of Quebec are small and they are closing first."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The government will stand behind the industry while it retools, and it will ask for commitments on jobs in return.",
+     "Canada will insist on its fair share of production under the Auto Pact. That is a matter of enforcement, and it is being enforced."
+    ],
+    "opp": [
+     "The government watches the plants close and commissions a paper. Windsor cannot eat a paper.",
+     "Fair share means jobs here for cars sold here. Enforce the Pact."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "Any help for the companies will be tied to jobs and investment in Canada, in writing.",
+     "The government is pressing our trading partners for restraint on imports while the industry retools."
+    ],
+    "opp": [
+     "Thousands are laid off in Windsor and Oshawa and the government has met neither the union nor the companies.",
+     "Other countries protect their auto workers. Ours are told to wait for the market."
+    ]
+   },
+   "NDP": [
+    "Content rules: a company that sells cars in Canada should build cars in Canada.",
+    "Public money for an auto company should buy public shares in it."
+   ],
+   "SC": [
+    "The parts plants of Quebec are small and they are closing first.",
+    "A worker laid off in Sainte-Th\u00e9r\u00e8se wants work, not a study."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 48,
+  "untilWeek": 187,
+  "file": "Industry",
+  "say": "the auto industry",
+  "noun": "the auto industry",
+  "topic": "economy",
+  "bill": "the automotive assistance bill",
+  "heads": [
+   "Auto lay-offs spread through Ontario",
+   "Imports take a quarter of the car market",
+   "Auto Pact: is Canada getting its share?",
+   "Parts plants cut shifts",
+   "A car maker asks Ottawa for help",
+   "Quotas on imported cars? Ottawa weighs it"
+  ],
+  "lede": "Lay-offs in the auto plants are spreading as imported cars take a growing share of the market.",
+  "body": [
+   "One job in six in Ontario depends on the auto trade. Under the Auto Pact the companies build in Canada roughly what they sell here; when sales of North American cars fall, so does the work.",
+   "The union wants limits on imports. The companies want help to retool. The customer wants a car that uses less gasoline."
+  ]
+ },
+ {
+  "id": "acid_rain",
+  "title": "Acid rain",
+  "live": "1980-08-01",
+  "regionWeights": {
+   "Ontario": 1.4,
+   "Quebec": 1.3,
+   "Atlantic": 1.1,
+   "Prairies": 0.5,
+   "BC": 0.7,
+   "North": 0.8
+  },
+  "partyLines": {
+   "PC": "The government asks Washington politely and its own smelters not at all.",
+   "LIB": "Canada will cut its own emissions and hold the United States to the same standard. The lakes do not care about the border.",
+   "NDP": "Make the polluter pay: the companies that profit from the stacks can afford the scrubbers.",
+   "SC": "The lakes of the Laurentians belong to our grandchildren."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The government is pressing Washington at every level, and it is cleaning its own house so that it can press harder.",
+     "Emissions will be cut on a schedule the companies can meet and the lakes can survive."
+    ],
+    "opp": [
+     "The government asks Washington politely and its own smelters not at all.",
+     "Set limits at home first. A country that will not clean its own stacks cannot lecture a neighbour."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "Canada will cut its own emissions and hold the United States to the same standard. The lakes do not care about the border.",
+     "The government has put acid rain at the top of the agenda with Washington, and it will stay there."
+    ],
+    "opp": [
+     "Thousands of lakes are dead and the government is still exchanging letters.",
+     "Where is the agreement with the Americans? Where is the order to the smelters?"
+    ]
+   },
+   "NDP": [
+    "Make the polluter pay: the companies that profit from the stacks can afford the scrubbers.",
+    "The technology exists. What is missing is a government willing to send the bill to the smelters."
+   ],
+   "SC": [
+    "The lakes of the Laurentians belong to our grandchildren.",
+    "Clean the smelters, and help the towns that live from them."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 61,
+  "untilWeek": null,
+  "file": "Environment",
+  "say": "acid rain",
+  "noun": "acid rain",
+  "topic": "social",
+  "bill": "the Clean Air Act amendments",
+  "heads": [
+   "Lakes dying, scientists warn",
+   "Acid rain: half comes from south of the border",
+   "Smelters told to cut emissions",
+   "Cottage country counts its dead lakes",
+   "Ottawa presses Washington on acid rain",
+   "Who pays to clean the stacks?"
+  ],
+  "lede": "Scientists warn that acid rain is killing lakes across the Canadian Shield, and that half of it comes from the United States.",
+  "body": [
+   "Sulphur from smelters and coal-fired power plants falls as acid in rain and snow, hundreds of miles from the stack. Lakes on thin granite soils cannot neutralize it.",
+   "Canada can order its own smelters to cut emissions. It can only ask the United States to do the same."
+  ]
+ },
+ {
+  "id": "energy_security",
+  "title": "Energy self-sufficiency",
+  "live": "1980-10-01",
+  "until": "1982-12-31",
+  "regionWeights": {
+   "Ontario": 1.2,
+   "Quebec": 0.9,
+   "Atlantic": 1,
+   "Prairies": 1.6,
+   "BC": 1,
+   "North": 0.9
+  },
+  "partyLines": {
+   "PC": "The government has declared war on the industry that finds the oil, and then wonders where the rigs have gone.",
+   "LIB": "Canadian oil should be found by Canadians, owned by Canadians and priced for Canadians. That is the policy.",
+   "NDP": "Public enterprise found the oil sands worth developing when private capital walked away. Expand it.",
+   "SC": "Hydro built Quebec. Let Ottawa learn from that before it lectures anyone on energy."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "Self-sufficiency will be built with the producing provinces and the industry, not against them.",
+     "The oil sands will be developed when investors can count on the rules. This government keeps its word on the rules."
+    ],
+    "opp": [
+     "The government has declared war on the industry that finds the oil, and then wonders where the rigs have gone.",
+     "You do not make a country self-sufficient by driving its drillers to Texas."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "Canadian oil should be found by Canadians, owned by Canadians and priced for Canadians. That is the policy.",
+     "The government will take a fair share of the revenue for the whole country, and use it to make the country secure."
+    ],
+    "opp": [
+     "The government handed energy policy to the provinces and the multinationals, and called it co-operation.",
+     "Who owns the industry? Not Canadians. What does the government propose to do about it?"
+    ]
+   },
+   "NDP": [
+    "Public enterprise found the oil sands worth developing when private capital walked away. Expand it.",
+    "Security of supply should not depend on the mood of a boardroom in another country."
+   ],
+   "SC": [
+    "Hydro built Quebec. Let Ottawa learn from that before it lectures anyone on energy.",
+    "Self-sufficiency begins with a price a family can pay."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 70,
+  "untilWeek": 187,
+  "file": "Energy",
+  "say": "energy self-sufficiency",
+  "noun": "energy policy",
+  "topic": "energy",
+  "mastery": "energy",
+  "bill": "the Canada Oil and Gas bill",
+  "heads": [
+   "Who owns Canada's oil? Ottawa and the West disagree",
+   "Oil sands projects wait on a price",
+   "Energy policy: the provinces dig in",
+   "Self-sufficiency by 1990: the plan and the doubts",
+   "Drilling rigs head south",
+   "Ottawa wants a larger share of the barrel"
+  ],
+  "lede": "Ottawa and the producing provinces are at odds over who should control, and profit from, Canadian oil and gas.",
+  "body": [
+   "Canada imports oil in the East and exports gas in the West. Closing the gap means oil-sands plants and frontier wells that cost billions and need a price that makes them pay.",
+   "Every dollar on a barrel is divided among the producer, the province that owns the resource and the federal treasury. The quarrel is over the shares."
+  ]
+ },
+ {
+  "id": "farm_debt",
+  "title": "Farm debt and interest rates",
+  "live": "1981-03-01",
+  "until": "1984-12-31",
+  "regionWeights": {
+   "Ontario": 1.1,
+   "Quebec": 1.1,
+   "Atlantic": 0.7,
+   "Prairies": 1.6,
+   "BC": 0.6,
+   "North": 0.2
+  },
+  "partyLines": {
+   "PC": "The government's own rates are doing to the family farm what drought never could.",
+   "LIB": "The government will stand between the family farm and the auctioneer, with credit at a rate a farm can carry.",
+   "NDP": "A moratorium on farm foreclosures, now, and long-term credit at a fixed rate.",
+   "SC": "The farmer feeds the country and the banker eats first."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The government has put more money into the Farm Credit Corporation and will see it reaches the farms in trouble, not the ones that are safe.",
+     "No family that can be saved will be lost for want of time to refinance. That is the instruction the government has given."
+    ],
+    "opp": [
+     "The government's own rates are doing to the family farm what drought never could.",
+     "A farmer cannot plant on sympathy. Refinance the debt or admit you will let them go."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government will stand between the family farm and the auctioneer, with credit at a rate a farm can carry.",
+     "Help will go first to the young farmer, who has the most debt and the most years of farming ahead."
+    ],
+    "opp": [
+     "The banks are selling farms that three generations built, and the minister says the program is under review.",
+     "The Farm Credit Corporation is out of money in the middle of seeding. Who planned that?"
+    ]
+   },
+   "NDP": [
+    "A moratorium on farm foreclosures, now, and long-term credit at a fixed rate.",
+    "The banks were not asked to share the hard times. It is time they were."
+   ],
+   "SC": [
+    "The farmer feeds the country and the banker eats first.",
+    "Cheap credit for the family farm: we have said it for forty years."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 91,
+  "untilWeek": 292,
+  "file": "Agriculture",
+  "say": "farm debt",
+  "noun": "farm debt",
+  "topic": "west",
+  "mastery": "agriculture",
+  "bill": "the Farm Credit Act amendments",
+  "heads": [
+   "Farm foreclosures climb with the rates",
+   "Farmers block a bank auction",
+   "Operating loans at twenty per cent",
+   "Farm Credit Corporation runs short",
+   "Young farmers going under first",
+   "Farm groups want a debt moratorium"
+  ],
+  "lede": "High interest rates are pushing farm families toward foreclosure.",
+  "body": [
+   "A farm borrows every spring against a crop it will sell in the fall. When the operating loan costs twice what it did, the margin is gone before the seed is in the ground.",
+   "Those who bought land or machinery at the top of the market are the first to fall behind, and they are mostly the young."
+  ]
+ },
+ {
+  "id": "recession",
+  "title": "The recession",
+  "live": "1981-09-01",
+  "until": "1983-09-30",
+  "regionWeights": {
+   "Ontario": 1.2,
+   "Quebec": 1.2,
+   "Atlantic": 1.1,
+   "Prairies": 1,
+   "BC": 1.2,
+   "North": 0.9
+  },
+  "partyLines": {
+   "PC": "The government spent the good years and has nothing left for the bad ones.",
+   "LIB": "The government will cushion the blow for the unemployed and invest where jobs can be made quickly.",
+   "NDP": "Put people to work building what the country needs: houses, rail, energy. The slump is a choice.",
+   "SC": "The small business on the main street is closing its doors while Ottawa makes speeches."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The government will not spend its way to a false recovery. It will protect those hit hardest and keep the country's credit sound.",
+     "This slump is the world's, and the way out is the same everywhere: bring inflation down and let investment return."
+    ],
+    "opp": [
+     "The government spent the good years and has nothing left for the bad ones.",
+     "Businesses that survived everything else are being finished off by this government's rates."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government will cushion the blow for the unemployed and invest where jobs can be made quickly.",
+     "Recovery will come, and the government intends that those who paid for the recession share in it."
+    ],
+    "opp": [
+     "More than a million out of work, and the government calls it an adjustment.",
+     "The government promised that restraint would bring recovery. Where is it?"
+    ]
+   },
+   "NDP": [
+    "Put people to work building what the country needs: houses, rail, energy. The slump is a choice.",
+    "The recession was made by a policy of dear money. It can be unmade the same way."
+   ],
+   "SC": [
+    "The small business on the main street is closing its doors while Ottawa makes speeches.",
+    "Money is scarce only because the banks have been allowed to make it so."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 118,
+  "untilWeek": 226,
+  "file": "Finance",
+  "say": "the recession",
+  "noun": "the recession",
+  "topic": "economy",
+  "mastery": "finance",
+  "bill": "the job creation bill",
+  "heads": [
+   "Plants close as the recession deepens",
+   "Bankruptcies at a record",
+   "The worst slump since the thirties",
+   "Lay-offs reach the white collars",
+   "Food banks open in the cities",
+   "When does it end? Economists disagree"
+  ],
+  "lede": "The economy is shrinking, and lay-offs and bankruptcies are climbing together.",
+  "body": [
+   "Output has fallen for several quarters in a row. Mines, mills and factories that held on through high interest rates are now cutting shifts or closing.",
+   "A slump this deep was last seen before the war. Nobody under fifty has worked through one."
+  ]
+ },
+ {
+  "id": "deficit",
+  "title": "The federal deficit",
+  "live": "1982-01-01",
+  "regionWeights": {
+   "Ontario": 1.1,
+   "Quebec": 1,
+   "Atlantic": 0.9,
+   "Prairies": 1.1,
+   "BC": 1,
+   "North": 0.7
+  },
+  "partyLines": {
+   "PC": "The government has lost control of the public purse and does not seem to miss it.",
+   "LIB": "The deficit will come down as the economy recovers. The government will not balance the books by abandoning the unemployed.",
+   "NDP": "The deficit was not made by pensions and medicare. It was made by tax breaks nobody can find the benefit of.",
+   "SC": "A family cannot borrow forever. Neither can a government."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The government will bring spending under control program by program, and it will start with its own offices.",
+     "A deficit is a tax on our children. This government means to stop levying it."
+    ],
+    "opp": [
+     "The government has lost control of the public purse and does not seem to miss it.",
+     "Every dollar of interest on the debt is a dollar that buys nothing. Bring the borrowing down."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The deficit will come down as the economy recovers. The government will not balance the books by abandoning the unemployed.",
+     "Restraint, yes, and applied fairly: the government will not ask the weakest to carry the most."
+    ],
+    "opp": [
+     "The government talks restraint and its estimates go up every year.",
+     "Where will it cut? The minister has had every chance to say and has not."
+    ]
+   },
+   "NDP": [
+    "The deficit was not made by pensions and medicare. It was made by tax breaks nobody can find the benefit of.",
+    "Close the loopholes before you close a single hospital bed."
+   ],
+   "SC": [
+    "A family cannot borrow forever. Neither can a government.",
+    "The interest goes to the banks. Ask who gains from the debt."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 135,
+  "untilWeek": null,
+  "file": "Finance",
+  "say": "the federal deficit",
+  "noun": "the deficit",
+  "topic": "economy",
+  "mastery": "finance",
+  "bill": "the Borrowing Authority bill",
+  "heads": [
+   "Deficit passes a new record",
+   "Ottawa borrows more than it planned",
+   "Interest on the debt: the fastest-growing program",
+   "Restraint or stimulus? Cabinet is split",
+   "Bond buyers want a plan",
+   "The deficit: who will say where to cut?"
+  ],
+  "lede": "Ottawa is borrowing more than at any time since the war, and the interest on the debt is climbing.",
+  "body": [
+   "The government spends far more than it collects, and makes up the difference by borrowing. The interest on what it already owes is now one of its largest expenses.",
+   "Cutting the deficit means cutting spending, raising taxes or waiting for growth. Every party favours the third."
+  ]
+ },
+ {
+  "id": "crow_rate",
+  "title": "The Crow rate",
+  "live": "1982-02-01",
+  "until": "1984-02-28",
+  "regionWeights": {
+   "Ontario": 0.5,
+   "Quebec": 0.8,
+   "Atlantic": 0.4,
+   "Prairies": 1.8,
+   "BC": 1,
+   "North": 0.2
+  },
+  "partyLines": {
+   "PC": "The Crow is the West's bargain with Confederation. The government proposes to tear it up without a vote in a single Prairie town.",
+   "LIB": "The rate has not changed since 1897 and the track has not been rebuilt since. The government will fix both, and pay the larger share.",
+   "NDP": "Keep the Crow. The railways were paid in land a century ago.",
+   "SC": "What the Crow is to the Prairies, the feed-grain subsidy is to Quebec. Touch one and you touch the other."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The grain must move, and the farmer must not be made to pay for eighty years of neglect. Any change will protect him.",
+     "The government will modernize the rail system in the West, and it will not do it on the back of the producer."
+    ],
+    "opp": [
+     "The Crow is the West's bargain with Confederation. The government proposes to tear it up without a vote in a single Prairie town.",
+     "Fix the railways, yes. Send the farmer the bill, no."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The rate has not changed since 1897 and the track has not been rebuilt since. The government will fix both, and pay the larger share.",
+     "The West needs a rail system that can carry its crop. The government will put billions into it."
+    ],
+    "opp": [
+     "The farmer was promised the Crow in perpetuity. What is this government's word worth on the Prairies?",
+     "The railways were given half a continent for hauling that grain. Now they want a raise."
+    ]
+   },
+   "NDP": [
+    "Keep the Crow. The railways were paid in land a century ago.",
+    "If the track needs building, let the public own what the public pays for."
+   ],
+   "SC": [
+    "What the Crow is to the Prairies, the feed-grain subsidy is to Quebec. Touch one and you touch the other.",
+    "The railways have long memories for what they are owed and short ones for what they were given."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 140,
+  "untilWeek": 248,
+  "file": "Transport",
+  "say": "the Crow rate",
+  "noun": "the Crow rate",
+  "topic": "west",
+  "mastery": "agriculture",
+  "bill": "the Western Grain Transportation bill",
+  "heads": [
+   "The Crow must go, railways say",
+   "Prairie farmers rally to keep the Crow",
+   "Who pays to move the grain?",
+   "Rail bottleneck costs sales abroad",
+   "The Crow: pay the railways or pay the farmers?",
+   "Wheat pools split on freight reform"
+  ],
+  "lede": "The railways say they can no longer move Prairie grain at a rate set in 1897, and farmers are fighting to keep it.",
+  "body": [
+   "The Crow rate has fixed the price of shipping Prairie grain to port since 1897. The railways say they lose money on every car and will not build the track the West needs.",
+   "Ending it would raise a farmer's freight bill several times over. Whether any subsidy should go to the railways or to the farmers has split the farm organizations."
+  ]
+ },
+ {
+  "id": "wage_restraint",
+  "title": "Wage and price restraint",
+  "live": "1982-06-01",
+  "until": "1983-12-31",
+  "regionWeights": {
+   "Ontario": 1.1,
+   "Quebec": 1.1,
+   "Atlantic": 1,
+   "Prairies": 0.9,
+   "BC": 1.1,
+   "North": 0.8
+  },
+  "partyLines": {
+   "PC": "The government breaks contracts it signed and calls it leadership.",
+   "LIB": "The government has asked Canadians to hold the line together, and it started with itself.",
+   "NDP": "Free collective bargaining is not a privilege to be suspended when it is inconvenient.",
+   "SC": "The working man is asked to tighten his belt by people who have never missed a meal."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "The government is asking its own employees to accept less so that every Canadian's dollar is worth more. It asks the same restraint of itself.",
+     "Inflation is coming down, and it is coming down because someone was willing to be unpopular."
+    ],
+    "opp": [
+     "The government breaks contracts it signed and calls it leadership.",
+     "Restraint that falls on a clerk and misses a deputy minister is not restraint. It is a pay cut with a slogan."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government has asked Canadians to hold the line together, and it started with itself.",
+     "Wages and prices both. The program is fair because it is general."
+    ],
+    "opp": [
+     "Wages are capped and prices are consulted. That is half a policy.",
+     "Collective agreements signed by this government have been torn up by this government."
+    ]
+   },
+   "NDP": [
+    "Free collective bargaining is not a privilege to be suspended when it is inconvenient.",
+    "Control prices, rents and interest rates, and wages will look after themselves."
+   ],
+   "SC": [
+    "The working man is asked to tighten his belt by people who have never missed a meal.",
+    "Hold prices first. Then talk to us about wages."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 157,
+  "untilWeek": 239,
+  "file": "Treasury Board",
+  "say": "wage and price restraint",
+  "noun": "wage restraint",
+  "topic": "economy",
+  "mastery": "labour",
+  "bill": "the Public Sector Compensation Restraint bill",
+  "heads": [
+   "Public servants face a pay cap",
+   "Unions vow to fight wage limits",
+   "Restraint: prices too, or only wages?",
+   "Premiers asked to follow Ottawa's lead",
+   "Contracts rolled back",
+   "Inflation slows; so do paycheques"
+  ],
+  "lede": "Ottawa is limiting pay increases in the public service and asking everyone else to follow.",
+  "body": [
+   "Prices have been rising at more than ten per cent a year, and wage settlements have chased them. Governments can cap what they pay their own employees and ask, or order, others to do likewise.",
+   "Controls were tried in 1975. The unions have not forgotten, and neither have the people who thought they worked."
+  ]
+ },
+ {
+  "id": "pensions",
+  "title": "Pension reform",
+  "live": "1982-10-01",
+  "regionWeights": {
+   "Ontario": 1,
+   "Quebec": 1.1,
+   "Atlantic": 1.2,
+   "Prairies": 1,
+   "BC": 1.1,
+   "North": 0.6
+  },
+  "partyLines": {
+   "PC": "The government has studied the elderly poor for years. They are not getting younger.",
+   "LIB": "The government built the pension system and it will finish the job: better benefits, and pensions that follow a worker from job to job.",
+   "NDP": "Double the Canada Pension Plan. It is the only pension most workers will ever have.",
+   "SC": "Our movement asked for the old age pension before the others thought of it. Raise it."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "No Canadian who worked a lifetime should retire into poverty. The government will raise the supplement for those with nothing else first.",
+     "Reform will be made with the provinces and with the people who pay the premiums."
+    ],
+    "opp": [
+     "The government has studied the elderly poor for years. They are not getting younger.",
+     "Raise the supplement for single pensioners now. It needs no conference."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government built the pension system and it will finish the job: better benefits, and pensions that follow a worker from job to job.",
+     "The first increase goes to the single elderly, most of them women, who have the least."
+    ],
+    "opp": [
+     "Widows are living on what a minister spends on lunch. Where is the bill?",
+     "Reform was promised at the election. The elderly cannot wait for another one."
+    ]
+   },
+   "NDP": [
+    "Double the Canada Pension Plan. It is the only pension most workers will ever have.",
+    "A pension for the woman who worked forty years at home without a paycheque."
+   ],
+   "SC": [
+    "Our movement asked for the old age pension before the others thought of it. Raise it.",
+    "Honour your father and your mother. It is a commandment, not a program."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 174,
+  "untilWeek": null,
+  "file": "Health",
+  "say": "pension reform",
+  "noun": "pensions",
+  "topic": "social",
+  "mastery": "health",
+  "bill": "the Old Age Security Act amendments",
+  "heads": [
+   "Half of workers have no company pension",
+   "Elderly women poorest of all, study finds",
+   "Pension reform: the provinces must agree",
+   "Raise the supplement, seniors say",
+   "Homemakers' pensions: who pays?",
+   "The pension debate reaches Parliament"
+  ],
+  "lede": "Half of Canadian workers have no pension from their employer, and widows are among the poorest people in the country.",
+  "body": [
+   "The old age pension and the supplement keep most of the elderly from destitution and few of them from poverty. Company plans cover fewer than half of workers and seldom survive a change of job.",
+   "Changing the Canada Pension Plan needs the consent of the provinces."
+  ]
+ },
+ {
+  "id": "cruise",
+  "title": "Cruise missile testing",
+  "live": "1983-01-01",
+  "until": "1984-12-31",
+  "regionWeights": {
+   "Ontario": 1,
+   "Quebec": 1,
+   "Atlantic": 0.8,
+   "Prairies": 1.3,
+   "BC": 1.3,
+   "North": 1.2
+  },
+  "partyLines": {
+   "PC": "An alliance is a commitment. The government should keep it and say so plainly.",
+   "LIB": "The government will meet its obligations to its allies and use every forum it has to press for disarmament.",
+   "NDP": "Refuse the cruise. Canada should be a voice against the arms race, not its proving ground.",
+   "SC": "Our people want peace, and they want it without illusions."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "Canada is a member of an alliance and will carry its share. An ally that refuses the small things is not consulted on the large ones.",
+     "The tests are of an unarmed missile's guidance. The government will permit them and press for arms control at the same table."
+    ],
+    "opp": [
+     "An alliance is a commitment. The government should keep it and say so plainly.",
+     "The government wants the protection of the alliance and the applause of the marchers. It cannot have both."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "The government will meet its obligations to its allies and use every forum it has to press for disarmament.",
+     "Testing a guidance system is not joining an arms race. Walking out on an alliance would not end one."
+    ],
+    "opp": [
+     "Canadians were told this country stood for suffocating the arms race. Now it is asked to rehearse it.",
+     "Has the government agreed already? The House is entitled to know before the missiles arrive."
+    ]
+   },
+   "NDP": [
+    "Refuse the cruise. Canada should be a voice against the arms race, not its proving ground.",
+    "No tests, no nuclear weapons on Canadian soil, no exceptions."
+   ],
+   "SC": [
+    "Our people want peace, and they want it without illusions.",
+    "Ask the mothers of this country what they think of a missile over their heads."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 187,
+  "untilWeek": 292,
+  "file": "External Affairs",
+  "say": "cruise missile testing",
+  "noun": "the cruise missile",
+  "topic": "world",
+  "mastery": "external",
+  "bill": "the defence estimates",
+  "heads": [
+   "Cruise tests over Alberta? Ottawa must decide",
+   "Thousands march against the cruise",
+   "Allies press Canada on missile tests",
+   "Peace groups fill the Hill",
+   "The cruise: an ally's duty or an arms race?",
+   "Cabinet divided on missile testing"
+  ],
+  "lede": "The United States has asked to test its cruise missile over northern Canada, and the request has brought thousands into the streets.",
+  "body": [
+   "The cruise missile flies low and follows the ground. Northern Alberta looks enough like the Soviet north that the Americans want to test its guidance there, unarmed.",
+   "Canada has no nuclear weapons of its own and belongs to an alliance that does."
+  ]
+ },
+ {
+  "id": "medicare",
+  "title": "Extra billing and medicare",
+  "live": "1983-03-01",
+  "regionWeights": {
+   "Ontario": 1.2,
+   "Quebec": 1,
+   "Atlantic": 1,
+   "Prairies": 1.1,
+   "BC": 1,
+   "North": 0.7
+  },
+  "partyLines": {
+   "PC": "The government cut what it pays the provinces for health and now blames them for the consequences.",
+   "LIB": "A province that allows extra billing will lose a dollar of federal money for every dollar charged. Medicare means the card, not the chequebook.",
+   "NDP": "End extra billing and user fees, in law, with penalties. Our movement brought in medicare and will defend it.",
+   "SC": "The doctor in a small town deserves a fair fee, and the patient a fair bill."
+  },
+  "lines": {
+   "PC": {
+    "gov": [
+     "Medicare is safe with this government. It will be protected with the provinces, who deliver it, and not by decree.",
+     "Nobody in this country will be turned away for want of money. The government will see to it by agreement."
+    ],
+    "opp": [
+     "The government cut what it pays the provinces for health and now blames them for the consequences.",
+     "Protect medicare, and pay the federal share of it."
+    ]
+   },
+   "LIB": {
+    "gov": [
+     "A province that allows extra billing will lose a dollar of federal money for every dollar charged. Medicare means the card, not the chequebook.",
+     "The government built medicare and it will not watch it sold off a fee at a time."
+    ],
+    "opp": [
+     "Patients are paying at the door and the government says health is a provincial matter.",
+     "Is medicare still universal? The House would like the minister to say so."
+    ]
+   },
+   "NDP": [
+    "End extra billing and user fees, in law, with penalties. Our movement brought in medicare and will defend it.",
+    "A sick child's parents should never have to ask what it costs."
+   ],
+   "SC": [
+    "The doctor in a small town deserves a fair fee, and the patient a fair bill.",
+    "Health is the province's business and the patient's worry. Ottawa should pay its share and say less."
+   ]
+  },
+  "conf": "est",
+  "liveWeek": 196,
+  "untilWeek": null,
+  "file": "Health",
+  "say": "extra billing and medicare",
+  "noun": "medicare",
+  "topic": "social",
+  "mastery": "health",
+  "bill": "the Canada Health bill",
+  "heads": [
+   "Doctors' extra bills spread",
+   "Hospital user fees: Ottawa threatens to cut transfers",
+   "Medicare at risk, minister warns",
+   "Provinces say health is their business",
+   "Doctors threaten to opt out",
+   "A health act with penalties"
+  ],
+  "lede": "Doctors in several provinces are billing patients on top of medicare, and Ottawa is deciding whether to stop them.",
+  "body": [
+   "Medicare pays a doctor a set fee. In several provinces doctors may charge the patient more, and some hospitals charge a daily fee for a bed.",
+   "Health is a provincial responsibility that Ottawa helps pay for. The federal government can attach conditions to its money."
+  ]
  }
 ]

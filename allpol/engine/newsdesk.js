@@ -3,6 +3,7 @@
 // Everything here is invented copy under DESIGN §12.4: it states only firm public facts (the anchors' documented
 // outcomes and the code's own results, such as the tally), never a real person's private life, and puts no invented
 // words in a real person's mouth. Pure tables and functions; no state, no randomness (callers pass the rotation k).
+import { im } from './issuemeta.js';
 
 /** The voice an outlet writes in, from its slant (CONTENT's outlets.json). */
 export const VOICE_BY_SLANT = {
@@ -290,7 +291,7 @@ const ISSUE_TV = {
 const ISSUE_TV_FR = { referendum: 'Au Québec, les deux camps se préparent au référendum.', inflation_rates: 'Les taux d\'intérêt montent encore, le dollar recule.', oil_pricing: 'Ottawa et l\'Alberta ne s\'entendent toujours pas sur le prix du pétrole.' };
 /** Headlines for a live issue in this voice (falls back to the English bank in caps for a tabloid). */
 export function issueHeadlines(issueId, voice, k = 0) {
-  const b = ISSUE_HEADS[issueId];
+  const b = ISSUE_HEADS[issueId] || (im(issueId)?.heads ? { en: im(issueId).heads, tabloid: [] } : null);
   if (!b) return [];
   const list = voice === 'jdm' ? (b.fr || []).map((h) => h.toUpperCase()) : isFrenchVoice(voice) ? b.fr || [] : voice === 'tabloid' ? [...(b.tabloid || []), ...(b.en || []).map((h) => h.toUpperCase())] : b.en || [];
   return rot(list, k);
@@ -302,7 +303,7 @@ const FRAMES = ['Opposition presses Ottawa on {n}', '{N} back before the House',
 const TAB_FRAMES = ['{N}: PAY UP', 'WHO PAYS FOR {N}?', '{N}: STILL WAITING', 'OTTAWA DUCKS ON {N}', '{N} MESS DRAGS ON', 'ENOUGH TALK ON {N}', '{N}: THE REAL COST', 'HEAT RISES OVER {N}', 'MPs FEEL THE HEAT ON {N}', '{N}: ANSWER THE QUESTION', '{N}: WHO BLINKS?', 'NO DEAL ON {N}'];
 /** Fresh headlines for an issue once its bank is used up. */
 export function framedHeadlines(issueId, voice, k = 0) {
-  const n = ISSUE_NOUN[issueId];
+  const n = ISSUE_NOUN[issueId] || im(issueId)?.noun;
   if (!n) return [];
   const N = n.replace(/^the /, '');
   const up = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -316,7 +317,7 @@ export function titledHeadlines(title, o = {}, voice = 'broad', k = 0) {
   const list = [`${title}: the view from ${city}`, `After ${title}: what happens now`, `${title}: who gains, who loses`, `${title}: the questions that remain`, `${city} reacts: ${title}`, `${title}: the morning after`];
   return rot(list, k).map((h) => (voice === 'tabloid' ? h.toUpperCase() : h));
 }
-export function issueTvLine(issueId, fr = false) { return (fr ? ISSUE_TV_FR[issueId] : null) || (fr ? null : ISSUE_TV[issueId]) || null; }
+export function issueTvLine(issueId, fr = false) { return (fr ? ISSUE_TV_FR[issueId] : null) || (fr ? null : ISSUE_TV[issueId] || im(issueId)?.lede) || null; }
 
 // ------------------------------------------------------------------------------------------------ commentary
 // Columns, letters and gossip in desk mode: written from the week's lead and the outlet's own register, rotated by
@@ -523,6 +524,7 @@ export function issueLabel(issue) {
   if (!issue) return 'this';
   const id = typeof issue === 'string' ? issue : issue.id;
   if (ISSUE_LABEL[id]) return ISSUE_LABEL[id];
+  if (im(id)?.say) return im(id).say;
   return lowerLead(typeof issue === 'string' ? issue.replace(/_/g, ' ') : issue.title || id);
 }
 const COMMON_FIRST = new Set(['the', 'a', 'an', 'we', 'our', 'this', 'that', 'these', 'those', 'it', 'its', 'there', 'they', 'their', 'when', 'what', 'if', 'as', 'in', 'on', 'for', 'with', 'no', 'not', 'nobody', 'every', 'all', 'any', 'some', 'second', 'concurrence', 'supplementary', 'an', 'government', 'opposition', 'jobs', 'mortgage', 'oil', 'inflation', 'freedom', 'pension', 'pensions', 'sell', 'keep', 'cut', 'lower', 'higher', 'more', 'less', 'one', 'two', 'three', 'ottawa\'s']);

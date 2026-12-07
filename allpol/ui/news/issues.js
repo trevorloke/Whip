@@ -96,7 +96,7 @@ function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
     const has = (line) => body.some((b) => line && String(b).includes(firstSentence(line).slice(0, 40)));
     if (lead && ln && !has(ln)) body.push(fr ? `Au gouvernement, on maintient le cap : « ${firstSentence(ln)} »` : `In Ottawa the government held its line. "${firstSentence(ln)}" a senior official said.`);
     if (opp && !has(opp)) body.push(fr ? `L'opposition y voit autre chose : « ${firstSentence(opp)} »` : `The opposition saw it differently. "${firstSentence(opp)}"`);
-    for (const f of factsAbout(ISSUE_TOPICS[top.id] || []).filter((f) => !factAfter(f, fp.date)).slice(0, lead ? 2 : 1)) body.push(f.text);
+    for (const f of factsAbout(ISSUE_TOPICS[top.id] || (top.topic ? [top.topic] : [])).filter((f) => !factAfter(f, fp.date)).slice(0, lead ? 2 : 1)) body.push(f.text);
   }
   if (lead && !mine && !full) body.push(fr ? 'Les sondages de la semaine n\'ont guère changé la donne.' : r.pick(['On the Hill, members were already counting heads for the next vote.', 'Nobody on Parliament Hill expected the matter to be settled before Christmas.', 'The Press Gallery bar had its own view, which cannot be printed.']));
   const quotes = [];
@@ -201,7 +201,7 @@ function columnFor(week, v, issue, fr) {
 }
 function lettersFor(week, o, r, fr) {
   // one bank, no repeated heads or texts, the writers' towns from the topic's own region (newsdesk.js)
-  const topics = liveIssues(week).slice(0, 3).map((i) => ({ embassy: 'world', boat_people: 'social', petro_can: 'energy', oil_pricing: 'energy', gas_tax: 'economy', mortgage_deductibility: 'economy', referendum: 'unity', inflation_rates: 'economy', unemployment: 'economy', fisheries: 'atlantic', west_alienation: 'west' }[i.id] || 'house'));
+  const topics = liveIssues(week).slice(0, 3).map((i) => ({ embassy: 'world', boat_people: 'social', petro_can: 'energy', oil_pricing: 'energy', gas_tax: 'economy', mortgage_deductibility: 'economy', referendum: 'unity', inflation_rates: 'economy', unemployment: 'economy', fisheries: 'atlantic', west_alienation: 'west' }[i.id] || i.topic || 'house'));
   return lettersCopy({ fr, topics: topics.length ? topics : ['house'], n: 3, k: week + (o.id || '').length });
 }
 function obits(week) {

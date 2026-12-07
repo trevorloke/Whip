@@ -17,6 +17,9 @@ export function liveIssues(week = st()?.week || 1) {
 }
 export function partyLine(issue, party) {
   // English only (owner feedback 7 Dec): the Créditistes' lines appear translated
+  // the line a party speaks from its side of the House as it stands in this game, a different one from week to week
+  const gov = st()?.government?.party || 'PC';
+  if (issue?.id) { const l = lineOf(W(), issue.id, party, { gov, k: (st()?.week || 0) + String(party).length }); if (l) return l; if (issue.lines) return null; }
   if (party === 'SC' && issue?.id && issue?.partyLines?.SC) return lineOf(W(), issue.id, 'SC');
   return issue?.partyLines?.[party] || W()?.lexicon?.partyLines?.[party]?.[issue?.id] || null;
 }
@@ -69,7 +72,7 @@ export const PARTY_HQ = { PC: ['PC Canada Fund', 'Party headquarters, Ottawa'], 
 export const PARTY_NAME = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
 export const PARTY_ADJ = { PC: 'Tory', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' };
 const ISSUE_MINISTER = { embassy: 'External Affairs', boat_people: 'Employment and Immigration|Immigration', petro_can: 'Energy', mortgage_deductibility: 'Finance', oil_pricing: 'Energy', gas_tax: 'Finance', referendum: 'Federal-Provincial|Justice', inflation_rates: 'Finance', freedom_of_information: 'Secretary of State|Justice', unemployment: 'Employment', fisheries: 'Fisheries', west_alienation: 'Energy' };
-export const ministerOnIssue = (issue) => ministerFor(ISSUE_MINISTER[issue?.id] || 'Finance') || st()?.government?.pm || leaders()[st()?.government?.party || 'PC'];
+export const ministerOnIssue = (issue) => ministerFor(ISSUE_MINISTER[issue?.id] || issue?.file || 'Finance') || st()?.government?.pm || leaders()[st()?.government?.party || 'PC'];
 
 // ------------------------------------------------------------------------------------------------ canned lines
 export function canned(archetype, { mood = null, intent = null, lang = 'en', r, vars = {} } = {}) {

@@ -1,6 +1,7 @@
 // The House (DESIGN §7.3, §7.5, §8; ARCH §3 house.js, §6.6): the QP roster (maiden question guaranteed in the first
 // sitting month), S.O. 43 offers, divisions (attendance × whip compliance per MP, the SoCred Deal), the December
 // confidence vote with its standing sequence, the chamber seat plan, and the cosmetic heckle meter.
+import { im } from './issuemeta.js';
 import { issueLive } from './issues.js';
 import { ministersNow, pmNow } from './ministry.js';
 import { HOUSE, SOCRED_DEAL } from './rules/balance.js';
@@ -245,12 +246,12 @@ function pickMinister(state, world) {
   const ministry = ministersNow(state, world).filter((m) => m.house !== 'Senate' && m.title !== 'Prime Minister' && m.npcId !== state.player.id && isActive(state, world, m.npcId));
   if (!ministry.length) return null;
   const last = Object.values(state.house.qpRoster || {}).filter((x) => x.week < state.week).sort((a, b) => b.week - a.week)[0]?.ministerId;
-  const holds = (m, key) => (FILE_WORDS[key] || [key]).some((w) => (m.portfolios || [m.title || '']).some((p) => String(p).toLowerCase().includes(String(w).toLowerCase())));
+  const holds = (m, key) => (FILE_WORDS[key] || (im(key)?.file ? [im(key).file] : null) || [key]).some((w) => (m.portfolios || [m.title || '']).some((p) => String(p).toLowerCase().includes(String(w).toLowerCase())));
   const keys = [...Object.entries(state.player.fileMastery || {}).sort((x, y) => y[1] - x[1]).map(([k]) => k), ...(world.issues || []).filter((i) => issueLive(state, i)).map((i) => i.id)];
   const rot = rngFor(state, 'qp-minister', state.week).int(0, 9);
   for (const key of rot % 3 === 0 ? keys.slice(1).concat(keys.slice(0, 1)) : keys) {
     const m = ministry.find((x) => holds(x, key) && x.npcId !== last);
-    if (m) { const iss = (world.issues || []).find((i) => i.id === key); return { m, file: ISSUE_LABEL[key] || (iss ? iss.title.replace(/^The /, 'the ') : null) || FILE_LABEL[m.title] || String(key).replace(/_/g, ' ') }; }
+    if (m) { const iss = (world.issues || []).find((i) => i.id === key); return { m, file: ISSUE_LABEL[key] || im(key)?.say || (iss ? iss.title.replace(/^The /, 'the ') : null) || FILE_LABEL[m.title] || String(key).replace(/_/g, ' ') }; }
   }
   const near = ministry.filter((m) => m.prov === r.prov && m.npcId !== last);
   const pool = near.length ? near : ministry.filter((m) => m.npcId !== last);

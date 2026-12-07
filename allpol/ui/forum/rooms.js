@@ -216,7 +216,7 @@ export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
     const out = [];
     const seen = new Set();
     C.liveIssues(c.week).forEach((issue, i) => {
-      const id = C.ministerFor(WORD[issue.id] || 'Finance');
+      const id = C.ministerFor(WORD[issue.id] || issue.file || 'Finance');
       if (!id || seen.has(id) || out.length >= 6) return;
       seen.add(id);
       const wk = Math.max(1, c.week - (i % 3));

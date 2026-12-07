@@ -45,12 +45,44 @@ export function unsaid(state, text) {
   if (ring.length > 400) ring.splice(0, ring.length - 400);
   return true;
 }
-/** Compose with `make()` up to four times until the whole line is new. */
-function novel(state, make) {
-  let out = '';
-  for (let i = 0; i < 4; i++) { out = make(); if (unsaid(state, out)) break; }
-  return afterSpeaker(out.replace(/\s+/g, ' ').replace(/ ([.,;?!])/g, '$1').trim());
+/** The sentences of a line, for the sentence memory (the address to the Chair and stage directions are not counted). */
+const sentsOf = (t) => String(t || '').replace(/\([^)]*\)/g, ' ').replace(/^(?:A supplementary|Supplementary)?,?\s*Mr\. Speaker[,.]?\s*(?:a supplementary\.)?/i, '').split(/(?<=[.!?])\s+/).map((x) => x.trim().toLowerCase().replace(/^mr\. speaker,\s*/, '')).filter((x) => x.split(/\s+/).length >= 5);
+/** How many of a line's sentences the House has heard lately (a ring of about a thousand sentences, kept in the save). */
+function staleSentences(state, text) {
+  const ring = (((state.live ||= {}).said ||= {})._sents ||= []);
+  let n = 0;
+  for (const s of sentsOf(text)) if (ring.includes(hashStr(s))) n++;
+  return n;
 }
+function rememberSentences(state, text) {
+  const ring = (((state.live ||= {}).said ||= {})._sents ||= []);
+  for (const s of sentsOf(text)) { const h = hashStr(s); if (!ring.includes(h)) ring.push(h); }
+  if (ring.length > 1100) ring.splice(0, ring.length - 1100);
+}
+/** Compose with `make()` up to seven times and keep the version with the fewest sentences already heard. */
+function novel(state, make) {
+  let best = '', bestN = Infinity;
+  for (let i = 0; i < 7; i++) {
+    const out = make();
+    const n = staleSentences(state, out) + (i < 6 && !unsaidPeek(state, out) ? 3 : 0);
+    if (n < bestN) { best = out; bestN = n; }
+    if (n === 0) break;
+  }
+  unsaid(state, best);
+  rememberSentences(state, best);
+  return afterSpeaker(best.replace(/\s+/g, ' ').replace(/ ([.,;?!])/g, '$1').trim());
+}
+const unsaidPeek = (state, text) => !(((state.live ||= {}).said ||= {})._lines || []).includes(hashStr(String(text)));
+/** One of a party's lines on the day's subject, a different one each time while there is a choice. */
+function pickLine(state, rng, t, party) {
+  const L = t?.lines?.[party];
+  if (!L) return null;
+  if (typeof L === 'string') return L;
+  if (!L.length) return null;
+  return fresh(state, rng, `qp.line.${t.id || t.title}.${party}`, L);
+}
+const ECON = /rate|mortgage|inflation|price|budget|finance|econom|tax|deficit|recession|restraint|debt/i;
+const WORK = /job|employ|work|region|industr|plant|econom|recession|auto|fish/i;
 // "Mr. Speaker, The Prime Minister will know…" → "Mr. Speaker, the Prime Minister will know…"
 const LOWER_AFTER = new Set(['The', 'A', 'An', 'My', 'This', 'That', 'There', 'These', 'At', 'In', 'On', 'It', 'Let', 'Through', 'People', 'Nobody', 'Every', 'We', 'Our', 'When', 'If', 'Ministers', 'Rates', 'Unemployment', 'No', 'Asking', 'Small', 'Inflation', 'With', 'After', 'Negotiations', 'Foreign', 'Welcome', 'Both', 'Protect', 'Drop', 'Fund', 'Keep', 'Sell', 'Time', 'Families', 'Some', 'One']);
 const afterSpeaker = (t) => t.replace(/^((?:A supplementary, )?Mr\. Speaker, )([A-Z][a-z]*)\b/, (m0, a, w) => (LOWER_AFTER.has(w) ? `${a}${w.charAt(0).toLowerCase()}${w.slice(1)}` : m0));
@@ -81,7 +113,7 @@ export function sceneFacts(state, world) {
     gov, total, majority, govSeats, minority: govSeats < majority, short: Math.max(0, majority - govSeats),
     poll: nat ? { pollster: /gallup/i.test(poll.pollster || '') ? 'Gallup poll' : /average/i.test(poll.pollster || 'average') ? 'average of the polls' : `${poll.pollster} poll`, gov: Math.round(nat[gov] || 0), lead: order[0]?.[0] || null, leadPct: Math.round(order[0]?.[1] || 0), gap: Math.round((order[0]?.[1] || 0) - (order[1]?.[1] || 0)), by: nat } : null,
     heads, div: div ? { yeas: div.yeas, nays: div.nays, title: low(String(div.title || div.motion || 'the motion')) } : null,
-    weeksIn: Math.max(1, since), month, record: rec, playerName: state.player?.name, playerParty: state.player?.party,
+    weeksIn: Math.max(1, since), month, record: rec, qpBefore: (state.live?.said?.['qp.open'] || []).length > 12, playerName: state.player?.name, playerParty: state.player?.party,
     race: (state.races || []).find((r) => r.status === 'open') || null,
   };
 }
@@ -115,39 +147,95 @@ const Q_OPEN = [
   (c) => `I will put this to ${c.min} as plainly as I can.`,
   (c) => `it is ${c.month}, and I am still asking ${c.min} about ${c.topic}.`,
   (c) => `${c.min} has heard this question before, which is not the same as having answered it.`,
+  (c) => `${c.min} has a department, a budget and a view of the river. I would like to hear a policy on ${c.topic}.`,
+  (c) => `I have a short question for ${c.min}, and I would settle for a short answer.`,
+  (c) => `through you, a question to ${c.min} on ${c.topic}, which the government would prefer the House forgot.`,
+  (c) => `the House is waiting on ${c.min}, and so is ${c.riding}.`,
+  (c) => `I return to ${c.topic}, because ${c.min} has not.`,
+  (c) => `${c.min} may have seen what was said about ${c.topic} this week. My question concerns what was not said.`,
+  (c) => `a question about ${c.topic}, for whichever minister is answering for it today. I believe it is ${c.min}.`,
+  (c) => `I address ${c.min}, in the hope that ${c.month} is the month for answers.`,
+  (c) => `this concerns ${c.topic}, and it is for ${c.min}.`,
+  (c) => `my constituents in ${c.riding} have a question for ${c.min}, and they have lent it to me.`,
+  (c) => `${c.min} will have been briefed on ${c.topic} this morning. The House would like the same courtesy.`,
+  (c) => `I wish to put a matter to ${c.min} that will not wait for the estimates.`,
 ];
-// evidence: each returns a sentence or null when the week does not offer the fact
+// evidence: each kind is one or more ways of putting a fact the week really offers (null when it does not)
 const Q_EVIDENCE = {
   line: (c) => c.line || null,
   stock: (c, rng) => (c.stock?.length ? c.stock[rng.int(0, c.stock.length - 1)].replace(/\s*(What|When|Will|Does|Has|Can)\b[^.?]*\?\s*$/, '') || null : null),
-  rates: (c) => (/rate|mortgage|inflation|price|budget|finance|econom|tax/i.test(`${c.topic} ${c.file}`) ? `The bank rate stands at ${c.F.bank} per cent and prices are rising at ${c.F.pi}.` : null),
-  jobs: (c) => (/job|employ|work|region|industr|plant|econom/i.test(`${c.topic} ${c.file}`) ? `There are ${c.F.u} per cent of Canadians without work this ${c.F.month}.` : null),
-  prime: (c) => (c.F.prime != null && /rate|mortgage|business|budget|finance|econom/i.test(`${c.topic} ${c.file}`) ? `A small business borrows at prime, and prime is ${c.F.prime} per cent.` : null),
-  oil: (c) => (c.F.oil != null && /oil|energy|gas|petro|alberta|west/i.test(`${c.topic} ${c.file}`) ? `Canadian oil sells at $${c.F.oil} a barrel at home and the world pays $${c.F.oilWorld}; somebody will be asked for the difference.` : null),
-  dollar: (c) => (c.F.dollar != null && /rate|dollar|trade|finance|econom/i.test(`${c.topic} ${c.file}`) ? `The dollar is at ${c.F.dollar} cents American.` : null),
+  rates: [
+    (c) => (ECON.test(`${c.topic} ${c.file}`) ? `The bank rate stands at ${c.F.bank} per cent and prices are rising at ${c.F.pi}.` : null),
+    (c) => (ECON.test(`${c.topic} ${c.file}`) ? `Prices are up ${c.F.pi} per cent in a year, and the Bank of Canada is lending at ${c.F.bank}.` : null),
+    (c) => (ECON.test(`${c.topic} ${c.file}`) ? `At a bank rate of ${c.F.bank} per cent, a family renewing a mortgage this ${c.F.month} finds out what the government's policy costs.` : null),
+  ],
+  jobs: [
+    (c) => (WORK.test(`${c.topic} ${c.file}`) ? `${c.F.u} per cent of the labour force is without work this ${c.F.month}.` : null),
+    (c) => (WORK.test(`${c.topic} ${c.file}`) ? `The unemployment rate is ${c.F.u} per cent, and every tenth of a point has an address.` : null),
+    (c) => (WORK.test(`${c.topic} ${c.file}`) ? `Statistics Canada puts unemployment at ${c.F.u} per cent. In ${c.riding} they put it more plainly.` : null),
+  ],
+  prime: [
+    (c) => (c.F.prime != null && /rate|mortgage|business|budget|finance|econom|farm|debt/i.test(`${c.topic} ${c.file}`) ? `A small business borrows at prime, and prime is ${c.F.prime} per cent.` : null),
+    (c) => (c.F.prime != null && /rate|mortgage|business|budget|finance|econom|farm|debt/i.test(`${c.topic} ${c.file}`) ? `The banks' best customers pay ${c.F.prime} per cent. Nobody in ${c.riding} is a best customer.` : null),
+  ],
+  oil: [
+    (c) => (c.F.oil != null && /oil|energy|gas|petro|alberta|west/i.test(`${c.topic} ${c.file}`) ? `Canadian oil sells at $${c.F.oil} a barrel at home and the world pays $${c.F.oilWorld}; somebody will be asked for the difference.` : null),
+    (c) => (c.F.oil != null && /oil|energy|gas|petro|alberta|west/i.test(`${c.topic} ${c.file}`) ? `The world price of oil is $${c.F.oilWorld} a barrel and ours is $${c.F.oil}. The House would like to know how long that lasts, and who decides.` : null),
+  ],
+  dollar: [
+    (c) => (c.F.dollar != null && /rate|dollar|trade|finance|econom|auto|deficit/i.test(`${c.topic} ${c.file}`) ? `The dollar is at ${c.F.dollar} cents American.` : null),
+    (c) => (c.F.dollar != null && /rate|dollar|trade|finance|econom|auto|deficit/i.test(`${c.topic} ${c.file}`) ? `A Canadian dollar buys ${c.F.dollar} American cents this week, which is the market's opinion of the government's.` : null),
+  ],
   headline: (c, rng) => {
     const keys = `${c.topic} ${c.file}`.toLowerCase().split(/\W+/).filter((w) => w.length >= 5);
     const on = c.F.heads.filter((h) => keys.some((k) => h.headline.toLowerCase().includes(k.slice(0, 6))));
-    if (on.length) { const h = on[rng.int(0, on.length - 1)]; return `${cap(h.outlet)} put it in a headline: "${h.headline}".`; }
+    if (on.length) { const h = on[rng.int(0, on.length - 1)]; return rng.chance(0.5) ? `${cap(h.outlet)} put it in a headline: "${h.headline}".` : `I have ${h.outlet} here, and the headline is "${h.headline}".`; }
     if (!c.lead || !c.F.heads.length) return null;
     const h = c.F.heads[rng.int(0, c.F.heads.length - 1)];
-    return `The front page of ${h.outlet} this week reads "${h.headline}". That is the country this government is supposed to be running.`;
+    return rng.chance(0.5) ? `The front page of ${h.outlet} this week reads "${h.headline}". That is the country this government is supposed to be running.` : `"${h.headline}": that was ${h.outlet} this week, and nobody on the treasury benches has denied it.`;
   },
-  poll: (c) => (c.F.poll && c.F.poll.lead !== c.F.gov && c.party !== c.F.gov ? `The ${c.F.poll.pollster} has this government at ${c.F.poll.gov} per cent, and the country is trying to tell it something.` : null),
-  seats: (c) => (c.F.minority && c.lead ? `This government has ${seatsWord(c.F.govSeats)} in a House where ${c.F.majority} is a majority, and it governs as though it had never counted.` : null),
-  division: (c) => (c.F.div ? `This House divided ${c.F.div.yeas} to ${c.F.div.nays} on ${c.F.div.title} only days ago.` : null),
-  home: (c, rng) => `At ${homeOf(c.R, rng)} in ${c.riding} they do not read the minister's statements; they read their bills.`,
-  home2: (c, rng) => `I was at ${homeOf(c.R, rng)} in ${c.riding} on Saturday. Nobody there asked me about procedure.`,
-  weeks: (c) => `The government has been in office ${c.F.weeksIn} weeks, long enough to have a policy on ${c.topic} and to have told somebody what it is.`,
+  poll: [
+    (c) => (c.F.poll && c.F.poll.lead !== c.F.gov && c.party !== c.F.gov ? `The ${c.F.poll.pollster} has this government at ${c.F.poll.gov} per cent, and the country is trying to tell it something.` : null),
+    (c) => (c.F.poll && c.F.poll.lead !== c.F.gov && c.party !== c.F.gov ? `At ${c.F.poll.gov} per cent in the ${c.F.poll.pollster}, the government might ask itself who still believes it on ${c.topic}.` : null),
+  ],
+  seats: [
+    (c) => (c.F.minority && c.lead ? `This government has ${seatsWord(c.F.govSeats)} in a House where ${c.F.majority} is a majority, and it governs as though it had never counted.` : null),
+    (c) => (c.F.minority && c.lead ? `The government is ${c.F.short} short of a majority. It might try listening to the ${c.F.total - c.F.govSeats} members it needs.` : null),
+  ],
+  division: [
+    (c) => (c.F.div ? `This House divided ${c.F.div.yeas} to ${c.F.div.nays} on ${c.F.div.title} only days ago.` : null),
+    (c) => (c.F.div ? `The count on ${c.F.div.title} was ${c.F.div.yeas} to ${c.F.div.nays}. The government can do that arithmetic as well as I can.` : null),
+  ],
+  home: [
+    (c, rng) => `At ${homeOf(c.R, rng)} in ${c.riding} they do not read the minister's statements; they read their bills.`,
+    (c, rng) => `The people who work at ${homeOf(c.R, rng)} in ${c.riding} have heard the speeches. They are waiting for the rest.`,
+    (c, rng) => `I had a letter this week from a woman who works at ${homeOf(c.R, rng)} in ${c.riding}. She asked me one question about ${c.topic}, and I am about to ask it for her.`,
+    (c, rng) => `In ${c.riding}, at ${homeOf(c.R, rng)}, ${c.topic} is not a file. It is the week's conversation.`,
+  ],
+  home2: [
+    (c, rng) => `I was at ${homeOf(c.R, rng)} in ${c.riding} on Saturday. Nobody there asked me about procedure.`,
+    (c, rng) => `I spent Friday at ${homeOf(c.R, rng)} in ${c.riding}. They asked about ${c.topic} before I had my coat off.`,
+    (c, rng) => `A man at ${homeOf(c.R, rng)} in ${c.riding} stopped me last week to ask who in Ottawa is in charge of ${c.topic}. I told him I would find out.`,
+    (c, rng) => `There was a meeting in ${c.riding} last week, a few steps from ${homeOf(c.R, rng)}. Two hundred chairs, and not one empty.`,
+  ],
+  weeks: [
+    (c) => `The government has been in office ${c.F.weeksIn} weeks, long enough to have a policy on ${c.topic} and to have told somebody what it is.`,
+    (c) => `It is ${c.F.weeksIn} weeks since this ministry was sworn in. On ${c.topic} the country has had ${c.F.weeksIn} weeks of intentions.`,
+    (c) => `${cap(c.minShort)} has held the portfolio through ${c.F.month} and several months before it. The honeymoon on ${c.topic} is over.`,
+    (c) => `We are told to be patient on ${c.topic}. Patience was reasonable in the first month. This is week ${c.F.weeksIn}.`,
+  ],
   record: (c) => {
-    // the player's own record in the House: a colleague builds on it, an opponent throws it back
+    // the player's own record in the House: a colleague builds on it, an opponent throws it back (same file only)
     const e = c.F.record.filter((x) => x.kind === 'qp' && /^(asked|answered|directed|set)/.test(x.what)).slice(-1)[0];
-    if (!e || !c.F.playerName) return null;
+    if (!e || !c.F.playerName || c.self) return null;
     const mine = c.party === c.F.playerParty;
-    if (/^(asked|directed)/.test(e.what)) return mine ? `My colleague ${c.F.playerName} raised ${e.topic || 'this'} in this House and ${e.won === true ? 'the government had no answer' : 'was told to wait'}. The waiting is over.` : null;
-    return mine ? null : `${c.F.playerName} told this House all about ${e.topic || 'it'} ${e.won === false ? 'and convinced nobody' : 'not long ago'}. The country is still waiting for the rest.`;
+    if (!e.topic || !sameFile(e.topic, c.topic)) { if (!e.topic || !mine || !/^(asked|directed)/.test(e.what)) return null; return `My colleague ${c.F.playerName} asked about ${e.topic} in this House and ${e.won === true ? 'is still waiting for a real answer' : 'was told to wait'}. On ${c.topic} we are hearing the same thing.`; }
+    if (/^(asked|directed)/.test(e.what)) return mine ? `My colleague ${c.F.playerName} raised ${e.topic} in this House and ${e.won === true ? 'the government had no answer' : 'was told to wait'}. ${e.won === true ? 'It still has none.' : 'The waiting is over.'}` : null;
+    return mine ? null : `${c.F.playerName} told this House all about ${e.topic} ${e.won === false ? 'and convinced nobody' : 'not long ago'}. The country is still waiting for the rest.`;
   },
 };
+// two subjects are the same file when they share a word that matters
+const sameFile = (a, b) => { const w = (t) => String(t || '').toLowerCase().split(/[^a-z]+/).filter((x) => x.length >= 5 && !['price', 'government', 'national', 'federal', 'canada'].includes(x)); const B = new Set(w(b)); return w(a).some((x) => B.has(x) || [...B].some((y) => y.slice(0, 5) === x.slice(0, 5))); };
 const Q_ASK = [
   () => 'Will the minister tell the House what the government intends to do, and when?',
   () => 'When will the House get a straight answer?',
@@ -169,10 +257,24 @@ const Q_ASK = [
   (c) => `Why should anyone believe ${c.minShort} on ${c.topic} this time?`,
   () => 'What changed between the election and the swearing-in?',
   (c) => `Will ${c.minShort} bring legislation before this House, and in which month?`,
+  (c) => `Will ${c.minShort} undertake to report to the House on ${c.topic} before the end of ${c.month}?`,
+  (c) => `Which is it to be on ${c.topic}: action, or another statement?`,
+  (c) => `Will ${c.minShort} tell the House what has actually been decided, and by whom?`,
+  (c) => `What is the government's position on ${c.topic} this week, and is it the same as last week's?`,
+  (c) => `Can ${c.minShort} tell the people of ${c.riding} what they should plan for?`,
+  (c) => `Will ${c.minShort} put the government's intentions on ${c.topic} in writing and table them?`,
+  (c) => `Has cabinet discussed ${c.topic}, and if it has, what did it decide?`,
+  () => 'Is there a timetable, and may the House see it?',
+  (c) => `What will ${c.minShort} have to show for it by the time the House rises?`,
+  (c) => `Will ${c.minShort} accept responsibility for ${c.topic}, or name the minister who does?`,
+  (c) => `How many more ${c.month}s does the government need?`,
+  (c) => `Would ${c.minShort} care to say that in ${c.riding}, at a public meeting, with the doors open?`,
+  () => 'Will the minister stop explaining the problem and start on it?',
+  (c) => `Does ${c.minShort} have the support of cabinet on ${c.topic}, and will cabinet say so?`,
 ];
 const Q_SUPP = [
   (c) => `A supplementary, Mr. Speaker. ${cap(c.minShort)} has given the House a speech and not an answer. Yes or no: will there be a plain answer on ${c.topic} before the House rises?`,
-  (c) => `A supplementary, Mr. Speaker. ${cap(c.minShort)} says "${c.prev}". The House heard that last week, in the same words. What has changed since?`,
+  (c) => `A supplementary, Mr. Speaker. ${cap(c.minShort)} says "${c.prev}". The House has heard those words before. What has changed since?`,
   (c) => `Mr. Speaker, a supplementary. I asked about ${c.topic} and was told about everything else. I will make it shorter: when?`,
   (c) => `A supplementary. If ${c.minShort} will not answer for ${c.topic}, will ${c.minShort} tell the House who in the government will?`,
   (c) => `Mr. Speaker, that was not an answer and ${c.minShort} knows it. One number, one date: will ${c.minShort} give the House either?`,
@@ -181,6 +283,12 @@ const Q_SUPP = [
   (c) => `A supplementary. ${cap(c.minShort)} is fond of the long view. The people affected by ${c.topic} have a short one. What happens before the end of the month?`,
   (c) => `Mr. Speaker, the same question, since it was not answered: on ${c.topic}, what will the government do, and when will it do it?`,
   (c) => `A supplementary, Mr. Speaker. Is ${c.minShort} telling the House there is no plan, or that there is a plan the House may not see?`,
+  (c) => `A supplementary, Mr. Speaker. I asked what the government will do about ${c.topic}. I heard what it feels. Will ${c.minShort} try again?`,
+  (c) => `Mr. Speaker, a supplementary. ${cap(c.minShort)} mentions everything but a date. Is there one?`,
+  (c) => `A supplementary. Would ${c.minShort} be prepared to say "${c.prev}" to a public meeting in ${c.riding}?`,
+  (c) => `Supplementary, Mr. Speaker. If that is the answer on ${c.topic}, who in ${c.riding} is supposed to be reassured by it?`,
+  (c) => `Mr. Speaker, a supplementary. The House has the minister's sympathy. Does it have the minister's attention?`,
+  (c) => `A supplementary, Mr. Speaker. Let me narrow it: on ${c.topic}, will anything change before the end of ${c.F.month}? Yes or no.`,
 ];
 const Q_FRIENDLY = [
   (c) => `Mr. Speaker, my constituents in ${c.riding} have followed the debate on ${c.topic} closely. Could ${c.min} tell the House what the government has done, since the members opposite seem unwilling to hear it?`,
@@ -191,12 +299,16 @@ const Q_FRIENDLY = [
   (c) => `Mr. Speaker, there has been much heat on ${c.topic} and not much light. Would ${c.min} give the House the facts?`,
   (c) => `Mr. Speaker, would ${c.min} confirm for the people of ${c.riding} that the government's course on ${c.topic} is unchanged, whatever the members opposite say?`,
   (c) => `Mr. Speaker, my question is a helpful one, which will be a novelty this afternoon. What progress can ${c.min} report on ${c.topic}?`,
+  (c) => `Mr. Speaker, the people of ${c.riding} hear a good deal of alarm about ${c.topic}. Could ${c.min} tell them where matters actually stand?`,
+  (c) => `Mr. Speaker, would ${c.min} take this opportunity to correct what has been said about ${c.topic} this week?`,
+  (c) => `Mr. Speaker, could ${c.min} tell the House what the government's measures on ${c.topic} will mean for a constituency like ${c.riding}?`,
+  (c) => `Mr. Speaker, my question is for ${c.min}. What can I tell those in ${c.riding} who ask what Ottawa has done on ${c.topic}?`,
 ];
 const A_OPEN = [
   () => 'the honourable member knows better than that.',
   () => 'I thank the honourable member for the question, if not for the tone.',
   () => 'the honourable member has the facts in the wrong order.',
-  () => 'that is the same question as last week, and it has the same answer.',
+  (c) => (c.F.qpBefore ? 'that is the same question as last week, and it has the same answer.' : 'that question has an answer, and the honourable member is about to hear it.'),
   () => 'I will answer the question the honourable member should have asked.',
   (c) => `the honourable member's party had years to act on ${c.topic} and left the bill for others.`,
   () => 'the honourable member asks for a date. I will give the House a direction.',
@@ -209,18 +321,59 @@ const A_OPEN = [
   () => 'I have heard that question asked with more conviction.',
   (c) => `the honourable member speaks for ${c.askerRiding}, and I respect that. I speak for a government that must think of every constituency.`,
   () => 'the question assumes a great deal. Let me deal with what is true in it.',
+  (c) => `I am grateful to the honourable member for ${c.askerRiding}, who has given me the opening I wanted.`,
+  () => 'the honourable member has asked three questions and I will answer the one that matters.',
+  (c) => `on ${c.topic} the honourable member is entitled to an answer, and here it is.`,
+  () => 'I listened carefully, and somewhere in there was a question.',
+  () => 'the honourable member is indignant, which I respect, and misinformed, which I can help with.',
+  (c) => `I welcome any interest in ${c.topic} from that side of the House, however recent.`,
+  () => 'the House will forgive me if I answer more calmly than I was asked.',
+  () => 'I have the facts here, and they differ from the honourable member\'s.',
+  (c) => `the honourable member for ${c.askerRiding} raises a serious matter in an unserious way.`,
+  () => 'there is a reasonable question underneath that, and I will address it.',
+  () => 'I will resist the temptation to reply in kind.',
+  (c) => `nobody should doubt that the government takes ${c.topic} seriously, least of all the honourable member.`,
 ];
 const A_BODY = {
   line: (c) => c.govLine || null,
   stock: (c, rng) => (c.stockA?.length ? c.stockA[rng.int(0, c.stockA.length - 1)] : null),
-  rates: (c) => (/rate|mortgage|inflation|price|budget|finance|econom|tax/i.test(`${c.topic} ${c.file}`) ? `Rates of ${c.F.bank} per cent were not made in a single season, and they will not be unmade by a slogan. The government's course is restraint, and it will hold to it.` : null),
-  jobs: (c) => (/job|employ|work|region|industr|plant|econom/i.test(`${c.topic} ${c.file}`) ? `Unemployment stands at ${c.F.u} per cent. I do not say that is good enough. I say the way down is an economy that employers trust, and that is what this government is building.` : null),
-  world: (c) => (/rate|inflation|price of|dollar/i.test(c.topic) ? 'Every government in the western world faces the same pressure. This one will not pretend that borrowed money makes it go away.' : null),
-  process: (c) => `The government has set out its course on ${c.topic} in this House, and it will bring its measures forward in the proper way, at the proper time, where every member can vote on them.`,
-  work: (c) => `Ministers have been at work on ${c.topic} since the day they were sworn in. The honourable member will see the results in legislation, not in headlines.`,
-  listen: (c) => `I have met the people affected by ${c.topic}, in their communities and not only in this city, and the policy will show that somebody listened.`,
-  minority: (c) => (c.F.minority ? `In a House where no party has ${seatsWord(c.F.majority)}, the government will govern by putting its program forward and letting every member answer for a vote.` : null),
-  poll: (c) => (c.F.poll && c.F.poll.lead === c.F.gov ? `The honourable member may have noticed that the country, when it is asked, prefers this government to the alternative.` : null),
+  rates: [
+    (c) => (ECON.test(`${c.topic} ${c.file}`) ? `Rates of ${c.F.bank} per cent were not made in a single season and will not be unmade by a slogan; restraint is the course, and the government will keep to it through ${c.F.month} and after.` : null),
+    (c) => (ECON.test(`${c.topic} ${c.file}`) ? `With inflation at ${c.F.pi} per cent, the worst thing a government could do is promise relief it would have to borrow, and this government declines to.` : null),
+    (c) => (ECON.test(`${c.topic} ${c.file}`) ? `The bank rate is ${c.F.bank} per cent because the alternative is a dollar nobody will hold; what the government can do about ${c.topic} is stop adding to the pressure, and it has.` : null),
+  ],
+  jobs: [
+    (c) => (WORK.test(`${c.topic} ${c.file}`) ? `Unemployment stands at ${c.F.u} per cent. I do not say that is good enough. I say the way down is an economy that employers trust, and that is what this government is building.` : null),
+    (c) => (WORK.test(`${c.topic} ${c.file}`) ? `At ${c.F.u} per cent, too many Canadians are looking for work, which is why what the government has done on ${c.topic} is aimed where the rate is highest.` : null),
+    (c) => (WORK.test(`${c.topic} ${c.file}`) ? `The honourable member quotes ${c.F.u} per cent as though I had not read it. I read it every month, and I read the names of the towns behind it.` : null),
+  ],
+  world: [
+    (c) => (/rate|inflation|price of|dollar|recession|deficit/i.test(c.topic) ? `Every government in the western world faces the same pressure on ${c.topic}, and none of them has made it go away with borrowed money.` : null),
+    (c) => (/rate|inflation|price of|dollar|recession|deficit/i.test(c.topic) ? 'The honourable member speaks as though Canada were an island. Our neighbours have the same rates, the same prices and fewer resources to meet them with.' : null),
+  ],
+  process: [
+    (c) => `The government has set out its course on ${c.topic} in this House, and it will bring its measures forward in the proper way, at the proper time, where every member can vote on them.`,
+    (c) => `The measures on ${c.topic} are being drafted. They will come before this House, and the honourable member will have every opportunity to improve them.`,
+    (c) => `On ${c.topic} there is a right order to do things in: consult, decide, legislate. The government is at the second step and will not be hurried past it.`,
+  ],
+  work: [
+    (c) => `Ministers have been at work on ${c.topic} since the day they were sworn in. The honourable member will see the results in legislation, not in headlines.`,
+    (c) => `I spent this morning on ${c.topic} with the officials responsible, as I have most mornings this ${c.F.month}. The work is further along than the honourable member supposes.`,
+    (c) => `The department has put more into ${c.topic} in ${c.F.weeksIn} weeks than was done in the years before them.`,
+  ],
+  listen: [
+    (c) => `I have met the people affected by ${c.topic}, in their communities and not only in this city, and the policy will show that somebody listened.`,
+    (c) => `I have been to ${c.askerRiding}. I did not need a question in this House to learn what ${c.topic} means there.`,
+    (c) => `The government has heard from the provinces, the industry and the people who live with ${c.topic}. It intends to act on what it heard rather than on what is shouted.`,
+  ],
+  minority: [
+    (c) => (c.F.minority ? `In a House where no party has ${seatsWord(c.F.majority)}, the government will govern by putting its program forward and letting every member answer for a vote.` : null),
+    (c) => (c.F.minority ? `The honourable member's party has votes in this House and may use them. The government will put ${c.topic} to the test when it is ready.` : null),
+  ],
+  poll: [
+    (c) => (c.F.poll && c.F.poll.lead === c.F.gov ? `The honourable member may have noticed that the country, when it is asked, prefers this government to the alternative.` : null),
+    (c) => (c.F.poll && c.F.poll.lead === c.F.gov ? `The ${c.F.poll.pollster} suggests the public has weighed the honourable member's argument already.` : null),
+  ],
 };
 const A_CLOSE = [
   () => 'The honourable member will have an answer in due course.',
@@ -239,6 +392,18 @@ const A_CLOSE = [
   () => 'I will write to the honourable member with the particulars.',
   () => 'I say that with respect, and without apology.',
   () => 'I would ask the honourable member to judge us on what we do.',
+  (c) => `The honourable member may tell ${c.askerRiding} that the government is acting.`,
+  () => 'I am content to be judged on it at the proper time.',
+  (c) => `There will be more to say on ${c.topic}, and it will be said here first.`,
+  () => 'The honourable member can have the details in writing by the end of the week.',
+  () => 'That is not a slogan. It is a decision.',
+  () => 'I do not expect the benches opposite to applaud. I do expect them to remember.',
+  (c) => `If the honourable member has a better course on ${c.topic}, this would be a good afternoon to describe it.`,
+  () => 'I have nothing to add, and nothing to withdraw.',
+  () => 'The House has my word on it.',
+  (c) => `I will see that the honourable member's constituents in ${c.askerRiding} are told the same.`,
+  () => 'We will proceed, with the House\'s support or without the honourable member\'s.',
+  () => 'The record will show who was serious about it.',
 ];
 const A_SUPP = [
   () => 'the honourable member asks for yes or no on a question that deserves better than either.',
@@ -249,6 +414,12 @@ const A_SUPP = [
   () => 'when there is a date, the House will have it. There is not one today, and I will not invent one to please the gallery.',
   () => 'the honourable member heard me the first time.',
   () => 'no, and the honourable member knows why.',
+  () => 'the honourable member did not like the first answer, and will not like the second, because it is the same.',
+  (c) => `on ${c.topic} I have said what the government will do. I cannot make the honourable member listen.`,
+  () => 'a date invented to satisfy a supplementary is worth what the honourable member would pay for it.',
+  () => 'I gave the House the facts. The honourable member wanted a headline. We are both disappointed.',
+  () => 'the answer is not improved by being demanded twice.',
+  (c) => `I will give the honourable member for ${c.askerRiding} this much: the question was shorter the second time.`,
 ];
 const A_FRIENDLY = [
   (c) => `I thank the honourable member for the question, and for the work done in ${c.askerRiding}.`,
@@ -256,6 +427,11 @@ const A_FRIENDLY = [
   () => 'I am glad to have a question on the substance.',
   (c) => `the honourable member for ${c.askerRiding} asks what the members opposite never do: what has actually been done.`,
   () => 'I welcome the question.',
+  (c) => `I thank the honourable member for ${c.askerRiding}, who has raised this with me privately more than once.`,
+  () => 'I am obliged to the honourable member for a question about results.',
+  (c) => `the honourable member asks on behalf of ${c.askerRiding}, and I am glad to answer to it.`,
+  () => 'that is a question I had hoped someone would ask.',
+  () => 'I thank the honourable member, who knows the file as well as the department does.',
 ];
 
 const Q_SPECIFIC = ['line', 'stock', 'rates', 'jobs', 'prime', 'oil', 'dollar'], Q_COLOUR = ['headline', 'poll', 'seats', 'division', 'home', 'home2', 'weeks', 'record'];
@@ -268,7 +444,8 @@ function evidence(state, rng, pool, c, key, n = 1, only = null) {
   for (let guard = 0; guard < 10 && out.length < n && tried.size < kinds.length; guard++) {
     const k = fresh(state, rng, key, kinds.filter((x) => !tried.has(x)));
     tried.add(k);
-    const s = pool[k](c, rng);
+    const e = pool[k];
+    const s = Array.isArray(e) ? fresh(state, rng, `${key}.${k}`, e)(c, rng) : e(c, rng);
     if (s && !out.includes(s)) out.push(s);
   }
   return out;
@@ -303,15 +480,15 @@ const mrSpeaker = (t) => `Mr. Speaker, ${/^(I|Mr|Canada|Canadian|Quebec|[A-Z][a-
 export function composeExchange(state, rng, x, F) {
   const t = x.topic;
   const minShort = /Prime Minister/.test(x.min) ? 'the Prime Minister' : 'the minister';
-  const c = { F, party: x.party, lead: x.lead, topic: t.title, file: t.file, min: x.min, minShort, riding: x.askerRiding || 'my constituency', askerRiding: x.askerRiding || 'the honourable member\'s constituency', R: x.R || null, weeksIn: F.weeksIn, month: F.month, line: ['PC', 'LIB', 'NDP'].includes(x.party) ? t.lines?.[x.party] || null : null, stock: t.q || null, govLine: t.lines?.[F.gov] || null, stockA: t.a || null, seatless: !!x.seatless, prev: quotable(x.prevAnswer) };
+  const c = { F, party: x.party, lead: x.lead, topic: t.title, file: t.file, min: x.min, minShort, riding: x.askerRiding || 'my constituency', askerRiding: x.askerRiding || 'the honourable member\'s constituency', R: x.R || null, weeksIn: F.weeksIn, month: F.month, line: pickLine(state, rng, t, x.party), stock: t.q || null, govLine: pickLine(state, rng, t, F.gov), stockA: t.a || null, seatless: !!x.seatless, prev: quotable(x.prevAnswer) };
   let q;
   if (x.friendly) q = novel(state, () => fresh(state, rng, 'qp.friendly', Q_FRIENDLY)(c));
   else if (x.supp) q = novel(state, () => { for (let i = 0; i < 6; i++) { const t0 = fresh(state, rng, 'qp.supp', Q_SUPP)(c); if (c.prev || !/"null"|"undefined"|""/.test(t0)) return t0.replace(/"(null|undefined)"/g, 'what we have just heard'); } return Q_SUPP[0](c); });
-  else q = novel(state, () => `Mr. Speaker, ${fresh(state, rng, 'qp.open', Q_OPEN)(c)} ${questionEvidence(state, rng, c, x.lead ? 2 : 1)} ${fresh(state, rng, 'qp.ask', Q_ASK)(c)}`);
+  else { const withOpen = rng.chance(0.7); q = novel(state, () => (withOpen ? `Mr. Speaker, ${fresh(state, rng, 'qp.open', Q_OPEN)(c)} ${questionEvidence(state, rng, c, x.lead ? 2 : 1)} ${fresh(state, rng, 'qp.ask', Q_ASK)(c)}` : `${mrSpeaker(questionEvidence(state, rng, c, 2))} ${fresh(state, rng, 'qp.ask', Q_ASK)(c)}`)); }
   let a;
   if (x.friendly) a = novel(state, () => `${mrSpeaker(fresh(state, rng, 'qp.afriendly', A_FRIENDLY)(c))} ${answerBody(state, rng, c)}`);
   else if (x.supp) a = novel(state, () => `${mrSpeaker(fresh(state, rng, 'qp.asupp', A_SUPP)(c))} ${fresh(state, rng, 'qp.aclose', A_CLOSE)(c)}`);
-  else a = novel(state, () => `${mrSpeaker(fresh(state, rng, 'qp.aopen', A_OPEN)(c))} ${answerBody(state, rng, c)} ${fresh(state, rng, 'qp.aclose', A_CLOSE)(c)}`);
+  else { const withOpen = rng.chance(0.62), withClose = rng.chance(withOpen ? 0.45 : 0.7); a = novel(state, () => `${withOpen ? `${mrSpeaker(fresh(state, rng, 'qp.aopen', A_OPEN)(c))} ${answerBody(state, rng, c)}` : mrSpeaker(answerBody(state, rng, c))}${withClose ? ` ${fresh(state, rng, 'qp.aclose', A_CLOSE)(c)}` : ''}`); }
   return { q, a };
 }
 
@@ -324,10 +501,10 @@ const P_SHARP = [
   (c, ev) => `Mr. Speaker, ${ev} I did not write those facts; the government did. ${c.ask}`,
 ];
 const P_RIDING = [
-  (c) => `Mr. Speaker, in ${c.riding} people do not follow the minister's statements; they follow their bills. What does ${c.minShort} say to a family in ${c.riding} about ${c.topic}, in words they can take to the bank?`,
+  (c) => `Mr. Speaker, in ${c.riding} people do not follow the minister's statements; they follow their bills. What does ${c.minShort} say to a family in ${c.riding} about ${c.topic}, plainly, and for the record?`,
   (c) => `Mr. Speaker, I was at ${c.home} in ${c.riding} on Saturday, and ${c.topic} was all anyone wanted to talk about. What may I tell them, on the authority of ${c.minShort}?`,
   (c) => `Mr. Speaker, ${c.riding} is a long way from the minister's office. Will ${c.minShort} come to ${c.riding}, stand at ${c.home}, and explain the government's course on ${c.topic} to the people who live with it?`,
-  (c) => `Mr. Speaker, a question from ${c.riding}, where ${c.topic} is not a debate but a monthly bill. What will be different for them by the end of ${c.month}?`,
+  (c) => `Mr. Speaker, a question from ${c.riding}, where ${c.topic} is ${ECON.test(c.topic) ? 'not a debate but a monthly bill' : 'not an argument but something people live with'}. What will be different for them by the end of ${c.month}?`,
   (c) => `Mr. Speaker, the people at ${c.home} in ${c.riding} asked me a question I could not answer, so I will ask ${c.min}: on ${c.topic}, what is the government going to do for a town like theirs?`,
   (c) => `Mr. Speaker, there are families in ${c.riding} who have done everything asked of them and are falling behind all the same. On ${c.topic}, what does ${c.minShort} have for them besides patience?`,
 ];
@@ -362,14 +539,46 @@ const P_DEFLECT = [
   (c) => `Mr. Speaker, I have nothing to add today to what the government has already said on ${c.topic}.`,
   () => 'Mr. Speaker, the honourable member will understand that I do not conduct the business of the government from this spot in forty-five seconds.',
 ];
+// (more of the player's own choices)
+P_SHARP.push(
+  (c, ev) => `Mr. Speaker, ${ev} I ask ${c.min}, without preamble: ${low(c.ask)}`,
+  (c, ev) => `Mr. Speaker, I have a question about ${c.topic} that ${c.min} will have seen coming. ${ev} ${c.ask}`,
+  (c, ev) => `Mr. Speaker, ${c.min} tells the country to be patient. ${ev} ${c.ask}`,
+);
+P_RIDING.push(
+  (c) => `Mr. Speaker, I have a letter from a family in ${c.riding} about ${c.topic}. I would like to send them the minister's answer. What should it say?`,
+  (c) => `Mr. Speaker, when ${c.minShort} decides the government's course on ${c.topic}, who speaks for a place like ${c.riding}? I ask because nobody there has been asked.`,
+  (c) => `Mr. Speaker, the people at ${c.home} in ${c.riding} do not want a statement. On ${c.topic}, what will they see with their own eyes by the end of ${c.month}?`,
+);
+P_LINE_OPP.push(
+  (c) => `Mr. Speaker, ${c.line || `on ${c.topic} this government has had its chance.`} That is our position. Does ${c.minShort} have one?`,
+  (c) => `Mr. Speaker, the country knows where my party stands on ${c.topic}. After ${c.weeksIn} weeks, will ${c.minShort} tell it where the government stands?`,
+);
+P_LINE_GOV.push(
+  (c) => `Mr. Speaker, there has been a good deal said in ${c.riding} about ${c.topic}, not all of it accurate. Would ${c.min} tell the House what the government has done?`,
+  (c) => `Mr. Speaker, would ${c.min} tell the House what the measures on ${c.topic} will mean for families in ${c.riding}?`,
+);
+P_STRAIGHT.push(
+  (c) => `Mr. Speaker, the honourable member asked a fair question. ${c.fig || `On ${c.topic} the decision has been taken and the work has begun.`} I will report to the House on it before the month is out.`,
+  (c) => `Mr. Speaker, yes. ${c.govLine ? c.govLine.split(/(?<=[.!?])\s+/)[0] : `The government will act on ${c.topic}.`} The honourable member may hold me to that.`,
+);
+P_ATTACK.push(
+  (c) => `Mr. Speaker, the honourable member has found ${c.topic} at last. The government found it some time ago and has been at work on it ever since.`,
+  (c) => `Mr. Speaker, I will answer for ${c.weeksIn} weeks on ${c.topic} when the honourable member's party answers for the years before them.`,
+);
+P_DEFLECT.push(
+  (c) => `Mr. Speaker, the government's intentions on ${c.topic} will be announced in the usual way, and the honourable member will be among the first to complain about them.`,
+  () => 'Mr. Speaker, I take the honourable member\'s representation, as I take all of them, under advisement.',
+);
 /** The words for the player's own turn: {sharp, riding, line} for a question, {straight, attack, deflect} for an answer. */
 export function composeChoices(state, rng, x, F, { answer = false, own = false } = {}) {
   const t = x.topic;
   const minShort = /Prime Minister/.test(x.min) ? 'the Prime Minister' : 'the minister';
-  const c = { F, party: x.party, lead: x.lead, topic: t.title, file: t.file, min: x.min, minShort, riding: x.askerRiding || 'my constituency', R: x.R || null, weeksIn: F.weeksIn, month: F.month, line: t.lines?.[x.party] || null, stock: t.q || null, govLine: t.lines?.[F.gov] || null };
+  const c = { F, party: x.party, lead: x.lead, topic: t.title, file: t.file, min: x.min, minShort, riding: x.askerRiding || 'my constituency', R: x.R || null, weeksIn: F.weeksIn, month: F.month, line: pickLine(state, rng, t, x.party), stock: t.q || null, govLine: pickLine(state, rng, t, F.gov) };
   c.home = homeOf(c.R, rng);
+  c.self = true;
   if (answer) {
-    c.fig = [A_BODY.rates(c), A_BODY.jobs(c)].filter(Boolean)[0] || null;
+    c.fig = [fresh(state, rng, 'p.fig.rates', A_BODY.rates)(c), fresh(state, rng, 'p.fig.jobs', A_BODY.jobs)(c)].filter(Boolean)[0] || null;
     return { straight: novel(state, () => fresh(state, rng, 'p.straight', P_STRAIGHT)(c)), attack: novel(state, () => fresh(state, rng, 'p.attack', P_ATTACK)(c)), deflect: novel(state, () => fresh(state, rng, 'p.deflect', P_DEFLECT)(c)) };
   }
   c.ask = fresh(state, rng, 'qp.ask', Q_ASK)(c);
@@ -541,3 +750,76 @@ export const TOUR_LINES = [
   'a farm kitchen for the cameras, then a co-op hall', 'a university auditorium with hecklers in the balcony', 'a dockside speech in the rain', 'a service-club lunch and an editorial board', 'a high-school gymnasium with the band playing',
   'a union hall that was not on the schedule', 'a hockey rink between periods', 'a hospital visit kept short, then a rally kept long',
 ];
+
+// how the House took the player's turn: told in fresh words each week
+const RESULT = {
+  sharp_won: [
+    (c) => `It lands. ${c.min} has no answer ready, which is as close as a minister comes to saying ouch. The Gallery is writing.`,
+    (c) => `For a moment nobody on the government side moves. ${c.min} rises slowly, says very little, and sits. Up in the Gallery the pencils are going.`,
+    (c) => `The question on ${c.topic} finds the gap in the briefing book. ${c.min} reaches for a note that is not there, and the opposition benches enjoy every second.`,
+    (c) => `${c.min} takes it as notice, which in this place is a white flag. Your own benches thump their desks, and a reporter is already heading for the stairs.`,
+    (c) => `You kept it short and it could not be dodged. ${c.min} tried anyway, and the House heard the difference.`,
+  ],
+  sharp_lost: [
+    (c) => `${c.min} swats it away and the government benches laugh. Tomorrow is another day.`,
+    (c) => `It was a good question until ${c.min} answered it. The laughter is on the other side, and the Gallery puts down its pencils.`,
+    (c) => `You pressed on ${c.topic} and ${c.min} was ready for it, with a figure you had not seen. Your neighbours study their order papers.`,
+    (c) => `The preamble ran long and the Speaker's patience ran short. By the time the question came, ${c.min} had the answer and the room.`,
+    (c) => `${c.min} turns it back on you in one sentence. It will not be in the papers, which is the kindest thing that can be said.`,
+  ],
+  riding: [
+    (c) => `A sound question, and the local paper will carry it. ${c.min} promises to follow it up.`,
+    (c) => `Nobody heckles a question about ${c.riding}. ${c.min} answers it straight, and somebody from the minister's office asks for your number afterwards.`,
+    (c) => `The House goes quiet for it. ${c.min} undertakes to look into ${c.topic} as it touches ${c.riding}, and Hansard will show that the member asked.`,
+    (c) => `It will not lead the news in Ottawa. It will be read aloud at a kitchen table in ${c.riding}, and ${c.min} has now made a promise on the record.`,
+    (c) => `A question with a place in it. ${c.min} takes it seriously, and the clipping will be in the constituency office window by the weekend.`,
+  ],
+  line_own: [
+    () => 'The whip nods from the end of the row. Nobody will remember the question, which was the point.',
+    (c) => `${c.min} is pleased to be asked, and says so at length. The whip makes a small mark beside your name.`,
+    (c) => `It gives ${c.min} four minutes on ${c.topic} with nobody shouting. The opposition groans; your own front bench looks round and remembers who you are.`,
+    () => 'A question from the script, delivered without a stumble. The Gallery ignores it and the whip does not.',
+  ],
+  line_opp: [
+    () => 'On message. The leader\'s office will be pleased, and the clip is the party\'s if not your own.',
+    (c) => `You put the party's case on ${c.topic} in the party's words. ${c.min} gives the expected answer, and the leader's staff note who can be relied on.`,
+    (c) => `Nothing ${c.min} had not heard before, which was the idea: the line has now been said in the House, by you, on the record.`,
+    () => 'A disciplined question. Your own benches applaud on cue, and the research office will send you the next one.',
+  ],
+  straight_won: [
+    () => 'A clean answer with the numbers in it. Your benches thump; the Gallery writes "assured".',
+    (c) => `You answer the question that was asked, on ${c.topic}, with the figure and the date. The House is not used to it, and listens.`,
+    () => 'No notes, no hedging. The other side has nothing to shout at, and one of them is seen to nod.',
+    (c) => `It was the plain answer, and on ${c.topic} the plain answer was the strong one. The supplementary dies on the order paper.`,
+  ],
+  straight_lost: [
+    () => 'The answer runs long and loses the House halfway through. No harm, no clip.',
+    (c) => `Every word of it was true and there were too many of them. By the end the benches opposite are talking among themselves about ${c.topic}, and not kindly.`,
+    () => 'A careful answer, carefully forgotten. The Speaker moves on before you have quite sat down.',
+    () => 'You gave them the detail and they wanted the point. The Gallery writes nothing at all.',
+  ],
+  attack_won: [
+    () => 'The government benches are on their feet. It will lead the evening news.',
+    (c) => `You turn ${c.topic} round and hand it back, and the member opposite has nowhere to put it. The noise from behind you goes on long enough for the Speaker to stand.`,
+    () => 'One sentence, and the House erupts. The cameras have it, and so do the benches opposite, who will not forget it.',
+    () => 'It is not an answer, and nobody cares: your side is roaring and theirs is studying the ceiling.',
+  ],
+  attack_lost: [
+    () => 'The Speaker calls for order, and the story tonight is a minister losing patience with the House.',
+    (c) => `It was meant as a counter-attack on ${c.topic} and it sounded like temper. The other side is delighted, and says so, loudly.`,
+    () => 'Too hot. The Speaker is on his feet, your own front bench is looking at its shoes, and the Gallery has its lead.',
+    () => 'The shot goes wide and the laughter comes back across the floor. A calmer answer would have cost nothing.',
+  ],
+  deflect: [
+    () => 'Nothing given, nothing lost in the chamber. The columnists will call it a non-answer.',
+    (c) => `You say nothing about ${c.topic}, at some length. Shouts of "Answer!" from across the floor; no damage, and no credit.`,
+    () => 'The question goes past and nobody is hurt. Someone in the Gallery will count the words and note that none of them was yes or no.',
+    () => 'A straight bat. The House moves on, and the file stays exactly where it was.',
+  ],
+};
+/** How the House took the player's turn (kind: 'sharp_won', 'riding', 'deflect'…), never in the same words twice running. */
+export function composeResult(state, rng, kind, c) {
+  const pool = RESULT[kind];
+  if (!pool) return '';
+  return fresh(state, rng, `qp.result.${kind}`, pool)(c);
+}

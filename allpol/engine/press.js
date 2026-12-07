@@ -228,7 +228,7 @@ export function weekStories(world, { week = 1, date = null, anchors = [], seed =
   // `liveOf` lets a caller with the game in hand say which issues are live in it (issues.js); the dates otherwise
   const live = (world.issues || []).filter((i) => (liveOf ? liveOf(i, d) : (!i.live || i.live <= d) && (!i.until || d <= i.until)));
   const order = live.slice().sort((a, b) => hashStr(`${seed}|${week}|${a.id}`) - hashStr(`${seed}|${week}|${b.id}`));
-  for (const i of order.slice(0, 6)) out.push({ id: `I-${i.id}`, topic: LT.byIssue?.[i.id] || 'house', title: i.title, issueId: i.id, anchor: false });
+  for (const i of order.slice(0, 6)) out.push({ id: `I-${i.id}`, topic: LT.byIssue?.[i.id] || i.topic || 'house', title: i.title, issueId: i.id, anchor: false });
   return out;
 }
 /** The vars the news desk needs for an anchor story (the code's own tally and results). */
@@ -287,6 +287,8 @@ export function leadPlan(world, { week = 1, outlets = [], stories = [], isActive
     let bankLines = [...(bank[story.topic] || []), ...(bank.generic || [])];
     if (fr || !story.title) bankLines = bankLines.filter((h) => !h.includes('{title}'));
     bankLines = rot(bankLines, k % Math.max(1, bankLines.length)).map((h) => h.replace('{title}', story.title));
+    // an angle about a file that is closed in this game, or a House that no longer sits, is not this week's news
+    if (stale) bankLines = bankLines.filter((h) => !stale(h));
     if (voice === 'tabloid') bankLines = bankLines.map((h) => h.toUpperCase());
     if (!copy && story.anchor && !fr && story.title) lines = [voice === 'tabloid' ? story.title.toUpperCase() : story.title, ...lines];
     lines = [...lines, ...bankLines, ...(story.issueId ? framedHeadlines(story.issueId, voice, k) : titledHeadlines(story.title, o, voice, k))];

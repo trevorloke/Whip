@@ -56,10 +56,11 @@ ${firm.map((f) => `${f.id}. ${f.text}`).join('\n')}
 ${soft.map((f) => `${f.id}. ${f.text}`).join('\n')}`;
 
   const issues = data('issues-1979.json');
-  const platformText = `# Live issues and party lines (June 1979 to February 1980)
+  const NEEDS = { 'gov:PC': 'only while the Progressive Conservatives govern', referendum_pending: 'only until Quebec has voted in this game', referendum_done: 'only once Quebec has voted in this game' };
+  const platformText = `# Live issues and party lines (1979 onward)
 
-The brief's partyLine is what counts for the message score; this list is background. Weeks are game weeks.
-${issues.map((i) => `- **${i.title}** (weeks ${i.liveWeek}–${i.untilWeek ?? 'on'}). ${Object.entries(i.partyLines || {}).map(([p, l]) => `${PARTY[p] || p}: ${l}`).join(' ')}`).join('\n')}`;
+The brief's partyLine is what counts for the message score; this list is background. Weeks are game weeks. An issue is live in a game only if its condition holds there (the request's stateDigest lists the live issues: trust it over this list). Each line is the party's own position; a party in government defends, a party in opposition attacks, so turn the line to fit who governs in this game.
+${issues.map((i) => `- **${i.title}** (weeks ${i.liveWeek}–${i.untilWeek ?? 'on'}${i.needs ? `; ${String(i.needs).split(',').map((n) => NEEDS[n.trim()] || n).join('; ')}` : ''}). ${Object.entries(i.partyLines || {}).map(([p, l]) => `${PARTY[p] || p}: ${l}`).join(' ')}`).join('\n')}`;
 
   const core = data('npcs-core.json').filter((p) => p.tier === 'S' || p.tier === 'A');
   const cards = core.map((p) => {

@@ -1,6 +1,7 @@
 // Writing (DESIGN §13.3–§13.4, §2.2; ARCH §3 writing.js): briefs, the aide's pre-read (code only, free), aide
 // drafts (0.5×, never a Flop), Q and Score, result bands, reach and pickup, Triumph tracking, and the player's
 // story for the front page when a pickup roll succeeds.
+import { im } from './issuemeta.js';
 import { issueLive } from './issues.js';
 import { sourcingMod } from './gallery.js';
 import { RUBRIC, DOC_KINDS, SCORE, BANDS, DESK_MULT, REACH, PICKUP, QP, TRAIT_MODS, SPOKEN } from './rules/writing.js';
@@ -106,7 +107,7 @@ export function scoreJudgement(state, world, doc, judge, { desk = false, qpSecon
   return { Q: round(Q, 3), score, band: band.id, mult: band.mult, desk: false, flags: [...flags], weakest: judge.weakest_point, strongest: judge.strongest_point, advice: judge.advice || [], rewrite: judge.rewrite || null, factualErrors: factErrs, sourcing: src.line ? { pts: src.pts, line: src.line } : undefined };
 }
 const ISSUE_FILE = { embassy: 'external', boat_people: 'external', petro_can: 'energy', mortgage_deductibility: 'finance', oil_pricing: 'energy', referendum: 'constitution', budget: 'finance', excise: 'finance', fisheries: 'fisheries', agriculture: 'agriculture', unemployment: 'labour', inflation: 'finance', transport: 'transport', crow_rate: 'transport' };
-export const fileForIssue = (id) => ISSUE_FILE[id] || null;
+export const fileForIssue = (id) => ISSUE_FILE[id] || im(id)?.mastery || null;
 
 /**
  * Apply a judged (or aide/desk) document's effects at Resolve (step 6). Returns {deltas, pickup, triumph}.

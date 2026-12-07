@@ -4,6 +4,7 @@
 // where CONTENT's built files (ridings.json, npcs-mps.json, npcs-core.json) are missing, equivalent records are
 // derived here so the engine runs on the real 282 ridings and the real 1979 members. Light checks; it reports
 // missing files instead of crashing.
+import { registerIssues } from './issuemeta.js';
 import { ridingIds, realId, slug, PROVINCES, PARTIES } from './ids.js';
 import { TRAVEL_BAND, OTTAWA_AREA } from './rules/activities.js';
 import { travelFor } from './office.js';
@@ -137,6 +138,7 @@ export function buildWorld(files, sources = {}) {
   W.storyletById = Object.fromEntries(W.storylets.map((s) => [s.id, s]));
   W.sceneById = Object.fromEntries(W.cartoonScenes.map((s) => [s.id, s]));
   W.issueById = Object.fromEntries(W.issues.map((s) => [s.id, s]));
+  registerIssues(W.issues);
   return W;
 }
 function arr(x) { return Array.isArray(x) ? x : (x && Array.isArray(x.items) ? x.items : []); }

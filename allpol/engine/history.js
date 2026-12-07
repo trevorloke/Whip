@@ -4,6 +4,7 @@
 // hold the offices it gives them. One that no longer fits is skipped, or told with the names of the game as it now
 // stands; and everything the game decides for itself (elections, ministries, sessions, budgets, confidence votes,
 // leadership races, by-elections) is never taken from the calendar at all: the game's own events replace it.
+import { issueLive } from './issues.js';
 import { partyOf, partyIds } from './parties.js';
 import { card, isActive } from './npc.js';
 import { ministersNow, ministerFor, leaderNow, pmNow, govParty } from './ministry.js';
@@ -167,8 +168,22 @@ export function staleNames(state, world, text) {
   if (/\bClark\b/.test(t) && pmNow(state) !== ids.pm) return true;
   if (/\bCrosbie\b/.test(t) && ministerFor(state, world, 'Finance')?.npcId !== ids.fin) return true;
   for (const [k, id] of Object.entries(world.partyLeaders || {})) { const s = sur(world.npcs?.[id]?.name); if (s && s !== 'Clark' && new RegExp(`\\b${s}\\b`).test(t) && leaderNow(state, k) !== id) return true; }
+  // a line about a file that is closed in this game (the referendum once Quebec has voted, the sale of Petro-Canada
+  // under a government that never proposed it) or about a House that no longer exists (a minority, the Créditistes)
+  for (const [re, id] of STALE_FILES) if (re.test(t) && !issueLive(state, world.issueById?.[id] || (world.issues || []).find((i) => i.id === id))) return true;
+  if (/minority government|on the tightrope|fragile Parliament|lives week to week|counts its votes again|week-to-week Parliament/i.test(t) && state.government && !state.government.minority) return true;
+  if (/Créditistes?|Socreds?/i.test(t) && !(state.parties?.SC?.seats > 0)) return true;
   return false;
 }
+const STALE_FILES = [
+  [/referendum|sovereignty-association|the No side|federalists (organi[sz]e|look for)|THE BIG QUESTION/i, 'referendum'],
+  [/petro-?can/i, 'petro_can'],
+  [/18[ -]cents?|eighteen cents|\bexcise\b|gas tax/i, 'gas_tax'],
+  [/mortgage (interest )?(credit|deductib)/i, 'mortgage_deductibility'],
+  [/boat people|refugee famil|refugees from indochina|indochin/i, 'boat_people'],
+  [/jerusalem|embassy (pledge|promise|move)/i, 'embassy'],
+  [/price of oil with alberta|oil pric(e|ing) (talks|with alberta)|alberta oil talks/i, 'oil_pricing'],
+];
 /** Walk a view model and bring every string up to date with the game's own names. */
 export function currentNamesDeep(state, world, v, depth = 0) {
   if (pmNow(state) === realIds(world).pm && ministerFor(state, world, 'Finance')?.npcId === realIds(world).fin) return v;
