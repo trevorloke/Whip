@@ -121,6 +121,9 @@ test('the campaign: tours, the debate to a leader\'s plan, and the spin room', a
   assert.equal(sc.mine.role, 'leader');
   assert.equal(sc.mine.plan.options.length, 3);
   assert.equal(g.liveAct('campaign', 'plan', 'attack').ok, true);
+  assert.equal(g.liveAct('campaign', 'tour', 'Quebec').ok, true);
+  assert.equal(g.liveAct('campaign', 'tour', 'Ontario').ok, false, 'one tour a week');
+  assert.equal(g.live('campaign').tour.find((t) => t.player && t.week === g.week).city, 'Montreal');
   await g.holdWeek(); g.nextWeek();
   await g.holdWeek(); g.nextWeek();
   assert.equal(g.live('campaign').debate.state, 'tonight');

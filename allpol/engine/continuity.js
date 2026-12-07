@@ -168,6 +168,7 @@ export function enterRace(state, world, party = state.player.party) {
 export function endorse(state, world, candidateId) {
   const p = state.player, race = activeRace(state, p.party);
   if (!race) return { ok: false, error: 'No race is open in your party.' };
+  if (p.position === 'media') return { ok: false, error: 'A Gallery reporter endorses no one. Cover the race instead.' };
   const c = race.candidates.find((x) => x.id === candidateId);
   if (!c) return { ok: false, error: 'Not a candidate.' };
   if (race.endorsements[p.id]) return { ok: false, error: 'You have already endorsed.' };

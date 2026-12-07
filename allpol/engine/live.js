@@ -419,7 +419,7 @@ const DEBATE_ROUNDS = [
 ];
 const DEBATE_PLAN = { attack: { label: 'Put the Prime Minister on trial', preview: 'Biggest swing either way (Oratory). If it lands, it is the campaign.' }, statesman: { label: 'Look like a Prime Minister', preview: 'A sure, modest gain (Media). No knockout, no disaster.' }, kitchen: { label: 'Talk past them to the kitchen table', preview: 'Plain talk on prices and jobs (Retail). Plays better at home than with the pundits.' } };
 const TOUR_LINES = ['a rally that fills the arena', 'a main-street walk with more cameras than voters', 'a factory gate at shift change', 'a town hall that runs an hour over', 'a breakfast with the riding executive and a noon-hour rally', 'a seniors\' residence, then a plant tour', 'an open-line radio hour that makes the national news'];
-export const campaignDebateStyle = (state) => state.campaign?.playerDebate || null;
+const TOUR_REGIONS = { Atlantic: 'Halifax', Quebec: 'Montreal', Ontario: 'Toronto', Prairies: 'Winnipeg', BC: 'Vancouver' };
 
 export function campaignScene(state, world) {
   if (!state.flags?.campaign || !state.electionDue) return null;
@@ -431,7 +431,7 @@ export function campaignScene(state, world) {
   const leaders = parties.map((k) => ({ party: k, partyName: pname(state, k), who: whoOf(state, world, state.parties[k]?.leaderId), name: nameOf(state, world, state.parties[k]?.leaderId) || `the ${pname(state, k)} leader`, momentum: round(C.quality?.[k] || 0, 1), poll: round(avg[k] || 0, 1), player: state.parties[k]?.leaderId === p.id }));
   const tour = [];
   for (let w = state.week; w >= Math.max(due.calledWeek ?? state.week, state.week - 2); w--) {
-    for (const l of leaders) { const r = rngFrom(state.seed, 'tour', w, l.party); tour.push({ week: w, party: l.party, name: l.name, city: r.pick(CITIES), what: r.pick(TOUR_LINES), crowd: r.int(2, 40) * 100 }); }
+    for (const l of leaders) { const r = rngFrom(state.seed, 'tour', w, l.party); const own = l.player && C.playerTour?.[w]; tour.push({ week: w, party: l.party, name: l.name, city: own ? TOUR_REGIONS[own] : r.pick(CITIES), what: r.pick(TOUR_LINES), crowd: r.int(2, 40) * 100, player: l.player }); }
   }
   const dEv = (C.events || []).find((e) => e.id === 'debate');
   const iLead = state.parties[p.party]?.leaderId === p.id && pos !== 'media';
@@ -446,6 +446,7 @@ export function campaignScene(state, world) {
     debate = { ...debate, week: dEv.week, rounds, order, winner: leaders.find((l) => l.party === order[0]) || null, effects: Object.fromEntries(Object.entries(dEv.effects).map(([k, v]) => [k, round(v * 0.5, 1)])), verdict: dEv.text, style: dEv.playerStyle || null };
   }
   const mine = { role: pos === 'media' ? 'press' : iLead ? 'leader' : 'party', spun: !!C.spun };
+  if (iLead && left > 0) mine.tour = { chosen: C.playerTour?.[state.week] || null, options: Object.entries(TOUR_REGIONS).map(([id, city]) => ({ id, label: `${id === 'BC' ? 'British Columbia' : id}: ${city} and beyond`, preview: `A week of rallies and main streets in ${id === 'BC' ? 'British Columbia' : id === 'Prairies' ? 'the Prairies' : id === 'Atlantic' ? 'Atlantic Canada' : id} (Retail). The national news follows the leader.` })) };
   if (iLead && !dEv && left >= 3) mine.plan = { chosen: C.playerDebate || null, options: Object.entries(DEBATE_PLAN).map(([id, o]) => ({ id, ...o })) };
   if (dEv && !C.spun) mine.after = pos === 'media'
     ? [{ id: 'verdict', label: 'File your verdict on the debate', preview: 'Your call on who won, on the front page by morning. Your desk and your readers notice.' }]
@@ -458,6 +459,15 @@ export function campaignAct(state, world, act, arg = null) {
   if (!sc) return { ok: false, error: 'No campaign is under way.' };
   const C = (state.campaign ||= { week0: state.week, events: [], push: {}, quality: {} });
   if (act === 'plan') { if (!sc.mine.plan || !DEBATE_PLAN[arg]) return { ok: false, error: 'Only a party leader plans for the debate, and only before it.' }; C.playerDebate = arg; return { ok: true, text: `Debate plan: ${DEBATE_PLAN[arg].label.toLowerCase()}.` }; }
+  if (act === 'tour') {
+    if (!sc.mine.tour || !TOUR_REGIONS[arg]) return { ok: false, error: 'Only a party leader sets the tour.' };
+    if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+    if (sc.mine.tour.chosen) return { ok: false, error: 'The tour is booked for this week.' };
+    (C.playerTour ||= {})[state.week] = arg;
+    const good = attr(state, 'retail') + rngFor(state, 'leader-tour', arg).normal(0, 2) >= 5;
+    const d = campaignPush(state, good ? 0.2 : 0.08);
+    return { ok: true, text: good ? `${TOUR_REGIONS[arg]} turns out. The pictures lead the newscasts, and the local candidates want you back.` : `${TOUR_REGIONS[arg]} is polite. The bus is late twice and the story is the schedule.`, effects: [...apply(state, [['stress', 2], ['profile', good ? 0.8 : 0.2]], 'The leader\'s tour'), { label: 'Party, nationally', amount: round(d, 2) }] };
+  }
   if (!sc.mine.after?.some((a) => a.id === act)) return { ok: false, error: C.spun ? 'You have done your part on debate night.' : 'Not possible now.' };
   C.spun = true;
   const rng = rngFor(state, 'debate-after', act);
