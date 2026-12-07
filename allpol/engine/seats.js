@@ -152,7 +152,9 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
   const p = state.player;
   // a candidate's own campaign (Local) counts in their riding as a member's does
   const xp = { ...(extraPts || {}) };
-  if (p.position === 'candidate' && p.ridingId) xp[p.ridingId] = { ...(xp[p.ridingId] || {}), [p.party]: (xp[p.ridingId]?.[p.party] || 0) + clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) };
+  // a candidate is on the ballot only with a riding chosen and the nomination in hand
+  const runs = p.position === 'candidate' && !!p.ridingId && !p.ridingDeferred && p.contest?.kind !== 'lost';
+  if (runs) xp[p.ridingId] = { ...(xp[p.ridingId] || {}), [p.party]: (xp[p.ridingId]?.[p.party] || 0) + clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) };
   const prev = Object.fromEntries(world.ridings.map((r) => { const m = state.ridings[r.id].mp; return [r.id, { mp: m, party: m ? partyOf(state, world, m) : null }]; }));
   const { seats, byRiding } = projectAll(state, world, t, { noise: true, seedKey, extraPts: xp });
   let playerWon = true;
@@ -160,7 +162,7 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
     const res = byRiding[r.id];
     const cur = state.ridings[r.id].mp;
     const curParty = cur ? partyOf(state, world, cur) : null;
-    if (p.position === 'candidate' && r.id === p.ridingId) {
+    if (runs && r.id === p.ridingId) {
       if (res.winner === p.party) { if (cur && state.npcs[cur]) state.npcs[cur].status = 'defeated'; state.ridings[r.id].mp = p.id; p.position = 'mp'; p.electedOn = state.date; continue; }
       playerWon = false; p.candidateLost = true;
     }

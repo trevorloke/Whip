@@ -228,7 +228,13 @@ export function tickCampaign(state, world) {
     const ev = { id: b.id, week: state.week, text: b.text(leaders), effects: {} };
     for (const k of majorParties(state)) {
       const prof = world.npcs?.[state.parties[k]?.leaderId]?.stats?.profile ?? 40;
-      const q = round(rng.normal(0, b.id === 'debate' ? 1.4 : 0.6) + (prof - 45) / 60 + (C.push[k] || 0) * 0.3, 2);
+      let q = round(rng.normal(0, b.id === 'debate' ? 1.4 : 0.6) + (prof - 45) / 60 + (C.push[k] || 0) * 0.3, 2);
+      // a player who leads a party fights the debate to their own plan (the campaign scene)
+      if (b.id === 'debate' && state.parties[k]?.leaderId === state.player.id) {
+        const A = state.player.attrs || {}, style = C.playerDebate || 'statesman';
+        q = round(q + (style === 'attack' ? rng.normal(0.3, 1.2) + ((A.oratory ?? 5) - 5) * 0.2 : style === 'kitchen' ? 0.2 + ((A.retail ?? 5) - 5) * 0.15 : 0.3 + ((A.media ?? 5) - 5) * 0.1), 2);
+        ev.playerStyle = style;
+      }
       ev.effects[k] = q;
       C.quality[k] = round((C.quality[k] || 0) + q, 2);
       if (state.polls?.opinion?.[k] != null) state.polls.opinion[k] = Math.max(0.5, state.polls.opinion[k] + q * 0.5);

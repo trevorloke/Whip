@@ -10,6 +10,7 @@ import { partyOf, partyIds, recountSeats } from './parties.js';
 import { generateNpc, isActive, dyn } from './npc.js';
 import { isSitting, quarterOf } from './time.js';
 import { clamp, round } from './util.js';
+import { raceWeek, conventionSpeech, tickNomination } from './live.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -120,7 +121,7 @@ export const activeRace = (state, party) => (state.races || []).find((r) => r.pa
 
 function realContenders(state, world, party, n) {
   const leader = state.parties[party]?.leaderId;
-  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && ['mp', 'minister', 'senior'].some((k) => String(x.kind || '').includes(k) || String(x.role || '').includes(k)) && isActive(state, world, x.id))
+  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && x.ridingId && state.ridings[x.ridingId]?.mp === x.id && isActive(state, world, x.id))
     .sort((a, b) => (b.stats?.profile || 0) - (a.stats?.profile || 0)).slice(0, n);
 }
 
@@ -130,7 +131,7 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   const rng = rngFor(state, 'race', party, state.week);
   const region = () => rng.pick(['Ontario', 'Quebec', 'Atlantic', 'Prairies', 'BC']);
   const cands = [];
-  for (const x of realContenders(state, world, party, 1)) cands.push({ id: x.id, support: 18 + (x.stats?.profile || 30) / 6 });
+  for (const x of realContenders(state, world, party, 2)) cands.push({ id: x.id, support: 18 + (x.stats?.profile || 30) / 6 });
   const nNew = rng.int(2, 3);
   for (let i = 0; i < nNew; i++) {
     const reg = region();
@@ -153,6 +154,7 @@ export function enterRace(state, world, party = state.player.party) {
   const p = state.player, race = activeRace(state, party);
   if (!race) return { ok: false, error: 'No race is open in your party.' };
   if (p.party !== party) return { ok: false, error: 'You can only run for your own party\'s leadership.' };
+  if (p.position === 'media') return { ok: false, error: 'The Gallery covers leadership races; it does not run in them.' };
   if (race.candidates.some((c) => c.id === p.id)) return { ok: false, error: 'You are already a candidate.' };
   if (state.week > race.conventionWeek - 3) return { ok: false, error: 'Nominations have closed.' };
   if ((p.meters.caucus || 0) < 35) return { ok: false, error: 'You need more friends in caucus first (Caucus 35).' };
@@ -180,6 +182,7 @@ export function tickRaces(state, world) {
   const out = [];
   for (const race of (state.races || []).filter((r) => r.status === 'open')) {
     const rng = rngFor(state, 'race-tick', race.id, state.week);
+    raceWeek(state, world, race);
     for (const c of race.candidates) {
       const st = c.id === state.player.id ? { debate: 50 + (state.player.attrs?.oratory || 3) * 6, organization: 50 + (state.player.association?.health || 50) / 5, media: 40 + (state.player.meters.press || 30) / 3 } : (state.generated?.[c.id]?.stats || world.npcs?.[c.id]?.stats || {});
       const skill = ((st.debate || 50) + (st.organization || 50) + (st.media || 50)) / 150;
@@ -202,18 +205,30 @@ export function tickRaces(state, world) {
 function convention(state, world, race) {
   const rng = rngFor(state, 'convention', race.id);
   let alive = race.candidates.map((c) => ({ ...c }));
+  const D = state.parties[race.party]?.delegates || 3000;
+  conventionSpeech(state, world, race, alive);
   for (let b = 1; b <= 6; b++) {
     const tot = alive.reduce((s, c) => s + c.support, 0);
     const shares = alive.map((c) => ({ id: c.id, share: clamp(c.support / tot + rng.normal(0, 0.02), 0.005, 1) }));
     const t2 = shares.reduce((s, x) => s + x.share, 0);
-    for (const x of shares) x.share = round((x.share / t2) * 100, 1);
+    for (const x of shares) { x.share = round((x.share / t2) * 100, 1); x.votes = Math.round((x.share / 100) * D); }
     shares.sort((a, b2) => b2.share - a.share);
-    race.ballots.push({ ballot: b, results: shares });
+    const rec = { ballot: b, results: shares };
+    race.ballots.push(rec);
     if (shares[0].share > 50 || alive.length <= 2) { race.winner = shares[0].id; break; }
+    // the last candidate is dropped; their delegates are free (a candidate can walk to a rival and take most with them)
     const last = shares[shares.length - 1].id;
     const lost = alive.find((c) => c.id === last);
     alive = alive.filter((c) => c.id !== last);
-    for (const c of alive) c.support += lost.support / alive.length * (0.6 + rng.next() * 0.8);
+    const walk = last === state.player.id && alive.some((c) => c.id === race.plan?.ifOut) ? race.plan.ifOut : null;
+    let best = null, bestAmt = -1;
+    for (const c of alive) {
+      const amt = walk ? (c.id === walk ? lost.support * 0.75 : lost.support * 0.25 / Math.max(1, alive.length - 1)) : lost.support / alive.length * (0.6 + rng.next() * 0.8) * (1 + (c.second || 0));
+      c.support += amt;
+      if (amt > bestAmt) { bestAmt = amt; best = c.id; }
+    }
+    rec.dropped = last; rec.to = best;
+    if (walk) rec.note = `${nameOf(state, world, last)} walks across the floor to ${nameOf(state, world, walk)}'s box, and most of the delegation follows.`;
   }
   race.status = 'decided';
   const party = state.parties[race.party];
@@ -227,6 +242,7 @@ function convention(state, world, race) {
   const p = state.player;
   if (race.winner === p.id) applyDelta(state, { path: 'profile', amount: 30, reason: 'Elected party leader', kind: 'event', noCurve: true });
   else if (race.endorsements[p.id] === race.winner) applyDelta(state, { path: 'leader.loyalty', amount: 15, reason: 'Backed the winner', kind: 'event', noCurve: true });
+  else if (race.plan?.ifOut === race.winner && race.candidates.some((c) => c.id === p.id)) applyDelta(state, { path: 'leader.loyalty', amount: 18, reason: 'Made the new leader on the convention floor', kind: 'event', noCurve: true });
   else if (race.endorsements[p.id] && p.party === race.party) applyDelta(state, { path: 'leader.loyalty', amount: -8, reason: 'Backed another candidate', kind: 'event', noCurve: true });
   state.log.push({ week: state.week, type: 'race_decided', party: race.party, winner: race.winner, ballots: race.ballots.length });
   const text = `${nameOf(state, world, race.winner)} wins the ${pname(state, race.party)} leadership on the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][race.ballots.length - 1]} ballot.`;
@@ -298,9 +314,10 @@ export function tickContinuity(state, world) {
   const races = tickRaces(state, world);
   const defections = npcDefections(state, world);
   const campaign = tickCampaign(state, world);
+  const nomination = tickNomination(state, world);
   const election = tickElections(state, world);
   const byes = tickByElections(state, world);
-  for (const x of [...campaign, ...byes]) wire(state, x.text);
+  for (const x of [...campaign, ...nomination, ...byes]) wire(state, x.text);
   // Trudeau's resignation (or any leader's) opens a race the moment the flag is up
   for (const k of partyIds(state, { includeOther: false })) if (state.flags[`${k.toLowerCase()}_leadership_open`] && !activeRace(state, k) && !(state.races || []).some((r) => r.party === k && r.openedWeek >= state.week - 30)) openRace(state, world, k, { cause: 'resignation' });
   // a character dies only of old age here (no up-front death choices); a death hands the story to a new character
