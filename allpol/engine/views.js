@@ -20,6 +20,8 @@
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
 import { racesView } from './continuity.js';
+import { awayView, instructionsView, aideStop } from './aides.js';
+import { letterOptions } from './post.js';
 import { pollingBrief, campaignView, electionsView } from './elections.js';
 import { whoOf, outletRef, MOOD_EXPRESSION, roleOf } from './who.js';
 import { weekLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek } from './time.js';
@@ -112,8 +114,12 @@ const openSlips = (state) => state.inbox.slips.filter((s) => !s.answered && (s.l
 export function intrayView(state, world) {
   return {
     week: state.week,
-    slips: openSlips(state).map((s) => ({ id: s.id, kind: s.kind || 'slip', from: who(state, world, s.from), subject: s.subject, text: s.text || s.body || '', options: (s.options || []).map((o) => (typeof o === 'string' ? { id: o, label: o.replace(/^R-/, '').replace(/[-_]/g, ' ') } : o)), lapseWeek: s.lapseWeek ?? null })),
-    letters: state.inbox.letters.filter((l) => !l.answered).map((l) => ({ ...l, from: typeof l.from === 'string' ? who(state, world, l.from) || { name: l.from } : l.from })),
+    slips: openSlips(state).map((s) => ({ id: s.id, kind: s.kind || 'slip', from: who(state, world, s.from), subject: s.subject, text: s.text || s.body || '', options: (s.options || []).map((o) => (typeof o === 'string' ? { id: o, label: o.replace(/^R-/, '').replace(/[-_]/g, ' ') } : o)), lapseWeek: s.lapseWeek ?? null,
+      // a holding reply the player's aide sent: shown with the slip, which still waits for the player
+      held: s.aide?.held ? { by: s.aide.name, title: s.aide.title, text: s.aide.text, week: s.aide.week } : null })),
+    letters: state.inbox.letters.filter((l) => !l.answered).map((l) => ({ id: l.id, subject: l.subject, text: l.text, week: l.week, lapseWeek: l.lapseWeek, invite: l.invite || null, from: typeof l.from === 'string' ? who(state, world, l.from) || { name: l.from } : l.from, options: letterOptions(state, l), held: l.aide?.held ? { by: l.aide.name, title: l.aide.title, text: l.aide.text, week: l.aide.week } : null })),
+    // what the aides answered lately, so the record of a letter shows the reply that went out
+    answered: state.inbox.letters.filter((l) => l.answered && l.aide?.text && state.week - (l.answeredWeek ?? 0) <= 3).slice(-6).reverse().map((l) => ({ id: l.id, subject: l.subject, text: l.text, from: typeof l.from === 'string' ? who(state, world, l.from) || { name: l.from } : l.from, by: l.aide.name, title: l.aide.title, reply: l.aide.text, week: l.aide.week, declined: l.answered === 'aide-declined' })),
     cards: state.hand.map((h) => { const c = world.cardById?.[h.cardId] || {}; return { cardId: h.cardId, title: c.title || '', text: c.text || '', choices: (c.choices || []).map((x) => ({ id: x.id, label: x.label })), expires: h.expires ?? null, npc: c.npcId ? who(state, world, c.npcId) : null }; }),
     storylets: state.inbox.storylets.filter((x) => !x.answered).map((x) => ({ id: x.id, title: x.title, text: x.text, choices: x.choices || [] })),
     arcs: { open: Object.values(state.arcs).filter((a) => a.status === 'open').map((a) => ({ id: a.id, title: a.title, status: a.status })), pitchable: safe(() => pitchable(state, world), []).map((t) => ({ id: t.id, title: t.title })) },
@@ -131,7 +137,8 @@ export function threadView(state, world, id) {
   return {
     id: t.id, channel: t.channel, topic: t.topic, privacy: t.privacy, status: t.status, pinned: !!t.pinned, summary: t.summary || null,
     with: who(state, world, t.npcId, { withRegard: true }), participants: t.participants.map((x) => who(state, world, x)),
-    exchanges: t.exchanges.map((e) => ({ who: who(state, world, e.who, { mood: e.mood || null, expression: e.mood ? MOOD_EXPRESSION[e.mood] : null }), text: e.text, week: e.week, intent: e.intent || null })),
+    exchanges: t.exchanges.map((e) => ({ who: who(state, world, e.who, { mood: e.mood || null, expression: e.mood ? MOOD_EXPRESSION[e.mood] : null }), text: e.text, week: e.week, intent: e.intent || null, via: e.aide ? { name: e.aide.name, title: e.aide.title } : null })),
+    byAide: !!t.byAide,
     menus: t.menusOffered || [], deals: t.dealsAccepted || [], promises: t.promises || [], allowance: { used: state.allowance.used, cap: state.allowance.cap },
   };
 }
@@ -329,14 +336,16 @@ export function wrapView(state, world, week = state.week) {
     milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, sources: w.sources || [], work: w.work || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
   };
 }
-export function ffView(state, world, last = null) {
+export function ffView(state, world, last = null, needed = null) {
   const next = state.week + 1;
   const sitsNext = isSittingWeek(world, next);
   // where the clock would stop and why (player review: fast-forward was silently blocked)
   let until = null;
   for (let w = next; w < next + 12; w++) { if (isSittingWeek(world, w)) { until = { week: w, why: w === 19 ? 'the Speech from the Throne' : 'the House sits' }; break; } }
   return { week: state.week, weeks: last?.weeks || [], stopReason: last?.stopReason || null, digest: last?.weeks?.length ? state.wraps[last.weeks[last.weeks.length - 1]]?.digest || null : null,
-    until, blocked: sitsNext ? 'The House sits next week.' : null, lapsed: last?.lapsed || [] };
+    until, blocked: sitsNext ? 'The House sits next week.' : needed || aideStop(state, world)?.text || null, lapsed: last?.lapsed || [],
+    // what the aides did in the player's name while the weeks ran (aides.js), and the instructions they follow
+    away: awayView(state, world), instructions: instructionsView(state, world) };
 }
 export function endingView(state, world) {
   if (!state.ending) return null;
@@ -377,7 +386,9 @@ export function view(state, world, name, opts = {}) {
     case 'gossip': return gossipView(state, world);
     case 'hansard': return hansardView(state, world);
     case 'wrap': return wrapView(state, world, arg ? +arg : state.week);
-    case 'ff': return ffView(state, world, opts.lastFF);
+    case 'ff': return ffView(state, world, opts.lastFF, opts.needed || null);
+    case 'away': return awayView(state, world);
+    case 'aides': return instructionsView(state, world);
     case 'vote': return voteView(state, world, arg);
     case 'ending': return endingView(state, world);
     case 'settings': return settingsView(state);

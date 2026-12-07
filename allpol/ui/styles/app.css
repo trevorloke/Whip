@@ -1202,3 +1202,53 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-obit-tribute { display: flex; gap: 10px; align-items: flex-start; }
 .ui-succession .ui-endbar { position: static; margin-top: 12px; }
 @media (max-width: 560px) { .ui-obit-body { grid-template-columns: 1fr; } .ui-obit-face { max-width: 180px; margin: 0 auto; } .ui-obit-record th { white-space: normal; } }
+
+/* ------------------------------------------------------------------ the aides: standing instructions, "While you were away" */
+.ui-aides > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.ui-aides > summary .ui-dim { font-size: 13.5px; flex: 1 1 260px; }
+.ui-aides[open] > summary { margin-bottom: 10px; }
+.ui-aide-team { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 4px; }
+.ui-aide-team .ui-dim { display: block; font-size: 13.5px; }
+.ui-aide-classes { display: grid; gap: 8px; margin: 0 0 12px; }
+.ui-aide-row { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 14px; align-items: center; padding: 6px 0; border-top: 1px solid var(--ap-line); }
+.ui-aide-row:first-child { border-top: 0; }
+.ui-aide-cls { font-weight: 700; }
+.ui-aide-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-aides .ui-pill { color: var(--u-text); }
+.ui-aides .ui-pill.is-on { color: #fff; }
+.ui-aides h3 { margin: 12px 0 4px; font-size: 15px; }
+.ui-away > h2 { margin-bottom: 6px; }
+.ui-away-sum { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ui-away-sum li { border: var(--u-line); background: var(--u-card2); padding: 8px 10px; font-size: 13.5px; }
+.ui-away-sum b { display: block; font: 700 24px/1.1 var(--u-serif); }
+.ui-away-sum li.is-need { background: var(--u-gold); color: #2a1c18; }
+.ui-away-totals, .ui-away-wrong, .ui-away-praise { margin: 0 0 14px; }
+.ui-away h3 { margin: 14px 0 6px; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ui-away-wrong ul, .ui-away-praise ul { margin: 0; padding-left: 20px; }
+.ui-away-wrong li { color: var(--u-red-text); } .ui-away-wrong li .ui-dim { color: var(--u-dim); }
+.ui-away-praise li { color: var(--u-green-text); }
+.ui-away-fx { display: inline-block; margin: 0 6px 4px 0; padding: 1px 8px; border: 1.5px solid currentColor; border-radius: 999px; font: 700 12.5px/1.6 var(--u-sans); white-space: nowrap; }
+.ui-away-fx.is-up { color: var(--u-green-text); } .ui-away-fx.is-down { color: var(--u-red-text); }
+.ui-away-group { border-top: 2px solid var(--u-edge); margin-top: 14px; }
+.ui-away-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ui-away-item { border-left: 4px solid var(--u-stone); padding: 2px 0 4px 12px; min-width: 0; }
+.ui-away-item.is-need { border-left-color: var(--u-gold); } .ui-away-item.is-wrong { border-left-color: var(--u-lib); }
+.ui-away-item p { margin: 2px 0; }
+.ui-away-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.ui-away-how { font-size: 12.5px; color: var(--u-dim); text-transform: uppercase; letter-spacing: .06em; }
+.ui-away-subj { font-weight: 600; }
+.ui-away-note { color: var(--u-text); font-size: 14.5px; }
+.ui-away-good { color: var(--u-green-text); } .ui-away-bad { color: var(--u-red-text); }
+.ui-away-reply { margin: 4px 0; } .ui-away-reply > summary { cursor: pointer; color: var(--u-link); font-size: 14px; }
+.ui-away-asked, .ui-away-sent { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--ap-line); background: var(--u-card2); color: var(--u-text); }
+.ui-away-sent { border-left-color: var(--u-pc); }
+.ui-away-asked p, .ui-away-sent p { margin: 0 0 4px; font: 15px/1.5 var(--u-serif); }
+.ui-away-asked cite, .ui-away-sent cite { display: block; font: italic 12.5px/1.4 var(--u-sans); color: var(--u-dim); }
+.ui-away-more { margin-top: 10px; } .ui-away-more > summary { cursor: pointer; color: var(--u-link); font-weight: 600; margin-bottom: 10px; }
+.ui-heldnote > summary { color: var(--u-dim); }
+.ui-ff-hint { margin: 8px 0; }
+@media (max-width: 560px) {
+  .ui-aide-row { grid-template-columns: 1fr; }
+  .ui-away-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-aide-modes .ui-pill { flex: 1 1 calc(50% - 6px); justify-content: center; }
+}

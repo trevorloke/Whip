@@ -26,7 +26,7 @@ import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './hous
 import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { situation, tvGraphics, forumSlots, deskForumPost, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
-import { liveLines, qpSlots, debateSlots, keepSceneLines } from './live.js';
+import { liveLines, qpSlots, debateSlots, keepSceneLines, raceDebateWeeks } from './live.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
@@ -36,6 +36,8 @@ import { partyOf } from './parties.js';
 import { openOfficeWeek, proposeSchedule } from './office.js';
 import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
+import { sweep as aidesSweep, beginAway, endAway, aideStop, aideSlots, keepAideLines, lapsePost } from './aides.js';
+import { deliverPost } from './post.js';
 
 export const CHAPTER_END_WEEK = 29;
 export const CONTINUATION_ELECTION_WEEK = 38;
@@ -101,6 +103,9 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   // 5. inbox: openers worded by last week's world turn; pool events from last week's picks
   deliverOpeners(state, world, state.openerBodies || {});
   state.openerBodies = {};
+  // the post: letters past their time are settled (nothing an aide answered or held counts as silence), then today's mail
+  lapsePost(state, world);
+  deliverPost(state, world);
   applyPendingEvents(state, world);
   // 7. briefing hooks
   state.briefing = briefing(state, world);
@@ -295,7 +300,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   forum[wk] = slots.map((sl) => ({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, replyTo: sl.reply_to || null, text: gmPosts[sl.slot_id] || deskForumPost(state, world, sl, { S }), gm: !!gmPosts[sl.slot_id] }));
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
-  if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world)]); keepWorkLines(state, wt.scene_lines); }
+  if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
   // a private word from the GM's desk, now and then
   const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S }) : null);
   // 18. feed and wrap
@@ -403,8 +408,16 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     // of a leaders' debate held this week (who did well in each round is already decided)
     // ... and this turn's own work and coverage (a provincial member's question, a reporter's day in the Gallery):
     // a few short accounts the game master may rewrite from the desk's, the result already decided
-    sceneSlots: [...qpSlots(state, world, state.week + 1), ...debateSlots(state, world), ...workSlots(state, { max: 3 })].slice(0, LIMITS.world_turn?.sceneLines || 20).map(({ speaker_id, to_id, topic_id, ...x }) => x),
+    // ... and, at the end of a fast-forward, the replies the player's aides sent while the player was away
+    sceneSlots: sceneSlotsFor(state, world),
   };
+}
+/** The scene slots of a world turn, in order of need: the live scenes, the aides' replies of a fast-forward, the player's own work. */
+function sceneSlotsFor(state, world) {
+  const cap = LIMITS.world_turn?.sceneLines || 20;
+  const aide = aideSlots(state, { max: 5 });
+  const live = [...qpSlots(state, world, state.week + 1), ...debateSlots(state, world)];
+  return [...live.slice(0, cap - aide.length), ...aide, ...workSlots(state, { max: 3 })].slice(0, cap).map(({ speaker_id, to_id, topic_id, ...x }) => x);
 }
 /** What a later world turn needs to know of an earlier week it also covers (a two-week turn, a fast-forward). */
 export function bundleLines(week, ctx) {
@@ -441,9 +454,28 @@ function pruneFeeds(state) {
 }
 
 // ------------------------------------------------------------------------------------------------ fast-forward (§6.4)
+/**
+ * Does week `n` hold something the player has a part in and must be there for: a vote in the House, election day,
+ * their own party's convention, a debate they are in, their nomination meeting, a by-election they are contesting?
+ * Returns a reason in words, or null. A two-week turn does not run such a week on its own, and a fast-forward stops
+ * before it (a nomination challenge or a confidence matter is never slept through).
+ */
+export function playerNeeded(state, world, n = state.week + 1) {
+  const s = state, p = s.player;
+  const v = s.house.pendingVotes.find((x) => x.week === n || (x.confidence && x.week <= n));
+  if (v) return v.confidence ? 'A vote of confidence is due in the House.' : 'A vote is due in the House.';
+  if (s.electionDue && s.electionDue.week === n) return 'The country votes.';
+  if ((s.races || []).some((r) => r.status === 'open' && r.conventionWeek === n && r.party === p.party)) return 'Your party chooses its leader.';
+  // scenes the player has a part in: their own debate in a leadership race, the leaders' debate, the nomination meeting
+  if ((s.races || []).some((r) => r.status === 'open' && r.candidates.some((c) => c.id === p.id) && raceDebateWeeks(r).includes(n))) return 'Your debate in the leadership race.';
+  if (s.electionDue && s.electionDue.week - n === 3 && s.parties[p.party]?.leaderId === p.id) return 'The leaders\' debate.';
+  if (p.contest?.kind === 'nomination' && p.contest.meetingWeek === n) return 'Your nomination meeting.';
+  if (Object.values(s.house.byElections || {}).some((b) => b.status === 'called' && b.playerCandidate && b.pollingWeek === n)) return 'Polling day in your by-election.';
+  return null;
+}
 /** Can the coming weeks fast-forward? Recess, no stop due. */
 export function canFastForward(state, world) {
-  return !isSitting(world, state.week + 1) && !stopConditions(state, world, state.week + 1).length && !state.ending;
+  return !isSitting(world, state.week + 1) && !stopConditions(state, world, state.week + 1).length && !state.ending && !aideStop(state, world) && !playerNeeded(state, world, state.week + 1);
 }
 /**
  * Fast-forward up to `maxWeeks` recess weeks from the wrap of the current week: each with the Standing Plan, halved
@@ -459,15 +491,23 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
   const lines = [];
   const lapsedCards = [];
   const useGm = !!gm && !gm.noDigest;
+  // the player's aides keep the office going: everything that was waiting, and everything that arrives, is answered,
+  // accepted, declined or held in the player's name (aides.js); nothing is left on read
+  beginAway(state, world, { maxWeeks });
   for (let i = 0; i < maxWeeks; i++) {
     const w = state.week + 1;
     if (isSitting(world, w)) { stopReason = { kind: 'sitting', text: 'The House sits.' }; break; }
     const stops = stopConditions(state, world, w, last);
     if (stops.length) { stopReason = stops[0]; break; }
-    // urgent cards lapse while the weeks run; the wrap names them
-    const lapsed = state.hand.filter((h) => h.urgent);
-    if (lapsed.length) { state.hand = state.hand.filter((h) => !h.urgent); state.log.push({ week: state.week, type: 'cards_lapsed', n: lapsed.length }); for (const h of lapsed) { const t = h.title || (world.cards || []).find((c) => c.id === h.cardId)?.title || 'An urgent matter'; if (!lapsedCards.includes(t)) lapsedCards.push(t); } }
+    // a week the player has a part in (election day, a convention, a nomination meeting) is never slept through
+    const part = playerNeeded(state, world, w);
+    if (part) { stopReason = { kind: 'needed', text: part }; break; }
+    // something only the player can answer, of a kind the player asked to be stopped for
+    const need = aideStop(state, world);
+    if (need) { stopReason = need; break; }
+    if (i === 0) aidesSweep(state, world, { mode: 'ff' });
     beginWeek(state, world, { autoPlan: true });
+    aidesSweep(state, world, { mode: 'ff' });
     // The quiet weeks run at the desk. The week the batch is expected to end on gets the one world turn, built by
     // the same context builder as any turn (every context key, the live-scene record included) and told which
     // weeks it covers; if the batch ends early instead, the digest call below does the same job.
@@ -485,14 +525,16 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
   if (weeks.length && written) state.wraps[end].digest = state.wraps[end].summary;
   else if (weeks.length && useGm && last?.ctx) {
     // the batch stopped on a week the desk wrote: one digest call, with the full context of that week and nothing to pick or fill
-    const ctx = { ...last.ctx, weeks, ledgerDigest: lines.slice(-16), candidates: [], maxEvents: 0, inboxSlots: [], newNpcSlots: [], forumSlots: [], sceneSlots: [], commentaryVoices: [], cartoon: null, npcMoves: [], gossip: [], headlineBand: [5, 8], adviceDue: true, liveScenes: liveLines(state, world, { weeks: Math.max(2, weeks.length) }) };
+    const ctx = { ...last.ctx, weeks, ledgerDigest: lines.slice(-16), candidates: [], maxEvents: 0, inboxSlots: [], newNpcSlots: [], forumSlots: [], sceneSlots: aideSlots(state, { max: 5 }), commentaryVoices: [], cartoon: null, npcMoves: [], gossip: [], headlineBand: [5, 8], adviceDue: true, liveScenes: liveLines(state, world, { weeks: Math.max(2, weeks.length) }) };
     const res = await gm.call('world_turn', buildPayload(state, world, 'world_turn', { ctx }), {});
     const v = res?.ok ? res.result : null;
     if (v) {
       state.wraps[end].digest = v.week_summary;
       if (v.gm_advice && !res.desk) { state.wraps[end].advice = v.gm_advice; if (state.lastWrap?.week === end) state.lastWrap.advice = v.gm_advice; }
+      if (!res.desk) keepAideLines(state, v.scene_lines || []);
     }
   }
+  endAway(state, world, { weeks, stop: stopReason });
   return { state, weeks, stopReason, wraps, wrap: wraps[wraps.length - 1] || null, lapsed: lapsedCards };
 }
 

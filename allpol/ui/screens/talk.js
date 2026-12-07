@@ -3,6 +3,7 @@
 // promises); the reply streams in as the game master writes it.
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, slipFrom, slipBody, slipSubject, slipOptions } from '../core.js';
 import { CHANNELS, inRolodex } from '../bridge.js';
+import { awayReport, routineButton, waitingCount } from '../kit/away.js';
 
 const MENU_LABEL = {
   'D-support-post': 'Ask them to put in a word with the whip for a caucus post',
@@ -31,9 +32,13 @@ function inbox() {
   const list = tv.threads.map((t) => {
     const full = safeView(`thread:${t.id}`);
     const last = full?.exchanges?.[full.exchanges.length - 1];
-    return { id: t.id, channel: t.channel, with: t.channel === 'scrum' ? (full?.participants || []).filter((p) => p.kind !== 'player') : [t.with], title: t.topic || CHANNELS[t.channel]?.label || 'Conversation', last: last ? { text: last.text, at: `Week ${last.week}` } : { text: t.open ? 'Waiting for you' : 'Closed', at: '' }, unread: t.open && last && last.who?.kind !== 'player' };
+    return { id: t.id, channel: t.channel, with: t.channel === 'scrum' ? (full?.participants || []).filter((p) => p.kind !== 'player') : [t.with], title: t.topic || CHANNELS[t.channel]?.label || 'Conversation', last: last ? { text: last.via ? `Sent for you by ${last.via.name}: ${last.text}` : last.text, at: `Week ${last.week}` } : { text: t.open ? 'Waiting for you' : 'Closed', at: '' }, unread: t.open && last && last.who?.kind !== 'player' };
   }).reverse();
-  return `<section class="ui-pm"><header class="ui-pagehead"><h1>Messages</h1><p>Phone calls, notes, meetings, dinners and letters. ${tv.allowance.cap - tv.allowance.used} of ${tv.allowance.cap} exchanges left this week.</p><a class="ui-btn ui-btn--gold" href="#pm/new">${art.icon('telephone', { size: 16 })} Start a conversation</a></header>
+  const nLetters = (s.inbox.letters || []).filter((l) => !l.answered).length;
+  const rep = S.awayShown ? g().awayReport() : null;
+  return `<section class="ui-pm"><header class="ui-pagehead"><h1>Messages</h1><p>Phone calls, notes, meetings, dinners and letters. ${tv.allowance.cap - tv.allowance.used} of ${tv.allowance.cap} exchanges left this week.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#pm/new">${art.icon('telephone', { size: 16 })} Start a conversation</a>${routineButton(waitingCount())}</div></header>
+  ${rep && rep.mode === 'routine' && rep.to === s.week ? awayReport(rep) : ''}
+  ${nLetters ? `<p class="ui-more-link"><a href="#intray">${nLetters} letter${nLetters > 1 ? 's' : ''} waiting in the in-tray ›</a></p>` : ''}
   ${slips.length ? `<h2>While you were out</h2><div class="ui-slips">${slips.map((x) => { const f = slipFrom(x); return `<a class="ui-sliplink" href="#pm/slip/${esc(x.id)}">${art.envelope({ kind: 'slip', from: f?.name, of: f?.role, who: f, text: slipSubject(x), callBack: true, time: x.lapseWeek ? `by week ${x.lapseWeek}` : '' })}</a>`; }).join('')}</div>` : ''}
   <h2>Conversations</h2>${list.length ? art.pmList(list) : '<p class="ui-empty">No conversations yet. Pick up the phone.</p>'}
   <p class="ui-more-link"><a href="#board/groups">Group chats ›</a> · <a href="#board/venues">Venues on and off the Hill ›</a> · <a href="#rolodex">Your Rolodex ›</a></p></section>`;
@@ -46,8 +51,11 @@ function slipView(id) {
   const x = (s.inbox.slips || []).find((y) => y.id === id);
   if (!x) return `<section class="ui-panel"><p>That message has gone.</p><a href="#pm">Messages</a></section>`;
   const from = slipFrom(x);
+  const A = x.aide || null;
+  const note = A?.text ? `<blockquote class="ui-away-sent"><p>${esc(A.text)}</p><cite>${A.held ? 'A holding reply, sent' : A.declined ? 'Declined' : 'Answered'} in your name by ${esc(A.name)}, your ${esc(A.title)}${A.held ? '. It still waits for your own answer.' : ''}</cite></blockquote>` : '';
   return `<section class="ui-pm-slip"><p class="ui-kicker"><a href="#pm">Messages</a></p>${art.envelope({ kind: 'slip', from: from?.name, of: from?.role, who: from, text: slipBody(x), callBack: true, time: weekOfLabel(s.week) })}
-  <div class="ui-tray-acts">${x.answered ? `<p class="ui-ok">Answered.</p>` : slipOptions(x).map((o) => `<button type="button" class="ui-btn${o.id === 'R-call' ? ' ui-btn--gold' : ''}" data-action="slip" data-slip="${esc(x.id)}" data-opt="${esc(o.id)}">${esc({ 'R-call': 'Call back now', 'R-ignore': 'Ignore it' }[o.id] || o.label.charAt(0).toUpperCase() + o.label.slice(1))}</button>`).join('')}</div></section>`;
+  ${note}
+  <div class="ui-tray-acts">${x.answered ? `<p class="ui-ok">${A?.text ? `Answered for you by ${esc(A.name)}.` : A?.filed ? `Read and filed by ${esc(A.name)}.` : 'Answered.'}</p>${A?.threadId ? `<a class="ui-btn ui-btn--small" href="#pm/${esc(A.threadId)}">The record ›</a>` : ''}` : slipOptions(x).map((o) => `<button type="button" class="ui-btn${o.id === 'R-call' ? ' ui-btn--gold' : ''}" data-action="slip" data-slip="${esc(x.id)}" data-opt="${esc(o.id)}">${esc({ 'R-call': 'Call back now', 'R-ignore': 'Ignore it' }[o.id] || o.label.charAt(0).toUpperCase() + o.label.slice(1))}</button>`).join('')}</div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a new conversation
@@ -74,7 +82,7 @@ function convo(id) {
   if (!t) return `<section class="ui-panel"><p>That conversation is not on file.</p><a href="#pm">Messages</a></section>`;
   const others = t.channel === 'scrum' ? t.participants.filter((p) => p.kind !== 'player') : [t.with];
   const lastNpc = [...t.exchanges].reverse().find((e) => e.who?.kind !== 'player');
-  const msgs = t.exchanges.map((e, i) => ({ id: `${t.id}-${i}`, kind: 'chat', author: e.who, body: e.text, at: `Week ${e.week}`, expression: e.who?.expression }));
+  const msgs = t.exchanges.map((e, i) => ({ id: `${t.id}-${i}`, kind: 'chat', author: e.who, body: e.text, at: `Week ${e.week}`, expression: e.who?.expression, via: e.via || null }));
   const allowance = g().view('threads').allowance;
   const ch = CHANNELS[t.channel] || {};
   const open = t.status === 'open';

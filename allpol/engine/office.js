@@ -410,10 +410,12 @@ export function openOfficeWeek(state, world) {
     // the riding staffer picks up what the MP left; a lapsed request costs a little
     const s = o.staff.riding;
     if (s && rng.chance(clamp(0.2 + eff(s) * 0.1, 0, 0.8))) { q.status = 'solved'; q.how = 'staff'; applyDelta(state, { path: 'local', amount: q.stakes * 0.4, reason: `${s.name} sorted it: ${q.subject}`, kind: 'office' }); }
+    // a constituent who had a holding letter from the office was not ignored: a fraction of the cost (aides.js)
+    else if (q.aide?.held) { q.status = 'lapsed'; applyDelta(state, { path: 'local', amount: -0.15 * q.stakes, reason: `Only a holding letter: ${q.subject}`, kind: 'office' }); }
     else { q.status = 'lapsed'; applyDelta(state, { path: 'local', amount: -0.5 * q.stakes, reason: `Nobody called back: ${q.subject}`, kind: 'office' }); }
   }
   o.requests = o.requests.filter((x) => x.status === 'open' || x.week >= state.week - 4);
-  for (const a of o.lobby.asks.filter((x) => x.status === 'open' && x.week < state.week - 1)) a.status = 'lapsed';
+  for (const a of o.lobby.asks.filter((x) => x.status === 'open' && x.week < state.week - 1 && !(x.holdUntil >= state.week))) a.status = 'lapsed';
   progressQuests(state, state.week - 1);
   for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
   if (hasOffice(state)) newRequests(state, world, rng);

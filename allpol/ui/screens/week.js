@@ -7,6 +7,7 @@ import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 import { pollsPanel } from './elections.js';
 import { openWaiting } from '../kit/waiting.js';
+import { awayReport, instructionsPanel, onAidesAction } from '../kit/away.js';
 
 export function render({ sub, args }) {
   if (sub === 'ff') return ffPage();
@@ -45,6 +46,7 @@ function wrap(week) {
   ${w.applause?.lines?.length ? `<div class="ui-panel ui-applause-report"><h2>Hear, hear!</h2><p class="ui-dim">Applause is public, so it counts a little: for the author, for the side and for the issue.</p><ul>${w.applause.lines.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
   ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}
   ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div></div>
+  ${current && !d.canFastForward && !s.ending ? ffHint() : ''}
   ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'What happens now ›' : 'On to the next turn ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
 }
 // one line per cause (the same cause twice is summed), no internal tags, the small change folded into one line
@@ -60,6 +62,13 @@ function ledgerReasons(reasons = []) {
   const rest = rows.slice(6);
   return top + (rest.length ? `<li class="ui-dim">${rest.length} smaller item${rest.length > 1 ? 's' : ''} <i>${fmt(rest.reduce((n, [, a]) => n + a, 0))}</i></li>` : '');
 }
+/** Why the fast-forward is not offered, when the reason is one the player can change (a call their aides may not take). */
+function ffHint() {
+  let v = null;
+  try { v = g().view('ff'); } catch { return ''; }
+  if (!v?.blocked || /House sits/.test(v.blocked)) return '';
+  return `<p class="ui-help ui-ff-hint">Fast-forward is not offered yet: ${esc(v.blocked)} <a href="#office/aides">Change what stops the clock ›</a></p>`;
+}
 function voiceName(id) { const v = (W().voices || []).find((x) => x.voice_id === id); if (!v) return ''; const n = v.bylineNpcId ? who(v.bylineNpcId)?.name : null; const o = (W().outlets || []).find((x) => x.id === v.outlet)?.name; return [n, o].filter(Boolean).join(', ') || (v.kind === 'letter' ? 'A reader writes' : ''); }
 
 // ------------------------------------------------------------------------------------------------ fast-forward
@@ -67,15 +76,24 @@ let ffRunning = false;
 function ffPage() {
   const s = st();
   const v = g().view('ff');
+  const I = v.instructions;
+  const team = (I?.aides || []).map((a) => `${a.name}, your ${a.title}`);
+  const teamLine = team.length > 1 ? `${team.slice(0, -1).join(', ')} and ${team[team.length - 1]}` : team[0] || 'Your aide';
   if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
+    // offered once, open, the first time the player comes to the button; afterwards it is a folded line
+    if (I && !I.seen) S.ffOffered = true;
     const to = v.until ? `to ${v.until.why} (${weekOfLabel(v.until.week)})` : 'through the recess';
-    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>The quiet weeks of recess run on your saved Standing Plan only. Nothing else is booked and no invitation is accepted for you. It stops the moment something needs you, and tells you why. Urgent cards in your hand lapse.</p></header><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
+    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>The quiet weeks run on your saved Standing Plan only. Nothing else is booked and no hour of yours is promised to anyone.</p>
+    <p><b>Nobody is left on read.</b> ${esc(teamLine)} ${team.length > 1 ? 'answer' : 'answers'} what is waiting and what arrives, in your name: calls, letters, people at the door, invitations, lobbyists. What truly needs you is held with a holding reply, or stops the clock. You get a full report when you are back.</p></header>
+    ${v.blocked ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>It would stop at once:</b> ${esc(v.blocked)}</p><p class="ui-help">Deal with it first, or change what stops the clock below.</p></div>` : ''}
+    ${I ? instructionsPanel(I, { offered: true, open: !I.seen || !!S.ffOffered }) : ''}
+    <div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
   }
   S.ffDone = false;
-  return `<section class="ui-ff"><header class="ui-pagehead"><h1>While the House was up</h1><p>${esc(v.digest || '')}</p></header>
+  return `<section class="ui-ff"><header class="ui-pagehead"><h1>While you were away</h1><p>${esc(v.digest || '')}</p></header>
   ${v.stopReason ? `<div class="ui-panel ui-stop">${art.stamp('STOP', { tone: '#c0392b', size: 90 })}<p><b>Stopped:</b> ${esc(v.stopReason.text || v.stopReason.kind)}</p></div>` : ''}
-  ${(v.lapsed || []).length ? `<p class="ui-dim">Cards that lapsed while you were away: ${esc(v.lapsed.join(', '))}.</p>` : ''}
-  <ul class="ui-ffweeks">${(v.weeks || []).map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>
+  ${awayReport(v.away, { title: 'What was done in your name' })}
+  ${(v.weeks || []).length ? `<h2>The weeks, one by one</h2><ul class="ui-ffweeks">${v.weeks.map((w) => `<li><a href="#wrap/${w}">${esc(weekOfLabel(w))}</a></li>`).join('')}</ul>` : ''}
   <div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">This week's wrap</a><button type="button" class="ui-btn ui-btn--gold" data-action="next-week">On to next week ›</button></div></section>`;
 }
 
@@ -120,7 +138,8 @@ export function mount(root, { sub }) {
   const st0 = root.querySelector('.ui-ending-stamp[data-stamp-text]');
   if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg); } catch { st0.innerHTML = svg; } }
 }
-export async function onAction(act) {
+export async function onAction(act, el) {
+  if (S.route?.name === 'ff' && await onAidesAction(act, el)) return true;
   if (act === 'death-successor') { S.successor = st().ending?.kind === 'retired' ? 'retire' : 'death'; S.creation = null; location.hash = '#new'; return true; }
   if (act === 'ending-cancel') { const r = g().cancelEnding(); if (r.ok) { touch(); location.hash = '#office'; } else toast(esc(r.error || 'Not possible.'), { kind: 'warn' }); return true; }
   if (act === 'next-week') {
@@ -136,8 +155,8 @@ export async function onAction(act) {
   }
   if (act === 'run-ff') {
     if (S.busy) return true;
-    S.busy = true; ffRunning = true;
-    const wait = openWaiting({ kicker: 'Fast-forward', title: 'The quiet weeks go by', sub: 'Your Standing Plan runs; it stops the moment something needs you.', readyText: 'You are needed again.', passText: (n) => `Week ${n} goes by.`, goLabel: 'See what happened ›' });
+    S.busy = true; ffRunning = true; S.ffOffered = false; S.aidesOpen = false;
+    const wait = openWaiting({ kicker: 'Fast-forward', title: 'The quiet weeks go by', sub: 'Your Standing Plan runs and your aides answer in your name; it stops the moment something needs you.', readyText: 'You are needed again.', passText: (n) => `Week ${n} goes by.`, goLabel: 'See what happened ›' });
     let ok = true;
     try {
       await g().fastForward({ maxWeeks: 12, onProgress: (p) => wait.progress(p) });

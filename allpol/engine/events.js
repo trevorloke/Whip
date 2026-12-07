@@ -360,6 +360,6 @@ export function stopConditions(state, world, w = state.week + 1, lastResolve = n
   const region = world.ridingById[state.player.ridingId].region;
   for (const be of Object.values(state.house.byElections)) if (be.status === 'vacant' && be.vacantWeek === state.week && world.ridingById[be.ridingId].region === region) reasons.push({ kind: 'byelection', ref: be.ridingId, text: `A by-election in ${world.ridingById[be.ridingId].name}` });
   if ((state.player.hours.watch || []).includes('my_riding') && (lastResolve?.riding?.big || false)) reasons.push({ kind: 'watch', text: 'Something happened in your riding.' });
-  if (state.inbox.slips.some((s) => s.kind === 'opener' && s.openerKind === 'leader')) reasons.push({ kind: 'leader', text: 'The leader is calling.' });
+  if (state.inbox.slips.some((s) => s.kind === 'opener' && s.openerKind === 'leader' && !s.answered && !s.aide?.held)) reasons.push({ kind: 'leader', text: 'The leader is calling.' });
   return reasons;
 }

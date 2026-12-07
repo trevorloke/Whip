@@ -197,7 +197,7 @@ export function prepareExchange(state, world, threadId, text) {
   const a = allowance(state);
   if (!t.unsolicited && a.used + 1 > a.cap + 1e-9) return { ok: false, error: "Their office takes a message: you've used this week's conversations.", allowance: true };
   const ch = CHANNELS[t.channel];
-  const mine = t.exchanges.filter((e) => e.who === state.player.id).length;
+  const mine = t.exchanges.filter((e) => e.who === state.player.id && !e.aide).length;
   if (mine >= ch.cap) return { ok: false, error: `A ${ch.label.toLowerCase()} runs to ${ch.cap} exchanges.`, cap: true };
   const clean = stripTags(text).trim();
   const maxW = ch.maxWords || LIMITS.message.maxWords;
@@ -250,7 +250,7 @@ export function applyReply(state, world, threadId, playerText, reply, { exchange
   if (reply.asks?.menu_id) promise = { askId: reply.asks.menu_id, pending: true, label: GENERIC_ASKS.find((x) => x.id === reply.asks.menu_id)?.label };
   if (reply.perception) addPerception(state, t.npcId, reply.perception);
   if (t.channel === 'scrum') rotateScrum(state, world, t);
-  const capReached = t.exchanges.filter((e) => e.who === p.id).length >= CHANNELS[t.channel].cap;
+  const capReached = t.exchanges.filter((e) => e.who === p.id && !e.aide).length >= CHANNELS[t.channel].cap;
   if (closed || capReached) closeThread(state, world, threadId);
   return { threadId, speakerId: t.npcId, reply: reply.reply, mood: reply.mood, intent: reply.intent, deal, promise, allowance: { used: a.used, cap: a.cap }, closed: t.status === 'closed', desk, nextSpeakerId: t.channel === 'scrum' ? t.npcId : null, trust: rel.trust, npcName: n?.name };
 }
@@ -443,7 +443,8 @@ function openerBody(state, world, o, n) {
     month: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][(Number(String(state.date).slice(5, 7)) || 6) - 1],
   };
   const lines = T[1](c);
-  return { subject: T[0], text: lines[rng.int(0, lines.length - 1)] };
+  const text = lines[rng.int(0, lines.length - 1)];
+  return { subject: T[0], text, about: text.includes(c.issue) ? c.issue : null };
 }
 /** Deliver openers as in-tray slips (beginWeek step 5). */
 export function deliverOpeners(state, world, bodies = {}) {
@@ -452,7 +453,7 @@ export function deliverOpeners(state, world, bodies = {}) {
     const B = openerBody(state, world, o, n);
     const gmB = bodies[o.slotId];
     const real = gmB && /^[A-Z]/.test(String(gmB.subject || '')) && !String(gmB.body || '').toLowerCase().startsWith(String(o.purpose).toLowerCase()) && String(gmB.body || '').length > 30;
-    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: real ? gmB.subject : B.subject, text: real ? gmB.body : B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip' });
+    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: real ? gmB.subject : B.subject, text: real ? gmB.body : B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip', purpose: o.purpose || null, about: real ? null : B.about || null });
   }
   state.openersNext = [];
 }
@@ -462,7 +463,9 @@ export function closeIdle(state, world) {
   state.inbox.slips = state.inbox.slips.filter((s) => {
     if (s.answered || state.week < s.lapseWeek) return true;
     if (s.kind === 'opener' || s.kind === 'bar_warning') {
-      if (s.from) queueRegard(state, s.from, s.gatekeeper ? CONVERSATION.gatekeeperLapse : CONVERSATION.lapseRegard, 'you never called back', { source: 'code' });
+      // a holding reply from the player's office is not silence: the cost is a fraction of an ignored call (aides.js)
+      const held = !!s.aide?.held;
+      if (s.from) queueRegard(state, typeof s.from === 'string' ? s.from : s.from.id, held ? (s.gatekeeper ? CONVERSATION.heldGatekeeperLapse : CONVERSATION.heldLapseRegard) : s.gatekeeper ? CONVERSATION.gatekeeperLapse : CONVERSATION.lapseRegard, held ? 'your office sent a holding reply, and you never followed it' : 'you never called back', { source: 'code' });
       out.lapsed.push(s.id);
     }
     return false;

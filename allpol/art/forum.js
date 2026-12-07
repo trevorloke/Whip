@@ -229,7 +229,7 @@ export function hoursPanel(left, total, opts = {}) {
 export function chatMessage(p, opts = {}) {
   const x = p || {};
   const mine = x.author && x.author.kind === 'player';
-  return `<div class="ap-chat${mine ? ' is-mine' : ''}" data-post="${esc(x.id || '')}">${mine ? '' : face(x.author, { size: 'sm', mode: opts.mode, expression: x.expression })}<div class="ap-chat-bubble"><span class="ap-chat-who">${x.author ? nameTag(x.author) : ''}${x.at ? `<time>${esc(x.at)}</time>` : ''}</span>${paras(x.body)}</div></div>`;
+  return `<div class="ap-chat${mine ? ' is-mine' : ''}" data-post="${esc(x.id || '')}">${mine ? '' : face(x.author, { size: 'sm', mode: opts.mode, expression: x.expression })}<div class="ap-chat-bubble"><span class="ap-chat-who">${x.author ? nameTag(x.author) : ''}${x.at ? `<time>${esc(x.at)}</time>` : ''}</span>${paras(x.body)}${x.via ? `<span class="ap-chat-via">Sent in your name by ${esc(x.via.name)}, your ${esc(x.via.title)}</span>` : ''}</div></div>`;
 }
 
 /**

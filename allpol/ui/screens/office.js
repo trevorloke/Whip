@@ -7,11 +7,14 @@ import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, part
 import { composeHref } from './forum.js';
 import { openWaiting } from '../kit/waiting.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
+import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesAction } from '../kit/away.js';
 
 export function render({ args }) {
   if (S.route.name === 'intray') return intray();
   if (args[0] === 'end') return endWeekPage();
   if (args[0] === 'staff') return staffPage();
+  if (args[0] === 'aides') return aidesPage();
+  if (args[0] === 'away') return awayPage();
   return desk();
 }
 
@@ -59,7 +62,8 @@ function desk() {
       ${d.campaign ? campaignPanel(d.campaign) : ''}
       <section class="ui-panel ui-panel--write"><h2>${art.icon('quill', { size: 20 })} Write something</h2><p class="ui-help">Judged writing costs hours and moves the numbers. Your aide can read it first.</p><div class="ui-writes">${writeLinks(d)}</div></section>
       ${officePanels()}
-      <section class="ui-panel"><h2>${art.icon('envelope', { size: 20 })} The in-tray</h2><p>${plural(intray.slips || 0, 'phone slip')}, ${plural(intray.letters || 0, 'letter')}, ${plural(intray.cards || 0, 'card')} on the desk.</p>${intrayPreview()}<a class="ui-btn" href="#intray">Open the in-tray</a></section>
+      <section class="ui-panel"><h2>${art.icon('envelope', { size: 20 })} The in-tray</h2><p>${plural(intray.slips || 0, 'phone slip')}, ${plural(intray.letters || 0, 'letter')}, ${plural(intray.cards || 0, 'card')} on the desk.</p>${intrayPreview()}<div class="ui-tray-acts"><a class="ui-btn" href="#intray">Open the in-tray</a>${routineButton(waitingCount())}</div></section>
+      ${aidesMini()}
     </div>
     <div class="ui-office-side">
       <section class="ui-panel ui-panel--stand"><h2>Where you stand</h2><ul class="ui-stands">${d.bars.map(standBar).join('')}</ul></section>
@@ -126,17 +130,41 @@ function intrayPreview() {
   const sl = it.slips.filter((x) => !x.answered).slice(0, 2);
   return sl.length ? `<div class="ui-slips ui-slips--mini">${sl.map((x) => { const f = slipFrom(x); return art.envelope({ kind: 'slip', from: f?.name, of: f?.role, who: f, text: slipSubject(x), callBack: true, time: x.lapseWeek ? `answer by week ${x.lapseWeek}` : '' }); }).join('')}</div>` : '';
 }
+/** A holding reply an aide sent, shown beside the thing it answers (which still waits for the player). */
+function heldNote(h) {
+  return h ? `<details class="ui-away-reply ui-heldnote"><summary>A holding reply went out in your name: ${esc(h.by)}, your ${esc(h.title)}</summary><blockquote class="ui-away-sent"><p>${esc(h.text || '')}</p><cite>Sent in your name by ${esc(h.by)}. It still waits for your own answer.</cite></blockquote></details>` : '';
+}
+/** My Office: who answers for the player, how, and the last report. Collapsed; never forced. */
+function aidesMini() {
+  let v = null, last = null;
+  try { v = g().aideInstructions(); last = g().awayReport(); } catch { return ''; }
+  if (!v) return '';
+  return `${instructionsPanel(v, { open: false })}${last && last.n ? `<p class="ui-more-link"><a href="#office/away">${last.mode === 'ff' ? 'While you were away: the last report' : 'What your aide answered for you'} (${last.n}${last.needYou ? `, ${last.needYou} still need you` : ''}) ›</a></p>` : ''}`;
+}
+function aidesPage() {
+  const v = g().aideInstructions();
+  const last = g().awayReport();
+  return `<section class="ui-office"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>Your aides</h1><p>They answer in your name when you fast-forward, and whenever you ask them to take the routine ones. Tell them how; or leave it, and they will use their judgement.</p></header>
+  ${instructionsPanel(v)}${last && last.n ? `<p class="ui-more-link"><a href="#office/away">The last report ›</a></p>` : ''}</section>`;
+}
+function awayPage() {
+  const v = g().awayReport();
+  return `<section class="ui-office"><p class="ui-kicker"><a href="#office">My Office</a> · <a href="#office/aides">Standing instructions</a></p>${awayReport(v) || '<section class="ui-panel"><p>Your aides have had nothing to report yet.</p></section>'}</section>`;
+}
 function intray() {
   const s = st();
   const it = g().view('intray');
-  const slips = it.slips.map((x) => { const f = slipFrom(x); return `<article class="ui-tray-item${x.answered ? ' is-done' : ''}">${art.envelope({ kind: x.kind === 'invite' ? 'invitation' : 'slip', from: f?.name, of: f?.role, who: f, text: slipBody(x), callBack: true, urgent: x.lapseWeek && x.lapseWeek <= s.week, time: weekOfLabel(s.week) })}<div class="ui-tray-acts">${x.answered ? `<p class="ui-ok">Answered: ${esc(optLabel(x, x.answered))}</p>` : slipOptions(x).map((o) => `<button type="button" class="ui-btn ui-btn--small${o.id === 'R-call' ? ' ui-btn--gold' : ''}" data-action="slip" data-slip="${esc(x.id)}" data-opt="${esc(o.id)}">${esc(optLabel(x, o.id, o.label))}</button>`).join('')}${f?.id && !x.answered ? `<a class="ui-btn ui-btn--small" href="#person/${esc(f.id)}">Who is this?</a>` : ''}</div></article>`; }).join('');
-  const letters = (it.letters || []).map((l) => `<article class="ui-tray-item">${art.envelope({ kind: 'letter', from: l.from?.name || l.from, to: who(s.player.id)?.name, who: l.from?.id ? l.from : null, text: l.text || l.subject })}<div class="ui-tray-acts">${(l.options || []).map((o) => `<button type="button" class="ui-btn ui-btn--small" data-action="slip" data-slip="${esc(l.id)}" data-opt="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div></article>`).join('');
+  const slips = it.slips.map((x) => { const f = slipFrom(x); return `<article class="ui-tray-item${x.answered ? ' is-done' : ''}">${art.envelope({ kind: x.kind === 'invite' ? 'invitation' : 'slip', from: f?.name, of: f?.role, who: f, text: slipBody(x), callBack: true, urgent: x.lapseWeek && x.lapseWeek <= s.week, time: weekOfLabel(s.week) })}${heldNote(x.held)}<div class="ui-tray-acts">${x.answered ? `<p class="ui-ok">Answered: ${esc(optLabel(x, x.answered))}</p>` : slipOptions(x).map((o) => `<button type="button" class="ui-btn ui-btn--small${o.id === 'R-call' ? ' ui-btn--gold' : ''}" data-action="slip" data-slip="${esc(x.id)}" data-opt="${esc(o.id)}">${esc(optLabel(x, o.id, o.label))}</button>`).join('')}${f?.id && !x.answered ? `<a class="ui-btn ui-btn--small" href="#person/${esc(f.id)}">Who is this?</a>` : ''}</div></article>`; }).join('');
+  const letters = (it.letters || []).map((l) => `<article class="ui-tray-item" data-letter="${esc(l.id)}">${art.envelope({ kind: 'letter', from: l.from?.name || l.from, of: l.from?.role, to: who(s.player.id)?.name, who: l.from?.id ? l.from : null, text: l.text || l.subject })}<p class="ui-dim"><b>${esc(l.subject || '')}</b>${l.lapseWeek ? ` · answer by ${esc(weekOfLabel(l.lapseWeek).replace(/^Week of /, 'the week of '))}` : ''}</p>${heldNote(l.held)}<div class="ui-tray-acts">${(l.options || []).map((o) => `<button type="button" class="ui-btn ui-btn--small${/^L-(self|go)$/.test(o.id) ? ' ui-btn--gold' : ''}" data-action="letter" data-id="${esc(l.id)}" data-opt="${esc(o.id)}">${esc(o.label)}</button>`).join('')}${l.from?.id ? `<a class="ui-btn ui-btn--small" href="#person/${esc(l.from.id)}">Who is this?</a>` : ''}</div></article>`).join('');
+  const answered = (it.answered || []).map((l) => `<li class="ui-req"><b>${esc(l.from?.name || '')}</b>: ${esc(l.subject || '')} <span class="ui-chip">${l.declined ? 'declined for you' : 'answered for you'}</span><details class="ui-away-reply"><summary>Read the letter and the reply that went out</summary><blockquote class="ui-away-asked"><p>${esc(l.text || '')}</p></blockquote><blockquote class="ui-away-sent"><p>${esc(l.reply)}</p><cite>Sent in your name by ${esc(l.by)}, your ${esc(l.title)}</cite></blockquote></details></li>`).join('');
   const cards = it.cards.map((c) => `<article class="ui-card">${c.npc ? art.face(who(c.npc), { size: 'sm' }) : art.icon('star', { size: 26 })}<div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><div class="ui-tray-acts">${c.choices.map((ch) => `<button type="button" class="ui-btn ui-btn--small" data-action="card" data-card="${esc(c.cardId)}" data-choice="${esc(ch.id)}">${esc(ch.label)}</button>`).join('')}<button type="button" class="ui-btn ui-btn--small" data-action="card-discard" data-card="${esc(c.cardId)}">Set aside</button></div></div></article>`).join('');
   const stories = (it.storylets || []).map((x) => `<article class="ui-card ui-card--storylet">${art.icon('eye', { size: 26 })}<div><h3>${esc(x.title || 'A matter')}</h3><p>${esc(x.text || '')}</p><div class="ui-tray-acts">${(x.choices || []).map((ch) => `<button type="button" class="ui-btn ui-btn--small" data-action="storylet" data-id="${esc(x.id)}" data-choice="${esc(ch.id)}">${esc(ch.label)}</button>`).join('')}</div></div></article>`).join('');
   const arcs = it.arcs || {};
-  return `<section class="ui-intray"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>The in-tray</h1><p>Phone slips lapse if you leave them. Cards cost hours when played.</p></header>
+  const rep = S.awayShown ? g().awayReport() : null;
+  return `<section class="ui-intray"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>The in-tray</h1><p>Phone slips and letters lapse if you leave them. Cards cost hours when played. Your aide can take the routine ones.</p><div class="ui-tray-acts">${routineButton(waitingCount())}<a class="ui-btn ui-btn--small" href="#office/aides">Standing instructions ›</a></div></header>
+  ${rep && rep.mode === 'routine' && rep.to === s.week ? awayReport(rep) : ''}
   <h2>Phone slips and invitations</h2><div class="ui-slips">${slips || '<p class="ui-empty">No slips.</p>'}</div>
-  ${letters ? `<h2>Letters</h2><div class="ui-slips">${letters}</div>` : ''}
+  <h2>Letters</h2><div class="ui-slips">${letters || '<p class="ui-empty">No letters waiting.</p>'}</div>${answered ? `<h3>Answered for you lately</h3><ul class="ui-reqs">${answered}</ul>` : ''}
   <h2>On the desk</h2><div class="ui-cards">${cards || '<p class="ui-empty">Nothing on the desk.</p>'}${stories}</div>
   <h2>Projects for the riding</h2><p class="ui-help">A project runs over several weeks: lobbying, letters, a minister's sign-off. Pitch one and it lands in your plan.</p>
   <ul class="ui-arcs">${(arcs.open || []).map((a) => `<li class="is-open"><b>${esc(a.title)}</b> <span class="ui-chip">under way</span>${a.stage ? ` <span class="ui-dim">${esc(a.stage)}</span>` : ''}</li>`).join('')}${(arcs.pitchable || []).map((a) => `<li><b>${esc(a.title)}</b><button type="button" class="ui-btn ui-btn--small" data-action="arc" data-arc="${esc(a.id)}">Take it on</button></li>`).join('')}</ul></section>`;
@@ -187,6 +215,7 @@ export function mount(root) {
   });
 }
 export async function onAction(act, el) {
+  if (await onAidesAction(act, el)) return true;
   if (act === 'plan-step') { const d = g().view('desk'); setPlan(d.hours.plan.map((a) => (a.activityId === el.dataset.act ? { ...a, hours: Math.round((a.hours + +el.dataset.d) * 10) / 10 } : a))); return true; }
   if (act === 'plan-remove') { const d = g().view('desk'); setPlan(d.hours.plan.filter((a) => a.activityId !== el.dataset.act)); return true; }
   if (act === 'plan-veto') { g().answerProposal(false); confirmPlan(); touch(); toast('Vetoed. The diary is yours to fill.'); S.keepScroll = true; S.render(); return true; }
@@ -262,7 +291,7 @@ function officePanels() {
   if (o.work.length) out.push(`<section class="ui-panel"><h2>${art.icon('star', { size: 20 })} Your own work</h2><p class="ui-help">Things only someone in your position can do. Hours come off this week; each once a week.</p><label class="ui-field"><span>On what? (optional)</span><input type="text" data-work-topic maxlength="60"></label><ul class="ui-reqs">${o.work.map((w) => `<li class="ui-req"><b>${esc(w.label)}</b> <span class="ui-dim">${w.hours} h${w.cost ? ` · $${w.cost}` : ''}</span><p>${esc(w.note)}</p>${w.told ? `<blockquote class="ui-told"><p>${esc(w.told)}</p></blockquote>` : ''}<button type="button" class="ui-btn ui-btn--small" data-action="work" data-id="${esc(w.id)}" ${w.done ? 'disabled title="Done this week"' : ''}>${w.done ? 'Done this week' : 'Do it'}</button></li>`).join('')}</ul></section>`);
   if (o.hasOffice) {
     const staff = ['riding', 'hill'].map((k) => { const s = o.staff[k]; return `<li><b>${esc(o.roles[k].label)}</b>: ${s ? `${esc(s.name)} <span class="ui-dim">(skill ${s.skill}/5, ${esc(s.focus.replace('_', ' '))}, morale ${Math.round(s.morale)})</span>` : '<i>vacant</i>'}</li>`; }).join('');
-    const reqs = o.requests.map((q) => `<li class="ui-req"><b>${esc(q.subject)}</b><p>${esc(q.text)}</p><p class="ui-dim">Answer by week ${q.due}. Stakes ${'●'.repeat(q.stakes)}</p><div class="ui-tray-acts">${Object.entries(o.handle).map(([k, h]) => `<button type="button" class="ui-btn ui-btn--small" data-action="req" data-id="${esc(q.id)}" data-how="${k}" title="${esc(h.note)}">${esc(h.label)}${h.hours ? ` (${h.hours} h)` : ''}</button>`).join('')}</div></li>`).join('');
+    const reqs = o.requests.map((q) => `<li class="ui-req"><b>${esc(q.subject)}</b><p>${esc(q.text)}</p><p class="ui-dim">Answer by week ${q.due}. Stakes ${'●'.repeat(q.stakes)}</p>${q.aide?.held ? heldNote({ by: q.aide.name, title: q.aide.title, text: q.aide.text }) : ''}<div class="ui-tray-acts">${Object.entries(o.handle).map(([k, h]) => `<button type="button" class="ui-btn ui-btn--small" data-action="req" data-id="${esc(q.id)}" data-how="${k}" title="${esc(h.note)}">${esc(h.label)}${h.hours ? ` (${h.hours} h)` : ''}</button>`).join('')}</div></li>`).join('');
     out.push(`<section class="ui-panel"><h2>${art.icon('lamp', { size: 20 })} The constituency office</h2><p class="ui-help">Home is ${esc(o.travel.hours)} h from the Hill each way. ${esc(o.travel.note)}</p><ul>${staff}</ul><a href="#office/staff">Staff and hiring ›</a>
     <h3>Constituents at the door</h3>${reqs ? `<ul class="ui-reqs">${reqs}</ul>` : '<p class="ui-empty">Nobody waiting this week.</p>'}${o.recent.length ? `<p class="ui-dim">Lately: ${o.recent.map((r) => `${esc(r.subject)} (${esc(r.status)})`).join('; ')}</p>` : ''}</section>`);
   }
@@ -272,7 +301,7 @@ function officePanels() {
     const HOW = { agree: 'agreed', listen: 'heard them out', refuse: 'refused', agreed: 'they agreed', heard: 'they heard you out', refused: 'they refused', soured: 'they took it badly', delivered: 'delivered', lost: 'client lost' };
     const open = o.lobby.open.map((a) => a.kind === 'inbound'
       ? `<div class="ui-req"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)} <span class="ui-chip">comes to you</span><p>“${esc(a.ask)}”</p><p class="ui-dim">In it for you: ${esc(a.offer)}. It touches your client, ${esc(a.client)}.</p><div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">Say yes</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Think about it</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Say no</button></div></div>`
-      : `<div class="ui-req"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)}, for ${esc(a.client)}<p>Wants you to: ${esc(lowerKeep(a.ask))}. Offers: ${esc(a.offer)}.</p><div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">${o.position === 'media' ? 'Take it, on background (they will expect a story)' : 'Agree (a promise you must keep)'}</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Hear them out</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Refuse the meeting</button></div></div>`).join('');
+      : `<div class="ui-req"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)}, for ${esc(a.client)}<p>Wants you to: ${esc(lowerKeep(a.ask))}. Offers: ${esc(a.offer)}.</p>${a.aide?.held ? heldNote({ by: a.aide.name, title: a.aide.title, text: a.aide.text }) : ''}<div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">${o.position === 'media' ? 'Take it, on background (they will expect a story)' : 'Agree (a promise you must keep)'}</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Hear them out</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Refuse the meeting</button></div></div>`).join('');
     const ledger = o.lobby.ledger.map((l) => `<li><b>Week ${l.week}</b> · ${l.dir === 'out' ? 'you went to' : 'came to you:'} ${esc(l.name)}${l.role ? ` <span class="ui-dim">(${esc(l.role)})</span>` : ''} for ${esc(l.client)}: ${esc(lowerKeep(l.ask))}. <b>${esc(HOW[l.how] || l.how)}</b>${l.effects?.length ? `: ${esc(fxText(l.effects))}` : ''}${l.note ? `; ${esc(l.note)}` : ''}${l.progress != null && l.dir === 'out' ? ` <span class="ui-dim">(file at ${l.progress} of 3)</span>` : ''}</li>`).join('');
     out.push(`<section class="ui-panel"><h2>${art.icon('handshake', { size: 20 })} ${o.lobby.book ? 'People who want something from you' : o.position === 'media' ? 'Lobbyists with something to show you' : 'Lobbyists'}</h2>${open || '<p class="ui-empty">Nobody at the door this week.</p>'}${ledger ? `<h3>Influence ledger</h3><p class="ui-help">Every dealing, who asked whom for what, and what it moved.</p><ul class="ui-ledger-told">${ledger}</ul>` : ''}</section>`);
   }

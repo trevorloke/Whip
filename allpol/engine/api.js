@@ -3,7 +3,7 @@
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
 import { loadWorld } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN } from './creation.js';
-import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, bundleLines } from './turn.js';
+import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, bundleLines, playerNeeded } from './turn.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
 import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
@@ -33,6 +33,7 @@ import * as obit from './obituary.js';
 import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
 import { deskAnswer } from './askgm.js';
+import * as aides from './aides.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
@@ -75,7 +76,7 @@ export class Game {
   on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
   emit(evt, data) { for (const f of this.listeners[evt] || []) { try { f(data); } catch { /* a listener never breaks the game */ } } }
   changed() { this.emit('change'); }
-  view(name, opts = {}) { return makeView(this.state, this.world, name, { gm: this.gm, canFF: this.state.phase === 'wrap' && canFastForward(this.state, this.world), lastFF: this.lastFF, ...opts }); }
+  view(name, opts = {}) { return makeView(this.state, this.world, name, { gm: this.gm, canFF: this.state.phase === 'wrap' && canFastForward(this.state, this.world), lastFF: this.lastFF, needed: name === 'ff' && this.state.phase === 'wrap' ? playerNeeded(this.state, this.world) : null, ...opts }); }
   invariants() { return checkInvariants(this.state, this.world); }
   get week() { return this.state.week; }
   get phase() { return this.state.phase; }
@@ -308,11 +309,38 @@ export class Game {
     if (!slip || slip.answered) return { ok: false, error: 'That slip is gone.' };
     slip.answered = optionId; slip.answeredWeek = s.week;
     let threadId = null;
-    if (optionId === 'R-call' && slip.from) { const r = this.openThread({ npcId: slip.from, channel: 'phone', topic: slip.subject || '' }); threadId = r.threadId || null; }
+    if (optionId === 'R-call' && slip.from) {
+      const r = this.openThread({ npcId: typeof slip.from === 'string' ? slip.from : slip.from.id, channel: 'phone', topic: slip.subject || '' });
+      threadId = r.threadId || null;
+      // a call returned in person is worth more than any reply from the office; a held call picked up afterwards
+      // earns the full personal value, and the conversation opens with what was said and the holding reply (aides.js)
+      if (threadId) { aides.personalCallback(s, this.world, slip); aides.seedThread(s, slip, threadId); }
+    }
     else if (optionId === 'R-ignore' && slip.from) queueRegard(s, slip.from, -1, 'did not return the call', { source: 'code' });
     s.log.push({ week: s.week, type: 'slip', ref: slipId, choice: optionId });
     this.changed();
     return { ok: true, threadId };
+  }
+  // -------------------------------------------------------------------------------------------- the aides
+  /** The standing instructions panel: the classes and switches this position has, and who the aides are. */
+  aideInstructions() { return aides.instructionsView(this.state, this.world); }
+  /** Change the standing instructions: {classes: {press: 'brief'}, switches: {noPress: false}, reset?: true}. */
+  setAideInstructions(patch = {}) { aides.setInstructions(this.state, patch); this.changed(); return aides.instructionsView(this.state, this.world); }
+  /** "Have my aide answer the routine ones": everything waiting that is plainly routine, now. @returns the report */
+  aideRoutine() {
+    this.requireOpen();
+    aides.sweep(this.state, this.world, { mode: 'routine' });
+    this.changed();
+    return aides.awayView(this.state, this.world);
+  }
+  /** The last "While you were away" report (a fast-forward, or the routine ones answered on request), or null. */
+  awayReport() { return aides.awayView(this.state, this.world); }
+  /** A letter: 'L-self' | 'L-go' | 'L-aide' | 'L-decline'. */
+  answerLetter(id, how) {
+    if (how === 'L-self' || how === 'L-go') this.requireOpen();
+    const r = aides.answerLetter(this.state, this.world, id, how);
+    this.changed();
+    return r;
   }
   playCard(cardId, choiceId) { this.requireOpen(); const r = play(this.state, this.world, cardId, choiceId); this.changed(); return r; }
   discardCard(cardId) { const r = discard(this.state, cardId); this.changed(); return { ok: r }; }
@@ -422,14 +450,7 @@ export class Game {
     if (hold || (s.settings.turnWeeks ?? 2) < 2 || s.ending) return false;
     const n = s.week + 1;
     if (stopConditions(s, this.world, n).length) return false;
-    if (s.house.pendingVotes.some((v) => v.week === n || (v.confidence && v.week <= n))) return false;
-    if (s.electionDue && s.electionDue.week === n) return false;
-    if ((s.races || []).some((r) => r.status === 'open' && r.conventionWeek === n && r.party === s.player.party)) return false;
-    // scenes the player has a part in: their own debate in a leadership race, the leaders' debate, the nomination meeting
-    if ((s.races || []).some((r) => r.status === 'open' && r.candidates.some((c) => c.id === s.player.id) && liveScenes.raceDebateWeeks(r).includes(n))) return false;
-    if (s.electionDue && s.electionDue.week - n === 3 && s.parties[s.player.party]?.leaderId === s.player.id) return false;
-    if (s.player.contest?.kind === 'nomination' && s.player.contest.meetingWeek === n) return false;
-    if (Object.values(s.house.byElections || {}).some((b) => b.status === 'called' && b.playerCandidate && b.pollingWeek === n)) return false;
+    if (playerNeeded(s, this.world, n)) return false;
     return true;
   }
   holdWeek(opts = {}) { return this.endWeek({ ...opts, hold: true }); }

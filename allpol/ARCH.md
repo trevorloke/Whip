@@ -125,6 +125,8 @@ DESIGN §16 M0 names `state, rng, time, effects, validate, house, seats, npc, ev
 | `seats.js` | The seat model (§9.3) on all 282 ridings, by-elections (swing × 1.5 against the government), the 1980 replay harness | `baseShares`, `projectRiding`, `projectAll`, `byElection` |
 | `milestones.js` | **Cosmetic milestones** (badges): checks the `data/milestones.json` tests after each judged document and at each wrap; records `{id, week}`; never moves a meter and is never an Accomplishment (§4.6 stays the only gate currency) | `checkMilestones(state, world, trigger) → newlyEarned[]` |
 | `turn.js` | The weekly pipeline (§6): `beginWeek`, `resolveWeek` (code order) → GM world turn → feed → wrap; fast-forward batches; NMR; the slice ending | `beginWeek`, `resolveWeek`, `fastForward` |
+| `aides.js` | The aides (owner feedback 7 Dec): during a fast-forward, or on request, the player's staff (or the position's equivalent) answer everything waiting in the player's name by standing instructions: answered, accepted, declined with a reason, or held with a holding reply; the "While you were away" report; worth by who answered; the stops | `sweep`, `beginAway`, `endAway`, `aideStop`, `awayView`, `instructionsView`, `setInstructions`, `answerLetter`, `aideSlots`, `keepAideLines` |
+| `post.js` | The post: the week's letters, fitted to the position and written from the live issues and the riding | `deliverPost`, `writeLetter`, `letterOptions`, `LETTERS` |
 | `views.js` | Pure selectors that turn state into the view models the CLIENT renders (§8). The **only** state reader the UI uses. Every person in every view is a **`Who`** (§8.2) | `deskView`, `composerView`, `threadsView`, `threadView`, `intrayView`, `houseView`, `chamberView`, `caucusView`, `ridingView`, `rolodexView`, `npcCardView`, `pulseView`, `mapView`, `careerView`, `feedView`, `papersView`, `gossipView`, `hansardView`, `wrapView`, `ffView`, `voteView`, `endingView`, `creationCatalog`, `bpPreview` |
 | `gmreq.js` | Builds GM payloads from state (GM-CONTRACT §4–5); tag-strips player text | `buildPayload(state, world, kind, args)` |
 | `gm.js` | The adapter: `RemoteGM` (API.md transport, SSE, live-text extraction, desk fallback) and `MockGM` (deterministic desk heuristics, canned lines, templates; `judgePolicy` for sims); hold queue | `createGM(opts)` (GM-CONTRACT §6) |
@@ -389,6 +391,10 @@ game.endWeek({onProgress})                              // → Promise<WrapView>
 game.holdWeek()                                         // NMR
 game.nextWeek()                                         // after reading the wrap
 game.fastForward({onProgress})                          // → Promise<{weeks, stopReason, wrap}>
+game.aideInstructions() / game.setAideInstructions(patch) // the standing instructions panel; patch {classes, switches, reset}
+game.aideRoutine()                                      // "Have my aide answer the routine ones" → the report
+game.awayReport()                                       // the last "While you were away" report, or null
+game.answerLetter(id, 'L-self'|'L-go'|'L-aide'|'L-decline') // a letter from the in-tray
 game.save(slot?);  game.exportFile() → Blob;  game.setGmMode(m);  game.gmStatus();  game.settings(patch)
 game.setLook(look)                                      // the player's avatar (also part of creation choices)
 ```

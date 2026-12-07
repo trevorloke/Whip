@@ -75,6 +75,8 @@ export const CONVERSATION = F({
   caps: { phone: 6, note: 2, meeting: 8, dinner: 8, letter: 2, scrum: 3 },
   dinnerCost: 60, meetingCost: 0,
   seenTogether: 0.30, noteNeighbour: 0.05, idleWeeks: 4, lapseWeeks: 2, lapseRegard: -2, gatekeeperLapse: -5,
+  // a call that only ever got an aide's holding reply: far better than silence, still not an answer (aides.js)
+  heldLapseRegard: -0.5, heldGatekeeperLapse: -1,
   reachBase: 0.35, warmerOncePerThread: true, warmer: 3, cooler: -3, refused: -1,
   dealAcceptBase: 0.35,
 });

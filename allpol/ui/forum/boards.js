@@ -74,7 +74,7 @@ function talkThreads(board, prefix, label) {
     for (const [topic, posts] of by) {
       const title = String(topic).charAt(0).toUpperCase() + String(topic).slice(1);
       out.push({ id: `${prefix}-talk${wk}-${i}`, title: label ? `${label}: ${title}` : title, starter: who(posts[0].npcId), week: wk, order: 5 - i, tags: posts.some((x) => x.replyTo) ? ['About you'] : ['This week'],
-        posts: posts.map((x, j) => P('post', x.npcId, wk, Math.min(4, 2 + Math.floor(j / 2)), `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}` })) });
+        posts: posts.map((x, j) => P('post', x.npcId, wk, Math.min(4, 2 + Math.floor(j / 2)), `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}`, ...(x.aide ? { title: `Posted in your name by ${x.aide.name}, your ${x.aide.title}` } : {}) })) });
       i++;
     }
   }
