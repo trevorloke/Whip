@@ -4,6 +4,7 @@
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel } from '../core.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
+import { liveList } from './live.js';
 
 export function render({ sub, args }) {
   if (sub === 'chamber') return chamberPage();
@@ -20,13 +21,14 @@ function hub() {
   const divs = [...(s.house.divisions || [])].reverse().slice(0, 8);
   return `<section class="ui-house"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. 142 makes a majority.</p></header>
   <div class="ui-panel ui-commons"><div class="ui-commons-cap"><span>The House of Commons · 31st Parliament · 282 seats</span></div>${seatLegend(h.seats, { mine: s.player.party })}<div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div>${seatBar(h.seats, { total: 282, majority: 142 })}<p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></div>
-  ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. You can follow every sitting from the public gallery; the votes and Question Period belong to the members.</p>` : ''}
+  ${(() => { const on = g().live(); return on.length ? `<div class="ui-panel ui-live-hub"><h2>${art.icon('microphone', { size: 20 })} On now</h2>${liveList(on)}</div>` : ''; })()}
+  ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}
   <div class="ui-house-grid">
   <div class="ui-panel"><h2>${art.icon('ballot_box', { size: 20 })} Votes to come</h2>${h.votes.length ? `<ul class="ui-votes">${h.votes.map((v) => `<li class="${v.confidence ? 'is-confidence' : ''}"><a href="#vote/${esc(v.id)}"><b>${esc(v.motion)}</b><span>${v.confidence ? 'Confidence · ' : ''}${esc(v.tally?.text || '')}</span><span>${v.playerVote ? `You: ${esc(v.playerVote)}` : 'Not yet decided'}</span></a></li>`).join('')}</ul>` : '<p class="ui-dim">No recorded divisions scheduled this week.</p>'}
-  ${h.qp ? `<h2>${art.icon('microphone', { size: 20 })} Question Period</h2><p>${h.qp.maiden ? 'Your maiden question' : 'Your question'}, ${esc(h.qp.day)}: to ${art.nameTag(h.qp.minister)} on ${esc(h.qp.file)}. <a href="#thread/qp-${s.week}">Write it ›</a></p>` : ''}
+  ${h.qp ? `<h2>${art.icon('microphone', { size: 20 })} Question Period</h2><p>${h.qp.maiden ? 'Your maiden question' : 'Your question'}, ${esc(h.qp.day)}: to ${art.nameTag(h.qp.minister)} on ${esc(h.qp.file)}. <a href="#thread/qp-${s.week}">Write it ›</a> · <a href="#qp">Watch the hour live ›</a></p>` : ''}
   ${h.maidenSpeechOffered && !h.maiden.speech && (!s.player.position || s.player.position === 'mp') ? `<p>${art.icon('mace', { size: 16 })} The whip has offered you a slot for your maiden speech. <a href="#compose/commons/maiden_speech">Write it ›</a></p>` : ''}</div>
   <div class="ui-panel"><h2>Divisions taken</h2>${divs.length ? `<ul class="ui-divs">${divs.map((d) => `<li><a href="#vote/${esc(d.id)}">${art.stamp(d.yeas > d.nays ? 'CARRIED' : 'NEGATIVED', { tone: d.yeas > d.nays ? '#2f8a4c' : '#cf2a2f', size: 70 })}<span><b>${esc(d.title || d.motion || '')}</b> ${d.yeas}–${d.nays} · ${esc(weekOfLabel(d.week))}${d.playerVote ? ` · you voted ${esc(d.playerVote)}` : ''}</span></a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet this Parliament.</p>'}</div></div>
-  <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#board/qp">Question Period ›</a> · <a href="#pulse">Polls and the map ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#results">Election results ›</a></p></section>`;
+  <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#qp">Question Period, live ›</a> · <a href="#board/qp">The QP board ›</a> · <a href="#pulse">Polls and the map ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#results">Election results ›</a></p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the chamber

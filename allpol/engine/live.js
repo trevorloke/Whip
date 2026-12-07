@@ -19,6 +19,7 @@ const statsOf = (state, world, id) => state.generated?.[id]?.stats || world.npcs
 const posOf = (state) => state.player.position || 'mp';
 const attr = (state, k) => state.player.attrs?.[k] ?? 5;
 const live = (state) => (state.live ||= {});
+const mrS = (t) => `Mr. Speaker, ${/^(The|A|An|Every|There|This|That|We|Our|It|When|If|In|Negotiations|Ministers|Foreign) /.test(t) ? t[0].toLowerCase() + t.slice(1) : t}`;
 const ordinal = (n) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][n - 1] || `${n}th`;
 /** Apply a list of [path, amount] effects and return what moved, for the result card. */
 function apply(state, list, reason) {
@@ -81,7 +82,7 @@ export function qpRole(state) {
   if (state.parties[p.party]?.leaderId === p.id) return 'opp_leader';
   return p.party === gov ? 'gov_member' : 'opp_member';
 }
-const ROLE_LABEL = { pm: 'Prime Minister', opp_leader: 'party leader', opp_member: 'opposition member', gov_member: 'government member', senator: 'Senator, in the Senators\' gallery', press: 'Press Gallery, above the Speaker\'s chair', gallery: 'visitor, in the public gallery' };
+const ROLE_LABEL = { pm: 'the Prime Minister', opp_leader: 'a party leader', opp_member: 'an opposition member', gov_member: 'a government member', senator: 'a Senator, watching from the Senators\' gallery', press: 'a reporter in the Press Gallery, above the Speaker\'s chair', gallery: 'a visitor in the public gallery' };
 
 /** The player's options when the Speaker (or the moment) reaches them. */
 function qpOptions(state, world, role, ctx) {
@@ -156,11 +157,11 @@ function qpScript(state, world) {
     const r2 = rngFor(state, 'qp-ex', n);
     const fromLine = t.lines && ['PC', 'LIB', 'NDP'].includes(s.party) && t.lines[s.party];
     const q = s.friendly ? `Mr. Speaker, my constituents have followed the debate on ${t.title} closely. Could ${min.title} tell the House what the government has done, since the members opposite seem unwilling to hear it?`
-      : s.supp ? `A supplementary, Mr. Speaker. ${min.title === 'the Prime Minister' ? 'The Prime Minister' : 'The minister'} has given the House a speech and not an answer. Yes or no: will the government act on ${t.title} before this House rises?`
+      : s.supp ? `A supplementary, Mr. Speaker. ${min.title === 'the Prime Minister' ? 'The Prime Minister' : 'The minister'} has given the House a speech and not an answer. Yes or no: will the House have a plain answer${t.file === 'PM' ? '' : ` on ${t.title}`} before it rises?`
         : fromLine ? `Mr. Speaker, my question is for ${min.title}. ${fromLine} ${r2.pick(ASKS)}` : `Mr. Speaker, my question is for ${min.title}. ${r2.pick(t.q || [`The government has had months to act on ${t.title}. ${r2.pick(ASKS)}`])}`;
     const a = s.friendly ? `Mr. Speaker, I thank the honourable member for the question, and for the work done in the member's own constituency. ${t.lines?.[gov] || (t.a ? r2.pick(t.a) : 'The government is acting.')}`
       : s.supp ? `Mr. Speaker, the honourable member asks for yes or no on a question that deserves better than either. ${r2.pick(CLOSES)}`
-        : `Mr. Speaker, ${t.lines?.[gov] || r2.pick(t.a || ['the government is acting on it.'])} ${t.lines ? r2.pick(CLOSES) : ''}`.trim();
+        : `${mrS(t.lines?.[gov] || r2.pick(t.a || ['the government is acting on it.']))} ${t.lines ? r2.pick(CLOSES) : ''}`.trim();
     const heat = clamp(Math.round((s.lead ? 62 : s.friendly ? 22 : 45) + r2.normal(0, 12) + (s.supp ? 12 : 0)), 5, 98);
     ex.push({ n, party: s.party, askerId: asker, askerTitle: s.lead && asker === leaderOf(s.party) ? (s.party === opp[0] ? 'Leader of the Opposition' : `Leader of the ${pname(state, s.party)} Party`) : `Member for ${world.ridingById[ridingOf[asker]]?.name || 'the riding'}`, ministerId: min.id, ministerTitle: min.title.replace(/^the /, ''), topic: t, q, a, heat, lead: !!s.lead, supp: !!s.supp, friendly: !!s.friendly });
   });
@@ -196,7 +197,7 @@ export function qpScene(state, world) {
     return o;
   });
   return { ...base, sitting: true, day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'][rngFor(state, 'qp-live-day').int(0, 3)], exchanges, turn, done: done ? { choice: done.choice, won: done.won, text: done.text, effects: done.effects } : null,
-    order: exchanges.map((x) => ({ name: x.asker?.name, party: x.asker?.party, mine: !!x.mine })), rostered: S.rostered, writeHref: S.rostered && role !== 'pm' ? `#thread/qp-${state.week}` : null };
+    order: exchanges.map((x) => ({ name: x.asker?.name, party: x.asker?.party, mine: x.mine || null })), rostered: S.rostered, writeHref: S.rostered && role !== 'pm' ? `#thread/qp-${state.week}` : null };
 }
 
 /** The player takes their turn. Once a sitting week. */
@@ -274,7 +275,8 @@ export function platformOf(state, world, race, candId) {
   const planks = r.shuffle(PLANKS).slice(0, 3);
   const st = isP ? { debate: 50 + attr(state, 'oratory') * 5, organization: 40 + attr(state, 'organization') * 6, media: 40 + attr(state, 'media') * 6 } : statsOf(state, world, candId);
   const strength = [['debate', 'the best debater in the field'], ['organization', 'the best organization on the ground'], ['media', 'the candidate the cameras like']].sort((a, b) => (st[b[0]] || 0) - (st[a[0]] || 0))[0][1];
-  return { slogan: r.pick(SLOGANS), planks, base, strength };
+  const idx = Math.max(0, race.candidates.findIndex((c) => c.id === candId));
+  return { slogan: rngFrom(state.seed, 'slogans', race.id).shuffle(SLOGANS)[idx % SLOGANS.length], planks, base, strength };
 }
 export const raceDebateWeeks = (race) => { const span = race.conventionWeek - race.openedWeek; return [...new Set([race.openedWeek + Math.max(2, Math.round(span / 3)), race.conventionWeek - 2])].filter((w) => w > race.openedWeek && w < race.conventionWeek); };
 const DEBATE_STYLE = { attack: { label: 'Go after the front-runner', preview: 'The biggest swing either way (Oratory). Delegates remember a fight.' }, policy: { label: 'Out-prepare them', preview: 'Steady gain if you know your files (Policy). Rarely a headline.' }, unity: { label: 'Be everyone\'s second choice', preview: 'Small gain now; more delegates come to you when others drop off the ballot.' } };

@@ -6,15 +6,22 @@ import { readCount } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
 import * as K from '../kit/forum.js';
 import { hoursLeft } from '../forum/plan.js';
+import { liveList } from './live.js';
 
 export function side() {
   const s = st();
   const d = g().view('desk');
   if (s.ending) return `<section class="ui-sidecard ui-sidecard--hours"><h3>The end of the chapter</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#end">How it ends</a></section>`;
-  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The week is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The week in review</a></section>${notes()}`;
+  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The week is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The week in review</a></section>${onNow()}${notes()}`;
   const left = hoursLeft(d);
   const planned = d.hours.plan.reduce((n, a) => n + a.hours, 0);
-  return `${K.hoursCard(left, d.hours.budget, { week: weekOfLabel(s.week), note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' })}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
+  return `${K.hoursCard(left, d.hours.budget, { week: weekOfLabel(s.week), note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' })}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
+}
+/** Live events to walk into this week: Question Period, a leadership race, the campaign, a nomination, election night. */
+function onNow() {
+  let items = [];
+  try { items = g().live(); } catch { items = []; }
+  return items.length ? `<section class="ui-sidecard ui-sidecard--live"><h3>On now</h3>${liveList(items)}</section>` : '';
 }
 function notes() {
   const s = st();

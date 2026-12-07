@@ -1134,3 +1134,42 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-gm-word { border-left: 8px solid var(--u-gold); max-width: 760px; }
 .ui-gm-word p { line-height: 1.6; max-width: 66ch; }
 .ui-quote p + p { margin-top: 8px; }
+
+/* ------------------------------------------------------------------ live scenes (QP, races, campaign, nomination) */
+.ui-live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ui-live-list a { display: block; padding: 8px 10px; border: 2.5px solid var(--u-edge); background: var(--u-card2); color: var(--u-text); text-decoration: none; }
+.ui-live-list a:hover { background: var(--u-gold); color: #2a1c18; }
+.ui-live-list a:hover span { color: #2a1c18; }
+.ui-live-list b { display: block; } .ui-live-list span { color: var(--u-dim); font-size: 14px; }
+.ui-live-list li.is-urgent a { box-shadow: var(--u-shadow-sm); }
+.ui-live-dot { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--u-lib); animation: ui-live-pulse 1.4s ease-in-out infinite; }
+@keyframes ui-live-pulse { 50% { opacity: .25; } }
+.is-reduced .ui-live-dot { animation: none; }
+.ui-live-order { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; padding: 0; }
+.ui-live-order li { padding: 2px 8px; border: 2px solid var(--u-edge); background: var(--u-card2); font: 700 13px/1.5 var(--u-sans); }
+.ui-live-order li.is-done { opacity: .5; } .ui-live-order li.is-now { background: var(--u-gold); color: #2a1c18; } .ui-live-order li.is-mine { outline: 3px solid var(--u-lib); outline-offset: 1px; }
+.ui-live-ex, .ui-live-ballot, .ui-live-round { margin: 0 0 14px; padding: 12px; border: var(--u-line); background: var(--u-card); color: var(--u-text); box-shadow: var(--u-shadow-sm); }
+.ui-live-ex.is-mine { border-color: var(--u-lib); } .ui-live-ex.is-lead { background: var(--u-card2); }
+.ui-live-turn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin-bottom: 10px; }
+.ui-live-turn .ap-face { margin: 0; }
+.ui-live-turn--a { margin-left: 18px; } .ui-live-turn.is-best { background: var(--u-card2); } .ui-live-turn.is-mine .ui-live-who b { text-decoration: underline; }
+.ui-live-who { margin: 0 0 4px; } .ui-live-who small { color: var(--u-dim); }
+.ui-live-ex blockquote { margin: 0; padding: 0 0 0 10px; border-left: 4px solid var(--u-stone); font: 16px/1.5 var(--u-serif); }
+.ui-live-result { margin-top: 10px; padding: 10px; border: 2.5px dashed var(--u-edge); background: var(--u-card2); color: var(--u-text); }
+.ui-live-fx { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.ui-live-yours { border-color: var(--u-lib); }
+.ui-live-opts { display: grid; gap: 8px; margin: 8px 0; }
+.ui-live-opt { display: block; width: 100%; padding: 10px 12px; text-align: left; border: 2.5px solid var(--u-edge); background: var(--u-card); color: var(--u-text); font: inherit; cursor: pointer; min-height: 44px; }
+.ui-live-opt:hover, .ui-live-opt:focus-visible { background: var(--u-gold); color: #2a1c18; } .ui-live-opt:hover span, .ui-live-opt:hover q, .ui-live-opt:focus-visible span, .ui-live-opt:focus-visible q { color: #2a1c18; }
+.ui-live-opt.is-on { background: var(--u-gold); color: #2a1c18; box-shadow: var(--u-shadow-sm); } .ui-live-opt.is-on span { color: #2a1c18; }
+.ui-live-opt b { display: block; } .ui-live-opt span { display: block; color: var(--u-dim); font-size: 14px; } .ui-live-opt q { display: block; margin-top: 6px; font: italic 15px/1.45 var(--u-serif); color: var(--u-text); }
+.ui-live-next { position: sticky; bottom: 8px; z-index: 2; }
+.ui-live-cands { display: grid; gap: 12px; } @media (min-width: 900px) { .ui-live-cands { grid-template-columns: 1fr 1fr; } }
+.ui-live-cand { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; border: var(--u-line); background: var(--u-card2); color: var(--u-text); }
+.ui-live-cand.is-mine { border-color: var(--u-lib); } .ui-live-cand h3 { margin: 0 0 2px; } .ui-live-cand ul { margin: 6px 0; padding-left: 18px; } .ui-live-cand .ap-face { margin: 0; }
+.ui-live-slogan { margin: 0; font: italic 700 16px/1.3 var(--u-serif); }
+.ui-live-trail { list-style: none; margin: 0; padding: 0; } .ui-live-trail li { padding: 6px 0; border-bottom: 1px solid var(--ap-line); } .ui-live-trail small { color: var(--u-dim); margin-right: 4px; }
+.ui-live-trail li.is-debate, .ui-live-trail li.is-you { font-weight: 700; }
+.ui-live-leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; text-align: center; } .ui-live-leader { padding: 8px; border: 2px solid var(--ap-line); } .ui-live-leader.is-mine { border-color: var(--u-lib); } .ui-live-leader .ap-face { margin: 0 auto 4px; } .ui-live-leader p { margin: 2px 0; }
+.ui-live-ballot .ui-sb-track { display: block; min-width: 70px; } .ui-live-ballot .ui-sb-track > span { background: var(--u-gold); } .ui-live-ballot tr.is-mine td { text-decoration: underline; }
+.ui-sidecard--live .ui-live-list a { padding: 6px 8px; }

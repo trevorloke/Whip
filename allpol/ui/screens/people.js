@@ -70,7 +70,7 @@ function racesPanel() {
   if (!races.length) return '';
   return `<div class="ui-panel ui-races"><h2>Leadership races</h2>${races.map((r) => `<div class="ui-race"><h3>${esc(r.partyName)} ${r.status === 'open' ? `<span class="ui-chip">convention in ${esc(r.weeksLeft)} weeks</span>` : `<span class="ui-chip">won by ${esc(r.winner)} in ${esc(r.ballots.length)} ballot${r.ballots.length === 1 ? '' : 's'}</span>`}</h3>
   <ul>${r.candidates.map((c) => `<li><a href="#person/${esc(c.id)}">${esc(c.name)}</a>${c.player ? ' (you)' : ''}${c.rising ? ' <span class="ui-chip">new face</span>' : ''} · ${esc(c.support)} support${r.status === 'open' && r.party === st().player.party && !r.endorsed && !c.player ? ` <button type="button" class="ui-btn ui-btn--small" data-action="race-endorse" data-id="${esc(c.id)}">Endorse</button>` : ''}${r.endorsed === c.id ? ' <b>(your endorsement)</b>' : ''}</li>`).join('')}</ul>
-  ${r.canRun ? '<button type="button" class="ui-btn ui-btn--gold" data-action="race-run">Run for the leadership</button>' : ''}</div>`).join('')}</div>`;
+  <div class="ui-tray-acts">${r.canRun ? '<button type="button" class="ui-btn ui-btn--gold" data-action="race-run">Run for the leadership</button>' : ''}<a class="ui-btn" href="#race/${esc(r.id)}">${r.status === 'open' ? 'Platforms, delegates and debates ›' : 'Watch convention night ›'}</a></div></div>`).join('')}</div>`;
 }
 function floorPanel() {
   const s = st();

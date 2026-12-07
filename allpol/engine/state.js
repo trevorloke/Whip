@@ -91,7 +91,8 @@ export function checkInvariants(state, world) {
     if (n !== world.ridings.length) errs.push(`ridings in state ${n} != ${world.ridings.length}`);
     const mine = Object.entries(state.ridings).filter(([, r]) => r.mp === p.id);
     // A player defeated in a general election (the continuation's 1980 vote) legitimately holds none.
-    const allowed = state.ending?.kind === 'defeated' ? [0] : [1];
+    // Only a sitting member holds a riding: a candidate, Senator, staffer, journalist and the rest hold none.
+    const allowed = (p.position && p.position !== 'mp') || state.ending?.kind === 'defeated' ? [0] : [1];
     if (!allowed.includes(mine.length)) errs.push(`player holds ${mine.length} ridings`);
     let seats = 0;
     for (const party of Object.keys(state.parties)) seats += state.parties[party].seats || 0;

@@ -1,0 +1,234 @@
+// Live events as scenes (owner feedback 7 Dec): Question Period watched exchange by exchange with the player's own
+// turn; a leadership race (platforms, delegates, the trail, debates, convention night ballot by ballot); the campaign
+// trail and the leaders' debate; the nomination meeting; election night coming in from east to west. Every scene
+// reveals itself a step at a time: the player waits, watches, and acts when their turn comes.
+import { S, g, st, art, esc, toast, weekOfLabel } from '../core.js';
+import { shareBars } from './elections.js';
+import { seatBar, seatLegend } from '../kit/forum.js';
+import { sunburst } from '../kit/delight.js';
+
+const step = {}; // how far each scene has been revealed, by scene key
+const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
+const fx = (list) => ((list || []).length ? `<p class="ui-live-fx">${list.map((e) => `<span class="ui-chip ${e.amount >= 0 ? 'ui-chip--pmb' : 'ui-chip--whip'}">${esc(e.label)} ${esc(sign(e.amount))}</span>`).join(' ')}</p>` : '');
+const face = (w, size = 'sm') => { try { return w ? art.face(w, { size }) : ''; } catch { return ''; } };
+const dot = (p) => (p ? `<i class="ui-dot ui-dot--${esc(p)}"></i>` : '');
+const opts = (list, action, { chosen = null, data = '' } = {}) => `<div class="ui-live-opts">${list.map((o) => `<button type="button" class="ui-live-opt${chosen === o.id ? ' is-on' : ''}" data-action="${action}" data-id="${esc(o.id)}"${data} aria-pressed="${chosen === o.id}"><b>${esc(o.label)}</b>${o.preview ? `<span>${esc(o.preview)}</span>` : ''}${o.text ? `<q>${esc(o.text)}</q>` : ''}</button>`).join('')}</div>`;
+const back = '<p class="ui-more-link"><a href="#live">Everything that is on ›</a> · <a href="#house">The House ›</a></p>';
+
+export function render({ sub, args }) {
+  if (sub === 'qp') return qp();
+  if (sub === 'race') return race(args[0]);
+  if (sub === 'campaign') return campaign();
+  if (sub === 'nomination') return nomination();
+  if (sub === 'night') return night(args[0]);
+  return index();
+}
+
+/** The "on now" list (also drawn in the side panel and on the House hub). */
+export function liveList(items, { empty = '' } = {}) {
+  if (!items.length) return empty;
+  return `<ul class="ui-live-list">${items.map((x) => `<li class="${x.urgent ? 'is-urgent' : ''}"><a href="${esc(x.href)}"><b>${x.urgent ? '<span class="ui-live-dot" aria-hidden="true"></span>' : ''}${esc(x.label)}</b><span>${esc(x.note)}</span></a></li>`).join('')}</ul>`;
+}
+function index() {
+  const items = g().live();
+  const races = g().races().filter((r) => r.status !== 'open');
+  return `<section class="ui-live"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(st().week))}</p><h1>On now</h1><p>The events you can walk into this week: watch them as they happen, and take your turn when it comes.</p></header>
+  <div class="ui-panel">${liveList(items, { empty: '<p class="ui-dim">Nothing is on this week: the House is not sitting, and no race, campaign or nomination is under way. The next sitting brings Question Period back.</p>' })}</div>
+  <div class="ui-panel"><h2>Seen already</h2><p class="ui-more-link"><a href="#results">Election results ›</a> · <a href="#polls">The polling brief ›</a>${races.map((r) => ` · <a href="#race/${esc(r.id)}">${esc(r.partyName)} convention ›</a>`).join('')}</p></div></section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ Question Period
+function exchange(x, { done = null } = {}) {
+  const mine = x.mine && done;
+  return `<article class="ui-live-ex${x.mine ? ' is-mine' : ''}${x.lead ? ' is-lead' : ''}" id="qp-${x.i}">
+  <div class="ui-live-turn ui-live-turn--q">${face(x.asker)}<div><p class="ui-live-who">${dot(x.asker?.party)}<b>${esc(x.asker?.name || '')}</b>${x.mine === 'ask' ? ' (you)' : ''} <small>${esc(x.askerTitle)}</small> <span class="ui-chip ui-chip--question">${esc(x.topic)}</span></p><blockquote>${esc(x.q || '')}</blockquote></div></div>
+  <div class="ui-live-turn ui-live-turn--a">${face(x.minister)}<div><p class="ui-live-who">${dot(x.minister?.party)}<b>${esc(x.minister?.name || '')}</b>${x.mine === 'answer' ? ' (you)' : ''} <small>${esc(x.ministerTitle)}</small></p><blockquote>${esc(x.a || '')}</blockquote></div></div>
+  ${art.heckleMeter(x.heat, { label: 'The noise in the House' })}
+  ${mine ? `<div class="ui-live-result"><p><b>${done.won === true ? 'It worked.' : done.won === false ? 'It did not come off.' : 'Done.'}</b> ${esc(done.text)}</p>${fx(done.effects)}</div>` : ''}</article>`;
+}
+function qp() {
+  const sc = g().live('qp');
+  const s = st();
+  if (!sc.sitting) return `<section class="ui-live"><header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a></p><h1>Question Period</h1><p>${esc(sc.why)}${sc.nextWeek ? ` The House is back ${esc(weekOfLabel(sc.nextWeek))}.` : ''}</p></header><div class="ui-panel"><p class="ui-help">When the House sits, Question Period can be watched here as it happens: forty-five minutes, question by question, with your own turn in it.</p><a class="ui-btn" href="#board/qp">Past Question Periods on the board ›</a></div>${back}</section>`;
+  const key = `qp-${s.week}`;
+  const N = sc.exchanges.length;
+  const T = sc.turn;
+  const watchTurn = T.kind === 'watch';
+  // returning after your turn: everything stands revealed
+  let n = step[key] ?? (sc.done ? N : 0);
+  if (sc.done && !watchTurn) n = Math.max(n, T.index + 1);
+  if (!sc.done && n > T.index) n = T.index;
+  n = Math.min(N, n);
+  step[key] = n;
+  const myTurn = !sc.done && n === T.index;
+  const place = T.index < N ? `You are ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'][T.index] || 'late'} on the Speaker's list.` : 'Your part comes when the hour is over.';
+  const order = `<ol class="ui-live-order" aria-label="The order of questions">${sc.order.map((o, i) => `<li class="${i < n ? 'is-done' : ''}${i === n ? ' is-now' : ''}${o.mine ? ' is-mine' : ''}">${dot(o.party)}${esc(o.mine === 'ask' ? 'You' : (o.name || '').split(' ').slice(-1)[0])}${o.mine === 'answer' ? ' (you answer)' : o.mine === 'back' ? ' (your moment)' : ''}</li>`).join('')}</ol>`;
+  const shown = sc.exchanges.slice(0, n).map((x) => exchange(x, { done: sc.done })).join('');
+  let foot;
+  if (myTurn) {
+    foot = `<div class="ui-panel ui-live-yours" id="qp-turn"><h2>${art.icon('microphone', { size: 20 })} ${watchTurn ? 'Your move' : 'Your turn'}</h2><p>${esc(T.prompt)}</p>${opts(T.options, 'qp-act')}${sc.writeHref ? `<p class="ui-help">You are on the roster this week. <a href="${esc(sc.writeHref)}">Write your question in your own words, for the Gallery to judge ›</a></p>` : ''}</div>`;
+  } else if (n < N) {
+    foot = `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The Speaker calls the first question ›' : n === T.index - 1 && !sc.done ? 'Next question (then you) ›' : 'Next question ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${sc.done ? N : T.index}">${sc.done ? 'Read to the end' : watchTurn ? 'Skip to the end of the hour' : 'Skip to your turn'}</button></div>`;
+  } else {
+    foot = `<div class="ui-panel"><p><b>The Speaker: "Orders of the day."</b> Question Period is over for this week.</p>${sc.done && watchTurn ? `<div class="ui-live-result"><p>${esc(sc.done.text)}</p>${fx(sc.done.effects)}</div>` : ''}<div class="ui-tray-acts"><a class="ui-btn" href="#board/qp">Talk about it on the board</a><a class="ui-btn" href="#house">The House</a></div></div>`;
+  }
+  return `<section class="ui-live ui-qp"><header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(sc.day)}, ${esc(weekOfLabel(s.week))} · 2:15 p.m.</p><h1>Question Period, live</h1><p>You are here as ${esc(sc.roleLabel)}. ${sc.done ? 'You have had your turn this week.' : esc(place)}</p></header>
+  <div class="ui-panel ui-live-orderbox"><h2>The Speaker's list</h2>${order}<p class="ui-dim">${n} of ${N} questions heard.</p></div>
+  ${n === 0 ? `<div class="ui-panel"><p>The bells stop. The Speaker takes the Chair, prayers are read, the galleries fill. ${sc.floor ? 'You are in your seat.' : 'You find a place on the bench and lean forward.'}</p></div>` : ''}
+  <div class="ui-live-stream" aria-live="polite">${shown}</div>${foot}${back}</section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ a leadership race
+function candidateCard(c, sc) {
+  const m = sc.mine;
+  return `<article class="ui-live-cand${c.player ? ' is-mine' : ''}">${face(c.who, 'md')}<div><h3>${c.player ? esc(c.name) : `<a href="#person/${esc(c.id)}">${esc(c.name)}</a>`}${c.player ? ' (you)' : ''}${c.rising ? ' <span class="ui-chip">new face</span>' : ''}${m.endorsed === c.id ? ' <span class="ui-chip ui-chip--gm">your endorsement</span>' : ''}</h3>
+  <p class="ui-live-slogan">"${esc(c.platform.slogan)}"</p><p class="ui-dim">${esc(c.platform.base)} · ${esc(c.platform.strength)}</p>
+  <ul>${c.platform.planks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+  <p><b>${esc(c.delegates.toLocaleString('en-CA'))}</b> delegates committed · ${esc(c.share)}% of declared support</p>
+  ${c.endorsers.length ? `<p class="ui-dim">Endorsed by ${esc(c.endorsers.slice(0, 6).join(', '))}${c.endorsers.length > 6 ? ` and ${c.endorsers.length - 6} more` : ''}.</p>` : ''}
+  <div class="ui-tray-acts">${m.canEndorse && !c.player ? `<button type="button" class="ui-btn ui-btn--small" data-action="race-endorse" data-id="${esc(c.id)}">Endorse</button>` : ''}${!c.player ? `<a class="ui-btn ui-btn--small" href="#person/${esc(c.id)}">${m.press ? 'Interview' : 'Talk to the candidate'}</a>` : ''}</div></div></article>`;
+}
+function conventionNight(sc) {
+  const key = `conv-${sc.id}`;
+  const B = sc.ballots;
+  const n = Math.min(B.length, step[key] ?? 0);
+  step[key] = n;
+  const shown = B.slice(0, n).map((b, i) => `<div class="ui-live-ballot"><h3>The ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i]} ballot</h3>
+    <table class="ui-table"><tbody>${b.results.map((r, j) => `<tr class="${j === 0 ? 'is-win' : ''}${r.player ? ' is-mine' : ''}"><td>${esc(r.name)}${r.player ? ' (you)' : ''}</td><td>${esc(r.votes.toLocaleString('en-CA'))}</td><td><span class="ui-sb-track"><span style="width:${Math.max(1, r.share).toFixed(1)}%"></span></span></td><td>${esc(r.share)}%</td></tr>`).join('')}</tbody></table>
+    <p>${i === B.length - 1 ? `<b>${esc(b.results[0].name)} has a majority of the convention.</b>` : `${esc(b.dropped)} is last and is dropped from the ballot. ${esc(b.note || `Most of those delegates move to ${b.to}.`)} The floor is in motion: signs change hands, organizers run between the boxes.`}</p></div>`).join('');
+  const more = n < B.length;
+  return `<div class="ui-panel ui-live-convention"><h2>${art.icon('ballot_box', { size: 20 })} Convention night</h2><p>${esc(sc.delegates.total.toLocaleString('en-CA'))} delegates on the floor; ${esc(sc.delegates.toWin.toLocaleString('en-CA'))} needed to win.${sc.speechNote ? ` ${esc(sc.speechNote)}` : ''}</p>
+  ${shown}${more ? `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first ballot is counted ›' : 'The next ballot ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${B.length}">Skip to the result</button></div>` : `<div class="ui-live-result"><p>${face(sc.winner.who, 'md')}</p><p><b>${esc(sc.winner.name)}${sc.winner.player ? ' (you)' : ''} is the new leader of the ${esc(sc.partyName)}</b>, on the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][B.length - 1]} ballot.</p></div>`}</div>`;
+}
+function race(id) {
+  const sc = g().live('race', id || null);
+  if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>Leadership races</h1><p>No party is choosing a leader now. When one does, the whole race is here: the candidates and their platforms, the delegate count, the debates and convention night.</p></div>${back}</section>`;
+  const open = sc.status === 'open';
+  const m = sc.mine;
+  const D = sc.delegates;
+  const tracker = `<div class="ui-panel"><h2>The delegate count</h2><ul class="ui-sharebars">${sc.candidates.map((c) => `<li class="${c.player ? 'is-mine' : ''}"><span class="ui-sb-name">${esc(c.name)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(sc.party)}" style="width:${Math.max(0.5, (c.delegates / D.total) * 100).toFixed(1)}%"></span></span><b>${esc(c.delegates.toLocaleString('en-CA'))}</b></li>`).join('')}${D.undecided ? `<li><span class="ui-sb-name">Undecided</span><span class="ui-sb-track"><span class="ui-seg--OTH" style="width:${((D.undecided / D.total) * 100).toFixed(1)}%"></span></span><b>${esc(D.undecided.toLocaleString('en-CA'))}</b></li>` : ''}</ul><p class="ui-dim">${esc(D.total.toLocaleString('en-CA'))} delegates will vote; ${esc(D.toWin.toLocaleString('en-CA'))} wins it. If no one has a majority, the last candidate drops off and the convention votes again.</p></div>`;
+  let yours = '';
+  if (open) {
+    const bits = [];
+    if (m.canRun) bits.push('<p><button type="button" class="ui-btn ui-btn--gold" data-action="race-run">Run for the leadership</button> <span class="ui-help">You need friends in caucus (Caucus 35). It is exhausting, and everyone will know your name.</span></p>');
+    if (m.actions.length) bits.push(`<h3>This week on the trail</h3>${m.acted ? '<p class="ui-ok">You have done your work on the race this week. More next week.</p>' : opts(m.actions, 'race-act', { data: ` data-race="${esc(sc.id)}"` })}`);
+    if (m.debate) bits.push(`<h3>The debate ${m.debate.week === st().week ? 'this week' : 'next week'}</h3><p class="ui-help">How will you fight it? The debate is held when the week ends.</p>${opts(m.debate.options, 'race-plan', { chosen: m.debate.chosen, data: ` data-race="${esc(sc.id)}" data-kind="debate"` })}`);
+    if (m.convention) bits.push(`<h3>Your convention plan</h3><p class="ui-help">Your speech to the hall before the first ballot:</p>${opts(m.convention.speeches, 'race-plan', { chosen: m.convention.speech, data: ` data-race="${esc(sc.id)}" data-kind="speech"` })}<p class="ui-help">If you are dropped from the ballot, whose box do you walk to? Most of your delegates will follow.</p><div class="ui-tray-acts">${m.convention.others.map((o) => `<button type="button" class="ui-btn ui-btn--small${m.convention.ifOut === o.id ? ' ui-btn--gold' : ''}" data-action="race-plan" data-race="${esc(sc.id)}" data-kind="ifout" data-id="${esc(o.id)}" aria-pressed="${m.convention.ifOut === o.id}">${esc(o.name)}</button>`).join('')}</div>`);
+    if (m.candidate && !bits.length) bits.push('<p class="ui-dim">You are a candidate. Your next move opens when the week does.</p>');
+    if (!m.inParty && !m.press) bits.push('<p class="ui-dim">Another party\'s race: you can watch every step of it, and its new leader is the one you will face.</p>');
+    if (m.inParty && !m.candidate && !m.canEndorse && m.endorsedName && !m.actions.length) bits.push(`<p class="ui-dim">You have endorsed ${esc(m.endorsedName)}.</p>`);
+    if (m.canEndorse) bits.push('<p class="ui-help">Endorse a candidate from their card below. Delegates follow members with friends; the winner remembers who was with them, and so does the loser.</p>');
+    yours = bits.length ? `<div class="ui-panel ui-live-yours"><h2>${art.icon('star', { size: 20 })} Your part in it</h2>${bits.join('')}</div>` : '';
+  }
+  const cal = `<div class="ui-panel"><h2>The calendar</h2><ol class="ui-campaign-cal">${sc.debates.map((d) => `<li class="${d.done ? 'is-done' : ''}${d.thisWeek ? ' is-now' : ''}"><b>All-candidates debate ${d.n}</b> <small>${esc(weekOfLabel(d.week))}</small>${d.done ? `<br><span class="ui-dim">Won by ${esc(d.winner)}. In order: ${esc(d.order.join(', '))}.</span>` : ''}</li>`).join('')}<li class="${open ? (sc.weeksLeft === 0 ? 'is-now' : '') : 'is-done'}"><b>The convention</b> <small>${esc(weekOfLabel(sc.conventionWeek))}</small></li></ol></div>`;
+  const trail = `<div class="ui-panel"><h2>On the trail</h2>${sc.events.length ? `<ul class="ui-live-trail">${sc.events.map((e) => `<li class="is-${esc(e.kind)}"><small>${esc(weekOfLabel(e.week))}</small> ${esc(e.text)}</li>`).join('')}</ul>` : '<p class="ui-dim">The candidates have just declared. The first tour stops and endorsements come this week.</p>'}</div>`;
+  return `<section class="ui-live ui-race-page"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">${art.emblem(sc.party, { size: 22 })} Leadership · ${open ? (sc.weeksLeft ? `convention in ${esc(sc.weeksLeft)} week${sc.weeksLeft === 1 ? '' : 's'}` : 'the convention votes this week') : 'decided'}</p><h1>The ${esc(sc.partyName)} chooses a leader</h1><p>${open ? `${sc.candidates.length} candidates, ${esc(D.total.toLocaleString('en-CA'))} delegates, one convention.` : `${esc(sc.winner?.name || '')} won on the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][sc.ballots.length - 1] || 'last'} ballot.`}</p></header>
+  ${!open && sc.ballots.length ? conventionNight(sc) : ''}${yours}${open ? tracker : ''}
+  <div class="ui-panel"><h2>The candidates</h2><div class="ui-live-cands">${sc.candidates.map((c) => candidateCard(c, sc)).join('')}</div></div>
+  <div class="ui-wrap-grid">${cal}${trail}</div>${back}</section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the campaign
+function campaign() {
+  const sc = g().live('campaign');
+  if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>The campaign trail</h1><p>No general election is under way. When the writ drops, the leaders' tours and the televised debate are here to follow, or to fight.</p><p class="ui-more-link"><a href="#results">Election results ›</a> · <a href="#polls">The polling brief ›</a></p></div>${back}</section>`;
+  const d = sc.debate, m = sc.mine;
+  const key = `debate-${sc.pollingWeek}`;
+  let debate = '';
+  if (d.state === 'done') {
+    const N = d.rounds.length;
+    const n = Math.min(N, step[key] ?? 0);
+    step[key] = n;
+    debate = `<div class="ui-panel ui-live-debate"><h2>${art.icon('microphone', { size: 20 })} The leaders' debate</h2><p>Two hours, one studio, every network.${d.style ? ' You were at one of the podiums.' : ''}</p>
+    ${d.rounds.slice(0, n).map((R, i) => `<div class="ui-live-round"><h3>Round ${i + 1}: ${esc(R.topic)}</h3>${R.lines.map((l) => `<div class="ui-live-turn${l.best ? ' is-best' : ''}${l.player ? ' is-mine' : ''}">${face(l.who)}<div><p class="ui-live-who">${dot(l.party)}<b>${esc(l.name)}</b>${l.player ? ' (you)' : ''}${l.best ? ' <span class="ui-chip ui-chip--gm">won the round</span>' : ''}</p><p>${esc(l.text)}</p></div></div>`).join('')}</div>`).join('')}
+    ${n < N ? `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The moderator opens the debate ›' : 'The next round ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${N}">Skip to the verdict</button></div>`
+    : `<div class="ui-live-result"><p><b>The verdict:</b> ${esc(d.winner ? `${d.winner.name} won it.` : 'no clear winner.')}</p>${shareBars(Object.entries(d.effects).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, pct: Math.max(0, sc.leaders.find((l) => l.party === k)?.poll || 0), delta: v })), { mine: st().player.party })}<p class="ui-dim">Party standing after the debate; the small figure is what the night moved.</p></div>
+    ${m.after ? `<h3>Your move tonight</h3>${opts(m.after, 'campaign-act')}` : m.spun ? '<p class="ui-ok">You have done your part on debate night.</p>' : ''}`}</div>`;
+  } else if (d.state === 'tonight' || d.state === 'ahead') {
+    debate = `<div class="ui-panel ui-live-debate"><h2>${art.icon('microphone', { size: 20 })} The leaders' debate</h2><p>${d.state === 'tonight' ? 'The debate is on air this week. End the turn to hear it, then come back here to watch it round by round.' : `In ${esc(d.weeksAway)} week${d.weeksAway === 1 ? '' : 's'}: the one night the whole country watches.`}</p>
+    ${m.plan ? `<h3>You will be at a podium. How do you fight it?</h3>${opts(m.plan.options, 'campaign-plan', { chosen: m.plan.chosen })}` : m.role === 'press' ? '<p class="ui-help">You will be in the studio with the rest of the Gallery. Afterwards you can file your verdict.</p>' : '<p class="ui-help">Help prepare the leader from your plan (debate prep), and be ready for the spin room afterwards.</p>'}</div>`;
+  }
+  const weeks = [...new Set(sc.tour.map((t) => t.week))];
+  return `<section class="ui-live ui-campaign-page"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">General election · polling day ${esc(weekOfLabel(sc.pollingWeek))}</p><h1>The campaign trail</h1><p>${sc.weeksLeft} week${sc.weeksLeft === 1 ? '' : 's'} to go.${m.role !== 'press' ? ` Your own work has added ${esc(sc.push)} points to the party nationally.` : ''}</p></header>
+  <div class="ui-panel"><h2>The leaders</h2><div class="ui-live-leaders">${sc.leaders.map((l) => `<div class="ui-live-leader${l.player ? ' is-mine' : ''}">${face(l.who, 'md')}<p>${dot(l.party)}<b>${esc(l.name)}</b>${l.player ? ' (you)' : ''}</p><p class="ui-dim">${esc(l.partyName)} · ${esc(l.poll)}% in the polls</p><p><span class="ui-chip ${l.momentum >= 0 ? 'ui-chip--pmb' : 'ui-chip--whip'}">campaign ${esc(sign(l.momentum))}</span></p></div>`).join('')}</div></div>
+  ${debate}
+  <div class="ui-panel"><h2>The leaders' tours</h2>${weeks.map((w) => `<h3>${esc(weekOfLabel(w))}${w === st().week ? ' (this week)' : ''}</h3><ul class="ui-live-trail">${sc.tour.filter((t) => t.week === w).map((t) => `<li>${dot(t.party)}<b>${esc(t.name)}</b> in ${esc(t.city)}: ${esc(t.what)} (about ${esc(t.crowd.toLocaleString('en-CA'))} people).</li>`).join('')}</ul>`).join('')}
+  ${sc.calendar.length ? `<h3>The campaign so far</h3><ul class="ui-live-trail">${sc.calendar.map((e) => `<li><small>${esc(weekOfLabel(e.week))}</small> ${esc(e.text)}</li>`).join('')}</ul>` : ''}</div>
+  <p class="ui-more-link"><a href="#office">Put campaign work in your plan ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#live">Everything that is on ›</a></p></section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the nomination
+function countBars(mine, theirs, rival) {
+  const m = Math.max(1, mine, theirs);
+  return `<ul class="ui-sharebars"><li class="is-mine"><span class="ui-sb-name">You</span><span class="ui-sb-track"><span class="ui-seg--${esc(st().player.party)}" style="width:${((mine / m) * 100).toFixed(1)}%"></span></span><b>${esc(mine)}</b></li><li><span class="ui-sb-name">${esc(rival)}</span><span class="ui-sb-track"><span class="ui-seg--OTH" style="width:${((theirs / m) * 100).toFixed(1)}%"></span></span><b>${esc(theirs)}</b></li></ul>`;
+}
+function nomination() {
+  const sc = g().live('nomination');
+  if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>The nomination</h1><p>You have no nomination to fight. A candidate who chooses a riding their own party holds must first beat the sitting member at a meeting of the riding association.</p></div>${back}</section>`;
+  const head = (k, t, p) => `<header class="ui-pagehead"><p class="ui-kicker">${esc(k)}</p><h1>${esc(t)}</h1><p>${p}</p></header>`;
+  if (sc.kind === 'acclaimed') return `<section class="ui-live">${head('The nomination', `Acclaimed in ${sc.riding}`, 'No one in your own party holds this seat, and no one else sought the nomination. You are the candidate. The fight is the election itself.')}<div class="ui-panel"><p class="ui-help">Build your name in the riding now: door-knocking, the riding association, local appearances. When an election or by-election is called, campaign activities open in your plan.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#office">To your office</a><a class="ui-btn" href="#polls">The polling brief</a></div></div>${back}</section>`;
+  if (sc.kind === 'won' || sc.kind === 'lost') {
+    const r = sc.result || { mine: 0, theirs: 0, rival: 'the member' };
+    const won = sc.kind === 'won';
+    return `<section class="ui-live">${head('The nomination meeting', won ? `You are the candidate in ${sc.riding}` : `${r.rival} keeps the nomination in ${sc.riding}`, esc(r.note || ''))}
+    <div class="ui-panel"><h2>The count</h2>${countBars(r.mine, r.theirs, r.rival)}<p>${won ? `The returning officer reads the numbers twice because the hall will not be quiet. ${r.sitting ? `${esc(r.rival)} crosses the floor to shake your hand; it takes a while.` : ''} The party's name goes beside yours on the ballot.` : `Close is not a word that appears on a ballot. ${esc(r.rival)} thanks the members, and you, by name.`}</p>${art.stamp(won ? 'NOMINATED' : 'DEFEATED', { tone: won ? '#2f8a4c' : '#cf2a2f', size: 130 })}</div>
+    ${won ? `<div class="ui-panel"><p class="ui-help">Now the election. Keep the new members you signed: they are your canvassers.</p><a class="ui-btn ui-btn--gold" href="#office">To your office</a></div>` : `<div class="ui-panel ui-live-yours"><h2>What now?</h2>${opts([{ id: 'another', label: 'Look for another riding', preview: 'Give this one up. You can choose a new riding from your office when you are ready.' }, ...(sc.canAgain ? [{ id: 'again', label: 'Contest this nomination again', preview: 'A new Parliament, a new meeting. Start signing up members.' }] : [])], 'nom-act')}${sc.canAgain ? '' : '<p class="ui-dim">The association will not meet again on this until after the next general election. You can stay and build here, or look elsewhere.</p>'}</div>`}${back}</section>`;
+  }
+  return `<section class="ui-live ui-nom">${head(`The nomination · ${sc.riding} (${sc.prov})`, sc.tonight ? 'The meeting is this week' : `The meeting is in ${sc.weeksLeft} week${sc.weeksLeft === 1 ? '' : 's'}`, `${sc.rival.sitting ? `${esc(sc.rival.name)} holds this seat for your party and wants to keep it.` : `${esc(sc.rival.name)}, a local party figure, wants the nomination too.`} The members of the riding association decide, by secret ballot, on ${esc(weekOfLabel(sc.meetingWeek))}.`)}
+  <div class="ui-panel"><h2>Where it stands</h2><div class="ui-live-turn">${face(sc.rival.who, 'md')}<div>${countBars(sc.estimate.mine, sc.estimate.theirs, sc.rival.name)}</div></div><p class="ui-dim">Your organizer's estimate of votes on the night. ${esc(sc.members)} members before the contest began; you have signed up <b>${esc(sc.signed)}</b> new ones. New members vote for whoever signed them; long-time members lean to ${esc(sc.rival.sitting ? 'the sitting member' : 'the name they know')} unless you win them over.</p></div>
+  <div class="ui-panel ui-live-yours"><h2>${art.icon('star', { size: 20 })} This week</h2>${sc.actsLeft ? `<p class="ui-help">${sc.actsLeft} push${sc.actsLeft === 1 ? '' : 'es'} left this week.</p>${opts(sc.actions, 'nom-act')}` : '<p class="ui-ok">Two pushes done this week. More next week.</p>'}
+  <h3>Your speech on the night</h3>${opts(sc.speeches, 'nom-speech', { chosen: sc.speech })}${sc.tonight ? '<p><a class="ui-btn ui-btn--gold" href="#office/end">End the week and hold the meeting ›</a></p>' : ''}</div>
+  ${sc.log.length ? `<div class="ui-panel"><h2>So far</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${back}</section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ election night
+const NIGHT = [['Atlantic Canada', ['NL', 'PE', 'NS', 'NB'], '8:00 p.m. Atlantic'], ['Quebec', ['QC'], '8:00 p.m. Eastern'], ['Ontario', ['ON'], '8:00 p.m. Eastern'], ['The Prairies', ['MB', 'SK', 'AB'], '8:00 p.m. Mountain'], ['British Columbia and the North', ['BC', 'YT', 'NT'], '8:00 p.m. Pacific']];
+function night(arg) {
+  const list = g().view('elections');
+  const idx = arg != null && list[+arg]?.kind === 'general' ? +arg : list.findIndex((e) => e.kind === 'general');
+  const e = list[idx];
+  if (!e) return `<section class="ui-live"><div class="ui-panel"><h1>Election night</h1><p>No general election has been held in this game yet.</p></div>${back}</section>`;
+  const key = `night-${e.week}`;
+  const n = Math.min(NIGHT.length, step[key] ?? 0);
+  step[key] = n;
+  const run = {};
+  const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Others' };
+  const blocks = NIGHT.slice(0, n).map(([label, provs, clock]) => {
+    const here = {};
+    for (const p of provs) for (const [k, v] of Object.entries(e.provs[p]?.seats || {})) { here[k] = (here[k] || 0) + v; run[k] = (run[k] || 0) + v; }
+    const lead = Object.entries(run).sort((a, b) => b[1] - a[1]);
+    const total = lead.reduce((t, [, v]) => t + v, 0);
+    return `<div class="ui-live-ballot"><h3>${esc(label)} <small>polls close ${esc(clock)}</small></h3><p>${Object.entries(here).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${dot(k)}<b>${esc(k)} ${v}</b>`).join(' · ')}</p><p class="ui-dim">${esc(total)} of 282 seats decided: ${esc(lead.map(([k, v]) => `${PN[k] || k} ${v}`).join(', '))}.${lead[0] && lead[0][1] >= 142 ? ` The ${esc(PN[lead[0][0]] || lead[0][0])} have a majority.` : ''}</p></div>`;
+  }).join('');
+  const done = n >= NIGHT.length;
+  return `<section class="ui-live ui-night"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))}</p><h1>${done ? esc(e.headline) : 'The polls are closing'}</h1><p>${done ? `Turnout ${esc(e.turnout)}%. ${esc(e.changes.length)} seats changed hands.` : 'The results come in from east to west, as they did on every election night before the networks could count faster than the clocks.'}</p></header>
+  <div class="ui-panel">${seatLegend(done ? e.seats : run, { mine: st().player.party })}${seatBar(done ? e.seats : run, { total: 282, majority: 142 })}</div>
+  <div class="ui-panel">${blocks || '<p>The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland.</p>'}
+  ${done ? `${e.mine ? `<div class="ui-live-result"><p><b>Your riding, ${esc(e.mine.name)}:</b> ${esc(e.mine.ballot.map((c) => `${c.name} (${c.party}) ${c.votes.toLocaleString('en-CA')}`).join('; '))}.</p></div>` : ''}<div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#results/${idx}">The full results, riding by riding ›</a><a class="ui-btn" href="#house">The House</a></div>` : `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`}</div>${back}</section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ wiring
+const again = () => { S.keepScroll = true; S.render(); };
+const say = (r, okKind = 'info') => toast(r.ok ? esc(r.text || 'Done.') : esc(r.error || 'Not possible.'), { kind: r.ok ? okKind : 'error', ms: 5200 });
+export function mount(root) {
+  // bring the newest step into view (the page keeps its scroll between steps)
+  const el = root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round')].pop();
+  if (el && S.liveScroll) { S.liveScroll = false; try { el.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth' }); } catch { /* old browsers */ } }
+}
+export async function onAction(act, el) {
+  if (act === 'live-next') { step[el.dataset.key] = (step[el.dataset.key] ?? 0) + 1; S.liveScroll = true; again(); return true; }
+  if (act === 'live-skip') { step[el.dataset.key] = +el.dataset.to || 99; S.liveScroll = true; again(); return true; }
+  if (act === 'qp-act') {
+    const r = g().liveAct('qp', el.dataset.id);
+    if (!r.ok) { say(r); return true; }
+    if (r.won === true) sunburst('Hear, hear!', { tone: 'green', sub: 'The House heard that one.' });
+    S.liveScroll = true; again(); return true;
+  }
+  if (act === 'race-act') { const r = g().liveAct('race', el.dataset.id, null, el.dataset.race); say(r, 'milestone'); again(); return true; }
+  if (act === 'race-plan') { say(g().liveAct('race', el.dataset.kind, el.dataset.id, el.dataset.race)); again(); return true; }
+  if (act === 'campaign-plan') { say(g().liveAct('campaign', 'plan', el.dataset.id)); again(); return true; }
+  if (act === 'campaign-act') { say(g().liveAct('campaign', el.dataset.id), 'milestone'); again(); return true; }
+  if (act === 'nom-act') { const r = g().liveAct('nomination', el.dataset.id); say(r, 'milestone'); if (r.ok && el.dataset.id === 'another') { location.hash = '#office'; return true; } again(); return true; }
+  if (act === 'nom-speech') { say(g().liveAct('nomination', 'speech', el.dataset.id)); again(); return true; }
+  return false;
+}
