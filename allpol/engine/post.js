@@ -75,7 +75,7 @@ const T = [
     ],
     yes: [
       (c) => `I read ${c.obj} your letter over the telephone, every line, and ${c.pn} asked me to tell you that it is the kind ${c.pn} wishes ${c.pn} had more of. I have sent a copy to the office of the minister responsible, with a covering note asking for a written answer addressed to you by name and not to this office, and I have put your letter with the ${c.n} others from ${c.town} about ${c.issue}, which ${c.P} answers ${c.self}.`,
-      (c) => `You asked for plain words, so here are the ones ${c.P} gave me for you: ${c.pn} has not made up ${c.pos} mind to be quiet about ${c.issue}, and letters from ${c.street} are the reason. I have enclosed the department's own summary, which says less than the newspapers do, and marked the two paragraphs worth your time. If you would like to say it to ${c.obj} in person, tell me which evening suits and I will find the half hour.`,
+      (c) => `You asked for plain words, so here are the ones ${c.P} gave me for you: ${c.pn} has not made up ${c.pos} mind to be quiet about ${c.issue}, and letters from ${c.street} are the reason. I have enclosed the department's own summary, which says less than the newspapers do, and marked the two paragraphs worth your time. If you would like to say it to ${c.obj} in person, tell me, and I will ask ${c.obj} for an evening; ${c.pn} keeps ${c.pos} own diary.`,
     ],
     no: (c) => `a member's office cannot settle ${c.issue} from here, and ${c.P} will not pretend otherwise in a letter`,
   },
@@ -242,7 +242,7 @@ const T = [
       (c) => `My editor wants a profile, and your name is on a short list of people in ${c.posWord} who are worth one. I would need an hour with you and a few minutes with the people who work for you. Nothing runs that you have not had the chance to answer.`,
     ],
     yes: [
-      (c) => `${c.P} will see you, and has asked me to arrange it. I can offer you three quarters of an hour at ${c.office} on either of two mornings; choose one and it is yours. ${c.Pn} asked only that the questions on ${c.issue} be about ${c.issue}.`,
+      (c) => `${c.P} is willing, and asked me to tell you so. The hour is ${c.pos} to name, since ${c.pn} keeps ${c.pos} own diary: I have put your request, with your deadline, where ${c.pn} will see it first, and you will have a telephone call from ${c.obj} and not from me. ${c.Pn} asked only that the questions on ${c.issue} be about ${c.issue}.`,
     ],
     no: (c) => `${c.pn} does not give interviews through ${c.pos} office, and is not available for one ${c.until}`,
   },
@@ -325,13 +325,13 @@ const T = [
       (c) => `Enclosed is the organisation questionnaire that goes to every constituency: membership as of the first of the month, money in the bank, polls with a captain, polls without. Headquarters cannot plan a campaign around ridings it knows nothing about.`,
     ],
     yes: [
-      (c) => `The yellow form is enclosed, complete: ${c.n} names with addresses, each one telephoned to confirm. ${c.P} looked over the list before it went and changed nothing. If headquarters wants alternates I can have two more names within the week.`,
+      (c) => `The yellow form is enclosed, complete: ${c.n} names with addresses, each one telephoned to confirm. It is the list the riding executive approved, and I have changed nothing in it. If headquarters wants alternates I can have two more names within the week.`,
       (c) => `The questionnaire is filled in and enclosed. I have given the real numbers, including the ones nobody enjoys reading, because ${c.P} said headquarters is no use to us if we flatter it.`,
     ],
     no: (c) => `the list cannot be given until the riding executive has met to approve it`,
   },
   {
-    id: 'fund_letter', cls: 'party', fits: ['mp', 'candidate', 'senator', 'organiser'], w: 1, needParty: true, value: { path: 'partyBase', amount: 0.4 },
+    id: 'fund_letter', cls: 'party', fits: ['mp', 'candidate', 'senator', 'organiser'], w: 1, needParty: true, own: 'it goes out to your own people over your signature, and only you can lend that', value: { path: 'partyBase', amount: 0.4 },
     from: (c, rng) => penName(rng, `finance committee, ${c.partyShort}`),
     subject: () => 'The finance committee wants your signature',
     gist: () => 'the fall appeal over your signature',
@@ -496,7 +496,7 @@ export function writeLetter(state, world, rng, { only = null, seq = 0 } = {}) {
   if (v) delete v.alt;
   return {
     id: `L-${state.week}-${seq}`, tpl: t.id, cls: t.cls, from, week: state.week, lapseWeek: state.week + LETTER_LAPSE, subject: t.subject(c), text: body, gist: t.gist(c, vi), v: vi, value: v,
-    invite: t.invite || null, press: !!t.press, vote: !!t.vote, routine: !!t.routine, answered: null,
+    invite: t.invite || null, press: !!t.press, vote: !!t.vote, routine: !!t.routine, own: t.own || null, answered: null,
     // the facts the reply is written from, kept with the letter so that the answer matches what was asked
     facts: { issue: c.issue, issue2: c.issue2, town: c.town, street: c.street, club: c.club, city: c.city, univ: c.univ, n: c.n, sum: c.sum, day: c.day, since: c.since, outlet: c.outlet, client: c.client, office: c.office, posWord: c.posWord, partyShort: c.partyShort, fromName: c.fromName || null },
   };

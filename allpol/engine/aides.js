@@ -245,7 +245,7 @@ const SLIP = F({
   whip: {
     warm: [
       (c) => `${c.P} ${c.away} and can be reached through this office any morning before nine. ${c.Pn} asked me to give the Whip's office ${c.pos} whole itinerary so that nobody has to go looking, and it went over by messenger today. If the duty roster changes, send it to me and it goes on top of ${c.pos} desk the same day.`,
-      (c) => `${c.Pn} wanted the Whip's office to hear it from here first: ${c.P} ${c.away}. I have the caucus notices and I read them to ${c.obj} by telephone on Fridays, so nothing you send will go stale. If there is something the Whip needs to say to ${c.obj} alone, tell me the hour and I will have ${c.obj} at a telephone.`,
+      (c) => `${c.Pn} wanted the Whip's office to hear it from here first: ${c.P} ${c.away}. I have the caucus notices and I read them to ${c.obj} by telephone on Fridays, so nothing you send will go stale. If there is something the Whip needs to say to ${c.obj} alone, tell me the hour and I will ask ${c.obj} to be at a telephone.`,
     ],
     brief: [
       (c) => `${c.P} ${c.away}. I have the notices and will pass on anything from the Whip the same day.`,
@@ -275,7 +275,7 @@ const SLIP = F({
   },
   source: {
     warm: [
-      (c) => `${c.P} ${c.away}, and I know ${c.pn} would not want what you have on ${c.about} to go to another desk. I have not asked what it is and I will not write it down. If it will keep, ${c.pn} will call you ${c.soon}; if it will not, tell me a safe hour and I will have ${c.obj} ring you from wherever ${c.pn} is.`,
+      (c) => `${c.P} ${c.away}, and I know ${c.pn} would not want what you have on ${c.about} to go to another desk. I have not asked what it is and I will not write it down. If it will keep, ${c.pn} will call you ${c.soon}; if it will not, tell me a safe hour and I will ask ${c.obj} to ring you from wherever ${c.pn} is.`,
     ],
     brief: [
       (c) => `${c.P} ${c.away}. I have told ${c.obj} you called about ${c.about}; nothing you said has gone further than this desk.`,
@@ -293,7 +293,7 @@ const SLIP = F({
   },
   editor: {
     warm: [
-      (c) => `For the paper: you may print this as coming from ${c.pos} office. ${c.P} ${c.away}, ${c.pn} has heard a good deal about ${c.about} from people at home, and ${c.pn} means to say something on it ${c.self}. If you want ${c.obj} in person, this office can find you half an hour.`,
+      (c) => `For the paper: you may print this as coming from ${c.pos} office. ${c.P} ${c.away}, ${c.pn} has heard a good deal about ${c.about} from people at home, and ${c.pn} means to say something on it ${c.self}. If you want ${c.obj} in person, say so, and I will put the request in front of ${c.obj}; the diary is ${c.pos} own.`,
     ],
     brief: [
       (c) => `${c.P} ${c.away}. For this week's paper, ${c.pos} office can say only that ${c.pn} has your question on ${c.about} and will answer it ${c.self}.`,
@@ -536,7 +536,8 @@ function doLetter(X, l, force = null) {
   const n = from ? card(state, world, from) : l.from;
   const inv = l.invite;
   const aide = aideFor(X.team, l.cls, !!inv?.local);
-  const needs = inv && !inv.local && !force ? null : null;
+  // some letters ask for what only the player can give (a signature over an appeal for money)
+  const needs = l.own && !force ? { key: 'self', why: l.own } : null;
   let mode = force || modeFor(X, l.cls, { needs, press: l.press, vote: l.vote });
   if (l.routine && !force && mode === 'hold' && !(l.cls in X.I.classes && (state.player.office?.standing?.classes || {})[l.cls] === 'hold')) mode = 'brief';
   if (!force && leave(X, mode, needs)) { X.left++; return null; }
@@ -546,7 +547,7 @@ function doLetter(X, l, force = null) {
   const done = (rec, how) => { l.answered = how; l.answeredWeek = state.week; l.aide = { ...by(aide), text: rec.reply, week: state.week, rec: rec.id, how }; if (from) l.aide.threadId = fileThread(X, { npcId: from, topic: l.subject, theirs: l.text, reply: rec.reply, aide, rec: rec.id, channel: 'letter' }); return rec; };
   if (mode === 'hold') {
     const reply = holdText(X, c);
-    const rec = record(X, { ...base, group: 'held', how: 'hold', reply, note: l.vote ? `${aide.name} would not give your vote or your name: that is yours to give.` : l.press ? `${aide.name} does not speak to the press for you: a holding reply went out.` : `Held on your instructions: ${aide.name} sent a holding reply.`, effects: E.fx, open: { kind: 'letter', ref: l.id } });
+    const rec = record(X, { ...base, group: 'held', how: 'hold', reply, note: needs ? `${cap1(needs.why)}. ${aide.name} sent a holding reply.` : l.vote ? `${aide.name} would not give your vote or your name: that is yours to give.` : l.press ? `${aide.name} does not speak to the press for you: a holding reply went out.` : `Held on your instructions: ${aide.name} sent a holding reply.`, effects: E.fx, open: { kind: 'letter', ref: l.id } });
     l.aide = { ...by(aide), held: true, text: reply, week: state.week, rec: rec.id };
     l.lapseWeek = Math.max(l.lapseWeek || 0, state.week + 2);
     return rec;
@@ -602,32 +603,43 @@ function doRequest(X, q) {
     q.status = 'declined'; q.how = 'aide';
     const rec = record(X, { ...base, group: 'declined', how: 'decline', reply, note: `${aide.name} explained that the office could not help, and told them who could.`, effects: E.fx });
     q.aide = { ...by(aide), text: reply, week: state.week, rec: rec.id };
-    o.requestLog.push({ week: state.week, subject: q.subject, how: 'aide', status: 'declined' });
+    o.requestLog.push({ week: state.week, subject: q.subject, how: 'aide', status: 'declined', by: aide.name, title: aide.title, reply });
     return;
   }
   const e = effFor(aide, 'constituents');
   const solved = mode !== 'hold' && !aide.generic && rng.chance(clamp(0.3 + e * 0.12 + (mode === 'warm' ? 0.08 : 0), 0.2, 0.92));
   const botched = mode !== 'hold' && !solved && rng.chance(mishapChance(e) * 1.6);
   if (solved) {
-    const reply = letterOf(X, c, `${lead}, and I have done so. I have ${K.did}. If you hear nothing within the fortnight, telephone me here and ask for me by name.`);
+    const reply = letterOf(X, c, pick(X, 'case.done', [
+      (cc) => `${lead}, and I have done so. I have ${K.did}. If you hear nothing within the fortnight, telephone me here and ask for me by name.`,
+      (cc) => `${lead}. It is done, or as near done as an office can make it: I have ${K.did}. ${cc.Pn} has been told, and asked me to say ${cc.pn} is glad you came to us with it.`,
+      (cc) => `Good news, I think. ${lead}; since ${cc.day} I have ${K.did}. Keep this letter, and if anyone tells you differently, show it to them and then telephone me.`,
+    ], c));
     E.d('local', round(q.stakes * (mode === 'warm' ? AIDE_WORTH.requestAide : AIDE_WORTH.requestAideBrief), 2), `${aide.name} sorted it: ${q.subject}`);
     if (q.stakes >= 3 && mode === 'warm') E.d('association', 0.5, 'Word gets round the riding');
     q.status = 'solved'; q.how = 'aide';
     const rec = record(X, { ...base, group: 'answered', how: mode, reply, note: `Solved: ${aide.name} has ${K.did.split(';')[0]}.`, effects: E.fx });
     q.aide = { ...by(aide), text: reply, week: state.week, rec: rec.id };
-    o.requestLog.push({ week: state.week, subject: q.subject, how: 'aide', status: 'solved' });
+    o.requestLog.push({ week: state.week, subject: q.subject, how: 'aide', status: 'solved', by: aide.name, title: aide.title, reply });
     return;
   }
   if (botched) {
-    const reply = letterOf(X, c, `${lead}. I am afraid I have to tell you that it has not gone as it should, and that the fault is ours. ${c.Pn} will be told, and you will hear from ${c.obj}.`);
+    const reply = letterOf(X, c, pick(X, 'case.wrong', [
+      (cc) => `${lead}. I am afraid I have to tell you that it has not gone as it should, and that the fault is ours. ${cc.Pn} will be told, and you will hear from ${cc.obj}.`,
+      (cc) => `${lead}, and I have to write you a letter I would rather not write: a mistake was made in this office, and it has set your case back. I will not dress it up. ${cc.P} will hear of it from me before ${cc.pn} hears of it from you.`,
+    ], c));
     E.d('local', round(-0.3 * q.stakes, 2), `The office fumbled it: ${q.subject}`);
     q.status = 'failed'; q.how = 'aide';
     const rec = record(X, { ...base, group: 'answered', how: mode, reply, note: `It went wrong: ${aide.name} ${K.wrong}.`, effects: E.fx, mishap: `${aide.name} ${K.wrong}.` });
     q.aide = { ...by(aide), text: reply, week: state.week, rec: rec.id };
-    o.requestLog.push({ week: state.week, subject: q.subject, how: 'aide', status: 'failed' });
+    o.requestLog.push({ week: state.week, subject: q.subject, how: 'aide', status: 'failed', by: aide.name, title: aide.title, reply });
     return;
   }
-  const reply = needs || mode === 'hold' ? holdText(X, c) : letterOf(X, c, `${lead}. I have the file open and the first calls made, and ${K.dept ? 'the department has not yet moved' : 'I have not been able to settle it'}. I am not going to tell you it is settled when it is not: ${c.P} will take it up ${c.self}, and until then you may telephone me any morning.`);
+  const reply = needs || mode === 'hold' ? holdText(X, c) : letterOf(X, c, pick(X, 'case.open', [
+    (cc) => `${lead}. I have the file open and the first calls made, and ${K.dept ? 'the department has not yet moved' : 'I have not been able to settle it'}. I am not going to tell you it is settled when it is not: ${cc.P} will take it up ${cc.self}, and until then you may telephone me any morning.`,
+    (cc) => `${lead}. I have done what a member's staff can do: the file is open, your papers are copied, and ${K.dept ? `${K.dept} knows this office is watching` : 'the first answers are in'}. It needs more weight than mine. ${cc.P} will put ${cc.pos} own name to it, and I have set it on top of ${cc.pos} desk.`,
+    (cc) => `${lead}. I wish I could tell you it was settled. ${K.dept ? `I have spoken to ${K.dept} twice and been promised a call that has not come` : 'It is not'}. This is now one for ${cc.P}, who can ask in a way that I cannot, and who has been told that you are waiting.`,
+  ], c));
   const rec = record(X, { ...base, group: 'held', how: 'hold', reply, note: needs ? cap1(needs.why) + '.' : mode === 'hold' ? `Held on your instructions: ${aide.name} sent a holding letter.` : `${aide.name} could not move ${K.dept || 'it'}; a call from you might.`, effects: E.fx, open: { kind: 'request', ref: q.id } });
   q.aide = { ...by(aide), held: true, text: reply, week: state.week, rec: rec.id };
   q.due = Math.max(q.due || 0, state.week + 2);
@@ -646,8 +658,8 @@ function doAsk(X, a) {
   const n = a.npcId ? card(state, world, a.npcId) : null;
   const c = replyCtx(X, { to: n || { name: a.name }, about: `${a.client}${a.file ? ` and ${a.file}` : ''}`, aide, facts: { client: a.client, file: a.file || 'the file', ask: lowerKeep(String(a.ask || '')).replace(/\.$/, '') } });
   const E = fxOf(X);
-  const base = { kind: 'lobby', cls, from: { id: a.npcId || null, name: a.name, role: a.firm }, subject: `${a.name}, for ${a.client}`, asked: `Wants you to: ${lowerKeep(String(a.ask || ''))}. Offers: ${a.offer || 'goodwill'}.`, by: by(aide), ref: a.id };
-  const ledger = (how, fx) => X.o.lobby.ledger.push({ week: state.week, dir: 'in', name: a.name, firm: a.firm, role: `lobbyist for ${a.client}`, client: a.client, ask: a.ask, how, effects: fx.map((e) => ({ path: e.label, amount: e.amount })), note: `handled by ${aide.name}` });
+  const base = { kind: 'lobby', cls, from: { id: a.npcId || null, name: a.name, role: a.firm }, subject: `${a.name}, for ${a.client}`, asked: inbound ? `${String(a.ask || '').trim()} In it for you: ${a.offer || 'goodwill'}.` : `Wants you to: ${lowerKeep(String(a.ask || '')).replace(/\.$/, '')}. Offers: ${a.offer || 'goodwill'}.`, by: by(aide), ref: a.id };
+  const ledger = (how) => X.o.lobby.ledger.push({ week: state.week, dir: 'in', name: a.name, firm: a.firm, role: `lobbyist for ${a.client}`, client: a.client, ask: a.ask, how, effects: [], note: `seen for you by ${aide.name}, your ${aide.title}` });
   if (mode === 'hold') {
     const reply = holdText(X, c);
     const rec = record(X, { ...base, group: 'held', how: 'hold', reply, note: needs ? cap1(needs.why) + '.' : `Held on your instructions: ${aide.name} took the card and promised nothing.`, effects: E.fx, open: { kind: 'lobby', ref: a.id } });
@@ -662,7 +674,7 @@ function doAsk(X, a) {
     a.status = 'refuse';
     const rec = record(X, { ...base, group: 'declined', how: 'decline', reply, note: `${aide.name} declined the meeting and returned the brief.`, effects: E.fx });
     a.aide = { ...by(aide), text: reply, week: state.week, rec: rec.id };
-    ledger('refuse', E.fx);
+    ledger('refuse');
     return;
   }
   const q = quality(X, aide, 'lobbyists', a.id, c, 'lobby');
@@ -681,7 +693,7 @@ function doAsk(X, a) {
   a.status = 'listen';
   const rec = record(X, { ...base, group: 'answered', how: mode, reply, note: `${aide.name} heard them out and promised nothing.`, effects: E.fx, mishap: q.mishap || null, goodwill: q.goodwill || null });
   a.aide = { ...by(aide), text: reply, week: state.week, rec: rec.id };
-  ledger('listen', E.fx);
+  ledger('listen');
 }
 
 function doCard(X, h) {
@@ -716,7 +728,10 @@ function doCard(X, h) {
       record(X, { ...base, group: 'accepted', how: 'accept', reply, note: `Accepted: ${aide.name} went in your place. No hours of yours were booked.`, effects: E.fx, mishap: q.mishap || null, goodwill: q.goodwill || null });
       return off();
     }
-    const reply = letterOf(X, c, `${c.P} is sorry to miss it; ${c.pn} ${c.away}. ${c.Pn} has asked whether you would have ${c.obj} another time, and I am to telephone with two dates when ${c.pos} diary is open again.`);
+    const reply = letterOf(X, c, pick(X, 'card.regrets', [
+      (cc) => `${cc.P} is sorry to miss it; ${cc.pn} ${cc.away}. ${cc.Pn} has asked whether you would have ${cc.obj} another time, and I am to telephone with two dates when ${cc.pos} diary is open again.`,
+      (cc) => `Please give the committee ${poss(cc.P)} regrets, and ${cc.pos} thanks for being asked. ${cc.Pn} ${cc.away} and will not make a promise ${cc.pn} might have to break. If a letter to be read out would help, I can have one to you by ${cc.day}.`,
+    ], c));
     record(X, { ...base, group: 'declined', how: 'regrets', reply, note: 'Declined with regrets and the offer of another date.', effects: E.fx });
     return off();
   }
@@ -725,13 +740,19 @@ function doCard(X, h) {
     const rng = rngFor(state, 'aide-card', h.cardId);
     if (mode !== 'decline' && info.work && !aide.generic && rng.chance(clamp(0.3 + e * 0.12, 0.2, 0.9))) {
       for (const [k, v] of Object.entries(info.work.effects || {})) { if (k === 'caseQueue') { if (v < 0) state.player.caseQueue.splice(0, -v); continue; } if (typeof v === 'number' && v > 0) E.d(k, round(v * AIDE_WORTH.requestAide, 2), `${aide.name} handled it: ${C.title}`); }
-      const reply = letterOf(X, c, `${c.P} asked this office to act, and it has. The calls were made by me, in ${c.pos} name, on ${c.day}; the file is open here, and I will telephone you myself when there is an answer. If a fortnight goes by without one, ring me and ask why.`);
+      const reply = letterOf(X, c, pick(X, 'card.done', [
+        (cc) => `${cc.P} asked this office to act, and it has. The calls were made by me, in ${cc.pos} name, on ${cc.day}; the file is open here, and I will telephone you myself when there is an answer. If a fortnight goes by without one, ring me and ask why.`,
+        (cc) => `I did not wait for ${cc.P} to be back at ${cc.pos} desk: I took it up on ${cc.day} in ${cc.pos} name, with ${cc.pos} leave, and I have a promise of an answer in writing. You will have a copy the day it reaches me.`,
+      ], c));
       record(X, { ...base, group: 'answered', how: mode, reply, note: `Dealt with: ${aide.name} did what you would have done, in your name (${lowerKeep(String(info.work.label || '').replace(/\s*\([^)]*\)\s*$/, ''))}).`, effects: E.fx });
       return off();
     }
     if (info.pass) {
       for (const [k, v] of Object.entries(info.pass.effects || {})) if (k === 'caseQueue' && v > 0) for (let j = 0; j < v; j++) state.player.caseQueue.push({ id: `case_aide_${state.week}_${h.cardId}_${j}`, week: state.week, kind: 'referral' });
-      const reply = letterOf(X, c, `${c.P} asked this office to take up your case. I have opened a file, made the first call, and put it in the queue with a date on it; you will hear from me, by name, when there is something to tell.`);
+      const reply = letterOf(X, c, pick(X, 'card.filed', [
+        (cc) => `${cc.P} asked this office to take up your case. I have opened a file, made the first call, and put it in the queue with a date on it; you will hear from me, by name, when there is something to tell.`,
+        (cc) => `Your case is on the books of this office as of ${cc.day}, with everything you brought copied and the first enquiry sent. These things move slowly and I will not pretend otherwise; I will write again when one of them moves.`,
+      ], c));
       record(X, { ...base, group: 'answered', how: mode === 'decline' ? 'brief' : mode, reply, note: `${aide.name} opened a file and put it in the casework queue.`, effects: E.fx });
       return off();
     }
