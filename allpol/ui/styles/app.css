@@ -1093,3 +1093,10 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-post-kind--much { background: var(--u-gold); color: #2a1c18; }
 .ui-post.is-much { box-shadow: 5px 5px 0 var(--u-gold); } .ui-post.is-heard { border-left: 8px solid var(--u-sc); }
 .ui-post.is-target { outline: 4px solid var(--u-gold); outline-offset: 2px; }
+
+/* the office: requests, work of one's own, the press desk, reply starters */
+.ui-replies { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+.ui-reqs { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ui-req { border-left: 3px solid var(--gold, #c9a227); padding: 4px 0 4px 10px; }
+.ui-req p { margin: 4px 0; }
+.ui-write--ink .ui-write-ic { color: inherit; }

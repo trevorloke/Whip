@@ -296,6 +296,7 @@ export function takeQuest(state, world, id) {
 }
 function offerQuests(state, world, rng) {
   const o = state.player.office;
+  if (pos(state) === 'media') return; // a reporter keeps no promises to constituents
   if (o.questOffers.length >= 2) return;
   const r = riding(state, world);
   const used = new Set([...o.quests.map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
@@ -420,7 +421,7 @@ export function openOfficeWeek(state, world) {
   progressQuests(state, state.week - 1);
   for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
   if (hasOffice(state)) newRequests(state, world, rng);
-  if (['mp', 'senator', 'mla', 'mayor'].includes(pos(state))) newLobby(state, world, rng);
+  if (hasOffice(state)) newLobby(state, world, rng);
   o.work = (o.work || []).filter((x) => x.week >= state.week - 12);
   offerQuests(state, world, rng);
   o.appearances = o.appearances.filter((a) => a.week >= state.week - 12);

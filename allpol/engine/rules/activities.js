@@ -76,6 +76,14 @@ export const ACTIVITIES = F({
   endorsements: { label: 'Chase local endorsements (mayor, union, chamber)', group: 'campaign', hours: [3, 3], step: 3, when: 'campaign', attr: 'backroom', effects: { local: 2, group: 1 } },
   gotv: { label: 'Get out the vote (phones, drivers, scrutineers)', group: 'campaign', hours: [4, 10], step: 2, when: 'campaign', attr: 'organization', effects: { localPer4h: 2, lastWeeks: 2 } },
   campaign_media: { label: 'Campaign interviews and open-line radio', group: 'campaign', hours: [2, 4], step: 1, when: 'campaign', attr: 'media', effects: { local: 1, profile: 1, national: 0.04 } },
+  // more ways to spend a week (owner feedback 7 Dec)
+  school_visit: { label: 'Visit a school or a seniors\' home', group: 'riding', hours: [2, 4], step: 1, when: 'any', attr: 'retail', effects: { local: 1.5 } },
+  coffee_row: { label: 'Coffee row and main street', group: 'riding', hours: [1, 4], step: 1, when: 'any', attr: 'retail', effects: { localPer2h: 0.8, stressPerHour: -0.5 } },
+  phone_bank: { label: 'Call through the membership list', group: 'riding', hours: [2, 6], step: 1, when: 'any', attr: 'organization', effects: { associationPer2h: 1, donorsPer2h: 2 } },
+  regional_tour: { label: 'Tour the neighbouring ridings for the party', group: 'self', hours: [4, 10], step: 2, when: 'any', attr: 'oratory', effects: { partyBasePer4h: 1.5, profile: 0.5 } },
+  briefing_books: { label: 'Read the briefing books', group: 'self', hours: [2, 8], step: 1, when: 'any', attr: 'policy', effects: { filePer2h: 1, caucus: 0.3 } },
+  mentor_lunch: { label: 'Lunch with an old hand', group: 'ottawa', hours: [2, 2], step: 2, when: 'any', attr: 'backroom', effects: { caucus: 1, whip: 0.5 } },
+  exercise: { label: 'A walk, a skate or a swim', group: 'self', hours: [0, 6], step: 0.5, exempt: true, when: 'any', effects: { stressPerHour: -3, healthPerHour: 0.5 } },
   rest: { label: 'Rest', group: 'self', hours: [0, 30], step: 0.5, exempt: true, when: 'any', effects: { stressPerHour: -2 } },
   family_time: { label: 'Family time', group: 'self', hours: [0, 20], step: 0.5, exempt: true, when: 'any', effects: { familyPerHour: 2, stressPerHour: -1.5 } },
   // Hidden: opened by House business, not by the planner (ARCH §6.1 step 6).

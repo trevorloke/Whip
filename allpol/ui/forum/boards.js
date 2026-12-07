@@ -18,6 +18,8 @@ export const KINDS = {
   press_release: { label: 'Press release', doc: 'press_release', post: 'release', hint: 'For the riding weeklies and the wire (150–400 words). Lead with the news; use a local hook.' },
   statement: { label: 'Public statement', doc: 'statement', post: 'post', hint: 'A statement to the press (80–300 words).' },
   op_ed: { label: 'Op-ed', doc: 'op_ed', post: 'post', hint: 'An opinion piece for a daily paper (600–900 words). One argument, your own voice, a local example.' },
+  news_story: { label: 'News story for your outlet', doc: 'news_story', post: 'post', hint: 'A news story under your byline (250–800 words). Lead with what happened, source every claim, quote both sides.' },
+  column: { label: 'Your column', doc: 'column', post: 'post', hint: 'A column under your name (500–900 words). One argument, reported, in your own voice.' },
   letter: { label: 'Letter to the editor', doc: 'statement', post: 'post', hint: 'A letter for the paper\'s letters page (80–300 words).' },
   callin: { label: 'Phone in to the open-line show', doc: 'statement', post: 'post', hint: 'You are on the air. Keep it short and plain (80–300 words).' },
   pitch_letter: { label: 'Pitch letter to a minister', doc: 'pitch_letter', post: 'post', hint: 'Make the case for your riding\'s project (150–500 words).' },
@@ -101,7 +103,7 @@ const CATS = [
     { id: 'editorials', name: 'Editorials and polls', icon: 'ballot_box', desc: 'What the papers think and what the pollsters say. Each pollster has a lean; each paper has a stance.', kinds: () => ['letter'], threads: editorialThreads },
     { id: 'releases', name: 'Press releases', icon: 'typewriter', desc: 'Every MP\'s and party\'s releases, one thread each. Only the Game Master answers a release; then it closes.', kinds: () => ['press_release'], threads: releaseThreads },
     { id: 'scrums', name: 'Scrums', icon: 'microphone', desc: 'Outside the Chamber after QP: reporters, notebooks and microphones.', kinds: () => [], threads: scrumThreads },
-    { id: 'columns', name: 'Columns and op-eds', icon: 'quill', desc: 'The Commentariat, each with a voice, and your own op-eds: both staffers read them before the paper does.', kinds: () => ['op_ed', 'letter'], threads: columnThreads },
+    { id: 'columns', name: 'Columns and op-eds', icon: 'quill', desc: 'The Commentariat, each with a voice, and your own op-eds: both staffers read them before the paper does.', kinds: (c) => (c.media ? ['news_story', 'column'] : ['op_ed', 'letter']), threads: columnThreads },
     { id: 'letters', name: 'Letters to the editor', icon: 'envelope', desc: 'Readers write in. So can you.', kinds: () => ['letter'], threads: letterThreads },
     { id: 'broadcast', name: 'Radio and television', icon: 'tv', desc: "CBC's The National, Radio-Canada's Téléjournal, CTV News, and the open-line show on your local AM station.", kinds: () => ['callin'], threads: broadcastThreads },
     { id: 'gossip', name: 'Gallery gossip', icon: 'eye', desc: 'What the Press Gallery hears in the corridors. Rumours, confirmed and denied.', kinds: () => [], threads: gossipThreads },
@@ -133,7 +135,7 @@ const HIDDEN = 'This room is not open to you in your present position.';
 // a board hidden from the player's position is locked (never readable), and left off the index
 export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
 export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : BOARDS[id]?.name || id);
-function ridingBoardName() { const p = st().player, n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
+function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'Home base (no riding chosen yet)'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 

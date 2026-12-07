@@ -81,11 +81,18 @@ function convo(id) {
   ${art.conversation({ id: t.id, channel: t.channel, with: others, title: t.topic || ch.label, venue: t.venue, messages: msgs })}
   ${lastNpc ? `<p class="ui-mood">${art.face(lastNpc.who, { size: 'xs', expression: lastNpc.who?.expression })} ${esc(lastNpc.who?.name || '')} seems ${esc(lastNpc.who?.mood || 'guarded')}.${t.with?.regard ? ` Regard: <b>${esc(t.with.regard.label)}</b>.` : ''}</p>` : ''}
   <div class="ui-stream-bubble" data-out="pm-stream" hidden></div>
-  ${open ? `<form class="ui-pm-compose" onsubmit="return false"><label class="ui-field"><span class="ui-sr">Your message</span><textarea rows="3" data-pm-text maxlength="${ch.maxWords ? ch.maxWords * 8 : 1200}" placeholder="${ch.maxWords ? `A note: ${ch.maxWords} words at most.` : 'Say it in your own words.'}"></textarea></label><div class="ui-pm-bar">${art.meter(1 - allowance.used / allowance.cap, { kind: 'bar', label: 'Allowance', showValue: true, valueText: `${allowance.cap - allowance.used} left` })}<button type="button" class="ui-btn ui-btn--gold" data-action="pm-send" data-thread="${esc(t.id)}">Send</button></div></form>
+  ${open ? `<form class="ui-pm-compose" onsubmit="return false">${replyChips(t.id)}<label class="ui-field"><span class="ui-sr">Your message</span><textarea rows="3" data-pm-text maxlength="${ch.maxWords ? ch.maxWords * 8 : 1200}" placeholder="${ch.maxWords ? `A note: ${ch.maxWords} words at most.` : 'Say it in your own words.'}"></textarea></label><div class="ui-pm-bar">${art.meter(1 - allowance.used / allowance.cap, { kind: 'bar', label: 'Allowance', showValue: true, valueText: `${allowance.cap - allowance.used} left` })}<button type="button" class="ui-btn ui-btn--gold" data-action="pm-send" data-thread="${esc(t.id)}">Send</button></div></form>
   ${menus.length ? `<details class="ui-menus" open><summary>Put something on the table</summary><div>${menus.map((m) => `<button type="button" class="ui-btn ui-btn--small" data-action="pm-menu" data-thread="${esc(t.id)}" data-menu="${esc(m)}">${esc(menuLabel(m))}</button>`).join('')}</div></details>` : ''}
   <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="pm-close" data-thread="${esc(t.id)}">${t.channel === 'phone' ? 'Hang up' : 'Wrap it up'}</button><button type="button" class="ui-btn ui-btn--small" data-action="pm-pin" data-thread="${esc(t.id)}">${t.pinned ? 'Unpin' : 'Pin'}</button>${t.with?.id ? `<a class="ui-btn ui-btn--small" href="#person/${esc(t.with.id)}">Their file</a>` : ''}</div>` : `<p class="ui-dim">This conversation is closed.${t.summary ? ` ${esc(t.summary)}` : ''}</p>`}</section>`;
 }
 
+/** Pre-written replies: a click puts one in the box to edit or send as it is. */
+function replyChips(threadId) {
+  let opts = [];
+  try { opts = g().responseOptions(threadId) || []; } catch { opts = []; }
+  if (!opts.length) return '';
+  return `<div class="ui-replies"><span class="ui-dim">Start from:</span>${opts.map((o) => `<button type="button" class="ui-btn ui-btn--small" data-action="pm-option" data-text="${esc(o.text)}" title="${esc(o.text)}">${esc(o.label)}</button>`).join('')}</div>`;
+}
 export function mount(root) {
   const qi = root.querySelector('[data-pm-q]');
   qi?.addEventListener('input', () => { q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('[data-pm-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
@@ -128,6 +135,7 @@ export async function onAction(act, el) {
     return true;
   }
   if (act === 'pm-menu') { const r = g().proposeMenu(el.dataset.thread, el.dataset.menu); touch(); toast(esc(r.ok === false ? r.error : r.promise ? 'You gave your word. It is on the books.' : r.deal?.accepted ? 'They agree. It is on the books.' : 'They will not go for it.'), { kind: r.ok === false || (r.deal && !r.deal.accepted) ? 'warn' : 'info' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'pm-option') { const ta = document.querySelector('[data-pm-text]'); if (ta) { ta.value = el.dataset.text || ''; ta.focus(); } return true; }
   if (act === 'pm-close') { g().closeThread(el.dataset.thread); touch(); location.hash = '#pm'; return true; }
   if (act === 'pm-pin') { g().pinThread(el.dataset.thread); touch(); S.keepScroll = true; S.render(); return true; }
   return false;

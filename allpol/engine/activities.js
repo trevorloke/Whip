@@ -82,6 +82,9 @@ export function availableActivities(state, world) {
     if (a.positions && !a.positions.includes(pos)) { ok = false; why = 'not your job'; }
     if (a.when === 'campaign' && pos === 'media') { ok = false; why = 'the Gallery covers campaigns; it does not run them'; }
     if (!a.positions && pos !== 'mp' && a.group === 'ottawa') { ok = false; why = 'Members of Parliament only'; }
+    // a reporter runs no riding and sends no releases; only a sitting member has a constituency office
+    if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help', 'arc_work'].includes(id))) { ok = false; why = 'not your job'; }
+    if (pos !== 'mp' && (id === 'casework' || id === 'clinic')) { ok = false; why = 'Members of Parliament only'; }
     if (a.gov && !govt) { ok = false; why = 'government members only'; }
     if (a.gate?.whip != null && p.meters.whip < a.gate.whip) { ok = false; why = 'needs the whip on side'; }
     if (a.needsSlot && !state.house?.qpRoster?.[state.week]) { ok = false; why = 'no QP slot this week'; }
@@ -145,6 +148,13 @@ export function baseEffects(state, world, id, hours) {
     case 'endorsements': add('local', e.local); add(`groups.${mainGroup(r)}`, 0.3); break;
     case 'gotv': add('local', (hours / 4) * e.localPer4h * (weeksToVote(state) <= e.lastWeeks ? 1.5 : 0.6)); break;
     case 'campaign_media': add('local', e.local); add('profile', e.profile); break;
+    case 'school_visit': add('local', e.local); break;
+    case 'coffee_row': add('local', (hours / 2) * e.localPer2h); add('stress', hours * e.stressPerHour); break;
+    case 'phone_bank': add('association', (hours / 2) * e.associationPer2h); add('donors', (hours / 2) * e.donorsPer2h); break;
+    case 'regional_tour': add('partyBase', (hours / 4) * e.partyBasePer4h); add('profile', e.profile); break;
+    case 'briefing_books': add(`file.${state.player.studyFile || topFile(state)}`, (hours / 2) * e.filePer2h); add('caucus', e.caucus); break;
+    case 'mentor_lunch': add('caucus', e.caucus); add('whip', e.whip); break;
+    case 'exercise': add('stress', hours * e.stressPerHour); add('health', hours * e.healthPerHour); break;
     case 'rest': add('stress', hours * e.stressPerHour); break;
     case 'family_time': add('family', hours * e.familyPerHour); add('stress', hours * e.stressPerHour); break;
     default: break;

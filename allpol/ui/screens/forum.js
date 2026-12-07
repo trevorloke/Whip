@@ -49,6 +49,7 @@ export function composeHref(docKind) {
   if (docKind === 'caucus_speech') return `#thread/cau-w${s.week}`;
   if (docKind === 'caucus_submission') return '#compose/caucus_committees/caucus_submission';
   if (docKind === 'pitch_letter') return '#compose/riding/pitch_letter';
+  if (docKind === 'news_story' || docKind === 'column' || docKind === 'op_ed') return `#compose/columns/${docKind}`;
   return `#compose/releases/press_release`;
 }
 const clip = (t, n) => { const x = String(t || '').trim(); if (x.length <= n) return x; const cut = x.slice(0, n); return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), n * 0.6)).replace(/[\s,;:.]+$/, '')}…`; };
