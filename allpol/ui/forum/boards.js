@@ -58,6 +58,27 @@ function P(kind, authorId, week, day, time, body, extra2 = {}) {
   const author = typeof authorId === 'object' ? authorId : authorId ? who(authorId) : null;
   return { id: extra2.id || `g${week}_${day}_${pid++}`, kind, author, at: at(week, day, time), body, ...extra2 };
 }
+/**
+ * The week's talk, written by the Game Master (or by the engine's copy desk in desk mode) and kept in the save:
+ * one thread per topic on a board, each post a member or reporter arguing about what actually happened that week,
+ * including replies to what the player wrote (owner feedback 7 Dec: the people here post much more, and answer you).
+ */
+function talkThreads(board, prefix, label) {
+  const forum = st().press?.forum || {};
+  const out = [];
+  for (const wk of Object.keys(forum).map(Number).sort((a, b) => b - a).slice(0, 4)) {
+    const by = new Map();
+    for (const x of (forum[wk] || []).filter((y) => y.board === board && y.text)) { if (!by.has(x.topic)) by.set(x.topic, []); by.get(x.topic).push(x); }
+    let i = 0;
+    for (const [topic, posts] of by) {
+      const title = String(topic).charAt(0).toUpperCase() + String(topic).slice(1);
+      out.push({ id: `${prefix}-talk${wk}-${i}`, title: label ? `${label}: ${title}` : title, starter: who(posts[0].npcId), week: wk, order: 5 - i, tags: posts.some((x) => x.replyTo) ? ['About you'] : ['This week'],
+        posts: posts.map((x, j) => P('post', x.npcId, wk, Math.min(4, 2 + Math.floor(j / 2)), `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}` })) });
+      i++;
+    }
+  }
+  return out;
+}
 const CLERK = () => extra('fic_office_of_the_clerk', 'Office of the Clerk', 'House of Commons', {});
 const LIBRARY = () => extra('fic_library_research', 'Research Branch', 'Library of Parliament', {});
 const HQ = () => { const pa = st().player.party; const [n, r] = C.PARTY_HQ[pa] || C.PARTY_HQ.PC; return extra(`fic_${pa.toLowerCase()}_headquarters`, n, r, { party: pa }); };
@@ -320,7 +341,7 @@ function commonsThreads(c) {
       P('post', L.PC, 19, 2, '15:10', [`Mr. Speaker, Canadians voted in May for change. ${C.firstSentence(C.partyLine(iss[0], 'PC') || '')} ${C.firstSentence(C.partyLine(iss[1], 'PC') || '')}`]),
       P('post', L.LIB, 19, 2, '16:05', [`Mr. Speaker, a speech full of studies. ${C.firstSentence(C.partyLine(iss[0], 'LIB') || '')}`], { interjections: ['Some hon. Members: Hear, hear!'] }),
       P('post', L.NDP, 19, 2, '16:40', [`Mr. Speaker, ordinary working people will look in vain in this speech for anything about their jobs or their prices. ${C.firstSentence(C.partyLine(iss[2] || iss[0], 'NDP') || '')}`]),
-      P('post', L.SC, 19, 3, '11:20', [`Monsieur le Président, nous jugerons ce gouvernement sur ses actes. ${C.firstSentence(C.partyLine(iss[0], 'SC') || '')}`], { lang: 'fr' }),
+      P('post', L.SC, 19, 3, '11:20', [`Mr. Speaker, we will judge this government by what it does, not by what it reads from the Throne. ${C.firstSentence(C.partyLine(iss[0], 'SC') || '')}`]),
     ] });
   }
   for (const wk of sittingWeeks(4)) {
@@ -451,7 +472,7 @@ function caucusThreads(c) {
       ...(wk >= 25 && c.s.flags?.budget_tabled !== false ? [P('post', C.leaders()[c.p.party], wk, 2, '11:30', [c.gov ? 'We will govern as if we had a majority. Budget day is coming. I need every one of you in the House.' : 'Budget day is coming. Read it, find what hurts people, and be in the House when the bells ring.'])] : []),
     ] });
   }
-  return out;
+  return [...out, ...talkThreads('caucus', 'cau')];
 }
 function regionalThreads(c) {
   const dw = c.p.people.deputy_whip;
@@ -522,7 +543,7 @@ function releaseThreads(c) {
   return out;
 }
 function scrumThreads(c) {
-  return sittingWeeks(4).map((wk) => {
+  const scrums = sittingWeeks(4).map((wk) => {
     const r = rng('scrum', wk);
     const rep = r.shuffle(C.reporters()).slice(0, 3);
     const target = r.pick(C.ministers());
@@ -534,6 +555,7 @@ function scrumThreads(c) {
       P('post', target, wk, 2, '15:07', ['That is all for today. Thank you.']),
     ] };
   });
+  return [...scrums, ...talkThreads('scrums', 'scrum', 'From the Gallery')];
 }
 function columnThreads(c) {
   const out = [];
@@ -650,12 +672,13 @@ export const VENUES = [
   { id: 'curling', name: 'MPs\' curling, the Rideau rink', channel: 'meeting', desc: 'Cross-party, mostly friendly, very competitive.' },
 ];
 function venueThreads(c) {
-  return VENUES.map((v, i) => {
+  const rooms = VENUES.map((v, i) => {
     const r = rng('venue', v.id, c.week);
     const pool = v.id === 'pressclub' ? C.reporters() : v.id === 'legion' ? Object.values(c.p.people).filter(Boolean) : v.id === 'curling' ? [...C.mpsOf('PC'), ...C.mpsOf('LIB'), ...C.mpsOf('NDP')] : v.id === 'embassy' ? C.ministers() : [...C.mpsOf('PC'), ...C.mpsOf('LIB')];
     const here = r.shuffle(pool).slice(0, 3);
     return { id: `venue-${v.id}`, title: v.name, starter: who(here[0]), week: c.week, venue: v, here, order: 10 - i, posts: [P('system', null, c.week, (i % 5), '19:00', `${v.desc} This week: ${here.map((id) => who(id)?.name).filter(Boolean).join(', ')}.`), ...here.slice(0, 2).map((id, k) => P('chat', id, c.week, (i % 5), `19:${String(15 + k * 10)}`, [r.pick(['Evening.', 'Pull up a chair.', 'You look like a member with something on your mind.', 'Buy a fellow a drink and I will tell you what the whip really thinks.', 'Not here. Too many ears.', 'Have you heard the latest?'])]))] };
   });
+  return [...rooms, ...talkThreads('commons', 'venue', 'In the lobbies')];
 }
 function gmThreads(c) {
   return [{ id: 'gm-faq', title: 'How to play: questions answered', starter: extra('fic_gm', 'The Game Master', 'Out of character'), week: 1, sticky: true, tags: ['GM'], posts: [P('gm', null, 1, 0, '09:00', ['Ask anything here. In Desk mode (offline) the desk answers from the rulebook; with the AI game master online, questions are answered in the next weekly turn.', 'Quick answers: hours are planned in My Office; writing is judged when you post it and its effects land when the week ends; reading never costs anything; your regard with people shows as words, never numbers; the polls you see are simulated.'], { label: 'Game Master' })] }];

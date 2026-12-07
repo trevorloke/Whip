@@ -5,6 +5,7 @@
 // Words attributed to real people are invented and are never presented as quotations (the footer says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { issueLabel, lowerLead } from '../bridge.js';
+import { lineOf } from '../../engine/copydesk.js';
 export { issueLabel, lowerLead };
 
 export const PARTY_WORD = { PC: 'Tory', LIB: 'Grit', NDP: 'Dipper', SC: 'Créditiste' };
@@ -14,6 +15,8 @@ export function liveIssues(week = st()?.week || 1) {
   return (W()?.issues || []).filter((i) => (!i.live || i.live <= date) && (!i.until || i.until >= date));
 }
 export function partyLine(issue, party) {
+  // English only (owner feedback 7 Dec): the Créditistes' lines appear translated
+  if (party === 'SC' && issue?.id && issue?.partyLines?.SC) return lineOf(W(), issue.id, 'SC');
   return issue?.partyLines?.[party] || W()?.lexicon?.partyLines?.[party]?.[issue?.id] || null;
 }
 // split after . ! ? but never after a title or initial ("Mr.", "Mrs.", "Dr.", "St.", "U.S.", "J.")
@@ -64,8 +67,8 @@ export const ministerOnIssue = (issue) => ministerFor(ISSUE_MINISTER[issue?.id] 
 
 // ------------------------------------------------------------------------------------------------ canned lines
 export function canned(archetype, { mood = null, intent = null, lang = 'en', r, vars = {} } = {}) {
-  const list = (W()?.cannedLines || []).filter((x) => (x.archetype === archetype || (!archetype && x.archetype === 'any')) && (!mood || x.mood === mood) && (!intent || x.intent === intent) && (x.lang || 'en') === lang);
-  const pool = list.length ? list : (W()?.cannedLines || []).filter((x) => x.archetype === 'any' && (!mood || x.mood === mood));
+  const list = (W()?.cannedLines || []).filter((x) => (x.archetype === archetype || (!archetype && x.archetype === 'any')) && (!mood || x.mood === mood) && (!intent || x.intent === intent) && (x.lang || 'en') === 'en');
+  const pool = list.length ? list : (W()?.cannedLines || []).filter((x) => x.archetype === 'any' && (!mood || x.mood === mood) && (x.lang || 'en') === 'en');
   const t = (r || rng(archetype, mood, intent)).pick(pool)?.text || 'Noted.';
   return fill(t, vars);
 }
@@ -167,24 +170,72 @@ export function gossipFill(week, n = 3) {
 export function tvLeadIn(week) { const r = rng('tv', week); return r.pick(W()?.templates?.tvLeadIns || ['Good evening.']); }
 
 // ------------------------------------------------------------------------------------------------ replies to the player's own posts
-/** Two or three NPC replies to a player's post on a board: colleagues, critics, reporters, members. */
+const sentsOf = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt)\.)(?<=[.!?])\s+/).map((x) => x.trim().replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')).filter((x) => x.split(' ').length >= 4);
+const clip = (t, n = 16) => { const w = String(t).split(' '); return w.slice(0, n).join(' ').replace(/[.,;:!?]+$/, '') + (w.length > n ? '…' : ''); };
+// Every reply takes up something the player actually wrote (owner feedback 7 Dec: thoughtful and responsive, never generic).
+const ENGAGE = {
+  colleague: {
+    friendly: ['"{q}" That is the sentence I will be using at home this weekend.', 'I marked one line: "{q}" It is the first time I have heard one of us say it that plainly.', 'You wrote "{q}" and I agree. I would add only that the people who most need to hear it sit in our own front row.'],
+    neutral: ['You wrote "{q}" I would want to know what the leader\'s office thinks before I repeat it.', '"{q}" Perhaps. In my riding that sentence would need a number after it.', 'I read "{q}" twice. I think I agree with the first half.'],
+    guarded: ['"{q}" Careful. That reads differently in the Gallery than it does in this room.', 'You wrote "{q}" Has the whip seen it? I ask as a friend.', '"{q}" I see what you are trying to do. I am not sure this is the week to do it.'],
+    hostile: ['"{q}" With respect, that is not what we agreed, and you know it.', 'You wrote "{q}" and now every one of us will be asked whether we agree. A word beforehand would have been courteous.', '"{q}" I have had three calls about that sentence already, none of them kind.'],
+  },
+  rival: {
+    friendly: ['"{q}" I did not expect to agree with anyone from that side, and I am not certain I do, but it is a fair sentence.', '{name} writes "{q}" Half of that we could support. The other half is where the argument is.'],
+    neutral: ['{name} writes "{q}" I would like to see that in a bill before I believe it.', '"{q}" An interesting sentence. I notice it does not say who pays.'],
+    guarded: ['"{q}" We have heard that from {name}\'s side before. It did not survive contact with the Estimates.', '{name} writes "{q}" Noted. We will see whether the front bench has read it.'],
+    hostile: ['"{q}" Fine words. I will watch what happens when the bells ring.', '{name} writes "{q}" The same party has said the opposite twice this month.', '"{q}" If that were a position and not a press line, we would have seen it on the Order Paper.'],
+  },
+  reporter: {
+    friendly: ['"{q}" That is quotable, and I intend to quote it. What is the figure behind it?', 'I have "{q}" in my notebook now. Are you free for ten minutes tomorrow?'],
+    neutral: ['You wrote "{q}" Is that the party\'s position or your own? I am asking before my editor does.', '"{q}" Who in your own party disagrees? There is always somebody.'],
+    guarded: ['"{q}" I have heard a version of that from four people this week. What makes yours different?', 'You wrote "{q}" On the record? All of it?'],
+    hostile: ['"{q}" I read it three times looking for the news. Where is it?', 'You wrote "{q}" Your leader said something rather different on Tuesday. Which of you should I believe?'],
+  },
+  member: {
+    friendly: ['"{q}" Well said. Some of us in the riding associations have been saying that since the spring.', 'I read "{q}" aloud at our executive meeting. Nobody argued, which never happens.', '"{q}" Good. Now say it where the leader can hear it.'],
+    neutral: ['You wrote "{q}" Agreed, but who pays for it? That is what I am asked at the plant gate.', '"{q}" Fine. What do we tell the canvassers to say on a doorstep, in one sentence?'],
+    guarded: ['"{q}" We have been promised that before. I will believe it when it reaches the riding.', 'You wrote "{q}" My association will want that in writing before the next meeting.'],
+    hostile: ['"{q}" I knocked on doors for this party for twenty years, and I do not recognise it in that sentence.', 'You wrote "{q}" Come and say it at our annual meeting. Bring a thick coat.'],
+  },
+};
+const FOLLOW = {
+  colleague: ['What do you need from the rest of us to make it stick?', 'Will you bring it to regional caucus? I will second it.', 'Who else have you shown this to?', 'What is the answer when they ask what it costs?'],
+  rival: ['Will the government side put it to a vote?', 'What would it cost, and whose budget does it come from?', 'Does the leader agree, in those words?'],
+  reporter: ['What is the number?', 'When does it happen?', 'Who is against it?', 'Can I have that on the record?'],
+  member: ['When will we see it in the riding?', 'Who do we write to?', 'Will the leader say the same thing?'],
+};
+/** Three to five NPC replies to a player's post on a board: colleagues, critics, reporters, members, each answering the post itself. */
 export function repliesFor(board, text, { week, band = null, seed = '' } = {}) {
   const r = rng('reply', board, week, seed, text.length);
   const s = st();
   const mood = band === 'triumph' || band === 'success' ? 'friendly' : band === 'flop' || band === 'backfire' ? 'hostile' : r.pick(['friendly', 'neutral', 'guarded']);
   const topic = liveIssues(week)[0] ? issueLabel(liveIssues(week)[0]) : 'this';
-  const pcs = mpsOf(s.player.party), libs = mpsOf('LIB'), ndps = mpsOf('NDP');
+  const mine = s.player.party;
+  const pcs = mpsOf(mine), others = ['PC', 'LIB', 'NDP'].filter((p) => p !== mine).flatMap((p) => mpsOf(p).slice(0, 30));
+  const sents = sentsOf(text);
+  const ranked = sents.slice().sort((a, b) => Math.abs(a.split(' ').length - 13) - Math.abs(b.split(' ').length - 13));
   const out = [];
-  const add = (id, archetype, m, intent) => out.push({ author: id, text: canned(archetype, { mood: m, intent, r, vars: { topic } }), mood: m });
+  const used = new Set();
+  const add = (id, role, m, intent, archetype = role === 'reporter' ? 'reporter' : 'any') => {
+    if (!id || used.has(id)) return; used.add(id);
+    const q = ranked.length ? ranked[out.length % ranked.length] : null;
+    const base = canned(archetype, { mood: m, intent, r, vars: { topic } });
+    const eng = q ? r.pick(ENGAGE[role]?.[m] || ENGAGE[role]?.neutral || ENGAGE.colleague.neutral).replace('{q}', clip(q) + (/[.!?…]$/.test(clip(q)) ? '' : '.')).replace(/\{name\}/g, s.player.name) : '';
+    const follow = /\?\s*$/.test(base) || /\?\s*$/.test(eng) ? '' : r.pick(FOLLOW[role] || FOLLOW.colleague);
+    out.push({ author: id, text: [eng, base, follow].filter(Boolean).join(' '), mood: m });
+  };
+  const member = () => extra(`gen_member_${r.int(100, 999)}`, r.pick(['Doug Ferrier', 'Marion Keats', 'Ron Lesperance', 'Gwen Talbot', 'Hector MacRae', 'Lorna Pettigrew', 'Stan Wojcik', 'Yvette Daigle']), 'Party member');
+  const memberPost = (m) => { const q = ranked.length ? ranked[out.length % ranked.length] : null; const w = member(); out.push({ author: w, text: q ? `${r.pick(ENGAGE.member[m] || ENGAGE.member.neutral).replace('{q}', clip(q) + (/…$/.test(clip(q)) ? '' : '.'))}` : r.pick(['Good to hear from you on here. Now tell the leader.', 'Agreed, but who pays for it?']), mood: m }); };
   switch (board) {
     case 'caucus': case 'regional_caucus': case 'caucus_committees':
-      add(r.pick(pcs), 'any', mood, r.pick(['no_change', 'warmer'])); if (r.chance(0.6)) add(r.pick(pcs), 'any', r.pick(['neutral', 'guarded']), 'no_change'); break;
+      add(r.pick(pcs), 'colleague', mood, r.pick(['no_change', 'warmer'])); add(r.pick(pcs), 'colleague', r.pick(['neutral', 'guarded']), 'no_change'); add(r.pick(pcs), 'colleague', mood === 'hostile' ? 'guarded' : r.pick(['friendly', 'neutral']), 'no_change'); if (r.chance(0.5)) add(r.pick(pcs), 'colleague', 'guarded', 'wants_something'); break;
     case 'releases': case 'letters': case 'columns': case 'broadcast': case 'editorials': case 'riding':
-      add(r.pick(reporters()), 'reporter', mood, r.pick(['no_change', 'wants_something'])); if (r.chance(0.5)) add(r.pick([...libs, ...ndps]), 'any', 'hostile', 'cooler'); break;
+      add(r.pick(reporters()), 'reporter', mood, r.pick(['no_change', 'wants_something'])); add(r.pick(others), 'rival', mood === 'friendly' ? 'guarded' : 'hostile', 'cooler'); add(r.pick(reporters()), 'reporter', r.pick(['neutral', 'guarded']), 'no_change'); if (r.chance(0.6)) add(r.pick(pcs), 'colleague', mood === 'hostile' ? 'guarded' : 'friendly', 'warmer'); break;
     case 'party_forum': case 'hq':
-      out.push({ author: extra(`gen_member_${r.int(100, 999)}`, r.pick(['Doug Ferrier', 'Marion Keats', 'Ron Lesperance', 'Gwen Talbot', 'Hector MacRae']), 'Party member'), text: r.pick(['Well said. Some of us have been saying that since the spring.', 'Good to hear from an MP on here. Now tell the PMO.', 'Agreed, but who pays for it?', 'The people in my riding want exactly this.']), mood }); break;
+      memberPost(mood); memberPost(r.pick(['neutral', 'guarded'])); if (r.chance(0.7)) memberPost(mood === 'hostile' ? 'hostile' : 'friendly'); if (r.chance(0.5)) add(r.pick(pcs), 'colleague', 'friendly', 'warmer'); break;
     default:
-      add(r.pick([...pcs.slice(0, 40), ...libs.slice(0, 20)]), 'any', mood, r.pick(['no_change', 'warmer', 'cooler'])); if (r.chance(0.4)) add(r.pick(ndps), 'any', 'guarded', 'no_change');
+      add(r.pick(pcs.slice(0, 40)), 'colleague', mood, r.pick(['no_change', 'warmer'])); add(r.pick(others), 'rival', mood === 'friendly' ? 'neutral' : r.pick(['guarded', 'hostile']), r.pick(['no_change', 'cooler'])); add(r.pick(pcs.slice(0, 40)), 'colleague', r.pick(['neutral', 'guarded']), 'no_change'); if (r.chance(0.5)) add(r.pick(reporters()), 'reporter', r.pick(['neutral', 'guarded']), 'wants_something');
   }
   return out.filter((x) => x.author);
 }

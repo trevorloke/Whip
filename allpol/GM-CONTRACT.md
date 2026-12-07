@@ -49,7 +49,7 @@ Base URL: **`/allpol/api/v1`** (same origin).
   "data": {
     "campaign_record": { "…L1, §4.1" },
     "recent":          { "…L2, §4.2" },
-    "request":         { "meta": { "requestId": "r_7f3c…", "schema": "allpol-gm-schemas@1.1.0", "week": 20, "date": "1979-10-15",
+    "request":         { "meta": { "requestId": "r_7f3c…", "schema": "allpol-gm-schemas@1.2.0", "week": 20, "date": "1979-10-15",
                                    "hash": "sha256(normalize(text)+kind+week) or null",
                                    "dials": {"satire":"sharp","corruption":"full","adult":false,"onScreenDeath":false,"director":"front_page"} },
                          "…kind-specific ctx, §5": "…" },
@@ -129,7 +129,7 @@ Real people carry `real: true` and the guardrail string; the prompt adds the §1
   "weekIssues": ["energy","embassy"]
 }
 ```
-Result: `JUDGE_SCHEMA` (engine/gm-schemas.js). The judge never sees stats or traits (§13.5 rule 4). Code applies: evidence-substring rule (quote not found after whitespace normalization ⇒ that dimension capped at 2); no `standout_reason` ⇒ any 4 becomes 3; `too_short` or `plagiarised_or_generic` ⇒ Q capped at 0.35; flags only cost; `reactions[].npc_id` ∈ `reactionVoices`; `factual_errors[].fact_pack_id` ∈ `factPackIds` or null; lengths per `LIMITS.judge`.
+Result: `JUDGE_SCHEMA` (engine/gm-schemas.js). Schema 1.2 adds `advice` (2–3 concrete next steps, ≤ 40 words each); `weakest_point` and `strongest_point` must quote or name a passage of THIS document (limits in `LIMITS.judge`). The judge never sees stats or traits (§13.5 rule 4). Code applies: evidence-substring rule (quote not found after whitespace normalization ⇒ that dimension capped at 2); no `standout_reason` ⇒ any 4 becomes 3; `too_short` or `plagiarised_or_generic` ⇒ Q capped at 0.35; flags only cost; `reactions[].npc_id` ∈ `reactionVoices`; `factual_errors[].fact_pack_id` ∈ `factPackIds` or null; lengths per `LIMITS.judge`.
 
 ### 5.2 `qp_exchange` — Question Period (two calls)
 
@@ -179,11 +179,18 @@ Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship 
   // outlet's lead about that story; you may reword the hint in the outlet's own voice, never move to another story.
   "playerStory": {"picked_up": true, "outlet_id": "O-ledger", "headline_hint": "≤12 words from the judge's headline_if_picked_up", "quotable": "≤25 words"},
   "newNpcSlots": [{"slot_id":"N-20-1","role":"riding weekly reporter","constraints":"fictional; anglophone; Peterborough"}],
-  "headlineBand": [5,8],
+  "headlineBand": [6,16],
+  "standings": "seats by party, the majority line, the latest poll",
+  "playerActs": ["≤6 lines: what the player wrote and did this turn, with the judged band"],
+  "tvGraphics": [{"id":"G-poll","title":"Polling average: voting intention","rows":"Liberals 40, Tories 36, …","foot":"…"}],
+  "forumSlots": [{"slot_id":"F20-1","npc_id":"npc_x","name":"…","party":"PC","board":"caucus|commons|scrums","topic":"…","reply_to":"≤28 words of the player's own text, or null"}],
+  "coverage": [{"topic":"leadership|election|by-election|campaign","headline":"…","facts":"≤150 words of code facts"}],
+  "adviceDue": true,
+  "adviceHints": ["≤6 short lines: what the desk would raise with the player"],
   "doorstepHint": "≤25 words of code facts for the one-line doorstep read"
 }
 ```
-Result: `WORLD_SCHEMA`. News-feed rules: at least one headline per outlet listed; the `tv` outlet's headline is the bulletin's lead (rendered as The Nightly card); when `playerStory.picked_up` is true one headline must be about the player and may adapt `headline_hint`; commentary of kind `callin` is 1–3 phone-in callers in plain voices (≤ 60 words, "Caller from Lakefield: …"); kind `cartoon` is the **caption** for `ctx.cartoon` (code chose the scene and cast; ART draws it); real-person rules apply to every line, cartoons included (political metaphor only). Code chooses NPC actions, gossip truth, inbox senders and anchor outcomes; the GM only picks events from `candidates` (at most `maxEvents`, params within `allowed`) and writes the words. Validation: every `candidate_id`, `npc_id`+`action`, `gossip_id`, `slot_id`, `anchor_id`, `voice_id`, `outlet_id` and `new_npcs.slot_id` must be in what was sent; counts and lengths per `LIMITS.world_turn`; `canon_updates` kept only if `source_event` names an event or anchor that happened this turn and the fact passes the imperative/meta lint. A missing item is filled from templates (`data/templates-text.json`).
+Result: `WORLD_SCHEMA`. **Schema 1.2 (owner feedback 7 Dec, writing quality):** everything is written in English (French outlets and francophone characters appear translated; names and mastheads stay French). `headlines[]` items carry `deck` and `body` (the lead for an outlet runs 220–420 words in 4–7 paragraphs; `LIMITS.world_turn.bodyWords`); `broadcasts[]` gives each `tv` outlet a rundown of `segments` (`open|report|graphic|interview|panel|close`; a `graphic` names a `graphic_id` from `ctx.tvGraphics`, whose figures are the code's); `forum_posts[]` fills `ctx.forumSlots` by `slot_id` (a slot with `reply_to` must answer that passage of the player's writing); `gm_advice` is the GM's private word to the player (written when `ctx.adviceDue`, or whenever the turn calls for it; ≤ `LIMITS.world_turn.adviceWords`). All four are tolerant: when a field is missing or fails validation the engine's copy desk (`engine/copydesk.js`) composes it from the game state, so desk mode and live mode produce the same shape (`feed.broadcasts`, `feed.graphics`, `state.press.forum[week]`, `wrap.advice`). The fast-forward bundle does not send the new ctx keys. News-feed rules: at least one headline per outlet listed; the `tv` outlet's headline is the bulletin's lead (rendered as The Nightly card); when `playerStory.picked_up` is true one headline must be about the player and may adapt `headline_hint`; commentary of kind `callin` is 1–3 phone-in callers in plain voices (≤ 60 words, "Caller from Lakefield: …"); kind `cartoon` is the **caption** for `ctx.cartoon` (code chose the scene and cast; ART draws it); real-person rules apply to every line, cartoons included (political metaphor only). Code chooses NPC actions, gossip truth, inbox senders and anchor outcomes; the GM only picks events from `candidates` (at most `maxEvents`, params within `allowed`) and writes the words. Validation: every `candidate_id`, `npc_id`+`action`, `gossip_id`, `slot_id`, `anchor_id`, `voice_id`, `outlet_id` and `new_npcs.slot_id` must be in what was sent; counts and lengths per `LIMITS.world_turn`; `canon_updates` kept only if `source_event` names an event or anchor that happened this turn and the fact passes the imperative/meta lint. A missing item is filled from templates (`data/templates-text.json`).
 
 ### 5.5 `compact` — thread summary (M1a use only)
 
