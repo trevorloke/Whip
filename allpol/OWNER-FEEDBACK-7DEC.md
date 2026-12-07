@@ -1,0 +1,34 @@
+# Owner play-test feedback, 7 Dec 2026 (wins over DESIGN.md and OWNER-RULES-30-36 where they conflict)
+Rule changes:
+- Do NOT allow the player to play a real person (reverses rule 32's real-person door). NPCs can be real people, but push changes so in-game (fictional) NPCs become dominant over time (e.g. Trudeau stays resigned; more early leadership races).
+- Never remind the player this is alternate history.
+- Not a simulation of history: in-game events and actions must have very high impact on outcomes. The Clark government's fall is not inevitable.
+- The game never ends at the election call: it continues indefinitely. Never force a character change unless the character dies. Home menu: export, save, restart, or kill off the character and continue the storyline with a new character.
+- No up-front choices of baggage like corruption or death; keep the world consistent. Make the character builder easier.
+- Turns every 2 weeks.
+- Do not show online/offline status.
+- Real party logos.
+Bugs:
+- Non-PC players see only PC party forums; must see their own party's. Whip/party contacts must come from the player's own party.
+- Non-MP positions still assumed to be in Parliament.
+- Characters can see conversations/forums they should not (PMO, cabinet etc. only when applicable). Add bureaucracy forums for cabinet members.
+- Black-on-black unreadable text. Text gets lost in the layout: design more minimal.
+- Some seats can't be picked, including opposition-held seats; you must be able to challenge them. Allow contesting your own party's nomination where the party allows.
+Features:
+- Elections are a MAJOR event: full results with detail and graphics (incl. by-elections), per-party campaign feedback and advice, many more campaign/influence opportunities. Detailed polling with constant advice per party.
+- Forum: mark post/thread read and "all read"; subforums to simplify; search / "What's new"; reference posts (provinces etc.) consolidated into one graphic-rich post.
+- Private messages to anyone, even uninvited; they may not reply.
+- Signatures formatted by the player, and for NPCs, showing bio.
+- MP owns a constituency office where constituent requests arrive and are handled. Each MP has one riding staffer and one Hill staffer, hired and managed by the MP. All writing goes through both staffers' advice before going public (oral is different).
+- Time: the staff propose an optimized schedule; the MP can veto/override. More options. Real travel time per riding from Ottawa.
+- Much more to do: lobbyists who interact, clear influence of posting; many ways to be seen in public besides press releases (op-eds, speeches, events, interviews, scrums, press conferences — candidates too; journalists need not attend).
+- Each press release its own thread; only admin (GM) feedback in it, then closed.
+- Defections and more character options. Side quests with challenges and ways to implement commitments.
+- Live events like Question Period: watch and wait your turn (backbencher, Opposition Leader, PM...). Non-elected characters can visit Parliament to watch.
+- Pre-written response options in conversations; optional aide first drafts.
+Writing quality (top priority for the GM):
+- News and media far longer, better produced, varied, not repetitive; more outlets active; sophisticated commentary based on what is really happening in-game. The National/CTV: real narrative, working graphics, punditry.
+- Link every Wire story.
+- GM must respond specifically to what the player wrote; never generic. NPC replies thoughtful and responsive. Much more NPC posting in the forums.
+- Consistent AI judgements with better feedback and advice.
+- "Writing needs to 100x"; every interaction deeply considered; make the game more fun.
