@@ -41,7 +41,7 @@ import { allowance as allowanceOf, inRolodex } from './conversations.js';
 import { indicatorsAt } from './econ.js';
 import { pitchable } from './events.js';
 import { round, clamp } from './util.js';
-import { historyView, membershipTag } from './party.js';
+import { historyView, membershipTag, partyTurn } from './party.js';
 import { sitsOutside } from './parties.js';
 
 const PARTY_SET = ['PC', 'LIB', 'NDP', 'SC', 'OTH'];
@@ -339,6 +339,7 @@ export function wrapView(state, world, week = state.week) {
   if (!w) return state.wraps[week] ? { week, reveal: null, feed: feedView(state, world, week), ledger: [], commentary: [], doorstep: null, gossip: [], worldDesk: state.wraps[week].nextBriefing, events: [], milestones: [], nextWeekTeaser: null, ending: state.ending, summary: state.wraps[week].summary, advice: state.wraps[week].advice || null } : null;
   return {
     week, reveal: w.reveal, feed: feedView(state, world, week), ledger: w.ledger, commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
+    party: safe(() => partyTurn(state, world, w.turnWeeks), null),
     milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, sources: w.sources || [], work: w.work || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
   };
 }

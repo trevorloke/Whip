@@ -687,6 +687,9 @@ export function chooseRiding(state, world, ridingId) {
   p.chosenRidingWeek = state.week;
   if (!p.people?.president) settleLocalPeople(state, world, r);
   if (pos(state) === 'candidate') p.contest = { kind: own ? 'nomination' : 'general', incumbentNpcId: holder && holder !== p.id ? holder : null, ridingId: r.id };
+  // a nomination the leader guaranteed in another riding (a term agreed on joining the party: membership.joinParty)
+  const ng = state.membership?.nominationGuarantee;
+  if (pos(state) === 'candidate' && ng?.kind === 'other' && ng.party === p.party && !own) { p.contest.nominated = true; p.contest.heldWeek = state.week; ng.kind = 'used'; ng.riding = r.id; }
   state.log.push({ week: state.week, type: 'riding_chosen', ref: r.id });
   return { ok: true, text: `${r.name} it is. You start as a newcomer there: standing at home now builds from what you do.${p.contest?.kind === 'nomination' ? ' Your own party holds the seat, so you must win the nomination first.' : ''}` };
 }

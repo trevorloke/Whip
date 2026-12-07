@@ -241,6 +241,8 @@ export function qpRoster(state, world) {
     // an independent has no party list to be on: the Speaker finds room when there is room (a recognised group does better)
     if (outsideCaucus(state)) gap = Math.round(gap * (state.membership?.groupRecognised ? 1.1 : 1.8));
     slot = state.week - last >= gap;
+    // the first Question Period as an independent: the Speaker calls the new independent once, by courtesy
+    if (state.membership?.status === 'independent' && !state.membership.firstQp) { slot = true; state.membership.firstQp = state.week; }
   }
   if (!slot) return null;
   const pickd = pickMinister(state, world);

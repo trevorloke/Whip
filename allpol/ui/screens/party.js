@@ -45,11 +45,19 @@ function main(v) {
   const kick = '<a href="#career">Career</a> · <a href="#office">My Office</a>';
   const title = v.status === 'member' ? `Your party: ${v.partyName}` : v.status === 'suspended' ? `Suspended from the ${v.partyName} caucus` : 'You sit as an independent';
   return `<section class="ui-pty">${head(kick, title, `${esc(v.statusLine)} ${v.seat ? esc(v.arithmetic.line) : ''}`)}
-  ${needs(v)}${hearingCard(v)}${courting(v)}${invitations(v)}${application(v)}${suspension(v)}${discipline(v)}${independent(v)}${leader(v)}${moves(v)}${history(v)}</section>`;
+  ${needs(v)}${aftermath(v)}${hearingCard(v)}${courting(v)}${invitations(v)}${application(v)}${suspension(v)}${discipline(v)}${independent(v)}${leader(v)}${moves(v)}${history(v)}</section>`;
 }
 function needs(v) {
   if (!v.pending.length) return '';
   return `<div class="ui-panel ui-live-yours" id="needs"><h2>${art.icon('bell', { size: 20 })} Waiting on you</h2><p class="ui-help">These are yours alone to settle. Nothing here is decided while you are away, and the weeks will not run ahead until you have dealt with them.</p>${list(v.pending.map((x) => `<a href="${esc(x.href || '#party')}">${esc(x.text)}</a>`))}</div>`;
+}
+function aftermath(v) {
+  const a = v.aftermath;
+  if (!a) return '';
+  const head2 = a.kind === 'joined' ? 'The first days in a new party' : a.kind === 'expelled' ? 'The first days outside' : 'The first days on your own';
+  return `<div class="ui-panel${a.open ? ' ui-live-yours' : ''}" id="first-days"><h2>${art.icon('star', { size: 20 })} ${head2}</h2><p class="ui-help">${a.open ? `These moments come once${a.weeksLeft ? `, and pass in ${a.weeksLeft} week${a.weeksLeft === 1 ? '' : 's'}` : ', and pass with this week'}. What you do in them is remembered.` : 'You have had these moments. They are remembered.'}</p>
+  ${a.moments.map((mo) => `<article class="ui-pty-offer"><h3>${esc(mo.title)}</h3>${mo.done ? `<p>${esc(mo.done.text)}</p>` : `<p>${esc(mo.text)}</p>${mo.options.some((o) => o.text) ? `<label class="ui-field"><span>If you speak: your words</span><textarea id="party-moment-${esc(mo.id)}" rows="4" maxlength="3000" placeholder="Say it as you would say it to them."></textarea></label>` : ''}<div class="ui-live-opts">${mo.options.map((o) => `<button type="button" class="ui-live-opt" data-action="party-moment" data-moment="${esc(mo.id)}" data-id="${esc(o.id)}"><b>${esc(o.label)}${o.hours ? ` (${o.hours} h)` : ''}</b><span>${esc(o.preview)}</span></button>`).join('')}</div>`}</article>`).join('')}
+  ${a.qp ? `<p><b>Question Period:</b> ${esc(a.qp)} <a href="#qp">Question Period ›</a></p>` : ''}</div>`;
 }
 function meterLine(d) {
   const pct = (n) => Math.max(0, Math.min(100, n));
@@ -68,6 +76,7 @@ function discipline(v) {
   ${last ? `<h3>${last.level === 'formal' ? 'The formal warning' : 'The private warning'}${last.from ? ` from ${esc(last.from)}` : ''}</h3><blockquote class="ui-pty-quote">${esc(last.text)}</blockquote>${d.canAnswer ? `<p class="ui-help">Answer it once. Words cool the file; only conduct closes it.</p>${opts(d.answers.filter((a) => a.id !== 'explain'), 'party-answer')}<label class="ui-field"><span>Or explain yourself, in your own words</span><textarea id="party-explain" rows="4" maxlength="2000" placeholder="Why you did it, what it had to do with the people you represent, and what you will do now."></textarea></label><div class="ui-tray-acts"><button type="button" class="ui-btn" data-action="party-answer" data-id="explain">Send the explanation</button></div>` : last.answered ? `<p class="ui-ok">You answered: ${esc({ apologise: 'an apology', explain: 'an explanation', defy: 'you would do it again' }[last.answered] || last.answered)}.</p>` : ''}` : ''}
   ${d.undertaking ? `<p><b>Your undertaking:</b> ${esc(d.undertaking.text)} (until ${esc(weekOfLabel(d.undertaking.until))}). Breaking it is itself a ground for expulsion.</p>` : ''}
   <details class="ui-pty-details"><summary>What goes on a member's file</summary>${list(d.weights.map((w) => `${esc(cap(w.say))} <span class="ui-dim">(+${w.w})</span>`))}</details>
+  ${v.nominationVote && !v.nominationVote.result ? `<p><b>The nomination:</b> the ${esc(v.partyName)} association in ${esc(v.nominationVote.riding)} votes on you in ${v.nominationVote.weeksLeft} week${v.nominationVote.weeksLeft === 1 ? '' : 's'}. Your standing at home and the health of the association decide it; work in the riding moves both.</p>` : v.nominationVote?.result ? `<p><b>The nomination:</b> ${v.nominationVote.result.won ? `the members chose you, ${v.nominationVote.result.mine} votes to ${v.nominationVote.result.theirs}.` : `the members voted ${v.nominationVote.result.theirs} to ${v.nominationVote.result.mine} for ${esc(v.nominationVote.result.rival)}; the leader signed your papers over their heads.`}</p>` : v.nominationGuarantee === 'other' ? '<p><b>The nomination:</b> the leader has guaranteed you another riding. Choose it in My Office and you arrive as the nominated candidate.</p>' : ''}
   ${leaveLine(v)}</div>`;
 }
 const leaveLine = (v) => (v.leave.can ? `<div class="ui-tray-acts"><a class="ui-btn" href="#party/leave">Sit as an independent…</a>${v.applyTo.length && !v.application ? '<a class="ui-btn" href="#party/apply">Apply to another party…</a>' : ''}</div><p class="ui-dim">Leaving is immediate and you will see exactly what it costs before you confirm. Joining another party is an application that party decides.</p>` : `<p class="ui-dim">${esc(v.leave.why || '')}</p>`);
@@ -256,6 +265,7 @@ export async function onAction(act, el) {
   if (act === 'party-invite') { const r = say(G.partyAct('invitation', { id: el.dataset.id, how: el.dataset.how, style: F.style, ask: el.dataset.ask }), el.dataset.how === 'accept' ? 'milestone' : 'info'); if (r.ok && el.dataset.how === 'accept') location.hash = '#party'; else again(); return true; }
   if (act === 'party-court') { say(G.partyAct('court', { side: el.dataset.id })); again(); return true; }
   if (act === 'party-sound') { say(G.partyAct('sound-out', { npcId: el.dataset.npc }), 'milestone'); again(); return true; }
+  if (act === 'party-moment') { say(G.partyAct('aftermath', { id: el.dataset.moment, choice: el.dataset.id, text: val(`party-moment-${el.dataset.moment}`) }), 'milestone'); again(); return true; }
   if (act === 'party-open-case') { say(G.partyAct('open-case', { npcId: el.dataset.npc })); again(); return true; }
   if (act === 'party-case') { say(G.partyAct('decide-case', { id: el.dataset.case, decision: el.dataset.id }), 'milestone'); again(); return true; }
   if (act === 'party-applicant') { say(G.partyAct('decide-applicant', { id: el.dataset.app, decision: el.dataset.id }), 'milestone'); again(); return true; }

@@ -10,6 +10,8 @@ import { weekStart } from './time.js';
 import * as M from './membership.js';
 import * as D from './discipline.js';
 import * as X from './defection.js';
+import { aftermathView, aftermathAct } from './aftermath.js';
+import { liveRecord, liveSentence } from './liverecord.js';
 
 const { mem, statusOf, hasParty, cardParty, formerParty, partyAdj, partyNick, nameOf, num, IND } = M;
 const posOf = (state) => state.player?.position || 'mp';
@@ -127,11 +129,12 @@ export function partyView(state, world) {
     application: X.applicationView(state, world),
     applyTo: st !== 'member' || !leads ? X.applyOptions(state, world) : [],
     approaches: Object.entries(X.APPROACH).map(([id, a]) => ({ id, ...a })),
-    terms: { post: M.caucusPos(state) ? Object.entries(X.TERMS.post).map(([id, t]) => ({ id, label: t.label })) : [], nomination: !p.ridingDeferred && ['mp', 'candidate', 'mla', 'mayor'].includes(pos) ? Object.entries(X.TERMS.nomination).map(([id, t]) => ({ id, label: t.label })) : [], debts: true },
+    terms: { post: M.caucusPos(state) ? Object.entries(X.TERMS.post).map(([id, t]) => ({ id, label: t.label })) : [], nomination: !p.ridingDeferred && ['mp', 'candidate', 'mla', 'mayor'].includes(pos) ? Object.entries(X.TERMS.nomination).filter(([id]) => id !== 'other' || pos === 'candidate').map(([id, t]) => ({ id, label: t.label })) : [], debts: true },
     invitations: X.invitationsView(state, world),
     cases: D.casesView(state, world),
     applicants: X.applicantsView(state, world),
     courting: court ? { motion: court.motion, margin: court.margin, taken: court.taken, offers: court.offers.map((o) => ({ side: o.side, party: o.party, partyName: partyAdj(state, o.party), from: nameOf(state, world, o.from), vote: o.vote, text: o.text })) } : null,
+    aftermath: aftermathView(state, world),
     quests: st === 'independent' ? M.questsView(state) : [],
     prospects: st === 'independent' && pos === 'mp' && seat ? prospects(state, world) : [],
     corner: st !== 'member' && pos === 'mp' ? corner(state, world) : [],
@@ -144,6 +147,18 @@ export function partyView(state, world) {
     probation: m.probation ? { party: m.probation.party, name: partyAdj(state, m.probation.party), weeksLeft: Math.max(0, m.probation.until - state.week) } : null,
     freeHours: freeHours(state),
   };
+}
+/** What happened this turn between the player and the parties, for the turn report (the player's own, private items included). */
+export function partyTurn(state, world, weeks = null) {
+  if (!hasParty(state)) return null;
+  const span = weeks?.length ? weeks : [state.week];
+  const from = Math.min(...span);
+  let rec = [];
+  try { rec = liveRecord(state, world, { weeks: state.week - from + 1 }).filter((e) => e.kind === 'party' && e.what); } catch { rec = []; }
+  const m = mem(state);
+  const lines = rec.slice(-6).map((e) => liveSentence(state, e, { name: 'You' }).replace(/^You (was|is|has|sits)\b/, (x, v) => `You ${{ was: 'were', is: 'are', has: 'have', sits: 'sit' }[v]}`));
+  if (!lines.length && !m.pending.length) return null;
+  return { status: statusOf(state), lines, pending: m.pending.map((x) => ({ text: x.text, href: x.href || '#party' })) };
 }
 /** A short label for the player's standing (signatures, name tags, the Career head). */
 export function membershipTag(state, world) {
@@ -243,7 +258,7 @@ export function partyAdvice(state, world) {
  *  leave {reason, text} · answer-warning {how, text} · hearing {act, arg} · ask-return ·
  *  apply {party, approach, goBetween, sponsors, terms, letter} · press {act, text} · withdraw · take-offer {style, reason, text} ·
  *  decline-offer · ack-application · invitation {id, how, style, ask} · court {side} · sound-out {npcId} ·
- *  open-case {npcId, why} · decide-case {id, decision} · decide-applicant {id, decision}
+ *  aftermath {id, choice, text} · open-case {npcId, why} · decide-case {id, decision} · decide-applicant {id, decision}
  */
 export function partyAct(state, world, act, a = {}) {
   if (!hasParty(state)) return { ok: false, error: 'A Press Gallery reporter belongs to no party.' };
@@ -264,6 +279,7 @@ export function partyAct(state, world, act, a = {}) {
     case 'open-case': return D.openNpcCase(state, world, a.npcId, a.why || '');
     case 'decide-case': return D.decideNpcCase(state, world, a.id, a.decision);
     case 'decide-applicant': return X.decideNpcApp(state, world, a.id, a.decision);
+    case 'aftermath': return aftermathAct(state, world, a.id, a.choice, a.text || '', freeHours(state));
     case 'ack': M.release(state, a.id); return { ok: true };
     default: return { ok: false, error: 'No such action.' };
   }

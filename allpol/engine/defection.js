@@ -29,7 +29,7 @@ export const APPROACH = Object.freeze({
 });
 export const TERMS = Object.freeze({
   post: { critic: { label: 'A critic\'s chair (or a parliamentary secretary\'s post in government)', cost: 5 }, cabinet: { label: 'A cabinet post, or the promise of one', cost: 10 } },
-  nomination: { current: { label: 'A guaranteed nomination in your present riding', cost: 5 }, other: { label: 'A guaranteed nomination in a safer riding', cost: 8 } },
+  nomination: { current: { label: 'A guaranteed nomination in your present riding', cost: 5 }, other: { label: 'A guaranteed nomination in another riding of your choosing', cost: 8 } },
   debts: { label: 'Help with your campaign debts', cost: 2 },
 });
 const PRESS = {
@@ -207,7 +207,7 @@ export function applyToParty(state, world, o = {}) {
     if (!v) continue;
     if (v.regard + rng.int(0, 20) >= 22) { sponsors.push(id); addMemory(state, world, id, { what: 'agreed to sponsor you into the caucus', effect: 4, salience: 3, tags: ['party'] }, { spread: false }); } else declined.push(id);
   }
-  const terms = { post: TERMS.post[o.terms?.post] ? o.terms.post : null, nomination: TERMS.nomination[o.terms?.nomination] && hasHome(state) ? o.terms.nomination : null, debts: !!o.terms?.debts };
+  const terms = { post: TERMS.post[o.terms?.post] ? o.terms.post : null, nomination: TERMS.nomination[o.terms?.nomination] && hasHome(state) && (o.terms.nomination !== 'other' || posOf(state) === 'candidate') ? o.terms.nomination : null, debts: !!o.terms?.debts };
   const letter = readStatement(state, world, o.letter || '', { about: to, wants: 'letter' });
   const app = (m.application = {
     id: `app_${to}_${state.week}`, party: to, from: mine || IND, approach, goBetween, sponsors, declined, terms,
@@ -573,6 +573,7 @@ export function afterConfidence(state, world, { voteId, mine, yeas, nays, surviv
       m.decided = state.week;
       applyDelta(state, { path: 'profile', amount: 10, reason: survived ? 'The vote that saved the government' : 'The vote that brought the government down', kind: 'event', noCurve: true });
       tell(state, { id: 'party-decisive', title: survived ? `One independent vote saves the government: ${p.name}'s` : `One independent vote brings the government down: ${p.name}'s`, outcome: `${p.name}, the independent, cast the vote that ${survived ? 'saved' : 'defeated'} the government, ${yeas} to ${nays}`, paras: [`The government ${survived ? 'survived' : 'fell'} by ${margin === 0 ? 'the Speaker\'s casting vote' : margin === 1 ? 'a single vote' : 'two votes'} this week, ${yeas} to ${nays}, and the vote that decided it belonged to no party. ${p.name}, who sits as an independent, rose with the ${survived ? 'Nays' : 'Yeas'} when the row was called, to a noise from both sides that Hansard records as "Some hon. Members: Oh, oh!"`, c?.kept ? `What was promised for it, nobody will say. Both sides had been seen at the member's desk all week.` : `Both whips had been at the member's desk all week. ${p.name} said afterwards that nothing had been asked for and nothing given.`, survived ? 'The government lives, and owes its life to a member it cannot whip.' : 'The country goes to the polls because one member, answerable to nobody, stood up.'] });
+      m.cartoon = { week: state.week, scene: 'seesaw', cast: [p.id, state.government?.pm].filter(Boolean), label: 'one vote', caption: survived ? `Parliament discovers that one independent weighs exactly as much as a government.` : `It turns out the whole thing was resting on ${p.name}.` };
       logLive(state, { kind: 'party', won: true, what: `cast the deciding free vote: the government ${survived ? 'survived' : 'was defeated'} ${yeas} to ${nays}` });
       out = { decisive: true, survived };
     }
@@ -730,7 +731,7 @@ export function decideNpcApp(state, world, id, decision) {
     text = `${r.text} ${grumble < 0 ? `Your caucus is not pleased, and the ${world.ridingById[rid]?.name || 'riding'} association wants to know who nominates whom.` : 'Your caucus thumps its desks.'}`;
     tell(state, { id: `npc-admitted-${x.npc}`, title: decision === 'conditions' ? `${p.name} will take ${name}, after a wait` : `${name} joins the ${partyNick(state, p.party)}`, outcome: r.text, paras: [r.text, `${p.name} made the decision personally. ${grumble < 0 ? 'Not every member of the caucus applauded it.' : 'The caucus is said to be delighted.'}`] });
   }
-  logLive(state, { kind: 'party', what: `as leader, ${decision === 'refuse' ? 'refused' : decision === 'conditions' ? 'accepted on conditions' : 'welcomed'} ${name}, who had applied to join the caucus` });
+  logLive(state, { kind: 'party', what: `${decision === 'refuse' ? 'refused' : decision === 'conditions' ? 'accepted on conditions' : 'welcomed'} ${name}, who had applied to join the caucus, as leader` });
   return { ok: true, text, effects: fx };
 }
 

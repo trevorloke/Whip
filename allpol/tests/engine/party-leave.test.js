@@ -244,3 +244,55 @@ test('the old instant crossing is gone: asking to cross to a party says to apply
   assert.equal(g.state.player.party, 'PC');
   assert.equal(g.crossFloor('OTH').ok, true, 'sitting as an independent stays immediate');
 });
+
+test('the first days: the lobby, the riding meeting that night, and the first Question Period as an independent', async () => {
+  const g = await game({ seed: 37 });
+  await holdTo(g, 20);
+  g.partyAct('leave', { reason: 'riding', text: GOOD });
+  const s = g.state, p = s.player;
+  const a = g.party().aftermath;
+  assert.equal(a.kind, 'left');
+  assert.deepEqual(a.moments.map((m) => m.id), ['lobby', 'riding']);
+  assert.ok(a.moments.every((m) => m.options.length === 3 && m.text.length > 80));
+  assert.match(a.moments[1].text, new RegExp(g.world.ridingById[p.ridingId].name));
+  assert.ok(a.qp && /Speaker/.test(a.qp));
+  const members = p.association.members, local = p.meters.local;
+  const r1 = g.partyAct('aftermath', { id: 'riding', choice: 'speak', text: GOOD });
+  assert.equal(r1.ok, true, r1.error);
+  assert.ok(p.association.members > members, 'a good speech brings more of the association over');
+  assert.ok(p.meters.local > local);
+  assert.ok(p.hours.cardHours >= 4, 'going home costs hours');
+  assert.equal(g.partyAct('aftermath', { id: 'riding', choice: 'letter' }).ok, false, 'once');
+  const r2 = g.partyAct('aftermath', { id: 'lobby', choice: 'past' });
+  assert.equal(r2.ok, true);
+  assert.match(r2.text, /photograph|front pages/);
+  assert.equal(g.party().aftermath.open, 0);
+  // the Speaker's courtesy: a question at the first sitting
+  s.player.maiden.question = true;
+  const { qpRoster } = await import('../../engine/house.js');
+  const { isSitting } = await import('../../engine/time.js');
+  while (!isSitting(g.world, s.week)) s.week++;
+  s.house.qpRoster = {};
+  assert.ok(qpRoster(s, g.world), 'called in Question Period by the Speaker\'s courtesy');
+  assert.equal(s.membership.firstQp, s.week);
+  // the cartoon of the week is about it, and the turn report says what happened
+  const g2 = await game({ seed: 38 });
+  await holdTo(g2, 20);
+  g2.partyAct('leave', { reason: 'riding', text: GOOD });
+  const wrap = await g2.endWeek();
+  assert.ok(wrap.party && wrap.party.lines.some((l) => /^You left the Progressive Conservative party/.test(l)), JSON.stringify(wrap.party));
+  const c = g2.state.press.cartoon[g2.state.week];
+  assert.ok(['open_door', 'canoe_one_paddle'].includes(c.sceneId) && c.cast[0].npcId === g2.state.player.id, 'the cartoon in the paper');
+  assert.ok(c.gag);
+  g2.nextWeek(); await g2.endWeek(); g2.nextWeek(); await g2.endWeek(); g2.nextWeek(); await g2.endWeek(); g2.nextWeek();
+  assert.equal(g2.party().aftermath, null, 'the moments pass');
+});
+
+test('a member who endorses another party in public has given grounds', async () => {
+  const g = await game({ seed: 39 });
+  await holdTo(g, 20);
+  const s = g.state;
+  s.player.docs.e1 = { id: 'e1', week: s.week, kind: 'statement', status: 'applied', text: 'On this question I will support the Liberals, and I say to my constituents: vote for the Liberals if my own party will not listen.' };
+  await g.holdWeek();
+  assert.ok(mem(g.state).offences.some((o) => o.kind === 'helped_other'), JSON.stringify(mem(g.state).offences));
+});

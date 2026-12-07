@@ -95,7 +95,16 @@ export function pickCartoon(state, world, { topic = null, newsmakers = [], story
   const props = {};
   for (const ps of scene.propSlots || []) props[ps] = ps;
   const label = story && !story.anchor && story.title ? lowerKeep(story.title) : LABEL_WORDS[tp] || tp;
-  const out = { sceneId: scene.id, topic: tp, cast, props, labels: Object.fromEntries(labels.map((l) => [l, label])), satire: dial, gag: spec?.caption?.[scene.id] || null };
+  let out = { sceneId: scene.id, topic: tp, cast, props, labels: Object.fromEntries(labels.map((l) => [l, label])), satire: dial, gag: spec?.caption?.[scene.id] || null };
+  // a member who left, was put out, crossed the floor or decided a confidence vote is the week's cartoon (membership.js)
+  const pc = state.membership?.cartoon;
+  const pscene = pc && !pc.used && state.week - pc.week <= 1 ? scenes.find((s) => s.id === pc.scene) : null;
+  if (pscene) {
+    const pcast = (pc.cast || []).filter((id) => id === state.player.id || isActive(state, world, id)).slice(0, pscene.castSlots || 1).map((id) => ({ npcId: id, label: null }));
+    const pprops = {}; for (const ps of pscene.propSlots || []) pprops[ps] = ps;
+    out = { sceneId: pscene.id, topic: tp, cast: pcast, props: pprops, labels: Object.fromEntries((pscene.labelSlots || []).map((l) => [l, pc.label || 'the party'])), satire: dial, gag: pc.caption || null };
+    pc.used = state.week;
+  }
   state.press.cartoon = { ...(state.press.cartoon || {}), [state.week]: out };
   return out;
 }

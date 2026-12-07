@@ -107,6 +107,9 @@ function scanDocs(state, world) {
     const t = String(d.text).toLowerCase();
     let hit = !!sur && (t.includes(sur) || t.includes('the leader') || t.includes('my leader')) && AGAINST.some((w) => t.includes(w));
     if (!hit && p.party === party) { try { hit = mentionsAgainstLeader(state, world, d.text); } catch { hit = false; } }
+    const rivals = partyIds(state, { includeOther: false }).filter((k) => k !== party).flatMap((k) => [partyNick(state, k), partyAdj(state, k)]).map((x) => String(x).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const helped = rivals.length && new RegExp(`(i (will |shall )?(endorse|support|vote for|back|campaign for)|vote for|elect a|deserves? (your|our) (vote|support))[^.]{0,50}(${rivals.join('|')})`).test(t);
+    if (helped) noteOffence(state, world, 'helped_other', { text: `endorsed another party in ${String(d.kind).replace(/_/g, ' ')}: "${truncWords(String(d.text).replace(/\s+/g, ' '), 14)}"` });
     if (hit) { noteOffence(state, world, 'attack_leader', { text: `attacked the leader in ${String(d.kind).replace(/_/g, ' ')}: "${truncWords(String(d.text).replace(/\s+/g, ' '), 14)}"` }); continue; }
     if (/\b(my|our) (own )?(party|government|caucus)\b/.test(t) && ATTACK.some((w) => t.includes(w)) || names.some((n) => ATTACK.some((w) => new RegExp(`${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[^.]{0,60}${w}|${w}[^.]{0,60}${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t)))) {
       noteOffence(state, world, 'off_line', { text: `spoke against the party in ${String(d.kind).replace(/_/g, ' ')}: "${truncWords(String(d.text).replace(/\s+/g, ' '), 14)}"` });
@@ -633,7 +636,7 @@ export function decideNpcCase(state, world, caseId, decision) {
     tell(state, { id: `npc-expelled-${x.npc}`, title: `${state.player.name} expels ${name} from the ${partyNick(state, k)}`, outcome: `${state.player.name} has expelled ${name} from the ${partyAdj(state, k)} party; ${name} will sit as an independent`, paras: [`${name} was expelled from the ${partyAdj(state, k)} party this week on the decision of the leader, ${state.player.name}, and now sits as an independent. The member ${x.why}.`, line, just ? `"A caucus is a team or it is nothing," ${state.player.name} said.` : `"I was not expelled for disloyalty to the party," ${name.split(' ')[0]} said, "but for disloyalty to one person, which is a different thing."`] });
     state.log.push({ week: state.week, type: 'npc_expelled', id: x.npc, from: k, by: 'player' });
   }
-  logLive(state, { kind: 'party', what: `as leader, ${decision === 'clear' ? 'cleared' : decision === 'suspend' ? 'suspended' : 'expelled'} ${name} in a caucus discipline case` });
+  logLive(state, { kind: 'party', what: `${decision === 'clear' ? 'cleared' : decision === 'suspend' ? 'suspended' : 'expelled'} ${name} in a caucus discipline case, as leader` });
   return { ok: true, text, effects: fx };
 }
 void officersNow;

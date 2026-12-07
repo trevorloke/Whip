@@ -67,6 +67,11 @@ for (const width of [390, 1280]) {
       await overflow('independent page'); await noIds('independent page');
       assert.match(await page.locator('#odds').innerText(), /You \(Independent\)[\s\S]*%/);
       assert.match(await page.locator('#quests').innerText(), /balance of power[\s\S]*group of independents/i);
+      // the first days: moments that come once
+      assert.match(await page.locator('#first-days').innerText(), /old colleagues in the lobby[\s\S]*riding meeting that night[\s\S]*Question Period/i);
+      await page.click('[data-action="party-moment"][data-moment="lobby"][data-id="hands"]');
+      await page.waitForFunction(() => !document.querySelector('[data-action="party-moment"][data-moment="lobby"]'));
+      await overflow('first days');
       // the forum: no party rooms, the independents' corner instead
       await go('#index', '[data-board="corner"]');
       assert.equal(await page.locator('[data-board="caucus"]').count(), 0, 'no caucus room');
@@ -85,6 +90,13 @@ for (const width of [390, 1280]) {
       for (const b of boards) { await page.evaluate((h) => { location.hash = h; }, `#board/${b}`); await page.waitForTimeout(80); if (await page.locator('.ui-error').count()) problems.push(`board ${b}: ${await page.locator('.ui-error').innerText()}`); }
       await go('#career', '.ui-career');
       assert.match(await page.locator('.ui-career').innerText(), /Independent[\s\S]*Party record[\s\S]*Left to sit as an independent/);
+      // the turn report says what happened between you and the parties, and the papers carry it
+      await go('#office/end', '[data-action="commit-week"]');
+      await page.click('[data-action="commit-week"]');
+      await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 60000 });
+      await page.waitForSelector('.ui-party-turn');
+      assert.match(await page.locator('.ui-party-turn').innerText(), /You left the Progressive Conservative party to sit as an independent/);
+      await overflow('wrap');
       assert.deepEqual(problems, []);
     } finally { await t.close(); }
   });

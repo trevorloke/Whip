@@ -403,3 +403,26 @@ test('a member accepted without a guarantee seeks the new party\'s nomination; a
   assert.ok(g3.live('nomination'), 'the nomination scene is open');
 });
 void voicesIn;
+
+test('a candidate can be guaranteed a nomination in another riding: they choose it and arrive nominated', async () => {
+  const { newGame, applyArchetype } = await import('../../engine/api.js');
+  const { memoryStore } = await import('../../engine/save.js');
+  const { getWorld } = await import('./_helpers.js');
+  const world = await getWorld();
+  const own = world.ridings.find((x) => x.winner1979 === 'PC' && !x.locked && x.mpNpcId);
+  const g = await newGame(world, { ...applyArchetype(world, 'pc_peterborough_teacher'), position: 'candidate', ridingId: own.id }, { seed: 101, gmMode: 'desk', store: memoryStore(), settings: { turnWeeks: 1 } });
+  g.noAutosave = true;
+  assert.ok(g.party().terms.nomination.some((t) => t.id === 'other'), 'offered to a candidate');
+  g.partyAct('leave', {});
+  assert.equal(joinParty(g.state, g.world, 'LIB', { terms: { nomination: 'other' } }).ok, true);
+  assert.equal(g.state.player.ridingDeferred, true, 'gives up the old riding');
+  assert.equal(g.party().nominationGuarantee, 'other');
+  const target = world.ridings.find((x) => x.winner1979 === 'PC' && !x.locked && x.id !== own.id);
+  const r = g.chooseRiding(target.id);
+  assert.equal(r.ok, true, r.error);
+  assert.equal(g.state.player.contest.nominated, true, 'arrives as the nominated candidate');
+  assert.equal(g.state.player.contest.kind, 'general');
+  // a sitting member is not offered another riding
+  const g2 = await game({ seed: 102 });
+  assert.ok(!g2.party().terms.nomination.some((t) => t.id === 'other'));
+});

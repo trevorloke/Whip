@@ -8,6 +8,7 @@ import { situation, deskAdvice } from './copydesk.js';
 import { liveStatus } from './live.js';
 import { liveRecord, liveSentence } from './liverecord.js';
 import { partyLines } from './party.js';
+import { sitsOutside } from './parties.js';
 
 const FAQ = [
   [/hour|time|budget|plan/i, 'Your week has about a hundred waking hours and nothing is booked for you. Caucus and House duty are invitations: say yes or send regrets in My Office, then plan the rest. Posting judged writing books the hours its activity takes; talking costs a little per call or meeting.'],
@@ -18,7 +19,7 @@ const FAQ = [
   [/poll|gallup|average/i, 'The polls are simulated by the game from the true state of opinion, each pollster\'s lean and sampling noise. The average is the game\'s own chrome, not something people in 1979 talked about.'],
   [/real|history|true|fact/i, 'Real people of 1979 appear in their public roles. Words the game gives them are invented, and nobody real is ever given misconduct they did not commit.'],
   [/live|scene|watch|gallery|turn in the house|stand-in|without a seat|seatless/i, 'Live scenes are under "On now": Question Period exchange by exchange with your own turn in it, a leadership race week by week, the campaign trail and the leaders\' debate, a nomination meeting, election night. A member asks or answers on the floor; a visitor watches and acts afterwards; a party leader without a seat directs the day from the gallery through a stand-in, and can ask a colleague in a safe seat to step aside for a by-election. What you do there is on the record: the press, your colleagues and the game master all refer to it.'],
-  [/independent|cross(ing)? the floor|defect|expel|expuls|kicked out|booted|suspen|hearing|leave (my|the) party|join (the|a|another)|change part|switch part|appl(y|ication)|invitation/i, 'Party membership has three states: member, suspended from caucus, and independent. You can leave your party and sit as an independent at once, from the Party page (My Office, or Career); the page lists the real consequences before you confirm. A party puts a member out only after a private warning, a formal warning and a hearing you can speak at, and only for what the member did: votes against the whip, attacks on the leader, dealings with another party, a scandal. Joining a party is never instant: you apply, its leader, caucus and riding association decide over a few weeks, and you can press your case while they do.'],
+  [/independent|cross(ing)? the floor|defect|expel|expuls|kicked out|booted|suspen|hearing|leave (my|the) party|(in|out of) (my|the) (party|caucus)|back in(to)? (the )?caucus|join (the|a|another)|change part|switch part|appl(y|ication)|invitation/i, 'Party membership has three states: member, suspended from caucus, and independent. You can leave your party and sit as an independent at once, from the Party page (My Office, or Career); the page lists the real consequences before you confirm. A party puts a member out only after a private warning, a formal warning and a hearing you can speak at, and only for what the member did: votes against the whip, attacks on the leader, dealings with another party, a scandal. Joining a party is never instant: you apply, its leader, caucus and riding association decide over a few weeks, and you can press your case while they do.'],
   [/fast|skip|recess|throne/i, 'During the summer recess you can fast-forward up to four quiet weeks at a time from the week\'s wrap-up. It stops when something happens that needs you.'],
 ];
 const NICKS = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Social Credit' };
@@ -59,8 +60,10 @@ export function deskAnswer(state, world, q) {
   }
   // a reading only of what the position has: no riding means nobody at home, the Gallery has no whip and no caucus
   const posn = s.player.position || 'mp';
-  const hasKey = (key) => !(key === 'local' && (s.player.ridingDeferred || posn === 'media')) && !(key === 'whip' && !['mp', 'senator'].includes(posn)) && !(key === 'caucus' && posn === 'media');
+  const outside = sitsOutside(s);
+  const hasKey = (key) => !(key === 'local' && (s.player.ridingDeferred || posn === 'media')) && !(key === 'whip' && !['mp', 'senator'].includes(posn)) && !(key === 'caucus' && posn === 'media') && !(['whip', 'caucus'].includes(key) && outside);
   for (const [re, key, label, reads] of METER_READ) if (re.test(text) && m[key] != null) {
+    if (!hasKey(key) && outside && ['whip', 'caucus'].includes(key)) { out.push(key === 'whip' ? 'No whip keeps a book on a member who sits outside every caucus: your votes are your own, and the whips of both sides know it.' : 'You sit in no caucus. What you have with your former colleagues now is personal: some stayed friends, some did not, and each is on your Party page and in your Rolodex.'); break; }
     if (!hasKey(key)) { out.push(key === 'local' ? (posn === 'media' ? 'A Gallery reporter has no riding: your standing is with readers and sources, and it is built one fair story at a time.' : 'You have not chosen a riding, so there is nobody at home to please or to lose: no cases arrive and nothing local accrues. When you are ready, choose one from My Office; you start there as a newcomer.') : key === 'whip' ? 'Only members of the House and the Senate answer to a whip. Your standing with the party is with the leader\'s office and the people who do its work.' : 'The Gallery belongs to no caucus. What matters to you is who takes your calls, in every party.'); break; }
     const v = m[key]; out.push(`On ${label}: ${reads[v < 34 ? 0 : v < 67 ? 1 : 2]}`); break;
   }

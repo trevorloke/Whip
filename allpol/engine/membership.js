@@ -399,6 +399,10 @@ export function becomeIndependent(state, world, { how = 'left', reason = 'quiet'
   state.log.push({ week: state.week, type: how === 'expelled' ? 'expelled' : 'left_party', from, reason });
   logLive(state, { kind: 'party', what: how === 'expelled' ? `was expelled from the ${partyAdj(state, from)} caucus and now sits as an independent` : how === 'walked' ? `walked out of a caucus hearing and left the ${partyAdj(state, from)} party to sit as an independent` : `left the ${partyAdj(state, from)} party to sit as an independent (${REASONS[reason].label.toLowerCase()})`, quote: text || null, how: `${line}${hasHome ? ` At home the first reaction is ${homeAmt >= 2 ? 'better than feared' : homeAmt <= -4 ? 'angry' : 'divided'}.` : ''}` });
   (state.continuityWire ||= []).push({ week: state.week, text: story.outcome });
+  m.cartoon = how === 'expelled'
+    ? { week: state.week, scene: 'open_door', cast: [p.id], label: `the ${partyAdj(state, from)} caucus`, caption: pk(rng, [`Shown the door, ${p.name} finds that it opens outward.`, `"We wish the honourable member well," said the caucus, holding the door.`]) }
+    : { week: state.week, scene: pk(rng, ['open_door', 'canoe_one_paddle']), cast: [p.id, leaderId].filter(Boolean), label: `the ${partyAdj(state, from)} caucus`, caption: pk(rng, [`${p.name} has left the room. The room is taking it personally.`, `"I did not leave my party," said ${p.name}. "I simply stopped being counted."`, 'One paddle fewer, and the same river.']) };
+  m.aftermath = { week: state.week, kind: how === 'expelled' ? 'expelled' : 'left', from, done: {} };
   // things to do next
   openQuests(state, world);
   const text2 = [
@@ -505,7 +509,13 @@ export function joinParty(state, world, to, { terms = {}, via = 'application', s
     got.push(gov ? (terms.post === 'cabinet' ? 'a parliamentary secretary\'s post now, with a promise of cabinet at the next shuffle' : 'a parliamentary secretary\'s post') : 'a critic\'s chair on the front bench');
     m.promisedCabinet = terms.post === 'cabinet' ? { party: to, week: state.week } : null;
   }
-  if (terms.nomination) { m.nominationGuarantee = { party: to, kind: terms.nomination, week: state.week }; got.push(terms.nomination === 'other' ? 'the leader\'s signature on a nomination in a safer riding' : 'the leader\'s signature on your nomination papers'); if (pos === 'candidate' && !p.ridingDeferred) p.contest = { kind: 'general', ridingId: p.ridingId, nominated: true, heldWeek: state.week }; }
+  if (terms.nomination) {
+    m.nominationGuarantee = { party: to, kind: terms.nomination, week: state.week };
+    got.push(terms.nomination === 'other' ? 'the leader\'s signature on a nomination in another riding, yours to choose' : 'the leader\'s signature on your nomination papers');
+    // another riding: the candidate gives up this one and picks the new one from My Office, nominated on arrival (office.chooseRiding)
+    if (pos === 'candidate' && terms.nomination === 'other') { p.ridingDeferred = true; p.contest = null; }
+    else if (pos === 'candidate' && !p.ridingDeferred) p.contest = { kind: 'general', ridingId: p.ridingId, nominated: true, heldWeek: state.week };
+  }
   else if (pos === 'candidate' && !p.ridingDeferred) { const holder = state.ridings[p.ridingId]?.mp; p.contest = holder && partyOf(state, world, holder) === to ? { kind: 'nomination', ridingId: p.ridingId, incumbentNpcId: holder } : { kind: 'nomination', ridingId: p.ridingId }; }
   // a sitting member with no guarantee must still be chosen by the new party's members at home (defection.tickDefection holds the meeting)
   if (!terms.nomination && pos === 'mp' && hasHome) m.nominationVote = { party: to, week: state.week + 8, riding: p.ridingId };
@@ -535,6 +545,8 @@ export function joinParty(state, world, to, { terms = {}, via = 'application', s
   state.log.push({ week: state.week, type: 'crossed_floor', from: from || IND, to });
   logLive(state, { kind: 'party', what: `${from ? `crossed the floor from the ${partyNick(state, from)} to` : 'joined'} the ${partyNick(state, to)}`, how: `${line}${got.length ? ` Terms: ${got.join('; ')}.` : ''}` });
   (state.continuityWire ||= []).push({ week: state.week, text: outcome });
+  m.cartoon = { week: state.week, scene: pk(rng, ['rowboat', 'seesaw']), cast: [p.id, newLeader].filter(Boolean), label: holdsSeat(state) ? 'one seat' : 'a new recruit', caption: pk(rng, [`"Room for one more," said ${nameOf(state, world, newLeader) || 'the leader'}. Nobody asked who would be rowing.`, `${p.name} changes seats, and the whole bench shifts along.`, 'The same member, a new set of colleagues to disappoint.']) };
+  m.aftermath = { week: state.week, kind: 'joined', from: from || null, to, done: {} };
   closeQuests(state, 'joined');
   return { ok: true, from, to, text: `${walkLine} ${holdsSeat(state) ? line : ''} ${got.length ? `You have ${got.join(', ')}.` : ''}`.replace(/\s+/g, ' ').trim(), effects: fx, got, line };
 }
@@ -595,7 +607,7 @@ function tickQuests(state, world) {
     if (x.id === 'group') { m.groupRecognised = state.week; applyDelta(state, { path: 'profile', amount: 5, reason: 'Leads a group of independents', kind: 'event', noCurve: true }); }
     if (x.id === 'return') m.returnReady = state.week;
     out.push(`${Q.title}: done. ${Q.reward}`);
-    logLive(state, { kind: 'party', what: `as an independent, ${{ association: 'rebuilt a riding association of their own', balance: 'held the balance of power on a confidence vote', group: 'formed a group of independent members', return: 'mended fences with the old party' }[x.id]}` });
+    logLive(state, { kind: 'party', what: `${{ association: 'rebuilt a riding association of their own', balance: 'held the balance of power on a confidence vote', group: 'formed a group of independent members', return: 'mended fences with the old party' }[x.id]}, as an independent` });
   }
   return out;
 }
