@@ -3,6 +3,7 @@
 // leadership races with platforms, tours, debates, endorsements, delegate counts and a convention plan; the general
 // election campaign with the leaders' tours and the televised debate; and the nomination contest a candidate fights
 // against a sitting member of their own party. Everything here is deterministic from the seed and the week.
+import { meetCandidate, candName, yieldTo, entryOf } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
@@ -675,11 +676,9 @@ function nomRival(state, world, c) {
   const cur = state.ridings[c.ridingId]?.mp;
   const sitting = cur && cur !== state.player.id && partyOf(state, world, cur) === state.player.party ? cur : null;
   if (sitting) return { id: sitting, name: nameOf(state, world, sitting), sitting: true, hold: clamp(0.62 + ((statsOf(state, world, sitting).profile || 20) - 30) / 300, 0.5, 0.75) };
-  const r = rngFrom(state.seed, 'nom-rival', c.ridingId);
-  const N = world.names || {};
-  const lasts = N.last?.[world.ridingById[c.ridingId]?.region]?.en || N.last?.Ontario?.en || ['Campbell'];
-  const firsts = Object.values(N.first?.en?.m || {}).flat();
-  return { id: null, name: `${r.pick(firsts.length ? firsts : ['John'])} ${r.pick(lasts)}`, sitting: false, hold: 0.5 };
+  // no sitting member: the rival is the party's standing candidate in the riding, a named person who persists
+  const id = meetCandidate(state, world, c.ridingId, state.player.party);
+  return { id: id && id !== state.player.id ? id : null, name: nameOf(state, world, id) || candName(state, world, c.ridingId, state.player.party), sitting: false, hold: 0.5 };
 }
 function nomCount(state, world, c, { final = false } = {}) {
   const p = state.player;
@@ -753,6 +752,9 @@ export function tickNomination(state, world) {
   const n = nomCount(state, world, c, { final: true });
   const won = n.mine > n.theirs;
   const result = { mine: n.mine, theirs: n.theirs, won, rival: n.rival.name, sitting: n.rival.sitting, note: n.note, week: state.week, signed: c.signed || 0 };
+  // an open nomination: the beaten rival steps back to the bench (still a person, with the loss on the record); a
+  // rival who wins keeps the nomination and will be on the ballot
+  if (!n.rival.sitting) { if (won) yieldTo(state, world, c.ridingId, p.party, { lostNomination: true }); else { const e = entryOf(state, world, c.ridingId, p.party, { create: false }); if (e) (e.runs ||= []).push([state.week, 'n', 0, 1]); } }
   if (won) {
     p.contest = { kind: 'general', ridingId: c.ridingId, nominated: true, beat: n.rival.id, result, heldWeek: state.week };
     apply(state, [['profile', n.rival.sitting ? 3 : 1.5], ['local', 4], ['whip', n.rival.sitting ? -3 : 0]], 'Won the nomination');

@@ -16,6 +16,7 @@ import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editor
 import { qpPlan } from './live.js';
 import { ministersNow } from './ministry.js';
 import { workNarration } from './worktold.js';
+import { knownCandidates, candidatesView, meetCandidate } from './candidates.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -553,10 +554,16 @@ export function doWork(state, world, id, { topic = '' } = {}) {
 // ------------------------------------------------------------------------------------------------ the Press Gallery
 /** Anyone a reporter might interview: every party's notables, ministers first, then the rest of the House. */
 export function interviewees(state, world, limit = 60) {
-  const min = new Set((world.ministry || []).map((m) => m.npcId));
-  return Object.values(world.npcs || {}).filter((n) => n.party && n.kind !== 'reporter' && isActive(state, world, n.id))
+  const min = new Set(ministersNow(state, world).map((m) => m.npcId));
+  const list = Object.values(world.npcs || {}).filter((n) => n.party && n.kind !== 'reporter' && isActive(state, world, n.id))
     .sort((a, b) => (min.has(b.id) - min.has(a.id)) || ((b.prominence || 0) - (a.prominence || 0)) || String(a.name).localeCompare(String(b.name)))
     .slice(0, limit).map((n) => ({ id: n.id, name: n.name, party: n.party, minister: min.has(n.id) }));
+  // candidates are people too: anyone who has stood and been met, and everyone on the ballot where a vote is coming
+  const seen = new Set(list.map((x) => x.id));
+  const more = [];
+  for (const c of knownCandidates(state, world)) if (!seen.has(c.id)) { seen.add(c.id); more.push({ id: c.id, name: c.name, party: c.party, minister: false, note: c.sitting ? `MP, ${c.riding}` : `candidate, ${c.riding}` }); }
+  for (const c of candidatesView(state, world)) if (!c.player && !(c.id && seen.has(c.id))) { if (c.id) seen.add(c.id); more.push({ id: c.id || `cand:${c.rid}:${c.party}`, name: c.name, party: c.party, minister: false, note: `${c.incumbent ? 'MP' : 'candidate'}, ${c.riding}` }); }
+  return [...list, ...more];
 }
 /** What there is to cover this week: the House, the parties, whatever the calendar holds. Never the private rooms. */
 export function eventsToCover(state, world) {
@@ -598,6 +605,9 @@ export function coverEvent(state, world, id) {
 /** An on-the-record interview with anyone in any party. They may refuse; a refusal is itself a line in a story. */
 export function pressInterview(state, world, npcId, topic = '') {
   if (pos(state) !== 'media') return { ok: false, error: 'Reporters only.' };
+  // a candidate known only by name on a ballot becomes a person when the reporter calls
+  const cm = /^cand:([^:]+):(.+)$/.exec(String(npcId || ''));
+  if (cm) npcId = meetCandidate(state, world, cm[1], cm[2]);
   const t = String(topic || '').trim().slice(0, 80) || 'the week in politics';
   const quiet = state.npcs?.[npcId]?.rel?.noInterviewUntil;
   if (quiet && quiet > state.week) { const nm = world.npcs?.[npcId]?.name || state.generated?.[npcId]?.name || 'They'; return { ok: false, error: `${nm} will not take your calls after the way they were quoted. Try again in ${quiet - state.week} week${quiet - state.week === 1 ? '' : 's'}.` }; }

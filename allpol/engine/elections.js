@@ -10,6 +10,7 @@ import { byElection, projectNow, SEAT_MODEL } from './seats.js';
 import { normalize, round, clamp, lowerKeep } from './util.js';
 import { logLive } from './liverecord.js';
 import { issueTrust } from './applause.js';
+import { candName, candidatesView, meetCandidate } from './candidates.js';
 
 const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
 const pn = (k) => PN[k] || k;
@@ -18,27 +19,23 @@ const nameOf = (state, world, id) => (!id ? null : id === state.player?.id ? sta
 const majorParties = (state) => partyIds(state, { includeOther: false });
 
 // ------------------------------------------------------------------------------------------------ candidate names
-/** A deterministic local candidate name for a party in a riding (no NPC is created: the ballot needs a name only). */
+/** The name of a party's candidate in a riding: a named person on the roster who persists (candidates.js). */
 export function candidateName(state, world, ridingId, party) {
-  const r = world.ridingById[ridingId];
-  const N = world.names || {};
-  const lang = r?.language === 'francophone' ? 'fr' : 'en';
-  const rng = rngFor(state, 'cand-name', ridingId, party, state.parliament || 31);
-  const firsts = Object.values(N.first?.[lang]?.[rng.pick(['m', 'm', 'f'])] || {}).flat();
-  const lasts = N.last?.[r?.region]?.[lang] || N.last?.Ontario?.en || [];
-  if (!firsts.length || !lasts.length) return `${pn(party)} candidate`;
-  return `${rng.pick(firsts)} ${rng.pick(lasts)}`;
+  return candName(state, world, ridingId, party);
 }
 
 /** The ballot in a riding: every party with a candidate, its votes and share, winner first. */
-export function ballot(state, world, ridingId, shares, holders = {}) {
+export function ballot(state, world, ridingId, shares, holders = {}, cands = null) {
   const r = world.ridingById[ridingId];
   const turnout = (r?.turnoutPct || 70) / 100;
   const cast = Math.round((r?.electors || 40000) * turnout);
-  return Object.entries(shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({
-    party: k, name: holders[k] ? nameOf(state, world, holders[k]) || candidateName(state, world, ridingId, k) : candidateName(state, world, ridingId, k),
-    votes: Math.round(cast * v), pct: round(v * 100, 1), incumbent: !!holders[k] && holders.incumbent === k,
-  }));
+  return Object.entries(shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => {
+    // the slate as it stood on polling day (`cands`) names every candidate; `holders` covers older callers
+    const c = cands?.[k] || null;
+    const id = c?.id || holders[k] || null;
+    const name = c?.name || (holders[k] ? nameOf(state, world, holders[k]) : null) || candidateName(state, world, ridingId, k);
+    return { party: k, name, id, rid: ridingId, ran: c?.ran || 0, votes: Math.round(cast * v), pct: round(v * 100, 1), incumbent: c ? !!c.incumbent : !!holders[k] && holders.incumbent === k };
+  });
 }
 
 // ------------------------------------------------------------------------------------------------ results
@@ -96,17 +93,20 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
   const pr = p.ridingId && byRiding[p.ridingId];
   const holders = {};
   if (pr) { if (prev[p.ridingId]?.mp && prev[p.ridingId].party) { holders[prev[p.ridingId].party] = prev[p.ridingId].mp; holders.incumbent = prev[p.ridingId].party; } if (['mp', 'candidate'].includes(p.position || 'mp')) holders[p.party] = p.id; }
-  const mine = pr ? { id: p.ridingId, name: world.ridingById[p.ridingId].name, winner: pr.winner, margin: round(pr.margin, 1), ballot: ballot(state, world, p.ridingId, pr.shares, holders), was: prev[p.ridingId]?.party || null } : null;
+  const mine = pr ? { id: p.ridingId, name: world.ridingById[p.ridingId].name, winner: pr.winner, margin: round(pr.margin, 1), ballot: ballot(state, world, p.ridingId, pr.shares, holders, pr.cands), was: prev[p.ridingId]?.party || null } : null;
   const debrief = partyDebriefs(state, world, { seats: res.seats, prevSeats, vote, swing, provs, gov: res.government, majority: res.majority, oldGov });
   const rep = {
     kind: 'general', week: state.week, date: state.date, parliament: (state.parliament || 31) + 1, seats: res.seats, prevSeats, vote, prevVote: pv, swing, government: res.government, majority: res.majority, oldGov,
     turnout: round(world.ridings.reduce((t, r) => t + (r.turnoutPct || 70), 0) / world.ridings.length, 1), provs, changes: changes.sort((a, b) => a.margin - b.margin), gains, notable: notable.slice(0, 12), close, mine, debrief, ridings,
+    // every riding's ballot, compactly: [[party, candidate, per cent], ...] (kept for the latest election only)
+    ballots: Object.fromEntries(world.ridings.map((r) => [r.id, Object.entries(byRiding[r.id].shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, byRiding[r.id].cands?.[k]?.name || candidateName(state, world, r.id, k), round(v * 100, 1)])])),
     headline: `${pn(res.government)} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`,
   };
   state.lastVote = vote;
   (state.elections ||= []).push(rep);
   if (state.elections.length > 6) state.elections.splice(0, state.elections.length - 6);
   for (const e of state.elections.slice(0, -2)) delete e.ridings; // only the latest two keep the seat-by-seat map
+  for (const e of state.elections.slice(0, -1)) delete e.ballots;  // and only the latest keeps every ballot
   return rep;
 }
 
@@ -202,7 +202,7 @@ export function byReport(state, world, rid, res, { formerParty = null, holders =
   const gained = formerParty && formerParty !== res.winner;
   const rep = {
     kind: 'by', week: state.week, date: state.date, ridingId: rid, name: r.name, prov: r.prov, region: r.region, winner: res.winner, formerParty, margin: round(res.margin, 1), swing, playerWon,
-    ballot: ballot(state, world, rid, res.shares, holders),
+    ballot: ballot(state, world, rid, res.shares, holders, res.cands || null),
     headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${res.winner}) ${gained ? `takes the seat from the ${pn(formerParty)}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
     reading: gained ? `A gain for the ${pn(res.winner)}: national commentators will read it as a verdict on the ${pn(state.government?.party)} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
     debrief: Object.fromEntries(majorParties(state).map((k) => [k, { feedback: `${pn(k)}: ${round((res.shares[k] || 0) * 100, 1)}% (${(swing[k] || 0) >= 0 ? '+' : ''}${swing[k] || 0} since 1979).`, advice: k === res.winner ? 'Bank the momentum: get the new member in front of the press within a week.' : (swing[k] || 0) > 0 ? 'Moving the right way; the riding is worth a full general-election effort.' : 'A warning light for the next general election in this region.' }])),
@@ -286,7 +286,9 @@ export function campaignView(state, world) {
     general: !!state.flags.campaign, weeksLeft: left,
     calendar: CAMPAIGN_BEATS.map((b) => ({ id: b.id, label: b.id === 'launch' ? 'Launch' : b.id === 'platform' ? 'Platforms' : b.id === 'tour' ? 'Leaders\' tours' : b.id === 'ads' ? 'Ad campaigns' : b.id === 'debate' ? 'TV debate' : 'Get out the vote', weeksLeft: b.left, done: left != null && left < b.left, now: left === b.left, text: C.events.find((e) => e.id === b.id)?.text || null })),
     quality: C.quality, push: C.push[state.player.party] || 0,
-    byElections: be.map((b) => ({ ridingId: b.ridingId, name: world.ridingById[b.ridingId]?.name, pollingWeek: b.pollingWeek, playerCandidate: !!b.playerCandidate, playerHours: b.playerHours || 0, canContest: !['mp', 'senator', 'media'].includes(state.player.position || 'mp') && !b.playerCandidate })),
+    byElections: be.map((b) => ({ ridingId: b.ridingId, name: world.ridingById[b.ridingId]?.name, pollingWeek: b.pollingWeek, playerCandidate: !!b.playerCandidate, playerHours: b.playerHours || 0, canContest: !['mp', 'senator', 'media'].includes(state.player.position || 'mp') && !b.playerCandidate, candidates: candidatesView(state, world, { rids: [b.ridingId] }) })),
+    // the named candidates in the player's own riding (a general campaign): people to meet, interview and beat
+    candidates: state.flags.campaign && state.player.ridingId && !state.player.ridingDeferred ? candidatesView(state, world, { rids: [state.player.ridingId] }) : [],
   };
 }
 

@@ -1,6 +1,7 @@
 // The seat model (DESIGN §9.3; ARCH §3 seats.js, D15) on all 282 ridings: the real 1979 riding shares as the base,
 // uniform-plus-proportional swing by region (or province), incumbency, the player's Local and Rumour, noise, first past
 // the post. By-elections run the same model on one riding with the national mood × 1.5 against the government.
+import { slateSnapshot, recordContest, seatWinner, unseat } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { transformShares, partyOf, partyIds, recountSeats, regionOfProv } from './parties.js';
 import { regionalOpinion } from './polls.js';
@@ -132,13 +133,17 @@ export function byElection(state, world, ridingId, { playerHours = 0, candidates
   extra[state.player.party] = (extra[state.player.party] || 0) + help;
   const prevParty = state.house.byElections?.[ridingId]?.formerMp ? partyOf(state, world, state.house.byElections[ridingId].formerMp) : null;
   const res = projectRiding(state, world, ridingId, swingOf(normalize(target), base), { noise: true, rng: rngFor(state, 'byelection', ridingId), extraPts: extra });
+  // every candidate is a named person: the ballot is fixed before the count, the winner is that person, and the
+  // beaten stay on the roster (or step aside) with the run on their record
+  const cands = slateSnapshot(state, world, ridingId, Object.keys(res.shares));
+  recordContest(state, world, ridingId, res.shares, res.winner, 'b');
   let mp = candidates[res.winner] || null;
-  if (!mp) mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: res.winner, tier: 'B', standIn: true, extra: { ridingId } });
+  if (!mp) mp = seatWinner(state, world, ridingId, res.winner, { tier: 'B' });
   state.ridings[ridingId].mp = mp;
   if (mp !== state.player.id) dyn(state, mp).status = 'active';
   recountSeats(state, world);
   state.log.push({ week: state.week, type: 'byelection', ref: ridingId, winner: res.winner, mp });
-  return { ...res, mp, help: round(help, 2), prevParty };
+  return { ...res, mp, help: round(help, 2), prevParty, cands };
 }
 
 /**
@@ -182,24 +187,25 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
   const prev = Object.fromEntries(world.ridings.map((r) => { const m = state.ridings[r.id].mp; return [r.id, { mp: m, party: m ? partyOf(state, world, m) : null }]; }));
   const { seats, byRiding } = projectAll(state, world, t, { noise: true, seedKey, extraPts: xp });
   let playerWon = true;
+  // every candidate is a named person (candidates.js): the slate is fixed before the count, the winner of a seat that
+  // changes hands is that party's candidate, and a beaten member stays in public life as the candidate-in-waiting
+  for (const r of world.ridings) byRiding[r.id].cands = slateSnapshot(state, world, r.id, Object.keys(byRiding[r.id].shares).filter((k) => (byRiding[r.id].shares[k] || 0) >= 0.004));
+  const beaten = (rid, id, party) => { if (!id || id === p.id) return; if (state.npcs[id]) state.npcs[id].status = 'defeated'; unseat(state, world, rid, id, party, { pct: (byRiding[rid].shares[party] || 0) * 100 }); };
   for (const r of world.ridings) {
     const res = byRiding[r.id];
     const cur = state.ridings[r.id].mp;
     const curParty = cur ? partyOf(state, world, cur) : null;
+    recordContest(state, world, r.id, res.shares, res.winner, 'g');
     if (runs && r.id === p.ridingId) {
-      if (res.winner === p.party) { if (cur && state.npcs[cur]) state.npcs[cur].status = 'defeated'; state.ridings[r.id].mp = p.id; p.position = 'mp'; p.electedOn = state.date; continue; }
+      if (res.winner === p.party) { state.ridings[r.id].mp = p.id; beaten(r.id, cur, curParty); p.position = 'mp'; p.electedOn = state.date; continue; }
       playerWon = false; p.candidateLost = true;
     }
     if (cur === p.id) { if (res.winner !== p.party) { playerWon = false; state.ridings[r.id].mp = null; } continue; }
     if (cur && curParty === res.winner) continue;
-    if (cur && state.npcs[cur]) state.npcs[cur].status = 'defeated';
-    state.ridings[r.id].mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: res.winner, tier: 'C', standIn: true, extra: { ridingId: r.id } });
+    seatWinner(state, world, r.id, res.winner, { tier: 'C' });
+    beaten(r.id, cur, curParty);
   }
-  if (!playerWon && !p.candidateLost) {
-    const r = world.ridingById[p.ridingId];
-    const w = byRiding[p.ridingId].winner;
-    state.ridings[p.ridingId].mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: w, tier: 'B', standIn: true, extra: { ridingId: r.id } });
-  }
+  if (!playerWon && !p.candidateLost) seatWinner(state, world, p.ridingId, byRiding[p.ridingId].winner, { tier: 'B' });
   recountSeats(state, world);
   const largest = argmax(seats);
   const prevGov = state.government?.party;

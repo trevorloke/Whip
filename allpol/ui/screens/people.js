@@ -31,7 +31,11 @@ function person(id) {
   if (!w) return `<section class="ui-panel"><p>Nobody by that name is on file.</p><a href="#rolodex">The Rolodex</a></section>`;
   const raw = W().npcs[id] || s.generated?.[id] || {};
   const sitting = g().view('desk').sitting;
-  const facts = [raw.riding ? `Member for ${raw.riding}${raw.prov ? `, ${raw.prov}` : ''}` : null, raw.firstElected ? `First elected ${raw.firstElected}` : null, raw.born && raw.real ? `Born ${raw.born}` : null, raw.kind === 'reporter' || raw.kind === 'media' ? (raw.outlet ? `Writes for ${raw.outlet}` : 'Press Gallery') : null].filter(Boolean);
+  const facts = [raw.riding ? `Member for ${raw.riding}${raw.prov ? `, ${raw.prov}` : ''}` : null, raw.firstElected ? `First elected ${raw.firstElected}` : null, raw.born && raw.real ? `Born ${raw.born}` : null, raw.kind === 'reporter' || raw.kind === 'media' ? (raw.outlet ? `Writes for ${raw.outlet}` : 'Press Gallery') : null,
+    // a candidate's record: where they stood, and how each run went
+    raw.candidate ? `${raw.kind === 'mp' ? 'Elected' : 'Stood'} in ${W().ridingById[raw.candidate.rid]?.name || 'a riding'} for the ${raw.candidate.party}` : null,
+    raw.lastRun ? `Last run: ${raw.lastRun.kind === 'n' ? `the nomination, ${raw.lastRun.won ? 'won' : 'lost'}` : `${raw.lastRun.kind === 'b' ? 'by-election' : 'general election'}, ${raw.lastRun.pct}%, ${raw.lastRun.won ? 'won' : 'lost'}`} (${weekOfLabel(raw.lastRun.week)})` : null,
+    s.npcs?.[id]?.status === 'defeated' ? 'Lost the seat at the last election; still in public life' : null].filter(Boolean);
   const chans = Object.entries(CHANNELS).filter(([k, c]) => k !== 'scrum' && !(c.sittingOnly && !sitting));
   return `<section class="ui-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
   <div class="ui-person-head">${art.face(w, { size: 'xl', frame: 'card', credit: true })}<div><h1>${esc(w.name)} ${w.party ? art.partyChip(w.party) : ''}</h1><p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="ui-dim">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}<b>${esc(w.regard.label)}</b></div>` : ''}${w.real ? '<p class="ui-dim">A real person of 1979, in their public role. Words the game gives them are invented.</p>' : ''}</div></div>

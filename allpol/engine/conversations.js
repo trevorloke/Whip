@@ -81,7 +81,8 @@ export function openThread(state, world, { npcId, channel = 'phone', topic = '',
   const p = state.player;
   const ch = CHANNELS[channel];
   if (!ch) return { refused: true, reason: 'Unknown channel.' };
-  if (!card(state, world, npcId) || !isActive(state, world, npcId) || npcId === p.id) return { refused: true, reason: 'Nobody by that name is available.' };
+  // a member beaten at the polls is out of the House, not out of public life: they still take calls
+  if (!card(state, world, npcId) || !(isActive(state, world, npcId) || state.npcs?.[npcId]?.status === 'defeated') || npcId === p.id) return { refused: true, reason: 'Nobody by that name is available.' };
   if (channel === 'note' && !isSitting(world, state.week)) return { refused: true, reason: 'Notes are passed only on sitting days.' };
   if (channel === 'note' && !Object.values(state.ridings).some((r) => r.mp === npcId)) return { refused: true, reason: 'Notes go only to members in the chamber.' };
   if (channel === 'scrum') return openScrum(state, world, { topic });

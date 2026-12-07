@@ -18,8 +18,13 @@ export function shareBars(rows, { max = null, mine = null } = {}) {
   return `<ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN[r.party] || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta >= 0 ? 'is-up' : 'is-down'}">${esc(sign(r.delta))}</small>` : ''}</li>`).join('')}</ul>`;
 }
 
-function ballotTable(b) {
-  return `<table class="ui-table ui-ballot"><thead><tr><th>Candidate</th><th>Party</th><th>Votes</th><th>%</th></tr></thead><tbody>${b.map((c, i) => `<tr class="${i === 0 ? 'is-win' : ''}"><td>${esc(c.name)}${c.incumbent ? ' <small>(incumbent)</small>' : ''}${i === 0 ? ' ✓' : ''}</td><td><i class="ui-dot ui-dot--${esc(c.party)}"></i>${esc(c.party)}</td><td>${esc(c.votes.toLocaleString('en-CA'))}</td><td>${esc(c.pct)}</td></tr>`).join('')}</tbody></table>`;
+// A candidate's name opens their file: every candidate is a person who can be met, called and written about.
+function candLink(c, rid) {
+  if (c.id === st().player.id) return `<b>${esc(c.name)}</b>`;
+  return c.id ? `<a href="#person/${esc(c.id)}">${esc(c.name)}</a>` : `<button type="button" class="ui-linkbtn" data-action="meet-cand" data-rid="${esc(c.rid || rid || '')}" data-party="${esc(c.party)}" data-name="${esc(c.name)}" title="Open their file: meet, call or interview them">${esc(c.name)}</button>`;
+}
+function ballotTable(b, rid = null) {
+  return `<table class="ui-table ui-ballot"><thead><tr><th>Candidate</th><th>Party</th><th>Votes</th><th>%</th></tr></thead><tbody>${b.map((c, i) => `<tr class="${i === 0 ? 'is-win' : ''}"><td>${candLink(c, rid)}${c.incumbent ? ' <small>(incumbent)</small>' : c.ran ? ` <small>(ran ${c.ran === 1 ? 'once' : `${c.ran} times`} before)</small>` : ''}${i === 0 ? ' ✓' : ''}</td><td><i class="ui-dot ui-dot--${esc(c.party)}"></i>${esc(c.party)}</td><td>${esc(c.votes.toLocaleString('en-CA'))}</td><td>${esc(c.pct)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function debriefs(d, mine) {
@@ -36,7 +41,7 @@ function results(arg) {
   const nav = `<p class="ui-chips">${list.map((x, j) => `<a class="ui-btn ui-btn--small${j === i ? ' ui-btn--gold' : ''}" href="#results/${j}">${esc(x.kind === 'general' ? `General, ${weekOfLabel(x.week)}` : `${x.name}, ${weekOfLabel(x.week)}`)}</a>`).join('')}</p>`;
   if (e.kind === 'by') {
     return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">By-election · ${esc(e.name)} (${esc(e.prov)})</p><h1>${esc(e.headline)}</h1><p>${esc(e.reading)}</p></header>${nav}
-    <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${ballotTable(e.ballot)}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. The nomination for the general election is still yours to keep.'}</b></p>` : ''}</div>
+    <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${ballotTable(e.ballot, e.ridingId)}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. The nomination for the general election is still yours to keep.'}</b></p>` : ''}</div>
     <div class="ui-panel"><h2>Swing since 1979</h2>${shareBars(e.ballot.map((c) => ({ party: c.party, pct: c.pct, delta: e.swing[c.party] })), { mine })}<p class="ui-dim">Margin: ${esc(e.margin)} points.</p></div></div>
     <div class="ui-panel"><h2>What it means for each party</h2>${debriefs(e.debrief, mine)}</div></section>`;
   }
@@ -46,10 +51,25 @@ function results(arg) {
   <div class="ui-panel"><h2>The new House</h2>${seatLegend(e.seats, { mine })}${seatBar(e.seats, { total: 282, majority: 142 })}<p class="ui-dim">${Object.entries(e.seats).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n} (${sign(n - (e.prevSeats[k] || 0))})`).join(' · ')}</p></div>
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The popular vote</h2>${shareBars(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, pct: v, delta: e.swing[k] })), { mine })}<p class="ui-dim">Change from the last election in small type.</p></div>
   <div class="ui-panel">${art.provinceMap({ provinces: provs, hemicycle: {} }, { labels: true, title: 'Who won each province' })}<details open><summary>Province by province</summary><table class="ui-table"><thead><tr><th>Prov.</th><th>Seats</th><th>Vote</th></tr></thead><tbody>${Object.entries(e.provs).map(([p, P]) => `<tr><td><i class="ui-dot ui-dot--${esc(P.leader)}"></i>${esc(p)}</td><td>${Object.entries(P.seats).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</td><td>${Object.entries(P.vote).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</td></tr>`).join('')}</tbody></table></details></div></div>
-  ${e.mine ? `<div class="ui-panel"><h2>Your riding: ${esc(e.mine.name)}</h2>${ballotTable(e.mine.ballot)}<p class="ui-dim">${e.mine.was && e.mine.was !== e.mine.winner ? `A gain for the ${esc(PN[e.mine.winner])}s from the ${esc(PN[e.mine.was])}s` : `${esc(PN[e.mine.winner])} hold`}, margin ${esc(e.mine.margin)} points.</p></div>` : ''}
+  ${e.mine ? `<div class="ui-panel"><h2>Your riding: ${esc(e.mine.name)}</h2>${ballotTable(e.mine.ballot, e.mine.id)}<p class="ui-dim">${e.mine.was && e.mine.was !== e.mine.winner ? `A gain for the ${esc(PN[e.mine.winner])}s from the ${esc(PN[e.mine.was])}s` : `${esc(PN[e.mine.winner])} hold`}, margin ${esc(e.mine.margin)} points.</p></div>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>Notable results</h2>${e.notable.length ? `<ul>${e.notable.map((n) => `<li class="${n.held ? '' : 'is-down'}"><i class="ui-dot ui-dot--${esc(n.party)}"></i>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="ui-dim">No big names fell.</p>'}<h3>The closest races</h3><ul>${e.close.map((c) => `<li><i class="ui-dot ui-dot--${esc(c.winner)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.winner)} by ${esc(c.margin)}</li>`).join('')}</ul></div>
   <div class="ui-panel"><h2>Seats changing hands</h2>${gains.length ? `<p>${gains.map(([k, n]) => `<b>${esc(k)} ${esc(sign(n))}</b>`).join(' · ')}</p>` : ''}<ul class="ui-changes">${e.changes.slice(0, 40).map((c) => `<li><i class="ui-dot ui-dot--${esc(c.to)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.to)} gain from ${esc(c.from)}${c.loser ? `, ${esc(c.loser)} defeated` : ''} · ${esc(c.margin)}</li>`).join('')}</ul>${e.changes.length > 40 ? `<p class="ui-dim">And ${e.changes.length - 40} more.</p>` : ''}</div></div>
+  ${e.ballots ? anyRiding(e) : ''}
   <div class="ui-panel"><h2>The verdict for each party</h2>${debriefs(e.debrief, mine)}</div></section>`;
+}
+// Every riding's ballot, with every candidate by name (the latest election keeps them all).
+let lookRid = null;
+function anyRiding(e) {
+  const rs = Object.values(W().ridingById).sort((a, b) => a.prov.localeCompare(b.prov) || a.name.localeCompare(b.name));
+  if (!lookRid || !e.ballots[lookRid]) lookRid = e.mine?.id && e.ballots[e.mine.id] ? e.mine.id : rs[0].id;
+  const r = W().ridingById[lookRid];
+  const rows = e.ballots[lookRid] || [];
+  const cast = Math.round((r.electors || 40000) * (r.turnoutPct || 70) / 100);
+  const b = rows.map(([party, name, pct]) => ({ party, name, pct, votes: Math.round(cast * pct / 100), rid: lookRid, id: null }));
+  return `<div class="ui-panel ui-anyriding"><h2>Riding by riding</h2><p class="ui-help">Every candidate in every riding is a person. Pick a riding to see its ballot; a name opens that person's file, win or lose.</p><label class="ui-field"><span>Riding</span><select data-any-riding>${rs.map((x) => `<option value="${esc(x.id)}" ${x.id === lookRid ? 'selected' : ''}>${esc(x.prov)} · ${esc(x.name)} (${esc(e.ridings?.[x.id]?.[0] || '')})</option>`).join('')}</select></label>${ballotTable(b, lookRid)}</div>`;
+}
+function slateList(cs) {
+  return cs.length ? `<ul class="ui-slate">${cs.map((c) => `<li><i class="ui-dot ui-dot--${esc(c.party)}"></i>${candLink(c, c.rid)} <span class="ui-dim">${esc(c.party)}${c.incumbent ? ', the sitting member' : c.player ? ', you' : c.runs?.length ? `, ran ${c.runs.length === 1 ? 'once' : `${c.runs.length} times`} before` : ', a first run'}</span></li>`).join('')}</ul>` : '';
 }
 
 // ------------------------------------------------------------------------------------------------ the polling brief
@@ -69,8 +89,8 @@ export function pollsPanel(b, { full = false } = {}) {
 export function campaignPanel(c) {
   if (!c) return '';
   const cal = c.general ? `<ol class="ui-campaign-cal">${c.calendar.map((x) => `<li class="${x.done ? 'is-done' : ''}${x.now ? ' is-now' : ''}"><b>${esc(x.label)}</b> <small>${esc(x.weeksLeft)} wk${x.weeksLeft === 1 ? '' : 's'} out</small>${x.text ? `<br><span class="ui-dim">${esc(x.text)}</span>` : ''}</li>`).join('')}</ol>` : '';
-  const by = c.byElections.map((b) => `<li><b>${esc(b.name)}</b>: polling day ${esc(weekOfLabel(b.pollingWeek))}${b.playerCandidate ? ' · <b>you are the candidate</b>' : b.playerHours ? ` · you have given ${esc(b.playerHours)} h` : ''}${b.canContest ? ` <button type="button" class="ui-btn ui-btn--small" data-action="by-contest" data-id="${esc(b.ridingId)}">Run here</button>` : ''}</li>`).join('');
-  return `<div class="ui-panel ui-campaign"><h2>${c.general ? `The campaign: ${esc(c.weeksLeft)} weeks to polling day` : 'By-elections'}</h2>${cal}${by ? `<ul>${by}</ul>` : ''}
+  const by = c.byElections.map((b) => `<li><b>${esc(b.name)}</b>: polling day ${esc(weekOfLabel(b.pollingWeek))}${b.playerCandidate ? ' · <b>you are the candidate</b>' : b.playerHours ? ` · you have given ${esc(b.playerHours)} h` : ''}${b.canContest ? ` <button type="button" class="ui-btn ui-btn--small" data-action="by-contest" data-id="${esc(b.ridingId)}">Run here</button>` : ''}${slateList(b.candidates || [])}</li>`).join('');
+  return `<div class="ui-panel ui-campaign"><h2>${c.general ? `The campaign: ${esc(c.weeksLeft)} weeks to polling day` : 'By-elections'}</h2>${cal}${by ? `<ul>${by}</ul>` : ''}${(c.candidates || []).length ? `<h3>On the ballot in your riding</h3>${slateList(c.candidates)}` : ''}
   <p class="ui-help">Campaign activities are open in your plan: canvassing, local ads, the all-candidates debate, the leader's tour stop, endorsements, platform pitches, debate prep and get-out-the-vote.${c.general ? ` Your work has added ${esc(Math.round(c.push * 100) / 100)} points to the party nationally.` : ''}</p><p class="ui-more-link">${c.general ? '<a href="#campaign">The campaign trail: the tours and the leaders\' debate ›</a> · ' : ''}<a href="#polls">The polling brief ›</a></p></div>`;
 }
 
@@ -80,7 +100,11 @@ function polls() {
   ${campaignPanel(g().view('desk').campaign)}<div class="ui-panel">${pollsPanel(b, { full: true })}</div><p class="ui-more-link"><a href="#pulse">The Pulse: poll chart and seat map ›</a> · <a href="#results">Election results ›</a></p></section>`;
 }
 
+export function mount(root) {
+  root.querySelector('[data-any-riding]')?.addEventListener('change', (ev) => { lookRid = ev.target.value; S.keepScroll = true; S.render(); });
+}
 export async function onAction(act, el) {
+  if (act === 'meet-cand') { const r = g().meetCandidate(el.dataset.rid, el.dataset.party, el.dataset.name || null); if (r.ok) location.hash = `#person/${r.id}`; else toast(esc(r.error || 'Nobody of that name.'), { kind: 'warn' }); return true; }
   if (act === 'by-contest') { const r = g().contestBy(el.dataset.id); toast(r.ok ? 'You are the candidate. Put campaign activities in your plan.' : esc(r.why || 'Not possible'), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
   return false;
 }

@@ -223,3 +223,58 @@ test('B4: coverage and position work come back as an account from the game, neve
   assert.equal(keepWorkLines(m.state, [{ slot_id: slots[0].slot_id, text: 'Council sat late and you carried the by-law, six to three.' }]), 1);
   assert.equal(m.state.player.office.work[0].gm, true); assert.match(m.state.player.office.work[0].narration, /six to three/);
 });
+
+// ------------------------------------------------------------------------------------------------ candidates are people
+import { callElection } from '../../engine/continuity.js';
+import { whoRuns, entryOf, candidatesView } from '../../engine/candidates.js';
+import { byElection } from '../../engine/seats.js';
+import { card } from '../../engine/npc.js';
+
+test('B8: every candidate is a named person who persists: the same name before and after the vote, the winner is that person, the beaten can run again and be met', async () => {
+  const g = await as('candidate', {}, { seed: 8, turnWeeks: 1 });
+  const s0 = g.state, w = g.world;
+  const rid = w.ridings.find((r) => r.winner1979 === 'LIB' && r.prov === 'ON').id;
+  const before = Object.fromEntries(['PC', 'LIB', 'NDP'].map((k) => [k, whoRuns(s0, w, rid, k).name]));
+  assert.equal(whoRuns(s0, w, rid, 'LIB').incumbent, true, 'the sitting member runs for their own party');
+  assert.ok(/\S+ \S+/.test(before.PC) && !/candidate$/.test(before.PC), 'a name, not a label');
+  await g.endWeek(); g.nextWeek();
+  assert.equal(whoRuns(g.state, w, rid, 'PC').name, before.PC, 'the name does not change from week to week');
+  // a general election: ballots carry the slate; a seat that changes hands goes to that party's own candidate
+  callElection(g.state, w, { weeks: 2 });
+  for (let i = 0; i < 4 && !g.state.elections?.some((e) => e.kind === 'general'); i++) { await g.endWeek(); g.nextWeek(); }
+  const e = g.state.elections.find((x) => x.kind === 'general');
+  assert.ok(e && e.ballots && Object.keys(e.ballots).length === 282, 'every riding keeps its ballot');
+  assert.ok(Object.values(e.ballots).every((b) => b.length >= 2 && b.every((c) => /\S+ \S+/.test(c[1]))), 'every candidate has a name');
+  assert.deepEqual(e.ballots[rid].map((c) => c[0]).sort(), Object.keys(before).concat(e.ballots[rid].map((c) => c[0]).filter((k) => !before[k])).sort());
+  for (const [k, name] of Object.entries(before)) assert.equal(e.ballots[rid].find((c) => c[0] === k)[1], name, `${k}: the candidate nominated is the candidate on the ballot`);
+  const changed = e.changes[0];
+  assert.ok(changed, 'some seat changed hands');
+  const newMp = g.state.ridings[changed.id].mp;
+  assert.equal(card(g.state, w, newMp).name, e.ballots[changed.id][0][1], 'the winner is the candidate, the same person');
+  // the beaten member is still someone: on the roster or the bench, reachable, with the run on the record
+  const loserName = e.ballots[changed.id].find((c) => c[0] === changed.from)[1];
+  assert.equal(loserName, changed.loser, 'the beaten member was on the ballot under their own name');
+  const met = g.meetCandidate(changed.id, changed.from, loserName);
+  assert.equal(met.ok, true);
+  const th = g.openThread({ npcId: met.id, channel: 'letter', topic: 'the campaign' });
+  assert.ok(th.threadId, 'a beaten member can still be written to');
+  // a beaten candidate who never held the seat can be met too, and may run again under the same name
+  const third = e.ballots[rid].find((c) => c[0] !== e.ballots[rid][0][0] && whoRuns(g.state, w, rid, c[0], { create: false })?.name === c[1] && !whoRuns(g.state, w, rid, c[0]).incumbent);
+  if (third) {
+    const m2 = g.meetCandidate(rid, third[0], third[1]);
+    assert.equal(m2.ok, true);
+    const person = g.state.generated[m2.id] || w.npcs[m2.id];
+    assert.equal(person.name, third[1]);
+    assert.ok(entryOf(g.state, w, rid, third[0]).runs.length >= 1, 'the run is on their record');
+    assert.equal(whoRuns(g.state, w, rid, third[0]).id, m2.id, 'and they are the standing candidate for next time');
+  }
+  assert.deepEqual(g.invariants().filter((x) => !x.startsWith('plan')), []);
+  // a by-election: four named candidates, the winner is one of them
+  const vac = w.ridings.find((r) => r.prov === 'NS').id;
+  g.state.ridings[vac].mp = null;
+  const slate = candidatesView(g.state, w, { rids: [vac] });
+  assert.ok(slate.length >= 3 && slate.every((c) => /\S+ \S+/.test(c.name)));
+  const res = byElection(g.state, w, vac);
+  assert.equal(card(g.state, w, res.mp).name, slate.find((c) => c.party === res.winner).name);
+  assert.equal(res.cands[res.winner].name, card(g.state, w, res.mp).name);
+});

@@ -28,6 +28,7 @@ import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
 import * as office from './office.js';
 import * as gallery from './gallery.js';
+import * as cands from './candidates.js';
 import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
 import { deskAnswer } from './askgm.js';
@@ -146,6 +147,13 @@ export class Game {
   coverEvent(id) { this.requireOpen(); const r = office.coverEvent(this.state, this.world, id); this.changed(); return r; }
   pressInterview(npcId, topic) { this.requireOpen(); const r = office.pressInterview(this.state, this.world, npcId, topic); this.changed(); return r; }
   /** A non-MP who put off choosing a riding settles on one. */
+  /**
+   * Make a person of a candidate (the standing candidate of a party in a riding, or one named on a past ballot) so
+   * they can be met, called, interviewed and written about. @returns {{ok, id?}}
+   */
+  meetCandidate(ridingId, party, name = null) { const id = name ? cands.meetByName(this.state, this.world, ridingId, party, name) || (cands.candName(this.state, this.world, ridingId, party) === name ? cands.meetCandidate(this.state, this.world, ridingId, party) : null) : cands.meetCandidate(this.state, this.world, ridingId, party); if (id) this.changed(); return id ? { ok: true, id } : { ok: false, error: 'Nobody of that name stood there.' }; }
+  /** The named candidates in the given ridings (default: the player's riding and any by-election called). */
+  candidates(rids = null) { return cands.candidatesView(this.state, this.world, { rids }); }
   /** The reporter's notebook: what interviewees said, offered in the story composer. */
   notebook(opts = {}) { return gallery.isPress(this.state) ? gallery.notebookFor(this.state, this.world, opts) : []; }
   chooseRiding(ridingId) { const r = office.chooseRiding(this.state, this.world, ridingId); this.changed(); return r; }

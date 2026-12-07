@@ -1181,3 +1181,8 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-told { margin: 6px 0 8px; padding: 6px 12px; border-left: 3px solid var(--line, #d8cfbd); }
 .ui-told p { margin: 0; }
 .ui-sources li, .ui-applause-report li, .ui-ledger-told li { margin: 6px 0; }
+
+.ui-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--link, #1f4f8a); text-decoration: underline; cursor: pointer; text-align: left; }
+.ui-linkbtn:hover { text-decoration-thickness: 2px; }
+.ui-slate { list-style: none; padding: 0; margin: 6px 0 10px; }
+.ui-slate li { margin: 3px 0; }
