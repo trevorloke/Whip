@@ -113,7 +113,7 @@ const burst = new Set();
 export function mount(root, { sub }) {
   const wr = root.querySelector('.ui-wrap[data-current]');
   if (wr && !burst.has(wr.dataset.week)) { burst.add(wr.dataset.week); sunburst('The week is done', { tone: 'gold', sub: weekOfLabel(+wr.dataset.week) }); }
-  if (sub === 'end' && !burst.has('end')) { burst.add('end'); const fell = root.querySelector('.ui-ending.is-fell'); sunburst(fell ? 'The government falls' : 'The government survives', { tone: fell ? 'red' : 'green' }); }
+  // the ending page is an obituary or a farewell now: no sunburst over it (the old chapter ending cheered here)
   const rev = root.querySelector('[data-reveal] .ap-fp, [data-reveal] > *');
   if (rev) { try { art.revealFrontPage(rev); } catch { /* ignore */ } }
   root.querySelectorAll('[data-countup]').forEach((el) => { try { art.countUp(el, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });

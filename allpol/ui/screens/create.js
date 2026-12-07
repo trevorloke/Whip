@@ -228,8 +228,9 @@ async function start(ch) {
     S.creation = null;
     try { openWeek({ fresh: true }); } catch { /* the desk will clear it on the first render */ }
     await S.game.save('auto');
-    const role = ch.position === 'mp' ? `Member for ${W().ridingById[ch.ridingId]?.name || ''}` : cat().positions[ch.position]?.label || '';
-    sunburst(ch.position === 'mp' ? 'Sworn in!' : 'You begin!', { tone: 'blue', sub: `${ch.name}, ${role}` });
+    const isMp = (ch.position || 'mp') === 'mp';
+    const role = isMp ? `Member for ${W().ridingById[ch.ridingId]?.name || 'your riding'}` : cat().positions[ch.position]?.label || 'a new voice in Ottawa';
+    sunburst(isMp ? 'Sworn in!' : 'You begin!', { tone: 'blue', sub: `${ch.name}, ${role}` });
     toast(`${esc(ch.name)} begins as ${esc(role)}.`, { kind: 'milestone' });
     location.hash = '#thread/cl-welcome';
   } catch (e) { toast(`The Clerk could not swear you in: ${esc(e.message)}`, { kind: 'error' }); }

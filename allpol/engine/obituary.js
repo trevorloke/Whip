@@ -117,7 +117,7 @@ export function obituary(state, world, { mode = 'death' } = {}) {
   // 2. where they came from
   const fam = p.family === 'married_children' ? `${He} ${he === 'they' ? 'leave' : 'leaves'} a spouse and children.` : p.family === 'married' ? `${He} ${he === 'they' ? 'leave' : 'leaves'} a spouse.` : '';
   const langs = (p.lang?.fr || 0) >= 2 && (p.lang?.en || 0) >= 2 ? ` ${He} worked in both official languages.` : '';
-  paragraphs.push(`${bg.length ? `A ${list(bg.slice(0, 2))} by trade` : 'A newcomer to public life'}${p.hometown ? ` from ${String(p.hometown).split(/[—–]/)[0]}` : ''}, ${first} ${pos === 'mp' && p.electedOn ? `entered the House in ${String(p.electedOn).slice(0, 4)}` : pos === 'media' ? `covered Parliament Hill for ${outlet?.name || 'the paper'}` : `came to Ottawa as a ${ROLE[pos] || 'party worker'}`} and stayed ${T.weeks >= 100 ? `${num(Math.round(T.weeks / 52))} years` : T.weeks >= 52 ? 'more than a year' : `${num(Math.max(1, Math.round(T.weeks / 4.3)))} months`}.${langs}${p.bio ? ` ${truncWords(String(p.bio).replace(/\s+/g, ' '), 40)}` : ''}`);
+  paragraphs.push(`${bg.length ? `A ${list(bg.slice(0, 2))} by trade` : 'A newcomer to public life'}${p.hometown ? ` from ${String(p.hometown).split(/[—–]/)[0]}` : ''}, ${first} ${pos === 'mp' && p.electedOn ? `entered the House in ${String(p.electedOn).slice(0, 4)}` : pos === 'media' ? `covered Parliament Hill for ${outlet?.name || 'the paper'}` : `came to Ottawa as a ${ROLE[pos] || 'party worker'}`} and stayed ${T.weeks >= 100 ? `${num(Math.round(T.weeks / 52))} years` : T.weeks >= 52 ? 'more than a year' : T.weeks >= 9 ? `${num(Math.round(T.weeks / 4.3))} months` : 'only a few weeks'}.${langs}${p.bio ? ` ${truncWords(String(p.bio).replace(/\s+/g, ' '), 40)}` : ''}`);
   // 3. the work
   const work = [];
   if (pos === 'media') {
@@ -173,7 +173,7 @@ export function obituary(state, world, { mode = 'death' } = {}) {
     { label: 'Position', value: `${POSITIONS[pos]?.label || ROLE[pos] || pos}${pos === 'media' ? `, ${outlet?.name || ''}` : `, ${party}`}` },
     ...(R ? [{ label: 'Riding', value: `${R.name}, ${R.prov}` }] : []),
     ...(posts.length ? [{ label: 'Posts held', value: posts.join('; ') }] : []),
-    { label: 'In public life', value: `${T.weeks} weeks` },
+    { label: 'In public life', value: `${T.weeks} week${T.weeks === 1 ? '' : 's'}` },
     ...(pos === 'mp' || pos === 'senator' ? [{ label: 'Divisions', value: `${T.votesAttended} attended, ${T.votesMissed} missed` }, { label: 'Question Period', value: `${T.questions} ${T.questions === 1 ? 'turn' : 'turns'}, ${T.qpWon} won` }] : []),
     { label: 'Written under their name', value: `${T.judged} judged (${T.triumphs} triumph${T.triumphs === 1 ? '' : 's'}, ${T.successes} success${T.successes === 1 ? '' : 'es'})` },
     ...(pos !== 'media' ? [{ label: 'Elections', value: `${T.elections} fought, ${T.electionsWon} won` }] : [{ label: 'Sources', value: `${T.quoted} quoted fairly, ${T.burned} burned` }]),
@@ -182,10 +182,10 @@ export function obituary(state, world, { mode = 'death' } = {}) {
     { label: 'Standing at the end', value: `${R && pos !== 'media' ? `home ${Math.round(m.local || 0)}, ` : ''}${pos === 'mp' || pos === 'senator' ? `caucus ${Math.round(m.caucus || 0)}, ` : ''}press ${Math.round(m.press || 0)}, profile ${Math.round(m.profile || 0)}` },
   ];
   const headline = death ? `${p.name}, ${pm ? 'Prime Minister' : leader ? `${party} leader` : pos === 'mp' ? `${p.party} member for ${place}` : ROLE[pos] || 'public figure'}, dead at ${age}` : `${p.name} leaves public life`;
-  const dek = death ? `${band(m.profile || 0, ['A national figure', 'A known name on the Hill', 'A working politician', 'A quiet presence'])}${pos === 'media' ? ' in the Press Gallery' : ''} for ${T.weeks >= 52 ? `${num(Math.max(1, Math.round(T.weeks / 52)))} ${Math.round(T.weeks / 52) <= 1 ? 'year' : 'years'}` : `${T.weeks} weeks`}; ${T.triumphs ? `remembered for ${his} ${T.best ? lowerKeep(T.best.kind) : 'words'}` : R && (m.local || 0) >= 55 ? `remembered at home in ${town}` : 'remembered by those who worked beside ' + him}` : `After ${T.weeks} weeks, ${first} hands the story on`;
+  const dek = death ? `${band(m.profile || 0, ['A national figure', 'A known name on the Hill', 'A working politician', 'A quiet presence'])}${pos === 'media' ? ' in the Press Gallery' : ''} for ${T.weeks >= 52 ? `${num(Math.max(1, Math.round(T.weeks / 52)))} ${Math.round(T.weeks / 52) <= 1 ? 'year' : 'years'}` : `${T.weeks} week${T.weeks === 1 ? '' : 's'}`}; ${T.triumphs ? `remembered for ${his} ${T.best ? lowerKeep(T.best.kind) : 'words'}` : R && (m.local || 0) >= 55 ? `remembered at home in ${town}` : 'remembered by those who worked beside ' + him}` : `After ${T.weeks} week${T.weeks === 1 ? '' : 's'}, ${first} hands the story on`;
   return {
     kind: death ? 'death' : 'retired', week: state.week, date: state.date, when, paper, headline, dek, byline: `Special to ${paper}`, paragraphs, record, tributes: tributes.slice(0, 3),
-    years: `${p.born || year - age}–${year}`, age, name: p.name, epitaph: death ? `${p.name}, ${p.born || year - age}–${year}.` : `${p.name} served ${T.weeks} weeks.`, gov: govParty(state),
+    years: `${p.born || year - age}–${year}`, age, name: p.name, epitaph: death ? `${p.name}, ${p.born || year - age}–${year}.` : `${p.name} served ${T.weeks} week${T.weeks === 1 ? '' : 's'}.`, gov: govParty(state),
   };
 }
 const fresh1 = (rng, pool) => pool[rng.int(0, pool.length - 1)];

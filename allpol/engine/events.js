@@ -173,7 +173,9 @@ export function openSetPieces(state, world) {
 export function historicalCrossings(state, world) {
   const out = [];
   const id = 'npc_richard_janelle';
-  if (state.week === 21 && world.npcs[id] && !state.flags.janelle_crossed && partyOf(state, world, id) === 'SC' && isActive(state, world, id) && (state.divergence.govt || 0) < 0.5) {
+  if (state.week === 21 && world.npcs[id] && !state.flags.janelle_crossed && partyOf(state, world, id) === 'SC' && isActive(state, world, id) && (state.divergence.govt || 0) < 0.5
+    // he crossed to the government of the day, which in history was Conservative: no such crossing if another party governs
+    && (state.government?.party || 'PC') === 'PC' && Object.values(state.ridings).some((r) => r.mp === id)) {
     dyn(state, id).party = 'PC';
     state.flags.janelle_crossed = true;
     recountSeats(state, world);

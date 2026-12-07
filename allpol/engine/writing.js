@@ -197,8 +197,13 @@ export function pickupStory(state, world, doc, channel) {
   const outlet = channel === 'national' ? (p.native === 'fr' ? byKind('french_daily') : byKind('broadsheet')) || outlets[0]
     : channel === 'wire' ? byKind('wire') || byKind('broadsheet') : channel === 'regional' ? byKind('tabloid') || byKind('broadsheet') : { id: `O-local-${r.id}`, kind: 'weekly' };
   const res = doc.result || {};
-  const headline = res.headline || `${p.name.split(' ').slice(-1)[0]} ${['speaks up for', 'presses Ottawa on', 'takes on'][hashSeed(doc.id) % 3]} ${doc.brief.issue?.title || r.name}`;
-  const story = { docId: doc.id, outletId: outlet?.id || null, channel, headline: truncWords(headline, 12), quote: res.quotable ? truncWords(res.quotable, 25) : null, week: state.week, kind: doc.kind };
+  const media = (p.position || 'mp') === 'media';
+  // a reporter's piece runs in the reporter's own paper, under its own headline, and leads with what the people
+  // interviewed actually said (a faithful, on-the-record quotation from the notebook)
+  const own = media && world.outletById?.[p.outlet] ? world.outletById[p.outlet] : null;
+  const src = media ? (doc.quotes || []).find((q) => q.how === 'faithful' && !q.background) : null;
+  const headline = res.headline || (media && doc.title ? doc.title : `${p.name.split(' ').slice(-1)[0]} ${['speaks up for', 'presses Ottawa on', 'takes on'][hashSeed(doc.id) % 3]} ${doc.brief.issue?.title || (p.ridingDeferred ? 'the week in Ottawa' : r.name)}`);
+  const story = { docId: doc.id, outletId: (own || outlet)?.id || null, channel, headline: truncWords(headline, 12), quote: src ? truncWords(src.text, 30) : res.quotable ? truncWords(res.quotable, 25) : null, quoteBy: src ? src.name : null, week: state.week, kind: doc.kind };
   (state.press.playerStories[state.week] ||= []).push(story);
   return story;
 }

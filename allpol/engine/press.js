@@ -658,6 +658,11 @@ function reporterFor(state, world, outletId) {
 }
 function playerStoryBody(state, world, s, fr = false) {
   const r = world.ridingById[state.player.ridingId];
+  const pl = state.player, pos = pl.position || 'mp';
+  // a reporter's own story: the by-line, and the source's words where the piece quoted one from the notebook
+  if (pos === 'media') return `${pl.name} reports for ${world.outletById?.[pl.outlet]?.name || 'the paper'}${s.quote ? (s.quoteBy ? `. "${s.quote}" ${s.quoteBy} told ${pl.gender === 'f' ? 'her' : pl.gender === 'm' ? 'him' : 'the paper'} on the record.` : `: "${s.quote}"`) : '.'}`;
+  // anyone who is not a sitting member is described as what they are (owner feedback 7 Dec)
+  if (pos !== 'mp') { const tag = pos === 'senator' ? 'the Senator' : pos === 'candidate' ? (pl.ridingDeferred ? `a ${pl.party} candidate` : `the ${pl.party} candidate in ${r.name}`) : { staffer: 'a party strategist', organiser: 'a party organiser', mla: 'a provincial member', mayor: 'the mayor', lobbyist: 'a government-relations consultant', union: 'a labour leader', business: 'a business leader' }[pos] || 'a party figure'; return `${pl.name}, ${tag}, said this week${s.quote ? `: "${s.quote}"` : '.'}`; }
   if (fr) return `${state.player.name}, député de ${r.name}, ${s.kind === 'qp_question' ? 'a interrogé le gouvernement à la période des questions' : s.kind === 'so43' ? 'a pris la parole aux Communes' : 'a fait une déclaration cette semaine'}${s.quote ? ` : « ${s.quote} »` : '.'}`;
   return `${state.player.name}, the member for ${r.name}, ${s.kind === 'qp_question' ? 'rose in Question Period' : s.kind === 'so43' ? 'told the House' : 'said this week'}${s.quote ? `: "${s.quote}"` : '.'}`;
 }
