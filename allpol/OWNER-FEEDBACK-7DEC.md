@@ -43,3 +43,4 @@ Writing quality (top priority for the GM):
 - Many buttons do nothing: audit every button/link on every screen; each must work or be removed.
 - "Hear, hear" must have an effect like a social "like": visible count, affects the author's regard for you, the post's prominence and (a little) the standing of what it supports; NPCs hear-hear too.
 - More interactivity and more fun everywhere.
+- North star: the player should feel part of a brilliant, active community of thought leaders, debaters and policy makers. Very fun, interactive, engaging. Test from many angles (every position, party, play style) and adapt.
