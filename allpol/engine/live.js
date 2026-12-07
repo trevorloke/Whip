@@ -7,7 +7,7 @@ import { ministersNow } from './ministry.js';
 import { meetCandidate, candName, yieldTo, entryOf } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
-import { partyOf, partyIds, recountSeats } from './parties.js';
+import { partyOf, partyIds, recountSeats, sitsOutside } from './parties.js';
 import { isActive, regard, addFavour, dyn } from './npc.js';
 import { isSitting, weekEnd } from './time.js';
 import { whoOf } from './who.js';
@@ -18,6 +18,7 @@ import { logLive, recordLines } from './liverecord.js';
 import { sceneFacts, composeExchange, composeChoices, composeReply, composeDebate, composeRaceDebate, composeRaceTour, composeResult, fresh, INTERVIEW_LINES, TOUR_LINES } from './lines.js';
 import { issueLive } from './issues.js';
 import { roleLines } from './issuemeta.js';
+import { partyLines, partyView } from './party.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, k) => state.parties?.[k]?.short || PN[k] || k;
@@ -293,7 +294,7 @@ function qpOptions(state, world, S) {
 /** The scene for the UI. Not sitting: says when the House is back. */
 export function qpScene(state, world) {
   const role = qpRole(state);
-  const base = { week: state.week, role, roleLabel: ROLE_LABEL[role], floor: FLOOR.includes(role) };
+  const base = { week: state.week, role, roleLabel: role === 'opp_member' && sitsOutside(state) ? 'an independent member, at the far end of the opposition benches: the Speaker calls you when the parties have had their turns' : ROLE_LABEL[role], floor: FLOOR.includes(role) };
   const seat = ['leader_gallery', 'pm_gallery'].includes(role) ? { href: '#seat', note: 'A leader needs a seat. Ask a colleague in a safe riding to step aside, and fight the by-election.' } : null;
   if (state.flags?.campaign || !isSitting(world, state.week)) {
     let next = null;
@@ -907,6 +908,14 @@ export function liveNow(state, world) {
     const role = qpRole(state);
     out.push({ id: 'qp', href: '#qp', label: 'Question Period, live', note: done ? 'You have had your turn; read the exchanges again.' : ['press', 'senator', 'gallery'].includes(role) ? 'Watch from the gallery.' : role === 'leader_gallery' ? 'You have no seat: choose the question your House leader will put.' : role === 'pm_gallery' ? 'You have no seat: choose the answer your deputy will give.' : 'You are on the floor. Your turn will come.', urgent: !done });
   }
+  // party membership: a hearing to attend, an answer from a party, an invitation, a vote both sides want
+  try {
+    const pv = partyView(state, world);
+    if (pv?.hearing && pv.hearing.kind !== 'decided') out.push({ id: 'hearing', href: '#party/hearing', label: `Your ${pv.hearing.room.hearing}`, note: pv.hearing.kind === 'live' ? 'The room is waiting for you. Speak, call your friends, and ask for the decision.' : `Before ${pv.hearing.room.body} in ${pv.hearing.weeksLeft} week${pv.hearing.weeksLeft === 1 ? '' : 's'}: prepare.`, urgent: pv.hearing.kind === 'live' });
+    if (pv?.application && ['accepted', 'conditional'].includes(pv.application.status)) out.push({ id: 'application', href: '#party/application', label: `The ${pv.application.nick} have said yes`, note: 'The answer is yours to give: take the seat, or decline.', urgent: true });
+    for (const inv of pv?.invitations || []) out.push({ id: `invite-${inv.id}`, href: '#party/invitations', label: `An invitation from ${inv.from}`, note: `To join the ${inv.partyName} party: accept, decline or bargain.`, urgent: true });
+    if (pv?.courting && !pv.courting.taken) out.push({ id: 'courting', href: '#party/vote', label: 'Both sides want your vote', note: 'A confidence vote is close and you are free to vote as you like.', urgent: true });
+  } catch { /* nothing party-side this week */ }
   let seat = null;
   try { seat = seatScene(state, world); } catch { seat = null; }
   if (seat) out.push({ id: 'seat', href: '#seat', label: seat.kind === 'campaign' ? `Your by-election in ${seat.riding}` : seat.kind === 'won' ? `You hold ${seat.riding}` : 'A seat in the House', note: seat.kind === 'campaign' ? (seat.tonight ? 'Polling day is this week.' : `Polling day in ${seat.weeksLeft} week${seat.weeksLeft === 1 ? '' : 's'}: campaign for it.`) : seat.kind === 'won' ? 'You won the by-election. You can take your place on the floor.' : 'You lead from outside the House. Ask a colleague in a safe seat to step aside.', urgent: seat.kind === 'campaign' ? seat.actsLeft > 0 : seat.kind === 'ask' && !seat.askedThisWeek && !seat.campaign });
@@ -933,6 +942,8 @@ export function liveNow(state, world) {
 export function liveStatus(state, world) {
   const p = state.player, out = [];
   if (state.ending) return out;
+  // party membership: member, suspended, independent; any hearing, application or invitation, and where it stands
+  try { out.push(...partyLines(state, world)); } catch { /* no record yet */ }
   const nom = nominationScene(state, world);
   if (nom?.kind === 'contest') out.push(`Nomination fight: ${p.name} is challenging ${nom.rival.name}${nom.rival.sitting ? ', the sitting member,' : ''} for the ${pname(state, p.party)} nomination in ${nom.riding}; the meeting is ${nom.tonight ? 'this week' : `in ${nom.weeksLeft} week${nom.weeksLeft === 1 ? '' : 's'}`}; ${nom.signed} new members signed up; the count is estimated at about ${nom.estimate.mine} for ${p.name} to ${nom.estimate.theirs}.`);
   for (const race of (state.races || []).filter((r) => r.status === 'open')) {

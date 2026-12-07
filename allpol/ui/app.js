@@ -14,6 +14,7 @@ import * as week from './screens/week.js';
 import * as elections from './screens/elections.js';
 import * as live from './screens/live.js';
 import * as settings from './screens/settings.js';
+import * as party from './screens/party.js';
 import { side } from './screens/side.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
@@ -36,6 +37,7 @@ const ROUTES = {
   live: [live, true, 'live'], qp: [live, true, 'qp'], race: [live, true, 'race'], campaign: [live, true, 'campaign'], nomination: [live, true, 'nomination'], seat: [live, true, 'seat'], night: [live, true, 'night'],
   wrap: [week, true, 'wrap'], ff: [week, true, 'ff'], end: [week, true, 'end'],
   settings: [settings, false, 'settings'],
+  party: [party, true, 'party'],
 };
 export function parse(hash = location.hash) {
   const h = decodeURIComponent(String(hash || '').replace(/^#\/?/, ''));
@@ -56,7 +58,7 @@ export async function render() {
     S.route = parse();
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
     if (needsGame && !S.game) { S.route = { name: 'title', args: [] }; [mod, needsGame, sub] = ROUTES.title; if (location.hash && location.hash !== '#title') history.replaceState(null, '', '#title'); }
-    if (needsGame && S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }
+    if (needsGame && S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'party', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }
     const root = document.getElementById('ui-root');
     const inGame = !!S.game && needsGame;
     if (inGame) { try { openWeek(); } catch (e) { console.warn('plan', e); } }
@@ -90,7 +92,7 @@ function shell(body) {
   // [id, label, icon, phone label]: a phone tab is too narrow for "Newsstand" (art review: NEWSST…, THE HOU…)
   const tabs = [['index', 'Forum', 'speech', 'Forum'], ['office', 'My Office', 'lamp', 'Office'], ['pm', 'Messages', 'telephone', 'Calls'], ['news', 'Newsstand', 'newspaper', 'News'], ['house', 'The House', 'mace', 'House'], ['more', 'More', 'star', 'More']];
   const cur = S.route.name;
-  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'night'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings'].includes(cur));
+  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'night'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings', 'party'].includes(cur));
   const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
@@ -103,7 +105,7 @@ function shell(body) {
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short]) => id === 'more'
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
-  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a><a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('lamp', { size: 16 })} Home menu</a><a href="#settings">${art.icon('key', { size: 16 })} Menu: save, export, restart, new character</a></div>
+  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('lamp', { size: 16 })} Home menu</a><a href="#settings">${art.icon('key', { size: 16 })} Menu: save, export, restart, new character</a></div>
   <div class="ui-layout"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
   <footer class="ui-foot"><p><b>A work of fiction.</b> Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period with original drawn mastheads, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;
 }
@@ -130,7 +132,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'unread') { location.hash = '#unread'; return; }
   // a button that cannot act right now says why (the engine's own words), instead of doing nothing
   try {
-    for (const mod of [forum, office, talk, news, house, people, week, elections, live, settings, create, title]) {
+    for (const mod of [party, forum, office, talk, news, house, people, week, elections, live, settings, create, title]) {
       if (mod.onAction) { const handled = await mod.onAction(act, a, e); if (handled) return; }
     }
   } catch (err) {

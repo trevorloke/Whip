@@ -8,7 +8,7 @@ import { applyDelta } from './effects.js';
 import { weeksInHouse, weekStart, quarterOf } from './time.js';
 import { clamp, round } from './util.js';
 import { objCounters } from './activities.js';
-import { partyOf } from './parties.js';
+import { partyOf, sitsOutside } from './parties.js';
 
 // ------------------------------------------------------------------------------------------------ tracks
 export const TRACKS = Object.freeze({
@@ -49,6 +49,7 @@ function moveBar(state, id, amount, reason) {
 export function hasPatron(state, id) {
   const p = state.player, pos = p.position || 'mp';
   if (pos === 'media') return false;
+  if (['leader', 'whip', 'caucus'].includes(id) && sitsOutside(state)) return false; // no party room: nobody there to please or to lose
   if (id === 'whip') return pos === 'mp' || pos === 'senator';
   if (id === 'association' || id === 'constituents') return !p.ridingDeferred && ['mp', 'candidate', 'mla', 'mayor'].includes(pos);
   if (id === 'donors') return !['lobbyist', 'staffer'].includes(pos);
@@ -352,7 +353,7 @@ const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 
 /** Week-20 committee assignment (Striking Committee list): the player's best file. */
 export function assignCommittee(state, world) {
   const p = state.player;
-  if (p.house.committee) return null;
+  if (p.house.committee || sitsOutside(state)) return null; // committee seats are in the parties' gift
   const COMMITTEES = { transport: 'Transport and Communications', finance: 'Finance, Trade and Economic Affairs', agriculture: 'Agriculture', fisheries: 'Fisheries and Forestry', health: 'Health, Welfare and Social Affairs', defence: 'External Affairs and National Defence', external: 'External Affairs and National Defence', energy: 'National Resources and Public Works', justice: 'Justice and Legal Affairs', labour: 'Labour, Manpower and Immigration', indian_affairs: 'Indian Affairs and Northern Development', regional_development: 'Regional Development', communications: 'Broadcasting, Films and Assistance to the Arts', environment: 'Fisheries and Forestry', urban_affairs: 'Miscellaneous Estimates', constitution: 'Justice and Legal Affairs' };
   const file = Object.entries(p.fileMastery).sort((a, b) => b[1] - a[1])[0]?.[0] || 'transport';
   p.house.committee = COMMITTEES[file] || 'Miscellaneous Estimates';

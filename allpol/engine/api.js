@@ -34,6 +34,7 @@ import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
 import { deskAnswer } from './askgm.js';
 import * as aides from './aides.js';
+import { partyView, partyAct as partyDo, historyView as partyHistory } from './party.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
@@ -491,6 +492,10 @@ export class Game {
   // -------------------------------------------------------------------------------------------- continuity
   /** Cross the floor to another party ('OTH': sit as an independent). */
   crossFloor(to) { const r = cross(this.state, this.world, to); this.changed(); return r; }
+  /** Party membership (owner, 7 Dec): the Party page's view (null for the Gallery), and every action on it. */
+  party() { return partyView(this.state, this.world); }
+  partyHistory() { return partyHistory(this.state, this.world); }
+  partyAct(act, args = {}) { const r = partyDo(this.state, this.world, act, args); this.changed(); return r; }
   /** Leadership races: the view, endorse a candidate, or run. */
   races() { return racesView(this.state, this.world); }
   endorse(candidateId) { const r = endorseC(this.state, this.world, candidateId); this.changed(); return r; }

@@ -7,6 +7,7 @@
 import { situation, deskAdvice } from './copydesk.js';
 import { liveStatus } from './live.js';
 import { liveRecord, liveSentence } from './liverecord.js';
+import { partyLines } from './party.js';
 
 const FAQ = [
   [/hour|time|budget|plan/i, 'Your week has about a hundred waking hours and nothing is booked for you. Caucus and House duty are invitations: say yes or send regrets in My Office, then plan the rest. Posting judged writing books the hours its activity takes; talking costs a little per call or meeting.'],
@@ -17,6 +18,7 @@ const FAQ = [
   [/poll|gallup|average/i, 'The polls are simulated by the game from the true state of opinion, each pollster\'s lean and sampling noise. The average is the game\'s own chrome, not something people in 1979 talked about.'],
   [/real|history|true|fact/i, 'Real people of 1979 appear in their public roles. Words the game gives them are invented, and nobody real is ever given misconduct they did not commit.'],
   [/live|scene|watch|gallery|turn in the house|stand-in|without a seat|seatless/i, 'Live scenes are under "On now": Question Period exchange by exchange with your own turn in it, a leadership race week by week, the campaign trail and the leaders\' debate, a nomination meeting, election night. A member asks or answers on the floor; a visitor watches and acts afterwards; a party leader without a seat directs the day from the gallery through a stand-in, and can ask a colleague in a safe seat to step aside for a by-election. What you do there is on the record: the press, your colleagues and the game master all refer to it.'],
+  [/independent|cross(ing)? the floor|defect|expel|expuls|kicked out|booted|suspen|hearing|leave (my|the) party|join (the|a|another)|change part|switch part|appl(y|ication)|invitation/i, 'Party membership has three states: member, suspended from caucus, and independent. You can leave your party and sit as an independent at once, from the Party page (My Office, or Career); the page lists the real consequences before you confirm. A party puts a member out only after a private warning, a formal warning and a hearing you can speak at, and only for what the member did: votes against the whip, attacks on the leader, dealings with another party, a scandal. Joining a party is never instant: you apply, its leader, caucus and riding association decide over a few weeks, and you can press your case while they do.'],
   [/fast|skip|recess|throne/i, 'During the summer recess you can fast-forward up to four quiet weeks at a time from the week\'s wrap-up. It stops when something happens that needs you.'],
 ];
 const NICKS = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Social Credit' };
@@ -50,6 +52,10 @@ export function deskAnswer(state, world, q) {
       const last = liveRecord(s, w, { weeks: 3 }).filter((e) => e.what).slice(-1)[0];
       if (last) out.push(`Most recently, ${liveSentence(s, last, { name: 'you' })}${last.private ? ' (Nobody outside your office knows that yet.)' : ''}`);
     } catch { /* nothing on the record */ }
+  }
+  // party membership: where the player stands now (the same lines the live game master reads; private ones are the player's own)
+  if (/independent|cross(ing)? the floor|defect|expel|expuls|kicked out|booted|suspen|hearing|party|caucus|whip|warning|appl(y|ication)|invitation|join/i.test(text)) {
+    try { for (const l of partyLines(s, w).slice(0, 3)) out.push(l.replace(/ \(private plan, not public\)/, ' (known only to you and the people named)').replace(new RegExp(`\\b${s.player.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (sits|is|has)\\b`), (m0, v) => `you ${v === 'sits' ? 'sit' : v === 'is' ? 'are' : 'have'}`)); } catch { /* no party record */ }
   }
   // a reading only of what the position has: no riding means nobody at home, the Gallery has no whip and no caucus
   const posn = s.player.position || 'mp';

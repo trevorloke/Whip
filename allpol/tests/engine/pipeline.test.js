@@ -99,7 +99,10 @@ test('continuity: races, endorsements, crossing the floor and a successor in the
   assert.equal(g.state.parties[race.party].leaderId, done.winner);
   if (g.state.government.party === race.party) assert.equal(g.state.government.pm, done.winner);
   const before = g.state.parties.LIB.seats;
-  const r = g.crossFloor('LIB');
+  // owner, 7 Dec (party membership): a party is joined by applying to it; the walk itself is membership.joinParty
+  assert.equal(g.crossFloor('LIB').ok, false, 'no instant crossing');
+  const { joinParty } = await import('../../engine/membership.js');
+  const r = joinParty(g.state, g.world, 'LIB', {});
   assert.ok(r.ok);
   assert.equal(g.state.player.party, 'LIB');
   assert.equal(g.state.parties.LIB.seats, before + 1);

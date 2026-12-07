@@ -103,6 +103,7 @@ const TILE = {
   byelections: ['lib', 'card', 'split', 'ballot_box'], lobbies: ['teal', 'gold', 'tri', 'handshake'], foreign: ['navy', 'sky', 'disc', 'globe'],
   pm: ['pc', 'sun', 'half', 'telephone'], groups: ['plum', 'orange', 'disc', 'glass'], venues: ['green', 'gold', 'tri', 'coffee'],
   gm_ask: ['gold', 'ink', 'disc', 'question'], gm_suggest: ['sun', 'lib', 'half', 'bell'],
+  corner: ['stone', 'gold', 'half', 'people'], membership: ['navy', 'gold', 'disc', 'handshake'],
 };
 const fg = (k) => (['ink', 'navy', 'pc', 'lib', 'green', 'plum', 'teal', 'sc'].includes(k) ? '#fff6e6' : P.ink);
 function shape(kind, c) {

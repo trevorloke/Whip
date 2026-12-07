@@ -120,7 +120,9 @@ function board(id, page) {
   const parent = PARENT[id] && BOARDS[PARENT[id]]?.show(ctxLite()) ? PARENT[id] : null;
   const trail = [{ label: 'AllPol', href: '#index' }, { label: b.catTitle }, ...(parent ? [{ label: boardName(parent), href: `#board/${parent}` }] : []), { label: boardName(id) }];
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(id)}">Mark this board read</button></div>`;
-  return `${crumbs(trail)}${subHtml}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
+  // the caucus room, the whip's office and every other party room lead to the Party page (standing, leaving, other parties)
+  const strip = ['party', 'independents'].includes(b.cat) ? `<p class="ui-pty-strip">${c.suspended ? 'You are suspended from caucus.' : c.independent ? 'You sit as an independent.' : id === 'whip' ? 'Your file with the whip, any warning, and what follows from it:' : 'Your standing in the party, leaving it, and other parties:'} <a href="#party">Your party page ›</a></p>` : '';
+  return `${crumbs(trail)}${strip}${subHtml}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
 }
 function ctxLite() {
   const s = st(), w = W();

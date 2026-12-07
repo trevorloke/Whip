@@ -40,6 +40,8 @@ import { allowance as allowanceOf, inRolodex } from './conversations.js';
 import { indicatorsAt } from './econ.js';
 import { pitchable } from './events.js';
 import { round, clamp } from './util.js';
+import { historyView, membershipTag } from './party.js';
+import { sitsOutside } from './parties.js';
 
 const PARTY_SET = ['PC', 'LIB', 'NDP', 'SC', 'OTH'];
 const band3 = (v) => (v < 30 ? 'low' : v >= 70 ? 'high' : 'ok');
@@ -189,7 +191,8 @@ export function voteView(state, world, voteId) {
   return {
     ...voteSummary(state, world, v), stakes: v.confidence ? 'A confidence vote: if the government loses, Parliament is dissolved.' : null,
     socred: { members: sc, terms: deal.terms, scoreBand: deal.score >= 60 ? 'likely' : deal.score >= 35 ? 'possible' : 'unlikely' },
-    whip: { line: v.line || (v.sponsor === 'opposition' || v.confidence ? 'nay' : 'yea'), hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
+    free: sitsOutside(state),
+    whip: { line: sitsOutside(state) ? 'free' : v.line || (v.sponsor === 'opposition' || v.confidence ? 'nay' : 'yea'), hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
     result: div ? { yeas: div.yeas, nays: div.nays, carried: div.carried, survived: div.survived ?? null, margin: div.margin ?? null } : null,
     chamber: div ? chamberView(state, world, div) : null,
   };
@@ -302,6 +305,8 @@ export function careerView(state, world) {
     rivals: (p.rivals || []).map((id) => who(state, world, id, { withRegard: true })), debriefs: p.debriefs.slice(-4),
     meters: Object.fromEntries(Object.keys(METER_LABELS).filter((k) => k in p.meters || k.startsWith('leader.')).map((k) => [k, round(k.startsWith('leader.') ? p.meters.leader[k.slice(7)] : p.meters[k], 1)])),
     milestones: state.milestones.map((x) => milestoneView(world, x)).filter(Boolean),
+    // the dated party history (membership.js): member, suspended, independent, joined
+    partyHistory: safe(() => historyView(state, world), []), membership: safe(() => membershipTag(state, world), null),
   };
 }
 /** @returns {Milestone|null} */

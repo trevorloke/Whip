@@ -32,7 +32,7 @@ import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
 import { validate } from './validate.js';
 import { tickContinuity, scheduleConfidence } from './continuity.js';
-import { partyOf } from './parties.js';
+import { partyOf, sitsOutside } from './parties.js';
 import { openOfficeWeek, proposeSchedule } from './office.js';
 import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
@@ -258,6 +258,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const cont = tickContinuity(state, world);
   const election = cont.election;
   for (const t of cont.news) crossings.push({ text: t });
+  // party membership (membership.js): a departure, an expulsion, a crossing are full stories in the week's papers
+  for (const a of cont.stories || []) anchors.push(a);
   // 14. ledger finalized (applyDelta wrote it as we went); a net-positive week relieves Stress (§4.4)
   const netNow = netForWeek(state, wk);
   if (!hold && netNow > 0) applyDelta(state, { path: 'stress', amount: STRESS.netPositiveRelief, reason: 'A good week', kind: 'system' });
@@ -337,6 +339,7 @@ function fixedBlockEffects(state, world) {
   const skipped = { has: (id) => !acc.has(id) };
   const pos = p.position || 'mp';
   if (pos !== 'mp' && pos !== 'senator') { /* no caucus, no House duty */ }
+  else if (sitsOutside(state)) { /* an independent, or suspended: no caucus to attend and no whip keeping the book */ }
   else if (sitting) {
     if (skipped.has('caucus')) { ctr.caucusSkipped++; applyDelta(state, { path: 'caucus', amount: CAUCUS_SKIP.caucus, reason: 'Not at national caucus', kind: 'system' }); applyDelta(state, { path: 'whip', amount: CAUCUS_SKIP.whip, reason: 'Not at national caucus', kind: 'system' }); }
     else { ctr.caucusAttended++; applyDelta(state, { path: 'whip', amount: WEEKLY.caucusWhip, reason: 'At national caucus', kind: 'hours' }); applyDelta(state, { path: 'caucus', amount: WEEKLY.caucusCaucus, reason: 'At national caucus', kind: 'hours' }); }

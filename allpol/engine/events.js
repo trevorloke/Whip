@@ -14,6 +14,7 @@ import { byReport } from './elections.js';
 import { confidenceVote } from './house.js';
 import { clamp, round, truncWords, partyTag } from './util.js';
 import { isSitting } from './time.js';
+import { partyStops } from './party.js';
 
 // ------------------------------------------------------------------------------------------------ anchors
 /** δ by anchor domain: how far the world has drifted from history on that front (§12.3). */
@@ -361,5 +362,8 @@ export function stopConditions(state, world, w = state.week + 1, lastResolve = n
   for (const be of Object.values(state.house.byElections)) if (be.status === 'vacant' && be.vacantWeek === state.week && world.ridingById[be.ridingId].region === region) reasons.push({ kind: 'byelection', ref: be.ridingId, text: `A by-election in ${world.ridingById[be.ridingId].name}` });
   if ((state.player.hours.watch || []).includes('my_riding') && (lastResolve?.riding?.big || false)) reasons.push({ kind: 'watch', text: 'Something happened in your riding.' });
   if (state.inbox.slips.some((s) => s.kind === 'opener' && s.openerKind === 'leader' && !s.answered && !s.aide?.held)) reasons.push({ kind: 'leader', text: 'The leader is calling.' });
+  // party membership: a hearing, a decision on an application, an invitation, a case or an applicant waiting on a
+  // leader are never settled in the player's absence
+  reasons.push(...partyStops(state, world, w));
   return reasons;
 }

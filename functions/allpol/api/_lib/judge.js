@@ -109,6 +109,9 @@ export function judgeInstructions(d = {}) {
       "Score message against the line of the speaker's own party (section 6.5; PC, LIB, NDP or SC in request_data.context.party); if no party is given, score message on discipline alone. Never let the party change any other score.",
   ];
   parts.push(
+    "request_data.context.role and any liveScenes line beginning 'Party membership', 'Party discipline', 'Party hearing' or 'Party application' say where the speaker stands with parties: a member, a member suspended from caucus, an independent (no party line to carry and no whip to please), or someone applying to join a party. Judge message and audience fit for the speaker as they now stand: an independent is not marked down for departing from a party line they no longer have, and a statement explaining a departure, a defence before a caucus or a letter asking to join a party is judged on whether it would persuade the people who will actually read it (constituents, former colleagues, the party being asked). A reaction may come from a former colleague or from the party left or approached, in character. Never reveal a line marked as a private plan.",
+  );
+  parts.push(
     "request_data.liveScenes, when present, lists what the speaker has just done in live scenes this turn (a question asked or answered in Question Period and how it landed, a nomination fight, a leadership race, a debate, a tour stop, a press conference or scrum). It is background only: never change a score because of it. Use it where it bears on this document: a reaction or a line of advice may point out that the document follows up, contradicts or ignores what the speaker said there, and relevance may recognise a document that picks up a thread the speaker opened in the House or on the trail. Never mention an entry marked as a private plan.",
   );
   parts.push(

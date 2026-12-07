@@ -8,6 +8,7 @@ import { composeHref } from './forum.js';
 import { openWaiting } from '../kit/waiting.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
 import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesAction } from '../kit/away.js';
+import { partyPanel } from './party.js';
 
 export function render({ args }) {
   if (S.route.name === 'intray') return intray();
@@ -305,6 +306,8 @@ function officePanels() {
     const ledger = o.lobby.ledger.map((l) => `<li><b>Week ${l.week}</b> · ${l.dir === 'out' ? 'you went to' : 'came to you:'} ${esc(l.name)}${l.role ? ` <span class="ui-dim">(${esc(l.role)})</span>` : ''} for ${esc(l.client)}: ${esc(lowerKeep(l.ask))}. <b>${esc(HOW[l.how] || l.how)}</b>${l.effects?.length ? `: ${esc(fxText(l.effects))}` : ''}${l.note ? `; ${esc(l.note)}` : ''}${l.progress != null && l.dir === 'out' ? ` <span class="ui-dim">(file at ${l.progress} of 3)</span>` : ''}</li>`).join('');
     out.push(`<section class="ui-panel"><h2>${art.icon('handshake', { size: 20 })} ${o.lobby.book ? 'People who want something from you' : o.position === 'media' ? 'Lobbyists with something to show you' : 'Lobbyists'}</h2>${open || '<p class="ui-empty">Nobody at the door this week.</p>'}${ledger ? `<h3>Influence ledger</h3><p class="ui-help">Every dealing, who asked whom for what, and what it moved.</p><ul class="ui-ledger-told">${ledger}</ul>` : ''}</section>`);
   }
+  // your standing with parties (member, suspended, independent), and the way to the Party page
+  { const pp = partyPanel(); if (pp) out.push(pp); }
   if (o.quests.length || o.questOffers.length || o.questsDone.length) out.push(`<section class="ui-panel"><h2>${art.icon('star', { size: 20 })} Side quests and promises</h2>${o.quests.map((q) => `<div class="ui-req"><b>${esc(q.title)}</b>${q.commitment ? ' <span class="ui-chip">a promise</span>' : ''} <span class="ui-dim">due week ${q.due}</span><p>${esc(q.text)}</p><ul>${q.steps.map((s) => `<li>${s.done >= s.times ? '✓' : '○'} ${esc(s.label || ACTIVITIES[s.activity]?.label || s.activity.replace(/_/g, ' '))}: ${s.done}/${s.times}</li>`).join('')}</ul></div>`).join('')}${o.questOffers.map((q) => `<div class="ui-req"><b>${esc(q.title)}</b> <span class="ui-dim">${q.weeks} weeks</span><p>${esc(q.text)}</p><button type="button" class="ui-btn ui-btn--small" data-action="quest" data-id="${esc(q.id)}">Take it on</button></div>`).join('')}${o.questsDone.length ? `<p class="ui-dim">${o.questsDone.map((q) => `${esc(q.title)}: ${q.status === 'done' ? 'delivered' : 'fell through'}`).join('; ')}</p>` : ''}</section>`);
   return out.join('');
 }

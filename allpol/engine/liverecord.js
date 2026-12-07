@@ -13,7 +13,7 @@
 import { truncWords } from './util.js';
 
 const CAP = 80;
-export const LIVE_LABEL = { qp: 'Question Period', race: 'leadership race', campaign: 'campaign trail', nomination: 'nomination', press: 'press', seat: 'by-election' };
+export const LIVE_LABEL = { qp: 'Question Period', race: 'leadership race', campaign: 'campaign trail', nomination: 'nomination', press: 'press', seat: 'by-election', party: 'party membership' };
 
 /** Record what the player just did in a live scene. */
 export function logLive(state, entry) {

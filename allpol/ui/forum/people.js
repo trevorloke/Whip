@@ -26,10 +26,13 @@ export function signature(w) {
     else {
       if (pm) lines.push('Prime Minister of Canada'); else if (leads) lines.push(`Leader of the ${partyLong(p.party)} Party`);
       if (pos === 'mp') lines.push(`Member of Parliament for ${where || 'the riding'} (${String(p.electedOn || '1979').slice(0, 4)}–present)`);
-      else if (pos === 'candidate') lines.push(where ? `${partyLong(p.party)} candidate for ${where}` : `Seeking a ${partyLong(p.party)} nomination`);
-      else lines.push(({ senator: 'Senator', staffer: 'Party strategist', organiser: 'Party organiser', mla: `Member of the provincial legislature${r?.prov ? `, ${PROV[r.prov] || r.prov}` : ''}`, mayor: `Mayor${r ? ` of ${String(r.name).split('—')[0]}` : ''}`, lobbyist: 'Government relations consultant, Ottawa', union: 'Labour leader', business: 'Business leader' })[pos] || 'In public life');
-      if (pos === 'mp' || pos === 'senator') lines.push(`${partyLong(p.party)} caucus${pm || leads ? '' : s.government?.party === p.party ? (pos === 'mp' ? ' · government backbench' : ' · government side') : ''}`);
-      else if (!['lobbyist', 'union', 'business'].includes(pos)) lines.push(`${partyLong(p.party)} Party of Canada`);
+      else if (pos === 'candidate') lines.push(where ? `${partyLong(p.party)} candidate for ${where}` : p.party === 'OTH' ? 'Independent candidate, riding to be chosen' : `Seeking a ${partyLong(p.party)} nomination`);
+      else lines.push(({ senator: 'Senator', staffer: p.party === 'OTH' ? 'Political consultant' : 'Party strategist', organiser: p.party === 'OTH' ? 'Independent organiser' : 'Party organiser', mla: `Member of the provincial legislature${r?.prov ? `, ${PROV[r.prov] || r.prov}` : ''}`, mayor: `Mayor${r ? ` of ${String(r.name).split('—')[0]}` : ''}`, lobbyist: 'Government relations consultant, Ottawa', union: 'Labour leader', business: 'Business leader' })[pos] || 'In public life');
+      const ms = s.membership?.status || (p.party === 'OTH' ? 'independent' : 'member');
+      if (ms === 'independent') lines.push(pos === 'mp' || pos === 'senator' ? 'Sits as an independent' : p.footing || 'Of no party');
+      else if (ms === 'suspended') lines.push(`${partyLong(s.membership.home)} member · suspended from caucus`);
+      else if (pos === 'mp' || pos === 'senator') lines.push(`${partyLong(p.party)} caucus${pm || leads ? '' : s.government?.party === p.party ? (pos === 'mp' ? ' · government backbench' : ' · government side') : ''}`);
+      else if (!['lobbyist', 'union', 'business'].includes(pos) && ms === 'member') lines.push(`${partyLong(p.party)} Party of Canada`);
     }
     const was = (p.background || []).map((b) => BG[b] || String(b).replace(/_/g, ' ')).filter(Boolean);
     if (was.length) lines.push(`Formerly ${was.join(', ')}${p.hometown ? `, ${p.hometown}` : ''}`);

@@ -7,6 +7,7 @@ import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord } from '../bridge.
 import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
 import { makeRooms, standing } from './rooms.js';
+import { makeCorner, suspendedNotice } from './corner.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -49,7 +50,11 @@ export function roleFlags(s = st()) {
   const gov = p.party === (s.government?.party || 'PC');
   const mp = pos === 'mp';
   const cabinet = (mp || pos === 'senator') && (s.government?.pm === p.id || (p.posts || []).some((x) => /minister|cabinet/i.test(x.post || '')) || !!p.minister);
-  return { mp, gov, cabinet, partyMember: pos !== 'media', caucus: mp || pos === 'senator', pmo: gov && (cabinet || pos === 'staffer'), media: pos === 'media', govParty: s.government?.party || 'PC' };
+  // party membership (owner, 7 Dec): an independent has no party rooms and sees the independents' corner instead; a
+  // member suspended from caucus still sees the party's rooms, locked, with the way back on the door
+  const ms = pos === 'media' ? 'none' : s.membership?.status || (p.party === 'OTH' ? 'independent' : 'member');
+  const independent = ms === 'independent', suspended = ms === 'suspended';
+  return { mp, gov, cabinet, partyMember: pos !== 'media' && !independent, caucus: (mp || pos === 'senator') && !independent, pmo: gov && (cabinet || pos === 'staffer'), media: pos === 'media', govParty: s.government?.party || 'PC', independent, suspended, outside: independent || suspended, cardParty: suspended ? s.membership?.home || p.party : p.party };
 }
 const weeksBack = (n, from = st().week) => Array.from({ length: n }, (_, i) => from - i).filter((x) => x >= 1);
 const sittingWeeks = (n) => { const w = W(); return weeksBack(30).filter((x) => isSitting(w, x)).slice(0, n); };
@@ -89,6 +94,7 @@ const NOT_MP = 'Only Members of Parliament speak and vote in the House. You can 
 // The standing rooms (bills, committees, the Senate, the party rooms, the ministries, by-elections, the lobbies, the
 // world desk, PMO, cabinet, the department) are written from the game as it stands: rooms.js.
 const R = makeRooms({ P, weeksBack, sittingWeeks, regionalName });
+const CORNER = makeCorner({ P });
 
 // ------------------------------------------------------------------------------------------------ the boards
 // lock(c) → null | reason; kinds(c) → composer kinds for new threads and replies; threads(c) → ThreadDef[]
@@ -117,6 +123,10 @@ const CATS = [
     { id: 'pmo', name: "The Prime Minister's Office", icon: 'key', priv: true, show: (c) => c.pmo, desc: 'The Langevin Block. Staff and ministers.', kinds: () => ['post'], threads: R.pmoThreads },
     { id: 'hq', name: 'Party headquarters', icon: 'dollar', desc: 'Fundraising, membership, policy resolutions and the next convention.', kinds: () => ['post'], threads: R.hqThreads },
     { id: 'party_forum', name: 'Party forum (grassroots)', icon: 'speech', desc: 'Members across the country: resolutions, complaints, leadership chatter.', kinds: () => ['post'], threads: R.partyForumThreads },
+  ] },
+  { id: 'independents', title: 'No party', desc: 'For members and others who sit outside every party.', show: (c) => c.outside, boards: [
+    { id: 'corner', name: "The independents' corner", icon: 'people', desc: 'The far end of the opposition benches: who sits there, the votes that are your own, and the ways forward.', kinds: () => ['post'], threads: CORNER.threads },
+    { id: 'membership', name: 'Your standing with the parties', icon: 'handshake', priv: true, desc: 'Where you stand, the way back, and applying to a party.', href: '#party', kinds: () => [], threads: () => [] },
   ] },
   { id: 'government', title: 'Government', desc: 'The ministry. Departmental announcements are public; cabinet and the departments are for ministers.', boards: [
     { id: 'cabinet', name: 'Cabinet room', icon: 'lock', priv: true, show: (c) => c.cabinet, desc: 'Cabinet and its committees (the inner cabinet first).', kinds: () => ['post'], threads: R.cabinetThreads },
@@ -159,7 +169,7 @@ const CATS = [
 ];
 const HIDDEN = 'This room is not open to you in your present position.';
 // a board hidden from the player's position is locked (never readable), and left off the index
-export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
+export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : c.id === 'party' && x.suspended ? suspendedNotice() : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
 export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : BOARDS[id]?.name || id);
 function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'No riding chosen yet'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
@@ -196,7 +206,7 @@ export function findThread(id) {
   for (const b of Object.keys(BOARDS)) { const t = threadsOf(b).find((x) => x.id === id); if (t) return t; }
   return null;
 }
-const THREAD_PREFIX = { qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', pmo: 'pmo', cab: 'cabinet', dept: 'department', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees' };
+const THREAD_PREFIX = { ind: 'corner', qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', pmo: 'pmo', cab: 'cabinet', dept: 'department', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees' };
 function resolvePost(x) {
   const author = x.authorWho || (x.author ? who(x.author) : null);
   return { ...x, author, at: x.at || at(x.week || st().week, x.day ?? 2, x.time || null) };
@@ -228,7 +238,7 @@ export function subforumsOf(id, c = ctx()) {
 export function indexView() {
   const c = ctx();
   return CATS.filter((cat) => !cat.show || cat.show(c)).map((cat) => ({
-    id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.p.party)}` : cat.title, desc: cat.id === 'party' ? `Private to the ${ptagLong(c.p.party)} caucus and party.` : cat.desc,
+    id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.cardParty)}${c.suspended ? ' (you are suspended from caucus)' : ''}` : cat.title, desc: cat.id === 'party' ? (c.suspended ? `You are outside the ${ptagLong(c.cardParty)} caucus rooms until the whip lifts your suspension. The way back is on each door.` : `Private to the ${ptagLong(c.cardParty)} caucus and party.`) : cat.desc,
     boards: cat.boards.filter((b) => BOARDS[b.id].show(c) && !(PARENT[b.id] && BOARDS[PARENT[b.id]].show(c))).map((b) => {
       const x = boardSummary(b.id, c);
       const sub = subforumsOf(b.id, c);
@@ -413,6 +423,7 @@ function so43Threads(c) {
 function divisionThreads(c) {
   const out = [];
   for (const v of c.s.house.pendingVotes || []) {
+    if (c.outside) { out.push({ id: `vote-${v.id}`, title: `To be put: ${v.motion}`, starter: CLERK(), week: v.week, sticky: true, tags: ['Division', ...(v.confidence ? ['Breaking'] : [])], vote: v, posts: [P('post', CLERK(), v.week, 1, '10:00', `${v.confidence ? 'A matter of confidence. ' : ''}No whip instructs a member who sits with no party: this vote is your own. ${v.playerVote ? `You have told the Table: ${v.playerVote.toUpperCase()}.` : 'A member who rises for neither side is recorded as abstaining.'}`)] }); continue; }
     out.push({ id: `vote-${v.id}`, title: `To be put: ${v.motion}`, starter: who(myWhip(c)), week: v.week, sticky: true, tags: [v.confidence ? 'Whip notice' : 'Division', ...(v.confidence ? ['Breaking'] : [])], vote: v, posts: [
       P('whip', myWhip(c), v.week, 1, '10:00', `${v.confidence ? 'A confidence vote. ' : ''}The line is ${(c.gov ? String(v.line || 'yea') : String(v.line || 'yea') === 'yea' ? 'nay' : 'yea').toUpperCase()}. ${v.confidence ? 'All members in the House. No pairs.' : 'Members are expected in their places.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' }),
       ...(v.playerVote ? [P('system', null, v.week, 2, '11:00', `You have told the whip: ${v.playerVote.toUpperCase()}.`)] : []),

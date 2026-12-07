@@ -51,6 +51,12 @@ export function projectRiding(state, world, ridingId, swing, { noise = true, rng
       pts[r.personalVote.party] = (pts[r.personalVote.party] || 0) - r.personalVote.pts; // the personal vote leaves with the member
     }
   }
+  // the player standing as an independent (membership.js): a personal vote, most of it taken from the party left behind
+  const iv = state?.membership?.indepVote;
+  if (iv && iv.ridingId === ridingId && state.player?.party === 'OTH') {
+    pts.OTH = (pts.OTH || 0) + iv.pts;
+    if (iv.from && s[iv.from] != null) pts[iv.from] = (pts[iv.from] || 0) - Math.min(iv.pts * iv.take, (s[iv.from] || 0) * 100 * 0.7);
+  }
   for (const [k, v] of Object.entries(pts)) s[k] = (s[k] || 0) + v / 100;
   if (noise && rng) for (const k of Object.keys(s)) if (s[k] > 0.005) s[k] += rng.normal(0, SEAT_MODEL.noiseSd) / 100;
   for (const k of Object.keys(s)) s[k] = Math.max(0, s[k]);

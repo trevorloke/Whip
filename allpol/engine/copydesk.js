@@ -10,6 +10,8 @@ import { whoOf } from './who.js';
 import { isSitting } from './time.js';
 import { round, cap1, truncWords, words, partyTag, seatsWord } from './util.js';
 import { liveRecord } from './liverecord.js';
+import { partyHints, partyAdvice } from './party.js';
+import { sitsOutside } from './parties.js';
 
 // ------------------------------------------------------------------------------------------------ small helpers
 const hash = (...parts) => { let h = 2166136261; for (const c of parts.join('|')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -101,7 +103,7 @@ export function situation(state, world) {
   // what the player did in the turn's live scenes, in public (liverecord.js): Question Period, races, the trail, scrums
   let liveRec = [];
   try { liveRec = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what); } catch { liveRec = []; }
-  const weight = (e) => (e.quote ? 3 : 0) + (e.won != null ? 2 : 0) + (e.kind === 'qp' && /^(asked|answered|directed|set)/.test(e.what) ? 2 : 0) + (/^(won|lost|fought|spoke)/.test(e.what) ? 3 : 0) + (/^(watched|sat|thumped)/.test(e.what) ? -3 : 0) + (e.week === wk ? 1 : 0);
+  const weight = (e) => (e.quote ? 3 : 0) + (e.won != null ? 2 : 0) + (e.kind === 'qp' && /^(asked|answered|directed|set)/.test(e.what) ? 2 : 0) + (/^(won|lost|fought|spoke)/.test(e.what) ? 3 : 0) + (/^(watched|sat|thumped)/.test(e.what) ? -3 : 0) + (e.week === wk ? 1 : 0) + (e.kind === 'party' ? 5 : 0);
   const live = liveRec.slice().sort((a, b) => weight(b) - weight(a)).slice(0, 4);
   return { live, wk, date: state.date, ids, seats, total, majority, gov, opp, minority: seats[gov] < majority, short: Math.max(0, majority - (seats[gov] || 0)), pm: nm(state, world, state.government?.pm) || leader(gov), leader, poll, prevPoll, econ, divisions, races, decided, reports, campaign, byCalled, docs, sitting: isSitting(world, wk), sittingNext: isSitting(world, wk + 1) };
 }
@@ -549,7 +551,7 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   const rot = (arr, n, salt) => { const out = []; for (let i = 0; i < arr.length && out.length < n; i++) { const x = arr[(hash(salt, S.wk) + i * 7) % arr.length]; if (!out.includes(x)) out.push(x); } return out; };
   const topics = [];
   for (const d of S.docs.slice(0, 2)) topics.push({ topic: d.title || `${p.name}'s ${String(d.kind).replace(/_/g, ' ')}`, reply_to: truncWords(first(String(d.text).replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')), 28), docId: d.id });
-  for (const e of (S.live || []).slice(0, 1)) topics.push({ topic: truncWords(`${p.name} ${{ qp: 'in Question Period', race: 'and the leadership race', campaign: 'on the campaign trail', nomination: 'and the nomination', press: 'and the press', seat: 'and the by-election' }[e.kind] || 'this week'}`, 12), reply_to: e.quote ? truncWords(e.quote, 28) : null, live: { what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind } });
+  for (const e of (S.live || []).slice(0, 1)) topics.push({ topic: truncWords(`${p.name} ${{ qp: 'in Question Period', race: 'and the leadership race', campaign: 'on the campaign trail', nomination: 'and the nomination', press: 'and the press', seat: 'and the by-election', party: 'and the party' }[e.kind] || 'this week'}`, 12), reply_to: e.quote ? truncWords(e.quote, 28) : null, live: { what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind } });
   for (const r of S.reports.slice(0, 1)) topics.push({ topic: r.kind === 'by' ? `the ${r.name} by-election` : 'the election result' });
   for (const r of [...S.decided, ...S.races].slice(0, 1)) topics.push({ topic: `the ${r.name} leadership`, raceId: r.id });
   if (S.campaign) topics.push({ topic: 'the campaign' });
@@ -633,12 +635,13 @@ export function adviceHints(state, world, { S = situation(state, world) } = {}) 
   const worst = S.docs.filter((d) => landed(d) === 'bad')[0];
   if (best && landed(best) === 'good') out.push(`did well: ${String(best.kind).replace(/_/g, ' ')} "${truncWords(best.title || first(best.text), 10)}"`);
   if (worst) out.push(`misfired: ${String(worst.kind).replace(/_/g, ' ')}; weakest point: ${truncWords(worst.result?.weakest || 'see the judgement', 18)}`);
+  try { out.push(...partyHints(state, world)); } catch { /* no party record */ }
   for (const e of (S.live || []).slice(0, 2)) out.push(truncWords(`live scene (${e.won === true ? 'it worked' : e.won === false ? 'it did not come off' : 'no clear result'}): ${e.what}`, 30));
   if (!S.docs.length && !(S.live || []).length) out.push('wrote nothing public this turn');
   else if (!S.docs.length) out.push('wrote nothing this turn (but was seen in live scenes)');
   if ((m.stress || 0) >= 65) out.push('stress is high: needs rest or a lighter week');
   if (pos === 'mp' && (m.local || 0) < 40) out.push('the riding feels neglected');
-  if (['mp', 'senator'].includes(pos) && (m.whip || 0) < 25) out.push('the whip barely knows the player; attendance and small favours would fix it');
+  if (['mp', 'senator'].includes(pos) && (m.whip || 0) < 25 && !sitsOutside(state)) out.push('the whip barely knows the player; attendance and small favours would fix it');
   if ((m.press || 0) < 25 && pos !== 'media') out.push('almost no press profile yet');
   if (S.races.some((r) => r.party === p.party) && !S.races.find((r) => r.party === p.party)?.endorsed && !S.races.find((r) => r.party === p.party)?.cands.some((c) => c.player)) out.push('own party leadership race is open and the player has neither endorsed nor entered');
   if (S.campaign) out.push(`general election in ${S.campaign.weeksLeft ?? '?'} weeks`);
@@ -664,7 +667,9 @@ export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
   if (worst) { const wp = worst.result?.weakest; cost.push(`The ${String(worst.kind).replace(/_/g, ' ')} cost you${wp ? `: ${lower1(first(wp))}` : '.'} Fix that one thing before you write the next.`); next.push(`Rewrite the opening of your next ${String(worst.kind).replace(/_/g, ' ')} so the news is in the first sentence, with one figure and ${pos === 'media' ? 'one named source' : p.ridingDeferred ? 'one named person' : 'one local name'}.`); }
   if ((m.stress || 0) >= 65) { cost.push(['mp', 'senator'].includes(pos) ? 'You are running hot, and tired people write badly and answer the whip worse.' : 'You are running hot, and tired people write badly and decide worse.'); next.push('Leave a block of hours empty next turn. Rest is not idleness; it is what keeps the good weeks coming.'); }
   if (pos === 'mp' && (m.local || 0) < 40) { cost.push('The riding has started to wonder where you are.'); next.push('Clear the constituency requests on your desk and hold one public event at home; then send the weekly a release with a local name in the first line.'); }
-  if (['mp', 'senator'].includes(pos) && (m.whip || 0) < 25) next.push('Accept the next House duty the whip offers and tell the deputy whip in advance how you will vote. Whips reward the members who never surprise them.');
+  // the player's standing with parties: a hearing, a warning, a suspension, an application, an invitation
+  try { const pa = partyAdvice(state, world); if (pa.cost) cost.unshift(pa.cost); next.unshift(...pa.next); } catch { /* no party record */ }
+  if (['mp', 'senator'].includes(pos) && (m.whip || 0) < 25 && !sitsOutside(state)) next.push('Accept the next House duty the whip offers and tell the deputy whip in advance how you will vote. Whips reward the members who never surprise them.');
   if ((m.press || 0) < 25 && pos !== 'media') next.push(`Give a Gallery reporter something usable: a short release on ${S.docs[0]?.brief?.issue && issueOf(world, S.docs[0].brief.issue) ? issuePhrase(world, S.docs[0].brief.issue) : 'the story the papers are already running'}, with a quotable sentence under twenty words.`);
   const myRace = S.races.find((r) => r.party === p.party);
   if (myRace && !myRace.endorsed && !myRace.cands.some((c) => c.player)) next.push(`Your party is choosing a leader. ${myRace.cands[0].name} leads at about ${myRace.cands[0].share} per cent. Endorse while an endorsement is still worth something, or say publicly what you would need to hear first.`);
@@ -679,7 +684,7 @@ export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
 /** Whether the desk speaks this turn: when something pressing happened, otherwise every third turn. */
 export function adviceDue(state, world, { S = situation(state, world) } = {}) {
   const last = Object.entries(state.wraps || {}).filter(([, w]) => w?.advice).map(([k]) => +k).sort((a, b) => b - a)[0] || 0;
-  const pressing = S.docs.some((d) => landed(d) !== 'mid') || (state.player.meters?.stress || 0) >= 70 || S.reports.length > 0 || S.decided.length > 0 || (S.races.length > 0 && S.wk - last >= 3);
+  const pressing = (S.live || []).some((e) => e.kind === 'party' && e.week === S.wk) || S.docs.some((d) => landed(d) !== 'mid') || (state.player.meters?.stress || 0) >= 70 || S.reports.length > 0 || S.decided.length > 0 || (S.races.length > 0 && S.wk - last >= 3);
   return S.wk <= 2 || (pressing && S.wk - last >= 2) || S.wk - last >= 5;
 }
 

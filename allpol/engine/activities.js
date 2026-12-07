@@ -7,6 +7,7 @@ import { rngFor } from './rng.js';
 import { isSitting } from './time.js';
 import { clamp, round } from './util.js';
 import { campaignPush } from './elections.js';
+import { sitsOutside } from './parties.js';
 
 export { ACTIVITIES, PRESETS };
 
@@ -53,11 +54,14 @@ export function fixedBlocks(state, world) {
   // owner feedback 7 Dec: only an MP has House duty; caucus is for MPs and Senators; the rest get no invitations
   const pos = state.player.position || 'mp';
   if (pos !== 'mp' && pos !== 'senator') return [];
+  // an independent, or a member suspended from caucus, is invited to no caucus: only the House itself asks for them
+  const outside = sitsOutside(state);
+  if (outside && !sitting) return [];
   if (sitting) {
     const out = [
-      { id: 'caucus', label: FIXED_SITTING.caucus.label, hours: FIXED_SITTING.caucus.hours, skippable: true },
-      { id: 'regional_caucus', label: FIXED_SITTING.regional_caucus.label, hours: FIXED_SITTING.regional_caucus.hours, skippable: true },
-      ...(pos === 'mp' ? [{ id: 'house_duty', label: FIXED_SITTING.house_duty.label, hours: houseDutyHours(state), skippable: true }] : []),
+      ...(outside ? [] : [{ id: 'caucus', label: FIXED_SITTING.caucus.label, hours: FIXED_SITTING.caucus.hours, skippable: true },
+        { id: 'regional_caucus', label: FIXED_SITTING.regional_caucus.label, hours: FIXED_SITTING.regional_caucus.hours, skippable: true }]),
+      ...(pos === 'mp' ? [{ id: 'house_duty', label: outside ? 'House duty (your own choice: no whip keeps the roster)' : FIXED_SITTING.house_duty.label, hours: houseDutyHours(state), skippable: true }] : []),
     ];
     if (pos === 'mp' && r?.travelBand) out.push({ id: 'travel', label: `Travel home (${r.travelBand} h)`, hours: r.travelBand, skippable: true });
     return out.map(mark);
@@ -70,6 +74,8 @@ export const invitationIds = (state, world) => fixedBlocks(state, world).filter(
 // Work that happens in a riding: closed to a player who has not chosen one (nothing local accrues without a riding).
 const RIDING_BOUND = new Set(['local_ads', 'all_candidates_debate', 'canvass', 'endorsements', 'gotv', 'leader_tour_stop', 'nomination_work']);
 const NEEDS_RIDING = (id, a) => RIDING_BOUND.has(id) || (a.group === 'riding' && id !== 'fundraising_calls');
+// Work a party gives its own: closed to an independent and to a member suspended from caucus.
+const PARTY_WORK = new Set(['caucus_speech', 'caucus_committee', 'platform_plank', 'regional_tour', 'committee_work']);
 /** Activities the player may plan this week (hidden ones excluded unless opened by House business). */
 export function availableActivities(state, world) {
   const sitting = isSitting(world, state.week);
@@ -98,6 +104,7 @@ export function availableActivities(state, world) {
     if (a.needsArc && !Object.values(state.arcs).some((x) => x.status === 'open')) { ok = false; why = 'no open arc'; }
     if (a.needsByelection && !Object.values(state.house?.byElections || {}).some((b) => b.status === 'called')) { ok = false; why = 'no by-election called'; }
     if (a.needsProject && !(p.projectsWon || []).length) { ok = false; why = 'no federal project to announce'; }
+    if (ok && PARTY_WORK.has(id) && sitsOutside(state)) { ok = false; why = 'you sit outside every caucus'; }
     if (p.house?.suspendedWeek === state.week && a.group === 'ottawa') { ok = false; why = 'named and suspended this week'; }
     out.push({ id, label: a.label, group: a.group, hours: a.hours, step: a.step, writes: a.writes || null, available: ok, why, exempt: !!a.exempt });
   }

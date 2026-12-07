@@ -15,6 +15,7 @@ import { POSITIONS } from './creation.js';
 import { liveLines } from './live.js';
 import { liveRecord } from './liverecord.js';
 import { situation, adviceHints, landed } from './copydesk.js';
+import { statusOf, mem, formerParty, partyAdj } from './membership.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -49,12 +50,23 @@ export function record(state, world) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   return {
-    player: { id: p.id, name: p.name, party: p.party, riding: p.ridingDeferred ? null : { id: r.id, name: r.name, province: r.prov, language: r.language, setting: r.setting }, ...(p.ridingDeferred ? { noRiding: 'has not chosen a riding: based in Ottawa, with no constituency, no association and no local standing' } : {}), age: p.age, gender: p.gender, languages: p.lang, background: p.background, traits: p.traits, posts: p.posts.map((x) => POSTS[x.post]?.label || x.post), ambitions: p.ambitions, gmNote: truncWords(stripTags(p.gmNote), 60) },
+    player: { id: p.id, name: p.name, party: p.party, riding: p.ridingDeferred ? null : { id: r.id, name: r.name, province: r.prov, language: r.language, setting: r.setting }, ...(p.ridingDeferred ? { noRiding: 'has not chosen a riding: based in Ottawa, with no constituency, no association and no local standing' } : {}), age: p.age, gender: p.gender, languages: p.lang, background: p.background, traits: p.traits, posts: p.posts.map((x) => POSTS[x.post]?.label || x.post), ambitions: p.ambitions, gmNote: truncWords(stripTags(p.gmNote), 60), membership: membershipWord(state) },
     divergence: Object.fromEntries(Object.entries(state.divergence).filter(([, v]) => v)),
     canon: state.canon.slice(-20),
     chronicle: truncWords(state.chronicles.slice(-1)[0]?.text || '', 400),
     fictionalNpcs: Object.values(state.generated).filter((g) => state.npcs[g.id]?.tier === 'S' || state.npcs[g.id]?.tier === 'A').slice(0, 20).map((g) => ({ id: g.id, name: g.name, role: roleOf(state, world, g.id) })),
   };
+}
+/** The player's standing with parties in a few words (member, suspended, independent, applicant). */
+export function membershipWord(state) {
+  const st = statusOf(state);
+  if (st === 'none') return 'no party (Press Gallery)';
+  const m = mem(state), p = state.player;
+  const app = m.application && ['pending', 'deferred', 'accepted', 'conditional'].includes(m.application.status) ? `; applicant to the ${partyAdj(state, m.application.party)} party (${m.application.status}${m.application.approach !== 'public' && !m.application.leaked ? ', not public' : ''})` : '';
+  if (st === 'member') return `member of the ${partyAdj(state, p.party)} party${m.stage >= 2 ? ' (formally warned by the whip)' : ''}${app}`;
+  if (st === 'suspended') return `suspended from the ${partyAdj(state, m.home)} caucus; sits apart as an independent until readmitted${app}`;
+  const f = formerParty(state);
+  return `independent${f ? ` (formerly ${partyAdj(state, f)}; ${m.left?.how === 'expelled' ? 'expelled' : 'left'} in week ${m.left?.week ?? m.since})` : ''}: no caucus, no whip, free votes${app}`;
 }
 /** L2: recent state. */
 export function recent(state, world) {
@@ -72,7 +84,9 @@ export function speakerContext(state, world) {
   const r = world.ridingById[p.ridingId];
   const party = ['PC', 'LIB', 'NDP', 'SC'].includes(p.party) ? p.party : undefined;
   const post = p.posts?.slice(-1)[0];
-  const role = post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
+  const st = statusOf(state);
+  const role0 = post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
+  const role = st === 'independent' ? (!p.position || p.position === 'mp' ? 'independent member' : `independent; ${p.footing || role0}`) : st === 'suspended' ? `${role0}; suspended from caucus` : role0;
   const noHome = p.ridingDeferred || p.position === 'media';
   const ctx = { speaker: p.name, party: p.position === 'media' ? undefined : party, riding: noHome ? undefined : r?.name, province: noHome ? undefined : r?.prov, date: state.date, role: p.position === 'media' ? `Press Gallery reporter, ${world.outletById?.[p.outlet]?.name || 'the Gallery'}` : role };
   return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));

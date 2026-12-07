@@ -1,6 +1,7 @@
 // Succession (owner feedback 7 Dec): retire or kill off the character and continue the same world with a new one.
 // The world (Parliament, parties, people, papers, polls, the record) carries on; only the player changes.
 import { finalize, isMP } from './creation.js';
+import { resetMembership } from './membership.js';
 import { generatedId, playerId } from './ids.js';
 import { recountSeats, partyOf } from './parties.js';
 import { dyn } from './npc.js';
@@ -57,6 +58,7 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
   p.sinceWeek = state.week + 1;
   p.statsBase = { casesCleared: state.stats.casesCleared || 0, promisesKept: state.stats.promisesKept || 0, deals: state.stats.deals || 0, pickups: state.stats.pickups || 0, frontPages: state.stats.frontPages || 0 };
   state.player = p;
+  resetMembership(state);
   state.circle.active = newId;
   state.circle.members.push(newId);
   // 4. the in-tray, the hand and open conversations belonged to the old character

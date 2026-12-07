@@ -13,6 +13,9 @@ import { isSitting, quarterOf } from './time.js';
 import { clamp, round } from './util.js';
 import { raceWeek, conventionSpeech, tickNomination } from './live.js';
 import { logLive } from './liverecord.js';
+import { tickParty } from './party.js';
+import { leaveParty } from './membership.js';
+import { npcMoves } from './defection.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -284,59 +287,28 @@ export function racesView(state, world) {
 }
 
 // ------------------------------------------------------------------------------------------------ crossing the floor
-/** The player crosses the floor (or sits as an independent: 'OTH'). Old friends remember; the new caucus is wary. */
+/**
+ * Owner, 7 Dec (party membership): nobody walks into another caucus any more. Sitting as an independent ('OTH') is
+ * still immediate (membership.leaveParty); joining a party is an application that party decides (defection.js).
+ */
 export function crossFloor(state, world, to) {
-  const p = state.player;
+  if (to === 'OTH') return leaveParty(state, world, { reason: 'quiet' });
   if (!state.parties[to] || ['defunct', 'merged'].includes(state.parties[to].status)) return { ok: false, error: 'No such party.' };
-  if (to === p.party) return { ok: false, error: 'You are already there.' };
-  if (state.flags.campaign) return { ok: false, error: 'Not during a campaign: wait for the new Parliament.' };
-  const from = p.party;
-  p.party = to;
-  p.crossedFloor = [...(p.crossedFloor || []), { week: state.week, from, to }];
-  p.meters.whip = to === 'OTH' ? 0 : 10;
-  p.meters.caucus = clamp((p.meters.caucus || 40) * 0.5, 0, 100);
-  if (p.meters.leader) p.meters.leader.loyalty = 45;
-  applyDelta(state, { path: 'local', amount: -10, reason: 'Crossed the floor: some who voted for you feel betrayed', kind: 'event', noCurve: true });
-  applyDelta(state, { path: 'profile', amount: 12, reason: 'Crossed the floor', kind: 'event', noCurve: true });
-  applyDelta(state, { path: 'stress', amount: 10, reason: 'Crossed the floor', kind: 'event' });
-  p.posts = (p.posts || []).filter((x) => x.party && x.party === to);
-  const dw = Object.values(world.npcs || {}).find((n) => n.kind === 'deputy_whip' && n.party === to && (n.region === world.ridingById[p.ridingId]?.region));
-  p.people.deputy_whip = dw?.id || null;
-  recountSeats(state, world);
-  state.log.push({ week: state.week, type: 'crossed_floor', from, to });
-  wire(state, `${p.name} crosses the floor from the ${pname(state, from)}s to ${to === 'OTH' ? 'sit as an independent' : `the ${pname(state, to)}s`}.`);
-  return { ok: true, from, to, seats: Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats])) };
+  if (to === state.player.party) return { ok: false, error: 'You are already there.' };
+  return { ok: false, error: `A party chooses its own members. Apply to the ${pname(state, to)} party from your Party page; its leader, its caucus and the riding association decide.`, apply: true };
 }
 
-/** NPC defections, checked each quarter: a restless member far from the party line may go. */
-export function npcDefections(state, world) {
-  if (quarterOf(state.week) === quarterOf(state.week - 1) || state.flags.campaign) return [];
-  const rng = rngFor(state, 'defections', state.week);
-  const out = [];
-  for (const k of partyIds(state, { includeOther: false })) {
-    const party = state.parties[k];
-    const chance = 0.04 + Math.max(0, (party.discontent || 0) - 40) / 200 + Math.max(0, 60 - (party.cohesion ?? 70)) / 200;
-    if (!rng.chance(chance)) continue;
-    const mps = Object.entries(state.ridings).filter(([, r]) => r.mp && r.mp !== state.player.id && partyOf(state, world, r.mp) === k && r.mp !== party.leaderId && isActive(state, world, r.mp));
-    if (!mps.length) continue;
-    const [, r] = rng.pick(mps);
-    const targets = partyIds(state, { includeOther: false }).filter((x) => x !== k && state.parties[x].status === 'active');
-    const to = targets.length && rng.chance(0.75) ? rng.pick(targets) : 'OTH';
-    if (state.generated?.[r.mp]) state.generated[r.mp].party = to; else dyn(state, r.mp).party = to;
-    recountSeats(state, world);
-    const text = `${nameOf(state, world, r.mp)} leaves the ${pname(state, k)} caucus ${to === 'OTH' ? 'to sit as an independent' : `for the ${pname(state, to)}s`}.`;
-    state.log.push({ week: state.week, type: 'npc_crossed', id: r.mp, from: k, to });
-    wire(state, text);
-    out.push({ text, id: r.mp, from: k, to });
-  }
-  return out;
-}
+/** NPC moves between parties, checked each quarter: now a process (applied, welcomed, refused), see defection.npcMoves. */
+export function npcDefections(state, world) { return npcMoves(state, world); }
 
 // ------------------------------------------------------------------------------------------------ the weekly hook
 /** Everything continuity does in a week (Resolve, after the House). Returns {election, news}. */
 export function tickContinuity(state, world) {
   const races = tickRaces(state, world);
-  const defections = npcDefections(state, world);
+  // party membership (owner, 7 Dec): discipline, applications and invitations for the player, and the same process for NPCs
+  const party = tickParty(state, world);
+  const defections = party.moves;
+  for (const t of party.news) wire(state, t);
   const campaign = tickCampaign(state, world);
   const nomination = tickNomination(state, world);
   const election = tickElections(state, world);
@@ -353,5 +325,5 @@ export function tickContinuity(state, world) {
   }
   const news = (state.continuityWire || []).filter((x) => x.week === state.week).map((x) => x.text);
   if (state.continuityWire?.length > 60) state.continuityWire.splice(0, state.continuityWire.length - 60);
-  return { election, races, defections, news, byElections: byes.filter((x) => x.report).map((x) => x.report) };
+  return { election, races, defections, news, stories: party.stories, byElections: byes.filter((x) => x.report).map((x) => x.report) };
 }

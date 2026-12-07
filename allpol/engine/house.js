@@ -13,6 +13,8 @@ import { isActive, addMemory } from './npc.js';
 import { objCounters, houseDutyShortfall, MISS_PER_SHORT_HOUR } from './activities.js';
 import { clamp, round, lowerKeep } from './util.js';
 import { oppositionAppetite } from './continuity.js';
+import { outsideCaucus, noteVote, afterConfidence } from './party.js';
+import { hashSeed } from './rng.js';
 
 // ------------------------------------------------------------------------------------------------ members
 /** Every sitting member: [{mpId, ridingId, party}] (vacant seats skipped). The Speaker is flagged. */
@@ -66,9 +68,17 @@ export function division(state, world, motion = {}, opts = {}) {
     let line = onGov ? (sponsorYea ? 'nay' : 'yea') : (sponsorYea ? 'yea' : 'nay');
     if (m.party === 'SC') line = scMode === 'abstain' ? 'abstain' : scMode === 'government' ? (sponsorYea ? 'nay' : 'yea') : (sponsorYea ? 'yea' : 'nay');
     if (isPlayer) {
-      const miss = !historical && rngFor(state, 'player-miss', motion.id || 'm').chance(MISS_PER_SHORT_HOUR * houseDutyShortfall(state, world));
-      byMp[m.mpId] = miss ? 'absent' : (playerVote || line);
+      // an independent (or a member suspended from caucus) has no line: a vote not declared is an abstention, and no
+      // whip takes attendance
+      const free = outsideCaucus(state);
+      const miss = !historical && !free && rngFor(state, 'player-miss', motion.id || 'm').chance(MISS_PER_SHORT_HOUR * houseDutyShortfall(state, world));
+      byMp[m.mpId] = miss ? 'absent' : (playerVote || (free ? 'abstain' : line));
       continue;
+    }
+    // independents vote as they see it, each for themselves; those who sit in the player's group vote with the player
+    if (m.party === 'OTH' && !historical) {
+      const grp = (state.membership?.group || []).includes(m.mpId) && outsideCaucus(state) && ['yea', 'nay'].includes(playerVote);
+      line = grp ? playerVote : hashSeed(state.seed, 'ind-vote', motion.id || 'm', m.mpId) % 100 < 45 ? (sponsorYea ? 'nay' : 'yea') : (sponsorYea ? 'yea' : 'nay');
     }
     let present;
     if (historical) present = !absentSet.has(m.mpId);
@@ -153,6 +163,13 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   const ctr = objCounters(state);
   if (mine === 'absent') { p.votes.missed++; p.votes.confidenceMissed++; ctr.confidenceVotes.missed++; state.stats.votes.missed++; }
   else { p.votes.attended++; ctr.confidenceVotes.attended++; state.stats.votes.attended++; }
+  // the whip's file (discipline.js): a member who breaks the line on confidence has given grounds; an independent's
+  // free vote may be the one that decides it (defection.afterConfidence)
+  if (mine && !historical) {
+    const myLine = p.party === (state.government?.party || 'PC') ? 'nay' : 'yea';
+    noteVote(state, world, { vote: v, mine, line: myLine, confidence: true });
+    afterConfidence(state, world, { voteId, mine, yeas: res.yeas, nays: res.nays, survived: res.survived });
+  }
   // discipline (§7.5): abstaining on confidence Whip −40, Leader −40; voting against −100
   const line = 'nay';
   if (p.party === (state.government?.party || 'PC')) {
@@ -197,8 +214,9 @@ export function routineDivision(state, world, vote) {
   else { p.votes.attended++; state.stats.votes.attended++; }
   const govLine = vote.sponsor === 'opposition' ? 'nay' : 'yea';
   const line = p.party === (state.government?.party || 'PC') ? govLine : govLine === 'yea' ? 'nay' : 'yea';
-  if (seated && mine && mine !== 'absent' && mine !== line) applyDelta(state, { path: 'whip', amount: mine === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' });
-  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine, confidence: !!vote.confidence });
+  const free = outsideCaucus(state);
+  if (seated && !free && mine && mine !== 'absent' && mine !== line) { applyDelta(state, { path: 'whip', amount: mine === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' }); noteVote(state, world, { vote, mine, line, confidence: !!vote.confidence }); }
+  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line: free ? null : line, free: free || undefined, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine, confidence: !!vote.confidence });
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== vote.id);
   return res;
 }
@@ -219,7 +237,9 @@ export function qpRoster(state, world) {
   } else if (p.maiden.question) {
     const last = Math.max(0, ...(p.house.qpWeeks || []));
     const every = HOUSE.qpGovBackbenchEvery;
-    const gap = every[0] + rngFor(state, 'qp-gap', last).int(0, every[1] - every[0]);
+    let gap = every[0] + rngFor(state, 'qp-gap', last).int(0, every[1] - every[0]);
+    // an independent has no party list to be on: the Speaker finds room when there is room (a recognised group does better)
+    if (outsideCaucus(state)) gap = Math.round(gap * (state.membership?.groupRecognised ? 1.1 : 1.8));
     slot = state.week - last >= gap;
   }
   if (!slot) return null;

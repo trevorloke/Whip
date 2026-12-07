@@ -54,6 +54,12 @@ export function partyOf(state, world, id) {
   return state.npcs?.[id]?.party ?? world?.npcs?.[id]?.party ?? null;
 }
 
+/**
+ * Does the player sit outside every caucus (an independent, or a member suspended from caucus: membership.js)? A leaf
+ * reader for modules that only need the answer.
+ */
+export const sitsOutside = (state) => (state?.membership ? ['independent', 'suspended'].includes(state.membership.status) : state?.player?.party === 'OTH') && state?.player?.position !== 'media';
+
 /** Recount seats from the ridings and refresh official status. */
 export function recountSeats(state, world) {
   const seats = {};
