@@ -6,6 +6,7 @@
 // missing files instead of crashing.
 import { ridingIds, realId, slug, PROVINCES, PARTIES } from './ids.js';
 import { TRAVEL_BAND, OTTAWA_AREA } from './rules/activities.js';
+import { travelFor } from './office.js';
 import { PARTY_IDEOLOGY, REGION_OFFSETS, AXES } from './rules/npcTraits.js';
 import { DEFAULT_CALENDAR } from './time.js';
 import { rngFrom } from './rng.js';
@@ -154,6 +155,8 @@ function buildRidings(W, files) {
   }
   list.sort((a, b) => (a.id < b.id ? -1 : 1));
   W.ridings = list;
+  // real travel time from Ottawa (owner feedback 7 Dec): the weekly trip home is the round trip
+  for (const r of list) { const t = travelFor(r); r.travel = t; if (r.travelBand !== 0) r.travelBand = t.roundTrip; }
   W.ridingById = Object.fromEntries(list.map((r) => [r.id, r]));
   W.ridingsByProv = {};
   for (const r of list) (W.ridingsByProv[r.prov] ||= []).push(r.id);

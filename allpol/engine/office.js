@@ -1,0 +1,456 @@
+// The MP's office (owner feedback 7 Dec): the constituency office and its requests, the two staffers the MP hires and
+// manages (one in the riding, one on the Hill), their advice on every written piece before it goes public, the staff's
+// proposed schedule (a proposal only, never booked), real travel time from Ottawa, lobbyists who come calling with a
+// visible ledger of their influence, side quests that turn commitments into work, and the aide's first drafts.
+import { applyDelta } from './effects.js';
+import { rngFor } from './rng.js';
+import { ACTIVITIES } from './rules/activities.js';
+import { DOC_KINDS, SPOKEN } from './rules/writing.js';
+import { clamp } from './util.js';
+
+const F = (o) => Object.freeze(o);
+const pos = (state) => state.player.position || 'mp';
+export const hasOffice = (state) => pos(state) === 'mp';
+const riding = (state, world) => world.ridingById?.[state.player.ridingId] || null;
+const place = (r) => (r ? String(r.name).split('—')[0] : 'the riding');
+
+// ------------------------------------------------------------------------------------------------ travel time
+// One-way door-to-door hours from Parliament Hill in 1979: scheduled air where there is one, the car or train where
+// there is not, the connecting flight or the float plane in the remote ridings.
+const NORTH_ON = /Timmins|Sudbury|Nickel Belt|Kenora|Rainy River|Thunder Bay|Fort William|Port Arthur|Algoma|Cochrane|Nipissing|Sault|Timiskaming|Parry Sound|Superior/i;
+const EAST_ON = /Kingston|Stormont|Glengarry|Leeds|Grenville|Renfrew|Frontenac|Prescott|Russell|Lanark|Hastings|Prince Edward|Northumberland/i;
+const TORONTO = /Toronto|York|Scarborough|Etobicoke|Don Valley|Broadview|Beaches|Davenport|Eglinton|Parkdale|Rosedale|Spadina|St\. Paul|Trinity|Willowdale|Mississauga|Hamilton|Oshawa|Brampton/i;
+const REMOTE_QC = /Abitibi|Manicouagan|Gasp|Îles|Iles|Saguenay|Charlevoix|Chicoutimi|Roberval|Lac-Saint-Jean|Jonqui|Rimouski|Matane|Matap|Kamouraska|Témiscamingue|Temiscamingue|Bonaventure/i;
+const QC_CITY = /Québec|Quebec|Lévis|Levis|Louis-Hébert|Portneuf|Montmorency|Charlesbourg|Lotbini|Bellechasse/i;
+const PROV_HOURS = F({ ON: 4, QC: 3.5, NB: 4.5, NS: 5, PE: 5.5, NL: 6.5, MB: 5.5, SK: 6.5, AB: 7, BC: 8, NT: 13, YT: 12 });
+
+/** {hours (one way), roundTrip, mode, note} for a riding. Ottawa-area ridings commute. */
+export function travelFor(r) {
+  if (!r) return { hours: 0, roundTrip: 0, mode: 'none', note: 'No riding yet.' };
+  const n = r.name || '', pc = r.prov || r.provinceCode;
+  if (r.travelBand === 0) return { hours: 0.5, roundTrip: 0, mode: 'car', note: 'A commute: you sleep at home.' };
+  let h = PROV_HOURS[pc] ?? 6, mode = 'air', note = '';
+  if (pc === 'ON') {
+    if (EAST_ON.test(n)) { h = 2; mode = 'car'; note = 'Down the 416 or the 7 by car.'; }
+    else if (NORTH_ON.test(n)) { h = /Kenora|Rainy|Thunder|Fort William|Port Arthur|Superior/.test(n) ? 7 : 5.5; note = 'A connecting flight north, then the car.'; }
+    else if (TORONTO.test(n)) { h = 3; note = 'The Air Canada shuttle to Toronto, or the train.'; }
+    else { h = 4; mode = 'air'; note = 'A flight to Toronto or London, then the 401.'; }
+  } else if (pc === 'QC') {
+    if (REMOTE_QC.test(n)) { h = 7; note = 'Quebecair north or east, then a long drive.'; }
+    else if (QC_CITY.test(n)) { h = 3.5; note = 'A flight to Ancienne-Lorette.'; }
+    else if (r.setting !== 'rural') { h = 2.5; mode = 'car'; note = 'Two hours down the 417 to Montreal.'; }
+    else { h = 4; mode = 'car'; note = 'The car, most of an afternoon.'; }
+  } else if (pc === 'NT' || pc === 'YT') note = 'Edmonton or Whitehorse, then a bush plane: weather permitting.';
+  else note = r.setting === 'rural' ? 'A flight west or east, then the car to the riding.' : 'A direct flight, most of the day door to door.';
+  if (r.setting === 'rural' && pc !== 'ON' && pc !== 'QC' && pc !== 'NT' && pc !== 'YT') h += 1.5;
+  if (pc === 'NL' && r.setting === 'rural') h += 1.5;
+  h = Math.round(h * 2) / 2;
+  return { hours: h, roundTrip: h * 2, mode, note };
+}
+
+// ------------------------------------------------------------------------------------------------ staff
+const FIRST = ['Margaret', 'Doug', 'Louise', 'Bernard', 'Carol', 'Pierre', 'Janet', 'Gary', 'Monique', 'Ken', 'Shirley', 'Réjean', 'Brenda', 'Ian', 'Diane', 'Marcel', 'Heather', 'Wayne', 'Lise', 'Bob'];
+const LAST = ['MacLeod', 'Tremblay', 'Kowalski', 'Ferguson', 'Gagnon', 'Petersen', 'Doucet', 'Hughes', 'Lalonde', 'Sinclair', 'Bouchard', 'Chan', 'Morrison', 'Pelletier', 'Wiebe', 'Murphy', 'Fraser', 'Côté', 'Nakamura', 'Grant'];
+export const STAFF_ROLES = F({
+  riding: { label: 'Riding staffer', where: 'the constituency office', focuses: { casework: 'casework: a fixer who knows every office in town', organiser: 'organising: knows the association and the volunteers', local_press: 'the local press: on first names with the weekly editor' } },
+  hill: { label: 'Hill staffer', where: 'your Parliament Hill office', focuses: { policy: 'policy: reads the estimates for pleasure', media: 'media: writes a clean release and knows the Gallery', backroom: 'the backrooms: knows every staffer in the Langevin Block' } },
+});
+const SALARY = [0, 9000, 11000, 13500, 16000, 19000];
+
+function mkStaffer(rng, role, idx) {
+  const focus = rng.pick(Object.keys(STAFF_ROLES[role].focuses));
+  const skill = clamp(rng.int(1, 5), 1, 5);
+  return { id: `stf_${role}_${idx}`, role, name: `${rng.pick(FIRST)} ${rng.pick(LAST)}`, skill, focus, salary: SALARY[skill], morale: 60, hiredWeek: null };
+}
+function applicants(state, role, n = 3) {
+  const rng = rngFor(state, `staff_apply_${role}_${state.player.office?.applyRound || 0}`);
+  return Array.from({ length: n }, (_, i) => mkStaffer(rng, role, `${state.week}_${state.player.office?.applyRound || 0}_${i}`));
+}
+
+/** Ensure the office exists (older saves; any MP). */
+export function ensureOffice(state) {
+  const p = state.player;
+  if (!p.office) p.office = { staff: { riding: null, hill: null }, applicants: { riding: [], hill: [] }, applyRound: 0, requests: [], requestLog: [], lobby: { asks: [], ledger: [] }, quests: [], questOffers: [], appearances: [], proposal: null };
+  const o = p.office;
+  o.lobby ||= { asks: [], ledger: [] }; o.quests ||= []; o.questOffers ||= []; o.appearances ||= []; o.requests ||= []; o.requestLog ||= [];
+  if (hasOffice(state)) {
+    for (const role of ['riding', 'hill']) {
+      if (!o.staff[role] && !o.applicants[role]?.length) {
+        // the first staffer comes with the office (the outgoing MP's, or the association's pick); the MP can replace them
+        const rng = rngFor(state, `staff_start_${role}`);
+        o.staff[role] = { ...mkStaffer(rng, role, 'start'), skill: 3, salary: SALARY[3], hiredWeek: state.week };
+      }
+    }
+  }
+  return o;
+}
+
+export function openHiring(state, role) {
+  const o = ensureOffice(state);
+  if (!STAFF_ROLES[role]) return { ok: false, error: 'No such job.' };
+  o.applyRound = (o.applyRound || 0) + 1;
+  o.applicants[role] = applicants(state, role);
+  return { ok: true, applicants: o.applicants[role] };
+}
+export function hire(state, role, applicantId) {
+  const o = ensureOffice(state);
+  const a = (o.applicants[role] || []).find((x) => x.id === applicantId);
+  if (!a) return { ok: false, error: 'That applicant has moved on.' };
+  if (o.staff[role]) fire(state, role, { quiet: true });
+  o.staff[role] = { ...a, hiredWeek: state.week, morale: 65 };
+  o.applicants[role] = [];
+  return { ok: true, staffer: o.staff[role], text: `${a.name} starts Monday in ${STAFF_ROLES[role].where}.` };
+}
+export function fire(state, role, { quiet = false } = {}) {
+  const o = ensureOffice(state);
+  const s = o.staff[role];
+  if (!s) return { ok: false, error: 'Nobody in that job.' };
+  o.staff[role] = null;
+  if (!quiet) { applyDelta(state, { path: 'stress', amount: 2, reason: `Let ${s.name} go`, kind: 'office' }); if (role === 'riding') applyDelta(state, { path: 'association', amount: -2, reason: `${s.name} was popular with the volunteers`, kind: 'office' }); }
+  return { ok: true, text: `${s.name} clears the desk.` };
+}
+/** Management: a word of thanks, a raise, or a talk about the work. */
+export function manageStaff(state, role, how) {
+  const s = ensureOffice(state).staff[role];
+  if (!s) return { ok: false, error: 'Nobody in that job.' };
+  if (how === 'praise') { s.morale = clamp(s.morale + 8, 0, 100); return { ok: true, text: `${s.name} looks pleased.` }; }
+  if (how === 'raise') { s.salary += 1000; s.morale = clamp(s.morale + 15, 0, 100); applyDelta(state, { path: 'money.riding', amount: -500, reason: `A raise for ${s.name}`, kind: 'office' }); return { ok: true, text: `${s.name} takes the raise; the office budget feels it.` }; }
+  if (how === 'push') { s.morale = clamp(s.morale - 10, 0, 100); s.skill = Math.min(5, s.skill + (s.morale > 50 ? 0.5 : 0)); return { ok: true, text: s.morale > 50 ? `${s.name} takes it on board.` : `${s.name} goes quiet. Watch that.` }; }
+  return { ok: false, error: 'Not a thing you can do.' };
+}
+const eff = (s) => (s ? s.skill * (0.6 + s.morale / 250) : 0);
+
+// ------------------------------------------------------------------------------------------------ the constituency office
+const REQUESTS = F([
+  { kind: 'pension', subject: 'An old-age pension cheque has stopped', body: 'A widow on {street} has had no Old Age Security cheque for two months after a change of address.', fix: 'casework', stakes: 2 },
+  { kind: 'immigration', subject: 'A family reunification file is stuck', body: 'A family runs the corner store; the mother\'s sponsorship has sat at the Rome visa office for a year.', fix: 'call', stakes: 3 },
+  { kind: 'ui', subject: 'An unemployment insurance claim refused', body: 'A laid-off mill hand was told he quit. His foreman says he did not.', fix: 'casework', stakes: 2 },
+  { kind: 'passport', subject: 'A passport needed by Friday', body: 'A couple fly to a funeral overseas; the passport office has lost the application.', fix: 'call', stakes: 1 },
+  { kind: 'veterans', subject: 'A veteran\'s disability pension review', body: 'A Dieppe veteran has waited fourteen months for a review of his pension.', fix: 'letter', stakes: 3 },
+  { kind: 'farm', subject: 'Farm Credit loan in trouble', body: 'A young farm couple face foreclosure with interest rates climbing.', fix: 'call', stakes: 3 },
+  { kind: 'post', subject: 'The rural post office may close', body: 'Canada Post is reviewing the post office in {town}. The township council wants you on side.', fix: 'visit', stakes: 4 },
+  { kind: 'grant', subject: 'A Canada Works grant for the arena', body: 'The arena board wants a letter of support for a Canada Works application.', fix: 'letter', stakes: 2 },
+  { kind: 'tax', subject: 'Revenue Canada reassessment', body: 'A small contractor has been reassessed for three years and cannot get a call back.', fix: 'casework', stakes: 2 },
+  { kind: 'complaint', subject: 'An angry letter about your vote', body: 'A long-time party member writes in pen, hard enough to tear the page, about how you voted.', fix: 'visit', stakes: 1 },
+]);
+export const HANDLE = F({
+  staff: { label: 'Give it to the riding staffer', hours: 0, note: 'Free; how well it goes depends on the staffer.' },
+  call: { label: 'Call the department yourself', hours: 1, note: 'An MP on the line moves files.' },
+  letter: { label: 'Write to the minister', hours: 1, note: 'Slow, but on the record and in the file.' },
+  visit: { label: 'Go and see them', hours: 2, note: 'The most personal; only from the riding.' },
+  decline: { label: 'Explain you cannot help', hours: 0, note: 'Honest; they will not thank you.' },
+});
+
+function newRequests(state, world, rng) {
+  const o = state.player.office;
+  const r = riding(state, world);
+  const n = rng.int(1, r?.setting === 'urban' ? 3 : 2);
+  for (let i = 0; i < n; i++) {
+    const t = rng.pick(REQUESTS);
+    if (t.kind === 'farm' && r?.setting === 'urban') continue;
+    const id = `req_${state.week}_${i}`;
+    if (o.requests.some((x) => x.id === id)) continue;
+    o.requests.push({ id, kind: t.kind, subject: t.subject, text: t.body.replace('{street}', rng.pick(['Elm Street', 'the Second Concession', 'rue Principale', 'King Street'])).replace('{town}', place(r)), best: t.fix, stakes: t.stakes, week: state.week, due: state.week + 3, status: 'open' });
+  }
+}
+
+/** The MP decides how a request is handled. Effects land now; the outcome is plain. */
+export function handleRequest(state, world, id, how) {
+  const o = ensureOffice(state);
+  const q = o.requests.find((x) => x.id === id && x.status === 'open');
+  if (!q) return { ok: false, error: 'That request is already dealt with.' };
+  const H = HANDLE[how];
+  if (!H) return { ok: false, error: 'Not a way to handle it.' };
+  const rng = rngFor(state, `req_${id}`);
+  let good;
+  if (how === 'decline') good = false;
+  else if (how === 'staff') { const s = o.staff.riding; good = !!s && rng.chance(clamp(0.25 + eff(s) * 0.12 + (s.focus === 'casework' ? 0.15 : 0), 0, 0.9)); }
+  else good = rng.chance(how === q.best ? 0.85 : 0.6);
+  if (H.hours) state.player.hours.cardHours = (state.player.hours.cardHours || 0) + H.hours;
+  q.status = good ? 'solved' : how === 'decline' ? 'declined' : 'failed';
+  q.how = how;
+  const amt = good ? q.stakes * 0.8 : how === 'decline' ? -0.5 : -0.3;
+  applyDelta(state, { path: 'local', amount: amt, reason: `Constituent: ${q.subject}`, kind: 'office' });
+  if (good && q.stakes >= 3) applyDelta(state, { path: 'association', amount: 1, reason: 'Word gets round the riding', kind: 'office' });
+  o.requestLog.push({ week: state.week, subject: q.subject, how, status: q.status });
+  const text = good ? `Sorted. ${q.subject.replace(/^An? /, 'The ')}: they will tell their neighbours.` : how === 'decline' ? 'You explain. They are polite, and they will remember.' : 'It did not move this time. The file stays thick.';
+  return { ok: true, status: q.status, text };
+}
+
+// ------------------------------------------------------------------------------------------------ staff advice on writing
+/** Written pieces (not spoken ones) get both staffers' notes before they go public. Returns null for oral pieces. */
+export function needsStaffReview(state, kind) { return hasOffice(state) && !SPOKEN.includes(kind) && !!DOC_KINDS[kind]; }
+export function staffReview(state, world, doc, text) {
+  if (!needsStaffReview(state, doc.kind)) return null;
+  const o = ensureOffice(state);
+  const t = String(text || '');
+  const lower = t.toLowerCase();
+  const words = t.split(/\s+/).filter(Boolean).length;
+  const r = riding(state, world);
+  const notes = [];
+  const hill = o.staff.hill, rid = o.staff.riding;
+  const band = DOC_KINDS[doc.kind].wordBand;
+  if (hill) {
+    const h = [];
+    if (words < band[0]) h.push(`Too thin for a ${DOC_KINDS[doc.kind].label.toLowerCase()}: the brief wants ${band[0]}–${band[1]} words.`);
+    if (words > band[1]) h.push('It runs long. Cut the second half of every paragraph.');
+    if (!/\d/.test(t)) h.push('Put a number in it: a figure makes a reporter believe you.');
+    if (/\b(always|never|everyone|nobody)\b/i.test(t)) h.push('An absolute ("always", "never") is a gift to the other side. Soften it.');
+    if (doc.brief?.partyLine && !doc.brief.partyLine.toLowerCase().split(/\W+/).some((w) => w.length > 5 && lower.includes(w))) h.push('The whip will ask why it does not carry the party line.');
+    if (hill.focus === 'media' && !/[.!?]["']?\s*$/.test(t.split('\n')[0] || '')) h.push('Lead with one sentence that would survive as a headline.');
+    if (hill.focus === 'policy') h.push('Name the program or the act: it reads as work, not opinion.');
+    notes.push({ role: 'hill', name: hill.name, skill: hill.skill, lines: h.slice(0, hill.skill >= 4 ? 4 : 2), verdict: h.length ? 'Fix it first' : 'Good to go' });
+  }
+  if (rid) {
+    const h = [];
+    if (r && !lower.includes(place(r).toLowerCase())) h.push(`Nobody in ${place(r)} will see themselves in it. Name a street, a plant, a family.`);
+    if (/\b(stakeholders?|leverage|paradigm)\b/i.test(t)) h.push('That is Ottawa talk. The coffee shop will not read past it.');
+    if (rid.focus === 'local_press') h.push('The weekly goes to bed Tuesday night: get it there by Monday.');
+    if (rid.focus === 'organiser') h.push('The association president should hear it from you before she reads it.');
+    notes.push({ role: 'riding', name: rid.name, skill: rid.skill, lines: h.slice(0, rid.skill >= 4 ? 3 : 2), verdict: h.length > 1 ? 'Fix it first' : 'Good to go' });
+  }
+  const missing = ['hill', 'riding'].filter((k) => !o.staff[k]);
+  const review = { week: state.week, notes, missing, ok: notes.every((n) => n.verdict === 'Good to go') };
+  doc.staffReview = review;
+  return review;
+}
+
+// ------------------------------------------------------------------------------------------------ aide first drafts
+const DRAFT_OPEN = F({
+  press_release: (n, pl, iss) => `FOR IMMEDIATE RELEASE\n\n${n} calls for action on ${iss} in ${pl}\n\nOTTAWA — ${n}, Member of Parliament for ${pl}, today said families in ${pl} cannot wait any longer on ${iss}.`,
+  op_ed: (n, pl, iss) => `In ${pl}, ${iss} is not an abstraction. It is the conversation at every kitchen table I sit at.`,
+  statement: (n, pl, iss) => `Statement by ${n} on ${iss}.`,
+  pitch_letter: (n, pl, iss) => `Dear Minister,\n\nI write on behalf of my constituents in ${pl} about ${iss}.`,
+  caucus_submission: (n, pl, iss) => `To the caucus committee: a note from ${n} (${pl}) on ${iss}.`,
+});
+/** An optional first draft from the Hill staffer: a skeleton the player rewrites. Code-built, no AI. */
+export function aideDraft(state, world, doc) {
+  const p = state.player, r = riding(state, world);
+  const n = p.name || 'the Member', pl = r?.name || 'the riding';
+  const iss = doc.brief?.issueLabel || doc.brief?.issue || doc.target || 'the file before the House';
+  const open = (DRAFT_OPEN[doc.kind] || ((a, b, c) => `${a} (${b}) on ${c}.`))(n, pl, iss);
+  const hill = ensureOffice(state).staff.hill;
+  const body = [open, '', `[Why it matters here: one fact about ${place(r)}: a plant, a farm, a family.]`, `[What you want: the one thing the government should do, and by when.]`, `[A line from you that a reporter could quote.]`];
+  if (doc.kind === 'press_release') body.push('', '-30-', `Contact: ${hill?.name || 'the office'}, ${p.name ? `office of ${p.name}` : ''}`.trim());
+  return { text: body.join('\n'), by: hill?.name || 'your aide', note: 'A skeleton to rewrite in your own words. Judged writing rewards your voice, not the aide\'s.' };
+}
+
+// ------------------------------------------------------------------------------------------------ lobbyists
+export const LOBBYISTS = F([
+  { id: 'lob_rail', name: 'Gerald Ashworth', firm: 'Ashworth Public Affairs', client: 'the railway car builders', group: 'business', file: 'transport', ask: 'Ask a question about rolling-stock contracts in committee', offer: 'their plant manager will host your next riding event' },
+  { id: 'lob_banks', name: 'Hélène Marchand', firm: 'Government Consultants Ltd.', client: 'the chartered banks', group: 'business', file: 'finance', ask: 'Go easy on the Bank Act amendments in caucus', offer: 'a quiet word to a few donors' },
+  { id: 'lob_farm', name: 'Ray Olafson', firm: 'the Federation of Agriculture', client: 'grain farmers', group: 'farm', file: 'agriculture', ask: 'Speak up for the Crow rate in caucus', offer: 'the farm vote in your riding hears your name' },
+  { id: 'lob_union', name: 'Dennis Kerrigan', firm: 'the Canadian Labour Congress', client: 'organised labour', group: 'labour', file: 'labour', ask: 'Oppose back-to-work legislation if it comes', offer: 'volunteers on the doorsteps next campaign' },
+  { id: 'lob_oil', name: 'Bruce Tate', firm: 'the Petroleum Association', client: 'the oil producers', group: 'business', file: 'energy', ask: 'Talk up world prices for oil in a speech', offer: 'a corporate table at your fundraiser' },
+  { id: 'lob_env', name: 'Ann Whitfield', firm: 'Pollution Probe', client: 'the environmental groups', group: 'education', file: 'environment', ask: 'Write to the minister about acid rain', offer: 'a good word in the Toronto papers' },
+]);
+function newLobby(state, world, rng) {
+  const o = state.player.office;
+  if (o.lobby.asks.some((a) => a.status === 'open') || !rng.chance(0.55)) return;
+  const L = rng.pick(LOBBYISTS);
+  o.lobby.asks.push({ id: `lob_${state.week}`, lobbyistId: L.id, name: L.name, firm: L.firm, client: L.client, ask: L.ask, offer: L.offer, group: L.group, file: L.file, week: state.week, status: 'open' });
+}
+/** Take the meeting and agree, take the meeting and decline, or refuse to see them. Influence is logged, visibly. */
+export function answerLobbyist(state, world, id, how) {
+  const o = ensureOffice(state);
+  const a = o.lobby.asks.find((x) => x.id === id && x.status === 'open');
+  if (!a) return { ok: false, error: 'That lobbyist has gone.' };
+  a.status = how;
+  const fx = [];
+  const d = (path, amount, reason) => { applyDelta(state, { path, amount, reason, kind: 'lobby' }); fx.push({ path, amount }); };
+  if (how === 'agree') {
+    d(`groups.${a.group}`, 1.5, `Did ${a.client} a favour`);
+    if (/donor|fundraiser|table/.test(a.offer)) d('money.riding', 1500, `${a.firm}: friends at the fundraiser`);
+    else d('local', 1, `${a.firm}: ${a.offer}`);
+    d('rumour', 0.5, 'Seen with a lobbyist');
+    o.quests.push(questFrom(state, { id: `q_lob_${a.id}`, title: `Deliver for ${a.client}`, text: `You told ${a.name} you would: ${a.ask.toLowerCase()}.`, steps: [{ activity: /question/.test(a.ask) ? 'committee_work' : /letter|Write/.test(a.ask) ? 'lobby_minister' : 'caucus_speech', times: 1 }], weeks: 4, reward: { [`groups.${a.group}`]: 1, local: 0.5 }, broken: { [`groups.${a.group}`]: -2, press: -1 }, commitment: true }));
+  } else if (how === 'listen') d(`groups.${a.group}`, 0.3, `Heard out ${a.client}`);
+  else d(`groups.${a.group}`, -0.5, `Turned away ${a.client}`);
+  o.lobby.ledger.push({ week: state.week, name: a.name, firm: a.firm, client: a.client, ask: a.ask, how, effects: fx });
+  const text = how === 'agree' ? `${a.name} shakes your hand. It is in your diary now, and in theirs.` : how === 'listen' ? `You listen and promise nothing. ${a.name} leaves a card.` : `Your Hill staffer shows ${a.name} out.`;
+  return { ok: true, text, effects: fx };
+}
+
+// ------------------------------------------------------------------------------------------------ side quests and commitments
+const QUEST_POOL = F([
+  { id: 'q_bridge', title: 'Save the {town} bridge', text: 'The provincial engineers condemned the bridge; the federal infrastructure money needs a champion. Lobby the minister twice and hold a town hall.', steps: [{ activity: 'lobby_minister', times: 2 }, { activity: 'town_hall', times: 1 }], weeks: 8, reward: { local: 4, association: 3 }, broken: { local: -2 } },
+  { id: 'q_plant', title: 'Keep the plant open', text: 'The biggest employer in {town} may close. Meet the union, the owners and the minister: committee work, a statement in the House and a fundraiser for the strike fund.', steps: [{ activity: 'committee_work', times: 2 }, { activity: 'so43', times: 1, doc: true }, { activity: 'events_circuit', times: 1 }], weeks: 8, reward: { local: 5, 'groups.labour': 2 }, broken: { local: -3 } },
+  { id: 'q_members', title: 'Rebuild the association', text: 'The association is down to its last loyalists. Two membership drives and a riding executive meeting.', steps: [{ activity: 'membership_drive', times: 2 }, { activity: 'riding_exec', times: 1 }], weeks: 10, reward: { association: 8, members: 120 } },
+  { id: 'q_gallery', title: 'Get noticed in the Gallery', text: 'Nobody in the Press Gallery knows your name. Cultivate two journalists, hold a press conference and publish an op-ed.', steps: [{ activity: 'cultivate_journalist', times: 2 }, { activity: 'press_conference', times: 1 }, { activity: 'op_ed', times: 1, doc: true }], weeks: 10, reward: { press: 4, profile: 3 } },
+  { id: 'q_file', title: 'Master a file', text: 'The caucus needs someone who knows the file cold. Ten hours of study and two committee sessions.', steps: [{ activity: 'file_study', times: 3 }, { activity: 'committee_work', times: 2 }], weeks: 8, reward: { caucus: 3, 'leader.competence': 2 } },
+  { id: 'q_promise', title: 'Keep the campaign promise', text: 'You promised the seniors\' centre in {town} a new van. Clear the casework, write the minister and announce it.', steps: [{ activity: 'casework', times: 2 }, { activity: 'lobby_minister', times: 1 }, { activity: 'press_release', times: 1, doc: true }], weeks: 8, reward: { local: 4, 'groups.seniors': 2 }, broken: { local: -3, press: -1 }, commitment: true },
+]);
+function questFrom(state, t, r = null) {
+  return { id: t.id, title: t.title.replace('{town}', place(r)), text: t.text.replace('{town}', place(r)), steps: t.steps.map((s) => ({ ...s, done: 0 })), start: state.week, due: state.week + t.weeks, reward: t.reward, broken: t.broken || null, commitment: !!t.commitment, status: 'active' };
+}
+export function takeQuest(state, world, id) {
+  const o = ensureOffice(state);
+  const t = QUEST_POOL.find((q) => q.id === id) || o.questOffers.find((q) => q.id === id);
+  if (!t || o.quests.some((q) => q.id === id && q.status === 'active')) return { ok: false, error: 'Not on offer.' };
+  const q = questFrom(state, QUEST_POOL.find((x) => x.id === id) || t, riding(state, world));
+  o.quests.push(q);
+  o.questOffers = o.questOffers.filter((x) => x.id !== id);
+  return { ok: true, quest: q, text: `Taken on: ${q.title}. Due by week ${q.due}.` };
+}
+function offerQuests(state, world, rng) {
+  const o = state.player.office;
+  if (o.questOffers.length >= 2) return;
+  const r = riding(state, world);
+  const used = new Set([...o.quests.map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
+  const pool = QUEST_POOL.filter((q) => !used.has(q.id) && (hasOffice(state) || !/so43|committee|town_hall/.test(JSON.stringify(q.steps))));
+  if (pool.length && rng.chance(0.4)) { const t = rng.pick(pool); o.questOffers.push({ id: t.id, title: t.title.replace('{town}', place(r)), text: t.text.replace('{town}', place(r)), weeks: t.weeks, steps: t.steps }); }
+}
+/** Count progress from what the player actually did (the repeat window and documents applied). */
+function progressQuests(state, lastWeek) {
+  const p = state.player, o = p.office;
+  for (const q of o.quests.filter((x) => x.status === 'active')) {
+    for (const s of q.steps) {
+      const uses = (p.repeatWindow[s.activity] || []).filter((w) => w >= q.start && w <= lastWeek).length;
+      const docs = Object.values(p.docs || {}).filter((d) => d.week >= q.start && d.week <= lastWeek && (d.kind === s.activity || d.activityId === s.activity) && ['applied', 'judged', 'aide'].includes(d.status)).length;
+      const appear = (o.appearances || []).filter((a) => a.week >= q.start && a.week <= lastWeek && a.kind === s.activity).length;
+      s.done = Math.min(s.times, Math.max(s.done || 0, uses + docs + appear));
+    }
+    if (q.steps.every((s) => s.done >= s.times)) {
+      q.status = 'done';
+      for (const [k, v] of Object.entries(q.reward || {})) applyDelta(state, { path: k, amount: v, reason: `Delivered: ${q.title}`, kind: 'quest' });
+      state.log.push({ week: state.week, type: 'quest_done', ref: q.id, text: q.title });
+    } else if (state.week > q.due) {
+      q.status = 'failed';
+      for (const [k, v] of Object.entries(q.broken || {})) applyDelta(state, { path: k, amount: v, reason: `${q.commitment ? 'Broken promise' : 'Fell through'}: ${q.title}`, kind: 'quest' });
+    }
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ public appearances
+// Channels to be seen besides the press release; candidates may hold them too. Journalists need not come.
+export const APPEARANCES = F({
+  press_conference: { label: 'Press conference', hours: 3, cost: 150, base: { press: 2, profile: 1.5 }, attend: 0.45, note: 'You book the room; the Gallery decides whether to come.' },
+  scrum: { label: 'Scrum in the foyer', hours: 1, cost: 0, base: { press: 1, profile: 1 }, attend: 0.8, note: 'Off the cuff: a gaffe is possible, so is a clip.' },
+  interview: { label: 'Interview (radio, TV or a paper)', hours: 2, cost: 0, base: { press: 1.5, profile: 1, local: 0.5 }, attend: 1, note: 'One outlet, at length.' },
+  speech: { label: 'Speech to a service club or chamber', hours: 3, cost: 50, base: { local: 1.5, profile: 0.5 }, attend: 0.4, note: 'The room is yours; a reporter may be at the back.' },
+  public_event: { label: 'Public event (a ribbon, a rally, a march)', hours: 3, cost: 200, base: { local: 2 }, attend: 0.5, note: 'Pictures for the weekly if the photographer turns up.' },
+  op_ed: { label: 'Op-ed (write it in the composer)', hours: 4, cost: 0, base: {}, attend: 1, writes: 'op_ed', note: 'Judged writing: goes past both staffers first.' },
+});
+const PUBLIC_POS = ['mp', 'candidate', 'senator', 'organiser'];
+export function appearancesFor(state) {
+  if (!PUBLIC_POS.includes(pos(state))) return [];
+  return Object.entries(APPEARANCES).map(([id, a]) => ({ id, ...a, done: (state.player.office?.appearances || []).some((x) => x.week === state.week && x.kind === id) }));
+}
+/** Hold a public appearance now (hours come off this week, like a conversation). */
+export function holdAppearance(state, world, kind, { topic = '' } = {}) {
+  const A = APPEARANCES[kind];
+  if (!A || A.writes) return { ok: false, error: A?.writes ? 'Write it in the composer.' : 'No such appearance.' };
+  if (!PUBLIC_POS.includes(pos(state))) return { ok: false, error: 'Not in your line of work.' };
+  const o = ensureOffice(state);
+  if (o.appearances.some((x) => x.week === state.week && x.kind === kind)) return { ok: false, error: 'Once a week is plenty.' };
+  const rng = rngFor(state, `appear_${kind}_${state.week}`);
+  const p = state.player;
+  p.hours.cardHours = (p.hours.cardHours || 0) + A.hours;
+  if (A.cost) applyDelta(state, { path: 'money.riding', amount: -A.cost, reason: A.label, kind: 'office' });
+  const pressCame = rng.chance(clamp(A.attend + (p.meters.profile - 20) / 200, 0.1, 1));
+  const skill = (p.attrs?.media ?? 3) + (kind === 'speech' || kind === 'public_event' ? (p.attrs?.retail ?? 3) - 3 : 0);
+  const roll = rng.next() * 6 + skill;
+  const band = roll >= 8 ? 'strong' : roll >= 4.5 ? 'fine' : 'rough';
+  const mult = band === 'strong' ? 1.5 : band === 'fine' ? 1 : -0.5;
+  const fx = [];
+  for (const [k, v] of Object.entries(A.base)) {
+    const amt = (k === 'local' ? v : pressCame ? v : v * 0.2) * mult;
+    applyDelta(state, { path: k, amount: amt, reason: `${A.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
+    fx.push({ path: k, amount: Math.round(amt * 10) / 10 });
+  }
+  o.appearances.push({ week: state.week, kind, topic, pressCame, band });
+  const text = `${A.label}${topic ? ` on ${topic}` : ''}: ${pressCame ? 'the press came' : 'no reporters turned up'}; it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.`;
+  return { ok: true, pressCame, band, effects: fx, text };
+}
+
+// ------------------------------------------------------------------------------------------------ the staff's proposed schedule
+/**
+ * The staff's proposal for the week: an optimised plan from where the MP stands (backlog, stress, family, the
+ * association, the campaign, travel). A proposal only: the player accepts, edits or vetoes it; nothing is booked.
+ */
+export function proposeSchedule(state, world, free, available) {
+  const p = state.player, m = p.meters;
+  const avail = new Set(available.filter((a) => a.available && !a.writes).map((a) => a.id));
+  const want = [];
+  const why = [];
+  const add = (id, h, reason) => { if (avail.has(id) && !want.some((w) => w.activityId === id)) { want.push({ activityId: id, hours: h }); if (reason) why.push(reason); } };
+  const cases = (p.caseQueue || []).length;
+  const campaign = !!state.flags?.campaign || available.some((a) => a.group === 'campaign' && a.available);
+  if (campaign) { add('canvass', 8, 'Canvass: the campaign is on'); add('gotv', 4); add('all_candidates_debate', 4); add('fundraising_calls', 4); }
+  if (m.stress > 65) add('rest', 8, `Rest: stress is at ${Math.round(m.stress)}`);
+  if (p.family !== 'single' && m.family < 45) add('family_time', 6, 'Family time: home is fraying');
+  if (cases > 4) add('casework', Math.min(8, cases), `Casework: ${cases} files open`);
+  if ((p.association?.health ?? 60) < 45) add('riding_exec', 2, 'The association needs its MP');
+  if (m.local < 45) add('events_circuit', 4, 'Be seen in the riding');
+  if (state.house?.sitting) { add('committee_work', 4, 'Committee: where files are won'); add('house_duty_extra', 2); }
+  if (m.press < 30) add('cultivate_journalist', 2, 'The Gallery barely knows you');
+  if (m.caucus < 40) add('social_circuit', 2, 'Caucus colleagues need to know you');
+  for (const q of (p.office?.quests || []).filter((x) => x.status === 'active')) for (const s of q.steps) if (s.done < s.times && !ACTIVITIES[s.activity]?.writes) add(s.activity, ACTIVITIES[s.activity]?.hours?.[0] || 2, `For "${q.title}"`);
+  add('file_study', 2); add('fundraising_calls', 2); add('rest', 4);
+  const plan = [];
+  let used = 0;
+  for (const w of want) {
+    const d = ACTIVITIES[w.activityId];
+    let h = clamp(w.hours, d.hours[0], d.hours[1]);
+    if (d.step) h = Math.round(h / d.step) * d.step;
+    if (used + h > free) h = d.step ? Math.floor((free - used) / d.step) * d.step : free - used;
+    if (h < d.hours[0] || h <= 0) continue;
+    plan.push({ activityId: w.activityId, hours: h });
+    used += h;
+  }
+  return { plan, why: why.slice(0, 5), hours: used };
+}
+
+// ------------------------------------------------------------------------------------------------ the weekly turn
+/** Called when a week opens: settle what lapsed, progress quests, then the new requests, lobbyists and offers. */
+export function openOfficeWeek(state, world) {
+  const o = ensureOffice(state);
+  const rng = rngFor(state, `office_${state.week}`);
+  for (const q of o.requests.filter((x) => x.status === 'open' && x.due < state.week)) {
+    // the riding staffer picks up what the MP left; a lapsed request costs a little
+    const s = o.staff.riding;
+    if (s && rng.chance(clamp(0.2 + eff(s) * 0.1, 0, 0.8))) { q.status = 'solved'; q.how = 'staff'; applyDelta(state, { path: 'local', amount: q.stakes * 0.4, reason: `${s.name} sorted it: ${q.subject}`, kind: 'office' }); }
+    else { q.status = 'lapsed'; applyDelta(state, { path: 'local', amount: -0.5 * q.stakes, reason: `Nobody called back: ${q.subject}`, kind: 'office' }); }
+  }
+  o.requests = o.requests.filter((x) => x.status === 'open' || x.week >= state.week - 4);
+  for (const a of o.lobby.asks.filter((x) => x.status === 'open' && x.week < state.week - 1)) a.status = 'lapsed';
+  progressQuests(state, state.week - 1);
+  for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
+  if (hasOffice(state)) { newRequests(state, world, rng); newLobby(state, world, rng); }
+  offerQuests(state, world, rng);
+  o.appearances = o.appearances.filter((a) => a.week >= state.week - 12);
+  return o;
+}
+
+/** The office as the UI sees it. */
+export function officeView(state, world) {
+  const o = ensureOffice(state);
+  const r = riding(state, world);
+  return {
+    hasOffice: hasOffice(state), travel: travelFor(r), staff: o.staff, applicants: o.applicants, roles: STAFF_ROLES,
+    requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
+    lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-8).reverse() },
+    quests: o.quests.filter((q) => q.status === 'active'), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers,
+    appearances: appearancesFor(state), proposal: o.proposal,
+  };
+}
+
+// ------------------------------------------------------------------------------------------------ conversation options
+/** Pre-written replies the player can pick and edit (owner feedback 7 Dec): warm, ask, press, offer. */
+export function responseOptions(state, world, threadId) {
+  const t = state.threads?.[threadId];
+  if (!t) return [];
+  const npc = world.npcs?.[t.npcId] || state.npcs?.[t.npcId] || {};
+  const first = String(npc.name || '').split(' ')[0] || 'there';
+  const topic = t.topic || 'this';
+  const r = riding(state, world);
+  const same = npc.party && npc.party === state.player.party;
+  const n = (t.exchanges || []).length;
+  const opts = [
+    { id: 'warm', label: 'Warm', text: n ? `I appreciate you being straight with me, ${first}. Let me think about what you have said on ${topic}.` : `${first}, thanks for taking the call. I wanted to talk to you about ${topic} before anyone else does.` },
+    { id: 'ask', label: 'Ask', text: `What would it take to move ${topic} forward? Tell me who is in the way and what they need.` },
+    { id: 'press', label: 'Press', text: `I have to be blunt: ${place(r)} cannot wait on ${topic}. If nothing moves by the end of the month I will have to say so publicly.` },
+    { id: 'offer', label: 'Offer', text: same ? `If you can help me on ${topic}, I will be there when you need a voice in caucus.` : `This need not be partisan. If you help on ${topic}, I will say so, on the record, in ${place(r)}.` },
+  ];
+  return opts;
+}
