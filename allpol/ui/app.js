@@ -125,18 +125,30 @@ document.addEventListener('click', async (e) => {
   if (act === 'gm-mode') { await switchGm(S.game.gmStatus().want === 'desk' ? 'auto' : 'desk'); return; }
   if (act === 'end-week') { location.hash = '#office/end'; return; }
   if (act === 'unread') { location.hash = '#unread'; return; }
-  for (const mod of [forum, office, talk, news, house, people, week, elections, settings, create, title]) {
-    if (mod.onAction) { const handled = await mod.onAction(act, a, e); if (handled) return; }
+  // a button that cannot act right now says why (the engine's own words), instead of doing nothing
+  try {
+    for (const mod of [forum, office, talk, news, house, people, week, elections, settings, create, title]) {
+      if (mod.onAction) { const handled = await mod.onAction(act, a, e); if (handled) return; }
+    }
+  } catch (err) {
+    console.warn(act, err);
+    S.busy = false;
+    const m = String(err?.message || '');
+    toast(/wrap phase/i.test(m) ? 'The week is done. Read the wrap and go on to the next turn first.' : `Not now: ${esc(m || 'that did not work.')}`, { kind: 'warn' });
   }
 });
-// '#post-<id>' is a place on the page (a post's number), not a route: scroll to it and keep the thread's address.
+// A hash that names something on the page (a post's number '#post-<id>', the skip link's '#ui-main', a paper's
+// '#opinion') is a place, not a route: scroll to it and keep the page's own address.
 window.addEventListener('hashchange', (e) => {
-  if (/^#post-/.test(location.hash)) {
-    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  const raw = decodeURIComponent(location.hash.slice(1));
+  if (raw && !ROUTES[raw.split('/')[0]]) {
+    const el = document.getElementById(raw);
     const back = String(e.oldURL || '').split('#')[1];
-    history.replaceState(null, '', back && !/^post-/.test(back) ? `#${back}` : '#index');
-    if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('is-target'); setTimeout(() => el.classList.remove('is-target'), 1600); } else render();
-    return;
+    if (el || /^post-/.test(raw)) {
+      history.replaceState(null, '', back && ROUTES[decodeURIComponent(back).split('/')[0]] ? `#${back}` : '#index');
+      if (el) { el.scrollIntoView({ block: 'start' }); if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus?.({ preventScroll: true }); if (/^post-/.test(raw)) { el.classList.add('is-target'); setTimeout(() => el.classList.remove('is-target'), 1600); } } else render();
+      return;
+    }
   }
   render();
 });
