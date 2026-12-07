@@ -14,6 +14,8 @@ import { initPolls } from './polls.js';
 import { initNpcs, dyn, generateNpc, pickRivals } from './npc.js';
 import { clamp } from './util.js';
 import { weekStart } from './time.js';
+import { lifeToChoices, lifeErrors } from './life.js';
+import { applyBackstory } from './backstory.js';
 
 /** Everything the creation screens need (parties, modes, tables, archetypes, ridings grouped by province). */
 export function catalog(world) {
@@ -109,6 +111,8 @@ export function applyArchetype(world, id) {
  */
 export function bpPreview(world, c = {}) {
   const lines = [], errors = [];
+  // a sheet built from the builder's answers (life.js) is fair by construction: no budget, no counting
+  const free = !!c.fromLife;
   const mode = START_MODES[c.startMode || 'backbench'];
   if (!mode?.enabled) errors.push('That start mode arrives in a later milestone.');
   let budget = mode?.bp ?? 40;
@@ -147,7 +151,7 @@ export function bpPreview(world, c = {}) {
     const cost = ATTR_COST[v];
     if (cost) lines.push({ label: `${cap(a)} ${v}`, bp: cost });
   }
-  if (lowered > ATTR_MAX_LOWERED) errors.push(`At most ${ATTR_MAX_LOWERED} attributes may be lowered.`);
+  if (lowered > ATTR_MAX_LOWERED && !free) errors.push(`At most ${ATTR_MAX_LOWERED} attributes may be lowered.`);
   if (attrs.stamina > band.staminaCap) errors.push(`Stamina is capped at ${band.staminaCap} at age ${age}.`);
   // languages: native free at 3
   const native = c.native || 'en';
@@ -157,7 +161,7 @@ export function bpPreview(world, c = {}) {
   }
   // backgrounds
   const bgs = c.background || [];
-  if (!bgs.length) errors.push('Pick a background.');
+  if (!bgs.length && !free) errors.push('Pick a background.');
   if (bgs.length > 2) errors.push('At most two backgrounds.');
   bgs.forEach((b, i) => {
     const d = BACKGROUNDS[b];
@@ -188,12 +192,12 @@ export function bpPreview(world, c = {}) {
   }
   if (fileSkills > SKILLS.file.max) errors.push('At most three file skills.');
   const amb = c.ambitions || [];
-  if (amb.length < 1 || amb.length > 3) errors.push('Pick 1–3 ambitions.');
+  if ((amb.length < 1 && !free) || amb.length > 3) errors.push('Pick 1–3 ambitions.');
   for (const a of amb) if (!AMBITIONS[a]) errors.push(`Unknown ambition ${a}.`);
   if (!String(c.name || '').trim()) errors.push('Name your member.');
   if (c.look != null && (typeof c.look !== 'object' || JSON.stringify(c.look).length > 2048)) errors.push('The look must be a small object (≤ 2 KB).');
   const spent = lines.reduce((s, l) => s + l.bp, 0);
-  if (spent > budget) errors.push(`Over budget by ${spent - budget} BP.`);
+  if (spent > budget && !free) errors.push(`Over budget by ${spent - budget} BP.`);
   return { spent, budget, remaining: budget - spent, lines, errors, sheet: sheetFor(world, c, attrs) };
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -253,6 +257,12 @@ function sheetFor(world, c, attrs) {
  * @param {{settings?: object}} opts
  */
 export function finalize(world, choices, seed = 1, opts = {}) {
+  // the builder's answers (choices.life) become the sheet here; choices made the old way pass through unchanged
+  if (choices.life && !choices.fromLife) {
+    const le = lifeErrors(world, choices);
+    if (le.length) throw new Error('Creation errors: ' + le.join(' '));
+    choices = lifeToChoices(world, choices);
+  }
   const prev = bpPreview(world, choices);
   if (prev.errors.length) throw new Error('Creation errors: ' + prev.errors.join(' '));
   const s = newState(world, { seed });
@@ -308,6 +318,8 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   s.player.people.deputy_whip = dw?.id || null;
   if (dw) dyn(s, dw.id).tier = 'S';
   s.date = weekStart(1);
+  // the backstory: what the record does, the people it implies, the biography (backstory.js)
+  applyBackstory(s, world, c);
   s.phase = 'creation';
   return s;
 }

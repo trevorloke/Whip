@@ -1,5 +1,5 @@
 // Plays the whole M1a slice in desk mode at phone and desktop widths (ARCH §13.4): session zero, the full creation
-// route (BP ledger, avatar builder, poster), a quick start, a press release with the aide's pre-read, a caucus
+// route (a life in five questions, the story that writes itself, the poster), a quick start, a press release with the aide's pre-read, a caucus
 // speech, a phone call, the in-tray, the hours plan, end of week and the wrap, fast-forward through the recess,
 // the Throne Speech, a QP question with a supplementary, the maiden speech, an S.O. 43, routine divisions, the
 // Prince Albert by-election weeks, the December confidence vote night, and the ending. Fails on any console or
@@ -101,36 +101,51 @@ async function run(width, srv, browser) {
   await page.goto(`${srv.url}?gm=desk&seed=42`);
   await page.waitForSelector('.ui-title');
   await overflow('title'); await shot('01-title');
-  await page.click('a[href="#zero"]');
-  await page.waitForSelector('.ui-satire-sample');
+  // New game goes straight to the builder; the tone of the papers is one link away and keeps its defaults
+  await page.click('a[href="#new"]');
+  await page.waitForSelector('.ui-life');
+  await go('#zero', '.ui-satire-sample');
   await page.check('input[data-field="satire"][value="savage"]');
   await page.waitForTimeout(200);
   assert.match(await page.textContent('.ui-satire-sample blockquote'), /\S/);
   await overflow('zero'); await shot('02-session-zero');
-  await go('#new/full/1', '.ui-ledger', '03-full-1-party');
-  await page.evaluate(() => Object.assign(globalThis.__ALLPOL__.creation, { position: "mp", party: "PC" }));
-  await go('#new/full/2', '.ui-rlist', '04-full-2-riding');
-  await page.click('[data-action="riding-prov"][data-prov="NS"]');
-  await page.waitForTimeout(250);
-  const freeRiding = page.locator('.ui-rlist input[name="riding"]:not([disabled])').first();
-  await freeRiding.check(); await page.waitForTimeout(250);
-  await go('#new/full/1', 'input[data-field="name"]');
+  // a life in five questions: no points anywhere, and every answer writes the story beside it
+  await go('#new/full/1', '.ui-life', '03-who-blank');
+  assert.equal(await page.locator('.ui-ledger, .ui-bp').count(), 0, 'no Bio Point ledger');
+  assert.doesNotMatch(await page.locator('.ui-life').innerText(), /\bBP\b|Bio Point/, 'no point-counting on the page');
+  assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.creation.position), null, 'a blank builder: nothing chosen for the player');
   await page.fill('input[data-field="name"]', 'Test Member'); await page.press('input[data-field="name"]', 'Tab'); await page.waitForTimeout(200);
-  await shot('05-full-1-identity');
-  await go('#new/full/3', '#ui-builder');
-  const shuffle = page.locator('#ui-builder button', { hasText: 'Shuffle' }).first();
-  if (await shuffle.count()) await shuffle.click();
-  const preset = page.locator('#ui-builder button', { hasText: 'Fisherman' }).first();
-  if (await preset.count()) await preset.click(); else { const p2 = page.locator('#ui-builder button', { hasText: 'Outport' }).first(); if (await p2.count()) await p2.click(); }
-  await page.waitForTimeout(200); await overflow('builder'); await shot('06-full-3-likeness');
-  await go('#new/full/4', '.ui-attrs');
-  await page.click('[data-action="attr"][data-attr="oratory"][data-d="1"]'); await page.waitForTimeout(150);
-  await page.click('[data-action="attr"][data-attr="oratory"][data-d="1"]'); await page.waitForTimeout(150);
-  await shot('07-full-4-strengths');
-  assert.equal(await page.locator('input[data-field="baggage"]').count(), 0, 'no up-front baggage');
-  await go('#new/full/5', '.ui-poster', '10-full-5-review');
-  const bpText = await page.textContent('.ui-bp');
-  assert.match(bpText, /\/ 50 BP/);
+  await page.click('[data-field="styled"][data-value="mrs"]');
+  await page.click('[data-field="position"][data-value="mp"]');
+  await page.click('[data-field="party"][data-value="PC"]');
+  await page.click('[data-field="homeProv"][data-value="NS"]');
+  await page.locator('[data-field="hometown"]').first().click();
+  await page.waitForSelector('.ui-rlist');
+  const freeRiding = page.locator('.ui-rlist input[name="riding"]:not([disabled])').first();
+  await freeRiding.click(); await page.waitForTimeout(250);
+  assert.match(await page.locator('.ui-life-text').innerText(), /Test Member/, 'the story has begun');
+  await overflow('who'); await shot('05-who');
+  await go('#new/full/2', '[data-field="trade"]');
+  await page.locator('[data-field="trade"]').first().click(); await page.waitForTimeout(150);
+  await overflow('before'); await shot('06-before');
+  await go('#new/full/3', '[data-action="add-office"]');
+  await page.click('[data-action="add-office"][data-kind="mayor"]'); await page.waitForSelector('.ui-office');
+  await page.click('.ui-blank[data-blank="known0"]'); await page.waitForSelector('.ui-blank-ed');
+  await page.locator('.ui-blank-ed [data-action="set-blank"]').nth(2).click(); await page.waitForTimeout(150);
+  assert.match(await page.locator('.ui-life-text').innerText(), /mayor of/i, 'the office is in the story');
+  assert.ok(await page.locator('.ui-tl--office').count() >= 1, 'and on the timeline');
+  await overflow('held'); await shot('07-held');
+  await go('#new/full/4', '[data-field="temper"]');
+  await page.click('[data-field="temper"][data-value="hall"]'); await page.click('[data-field="temper"][data-value="brief"]'); await page.waitForTimeout(150);
+  assert.equal(await page.locator('[data-field="flaw"][data-value="heavy_drinker"], [data-field="flaw"][data-value="greedy"], [data-field="flaw"][data-value="poor_health"]').count(), 0, 'no up-front baggage');
+  await overflow('like'); await shot('08-like');
+  await go('#new/full/5', '.ui-poster');
+  await page.locator('[data-field="want"]').first().click(); await page.waitForTimeout(150);
+  assert.ok((await page.inputValue('textarea[data-action="bio-text"]')).split(/\n\n/).length >= 4, 'a biography of several paragraphs, written from the answers');
+  await page.click('.ui-tune summary'); await page.click('[data-action="tune"][data-attr="media"]'); await page.click('[data-action="tune"][data-attr="oratory"]'); await page.waitForTimeout(150);
+  assert.match(await page.locator('.ui-tune').innerText(), /2 of 3 moves left/);
+  await page.click('[data-action="story-tab"][data-tab="paper"]'); await page.waitForSelector('.ui-hpaper');
+  await overflow('want'); await shot('10-want');
   // No quick start (owner rule 34): fill the blank builder as Peg Hollis of Peterborough and begin.
   await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
   await go('#new/full/5', '.ui-poster');

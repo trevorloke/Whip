@@ -18,7 +18,7 @@ export function render() {
       <div class="ui-emblems">${['PC', 'LIB', 'NDP', 'SC'].map((p) => art.emblem(p, { size: 64 })).join('')}</div>
       <div class="ui-title-actions">
         ${cont ? `<button type="button" class="ui-btn ui-btn--gold ui-btn--wide" data-action="continue">Continue: ${esc(cont.player || 'your member')}, week ${esc(cont.week ?? cont.savedWeek ?? '')}</button>` : ''}
-        <a class="ui-btn ${cont ? '' : 'ui-btn--gold '}ui-btn--wide" href="#zero">New game</a>
+        <a class="ui-btn ${cont ? '' : 'ui-btn--gold '}ui-btn--wide" href="#new">New game</a>
         <label class="ui-btn ui-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
       </div>
       <fieldset class="ui-gm-choose"><legend>Game master</legend>

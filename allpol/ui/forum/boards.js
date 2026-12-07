@@ -278,7 +278,7 @@ function clerkThreads(c) {
     `${p.name}, ${p.age}, ${p.gender === 'f' ? 'Member' : 'Member'} of Parliament for ${r.name} (${r.prov}). ${ptagLong(p.party)}. Elected 22 May 1979; ${p.priorService === 'first' ? 'first term' : p.priorService === 'second' ? 'second term (first elected 1974)' : 'a veteran of three Parliaments or more'}.`,
     `Background: ${(p.background || []).map((b) => b.replace(/_/g, ' ')).join(', ') || '—'}. Traits: ${(p.traits || []).map((t) => t.replace(/_/g, ' ')).join(', ') || '—'}. Languages: English ${p.lang.en ?? 0}/3, French ${p.lang.fr ?? 0}/3.`,
     `Ambitions on file: ${(p.ambitions || []).map((a) => a.replace(/_/g, ' ')).join(', ') || '—'}.`,
-    p.bio ? `Biography: ${p.bio}` : 'No biography lodged.',
+    p.bioKit ? `On file: ${p.bioKit}` : p.bio ? `Biography: ${p.bio}` : 'No biography lodged.',
   ];
   return [
     { id: 'cl-welcome', title: 'Welcome to the 31st Parliament: read this first', starter: CLERK(), week: 1, sticky: true, tags: ['Sticky'], posts: [

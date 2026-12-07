@@ -122,8 +122,8 @@ async function play(width) {
     await page.waitForSelector('.ui-title');
     await page.waitForFunction(() => /is in/.test(document.querySelector('.ui-gm-status')?.textContent || ''));
     await overflow('title'); await shot('01-title-online');
-    await page.click('a[href="#zero"]');
-    await page.waitForSelector('.ui-satire-sample');
+    await page.click('a[href="#new"]');
+    await page.waitForSelector('.ui-life');
     await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
     await go('#new/full/5', '.ui-poster');
     await page.click('[data-action="take-oath"]');

@@ -133,6 +133,7 @@ export const AMBITIONS = F({
   socred_national: 'Make SoCred a national force', bring_home: 'Bring the Games / an agency / a base home',
   pass_bill: 'Pass my bill', constitution: 'Change the Constitution', serve_25: 'Serve 25 years',
   run_paper: 'Run the paper everyone reads', kingmaker: 'Kingmaker',
+  win_seat: 'Win a seat in the House', scoop: 'Break the story everyone remembers', first_call: 'Be the first call they make', better_deal: 'A better deal for my people',
 });
 
 // §3.11 biography cap: composite +15, single outcome ±15%.
