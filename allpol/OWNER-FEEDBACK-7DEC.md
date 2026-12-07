@@ -32,3 +32,4 @@ Writing quality (top priority for the GM):
 - GM must respond specifically to what the player wrote; never generic. NPC replies thoughtful and responsive. Much more NPC posting in the forums.
 - Consistent AI judgements with better feedback and advice.
 - "Writing needs to 100x"; every interaction deeply considered; make the game more fun.
+- English-only game: French papers and broadcasts (La Presse, Le Devoir, Le Téléjournal, etc.) and francophone characters appear in English, as if translated. Keep French names/mastheads, but all text is English.
