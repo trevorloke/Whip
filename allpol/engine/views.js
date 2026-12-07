@@ -19,6 +19,7 @@
 // @typedef {{docId, band, score, Q, scores, flags, weakest, strongest, desk, held, preview, pickup, hansard?, heckle?, minister?, edge?, milestones}} DocResult
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
+import { conventionDiary } from './conventions.js';
 import { racesView } from './continuity.js';
 import { awayView, instructionsView, aideStop } from './aides.js';
 import { letterOptions } from './post.js';
@@ -365,7 +366,7 @@ export function endingView(state, world) {
 export function settingsView(state) { return { ...state.settings }; }
 export function diaryView(state, world) {
   const p = state.player;
-  return safe(() => diary(world, state.week, { sitting: !!state.house.sitting, travel: world.ridingById[p.ridingId]?.travelBand || 0 }), []);
+  return safe(() => diary(world, state.week, { sitting: !!state.house.sitting, travel: world.ridingById[p.ridingId]?.travelBand || 0, extra: safe(() => conventionDiary(state, world), []) }), []);
 }
 
 /** Dispatch by name: 'desk', 'thread:<id>', 'feed:<week>', … (ARCH §8.1). */

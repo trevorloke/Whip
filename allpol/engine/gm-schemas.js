@@ -201,10 +201,12 @@ export const SERVER_DOC_KINDS = [
 export const GAME_DOC_KINDS = [
   'press_release', 'caucus_speech', 'caucus_submission', 'so43', 'maiden_speech', 'debate_speech',
   'qp_question', 'qp_supplementary', 'pitch_letter', 'statement', 'town_hall', 'op_ed', 'cabinet_memo', 'news_story', 'column',
+  'convention_pitch', 'convention_resolution', 'convention_floor', 'leader_speech',
 ];
 export const DOC_KIND_TO_SERVER = {
   press_release: 'press_release', caucus_speech: 'caucus_remark', caucus_submission: 'memo',
   so43: 'speech', maiden_speech: 'speech', debate_speech: 'speech', qp_question: 'speech',
   qp_supplementary: 'speech', pitch_letter: 'letter', statement: 'press_release', town_hall: 'speech',
   op_ed: 'op_ed', cabinet_memo: 'cabinet_memo', news_story: 'news_story', column: 'column',
+  convention_pitch: 'letter', convention_resolution: 'memo', convention_floor: 'speech', leader_speech: 'convention_speech',
 };

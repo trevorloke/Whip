@@ -19,6 +19,7 @@ import { sceneFacts, composeExchange, composeChoices, composeReply, composeDebat
 import { issueLive } from './issues.js';
 import { roleLines } from './issuemeta.js';
 import { partyLines, partyView } from './party.js';
+import { conventionNow, conventionStatus } from './convscene.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, k) => state.parties?.[k]?.short || PN[k] || k;
@@ -934,6 +935,8 @@ export function liveNow(state, world) {
   }
   const last = (state.elections || []).slice(-1)[0];
   if (last && last.kind === 'general' && last.week >= state.week - 1) out.push({ id: 'night', href: '#night', label: 'Election night', note: 'Watch the results come in, province by province.', urgent: true });
+  // the parties' policy conventions: the bid for the host city, the resolutions book, the three days and the vote
+  try { out.push(...conventionNow(state, world)); } catch { /* the list goes on without it */ }
   return out;
 }
 
@@ -960,6 +963,7 @@ export function liveStatus(state, world) {
   }
   if (leadsParty(state) && posOf(state) !== 'mp') out.push(`No seat: ${p.name} leads the ${pname(state, p.party)}${state.government?.pm === p.id ? ' and the government' : ''} from outside the House and cannot rise in it; a stand-in speaks for the leader in Question Period, to the leader's plan.`);
   const be = Object.values(state.house?.byElections || {}).find((b) => b.status === 'called' && b.playerCandidate);
+  try { out.push(...conventionStatus(state, world)); } catch { /* a line less */ }
   if (be) out.push(`By-election: ${p.name} is the ${pname(state, p.party)} candidate in ${world.ridingById[be.ridingId]?.name || 'the riding'}; polling day is ${be.pollingWeek - state.week <= 0 ? 'this week' : `in ${be.pollingWeek - state.week} week${be.pollingWeek - state.week === 1 ? '' : 's'}`}.`);
   return out;
 }

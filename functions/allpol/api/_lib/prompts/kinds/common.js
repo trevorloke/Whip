@@ -34,6 +34,10 @@ export const FORM_GUIDE = {
   town_hall: 'remarks at a town hall or all-candidates-style meeting in the riding: spoken, plain, local, ready for a heckler; at most 1,200 words.',
   op_ed: 'an opinion piece for a newspaper: a clear argument, a hook, evidence and a close; at most 800 words.',
   cabinet_memo: 'a memorandum to Cabinet: the issue, background, options with costs, the recommendation and the communications plan, in the dry style of the Privy Council Office; at most 1,200 words.',
+  convention_pitch: 'a city\'s written pitch to a party\'s national executive to host its policy convention: the hall, the hotel rooms, the money guaranteed, and above all the political reason for choosing this city (a region the party must win, or has taken for granted); addressed to named party officers, businesslike, at most 450 words.',
+  convention_resolution: 'a resolution for a party policy convention: one or two WHEREAS clauses and a BE IT RESOLVED clause that commits the party to something definite; it must be something delegates could vote for or against, and it is read against the party\'s present line; at most 350 words.',
+  convention_floor: 'a speech from a floor microphone at a party policy convention, for or against a resolution: addressed to Mr. Chairman or Madam Chairman and the delegates, two to three minutes, one argument and one image, partisan among friends; at most 230 words.',
+  leader_speech: 'the party leader\'s major speech to the policy convention, given just before the delegates vote by secret ballot on the leader: it must answer what the convention did on the floor, speak to the party and to the country watching, and ask for the delegates\' confidence; at most 1,500 words.',
   // server generic kinds (when request.docKind is absent)
   speech: 'a speech in the House or to a public audience; at most 1,200 words.',
   caucus_remark: 'remarks to the party caucus behind closed doors; at most 1,200 words.',

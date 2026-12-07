@@ -16,6 +16,7 @@ import { logLive } from './liverecord.js';
 import { tickParty } from './party.js';
 import { leaveParty } from './membership.js';
 import { npcMoves } from './defection.js';
+import { tickConventions, onElectionCalled, onRaceOpened } from './convfloor.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -31,13 +32,14 @@ export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}
   state.flags.election_called = true;
   state.log.push({ week: state.week, type: 'election_called', cause, week_due: state.electionDue.week });
   wire(state, `Parliament is dissolved. Canadians vote in ${weeks} weeks.`);
+  onElectionCalled(state, world);   // a party convention that would fall in the campaign is put back
   return state.electionDue;
 }
 
 /** The government's own timing: a majority goes to the country near the end of its mandate; a minority sooner. */
 function maybeGovernmentCallsElection(state, world) {
   const g = state.government;
-  if (!g || state.electionDue || state.flags.campaign) return;
+  if (!g || state.electionDue || state.flags.campaign || g.caretaker) return;   // a caretaker Prime Minister advises no election
   const since = state.lastElectionWeek ?? 0;
   const age = state.week - since;
   const avg = state.polls?.latest?.avg || {};
@@ -158,6 +160,7 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   state.parties[party].leadershipOpen = true;
   state.log.push({ week: state.week, type: 'race_opened', party, cause });
   wire(state, `The ${pname(state, party)} leadership is open: ${cands.map((c) => nameOf(state, world, c.id)).join(', ')} are in.`);
+  onRaceOpened(state, world, race);   // the policy convention waits for the new leader
   return race;
 }
 
@@ -205,17 +208,8 @@ export function tickRaces(state, world) {
     }
     if (state.week >= race.conventionWeek) out.push(convention(state, world, race));
   }
-  // pressure on sitting leaders: a party far behind with a restless caucus opens a race
-  if (quarterOf(state.week) !== quarterOf(state.week - 1)) {
-    for (const k of partyIds(state, { includeOther: false })) {
-      const party = state.parties[k];
-      if (activeRace(state, k) || state.flags.campaign || !party.leaderId) continue;
-      // a leader the party has only just chosen is given time
-      if (party.leaderSince != null && state.week - party.leaderSince < 60) continue;
-      const risk = (party.leaderSecurity ?? 70) < 40 ? 0.35 : (party.discontent || 0) > 60 ? 0.2 : 0.03;
-      if (rngFor(state, 'leader-review', k, state.week).chance(risk)) out.push({ text: `${pname(state, k)} leader ${nameOf(state, world, party.leaderId)} announces a resignation.`, race: openRace(state, world, k, { cause: 'review' }) });
-    }
-  }
+  // leaders are reviewed by the members at the party's policy convention, every two years (conventions.js): the
+  // delegates' secret ballot, not a quarterly roll, decides whether a leader goes
   return out;
 }
 
@@ -304,6 +298,7 @@ export function npcDefections(state, world) { return npcMoves(state, world); }
 // ------------------------------------------------------------------------------------------------ the weekly hook
 /** Everything continuity does in a week (Resolve, after the House). Returns {election, news}. */
 export function tickContinuity(state, world) {
+  tickConventions(state, world);
   const races = tickRaces(state, world);
   // party membership (owner, 7 Dec): discipline, applications and invitations for the player, and the same process for NPCs
   const party = tickParty(state, world);

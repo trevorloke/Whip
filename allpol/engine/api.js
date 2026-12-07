@@ -8,7 +8,7 @@ import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
 import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
 import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './writing.js';
-import { openThread as openT, prepareExchange, applyReply, deliverUnanswered, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen, channelsFor } from './conversations.js';
+import { openThread as openT, prepareExchange, applyReply, deliverUnanswered, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen, channelsFor, freeHours as freeHoursOf } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
 import { openArc, stopConditions } from './events.js';
 import { contestByElection } from './elections.js';
@@ -32,6 +32,7 @@ import * as cands from './candidates.js';
 import * as obit from './obituary.js';
 import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
+import * as convScenes from './convscene.js';
 import { deskAnswer } from './askgm.js';
 import * as aides from './aides.js';
 import { partyView, partyAct as partyDo, historyView as partyHistory } from './party.js';
@@ -455,6 +456,8 @@ export class Game {
     const n = s.week + 1;
     if (stopConditions(s, this.world, n).length) return false;
     if (playerNeeded(s, this.world, n)) return false;
+    // any party's policy convention is a weekend to be at or to watch: its week opens on its own
+    if ((s.conventions?.list || []).some((c) => !['held', 'cancelled'].includes(c.status) && c.week === n && c.host)) return false;
     return true;
   }
   holdWeek(opts = {}) { return this.endWeek({ ...opts, hold: true }); }
@@ -514,6 +517,7 @@ export class Game {
     if (kind === 'campaign') return liveScenes.campaignScene(s, w);
     if (kind === 'nomination') return liveScenes.nominationScene(s, w);
     if (kind === 'seat') return liveScenes.seatScene(s, w);
+    if (kind === 'convention') return convScenes.convScene(s, w, arg);
     return liveScenes.liveNow(s, w);
   }
   /** The player's part in a scene. kind as above; act and arg depend on the scene. Returns {ok, text?, effects?, error?}. */
@@ -525,9 +529,32 @@ export class Game {
     else if (kind === 'campaign') r = liveScenes.campaignAct(s, w, act, arg);
     else if (kind === 'nomination') r = liveScenes.nominationAct(s, w, act, arg);
     else if (kind === 'seat') r = liveScenes.seatAct(s, w, act, arg);
+    else if (kind === 'convention') r = convScenes.convAct(s, w, id, act, arg);
     else r = { ok: false, error: 'No such scene.' };
     this.changed();
     return r;
+  }
+  // -------------------------------------------------------------------------------------------- policy conventions
+  /** A party's policy convention as the player sees it now (id: a convention, a party, or nothing for the player's own). */
+  convention(id = null) { return convScenes.convScene(this.state, this.world, id); }
+  /** The player's move in a convention: the bid, the resolutions, the organising, the three days, the decision after. */
+  conventionAct(id, act, arg = null, arg2 = null) { const r = convScenes.convAct(this.state, this.world, id, act, arg, arg2); this.changed(); return r; }
+  /** A staff draft of a convention piece ('pitch' | 'resolution' | 'floor' | 'speech') for the player to rewrite. */
+  conventionDraft(id, what, opts = {}) { return convScenes.writeDraft(this.state, this.world, id, what, opts); }
+  /** Write a convention piece and have it judged like any other writing; its band then does its work in the convention. */
+  async conventionWrite(id, what, text, opts = {}, { onDelta = null } = {}) {
+    const s = this.state, w = this.world;
+    const chk = convScenes.writeCheck(s, w, id, what, opts);
+    if (!chk.ok) return chk;
+    const clean = String(text || '').trim();
+    if (wordCount(clean) < chk.min) return { ok: false, error: `Write at least ${chk.min} words, or use the staff's draft as it stands.` };
+    if (chk.hours > freeHoursOf(s) + 1e-9) return { ok: false, error: `Needs ${chk.hours} free hours this week.` };
+    const docId = this.newDocument(chk.kind, { target: id, issue: chk.issue });
+    const res = await this.submitDocument(docId, { text: clean, title: opts.title || '' }, { onDelta });
+    if (res.error) return { ok: false, error: res.error };
+    const r = convScenes.writeApply(s, w, id, what, res.band || 'desk', clean, opts);
+    this.changed();
+    return { ...r, judged: res };
   }
   /**
    * Retire (or kill off) the character and carry on in the same world with a new one, built from creation choices.

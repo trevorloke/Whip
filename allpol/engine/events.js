@@ -2,6 +2,7 @@
 // preconditions, branch cards), the pool of event candidates the world turn picks from, arcs (phases, gatekeepers,
 // competitors, pitch-a-project), the M1a set pieces (Diefenbaker's seat, Prince Albert, the December vote, the
 // chapter end) and the fast-forward stop conditions.
+import { conventionStops } from './conventions.js';
 import { fitAnchor } from './history.js';
 import { ARCS } from './rules/balance.js';
 import { rngFor } from './rng.js';
@@ -365,5 +366,7 @@ export function stopConditions(state, world, w = state.week + 1, lastResolve = n
   // party membership: a hearing, a decision on an application, an invitation, a case or an applicant waiting on a
   // leader are never settled in the player's absence
   reasons.push(...partyStops(state, world, w));
+  // a policy convention: the player's own party's weekend, and the steps of it the player has a part in (conventions.js)
+  for (const r of conventionStops(state, world, w)) reasons.push(r);
   return reasons;
 }

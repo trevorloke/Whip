@@ -33,3 +33,23 @@ export function roleLines(issue, gov = 'PC', parties = ['PC', 'LIB', 'NDP', 'SC'
   for (const k of parties) { const v = linesFor(issue, k, gov); if (v.length) out[k] = v; }
   return out;
 }
+/**
+ * A party's lines on an issue as they stand in THIS game: what its last policy convention adopted on the file comes
+ * first (the positions the caucus is expected to hold and the whip enforces); the party's older lines follow only
+ * where the convention kept the party on the same side of the question.
+ */
+export function lineOf(state, issue, party, gov = state?.government?.party || 'PC') {
+  const id = typeof issue === 'string' ? issue : issue?.id;
+  const base = linesFor(issue, party, gov);
+  const a = state?.parties?.[party]?.lines?.[id];
+  if (!a || !a.text) return base;
+  const text = String(a.text).replace(/^stand by the party's position: to /, '');
+  const adopted = [`Our members settled this${a.city ? ` at ${a.city}` : ' at convention'}: this party will ${text}.`, `The party's position is the one its convention adopted${a.bound ? ', and it binds us' : ''}: to ${text}.`];
+  return a.stance >= 0 ? [...adopted, ...base] : adopted;
+}
+/** Every party's lines for the House as it stands in this game (see lineOf). */
+export function roleLinesIn(state, issue, gov = state?.government?.party || 'PC', parties = ['PC', 'LIB', 'NDP', 'SC']) {
+  const out = {};
+  for (const k of parties) { const v = lineOf(state, issue, k, gov); if (v.length) out[k] = v; }
+  return out;
+}

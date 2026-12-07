@@ -30,6 +30,11 @@ export const DOC_KINDS = F({
   op_ed: { label: 'Op-ed', column: 'press', attr: 'media', wordBand: [600, 900], cap: 950, hours: 4, audience: 'a daily paper', base: { press: 3, profile: 2, file: 2 }, pickup: true, channelBase: 'regional' },
   news_story: { label: 'News story', column: 'news', attr: 'media', wordBand: [250, 800], cap: 900, hours: 3, audience: 'your outlet\'s readers', base: { profile: 2, press: 2 }, pickup: true, channelBase: 'regional' },
   column: { label: 'Column', column: 'news', attr: 'media', wordBand: [500, 900], cap: 1000, hours: 4, audience: 'your outlet\'s readers', base: { profile: 3, press: 1 }, pickup: true, channelBase: 'regional' },
+  // policy conventions (owner, 7 Dec): a city's pitch to host, a resolution for the book, a floor speech, the leader's speech
+  convention_pitch: { label: 'Convention bid pitch', column: 'memo', attr: 'policy', wordBand: [150, 400], cap: 450, hours: 3, audience: "the party's national executive", base: { partyBase: 1 }, pickup: false },
+  convention_resolution: { label: 'Convention resolution', column: 'memo', attr: 'policy', wordBand: [60, 300], cap: 350, hours: 3, audience: 'the resolutions committee and the delegates', base: { partyBase: 1 }, pickup: false },
+  convention_floor: { label: 'Convention floor speech', column: 'convention', attr: 'oratory', wordBand: [60, 200], cap: 230, hours: 0, audience: 'the delegates at the microphones of a party convention', base: { partyBase: 1 }, pickup: false },
+  leader_speech: { label: "Leader's convention speech", column: 'convention', attr: 'oratory', wordBand: [300, 1300], cap: 1500, hours: 0, audience: 'the convention hall and the country watching', base: { profile: 2, press: 1 }, pickup: true, channelBase: 'national' },
   cabinet_memo: { label: 'Cabinet memo', column: 'memo', attr: 'policy', wordBand: [400, 1500], cap: 1600, hours: 6, audience: 'cabinet', base: {}, pickup: false, later: true },
 });
 
@@ -50,4 +55,4 @@ export const PICKUP = F({ base: 0.05, e: 0.30, hook: 0.15, profile: 0.10, cap: 0
 export const WEEKLY_WRITING_CAP = F({ profileNational: 3, localRiding: 6 });
 export const QP = F({ clipPickupBase: 0.10, clipPickupClip: 0.35, clipProfile: 3 });
 export const TRAIT_MODS = F({ silver_tongue: { spoken: 8 }, telegenic: { tv: 6 }, steady_hand: { crisis: 6 } });
-export const SPOKEN = ['caucus_speech', 'so43', 'maiden_speech', 'debate_speech', 'qp_question', 'qp_supplementary', 'town_hall'];
+export const SPOKEN = ['caucus_speech', 'so43', 'maiden_speech', 'debate_speech', 'qp_question', 'qp_supplementary', 'town_hall', 'convention_floor', 'leader_speech'];

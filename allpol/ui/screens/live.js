@@ -36,7 +36,7 @@ function index() {
   const races = g().races().filter((r) => r.status !== 'open');
   return `<section class="ui-live"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(st().week))}</p><h1>On now</h1><p>The events you can walk into this week: watch them as they happen, and take your turn when it comes.</p></header>
   <div class="ui-panel">${liveList(items, { empty: '<p class="ui-dim">Nothing is on this week: the House is not sitting, and no race, campaign or nomination is under way. The next sitting brings Question Period back.</p>' })}</div>
-  <div class="ui-panel"><h2>Seen already</h2><p class="ui-more-link"><a href="#results">Election results ›</a> · <a href="#polls">The polling brief ›</a>${races.map((r) => ` · <a href="#race/${esc(r.id)}">${esc(r.partyName)} convention ›</a>`).join('')}</p></div></section>`;
+  <div class="ui-panel"><h2>Seen already</h2><p class="ui-more-link"><a href="#results">Election results ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#convention">The party conventions ›</a>${races.map((r) => ` · <a href="#race/${esc(r.id)}">${esc(r.partyName)} convention ›</a>`).join('')}</p></div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ Question Period

@@ -1,6 +1,7 @@
 // Writing (DESIGN §13.3–§13.4, §2.2; ARCH §3 writing.js): briefs, the aide's pre-read (code only, free), aide
 // drafts (0.5×, never a Flop), Q and Score, result bands, reach and pickup, Triumph tracking, and the player's
 // story for the front page when a pickup roll succeeds.
+import { lineOf } from './issuemeta.js';
 import { im } from './issuemeta.js';
 import { issueLive } from './issues.js';
 import { sourcingMod } from './gallery.js';
@@ -24,7 +25,8 @@ export function briefFor(state, world, kind, { target = null, issue = null } = {
   const issues = liveIssues(state, world);
   const iss = issue ? world.issueById?.[issue] || issues.find((x) => x.id === issue) : issues[0];
   const local = ['press_release', 'so43', 'town_hall', 'statement'].includes(kind) && target !== 'national';
-  const partyLine = iss?.partyLines?.[state.player.party] || world.lexicon?.partyLines?.[state.player.party]?.[iss?.id] || null;
+  // what the party's last convention adopted on the file is the line a member is judged against
+  const partyLine = (iss && state.parties?.[state.player.party]?.lines?.[iss.id] ? lineOf(state, iss, state.player.party)[0] : null) || iss?.partyLines?.[state.player.party] || world.lexicon?.partyLines?.[state.player.party]?.[iss?.id] || null;
   return {
     kind, title: k.label, audience: k.audience, wordBand: k.wordBand, cap: k.cap, rubricColumn: k.column, weights: RUBRIC[k.column],
     issue: iss ? { id: iss.id, title: iss.title } : null, partyLine: partyLine ? truncWords(partyLine, 60) : null,

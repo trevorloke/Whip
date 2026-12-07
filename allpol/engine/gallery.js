@@ -9,7 +9,7 @@
 //  - coverage: an event covered from the Gallery is told as what happened there (coverNarration), from the state of
 //    the game: who was on their feet, what was said, what the reporter came away with and why.
 import { weekColour } from './worktold.js';
-import { linesFor } from './issuemeta.js';
+import { linesFor, lineOf as lineIn } from './issuemeta.js';
 import { issueOfText } from './applause.js';
 import { applyDelta } from './effects.js';
 import { rngFrom } from './rng.js';
@@ -173,7 +173,7 @@ export function interviewBrief(state, world, thread, text) {
     name: n.name || 'the member', party, partyAdj: PN[party] || 'party', role, portfolio: min && min.title !== 'Prime Minister' ? min.title : null, inGov: party === gov, govAdj: PN[gov] || 'governing',
     topic, asked, yesno: YESNO.test(asked.replace(/^[^,]{0,40},\s*(on the record:?\s*)?/i, '').replace(/^(and|but|so)\s+/i, '')), hard: /critics|ducking|why should|admit|resign|failed|broken|embarrass|believe/i.test(text), again: /said that before|what has changed|last time|again/i.test(text),
     background: BACKGROUND.test(text), issueId: iss?.id || null, say: iss ? (iss.say || lowerKeep(iss.title)) : lowerKeep(topic),
-    lines: iss ? linesFor(iss, party, gov) : [], rivalLine: iss && rival ? (linesFor(iss, rival, gov)[0] || null) : null, rivalAdj: PN[rival] || 'other',
+    lines: iss ? lineIn(state, iss, party, gov) : [], rivalLine: iss && rival ? (linesFor(iss, rival, gov)[0] || null) : null, rivalAdj: PN[rival] || 'other',
     riding: rid ? world.ridingById?.[rid]?.name || null : null, n: said.length + 1, said,
     facts: { pi: F.pi, u: F.u, bank: F.bank, month: F.month, weeksIn: F.weeksIn, minority: F.minority, short: F.short, govSeats: F.govSeats, majority: F.majority, poll: F.poll ? { gov: F.poll.gov, lead: F.poll.lead, leadPct: F.poll.leadPct, gap: F.poll.gap, name: F.poll.pollster } : null, race: !!(state.races || []).some((r) => r.status === 'open' && r.party === party), campaign: !!state.flags?.campaign },
     outlet: outletName(state, world), noDeal: true,
