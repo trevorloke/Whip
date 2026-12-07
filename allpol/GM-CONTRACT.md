@@ -157,7 +157,7 @@ The player's message itself is `data.submission` (≤ 120 words, ≤ 40 for a no
 **Scrums** (M1a public channel) are one-to-one exchanges in a `scrum` thread: 2–3 Gallery reporters are present, code picks which one asks each round (round-robin by regard and beat), and each exchange is an ordinary `npc_turn` with that reporter's full card; `ctx.thread.present` lists the others for colour. Up to 3 exchanges; `will_leak` is never offered (it is all on the record). The mood picks the reporter's caricature expression in the UI.
 Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship in M1b.
 
-### 5.4 `world_turn` — end of week (or a bundle of fast-forwarded weeks)
+### 5.4 `world_turn` — end of the turn (one week, or a bundle: a two-week turn, a fast-forward)
 
 `ctx`:
 ```json
@@ -187,10 +187,13 @@ Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship 
   "coverage": [{"topic":"leadership|election|by-election|campaign","headline":"…","facts":"≤150 words of code facts"}],
   "adviceDue": true,
   "adviceHints": ["≤6 short lines: what the desk would raise with the player"],
+  "liveScenes": ["≤13 lines (engine/live.js liveLines): where the player's nomination fight, leadership race, campaign or by-election stands, then what the player did in live scenes this turn, e.g. 'wk 20, Question Period: Jane Hollis asked John Crosbie, the Minister of Finance, about interest rates …: \"…\" The minister took the question as notice …'. A line marked '(private plan, not public)' is a plan nobody outside the player's office knows"],
   "doorstepHint": "≤25 words of code facts for the one-line doorstep read"
 }
 ```
 Result: `WORLD_SCHEMA`. **Schema 1.2 (owner feedback 7 Dec, writing quality):** everything is written in English (French outlets and francophone characters appear translated; names and mastheads stay French). `headlines[]` items carry `deck` and `body` (the lead for an outlet runs 220–420 words in 4–7 paragraphs; `LIMITS.world_turn.bodyWords`); `broadcasts[]` gives each `tv` outlet a rundown of `segments` (`open|report|graphic|interview|panel|close`; a `graphic` names a `graphic_id` from `ctx.tvGraphics`, whose figures are the code's); `forum_posts[]` fills `ctx.forumSlots` by `slot_id` (a slot with `reply_to` must answer that passage of the player's writing); `gm_advice` is the GM's private word to the player (written when `ctx.adviceDue`, or whenever the turn calls for it; ≤ `LIMITS.world_turn.adviceWords`). All four are tolerant: when a field is missing or fails validation the engine's copy desk (`engine/copydesk.js`) composes it from the game state, so desk mode and live mode produce the same shape (`feed.broadcasts`, `feed.graphics`, `state.press.forum[week]`, `wrap.advice`). The fast-forward bundle does not send the new ctx keys. News-feed rules: at least one headline per outlet listed; the `tv` outlet's headline is the bulletin's lead (rendered as The Nightly card); when `playerStory.picked_up` is true one headline must be about the player and may adapt `headline_hint`; commentary of kind `callin` is 1–3 phone-in callers in plain voices (≤ 60 words, "Caller from Lakefield: …"); kind `cartoon` is the **caption** for `ctx.cartoon` (code chose the scene and cast; ART draws it); real-person rules apply to every line, cartoons included (political metaphor only). Code chooses NPC actions, gossip truth, inbox senders and anchor outcomes; the GM only picks events from `candidates` (at most `maxEvents`, params within `allowed`) and writes the words. Validation: every `candidate_id`, `npc_id`+`action`, `gossip_id`, `slot_id`, `anchor_id`, `voice_id`, `outlet_id` and `new_npcs.slot_id` must be in what was sent; counts and lengths per `LIMITS.world_turn`; `canon_updates` kept only if `source_event` names an event or anchor that happened this turn and the fact passes the imperative/meta lint. A missing item is filled from templates (`data/templates-text.json`).
+
+**Live scenes (7 Dec gaps):** `liveScenes` also rides in the `judge`, `qp_exchange` and `npc_turn` ctx (≤ 6 lines; private plans are left out of `npc_turn`). A world turn that covers more than one week (the second week of a two-week turn, the last week of a fast-forward) is built by the same context builder as any turn (`turn.js worldCtx`): `weeks` lists every week covered, `ledgerDigest` carries the earlier weeks' lines first (`wk N: …`, including their anchors' outcomes), and `liveScenes` reaches back over all of them.
 
 ### 5.5 `compact` — thread summary (M1a use only)
 

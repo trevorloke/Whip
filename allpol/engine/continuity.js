@@ -11,6 +11,7 @@ import { generateNpc, isActive, dyn } from './npc.js';
 import { isSitting, quarterOf } from './time.js';
 import { clamp, round } from './util.js';
 import { raceWeek, conventionSpeech, tickNomination } from './live.js';
+import { logLive } from './liverecord.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -161,6 +162,7 @@ export function enterRace(state, world, party = state.player.party) {
   race.candidates.push({ id: p.id, support: 6 + (p.meters.caucus - 35) / 3 + (p.meters.profile || 0) / 8 });
   applyDelta(state, { path: 'stress', amount: 8, reason: 'Running for the leadership', kind: 'event' });
   state.log.push({ week: state.week, type: 'race_entered', party });
+  logLive(state, { kind: 'race', what: `entered the race for the ${pname(state, party)} leadership` });
   return { ok: true };
 }
 
@@ -175,6 +177,7 @@ export function endorse(state, world, candidateId) {
   race.endorsements[p.id] = candidateId;
   c.support += 1.5 + (p.meters.caucus || 0) / 25 + (p.meters.profile || 0) / 40;
   state.log.push({ week: state.week, type: 'endorsed', ref: candidateId });
+  logLive(state, { kind: 'race', vs: nameOf(state, world, candidateId), what: `endorsed ${nameOf(state, world, candidateId)} for the ${pname(state, p.party)} leadership` });
   return { ok: true, boost: round(c.support, 1) };
 }
 
@@ -246,6 +249,13 @@ function convention(state, world, race) {
   else if (race.plan?.ifOut === race.winner && race.candidates.some((c) => c.id === p.id)) applyDelta(state, { path: 'leader.loyalty', amount: 18, reason: 'Made the new leader on the convention floor', kind: 'event', noCurve: true });
   else if (race.endorsements[p.id] && p.party === race.party) applyDelta(state, { path: 'leader.loyalty', amount: -8, reason: 'Backed another candidate', kind: 'event', noCurve: true });
   state.log.push({ week: state.week, type: 'race_decided', party: race.party, winner: race.winner, ballots: race.ballots.length });
+  {
+    const nth = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][race.ballots.length - 1];
+    const ran = race.candidates.some((c) => c.id === p.id), backed = race.endorsements[p.id];
+    if (race.winner === p.id) logLive(state, { kind: 'race', won: true, what: `won the ${pname(state, race.party)} leadership on the ${nth} ballot`, how: race.speechNote ? race.speechNote.replace(/\bYour speech\b/g, 'The speech') : null });
+    else if (ran) { const out = race.ballots.find((b) => b.dropped === p.id); logLive(state, { kind: 'race', won: false, vs: nameOf(state, world, race.winner), what: `lost the ${pname(state, race.party)} leadership to ${nameOf(state, world, race.winner)}, who won on the ${nth} ballot`, how: out ? `${p.name} was dropped after the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][out.ballot - 1]} ballot${race.plan?.ifOut && out.to ? ` and walked to ${nameOf(state, world, race.plan.ifOut)}'s box` : ''}.` : `${p.name} was on the last ballot.` }); }
+    else if (backed) logLive(state, { kind: 'race', won: backed === race.winner, vs: nameOf(state, world, race.winner), what: backed === race.winner ? `backed the winner: ${nameOf(state, world, race.winner)} took the ${pname(state, race.party)} leadership on the ${nth} ballot` : `backed ${nameOf(state, world, backed)}, who lost the ${pname(state, race.party)} leadership to ${nameOf(state, world, race.winner)} on the ${nth} ballot` });
+  }
   const text = `${nameOf(state, world, race.winner)} wins the ${pname(state, race.party)} leadership on the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][race.ballots.length - 1]} ballot.`;
   wire(state, text);
   return { text, race };

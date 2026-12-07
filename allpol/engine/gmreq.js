@@ -10,6 +10,8 @@ import { hashSeed } from './rng.js';
 import { truncWords, wordCount } from './util.js';
 import { POSTS } from './rules/thresholds.js';
 import { POSITIONS } from './creation.js';
+import { liveLines } from './live.js';
+import { liveRecord } from './liverecord.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -104,6 +106,9 @@ export function buildPayload(state, world, kind, args = {}) {
       // API.md: the judge reads the speaker from request.context and lets only request.npcs react.
       context: speakerContext(state, world),
       npcs: voices.map((v) => ({ id: v.id })),
+      // the speaker's live scenes this turn (Question Period, races, the campaign, scrums): context for relevance,
+      // the reactions and the advice; never a reason to change a score
+      liveScenes: liveLines(state, world, { max: 6 }),
     };
     if (kind === 'qp_exchange') {
       const q = state.house.qpRoster[state.week] || {};
@@ -116,8 +121,12 @@ export function buildPayload(state, world, kind, args = {}) {
     ctx = {
       thread: { id: t.id, channel: t.channel, privacy: t.privacy, topic: t.topic, summary: t.summary, last: t.exchanges.slice(-6).map((e) => ({ who: e.who === state.player.id ? 'player' : e.who, text: e.text })), present: t.present || undefined },
       npc: fullCard(state, world, t.npcId), playerMessageWords: wordCount(text), menus: args.menus, exchangeNo: args.exchangeNo, exchangeCap: args.cap,
+      // what the player has just done in public (Question Period, a debate, a tour stop, a scrum): people have seen it
+      liveScenes: liveLines(state, world, { max: 6 }).filter((l) => !/\(private plan/.test(l)),
     };
     if (!ctx.thread.present) delete ctx.thread.present;
+    // desk mode reads the same record in its structured form (never sent to the server: toBody takes ctx only)
+    base.deskLive = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what && !/^(watched|sat through)/.test(e.what)).slice(-2).map((e) => ({ what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }));
     Object.assign(base, { submission: text, lang: ctx.npc?.lang || 'en' });
   } else if (kind === 'world_turn') {
     ctx = args.ctx;

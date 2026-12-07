@@ -12,6 +12,7 @@ import { partyOf } from './parties.js';
 import { stripTags } from './lint.js';
 import { clamp, wordCount, truncWords, round } from './util.js';
 import { objCounters } from './activities.js';
+import { logLive } from './liverecord.js';
 
 export const CHANNELS = Object.freeze({
   phone: { label: 'Phone call', cap: 6, private: true },
@@ -460,6 +461,7 @@ export function openScrum(state, world, { topic = '' } = {}) {
   };
   state.stats.scrums++;
   state.stats.threadsOpened++;
+  logLive(state, { kind: 'press', ref: id, topic: state.threads[id].topic || null, what: `took questions in a scrum in the foyer${state.threads[id].topic ? ` on ${state.threads[id].topic}` : ''}, with ${present.map((r) => world.npcs[r]?.name).filter(Boolean).join(', ')} pressing` });
   return { threadId: id, reporters: present };
 }
 function rotateScrum(state, world, t) {

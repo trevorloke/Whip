@@ -21,6 +21,7 @@ import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './hous
 import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { situation, tvGraphics, forumSlots, deskForumPost, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
+import { liveLines } from './live.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
@@ -122,10 +123,12 @@ export function briefing(state, world) {
 /**
  * Resolve the open week in strict code order and run the one world turn. Works on a clone so a failure never
  * corrupts the live game. Returns {state, wrap}.
- * @param {{hold?: boolean, halfVariance?: boolean, noAI?: boolean, onProgress?: function}} opts
+ * @param {{hold?: boolean, halfVariance?: boolean, noAI?: boolean, onProgress?: function, bundle?: {weeks: number[], lines: string[]}}} opts
+ *   bundle: the earlier weeks this world turn also covers (the first week of a two-week turn, the quiet weeks of a
+ *   fast-forward): the GM gets the same context as any turn, with those weeks' digest in front
  */
 export async function resolveWeek(state0, world, gm, opts = {}) {
-  const { hold = false, halfVariance = false, noAI = false, onProgress = null } = opts;
+  const { hold = false, halfVariance = false, noAI = false, onProgress = null, bundle = null } = opts;
   const state = clone(state0);
   const p = state.player;
   const wk = state.week;
@@ -229,7 +232,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const S = situation(state, world);
   const slots = forumSlots(state, world, { S, stories: wp.stories });
   const dueAdvice = adviceDue(state, world, { S });
-  const ctx = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp, S, slots, dueAdvice });
+  const ctx1 = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp, S, slots, dueAdvice });
+  const ctx = bundle?.weeks?.length ? bundleCtx(state, world, ctx1, bundle) : ctx1;
   const payload = buildPayload(state, world, 'world_turn', { ctx });
   let wt = null, wtSource = 'desk';
   const caller = noAI || !gm ? deskWorld(world) : gm;
@@ -269,7 +273,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   state.lastWrap = wrap;
   pruneFeeds(state);
   state.phase = 'wrap';
-  return { state, wrap, resolve: { menaces, anchors, docs } };
+  return { state, wrap, resolve: { menaces, anchors, docs, ctx: ctx1 } };
 }
 
 function fixedBlockEffects(state, world) {
@@ -345,7 +349,19 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     forumSlots: slots.map((f) => ({ slot_id: f.slot_id, npc_id: f.npc_id, name: world.npcs[f.npc_id]?.name || '', party: world.npcs[f.npc_id]?.party || null, board: f.board, topic: truncWords(f.topic, 14), reply_to: f.reply_to || null })),
     coverage: specialStories(state, world, { S, odef: { id: 'ctx' } }).slice(0, 4).map((x) => ({ topic: x.topic, headline: x.headline, facts: truncWords(x.body.slice(0, x.topic === 'election' ? 4 : 2).join(' '), 150) })),
     adviceDue: !!dueAdvice, adviceHints: adviceHints(state, world, { S }),
+    // the player's live scenes this turn: where a nomination fight, a leadership race or a campaign stands, and what
+    // the player asked or answered in Question Period, planned and did in debates, on tour, in scrums
+    liveScenes: liveLines(state, world),
   };
+}
+/** What a later world turn needs to know of an earlier week it also covers (a two-week turn, a fast-forward). */
+export function bundleLines(week, ctx) {
+  return [...(ctx?.ledgerDigest || []).map((l) => `wk ${week}: ${l}`), ...(ctx?.anchorsDue || []).filter((a) => a.outcome).map((a) => truncWords(`wk ${week}: ${a.title}: ${a.outcome}`, 40))];
+}
+/** The context of a world turn that covers several weeks: the normal context, with the earlier weeks in front. */
+function bundleCtx(state, world, ctx, bundle) {
+  const weeks = [...new Set([...bundle.weeks, state.week])].sort((a, b) => a - b);
+  return { ...ctx, weeks, ledgerDigest: [...(bundle.lines || []).slice(-10), ...ctx.ledgerDigest.map((l) => `wk ${state.week}: ${l}`)].slice(-16), liveScenes: liveLines(state, world, { weeks: Math.max(2, weeks.length) }) };
 }
 const deskCache = new WeakMap();
 function deskWorld(world) { if (!deskCache.has(world)) deskCache.set(world, createMockGM({ world, desk: true })); return deskCache.get(world); }
@@ -384,7 +400,10 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
   const wraps = [];
   let stopReason = null;
   let last = null;
+  let written = false; // the last week's world turn went to the game master with the whole batch in its context
+  const lines = [];
   const lapsedCards = [];
+  const useGm = !!gm && !gm.noDigest;
   for (let i = 0; i < maxWeeks; i++) {
     const w = state.week + 1;
     if (isSitting(world, w)) { stopReason = { kind: 'sitting', text: 'The House sits.' }; break; }
@@ -394,18 +413,30 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
     const lapsed = state.hand.filter((h) => h.urgent);
     if (lapsed.length) { state.hand = state.hand.filter((h) => !h.urgent); state.log.push({ week: state.week, type: 'cards_lapsed', n: lapsed.length }); lapsedCards.push(...lapsed.map((h) => h.title || h.cardId || h.id)); }
     beginWeek(state, world, { autoPlan: true });
-    const r = await resolveWeek(state, world, gm, { halfVariance: true, noAI: true, onProgress });
+    // The quiet weeks run at the desk. The week the batch is expected to end on gets the one world turn, built by
+    // the same context builder as any turn (every context key, the live-scene record included) and told which
+    // weeks it covers; if the batch ends early instead, the digest call below does the same job.
+    const lastOne = useGm && (i === maxWeeks - 1 || isSitting(world, w + 1) || stopConditions(state, world, w + 1).length > 0);
+    const r = await resolveWeek(state, world, gm, { halfVariance: true, noAI: !lastOne, onProgress, bundle: lastOne ? { weeks: weeks.slice(), lines: lines.slice() } : null });
     state = r.state;
     last = r.resolve;
+    written = lastOne;
+    lines.push(...bundleLines(w, r.resolve.ctx));
     weeks.push(w); wraps.push(r.wrap);
     if (state.ending) break;
     if (r.resolve.menaces.surfaced.length || r.resolve.menaces.crossings.length) { stopReason = { kind: 'scandal', text: r.resolve.menaces.surfaced.length ? 'Something from your past has surfaced in the papers. Read the wrap.' : 'A rumour about you has crossed a line.' }; break; }
   }
-  if (weeks.length && gm && !gm.noDigest) {
-    const payload = buildPayload(state, world, 'world_turn', { ctx: { weeks, ledgerDigest: [], candidates: [], maxEvents: 0, anchorsDue: [], npcMoves: [], gossip: [], inboxSlots: [], commentaryVoices: [], cartoon: null, outlets: outletsForWeek(state, world), playerStory: { picked_up: false, outlet_id: null, headline_hint: null, quotable: null }, newNpcSlots: [], headlineBand: [5, 8], doorstepHint: '' } });
-    const res = await gm.call('world_turn', payload, {});
+  const end = weeks[weeks.length - 1];
+  if (weeks.length && written) state.wraps[end].digest = state.wraps[end].summary;
+  else if (weeks.length && useGm && last?.ctx) {
+    // the batch stopped on a week the desk wrote: one digest call, with the full context of that week and nothing to pick or fill
+    const ctx = { ...last.ctx, weeks, ledgerDigest: lines.slice(-16), candidates: [], maxEvents: 0, inboxSlots: [], newNpcSlots: [], forumSlots: [], commentaryVoices: [], cartoon: null, npcMoves: [], gossip: [], headlineBand: [5, 8], adviceDue: true, liveScenes: liveLines(state, world, { weeks: Math.max(2, weeks.length) }) };
+    const res = await gm.call('world_turn', buildPayload(state, world, 'world_turn', { ctx }), {});
     const v = res?.ok ? res.result : null;
-    if (v) state.wraps[weeks[weeks.length - 1]].digest = v.week_summary;
+    if (v) {
+      state.wraps[end].digest = v.week_summary;
+      if (v.gm_advice && !res.desk) { state.wraps[end].advice = v.gm_advice; if (state.lastWrap?.week === end) state.lastWrap.advice = v.gm_advice; }
+    }
   }
   return { state, weeks, stopReason, wraps, wrap: wraps[wraps.length - 1] || null, lapsed: lapsedCards };
 }

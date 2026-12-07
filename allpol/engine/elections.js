@@ -8,6 +8,7 @@ import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { byElection, projectNow, SEAT_MODEL } from './seats.js';
 import { normalize, round, clamp } from './util.js';
+import { logLive } from './liverecord.js';
 
 const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
 const pn = (k) => PN[k] || k;
@@ -242,6 +243,12 @@ export function tickCampaign(state, world) {
     if (b.id === 'debate') {
       const best = Object.entries(ev.effects).sort((a, c) => c[1] - a[1])[0][0];
       ev.text += ` The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || pn(best)} won it.`;
+      const mine = state.player.party;
+      if (state.parties[mine]?.leaderId === state.player.id && ev.effects[mine] != null) {
+        const order = Object.entries(ev.effects).sort((a, c) => c[1] - a[1]).map(([k]) => k), at = order.indexOf(mine);
+        const PLAN = { attack: 'putting the Prime Minister on trial', statesman: 'looking like a Prime Minister', kitchen: 'talking past the others to the kitchen table' };
+        logLive(state, { kind: 'campaign', won: at === 0 ? true : at === order.length - 1 ? false : null, what: `fought the televised leaders' debate by ${PLAN[ev.playerStyle] || PLAN.statesman}`, how: at === 0 ? 'The consensus of the pundits: it was the winning performance.' : `The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || pn(best)} won it; ${state.player.name} placed ${['first', 'second', 'third', 'fourth', 'fifth'][at] || 'last'} of ${order.length}.` });
+      }
     }
     C.events.push(ev);
     out.push({ text: ev.text });

@@ -7,6 +7,7 @@
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
 import { round, cap1, truncWords, words } from './util.js';
+import { liveRecord } from './liverecord.js';
 
 // ------------------------------------------------------------------------------------------------ small helpers
 const hash = (...parts) => { let h = 2166136261; for (const c of parts.join('|')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -29,7 +30,13 @@ const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
 const sgn = (x) => (x > 0 ? `up ${round(x, 1)}` : x < 0 ? `down ${round(-x, 1)}` : 'unchanged');
 const ridingOf = (state, world) => world.ridingById?.[state.player.ridingId]?.name || 'the riding';
 const POSITION = { mp: 'the member for', candidate: 'the candidate in', senator: 'the Senator from', staffer: 'a party strategist from', organiser: 'a party organiser from', media: 'the Gallery reporter from' };
-export const playerTag = (state, world) => `${POSITION[state.player.position || 'mp'] || 'the member for'} ${ridingOf(state, world)}`;
+export const playerTag = (state, world) => {
+  const p = state.player;
+  if (p.position !== 'media' && state.government?.pm === p.id) return 'the Prime Minister';
+  if (p.position !== 'media' && state.parties?.[p.party]?.leaderId === p.id) return `the ${ADJ[p.party] || state.parties[p.party]?.short || p.party} leader`;
+  if (p.ridingDeferred && p.position && p.position !== 'mp') return { candidate: 'a candidate still looking for a riding', staffer: 'a party strategist', organiser: 'a party organiser', media: 'of the Press Gallery' }[p.position] || 'a party figure';
+  return `${POSITION[p.position || 'mp'] || 'the member for'} ${ridingOf(state, world)}`;
+};
 
 // The Créditistes' lines in the data are in French; the game prints English (as if translated).
 const SC_EN = {
@@ -85,7 +92,12 @@ export function situation(state, world) {
   const p = state.player;
   const docs = Object.values(p.docs || {}).filter((d) => (d.week === wk || d.week === wk - 1) && d.text && !d.aide && ['judged', 'applied'].includes(d.status));
   const leader = (k) => nm(state, world, state.parties[k]?.leaderId);
-  return { wk, date: state.date, ids, seats, total, majority, gov, opp, minority: seats[gov] < majority, short: Math.max(0, majority - (seats[gov] || 0)), pm: nm(state, world, state.government?.pm) || leader(gov), leader, poll, prevPoll, econ, divisions, races, decided, reports, campaign, byCalled, docs, sitting: isSitting(world, wk), sittingNext: isSitting(world, wk + 1) };
+  // what the player did in the turn's live scenes, in public (liverecord.js): Question Period, races, the trail, scrums
+  let liveRec = [];
+  try { liveRec = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what); } catch { liveRec = []; }
+  const weight = (e) => (e.quote ? 3 : 0) + (e.won != null ? 2 : 0) + (e.kind === 'qp' && /^(asked|answered|directed|set)/.test(e.what) ? 2 : 0) + (/^(won|lost|fought|spoke)/.test(e.what) ? 3 : 0) + (/^(watched|sat|thumped)/.test(e.what) ? -3 : 0) + (e.week === wk ? 1 : 0);
+  const live = liveRec.slice().sort((a, b) => weight(b) - weight(a)).slice(0, 4);
+  return { live, wk, date: state.date, ids, seats, total, majority, gov, opp, minority: seats[gov] < majority, short: Math.max(0, majority - (seats[gov] || 0)), pm: nm(state, world, state.government?.pm) || leader(gov), leader, poll, prevPoll, econ, divisions, races, decided, reports, campaign, byCalled, docs, sitting: isSitting(world, wk), sittingNext: isSitting(world, wk + 1) };
 }
 const PLANKS = [
   'a balanced budget inside four years and no new taxes on gasoline', 'an industrial strategy with Canadian ownership at its centre', 'a new deal with the provinces, starting with energy revenues',
@@ -173,6 +185,31 @@ function playerPara(S, state, world, issueId, k) {
   const tail = band === 'good' ? pk([' The line was being repeated in the lobbies by evening.', ' It was noticed on both sides of the House.', ' Reporters asked for copies.'], k) : band === 'bad' ? pk([' It did not travel far.', ' The front bench did not pick it up.'], k) : '';
   return `Among those heard from was ${p.name}, ${playerTag(state, world)}, ${how}: "${truncWords(q, 40)}"${tail}`;
 }
+// The player's live scene as the papers saw it (desk mode's answer to the live GM's use of ctx.liveScenes).
+const LIVE_WHERE = { qp: 'In the Commons', race: 'On the leadership trail', campaign: 'On the campaign trail', nomination: 'In the riding', press: 'On the Hill', seat: 'In the by-election' };
+const LIVE_READ = {
+  good: ['It was the exchange the Gallery was still talking about at the dinner hour.', 'Members on both sides took note.', 'The other parties\' researchers were seen asking for the transcript.', 'It will be clipped, quoted and used.', 'By evening the line was being repeated in the lobbies.'],
+  bad: ['It will be remembered for the wrong reasons.', 'The other side could hardly believe its luck.', 'Friends called it a bad day; rivals called it a pattern.', 'It was not the week\'s best moment, and those close by did not pretend otherwise.'],
+  mid: ['It changed no votes and made no enemies.', 'It was noted, if not much more.', 'The Gallery filed it and moved on.', 'It is the kind of work that shows up later, or not at all.'],
+};
+export function livePara(S, state, world, k = 0, { which = null } = {}) {
+  const L = S.live || [];
+  if (!L.length) return null;
+  const e = which ?? L[hash(k, S.wk, 'lv') % Math.min(2, L.length)];
+  const p = state.player, tag = playerTag(state, world), name = p.name;
+  const q = e.quote ? `"${String(e.quote).replace(/"/g, '\'')}"` : null;
+  const band = e.won === true ? 'good' : e.won === false ? 'bad' : 'mid';
+  const read = pk(LIVE_READ[band], k, e.what, 'r');
+  const how = e.how || '';
+  const where = LIVE_WHERE[e.kind] || 'This week';
+  const forms = [
+    `${where}, ${name}, ${tag}, ${e.what}${q ? `, saying: ${q}` : '.'} ${how} ${read}`,
+    `${name}, ${tag}, ${e.what}${q ? `: ${q}` : '.'} ${how} ${read}`,
+    `It was also the week ${name}, ${tag}, ${e.what}. ${q ? `The words were these: ${q} ` : ''}${how} ${read}`,
+    `${how ? `${how} That was the upshot when ${name}, ${tag}, ${e.what}.` : `${name}, ${tag}, ${e.what}.`}${q ? ` The record has it as: ${q}` : ''} ${read}`,
+  ];
+  return forms[hash(k, e.week, e.what) % forms.length].replace(/\s+/g, ' ').replace(/\.\./g, '.').trim();
+}
 function nextPara(S, state, world, k) {
   const bits = [];
   if (S.campaign) bits.push(S.campaign.weeksLeft != null && S.campaign.weeksLeft > 0 ? `Polling day is ${num(S.campaign.weeksLeft)} week${S.campaign.weeksLeft === 1 ? '' : 's'} away, and everything said this week was said with that in mind.` : 'The country votes next, and nothing else will be decided until it has.');
@@ -254,6 +291,11 @@ export function composeStory(state, world, { S = situation(state, world), odef =
     else if (step === 'player') para = playerPara(S, state, world, issueId, hash(odef.id, S.wk));
     else if (step === 'next') para = nextPara(S, state, world, hash(odef.id, S.wk, k));
     if (para && !has(para)) body.push(para);
+  }
+  // the player's live scene (Question Period, a debate, the trail, a scrum): two outlets in three carry it in the lead
+  if (lead && S.live?.length && !mega && hash(odef.id, S.wk, 'live') % 3 !== 0) {
+    const lp = livePara(S, state, world, hash(odef.id, S.wk));
+    if (lp && !has(lp)) body.splice(Math.max(1, body.length - 1), 0, lp);
   }
   return body;
 }
@@ -403,6 +445,11 @@ export function composeColumn(state, world, voice = {}, { S = situation(state, w
   const mine = S.docs.find((d) => landed(d) === 'good') || (hash(key, 3) % 3 === 0 ? S.docs[0] : null);
   let turn = fillv(pk(COL_TURN, key, 4));
   if (mine) { const q = first(String(mine.text).replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')); turn = `${pk(['One voice cut through.', 'Credit where it is due.', 'A footnote that deserves better than a footnote.'], key, 5)} ${state.player.name}, ${playerTag(state, world)}, put it this way: "${truncWords(q, 30)}" ${landed(mine) === 'good' ? pk(['That is the argument the front bench should have been making.', 'It was the plainest thing said on the subject all week.'], key, 6) : pk(['It deserved a better hearing than it got.', 'One may disagree and still wish the leaders spoke as plainly.'], key, 6)} ${turn}`; }
+  if (!mine && S.live?.length && hash(key, 16) % 3 !== 2) {
+    const e = S.live[hash(key, 17) % Math.min(2, S.live.length)];
+    const verdict = e.won === true ? pk(['That is how it is done, and the front benches on both sides should have been taking notes.', 'Give the credit where it is earned: it worked, and it worked because it was prepared.', 'It was the one moment of the week that looked like politics practised by someone who means it.'], key, 18) : e.won === false ? pk(['It did not come off, and it is no kindness to pretend otherwise. The idea was sound; the execution was not.', 'It failed in public, which is the only way anything is learned in that place.', 'A bad day. The test is whether the same mistake is made twice.'], key, 18) : pk(['Nobody will write a history of it. But the careers that last are built out of weeks like that one.', 'It was neither triumph nor disaster, which in this Parliament counts as a good week.'], key, 18);
+    turn = `${pk(['Consider one small scene.', 'One moment deserves a second look.', 'A scene from the week, for the record.'], key, 19)} ${state.player.name}, ${playerTag(state, world)}, ${e.what}${e.quote ? `: "${truncWords(String(e.quote).replace(/"/g, '\''), 30)}"` : '.'} ${e.how || ''} ${verdict} ${turn}`.replace(/\s+/g, ' ').replace(/\.\./g, '.');
+  }
   if (S.races[0] && hash(key, 7) % 2 === 0) turn += ` Meanwhile the ${S.races[0].name} race grinds on, with ${S.races[0].cands[0].name} ahead and the others agreed only on stopping the front-runner.`;
   if (S.campaign) turn += ` With an election on, every one of these sentences is also a campaign leaflet.`;
   paras.push(turn);
@@ -466,10 +513,17 @@ export function composeBroadcast(state, world, { S = situation(state, world), ou
   const g2 = graphics.find((g) => g !== g1 && (g.id === 'G-poll' || g.id === 'G-econ' || g.id === 'G-seats' || g.id === 'G-projection'));
   if (g2) seg.push({ kind: 'graphic', title: g2.title, speaker: anchor, graphicId: g2.id, text: `${cap1(readGraphic(g2))}.${g2.id === 'G-econ' ? ' Those are the figures every household budget in the country is built on.' : g2.id === 'G-seats' ? ` ${S.minority ? `The government is ${num(S.short)} short.` : 'The government has its majority.'}` : ''}` });
   if (playerStory) seg.push({ kind: 'interview', title: truncWords(playerStory.headline, 12), speaker: state.player.name, graphicId: null, text: `${anchor.split(' ').slice(-1)[0] === anchor ? 'Q' : 'Q'}: You made news this week. What did you mean by it? A: ${playerStory.quote ? `"${playerStory.quote}"` : 'Exactly what I said.'} Q: And if your own leader disagrees? A: ${pk(['Then we will have that conversation in caucus, where it belongs.', 'My leader knows where I stand, and so do the people who sent me here.', 'I was not sent to Ottawa to agree with everybody.'], state.player.id, S.wk)}` });
+  if (S.live?.length && seg.length < 7) {
+    const e = S.live[0];
+    const rep = pk(ctv ? ['Don Abernethy', 'Marjorie Tate'] : fr ? ['Lucie Paquin', 'Marc-André Fiset'] : ['Elaine Prowse', 'Peter Vanstone', 'Louise Arcand'], outletId, S.wk, 'live');
+    const place = { qp: 'in the Commons foyer', race: 'with the leadership campaign', campaign: 'on the campaign trail', nomination: 'in the riding', press: 'on Parliament Hill', seat: 'in the by-election riding' }[e.kind] || 'on Parliament Hill';
+    seg.push({ kind: 'report', title: truncWords(`${state.player.name}: ${LIVE_WHERE[e.kind] ? LIVE_WHERE[e.kind].replace(/^(In|On) /, '') : 'the week'}`, 12), speaker: `${rep}, ${place}`, graphicId: null, text: `${livePara(S, state, world, hash(outletId, S.wk), { which: e })} ${rep}, ${ctv ? 'CTV News' : fr ? 'Radio-Canada' : 'CBC News'}, ${place.replace(/^(in|on|with) /, '')}.` });
+  }
   if (items[2] && seg.length < 7) seg.push(report(items[2], 2));
   // the panel: three positions on the top story, each with a fact from the week
   const L = pollLine(S, state);
   const facts = [L ? `The ${L.pollster} has ${L.text}.` : null, S.minority ? `The government has ${S.seats[S.gov]} seats and needs ${S.majority}.` : `The government has ${S.seats[S.gov]} seats, a majority.`, S.divisions[0] ? `The House divided ${S.divisions[S.divisions.length - 1].yeas} to ${S.divisions[S.divisions.length - 1].nays} this week.` : null, S.econ?.prime != null ? `The prime rate is ${S.econ.prime} per cent.` : null, S.races[0] ? `${S.races[0].cands[0].name} leads the ${S.races[0].name} race at about ${S.races[0].cands[0].share} per cent.` : null, S.campaign?.weeksLeft != null ? `There are ${num(Math.max(0, S.campaign.weeksLeft))} weeks to polling day.` : null].filter(Boolean);
+  if (S.live?.[0]) { const e = S.live[0]; facts.unshift(`${state.player.name}, ${playerTag(state, world)}, ${e.what}.${e.how ? ` ${e.how}` : ''}`); }
   const ps = panelists(state, world).slice(0, 3);
   const turns = ps.map((p, i) => { const fam = PANEL_LINE[p.pos] ? p.pos : ['establishment', 'liberal_progressive', 'populist_right'][i % 3]; return `${p.name} (${p.tag}): ${pk(PANEL_LINE[fam], outletId, S.wk, i).replace('{fact}', facts[(i + hash(outletId, S.wk)) % Math.max(1, facts.length)] || '')}`; });
   seg.push({ kind: 'panel', title: `The panel: ${truncWords(lower1(lead.headline), 8)}`, speaker: 'Panel', graphicId: null, text: `${anchor}: ${pk(['What did this week actually change?', 'Who came out of this ahead?', 'Is this as serious as it looks?'], outletId, S.wk)}\n${turns.join('\n')}` });
@@ -488,13 +542,14 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   const rot = (arr, n, salt) => { const out = []; for (let i = 0; i < arr.length && out.length < n; i++) { const x = arr[(hash(salt, S.wk) + i * 7) % arr.length]; if (!out.includes(x)) out.push(x); } return out; };
   const topics = [];
   for (const d of S.docs.slice(0, 2)) topics.push({ topic: d.title || `${p.name}'s ${String(d.kind).replace(/_/g, ' ')}`, reply_to: truncWords(first(String(d.text).replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')), 28), docId: d.id });
+  for (const e of (S.live || []).slice(0, 1)) topics.push({ topic: truncWords(`${p.name} ${{ qp: 'in Question Period', race: 'and the leadership race', campaign: 'on the campaign trail', nomination: 'and the nomination', press: 'and the press', seat: 'and the by-election' }[e.kind] || 'this week'}`, 12), reply_to: e.quote ? truncWords(e.quote, 28) : null, live: { what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind } });
   for (const r of S.reports.slice(0, 1)) topics.push({ topic: r.kind === 'by' ? `the ${r.name} by-election` : 'the election result' });
   for (const r of [...S.decided, ...S.races].slice(0, 1)) topics.push({ topic: `the ${r.name} leadership`, raceId: r.id });
   if (S.campaign) topics.push({ topic: 'the campaign' });
   for (const s of stories.slice(0, 4)) if (s?.title) topics.push({ topic: s.title, issueId: s.issueId || null });
   if (!topics.length) topics.push({ topic: 'the week in the House' });
   const who = [...rot(mine, 5, 'c').map((id) => ['colleague', id]), ...rot(others, 5, 'r').map((id) => ['rival', id]), ...rot(reps, 2, 'g').map((id) => ['reporter', id])];
-  return who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null }; });
+  return who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null, live: t.live || null }; });
 }
 const FP_OPEN = { colleague: ['Speaking as one of the people who has to defend this at home:', 'I will say here what I said in the lobby.', 'Before Wednesday\'s caucus, a thought.', 'Not for the Gallery, but:'], rival: ['Members opposite will not like this.', 'From across the floor:', 'Let me put our case plainly.', 'I have listened to a week of this.', 'One observation, and then I will leave it.'], reporter: ['From the Gallery, for what it is worth:', 'A reporter\'s question, since nobody answered it in the scrum:', 'What I could not fit in tomorrow\'s paper:'] };
 const FP_REPLY = ['I read what {player} wrote: "{quote}" {verdict}', '{player} says: "{quote}" {verdict}', 'On {player}\'s point ("{quote}"): {verdict}'];
@@ -504,6 +559,17 @@ export function deskForumPost(state, world, slot, { S = situation(state, world) 
   const n = world.npcs?.[slot.npc_id] || {};
   const party = n.party || null;
   const key = `${slot.slot_id}|${slot.npc_id}`;
+  if (slot.live) {
+    const e = slot.live, P = state.player.name;
+    const saw = { colleague: ['I was in my seat for it.', 'I watched it from the back row.', 'Our whole bench was talking about it afterwards.', 'I heard about it before I got back to the office.'], rival: ['We watched it from across the way.', 'I was on the other side of it.', 'Our researchers have the transcript.', 'Nobody on our benches missed it.'], reporter: ['I was in the Gallery for it.', 'I have it in my notebook, word for word.', 'It is in tomorrow\'s paper, on page three or better.'] }[slot.role] || ['I saw it.'];
+    const read = e.won === true
+      ? { colleague: ['It did us good, and it was not luck. More of us should prepare like that.', 'The leader\'s office noticed. So did the people who think they are next in line.', 'That is the first thing in weeks I could repeat at home with a straight face.'], rival: ['It landed, and I will say so here if not in the House. We will be ready the next time.', 'A fair hit. I would point out that one good afternoon does not make a policy.', 'It worked. The question is whether there is a second act.'], reporter: ['It was the best copy of the day, and my editor agreed. What is the follow-up?', 'It worked. I would like ten minutes on what comes next, on the record.'] }
+      : e.won === false
+        ? { colleague: ['It did not come off, and we have all had that day. Come and see me before the next one.', 'I would not lose sleep. I would, however, change the opening.', 'It cost us an afternoon. Let us not make it a habit.'], rival: ['It did not land, and we enjoyed it more than we should have.', 'I almost felt sympathy. Almost.', 'If that is the best they have, we will sleep well.'], reporter: ['It did not work, and I wrote that it did not. I would print the other side of it if someone gave it to me.', 'A rough outing. Is there a version of this where it was the plan all along?'] }
+        : { colleague: ['Solid work. It will not make the news, and that is no criticism.', 'It was noticed by the people who keep count, which is what matters.'], rival: ['Competent. We will see whether it amounts to anything.', 'I noted it. I did not circle it.'], reporter: ['It is in my notes. It will be in the paper if something comes of it.', 'Worth a paragraph. What happens next decides whether it is worth more.'] };
+    const quote = slot.reply_to ? ` "${slot.reply_to}" ${pk(['is how it went.', 'were the words.', 'is the line I wrote down.'], key, 21)}` : '';
+    return `${pk(saw, key, 20)} ${P} ${e.what}.${quote} ${e.how || ''} ${pk(read[slot.role] || read.rival, key, 22)}`.replace(/\s+/g, ' ').replace(/\.\./g, '.').trim();
+  }
   if (slot.reply_to) return pk(FP_REPLY, key).replace('{player}', state.player.name).replace('{quote}', slot.reply_to).replace('{verdict}', pk(FP_VERDICT[slot.role] || FP_VERDICT.rival, key, 2));
   const sn = (+String(slot.slot_id).split('-')[1] || 0) + S.wk * 3; // neighbours in a thread never share a template
   const at = (arr, off = 0) => arr[(sn + off) % arr.length];
@@ -560,7 +626,9 @@ export function adviceHints(state, world, { S = situation(state, world) } = {}) 
   const worst = S.docs.filter((d) => landed(d) === 'bad')[0];
   if (best && landed(best) === 'good') out.push(`did well: ${String(best.kind).replace(/_/g, ' ')} "${truncWords(best.title || first(best.text), 10)}"`);
   if (worst) out.push(`misfired: ${String(worst.kind).replace(/_/g, ' ')}; weakest point: ${truncWords(worst.result?.weakest || 'see the judgement', 18)}`);
-  if (!S.docs.length) out.push('wrote nothing public this turn');
+  for (const e of (S.live || []).slice(0, 2)) out.push(truncWords(`live scene (${e.won === true ? 'it worked' : e.won === false ? 'it did not come off' : 'no clear result'}): ${e.what}`, 30));
+  if (!S.docs.length && !(S.live || []).length) out.push('wrote nothing public this turn');
+  else if (!S.docs.length) out.push('wrote nothing this turn (but was seen in live scenes)');
   if ((m.stress || 0) >= 65) out.push('stress is high: needs rest or a lighter week');
   if (pos === 'mp' && (m.local || 0) < 40) out.push('the riding feels neglected');
   if (['mp', 'senator'].includes(pos) && (m.whip || 0) < 25) out.push('the whip barely knows the player; attendance and small favours would fix it');
@@ -570,7 +638,7 @@ export function adviceHints(state, world, { S = situation(state, world) } = {}) 
   if (S.byCalled.length) out.push(`by-election called in ${S.byCalled[0].name}`);
   const due = (p.promises || []).filter((x) => x.status === 'open' && x.due != null && x.due - S.wk <= 3).length;
   if (due) out.push(`${due} promise(s) fall due within three weeks`);
-  return out.slice(0, 6);
+  return out.slice(0, 7);
 }
 /** The desk's private word to the player: one thing done well, one thing costing them, two or three concrete next steps. */
 export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
@@ -581,6 +649,11 @@ export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
   if (best && landed(best) === 'good') good.push(`Your ${String(best.kind).replace(/_/g, ' ')} landed. "${truncWords(first(String(best.text).replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')), 18)}" is the kind of line people repeat, and the people who repeat it are the ones who decide careers.`);
   else if (S.docs.length) good.push(`You put ${num(S.docs.length)} piece${S.docs.length === 1 ? '' : 's'} of writing on the record this turn. That is how a name gets known here; most of your colleagues wrote nothing.`);
   else good.push(pk(['You put nothing in writing this turn. That is sometimes right, but nobody is promoted for it, and nobody quotes a silence.', 'A quiet turn. The diary was full and the record is empty; in this town only the record counts.', 'You were busy this turn and invisible. The work in the office matters, but the people who decide careers only see what is said in public.', 'Nothing of yours reached the papers or the House this turn. One short piece next turn changes that.'], S.wk, 'g'));
+  // the live scenes of the turn: what worked is named first, what failed is named as the cost
+  const lw = (S.live || []).find((e) => e.won === true), ll = (S.live || []).find((e) => e.won === false), la = (S.live || [])[0];
+  if (lw) good.unshift(`You ${lw.what}, and it worked. ${lw.how || ''} That is worth more than a week of releases: follow it within the turn, in writing, while people remember whose moment it was.`.replace(/\s+/g, ' '));
+  else if (la && !ll && !(best && landed(best) === 'good')) good.unshift(`You ${la.what}. ${la.how || ''} Being seen to do the work is half of it; the other half is telling people what it was for.`.replace(/\s+/g, ' '));
+  if (ll) { cost.push(`You ${ll.what}, and it did not come off. ${ll.how || ''} One bad afternoon is forgotten; an unanswered one is not.`.replace(/\s+/g, ' ')); next.push(ll.kind === 'qp' ? 'Go back to the same subject at the next Question Period with one figure and one short question; a member who returns to a file after a bad day is taken more seriously than one who never has a bad day.' : ll.kind === 'press' ? 'Give one reporter who was there a short written statement on the same subject, with a figure in it, so the second-day story is yours.' : 'Say something short and public about what you learned from it, then change one thing in the plan: the people watching want to see which.'); }
   if (worst) { const wp = worst.result?.weakest; cost.push(`The ${String(worst.kind).replace(/_/g, ' ')} cost you${wp ? `: ${lower1(first(wp))}` : '.'} Fix that one thing before you write the next.`); next.push(`Rewrite the opening of your next ${String(worst.kind).replace(/_/g, ' ')} so the news is in the first sentence, with one figure and one local name.`); }
   if ((m.stress || 0) >= 65) { cost.push('You are running hot, and tired people write badly and answer the whip worse.'); next.push('Leave a block of hours empty next turn. Rest is not idleness; it is what keeps the good weeks coming.'); }
   if (pos === 'mp' && (m.local || 0) < 40) { cost.push('The riding has started to wonder where you are.'); next.push('Clear the constituency requests on your desk and hold one public event at home; then send the weekly a release with a local name in the first line.'); }
@@ -612,6 +685,7 @@ export function composeLocal(state, world, { S = situation(state, world), lede =
   const did = S.docs.slice(0, 3).map((d) => ({ press_release: 'put out a statement', qp_question: 'put a question to a minister in the House', so43: 'rose on a Standing Order 43 motion', maiden_speech: 'gave a maiden speech', debate_speech: 'spoke in debate', op_ed: 'wrote for the papers', town_hall: 'held a public meeting', pitch_letter: 'wrote to a minister on the riding\'s behalf', caucus_speech: null, caucus_submission: null, news_story: 'filed a story', column: 'wrote a column' }[d.kind])).filter(Boolean);
   const uniq = [...new Set(did)];
   if (pos !== 'media') body.push(uniq.length ? `${p.name}, ${playerTag(state, world)}, ${uniq.length > 1 ? `${uniq.slice(0, -1).join(', ')} and ${uniq[uniq.length - 1]}` : uniq[0]} this week${S.sitting ? ', with the House sitting' : ', with the House away'}. ${pk(['The office on the main street says the phone has not stopped.', 'Copies are available at the constituency office.', 'The riding association was told first, which it appreciated.'], town, S.wk)}` : `${p.name}, ${playerTag(state, world)}, made no public statement this week. ${S.sitting ? 'The House was sitting, and the office says the work was in committee rooms and corridors.' : 'The office says the time went to casework.'}`);
+  if (pos !== 'media' && S.live?.length) { const lp = livePara(S, state, world, hash(town, S.wk)); if (lp) body.push(lp); }
   if (doorstep && !body.includes(doorstep)) body.push(`${pk(['On the doorsteps', 'At the coffee counter', 'Outside the post office'], town, S.wk, 1)}, the talk was plainer. ${doorstep}`);
   const e = S.econ;
   if (e?.prime != null) body.push(pk([`At the banks in ${town} the posted rates follow a prime of ${e.prime} per cent, and the manager of one branch says renewals are "the hardest conversations I have all week".`, `With the prime at ${e.prime} per cent${e.unemployment != null ? ` and unemployment nationally at ${e.unemployment}` : ''}, the merchants on the main street of ${town} are watching their own tills more closely than the news from Ottawa.`], town, S.wk, 2));

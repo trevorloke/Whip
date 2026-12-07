@@ -11,6 +11,7 @@ import { isSitting } from './time.js';
 import { whoOf } from './who.js';
 import { campaignPush } from './elections.js';
 import { clamp, round } from './util.js';
+import { logLive, recordLines } from './liverecord.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, k) => state.parties?.[k]?.short || PN[k] || k;
@@ -250,8 +251,39 @@ export function qpAct(state, world, choice) {
   }
   const effects = apply(state, fx, 'Question Period');
   live(state).qp = { week: state.week, choice, won, text, effects, reply, heat };
+  logLive(state, qpEntry(sc, K, choice, won, opt, mineEx));
   state.log.push({ week: state.week, type: 'qp_live', choice, won });
   return { ok: true, won, text, effects };
+}
+
+/** The record entry for the player's turn in Question Period (third person: the press and the GM read it). */
+function qpEntry(sc, K, choice, won, opt, x) {
+  const min = x?.minister?.name || 'the minister', title = x?.ministerTitle ? `the ${x.ministerTitle}`.replace(/^the the /, 'the ') : 'the minister';
+  const topic = x?.topic || 'the business of the day', day = sc.day;
+  const said = String(opt.text || '').replace(/^(A supplementary, )?Mr\. Speaker,\s*/i, '');
+  const e = { kind: 'qp', topic, vs: K === 'answer' || K === 'defend' ? x?.asker?.name : min, won };
+  if (K === 'ask') {
+    e.what = `asked ${min}, ${title}, about ${topic} in Question Period on ${day}`; e.quote = said;
+    e.how = choice === 'sharp' ? (won ? `${min} took the question as notice and the Gallery scored the exchange for the questioner.` : `${min} swatted it away to laughter from the government benches.`) : choice === 'riding' ? `${min} promised a letter with the particulars; the question was aimed at the local paper.` : 'It was the party\'s line of the day, delivered as written.';
+  } else if (K === 'answer') {
+    e.what = `answered ${x?.asker?.name || 'the opposition'} on ${topic} in Question Period on ${day}`; e.quote = said;
+    e.how = choice === 'straight' ? (won ? 'The answer had the figures in it and the government benches thumped their desks.' : 'The answer ran long and lost the House.') : choice === 'attack' ? (won ? 'The counter-attack brought the government side to its feet.' : 'The Speaker had to call for order, and the story was a Prime Minister losing patience.') : 'It gave nothing away, and the Gallery called it a non-answer.';
+  } else if (K === 'direct') {
+    e.what = `directed the party's attack on ${topic} from the gallery in Question Period on ${day}, with ${x?.asker?.name || 'the House leader'} putting the question to ${min}`; e.quote = said;
+    e.how = won === true ? `It landed: ${min} had no answer ready, and the Gallery credited the plan to the leader watching from above.` : won === false ? `${min} turned it aside, and the Gallery noted that the leader could only watch.` : 'It went as planned; the leader watched from the gallery.';
+  } else if (K === 'defend') {
+    e.what = `set the government's defence on ${topic} from the gallery in Question Period on ${day}, with ${x?.minister?.name || 'the Deputy Prime Minister'} answering ${x?.asker?.name || 'the opposition'} in the Prime Minister's place`; e.quote = said;
+    e.how = won === true ? 'The answer held, and the government benches knew whose line it was.' : won === false ? 'The stand-in was pressed hard, and the opposition asked where the Prime Minister was.' : 'The answer gave nothing away.';
+  } else if (K === 'back') {
+    e.what = choice === 'heckle' ? `heckled the opposition during the exchange on ${topic} in Question Period on ${day}` : choice === 'thump' ? `thumped the desk for ${min} through the opposition's attack on ${topic} in Question Period on ${day}` : `sat through the opposition's attack on ${topic} in Question Period on ${day}, taking notes`;
+    e.how = choice === 'heckle' ? (won ? 'The line carried across the floor and the Gallery wrote it down.' : 'The Speaker called the member to order.') : null;
+  } else if (sc.role === 'press') {
+    e.what = choice === 'sketch' ? `filed a Gallery sketch of ${day}'s Question Period` : choice === 'scrum' ? `chased ${min} into the scrum after ${day}'s Question Period` : `watched ${day}'s Question Period from the Press Gallery`;
+    e.how = choice === 'scrum' ? (won ? 'The minister gave a line the House had not heard.' : 'The minister walked through the microphones without stopping.') : null;
+  } else {
+    e.what = choice === 'note' ? `watched ${day}'s Question Period from the gallery and sent a note down to a member` : choice === 'lobby' ? `watched ${day}'s Question Period from the gallery and worked the lobby afterwards` : `watched ${day}'s Question Period from the gallery`;
+  }
+  return e;
 }
 
 // ================================================================================================ leadership races
@@ -305,6 +337,8 @@ export function raceWeek(state, world, race) {
     race.debates.push({ week: state.week, n, order: scores.map((x) => x.id), style: race.candidates.some((c) => c.id === p.id) ? style : null });
     scores.forEach((x, i2) => { const c = race.candidates.find((y) => y.id === x.id); c.support = Math.max(1, c.support + (i2 === 0 ? 2.6 : i2 === scores.length - 1 ? -1.2 : 0.3)); if (x.id === p.id && style === 'unity') c.second = (c.second || 0) + 0.15; });
     push('debate', scores[0].id, `The ${ordinal(n)} all-candidates debate, in ${rng.pick(CITIES)}: ${nm(scores[0].id)} is judged the winner; ${nm(scores[scores.length - 1].id)} has a difficult night.`);
+    const place = scores.findIndex((x) => x.id === p.id);
+    if (place >= 0) logLive(state, { kind: 'race', won: place === 0 ? true : place === scores.length - 1 ? false : null, what: `fought the ${ordinal(n)} all-candidates debate of the ${pname(state, race.party)} leadership race (the plan: ${DEBATE_STYLE[style].label.toLowerCase()})`, how: place === 0 ? 'The reporters in the hall judged it the winning performance.' : place === scores.length - 1 ? `It was a difficult night; ${nm(scores[0].id)} was judged the winner.` : `${nm(scores[0].id)} was judged the winner; it was a steady night, ${ordinal(place + 1)} of ${scores.length}.` });
     if (race.plan) race.plan.debate = null;
   }
   const t = rng.pick(race.candidates);
@@ -374,8 +408,8 @@ export function raceAct(state, world, raceId, act, arg = null) {
   if (!race || race.status !== 'open') return { ok: false, error: 'That race is over.' };
   const isCand = race.candidates.some((c) => c.id === p.id);
   const plan = (race.plan ||= {});
-  if (act === 'debate') { if (!isCand || !DEBATE_STYLE[arg]) return { ok: false, error: 'Only a candidate prepares for the debate.' }; plan.debate = arg; return { ok: true, text: `Debate plan: ${DEBATE_STYLE[arg].label.toLowerCase()}.` }; }
-  if (act === 'speech') { if (!isCand || !SPEECH_STYLE[arg]) return { ok: false, error: 'Only a candidate speaks to the convention.' }; plan.speech = arg; return { ok: true, text: `Convention speech: ${SPEECH_STYLE[arg].label.toLowerCase()}.` }; }
+  if (act === 'debate') { if (!isCand || !DEBATE_STYLE[arg]) return { ok: false, error: 'Only a candidate prepares for the debate.' }; plan.debate = arg; logLive(state, { kind: 'race', private: true, what: `plans to fight the next ${pname(state, race.party)} leadership debate this way: ${DEBATE_STYLE[arg].label.toLowerCase()}` }); return { ok: true, text: `Debate plan: ${DEBATE_STYLE[arg].label.toLowerCase()}.` }; }
+  if (act === 'speech') { if (!isCand || !SPEECH_STYLE[arg]) return { ok: false, error: 'Only a candidate speaks to the convention.' }; plan.speech = arg; logLive(state, { kind: 'race', private: true, what: `plans this speech to the ${pname(state, race.party)} convention: ${SPEECH_STYLE[arg].label.toLowerCase()}` }); return { ok: true, text: `Convention speech: ${SPEECH_STYLE[arg].label.toLowerCase()}.` }; }
   if (act === 'ifout') { if (!isCand || !race.candidates.some((c) => c.id === arg && c.id !== p.id)) return { ok: false, error: 'Choose one of the other candidates.' }; plan.ifOut = arg; return { ok: true, text: `If you are dropped from the ballot, you will walk to ${nameOf(state, world, arg)}.` }; }
   const def = RACE_ACTS[act];
   if (!def) return { ok: false, error: 'Not possible.' };
@@ -394,6 +428,7 @@ export function raceAct(state, world, raceId, act, arg = null) {
   if (me && gain) me.support = Math.max(1, me.support + gain);
   (race.acts ||= {})[state.week] = act;
   (race.events ||= []).push({ week: state.week, kind: 'you', cand: me?.id || null, text: `You: ${def.label.toLowerCase()}.` });
+  logLive(state, { kind: 'race', what: { phones: `spent the week on the telephone to riding presidents, working the delegate lists for the ${pname(state, race.party)} leadership`, tour: `took the ${pname(state, race.party)} leadership campaign on the road, three provinces in five days`, paper: `released a policy paper in the ${pname(state, race.party)} leadership race`, organize: `organized delegates for ${nameOf(state, world, endorsed)} in the ${pname(state, race.party)} leadership race`, cover: `filed from the ${pname(state, race.party)} leadership trail` }[act], how: text });
   return { ok: true, text, effects: apply(state, fx, 'The leadership race'), gain: round(gain, 1) };
 }
 
@@ -409,6 +444,7 @@ export function conventionSpeech(state, world, race, alive) {
   else { mult = 1.05 + (attr(state, 'policy') - 5) * 0.01; note = 'A governing speech: serious, costed, and applauded in the right places.'; }
   me.support *= mult;
   race.speechNote = note;
+  logLive(state, { kind: 'race', won: mult > 1.1 ? true : mult < 1 ? false : null, what: `spoke to the ${pname(state, race.party)} leadership convention before the first ballot`, how: note.replace(/\bYour speech\b/g, 'The speech') });
 }
 
 // ================================================================================================ the campaign
@@ -458,7 +494,7 @@ export function campaignAct(state, world, act, arg = null) {
   const sc = campaignScene(state, world);
   if (!sc) return { ok: false, error: 'No campaign is under way.' };
   const C = (state.campaign ||= { week0: state.week, events: [], push: {}, quality: {} });
-  if (act === 'plan') { if (!sc.mine.plan || !DEBATE_PLAN[arg]) return { ok: false, error: 'Only a party leader plans for the debate, and only before it.' }; C.playerDebate = arg; return { ok: true, text: `Debate plan: ${DEBATE_PLAN[arg].label.toLowerCase()}.` }; }
+  if (act === 'plan') { if (!sc.mine.plan || !DEBATE_PLAN[arg]) return { ok: false, error: 'Only a party leader plans for the debate, and only before it.' }; C.playerDebate = arg; logLive(state, { kind: 'campaign', private: true, what: `plans to fight the televised leaders' debate this way: ${DEBATE_PLAN[arg].label.toLowerCase()}` }); return { ok: true, text: `Debate plan: ${DEBATE_PLAN[arg].label.toLowerCase()}.` }; }
   if (act === 'tour') {
     if (!sc.mine.tour || !TOUR_REGIONS[arg]) return { ok: false, error: 'Only a party leader sets the tour.' };
     if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
@@ -466,11 +502,13 @@ export function campaignAct(state, world, act, arg = null) {
     (C.playerTour ||= {})[state.week] = arg;
     const good = attr(state, 'retail') + rngFor(state, 'leader-tour', arg).normal(0, 2) >= 5;
     const d = campaignPush(state, good ? 0.2 : 0.08);
+    logLive(state, { kind: 'campaign', won: good, topic: TOUR_REGIONS[arg], what: `took the leader's tour to ${TOUR_REGIONS[arg]} and ${arg === 'BC' ? 'British Columbia' : arg === 'Prairies' ? 'the Prairies' : arg === 'Atlantic' ? 'Atlantic Canada' : arg} for a week of rallies and main streets`, how: good ? `${TOUR_REGIONS[arg]} turned out, and the pictures led the newscasts.` : 'The crowds were polite, the bus was late twice, and the story was the schedule.' });
     return { ok: true, text: good ? `${TOUR_REGIONS[arg]} turns out. The pictures lead the newscasts, and the local candidates want you back.` : `${TOUR_REGIONS[arg]} is polite. The bus is late twice and the story is the schedule.`, effects: [...apply(state, [['stress', 2], ['profile', good ? 0.8 : 0.2]], 'The leader\'s tour'), { label: 'Party, nationally', amount: round(d, 2) }] };
   }
   if (!sc.mine.after?.some((a) => a.id === act)) return { ok: false, error: C.spun ? 'You have done your part on debate night.' : 'Not possible now.' };
   C.spun = true;
   const rng = rngFor(state, 'debate-after', act);
+  logLive(state, { kind: 'campaign', what: act === 'verdict' ? `filed a signed verdict on the leaders' debate: ${sc.debate.winner?.name || 'no one'} won it` : act === 'spin' ? 'worked the spin room for the leader after the televised debate' : 'spent debate night on the telephone to undecided voters in the riding' });
   if (act === 'verdict') return { ok: true, text: `Your verdict runs under your name: ${sc.debate.winner?.name || 'no one'} won it. The other campaigns will not forget you said so.`, effects: apply(state, [['press', 1], ['profile', 0.6]], 'Debate night') };
   if (act === 'spin') { const good = attr(state, 'media') + rng.normal(0, 2) >= 5; const d = campaignPush(state, good ? 0.15 : 0.05); return { ok: true, text: good ? 'Two of your lines make the late news. The war room sends a note of thanks.' : 'The reporters have heard it all tonight. You are one voice in a loud room.', effects: [...apply(state, [['profile', good ? 0.6 : 0.2], ['leader.loyalty', 0.8]], 'Debate night'), { label: 'Party, nationally', amount: round(d, 2) }] }; }
   return { ok: true, text: 'Forty calls before eleven. Most watched; a few changed their minds, and say so.', effects: apply(state, [['local', 1.2]], 'Debate night') };
@@ -555,7 +593,7 @@ export function nominationAct(state, world, act, arg = null) {
   if (act === 'again') { if (p.contest?.kind !== 'lost') return { ok: false, error: 'Not possible.' }; p.contest = { kind: 'nomination', incumbentNpcId: state.ridings[p.contest.ridingId]?.mp || null, ridingId: p.contest.ridingId }; nomination(state, world); return { ok: true, text: 'You are a candidate for the nomination again.' }; }
   const c = nomination(state, world);
   if (!c) return { ok: false, error: 'You have no nomination to fight.' };
-  if (act === 'speech') { if (!NOM_SPEECH[arg]) return { ok: false, error: 'Not one of the speeches.' }; c.speech = arg; return { ok: true, text: `On the night: ${NOM_SPEECH[arg].label.toLowerCase()}.` }; }
+  if (act === 'speech') { if (!NOM_SPEECH[arg]) return { ok: false, error: 'Not one of the speeches.' }; c.speech = arg; logLive(state, { kind: 'nomination', private: true, what: `plans this speech for the nomination meeting: ${NOM_SPEECH[arg].label.toLowerCase()}` }); return { ok: true, text: `On the night: ${NOM_SPEECH[arg].label.toLowerCase()}.` }; }
   if (!NOM_ACTS[act]) return { ok: false, error: 'Not possible.' };
   if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
   if ((c.acts[state.week] || 0) >= 2) return { ok: false, error: 'Two pushes a week is all one candidate and a card table can manage. More next week.' };
@@ -567,6 +605,7 @@ export function nominationAct(state, world, act, arg = null) {
   if (act === 'forum') { const good = attr(state, 'oratory') + rng.normal(0, 2.2) >= 5.5; c.sway = (c.sway || 0) + (good ? 7 : -4); fx.push(['profile', good ? 0.5 : -0.2]); text = good ? 'The forum goes your way: the member reads a speech; you answer questions. People stay to talk to you afterwards.' : 'The member has done this for years and it shows. You win no one tonight.'; }
   c.acts[state.week] = (c.acts[state.week] || 0) + 1;
   (c.log ||= []).push({ week: state.week, text });
+  { const R0 = world.ridingById[c.ridingId]?.name || 'the riding'; logLive(state, { kind: 'nomination', what: { sell: `sold party memberships in ${R0} for the nomination fight`, executive: `worked the ${R0} riding executive for the nomination`, endorse: `lined up a local endorsement for the nomination in ${R0}`, forum: `debated the incumbent at a members' forum in ${R0}` }[act], how: text }); }
   return { ok: true, text, effects: apply(state, fx, 'The nomination') };
 }
 
@@ -588,6 +627,7 @@ export function tickNomination(state, world) {
     apply(state, [['caucus', n.rival.sitting ? -2 : 0], ['stress', 4]], 'Lost the nomination');
   }
   state.log.push({ week: state.week, type: 'nomination', won, mine: n.mine, theirs: n.theirs });
+  logLive(state, { kind: 'nomination', won, vs: n.rival.name, what: `${won ? 'won' : 'lost'} the ${pname(state, p.party)} nomination meeting in ${R.name}, ${won ? n.mine : n.theirs} votes to ${won ? n.theirs : n.mine}, against ${n.rival.name}${n.rival.sitting ? ', the sitting member' : ''}`, how: n.note ? n.note.replace(/\bYour speech\b/g, 'The speech').replace(/\bYou speak\b/g, 'The challenger spoke').replace(/\byou\b/g, 'the challenger') : null });
   const text = won ? `${p.name} wins the ${pname(state, p.party)} nomination in ${R.name}, ${n.mine} votes to ${n.theirs}${n.rival.sitting ? `, unseating the sitting member, ${n.rival.name}` : ''}.` : `${n.rival.name} holds off ${p.name} for the ${pname(state, p.party)} nomination in ${R.name}, ${n.theirs} votes to ${n.mine}.`;
   return [{ text, result }];
 }
@@ -622,4 +662,34 @@ export function liveNow(state, world) {
   const last = (state.elections || []).slice(-1)[0];
   if (last && last.kind === 'general' && last.week >= state.week - 1) out.push({ id: 'night', href: '#night', label: 'Election night', note: 'Watch the results come in, province by province.', urgent: true });
   return out;
+}
+
+// ================================================================================================ the record for the game master
+/** Where the player's standing scenes are now (a nomination fight, a leadership race, a campaign, a by-election). */
+export function liveStatus(state, world) {
+  const p = state.player, out = [];
+  if (state.ending) return out;
+  const nom = nominationScene(state, world);
+  if (nom?.kind === 'contest') out.push(`Nomination fight: ${p.name} is challenging ${nom.rival.name}${nom.rival.sitting ? ', the sitting member,' : ''} for the ${pname(state, p.party)} nomination in ${nom.riding}; the meeting is ${nom.tonight ? 'this week' : `in ${nom.weeksLeft} week${nom.weeksLeft === 1 ? '' : 's'}`}; ${nom.signed} new members signed up; the count is estimated at about ${nom.estimate.mine} for ${p.name} to ${nom.estimate.theirs}.`);
+  for (const race of (state.races || []).filter((r) => r.status === 'open')) {
+    const tot = race.candidates.reduce((t, c) => t + c.support, 0) || 1;
+    const order = race.candidates.slice().sort((a, b) => b.support - a.support);
+    const left = Math.max(0, race.conventionWeek - state.week);
+    const mine = order.findIndex((c) => c.id === p.id), end = race.endorsements?.[p.id];
+    if (mine >= 0) out.push(`Leadership race: ${p.name} is a candidate for the ${pname(state, race.party)} leadership, running ${ordinal(mine + 1)} of ${order.length} at about ${round((order[mine].support / tot) * 100, 0)} per cent of declared support; ${nameOf(state, world, order[mine === 0 ? 1 : 0]?.id) || 'no one'} is the ${mine === 0 ? 'nearest rival' : 'front-runner'}; the convention is ${left ? `in ${left} week${left === 1 ? '' : 's'}` : 'this week'}.`);
+    else if (end) { const i2 = order.findIndex((c) => c.id === end); out.push(`Leadership race: ${p.name} has endorsed ${nameOf(state, world, end)} for the ${pname(state, race.party)} leadership (running ${ordinal(i2 + 1)} of ${order.length} at about ${round(((order[i2]?.support || 0) / tot) * 100, 0)} per cent); the convention is ${left ? `in ${left} week${left === 1 ? '' : 's'}` : 'this week'}.`); }
+  }
+  if (state.flags?.campaign && state.electionDue && state.parties[p.party]?.leaderId === p.id && posOf(state) !== 'media') {
+    const C = state.campaign || {};
+    out.push(`Campaign: ${p.name} leads the ${pname(state, p.party)} campaign, ${Math.max(0, state.electionDue.week - state.week)} weeks from polling day${C.playerDebate && !(C.events || []).some((e) => e.id === 'debate') ? '; a plan for the televised debate is set (private)' : ''}.`);
+  }
+  const be = Object.values(state.house?.byElections || {}).find((b) => b.status === 'called' && b.playerCandidate);
+  if (be) out.push(`By-election: ${p.name} is the ${pname(state, p.party)} candidate in ${world.ridingById[be.ridingId]?.name || 'the riding'}; polling day is ${be.pollingWeek - state.week <= 0 ? 'this week' : `in ${be.pollingWeek - state.week} week${be.pollingWeek - state.week === 1 ? '' : 's'}`}.`);
+  return out;
+}
+/** The player's live scenes for the GM's context: where things stand, then what the player did this turn. */
+export function liveLines(state, world, { weeks = null, max = 10 } = {}) {
+  let status = [];
+  try { status = liveStatus(state, world); } catch { status = []; }
+  return [...status, ...recordLines(state, world, { weeks, max })].slice(0, max + 3);
 }

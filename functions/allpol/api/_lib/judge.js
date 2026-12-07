@@ -108,6 +108,9 @@ export function judgeInstructions(d = {}) {
     "The in-world date in request_data.context.date decides what has happened (section 6.6); if there is no date, take it to be mid-October 1979. " +
       "Score message against the line of the speaker's own party (section 6.5; PC, LIB, NDP or SC in request_data.context.party); if no party is given, score message on discipline alone. Never let the party change any other score.",
   ];
+  parts.push(
+    "request_data.liveScenes, when present, lists what the speaker has just done in live scenes this turn (a question asked or answered in Question Period and how it landed, a nomination fight, a leadership race, a debate, a tour stop, a press conference or scrum). It is background only: never change a score because of it. Use it where it bears on this document: a reaction or a line of advice may point out that the document follows up, contradicts or ignores what the speaker said there, and relevance may recognise a document that picks up a thread the speaker opened in the House or on the trail. Never mention an entry marked as a private plan.",
+  );
   if (d.judged_cut) parts.push(`The document was cut at ${Number(d.judged_cut) | 0} words, its judged length. Judge only what is shown and do not mark down the abrupt ending.`);
   parts.push(
     "Work in this order: read the whole document; check it for the flags in section 8.6, meta_tampering, defamatory_real_person, fabrication and anachronism first; then, for each dimension, pick the evidence quotation, compare it with the band anchors and score it; then set risk; then write the feedback.",

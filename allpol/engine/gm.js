@@ -258,6 +258,16 @@ function responsive(payload, world, { base, mood, intent, rng }) {
   if (claim) parts.push(pick(rng, ACK[mood] || ACK.neutral).replace('{s}', head(claim.replace(/[.!]$/, ''), 16)));
   if (q) parts.push(pick(rng, ANSWER[intent] || ANSWER.no_change).replace('{q}', `"${head(q.replace(/\?$/, ''), 14)}"`));
   if (issue && world) { const l = party ? lineOf(world, issue.id, party) : null; parts.push(press ? `On ${issuePhrase(world, issue.id)}, my readers have heard every party's line. What they have not heard is what you would actually do.` : l ? `On ${issuePhrase(world, issue.id)}, you know where I stand: ${l.split(/(?<=[.!?])\s+/)[0]}` : `On ${issuePhrase(world, issue.id)}, I have not said anything publicly, and I would rather hear your reasons before I do.`); }
+  // what the player has just done in public (a question in the House, a debate, a scrum): people have seen it and say so
+  const seen = (payload.deskLive || []).slice(-1)[0];
+  if (seen && (ctx.exchangeNo || 1) <= 1) {
+    const w = seen.won;
+    parts.unshift(press
+      ? `Before anything else: you ${seen.what}. ${w === true ? 'It was good copy. Is there more where that came from?' : w === false ? 'It did not go your way. Do you want to say now what you meant to say then?' : 'I have it in my notebook and I am not yet sure what it means.'}`
+      : mood === 'friendly' ? `I saw that you ${seen.what}. ${w === true ? 'Well done. People noticed, including the ones who pretend not to.' : w === false ? 'It did not come off, and I am sorry for it. It happens to everyone once.' : 'It was noticed.'}`
+        : mood === 'neutral' ? `They tell me you ${seen.what}. ${w === true ? 'That will be remembered for a week or two. Use it.' : w === false ? 'I would let that one lie for a while.' : 'I have not made up my mind what it means.'}`
+          : `You ${seen.what}, I hear. ${w === true ? 'Do not expect it to buy you anything here.' : 'I would not mention it, in your place.'}`);
+  }
   parts.push(base);
   if (!['ends_meeting', 'refuses', 'offers_deal', 'wants_something'].includes(intent) && !/\?\s*$/.test(base)) parts.push(pick(rng, press ? PRESS_BACK : BACK));
   return parts.join(' ');
@@ -272,7 +282,7 @@ function worldResult(payload, world) {
   const headlines = [];
   // each outlet its own lead and its own words: the code's plan rides along in ctx.outlets (press.js weekPlan);
   // without one (old payloads, tests) the desk works it out the same way
-  const week = (ctx.weeks || [1])[0] || 1;
+  const week = (ctx.weeks || [1]).slice(-1)[0] || 1; // a bundle of weeks is written from its last week
   const national = (ctx.outlets || []).filter((o) => o.kind !== 'weekly');
   const plan = world && national.some((o) => !o.headline_hint) ? leadPlan(world, { week, outlets: national, stories: weekStories(world, { week, date: weekStart(week), anchors: anchors.filter((a) => !/^(did not happen|preconditions not met)$/.test(a.outcome || '')).map((a) => ({ ...a, fired: true })) }) }) : {};
   for (const o of national) {
@@ -312,7 +322,7 @@ function worldResult(payload, world) {
     world_desk: rot((T.worldDesk || ['Elsewhere this week, the world went on.']).filter((t) => !(/OPEC/.test(t) && weekStart(week) < '1979-06-28')), week)[0] || 'Elsewhere this week, the world went on.',
     commentary,
     doorstep: truncWords(doorProse || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
-    week_summary: truncWords(`Week ${(ctx.weeks || []).join('–')}: ${leadTitle || 'a working week in Ottawa and the riding'}.`, 150),
+    week_summary: truncWords(`Week ${(ctx.weeks || []).join('–')}: ${leadTitle || 'a working week in Ottawa and the riding'}. ${(ctx.liveScenes || []).filter((l) => /^wk /.test(l) && !/private plan/.test(l)).slice(-2).map((l) => l.replace(/^wk \d+, [^:]+: /, '')).join(' ')}`.trim(), 150),
     canon_updates: [], new_npcs: [],
   };
 }

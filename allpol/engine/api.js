@@ -3,7 +3,7 @@
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
 import { loadWorld } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN } from './creation.js';
-import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument } from './turn.js';
+import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, bundleLines } from './turn.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
 import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
@@ -342,7 +342,8 @@ export class Game {
       beginWeek(this.state, this.world);
       if (!p.hours.plan.length) p.hours.plan = plan.filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(this.state, this.world, [a]).ok);
       p.acceptBlocks = accept; p.skipBlocks = skip;
-      const r2 = await resolveWeek(this.state, this.world, this.gm, { onProgress });
+      // the one world turn of a two-week turn covers both weeks: the first week's digest rides in its context
+      const r2 = await resolveWeek(this.state, this.world, this.gm, { onProgress, bundle: { weeks: [first.week], lines: bundleLines(first.week, r.resolve.ctx) } });
       this.state = r2.state;
       const w = this.state.lastWrap;
       w.turnWeeks = [first.week, w.week];

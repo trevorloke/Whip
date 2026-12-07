@@ -9,6 +9,7 @@ import { DOC_KINDS, SPOKEN } from './rules/writing.js';
 import { clamp } from './util.js';
 import { freeHours, openThread } from './conversations.js';
 import { isActive } from './npc.js';
+import { logLive } from './liverecord.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -363,6 +364,7 @@ export function holdAppearance(state, world, kind, { topic = '' } = {}) {
     fx.push({ path: k, amount: Math.round(amt * 10) / 10 });
   }
   o.appearances.push({ week: state.week, kind, topic, pressCame, band });
+  logLive(state, { kind: 'press', won: band === 'rough' ? false : band === 'strong' && pressCame ? true : null, topic: topic || null, what: `${{ press_conference: 'held a press conference', scrum: 'held a scrum in the foyer of the House', interview: 'gave a long interview', speech: 'spoke to a service club', public_event: 'held a public event at home' }[kind] || `held ${A.label.toLowerCase()}`}${topic ? ` on ${topic}` : ''}`, how: `${pressCame ? 'The press came' : 'No reporters turned up'}, and it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.` });
   const text = `${A.label}${topic ? ` on ${topic}` : ''}: ${pressCame ? 'the press came' : 'no reporters turned up'}; it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.`;
   return { ok: true, pressCame, band, effects: fx, text };
 }
