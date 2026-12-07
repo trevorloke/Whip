@@ -10,11 +10,13 @@ import { boardTile, TILE_IDS, heroScene, titlePoster, burstSvg, partyField } fro
 import { partText, rangeText } from '../../ui/screens/office.js';
 import { firstSentence } from '../../ui/forum/chatter.js';
 import { issuesFor } from '../../ui/news/issues.js';
-import { rackPages, tvShow } from '../../ui/screens/news.js';
+import { rackPages, tvShow, render as renderNews } from '../../ui/screens/news.js';
+import { repliesFor } from '../../ui/forum/chatter.js';
+import { gmAnswer } from '../../ui/forum/actions.js';
 import { S } from '../../ui/core.js';
 import { openWeek, hoursLeft, planState, takeSuggestion, confirmPlan, suggestionHours } from '../../ui/forum/plan.js';
 import { signature, dress } from '../../ui/forum/people.js';
-import { BOARDS } from '../../ui/forum/boards.js';
+import { BOARDS, threadsOf } from '../../ui/forum/boards.js';
 import { game, getWorld } from '../engine/_helpers.js';
 
 const count = (html, re) => (html.match(re) || []).length;
@@ -222,5 +224,39 @@ test('each paper\'s articles draw on their own story; a French paper appears in 
       const other = world.issues.filter((i) => i.id !== iss.id).flatMap((i) => Object.values(i.partyLines || {})).map((l) => firstSentence(l).slice(0, 40));
       for (const o of other) assert.ok(!body.includes(o), `${x.outlet.name} (${iss.id}) quotes another issue: ${o}`);
     }
+  } finally { S.game = null; }
+});
+
+test('newscasts have a rundown with graphics; the boards carry the week\'s talk; replies and the GM answer what was written', async () => {
+  const world = await getWorld();
+  const g = await game({ seed: 11 });
+  S.world = world; S.game = g;
+  try {
+    for (let i = 0; i < 2; i++) { if (i) g.nextWeek(); g.useSuggestion(); await g.endWeek(); }
+    const feed = g.state.press.feed[g.week];
+    assert.ok(feed.broadcasts.length >= 2, 'two networks on the air');
+    for (const b of feed.broadcasts) {
+      const html = renderNews({ args: ['tv', String(g.week), b.outletId] });
+      assert.match(html, /class="ui-cast"/); assert.match(html, /ui-gfx-bar/, `${b.show} shows a graphic`); assert.match(html, /The panel/);
+      assert.doesNotMatch(html, /undefined|NaN|\[object/);
+    }
+    // the week's talk is on the boards, several posts a thread, nobody speaking French
+    const talk = [...threadsOf('caucus'), ...threadsOf('scrums'), ...threadsOf('venues')].filter((t) => /-talk\d+-/.test(t.id));
+    assert.ok(talk.length >= 4, `talk threads: ${talk.length}`);
+    assert.ok(talk.reduce((n, t) => n + t.posts.length, 0) >= 10);
+    for (const t of talk) for (const p of t.posts) { assert.ok(p.author?.name, t.id); assert.ok(p.body.join(' ').split(' ').length >= 25, p.body.join(' ')); assert.doesNotMatch(p.body.join(' '), /\b(le gouvernement|nous|député)\b/); }
+    // replies quote the player's own sentence
+    const mine = 'The cannery in Lakefield has laid off forty people since March. I am asking the minister to meet the union before the House rises. Nobody in this town believes a study will reopen the line.';
+    for (const board of ['caucus', 'releases', 'party_forum', 'lobbies']) {
+      const rs = repliesFor(board, mine, { week: g.week, seed: 'x' });
+      assert.ok(rs.length >= 2, `${board}: ${rs.length} replies`);
+      assert.ok(rs.every((r) => /cannery in Lakefield|asking the minister|Nobody in this town/.test(r.text)), rs.map((r) => r.text).join(' | '));
+    }
+    // the GM answers the question that was asked, from this game
+    const a = gmAnswer('How many seats does the government need to survive a confidence vote?');
+    assert.match(a[0], /You asked: "How many seats/);
+    assert.match(a.join(' '), /A majority is 142 of 282/);
+    assert.match(gmAnswer('What should I do next turn?').join(' '), /For next turn/);
+    assert.doesNotMatch(gmAnswer('Tell me about real history').join(' '), /alternate|History runs/);
   } finally { S.game = null; }
 });

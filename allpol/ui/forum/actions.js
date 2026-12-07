@@ -6,6 +6,7 @@ import { ACTIVITIES, DOC_KINDS, availableActivities } from '../bridge.js';
 import { KINDS } from './boards.js';
 import { addPosts, createThread, newId } from './store.js';
 import { repliesFor, canned } from './chatter.js';
+import { situation, deskAdvice } from '../../engine/copydesk.js';
 
 const BAND_LABEL = { triumph: 'TRIUMPH', success: 'SUCCESS', muddle: 'MUDDLE', flop: 'FLOP', backfire: 'BACKFIRE', desk: "AIDE'S READ" };
 export const bandLabel = (b) => BAND_LABEL[b] || String(b || '').toUpperCase();
@@ -123,12 +124,40 @@ const FAQ = [
   [/vote|division|confidence|whip/i, 'Votes to come are under Recorded Divisions and in the Whip\'s office. The line is shown on each. Breaking it costs you with the whip and the leader; on a confidence vote, a lot.'],
   [/regard|relationship|friend|enemy/i, 'Regard is shown as a word (Enemy to Ally), never a number. It moves when you keep or break promises, help or hurt people, and through conversations.'],
   [/poll|gallup|average/i, 'The polls are simulated by the game from the true state of opinion, each pollster\'s lean and sampling noise. The average is the game\'s own chrome, not something people in 1979 talked about.'],
-  [/real|history|true|fact/i, 'Real people of 1979 appear in their public roles. Words the game gives them are invented. History runs as it did unless something you do changes it.'],
+  [/real|history|true|fact/i, 'Real people of 1979 appear in their public roles. Words the game gives them are invented, and nobody real is ever given misconduct they did not commit.'],
   [/fast|skip|recess|throne/i, 'During the summer recess you can fast-forward up to four quiet weeks at a time from the week\'s wrap-up. It stops when something happens that needs you.'],
 ];
-function gmAnswer(q) {
-  const hit = FAQ.find(([re]) => re.test(q));
-  return [hit ? hit[1] : 'The desk has no rulebook answer for that one yet. The Library of Parliament board has the period reference, and the Clerk\'s office has the rules of the House.', 'Out of character answers are kept to this board.'];
+const NICKS = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Social Credit' };
+const METER_READ = [
+  [/whip/i, 'whip', 'the whip', ['The whip barely knows you. Take the next House duty offered and say in advance how you will vote.', 'The whip thinks of you as reliable but not yet useful. A favour done without being asked would change that.', 'The whip trusts you. That is worth a good Question Period slot; ask for one.']],
+  [/riding|constituen|local|home/i, 'local', 'your riding', ['The riding has started to wonder where you are. Clear the constituency requests and hold one public event at home.', 'The riding is content. One piece in the weekly with a local name in the first line keeps it that way.', 'The riding is solidly with you. You can afford a week on the national stage.']],
+  [/press|gallery|report|media|paper/i, 'press', 'the Gallery', ['The Gallery does not know your name yet. A short release with one figure and one quotable sentence is how that starts.', 'Reporters will take your call. Give one of them something first, and alone.', 'You are good copy. Use it sparingly; the Gallery tires of people it sees too often.']],
+  [/caucus|colleague/i, 'caucus', 'your caucus', ['Caucus has not made up its mind about you. Speak once on Wednesday, briefly, on a file you know.', 'Caucus listens when you speak. Pick the moment.', 'You carry weight in caucus. That is when leaders start watching you, kindly or otherwise.']],
+  [/stress|tired|rest|burn/i, 'stress', 'your own state', ['You are rested. This is the week to take on something large.', 'You are carrying a normal load. Keep a few hours empty.', 'You are running hot. Tired people write badly; leave a block of hours empty next turn.']],
+];
+/** The desk's answer to a question on the GM board: it answers THIS question, from the rules and from the state of the player's own game. */
+export function gmAnswer(q) {
+  const s = st(), w = W();
+  const text = String(q || '').replace(/\s+/g, ' ').trim();
+  const asked = (text.split(/(?<=[.!?])\s+/).filter((x) => /\?$/.test(x)).pop() || text).replace(/\?$/, '');
+  const out = [`You asked: "${asked.split(' ').slice(0, 28).join(' ')}${asked.split(' ').length > 28 ? '…' : ''}?"`];
+  let S2 = null; try { S2 = situation(s, w); } catch { S2 = null; }
+  const m = s.player.meters || {};
+  // 1. a person named in the question
+  const named = Object.values(w?.npcs || {}).filter((n) => n?.name && n.name.split(' ').length >= 2 && new RegExp(`\\b${n.name.split(' ').slice(-1)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text) && new RegExp(n.name.split(' ')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i').test(text)).slice(0, 1)[0];
+  if (named) out.push(`${named.name} is ${named.role ? named.role : 'a figure in this Parliament'}${named.party && NICKS[named.party] ? ` (${NICKS[named.party]})` : ''}${named.ridingName ? `, sitting for ${named.ridingName}` : ''}. You can open a private conversation from their profile; what they tell you depends on their regard for you and on what you have done for them lately.`);
+  // 2. the state of this game, where the question touches it
+  if (S2 && /seat|standing|majorit|minorit|confidence|fall|defeat|survive/i.test(text)) out.push(`As things stand: ${Object.entries(S2.seats || {}).filter(([, n]) => n > 0).map(([p, n]) => `${NICKS[p] || p} ${n}`).join(', ')}. A majority is ${S2.majority} of ${S2.total}. ${S2.minority ? `The government is ${S2.short} short, so every confidence vote is a count, and your own vote is worth courting.` : 'The government has its majority, so the contest moves to caucus, committee and the press.'}`);
+  if (S2?.poll?.national && /poll|gallup|popular|ahead|behind/i.test(text)) out.push(`The latest poll: ${Object.entries(S2.poll.national).filter(([p, v]) => p !== 'OTH' && v >= 1).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${NICKS[p] || p} ${Math.round(v)}`).join(', ')}.`);
+  if (S2 && /leader|convention|race|endorse/i.test(text) && (S2.races || []).length) { const r0 = S2.races[0]; out.push(`The ${r0.name} leadership is open: ${r0.cands.slice(0, 3).map((c) => `${c.name} (about ${c.share} per cent)`).join(', ')}; the convention is ${r0.weeksLeft} week${r0.weeksLeft === 1 ? '' : 's'} away. An endorsement is worth most early and nothing after the first ballot.`); }
+  if (S2 && /election|campaign|writ|by-election|candidate|nominat/i.test(text)) out.push(S2.campaign ? `A general election is under way${S2.campaign.weeksLeft != null ? `, ${S2.campaign.weeksLeft} week${S2.campaign.weeksLeft === 1 ? '' : 's'} from polling day` : ''}. Hours in the riding count for more now than anything said in Ottawa.` : (S2.byCalled || []).length ? `A by-election has been called in ${S2.byCalled[0].name}. It is the quickest way into the House for anyone outside it, and a test of every party's organisation.` : 'No election is called at the moment. In a minority House that can change on a single division, so keep the riding association warm.');
+  for (const [re, key, label, reads] of METER_READ) if (re.test(text) && m[key] != null) { const v = m[key]; out.push(`On ${label}: ${reads[v < 34 ? 0 : v < 67 ? 1 : 2]}`); break; }
+  // 3. the rules
+  for (const [, ans] of FAQ.filter(([re]) => re.test(text)).slice(0, 2)) out.push(ans);
+  // 4. "what should I do": the desk's private advice, from the player's own turn
+  if (/what (should|do|can|would)|advice|advise|suggest|next|stuck|help|how (do|can|should) i|improve|better/i.test(text) || out.length === 1) { try { const adv = deskAdvice(s, w); if (adv) out.push(...String(adv).split(/\n+/)); } catch { /* the desk has nothing to add */ } }
+  if (out.length === 1) out.push('The desk has no rulebook answer for that one yet. The Library of Parliament board has the period reference, and the Clerk\'s office has the rules of the House.');
+  return out;
 }
 
 // ------------------------------------------------------------------------------------------------ conversations from forum places
