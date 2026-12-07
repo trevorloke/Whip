@@ -24,6 +24,10 @@ export function render() {
   <fieldset class="ui-fs"><legend>Motion</legend>${radio('motion', 'system', 'Follow my system setting', prefs.motion)}${radio('motion', 'reduce', 'Reduce motion', prefs.motion)}${radio('motion', 'full', 'Full animation', prefs.motion)}</fieldset>
   <fieldset class="ui-fs"><legend>Look</legend>${radio('theme', 'poster', 'Parliament Hill poster (warm paper)', prefs.theme)}${radio('theme', 'night', 'Night sitting (the same poster after dark)', prefs.theme)}<p class="ui-help">Everyone in AllPol is drawn, never photographed.</p></fieldset>
   </div>
+  ${s ? `<section class="ui-panel ui-gamemenu"><h2>Your game</h2><p class="ui-help">The game never ends on its own: elections come and go and the story runs on. Only a death hands it to someone new, unless you choose to.</p>
+  <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--gold" data-action="save-slot">Save</button><button type="button" class="ui-btn" data-action="export-save">Export save file</button><button type="button" class="ui-btn" data-action="game-restart">Restart (new game)</button></div>
+  <div class="ui-tray-acts"><button type="button" class="ui-btn" data-action="game-successor" data-mode="retire">Retire ${esc(s.player.name)} and continue with a new character</button><button type="button" class="ui-btn" data-action="game-successor" data-mode="death">Kill off ${esc(s.player.name)} and continue with a new character</button></div>
+  <p class="ui-help">A new character joins the same world: the same Parliament, parties, people and papers. ${esc(s.player.name)}'s seat, if any, goes to a by-election.</p></section>` : ''}
   <section class="ui-panel"><h2>Saves</h2>${saves ? (saves.length ? `<ul class="ui-saves">${saves.map((x) => `<li><b>${esc(x.player || 'A member')}</b> · week ${esc(x.week)} · ${esc(x.slot)}${x.savedAt ? ` · ${esc(String(x.savedAt).slice(0, 16).replace('T', ' '))}` : ''}<button type="button" class="ui-btn ui-btn--small" data-action="load-slot" data-slot="${esc(x.slot)}">Load</button></li>`).join('')}</ul>` : '<p class="ui-dim">No saves in this browser.</p>') : '<p class="ui-dim">Reading saves…</p>'}
   <div class="ui-tray-acts">${s ? `<button type="button" class="ui-btn" data-action="save-slot">Save to a new slot</button><button type="button" class="ui-btn" data-action="export-save">Export a file (.allpol)</button>` : ''}<label class="ui-btn ui-file">Import a file<input type="file" accept=".allpol,application/gzip,application/json" data-import hidden></label></div>
   <p class="ui-help">Saves live in this browser (IndexedDB). Export a file to move a game to another device.</p></section>
@@ -69,6 +73,12 @@ export async function onAction(act, el) {
   if (act === 'load-slot') {
     try { S.game = await loadGame(S.world, el.dataset.slot, { gmMode: gmMode(), now: () => new Date().toISOString() }); S.wireGame(); touch(); location.hash = '#index'; } catch (e) { toast(`Could not load: ${esc(e.message)}`, { kind: 'error' }); }
     return true;
+  }
+  if (act === 'game-restart') { if (!confirm('Start a new game? Your current game stays in its autosave until a new one replaces it; export it first to keep it.')) return true; S.successor = null; location.hash = '#zero'; return true; }
+  if (act === 'game-successor') {
+    const mode = el.dataset.mode === 'death' ? 'death' : 'retire';
+    if (!confirm(mode === 'death' ? `${st().player.name} dies, and the story goes on with a new character. Continue?` : `${st().player.name} retires from public life, and the story goes on with a new character. Continue?`)) return true;
+    S.successor = mode; S.creation = null; location.hash = '#new'; return true;
   }
   if (act === 'gm-recheck') { S.keepScroll = true; await S.switchGm('auto'); return true; }
   if (act === 'save-slot') { const slot = `slot-${Date.now().toString(36)}`; await g().save(slot); saves = null; toast(`Saved: ${esc(st().player.name)}, ${esc(weekOfLabel(st().week))}.`); S.keepScroll = true; S.render(); return true; }

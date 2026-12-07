@@ -9,6 +9,7 @@ import { partyOf, partyIds } from './parties.js';
 import { isActive, addMemory } from './npc.js';
 import { objCounters, houseDutyShortfall, MISS_PER_SHORT_HOUR } from './activities.js';
 import { clamp, round } from './util.js';
+import { oppositionAppetite } from './continuity.js';
 
 // ------------------------------------------------------------------------------------------------ members
 /** Every sitting member: [{mpId, ridingId, party}] (vacant seats skipped). The Speaker is flagged. */
@@ -44,7 +45,7 @@ export function dealScore(state, world) {
  * Returns {yeas, nays, abstain, absent, byParty, byMp, sequence, carried, survived, margin}.
  */
 export function division(state, world, motion = {}, opts = {}) {
-  const { confidence = true, historical = null, socred = null, playerVote = null, rngKey = 'division', pcAttendance = null, oppAttendance = null } = opts;
+  const { confidence = true, historical = null, socred = null, playerVote = null, rngKey = 'division', pcAttendance = null, oppAttendance = null, oppBy = null } = opts;
   const gov = governmentSide(state);
   const ms = members(state, world);
   const byMp = {};
@@ -69,7 +70,7 @@ export function division(state, world, motion = {}, opts = {}) {
     let present;
     if (historical) present = !absentSet.has(m.mpId);
     else {
-      const base = onGov ? pAtt : m.party === 'SC' ? oAtt : oAtt;
+      const base = onGov ? pAtt : (oppBy?.[m.party] ?? oAtt);
       const own = state.npcs[m.mpId]?.attendanceMult ?? 1;
       present = rngFor(state, rngKey, motion.id || 'm', m.mpId).chance(clamp(base * own, 0, 1));
     }
@@ -134,7 +135,15 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   if (delayed) { state.house.deal.SC.delayBonus = 15; state.log.push({ week: state.week, type: 'vote_delayed' }); }
   dealScore(state, world);
   const playerVote = v.playerVote || null;
-  const res = division(state, world, { id: voteId, title: v.motion, sponsor: 'opposition' }, { confidence: true, historical, playerVote, rngKey: 'confidence', pcAttendance: delayed ? 0.995 : null });
+  // owner feedback 7 Dec: not a replay of history. Each opposition party's appetite for an election (polls, a
+  // leaderless party, a fresh mandate) sets how many of its members turn up; a government ahead in the polls
+  // also finds the Créditistes easier to hold.
+  const oppBy = historical ? null : oppositionAppetite(state, world);
+  const avg = state.polls?.latest?.avg || {};
+  const gov = state.government?.party || 'PC';
+  const rival = Math.max(0, ...Object.entries(avg).filter(([k]) => k !== gov).map(([, x]) => x));
+  const scLean = !historical && (dealScore(state, world) + Math.max(0, (avg[gov] || 0) - rival) * 2) >= HOUSE.socredDealBar ? 'government' : null;
+  const res = division(state, world, { id: voteId, title: v.motion, sponsor: 'opposition' }, { confidence: true, historical, playerVote, rngKey: voteId === 'V-1979-12-13' ? 'confidence' : `confidence-${voteId}`, pcAttendance: delayed ? 0.995 : null, oppBy, socred: scLean });
   res.delayed = delayed;
   res.dealScore = state.house.deal.SC.score;
   const mine = res.byMp[p.id];

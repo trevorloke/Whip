@@ -19,6 +19,7 @@
 // @typedef {{docId, band, score, Q, scores, flags, weakest, strongest, desk, held, preview, pickup, hansard?, heckle?, minister?, edge?, milestones}} DocResult
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
+import { racesView } from './continuity.js';
 import { whoOf, outletRef, MOOD_EXPRESSION, roleOf } from './who.js';
 import { weekLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek } from './time.js';
 import { ACTIVITIES, FIXED_SITTING, FIXED_RECESS } from './rules/activities.js';
@@ -59,7 +60,9 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
   const sinfo = safe(() => sittingInfo(world, state.week), null);
   return {
     week: state.week, dateLabel: weekLabel(state.week), era: state.era || eraOf(state.week), sitting: !!state.house.sitting, phase: state.phase,
-    sessionLabel: sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
+    sessionLabel: state.flags.campaign && state.electionDue ? `Election campaign: polling day in ${Math.max(0, state.electionDue.week - state.week)} weeks` : sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
+    turnWeeks: state.phase === 'open' && (state.settings.turnWeeks ?? 2) >= 2 ? 2 : 1, parliament: state.parliament || 31, electionDue: state.electionDue || null,
+    races: safe(() => racesView(state, world), []),
     hours: { budget: p.hours.budget, fixed: fixedBlocks(state, world).map((f) => ({ id: f.id, label: f.label || FIXED_BLOCKS[f.id]?.label || f.id, hours: f.hours, accepted: !!f.accepted, declined: !!f.declined, withDuty: f.id === 'travel' })), plan, free: v.free, suggested: (p.hours.suggested || []).map((a) => ({ activityId: a.activityId, label: ACTIVITIES[a.activityId]?.label || a.activityId, hours: a.hours })), warnings: [...(v.errors || []), ...(v.warnings || [])] },
     bars: summaryBars(state, world),
     stateBlock: {
@@ -313,7 +316,7 @@ export function wrapView(state, world, week = state.week) {
   if (!w) return state.wraps[week] ? { week, reveal: null, feed: feedView(state, world, week), ledger: [], commentary: [], doorstep: null, gossip: [], worldDesk: state.wraps[week].nextBriefing, events: [], milestones: [], nextWeekTeaser: null, ending: state.ending, summary: state.wraps[week].summary } : null;
   return {
     week, reveal: w.reveal, feed: feedView(state, world, week), ledger: w.ledger, commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
-    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, debrief: w.debrief || null, objectives: w.objectives || [],
+    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, debrief: w.debrief || null, objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null,
   };
 }
 export function ffView(state, world, last = null) {

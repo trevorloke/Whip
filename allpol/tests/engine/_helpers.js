@@ -9,7 +9,7 @@ export const ARCH = 'pc_peterborough_teacher';
 /** A new game (week 1, open). opts: {seed, archetype, judge (0–4 number), desk, settings}. */
 export async function game({ seed = 7, archetype = ARCH, judge = null, desk = judge == null, settings = {} } = {}) {
   const world = await getWorld();
-  const g = await newGame(world, applyArchetype(world, archetype), { seed, gmMode: 'mock', store: memoryStore(), settings, mockOptions: { desk, judgePolicy: judge == null ? null : () => judge } });
+  const g = await newGame(world, applyArchetype(world, archetype), { seed, gmMode: 'mock', store: memoryStore(), settings: { turnWeeks: 1, ...settings }, mockOptions: { desk, judgePolicy: judge == null ? null : () => judge } });
   g.noAutosave = true;
   return g;
 }

@@ -28,13 +28,16 @@ function wrap(week) {
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
   ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full' })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
   ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#cf2a2f', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
+  ${w.chapter ? `<div class="ui-panel ui-chapter-note"><h2>${esc(w.chapter.title)}</h2><p>${esc(w.chapter.text)}</p><p class="ui-help">The game goes on from here.</p></div>` : ''}
+  ${w.election ? `<div class="ui-panel ui-election-note"><h2>The country has voted</h2><p>${esc(Object.entries(w.election.seats || {}).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(' · '))}: a ${w.election.majority ? 'majority' : 'minority'} for the ${esc(w.election.government)}. ${w.election.playerWon ? 'You are in the new Parliament.' : 'You are not in the new Parliament; the next campaign starts now.'}</p></div>` : ''}
+  ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks: ${esc(weekOfLabel(w.turnWeeks[0]))} and ${esc(weekOfLabel(w.turnWeeks[1]))}.</p>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ledger</h2><p class="ui-dim">Net movement this week: ${w.net >= 0 ? '+' : ''}${Math.round((w.net || 0) * 10) / 10}.</p><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet week.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</div>
   <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote"><p>${esc(c.text)}</p><cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
   ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}
   ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div></div>
-  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'How it ends ›' : 'On to next week ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
+  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'What happens now ›' : 'On to the next turn ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
 }
 // one line per cause (the same cause twice is summed), no internal tags, the small change folded into one line
 function ledgerReasons(reasons = []) {
@@ -73,17 +76,14 @@ function ending() {
   const s = st();
   const e = s.ending ? g().view('ending') : null;
   if (!e) return `<section class="ui-panel"><p>The story is still being written.</p><a href="#index">The forum</a></section>`;
-  const fell = e.kind === 'government_fell';
-  const look = s.player.look;
-  return `<section class="ui-ending ${fell ? 'is-fell' : 'is-survived'}"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(e.week))}</p><h1>${esc(e.title)}</h1></header>
-  <div class="ui-ending-stamp" data-stamp-text="${fell ? 'GOVERNMENT DEFEATED' : 'GOVERNMENT SURVIVES'}" data-stamp-tone="${fell ? '#cf2a2f' : '#2f8a4c'}"></div>
-  <p class="ui-ending-text">${esc(e.text)}</p>${e.broughtDown ? '<p class="ui-warn">Your vote helped bring it down. The party will not forget.</p>' : ''}
-  <div class="ui-ending-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: e.who.name, riding: e.who.ridingName, slogan: fell ? 'Re-elect' : 'Still on the job' }) : art.face(e.who, { size: 'xl' })}</div>
-  <div class="ui-panel"><h2>Your scorecard</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul>${e.nextDoor ? `<p>The next door: <b>${esc(e.nextDoor.label)}</b> ${e.nextDoor.ok ? '(within reach)' : '(not yet)'}</p>` : ''}</div>
-  <div class="ui-panel"><h2>The House at the end</h2>${seatLegend(e.seats || {}, { mine: s.player.party })}${seatBar(e.seats || {}, { total: 282, majority: 142 })}</div></div>
+  return `<section class="ui-ending is-death"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(e.week))}</p><h1>${esc(e.title)}</h1></header>
+  <p class="ui-ending-text">${esc(e.text)}</p>
+  <div class="ui-ending-grid"><div class="ui-poster">${art.face(e.who, { size: 'xl' })}</div>
+  <div class="ui-panel"><h2>The record</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
+  <div class="ui-panel"><h2>The House today</h2>${seatLegend(e.seats || {}, { mine: s.player.party })}${seatBar(e.seats || {}, { total: 282, majority: 142 })}</div></div>
   <div class="ui-panel"><h2>Milestones</h2>${g().milestones().length ? art.badgeShelf(g().milestones()) : '<p class="ui-dim">None.</p>'}</div>
-  <p class="ui-help">${fell ? 'The winter campaign of 1980 is the next chapter (a later milestone). Your save is kept.' : 'The Clark government lives to fight another week. The next chapter arrives in a later milestone. Your save is kept.'}</p>
-  <div class="ui-endbar"><a class="ui-btn" href="#news">Read the papers</a><a class="ui-btn" href="#career">Your career</a><button type="button" class="ui-btn" data-action="export-save">Export your save</button><a class="ui-btn ui-btn--gold" href="#zero">A new member</a></div></section>`;
+  <p class="ui-help">The world goes on. Choose who picks up the story: a new character in the same Parliament, with the same people and papers.</p>
+  <div class="ui-endbar"><a class="ui-btn" href="#news">Read the papers</a><button type="button" class="ui-btn" data-action="export-save">Export your save</button><button type="button" class="ui-btn ui-btn--gold" data-action="death-successor">Continue with a new character</button></div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
@@ -99,6 +99,7 @@ export function mount(root, { sub }) {
   if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg); } catch { st0.innerHTML = svg; } }
 }
 export async function onAction(act) {
+  if (act === 'death-successor') { S.successor = 'death'; S.creation = null; location.hash = '#new'; return true; }
   if (act === 'next-week') {
     if (S.busy) return true;
     const s = st();

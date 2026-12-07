@@ -205,7 +205,7 @@ test('the notices say the outlets are real and their stories invented', () => {
 for (const [arch, paper] of [['pc_peterborough_teacher', 'The Peterborough Examiner'], ['pc_calgary_lawyer', 'Calgary Herald'], ['pc_south_shore_fisheries', 'The Bridgewater Bulletin']]) {
   test(`a ${arch} week ends with ${paper} as the riding page and only real outlets`, async () => {
     const world = await loadWorld();
-    const g = await newGame(world, applyArchetype(world, arch), { seed: 5, gmMode: 'mock', store: memoryStore(), mockOptions: { desk: true } });
+    const g = await newGame(world, applyArchetype(world, arch), { seed: 5, gmMode: 'mock', store: memoryStore(), settings: { turnWeeks: 1 }, mockOptions: { desk: true } });
     g.noAutosave = true;
     await g.endWeek();
     const f = g.state.press.feed[g.week];

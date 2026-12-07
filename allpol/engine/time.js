@@ -91,7 +91,28 @@ export const DEFAULT_CALENDAR = {
   conf: 'mixed',
 };
 
-const cal = (world) => world?.calendar || DEFAULT_CALENDAR;
+// The game runs on past the data (owner feedback 7 Dec): after the last dated sitting the House keeps a procedural
+// parliamentary year (winter, spring and fall sittings) and the fixed national holidays, to 2079.
+const extCache = new WeakMap();
+const nthMonday = (y, m, n) => { const d0 = toDay(`${y}-${String(m).padStart(2, '0')}-01`); const dow = new Date(d0 * DAY).getUTCDay(); return fromDay(d0 + ((8 - dow) % 7) + 7 * (n - 1)); };
+export function extendCalendar(base) {
+  if (!base) return base;
+  if (extCache.has(base)) return extCache.get(base);
+  const last = (base.sittings || []).reduce((m, x) => (x.to > m ? x.to : m), '1979-01-01');
+  const sittings = [...(base.sittings || [])];
+  const holidays = [...(base.holidays || [])];
+  const lastHol = holidays.reduce((m, x) => (x.date > m ? x.date : m), '1979-01-01');
+  for (let y = +last.slice(0, 4) + 1; y <= 2079; y++) {
+    sittings.push({ from: nthMonday(y, 1, 3), to: `${y}-03-28`, session: null, parliament: null, conf: 'proc' }, { from: nthMonday(y, 4, 2), to: `${y}-06-27`, session: null, parliament: null, conf: 'proc' }, { from: nthMonday(y, 9, 3), to: `${y}-12-19`, session: null, parliament: null, conf: 'proc' });
+  }
+  for (let y = +lastHol.slice(0, 4); y <= 2079; y++) {
+    for (const h of [{ date: `${y}-01-01`, name: "New Year's Day" }, { date: `${y}-07-01`, name: y >= 1982 ? 'Canada Day' : 'Dominion Day' }, { date: nthMonday(y, 9, 1), name: 'Labour Day' }, { date: nthMonday(y, 10, 2), name: 'Thanksgiving' }, { date: `${y}-11-11`, name: 'Remembrance Day' }, { date: `${y}-12-25`, name: 'Christmas Day' }, { date: `${y}-12-26`, name: 'Boxing Day' }]) if (h.date > lastHol) holidays.push({ ...h, conf: 'proc' });
+  }
+  const out = { ...base, sittings, holidays };
+  extCache.set(base, out);
+  return out;
+}
+const cal = (world) => extendCalendar(world?.calendar || DEFAULT_CALENDAR);
 
 /** Sitting if any weekday of week n falls inside a sitting period. */
 export function isSitting(world, n) {

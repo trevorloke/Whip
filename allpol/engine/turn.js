@@ -24,7 +24,7 @@ import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
 import { validate } from './validate.js';
-import { generalElection } from './seats.js';
+import { tickContinuity, scheduleConfidence } from './continuity.js';
 import { partyOf } from './parties.js';
 import { clone, round, truncWords } from './util.js';
 
@@ -50,7 +50,7 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   state.week += 1;
   state.date = weekStart(state.week);
   state.era = era(state.week);
-  state.house.sitting = isSitting(world, state.week);
+  state.house.sitting = isSitting(world, state.week) && !state.flags.campaign;
   state.allowance = { week: state.week, used: 0, cap: state.flags.campaign ? 30 : 24 };
   p.weekCaps = { week: state.week, profileNat: 0, localRiding: 0, regard: {} };
   p.hours.talkHours = 0; p.hours.cardHours = 0; p.hours.docHours = 0;
@@ -66,6 +66,7 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   // 6. House business
   if (state.house.sitting && state.week >= HOUSE.maidenQuestionWeeks[0] && state.week <= HOUSE.maidenQuestionWeeks[1] + 2 && !p.maiden.speech) state.house.maidenSpeechOffered = true;
   scheduleVotes(state, world);
+  scheduleConfidence(state, world);
   qpRoster(state, world);
   openSetPieces(state, world);
   // 3. the plan (owner rule 30: the game books no hours for the player). The player's own Standing Plan carries
@@ -173,6 +174,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   step(10, 'The House');
   const divisions = [];
   for (const v of [...state.house.pendingVotes].filter((x) => x.week === wk)) {
+    if (v.confidence && v.id !== 'V-1979-12-13') { const res = confidenceVote(state, world, { voteId: v.id }); anchors.push({ id: v.id, title: v.motion, fired: true, outcome: `${res.survived ? 'The government survives' : 'The government is defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred } }); continue; }
     if (v.id === 'V-1979-12-13') { if (!state.flags.december_vote_held) { const res = confidenceVote(state, world, {}); anchors.push({ id: v.id, title: 'The vote on the budget subamendment', fired: true, outcome: `${res.survived ? 'Survives' : 'Defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred } }); } continue; }
     if (hold) v.playerVote = null;
     const res = routineDivision(state, world, v);
@@ -182,8 +184,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 11. vacancies and selection rounds
   let debrief = null;
   if (HOUSE.selectionWeeks.includes(wk) && p.party === state.government?.party) debrief = selectionRound(state, world);
-  if (state.settings.continuation && wk > CONTINUATION_ELECTION_WEEK && (wk - CONTINUATION_ELECTION_WEEK) % 13 === 0) debrief = tier1Round(state, world) || debrief;
-  if (state.settings.continuation && wk > CONTINUATION_ELECTION_WEEK && (wk - CONTINUATION_ELECTION_WEEK) % 26 === 6 && !p.posts.some((x) => x.tier === 0.5)) debrief = selectionRound(state, world) || debrief;
+  const E0 = state.lastElectionWeek;
+  if (E0 != null && wk > E0 && (wk - E0) % 13 === 0) debrief = tier1Round(state, world) || debrief;
+  if (E0 != null && wk > E0 && (wk - E0) % 26 === 6 && !p.posts.some((x) => x.tier === 0.5)) debrief = selectionRound(state, world) || debrief;
   // 12. careers: bars, objectives, NMR, next door
   const barSlips = checkBars(state, world);
   for (const s of barSlips) if (!state.inbox.slips.some((x) => x.id === s.id)) state.inbox.slips.push(s);
@@ -193,13 +196,10 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 13. riding
   tickRiding(state, world, { halfVariance });
   const doorstep = doorstepFacts(state, world);
-  // continuation: the instant election (M0 sims)
-  let election = null;
-  if (state.settings.continuation && wk === CONTINUATION_ELECTION_WEEK && state.flags.govt_defeated && !state.flags.election_1980_held) {
-    election = generalElection(state, world, { seedKey: 'election-1980' });
-    state.flags.election_1980_held = true;
-    if (!election.playerWon && !state.player.candidateLost) state.ending = { kind: 'defeated', week: wk, text: 'Defeated in your riding.' };
-  }
+  // continuity (owner feedback 7 Dec): elections when due, leadership races, defections; nothing here ends the game
+  const cont = tickContinuity(state, world);
+  const election = cont.election;
+  for (const t of cont.news) crossings.push({ text: t });
   // 14. ledger finalized (applyDelta wrote it as we went); a net-positive week relieves Stress (§4.4)
   const netNow = netForWeek(state, wk);
   if (!hold && netNow > 0) applyDelta(state, { path: 'stress', amount: STRESS.netPositiveRelief, reason: 'A good week', kind: 'system' });
@@ -241,11 +241,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
     nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle,
   };
-  // the chapter end (week 29) — unless the sims run the continuation
-  if (!state.settings.continuation && wk >= CHAPTER_END_WEEK && !state.ending) {
-    state.ending = chapterEnding(state, world);
-    wrap.ending = state.ending;
-  }
+  // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
+  if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);
   if (state.ending) wrap.ending = state.ending;
   state.wraps[wk] = { summary: wt.week_summary, net, nextBriefing: wt.world_desk, headlines: feed.pages.map((x) => x.lead.headline) };
   state.lastWrap = wrap;
@@ -332,7 +329,7 @@ export function chapterEnding(state, world) {
   return {
     kind: fell ? 'government_fell' : state.flags.december_vote_held ? 'government_survived' : 'chapter_end', week: state.week,
     title: fell ? 'Election called' : 'The government survives',
-    text: fell ? 'Parliament is dissolved on 14 December. The country votes on 18 February 1980. The campaign is the next chapter.' : 'The Clark government lives into 1980. 1980 begins.',
+    text: fell ? 'Parliament is dissolved. The country votes in February, and the campaign starts now.' : 'The Clark government lives into 1980, and the minority goes on.',
     broughtDown: !!state.flags.broughtDownGovernment, nextDoor: nextDoor(state, world),
   };
 }

@@ -207,6 +207,18 @@ async function start(ch) {
   if (prev.errors.length) { toast(`Not yet: ${esc(prev.errors[0])}`, { kind: 'error' }); return; }
   const z = zero();
   const settings = { historicalDeaths: ZERO_DEFAULT.historicalDeaths, playerDeath: ZERO_DEFAULT.playerDeath, director: z.director, uiLang: z.uiLang, content: { corruption: ZERO_DEFAULT.corruption, adult: false, onScreenDeath: false, satire: z.satire } };
+  if (S.successor && S.game) {
+    try {
+      const mode = S.successor;
+      await S.game.succeed(ch, { mode });
+      S.successor = null; S.creation = null;
+      S.wireGame();
+      await S.game.save('auto');
+      toast(`${esc(ch.name)} takes up the story.`, { kind: 'milestone' });
+      location.hash = '#office';
+    } catch (e) { toast(`That did not work: ${esc(e.message)}`, { kind: 'error' }); }
+    return;
+  }
   try {
     const seed = +(S.url.get('seed') || 0) || (Date.now() % 100000) + 1;
     S.game = await newGame(W(), ch, { seed, gmMode: gmMode(), settings, now: () => new Date().toISOString() });

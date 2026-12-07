@@ -61,11 +61,32 @@ function career() {
   <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}</span></a>`).join('')}</div></div>
   <div class="ui-panel"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
   ${(c.accomplishments || []).length ? `<div class="ui-panel"><h2>Accomplishments</h2><ul>${c.accomplishments.map((a) => `<li>${esc(a.label || a.text || a)}</li>`).join('')}</ul></div>` : ''}
+  ${racesPanel()}${floorPanel()}
   ${s.player.bio ? `<div class="ui-panel"><h2>Biography</h2><p>${esc(s.player.bio)}</p></div>` : ''}</section>`;
+}
+
+function racesPanel() {
+  const races = g().races();
+  if (!races.length) return '';
+  return `<div class="ui-panel ui-races"><h2>Leadership races</h2>${races.map((r) => `<div class="ui-race"><h3>${esc(r.partyName)} ${r.status === 'open' ? `<span class="ui-chip">convention in ${esc(r.weeksLeft)} weeks</span>` : `<span class="ui-chip">won by ${esc(r.winner)} in ${esc(r.ballots.length)} ballot${r.ballots.length === 1 ? '' : 's'}</span>`}</h3>
+  <ul>${r.candidates.map((c) => `<li><a href="#person/${esc(c.id)}">${esc(c.name)}</a>${c.player ? ' (you)' : ''}${c.rising ? ' <span class="ui-chip">new face</span>' : ''} · ${esc(c.support)} support${r.status === 'open' && r.party === st().player.party && !r.endorsed && !c.player ? ` <button type="button" class="ui-btn ui-btn--small" data-action="race-endorse" data-id="${esc(c.id)}">Endorse</button>` : ''}${r.endorsed === c.id ? ' <b>(your endorsement)</b>' : ''}</li>`).join('')}</ul>
+  ${r.canRun ? '<button type="button" class="ui-btn ui-btn--gold" data-action="race-run">Run for the leadership</button>' : ''}</div>`).join('')}</div>`;
+}
+function floorPanel() {
+  const s = st();
+  if (s.player.position && s.player.position !== 'mp') return '';
+  const parties = Object.values(s.parties).filter((p) => p.id !== s.player.party && !['defunct', 'merged'].includes(p.status) && (p.id === 'OTH' || p.seats > 0));
+  return `<div class="ui-panel ui-floor"><h2>Cross the floor</h2><p class="ui-help">Leave your caucus for another party, or sit as an independent. Some who voted for you will feel betrayed; your old colleagues will remember; the new caucus will be wary at first.</p><div class="ui-tray-acts">${parties.map((p) => `<button type="button" class="ui-btn ui-btn--small" data-action="cross-floor" data-to="${esc(p.id)}">${esc(p.id === 'OTH' ? 'Sit as an independent' : `Join the ${p.short || p.name || p.id}`)}</button>`).join('')}</div></div>`;
 }
 
 let builder = null;
 export async function onAction(act, el) {
+  if (act === 'race-endorse') { const r = g().endorse(el.dataset.id); toast(r.ok ? 'Your endorsement is in the papers.' : esc(r.error), { kind: r.ok ? 'info' : 'error' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'race-run') { const r = g().enterRace(); toast(r.ok ? 'You are in the race.' : esc(r.error), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'cross-floor') {
+    if (!confirm('Cross the floor? This cannot be undone this Parliament.')) return true;
+    const r = g().crossFloor(el.dataset.to); toast(r.ok ? 'You have crossed the floor.' : esc(r.error), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true;
+  }
   if (act === 'rolo-filter') { filter = el.dataset.f; S.keepScroll = true; S.render(); return true; }
   if (act === 'person-talk') {
     const r = g().openThread({ npcId: el.dataset.npc, channel: el.dataset.channel, topic: '' });

@@ -400,7 +400,7 @@
   "kind": "soft",
   "title": "Trudeau announces his resignation",
   "domain": "leadership",
-  "p_hist": 0.85,
+  "p_hist": 1,
   "weight": 1,
   "preconditions": [
    "govt_standing"
@@ -537,7 +537,7 @@
   "kind": "soft",
   "title": "Trudeau returns",
   "domain": "leadership",
-  "p_hist": 0.9,
+  "p_hist": 0,
   "weight": 1,
   "preconditions": [
    "govt_defeated",

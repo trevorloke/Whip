@@ -31,7 +31,7 @@ export function newState(world, { seed = 1 } = {}) {
     settings: {
       historicalDeaths: true, playerDeath: false, director: 'front_page',
       content: { corruption: 'full', adult: false, onScreenDeath: false, satire: 'sharp' },
-      uiLang: 'en', gmMode: 'auto', realBackbenchers: true,
+      uiLang: 'en', gmMode: 'auto', realBackbenchers: true, turnWeeks: 2,
     },
     circle: { active: 'pc_0', members: ['pc_0'], legacy: [], hallOfFame: [] },
     player: null,

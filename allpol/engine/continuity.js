@@ -1,0 +1,307 @@
+// Continuity (owner feedback 7 Dec): the game never ends at an election call or a government defeat. Elections are
+// run when they fall due and play continues into new Parliaments; minority governments face fresh confidence
+// tests; parties choose new leaders in races the player can join or shape; members (the player included) cross the
+// floor; and a retired or dead character hands the same world on to a new one.
+import { rngFor } from './rng.js';
+import { applyDelta } from './effects.js';
+import { generalElection } from './seats.js';
+import { partyOf, partyIds, recountSeats } from './parties.js';
+import { generateNpc, isActive, dyn } from './npc.js';
+import { isSitting, quarterOf } from './time.js';
+import { clamp, round } from './util.js';
+
+const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
+const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
+const nameOf = (state, world, id) => (id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || id);
+const wire = (state, text) => (state.continuityWire ||= []).push({ week: state.week, text });
+
+// ------------------------------------------------------------------------------------------------ elections
+/** Dissolution: the campaign runs `weeks` weeks (a 1979-style 9-10 week writ). */
+export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}) {
+  if (state.electionDue && state.electionDue.week > state.week) return state.electionDue;
+  state.electionDue = { week: state.week + weeks, cause, calledWeek: state.week };
+  state.flags.campaign = true;
+  state.flags.election_called = true;
+  state.log.push({ week: state.week, type: 'election_called', cause, week_due: state.electionDue.week });
+  wire(state, `Parliament is dissolved. Canadians vote in ${weeks} weeks.`);
+  return state.electionDue;
+}
+
+/** The government's own timing: a majority goes to the country near the end of its mandate; a minority sooner. */
+function maybeGovernmentCallsElection(state, world) {
+  const g = state.government;
+  if (!g || state.electionDue || state.flags.campaign) return;
+  const since = state.lastElectionWeek ?? 0;
+  const age = state.week - since;
+  const avg = state.polls?.latest?.avg || {};
+  const lead = (avg[g.party] || 0) - Math.max(...Object.entries(avg).filter(([k]) => k !== g.party).map(([, v]) => v), 0);
+  const rng = rngFor(state, 'snap-election', state.week);
+  if (age >= 250) return callElection(state, world, { cause: 'mandate' });                        // five years is the limit
+  if (age >= 180 && rng.chance(0.03 + Math.max(0, lead) * 0.004)) return callElection(state, world, { cause: 'timing' });
+  if (g.minority && age >= 40 && lead > 8 && rng.chance(0.04)) return callElection(state, world, { cause: 'snap' });
+}
+
+/** Called once a week from resolveWeek. Returns the election result when one was held this week. */
+export function tickElections(state, world) {
+  if (state.flags.govt_defeated && !state.electionDue && !state.flags.campaign) callElection(state, world, { cause: 'defeat', weeks: state.week >= 28 && state.week <= 29 ? 38 - state.week : 10 });
+  maybeGovernmentCallsElection(state, world);
+  const due = state.electionDue;
+  if (!due || state.week < due.week) return null;
+  const p = state.player;
+  const oldGov = state.government?.party;
+  const oldSeats = Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats || 0]));
+  const wasMp = !p.position || p.position === 'mp';
+  if (wasMp || p.position === 'candidate') p.candidateLost = false;
+  const res = generalElection(state, world, { seedKey: `election-w${state.week}` });
+  state.flags.election_1980_held = state.flags.election_1980_held || state.week <= 40;
+  state.electionDue = null;
+  state.flags.campaign = false;
+  state.flags.govt_defeated = false;
+  state.flags.election_called = false;
+  state.lastElectionWeek = state.week;
+  state.parliament = (state.parliament || 31) + 1;
+  state.house.pendingVotes = state.house.pendingVotes.filter((v) => !v.confidence);
+  // the player's fate is never an ending: a beaten member is a candidate for the next time
+  if (wasMp && !res.playerWon) { p.position = 'candidate'; p.candidateLost = false; p.contest = { kind: 'general', againstParty: null }; }
+  if (p.position === 'candidate' && p.candidateLost) p.candidateLost = false;
+  // the government: the largest party's leader
+  const g = state.government;
+  g.pm = state.parties[g.party]?.leaderId || g.pm || null;
+  g.confidenceLost = false;
+  state.house.nextConfidenceWeek = g.minority ? state.week + 22 + rngFor(state, 'conf-gap', state.week).int(0, 16) : null;
+  // leaders who lose pay for it: their parties open races
+  for (const k of partyIds(state, { includeOther: false })) {
+    const lost = (state.parties[k].seats || 0) < (oldSeats[k] || 0) - 5 || (k === oldGov && g.party !== oldGov);
+    if (lost && !activeRace(state, k) && rngFor(state, 'leader-quits', state.week, k).chance(k === oldGov ? 0.7 : 0.45)) openRace(state, world, k, { cause: 'defeat' });
+  }
+  wire(state, `${pname(state, g.party)} ${g.minority ? 'minority' : 'majority'}: ${Object.entries(res.seats).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
+  return { ...res, parliament: state.parliament };
+}
+
+/** A minority faces a confidence test when the opposition sees its chance (an opposition day, a budget). */
+export function scheduleConfidence(state, world) {
+  const g = state.government;
+  if (!g?.minority || state.flags.campaign || !state.house.nextConfidenceWeek || state.week < state.house.nextConfidenceWeek) return null;
+  if (!isSitting(world, state.week) || state.house.pendingVotes.some((v) => v.confidence)) return null;
+  const id = `V-conf-${state.week}`;
+  const mine = state.player.party === g.party ? 'nay' : 'yea';
+  const v = { id, week: state.week, motion: rngFor(state, 'conf-motion', state.week).pick(['An opposition motion of non-confidence', 'The budget motion (a matter of confidence)', 'A Supply motion the opposition has made a matter of confidence']), sponsor: 'opposition', confidence: true, line: mine };
+  state.house.pendingVotes.push(v);
+  state.house.nextConfidenceWeek = state.week + 26 + rngFor(state, 'conf-gap', state.week).int(0, 20);
+  return v;
+}
+
+/**
+ * How badly each opposition party wants an election (owner: outcomes follow play, not history): the polls against
+ * the government, a party with no settled leader, money and fatigue. Returns per-party attendance on confidence.
+ */
+export function oppositionAppetite(state, world) {
+  const avg = state.polls?.latest?.avg || {};
+  const gov = state.government?.party || 'PC';
+  const out = {};
+  for (const k of partyIds(state)) {
+    if (k === gov) continue;
+    const lead = (avg[k] || 0) - (avg[gov] || 0);
+    let a = 0.95 + 0.004 * lead;
+    if (activeRace(state, k) || state.flags[`${k.toLowerCase()}_leadership_open`]) a -= 0.04;       // no leader, no appetite
+    if (state.lastElectionWeek != null && state.week - state.lastElectionWeek < 30) a -= 0.05;      // voters punish an early return
+    out[k] = clamp(round(a, 3), 0.7, 1);
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------------------------------------ leadership races
+export const activeRace = (state, party) => (state.races || []).find((r) => r.party === party && r.status === 'open') || null;
+
+function realContenders(state, world, party, n) {
+  const leader = state.parties[party]?.leaderId;
+  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && ['mp', 'minister', 'senior'].some((k) => String(x.kind || '').includes(k) || String(x.role || '').includes(k)) && isActive(state, world, x.id))
+    .sort((a, b) => (b.stats?.profile || 0) - (a.stats?.profile || 0)).slice(0, n);
+}
+
+/** Open a leadership race: a convention in 14-20 weeks; one established name and two or three new faces. */
+export function openRace(state, world, party, { cause = 'resignation', weeks = null } = {}) {
+  if (!state.parties[party] || activeRace(state, party)) return null;
+  const rng = rngFor(state, 'race', party, state.week);
+  const region = () => rng.pick(['Ontario', 'Quebec', 'Atlantic', 'Prairies', 'BC']);
+  const cands = [];
+  for (const x of realContenders(state, world, party, 1)) cands.push({ id: x.id, support: 18 + (x.stats?.profile || 30) / 6 });
+  const nNew = rng.int(2, 3);
+  for (let i = 0; i < nNew; i++) {
+    const reg = region();
+    const id = generateNpc(state, world, { role: 'leadership_candidate', kind: 'mp', region: reg, lang: reg === 'Quebec' ? 'fr' : 'en', party, tier: 'S', born: rng.int(1925, 1945) });
+    const g = state.generated[id];
+    g.stats.profile = rng.int(25, 55); g.stats.debate = rng.int(50, 85); g.stats.organization = rng.int(45, 85); g.stats.media = rng.int(45, 80);
+    g.rising = true;
+    cands.push({ id, support: 14 + rng.int(0, 14) });
+  }
+  const race = { id: `race_${party}_${state.week}`, party, cause, openedWeek: state.week, conventionWeek: state.week + (weeks || rng.int(14, 20)), status: 'open', candidates: cands, endorsements: {}, ballots: [], winner: null };
+  (state.races ||= []).push(race);
+  state.parties[party].leadershipOpen = true;
+  state.log.push({ week: state.week, type: 'race_opened', party, cause });
+  wire(state, `The ${pname(state, party)} leadership is open: ${cands.map((c) => nameOf(state, world, c.id)).join(', ')} are in.`);
+  return race;
+}
+
+/** The player declares (an MP or Senator of the party, with some standing in caucus). */
+export function enterRace(state, world, party = state.player.party) {
+  const p = state.player, race = activeRace(state, party);
+  if (!race) return { ok: false, error: 'No race is open in your party.' };
+  if (p.party !== party) return { ok: false, error: 'You can only run for your own party\'s leadership.' };
+  if (race.candidates.some((c) => c.id === p.id)) return { ok: false, error: 'You are already a candidate.' };
+  if (state.week > race.conventionWeek - 3) return { ok: false, error: 'Nominations have closed.' };
+  if ((p.meters.caucus || 0) < 35) return { ok: false, error: 'You need more friends in caucus first (Caucus 35).' };
+  race.candidates.push({ id: p.id, support: 6 + (p.meters.caucus - 35) / 3 + (p.meters.profile || 0) / 8 });
+  applyDelta(state, { path: 'stress', amount: 8, reason: 'Running for the leadership', kind: 'event' });
+  state.log.push({ week: state.week, type: 'race_entered', party });
+  return { ok: true };
+}
+
+/** The player endorses a candidate: delegates follow a member with friends in caucus. */
+export function endorse(state, world, candidateId) {
+  const p = state.player, race = activeRace(state, p.party);
+  if (!race) return { ok: false, error: 'No race is open in your party.' };
+  const c = race.candidates.find((x) => x.id === candidateId);
+  if (!c) return { ok: false, error: 'Not a candidate.' };
+  if (race.endorsements[p.id]) return { ok: false, error: 'You have already endorsed.' };
+  race.endorsements[p.id] = candidateId;
+  c.support += 1.5 + (p.meters.caucus || 0) / 25 + (p.meters.profile || 0) / 40;
+  state.log.push({ week: state.week, type: 'endorsed', ref: candidateId });
+  return { ok: true, boost: round(c.support, 1) };
+}
+
+/** A weekly tick: momentum and the convention, ballot by ballot. Returns news lines. */
+export function tickRaces(state, world) {
+  const out = [];
+  for (const race of (state.races || []).filter((r) => r.status === 'open')) {
+    const rng = rngFor(state, 'race-tick', race.id, state.week);
+    for (const c of race.candidates) {
+      const st = c.id === state.player.id ? { debate: 50 + (state.player.attrs?.oratory || 3) * 6, organization: 50 + (state.player.association?.health || 50) / 5, media: 40 + (state.player.meters.press || 30) / 3 } : (state.generated?.[c.id]?.stats || world.npcs?.[c.id]?.stats || {});
+      const skill = ((st.debate || 50) + (st.organization || 50) + (st.media || 50)) / 150;
+      c.support = Math.max(1, c.support + rng.normal(0.3 * (skill - 0.5) * 4, 1.2));
+    }
+    if (state.week >= race.conventionWeek) out.push(convention(state, world, race));
+  }
+  // pressure on sitting leaders: a party far behind with a restless caucus opens a race
+  if (quarterOf(state.week) !== quarterOf(state.week - 1)) {
+    for (const k of partyIds(state, { includeOther: false })) {
+      const party = state.parties[k];
+      if (activeRace(state, k) || state.flags.campaign || !party.leaderId) continue;
+      const risk = (party.leaderSecurity ?? 70) < 40 ? 0.35 : (party.discontent || 0) > 60 ? 0.2 : 0.03;
+      if (rngFor(state, 'leader-review', k, state.week).chance(risk)) out.push({ text: `${pname(state, k)} leader ${nameOf(state, world, party.leaderId)} announces a resignation.`, race: openRace(state, world, k, { cause: 'review' }) });
+    }
+  }
+  return out;
+}
+
+function convention(state, world, race) {
+  const rng = rngFor(state, 'convention', race.id);
+  let alive = race.candidates.map((c) => ({ ...c }));
+  for (let b = 1; b <= 6; b++) {
+    const tot = alive.reduce((s, c) => s + c.support, 0);
+    const shares = alive.map((c) => ({ id: c.id, share: clamp(c.support / tot + rng.normal(0, 0.02), 0.005, 1) }));
+    const t2 = shares.reduce((s, x) => s + x.share, 0);
+    for (const x of shares) x.share = round((x.share / t2) * 100, 1);
+    shares.sort((a, b2) => b2.share - a.share);
+    race.ballots.push({ ballot: b, results: shares });
+    if (shares[0].share > 50 || alive.length <= 2) { race.winner = shares[0].id; break; }
+    const last = shares[shares.length - 1].id;
+    const lost = alive.find((c) => c.id === last);
+    alive = alive.filter((c) => c.id !== last);
+    for (const c of alive) c.support += lost.support / alive.length * (0.6 + rng.next() * 0.8);
+  }
+  race.status = 'decided';
+  const party = state.parties[race.party];
+  const prev = party.leaderId;
+  party.leaderId = race.winner;
+  party.leadershipOpen = false;
+  party.leaderSecurity = 85;
+  state.flags[`${race.party.toLowerCase()}_leadership_open`] = false;
+  if (prev && prev !== race.winner && prev !== state.player.id && state.npcs[prev] !== undefined) dyn(state, prev).leaderEmeritus = true;
+  if (state.government?.party === race.party) state.government.pm = race.winner;
+  const p = state.player;
+  if (race.winner === p.id) applyDelta(state, { path: 'profile', amount: 30, reason: 'Elected party leader', kind: 'event', noCurve: true });
+  else if (race.endorsements[p.id] === race.winner) applyDelta(state, { path: 'leader.loyalty', amount: 15, reason: 'Backed the winner', kind: 'event', noCurve: true });
+  else if (race.endorsements[p.id] && p.party === race.party) applyDelta(state, { path: 'leader.loyalty', amount: -8, reason: 'Backed another candidate', kind: 'event', noCurve: true });
+  state.log.push({ week: state.week, type: 'race_decided', party: race.party, winner: race.winner, ballots: race.ballots.length });
+  const text = `${nameOf(state, world, race.winner)} wins the ${pname(state, race.party)} leadership on the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][race.ballots.length - 1]} ballot.`;
+  wire(state, text);
+  return { text, race };
+}
+
+export function racesView(state, world) {
+  return (state.races || []).slice(-6).map((r) => ({
+    id: r.id, party: r.party, partyName: pname(state, r.party), status: r.status, conventionWeek: r.conventionWeek, weeksLeft: Math.max(0, r.conventionWeek - state.week),
+    candidates: r.candidates.map((c) => ({ id: c.id, name: nameOf(state, world, c.id), support: round(c.support, 1), rising: !!state.generated?.[c.id]?.rising, player: c.id === state.player.id })).sort((a, b) => b.support - a.support),
+    endorsed: r.endorsements[state.player.id] || null, ballots: r.ballots, winner: r.winner ? nameOf(state, world, r.winner) : null,
+    canRun: r.status === 'open' && r.party === state.player.party && !r.candidates.some((c) => c.id === state.player.id) && state.week <= r.conventionWeek - 3,
+  }));
+}
+
+// ------------------------------------------------------------------------------------------------ crossing the floor
+/** The player crosses the floor (or sits as an independent: 'OTH'). Old friends remember; the new caucus is wary. */
+export function crossFloor(state, world, to) {
+  const p = state.player;
+  if (!state.parties[to] || ['defunct', 'merged'].includes(state.parties[to].status)) return { ok: false, error: 'No such party.' };
+  if (to === p.party) return { ok: false, error: 'You are already there.' };
+  if (state.flags.campaign) return { ok: false, error: 'Not during a campaign: wait for the new Parliament.' };
+  const from = p.party;
+  p.party = to;
+  p.crossedFloor = [...(p.crossedFloor || []), { week: state.week, from, to }];
+  p.meters.whip = to === 'OTH' ? 0 : 10;
+  p.meters.caucus = clamp((p.meters.caucus || 40) * 0.5, 0, 100);
+  if (p.meters.leader) p.meters.leader.loyalty = 45;
+  applyDelta(state, { path: 'local', amount: -10, reason: 'Crossed the floor: some who voted for you feel betrayed', kind: 'event', noCurve: true });
+  applyDelta(state, { path: 'profile', amount: 12, reason: 'Crossed the floor', kind: 'event', noCurve: true });
+  applyDelta(state, { path: 'stress', amount: 10, reason: 'Crossed the floor', kind: 'event' });
+  p.posts = (p.posts || []).filter((x) => x.party && x.party === to);
+  const dw = Object.values(world.npcs || {}).find((n) => n.kind === 'deputy_whip' && n.party === to && (n.region === world.ridingById[p.ridingId]?.region));
+  p.people.deputy_whip = dw?.id || null;
+  recountSeats(state, world);
+  state.log.push({ week: state.week, type: 'crossed_floor', from, to });
+  wire(state, `${p.name} crosses the floor from the ${pname(state, from)}s to ${to === 'OTH' ? 'sit as an independent' : `the ${pname(state, to)}s`}.`);
+  return { ok: true, from, to, seats: Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats])) };
+}
+
+/** NPC defections, checked each quarter: a restless member far from the party line may go. */
+export function npcDefections(state, world) {
+  if (quarterOf(state.week) === quarterOf(state.week - 1) || state.flags.campaign) return [];
+  const rng = rngFor(state, 'defections', state.week);
+  const out = [];
+  for (const k of partyIds(state, { includeOther: false })) {
+    const party = state.parties[k];
+    const chance = 0.04 + Math.max(0, (party.discontent || 0) - 40) / 200 + Math.max(0, 60 - (party.cohesion ?? 70)) / 200;
+    if (!rng.chance(chance)) continue;
+    const mps = Object.entries(state.ridings).filter(([, r]) => r.mp && r.mp !== state.player.id && partyOf(state, world, r.mp) === k && r.mp !== party.leaderId && isActive(state, world, r.mp));
+    if (!mps.length) continue;
+    const [, r] = rng.pick(mps);
+    const targets = partyIds(state, { includeOther: false }).filter((x) => x !== k && state.parties[x].status === 'active');
+    const to = targets.length && rng.chance(0.75) ? rng.pick(targets) : 'OTH';
+    if (state.generated?.[r.mp]) state.generated[r.mp].party = to; else dyn(state, r.mp).party = to;
+    recountSeats(state, world);
+    const text = `${nameOf(state, world, r.mp)} leaves the ${pname(state, k)} caucus ${to === 'OTH' ? 'to sit as an independent' : `for the ${pname(state, to)}s`}.`;
+    state.log.push({ week: state.week, type: 'npc_crossed', id: r.mp, from: k, to });
+    wire(state, text);
+    out.push({ text, id: r.mp, from: k, to });
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------------------------------------ the weekly hook
+/** Everything continuity does in a week (Resolve, after the House). Returns {election, news}. */
+export function tickContinuity(state, world) {
+  const races = tickRaces(state, world);
+  const defections = npcDefections(state, world);
+  const election = tickElections(state, world);
+  // Trudeau's resignation (or any leader's) opens a race the moment the flag is up
+  for (const k of partyIds(state, { includeOther: false })) if (state.flags[`${k.toLowerCase()}_leadership_open`] && !activeRace(state, k) && !(state.races || []).some((r) => r.party === k && r.openedWeek >= state.week - 30)) openRace(state, world, k, { cause: 'resignation' });
+  // a character dies only of old age here (no up-front death choices); a death hands the story to a new character
+  const p = state.player, age = +state.date.slice(0, 4) - (p.born || 1939);
+  if (age >= 80 && !state.ending && rngFor(state, 'mortality', state.week).chance(0.002 * (age - 79))) {
+    state.ending = { kind: 'death', week: state.week, title: `${p.name} has died`, text: `${p.name} died this week, at ${age}. The story goes on: choose who picks it up.` };
+    state.log.push({ week: state.week, type: 'player_died_natural' });
+  }
+  const news = (state.continuityWire || []).filter((x) => x.week === state.week).map((x) => x.text);
+  if (state.continuityWire?.length > 60) state.continuityWire.splice(0, state.continuityWire.length - 60);
+  return { election, races, defections, news };
+}

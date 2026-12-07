@@ -34,6 +34,11 @@ export const POSITIONS = Object.freeze({
   staffer: { label: 'Party staffer / strategist', seat: false },
   organiser: { label: 'Party organiser', seat: false },
   media: { label: 'Press Gallery journalist', seat: false },
+  mla: { label: 'Provincial member (MLA/MPP/MNA) eyeing Ottawa', seat: false },
+  mayor: { label: 'Mayor or reeve back home', seat: false },
+  lobbyist: { label: 'Lobbyist / government-relations consultant', seat: false },
+  union: { label: 'Labour leader', seat: false },
+  business: { label: 'Business leader / party fundraiser', seat: false },
 });
 export const isMP = (p) => !p?.position || p.position === 'mp';
 

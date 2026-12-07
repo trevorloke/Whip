@@ -7,21 +7,23 @@ import { checkInvariants } from '../../engine/state.js';
 import { loadGame } from '../../engine/api.js';
 import { stopConditions } from '../../engine/events.js';
 
-test('beginWeek/resolveWeek keep the invariants through the chapter (MockGM), and the chapter ends at week 29', async () => {
-  const g = await game({ seed: 21, judge: 2 });
-  while (!g.state.ending) {
+test('the game never ends: invariants hold through the December vote, the election and into the next Parliament (MockGM)', async () => {
+  const g = await game({ seed: 21, judge: 2, settings: { turnWeeks: 2 } });
+  let sawChapter = false;
+  while (g.week < 64) {
     assert.deepEqual(checkInvariants(g.state, g.world), [], `open week ${g.week}`);
     if (g.week % 2) { const id = g.newDocument('press_release'); await g.submitDocument(id, { text: text(160) }); }
     const w = await g.endWeek();
     assert.equal(g.state.phase, 'wrap');
     assert.ok(w.feed && w.feed.pages.length, `feed in week ${g.week}`);
     assert.deepEqual(checkInvariants(g.state, g.world).filter((x) => !x.startsWith('plan')), [], `wrap week ${g.week}`);
-    if (g.state.ending) break;
+    assert.equal(g.state.ending, null, `no ending in week ${g.week}`);
+    if (g.state.lastWrap?.chapter) sawChapter = true;
     g.nextWeek();
-    assert.ok(g.week <= 30);
   }
-  assert.equal(g.week, 29);
-  assert.ok(['government_fell', 'government_survived'].includes(g.state.ending.kind));
+  assert.ok(sawChapter, 'the week-29 chapter note');
+  assert.ok(g.state.flags.december_vote_held);
+  if (g.state.log.some((x) => x.type === 'confidence_vote' && !x.survived)) assert.ok(g.state.log.some((x) => x.type === 'general_election'), 'a defeat leads to an election, and play goes on');
 });
 test('the same seed replays exactly', async () => {
   const run = async () => { const g = await game({ seed: 5 }); await holdTo(g, 12); return JSON.stringify(g.state); };
@@ -70,4 +72,49 @@ test('NMR: after 4 consecutive holds, Local −2 a week', async () => {
     else assert.ok(!nmr || nmr.amount > -2, `no penalty in hold ${i + 1}`);
     g.nextWeek();
   }
+});
+test('a turn covers two weeks: the plan stands for both, and a stop (the December vote) breaks the pair', async () => {
+  const g = await game({ seed: 3, settings: { turnWeeks: 2 } });
+  g.useSuggestion?.();
+  const w0 = g.week;
+  const paired = g.pairsNext();
+  const w = await g.endWeek();
+  assert.equal(g.week, w0 + (paired ? 1 : 0), 'the wrap is of the last week the turn covered');
+  if (paired) assert.deepEqual(g.state.lastWrap.turnWeeks, [w0, w0 + 1]);
+  assert.ok(w.feed);
+  g.nextWeek();
+  await holdTo(g, 27);
+  assert.equal(g.pairsNext(), false, 'the week before the December vote is a one-week turn');
+});
+test('continuity: races, endorsements, crossing the floor and a successor in the same world', async () => {
+  const { openRace } = await import('../../engine/continuity.js');
+  const g = await game({ seed: 11 });
+  await holdTo(g, 4);
+  const race = openRace(g.state, g.world, g.state.player.party, { weeks: 3 });
+  assert.ok(race.candidates.length >= 3 && race.candidates.some((c) => g.state.generated[c.id]?.rising), 'new fictional faces run');
+  assert.equal(g.endorse(race.candidates[0].id).ok, true);
+  while (g.week < 8) { await g.holdWeek(); g.nextWeek(); }
+  const done = g.state.races.find((x) => x.id === race.id);
+  assert.equal(done.status, 'decided');
+  assert.equal(g.state.parties[race.party].leaderId, done.winner);
+  if (g.state.government.party === race.party) assert.equal(g.state.government.pm, done.winner);
+  const before = g.state.parties.LIB.seats;
+  const r = g.crossFloor('LIB');
+  assert.ok(r.ok);
+  assert.equal(g.state.player.party, 'LIB');
+  assert.equal(g.state.parties.LIB.seats, before + 1);
+  assert.deepEqual(checkInvariants(g.state, g.world).filter((x) => !x.startsWith('plan')), []);
+  const oldId = g.state.player.id, oldRiding = g.state.player.ridingId;
+  const { applyArchetype } = await import('../../engine/api.js');
+  const ch = { ...applyArchetype(g.world, 'pc_calgary_lawyer'), name: 'Morgan Successor' };
+  const wk = g.week;
+  await g.succeed(ch, { mode: 'death' });
+  assert.notEqual(g.state.player.id, oldId);
+  assert.equal(g.state.player.name, 'Morgan Successor');
+  assert.equal(g.week, wk + 1);
+  assert.equal(g.state.phase, 'open');
+  assert.equal(g.state.house.byElections[oldRiding]?.status, 'vacant');
+  assert.equal(g.state.circle.legacy.at(-1).how, 'died');
+  assert.deepEqual(checkInvariants(g.state, g.world).filter((x) => !x.startsWith('plan')), []);
+  await g.endWeek();
 });

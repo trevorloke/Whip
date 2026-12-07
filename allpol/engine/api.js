@@ -10,7 +10,9 @@ import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js
 import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './writing.js';
 import { openThread as openT, prepareExchange, applyReply, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
-import { openArc } from './events.js';
+import { openArc, stopConditions } from './events.js';
+import { crossFloor as cross, endorse as endorseC, enterRace as runC, racesView } from './continuity.js';
+import { retire as retireC } from './succession.js';
 import { respondStorylet as storylet } from './menaces.js';
 import { heckle } from './house.js';
 import { checkMilestones } from './milestones.js';
@@ -247,13 +249,46 @@ export class Game {
   /** Commit and resolve the week. @returns {Promise<WrapView>} */
   async endWeek({ onProgress = null, hold = false } = {}) {
     this.requireOpen();
-    const r = await resolveWeek(this.state, this.world, this.gm, { hold, onProgress });
+    // owner feedback 7 Dec: a turn covers two weeks. The plan stands for both; the second week runs on its own
+    // unless something next week needs the player (a stop: a set piece, a confidence vote, a deadline, the leader).
+    const pair = this.pairsNext({ hold });
+    const r = await resolveWeek(this.state, this.world, this.gm, { hold, onProgress, noAI: pair || undefined });
     this.state = r.state;
-    for (const m of r.wrap.milestones || []) this.emit('milestone', m);
-    for (const x of r.wrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
+    let first = null;
+    if (pair && !this.state.ending && !r.resolve.menaces.surfaced.length) {
+      first = r.wrap;
+      const p = this.state.player;
+      const plan = (p.hours.plan || []).map((a) => ({ ...a }));
+      const accept = [...(p.acceptBlocks || [])], skip = [...(p.skipBlocks || [])];
+      beginWeek(this.state, this.world);
+      if (!p.hours.plan.length) p.hours.plan = plan.filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(this.state, this.world, [a]).ok);
+      p.acceptBlocks = accept; p.skipBlocks = skip;
+      const r2 = await resolveWeek(this.state, this.world, this.gm, { onProgress });
+      this.state = r2.state;
+      const w = this.state.lastWrap;
+      w.turnWeeks = [first.week, w.week];
+      for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats']) w[k] = [...(first[k] || []), ...(w[k] || [])];
+      w.election = w.election || first.election;
+      w.debrief = w.debrief || first.debrief;
+      w.chapter = w.chapter || first.chapter;
+      w.firstWeek = { week: first.week, summary: first.summary, net: first.net, ledger: first.ledger };
+    }
+    for (const m of this.state.lastWrap.milestones || []) this.emit('milestone', m);
+    for (const x of this.state.lastWrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
     await this.autosave();
     this.changed();
     return wrapView(this.state, this.world, this.state.week);
+  }
+  /** Whether this turn will also run next week (a two-week turn). */
+  pairsNext({ hold = false } = {}) {
+    const s = this.state;
+    if (hold || (s.settings.turnWeeks ?? 2) < 2 || s.ending) return false;
+    const n = s.week + 1;
+    if (stopConditions(s, this.world, n).length) return false;
+    if (s.house.pendingVotes.some((v) => v.week === n || (v.confidence && v.week <= n))) return false;
+    if (s.electionDue && s.electionDue.week === n) return false;
+    if ((s.races || []).some((r) => r.status === 'open' && r.conventionWeek === n && r.party === s.player.party)) return false;
+    return true;
   }
   holdWeek(opts = {}) { return this.endWeek({ ...opts, hold: true }); }
   /** After reading the wrap: open the next week. */
@@ -289,6 +324,24 @@ export class Game {
     for (const [k, v] of Object.entries(patch || {})) s[k] = v && typeof v === 'object' && !Array.isArray(v) ? { ...(s[k] || {}), ...v } : v;
     this.changed();
     return { ...s };
+  }
+  // -------------------------------------------------------------------------------------------- continuity
+  /** Cross the floor to another party ('OTH': sit as an independent). */
+  crossFloor(to) { const r = cross(this.state, this.world, to); this.changed(); return r; }
+  /** Leadership races: the view, endorse a candidate, or run. */
+  races() { return racesView(this.state, this.world); }
+  endorse(candidateId) { const r = endorseC(this.state, this.world, candidateId); this.changed(); return r; }
+  enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
+  /**
+   * Retire (or kill off) the character and carry on in the same world with a new one, built from creation choices.
+   * mode: 'retire' | 'death'. The game moves on a week as the new character takes up the story.
+   */
+  async succeed(choices, { mode = 'retire' } = {}) {
+    retireC(this.state, this.world, choices, { mode });
+    this.lastFF = null;
+    await this.autosave();
+    this.changed();
+    return this.view('desk');
   }
   setLook(look) { this.state.player.look = look && typeof look === 'object' ? { ...look } : null; this.changed(); return { ok: true }; }
   milestones() { return this.state.milestones.map((m) => milestoneView(this.world, m)).filter(Boolean); }

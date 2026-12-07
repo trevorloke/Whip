@@ -46,7 +46,7 @@ function desk() {
   const me = who(s.player.id);
   const intray = d.briefing.intray || {};
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);
-  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free this week</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>
+  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? 'each week of this two-week turn (your plan runs both weeks)' : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>
   <div class="ui-diary-wrap">${art.diary(days, { weekLabel: weekOfLabel(s.week), hoursLeft: left })}</div>
   <div class="ui-office-grid">
     <div class="ui-office-main">

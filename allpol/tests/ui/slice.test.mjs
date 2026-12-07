@@ -189,7 +189,7 @@ async function run(width, srv, browser) {
   await go('#news/radio/1', '.ui-news', '29-radio');
   await go('#news/gossip/1', '.ui-news', '30-gossip');
   await go('#pulse', '.ui-pulse', '31-pulse');
-  await go('#wrap/1', '.ui-wrap');
+  await go(`#wrap/${(await S()).week}`, '.ui-wrap');
   await page.click('[data-action="next-week"]');
   await page.waitForFunction(() => location.hash === '#index');
 
@@ -197,9 +197,9 @@ async function run(width, srv, browser) {
   const shotsTaken = new Set();
   let ffDone = false, guard = 0;
   for (;;) {
-    if (++guard > 45) throw new Error('slice did not end');
+    if (++guard > 45) throw new Error('slice did not reach week 31');
     let s = await S();
-    if (s.ending) break;
+    if (s.ending || s.week >= 31) break;
     if (s.phase === 'wrap') { await go(`#wrap/${s.week}`, '.ui-wrap'); await page.click('[data-action="next-week"]'); await page.waitForTimeout(250); continue; }
     if (s.week === 2) await post('#compose/party_forum', { title: 'Summer in the riding', text: 'Back home in Peterborough for the summer. The Lift Lock is busy, the fall fair committee is meeting, and everyone wants to know about the gas tax.', kind: 'post' });
     if (s.qp && s.maiden) {
@@ -236,7 +236,7 @@ async function run(width, srv, browser) {
       await go(`#wrap/${s.week}`, '.ui-wrap');
     }
     s = await S();
-    if (s.ending) { await page.click('[data-action="next-week"]'); break; }
+    assert.ok(!s.ending, 'the game never ends at the vote or the election call');
     const ff = page.locator('a[href="#ff"]');
     if (!ffDone && await ff.count()) {
       await ff.click();
@@ -251,14 +251,12 @@ async function run(width, srv, browser) {
     await page.waitForTimeout(200);
   }
 
-  // -------------------------------------------------------------------------- the ending
-  await page.waitForFunction(() => location.hash === '#end', null, { timeout: 15000 });
-  await page.waitForSelector('.ui-ending');
-  await overflow('ending'); await shot('45-ending');
-  const end = await page.evaluate(() => globalThis.__ALLPOL__.game.view('ending'));
-  assert.ok(end && end.title, 'an ending is shown');
+  // -------------------------------------------------------------------------- the game goes on
+  const st = await S();
+  assert.ok(!st.ending && st.week >= 31, 'play continues past the December vote');
+  const end = await page.evaluate(() => { const g = globalThis.__ALLPOL__.game; const v = g.state.log.find((x) => x.type === 'confidence_vote'); return { kind: v ? (v.survived ? 'government_survived' : 'government_fell') : 'none', title: `week ${g.state.week}` }; });
   await go('#career', '.ui-career', '46-career');
-  await go('#settings', '.ui-settings', '47-settings');
+  await go('#settings', '.ui-gamemenu', '47-settings');
   await go('#chamber', '.ui-chamber', '48-chamber');
   return { problems, ending: end };
 }
