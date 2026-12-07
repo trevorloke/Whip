@@ -73,7 +73,8 @@ export function tolerateServer(kind, v, payload) {
     for (const m of v.npc_moves || []) if (m && !('target' in m)) m.target = null;
     // schema 1.2: older outputs (and the desk) may leave the long-form fields out
     for (const h of v.headlines || []) if (h && typeof h === 'object') { if (typeof h.deck !== 'string') h.deck = ''; if (typeof h.body !== 'string') h.body = ''; }
-    for (const k of ['broadcasts', 'forum_posts']) if (!Array.isArray(v[k])) { v[k] = []; notes.push(`${k} filled`); }
+    for (const k of ['broadcasts', 'forum_posts', 'scene_lines']) if (!Array.isArray(v[k])) { v[k] = []; notes.push(`${k} filled`); }
+    for (const l of v.scene_lines) if (l && typeof l === 'object' && typeof l.reply !== 'string') l.reply = null;
     for (const b of v.broadcasts || []) for (const g of (b && b.segments) || []) if (g && typeof g === 'object') { if (!('graphic_id' in g)) g.graphic_id = null; if (typeof g.speaker !== 'string') g.speaker = ''; if (typeof g.title !== 'string') g.title = ''; }
     if (typeof v.gm_advice !== 'string') v.gm_advice = null;
   }
@@ -229,6 +230,11 @@ function worldRules(v, payload, out) {
   keepFirst(v.forum_posts, L.forumPosts, out, 'forum_posts');
   for (const f of v.forum_posts) truncParas(f, 'text', L.forumPostWords, out, 'forum post');
   if (v.gm_advice != null) { if (!String(v.gm_advice).trim()) v.gm_advice = null; else truncParas(v, 'gm_advice', L.adviceWords, out, 'advice'); }
+  // the live scenes' lines: only slots code sent; a Question Period slot needs both the question and the answer
+  const sslots = new Map((ctx.sceneSlots || []).map((x) => [x.slot_id, x]));
+  { const seen = new Set(); v.scene_lines = v.scene_lines.filter((l) => sslots.has(l.slot_id) && String(l.text || '').trim() && (sslots.get(l.slot_id).kind !== 'qp' || String(l.reply || '').trim()) && !seen.has(l.slot_id) && seen.add(l.slot_id)); }
+  keepFirst(v.scene_lines, L.sceneLines, out, 'scene_lines');
+  for (const l of v.scene_lines) { truncField(l, 'text', L.sceneTextWords, out, 'scene line'); if (sslots.get(l.slot_id).kind !== 'qp') l.reply = null; else truncField(l, 'reply', L.sceneReplyWords, out, 'scene reply'); }
 }
 /** Ask the GM: an answer there must be; lengths are held; the steps are short and few. */
 function answerRules(v, payload, out) {
@@ -277,7 +283,7 @@ export function validate(kind, raw, payload = {}, { world = null, date = null } 
   else if (kind === 'gm_answer') answerRules(v, payload, out);
   // lints → warnings
   if (world) {
-    const texts = kind === 'npc_turn' ? [v.reply] : kind === 'gm_answer' ? [v.answer] : kind === 'qp_exchange' ? [v.minister_reply] : kind === 'world_turn' ? [...v.headlines.map((h) => h.text), ...v.gossip.map((g) => g.text), ...v.commentary.map((c) => c.text)] : [];
+    const texts = kind === 'npc_turn' ? [v.reply] : kind === 'gm_answer' ? [v.answer] : kind === 'qp_exchange' ? [v.minister_reply] : kind === 'world_turn' ? [...v.headlines.map((h) => h.text), ...v.gossip.map((g) => g.text), ...v.commentary.map((c) => c.text), ...v.scene_lines.flatMap((l) => [l.text, l.reply || ''])] : [];
     for (const t of texts) {
       for (const h of realPersonHits(world, t)) out.warnings.push(`real-person lint: ${h.name} near "${h.term}"`);
       if (date) for (const a of anachronisms(world, t, date)) out.warnings.push(`anachronism: ${a.term}`);

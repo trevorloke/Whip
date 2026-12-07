@@ -395,6 +395,7 @@ export class Game {
     if ((s.races || []).some((r) => r.status === 'open' && r.candidates.some((c) => c.id === s.player.id) && liveScenes.raceDebateWeeks(r).includes(n))) return false;
     if (s.electionDue && s.electionDue.week - n === 3 && s.parties[s.player.party]?.leaderId === s.player.id) return false;
     if (s.player.contest?.kind === 'nomination' && s.player.contest.meetingWeek === n) return false;
+    if (Object.values(s.house.byElections || {}).some((b) => b.status === 'called' && b.playerCandidate && b.pollingWeek === n)) return false;
     return true;
   }
   holdWeek(opts = {}) { return this.endWeek({ ...opts, hold: true }); }
@@ -442,13 +443,14 @@ export class Game {
   contestBy(ridingId) { const r = contestByElection(this.state, this.world, ridingId); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
   // -------------------------------------------------------------------------------------------- live scenes
-  /** Scenes to watch or play: 'qp', 'race' (arg: race id), 'campaign', 'nomination', 'now' (what is on this week). */
+  /** Scenes to watch or play: 'qp', 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */
   live(kind, arg = null) {
     const s = this.state, w = this.world;
     if (kind === 'qp') return liveScenes.qpScene(s, w);
     if (kind === 'race') return liveScenes.raceScene(s, w, arg);
     if (kind === 'campaign') return liveScenes.campaignScene(s, w);
     if (kind === 'nomination') return liveScenes.nominationScene(s, w);
+    if (kind === 'seat') return liveScenes.seatScene(s, w);
     return liveScenes.liveNow(s, w);
   }
   /** The player's part in a scene. kind as above; act and arg depend on the scene. Returns {ok, text?, effects?, error?}. */
@@ -459,6 +461,7 @@ export class Game {
     else if (kind === 'race') r = liveScenes.raceAct(s, w, id, act, arg);
     else if (kind === 'campaign') r = liveScenes.campaignAct(s, w, act, arg);
     else if (kind === 'nomination') r = liveScenes.nominationAct(s, w, act, arg);
+    else if (kind === 'seat') r = liveScenes.seatAct(s, w, act, arg);
     else r = { ok: false, error: 'No such scene.' };
     this.changed();
     return r;

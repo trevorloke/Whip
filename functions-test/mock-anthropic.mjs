@@ -69,6 +69,7 @@ const FIXTURES = {
     broadcasts: [],
     forum_posts: [],
     gm_advice: null,
+    scene_lines: [],
   },
   compact: { chronicle: "The summer passed.", npc_impressions: [], dropped_note_ids: ["n1"] },
   bio: { flags: [] },
@@ -166,6 +167,9 @@ function smartFixture(params, fixture) {
       broadcasts: [],
       forum_posts: (req.forumSlots || []).slice(0, 4).map((f) => ({ slot_id: f.slot_id, text: "I read the member's statement twice. The second paragraph is the one the minister will have to answer." })),
       gm_advice: null,
+      scene_lines: (req.sceneSlots || []).map((x) => (x.kind === "qp"
+        ? { slot_id: x.slot_id, text: `Mr. Speaker, my question is for ${String(x.to || "the minister").split(",")[0]}. On ${x.topic}, what has the government done this week that it could not have done last week?`, reply: `Mr. Speaker, on ${x.topic} the honourable member has the government's answer, and it has not changed since Tuesday.` }
+        : { slot_id: x.slot_id, text: `${x.speaker} takes the round on ${x.topic} at a walk: "I will tell you what it costs, and who pays."`, reply: null })),
     };
   }
   if (p.chronicle && req.thread) return { chronicle: "They spoke, and agreed to speak again.", npc_impressions: [], dropped_note_ids: [] };

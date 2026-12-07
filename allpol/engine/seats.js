@@ -141,6 +141,30 @@ export function byElection(state, world, ridingId, { playerHours = 0, candidates
   return { ...res, mp, help: round(help, 2), prevParty };
 }
 
+/**
+ * How a by-election in a riding would go if it were held now, without the noise of the night: the same model as
+ * byElection (national movement since 1979, 1.5 times against the government; the departed member's personal vote
+ * gone), read only. Returns {shares, winner, margin}.
+ */
+export function byElectionOdds(state, world, ridingId, { extraPts = {}, vacant = true } = {}) {
+  const r = world.ridingById[ridingId];
+  const govt = state.government?.party || 'PC';
+  const nat79 = world.vote1979 || {};
+  const op = state.polls.opinion;
+  const reg = regionalOpinion(state, world, r.region);
+  const base = transformShares(state, world.regionVote1979[r.region] || {}, r.region);
+  const target = {};
+  for (const k of Object.keys(reg)) {
+    const natMove = (op[k] || 0) / 100 - (nat79[k] || 0);
+    const mult = k === govt && natMove < 0 ? SEAT_MODEL.byElectionSwingMult : natMove < 0 ? 1 : k !== govt ? SEAT_MODEL.byElectionSwingMult : 1;
+    target[k] = Math.max(0, (base[k] || 0) + natMove * mult);
+  }
+  // a seat still held today is vacant at its by-election: the member's personal vote leaves with the member
+  const held = state.ridings[ridingId]?.mp;
+  const st = vacant && held ? { ...state, ridings: { ...state.ridings, [ridingId]: { ...state.ridings[ridingId], mp: null } } } : state;
+  return projectRiding(st, world, ridingId, swingOf(normalize(target), base), { noise: false, extraPts });
+}
+
 // ------------------------------------------------------------------------------------------------ general election
 /**
  * An instant general election (the M0 continuation; M1b plays the campaign). Winners keep a sitting member of

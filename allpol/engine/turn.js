@@ -21,7 +21,7 @@ import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './hous
 import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { situation, tvGraphics, forumSlots, deskForumPost, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
-import { liveLines } from './live.js';
+import { liveLines, qpSlots, debateSlots, keepSceneLines } from './live.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
@@ -251,6 +251,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   for (const sl of slots) { const tk = `${sl.board}|${sl.topic}`; sl.prev = lastOn[tk] || null; lastOn[tk] = world.npcs?.[sl.npc_id]?.name || null; }
   forum[wk] = slots.map((sl) => ({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, replyTo: sl.reply_to || null, text: gmPosts[sl.slot_id] || deskForumPost(state, world, sl, { S }), gm: !!gmPosts[sl.slot_id] }));
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
+  // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
+  if ((wt.scene_lines || []).length) keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world)]);
   // a private word from the GM's desk, now and then
   const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S }) : null);
   // 18. feed and wrap
@@ -352,6 +354,9 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     // the player's live scenes this turn: where a nomination fight, a leadership race or a campaign stands, and what
     // the player asked or answered in Question Period, planned and did in debates, on tour, in scrums
     liveScenes: liveLines(state, world),
+    // the live scenes the game master may write: next week's Question Period, exchange by exchange, and the lines
+    // of a leaders' debate held this week (who did well in each round is already decided)
+    sceneSlots: [...qpSlots(state, world, state.week + 1), ...debateSlots(state, world)].map(({ speaker_id, to_id, topic_id, ...x }) => x),
   };
 }
 /** What a later world turn needs to know of an earlier week it also covers (a two-week turn, a fast-forward). */
@@ -430,7 +435,7 @@ export async function fastForward(state0, world, gm, { maxWeeks = 12, onProgress
   if (weeks.length && written) state.wraps[end].digest = state.wraps[end].summary;
   else if (weeks.length && useGm && last?.ctx) {
     // the batch stopped on a week the desk wrote: one digest call, with the full context of that week and nothing to pick or fill
-    const ctx = { ...last.ctx, weeks, ledgerDigest: lines.slice(-16), candidates: [], maxEvents: 0, inboxSlots: [], newNpcSlots: [], forumSlots: [], commentaryVoices: [], cartoon: null, npcMoves: [], gossip: [], headlineBand: [5, 8], adviceDue: true, liveScenes: liveLines(state, world, { weeks: Math.max(2, weeks.length) }) };
+    const ctx = { ...last.ctx, weeks, ledgerDigest: lines.slice(-16), candidates: [], maxEvents: 0, inboxSlots: [], newNpcSlots: [], forumSlots: [], sceneSlots: [], commentaryVoices: [], cartoon: null, npcMoves: [], gossip: [], headlineBand: [5, 8], adviceDue: true, liveScenes: liveLines(state, world, { weeks: Math.max(2, weeks.length) }) };
     const res = await gm.call('world_turn', buildPayload(state, world, 'world_turn', { ctx }), {});
     const v = res?.ok ? res.result : null;
     if (v) {

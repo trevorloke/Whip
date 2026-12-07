@@ -15,7 +15,10 @@
 //
 // Owner after Stage 1: ENGINE. Any change bumps SCHEMA_VERSION and must be mirrored in GM-CONTRACT.md.
 
-export const SCHEMA_VERSION = 'allpol-gm-schemas@1.2.0';
+export const SCHEMA_VERSION = 'allpol-gm-schemas@1.3.0';
+// 1.3.0 (7 Dec gaps): `scene_lines` in the world turn (the game master writes the live scenes' exchanges: next
+//        week's Question Period and the night's leaders' debate, in code-chosen slots); the `gm_answer` kind
+//        (Ask the GM, live).
 // 1.2.0 (owner feedback 7 Dec, writing quality): the judge's `advice`; a headline carries its `deck` and its
 //        story `body`; `broadcasts` (a newscast as segments, with code-owned graphics by id); `forum_posts`
 //        (NPC posts in code-chosen slots); `gm_advice` (a private word from the GM's desk). Longer word limits.
@@ -121,6 +124,9 @@ export const WORLD_SCHEMA = obj({
   broadcasts: arr(obj({ outlet_id: str, segments: arr(obj({ kind: { type: 'string', enum: SEGMENT_KINDS }, title: str, speaker: str, text: str, graphic_id: nullable(str) })) })),
   forum_posts: arr(obj({ slot_id: str, text: str })),
   gm_advice: nullable(str),
+  // the live scenes, written: for a Question Period slot `text` is the question and `reply` the minister's answer;
+  // for a debate slot `text` is what that leader said and did in the round and `reply` is null
+  scene_lines: arr(obj({ slot_id: str, text: str, reply: nullable(str) })),
 });
 
 // ---------------------------------------------------------------- compact
@@ -164,6 +170,7 @@ export const LIMITS = {
     commentary: [4, 9], commentaryWords: 240, captionWords: 20, doorstepWords: 40, weekSummaryWords: 220,
     canonUpdates: 5, canonWords: 30, newNpcs: 2, newNpcHookWords: 30, anchorNarrationWords: 320,
     broadcasts: 3, segments: 9, segmentWords: 170, segmentTitleWords: 12, forumPosts: 16, forumPostWords: 140, adviceWords: 180,
+    sceneLines: 20, sceneTextWords: 110, sceneReplyWords: 130,
   },
   compact: { chronicleWords: 400, threadChronicleWords: 80, impressionChars: 200 },
   // Ask the GM: the question is at most questionChars; perWeek live answers a week (the desk answers after that)

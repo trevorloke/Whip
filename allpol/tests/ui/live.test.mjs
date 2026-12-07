@@ -116,3 +116,47 @@ test('a candidate fights the nomination, then watches Question Period from the p
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });
+
+test('a party leader without a seat directs Question Period from the gallery, asks for a seat and fights the by-election', async () => {
+  const t = await begin({ party: 'LIB', position: 'organiser', ridingDeferred: true, ridingId: null });
+  try {
+    const { page, go, overflow, until, problems } = t;
+    await page.evaluate(() => { const G = globalThis.__ALLPOL__.game; G.state.parties.LIB.leaderId = G.state.player.id; });
+    assert.ok(await until((G) => G.live('qp').sitting), 'a sitting week');
+    await go('#live', '.ui-live .ui-live-list');
+    assert.match(await page.locator('.ui-live .ui-live-list').first().innerText(), /A seat in the House/);
+    await go('#qp', '.ui-qp');
+    assert.match(await page.locator('.ui-qp .ui-pagehead').innerText(), /without a seat/i);
+    await overflow('qp from the gallery');
+    for (let i = 0; i < 14 && !(await page.$('#qp-turn')); i++) await page.click('[data-action="live-next"]');
+    assert.match(await page.locator('#qp-turn').innerText(), /Your call, from the gallery/);
+    assert.match(await page.locator('#qp-turn').innerText(), /your House leader/);
+    assert.ok((await page.locator('#qp-turn [data-action="qp-act"]').count()) >= 2, 'lines of attack to choose from');
+    await page.click('#qp-turn [data-action="qp-act"]');
+    await page.waitForSelector('.ui-live-result');
+    assert.match(await page.locator('.ui-live-ex.is-mine').innerText(), /asking for you/);
+    await overflow('qp after the call');
+    // the way into the House
+    await go('#seat', '.ui-live-cand');
+    await overflow('a seat in the House');
+    assert.ok((await page.locator('.ui-live-cand').count()) >= 3, 'the party\'s safest seats');
+    await page.locator('[data-action="seat-ask"]').first().click();
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.live('seat').kind === 'campaign' || globalThis.__ALLPOL__.game.state.live.seat?.refused?.length > 0);
+    if ((await page.evaluate(() => globalThis.__ALLPOL__.game.live('seat').kind)) !== 'campaign') {
+      // refused: one conversation a week; ask the next colleague next week
+      await page.evaluate(async () => { const G = globalThis.__ALLPOL__.game; for (let i = 0; i < 6 && G.live('seat').kind !== 'campaign'; i++) { await G.holdWeek(); G.nextWeek(); const o = G.live('seat').options.find((x) => x.willing !== 'no'); if (o) G.liveAct('seat', 'ask', o.ridingId); } });
+      await go('#index', '.ui-main');
+    }
+    await go('#seat', '.ui-nom [data-action="seat-act"]');
+    await overflow('the by-election');
+    assert.match(await page.locator('.ui-nom .ui-pagehead').innerText(), /by-election/i);
+    await page.click('[data-action="seat-act"]');
+    await page.waitForFunction(() => /1 push left/.test(document.querySelector('.ui-nom')?.textContent || ''));
+    assert.ok(await until((G) => G.live('seat')?.kind !== 'campaign'), 'polling day comes');
+    await go('#index', '.ui-main');
+    await go('#seat', '.ui-live');
+    await overflow('the by-election result');
+    assert.match(await page.locator('.ui-live').innerText(), /You are the member for|You lost the by-election/);
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});

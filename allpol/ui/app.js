@@ -32,7 +32,7 @@ const ROUTES = {
   house: [house, true, 'house'], chamber: [house, true, 'chamber'], vote: [house, true, 'vote'], pulse: [house, true, 'pulse'],
   person: [people, true, 'person'], rolodex: [people, true, 'rolodex'], career: [people, true, 'career'],
   results: [elections, true, 'results'], polls: [elections, true, 'polls'],
-  live: [live, true, 'live'], qp: [live, true, 'qp'], race: [live, true, 'race'], campaign: [live, true, 'campaign'], nomination: [live, true, 'nomination'], night: [live, true, 'night'],
+  live: [live, true, 'live'], qp: [live, true, 'qp'], race: [live, true, 'race'], campaign: [live, true, 'campaign'], nomination: [live, true, 'nomination'], seat: [live, true, 'seat'], night: [live, true, 'night'],
   wrap: [week, true, 'wrap'], ff: [week, true, 'ff'], end: [week, true, 'end'],
   settings: [settings, false, 'settings'],
 };
@@ -89,7 +89,7 @@ function shell(body) {
   // [id, label, icon, phone label]: a phone tab is too narrow for "Newsstand" (art review: NEWSST…, THE HOU…)
   const tabs = [['index', 'Forum', 'speech', 'Forum'], ['office', 'My Office', 'lamp', 'Office'], ['pm', 'Messages', 'telephone', 'Calls'], ['news', 'Newsstand', 'newspaper', 'News'], ['house', 'The House', 'mace', 'House'], ['more', 'More', 'star', 'More']];
   const cur = S.route.name;
-  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'night'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings'].includes(cur));
+  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'night'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings'].includes(cur));
   const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>

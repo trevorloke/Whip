@@ -324,6 +324,8 @@ function worldResult(payload, world) {
     doorstep: truncWords(doorProse || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
     week_summary: truncWords(`Week ${(ctx.weeks || []).join('–')}: ${leadTitle || 'a working week in Ottawa and the riding'}. ${(ctx.liveScenes || []).filter((l) => /^wk /.test(l) && !/private plan/.test(l)).slice(-2).map((l) => l.replace(/^wk \d+, [^:]+: /, '')).join(' ')}`.trim(), 150),
     canon_updates: [], new_npcs: [],
+    // the desk leaves the live scenes to the line composer (engine/lines.js), which writes them when the scene opens
+    scene_lines: [],
   };
 }
 const TOPIC_WORDS = { house: 'the minority\'s arithmetic', economy: 'interest rates', energy: 'the price of oil', unity: 'Quebec', world: 'Canada\'s place abroad', social: 'the refugee sponsorships', west: 'the West', atlantic: 'the fishery', local: 'the regions' };

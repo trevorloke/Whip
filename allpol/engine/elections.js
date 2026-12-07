@@ -165,19 +165,26 @@ export function contestByElection(state, world, ridingId) {
   return { ok: true };
 }
 
+/** The points the player's own candidacy adds in a by-election: standing in the riding, hours, and the campaign fought. */
+export function playerByPts(state, be) {
+  const p = state.player;
+  return clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + (be.playerHours || 0) * 0.1 + (be.push || 0) + (be.mood === 'courtesy' ? 3 : be.mood === 'fight' ? -2 : 0);
+}
 /** Hold an auto-called by-election and report it (the player may be a candidate). */
 export function holdByElection(state, world, rid) {
   const be = state.house.byElections[rid];
   const p = state.player;
   const extra = {};
-  if (be.playerCandidate) extra[p.party] = clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + (be.playerHours || 0) * 0.1;
+  if (be.playerCandidate) extra[p.party] = playerByPts(state, be);
   const formerParty = be.formerMp ? partyOf(state, world, be.formerMp) : null;
   const res = byElection(state, world, rid, { playerHours: be.playerCandidate ? 0 : be.playerHours || 0, candidates: be.playerCandidate ? { [p.party]: p.id } : {}, extraPts: extra });
-  be.status = 'held';
+  be.status = 'held'; be.heldWeek = state.week;
   let playerWon = null;
   if (be.playerCandidate) {
     playerWon = res.winner === p.party;
     if (playerWon) { p.position = 'mp'; p.electedOn = state.date; p.contest = null; } else p.candidateLost = false;
+    const R = world.ridingById[rid];
+    logLive(state, { kind: 'seat', won: playerWon, what: `${playerWon ? 'won' : 'lost'} the ${R.name} by-election${be.leaderSeat ? `, the seat ${nameOf(state, world, be.formerMp) || 'a colleague'} gave up so that the leader could enter the House` : ''}`, how: `${playerWon ? `The margin was ${round(res.margin, 1)} points.` : `${nameOf(state, world, res.mp) || 'The winner'} (${res.winner}) took it by ${round(res.margin, 1)} points.`}${be.leaderSeat ? (playerWon ? ' The party has its leader on the floor of the House at last.' : ' The leader is still outside the House, and the party has lost a seat it held.') : ''}` });
   }
   const holders = { [res.winner]: res.mp };
   if (be.playerCandidate) holders[p.party] = p.id;
