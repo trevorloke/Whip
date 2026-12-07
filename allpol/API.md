@@ -65,6 +65,7 @@ Kinds (DESIGN §13.2):
 | `narrate` | plain text | low | 16000 | yes | Opus 5* |
 | `compact` | JSON (compaction schema) | low | 4000 | no | never |
 | `bio_check` | JSON (`{flags}`) | low | 2000 | no | never |
+| `gm_answer` | JSON (`{answer, next_steps}`): Ask the GM, a question about the player's own game | low | 3000 | yes | Opus 5* |
 
 Body (`Content-Type: application/json`, at most 64 KB):
 
@@ -90,8 +91,8 @@ fallback (it would need a second attempt reserved out of $0.30): a refusal sends
 them to desk mode.
 
 Only these fields are accepted (`400 unknown_field` otherwise). `submission` is
-required for `judge` (8000 characters), `qp_exchange` (1500), `npc_turn` (2000)
-and `bio_check` (4000), and refused for the others. Before anything is sent to
+required for `judge` (8000 characters), `qp_exchange` (1500), `npc_turn` (2000),
+`bio_check` (4000) and `gm_answer` (1200), and refused for the others. Before anything is sent to
 Claude it must pass the DESIGN §13.6 pre-filters, else `422` with one of
 `submission_empty`, `submission_too_long`, `submission_not_enough_letters`,
 `submission_repeated_characters`, `submission_repeated_text`. `doc_kind` is for

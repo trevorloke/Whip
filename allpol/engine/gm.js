@@ -368,6 +368,8 @@ export function createMockGM({ world = null, desk = true, judgePolicy = null } =
       } else if (kind === 'npc_turn') raw = npcResult(payload, world, rng);
       else if (kind === 'world_turn') raw = worldResult(payload, world);
       else if (kind === 'compact') raw = compactResult(payload);
+      // Ask the GM at the desk: the rulebook's own answer (engine/askgm.js), which the payload carries
+      else if (kind === 'gm_answer') { raw = { answer: (payload.deskAnswer || ['The desk has no answer for that one yet.']).join('\n'), next_steps: [] }; isDesk = true; }
       else return { ok: false, error: `unknown kind ${kind}`, source: 'desk', desk: true };
       const v = validate(kind, raw, payload, { world, date: payload.meta?.date });
       const live = KIND_SETTINGS[kind]?.liveField;

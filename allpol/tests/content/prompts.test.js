@@ -13,13 +13,13 @@ import { GAME_DOC_KINDS } from '../../engine/gm-schemas.js';
 import { EXAMPLES, freshChars } from './fixtures/gm-examples.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BUDGET_TOKENS = { judge: 4000, qp_exchange: 5000, npc_turn: 4000, world_turn: 16000, compact: 1500 };
+const BUDGET_TOKENS = { judge: 4000, qp_exchange: 5000, npc_turn: 4000, world_turn: 16000, compact: 1500, gm_answer: 4000 };
 
 test('index exports the contract shape', () => {
   assert.match(P.BIBLE_VERSION, /^bible@\d+\.\d+$/);
   assert.match(P.GAME_BIBLE_VERSION, /^allpol-bible@\d+\.\d+\.\d+$/);
   assert.equal(typeof P.BIBLE_TEXT, 'string');
-  assert.deepEqual(Object.keys(P.KIND_INSTRUCTIONS).sort(), ['compact', 'judge', 'npc_turn', 'qp_exchange', 'world_turn']);
+  assert.deepEqual(Object.keys(P.KIND_INSTRUCTIONS).sort(), ['compact', 'gm_answer', 'judge', 'npc_turn', 'qp_exchange', 'world_turn']);
   assert.ok(P.OUTPUT_SCHEMAS.judge && P.KIND_SETTINGS.judge && P.SCHEMA_VERSION);
 });
 

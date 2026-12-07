@@ -19,7 +19,8 @@ import { qp_exchange as qpInstructions } from "./prompts/kinds/qp_exchange.js";
 import { npc_turn as npcInstructions } from "./prompts/kinds/npc_turn.js";
 import { world_turn as worldInstructions } from "./prompts/kinds/world_turn.js";
 import { compact as compactInstructions } from "./prompts/kinds/compact.js";
-import { JUDGE_SCHEMA, QP_SCHEMA, NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA, BIO_SCHEMA } from "./schemas.js";
+import { gm_answer as answerInstructions } from "./prompts/kinds/gm_answer.js";
+import { JUDGE_SCHEMA, QP_SCHEMA, NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA, BIO_SCHEMA, GM_ANSWER_SCHEMA } from "./schemas.js";
 
 export const DOC_KINDS = [
   "press_release", "speech", "caucus_remark", "letter", "op_ed", "memo", "news_story", "column",
@@ -110,6 +111,19 @@ export const KINDS = {
     submission: 0,
     schema: () => COMPACT_SCHEMA,
     instructions: (d) => compactInstructions(d),
+  },
+  // Ask the GM: the player's question about their own game, answered from the state of
+  // that game (the request data). Low effort and a small output keep it cheap; the
+  // client allows a few a week and falls back to the desk's own answer.
+  gm_answer: {
+    effort: "low",
+    maxTokens: 3000,
+    minTokens: 900,
+    fallbacks: true,
+    liveText: true,
+    submission: 1200,
+    schema: () => GM_ANSWER_SCHEMA,
+    instructions: (d) => answerInstructions(d),
   },
   bio_check: {
     effort: "low",

@@ -199,6 +199,10 @@ Result: `WORLD_SCHEMA`. **Schema 1.2 (owner feedback 7 Dec, writing quality):** 
 
 `ctx`: `{mode: "thread", thread: {id, channel, participants, transcript: [{who, text}]}}`. Result: `COMPACT_SCHEMA` with `chronicle` ≤ 80 words (the thread summary), `npc_impressions` for participants only, `dropped_note_ids` empty. Threads under 4 exchanges get a code template and no call (§11A.5).
 
+### 5.6 `gm_answer` — Ask the GM (live)
+
+The player's question about their own game is `data.submission` (≤ 1200 characters). `ctx` (gmreq.js `answerCtx`): `{context, position, week, phase, sheet: ["Whip 24 of 100", …], hours, standings, poll, sitting, playerActs, liveScenes, races, campaign, byElections, votesDue, promises, hints, people: [short cards with a regard word, for people named in the question], deskNotes: [the desk's own answer lines: how the game works on the points the question touches]}`. Result: `GM_ANSWER_SCHEMA` `{answer, next_steps[]}` (`answer` streamed; ≤ 420 words; ≤ 4 steps of ≤ 45 words). The client allows `LIMITS.gm_answer.perWeek` live answers a week and falls back to the desk's answer (`engine/askgm.js`) when the GM is away, refuses or the allowance is used; `Game.askGm(text)` is the one entry point.
+
 ## 6. The adapter (`engine/gm.js`)
 
 Transport details are §3; this section is the in-game interface. `RemoteGM` builds the §3.1 body from `gmreq.buildPayload()` (`{record, recent, ctx, submission}` → `{campaign_record, recent, request: {meta, ...ctx}, submission, doc_kind, group: false, lang}`), POSTs to `KIND_SETTINGS[kind].path`, parses SSE with a `ReadableStream` reader (no library), extracts live text (§3.2) and validates `result.output`.

@@ -72,6 +72,7 @@ const FIXTURES = {
   },
   compact: { chronicle: "The summer passed.", npc_impressions: [], dropped_note_ids: ["n1"] },
   bio: { flags: [] },
+  answer: { answer: "Yes, as things stand. The whip counts heads before every division, and yours is one of them.", next_steps: ["Tell the deputy whip how you will vote before Wednesday."] },
 };
 
 function fixtureFor(params) {
@@ -84,6 +85,7 @@ function fixtureFor(params) {
   if (p.reply) return FIXTURES.npc;
   if (p.events) return FIXTURES.world;
   if (p.chronicle) return FIXTURES.compact;
+  if (p.answer && p.next_steps) return FIXTURES.answer;
   if (p.flags) return FIXTURES.bio;
   return {};
 }
@@ -167,6 +169,13 @@ function smartFixture(params, fixture) {
     };
   }
   if (p.chronicle && req.thread) return { chronicle: "They spoke, and agreed to speak again.", npc_impressions: [], dropped_note_ids: [] };
+  // Ask the GM: an answer built from the game's own data, so the game's smoke test can tell it from the desk's
+  if (p.answer && p.next_steps && req.position) {
+    return {
+      answer: `You asked: "${quoteOf(doc, 0, 12)}". You are ${String(req.position).split(";")[0].toLowerCase()}, and the House stands at ${String(req.standings || "").split(";")[0]}.\nYour own standing: ${(req.sheet || []).slice(0, 3).join(", ") || "not yet measured"}. ${(req.liveScenes || []).length ? `This turn: ${String(req.liveScenes[req.liveScenes.length - 1]).slice(0, 200)}` : "You have not yet been seen in the House this turn."}`,
+      next_steps: ["Put one short question to the minister who owns the file, with a figure in it.", "Call the deputy whip before Wednesday and say how you will vote."],
+    };
+  }
   return fixture;
 }
 

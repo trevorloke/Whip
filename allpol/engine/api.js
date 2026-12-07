@@ -28,6 +28,7 @@ import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
 import * as office from './office.js';
 import * as liveScenes from './live.js';
+import { deskAnswer } from './askgm.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
@@ -249,6 +250,28 @@ export class Game {
     if (r.threadId) { this.state.stats.threadsOpened++; r.reporters = (r.reporters || []).map((id) => whoOf(this.state, this.world, id)); }
     this.changed();
     return r;
+  }
+
+  // -------------------------------------------------------------------------------------------- ask the GM
+  /**
+   * Put a question to the game master about your own game. Online, the live GM answers from the state of this game
+   * (kind `gm_answer`); the desk's own answer is the fallback (GM away, a refusal, or more than a few live answers
+   * in one week). Costs no hours. @returns {Promise<{paragraphs: string[], steps: string[], desk: boolean, capped?: boolean}>}
+   */
+  async askGm(text, { onDelta = null } = {}) {
+    const s = this.state, w = this.world, L = LIMITS.gm_answer;
+    const q = String(text || '').replace(/\s+/g, ' ').trim().slice(0, L.questionChars);
+    const desk = deskAnswer(s, w, q);
+    const live = (s.live ||= {});
+    if (live.asks?.week !== s.week) live.asks = { week: s.week, n: 0 };
+    const capped = live.asks.n >= L.perWeek;
+    if (wordCount(q) < 3 || capped) return { paragraphs: desk, steps: [], desk: true, capped };
+    const res = await this.gm.call('gm_answer', buildPayload(s, w, 'gm_answer', { text: q, desk }), { onDelta });
+    if (!res?.ok || res.desk) return { paragraphs: desk, steps: [], desk: true, capped: false };
+    live.asks.n++;
+    s.log.push({ week: s.week, type: 'gm_answer' });
+    this.changed();
+    return { paragraphs: String(res.result.answer).split(/\n+/).map((x) => x.trim()).filter(Boolean), steps: res.result.next_steps || [], desk: false, capped: false };
   }
 
   // -------------------------------------------------------------------------------------------- in-tray

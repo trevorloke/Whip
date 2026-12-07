@@ -57,7 +57,7 @@ after(async () => {
   try { rmSync(persist, { recursive: true, force: true }); } catch { /* temp */ }
 });
 
-const kindOf = (r) => { const p = r.params?.output_config?.format?.schema?.properties || {}; return p.minister_reply ? 'qp_exchange' : p.scores ? 'judge' : p.reply ? 'npc_turn' : p.events ? 'world_turn' : p.chronicle ? 'compact' : 'other'; };
+const kindOf = (r) => { const p = r.params?.output_config?.format?.schema?.properties || {}; return p.minister_reply ? 'qp_exchange' : p.scores ? 'judge' : p.reply ? 'npc_turn' : p.events ? 'world_turn' : p.chronicle ? 'compact' : p.answer && p.next_steps ? 'gm_answer' : 'other'; };
 const upstream = () => mock.requests.filter((r) => r.url.startsWith('/v1/messages')).map(kindOf);
 
 async function play(width) {
@@ -137,13 +137,18 @@ async function play(width) {
     assert.equal(label1.trim(), 'Game Master', 'the AI game master judged the release');
     const reply = await phoneKempling('Bill, Peg Hollis here. I want to support the government on the budget, but my riding is nervous about the gas tax. Can we talk before caucus?', '04-call-online');
     assert.match(reply, /Leave it with me/, 'the AI game master played the whip');
+    // Ask the GM, online: the live game master answers from the state of this game
+    await post('#compose/gm_ask', { title: 'Does my vote matter?', text: 'Does my vote matter on the budget next week, and what should I do about the whip?', name: '04b-ask-gm-online' });
+    const answer = await page.locator('.ui-post--gm').last().textContent();
+    assert.match(answer, /Your own standing: (Riding|Whip) \d+ of 100/, 'the live game master answered from the player\'s own game');
+    assert.match(answer, /What I would do next: \(1\)/, 'with next steps');
     await endWeek('05-wrap1-online');
     // week 2 online
     const label2 = await post('#compose/caucus/caucus_speech', { title: 'A word from Peterborough', text: CAUCUS, kind: 'caucus_speech', name: '06-caucus-online' });
     assert.equal(label2.trim(), 'Game Master');
     await endWeek('07-wrap2-online');
     const online = upstream().slice(before);
-    for (const k of ['judge', 'npc_turn', 'world_turn']) assert.ok(online.includes(k), `a ${k} call reached the server (${online.join(', ')})`);
+    for (const k of ['judge', 'npc_turn', 'world_turn', 'gm_answer']) assert.ok(online.includes(k), `a ${k} call reached the server (${online.join(', ')})`);
     assert.equal((await gmLabel()).mode, 'remote');
     await go('#settings', '.ui-settings', '08-settings-online');
     assert.match(await page.textContent('[data-gm-status]'), /is in/);
@@ -156,6 +161,8 @@ async function play(width) {
     const deskStart = upstream().length;
     const label3 = await post('#compose/releases/press_release', { title: 'Hollis on the fall fair', text: RELEASE.replace('Lift Lock repairs', 'the fall fair'), name: '09-release-desk' });
     assert.equal(label3.trim(), "The aide's read");
+    await post('#compose/gm_ask', { title: 'And at the desk?', text: 'How many seats does the government need to survive a confidence vote?', name: '09b-ask-gm-desk' });
+    assert.match(await page.locator('.ui-post--gm').last().textContent(), /You asked: "How many seats.*A majority is \d+ of \d+/s, 'the desk answers when the game master is away');
     await endWeek('10-wrap3-desk');
     await phoneKempling('Bill, it is Peg again. Any word on the caucus schedule for September?', '11-call-desk');
     await endWeek('12-wrap4-desk');

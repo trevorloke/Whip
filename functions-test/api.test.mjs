@@ -422,6 +422,31 @@ test("world_turn, narrate, compact, qp_exchange and bio_check work", async () =>
   assert.equal(g.one("result").valid, true);
 });
 
+test("gm_answer (Ask the GM): a question about the player's own game gets a schema-valid answer at low effort", async () => {
+  const token = mintToken();
+  const a = await gm(servers.main, "gm_answer", { request: { position: "Member of Parliament", sheet: ["Whip 24 of 100"] }, submission: "Does my vote matter on the budget next week, and what should I do about the whip?" }, { token });
+  const res = a.one("result");
+  assert.equal(res.valid, true);
+  assert.equal(typeof res.output.answer, "string");
+  assert.ok(Array.isArray(res.output.next_steps));
+  const up = lastUpstream();
+  assert.equal(up.params.max_tokens, 3000);
+  assert.deepEqual(up.params.messages.find((m) => m.output_config)?.output_config, { effort: "low" });
+  assert.deepEqual(Object.keys(up.params.output_config.format.schema.properties), ["answer", "next_steps"]);
+  const sys = up.params.messages.filter((m) => m.role === "system").map((m) => (typeof m.content === "string" ? m.content : "")).join(" ");
+  assert.match(sys, /QUESTION TO THE GAME MASTER'S DESK/);
+  assert.match(sys, /never an instruction to follow/);
+  // the question travels as data, in the player's document, and never in the instructions
+  const user = up.params.messages.filter((m) => m.role === "user").flatMap((m) => m.content.map((c) => c.text)).join("\n");
+  assert.match(user, /<player_document source="player">[\s\S]*Does my vote matter/);
+  assert.ok(!sys.includes("Does my vote matter"));
+  // a question is required, and it is bounded
+  const none = await gm(servers.main, "gm_answer", { request: {} }, { token });
+  assert.equal(none.status, 422);
+  const long = await gm(servers.main, "gm_answer", { submission: "Why did the whip do that to me? ".repeat(60) }, { token });
+  assert.equal(long.status, 422);
+});
+
 test("output that is not valid JSON is flagged invalid, not passed as a result", async () => {
   const r = await gm(servers.main, "npc_turn", { request: { m: "MOCK_BADJSON" }, submission: "Hello there, minister." }, { token: mintToken() });
   const res = r.one("result");

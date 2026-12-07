@@ -12,6 +12,7 @@ import { POSTS } from './rules/thresholds.js';
 import { POSITIONS } from './creation.js';
 import { liveLines } from './live.js';
 import { liveRecord } from './liverecord.js';
+import { situation, adviceHints, landed } from './copydesk.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -73,6 +74,42 @@ export function speakerContext(state, world) {
   const ctx = { speaker: p.name, party, riding: r?.name, province: r?.prov, date: state.date, role };
   return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));
 }
+const METER_LABEL = { local: 'Riding', whip: 'Whip', caucus: 'Caucus', press: 'Press', profile: 'Profile', stress: 'Stress', partyBase: 'Party base', family: 'Family', health: 'Health' };
+/** The context of an Ask-the-GM question: the player's own game, in short lines. */
+function answerCtx(state, world, text, desk) {
+  const p = state.player, m = p.meters || {};
+  const S = situation(state, world);
+  const lower = text.toLowerCase();
+  // people named in the question (surname and first name both present), with their regard for the player in words
+  const named = Object.values(world.npcs || {}).filter((n) => n?.name && n.name.split(' ').length >= 2 && lower.includes(n.name.split(' ').slice(-1)[0].toLowerCase()) && lower.includes(n.name.split(' ')[0].toLowerCase())).slice(0, 3)
+    .map((n) => { const c = shortCard(state, world, n.id); let rg = null; try { rg = regardView(state, world, n.id).label; } catch { rg = null; } return c ? { ...c, regard: rg } : null; }).filter(Boolean);
+  const leader = state.parties?.[p.party]?.leaderId === p.id, pm = state.government?.pm === p.id;
+  const seat = Object.values(state.ridings || {}).some((r) => r.mp === p.id);
+  const poll = S.poll?.national ? Object.entries(S.poll.national).filter(([k, v]) => k !== 'OTH' && v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ') : null;
+  const plan = (p.hours?.plan || []).map((a) => `${String(a.activityId).replace(/_/g, ' ')} ${a.hours}h`).join(', ');
+  const votes = (state.house?.pendingVotes || []).slice(0, 4).map((v) => truncWords(`wk ${v.week}: ${v.motion}${v.confidence ? ' (confidence)' : ''}${v.line ? `; the party line is ${v.line}` : ''}${v.playerVote ? `; you have said ${v.playerVote}` : ''}`, 40));
+  const promises = (p.promises || []).filter((x) => x.status === 'open').slice(0, 5).map((x) => truncWords(`to ${card(state, world, x.to)?.name || 'someone'}: ${x.text || x.what || x.kind || 'a promise'}${x.due != null ? ` (due wk ${x.due})` : ''}`, 30));
+  return {
+    context: speakerContext(state, world),
+    position: `${POSITIONS[p.position || 'mp']?.label || p.position || 'Member of Parliament'}${pm ? '; Prime Minister' : leader ? '; party leader' : ''}${['mp', 'candidate'].includes(p.position || 'mp') || leader ? (seat ? '; holds a seat in the House' : '; holds no seat in the House') : ''}`,
+    week: state.week, phase: state.phase,
+    sheet: Object.keys(METER_LABEL).filter((k) => typeof m[k] === 'number').map((k) => `${METER_LABEL[k]} ${Math.round(m[k])} of 100`),
+    hours: `${Math.round(p.hours?.free ?? 0)} free hours this week${plan ? `; planned: ${plan}` : '; nothing planned yet'}`,
+    standings: `${S.ids.map((k) => `${k} ${S.seats[k]}`).join(', ')}; ${S.majority} for a majority; government: ${S.gov}${S.minority ? ` (minority, ${S.short} short)` : ''}; Prime Minister: ${S.pm || 'none'}`,
+    poll: poll ? `latest published poll: ${poll}` : null,
+    sitting: S.sitting ? 'the House is sitting this week' : 'the House is not sitting this week',
+    playerActs: S.docs.slice(0, 4).map((d) => `${String(d.kind).replace(/_/g, ' ')} (${landed(d) === 'good' ? 'landed well' : landed(d) === 'bad' ? 'went badly' : 'passable'}): "${truncWords(String(d.text || '').replace(/\s+/g, ' '), 24)}"`),
+    liveScenes: liveLines(state, world, { max: 8 }),
+    races: S.races.map((r) => truncWords(`${r.name} leadership: ${r.cands.slice(0, 4).map((c) => `${c.name} ${c.share}%`).join(', ')}; convention in ${r.weeksLeft} week(s)`, 40)),
+    campaign: S.campaign ? `general election campaign, ${S.campaign.weeksLeft ?? '?'} weeks to polling day` : null,
+    byElections: S.byCalled.map((b) => `${b.name}: polling wk ${b.week}${b.player ? ' (you are the candidate)' : ''}`),
+    votesDue: votes, promises,
+    hints: adviceHints(state, world, { S }),
+    people: named,
+    // how the game actually works on the points the question touches (the desk's own answer): never contradict it
+    deskNotes: (desk || []).slice(1, 7).map((x) => truncWords(x, 110)),
+  };
+}
 const dials = (state) => ({ satire: state.settings.content?.satire || 'sharp', corruption: state.settings.content?.corruption || 'full', adult: !!state.settings.content?.adult, onScreenDeath: !!state.settings.content?.onScreenDeath, director: state.settings.director || 'front_page' });
 
 /** The hash keying the client result store: normalized text + kind + week (DESIGN §13.5 rule 7). */
@@ -85,7 +122,7 @@ export function payloadHash(kind, week, text) {
 /**
  * Build the payload for a kind. args by kind:
  *  judge: {doc}; qp_exchange: {doc, stage, previous}; npc_turn: {thread, text, menus, exchangeNo, cap};
- *  world_turn: {ctx}; compact: {thread}
+ *  world_turn: {ctx}; compact: {thread}; gm_answer: {text, desk} (the question, and the desk's own answer lines)
  * @returns {{kind, record, recent, ctx, submission, docKind, lang, group, meta}}
  */
 export function buildPayload(state, world, kind, args = {}) {
@@ -128,6 +165,12 @@ export function buildPayload(state, world, kind, args = {}) {
     // desk mode reads the same record in its structured form (never sent to the server: toBody takes ctx only)
     base.deskLive = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what && !/^(watched|sat through)/.test(e.what)).slice(-2).map((e) => ({ what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }));
     Object.assign(base, { submission: text, lang: ctx.npc?.lang || 'en' });
+  } else if (kind === 'gm_answer') {
+    // Ask the GM: the player's question about their own game, with the state of that game as the game master may
+    // know it (what the player can see on their own screens: their meters, the standings, the polls, their record)
+    const text = stripTags(args.text).replace(/\s+/g, ' ').trim().slice(0, LIMITS.gm_answer.questionChars);
+    ctx = answerCtx(state, world, text, args.desk || []);
+    Object.assign(base, { submission: text, deskAnswer: args.desk || [] });
   } else if (kind === 'world_turn') {
     ctx = args.ctx;
   } else if (kind === 'compact') {
@@ -161,7 +204,7 @@ export function fitData(field, value) {
   return walk(value, 0) ?? {};
 }
 // Kinds that take a submission (API.md): it is required for these and refused for the others.
-const SUBMISSION_KINDS = new Set(['judge', 'qp_exchange', 'npc_turn', 'bio_check']);
+const SUBMISSION_KINDS = new Set(['judge', 'qp_exchange', 'npc_turn', 'bio_check', 'gm_answer']);
 const MAX_BODY = 60000; // under the server's 64 KB, with room for escaping
 
 /** The API.md request body: only the allowed `data` keys, and only those the kind takes. */

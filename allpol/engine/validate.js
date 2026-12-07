@@ -230,6 +230,17 @@ function worldRules(v, payload, out) {
   for (const f of v.forum_posts) truncParas(f, 'text', L.forumPostWords, out, 'forum post');
   if (v.gm_advice != null) { if (!String(v.gm_advice).trim()) v.gm_advice = null; else truncParas(v, 'gm_advice', L.adviceWords, out, 'advice'); }
 }
+/** Ask the GM: an answer there must be; lengths are held; the steps are short and few. */
+function answerRules(v, payload, out) {
+  const L = LIMITS.gm_answer;
+  if (!String(v.answer || '').trim()) { out.errors.push('answer: empty'); return; }
+  const paras = String(v.answer).split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  let left = L.answerWords;
+  const kept = [];
+  for (const p of paras) { const w = words(p); if (left <= 0) { out.clamped.push('answer'); break; } kept.push(w.length > left ? `${w.slice(0, left).join(' ')}…` : p); if (w.length > left) out.clamped.push('answer'); left -= w.length; }
+  v.answer = kept.join('\n');
+  v.next_steps = (v.next_steps || []).map((x) => String(x || '').trim()).filter(Boolean).slice(0, L.steps).map((x) => { const w = words(x); return w.length > L.stepWords ? `${w.slice(0, L.stepWords).join(' ')}…` : x; });
+}
 function compactRules(v, payload, out) {
   const thread = payload?.ctx?.mode === 'thread';
   truncField(v, 'chronicle', thread ? LIMITS.compact.threadChronicleWords : LIMITS.compact.chronicleWords, out, 'chronicle');
@@ -263,9 +274,10 @@ export function validate(kind, raw, payload = {}, { world = null, date = null } 
   else if (kind === 'npc_turn') npcRules(v, payload, out);
   else if (kind === 'world_turn') worldRules(v, payload, out);
   else if (kind === 'compact') compactRules(v, payload, out);
+  else if (kind === 'gm_answer') answerRules(v, payload, out);
   // lints → warnings
   if (world) {
-    const texts = kind === 'npc_turn' ? [v.reply] : kind === 'qp_exchange' ? [v.minister_reply] : kind === 'world_turn' ? [...v.headlines.map((h) => h.text), ...v.gossip.map((g) => g.text), ...v.commentary.map((c) => c.text)] : [];
+    const texts = kind === 'npc_turn' ? [v.reply] : kind === 'gm_answer' ? [v.answer] : kind === 'qp_exchange' ? [v.minister_reply] : kind === 'world_turn' ? [...v.headlines.map((h) => h.text), ...v.gossip.map((g) => g.text), ...v.commentary.map((c) => c.text)] : [];
     for (const t of texts) {
       for (const h of realPersonHits(world, t)) out.warnings.push(`real-person lint: ${h.name} near "${h.term}"`);
       if (date) for (const a of anachronisms(world, t, date)) out.warnings.push(`anachronism: ${a.term}`);

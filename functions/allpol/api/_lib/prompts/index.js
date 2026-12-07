@@ -12,7 +12,8 @@ import { qp_exchange } from './kinds/qp_exchange.js';
 import { npc_turn } from './kinds/npc_turn.js';
 import { world_turn } from './kinds/world_turn.js';
 import { compact } from './kinds/compact.js';
+import { gm_answer } from './kinds/gm_answer.js';
 
-export const KIND_INSTRUCTIONS = Object.freeze({ judge: judgeInstructions, qp_exchange, npc_turn, world_turn, compact });
+export const KIND_INSTRUCTIONS = Object.freeze({ judge: judgeInstructions, qp_exchange, npc_turn, world_turn, compact, gm_answer });
 
 export { OUTPUT_SCHEMAS, KIND_SETTINGS, SCHEMA_VERSION } from '../../../../../allpol/engine/gm-schemas.js';

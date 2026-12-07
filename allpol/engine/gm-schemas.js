@@ -130,7 +130,15 @@ export const COMPACT_SCHEMA = obj({
   dropped_note_ids: arr(str),
 });
 
+// ---------------------------------------------------------------- gm_answer (Ask the GM, live)
+// `answer` first so it streams to the player as it is written.
+export const GM_ANSWER_SCHEMA = obj({
+  answer: str,
+  next_steps: arr(str),
+});
+
 export const OUTPUT_SCHEMAS = {
+  gm_answer: GM_ANSWER_SCHEMA,
   judge: JUDGE_SCHEMA,
   qp_exchange: QP_SCHEMA,
   npc_turn: NPC_SCHEMA,
@@ -158,6 +166,8 @@ export const LIMITS = {
     broadcasts: 3, segments: 9, segmentWords: 170, segmentTitleWords: 12, forumPosts: 16, forumPostWords: 140, adviceWords: 180,
   },
   compact: { chronicleWords: 400, threadChronicleWords: 80, impressionChars: 200 },
+  // Ask the GM: the question is at most questionChars; perWeek live answers a week (the desk answers after that)
+  gm_answer: { answerWords: 420, steps: 4, stepWords: 45, questionChars: 1200, perWeek: 4 },
   // player-text pre-filters (§13.6)
   submission: { maxChars: 8000, minLetterRatio: 0.4, maxBodyBytes: 65536 },
   message: { maxWords: 120, noteMaxWords: 40 },
@@ -171,6 +181,7 @@ export const KIND_SETTINGS = {
   npc_turn: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'reply', path: 'gm/npc_turn' },
   world_turn: { effort: 'high', maxTokens: 32000, fallback: true, liveField: null, path: 'gm/world_turn' },
   compact: { effort: 'low', maxTokens: 4000, fallback: false, liveField: null, path: 'gm/compact' },
+  gm_answer: { effort: 'low', maxTokens: 3000, fallback: true, liveField: 'answer', path: 'gm/gm_answer' },
 };
 
 // The server accepts `doc_kind` only from its closed list (allpol-api _lib/kinds.js DOC_KINDS).

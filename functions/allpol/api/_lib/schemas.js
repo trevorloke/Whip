@@ -73,7 +73,7 @@ export const QP_SCHEMA = obj({
 // The conversation, end-of-week and compaction shapes are the game's own
 // (allpol/engine/gm-schemas.js, GM-CONTRACT.md §5), imported so the server and the
 // client's validator (allpol/engine/validate.js) can never disagree.
-export { NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA } from "../../../../allpol/engine/gm-schemas.js";
+export { NPC_SCHEMA, NPC_GROUP_SCHEMA, WORLD_SCHEMA, COMPACT_SCHEMA, GM_ANSWER_SCHEMA } from "../../../../allpol/engine/gm-schemas.js";
 
 // §13.2 says "flags only"; the flag list is a placeholder until §3's bio rules are written up.
 export const BIO_FLAGS = ["real_person_allegation", "offensive", "meta_tampering", "anachronism", "implausible", "too_powerful"];
