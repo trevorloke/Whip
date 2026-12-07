@@ -7,6 +7,8 @@ import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { DOC_KINDS, SPOKEN } from './rules/writing.js';
 import { clamp } from './util.js';
+import { freeHours, openThread } from './conversations.js';
+import { isActive } from './npc.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -331,7 +333,7 @@ export const APPEARANCES = F({
   public_event: { label: 'Public event (a ribbon, a rally, a march)', hours: 3, cost: 200, base: { local: 2 }, attend: 0.5, note: 'Pictures for the weekly if the photographer turns up.' },
   op_ed: { label: 'Op-ed (write it in the composer)', hours: 4, cost: 0, base: {}, attend: 1, writes: 'op_ed', note: 'Judged writing: goes past both staffers first.' },
 });
-const PUBLIC_POS = ['mp', 'candidate', 'senator', 'organiser'];
+const PUBLIC_POS = ['mp', 'candidate', 'senator', 'organiser', 'mla', 'mayor', 'union', 'business'];
 export function appearancesFor(state) {
   if (!PUBLIC_POS.includes(pos(state))) return [];
   return Object.entries(APPEARANCES).map(([id, a]) => ({ id, ...a, done: (state.player.office?.appearances || []).some((x) => x.week === state.week && x.kind === id) }));
@@ -343,6 +345,7 @@ export function holdAppearance(state, world, kind, { topic = '' } = {}) {
   if (!PUBLIC_POS.includes(pos(state))) return { ok: false, error: 'Not in your line of work.' };
   const o = ensureOffice(state);
   if (o.appearances.some((x) => x.week === state.week && x.kind === kind)) return { ok: false, error: 'Once a week is plenty.' };
+  if (A.hours > freeHours(state) + 1e-9) return { ok: false, error: `Needs ${A.hours} free hours this week.` };
   const rng = rngFor(state, `appear_${kind}_${state.week}`);
   const p = state.player;
   p.hours.cardHours = (p.hours.cardHours || 0) + A.hours;
@@ -416,7 +419,9 @@ export function openOfficeWeek(state, world) {
   for (const a of o.lobby.asks.filter((x) => x.status === 'open' && x.week < state.week - 1)) a.status = 'lapsed';
   progressQuests(state, state.week - 1);
   for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
-  if (hasOffice(state)) { newRequests(state, world, rng); newLobby(state, world, rng); }
+  if (hasOffice(state)) newRequests(state, world, rng);
+  if (['mp', 'senator', 'mla', 'mayor'].includes(pos(state))) newLobby(state, world, rng);
+  o.work = (o.work || []).filter((x) => x.week >= state.week - 12);
   offerQuests(state, world, rng);
   o.appearances = o.appearances.filter((a) => a.week >= state.week - 12);
   return o;
@@ -431,7 +436,8 @@ export function officeView(state, world) {
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-8).reverse() },
     quests: o.quests.filter((q) => q.status === 'active'), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers,
-    appearances: appearancesFor(state), proposal: o.proposal,
+    appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
+    press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse() } : null,
   };
 }
 
@@ -446,6 +452,12 @@ export function responseOptions(state, world, threadId) {
   const r = riding(state, world);
   const same = npc.party && npc.party === state.player.party;
   const n = (t.exchanges || []).length;
+  if (pos(state) === 'media') return [
+    { id: 'record', label: 'On the record', text: `${first}, this is on the record. What is your position on ${topic}, in one sentence I can print?` },
+    { id: 'follow', label: 'Follow up', text: `You have said that before. What has changed on ${topic} since the last time you were asked?` },
+    { id: 'hard', label: 'The hard one', text: `Your critics say you are ducking ${topic}. Why should my readers believe otherwise?` },
+    { id: 'background', label: 'On background', text: `Put the notebook down for a moment. Not for attribution: what is really going on with ${topic}?` },
+  ];
   const opts = [
     { id: 'warm', label: 'Warm', text: n ? `I appreciate you being straight with me, ${first}. Let me think about what you have said on ${topic}.` : `${first}, thanks for taking the call. I wanted to talk to you about ${topic} before anyone else does.` },
     { id: 'ask', label: 'Ask', text: `What would it take to move ${topic} forward? Tell me who is in the way and what they need.` },
@@ -453,4 +465,141 @@ export function responseOptions(state, world, threadId) {
     { id: 'offer', label: 'Offer', text: same ? `If you can help me on ${topic}, I will be there when you need a voice in caucus.` : `This need not be partisan. If you help on ${topic}, I will say so, on the record, in ${place(r)}.` },
   ];
   return opts;
+}
+
+// ------------------------------------------------------------------------------------------------ work of one's own
+// The positions outside Parliament (provincial member, mayor, lobbyist, labour leader, business leader) and the
+// Press Gallery each have things only they can do. Hours come off the week; each can be done once a week; the roll
+// leans on one attribute, and the result is told plainly with the numbers it moved.
+const provOf = (state, world) => riding(state, world)?.prov || 'ON';
+export const POSITION_WORK = F({
+  mla: [
+    { id: 'mla_question', label: 'Question in the legislature', hours: 3, attr: 'oratory', note: 'Put the provincial government on the spot; the capital press may carry it.', base: { prov: 3, profile: 1, press: 1 } },
+    { id: 'mla_file', label: 'Carry a federal-provincial file', hours: 4, attr: 'policy', note: 'Work a file Ottawa and the province share; federal caucus notices who knows it.', base: { prov: 2, caucus: 1.5 } },
+    { id: 'mla_organise', label: 'Lend your machine to the federal riding', hours: 4, attr: 'organization', note: 'Your poll captains work for the federal association too.', base: { association: 3, local: 1.5, partyBase: 1 } },
+  ],
+  mayor: [
+    { id: 'mayor_council', label: 'Chair council', hours: 4, attr: 'backroom', note: 'Get a contested by-law through; the town watches how you run a room.', base: { local: 3, profile: 0.5 } },
+    { id: 'mayor_ottawa', label: 'Take the town\'s case to Ottawa', hours: 6, cost: 300, attr: 'policy', note: 'A delegation to the minister for the arena, the sewer or the airport.', base: { local: 2.5, caucus: 1, profile: 1 } },
+    { id: 'mayor_ribbon', label: 'Open something', hours: 2, attr: 'retail', note: 'A ribbon, a pair of scissors and the weekly\'s photographer.', base: { local: 2, 'groups.business': 0.4 } },
+  ],
+  lobbyist: [
+    { id: 'lob_client', label: 'Sign a client', hours: 4, attr: 'backroom', note: 'A retainer, if you land it; the client expects results.', base: { 'money.personal': 4000, 'groups.business': 0.5 } },
+    { id: 'lob_brief', label: 'Brief a minister\'s office', hours: 3, attr: 'policy', note: 'Twenty minutes with the executive assistant, a two-page brief left behind.', base: { caucus: 2, profile: 0.5, 'groups.business': 0.4 } },
+    { id: 'lob_reception', label: 'Host a reception on the Hill', hours: 4, cost: 1200, attr: 'retail', note: 'Members come for the bar and stay for the handshake.', base: { caucus: 2.5, press: 0.5, partyBase: 1 } },
+  ],
+  union: [
+    { id: 'union_bargain', label: 'Lead a round of bargaining', hours: 6, attr: 'backroom', note: 'A settlement makes your name with the members; a bad one is yours too.', base: { 'groups.labour': 2, profile: 1 } },
+    { id: 'union_rally', label: 'Call a rally', hours: 4, cost: 400, attr: 'oratory', note: 'Placards, a flatbed truck and a bullhorn. The cameras like a crowd.', base: { 'groups.labour': 1.5, press: 1.5, profile: 1.5, 'groups.business': -0.5 } },
+    { id: 'union_endorse', label: 'Put the local behind a candidate', hours: 3, attr: 'organization', note: 'Volunteers and a cheque for the party of your choice.', base: { partyBase: 3, association: 2 } },
+  ],
+  business: [
+    { id: 'biz_dinner', label: 'Host a fundraising dinner', hours: 5, cost: 800, attr: 'organization', note: 'A hundred dollars a plate; the party remembers who filled the room.', base: { 'money.riding': 5000, donors: 12, partyBase: 2.5 } },
+    { id: 'biz_chamber', label: 'Speak to the Chamber of Commerce', hours: 3, attr: 'oratory', note: 'Interest rates, the dollar and what Ottawa should do about both.', base: { 'groups.business': 1.5, profile: 1.5, press: 0.5 } },
+    { id: 'biz_minister', label: 'A word with the minister', hours: 3, attr: 'backroom', note: 'Lunch at the Rideau Club. You ask for nothing, this time.', base: { caucus: 2, 'groups.business': 0.5 } },
+  ],
+});
+export function workFor(state, world) {
+  const list = POSITION_WORK[pos(state)] || [];
+  const done = state.player.office?.work || [];
+  return list.map((w) => ({ ...w, done: done.some((x) => x.week === state.week && x.id === w.id) }));
+}
+function rollWork(state, key, attr) {
+  const rng = rngFor(state, `work_${key}_${state.week}`);
+  const roll = rng.next() * 6 + (state.player.attrs?.[attr] ?? 3);
+  const band = roll >= 7.5 ? 'strong' : roll >= 4.2 ? 'fine' : 'rough';
+  return { rng, band, mult: band === 'strong' ? 1.5 : band === 'fine' ? 1 : -0.4 };
+}
+const BAND_WORD = { strong: 'It went very well', fine: 'It went well enough', rough: 'It went badly' };
+/** Do one piece of your own position's work now. */
+export function doWork(state, world, id, { topic = '' } = {}) {
+  const W = (POSITION_WORK[pos(state)] || []).find((w) => w.id === id);
+  if (!W) return { ok: false, error: 'Not in your line of work.' };
+  const o = ensureOffice(state);
+  o.work ||= [];
+  if (o.work.some((x) => x.week === state.week && x.id === id)) return { ok: false, error: 'Once a week is plenty.' };
+  if (W.hours > freeHours(state) + 1e-9) return { ok: false, error: `Needs ${W.hours} free hours this week.` };
+  const p = state.player;
+  p.hours.cardHours = (p.hours.cardHours || 0) + W.hours;
+  if (W.cost) applyDelta(state, { path: 'money.personal', amount: -W.cost, reason: W.label, kind: 'office' });
+  const { band, mult } = rollWork(state, id, W.attr);
+  const fx = [];
+  for (const [k, v] of Object.entries(W.base)) {
+    const path = k === 'prov' ? `prov.${provOf(state, world)}` : k;
+    // money and donors come only when it works; a bad day costs standing, not cash
+    const amt = /^money|^donors/.test(k) ? (mult > 0 ? v * mult : 0) : v < 0 ? v : v * mult;
+    if (!amt) continue;
+    applyDelta(state, { path, amount: amt, reason: `${W.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
+    fx.push({ path, amount: Math.round(amt * 10) / 10 });
+  }
+  o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band });
+  return { ok: true, band, effects: fx, text: `${W.label}${topic ? ` (${topic})` : ''}. ${BAND_WORD[band]}.` };
+}
+
+// ------------------------------------------------------------------------------------------------ the Press Gallery
+/** Anyone a reporter might interview: every party's notables, ministers first, then the rest of the House. */
+export function interviewees(state, world, limit = 60) {
+  const min = new Set((world.ministry || []).map((m) => m.npcId));
+  return Object.values(world.npcs || {}).filter((n) => n.party && n.kind !== 'reporter' && isActive(state, world, n.id))
+    .sort((a, b) => (min.has(b.id) - min.has(a.id)) || ((b.prominence || 0) - (a.prominence || 0)) || String(a.name).localeCompare(String(b.name)))
+    .slice(0, limit).map((n) => ({ id: n.id, name: n.name, party: n.party, minister: min.has(n.id) }));
+}
+/** What there is to cover this week: the House, the parties, whatever the calendar holds. Never the private rooms. */
+export function eventsToCover(state, world) {
+  const out = [];
+  if (state.house?.sitting) out.push({ id: 'qp', label: 'Question Period from the Gallery', hours: 2 }, { id: 'committee', label: 'A committee hearing', hours: 3 });
+  out.push({ id: 'presser', label: 'A minister\'s press conference', hours: 2 }, { id: 'opposition', label: 'The Opposition\'s news conference', hours: 2 }, { id: 'road', label: 'A day on the road with a leader', hours: 8 });
+  if (state.campaign || Object.values(state.house?.byElections || {}).some((b) => b.status === 'called')) out.push({ id: 'hustings', label: 'The campaign trail', hours: 6 });
+  const done = state.player.office?.work || [];
+  return out.map((e) => ({ ...e, done: done.some((x) => x.week === state.week && x.id === `cover_${e.id}`) }));
+}
+const COVER_GOT = F({
+  strong: ['a quote nobody else has', 'a document slid across the table', 'the line that will lead the newscast'],
+  fine: ['clean notes and two usable quotes', 'enough for a solid story inside the paper'],
+  rough: ['nothing the wire did not already have', 'a notebook of platitudes'],
+});
+/** Cover an event: notes for a story, a better name among sources, and an edge on the piece you file this week. */
+export function coverEvent(state, world, id) {
+  if (pos(state) !== 'media') return { ok: false, error: 'Reporters only.' };
+  const E = eventsToCover(state, world).find((e) => e.id === id);
+  if (!E) return { ok: false, error: 'Nothing of that kind to cover this week.' };
+  if (E.done) return { ok: false, error: 'You have covered that this week.' };
+  if (E.hours > freeHours(state) + 1e-9) return { ok: false, error: `Needs ${E.hours} free hours this week.` };
+  const o = ensureOffice(state);
+  o.work ||= [];
+  const p = state.player;
+  p.hours.cardHours = (p.hours.cardHours || 0) + E.hours;
+  const { rng, band, mult } = rollWork(state, `cover_${id}`, 'media');
+  const fx = [];
+  const d = (path, amount) => { if (!amount) return; applyDelta(state, { path, amount, reason: `Covered: ${E.label}`, kind: 'office' }); fx.push({ path, amount: Math.round(amount * 10) / 10 }); };
+  d('press', 1 * mult); d('profile', (E.hours >= 6 ? 1.5 : 0.8) * mult);
+  const got = rng.pick(COVER_GOT[band]);
+  o.work.push({ week: state.week, id: `cover_${id}`, kind: 'cover', label: E.label, band, got });
+  return { ok: true, band, effects: fx, got, text: `${E.label}: you came away with ${got}. Write it up while it is fresh.` };
+}
+/** An on-the-record interview with anyone in any party. They may refuse; a refusal is itself a line in a story. */
+export function pressInterview(state, world, npcId, topic = '') {
+  if (pos(state) !== 'media') return { ok: false, error: 'Reporters only.' };
+  const t = String(topic || '').trim().slice(0, 80) || 'the week in politics';
+  const r = openThread(state, world, { npcId, channel: 'phone', topic: `Interview, on the record: ${t}` });
+  const o = ensureOffice(state);
+  o.work ||= [];
+  const name = world.npcs?.[npcId]?.name || 'They';
+  if (r.refused) { o.work.push({ week: state.week, id: `int_${npcId}`, kind: 'interview', label: `${name} declined an interview`, band: 'rough' }); return { ok: false, error: r.reason || `${name} would not come to the phone.` }; }
+  if (state.threads?.[r.threadId]) state.threads[r.threadId].interview = true;
+  o.work.push({ week: state.week, id: `int_${npcId}`, kind: 'interview', label: `Interview with ${name}: ${t}`, band: 'fine', threadId: r.threadId });
+  return { ok: true, threadId: r.threadId, text: `${name} takes the call.` };
+}
+
+// ------------------------------------------------------------------------------------------------ choosing a riding later
+/** A player who is not an MP may put off choosing a riding, then settle on one. Candidates then have a contest. */
+export function chooseRiding(state, world, ridingId) {
+  const p = state.player, r = world.ridingById?.[ridingId];
+  if (pos(state) === 'mp') return { ok: false, error: 'A sitting member already has a riding.' };
+  if (!p.ridingDeferred) return { ok: false, error: 'You have already chosen your riding.' };
+  if (!r) return { ok: false, error: 'No such riding.' };
+  p.ridingId = r.id; p.ridingDeferred = false; p.hometown ||= r.name;
+  p.provincialStanding ||= {}; if (p.provincialStanding[r.prov] == null) p.provincialStanding[r.prov] = 20;
+  if (pos(state) === 'candidate') p.contest = { kind: r.winner1979 === p.party ? 'nomination' : 'general', incumbentNpcId: r.mpNpcId || null, ridingId: r.id };
+  return { ok: true, text: `${r.name} it is.` };
 }

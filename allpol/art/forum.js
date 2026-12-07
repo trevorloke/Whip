@@ -21,7 +21,9 @@ import { icon } from './icons.js';
 import { meter, resultBox, stamp, envelope, channelChrome } from './juice.js';
 
 const paras = (body) => (Array.isArray(body) ? body : String(body || '').split(/\n{2,}/)).filter((p) => p !== '' && p != null).map((p) => `<p>${esc(p)}</p>`).join('');
-const ptag = (who) => (who && who.party && PARTY[who.party] ? `<span class="ap-ptag ap-ptag--${esc(who.party)}">${esc(PARTY[who.party].tag)}</span>` : '');
+/** The press badge: a white card with a red band, nothing like a party tag. */
+export const pressBadge = (who) => `<span class="ap-press" title="${esc(typeof who?.press === 'string' ? who.press : 'Press Gallery')}"><b>PRESS</b></span>`;
+const ptag = (who) => (who && who.press ? pressBadge(who) : who && who.party && PARTY[who.party] ? `<span class="ap-ptag ap-ptag--${esc(who.party)}">${esc(PARTY[who.party].tag)}</span>` : '');
 /** "Joe Clark (PC)" — names always carry the party tag (FORUM-UX §8). */
 export function nameTag(who, opts = {}) {
   if (!who) return '';
@@ -104,7 +106,7 @@ export function threadList(view, opts = {}) {
 export function authorCard(who, opts = {}) {
   if (!who) return '';
   const regard = who.regard && who.kind !== 'player' ? meter(null, { kind: 'regard5', band: who.regard.band5, range: who.regard.range, label: 'Your regard' }) : '';
-  return `<aside class="ap-author">${face(who, { size: opts.size || 'md', mode: opts.mode, expression: opts.expression, frame: 'card' })}<div class="ap-author-text">${nameTag(who, { noParty: true })}<span class="ap-author-party">${who.party && PARTY[who.party] ? emblem(who.party, { size: 16 }) + `<span>${esc(PARTY[who.party].name)}</span>` : ''}</span>${who.role ? `<span class="ap-author-role">${esc(who.role)}</span>` : ''}${who.ridingName ? `<span class="ap-author-riding">${esc(who.ridingName)}</span>` : ''}${opts.posts ? `<span class="ap-author-posts">${esc(opts.posts)} posts</span>` : ''}${regard}</div></aside>`;
+  return `<aside class="ap-author">${face(who, { size: opts.size || 'md', mode: opts.mode, expression: opts.expression, frame: 'card' })}<div class="ap-author-text">${nameTag(who, { noParty: true })}<span class="ap-author-party">${who.press ? pressBadge(who) + `<span>${esc(typeof who.press === 'string' ? who.press : 'Press Gallery')}</span>` : who.party && PARTY[who.party] ? emblem(who.party, { size: 16 }) + `<span>${esc(PARTY[who.party].name)}</span>` : ''}</span>${who.role ? `<span class="ap-author-role">${esc(who.role)}</span>` : ''}${who.ridingName ? `<span class="ap-author-riding">${esc(who.ridingName)}</span>` : ''}${opts.posts ? `<span class="ap-author-posts">${esc(opts.posts)} posts</span>` : ''}${regard}</div></aside>`;
 }
 
 const POST_LABEL = { speaker: 'The Speaker', gm: 'Game Master', division: 'Division', whip: 'Whip notice', release: 'Press release', statement: 'Statement (S.O. 43)', question: 'Oral question', answer: 'Answer', system: 'Notice' };

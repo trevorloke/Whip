@@ -366,7 +366,7 @@ async function submit(form) {
       if (rv) {
         rv.read = text;
         const box = form.querySelector('[data-out="preread"]');
-        box.innerHTML = `<div class="ui-aide">${rv.notes.map((n) => art.envelope({ kind: 'memo', from: n.name, subject: `${n.role === 'hill' ? 'Hill' : 'Riding'} staffer: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.join(' or '))} staffer to read it: hire one from My Office.</p>` : ''}<p class="ui-help">Your staff have read it. Revise, or press the button again to publish as it stands.</p></div>`;
+        box.innerHTML = `<div class="ui-aide ui-staffread">${rv.notes.map((n) => art.envelope({ kind: 'memo', from: n.name, subject: `${n.role === 'hill' ? 'Hill' : 'Riding'} staffer: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.join(' or '))} staffer to read it: hire one from My Office.</p>` : ''}<p class="ui-help">Your staff have read it. Revise, or press the button again to publish as it stands.</p></div>`;
         box.scrollIntoView?.({ block: 'center' });
         return;
       }

@@ -695,3 +695,7 @@
 /* == ticker with one item stands still */
 .ap-ticker.is-static .ap-ticker-track { animation: none; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .ap-ticker.is-static .ap-ticker-view { mask-image: none; }
+
+/* the press badge (media players and reporters): a white pass with a red band, unlike any party tag */
+.ap-press { display: inline-flex; align-items: center; font: 800 10px/1 var(--ap-cond, sans-serif); letter-spacing: .14em; color: #14110d; background: #fbf7ea; border: 1.5px solid #14110d; border-top: 5px solid #b3261e; border-radius: 2px; padding: 2px 5px 2px; vertical-align: 1px; box-shadow: 1.5px 1.5px 0 #0006; transform: rotate(-2deg); }
+.ap-press b { font-weight: 800; }

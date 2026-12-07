@@ -12,12 +12,17 @@ const ROLE_WORDS = {
   regional_deputy_whip: 'Regional deputy whip', mp: 'Member of Parliament', campaign_chair: 'Campaign chair',
 };
 
+const PLAYER_ROLE = { candidate: 'Candidate', senator: 'Senator', staffer: 'Party strategist', organiser: 'Party organiser', mla: 'Provincial member', mayor: 'Mayor', lobbyist: 'Lobbyist', union: 'Labour leader', business: 'Business leader' };
 /** A short role line (≤ 40 chars). */
 export function roleOf(state, world, id) {
   if (id === state.player?.id) {
     // a caption names the seat; only a post the papers would print (parliamentary secretary, regional chair) replaces it
     const post = state.player.posts.filter((x) => (POSTS[x.post]?.tier ?? 0) >= 1 && ['parl_secretary', 'regional_chair'].includes(x.post)).slice(-1)[0];
-    return (post ? POSTS[post.post].label : `MP for ${world.ridingById[state.player.ridingId]?.name || ''}`).slice(0, 40);
+    const pl = state.player, pos = pl.position || 'mp';
+    const rn = pl.ridingDeferred ? '' : world.ridingById[pl.ridingId]?.name || '';
+    if (pos === 'media') return `Press Gallery, ${world.outletById?.[pl.outlet]?.name || 'the Gallery'}`.slice(0, 40);
+    if (pos !== 'mp') return (rn && pos === 'candidate' ? `Candidate, ${rn}` : PLAYER_ROLE[pos] || 'Party member').slice(0, 40);
+    return (post ? POSTS[post.post].label : `MP for ${rn}`).slice(0, 40);
   }
   const n = card(state, world, id);
   if (!n) return '';
@@ -46,7 +51,10 @@ export function whoOf(state, world, id, { withRegard = false, mood = null, expre
     id, name: n?.name || 'Unknown', kind: kind === 'unknown' ? 'fictional' : kind, party: partyOf(state, world, id) || null, role: roleOf(state, world, id),
     gender: n?.gender === 'f' || n?.gender === 'm' ? n.gender : '?', born: n?.born ?? null, real: !!(n?.real && !isPlayer), look: isPlayer ? state.player.look ?? null : null,
   };
-  if (rid && world.ridingById?.[rid]) w.ridingName = world.ridingById[rid].name;
+  if (rid && world.ridingById?.[rid] && !(isPlayer && state.player.ridingDeferred)) w.ridingName = world.ridingById[rid].name;
+  // a journalist wears the press badge, never a party's (owner feedback 7 Dec)
+  if (isPlayer && state.player.position === 'media') { w.party = null; w.press = world.outletById?.[state.player.outlet]?.name || 'Press Gallery'; }
+  else if (!isPlayer && (n?.kind === 'reporter' || n?.kind === 'media')) w.press = world.outletById?.[n.outlet || n.outletId]?.name || 'Press Gallery';
   if (mood) w.mood = mood;
   if (expression) w.expression = expression;
   if (withRegard && !isPlayer) w.regard = regardView(state, world, id);

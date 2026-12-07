@@ -79,6 +79,9 @@ async function run(width, srv, browser) {
     if (supp) await page.fill('form.ui-composer [data-comp="supp"]', supp);
     if (preread) { await page.click('form.ui-composer [data-action="comp-preread"]'); await page.waitForSelector('.ui-preread .ap-slip'); await overflow(`${hash} pre-read`); if (name) await shot(`${name}-preread`); }
     await page.click('form.ui-composer [data-action="comp-submit"]');
+    // both staffers read a written piece first; the second press publishes it
+    await page.waitForTimeout(300);
+    if (await page.locator('form.ui-composer .ui-staffread').count()) await page.click('form.ui-composer [data-action="comp-submit"]');
     await page.waitForFunction(() => location.hash.startsWith('#thread/') && location.hash.endsWith('/last'), null, { timeout: 20000 });
     if (kind !== 'post') await page.waitForSelector('.ui-post--gm', { timeout: 15000 }); else await page.waitForSelector('.ui-posts .ui-post');
     await overflow(`${hash} posted`);

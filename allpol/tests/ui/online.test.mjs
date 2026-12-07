@@ -81,6 +81,9 @@ async function play(width) {
       if (title) await page.fill('form.ui-composer [data-comp="title"]', title);
       await page.fill('form.ui-composer [data-comp="text"]', text);
       await page.click('form.ui-composer [data-action="comp-submit"]');
+      // both staffers read a written piece first; the second press publishes it
+      await page.waitForTimeout(300);
+      if (await page.locator('form.ui-composer .ui-staffread').count()) await page.click('form.ui-composer [data-action="comp-submit"]');
       await page.waitForFunction(() => location.hash.startsWith('#thread/') && location.hash.endsWith('/last'));
       await page.waitForSelector('.ui-post--gm');
       await overflow(`${hash} posted`);

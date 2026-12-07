@@ -56,6 +56,11 @@ export function contestFor(world, c) {
   return { kind: own ? 'nomination' : 'general', incumbentNpcId: r.mpNpcId || null, ridingId: r.id };
 }
 
+/** Until a non-MP chooses a riding, the capital is home base (owner feedback 7 Dec: the choice can wait). */
+export function deferredBase(world) {
+  const all = Object.values(world.ridingById || {});
+  return all.find((r) => /^Ottawa Centre/i.test(r.name)) || all.find((r) => /Ottawa/i.test(r.name)) || all[0] || null;
+}
 /** Ridings a party's player may pick (seats it won in 1979), grouped by province, with price and lock. */
 export function ridingsForPicker(world, party = 'PC', any = false) {
   const byProv = {};
@@ -94,8 +99,10 @@ export function bpPreview(world, c = {}) {
   if (!POSITIONS[posn]) errors.push('Pick a position.');
   if (!c.party) errors.push('Pick a party.');
   if (!String(c.name || '').trim()) errors.push('Pick a name.');
-  const r = world.ridingById?.[c.ridingId];
+  const deferred = posn !== 'mp' && !!c.ridingDeferred;
+  const r = deferred ? deferredBase(world) : world.ridingById?.[c.ridingId];
   if (!r) errors.push(posn === 'mp' || posn === 'candidate' ? 'Pick a riding.' : 'Pick a home riding.');
+  else if (deferred) { /* no riding yet: chosen later from My Office */ }
   else if (posn === 'candidate' && r.winner1979 === party && !NOMINATION_OPEN[party]) errors.push(`${PARTY_INFO[party]?.label || party} rules protect a sitting member's nomination: pick a seat another party holds.`);
   else if (posn !== 'mp') { /* home base or the riding being contested: no seat, no price */ }
   else {
@@ -230,7 +237,7 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   if (prev.errors.length) throw new Error('Creation errors: ' + prev.errors.join(' '));
   const s = newState(world, { seed });
   Object.assign(s.settings, opts.settings || {});
-  const c = choices, r = world.ridingById[c.ridingId];
+  const c = choices, deferred = !isMP(c) && !!c.ridingDeferred, r = deferred ? deferredBase(world) : world.ridingById[c.ridingId];
   const attrs = { ...Object.fromEntries(ATTRS.map((a) => [a, 3])), ...(c.attrs || {}) };
   const sheet = prev.sheet;
   const id = playerId(0);
@@ -239,12 +246,12 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   const bgDonors = (c.background || []).reduce((sum, b, i) => sum + (BACKGROUNDS[b]?.donorsPerYear || 0) * (i ? 0.5 : 1), 0);
   s.player = {
     id, position: c.position || 'mp', outlet: c.outlet || null, track: 'federal', startMode: c.startMode || 'backbench', name: String(c.name).trim().slice(0, 60), gender: c.gender || '?', age: +c.age || 40,
-    born: 1979 - (+c.age || 40), party: c.party, ridingId: r.id, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? '1979-05-22' : null, hometown: c.hometown || r.name,
+    born: 1979 - (+c.age || 40), party: c.party, ridingId: r.id, ridingDeferred: deferred, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? '1979-05-22' : null, hometown: c.hometown || (deferred ? 'Ottawa' : r.name),
     lang: { en: 0, fr: 0, ...(c.lang || {}), [c.native || 'en']: 3 }, native: c.native || 'en', attrs, background: c.background || [], traits: c.traits || [],
     skills: c.skills || [], ambitions: c.ambitions || [], look: c.look ?? null, lookPreset: c.lookPreset || null,
     priorService: c.priorService || 'first', family: c.family || 'married', gmNote: String(c.gmNote || '').slice(0, 400), bio: String(c.bio || '').slice(0, 1200),
     ideology,
-    liabilities: [], contest: contestFor(world, c),
+    liabilities: [], contest: deferred ? null : contestFor(world, c),
     menaces: { rumour: 0, rumourFloor: 0, evidence: 0, nerve: (c.traits || []).includes('greedy') ? 2 : 1, stigma: [], cleanWeeks: 0 },
     meters: sheet.meters, groups: { ...sheet.groups }, provincialStanding: { [r.prov]: (c.background || []).includes('former_mla') ? 35 : 20 },
     money: { personal: RIDING.personalStart + ((c.traits || []).includes('old_money') ? 30000 : 0), riding: RIDING.ridingStart, warChest: 0, company: null,

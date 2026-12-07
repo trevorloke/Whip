@@ -68,3 +68,58 @@ test('public appearances, lobbyists with a visible ledger, side quests and reply
   const t = g.openThread({ npcId: Object.keys(g.world.npcs).find((k) => k !== g.state.player.id && g.openThread), channel: 'phone', topic: 'the bridge' });
   if (t?.threadId) assert.equal(g.responseOptions(t.threadId).length, 4);
 });
+
+test('the other positions have work of their own; a non-MP may choose a riding later', async () => {
+  const { loadWorld } = await import('../../engine/data.js');
+  const { finalize, bpPreview, applyArchetype } = await import('../../engine/creation.js');
+  const office = await import('../../engine/office.js');
+  const world = await loadWorld();
+  const base = { ...applyArchetype(world, 'pc_peterborough_teacher'), name: 'Pat Doyle', party: 'LIB', ridingId: null };
+  for (const position of ['mla', 'mayor', 'lobbyist', 'union', 'business']) {
+    const c = { ...base, position, ridingDeferred: true };
+    assert.deepEqual(bpPreview(world, c).errors, [], position);
+    const s = finalize(world, c, 7);
+    s.player.hours ||= {}; s.player.hours.free = 100;
+    assert.equal(s.player.ridingDeferred, true);
+    const work = office.workFor(s, world);
+    assert.equal(work.length, 3, position);
+    const r = office.doWork(s, world, work[0].id);
+    assert.equal(r.ok, true, `${position}: ${r.error}`);
+    assert.ok(r.effects.length || r.band === 'rough');
+    assert.equal(office.doWork(s, world, work[0].id).ok, false);
+    assert.equal(office.hasOffice(s), false);
+  }
+  const s = finalize(world, { ...base, position: 'candidate', ridingDeferred: true }, 9);
+  assert.equal(s.player.contest, null);
+  const target = Object.values(world.ridingById).find((r) => r.winner1979 === 'PC');
+  assert.equal(office.chooseRiding(s, world, target.id).ok, true);
+  assert.equal(s.player.ridingId, target.id);
+  assert.equal(s.player.contest.kind, 'general');
+  assert.equal(office.chooseRiding(s, world, target.id).ok, false);
+  assert.equal(bpPreview(world, { ...base, position: 'mp', ridingDeferred: true }).errors.some((e) => /riding/i.test(e)), true);
+});
+
+test('a Gallery reporter covers events and interviews any party, wears the press badge and has no MP office', async () => {
+  const { loadWorld } = await import('../../engine/data.js');
+  const { finalize, applyArchetype } = await import('../../engine/creation.js');
+  const office = await import('../../engine/office.js');
+  const { whoOf } = await import('../../engine/who.js');
+  const world = await loadWorld();
+  const outlet = (world.outletsRaw.outlets.find((o) => o.real) || {}).id;
+  const s = finalize(world, { ...applyArchetype(world, 'pc_peterborough_teacher'), ridingId: null, name: 'Jo Marsh', position: 'media', outlet, ridingDeferred: true }, 3);
+  s.player.hours ||= {}; s.player.hours.free = 100;
+  const v = office.officeView(s, world);
+  assert.equal(v.hasOffice, false);
+  assert.equal(v.appearances.length, 0);
+  assert.ok(v.press.events.length >= 3);
+  const parties = new Set(v.press.sources.map((x) => x.party));
+  assert.ok(parties.size >= 3, 'sources in every party');
+  const c = office.coverEvent(s, world, v.press.events[0].id);
+  assert.equal(c.ok, true, c.error);
+  assert.equal(office.coverEvent(s, world, v.press.events[0].id).ok, false);
+  const me = whoOf(s, world, s.player.id);
+  assert.equal(me.party, null);
+  assert.ok(me.press);
+  assert.match(me.role, /Press Gallery/);
+  assert.equal(office.responseOptions(s, world, 'nope').length, 0);
+});

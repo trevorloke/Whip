@@ -136,6 +136,13 @@ export class Game {
   /** Both staffers read a written piece before it goes public (oral pieces are exempt: returns null). */
   staffReview(docId, text) { const d = this.doc(docId); return office.staffReview(this.state, this.world, d, text); }
   aideDraft(docId) { return office.aideDraft(this.state, this.world, this.doc(docId)); }
+  /** Your own position's work (provincial member, mayor, lobbyist, labour or business leader). */
+  doWork(id, opts = {}) { this.requireOpen(); const r = office.doWork(this.state, this.world, id, opts); this.changed(); return r; }
+  /** The Press Gallery: cover an event, or interview anyone in any party on the record. */
+  coverEvent(id) { this.requireOpen(); const r = office.coverEvent(this.state, this.world, id); this.changed(); return r; }
+  pressInterview(npcId, topic) { this.requireOpen(); const r = office.pressInterview(this.state, this.world, npcId, topic); this.changed(); return r; }
+  /** A non-MP who put off choosing a riding settles on one. */
+  chooseRiding(ridingId) { const r = office.chooseRiding(this.state, this.world, ridingId); this.changed(); return r; }
   responseOptions(threadId) { return office.responseOptions(this.state, this.world, threadId); }
 
   // -------------------------------------------------------------------------------------------- write
