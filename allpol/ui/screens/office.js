@@ -1,6 +1,7 @@
 // My Office (the Desk): the diary, the five relationship bars, the week's hours (fixed blocks, the plan with steppers,
 // presets, add an activity), the in-tray (phone slips, letters, cards, storylets, arcs to pitch), the conversation
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
+import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, plural, slipFrom, slipSubject, slipOptions, gmLabel } from '../core.js';
 import { ACTIVITIES, availableActivities, diaryFor } from '../bridge.js';
 import { composeHref } from './forum.js';
@@ -51,6 +52,7 @@ function desk() {
   <div class="ui-office-grid">
     <div class="ui-office-main">
       ${planner(d, left)}
+      ${d.campaign ? campaignPanel(d.campaign) : ''}
       <section class="ui-panel ui-panel--write"><h2>${art.icon('quill', { size: 20 })} Write something</h2><p class="ui-help">Judged writing costs hours and moves the numbers. Your aide can read it first.</p><div class="ui-writes">${writeLinks(d)}</div></section>
       <section class="ui-panel"><h2>${art.icon('envelope', { size: 20 })} The in-tray</h2><p>${plural(intray.slips || 0, 'phone slip')}, ${plural(intray.letters || 0, 'letter')}, ${plural(intray.cards || 0, 'card')} on the desk.</p>${intrayPreview()}<a class="ui-btn" href="#intray">Open the in-tray</a></section>
     </div>

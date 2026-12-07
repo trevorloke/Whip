@@ -26,7 +26,7 @@ function hub() {
   ${h.qp ? `<h2>${art.icon('microphone', { size: 20 })} Question Period</h2><p>${h.qp.maiden ? 'Your maiden question' : 'Your question'}, ${esc(h.qp.day)}: to ${art.nameTag(h.qp.minister)} on ${esc(h.qp.file)}. <a href="#thread/qp-${s.week}">Write it ›</a></p>` : ''}
   ${h.maidenSpeechOffered && !h.maiden.speech && (!s.player.position || s.player.position === 'mp') ? `<p>${art.icon('mace', { size: 16 })} The whip has offered you a slot for your maiden speech. <a href="#compose/commons/maiden_speech">Write it ›</a></p>` : ''}</div>
   <div class="ui-panel"><h2>Divisions taken</h2>${divs.length ? `<ul class="ui-divs">${divs.map((d) => `<li><a href="#vote/${esc(d.id)}">${art.stamp(d.yeas > d.nays ? 'CARRIED' : 'NEGATIVED', { tone: d.yeas > d.nays ? '#2f8a4c' : '#cf2a2f', size: 70 })}<span><b>${esc(d.title || d.motion || '')}</b> ${d.yeas}–${d.nays} · ${esc(weekOfLabel(d.week))}${d.playerVote ? ` · you voted ${esc(d.playerVote)}` : ''}</span></a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet this Parliament.</p>'}</div></div>
-  <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#board/qp">Question Period ›</a> · <a href="#pulse">Polls and the map ›</a></p></section>`;
+  <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#board/qp">Question Period ›</a> · <a href="#pulse">Polls and the map ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#results">Election results ›</a></p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the chamber

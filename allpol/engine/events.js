@@ -9,6 +9,7 @@ import { addDriver } from './world.js';
 import { dyn, regard, card, isActive, addMemory } from './npc.js';
 import { partyOf, recountSeats } from './parties.js';
 import { byElection } from './seats.js';
+import { byReport } from './elections.js';
 import { confidenceVote } from './house.js';
 import { clamp, round, truncWords } from './util.js';
 import { isSitting } from './time.js';
@@ -119,6 +120,7 @@ function princeAlbert(state, world, a, rec) {
   if (!rid || !be || state.ridings[rid].mp) { rec.outcome = 'no vacancy'; return; }
   const res = byElection(state, world, rid, { playerHours: be.playerHours || 0, candidates: realWinnerFor(world, a) });
   be.status = 'held'; be.result = { winner: res.winner, shares: res.shares, margin: res.margin, mp: res.mp, help: res.help };
+  byReport(state, world, rid, res, { formerParty: partyOf(state, world, be.formerMp) || null, holders: { [res.winner]: res.mp } });
   const loser = partyOf(state, world, be.formerMp) || 'PC';
   const last = state.log[state.log.length - 1];
   if (last?.type === 'byelection' && res.winner !== loser) last.loser = loser;

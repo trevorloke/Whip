@@ -1,0 +1,330 @@
+// Elections and polling as major events (owner feedback 7 Dec): full results for general and by-elections (seat by
+// seat, national and provincial totals, swing, notable wins and losses), a multi-week campaign with national events
+// (tours, ads, the platform, the leaders' debate) and many local opportunities for the player, by-elections that are
+// called on a schedule and contestable by a seatless player, and a detailed polling brief every turn with advice for
+// every party.
+import { rngFor } from './rng.js';
+import { partyOf, partyIds } from './parties.js';
+import { regionalOpinion } from './polls.js';
+import { byElection, projectNow, SEAT_MODEL } from './seats.js';
+import { normalize, round, clamp } from './util.js';
+
+const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
+const pn = (k) => PN[k] || k;
+const REGIONS = ['Atlantic', 'Quebec', 'Ontario', 'Prairies', 'BC', 'North'];
+const nameOf = (state, world, id) => (!id ? null : id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || null);
+const majorParties = (state) => partyIds(state, { includeOther: false });
+
+// ------------------------------------------------------------------------------------------------ candidate names
+/** A deterministic local candidate name for a party in a riding (no NPC is created: the ballot needs a name only). */
+export function candidateName(state, world, ridingId, party) {
+  const r = world.ridingById[ridingId];
+  const N = world.names || {};
+  const lang = r?.language === 'francophone' ? 'fr' : 'en';
+  const rng = rngFor(state, 'cand-name', ridingId, party, state.parliament || 31);
+  const firsts = Object.values(N.first?.[lang]?.[rng.pick(['m', 'm', 'f'])] || {}).flat();
+  const lasts = N.last?.[r?.region]?.[lang] || N.last?.Ontario?.en || [];
+  if (!firsts.length || !lasts.length) return `${pn(party)} candidate`;
+  return `${rng.pick(firsts)} ${rng.pick(lasts)}`;
+}
+
+/** The ballot in a riding: every party with a candidate, its votes and share, winner first. */
+export function ballot(state, world, ridingId, shares, holders = {}) {
+  const r = world.ridingById[ridingId];
+  const turnout = (r?.turnoutPct || 70) / 100;
+  const cast = Math.round((r?.electors || 40000) * turnout);
+  return Object.entries(shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({
+    party: k, name: holders[k] ? nameOf(state, world, holders[k]) || candidateName(state, world, ridingId, k) : candidateName(state, world, ridingId, k),
+    votes: Math.round(cast * v), pct: round(v * 100, 1), incumbent: !!holders[k] && holders.incumbent === k,
+  }));
+}
+
+// ------------------------------------------------------------------------------------------------ results
+function weightedVote(world, byRiding, filter = () => true) {
+  const acc = {}; let tot = 0;
+  for (const r of world.ridings) {
+    if (!filter(r) || !byRiding[r.id]) continue;
+    const w = (r.electors || 40000) * (r.turnoutPct || 70) / 100;
+    for (const [k, v] of Object.entries(byRiding[r.id].shares)) acc[k] = (acc[k] || 0) + v * w;
+    tot += w;
+  }
+  return Object.fromEntries(Object.entries(acc).map(([k, v]) => [k, round((v / (tot || 1)) * 100, 1)]));
+}
+
+/**
+ * The full general-election report from generalElection's {byRiding, prev}: national and provincial seats and vote,
+ * swing, gains and losses, notable results, the player's riding ballot and a debrief for every party. Compact enough
+ * to keep in the save (the last few elections).
+ */
+export function generalReport(state, world, res, { prevSeats = {}, prevVote = null, oldGov = null } = {}) {
+  const { byRiding, prev } = res;
+  const vote = weightedVote(world, byRiding);
+  const pv = prevVote || state.lastVote || Object.fromEntries(Object.entries(world.vote1979 || {}).map(([k, v]) => [k, round(v * 100, 1)]));
+  const swing = Object.fromEntries(Object.keys(vote).map((k) => [k, round((vote[k] || 0) - (pv[k] || 0), 1)]));
+  const provs = {};
+  for (const r of world.ridings) {
+    const P = (provs[r.prov] ||= { seats: {}, region: r.region });
+    P.seats[byRiding[r.id].winner] = (P.seats[byRiding[r.id].winner] || 0) + 1;
+  }
+  for (const [pv2, P] of Object.entries(provs)) { P.vote = weightedVote(world, byRiding, (r) => r.prov === pv2); P.leader = Object.entries(P.seats).sort((a, b) => b[1] - a[1])[0][0]; }
+  const changes = [];
+  const ridings = {};
+  for (const r of world.ridings) {
+    const b = byRiding[r.id], was = prev[r.id]?.party || r.winner1979;
+    ridings[r.id] = [b.winner, was, round(b.margin, 1)];
+    if (was && was !== b.winner) changes.push({ id: r.id, name: r.name, prov: r.prov, from: was, to: b.winner, margin: round(b.margin, 1), loser: nameOf(state, world, prev[r.id]?.mp) });
+  }
+  const gains = {};
+  for (const c of changes) { gains[c.to] = (gains[c.to] || 0) + 1; gains[c.from] = (gains[c.from] || 0) - 1; }
+  // notable: leaders' seats, ministers and big names beaten, the closest races, the landslides
+  const notable = [];
+  const leaders = Object.fromEntries(majorParties(state).map((k) => [state.parties[k]?.leaderId, k]));
+  for (const r of world.ridings) {
+    const m = prev[r.id]?.mp; const b = byRiding[r.id];
+    if (!m) continue;
+    const isLeader = leaders[m]; const card = world.npcs?.[m];
+    const big = isLeader || card?.real && /minister|leader|house leader|whip/i.test(`${card?.role || ''} ${card?.kind || ''}`);
+    if (!big) continue;
+    const held = b.winner === prev[r.id].party;
+    notable.push({ id: r.id, name: r.name, who: nameOf(state, world, m), party: prev[r.id].party, held, margin: round(b.margin, 1), text: `${nameOf(state, world, m)} ${held ? 'holds' : 'loses'} ${r.name}${held ? ` by ${round(b.margin, 1)} points` : ` to the ${pn(b.winner)}`}${isLeader ? ' (party leader)' : ''}.` });
+  }
+  notable.sort((a, b) => (a.held - b.held) || a.margin - b.margin);
+  const close = world.ridings.map((r) => ({ id: r.id, name: r.name, prov: r.prov, winner: byRiding[r.id].winner, margin: round(byRiding[r.id].margin, 1) })).sort((a, b) => a.margin - b.margin).slice(0, 8);
+  const p = state.player;
+  const pr = p.ridingId && byRiding[p.ridingId];
+  const holders = {};
+  if (pr) { if (prev[p.ridingId]?.mp && prev[p.ridingId].party) { holders[prev[p.ridingId].party] = prev[p.ridingId].mp; holders.incumbent = prev[p.ridingId].party; } if (['mp', 'candidate'].includes(p.position || 'mp')) holders[p.party] = p.id; }
+  const mine = pr ? { id: p.ridingId, name: world.ridingById[p.ridingId].name, winner: pr.winner, margin: round(pr.margin, 1), ballot: ballot(state, world, p.ridingId, pr.shares, holders), was: prev[p.ridingId]?.party || null } : null;
+  const debrief = partyDebriefs(state, world, { seats: res.seats, prevSeats, vote, swing, provs, gov: res.government, majority: res.majority, oldGov });
+  const rep = {
+    kind: 'general', week: state.week, date: state.date, parliament: (state.parliament || 31) + 1, seats: res.seats, prevSeats, vote, prevVote: pv, swing, government: res.government, majority: res.majority, oldGov,
+    turnout: round(world.ridings.reduce((t, r) => t + (r.turnoutPct || 70), 0) / world.ridings.length, 1), provs, changes: changes.sort((a, b) => a.margin - b.margin), gains, notable: notable.slice(0, 12), close, mine, debrief, ridings,
+    headline: `${pn(res.government)} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')}`,
+  };
+  state.lastVote = vote;
+  (state.elections ||= []).push(rep);
+  if (state.elections.length > 6) state.elections.splice(0, state.elections.length - 6);
+  for (const e of state.elections.slice(0, -2)) delete e.ridings; // only the latest two keep the seat-by-seat map
+  return rep;
+}
+
+/** One paragraph of feedback and one of advice per party, from its seats, vote, swing and regions. */
+function partyDebriefs(state, world, { seats, prevSeats, vote, swing, provs, gov, majority, oldGov }) {
+  const out = {};
+  for (const k of majorParties(state)) {
+    const n = seats[k] || 0, d = n - (prevSeats[k] || 0), sw = swing[k] || 0;
+    const strong = Object.entries(provs).filter(([, P]) => P.leader === k).map(([pv]) => pv);
+    const weak = Object.entries(provs).filter(([, P]) => (P.vote[k] || 0) < (vote[k] || 0) * 0.6 && (P.seats[k] || 0) === 0).map(([pv]) => pv);
+    const verdict = k === gov ? (majority ? 'A majority: four years to govern without asking anyone.' : 'Government, but a minority: every confidence vote is a negotiation.') : k === oldGov ? 'Power lost. The post-mortem starts tonight and the leader\'s future with it.' : d > 0 ? 'A good night that grows the caucus.' : d < 0 ? 'A bad night: seats lost and questions to answer.' : 'Standing still.';
+    const fb = `${pn(k)}: ${n} seats (${d >= 0 ? '+' : ''}${d}), ${vote[k] ?? 0}% of the vote (${sw >= 0 ? '+' : ''}${sw}). ${verdict}${strong.length ? ` First in ${strong.join(', ')}.` : ''}`;
+    const adv = [];
+    if (weak.length) adv.push(`Rebuild in ${weak.slice(0, 3).join(', ')}, where the party took no seats and ran well below its national vote.`);
+    const near = Object.entries(provs).filter(([, P]) => P.leader !== k && (P.vote[k] || 0) >= (P.vote[P.leader] || 0) - 6).map(([pv]) => pv);
+    if (near.length) adv.push(`Target ${near.slice(0, 3).join(', ')}: within six points of first.`);
+    if (k === gov && !majority) adv.push('Keep the confidence of at least one other party; time the next election for a polling lead.');
+    if (k !== gov && sw < 0) adv.push('Leadership and message both need review before the next campaign.');
+    if (!adv.length) adv.push('Hold the gains: nominate early, keep the riding associations funded.');
+    out[k] = { feedback: fb, advice: adv.join(' ') };
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------------------------------------ by-elections
+/** Vacant seats are called after 6-10 weeks; the vote is 8 weeks later (no by-elections during a general campaign). */
+export function tickByElections(state, world) {
+  const out = [];
+  const bes = state.house?.byElections || {};
+  const anchored = new Set((world.anchors || []).map((a) => a.ridingId).filter(Boolean));
+  for (const [rid, be] of Object.entries(bes)) {
+    if (state.flags.campaign) break;
+    if (be.status === 'vacant' && !(anchored.has(rid) && state.week < 40) && state.week - (be.vacantWeek ?? state.week) >= 6 + rngFor(state, 'be-call', rid).int(0, 4)) {
+      Object.assign(be, { status: 'called', calledWeek: state.week, pollingWeek: state.week + 8, auto: true });
+      out.push({ text: `A by-election is called in ${world.ridingById[rid].name}: polling day in eight weeks.` });
+    } else if (be.status === 'called' && be.auto && state.week >= be.pollingWeek) {
+      const rep = holdByElection(state, world, rid);
+      out.push({ text: rep.headline, report: rep });
+    }
+  }
+  return out;
+}
+
+/** A seatless player (candidate, organiser, staffer...) runs in a called by-election for their own party. */
+export function contestByElection(state, world, ridingId) {
+  const be = state.house.byElections?.[ridingId];
+  const p = state.player;
+  if (!be || be.status !== 'called') return { ok: false, why: 'no by-election called there' };
+  if (['mp', 'senator'].includes(p.position || 'mp')) return { ok: false, why: 'you already hold a seat' };
+  if ((p.position || 'mp') === 'media') return { ok: false, why: 'the paper would need your resignation first' };
+  be.playerCandidate = true;
+  p.contest = { kind: 'by', ridingId };
+  p.formerPosition = p.position;
+  p.position = 'candidate';
+  p.ridingId = ridingId;
+  state.log.push({ week: state.week, type: 'byelection_contest', ref: ridingId });
+  return { ok: true };
+}
+
+/** Hold an auto-called by-election and report it (the player may be a candidate). */
+export function holdByElection(state, world, rid) {
+  const be = state.house.byElections[rid];
+  const p = state.player;
+  const extra = {};
+  if (be.playerCandidate) extra[p.party] = clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + (be.playerHours || 0) * 0.1;
+  const formerParty = be.formerMp ? partyOf(state, world, be.formerMp) : null;
+  const res = byElection(state, world, rid, { playerHours: be.playerCandidate ? 0 : be.playerHours || 0, candidates: be.playerCandidate ? { [p.party]: p.id } : {}, extraPts: extra });
+  be.status = 'held';
+  let playerWon = null;
+  if (be.playerCandidate) {
+    playerWon = res.winner === p.party;
+    if (playerWon) { p.position = 'mp'; p.electedOn = state.date; p.contest = null; } else p.candidateLost = false;
+  }
+  const holders = { [res.winner]: res.mp };
+  if (be.playerCandidate) holders[p.party] = p.id;
+  const rep = byReport(state, world, rid, res, { formerParty, holders, playerWon });
+  be.result = { winner: res.winner, shares: res.shares, margin: res.margin, mp: res.mp, report: true };
+  return rep;
+}
+
+/** A by-election report (also used by the scripted Prince Albert by-election). */
+export function byReport(state, world, rid, res, { formerParty = null, holders = {}, playerWon = null } = {}) {
+  const r = world.ridingById[rid];
+  const base = r.baseShares || {};
+  const swing = Object.fromEntries(Object.keys(res.shares).map((k) => [k, round(((res.shares[k] || 0) - (base[k] || 0)) * 100, 1)]));
+  const gained = formerParty && formerParty !== res.winner;
+  const rep = {
+    kind: 'by', week: state.week, date: state.date, ridingId: rid, name: r.name, prov: r.prov, region: r.region, winner: res.winner, formerParty, margin: round(res.margin, 1), swing, playerWon,
+    ballot: ballot(state, world, rid, res.shares, holders),
+    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${res.winner}) ${gained ? `takes the seat from the ${pn(formerParty)}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
+    reading: gained ? `A gain for the ${pn(res.winner)}: national commentators will read it as a verdict on the ${pn(state.government?.party)} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
+    debrief: Object.fromEntries(majorParties(state).map((k) => [k, { feedback: `${pn(k)}: ${round((res.shares[k] || 0) * 100, 1)}% (${(swing[k] || 0) >= 0 ? '+' : ''}${swing[k] || 0} since 1979).`, advice: k === res.winner ? 'Bank the momentum: get the new member in front of the press within a week.' : (swing[k] || 0) > 0 ? 'Moving the right way; the riding is worth a full general-election effort.' : 'A warning light for the next general election in this region.' }])),
+  };
+  (state.elections ||= []).push(rep);
+  if (state.elections.length > 6) state.elections.splice(0, state.elections.length - 6);
+  return rep;
+}
+
+// ------------------------------------------------------------------------------------------------ the campaign
+/** The national campaign calendar of a general election, by weeks to polling day. */
+const CAMPAIGN_BEATS = [
+  { left: 9, id: 'launch', text: (L) => `The leaders launch their campaigns: ${L}.` },
+  { left: 7, id: 'platform', text: () => 'Platform week: each party releases its costed program.' },
+  { left: 5, id: 'tour', text: () => 'The leaders\' tours cross the country: buses, planes and the evening news.' },
+  { left: 4, id: 'ads', text: () => 'The national advertising campaigns hit the air.' },
+  { left: 3, id: 'debate', text: () => 'The televised leaders\' debate.' },
+  { left: 1, id: 'final', text: () => 'The final push: get out the vote.' },
+];
+
+/** One week of the national campaign: each party's campaign moves opinion a little; events are recorded. */
+export function tickCampaign(state, world) {
+  const due = state.electionDue;
+  if (!state.flags.campaign || !due) return [];
+  const left = due.week - state.week;
+  const C = (state.campaign ||= { week0: state.week, events: [], push: {}, quality: {} });
+  const out = [];
+  const leaders = majorParties(state).map((k) => `${nameOf(state, world, state.parties[k]?.leaderId) || pn(k)} (${k})`).join(', ');
+  for (const b of CAMPAIGN_BEATS) {
+    if (b.left !== left || C.events.some((e) => e.id === b.id && e.week === state.week)) continue;
+    const rng = rngFor(state, 'campaign-beat', b.id, state.week);
+    const ev = { id: b.id, week: state.week, text: b.text(leaders), effects: {} };
+    for (const k of majorParties(state)) {
+      const prof = world.npcs?.[state.parties[k]?.leaderId]?.stats?.profile ?? 40;
+      const q = round(rng.normal(0, b.id === 'debate' ? 1.4 : 0.6) + (prof - 45) / 60 + (C.push[k] || 0) * 0.3, 2);
+      ev.effects[k] = q;
+      C.quality[k] = round((C.quality[k] || 0) + q, 2);
+      if (state.polls?.opinion?.[k] != null) state.polls.opinion[k] = Math.max(0.5, state.polls.opinion[k] + q * 0.5);
+    }
+    if (b.id === 'debate') {
+      const best = Object.entries(ev.effects).sort((a, c) => c[1] - a[1])[0][0];
+      ev.text += ` The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || pn(best)} won it.`;
+    }
+    C.events.push(ev);
+    out.push({ text: ev.text });
+  }
+  return out;
+}
+
+/** The player's campaign push: a share of national points for their party (bounded per campaign). */
+export function campaignPush(state, pts) {
+  const C = (state.campaign ||= { week0: state.week, events: [], push: {}, quality: {} });
+  const k = state.player.party;
+  const room = Math.max(0, 1.5 - (C.push[k] || 0));
+  const d = Math.min(room, pts);
+  C.push[k] = round((C.push[k] || 0) + d, 3);
+  if (state.polls?.opinion?.[k] != null) state.polls.opinion[k] += d;
+  return d;
+}
+
+/** Campaign state for the UI: weeks left, the national calendar, the player's own campaign and per-party advice. */
+export function campaignView(state, world) {
+  const due = state.electionDue;
+  const be = Object.values(state.house?.byElections || {}).filter((b) => b.status === 'called');
+  if (!state.flags.campaign && !be.length) return null;
+  const C = state.campaign || { events: [], push: {}, quality: {} };
+  const left = due ? due.week - state.week : null;
+  return {
+    general: !!state.flags.campaign, weeksLeft: left,
+    calendar: CAMPAIGN_BEATS.map((b) => ({ id: b.id, label: b.id === 'launch' ? 'Launch' : b.id === 'platform' ? 'Platforms' : b.id === 'tour' ? 'Leaders\' tours' : b.id === 'ads' ? 'Ad campaigns' : b.id === 'debate' ? 'TV debate' : 'Get out the vote', weeksLeft: b.left, done: left != null && left < b.left, now: left === b.left, text: C.events.find((e) => e.id === b.id)?.text || null })),
+    quality: C.quality, push: C.push[state.player.party] || 0,
+    byElections: be.map((b) => ({ ridingId: b.ridingId, name: world.ridingById[b.ridingId]?.name, pollingWeek: b.pollingWeek, playerCandidate: !!b.playerCandidate, playerHours: b.playerHours || 0, canContest: !['mp', 'senator', 'media'].includes(state.player.position || 'mp') && !b.playerCandidate })),
+  };
+}
+
+// ------------------------------------------------------------------------------------------------ the polling brief
+/** The polling brief: national with trend, regions, leaders, issues, the seat projection and advice per party. */
+export function pollingBrief(state, world) {
+  const L = state.polls?.latest || { avg: state.polls?.opinion || {} };
+  const avg = L.avg || {};
+  const hist = state.polls?.history || [];
+  const ago = hist.filter((h) => h.week <= state.week - 4).slice(-1)[0] || hist[0] || avg;
+  const parties = majorParties(state);
+  const national = parties.map((k) => ({ party: k, pct: round(avg[k] || 0, 1), change: round((avg[k] || 0) - (ago[k] ?? avg[k] ?? 0), 1), band: L.band?.[k] || null }));
+  const regions = REGIONS.filter((r) => world.regionVote1979?.[r]).map((r) => { const o = regionalOpinion(state, world, r); return { region: r, shares: Object.fromEntries(parties.map((k) => [k, round(o[k] || 0, 1)])), leader: parties.slice().sort((a, b) => (o[b] || 0) - (o[a] || 0))[0] }; });
+  // leaders: approval tracks the party's standing and the leader's profile; "best PM" is the normalized pull
+  const rng = rngFor(state, 'leader-poll', state.week);
+  const leaders = parties.map((k) => {
+    const id = state.parties[k]?.leaderId;
+    const prof = world.npcs?.[id]?.stats?.profile ?? 35;
+    const approve = clamp(round(18 + (avg[k] || 0) * 0.7 + (prof - 40) / 4 + rng.normal(0, 1.5), 0), 8, 72);
+    return { party: k, id, name: nameOf(state, world, id) || 'Leader vacant', approve, disapprove: clamp(round(78 - approve + rng.normal(0, 3), 0), 10, 80), pull: Math.max(0.1, (avg[k] || 0) * (0.6 + prof / 100)) };
+  });
+  const tp = leaders.reduce((t, x) => t + x.pull, 0) || 1;
+  for (const x of leaders) { x.bestPm = round((x.pull / tp) * 85, 0); delete x.pull; }
+  // issues: what voters call the most important problem, and which party they trust on it
+  const live = (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date));
+  const econ = state.economy || {};
+  const pool = [
+    { id: 'inflation', title: 'Inflation and interest rates', w: 20 + (econ.cpi || econ.inflation || 9) },
+    { id: 'jobs', title: 'Unemployment', w: 12 + (econ.unemployment || 7.5) * 1.5 },
+    { id: 'unity', title: 'National unity and Quebec', w: 16 },
+    { id: 'energy', title: 'Energy prices', w: 14 },
+    ...live.map((i) => ({ id: i.id, title: i.title, w: 8 })),
+  ];
+  const tw = pool.reduce((t, i) => t + i.w, 0);
+  const issues = pool.map((i) => {
+    const r2 = rngFor(state, 'issue-poll', i.id, Math.floor(state.week / 2));
+    const trust = normalize(Object.fromEntries(parties.map((k) => [k, Math.max(0.5, (avg[k] || 0) + r2.normal(0, 4))])), 100);
+    const owner = parties.slice().sort((a, b) => trust[b] - trust[a])[0];
+    return { id: i.id, title: i.title, important: round((i.w / tw) * 100, 0), owner, trust: Object.fromEntries(Object.entries(trust).map(([k, v]) => [k, round(v, 0)])) };
+  }).sort((a, b) => b.important - a.important).slice(0, 6);
+  let seats = {};
+  try { seats = projectNow(state, world); } catch { seats = {}; }
+  const advice = {};
+  for (const k of parties) {
+    const n = national.find((x) => x.party === k);
+    const best = regions.filter((r) => r.leader === k).map((r) => r.region);
+    const close = regions.filter((r) => r.leader !== k && (r.shares[r.leader] - (r.shares[k] || 0)) < 7).map((r) => r.region);
+    const ownIssue = issues.find((i) => i.owner === k);
+    const weakIssue = issues.find((i) => i.owner !== k && i.important >= 15);
+    const lines = [];
+    lines.push(n.change > 0.8 ? `Momentum: up ${n.change} in a month.` : n.change < -0.8 ? `Slipping: down ${Math.abs(n.change)} in a month; stop the bleeding before it becomes the story.` : 'Flat: nothing is moving the numbers.');
+    if (close.length) lines.push(`Competitive in ${close.join(', ')}: that is where seats change hands.`);
+    if (best.length) lines.push(`Protect the lead in ${best.join(', ')}.`);
+    if (ownIssue) lines.push(`Talk about ${ownIssue.title.toLowerCase()}: voters trust you most on it.`);
+    else if (weakIssue) lines.push(`You trail on ${weakIssue.title.toLowerCase()}, the issue voters rank ${issues.indexOf(weakIssue) + 1 === 1 ? 'first' : 'high'}; find a credible answer.`);
+    advice[k] = { seats: seats[k] || 0, text: lines.join(' ') };
+  }
+  return { week: state.week, nPolls: L.nPolls || 0, estimated: !!L.estimated, national, regions, leaders, issues, seats, advice, mine: state.player.party, trend: hist.slice(-16) };
+}
+
+/** The elections archive for the UI (most recent first). */
+export const electionsView = (state) => (state.elections || []).slice().reverse();

@@ -66,6 +66,16 @@ export const ACTIVITIES = F({
   language_lessons: { label: 'Language lessons', group: 'self', hours: [2, 6], step: 1, exempt: true, when: 'any', effects: { xpPerHour: 1 } },
   arc_work: { label: 'Work an arc milestone', group: 'self', hours: [2, 12], step: 1, exempt: true, when: 'any', needsArc: true },
   byelection_help: { label: 'By-election help', group: 'self', hours: [2, 12], step: 1, exempt: true, when: 'any', needsByelection: true, attr: 'retail', effects: { partyBasePer4h: 1, sharePer4h: 0.25, shareCap: 3 } },
+  // the campaign (owner feedback 7 Dec): many ways to move a general or by-election, open only while one is on
+  leader_tour_stop: { label: "Host the leader's tour stop", group: 'campaign', hours: [6, 6], step: 6, money: [400, 400], when: 'campaign', attr: 'organization', effects: { local: 3, profile: 2, national: 0.12 } },
+  local_ads: { label: 'Buy local ads (radio, lawn signs, the weekly)', group: 'campaign', hours: [2, 2], step: 2, money: [1500, 1500], when: 'campaign', attr: 'media', effects: { local: 3 } },
+  all_candidates_debate: { label: 'All-candidates debate', group: 'campaign', hours: [4, 4], step: 4, when: 'campaign', attr: 'oratory', effects: { local: 3, swing: 2 } },
+  platform_plank: { label: 'Pitch a platform plank to HQ', group: 'campaign', hours: [3, 3], step: 3, when: 'campaign', attr: 'policy', effects: { national: 0.08, caucus: 1 } },
+  debate_prep: { label: "Help prep the leader for the TV debate", group: 'campaign', hours: [4, 4], step: 4, when: 'campaign', general: true, attr: 'oratory', effects: { national: 0.15, caucus: 1 } },
+  canvass: { label: 'Canvass with volunteers (identify the vote)', group: 'campaign', hours: [4, 12], step: 2, when: 'campaign', attr: 'retail', effects: { localPer4h: 2.5 } },
+  endorsements: { label: 'Chase local endorsements (mayor, union, chamber)', group: 'campaign', hours: [3, 3], step: 3, when: 'campaign', attr: 'backroom', effects: { local: 2, group: 1 } },
+  gotv: { label: 'Get out the vote (phones, drivers, scrutineers)', group: 'campaign', hours: [4, 10], step: 2, when: 'campaign', attr: 'organization', effects: { localPer4h: 2, lastWeeks: 2 } },
+  campaign_media: { label: 'Campaign interviews and open-line radio', group: 'campaign', hours: [2, 4], step: 1, when: 'campaign', attr: 'media', effects: { local: 1, profile: 1, national: 0.04 } },
   rest: { label: 'Rest', group: 'self', hours: [0, 30], step: 0.5, exempt: true, when: 'any', effects: { stressPerHour: -2 } },
   family_time: { label: 'Family time', group: 'self', hours: [0, 20], step: 0.5, exempt: true, when: 'any', effects: { familyPerHour: 2, stressPerHour: -1.5 } },
   // Hidden: opened by House business, not by the planner (ARCH §6.1 step 6).
@@ -83,7 +93,7 @@ export const ACTIVITIES = F({
 export const PRESETS = F({
   ottawa: [['casework', 6], ['house_duty_extra', 3], ['committee_work', 5], ['caucus_speech', 1], ['so43', 1], ['press_release', 2], ['social_circuit', 2], ['file_study', 2], ['events_circuit', 4], ['rest', 3]],
   riding: [['casework', 8], ['clinic', 4], ['events_circuit', 6], ['door_knock', 4], ['riding_exec', 2], ['fundraising_calls', 4], ['press_release', 2], ['file_study', 2], ['rest', 4], ['family_time', 3]],
-  campaign: [['door_knock', 8], ['events_circuit', 8], ['fundraising_calls', 6], ['casework', 4], ['press_release', 2], ['rest', 4]],
+  campaign: [['canvass', 8], ['door_knock', 8], ['events_circuit', 6], ['all_candidates_debate', 4], ['fundraising_calls', 6], ['casework', 2], ['press_release', 2], ['rest', 4]],
 });
 
 export const CASES = F({ growMin: 4, growMax: 8, urbanExtra: 1, staffClear: 6, perHour: 1, ageWeeks: 4, agedLocal: -0.5, agedCap: -3 });

@@ -5,6 +5,7 @@
 import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
+import { generalReport, tickCampaign, tickByElections } from './elections.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
 import { generateNpc, isActive, dyn } from './npc.js';
 import { isSitting, quarterOf } from './time.js';
@@ -52,7 +53,11 @@ export function tickElections(state, world) {
   const oldSeats = Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats || 0]));
   const wasMp = !p.position || p.position === 'mp';
   if (wasMp || p.position === 'candidate') p.candidateLost = false;
-  const res = generalElection(state, world, { seedKey: `election-w${state.week}` });
+  const full = generalElection(state, world, { seedKey: `election-w${state.week}` });
+  const report = generalReport(state, world, full, { prevSeats: oldSeats, oldGov });
+  const { byRiding, prev, ...res } = full; void byRiding; void prev;
+  for (const [rid, be] of Object.entries(state.house.byElections || {})) if (be.status !== 'held') delete state.house.byElections[rid]; // the general election fills every vacancy
+  state.campaign = null;
   state.flags.election_1980_held = state.flags.election_1980_held || state.week <= 40;
   state.electionDue = null;
   state.flags.campaign = false;
@@ -75,7 +80,7 @@ export function tickElections(state, world) {
     if (lost && !activeRace(state, k) && rngFor(state, 'leader-quits', state.week, k).chance(k === oldGov ? 0.7 : 0.45)) openRace(state, world, k, { cause: 'defeat' });
   }
   wire(state, `${pname(state, g.party)} ${g.minority ? 'minority' : 'majority'}: ${Object.entries(res.seats).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
-  return { ...res, parliament: state.parliament };
+  return { ...res, parliament: state.parliament, headline: report.headline };
 }
 
 /** A minority faces a confidence test when the opposition sees its chance (an opposition day, a budget). */
@@ -292,7 +297,10 @@ export function npcDefections(state, world) {
 export function tickContinuity(state, world) {
   const races = tickRaces(state, world);
   const defections = npcDefections(state, world);
+  const campaign = tickCampaign(state, world);
   const election = tickElections(state, world);
+  const byes = tickByElections(state, world);
+  for (const x of [...campaign, ...byes]) wire(state, x.text);
   // Trudeau's resignation (or any leader's) opens a race the moment the flag is up
   for (const k of partyIds(state, { includeOther: false })) if (state.flags[`${k.toLowerCase()}_leadership_open`] && !activeRace(state, k) && !(state.races || []).some((r) => r.party === k && r.openedWeek >= state.week - 30)) openRace(state, world, k, { cause: 'resignation' });
   // a character dies only of old age here (no up-front death choices); a death hands the story to a new character
@@ -303,5 +311,5 @@ export function tickContinuity(state, world) {
   }
   const news = (state.continuityWire || []).filter((x) => x.week === state.week).map((x) => x.text);
   if (state.continuityWire?.length > 60) state.continuityWire.splice(0, state.continuityWire.length - 60);
-  return { election, races, defections, news };
+  return { election, races, defections, news, byElections: byes.filter((x) => x.report).map((x) => x.report) };
 }

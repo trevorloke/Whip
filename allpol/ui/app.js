@@ -11,6 +11,7 @@ import * as news from './screens/news.js';
 import * as house from './screens/house.js';
 import * as people from './screens/people.js';
 import * as week from './screens/week.js';
+import * as elections from './screens/elections.js';
 import * as settings from './screens/settings.js';
 import { side } from './screens/side.js';
 import { ui } from './forum/store.js';
@@ -29,6 +30,7 @@ const ROUTES = {
   news: [news, true, 'news'], papers: [news, true, 'news'],
   house: [house, true, 'house'], chamber: [house, true, 'chamber'], vote: [house, true, 'vote'], pulse: [house, true, 'pulse'],
   person: [people, true, 'person'], rolodex: [people, true, 'rolodex'], career: [people, true, 'career'],
+  results: [elections, true, 'results'], polls: [elections, true, 'polls'],
   wrap: [week, true, 'wrap'], ff: [week, true, 'ff'], end: [week, true, 'end'],
   settings: [settings, false, 'settings'],
 };
@@ -119,7 +121,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'gm-mode') { await switchGm(S.game.gmStatus().want === 'desk' ? 'auto' : 'desk'); return; }
   if (act === 'end-week') { location.hash = '#office/end'; return; }
   if (act === 'unread') { location.hash = '#unread'; return; }
-  for (const mod of [forum, office, talk, news, house, people, week, settings, create, title]) {
+  for (const mod of [forum, office, talk, news, house, people, week, elections, settings, create, title]) {
     if (mod.onAction) { const handled = await mod.onAction(act, a, e); if (handled) return; }
   }
 });

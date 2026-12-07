@@ -11,6 +11,7 @@ import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './
 import { openThread as openT, prepareExchange, applyReply, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
 import { openArc, stopConditions } from './events.js';
+import { contestByElection } from './elections.js';
 import { crossFloor as cross, endorse as endorseC, enterRace as runC, racesView } from './continuity.js';
 import { retire as retireC } from './succession.js';
 import { respondStorylet as storylet } from './menaces.js';
@@ -331,6 +332,8 @@ export class Game {
   /** Leadership races: the view, endorse a candidate, or run. */
   races() { return racesView(this.state, this.world); }
   endorse(candidateId) { const r = endorseC(this.state, this.world, candidateId); this.changed(); return r; }
+  /** Run in a called by-election (a seatless player only). */
+  contestBy(ridingId) { const r = contestByElection(this.state, this.world, ridingId); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
   /**
    * Retire (or kill off) the character and carry on in the same world with a new one, built from creation choices.

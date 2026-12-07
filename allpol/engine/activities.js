@@ -6,8 +6,17 @@ import { applyDelta, DAMPENERS } from './effects.js';
 import { rngFor } from './rng.js';
 import { isSitting } from './time.js';
 import { clamp, round } from './util.js';
+import { campaignPush } from './elections.js';
 
 export { ACTIVITIES, PRESETS };
+
+/** A campaign is on for the player: a general election, or a called by-election they run in or help with. */
+function inCampaign(state, a) {
+  if (state.flags?.campaign) return true;
+  if (a.general) return false;
+  return Object.values(state.house?.byElections || {}).some((b) => b.status === 'called' && (b.playerCandidate || (b.playerHours || 0) > 0));
+}
+const weeksToVote = (state) => (state.electionDue ? state.electionDue.week - state.week : Math.min(99, ...Object.values(state.house?.byElections || {}).filter((b) => b.status === 'called').map((b) => (b.pollingWeek || 99) - state.week)));
 
 /** H = 100 + (Stamina − 5) + trait modifiers; stress penalty ×0.9 above 70, ×0.8 above 85; campaign 110 (owner rule 30). */
 export function hoursBudget(state) {
@@ -68,8 +77,10 @@ export function availableActivities(state, world) {
     let ok = true, why = null;
     if (a.hidden && !(id === 'maiden_speech' && state.house?.maidenSpeechOffered && !p.maiden.speech)) { ok = false; why = 'not offered'; }
     if (a.when === 'sitting' && !sitting) { ok = false; why = 'the House is not sitting'; }
+    if (a.when === 'campaign' && !inCampaign(state, a)) { ok = false; why = a.general ? 'only in a general election' : 'no campaign under way'; }
     const pos = p.position || 'mp';
     if (a.positions && !a.positions.includes(pos)) { ok = false; why = 'not your job'; }
+    if (a.when === 'campaign' && pos === 'media') { ok = false; why = 'the Gallery covers campaigns; it does not run them'; }
     if (!a.positions && pos !== 'mp' && a.group === 'ottawa') { ok = false; why = 'Members of Parliament only'; }
     if (a.gov && !govt) { ok = false; why = 'government members only'; }
     if (a.gate?.whip != null && p.meters.whip < a.gate.whip) { ok = false; why = 'needs the whip on side'; }
@@ -126,6 +137,14 @@ export function baseEffects(state, world, id, hours) {
     case 'cultivate_journalist': add('press', e.press); break;
     case 'file_study': add(`file.${state.player.studyFile || topFile(state)}`, (hours / 2) * e.filePer2h); break;
     case 'byelection_help': add('partyBase', (hours / 4) * e.partyBasePer4h); break;
+    case 'leader_tour_stop': add('local', e.local); add('profile', e.profile); add('money.riding', -400); break;
+    case 'local_ads': add('local', e.local); add('money.riding', -1500); break;
+    case 'all_candidates_debate': add('local', e.local); break;
+    case 'platform_plank': case 'debate_prep': add('caucus', e.caucus); break;
+    case 'canvass': add('local', (hours / 4) * e.localPer4h); break;
+    case 'endorsements': add('local', e.local); add(`groups.${mainGroup(r)}`, 0.3); break;
+    case 'gotv': add('local', (hours / 4) * e.localPer4h * (weeksToVote(state) <= e.lastWeeks ? 1.5 : 0.6)); break;
+    case 'campaign_media': add('local', e.local); add('profile', e.profile); break;
     case 'rest': add('stress', hours * e.stressPerHour); break;
     case 'family_time': add('family', hours * e.familyPerHour); add('stress', hours * e.stressPerHour); break;
     default: break;
@@ -237,6 +256,9 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
     if (a.activityId === 'casework') { const n = Math.min(p.caseQueue.length, Math.round(a.hours * am)); p.caseQueue.splice(0, n); state.stats.casesCleared += n; ctr.casesCleared = (ctr.casesCleared || 0) + n; }
     if (a.activityId === 'language_lessons') { const l = p.native === 'fr' ? 'en' : 'fr'; p.xp[l] = (p.xp[l] || 0) + a.hours; if (p.xp[l] >= 100 && (p.lang[l] || 0) < 3) { p.xp[l] -= 100; p.lang[l] = (p.lang[l] || 0) + 1; } }
     if (a.activityId === 'arc_work') { const arc = Object.values(state.arcs).find((x) => x.status === 'open'); if (arc) arc.hoursSpent += a.hours; }
+    if (def.effects?.national) campaignPush(state, def.effects.national * am);
+    if (a.activityId === 'all_candidates_debate') applyDelta(state, { path: 'local', amount: rng.range(-1, 1) * def.effects.swing, reason: 'How the debate went', source: 'hours', kind: 'hours' });
+    if (def.when === 'campaign') { const be = Object.values(state.house.byElections || {}).find((b) => b.status === 'called' && b.playerCandidate); if (be && !state.flags.campaign) be.playerHours = (be.playerHours || 0) + a.hours; }
     if (a.activityId === 'byelection_help') { const be = Object.values(state.house.byElections).find((b) => b.status === 'called'); if (be) be.playerHours = (be.playerHours || 0) + a.hours; }
     if (a.activityId === 'membership_drive') { p.association.members = Math.round(p.association.members); ctr.members = (ctr.members || 0) + 80; }
     if (a.activityId === 'fundraising_calls') { ctr.raised = (ctr.raised || 0) + a.hours * 300; p.money.donors.confidence = clamp(p.money.donors.confidence + a.hours * 0.6, 0, 100); }

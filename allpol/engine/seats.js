@@ -114,7 +114,7 @@ export function projectNow(state, world) {
  * riding's region; the personal vote of a departed member is removed; player help adds a few points to their party.
  * Sets the new MP (a generated stand-in candidate when the winner is not the player) and recounts seats.
  */
-export function byElection(state, world, ridingId, { playerHours = 0, candidates = {} } = {}) {
+export function byElection(state, world, ridingId, { playerHours = 0, candidates = {}, extraPts = {} } = {}) {
   const r = world.ridingById[ridingId];
   const govt = state.government?.party || 'PC';
   const nat79 = world.vote1979 || {};
@@ -128,15 +128,17 @@ export function byElection(state, world, ridingId, { playerHours = 0, candidates
     target[k] = Math.max(0, (base[k] || 0) + natMove * mult);
   }
   const help = Math.min(SEAT_MODEL.byElectionHelpCap, playerHours * SEAT_MODEL.byElectionHelpPerHour);
-  const extra = { [state.player.party]: help };
+  const extra = { ...extraPts };
+  extra[state.player.party] = (extra[state.player.party] || 0) + help;
+  const prevParty = state.house.byElections?.[ridingId]?.formerMp ? partyOf(state, world, state.house.byElections[ridingId].formerMp) : null;
   const res = projectRiding(state, world, ridingId, swingOf(normalize(target), base), { noise: true, rng: rngFor(state, 'byelection', ridingId), extraPts: extra });
   let mp = candidates[res.winner] || null;
   if (!mp) mp = generateNpc(state, world, { role: 'mp', kind: 'mp', region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', party: res.winner, tier: 'B', standIn: true, extra: { ridingId } });
   state.ridings[ridingId].mp = mp;
-  dyn(state, mp).status = 'active';
+  if (mp !== state.player.id) dyn(state, mp).status = 'active';
   recountSeats(state, world);
   state.log.push({ week: state.week, type: 'byelection', ref: ridingId, winner: res.winner, mp });
-  return { ...res, mp, help: round(help, 2) };
+  return { ...res, mp, help: round(help, 2), prevParty };
 }
 
 // ------------------------------------------------------------------------------------------------ general election
@@ -145,10 +147,14 @@ export function byElection(state, world, ridingId, { playerHours = 0, candidates
  * the same party, else a generated stand-in; the player's riding is decided by the model with their Local.
  * Returns {seats, playerWon, government}.
  */
-export function generalElection(state, world, { seedKey = 'general', targets = null } = {}) {
+export function generalElection(state, world, { seedKey = 'general', targets = null, extraPts = null } = {}) {
   const t = targets || regionalTargets(state, world);
-  const { seats, byRiding } = projectAll(state, world, t, { noise: true, seedKey });
   const p = state.player;
+  // a candidate's own campaign (Local) counts in their riding as a member's does
+  const xp = { ...(extraPts || {}) };
+  if (p.position === 'candidate' && p.ridingId) xp[p.ridingId] = { ...(xp[p.ridingId] || {}), [p.party]: (xp[p.ridingId]?.[p.party] || 0) + clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) };
+  const prev = Object.fromEntries(world.ridings.map((r) => { const m = state.ridings[r.id].mp; return [r.id, { mp: m, party: m ? partyOf(state, world, m) : null }]; }));
+  const { seats, byRiding } = projectAll(state, world, t, { noise: true, seedKey, extraPts: xp });
   let playerWon = true;
   for (const r of world.ridings) {
     const res = byRiding[r.id];
@@ -174,7 +180,7 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
   const majority = (seats[largest] || 0) >= SEAT_MODEL.majority;
   state.government = { ...state.government, party: largest, minority: !majority, since: state.date, confidenceLost: false, pm: largest === prevGov ? state.government?.pm : null };
   state.log.push({ week: state.week, type: 'general_election', seats, playerWon, government: largest, majority });
-  return { seats, playerWon, government: largest, majority, playerShare: byRiding[p.ridingId].shares[p.party], playerMargin: byRiding[p.ridingId].margin };
+  return { seats, playerWon, government: largest, majority, playerShare: byRiding[p.ridingId]?.shares[p.party], playerMargin: byRiding[p.ridingId]?.margin, byRiding, prev };
 }
 
 /** Seat totals by party (current House). */
