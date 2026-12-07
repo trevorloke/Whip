@@ -61,7 +61,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
   const sinfo = safe(() => sittingInfo(world, state.week), null);
   return {
     week: state.week, dateLabel: weekLabel(state.week), era: state.era || eraOf(state.week), sitting: !!state.house.sitting, phase: state.phase,
-    sessionLabel: state.flags.campaign && state.electionDue ? `Election campaign: polling day in ${Math.max(0, state.electionDue.week - state.week)} weeks` : sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
+    sessionLabel: state.flags.campaign && state.electionDue ? (() => { const n = Math.max(0, state.electionDue.week - state.week); return n === 0 ? 'Election campaign: polling day is this week' : `Election campaign: polling day in ${n} week${n === 1 ? '' : 's'}`; })() : sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
     turnWeeks: state.phase === 'open' && (state.settings.turnWeeks ?? 2) >= 2 ? 2 : 1, parliament: state.parliament || 31, electionDue: state.electionDue || null,
     races: safe(() => racesView(state, world), []),
     campaign: safe(() => campaignView(state, world), null),

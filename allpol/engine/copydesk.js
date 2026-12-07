@@ -150,7 +150,7 @@ function arithmetic(S, state, k) {
 function econLine(S, slant, k) {
   const e = S.econ;
   if (!e) return null;
-  const bits = { prime: e.prime != null ? `a prime rate of ${e.prime} per cent` : null, cad: e.cad != null ? `a dollar worth ${e.cad} cents U.S.` : null, cpi: e.cpi != null ? `prices running ${e.cpi} per cent above last year` : null, u: e.unemployment != null ? `unemployment at ${e.unemployment} per cent` : null };
+  const bits = { prime: e.prime != null ? `a prime rate of ${e.prime} per cent` : null, cad: e.cad != null ? `a dollar worth ${e.cad} U.S. cents` : null, cpi: e.cpi != null ? `prices running ${e.cpi} per cent above last year` : null, u: e.unemployment != null ? `unemployment at ${e.unemployment} per cent` : null };
   const all = Object.values(bits).filter(Boolean);
   if (!all.length) return null;
   // two of the week's figures, a different pair for each paper, so no two stories recite the same list
@@ -312,7 +312,7 @@ function anchorReaction(S, state, k) {
   return pk([
     `The ${g} treated it as proof the government is at work. The ${a} called it overdue and asked what took so long${b ? `; the ${b} asked who would pay for it` : ''}.`,
     `On the government side it was described as a good day. Across the floor the ${a} said good days were becoming rare enough to be news${b ? `, and the ${b} said the test was whether anything changed for people outside Ottawa` : ''}.`,
-    `Reaction followed the seating plan. ${g} members applauded; the ${a} found the flaw before the applause ended${b ? `; the ${b} said both old parties had missed the point` : ''}.`,
+    `Reaction followed the seating plan. The ${g} applauded; the ${a} found the flaw before the applause ended${b ? `; the ${b} said both old parties had missed the point` : ''}.`,
     `In the lobbies the ${g} were pleased with themselves, the ${a} were unimpressed on principle${b ? `, and the ${b} wanted to know why it had taken a minority Parliament to produce it` : ''}.`,
   ], k);
 }

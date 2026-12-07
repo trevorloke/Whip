@@ -88,7 +88,9 @@ export function availableActivities(state, world) {
     // a reporter runs no riding and sends no releases; only a sitting member has a constituency office
     if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help', 'arc_work'].includes(id))) { ok = false; why = 'not your job'; }
     if (pos !== 'mp' && (id === 'casework' || id === 'clinic')) { ok = false; why = 'Members of Parliament only'; }
-    if (p.ridingDeferred && NEEDS_RIDING(id, a)) { ok = false; why = 'choose a riding first (My Office)'; }
+    // what is simply not the position's work stays that; otherwise riding work waits for a riding
+    if (p.ridingDeferred && NEEDS_RIDING(id, a) && !(why === 'Members of Parliament only' || why === 'not your job') && pos !== 'media') { ok = false; why = 'choose a riding first (My Office)'; }
+    else if (p.ridingDeferred && NEEDS_RIDING(id, a) && ok) { ok = false; why = 'not your job'; }
     if (a.gov && !govt) { ok = false; why = 'government members only'; }
     if (a.gate?.whip != null && p.meters.whip < a.gate.whip) { ok = false; why = 'needs the whip on side'; }
     if (a.needsSlot && !state.house?.qpRoster?.[state.week]) { ok = false; why = 'no QP slot this week'; }
