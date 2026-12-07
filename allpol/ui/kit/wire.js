@@ -5,7 +5,7 @@ import { esc } from '../../art/index.js';
 
 const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
 /** wireItems(ticker, outletName) → [{text, sources: [name]}], each distinct headline once, in first-seen order. */
-export function wireItems(items, outletName = () => null) {
+export function wireItems(items, outletName = () => null, hrefOf = () => null) {
   const out = [];
   const seen = new Map();
   for (const it of items || []) {
@@ -14,7 +14,7 @@ export function wireItems(items, outletName = () => null) {
     const k = norm(text);
     const src = typeof it === 'object' && it ? outletName(it.outletId) || it.source || null : null;
     if (seen.has(k)) { const o = seen.get(k); if (src && !o.sources.includes(src)) o.sources.push(src); continue; }
-    const o = { text, sources: src ? [src] : [] };
+    const o = { text, sources: src ? [src] : [], href: (typeof it === 'object' && it && hrefOf(it)) || null };
     seen.set(k, o);
     out.push(o);
   }
@@ -41,7 +41,7 @@ export function calm(t) {
 /** wireHtml(items) → the ticker strip; the track is doubled so the CSS loop is seamless. */
 export function wireHtml(items, o = {}) {
   const list = items.length ? items : [{ text: o.fallback || 'Ottawa', sources: [] }];
-  const one = list.map((x) => `<span class="ui-wire-item">${esc(calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}</span><span class="ui-wire-sep" aria-hidden="true">◆</span>`).join('');
+  const one = list.map((x) => `${x.href ? `<a class="ui-wire-item" href="${esc(x.href)}">` : '<span class="ui-wire-item">'}${esc(calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}${x.href ? '</a>' : '</span>'}<span class="ui-wire-sep" aria-hidden="true">◆</span>`).join('');
   const dur = Math.max(18, list.reduce((n, x) => n + x.text.length, 0) * 0.32);
-  return `<div class="ui-wire${list.length < 2 ? ' is-static' : ''}" role="region" aria-label="The Wire: this week's headlines"><b class="ui-wire-label">The Wire</b><div class="ui-wire-window"><div class="ui-wire-track" style="--dur:${dur.toFixed(0)}s"><div class="ui-wire-run">${one}</div><div class="ui-wire-run" aria-hidden="true">${one}</div></div></div></div>`;
+  return `<div class="ui-wire${list.length < 2 ? ' is-static' : ''}" role="region" aria-label="The Wire: this week's headlines"><b class="ui-wire-label">The Wire</b><div class="ui-wire-window"><div class="ui-wire-track" style="--dur:${dur.toFixed(0)}s"><div class="ui-wire-run">${one}</div><div class="ui-wire-run" aria-hidden="true">${one.replace(/<a /g, '<a tabindex="-1" ')}</div></div></div></div>`;
 }

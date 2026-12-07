@@ -29,6 +29,7 @@ export function createThread({ id, board, title, starter, week, tags = [], kind 
 }
 export const playerThreads = (board) => Object.values(ui().threads).filter((t) => t.board === board);
 export function markRead(threadId, count) { const u = ui(); if ((u.read[threadId] || 0) < count) { u.read[threadId] = count; } }
+export function markUnread(threadId) { const u = ui(); u.read[threadId] = 0; }
 export const readCount = (threadId) => ui().read[threadId] || 0;
 export function saveDraft(key, value) { const u = ui(); if (value && String(value.text || '').trim()) u.drafts[key] = value; else delete u.drafts[key]; }
 export const draft = (key) => ui().drafts[key] || null;

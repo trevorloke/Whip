@@ -1,6 +1,6 @@
 // Original party emblems (ARCH §9.1 rule 5, §9.5). Poster-style campaign badges in each party's colour (flat
 // fields, a sunburst behind the motif, one shade tone and a hard highlight, a heavy outline),
-// with the party's name as text. NOT the parties' logos: no maple-leaf box, no arrow, no wordmark.
+// with the party's name as text. The default badge for the four 1979 parties is now their logo (see LOGO).
 // Motifs are AllPol inventions: PC the Peace Tower, Liberal an oil lamp, NDP a sunrise over a field,
 // Social Credit a wheat sheaf, Other a ballot box.
 import { esc, n, PARTY, sizePx, darken, lighten } from './util.js';
@@ -40,6 +40,22 @@ function ringText(text, r, size, color, startDeg = -90, spanDeg = 300) {
   }).join('');
 }
 
+
+// The four parties' 1979 logos, redrawn flat (owner: "real party logos"). 100x100 box.
+const LEAF = 'M50 8 56 22 64 18 61 38 72 28 75 34 87 31 83 44 90 47 71 63 74 70 53 67 54 88H46L47 67 26 70 29 63 10 47 17 44 13 31 25 34 28 28 39 38 36 18 44 22Z';
+const SANS = `font-family="Arial,sans-serif" font-weight="900" text-anchor="middle"`, SERIF = `font-family="Georgia,serif" font-weight="700" text-anchor="middle"`;
+const LOGO = {
+  PC: (c) => `<rect x="2" y="2" width="96" height="96" rx="8" fill="${c}"/><path d="${LEAF}" transform="translate(56 8) scale(.36)" fill="#d52b1e"/><text x="46" y="79" ${SANS} font-size="48" letter-spacing="-3" fill="#fff">PC</text><rect x="12" y="85" width="76" height="4" fill="#fff"/>`,
+  LIB: (c) => `<rect x="2" y="2" width="96" height="96" fill="${c}"/><rect x="9" y="9" width="82" height="82" fill="none" stroke="#fff" stroke-width="2"/><path d="${LEAF}" transform="translate(16 10) scale(.68)" fill="#fff"/><text x="50" y="86" ${SERIF} font-style="italic" font-size="15" fill="#fff">Liberal</text>`,
+  NDP: (c) => `<rect x="2" y="2" width="96" height="96" rx="6" fill="${c}"/><text x="50" y="30" ${SANS} font-size="9" fill="#fff">NEW DEMOCRATS</text><text x="50" y="62" ${SANS} font-size="40" fill="#00703c">NDP</text><path d="M14 72H78L86 78 78 84H14Z" fill="#00703c"/>`,
+  SC: (c) => `<circle cx="50" cy="50" r="48" fill="${c}"/><circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="2.5"/><text x="50" y="64" ${SERIF} font-size="38" fill="#fff">SC</text><text x="50" y="80" ${SANS} font-size="7.5" fill="#fff">SOCIAL CREDIT</text>`,
+};
+export function logo(party, opts = {}) {
+  if (!LOGO[party]) return '';
+  const px = sizePx(opts.size || 'sm'), P = PARTY[party];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${n(px)}" height="${n(px)}" class="ap-emblem ap-emblem--logo" data-party="${party}" role="img" aria-label="${esc(P.name)} logo"><title>${esc(P.name)}</title>${LOGO[party](P.color)}</svg>`;
+}
+
 /**
  * emblem(party, { size, variant: 'badge'|'rosette'|'flat'|'mono', title }) -> svg
  * The party's name is always present as text (accessibility rule: colour is never the only carrier).
@@ -48,6 +64,7 @@ export function emblem(party, opts = {}) {
   const p = PARTY[party] ? party : 'OTH';
   const P = PARTY[p];
   const variant = opts.variant || 'badge';
+  if (variant === 'badge' && LOGO[p] && opts.logo !== false) return logo(p, opts);
   const px = sizePx(opts.size || 'sm');
   const label = `${P.name} party emblem (AllPol original)`;
   const head = (vb, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${n(w)}" height="${n(h)}" class="ap-emblem ap-emblem--${variant}" data-party="${p}" role="img" aria-label="${esc(label)}"><title>${esc(P.name)}</title>`;

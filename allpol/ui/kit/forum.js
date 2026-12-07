@@ -102,12 +102,14 @@ export function post(p, o = {}) {
   const release = kind === 'release' ? `<div class="ui-release-head"><b>For immediate release</b><span>${esc(x.releaseFrom || (a ? `Office of ${a.name}${a.party && PARTY[a.party] ? ', ' + PARTY[a.party].name : ''}` : ''))}</span></div>` : '';
   const whip = kind === 'whip' ? `<div class="ui-post-stamp" data-stamp-in>${stamp(x.whipLines ? `${x.whipLines}-LINE WHIP` : 'WHIP', { tone: '#cf2a2f', size: 140 })}</div>` : '';
   const speaker = kind === 'speaker' ? `<span class="ui-speaker-mark" aria-hidden="true">${icon('mace', { size: 22, color: '#e9b23a' })}</span>` : '';
-  const sig = a && a.sig && a.sig.length ? `<footer class="ui-sig">${a.sig.map((l) => `<span>${esc(l)}</span>`).join('')}</footer>` : '';
+  const sigFmt = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
+  const sigLines = a ? [...(a.sig || []).map((l) => `<span>${esc(l)}</span>`), a.sigBio ? `<span class="ui-sig-bio">${esc(a.sigBio)} <a href="#person/${esc(a.id || '')}">Full bio</a></span>` : '', a.sigCustom ? `<span class="ui-sig-custom">${sigFmt(a.sigCustom)}</span>` : ''].filter(Boolean) : [];
+  const sig = sigLines.length ? `<footer class="ui-sig">${sigLines.join('')}</footer>` : '';
   const acts = o.actions === false ? '' : postActions(x, o.actions, o);
   return `<article class="ui-post ui-post--${esc(kind)}${x.unread ? ' is-unread' : ''}${a && a.kind === 'player' ? ' is-mine' : ''}" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"${x.lang ? ` lang="${esc(x.lang)}"` : ''}>`
     + authorCard(a, { expression: x.expression })
     + `<div class="ui-post-main"><header class="ui-post-head">${speaker}${label}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
-    + `<div class="ui-post-body">${release}${quote}${paras(x.body)}${inter}${release ? '<p class="ui-release-end">-30-</p>' : ''}</div>${whip}`
+    + `<div class="ui-post-body">${release}${quote}${paras(x.body)}${x.figure || ''}${inter}${release ? '<p class="ui-release-end">-30-</p>' : ''}</div>${whip}`
     + (x.result ? `<div class="ui-result" data-stamp-in>${resultBox(x.result)}</div>` : '')
     + `${sig}${acts}</div></article>`;
 }

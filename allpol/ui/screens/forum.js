@@ -2,9 +2,9 @@
 // posts and author sidebars, the composer (judged writing costs hours and is graded by the game master; plain posts
 // are free and move nothing), and the panels a thread can carry: a vote to cast, a QP slot, a scrum, a venue.
 import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, words as wc, plural, slipFrom } from '../core.js';
-import { BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags } from '../forum/boards.js';
+import { BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags, subforumsOf, boardSummary, PARENT, SUBFORUMS } from '../forum/boards.js';
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
-import { markRead, readCount, saveDraft, draft } from '../forum/store.js';
+import { markRead, markUnread, readCount, saveDraft, draft } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
 import { DOC_KINDS } from '../bridge.js';
 import * as K from '../kit/forum.js';
@@ -30,7 +30,7 @@ function index() {
   const s = st();
   const d = g().view('desk');
   const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Forum</span><small>${esc(weekOfLabel(s.week))}</small></h2>${K.boardIndex(cats)}${K.legend()}</section>`;
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Forum</span><small>${esc(weekOfLabel(s.week))}</small></h2>${toolbar()}${K.boardIndex(cats)}${K.legend()}</section>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -93,6 +93,11 @@ function openingLine(week, d) {
 }
 
 // ------------------------------------------------------------------------------------------------ a board
+/** The forum's tool row: What's new (with its count), search, and mark everything read. */
+function toolbar(extra = '') {
+  const n = newThreads().length;
+  return `<div class="ui-ftools"><a class="ui-btn ui-btn--small${n ? ' ui-btn--gold' : ''}" href="#unread">${art.icon('bell', { size: 14 })} What's new${n ? ` <b>${n}</b>` : ''}</a><form class="ui-ftools-search" onsubmit="return false" role="search"><input type="search" placeholder="Search the forum" aria-label="Search the forum" data-search><button type="button" class="ui-btn ui-btn--small" data-action="do-search">Search</button></form>${extra}<button type="button" class="ui-btn ui-btn--small" data-action="mark-all-read">Mark all read</button></div>`;
+}
 function rowOf(t) {
   const n = t.allPosts.length;
   const last = [...t.allPosts].reverse().find((p) => p.author);
@@ -109,7 +114,12 @@ function board(id, page) {
   S.pageBase = `#board/${id}/`;
   const kinds = lock ? [] : (b.kinds?.(c) || []);
   const html = K.threadList({ board: { id, name: boardName(id), desc: b.desc, icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/` });
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: b.catTitle }, { label: boardName(id) }])}${html}${all.length ? '' : '<p class="ui-empty">No threads yet.</p>'}`;
+  const subs = subforumsOf(id);
+  const subHtml = subs.length ? `<section class="ui-subforums"><h2 class="ui-sec"><span>Subforums</span></h2><ul class="ui-board-list">${subs.map((x) => K.boardRow(boardSummary(x.id))).join('')}</ul></section>` : '';
+  const parent = PARENT[id] && BOARDS[PARENT[id]]?.show(ctxLite()) ? PARENT[id] : null;
+  const trail = [{ label: 'AllPol', href: '#index' }, { label: b.catTitle }, ...(parent ? [{ label: boardName(parent), href: `#board/${parent}` }] : []), { label: boardName(id) }];
+  const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(id)}">Mark this board read</button></div>`;
+  return `${crumbs(trail)}${subHtml}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
 }
 function ctxLite() {
   const s = st(), w = W();
@@ -137,7 +147,8 @@ function threadView(id, pageArg) {
   if (t.board === 'commons' && t.id !== `floor-w${st().week}` && t.id !== 'floor-throne' && t.id !== 'floor-budget' && !t.player) kinds = kinds.filter((k) => k !== 'maiden_speech');
   const panels = [t.slot ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.tv || t.radio ? '' : ''].join('');
   const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
-  return `${panels}${html}${composer}`;
+  const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a></div>`;
+  return `${panels}${html}${tools}${composer}`;
 }
 function decoratePost(p, t) {
   const x = { ...p };
@@ -205,9 +216,14 @@ function readForm(form) {
 
 // ------------------------------------------------------------------------------------------------ unread and search
 function allThreads() { return Object.keys(BOARDS).filter((b) => !BOARDS[b].href).flatMap((b) => threadsOf(b)); }
+function newThreads() { const wk = st().week; return allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= wk - 1); }
+/** What's new: unread threads from this week and last, grouped by board, newest board activity first. */
 function unread() {
-  const list = allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= st().week - 1).slice(0, 60);
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Unread posts' }])}<section class="ui-tlist"><header class="ui-board-head"><div><h1>Unread posts</h1><p>New since you last looked, this week and last.</p></div><button type="button" class="ui-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ui-trows">${list.map((t) => K.threadRow({ ...rowOf(t), tags: [boardName(t.board), ...(t.tags || [])] })).join('') || '<li class="ui-empty">You are all caught up.</li>'}</ul></section>`;
+  const list = newThreads().slice(0, 80);
+  const groups = new Map();
+  for (const t of list) { const k = PARENT[t.board] || t.board; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  const body = [...groups].map(([k, ts]) => `<li class="ui-trow-sep">${esc(boardName(k))} · ${ts.length} new<button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(k)}">Mark read</button></li>${ts.map((t) => K.threadRow({ ...rowOf(t), tags: [...(t.board !== k ? [boardName(t.board)] : []), ...(t.tags || [])] })).join('')}`).join('');
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: "What's new" }])}<section class="ui-tlist"><header class="ui-board-head"><div><h1>What's new</h1><p>Threads with posts you have not read, this week and last, by board.</p></div><button type="button" class="ui-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ui-trows">${body || '<li class="ui-empty">You are all caught up.</li>'}</ul></section>`;
 }
 function search(q) {
   const ql = q.toLowerCase();
@@ -246,6 +262,8 @@ export async function onAction(act, el) {
   if (act === 'cast-vote') { const r = g().setVote(el.dataset.vote, el.dataset.choice); touch(); if (r.ok === false) toast(esc(r.error || 'Not now.'), { kind: 'warn' }); else toast(r.offLine ? `Recorded: ${esc(el.dataset.choice)}. Off the whip's line (${esc(r.line)}): the whip will hear of it.` : `Recorded: ${esc(el.dataset.choice)}, with the line.`, { kind: r.offLine ? 'warn' : 'info' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'join-scrum') { const r = g().openScrum({ topic: el.dataset.topic }); touch(); if (r?.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r?.reason || 'The scrum has moved on.')); return true; }
   if (act === 'venue-join') { const r = talkTo(el.dataset.npc, el.dataset.channel, el.dataset.topic); if (r.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r.reason || 'Not now.')); return true; }
+  if (act === 'mark-board-read') { for (const b of [el.dataset.board, ...(SUBFORUMS[el.dataset.board] || [])]) for (const t of threadsOf(b)) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
+  if (act === 'mark-unread') { markUnread(el.dataset.thread); touch(); location.hash = `#board/${el.dataset.board}`; return true; }
   if (act === 'mark-all-read') { for (const t of allThreads()) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
   if (act === 'do-search') { const q = document.querySelector('[data-search]')?.value || ''; location.hash = `#search/${encodeURIComponent(q)}`; return true; }
   if (act === 'reply' || act === 'quote') {

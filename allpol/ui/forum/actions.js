@@ -50,7 +50,9 @@ export async function postWriting(place, { kind, text, title = '', supplementary
   try { if (!docId) docId = game.newDocument(docKind, { target: place.target || null }); } catch (e) { return { error: e.message }; }
   const res = await game.submitDocument(docId, { text, title, lang: /[éèàçêô]/.test(text) && /\b(le|la|les|nous|et)\b/.test(text) ? 'fr' : 'en', supplementary: supplementary || null }, { onDelta });
   if (res.error) return { error: res.error };
-  const threadId = place.threadId || startThread(place.board, title || `${K.label}: ${firstWords(text)}`, kind);
+  // each press release is its own thread on the Press releases board, with only the GM's feedback, then closed
+  const release = kind === 'press_release';
+  const threadId = release ? startThread('releases', title || `${K.label}: ${firstWords(text)}`, kind, { locked: true }) : place.threadId || startThread(place.board, title || `${K.label}: ${firstWords(text)}`, kind);
   const d = s.player.docs[docId];
   const qpDay = kind === 'qp_question' ? s.house.qpRoster?.[s.week]?.day ?? null : null;
   const posts = [{ id: newId('p'), author: s.player.id, week: s.week, day: qpDay ?? dayFor(kind), time: timeFor(kind), kind: K.post, title: kind === 'press_release' ? title || null : null, body: paras(text), docId, lang: d.lang }];
@@ -61,7 +63,7 @@ export async function postWriting(place, { kind, text, title = '', supplementary
   }
   posts.push({ id: newId('p'), author: null, week: s.week, day: dayFor(kind), time: '18:00', kind: 'gm', label: res.desk ? "The aide's read" : 'Game Master', title: narrationTitle(res, kind), body: narration(res, kind), result: { band: bandLabel(res.band), preview: (res.preview || []).map((p) => ({ meter: meterLabel(p.meter), delta: p.delta })), strongest: res.strongest, weakest: res.weakest, rewrite: res.rewrite }, docId, heckle: res.heckle });
   if (res.pickup?.headline) posts.push({ id: newId('p'), author: null, week: s.week, day: 4, time: '06:00', kind: 'system', body: `${res.pickup.outlet?.name || 'The papers'} picks it up: "${res.pickup.headline}"` });
-  for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, band: res.band, seed: docId })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: Math.min(6, dayFor(kind) + 1), time: '09:30', kind: 'post', body: [r.text], expression: r.mood === 'friendly' ? 'smile' : r.mood === 'hostile' ? 'frown' : r.mood === 'guarded' ? 'worried' : 'neutral' });
+  if (!release) for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, band: res.band, seed: docId })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: Math.min(6, dayFor(kind) + 1), time: '09:30', kind: 'post', body: [r.text], expression: r.mood === 'friendly' ? 'smile' : r.mood === 'hostile' ? 'frown' : r.mood === 'guarded' ? 'worried' : 'neutral' });
   addPosts(threadId, posts);
   await game.autosave?.();
   return { threadId, result: res, docId, plan };
@@ -79,10 +81,10 @@ export async function postPlain(place, { kind, text, title = '' }) {
   await g().autosave?.();
   return { threadId };
 }
-function startThread(board, title, kind) {
+function startThread(board, title, kind, meta = null) {
   const s = st();
   const id = `pt-${board}-${s.week}-${Date.now().toString(36)}`;
-  createThread({ id, board, title: String(title).slice(0, 90), starter: s.player.id, week: s.week, tags: kind === 'press_release' ? ['Press release'] : [] });
+  createThread({ id, board, title: String(title).slice(0, 90), starter: s.player.id, week: s.week, tags: kind === 'press_release' ? ['Press release'] : [], kind, meta });
   return id;
 }
 const boardOf = (threadId) => (st().ui?.threads?.[threadId]?.board) || String(threadId).split('-')[0];

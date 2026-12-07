@@ -62,8 +62,25 @@ export function standing(w) {
 export function dress(w) {
   if (!w || typeof w !== 'object' || !w.id) return w;
   if (/^fic_(office|library|pc_head)/.test(w.id)) return w;
-  return { ...w, sig: signature(w), ...standing(w) };
+  const me = w.kind === 'player' || w.id === st()?.player?.id;
+  return { ...w, sig: signature(w), sigCustom: me ? (ui().sig || '') : '', sigBio: me ? '' : bioLine(w), ...standing(w) };
 }
+/** An NPC's signature bio (owner feedback 7 Dec): career and hometown from the record, else birth and first election. */
+export function bioLine(w) {
+  const world = W(), s = st();
+  const n = world?.npcs?.[w.id] || s?.generated?.[w.id];
+  if (!n) return '';
+  const b = n.bio && typeof n.bio === 'object' ? n.bio : null;
+  const born = b?.born || n.born;
+  const home = b?.hometown ? String(b.hometown).replace(/, Canada$/, '') : n.hometown || '';
+  const career = b?.career || (typeof n.bio === 'string' ? n.bio : '') || n.traitNote || '';
+  const bits = [career, [born ? `b. ${born}` : '', home].filter(Boolean).join(', ')].filter(Boolean);
+  if (!bits.length && n.firstElected) bits.push(`First elected ${n.firstElected}`);
+  const out = bits.join(' · ');
+  return out.length > 220 ? `${out.slice(0, 217).replace(/\s+\S*$/, '')}…` : out;
+}
+/** The player's own signature: up to 300 characters, kept with the save. Formatting: **bold**, *italic*, new lines. */
+export function setSignature(text) { ui().sig = String(text || '').slice(0, 300); }
 /** "Hear, hear!" bookkeeping: seeded applause on others' posts, plus the player's own (kept with the save). */
 export function hearBase(postId, kind) { if (kind === 'gm' || kind === 'system' || kind === 'division') return 0; return rng('hear', postId).int(0, 24); }
 export function heard() { const u = ui(); u.heard ||= {}; return u.heard; }

@@ -139,6 +139,8 @@ table { border-collapse: collapse; }
 .ui-gm-pill.is-online::before { background: #3fbf63; }
 .ui-gm-pill.is-desk::before { background: var(--u-gold); }
 .ui-hero-tools .ui-iconbtn { width: 40px; height: 40px; background: #fffaf0; color: #2a1c18; border-color: #2a1c18; box-shadow: 3px 3px 0 #2a1c18; }
+.ui-hero-tools .ui-homebtn { width: auto; border-radius: 22px; padding: 0 12px; display: inline-flex; gap: 6px; font: 700 13px var(--u-sans); text-decoration: none; }
+@media (max-width: 600px) { .ui-hero-tools .ui-homebtn .ui-long { display: none; } .ui-hero-tools .ui-homebtn { width: 40px; padding: 0; justify-content: center; } }
 .ui-datecard { position: relative; z-index: 1; align-self: flex-start; background: #f3e8d2; color: #2a1c18; border: 3px solid #2a1c18; box-shadow: 5px 5px 0 #2a1c18; padding: 8px 12px; max-width: 100%; margin-top: auto; }
 .ui-datecard p { margin: 0; }
 .ui-datecard-k { font: 700 10px/1.3 var(--u-sans); letter-spacing: .3em; text-transform: uppercase; color: #b0201f; }
@@ -173,6 +175,8 @@ table { border-collapse: collapse; }
 .ui-wire-run { display: flex; align-items: center; flex: none; padding-left: 18px; }
 .ui-wire-item { display: inline-flex; align-items: baseline; gap: 8px; }
 .ui-wire-item i { font: 700 11px var(--u-sans); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--u-gold); }
+a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, a.ui-wire-item:focus-visible { text-decoration: underline; }
+.ui-wire:hover .ui-wire-track, .ui-wire:focus-within .ui-wire-track { animation-play-state: paused; }
 .ui-wire-sep { color: var(--u-gold); margin: 0 18px; font-size: 11px; }
 .ui-wire.is-static .ui-wire-track { animation: none; }
 .ui-wire.is-static .ui-wire-run[aria-hidden="true"] { display: none; }
@@ -1020,3 +1024,28 @@ html.is-reduced .ui-wire-window { overflow-x: auto; }
 .ui-debrief p { margin: 0 0 4px; }
 .ui-changes { max-height: 360px; overflow: auto; padding-left: 18px; }
 .ui-campaign-cal { padding-left: 20px; } .ui-campaign-cal li.is-done { opacity: 0.6; } .ui-campaign-cal li.is-now { font-weight: 700; }
+/* forum tool row: What's new, search, mark read */
+.ui-ftools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.ui-ftools-search { display: flex; gap: 6px; flex: 1 1 200px; min-width: 0; }
+.ui-ftools-search input { flex: 1; min-width: 0; padding: 6px 10px; border: 2px solid var(--u-edge); border-radius: 8px; background: var(--u-card); color: var(--u-text); font: 14px var(--u-sans); }
+.ui-trow-sep .ui-btn { float: right; margin: -3px 0; }
+.ui-subforums { margin-bottom: 14px; }
+.ui-sig-custom { display: block; font-style: italic; white-space: pre-line; }
+.ui-sig-bio { display: block; opacity: .85; }
+/* the Library's reference desk */
+.ui-ref { margin: 12px 0; }
+.ui-ref figcaption { font: 12px/1.4 var(--u-sans); opacity: .8; margin-bottom: 6px; }
+.ui-ref-scroll { overflow-x: auto; max-width: 100%; }
+.ui-ref-table td, .ui-ref-table th { vertical-align: middle; }
+.ui-ref-table tr.is-mine { background: color-mix(in srgb, var(--u-gold) 22%, transparent); }
+.ui-ref-prem { display: flex; gap: 6px; align-items: center; min-width: 140px; }
+.ui-ref-bar { display: flex; width: 120px; height: 12px; border: 1.5px solid var(--u-edge); border-radius: 3px; overflow: hidden; }
+.ui-ref-bar i { display: block; height: 100%; }
+.ui-ref-fed { display: inline-block; height: 10px; background: var(--u-pc, #1c3f94); border-radius: 2px; max-width: 90px; vertical-align: middle; margin-right: 4px; }
+.ui-ref-temp { display: inline-block; width: 60px; height: 10px; border-radius: 5px; vertical-align: middle; margin-right: 4px; background: linear-gradient(90deg, #3d6fd1 0, #e9b23a 50%, #cf2a2f 100%); -webkit-mask: linear-gradient(90deg, #000 calc(var(--t) * 1%), rgba(0,0,0,.2) 0); mask: linear-gradient(90deg, #000 calc(var(--t) * 1%), rgba(0,0,0,.2) 0); }
+.ui-ref-table small { font-size: 11px; opacity: .8; margin-left: 4px; }
+.ui-ref-h { margin: 14px 0 6px; font: 700 13px var(--u-sans); letter-spacing: .12em; text-transform: uppercase; }
+.ui-ref-notes { border: 1.5px solid var(--u-edge); border-radius: 6px; padding: 6px 10px; margin: 6px 0; }
+.ui-ref-notes summary { cursor: pointer; font-weight: 700; }
+.ui-ref-notes ul { margin: 6px 0 0; padding-left: 18px; }
+.ui-conf { font: 700 10px var(--u-sans); text-transform: uppercase; letter-spacing: .08em; opacity: .7; }

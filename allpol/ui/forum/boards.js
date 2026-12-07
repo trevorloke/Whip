@@ -2,7 +2,7 @@
 // political world of 1979, built each render from the engine's state and views plus the client's own records
 // (ui/forum/store.js). Procedure is expressed as separate boards, the way PolUK and PolCan did it. Reading is
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
-import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex } from '../core.js';
+import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
 import { isSitting, DOC_KINDS } from '../bridge.js';
 import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
@@ -98,7 +98,7 @@ const CATS = [
   { id: 'media', title: 'Press Gallery and media', desc: 'The papers, the wire, radio and television. Note they might be biased.', boards: [
     { id: 'newsstand', name: 'The Newsstand', icon: 'newspaper', desc: 'Several full papers each week: front pages, articles, editorials, columns, letters, cartoons, polls.', href: '#news', kinds: () => [], threads: () => [] },
     { id: 'editorials', name: 'Editorials and polls', icon: 'ballot_box', desc: 'What the papers think and what the pollsters say. Each pollster has a lean; each paper has a stance.', kinds: () => ['letter'], threads: editorialThreads },
-    { id: 'releases', name: 'Press releases', icon: 'typewriter', desc: 'Every MP\'s and party\'s releases. Anyone can post one.', kinds: () => ['press_release'], threads: releaseThreads },
+    { id: 'releases', name: 'Press releases', icon: 'typewriter', desc: 'Every MP\'s and party\'s releases, one thread each. Only the Game Master answers a release; then it closes.', kinds: () => ['press_release'], threads: releaseThreads },
     { id: 'scrums', name: 'Scrums', icon: 'microphone', desc: 'Outside the Chamber after QP: reporters, notebooks and microphones.', kinds: () => [], threads: scrumThreads },
     { id: 'columns', name: 'Columns and op-eds', icon: 'quill', desc: 'The Commentariat, each with a voice. Op-ed pitches arrive in a later milestone.', kinds: () => ['letter'], threads: columnThreads },
     { id: 'letters', name: 'Letters to the editor', icon: 'envelope', desc: 'Readers write in. So can you.', kinds: () => ['letter'], threads: letterThreads },
@@ -171,15 +171,38 @@ function resolvePost(x) {
   return { ...x, author, at: x.at || at(x.week || st().week, x.day ?? 2, x.time || null) };
 }
 function playerThreadDef(t) {
-  return { id: t.id, board: t.board, title: t.title, starter: t.starterWho || who(t.starter), week: t.week, tags: t.tags || [], posts: [], player: true, order: 1 };
+  return { id: t.id, board: t.board, title: t.title, starter: t.starterWho || who(t.starter), week: t.week, tags: t.tags || [], posts: [], player: true, order: 1, locked: !!t.meta?.locked };
 }
 
 // ------------------------------------------------------------------------------------------------ the index
+// Subforums (owner feedback 7 Dec: "use subforums to simplify the main index"): these boards sit under a parent on
+// the index, listed as links beneath it; the parent's counts and New flag include them.
+export const SUBFORUMS = {
+  clerk: ['library', 'archives'],
+  commons: ['business', 'bills', 'committees', 'hansard', 'senate'],
+  qp: ['so43'],
+  caucus: ['regional_caucus', 'caucus_committees', 'whip'],
+  hq: ['party_forum'],
+  cabinet: ['department', 'treasury'],
+  editorials: ['columns', 'letters', 'bookshop'],
+  broadcast: ['scrums', 'gossip'],
+  provinces: ['cities', 'byelections'],
+  pm: ['groups'],
+};
+export const PARENT = Object.fromEntries(Object.entries(SUBFORUMS).flatMap(([p, kids]) => kids.map((k) => [k, p])));
+/** The visible subforums of a board, for the index row and the board page. */
+export function subforumsOf(id, c = ctx()) {
+  return (SUBFORUMS[id] || []).filter((k) => BOARDS[k]?.show(c)).map((k) => { const x = boardSummary(k, c); return { id: k, name: x.name, unread: x.unread, threads: x.threads, posts: x.posts, desc: x.desc, locked: x.locked }; });
+}
 export function indexView() {
   const c = ctx();
   return CATS.filter((cat) => !cat.show || cat.show(c)).map((cat) => ({
     id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.p.party)}` : cat.title, desc: cat.id === 'party' ? `Private to the ${ptagLong(c.p.party)} caucus and party.` : cat.desc,
-    boards: cat.boards.filter((b) => BOARDS[b.id].show(c)).map((b) => boardSummary(b.id, c)),
+    boards: cat.boards.filter((b) => BOARDS[b.id].show(c) && !(PARENT[b.id] && BOARDS[PARENT[b.id]].show(c))).map((b) => {
+      const x = boardSummary(b.id, c);
+      const sub = subforumsOf(b.id, c);
+      return sub.length ? { ...x, sub, threads: x.threads + sub.reduce((n, k) => n + k.threads, 0), posts: x.posts + sub.reduce((n, k) => n + k.posts, 0), unread: x.unread || sub.some((k) => k.unread) } : x;
+    }),
   })).filter((cat) => cat.boards.length);
 }
 const ptagLong = (p) => ({ PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[p] || p);
@@ -245,9 +268,10 @@ function libraryThreads(c) {
   const out = [{ id: 'lib-procedure', title: 'How the House works: a primer for new members', starter: LIBRARY(), week: 1, sticky: true, tags: ['Sticky'], posts: [
     P('post', LIBRARY(), 1, 0, '09:00', ['The House of Commons sits Monday to Friday when in session. Each day begins with routine proceedings; members may rise under Standing Order 43 to make a short statement; then comes the oral question period, about forty minutes, in which the opposition questions the ministry.', 'Government business follows: bills at first reading (introduced without debate), second reading (the principle), committee and report stage (the detail), and third reading. A recorded division is called when five members rise; the bells ring, and members stand in their places to be counted, the yeas first, then the nays.', 'A minority government survives as long as it keeps the confidence of the House. Defeat on a confidence motion, such as the budget or a want-of-confidence amendment, normally means dissolution and an election.', 'Wednesday mornings belong to the party caucuses, which meet in private. The whip assigns duty, pairs absent members and keeps the list for Question Period.']),
   ] }];
-  for (const [t, list] of Object.entries(topics).slice(0, 10)) {
-    out.push({ id: `lib-${t}`, title: `Reference: ${t.replace(/_/g, ' ')}`, starter: LIBRARY(), week: 1, posts: list.slice(0, 8).map((f, i) => P('post', LIBRARY(), 1, 1, `${String(9 + i).padStart(2, '0')}:00`, [`${f.text} [${f.conf}]`])) });
-  }
+  // one graphic-rich reference post in place of a thread per topic and per province (owner feedback 7 Dec)
+  out.push({ id: 'lib-reference', title: 'The reference desk: Canada in 1979 at a glance', starter: LIBRARY(), week: 1, sticky: true, tags: ['Sticky'], locked: true, posts: [
+    P('post', LIBRARY(), 1, 1, '09:00', ['Everything a new member asks the Library for in the first month, in one place: the provinces and their premiers, the legislatures, the federal seats, and the reference notes by subject. Each fact carries its confidence.'], { figure: referenceFigure(c, topics) }),
+  ] });
   const cal = c.w.calendar || {};
   out.push({ id: 'lib-calendar', title: 'The parliamentary calendar, 1979', starter: LIBRARY(), week: 1, posts: [P('post', LIBRARY(), 1, 2, '10:00', [
     ...(cal.sittings || []).map((x) => `Sitting: ${x.from} to ${x.to} (${x.note || 'session ' + x.session}) [${x.conf}]`),
@@ -255,6 +279,20 @@ function libraryThreads(c) {
     cal.recessNote || '',
   ].filter(Boolean))] });
   return out;
+}
+const PROV_PARTY_COL = { PC: '#1c3f94', LIB: '#d71920', NDP: '#f37021', SC: '#0b7a3e', PQ: '#3d8fd1', UN: '#7a5c2e' };
+/** The reference desk's figure: a province table with legislature bars and premiers, then the notes by subject. */
+function referenceFigure(c, topics) {
+  const pv = c.w.provincesData || [];
+  const fedTotal = pv.reduce((n, x) => n + (x.federalSeats || 0), 0) || 282;
+  const bar = (st0, total) => `<span class="ui-ref-bar" role="img" aria-label="${esc(Object.entries(st0 || {}).map(([k, v]) => `${k} ${v}`).join(', '))}">${Object.entries(st0 || {}).map(([k, v]) => `<i style="width:${((100 * v) / Math.max(1, total)).toFixed(1)}%;background:${PROV_PARTY_COL[k] || PROV_PARTY_COL[mapParty(k)] || '#8a8f99'}" title="${esc(k)} ${esc(v)}"></i>`).join('')}</span>`;
+  const rows = pv.map((x) => {
+    const prem = x.premier?.npcId ? who(x.premier.npcId) : null;
+    return `<tr${x.code === c.prov ? ' class="is-mine"' : ''}><th scope="row">${esc(x.name)}</th><td class="ui-ref-prem">${prem ? art.face(prem, { size: 'xs' }) : ''}<span>${esc(x.premier?.name || '—')}${x.premier?.party ? ` <b>${esc(x.premier.party)}</b>` : ''}</span></td><td>${bar(x.standings, x.seatsLegislature)}<small>${esc(x.seatsLegislature)} seats</small></td><td><span class="ui-ref-fed" style="width:${Math.max(4, (100 * (x.federalSeats || 0)) / fedTotal * 2.5).toFixed(0)}%"></span><small>${esc(x.federalSeats)}</small></td><td><span class="ui-ref-temp" style="--t:${Number(x.temperature) || 50}"></span><small>${esc(x.temperature)}</small></td></tr>`;
+  }).join('');
+  const table = pv.length ? `<figure class="ui-ref"><figcaption>The provinces and territories. Legislature standings as of each one's last general election; federal seats under the 1976 representation order; federal–provincial temperature is a game estimate (0 cold, 100 warm).</figcaption><div class="ui-ref-scroll"><table class="ui-table ui-ref-table"><thead><tr><th scope="col">Province</th><th scope="col">Premier</th><th scope="col">Legislature</th><th scope="col">Federal seats</th><th scope="col">Temperature</th></tr></thead><tbody>${rows}</tbody></table></div></figure>` : '';
+  const notes = Object.entries(topics).slice(0, 12).map(([t, list]) => `<details class="ui-ref-notes"><summary>${esc(t.replace(/_/g, ' ').replace(/^./, (m) => m.toUpperCase()))} <small>${list.length} note${list.length === 1 ? '' : 's'}</small></summary><ul>${list.slice(0, 12).map((f) => `<li>${esc(f.text)} <span class="ui-conf">${esc(f.conf || '')}</span></li>`).join('')}</ul></details>`).join('');
+  return `${table}${notes ? `<h4 class="ui-ref-h">Reference notes by subject</h4>${notes}` : ''}`;
 }
 function archiveThreads(c) {
   const out = [];
@@ -475,7 +513,8 @@ function releaseThreads(c) {
     const posts = [];
     for (const id of r.shuffle([...C.ministers()]).slice(0, 2)) { const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '10:30', [`${who(id)?.name}, ${who(id)?.role}, said today: ${C.partyLine(i2, 'PC') || ''}`], { title: i2?.title })); }
     for (const party of ['LIB', 'NDP']) { const id = r.pick(C.mpsOf(party)); const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '13:15', [C.partyLine(i2, party) || ''], { title: i2?.title, releaseFrom: `Office of ${who(id)?.name}, ${{ LIB: "Liberal Party of Canada", NDP: "New Democratic Party" }[party] || ptag(party)}` })); }
-    out.push({ id: `rel-${wk}`, title: `Releases: ${weekOfLabel(wk)}`, starter: posts[0]?.author, week: wk, posts });
+    // one thread per release, closed: a release is read, not argued with (owner feedback 7 Dec)
+    posts.forEach((x, i) => out.push({ id: `rel-${wk}-${i}`, title: x.title ? `${x.author?.name || 'Release'}: ${x.title}` : `Release from ${x.author?.name || 'an MP'}`, starter: x.author, week: wk, posts: [x], locked: true, tags: ['Press release'] }));
   }
   return out;
 }
@@ -547,14 +586,16 @@ function ridingThreads(c) {
   return out;
 }
 function provinceThreads(c) {
-  return (c.w.provincesData || []).map((pv) => {
+  const pointer = { id: 'prov-reference', title: 'All the provinces at a glance: see the Library\'s reference desk', starter: LIBRARY(), week: 1, sticky: true, tags: ['Sticky'], locked: true, posts: [P('post', LIBRARY(), 1, 1, '09:00', ['The premiers, the legislatures, the federal seats and the temperature between each capital and Ottawa are on one page in the Library of Parliament: "The reference desk: Canada in 1979 at a glance". Below, a thread for each province with something happening: a provincial election, or your own province.'])] };
+  // only provinces with news (an election this year so far) or the player's own keep a thread of their own
+  return [pointer, ...(c.w.provincesData || []).filter((pv) => pv.code === c.prov || (pv.nextElection && pv.nextElection <= isoOf(c.week, 6) && pv.nextElection >= '1979-06-04')).map((pv) => {
     const wk = pv.nextElection && pv.nextElection <= isoOf(c.week, 6) && pv.nextElection >= '1979-06-04' ? Math.max(1, Math.min(c.week, weekOfIso(pv.nextElection))) : 1;
     const premier = pv.premier?.npcId ? who(pv.premier.npcId) : pv.premier ? extra(`gen_premier_${pv.code}`, pv.premier.name, `Premier of ${pv.name}`, { party: mapParty(pv.premier.party) }) : CLERK();
     const st0 = Object.entries(pv.standings || {}).map(([k, v]) => `${k} ${v}`).join(', ');
     const posts = [P('post', premier, wk, 1, '11:00', [`${pv.name}: ${pv.seatsLegislature} seats in the legislature (${st0}; ${pv.standingsAsOf}). ${pv.federalSeats} federal seats.`, `Federal–provincial temperature: ${pv.temperature}/100 (a game estimate).`])];
     if (pv.nextEvent?.historicalResult && pv.nextElection && pv.nextElection <= isoOf(c.week, 6)) posts.push(P('system', null, weekOfIso(pv.nextElection), 1, '23:00', `${pv.nextEvent.event}, ${pv.nextElection}: ${Object.entries(pv.nextEvent.historicalResult).map(([k, v]) => `${k} ${v}`).join(', ')} [${pv.conf?.nextElection || 'firm'}].`));
     return { id: `prov-${pv.code}`, title: `${pv.name}${pv.premier ? ` · Premier ${pv.premier.name} (${pv.premier.party})` : ''}`, starter: premier, week: posts.length > 1 ? weekOfIso(pv.nextElection) : 1, tags: pv.code === c.prov ? ['Your province'] : [], posts };
-  });
+  })];
 }
 const mapParty = (p) => ({ PC: 'PC', LIB: 'LIB', NDP: 'NDP', SC: 'SC', SoCred: 'SC', 'Social Credit': 'SC', PQ: 'OTH', UN: 'OTH' }[p] || 'OTH');
 function weekOfIso(iso) { return Math.max(1, Math.floor((Date.parse(iso) - Date.parse('1979-06-04')) / (7 * 864e5)) + 1); }

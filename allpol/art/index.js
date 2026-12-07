@@ -9,7 +9,7 @@ export { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, 
 export { REAL_LOOKS, FICTIONAL_LOOKS } from './looks.js';
 export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
 // party and place
-export { emblem, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
+export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
 export { chamber, divisionText, layoutSeats } from './chamber.js';
 // news kit

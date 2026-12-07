@@ -117,7 +117,7 @@ function latestPlayerDoc(week) {
 }
 function threadLinks(week, mine) {
   const out = [];
-  if (mine) out.push({ id: `rel-${week}`, title: 'Press releases this week' });
+  if (mine) { const t = Object.values(st().ui?.threads || {}).find((x) => x.board === 'releases' && x.week === week); out.push(t ? { id: t.id, title: t.title } : { id: `rel-${week}-0`, title: 'Press releases this week' }); }
   if (st().house?.sitting) out.push({ id: `qp-${week}`, title: 'Oral Questions this week' });
   return out;
 }

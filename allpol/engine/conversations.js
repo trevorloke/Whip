@@ -88,13 +88,16 @@ export function openThread(state, world, { npcId, channel = 'phone', topic = '',
   if (existing) return { threadId: existing.id, existing: true };
   const hours = channelHours(channel, 1);
   if (hours > freeHours(state) + 1e-9) return { refused: true, reason: `Needs ${hours} free hours this week.` };
+  // Anyone can be written to, invited or not (owner feedback 7 Dec); a cold approach that is not put through becomes
+  // an unsolicited message: the player's words are delivered, and they may get no reply.
   const tried = (state.flags.reachTried ||= {});
+  let unsolicited = false, reason = null, chance = null;
   if (!opener) {
     const c = reachChance(state, world, npcId);
     if (c < 1) {
-      if (tried[npcId] === state.week) return { refused: true, reason: 'Their office has already said no this week.' };
-      tried[npcId] = state.week;
-      if (!rngFor(state, 'reach', npcId).chance(c)) return { refused: true, reason: `${card(state, world, npcId).name}'s office says they will get back to you.`, chance: round(c, 2) };
+      chance = round(c, 2);
+      if (tried[npcId] === state.week) { unsolicited = true; reason = 'Their office has already said no this week. You can still leave a message; they may not reply.'; }
+      else { tried[npcId] = state.week; if (!rngFor(state, 'reach', npcId).chance(c)) { unsolicited = true; reason = `${card(state, world, npcId).name}'s office says they will get back to you. Leave a message; they may not reply.`; } }
     }
   }
   const id = `t_${String(state.nextThreadId++).padStart(4, '0')}`;
@@ -105,10 +108,11 @@ export function openThread(state, world, { npcId, channel = 'phone', topic = '',
     id, channel, npcId, participants: [p.id, npcId], privacy: ch.private ? 'private' : 'public', openedBy: opener ? npcId : p.id, openedWeek: state.week,
     lastWeek: state.week, status: 'open', topic: truncWords(stripTags(topic), 12), exchanges: [], summary: null, pinned: false, warmerUsed: false,
     menusOffered: [], dealsAccepted: [], promises: [], leakRisk: leakRisk(state, world, { channel, npcId }), againstLeader: false, opener: opener?.purpose || null,
+    ...(unsolicited ? { unsolicited: true } : {}),
   };
   state.stats.threadsOpened++;
-  noteScene(state, npcId);
-  return { threadId: id };
+  if (!unsolicited) noteScene(state, npcId);
+  return unsolicited ? { threadId: id, unsolicited: true, reason, chance } : { threadId: id };
 }
 
 /** Leak risk of a thread per sitting (§11A.4): traits of fictional participants only (real people never leak). */
@@ -177,7 +181,7 @@ export function prepareExchange(state, world, threadId, text) {
   const t = state.threads[threadId];
   if (!t || t.status !== 'open') return { ok: false, error: 'That conversation is closed.' };
   const a = allowance(state);
-  if (a.used + 1 > a.cap + 1e-9) return { ok: false, error: "Their office takes a message: you've used this week's conversations.", allowance: true };
+  if (!t.unsolicited && a.used + 1 > a.cap + 1e-9) return { ok: false, error: "Their office takes a message: you've used this week's conversations.", allowance: true };
   const ch = CHANNELS[t.channel];
   const mine = t.exchanges.filter((e) => e.who === state.player.id).length;
   if (mine >= ch.cap) return { ok: false, error: `A ${ch.label.toLowerCase()} runs to ${ch.cap} exchanges.`, cap: true };
@@ -189,6 +193,17 @@ export function prepareExchange(state, world, threadId, text) {
   const hours = channelHours(t.channel, exchangeNo);
   if (exchangeNo > 1 && hours > freeHours(state) + 1e-9) return { ok: false, error: 'No free hours left this week for the call.' };
   return { ok: true, text: clean, exchangeNo, cap: ch.cap, hours, menus: buildMenus(state, world, t) };
+}
+
+/** An unsolicited message is delivered and the thread closes unanswered: no GM call, no allowance, no regard. */
+export function deliverUnanswered(state, threadId, text) {
+  const t = state.threads[threadId];
+  t.exchanges.push({ who: state.player.id, text, week: state.week });
+  t.lastWeek = state.week;
+  t.status = 'closed';
+  t.closedWeek = state.week;
+  t.summary = 'Message delivered. No reply: they owe you nothing, and may never answer.';
+  return { threadId, delivered: true, noReply: true, closed: true };
 }
 
 /**

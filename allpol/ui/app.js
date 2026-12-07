@@ -76,7 +76,11 @@ function shell(body) {
   const left = hoursLeft(desk);
   const feed = latestFeed();
   const outletName = (id) => W()?.outletById?.[id]?.name || null;
-  const wire = wireItems(feed?.ticker || [], outletName);
+  const wk = feed?.week || s.week;
+  // every Wire item links to its story: a paper's lead to that paper, the TV lead to the bulletin, the rest to the stand
+  const pageOf = (t) => (feed?.pages || []).find((pg) => String(pg.lead?.headline || '').toUpperCase() === t);
+  const hrefOf = (it) => { const pg = pageOf(it.text); if (pg) return `#news/paper/${wk}/${pg.outlet.id}`; if (feed?.tv?.lead?.headline && String(feed.tv.lead.headline).toUpperCase() === it.text) return `#news/tv/${wk}`; return `#news/${wk}`; };
+  const wire = wireItems(feed?.ticker || [], outletName, hrefOf);
   const gm = S.game.gmStatus();
   const L = gmLabel(gm);
   const me = who(s.player.id);
@@ -89,14 +93,14 @@ function shell(body) {
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
   <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
     <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : 'The 31st Parliament · Ottawa'}</span></a>
-    <div class="ui-hero-tools"><button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
+    <div class="ui-hero-tools"><button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
     <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free</a>` : '<a href="#wrap">the week is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
   </header>
   ${wireHtml(wire, { fallback: `${weekOfLabel(s.week)} · ${desk.sessionLabel}` })}
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short]) => id === 'more'
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
-  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} Unread posts</a><a href="#settings">${art.icon('key', { size: 16 })} Menu: save, export, restart, new character</a></div>
+  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('lamp', { size: 16 })} Home menu</a><a href="#settings">${art.icon('key', { size: 16 })} Menu: save, export, restart, new character</a></div>
   <div class="ui-layout"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
   <footer class="ui-foot"><p><b>A work of fiction.</b> Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period with original drawn mastheads, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;
 }

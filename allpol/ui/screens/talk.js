@@ -63,7 +63,7 @@ function newConvo() {
   <label class="ui-field"><span>Who? Your Rolodex, or search everyone on the Hill</span><input type="search" value="${esc(q)}" data-pm-q placeholder="A name"></label>
   <ul class="ui-people-pick">${pool.filter(Boolean).map((w) => `<li class="${newTo === w.id ? 'is-on' : ''}"><button type="button" data-action="pm-to" data-npc="${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}<i>${esc(w.role || '')}</i>${w.regard ? `<i>${esc(w.regard.label)}</i>` : ''}</span></button></li>`).join('') || '<li class="ui-empty">Nobody by that name.</li>'}</ul>
   ${to ? `<div class="ui-panel"><h3>To ${art.nameTag(to)}</h3><fieldset class="ui-fs ui-fs--row"><legend>How</legend>${chans.map(([k, c]) => `<label class="ui-opt${k === 'phone' ? ' is-on' : ''}${c.sittingOnly && !sitting ? ' is-disabled' : ''}"><input type="radio" name="pm-ch" value="${k}" ${k === 'phone' ? 'checked' : ''} ${c.sittingOnly && !sitting ? 'disabled' : ''}><b>${esc(c.label)}</b></label>`).join('')}</fieldset>
-  <label class="ui-field"><span>About</span><input type="text" data-pm-topic maxlength="80" placeholder="The Lift Lock, the vote on Thursday…"></label><button type="button" class="ui-btn ui-btn--gold" data-action="pm-open">Get in touch</button>${inRolodex(s, newTo) ? '' : '<p class="ui-dim">Not in your Rolodex: their office may not put you through.</p>'}</div>` : ''}</section>`;
+  <label class="ui-field"><span>About</span><input type="text" data-pm-topic maxlength="80" placeholder="The Lift Lock, the vote on Thursday…"></label><button type="button" class="ui-btn ui-btn--gold" data-action="pm-open">Get in touch</button>${inRolodex(s, newTo) ? '' : '<p class="ui-dim">Not in your Rolodex: their office may not put you through. You can always leave a message, but they may not reply.</p>'}</div>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a conversation
@@ -100,7 +100,7 @@ export async function onAction(act, el) {
     const topic = document.querySelector('[data-pm-topic]')?.value || '';
     const r = g().openThread({ npcId: newTo, channel: ch, topic });
     touch();
-    if (r.threadId) { newTo = null; q = ''; location.hash = `#pm/${r.threadId}`; } else toast(esc(r.reason || 'No answer.'), { kind: 'warn' });
+    if (r.threadId) { if (r.unsolicited) toast(esc(r.reason), { kind: 'warn' }); newTo = null; q = ''; location.hash = `#pm/${r.threadId}`; } else toast(esc(r.reason || 'No answer.'), { kind: 'warn' });
     return true;
   }
   if (act === 'pm-send') {
@@ -119,6 +119,7 @@ export async function onAction(act, el) {
       const r = await g().sendMessage(tid, text, { onDelta: (soFar) => { if (typing) { try { art.typeOut(typing, soFar); } catch { typing.textContent = soFar; } } } });
       touch();
       if (r?.refused || r?.error) toast(esc(r.reason || r.error), { kind: 'warn' });
+      if (r?.noReply) toast('Delivered. No reply: they may never answer.');
       if (r?.promise) toast(`A promise is on the books: ${esc(r.promise.text || r.promise.label || 'see your Career page')}.`);
       if (r?.deal?.accepted) toast('A deal. It is on the books.');
     } catch (e) { toast(esc(e.message), { kind: 'error' }); }

@@ -3,6 +3,8 @@
 import { S, g, st, W, art, esc, prefs, setPref, toast, touch, weekOfLabel, gmMode, gmLabel } from '../core.js';
 import { listSaves, loadGame, importSave } from '../../engine/api.js';
 import { exportSave } from './week.js';
+import { ui as forumUi } from '../forum/store.js';
+import { setSignature } from '../forum/people.js';
 
 let saves = null;
 let credits = null;
@@ -28,6 +30,7 @@ export function render() {
   <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--gold" data-action="save-slot">Save</button><button type="button" class="ui-btn" data-action="export-save">Export save file</button><button type="button" class="ui-btn" data-action="game-restart">Restart (new game)</button></div>
   <div class="ui-tray-acts"><button type="button" class="ui-btn" data-action="game-successor" data-mode="retire">Retire ${esc(s.player.name)} and continue with a new character</button><button type="button" class="ui-btn" data-action="game-successor" data-mode="death">Kill off ${esc(s.player.name)} and continue with a new character</button></div>
   <p class="ui-help">A new character joins the same world: the same Parliament, parties, people and papers. ${esc(s.player.name)}'s seat, if any, goes to a by-election.</p></section>` : ''}
+  ${s ? `<section class="ui-panel"><h2>Your forum signature</h2><p class="ui-help">Shown under every post you make, after your career lines. Up to 300 characters; **bold**, *italic* and new lines work.</p><label class="ui-field"><span>Signature</span><textarea rows="3" maxlength="300" data-sig>${esc(forumUi().sig || '')}</textarea></label><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="save-sig">Save signature</button></section>` : ''}
   <section class="ui-panel"><h2>Saves</h2>${saves ? (saves.length ? `<ul class="ui-saves">${saves.map((x) => `<li><b>${esc(x.player || 'A member')}</b> · week ${esc(x.week)} · ${esc(x.slot)}${x.savedAt ? ` · ${esc(String(x.savedAt).slice(0, 16).replace('T', ' '))}` : ''}<button type="button" class="ui-btn ui-btn--small" data-action="load-slot" data-slot="${esc(x.slot)}">Load</button></li>`).join('')}</ul>` : '<p class="ui-dim">No saves in this browser.</p>') : '<p class="ui-dim">Reading saves…</p>'}
   <div class="ui-tray-acts">${s ? `<button type="button" class="ui-btn" data-action="save-slot">Save to a new slot</button><button type="button" class="ui-btn" data-action="export-save">Export a file (.allpol)</button>` : ''}<label class="ui-btn ui-file">Import a file<input type="file" accept=".allpol,application/gzip,application/json" data-import hidden></label></div>
   <p class="ui-help">Saves live in this browser (IndexedDB). Export a file to move a game to another device.</p></section>
@@ -70,6 +73,7 @@ export async function mount(root) {
   }
 }
 export async function onAction(act, el) {
+  if (act === 'save-sig') { setSignature(document.querySelector('[data-sig]')?.value || ''); touch(); toast('Signature saved.'); return true; }
   if (act === 'load-slot') {
     try { S.game = await loadGame(S.world, el.dataset.slot, { gmMode: gmMode(), now: () => new Date().toISOString() }); S.wireGame(); touch(); location.hash = '#index'; } catch (e) { toast(`Could not load: ${esc(e.message)}`, { kind: 'error' }); }
     return true;

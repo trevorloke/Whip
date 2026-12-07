@@ -8,7 +8,7 @@ import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
 import { validatePlan, presetPlan, expected, fixedBlocks } from './activities.js';
 import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './writing.js';
-import { openThread as openT, prepareExchange, applyReply, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
+import { openThread as openT, prepareExchange, applyReply, deliverUnanswered, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
 import { openArc, stopConditions } from './events.js';
 import { contestByElection } from './elections.js';
@@ -193,6 +193,7 @@ export class Game {
     const prep = prepareExchange(s, w, threadId, text);
     if (!prep.ok) return { threadId, error: prep.error, allowance: { used: s.allowance.used, cap: s.allowance.cap } };
     const t = s.threads[threadId];
+    if (t.unsolicited) { const out = deliverUnanswered(s, threadId, prep.text); this.changed(); return out; }
     const payload = buildPayload(s, w, 'npc_turn', { thread: t, text: prep.text, menus: prep.menus, exchangeNo: prep.exchangeNo, cap: prep.cap });
     const res = await this.gm.call('npc_turn', payload, { onDelta });
     const reply = res?.ok ? res.result : { reply: 'Let me get back to you on that.', mood: 'neutral', intent: 'no_change' };
