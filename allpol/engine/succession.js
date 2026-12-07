@@ -18,7 +18,8 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
   const obit = state.ending?.obituary || obituary(state, world, { mode });
   (state.circle.legacy ||= []).push({ id: old.id, name: old.name, party: old.party, ridingId: old.ridingDeferred ? null : old.ridingId, position: old.position || 'mp', week: state.week, how: mode === 'death' ? 'died' : 'retired', posts: (old.posts || []).map((x) => x.post), look: old.look || null, gender: old.gender, born: old.born, obit: { headline: obit.headline, dek: obit.dek, when: obit.when, years: obit.years, paper: obit.paper, paragraphs: obit.paragraphs, tributes: obit.tributes } });
   if (state.circle.legacy.length > 12) state.circle.legacy.splice(0, state.circle.legacy.length - 12);
-  (state.continuityWire ||= []).push({ week: state.week, text: obit.headline });
+  // the wire carries it in the week the story goes on (this week's papers are already printed)
+  (state.continuityWire ||= []).push({ week: state.week + 1, text: obit.headline });
   state.log.push({ week: state.week, type: mode === 'death' ? 'player_died' : 'player_retired', id: old.id });
   const seat = state.ridings[old.ridingId];
   if (seat?.mp === old.id) {

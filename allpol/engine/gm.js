@@ -215,8 +215,72 @@ function judgeResult(payload, world, scores, flags, rng, kind) {
   return out;
 }
 const INTENT_BY_MOOD = { friendly: ['warmer', 'no_change', 'wants_something', 'offers_deal'], neutral: ['no_change', 'wants_something', 'offers_deal', 'warmer'], guarded: ['no_change', 'cooler', 'refuses'], hostile: ['cooler', 'refuses', 'ends_meeting'] };
+// ------------------------------------------------------------------------------------------------ an interview (desk)
+// A politician interviewed by a Gallery reporter answers the question: a position in the first sentence, a reason
+// with something of the week in it, and where the answer stops. No bargaining: a reporter is offered no deals.
+const IV_PRINCIPLE = {
+  PC: ['We said in the campaign that the country had to live within its means, and nothing since has changed my mind', 'This party believes the provinces are partners, not branch offices, and governs or opposes on that footing', 'Canadians were promised a government that listens, and I intend to see that they have one'],
+  LIB: ['This party built the instruments that hold the country together, and it will not see them run down', 'A strong national government is not an accident of history; it is why there is a country to argue about', 'We will be judged on whether ordinary families are better off, and that is the right test'],
+  NDP: ['Somebody in that House has to speak for people who work for wages, and it falls to us', 'The two old parties trade places and the same people pay; we intend to change who pays', 'We would rather be right early than popular late'],
+  SC: ['Our people sent us to Ottawa to speak for the regions, and that is all we have ever done', 'Money should serve families and not the other way round; we have said it for forty years', 'We are few, and we are listened to when the count is close'],
+};
+const IV_TOPIC = [
+  [/budget|estimates|spending|tax/i, (b) => (b.inGov ? [`The budget will ask something of everyone, and I will defend every line of it`, `There is no painless budget with inflation at ${b.facts.pi} per cent, and the government will not pretend there is`] : [`We will read the budget before we judge it, but nothing I have heard suggests we can vote for it`, `A budget is a choice about who pays, and I expect this government to choose the people who always pay`])],
+  [/leader|leadership|convention|caucus|revolt|unity in/i, (b) => (b.role === 'pm' || b.role === 'leader' ? [`I lead this party and I intend to go on leading it; the members will have their say when the party's constitution gives it to them`, `Leaders are judged at conventions and at elections, and I am content to face both`] : b.facts.race ? [`The party will choose, and whoever it chooses will have my support the morning after`, `A leadership race is the one time a party tells the truth about itself, and I do not intend to interrupt it`] : [`The leader has my support, and would have it if you asked me with the notebook closed`, `Caucus argues in private and votes together in public; that is not disunity, that is a party`])],
+  [/election|campaign|polls?|gallup|by-election/i, (b) => (b.inGov ? [`We were elected to govern, not to campaign, and we will govern for as long as the House allows`, `${b.facts.poll ? `A poll at ${b.facts.poll.gov} per cent is a photograph, and I have been in politics long enough to distrust photographs` : 'I do not govern by polls and I do not lose sleep over them'}`] : [`We are ready whenever the government finds the nerve to ask the country`, `${b.facts.poll && b.facts.poll.lead !== undefined ? `The polls say what the doorsteps say: people have had a look at this government and are not impressed` : 'People have had a look at this government and are not impressed'}`])],
+  [/minority|confidence|house|parliament|vote/i, (b) => (b.facts.minority ? (b.inGov ? [`We are ${b.facts.short} votes short of a majority and we govern as though every one of them mattered, because it does`, `A minority concentrates the mind; this government will put its program forward and let the House answer for the result`] : [`The government has ${b.facts.govSeats} seats and behaves as though it had two hundred; that will end the day the opposition counts together`, `We will support what deserves support and defeat what does not, and the government has been told which is which`]) : [`The numbers in the House are what they are; the argument is about what is done with them`, `A majority can pass anything; that is exactly why it has to be watched`])],
+];
+const IV_REASON = [
+  (b) => (/rate|inflation|price|budget|mortgage|deficit|econom|debt|tax/i.test(`${b.say} ${b.topic}`) ? `With inflation at ${b.facts.pi} per cent and the bank rate at ${b.facts.bank}, nobody in my position has the luxury of a vague answer.` : null),
+  (b) => (/job|employ|plant|industr|region|recession|auto|fish|work/i.test(`${b.say} ${b.topic}`) ? `Unemployment is ${b.facts.u} per cent this ${b.facts.month}, and every one of those people has a member of Parliament.` : null),
+  (b) => (b.riding ? `I hear about ${b.say} in ${b.riding} every weekend, and they do not ask me for the party line.` : null),
+  (b) => (b.facts.minority ? `In a House where the government is ${b.facts.short} short, what each of us says on ${b.say} is counted, and I know it.` : null),
+  (b) => (b.rivalLine ? `The ${b.rivalAdj}s say, and I am quoting them fairly, that "${String(b.rivalLine).split(/(?<=[.!?])\s+/)[0].replace(/[.!?]$/, '')}". I think the country can tell the difference.` : null),
+  (b) => (b.portfolio ? `I answer for it as ${b.portfolio}, and I would rather be held to a plain answer than excused for a clever one.` : null),
+  (b) => (b.facts.poll ? `The ${b.facts.poll.name} has the government at ${b.facts.poll.gov}; ${b.inGov ? 'I would rather be right on this than comfortable' : 'people have noticed who is asking the questions'}.` : null),
+  (b) => `I have said the same thing in caucus, and I will say it in the House when I am called.`,
+  (b) => `It is ${b.facts.month}; ask me again in the spring and you will get the same answer.`,
+];
+const IV_LIMIT = ['You may print that.', 'That is on the record, with my name on it.', 'I will not put a date on it for you.', 'That is as far as I go today.', 'Beyond that you will have to wait for the House.', 'Quote me exactly or not at all.', 'I would say the same to your editor.', 'If that is not clear enough, the fault is not mine.'];
+const IV_BACKGROUND = [
+  (b) => `Not for attribution: on ${b.say} the public position and the private one are closer than you would think, and where they differ the private one is more worried.`,
+  (b) => `Notebook down? Then here it is: nobody in our caucus wants to be the one who moved first on ${b.say}, and so nobody has.`,
+  (b) => `Between us, the numbers are not there yet on ${b.say}. They may be by the time the House rises. You did not hear that from me.`,
+  (b) => `On background: there is more unease about ${b.say} on our own benches than you have printed, and less than the other side hopes.`,
+  (b) => `Not from me: ${b.inGov ? 'the people around the Prime Minister' : 'the people around the leader'} have been told what the caucus thinks about ${b.say}, twice, and are deciding whether to hear it.`,
+];
+const IV_HARD = ['My critics are entitled to their view, and I am entitled to the facts.', 'That is a fair question put unfairly, and I will answer the fair part.', 'I have been called worse by better.', 'Ducking is what one does when one has no answer. Here is mine.', 'Write that I did not flinch at the question.'];
+const IV_AGAIN = ['What has changed is that I have now said it twice, to the same reporter, in the same week.', 'Nothing has changed, which is rather the point of having a position.', 'You have heard it before because it was true before.', 'I am consistent. In this town that passes for news.'];
+const IV_REFUSE = [(b) => `I have nothing to say to ${b.outlet} about ${b.say}, and you may print that I declined.`, (b) => `No comment on ${b.say}. I mean that as a complete sentence.`, (b) => `I do not give interviews on ${b.say} while it is before caucus. Ring me afterwards.`];
+function interviewResult(payload, rng) {
+  const b = payload.deskInterview, ctx = payload.ctx || {};
+  const label = String((ctx.npc?.facts || []).find((f) => String(f).startsWith('Regard:')) || '').toLowerCase();
+  const mood = /ally|warm/.test(label) ? 'friendly' : /enemy/.test(label) ? 'hostile' : /cold/.test(label) ? 'guarded' : 'neutral';
+  const k = (b.n - 1) + Math.floor(rng.next() * 7);
+  const unused = (pool) => { const said = b.said.join(' '); const free = pool.filter((x) => typeof x === 'string' && !said.includes(x.slice(0, 28))); return free.length ? free : pool; };
+  if (mood === 'hostile' && rng.next() < 0.6) { const t = pick(rng, IV_REFUSE)(b); return { reply: t, intent: 'refuses', deal: null, asks: null, perception: null, mood }; }
+  if (b.background) {
+    const first = unused(IV_BACKGROUND.map((f) => f(b)));
+    const line = b.lines.length ? `For what it is worth, the line you will be given is "${String(b.lines[k % b.lines.length]).split(/(?<=[.!?])\s+/)[0].replace(/[.!?]$/, '')}", and most of us mean it.` : '';
+    return { reply: [pick(rng, first), line].filter(Boolean).join(' '), intent: 'no_change', deal: null, asks: null, perception: null, mood };
+  }
+  // the position: the party's own line on the file from the side it sits on, or a plain statement on the subject
+  let position = null;
+  if (b.lines.length) position = unused(b.lines)[k % unused(b.lines).length];
+  if (!position) { const T = IV_TOPIC.find(([re]) => re.test(`${b.asked} ${b.topic}`)); if (T) { const opts = unused(T[1](b)); position = `${opts[k % opts.length]}.`; } }
+  if (!position) { const P = unused(IV_PRINCIPLE[b.party] || IV_PRINCIPLE.LIB); position = `${P[k % P.length]}; that is where I start on ${b.say}, and it is where I will finish.`; }
+  const verdict = b.yesno ? (b.inGov ? pick(rng, ['Yes.', 'Yes, and in this session.', 'Not in those words, but yes.', 'That is the intention.']) : pick(rng, ['No.', 'No, and I will tell you why.', 'Not while this government is drafting it.', 'We have not been given a reason to.'])) : '';
+  const reasons = unused(IV_REASON.map((f) => f(b)).filter(Boolean));
+  const reason = reasons.length ? reasons[Math.floor(rng.next() * Math.min(reasons.length, 4))] : '';
+  const turn = b.hard ? pick(rng, unused(IV_HARD)) : b.again && b.n > 1 ? pick(rng, unused(IV_AGAIN)) : '';
+  const limit = rng.next() < 0.55 ? pick(rng, unused(IV_LIMIT)) : '';
+  // the verdict belongs to the question; the party's line is given as the reason for it
+  const reply = [turn, verdict, position, reason, limit].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  return { reply, intent: mood === 'friendly' && b.n === 1 ? 'warmer' : 'no_change', deal: null, asks: null, perception: null, mood };
+}
 function npcResult(payload, world, rng) {
   const ctx = payload.ctx || {};
+  if (payload.deskInterview) { const r = interviewResult(payload, rng); return { ...r, reply: truncWords(r.reply, LIMITS.npc_turn.replyWords) }; }
   // the card's code-written facts carry the regard label (GM-CONTRACT §4.3): "Regard: Warm"
   const label = String((ctx.npc?.facts || []).find((f) => String(f).startsWith('Regard:')) || '').toLowerCase();
   const mood = /ally|warm/.test(label) ? 'friendly' : /enemy/.test(label) ? 'hostile' : /cold/.test(label) ? 'guarded' : 'neutral';

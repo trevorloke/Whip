@@ -152,7 +152,10 @@ const GENERIC_ASKS = [
 export function buildMenus(state, world, thread) {
   const n = card(state, world, thread.npcId);
   const tr = traitsOf(n);
+  // a reporter is offered no deals and asked for no favours: an interview is an interview
+  const press = (state.player.position || 'mp') === 'media' || !!thread.interview;
   const intents = NPC_INTENTS.filter((i) => {
+    if (press && (i === 'offers_deal' || i === 'wants_something')) return false;
     if (i === 'will_leak') return !n?.real && thread.channel !== 'scrum' && tr.some((t) => LEAK_TRAITS.includes(t));
     if (i === 'warmer') return !thread.warmerUsed;
     if (i === 'offers_deal' || i === 'wants_something') return thread.channel !== 'scrum';
@@ -160,7 +163,7 @@ export function buildMenus(state, world, thread) {
   });
   const deals = [];
   const asks = [];
-  if (thread.channel !== 'scrum') {
+  if (thread.channel !== 'scrum' && !press) {
     const reg = regard(state, world, thread.npcId);
     const party = partyOf(state, world, thread.npcId);
     if (party === 'SC' && state.week >= 20 && !state.house.deal.SC.closed) {
@@ -447,7 +450,9 @@ export function deliverOpeners(state, world, bodies = {}) {
   for (const o of state.openersNext || []) {
     const n = card(state, world, o.from);
     const B = openerBody(state, world, o, n);
-    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: bodies[o.slotId]?.subject || B.subject, text: bodies[o.slotId]?.body || B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip' });
+    const gmB = bodies[o.slotId];
+    const real = gmB && /^[A-Z]/.test(String(gmB.subject || '')) && !String(gmB.body || '').toLowerCase().startsWith(String(o.purpose).toLowerCase()) && String(gmB.body || '').length > 30;
+    state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: real ? gmB.subject : B.subject, text: real ? gmB.body : B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip' });
   }
   state.openersNext = [];
 }

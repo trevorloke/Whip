@@ -159,6 +159,13 @@ export function applyDocument(state, world, doc) {
       if (channel === 'national') state.stats.frontPages++;
     }
   }
+  // a reporter's own story or column runs in the reporter's own paper: that is the job. (The editor spikes only a
+  // piece that backfired.) Desk mode or live, picked up elsewhere or not.
+  if ((p.position || 'mp') === 'media' && ['news_story', 'column'].includes(doc.kind) && !out.pickup && res.band !== 'backfire') {
+    out.pickup = pickupStory(state, world, doc, 'national');
+    out.ran = true;
+    state.log.push({ week: state.week, type: 'byline', ref: doc.id });
+  }
   // the two-Triumph rule (§4.6): two Triumphs on one file in separate weeks + a national/wire pickup
   if (out.triumph) {
     const same = p.triumphs.filter((t) => t.file === p.triumphs[p.triumphs.length - 1].file);

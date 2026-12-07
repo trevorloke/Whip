@@ -6,7 +6,7 @@ import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, e
 import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord } from '../bridge.js';
 import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
-import { makeRooms } from './rooms.js';
+import { makeRooms, standing } from './rooms.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -515,11 +515,45 @@ function columnThreads(c) {
   }
   return out;
 }
+// Letters to the editor: written from the week they were printed in (the files that were live, the figures of the
+// week, who governed and who opposed), from towns in the part of the country each file touches most.
+const LETTER_TOWNS = { Ontario: ['Sudbury', 'Kitchener', 'Belleville', 'Sarnia', 'Thunder Bay', 'Oshawa'], Quebec: ['Sherbrooke', 'Trois-Rivières', 'Chicoutimi', 'Hull', 'Rimouski'], Atlantic: ['Truro', 'Moncton', 'Corner Brook', 'Summerside', 'Sydney'], Prairies: ['Brandon', 'Moose Jaw', 'Red Deer', 'Lethbridge', 'Yorkton'], BC: ['Kamloops', 'Nanaimo', 'Prince George', 'Kelowna'], North: ['Whitehorse', 'Yellowknife'] };
+const LETTER_NAMES = ['H. Moreau', 'E. Fraser', 'D. Kowalchuk', 'M. Leblanc', 'J. Peters', 'A. MacNeil', 'R. Thibault', 'W. Chan', 'G. Halvorsen', 'I. Macdonald', 'P. Bélanger', 'S. Dhillon', 'T. O\'Rourke', 'L. Wasylenko', 'C. Arsenault', 'B. Friesen', 'N. Papadopoulos', 'F. Lalonde', 'V. Marchetti', 'K. Sinclair'];
+const LETTER_JOBS = [['a hardware merchant', 'my line of credit costs more than my rent'], ['a nurse', 'the ward is short two people and nobody will say when they are coming'], ['a retired railwayman', 'the pension buys a little less every month'], ['a farmer', 'the operating loan came due before the crop did'], ['a schoolteacher', 'the children know more about it than the members do'], ['a mill hand', 'the second shift is gone and the first is nervous'], ['a pharmacist', 'people are splitting their prescriptions to make them last']];
+const LETTERS = [
+  (x) => `Sir: I read your account of ${x.say} with a pencil in my hand. Not one figure in it tells a family in ${x.town} what it will pay next winter.`,
+  (x) => `Sir: With the bank rate at ${x.bank} per cent, my son and his wife have given up on a house. I would like the ${x.govAdj} government to explain ${x.say} to them, not to me.`,
+  (x) => `Sir: ${x.opp} is very eloquent on ${x.say}. I recall that party being less eloquent when it had the power to act.`,
+  (x) => `Sir: I voted for this government and would again. But on ${x.say} it is trying the patience of its friends in ${x.town}.`,
+  (x) => `Sir: Nobody in Ottawa has asked the people of ${x.town} about ${x.say}. We have opinions, and unlike the experts we have to live here afterwards.`,
+  (x) => `Sir: Unemployment is ${x.u} per cent and Parliament spent the week on ${x.say}. I leave your readers to draw the conclusion.`,
+  (x) => `Sir: Your editorial on ${x.say} was fair, which is more than can be said for the speeches. Print more of the first and fewer of the second.`,
+  (x) => `Sir: My late husband used to say that a government shows its character in a hard year. On ${x.say}, this one is showing it.`,
+  (x) => `Sir: I am ${x.job[0]} in ${x.town}, and I can tell ${x.pm} exactly what ${x.say} means here: ${x.job[1]}.`,
+  (x) => `Sir: Prices are up ${x.pi} per cent on the year. Whatever is decided about ${x.say}, could someone decide it before they go up again?`,
+  (x) => `Sir: The members shout at one another about ${x.say} every afternoon and go to dinner together every evening. In ${x.town} we have noticed.`,
+  (x) => `Sir: I am tired of being told that ${x.say} is complicated. So is my household budget, and I balance it.`,
+];
 function letterThreads(c) {
+  const F = (() => { try { return standing(); } catch { return {}; } })();
+  const fc = (id) => who(id)?.name ? `${who(id).gender === 'f' ? 'Mrs.' : 'Mr.'} ${who(id).name.split(' ').slice(-1)[0]}` : null;
   return weeksBack(4).map((wk) => {
-    const r = rng('let', wk);
-    const lines = C.callers(wk, 3).map((t) => t.replace(/^Caller from ([^:]+):\s*/, (m0, town) => `[${town}] `));
-    return { id: `let-${wk}`, title: `Letters: ${weekOfLabel(wk)}`, starter: extra('fic_letters_ed', 'The letters editor', 'Letters page'), week: wk, posts: lines.map((t, i) => P('post', extra(`gen_letter_${wk}_${i}`, r.pick(['H. Moreau', 'E. Fraser', 'D. Kowalchuk', 'M. Leblanc', 'J. Peters', 'A. MacNeil']), 'Reader'), wk, 5, `0${6 + i}:00`, [t])) };
+    const r = rng('let', wk, c.s.seed || 0);
+    const live = C.liveIssues(wk);
+    const picks = r.shuffle(live.slice()).slice(0, 3);
+    const tpls = r.shuffle(LETTERS.map((_, i) => i));
+    const names = r.shuffle(LETTER_NAMES.slice());
+    const posts = picks.map((iss, i) => {
+      const region = Object.entries(iss.regionWeights || { Ontario: 1 }).sort((a, b) => b[1] - a[1])[(i + wk) % 2]?.[0] || 'Ontario';
+      const town = r.pick(LETTER_TOWNS[region] || LETTER_TOWNS.Ontario);
+      const x = { say: iss.say || lowerKeep(iss.title), town, bank: F.bank ?? 12, u: F.u ?? 7.5, pi: F.pi ?? 9.5, govAdj: C.PARTY_NAME[F.gov] || 'present', opp: fc(F.L?.[F.opp]) || 'The Leader of the Opposition', pm: fc(F.pm) || 'the Prime Minister', job: r.pick(LETTER_JOBS) };
+      return P('post', extra(`gen_letter_${wk}_${i}`, names[i], `Reader, ${town}`), wk, 5, `0${6 + i}:00`, [LETTERS[tpls[i]](x)]);
+    });
+    // what the player did in public is the kind of thing readers write in about
+    const rec = wk === c.week ? (F.record || []).filter((e) => e.what && e.kind !== 'press').slice(-1)[0] : null;
+    if (rec && c.p.position !== 'media') posts.push(P('post', extra(`gen_letter_${wk}_p`, names[4], 'Reader'), wk, 5, '09:00', [`Sir: I see that ${c.p.name} ${rec.what}. ${rec.won === true ? 'It is a change to read of a politician doing what we sent one to do.' : rec.won === false ? 'I would rather a member tried and failed than sat on their hands, and I say so as someone who voted the other way.' : 'I will wait to see what comes of it before I make up my mind.'}`]));
+    if (!posts.length) posts.push(P('post', extra(`gen_letter_${wk}_0`, names[0], 'Reader'), wk, 5, '06:00', [`Sir: Prices are up ${F.pi ?? 9.5} per cent on the year, and I have yet to hear a member of any party say what they would do about it by Friday.`]));
+    return { id: `let-${wk}`, title: `Letters: ${weekOfLabel(wk)}`, starter: extra('fic_letters_ed', 'The letters editor', 'Letters page'), week: wk, posts };
   });
 }
 function broadcastThreads(c) {
@@ -573,21 +607,75 @@ function provinceThreads(c) {
 }
 const mapParty = (p) => ({ PC: 'PC', LIB: 'LIB', NDP: 'NDP', SC: 'SC', SoCred: 'SC', 'Social Credit': 'SC', PQ: 'OTH', UN: 'OTH' }[p] || 'OTH');
 function weekOfIso(iso) { return Math.max(1, Math.floor((Date.parse(iso) - Date.parse('1979-06-04')) / (7 * 864e5)) + 1); }
+// City Hall, as the country stands: who the city sends to Ottawa in this Parliament, what it wants from the minister
+// who holds the file now, the figures its council is living with, and a municipal election only while it is ahead.
+const CITY_WANTS = [['transit', 'Transport', 'the subway extension and the bus garages'], ['housing', 'Finance', 'money for co-operative and rental housing'], ['the harbour', 'Transport', 'the port lands and who runs them'], ['the airport', 'Transport', 'the runway and the terminal'], ['policing costs', 'Justice', 'the federal share of policing'], ['the railway lands', 'Transport', 'the tracks that cut the downtown in two'], ['sewage treatment', 'Environment', 'the treatment plant the harbour needs'], ['winter works', 'Employment', 'work for the men laid off until spring']];
+const CITY_REGION = { ON: 'Ontario', QC: 'Quebec', BC: 'BC', AB: 'Prairies', MB: 'Prairies', SK: 'Prairies', NS: 'Atlantic', NB: 'Atlantic', NL: 'Atlantic', PE: 'Atlantic' };
 function cityThreads(c) {
+  const F = (() => { try { return standing(); } catch { return {}; } })();
+  const today = isoOf(c.week, 6);
   return (c.w.citiesData || []).slice(0, 12).map((ct, i) => {
     const mayor = ct.mayor?.npcId ? who(ct.mayor.npcId) : extra(`gen_mayor_${ct.id}`, ct.mayor?.name || 'The mayor', `Mayor of ${ct.name}`);
-    return { id: `city-${ct.id}`, title: `${ct.name}: City Hall${ct.mayor?.name ? ` (Mayor ${ct.mayor.name})` : ''}`, starter: mayor, week: Math.max(1, c.week - (i % 5)), posts: [P('post', mayor, Math.max(1, c.week - (i % 5)), 1, '10:00', [`${ct.name} wants its share: transit, housing and the port. Federal–municipal temperature ${ct.temperature}/100 (a game estimate). Next municipal election: ${ct.nextElection || 'not set'}.`])] };
+    const wk = Math.max(1, c.week - (i % 5));
+    const r = rng('city', ct.id, wk);
+    // the members the city sends to Ottawa, as the House stands
+    const mine = (c.w.ridings || []).filter((x) => x.prov === ct.prov && new RegExp(`^${ct.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(x.name));
+    const count = {};
+    for (const x of mine) { const mp = c.s.ridings?.[x.id]?.mp; const pa = mp ? (mp === c.p.id ? c.p.party : who(mp)?.party) : null; if (pa) count[pa] = (count[pa] || 0) + 1; }
+    const sends = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${n === 1 ? (C.PARTY_ADJ[k] || k) : (C.PARTY_ADJ[k] || k) === 'Tory' ? 'Tories' : `${C.PARTY_ADJ[k] || k}s`}`).join(', ');
+    const [what, word, long] = CITY_WANTS[(i * 3 + Math.floor(wk / 6)) % CITY_WANTS.length];
+    const minId = C.ministerFor(word);
+    const minName = who(minId)?.name || 'the minister';
+    const ne = String(ct.nextElection || '').slice(0, 10).trim();
+    const neIso = /^\d{4}-\d{2}/.test(ne) ? (ne.length === 7 ? `${ne}-15` : ne.slice(0, 10)) : null;
+    const vote = neIso && neIso >= today ? ` The city votes in ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+neIso.slice(5, 7) - 1]} ${neIso.slice(0, 4)}, and council is counting the weeks.` : '';
+    const posts = [P('post', mayor, wk, 1, '10:00', [`${ct.name} has asked Ottawa for ${long}, and has been asking since before this council was elected. I have written to ${minName} twice and telephoned once.${sends ? ` The city sends ${sends} to the House of Commons; I expect every one of them to remember where they live.` : ''}${vote}`])];
+    posts.push(P('post', extra(`gen_councillor_${ct.id}`, `Councillor ${r.pick(['Hrynyshyn', 'Beaulieu', 'MacAskill', 'Petrenko', 'O\'Dell', 'Lachance', 'Whitcombe', 'Yee', 'Ferraro', 'Desrosiers'])}`, `${ct.name} city council`), wk, 2, '14:30', [r.pick([`With the bank rate at ${F.bank ?? 12} per cent the city cannot borrow for ${what} on its own, and the province says to ask Ottawa. Ottawa says to ask the province.`, `Unemployment is ${F.u ?? 7.5} per cent nationally and worse in the east end. ${cap0(what)} is not a frill; it is the only construction this city will see this year.`, `${F.minority ? `A minority government needs every seat it can hold in a city like ours, and ${what} is what holding them costs.` : `A government with a majority does not have to listen to a city council. It would be wise to all the same, on ${what}.`}`, `Every dollar for ${what} that goes to another city is noticed here. Council keeps a list.`])]));
+    if (minId && wk < c.week) posts.push(P('post', minId, Math.min(c.week, wk + 1), 3, '16:00', [r.pick([`The request from ${ct.name} is before the department. I have said that the government will deal with the cities through the provinces, and that I will not make ${ct.name} wait on a constitutional argument.`, `I met the mayor's delegation. What ${ct.name} asks for on ${what} is reasonable; what the Treasury can find this year is another question, and I told them so.`, `${ct.name} will have an answer before the estimates are tabled. I would rather give a firm no than a soft maybe, and I hope to give neither.`])]));
+    return { id: `city-${ct.id}`, title: `${ct.name}: City Hall${ct.mayor?.name ? ` (Mayor ${ct.mayor.name})` : ''}`, starter: mayor, week: wk, posts };
   });
 }
+const cap0 = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+// The tables where people talk without notes: what they say is about the week (the vote that is coming, the poll, the
+// race, the file in the papers) and they talk to the player as what the player is.
 function groupThreads(c) {
   const r = rng('grp', c.week);
-  const pcs = r.shuffle(C.mpsOf(c.p.party).filter((id) => c.w.ridingById[c.w.npcs[id]?.ridingId]?.prov === c.prov)).slice(0, 3);
+  const F = (() => { try { return standing(); } catch { return {}; } })();
+  const press = c.p.position === 'media';
+  const mates = r.shuffle(C.mpsOf(press ? (F.gov || 'PC') : c.p.party).filter((id) => press || !c.prov || c.w.ridingById[c.w.npcs[id]?.ridingId]?.prov === c.prov)).slice(0, 3);
+  const pcs = mates.length ? mates : r.shuffle(C.mpsOf(press ? (F.gov || 'PC') : c.p.party)).slice(0, 3);
   const reps = r.shuffle(C.reporters()).slice(0, 3);
-  return [
-    { id: 'grp-table', title: `The ${regionalName().replace(/ \S+ caucus$/, '')} ${C.PARTY_ADJ[c.p.party] || ''} table, Parliamentary Restaurant`, starter: who(pcs[0]), week: c.week, tags: ['Private'], posts: pcs.map((id, i) => P('chat', id, c.week, 1, `12:${String(10 + i * 5).padStart(2, '0')}`, [r.pick(['Who has the whip\'s ear this week?', 'Soup is cold again.', 'Did anyone else get the call from the PMO?', 'My riding president wants a minister for the dinner. Fat chance.', 'Is it true about the Créditistes?'])])) },
-    { id: 'grp-gallery-bar', title: 'The Press Gallery bar (members welcome, nothing on the record)', starter: who(reps[0]), week: c.week, tags: ['Private'], posts: reps.map((id, i) => P('chat', id, c.week, 3, `18:${String(10 + i * 9).padStart(2, '0')}`, [C.canned('reporter', { mood: r.pick(['friendly', 'neutral']), r })])) },
-    { id: 'grp-flight', title: 'The Friday flight home', starter: who(c.p.id), week: c.week, tags: ['Private'], posts: [P('chat', r.pick(C.mpsOf('LIB')), c.week, 4, '17:40', ['Same row as last week. Do you people never go home?'])] },
-  ];
+  const iss = C.liveIssues(c.week);
+  const say = (k) => { const i = iss.length ? iss[(c.week + k) % iss.length] : null; return i ? i.say || lowerKeep(i.title) : 'the estimates'; };
+  const vote = (c.s.house?.pendingVotes || [])[0];
+  const lastDiv = (c.s.house?.divisions || []).slice(-1)[0];
+  const TABLE = [
+    () => (vote ? `The Whip wants every one of us in our seats for ${lowerKeep(String(vote.motion)).slice(0, 70)}. I have a funeral at home that day and no pair.` : null),
+    () => (lastDiv ? `${lastDiv.yeas} to ${lastDiv.nays}. I counted three of ours missing, and I could name them.` : null),
+    () => (F.poll ? `Have you seen the ${F.poll.pollster}? The government at ${F.poll.gov}. ${F.poll.lead === c.p.party ? 'I would call an election on that if it were mine to call.' : 'I am glad nobody asks me to explain it at home.'}` : null),
+    () => ((F.races || []).some((x) => x.party === c.p.party) ? 'Three of the leadership people have telephoned me this week. I have told all three I am thinking.' : null),
+    () => `Nobody at home asks me about procedure. They ask about ${say(0)}, and I have run out of ways to say "soon".`,
+    () => `The soup is cold again, and the answer I got on ${say(1)} was colder.`,
+    () => (F.minority ? `${F.short} short of a majority. Every time the bells ring I do the arithmetic and it has not changed.` : `With ${F.govSeats} seats nobody on the front bench needs to learn my name, and they have not.`),
+    () => `My association wants a minister for its dinner. With ${say(2)} in the papers every day, I would settle for a parliamentary secretary.`,
+    () => (F.bank ? `A bank rate of ${F.bank} per cent. My brother-in-law renews in the spring and has stopped speaking to me.` : null),
+  ].map((f) => f()).filter(Boolean);
+  const BAR = [
+    () => `Off the record, the story this week is ${say(0)}. On the record nobody will say so, which is how you know.`,
+    () => (F.poll ? `My desk wants eight hundred words on a ${F.poll.pollster} that moved two points. I have written it four times since the spring.` : null),
+    () => (vote ? `If the government loses the vote on ${lowerKeep(String(vote.motion)).slice(0, 60)}, I have the lead written. If it wins, I have that one written too.` : null),
+    () => `${who(F.pm)?.name || 'The Prime Minister'} gave the Gallery eleven minutes this week and four of them were about ${say(1)}.`,
+    () => (F.races?.length ? 'The leadership people buy the drinks now. Enjoy it; it ends at the convention.' : null),
+    () => `Whoever briefed against the minister on ${say(2)} had read the cabinet document. That narrows it to about thirty people.`,
+    () => (press ? `You filed before I did on ${say(0)}. I have not forgiven you and I will not say so again.` : `A member who returns calls is a rare thing. Remember that the next time you have something on ${say(0)}.`),
+  ].map((f) => f()).filter(Boolean);
+  const tableLines = r.shuffle(TABLE).slice(0, pcs.length);
+  const barLines = r.shuffle(BAR).slice(0, reps.length);
+  const out = [];
+  if (!press && pcs.length) out.push({ id: 'grp-table', title: `The ${c.p.ridingDeferred ? '' : `${regionalName().replace(/ \S+ caucus$/, '')} `}${C.PARTY_ADJ[c.p.party] || ''} table, Parliamentary Restaurant`.replace(/\s+/g, ' '), starter: who(pcs[0]), week: c.week, tags: ['Private'], posts: pcs.map((id, i) => P('chat', id, c.week, 1, `12:${String(10 + i * 5).padStart(2, '0')}`, [tableLines[i] || tableLines[0]])) });
+  out.push({ id: 'grp-gallery-bar', title: press ? 'The Press Gallery bar (nothing on the record)' : 'The Press Gallery bar (members welcome, nothing on the record)', starter: who(reps[0]), week: c.week, tags: ['Private'], posts: reps.map((id, i) => P('chat', id, c.week, 3, `18:${String(10 + i * 9).padStart(2, '0')}`, [barLines[i] || barLines[0]])) });
+  if ((c.p.position || 'mp') === 'mp' && !c.p.ridingDeferred) { const other = r.pick(C.mpsOf(c.p.party === 'LIB' ? (F.gov === 'LIB' ? F.opp || 'PC' : 'PC') : 'LIB')); if (other) out.push({ id: 'grp-flight', title: 'The Friday flight home', starter: who(c.p.id), week: c.week, tags: ['Private'], posts: [P('chat', other, c.week, 4, '17:40', [r.pick([`Same row as last week. Did your Whip let you out early too, or is ${say(0)} keeping yours as busy as mine?`, `You people ${c.gov ? 'govern' : 'oppose'} all week and then fly home beside the enemy. I will not tell if you will not.`, `I read what you said this week. I disagreed with most of it, and I would not have put it better.`])])] }); }
+  return out;
 }
 export const VENUES = [
   { id: 'lounge', name: "The Members' lounge", channel: 'meeting', desc: 'Leather chairs behind the Chamber. Members only.' },
@@ -599,12 +687,30 @@ export const VENUES = [
   { id: 'legion', name: 'The Legion hall back home', channel: 'meeting', desc: 'Saturday night in the riding. Everybody knows the MP.' },
   { id: 'curling', name: 'MPs\' curling, the Rideau rink', channel: 'meeting', desc: 'Cross-party, mostly friendly, very competitive.' },
 ];
+// Who is in each room this week, and what they are talking about: the vote, the poll, the file in the papers.
+const VENUE_TALK = {
+  lounge: [(x) => `The bells go at a quarter to six for ${x.vote || 'the adjournment'}. Sit down until then; nobody will look for you here.`, (x) => `${x.pmName} was in here this morning, which he never is. Something on ${x.say} is moving.`, (x) => `I have ${x.say} at committee tomorrow and I have not read a page of it. Have you?`],
+  restaurant: [(x) => `Try the pea soup and avoid the subject of ${x.say}; the table behind you is the minister's office.`, (x) => (x.poll ? `The ${x.poll.pollster} came up before the rolls did: the government at ${x.poll.gov}. Nobody at this table has an appetite.` : `Nobody at this table has an appetite, and it is not the cooking.`), (x) => `Three ministers at the corner table and not one of them talking. That is what ${x.say} has done to them.`],
+  chateau: [(x) => `Buy me one of those and I will tell you who is briefing against whom on ${x.say}.`, (x) => (x.minority ? `${x.short} votes short and they are in here drinking as if it were a majority.` : `A majority makes people careless about who they are seen drinking with.`), (x) => `Everyone you need to see about ${x.say} is in this room. None of them will remember it tomorrow, so make it short.`],
+  rideau: [(x) => `The gentlemen at the window own two banks between them. With the rate at ${x.bank} per cent they have never been so cheerful or so worried.`, (x) => `Nobody here discusses ${x.say} before the port. It is the one rule that is kept.`, (x) => `A deputy minister lunches here on Thursdays. If ${x.say} matters to you, so does Thursday.`],
+  pressclub: [(x) => `The desk wants ${x.say} again. I have six hundred words and no news in them.`, (x) => (x.poll ? `Put me down for a dollar: the government under ${Math.max(20, x.poll.gov - 2)} in the next ${x.poll.pollster}.` : `Put me down for a dollar that the government loses a vote before the month is out.`), (x) => `You missed it: a minister's assistant was in here an hour ago, talking far too freely about ${x.say}.`],
+  embassy: [(x) => `The ambassador asked me, very politely, whether this government will last until ${x.nextMonth}. I said I was only a Canadian.`, (x) => `Canapés, and four people from External Affairs watching who talks to whom. ${cap0(x.say)} came up twice, both times in French.`, (x) => `Every embassy in Ottawa has filed a cable this week about ${x.say}. I would give a good deal to read one.`],
+  legion: [(x) => `They want to know about ${x.say} here, and they want to know in plain words. Have another, and tell me yours.`, (x) => `The branch president has a list for you: the cenotaph, the pension forms, and ${x.say}, in that order.`, (x) => `Saturday night, and the talk at the bar is the bank rate: ${x.bank} per cent. Nobody here calls it monetary policy.`],
+  curling: [(x) => `Their skip is a ${x.oppAdj} and he has last rock. Do not talk to him about ${x.say} until the tenth end.`, (x) => `We curl with the other side on Tuesdays and vote against them on Wednesdays. It is the only civilized arrangement in this town.`, (x) => `Sweep now, argue about ${x.say} afterwards. That is an order from your third.`],
+};
 function venueThreads(c) {
-  const rooms = VENUES.map((v, i) => {
+  const F = (() => { try { return standing(); } catch { return {}; } })();
+  const iss = C.liveIssues(c.week);
+  const vote = (c.s.house?.pendingVotes || [])[0];
+  const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const press = c.p.position === 'media', member = (c.p.position || 'mp') === 'mp' || c.p.position === 'senator';
+  const rooms = VENUES.filter((v) => !(v.id === 'legion' && (press || c.p.ridingDeferred)) && !(v.id === 'lounge' && !member) && !(v.id === 'curling' && !member)).map((v, i) => {
     const r = rng('venue', v.id, c.week);
     const pool = v.id === 'pressclub' ? C.reporters() : v.id === 'legion' ? Object.values(c.p.people).filter(Boolean) : v.id === 'curling' ? [...C.mpsOf('PC'), ...C.mpsOf('LIB'), ...C.mpsOf('NDP')] : v.id === 'embassy' ? C.ministers() : [...C.mpsOf('PC'), ...C.mpsOf('LIB')];
     const here = r.shuffle(pool).slice(0, 3);
-    return { id: `venue-${v.id}`, title: v.name, starter: who(here[0]), week: c.week, venue: v, here, order: 10 - i, posts: [P('system', null, c.week, (i % 5), '19:00', `${v.desc} This week: ${here.map((id) => who(id)?.name).filter(Boolean).join(', ')}.`), ...here.slice(0, 2).map((id, k) => P('chat', id, c.week, (i % 5), `19:${String(15 + k * 10)}`, [r.pick(['Evening.', 'Pull up a chair.', 'You look like a member with something on your mind.', 'Buy a fellow a drink and I will tell you what the whip really thinks.', 'Not here. Too many ears.', 'Have you heard the latest?'])]))] };
+    const x = { say: iss.length ? (iss[(c.week + i) % iss.length].say || lowerKeep(iss[(c.week + i) % iss.length].title)) : 'the estimates', vote: vote ? lowerKeep(String(vote.motion)).slice(0, 60) : null, pmName: who(F.pm)?.name || 'The Prime Minister', poll: F.poll || null, minority: !!F.minority, short: F.short, bank: F.bank ?? 12, nextMonth: MON[(MON.indexOf(F.month || 'June') + 2) % 12], oppAdj: C.PARTY_ADJ[F.opp] || 'Liberal' };
+    const lines = r.shuffle((VENUE_TALK[v.id] || VENUE_TALK.chateau).slice());
+    return { id: `venue-${v.id}`, title: v.name, starter: who(here[0]), week: c.week, venue: v, here, order: 10 - i, posts: [P('system', null, c.week, (i % 5), '19:00', `${v.desc} This week: ${here.map((id) => who(id)?.name).filter(Boolean).join(', ') || 'nobody you know'}.`), ...here.slice(0, 2).map((id, k) => P('chat', id, c.week, (i % 5), `19:${String(15 + k * 10)}`, [lines[k % lines.length](x)]))] };
   });
   return [...rooms, ...talkThreads('commons', 'venue', 'In the lobbies')];
 }

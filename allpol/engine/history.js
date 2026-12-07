@@ -62,7 +62,7 @@ export function fitAnchor(state, world, a) {
     if (!same) {
       // another minister, or another government: a budget all the same, but its own, not the 18-cent budget of history
       const who = fin.name;
-      anchor = { ...anchor, title: `The ${sur(who)} budget`, realOutcome: `${who}, the Minister of Finance, brings down the ${PARTY_ADJ[S.gov] || S.gov} government's budget: restraint, energy measures and a deficit the House will argue about`, effects: { ...moveGov(anchor.effects), gallup: [{ party: 'GOVT', amount: -1.5, decayWeeks: 6, label: 'the budget' }] }, adapted: true };
+      anchor = { ...anchor, title: `The ${sur(who)} budget`, realOutcome: `${who}, the Minister of Finance, brings down the ${PARTY_ADJ[S.gov] || S.gov} government's budget: restraint, energy measures and a deficit the House will argue about`, effects: { ...moveGov(anchor.effects), gallup: [{ party: 'GOVT', amount: -1.5, decayWeeks: 6, label: 'the budget' }] }, adapted: true, npcId: fin.npcId, vars: { finName: who, finSur: sur(who), finId: fin.npcId, govAdj: PARTY_ADJ[S.gov] || S.gov, gov: S.gov, pmId: S.pm, pmName: nameOf(state, world, S.pm) || 'the Prime Minister' } };
     }
   }
   if (A.adaptGov && (S.gov !== 'PC' || S.pm !== world.partyLeaders?.PC)) anchor = { ...anchor, realOutcome: `The Governor General reads the Speech from the Throne of the ${PARTY_ADJ[S.gov] || S.gov} government of ${nameOf(state, world, S.pm) || 'the Prime Minister'}`, adapted: true };

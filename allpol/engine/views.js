@@ -100,7 +100,7 @@ export function summaryBars(state, world) {
   return [
     p.ridingDeferred ? { id: 'riding', label: 'Riding', value: 0, band: 'low', none: true, parts: [{ label: 'No riding chosen', value: 'nothing accrues at home' }] } : B('riding', 'Riding', m.local, [{ label: 'Local', value: round(m.local, 1) }, { label: 'Association', value: round(p.association.health, 1) }, { label: 'Open cases', value: p.caseQueue.length }]),
     media ? { id: 'party', label: 'Party', value: 0, band: 'low', none: true, noneText: 'The Gallery belongs to no party room.', parts: [] }
-      : B('party', 'Party', mp ? party : (pb.caucus + pb.leader) / 2, [{ label: mp ? 'Caucus' : 'The party', value: round(m.caucus, 1) }, ...(mp ? [{ label: 'Whip', value: round(m.whip, 1) }] : []), { label: 'Leader', value: round(pb.leader, 1) }]),
+      : B('party', 'Party', mp ? party : (pb.caucus + pb.leader) / 2, [{ label: mp ? 'Caucus' : 'The party', value: round(m.caucus, 1) }, ...(mp ? [{ label: 'Whip', value: m.whip >= 0 ? `${Math.round(m.whip)} in credit` : `${Math.round(-m.whip)} owed` }] : []), { label: 'Leader', value: round(pb.leader, 1) }]),
     B('press', 'Press', m.press, [{ label: 'Press', value: round(m.press, 1) }, { label: 'Profile', value: round(m.profile, 1) }]),
     B('purse', 'Purse', purse, [...(home ? [{ label: 'Riding $', value: Math.round(p.money.riding) }] : []), { label: 'Personal $', value: Math.round(p.money.personal) }, ...(media || !home ? [] : [{ label: 'Donors', value: Math.round(p.money.donors.count) }])]),
     B('heat', 'Heat', heat, [{ label: 'Rumour', value: round(p.menaces.rumour, 1) }, { label: 'Evidence', value: evidenceBand(p.menaces.evidence) }, { label: 'Stress', value: round(m.stress, 1) }]),

@@ -2,7 +2,7 @@
 // per-kind ctx. Player text is tag-stripped here (and again on the server). toBody() wraps a payload into the
 // API.md request body {v:1, data:{campaign_record, recent, request:{meta,...ctx}, submission, doc_kind, group, lang}}.
 import { issueLive } from './issues.js';
-import { quotesForJudge } from './gallery.js';
+import { quotesForJudge, interviewBrief } from './gallery.js';
 import { SCHEMA_VERSION, DOC_KIND_TO_SERVER, LIMITS } from './gm-schemas.js';
 import { stripTags } from './lint.js';
 import { card, regardView, relOf, traitsOf } from './npc.js';
@@ -96,7 +96,8 @@ function answerCtx(state, world, text, desk) {
     context: speakerContext(state, world),
     position: `${POSITIONS[p.position || 'mp']?.label || p.position || 'Member of Parliament'}${pm ? '; Prime Minister' : leader ? '; party leader' : ''}${['mp', 'candidate'].includes(p.position || 'mp') || leader ? (seat ? '; holds a seat in the House' : '; holds no seat in the House') : ''}`,
     week: state.week, phase: state.phase,
-    sheet: Object.keys(METER_LABEL).filter((k) => typeof m[k] === 'number').map((k) => `${METER_LABEL[k]} ${Math.round(m[k])} of 100`),
+    sheet: Object.keys(METER_LABEL).filter((k) => typeof m[k] === 'number' && !(k === 'local' && (p.ridingDeferred || p.position === 'media')) && !(k === 'whip' && !['mp', 'senator'].includes(p.position || 'mp')) && !(['caucus', 'partyBase'].includes(k) && p.position === 'media')).map((k) => `${METER_LABEL[k]} ${Math.round(m[k])} of 100`),
+    ...(p.ridingDeferred ? { noRiding: 'The player has chosen no riding: nothing local exists for them (no association, no constituents, no local paper). Never name a riding as theirs.' } : {}),
     hours: `${Math.round(p.hours?.free ?? 0)} free hours this week${plan ? `; planned: ${plan}` : '; nothing planned yet'}`,
     standings: `${S.ids.map((k) => `${k} ${S.seats[k]}`).join(', ')}; ${S.majority} for a majority; government: ${S.gov}${S.minority ? ` (minority, ${S.short} short)` : ''}; Prime Minister: ${S.pm || 'none'}`,
     poll: poll ? `latest published poll: ${poll}` : null,
@@ -168,6 +169,9 @@ export function buildPayload(state, world, kind, args = {}) {
       liveScenes: liveLines(state, world, { max: 6 }).filter((l) => !/\(private plan/.test(l)),
     };
     if (!ctx.thread.present) delete ctx.thread.present;
+    // an interview given to a Gallery reporter: the live game master is told so in the record it already reads; the
+    // desk gets the structured brief (never sent to the server)
+    if (t.interview) { ctx.liveScenes = [`This thread is a press interview: the player is a reporter for ${world.outletById?.[state.player.outlet]?.name || 'a newspaper'}; answer the question asked, on the record, in sentences fit to quote; no bargaining.`, ...ctx.liveScenes].slice(0, 6); base.deskInterview = interviewBrief(state, world, t, text); }
     // desk mode reads the same record in its structured form (never sent to the server: toBody takes ctx only)
     base.deskLive = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what && !/^(watched|sat through)/.test(e.what)).slice(-2).map((e) => ({ what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }));
     Object.assign(base, { submission: text, lang: ctx.npc?.lang || 'en' });

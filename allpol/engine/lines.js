@@ -817,6 +817,75 @@ const RESULT = {
     () => 'A straight bat. The House moves on, and the file stays exactly where it was.',
   ],
 };
+Object.assign(RESULT, {
+  thump: [
+    () => 'You thump with the rest. The whip, counting heads from the end of the row, counts yours.',
+    (c) => `You are on your desk with the others when ${c.min} sits down. It is noticed where such things are noticed.`,
+    (c) => `Your side makes its noise on ${c.topic} and you make yours with it. The front bench does not turn round, but the whip writes something down.`,
+    () => 'A good loud afternoon from the back rows. Nobody will quote you, and the whip will remember you were there.',
+    (c) => `You cheer the answer on ${c.topic} as though you had written it. Loyalty is a kind of work, and today you did it.`,
+  ],
+  heckle_won: [
+    () => 'Your line carries across the floor and the Gallery laughs. Somebody upstairs writes it down.',
+    (c) => `Four words, in the pause after the answer on ${c.topic}, and the whole House hears them. Even ${c.min} smiles.`,
+    () => 'The heckle lands in a silence, which is the only way one ever lands. It will be in a sketch-writer\'s column by Saturday.',
+    (c) => `You say what your whole side was thinking about ${c.topic}, at the moment it was thinking it. The Speaker pretends not to have heard.`,
+  ],
+  heckle_lost: [
+    () => 'The Speaker: "Order. The honourable member will have a chance to speak when recognized." Your whip does not look round.',
+    (c) => `Your interjection on ${c.topic} arrives a second late and a little loud. The Speaker names your constituency, slowly.`,
+    () => 'Nobody laughs. The member in front of you turns round, which is worse than if nobody had heard.',
+    (c) => `${c.min} hears it, repeats it for the record, and answers it better than you put it. Sit down.`,
+  ],
+  still: [
+    () => 'You watch how the minister handles the file. Useful, next time it is yours.',
+    (c) => `You keep your seat and watch ${c.min} work: where the notes are, when to look up, which question to answer and which to drown.`,
+    (c) => `An hour spent listening to ${c.topic} from four feet behind the front bench. You learn more than you would have by shouting.`,
+    () => 'You say nothing and miss nothing. There is a craft to Question Period, and it is easier to see from a quiet seat.',
+    (c) => `You follow the exchange on ${c.topic} with the order paper open. Two of the answers would not have survived a supplementary, and you note which.`,
+  ],
+  sketch: [
+    () => 'Six hundred words on the day\'s theatre, filed before the bells stop. The desk runs it on page three.',
+    (c) => `You write the afternoon as it was: ${c.min} on ${c.topic}, the noise, and the one answer that was an answer. The desk cuts a paragraph and keeps your lead.`,
+    () => 'A sketch with one good joke and the facts in order. Your editor telephones to say only that it is in.',
+    (c) => `Your piece on ${c.topic} makes the first edition. It is the kind of work nobody praises and everybody reads.`,
+  ],
+  scrum_won: [
+    (c) => `You get a line from ${c.min} that the House did not. It is yours alone until morning.`,
+    (c) => `In the foyer ${c.min} stops for exactly one question, and it is yours. The answer on ${c.topic} goes further than anything said inside.`,
+    (c) => `You are at the right door. ${c.min} says three sentences on ${c.topic}, and the second one is news.`,
+  ],
+  scrum_lost: [
+    () => 'The minister walks through the microphones without breaking stride.',
+    (c) => `${c.min} gives the scrum forty seconds and the same sentence on ${c.topic} three times. You have it, and so does everyone else.`,
+    () => 'You are at the wrong staircase. By the time you reach the foyer the cameras are being packed up.',
+  ],
+  watch: [
+    () => 'You watch. Sometimes that is the job.',
+    (c) => `You sit through the hour on ${c.topic} with your notebook shut. Not every afternoon is a story; this one is background for the one that will be.`,
+    () => 'Nothing to file. You note who sat beside whom, and who did not look at whom, for later.',
+  ],
+  note: [
+    () => 'The page carries your note down. A member reads it, looks up at the gallery and nods.',
+    (c) => `Your note reaches the floor before the question on ${c.topic} is finished. It is read, folded and put in a breast pocket.`,
+    () => 'A page takes your note to the benches. The member it was for finds you with a glance and touches two fingers to a temple.',
+  ],
+  lobby_won: [
+    () => 'Twenty minutes in the lobby and you have spoken to a minister\'s assistant, two members and a whip.',
+    (c) => `The lobby is full after the vote on ${c.topic}, and you leave it with three conversations begun and one finished.`,
+    () => 'You catch the people you came for as they come off the floor. Two of them stop; one of them asks for your number.',
+  ],
+  lobby_lost: [
+    () => 'The members are in a hurry today. You are seen, at least.',
+    () => 'The bells go before you have reached anyone who matters. You shake two hands and are remembered by neither.',
+    (c) => `Everyone in the lobby wants to talk about ${c.topic}, and none of them to you. Another day.`,
+  ],
+  sit: [
+    () => 'An hour of other people\'s troubles. You leave lighter than you came.',
+    (c) => `From the gallery ${c.topic} is somebody else's fight. You watch it like weather, and feel better for it.`,
+    () => 'You sit above the noise for an hour and owe nobody an answer. It is restful, in its way.',
+  ],
+});
 /** How the House took the player's turn (kind: 'sharp_won', 'riding', 'deflect'…), never in the same words twice running. */
 export function composeResult(state, rng, kind, c) {
   const pool = RESULT[kind];

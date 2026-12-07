@@ -214,7 +214,21 @@ const ENGAGE = {
     hostile: ['"{q}" I knocked on doors for this party for twenty years, and I do not recognise it in that sentence.', 'You wrote "{q}" Come and say it at our annual meeting. Bring a thick coat.'],
   },
 };
+ENGAGE.subject = {
+  friendly: ['You wrote "{q}" That is fair, and fairer than we usually get.', '"{q}" You quoted me accurately, which I notice because it is rare.', 'I read "{q}" twice. You have understood the file, which is more than some of my colleagues have.'],
+  neutral: ['You wrote "{q}" That is one way to read it. Ours is on the record, and I hope you will print it as prominently.', '"{q}" I would have put it differently, and I would have been asked first.'],
+  guarded: ['"{q}" My office was not called before that ran. It will remember.', 'You wrote "{q}" I hope the person who told you that is as sure of it as you sound.'],
+  hostile: ['"{q}" That is not reporting, it is an editorial with a dateline.', 'You wrote "{q}" I have a letter to your editor half drafted.'],
+};
+ENGAGE.peer = {
+  friendly: ['"{q}" I wish I had had that line first.', 'You wrote "{q}" Good. The desk will be asking the rest of us why we did not.'],
+  neutral: ['"{q}" Solid. Who is your second source?', 'You wrote "{q}" It stands up. Whether it leads is another matter.'],
+  guarded: ['"{q}" I would have wanted a name beside that before I filed it.', 'You wrote "{q}" Careful: that office has a long memory.'],
+  hostile: ['"{q}" I heard the same thing and did not print it, for a reason.', 'You wrote "{q}" If it is wrong, we all wear it.'],
+};
 const FOLLOW = {
+  subject: ['Will you print our reply at the same length?', 'Did you call the minister\'s office before it ran?', 'Who was your source for that?', 'Is there a second part coming, and may we see it first?', 'You are welcome to ring me before the next one.'],
+  peer: ['Is there more where that came from?', 'Who else has it?', 'What did your editor cut?', 'Are you following it up tomorrow?'],
   colleague: ['What do you need from the rest of us to make it stick?', 'Will you bring it to regional caucus? I will second it.', 'Who else have you shown this to?', 'What is the answer when they ask what it costs?'],
   rival: ['Will the government side put it to a vote?', 'What would it cost, and whose budget does it come from?', 'Does the leader agree, in those words?'],
   reporter: ['What is the number?', 'When does it happen?', 'Who is against it?', 'Can I have that on the record?'],
@@ -232,8 +246,13 @@ export function repliesFor(board, text, { week, band = null, seed = '' } = {}) {
   const ranked = sents.slice().sort((a, b) => Math.abs(a.split(' ').length - 13) - Math.abs(b.split(' ').length - 13));
   const out = [];
   const used = new Set();
-  const add = (id, role, m, intent, archetype = role === 'reporter' ? 'reporter' : 'any') => {
+  // a reporter's piece is answered by the people it is about and the people who read it, never by "caucus colleagues"
+  const press = s.player.position === 'media';
+  const add = (id, role0, m, intent, archetype0 = role0 === 'reporter' ? 'reporter' : 'any') => {
     if (!id || used.has(id)) return; used.add(id);
+    const role = press && (role0 === 'colleague' || role0 === 'rival') ? 'subject' : role0;
+    const archetype = archetype0;
+    if (press) { const q0 = ranked.length ? ranked[out.length % ranked.length] : null; const e0 = q0 ? r.pick(ENGAGE[role === 'reporter' ? 'peer' : 'subject'][m] || ENGAGE[role === 'reporter' ? 'peer' : 'subject'].neutral).replace('{q}', clip(q0) + (/[.!?…]$/.test(clip(q0)) ? '' : '.')) : ''; out.push({ author: id, text: [e0, r.pick(FOLLOW[role === 'reporter' ? 'peer' : 'subject'])].filter(Boolean).join(' '), mood: m }); return; }
     const q = ranked.length ? ranked[out.length % ranked.length] : null;
     const base = canned(archetype, { mood: m, intent, r, vars: { topic } });
     const eng = q ? r.pick(ENGAGE[role]?.[m] || ENGAGE[role]?.neutral || ENGAGE.colleague.neutral).replace('{q}', clip(q) + (/[.!?…]$/.test(clip(q)) ? '' : '.')).replace(/\{name\}/g, s.player.name) : '';

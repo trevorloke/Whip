@@ -327,7 +327,8 @@ export function qpAct(state, world, choice) {
   const mineEx = sc.exchanges.find((x) => x.mine);
   const min = mineEx?.minister?.name || 'the minister';
   const rc = { minName: min, topic: mineEx?.topic || 'the business of the day', riding: state.player.ridingDeferred ? 'the honourable member\'s part of the country' : world.ridingById[state.player.ridingId]?.name || 'the honourable member\'s constituency' };
-  const RC = { min, topic: typeof rc.topic === 'string' ? rc.topic : rc.topic?.title || 'the business of the day', riding: state.player.ridingDeferred ? 'your part of the country' : world.ridingById[state.player.ridingId]?.name || 'your riding' };
+  const ex0 = mineEx || sc.exchanges.slice().sort((a, b) => (b.heat || 0) - (a.heat || 0))[0] || null;
+  const RC = { min: mineEx ? min : ex0?.minister?.name || min, topic: (() => { const t0 = mineEx ? rc.topic : ex0?.topic; return typeof t0 === 'string' ? t0 : t0?.title || 'the business of the day'; })(), riding: state.player.ridingDeferred ? 'your part of the country' : world.ridingById[state.player.ridingId]?.name || 'your riding' };
   let won = null, text = '', fx = [], reply = null, heat = mineEx?.heat ?? 50, topic = null;
   const K = sc.turn.kind;
   if (K === 'ask') {
@@ -381,17 +382,17 @@ export function qpAct(state, world, choice) {
     else if (choice === 'attack') { won = plan('backroom') >= 5.5; heat = won ? 90 : 76; text = won ? `${dp} delivers your counter-attack with relish, and it leads the news: a government that hits back, run from the gallery.` : `${dl} overreaches, the Speaker calls for order, and the story tonight is an empty chair where the Prime Minister should be.`; fx = won ? [['profile', 1.2], ['caucus', 1.1], ['press', 0.4]] : [['press', -1.1], ['profile', -0.4]]; }
     else { won = null; heat = 46; text = `${dp} gives nothing away. The opposition says the government has no one to answer for it; the columnists will say the Prime Minister needs a seat.`; fx = [['press', -0.5], ['stress', -0.4]]; }
   } else if (K === 'back') {
-    if (choice === 'thump') { text = 'You thump with the rest. The whip, counting heads from the end of the row, counts yours.'; fx = [['whip', 0.6], ['caucus', 0.3]]; }
-    else if (choice === 'heckle') { won = roll('oratory'); text = won ? 'Your line carries across the floor and the Gallery laughs. Somebody upstairs writes it down.' : 'The Speaker: "Order. The honourable member will have a chance to speak when recognized." Your whip does not look round.'; fx = won ? [['profile', 0.5], ['caucus', 0.5]] : [['whip', -0.6]]; }
-    else { text = 'You watch how the minister handles the file. Useful, next time it is yours.'; fx = [['leader.competence', 0.4], ['stress', -0.3]]; }
+    if (choice === 'thump') { text = composeResult(state, rng, 'thump', RC); fx = [['whip', 0.6], ['caucus', 0.3]]; }
+    else if (choice === 'heckle') { won = roll('oratory'); text = composeResult(state, rng, won ? 'heckle_won' : 'heckle_lost', RC); fx = won ? [['profile', 0.5], ['caucus', 0.5]] : [['whip', -0.6]]; }
+    else { text = composeResult(state, rng, 'still', RC); fx = [['leader.competence', 0.4], ['stress', -0.3]]; }
   } else if (sc.role === 'press') {
-    if (choice === 'sketch') { text = 'Six hundred words on the day\'s theatre, filed before the bells stop. The desk runs it on page three.'; fx = [['press', 0.8], ['profile', 0.4]]; }
-    else if (choice === 'scrum') { won = attr(state, 'media') + rng.normal(0, 2) >= 5; text = won ? `You get a line from ${sc.exchanges[0]?.minister?.name || 'the minister'} that the House did not. It is yours alone until morning.` : 'The minister walks through the microphones without breaking stride.'; fx = won ? [['press', 1.2], ['profile', 0.6]] : [['stress', 0.5]]; }
-    else { text = 'You watch. Sometimes that is the job.'; fx = [['stress', -0.5]]; }
+    if (choice === 'sketch') { text = composeResult(state, rng, 'sketch', RC); fx = [['press', 0.8], ['profile', 0.4]]; }
+    else if (choice === 'scrum') { won = attr(state, 'media') + rng.normal(0, 2) >= 5; text = composeResult(state, rng, won ? 'scrum_won' : 'scrum_lost', { ...RC, min: sc.exchanges[0]?.minister?.name || RC.min }); fx = won ? [['press', 1.2], ['profile', 0.6]] : [['stress', 0.5]]; }
+    else { text = composeResult(state, rng, 'watch', RC); fx = [['stress', -0.5]]; }
   } else {
-    if (choice === 'note') { text = 'The page carries your note down. A member reads it, looks up at the gallery and nods.'; fx = [['caucus', 0.5], ['partyBase', 0.3]]; }
-    else if (choice === 'lobby') { won = attr(state, 'backroom') + rng.normal(0, 2) >= 5; text = won ? 'Twenty minutes in the lobby and you have spoken to a minister\'s assistant, two members and a whip.' : 'The members are in a hurry today. You are seen, at least.'; fx = won ? [['partyBase', 0.8], ['profile', 0.3], ['caucus', 0.3]] : [['partyBase', 0.2]]; }
-    else { text = 'An hour of other people\'s troubles. You leave lighter than you came.'; fx = [['stress', -1]]; }
+    if (choice === 'note') { text = composeResult(state, rng, 'note', RC); fx = [['caucus', 0.5], ['partyBase', 0.3]]; }
+    else if (choice === 'lobby') { won = attr(state, 'backroom') + rng.normal(0, 2) >= 5; text = composeResult(state, rng, won ? 'lobby_won' : 'lobby_lost', RC); fx = won ? [['partyBase', 0.8], ['profile', 0.3], ['caucus', 0.3]] : [['partyBase', 0.2]]; }
+    else { text = composeResult(state, rng, 'sit', RC); fx = [['stress', -1]]; }
   }
   const effects = apply(state, fx, 'Question Period');
   live(state).qp = { week: state.week, choice, won, text, effects, reply, heat, topic };

@@ -8,6 +8,9 @@
 //    quoted react to how they were quoted (applyQuoted);
 //  - coverage: an event covered from the Gallery is told as what happened there (coverNarration), from the state of
 //    the game: who was on their feet, what was said, what the reporter came away with and why.
+import { weekColour } from './worktold.js';
+import { linesFor } from './issuemeta.js';
+import { issueOfText } from './applause.js';
 import { applyDelta } from './effects.js';
 import { rngFrom } from './rng.js';
 import { card, relOf, queueRegard, addMemory, isActive } from './npc.js';
@@ -110,7 +113,23 @@ export function editorReview(state, world, doc, text) {
 
 // ------------------------------------------------------------------------------------------------ the notebook
 const BACKGROUND = /\b(not for attribution|on background|off the record|deep background|between us|notebook down|not for print|without attribution)\b/i;
-const quotable = (t) => { const s = String(t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/); let out = s[0] || ''; if (wordsOf(out).length < 9 && s[1]) out = `${out} ${s[1]}`; return truncWords(out, 45).replace(/…$/, ''); };
+// The sentence of an answer worth a line in the notebook: something said, not the question handed back or a courtesy.
+const NOT_A_QUOTE = /^(you asked|on your question|you say|you wrote|i saw that you|they tell me you|before anything else|i take the point about|let me think|i'm with you|i am with you|thank you for|good (morning|afternoon|evening)|hello|yes\.?$|no\.?$|that is a fair question|my critics are|i have been called|ducking is|write that i|what has changed is|nothing has changed, which|you have heard it before|i am consistent|you may print|that is on the record|i will not put a date|that is as far as|beyond that you|quote me exactly|i would say the same to|if that is not clear)/i;
+function quotable(t, asked = '') {
+  const sents = String(t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+  const aw = new Set(wordsOf(asked).filter((w) => w.length > 3));
+  // what is said first is the answer: the first sentence that is the speaker's own statement
+  const bad = (x) => { const w = wordsOf(x); return w.length < 4 || NOT_A_QUOTE.test(x) || /["“][^"”]{12,}["”]/.test(x) || /\?$/.test(x) || (aw.size >= 4 && w.filter((y) => aw.has(y)).length >= Math.max(4, aw.size * 0.7)); };
+  let i = sents.findIndex((x) => !bad(x));
+  if (i < 0) i = sents.findIndex((x) => wordsOf(x).length >= 5 && !/\?$/.test(x));
+  if (i < 0) i = 0;
+  let out = sents[i] || '';
+  // a short verdict ("No.") belongs with the sentence it answers for; a short statement takes the next one with it
+  if (i > 0 && /^(yes|no|not yet|never|of course)\b[^.]{0,40}[.,!]?$/i.test(sents[i - 1]) && wordsOf(sents[i - 1]).length <= 8) out = `${sents[i - 1]} ${out}`;
+  if (wordsOf(out).length < 14 && sents[i + 1] && !bad(sents[i + 1]) && !NOT_A_QUOTE.test(sents[i + 1])) out = `${out} ${sents[i + 1]}`;
+  return truncWords(out, 45).replace(/…$/, '').replace(/^["“]|["”]$/g, '');
+}
+
 
 /** Save what the interviewee just said (the last exchange of an interview thread) in the reporter's notebook. */
 export function noteQuote(state, world, threadId) {
@@ -124,10 +143,41 @@ export function noteQuote(state, world, threadId) {
   if (d.notebook.some((q) => q.id === id)) return null;
   const background = BACKGROUND.test(asked?.text || '');
   const declined = reply.intent === 'refuses' || /\bno comment\b/i.test(reply.text);
-  const q = { id, npcId: t.npcId, week: state.week, topic: String(t.topic || '').replace(/^Interview, on the record:\s*/i, '') || 'the week in politics', text: quotable(reply.text), full: String(reply.text).replace(/\s+/g, ' ').trim().slice(0, 700), threadId, background, declined, used: [] };
+  const q = { id, npcId: t.npcId, week: state.week, topic: String(t.topic || '').replace(/^Interview, on the record:\s*/i, '') || 'the week in politics', text: quotable(reply.text, asked?.text || ''), full: String(reply.text).replace(/\s+/g, ' ').trim().slice(0, 700), threadId, background, declined, used: [] };
   d.notebook.push(q);
   if (d.notebook.length > 40) d.notebook.splice(0, d.notebook.length - 40);
   return q;
+}
+// ------------------------------------------------------------------------------------------------ the interview itself
+const YESNO = /^(will|would|does|do|did|is|are|was|were|has|have|had|can|could|should|shall)\b/i;
+/**
+ * What the desk needs to answer an interview question as that politician would (desk mode; never sent to the server):
+ * who is speaking and from which side of the House, the file the question is about, the party's own lines on it for
+ * the side it sits on, the other side's line, and the week's figures.
+ */
+export function interviewBrief(state, world, thread, text) {
+  const id = thread.npcId, n = card(state, world, id) || {};
+  const party = partyOf(state, world, id) || n.party || null;
+  const gov = govParty(state);
+  const topic = String(thread.topic || '').replace(/^Interview, on the record:\s*/i, '') || 'the week in politics';
+  const qs = String(text || '').replace(/\s+/g, ' ').split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+  const asked = qs.filter((x) => /\?$/.test(x)).slice(-1)[0] || qs.slice(-1)[0] || '';
+  const iss = issueOfText(state, world, `${text} ${text}`) || issueOfText(state, world, topic);
+  const min = ministersNow(state, world).find((m) => m.npcId === id) || null;
+  const role = pmNow(state) === id ? 'pm' : Object.values(state.parties || {}).some((x) => x.leaderId === id) ? 'leader' : min ? 'minister' : Object.values(state.ridings || {}).some((r) => r.mp === id) ? 'member' : n.kind === 'candidate' || n.candidate ? 'candidate' : 'other';
+  const F = sceneFacts(state, world);
+  const rival = party === gov ? (partyIds(state, { includeOther: false }).filter((k) => k !== gov).sort((a, b) => (state.parties[b]?.seats || 0) - (state.parties[a]?.seats || 0))[0] || null) : gov;
+  const rid = n.ridingId || Object.keys(state.ridings || {}).find((k) => state.ridings[k].mp === id) || n.candidate?.rid || null;
+  const said = (thread.exchanges || []).filter((e) => e.who === id).map((e) => String(e.text || ''));
+  return {
+    name: n.name || 'the member', party, partyAdj: PN[party] || 'party', role, portfolio: min && min.title !== 'Prime Minister' ? min.title : null, inGov: party === gov, govAdj: PN[gov] || 'governing',
+    topic, asked, yesno: YESNO.test(asked.replace(/^[^,]{0,40},\s*(on the record:?\s*)?/i, '').replace(/^(and|but|so)\s+/i, '')), hard: /critics|ducking|why should|admit|resign|failed|broken|embarrass|believe/i.test(text), again: /said that before|what has changed|last time|again/i.test(text),
+    background: BACKGROUND.test(text), issueId: iss?.id || null, say: iss ? (iss.say || lowerKeep(iss.title)) : lowerKeep(topic),
+    lines: iss ? linesFor(iss, party, gov) : [], rivalLine: iss && rival ? (linesFor(iss, rival, gov)[0] || null) : null, rivalAdj: PN[rival] || 'other',
+    riding: rid ? world.ridingById?.[rid]?.name || null : null, n: said.length + 1, said,
+    facts: { pi: F.pi, u: F.u, bank: F.bank, month: F.month, weeksIn: F.weeksIn, minority: F.minority, short: F.short, govSeats: F.govSeats, majority: F.majority, poll: F.poll ? { gov: F.poll.gov, lead: F.poll.lead, leadPct: F.poll.leadPct, gap: F.poll.gap, name: F.poll.pollster } : null, race: !!(state.races || []).some((r) => r.status === 'open' && r.party === party), campaign: !!state.flags?.campaign },
+    outlet: outletName(state, world), noDeal: true,
+  };
 }
 /** The notebook as the composer offers it: newest first, with who said it and whether it can carry a name. */
 export function notebookFor(state, world, { weeks = 8 } = {}) {
@@ -287,14 +337,14 @@ const CITIES = ['Moncton', 'Trois-Rivières', 'Sudbury', 'Brandon', 'Kamloops', 
 const ROOMS = ['Room 112-N of the Centre Block', 'the Railway Committee Room', 'Room 269 of the West Block', 'Room 371 of the West Block'];
 const COMMITTEES = [['Finance, Trade and Economic Affairs', 'Finance'], ['National Resources and Public Works', 'Energy'], ['Agriculture', 'Agriculture'], ['Transport and Communications', 'Transport'], ['Fisheries and Forestry', 'Fisheries'], ['Labour, Manpower and Immigration', 'Employment'], ['Health, Welfare and Social Affairs', 'Health'], ['External Affairs and National Defence', 'External']];
 const GOT = {
-  strong: ['a line nobody else in the Gallery has', 'the one exchange that will lead the newscasts', 'a document passed along the bench afterwards', 'a name and a figure the others missed'],
-  fine: ['clean notes and two usable quotations', 'enough for a solid story inside the paper', 'a workmanlike account and one good line'],
-  rough: ['nothing the wire did not already have', 'a notebook of platitudes', 'the same three sentences everyone else got'],
+  strong: ['a line nobody else in the Gallery has', 'the one exchange that will lead the newscasts', 'a document passed along the bench afterwards', 'a name and a figure the others missed', 'a telephone number written on the back of an order paper', 'the paragraph the minister\'s office will wish it could take back', 'an answer to a question the others did not think to ask', 'the story behind the story, on the record'],
+  fine: ['clean notes and two usable quotations', 'enough for a solid story inside the paper', 'a workmanlike account and one good line', 'the facts in the right order and one voice to carry them', 'six hundred words nobody will have to correct', 'what the wire has, and a paragraph it does not', 'a fair account and a name to ring tomorrow'],
+  rough: ['nothing the wire did not already have', 'a notebook of platitudes', 'the same three sentences everyone else got', 'a handout and a sore neck', 'a quotation you cannot use and a figure you cannot check', 'four pages of notes with no story in them', 'less than you would have had by staying at your desk'],
 };
 const WHY = {
-  strong: ['because you stayed when the others left for the bar', 'because you had read the estimates the night before', 'because you asked the second question nobody else thought of', 'because your seat let you see who passed the note'],
-  fine: ['because you were there and paid attention', 'because you knew which exchange mattered'],
-  rough: ['because the story was somewhere else that day', 'because you arrived after the one exchange that counted', 'because nobody would step away from the script'],
+  strong: ['because you stayed when the others left for the bar', 'because you had read the estimates the night before', 'because you asked the second question nobody else thought of', 'because your seat let you see who passed the note', 'because you waited by the back stairs afterwards', 'because you already knew the file better than the spokesman did', 'because someone remembered you had quoted them fairly'],
+  fine: ['because you were there and paid attention', 'because you knew which exchange mattered', 'because you took down the numbers as well as the adjectives', 'because you asked one plain question and wrote down the answer', 'because you checked a name before you left the room'],
+  rough: ['because the story was somewhere else that day', 'because you arrived after the one exchange that counted', 'because nobody would step away from the script', 'because the people who knew were not the people who spoke', 'because your one question went to someone who had been told not to answer it', 'because the room was managed and you let it be'],
 };
 /**
  * What happened at the event the reporter covered: who was there, what was said, what they came away with and why,
@@ -316,7 +366,9 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
   let who = '', said = '', facts = {};
   if (E.id === 'qp' && plan?.ex?.length) {
     const x = plan.ex.slice().sort((a, b) => b.heat - a.heat)[rng.int(0, Math.min(1, plan.ex.length - 1))];
-    const q = x.topic?.q?.[rng.int(0, (x.topic.q?.length || 1) - 1)] || '', a = x.topic?.a?.[rng.int(0, (x.topic.a?.length || 1) - 1)] || '';
+    // what was said: the stock exchange on the subject, or each side's own line on the file
+    const lq = [].concat(x.topic?.lines?.[x.party] || []), la = [].concat(x.topic?.lines?.[gov] || []);
+    const q = x.topic?.q?.[rng.int(0, (x.topic.q?.length || 1) - 1)] || (lq.length ? lq[rng.int(0, lq.length - 1)] : ''), a = x.topic?.a?.[rng.int(0, (x.topic.a?.length || 1) - 1)] || (la.length ? la[rng.int(0, la.length - 1)] : '');
     who = fresh(state, rng, 'cover.qp.who', [
       `From the front row of the Gallery you watched ${nm(x.askerId)}, ${lowerKeep(x.askerTitle).replace(/^member for/, 'the member for').replace(/^leader of/, 'Leader of')}, go after ${nm(x.ministerId)} on ${x.topic.title}.`,
       `The Gallery was full for ${x.topic.title}: ${nm(x.askerId)} had the floor and ${nm(x.ministerId)}, the ${x.ministerTitle}, had to answer.`,
@@ -370,6 +422,8 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
     said = fresh(state, rng, 'cover.trail.said', [`On the doorsteps nobody mentioned the leaders; they mentioned ${figure}.`, `The candidate's canvass sheets tell a different story from the national polls, and one organizer let you read them.`]);
     facts = { event: 'The campaign trail', city, party: k, figure };
   }
-  const text = `${who} ${said} You came away with ${got}. ${moved}`.replace(/\s+/g, ' ').trim();
+  // a sentence of the week's air and one of the room, so the same kind of event is not the same account
+  const col = weekColour(state, rng, F, { place: E.id === 'road' || E.id === 'hustings' ? 'town' : 'gallery', figure, mps: mins.slice(0, 2).map((m) => m.name) });
+  const text = `${who} ${col.aside} ${said} ${col.detail} You came away with ${got}. ${moved}`.replace(/\s+/g, ' ').trim();
   return { text, facts: { ...facts, band, got } };
 }

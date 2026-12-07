@@ -17,18 +17,119 @@ const COUNCIL = ['Councillor Hrynyshyn', 'Councillor Beaulieu', 'Councillor MacA
 const CLIENTS = ['a Montreal engineering firm', 'the pulp and paper producers', 'a grain-handling co-operative', 'the brewers', 'an Alberta gas pipeline', 'the generic drug makers', 'a shipyard on the Saint John River', 'the cable television operators', 'a trucking association', 'the life insurers'];
 const EMPLOYERS = ['the mill', 'the smelter', 'the assembly plant', 'the school board', 'the grain handlers', 'the hospital board', 'the transit commission', 'the shipyard'];
 const OUT = {
-  strong: ['It could not have gone better', 'The room was yours', 'It went the way you would have scripted it', 'You got more than you came for'],
-  fine: ['It did what it had to', 'A workmanlike day', 'It went well enough', 'Nothing spectacular, nothing wasted'],
-  rough: ['It went badly', 'The day got away from you', 'It did you no good', 'It cost more than it earned'],
+  strong: ['It could not have gone better', 'The room was yours', 'It went the way you would have scripted it', 'You got more than you came for', 'People will be told about it by those who were there', 'You left with everything you had asked for and a thing you had not', 'It was one of the good days', 'Nobody who was there will need reminding who you are', 'It worked, and it was seen to work', 'You would not change a minute of it', 'The telephone started ringing before you were back at your desk', 'It did more than you had planned for', 'A good day, and you knew it at the time', 'You will be asked back'],
+  fine: ['It did what it had to', 'A workmanlike day', 'It went well enough', 'Nothing spectacular, nothing wasted', 'It was a day\'s work and it will stand', 'No one will write about it and no one will complain of it', 'You got most of it', 'It moved the thing an inch, which is how things move', 'Solid, and soon forgotten'],
+  rough: ['It went badly', 'The day got away from you', 'It did you no good', 'It cost more than it earned', 'You would like that one back', 'It was the wrong day for it', 'Nothing came of it but the bill', 'You were heard politely and that was all', 'It will have to be done again, and better'],
 };
 const BECAUSE = {
-  strong: ['because you had done the reading and it showed', 'because the people who mattered were in the room', 'because you asked for one thing and not five', 'because the timing was right'],
-  fine: ['because you turned up prepared', 'because nobody had a reason to say no'],
-  rough: ['because the other side had been there first', 'because the room had already made up its mind', 'because the week\'s news crowded it out', 'because you asked for too much at once'],
+  strong: ['because you had done the reading and it showed', 'because the people who mattered were in the room', 'because you asked for one thing and not five', 'because the timing was right', 'because you had the number nobody else had brought', 'because you listened first', 'because you knew the names of the people who do the work', 'because you left them an easy way to say yes'],
+  fine: ['because you turned up prepared', 'because nobody had a reason to say no', 'because it was your turn and you took it', 'because the groundwork had been laid weeks ago', 'because you kept it short', 'because the people there already half agreed'],
+  rough: ['because the other side had been there first', 'because the room had already made up its mind', 'because the week\'s news crowded it out', 'because you asked for too much at once', 'because the one person who mattered sent a deputy', 'because you were tired and it showed', 'because the figures you brought were a month old', 'because somebody had a grievance and the floor'],
 };
 const WORDS = { local: 'your standing at home', profile: 'your profile', press: 'your name with the press', caucus: 'your standing with the federal caucus', partyBase: 'your standing in the party', association: 'the riding association', 'money.personal': 'your own account', 'money.riding': 'the riding account', donors: 'the donor list', 'groups.business': 'business', 'groups.labour': 'labour' };
 const fxWord = (e) => { const w = WORDS[e.path] || (/^prov\./.test(e.path) ? 'your standing in the province' : lowerKeep(String(e.path).replace(/^groups\./, '').replace(/_/g, ' '))); return /^money/.test(e.path) ? `${w} ${e.amount >= 0 ? 'up' : 'down'} $${Math.abs(Math.round(e.amount)).toLocaleString('en-CA')}` : `${w} ${e.amount >= 0 ? '+' : ''}${e.amount}`; };
 
+// More ways each piece of work is told (c: the names and figures of the account).
+const MORE = {
+  mla_question: {
+    who: [(c) => `The Speaker at ${c.leg} recognized you third${c.on ? `, on ${c.on}` : ''}. The Treasurer was away, and the question went to a junior minister who had not expected one.`, (c) => `You gave notice of your question at ${c.leg} the day before${c.on ? ` (${c.on})` : ''}, so the government had its answer typed, and you had your supplementary ready for exactly that answer.`],
+    said: [() => 'You asked how many families in the province renew a mortgage this year, and whether anyone at the cabinet table knew the number. Nobody did.', () => 'The minister read from a note. You asked the same question again without the adjectives, and the galleries noticed that the second answer was shorter.'],
+  },
+  mla_file: {
+    who: [(c) => `A day in a hotel conference room in ${c.capital} with officials from both governments${c.on ? ` on ${c.on}` : ''}: flip charts, a federal assistant deputy minister, and you at the end of the table.`, (c) => `You went down to Ottawa yourself for ${c.on || 'the shared file'}, and waited an hour outside the office of ${c.minName} with a briefcase on your knee.`],
+    said: [() => 'Ottawa\'s people spoke of national standards and the province\'s of jurisdiction. You asked each of them what a town of four thousand would actually get.', (c) => `The federal side had ${c.figure} on its mind and little else. You gave them a way to say yes that cost nothing this fiscal year.`],
+  },
+  mla_organise: {
+    who: [(c) => `Saturday morning in a committee room above the hardware store: ${c.president}, your provincial sign crew and ${c.n / 10} federal members who had not met each other.`, (c) => `You lent the federal association your provincial lists for an evening of telephone calls; ${c.president} brought the coffee and the scripts.`],
+    said: [() => 'Half the names on the federal list had moved or died. By ten o\'clock there was a clean one, and three new poll captains.', () => 'Your people know every lane in the riding and the federal people know every donor. You spent the evening making them trade.'],
+  },
+  mayor_council: {
+    who: [(c) => `The by-law on ${c.on || 'the downtown parking levy'} came back to council for third reading; ${c.c1} moved to defer it and ${c.c2} seconded before you could look up.`, (c) => `A special meeting of council on ${c.on || 'the budget shortfall'}, called for seven and started at half past, with the treasurer's report on every desk.`],
+    said: [() => 'You left the chair to speak, which a mayor does once a year, and took four minutes.', () => 'The deferral lost on a tie, and you broke it. Nobody thanked you and nobody was surprised.'],
+  },
+  mayor_ottawa: {
+    who: [(c) => `You flew to Ottawa on the early flight for ${c.on || 'the waterworks grant'} and saw ${c.minName} at four, after the House rose.`, (c) => `The meeting with ${c.minName}${c.on ? ` on ${c.on}` : ''} was moved twice and held in the end in a corridor of the Confederation Building, standing up.`],
+    said: [(c) => `You had brought photographs. ${c.minShort} looked at every one of them, which ministers do not always do.`, (c) => `The department's man said the program was oversubscribed. You asked who had subscribed, and whether any of them had waited as long as ${c.town}.`],
+  },
+  mayor_ribbon: {
+    who: [(c) => `The ceremony for ${c.on || 'the new fire hall'} was at noon in a hard wind; ${c.n} people stood through it, and the Legion colour party did not move.`, (c) => `You cut the ribbon on ${c.on || 'the seniors\' residence'} with the oldest resident holding the other end, and ${c.editor} got the picture the paper will run.`],
+    said: [() => 'You named the foreman, the fund-raising committee and the woman who made the sandwiches.', () => 'A man asked when the road would be done. You gave him the month, and wrote it on your hand where he could see.'],
+  },
+  lob_client: {
+    who: [(c) => `${cap1(c.client)} sent three people to your office${c.on ? ` about ${c.on}` : ''}: the president, who talked, a comptroller, who did not, and a nephew.`, (c) => `You met ${c.client} in a hotel suite off Sparks Street${c.on ? ` on ${c.on}` : ''}; they had already seen two other firms and said so.`],
+    said: [() => 'You drew them a map of the department on a napkin: who drafts, who signs, and who merely attends.', () => 'They wanted to hire a friend of the minister. You explained that what they needed was someone the officials would telephone back.'],
+  },
+  lob_brief: {
+    who: [(c) => `You took the brief${c.on ? ` on ${c.on}` : ''} to the department itself: an assistant deputy minister, two directors, and a room with no windows on the eleventh floor.`, (c) => `Breakfast at the Château with the executive assistant to ${c.minName}${c.on ? `, about ${c.on}` : ''}; he read the summary before the eggs came and the appendix after.`],
+    said: [() => 'You asked for nothing. You showed them what the regulation would do to one plant, with the payroll attached.', () => 'They asked for it in French as well by Friday. That is a department deciding to take a brief seriously.'],
+  },
+  lob_reception: {
+    who: [(c) => `A buffet in the Railway Committee Room${c.on ? ` for ${c.on}` : ''}: ${c.n / 10 + 15} acceptances, ${c.mps[0] || 'a member'} at the door early and the Gallery at the bar.`, (c) => `You hosted at the Rideau Club${c.on ? ` on ${c.on}` : ''}. ${c.mps[0] || 'One member'} brought ${c.mps[1] || 'another'}, which doubled the value of the evening.`],
+    said: [() => 'The client\'s president made a short speech, and you had made him cut it by half beforehand.', (c) => `Two assistants from ${c.minShort === 'the minister' ? 'the minister\'s' : `${c.minShort}'s`} office stayed until the end. You remembered their names and their departments.`],
+  },
+  union_bargain: {
+    who: [(c) => `Talks with ${c.employer} resumed at the hotel at nine${c.on ? ` on ${c.on}` : ''} and broke off at two in the morning, with the conciliator carrying notes between floors.`, (c) => `The membership voted on the last offer from ${c.employer}${c.on ? ` (${c.on})` : ''} in the Legion hall: ${c.n} ballots, counted twice.`],
+    said: [(c) => `Management's figure took no account of ${c.figure}. You asked them to say aloud what that does to a pay packet by spring.`, () => 'You told the committee what the strike fund could carry and for how long. Nobody liked the arithmetic and nobody disputed it.'],
+  },
+  union_rally: {
+    who: [(c) => `${c.n * 2} people on the steps${c.on ? ` for ${c.on}` : ''}, with banners from six locals and a sound system borrowed from the Steelworkers.`, (c) => `The rally${c.on ? ` on ${c.on}` : ''} filled the hall and the street outside it; the police counted ${c.n} and your marshals counted twice that.`],
+    said: [(c) => `You spoke without notes for eleven minutes, mostly about ${c.figure}, and stopped while they still wanted more.`, () => 'The cameras came for the crowd and stayed for the speech. One line of it will be on the late news.'],
+  },
+  union_endorse: {
+    who: [(c) => `The executive board met in camera to decide whom the union backs${c.on ? ` (${c.on})` : ''}; three parties had written asking, and one had sent a candidate in person.`, (c) => `You took the endorsement question to the delegates${c.on ? ` on ${c.on}` : ''}: a standing vote, and a division when the chair could not call it.`],
+    said: [() => 'You asked each party one question, the same one, in writing. The answers were read to the board in full.', () => 'Some locals wanted no endorsement at all. You let them make the case, and then counted.'],
+  },
+  biz_dinner: {
+    who: [(c) => `A hundred-dollar plate in the ballroom${c.on ? ` for ${c.on}` : ''}: ${c.n / 10 + 8} tables sold, the head table full, and ${c.leader} sending regrets and a telegram.`, (c) => `You filled the room at the Board of Trade${c.on ? ` on ${c.on}` : ''} by telephoning every name yourself; ${c.own[0] || 'a member of the caucus'} spoke, and kept it short.`],
+    said: [() => 'You thanked the people who bought tables and named the ones who bought two.', (c) => `The talk at the head table was ${c.figure}. The cheques were written anyway.`],
+  },
+  biz_chamber: {
+    who: [(c) => `You addressed the Chamber of Commerce luncheon${c.on ? ` on ${c.on}` : ''}: ${c.n} members, chicken, and a question period you had asked for.`, (c) => `The Canadian Club had you for its noon speaker${c.on ? ` (${c.on})` : ''}; the text went to the papers at eleven, embargoed until one.`],
+    said: [(c) => `You gave them three numbers, and one of them was ${c.figure}.`, () => 'The first question was hostile and the second was from a competitor. You answered both as though they were friendly.'],
+  },
+  biz_minister: {
+    who: [(c) => `Twenty-five minutes with ${c.minName}${c.on ? ` on ${c.on}` : ''}, in the minister's Centre Block office, with a division bell expected and a secretary watching the clock.`, (c) => `${c.minName} came to your boardroom rather than the reverse${c.on ? `, to talk about ${c.on}` : ''}, which told the staff what the meeting was worth.`],
+    said: [(c) => `You did not complain about ${c.figure}. You said what you would build if it came down, and where.`, (c) => `${cap1(c.minShort)} asked how many jobs. You gave the number you could defend, not the larger one.`],
+  },
+};
+const cap1 = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+// ------------------------------------------------------------------------------------------------ the air of the week
+// What was in the air that day: one sentence from the game as it stands (last week's headline, the poll, the count
+// of the House, a race, a name), a different kind each time. Shared by position work and Gallery coverage.
+const ASIDE = [
+  (c) => (c.F.heads.length ? `Everyone in the room had read "${c.F.heads[c.rng.int(0, c.F.heads.length - 1)].headline}" over breakfast, and it showed.` : null),
+  (c) => { if (c.F.heads.length < 2) return null; const o = c.F.heads[c.rng.int(0, c.F.heads.length - 1)].outlet; return `${/^(The|Le|La|L')\b/.test(o) ? o : `The ${o}`} was folded on more than one chair, open at the front page.`; },
+  (c) => (c.F.poll ? `The ${c.F.poll.pollster} was two days old: the government at ${c.F.poll.gov}${c.F.poll.lead !== c.F.gov ? `, and behind by ${c.F.poll.gap}` : `, and ahead by ${c.F.poll.gap}`}. People pretended not to have seen it.` : null),
+  (c) => (c.F.minority ? `With the government ${c.F.short} short of a majority, everybody in Ottawa counts, and you could watch them doing it.` : `With ${c.F.govSeats} government seats in a House of ${c.F.total}, nobody in the room expected an election, and it made them patient.`),
+  (c) => (c.F.div ? `The division of a few days before, ${c.F.div.yeas} to ${c.F.div.nays}, was still being argued over in the corridor.` : null),
+  (c) => (c.F.race ? `The leadership race was in every second sentence, whatever the subject on the paper.` : null),
+  (c) => `It was ${c.month}, and ${MONTH_AIR[c.month] || 'the weather was the first thing anyone mentioned'}.`,
+  (c) => `The talk before it started was of ${c.figure}.`,
+  (c) => (c.mps[0] ? `${c.mps[0]} was seen in the doorway for a moment and did not come in.` : null),
+  (c) => (c.mps[1] ? `Someone said ${c.mps[1]} had been asking about the same thing that morning.` : null),
+  (c) => (c.F.dollar != null ? `The dollar had closed at ${c.F.dollar} cents American the night before, which somebody mentioned and nobody could do anything about.` : null),
+  (c) => (c.F.prime != null ? `The banks had prime at ${c.F.prime} per cent that week. It sat in the room like an extra guest.` : null),
+  (c) => (c.F.weeksIn > 3 ? `The government was in its ${ordinalWord(c.F.weeksIn)} week, old enough to be blamed and young enough to be surprised by it.` : null),
+  (c) => (c.F.oilWorld != null ? `Oil was at $${c.F.oilWorld} a barrel on the world market, and that number found its way into the conversation as it does into every conversation.` : null),
+];
+const MONTH_AIR = { January: 'the cold kept everyone\'s coat on for the first ten minutes', February: 'the snow outside was up to the window sills', March: 'the streets were all slush and sand', April: 'the ice had just gone out of the river', May: 'the tulips were out and nobody had time to look at them', June: 'the windows were open for the first time since the fall', July: 'the heat had emptied half the offices in town', August: 'the town was half asleep in the heat', September: 'everyone was back from the lake and behind in their work', October: 'the leaves were down and the light went early', November: 'the first snow had come and not stayed', December: 'the Christmas parties had started and nobody admitted it' };
+const DETAIL = {
+  hill: ['It started twenty minutes late, as everything on the Hill does.', 'The coffee came in a silver urn and was cold by the second cup.', 'A division bell rang halfway through and two of the people you needed left to vote.', 'Somebody\'s assistant took notes in shorthand throughout.', 'The room was on the fourth floor of the West Block, where the radiators knock.', 'There were carbon copies for everyone and not enough chairs.', 'A messenger came in twice with telexes for people more important than you.', 'You could hear a typewriter through the wall the whole time.', 'The commissionaire at the door knew your name, which was a small encouragement.', 'It was over in time for the six o\'clock flight, which is how meetings in this city are measured.', 'The windows looked onto the river and nobody looked out of them.', 'An assistant waited in the corridor the whole time with a file nobody asked for.', 'Lunch was a sandwich at the desk, as it usually is.', 'The elevator in the Confederation Building was out again, and everyone arrived a little short of breath.'],
+  capital: ['The session bells were going in the corridor.', 'It was held in a committee room with portraits of dead premiers on three walls.', 'The legislative press gallery sent one man, who left early.', 'The clerk kept the time on a pocket watch.', 'Coffee was a dime in the basement cafeteria and you bought the round.', 'The radiators were on full and the windows painted shut.', 'A page brought water and stayed to listen.', 'It was over before the dinner adjournment.'],
+  town: ['The hall smelled of floor wax and coffee.', 'Somebody had put out the good chairs.', 'The Legion had lent its flag for the occasion.', 'The weekly sent its one reporter, who is also its photographer.', 'It was held in the church basement because the hall was booked for bingo.', 'Half the room had come straight from work and it showed in their boots.', 'The sound system gave out twice and nobody minded.', 'There were sandwiches afterwards, made by the same four women who always make them.', 'The clock in the hall is ten minutes fast and the meeting ran by it.', 'Outside, the cars were parked on both sides of the road as far as the feed store.'],
+  gallery: ['You were in the second row of the Gallery, behind the wire services.', 'The Gallery clock was wrong again and everyone filed by their own watches.', 'Three of your competitors were there; two of them left before the end.', 'You wrote it up in the Hot Room with a telephone under your chin.', 'The CP man had the best seat and the worst handwriting.', 'A television crew blocked the door for the first ten minutes.', 'Your editor telephoned twice to ask how long it would run.', 'Someone from a minister\'s office hovered near the press table, counting who had come.', 'You had the transcript by five and did not need it.', 'The bar at the Press Club was already full when you got there with your notes.'],
+};
+const ordinalWord = (n) => { const k = Number(n) || 0, t = k % 100; return `${k}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][Math.min(k % 10, 4) % 4] || 'th'}`; };
+/** One sentence of the week's air and one of the room, each a different kind from last time (either may be empty). */
+export function weekColour(state, rng, F, { place = 'hill', figure = '', mps = [] } = {}) {
+  const c = { F, rng, figure, mps, month: F.month };
+  let aside = '';
+  for (let i = 0; i < 5 && !aside; i++) aside = fresh(state, rng, 'told.aside', ASIDE)(c) || '';
+  const detail = place === 'none' ? '' : fresh(state, rng, `told.detail.${place}`, DETAIL[place] || DETAIL.hill);
+  // not every account carries both: a long one is trimmed to the air or the room
+  const both = rng.chance(0.45);
+  return { aside: both || rng.chance(0.55) ? aside : '', detail: both || !aside ? detail : rng.chance(0.5) ? detail : '' };
+}
 /**
  * The account of one piece of position work. @returns {{text, facts}}
  * @param {object} W the POSITION_WORK entry; band 'strong'|'fine'|'rough'; fx the effects applied
@@ -45,7 +146,8 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const mins = ministersNow(state, world).filter((m) => m.title !== 'Prime Minister' && m.npcId !== p.id);
   const min = mins.length ? fresh(state, rng, 'work.min', mins) : null;
   const minName = min ? `${min.name}, the ${min.title}` : 'the minister';
-  const minShort = min ? min.name.split(' ').slice(-1)[0] : 'the minister';
+  const surOf = (nm0) => { const t = String(nm0).trim().split(/\s+/); return t.length > 2 && /^(de|du|des|la|le|van|von|st\.?|ste\.?)$/i.test(t[t.length - 2]) ? t.slice(-2).join(' ') : t[t.length - 1]; };
+  const minShort = min ? surOf(min.name) : 'the minister';
   const leader = nm(leaderNow(state, p.party)) || 'the leader';
   const pm = nm(pmNow(state)) || 'the Prime Minister';
   const sitting = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && isActive(state, world, id));
@@ -128,8 +230,19 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
       said = `The week's talk was of ${figure}.`;
   }
   void others;
+  // the same work is never told the same way twice running: more scenes and exchanges than the first few, and a
+  // sentence of the week's air and of the room
+  const M = MORE[W.id];
+  if (M) {
+    const cc = { leg, capital, town, minName, minShort, leader, pm, mps, own, figure, on, n, president, editor, client, employer, govAdj, c1: fresh(state, rng, 'work.c1', COUNCIL), c2: fresh(state, rng, 'work.c2', COUNCIL) };
+    if (fresh(state, rng, `work.${W.id}.whosrc`, ['a', 'b', 'a', 'b', 'a']) === 'b') who = fresh(state, rng, `work.${W.id}.who2`, M.who)(cc);
+    if (fresh(state, rng, `work.${W.id}.saidsrc`, ['a', 'b', 'b', 'a', 'a']) === 'b') said = fresh(state, rng, `work.${W.id}.said2`, M.said)(cc);
+  }
+  // the room the work was done in: the Hill, the provincial capital, a hall at home, or out of doors (no room at all)
+  const place = /^(mla_question|mla_file)$/.test(W.id) ? 'capital' : /^(mayor_council|mla_organise|union_endorse|biz_chamber|biz_dinner)$/.test(W.id) ? 'town' : /^(mayor_ribbon|union_rally|union_bargain)$/.test(W.id) ? 'none' : 'hill';
+  const col = weekColour(state, rng, F, { place, figure, mps });
   const moved = fx.length ? `What moved: ${fx.map(fxWord).join(', ')}, ${fresh(state, rng, `work.because.${band}`, BECAUSE[band])}.` : `Nothing moved, ${fresh(state, rng, `work.because.${band}`, BECAUSE[band])}.`;
-  const text = `${who} ${said} ${fresh(state, rng, `work.out.${band}`, OUT[band])}. ${moved}`.replace(/\s+/g, ' ').trim();
+  const text = `${who} ${col.aside} ${said} ${col.detail} ${fresh(state, rng, `work.out.${band}`, OUT[band])}. ${moved}`.replace(/\s+/g, ' ').trim();
   return { text, facts: { work: W.label, topic: topic || null, band, minister: min?.name || null, place: W.id.startsWith('mla') ? capital : W.id.startsWith('mayor') ? town : 'Ottawa' } };
 }
 

@@ -54,7 +54,7 @@ export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
     const sat = sittingWeeks(30);
     if (!sat.length) return [{ id: 'bill-order-paper', title: 'The Order Paper is empty until the House meets', starter: CLERK(), week: 1, posts: [P('system', null, 1, 0, '09:00', `No bill can be introduced until Parliament opens. The ${FULL[S.gov] || S.gov} government of ${S.pmName} will set out its programme in the Speech from the Throne; with ${S.govSeats} of ${seatsWord(S.total)}${S.minority ? `, ${num(S.short)} short of a majority, every bill will need votes from across the floor` : ' it can pass what it likes'}.`, { id: 'bill-op-1' })] }];
     const first = sat[sat.length - 1];
-    const iss = C.liveIssues(c.week).filter((i) => ['mortgage_deductibility', 'petro_can', 'freedom_of_information', 'oil_pricing', 'gas_tax', 'unemployment', 'fisheries'].includes(i.id)).slice(0, 5);
+    const iss = C.liveIssues(c.week).filter((i) => i.bill || ['mortgage_deductibility', 'petro_can', 'freedom_of_information', 'oil_pricing', 'gas_tax', 'unemployment', 'fisheries'].includes(i.id)).slice(0, 5);
     return iss.map((i, k) => {
       const intro = Math.max(first, Math.min(c.week, first + k * 2));
       const weeksIn = sat.filter((wk) => wk >= intro).length;
@@ -256,7 +256,8 @@ export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
   function lobbyThreads(c) {
     const S = standing();
     const WORD = { inflation_rates: 'Finance', oil_pricing: 'Energy', unemployment: 'Employment', boat_people: 'Immigration', fisheries: 'Fisheries' };
-    return C.LOBBIES.map((l, i) => {
+    const liveIds = new Set(C.liveIssues(c.week).map((i) => i.id));
+    return C.LOBBIES.filter((l) => liveIds.has(l.issue)).map((l, i) => {
       const wk = Math.max(1, c.week - (i % 4));
       const r = rng('lob', l.id, wk);
       const issue = c.w.issueById?.[l.issue];

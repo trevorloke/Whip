@@ -51,7 +51,13 @@ export function deskAnswer(state, world, q) {
       if (last) out.push(`Most recently, ${liveSentence(s, last, { name: 'you' })}${last.private ? ' (Nobody outside your office knows that yet.)' : ''}`);
     } catch { /* nothing on the record */ }
   }
-  for (const [re, key, label, reads] of METER_READ) if (re.test(text) && m[key] != null) { const v = m[key]; out.push(`On ${label}: ${reads[v < 34 ? 0 : v < 67 ? 1 : 2]}`); break; }
+  // a reading only of what the position has: no riding means nobody at home, the Gallery has no whip and no caucus
+  const posn = s.player.position || 'mp';
+  const hasKey = (key) => !(key === 'local' && (s.player.ridingDeferred || posn === 'media')) && !(key === 'whip' && !['mp', 'senator'].includes(posn)) && !(key === 'caucus' && posn === 'media');
+  for (const [re, key, label, reads] of METER_READ) if (re.test(text) && m[key] != null) {
+    if (!hasKey(key)) { out.push(key === 'local' ? (posn === 'media' ? 'A Gallery reporter has no riding: your standing is with readers and sources, and it is built one fair story at a time.' : 'You have not chosen a riding, so there is nobody at home to please or to lose: no cases arrive and nothing local accrues. When you are ready, choose one from My Office; you start there as a newcomer.') : key === 'whip' ? 'Only members of the House and the Senate answer to a whip. Your standing with the party is with the leader\'s office and the people who do its work.' : 'The Gallery belongs to no caucus. What matters to you is who takes your calls, in every party.'); break; }
+    const v = m[key]; out.push(`On ${label}: ${reads[v < 34 ? 0 : v < 67 ? 1 : 2]}`); break;
+  }
   // 3. the rules
   for (const [, ans] of FAQ.filter(([re]) => re.test(text)).slice(0, 2)) out.push(ans);
   // 4. "what should I do": the desk's private advice, from the player's own turn

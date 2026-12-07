@@ -451,12 +451,18 @@ export function responseOptions(state, world, threadId) {
   const r = riding(state, world);
   const same = npc.party && npc.party === state.player.party;
   const n = (t.exchanges || []).length;
-  if (pos(state) === 'media') return [
-    { id: 'record', label: 'On the record', text: `${first}, this is on the record. What is your position on ${topic}, in one sentence I can print?` },
-    { id: 'follow', label: 'Follow up', text: `You have said that before. What has changed on ${topic} since the last time you were asked?` },
-    { id: 'hard', label: 'The hard one', text: `Your critics say you are ducking ${topic}. Why should my readers believe otherwise?` },
-    { id: 'background', label: 'On background', text: `Put the notebook down for a moment. Not for attribution: what is really going on with ${topic}?` },
-  ];
+  if (pos(state) === 'media') {
+    // the subject, never the thread's label ("Interview, on the record: …")
+    const sub = lowerKeep(String(topic).replace(/^Interview, on the record:\s*/i, '').replace(/^(a |the )?(request for comment|something for your notebook)$/i, '') || 'the week in politics');
+    const title = /^(mr|mrs|ms|dr|senator|minister)\b/i.test(first) ? first : (npc.name ? `${npc.gender === 'f' ? 'Mrs.' : 'Mr.'} ${String(npc.name).split(' ').slice(-1)[0]}` : 'Sir');
+    const k = Math.floor(n / 2) % 3;
+    return [
+      { id: 'record', label: 'On the record', text: [`${title}, on the record: where do you stand on ${sub}, in a sentence I can print?`, `For the record, ${title}: will you support what is proposed on ${sub}, and why?`, `One more for the notebook: what happens next on ${sub}, and when?`][k] },
+      { id: 'follow', label: 'Follow up', text: [`You have said that before. What has changed on ${sub} since the last time you were asked?`, `That is the position. What would make you change it?`, `Who in your own party disagrees with you on ${sub}?`][k] },
+      { id: 'hard', label: 'The hard one', text: [`Your critics say you are ducking ${sub}. Why should my readers believe otherwise?`, `If you are right about ${sub}, why are the polls not with you?`, `Is this your view, or the view you have been told to hold?`][k] },
+      { id: 'background', label: 'On background', text: [`Put the notebook down for a moment. Not for attribution: what is really going on with ${sub}?`, `Not for attribution: how many on your own side think as you do about ${sub}?`, `On background, then: who is really deciding ${sub}?`][k] },
+    ];
+  }
   const opts = [
     { id: 'warm', label: 'Warm', text: n ? `I appreciate you being straight with me, ${first}. Let me think about what you have said on ${topic}.` : `${first}, thanks for taking the call. I wanted to talk to you about ${topic} before anyone else does.` },
     { id: 'ask', label: 'Ask', text: `What would it take to move ${topic} forward? Tell me who is in the way and what they need.` },
@@ -535,7 +541,7 @@ export function doWork(state, world, id, { topic = '' } = {}) {
   let signed = null;
   if (id === 'lob_client' && band !== 'rough') signed = signClient(state, world, rngFor(state, `client_${state.week}`));
   const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic, client: signed?.name || null });
-  if (id === 'lob_client') N.text += signed ? ` They signed before the coffee came: they want ${signed.want}, and they will give you twelve weeks.` : band === 'rough' ? ' They said they would think about it, which in this town means no.' : ' They liked what they heard, but your book is full: four clients is all one name on a door can carry.';
+  if (id === 'lob_client') N.text += signed ? ` They signed before the coffee came: they want ${signed.want}, and they will give you twelve weeks.` : band === 'rough' ? [' They said they would think about it, which in this town means no.', ' They thanked you for your time and took the other firm\'s card out of a pocket on the way to the elevator.', ' The president looked at the comptroller, and the comptroller looked at the fee.'][state.week % 3] : [' They liked what they heard, but your book is full: four clients is all one name on a door can carry.', ' You could have signed them on the spot. With four files open you sent them to a friend instead, who will remember it.', ' They are yours when you have room. With four clients on the books, you do not.'][state.week % 3];
   o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, narration: N.text, facts: N.facts, effects: fx });
   logLive(state, { kind: 'press', private: true, won: band === 'strong' ? true : band === 'rough' ? false : null, topic: topic || null, what: `${lowerKeep(W.label)}${topic ? ` (${topic})` : ''}`, how: truncWords(N.text, 40) });
   return { ok: true, band, effects: fx, narration: N.text, text: N.text };

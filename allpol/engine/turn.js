@@ -1,7 +1,7 @@
 // The weekly turn (ARCH §6): beginWeek (code only), the open phase (api.js), resolveWeek in strict code order
 // (§6.3), the one world_turn call, the feed and the wrap; fast-forward batches; NMR holds; the M1a set pieces and
 // the chapter end; and the code-only continuation (to 1981) for the M0 sims.
-import { worldEventsDue, currentNamesDeep } from './history.js';
+import { worldEventsDue, currentNamesDeep, fitAnchor } from './history.js';
 import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR, STRESS } from './rules/balance.js';
 import { DOC_KINDS, DESK_MULT } from './rules/writing.js';
 import { ACTIVITIES } from './rules/activities.js';
@@ -159,6 +159,15 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   for (const e of worldEvents) state.log.push({ week: state.week, type: 'world_event', ref: e.id, text: e.text });
   const anchors = [];
   for (const a of anchorsDue(state, world)) anchors.push(fireAnchor(state, world, a, { halfVariance }));
+  // a character who has just left the stage (died, or retired) is this week's news: the papers carry the obituary
+  for (const l of state.circle?.legacy || []) {
+    if (l.reported || !l.obit || state.week - l.week > 2) continue;
+    l.reported = true;
+    const tr = (l.obit.tributes || [])[0];
+    anchors.push({ id: `obit-${l.id}-${l.week}`, title: l.obit.headline, fired: true, domain: l.how === 'died' ? 'death' : 'parliament', outcome: `${(l.obit.paragraphs || [])[0] || l.obit.dek || l.obit.headline}${tr ? ` "${tr.text}" said ${tr.name}.` : ''}`,
+      // the paper prints the obituary itself, not a political story about it
+      paras: [...(l.obit.paragraphs || []).slice(0, 4), ...(l.obit.tributes || []).slice(0, 3).map((t) => `${t.name}: "${t.text}"`)].filter(Boolean) });
+  }
   const crossings = historicalCrossings(state, world);
   // 3. discontent (in the world tick)
   // 4. NPC action choice
@@ -409,7 +418,9 @@ function bundleCtx(state, world, ctx, bundle) {
 const deskCache = new WeakMap();
 function deskWorld(world) { if (!deskCache.has(world)) deskCache.set(world, createMockGM({ world, desk: true })); return deskCache.get(world); }
 function teaser(state, world) {
-  const next = world.anchorsByWeek?.[state.week + 1]?.[0];
+  let next = world.anchorsByWeek?.[state.week + 1]?.[0];
+  // only what will really happen here, under the name it will have here
+  if (next) { try { const fit = fitAnchor(state, world, next); next = fit.ok ? fit.anchor || next : null; } catch { /* keep the title */ } }
   return next ? `Next week: ${next.title}` : isSitting(world, state.week + 1) ? 'Next week: the House sits.' : 'Next week: the riding.';
 }
 /** The slice ending (§6.6): fell → election called for 18 Feb 1980; survived → the alt-1980 epilogue. */

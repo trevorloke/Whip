@@ -39,8 +39,9 @@ export function issueOfText(state, world, text) {
   // the issue whose own words the text uses most (not merely the first one that shares a word)
   let best = null, bestN = 0;
   for (const i of live) {
-    const ws = [...new Set([...String(i.title || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.say || '').toLowerCase().split(/[^\p{L}]+/u), ...(i.words || [])].filter((w) => w.length > 4 && !GENERIC_WORDS.has(w)))];
+    const ws = [...new Set([...String(i.title || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.say || '').toLowerCase().split(/[^\p{L}]+/u), ...String(i.noun || '').toLowerCase().split(/[^\p{L}]+/u), ...(i.words || [])].filter((w) => w.length > 4 && !GENERIC_WORDS.has(w)))];
     let n = lower.includes(String(i.id).replace(/_/g, ' ')) ? 2 : 0;
+    for (const ph of [i.noun, i.say]) if (ph && String(ph).length > 5 && lower.includes(String(ph).toLowerCase())) n += 3;
     for (const w of ws) { let at = lower.indexOf(w); while (at >= 0) { n++; at = lower.indexOf(w, at + w.length); } }
     if (n > bestN) { best = i; bestN = n; }
   }

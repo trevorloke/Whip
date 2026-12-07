@@ -215,7 +215,17 @@ const COPY = {
     tvText: { en: 'Pierre Trudeau is leaving. Today he told the Liberal caucus he will step down as leader; a convention will choose his successor in the spring.', fr: 'Pierre Trudeau quitte la direction du Parti libéral.' },
     cartoon: { topic: 'minority', scenes: ['open_door'], caption: { open_door: 'The door marked "Exit" swings both ways.' } },
   }),
-  'S-1979-12-11-budget': () => ({
+  'S-1979-12-11-budget': (v = {}) => (v.adapted && v.finName ? {
+    // another minister's budget, or another government's: its own budget, told with this game's names and none of
+    // the measures history's budget is remembered for
+    broad: [`${v.finSur} budget: restraint now, relief later`, `${v.finSur} brings down the ${v.govAdj} government's budget`, 'Budget holds the line on spending; opposition unimpressed'],
+    liberal: [`${v.finSur}'s budget asks families to wait`, 'Budget offers little for the jobless, critics say'], tabloid: ['BUDGET: WHO PAYS?', 'TIGHTEN YOUR BELT', `${String(v.finSur).toUpperCase()}'S BILL ARRIVES`],
+    devoir: [`The ${v.finSur} budget: restraint, and a deficit to argue over`], presse: [`${v.finSur} budget asks for patience`], jdm: ['BUDGET: WHO PAYS?'],
+    tv: [`The ${v.finSur} budget`], tvfr: [`The ${v.finSur} budget`],
+    body: { en: [`Finance Minister ${v.finName} brought down the ${v.govAdj} government's budget on Tuesday night: restraint on spending, measures on energy, and a deficit the House will argue about until it votes.`, 'The opposition parties said at once that they would vote against it.'], fr: [`Finance Minister ${v.finName} brought down the ${v.govAdj} government's budget on Tuesday night.`] },
+    tvText: { en: `The ${v.govAdj} government's budget is before the House tonight. ${v.finName} called it a budget for hard times. The opposition parties called it a reason to vote the government out.`, fr: `The ${v.finSur} budget was brought down tonight.` },
+    cartoon: { topic: 'budget', scenes: ['budget_axe'], caption: {} },
+  } : {
     broad: ['Crosbie budget: 18 cents on a gallon of gas', 'Short-term pain, says Crosbie', 'Budget raises gas tax, cuts deficit'],
     liberal: ['Budget hits drivers, families', 'Crosbie\'s 18-cent gamble'], tabloid: ['18 CENTS!', 'YOUR DOLLAR SHRINKS', 'GAS GOUGE'],
     devoir: ['Le budget Crosbie : 18 cents le gallon'], presse: ['L\'essence augmente de 18 cents'], jdm: ['L\'ESSENCE MONTE DE 18 CENTS!'],

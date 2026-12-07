@@ -58,7 +58,7 @@ export function fireAnchor(state, world, a, { halfVariance = false } = {}) {
     (state.history ||= { fired: [], skipped: [] }).skipped.push({ id: a.id, week: state.week, why: fit.why, replaced: !!fit.replaced });
     return rec;
   }
-  if (fit.anchor !== a) { a = fit.anchor; rec.title = a.title; if (a.adapted) rec.adapted = true; }
+  if (fit.anchor !== a) { a = fit.anchor; rec.title = a.title; if (a.adapted) { rec.adapted = true; if (a.npcId) rec.npcId = a.npcId; if (a.vars) rec.vars = a.vars; } }
   const pre = (a.preconditions || []).every((n) => preconditionHolds(state, world, n));
   if (!pre) { rec.outcome = 'preconditions not met'; rec.skipped = true; if (a.branchCard) rec.branch = applyBranch(state, world, a.branchCard, a); return rec; }
   const soft = a.kind === 'soft';

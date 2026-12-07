@@ -59,11 +59,27 @@ function friendsAndRivals(state, world) {
   const known = Object.entries(state.npcs || {}).filter(([id, d]) => id !== p.id && (d.rel?.memory?.length || d.rel?.lastContact != null) && card(state, world, id) && isActive(state, world, id));
   const scored = known.map(([id]) => { let r = 0; try { r = regard(state, world, id); } catch { r = 0; } return { id, r }; }).sort((a, b) => b.r - a.r);
   const friends = scored.filter((x) => x.r >= 15).slice(0, 3).map((x) => x.id);
-  const foes = [...new Set([...(p.rivals || []).filter((id) => card(state, world, id)), ...scored.filter((x) => x.r <= -15).slice(-2).map((x) => x.id)])].slice(0, 2);
+  // a rival named at the start who became a friend is a friend; nobody is on both lists
+  const rOf = Object.fromEntries(scored.map((x) => [x.id, x.r]));
+  const foes = [...new Set([...scored.filter((x) => x.r <= -15).slice(-2).map((x) => x.id), ...(p.rivals || []).filter((id) => card(state, world, id) && isActive(state, world, id) && (rOf[id] ?? 0) < 10)])].filter((id) => !friends.includes(id)).slice(0, 2);
   return { friends, foes, scored };
 }
-const WARM = [
+const RELIED = [
   (c) => `${c.first} came to this place to get something done for ${c.place}, and did. I relied on ${c.him} more than ${c.he} knew.`,
+  (c) => `There are members a leader asks, and members a leader does not need to ask. ${c.First} was the second kind.`,
+];
+const DISTANT = [
+  (c) => `${c.First} and I did not always see things the same way, and ${c.he} kept ${c.his} own counsel. ${c.He} was sent here by ${c.place} and never forgot it.`,
+  (c) => `${c.First} went ${c.his} own way in this party, sometimes a long way. Nobody doubted ${c.he} meant it.`,
+  (c) => `We were not close, and I will not pretend today that we were. ${c.First} served ${c.place}, and that is a thing worth saying of anyone.`,
+];
+const HOME = [
+  (c) => `People here will tell you where they were standing when ${c.first} came to their door. ${c.He} remembered their names the second time.`,
+  (c) => `${c.First} never minded being telephoned at home, and people did. That is what ${c.place} will remember.`,
+  (c) => `I knew ${c.him} before Ottawa did. ${c.He} was the same person in both places, which is rarer than it sounds.`,
+];
+const WARM = [
+  (c) => `${c.First} never left a telephone call unreturned or an argument unfinished. I will miss both.`,
   (c) => `We did not always agree, and ${c.first} never let me forget it. That is what I will miss.`,
   (c) => `When ${c.first} gave ${c.his} word, that was the end of the matter. There are fewer like that every year.`,
 ];
@@ -163,11 +179,12 @@ export function obituary(state, world, { mode = 'death' } = {}) {
   const tributes = [];
   const say = (id, pool) => { const n = card(state, world, id); if (!n || tributes.some((t) => t.id === id)) return; tributes.push({ id, name: n.name, party: partyOf(state, world, id) || null, text: pool[rng.int(0, pool.length - 1)](ctx) }); };
   const boss = pos === 'media' ? null : leader ? pmNow(state) !== p.id ? pmNow(state) : null : leaderNow(state, p.party) || pmNow(state);
-  if (boss && boss !== p.id && isActive(state, world, boss)) { let r = 0; try { r = regard(state, world, boss); } catch { r = 0; } say(boss, r >= 10 ? WARM : PLAIN); }
+  // what the leader says follows the record: a member the leader relied on, one who did the work, or one who sat apart
+  if (boss && boss !== p.id && isActive(state, world, boss)) { let r = 0; try { r = regard(state, world, boss); } catch { r = 0; } const close = (m.leader?.loyalty ?? 50) >= 60 && (m.caucus || 0) >= 40, apart = (m.caucus || 0) < 20 || (m.leader?.loyalty ?? 50) < 30 || r <= -10; say(boss, apart ? DISTANT : close && r >= 0 ? RELIED : r >= 10 ? WARM : PLAIN); }
   const opp = FR.foes[0] || Object.keys(state.parties || {}).filter((k) => k !== p.party && k !== 'OTH').map((k) => leaderNow(state, k)).find((id) => id && id !== p.id && isActive(state, world, id));
   if (opp) say(opp, partyOf(state, world, opp) === p.party && pos !== 'media' ? RIVAL : COOL);
   const home = FR.friends[0] || p.association?.presidentNpcId || p.people?.local_editor || Object.values(world.npcs).find((n) => n.kind === 'reporter')?.id;
-  if (home && isActive(state, world, home)) say(home, WARM);
+  if (home && isActive(state, world, home)) say(home, FR.friends[0] === home ? WARM : HOME);
   const record = [
     { label: 'Born', value: String(p.born || year - age) }, { label: death ? 'Died' : 'Retired', value: when },
     { label: 'Position', value: `${POSITIONS[pos]?.label || ROLE[pos] || pos}${pos === 'media' ? `, ${outlet?.name || ''}` : `, ${party}`}` },
