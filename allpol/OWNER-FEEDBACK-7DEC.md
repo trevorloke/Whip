@@ -39,3 +39,7 @@ Writing quality (top priority for the GM):
 - Players who don't start in Parliament may defer picking a riding (choose one later).
 - Media players: actually write stories, interview any NPC across all parties, cover events. They never see MP-only things (constituency office, caucus, whip, House duties). Show a distinctive press badge for media players, clearly different from party badges.
 - The GM gives the player occasional one-on-one advice (private, in character as the GM's desk).
+- The wait between turns is long: show a waiting screen with something to do (a small mini game, a clock/progress with what the GM is doing, headlines trickling in).
+- Many buttons do nothing: audit every button/link on every screen; each must work or be removed.
+- "Hear, hear" must have an effect like a social "like": visible count, affects the author's regard for you, the post's prominence and (a little) the standing of what it supports; NPCs hear-hear too.
+- More interactivity and more fun everywhere.
