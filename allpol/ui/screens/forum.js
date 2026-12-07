@@ -8,7 +8,7 @@ import { markRead, markUnread, readCount, saveDraft, draft } from '../forum/stor
 import * as C from '../forum/chatter.js';
 import { DOC_KINDS } from '../bridge.js';
 import * as K from '../kit/forum.js';
-import { dress, hearBase, heard } from '../forum/people.js';
+import { dress, hearBase, heard, unhear, applause } from '../forum/people.js';
 import { cheer, stampsIn } from '../kit/delight.js';
 import { hoursLeft } from '../forum/plan.js';
 
@@ -139,7 +139,7 @@ function threadView(id, pageArg) {
   S.pageBase = `#thread/${id}/`;
   S.curThread = t;
   const posts = t.allPosts.slice((page - 1) * PER, page * PER).map((p) => decoratePost(p, t));
-  const html = K.thread({ id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages }, { heard: new Set(Object.keys(heard())), base: `#thread/${id}/` });
+  const html = K.thread({ id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages }, { heard: new Set(posts.filter((x) => x.applause?.mine).map((x) => x.id)), base: `#thread/${id}/` });
   const c = ctxLite();
   const lock = b.lock?.(c);
   let kinds = lock ? [] : (b.kinds?.(c) || []);
@@ -150,12 +150,21 @@ function threadView(id, pageArg) {
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a></div>`;
   return `${panels}${html}${tools}${composer}`;
 }
+// post ids are rebuilt with the forum; a post's place in its thread is what stays put
+const hearKey = (t, p) => `${t.id}~${t.allPosts.indexOf(p)}`;
 function decoratePost(p, t) {
   const x = { ...p };
   if (x.kind === 'gm' && x.result && !x.result.preview) x.result.preview = [];
   if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = t.board === 'qp' || t.board === 'commons' ? ['reply', 'quote', 'hear', 'heckle', 'pm'] : ['reply', 'quote', 'hear', 'pm'];
   if (x.author && x.kind !== 'gm' && x.kind !== 'chat') x.author = dress(x.author);
-  if (x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.reactions = { hear: (x.reactions?.hear || 0) + hearBase(x.id, x.kind), heckle: x.reactions?.heckle || (t.board === 'qp' ? hearBase(`h${x.id}`, x.kind) % 9 : 0) };
+  if (x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') {
+    // "Hear, hear!": who else applauded (NPCs applaud the player's posts too, more when the piece landed)
+    let band = null;
+    if (p.author?.kind === 'player') { const i = t.allPosts.indexOf(p); const gm = t.allPosts.slice(i + 1, i + 3).find((q) => q.kind === 'gm' && q.result); band = gm?.result?.band || p.result?.band || null; }
+    const key = hearKey(t, p);
+    x.applause = applause({ ...p, id: key }, { band, mine: !!heard()[key] });
+    x.reactions = { hear: x.applause ? x.applause.count : 0, heckle: x.reactions?.heckle || (t.board === 'qp' ? hearBase(`h${key}`, x.kind) % 9 : 0) };
+  }
   return x;
 }
 function slotPanel(slot) {
@@ -265,7 +274,7 @@ export async function onAction(act, el) {
   if (act === 'mark-board-read') { for (const b of [el.dataset.board, ...(SUBFORUMS[el.dataset.board] || [])]) for (const t of threadsOf(b)) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
   if (act === 'mark-unread') { markUnread(el.dataset.thread); touch(); location.hash = `#board/${el.dataset.board}`; return true; }
   if (act === 'mark-all-read') { for (const t of allThreads()) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
-  if (act === 'do-search') { const q = document.querySelector('[data-search]')?.value || ''; location.hash = `#search/${encodeURIComponent(q)}`; return true; }
+  if (act === 'do-search') { const q = (document.querySelector('[data-search]')?.value || '').trim(); if (!q) { toast('Type a word or a name to search for.'); document.querySelector('[data-search]')?.focus(); return true; } S.go(`#search/${encodeURIComponent(q)}`); return true; }
   if (act === 'reply' || act === 'quote') {
     const ta = document.querySelector('form.ui-composer [data-comp="text"]');
     if (!ta) { toast('There is nothing you can post in this thread this week.'); return true; }
@@ -274,12 +283,20 @@ export async function onAction(act, el) {
     return true;
   }
   if (act === 'hear') {
-    const h = heard(), id = el.dataset.post;
-    const n = el.querySelector('[data-out="n"]');
-    const base = +(String(n?.textContent || '').replace(/\D/g, '') || 0) - (h[id] ? 1 : 0);
-    if (h[id]) { delete h[id]; } else { h[id] = st().week; cheer(el, 'Hear, hear!'); }
-    el.classList.toggle('is-on', !!h[id]); el.setAttribute('aria-pressed', h[id] ? 'true' : 'false');
-    if (n) n.textContent = base + (h[id] ? 1 : 0) ? `· ${base + (h[id] ? 1 : 0)}` : '';
+    const id = el.dataset.post;
+    const p = S.curThread?.allPosts.find((x) => x.id === id);
+    if (!p) return true;
+    const key = hearKey(S.curThread, p);
+    const on = !heard()[key];
+    const r = g().hearHear({ postId: key, authorId: p?.author?.id || null, threadId: S.curThread?.id || null, on });
+    if (!on) unhear(key);
+    touch();
+    if (on) {
+      cheer(el, 'Hear, hear!');
+      const bits = [r.regard ? `${esc(r.name || p?.author?.name || 'The author')} will remember it.` : r.name ? `${esc(r.name)} has heard plenty from you this week.` : 'Noted in the room.', r.side === 'own' ? 'The caucus likes a team player.' : r.side === 'other' ? 'Your whip saw you applaud the other side.' : ''];
+      toast(`<b>Hear, hear!</b> ${bits.filter(Boolean).join(' ')}`, { kind: r.side === 'other' ? 'warn' : 'info', ms: 3200 });
+    }
+    S.keepScroll = true; S.render();
     return true;
   }
   if (act === 'heckle') { cheer(el, ['Shame!', 'Order!', 'Resign!', 'Oh, oh!'][Math.floor(Math.random() * 4)]); el.classList.add('is-on'); return true; }

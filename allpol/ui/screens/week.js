@@ -6,6 +6,7 @@ import { meterLabel } from '../forum/actions.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 import { pollsPanel } from './elections.js';
+import { openWaiting } from '../kit/waiting.js';
 
 export function render({ sub, args }) {
   if (sub === 'ff') return ffPage();
@@ -64,7 +65,7 @@ function ffPage() {
   const v = g().view('ff');
   if (s.phase === 'wrap' && !ffRunning && !S.ffDone) {
     const to = v.until ? `to ${v.until.why} (${weekOfLabel(v.until.week)})` : 'through the recess';
-    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>The quiet weeks of recess run on your saved Standing Plan only. Nothing else is booked and no invitation is accepted for you. It stops the moment something needs you, and tells you why. Urgent cards in your hand lapse.</p></header><div class="ui-progress" data-out="progress" hidden><ol></ol></div><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
+    return `<section class="ui-ff"><header class="ui-pagehead"><h1>Fast-forward ${esc(to)}</h1><p>The quiet weeks of recess run on your saved Standing Plan only. Nothing else is booked and no invitation is accepted for you. It stops the moment something needs you, and tells you why. Urgent cards in your hand lapse.</p></header><div class="ui-endbar"><a class="ui-btn" href="#wrap/${s.week}">Back</a><button type="button" class="ui-btn ui-btn--gold" data-action="run-ff">Run the weeks</button></div></section>`;
   }
   S.ffDone = false;
   return `<section class="ui-ff"><header class="ui-pagehead"><h1>While the House was up</h1><p>${esc(v.digest || '')}</p></header>
@@ -117,15 +118,15 @@ export async function onAction(act) {
   if (act === 'run-ff') {
     if (S.busy) return true;
     S.busy = true; ffRunning = true;
-    const box = document.querySelector('[data-out="progress"]');
-    if (box) box.hidden = false;
-    const ol = box?.querySelector('ol');
+    const wait = openWaiting({ kicker: 'Fast-forward', title: 'The quiet weeks go by', sub: 'Your Standing Plan runs; it stops the moment something needs you.', readyText: 'You are needed again.', passText: (n) => `Week ${n} goes by.`, goLabel: 'See what happened ›' });
+    let ok = true;
     try {
-      await g().fastForward({ maxWeeks: 12, onProgress: (p) => { if (ol) ol.insertAdjacentHTML('beforeend', `<li>${esc(p.label || (p.week ? `Week ${p.week}` : '…'))}</li>`); } });
+      await g().fastForward({ maxWeeks: 12, onProgress: (p) => wait.progress(p) });
       touch();
-    } catch (e) { toast(esc(e.message), { kind: 'error' }); }
+    } catch (e) { ok = false; wait.close(); toast(esc(e.message), { kind: 'error' }); }
     finally { S.busy = false; ffRunning = false; }
     S.ffDone = true;
+    if (ok) { wait.ready(() => S.render()); return true; }
     S.render();
     return true;
   }

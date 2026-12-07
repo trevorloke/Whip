@@ -5,6 +5,7 @@ import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, plural, slipFrom, slipSubject, slipOptions, gmLabel } from '../core.js';
 import { ACTIVITIES, availableActivities, diaryFor } from '../bridge.js';
 import { composeHref } from './forum.js';
+import { openWaiting } from '../kit/waiting.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
 
 export function render({ args }) {
@@ -150,20 +151,19 @@ function endWeekPage() {
     ${pending.map((v) => `<li class="is-warn">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>. The whip's line is ${esc(v.line)}; with no decision you vote with it.</li>`).join('')}
     ${slips.map((x) => `<li class="is-warn">${esc(slipFrom(x)?.name || 'Someone')}'s message lapses this week.</li>`).join('')}
   </ul>
-  <div class="ui-progress" data-out="progress" hidden><ol></ol></div>
+  <p class="ui-help">While the turn is written up you can watch it happen, read the wire, and play the whip’s count.</p>
   <div class="ui-endbar"><a class="ui-btn" href="#office">Back to the office</a><button type="button" class="ui-btn ui-btn--gold" data-action="commit-week">Commit the week</button></div></section>`;
 }
 async function commitWeek(hold = false) {
   if (S.busy) return;
   S.busy = true;
-  const box = document.querySelector('[data-out="progress"]');
-  if (box) box.hidden = false;
-  const ol = box?.querySelector('ol');
+  const two = !hold && g().pairsNext?.({ hold });
+  const wait = openWaiting({ kicker: weekOfLabel(st().week), title: two ? 'The fortnight is being written' : 'The week is being written', sub: 'The House sits, the Gallery files, the papers go to press.', readyText: 'The papers are on your desk.', goLabel: 'Read the wrap ›' });
   try {
-    const wrap = await g().endWeek({ hold, onProgress: (p) => { if (ol) { ol.insertAdjacentHTML('beforeend', `<li>${esc(p.label)}…</li>`); } } });
+    const wrap = await g().endWeek({ hold, onProgress: (p) => wait.progress(p) });
     touch();
-    location.hash = `#wrap/${wrap.week}`;
-  } catch (e) { toast(`The week did not close: ${esc(e.message)}`, { kind: 'error' }); }
+    wait.ready(() => { location.hash = `#wrap/${wrap.week}`; });
+  } catch (e) { wait.close(); toast(`The week did not close: ${esc(e.message)}`, { kind: 'error' }); }
   finally { S.busy = false; }
 }
 

@@ -2,7 +2,7 @@
 // Peterborough (1979–present)"), the post count and the standing stars in the author sidebar. Built from the world's
 // public record (riding, first election, ministry, House officers, party leaders, a reporter's paper) and the
 // player's own sheet. Presentation only: nothing here moves a number. Dates never run past the game's present.
-import { st, W, rng } from '../core.js';
+import { st, W, rng, who } from '../core.js';
 import { ui } from './store.js';
 
 const PROV = { NL: 'Nfld.', PE: 'P.E.I.', NS: 'N.S.', NB: 'N.B.', QC: 'Que.', ON: 'Ont.', MB: 'Man.', SK: 'Sask.', AB: 'Alta.', BC: 'B.C.', YT: 'Yukon', NT: 'N.W.T.' };
@@ -83,4 +83,30 @@ export function bioLine(w) {
 export function setSignature(text) { ui().sig = String(text || '').slice(0, 300); }
 /** "Hear, hear!" bookkeeping: seeded applause on others' posts, plus the player's own (kept with the save). */
 export function hearBase(postId, kind) { if (kind === 'gm' || kind === 'system' || kind === 'division') return 0; return rng('hear', postId).int(0, 24); }
-export function heard() { const u = ui(); u.heard ||= {}; return u.heard; }
+/** The posts the player has said "Hear, hear!" to: the engine's record (player.hears), plus older saves' client marks. */
+export function heard() { const s = st(); const u = ui(); u.heard ||= {}; return { ...u.heard, ...(s?.player?.hears || {}) }; }
+export function unhear(postId) { const u = ui(); if (u.heard) delete u.heard[postId]; }
+const BAND_HEARS = { triumph: [28, 60], success: [14, 30], solid: [10, 22], mixed: [4, 12], muddle: [3, 9], flop: [0, 3], disaster: [0, 2] };
+let mpCache = null;
+function partyMembers(party) {
+  const w = W();
+  if (!mpCache || mpCache.w !== w) { mpCache = { w, by: {} }; for (const n of Object.values(w?.npcs || {})) if (n.ridingId && n.party) (mpCache.by[n.party] ||= []).push(n.id); }
+  return mpCache.by[party] || [];
+}
+/**
+ * Who else said "Hear, hear!" to a post: a count and up to two names (members of the party the post speaks for;
+ * the House applauds its own). The player's own posts are applauded by NPCs too: more when the piece landed.
+ * → { count, names: [string], much: boolean }
+ */
+export function applause(post, { band = null, mine = false } = {}) {
+  const a = post.author;
+  if (!a || post.kind === 'gm' || post.kind === 'system' || post.kind === 'division' || post.kind === 'speaker' || post.kind === 'chat') return null;
+  const r = rng('applause', post.id);
+  const isPlayer = a.kind === 'player';
+  let count = (post.reactions?.hear || 0);
+  if (isPlayer) { const [lo, hi] = BAND_HEARS[band] || [2, 14]; count += r.int(lo, hi); } else count += hearBase(post.id, post.kind);
+  const pool = partyMembers(a.party).filter((id) => id !== a.id);
+  const names = [];
+  for (let i = 0; i < Math.min(2, count, pool.length); i++) { const x = who(pool[r.int(0, pool.length - 1)]); if (x?.name && !names.includes(x.name) && x.party === a.party) names.push(x.name); }
+  return { count: count + (mine ? 1 : 0), names, mine, much: count + (mine ? 1 : 0) >= 20 };
+}

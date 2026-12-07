@@ -77,11 +77,11 @@ const KIND_LABEL = { speaker: 'The Speaker', whip: 'Whip notice', release: 'Pres
 const ACT = { reply: 'Reply', quote: 'Quote', hear: 'Hear, hear!', heckle: 'Shame!', pm: 'Send privately', report: 'Report to the whip', respond: 'Respond' };
 export function postActions(p, list, o = {}) {
   const ids = Array.isArray(list) ? list : p.actions || (p.kind === 'speaker' ? ['quote'] : p.author && p.author.kind === 'player' ? ['quote'] : ['reply', 'quote', 'hear', 'pm']);
-  const hear = (p.reactions && p.reactions.hear) || 0, heck = (p.reactions && p.reactions.heckle) || 0;
+  const hear = p.applause ? p.applause.count - (o.heard ? 1 : 0) : (p.reactions && p.reactions.hear) || 0, heck = (p.reactions && p.reactions.heckle) || 0;
   return `<div class="ui-post-acts" role="group" aria-label="Post actions">${ids.map((id) => {
     const mine = id === 'hear' && o.heard;
     const n = id === 'hear' ? hear + (mine ? 1 : 0) : id === 'heckle' ? heck : null;
-    return `<button type="button" class="ui-pill${id === 'reply' ? ' ui-pill--gold' : ''}${mine ? ' is-on' : ''}" data-action="${esc(id)}" data-post="${esc(p.id || '')}"${id === 'hear' ? ` aria-pressed="${mine ? 'true' : 'false'}"` : ''}>${esc(ACT[id] || id)}${n ? ` <b data-out="n">· ${n}</b>` : id === 'hear' ? ' <b data-out="n"></b>' : ''}</button>`;
+    return `<button type="button" class="ui-pill${id === 'reply' ? ' ui-pill--gold' : ''}${mine ? ' is-on' : ''}" data-action="${esc(id)}" data-post="${esc(p.id || '')}"${id === 'hear' ? ` aria-pressed="${mine ? 'true' : 'false'}" title="A public nod, like a like: the author thinks a little better of you, and it lends the post weight."` : ''}>${esc(ACT[id] || id)}${n ? ` <b data-out="n">· ${n}</b>` : id === 'hear' ? ' <b data-out="n"></b>' : ''}</button>`;
   }).join('')}</div>`;
 }
 /**
@@ -106,12 +106,17 @@ export function post(p, o = {}) {
   const sigLines = a ? [...(a.sig || []).map((l) => `<span>${esc(l)}</span>`), a.sigBio ? `<span class="ui-sig-bio">${esc(a.sigBio)} <a href="#person/${esc(a.id || '')}">Full bio</a></span>` : '', a.sigCustom ? `<span class="ui-sig-custom">${sigFmt(a.sigCustom)}</span>` : ''].filter(Boolean) : [];
   const sig = sigLines.length ? `<footer class="ui-sig">${sigLines.join('')}</footer>` : '';
   const acts = o.actions === false ? '' : postActions(x, o.actions, o);
-  return `<article class="ui-post ui-post--${esc(kind)}${x.unread ? ' is-unread' : ''}${a && a.kind === 'player' ? ' is-mine' : ''}" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"${x.lang ? ` lang="${esc(x.lang)}"` : ''}>`
+  const ap = x.applause;
+  const others = ap ? ap.count - (ap.mine ? 1 : 0) - ap.names.length : 0;
+  const apWho = ap ? [ap.mine ? 'you' : '', ...ap.names, others > 0 ? `${others} other${others === 1 ? '' : 's'}` : ''].filter(Boolean) : [];
+  const apLine = ap && ap.count > 0 ? `<p class="ui-applause${ap.mine ? ' is-mine' : ''}" data-out="applause"><b>Hear, hear!</b> ${esc(apWho.length > 1 ? `${apWho.slice(0, -1).join(', ')} and ${apWho[apWho.length - 1]}` : apWho[0] || '')}</p>` : ap ? '<p class="ui-applause" data-out="applause" hidden></p>' : '';
+  const ribbon = ap && ap.much ? '<span class="ui-post-kind ui-post-kind--much">Much applauded</span>' : '';
+  return `<article class="ui-post ui-post--${esc(kind)}${x.unread ? ' is-unread' : ''}${a && a.kind === 'player' ? ' is-mine' : ''}${ap && ap.much ? ' is-much' : ''}${ap && ap.mine ? ' is-heard' : ''}" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"${x.lang ? ` lang="${esc(x.lang)}"` : ''}>`
     + authorCard(a, { expression: x.expression })
-    + `<div class="ui-post-main"><header class="ui-post-head">${speaker}${label}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
+    + `<div class="ui-post-main"><header class="ui-post-head">${speaker}${label}${ribbon}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
     + `<div class="ui-post-body">${release}${quote}${paras(x.body)}${x.figure || ''}${inter}${release ? '<p class="ui-release-end">-30-</p>' : ''}</div>${whip}`
     + (x.result ? `<div class="ui-result" data-stamp-in>${resultBox(x.result)}</div>` : '')
-    + `${sig}${acts}</div></article>`;
+    + `${sig}${apLine}${acts}</div></article>`;
 }
 /** The Game Master's post: a gold sunburst seal in the sidebar, narration, and the grade box. */
 export function gmPost(p) {

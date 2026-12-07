@@ -1049,3 +1049,47 @@ html.is-reduced .ui-wire-window { overflow-x: auto; }
 .ui-ref-notes summary { cursor: pointer; font-weight: 700; }
 .ui-ref-notes ul { margin: 6px 0 0; padding-left: 18px; }
 .ui-conf { font: 700 10px var(--u-sans); text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+
+/* ------------------------------------------------------------ the waiting screen (a turn resolving) */
+html.is-waiting { overflow: hidden; }
+.ui-waiting { position: fixed; inset: 0; z-index: 80; overflow-y: auto; background: var(--u-paper); background-image: var(--u-dots); background-size: 7px 7px, 11px 11px; color: var(--u-text); animation: ui-in .25s ease-out; }
+.ui-waiting-in { max-width: 1040px; margin: 0 auto; padding: 20px 16px 28px; display: grid; gap: 16px; }
+.ui-waiting-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: var(--u-line); padding-bottom: 12px; }
+.ui-waiting-head h1 { font: 400 clamp(26px, 6vw, 44px)/1.05 var(--u-display); margin: 0 0 6px; }
+.ui-waiting-sub { margin: 0; color: var(--u-dim); }
+.ui-waiting-clock { display: flex; align-items: center; gap: 12px; }
+.ui-waiting-clock svg { width: 76px; height: 76px; flex: none; }
+.ui-waiting-clock svg circle { fill: var(--u-card); stroke: var(--u-edge); stroke-width: 5; }
+.ui-waiting-clock svg line { stroke: var(--u-text); stroke-width: 2.5; stroke-linecap: round; }
+.ui-waiting-clock svg .ui-waiting-hh { stroke-width: 5; } .ui-waiting-clock svg .ui-waiting-mh { stroke: var(--u-lib); stroke-width: 3.5; transition: transform .9s linear; }
+.ui-waiting-clock svg .ui-waiting-pin { fill: var(--u-gold); stroke-width: 2; }
+.ui-waiting-clock p { margin: 0; display: grid; } .ui-waiting-clock p b { font: 700 15px var(--u-sans); } .ui-waiting-clock p span { font: 400 26px/1 var(--u-display); font-variant-numeric: tabular-nums; }
+.ui-waiting-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .ui-waiting-grid { grid-template-columns: minmax(0, 1fr); } }
+.ui-waiting-stages, .ui-waiting-game { background: var(--u-card); border: var(--u-line); box-shadow: var(--u-shadow); padding: 14px 16px; min-width: 0; }
+.ui-waiting h2 { font: 700 13px var(--u-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--u-dim); margin: 0 0 10px; }
+.ui-waiting-stages ol { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.ui-waiting-stages ol li { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; opacity: .55; }
+.ui-waiting-stages ol li::before { content: ''; grid-row: span 2; width: 16px; height: 16px; margin-top: 3px; border: 2.5px solid var(--u-edge); border-radius: 50%; background: transparent; }
+.ui-waiting-stages ol li b { font: 700 16px var(--u-sans); } .ui-waiting-stages ol li span { grid-column: 2; font-size: 14px; color: var(--u-dim); }
+.ui-waiting-stages ol li.is-done { opacity: 1; } .ui-waiting-stages ol li.is-done::before { background: var(--u-sc); }
+.ui-waiting-stages ol li.is-now { opacity: 1; } .ui-waiting-stages ol li.is-now::before { background: var(--u-gold); animation: ui-wait-pulse 1s ease-in-out infinite; }
+@keyframes ui-wait-pulse { 50% { transform: scale(1.35); } }
+.ui-waiting-bar { height: 12px; border: 2.5px solid var(--u-edge); background: var(--u-card2); margin-bottom: 16px; } .ui-waiting-bar i { display: block; height: 100%; width: 4%; background: var(--u-gold); transition: width .5s ease-out; }
+.ui-waiting-wire { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-height: 120px; }
+.ui-waiting-wire li { font: 16px/1.35 var(--u-serif); border-left: 5px solid var(--u-lib); padding-left: 9px; animation: ui-in .35s ease-out; overflow-wrap: anywhere; }
+.ui-waiting-wire li i { font: 700 11px var(--u-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--u-red-text); margin-right: 4px; }
+.ui-waiting-hud { display: flex; gap: 14px; flex-wrap: wrap; font: 700 14px var(--u-sans); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; } .ui-waiting-hud b { font: 400 20px var(--u-display); }
+.ui-waiting-card { display: flex; gap: 12px; align-items: center; border: var(--u-line); background: var(--u-card2); padding: 10px 12px; min-height: 96px; } .ui-waiting-card h3 { font: 400 22px/1.1 var(--u-display); margin: 0 0 4px; overflow-wrap: anywhere; } .ui-waiting-card p { margin: 0; color: var(--u-dim); }
+.ui-waiting-face { flex: none; width: 72px; } .ui-waiting-face figure { margin: 0; }
+.ui-waiting-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ui-waiting-ans { border-left: 12px solid var(--c); justify-content: flex-start; text-align: left; white-space: normal; min-height: 48px; }
+.ui-waiting-ans.is-right { background: #d9f2df; color: #14401f; } .ui-waiting-ans.is-wrong { background: #fadad7; color: #6d1512; }
+.ui-waiting-say { min-height: 1.6em; margin: 8px 0 0; font-weight: 700; } .ui-waiting-score b { font: 400 34px/1 var(--u-display); }
+.ui-waiting-foot { position: sticky; bottom: 0; background: var(--u-paper); padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; } .ui-waiting-foot p { margin: 0; }
+html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduced .ui-waiting-stages ol li.is-now::before { animation: none; } html.is-reduced .ui-waiting-clock svg .ui-waiting-mh { transition: none; }
+/* "Hear, hear!": who applauded, and the posts the room took to */
+.ui-applause { margin: 12px 0 0; font-size: 14px; color: var(--u-dim); } .ui-applause b { color: var(--u-green-text); } .ui-applause.is-mine { color: var(--u-text); }
+.ui-post-kind--much { background: var(--u-gold); color: #2a1c18; }
+.ui-post.is-much { box-shadow: 5px 5px 0 var(--u-gold); } .ui-post.is-heard { border-left: 8px solid var(--u-sc); }
+.ui-post.is-target { outline: 4px solid var(--u-gold); outline-offset: 2px; }

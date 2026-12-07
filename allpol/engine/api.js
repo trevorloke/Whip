@@ -17,7 +17,8 @@ import { retire as retireC } from './succession.js';
 import { respondStorylet as storylet } from './menaces.js';
 import { heckle } from './house.js';
 import { checkMilestones } from './milestones.js';
-import { queueRegard } from './npc.js';
+import { queueRegard, card as npcCard } from './npc.js';
+import { applyDelta } from './effects.js';
 import { whoOf, MOOD_EXPRESSION } from './who.js';
 import { view as makeView, docResultView, wrapView, milestoneView } from './views.js';
 import { checkInvariants } from './state.js';
@@ -231,6 +232,46 @@ export class Game {
   discardCard(cardId) { const r = discard(this.state, cardId); this.changed(); return { ok: r }; }
   startArc(templateId, opts = {}) { this.requireOpen(); const r = openArc(this.state, this.world, templateId, opts); this.changed(); return r; }
   respondStorylet(id, choiceId) { const r = storylet(this.state, this.world, id, choiceId); this.changed(); return r; }
+  /**
+   * "Hear, hear!" on someone's post: a public nod, like a like. Toggles. It lifts the author's regard for the player
+   * a little (twice per author per week counts; the weekly regard cap applies), and lends a little weight to the
+   * side the post speaks for: the player's own caucus when the author is a party colleague; applauding another
+   * party's member pleases them more but the player's whip notices (three a week count either way).
+   * @returns {{ok: boolean, on?: boolean, regard?: number, side?: 'own'|'other'|null, sideAmount?: number, name?: string}}
+   */
+  hearHear({ postId, authorId = null, threadId = null, on = true } = {}) {
+    const s = this.state, p = s.player;
+    if (!postId) return { ok: false };
+    p.hears ||= {};
+    const had = p.hears[postId];
+    if (!on) {
+      if (!had) return { ok: true, on: false };
+      s.pendingRegard = (s.pendingRegard || []).filter((q) => !(q.tags || []).includes(`hear:${postId}`));
+      if (had.side && had.sideAmount && had.week === s.week) applyDelta(s, { path: had.side === 'own' ? 'caucus' : 'whip', amount: -had.sideAmount, reason: 'Hear, hear withdrawn', kind: 'system', noCurve: true });
+      delete p.hears[postId];
+      this.changed();
+      return { ok: true, on: false };
+    }
+    if (had) return { ok: true, on: true, regard: had.regard || 0, side: had.side || null, sideAmount: had.sideAmount || 0 };
+    const c = authorId && authorId !== p.id ? npcCard(s, this.world, authorId) : null;
+    const week = Object.values(p.hears).filter((h) => h.week === s.week);
+    const rec = { week: s.week, authorId: c ? authorId : null, threadId, regard: 0, side: null, sideAmount: 0 };
+    if (c) {
+      const other = !!(c.party && p.party && c.party !== p.party);
+      if (week.filter((h) => h.authorId === authorId && h.regard).length < 2) {
+        rec.regard = other ? 0.8 : 0.5;
+        queueRegard(s, authorId, rec.regard, 'Said "Hear, hear!" to their post', { source: 'ai', salience: 1, tags: ['hear', `hear:${postId}`], isPublic: true });
+      }
+      const inCaucus = !!p.party && (!p.position || p.position === 'mp' || p.position === 'senator');
+      if (inCaucus && c.party && week.filter((h) => h.side === (other ? 'other' : 'own')).length < 3) {
+        rec.side = other ? 'other' : 'own';
+        rec.sideAmount = applyDelta(s, other ? { path: 'whip', amount: -0.2, reason: 'Seen applauding the other side', kind: 'event', noCurve: true } : { path: 'caucus', amount: 0.15, reason: 'Hear, hear for a colleague', kind: 'event' });
+      }
+    }
+    p.hears[postId] = rec;
+    this.changed();
+    return { ok: true, on: true, regard: rec.regard, side: rec.side, sideAmount: rec.sideAmount, name: c?.name || null };
+  }
   setVote(voteId, choice) {
     if (!VOTES.has(choice)) return { ok: false, error: 'Unknown vote.' };
     if (this.state.player.position && this.state.player.position !== 'mp') return { ok: false, error: 'Only Members of Parliament vote in the House.' };

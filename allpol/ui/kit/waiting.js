@@ -1,0 +1,169 @@
+// The waiting screen: shown while a turn resolves (the engine's steps, then the game master's writing). It says what
+// is happening (the House, the Gallery, the papers, the wrap), runs a clock, lets the wire trickle in, and offers a
+// small game to play meanwhile: "The whip's count" (name the party of a sitting member, against your own best).
+// Nothing here moves a number in the save. The screen never traps the player: when the turn is ready it goes on by
+// itself, unless a round of the game is under way, in which case it waits for the player to say so.
+import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, longIso } from '../core.js';
+import { calm } from './wire.js';
+
+const STAGES = [
+  { id: 'world', label: 'The world turns', sub: 'Prices, premiers, the news from abroad', upTo: 4 },
+  { id: 'you', label: 'Your fortnight', sub: 'Your hours, your words, your calls', upTo: 9 },
+  { id: 'house', label: 'The House', sub: 'Debates, divisions and the whips', upTo: 14 },
+  { id: 'gallery', label: 'The Press Gallery', sub: 'Who noticed, and what they made of it', upTo: 15 },
+  { id: 'papers', label: 'The papers go to press', sub: 'Front pages, columns, the late news', upTo: 17 },
+  { id: 'wrap', label: 'The game master writes it up', sub: 'The ledger, the debrief, what comes next', upTo: 99 },
+];
+const FILLER = ['The presses are warming up on Front Street.', 'A page runs a note down to the Whip’s office.', 'The Gallery is filing. Somebody wants a quote.', 'The bells are ringing somewhere in the Centre Block.', 'The night desk is holding page one.', 'A pollster is on the phones in Winnipeg.', 'The Clerk is reading the Order Paper.', 'Coffee is on in the Parliamentary Restaurant.'];
+const reducedNow = () => document.documentElement.classList.contains('is-reduced');
+let open = null;
+
+/** The sitting members, as the game has them now (party changes and by-elections included). */
+function members() {
+  const s = st(), w = W();
+  const out = [];
+  for (const [rid, seat] of Object.entries(s?.ridings || {})) {
+    const id = seat?.mp || null;
+    if (!id || id === s.player.id) continue;
+    const x = who(id);
+    if (x && x.name && PARTY[x.party]) out.push({ ...x, riding: w.ridingById?.[rid]?.name || '' });
+  }
+  if (out.length >= 12) return out;
+  for (const n of Object.values(w?.npcs || {})) { if (!n.ridingId || !PARTY[n.party]) continue; const x = who(n.id); if (x && PARTY[x.party]) out.push({ ...x, riding: w.ridingById?.[n.ridingId]?.name || n.riding || '' }); }
+  return out;
+}
+function headlines(sinceWeek) {
+  const s = st();
+  const feed = s?.press?.feed || {};
+  const fresh = [], old = [];
+  for (const wk of Object.keys(feed).map(Number).sort((a, b) => b - a).slice(0, 3)) {
+    for (const it of feed[wk]?.ticker || []) { const t = calm(String((typeof it === 'string' ? it : it?.text) || '').trim()); if (t) (wk > sinceWeek ? fresh : old).push(t); }
+  }
+  return { fresh: [...new Set(fresh)], old: [...new Set(old)] };
+}
+
+/**
+ * openWaiting({ title, sub }) → { progress({step,label}), ready(go), close() }. One at a time.
+ * ready(go): the turn is done; go() runs at once when the player is not playing, else on their click.
+ */
+export function openWaiting(o = {}) {
+  if (open) open.close();
+  const d = document;
+  const s0 = st();
+  const startWeek = s0?.week || 0;
+  const el = d.createElement('div');
+  el.className = 'ui-waiting';
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'The turn is being resolved');
+  const t0 = Date.now();
+  const pool = members();
+  const parties = [...new Set(pool.map((m) => m.party))].filter((p) => pool.filter((m) => m.party === p).length >= 2).slice(0, 5);
+  const game = { on: false, score: 0, streak: 0, asked: 0, cur: null, locked: false, best: +prefs.whipBest || 0, left: 0 };
+  let stage = 0, lastStep = 0, pass = 1, done = false, go = null, shown = new Set(), fillerI = Math.floor(Math.random() * FILLER.length), closed = false;
+  el.innerHTML = `<div class="ui-waiting-in"><header class="ui-waiting-head"><div><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p></div>
+  <div class="ui-waiting-clock" aria-label="Time waited"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/>${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="9" x2="50" y2="${i % 3 ? 14 : 18}" transform="rotate(${i * 30} 50 50)"/>`).join('')}<line class="ui-waiting-hh" x1="50" y1="50" x2="50" y2="27" data-w="hh"/><line class="ui-waiting-mh" x1="50" y1="50" x2="50" y2="14" data-w="mh"/><circle cx="50" cy="50" r="3.5" class="ui-waiting-pin"/></svg><p><b data-w="day"></b><span data-w="elapsed">0:00</span></p></div></header>
+  <div class="ui-waiting-grid"><section class="ui-waiting-stages" aria-label="What is happening"><h2>What is happening</h2><ol data-w="stages">${STAGES.map((x, i) => `<li data-i="${i}"><b>${esc(x.label)}</b><span>${esc(x.sub)}</span></li>`).join('')}</ol><div class="ui-waiting-bar" aria-hidden="true"><i data-w="bar"></i></div>
+  <h2>On the wire</h2><ul class="ui-waiting-wire" data-w="wire" aria-live="polite"></ul></section>
+  <section class="ui-waiting-game" aria-label="A game while you wait"><h2>While you wait: the whip’s count</h2><div data-w="game"></div></section></div>
+  <footer class="ui-waiting-foot" data-w="foot"><p class="ui-dim">Nothing you do here changes your game. The turn goes on by itself when it is ready.</p></footer></div>`;
+  d.body.appendChild(el);
+  d.documentElement.classList.add('is-waiting');
+  const $ = (k) => el.querySelector(`[data-w="${k}"]`);
+
+  // ---------------------------------------------------------------- progress, the clock, the wire
+  function paint() {
+    $('stages').querySelectorAll('li').forEach((li, i) => { li.className = done || i < stage ? 'is-done' : i === stage ? 'is-now' : ''; });
+    $('bar').style.width = `${done ? 100 : Math.min(96, Math.round(((stage + 0.5) / STAGES.length) * 100))}%`;
+    if (pass > 1 && !done) $('sub').textContent = o.passText ? o.passText(pass) : 'Now the second week of the fortnight.';
+  }
+  function tick() {
+    if (closed) return;
+    const sec = Math.floor((Date.now() - t0) / 1000);
+    $('elapsed').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    // the in-game clock runs through the fortnight: a day every two seconds, the hands sweeping
+    const ms = Date.now() - t0;
+    const dayN = Math.floor(ms / 2000) % 14;
+    try { $('day').textContent = longIso(isoOf(startWeek + Math.floor(dayN / 7), dayN % 7)).replace(/,? \d{4}$/, ''); } catch { $('day').textContent = weekOfLabel(startWeek); }
+    if (!reducedNow()) { const h = (ms / 2000) * 720; $('hh').setAttribute('transform', `rotate(${(h / 12) % 360} 50 50)`); $('mh').setAttribute('transform', `rotate(${h % 360} 50 50)`); }
+    if (game.on && game.left > 0) { game.left--; const c = el.querySelector('[data-w="left"]'); if (c) c.textContent = String(game.left); if (game.left <= 0) endRound(); }
+  }
+  function wire() {
+    if (closed) return;
+    const { fresh, old } = headlines(startWeek - 1);
+    const ul = $('wire');
+    let line = fresh.find((t) => !shown.has(t)), tag = 'Just in';
+    if (!line) { line = old.find((t) => !shown.has(t)); tag = 'Earlier'; }
+    if (!line) { line = FILLER[fillerI++ % FILLER.length]; tag = 'Ottawa'; if (shown.has(line)) return; }
+    shown.add(line);
+    ul.insertAdjacentHTML('afterbegin', `<li><i>${tag}</i> ${esc(line)}</li>`);
+    while (ul.children.length > 6) ul.lastElementChild.remove();
+  }
+  const timers = [setInterval(tick, 1000), setInterval(wire, 2600)];
+  tick(); wire(); paint();
+
+  // ---------------------------------------------------------------- the whip's count
+  function intro() {
+    $('game').innerHTML = pool.length < 8 || parties.length < 2 ? '<p class="ui-dim">The whip has no list tonight.</p>' : `<p>The whip wants to know you can count. A member’s name comes up; say which party’s lobby they walk through. Thirty seconds on the clock.</p>${game.asked ? `<p class="ui-waiting-score"><b>${game.score}</b> right of ${game.asked}${game.score && game.score >= game.best ? ' · your best yet' : ''}</p>` : ''}<p class="ui-dim">Your best: ${game.best}.</p><button type="button" class="ui-btn ui-btn--gold" data-w="start">${game.asked ? 'Count again' : 'Start the count'}</button>`;
+  }
+  function next() {
+    game.locked = false;
+    let m = pool[Math.floor(Math.random() * pool.length)];
+    for (let i = 0; i < 8 && (m === game.cur || !parties.includes(m.party)); i++) m = pool[Math.floor(Math.random() * pool.length)];
+    game.cur = m;
+    let face = '';
+    try { face = art.face(m, { size: 'md' }); } catch { face = ''; }
+    $('game').innerHTML = `<div class="ui-waiting-hud"><span>Right: <b data-w="score">${game.score}</b></span><span>Run: <b>${game.streak}</b></span><span>Time: <b data-w="left">${game.left}</b></span></div>
+    <div class="ui-waiting-card" data-w="card"><div class="ui-waiting-face">${face.replace(/\sdata-person="[^"]*"/, '')}</div><div><h3>${esc(m.name)}</h3><p>${esc(m.riding ? `Member for ${m.riding}` : 'Member of Parliament')}</p></div></div>
+    <div class="ui-waiting-answers" role="group" aria-label="Which party?">${parties.map((p) => `<button type="button" class="ui-btn ui-waiting-ans" data-w-party="${esc(p)}" style="--c:${esc(PARTY[p].color || '#555')}">${esc(PARTY[p].name || p)}</button>`).join('')}</div><p class="ui-waiting-say" data-w="say" aria-live="polite"></p>`;
+  }
+  function answer(p) {
+    if (game.locked || !game.cur || !game.on) return;
+    game.locked = true; game.asked++;
+    const right = p === game.cur.party;
+    if (right) { game.score++; game.streak++; } else game.streak = 0;
+    el.querySelectorAll('[data-w-party]').forEach((b) => { b.disabled = true; if (b.dataset.wParty === game.cur.party) b.classList.add('is-right'); else if (b.dataset.wParty === p) b.classList.add('is-wrong'); });
+    const say = $('say'); if (say) say.textContent = right ? ['Right.', 'Counted.', 'The whip nods.', 'Correct.'][game.score % 4] + (game.streak >= 3 ? ` ${game.streak} in a row.` : '') : `No: ${PARTY[game.cur.party].name || game.cur.party}.`;
+    setTimeout(() => { if (!closed && game.on) next(); }, right ? 420 : 1100);
+  }
+  function endRound() {
+    game.on = false;
+    if (game.score > game.best) { game.best = game.score; try { setPref('whipBest', game.best); } catch { /* keep in memory */ } }
+    intro();
+    foot();
+  }
+  function foot() {
+    if (!done) return;
+    $('foot').innerHTML = `<p><b>${esc(o.readyText || 'The turn is ready.')}</b>${game.on ? ' Finish your count, or go now.' : ''}</p><button type="button" class="ui-btn ui-btn--gold" data-w="go">${esc(o.goLabel || 'Read the wrap ›')}</button>`;
+  }
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.w === 'start') { Object.assign(game, { on: true, score: 0, streak: 0, asked: 0, left: 30 }); next(); return; }
+    if (b.dataset.wParty) { answer(b.dataset.wParty); return; }
+    if (b.dataset.w === 'go') { leave(); }
+  });
+  el.addEventListener('keydown', (e) => { if (game.on && /^[1-5]$/.test(e.key)) { const p = parties[+e.key - 1]; if (p) answer(p); } });
+  intro();
+  function close() { if (closed) return; closed = true; timers.forEach(clearInterval); el.remove(); d.documentElement.classList.remove('is-waiting'); if (open === ctl) open = null; }
+  function leave() { const f = go; close(); if (f) f(); }
+  const ctl = {
+    progress(p) {
+      const n = Number(p?.step) || 0;
+      if (n && n < lastStep) pass++;
+      if (n) lastStep = n;
+      const i = n ? STAGES.findIndex((x) => n <= x.upTo) : stage;
+      stage = i < 0 ? stage : i;
+      if (p?.phase === 'fallback') $('sub').textContent = 'The game master is busy; your desk is writing this one up.';
+      paint();
+    },
+    ready(f) {
+      go = f; done = true; paint();
+      $('sub').textContent = o.readyText || 'The turn is ready.';
+      if (!game.on && !game.asked) { setTimeout(leave, Math.max(0, (o.minMs ?? 700) - (Date.now() - t0))); return; }
+      foot();
+      el.querySelector('[data-w="go"]')?.focus?.();
+    },
+    close,
+    get playing() { return game.on; },
+  };
+  open = ctl;
+  return ctl;
+}

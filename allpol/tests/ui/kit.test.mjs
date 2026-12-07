@@ -99,7 +99,7 @@ test('posts carry the author sidebar, the career signature and a Hear, hear! cou
   assert.match(html, /<footer class="ui-sig"><span>Secretary of State for External Affairs \(1979–present\)<\/span>/);
   assert.match(html, /Posts 812/);
   assert.match(html, /aria-label="Standing 4 of 5"/);
-  assert.match(html, /aria-pressed="true">Hear, hear! <b data-out="n">· 5<\/b>/);
+  assert.match(html, /aria-pressed="true"[^>]*>Hear, hear! <b data-out="n">· 5<\/b>/);
   assert.equal(count(html, /<p>/g), 2);
   const gm = K.post({ id: 'g1', kind: 'gm', body: 'The Gallery noticed.' });
   assert.match(gm, /ui-post--gm/);

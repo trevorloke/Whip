@@ -129,7 +129,17 @@ document.addEventListener('click', async (e) => {
     if (mod.onAction) { const handled = await mod.onAction(act, a, e); if (handled) return; }
   }
 });
-window.addEventListener('hashchange', () => render());
+// '#post-<id>' is a place on the page (a post's number), not a route: scroll to it and keep the thread's address.
+window.addEventListener('hashchange', (e) => {
+  if (/^#post-/.test(location.hash)) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const back = String(e.oldURL || '').split('#')[1];
+    history.replaceState(null, '', back && !/^post-/.test(back) ? `#${back}` : '#index');
+    if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('is-target'); setTimeout(() => el.classList.remove('is-target'), 1600); } else render();
+    return;
+  }
+  render();
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('ui-more'); if (m && !m.hidden) { m.hidden = true; document.querySelector('[data-action="more"]')?.focus(); } } });
 
 // ------------------------------------------------------------------------------------------------ boot
