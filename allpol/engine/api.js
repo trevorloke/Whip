@@ -25,6 +25,7 @@ import { defaultStore, saveGame, loadSlot, listSaves as listSlots, exportFile, i
 import { LIMITS } from './gm-schemas.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
+import * as office from './office.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
@@ -111,6 +112,31 @@ export class Game {
   }
   skipBlock(id, skip = true) { return this.acceptBlock(id, !skip); }
 
+  // -------------------------------------------------------------------------------------------- the MP's office
+  office() { return office.officeView(this.state, this.world); }
+  /** The staff's proposed schedule: accept (put it on the desk), or veto (keep the desk as it is). Never auto-booked. */
+  answerProposal(yes = true) {
+    this.requireOpen();
+    const o = office.ensureOffice(this.state);
+    if (!o.proposal || o.proposal.week !== this.state.week) return { ok: false, error: 'No proposal this week.' };
+    o.proposal.status = yes ? 'accepted' : 'vetoed';
+    const r = yes ? this.setPlan(o.proposal.plan) : { ok: true };
+    this.changed();
+    return r;
+  }
+  handleRequest(id, how) { this.requireOpen(); const r = office.handleRequest(this.state, this.world, id, how); this.changed(); return r; }
+  openHiring(role) { const r = office.openHiring(this.state, role); this.changed(); return r; }
+  hireStaff(role, id) { const r = office.hire(this.state, role, id); this.changed(); return r; }
+  fireStaff(role) { const r = office.fire(this.state, role); this.changed(); return r; }
+  manageStaff(role, how) { const r = office.manageStaff(this.state, role, how); this.changed(); return r; }
+  answerLobbyist(id, how) { this.requireOpen(); const r = office.answerLobbyist(this.state, this.world, id, how); this.changed(); return r; }
+  takeQuest(id) { const r = office.takeQuest(this.state, this.world, id); this.changed(); return r; }
+  holdAppearance(kind, opts = {}) { this.requireOpen(); const r = office.holdAppearance(this.state, this.world, kind, opts); this.changed(); return r; }
+  /** Both staffers read a written piece before it goes public (oral pieces are exempt: returns null). */
+  staffReview(docId, text) { const d = this.doc(docId); return office.staffReview(this.state, this.world, d, text); }
+  aideDraft(docId) { return office.aideDraft(this.state, this.world, this.doc(docId)); }
+  responseOptions(threadId) { return office.responseOptions(this.state, this.world, threadId); }
+
   // -------------------------------------------------------------------------------------------- write
   newDocument(kind, { target = null, issue = null, activityId = null } = {}) {
     this.requireOpen();
@@ -134,6 +160,8 @@ export class Game {
     if (!clean || wordCount(clean) < 3) return { docId, error: 'Write something first.', band: null };
     Object.assign(d, { text: clean.slice(0, maxChars), title: String(title).slice(0, 120), lang });
     aidePreRead(s, w, d, d.text);
+    // every written piece goes past both staffers before it goes public (owner feedback 7 Dec)
+    if (office.needsStaffReview(s, d.kind) && d.staffReview?.text !== d.text) { office.staffReview(s, w, d, d.text); d.staffReview.text = d.text; }
     let first, second = null;
     if (d.kind === 'qp_question') {
       const q = s.house.qpRoster[s.week] || {};

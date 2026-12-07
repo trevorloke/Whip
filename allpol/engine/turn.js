@@ -26,6 +26,8 @@ import { createMockGM } from './gm.js';
 import { validate } from './validate.js';
 import { tickContinuity, scheduleConfidence } from './continuity.js';
 import { partyOf } from './parties.js';
+import { openOfficeWeek, proposeSchedule } from './office.js';
+import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
 
 export const CHAPTER_END_WEEK = 29;
@@ -74,7 +76,11 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   // player confirms with one click. Nothing is auto-accepted; fast-forward runs only a Standing Plan the player saved.
   const standing = (p.hours.standing || []).filter((a) => validatePlan(state, world, [a]).ok);
   // the aide pencils in the preset at face value (no stretching to fill the week: balance review, meters saturated)
-  let suggestion = standing.length ? standing : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
+  // the office (owner feedback 7 Dec): requests, lobbyists and side quests, then the staff's optimised proposal
+  openOfficeWeek(state, world);
+  const staffProp = proposeSchedule(state, world, Math.max(0, p.hours.free - 12), availableActivities(state, world));
+  p.office.proposal = { week: state.week, plan: staffProp.plan, why: staffProp.why, hours: staffProp.hours, status: 'proposed' };
+  let suggestion = standing.length ? standing : staffProp.plan.length ? staffProp.plan : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
   if (!validatePlan(state, world, suggestion).ok) suggestion = presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
   // the aide's suggestion never books writing (the player writes; balance review) and leaves hours free
   if (!standing.length) suggestion = suggestion.filter((a) => !ACTIVITIES[a.activityId]?.writes);

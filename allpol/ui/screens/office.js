@@ -10,6 +10,7 @@ import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } fr
 export function render({ args }) {
   if (S.route.name === 'intray') return intray();
   if (args[0] === 'end') return endWeekPage();
+  if (args[0] === 'staff') return staffPage();
   return desk();
 }
 
@@ -54,6 +55,7 @@ function desk() {
       ${planner(d, left)}
       ${d.campaign ? campaignPanel(d.campaign) : ''}
       <section class="ui-panel ui-panel--write"><h2>${art.icon('quill', { size: 20 })} Write something</h2><p class="ui-help">Judged writing costs hours and moves the numbers. Your aide can read it first.</p><div class="ui-writes">${writeLinks(d)}</div></section>
+      ${officePanels()}
       <section class="ui-panel"><h2>${art.icon('envelope', { size: 20 })} The in-tray</h2><p>${plural(intray.slips || 0, 'phone slip')}, ${plural(intray.letters || 0, 'letter')}, ${plural(intray.cards || 0, 'card')} on the desk.</p>${intrayPreview()}<a class="ui-btn" href="#intray">Open the in-tray</a></section>
     </div>
     <div class="ui-office-side">
@@ -85,7 +87,7 @@ function planner(d, left) {
   const addable = avail.filter((a) => a.available && !inPlan.has(a.id));
   const groups = [...new Set(addable.map((a) => a.group))];
   const ps = planState();
-  const sugg = ps && !ps.confirmed && !d.hours.plan.length && ps.suggestion?.length;
+  const sugg = ps && !ps.confirmed && !d.hours.plan.length && ps.suggestion?.length && g().office().proposal?.status !== 'vetoed';
   const used = d.hours.plan.reduce((n, a) => n + a.hours, 0);
   const pct = (x) => Math.max(0, Math.min(100, (x / Math.max(1, d.hours.budget)) * 100)).toFixed(1);
   const fixedH = d.hours.fixed.filter((f) => f.accepted).reduce((n, f) => n + (Number(f.hours) || 0), 0);
@@ -94,7 +96,7 @@ function planner(d, left) {
   <div class="ui-hourbank" role="img" aria-label="${esc(`${left} of ${d.hours.budget} hours free; ${Math.round(used * 10) / 10} planned; ${fixedH} accepted`)}"><i class="ui-hb-fixed" style="width:${pct(fixedH)}%"></i><i class="ui-hb-plan" style="width:${pct(used)}%"></i><i class="ui-hb-talk" style="width:${pct(talk)}%"></i></div>
   <p class="ui-hourbank-key"><span><i class="ui-hb-free"></i><b>${esc(left)} h</b> free</span><span><i class="ui-hb-plan"></i>${Math.round(used * 10) / 10} h planned</span>${talk ? `<span><i class="ui-hb-talk"></i>${Math.round(talk * 10) / 10} h talking and cards</span>` : ''}${fixedH ? `<span><i class="ui-hb-fixed"></i>${fixedH} h accepted</span>` : ''}</p>
   ${d.hours.fixed.length ? `<div class="ui-invites"><p class="ui-kicker">${art.icon('envelope', { size: 14 })} Invitations this week: nothing is booked until you say yes</p><ul>${d.hours.fixed.map((f) => `<li class="${f.accepted ? 'is-yes' : f.declined ? 'is-no' : ''}"><span><b>${esc(f.label)}</b> ${f.hours} h${f.withDuty ? ' <span class="ui-dim">(comes with House duty)</span>' : ''}</span>${f.withDuty ? `<span class="ui-chip">${f.accepted ? 'booked' : 'not needed'}</span>` : `<span class="ui-invite-btns"><button type="button" class="ui-pill${f.accepted ? ' is-on' : ''}" data-action="invite" data-block="${esc(f.id)}" data-yes="1" aria-pressed="${f.accepted}">I'll be there</button><button type="button" class="ui-pill${f.declined ? ' is-on' : ''}" data-action="invite" data-block="${esc(f.id)}" data-yes="0" aria-pressed="${f.declined}">Send regrets</button></span>`}</li>`).join('')}</ul></div>` : ''}
-  ${sugg ? `<div class="ui-suggest"><span class="ui-suggest-stamp" data-stamp-in>${art.stamp('SUGGESTED', { tone: '#2b5fb4', size: 96 })}</span><div><b>Nothing is booked. Your week is yours.</b><p>Your aide has pencilled in a plan (${suggestionHours()} h) as a suggestion only. Invitations wait for your yes. Take it, pick a preset, or add what you want below.</p><button type="button" class="ui-btn ui-btn--gold" data-action="plan-take">Use my aide's plan</button></div></div>` : ''}
+  ${sugg ? `<div class="ui-suggest"><span class="ui-suggest-stamp" data-stamp-in>${art.stamp('SUGGESTED', { tone: '#2b5fb4', size: 96 })}</span><div><b>Your staff propose a week. Nothing is booked.</b><p>A proposal only (${suggestionHours()} h). Accept it, accept and then edit it, or veto it and plan your own.</p>${propWhy()}<button type="button" class="ui-btn ui-btn--gold" data-action="plan-take">Accept</button> <button type="button" class="ui-btn" data-action="plan-take" data-edit="1">Accept and edit</button> <button type="button" class="ui-btn" data-action="plan-veto">Veto</button></div></div>` : ''}
   <div class="ui-presets" role="group" aria-label="Presets"><span>Presets</span>${Object.entries(PRESET_IC).map(([id, [ic, l]]) => `<button type="button" class="ui-pill" data-action="preset" data-preset="${id}">${art.icon(ic, { size: 16 })} ${l}</button>`).join('')}${d.hours.plan.length ? '<button type="button" class="ui-pill" data-action="plan-clear">Clear the plan</button>' : ''}</div>
   ${d.hours.plan.length ? `<ul class="ui-plan">${d.hours.plan.map((a) => `<li><div><b>${esc(a.label)}</b>${a.writes ? ' <span class="ui-chip">writes</span>' : ''}${(a.expected || []).length ? `<span class="ui-dim">${a.expected.map((e) => `${esc(meterWord(e.meter))} ${rangeText(e.lo, e.hi)}`).join(', ')}</span>` : ''}</div><div class="ui-stepper"><button type="button" class="ui-btn ui-btn--small" data-action="plan-step" data-act="${esc(a.activityId)}" data-d="${-a.step}" aria-label="Fewer hours on ${esc(a.label)}" ${a.hours - a.step < a.min ? 'disabled' : ''}>−</button><output>${a.hours} h</output><button type="button" class="ui-btn ui-btn--small" data-action="plan-step" data-act="${esc(a.activityId)}" data-d="${a.step}" aria-label="More hours on ${esc(a.label)}" ${a.hours + a.step > a.max || left < a.step ? 'disabled' : ''}>+</button><button type="button" class="ui-btn ui-btn--small" data-action="plan-remove" data-act="${esc(a.activityId)}" aria-label="Drop ${esc(a.label)}">×</button></div></li>`).join('')}</ul>` : `<p class="ui-empty-plan">${sugg ? 'The diary is open.' : 'Nothing planned yet.'} Hours you leave free become rest at the end of the week.</p>`}
   ${addable.length ? `<label class="ui-field ui-addact"><span>Add an activity</span><select data-action="plan-add"><option value="">Choose…</option>${groups.map((gp) => `<optgroup label="${esc(gp)}">${addable.filter((a) => a.group === gp).map((a) => `<option value="${esc(a.id)}">${esc(a.label)} (${a.hours[0]}${a.hours[1] !== a.hours[0] ? `–${a.hours[1]}` : ''} h)</option>`).join('')}</optgroup>`).join('')}</select></label>` : ''}
@@ -180,7 +182,16 @@ export function mount(root) {
 export async function onAction(act, el) {
   if (act === 'plan-step') { const d = g().view('desk'); setPlan(d.hours.plan.map((a) => (a.activityId === el.dataset.act ? { ...a, hours: Math.round((a.hours + +el.dataset.d) * 10) / 10 } : a))); return true; }
   if (act === 'plan-remove') { const d = g().view('desk'); setPlan(d.hours.plan.filter((a) => a.activityId !== el.dataset.act)); return true; }
-  if (act === 'plan-take') { const r = takeSuggestion(); if (r.ok === false) toast(esc((r.errors || []).join(' ')), { kind: 'warn' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'plan-veto') { g().answerProposal(false); confirmPlan(); touch(); toast('Vetoed. The diary is yours to fill.'); S.keepScroll = true; S.render(); return true; }
+  if (act === 'req') { const r = g().handleRequest(el.dataset.id, el.dataset.how); touch(); toast(esc(r.text || r.error || ''), { kind: r.ok && r.status === 'solved' ? 'info' : 'warn' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'appear') { const topic = document.querySelector('[data-appear-topic]')?.value || ''; const r = g().holdAppearance(el.dataset.kind, { topic }); touch(); toast(esc(r.text || r.error || ''), { kind: r.ok ? 'info' : 'warn' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'lobby') { const r = g().answerLobbyist(el.dataset.id, el.dataset.how); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
+  if (act === 'quest') { const r = g().takeQuest(el.dataset.id); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
+  if (act === 'staff-open') { g().openHiring(el.dataset.role); touch(); S.keepScroll = true; S.render(); return true; }
+  if (act === 'staff-hire') { const r = g().hireStaff(el.dataset.role, el.dataset.id); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
+  if (act === 'staff-fire') { if (!confirm('Let this staffer go?')) return true; const r = g().fireStaff(el.dataset.role); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
+  if (act === 'staff-manage') { const r = g().manageStaff(el.dataset.role, el.dataset.how); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
+  if (act === 'plan-take') { const r = takeSuggestion(); if (r.ok !== false) g().office().proposal && (st().player.office.proposal.status = 'accepted'); if (el.dataset.edit && r.ok !== false) toast('On the desk: change any line with − and +, or drop it.'); if (r.ok === false) toast(esc((r.errors || []).join(' ')), { kind: 'warn' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'plan-clear') { setPlan([]); return true; }
   if (act === 'invite') { g().acceptBlock(el.dataset.block, el.dataset.yes === '1'); confirmPlan(); touch(); S.keepScroll = true; S.render(); return true; }
   if (act === 'preset') { const r = g().applyPreset(el.dataset.preset); if (r?.ok !== false) confirmPlan(); touch(); if (r && r.ok === false) toast(esc((r.errors || []).join(' ')), { kind: 'warn' }); S.keepScroll = true; S.render(); return true; }
@@ -207,4 +218,37 @@ function gmPanel() {
     : L.online ? 'The AI game master is in: it judges your writing, plays the people you talk to and writes the week\'s papers.'
     : `${L.long.replace(/^Desk mode · /, '').replace(/^./, (c) => c.toUpperCase())}. The week goes on at your desk; the game tries the server again every few minutes.`;
   return `<section class="ui-panel"><h2>The game master</h2><p>${esc(text)}</p>${ink != null && L.online ? art.meter(ink, { kind: 'thermo', label: 'GM ink left today' }) : ''}<button type="button" class="ui-btn" data-action="gm-mode">${gs.want === 'desk' ? 'Use the AI game master' : 'Switch to desk mode'}</button></section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the MP's office
+const pathWord = (p) => meterWord(p);
+const fxText = (fx) => (fx || []).map((e) => `${pathWord(e.path)} ${e.amount > 0 ? '+' : ''}${e.amount}`).join(', ');
+function propWhy() {
+  const pr = g().office().proposal;
+  return pr?.why?.length ? `<ul class="ui-dim">${pr.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+}
+function officePanels() {
+  const o = g().office();
+  const out = [];
+  if (o.hasOffice) {
+    const staff = ['riding', 'hill'].map((k) => { const s = o.staff[k]; return `<li><b>${esc(o.roles[k].label)}</b>: ${s ? `${esc(s.name)} <span class="ui-dim">(skill ${s.skill}/5, ${esc(s.focus.replace('_', ' '))}, morale ${Math.round(s.morale)})</span>` : '<i>vacant</i>'}</li>`; }).join('');
+    const reqs = o.requests.map((q) => `<li class="ui-req"><b>${esc(q.subject)}</b><p>${esc(q.text)}</p><p class="ui-dim">Answer by week ${q.due}. Stakes ${'●'.repeat(q.stakes)}</p><div class="ui-tray-acts">${Object.entries(o.handle).map(([k, h]) => `<button type="button" class="ui-btn ui-btn--small" data-action="req" data-id="${esc(q.id)}" data-how="${k}" title="${esc(h.note)}">${esc(h.label)}${h.hours ? ` (${h.hours} h)` : ''}</button>`).join('')}</div></li>`).join('');
+    out.push(`<section class="ui-panel"><h2>${art.icon('lamp', { size: 20 })} The constituency office</h2><p class="ui-help">Home is ${esc(o.travel.hours)} h from the Hill each way. ${esc(o.travel.note)}</p><ul>${staff}</ul><a href="#office/staff">Staff and hiring ›</a>
+    <h3>Constituents at the door</h3>${reqs ? `<ul class="ui-reqs">${reqs}</ul>` : '<p class="ui-empty">Nobody waiting this week.</p>'}${o.recent.length ? `<p class="ui-dim">Lately: ${o.recent.map((r) => `${esc(r.subject)} (${esc(r.status)})`).join('; ')}</p>` : ''}</section>`);
+  }
+  if (o.appearances.length) out.push(`<section class="ui-panel"><h2>${art.icon('microphone', { size: 20 })} Be seen in public</h2><p class="ui-help">Hours come off this week. Reporters may not come; a good room still counts at home.</p><label class="ui-field"><span>On what?</span><input type="text" data-appear-topic maxlength="60" placeholder="The plant, the bridge, interest rates…"></label><div class="ui-tray-acts">${o.appearances.map((a) => a.writes ? `<a class="ui-btn ui-btn--small" href="#compose/columns/op_ed" title="${esc(a.note)}">${esc(a.label)}</a>` : `<button type="button" class="ui-btn ui-btn--small" data-action="appear" data-kind="${esc(a.id)}" title="${esc(a.note)}" ${a.done ? 'disabled' : ''}>${esc(a.label)} · ${a.hours} h${a.cost ? ` · $${a.cost}` : ''}</button>`).join('')}</div></section>`);
+  if (o.lobby.open.length || o.lobby.ledger.length) out.push(`<section class="ui-panel"><h2>${art.icon('handshake', { size: 20 })} Lobbyists</h2>${o.lobby.open.map((a) => `<div class="ui-req"><b>${esc(a.name)}</b>, ${esc(a.firm)}, for ${esc(a.client)}<p>Wants you to: ${esc(a.ask.toLowerCase())}. Offers: ${esc(a.offer)}.</p><div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">Agree (a promise you must keep)</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Hear them out</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Refuse the meeting</button></div></div>`).join('')}${o.lobby.ledger.length ? `<h3>Influence ledger</h3><ul class="ui-dim">${o.lobby.ledger.map((l) => `<li>Week ${l.week}: ${esc(l.name)} (${esc(l.client)}): ${esc(l.how)}${l.effects?.length ? `: ${esc(fxText(l.effects))}` : ''}</li>`).join('')}</ul>` : ''}</section>`);
+  if (o.quests.length || o.questOffers.length || o.questsDone.length) out.push(`<section class="ui-panel"><h2>${art.icon('star', { size: 20 })} Side quests and promises</h2>${o.quests.map((q) => `<div class="ui-req"><b>${esc(q.title)}</b>${q.commitment ? ' <span class="ui-chip">a promise</span>' : ''} <span class="ui-dim">due week ${q.due}</span><p>${esc(q.text)}</p><ul>${q.steps.map((s) => `<li>${s.done >= s.times ? '✓' : '○'} ${esc(ACTIVITIES[s.activity]?.label || s.activity.replace(/_/g, ' '))}: ${s.done}/${s.times}</li>`).join('')}</ul></div>`).join('')}${o.questOffers.map((q) => `<div class="ui-req"><b>${esc(q.title)}</b> <span class="ui-dim">${q.weeks} weeks</span><p>${esc(q.text)}</p><button type="button" class="ui-btn ui-btn--small" data-action="quest" data-id="${esc(q.id)}">Take it on</button></div>`).join('')}${o.questsDone.length ? `<p class="ui-dim">${o.questsDone.map((q) => `${esc(q.title)}: ${q.status === 'done' ? 'delivered' : 'fell through'}`).join('; ')}</p>` : ''}</section>`);
+  return out.join('');
+}
+function staffPage() {
+  const o = g().office();
+  if (!o.hasOffice) return `<section class="ui-panel"><p>Only a sitting MP has a constituency office and staff.</p><a href="#office">My Office</a></section>`;
+  const block = (k) => {
+    const s = o.staff[k], R = o.roles[k];
+    const apps = (o.applicants[k] || []).map((a) => `<li><b>${esc(a.name)}</b> <span class="ui-dim">skill ${a.skill}/5 · ${esc(R.focuses[a.focus])} · $${a.salary.toLocaleString()}</span> <button type="button" class="ui-btn ui-btn--small" data-action="staff-hire" data-role="${k}" data-id="${esc(a.id)}">Hire</button></li>`).join('');
+    return `<section class="ui-panel"><h2>${esc(R.label)}</h2><p class="ui-help">Works in ${esc(R.where)}.</p>${s ? `<p><b>${esc(s.name)}</b>: skill ${s.skill}/5, ${esc(R.focuses[s.focus])}. Morale ${Math.round(s.morale)}. Salary $${s.salary.toLocaleString()}.</p><div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="praise">Thank them</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="raise">Give a raise</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="push">Push them harder</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-fire" data-role="${k}">Let them go</button></div>` : '<p><i>Vacant.</i></p>'}
+    ${apps ? `<h3>Applicants</h3><ul>${apps}</ul>` : `<button type="button" class="ui-btn" data-action="staff-open" data-role="${k}">Advertise the job</button>`}</section>`;
+  };
+  return `<section class="ui-office"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>Your staff</h1><p>Two staffers, hired and managed by you. Both read every written piece before it goes public; the riding staffer works the constituency office; together they propose your week.</p></header>${block('riding')}${block('hill')}</section>`;
 }

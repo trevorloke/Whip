@@ -27,7 +27,7 @@ export const DOC_KINDS = F({
   pitch_letter: { label: 'Pitch letter', column: 'memo', attr: 'policy', wordBand: [150, 500], cap: 600, hours: 1, audience: "the minister's office", base: { arcQuality: 1 }, pickup: false },
   statement: { label: 'Statement', column: 'press', attr: 'media', wordBand: [80, 300], cap: 350, hours: 1, audience: 'the press', base: { press: 1, local: 1 }, pickup: true, channelBase: 'local' },
   town_hall: { label: 'Town hall remarks', column: 'speech', attr: 'retail', wordBand: [150, 600], cap: 700, hours: 0, audience: 'a riding town hall', base: { local: 4 }, pickup: true, channelBase: 'local' },
-  op_ed: { label: 'Op-ed', column: 'press', attr: 'media', wordBand: [600, 900], cap: 950, hours: 4, audience: 'a daily paper', base: { press: 3, profile: 2, file: 2 }, pickup: true, channelBase: 'regional', later: true },
+  op_ed: { label: 'Op-ed', column: 'press', attr: 'media', wordBand: [600, 900], cap: 950, hours: 4, audience: 'a daily paper', base: { press: 3, profile: 2, file: 2 }, pickup: true, channelBase: 'regional' },
   cabinet_memo: { label: 'Cabinet memo', column: 'memo', attr: 'policy', wordBand: [400, 1500], cap: 1600, hours: 6, audience: 'cabinet', base: {}, pickup: false, later: true },
 });
 

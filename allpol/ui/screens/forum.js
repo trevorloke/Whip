@@ -197,7 +197,7 @@ function composerHtml(key, kinds, place, opts = {}) {
   ${cs.kind === 'qp_question' ? `<label class="ui-comp-field"><span>Supplementary (optional)</span><textarea data-comp="supp" rows="3" placeholder="A short follow-up, if the answer dodges.">${esc(dr.supp || '')}</textarea></label>` : ''}
   <div class="ui-comp-bar"><span class="ui-comp-words" data-out="words"><b>${n}</b> words${band ? ` <i>(${band[0]}–${band[1]})</i>` : ''}</span>${judged ? `<span class="ui-comp-cost">Costs <b>${hours}</b> h · ${left} h left this week</span>` : '<span class="ui-comp-cost">Free</span>'}</div>
   <div class="ui-preread" data-out="preread" aria-live="polite"></div>
-  <div class="ui-comp-actions"><button type="button" class="ui-btn" data-action="comp-draft">Save draft</button>${judged ? '<button type="button" class="ui-btn" data-action="comp-preread">Aide pre-read</button><button type="button" class="ui-btn" data-action="comp-delegate">Give it to my aide</button>' : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="comp-submit">${judged ? (place.threadId ? 'Post it (judged)' : 'Post thread (judged)') : place.threadId ? 'Post reply' : 'Post thread'}</button></div>
+  <div class="ui-comp-actions"><button type="button" class="ui-btn" data-action="comp-draft">Save draft</button>${judged ? '<button type="button" class="ui-btn" data-action="comp-aidedraft" title="A skeleton from your Hill staffer to rewrite in your own words">Aide first draft</button><button type="button" class="ui-btn" data-action="comp-preread">Aide pre-read</button><button type="button" class="ui-btn" data-action="comp-delegate">Give it to my aide</button>' : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="comp-submit">${judged ? (place.threadId ? 'Post it (judged)' : 'Post thread (judged)') : place.threadId ? 'Post reply' : 'Post thread'}</button></div>
   <div class="ui-wait" data-out="wait" hidden></div></form>`;
 }
 function composePage(boardId) {
@@ -258,6 +258,14 @@ export async function onAction(act, el) {
   if (act === 'comp-draft' && form) { saveDraft(form.dataset.composer, readForm(form)); toast('Draft saved with your game.'); return true; }
   if (act === 'comp-preread' && form) { preread(form); return true; }
   if (act === 'comp-delegate' && form) { delegate(form); return true; }
+  if (act === 'comp-aidedraft' && form) {
+    const ta = form.querySelector('[data-comp="text"]');
+    if (ta.value.trim() && !confirm('Replace what you have written with the aide\'s skeleton?')) return true;
+    const r = g().aideDraft(docFor(form, comp[form.dataset.composer].kind));
+    ta.value = r.text; ta.dispatchEvent(new Event('input', { bubbles: true }));
+    toast(`${esc(r.by)} left a first draft. ${esc(r.note)}`);
+    return true;
+  }
   if (act === 'comp-submit' && form) { await submit(form); return true; }
   if (act === 'cast-vote') { const r = g().setVote(el.dataset.vote, el.dataset.choice); touch(); if (r.ok === false) toast(esc(r.error || 'Not now.'), { kind: 'warn' }); else toast(r.offLine ? `Recorded: ${esc(el.dataset.choice)}. Off the whip's line (${esc(r.line)}): the whip will hear of it.` : `Recorded: ${esc(el.dataset.choice)}, with the line.`, { kind: r.offLine ? 'warn' : 'info' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'join-scrum') { const r = g().openScrum({ topic: el.dataset.topic }); touch(); if (r?.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r?.reason || 'The scrum has moved on.')); return true; }
@@ -332,6 +340,21 @@ async function submit(form) {
   const place = form.dataset.thread ? { threadId: form.dataset.thread } : { board: form.dataset.board, title };
   if (!text.trim()) { toast('Write something first.', { kind: 'warn' }); return; }
   if (!place.threadId && !title.trim()) { toast('Give the thread a title.', { kind: 'warn' }); return; }
+  // every written piece goes past both staffers before it goes public (oral pieces are exempt)
+  if (K.doc) {
+    const docId = docFor(form, kind);
+    const d = st().player.docs[docId];
+    if (!d?.staffReview || d.staffReview.read !== text) {
+      const rv = g().staffReview(docId, text);
+      if (rv) {
+        rv.read = text;
+        const box = form.querySelector('[data-out="preread"]');
+        box.innerHTML = `<div class="ui-aide">${rv.notes.map((n) => art.envelope({ kind: 'memo', from: n.name, subject: `${n.role === 'hill' ? 'Hill' : 'Riding'} staffer: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.join(' or '))} staffer to read it: hire one from My Office.</p>` : ''}<p class="ui-help">Your staff have read it. Revise, or press the button again to publish as it stands.</p></div>`;
+        box.scrollIntoView?.({ block: 'center' });
+        return;
+      }
+    }
+  }
   S.busy = true;
   form.classList.add('is-busy');
   const wait = form.querySelector('[data-out="wait"]');
