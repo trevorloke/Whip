@@ -31,7 +31,9 @@ export const pmNow = (state) => state.government?.pm || leaderNow(state, govPart
  */
 export function ministersNow(state, world) {
   const gov = govParty(state);
-  const key = `${gov}|${state.government?.since || ''}|${state.week}|${state.phase}|${pmNow(state)}`;
+  // the key follows anything that can change who is a minister: the government, the week, and who has left the stage
+  const gone = (world.ministry || []).map((m) => (state.npcs?.[m.npcId]?.status || 'a')[0]).join('');
+  const key = `${gov}|${state.government?.since || ''}|${state.week}|${state.phase}|${pmNow(state)}|${gone}|${state.parties?.[gov]?.seats || 0}`;
   const hit = cache.get(state);
   if (hit && hit.key === key) return hit.list;
   const pm = pmNow(state);
@@ -86,3 +88,39 @@ export function rolesNow(state, world, id) {
   if (sits(state, id)) out.push('mp');
   return out;
 }
+
+const ownCache = new WeakMap();
+/**
+ * The officers of the House as they stand: the 1979 officers keep their posts while their party holds the same side
+ * of the House and they still sit; otherwise the post goes to a senior member of the party that now has it.
+ * → {speaker, governmentHouseLeader, chiefGovernmentWhip, oppositionHouseLeader, chiefOppositionWhip, ndpHouseLeader, opposition}
+ */
+export function officersNow(state, world) {
+  const gov = govParty(state);
+  const key = `${gov}|${state.week}|${state.phase}|${Object.values(state.parties || {}).map((x) => `${x.seats || 0}${x.leaderId || ''}`).join(',')}`;
+  const hit = ownCache.get(state);
+  if (hit && hit.key === key) return hit.out;
+  const O = world.houseOfficers || {};
+  const mins = new Set(ministersNow(state, world).map((m) => m.npcId));
+  const leaders = new Set(Object.values(state.parties || {}).map((x) => x.leaderId).filter(Boolean));
+  const holds = (id, party) => !!id && sits(state, id) && isActive(state, world, id) && partyOf(state, world, id) === party;
+  const bench = (party) => Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && !leaders.has(id) && isActive(state, world, id) && partyOf(state, world, id) === party)
+    .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
+  const pick = (party, n, { notMinister = false } = {}) => { const b = bench(party).filter((id) => !notMinister || !mins.has(id)); return b[Math.min(n, Math.max(0, b.length - 1))] || null; };
+  const opp = partyIds(state, { includeOther: false }).filter((k) => k !== gov).sort((a, b) => (state.parties[b]?.seats || 0) - (state.parties[a]?.seats || 0))[0] || null;
+  const was = { PC: [O.governmentHouseLeader, O.chiefGovernmentWhip], LIB: [O.oppositionHouseLeader, O.chiefOppositionWhip] };
+  const leaderOfHouse = (party, slot) => (holds(was[party]?.[slot], party) ? was[party][slot] : null);
+  const out = {
+    speaker: sits(state, O.speaker) && isActive(state, world, O.speaker) ? O.speaker : pick(gov, 6, { notMinister: true }),
+    governmentHouseLeader: leaderOfHouse(gov, 0) || ministersNow(state, world).find((m) => /Leader of the Government in the House/.test(m.title))?.npcId || pick(gov, 0),
+    chiefGovernmentWhip: leaderOfHouse(gov, 1) || pick(gov, 3, { notMinister: true }),
+    oppositionHouseLeader: opp ? leaderOfHouse(opp, 0) || pick(opp, 0) : null,
+    chiefOppositionWhip: opp ? leaderOfHouse(opp, 1) || pick(opp, 2) : null,
+    ndpHouseLeader: holds(O.ndpHouseLeader, 'NDP') ? O.ndpHouseLeader : pick('NDP', 0),
+    opposition: opp,
+  };
+  ownCache.set(state, { key, out });
+  return out;
+}
+/** The leaders the parties have now: {party: id}. */
+export const leadersNow = (state, world) => Object.fromEntries(partyIds(state, { includeOther: false }).map((k) => [k, leaderNow(state, k) || world.partyLeaders?.[k] || null]));

@@ -348,3 +348,79 @@ test('B1: a lobbyist player has clients, takes the case to named people of every
   if (delivered) assert.ok(ledger.some((l) => l.how === 'delivered' && l.effects.some((e) => e.path === 'money.personal' && e.amount > 0)), 'a delivered file pays its success fee');
   assert.deepEqual(g.invariants().filter((x) => !x.startsWith('plan')), []);
 });
+
+// ------------------------------------------------------------------------------------------------ scripted history, gated
+import { fitAnchor, fitCalendar, worldEventsDue, currentNames, staleNames } from '../../engine/history.js';
+import { ministersNow, ministerFor } from '../../engine/ministry.js';
+import { fireAnchor } from '../../engine/events.js';
+import { weekOf } from '../../engine/time.js';
+import { whoOf } from '../../engine/who.js';
+
+test('B9: a scripted event is let through only while the game still fits it; otherwise it is skipped or told with the game\'s own names', async () => {
+  const g = await game({ seed: 11 });
+  const s = g.state, w = g.world;
+  const A = (id) => w.anchors.find((a) => a.id === id);
+  // as history had it: everything fits
+  assert.equal(fitAnchor(s, w, A('S-1979-11-21-trudeau-resigns')).ok, true);
+  { const b0 = fitAnchor(s, w, A('S-1979-12-11-budget')); assert.equal(b0.ok, true); assert.ok(!b0.anchor.adapted, 'Crosbie at Finance: the budget of history'); assert.equal(b0.anchor.title, A('S-1979-12-11-budget').title); }
+  // the Liberals have already chosen someone else: Trudeau's resignation cannot be announced
+  const newLib = Object.values(w.npcs).find((n) => n.party === 'LIB' && n.ridingId && n.id !== 'npc_pierre_trudeau').id;
+  s.parties.LIB.leaderId = newLib;
+  const f1 = fitAnchor(s, w, A('S-1979-11-21-trudeau-resigns'));
+  assert.equal(f1.ok, false); assert.match(f1.why, /no longer leads/);
+  const rec = fireAnchor(s, w, A('S-1979-11-21-trudeau-resigns'));
+  assert.equal(rec.fired, false); assert.equal(rec.diverged, true); assert.ok(!s.flags.lib_leadership_open, 'no race is opened by a scripted event that no longer fits');
+  assert.match(whoOf(s, w, 'npc_pierre_trudeau').role, /Former leader/); assert.match(whoOf(s, w, newLib).role, /^Leader/);
+  // the 1980 election is never read from the record: the game counts its own
+  const el = fitAnchor(s, w, A('S-1980-02-18-election'));
+  assert.equal(el.ok, false); assert.equal(el.replaced, true);
+  s.flags.election_called = true;
+  const er = fireAnchor(s, w, A('S-1980-02-18-election'));
+  assert.doesNotMatch(String(er.outcome), /147|103/, 'the real result is never reported');
+  // Crosbie is gone from Finance: a budget all the same, but this game's own, credited to whoever governs
+  s.npcs.npc_john_crosbie.status = 'retired';
+  const fin = ministerFor(s, w, 'Finance');
+  assert.ok(fin && fin.npcId !== 'npc_john_crosbie', 'the portfolio has a new holder from the governing caucus');
+  const fb = fitAnchor(s, w, A('S-1979-12-11-budget'));
+  assert.equal(fb.ok, true); assert.equal(fb.anchor.adapted, true);
+  assert.ok(fb.anchor.title.includes(fin.name.split(' ').slice(-1)[0])); assert.doesNotMatch(fb.anchor.realOutcome, /Crosbie|18-cents/);
+  assert.ok(fb.anchor.effects.gallup.every((x) => x.party === 'GOVT'));
+  // a change of government: the ministry is the new government's, roles follow, stock copy names the new Prime Minister
+  const pm2 = newLib;
+  s.government = { ...s.government, party: 'LIB', pm: pm2, since: s.date };
+  const mins = ministersNow(s, w);
+  assert.equal(mins[0].npcId, pm2); assert.ok(mins.length > 10 && mins.slice(1).every((m) => w.npcs[m.npcId]?.party === 'LIB' || s.generated[m.npcId]?.party === 'LIB'));
+  assert.doesNotMatch(whoOf(s, w, 'npc_flora_macdonald')?.role || '', /Secretary of State|Minister/, 'a minister of the old government is no longer one');
+  const sn = w.npcs[pm2].name.split(' ').slice(-1)[0];
+  assert.equal(currentNames(s, w, 'The Clark government says it is studying the matter.'), `The ${sn} government says it is studying the matter.`);
+  assert.equal(staleNames(s, w, 'Embassy row shadows Clark'), true);
+  assert.equal(fitAnchor(s, w, A('S-1979-10-29-embassy-dropped')).ok, false, 'a Clark government promise cannot be dropped by another government');
+  const cc = fitAnchor(s, w, A('H-1980-01-29-canadian-caper'));
+  assert.equal(cc.ok, true); assert.equal(cc.anchor.effects.gallup[0].party, 'GOVT', 'the credit goes to whoever governs');
+});
+
+test('B9: after 1980 the calendar\'s world goes on, and everything the game decides for itself is left to the game', async () => {
+  const g = await game({ seed: 11 });
+  const s = g.state, w = g.world;
+  const evs = w.calendarLong.events.filter((e) => e.date > '1980-02-18');
+  const byType = (t) => evs.filter((e) => e.type === t);
+  for (const t of ['federalElection', 'ministry', 'budget', 'throneSpeech', 'dissolution', 'federalByElection']) for (const e of byType(t)) { const f = fitCalendar(s, w, e); assert.equal(f.ok, false, `${e.title}`); assert.equal(f.replaced, true); }
+  for (const e of byType('leadership').filter((x) => x.scope === 'federal')) assert.equal(fitCalendar(s, w, e).replaced, true, e.title);
+  const nep = evs.find((e) => /National Energy Program/.test(e.title));
+  const f = fitCalendar(s, w, nep);
+  assert.equal(f.ok, false); assert.match(f.why, /not in office in this game/, 'the NEP needs the government that made it');
+  assert.equal(fitCalendar(s, w, evs.find((e) => /Terry Fox begins/.test(e.title))).ok, true);
+  assert.equal(fitCalendar(s, w, evs.find((e) => /Reagan elected/.test(e.title))).ok, true);
+  // on the wire in the week it happens, once
+  const fox = evs.find((e) => /Terry Fox begins/.test(e.title));
+  s.week = weekOf(fox.date); s.date = fox.date;
+  const due = worldEventsDue(s, w);
+  assert.ok(due.some((x) => /Terry Fox/.test(x.text)));
+  assert.equal(worldEventsDue(s, w).length, 0, 'never twice');
+  const ref = evs.find((e) => e.type === 'referendum');
+  s.week = weekOf(ref.date);
+  const r = worldEventsDue(s, w).find((x) => x.type === 'referendum');
+  assert.match(r.text, /Quebec votes (No|Yes) to sovereignty-association, \d+(\.\d)? per cent/);
+  assert.ok(s.flags.referendum_no > 45 && s.flags.referendum_no < 67, 'the result is this game\'s, near history but not copied');
+  assert.ok(s.history.skipped.length === 0 || s.history.skipped.every((x) => x.why));
+});

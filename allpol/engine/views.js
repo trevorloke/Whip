@@ -208,7 +208,7 @@ export function caucusView(state, world) {
   const mates = Object.entries(state.ridings).filter(([, r]) => r.mp && r.mp !== p.id && partyOf(state, world, r.mp) === p.party).map(([, r]) => r.mp);
   const known = mates.filter((id) => relOf(state, id).memory?.length).slice(0, 40);
   return {
-    party: p.party, size: mates.length + 1, leader: who(state, world, world.partyLeaders?.[p.party]), whip: p.people.deputy_whip ? who(state, world, p.people.deputy_whip, { withRegard: true }) : null,
+    party: p.party, size: mates.length + 1, leader: who(state, world, state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party]), whip: p.people.deputy_whip ? who(state, world, p.people.deputy_whip, { withRegard: true }) : null,
     rivals: (p.rivals || []).map((id) => who(state, world, id, { withRegard: true })), known: known.map((id) => who(state, world, id, { withRegard: true })),
     bars: patronBars(state).filter((b) => ['leader', 'whip', 'caucus'].includes(b.id)), objectives: objectivesView(state),
   };

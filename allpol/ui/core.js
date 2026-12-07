@@ -2,7 +2,7 @@
 // viewer's Faces mode injected, a seeded RNG for presentation-only variety, date/time labels, and Who helpers.
 // Presentation never moves a number: everything numeric comes from the engine's views.
 import * as A from '../art/index.js';
-import { whoOf, weekStart, isoLongDate } from './bridge.js';
+import { whoOf, weekStart, isoLongDate, ministersNow } from './bridge.js';
 
 // ------------------------------------------------------------------------------------------------ preferences
 // Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
@@ -131,7 +131,7 @@ export function fixWho(x) {
   if (!x || typeof x !== 'object') return x;
   const w = W();
   if (w && x.kind === 'real') {
-    const min = (w.ministry || []).find((mm) => mm.npcId === x.id);
+    const min = (S.game?.state ? ministersNow(S.game.state, w) : w.ministry || []).find((mm) => mm.npcId === x.id);
     if (min && (!x.role || x.role === 'Minister')) x = { ...x, role: shortTitle(min) };
     const off = w.houseOfficers || {};
     if (off.speaker === x.id) x = { ...x, role: 'Speaker of the House' };

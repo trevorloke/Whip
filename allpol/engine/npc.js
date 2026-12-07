@@ -274,7 +274,7 @@ export function resolveMoves(state, world, moves) {
 export function pickRivals(state, world) {
   const p = state.player;
   const region = world.ridingById[p.ridingId]?.region;
-  const ministers = new Set((world.ministry || []).map((m) => m.npcId));
+  const ministers = new Set((state.government?.party || 'PC') === 'PC' ? (world.ministry || []).map((m) => m.npcId) : []);
   const officers = new Set(Object.values(world.houseOfficers || {}));
   const pool = Object.values(world.npcs).filter((n) => n.party === p.party && n.ridingId && n.ridingId !== p.ridingId
     && world.ridingById[n.ridingId]?.region === region && !ministers.has(n.id) && !officers.has(n.id) && !n.offstage

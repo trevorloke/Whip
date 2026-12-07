@@ -4,6 +4,7 @@
 // player's own sheet. Presentation only: nothing here moves a number. Dates never run past the game's present.
 import { st, W, rng, who } from '../core.js';
 import { ui } from './store.js';
+import { ministersNow, officersNow, leadersNow } from '../bridge.js';
 
 const PROV = { NL: 'Nfld.', PE: 'P.E.I.', NS: 'N.S.', NB: 'N.B.', QC: 'Que.', ON: 'Ont.', MB: 'Man.', SK: 'Sask.', AB: 'Alta.', BC: 'B.C.', YT: 'Yukon', NT: 'N.W.T.' };
 const OFFICER = { speaker: 'Speaker of the House of Commons', governmentHouseLeader: 'Government House Leader', chiefGovernmentWhip: 'Chief Government Whip', oppositionHouseLeader: 'Opposition House Leader', chiefOppositionWhip: 'Chief Opposition Whip', ndpHouseLeader: 'NDP House Leader' };
@@ -31,10 +32,13 @@ export function signature(w) {
     return [`Parliamentary Press Gallery${o ? ` · ${o.name}` : ''}`, n.beat ? String(n.beat).split(';')[0].replace(/^./, (c) => c.toUpperCase()) : null].filter(Boolean);
   }
   const lines = [];
-  const min = (world.ministry || []).find((m) => m.npcId === w.id);
-  for (const [k, id] of Object.entries(world.houseOfficers || {})) if (id === w.id && OFFICER[k]) lines.push(`${OFFICER[k]} (1979–present)`);
-  for (const [party, id] of Object.entries(world.partyLeaders || {})) if (id === w.id && LEADER[party]) lines.push(LEADER[party]);
-  if (min) lines.push(...(min.portfolios || [min.title]).slice(0, 2).map((t) => `${t} (1979–present)`));
+  // offices as they stand in this game: the ministry of the day, the officers and leaders the House has now
+  const s0 = st();
+  const min = (s0 ? ministersNow(s0, world) : world.ministry || []).find((m) => m.npcId === w.id);
+  const since = (orig) => (orig ? '1979–present' : `${String(s0?.government?.since || s0?.date || '1979').slice(0, 4)}–present`);
+  for (const [k, id] of Object.entries(s0 ? officersNow(s0, world) : world.houseOfficers || {})) if (id === w.id && OFFICER[k]) lines.push(`${OFFICER[k]}${world.houseOfficers?.[k] === id ? ' (1979–present)' : ''}`);
+  for (const [party, id] of Object.entries(s0 ? leadersNow(s0, world) : world.partyLeaders || {})) if (id === w.id && LEADER[party]) lines.push(LEADER[party]);
+  if (min) lines.push(...(min.portfolios || [min.title]).slice(0, 2).map((t) => `${t} (${since(min.original)})`));
   if (n.riding) { const fe = Number(n.firstElected); lines.push(`Member of Parliament for ${n.riding}${n.prov ? `, ${PROV[n.prov] || n.prov}` : ''}${fe && fe <= year() ? ` (${fe}–present)` : ''}`); }
   if (!lines.length && w.role) lines.push(w.role);
   return lines.slice(0, 3);

@@ -5,7 +5,7 @@
 // issues, and the player's own words. Presentation only; every number shown comes from the engine.
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { firstSentenceOf, skipAddress, lettersCopy, isoLongDate } from '../bridge.js';
-import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, callers, issueLabel, lowerLead } from '../forum/chatter.js';
+import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, officers, callers, issueLabel, lowerLead } from '../forum/chatter.js';
 
 const outletData = (id) => (W()?.outlets || []).find((o) => o.id === id) || null;
 const voicesFor = (id) => (W()?.voices || []).filter((v) => v.outlet === id);
@@ -165,12 +165,16 @@ function businessArticle(week, o, r, fr, top) {
 function editorialFor(week, o, od, top, r, fr) {
   if (!top) return null;
   const stance = od.stance || '';
-  const gov = partyLine(top, 'PC'), opp = partyLine(top, 'LIB');
+  // who governs and who leads the attack are the game's own (not the 1979 line-up on trust)
+  const G = st().government?.party || 'PC', O = officers().opposition || (G === 'LIB' ? 'PC' : 'LIB');
+  const pmName = String(who(st().government?.pm)?.name || 'Clark').split(' ').slice(-1)[0];
+  const OPP = { PC: 'Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes' }[O] || 'opposition';
+  const gov = partyLine(top, G), opp = partyLine(top, O);
   const p = st().player;
   const mine = Object.values(p.docs || {}).some((d) => d.week === week && d.result && ['triumph', 'success'].includes(d.result.band));
   const body = fr
-    ? [`${titleOf(top, true)} : le gouvernement Clark répète qu'il étudie la question, et l'opposition qu'il tarde trop.`, r.pick(['Les deux ont à moitié raison, ce qui, à Ottawa, fait une bonne semaine.', 'Personne n\'a encore dit combien cela coûtera, ni qui paiera.', 'Un Parlement minoritaire récompense la patience.']), 'Nous attendons des actes.']
-    : [`On ${issueLabel(top)}, the government's position is this: ${firstSentence(gov || 'it is studying the matter.')}`, `The Liberals answer that ${lowerLead(firstSentence(opp || 'it is not good enough.'))}`,
+    ? [`${titleOf(top, true)} : le gouvernement ${pmName} répète qu'il étudie la question, et l'opposition qu'il tarde trop.`, r.pick(['Les deux ont à moitié raison, ce qui, à Ottawa, fait une bonne semaine.', 'Personne n\'a encore dit combien cela coûtera, ni qui paiera.', 'Un Parlement minoritaire récompense la patience.']), 'Nous attendons des actes.']
+    : [`On ${issueLabel(top)}, the government's position is this: ${firstSentence(gov || 'it is studying the matter.')}`, `The ${OPP} answer that ${lowerLead(firstSentence(opp || 'it is not good enough.'))}`,
       r.pick(['Both are half right, which in Ottawa is a good week.', 'Neither side has yet said what it would cost, or who would pay.', 'A minority Parliament rewards the patient. It punishes the clever.', 'Canadians have heard the speeches. They would like to see the bill.']),
       ...(mine && o.kind !== 'weekly' ? [`One backbencher, ${p.name} of ${W().ridingById[p.ridingId]?.name}, said something sensible about it this week. The front bench might listen.`] : [])];
   return { headline: fr ? `${titleOf(top, true)} : assez d'hésitations` : r.pick([`${top.title}: time to decide`, `${top.title}, again`, `The trouble with ${issueLabel(top)}`]), body, stance: null, outlet: o }; // the house stance is the desk's brief, never printed (art review)

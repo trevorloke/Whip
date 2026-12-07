@@ -1,6 +1,7 @@
 // The House (DESIGN §7.3, §7.5, §8; ARCH §3 house.js, §6.6): the QP roster (maiden question guaranteed in the first
 // sitting month), S.O. 43 offers, divisions (attendance × whip compliance per MP, the SoCred Deal), the December
 // confidence vote with its standing sequence, the chamber seat plan, and the cosmetic heckle meter.
+import { ministersNow, pmNow } from './ministry.js';
 import { HOUSE, SOCRED_DEAL } from './rules/balance.js';
 import { rngFor } from './rng.js';
 import { isSitting } from './time.js';
@@ -239,7 +240,8 @@ const ISSUE_LABEL = { embassy: 'the Jerusalem embassy', boat_people: 'the Indoch
 const FILE_LABEL = { 'Minister of Energy, Mines, and Resources': 'energy', 'Minister of Finance': 'the economy', 'Minister of Employment and Immigration': 'immigration and jobs', 'Secretary of State for External Affairs': 'foreign affairs' };
 function pickMinister(state, world) {
   const r = world.ridingById[state.player.ridingId];
-  const ministry = (world.ministry || []).filter((m) => m.house !== 'Senate' && m.npcId !== 'npc_joe_clark' && isActive(state, world, m.npcId));
+  // the ministry as it stands in this game (ministry.js), never the 1979 list taken on trust
+  const ministry = ministersNow(state, world).filter((m) => m.house !== 'Senate' && m.title !== 'Prime Minister' && m.npcId !== state.player.id && isActive(state, world, m.npcId));
   if (!ministry.length) return null;
   const last = Object.values(state.house.qpRoster || {}).filter((x) => x.week < state.week).sort((a, b) => b.week - a.week)[0]?.ministerId;
   const holds = (m, key) => (FILE_WORDS[key] || [key]).some((w) => (m.portfolios || [m.title || '']).some((p) => String(p).toLowerCase().includes(String(w).toLowerCase())));
@@ -279,8 +281,8 @@ export function heckle(result = {}, { mood = 'lively' } = {}) {
 export function seatPlan(state, world) {
   const ms = members(state, world).filter((m) => !m.speaker);
   const gov = governmentSide(state);
-  const ministers = new Set((world.ministry || []).map((m) => m.npcId));
-  const leaders = new Set(Object.values(world.partyLeaders || {}));
+  const ministers = new Set(ministersNow(state, world).map((m) => m.npcId));
+  const leaders = new Set(Object.values(state.parties || {}).map((x) => x.leaderId).filter(Boolean));
   const order = (m) => (leaders.has(m.mpId) ? 0 : ministers.has(m.mpId) ? 1 : 2);
   const partyRank = Object.fromEntries(partyIds(state).map((k) => [k, -(state.parties[k].seats || 0)]));
   const gSide = ms.filter((m) => gov.has(m.party)).sort((a, b) => order(a) - order(b) || (a.ridingId < b.ridingId ? -1 : 1));
@@ -298,7 +300,13 @@ export function seatPlan(state, world) {
 /** Pending votes for the week (beginWeek step 6): the December subamendment and its budget in week 28. */
 export function scheduleVotes(state, world) {
   if (state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.id === 'V-1979-12-13')) {
-    state.house.pendingVotes.push({ id: 'V-1979-12-13', week: 28, deadline: 28, motion: "Bob Rae's NDP subamendment to the budget motion (non-confidence)", sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true });
+    // the vote history remembers (Bob Rae's subamendment to John Crosbie's budget) only if this is still that House:
+    // the same government, the same budget, the same mover in his seat. Otherwise it is an ordinary confidence vote
+    // on the budget this game's Minister of Finance brought down, moved by whoever leads the attack now.
+    const rae = 'npc_bob_rae';
+    const asHistory = state.flags.budget_tabled === true && !state.anchors?.['S-1979-12-11-budget']?.adapted && (state.government?.party || 'PC') === 'PC' && pmNow(state) === world.partyLeaders?.PC && isActive(state, world, rae) && partyOf(state, world, rae) === 'NDP' && Object.values(state.ridings).some((r) => r.mp === rae);
+    if (asHistory) state.house.pendingVotes.push({ id: 'V-1979-12-13', week: 28, deadline: 28, motion: "Bob Rae's NDP subamendment to the budget motion (non-confidence)", sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true });
+    else if (state.flags.budget_tabled === true) state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: 'The opposition\'s subamendment to the budget motion (non-confidence)', sponsor: 'opposition', confidence: true, line: (state.player.party === (state.government?.party || 'PC')) ? 'nay' : 'yea', playerVote: null, setPiece: true });
   }
   if (isSitting(world, state.week) && state.week >= 20 && state.week % 2 === 0 && state.week !== 28) {
     const id = `V-${state.week}-routine`;

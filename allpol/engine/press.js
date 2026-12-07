@@ -2,6 +2,7 @@
 // the Commentariat and the phone-in voices, the cartoon pick (scene and cast by code; the GM writes only the
 // caption), front pages per outlet, the TV bulletin, the radio open-line show, the ticker, Hansard records, the player's
 // story and the doorstep read. Code facts + the GM's words (templates when the GM is offline).
+import { staleNames } from './history.js';
 import { rngFor } from './rng.js';
 import { longDate, longDateFr, weekStart, dowOf, addDays, isSitting } from './time.js';
 import { BAGGAGE } from './rules/creation.js';
@@ -29,7 +30,7 @@ export function pickGossip(state, world, seeds = []) {
     seen.add(key);
     items.push({ gossip_id: `G-${state.week}-${items.length + 1}`, about: s.about || null, angle: truncWords(s.angle, 25), truth: s.truth ?? rng.chance(0.66), excerpt: s.excerpt || null, source: s.source || 'npc' });
   }
-  const fb = world.templates?.gossipFallbacks || [];
+  const fb = (world.templates?.gossipFallbacks || []).filter((x) => !staleNames(state, world, typeof x === 'string' ? x : JSON.stringify(x)));
   while (items.length < 2 && fb.length) {
     const t = fb[(state.week + items.length) % fb.length];
     items.push({ gossip_id: `G-${state.week}-${items.length + 1}`, about: null, angle: truncWords(t, 25), truth: rng.chance(0.66), fallback: t, source: 'filler' });
@@ -78,7 +79,7 @@ export function pickCartoon(state, world, { topic = null, newsmakers = [], story
   const wanted = (spec?.scenes || []).map((id) => scenes.find((s) => s.id === id)).filter(Boolean);
   const byTopic = scenes.filter((s) => (s.topics || []).includes(tp) && !last.has(s.id));
   const scene = wanted[0] || rng.pick(byTopic.length ? byTopic : scenes.filter((s) => !last.has(s.id)).length ? scenes.filter((s) => !last.has(s.id)) : scenes);
-  const pool = [...new Set([...newsmakers, state.government?.pm, world.partyLeaders?.LIB, state.player.id].filter(Boolean))].filter((id) => isActive(state, world, id) || newsmakers.includes(id));
+  const pool = [...new Set([...newsmakers, state.government?.pm, state.parties?.LIB?.leaderId || world.partyLeaders?.LIB, state.player.id].filter(Boolean))].filter((id) => isActive(state, world, id) || newsmakers.includes(id));
   const cast = [];
   for (const id of pool) {
     if (cast.length >= (scene.castSlots || 1)) break;
@@ -243,7 +244,7 @@ const EN_ANGLES = {
   acadian: { atlantic: ['Acadian ports wait on Ottawa', 'The fishery: promises and quotas'], economy: ['Jobs in the Acadian peninsula: still waiting'], generic: ['{title}: the view from Moncton', 'Acadia asks for its share'] },
   broadcast_fr: { generic: ['{title}', 'Tonight: {title}'] },
 };
-export function leadPlan(world, { week = 1, outlets = [], stories = [], isActive = null, skipPhotos = [], recent = null, seed = 0 } = {}) {
+export function leadPlan(world, { week = 1, outlets = [], stories = [], isActive = null, skipPhotos = [], recent = null, seed = 0, stale = null } = {}) {
   const LA = world.outletsRaw?.leadAngles || {};
   const taken = new Set(); const printed = new Set(); const faces = new Set(skipPhotos.filter(Boolean)); const out = {};
   const oldHeads = new Set((recent?.heads || []).map((h) => String(h).toLowerCase()));
@@ -283,7 +284,8 @@ export function leadPlan(world, { week = 1, outlets = [], stories = [], isActive
     if (voice === 'tabloid') bankLines = bankLines.map((h) => h.toUpperCase());
     if (!copy && story.anchor && !fr && story.title) lines = [voice === 'tabloid' ? story.title.toUpperCase() : story.title, ...lines];
     lines = [...lines, ...bankLines, ...(story.issueId ? framedHeadlines(story.issueId, voice, k) : titledHeadlines(story.title, o, voice, k))];
-    const fb = fr ? world.templates?.frontPageFallbacksFr || [] : world.templates?.frontPageFallbacks || [];
+    // a ready-made headline that names an office-holder of 1979 runs only while that person still holds the office
+    const fb = (fr ? world.templates?.frontPageFallbacksFr || [] : world.templates?.frontPageFallbacks || []).filter((x) => !stale || !stale(x));
     const fbl = rot(fb, k % Math.max(1, fb.length)).map((h) => (voice === 'tabloid' ? h.toUpperCase() : h));
     // a mega story's own lines may repeat across weeks (Trudeau resigns once); everything else must be fresh
     const headline = lines.find(fresh) || fbl.find(fresh) || (copy ? lines.find(unprinted) : null) || lines.find(unprinted) || fbl.find(unprinted) || `${story.title || 'On the Hill'}: the view from ${o.city || o.name || 'here'} (week ${week})`;
@@ -318,7 +320,7 @@ export function weekPlan(state, world, anchors = []) {
   if (cached) return cached;
   const outlets = outletsForWeek(state, world);
   const stories = weekStories(world, { week: state.week, date: state.date, anchors: anchors.filter((a) => a.fired && !a.skipped), seed: state.seed });
-  const plan = leadPlan(world, { week: state.week, outlets: outlets.filter((o) => o.kind !== 'weekly'), stories, isActive: (id) => isActive(state, world, id), skipPhotos: [state.player.id], recent: recentLeads(state), seed: state.seed });
+  const plan = leadPlan(world, { week: state.week, outlets: outlets.filter((o) => o.kind !== 'weekly'), stories, isActive: (id) => isActive(state, world, id), skipPhotos: [state.player.id], recent: recentLeads(state), seed: state.seed, stale: (x) => staleNames(state, world, x) });
   const out = { outlets, stories, plan };
   (state.press.plans ||= {})[state.week] = out;
   for (const w of Object.keys(state.press.plans)) if (+w < state.week - 2) delete state.press.plans[w];

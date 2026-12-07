@@ -4,6 +4,7 @@
 // campaigns under way, the party lines on the live issues and what the player did. It never invents a number.
 // French outlets and francophone people appear in English, as if translated; names and mastheads stay French.
 // Pure functions of (state, world); no randomness beyond a hash of week and outlet, so a save replays the same paper.
+import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
 import { round, cap1, truncWords, words } from './util.js';
@@ -58,9 +59,9 @@ const ISSUE_MIN = { embassy: 'External Affairs', boat_people: 'Immigration', pet
 const ISSUE_PHRASE = { embassy: 'the Jerusalem embassy promise', boat_people: 'the Indochinese refugees', petro_can: 'the sale of Petro-Canada', mortgage_deductibility: 'the mortgage interest credit', oil_pricing: 'the price of Alberta oil', gas_tax: 'the 18-cent excise on gasoline', referendum: 'the Quebec referendum', inflation_rates: 'inflation and interest rates', freedom_of_information: 'freedom of information', unemployment: 'jobs', fisheries: 'the Atlantic fishery', west_alienation: 'the anger in the West' };
 export const issuePhrase = (world, id) => ISSUE_PHRASE[id] || lower1(issueOf(world, id)?.title || 'the matter');
 function ministerOn(state, world, issueId) {
-  if (state.government?.party !== 'PC') return null; // the ministry in the data is the 21st; a new government names its own
+  // the minister who holds the file in this game (a new government names its own: ministry.js)
   const key = ISSUE_MIN[issueId];
-  const m = key && (world.ministry || []).find((x) => (x.portfolios || [x.title]).some((p) => new RegExp(key, 'i').test(p)));
+  const m = key && ministersNow(state, world).find((x) => (x.portfolios || [x.title]).some((p) => new RegExp(key, 'i').test(p)));
   const w = m?.npcId ? whoOf(state, world, m.npcId) : null;
   const port = m ? (m.portfolios || [m.title]).find((p) => new RegExp(key, 'i').test(p)) || m.title : null;
   return w?.name ? { name: w.name, title: /^(Minister|Secretary|President|Solicitor|Postmaster|Leader|Prime)/.test(port || '') ? port : `${port || key} Minister` } : null;

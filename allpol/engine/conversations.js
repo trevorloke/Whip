@@ -1,6 +1,7 @@
 // Conversations (DESIGN §11A; ARCH §3 conversations.js): threads and channels, reachability, the weekly allowance,
 // hours per channel, code-built menus (deals, asks, the SoCred deal), deal acceptance, the Promises ledger and the
 // Unreliable tag, leak rolls and "seen together", NPC openers, lapses, close-and-summarize, and scrums.
+import { isMinister } from './ministry.js';
 import { CONVERSATION, SOCRED_DEAL } from './rules/balance.js';
 import { LIMITS, NPC_INTENTS } from './gm-schemas.js';
 import { TRUST, NPC_TRAITS, LEAK_TRAITS } from './rules/npcTraits.js';
@@ -58,7 +59,7 @@ export function inRolodex(state, world, id) {
   return !!(rel && (rel.lastContact != null || rel.memory.length));
 }
 function isMinisterOrLeader(state, world, id) {
-  return (world.ministry || []).some((m) => m.npcId === id) || Object.values(world.partyLeaders || {}).includes(id);
+  return isMinister(state, world, id) || Object.values(state.parties || {}).some((x) => x.leaderId === id);
 }
 /** The reachability roll for a cold approach (§11A.1): Profile, regard and post. */
 export function reachChance(state, world, id) {
@@ -340,7 +341,7 @@ export function checkPromises(state, world) {
 // ------------------------------------------------------------------------------------------------ leaks (§11A.4)
 const AGAINST = ['weak', 'wrong', 'must go', 'replace', 'failure', 'incompetent', 'disaster', 'step down', 'hopeless', 'finished'];
 export function mentionsAgainstLeader(state, world, text) {
-  const leader = card(state, world, world.partyLeaders?.[state.player.party]);
+  const leader = card(state, world, state.parties?.[state.player.party]?.leaderId || world.partyLeaders?.[state.player.party]);
   if (!leader) return false;
   const t = String(text).toLowerCase();
   const surname = leader.name.toLowerCase().split(' ').slice(-1)[0];

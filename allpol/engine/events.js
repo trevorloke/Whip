@@ -2,6 +2,7 @@
 // preconditions, branch cards), the pool of event candidates the world turn picks from, arcs (phases, gatekeepers,
 // competitors, pitch-a-project), the M1a set pieces (Diefenbaker's seat, Prince Albert, the December vote, the
 // chapter end) and the fast-forward stop conditions.
+import { fitAnchor } from './history.js';
 import { ARCS } from './rules/balance.js';
 import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
@@ -48,6 +49,16 @@ export function anchorsDue(state, world, week = state.week) {
 export function fireAnchor(state, world, a, { halfVariance = false } = {}) {
   const rec = { id: a.id, week: state.week, title: a.title, fired: false, outcome: null, branch: null, facts: [] };
   state.anchors[a.id] = rec;
+  // scripted history is let through only while the game still fits it (history.js): the same government, the same
+  // leader, the people it names still in their offices. Otherwise it is skipped, or told with the game's own names.
+  const fit = fitAnchor(state, world, a);
+  if (!fit.ok) {
+    rec.outcome = fit.replaced ? 'left to the game' : `did not happen: ${fit.why}`; rec.skipped = true; rec.diverged = true;
+    state.log.push({ week: state.week, type: 'history_skipped', ref: a.id, why: fit.why });
+    (state.history ||= { fired: [], skipped: [] }).skipped.push({ id: a.id, week: state.week, why: fit.why, replaced: !!fit.replaced });
+    return rec;
+  }
+  if (fit.anchor !== a) { a = fit.anchor; rec.title = a.title; if (a.adapted) rec.adapted = true; }
   const pre = (a.preconditions || []).every((n) => preconditionHolds(state, world, n));
   if (!pre) { rec.outcome = 'preconditions not met'; rec.skipped = true; if (a.branchCard) rec.branch = applyBranch(state, world, a.branchCard, a); return rec; }
   const soft = a.kind === 'soft';

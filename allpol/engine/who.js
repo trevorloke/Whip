@@ -1,4 +1,5 @@
 // The `Who` view model (ARCH §8.2): every person in every view. Shared by views.js and press.js.
+import { ministerEntry } from './ministry.js';
 import { personKind } from './ids.js';
 import { card, regardView } from './npc.js';
 import { partyOf } from './parties.js';
@@ -26,9 +27,11 @@ export function roleOf(state, world, id) {
   }
   const n = card(state, world, id);
   if (!n) return '';
-  const min = (world.ministry || []).find((m) => m.npcId === id);
+  // offices as they stand in this game: the ministry of the day, the leaders the parties have now
+  const min = ministerEntry(state, world, id);
   if (min) return String(min.portfolio || min.title || min.portfolios?.[0] || 'Minister').replace(/^Minister\s*[—–-]\s*/, '').slice(0, 40);
-  if (Object.entries(world.partyLeaders || {}).some(([, v]) => v === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 40);
+  if (Object.values(state.parties || {}).some((x) => x.leaderId === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 40);
+  if (Object.values(world.partyLeaders || {}).includes(id) && state.npcs?.[id]?.status !== 'dead') { const sits = Object.values(state.ridings || {}).some((r) => r.mp === id); return `Former leader, ${partyOf(state, world, id) || ''}${sits ? '' : ' (no seat)'}`.slice(0, 40); }
   if (world.houseOfficers?.speaker === id) return 'Speaker of the House';
   if (n.role && ROLE_WORDS[n.role]) return ROLE_WORDS[n.role];
   if (n.kind === 'reporter') return (world.outletById?.[n.outlet || n.outletId]?.name ? `Reporter, ${world.outletById[n.outlet || n.outletId].name}` : 'Press Gallery reporter').slice(0, 40);

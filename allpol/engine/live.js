@@ -3,6 +3,7 @@
 // leadership races with platforms, tours, debates, endorsements, delegate counts and a convention plan; the general
 // election campaign with the leaders' tours and the televised debate; and the nomination contest a candidate fights
 // against a sitting member of their own party. Everything here is deterministic from the seed and the week.
+import { ministersNow } from './ministry.js';
 import { meetCandidate, candName, yieldTo, entryOf } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
@@ -115,7 +116,8 @@ export function qpPlan(state, world, week = state.week) {
   // the stand-in for a leader without a seat: the best-known sitting member of the party who is not the player
   const standIn = (k, pool = of(k)) => pool.filter((id) => id !== p.id && id !== state.parties[k]?.leaderId).sort((a, b) => prof(b) - prof(a) || (a < b ? -1 : 1))[0] || null;
   const seatless = (k) => { const l = state.parties[k]?.leaderId; return l && !ridingOf[l] ? l : null; };
-  const allMinisters = gov === 'PC' ? (world.ministry || []).filter((m) => m.house !== 'Senate' && ridingOf[m.npcId] && partyOf(state, world, m.npcId) === gov) : [];
+  // the ministry of the day in this game, whoever governs (ministry.js)
+  const allMinisters = ministersNow(state, world).filter((m) => m.title !== 'Prime Minister' && m.house !== 'Senate' && ridingOf[m.npcId] && m.npcId !== p.id && partyOf(state, world, m.npcId) === gov);
   const realPm = state.government?.pm || state.parties[gov]?.leaderId || null;
   let pm = ridingOf[state.government?.pm] ? state.government.pm : leaderOf(gov);
   let pmStandFor = null;

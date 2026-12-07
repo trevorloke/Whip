@@ -38,7 +38,8 @@ test('a Gallery reporter: press badge, a desk, events to cover, interviews, no M
     await overflow('media office');
     const html = await page.locator('.ui-office').innerHTML();
     assert.match(html, /ap-press/, 'press badge on the desk');
-    assert.doesNotMatch(html, /The constituency office|Constituents at the door|Lobbyists|S\.O\. 43|A word in caucus/);
+    // lobbyists do come to a reporter (owner feedback 7 Dec), but as sources with something to show, never as to a member
+    assert.doesNotMatch(html, /The constituency office|Constituents at the door|a promise you must keep|S\.O\. 43|A word in caucus/);
     assert.match(html, /A news story/);
     await page.click('[data-action="cover"]:not([disabled])');
     await page.waitForSelector('[data-action="cover"][disabled]');

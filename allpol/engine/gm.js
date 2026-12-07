@@ -284,7 +284,7 @@ function worldResult(payload, world) {
   // without one (old payloads, tests) the desk works it out the same way
   const week = (ctx.weeks || [1]).slice(-1)[0] || 1; // a bundle of weeks is written from its last week
   const national = (ctx.outlets || []).filter((o) => o.kind !== 'weekly');
-  const plan = world && national.some((o) => !o.headline_hint) ? leadPlan(world, { week, outlets: national, stories: weekStories(world, { week, date: weekStart(week), anchors: anchors.filter((a) => !/^(did not happen|preconditions not met)$/.test(a.outcome || '')).map((a) => ({ ...a, fired: true })) }) }) : {};
+  const plan = world && national.some((o) => !o.headline_hint) ? leadPlan(world, { week, outlets: national, stories: weekStories(world, { week, date: weekStart(week), anchors: anchors.filter((a) => !/^(did not happen|preconditions not met|left to the game)/.test(a.outcome || '')).map((a) => ({ ...a, fired: true })) }) }) : {};
   for (const o of national) {
     const fb = (T.frontPageFallbacks || ['Ottawa watches and waits']);
     const pl = plan[o.outlet_id];

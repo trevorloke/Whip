@@ -1,6 +1,7 @@
 // The weekly turn (ARCH §6): beginWeek (code only), the open phase (api.js), resolveWeek in strict code order
 // (§6.3), the one world_turn call, the feed and the wrap; fast-forward batches; NMR holds; the M1a set pieces and
 // the chapter end; and the code-only continuation (to 1981) for the M0 sims.
+import { worldEventsDue, currentNamesDeep } from './history.js';
 import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR, STRESS } from './rules/balance.js';
 import { DOC_KINDS, DESK_MULT } from './rules/writing.js';
 import { ACTIVITIES } from './rules/activities.js';
@@ -9,7 +10,7 @@ import { rngFor } from './rng.js';
 import { applyDelta, ledgerFor, netForWeek } from './effects.js';
 import { hoursBudget, fixedBlocks, validatePlan, presetPlan, resolveActivities, objCounters, invitationIds } from './activities.js';
 import { drawCards } from './deck.js';
-import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceStorylines, queueRegard, dyn } from './npc.js';
+import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceStorylines, queueRegard, dyn, card } from './npc.js';
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
 import { applyDocApplause, settleApplause } from './applause.js';
@@ -153,6 +154,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const W = tickWorld(state, world, { halfVariance });
   // 2. anchors (and the historical crossing)
   step(2, 'Anchors');
+  // the long calendar's events of the week, let through only where the game still fits them (history.js)
+  const worldEvents = worldEventsDue(state, world);
+  for (const e of worldEvents) state.log.push({ week: state.week, type: 'world_event', ref: e.id, text: e.text });
   const anchors = [];
   for (const a of anchorsDue(state, world)) anchors.push(fireAnchor(state, world, a, { halfVariance }));
   const crossings = historicalCrossings(state, world);
@@ -267,7 +271,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 18. feed and wrap
   step(18, 'The wrap');
   const poll = W.poll;
-  const feed = assembleFeed(state, world, wt, { anchors, poll, cartoon, cartoonCaption: (wt.commentary || []).find((c) => c.kind === 'cartoon')?.text || cartoonCaption(state, world, cartoon || { sceneId: null, cast: [], labels: {} }), voices, doorstep: wt.doorstep || doorstep.prose || doorstep.text, wire: [...crossings.map((c) => ({ text: c.text, urgent: true })), ...anchors.filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, urgent: true }))] });
+  const feed = assembleFeed(state, world, wt, { anchors, poll, cartoon, cartoonCaption: (wt.commentary || []).find((c) => c.kind === 'cartoon')?.text || cartoonCaption(state, world, cartoon || { sceneId: null, cast: [], labels: {} }), voices, doorstep: wt.doorstep || doorstep.prose || doorstep.text, wire: [...crossings.map((c) => ({ text: c.text, urgent: true })), ...anchors.filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, urgent: true })), ...worldEvents.map((e) => ({ text: e.text, urgent: !!e.urgent }))] });
+  // ready-made copy names the government of 1979: when the game has another, the same lines name it instead
+  currentNamesDeep(state, world, feed);
   const milestones = checkMilestones(state, world, 'wrap');
   const net = round(netForWeek(state, wk), 2);
   state.stats.weeks.push({ week: wk, net, hours: acts.worked, hold, stress: round(p.meters.stress, 1), local: round(p.meters.local, 1), whip: round(p.meters.whip, 1), caucus: round(p.meters.caucus, 1) });
@@ -388,10 +394,11 @@ function teaser(state, world) {
 /** The slice ending (§6.6): fell → election called for 18 Feb 1980; survived → the alt-1980 epilogue. */
 export function chapterEnding(state, world) {
   const fell = !!state.flags.govt_defeated;
+  const p0 = state.player;
   return {
     kind: fell ? 'government_fell' : state.flags.december_vote_held ? 'government_survived' : 'chapter_end', week: state.week,
     title: fell ? 'Election called' : 'The government survives',
-    text: fell ? 'Parliament is dissolved. The country votes in February, and the campaign starts now.' : 'The Clark government lives into 1980, and the minority goes on.',
+    text: fell ? `Parliament is dissolved. The country votes in ${state.electionDue ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][(+weekStart(state.electionDue.week).slice(5, 7) || 2) - 1] : 'the new year'}, and the campaign starts now.` : `The ${String(card(state, world, state.government?.pm)?.name || (state.government?.pm === p0.id ? p0.name : 'Clark')).split(' ').slice(-1)[0]} government lives into 1980, and the ${state.government?.minority === false ? 'majority' : 'minority'} goes on.`,
     broughtDown: !!state.flags.broughtDownGovernment, nextDoor: nextDoor(state, world),
   };
 }

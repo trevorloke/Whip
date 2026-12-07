@@ -4,7 +4,7 @@
 // Real people speak only in their public register on policy (DESIGN §12.4): party lines, procedure, courtesies.
 // Words attributed to real people are invented and are never presented as quotations (the footer says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
-import { issueLabel, lowerLead } from '../bridge.js';
+import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow } from '../bridge.js';
 import { lineOf } from '../../engine/copydesk.js';
 export { issueLabel, lowerLead };
 
@@ -29,33 +29,38 @@ export function mpsOf(party, { exclude = [] } = {}) {
   const out = [];
   for (const [rid, r] of Object.entries(s.ridings || {})) {
     if (!r.mp || exclude.includes(r.mp) || r.mp === s.player.id) continue;
-    const n = w.npcs[r.mp];
-    if (n && n.party === party) out.push(r.mp);
+    const n = w.npcs[r.mp] || s.generated?.[r.mp];
+    const k = s.npcs?.[r.mp]?.party || n?.party;   // a member who crossed the floor sits with the new party
+    if (n && k === party && !['dead', 'retired', 'defeated', 'absent_from_world'].includes(s.npcs?.[r.mp]?.status)) out.push(r.mp);
     void rid;
   }
   return out;
 }
-export function ministers() { return (W()?.ministry || []).filter((m) => m.house === 'Commons' && m.npcId).map((m) => m.npcId); }
+// The ministry, the leaders and the officers of the House as they stand in this game (never the 1979 lists on trust).
+const ministry = () => (st() && W() ? ministersNow(st(), W()) : []);
+export function ministers() { return ministry().filter((m) => m.house === 'Commons' && m.npcId && m.title !== 'Prime Minister' && m.npcId !== st().player.id).map((m) => m.npcId); }
 export function ministerFor(keyword) {
-  const m = (W()?.ministry || []).find((x) => (x.portfolios || [x.title]).some((p) => new RegExp(keyword, 'i').test(p)));
+  const m = ministry().find((x) => x.title !== 'Prime Minister' && (x.portfolios || [x.title]).some((p) => new RegExp(keyword, 'i').test(p)));
   return m?.npcId || null;
 }
+/** A minister's title as it stands now ("Minister of Finance"), or null. */
+export const ministerTitle = (id) => ministry().find((m) => m.npcId === id)?.title || null;
 export const reporters = () => Object.values(W()?.npcs || {}).filter((n) => n.kind === 'reporter' || n.kind === 'media').map((n) => n.id);
-export const leaders = () => W()?.partyLeaders || {};
-export const officers = () => W()?.houseOfficers || {};
+export const leaders = () => (st() && W() ? leadersNow(st(), W()) : W()?.partyLeaders || {});
+export const officers = () => (st() && W() ? officersNow(st(), W()) : W()?.houseOfficers || {});
 /** The whip of a party in the House (owner feedback 7 Dec: whip and party contacts follow the player's own party). */
-export function whipOf(party, gov = 'PC') {
+export function whipOf(party, gov = st()?.government?.party || 'PC') {
   const O = officers(), L = leaders();
   if (party === gov) return O.chiefGovernmentWhip || L[party] || null;
-  if (party === 'LIB') return O.chiefOppositionWhip || L.LIB || null;
+  if (party === O.opposition) return O.chiefOppositionWhip || L[party] || null;
   if (party === 'NDP') return O.ndpWhip || O.ndpHouseLeader || L.NDP || null;
   return L[party] || null;
 }
 /** The House leader of a party. */
-export function houseLeaderOf(party, gov = 'PC') {
+export function houseLeaderOf(party, gov = st()?.government?.party || 'PC') {
   const O = officers(), L = leaders();
   if (party === gov) return O.governmentHouseLeader || L[party] || null;
-  if (party === 'LIB') return O.oppositionHouseLeader || L.LIB || null;
+  if (party === O.opposition) return O.oppositionHouseLeader || L[party] || null;
   if (party === 'NDP') return O.ndpHouseLeader || L.NDP || null;
   return L[party] || null;
 }
@@ -63,7 +68,7 @@ export const PARTY_HQ = { PC: ['PC Canada Fund', 'Party headquarters, Ottawa'], 
 export const PARTY_NAME = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
 export const PARTY_ADJ = { PC: 'Tory', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' };
 const ISSUE_MINISTER = { embassy: 'External Affairs', boat_people: 'Employment and Immigration|Immigration', petro_can: 'Energy', mortgage_deductibility: 'Finance', oil_pricing: 'Energy', gas_tax: 'Finance', referendum: 'Federal-Provincial|Justice', inflation_rates: 'Finance', freedom_of_information: 'Secretary of State|Justice', unemployment: 'Employment', fisheries: 'Fisheries', west_alienation: 'Energy' };
-export const ministerOnIssue = (issue) => ministerFor(ISSUE_MINISTER[issue?.id] || 'Finance') || leaders().PC;
+export const ministerOnIssue = (issue) => ministerFor(ISSUE_MINISTER[issue?.id] || 'Finance') || st()?.government?.pm || leaders()[st()?.government?.party || 'PC'];
 
 // ------------------------------------------------------------------------------------------------ canned lines
 export function canned(archetype, { mood = null, intent = null, lang = 'en', r, vars = {} } = {}) {
