@@ -1175,14 +1175,28 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-sidecard--live .ui-live-list a { padding: 6px 8px; }
 
 /* notebook, told work, sources (gap batch B) */
-.ui-notebook { border: 1px solid var(--line, #d8cfbd); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--paper-2, rgba(0,0,0,.03)); }
+.ui-notebook { border: 1px solid var(--ap-line, #b9a47e); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--u-card2); }
 .ui-notebook summary { cursor: pointer; font-weight: 600; }
 .ui-notebook .ui-req p { font-style: italic; }
-.ui-told { margin: 6px 0 8px; padding: 6px 12px; border-left: 3px solid var(--line, #d8cfbd); }
+.ui-told { margin: 6px 0 8px; padding: 6px 12px; border-left: 3px solid var(--ap-line, #b9a47e); }
 .ui-told p { margin: 0; }
 .ui-sources li, .ui-applause-report li, .ui-ledger-told li { margin: 6px 0; }
 
-.ui-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--link, #1f4f8a); text-decoration: underline; cursor: pointer; text-align: left; }
+.ui-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--u-link); text-decoration: underline; cursor: pointer; text-align: left; }
 .ui-linkbtn:hover { text-decoration-thickness: 2px; }
 .ui-slate { list-style: none; padding: 0; margin: 6px 0 10px; }
 .ui-slate li { margin: 3px 0; }
+
+/* the obituary and the succession (gap batch B10) */
+.ui-obit-page { background: var(--u-card); color: var(--u-text); border: 1px solid var(--ap-line, #b9a47e); border-top: 6px double var(--u-text); padding: 18px 20px; margin-bottom: 16px; }
+.ui-obit-mast h1 { font-family: var(--u-serif); font-size: clamp(1.5rem, 4.4vw, 2.4rem); line-height: 1.12; margin: 4px 0 6px; }
+.ui-obit-dek { font-style: italic; margin: 0 0 12px; }
+.ui-obit-body { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 18px; align-items: start; }
+.ui-obit-face { margin: 0; text-align: center; }
+.ui-obit-face figcaption { font-size: .9rem; margin-top: 6px; }
+.ui-obit-text p { margin: 0 0 10px; line-height: 1.55; }
+.ui-obit-lede::first-letter { font-size: 2.6em; float: left; line-height: .9; padding: 3px 6px 0 0; font-family: var(--u-serif); }
+.ui-obit-record th { text-align: left; font-weight: 600; padding-right: 12px; white-space: nowrap; vertical-align: top; }
+.ui-obit-tribute { display: flex; gap: 10px; align-items: flex-start; }
+.ui-succession .ui-endbar { position: static; margin-top: 12px; }
+@media (max-width: 560px) { .ui-obit-body { grid-template-columns: 1fr; } .ui-obit-face { max-width: 180px; margin: 0 auto; } .ui-obit-record th { white-space: normal; } }

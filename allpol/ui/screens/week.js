@@ -84,14 +84,28 @@ function ending() {
   const s = st();
   const e = s.ending ? g().view('ending') : null;
   if (!e) return `<section class="ui-panel"><p>The story is still being written.</p><a href="#index">The forum</a></section>`;
-  return `<section class="ui-ending is-death"><header class="ui-pagehead"><p class="ui-kicker">${esc(weekOfLabel(e.week))}</p><h1>${esc(e.title)}</h1></header>
-  <p class="ui-ending-text">${esc(e.text)}</p>
-  <div class="ui-ending-grid"><div class="ui-poster">${art.face(e.who, { size: 'xl' })}</div>
-  <div class="ui-panel"><h2>The record</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
-  <div class="ui-panel"><h2>The House today</h2>${seatLegend(e.seats || {}, { mine: s.player.party })}${seatBar(e.seats || {}, { total: 282, majority: 142 })}</div></div>
+  const o = e.obituary;
+  const death = e.kind === 'death';
+  const record = (o?.record || []).map((r) => `<tr><th scope="row">${esc(r.label)}</th><td>${esc(r.value)}</td></tr>`).join('');
+  const tributes = (e.tributes || []).map((t) => `<blockquote class="ui-quote ui-obit-tribute">${t.who ? art.face(t.who, { size: 'sm' }) : ''}<div><p>“${esc(t.text)}”</p><cite>${esc(t.name)}${t.who?.role ? `, ${esc(t.who.role)}` : ''}</cite></div></blockquote>`).join('');
+  const goes = [e.vacates?.seat ? `The seat of ${esc(e.vacates.seat)} falls vacant; a by-election will be called, and a new character may contest it.` : '', e.vacates?.leader ? 'The party must choose a new leader: a race opens.' : '', e.vacates?.pm ? 'The country needs a new Prime Minister.' : ''].filter(Boolean);
+  const before = (e.before || []).map((b) => `<li><b>${esc(b.name)}</b>${b.years ? ` (${esc(b.years)})` : ''}: ${esc(b.headline || (b.how === 'died' ? 'died' : 'retired'))} <span class="ui-dim">${esc(weekOfLabel(b.week))}</span></li>`).join('');
+  return `<section class="ui-ending ui-obit ${death ? 'is-death' : 'is-retired'}">
+  <article class="ui-obit-page"><header class="ui-obit-mast"><p class="ui-kicker">${esc(o?.paper || 'The papers')} · ${esc(o?.when || weekOfLabel(e.week))} · ${death ? 'Obituary' : 'A farewell'}</p><h1>${esc(e.title)}</h1><p class="ui-obit-dek">${esc(e.text)}</p></header>
+  <div class="ui-obit-body"><figure class="ui-obit-face">${art.face(e.who, { size: 'xl', frame: 'card' })}<figcaption>${esc(o?.name || e.who?.name || '')}${o?.years ? `<br><span class="ui-dim">${esc(o.years)}</span>` : ''}</figcaption></figure>
+  <div class="ui-obit-text">${(o?.paragraphs || [e.text]).map((t, i) => `<p${i === 0 ? ' class="ui-obit-lede"' : ''}>${esc(t)}</p>`).join('')}${o?.byline ? `<p class="ui-dim">${esc(o.byline)}</p>` : ''}</div></div></article>
+  <div class="ui-ending-grid">
+  ${record ? `<div class="ui-panel"><h2>The record</h2><table class="ui-table ui-obit-record"><tbody>${record}</tbody></table></div>` : ''}
+  ${tributes ? `<div class="ui-panel"><h2>What they said</h2>${tributes}</div>` : ''}
+  <div class="ui-panel"><h2>How ${death ? 'they' : 'you'} stood</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
+  <div class="ui-panel"><h2>The House ${death ? 'they leave' : 'you leave'}</h2>${seatLegend(e.seats || {}, { mine: s.player.party })}${seatBar(e.seats || {}, { total: 282, majority: 142 })}</div></div>
   <div class="ui-panel"><h2>Milestones</h2>${g().milestones().length ? art.badgeShelf(g().milestones()) : '<p class="ui-dim">None.</p>'}</div>
-  <p class="ui-help">The world goes on. Choose who picks up the story: a new character in the same Parliament, with the same people and papers.</p>
-  <div class="ui-endbar"><a class="ui-btn" href="#news">Read the papers</a><button type="button" class="ui-btn" data-action="export-save">Export your save</button><button type="button" class="ui-btn ui-btn--gold" data-action="death-successor">Continue with a new character</button></div></section>`;
+  <div class="ui-panel ui-succession"><h2>Who picks up the story?</h2>
+  <p>The world does not stop. The same Parliament, the same parties and people, the same papers and polls carry on, and everything ${esc(o?.name || 'this character')} did stays in the record and in people's memories. You choose a new character, of any party and any position, and step back in next week.</p>
+  ${goes.length ? `<ul>${goes.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}
+  <p class="ui-help">The in-tray, the cards in hand and open conversations belonged to ${esc(o?.name || 'the old character')}; they close. Staff, friends and rivals go on with their own lives, and your new character can meet any of them.</p>
+  ${before ? `<h3>Those who came before</h3><ul class="ui-dim">${before}</ul>` : ''}
+  <div class="ui-endbar"><a class="ui-btn" href="#news">Read the papers</a><button type="button" class="ui-btn" data-action="export-save">Export your save</button>${e.chosen ? `<button type="button" class="ui-btn" data-action="ending-cancel">Not yet: go back to ${esc(s.player.name)}</button>` : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="death-successor">Choose a new character ›</button></div></div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
@@ -107,7 +121,8 @@ export function mount(root, { sub }) {
   if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg); } catch { st0.innerHTML = svg; } }
 }
 export async function onAction(act) {
-  if (act === 'death-successor') { S.successor = 'death'; S.creation = null; location.hash = '#new'; return true; }
+  if (act === 'death-successor') { S.successor = st().ending?.kind === 'retired' ? 'retire' : 'death'; S.creation = null; location.hash = '#new'; return true; }
+  if (act === 'ending-cancel') { const r = g().cancelEnding(); if (r.ok) { touch(); location.hash = '#office'; } else toast(esc(r.error || 'Not possible.'), { kind: 'warn' }); return true; }
   if (act === 'next-week') {
     if (S.busy) return true;
     const s = st();

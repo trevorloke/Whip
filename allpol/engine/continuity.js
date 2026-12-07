@@ -2,6 +2,7 @@
 // run when they fall due and play continues into new Parliaments; minority governments face fresh confidence
 // tests; parties choose new leaders in races the player can join or shape; members (the player included) cross the
 // floor; and a retired or dead character hands the same world on to a new one.
+import { endCharacter } from './obituary.js';
 import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
@@ -334,7 +335,8 @@ export function tickContinuity(state, world) {
   // a character dies only of old age here (no up-front death choices); a death hands the story to a new character
   const p = state.player, age = +state.date.slice(0, 4) - (p.born || 1939);
   if (age >= 80 && !state.ending && rngFor(state, 'mortality', state.week).chance(0.002 * (age - 79))) {
-    state.ending = { kind: 'death', week: state.week, title: `${p.name} has died`, text: `${p.name} died this week, at ${age}. The story goes on: choose who picks it up.` };
+    endCharacter(state, world, 'death');   // the obituary, from the record; the story goes on with a new character
+    wire(state, state.ending.title);
     state.log.push({ week: state.week, type: 'player_died_natural' });
   }
   const news = (state.continuityWire || []).filter((x) => x.week === state.week).map((x) => x.text);

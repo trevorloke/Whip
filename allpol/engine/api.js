@@ -29,6 +29,7 @@ import { wordCount } from './util.js';
 import * as office from './office.js';
 import * as gallery from './gallery.js';
 import * as cands from './candidates.js';
+import * as obit from './obituary.js';
 import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
 import { deskAnswer } from './askgm.js';
@@ -497,6 +498,13 @@ export class Game {
    * Retire (or kill off) the character and carry on in the same world with a new one, built from creation choices.
    * mode: 'retire' | 'death'. The game moves on a week as the new character takes up the story.
    */
+  /**
+   * End the character's part in the story by the player's own choice (the Home menu): 'retire' or 'death'. The
+   * obituary or valedictory goes on the page; nothing else changes until a new character is chosen (succeed), and a
+   * chosen ending can be taken back before then (cancelEnding).
+   */
+  endCharacter(mode = 'retire') { const e = obit.endCharacter(this.state, this.world, mode === 'death' ? 'death' : 'retire', { chosen: true }); this.changed(); return e; }
+  cancelEnding() { const r = obit.cancelEnding(this.state); this.changed(); return r; }
   async succeed(choices, { mode = 'retire' } = {}) {
     retireC(this.state, this.world, choices, { mode });
     this.lastFF = null;

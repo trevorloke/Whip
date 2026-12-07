@@ -16,3 +16,4 @@ export { lettersCopy } from '../engine/newsdesk.js';
 export { lowerKeep, properPlace } from '../engine/util.js';
 export { ministersNow, officersNow, leadersNow, pmNow, govParty } from '../engine/ministry.js';
 export { staleNames, currentNames } from '../engine/history.js';
+export { sceneFacts } from '../engine/lines.js';

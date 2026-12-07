@@ -7,13 +7,18 @@ import { dyn } from './npc.js';
 import { initRiding } from './riding.js';
 import { beginWeek } from './turn.js';
 import { openRace } from './continuity.js';
+import { obituary } from './obituary.js';
 
 export function retire(state, world, choices, { mode = 'retire' } = {}) {
   const old = state.player;
   if (!old) throw new Error('No character to retire.');
   if (state.phase === 'open') state.phase = 'wrap';
   // 1. the old character leaves the stage
-  (state.circle.legacy ||= []).push({ id: old.id, name: old.name, party: old.party, ridingId: old.ridingId, position: old.position || 'mp', week: state.week, how: mode === 'death' ? 'died' : 'retired', posts: (old.posts || []).map((x) => x.post) });
+  // the obituary (or the valedictory) is written from the record before anything changes, and kept with the world
+  const obit = state.ending?.obituary || obituary(state, world, { mode });
+  (state.circle.legacy ||= []).push({ id: old.id, name: old.name, party: old.party, ridingId: old.ridingDeferred ? null : old.ridingId, position: old.position || 'mp', week: state.week, how: mode === 'death' ? 'died' : 'retired', posts: (old.posts || []).map((x) => x.post), look: old.look || null, gender: old.gender, born: old.born, obit: { headline: obit.headline, dek: obit.dek, when: obit.when, years: obit.years, paper: obit.paper, paragraphs: obit.paragraphs, tributes: obit.tributes } });
+  if (state.circle.legacy.length > 12) state.circle.legacy.splice(0, state.circle.legacy.length - 12);
+  (state.continuityWire ||= []).push({ week: state.week, text: obit.headline });
   state.log.push({ week: state.week, type: mode === 'death' ? 'player_died' : 'player_retired', id: old.id });
   const seat = state.ridings[old.ridingId];
   if (seat?.mp === old.id) {
@@ -47,6 +52,9 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
     } else { p.position = 'candidate'; p.electedOn = null; p.contest = { kind: 'general', againstParty: partyOf(state, world, cur) }; }
   }
   p.protectedUntil = state.week + 6;
+  // the new character's record starts here (the obituary counts from it)
+  p.sinceWeek = state.week + 1;
+  p.statsBase = { casesCleared: state.stats.casesCleared || 0, promisesKept: state.stats.promisesKept || 0, deals: state.stats.deals || 0, pickups: state.stats.pickups || 0, frontPages: state.stats.frontPages || 0 };
   state.player = p;
   state.circle.active = newId;
   state.circle.members.push(newId);

@@ -127,16 +127,22 @@ export function so43Statement(mpId, week, i = 0) {
 const GRUMBLES = [
   'The phones in my constituency office have not stopped about {issue}. We need something to say by the weekend.',
   'With respect, the people back home did not elect us to be careful. They elected us to change things. {line}',
-  'I will support the leader on {issue}, but somebody in the PMO had better start returning calls from the backbench.',
+  'I will support the leader on {issue}, but somebody in {office} had better start returning calls from the backbench.',
   'My riding president tells me the membership is restless. A few announcements before Christmas would not hurt.',
-  'We are six seats short of a majority. Every one of us should be in the House for every vote. No Friday flights.',
+  '{arithmetic}',
   'On {issue}: {line} We should be saying it louder.',
   'The Gallery is writing us off already. We can prove them wrong, but only if we stay disciplined.',
 ];
 export function caucusLine(mpId, week, i = 0) {
   const r = rng('caucus', mpId, week, i);
   const issue = r.pick(liveIssues(week));
-  return fill(r.pick(GRUMBLES), { issue: issue ? issueLabel(issue) : 'the budget', line: firstSentence(partyLine(issue, 'PC') || '') });
+  // a colleague speaks for the player's own party, and the arithmetic is this House's
+  const s = st();
+  const mine = s?.player?.party || 'PC', gov = s?.government?.party || 'PC';
+  const total = Object.values(s?.parties || {}).reduce((n, x) => n + (x.seats || 0), 0) || 282, have = s?.parties?.[gov]?.seats || 0, short = Math.max(0, Math.floor(total / 2) + 1 - have);
+  const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const arithmetic = mine === gov ? (short > 0 ? `We are ${NUM[short] || short} ${short === 1 ? 'seat' : 'seats'} short of a majority. Every one of us should be in the House for every vote. No Friday flights.` : 'We have a majority, and majorities get lazy. Every one of us should be in the House for every vote.') : (short > 0 ? `The government is ${NUM[short] || short} ${short === 1 ? 'seat' : 'seats'} short of a majority. Every one of us in the House for every vote, and one Thursday it falls.` : 'They have their majority. Our job is to make them pay for every clause, in committee and in the papers.');
+  return fill(r.pick(GRUMBLES), { issue: issue ? issueLabel(issue) : 'the budget', line: firstSentence(partyLine(issue, mine) || ''), arithmetic, office: mine === gov ? 'the PMO' : 'the leader\'s office' });
 }
 
 // ------------------------------------------------------------------------------------------------ grassroots and interest groups

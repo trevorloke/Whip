@@ -424,3 +424,48 @@ test('B9: after 1980 the calendar\'s world goes on, and everything the game deci
   assert.ok(s.flags.referendum_no > 45 && s.flags.referendum_no < 67, 'the result is this game\'s, near history but not copied');
   assert.ok(s.history.skipped.length === 0 || s.history.skipped.every((x) => x.why));
 });
+
+// ------------------------------------------------------------------------------------------------ the obituary and the succession
+import { obituary } from '../../engine/obituary.js';
+test('B10: a character\'s end is a proper obituary from the record, and a new character picks up the same world', async () => {
+  const g = await game({ seed: 14, judge: 4 });
+  const { text } = await import('./_helpers.js');
+  const id = g.newDocument('press_release');
+  await g.submitDocument(id, { text: text(220), title: 'The lift lock must be saved' });
+  for (let i = 0; i < 3; i++) { await g.endWeek(); g.nextWeek(); }
+  const p = g.state.player, name = p.name, rid = p.ridingId;
+  const o = obituary(g.state, g.world, { mode: 'death' });
+  assert.match(o.headline, new RegExp(`^${name}, .* dead at \\d+$`));
+  assert.ok(o.paragraphs.length >= 5, 'a full obituary, not a line');
+  const all = o.paragraphs.join(' ');
+  assert.ok(all.includes(g.world.ridingById[rid].name.split('—')[0]), 'it names the riding');
+  assert.match(all, /wrote one piece|wrote \w+ pieces/); assert.match(all, /Press Gallery/); assert.match(all, /by-election/);
+  assert.ok(o.record.some((r) => r.label === 'Divisions') && o.record.some((r) => r.label === 'Standing at the end'));
+  assert.ok(o.tributes.length >= 2 && o.tributes.every((t) => t.name && t.text.length > 30), 'people who knew the character speak');
+  assert.equal(o.paper, 'The Peterborough Examiner');
+  // the player's own choice from the Home menu: the page first, a way back, then the new character
+  const e = g.endCharacter('death');
+  assert.equal(e.kind, 'death'); assert.equal(e.chosen, true); assert.ok(e.obituary.paragraphs.length >= 5);
+  const v = g.view('ending');
+  assert.equal(v.vacates.seat, g.world.ridingById[rid].name); assert.ok(v.tributes[0].who.name);
+  assert.equal(g.cancelEnding().ok, true); assert.equal(g.state.ending, null);
+  g.endCharacter('death');
+  const world = g.world;
+  const lib = world.ridings.find((r) => r.winner1979 === 'LIB' && !r.locked);
+  const seatsBefore = { ...Object.fromEntries(Object.entries(g.state.parties).map(([k, x]) => [k, x.seats])) };
+  await g.succeed({ ...applyArchetype(world, 'pc_peterborough_teacher'), name: 'Colette Arsenault', party: 'LIB', ridingId: lib.id }, { mode: 'death' });
+  const s = g.state;
+  assert.equal(s.player.name, 'Colette Arsenault'); assert.equal(s.ending, null);
+  const leg = s.circle.legacy.slice(-1)[0];
+  assert.equal(leg.name, name); assert.equal(leg.how, 'died'); assert.ok(leg.obit.paragraphs.length >= 5, 'the obituary stays with the world');
+  assert.equal(s.ridings[rid].mp, null); assert.equal(s.house.byElections[rid].cause, 'death');
+  assert.equal(s.parties.PC.seats, seatsBefore.PC - 1, 'the same Parliament, one seat vacant');
+  assert.ok(s.player.sinceWeek > 1 && s.player.statsBase, 'the new record starts here');
+  assert.deepEqual(g.invariants().filter((x) => !x.startsWith('plan')), []);
+  // a retirement reads as a farewell, and a reporter's obituary speaks of their trade
+  const m = await as('media', {}, { seed: 3 });
+  const f = obituary(m.state, m.world, { mode: 'retire' });
+  assert.match(f.headline, /leaves public life/); assert.match(f.paragraphs.join(' '), /covered Parliament Hill|filed/);
+  assert.doesNotMatch(f.paragraphs.join(' '), /undefined|NaN|\[object/);
+  assert.doesNotMatch(all, /undefined|NaN|\[object/);
+});

@@ -81,8 +81,9 @@ export async function onAction(act, el) {
   if (act === 'game-restart') { if (!confirm('Start a new game? Your current game stays in its autosave until a new one replaces it; export it first to keep it.')) return true; S.successor = null; location.hash = '#zero'; return true; }
   if (act === 'game-successor') {
     const mode = el.dataset.mode === 'death' ? 'death' : 'retire';
-    if (!confirm(mode === 'death' ? `${st().player.name} dies, and the story goes on with a new character. Continue?` : `${st().player.name} retires from public life, and the story goes on with a new character. Continue?`)) return true;
-    S.successor = mode; S.creation = null; location.hash = '#new'; return true;
+    if (!confirm(mode === 'death' ? `${st().player.name} dies. You will read the obituary, then choose who picks up the story. Continue?` : `${st().player.name} retires from public life. You will read the farewell, then choose who picks up the story. Continue?`)) return true;
+    // the papers print the obituary (or the farewell) from the record; the new character is chosen from that page
+    g().endCharacter(mode); touch(); S.successor = mode; S.creation = null; location.hash = '#end'; return true;
   }
   if (act === 'gm-recheck') { S.keepScroll = true; await S.switchGm('auto'); return true; }
   if (act === 'save-slot') { const slot = `slot-${Date.now().toString(36)}`; await g().save(slot); saves = null; toast(`Saved: ${esc(st().player.name)}, ${esc(weekOfLabel(st().week))}.`); S.keepScroll = true; S.render(); return true; }
