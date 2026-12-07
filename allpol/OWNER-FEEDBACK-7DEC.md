@@ -34,3 +34,8 @@ Writing quality (top priority for the GM):
 - "Writing needs to 100x"; every interaction deeply considered; make the game more fun.
 - English-only game: French papers and broadcasts (La Presse, Le Devoir, Le Téléjournal, etc.) and francophone characters appear in English, as if translated. Keep French names/mastheads, but all text is English.
 - Leadership races are involved, major events too (own party or observing): candidate platforms, tours, debates, in-depth interviews, endorsements, delegate counts, convention night with ballots. Every election (general, by-election, leadership) is a key component: the player always has lots to do and/or see, whether running, organising, endorsing, covering (media) or watching.
+- Bio/character setup must be much easier (few, clear choices).
+- Riding election results show every party's candidates and votes, not just the PC result.
+- Players who don't start in Parliament may defer picking a riding (choose one later).
+- Media players: actually write stories, interview any NPC across all parties, cover events. They never see MP-only things (constituency office, caucus, whip, House duties). Show a distinctive press badge for media players, clearly different from party badges.
+- The GM gives the player occasional one-on-one advice (private, in character as the GM's desk).
