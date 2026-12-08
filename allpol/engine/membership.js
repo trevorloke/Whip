@@ -9,7 +9,7 @@
 import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
-import { card, dyn, regard, addMemory, isActive } from './npc.js';
+import { card, dyn, regard, addMemory, isActive, generateNpc } from './npc.js';
 import { officersNow, leaderNow } from './ministry.js';
 import { logLive } from './liverecord.js';
 import { issueLive } from './issues.js';
@@ -121,7 +121,8 @@ export function arithmetic(state) {
   const seats = Object.fromEntries(partyIds(state).map((k) => [k, state.parties[k].seats || 0]));
   const total = Object.values(seats).reduce((s, x) => s + x, 0);
   const vacant = Object.values(state.ridings || {}).filter((r) => !r.mp).length;
-  const majority = Math.floor((total + vacant) / 2) + 1;
+  // a majority of the members now sitting, as the copy desk counts it (copydesk.situation): a vacant seat votes for nobody
+  const majority = Math.floor(total / 2) + 1;
   const g = seats[gov] || 0;
   return { gov, seats, total, vacant, majority, govSeats: g, minority: g < majority, short: Math.max(0, majority - g), cushion: Math.max(0, g - majority), others: total - g };
 }
@@ -361,6 +362,11 @@ export function becomeIndependent(state, world, { how = 'left', reason = 'quiet'
     p.association.members = followed;
     p.association.health = clamp(28 + q * 24 + (local - 50) / 4, 10, 70);
     p.association.independent = true;
+    // the association's president stays with the party; the people who came with the member choose a chair of their own
+    const oldPres = p.association.presidentNpcId || p.people.president || null;
+    m.association.oldPresident = oldPres;
+    if (oldPres) addMemory(state, world, oldPres, { what: how === 'expelled' ? 'kept the association for the party when you were put out' : 'kept the association for the party when you left it', effect: -14, salience: 4, tags: ['party'] }, { spread: false });
+    { const r0 = world.ridingById[p.ridingId]; const chair = generateNpc(state, world, { role: 'campaign_chair', region: r0?.region, lang: r0?.language === 'francophone' ? 'fr' : 'en', party: null, tier: 'S' }); p.association.presidentNpcId = chair; p.people.president = chair; addMemory(state, world, chair, { what: 'left the party association to chair your own committee', effect: 30, salience: 5, tags: ['party'] }, { spread: false }); }
     if (p.money) { const kept = Math.round((p.money.riding || 0) * share * 0.5); m.association.moneyLost = (p.money.riding || 0) - kept; p.money.riding = kept; }
   }
   if (p.money?.donors) { const keep = clamp(0.3 + q * 0.3 + (local - 50) / 300, 0.15, 0.75); m.donorsLost = Math.round(p.money.donors.count * (1 - keep)); p.money.donors.count = Math.round(p.money.donors.count * keep); p.money.donors.confidence = clamp((p.money.donors.confidence || 50) - 15 + q * 10, 0, 100); }
@@ -521,7 +527,14 @@ export function joinParty(state, world, to, { terms = {}, via = 'application', s
   if (!terms.nomination && pos === 'mp' && hasHome) m.nominationVote = { party: to, week: state.week + 8, riding: p.ridingId };
   else m.nominationVote = null;
   if (terms.debts && p.money) { applyDelta(state, { path: 'money.personal', amount: 6000, reason: 'The party retires your campaign debt', kind: 'event' }); got.push('six thousand dollars toward your campaign debts'); }
-  if (p.association && hasHome) { p.association.members = Math.max(p.association.members || 0, 300 + rng.int(0, 200)); p.association.health = clamp(42 + (terms.nomination ? 8 : 0), 0, 100); }
+  if (p.association && hasHome) {
+    p.association.members = Math.max(p.association.members || 0, 300 + rng.int(0, 200)); p.association.health = clamp(42 + (terms.nomination ? 8 : 0), 0, 100);
+    // the new party's association in the riding has a president of its own (or, on a return, the one who stayed)
+    const back = returning && m.association?.party === to && m.association.oldPresident && isActive(state, world, m.association.oldPresident) ? m.association.oldPresident : null;
+    const r0 = world.ridingById[p.ridingId];
+    const pres = back || generateNpc(state, world, { role: 'association_president', region: r0?.region, lang: r0?.language === 'francophone' ? 'fr' : 'en', party: to, tier: 'S' });
+    p.association.presidentNpcId = pres; p.people.president = pres;
+  }
   if (p.money?.donors) p.money.donors.confidence = clamp((p.money.donors.confidence || 40) + 12, 0, 100);
   // those left behind
   for (const f of oldFriends) addMemory(state, world, f.id, { what: `watched you cross to the ${partyNick(state, to)}`, effect: f.regard >= 40 ? -6 : -14, salience: 4, tags: ['party'] }, { spread: false });
@@ -580,7 +593,7 @@ export function indepOdds(state, world, project) {
 // ------------------------------------------------------------------------------------------------ side quests (P5)
 const QUESTS = {
   association: { title: 'Win back the riding association', goal: 'Rebuild your own association at home to 400 members and good health (local events, door-knocking, the executive).', test: (s) => (s.player.association?.members || 0) >= 400 && (s.player.association?.health || 0) >= 55, reward: 'Your own machine at home: a larger personal vote and donors who give again.' },
-  balance: { title: 'Hold the balance of power', goal: 'Cast the deciding vote on a confidence motion, or be courted for it by both sides.', test: (s) => !!mem(s).decided, reward: 'A name the whole country knows, and a favour owed by whichever side you saved.' },
+  balance: { title: 'Hold the balance of power', goal: 'Cast the deciding vote on a confidence motion, or be courted for it by both sides.', test: (s) => !!mem(s).decided || !!mem(s).courtedKept, reward: 'A name the whole country knows, and a favour owed by whichever side you saved.' },
   group: { title: 'Build a group of independents', goal: 'Bring two more sitting members into a group that votes and asks questions together.', test: (s) => (mem(s).group || []).length >= 2, reward: 'A recognised group: a regular place in Question Period and more weight in every count.' },
   return: { title: 'Found the conditions for a return', goal: 'Mend things with the leader and two members of your old caucus, and let the cooling-off run out.', test: (s, w) => { const m = mem(s), h = m.home; if (!h) return false; const l = leaderNow(s, h); return (m.cooling[h] || 0) <= s.week && (!l || regard(s, w, l) >= 5) && voicesIn(s, w, h, 6).filter((x) => x.regard >= 20).length >= 2; }, reward: 'An application to return that the leader will hear.' },
 };

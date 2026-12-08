@@ -106,6 +106,12 @@ export function assess(state, world, app) {
   L += add(lf, expelled ? -18 : wasMember ? -7 : 0, null, expelled ? 'the party put you out once already' : 'you walked out on the party once before');
   L += add(lf, goodwill, app.invited ? 'the party came to you first' : 'you have earned some goodwill with the party', null);
   L += add(lf, app.approach === 'public' ? 2 : 0, 'refusing you in public would cost the leader something', null);
+  // how the party you would leave will take it: a blow to a rival is welcome; poaching from a party whose votes are needed is not
+  const fromP = cardParty(state), govP = state.government?.party || 'PC';
+  if (fromP && holdsSeat(state)) {
+    const needs = to === govP && state.government?.minority && fromP !== govP && (state.parties[fromP]?.seats || 0) <= 12;
+    L += add(lf, needs ? -5 : fromP === govP ? 4 : 2, fromP === govP ? 'taking a member from the government benches is a prize' : `losing you would hurt the ${partyNick(state, fromP)}`, `the government needs the ${partyNick(state, fromP)}'s votes and would sour them by taking one of their own`);
+  }
   // the caucus
   const cf = [];
   const voices = caucusPos(state) || true ? voicesIn(state, world, to, 6) : [];
@@ -561,7 +567,7 @@ export function afterConfidence(state, world, { voteId, mine, yeas, nays, surviv
     if (mine === o.vote) {
       if (o.reward === 'project') { applyDelta(state, { path: 'local', amount: 5, reason: 'Your vote brought a federal project home', kind: 'event' }); (m.goodwill ||= {})[o.party] = (m.goodwill[o.party] || 0) + 6; }
       else { (m.goodwill ||= {})[o.party] = (m.goodwill[o.party] || 0) + 10; m.campaign = { pts: (m.campaign?.pts || 0) + 3 }; }
-      c.kept = true;
+      c.kept = true; m.courtedKept = state.week;
     } else { if (o.from) addMemory(state, world, o.from, { what: 'was promised your vote and did not get it', effect: -30, salience: 5, tags: ['party', 'deal'], public: true }); applyDelta(state, { path: 'press', amount: -3, reason: 'Broke a promise on a confidence vote', kind: 'event' }); c.kept = false; (p.tags ||= []); }
   }
   if (free && ['yea', 'nay'].includes(mine)) {

@@ -78,7 +78,7 @@ test('what the party weighs: record, words, standing, the worth of the seat, spo
   // a seat is worth more to a government one short of a majority
   const pcs = Object.values(s.ridings).map((r) => r.mp).filter((id) => id && id !== s.player.id && (s.npcs[id]?.party ?? w.npcs[id]?.party) === 'PC');
   s.government.party = 'LIB'; s.government.minority = true;
-  let i = 0; while (s.parties.LIB.seats < 141) { (s.npcs[pcs[i]] ||= {}).party = 'LIB'; s.parties.LIB.seats++; s.parties.PC.seats--; i++; }
+  let i = 0; while (s.parties.LIB.seats < arithmetic(s).majority - 1) { (s.npcs[pcs[i]] ||= {}).party = 'LIB'; s.parties.LIB.seats++; s.parties.PC.seats--; i++; }
   assert.ok(assess(s, w, base).worth > A0.worth + 8, 'one seat from a majority');
 });
 
@@ -259,6 +259,8 @@ test('a party invites: pre-approved by the leader; the player accepts, declines 
   assert.ok(v.from && v.partyName && v.terms);
   assert.ok(g.party().pending.some((x) => x.id.startsWith('invite-')), 'held for the player');
   assert.ok(s.inbox.slips.some((x) => x.kind === 'party' && /invitation/.test(x.subject)));
+  assert.ok(stopConditions(s, g.world, s.week + 1).some((x) => x.kind === 'party'), 'an invitation stops a fast-forward');
+  { const { canFastForward } = await import('../../engine/turn.js'); assert.equal(canFastForward(s, g.world), false); }
   const b = g.partyAct('invitation', { id: v.id, how: 'bargain', ask: 'debts' });
   assert.equal(b.ok, true);
   if (!b.withdrawn) {

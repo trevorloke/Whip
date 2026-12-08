@@ -199,10 +199,10 @@ export function partyLines(state, world) {
   if (open.length) out.push(`As leader, ${p.name} has a discipline case to decide against ${open.map((x) => nameOf(state, world, x.npc)).join(', ')}.`);
   const wait = m.npcApps.filter((x) => x.status === 'pending' && x.held && x.to === p.party);
   if (wait.length) out.push(`As leader, ${p.name} must decide whether to admit ${wait.map((x) => nameOf(state, world, x.npc)).join(', ')} to the caucus.`);
-  const moves = (state.log || []).filter((l) => l.week >= state.week - 1 && ['npc_crossed', 'npc_expelled', 'npc_suspended', 'npc_applied', 'npc_refused'].includes(l.type)).slice(-3);
+  const moves = (state.log || []).filter((l) => l.week >= state.week - 1 && ['npc_crossed', 'npc_expelled', 'npc_suspended', 'npc_applied', 'npc_refused'].includes(l.type)).slice(-2);
   for (const l of moves) out.push(`Members on the move (week ${l.week}): ${nameOf(state, world, l.id)} ${{ npc_crossed: l.to === IND ? `left the ${partyNick(state, l.from)} to sit as an independent` : `joined the ${partyNick(state, l.to)}`, npc_expelled: `was expelled by the ${partyNick(state, l.from)}`, npc_suspended: `was suspended by the ${partyNick(state, l.from)}`, npc_applied: `applied to join the ${partyNick(state, l.to)}`, npc_refused: `was refused by the ${partyNick(state, l.to)}` }[l.type]}.`);
   void A; void card;
-  return out.slice(0, 7);
+  return out.slice(0, 6);
 }
 /** What the desk would raise with the player about their party standing (advice hints; short). */
 export function partyHints(state, world) {

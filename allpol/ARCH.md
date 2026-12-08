@@ -818,3 +818,17 @@ Order matters: E1 unblocks CLIENT and CONTENT tests.
 
 ### Definition of done for M1a (from DESIGN §16 plus the owner's latest request)
 A PC backbencher can play from swearing-in to the 13 December 1979 vote and its chapter end, in desk mode with no server and with the server when it is merged; **every character on screen has a face** (caricature always; licensed photo in Photos mode where one exists, credited); party emblems, the province map, the chamber with its division animation, and the weekly news feed (front pages, TV, radio, cartoon, gossip, Hansard, ticker, poll) all work; milestones, stamps and the reveal give every action a visible reaction; `node --test tests/engine tests/content tests/art` passes; the persona gates hold at 500 runs; the Playwright flows pass at 390 px and desktop with no console errors, no horizontal scroll and no external requests beyond Google Fonts; every historical claim in data has a confidence tag and no `?` claim is stated as history; the disclaimer, watermarks, fictional mastheads and photo credits are in place.
+
+---
+
+## Party membership (owner, 7 Dec; added after revision 3)
+
+`state.membership` (made on first use by `membership.mem`, so old saves load) says where the player stands with parties: `member`, `suspended` (outside the caucus, card kept, a stated way back) or `independent`. An independent and a suspended member sit under party id `OTH`, so the seat count, the chamber and the divisions follow at once; `parties.sitsOutside(state)` is the leaf reader for modules that only need the answer. Four modules, one door:
+
+- `engine/membership.js`: the record and its dated history, `leaveParty` / `becomeIndependent` / `joinParty` (the one machinery for every move), `refreshArithmetic` (recount; the government's minority flag and a confidence test follow), an independent's personal vote at home (`indepVote`, read by `seats.projectRiding`), `readStatement`, the side quests.
+- `engine/discipline.js`: the whip's file (`noteOffence`, `noteVote`), the lines (`LINES`: private warning, formal warning, hearing; never more than one step a week), the hearing as a scene (`hearingScene` / `hearingAct`), `suspend` and the way back, NPC discipline, cases a leader brings and decides.
+- `engine/defection.js`: applications (`applyToParty`, `assess`, `pressCase`, the decision held for the player, `takeOffer`), invitations, free votes courted when the count is close, NPC moves by the same process (`npcMoves`), applicants who wait on a leader.
+- `engine/aftermath.js`: the first days after a move (the lobby, the riding meeting, a first caucus).
+- `engine/party.js`: `partyView` (the Party page; `null` for the Gallery), `partyAct` (every action), `tickParty` (weekly, from `continuity.tickContinuity`), `partyStops` (added to `events.stopConditions`: a hearing, an answer from a party, an invitation, a case or applicant waiting on a leader are never settled in the player's absence), `partyLines` (the GM's context, through `live.liveStatus`; a line marked `(private plan, not public)` is not public knowledge).
+
+Client: `ui/screens/party.js` (`#party`, `#party/leave`, `#party/hearing`, `#party/apply`; `partyPanel()` on Career and My Office), `ui/forum/corner.js` (the independents' corner; the notice on a suspended member's locked party rooms). Nobody is moved to another party directly any more: `continuity.crossFloor(to)` only sits a member as an independent.

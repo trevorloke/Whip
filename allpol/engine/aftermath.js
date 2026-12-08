@@ -36,7 +36,7 @@ function moments(state, world) {
   if (r) out.push({
     id: 'riding', title: a.kind === 'joined' ? `The meeting in ${r.name}` : `The riding meeting that night`,
     text: a.kind === 'joined' ? `Two rooms are booked in ${r.name} tonight. In one, the ${partyAdj(state, a.to)} association wants a look at its new ${posOf(state) === 'mp' ? 'member' : 'candidate'}. In the other, the people who worked for you under the old colours want to know what they are supposed to do with their lawn signs.`
-      : `The ${partyAdj(state, old)} association in ${r.name} has called a meeting for tonight in the Legion hall. ${m.fallout?.followed ? `About ${m.fallout.followed} of its members have said they are with you.` : 'Nobody has said they are with you yet.'} The rest are deciding, and the president has the keys to the campaign office in one hand.`,
+      : `The ${partyAdj(state, old)} association in ${r.name} has called a meeting for tonight in the Legion hall. ${m.fallout?.followed ? `About ${m.fallout.followed} of its members have said they are with you.` : 'Nobody has said they are with you yet.'} The rest are deciding, and ${nameOf(state, world, m.association?.oldPresident) || 'the president'}, who is staying with the party, has the keys to the campaign office in one hand.`,
     options: [
       { id: 'speak', label: 'Go home and speak to the hall, in your own words', preview: 'Four hours with the drive. What you say is judged as the riding would judge it: speak to them, about something real, and say what comes next.', text: true, hours: 4 },
       { id: 'questions', label: 'Go home and take every question until the hall is empty', preview: 'Five hours. No speech: you stand there until the last angry member has had a turn. It wears you out and it works.', hours: 5 },
@@ -128,7 +128,7 @@ export function aftermathAct(state, world, id, choice, text = '', freeHours = nu
     } else {
       d('local', -2.5, 'Sent a letter to the riding meeting instead of coming');
       if (p.association) p.association.members = Math.round(followedBefore * 0.85);
-      out = `The president reads your letter aloud in a flat voice and puts it down on the table. Somebody asks where you are. "In Ottawa," says the president, and lets the word stand.`;
+      { const pn = nameOf(state, world, m.association?.oldPresident); out = `${pn || 'The president'} reads your letter aloud in a flat voice and puts it down on the table. Somebody asks where you are. "In Ottawa," says ${pn ? pn.split(' ')[0] : 'the president'}, and lets the word stand.`; }
     }
     if (statusOf(state) === 'independent') setIndepVote(state, world);
   } else if (id === 'caucus') {
