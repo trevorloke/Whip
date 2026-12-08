@@ -11,6 +11,8 @@ import * as K from '../kit/forum.js';
 import { dress, hearBase, heard, unhear, applause } from '../forum/people.js';
 import { cheer, stampsIn } from '../kit/delight.js';
 import { hoursLeft } from '../forum/plan.js';
+import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js';
+import { INST_BY_ID, INSTITUTIONS } from '../bridge.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -39,6 +41,7 @@ function hookHref(h) {
   if (a.type === 'thread' || a.type === 'slip') return `#pm/slip/${a.ref}`;
   if (a.type === 'vote') return `#vote/${a.ref}`;
   if (a.type === 'npc') return `#person/${a.ref}`;
+  if (a.type === 'board') return `#board/${a.ref}`;
   return '#office';
 }
 export function composeHref(docKind) {
@@ -122,7 +125,8 @@ function board(id, page) {
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(id)}">Mark this board read</button></div>`;
   // the caucus room, the whip's office and every other party room lead to the Party page (standing, leaving, other parties)
   const strip = ['party', 'independents'].includes(b.cat) ? `<p class="ui-pty-strip">${c.suspended ? 'You are suspended from caucus.' : c.independent ? 'You sit as an independent.' : id === 'whip' ? 'Your file with the whip, any warning, and what follows from it:' : 'Your standing in the party, leaving it, and other parties:'} <a href="#party">Your party page ›</a></p>` : '';
-  return `${crumbs(trail)}${strip}${subHtml}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
+  const acts = INST_BY_ID[id] && !lock ? actionsPanel(id) : '';
+  return `${crumbs(trail)}${strip}${subHtml}${acts}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
 }
 function ctxLite() {
   const s = st(), w = W();
@@ -148,9 +152,9 @@ function threadView(id, pageArg) {
   let kinds = lock ? [] : (b.kinds?.(c) || []);
   if (t.board === 'qp') kinds = t.slot ? kinds : [];
   if (t.board === 'commons' && t.id !== `floor-w${st().week}` && t.id !== 'floor-throne' && t.id !== 'floor-budget' && !t.player) kinds = kinds.filter((k) => k !== 'maiden_speech');
-  const panels = [t.slot ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.tv || t.radio ? '' : ''].join('');
+  const panels = [t.slot ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
   const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
-  const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a></div>`;
+  const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a>${t.inst && !t.trip && !t.arrivals && !lock ? `<a class="ui-btn ui-btn--small ui-btn--gold" href="#board/${esc(t.board)}">What you can do here ›</a>` : ''}</div>`;
   return `${panels}${html}${tools}${composer}`;
 }
 // post ids are rebuilt with the forum; a post's place in its thread is what stays put
@@ -249,8 +253,12 @@ function unread() {
 }
 function search(q) {
   const ql = q.toLowerCase();
+  // a board is found by its Canadian name, its plain one, or what it is about
+  const c0 = ctxLite();
+  const boards = ql.length >= 2 ? Object.values(BOARDS).filter((b) => b.show(c0) && `${boardName(b.id)} ${b.desc || ''} ${INST_BY_ID[b.id]?.words || ''} ${BOARD_WORDS[b.id] || ''}`.toLowerCase().includes(ql)).slice(0, 8) : [];
+  const boardHtml = boards.length ? `<section class="ui-subforums"><h2 class="ui-sec"><span>Boards</span></h2><ul class="ui-board-list">${boards.map((b) => K.boardRow(boardSummary(b.id))).join('')}</ul></section>` : '';
   const list = ql ? allThreads().filter((t) => t.title.toLowerCase().includes(ql) || t.allPosts.some((p) => (Array.isArray(p.body) ? p.body.join(' ') : String(p.body || '')).toLowerCase().includes(ql))).slice(0, 50) : [];
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search" onsubmit="return false"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--gold" data-action="do-search">Search</button></form><ul class="ui-trows">${list.map((t) => K.threadRow({ ...rowOf(t), tags: [boardName(t.board)] })).join('') || (q ? '<li class="ui-empty">Nothing found.</li>' : '')}</ul>`;
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search" onsubmit="return false"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--gold" data-action="do-search">Search</button></form>${boardHtml}<ul class="ui-trows">${list.map((t) => K.threadRow({ ...rowOf(t), tags: [boardName(t.board)] })).join('') || (q ? '<li class="ui-empty">Nothing found.</li>' : '')}</ul>`;
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
@@ -296,6 +304,16 @@ export async function onAction(act, el) {
   }
   if (act === 'comp-submit' && form) { await submit(form); return true; }
   if (act === 'cast-vote') { const r = g().setVote(el.dataset.vote, el.dataset.choice); touch(); if (r.ok === false) toast(esc(r.error || 'Not now.'), { kind: 'warn' }); else toast(r.offLine ? `Recorded: ${esc(el.dataset.choice)}. Off the whip's line (${esc(r.line)}): the whip will hear of it.` : `Recorded: ${esc(el.dataset.choice)}, with the line.`, { kind: r.offLine ? 'warn' : 'info' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'inst-act' || act === 'inst-meet' || act === 'trip-go' || act === 'trip-pick') {
+    const board = act === 'inst-act' ? el.dataset.board : 'airport';
+    const r = g().institutionAct(board, act === 'inst-act' ? 'act' : act === 'inst-meet' ? 'meet' : act, act === 'trip-go' ? el.dataset.key : act === 'trip-pick' ? el.dataset.opt : el.dataset.id, el.dataset.arg || null);
+    touch();
+    if (!r.ok) toast(esc(r.error || 'Not now.'), { kind: 'warn' });
+    else if (act === 'trip-go') toast('You are on your way. Your first choice is waiting below.', { kind: 'info' });
+    else toast(`<b>${r.band === 'strong' ? 'It went very well.' : r.band === 'rough' ? 'It went badly.' : 'It went well enough.'}</b> ${esc(act === 'trip-pick' ? (r.done ? 'You are home. The whole trip is told below and in the turn report.' : 'On to the next choice.') : 'The account is on this page and in the turn report.')}`, { kind: r.band === 'rough' ? 'warn' : 'info', ms: 4200 });
+    S.keepScroll = true; S.render();
+    return true;
+  }
   if (act === 'join-scrum') { const r = g().openScrum({ topic: el.dataset.topic }); touch(); if (r?.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r?.reason || 'The scrum has moved on.')); return true; }
   if (act === 'venue-join') { const r = talkTo(el.dataset.npc, el.dataset.channel, el.dataset.topic); if (r.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r.reason || 'Not now.')); return true; }
   if (act === 'mark-board-read') { for (const b of [el.dataset.board, ...(SUBFORUMS[el.dataset.board] || [])]) for (const t of threadsOf(b)) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
@@ -416,4 +434,6 @@ async function submit(form) {
     if (location.hash === `#thread/${res.threadId}/last`) S.render();
   } finally { S.busy = false; form.classList.remove('is-busy'); }
 }
-void DOC_KINDS; void BOARDS;
+void DOC_KINDS; void BOARDS; void INSTITUTIONS;
+// Plain words a newcomer might search for, by board (the Canadian names carry them as sub-labels too).
+const BOARD_WORDS = {};

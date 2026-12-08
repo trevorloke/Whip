@@ -1,6 +1,7 @@
 // The week's wrap (Saturday's front page revealed, the ledger counted up, the commentariat, gossip, milestones),
 // fast-forward through a quiet recess, and the end of the slice (the December 1979 confidence vote: the government
 // falls or survives), with the scorecard.
+import { INST_BY_ID } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, inWeekOf } from '../core.js';
 import { meterLabel } from '../forum/actions.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
@@ -42,6 +43,7 @@ function wrap(week) {
   <div>${(w.commentary || []).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.slice(0, 5).map((c) => `<blockquote class="ui-quote">${String(c.text || '').split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}<cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
+  ${(w.institutions || []).length ? `<div class="ui-panel ui-inst-news"><h2>Around the institutions</h2><ul>${w.institutions.map((x) => `<li${x.urgent ? ' class="is-urgent"' : ''}><a href="#board/${esc(x.board)}">${esc(INST_BY_ID[x.board]?.name || x.board)}</a>: ${esc(x.text)}</li>`).join('')}</ul></div>` : ''}
   ${(w.work || []).length ? `<div class="ui-panel ui-work-told"><h2>Your own work this turn</h2>${w.work.map((x) => `<div class="ui-req"><b>${esc(x.label)}</b> <span class="ui-chip">${x.band === 'strong' ? 'went very well' : x.band === 'fine' ? 'went well enough' : 'went badly'}</span><p>${esc(x.narration)}</p></div>`).join('')}</div>` : ''}
   ${(w.sources || []).length ? `<div class="ui-panel ui-sources"><h2>How your sources took it</h2><ul>${w.sources.map((x) => `<li class="${x.how === 'faithful' ? 'is-up' : 'is-down'}"><b>${esc(x.name)}</b>: ${esc(x.line)} <span class="ui-dim">“${esc(x.said)}”</span></li>`).join('')}</ul></div>` : ''}
   ${w.applause?.lines?.length ? `<div class="ui-panel ui-applause-report"><h2>Hear, hear!</h2><p class="ui-dim">Applause is public, so it counts a little: for the author, for the side and for the issue.</p><ul>${w.applause.lines.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}

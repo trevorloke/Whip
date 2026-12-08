@@ -13,6 +13,7 @@ import { round, cap1, truncWords, words, partyTag, seatsWord } from './util.js';
 import { liveRecord } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
 import { sitsOutside } from './parties.js';
+import { institutionTopics } from './institutions.js';
 
 // ------------------------------------------------------------------------------------------------ small helpers
 const hash = (...parts) => { let h = 2166136261; for (const c of parts.join('|')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -563,7 +564,34 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   for (const s of stories.slice(0, 4)) if (s?.title) topics.push({ topic: s.title, issueId: s.issueId || null });
   if (!topics.length) topics.push({ topic: 'the week in the House' });
   const who = [...rot(mine, 5, 'c').map((id) => ['colleague', id]), ...rot(others, 5, 'r').map((id) => ['rival', id]), ...rot(reps, 2, 'g').map((id) => ['reporter', id])];
-  return who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null, live: t.live || null }; });
+  const base = who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null, live: t.live || null }; });
+  // the institutions' boards (the Bank of Canada, the Supreme Court, the Conference Centre, the Auditor General): a
+  // reporter and a member from each side of the House talk about what the institution did this week
+  let inst = [];
+  try { inst = institutionTopics(state, world); } catch { inst = []; }
+  const used = new Set(base.map((x) => x.npc_id));
+  const fresh1 = (arr, salt) => rot(arr.filter((id) => !used.has(id)), 1, salt)[0] || rot(arr, 1, salt)[0] || null;
+  const extra = [];
+  inst.forEach((t, k) => {
+    const pair = k === 0 ? [['reporter', fresh1(reps, `ir${k}`)], ['rival', fresh1(others, `io${k}`)]] : [[k % 2 ? 'colleague' : 'rival', fresh1(k % 2 ? (mine.length ? mine : others) : others, `im${k}`)]];
+    for (const [role, id] of pair) { if (!id || extra.length >= 4) continue; used.add(id); extra.push({ slot_id: `F${S.wk}-i${extra.length + 1}`, npc_id: id, role: role === 'colleague' && !mine.length ? 'rival' : role, board: t.board, topic: t.topic, reply_to: null, issueId: null, raceId: null, live: null, inst: { board: t.board, fact: t.fact, issueId: t.issueId || null } }); }
+  });
+  return [...base, ...extra];
+}
+const INST_OPEN = { reporter: ['From the Gallery:', 'Filed an hour ago, and here is what would not fit:', 'For the record, before the spin sets:', 'A reporter\'s note:'], gov: ['From the government side:', 'Let me say what the minister cannot:', 'Before the opposition writes the headline:', 'Speaking for nobody but myself and my constituents:'], opp: ['From across the floor:', 'The government will not like this:', 'Our side has been saying this for months:', 'One question for the Treasury benches:'] };
+const INST_TAKE = {
+  bank: { reporter: ['The Governor\'s statement is three paragraphs long and the second is the one to read: he is telling the government, politely, that he is doing this alone.', 'I asked the Minister of Finance\'s office for a comment and got one sentence about the Bank\'s independence. I asked the critic and got four pages.', 'The number that matters to my readers is the mortgage renewal, and nobody on the Hill would put one on the record today.'], gov: ['Nobody on this side enjoys it. But the member who wants politicians setting the Bank Rate should say so plainly, and then explain what happens to the dollar the morning after.', 'Rates follow inflation and the American market. The government can do something about the first, and is; I would like the opposition to tell us which spending it would cut to help.', 'I have farmers and builders at home who cannot carry this. I have told the minister so. I will not tell them the Governor is the villain, because he is not.'], opp: ['The Bank does what it must because the government will not do what it should. The Minister of Finance has one tool and it belongs to somebody else.', 'Every Thursday this is announced as though it were the weather. It is a policy, and somebody chose it, and the people paying for it did not.', 'I will give the Governor this: he at least turns up to the committee. I would like the same of the minister.'] },
+  court: { reporter: ['Nine judges, and the government\'s lawyers were asked the same question by three of them. That is usually a sign.', 'The judgment will be parsed for weeks. What it changes on Monday is who needs whose signature, and that is the whole story.', 'I have covered that courtroom for some time: the side that looks pleased on the steps is not always the side that won.'], gov: ['The government respects the Court and will live with what it says. I notice the opposition respects the Court on the days it agrees with them.', 'Whatever the judges decide, somebody still has to govern on this file on Monday, and it will be us.', 'I would rather have the question answered than argued for another decade. Now we know where the line is.'], opp: ['A government sure of its ground does not need nine judges to tell it what it may do. This one keeps finding out in court.', 'The Court has done its job. The question for the House is why the government did not do its own and sit down with the provinces first.', 'I will not comment on the judges. I will comment on a cabinet that takes its legal advice from its hopes.'] },
+  fmc: { reporter: ['Eleven delegations, eleven press secretaries, and the only people who told me anything useful were the drivers.', 'The communiqué is drafted before the premiers arrive. What changes over two days is the adjectives.', 'Watch who leaves by the side door. It has been a reliable guide to these conferences since they were held in the Railway Committee Room.'], gov: ['The Prime Minister went to the table with room to move, which is more than can be said for one or two of the premiers.', 'Federalism is eleven governments in a room. It is slow, it is public, and it is still better than the alternative.', 'My province will get a fair hearing. I intend to see that it does, from inside the government caucus and not from a microphone.'], opp: ['The Prime Minister calls the premiers to Ottawa when he needs a photograph. The premiers have noticed.', 'You do not settle a file like this on television in two days. You settle it in the six months before, and nothing was done in them.', 'I take no pleasure in a conference that fails. I take some interest in who was warned that it would.'] },
+  auditor: { reporter: ['The Auditor General writes in the driest prose in Ottawa, and this is the angriest report of his I have read.', 'The department had the draft for six weeks. Its answer arrived the afternoon the report was tabled. Draw your own conclusion.', 'The figure is large. The more interesting number is how many of the files had no paper in them at all.'], gov: ['A good part of what he describes was spent before this ministry took office. We will fix it; I would like some credit for inheriting it.', 'The Auditor General is doing his job and the government should thank him and mean it. I have said so to the minister.', 'Every government gets this report. The test is whether the same finding appears twice, and under us it will not.'], opp: ['The minister has had this for weeks. The Public Accounts Committee will have the deputy in the chair, and I intend to be there.', 'That is not a rounding error. That is somebody\'s wharf, somebody\'s hospital wing, and nobody can say where it went.', 'The government will say it is cleaning up. I would like to see the mop.'] },
+};
+/** One post on an institution's board in desk mode: the week's fact, and the poster's side of it. */
+function instDeskPost(state, world, slot, S) {
+  const n = world.npcs?.[slot.npc_id] || {};
+  const side = slot.role === 'reporter' ? 'reporter' : n.party === S.gov ? 'gov' : 'opp';
+  const key = `${slot.slot_id}|${slot.npc_id}|${S.wk}`;
+  const T = INST_TAKE[slot.inst.board] || INST_TAKE.bank;
+  return `${pk(INST_OPEN[side], key)} ${slot.inst.fact} ${pk(T[side], key, 3)}`.replace(/\s+/g, ' ').trim();
 }
 const FP_OPEN = { colleague: ['Speaking as one of the people who has to defend this at home:', 'I will say here what I said in the lobby.', 'Before Wednesday\'s caucus, a thought.', 'Not for the Gallery, but:'], rival: ['Members opposite will not like this.', 'From across the floor:', 'Let me put our case plainly.', 'I have listened to a week of this.', 'One observation, and then I will leave it.'], reporter: ['From the Gallery, for what it is worth:', 'A reporter\'s question, since nobody answered it in the scrum:', 'What I could not fit in tomorrow\'s paper:'] };
 const FP_REPLY = ['I read what {player} wrote: "{quote}" {verdict}', '{player} says: "{quote}" {verdict}', 'On {player}\'s point ("{quote}"): {verdict}'];
@@ -573,6 +601,7 @@ export function deskForumPost(state, world, slot, { S = situation(state, world) 
   const n = world.npcs?.[slot.npc_id] || {};
   const party = n.party || null;
   const key = `${slot.slot_id}|${slot.npc_id}`;
+  if (slot.inst) return instDeskPost(state, world, slot, S);
   if (slot.live) {
     const e = slot.live, P = state.player.name;
     const saw = { colleague: ['I was in my seat for it.', 'I watched it from the back row.', 'Our whole bench was talking about it afterwards.', 'I heard about it before I got back to the office.'], rival: ['We watched it from across the way.', 'I was on the other side of it.', 'Our researchers have the transcript.', 'Nobody on our benches missed it.'], reporter: ['I was in the Gallery for it.', 'I have it in my notebook, word for word.', 'It is in tomorrow\'s paper, on page three or better.'] }[slot.role] || ['I saw it.'];

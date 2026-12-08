@@ -16,6 +16,7 @@ import { liveLines } from './live.js';
 import { liveRecord } from './liverecord.js';
 import { situation, adviceHints, landed } from './copydesk.js';
 import { statusOf, mem, formerParty, partyAdj } from './membership.js';
+import { institutionLines } from './institutions.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -118,6 +119,7 @@ function answerCtx(state, world, text, desk) {
     sitting: S.sitting ? 'the House is sitting this week' : 'the House is not sitting this week',
     playerActs: S.docs.slice(0, 4).map((d) => `${String(d.kind).replace(/_/g, ' ')} (${landed(d) === 'good' ? 'landed well' : landed(d) === 'bad' ? 'went badly' : 'passable'}): "${truncWords(String(d.text || '').replace(/\s+/g, ' '), 24)}"`),
     liveScenes: liveLines(state, world, { max: 8 }),
+    institutions: institutionLines(state, world, { max: 8 }),
     races: S.races.map((r) => truncWords(`${r.name} leadership: ${r.cands.slice(0, 4).map((c) => `${c.name} ${c.share}%`).join(', ')}; convention in ${r.weeksLeft} week(s)`, 40)),
     campaign: S.campaign ? `general election campaign, ${S.campaign.weeksLeft ?? '?'} weeks to polling day` : null,
     byElections: S.byCalled.map((b) => `${b.name}: polling wk ${b.week}${b.player ? ' (you are the candidate)' : ''}`),

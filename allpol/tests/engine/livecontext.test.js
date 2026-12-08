@@ -14,7 +14,7 @@ import { liveRecord } from '../../engine/liverecord.js';
 import { liveLines } from '../../engine/live.js';
 import { situation, livePara } from '../../engine/copydesk.js';
 
-const WORLD_KEYS = ['weeks', 'ledgerDigest', 'candidates', 'maxEvents', 'anchorsDue', 'npcMoves', 'gossip', 'inboxSlots', 'commentaryVoices', 'cartoon', 'outlets', 'playerStory', 'newNpcSlots', 'headlineBand', 'doorstepHint', 'standings', 'playerActs', 'tvGraphics', 'forumSlots', 'coverage', 'adviceDue', 'adviceHints', 'liveScenes', 'sceneSlots'];
+const WORLD_KEYS = ['weeks', 'ledgerDigest', 'candidates', 'maxEvents', 'anchorsDue', 'npcMoves', 'gossip', 'inboxSlots', 'commentaryVoices', 'cartoon', 'outlets', 'playerStory', 'newNpcSlots', 'headlineBand', 'doorstepHint', 'standings', 'playerActs', 'tvGraphics', 'forumSlots', 'coverage', 'adviceDue', 'adviceHints', 'liveScenes', 'institutions', 'sceneSlots'];
 async function toSitting(g) { while (!isSitting(g.world, g.week) || g.state.flags.campaign) { await g.holdWeek(); g.nextWeek(); } return g; }
 function spy(g) {
   const seen = [];

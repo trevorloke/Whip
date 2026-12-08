@@ -1272,3 +1272,59 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-pty-needs a { display: inline-block; margin-right: 10px; }
 @media (max-width: 520px) { .ui-pty-people li { grid-template-columns: auto minmax(0, 1fr); } .ui-pty-people li > .ui-btn, .ui-pty-people li > .ui-chip { grid-column: 1 / -1; justify-self: start; } }
 .ui-pty-strip { margin: 0 0 12px; padding: 8px 12px; border: 2px solid var(--u-edge); background: var(--u-card2); }
+
+/* ---- the institutions' boards (the Bank of Canada, the Supreme Court, Uplands and the rest): reference graphics and the things to do */
+.ui-inst-fig { margin: 12px 0; }
+.ui-inst-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ui-inst-tile { border: 2px solid var(--u-edge); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; background: color-mix(in srgb, var(--u-gold) 8%, transparent); }
+.ui-inst-tile-k { font: 700 10.5px/1.4 var(--u-sans); letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.ui-inst-tile b { font: 800 22px/1.15 var(--u-sans); }
+.ui-inst-tile small { font: 12px/1.35 var(--u-sans); opacity: .8; }
+.ui-spark { max-width: 100%; height: auto; color: var(--u-lib); }
+.ui-inst-bar { display: inline-block; width: 100%; max-width: 140px; height: 10px; border: 1.5px solid var(--u-edge); border-radius: 3px; overflow: hidden; vertical-align: middle; }
+.ui-inst-bar i { display: block; height: 100%; background: var(--u-pc); }
+.ui-inst-bar.is-hot i { background: var(--u-lib); }
+.ui-inst-seats p { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 10px; font: 12.5px/1.4 var(--u-sans); }
+.ui-inst-seats p i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.ui-inst-seatbar { position: relative; display: flex; height: 18px; border: 2px solid var(--u-edge); border-radius: 4px; overflow: hidden; }
+.ui-inst-seatbar i { display: block; height: 100%; }
+.ui-inst-seatbar u { position: absolute; top: -2px; bottom: -2px; width: 0; border-left: 2px dashed var(--u-edge); }
+.ui-inst-maj { opacity: .8; }
+.ui-inst-cal { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; font: 13.5px/1.4 var(--u-sans); }
+.ui-inst-cal li { display: flex; gap: 10px; flex-wrap: wrap; }
+.ui-inst-cal time { font-weight: 700; min-width: 132px; }
+.ui-bench { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.ui-bench-seat { border: 2px solid var(--u-edge); border-radius: 6px; padding: 7px 9px; display: flex; flex-direction: column; gap: 3px; font: 12.5px/1.35 var(--u-sans); min-width: 0; }
+.ui-bench-seat b { font-size: 13.5px; }
+.ui-bench-seat.is-cj { border-width: 3px; background: color-mix(in srgb, var(--u-gold) 16%, transparent); }
+.ui-bench-seat.is-vacant { border-style: dashed; opacity: .85; }
+.ui-bench-seat small { opacity: .8; }
+.ui-bench-lean { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--u-lib) 0, #d8d0c0 50%, var(--u-pc) 100%); margin: 3px 0; }
+.ui-bench-lean i { position: absolute; top: -3px; width: 4px; height: 14px; margin-left: -2px; background: var(--u-edge); border: 1px solid #fff; border-radius: 2px; }
+.ui-bench-key { display: flex; justify-content: space-between; font: 11.5px var(--u-sans); opacity: .8; margin: 4px 0 0; }
+/* the departures board: always light on dark, whatever the look */
+.ui-flap { width: 100%; border-collapse: collapse; background: #17120f; color: #f6e7b8; font: 600 13px/1.35 ui-monospace, "Courier New", monospace; margin: 6px 0 10px; }
+.ui-flap caption { caption-side: top; text-align: left; background: #17120f; color: #ffcf4a; font: 800 12px/1.6 var(--u-sans); letter-spacing: .16em; text-transform: uppercase; padding: 6px 10px 2px; }
+.ui-flap th, .ui-flap td { padding: 5px 10px; text-align: left; border-top: 1px solid #3a2e27; color: #f6e7b8; vertical-align: top; }
+.ui-flap thead th { color: #c9b98a; font: 700 10.5px/1.4 var(--u-sans); letter-spacing: .12em; text-transform: uppercase; border-top: 0; }
+.ui-flap tr.is-boarding td b, .ui-flap td b { color: #7fe08a; }
+.ui-flap tr.is-scheduled td b { color: #c9b98a; } .ui-flap tr.is-closed td b { color: #ff8f85; } .ui-flap tr.is-departed td b { color: #ffcf4a; }
+.ui-inst { margin: 12px 0 16px; }
+.ui-inst h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+.ui-inst h4 { margin: 14px 0 6px; font: 700 12px var(--u-sans); letter-spacing: .12em; text-transform: uppercase; }
+.ui-inst-acts { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.ui-inst-act { border: 2px solid var(--u-edge); border-radius: 6px; padding: 9px 11px; min-width: 0; }
+.ui-inst-act.is-off { opacity: .75; }
+.ui-inst-act-h { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ui-inst-act p { margin: 5px 0; font-size: 14px; line-height: 1.45; }
+.ui-inst-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ui-inst-opts--stack { flex-direction: column; }
+.ui-inst-opt { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-width: 100%; }
+.ui-inst-opt .ui-btn { align-self: flex-start; white-space: normal; text-align: left; }
+.ui-inst-opt small { font: 12px/1.35 var(--u-sans); opacity: .82; max-width: 34em; }
+.ui-inst-told .ui-req { margin: 8px 0; } .ui-inst-told p { margin: 4px 0; }
+.ui-trip-q { margin: 10px 0 4px; font-size: 16px; }
+.ui-inst-news ul { margin: 6px 0 0; padding-left: 18px; } .ui-inst-news li { margin: 4px 0; } .ui-inst-news li.is-urgent { font-weight: 600; }
+:root[data-look="night"] .ui-inst-tile { background: color-mix(in srgb, var(--u-gold) 6%, transparent); }
+:root[data-look="night"] .ui-spark { color: #ff9a8f; }
+@media (max-width: 520px) { .ui-inst-acts { grid-template-columns: 1fr; } .ui-flap { font-size: 11.5px; } .ui-flap th, .ui-flap td { padding: 4px 6px; } .ui-inst-cal time { min-width: 0; } }

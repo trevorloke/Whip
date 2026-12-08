@@ -1,6 +1,7 @@
 // The engine API the client uses (ARCH §8.1). A Game wraps one state, the world and a GM adapter; every method is a
 // player action from §6.2, and views come from views.js. The engine reads no clock: autosave timestamps come from an
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
+import { institutionView, institutionAct, instShown } from './institutions.js';
 import { loadWorld } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN } from './creation.js';
 import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, bundleLines, playerNeeded } from './turn.js';
@@ -151,6 +152,11 @@ export class Game {
   staffReview(docId, text) { const d = this.doc(docId); return office.staffReview(this.state, this.world, d, text); }
   aideDraft(docId) { return office.aideDraft(this.state, this.world, this.doc(docId)); }
   /** Your own position's work (provincial member, mayor, lobbyist, labour or business leader). */
+  // -------------------------------------------------------------------------------------------- the institutions
+  /** One institution's room (the Bank of Canada, the Supreme Court, Uplands, Rideau Hall, …): threads, figures and what this position can do there. */
+  institution(id) { return instShown(this.state, this.world, id) ? institutionView(this.state, this.world, id) : null; }
+  /** Do something at an institution: kind 'act' (id, arg), 'trip-go' (trip key), 'trip-pick' (option id) or 'meet' (visitor id). Hours come off this week; the turn report tells it. */
+  institutionAct(board, kind, id, arg = null) { const r = institutionAct(this.state, this.world, board, kind, id, arg); this.changed(); return r; }
   doWork(id, opts = {}) { this.requireOpen(); const r = office.doWork(this.state, this.world, id, opts); this.changed(); return r; }
   /** The Press Gallery: cover an event, or interview anyone in any party on the record. */
   coverEvent(id) { this.requireOpen(); const r = office.coverEvent(this.state, this.world, id); this.changed(); return r; }
@@ -434,7 +440,7 @@ export class Game {
       this.state = r2.state;
       const w = this.state.lastWrap;
       w.turnWeeks = [first.week, w.week];
-      for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats']) w[k] = [...(first[k] || []), ...(w[k] || [])];
+      for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats', 'institutions']) w[k] = [...(first[k] || []), ...(w[k] || [])];
       if (first.applause || w.applause) w.applause = { week: w.week, received: [...(first.applause?.received || []), ...(w.applause?.received || [])], given: [...(first.applause?.given || []), ...(w.applause?.given || [])], side: [...(first.applause?.side || []), ...(w.applause?.side || [])], lines: [...(first.applause?.lines || []), ...(w.applause?.lines || [])] };
       w.sources = [...(first.sources || []), ...(w.sources || [])];
       { const told = Object.fromEntries((this.state.player.office?.work || []).map((x) => [`${x.week}:${x.id}`, x])); w.work = [...(first.work || []), ...(w.work || [])].map((x) => ({ ...x, narration: told[`${x.week}:${x.id}`]?.narration || x.narration, gm: !!told[`${x.week}:${x.id}`]?.gm })); }
@@ -445,6 +451,7 @@ export class Game {
     }
     for (const m of this.state.lastWrap.milestones || []) this.emit('milestone', m);
     for (const x of this.state.lastWrap.anchors || []) if (x.fired) this.emit('wire', { text: x.outcome || x.title, urgent: true });
+    for (const x of this.state.lastWrap.institutions || []) if (x.urgent) this.emit('wire', { text: x.text, urgent: false });
     await this.autosave();
     this.changed();
     return wrapView(this.state, this.world, this.state.week);

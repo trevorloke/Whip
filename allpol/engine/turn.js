@@ -34,6 +34,7 @@ import { createMockGM } from './gm.js';
 import { validate } from './validate.js';
 import { tickContinuity, scheduleConfidence } from './continuity.js';
 import { partyOf, sitsOutside } from './parties.js';
+import { openInstitutions, institutionHooks, institutionNews, institutionLines } from './institutions.js';
 import { openOfficeWeek, proposeSchedule } from './office.js';
 import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
@@ -108,6 +109,8 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   lapsePost(state, world);
   deliverPost(state, world);
   applyPendingEvents(state, world);
+  // the institutions around politics do their week: the Bank's Thursday, the Court's docket, Rideau Hall, the rest
+  openInstitutions(state, world);
   // 7. briefing hooks
   state.briefing = briefing(state, world);
   state.phase = 'open';
@@ -127,7 +130,8 @@ export function briefing(state, world) {
   if (state.hand[0]) hooks.push({ id: `h_card_${state.hand[0].cardId}`, label: truncWords(world.cardById[state.hand[0].cardId]?.text || '', 14) || 'A card', action: { type: 'card', ref: state.hand[0].cardId } });
   const vote = state.house.pendingVotes.find((x) => x.confidence);
   const bigCall = vote ? { label: `The vote: ${vote.motion}`, action: { type: 'screen', ref: `vote:${vote.id}` } } : qp ? { label: 'Write your question', action: { type: 'compose', ref: 'qp_question' } } : null;
-  return { week: state.week, hooks: hooks.slice(0, 4), bigCall, narrative: state.wraps[state.week - 1]?.nextBriefing || null };
+  const instHooks = (() => { try { return institutionHooks(state, world); } catch { return []; } })();
+  return { week: state.week, hooks: [...hooks.slice(0, 4), ...instHooks].slice(0, 6), bigCall, narrative: state.wraps[state.week - 1]?.nextBriefing || null };
 }
 
 // ------------------------------------------------------------------------------------------------ resolveWeek (§6.3)
@@ -319,7 +323,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
     commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
-    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, sources, work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
+    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, sources, institutions: institutionNews(state, wk).map((n) => ({ board: n.board, text: n.text, urgent: !!n.urgent })), work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
   };
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
   if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);
@@ -402,12 +406,15 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     standings: `${S.ids.map((k) => `${k} ${S.seats[k]}`).join(', ')}; ${S.majority} for a majority; government: ${S.gov}${S.minority ? ' (minority)' : ''}`,
     playerActs: S.docs.slice(0, 4).map((d) => `${String(d.kind).replace(/_/g, ' ')} (${landed(d) === 'good' ? 'landed well' : landed(d) === 'bad' ? 'went badly' : 'passable'}): "${said(d)}"`),
     tvGraphics: tvGraphics(state, world, { S }).map((g) => ({ id: g.id, title: g.title, rows: g.rows.map((r) => `${r.label} ${r.value}${g.unit === '%' ? '%' : ''}${r.note ? ` (${r.note})` : ''}`).join('; '), foot: g.foot || '' })),
-    forumSlots: slots.map((f) => ({ slot_id: f.slot_id, npc_id: f.npc_id, name: world.npcs[f.npc_id]?.name || '', party: world.npcs[f.npc_id]?.party || null, board: f.board, topic: truncWords(f.topic, 14), reply_to: f.reply_to || null })),
+    forumSlots: slots.map((f) => ({ slot_id: f.slot_id, npc_id: f.npc_id, name: world.npcs[f.npc_id]?.name || '', party: world.npcs[f.npc_id]?.party || null, board: f.board, topic: truncWords(f.topic, 14), reply_to: f.reply_to || null, ...(f.inst ? { fact: truncWords(f.inst.fact, 40) } : {}) })),
     coverage: specialStories(state, world, { S, odef: { id: 'ctx' } }).slice(0, 4).map((x) => ({ topic: x.topic, headline: x.headline, facts: truncWords(x.body.slice(0, x.topic === 'election' ? 4 : 2).join(' '), 150) })),
     adviceDue: !!dueAdvice, adviceHints: adviceHints(state, world, { S }),
     // the player's live scenes this turn: where a nomination fight, a leadership race or a campaign stands, and what
     // the player asked or answered in Question Period, planned and did in debates, on tour, in scrums
     liveScenes: liveLines(state, world),
+    // the institutions around politics as they stand (the Bank Rate, the Court's docket and rulings, Rideau Hall,
+    // the Auditor General, the First Ministers): facts for stories, columns, newscasts and the forums
+    institutions: institutionLines(state, world),
     // the live scenes the game master may write: next week's Question Period, exchange by exchange, and the lines
     // of a leaders' debate held this week (who did well in each round is already decided)
     // ... and this turn's own work and coverage (a provincial member's question, a reporter's day in the Gallery):

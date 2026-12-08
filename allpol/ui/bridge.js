@@ -18,3 +18,4 @@ export { ministersNow, officersNow, leadersNow, pmNow, govParty } from '../engin
 export { staleNames, currentNames } from '../engine/history.js';
 export { sceneFacts } from '../engine/lines.js';
 export { issueLive } from '../engine/issues.js';
+export { INSTITUTIONS, INST_BY_ID, instShown } from '../engine/institutions.js';

@@ -9,6 +9,8 @@ import * as C from './chatter.js';
 import { makeRooms, standing } from './rooms.js';
 import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
+import { instThreads } from './institutions.js';
+import { INST_BY_ID, instShown } from '../bridge.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -98,6 +100,15 @@ const R = makeRooms({ P, weeksBack, sittingWeeks, regionalName });
 const CV = makeConventionBoards({ P });
 const CORNER = makeCorner({ P });
 
+// ------------------------------------------------------------------------------------------------ the institutions
+// The rooms around politics (owner feedback 7 Dec): each board is a real place with its own record, a reference post
+// with graphics, the week's threads and things to do that cost hours (engine/institutions.js, ui/forum/institutions.js).
+const instKinds = (id) => (c) => (['bank', 'court', 'auditor', 'fmc'].includes(id) ? (c.media ? ['news_story', 'column', 'post'] : ['statement', 'op_ed', 'post']) : ['post']);
+const cap1 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+function instBoard(id, o = {}) {
+  const B = INST_BY_ID[id];
+  return { id, name: B.name, icon: B.icon, inst: true, desc: `${cap1(B.plain)}. ${cap1(B.where)}.`, show: () => instShown(st(), W(), id), kinds: instKinds(id), threads: () => [...instThreads(id, P), ...talkThreads(id, B.prefix, null)], ...o };
+}
 // ------------------------------------------------------------------------------------------------ the boards
 // lock(c) → null | reason; kinds(c) → composer kinds for new threads and replies; threads(c) → ThreadDef[]
 const CATS = [
@@ -135,7 +146,10 @@ const CATS = [
     { id: 'cabinet', name: 'Cabinet room', icon: 'lock', priv: true, show: (c) => c.cabinet, desc: 'Cabinet and its committees (the inner cabinet first).', kinds: () => ['post'], threads: R.cabinetThreads },
     { id: 'department', name: 'Your department: the deputy minister\'s office', icon: 'scroll', priv: true, show: (c) => c.cabinet, desc: 'The bureaucracy: briefing notes, memoranda to cabinet, and what the officials will and will not do.', kinds: () => ['post'], threads: R.departmentThreads },
     { id: 'ministries', name: 'The ministries', icon: 'courthouse', desc: 'Departmental announcements from each minister\'s office.', lock: () => 'Ministers and their parliamentary secretaries post here.', readable: true, kinds: () => [], threads: R.ministryThreads },
-    { id: 'treasury', name: 'Treasury Board and Orders in Council', icon: 'dollar', priv: true, show: (c) => c.cabinet, desc: 'Spending decisions and appointments.', kinds: () => [], threads: () => [] },
+    instBoard('treasury', { priv: true }),
+  ] },
+  { id: 'institutions', title: 'The institutions', desc: 'The places around Parliament where the country is also run: each with its own figures, its own week and things for you to do there.', boards: [
+    instBoard('bank'), instBoard('court'), instBoard('airport'), instBoard('rideau'), instBoard('elections'), instBoard('auditor'),
   ] },
   { id: 'media', title: 'Press Gallery and media', desc: 'The papers, the wire, radio and television. Note they might be biased.', boards: [
     { id: 'newsstand', name: 'The Newsstand', icon: 'newspaper', desc: 'Several full papers each week: front pages, articles, editorials, columns, letters, cartoons, polls.', href: '#news', kinds: () => [], threads: () => [] },
@@ -155,6 +169,7 @@ const CATS = [
     { id: 'cities', name: 'The cities', icon: 'bridge', desc: 'Toronto, Montreal, Vancouver, Calgary, Edmonton, Winnipeg, Ottawa, Halifax…', kinds: () => ['post'], threads: cityThreads },
     { id: 'byelections', name: 'By-elections and Elections Canada', icon: 'ballot_box', desc: 'One campaign thread per by-election.', kinds: () => ['post'], threads: R.byelectionThreads },
     { id: 'lobbies', name: 'Interest groups and lobbies', icon: 'handshake', desc: 'Farmers, the oil patch, labour, business, churches, the fishery.', kinds: () => ['post'], threads: R.lobbyThreads },
+    instBoard('clc', { priv: true }), instBoard('bcni', { priv: true }), instBoard('fmc'),
   ] },
   { id: 'world', title: 'The world', desc: 'Foreign affairs as Canada saw them in 1979.', boards: [
     { id: 'foreign', name: 'Foreign affairs', icon: 'globe', desc: 'Embassies, summits, allies, the Commonwealth and the UN.', kinds: () => ['post'], threads: R.foreignThreads },
@@ -165,6 +180,7 @@ const CATS = [
   ] },
   { id: 'ottawa', title: 'Around Ottawa', desc: 'In-character venues where being seen together matters. Chance meetings happen here.', boards: [
     { id: 'venues', name: 'Venues on and off the Hill', icon: 'coffee', desc: 'The Members\' lounge, the Parliamentary Restaurant, the Château Laurier bar, the Rideau Club, the Press Club…', kinds: () => ['post'], threads: venueThreads },
+    instBoard('pressclub'),
   ] },
   { id: 'gmdesk', title: "The Game Master's Desk", desc: 'The only out-of-character board.', boards: [
     { id: 'gm_ask', name: 'Ask the GM', icon: 'question', desc: 'Questions about the rules, the period or your position.', kinds: () => ['gm'], threads: gmThreads },
@@ -210,7 +226,7 @@ export function findThread(id) {
   for (const b of Object.keys(BOARDS)) { const t = threadsOf(b).find((x) => x.id === id); if (t) return t; }
   return null;
 }
-const THREAD_PREFIX = { ind: 'corner', qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', pmo: 'pmo', cab: 'cabinet', dept: 'department', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees' };
+const THREAD_PREFIX = { ind: 'corner', qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', pmo: 'pmo', cab: 'cabinet', dept: 'department', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees', boc: 'bank', scc: 'court', yow: 'airport', gg: 'rideau', pco: 'treasury', ec: 'elections', ag: 'auditor', npc: 'pressclub', clc: 'clc', biz: 'bcni', fmc: 'fmc' };
 function resolvePost(x) {
   const author = x.authorWho || (x.author ? who(x.author) : null);
   return { ...x, author, at: x.at || at(x.week || st().week, x.day ?? 2, x.time || null) };
@@ -231,7 +247,10 @@ export const SUBFORUMS = {
   cabinet: ['department', 'treasury'],
   editorials: ['columns', 'letters', 'bookshop'],
   broadcast: ['scrums', 'gossip'],
-  provinces: ['cities', 'byelections'],
+  provinces: ['cities', 'fmc'],
+  elections: ['byelections'],
+  lobbies: ['clc', 'bcni'],
+  venues: ['pressclub'],
   pm: ['groups'],
 };
 export const PARENT = Object.fromEntries(Object.entries(SUBFORUMS).flatMap(([p, kids]) => kids.map((k) => [k, p])));

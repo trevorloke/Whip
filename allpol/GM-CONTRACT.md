@@ -183,11 +183,12 @@ Group rounds (`NPC_GROUP_SCHEMA`, `ctx.allowedSpeakers`) are fixed now and ship 
   "standings": "seats by party, the majority line, the latest poll",
   "playerActs": ["≤6 lines: what the player wrote and did this turn, with the judged band"],
   "tvGraphics": [{"id":"G-poll","title":"Polling average: voting intention","rows":"Liberals 40, Tories 36, …","foot":"…"}],
-  "forumSlots": [{"slot_id":"F20-1","npc_id":"npc_x","name":"…","party":"PC","board":"caucus|commons|scrums","topic":"…","reply_to":"≤28 words of the player's own text, or null"}],
+  "forumSlots": [{"slot_id":"F20-1","npc_id":"npc_x","name":"…","party":"PC","board":"caucus|commons|scrums|party_forum|bank|court|fmc|auditor","topic":"…","reply_to":"≤28 words of the player's own text, or null","fact":"only on an institution's board (slot_id F20-i1…): ≤40 words of what the institution did this week, in code's words"}],
   "coverage": [{"topic":"leadership|election|by-election|campaign","headline":"…","facts":"≤150 words of code facts"}],
   "adviceDue": true,
   "adviceHints": ["≤6 short lines: what the desk would raise with the player"],
   "liveScenes": ["≤13 lines (engine/live.js liveLines): where the player's nomination fight, leadership race, campaign or by-election stands, then what the player did in live scenes this turn, e.g. 'wk 20, Question Period: Jane Hollis asked John Crosbie, the Minister of Finance, about interest rates …: \"…\" The minister took the question as notice …'. A line marked '(private plan, not public)' is a plan nobody outside the player's office knows"],
+  "institutions": ["≤12 lines (engine/institutions.js institutionLines): where the institutions around politics stand, e.g. 'Bank of Canada: Bank Rate 11.75 per cent (raised 0.5 this Thursday); Governor …; dollar 85.1 U.S. cents; CPI …', 'Before the Supreme Court: the wellhead tax (argued, judgment reserved), brought by the Government of Alberta', 'Supreme Court ruling wk 25, 6-3: …', 'First Ministers' Conference on … called for wk 31', 'The player went abroad wk 24: …'"],
   "sceneSlots": [{"slot_id":"qp-21-0","kind":"qp","speaker":"…","party":"LIB","role":"Leader of the Opposition","to":"Joe Clark, Prime Minister","topic":"interest rates","note":"a leader's round question"},
                  {"slot_id":"deb-33-0-LIB","kind":"debate","speaker":"…","party":"LIB","role":"Liberal leader","to":null,"topic":"The economy","note":"round 1 …; the best of this round"}],
   "doorstepHint": "≤25 words of code facts for the one-line doorstep read"
@@ -207,7 +208,7 @@ Result: `WORLD_SCHEMA`. **Schema 1.2 (owner feedback 7 Dec, writing quality):** 
 
 ### 5.6 `gm_answer` — Ask the GM (live)
 
-The player's question about their own game is `data.submission` (≤ 1200 characters). `ctx` (gmreq.js `answerCtx`): `{context, position, week, phase, sheet: ["Whip 24 of 100", …], hours, standings, poll, sitting, playerActs, liveScenes, races, campaign, byElections, votesDue, promises, hints, people: [short cards with a regard word, for people named in the question], deskNotes: [the desk's own answer lines: how the game works on the points the question touches]}`. Result: `GM_ANSWER_SCHEMA` `{answer, next_steps[]}` (`answer` streamed; ≤ 420 words; ≤ 4 steps of ≤ 45 words). The client allows `LIMITS.gm_answer.perWeek` live answers a week and falls back to the desk's answer (`engine/askgm.js`) when the GM is away, refuses or the allowance is used; `Game.askGm(text)` is the one entry point.
+The player's question about their own game is `data.submission` (≤ 1200 characters). `ctx` (gmreq.js `answerCtx`): `{context, position, week, phase, sheet: ["Whip 24 of 100", …], hours, standings, poll, sitting, playerActs, liveScenes, institutions (≤ 8 of the same lines the world turn gets), races, campaign, byElections, votesDue, promises, hints, people: [short cards with a regard word, for people named in the question], deskNotes: [the desk's own answer lines: how the game works on the points the question touches]}`. Result: `GM_ANSWER_SCHEMA` `{answer, next_steps[]}` (`answer` streamed; ≤ 420 words; ≤ 4 steps of ≤ 45 words). The client allows `LIMITS.gm_answer.perWeek` live answers a week and falls back to the desk's answer (`engine/askgm.js`) when the GM is away, refuses or the allowance is used; `Game.askGm(text)` is the one entry point.
 
 ## 6. The adapter (`engine/gm.js`)
 

@@ -13,7 +13,7 @@
 import { truncWords } from './util.js';
 
 const CAP = 80;
-export const LIVE_LABEL = { qp: 'Question Period', race: 'leadership race', campaign: 'campaign trail', nomination: 'nomination', press: 'press', seat: 'by-election', party: 'party membership', convention: 'party convention' };
+export const LIVE_LABEL = { qp: 'Question Period', race: 'leadership race', campaign: 'campaign trail', nomination: 'nomination', press: 'press', seat: 'by-election', party: 'party membership', convention: 'party convention', bank: 'the Bank of Canada', court: 'the Supreme Court', airport: 'abroad', rideau: 'Rideau Hall', treasury: 'cabinet business', elections: 'Elections Canada', auditor: 'the Auditor General', pressclub: 'the National Press Club', clc: 'the Canadian Labour Congress', bcni: 'the Business Council', fmc: 'Ottawa and the provinces' };
 
 /** Record what the player just did in a live scene. */
 export function logLive(state, entry) {

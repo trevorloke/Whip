@@ -101,6 +101,8 @@ const TILE = {
   broadcast: ['ink', 'orange', 'disc', 'tv'], gossip: ['plum', 'gold', 'half', 'eye'], bookshop: ['green', 'orange', 'arch', 'book'],
   riding: ['orange', 'sun', 'disc', 'lamp'], provinces: ['sc', 'gold', 'tri', 'map'], cities: ['sky', 'navy', 'half', 'bridge'],
   byelections: ['lib', 'card', 'split', 'ballot_box'], lobbies: ['teal', 'gold', 'tri', 'handshake'], foreign: ['navy', 'sky', 'disc', 'globe'],
+  bank: ['green', 'gold', 'disc', 'dollar'], court: ['ink', 'gold', 'arch', 'courthouse'], airport: ['navy', 'sky', 'tri', 'globe'], rideau: ['lib', 'gold', 'arch', 'key'], elections: ['pc', 'card', 'split', 'ballot_box'], auditor: ['stone', 'lib', 'tri', 'scroll'],
+  pressclub: ['plum', 'gold', 'disc', 'glass'], clc: ['orange', 'ink', 'half', 'people'], bcni: ['teal', 'gold', 'disc', 'handshake'], fmc: ['navy', 'gold', 'split', 'map'],
   pm: ['pc', 'sun', 'half', 'telephone'], groups: ['plum', 'orange', 'disc', 'glass'], venues: ['green', 'gold', 'tri', 'coffee'],
   gm_ask: ['gold', 'ink', 'disc', 'question'], gm_suggest: ['sun', 'lib', 'half', 'bell'],
   corner: ['stone', 'gold', 'half', 'people'], membership: ['navy', 'gold', 'disc', 'handshake'],

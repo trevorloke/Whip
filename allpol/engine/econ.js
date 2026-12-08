@@ -86,6 +86,12 @@ export function stepQuarterPure(E, policy = HIST_POLICY, world = WORLD_INPUTS, p
   const Ypot = prev.Ypot * Math.pow(1 + p.potG(q) / 100, 0.25);
   const Pl = prev.P * Math.exp(pi / 400);
   st = { y, u, uStar, pi, piE, i, e, ePPP, conf, cons, Ypot, P: Pl, ctrlStock };
+  // What people did to the economy from outside the model (a Governor leaned on, a directive, a run on the dollar):
+  // each nudge moves one variable for a number of quarters, and the equations carry it from there. None by default,
+  // so the hands-off run is the prototype's.
+  for (const n of E.nudges || []) { if (n.quarters > 0 && Number.isFinite(st[n.k])) { st[n.k] += n.amount; n.quarters -= 1; } }
+  if (E.nudges) E.nudges = E.nudges.filter((n) => n.quarters > 0);
+  if (E.adj) E.adj = null;   // what was felt at once is now in the quarter's own figures
   S.push({ q, ...st, Y: Ypot * (1 + y / 100), oilC, domOil: Pq('domOil') });
   E.q = q; E.st = st;
   return S[S.length - 1];
@@ -142,7 +148,8 @@ export function indicatorsAt(E, dateIso) {
   const prev = S[S.length - 2] || cur;
   const m = +dateIso.slice(5, 7), d = +dateIso.slice(8, 10);
   const pos = (((m - 1) % 3) * 30 + d) / 90;
-  const mix = (k) => prev[k] + (cur[k] - prev[k]) * Math.min(1, 0.5 + pos / 2);
+  const adj = E.adj || {};
+  const mix = (k) => prev[k] + (cur[k] - prev[k]) * Math.min(1, 0.5 + pos / 2) + (adj[k] || 0);
   const bank = mix('i');
   const oilUsd = lastVal(WORLD_INPUTS.oilUsd, cur.q);
   return {
@@ -154,4 +161,26 @@ export function indicatorsAt(E, dateIso) {
 /** Indicators for the view layer (the read-only Economy card, BUDGET-ECONOMY §12.1 item 8). */
 export function indicators(state) {
   return state.economy?.weekly || null;
+}
+
+/**
+ * Push the economy from outside the model: `k` is one of the model's variables ('i' the Bank Rate, 'e' the dollar in
+ * U.S. cents, 'conf' business confidence, 'cons' consumer confidence), moved by `amount` in each of the next
+ * `quarters` quarters, and felt at once in the weekly indicators until the next quarter takes it in.
+ */
+export function nudgeEconomy(state, k, amount, quarters = 1) {
+  const E = state.economy;
+  if (!E || !Number.isFinite(amount) || !amount) return null;
+  (E.nudges ||= []).push({ k, amount, quarters: Math.max(1, quarters | 0), week: state.week });
+  E.adj = { ...(E.adj || {}), [k]: ((E.adj || {})[k] || 0) + amount };
+  if (E.series?.length) E.weekly = indicatorsAt(E, state.date);
+  return E.weekly;
+}
+/** Where the model is heading: the next quarter's figures, worked on a copy (a forecast, not a promise). */
+export function outlook(state) {
+  const E = state.economy;
+  if (!E?.series?.length) return null;
+  const copy = { q: E.q, st: { ...E.st }, series: E.series.slice(-3).map((x) => ({ ...x })), nudges: (E.nudges || []).map((n) => ({ ...n })), adj: null };
+  const next = stepQuarterPure(copy, E.policy || HIST_POLICY);
+  return { bankRate: round(next.i, 2), cpi: round(next.pi, 1), unemployment: round(next.u, 1), cad: round(next.e, 1), gap: round(next.y, 2) };
 }

@@ -4,6 +4,7 @@
 // own answer: it answers THIS question from the rules and from the state of the player's own game. It is the
 // fallback when the GM is away or the weekly allowance of live answers is used up, and it rides along in the live
 // request as the rulebook's notes, so the live answer never contradicts how the game actually works.
+import { institutionLines } from './institutions.js';
 import { situation, deskAdvice } from './copydesk.js';
 import { liveStatus } from './live.js';
 import { liveRecord, liveSentence } from './liverecord.js';
@@ -44,6 +45,14 @@ export function deskAnswer(state, world, q) {
   // 2. the state of this game, where the question touches it
   if (S2 && /seat|standing|majorit|minorit|confidence|fall|defeat|survive/i.test(text)) out.push(`As things stand: ${Object.entries(S2.seats || {}).filter(([, n]) => n > 0).map(([p, n]) => `${NICKS[p] || p} ${n}`).join(', ')}. A majority is ${S2.majority} of ${S2.total}. ${S2.minority ? `The government is ${S2.short} short, so every confidence vote is a count, and your own vote is worth courting.` : 'The government has its majority, so the contest moves to caucus, committee and the press.'}`);
   if (S2?.poll?.national && /poll|gallup|popular|ahead|behind/i.test(text)) out.push(`The latest poll: ${Object.entries(S2.poll.national).filter(([p, v]) => p !== 'OTH' && v >= 1).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${NICKS[p] || p} ${Math.round(v)}`).join(', ')}.`);
+  // the institutions around politics: where each stands, and that there are things to do there
+  if (/bank|interest|rate|dollar|inflation|governor|court|judge|ruling|appoint|airport|trip|abroad|travel|summit|delegation|rideau|governor general|auditor|premier|first ministers|press club|labour congress|business council|treasury|privy/i.test(text)) {
+    let L = []; try { L = institutionLines(s, w, { max: 12 }); } catch { L = []; }
+    const want = /bank|interest|rate|dollar|inflation/i.test(text) ? /^Bank of Canada/ : /court|judge|ruling|appoint/i.test(text) ? /Supreme Court/ : /premier|first ministers/i.test(text) ? /First Ministers/ : /auditor/i.test(text) ? /Auditor/ : /rideau|governor general/i.test(text) ? /Rideau/ : /trip|abroad|travel|summit|delegation|airport/i.test(text) ? /abroad/ : null;
+    const hit = want ? L.filter((x) => want.test(x)).slice(0, 2) : L.slice(0, 2);
+    if (hit.length) out.push(`${hit.join('. ')}.`.replace(/\.\./g, '.'));
+    out.push(/trip|abroad|travel|summit|delegation|airport/i.test(text) ? 'Trips abroad are on the departures board at Uplands, under The institutions on the forum. The game never books one: you choose a flight, its flying time and days on the ground come out of your 112 hours, and you play it in two choices. What comes of it is in the turn report.' : 'Each institution has its own board under The institutions on the forum, with a reference post, the week\'s threads and a panel of things your position can do there. Each costs hours and is told in the turn report with what it moved.');
+  }
   if (S2 && /leader|convention|race|endorse/i.test(text) && (S2.races || []).length) { const r0 = S2.races[0]; out.push(`The ${r0.name} leadership is open: ${r0.cands.slice(0, 3).map((c) => `${c.name} (about ${c.share} per cent)`).join(', ')}; the convention is ${r0.weeksLeft} week${r0.weeksLeft === 1 ? '' : 's'} away. An endorsement is worth most early and nothing after the first ballot.`); }
   if (S2 && /election|campaign|writ|by-election|candidate|nominat/i.test(text)) out.push(S2.campaign ? `A general election is under way${S2.campaign.weeksLeft != null ? `, ${S2.campaign.weeksLeft} week${S2.campaign.weeksLeft === 1 ? '' : 's'} from polling day` : ''}. Hours in the riding count for more now than anything said in Ottawa.` : (S2.byCalled || []).length ? `A by-election has been called in ${S2.byCalled[0].name}. It is the quickest way into the House for anyone outside it, and a test of every party's organisation.` : 'No election is called at the moment. In a minority House that can change on a single division, so keep the riding association warm.');
   // the live scenes: where the player's own contests stand, and the last thing they did in one

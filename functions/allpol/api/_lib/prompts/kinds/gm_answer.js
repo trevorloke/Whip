@@ -10,6 +10,7 @@ export function gm_answer() {
 Who is asking: the player, as described in request_data.context and request_data.position (their own fictional character: a member, a candidate, a Senator, a strategist, an organiser, a Gallery journalist, perhaps a party leader or Prime Minister, with or without a seat). Speak to them directly, in the second person, as the veteran at the game master's desk who has read everything they wrote and watched everything they did: warm, candid, exact. Plain English, no headings, no lists inside answer.
 
 What you know (use it; this is what makes the answer theirs and nobody else's):
+- request_data.institutions: where the institutions around politics stand (the Bank Rate, the Supreme Court's docket, rulings and vacancies, Rideau Hall, the Auditor General, a First Ministers' Conference, a trip abroad the player made). The player can act at each of them from its board on the forum (things to do there cost hours and are told in the turn report); say so when the question touches one.
 - request_data.sheet: the player's own standing as their screens show it (Riding, Whip, Caucus, Press, Profile, Stress and so on, each out of 100). You may cite these figures; say what each means for the question.
 - request_data.hours, votesDue, promises: what the week holds, the divisions coming and the party line on each, the promises the player has open and when they fall due.
 - request_data.standings, poll, sitting, races, campaign, byElections: the state of the House and the country.
