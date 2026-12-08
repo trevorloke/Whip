@@ -572,7 +572,8 @@ export function joinParty(state, world, to, { terms = {}, via = 'application', s
  */
 export function setIndepVote(state, world) {
   const m = mem(state), p = state.player, pos = posOf(state);
-  const runs = statusOf(state) === 'independent' && !p.ridingDeferred && p.ridingId && (pos === 'candidate' || (pos === 'mp' && holdsSeat(state)));
+  // a member still suspended when the writ drops has no party's signature: they stand on their own name too
+  const runs = ['independent', 'suspended'].includes(statusOf(state)) && !p.ridingDeferred && p.ridingId && (pos === 'candidate' || (pos === 'mp' && holdsSeat(state)));
   if (!runs) { m.indepVote = null; return null; }
   const q = m.left?.q ?? 0.4;
   const pts = clamp(7 + (p.meters.local - 40) * 0.5 + (p.meters.profile || 0) / 12 + q * 6 + (pos === 'mp' ? 4 : 0) + (m.campaign?.pts || 0) + clamp((p.association?.members || 0) / 120, 0, 5), 2, 44);

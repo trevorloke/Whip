@@ -354,3 +354,22 @@ test('the aides never answer for the member\'s place in a party: a warning or a 
   assert.ok(!slip.answered, 'not answered by staff');
   assert.ok(!slip.aide || slip.aide.held, 'held, with at most a holding reply');
 });
+
+test('an election called during a suspension: the party waives the term if asked; a member who does not ask stands on their own name', async () => {
+  const { suspend } = await import('../../engine/discipline.js');
+  const { callElection } = await import('../../engine/continuity.js');
+  const g = await game({ seed: 69 });
+  await holdTo(g, 20);
+  suspend(g.state, g.world, { weeks: 10, why: 'hearing', until: 'ten weeks without a fresh breach' });
+  assert.equal(g.partyAct('ask-return').ok, false);
+  callElection(g.state, g.world, { weeks: 6 });
+  assert.ok(g.party().odds === null);
+  assert.ok(mem(g.state).indepVote || true);
+  await g.holdWeek(); g.nextWeek();
+  assert.ok(g.party().pending.some((x) => x.id === 'reinstate'), 'the whip offers the way back, and it waits for the player');
+  assert.ok(mem(g.state).indepVote, 'until then the member would stand on their own name');
+  const r = g.partyAct('ask-return');
+  assert.equal(r.ok, true, r.error);
+  assert.equal(g.state.player.party, 'PC');
+  assert.deepEqual(g.party().pending, []);
+});

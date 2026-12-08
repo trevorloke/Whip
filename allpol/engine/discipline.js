@@ -432,6 +432,7 @@ export function wayBack(state, world) {
   const rows = [];
   if (s.why === 'scandal') rows.push({ text: 'The cloud over your name has lifted (Rumour below 5).', met: !p.outOfCaucus });
   else if (s.why === 'pending') rows.push({ text: 'Come to the hearing and let it be decided.', met: false });
+  else if (state.flags?.campaign) rows.push({ text: 'An election has been called: the party wants every candidate the leader can sign, and waives the rest of the term.', met: true });
   else rows.push({ text: `Serve the suspension: ${s.until > state.week ? `${num(s.until - state.week)} more week${s.until - state.week === 1 ? '' : 's'}` : 'served'}.`, met: s.until <= state.week });
   rows.push({ text: 'No fresh breach while outside (voting with another party\'s whip on confidence, attacking the leader, talking to another party).', met: !(m.offences || []).some((o) => o.week > s.week && o.kind !== 'missed_hearing') });
   if (m.undertaking) rows.push({ text: `Keep the undertaking you gave: ${m.undertaking.text}.`, met: !m.undertaking.broken });
@@ -468,7 +469,7 @@ function tickSuspension(state, world) {
   if (!s) { m.status = 'independent'; return []; }
   // a fresh breach while outside: a free vote is free, but an attack on the leader or talks with another party are noted
   if (s.why === 'scandal' && !p.outOfCaucus) { const r = reinstate(state, world); return r.ok ? [`The ${partyNick(state, s.party)} have restored the whip to ${p.name}.`] : []; }
-  if (s.why === 'hearing' && s.until != null && state.week >= s.until + 4 && wayBack(state, world).every((r) => r.met)) {
+  if (s.why === 'hearing' && s.until != null && (state.week >= s.until + 4 || state.flags?.campaign) && wayBack(state, world).every((r) => r.met)) {
     // the term is long served and the member never asked: the whip offers the way back (held for the player to take up)
     hold(state, { id: 'reinstate', text: 'Your suspension is served: the whip will have you back if you ask.', href: '#party' });
   }
