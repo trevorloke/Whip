@@ -12,7 +12,7 @@ import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
 import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
 import { INST_BY_ID, instShown } from '../bridge.js';
-import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine } from './recordposts.js';
+import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine, instRecord } from './recordposts.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -109,7 +109,7 @@ const instKinds = (id) => (c) => (['bank', 'court', 'auditor', 'fmc'].includes(i
 const cap1 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 function instBoard(id, o = {}) {
   const B = INST_BY_ID[id];
-  return { id, name: B.name, icon: B.icon, inst: true, desc: `${cap1(B.plain)}. ${cap1(B.where)}.`, show: () => instShown(st(), W(), id), kinds: instKinds(id), threads: () => [...instThreads(id, P), ...talkThreads(id, B.prefix, null)], ...o };
+  return { id, name: B.name, icon: B.icon, inst: true, desc: `${cap1(B.plain)}. ${cap1(B.where)}.`, show: () => instShown(st(), W(), id), kinds: instKinds(id), threads: () => [...instRecord(id, instThreads(id, P), P), ...talkThreads(id, B.prefix, null)], ...o };
 }
 // ------------------------------------------------------------------------------------------------ the boards
 // lock(c) → null | reason; kinds(c) → composer kinds for new threads and replies; threads(c) → ThreadDef[]

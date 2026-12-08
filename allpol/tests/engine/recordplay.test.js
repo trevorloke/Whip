@@ -14,7 +14,10 @@ import { buildPayload, toBody, record as campaignRecord, speakerContext } from '
 import { merit } from '../../engine/careers.js';
 import { whoOf } from '../../engine/who.js';
 import { deskAnswer } from '../../engine/askgm.js';
-import { tickRecord, recordQuests, raceSupport, presentLean, recordBrief } from '../../engine/recordplay.js';
+import { tickRecord, recordQuests, raceSupport, presentLean, recordBrief, recordReach } from '../../engine/recordplay.js';
+import { reachChance } from '../../engine/conversations.js';
+import { chooseRiding } from '../../engine/office.js';
+import { SCORE } from '../../engine/rules/writing.js';
 import { openRace, enterRace } from '../../engine/continuity.js';
 import { judgeInstructions } from '../../../functions/allpol/api/_lib/judge.js';
 import * as P from '../../../functions/allpol/api/_lib/prompts/index.js';
@@ -175,4 +178,26 @@ test('a former Premier brings delegates to a leadership race; a sitting mayor wo
   assert.ok(out.some((o) => /Murdoch Fraser is returned as mayor of Truro/.test(o.wire || '')));
   assert.match(q.present.nextElection, /^1983-/);
   assert.deepEqual(gm.invariants(), []);
+});
+
+test('credibility and access: the file the office taught, who takes the call, and a town that already knows the player', async () => {
+  const w = await getWorld();
+  const g = await start(w, formerPremier(w));
+  const s = g.state, p = s.player;
+  assert.ok(p.fileMastery.constitution >= 60 && SCORE.fileBonus > 0, 'a former Premier writes on the constitution with the file bonus from the first day');
+  const fresh = await start(w, { ...formerPremier(w), record: [] });
+  // the Premier of the province once led takes the call sooner than a stranger's; the record's own people always do
+  const lyon = 'npc_sterling_lyon';
+  assert.ok(recordReach(s, w, lyon) >= 0.3);
+  assert.equal(recordReach(fresh.state, w, lyon), 0, 'a newcomer has no such claim');
+  const someone = p.recordPeople.find((x) => !x.real);
+  assert.ok(recordReach(s, w, someone.id) >= 0.6);
+  assert.equal(reachChance(s, w, someone.id), 1, 'they are in the Rolodex from the first day');
+  // a riding chosen after the start: the old mayor's town knows the name; a stranger's does not
+  const c = { name: 'Walter Dyck', position: 'organiser', party: 'PC', ridingId: null, ridingDeferred: true, life: { ...blankLife(11), styled: 'mr', born: 1921, homeProv: 'MB', hometown: 'Brandon' }, record: [] };
+  c.record.push(Object.assign(newEntry(w, c, 'mayor'), { from: 1971, to: 1977 }));
+  const g1 = await start(w, c), g2 = await start(w, c);
+  assert.equal(chooseRiding(g1.state, w, riding(w, /Brandon/).id).ok, true);
+  assert.equal(chooseRiding(g2.state, w, riding(w, /Dauphin/).id).ok, true);
+  assert.ok(g1.state.player.meters.local >= g2.state.player.meters.local + 5, `${g1.state.player.meters.local} vs ${g2.state.player.meters.local}`);
 });

@@ -2,7 +2,7 @@
 // the record implies, the world's own record written around the player's), the biography kept with the save, and
 // what the player may still add or change after the game has begun. Old saves get a biography written from what
 // they already hold.
-import { OFFICES, BANNERS, PROV_REGION, PROV_NAME, PROV_ADJ, placeOf } from './rules/offices.js';
+import { OFFICES, BANNERS, PROV_REGION, PROV_NAME, placeOf } from './rules/offices.js';
 import { BACKGROUNDS } from './rules/creation.js';
 import { METER_RANGES } from './rules/thresholds.js';
 import { recordEffects, neighbours, titleOf, styleAs, officeWeight, stature, expectationLevel, EXPECTATION, presentOffice, recordLines, checkRecord, normalizeEntry, fedFamily, spanLong, GAME_YEAR, MAX_ENTRIES } from './record.js';
@@ -327,4 +327,3 @@ export function sigBio(state) {
   const rest = kit.split(/(?<=[.!?])\s+/).slice(1, 3).join(' ');
   return rest.length > 220 ? `${rest.slice(0, 217).replace(/\s+\S*$/, '')}…` : rest;
 }
-export { recordEffects, PROV_ADJ };

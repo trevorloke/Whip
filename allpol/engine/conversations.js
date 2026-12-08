@@ -14,6 +14,7 @@ import { stripTags } from './lint.js';
 import { clamp, wordCount, truncWords, round, lowerKeep } from './util.js';
 import { objCounters } from './activities.js';
 import { logLive } from './liverecord.js';
+import { recordReach } from './recordplay.js';
 
 export const CHANNELS = Object.freeze({
   phone: { label: 'Phone call', cap: 6, private: true },
@@ -76,6 +77,7 @@ export function reachChance(state, world, id) {
   if (id === state.government?.pm) c -= 0.3;
   const n = card(state, world, id);
   if (n?.kind === 'reporter' || n?.kind === 'media') c += 0.4;
+  try { c += recordReach(state, world, id); } catch { /* no record */ }   // who takes the call of a former mayor, minister or Premier
   return clamp(c, 0.05, 0.95);
 }
 

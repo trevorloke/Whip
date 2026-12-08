@@ -283,7 +283,7 @@ test('at the start: the record sets standings, files, the description, expectati
   const fresh = finalize(w, { ...c, record: [] }, 9).player;
   assert.equal(p.styledAs, 'the former mayor of Brandon'); assert.equal(p.expect.label, 'A name to watch');
   assert.ok(p.meters.local > fresh.meters.local + 5, 'standing at home'); assert.ok(p.meters.profile > fresh.meters.profile);
-  assert.equal(p.fileMastery.urban_affairs, 30); assert.ok(p.groups.municipal >= 3); assert.ok(p.cityStanding.Brandon >= 60);
+  assert.equal(p.fileMastery.urban_affairs, 60, 'what a mayor says on housing and the cities carries weight from the first day'); assert.ok(p.groups.municipal >= 3); assert.ok(p.cityStanding.Brandon >= 60);
   assert.ok(fresh.meters.press > p.meters.press - 3 && fresh.protectedUntil > p.protectedUntil, 'the newcomer has the honeymoon');
   assert.ok(ATTRS.reduce((n, a) => n + fresh.attrs[a], 0) > ATTRS.reduce((n, a) => n + p.attrs[a], 0), 'and more raw ability');
   // the people the record implies are in the save, with a relationship

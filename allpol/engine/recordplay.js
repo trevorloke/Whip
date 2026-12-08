@@ -5,9 +5,9 @@
 // provincial member faces the council, the legislature and the next election; a leadership race counts the
 // delegates of the province you once ran. Also the lines the game master, the desk's advice and "Ask the GM" read.
 import { OFFICES, BANNERS, PROV_NAME, PROV_ADJ, LEGISLATURE, placeOf } from './rules/offices.js';
-import { titleOf, officeWeight, recordLines, recordEffects, EXPECTATION, fedFamily, spanLong, GAME_YEAR, FILE_WORDS, listWords } from './record.js';
+import { titleOf, officeWeight, recordLines, recordEffects, EXPECTATION, spanLong, FILE_WORDS, listWords } from './record.js';
 import { playerAsChoices, openQuestions } from './backstory.js';
-import { card, regard, isActive, relOf } from './npc.js';
+import { card, regard, isActive } from './npc.js';
 import { rngFor } from './rng.js';
 import { truncWords } from './util.js';
 
@@ -174,6 +174,31 @@ export function raceSupport(state, world) {
   const where = top.place && OFFICES[top.kind].group === 'local' ? top.place : PROV_NAME[top.prov] || 'home';
   return { bonus, line: bonus >= 1 ? `${p.name}'s people in ${where} are signing up delegates: a ${titleOf(top).replace(/ (of|for|in) .*/, '')} does not start from nothing.` : null };
 }
+/**
+ * Who takes the player's call because of what the player has been: the people of the record always; a minister
+ * whose file the player has run; a Premier's office for someone who sat in that legislature. Added to the chance.
+ */
+export function recordReach(state, world, id) {
+  const p = state.player;
+  if (!(p?.record || []).length) return 0;
+  if ((p.recordPeople || []).some((x) => x.id === id)) return 0.6;
+  let c = Math.min(0.12, (p.stature || 0) / 300);
+  const n = card(state, world, id);
+  if (!n) return c;
+  const file = String(n.portfolioFile || n.file || '').toLowerCase();
+  if (file && (p.fileMastery?.[file] || 0) >= 60) c += 0.15;
+  const prem = (world.provincesData || []).find((pv) => pv.premier?.npcId === id);
+  if (prem && ((p.provincialStanding?.[prem.code] || 0) >= 35)) c += 0.3;
+  return c;
+}
+/** A riding chosen after the start: the standing a record earned in that town comes with the player. Returns the gain. */
+export function homecoming(state, world) {
+  const p = state.player;
+  if (!(p?.record || []).length || p.ridingDeferred) return 0;
+  const gain = recordEffects(world, playerAsChoices(p)).fx.local || 0;
+  if (gain > 0) p.meters.local = Math.min(100, (p.meters.local || 0) + gain);
+  return gain;
+}
 /** How a sitting mayor's council, or a provincial member's side of the House, leans a piece of that position's work. */
 export function presentLean(state, id) {
   const po = state.player?.present;
@@ -309,4 +334,3 @@ export function recordForumPost(state, world, slot, k = 0) {
   const pool = RF[slot.role] || RF.rival;
   return pool[Math.abs(k) % pool.length](r, P).replace(/\s+/g, ' ').trim();
 }
-export { relOf, fedFamily, GAME_YEAR };

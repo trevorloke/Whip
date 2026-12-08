@@ -35,4 +35,23 @@ export function cityLine(ct, tie) {
   const p = st().player, e = tie.entry;
   return `${p.name} was ${titleOf(e)} ${spanLong(e)} and knows exactly what ${ct.name} is asking for, because some of it was asked for then. I expect our old ${OFFICES[e.kind].was} to say so in Ottawa, loudly.`;
 }
-export { who };
+const INST = {
+  fmc: { kinds: ['premier', 'minister', 'opposition', 'party_leader', 'member'], who: () => extra('fic_office_fmc_record', 'Conference Secretariat', 'Federal–Provincial Relations Office', {}),
+    line: (p, e) => (e.kind === 'premier' ? `For the record of this table: ${p.name} sat at it for ${e.prov ? PROV[e.prov] : 'a province'} as Premier, ${spanLong(e)}. The Secretariat's files from those conferences are open to the ${p.position === 'media' ? 'correspondent' : 'member'} on request, and several of the officials who took the minutes are still here.` : `A note for the record: ${p.name} was ${titleOf(e)} ${spanLong(e)}, and knows the provincial end of this table. Delegations from ${PROV[e.prov] || 'that province'} have been told where to find an old colleague.`) },
+  clc: { kinds: ['union_head'], who: () => extra('fic_office_clc_record', 'Executive Council', 'Canadian Labour Congress', {}),
+    line: (p, e) => `${p.name} was ${titleOf(e)} ${spanLong(e)} and needs no introduction in this building. The research department will take the call; so will the people who remember the picket line.` },
+  bcni: { kinds: ['business_head', 'mandarin'], who: () => extra('fic_office_bcni_record', 'The Council\'s Secretary', 'Business Council on National Issues', {}),
+    line: (p, e) => `Members will know ${p.name}, ${titleOf(e)} ${spanLong(e)}. The Council is glad to have someone in public life who has read a balance sheet, and will say so when asked.` },
+};
+const PROV = { NL: 'Newfoundland', PE: 'Prince Edward Island', NS: 'Nova Scotia', NB: 'New Brunswick', QC: 'Quebec', ON: 'Ontario', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'the Yukon', NT: 'the Northwest Territories' };
+/** An institution's threads, with a word on the player's record where the place has reason to know it. */
+export function instRecord(id, threads, P) {
+  const I = INST[id];
+  const p = st()?.player;
+  if (!I || !p || !threads.length) return threads;
+  const e = rec().filter((x) => I.kinds.includes(x.kind)).sort((a, b) => OFFICES[b.kind].weight - OFFICES[a.kind].weight)[0];
+  if (!e) return threads;
+  const t = threads.find((x) => x.sticky) || threads[0];
+  const post = P('post', I.who(), 1, 2, '11:00', [I.line(p, e)], { id: `${t.id}-record` });
+  return threads.map((x) => (x === t ? { ...x, posts: [...x.posts, post] } : x));
+}

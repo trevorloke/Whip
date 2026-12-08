@@ -138,6 +138,21 @@ DESIGN §16 M0 names `state, rng, time, effects, validate, house, seats, npc, ev
 
 ---
 
+### 3.x The backstory (owner, 7 Dec: character creation and backstory)
+
+Creation is a life told in five questions; the old Bio Point ledger survives only as `creation.bpPreview`, the validator for choices made the old way (archetypes, tests).
+
+| Module | What |
+|---|---|
+| `life.js` | The cards (positions, trades, temperaments, catches, ambitions, the question that fits each position) and the sheet they give: `attrsFromLife` (every path has the same number of attribute steps), `lifeToChoices`, `lifeErrors`, fine-tuning (`tuneMove`). |
+| `rules/offices.js` | Offices held (mayor to Premier, union hall to pulpit), the governments and premiers of each province 1945–79, the provincial and civic banners, big-city mayors, the towns of the period with their papers, the "known for" cards. |
+| `record.js` | Pure: an entry's title, weight and banners; `newEntry` (pre-filled suggestions); `checkRecord`/`applyFix` (a possible life, with fixes instead of errors); `neighbours` (real figures as predecessors, successors, colleagues, opponents); `recordEffects` (standings, files, expectations, with the reasons in plain words); `presentOffice`. |
+| `biography.js` | Pure and seeded: `compose` (the life story, the press kit, the signature, the hometown paper, the timeline) and the player's edits (`syncBio`, `editBio`, `resolvePending`: an edited paragraph is never overwritten; an update is offered beside it). |
+| `backstory.js` | In the state: `applyBackstory` (called by `finalize`), `settlePeople` (the people a record implies, canon, what real figures remember), `writeBio`, `backstoryView`, after the start `setBiography`, `addToRecord`, `amendRecord`, `answerLater`, and `adoptOldSave`. |
+| `recordplay.js` | In play: `tickRecord` (weekly: the record's people ring, a change of colours, a present office's election), `recordQuests`, `raceSupport`, `presentLean`, `recordReach`, `homecoming`, and what the game master and the desk read (`recordBrief`, `recordHints`, `recordAdvice`, `recordAnswers`, `recordTopic`). |
+
+Player fields: `life` (the answers), `record[]`, `recordPeople[]`, `styledAs`, `stature`, `expect {level, label}`, `bannerMismatch`, `present` (a sitting mayor's or provincial member's office), `cityStanding`, `bio` (text) with `bioMeta {paras: [{key, auto, text, mine, pending}]}`, `bioKit`, `bioSig`, `paper`. Client: `ui/screens/create.js` (the builder), `ui/kit/officeform.js` (an office as a sentence with tappable blanks), `ui/screens/story.js` (the Career page's story panels), `ui/forum/recordposts.js`, `ui/styles/life.css`.
+
 ## 4. Data files and schemas
 
 ### 4.1 SOURCE files (produced elsewhere; copied in, never edited here)

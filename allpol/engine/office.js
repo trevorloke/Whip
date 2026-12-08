@@ -19,7 +19,7 @@ import { workNarration } from './worktold.js';
 import { knownCandidates, candidatesView, meetCandidate, meetByName, candName } from './candidates.js';
 import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
 import { knownNotables } from './notables.js';
-import { recordQuests, presentLean } from './recordplay.js';
+import { recordQuests, presentLean, homecoming } from './recordplay.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -689,6 +689,7 @@ export function chooseRiding(state, world, ridingId) {
   // a newcomer: known to nobody at home yet, an association that has only just met them
   p.meters.local = Math.min(p.meters.local, 30); p.association.health = Math.min(p.association.health, 50); p.caseQueue.length = 0;
   p.chosenRidingWeek = state.week;
+  try { homecoming(state, world); } catch { /* no record */ }   // unless the town is one that already knows them
   if (!p.people?.president) settleLocalPeople(state, world, r);
   if (pos(state) === 'candidate') p.contest = { kind: own ? 'nomination' : 'general', incumbentNpcId: holder && holder !== p.id ? holder : null, ridingId: r.id };
   // a nomination the leader guaranteed in another riding (a term agreed on joining the party: membership.joinParty)

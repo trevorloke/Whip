@@ -9,8 +9,8 @@ import { creationCatalog, ridingsForPicker, newGame, NOMINATION_OPEN } from '../
 import { openWeek } from '../forum/plan.js';
 import { sunburst } from '../kit/delight.js';
 import { STYLED, POSITION_CARDS, TEMPERS, FLAWS, SECOND_LANGUAGE, COLOURS, JOB, TUNE, blankLife, tradeCards, wantCards, lifeErrors, lifeToChoices, attrsFromLife, tuneMove, cleanTune, nativeFor, placesFor, bornDefault, answered, GAME_YEAR } from '../../engine/life.js';
-import { OFFICES, OFFICE_GROUPS, BANNERS, PROV_NAME, PROV_ORDER, PROV_REGION, PORTFOLIOS, SCALES, ENDED, BEGAN, PROV_ELECTIONS, FED_ELECTIONS, PLACES } from '../../engine/rules/offices.js';
-import { newEntry, checkRecord, applyFix, normalizeEntry, bannersFor, knownCards, bodyNames, recordEffects, titleOf, FILE_WORDS, MAX_ENTRIES } from '../../engine/record.js';
+import { OFFICES, OFFICE_GROUPS, PROV_NAME, PROV_ORDER, PROV_REGION, PLACES } from '../../engine/rules/offices.js';
+import { newEntry, checkRecord, applyFix, normalizeEntry, recordEffects, FILE_WORDS, MAX_ENTRIES } from '../../engine/record.js';
 import { compose, syncBio, bioText, editBio, resolvePending, bioPending, rewriteBio, BIO_MAX } from '../../engine/biography.js';
 import { lifeFromSheet } from '../../engine/backstory.js';
 import { entryView as officeEntry, setBlank as officeSet } from '../kit/officeform.js';
@@ -235,6 +235,7 @@ function stepLike(c) {
   ${q('And the catch your friends would add?', 'Optional. Nothing here is a scandal: it is temperament, and it buys you a little more ability elsewhere.', `<div class="ui-pills">${Object.entries(FLAWS).map(([k, v]) => chip('flaw', k, l.flaw === k, v.label)).join('')}</div>`)}
   ${q(native === 'fr' ? 'And in English?' : 'And in French?', '', `<div class="ui-pills">${SECOND_LANGUAGE.map((o) => chip('second', o.v, l.second === o.v, o.label)).join('')}</div>
     <p class="ui-life-native">First language: ${chip('native', 'en', native === 'en', 'English')}${chip('native', 'fr', native === 'fr', 'French')}</p>`)}
+  ${c.position === 'media' ? q('Privately, which way do you lean?', 'Optional. Nobody is told; it colours, a little, who trusts you.', `<div class="ui-pills">${[['PC', 'Conservative'], ['LIB', 'Liberal'], ['NDP', 'New Democrat']].map(([k, v]) => chip('lean', k, l.lean === k, v)).join('')}</div>`) : ''}
   ${q('One more thing about you', 'Optional: a line of colour.', `<div class="ui-pills">${colours.map(([k, v]) => chip('colour', k, l.colour === k, v.label)).join('')}</div>`)}`;
 }
 
@@ -382,6 +383,7 @@ export async function onAction(act, el) {
     else if (f === 'second') l.second = +v;
     else if (f === 'native') l.native = v;
     else if (f === 'colour') l.colour = l.colour === v ? null : v;
+    else if (f === 'lean') l.lean = l.lean === v ? null : v;
     else if (f === 'want') l.want = l.want === v ? null : v;
     again(); return true;
   }

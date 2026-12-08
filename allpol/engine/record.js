@@ -6,7 +6,7 @@
 // were; only the person in the chair changes. A Premier's banner is therefore the party that governed that province
 // in those years, and the real figures of the time become predecessors, successors, colleagues and opponents.
 // Nothing is ever invented about a real person beyond the office they held and where they stood.
-import { OFFICES, BANNERS, PROV_PARTIES, CIVIC_BANNERS, PREMIERS, FED_GOVERNMENTS, MAYORS, PROV_NAME, PROV_ADJ, PROV_REGION, PROV_SINCE, MEMBER_ABBR, LEGISLATURE, CAPITAL, PORTFOLIOS, SCALES, KNOWN_FOR, PLACES, BIG_CITIES, placeOf } from './rules/offices.js';
+import { OFFICES, BANNERS, PROV_PARTIES, CIVIC_BANNERS, PREMIERS, FED_GOVERNMENTS, MAYORS, PROV_NAME, PROV_ADJ, PROV_SINCE, MEMBER_ABBR, LEGISLATURE, CAPITAL, PORTFOLIOS, SCALES, KNOWN_FOR, BIG_CITIES, placeOf } from './rules/offices.js';
 import { PARTY_INFO } from './rules/creation.js';
 
 export const GAME_YEAR = 1979;
@@ -370,8 +370,8 @@ export function recordEffects(world, c) {
     if (d.profile) add('profile', d.profile * rcy);
     for (const [g, v] of Object.entries(d.groups || {})) add(`groups.${g}`, Math.round(v * mult * rcy * 10) / 10);
     for (const [f, v] of Object.entries(d.mastery || {})) files[f] = Math.max(files[f] || 0, Math.round(v * rcy));
-    if (d.portfolio && e.portfolio) { const f = [...PORTFOLIOS.prov, ...PORTFOLIOS.fed].find(([n]) => n === e.portfolio)?.[1]; if (f) files[f] = Math.max(files[f] || 0, Math.round((d.group === 'fed' ? 40 : 30) * rcy)); }
-    if (d.pickFile && e.file) files[e.file] = Math.max(files[e.file] || 0, Math.round(30 * rcy));
+    if (d.portfolio && e.portfolio) { const f = [...PORTFOLIOS.prov, ...PORTFOLIOS.fed].find(([n]) => n === e.portfolio)?.[1]; if (f) files[f] = Math.max(files[f] || 0, Math.round((d.group === 'fed' ? 65 : 60) * rcy)); }
+    if (d.pickFile && e.file) files[e.file] = Math.max(files[e.file] || 0, Math.round(60 * rcy));
     if (e.current && e.council) add('local', e.council === 'with' ? 2 : e.council === 'against' ? -2 : 0);
   }
   // caps: a record is a head start, never a walkover
@@ -401,7 +401,7 @@ export function recordEffects(world, c) {
     if (list.some((e) => e.kind === 'premier')) lines.push('At a First Ministers\' Conference you have sat on the other side of the table. On the constitution, energy and federal–provincial money, the House hears you as someone who has done it.');
     explain.push({ title: `Why ${PROV_NAME[pv]} knows your name`, lines });
   }
-  const fileNames = Object.entries(files).filter(([, v]) => v >= 15).sort((a, b) => b[1] - a[1]).map(([k]) => FILE_WORDS[k] || k.replace(/_/g, ' '));
+  const fileNames = Object.entries(files).filter(([, v]) => v >= 40).sort((a, b) => b[1] - a[1]).map(([k]) => FILE_WORDS[k] || k.replace(/_/g, ' '));
   if (fileNames.length) explain.push({ title: 'The files you know', lines: [`${cap1(listWords(fileNames.slice(0, 5)))}: you have run them, not read about them. What you write and say on them carries more weight from the first day, and ministers on those files return your calls.`] });
   const style = styleAs(rec);
   if (style) explain.push({ title: 'What they call you', lines: [`In the papers and in the House you are "${style}" before you are anything else. It opens doors, and it is the yardstick.`] });

@@ -321,6 +321,8 @@ export function placesFor(world, c, prov) {
   const out = [];
   const r = world?.ridingById?.[c.ridingId];
   if (r && r.prov === prov) for (const part of r.name.split(/[—–]/)) { const n = part.trim(); if (n && !/^(North|South|East|West|Centre|Nord|Sud|Est|Ouest)$/i.test(n)) out.push(placeOf(prov, n)); }
+  const home = String(c.life?.hometown || '').trim();
+  if (home && c.life?.homeProv === prov && !out.some((x) => x.name === home)) out.unshift(placeOf(prov, home));
   for (const p of PLACES[prov] || []) if (!out.some((x) => x.name === p.name)) out.push(p);
   return out;
 }
