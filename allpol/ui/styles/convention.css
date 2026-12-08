@@ -58,3 +58,7 @@
 .ui-cv-press { margin: 12px 0 0; padding-top: 10px; border-top: 2px dashed var(--u-edge); } .ui-cv-press h3 { margin: 0 0 6px; }
 .ui-cv-round h3 { margin: 10px 0 4px; }
 .ui-cv [aria-disabled="true"] { opacity: .55; }
+.ui-cv-fig { margin: 10px 0; } .ui-cv-ft small { display: block; color: var(--u-dim); font-weight: 400; } .ui-cv-fig td.ui-cv-ft { text-align: left; }
+.ui-cv-lean { position: relative; display: inline-block; width: 64px; height: 10px; border: 2px solid var(--u-edge); background: linear-gradient(90deg, var(--u-card2) 50%, var(--u-card) 50%); vertical-align: middle; }
+.ui-cv-lean i { position: absolute; top: -4px; width: 6px; height: 14px; margin-left: -3px; background: var(--u-edge); }
+.ui-cv-leans { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }

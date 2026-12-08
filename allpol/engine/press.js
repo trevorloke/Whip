@@ -528,8 +528,10 @@ export function assembleFeed(state, world, wt, facts = {}) {
       }
       // races, campaigns, by-elections and results are in the paper every week they are live (owner feedback 7 Dec)
       const sp = specialStories(state, world, { S, odef, brief }).filter((x) => !(lead.topic === 'election' && x.topic === 'election' && x.body === lead.body));
-      const spPick = sp.length ? sp[(i + state.week) % sp.length] : null;
-      if (spPick && !printed.has(spPick.headline) && (i < 2 || (i + state.week) % 2 === 0)) { stories.unshift({ headline: spPick.headline, deck: spPick.deck || null, body: spPick.body, byline: reporterFor(state, world, o.outlet_id), photo: null, tag: 'world', topic: spPick.topic, kicker: spPick.topic === 'leadership' ? 'LEADERSHIP' : 'ELECTION', long: true }); printed.add(spPick.headline); }
+      // the pieces a paper must carry this week (a convention's three days, its count, the column) go one to a paper
+      const must = sp.filter((x) => x.must);
+      const spPick = i < must.length ? must[i] : sp.length ? sp[(i + state.week) % sp.length] : null;
+      if (spPick && !printed.has(spPick.headline) && (spPick.must || i < 2 || (i + state.week) % 2 === 0)) { stories.unshift({ headline: spPick.headline, deck: spPick.deck || null, body: spPick.body, byline: reporterFor(state, world, o.outlet_id), photo: null, tag: 'world', topic: spPick.topic, kicker: spPick.kicker || (spPick.topic === 'leadership' ? 'LEADERSHIP' : 'ELECTION'), long: true }); printed.add(spPick.headline); }
     }
     // something from the member's past surfaced this week: the riding paper and the tabloid print it (player review)
     const surfacedNow = state.log.filter((l) => l.week === state.week && l.type === 'baggage_surfaced');

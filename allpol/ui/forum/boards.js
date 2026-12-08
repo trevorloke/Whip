@@ -8,6 +8,7 @@ import { postsFor, playerThreads, readCount, ui } from './store.js';
 import * as C from './chatter.js';
 import { makeRooms, standing } from './rooms.js';
 import { makeCorner, suspendedNotice } from './corner.js';
+import { makeConventionBoards } from './convboards.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -94,6 +95,7 @@ const NOT_MP = 'Only Members of Parliament speak and vote in the House. You can 
 // The standing rooms (bills, committees, the Senate, the party rooms, the ministries, by-elections, the lobbies, the
 // world desk, PMO, cabinet, the department) are written from the game as it stands: rooms.js.
 const R = makeRooms({ P, weeksBack, sittingWeeks, regionalName });
+const CV = makeConventionBoards({ P });
 const CORNER = makeCorner({ P });
 
 // ------------------------------------------------------------------------------------------------ the boards
@@ -122,6 +124,7 @@ const CATS = [
     { id: 'whip', name: "The Whip's office", icon: 'mace', priv: true, show: (c) => c.caucus, desc: 'Whip notices, vote instructions, pairing and discipline.', kinds: () => ['post'], threads: whipThreads },
     { id: 'pmo', name: "The Prime Minister's Office", icon: 'key', priv: true, show: (c) => c.pmo, desc: 'The Langevin Block. Staff and ministers.', kinds: () => ['post'], threads: R.pmoThreads },
     { id: 'hq', name: 'Party headquarters', icon: 'dollar', desc: 'Fundraising, membership, policy resolutions and the next convention.', kinds: () => ['post'], threads: R.hqThreads },
+    { id: 'convention', name: 'The party convention', icon: 'ballot_box', priv: true, desc: 'Every two years: the contest for the host city, the resolutions book, the count on the leader, and the three days themselves.', kinds: () => ['post'], threads: CV.partyThreads },
     { id: 'party_forum', name: 'Party forum (grassroots)', icon: 'speech', desc: 'Members across the country: resolutions, complaints, leadership chatter.', kinds: () => ['post'], threads: R.partyForumThreads },
   ] },
   { id: 'independents', title: 'No party', desc: 'For members and others who sit outside every party.', show: (c) => c.outside, boards: [
@@ -136,6 +139,7 @@ const CATS = [
   ] },
   { id: 'media', title: 'Press Gallery and media', desc: 'The papers, the wire, radio and television. Note they might be biased.', boards: [
     { id: 'newsstand', name: 'The Newsstand', icon: 'newspaper', desc: 'Several full papers each week: front pages, articles, editorials, columns, letters, cartoons, polls.', href: '#news', kinds: () => [], threads: () => [] },
+    { id: 'conventions', name: 'The convention floor', icon: 'ballot_box', desc: 'Every party\'s policy convention as the Gallery had it: the cities, the resolutions, the floor votes and the count on the leader.', kinds: () => ['post'], threads: CV.floorThreads },
     { id: 'editorials', name: 'Editorials and polls', icon: 'ballot_box', desc: 'What the papers think and what the pollsters say. Each pollster has a lean; each paper has a stance.', kinds: () => ['letter'], threads: editorialThreads },
     { id: 'releases', name: 'Press releases', icon: 'typewriter', desc: 'Every MP\'s and party\'s releases, one thread each. Only the Game Master answers a release; then it closes.', kinds: () => ['press_release'], threads: releaseThreads },
     { id: 'scrums', name: 'Scrums', icon: 'microphone', desc: 'Outside the Chamber after QP: reporters, notebooks and microphones.', kinds: () => [], threads: scrumThreads },
@@ -223,7 +227,7 @@ export const SUBFORUMS = {
   commons: ['business', 'bills', 'committees', 'hansard', 'senate'],
   qp: ['so43'],
   caucus: ['regional_caucus', 'caucus_committees', 'whip'],
-  hq: ['party_forum'],
+  hq: ['convention', 'party_forum'],
   cabinet: ['department', 'treasury'],
   editorials: ['columns', 'letters', 'bookshop'],
   broadcast: ['scrums', 'gossip'],

@@ -531,6 +531,8 @@ function closeConvention(state, world, conv) {
   const leader = nameOf(state, world, conv.leaderAtVote || P.leaderId) || 'the leader';
   note(state, conv, 'vote', `${partyName(state, k)} convention, ${conv.host?.name || ''}: ${v.approve.toLocaleString('en-CA')} of ${v.valid.toLocaleString('en-CA')} delegates approve of ${conv.leaderName || leader}'s leadership, ${v.pct} per cent. ${v.band === 'out' ? 'Under the party\'s rule the leader is out, and a leadership race opens.' : v.band === 'weak' ? (conv.aftermath?.decision === 'resigns' ? 'The leader will step down.' : conv.aftermath?.decision === 'stays' ? 'The leader says the mandate is enough and will stay.' : 'The leader is consulting.') : 'The leader is confirmed.'}`);
   state.log.push({ week: state.week, type: 'convention_held', party: k, city: conv.host?.id || null, approval: v.pct, band: v.band });
+  // the three days are written down once, as they went: the papers, the forum and the player read the same account
+  try { stages.afterClose?.(state, world, conv); } catch { /* the record is told when it is first read */ }
 }
 function buildFollowups(state, world, conv, { carried, atOdds }) {
   const p = state.player, k = conv.party, pos = posOf(state);

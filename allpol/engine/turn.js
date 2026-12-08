@@ -1,6 +1,7 @@
 // The weekly turn (ARCH §6): beginWeek (code only), the open phase (api.js), resolveWeek in strict code order
 // (§6.3), the one world_turn call, the feed and the wrap; fast-forward batches; NMR holds; the M1a set pieces and
 // the chapter end; and the code-only continuation (to 1981) for the M0 sims.
+import { convSlots } from './convscene.js';
 import { worldEventsDue, currentNamesDeep, fitAnchor } from './history.js';
 import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR, STRESS } from './rules/balance.js';
 import { DOC_KINDS, DESK_MULT } from './rules/writing.js';
@@ -302,7 +303,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   forum[wk] = slots.map((sl) => ({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, replyTo: sl.reply_to || null, text: gmPosts[sl.slot_id] || deskForumPost(state, world, sl, { S }), gm: !!gmPosts[sl.slot_id] }));
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
-  if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
+  if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world), ...convSlots(state, world, wk + 1)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
   // a private word from the GM's desk, now and then
   const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S }) : null);
   // 18. feed and wrap
@@ -419,7 +420,8 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
 function sceneSlotsFor(state, world) {
   const cap = LIMITS.world_turn?.sceneLines || 20;
   const aide = aideSlots(state, { max: 5 });
-  const live = [...qpSlots(state, world, state.week + 1), ...debateSlots(state, world)];
+  // a convention that sits next week takes the first places; the Question Period slots give way within the same cap
+  const live = [...convSlots(state, world, state.week + 1), ...debateSlots(state, world), ...qpSlots(state, world, state.week + 1)];
   return [...live.slice(0, cap - aide.length), ...aide, ...workSlots(state, { max: 3 })].slice(0, cap).map(({ speaker_id, to_id, topic_id, ...x }) => x);
 }
 /** What a later world turn needs to know of an earlier week it also covers (a two-week turn, a fast-forward). */

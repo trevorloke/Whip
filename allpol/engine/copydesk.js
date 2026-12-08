@@ -4,6 +4,7 @@
 // campaigns under way, the party lines on the live issues and what the player did. It never invents a number.
 // French outlets and francophone people appear in English, as if translated; names and mastheads stay French.
 // Pure functions of (state, world); no randomness beyond a hash of week and outlet, so a save replays the same paper.
+import { conventionStories, conventionGraphics, conventionTopic } from './convpress.js';
 import { im, linesFor } from './issuemeta.js';
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
@@ -404,6 +405,8 @@ export function electionStory(state, world, rep, { S, odef = {}, k = 0 } = {}) {
 export function specialStories(state, world, { S = situation(state, world), odef = {}, brief = null } = {}) {
   const out = [];
   for (const rep of S.reports) out.push(electionStory(state, world, rep, { S, odef }));
+  // the parties' policy conventions: the three days, the count, the contest for the host city (convpress.js)
+  try { out.push(...conventionStories(state, world, { odef })); } catch { /* the paper goes to press without it */ }
   for (const r of S.decided) if (r.ballots.length) out.push(conventionStory(state, world, r, { S, odef }));
   if (S.campaign) out.push(campaignStory(state, world, { S, odef, brief }));
   for (const r of S.races) out.push(raceStory(state, world, r, { S, odef }));
@@ -473,6 +476,7 @@ export function tvGraphics(state, world, { S = situation(state, world), brief = 
   const bar = (p, value, note = null) => ({ label: partyNick(state, p), party: p, value, note });
   for (const rep of S.reports.filter((r) => r.kind === 'general')) out.push({ id: 'G-election', kind: 'bars', title: 'Election result: seats won', max: S.total, rows: Object.entries(rep.seats).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([p, n]) => bar(p, n, rep.prevSeats?.[p] != null ? `${n - rep.prevSeats[p] >= 0 ? '+' : ''}${n - rep.prevSeats[p]}` : null)), foot: `${S.majority} needed for a majority` });
   for (const r of [...S.decided, ...S.races].slice(0, 1)) out.push(r.ballots.length ? { id: `G-ballot-${r.party}`, kind: 'bars', title: `${r.name} convention: final ballot`, max: 100, unit: '%', rows: r.ballots[r.ballots.length - 1].results.map((x) => ({ label: r.cands.find((c) => c.id === x.id)?.name || 'Candidate', party: r.party, value: x.share })), foot: `Ballot ${r.ballots.length}` } : { id: `G-race-${r.party}`, kind: 'bars', title: `${r.name} leadership: delegate estimates`, max: 100, unit: '%', rows: r.cands.slice(0, 5).map((c) => ({ label: c.name, party: r.party, value: c.share, note: `${c.delegates}` })), foot: `${r.delegates} delegates; convention in ${r.weeksLeft} week${r.weeksLeft === 1 ? '' : 's'}` });
+  try { out.push(...conventionGraphics(state, world)); } catch { /* no graphic */ }
   if (S.divisions.length) { const d = S.divisions[S.divisions.length - 1]; out.push({ id: 'G-division', kind: 'tally', title: truncWords(d.title || d.motion || 'The division', 10), rows: [{ label: 'Yeas', value: d.yeas }, { label: 'Nays', value: d.nays }], foot: d.confidence ? (d.survived ? 'The government survives' : 'The government is defeated') : d.yeas > d.nays ? 'Carried' : 'Negatived' }); }
   if (S.poll?.national) out.push({ id: 'G-poll', kind: 'bars', title: `${S.poll.pollster || 'Gallup'}: voting intention`, max: 60, unit: '%', rows: Object.keys(S.poll.national).filter((p) => p !== 'OTH' && S.poll.national[p] >= 1).sort((a, b) => S.poll.national[b] - S.poll.national[a]).map((p) => bar(p, round(S.poll.national[p], 0), S.prevPoll?.national?.[p] != null ? `${round(S.poll.national[p] - S.prevPoll.national[p], 0) >= 0 ? '+' : ''}${round(S.poll.national[p] - S.prevPoll.national[p], 0)}` : null)), foot: `Published ${S.poll.published || ''}`.trim() });
   if (S.campaign && brief?.seats && Object.keys(brief.seats).length) out.push({ id: 'G-projection', kind: 'bars', title: 'Seat projection on this week\'s polls', max: S.total, rows: Object.entries(brief.seats).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([p, n]) => bar(p, n)), foot: `${S.majority} needed for a majority` });
@@ -517,7 +521,7 @@ export function composeBroadcast(state, world, { S = situation(state, world), ou
   seg.push(report(lead, 0));
   const g1 = graphics.find((g) => /election|ballot|race|division/.test(g.id)) || graphics.find((g) => g.id === 'G-poll') || graphics[0];
   if (g1) seg.push({ kind: 'graphic', title: g1.title, speaker: anchor, graphicId: g1.id, text: `${pk(['Here is how that looks in numbers.', 'The figures, as they stand tonight.', 'Put on the board, it looks like this.'], outletId, S.wk)} ${cap1(readGraphic(g1))}. ${g1.foot ? `${g1.foot}.` : ''}`.trim() });
-  for (const sp of special.slice(0, 2)) seg.push({ kind: 'report', title: truncWords(sp.headline, 12), speaker: pk(ctv ? ['Marjorie Tate, on the campaign'] : ['Hugh Carmody, with the campaign', 'Louise Arcand, at the convention hall'], outletId, sp.headline), graphicId: null, text: sp.body.slice(0, 3).join(' ') });
+  for (const sp of special.slice(0, 2)) seg.push({ kind: 'report', title: truncWords(sp.headline, 12), speaker: sp.topic === 'convention' ? (ctv ? 'Marjorie Tate, at the convention' : 'Louise Arcand, at the convention hall') : pk(ctv ? ['Marjorie Tate, on the campaign'] : ['Hugh Carmody, with the campaign', 'Louise Arcand, at the convention hall'], outletId, sp.headline), graphicId: sp.topic === 'convention' ? (graphics.find((g) => /^G-conv-/.test(g.id))?.id || null) : null, text: sp.body.slice(0, sp.topic === 'convention' ? 4 : 3).join(' ') });
   if (items[1]) seg.push(report(items[1], 1));
   const g2 = graphics.find((g) => g !== g1 && (g.id === 'G-poll' || g.id === 'G-econ' || g.id === 'G-seats' || g.id === 'G-projection'));
   if (g2) seg.push({ kind: 'graphic', title: g2.title, speaker: anchor, graphicId: g2.id, text: `${cap1(readGraphic(g2))}.${g2.id === 'G-econ' ? ' Those are the figures every household budget in the country is built on.' : g2.id === 'G-seats' ? ` ${S.minority ? `The government is ${num(S.short)} short.` : 'The government has its majority.'}` : ''}` });
@@ -555,6 +559,7 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   for (const r of S.reports.slice(0, 1)) topics.push({ topic: r.kind === 'by' ? `the ${r.name} by-election` : 'the election result' });
   for (const r of [...S.decided, ...S.races].slice(0, 1)) topics.push({ topic: `the ${r.name} leadership`, raceId: r.id });
   if (S.campaign) topics.push({ topic: 'the campaign' });
+  try { const cv = conventionTopic(state, world); if (cv) topics.push(cv); } catch { /* no topic */ }
   for (const s of stories.slice(0, 4)) if (s?.title) topics.push({ topic: s.title, issueId: s.issueId || null });
   if (!topics.length) topics.push({ topic: 'the week in the House' });
   const who = [...rot(mine, 5, 'c').map((id) => ['colleague', id]), ...rot(others, 5, 'r').map((id) => ['rival', id]), ...rot(reps, 2, 'g').map((id) => ['reporter', id])];

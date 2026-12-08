@@ -363,3 +363,52 @@ test('a player who leads: writes the speech, faces the vote, and chooses for the
   } else assert.ok(['out', 'safe'].includes(sc.vote.band));
   assert.deepEqual(g.invariants(), []);
 });
+
+test('coverage and community: every paper carries the convention, the newscast has the count, the forum has the book, the game master has it all', async () => {
+  const { conventionStories, conventionGraphics, forumThreads, forumFigure } = await import('../../engine/convpress.js');
+  const { convSlots } = await import('../../engine/convscene.js');
+  const { liveLines } = await import('../../engine/live.js');
+  const g = await game({ seed: 7 });
+  const kinds = new Set();
+  let slots = 0, sawEstimate = false;
+  while (g.week < 26) {
+    await g.holdWeek(); g.nextWeek();
+    for (const s of conventionStories(g.state, g.world, { odef: { id: 'O-test' } })) { kinds.add(s.headline.replace(/[\d.]+/g, '#')); assert.ok(s.body.length >= 2 && s.body.every((p) => p && !/undefined|NaN|\bcv_|\bnull\b/.test(p)), s.headline); }
+    slots = Math.max(slots, convSlots(g.state, g.world).length);
+    if (liveLines(g.state, g.world).some((l) => /^Policy convention.*organisers put approval/.test(l))) sawEstimate = true;
+  }
+  assert.ok(kinds.size >= 10, `the contest, the order paper and the three days all made the papers (${kinds.size} different stories)`);
+  assert.ok(slots >= 3, 'the game master is offered the movers\' speeches for the week before');
+  assert.ok(sawEstimate, 'and is told where the count stands');
+  const c = g.state.conventions.list.find((x) => x.party === 'NDP');
+  assert.equal(c.status, 'held');
+  const st = conventionStories(g.state, g.world, { odef: { id: 'O-test' } }).filter((s) => s.must);
+  assert.equal(st.length, 6, 'the result, the floor, a column, the opening, the rivals and the host city');
+  assert.ok(st[0].body.join(' ').length > 1200 && st[1].body.join(' ').length > 1200, 'long pieces');
+  assert.ok(st[0].body.some((p) => /^"|: "/.test(p)), 'the speech is quoted');
+  const other = conventionStories(g.state, g.world, { odef: { id: 'O-other' } }).filter((s) => s.must);
+  assert.notDeepEqual(other.map((s) => s.headline), st.map((s) => s.headline), 'each paper writes its own');
+  const feed = g.state.press.feed[g.week - 1];
+  const printed = feed.pages.flatMap((p) => [p.lead, ...(p.stories || [])]).filter((s) => s && /CONVENTION|ANALYSIS/.test(s.kicker || ''));
+  assert.ok(printed.length >= 4, `the papers of the week carry it (${printed.length})`);
+  const G = conventionGraphics(g.state, g.world);
+  assert.ok(G.find((x) => /^G-conv-/.test(x.id)).rows[0].value === c.vote.pct && /50/.test(G[0].foot) && /70/.test(G[0].foot), 'the count graphic marks the two lines');
+  assert.ok(liveLines(g.state, g.world).some((l) => new RegExp(`^Policy convention.*${String(c.vote.pct).replace('.', '\\.')} per cent`).test(l)), 'the result is in the game master\'s context');
+  const inside = forumThreads(g.state, g.world, c, { inside: true }), outside = forumThreads(g.state, g.world, c, { inside: false });
+  assert.ok(inside.length >= 5 && inside.some((t) => t.sticky && t.posts[0].figure === 'book') && inside.some((t) => /Sunday/.test(t.title)), 'the party\'s room: the book as a reference post, and daily threads');
+  assert.ok(outside.length >= 4 && inside.flatMap((t) => t.posts).length > outside.flatMap((t) => t.posts).length, 'the public floor carries less than the party\'s own room');
+  assert.ok(forumFigure(g.state, g.world, c, 'book').rows.length >= 5 && forumFigure(g.state, g.world, c, 'count').regions.length === 5);
+  assert.ok(g.state.lastWrap.crossings?.some?.((x) => /convention/i.test(x.text)) || (g.state.continuityWire || []).some((x) => /convention/i.test(x.text)), 'and it is in the turn report');
+});
+
+test('long games: an old convention is kept as a summary that still opens, and speeches do not repeat', async () => {
+  const g = await game({ seed: 5 });
+  const s = g.state, w = g.world;
+  const speeches = [];
+  for (let wk = s.week; wk < 700; wk++) { s.week = wk; s.date = new Date(Date.UTC(1979, 5, 4) + (wk - 1) * 7 * 864e5).toISOString().slice(0, 10); tickConventions(s, w); tickRaces(s, w); }
+  for (const c of s.conventions.list) { const sc = convScene(s, w, c.id); assert.ok(sc.id === c.id && sc.steps.length === 9, `${c.id} opens`); if (c.status === 'held') { assert.ok(sc.vote && !sc.live.current && (c.trimmed ? sc.book.items.length >= 3 : sc.live.beats.length >= 10), c.id); const sp = sc.live.beats.find((b) => b.id === 'speech'); if (sp?.lines) speeches.push(sp.lines.map((l) => l.text)); } }
+  assert.ok(s.conventions.list.some((c) => c.trimmed) && speeches.length >= 4);
+  const all = speeches.flat();
+  const dup = all.length - new Set(all).size;
+  assert.ok(dup <= all.length * 0.12, `speech passages are not repeated across conventions (${dup} of ${all.length})`);
+});

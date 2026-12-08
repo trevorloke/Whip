@@ -246,12 +246,24 @@ export function politicsOf(state, world, conv, city) {
   const mine = ro[k] || 0;
   const top = Math.max(...Object.entries(ro).filter(([x]) => x !== k && x !== 'OTH').map(([, v]) => v), 0);
   const gap = mine - top;
-  if (gap > 12) { pts += BID.granted; reasons.push(`${city.region === 'BC' ? 'British Columbia' : city.region} is the party's heartland and feels taken for granted`); }
-  else { const mw = BID.mustWin * (1 - Math.min(1, Math.abs(gap) / BID.mustWinGap)); pts += mw; if (mw >= 7) reasons.push(`${city.region === 'BC' ? 'British Columbia' : city.region} is where the next election is won or lost (${gap >= 0 ? 'ahead' : 'behind'} by ${Math.abs(round(gap, 0))} there)`); else if (gap < -BID.mustWinGap) reasons.push(`the party is far behind in ${city.region === 'BC' ? 'British Columbia' : city.region}`); }
+  const RL = { BC: 'British Columbia', Prairies: 'the Prairies', Atlantic: 'Atlantic Canada' }[city.region] || city.region;
+  if (gap > 12) { pts += BID.granted; reasons.push(`${RL} is the party's heartland and feels taken for granted`); }
+  else {
+    // a party behind everywhere measures a region against its own best: where it is nearest to winning seats
+    const gapIn = (reg) => { const x = regionalOpinion(state, world, reg); return (x[k] || 0) - Math.max(...Object.entries(x).filter(([y]) => y !== k && y !== 'OTH').map(([, v]) => v), 0); };
+    const best = Math.max(...REGIONS.map(gapIn));
+    const trailing = best < -3;   // the party leads nowhere
+    const rel = trailing ? gap - best : gap;
+    const mw = BID.mustWin * (1 - Math.min(1, Math.abs(rel) / BID.mustWinGap));
+    pts += mw;
+    if (trailing) reasons.push(rel >= -3 ? `${RL} is where the party is nearest to new seats (behind by ${Math.abs(round(gap, 0))}, its best showing anywhere)` : rel >= -10 ? `the party is behind by ${Math.abs(round(gap, 0))} in ${RL}: ground that could be made up` : `the party trails badly in ${RL} (by ${Math.abs(round(gap, 0))}); a convention there would be a statement of intent`);
+    else if (mw >= 7) reasons.push(`${RL} is where the next election is won or lost (${gap >= 0 ? 'ahead' : 'behind'} by ${Math.abs(round(gap, 0))} there)`);
+    else if (gap < -BID.mustWinGap) reasons.push(`the party is far behind in ${RL} and has to be seen there`);
+  }
   if (city.lang !== 'en' && ((P.strength?.QC ?? 50) < 45 || k === 'SC')) { pts += BID.language; reasons.push(k === 'SC' ? 'a French-speaking hall for a party whose members are in Quebec' : 'a convention held partly in French, in a province where the party is weak'); }
   const lp = leaderProv(state, world, k);
   if (lp && lp === city.prov) { const weak = (P.leaderSecurity ?? 70) < 55; pts += weak ? BID.leaderHomeWeak : BID.leaderHome; reasons.push(weak ? 'the leader\'s own province, which a leader in trouble should not be seen to hide in' : 'the leader\'s own province'); }
-  if (cy.lastRegion && cy.lastRegion === city.region) { pts += BID.sameRegion; reasons.push(`the last convention was in ${cy.lastRegion === 'BC' ? 'British Columbia' : cy.lastRegion} too`); }
+  if (cy.lastRegion && cy.lastRegion === city.region) { pts += BID.sameRegion; reasons.push(`the last convention was in ${{ BC: 'British Columbia', Prairies: 'the Prairies', Atlantic: 'Atlantic Canada' }[cy.lastRegion] || cy.lastRegion} too`); }
   if (cy.runnerUp === city.id) { pts += BID.runnerUp; reasons.push('it lost narrowly last time and was promised a hearing'); }
   return { pts: round(clamp(pts, -8, BID.politics), 1), reasons, gap: round(gap, 1) };
 }
@@ -668,7 +680,7 @@ export function rollCycle(state, conv) {
   cy.slot = Math.max(conv.nominal + CYCLE, conv.week + CYCLE - 26);
 }
 /** Hooks the floor module fills in (kept apart so that this file is only the calendar and the bids). */
-export const stages = { call: null, deadline: null, order: null, book: null, hold: null, weekly: null };
+export const stages = { call: null, deadline: null, order: null, book: null, hold: null, weekly: null, afterClose: null };
 /** Once a week, from continuity: call conventions that are due, and move each one through its steps. Returns news lines. */
 export function tickConventions(state, world) {
   const S = ensureConventions(state, world);

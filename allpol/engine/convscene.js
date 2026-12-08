@@ -10,7 +10,8 @@ import { applyDelta } from './effects.js';
 import { logLive } from './liverecord.js';
 import { freeHours } from './conversations.js';
 import { liveIssues } from './issues.js';
-import { ensureConventions, convById, pendingConv, calendarView, bidView, bidAct, bidRole, partyName, nameOf, homeCity, convDates, convDays, person, listOf, note, MS, STAGE_LABEL, cityOf, applyPitch } from './conventions.js';
+import { outsideCaucus, mem } from './membership.js';
+import { stages, ensureConventions, convById, pendingConv, calendarView, bidView, bidAct, bidRole, partyName, nameOf, homeCity, convDates, convDays, person, listOf, note, MS, STAGE_LABEL, cityOf, applyPitch } from './conventions.js';
 import { runBeat, beatsOf, dayOfBeat, paperOf, keyResolutions, estimate, hallMood, floorRecord, committeeOf, fileOf, sideOf, leaderChoice, followAct, finishConvention, vp, adoptedLine } from './convfloor.js';
 import { openingText, moodWord, workshopText, workshopYou, SUITES, suiteText, suitesPublic, debateLines, playerLines, voteText, plenaryYou, nightText, speechLines, playerSpeechLines, STANCES, speechVerdict, countLines, resultText, aftermathText, leaderAdvice, statusLines, convFacts, dayName, regionName, cap, num } from './convlines.js';
 import { HOURS, LABOUR_PARTIES, WORKSHOPS, REGIONS, VOTE, FLOOR, LEAD, WINGS, EVERGREEN, POLES } from './rules/conventions.js';
@@ -27,8 +28,10 @@ export function convRole(state, world, conv) {
   const hostMayor = pos === 'mayor' && !!conv.host && home?.id === conv.host.id;
   if (pos === 'media') return { id: 'press', label: 'In the press room', vote: false, floor: false, inside: false, hostMayor: false };
   // a member suspended from caucus, or sitting as an independent, watches like anyone outside the party
-  const out = p.party !== conv.party || p.party === 'OTH' || p.membership?.status === 'suspended' || p.suspended;
-  if (out) return { id: hostMayor ? 'host' : 'watch', label: hostMayor ? 'The host mayor, at the head table on Friday' : 'Watching through the coverage', vote: false, floor: false, inside: false, hostMayor };
+  let suspended = false;
+  try { suspended = outsideCaucus(state) && (mem(state).home || p.party) === conv.party; } catch { suspended = false; }
+  const out = p.party !== conv.party || p.party === 'OTH' || suspended;
+  if (out) return { id: hostMayor ? 'host' : 'watch', label: hostMayor ? 'The host mayor, at the head table on Friday' : suspended ? 'Outside the caucus: watching through the coverage' : 'Watching through the coverage', vote: false, floor: false, inside: false, hostMayor };
   if (state.parties[conv.party]?.leaderId === p.id) return { id: 'leader', label: 'The leader', vote: false, floor: true, inside: true, hostMayor };
   if (pos === 'mp' || pos === 'senator') return { id: 'caucus', label: 'A caucus delegate, in the front rows', vote: true, floor: true, inside: true, hostMayor };
   if (pos === 'mla') return { id: 'provincial', label: 'With the provincial wing\'s table', vote: true, floor: true, inside: true, hostMayor };
@@ -107,6 +110,7 @@ function tell(state, world, conv, beat, role) {
   B.told = T;
   return T;
 }
+stages.afterClose = (state, world, conv) => { const role = convRole(state, world, conv); for (const b of beatsOf(conv)) tell(state, world, conv, b, role); };
 /** Lines the game master wrote for this convention's debates and speech (scene slots), if any. */
 function gmDebate(state, conv, x) {
   const g = {};
@@ -295,15 +299,16 @@ export function convScene(state, world, id = null) {
     out.live = { strip: null, mood: null, attend: S.attend, attendOptions: needAttend ? attendOptions(state, world, conv, role) : null, beats: [], current: null, over: done, open: state.phase === 'open' && !held };
     if (role.id === 'host' && !S.attend && !held) out.live.attendOptions = attendOptions(state, world, conv, role).filter((o) => ['all', 'tv'].includes(o.id)).map((o) => (o.id === 'all' ? { ...o, label: 'Go to the hall on Friday to welcome them', hours: HOURS.day + travelHours(state, world, conv), ok: HOURS.day + travelHours(state, world, conv) <= freeHours(state) + 1e-9, preview: 'You sit at the head table for the opening and give the city\'s welcome; the rest you follow in the coverage.' } : { ...o, label: 'Send a letter of welcome and follow the coverage', hours: 0, ok: true, why: null, preview: 'An alderman reads your letter.' }));
     beats.forEach((b, i) => { if (S.beats[b]) { const T = tell(state, world, conv, b, role); out.live.beats.push({ id: b, title: beatTitle(conv, b), day: dayOfBeat(b), dayName: dayName(dayOfBeat(b)), ...T, choice: S.beats[b].choice ? true : false }); } });
-    if (!done && !needAttend && !out.live.attendOptions && state.phase === 'open') {
+    if (!done && !held && !needAttend && !out.live.attendOptions && state.phase === 'open') {
       const b = beats[at];
       out.live.current = ahead(state, world, conv, b, role);
       const key = keyResolutions(conv).length;
       out.live.strip = `${dayName(dayOfBeat(b))} · ${cap(conv.host.hall.replace(/^the /, ''))} · ${/^plenary/.test(b) ? `Resolution ${+b.slice(7) + 1} of ${key}` : beatTitle(conv, b)}`;
       out.live.day = dayOfBeat(b);
-    } else if (!done && state.phase !== 'open') out.live.closed = 'The week is over: what was left of the convention went on without you.';
+    } else if (!done && !held && state.phase !== 'open') out.live.closed = 'The week is over: what was left of the convention went on without you.';
     out.live.mood = hallMood(state, world, conv);
     out.live.moodWord = moodWord(out.live.mood);
+    if (held) out.live.over = true;
     out.live.left = done ? 0 : beats.length - at;
     out.live.warn = !done && !held && S.attend && S.attend !== 'tv' ? `If you end the turn now, the rest of the convention goes on without you: ${role.vote ? 'your ballot is not cast' : role.id === 'leader' ? 'the hall votes without hearing you' : 'you take no further part'}.` : null;
   }
@@ -618,3 +623,19 @@ export function conventionStatus(state, world) {
   return out.slice(0, 2);
 }
 export { attendOptions, resDraft, speechDraft, pitchDraft };
+
+/**
+ * Scene slots for the game master (world_turn sceneSlots): the movers' speeches for a convention that sits next
+ * week, one per leading resolution, so the live game master writes the floor in its own words. Desk mode writes them
+ * itself (convlines.js).
+ */
+export function convSlots(state, world, week = state.week + 1) {
+  const out = [];
+  for (const c of state.conventions?.list || []) {
+    if (c.week !== week || !c.host || ['held', 'cancelled'].includes(c.status)) continue;
+    const pn = partyName(state, c.party);
+    for (const x of paperOf(c).filter((y) => !y.player).slice(0, 4)) out.push({ slot_id: `cv-${c.id}-${x.id}-mover`, kind: 'convention', speaker: x.sponsor.name, speaker_id: x.sponsor.npcId || null, party: c.party, role: `${x.sponsor.role}, moving a resolution at the ${pn} policy convention in ${c.host.name}`, to: null, topic: x.short, topic_id: x.issueId || null,
+      note: `a mover's speech from a floor microphone, addressed to Mr. Chairman and the delegates; the resolution: that the party ${x.clause}; the leader's office is ${x.leaderSide > 0 ? 'for it' : x.leaderSide < 0 ? 'against it' : 'neutral'}; the membership ${x.memberLean >= 0.3 ? 'likes it' : x.memberLean <= -0.3 ? 'is cool to it' : 'is split'}` });
+  }
+  return out.slice(0, 4);
+}
