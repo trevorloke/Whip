@@ -19,6 +19,7 @@ import { workNarration } from './worktold.js';
 import { knownCandidates, candidatesView, meetCandidate, meetByName, candName } from './candidates.js';
 import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
 import { knownNotables } from './notables.js';
+import { recordQuests, presentLean } from './recordplay.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -277,7 +278,7 @@ export function takeQuest(state, world, id) {
   const o = ensureOffice(state);
   const t = QUEST_POOL.find((q) => q.id === id) || o.questOffers.find((q) => q.id === id);
   if (!t || o.quests.some((q) => q.id === id && q.status === 'active')) return { ok: false, error: 'Not on offer.' };
-  const q = questFrom(state, QUEST_POOL.find((x) => x.id === id) || t, riding(state, world));
+  const q = questFrom(state, QUEST_POOL.find((x) => x.id === id) || { weeks: 8, reward: {}, ...t }, riding(state, world));
   o.quests.push(q);
   o.questOffers = o.questOffers.filter((x) => x.id !== id);
   return { ok: true, quest: q, text: `Taken on: ${q.title}. Due by week ${q.due}.` };
@@ -286,6 +287,9 @@ function offerQuests(state, world, rng) {
   const o = state.player.office;
   if (pos(state) === 'media') return; // a reporter keeps no promises to constituents
   if (o.questOffers.length >= 2) return;
+  // errands that grow from the player's own record come first: home's project, the old government's decisions, an invitation back
+  const rq = recordQuests(state, world).filter((q) => !o.quests.some((x) => x.id === q.id) && !o.questOffers.some((x) => x.id === q.id));
+  if (rq.length && !o.questOffers.some((x) => String(x.id).startsWith('qr_')) && rng.chance(state.week <= 3 ? 0.9 : 0.35)) { o.questOffers.push(rq[rng.int(0, rq.length - 1)]); return; }
   const r = riding(state, world);
   const used = new Set([...o.quests.map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
   // a quest about a town needs a town; the association's needs a riding; a lobbyist's promises are to clients
@@ -513,7 +517,7 @@ export function workFor(state, world) {
 }
 function rollWork(state, key, attr) {
   const rng = rngFor(state, `work_${key}_${state.week}`);
-  const roll = rng.next() * 6 + (state.player.attrs?.[attr] ?? 3);
+  const roll = rng.next() * 6 + (state.player.attrs?.[attr] ?? 3) + presentLean(state, key);   // a council with you, a seat on the right side of the House
   const band = roll >= 7.5 ? 'strong' : roll >= 4.2 ? 'fine' : 'rough';
   return { rng, band, mult: band === 'strong' ? 1.5 : band === 'fine' ? 1 : -0.4 };
 }

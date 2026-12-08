@@ -11,6 +11,7 @@ import { leadPlan, weekStories } from './press.js';
 import { columnCopy, lettersCopy, gossipLine, voiceOf, isFrenchVoice, localLead } from './newsdesk.js';
 import { weekStart } from './time.js';
 import { lineOf, issuePhrase } from './copydesk.js';
+import { tieOpening } from './recordplay.js';
 
 // ------------------------------------------------------------------------------------------------ MockGM
 const pick = (rng, arr) => arr[Math.floor(rng.next() * arr.length)];
@@ -300,7 +301,9 @@ function npcResult(payload, world, rng) {
   const tpl = pool.length ? pick(rng, pool).text : 'Leave it with me.';
   const base = fill(tpl, { player: 'friend', topic: ctx.thread?.topic || 'that', riding: ctx.npc?.region || 'the riding' });
   const note = ctx.thread?.channel === 'note';
-  const reply = note ? base : responsive(payload, world, { base, mood, intent, rng });
+  let reply = note ? base : responsive(payload, world, { base, mood, intent, rng });
+  // someone from the player's own past opens with it, the first time they speak
+  if (!note && ctx.npc?.recordTie && (ctx.exchangeNo || 1) <= 1) { const open = tieOpening(ctx.npc.recordTie, Math.floor(rng.next() * 7)); if (open) reply = `${open} ${reply}`; }
   return { reply: truncWords(reply, note ? LIMITS.npc_turn.noteReplyWords : LIMITS.npc_turn.replyWords), intent, deal, asks, perception: null, mood };
 }
 // The desk's NPC answers what the player actually wrote (owner feedback 7 Dec): it takes up the player's own words,

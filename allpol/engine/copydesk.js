@@ -14,6 +14,7 @@ import { liveRecord } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
 import { sitsOutside } from './parties.js';
 import { institutionTopics } from './institutions.js';
+import { recordHints, recordAdvice, recordTopic, recordForumPost } from './recordplay.js';
 
 // ------------------------------------------------------------------------------------------------ small helpers
 const hash = (...parts) => { let h = 2166136261; for (const c of parts.join('|')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
@@ -40,8 +41,12 @@ export const playerTag = (state, world) => {
   const p = state.player;
   if (p.position !== 'media' && state.government?.pm === p.id) return 'the Prime Minister';
   if (p.position !== 'media' && state.parties?.[p.party]?.leaderId === p.id) return `the ${ADJ[p.party] || state.parties[p.party]?.short || p.party} leader`;
-  if (p.ridingDeferred && p.position && p.position !== 'mp') return { candidate: 'a candidate still looking for a riding', staffer: 'a party strategist', organiser: 'a party organiser', media: 'of the Press Gallery' }[p.position] || 'a party figure';
-  return `${POSITION[p.position || 'mp'] || 'the member for'} ${ridingOf(state, world)}`;
+  // a record goes with the name on first reference: "the member for Brandon—Souris and former mayor of Brandon"
+  const styled = p.styledAs ? String(p.styledAs).replace(/^the /, '') : '';
+  if (styled && ['mayor', 'mla', 'lobbyist', 'union', 'business'].includes(p.position)) return `the ${styled}`;
+  if (p.ridingDeferred && p.position && p.position !== 'mp') return ({ candidate: 'a candidate still looking for a riding', staffer: 'a party strategist', organiser: 'a party organiser', media: 'of the Press Gallery' }[p.position] || 'a party figure') + (styled && p.position !== 'media' ? ` and ${styled}` : '');
+  const base = POSITION[p.position || 'mp'] ? `${POSITION[p.position || 'mp']} ${ridingOf(state, world)}` : ({ mayor: 'a mayor', mla: 'a provincial member', lobbyist: 'an Ottawa lobbyist', union: 'a labour leader', business: 'a business leader' }[p.position] || `the member for ${ridingOf(state, world)}`);
+  return styled ? `${base} and ${styled}` : base;
 };
 
 // The Créditistes' lines in the data are in French; the game prints English (as if translated).
@@ -562,9 +567,13 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   if (S.campaign) topics.push({ topic: 'the campaign' });
   try { const cv = conventionTopic(state, world); if (cv) topics.push(cv); } catch { /* no topic */ }
   for (const s of stories.slice(0, 4)) if (s?.title) topics.push({ topic: s.title, issueId: s.issueId || null });
+  // the player's own past is talk for the first weeks, and again whenever a new chapter of it is told
+  try { const rt = recordTopic(state, world); if (rt) topics.splice(Math.min(1, topics.length), 0, rt); } catch { /* no record */ }
   if (!topics.length) topics.push({ topic: 'the week in the House' });
   const who = [...rot(mine, 5, 'c').map((id) => ['colleague', id]), ...rot(others, 5, 'r').map((id) => ['rival', id]), ...rot(reps, 2, 'g').map((id) => ['reporter', id])];
-  const base = who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null, live: t.live || null }; });
+  const base = who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null, live: t.live || null, ...(t.record ? { record: t.record } : {}) }; })
+    // one voice of each kind on the player's past, no more: the rest talk about the week
+    .map((sl, i, all) => (sl.record && all.slice(0, i).some((o) => o.record && o.role === sl.role) ? { ...sl, record: undefined, topic: (topics.find((t) => !t.record) || { topic: 'the week in the House' }).topic } : sl));
   // the institutions' boards (the Bank of Canada, the Supreme Court, the Conference Centre, the Auditor General): a
   // reporter and a member from each side of the House talk about what the institution did this week
   let inst = [];
@@ -602,6 +611,7 @@ export function deskForumPost(state, world, slot, { S = situation(state, world) 
   const party = n.party || null;
   const key = `${slot.slot_id}|${slot.npc_id}`;
   if (slot.inst) return instDeskPost(state, world, slot, S);
+  if (slot.record) return recordForumPost(state, world, slot, hash(key));
   if (slot.live) {
     const e = slot.live, P = state.player.name;
     const saw = { colleague: ['I was in my seat for it.', 'I watched it from the back row.', 'Our whole bench was talking about it afterwards.', 'I heard about it before I got back to the office.'], rival: ['We watched it from across the way.', 'I was on the other side of it.', 'Our researchers have the transcript.', 'Nobody on our benches missed it.'], reporter: ['I was in the Gallery for it.', 'I have it in my notebook, word for word.', 'It is in tomorrow\'s paper, on page three or better.'] }[slot.role] || ['I saw it.'];
@@ -670,6 +680,7 @@ export function adviceHints(state, world, { S = situation(state, world) } = {}) 
   if (best && landed(best) === 'good') out.push(`did well: ${String(best.kind).replace(/_/g, ' ')} "${truncWords(best.title || first(best.text), 10)}"`);
   if (worst) out.push(`misfired: ${String(worst.kind).replace(/_/g, ' ')}; weakest point: ${truncWords(worst.result?.weakest || 'see the judgement', 18)}`);
   try { out.push(...partyHints(state, world)); } catch { /* no party record */ }
+  try { out.push(...recordHints(state, world)); } catch { /* no record */ }
   for (const e of (S.live || []).slice(0, 2)) out.push(truncWords(`live scene (${e.won === true ? 'it worked' : e.won === false ? 'it did not come off' : 'no clear result'}): ${e.what}`, 30));
   if (!S.docs.length && !(S.live || []).length) out.push('wrote nothing public this turn');
   else if (!S.docs.length) out.push('wrote nothing this turn (but was seen in live scenes)');
@@ -703,6 +714,8 @@ export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
   if (pos === 'mp' && (m.local || 0) < 40) { cost.push('The riding has started to wonder where you are.'); next.push('Clear the constituency requests on your desk and hold one public event at home; then send the weekly a release with a local name in the first line.'); }
   // the player's standing with parties: a hearing, a warning, a suspension, an application, an invitation
   try { const pa = partyAdvice(state, world); if (pa.cost) cost.unshift(pa.cost); next.unshift(...pa.next); } catch { /* no party record */ }
+  // the player's own past: someone waiting on a call, a record to live up to, a change of colours to answer
+  try { const ra = recordAdvice(state, world); if (ra.cost) cost.push(ra.cost); next.unshift(...ra.next.slice(0, 1)); } catch { /* no record */ }
   if (['mp', 'senator'].includes(pos) && (m.whip || 0) < 25 && !sitsOutside(state)) next.push('Accept the next House duty the whip offers and tell the deputy whip in advance how you will vote. Whips reward the members who never surprise them.');
   if ((m.press || 0) < 25 && pos !== 'media') next.push(`Give a Gallery reporter something usable: a short release on ${S.docs[0]?.brief?.issue && issueOf(world, S.docs[0].brief.issue) ? issuePhrase(world, S.docs[0].brief.issue) : 'the story the papers are already running'}, with a quotable sentence under twenty words.`);
   const myRace = S.races.find((r) => r.party === p.party);

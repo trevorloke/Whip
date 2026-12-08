@@ -154,6 +154,17 @@ test('a former premier: the sentence, the fixes, the story beside it; then the C
     // under a post: the signature carries the record
     await go('#thread/cl-oath', '.ui-thread');
     assert.match(await page.locator('.ui-thread').innerText(), /Former Premier of Manitoba \(19\d\d–\d\d\)/);
+    assert.match(await page.locator('.ui-thread').innerText(), /The Dauphin Herald/, 'the paper back home ran its profile');
+    // the province she once led keeps its thread, and its Premier has a word about her
+    await go('#thread/prov-MB', '.ui-thread');
+    assert.match(await page.locator('.ui-thread').innerText(), /Ruth Halvorson was Premier of Manitoba from 1970 to 1976/);
+    await overflow('province thread');
+    // the past rings: after a turn there is a call from those years in the in-tray
+    await page.evaluate(async () => { const g = globalThis.__ALLPOL__.game; await g.endWeek({ hold: true }); g.nextWeek(); });
+    const calls = await page.evaluate(() => globalThis.__ALLPOL__.game.state.inbox.slips.filter((x) => x.kind === 'record').map((x) => x.subject));
+    assert.equal(calls.length, 1, 'someone from the record has rung');
+    await go('#intray', '.ui-office, .ui-intray, #ui-main');
+    await overflow('in-tray with a call from the past');
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

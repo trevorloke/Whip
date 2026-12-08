@@ -59,6 +59,7 @@ export function whoOf(state, world, id, { withRegard = false, mood = null, expre
   // a journalist wears the press badge, never a party's (owner feedback 7 Dec)
   if (isPlayer && state.player.position === 'media') { w.party = null; w.press = world.outletById?.[state.player.outlet]?.name || 'Press Gallery'; }
   else if (!isPlayer && (n?.kind === 'reporter' || n?.kind === 'media')) w.press = world.outletById?.[n.outlet || n.outletId]?.name || 'Press Gallery';
+  if (isPlayer && state.player.styledAs) w.styled = state.player.styledAs;   // how the press and the House describe them
   if (mood) w.mood = mood;
   if (expression) w.expression = expression;
   if (withRegard && !isPlayer) w.regard = regardView(state, world, id);

@@ -36,6 +36,7 @@ import { tickContinuity, scheduleConfidence } from './continuity.js';
 import { partyOf, sitsOutside } from './parties.js';
 import { openInstitutions, institutionHooks, institutionNews, institutionLines } from './institutions.js';
 import { openOfficeWeek, proposeSchedule } from './office.js';
+import { tickRecord } from './recordplay.js';
 import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
 import { sweep as aidesSweep, beginAway, endAway, aideStop, aideSlots, keepAideLines, lapsePost } from './aides.js';
@@ -89,6 +90,7 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   // the aide pencils in the preset at face value (no stretching to fill the week: balance review, meters saturated)
   // the office (owner feedback 7 Dec): requests, lobbyists and side quests, then the staff's optimised proposal
   openOfficeWeek(state, world);
+  tickRecord(state, world);   // the record's people ring, a change of colours is raised, a present office's election nears
   const staffProp = proposeSchedule(state, world, Math.max(0, p.hours.free - 12), availableActivities(state, world));
   p.office.proposal = { week: state.week, plan: staffProp.plan, why: staffProp.why, hours: staffProp.hours, status: 'proposed' };
   let suggestion = standing.length ? standing : staffProp.plan.length ? staffProp.plan : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });

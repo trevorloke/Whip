@@ -15,6 +15,7 @@ import { POSITIONS } from './creation.js';
 import { liveLines } from './live.js';
 import { liveRecord } from './liverecord.js';
 import { situation, adviceHints, landed } from './copydesk.js';
+import { recordBrief, styledRole, recordTie } from './recordplay.js';
 import { statusOf, mem, formerParty, partyAdj } from './membership.js';
 import { institutionLines } from './institutions.js';
 
@@ -42,7 +43,7 @@ export function fullCard(state, world, id) {
   return {
     ...c, traits: traitsOf(n), ideologyWords: ideo || 'a party moderate', ambition: n.ambition?.target || n.wants || null, fear: n.fear || null,
     guardrails: n.real ? GUARDRAIL : null, impression: String(rel.impression || '').slice(0, 200), perceptions: rel.perceptions.map((p) => `${n.name.split(' ').slice(-1)[0]} believes ${p.text}`).slice(-3),
-    facts, memory: rel.memory.slice(-5).map((m) => `wk ${m.wk}: ${m.what}`), lang: n.lang || (world.ridingById?.[n.ridingId]?.language === 'francophone' ? 'fr' : 'en'),
+    facts, memory: rel.memory.slice(-5).map((m) => `wk ${m.wk}: ${m.what}`), ...(recordTie(state, world, id) ? { recordTie: recordTie(state, world, id) } : {}), lang: n.lang || (world.ridingById?.[n.ridingId]?.language === 'francophone' ? 'fr' : 'en'),
   };
 }
 
@@ -51,7 +52,7 @@ export function record(state, world) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   return {
-    player: { id: p.id, name: p.name, party: p.party, riding: p.ridingDeferred ? null : { id: r.id, name: r.name, province: r.prov, language: r.language, setting: r.setting }, ...(p.ridingDeferred ? { noRiding: 'has not chosen a riding: based in Ottawa, with no constituency, no association and no local standing' } : {}), age: p.age, gender: p.gender, languages: p.lang, background: p.background, traits: p.traits, posts: p.posts.map((x) => POSTS[x.post]?.label || x.post), ambitions: p.ambitions, gmNote: truncWords(stripTags(p.gmNote), 60), membership: membershipWord(state) },
+    player: { id: p.id, name: p.name, party: p.party, riding: p.ridingDeferred ? null : { id: r.id, name: r.name, province: r.prov, language: r.language, setting: r.setting }, ...(p.ridingDeferred ? { noRiding: 'has not chosen a riding: based in Ottawa, with no constituency, no association and no local standing' } : {}), age: p.age, gender: p.gender, languages: p.lang, background: p.background, traits: p.traits, posts: p.posts.map((x) => POSTS[x.post]?.label || x.post), ambitions: p.ambitions, gmNote: truncWords(stripTags(p.gmNote), 60), membership: membershipWord(state), ...backstoryOf(state, world) },
     divergence: Object.fromEntries(Object.entries(state.divergence).filter(([, v]) => v)),
     canon: state.canon.slice(-20),
     chronicle: truncWords(state.chronicles.slice(-1)[0]?.text || '', 400),
@@ -69,6 +70,8 @@ export function membershipWord(state) {
   const f = formerParty(state);
   return `independent${f ? ` (formerly ${partyAdj(state, f)}; ${m.left?.how === 'expelled' ? 'expelled' : 'left'} in week ${m.left?.week ?? m.since})` : ''}: no caucus, no whip, free votes${app}`;
 }
+/** The player's backstory for the campaign record: the description, the record, its people, the press-kit biography. */
+function backstoryOf(state, world) { try { const b = recordBrief(state, world); for (const k of Object.keys(b)) b[k] = Array.isArray(b[k]) ? b[k].map((x) => stripTags(String(x)).slice(0, 300)) : stripTags(String(b[k])).slice(0, 900); return b; } catch { return {}; } }
 /** L2: recent state. */
 export function recent(state, world) {
   const latest = state.polls.published.slice(-1)[0];
@@ -90,6 +93,9 @@ export function speakerContext(state, world) {
   const role = st === 'independent' ? (!p.position || p.position === 'mp' ? 'independent member' : `independent; ${p.footing || role0}`) : st === 'suspended' ? `${role0}; suspended from caucus` : role0;
   const noHome = p.ridingDeferred || p.position === 'media';
   const ctx = { speaker: p.name, party: p.position === 'media' ? undefined : party, riding: noHome ? undefined : r?.name, province: noHome ? undefined : r?.prov, date: state.date, role: p.position === 'media' ? `Press Gallery reporter, ${world.outletById?.[p.outlet]?.name || 'the Gallery'}` : role };
+  // the record goes with the role ("backbencher; former mayor of Brandon"): the judge reads who is speaking
+  const styled = styledRole(state);
+  if (styled && ctx.role && `${ctx.role}; ${styled}`.length <= 80) ctx.role = `${ctx.role}; ${styled}`;
   return Object.fromEntries(Object.entries(ctx).filter(([, v]) => typeof v === 'string' && v).map(([k, v]) => [k, v.slice(0, 80)]));
 }
 const METER_LABEL = { local: 'Riding', whip: 'Whip', caucus: 'Caucus', press: 'Press', profile: 'Profile', stress: 'Stress', partyBase: 'Party base', family: 'Family', health: 'Health' };
@@ -166,6 +172,8 @@ export function buildPayload(state, world, kind, args = {}) {
       // the speaker's live scenes this turn (Question Period, races, the campaign, scrums): context for relevance,
       // the reactions and the advice; never a reason to change a score
       liveScenes: liveLines(state, world, { max: 6 }),
+      // what the speaker has been (the judge does not see the campaign record): for the reactions and the advice only
+      ...(backstoryOf(state, world).record ? { speakerRecord: backstoryOf(state, world).record.slice(0, 4) } : {}),
     };
     // a reporter's piece: the notebook (who said what, on what terms) and how the piece used it
     const iq = quotesForJudge(state, world, d);

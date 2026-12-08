@@ -17,6 +17,7 @@ import { tickParty } from './party.js';
 import { leaveParty } from './membership.js';
 import { npcMoves } from './defection.js';
 import { tickConventions, onElectionCalled, onRaceOpened } from './convfloor.js';
+import { raceSupport } from './recordplay.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -173,7 +174,10 @@ export function enterRace(state, world, party = state.player.party) {
   if (race.candidates.some((c) => c.id === p.id)) return { ok: false, error: 'You are already a candidate.' };
   if (state.week > race.conventionWeek - 3) return { ok: false, error: 'Nominations have closed.' };
   if ((p.meters.caucus || 0) < 35) return { ok: false, error: 'You need more friends in caucus first (Caucus 35).' };
-  race.candidates.push({ id: p.id, support: 6 + (p.meters.caucus - 35) / 3 + (p.meters.profile || 0) / 8 });
+  // a record brings delegates: the province once led, the people who will sign them up
+  const rs = raceSupport(state, world);
+  race.candidates.push({ id: p.id, support: 6 + (p.meters.caucus - 35) / 3 + (p.meters.profile || 0) / 8 + rs.bonus });
+  if (rs.line) wire(state, rs.line);
   applyDelta(state, { path: 'stress', amount: 8, reason: 'Running for the leadership', kind: 'event' });
   state.log.push({ week: state.week, type: 'race_entered', party });
   logLive(state, { kind: 'race', what: `entered the race for the ${pname(state, party)} leadership` });

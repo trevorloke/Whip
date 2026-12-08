@@ -11,6 +11,7 @@ import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
 import { INST_BY_ID, instShown } from '../bridge.js';
+import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine } from './recordposts.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -321,6 +322,8 @@ function clerkThreads(c) {
     { id: 'cl-oath', title: `Sworn in: ${p.name}, ${r.name}`, starter: CLERK(), week: 1, posts: [
       P('system', null, 1, 0, '10:30', (!p.position || p.position === 'mp' ? `${p.name} took the oath of allegiance before the Clerk and signed the Test Roll as Member for ${r.name}.` : `${p.name} starts work this week (${({ candidate: 'candidate in ' + r.name, senator: 'Senator', staffer: 'party staffer', organiser: 'party organiser', media: 'Press Gallery' })[p.position] || p.position}).`)),
       P('post', p.id, 1, 0, '10:45', ['Thank you. I intend to earn it.']),
+      // the paper back home has run its profile of the newcomer
+      ...(hometownClipping() ? [P('post', hometownClipping().who, 1, 1, '08:00', hometownClipping().body)] : []),
     ] },
     { id: 'cl-file', title: `Member's file: ${p.name}`, starter: CLERK(), week: 1, posts: [P('post', CLERK(), 1, 0, '11:00', sheet), ...(p.gmNote ? [P('post', p.id, 1, 0, '11:05', [`For the game master: ${p.gmNote}`])] : [])] },
   ];
@@ -630,12 +633,14 @@ function ridingThreads(c) {
 function provinceThreads(c) {
   const pointer = { id: 'prov-reference', title: 'All the provinces at a glance: see the Library\'s reference desk', starter: LIBRARY(), week: 1, sticky: true, tags: ['Sticky'], locked: true, posts: [P('post', LIBRARY(), 1, 1, '09:00', ['The premiers, the legislatures, the federal seats and the temperature between each capital and Ottawa are on one page in the Library of Parliament: "The reference desk: Canada in 1979 at a glance". Below, a thread for each province with something happening: a provincial election, or your own province.'])] };
   // only provinces with news (an election this year so far) or the player's own keep a thread of their own
-  return [pointer, ...(c.w.provincesData || []).filter((pv) => pv.code === c.prov || (pv.nextElection && pv.nextElection <= isoOf(c.week, 6) && pv.nextElection >= '1979-06-04')).map((pv) => {
+  const mineProv = recordProvinces();   // a province the player once sat for or led keeps its thread
+  return [pointer, ...(c.w.provincesData || []).filter((pv) => pv.code === c.prov || mineProv.has(pv.code) || (pv.nextElection && pv.nextElection <= isoOf(c.week, 6) && pv.nextElection >= '1979-06-04')).map((pv) => {
     const wk = pv.nextElection && pv.nextElection <= isoOf(c.week, 6) && pv.nextElection >= '1979-06-04' ? Math.max(1, Math.min(c.week, weekOfIso(pv.nextElection))) : 1;
     const premier = pv.premier?.npcId ? who(pv.premier.npcId) : pv.premier ? extra(`gen_premier_${pv.code}`, pv.premier.name, `Premier of ${pv.name}`, { party: mapParty(pv.premier.party) }) : CLERK();
     const st0 = Object.entries(pv.standings || {}).map(([k, v]) => `${k} ${v}`).join(', ');
     const posts = [P('post', premier, wk, 1, '11:00', [`${pv.name}: ${seatsWord(pv.seatsLegislature)} in the legislature (${st0}; ${pv.standingsAsOf}). ${pv.federalSeats} federal seats.`, `Federal–provincial temperature: ${pv.temperature}/100 (a game estimate).`])];
     if (pv.nextEvent?.historicalResult && pv.nextElection && pv.nextElection <= isoOf(c.week, 6)) posts.push(P('system', null, weekOfIso(pv.nextElection), 1, '23:00', `${pv.nextEvent.event}, ${pv.nextElection}: ${Object.entries(pv.nextEvent.historicalResult).map(([k, v]) => `${k} ${v}`).join(', ')} [${pv.conf?.nextElection || 'firm'}].`));
+    if (mineProv.has(pv.code) && provinceLine(pv)) posts.push(P('post', premier, Math.max(1, wk), 2, '15:30', [provinceLine(pv)]));
     return { id: `prov-${pv.code}`, title: `${pv.name}${pv.premier ? ` · Premier ${pv.premier.name} (${partyTag(pv.premier.party)})` : ''}`, starter: premier, week: posts.length > 1 ? weekOfIso(pv.nextElection) : 1, tags: pv.code === c.prov ? ['Your province'] : [], posts };
   })];
 }
@@ -649,7 +654,9 @@ function cityThreads(c) {
   const F = (() => { try { return standing(); } catch { return {}; } })();
   const today = isoOf(c.week, 6);
   return (c.w.citiesData || []).slice(0, 12).map((ct, i) => {
-    const mayor = ct.mayor?.npcId ? who(ct.mayor.npcId) : extra(`gen_mayor_${ct.id}`, ct.mayor?.name || 'The mayor', `Mayor of ${ct.name}`);
+    // the player's own city: a sitting mayor's name is on the door (the deputy mayor speaks for the office); a former one is remembered
+    const tie = recordCity(ct.name);
+    const mayor = tie?.present ? extra(`gen_deputy_${ct.id}`, 'The deputy mayor', `${ct.name} City Hall`) : ct.mayor?.npcId ? who(ct.mayor.npcId) : extra(`gen_mayor_${ct.id}`, ct.mayor?.name || 'The mayor', `Mayor of ${ct.name}`);
     const wk = Math.max(1, c.week - (i % 5));
     const r = rng('city', ct.id, wk);
     // the members the city sends to Ottawa, as the House stands
@@ -666,7 +673,8 @@ function cityThreads(c) {
     const posts = [P('post', mayor, wk, 1, '10:00', [`${ct.name} has asked Ottawa for ${long}, and has been asking since before this council was elected. I have written to ${minName} twice and telephoned once.${sends ? ` The city sends ${sends} to the House of Commons; I expect every one of them to remember where they live.` : ''}${vote}`])];
     posts.push(P('post', extra(`gen_councillor_${ct.id}`, `Councillor ${r.pick(['Hrynyshyn', 'Beaulieu', 'MacAskill', 'Petrenko', 'O\'Dell', 'Lachance', 'Whitcombe', 'Yee', 'Ferraro', 'Desrosiers'])}`, `${ct.name} city council`), wk, 2, '14:30', [r.pick([`With the bank rate at ${F.bank ?? 12} per cent the city cannot borrow for ${what} on its own, and the province says to ask Ottawa. Ottawa says to ask the province.`, `Unemployment is ${F.u ?? 7.5} per cent nationally and worse in the east end. ${cap0(what)} is not a frill; it is the only construction this city will see this year.`, `${F.minority ? `A minority government needs every seat it can hold in a city like ours, and ${what} is what holding them costs.` : `A government with a majority does not have to listen to a city council. It would be wise to all the same, on ${what}.`}`, `Every dollar for ${what} that goes to another city is noticed here. Council keeps a list.`])]));
     if (minId && wk < c.week) posts.push(P('post', minId, Math.min(c.week, wk + 1), 3, '16:00', [r.pick([`The request from ${ct.name} is before the department. I have said that the government will deal with the cities through the provinces, and that I will not make ${ct.name} wait on a constitutional argument.`, `I met the mayor's delegation. What ${ct.name} asks for on ${what} is reasonable; what the Treasury can find this year is another question, and I told them so.`, `${ct.name} will have an answer before the estimates are tabled. I would rather give a firm no than a soft maybe, and I hope to give neither.`])]));
-    return { id: `city-${ct.id}`, title: `${ct.name}: City Hall${ct.mayor?.name ? ` (Mayor ${ct.mayor.name})` : ''}`, starter: mayor, week: wk, posts };
+    if (tie && !tie.present) posts.push(P('post', mayor, wk, 4, '17:15', [cityLine(ct, tie)]));
+    return { id: `city-${ct.id}`, title: `${ct.name}: City Hall${tie?.present ? ` (Mayor ${c.p.name})` : ct.mayor?.name ? ` (Mayor ${ct.mayor.name})` : ''}`, starter: mayor, week: wk, posts };
   });
 }
 const cap0 = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);

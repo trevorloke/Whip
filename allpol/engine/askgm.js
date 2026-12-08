@@ -10,6 +10,7 @@ import { liveStatus } from './live.js';
 import { liveRecord, liveSentence } from './liverecord.js';
 import { partyLines } from './party.js';
 import { sitsOutside } from './parties.js';
+import { recordAnswers } from './recordplay.js';
 
 const FAQ = [
   [/hour|time|budget|plan/i, 'Your week has about a hundred waking hours and nothing is booked for you. Caucus and House duty are invitations: say yes or send regrets in My Office, then plan the rest. Posting judged writing books the hours its activity takes; talking costs a little per call or meeting.'],
@@ -67,6 +68,8 @@ export function deskAnswer(state, world, q) {
   if (/independent|cross(ing)? the floor|defect|expel|expuls|kicked out|booted|suspen|hearing|party|caucus|whip|warning|appl(y|ication)|invitation|join/i.test(text)) {
     try { for (const l of partyLines(s, w).slice(0, 3)) out.push(l.replace(/ \(private plan, not public\)/, ' (known only to you and the people named)').replace(new RegExp(`\\b${s.player.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} (sits|is|has)\\b`), (m0, v) => `you ${v === 'sits' ? 'sit' : v === 'is' ? 'are' : 'have'}`)); } catch { /* no party record */ }
   }
+  // the player's own past, and what it is worth
+  try { out.push(...recordAnswers(s, w, text)); } catch { /* no record */ }
   // a reading only of what the position has: no riding means nobody at home, the Gallery has no whip and no caucus
   const posn = s.player.position || 'mp';
   const outside = sitsOutside(s);

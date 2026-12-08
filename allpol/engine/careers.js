@@ -281,7 +281,10 @@ export function merit(state, world, { file = null } = {}) {
   const seniority = Math.min(100, weeksInHouse(state) / 5);
   const scandal = 15 * (p.liabilities || []).filter((l) => l.surfaced && l.severity === 'major' && state.week - (l.surfacedWeek || 0) < 52).length + 4 * p.menaces.rumour;
   const envy = 5 * p.posts.filter((x) => (POSTS[x.post]?.tier || 0) > 0 && state.week - x.since < 104).length;
-  const bio = Math.min(15, (p.traits.includes('dynasty') ? 5 : 0) + (p.traits.includes('networker') ? 3 : 0));
+  // a record counts in a biography's favour; and the same record is the yardstick until it has been matched here
+  const bio = Math.min(15, (p.traits.includes('dynasty') ? 5 : 0) + (p.traits.includes('networker') ? 3 : 0) + Math.min(10, (p.stature || 0) / 5));
+  const expectLevel = p.expect?.level || 0;
+  const proven = expectLevel ? Math.min(1, ((p.accomplishments || []).length + (p.objectiveSetsDone || 0)) / expectLevel) : 1;
   const objectives = SELECTION.objectiveSetBonus * Math.min(2, p.objectiveSetsDone || 0);
   const terms = [
     { id: 'leader', label: 'The leader\'s view', value: 0.30 * leaderScore(m), max: 30 },
@@ -294,6 +297,7 @@ export function merit(state, world, { file = null } = {}) {
     { id: 'bio', label: 'Biography', value: bio, max: 15 },
     { id: 'scandal', label: 'Scandal drag', value: -scandal, max: 0 },
     { id: 'envy', label: 'Envy (the tall poppy)', value: -envy, max: 0 },
+    ...(expectLevel ? [{ id: 'expectations', label: `Judged as ${String(p.expect.label || '').toLowerCase()}`, value: round(-expectLevel * 2.5 * (1 - proven), 2) || 0, max: 0 }] : []),
   ];
   return { merit: round(terms.reduce((s, t) => s + t.value, 0), 2), terms };
 }
