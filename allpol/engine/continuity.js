@@ -21,6 +21,7 @@ import { raceSupport } from './recordplay.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
+const padj = (state, id) => PARTY_NAMES[id] && id !== 'OTH' ? PARTY_NAMES[id] : String(state.parties?.[id]?.name || id).replace(/\s+Party( of Canada)?$/i, '');
 const nameOf = (state, world, id) => (id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || id);
 const wire = (state, text) => (state.continuityWire ||= []).push({ week: state.week, text });
 
@@ -33,6 +34,9 @@ export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}
   state.flags.election_called = true;
   state.log.push({ week: state.week, type: 'election_called', cause, week_due: state.electionDue.week });
   wire(state, `Parliament is dissolved. Canadians vote in ${weeks} weeks.`);
+  // a party with no settled leader does not fight an election under the one who is going: the convention is brought
+  // forward so that whoever wins leads the campaign, and takes office at once if the party wins
+  for (const race of (state.races || []).filter((r) => r.status === 'open')) hurryRace(state, world, race);
   onElectionCalled(state, world);   // a party convention that would fall in the campaign is put back
   return state.electionDue;
 }
@@ -80,8 +84,13 @@ export function tickElections(state, world) {
   if (p.position === 'candidate' && p.candidateLost) p.candidateLost = false;
   // the government: the largest party's leader
   const g = state.government;
+  // a party that wins while it is still choosing its leader settles it that night: the delegates' choice, not the
+  // leader who is going, drives to Rideau Hall
+  const unsettled = activeRace(state, g.party);
+  if (unsettled && (g.party !== oldGov || state.parties[g.party].leaderId !== g.pm || (state.parties[g.party].formerLeaders || []).includes(g.pm))) { unsettled.conventionWeek = state.week; unsettled.hurried = state.week; convention(state, world, unsettled); }
   g.pm = state.parties[g.party]?.leaderId || g.pm || null;
   g.confidenceLost = false;
+  syncPrimeMinister(state, world, { cause: 'election' });
   state.house.nextConfidenceWeek = g.minority ? state.week + 22 + rngFor(state, 'conf-gap', state.week).int(0, 16) : null;
   // leaders who lose pay for it: their parties open races
   for (const k of partyIds(state, { includeOther: false })) {
@@ -125,6 +134,68 @@ export function oppositionAppetite(state, world) {
 }
 
 // ------------------------------------------------------------------------------------------------ leadership races
+/** With an election on, a leadership convention is held well before polling day (never later than three weeks before). */
+function hurryRace(state, world, race) {
+  const due = state.electionDue;
+  if (!due || due.week <= state.week) return false;
+  const by = Math.max(state.week + 1, Math.min(state.week + 4, due.week - 3));
+  if (race.conventionWeek <= by) return false;
+  race.conventionWeek = by; race.hurried = state.week;
+  const n = by - state.week;
+  wire(state, `With the country voting in ${due.week - state.week} weeks, the ${padj(state, race.party)} party brings its leadership convention forward: the delegates choose ${n <= 1 ? 'next week' : `in ${n} weeks`}, and the winner leads the campaign.`);
+  return true;
+}
+
+// ------------------------------------------------------------------------------------------------ the Prime Minister's office
+/**
+ * The Prime Minister's office follows the leadership as it actually stands. Whoever leads the governing party is sworn
+ * at Rideau Hall the week it becomes true: after an election, after a convention, after a death or a departure. The one
+ * exception is a Prime Minister in office whose party is choosing a successor: that one stays (as a caretaker if the
+ * party voted them out) until the convention, and hands over the same week. Returns the swearing-in, if there was one.
+ */
+export function syncPrimeMinister(state, world, { cause = null } = {}) {
+  const g = state.government;
+  if (!g) return null;
+  const P = state.parties?.[g.party];
+  if (!P) return null;
+  if (g.swornPm === undefined) { g.swornPm = g.pm || P.leaderId || null; g.swornParty = g.party; g.pm = g.swornPm; return null; }   // a game begun before the record was kept
+  const p = state.player;
+  const serving = (id) => !!id && (id === p.id ? p.party === g.party && p.position !== 'media' : isActive(state, world, id) && partyOf(state, world, id) === g.party);
+  const race = activeRace(state, g.party);
+  let rightful = serving(P.leaderId) ? P.leaderId : null;
+  // in office already, same government, successor not yet chosen: stays until the convention
+  if (race && g.swornParty === g.party && serving(g.swornPm)) rightful = g.swornPm;
+  if (!rightful) {
+    // nobody holds the office (a death, a departure): the caucus names one of its own that day, who serves until the party has chosen
+    const running = new Set((race?.candidates || []).map((c) => c.id));
+    const prof = (id) => (state.generated?.[id]?.stats || world.npcs?.[id]?.stats || {}).profile || 0;
+    const pool = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && !running.has(id) && !(P.formerLeaders || []).includes(id) && serving(id)).sort((a, b) => prof(b) - prof(a) || (a < b ? -1 : 1));
+    rightful = pool[0] || null;
+    if (!rightful) return null;
+    if (!race && !state.flags.campaign) openRace(state, world, g.party, { cause: 'vacancy' });
+    P.leaderId = rightful; P.interimLeaderId = rightful; P.leaderSince = state.week;
+    cause = cause || 'vacancy';
+  }
+  g.pm = rightful;
+  if (g.swornPm === rightful && g.swornParty === g.party) return null;
+  const prev = g.swornPm, prevParty = g.swornParty;
+  const interim = P.interimLeaderId === rightful;
+  const why = cause || (prevParty !== g.party ? 'election' : interim ? 'vacancy' : 'leadership');
+  g.swornPm = rightful; g.swornParty = g.party; g.pmSince = state.week;
+  if (g.caretaker) delete g.caretaker;
+  const rec = { week: state.week, pm: rightful, prev: prev || null, party: g.party, prevParty: prevParty || null, cause: why, interim, minority: !!g.minority, seats: P.seats || 0 };
+  (g.swearings ||= []).push(rec);
+  if (g.swearings.length > 6) g.swearings.splice(0, g.swearings.length - 6);
+  state.log.push({ week: state.week, type: 'sworn_in', pm: rightful, party: g.party, cause: why });
+  const who = nameOf(state, world, rightful), was = prev && prev !== rightful ? nameOf(state, world, prev) : null;
+  wire(state, `${who} is sworn in as Prime Minister at Rideau Hall${interim ? `, to serve until the ${padj(state, g.party)} party has chosen a leader` : why === 'election' ? `, at the head of a ${padj(state, g.party)} ${g.minority ? 'minority' : 'majority'}` : ''}${was ? `; ${was} ${why === 'election' ? 'resigned the office that morning' : 'has handed over the seals'}` : ''}.`);
+  if (rightful === p.id) {
+    applyDelta(state, { path: 'profile', amount: 20, reason: 'Sworn in as Prime Minister', kind: 'event', noCurve: true });
+    logLive(state, { kind: 'office', won: true, what: 'was sworn in as Prime Minister at Rideau Hall', how: why === 'election' ? `The ${padj(state, g.party)} party won ${rec.seats} seats${g.minority ? ', short of a majority' : ''}.` : `The ${padj(state, g.party)} party was already in office, and its new leader took the Prime Minister's oath the week of the convention.` });
+  }
+  return rec;
+}
+
 export const activeRace = (state, party) => (state.races || []).find((r) => r.party === party && r.status === 'open') || null;
 
 function realContenders(state, world, party, n) {
@@ -158,6 +229,7 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   }
   const race = { id: `race_${party}_${state.week}`, party, cause, openedWeek: state.week, conventionWeek: state.week + (weeks || rng.int(14, 20)), status: 'open', candidates: cands, endorsements: {}, ballots: [], winner: null };
   (state.races ||= []).push(race);
+  if (state.flags.campaign) hurryRace(state, world, race);
   state.parties[party].leadershipOpen = true;
   state.log.push({ week: state.week, type: 'race_opened', party, cause });
   wire(state, `The ${pname(state, party)} leadership is open: ${cands.map((c) => nameOf(state, world, c.id)).join(', ')} are in.`);
@@ -322,6 +394,7 @@ export function tickContinuity(state, world) {
     wire(state, state.ending.title);
     state.log.push({ week: state.week, type: 'player_died_natural' });
   }
+  syncPrimeMinister(state, world);
   const news = (state.continuityWire || []).filter((x) => x.week === state.week).map((x) => x.text);
   if (state.continuityWire?.length > 60) state.continuityWire.splice(0, state.continuityWire.length - 60);
   return { election, races, defections, news, stories: party.stories, byElections: byes.filter((x) => x.report).map((x) => x.report) };

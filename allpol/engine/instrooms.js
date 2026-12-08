@@ -6,6 +6,7 @@
 import { inst, F, A, run, shown, roleOf, facts, news, fixedRng, rngFor, round, clamp, num, pct, rate, money, dayOf, dateOf, monthNo, yearOf, surname, nameOf, ministerNow, ministerBy, pmBy, criticOf, addDriver, moveIssue, applyFx, movedLine, fileKey, issueOf, provName, PARTY_PLURAL, PARTY_ADJ, lowerKeep } from './instcore.js';
 import { issueLive } from './issues.js';
 import { isSitting } from './time.js';
+import { ministersNow } from './ministry.js';
 import { queueRegard } from './npc.js';
 import { nudgeEconomy } from './econ.js';
 import { callElection } from './continuity.js';
@@ -26,14 +27,42 @@ const GH = F({ key: 'government_house', name: 'Government House', role: 'Rideau 
 const HONOURS = ['a country doctor from the Gaspé', 'the founder of a prairie co-operative', 'a Cape Breton fiddler', 'a Toronto surgeon', 'an Inuit carver from Cape Dorset', 'a schoolteacher from the Peace River country', 'a Montreal novelist', 'a Vancouver shipbuilder', 'the coach of a Saskatchewan curling rink', 'a Newfoundland folklorist', 'a Winnipeg choir director', 'a nurse from the Yukon'];
 const CIRCULAR = ['received the letters of credence of a new ambassador', 'presided at an investiture of the Order of Military Merit', 'opened an exhibition at the National Gallery', 'received the Chief Justice', 'visited a regiment at Petawawa', 'gave a dinner for the Speakers of both Houses', 'received the Prime Minister for the weekly audience', 'toured a hospital in Hull', 'received a delegation of the Royal Canadian Legion', 'laid the cornerstone of a school on the Ottawa River'];
 function RH(state) { const I = inst(state); return (I.rideau ||= { weeks: {}, noms: [], gov: null, campaign: false }); }
+const nmOf = (state, world, id) => (id === state.player.id ? state.player.name : nameOf(state, world, id)) || 'the new Prime Minister';
+const genderOf = (state, world, id) => (id === state.player.id ? state.player.gender : state.generated?.[id]?.gender || world.npcs?.[id]?.gender) === 'f' ? 'f' : 'm';
+/** The swearing-in as Government House records it: who, in whose place, why, and with what arithmetic. */
+function swearingText(state, world, x) {
+  const you = x.pm === state.player.id, who = nmOf(state, world, x.pm), was = x.prev && x.prev !== x.pm ? nmOf(state, world, x.prev) : null;
+  const she = genderOf(state, world, x.pm) === 'f', his = you ? 'your' : she ? 'her' : 'his', he = you ? 'you' : she ? 'she' : 'he';
+  const gg = world.npcs?.[GG_ID]?.name || 'the Governor General';
+  const long = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[x.party] || state.parties?.[x.party]?.name || x.party;
+  const total = Object.values(state.parties || {}).reduce((t, q) => t + (q.seats || 0), 0) || 282, maj = Math.floor(total / 2) + 1;
+  const sum = x.minority ? `${num(x.seats)} seats in a House of ${total}, ${num(Math.max(1, maj - x.seats))} short of a majority` : `${num(x.seats)} seats in a House of ${total}`;
+  const rg = fixedRng(state, 'gg-swear', x.week, x.pm);
+  const why = x.cause === 'election'
+    ? `${was ? `${was} drove up Sussex Drive at ten to resign${x.prevParty && x.prevParty !== x.party ? ' with the ministry' : ''}, and was thanked for ${x.prevParty && x.prevParty !== x.party ? 'it' : 'the service'}; ` : ''}at eleven the Governor General sent for ${you ? 'you' : who}, whose party the country returned with ${sum}`
+    : x.cause === 'vacancy' || x.interim
+      ? `The office could not stand empty. The ${long} caucus met that morning and gave ${you ? 'you' : who} its confidence, and the Governor General acted on it within the hour; ${he} ${you ? 'serve' : 'serves'} until the party has chosen its leader`
+      : `${was ? `${was} tendered ${genderOf(state, world, x.prev) === 'f' ? 'her' : 'his'} resignation to the Governor General the morning after the convention, as ${genderOf(state, world, x.prev) === 'f' ? 'she' : 'he'} had said ${genderOf(state, world, x.prev) === 'f' ? 'she' : 'he'} would` : 'The convention chose on Saturday'}; the ${long} party being in office, its new leader was sent for the same day and takes over a government with ${sum}`;
+  const room = rg.pick([`in the ballroom, under the portrait of the Queen, with ${his} family in the front row of gilt chairs`, `in the ballroom at Rideau Hall, the Clerk of the Privy Council holding the book`, `before a hundred guests in the ballroom, the television lights making the room hotter than the day`, `in the ballroom, where the Clerk of the Privy Council read each oath a phrase at a time`]);
+  return `${you ? 'You were' : `${who} was`} sworn as Prime Minister of Canada by ${gg} ${room}: the oath of allegiance, the oath of a Privy Councillor, and the oath of office, in that order. ${why}. The Great Seal changed hands in a leather box, and the Court Circular records the hour as 11:20.`;
+}
+function swearingMore(state, world, x) {
+  const you = x.pm === state.player.id, who = nmOf(state, world, x.pm);
+  const she = genderOf(state, world, x.pm) === 'f';
+  const mins = ministersNow(state, world).filter((m) => m.npcId !== x.pm).slice(0, 4).map((m) => `${m.name} (${String(m.title || m.portfolios?.[0] || 'minister').replace(/^Minister of /, '')})`);
+  const rg = fixedRng(state, 'gg-swear-more', x.week, x.pm);
+  const after = rg.pick([`On the steps afterwards ${you ? 'you' : who} took four questions and answered three.`, `The photograph on the front steps took longer than the oaths.`, `${you ? 'You' : who} walked out to the cameras on the gravel and said the work began that afternoon.`]);
+  return `${x.interim ? `No new ministry was sworn: the ministers stay where they are until the party has a leader.` : mins.length ? `The ministers took their oaths after ${you ? 'you' : she ? 'her' : 'him'}, one Bible at a time: among them ${mins.join(', ')}.` : `The ministry is to be sworn within the week.`} ${after} ${x.minority ? `The first test is arithmetic: the House has to be met, and the government does not have the votes on its own.` : `With a majority behind ${you ? 'you' : she ? 'her' : 'him'}, the first test is the Speech from the Throne.`}`;
+}
 export function openRideau(state, world) {
   const r = RH(state), fa = facts(state, world);
-  if (r.weeks[state.week]) return r;
-  const ev = [];
+  // a swearing-in is recorded the week the office changes hands (continuity.syncPrimeMinister) and told here once
+  const sworn = (state.government?.swearings || []).filter((x) => !x.told && x.week >= state.week - 2);
+  const swornEv = sworn.map((x) => { x.told = true; news(state, 'rideau', `${nmOf(state, world, x.pm)} has been sworn in as Prime Minister at Rideau Hall.`, { urgent: true }); return { kind: 'swearing', text: swearingText(state, world, x), more: swearingMore(state, world, x) }; });
+  if (r.weeks[state.week]) { if (swornEv.length) r.weeks[state.week].ev.unshift(...swornEv); return r; }
+  const ev = [...swornEv];
   const rg = fixedRng(state, 'gg-w', state.week);
-  const gkey = `${fa.gov}|${fa.pm}`;
-  if (r.gov && r.gov !== gkey) { ev.push({ kind: 'swearing', text: `${fa.pmName} was sworn as Prime Minister in the ballroom at Rideau Hall, and the ministers took their oaths after ${fa.pm === state.player.id ? 'you' : 'him'}, one Bible at a time.` }); news(state, 'rideau', `${fa.pmName} has been sworn in as Prime Minister at Rideau Hall.`, { urgent: true }); }
-  r.gov = gkey;
+  r.gov = `${fa.gov}|${fa.pm}`;
   if (fa.campaign && !r.campaign) { ev.push({ kind: 'dissolution', text: `On the advice of the Prime Minister, the Governor General dissolved Parliament and the writs were issued. Polling day is in the week of ${wkOf(state.electionDue?.week || state.week + 9)}.` }); }
   r.campaign = fa.campaign;
   const sat = (w) => isSitting(world, w);
@@ -115,7 +144,7 @@ export function viewRideau(state, world) {
     `Nominations for the Order of Canada may be made by anyone, for anyone; ${r.noms.filter((x) => !x.done).length ? `you have ${num(r.noms.filter((x) => !x.done).length)} before the Advisory Council` : 'you have none before the Advisory Council'}.`,
   ], fig: { kind: 'rideau', seats: tally(state), majority: fa.majority, total: fa.total, next } }] };
   const weeks = Object.keys(r.weeks).map(Number).sort((a, b) => b - a).slice(0, 4).map((wk) => { const w = r.weeks[wk]; const big = w.ev[0]; return { id: `gg-w${wk}`, title: big ? `${{ swearing: 'A ministry is sworn', dissolution: 'Parliament is dissolved', throne: 'The Speech from the Throne', honours: 'The Order of Canada list', levee: 'The New Year\'s Levee', garden: 'The garden party' }[big.kind]}: the week at Government House, ${wkOf(wk)}` : `The week at Government House: ${wkOf(wk)}`, week: wk, tags: big && ['swearing', 'dissolution', 'throne'].includes(big.kind) ? ['Breaking'] : [], by: GH, posts: [
-    ...w.ev.map((e, i) => ({ by: GH, day: 1 + i, time: '11:00', kind: 'system', paras: [e.text] })),
+    ...w.ev.map((e, i) => ({ by: GH, day: 1 + i, time: '11:00', kind: 'system', paras: [e.text, ...(e.more ? [e.more] : [])] })),
     { by: gg, day: 4, time: '17:00', kind: 'release', from: 'Government House, Ottawa', paras: [`Court Circular. His Excellency the Governor General ${w.circ[0]}, and ${w.circ[1]}. ${w.ev.some((e) => e.kind === 'throne') ? 'His Excellency will receive the Address in Reply when the House has adopted it.' : w.ev.some((e) => e.kind === 'dissolution') ? 'His Excellency will remain in Ottawa for the duration of the campaign.' : 'His Excellency received the Prime Minister at the usual hour.'}`] },
   ] }; });
   return { id: 'rideau', threads: [ref, ...weeks], actions: shown(state, rideauActs(state, world, R)), topic: r.weeks[state.week]?.ev.find((e) => ['throne', 'swearing', 'dissolution'].includes(e.kind)) ? 'Rideau Hall this week' : null };
