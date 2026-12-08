@@ -87,7 +87,7 @@ function page(n) {
   // the latest line written, for the strip that follows the thumb on a small screen
   const changed = out.paras.filter((p) => ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text);
   if (changed.length) ui.last = changed[changed.length - 1].text.split(/(?<=[.!?])\s/)[0];
-  else if (!ui.last && out.paras[0]) ui.last = out.paras[0].text.split(/(?<=[.!?])\s/)[0];
+  else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = out.paras[0].text.split(/(?<=[.!?])\s/)[0];
   return `<section class="ui-create ui-life">${header(S.successor ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
   <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
@@ -104,6 +104,10 @@ function poster(c) {
   const r = W().ridingById[c.ridingId];
   const look = lookOf(c);
   const name = c.name || 'Your name';
+  // nothing is drawn for the player before they have said anything: no face, no party colours
+  if (!String(c.name || '').trim() && !c.life?.styled && !c.position && !c.look) return '<figure class="ui-life-blank"><b>?</b><span>Your likeness goes here</span></figure>';
+  // a banner not yet chosen: the portrait alone, on plain card
+  if (c.position !== 'media' && !c.party) return `<figure class="ui-presspass ui-presspass--plain"><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pn', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(POSITION_CARDS[c.position]?.label || '')}</span></figure>`;
   if (c.position === 'media') {
     const o = W().outletById?.[c.outlet]?.name || 'Your paper';
     return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pp', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · 1979</i></figure>`;
@@ -113,15 +117,18 @@ function poster(c) {
 function storyPage(c, out) {
   const meta = c.bioMeta;
   const tabs = [['life', 'Life story'], ['paper', 'The paper back home'], ['kit', 'Press kit']];
-  const paras = (meta?.paras || []).filter((p) => p.text);
+  // a page stays blank until there is a name to write about
+  const blank = !String(c.name || '').trim();
+  const paras = blank ? [] : (meta?.paras || []).filter((p) => p.text);
   const life = paras.length ? paras.map((p) => { const fresh = ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text; return `<p class="${fresh ? 'is-new' : ''}${p.mine ? ' is-mine' : ''}">${esc(p.text)}</p>`; }).join('') : '<p class="ui-dim">A blank page. Give yourself a name and it begins.</p>';
-  const paper = `<div class="ui-hpaper"><div class="ui-hpaper-mast">${esc(out.paper.masthead)}</div><h3>${esc(out.paper.headline)}</h3>${out.paper.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
-  const kit = `<p>${esc(out.kit)}</p><p class="ui-life-sig"><b>Signature:</b> ${esc(out.sig)}</p>`;
-  const tl = out.timeline;
+  const waiting = '<p class="ui-dim">A blank page. Give yourself a name and it begins.</p>';
+  const paper = blank ? waiting : `<div class="ui-hpaper"><div class="ui-hpaper-mast">${esc(out.paper.masthead)}</div><h3>${esc(out.paper.headline)}</h3>${out.paper.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+  const kit = blank ? waiting : `<p>${esc(out.kit)}</p><p class="ui-life-sig"><b>Signature:</b> ${esc(out.sig)}</p>`;
+  const tl = blank ? [] : out.timeline;
   const html = `<div class="ui-life-poster">${poster(c)}</div>
   <div class="ui-life-paper"><div class="ui-life-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="ui-life-tab${ui.tab === k ? ' is-on' : ''}" aria-selected="${ui.tab === k}" data-action="story-tab" data-tab="${k}">${l}</button>`).join('')}</div>
   <div class="ui-life-text ui-life-text--${ui.tab}">${ui.tab === 'paper' ? paper : ui.tab === 'kit' ? kit : life}</div></div>
-  <ol class="ui-timeline" aria-label="Your life, and the country's">${tl.map((t) => { const key = `${t.year}|${t.label}`; const fresh = ui.seenT.size > 0 && !ui.seenT.has(key); return `<li class="ui-tl ui-tl--${t.kind}${fresh ? ' is-new' : ''}"><time>${t.year}${t.to && t.to !== t.year ? `–${t.still ? '' : String(t.to).slice(2)}` : ''}</time><span>${esc(t.label)}</span></li>`; }).join('')}</ol>`;
+  <ol class="ui-timeline" aria-label="Your life, and the country's"${tl.length ? '' : ' hidden'}>${tl.map((t) => { const key = `${t.year}|${t.label}`; const fresh = ui.seenT.size > 0 && !ui.seenT.has(key); return `<li class="ui-tl ui-tl--${t.kind}${fresh ? ' is-new' : ''}"><time>${t.year}${t.to && t.to !== t.year ? `–${t.still ? '' : String(t.to).slice(2)}` : ''}</time><span>${esc(t.label)}</span></li>`; }).join('')}</ol>`;
   // remember what was shown, so the next answer's lines can arrive
   ui.seen = Object.fromEntries(paras.map((p) => [p.key, p.text]));
   ui.seenT = new Set(tl.map((t) => `${t.year}|${t.label}`));

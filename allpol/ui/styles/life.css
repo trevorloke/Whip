@@ -77,6 +77,10 @@
 .ui-life-poster { max-width: 250px; margin: 0 auto; width: 100%; border: var(--u-line); box-shadow: var(--u-shadow); background: var(--u-card); }
 .ui-life-poster svg { width: 100%; height: auto; display: block; }
 .ui-presspass { margin: 0; padding: 12px; text-align: center; background: #f6f1e4; color: #2a1c18; display: grid; gap: 4px; justify-items: center; }
+.ui-life-blank { margin: 0; display: grid; place-items: center; gap: 6px; min-height: 220px; padding: 20px; text-align: center; color: var(--u-dim); background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(120, 80, 30, .06) 10px 20px); }
+.ui-life-blank b { font: 400 64px/1 var(--u-display); color: var(--u-stone); }
+.ui-life-blank span { font-size: 13.5px; }
+.ui-presspass--plain { padding: 16px 12px; }
 .ui-presspass-top { display: block; width: 100%; background: #b0201f; color: #fff; font: 400 22px var(--u-display); letter-spacing: .3em; padding: 4px 0; }
 .ui-presspass-face svg { width: 120px; height: auto; }
 .ui-presspass strong { font: 700 17px var(--u-sans); }
