@@ -18,6 +18,8 @@ import { leaveParty } from './membership.js';
 import { npcMoves } from './defection.js';
 import { tickConventions, onElectionCalled, onRaceOpened } from './convfloor.js';
 import { raceSupport } from './recordplay.js';
+import { confidenceMover } from './history.js';
+import { ministerFor } from './ministry.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -108,7 +110,15 @@ export function scheduleConfidence(state, world) {
   if (!isSitting(world, state.week) || state.house.pendingVotes.some((v) => v.confidence)) return null;
   const id = `V-conf-${state.week}`;
   const mine = state.player.party === g.party ? 'nay' : 'yea';
-  const v = { id, week: state.week, motion: rngFor(state, 'conf-motion', state.week).pick(['An opposition motion of non-confidence', 'The budget motion (a matter of confidence)', 'A Supply motion the opposition has made a matter of confidence']), sponsor: 'opposition', confidence: true, line: mine };
+  // the motion is this House's own: who moves it, whose budget or whose Supply it is
+  const kind = rngFor(state, 'conf-motion', state.week).pick(['motion', 'budget', 'supply']);
+  const mv = confidenceMover(state, world, kind), who = mv ? nameOf(state, world, mv.id) : null;
+  const fin = ministerFor(state, world, 'Finance');
+  const motion = kind === 'budget' ? `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (a matter of confidence)`
+    : kind === 'supply' ? `${who ? `${who}'s` : 'An opposition'} Supply motion, which the opposition has made a matter of confidence`
+      : `${who ? `${who}'s` : 'An opposition'} motion of non-confidence in the government`;
+  const v = { id, week: state.week, motion, sponsor: 'opposition', confidence: true, line: mine, moverId: mv?.id || null, kind };
+  if (kind === 'budget' && fin) { wire(state, `${fin.name}, the Minister of Finance, has brought down a budget; ${who || 'the opposition'} has moved a subamendment, and the vote on it is a vote of confidence.`); }
   state.house.pendingVotes.push(v);
   state.house.nextConfidenceWeek = state.week + 26 + rngFor(state, 'conf-gap', state.week).int(0, 20);
   return v;

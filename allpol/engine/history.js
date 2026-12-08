@@ -143,6 +143,60 @@ export function worldEventsDue(state, world, week = state.week) {
 // Ready-made copy names the government of 1979. When someone else is Prime Minister, or holds Finance, the same line
 // must name them instead (or not run at all).
 const realIds = (world) => ({ pm: world.partyLeaders?.PC || 'npc_joe_clark', fin: 'npc_john_crosbie' });
+const NICK = { PC: ['Tories', 'Tory'], LIB: ['Liberals', 'Liberal'], NDP: ['New Democrats', 'New Democrat'], SC: ['Créditistes', 'Créditiste'] };
+const nickOf = (state, k) => NICK[k] || [String(state.parties?.[k]?.short || state.parties?.[k]?.name || k), String(state.parties?.[k]?.short || state.parties?.[k]?.name || k)];
+const genderOf = (state, world, id) => (id === state.player?.id ? state.player.gender : state.generated?.[id]?.gender || world.npcs?.[id]?.gender) === 'f';
+/**
+ * Who moves a motion of non-confidence in this House: on a budget the subamendment belongs to the third party (its
+ * best-known member who is not the leader), otherwise the Leader of the Opposition moves it.
+ */
+export function confidenceMover(state, world, kind = 'motion') {
+  const gov = govParty(state);
+  const opp = partyIds(state, { includeOther: false }).filter((k) => k !== gov && (state.parties[k]?.seats || 0) > 0).sort((a, b) => (state.parties[b].seats || 0) - (state.parties[a].seats || 0));
+  if (!opp.length) return null;
+  const sitting = (k) => Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && isActive(state, world, id) && partyOf(state, world, id) === k);
+  const prof = (id) => (state.generated?.[id]?.stats || world.npcs?.[id]?.stats || {}).profile || 0;
+  if (kind === 'budget' && opp[1]) {
+    const pool = sitting(opp[1]).filter((id) => id !== leaderNow(state, opp[1])).sort((a, b) => prof(b) - prof(a) || (a < b ? -1 : 1));
+    if (pool.length) return { id: pool[rngFrom(state.seed, 'budget-mover', state.week).int(0, Math.min(2, pool.length - 1))], party: opp[1] };
+  }
+  const l = leaderNow(state, opp[0]);
+  if (l && l !== state.player?.id && sitting(opp[0]).includes(l)) return { id: l, party: opp[0], leader: true };
+  const pool = sitting(opp[0]).sort((a, b) => prof(b) - prof(a) || (a < b ? -1 : 1));
+  return pool.length ? { id: pool[0], party: opp[0] } : null;
+}
+/**
+ * The cast of a confidence vote as this game has it: who governs, who brought down the budget, who moved the motion,
+ * who voted with whom. `hist` is true only when every one of them is the person history names; the papers print the
+ * 1979 copy then and write the story from this cast otherwise.
+ */
+export function voteCast(state, world, v = {}, res = {}) {
+  const S = standing(state, world), ids = realIds(world);
+  const fin = ministerFor(state, world, 'Finance');
+  const motion = String(v.motion || v.title || 'a motion of non-confidence');
+  const kind = /budget/i.test(motion) ? 'budget' : /supply/i.test(motion) ? 'supply' : 'motion';
+  const moverId = v.moverId || (v.id === 'V-1979-12-13' ? 'npc_bob_rae' : null);
+  const moverParty = moverId ? partyOf(state, world, moverId) : null;
+  const hist = v.id === 'V-1979-12-13' && S.gov === 'PC' && S.pm === ids.pm && fin?.npcId === ids.fin && !state.anchors?.['S-1979-12-11-budget']?.adapted && moverId === 'npc_bob_rae' && isActive(state, world, moverId) && moverParty === 'NDP';
+  const pmName = nameOf(state, world, S.pm) || 'the Prime Minister';
+  const by = res.byParty || {};
+  const side = (yea) => Object.keys(by).filter((k) => k !== 'OTH' && (yea ? by[k].yea > by[k].nay : by[k].nay > by[k].yea)).sort((a, b) => (by[b].yea + by[b].nay) - (by[a].yea + by[a].nay));
+  const out = Object.keys(by).filter((k) => k !== 'OTH' && k !== S.gov && by[k].yea + by[k].nay === 0 && by[k].abstain + by[k].absent > 0);
+  const days = Math.max(0, (Date.parse(state.date) - Date.parse(state.government?.since || state.date)) / 86400000);
+  const months = Math.round(days / 30.4);
+  const age = months < 2 ? `${Math.max(1, Math.round(days / 7))} weeks` : months < 12 ? `${['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'][months - 2]} months` : months < 18 ? 'a year' : months < 30 ? 'two years' : `${Math.round(months / 12)} years`;
+  const absent = by[S.gov]?.absent || 0;
+  return {
+    hist, adapted: !hist, kind, motion: motion.replace(/\s*\((non-confidence|a matter of confidence)\)/i, ''),
+    pmId: S.pm, pmName, pmSur: sur(pmName), pmFirst: pmName.split(' ')[0], pmShe: genderOf(state, world, S.pm),
+    gov: S.gov, govAdj: PARTY_ADJ[S.gov] || state.parties?.[S.gov]?.name || S.gov, govNick: nickOf(state, S.gov)[0], govNickOne: nickOf(state, S.gov)[1], minority: !!state.government?.minority,
+    finId: fin?.npcId || null, finName: fin?.name || 'the Minister of Finance', finSur: fin ? sur(fin.name) : 'the',
+    moverId, moverName: moverId ? nameOf(state, world, moverId) : null, moverSur: moverId ? sur(nameOf(state, world, moverId)) : null, moverNick: moverParty ? nickOf(state, moverParty)[1] : null, moverLeads: !!(moverId && moverParty && leaderNow(state, moverParty) === moverId),
+    yeaWith: side(true).map((k) => nickOf(state, k)[0]), nayWith: side(false).filter((k) => k !== S.gov).map((k) => nickOf(state, k)[0]), satOut: out.map((k) => nickOf(state, k)[0]), govAbsent: absent, age,
+    oppLeaders: partyIds(state, { includeOther: false }).filter((k) => k !== S.gov && leaderNow(state, k) && (state.parties[k]?.seats || 0) > 0).sort((a, b) => (state.parties[b].seats || 0) - (state.parties[a].seats || 0)).map((k) => nameOf(state, world, leaderNow(state, k))).filter(Boolean),
+  };
+}
+
 /** Rewrite the stock phrases that name the 1979 government so they name the government of the game. */
 export function currentNames(state, world, text) {
   const t = String(text ?? '');

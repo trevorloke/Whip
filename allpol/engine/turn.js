@@ -218,8 +218,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   step(10, 'The House');
   const divisions = [];
   for (const v of [...state.house.pendingVotes].filter((x) => x.week === wk)) {
-    if (v.confidence && v.id !== 'V-1979-12-13') { const res = confidenceVote(state, world, { voteId: v.id }); anchors.push({ id: v.id, title: v.motion, fired: true, outcome: `${res.survived ? 'The government survives' : 'The government is defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred } }); continue; }
-    if (v.id === 'V-1979-12-13') { if (!state.flags.december_vote_held) { const res = confidenceVote(state, world, {}); anchors.push({ id: v.id, title: 'The vote on the budget subamendment', fired: true, outcome: `${res.survived ? 'Survives' : 'Defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred } }); } continue; }
+    if (v.confidence && v.id !== 'V-1979-12-13') { const res = confidenceVote(state, world, { voteId: v.id }); anchors.push({ id: v.id, title: v.motion, fired: true, outcome: `${res.survived ? 'The government survives' : 'The government is defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred }, domain: 'confidence', adapted: true, vars: res.cast || null }); continue; }
+    if (v.id === 'V-1979-12-13') { if (!state.flags.december_vote_held) { const res = confidenceVote(state, world, {}); anchors.push({ id: v.id, title: 'The vote on the budget subamendment', fired: true, outcome: `${res.survived ? 'Survives' : 'Defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred }, adapted: !!(res.cast && !res.cast.hist), vars: res.cast || null }); } continue; }
     if (hold) v.playerVote = null;
     const res = routineDivision(state, world, v);
     divisions.push({ id: v.id, yeas: res.yeas, nays: res.nays });

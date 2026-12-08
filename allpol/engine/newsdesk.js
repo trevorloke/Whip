@@ -34,7 +34,7 @@ const TIER = {
 const DOMAIN_TIER = { confidence: 'mega', election: 'mega', death: 'big', leadership: 'mega', parliament: 'big', budget: 'big', disaster: 'big' };
 /** Mega stories outrank in this order when several fire in one week (the vote swallows the budget and the dissolution). */
 const MEGA_RANK = ['V-1979-12-13', 'S-1979-12-13-confidence-vote', 'S-1979-12-14-dissolution', 'H-1979-08-16-diefenbaker', 'S-1979-11-21-trudeau-resigns', 'S-1979-12-18-trudeau-returns', 'H-1979-06-04-swearing-in', 'S-1980-02-18-election', 'H-1980-01-29-canadian-caper'];
-export function storyTier(story = {}) { return TIER[story.id] || DOMAIN_TIER[story.domain] || (story.anchor ? 'normal' : 'issue'); }
+export function storyTier(story = {}) { return TIER[story.id] || (story.vote && story.domain === 'confidence' ? 'mega' : null) || DOMAIN_TIER[story.domain] || (story.anchor ? 'normal' : 'issue'); }
 export function storyRank(story = {}) {
   const t = storyTier(story);
   const base = t === 'mega' ? 300 : t === 'big' ? 200 : t === 'normal' ? 100 : 0;
@@ -47,7 +47,65 @@ const rot = (arr, k) => (arr && arr.length ? arr.map((_, i) => arr[(i + k) % arr
 const n2 = (x) => String(x ?? '');
 
 // ------------------------------------------------------------------------------------------------ the vote
+const list = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+/**
+ * A confidence vote told from the game's own cast (history.voteCast): whoever is Prime Minister, whoever brought down
+ * the budget, whoever moved the motion, whoever voted with whom. English throughout; the French mastheads print it
+ * as if translated.
+ */
+function voteCopyCast(v) {
+  const y = n2(v.yeas), n = n2(v.nays), fell = v.survived === false;
+  const big = Math.max(v.yeas || 0, v.nays || 0), small = Math.min(v.yeas || 0, v.nays || 0), tally = `${big}-${small}`;
+  const PM = v.pmName, Sur = v.pmSur, SUR = String(Sur).toUpperCase(), her = v.pmShe ? 'her' : 'his', she = v.pmShe ? 'she' : 'he';
+  const budget = v.kind === 'budget', supply = v.kind === 'supply';
+  const on = budget ? `the ${v.finSur} budget` : supply ? 'Supply' : 'a motion of non-confidence';
+  const what = v.moverName ? (budget ? `${v.moverName}'s subamendment to the motion on ${v.finName}'s budget` : supply ? `${v.moverName}'s Supply motion, which the opposition had made a matter of confidence` : `${v.moverName}'s motion of non-confidence`) : (budget ? `the opposition's subamendment to the motion on ${v.finName}'s budget` : supply ? 'an opposition Supply motion made a matter of confidence' : 'an opposition motion of non-confidence');
+  const NICK = String(v.govNick).toUpperCase();
+  const together = v.yeaWith?.length ? `${list(v.yeaWith)} voted ${v.yeaWith.length > 1 ? 'together ' : ''}for the motion` : 'The opposition voted for the motion';
+  const helped = (v.nayWith || []).length ? ` The ${list(v.nayWith)} voted with the government.` : '';
+  const sat = (v.satOut || []).length ? ` The ${list(v.satOut)} did not vote.` : '';
+  const empty = v.govAbsent > 0 ? ` ${v.govAbsent === 1 ? 'One seat' : `${v.govAbsent} seats`} on the government side ${v.govAbsent === 1 ? 'was' : 'were'} empty when the bells stopped${fell && v.govAbsent >= big - small ? ', and that was the margin' : ''}.` : ' Every government member was in the chamber.';
+  const opp = (v.oppLeaders || [])[0];
+  const kindWord = v.minority ? 'minority government' : 'government';
+  if (fell) {
+    const next = v.dissolved ? `${PM} went to Rideau Hall the next morning and the Governor General granted a dissolution. The campaign begins on the record of a ${v.govAdj} government that lasted ${v.age}${budget ? `, and on the budget that ended it` : ''}.` : `${PM} is expected to go to Rideau Hall and ask the Governor General to dissolve Parliament; a general election would follow within about ten weeks.`;
+    return {
+      broad: [`${Sur} government defeated ${tally}; election to follow`, `${v.govNick} fall on ${budget ? 'budget vote' : 'confidence vote'}, ${tally}`, budget ? `House defeats ${v.finSur} budget` : `House votes no confidence in ${Sur}`, `${Sur} loses confidence of the House`, `Government falls ${tally}${v.moverSur ? ` on ${v.moverSur} motion` : ''}`],
+      liberal: [`${budget ? `${v.finSur} budget` : 'Confidence vote'} brings down ${Sur}, ${tally}`, `${Sur} government falls after ${v.age}`, `The House has had enough of ${Sur}`],
+      tabloid: [`${SUR} OUT!`, `${NICK} TOPPLED ${tally}`, `${SUR} FALLS — ELECTION!`, `${String(v.age).toUpperCase()} AND OUT`],
+      devoir: [`The ${Sur} government is defeated`, `The House defeats ${on}, ${tally}`], presse: [`${Sur} falls: an election is coming`, `Beaten ${tally}, the ${Sur} government goes to the country`], jdm: [`${SUR} BEATEN!`, `THE ${NICK} FALL`],
+      tv: [`The ${Sur} government has fallen`, 'Defeated in the House: Canadians go to the polls'], tvfr: [`The ${Sur} government is defeated`],
+      deck: { en: `The House voted ${y} to ${n} for ${what}.${sat}`, fr: `The House voted ${y} to ${n} for ${what}.` },
+      body: {
+        en: [
+          `The ${v.govAdj} ${kindWord} of ${PM} was defeated in the House of Commons on Thursday night, ${y} to ${n}, on ${what}.`,
+          `${together}.${helped}${sat}${empty}`,
+          next,
+          opp ? `${opp} said the House had only done what the country would have done given the chance. ${PM} said ${she} would put ${her} record, and ${budget ? `${v.finSur}'s budget` : 'the vote itself'}, before the voters and let them judge who had been reckless.` : `${PM} said ${she} would put ${her} record before the voters.`,
+        ],
+        fr: [`The ${v.govAdj} ${kindWord} of ${PM} was defeated in the House of Commons on Thursday night, ${y} to ${n}, on ${what}.`, `${together}.${helped}${sat}`, next],
+      },
+      tvText: { en: `The government of ${PM} has fallen. Tonight the House of Commons voted ${y} to ${n} for ${what}, a vote of non-confidence.${v.dissolved ? ' Parliament is dissolved, and the country votes.' : ' An election is all but certain.'}`, fr: `The government of ${PM} has fallen: ${y} to ${n} in the Commons tonight.` },
+      cartoon: { topic: 'confidence', scenes: ['house_of_cards', 'lifeboat', 'tightrope'], caption: { house_of_cards: '"Who moved the six of diamonds?"', lifeboat: 'The whips count the lifeboats.', tightrope: budget ? 'The net, it turns out, was in the budget.' : 'The net, it turns out, was a matter of confidence.' } },
+    };
+  }
+  return {
+    broad: [`${Sur} government survives ${budget ? 'budget vote' : 'confidence vote'}, ${tally}`, `${v.govNick} hang on${budget ? `: ${v.finSur} budget clears its test` : `, ${tally}`}`, v.minority ? 'Minority lives to fight another day' : 'Government turns back confidence motion'],
+    liberal: [`${Sur} survives, ${tally}${(v.nayWith || []).length ? ', with help' : ''}`, budget ? `Budget survives; the argument does not end` : `${v.moverSur || 'Opposition'} motion fails, ${tally}`],
+    tabloid: [`${SUR} HANGS ON!`, `CLOSE SHAVE ${tally}`, `${NICK} SQUEAK THROUGH`],
+    devoir: [`The ${Sur} government survives${big - small <= 6 ? ', narrowly' : ''}`], presse: [`${Sur} survives the vote, ${tally}`], jdm: [`${SUR} PULLS THROUGH!`],
+    tv: ['The government survives', `${Sur} holds on in the Commons`], tvfr: [`The ${Sur} government survives`],
+    deck: { en: `The House voted ${y} to ${n} on ${what}; the government survived.`, fr: `The House voted ${y} to ${n}; the government survived.` },
+    body: {
+      en: [`${PM}'s ${kindWord} survived a vote of confidence on Thursday night, the House dividing ${y} to ${n} on ${what}.`, `${(v.nayWith || []).length ? `The ${list(v.nayWith)} voted with the government; their price, members said, will be paid later.` : 'The margin came down to who was in the chamber when the bells stopped.'}${sat}${empty}`, budget ? `The debate on ${v.finSur}'s budget continues${v.minority ? ', and so does the minority' : ''}.` : `${opp ? `${opp} said there would be another motion, and another after that.` : 'The opposition said there would be another motion.'} ${v.minority ? 'The arithmetic that produced tonight\'s vote has not changed.' : ''}`],
+      fr: [`${PM}'s ${kindWord} survived a vote of confidence on Thursday night, ${y} to ${n}.`, budget ? 'The budget debate continues.' : 'The opposition promises another motion.'],
+    },
+    tvText: { en: `The ${Sur} government lives. Tonight the House voted ${y} to ${n} on ${what}, and the government survived.`, fr: `The ${Sur} government survives: ${y} to ${n} tonight in the Commons.` },
+    cartoon: { topic: 'confidence', scenes: ['tightrope', 'seesaw'], caption: { tightrope: '"Steady," says {cast0}. "Steady."', seesaw: 'Still balancing.' } },
+  };
+}
 function voteCopy(v) {
+  if (v.pmName && v.hist === false) return voteCopyCast(v);
   const y = n2(v.yeas), n = n2(v.nays);
   const fell = v.survived === false;
   const socAbst = v.socred !== 'government';
@@ -262,7 +320,7 @@ COPY['S-1979-12-14-dissolution'] = (v) => (v.yeas != null ? voteCopy({ ...v, sur
  * vars: {yeas, nays, survived, socred, dissolved, winnerName, winnerParty}.
  */
 export function anchorCopy(story, vars = {}) {
-  const f = COPY[story?.id];
+  const f = COPY[story?.id] || (vars.yeas != null && vars.pmName ? voteCopy : null);   // any confidence vote of the game's own
   return f ? f({ ...vars }) : null;
 }
 /** The headlines this voice may print for an anchor, rotated by k. */

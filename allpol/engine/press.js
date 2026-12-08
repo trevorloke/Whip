@@ -310,7 +310,7 @@ export function leadPlan(world, { week = 1, outlets = [], stories = [], isActive
     // a face for the lead: the story's newsmaker, then the topic's people, then the leaders; never one already used
     // this week, nor (except the newsmaker) one the rack used in the last two weeks
     // an adapted story (another government's budget) shows the people of this game, not history's
-    const own = story.adapted && story.vars ? [story.vars.finId, story.vars.pmId].filter(Boolean) : storyFaces(story.id);
+    const own = story.adapted && story.vars ? [story.vars.yeas != null || story.vote ? story.vars.pmId : story.vars.finId, story.vote ? story.vars.moverId : story.vars.pmId, story.vote ? story.vars.finId : null].filter(Boolean) : storyFaces(story.id);
     const cands = [...(own.length ? own : rot(TOPIC_FACES[story.topic] || [], k)), ...rot(LEADERS, k)];
     const photoId = [story.npcId, ...own].find(ok) || cands.find((id) => ok(id) && !oldFaces.has(id)) || cands.find(ok) || null;
     if (photoId) faces.add(photoId);
@@ -471,7 +471,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
       } else if (topTier === 'mega' && top.anchor) {
         const c = anchorCopy(top, vars(top));
         const taken = new Set([...printed, ...reserved].map((x) => String(x).toLowerCase()));
-        lead = { headline: anchorHeadlines(c, 'broad', state.week).find((x) => !taken.has(x.toLowerCase())) || `${fr ? 'Ici aussi' : 'At home'}: ${top.title}`, deck: null, byline: editor, body: (c?.body?.[fr ? 'fr' : 'en'] || []).slice(0, 2), photo: (() => { const id = [pl?.photoId, ...(top.adapted && top.vars ? [top.vars.finId, top.vars.pmId].filter(Boolean) : storyFaces(top.id))].find((x) => x && world.npcs[x] && !usedFaces.has(x)); return id ? whoOf(state, world, id) : null; })(), kicker: 'NATIONAL', tag: 'world' };
+        lead = { headline: anchorHeadlines(c, 'broad', state.week).find((x) => !taken.has(x.toLowerCase())) || `${fr ? 'Ici aussi' : 'At home'}: ${top.title}`, deck: null, byline: editor, body: (c?.body?.[fr ? 'fr' : 'en'] || []).slice(0, 2), photo: (() => { const id = [pl?.photoId, ...(top.adapted && top.vars ? [top.vote ? top.vars.pmId : top.vars.finId, top.vote ? top.vars.moverId : top.vars.pmId].filter(Boolean) : storyFaces(top.id))].find((x) => x && world.npcs[x] && !usedFaces.has(x)); return id ? whoOf(state, world, id) : null; })(), kicker: 'NATIONAL', tag: 'world' };
       } else {
         const mineBefore = (state.press.recentLeads || []).filter((x) => x.outletId === o.outlet_id).map((x) => x.headline);
         const loc = localLead(state.week, state.date, mineBefore);

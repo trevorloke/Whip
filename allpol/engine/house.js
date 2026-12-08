@@ -3,7 +3,8 @@
 // confidence vote with its standing sequence, the chamber seat plan, and the cosmetic heckle meter.
 import { im } from './issuemeta.js';
 import { issueLive } from './issues.js';
-import { ministersNow, pmNow } from './ministry.js';
+import { ministersNow, pmNow, ministerFor } from './ministry.js';
+import { voteCast, confidenceMover, fitAnchor } from './history.js';
 import { HOUSE, SOCRED_DEAL } from './rules/balance.js';
 import { rngFor } from './rng.js';
 import { isSitting } from './time.js';
@@ -15,6 +16,7 @@ import { clamp, round, lowerKeep } from './util.js';
 import { oppositionAppetite } from './continuity.js';
 import { outsideCaucus, noteVote, afterConfidence } from './party.js';
 import { hashSeed } from './rng.js';
+const nameOf = (state, world, id) => (id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || null);
 
 // ------------------------------------------------------------------------------------------------ members
 /** Every sitting member: [{mpId, ridingId, party}] (vacant seats skipped). The Speaker is flagged. */
@@ -141,7 +143,13 @@ export function divisionSequence(state, world, byMp, { sponsor = 'government', m
  */
 export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historical = null } = {}) {
   const p = state.player;
-  const v = state.house.pendingVotes.find((x) => x.id === voteId) || { id: voteId, motion: "Bob Rae's subamendment to the budget motion", sponsor: 'opposition', confidence: true };
+  let v = state.house.pendingVotes.find((x) => x.id === voteId);
+  if (!v) {
+    // no division was on the Order Paper under that name: the motion is whatever this House would really be voting on
+    const mv = confidenceMover(state, world, state.flags.budget_tabled ? 'budget' : 'motion');
+    const who = mv ? nameOf(state, world, mv.id) : null;
+    v = { id: voteId, motion: state.flags.budget_tabled ? `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the budget motion` : `${who ? `${who}'s` : 'An opposition'} motion of non-confidence in the government`, sponsor: 'opposition', confidence: true, moverId: mv?.id || null };
+  }
   // the delay case: a caucus speech or submission making it raises the PMO's chance to delay (default: no delay)
   const delayChance = Math.min(HOUSE.delayMax, (state.house.delayCase || 0) * 0.08);
   const delayed = !historical && rngFor(state, 'vote-delay').chance(delayChance);
@@ -156,7 +164,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   const gov = state.government?.party || 'PC';
   const rival = Math.max(0, ...Object.entries(avg).filter(([k]) => k !== gov).map(([, x]) => x));
   const scLean = !historical && (dealScore(state, world) + Math.max(0, (avg[gov] || 0) - rival) * 2) >= HOUSE.socredDealBar ? 'government' : null;
-  const res = division(state, world, { id: voteId, title: v.motion, sponsor: 'opposition' }, { confidence: true, historical, playerVote, rngKey: voteId === 'V-1979-12-13' ? 'confidence' : `confidence-${voteId}`, pcAttendance: delayed ? 0.995 : null, oppBy, socred: scLean });
+  const res = division(state, world, { id: voteId, title: v.motion, sponsor: 'opposition', moverId: v.moverId || null }, { confidence: true, historical, playerVote, rngKey: voteId === 'V-1979-12-13' ? 'confidence' : `confidence-${voteId}`, pcAttendance: delayed ? 0.995 : null, oppBy, socred: scLean });
   res.delayed = delayed;
   res.dealScore = state.house.deal.SC.score;
   const mine = res.byMp[p.id];
@@ -196,6 +204,9 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   // SoCred members remember the deal
   if (res.socred === 'government') for (const id of state.house.deal.SC.brokers || []) addMemory(state, world, id, { what: 'kept the government alive on your terms', effect: 5, salience: 4, tags: ['deal'] });
   const rec = { id: voteId, week: state.week, title: v.motion, confidence: true, sponsor: 'opposition', line: v.line || 'nay', yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
+  // the cast as this game has it (history.voteCast): the papers, the newscast and the vote-night screen tell it from this
+  rec.cast = res.cast = voteCast(state, world, v, res);
+  rec.moverId = rec.cast.moverId; rec.moverName = rec.cast.moverName;
   state.house.divisions.push(rec);
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== voteId);
   state.house.lastDivision = { ...rec, sequence: res.sequence };
@@ -335,14 +346,26 @@ function routineMotion(state, world) {
 }
 /** Pending votes for the week (beginWeek step 6): the December subamendment and its budget in week 28. */
 export function scheduleVotes(state, world) {
-  if (state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.id === 'V-1979-12-13')) {
-    // the vote history remembers (Bob Rae's subamendment to John Crosbie's budget) only if this is still that House:
-    // the same government, the same budget, the same mover in his seat. Otherwise it is an ordinary confidence vote
-    // on the budget this game's Minister of Finance brought down, moved by whoever leads the attack now.
+  if (state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.confidence && v.week === 28)) {
+    // the budget comes down this week and the House votes on it this week, so the division goes on the Order Paper
+    // now, where the member can decide how to vote. The vote history remembers (Bob Rae's subamendment to John
+    // Crosbie's budget) is that vote only while this is still that House: the same government, the same Minister of
+    // Finance, the same mover in his seat. Otherwise it is the budget this game's minister brings down, and the
+    // subamendment of whoever leads the attack on it now.
+    const BUDGET = 'S-1979-12-11-budget';
+    const def = (world.anchors || []).find((a) => a.id === BUDGET);
+    const done = state.anchors?.[BUDGET];
+    const fit = !done && def ? fitAnchor(state, world, def) : null;
+    const coming = state.flags.budget_tabled === true || (!!fit?.ok && isSitting(world, state.week));
+    const adapted = done ? !!done.adapted : !!fit?.anchor?.adapted;
     const rae = 'npc_bob_rae';
-    const asHistory = state.flags.budget_tabled === true && !state.anchors?.['S-1979-12-11-budget']?.adapted && (state.government?.party || 'PC') === 'PC' && pmNow(state) === world.partyLeaders?.PC && isActive(state, world, rae) && partyOf(state, world, rae) === 'NDP' && Object.values(state.ridings).some((r) => r.mp === rae);
-    if (asHistory) state.house.pendingVotes.push({ id: 'V-1979-12-13', week: 28, deadline: 28, motion: "Bob Rae's NDP subamendment to the budget motion (non-confidence)", sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true });
-    else if (state.flags.budget_tabled === true) state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: 'The opposition\'s subamendment to the budget motion (non-confidence)', sponsor: 'opposition', confidence: true, line: (state.player.party === (state.government?.party || 'PC')) ? 'nay' : 'yea', playerVote: null, setPiece: true });
+    const asHistory = coming && !adapted && (state.government?.party || 'PC') === 'PC' && pmNow(state) === world.partyLeaders?.PC && isActive(state, world, rae) && partyOf(state, world, rae) === 'NDP' && Object.values(state.ridings).some((r) => r.mp === rae);
+    if (asHistory) state.house.pendingVotes.push({ id: 'V-1979-12-13', week: 28, deadline: 28, motion: "Bob Rae's NDP subamendment to the budget motion (non-confidence)", sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: rae });
+    else if (coming) {
+      const mv = confidenceMover(state, world, 'budget'), who = mv ? nameOf(state, world, mv.id) : null;
+      const fin = ministerFor(state, world, 'Finance');
+      state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (non-confidence)`, sponsor: 'opposition', confidence: true, line: (state.player.party === (state.government?.party || 'PC')) ? 'nay' : 'yea', playerVote: null, setPiece: true, moverId: mv?.id || null });
+    }
   }
   if (isSitting(world, state.week) && state.week >= 20 && state.week % 2 === 0 && state.week !== 28) {
     const id = `V-${state.week}-routine`;

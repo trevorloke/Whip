@@ -77,7 +77,9 @@ export function fireAnchor(state, world, a, { halfVariance = false } = {}) {
   if (a.domain === 'death' && a.npcId) deathOf(state, world, a.npcId, rec);
   if (a.domain === 'byelection' && a.kind === 'setpiece') princeAlbert(state, world, a, rec);
   if (a.domain === 'confidence') {
-    const res = confidenceVote(state, world, {});
+    const onPaper = state.house.pendingVotes.find((v) => v.confidence && v.week === state.week);
+    const res = confidenceVote(state, world, onPaper ? { voteId: onPaper.id } : {});
+    if (res.cast) { rec.vars = res.cast; if (!res.cast.hist) { rec.adapted = true; rec.title = res.cast.kind === 'budget' ? `The vote on the ${res.cast.finSur} budget` : 'The vote of confidence'; } }
     rec.outcome = `${res.survived ? 'The government survives' : 'The government is defeated'} ${Math.max(res.yeas, res.nays)}–${Math.min(res.yeas, res.nays)}${res.socred === 'government' ? ', the Créditistes voting with it' : ', the Créditistes abstaining'}`;
     rec.vote = { yeas: res.yeas, nays: res.nays, survived: res.survived, delayed: res.delayed, socred: res.socred };
     rec.facts.push(`Yeas ${res.yeas}, nays ${res.nays}`);
