@@ -10,6 +10,7 @@ import { makeRooms, standing } from './rooms.js';
 import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
+import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
 import { INST_BY_ID, instShown } from '../bridge.js';
 import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine } from './recordposts.js';
 
@@ -191,7 +192,16 @@ const CATS = [
 const HIDDEN = 'This room is not open to you in your present position.';
 // a board hidden from the player's position is locked (never readable), and left off the index
 export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : c.id === 'party' && x.suspended ? suspendedNotice() : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
-export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : BOARDS[id]?.name || id);
+// Canadian names (owner feedback 7 Dec): a board is called by its Ottawa name for this player (names.js); its plain
+// label leads its description, so the index and the head of the board always say what the place is.
+const nameCtx = () => { const s = st(); return { party: s?.player?.party, media: (s?.player?.position || 'mp') === 'media' }; };
+export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : placeName(id, nameCtx()) || BOARDS[id]?.name || id);
+const capFirst = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+export const boardPlain = (id) => plainName(id, nameCtx()) || INST_BY_ID[id]?.plain || null;
+export function boardDesc(id) { const b = BOARDS[id] || {}; const plain = plainName(id, nameCtx()); return plain ? `${capFirst(plain)}. ${b.desc || ''}`.trim() : b.desc || ''; }
+/** Everything a board can be found by: its Canadian name, its old plain one, and what it is about. */
+export const boardWords = (id) => `${boardName(id)} ${BOARDS[id]?.name || ''} ${boardDesc(id)} ${PLAIN_WORDS[id] || ''} ${INST_BY_ID[id]?.words || ''}`.toLowerCase();
+export const districtName = (catId) => (catId === 'party' ? `Your party: ${ptagLong(st()?.player?.party)}` : DISTRICTS[catId]?.[0] || CATS.find((c) => c.id === catId)?.title || '');
 function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'No riding chosen yet'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
@@ -257,12 +267,12 @@ export const SUBFORUMS = {
 export const PARENT = Object.fromEntries(Object.entries(SUBFORUMS).flatMap(([p, kids]) => kids.map((k) => [k, p])));
 /** The visible subforums of a board, for the index row and the board page. */
 export function subforumsOf(id, c = ctx()) {
-  return (SUBFORUMS[id] || []).filter((k) => BOARDS[k]?.show(c)).map((k) => { const x = boardSummary(k, c); return { id: k, name: x.name, unread: x.unread, threads: x.threads, posts: x.posts, desc: x.desc, locked: x.locked }; });
+  return (SUBFORUMS[id] || []).filter((k) => BOARDS[k]?.show(c)).map((k) => { const x = boardSummary(k, c); return { id: k, name: x.name, plain: x.plain, unread: x.unread, threads: x.threads, posts: x.posts, desc: x.desc, locked: x.locked }; });
 }
 export function indexView() {
   const c = ctx();
   return CATS.filter((cat) => !cat.show || cat.show(c)).map((cat) => ({
-    id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.cardParty)}${c.suspended ? ' (you are suspended from caucus)' : ''}` : cat.title, desc: cat.id === 'party' ? (c.suspended ? `You are outside the ${ptagLong(c.cardParty)} caucus rooms until the whip lifts your suspension. The way back is on each door.` : `Private to the ${ptagLong(c.cardParty)} caucus and party.`) : cat.desc,
+    id: cat.id, title: cat.id === 'party' ? `Your party: ${ptagLong(c.cardParty)}${c.suspended ? ' (you are suspended from caucus)' : ''}` : DISTRICTS[cat.id]?.[0] || cat.title, desc: cat.id === 'party' ? (c.suspended ? `You are outside the ${ptagLong(c.cardParty)} caucus rooms until the whip lifts your suspension. The way back is on each door.` : `Private to the ${ptagLong(c.cardParty)} caucus and party.`) : DISTRICTS[cat.id]?.[1] || cat.desc,
     boards: cat.boards.filter((b) => BOARDS[b.id].show(c) && !(PARENT[b.id] && BOARDS[PARENT[b.id]].show(c))).map((b) => {
       const x = boardSummary(b.id, c);
       const sub = subforumsOf(b.id, c);
@@ -283,7 +293,7 @@ export function boardSummary(id, c = ctx()) {
   const unread = ths.some((t) => t.allPosts.length > readCount(t.id));
   const special = id === 'newsstand' ? newsstandSummary() : id === 'pm' ? pmSummary() : null;
   return {
-    id, name: boardName(id), desc: b.desc, icon: b.icon, private: !!b.priv, threads: special?.threads ?? ths.length, posts: special?.posts ?? posts,
+    id, name: boardName(id), desc: boardDesc(id), plain: boardPlain(id), icon: b.icon, private: !!b.priv, threads: special?.threads ?? ths.length, posts: special?.posts ?? posts,
     unread: special ? special.unread : unread, locked: lockReason && !b.readable ? { reason: lockReason } : null,
     latest: special?.latest || (lp && lp.author ? { who: lp.author, threadId: latestT.id, threadTitle: latestT.title, at: lp.at } : null),
   };

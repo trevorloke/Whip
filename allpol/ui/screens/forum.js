@@ -2,7 +2,7 @@
 // posts and author sidebars, the composer (judged writing costs hours and is graded by the game master; plain posts
 // are free and move nothing), and the panels a thread can carry: a vote to cast, a QP slot, a scrum, a venue.
 import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, words as wc, plural, slipFrom } from '../core.js';
-import { BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags, subforumsOf, boardSummary, PARENT, SUBFORUMS } from '../forum/boards.js';
+import { boardDesc, boardWords, districtName, BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags, subforumsOf, boardSummary, PARENT, SUBFORUMS } from '../forum/boards.js';
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
 import { markRead, markUnread, readCount, saveDraft, draft } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
@@ -32,7 +32,7 @@ function index() {
   const s = st();
   const d = g().view('desk');
   const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Forum</span><small>${esc(weekOfLabel(s.week))}</small></h2>${toolbar()}${K.boardIndex(cats)}${K.legend()}</section>`;
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>the forum: every room on and off Parliament Hill · ${esc(weekOfLabel(s.week))}</small></h2>${toolbar()}${K.boardIndex(cats)}${K.legend()}</section>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -117,11 +117,11 @@ function board(id, page) {
   const pages = Math.max(1, Math.ceil(all.length / 25));
   S.pageBase = `#board/${id}/`;
   const kinds = lock ? [] : (b.kinds?.(c) || []);
-  const html = K.threadList({ board: { id, name: boardName(id), desc: b.desc, icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/` });
+  const html = K.threadList({ board: { id, name: boardName(id), desc: boardDesc(id), icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/` });
   const subs = subforumsOf(id);
   const subHtml = subs.length ? `<section class="ui-subforums"><h2 class="ui-sec"><span>Subforums</span></h2><ul class="ui-board-list">${subs.map((x) => K.boardRow(boardSummary(x.id))).join('')}</ul></section>` : '';
   const parent = PARENT[id] && BOARDS[PARENT[id]]?.show(ctxLite()) ? PARENT[id] : null;
-  const trail = [{ label: 'AllPol', href: '#index' }, { label: b.catTitle }, ...(parent ? [{ label: boardName(parent), href: `#board/${parent}` }] : []), { label: boardName(id) }];
+  const trail = [{ label: 'AllPol', href: '#index' }, { label: districtName(b.cat) || b.catTitle }, ...(parent ? [{ label: boardName(parent), href: `#board/${parent}` }] : []), { label: boardName(id) }];
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(id)}">Mark this board read</button></div>`;
   // the caucus room, the whip's office and every other party room lead to the Party page (standing, leaving, other parties)
   const strip = ['party', 'independents'].includes(b.cat) ? `<p class="ui-pty-strip">${c.suspended ? 'You are suspended from caucus.' : c.independent ? 'You sit as an independent.' : id === 'whip' ? 'Your file with the whip, any warning, and what follows from it:' : 'Your standing in the party, leaving it, and other parties:'} <a href="#party">Your party page ›</a></p>` : '';
@@ -255,7 +255,7 @@ function search(q) {
   const ql = q.toLowerCase();
   // a board is found by its Canadian name, its plain one, or what it is about
   const c0 = ctxLite();
-  const boards = ql.length >= 2 ? Object.values(BOARDS).filter((b) => b.show(c0) && `${boardName(b.id)} ${b.desc || ''} ${INST_BY_ID[b.id]?.words || ''} ${BOARD_WORDS[b.id] || ''}`.toLowerCase().includes(ql)).slice(0, 8) : [];
+  const boards = ql.length >= 2 ? Object.values(BOARDS).filter((b) => b.show(c0) && boardWords(b.id).includes(ql)).slice(0, 8) : [];
   const boardHtml = boards.length ? `<section class="ui-subforums"><h2 class="ui-sec"><span>Boards</span></h2><ul class="ui-board-list">${boards.map((b) => K.boardRow(boardSummary(b.id))).join('')}</ul></section>` : '';
   const list = ql ? allThreads().filter((t) => t.title.toLowerCase().includes(ql) || t.allPosts.some((p) => (Array.isArray(p.body) ? p.body.join(' ') : String(p.body || '')).toLowerCase().includes(ql))).slice(0, 50) : [];
   return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search" onsubmit="return false"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--gold" data-action="do-search">Search</button></form>${boardHtml}<ul class="ui-trows">${list.map((t) => K.threadRow({ ...rowOf(t), tags: [boardName(t.board)] })).join('') || (q ? '<li class="ui-empty">Nothing found.</li>' : '')}</ul>`;
@@ -435,5 +435,3 @@ async function submit(form) {
   } finally { S.busy = false; form.classList.remove('is-busy'); }
 }
 void DOC_KINDS; void BOARDS; void INSTITUTIONS;
-// Plain words a newcomer might search for, by board (the Canadian names carry them as sub-labels too).
-const BOARD_WORDS = {};

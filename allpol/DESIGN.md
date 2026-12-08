@@ -3812,3 +3812,65 @@ One rule was picked in each case; the other is not used anywhere.
 ---
 
 *Inputs merged: the M0 verification pass round 1 (facts-check.md and the three data files), the systems design, the AI game-master design, design-npcs-narrative.md, research-parliament/procedure/events/ridings, forum-polsims, forum-rpg and forum-media-corruption-world, MECHANICS-CATALOGUE.md (revision 4), ridings-1979.json, owner-answers-2.md (answers 1–20; 17–20 folded in December 2026), FORUM-UX.md (the forum client, pollsters and the PolUK/PolCan board structure), and two reviews of revision 2 (player experience; feasibility, cost and legal risk); the December 2026 additions were then revised after two critiques (realism against fresh sources; design coherence and fun). Claude API facts were checked against the current reference; parameter names and message-placement rules must be verified against the SDK at implementation time. All cost figures are estimates from assumed token counts.*
+
+
+## Canadian names for the forums and the parts of the game (owner feedback 7 Dec)
+
+Source of truth: `ui/forum/names.js` (boards and index headings) and `engine/institutions.js` (the institutions' boards). Ids, routes, save keys and thread prefixes are unchanged; only what the player reads changed. Every Canadian name carries a plain label that leads the board's description on the index and at the head of the board, and is the tooltip of a subforum link; search finds a board by its Canadian name, its plain label, or its old name (`boardWords`). Names follow the player's party. Navigation: the Forum tab is "The Hill"; each tab has a plain tooltip.
+
+| Index heading id | Was | Is |
+|---|---|---|
+| `hill` | Arriving on the Hill | Centre Block |
+| `parliament` | Parliament | Parliament Hill |
+| `government` | Government | The Langevin Block and the departments |
+| `institutions` | The institutions | Wellington Street and Sussex Drive |
+| `media` | Press Gallery and media | The Hot Room and the papers |
+| `country` | Across the country | From sea to sea |
+| `world` | The world | Abroad |
+| `backrooms` | Back rooms | Behind the curtains |
+| `ottawa` | Around Ottawa | Sparks Street after six |
+
+| Board id | Was | Is | Plain label |
+|---|---|---|---|
+| `clerk` | The Clerk's Office | The Clerk's Table | start here: swearing-in, your file, how this place works |
+| `library` | The Library of Parliament | The Library of Parliament | reference: procedure, the House in figures, the calendar |
+| `archives` | The Archives | The Public Archives | your own record: past weeks, votes and your scrapbook |
+| `commons` | House of Commons: the floor | The Commons Chamber | the floor of the House: debates on government business |
+| `business` | Business of the House | The Thursday Statement | Business of the House: what the House will take up next |
+| `qp` | Question Period | Question Period | oral questions at 2:15: one thread per sitting week |
+| `so43` | Statements by Members (S.O. 43) | Standing Order 43 | statements by members: sixty seconds before Question Period |
+| `bills` | Bills: first, second and third reading | The Order Paper | bills at first, second and third reading |
+| `committees` | Standing committees | The Committee Rooms, West Block | the standing committees |
+| `division` | Recorded Divisions (Yeas and Nays) | The Division Bells | recorded votes (Votes and Proceedings): yeas and nays, and votes to come |
+| `senate` | The Senate | The Red Chamber | the Senate |
+| `hansard` | Hansard | Hansard | the official record: what you said in the House and what was said back |
+| `caucus` | National caucus (Wednesdays, in camera) | The Tory caucus room (The Liberal / NDP / Créditiste caucus room) | your party's national caucus: Wednesday mornings, in camera |
+| `caucus_committees` | Caucus committees | The caucus committees | policy committees of the government caucus |
+| `whip` | The Whip's office | The Whip's Office | vote instructions, pairing, duty and discipline |
+| `pmo` | The Prime Minister's Office | The Langevin Block | the Prime Minister's Office: staff and ministers only |
+| `hq` | Party headquarters | 178 Queen Street (Liberal: 102 Bank Street; NDP: Woodsworth House; Social Credit: The Ralliement office) | Progressive Conservative headquarters: money, members, resolutions, the next convention |
+| `party_forum` | Party forum (grassroots) | The riding association hall | the party's grassroots: members across the country |
+| `cabinet` | Cabinet room | The Cabinet Room | cabinet and its committees: ministers only |
+| `department` | Your department: the deputy minister's office | The Deputy Minister's office | your department: briefing notes and memoranda to cabinet |
+| `ministries` | The ministries | Tunney's Pasture and the departments | announcements from each minister's office |
+| `newsstand` | The Newsstand | The Sparks Street newsstand | this week's newspapers, front page to back |
+| `editorials` | Editorials and polls | The editorial pages | editorials and polls: what the papers think and the pollsters say |
+| `releases` | Press releases | The Gallery mail slots | press releases, one thread each |
+| `scrums` | Scrums | The scrum | reporters outside the Chamber after Question Period |
+| `columns` | Columns and op-eds | The op-ed page | columns and opinion pieces, the commentators' and your own |
+| `letters` | Letters to the editor | Letters to the editor | readers write in, and so can you |
+| `broadcast` | Radio and television | The National and the open line | radio and television: the newscasts and the phone-in show |
+| `gossip` | Gallery gossip | The Hot Room | the Press Gallery newsroom: what the Gallery hears in the corridors |
+| `bookshop` | The bookshop | The bookshop on Elgin | memoirs and tracts |
+| `provinces` | The provinces and territories | The provincial capitals | the provinces and territories: premiers, legislatures, provincial elections |
+| `cities` | The cities | City Hall | the cities, from St. John's to Victoria |
+| `byelections` | By-elections and Elections Canada | The writs | by-elections: one campaign thread each |
+| `lobbies` | Interest groups and lobbies | The lobbyists' row | interest groups and lobbies: farmers, oil, labour, business, the fishery |
+| `foreign` | Foreign affairs | The Pearson Building | foreign affairs: External Affairs, embassies, summits and allies |
+| `pm` | Private messages | The message centre | private messages: calls, notes passed in the House, letters, dinners |
+| `groups` | Group chats | The corner tables | group conversations: tables and cliques |
+| `venues` | Venues on and off the Hill | The Château Laurier and the Rideau Club | places on and off the Hill where being seen together matters |
+| `gm_ask` | Ask the GM | Ask the GM | questions to the game master, out of character |
+| `gm_suggest` | Suggestions | Suggestions | ideas for the game, kept with your save |
+
+The institutions' boards (new on 7 Dec) are named for the places themselves: The Bank of Canada, The Supreme Court of Canada, Uplands (Ottawa International Airport), Rideau Hall, The Privy Council Office and Treasury Board (was "Treasury Board and Orders in Council"), Elections Canada, The Auditor General, The National Press Club, The Canadian Labour Congress, The Business Council on National Issues, The Government Conference Centre (First Ministers' Conferences).
