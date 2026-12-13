@@ -5,12 +5,13 @@
 // sheet. No points on screen. The first question alone starts a game; nothing is ever chosen for the player, and
 // "Surprise me" fills one question only when pressed (owner rule 34).
 import { S, W, art, esc, toast, rng, gmMode } from '../core.js';
-import { creationCatalog, ridingsForPicker, newGame, NOMINATION_OPEN } from '../../engine/api.js';
+import { creationCatalog, ridingsForPicker, newGame } from '../../engine/api.js';
 import { openWeek } from '../forum/plan.js';
 import { sunburst } from '../kit/delight.js';
+import { ridingFit, seatNow, SENATE_DIVISIONS, SENATE_CLOSED } from '../../engine/life.js';
 import { STYLED, POSITION_CARDS, TEMPERS, FLAWS, SECOND_LANGUAGE, COLOURS, JOB, TUNE, blankLife, tradeCards, wantCards, lifeErrors, lifeToChoices, attrsFromLife, tuneMove, cleanTune, nativeFor, placesFor, bornDefault, answered, GAME_YEAR } from '../../engine/life.js';
 import { OFFICES, OFFICE_GROUPS, PROV_NAME, PROV_ORDER, PROV_REGION, PLACES } from '../../engine/rules/offices.js';
-import { newEntry, checkRecord, applyFix, normalizeEntry, recordEffects, FILE_WORDS, MAX_ENTRIES } from '../../engine/record.js';
+import { titleOf, newEntry, checkRecord, applyFix, normalizeEntry, recordEffects, FILE_WORDS, MAX_ENTRIES } from '../../engine/record.js';
 import { compose, syncBio, bioText, editBio, resolvePending, bioPending, rewriteBio, BIO_MAX } from '../../engine/biography.js';
 import { lifeFromSheet } from '../../engine/backstory.js';
 import { entryView as officeEntry, setBlank as officeSet } from '../kit/officeform.js';
@@ -24,7 +25,6 @@ const ui = { open: null, blank: null, tab: 'life', tuneFrom: null, outletQ: '', 
 
 const cat = () => (S.catalog ||= creationCatalog(W()));
 const ridingsFor = (c) => ridingsForPicker(W(), c.party || 'PC', true);
-const ownable = (c, r) => r.winner === (c.party || 'PC') && !r.locked;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const dice = (f) => `<button type="button" class="ui-btn ui-btn--small ui-dice" data-action="surprise" data-field="${f}" title="Fill in this question at random">Surprise me</button>`;
@@ -77,13 +77,15 @@ function page(n) {
   const c = choices();
   const st = steps(c);
   const out = story(c);
-  const errs = c.life ? lifeErrors(W(), c) : [];
+  const errs = c.life ? lifeErrors(W(), c, liveState()) : [];
   const ready = !errs.length;
   const body = [null, stepWho, stepBefore, stepHeld, stepLike, stepWant][n](c, out);
+  const dis = ready ? '' : ' disabled aria-disabled="true" title="Not yet: see what is still needed"';
   const nav = `<div class="ui-create-nav ui-life-nav">${n > 1 ? `<a class="ui-btn" href="#new/full/${n - 1}">‹ Back</a>` : '<a class="ui-btn" href="#title">‹ Title</a>'}
-    <span class="ui-life-navr">${n === 1 ? `<button type="button" class="ui-btn${ready ? '' : ' is-wait'}" data-action="take-oath" ${ready ? '' : 'aria-disabled="true"'}>Start now</button><a class="ui-btn ui-btn--gold" href="#new/full/2">Tell your story ›</a>`
-    : n < 5 ? `<button type="button" class="ui-btn${ready ? '' : ' is-wait'}" data-action="take-oath">Start now</button><a class="ui-btn ui-btn--gold" href="#new/full/${n + 1}">Next: ${esc(st[n])} ›</a>`
-    : '<button type="button" class="ui-btn ui-btn--gold ui-btn--big" data-action="take-oath">Begin</button>'}</span></div>`;
+    <span class="ui-life-navr">${n === 1 ? `<button type="button" class="ui-btn${ready ? '' : ' is-wait'}" data-action="take-oath"${dis}>Start now</button><a class="ui-btn ui-btn--gold" href="#new/full/2">Tell your story ›</a>`
+    : n < 5 ? `<button type="button" class="ui-btn${ready ? '' : ' is-wait'}" data-action="take-oath"${dis}>Start now</button><a class="ui-btn ui-btn--gold" href="#new/full/${n + 1}">Next: ${esc(st[n])} ›</a>`
+    : `<button type="button" class="ui-btn ui-btn--gold ui-btn--big" data-action="take-oath"${dis}>Begin</button>`}</span></div>`;
+  const need = errs.length && (String(c.name || '').trim() || c.position || n > 1) ? `<p class="ui-life-need">To start: ${esc(errs.map((e) => e.replace(/\.$/, '')).join('; '))}.</p>` : '';
   // the latest line written, for the strip that follows the thumb on a small screen
   const changed = out.paras.filter((p) => ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text);
   if (changed.length) ui.last = changed[changed.length - 1].text.split(/(?<=[.!?])\s/)[0];
@@ -91,7 +93,7 @@ function page(n) {
   return `<section class="ui-create ui-life">${header(S.successor ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
   <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
-  <div class="ui-life-cols"><div class="ui-life-q">${body}${n === 1 && errs.length && c.name ? `<p class="ui-life-need">To start: ${esc(errs.map((e) => e.replace(/\.$/, '')).join('; ').toLowerCase())}.</p>` : ''}${nav}</div>
+  <div class="ui-life-cols"><div class="ui-life-q">${body}${need}${nav}</div>
   <aside class="ui-life-page" id="ui-story" aria-label="Your story so far">${storyPage(c, out)}</aside></div></section>`;
 }
 
@@ -152,12 +154,19 @@ function stepWho(c) {
   const shown = outlets.filter((o) => !ui.outletQ || o.name.toLowerCase().includes(ui.outletQ.toLowerCase())).slice(0, ui.outletQ ? 40 : 14);
   const banner = !pos ? '' : pos === 'media'
     ? qa('banner', !!c.outlet, esc(W().outletById?.[c.outlet]?.name || ''), 'Which paper or network?', '', `<label class="ui-field"><span>Search</span><input type="search" value="${esc(ui.outletQ)}" data-action="outlet-q" placeholder="Globe, CBC, Le Devoir…"></label><div class="ui-pills">${shown.map((o) => chip('outlet', o.id, c.outlet === o.id, o.name)).join('')}${c.outlet && !shown.some((o) => o.id === c.outlet) ? chip('outlet', c.outlet, true, W().outletById?.[c.outlet]?.name || '') : ''}</div>`, dice('outlet'))
-    : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}">${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${p.seats} seats${p.govt ? ' · the government' : ''}</span></button>`).join('')}</div>`, dice('party'));
+    : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
   return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
   ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-cards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line)).join('')}</div>`, dice('position'))}
   ${banner}
   ${pos && (c.party || c.outlet) ? home(c) : ''}`;
+}
+/** A party card's line: its seats and whether it governs, as the House stands (now, for a successor). */
+function partySeats(k, p) {
+  const s = liveState();
+  if (!s) return `${p.seats} seats${p.govt ? ' · the government' : ''}`;
+  const n = s.parties?.[k]?.seats ?? 0;
+  return `${n} seat${n === 1 ? '' : 's'}${s.government?.party === k ? ' · the government' : ''}`;
 }
 function home(c) {
   const l = c.life || {};
@@ -172,28 +181,46 @@ function home(c) {
     <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input type="number" min="1911" max="1954" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
   ${homeDone || c.ridingId || c.ridingDeferred ? ridingPicker(c) : ''}`;
 }
+/** The live House for a successor (seats as they stand now); null for a new game (the May 1979 result). */
+const liveState = () => (S.game?.state?.ending ? S.game.state : null);
+/** How a riding fits the answers (life.js ridingFit): ok, closed, or (for an MP) a contest that starts as a candidate. */
+const fitOf = (c, r) => (c.position === 'media' || !c.party ? { ok: true, line: '' } : ridingFit(W(), c, W().ridingById[r.id] || r, liveState()));
+/** A seat the answers cannot start in (the same rule as the engine's): never offered, never picked by Surprise me. */
+const seatClosed = (c, r) => { const f = fitOf(c, r); return !f.ok && !(c.position === 'mp' && f.contest); };
 function ridingPicker(c) {
   if (c.position !== 'media' && !c.party) return '';
+  if (c.position === 'senator') return senatePicker(c);
   const rid = ridingsFor(c);
   const provs = Object.keys(rid).sort((a, b) => PROV_ORDER.indexOf(a) - PROV_ORDER.indexOf(b));
   const f = ridingFilter;
   const prov = f.prov || c.life?.homeProv || 'ON';
   const list = (rid[prov] || []).filter((r) => !f.q || r.name.toLowerCase().includes(f.q.toLowerCase()));
   const mp = c.position === 'mp';
+  const live = !!liveState();
   const later = mp ? '' : `<button type="button" class="ui-card ui-card--later${c.ridingDeferred ? ' is-on' : ''}" aria-pressed="${!!c.ridingDeferred}" data-action="riding-later"><b>Decide later</b><span>${c.position === 'media' ? 'A reporter needs no riding. You can choose a home riding later if you want one.' : 'Start with no riding: no association and no standing at home until you choose one, from My Office.'}</span></button>`;
   const title = mp ? 'Your riding' : c.position === 'candidate' ? 'Where will you run?' : 'Your home riding';
-  const help = mp ? 'A seat your party won in May makes you its member. Pick another party\'s seat and you become a candidate there.' : c.position === 'candidate' ? 'Any riding: challenge another party\'s member, or contest your own party\'s nomination where the party allows it.' : '';
+  const help = mp ? (live ? 'A new member can take only a seat that is vacant now, through its by-election. Any other seat you contest as a candidate.' : 'A seat your party won in May makes you its member. Any other seat you contest as a candidate: that choice is listed on its own, below.') : c.position === 'candidate' ? 'Any riding: challenge another party\'s member, or contest your own party\'s nomination where the party allows it.' : '';
   const rdone = !!(c.ridingId || c.ridingDeferred);
+  const row = (r) => {
+    const fit = fitOf(c, r), closed = seatClosed(c, r);
+    return `<li class="${c.ridingId === r.id ? 'is-on' : ''}${closed ? ' is-locked' : ''}"><label><input type="radio" name="riding" value="${r.id}" data-action="choose" data-field="ridingId" ${c.ridingId === r.id ? 'checked' : ''} ${closed ? 'disabled' : ''}><b>${esc(r.name)}</b><span>${esc(live ? seatNow(W(), W().ridingById[r.id], liveState())?.party || 'vacant' : r.winner || '')} · ${esc(r.margin)} · ${esc(r.setting || '')}, ${esc(r.language || '')}</span>${fit.line ? `<span class="ui-held">${esc(fit.line)}</span>` : ''}</label></li>`;
+  };
+  let rows;
+  if (mp) {
+    const own = list.filter((r) => fitOf(c, r).ok), contest = list.filter((r) => !fitOf(c, r).ok && fitOf(c, r).contest), shut = list.filter((r) => seatClosed(c, r));
+    rows = `${own.length ? own.map(row).join('') : `<li class="ui-dim">${live ? 'No seat is vacant here now.' : 'Your party holds no open seat here.'}</li>`}
+    ${contest.length ? `<li class="ui-rgroup" role="presentation"><b>Contest the nomination: you start as a candidate</b><span>Pick one of these and you begin as your party's candidate there, not its member: a nomination or an election to win first.</span></li>${contest.map(row).join('')}` : ''}${shut.map(row).join('')}`;
+  } else rows = list.map(row).join('');
   return qa('riding', rdone, c.ridingDeferred ? 'To be decided later' : esc(W().ridingById[c.ridingId]?.name || ''), title, help, `${later}
   <div class="ui-riding-list"><div class="ui-pills">${provs.map((p) => `<button type="button" class="ui-pill${p === prov ? ' is-on' : ''}" data-action="riding-prov" data-prov="${p}">${p}</button>`).join('')}</div>
   <label class="ui-field"><span>Search ${esc(PROV_NAME[prov].replace(/^the /, ''))}</span><input type="search" value="${esc(f.q)}" data-action="riding-q" placeholder="Riding name"></label>
-  <ul class="ui-rlist">${list.map((r) => {
-    const own = r.winner === c.party, mine = ownable(c, r) && mp;
-    const closed = c.position !== 'media' && own && !mine && !NOMINATION_OPEN[c.party] && (mp || c.position === 'candidate');
-    const inc = r.locked && r.heldBy ? W().npcs[r.heldBy]?.name : r.member1979;
-    const note = !mp && c.position !== 'candidate' ? `Held by ${esc(inc || 'the sitting member')} (${esc(r.winner || '')}).` : mine ? (r.member1979 ? `You take ${esc(r.member1979)}'s place.` : '') : closed ? 'Your party protects its sitting member\'s nomination.' : own ? `Contest the nomination against ${esc(inc || 'the sitting member')}.` : `Challenge ${esc(inc || 'the incumbent')} (${esc(r.winner || '')}).`;
-    return `<li class="${c.ridingId === r.id ? 'is-on' : ''}${closed ? ' is-locked' : ''}"><label><input type="radio" name="riding" value="${r.id}" data-action="choose" data-field="ridingId" ${c.ridingId === r.id ? 'checked' : ''} ${closed ? 'disabled' : ''}><b>${esc(r.name)}</b><span>${esc(r.winner || '')} · ${esc(r.margin)} · ${esc(r.setting || '')}, ${esc(r.language || '')}</span>${note ? `<span class="ui-held">${note}</span>` : ''}</label></li>`;
-  }).join('') || '<li class="ui-dim">No ridings match.</li>'}</ul></div>`, dice('riding'));
+  <ul class="ui-rlist">${rows || '<li class="ui-dim">No ridings match.</li>'}</ul></div>`, dice('riding'));
+}
+/** A senator is summoned for a province (or a Quebec division), never a riding. */
+function senatePicker(c) {
+  const done = !!c.division;
+  return qa('riding', done, esc((PROV_NAME[c.division] || '').replace(/^the /, '')), 'Summoned for which province?', 'A senator sits for a province (in Quebec, a senatorial division), not a riding: no voters, no association, a whole province to speak for.',
+    `<div class="ui-pills" role="group" aria-label="Senate division">${SENATE_DIVISIONS.map((p) => chip('division', p, c.division === p, PROV_NAME[p].replace(/^the /, ''))).join('')}</div>`, dice('riding'));
 }
 
 // ------------------------------------------------------------------------------------------------ 2. before politics
@@ -296,7 +323,16 @@ function surprise(c, f) {
   else if (f === 'outlet') c.outlet = pick(C2.outlets.filter((o) => !/^O-local/.test(o.id))).id;
   else if (f === 'party') { c.party = pick(Object.keys(C2.parties)); c.ridingId = null; }
   else if (f === 'home') { l.homeProv = pick(PROV_ORDER.slice(0, 10)); l.hometown = pick(PLACES[l.homeProv]).name; ridingFilter = { prov: l.homeProv, q: '' }; }
-  else if (f === 'riding') { const all = Object.values(ridingsFor(c)).flat().filter((r) => (l.homeProv ? r.prov === l.homeProv : true) && (c.position !== 'mp' || ownable(c, r))); const any = all.length ? all : Object.values(ridingsFor(c)).flat().filter((r) => c.position !== 'mp' || ownable(c, r)); if (any.length) { const r = pick(any); c.ridingId = r.id; c.ridingDeferred = false; ridingFilter = { prov: r.prov, q: '' }; } }
+  else if (f === 'riding') {
+    if (c.position === 'senator') { c.division = PROV_ORDER.includes(l.homeProv) && SENATE_DIVISIONS.includes(l.homeProv) ? l.homeProv : pick(SENATE_DIVISIONS); c.ridingId = null; c.ridingDeferred = false; return; }
+    // only seats the answers can start in (an MP: seats the party holds and can take); home first, then the province
+    const all = Object.values(ridingsFor(c)).flat().filter((r) => !seatClosed(c, r) && (c.position !== 'mp' || fitOf(c, r).ok));
+    const home = String(l.hometown || '').trim().toLowerCase();
+    const town = home ? all.filter((r) => r.name.toLowerCase().split(/[—–\-\s]+/).some((w) => w && home.split(/[\s-]+/).includes(w)) || r.name.toLowerCase().includes(home)) : [];
+    const byProv = all.filter((r) => l.homeProv && r.prov === l.homeProv);
+    const pool = town.length ? town : byProv.length ? byProv : all;
+    if (pool.length) { const r = pick(pool); c.ridingId = r.id; c.ridingDeferred = false; ridingFilter = { prov: r.prov, q: '' }; }
+  }
   else if (f === 'trade') { l.trade = pick(tradeCards(l.homeProv).slice(0, 8)).id; l.trade2 = null; }
   else if (f === 'held') { if (Math.random() < 0.35) { l.fresh = true; c.record = (c.record || []).filter((e) => e.current); } else if ((c.record || []).length < MAX_ENTRIES) { l.fresh = false; const kinds = Object.keys(OFFICES).filter((k) => !['other', 'premier', 'fed_minister', 'national_president', 'senator'].includes(k)); addOffice(c, pick(kinds), false); } if (JOB[c.position] && !l.job) l.job = pick(Object.keys(JOB[c.position].opts)); }
   else if (f === 'temper') { const ks = Object.keys(TEMPERS).filter((k) => !(TEMPERS[k].not || []).includes(c.position)); const a = pick(ks); l.temper = [a, pick(ks.filter((k) => k !== a))]; }
@@ -308,6 +344,8 @@ function setPosition(c, v) {
   l.job = null;
   if (v === 'mp') c.ridingDeferred = false;
   if (v === 'media') c.party = null; else c.outlet = null;
+  if (v === 'senator' && SENATE_CLOSED[c.party]) { c.party = null; ui.open = 'banner'; }
+  if (v !== 'senator') c.division = null; else { c.ridingId = null; c.ridingDeferred = false; }
   // a present office belongs to the position that holds it
   c.record = (c.record || []).filter((e) => !e.current || (PRESENT[v] || []).includes(e.kind));
   if (l.want && !wantCards(v, c.party).some((w) => w.id === l.want)) l.want = null;
@@ -358,7 +396,8 @@ export function mount(root, { args }) {
       c.ridingDeferred = false; ui.open = null;
       const r = Object.values(ridingsFor(c)).flat().find((x) => x.id === i.value);
       if (r && !c.life?.homeProv) life(c).homeProv = r.prov;
-      if (r && c.position === 'mp' && !ownable(c, r)) { setPosition(c, 'candidate'); toast(r.winner === c.party ? 'You will contest the nomination as a candidate.' : 'You will challenge the incumbent as a candidate.'); }
+      // an MP's pick from the "contest the nomination" group: the group says so, and the page now shows a candidate
+      if (r && c.position === 'mp' && !fitOf(c, r).ok) { setPosition(c, 'candidate'); toast(`You start as the candidate in ${esc(r.name)}: ${esc(fitOf(c, r).line || 'a nomination to win first.')}`); }
     }
     again();
   }));
@@ -377,7 +416,15 @@ export async function onAction(act, el) {
     if (['position', 'party', 'outlet', 'hometown'].includes(f)) ui.open = null;
     if (f === 'homeProv') ui.open = 'home';
     if (f === 'position') setPosition(c, v);
-    else if (f === 'party') { if (c.party !== v) { c.party = v; if (c.position === 'mp') c.ridingId = null; } }
+    else if (f === 'party') {
+      if (c.party !== v) {
+        c.party = v;
+        // a seat the new banner closes (or, for an MP, does not hold) is cleared and the riding question reopened
+        const r = c.ridingId && W().ridingById[c.ridingId];
+        if (r && (seatClosed(c, r) || (c.position === 'mp' && !fitOf(c, r).ok))) { c.ridingId = null; ui.open = 'riding'; }
+      }
+    }
+    else if (f === 'division') { c.division = v; c.ridingId = null; c.ridingDeferred = false; ui.open = null; }
     else if (f === 'outlet') c.outlet = v;
     else if (f === 'styled') l.styled = v;
     else if (f === 'homeProv') { l.homeProv = v; if (!(PLACES[v] || []).some((p) => p.name === l.hometown)) l.hometown = ''; ridingFilter = { prov: v, q: '' }; }
@@ -416,8 +463,20 @@ export async function onAction(act, el) {
   if (act === 'riding-prov') { ridingFilter = { prov: el.dataset.prov, q: '' }; again(); return true; }
   return false;
 }
+/** What the player is, in the builder's own words: the position card, the office held today, the riding or paper. */
+export function roleLine(ch) {
+  const pos = ch.position || 'mp';
+  const r = ch.ridingDeferred ? null : W().ridingById[ch.ridingId];
+  const cur = (ch.record || []).find((e) => e.current && e.to == null);
+  if (cur && ['mayor', 'mla'].includes(pos)) return cap(titleOf(cur));
+  if (pos === 'mp') return `${POSITION_CARDS.mp.label} for ${r?.name || 'your riding'}`;
+  if (pos === 'media') return `${POSITION_CARDS.media.label}, ${W().outletById?.[ch.outlet]?.name || 'your paper'}`;
+  if (pos === 'senator') return `${POSITION_CARDS.senator.label} for ${(PROV_NAME[ch.division] || '').replace(/^the /, '') || 'your province'}`;
+  if (pos === 'candidate') return `${POSITION_CARDS.candidate.label}${r ? ` in ${r.name}` : ''}`;
+  return POSITION_CARDS[pos]?.label || 'a new voice in Ottawa';
+}
 async function start(ch) {
-  const errs = ch.life ? lifeErrors(W(), ch) : [];
+  const errs = ch.life ? lifeErrors(W(), ch, liveState()) : [];
   if (errs.length) { toast(`Not yet: ${esc(errs[0])}`, { kind: 'error' }); if (!/^#new(\/full\/1)?$/.test(location.hash)) location.hash = '#new/full/1'; return; }
   const chk = ch.life ? checkRecord(W(), ch) : { issues: [] };
   if (chk.issues.length) { toast(`One thing to settle first: ${esc(chk.issues[0].text)}`, { kind: 'warn' }); location.hash = '#new/full/3'; return; }
@@ -444,10 +503,9 @@ async function start(ch) {
     S.creation = null;
     try { openWeek({ fresh: true }); } catch { /* the desk will clear it on the first render */ }
     await S.game.save('auto');
-    const isMp = (ch.position || 'mp') === 'mp';
-    const role = isMp ? `Member for ${W().ridingById[ch.ridingId]?.name || 'your riding'}` : cat().positions[ch.position]?.label || 'a new voice in Ottawa';
-    sunburst(isMp ? 'Sworn in!' : 'You begin!', { tone: 'blue', sub: `${ch.name}, ${role}` });
-    toast(`${esc(ch.name)} begins as ${esc(role)}.`, { kind: 'milestone' });
+    const role = roleLine(ch);
+    sunburst((ch.position || 'mp') === 'mp' ? 'Sworn in!' : 'You begin!', { tone: 'blue', sub: `${ch.name}, ${role}` });
+    toast(`${esc(ch.name)} begins: ${esc(role)}.`, { kind: 'milestone' });
     location.hash = '#thread/cl-welcome';
   } catch (e) { toast(`The Clerk could not swear you in: ${esc(e.message)}`, { kind: 'error' }); }
 }

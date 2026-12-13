@@ -81,7 +81,7 @@ test('the quick path is enough to start, for every position; nothing is chosen f
   assert.ok(lifeErrors(w, { life: blankLife(1) }).length >= 3, 'a blank builder cannot start');
   for (const position of Object.keys(POSITION_CARDS)) {
     const mp = position === 'mp';
-    const c = { name: 'Morag Sinclair', position, party: position === 'media' ? null : 'LIB', outlet: position === 'media' ? 'O-globe' : null, ridingId: mp ? w.ridings.find((r) => r.winner1979 === 'LIB' && !r.locked).id : null, ridingDeferred: !mp, life: blankLife(3), record: [] };
+    const c = { name: 'Morag Sinclair', position, party: position === 'media' ? null : 'LIB', outlet: position === 'media' ? 'O-globe' : null, ridingId: mp ? w.ridings.find((r) => r.winner1979 === 'LIB' && !r.locked).id : null, ridingDeferred: !mp, division: position === 'senator' ? 'ON' : undefined, life: blankLife(3), record: [] };
     assert.deepEqual(lifeErrors(w, c), [], `${position}: name, position, banner and place are enough`);
     const ch = lifeToChoices(w, c);
     assert.deepEqual(ch.background, [], 'no trade assumed'); assert.deepEqual(ch.traits, [], 'no temperament assumed'); assert.deepEqual(ch.ambitions, [], 'no ambition assumed');
@@ -294,7 +294,7 @@ test('at the start: the record sets standings, files, the description, expectati
   assert.ok(s.npcs[opp.id].rel.memory[0].effect < 0 && /1971/.test(s.npcs[opp.id].rel.memory[0].what));
   assert.ok(s.canon.some((x) => /Walter Dyck was mayor of Brandon from 1971 to 1977/.test(x.fact)), 'and the world\'s record says so, as plain fact');
   // a premier: the real figures remember; a change of colours is noted
-  const d = base(w, { party: 'PC', position: 'senator', ridingId: null, ridingDeferred: true, life: { born: 1919 } });
+  const d = base(w, { party: 'PC', position: 'senator', ridingId: null, ridingDeferred: true, division: 'MB', life: { born: 1919 } });
   d.record = [Object.assign(newEntry(w, d, 'premier'), { prov: 'MB', from: 1969, to: 1977, banner: 'NDP', ended: 'defeated' })];
   const s2 = finalize(w, d, 4);
   const q = s2.player;

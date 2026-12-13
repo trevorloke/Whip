@@ -46,8 +46,10 @@ for (const width of [390, 1280]) {
         else await page.click('[data-field="party"][data-value="LIB"]');
         await page.click('[data-field="homeProv"][data-value="NS"]');
         await page.locator('[data-field="hometown"]').first().click();
-        await page.waitForSelector('.ui-rlist');
-        if (pos === 'mp') { assert.equal(await page.locator('[data-action="riding-later"]').count(), 0, 'a member needs a riding'); await page.locator('.ui-rlist li:has-text("LIB") input[name="riding"]:not([disabled])').first().click(); }
+        if (pos === 'senator') { await page.waitForSelector('[data-field="division"]'); assert.equal(await page.locator('.ui-rlist').count(), 0, 'a senator is not asked for a riding'); await page.click('[data-field="division"][data-value="NS"]'); }
+        else await page.waitForSelector('.ui-rlist');
+        if (pos === 'senator') { /* a province, not a riding */ }
+        else if (pos === 'mp') { assert.equal(await page.locator('[data-action="riding-later"]').count(), 0, 'a member needs a riding'); await page.locator('.ui-rlist li:has-text("LIB") input[name="riding"]:not([disabled])').first().click(); }
         else await page.click('[data-action="riding-later"]');
         await page.waitForTimeout(120);
         assert.equal(await page.locator('.ui-life-need').count(), 0, `${pos}: name, position, banner and place are enough`);
@@ -87,10 +89,14 @@ test('a former premier: the sentence, the fixes, the story beside it; then the C
     await page.fill('input[data-field="name"]', 'Ruth Halvorson'); await page.press('input[data-field="name"]', 'Tab');
     await page.click('[data-field="styled"][data-value="mrs"]');
     await page.click('[data-field="position"][data-value="senator"]');
-    await page.click('[data-field="party"][data-value="NDP"]');
+    // the NDP sits no one in the Senate: its banner says why, and cannot be chosen
+    assert.equal(await page.locator('[data-field="party"][data-value="NDP"][disabled]').count(), 1);
+    assert.match(await page.locator('[data-field="party"][data-value="NDP"]').innerText(), /never sat in the Senate/);
+    await page.click('[data-field="party"][data-value="LIB"]');
     await page.click('[data-field="homeProv"][data-value="MB"]');
     await page.click('[data-field="hometown"][data-value="Dauphin"]');
-    await page.click('[data-action="riding-later"]');
+    assert.equal(await page.locator('.ui-rlist').count(), 0, 'no riding question for a senator');
+    await page.click('[data-field="division"][data-value="MB"]');
     assert.ok(Date.now() - t0 < 60000, 'the quick path takes well under a minute');
     assert.equal(await page.locator('.ui-life-nav [data-action="take-oath"].is-wait').count(), 0, 'Start now is ready');
     // the record: a Premier, with years that need the gentle fixes

@@ -18,6 +18,9 @@ export const PARTY_INFO = F({
   SC: { label: 'Social Credit', short: 'Social Credit', seats: 6, difficulty: 'Very hard', enabled: true },
 });
 
+/** Parties whose rules let a member contest a sitting member's nomination (1979 practice: open conventions). */
+export const NOMINATION_OPEN = F({ PC: true, LIB: true, NDP: true, SC: false });
+
 // §3.3 Riding price by margin for your party.
 export const RIDING_PRICE = F({ safe: 8, likely: 5, lean: 2, tossup: 0 });
 export const RARE_VOICE = F({ maxSeatsInProvince: 3, refund: 3, regionNeed: 10, baseAtElection: -3 });

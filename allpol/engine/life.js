@@ -4,7 +4,7 @@
 // on: attributes, traits, skills, languages. Every path gives the same number of attribute steps by construction,
 // so there is no arithmetic for the player and no path is simply better. Nothing is answered for the player: a
 // question left open stays open (its steps are spread evenly) and can be answered later from the Career page.
-import { ATTRS, AGE, AMBITIONS, FILES } from './rules/creation.js';
+import { ATTRS, AGE, AMBITIONS, FILES, NOMINATION_OPEN, PARTY_INFO } from './rules/creation.js';
 import { PROV_REGION, PLACES, placeOf } from './rules/offices.js';
 import { stature, BORN_DEFAULT } from './record.js';
 
@@ -175,7 +175,7 @@ export function blankLife(seed = 1) {
 /** Which of the five questions have an answer (the quick path answers only the first). */
 export function answered(c) {
   const l = c.life || {};
-  return { who: !!(String(c.name || '').trim() && c.position && (c.position === 'media' ? c.outlet : c.party) && (c.ridingId || c.ridingDeferred)), before: !!l.trade, held: (c.record || []).length > 0 || !!l.job || l.fresh === true, like: (l.temper || []).length > 0, want: !!l.want };
+  return { who: !!(String(c.name || '').trim() && c.position && (c.position === 'media' ? c.outlet : c.party) && (c.position === 'senator' ? c.division || c.ridingId : c.ridingId || c.ridingDeferred)), before: !!l.trade, held: (c.record || []).length > 0 || !!l.job || l.fresh === true, like: (l.temper || []).length > 0, want: !!l.want };
 }
 
 /** The native language a place suggests (the player can change it): French in francophone ridings and Quebec towns. */
@@ -289,6 +289,8 @@ export function lifeToChoices(world, c) {
     ambitions: [l.want, ...(c.ambitions || [])].filter((a, i, arr) => AMBITIONS[a] && arr.indexOf(a) === i).slice(0, 3),
     priorService: c.position === 'mp' || !c.position ? (['first', 'second', 'veteran'].includes(l.job) ? l.job : 'first') : 'first',
     life: { ...l, born }, fromLife: true,
+    // a senator sits for a province, not a riding
+    ...(c.position === 'senator' ? { ridingId: null, ridingDeferred: true, division: c.division || world?.ridingById?.[c.ridingId]?.prov || null } : {}),
   };
 }
 
@@ -302,8 +304,75 @@ export function lifeEffects(c) {
   return fx;
 }
 
-/** What still stops a start, in plain words (never arithmetic). Empty when the quick path is complete. */
-export function lifeErrors(world, c) {
+/** The NDP sits no one in the Senate: it stands for abolishing it (and no Prime Minister has summoned a New Democrat). */
+export const SENATE_CLOSED = F({ NDP: 'The NDP has never sat in the Senate: the party stands for abolishing it, and no Prime Minister summons a New Democrat.' });
+/** The Senate's divisions: a senator is summoned for a province (Quebec's by division, the rest province-wide). */
+export const SENATE_DIVISIONS = F(['NL', 'PE', 'NS', 'NB', 'QC', 'ON', 'MB', 'SK', 'AB', 'BC', 'YT', 'NT']);
+
+/**
+ * Who holds a riding today, as the builder needs it: the party, whether the seat is vacant and whether it is locked
+ * (a minister's or an officer's). Without a state it is the world as it stands at the start (the May 1979 result);
+ * with one (a successor) it is the live House, where the departing character's own seat counts as vacant.
+ */
+export function seatNow(world, r, state = null) {
+  if (!r) return null;
+  if (!state) return { party: r.winner1979 || null, vacant: false, locked: !!r.locked, holder: r.mpNpcId || null, holderName: world.npcs?.[r.heldBy || r.mpNpcId]?.name || r.winner1979Name || null };
+  const id = state.ridings?.[r.id]?.mp || null;
+  const gone = !id || id === state.player?.id;
+  const party = gone ? null : (state.generated?.[id]?.party ?? state.npcs?.[id]?.party ?? world.npcs?.[id]?.party ?? null);
+  const name = gone ? null : (state.generated?.[id]?.name || world.npcs?.[id]?.name || null);
+  return { party, vacant: gone, locked: false, holder: gone ? null : id, holderName: name };
+}
+/**
+ * Can this position take this riding? {ok, closed, contest, line}. `closed`: the choice cannot start a game as asked;
+ * `contest`: an MP's pick that would start as a candidate contesting the nomination or the seat (shown as its own group).
+ */
+export function ridingFit(world, c, r, state = null) {
+  const pos = c.position || 'mp', party = c.party;
+  const seat = seatNow(world, r, state);
+  if (!seat) return { ok: false, closed: true, line: 'No such riding.' };
+  const pl = PARTY_INFO[party]?.short || party || 'your party';
+  const held = seat.holderName ? `${seat.holderName} (${PARTY_INFO[seat.party]?.short || seat.party || 'another party'})` : 'the sitting member';
+  if (pos === 'mp') {
+    if (state) {
+      if (seat.vacant) return { ok: true, line: 'Vacant now: you are the party\'s candidate in its by-election.' };
+      const shut = seat.party === party && !NOMINATION_OPEN[party];
+      return { ok: false, closed: shut, contest: !shut, line: `Held by ${held}: a new member can only take a seat that is vacant now.` };
+    }
+    if (seat.party === party && !seat.locked) return { ok: true, line: seat.holderName ? `You take ${seat.holderName}'s place.` : '' };
+    if (seat.party === party) return { ok: false, closed: !NOMINATION_OPEN[party], contest: !!NOMINATION_OPEN[party], line: `Held by ${held}, a minister or officer of the House.` };
+    return { ok: false, closed: false, contest: true, line: `Held by ${held}.` };
+  }
+  if (pos === 'candidate') {
+    if (!seat.vacant && seat.party === party && !NOMINATION_OPEN[party]) return { ok: false, closed: true, line: `The ${pl} rules protect a sitting member's nomination.` };
+    if (seat.vacant) return { ok: true, line: 'Vacant now: a by-election is coming.' };
+    return { ok: true, line: seat.party === party ? `Contest the nomination against ${held}.` : `Challenge ${held}.` };
+  }
+  return { ok: true, line: seat.vacant ? 'Vacant now.' : `Held by ${held}.` };
+}
+/** The riding error for a builder's answers, in plain words (null when the riding is fine). */
+function ridingError(world, c, state) {
+  const pos = c.position;
+  if (pos === 'senator') return c.division || world?.ridingById?.[c.ridingId] ? null : 'Choose the province you were summoned for.';
+  if (!c.ridingId && !c.ridingDeferred) return pos === 'mp' ? 'Choose your riding.' : 'Choose a riding, or decide later.';
+  if (c.ridingDeferred) return pos === 'mp' ? 'Choose your riding.' : null;
+  const r = world?.ridingById?.[c.ridingId];
+  if (!r) return 'Choose your riding again: that one is not on the map.';
+  if (pos === 'media' || !c.party) return null;
+  const fit = ridingFit(world, c, r, state);
+  if (fit.ok) return null;
+  const pl = PARTY_INFO[c.party]?.label || c.party;
+  if (pos === 'candidate') return `${r.name}: the ${pl} party protects its sitting member's nomination there. Choose a seat another party holds.`;
+  if (state) return `${r.name} has a sitting member. A new Member of Parliament can only take a seat that is vacant now: choose a vacant seat, or start as a candidate.`;
+  if (fit.closed) return `${r.name} is held by a minister or officer of your own party, and the ${pl} party protects the nomination. Choose another seat.`;
+  return `${r.name} is not a seat your party holds. Choose one of your party's seats, or contest this one as a candidate.`;
+}
+
+/**
+ * What still stops a start, in plain words (never arithmetic). Empty when the quick path is complete, and then the
+ * game always starts: the riding is checked here exactly as the engine checks it. `state`: the live world, for a successor.
+ */
+export function lifeErrors(world, c, state = null) {
   const errs = [];
   const name = String(c.name || '').trim();
   if (!name) errs.push('Give yourself a name.');
@@ -312,7 +381,10 @@ export function lifeErrors(world, c) {
   if (!c.position || !POSITION_CARDS[c.position]) errs.push('Choose what you do.');
   else if (c.position === 'media') { if (!c.outlet) errs.push('Choose your paper or network.'); }
   else if (!c.party) errs.push('Choose a banner.');
-  if (!c.ridingId && !c.ridingDeferred) errs.push(c.position === 'mp' ? 'Choose your riding.' : 'Choose a riding, or decide later.');
+  else if (!PARTY_INFO[c.party]?.enabled) errs.push('Choose another banner: that one is not open yet.');
+  else if (c.position === 'senator' && SENATE_CLOSED[c.party]) errs.push(SENATE_CLOSED[c.party]);
+  const re = ridingError(world, c, state);
+  if (re) errs.push(re);
   return errs;
 }
 
