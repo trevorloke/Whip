@@ -35,7 +35,7 @@ export const DOC_KINDS = F({
   convention_resolution: { label: 'Convention resolution', column: 'memo', attr: 'policy', wordBand: [60, 300], cap: 350, hours: 3, audience: 'the resolutions committee and the delegates', base: { partyBase: 1 }, pickup: false },
   convention_floor: { label: 'Convention floor speech', column: 'convention', attr: 'oratory', wordBand: [60, 200], cap: 230, hours: 0, audience: 'the delegates at the microphones of a party convention', base: { partyBase: 1 }, pickup: false },
   leader_speech: { label: "Leader's convention speech", column: 'convention', attr: 'oratory', wordBand: [300, 1300], cap: 1500, hours: 0, audience: 'the convention hall and the country watching', base: { profile: 2, press: 1 }, pickup: true, channelBase: 'national' },
-  cabinet_memo: { label: 'Cabinet memo', column: 'memo', attr: 'policy', wordBand: [400, 1500], cap: 1600, hours: 6, audience: 'cabinet', base: {}, pickup: false, later: true },
+  cabinet_memo: { label: 'Cabinet memo', column: 'memo', attr: 'policy', wordBand: [400, 1500], cap: 1600, hours: 6, audience: 'cabinet', base: { 'leader.competence': 2, caucus: 1, file: 2 }, pickup: false, later: true },
 });
 
 // §13.4 Score = 55·Q + 2.5·attr + 15 + traitMods + contextMods + rand(−6,+6).

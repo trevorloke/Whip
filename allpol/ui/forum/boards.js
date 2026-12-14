@@ -12,7 +12,7 @@ import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
 import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
-import { INST_BY_ID, instShown, hasRiding, homeBase, clerkFile, arrivalSnap } from '../bridge.js';
+import { INST_BY_ID, instShown, hasRiding, homeBase, clerkFile, arrivalSnap, boardAccess } from '../bridge.js';
 import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine, instRecord } from './recordposts.js';
 import { weekPressers } from '../../engine/gallery.js';
 
@@ -26,6 +26,7 @@ export const KINDS = {
   caucus_submission: { label: 'Caucus committee submission', doc: 'caucus_submission', post: 'post', hint: 'A policy submission to the caucus committee (200–600 words).' },
   press_release: { label: 'Press release', doc: 'press_release', post: 'release', hint: 'For the riding weeklies and the wire (150–400 words). Lead with the news; use a local hook.' },
   statement: { label: 'Public statement', doc: 'statement', post: 'post', hint: 'A statement to the press (80–300 words).' },
+  cabinet_memo: { label: 'Memorandum to Cabinet', doc: 'cabinet_memo', post: 'post', hint: 'A memorandum to your colleagues (400–1,500 words): the problem, the options, the department\'s recommendation, what it costs and who will object. Cabinet confidence applies.' },
   op_ed: { label: 'Op-ed', doc: 'op_ed', post: 'post', hint: 'An opinion piece for a daily paper (600–900 words). One argument, your own voice, a local example.' },
   news_story: { label: 'News story for your outlet', doc: 'news_story', post: 'post', hint: 'A news story under your byline (250–800 words). Lead with what happened, source every claim, quote both sides.' },
   column: { label: 'Your column', doc: 'column', post: 'post', hint: 'A column under your name (500–900 words). One argument, reported, in your own voice.' },
@@ -57,7 +58,7 @@ export function roleFlags(s = st()) {
   const p = s.player, pos = p.position || 'mp';
   const gov = p.party === (s.government?.party || 'PC');
   const mp = pos === 'mp';
-  const cabinet = (mp || pos === 'senator') && (s.government?.pm === p.id || (p.posts || []).some((x) => /minister|cabinet/i.test(x.post || '')) || !!p.minister);
+  const cabinet = boardAccess(s).cabinet;
   // party membership (owner, 7 Dec): an independent has no party rooms and sees the independents' corner instead; a
   // member suspended from caucus still sees the party's rooms, locked, with the way back on the door
   const ms = pos === 'media' ? 'none' : s.membership?.status || (p.party === 'OTH' ? 'independent' : 'member');
@@ -156,7 +157,7 @@ const CATS = [
     { id: 'membership', name: 'Your standing with the parties', icon: 'handshake', priv: true, desc: 'Where you stand, the way back, and applying to a party.', href: '#party', kinds: () => [], threads: () => [] },
   ] },
   { id: 'government', title: 'Government', desc: 'The ministry. Departmental announcements are public; cabinet and the departments are for ministers.', boards: [
-    { id: 'cabinet', name: 'Cabinet room', icon: 'lock', priv: true, show: (c) => c.cabinet, desc: 'Cabinet and its committees (the inner cabinet first).', kinds: () => ['post'], threads: R.cabinetThreads },
+    { id: 'cabinet', name: 'Cabinet room', icon: 'lock', priv: true, show: (c) => c.cabinet, desc: 'Cabinet and its committees (the inner cabinet first). A minister brings a memorandum to the table here.', kinds: () => ['cabinet_memo', 'post'], threads: R.cabinetThreads },
     { id: 'department', name: 'Your department: the deputy minister\'s office', icon: 'scroll', priv: true, show: (c) => c.cabinet, desc: 'The bureaucracy: briefing notes, memoranda to cabinet, and what the officials will and will not do.', kinds: () => ['post'], threads: R.departmentThreads },
     { id: 'ministries', name: 'The ministries', icon: 'courthouse', desc: 'Departmental announcements from each minister\'s office.', lock: () => 'Ministers and their parliamentary secretaries post here.', readable: true, kinds: () => [], threads: R.ministryThreads },
     instBoard('treasury', { priv: true }),

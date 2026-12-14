@@ -3,7 +3,8 @@
 // leadership races with platforms, tours, debates, endorsements, delegate counts and a convention plan; the general
 // election campaign with the leaders' tours and the televised debate; and the nomination contest a candidate fights
 // against a sitting member of their own party. Everything here is deterministic from the seed and the week.
-import { ministersNow } from './ministry.js';
+import { ministersNow, playerMinister } from './ministry.js';
+import { departmentOf } from './cabinet.js';
 import { meetCandidate, candName, yieldTo, entryOf, candidatesView, whoRuns } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
@@ -97,11 +98,12 @@ export function qpRole(state) {
   if (pos !== 'mp') return 'gallery';
   if (isPm) return 'pm';
   if (leads) return 'opp_leader';
+  if (playerMinister(state)) return 'minister';
   return p.party === gov ? 'gov_member' : 'opp_member';
 }
-const ROLE_LABEL = { pm: 'the Prime Minister', opp_leader: 'a party leader', opp_member: 'an opposition member', gov_member: 'a government member', senator: 'a Senator, watching from the Senators\' gallery', press: 'a reporter in the Press Gallery, above the Speaker\'s chair', gallery: 'a visitor in the public gallery',
+const ROLE_LABEL = { pm: 'the Prime Minister', minister: 'a minister of the Crown, on the government front bench: the questions on your department are yours to answer', opp_leader: 'a party leader', opp_member: 'an opposition member', gov_member: 'a government member', senator: 'a Senator, watching from the Senators\' gallery', press: 'a reporter in the Press Gallery, above the Speaker\'s chair', gallery: 'a visitor in the public gallery',
   leader_gallery: 'a party leader without a seat in the House: you cannot rise, so you direct the day from the gallery and your House leader puts the question you chose', pm_gallery: 'a Prime Minister without a seat in the House: you watch from the gallery while your deputy answers to your plan' };
-const FLOOR = ['pm', 'opp_leader', 'opp_member', 'gov_member'];
+const FLOOR = ['pm', 'minister', 'opp_leader', 'opp_member', 'gov_member'];
 
 /**
  * The order of the day for a week: who asks, who answers, on what. Pure (no words, no memory), so the same plan can
@@ -222,6 +224,13 @@ function qpScript(state, world, week = state.week) {
   const myTitle = () => (role === 'opp_leader' ? (p.party === opp[0] ? 'Leader of the Opposition' : `Leader of the ${pname(state, p.party)} Party`) : `Member for ${world.ridingById[p.ridingId]?.name || 'your riding'}`);
   const setAsk = (idx) => { if (idx < 0) return false; Object.assign(ex[idx], { askerId: p.id, askerTitle: myTitle(), askerRid: p.ridingId, mine: 'ask', standFor: null }); turnAt = idx; mine = ex[idx]; return true; };
   if (role === 'pm') { const idx = ex.findIndex((x) => x.ministerId === pm || x.lead); if (idx >= 0) { for (const x of ex) if (x.pmQ) { x.ministerId = p.id; x.ministerTitle = 'Prime Minister'; x.minStandFor = null; } Object.assign(ex[idx], { ministerId: p.id, ministerTitle: 'Prime Minister', mine: 'answer' }); turnAt = idx; mine = ex[idx]; } }
+  else if (role === 'minister') {
+    // the questions on the department come to the minister: the first exchange on the file, else the hottest the PM does not take
+    const dept = new RegExp(String(departmentOf(p.minister.title)).split(/[ ,(]/)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    let idx = ex.findIndex((x) => !x.pmQ && !x.friendly && (dept.test(x.topic?.file || '') || dept.test(x.topic?.title || '')));
+    if (idx < 0) idx = ex.map((x, i2) => [x, i2]).filter(([x]) => !x.pmQ && !x.friendly).sort((a, b) => b[0].heat - a[0].heat)[0]?.[1] ?? -1;
+    if (idx >= 0) { Object.assign(ex[idx], { ministerId: p.id, ministerTitle: p.minister.title, mine: 'answer', minStandFor: null }); turnAt = idx; mine = ex[idx]; }
+  }
   else if (role === 'opp_leader') setAsk(ex.findIndex((x) => x.party === p.party && x.lead && !x.supp));
   else if (role === 'opp_member') { const own = ex.map((x, i2) => [x, i2]).filter(([x]) => x.party === p.party && !x.lead); if (!setAsk(own.length ? own[Math.min(own.length - 1, 1)][1] : -1) && ex.length) { const base = ex[ex.length - 1]; ex.push({ ...base, n: ex.length, party: p.party, lead: false, supp: false, friendly: false, pmQ: false, standFor: null, minStandFor: null }); setAsk(ex.length - 1); } }
   else if (role === 'gov_member') { const back = ex.map((x, i2) => [x, i2]).filter(([x]) => !x.lead && !x.friendly); const idx = rostered ? ex.findIndex((x) => x.friendly) : (back.find(([x]) => x.heat >= 40) || back.slice().sort((a, b) => b[0].heat - a[0].heat)[0] || [null, -1])[1]; if (rostered) setAsk(idx); else if (idx >= 0) { turnAt = idx; mine = ex[idx]; mine.mine = 'back'; } }
@@ -251,7 +260,7 @@ function qpScript(state, world, week = state.week) {
     const base = { party: mine.party, lead: mine.lead, askerRiding: R?.name || null, R, min: `the ${mine.ministerTitle}`.replace(/^the the /, 'the ') };
     choices = composeChoices(state, rng, { ...base, topic: mine.topic }, F, { own: role === 'gov_member' });
     if (alt) altChoices = { topic: { id: alt.id, file: alt.file, title: alt.title }, text: composeChoices(state, rng, { ...base, topic: alt }, F).sharp };
-  } else if (mine && ['answer', 'defend'].includes(mine.mine)) choices = composeChoices(state, rng, { party: gov, topic: mine.topic, askerRiding: Rn(mine)?.name || null, R: Rn(mine), min: 'the Prime Minister' }, F, { answer: true });
+  } else if (mine && ['answer', 'defend'].includes(mine.mine)) choices = composeChoices(state, rng, { party: gov, topic: mine.topic, askerRiding: Rn(mine)?.name || null, R: Rn(mine), min: role === 'minister' ? `the ${mine.ministerTitle}`.replace(/^the the /, 'the ') : 'the Prime Minister' }, F, { answer: true });
   if (mine) { delete mine.topic.q; delete mine.topic.a; }
   const S = { week, key, role, rostered, ex, turnAt, mineAt: mine ? ex.indexOf(mine) : -1, choices, alt: altChoices, opp, gov, day: qpDay(state, week) };
   scripts[week] = S;
@@ -264,7 +273,7 @@ function qpOptions(state, world, S) {
   const riding = state.player.ridingDeferred ? 'your part of the country' : world.ridingById[state.player.ridingId]?.name || 'your riding';
   const t = x?.topic || S.ex[0]?.topic || { title: 'the day' };
   const askerName = x ? nameOf(state, world, x.askerId) : null, ministerName = x ? nameOf(state, world, x.ministerId) : null;
-  if (role === 'pm' && x) return { kind: 'answer', prompt: `${askerName} is on their feet. The question is on ${t.title}. How do you answer?`, options: [
+  if ((role === 'pm' || role === 'minister') && x && x.mine === 'answer') return { kind: 'answer', prompt: role === 'minister' ? `${askerName} is on their feet, and the question is for you as ${x.ministerTitle}: ${t.title}. The department's briefing book is open on your desk. How do you answer?` : `${askerName} is on their feet. The question is on ${t.title}. How do you answer?`, options: [
     { id: 'straight', label: 'Answer it straight', preview: 'Facts and a plan. Your caucus and the Gallery respect it if you carry it off (Policy).', text: C.straight },
     { id: 'attack', label: 'Turn it back on them', preview: 'A counter-punch. A clip for the evening news if it lands (Oratory); a bad headline if it does not.', text: C.attack },
     { id: 'deflect', label: 'Give nothing away', preview: 'Safe. Nothing lost in the House; the Gallery notices a dodge.', text: C.deflect }] };
@@ -323,7 +332,7 @@ export function qpScene(state, world, { week = null, runsOn = true } = {}) {
     return o;
   });
   return { ...base, seat, sitting: true, day: S.day, exchanges, turn, done: done ? { choice: done.choice, won: done.won, text: done.text, effects: done.effects } : null,
-    order: exchanges.map((x) => ({ name: x.asker?.name, party: x.asker?.party, mine: x.mine || null })), rostered: S.rostered, writeHref: S.rostered && FLOOR.includes(role) && role !== 'pm' ? `#thread/qp-${wk}` : null, ahead: wk > state.week };
+    order: exchanges.map((x) => ({ name: x.asker?.name, party: x.asker?.party, mine: x.mine || null })), rostered: S.rostered, writeHref: S.rostered && FLOOR.includes(role) && !['pm', 'minister'].includes(role) ? `#thread/qp-${wk}` : null, ahead: wk > state.week };
 }
 
 /** The day of the week's Question Period the player is part of: the whip's slot when there is one, else a sitting day. */

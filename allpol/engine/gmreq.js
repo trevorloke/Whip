@@ -90,7 +90,7 @@ export function speakerContext(state, world) {
   const party = ['PC', 'LIB', 'NDP', 'SC'].includes(p.party) ? p.party : undefined;
   const post = p.posts?.slice(-1)[0];
   const st = statusOf(state);
-  const role0 = post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
+  const role0 = p.minister?.title && p.party === state.government?.party ? `${p.minister.title} (a minister of the Crown)` : post ? (POSTS[post.post]?.label || post.post) : (!p.position || p.position === 'mp' ? 'backbencher' : (POSITIONS[p.position]?.label || p.position));
   const role = st === 'independent' ? (!p.position || p.position === 'mp' ? 'independent member' : `independent; ${p.footing || role0}`) : st === 'suspended' ? `${role0}; suspended from caucus` : role0;
   const noHome = p.ridingDeferred || p.position === 'media';
   const ctx = { speaker: p.name, party: p.position === 'media' ? undefined : party, riding: noHome ? undefined : r?.name, province: noHome ? undefined : r?.prov, date: state.date, role: p.position === 'media' ? `Press Gallery reporter, ${world.outletById?.[p.outlet]?.name || 'the Gallery'}` : role };

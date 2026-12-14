@@ -55,7 +55,7 @@ export const POSTS = F({
   minister: { tier: 3, label: 'Minister with a portfolio' },
 });
 // §6.2 the cabinet gates: a tier-1 post held, the leader's regard, merit; a portfolio after time as minister of state
-export const CABINET = F({ stateMerit: 38, portfolioMerit: 44, leaderScore: 45, tier1Weeks: 8, stateWeeks: 20, dropLeaderScore: 22, shuffleWeeks: 26 });
+export const CABINET = F({ stateMerit: 38, portfolioMerit: 44, leaderScore: 45, tier1Weeks: 13, stateWeeks: 20, dropLeaderScore: 22, shuffleWeeks: 26 });
 
 // §10A.2 the one threshold table.
 export const RUMOUR = F({ questions: 3, suspected: 5, pressure: 7, outOfCaucus: 8, unelectable: 10, decayCleanWeeks: 8 });

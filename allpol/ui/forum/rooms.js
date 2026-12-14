@@ -348,7 +348,8 @@ export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
   }
   function departmentThreads(c) {
     const S = standing();
-    const DEPUTY = extra('fic_deputy_minister', 'The Deputy Minister', `Deputy minister${c.p.posts?.slice(-1)[0]?.file ? `, ${c.p.posts.slice(-1)[0].file}` : ''}`, {});
+    const dept = c.p.minister?.department || (c.s.government?.pm === c.p.id ? 'the Privy Council Office' : null);
+    const DEPUTY = extra('fic_deputy_minister', dept === 'the Privy Council Office' ? 'The Clerk of the Privy Council' : 'The Deputy Minister', dept ? (dept === 'the Privy Council Office' ? 'Clerk of the Privy Council' : `Deputy minister, ${dept}`) : 'Deputy minister', {});
     return weeksBack(3).map((wk) => {
       const r = rng('dept', wk); const i = r.pick(C.liveIssues(wk)) || null;
       return { id: `dept-w${wk}`, title: `Briefing note: ${i?.title || 'the estimates'}`, starter: DEPUTY, week: wk, tags: ['Private'], posts: [

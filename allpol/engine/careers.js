@@ -1,7 +1,7 @@
 // Careers (DESIGN §4.5 bars and objectives, §6.1–§6.3 gates and selection, §6A tracks; ARCH §3 careers.js).
 // The federal track is implemented; provincial, municipal and media are stubs with schemas (M3, M6, M4).
 import { ministersNow, officersNow } from './ministry.js';
-import { POSTS } from './rules/thresholds.js';
+import { POSTS, CABINET } from './rules/thresholds.js';
 import { SELECTION, HOUSE } from './rules/balance.js';
 import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
@@ -250,6 +250,26 @@ export function gates(state, world, post) {
     need(m.whip >= 20, 'Whip ≥ 20', round(m.whip, 1), 20, ['whip_duty', 'house_duty_extra']);
     need(!majorScandalRecent(state, 26), 'No major scandal in 26 weeks', 'surfaced', 'none', ['time']);
   }
+  else if (post === 'minister_of_state' || post === 'minister') {
+    const gov = state.government?.party === p.party;
+    const seat = Object.values(state.ridings || {}).some((r) => r.mp === p.id);
+    need(gov, 'Sit on the government side', gov ? 'government' : 'opposition', 'government', ['an election won', 'a change of government']);
+    need(seat, 'A seat in the House', seat ? 'yes' : 'no', 'yes', ['win a seat']);
+    const ls = leaderScore(m);
+    need(ls >= CABINET.leaderScore, "The leader's regard", round(ls, 1), CABINET.leaderScore, ['caucus_speech', 'stay on the line', 'qp']);
+    const M = merit(state, world).merit;
+    if (post === 'minister_of_state') {
+      const t1 = Math.max(-1, ...p.posts.filter((x) => { const t = x.tier ?? POSTS[x.post]?.tier ?? 0; return t >= 1 && t < 2; }).map((x) => state.week - (x.since ?? state.week)));
+      need(t1 >= CABINET.tier1Weeks, 'A tier-1 post held (parliamentary secretary, regional chair, a prized committee)', t1 < 0 ? 'none' : `${t1} weeks`, `${CABINET.tier1Weeks} weeks`, ['win a selection round']);
+      need(M >= CABINET.stateMerit, 'Merit', round(M, 1), CABINET.stateMerit, ['objectives', 'qp', 'committee_work']);
+    } else {
+      const ms = p.posts.find((x) => x.post === 'minister_of_state');
+      const held = ms ? state.week - (ms.since ?? state.week) : -1;
+      need(held >= CABINET.stateWeeks, 'Time as a minister of state', held < 0 ? 'not one' : `${held} weeks`, `${CABINET.stateWeeks} weeks`, ['time', 'a good record in the job']);
+      need(M >= CABINET.portfolioMerit, 'Merit', round(M, 1), CABINET.portfolioMerit, ['objectives', 'qp', 'cabinet_memo']);
+    }
+    need(!majorScandalRecent(state, 26), 'No major scandal in 26 weeks', 'surfaced', 'none', ['time']);
+  }
   return { ok: unmet.length === 0, unmet };
 }
 
@@ -257,8 +277,13 @@ export function gates(state, world, post) {
 export function nextDoor(state, world) {
   // the caucus ladder is for a sitting member: nobody else is shown a door that is not theirs
   if ((state.player.position || 'mp') !== 'mp' || state.player.seatless) return null;
-  const order = ['caucus_committee_secretary', 'prized_committee', 'parl_secretary', 'regional_chair'];
   const held = new Set(state.player.posts.map((x) => x.post));
+  const p = state.player;
+  if (state.parties?.[p.party]?.leaderId === p.id) return { post: 'leader', label: state.government?.pm === p.id ? 'Prime Minister' : 'Party leader', ok: true, unmet: [], note: state.government?.pm === p.id ? 'You lead the government. The door now is the next election: keep the House and the country.' : 'You lead the party. The next door is government: win the House, or bring the government down and win the election after.', ...roundInfo(state), counts: [] };
+  if (held.has('minister')) return { post: 'minister', label: p.minister?.title || 'Minister', ok: true, unmet: [], note: 'You are in cabinet. Keep the leader\'s regard: a shuffle can move you up, sideways or out.', ...roundInfo(state), counts: COUNTS_MP(state) };
+  const tier1 = state.player.posts.some((x) => { const t = x.tier ?? POSTS[x.post]?.tier ?? 0; return t >= 1 && t < 2; });
+  const govSide = state.government?.party === p.party;
+  const order = held.has('minister_of_state') ? ['minister'] : tier1 && govSide ? ['minister_of_state'] : ['caucus_committee_secretary', 'prized_committee', 'parl_secretary', 'regional_chair'];
   let best = null;
   for (const post of order) {
     if (held.has(post)) continue;

@@ -24,6 +24,7 @@ export function roleOf(state, world, id) {
     if (pos === 'media') return `Press Gallery, ${world.outletById?.[pl.outlet]?.name || 'the Gallery'}`.slice(0, 40);
     const ind = state.membership ? state.membership.status === 'independent' : pl.party === 'OTH';
     if (pos !== 'mp') return (rn && pos === 'candidate' ? `${ind ? 'Independent candidate' : 'Candidate'}, ${rn}` : (ind && pl.footing) || PLAYER_ROLE[pos] || 'Party member').slice(0, 40);
+    if (pl.minister?.title && pl.party === (state.government?.party || 'PC')) return String(pl.minister.title).slice(0, 40);
     return (post ? POSTS[post.post].label : `MP for ${rn}`).slice(0, 40);
   }
   const n = card(state, world, id);

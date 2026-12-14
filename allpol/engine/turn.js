@@ -28,6 +28,7 @@ import { tickWorld, addDriver } from './world.js';
 import { initEconomy } from './econ.js';
 import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces, stopConditions } from './events.js';
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
+import { tickCabinet } from './cabinet.js';
 import { checkBars, checkObjectives, issueObjectives, assignCommittee, nextDoor, objectiveQuarter, careerRounds } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { situation, tvGraphics, forumSlots, deskForumPost, DESK_THREAD_POSTS, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
@@ -279,6 +280,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const doorstep = doorstepFacts(state, world);
   // continuity (owner feedback 7 Dec): elections when due, leadership races, defections; nothing here ends the game
   const cont = tickContinuity(state, world);
+  // the ministry (cabinet.js): a new Prime Minister's swearing-in, the periodic shuffle, a vacancy; the player's place
+  tickCabinet(state, world);
   const election = cont.election;
   for (const t of cont.news) crossings.push({ text: t });
   // party membership (membership.js): a departure, an expulsion, a crossing are full stories in the week's papers

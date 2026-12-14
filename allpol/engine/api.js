@@ -39,6 +39,7 @@ import { deskAnswer } from './askgm.js';
 import * as aides from './aides.js';
 import { partyView, partyAct as partyDo, historyView as partyHistory } from './party.js';
 import * as backstory from './backstory.js';
+import * as cabinetC from './cabinet.js';
 import { withGameYear, yearOf } from './gameyear.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
@@ -593,6 +594,19 @@ export class Game {
   races() { return racesView(this.state, this.world); }
   endorse(candidateId) { const r = endorseC(this.state, this.world, candidateId); this.changed(); return r; }
   /** Seeking a nomination (batch 5): the door (what it costs; null for a member or candidate), and the step itself. */
+  // -------------------------------------------------------------------------------------------- the ministry (careers batch 6)
+  /** The cabinet page: the player's place in the ministry, the department's bills, the table, the shuffles, a PM's builder. */
+  cabinet() { return cabinetC.cabinetView(this.state, this.world); }
+  /** A minister leads a bill of the department ('lead', billId); a Prime Minister names a minister ('appoint', title, npcId). */
+  cabinetAct(act, arg = null, arg2 = null) {
+    const s = this.state, w = this.world;
+    let r;
+    if (act === 'lead') r = cabinetC.leadBill(s, w, arg);
+    else if (act === 'appoint') r = cabinetC.appointMinister(s, w, arg, arg2);
+    else r = { ok: false, error: 'Not something a minister can do.' };
+    this.changed();
+    return r;
+  }
   nominationDoor() { return office.nominationDoor(this.state, this.world); }
   seekNomination(ridingId = null) { const r = office.seekNomination(this.state, this.world, ridingId); if (r.ok) office.amendProposal(this.state, this.world); this.changed(); return r; }
   /** Run in a called by-election (a seatless player only). */

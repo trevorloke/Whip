@@ -36,6 +36,7 @@ import { METER_LABELS, POSTS } from './rules/thresholds.js';
 import { DOC_KINDS } from './rules/writing.js';
 import { validatePlan, expected, repeatFactor, availableActivities, fixedBlocks } from './activities.js';
 import { bars as patronBars, shownBars, gates, nextDoor, merit } from './careers.js';
+import { ministerOf } from './cabinet.js';
 import { partyIds, partyOf } from './parties.js';
 import { seatPlan, tallyBand, members, partyLine } from './house.js';
 import { qpDay, qpDone } from './live.js';
@@ -392,6 +393,7 @@ export function careerView(state, world) {
     milestones: state.milestones.map((x) => milestoneView(world, x)).filter(Boolean),
     // the dated party history (membership.js): member, suspended, independent, joined
     partyHistory: safe(() => historyView(state, world), []), membership: safe(() => membershipTag(state, world), null),
+    minister: safe(() => ministerOf(state), null), cabinet: safe(() => (ministerOf(state) || state.government?.pm === p.id ? { href: '#cabinet' } : null), null),
   };
 }
 /** @returns {Milestone|null} */
