@@ -9,8 +9,8 @@
 import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
-import { card, dyn, regard, addMemory, isActive, generateNpc } from './npc.js';
-import { officersNow, leaderNow } from './ministry.js';
+import { card, dyn, regard, addMemory, isActive, generateNpc, pickRivals } from './npc.js';
+import { leaderNow, partyWhip } from './ministry.js';
 import { logLive } from './liverecord.js';
 import { issueLive } from './issues.js';
 import { weekLabel, isSitting } from './time.js';
@@ -96,11 +96,29 @@ export function whipOf(state, world, party) {
   if (!party || party === IND) return null;
   const p = state.player;
   if (p.people?.deputy_whip && partyOf(state, world, p.people.deputy_whip) === party && isActive(state, world, p.people.deputy_whip)) return p.people.deputy_whip;
-  const O = officersNow(state, world);
-  if (party === (state.government?.party || 'PC') && O.chiefGovernmentWhip) return O.chiefGovernmentWhip;
-  if (party === O.opposition && O.chiefOppositionWhip) return O.chiefOppositionWhip;
+  const pw = partyWhip(state, world, party);
+  if (pw) return pw;
   const lead = leaderNow(state, party);
   return caucusOf(state, world, party).filter((id) => id !== lead)[2] || caucusOf(state, world, party)[0] || null;
+}
+/**
+ * The whips the player deals with, from the party the player now sits with (owner batch 4): the party's regional
+ * deputy whip where it has one for the player's region, else its whip (officersNow: the chief government whip, the
+ * chief opposition whip, or the whip of a smaller party). Nobody outside a caucus. Called at creation and at every
+ * change of party: crossing, joining, returning, reinstatement, sitting as an independent. With `rivals`, the caucus
+ * rivals are drawn again from the new caucus.
+ */
+export function settleCaucus(state, world, { rivals = false } = {}) {
+  const p = state.player, party = p.party;
+  p.people ||= {};
+  if (!party || party === IND || p.position === 'media') { p.people.deputy_whip = null; return null; }
+  const region = world.ridingById?.[p.ridingId]?.region || null;
+  const dw = region ? Object.values(world.npcs || {}).find((n) => n.kind === 'deputy_whip' && n.party === party && (n.region === region || n.regionKey === region) && isActive(state, world, n.id) && partyOf(state, world, n.id) === party) : null;
+  const pw = partyWhip(state, world, party);
+  p.people.deputy_whip = dw?.id || (pw && pw !== p.id ? pw : null);
+  if (dw) dyn(state, dw.id).tier = 'S';
+  if (rivals) pickRivals(state, world, { key: `${party}-${state.week}` });
+  return p.people.deputy_whip;
 }
 /** The player's friends and critics in a caucus: [{id, name, regard}] (friends first). */
 export function voicesIn(state, world, party, n = 6) {
@@ -492,8 +510,7 @@ export function joinParty(state, world, to, { terms = {}, via = 'application', s
   p.posts = []; if (p.house) p.house.committee = null;
   delete p.footing; delete p.outOfCaucus;
   if (p.association) p.association.independent = false;
-  const dw = Object.values(world.npcs || {}).find((n) => n.kind === 'deputy_whip' && n.party === to && n.region === world.ridingById?.[p.ridingId]?.region && isActive(state, world, n.id) && partyOf(state, world, n.id) === to);
-  p.people.deputy_whip = dw?.id || null;
+  settleCaucus(state, world, { rivals: true });   // the new party's whip and caucus rivals
   const ar = refreshArithmetic(state, world);
   const fx = [];
   const d = (path, amount, why) => { const a = applyDelta(state, { path, amount, reason: why, kind: 'event', noCurve: true }); if (a) fx.push({ path, amount: round(a, 1) }); };

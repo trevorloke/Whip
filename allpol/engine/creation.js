@@ -21,6 +21,7 @@ import { presentOffice } from './record.js';
 import { homeFromChoices } from './home.js';
 import { recordArrival } from './arrival.js';
 import { PROV_REGION } from './rules/offices.js';
+import { settleCaucus } from './membership.js';
 
 /** Everything the creation screens need (parties, modes, tables, archetypes, ridings grouped by province). */
 export function catalog(world) {
@@ -361,9 +362,9 @@ function finalizeNow(world, choices, seed, opts) {
   } else settleLocalPeople(s, world, r);
   pickRivals(s, world);
   // the regional deputy whip (fictional, §15 D2) and the confidant slot
-  const dw = isMP(c) ? Object.values(world.npcs).find((n) => n.kind === 'deputy_whip' && (!n.party || n.party === c.party) && (n.region === region || n.regionKey === region)) : null;
-  s.player.people.deputy_whip = dw?.id || null;
-  if (dw) dyn(s, dw.id).tier = 'S';
+  // the whip the member answers to, from the member's own party: the regional deputy whip where the party has one for
+  // the region, else the party's whip (membership.settleCaucus)
+  if (isMP(c)) settleCaucus(s, world); else s.player.people.deputy_whip = null;
   s.date = weekStart(1);
   // the backstory: what the record does, the people it implies, the biography (backstory.js)
   applyBackstory(s, world, c);

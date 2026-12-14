@@ -14,7 +14,7 @@ import { logLive } from './liverecord.js';
 import { quarterOf } from './time.js';
 import { mentionsAgainstLeader } from './conversations.js';
 import { clamp, round, truncWords } from './util.js';
-import { mem, statusOf, hasParty, caucusPos, holdsSeat, cardParty, IND, partyAdj, partyNick, nameOf, whipOf, voicesIn, caucusOf, seatWorth, arithmetic, refreshArithmetic, arithmeticLine, readStatement, becomeIndependent, tell, hold, release, num } from './membership.js';
+import { mem, statusOf, hasParty, caucusPos, holdsSeat, cardParty, IND, partyAdj, partyNick, nameOf, whipOf, settleCaucus, voicesIn, caucusOf, seatWorth, arithmetic, refreshArithmetic, arithmeticLine, readStatement, becomeIndependent, tell, hold, release, num } from './membership.js';
 
 const posOf = (state) => state.player?.position || 'mp';
 const pk = (rng, arr) => arr[rng.int(0, arr.length - 1)];
@@ -454,8 +454,7 @@ function reinstate(state, world, { asked = false } = {}) {
   m.history.push({ week: state.week, date: state.date, party, how: 'reinstated' });
   m.heat = Math.min(m.heat, 20); m.stage = 0; if (m.case) m.case.closed = true;
   if (p.contest?.onHold) delete p.contest.onHold;
-  const dw = Object.values(world.npcs || {}).find((n) => n.kind === 'deputy_whip' && n.party === party && n.region === world.ridingById?.[p.ridingId]?.region && isActive(state, world, n.id) && partyOf(state, world, n.id) === party);
-  p.people.deputy_whip = dw?.id || null;
+  settleCaucus(state, world);   // back under the party's whip
   const ar = refreshArithmetic(state, world);
   const line = arithmeticLine(state, world, ar.before);
   if (caucusPos(state)) applyDelta(state, { path: 'whip', amount: 5 - (p.meters.whip || 0), reason: 'Back under the whip', kind: 'event', noCurve: true });

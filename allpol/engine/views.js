@@ -20,6 +20,8 @@
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
 import { confidenceView } from './confidence.js';
+import { partyWhip, officersNow } from './ministry.js';
+import { whipOf } from './membership.js';
 import { homeBase } from './home.js';
 import { conventionDiary } from './conventions.js';
 import { racesView } from './continuity.js';
@@ -207,6 +209,16 @@ const STAKES = {
   third: 'Third reading is the House\'s last word on the bill. Carried, it goes to the Senate; defeated, it is dead.',
   opposition: 'An opposition motion on an allotted day. It binds no one, but a government that loses it has lost the House for a day, and the papers will say so.',
 };
+/** Who signs the player's whip notice: the party's own whip, by name and office. */
+function whipSignature(state, world) {
+  const p = state.player, k = p.party;
+  if (!k || k === 'OTH') return null;
+  const id = partyWhip(state, world, k);
+  const gov = state.government?.party || 'PC';
+  const office = k === gov ? 'Chief Government Whip' : k === officersNow(state, world).opposition ? 'Chief Opposition Whip' : `${{ NDP: 'New Democratic', SC: 'Social Credit' }[k] || String(state.parties[k]?.name || k).replace(/\s+Party( of Canada)?$/i, '')} Party Whip`;
+  const name = id && id !== p.id ? who(state, world, id)?.name : null;
+  return name ? `${name}, ${office}` : `The ${office}`;
+}
 /** How the House stands on a pending vote, party by party, if every member came: the House leader's count. */
 function houseArithmetic(state, world, v) {
   const parties = partyIds(state, { includeOther: false }).filter((k) => (state.parties[k]?.seats || 0) > 0);
@@ -260,7 +272,7 @@ export function voteView(state, world, voteId) {
     socred: { members: sc, terms: deal.terms, scoreBand: deal.score >= 60 ? 'likely' : deal.score >= 35 ? 'possible' : 'unlikely' },
     free: sitsOutside(state),
     // the whip's line for this member (partyLine): the same line the whip's notice, the desk and the division use
-    whip: { line: voteSummary(state, world, v).line || 'free', hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
+    whip: { line: voteSummary(state, world, v).line || 'free', hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0), from: whipSignature(state, world) },
     result: div ? { yeas: div.yeas, nays: div.nays, carried: div.carried, survived: div.survived ?? null, margin: div.margin ?? null } : null,
     chamber: div ? chamberView(state, world, div) : null,
   };
@@ -288,7 +300,7 @@ export function caucusView(state, world) {
   const mates = Object.entries(state.ridings).filter(([, r]) => r.mp && r.mp !== p.id && partyOf(state, world, r.mp) === p.party).map(([, r]) => r.mp);
   const known = mates.filter((id) => relOf(state, id).memory?.length).slice(0, 40);
   return {
-    party: p.party, size: mates.length + 1, leader: who(state, world, state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party]), whip: p.people.deputy_whip ? who(state, world, p.people.deputy_whip, { withRegard: true }) : null,
+    party: p.party, size: mates.length + 1, leader: who(state, world, state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party]), whip: (() => { const id = p.party && p.party !== 'OTH' ? whipOf(state, world, p.party) : null; return id && id !== p.id ? who(state, world, id, { withRegard: true }) : null; })(), chiefWhip: (() => { const id = partyWhip(state, world, p.party); return id && id !== p.id ? who(state, world, id) : null; })(),
     rivals: (p.rivals || []).map((id) => who(state, world, id, { withRegard: true })), known: known.map((id) => who(state, world, id, { withRegard: true })),
     bars: patronBars(state).filter((b) => ['leader', 'whip', 'caucus'].includes(b.id)), objectives: objectivesView(state),
   };

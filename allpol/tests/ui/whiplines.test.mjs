@@ -48,6 +48,9 @@ test('a Liberal member is whipped NAY on a government bill, everywhere the line 
     assert.equal(await page.locator('.ui-vbtn--nay.is-line').count(), 1, 'the Nay button is marked as the line');
     assert.equal(await page.locator('.ui-vbtn--yea.is-line').count(), 0);
     assert.match(await page.locator('.ui-votenight').innerText(), /Members will vote NAY/);
+    // signed by the member's own party's whip, not the government's
+    assert.match(await page.locator('.ap-whip-from').innerText(), /Chief Opposition Whip/);
+    assert.doesNotMatch(await page.locator('.ap-whip-from').innerText(), /Government/);
     // the whip's notice on the forum
     await go(`#thread/vote-${id}`, '.ui-posts');
     assert.match(await page.locator('.ui-posts').innerText(), /The line is NAY/);

@@ -121,8 +121,19 @@ export function officersNow(state, world) {
     ndpHouseLeader: holds(O.ndpHouseLeader, 'NDP') ? O.ndpHouseLeader : pick('NDP', 0),
     opposition: opp,
   };
+  // every party in the House has its whip: the government's and the Official Opposition's chief whips, and for each
+  // other party a senior member who is neither its leader nor its House leader
+  out.whips = {};
+  for (const k of partyIds(state, { includeOther: false })) {
+    if (!(state.parties[k]?.seats > 0)) continue;
+    if (k === gov) out.whips[k] = out.chiefGovernmentWhip;
+    else if (k === opp) out.whips[k] = out.chiefOppositionWhip;
+    else { const b = bench(k).filter((id) => id !== out.ndpHouseLeader && id !== out.governmentHouseLeader && id !== out.oppositionHouseLeader); out.whips[k] = b[Math.min(1, b.length - 1)] || b[0] || null; }
+  }
   ownCache.set(state, { key, out });
   return out;
 }
+/** A party's whip now (officersNow): the member who keeps its members in line, or null. */
+export const partyWhip = (state, world, party) => (party && party !== 'OTH' ? officersNow(state, world).whips?.[party] || null : null);
 /** The leaders the parties have now: {party: id}. */
 export const leadersNow = (state, world) => Object.fromEntries(partyIds(state, { includeOther: false }).map((k) => [k, leaderNow(state, k) || world.partyLeaders?.[k] || null]));

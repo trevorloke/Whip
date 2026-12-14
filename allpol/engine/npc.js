@@ -271,15 +271,20 @@ export function resolveMoves(state, world, moves) {
 
 // -------------------------------------------------------------------------------------------- rivals (§6.3, ARCH D3)
 /** 2–3 real backbenchers of the player's party and region become the slate rivals (lawful rivalry only). */
-export function pickRivals(state, world) {
+export function pickRivals(state, world, { key = null } = {}) {
   const p = state.player;
   const region = world.ridingById[p.ridingId]?.region;
   const ministers = new Set((state.government?.party || 'PC') === 'PC' ? (world.ministry || []).map((m) => m.npcId) : []);
   const officers = new Set(Object.values(world.houseOfficers || {}));
-  const pool = Object.values(world.npcs).filter((n) => n.party === p.party && n.ridingId && n.ridingId !== p.ridingId
-    && world.ridingById[n.ridingId]?.region === region && !ministers.has(n.id) && !officers.has(n.id) && !n.offstage
-    && n.id !== p.displacedNpcId && n.id !== world.partyLeaders?.[p.party]).map((n) => n.id).sort();
-  const rng = rngFrom(state.seed, 'rivals');
+  // the player's own caucus as it stands (after a change of party, the new one), never a leader
+  const leaders = new Set([world.partyLeaders?.[p.party], state.parties?.[p.party]?.leaderId].filter(Boolean));
+  const fits = (n) => n.ridingId && n.ridingId !== p.ridingId && !ministers.has(n.id) && !officers.has(n.id) && !n.offstage && n.id !== p.displacedNpcId && !leaders.has(n.id)
+    && (key ? partyOf(state, world, n.id) === p.party && isActive(state, world, n.id) && state.ridings?.[n.ridingId]?.mp === n.id : n.party === p.party);
+  let pool = Object.values(world.npcs).filter((n) => fits(n) && world.ridingById[n.ridingId]?.region === region).map((n) => n.id).sort();
+  // a caucus with nobody else from the region (a Créditiste from the West, a New Democrat from Quebec) finds its
+  // rivals across the country
+  if (pool.length < 2) pool = [...new Set([...pool, ...Object.values(world.npcs).filter(fits).map((n) => n.id).sort()])];
+  const rng = key ? rngFrom(state.seed, 'rivals', key) : rngFrom(state.seed, 'rivals');
   const rivals = rng.shuffle(pool).slice(0, 3);
   for (const id of rivals) {
     const d = dyn(state, id);
