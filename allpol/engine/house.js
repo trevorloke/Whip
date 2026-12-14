@@ -1,6 +1,7 @@
 // The House (DESIGN §7.3, §7.5, §8; ARCH §3 house.js, §6.6): the QP roster (maiden question guaranteed in the first
 // sitting month), S.O. 43 offers, divisions (attendance × whip compliance per MP, the SoCred Deal), the December
 // confidence vote with its standing sequence, the chamber seat plan, and the cosmetic heckle meter.
+import { homeBase } from './home.js';
 import { im } from './issuemeta.js';
 import { issueLive } from './issues.js';
 import { ministersNow, pmNow, ministerFor } from './ministry.js';
@@ -274,7 +275,7 @@ const FILE_WORDS = {
 const ISSUE_LABEL = { embassy: 'the Jerusalem embassy', boat_people: 'the Indochinese refugees', petro_can: 'Petro-Canada', mortgage_deductibility: 'the mortgage interest credit', oil_pricing: 'the price of oil', gas_tax: 'the 18-cent excise', referendum: 'the Quebec referendum', inflation_rates: 'interest rates', freedom_of_information: 'freedom of information', unemployment: 'unemployment', fisheries: 'the Atlantic fishery', west_alienation: 'the West' };
 const FILE_LABEL = { 'Minister of Energy, Mines, and Resources': 'energy', 'Minister of Finance': 'the economy', 'Minister of Employment and Immigration': 'immigration and jobs', 'Secretary of State for External Affairs': 'foreign affairs' };
 function pickMinister(state, world) {
-  const r = world.ridingById[state.player.ridingId];
+  const r = { prov: homeBase(state, world).prov };
   // the ministry as it stands in this game (ministry.js), never the 1979 list taken on trust
   const ministry = ministersNow(state, world).filter((m) => m.house !== 'Senate' && m.title !== 'Prime Minister' && m.npcId !== state.player.id && isActive(state, world, m.npcId));
   if (!ministry.length) return null;

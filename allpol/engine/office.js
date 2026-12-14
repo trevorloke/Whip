@@ -2,6 +2,7 @@
 // manages (one in the riding, one on the Hill), their advice on every written piece before it goes public, the staff's
 // proposed schedule (a proposal only, never booked), real travel time from Ottawa, lobbyists who come calling with a
 // visible ledger of their influence, side quests that turn commitments into work, and the aide's first drafts.
+import { homeBase } from './home.js';
 import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
@@ -482,7 +483,7 @@ export function responseOptions(state, world, threadId) {
 // The positions outside Parliament (provincial member, mayor, lobbyist, labour leader, business leader) and the
 // Press Gallery each have things only they can do. Hours come off the week; each can be done once a week; the roll
 // leans on one attribute, and the result is told plainly with the numbers it moved.
-const provOf = (state, world) => riding(state, world)?.prov || 'ON';
+const provOf = (state, world) => homeBase(state, world).prov;
 export const POSITION_WORK = F({
   mla: [
     { id: 'mla_question', label: 'Question in the legislature', hours: 3, attr: 'oratory', note: 'Put the provincial government on the spot; the capital press may carry it.', base: { prov: 3, profile: 1, press: 1 } },

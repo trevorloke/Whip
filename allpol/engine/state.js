@@ -65,6 +65,10 @@ export function migrate(s) {
     for (const [k, v] of Object.entries(fresh)) if (!(k in out)) out[k] = v;
     out.version = 1;
   }
+  // a player who put off choosing a riding once carried the capital's riding as a placeholder: now no riding, a home
+  const p = out.player;
+  if (p && p.ridingDeferred && p.ridingId) p.ridingId = null;
+  if (p && !p.home) p.home = { prov: p.present?.prov || p.life?.homeProv || p.division || 'ON', town: p.present?.place || p.life?.hometown || (p.hometown && !/[—–]/.test(p.hometown) ? p.hometown : '') || 'Ottawa' };
   return out;
 }
 

@@ -2,6 +2,7 @@
 // member, a mayor, a lobbyist, a labour leader or a business leader does comes back as a short account built from
 // the state of the game: who was in the room, what was said, what moved and why. Pools are worked through with the
 // no-repeat memory (lines.js), and the facts travel with the account so the game master can rewrite it online.
+import { homeBase } from './home.js';
 import { card, isActive } from './npc.js';
 import { partyOf, partyIds } from './parties.js';
 import { fresh, sceneFacts } from './lines.js';
@@ -138,10 +139,12 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const p = state.player;
   const F = sceneFacts(state, world);
   const nm = (id) => (id === p.id ? p.name : card(state, world, id)?.name || null);
-  const R = p.ridingDeferred ? null : world.ridingById?.[p.ridingId] || null;
-  const prov = R?.prov || 'ON';
+  // the riding, or (with none chosen) home: an MLA's legislature and a mayor's town are home's, never Ottawa's
+  const HB = homeBase(state, world), R = HB.riding;
+  const civic = ['mla', 'mayor'].includes(p.position) && p.present?.prov ? p.present : null;
+  const prov = civic?.prov || HB.prov || 'ON';
   const [leg, capital] = LEG[prov] || LEG.ON;
-  const town = R ? String(R.name).split(/[—–-]/)[0].trim() : 'the town';
+  const town = p.position === 'mayor' && civic?.place ? civic.place : R ? String(R.name).split(/[—–-]/)[0].trim() : HB.town || 'the town';
   const gov = govParty(state);
   const mins = ministersNow(state, world).filter((m) => m.title !== 'Prime Minister' && m.npcId !== p.id);
   const min = mins.length ? fresh(state, rng, 'work.min', mins) : null;

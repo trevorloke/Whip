@@ -5,12 +5,13 @@ import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { isSitting } from './time.js';
 import { queueRegard } from './npc.js';
+import { hasRiding, homeBase } from './home.js';
 
 // A card is somebody's business: casework and local invitations need a riding and a member's office, committee and
 // whip cards need a seat, and nobody tips off a reporter about their own trade.
 const NPC_ASK = { card_colleague_shift: 'mp', card_whip_pairing: 'mp', card_president_fundraiser: 'home', card_minister_favour: 'gov', card_union_local: 'mphome', card_mayor_grant: 'mphome', card_lobbyist_lunch: 'notlobby', card_rival_friendly: 'mp' };
 function fitsPosition(state, c) {
-  const p = state.player, pos = p.position || 'mp', mp = pos === 'mp', home = !p.ridingDeferred && !!p.ridingId && pos !== 'media';
+  const p = state.player, pos = p.position || 'mp', mp = pos === 'mp', home = hasRiding(p) && pos !== 'media';
   if (c.kind === 'constituency') return mp && home;
   if (c.kind === 'committee') return mp;
   if (c.kind === 'invitation') return home && ['mp', 'candidate', 'mla', 'mayor', 'senator'].includes(pos);
@@ -30,9 +31,10 @@ function fitsPosition(state, c) {
 function eligible(state, world, c) {
   if (c.kind === 'temptation') return false;                      // M1a
   const e = c.eligibility || {};
-  const r = world.ridingById[state.player.ridingId];
-  if (e.settings && !e.settings.includes(r.setting)) return false;
-  if (e.regions && !e.regions.includes(r.region)) return false;
+  // the riding's setting, or (with no riding) nothing: a card that needs a rural or urban riding waits for one
+  const r = hasRiding(state.player) ? world.ridingById[state.player.ridingId] : null;
+  if (e.settings && !(r && e.settings.includes(r.setting))) return false;
+  if (e.regions && !e.regions.includes(homeBase(state, world).region)) return false;
   if (e.sitting != null && e.sitting !== isSitting(world, state.week)) return false;
   if (e.minWeek && state.week < e.minWeek) return false;
   if (e.maxWeek && state.week > e.maxWeek) return false;

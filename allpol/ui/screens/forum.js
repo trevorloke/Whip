@@ -12,7 +12,7 @@ import { dress, hearBase, heard, unhear, applause } from '../forum/people.js';
 import { cheer, stampsIn } from '../kit/delight.js';
 import { hoursLeft } from '../forum/plan.js';
 import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js';
-import { INST_BY_ID, INSTITUTIONS } from '../bridge.js';
+import { INST_BY_ID, INSTITUTIONS, homeBase } from '../bridge.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -130,8 +130,8 @@ function board(id, page) {
 }
 function ctxLite() {
   const s = st(), w = W();
-  const p = s.player, r = w.ridingById[p.ridingId];
-  return { s, w, p, r, week: s.week, sitting: g().view('desk').sitting, gov: p.party === s.government?.party, region: r?.region, prov: r?.prov, ...roleFlags(s) };
+  const p = s.player, hb = homeBase(s, w), r = hb.riding;
+  return { s, w, p, r, week: s.week, sitting: g().view('desk').sitting, gov: p.party === s.government?.party, region: hb.region, prov: hb.prov, ...roleFlags(s) };
 }
 const crumbs = (trail) => K.crumbs(trail);
 

@@ -11,7 +11,7 @@ import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
 import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
-import { INST_BY_ID, instShown } from '../bridge.js';
+import { INST_BY_ID, instShown, hasRiding, homeBase } from '../bridge.js';
 import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine, instRecord } from './recordposts.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
@@ -42,8 +42,9 @@ export const kindBand = (k) => (KINDS[k]?.doc ? DOC_KINDS[KINDS[k].doc]?.wordBan
 function ctx() {
   const s = st(), w = W();
   const p = s.player;
-  const r = w.ridingById[p.ridingId];
-  return { s, w, p, r, week: s.week, sitting: isSitting(w, s.week), gov: p.party === s.government?.party, region: r?.region, prov: r?.prov, ...roleFlags(s) };
+  // the riding, or (with none chosen) home: the region and province are home's, never a placeholder riding's
+  const hb = homeBase(s, w), r = hb.riding;
+  return { s, w, p, r, week: s.week, sitting: isSitting(w, s.week), gov: p.party === s.government?.party, region: hb.region, prov: hb.prov, ...roleFlags(s) };
 }
 /**
  * What the player's position lets them see and do (owner feedback 7 Dec): only MPs sit in the House; caucus is for
@@ -203,7 +204,7 @@ export function boardDesc(id) { const b = BOARDS[id] || {}; const plain = plainN
 export const boardWords = (id) => `${boardName(id)} ${BOARDS[id]?.name || ''} ${boardDesc(id)} ${PLAIN_WORDS[id] || ''} ${INST_BY_ID[id]?.words || ''}`.toLowerCase();
 export const districtName = (catId) => (catId === 'party' ? `Your party: ${ptagLong(st()?.player?.party)}` : DISTRICTS[catId]?.[0] || CATS.find((c) => c.id === catId)?.title || '');
 function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'No riding chosen yet'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
-function regionalName() { const r = W().ridingById[st().player.ridingId]; return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
+function regionalName() { const r = homeBase(st(), W()); return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 
 // ------------------------------------------------------------------------------------------------ memo
@@ -317,7 +318,7 @@ function pmSummary() {
 // Each returns ThreadDef[]: {id, title, starter: Who, week, tags, sticky, stage, posts: Post[], floor?, panel?}
 
 function clerkThreads(c) {
-  const p = c.p, r = c.r;
+  const p = c.p, r = c.r || { name: homeBase(c.s, c.w).town, prov: homeBase(c.s, c.w).prov };
   const sheet = [
     `${p.name}, ${p.age}, ${p.gender === 'f' ? 'Member' : 'Member'} of Parliament for ${r.name} (${r.prov}). ${ptagLong(p.party)}. Elected 22 May 1979; ${p.priorService === 'first' ? 'first term' : p.priorService === 'second' ? 'second term (first elected 1974)' : 'a veteran of three Parliaments or more'}.`,
     `Background: ${(p.background || []).map((b) => b.replace(/_/g, ' ')).join(', ') || '—'}. Traits: ${(p.traits || []).map((t) => t.replace(/_/g, ' ')).join(', ') || '—'}. Languages: English ${p.lang.en ?? 0}/3, French ${p.lang.fr ?? 0}/3.`,

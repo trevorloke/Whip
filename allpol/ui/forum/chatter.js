@@ -4,7 +4,7 @@
 // Real people speak only in their public register on policy (DESIGN §12.4): party lines, procedure, courtesies.
 // Words attributed to real people are invented and are never presented as quotations (the footer says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
-import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow, issueLive } from '../bridge.js';
+import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow, issueLive, hasRiding, homeBase } from '../bridge.js';
 import { lineOf } from '../../engine/copydesk.js';
 export { issueLabel, lowerLead };
 
@@ -83,10 +83,11 @@ export function canned(archetype, { mood = null, intent = null, lang = 'en', r, 
 }
 export function fill(t, vars = {}) {
   const s = st();
-  const base = { player: s?.player?.name || 'you', topic: vars.topic || 'that', town: vars.town || townOf(), riding: (s?.player?.ridingDeferred ? null : W()?.ridingById?.[s?.player?.ridingId]?.name) || 'the riding', ...vars };
+  const base = { player: s?.player?.name || 'you', topic: vars.topic || 'that', town: vars.town || townOf(), riding: (hasRiding(s?.player) ? W()?.ridingById?.[s.player.ridingId]?.name : null) || (s?.player ? homeBase(s, W()).town : null) || 'the riding', ...vars };
   return String(t).replace(/\{(\w+)\}/g, (_, k) => (base[k] != null ? base[k] : ''));
 }
-export function townOf() { const r = st()?.player?.ridingDeferred ? null : W()?.ridingById?.[st()?.player?.ridingId]; return r ? r.name.split(/[—–-]/)[0].trim() : 'town'; }
+/** The player's town: the riding's, or (with none chosen) home's. */
+export function townOf() { const s = st(); if (!s?.player) return 'town'; return homeBase(s, W()).town || 'town'; }
 
 // ------------------------------------------------------------------------------------------------ Question Period (the NPC exchanges)
 /** A sitting week's QP: opposition questions on the live issues, answered with the government's line. */
@@ -176,7 +177,7 @@ export const LOBBIES = [
 export function callers(week, n = 4) {
   const r = rng('callers', week);
   const T = W()?.templates || {};
-  return r.shuffle(T.callers || []).slice(0, n).map((t) => fill(t, { town: r.pick([townOf(), 'Lakefield', 'Norwood', 'Havelock', 'Bobcaygeon', 'Millbrook', 'Keene']) }));
+  return r.shuffle(T.callers || []).slice(0, n).map((t) => fill(t, { town: /^Peterborough/.test(townOf()) ? r.pick([townOf(), 'Lakefield', 'Norwood', 'Havelock', 'Bobcaygeon', 'Millbrook', 'Keene']) : townOf() }));
 }
 export function gossipFill(week, n = 3) {
   const r = rng('gossip', week);

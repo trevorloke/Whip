@@ -2,6 +2,7 @@
 // the Commentariat and the phone-in voices, the cartoon pick (scene and cast by code; the GM writes only the
 // caption), front pages per outlet, the TV bulletin, the radio open-line show, the ticker, Hansard records, the player's
 // story and the doorstep read. Code facts + the GM's words (templates when the GM is offline).
+import { hasRiding } from './home.js';
 import { issueLive } from './issues.js';
 import { staleNames } from './history.js';
 import { rngFor } from './rng.js';
@@ -54,8 +55,9 @@ export function commentaryVoices(state, world) {
   const own = cols.filter((v) => rack.includes(v.outlet));
   const others = rng.shuffle(cols.filter((v) => !rack.includes(v.outlet)));
   const pickCols = [...own.slice(0, 2), ...others].slice(0, 3);
-  const rest = voices.filter((v) => ['letter', 'callin', 'cartoon'].includes(v.kind));
-  const r = world.ridingById[state.player.ridingId];
+  // the letter and the phone-in come from the riding's own paper and station: a player with no riding has neither
+  const r = hasRiding(state.player) ? world.ridingById[state.player.ridingId] : null;
+  const rest = voices.filter((v) => (r ? ['letter', 'callin', 'cartoon'] : ['cartoon']).includes(v.kind));
   return [...pickCols, ...rest].slice(0, 6).map((v) => ({
     voice_id: v.kind === 'callin' ? `V-openline-${r.id}` : v.voice_id, outlet: v.kind === 'callin' ? `${cap1(world.outletsRaw?.radioPattern?.showTitle || 'Morning open line')}, ${outletRef(state, world, `O-radio-${r.id}`).name}` : v.kind === 'letter' ? outletRef(state, world, `O-local-${r.id}`).name : (world.outletById?.[v.outlet]?.name || v.outlet),
     outletId: v.kind === 'letter' ? `O-local-${r.id}` : v.kind === 'callin' ? `O-radio-${r.id}` : v.outlet, stance: v.stance, kind: v.kind, bylineNpcId: v.bylineNpcId || null, lang: v.lang || (world.outletById?.[v.outlet]?.lang) || 'en',
@@ -379,7 +381,7 @@ export function hansardEntry(state, world, doc, { interjections = [] } = {}) {
   if (doc.result?.band === 'triumph' || doc.result?.band === 'success') ints.push(h.hear || 'Some hon. Members: Hear, hear!');
   if (doc.qp?.speaker_intervention === 'order') ints.push(h.order || 'Mr. Speaker: Order, please.');
   return {
-    date: addDays(weekStart(doc.week), 1 + (doc.kind === 'qp_question' ? 1 : 0)), speaker: whoOf(state, world, state.player.id), riding: r.name, lang: doc.lang || 'en',
+    date: addDays(weekStart(doc.week), 1 + (doc.kind === 'qp_question' ? 1 : 0)), speaker: whoOf(state, world, state.player.id), riding: hasRiding(state.player) ? r?.name || null : null, lang: doc.lang || 'en',
     text: truncWords(doc.text, 400), translation: doc.lang === 'fr', interjections: ints.slice(0, 3), kind: doc.kind === 'qp_question' ? 'qp' : doc.kind === 'so43' ? 'so43' : 'speech',
     reply: doc.qp?.minister_reply ? { speaker: whoOf(state, world, doc.qp.minister_npc_id), text: truncWords(doc.qp.minister_reply, 120) } : null,
   };

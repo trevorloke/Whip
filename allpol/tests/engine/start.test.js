@@ -59,5 +59,5 @@ test('the seats the builder closes are exactly the ones the engine refuses, with
   // the NDP sits no one in the Senate
   assert.match(lifeErrors(w, { name: 'Gilles Roy', position: 'senator', party: 'NDP', division: 'SK', life: blankLife(2), record: [] }).join(' '), /never sat in the Senate/);
   const sen = finalize(w, { name: 'Gilles Roy', position: 'senator', party: 'LIB', division: 'SK', life: blankLife(2), record: [] }, 2).player;
-  assert.equal(sen.division, 'SK'); assert.equal(sen.ridingDeferred, true); assert.equal(w.ridingById[sen.ridingId].prov, 'SK');
+  assert.equal(sen.division, 'SK'); assert.equal(sen.ridingDeferred, true); assert.equal(sen.ridingId, null, 'a senator has no riding'); assert.equal(sen.home.prov, 'SK', 'home is the division');
 });

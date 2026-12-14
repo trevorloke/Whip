@@ -4,6 +4,7 @@
 // told, a date or a place put right, or a question the quick start left open.
 import { S, g, st, W, art, esc, toast } from '../core.js';
 import { playerAsChoices } from '../../engine/backstory.js';
+import { homeBase } from '../bridge.js';
 import { OFFICES, OFFICE_GROUPS } from '../../engine/rules/offices.js';
 import { newEntry, checkRecord, applyFix, normalizeEntry, titleOf } from '../../engine/record.js';
 import { TEMPERS, FLAWS, tradeCards, wantCards } from '../../engine/life.js';
@@ -61,7 +62,7 @@ function addPanel(v) {
   return `<div class="ui-panel"><h2>Add to your story</h2><p class="ui-help">Something that was always true and is only now told. It must have closed before 1979 and must not contradict what has already happened in the game. A late addition is news rather than history everyone grew up with, so it counts for half.</p>${open}${office}</div>`;
 }
 function openQuestion(k, p) {
-  if (k === 'before') return `<div class="ui-cards">${tradeCards(W().ridingById[p.ridingId]?.prov, p.gender).map((t) => `<button type="button" class="ui-card${sv.trade === t.id ? ' is-on' : ''}" data-action="story-pick" data-field="trade" data-value="${t.id}"><b>${esc(t.label)}</b><span>${esc(t.line)}</span></button>`).join('')}</div>${sv.trade ? '<button type="button" class="ui-btn ui-btn--gold" data-action="story-answer">That is what I did</button>' : ''}`;
+  if (k === 'before') return `<div class="ui-cards">${tradeCards(p.life?.homeProv || homeBase(st(), W()).prov, p.gender).map((t) => `<button type="button" class="ui-card${sv.trade === t.id ? ' is-on' : ''}" data-action="story-pick" data-field="trade" data-value="${t.id}"><b>${esc(t.label)}</b><span>${esc(t.line)}</span></button>`).join('')}</div>${sv.trade ? '<button type="button" class="ui-btn ui-btn--gold" data-action="story-answer">That is what I did</button>' : ''}`;
   if (k === 'like') return `<p class="ui-help">Pick two.</p><div class="ui-cards">${Object.entries(TEMPERS).filter(([, t]) => !(t.not || []).includes(p.position)).map(([id, t]) => `<button type="button" class="ui-card${sv.temper.includes(id) ? ' is-on' : ''}" data-action="story-pick" data-field="temper" data-value="${id}"><b>${esc(t.label)}</b><span>${esc(t.catch)}</span></button>`).join('')}</div>
     <p class="ui-help">And the catch your friends would add (optional):</p><div class="ui-pills">${Object.entries(FLAWS).map(([id, f]) => `<button type="button" class="ui-pill${sv.flaw === id ? ' is-on' : ''}" data-action="story-pick" data-field="flaw" data-value="${id}">${esc(f.label)}</button>`).join('')}</div>${sv.temper.length ? '<button type="button" class="ui-btn ui-btn--gold" data-action="story-answer">That is what I am like</button>' : ''}`;
   return `<div class="ui-cards">${wantCards(p.position || 'mp', p.party).map((w) => `<button type="button" class="ui-card" data-action="story-want" data-value="${w.id}"><b>${esc(w.label)}</b><span>${esc(w.line)}</span></button>`).join('')}</div>`;

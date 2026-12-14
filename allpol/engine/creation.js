@@ -17,6 +17,9 @@ import { weekStart } from './time.js';
 import { lifeToChoices, lifeErrors, ridingFit } from './life.js';
 import { GAME_YEAR, withGameYear, yearOf } from './gameyear.js';
 import { applyBackstory } from './backstory.js';
+import { presentOffice } from './record.js';
+import { homeFromChoices } from './home.js';
+import { PROV_REGION } from './rules/offices.js';
 
 /** Everything the creation screens need (parties, modes, tables, archetypes, ridings grouped by province). */
 export function catalog(world) {
@@ -78,19 +81,6 @@ export function contestFor(world, c) {
   return { kind: own ? 'nomination' : 'general', incumbentNpcId: r.mpNpcId || null, ridingId: r.id };
 }
 
-/** Until a non-MP chooses a riding, the capital is home base (owner feedback 7 Dec: the choice can wait). */
-export function deferredBase(world) {
-  const all = Object.values(world.ridingById || {});
-  return all.find((r) => /^Ottawa Centre/i.test(r.name)) || all.find((r) => /Ottawa/i.test(r.name)) || all[0] || null;
-}
-const CAPITAL = { NL: /St\. John's/, PE: /Charlottetown|Hillsborough/, NS: /Halifax/, NB: /Fredericton/, QC: /Qu[ée]bec|Louis-H[ée]bert|Langelier/, ON: /^Ottawa/, MB: /Winnipeg/, SK: /Regina/, AB: /Edmonton/, BC: /Victoria/, YT: /Yukon/, NT: /Arctic|Nunatsiaq/ };
-/** A senator has no riding: the province (or Quebec division) they were summoned for, seated at its capital for the map. */
-export function senateBase(world, prov) {
-  const all = Object.values(world.ridingById || {}).filter((r) => r.prov === prov).sort((a, b) => a.name.localeCompare(b.name));
-  return all.find((r) => CAPITAL[prov]?.test(r.name)) || all[0] || deferredBase(world);
-}
-/** Where a character with no riding is based: a senator's province, otherwise the capital. */
-export const baseFor = (world, c) => (c.position === 'senator' && c.division ? senateBase(world, c.division) : deferredBase(world));
 /** Ridings a party's player may pick (seats it won in 1979), grouped by province, with price and lock. */
 export function ridingsForPicker(world, party = 'PC', any = false) {
   const byProv = {};
@@ -132,9 +122,9 @@ export function bpPreview(world, c = {}, live = null) {
   if (!c.party) errors.push('Pick a party.');
   if (!String(c.name || '').trim()) errors.push('Pick a name.');
   const deferred = posn !== 'mp' && !!c.ridingDeferred;
-  const r = deferred ? baseFor(world, c) : world.ridingById?.[c.ridingId];
-  if (!r) errors.push(posn === 'mp' || posn === 'candidate' ? 'Pick a riding.' : 'Pick a home riding.');
-  else if (deferred) { /* no riding yet: chosen later from My Office */ }
+  const r = deferred ? null : world.ridingById?.[c.ridingId];
+  if (deferred) { /* no riding yet: chosen later from My Office; home is the hometown (home.js) */ }
+  else if (!r) errors.push(posn === 'mp' || posn === 'candidate' ? 'Pick a riding.' : 'Pick a home riding.');
   // a successor: the seat as the House stands now (life.ridingFit), not as it stood in May 1979
   else if (live) { if (['mp', 'candidate'].includes(posn) && c.party) { const f = ridingFit(world, { ...c, position: posn }, r, live); if (!f.ok) errors.push(`${r.name}: ${f.line}`); } }
   else if (posn === 'candidate' && r.winner1979 === party && !NOMINATION_OPEN[party]) errors.push(`${PARTY_INFO[party]?.label || party} rules protect a sitting member's nomination: pick a seat another party holds.`);
@@ -282,23 +272,26 @@ function finalizeNow(world, choices, seed, opts) {
   if (prev.errors.length) throw new Error('Creation errors: ' + prev.errors.join(' '));
   const s = newState(world, { seed });
   Object.assign(s.settings, opts.settings || {});
-  const c = choices, deferred = !isMP(c) && !!c.ridingDeferred, r = deferred ? baseFor(world, c) : world.ridingById[c.ridingId];
+  const c = choices, deferred = !isMP(c) && !!c.ridingDeferred, r = deferred ? null : world.ridingById[c.ridingId];
+  // no riding yet: home is the builder's hometown or the present office (home.js); never a placeholder riding
+  const pres = presentOffice(world, c);
+  const home = r && !(pres && !isMP(c)) ? { prov: r.prov, town: String(c.hometown || r.name.split(/[—–]/)[0]).trim() } : homeFromChoices(world, c, pres);
   const attrs = { ...Object.fromEntries(ATTRS.map((a) => [a, 3])), ...(c.attrs || {}) };
   const sheet = prev.sheet;
   const id = playerId(0);
-  const region = r.region;
+  const region = r ? r.region : PROV_REGION[home.prov] || 'Ontario';
   const ideology = Object.fromEntries(AXES.map((a) => [a, clamp((PARTY_IDEOLOGY[c.party][a] || 0) + ((REGION_OFFSETS[region] || {})[a] || 0) * 0.5, -100, 100)]));
   const bgDonors = (c.background || []).reduce((sum, b, i) => sum + (BACKGROUNDS[b]?.donorsPerYear || 0) * (i ? 0.5 : 1), 0);
   s.player = {
     id, position: c.position || 'mp', outlet: c.outlet || null, track: 'federal', startMode: c.startMode || 'backbench', name: String(c.name).trim().slice(0, 60), gender: c.gender || '?', age: +c.age || 40,
-    born: GAME_YEAR - (+c.age || 40), party: c.party, ridingId: r.id, ridingDeferred: deferred, division: c.position === 'senator' ? c.division || r.prov : null, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? (opts.date || '1979-05-22') : null, hometown: c.hometown || (deferred ? 'Ottawa' : r.name),
+    born: GAME_YEAR - (+c.age || 40), party: c.party, ridingId: r ? r.id : null, ridingDeferred: deferred, home, division: c.position === 'senator' ? c.division || home.prov : null, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? (opts.date || '1979-05-22') : null, hometown: c.hometown || home.town,
     lang: { en: 0, fr: 0, ...(c.lang || {}), [c.native || 'en']: 3 }, native: c.native || 'en', attrs, background: c.background || [], traits: c.traits || [],
     skills: c.skills || [], ambitions: c.ambitions || [], look: c.look ?? null, lookPreset: c.lookPreset || null,
     priorService: c.priorService || 'first', family: c.family || 'married', gmNote: String(c.gmNote || '').slice(0, 400), bio: String(c.bio || '').slice(0, 1200),
     ideology,
     liabilities: [], contest: deferred ? null : contestFor(world, c),
     menaces: { rumour: 0, rumourFloor: 0, evidence: 0, nerve: (c.traits || []).includes('greedy') ? 2 : 1, stigma: [], cleanWeeks: 0 },
-    meters: sheet.meters, groups: { ...sheet.groups }, provincialStanding: { [r.prov]: (c.background || []).includes('former_mla') ? 35 : 20 },
+    meters: sheet.meters, groups: { ...sheet.groups }, provincialStanding: { [home.prov]: (c.background || []).includes('former_mla') ? 35 : 20 },
     money: { personal: RIDING.personalStart + ((c.traits || []).includes('old_money') ? 30000 : 0), riding: RIDING.ridingStart, warChest: 0, company: null,
       donors: { count: RIDING.donorsStart + ((c.traits || []).includes('fundraisers_touch') ? 40 : 0) + Math.round(bgDonors / 100), avgGift: RIDING.avgGiftStart, confidence: 55, yieldMult: 1 } },
     association: { health: RIDING.associationStart, members: RIDING.membersStart, presidentNpcId: null },
@@ -321,7 +314,7 @@ function finalizeNow(world, choices, seed, opts) {
   recountSeats(s, world);
   initPolls(s, world);
   // the player's people (§11.2): always fictional
-  const lang = r.language === 'francophone' ? 'fr' : 'en';
+  const lang = r ? (r.language === 'francophone' ? 'fr' : 'en') : (c.native === 'fr' ? 'fr' : 'en');
   if (deferred) {
     // no riding: nobody at home. One assistant answers the telephone; the rest arrive with a riding (settleLocalPeople).
     s.player.association.presidentNpcId = null;

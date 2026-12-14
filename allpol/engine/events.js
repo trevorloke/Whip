@@ -2,6 +2,7 @@
 // preconditions, branch cards), the pool of event candidates the world turn picks from, arcs (phases, gatekeepers,
 // competitors, pitch-a-project), the M1a set pieces (Diefenbaker's seat, Prince Albert, the December vote, the
 // chapter end) and the fast-forward stop conditions.
+import { hasRiding, homeBase } from './home.js';
 import { conventionStops } from './conventions.js';
 import { fitAnchor } from './history.js';
 import { ARCS } from './rules/balance.js';
@@ -193,12 +194,13 @@ export function historicalCrossings(state, world) {
 /** 3–6 eligible pool candidates for the world turn (Resolve step 15). */
 export function candidates(state, world) {
   const p = state.player;
-  const r = world.ridingById[p.ridingId];
+  // the riding, or (with none chosen) home: region and province from home, no rural/urban setting
+  const hb = homeBase(state, world), r = hb.riding || { setting: null, region: hb.region, prov: hb.prov };
   const rng = rngFor(state, 'candidates');
   const cd = state.events.cooldowns || {};
   const pool = (world.eventTemplates || []).filter((t) => {
     const e = t.eligibility || {};
-    if (e.settings && !e.settings.includes(r.setting)) return false;
+    if (e.settings && !(r.setting && e.settings.includes(r.setting))) return false;
     if (e.regions && !e.regions.includes(r.region)) return false;
     if (e.provinces && !e.provinces.includes(r.prov)) return false;
     if (e.sitting != null && e.sitting !== isSitting(world, state.week)) return false;
@@ -259,13 +261,15 @@ function gatekeeperId(state, world, g) {
   if (!g) return null;
   if (g.startsWith('role:')) {
     const role = g.slice(5);
-    if (role === 'regional_minister') return world.regionalMinisters?.[world.ridingById[state.player.ridingId].prov] || null;
+    if (role === 'regional_minister') return world.regionalMinisters?.[homeBase(state, world).prov] || null;
     return state.player.people[role] || state.player.staff[role] || null;
   }
   return g;
 }
 /** Templates the player may pitch now (§10.1 "pitch a project"); at least one is always on offer. */
 export function pitchable(state, world) {
+  // a project at home needs a riding to build it in
+  if (!hasRiding(state.player)) return [];
   const r = world.ridingById[state.player.ridingId];
   const open = Object.values(state.arcs).filter((a) => a.status === 'open');
   if (open.length >= ARCS.maxOpen) return [];
@@ -361,9 +365,9 @@ export function stopConditions(state, world, w = state.week + 1, lastResolve = n
   if (lastResolve?.menaces?.crossings?.length) reasons.push({ kind: 'threshold', text: 'A rumour has crossed a line.' });
   for (const arc of Object.values(state.arcs)) if (arc.status === 'open' && arc.deadlineWeek === w) reasons.push({ kind: 'arc', ref: arc.id, text: `${arc.title}: deadline` });
   // an urgent card no longer blocks the recess: fast-forward lets it lapse and says so (turn.js fastForward)
-  const region = world.ridingById[state.player.ridingId].region;
+  const region = homeBase(state, world).region;
   for (const be of Object.values(state.house.byElections)) if (be.status === 'vacant' && be.vacantWeek === state.week && world.ridingById[be.ridingId].region === region) reasons.push({ kind: 'byelection', ref: be.ridingId, text: `A by-election in ${world.ridingById[be.ridingId].name}` });
-  if ((state.player.hours.watch || []).includes('my_riding') && (lastResolve?.riding?.big || false)) reasons.push({ kind: 'watch', text: 'Something happened in your riding.' });
+  if (hasRiding(state.player) && (state.player.hours.watch || []).includes('my_riding') && (lastResolve?.riding?.big || false)) reasons.push({ kind: 'watch', text: 'Something happened in your riding.' });
   if (state.inbox.slips.some((s) => s.kind === 'opener' && s.openerKind === 'leader' && !s.answered && !s.aide?.held)) reasons.push({ kind: 'leader', text: 'The leader is calling.' });
   // party membership: a hearing, a decision on an application, an invitation, a case or an applicant waiting on a
   // leader are never settled in the player's absence

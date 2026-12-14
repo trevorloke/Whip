@@ -4,7 +4,7 @@
 // player's own sheet. Presentation only: nothing here moves a number. Dates never run past the game's present.
 import { st, W, rng, who } from '../core.js';
 import { ui } from './store.js';
-import { ministersNow, officersNow, leadersNow } from '../bridge.js';
+import { ministersNow, officersNow, leadersNow, homeBase } from '../bridge.js';
 import { sigLines, sigBio } from '../../engine/backstory.js';
 
 const PROV = { NL: 'Nfld.', PE: 'P.E.I.', NS: 'N.S.', NB: 'N.B.', QC: 'Que.', ON: 'Ont.', MB: 'Man.', SK: 'Sask.', AB: 'Alta.', BC: 'B.C.', YT: 'Yukon', NT: 'N.W.T.' };
@@ -28,7 +28,7 @@ export function signature(w) {
       if (pm) lines.push('Prime Minister of Canada'); else if (leads) lines.push(`Leader of the ${partyLong(p.party)} Party`);
       if (pos === 'mp') lines.push(`Member of Parliament for ${where || 'the riding'} (${String(p.electedOn || '1979').slice(0, 4)}–present)`);
       else if (pos === 'candidate') lines.push(where ? `${partyLong(p.party)} candidate for ${where}` : p.party === 'OTH' ? 'Independent candidate, riding to be chosen' : `Seeking a ${partyLong(p.party)} nomination`);
-      else lines.push(({ senator: 'Senator', staffer: p.party === 'OTH' ? 'Political consultant' : 'Party strategist', organiser: p.party === 'OTH' ? 'Independent organiser' : 'Party organiser', mla: `Member of the provincial legislature${r?.prov ? `, ${PROV[r.prov] || r.prov}` : ''}`, mayor: `Mayor${r ? ` of ${String(r.name).split('—')[0]}` : ''}`, lobbyist: 'Government relations consultant, Ottawa', union: 'Labour leader', business: 'Business leader' })[pos] || 'In public life');
+      else lines.push(({ senator: `Senator${p.division ? ` for ${PROV[p.division] || p.division}` : ''}`, staffer: p.party === 'OTH' ? 'Political consultant' : 'Party strategist', organiser: p.party === 'OTH' ? 'Independent organiser' : 'Party organiser', mla: `Member of the provincial legislature, ${PROV[p.present?.prov || homeBase(s, world).prov] || 'at home'}`, mayor: `Mayor of ${p.present?.place || homeBase(s, world).town}`, lobbyist: 'Government relations consultant, Ottawa', union: 'Labour leader', business: 'Business leader' })[pos] || 'In public life');
       const ms = s.membership?.status || (p.party === 'OTH' ? 'independent' : 'member');
       if (ms === 'independent') lines.push(pos === 'mp' || pos === 'senator' ? 'Sits as an independent' : p.footing || 'Of no party');
       else if (ms === 'suspended') lines.push(`${partyLong(s.membership.home)} member · suspended from caucus`);
