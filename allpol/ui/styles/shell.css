@@ -156,3 +156,13 @@ html.is-reduced .pr-drawer { animation: none; }
 .pr-testcard-line { margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
 .pr-testcard p { max-width: 46ch; margin: 0; }
 .pr-testcard .ui-btn { margin-top: 8px; }
+
+/* ------------------------------------------------------------------------------------------------ 8. the notice on the title */
+/* "Before you start" is shut until it is asked for; its key is a full-height target and its text reads at 14px. */
+.ui-disclaimer { font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.ui-disclaimer summary { display: flex; align-items: center; min-height: 44px; color: var(--p-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+.ui-disclaimer p { max-width: 66ch; }
+.ui-disclaimer summary { list-style: none; cursor: pointer; }
+.ui-disclaimer summary::-webkit-details-marker { display: none; }
+.ui-disclaimer summary::before { content: '\25B8'; margin-right: 8px; }
+.ui-disclaimer[open] summary::before { content: '\25BE'; }

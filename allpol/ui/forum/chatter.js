@@ -2,7 +2,7 @@
 // drawn deterministically (seeded by week and thread) from CONTENT's data: the party lines on the live issues,
 // the canned lines, the anchors' documented outcomes, the provinces and cities, the TV/radio/gossip templates.
 // Real people speak only in their public register on policy (DESIGN §12.4): party lines, procedure, courtesies.
-// Words attributed to real people are invented and are never presented as quotations (the footer says so).
+// Words attributed to real people are invented and are never presented as quotations (Settings, About says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow, issueLive, hasRiding, homeBase } from '../bridge.js';
 import { lineOf, situation } from '../../engine/copydesk.js';

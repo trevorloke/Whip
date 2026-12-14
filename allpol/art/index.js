@@ -14,14 +14,14 @@ export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
 export { chamber, divisionText, layoutSeats } from './chamber.js';
 // news kit
-export { masthead, longDate, shortDate, MASTHEAD_STYLES, WATERMARK, NAMEPLATE_KEYS, nameplateKey } from './news/masthead.js';
+export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, nameplateKey } from './news/masthead.js';
 export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand } from './news/frontpage.js';
 export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
 export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';
 export { cartoon, SCENES, SCENE_IDS } from './cartoons.js';
 // juice
 export { badge, badgeShelf, milestoneToast, stamp, STAMP_WORDS, meter, heckleMeter, diary, channelChrome, envelope, resultBox } from './juice.js';
-export { icon, ICON_IDS, BADGE_ICONS } from './icons.js';
+export { icon, iconPaths, ICON_IDS, BADGE_ICONS } from './icons.js';
 // forum
 export { forumHeader, breadcrumbs, pager, boardIndex, boardRow, forumLegend, threadList, threadRow, tagChip, post, gmPost, divisionPost, authorCard, thread, composer, whoAround, onlineList, activityFeed, notifications, hoursPanel, chatMessage, conversation, pmList, personCard, nameTag } from './forum.js';
 // animation kit

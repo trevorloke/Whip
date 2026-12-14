@@ -111,7 +111,7 @@ function gossip(week) {
 function polls(week) {
   const p = g().view('pulse');
   const f = feedOf(week);
-  return `<section class="ui-news">${navStrip(week, 'polls')}<div class="ui-panel">${art.pollChart(p.poll, { width: 640 })}${art.pollList(f?.poll || p.poll)}<p class="ui-dim">${esc(p.disclaimer || '')}</p></div><a href="#pulse">The full picture: the map, the economy and the seat count ›</a></section>`;
+  return `<section class="ui-news">${navStrip(week, 'polls')}<div class="ui-panel">${art.pollChart(p.poll, { width: 640 })}${art.pollList(f?.poll || p.poll)}</div><a href="#pulse">The full picture: the map, the economy and the seat count ›</a></section>`;
 }
 function hansard() {
   const h = g().view('hansard');

@@ -98,7 +98,6 @@
 .ap-byline span { display: flex; flex-direction: column; }
 .ap-byline b { font-weight: 700; } .ap-byline i { font-size: 11.5px; color: var(--a-ink2); }
 .ap-cols { column-width: 240px; column-gap: 22px; column-rule: 1px solid #0002; }
-.ap-watermark { margin-top: 10px; padding-top: 6px; border-top: 1px solid #0002; font: italic 11px var(--ap-sans); color: var(--a-ink2); text-align: center; }
 .ap-news-photo { margin: 6px 0 10px; display: flex; flex-direction: column; align-items: flex-start; }
 .ap-news-photo .ap-face { --ap-face: 128px; }
 .ap-news-photo figcaption { font: italic 12px var(--ap-sans); color: var(--a-ink2); margin-top: 4px; }

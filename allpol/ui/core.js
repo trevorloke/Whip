@@ -7,7 +7,7 @@ import { whoOf, weekStart, isoLongDate, ministersNow, mainPortfolio, clipRole } 
 // ------------------------------------------------------------------------------------------------ preferences
 // Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
 const PREF_KEY = 'allpol.ui.prefs';
-// Themes: 'poster' (warm paper, the Parliament Hill Poster look; the default) or 'night' (the same poster at a night
+// Themes: 'poster' (the Day edition: ink on warm paper; the default) or 'night' (the Night desk: the same sheet at a night
 // sitting). Faces are always drawn (owner rule 26: drawings, never photos), so there is no faces preference.
 const DEFAULT_PREFS = { motion: 'system', theme: 'poster', gm: 'auto', gmChosen: false, collapsed: {}, lastSlot: null, seenIntro: false, look: 2 };
 function readPrefs() {

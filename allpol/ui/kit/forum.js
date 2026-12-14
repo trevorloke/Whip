@@ -160,7 +160,7 @@ export function hoursCard(left, total, o = {}) {
   return card(esc(o.week || 'This turn'), `<p class="ui-hours-big"><b>${esc(L)}</b><span>of ${esc(T)} hours free</span></p>${meter(L / T, { kind: 'bar', label: 'Hours free', showValue: false })}${o.note ? `<p class="ui-dim">${esc(o.note)}</p>` : ''}<a class="ui-btn ui-btn--gold ui-btn--wide" href="#office/end" data-action="end-week">End the turn</a>`, 'ui-sidecard--hours');
 }
 export function notesCard(items) {
-  const ic = { reply: 'speech', mention: 'microphone', whip: 'mace', invite: 'star', pm: 'telephone', press: 'newspaper', poll: 'ballot_box', milestone: 'star' };
+  const ic = { reply: 'speech', mention: 'microphone', whip: 'mace', invite: 'folder', pm: 'telephone', press: 'newspaper', poll: 'ballot_box', milestone: 'rosette' };
   if (!(items || []).length) return '';
   return card('On your desk', `<ul class="ui-notes">${items.map((x) => `<li class="${x.unread ? 'is-unread' : ''}"><a href="${esc(x.ref ? '#' + x.ref : '#')}">${x.who ? face(x.who, { size: 'xs', frame: 'card' }) : `<span class="ui-note-ic">${icon(ic[x.kind] || 'bell', { size: 16 })}</span>`}<span>${esc(x.text || '')}</span></a></li>`).join('')}</ul>`, 'ui-sidecard--notes');
 }

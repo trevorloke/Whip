@@ -187,7 +187,7 @@ function arithmetic(v) {
 function pulse() {
   const p = g().view('pulse');
   const avg = p.average?.national;
-  return `<section class="ui-pulse"><header class="ui-pagehead"><h1>The Pulse</h1><p>${esc(p.disclaimer || '')}</p></header>
+  return `<section class="ui-pulse"><header class="ui-pagehead"><h1>The Pulse</h1><p>The polls, the map and the seat count, as the country stands this turn.</p></header>
   <div class="ui-pulse-grid"><div class="ui-panel">${art.pollChart(p.poll, { width: 620 })}${art.pollList(p.poll)}${avg ? `<p class="ui-dim">Polling average, week ${avg.week}: ${Object.entries(avg.avg).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')}</p>` : ''}${(p.poll?.footnote || []).map((f) => `<p class="ui-dim">${esc(f)}</p>`).join('')}</div>
   <div class="ui-panel">${art.provinceMap(p.map, { highlight: W().ridingById[st().player.ridingId]?.prov, labels: true, title: 'Seats by province' })}<details><summary>Seats by province, in a table</summary>${art.provinceTable(p.map)}</details></div></div>
   <div class="ui-panel"><h2>The parties</h2>${(() => { const seats = Object.fromEntries((p.parties || []).filter((x) => x.seats).map((x) => [x.id, x.seats])); const n = Object.values(seats).reduce((a, b) => a + b, 0); if (n < 282) seats.vacant = 282 - n; return seatBar(seats, { total: 282, majority: 142 }); })()}<ul class="ui-parties">${(p.parties || []).map((x) => `<li>${art.emblem(x.id, { size: 40 })}<div><b>${esc(x.name)}</b><span>${seatsWord(x.seats)}</span><span>Leader: ${x.leader ? art.nameTag(x.leader) : '—'}</span></div>${x.leader ? art.face(x.leader, { size: 'sm' }) : ''}</li>`).join('')}</ul></div>

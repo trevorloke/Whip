@@ -62,7 +62,7 @@ export function render() {
         <label class="ui-btn ui-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
       </div>
       ${saveList()}
-      <details class="ui-disclaimer"${saves.length || inGame ? '' : ' open'}><summary>Before you start</summary><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><p>${esc(T.privacy || '')}</p></details>
+      <details class="ui-disclaimer"><summary>Before you start</summary><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><p>${esc(T.privacy || '')}</p></details>
       <p class="ui-title-foot"><a href="#settings">Settings, credits and privacy</a> · <a href="../">The Whip</a></p>
     </div>
   </section>`;

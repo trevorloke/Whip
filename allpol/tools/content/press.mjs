@@ -206,7 +206,6 @@ export const TEMPLATES_TEXT = {
     withdraw: 'Mr. Speaker: I would ask the hon. member to withdraw that remark.', translation: '[Translation]', english: '[English]',
     so43Refused: 'Mr. Speaker: Is there unanimous consent? Some hon. Members: Agreed. Some hon. Members: No.', so43Intro: 'Mr. {name} ({riding}): Mr. Speaker, I seek unanimous consent under Standing Order 43 to move the following motion:',
     oralQuestions: 'ORAL QUESTION PERIOD', divisionYeas: 'YEAS', divisionNays: 'NAYS', motionAgreed: 'Motion agreed to.', motionNegatived: 'Motion negatived.',
-    watermark: 'AllPol: alternate-history fiction',
   },
   gossipFallbacks: [
     'Which government backbencher was seen leaving the Château bar at two in the morning, humming "The Maple Leaf Forever"?',
@@ -232,7 +231,6 @@ export const TEMPLATES_TEXT = {
   disclaimer: 'AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. The newspapers, magazines, networks, shows and wire services are real outlets of the period, but every story, headline, column, broadcast and byline they carry in the game is invented; their mastheads are original drawings, not the real nameplates. Poll figures are simulated.',
   privacy: 'The game stores your saves on this device. When the game master is online, your documents are sent to the server to be judged and are not kept. A device token limits how much each player can use the game master each day.',
   pollFootnote: 'Simulated poll. {pollster} is {fictional}. House effects are game inventions.',
-  watermark: 'AllPol: alternate-history fiction',
 };
 
 // ------------------------------------------------------------------------------------------------ cartoon captions

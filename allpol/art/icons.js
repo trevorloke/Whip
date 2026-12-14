@@ -1,60 +1,78 @@
-// Small line icons for badges, board rows and the forum chrome (ARCH §4.4 badge icons, FORUM-UX §1).
-// Every icon is drawn in a 40×40 box centred on (0,0) with `currentColor`-style strokes passed in `c`.
+// Pictograms for badges, board rows and the forum chrome (ARCH §4.4 badge icons, FORUM-UX §1).
+// Every one is a solid, one-colour drawing in a 40×40 box centred on (0,0), in the manner of 1970s public signage:
+// a filled silhouette in the colour passed as `c`, with details knocked out of it (even-odd holes) so the ground
+// shows through. No second colour, no tints: an icon takes its one ink from the text around it.
 // Original drawings; no external sources.
 import { esc } from './util.js';
 
-const S = (c, w = 2.4) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+/** A filled shape; sub-paths inside it are holes. */
+const F = (c, d) => `<path d="${d}" fill="${c}" fill-rule="evenodd"/>`;
+/** A line in the same ink (stems, rails, cords). */
+const L = (c, d, w = 2.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/** A circle as a sub-path (for holes and dots inside F). */
+const O = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+/** A box as a sub-path. */
+const B = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
 
 export const ICONS = {
-  quill: (c) => `<path d="M12 -15 C2 -12 -6 -2 -10 12 L-6 9 C-2 0 4 -6 12 -15 Z" fill="${c}"/><path d="M-10 12 L-13 16" ${S(c)}/><path d="M-8 4 L2 -6 M-5 -2 L5 -10" ${S('#00000033', 1)}/>`,
-  microphone: (c) => `<rect x="-6" y="-17" width="12" height="20" rx="6" fill="${c}"/><path d="M-11 -2 C-11 9 11 9 11 -2 M0 8 V15 M-7 15 H7" ${S(c)}/><path d="M-6 -10 H6 M-6 -5 H6" ${S('#ffffff66', 1.2)}/>`,
-  gavel: (c) => `<g transform="rotate(-35)"><rect x="-12" y="-15" width="24" height="10" rx="2" fill="${c}"/><rect x="-2" y="-5" width="4" height="20" rx="1.5" fill="${c}"/></g><path d="M-15 15 H5" ${S(c, 3)}/>`,
-  scroll: (c) => `<path d="M-10 -14 H10 Q14 -14 14 -10 V12 Q14 16 10 16 H-10 Q-14 16 -14 12 V-10 Q-14 -14 -10 -14 Z" ${S(c)}/><path d="M-7 -7 H7 M-7 -1 H7 M-7 5 H3" ${S(c, 1.8)}/><circle cx="8" cy="10" r="3" fill="${c}"/>`,
-  handshake: (c) => `<path d="M-17 -2 L-9 -8 L-1 -4 L7 -9 L17 -2 M-12 1 L-3 9 Q0 12 3 9 L10 2 M-6 4 L1 10 M-1 2 L5 7" ${S(c)}/>`,
-  telephone: (c) => `<path d="M-15 -6 Q-15 -14 0 -14 Q15 -14 15 -6 L10 -3 L6 -8 H-6 L-10 -3 Z" fill="${c}"/><path d="M-8 -3 H8 L12 14 H-12 Z" fill="${c}"/><circle cx="0" cy="6" r="4.5" fill="none" stroke="#ffffffaa" stroke-width="1.4"/>`,
-  typewriter: (c) => `<rect x="-15" y="-2" width="30" height="15" rx="3" fill="${c}"/><rect x="-10" y="-14" width="20" height="12" fill="#fff" stroke="${c}" stroke-width="1.6"/><path d="M-6 -9 H6 M-6 -5 H3" ${S(c, 1.2)}/>${[-10, -5, 0, 5, 10].map((x) => `<circle cx="${x}" cy="5" r="1.6" fill="#fff"/>`).join('')}<path d="M-8 10 H8" stroke="#fff" stroke-width="1.6"/>`,
-  maple_leaf: (c) => `<path d="M0 -17 L3 -10 L7 -12 L6 -4 L13 -8 L11 -2 L16 0 L9 5 L10 9 L2 7 L1 14 H-1 L-2 7 L-10 9 L-9 5 L-16 0 L-11 -2 L-13 -8 L-6 -4 L-7 -12 L-3 -10 Z" fill="${c}"/><path d="M0 7 V17" ${S(c, 2)}/>`,
-  ballot_box: (c) => `<rect x="-14" y="-3" width="28" height="18" rx="2" fill="${c}"/><rect x="-7" y="-4" width="14" height="3" fill="#fff"/><path d="M-6 -16 H8 V-4 H-6 Z" fill="#fff" stroke="${c}" stroke-width="1.6"/><path d="M-3 -10 L0 -7 L5 -13" ${S(c, 1.8)}/>`,
-  mace: (c) => `<path d="M0 -10 V16" ${S(c, 3.2)}/><circle cx="0" cy="-12" r="5.5" fill="${c}"/><path d="M-5 -17 L-3 -21 L0 -18 L3 -21 L5 -17" fill="${c}"/><path d="M-4 2 H4 M-4 9 H4" ${S(c, 2)}/>`,
-  rosette: (c) => `${Array.from({ length: 12 }, (_, i) => `<ellipse cx="0" cy="-9" rx="3.4" ry="6" fill="${c}" transform="rotate(${i * 30})"/>`).join('')}<circle r="6" fill="#fff"/><path d="M-5 6 L-9 17 L-5 15 L-3 18 L-1 8 M5 6 L9 17 L5 15 L3 18 L1 8" fill="${c}"/>`,
-  newspaper: (c) => `<rect x="-15" y="-13" width="30" height="26" rx="2" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M-11 -8 H11" ${S(c, 3)}/><rect x="-11" y="-3" width="9" height="9" fill="${c}"/><path d="M1 -3 H11 M1 1 H11 M1 5 H11 M-11 9 H11" ${S(c, 1.4)}/>`,
-  camera: (c) => `<rect x="-15" y="-8" width="30" height="20" rx="3" fill="${c}"/><path d="M-6 -8 L-3 -13 H3 L6 -8" fill="${c}"/><circle cx="0" cy="2" r="6.5" fill="#fff"/><circle cx="0" cy="2" r="3.5" fill="${c}"/><rect x="8" y="-5" width="4" height="2.4" fill="#fff"/>`,
-  key: (c) => `<circle cx="-7" cy="0" r="7" ${S(c, 3)}/><path d="M0 0 H16 M11 0 V6 M15 0 V5" ${S(c, 3)}/>`,
-  lamp: (c) => `<path d="M-12 8 C-12 0 12 0 12 8 L9 11 H-9 Z" fill="${c}"/><path d="M12 5 C17 4 18 -3 13 -2" ${S(c, 2.2)}/><path d="M-12 6 L-16 2" ${S(c, 2.4)}/><path d="M-15 2 C-17 -4 -12 -9 -14 -15 C-9 -11 -10 -5 -12 0 Z" fill="#f4c542"/><rect x="-9" y="11" width="18" height="3" rx="1.5" fill="${c}"/>`,
-  bridge: (c) => `<path d="M-18 4 H18 M-18 4 Q0 -16 18 4 M-10 4 V-4 M-4 4 V-8 M4 4 V-8 M10 4 V-4 M-14 4 V14 M14 4 V14" ${S(c, 2.2)}/><path d="M-18 14 Q-12 11 -6 14 T6 14 T18 14" ${S(c, 1.6)}/>`,
-  wharf: (c) => `<path d="M-17 2 H17 M-13 2 V14 M-4 2 V14 M5 2 V14 M14 2 V14" ${S(c, 2.4)}/><path d="M-6 -2 L4 -14 L4 -2 Z M-8 -2 H10" fill="${c}" stroke="${c}" stroke-width="1.4"/><path d="M-18 10 Q-12 7 -6 10 T6 10 T18 10" ${S(c, 1.4)}/>`,
-  train: (c) => `<rect x="-12" y="-14" width="24" height="22" rx="4" fill="${c}"/><rect x="-8" y="-10" width="16" height="7" rx="1.5" fill="#fff"/><circle cx="-6" cy="3" r="2" fill="#fff"/><circle cx="6" cy="3" r="2" fill="#fff"/><path d="M-8 8 L-13 15 M8 8 L13 15 M-15 15 H15" ${S(c, 2.2)}/>`,
-  tractor: (c) => `<circle cx="-7" cy="6" r="8" ${S(c, 3)}/><circle cx="10" cy="10" r="4.5" ${S(c, 2.6)}/><path d="M-4 -3 V-12 H7 L10 -2 H15 V6" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-2 -2 H12" ${S(c, 2.6)}/>`,
-  fish: (c) => `<path d="M-14 0 C-6 -10 8 -10 12 0 C8 10 -6 10 -14 0 Z" fill="${c}"/><path d="M12 0 L18 -7 V7 Z" fill="${c}"/><circle cx="-8" cy="-2" r="1.6" fill="#fff"/>`,
-  hard_hat: (c) => `<path d="M-13 6 C-13 -8 13 -8 13 6 Z" fill="${c}"/><path d="M-17 7 H17" ${S(c, 3.2)}/><path d="M0 -8 V4" stroke="#ffffff88" stroke-width="2"/>`,
-  church: (c) => `<path d="M0 -18 V-10 M-3 -15 H3" ${S(c, 2)}/><path d="M-6 -6 L0 -11 L6 -6 V16 H-6 Z" fill="${c}"/><path d="M-15 16 V2 L-6 -4 M6 -4 L15 2 V16 Z M-15 16 H15" fill="${c}" stroke="${c}" stroke-width="2"/><path d="M-2 16 V9 Q0 7 2 9 V16" fill="#fff"/>`,
-  pipe: (c) => `<path d="M-16 -4 Q-6 -2 2 2" ${S(c, 3.2)}/><path d="M2 -6 H14 V6 Q14 12 8 12 Q2 12 2 6 Z" fill="${c}"/><path d="M6 -10 Q8 -14 6 -18 M10 -10 Q12 -14 10 -18" ${S(c, 1.4)}/>`,
-  coffee: (c) => `<path d="M-12 -4 H8 V8 Q8 14 2 14 H-6 Q-12 14 -12 8 Z" fill="${c}"/><path d="M8 -1 Q15 -1 14 5 Q13 9 8 8" ${S(c, 2.4)}/><path d="M-6 -9 Q-4 -12 -6 -16 M0 -9 Q2 -12 0 -16" ${S(c, 1.6)}/><path d="M-16 16 H12" ${S(c, 2)}/>`,
+  quill: (c) => F(c, 'M13 -16C2 -14 -7 -4 -11 10L-15 16L-13 17.5L-9 12C2 9 11 -2 13 -16ZM-7 8L8 -10L-5 5Z'),
+  microphone: (c) => F(c, `M-6 -11a6 6 0 0 1 12 0v8a6 6 0 0 1 -12 0Z${B(-6, -9.4, 12, 1.6)}${B(-6, -5.4, 12, 1.6)}`) + L(c, 'M-11 -3C-11 10 11 10 11 -3M0 7V15M-7 15H7'),
+  gavel: (c) => `<g transform="rotate(-35)">${F(c, 'M-12 -15h24v10h-24ZM-2 -5h4v20h-4Z')}</g>${L(c, 'M-15 15H5', 3)}`,
+  scroll: (c) => F(c, `M-12 -16H8L13 -11V16H-12Z${B(-7, -9, 12, 2.2)}${B(-7, -3.6, 14, 2.2)}${B(-7, 1.8, 14, 2.2)}${B(-7, 7.2, 6, 2.2)}${O(7, 10, 2.8)}`),
+  handshake: (c) => F(c, 'M-18 -7L-10 -11L-6 1L-14 5ZM18 -7L10 -11L6 1L14 5ZM-8.6 -9L0 -12L8.6 -9L11 0L3 9Q0 12 -3 9L-11 0ZM-5 1.2L-3.6 0L3 6.4L1.6 7.6ZM-0.4 -2.2L1 -3.4L7.2 2.6L5.8 3.8Z'),
+  telephone: (c) => F(c, `M-16 -6Q-16 -14 0 -14Q16 -14 16 -6L10 -3L6 -8H-6L-10 -3ZM-8 -4H8L13 15H-13Z${O(0, 6, 5)}${O(0, 6, 2.2)}`),
+  typewriter: (c) => F(c, `M-9 -16h18v11h-18Z${B(-5, -12.6, 10, 1.6)}${B(-5, -9.4, 7, 1.6)}M-15 -3h30v18h-30Z${[-10, -5, 0, 5, 10].map((x) => O(x, 3.4, 1.6)).join('')}${B(-8, 8.4, 16, 2)}`),
+  maple_leaf: (c) => F(c, 'M0 -17L3 -10L7 -12L6 -4L13 -8L11 -2L16 0L9 5L10 9L2 7L1.2 14V17H-1.2V14L-2 7L-10 9L-9 5L-16 0L-11 -2L-13 -8L-6 -4L-7 -12L-3 -10Z'),
+  ballot_box: (c) => F(c, `M-5 -16.5H7V-5H-5ZM-2.6 -11L-1.2 -12.4L0.4 -10.6L4 -14.4L5.4 -13L0.4 -7.8ZM-15 -3H15V15H-15Z${B(-7, 0, 14, 2.2)}`),
+  mace: (c) => F(c, `${O(0, -11, 5.5)}M-5 -16L-3 -20.5L0 -17.5L3 -20.5L5 -16ZM-1.7 -6h3.4v23h-3.4ZM-4.4 1h8.8v2.4h-8.8ZM-4.4 8h8.8v2.4h-8.8Z`).replace('fill-rule="evenodd"', 'fill-rule="nonzero"'),
+  rosette: (c) => `${Array.from({ length: 12 }, (_, i) => `<ellipse cx="0" cy="-12.6" rx="3.2" ry="5" fill="${c}" transform="rotate(${i * 30} 0 -3)"/>`).join('')}<circle cx="0" cy="-3" r="2.6" fill="${c}"/>${F(c, 'M-6 8L-10 19L-6 17L-3.6 19.5L-1 10ZM6 8L10 19L6 17L3.6 19.5L1 10Z')}`,
+  newspaper: (c) => F(c, `M-16 -14H16V14H-16Z${B(-11.5, -10, 23, 3)}${B(-11.5, -3.5, 10, 10)}${B(-9.9, -1.9, 6.8, 6.8)}${B(1.5, -3.5, 10, 1.8)}${B(1.5, 0.6, 10, 1.8)}${B(1.5, 4.7, 10, 1.8)}${B(-11.5, 9.4, 23, 1.8)}`),
+  camera: (c) => F(c, `M-16 -8H-7L-4 -13H4L7 -8H16V13H-16Z${O(0, 2.5, 6.6)}${O(0, 2.5, 3.4)}${B(9.5, -4.6, 3.6, 2.4)}`),
+  key: (c) => F(c, `${O(-8.5, 0, 7.5)}${O(-8.5, 0, 3.2)}M-2 -2H17V2H-2ZM9.5 2h3v6h-3ZM14 2h3v4.4h-3Z`),
+  lamp: (c) => F(c, 'M-14 -3Q-14 -15 0 -15Q14 -15 14 -3ZM-1.8 -1h3.6v11h-3.6ZM-10 16Q-10 11 0 11Q10 11 10 16ZM4.6 -1h1.6v5.6h-1.6ZM3.6 5.6h3.6v2.6h-3.6Z'),
+  bridge: (c) => L(c, 'M-18 4H18M-18 4Q0 -16 18 4M-10 4V-4M-4 4V-8M4 4V-8M10 4V-4M-14 4V14M14 4V14', 2.4) + L(c, 'M-18 14Q-12 11 -6 14T6 14T18 14', 1.8),
+  wharf: (c) => F(c, 'M-6 -3L4 -15V-3ZM-9 -1.6H11V0.4H-9Z') + L(c, 'M-17 4H17M-13 4V14M-4 4V14M5 4V14M14 4V14', 2.6) + L(c, 'M-18 11Q-12 8 -6 11T6 11T18 11', 1.6),
+  train: (c) => F(c, `M-12 -11a4 4 0 0 1 4 -4h16a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-16a4 4 0 0 1 -4 -4Z${B(-8, -11, 16, 7)}${O(-6, 3, 2)}${O(6, 3, 2)}`) + L(c, 'M-8 9L-13 16M8 9L13 16M-15 16H15', 2.4),
+  tractor: (c) => F(c, `${O(-7, 6, 9.5)}${O(-7, 6, 4.2)}${O(10, 10, 5.8)}${O(10, 10, 2.4)}M-5 -14H7L10.4 -4H16V5H8.6Q4.5 4 3.6 9.4H2.4Q1.4 -3.4 -5 -3.8Z${B(-2.2, -11.4, 7.4, 5.4)}`),
+  fish: (c) => F(c, `M-15 0C-7 -10 8 -10 12 -1L18 -7V7L12 1C8 10 -7 10 -15 0Z${O(-8.5, -2, 1.7)}`),
+  hard_hat: (c) => F(c, `M-13 5C-13 -9.5 13 -9.5 13 5Z${B(-1.1, -5.4, 2.2, 8.4)}M-17.5 6.4h35v3.2h-35Z`),
+  church: (c) => F(c, 'M-1.1 -19h2.2v2.6h2.6v2.2h-2.6V-11L6 -6V-3.4L16 3V16H2.4V10Q0 7.4 -2.4 10V16H-16V3L-6 -3.4V-6L-1.1 -11v-3.2h-2.6v-2.2h2.6Z'),
+  pipe: (c) => F(c, 'M2 -6H14V6Q14 12 8 12Q2 12 2 6V4.4L-16 -2L-15 -5.4L2 0.6Z') + L(c, 'M6 -10Q8 -14 6 -18M10 -10Q12 -14 10 -18', 1.6),
+  coffee: (c) => F(c, `M-12 -4H8V-2H10.4Q16 -2 15.4 4Q14.8 9 8 9.4Q7.4 14 2 14H-6Q-12 14 -12 8ZM8 1V6.4Q12.4 6 12.6 3.6Q12.6 1 10.4 1ZM-17 15.6h30v2.2h-30Z`) + L(c, 'M-6 -9Q-4 -12 -6 -16M0 -9Q2 -12 0 -16', 1.8),
   // forum chrome
-  speech: (c) => `<path d="M-15 -12 H15 V6 H-2 L-9 13 V6 H-15 Z" ${S(c)}/>`,
-  lock: (c) => `<rect x="-11" y="-2" width="22" height="16" rx="2.5" fill="${c}"/><path d="M-7 -2 V-8 Q-7 -15 0 -15 Q7 -15 7 -8 V-2" ${S(c, 3)}/><circle cy="6" r="2.4" fill="#fff"/>`,
-  envelope: (c) => `<rect x="-15" y="-10" width="30" height="21" rx="2" ${S(c)}/><path d="M-15 -9 L0 3 L15 -9" ${S(c)}/>`,
-  people: (c) => `<circle cx="-6" cy="-7" r="5.5" fill="${c}"/><circle cx="8" cy="-5" r="4.5" fill="${c}"/><path d="M-16 14 Q-16 1 -6 1 Q4 1 4 14 Z M5 14 Q6 4 8 4 Q17 4 17 14 Z" fill="${c}"/>`,
-  peace_tower: (c) => `<path d="M-6 16 V-6 L-4 -9 V-14 L0 -20 L4 -14 V-9 L6 -6 V16 Z" fill="${c}"/><circle cx="0" cy="-2" r="2.4" fill="#fff"/><path d="M-12 16 H12" ${S(c, 2.4)}/>`,
-  globe: (c) => `<circle r="14" ${S(c)}/><path d="M-14 0 H14 M0 -14 Q-9 0 0 14 Q9 0 0 -14" ${S(c, 1.8)}/>`,
-  book: (c) => `<path d="M0 -10 Q-8 -15 -16 -12 V12 Q-8 9 0 14 Q8 9 16 12 V-12 Q8 -15 0 -10 Z" ${S(c)}/><path d="M0 -10 V14" ${S(c, 1.8)}/>`,
-  glass: (c) => `<path d="M-10 -14 H10 L6 2 Q0 6 -6 2 Z" ${S(c)}/><path d="M0 4 V14 M-6 14 H6" ${S(c)}/>`,
-  map: (c) => `<path d="M-15 -11 L-5 -14 L5 -11 L15 -14 V11 L5 14 L-5 11 L-15 14 Z" ${S(c)}/><path d="M-5 -14 V11 M5 -11 V14" ${S(c, 1.6)}/>`,
-  question: (c) => `<circle r="15" ${S(c)}/><path d="M-5 -5 Q-5 -11 0 -11 Q6 -11 6 -5 Q6 -1 0 1 V5" ${S(c, 2.6)}/><circle cy="10" r="1.8" fill="${c}"/>`,
-  dollar: (c) => `<circle r="15" ${S(c)}/><path d="M6 -7 Q4 -10 0 -10 Q-6 -10 -6 -5 Q-6 -1 0 0 Q6 1 6 5 Q6 10 0 10 Q-4 10 -6 7 M0 -14 V14" ${S(c, 2.2)}/>`,
-  star: (c) => `<path d="M0 -15 L4.4 -5 L15 -4.6 L6.8 2.4 L9.4 13 L0 7 L-9.4 13 L-6.8 2.4 L-15 -4.6 L-4.4 -5 Z" fill="${c}"/>`,
-  courthouse: (c) => `<path d="M-16 -6 L0 -16 L16 -6 Z M-16 15 H16 M-13 12 H13" fill="${c}" stroke="${c}" stroke-width="2"/>${[-10, -3.3, 3.3, 10].map((x) => `<rect x="${x - 1.6}" y="-4" width="3.2" height="15" fill="${c}"/>`).join('')}`,
-  bell: (c) => `<path d="M-11 8 Q-10 -12 0 -12 Q10 -12 11 8 H-11 Z" fill="${c}"/><circle cy="12" r="3" fill="${c}"/><path d="M0 -12 V-16" ${S(c, 2)}/>`,
-  pin: (c) => `<path d="M-6 -15 H6 L4 -3 L10 3 H-10 L-4 -3 Z" fill="${c}"/><path d="M0 3 V16" ${S(c, 2)}/>`,
-  fire: (c) => `<path d="M0 16 C-12 16 -14 4 -7 -4 C-6 2 -3 3 -2 2 C-6 -6 0 -12 2 -17 C6 -9 14 -4 12 6 C11 13 6 16 0 16 Z" fill="${c}"/>`,
-  eye: (c) => `<path d="M-16 0 Q0 -14 16 0 Q0 14 -16 0 Z" ${S(c)}/><circle r="5" fill="${c}"/>`,
-  tv: (c) => `<rect x="-15" y="-10" width="30" height="22" rx="4" ${S(c)}/><path d="M-6 -16 L0 -10 L6 -16" ${S(c, 2)}/><rect x="-10" y="-5" width="16" height="12" rx="2" fill="${c}"/>`,
-  radio: (c) => `<rect x="-16" y="-8" width="32" height="20" rx="4" ${S(c)}/><circle cx="-7" cy="2" r="5" ${S(c, 1.8)}/><path d="M3 -2 H12 M3 3 H12 M3 8 H12 M-10 -8 L6 -16" ${S(c, 1.6)}/>`,
+  speech: (c) => F(c, `M-16 -14H16V7H-1L-9 15V7H-16Z${B(-10, -8.4, 20, 2.4)}${B(-10, -3, 13, 2.4)}`),
+  lock: (c) => F(c, `M-8.6 -2V-8Q-8.6 -16.5 0 -16.5Q8.6 -16.5 8.6 -8V-2H12V15H-12V-2ZM-5 -2H5V-8Q5 -13 0 -13Q-5 -13 -5 -8Z${O(0, 5, 2.4)}${B(-1, 6, 2, 4.6)}`),
+  envelope: (c) => F(c, 'M-16 -11H16V11H-16ZM-16 -11L0 2L16 -11V-8.4L0 4.6L-16 -8.4Z'),
+  people: (c) => F(c, `${O(-6, -7, 5.5)}${O(8, -5, 4.5)}M-16 14Q-16 1 -6 1Q4 1 4 14ZM6 14Q6.4 6.6 4.6 4.6Q6 4 8 4Q17 4 17 14Z`).replace('fill-rule="evenodd"', 'fill-rule="nonzero"'),
+  peace_tower: (c) => F(c, `M-6 14V-6L-4 -9V-14L0 -20L4 -14V-9L6 -6V14H13V17H-13V14Z${O(0, -2, 2.5)}`),
+  globe: (c) => F(c, `${O(0, 0, 15.5)}${B(-15, -1.1, 30, 2.2)}${B(-1.1, -15, 2.2, 13.9)}${B(-1.1, 1.1, 2.2, 13.9)}${B(-12, -9.1, 10.9, 2)}${B(1.1, -9.1, 10.9, 2)}${B(-12, 7.1, 10.9, 2)}${B(1.1, 7.1, 10.9, 2)}`),
+  book: (c) => F(c, 'M-1.3 -9Q-8 -14 -17 -11V12Q-8 9 -1.3 13.4ZM1.3 -9Q8 -14 17 -11V12Q8 9 1.3 13.4Z'),
+  glass: (c) => F(c, 'M-11 -16H11L6.6 0Q4.4 4 1.4 4.6V13H7V16H-7V13H-1.4V4.6Q-4.4 4 -6.6 0ZM-8 -13.4L-7 -9.6H7L8 -13.4Z'),
+  map: (c) => F(c, `M-16 -11L-5 -14.4L5 -11L16 -14.4V11L5 14.4L-5 11L-16 14.4Z${B(-5.8, -13.5, 1.6, 24.5)}${B(4.2, -10.9, 1.6, 24.5)}`),
+  question: (c) => L(c, 'M-6.5 -8Q-6.5 -15 0 -15Q7 -15 7 -8.5Q7 -4 0 -0.5V4', 4.4) + F(c, O(0, 12, 2.9)),
+  dollar: (c) => L(c, 'M7 -7.5Q5 -11 0 -11Q-7 -11 -7 -5.6Q-7 -1.2 0 0Q7 1.2 7 5.6Q7 11 0 11Q-5 11 -7 7.5', 3.8) + L(c, 'M0 -16V16', 2.6),
+  star: (c) => F(c, 'M0 -16L4.6 -5.4L16 -4.8L7.2 2.6L10 13.8L0 7.6L-10 13.8L-7.2 2.6L-16 -4.8L-4.6 -5.4Z'),
+  courthouse: (c) => F(c, `M-17 -6L0 -17L17 -6ZM-17 13h34v3.4h-34Z${[-10, -3.4, 3.4, 10].map((x) => B(x - 1.8, -4, 3.6, 15)).join('')}`),
+  bell: (c) => F(c, `M-1 -17h2v3.2Q10 -12 11 6L14 10H-14L-11 6Q-10 -12 -1 -13.8Z${O(0, 13.6, 3)}`).replace('fill-rule="evenodd"', 'fill-rule="nonzero"'),
+  pin: (c) => F(c, 'M-6 -16H6L4 -4L10 2V4H1.2V17H-1.2V4H-10V2L-4 -4Z'),
+  fire: (c) => F(c, 'M0 17C-12 17 -14 5 -7 -4C-6 2 -3 3 -2 2C-6 -6 0 -12 2 -18C6 -10 14 -4 12 6C11 13 6 17 0 17Z'),
+  eye: (c) => F(c, `M-18 0Q0 -15 18 0Q0 15 -18 0Z${O(0, 0, 6.4)}${O(0, 0, 3)}`),
+  tv: (c) => F(c, `M-16 -5a4 4 0 0 1 4 -4h24a4 4 0 0 1 4 4v15a4 4 0 0 1 -4 4h-24a4 4 0 0 1 -4 -4ZM-12 -3a2 2 0 0 1 2 -2h13a2 2 0 0 1 2 2v11a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2Z${O(10.4, -1, 1.7)}${O(10.4, 4.4, 1.7)}`) + L(c, 'M-6 -16L0 -10L6 -16', 2.2),
+  radio: (c) => F(c, `M-17 -4a4 4 0 0 1 4 -4h26a4 4 0 0 1 4 4v13a4 4 0 0 1 -4 4h-26a4 4 0 0 1 -4 -4Z${O(-7, 2.5, 6)}${O(-7, 2.5, 3)}${B(3, -3, 10, 1.8)}${B(3, 1.6, 10, 1.8)}${B(3, 6.2, 10, 1.8)}`) + L(c, 'M-10 -8L6 -17', 2),
+  // the shell and the in-tray
+  house: (c) => F(c, 'M0 -17L18 -1H13V16H3.4V5H-3.4V16H-13V-1H-18ZM8 -14h4v6l-4 -3.6Z'),
+  gear: (c) => `${Array.from({ length: 8 }, (_, i) => `<rect x="-3.4" y="-17" width="6.8" height="8" rx="1" fill="${c}" transform="rotate(${i * 45})"/>`).join('')}${F(c, `${O(0, 0, 11.4)}${O(0, 0, 4.6)}`)}`,
+  folder: (c) => F(c, `M-17 -13H-5L-2 -9H17V14H-17Z${B(-17, -4.8, 34, 1.8)}`),
+  telegram: (c) => F(c, `M-17 -13H17V13H-17Z${B(-12.5, -9, 13, 2.2)}M10 -10.6L5.5 -6H8.5L7 -3.6L12.5 -8.2H9.6L11.5 -10.6Z${B(-12.5, -1.6, 25, 2.6)}${B(-12.5, 3.2, 25, 2.6)}${B(-12.5, 8, 15, 2.2)}`),
+  invitation: (c) => F(c, `M-16 -12H16V12H-16Z${B(-12.6, -8.6, 25.2, 17.2)}${B(-11, -7, 22, 14)}${B(-6.5, -3.6, 13, 2)}${B(-4, 0.2, 8, 2)}${O(0, 4.6, 1.2)}`),
+  calendar: (c) => F(c, `M-14 -12H14V8H7V16H-14Z${B(-14, -6.8, 28, 1.8)}${B(-9, -1.6, 6, 5)}${B(-1.6, -1.6, 6, 5)}${B(-9, 6.4, 6, 5)}M8.8 9.8H14L8.8 16ZM-9.4 -17h3v5h-3ZM6.4 -17h3v5h-3Z`),
+  ladder: (c) => L(c, 'M-7.5 -17V17M7.5 -17V17', 3) + L(c, 'M-7.5 -11H7.5M-7.5 -4H7.5M-7.5 3H7.5M-7.5 10H7.5', 2.6),
+  flag: (c) => F(c, 'M-13.4 -17h3v34h-3ZM-9 -15H14L8.6 -7.5L14 0H-9Z'),
 };
 export const ICON_IDS = Object.keys(ICONS);
 export const BADGE_ICONS = ['quill', 'microphone', 'gavel', 'scroll', 'handshake', 'telephone', 'typewriter', 'maple_leaf', 'ballot_box', 'mace', 'rosette', 'newspaper', 'camera', 'key', 'lamp', 'bridge', 'wharf', 'train', 'tractor', 'fish', 'hard_hat', 'church', 'pipe', 'coffee'];
 
-/** icon(id, { size=20, color='currentColor', title }) -> svg (unknown ids draw a star). */
+/** icon(id, { size=20, color='currentColor', title }) -> svg: one ink, so it follows the text colour (unknown ids draw a star). */
 export function icon(id, opts = {}) {
   const f = ICONS[id] || ICONS.star;
   const px = opts.size || 20;

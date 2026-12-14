@@ -6,7 +6,7 @@
 //   expression?:string, regard?:{label:string, range:[number,number]|null, band5:number}}} Who
 // @typedef {{id, name, kind, mastheadStyle, lang, motto}} OutletRef
 // @typedef {{outlet:OutletRef, date, dateLine, edition, price, lead:object, stories:object[], poll:Poll|null,
-//   cartoon:Cartoon|null, columns:object[], letters:object[], weather?:string, watermark:string}} FrontPage
+//   cartoon:Cartoon|null, columns:object[], letters:object[], weather?:string}} FrontPage
 // @typedef {{week, ticker, pages:FrontPage[], tv, radio, cartoon:Cartoon|null, gossip, hansard:HansardEntry[], poll:Poll|null, wire}} Feed
 // @typedef {{sceneId, cast:{who:Who, label:string|null}[], props, caption, outletName, signature}} Cartoon
 // @typedef {{pollster, published, national, series, footnote:string[]}} Poll

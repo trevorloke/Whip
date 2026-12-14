@@ -16,7 +16,7 @@ export function normalizePoll(poll) {
     series.push({ x: 0, label: poll.published ? shortDate(poll.published) : (poll.week ? `Wk ${poll.week}` : ''), vals: Object.fromEntries(PARTIES.map((k) => [k, val(src, k)])), band: poll.band || null });
   }
   const polls = (poll.polls || []).map((p) => ({ pollster: p.pollster || p.name || p.id, date: p.date || p.published || (p.week ? `Wk ${p.week}` : ''), week: p.week, n: p.n, client: p.client, method: p.method, internal: !!p.internal, vals: Object.fromEntries(PARTIES.map((k) => [k, val(p, k)])) }));
-  return { series, polls, pollster: poll.pollster || null, published: poll.published, footnote: [].concat(poll.footnote || poll.disclaimer || []), kind: poll.kind || (poll.polls ? 'aggregate' : 'single') };
+  return { series, polls, pollster: poll.pollster || null, published: poll.published, footnote: [].concat(poll.footnote || []).filter((x) => !/^Simulated polls?\b/i.test(String(x))), kind: poll.kind || (poll.polls ? 'aggregate' : 'single') };
 }
 
 /**
@@ -102,11 +102,10 @@ export function pollList(poll, opts = {}) {
   const P = normalizePoll(poll);
   if (!P.polls.length) return '';
   const parties = PARTIES.filter((k) => P.polls.some((p) => p.vals[k] !== null && !Number.isNaN(p.vals[k])));
-  return `<table class="ap-table ap-poll-list"><caption>${opts.lang === 'fr' ? 'Derniers sondages' : 'Latest polls'}</caption><thead><tr><th scope="col">${opts.lang === 'fr' ? 'Sondeur' : 'Pollster'}</th><th scope="col">${opts.lang === 'fr' ? 'Date' : 'Fielded'}</th>${parties.map((k) => `<th scope="col" class="ap-ptag--${k}">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">n</th></tr></thead><tbody>${P.polls.map((p) => `<tr${p.internal ? ' class="is-internal"' : ''}><th scope="row">${esc(p.pollster)}${p.internal ? ' <i>(internal)</i>' : ''}${p.client ? `<small>${esc(p.client)}</small>` : ''}</th><td>${esc(p.date)}</td>${parties.map((k) => `<td>${p.vals[k] === null || Number.isNaN(p.vals[k]) ? '–' : esc(p.vals[k])}</td>`).join('')}<td>${esc(p.n || '')}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="ap-table ap-poll-list"><caption>${'Latest polls'}</caption><thead><tr><th scope="col">${'Pollster'}</th><th scope="col">${'Fielded'}</th>${parties.map((k) => `<th scope="col" class="ap-ptag--${k}">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">n</th></tr></thead><tbody>${P.polls.map((p) => `<tr${p.internal ? ' class="is-internal"' : ''}><th scope="row">${esc(p.pollster)}${p.internal ? ' <i>(internal)</i>' : ''}${p.client ? `<small>${esc(p.client)}</small>` : ''}</th><td>${esc(p.date)}</td>${parties.map((k) => `<td>${p.vals[k] === null || Number.isNaN(p.vals[k]) ? '–' : esc(p.vals[k])}</td>`).join('')}<td>${esc(p.n || '')}</td></tr>`).join('')}</tbody></table>`;
 }
 
 // French papers print the French party initials and a space before the per cent sign ("35 %")
-const TAG_FR = { LIB: 'PLC', NDP: 'NPD', SC: 'CS' };
 /** Newspaper poll box: bars for the latest numbers, the pollster's name and the fictional-sim footnote. */
 export function pollBox(poll, opts = {}) {
   const P = normalizePoll(poll);
@@ -114,7 +113,6 @@ export function pollBox(poll, opts = {}) {
   if (!last) return '';
   const parties = PARTIES.filter((k) => last.vals[k] !== null && !Number.isNaN(last.vals[k]));
   const max = Math.max(...parties.map((k) => last.vals[k]), 1);
-  const fr = opts.lang === 'fr';
-  const head = P.kind === 'aggregate' ? (fr ? 'Moyenne des sondages' : 'Poll of polls') : esc(P.pollster || (fr ? 'Sondage' : 'Poll'));
-  return `<aside class="ap-pollbox"><h4>${head}</h4>${P.published ? `<div class="ap-pollbox-date">${esc(shortDate(P.published, opts.lang))}</div>` : ''}<ul>${parties.map((k) => `<li><span class="ap-pollbox-p">${esc(fr ? TAG_FR[k] || PARTY[k].tag : PARTY[k].tag)}</span><span class="ap-pollbox-bar"><i style="width:${n((100 * last.vals[k]) / max)}%;background:${PARTY[k].color}"></i></span><b>${esc(Math.round(last.vals[k]))}${fr ? '\u00a0%' : '%'}</b></li>`).join('')}</ul>${P.series.length > 1 ? pollChart(poll, { width: 220, height: 110 }) : ''}${P.footnote.length ? `<p class="ap-pollbox-note">${P.footnote.map(esc).join(' ')}</p>` : ''}</aside>`;
+  const head = P.kind === 'aggregate' ? 'Poll of polls' : esc(P.pollster || 'Poll');
+  return `<aside class="ap-pollbox"><h4>${head}</h4>${P.published ? `<div class="ap-pollbox-date">${esc(shortDate(P.published, opts.lang))}</div>` : ''}<ul>${parties.map((k) => `<li><span class="ap-pollbox-p">${esc(PARTY[k].tag)}</span><span class="ap-pollbox-bar"><i style="width:${n((100 * last.vals[k]) / max)}%;background:${PARTY[k].color}"></i></span><b>${esc(Math.round(last.vals[k]))}%</b></li>`).join('')}</ul>${P.series.length > 1 ? pollChart(poll, { width: 220, height: 110 }) : ''}${P.footnote.length ? `<p class="ap-pollbox-note">${P.footnote.map(esc).join(' ')}</p>` : ''}</aside>`;
 }

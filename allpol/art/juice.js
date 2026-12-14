@@ -196,7 +196,7 @@ export function channelChrome(channel, opts = {}) {
     case 'note':
       return `<header class="${cls}"><div class="ap-note-fold" aria-hidden="true"></div>${f}<div class="ap-chrome-who"><span class="ap-chrome-sub">${esc(title || 'A note passed along the bench')}</span>${name}</div></header>`;
     case 'letter':
-      return `<header class="${cls}"><div class="ap-letterhead"><svg viewBox="-20 -20 40 40" width="28" height="28" aria-hidden="true">${iconPaths('peace_tower', '#2b3a67')}</svg><div><b>HOUSE OF COMMONS</b><span>CHAMBRE DES COMMUNES</span><span>OTTAWA, CANADA K1A 0A6</span></div></div>${f}<div class="ap-chrome-who">${name}<span class="ap-chrome-sub">${esc(title)}</span></div></header>`;
+      return `<header class="${cls}"><div class="ap-letterhead"><svg viewBox="-20 -20 40 40" width="28" height="28" aria-hidden="true">${iconPaths('peace_tower', '#2b3a67')}</svg><div><b>HOUSE OF COMMONS</b><span>OTTAWA, CANADA K1A 0A6</span></div></div>${f}<div class="ap-chrome-who">${name}<span class="ap-chrome-sub">${esc(title)}</span></div></header>`;
     case 'telex':
       return `<header class="${cls}"><div class="ap-telex-band">TELEX ${esc(opts.ref || '0' + (hash(title) % 90000 + 10000))} · ${esc(String(title || 'MESSAGE').toUpperCase())}</div>${f}<div class="ap-chrome-who">${name}</div></header>`;
     case 'dinner': case 'lunch': case 'drinks':

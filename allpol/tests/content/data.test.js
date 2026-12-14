@@ -138,7 +138,8 @@ test('outlets: masthead styles, invented names stay invented, people resolve (re
   assert.doesNotMatch(o.radioPattern.name, /\b[CV][A-Z]{2,3}\b/, 'radio pattern must not use call letters');
   for (const v of o.voices) assert.ok(['column', 'mp_statement', 'letter', 'cartoon', 'callin'].includes(v.kind), v.voice_id);
   const t = J('templates-text.json');
-  assert.ok(JSON.stringify(t).includes('AllPol: a work of fiction'), 'watermark text');
+  assert.match(t.disclaimer, /work of fiction/, 'the notice shown in Settings and on the title');
+  assert.equal(JSON.stringify(t).includes('"watermark"'), false, 'no per-page watermark text');
 });
 
 test('pollsters: engine shape, conf tags, fictional names not real', () => {

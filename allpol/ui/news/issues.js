@@ -35,6 +35,8 @@ export function issuesFor(week) {
 }
 export function issueFor(week, outletId) { return issuesFor(week).find((x) => x.outlet?.id === outletId) || null; }
 
+/** A French paper's dateline in English letters (MONTRÉAL → MONTREAL): the game prints English only. */
+const enCity = (c) => String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function buildIssue(fp, feed, week, idx) {
   const o = fp.outlet || {};
   const od = outletData(o.id) || {};
@@ -43,7 +45,7 @@ function buildIssue(fp, feed, week, idx) {
   const weekly = o.kind === 'weekly';
   const issues = liveIssues(week);
   const top = issues[idx % Math.max(1, issues.length)] || issues[0];
-  const dateline = weekly ? (W().ridingById?.[s()?.player?.ridingId]?.name || 'LOCAL').split(/[—–-]/)[0] : od.city ? (o.lang === 'fr' ? od.city : 'OTTAWA') : 'OTTAWA';
+  const dateline = weekly ? (W().ridingById?.[s()?.player?.ridingId]?.name || 'LOCAL').split(/[—–-]/)[0] : od.city ? (o.lang === 'fr' ? enCity(od.city) : 'OTTAWA') : 'OTTAWA';
   const sec = [];
   // ---- the lead, in full
   // each article draws on the issue it is about (the engine names it); an anchor story or the player's own gets none
@@ -160,7 +162,7 @@ function businessArticle(week, o, r, fr, top) {
   if (e.cad != null) body.push(fr ? `Le dollar canadien a terminé la semaine à ${frn(e.cad)} cents américains.` : `The Canadian dollar closed the week at ${e.cad} cents U.S.`);
   if (e.cpi != null) body.push(fr ? `L'inflation annuelle : ${frn(e.cpi)} %.` : `Consumer prices were running ${e.cpi} per cent above a year ago.`);
   body.push(fr ? 'Les économistes de Bay Street restent prudents.' : r.pick(['Bay Street economists were cautious.', 'Mortgage brokers said the phones were quiet.', 'The bond market shrugged.']));
-  return { id: `a-${week}-${o.id}-biz`, section: fr ? 'Économie' : 'Business', headline: fr ? 'Taux, dollar, prix' : 'Rates, the dollar and prices', byline: reporterOf(o.id), dateline: o.lang === 'fr' ? 'MONTRÉAL' : 'TORONTO', date: isoOf(week, 5), body };
+  return { id: `a-${week}-${o.id}-biz`, section: fr ? 'Économie' : 'Business', headline: fr ? 'Taux, dollar, prix' : 'Rates, the dollar and prices', byline: reporterOf(o.id), dateline: o.lang === 'fr' ? 'MONTREAL' : 'TORONTO', date: isoOf(week, 5), body };
 }
 function editorialFor(week, o, od, top, r, fr) {
   if (!top) return null;

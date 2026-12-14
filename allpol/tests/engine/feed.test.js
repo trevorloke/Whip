@@ -1,9 +1,8 @@
 // assembleFeed: broadsheet, riding weekly, TV and ticker in desk and GM modes; a pickup puts a player story on the
-// chosen outlet; cartoon casting rules; the watermark.
+// chosen outlet; cartoon casting rules; no notice printed on a page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, text } from './_helpers.js';
-import { WATERMARK } from '../../engine/press.js';
 
 async function feedFor(opts, each = null) {
   const g = await game(opts);
@@ -12,14 +11,14 @@ async function feedFor(opts, each = null) {
   return { g, f: g.state.press.feed[g.week] };
 }
 for (const mode of ['desk', 'gm']) {
-  test(`a feed in ${mode} mode has the broadsheet, the riding weekly, TV and the ticker, with the watermark`, async () => {
+  test(`a feed in ${mode} mode has the broadsheet, the riding weekly, TV and the ticker, and no page carries a notice`, async () => {
     const { f } = await feedFor(mode === 'desk' ? {} : { judge: 3 });
     const kinds = f.pages.map((p) => p.outlet.kind);
     assert.ok(kinds.includes('broadsheet'), kinds.join(','));
     assert.ok(kinds.includes('weekly'), kinds.join(','));
     assert.ok(f.tv && f.tv.anchor && f.tv.lead);
     assert.ok(Array.isArray(f.ticker) && f.ticker.length);
-    for (const p of f.pages) assert.equal(p.watermark, WATERMARK);
+    for (const p of f.pages) { assert.equal(p.watermark, undefined); assert.doesNotMatch(JSON.stringify(p), /work of fiction|alternate.history/i); }
   });
 }
 test('a pickup success puts a player story on its outlet', async () => {

@@ -1,18 +1,18 @@
 // Mastheads for the eleven period styles (ARCH §4.4, §9.6), plus original period-style nameplates for the real
 // 1979 papers the game covers. Every nameplate here is our own drawing in a period manner: no outlet's logo,
-// lettering or emblem is copied. The alternate-history watermark goes on every page that carries one.
+// lettering or emblem is copied.
 import { esc } from '../util.js';
 
 export const MASTHEAD_STYLES = ['broadsheet_classic', 'broadsheet_modern', 'tabloid', 'french_daily', 'weekly_local', 'hebdo_local', 'wire_telex', 'monthly_magazine', 'union_weekly', 'tv_bulletin', 'radio_open_line'];
-export const WATERMARK = 'AllPol: a work of fiction';
 
 const DOW_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const DOW_FR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const MON_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
-/** '1979-10-20' -> 'Saturday, October 20, 1979' (or the French form). Pure: parses the ISO date itself. */
-export function longDate(iso, lang = 'en') {
+/**
+ * '1979-10-20' -> 'Saturday, October 20, 1979'. Pure: parses the ISO date itself. English only (owner rule): a
+ * French-language paper keeps its nameplate and motto, and its dateline is set in English like everything else.
+ */
+export function longDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   if (!m) return String(iso || '');
   const y = +m[1], mo = +m[2] - 1, d = +m[3];
@@ -20,12 +20,12 @@ export function longDate(iso, lang = 'en') {
   const t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
   const yy = mo < 2 ? y - 1 : y;
   const dow = (yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) + t[mo] + d) % 7;
-  return lang === 'fr' ? `le ${DOW_FR[dow]} ${d === 1 ? '1er' : d} ${MON_FR[mo]} ${y}` : `${DOW_EN[dow]}, ${MON_EN[mo]} ${d}, ${y}`;
+  return `${DOW_EN[dow]}, ${MON_EN[mo]} ${d}, ${y}`;
 }
-export function shortDate(iso, lang = 'en') {
+export function shortDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   if (!m) return String(iso || '');
-  return lang === 'fr' ? `${+m[3]} ${MON_FR[+m[2] - 1].slice(0, 4)}. ${m[1]}` : `${MON_EN[+m[2] - 1].slice(0, 3)}. ${+m[3]}, ${m[1]}`;
+  return `${MON_EN[+m[2] - 1].slice(0, 3)}. ${+m[3]}, ${m[1]}`;
 }
 
 

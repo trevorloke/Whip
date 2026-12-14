@@ -3,7 +3,7 @@
 // get original period-style title cards drawn for AllPol: wordmarks in our own lettering, no network logos.
 import { esc, PARTY } from '../util.js';
 import { face } from '../faces.js';
-import { WATERMARK, longDate } from './masthead.js';
+import { longDate } from './masthead.js';
 
 /** Which real programme a tv/radio object is, from its show, network, outlet id or name. */
 export function broadcastKey(x) {
@@ -93,7 +93,7 @@ export function gossipColumn(g, opts = {}) {
 export function hansard(entries, opts = {}) {
   const list = entries || [];
   const date = opts.date || (list[0] && list[0].date);
-  const fr = opts.lang === 'fr';
+  const fr = false; // English only (owner rule): the record is printed in English
   const who = (e) => {
     const s = e.speaker || {};
     const role = s.role ? ` (${esc(s.role)})` : e.riding ? ` (${esc(e.riding)})` : '';
@@ -103,7 +103,7 @@ export function hansard(entries, opts = {}) {
   };
   return `<article class="ap-paper ap-hansard" lang="${fr ? 'fr' : 'en'}"><header class="ap-hn-head"><div class="ap-hn-house">${fr ? 'CHAMBRE DES COMMUNES' : 'HOUSE OF COMMONS'}</div><div class="ap-hn-title">${fr ? 'DÉBATS' : 'DEBATES'}</div><div class="ap-hn-sub">${fr ? 'Compte rendu officiel' : '(Official Report)'}</div>${date ? `<div class="ap-hn-date">${esc(longDate(date, fr ? 'fr' : 'en'))}</div>` : ''}${opts.title ? `<div class="ap-hn-item">${esc(opts.title)}</div>` : ''}</header><div class="ap-hn-body">`
     + list.map((e) => `<div class="ap-hn-entry ap-hn-entry--${esc(e.kind || 'speech')}">${e.translation ? `<div class="ap-hn-tr">[${fr ? 'Traduction' : 'Translation'}]</div>` : ''}<p>${who(e)} ${esc(e.text)}</p>${(e.interjections || []).map((i) => `<p class="ap-hn-inter">${esc(i)}</p>`).join('')}</div>`).join('')
-    + `</div><div class="ap-watermark">${esc(WATERMARK)}</div></article>`;
+    + '</div></article>';
 }
 
 /** A small "who said it" line for statements, with the party tag. */

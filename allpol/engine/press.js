@@ -19,7 +19,6 @@ import { pollingBrief } from './elections.js';
 import { framedHeadlines, titledHeadlines } from './newsdesk.js';
 import { voiceOf, isFrenchVoice, storyTier, storyRank, anchorCopy, anchorHeadlines, issueHeadlines, issueTvLine, gossipLine, ISSUE_FR, FR_BODY, storyFaces, frIssueBody, tvLeadIn, localLead, isLocalLeadHeadline } from './newsdesk.js';
 
-export const WATERMARK = 'AllPol: a work of fiction';
 // a player with no riding hears from the whole country, a different town each time
 const NO_HOME_TOWNS = ['Kamloops', 'Sudbury', 'Moncton', 'Brandon', 'Sherbrooke', 'Red Deer', 'Thunder Bay', 'Truro', 'Lethbridge', 'Rimouski', 'Kitchener', 'Prince George', 'Corner Brook', 'Moose Jaw', 'Kingston', 'Chicoutimi'];
 const town = (world, state, i = 0) => (state.player.ridingDeferred ? NO_HOME_TOWNS[(state.week * 3 + (state.seed % 5) + i) % NO_HOME_TOWNS.length] : world.ridingById[state.player.ridingId].name.split(/[—–-]/)[0].trim());
@@ -586,7 +585,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
     return {
       outlet: odef.aliasOf ? { ...ref, daily: true } : ref, date, dateLine: longDate(date), edition: pk === 'tabloid' ? (fr ? 'ÉDITION FINALE' : 'HOME EDITION') : pk === 'weekly' ? null : fr ? 'DERNIÈRE ÉDITION' : (tpl.kickers || ['LATE CITY'])[0], price: pk === 'weekly' ? '15¢' : pk === 'tabloid' ? '20¢' : '25¢',
       lead, stories, poll: i === 0 ? poll : null, cartoon: o.outlet_id === cartoonOutlet ? cartoon : null, columns: columns.filter((c) => c.outletId === o.outlet_id).slice(0, 1), letters: o.kind === 'weekly' ? letters : [],
-      weather: WEATHER[rng.int(0, 3)], watermark: WATERMARK,
+      weather: WEATHER[rng.int(0, 3)],
     };
   });
   // across the turn's papers no sentence of the desk's runs twice, and none that ran in the last few weeks runs again
