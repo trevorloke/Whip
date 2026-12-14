@@ -29,6 +29,8 @@ const TR = Object.fromEntries(TROUBLE_RES.map((e) => [e.id, e]));
 export function fileOf(key) {
   const pole = POLES[key], i = im(key);
   if (pole && i) return { id: key, title: i.title, noun: i.noun || i.say || i.title.toLowerCase(), say: i.say || i.title.toLowerCase(), regionWeights: i.regionWeights || {}, topic: i.topic || 'economy', dated: true, ...pole };
+  // a file this game generated carries its own two poles (issuegen.js)
+  if (i?.poles) return { id: key, title: i.title, noun: i.noun || i.title.toLowerCase(), say: i.say || i.noun, regionWeights: i.regionWeights || {}, topic: i.topic || 'economy', dated: true, ...i.poles };
   if (EV[key]) return { say: EV[key].noun, topic: { econ: 'economy', fed: 'unity', continental: 'world', social: 'social' }[EV[key].axis] || 'economy', dated: false, ...EV[key] };
   return null;
 }
@@ -127,6 +129,8 @@ function buildPool(state, world, conv) {
   let salt = 0;
   const restless = (P.cohesion ?? 64) < 56;
   const push = (f, stance, wing, s, extra = {}) => {
+    // never the same file twice at the same stance, and no file more than twice (membership and caucus)
+    if (!f || out.some((x) => x.key === f.id && x.stance === stance) || out.filter((x) => x.key === f.id).length >= 2) return;
     const W = WINGS[wing] || WINGS.riding;
     const hurting = Object.entries(f.regionWeights || {}).some(([reg, w]) => w >= 1.2 && T.pollGap < -2 && reg);
     const leaderSide = stance === 0 ? 1 : stance >= 2 ? -1 : stance === 1 ? (r.chance(0.45) ? -1 : 0) : -1;

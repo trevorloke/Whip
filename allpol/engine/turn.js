@@ -4,6 +4,7 @@
 import { fillWork } from './posfiles.js';
 import { convSlots } from './convscene.js';
 import { worldEventsDue, currentNamesDeep, fitAnchor } from './history.js';
+import { tickIssues } from './issuegen.js';
 import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR, STRESS } from './rules/balance.js';
 import { DOC_KINDS, DESK_MULT } from './rules/writing.js';
 import { ACTIVITIES } from './rules/activities.js';
@@ -183,6 +184,10 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // the long calendar's events of the week, let through only where the game still fits them (history.js)
   const worldEvents = worldEventsDue(state, world);
   for (const e of worldEvents) state.log.push({ week: state.week, type: 'world_event', ref: e.id, text: e.text });
+  // the country's files and the world's own events in the long run (issuegen.js): new files from the economy, the
+  // regions and the party system; after 1990, provincial elections and events abroad
+  const gen = tickIssues(state, world);
+  for (const e of gen.events) worldEvents.push({ id: `gen-${e.kind}-${state.week}`, type: e.kind, text: e.text, urgent: e.kind === 'provincial' || e.kind === 'crisis' });
   const anchors = [];
   for (const a of anchorsDue(state, world)) anchors.push(fireAnchor(state, world, a, { halfVariance }));
   // a character who has just left the stage (died, or retired) is this week's news: the papers carry the obituary

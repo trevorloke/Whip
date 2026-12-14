@@ -3,7 +3,7 @@
 // (tours, ads, the platform, the leaders' debate) and many local opportunities for the player, by-elections that are
 // called on a schedule and contestable by a seatless player, and a detailed polling brief every turn with advice for
 // every party.
-import { issueLive } from './issues.js';
+import { issueLive, liveIssues } from './issues.js';
 import { rngFor, rngFrom } from './rng.js';
 import { partyOf, partyIds, partyName } from './parties.js';
 import { regionalOpinion } from './polls.js';
@@ -433,7 +433,7 @@ export const issueTopic = (i) => TOPIC_OF[i.id] || ({ inflation: 'prices', jobs:
 export function issueStandings(state, world) {
   const avg = (state.polls?.latest || { avg: state.polls?.opinion || {} }).avg || {};
   const parties = majorParties(state);
-  const live = (world.issues || []).filter((i) => issueLive(state, i));
+  const live = liveIssues(state, world);   // the data's files and the game's own (issuegen.js)
   const E = state.economy?.weekly || state.economy || {};
   const cpi = E.cpi ?? E.inflation ?? 9, u = E.unemployment ?? 7.5, prime = E.prime ?? 12, gap = E.gap ?? 0;
   const campaign = !!state.flags?.campaign;
@@ -447,7 +447,7 @@ export function issueStandings(state, world) {
   for (const f of fixed) groups.set(issueTopic(f), { topic: issueTopic(f), fixed: f, live: [], w: f.w * (campaign && ['prices', 'jobs'].includes(issueTopic(f)) ? 1.2 : 1) });
   for (const i of live) {
     const t = issueTopic(i);
-    const hot = i.liveWeek != null && state.week - i.liveWeek < 8 ? 4 : 0;   // a new issue is on every front page
+    const hot = (i.liveWeek != null && state.week - i.liveWeek < 8) || (i.generated && i.live && Date.parse(state.date) - Date.parse(i.live) < 56 * 86400000) ? 4 : 0;   // a new issue is on every front page
     const w = 6 + hot + (t === 'unity' && i.id === 'referendum' ? 12 : 0);
     if (!groups.has(t)) groups.set(t, { topic: t, fixed: null, live: [], w: 0 });
     const G = groups.get(t);

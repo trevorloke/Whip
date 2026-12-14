@@ -5,7 +5,7 @@
 //    and the issue the piece spoke for.
 //  - The player's own "Hear, hear!" lends a little to the side and the issue the applauded post spoke for.
 // Every effect is small and capped by the week, and the turn report lists each one.
-import { issueLive } from './issues.js';
+import { issueLive, liveIssues } from './issues.js';
 import { applyDelta } from './effects.js';
 import { rngFrom } from './rng.js';
 import { queueRegard, card, isActive } from './npc.js';
@@ -35,7 +35,7 @@ export const issueTrust = (state, issueId) => state.polls?.issueTrust?.[issueId]
 export function issueOfText(state, world, text) {
   const lower = String(text || '').toLowerCase();
   if (!lower) return null;
-  const live = (world.issues || []).filter((i) => issueLive(state, i));
+  const live = liveIssues(state, world);
   // the issue whose own words the text uses most (not merely the first one that shares a word)
   let best = null, bestN = 0;
   for (const i of live) {
