@@ -33,7 +33,8 @@ export function ministersNow(state, world) {
   const gov = govParty(state);
   // the key follows anything that can change who is a minister: the government, the week, and who has left the stage
   const gone = (world.ministry || []).map((m) => (state.npcs?.[m.npcId]?.status || 'a')[0]).join('');
-  const key = `${gov}|${state.government?.since || ''}|${state.week}|${state.phase}|${pmNow(state)}|${gone}|${state.parties?.[gov]?.seats || 0}|${(state.parties?.[gov]?.formerLeaders || []).length}`;
+  const me = state.player || {};
+  const key = `${gov}|${state.government?.since || ''}|${state.week}|${state.phase}|${pmNow(state)}|${gone}|${state.parties?.[gov]?.seats || 0}|${(state.parties?.[gov]?.formerLeaders || []).length}|${playerMinister(state) ? me.minister.title : ''}|${JSON.stringify(state.cabinet?.picks || {})}|${JSON.stringify(state.cabinet?.dropped || [])}`;
   const hit = cache.get(state);
   if (hit && hit.key === key) return hit.list;
   const pm = pmNow(state);
@@ -57,10 +58,50 @@ export function ministersNow(state, world) {
       .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
     titles.forEach((title, i) => { const id = bench[i]; if (!id) return; taken.add(id); list.push({ npcId: id, name: card(state, world, id)?.name || id, title, portfolios: [title], house: 'Commons', original: false }); });
   }
+  // shuffles (cabinet.js): members dropped from the ministry make way for the best of the bench
+  const dropped = new Set(state.cabinet?.dropped || []);
+  if (dropped.size) {
+    const bench = () => Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== me.id && !list.some((m) => m.npcId === id) && id !== pm && !dropped.has(id) && !(state.parties?.[gov]?.formerLeaders || []).includes(id) && isActive(state, world, id) && partyOf(state, world, id) === gov)
+      .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
+    for (const m of list) if (dropped.has(m.npcId)) { const id = bench()[0]; if (id) Object.assign(m, { npcId: id, name: card(state, world, id)?.name || id, original: false }); }
+  }
+  // a Prime Minister who is the player chooses the ministry (cabinet.js appointMinister): each pick takes the portfolio
+  if (pm && pm === me.id) {
+    for (const [title, id] of Object.entries(state.cabinet?.picks || {})) {
+      if (!id || id === me.id || !isActive(state, world, id) || partyOf(state, world, id) !== gov || !sits(state, id)) continue;
+      const at = list.find((m) => m.title === title);
+      const was = list.find((m) => m.npcId === id);
+      if (was && at && was !== at) Object.assign(was, { npcId: at.npcId, name: at.name, original: false });
+      if (at) Object.assign(at, { npcId: id, name: card(state, world, id)?.name || id, original: false, picked: true });
+      else if (!was) list.push({ npcId: id, name: card(state, world, id)?.name || id, title, portfolios: [title], house: 'Commons', original: false, picked: true });
+    }
+  }
+  // the player in the ministry (careers batch 6): p.minister {title, portfolio} takes that chair at the table
+  if (playerMinister(state)) {
+    // whoever held the portfolio gives it up (and leaves the ministry if it was their only one)
+    const t = me.minister.title;
+    for (const m of list) {
+      const ps = m.portfolios || [m.title];
+      if (!ps.includes(t) && m.title !== t) continue;
+      const rest = ps.filter((x) => x !== t);
+      if (rest.length) { m.portfolios = rest; if (m.title === t) m.title = rest[0]; } else m.gone = true;
+    }
+    for (let i = list.length - 1; i >= 0; i--) if (list[i].gone) list.splice(i, 1);
+    list.push({ npcId: me.id, name: me.name, title: t, portfolios: [t], house: 'Commons', original: false, player: true });
+  }
   if (pm) list.unshift({ npcId: pm, name: pm === state.player?.id ? state.player.name : card(state, world, pm)?.name || 'The Prime Minister', title: 'Prime Minister', portfolios: ['Prime Minister'], house: 'Commons', original: gov === 'PC' && pm === world.partyLeaders?.PC });
   cache.set(state, { key, list });
   return list;
 }
+/** Is the player a minister now: p.minister set, a member of the governing party with a seat, and not the Prime Minister. */
+export function playerMinister(state) {
+  const p = state.player;
+  if (!p?.minister?.title) return false;
+  if ((p.position || 'mp') !== 'mp' || p.party !== govParty(state) || pmNow(state) === p.id) return false;
+  return sits(state, p.id);
+}
+/** The portfolios a ministry fills (the core titles, the 1979 list's included). */
+export const PORTFOLIOS = CORE;
 /** The minister's entry for a person, or null. */
 export const ministerEntry = (state, world, id) => ministersNow(state, world).find((m) => m.npcId === id) || null;
 export const isMinister = (state, world, id) => !!ministerEntry(state, world, id);

@@ -70,6 +70,6 @@ function nextDoor() {
   const c = g().view('career');
   const nd = c.nextDoor;
   if (!nd) return '';
-  return `<section class="ui-sidecard"><h3>The next door</h3><p><b>${esc(nd.label)}</b></p>${nd.ok ? '<p class="ui-ok">Within reach.</p>' : (nd.unmet || []).slice(0, 2).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}</p>`).join('')}<a href="#career">Your career ›</a></section>`;
+  return `<section class="ui-sidecard"><h3>The next door</h3><p><b>${esc(nd.label)}</b></p>${nd.ok ? '<p class="ui-ok">Within reach.</p>' : (nd.unmet || []).slice(0, 2).map((u) => `<p class="ui-dim">${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}</p>`).join('')}<a href="#career">Your career ›</a>${nd.nextRound ? `<p class="ui-dim">Next round ${esc(nd.nextRoundWords)}.</p>` : ''}</section>`;
 }
 void W;

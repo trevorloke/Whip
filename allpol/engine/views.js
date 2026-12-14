@@ -385,7 +385,7 @@ export function careerView(state, world) {
   const nd = safe(() => nextDoor(state, world), null);
   return {
     who: who(state, world, p.id), track: p.track, posts: p.posts.map((x) => ({ post: x.post, label: POSTS[x.post]?.label || x.post, tier: x.tier ?? POSTS[x.post]?.tier ?? 0, since: x.week })),
-    bars: shownBars(state), objectives: objectivesView(state), nextDoor: nd, merit: safe(() => merit(state, world), null),
+    bars: shownBars(state), objectives: objectivesView(state), nextDoor: nd, merit: (p.position || 'mp') === 'mp' ? safe(() => merit(state, world), null) : null,
     accomplishments: p.accomplishments.map((a) => ({ id: a.id, title: a.title || a.id, week: a.week, weight: a.weight })), tags: p.tags,
     rivals: (p.rivals || []).map((id) => who(state, world, id, { withRegard: true })), debriefs: p.debriefs.slice(-4),
     meters: Object.fromEntries(Object.keys(METER_LABELS).filter((k) => k in p.meters || k.startsWith('leader.')).map((k) => [k, round(k.startsWith('leader.') ? p.meters.leader[k.slice(7)] : p.meters[k], 1)])),

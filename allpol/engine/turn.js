@@ -28,7 +28,7 @@ import { tickWorld, addDriver } from './world.js';
 import { initEconomy } from './econ.js';
 import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces, stopConditions } from './events.js';
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
-import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
+import { checkBars, checkObjectives, issueObjectives, assignCommittee, nextDoor, objectiveQuarter, careerRounds } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { situation, tvGraphics, forumSlots, deskForumPost, DESK_THREAD_POSTS, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
 import { liveLines, qpSlots, debateSlots, keepSceneLines, raceDebateWeeks } from './live.js';
@@ -266,10 +266,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   if (wk === HOUSE.committeeWeek) assignCommittee(state, world);
   // 11. vacancies and selection rounds
   let debrief = null;
-  if (HOUSE.selectionWeeks.includes(wk) && p.party === state.government?.party) debrief = selectionRound(state, world);
-  const E0 = state.lastElectionWeek;
-  if (E0 != null && wk > E0 && (wk - E0) % 13 === 0) debrief = tier1Round(state, world) || debrief;
-  if (E0 != null && wk > E0 && (wk - E0) % 26 === 6 && !p.posts.some((x) => x.tier === 0.5)) debrief = selectionRound(state, world) || debrief;
+  // the rounds run every quarter, at the session's selection weeks and on a vacancy, for every position (careers.js)
+  { const ds = careerRounds(state, world, wk); if (ds.length) debrief = ds.find((d) => d.won) || ds[ds.length - 1]; }
   // 12. careers: bars, objectives, NMR, next door
   const barSlips = checkBars(state, world);
   for (const s of barSlips) if (!state.inbox.slips.some((x) => x.id === s.id)) state.inbox.slips.push(s);

@@ -50,7 +50,12 @@ export const POSTS = F({
   parl_secretary: { tier: 1, label: 'Parliamentary secretary' },
   critic: { tier: 1, label: 'Critic (minor file)' },
   committee_member: { tier: 0, label: 'Committee member' },
+  // the ministry (careers batch 6): a minister of state first, then a portfolio of one's own
+  minister_of_state: { tier: 2, label: 'Minister of State' },
+  minister: { tier: 3, label: 'Minister with a portfolio' },
 });
+// §6.2 the cabinet gates: a tier-1 post held, the leader's regard, merit; a portfolio after time as minister of state
+export const CABINET = F({ stateMerit: 38, portfolioMerit: 44, leaderScore: 45, tier1Weeks: 8, stateWeeks: 20, dropLeaderScore: 22, shuffleWeeks: 26 });
 
 // §10A.2 the one threshold table.
 export const RUMOUR = F({ questions: 3, suspected: 5, pressure: 7, outOfCaucus: 8, unelectable: 10, decayCleanWeeks: 8 });

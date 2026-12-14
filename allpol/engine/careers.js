@@ -9,6 +9,8 @@ import { weeksInHouse, weekStart, quarterOf } from './time.js';
 import { clamp, round } from './util.js';
 import { objCounters } from './activities.js';
 import { partyOf, sitsOutside } from './parties.js';
+import { isActive } from './npc.js';
+import { legState } from './legislation.js';
 
 // ------------------------------------------------------------------------------------------------ tracks
 export const TRACKS = Object.freeze({
@@ -265,11 +267,31 @@ export function nextDoor(state, world) {
     if (g.ok) break;
   }
   if (best) best.unmet = best.unmet.slice(0, 3);
+  if (best) Object.assign(best, roundInfo(state), { counts: COUNTS_MP(state) });
   return best;
+}
+/** When the next round is, in words. */
+export function roundInfo(state) {
+  const w = nextRoundWeek(state), n = Math.max(0, w - state.week);
+  return { nextRound: w, nextRoundWords: n <= 0 ? 'this week' : n === 1 ? 'next week' : `in ${n} weeks`, rounds: (state.careers?.rounds || []).length };
 }
 
 // ------------------------------------------------------------------------------------------------ selection (§6.3)
 const REGION_NEED = { PC: { Quebec: 95, Atlantic: 55, BC: 45, Ontario: 35, Prairies: 30, North: 60 }, LIB: { Prairies: 95, BC: 90, Quebec: 30, Ontario: 35, Atlantic: 45, North: 60 } };
+
+/**
+ * What the selectors read of a member's record in the last year: Question Period exchanges won, committee hours,
+ * and the caucus committee reports (submissions) that were judged. → {qpWins, committeeHours, reports, value (0-10)}
+ */
+export function houseRecord(state) {
+  const p = state.player, since = state.week - 52;
+  const qpWins = (state.log || []).filter((x) => x.type === 'qp_live' && x.won === true && x.week > since).length;
+  let committeeHours = 0;
+  for (const c of Object.values(p.objCounters || {})) committeeHours += c?.hours?.committee_work || 0;
+  const reports = Object.values(p.docs || {}).filter((d) => d && d.kind === 'caucus_submission' && ['judged', 'applied', 'aide'].includes(d.status) && (d.week ?? state.week) > since).length;
+  const value = round(Math.min(10, qpWins * 1.5 + Math.min(4, committeeHours / 6) + reports * 2), 2);
+  return { qpWins, committeeHours: round(committeeHours, 1), reports, value };
+}
 
 /** Merit with its named terms (for the debrief's weakest term and the ledger). */
 export function merit(state, world, { file = null } = {}) {
@@ -286,6 +308,7 @@ export function merit(state, world, { file = null } = {}) {
   const expectLevel = p.expect?.level || 0;
   const proven = expectLevel ? Math.min(1, ((p.accomplishments || []).length + (p.objectiveSetsDone || 0)) / expectLevel) : 1;
   const objectives = SELECTION.objectiveSetBonus * Math.min(2, p.objectiveSetsDone || 0);
+  const rec = houseRecord(state);
   const terms = [
     { id: 'leader', label: 'The leader\'s view', value: 0.30 * leaderScore(m), max: 30 },
     { id: 'caucus', label: 'Caucus standing', value: 0.20 * m.caucus, max: 20 },
@@ -294,6 +317,7 @@ export function merit(state, world, { file = null } = {}) {
     { id: 'region', label: 'Regional need', value: 0.10 * regionNeed, max: 10 },
     { id: 'seniority', label: 'Seniority', value: 0.10 * seniority, max: 10 },
     { id: 'objectives', label: 'Patron objectives met', value: objectives, max: 12 },
+    { id: 'house', label: 'The record in the House (QP wins, committee work and reports)', value: rec.value, max: 10 },
     { id: 'bio', label: 'Biography', value: bio, max: 15 },
     { id: 'scandal', label: 'Scandal drag', value: -scandal, max: 0 },
     { id: 'envy', label: 'Envy (the tall poppy)', value: -envy, max: 0 },
@@ -327,14 +351,16 @@ export function selectionRound(state, world, { tier = 0.5 } = {}) {
   if (g.ok) scored.push(mine);
   scored.sort((a, b) => b.score - a.score);
   const winners = scored.slice(0, roles);
-  for (const w of winners) if (w.id !== p.id) { const d = state.npcs[w.id] ||= {}; (d.posts ||= []).push('caucus_committee_secretary'); }
+  for (const w of winners) if (w.id !== p.id) { const d = state.npcs[w.id] ||= {}; d.posts ||= []; if (!d.posts.includes('caucus_committee_secretary')) d.posts.push('caucus_committee_secretary'); }
   const rank = g.ok ? scored.findIndex((s) => s.id === p.id) + 1 : null;
-  const won = !!winners.find((w) => w.id === p.id);
+  let won = !!winners.find((w) => w.id === p.id);
   let post = null;
+  if (won && p.posts.some((x) => (x.tier ?? POSTS[x.post]?.tier ?? 0) === 0.5)) won = false;   // one tier-0.5 post at a time
   if (won) {
-    post = rng.pick(['caucus_committee_secretary', 'special_committee_seat', 'deputy_regional_chair', 'bill_lead']);
-    p.posts.push({ post, detail: POSTS[post].label, since: state.week, tier: 0.5 });
-    state.log.push({ week: state.week, type: 'post_won', ref: post, tier: 0.5 });
+    const held = new Set(p.posts.map((x) => x.post));
+    // a government lead on a bill is a government member's post; nobody is given a post twice
+    post = rng.pick(['caucus_committee_secretary', 'special_committee_seat', 'deputy_regional_chair', ...(state.government?.party === p.party ? ['bill_lead'] : [])].filter((x) => !held.has(x))) || null;
+    if (post) { p.posts.push({ post, detail: POSTS[post].label, since: state.week, tier: 0.5 }); state.log.push({ week: state.week, type: 'post_won', ref: post, tier: 0.5 }); } else won = false;
   }
   const winnerScore = winners[winners.length - 1]?.score ?? 0;
   const gap = g.ok ? winnerScore - mine.score : null;
@@ -351,7 +377,7 @@ export function selectionRound(state, world, { tier = 0.5 } = {}) {
   p.slate = scored.slice(0, 7).map((s) => ({ id: s.id, rankOnly: true }));
   return debrief;
 }
-const WEAK_LINES = { leader: "the leader's office wants to see more of you", caucus: 'colleagues do not know you yet', press: 'the Gallery has not noticed you', competence: 'not ready on the file', region: 'the region is already well served', seniority: 'wait your turn', objectives: 'meet your objectives first', bio: 'nobody knows your story' };
+const WEAK_LINES = { house: 'nobody has seen you win anything in the House or in committee', leader: "the leader's office wants to see more of you", caucus: 'colleagues do not know you yet', press: 'the Gallery has not noticed you', competence: 'not ready on the file', region: 'the region is already well served', seniority: 'wait your turn', objectives: 'meet your objectives first', bio: 'nobody knows your story' };
 const ordinal = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || 'th'}`;
 
 /** Week-20 committee assignment (Striking Committee list): the player's best file. */
@@ -388,11 +414,11 @@ export function tier1Round(state, world) {
   if (open.length) scored.push({ id: p.id, score: M.merit + rng.range(-SELECTION.poolNoise, SELECTION.poolNoise) });
   scored.sort((a, b) => b.score - a.score);
   const winners = scored.slice(0, roles);
-  for (const w of winners) if (w.id !== p.id) { const d = state.npcs[w.id] ||= {}; (d.posts ||= []).push(inGov ? 'parl_secretary' : 'critic'); }
+  for (const w of winners) if (w.id !== p.id) { const d = state.npcs[w.id] ||= {}; d.posts ||= []; const np = inGov ? 'parl_secretary' : 'critic'; if (!d.posts.includes(np)) d.posts.push(np); }
   const won = winners.some((w) => w.id === p.id);
   let post = null;
   if (won) {
-    post = open[0];
+    post = open.find((x) => !p.posts.some((y) => y.post === x)) || open[0];
     p.posts.push({ post, detail: POSTS[post].label, since: state.week, tier: POSTS[post].tier });
     state.log.push({ week: state.week, type: 'post_won', ref: post, tier: POSTS[post].tier });
   }
@@ -400,3 +426,66 @@ export function tier1Round(state, world) {
   p.debriefs.push(d);
   return d;
 }
+
+// ------------------------------------------------------------------------------------------------ the rounds (batch 6)
+const tierOf = (x) => x.tier ?? POSTS[x.post]?.tier ?? 0;
+const roundBook = (state) => { const B = (state.careers ||= {}); B.rounds ||= []; B.vacancies ||= []; return B; };
+/** The week of the next selection round: the first week of the next objective quarter (a vacancy can bring one sooner). */
+export function nextRoundWeek(state) {
+  const Q = objectiveQuarter(state.week);
+  const sel = HOUSE.selectionWeeks.find((w) => w > state.week && w <= Q.to);
+  return sel ?? Q.to + 1;
+}
+/**
+ * Posts fall vacant when the member holding them leaves the stage (a death, a defeat, a retirement): the post is
+ * cleared and a round is called for. Returns the vacancies found this week.
+ */
+export function findVacancies(state, world) {
+  const B = roundBook(state), out = [];
+  for (const [id, d] of Object.entries(state.npcs || {})) {
+    if (!d?.posts?.length) continue;
+    let gone = false;
+    try { gone = !isActive(state, world, id); } catch { gone = false; }
+    if (!gone) continue;
+    for (const post of d.posts) out.push({ week: state.week, post, was: id });
+    d.posts = [];
+  }
+  if (out.length) B.vacancies.push(...out);
+  return out;
+}
+/**
+ * The week's career rounds (Resolve step 11): held at every quarter's start, at the session's selection weeks and
+ * when a post falls vacant. A sitting member competes for the next tier of caucus posts; any other position moves
+ * up its own ladder (ladderRound). Every round is recorded (state.careers.rounds), whoever wins it. Returns debriefs.
+ */
+export function careerRounds(state, world, wk = state.week) {
+  const p = state.player, B = roundBook(state);
+  findVacancies(state, world);
+  const causes = [];
+  if (wk > 1 && objectiveQuarter(wk).from === wk) causes.push('quarter');
+  if (HOUSE.selectionWeeks.includes(wk)) causes.push('session');
+  const L = state.house ? legState(state) : null;
+  if (L?.opened === wk && !causes.includes('session')) causes.push('session');
+  if (B.vacancies.length) causes.push('vacancy');
+  if (!causes.length || B.rounds.some((r) => r.week === wk)) return [];
+  const vac = B.vacancies.splice(0);
+  const out = [];
+  const pos = p.position || 'mp';
+  if (pos === 'mp') {
+    const leads = state.parties?.[p.party]?.leaderId === p.id;
+    const seat = !p.seatless && !sitsOutside(state);
+    if (seat && !leads && !p.minister) {
+      const has05 = p.posts.some((x) => tierOf(x) === 0.5), has1 = p.posts.some((x) => tierOf(x) >= 1);
+      if (!has1) { const d = tier1Round(state, world); if (d) out.push(d); if (!has05 && !d?.won) { const d2 = selectionRound(state, world); if (d2) out.push(d2); } }
+    }
+  } else if (typeof ladderRound === 'function') { const d = ladderRound(state, world, causes); if (d) out.push(d); }
+  B.rounds.push({ week: wk, causes, vacancies: vac.map((v) => v.post), debriefs: out.map((d) => ({ tier: d.tier, won: !!d.won, post: d.post || null })) });
+  if (B.rounds.length > 40) B.rounds.splice(0, B.rounds.length - 40);
+  state.log.push({ week: wk, type: 'career_round', causes });
+  return out;
+}
+const COUNTS_MP = (state) => {
+  const r = houseRecord(state), p = state.player;
+  return [`Objectives met: ${p.objectiveSetsDone || 0} set${(p.objectiveSetsDone || 0) === 1 ? '' : 's'} (each set is worth up to 6 points of merit, two sets at most)`,
+    `Question Period exchanges won this year: ${r.qpWins}`, `Committee work this year: ${r.committeeHours} hours; caucus committee reports: ${r.reports}`];
+};
