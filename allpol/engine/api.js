@@ -38,6 +38,7 @@ import { deskAnswer } from './askgm.js';
 import * as aides from './aides.js';
 import { partyView, partyAct as partyDo, historyView as partyHistory } from './party.js';
 import * as backstory from './backstory.js';
+import { withGameYear, yearOf } from './gameyear.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
 export const creationCatalog = (world) => catalog(world);
@@ -84,7 +85,7 @@ export class Game {
     this.lastFF = null;
     this.gm.onNotice?.((text, info) => this.emit('gm-notice', { text, ...info }));
     // a save from before the builder gets a biography written from what it holds
-    try { backstory.adoptOldSave(state, world); } catch { /* an unreadable old sheet keeps what it had */ }
+    try { withGameYear(yearOf(state), () => backstory.adoptOldSave(state, world)); } catch { /* an unreadable old sheet keeps what it had */ }
   }
   // -------------------------------------------------------------------------------------------- events
   on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
@@ -108,6 +109,8 @@ export class Game {
   invariants() { return checkInvariants(this.state, this.world); }
   get week() { return this.state.week; }
   get phase() { return this.state.phase; }
+  /** Run fn in this game's year (the record and the biography count to now). */
+  inYear(fn) { return withGameYear(yearOf(this.state), fn); }
   requireOpen() { if (this.state.phase !== 'open') throw new Error(`Not during the ${this.state.phase} phase.`); }
 
   // -------------------------------------------------------------------------------------------- plan
@@ -597,8 +600,10 @@ export class Game {
   endCharacter(mode = 'retire') { const e = obit.endCharacter(this.state, this.world, mode === 'death' ? 'death' : 'retire', { chosen: true }); this.changed(); return e; }
   cancelEnding() { const r = obit.cancelEnding(this.state); this.changed(); return r; }
   async succeed(choices, { mode = 'retire' } = {}) {
-    retireC(this.state, this.world, choices, { mode });
+    withGameYear(yearOf(this.state), () => retireC(this.state, this.world, choices, { mode }));
     this.lastFF = null;
+    // the hand-over takes a full turn: with two-week turns the new character starts where a turn starts
+    if ((this.state.settings.turnWeeks ?? 2) >= 2 && this.state.week % 2 === 0 && !this.state.ending) { await this.holdWeek(); if (!this.state.ending) this.nextWeek(); }
     await this.autosave();
     this.changed();
     return this.view('desk');
@@ -606,15 +611,15 @@ export class Game {
   setLook(look) { this.state.player.look = look && typeof look === 'object' ? { ...look } : null; this.changed(); return { ok: true }; }
   // -------------------------------------------------------------------------------------------- the backstory
   /** The life on the Career page: the biography and what is waiting on it, the timeline, the record and why it matters. */
-  backstory() { return backstory.backstoryView(this.state, this.world); }
+  backstory() { return this.inYear(() => backstory.backstoryView(this.state, this.world)); }
   /** The player rewrote the biography by hand (kept: never overwritten by later choices). */
-  setBiography(text) { const r = backstory.setBiography(this.state, this.world, text); this.changed(); return r; }
+  setBiography(text) { const r = this.inYear(() => backstory.setBiography(this.state, this.world, text)); this.changed(); return r; }
   /** Take ('all': rewrite everything from the answers) or decline the offered update of an edited paragraph. */
-  resolveBiography(key, accept = true) { const r = backstory.resolveBiography(this.state, this.world, key, accept); this.changed(); return r; }
+  resolveBiography(key, accept = true) { const r = this.inYear(() => backstory.resolveBiography(this.state, this.world, key, accept)); this.changed(); return r; }
   /** Add an office to the backstory (it must fit what has already happened); fix one already told; answer a question left open. */
-  addToRecord(entry) { const r = backstory.addToRecord(this.state, this.world, entry); this.changed(); return r; }
-  amendRecord(id, patch) { const r = backstory.amendRecord(this.state, this.world, id, patch); this.changed(); return r; }
-  answerLater(patch) { const r = backstory.answerLater(this.state, this.world, patch); this.changed(); return r; }
+  addToRecord(entry) { const r = this.inYear(() => backstory.addToRecord(this.state, this.world, entry)); this.changed(); return r; }
+  amendRecord(id, patch) { const r = this.inYear(() => backstory.amendRecord(this.state, this.world, id, patch)); this.changed(); return r; }
+  answerLater(patch) { const r = this.inYear(() => backstory.answerLater(this.state, this.world, patch)); this.changed(); return r; }
   milestones() { return this.state.milestones.map((m) => milestoneView(this.world, m)).filter(Boolean); }
 }
 function safe(f, d) { try { return f(); } catch { return d; } }

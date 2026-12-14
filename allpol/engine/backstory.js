@@ -233,7 +233,7 @@ export function addToRecord(state, world, entry) {
   if (!OFFICES[entry?.kind]) return { ok: false, error: 'Choose an office.' };
   const c0 = playerAsChoices(p);
   const e = normalizeEntry(c0, { ...JSON.parse(JSON.stringify(entry)), id: entry.id || `o${state.week}_${p.record.length}`, current: false, addedWeek: state.week });
-  if (e.to == null || e.to > GAME_YEAR) return { ok: false, error: 'A chapter added now must have closed by 1979: what you do today is the game itself.', fixes: [{ label: `End it in ${GAME_YEAR - 1}`, entry: e.id, set: { to: GAME_YEAR - 1, ended: 'retired' } }] };
+  if (e.to == null || e.to > GAME_YEAR) return { ok: false, error: `A chapter added now must have closed by ${GAME_YEAR}: what you do today is the game itself.`, fixes: [{ label: `End it in ${GAME_YEAR - 1}`, entry: e.id, set: { to: GAME_YEAR - 1, ended: 'retired' } }] };
   const clash = contradicts(state, world, e);
   if (clash) return { ok: false, error: clash };
   const chk = checkRecord(world, { ...c0, record: [...p.record, e] });

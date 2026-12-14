@@ -9,7 +9,8 @@
 import { OFFICES, BANNERS, PROV_PARTIES, CIVIC_BANNERS, PREMIERS, FED_GOVERNMENTS, MAYORS, PROV_NAME, PROV_ADJ, PROV_SINCE, MEMBER_ABBR, LEGISLATURE, CAPITAL, PORTFOLIOS, SCALES, KNOWN_FOR, BIG_CITIES, placeOf } from './rules/offices.js';
 import { PARTY_INFO } from './rules/creation.js';
 
-export const GAME_YEAR = 1979;
+import { GAME_YEAR, START_YEAR } from './gameyear.js';
+export { GAME_YEAR };
 export const MAX_ENTRIES = 6;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const cap1 = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
@@ -19,7 +20,7 @@ export const spanLong = (e) => (e.to == null ? `since ${e.from}` : e.to === e.fr
 export const officeDef = (kind) => OFFICES[kind] || null;
 /** The year of birth a position suggests until the player says otherwise (shown, and editable, in the builder). */
 export const BORN_DEFAULT = Object.freeze({ mp: 1937, candidate: 1941, senator: 1921, staffer: 1946, organiser: 1939, media: 1943, mla: 1935, mayor: 1930, lobbyist: 1932, union: 1930, business: 1928 });
-const bornOf = (c) => +c.life?.born || (c.age ? GAME_YEAR - c.age : null) || +c.born || BORN_DEFAULT[c.position] || GAME_YEAR - 40;
+const bornOf = (c) => +c.life?.born || (c.age ? GAME_YEAR - c.age : null) || +c.born || (BORN_DEFAULT[c.position] ? BORN_DEFAULT[c.position] + GAME_YEAR - START_YEAR : null) || GAME_YEAR - 40;
 const fedLabel = (p) => PARTY_INFO[p]?.label || p;
 /** The banner as words ("Progressive Conservative", "non-partisan"). */
 export const bannerLabel = (b) => BANNERS[b]?.short || (PARTY_INFO[b]?.short) || '';

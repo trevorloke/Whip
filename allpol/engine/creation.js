@@ -14,7 +14,8 @@ import { initPolls } from './polls.js';
 import { initNpcs, dyn, generateNpc, pickRivals } from './npc.js';
 import { clamp } from './util.js';
 import { weekStart } from './time.js';
-import { lifeToChoices, lifeErrors } from './life.js';
+import { lifeToChoices, lifeErrors, ridingFit } from './life.js';
+import { GAME_YEAR, withGameYear, yearOf } from './gameyear.js';
 import { applyBackstory } from './backstory.js';
 
 /** Everything the creation screens need (parties, modes, tables, archetypes, ridings grouped by province). */
@@ -116,7 +117,7 @@ export function applyArchetype(world, id) {
  * @param {object} world
  * @param {object} c  creation choices (ARCH §8.1 Choices)
  */
-export function bpPreview(world, c = {}) {
+export function bpPreview(world, c = {}, live = null) {
   const lines = [], errors = [];
   // a sheet built from the builder's answers (life.js) is fair by construction: no budget, no counting
   const free = !!c.fromLife;
@@ -134,6 +135,8 @@ export function bpPreview(world, c = {}) {
   const r = deferred ? baseFor(world, c) : world.ridingById?.[c.ridingId];
   if (!r) errors.push(posn === 'mp' || posn === 'candidate' ? 'Pick a riding.' : 'Pick a home riding.');
   else if (deferred) { /* no riding yet: chosen later from My Office */ }
+  // a successor: the seat as the House stands now (life.ridingFit), not as it stood in May 1979
+  else if (live) { if (['mp', 'candidate'].includes(posn) && c.party) { const f = ridingFit(world, { ...c, position: posn }, r, live); if (!f.ok) errors.push(`${r.name}: ${f.line}`); } }
   else if (posn === 'candidate' && r.winner1979 === party && !NOMINATION_OPEN[party]) errors.push(`${PARTY_INFO[party]?.label || party} rules protect a sitting member's nomination: pick a seat another party holds.`);
   else if (posn !== 'mp') { /* home base or the riding being contested: no seat, no price */ }
   else {
@@ -264,13 +267,18 @@ function sheetFor(world, c, attrs) {
  * @param {{settings?: object}} opts
  */
 export function finalize(world, choices, seed = 1, opts = {}) {
+  // the year the story stands in: 1979 for a new game, the current game year for a successor (ages, spans, the biography)
+  return withGameYear(yearOf(opts.date || '1979'), () => finalizeNow(world, choices, seed, opts));
+}
+function finalizeNow(world, choices, seed, opts) {
+  const live = opts.state || null;
   // the builder's answers (choices.life) become the sheet here; choices made the old way pass through unchanged
   if (choices.life && !choices.fromLife) {
-    const le = lifeErrors(world, choices);
+    const le = lifeErrors(world, choices, live);
     if (le.length) throw new Error('Creation errors: ' + le.join(' '));
     choices = lifeToChoices(world, choices);
   }
-  const prev = bpPreview(world, choices);
+  const prev = bpPreview(world, choices, live);
   if (prev.errors.length) throw new Error('Creation errors: ' + prev.errors.join(' '));
   const s = newState(world, { seed });
   Object.assign(s.settings, opts.settings || {});
@@ -283,7 +291,7 @@ export function finalize(world, choices, seed = 1, opts = {}) {
   const bgDonors = (c.background || []).reduce((sum, b, i) => sum + (BACKGROUNDS[b]?.donorsPerYear || 0) * (i ? 0.5 : 1), 0);
   s.player = {
     id, position: c.position || 'mp', outlet: c.outlet || null, track: 'federal', startMode: c.startMode || 'backbench', name: String(c.name).trim().slice(0, 60), gender: c.gender || '?', age: +c.age || 40,
-    born: 1979 - (+c.age || 40), party: c.party, ridingId: r.id, ridingDeferred: deferred, division: c.position === 'senator' ? c.division || r.prov : null, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? '1979-05-22' : null, hometown: c.hometown || (deferred ? 'Ottawa' : r.name),
+    born: GAME_YEAR - (+c.age || 40), party: c.party, ridingId: r.id, ridingDeferred: deferred, division: c.position === 'senator' ? c.division || r.prov : null, displacedNpcId: isMP(c) ? r.mpNpcId : null, electedOn: isMP(c) ? (opts.date || '1979-05-22') : null, hometown: c.hometown || (deferred ? 'Ottawa' : r.name),
     lang: { en: 0, fr: 0, ...(c.lang || {}), [c.native || 'en']: 3 }, native: c.native || 'en', attrs, background: c.background || [], traits: c.traits || [],
     skills: c.skills || [], ambitions: c.ambitions || [], look: c.look ?? null, lookPreset: c.lookPreset || null,
     priorService: c.priorService || 'first', family: c.family || 'married', gmNote: String(c.gmNote || '').slice(0, 400), bio: String(c.bio || '').slice(0, 1200),

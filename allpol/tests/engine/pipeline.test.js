@@ -109,7 +109,7 @@ test('continuity: races, endorsements, crossing the floor and a successor in the
   assert.deepEqual(checkInvariants(g.state, g.world).filter((x) => !x.startsWith('plan')), []);
   const oldId = g.state.player.id, oldRiding = g.state.player.ridingId;
   const { applyArchetype } = await import('../../engine/api.js');
-  const ch = { ...applyArchetype(g.world, 'pc_calgary_lawyer'), name: 'Morgan Successor' };
+  const ch = { ...applyArchetype(g.world, 'pc_calgary_lawyer'), name: 'Morgan Successor', position: 'candidate' }; // a new member takes only a vacant seat: here, a candidate
   const wk = g.week;
   await g.succeed(ch, { mode: 'death' });
   assert.notEqual(g.state.player.id, oldId);

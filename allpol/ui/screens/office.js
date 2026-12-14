@@ -276,7 +276,8 @@ function officePanels() {
   const o = g().office();
   const out = [];
   // a reporter has no riding to choose: the Gallery is the beat
-  if (o.ridingDeferred && o.position !== 'media') {
+  // a senator sits for a province, never a riding
+  if (o.ridingDeferred && o.position !== 'media' && o.position !== 'senator') {
     const rs = Object.values(W().ridingById).sort((a, b) => a.prov.localeCompare(b.prov) || a.name.localeCompare(b.name));
     out.push(`<section class="ui-panel"><h2>${art.icon('map', { size: 20 })} Choose your riding</h2><p class="ui-help">You have no riding. No cases arrive, no association meets, and nothing you do builds standing at home until you choose one; riding work stays closed in your plan. ${o.position === 'candidate' ? 'A candidate needs a riding to contest: a seat another party holds, or your own party\'s nomination.' : 'Pick the place you call home when you are ready.'}</p><label class="ui-field"><span>Riding</span><select data-riding-pick>${rs.map((r) => { const mp = st().ridings?.[r.id]?.mp; const hp = mp ? who(mp)?.party : null; return `<option value="${esc(r.id)}">${esc(r.prov)} · ${esc(r.name)} (${hp ? `held by the ${esc(partyTag(hp))}` : 'vacant'})</option>`; }).join('')}</select></label><button type="button" class="ui-btn ui-btn--gold" data-action="riding-choose">Make it my riding</button></section>`);
   }

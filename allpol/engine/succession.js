@@ -4,7 +4,6 @@ import { finalize, isMP } from './creation.js';
 import { resetMembership } from './membership.js';
 import { generatedId, playerId } from './ids.js';
 import { recountSeats, partyOf } from './parties.js';
-import { dyn } from './npc.js';
 import { initRiding } from './riding.js';
 import { beginWeek } from './turn.js';
 import { openRace } from './continuity.js';
@@ -40,7 +39,8 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
   // 2. the new character, built by creation and given fresh ids in this world
   const n = state.circle.members.length;
   const newId = playerId(n);
-  const tmp = finalize(world, choices, (state.seed + 7919 * n) >>> 0, { settings: state.settings });
+  // made in this year and against this House (ages, the biography, the seats as they stand now)
+  const tmp = finalize(world, choices, (state.seed + 7919 * n) >>> 0, { settings: state.settings, date: state.date, state });
   const map = {};
   for (const gid of Object.keys(tmp.generated)) map[gid] = generatedId(state.nextGenId++);
   map[tmp.player.id] = newId;
@@ -48,18 +48,24 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
   for (const [gid, rec] of Object.entries(tmp.generated)) state.generated[map[gid]] = { ...remap(rec), id: map[gid] };
   const p = remap(tmp.player);
   p.id = newId;
-  // 3. the seat: an MP takes over a seat their own party holds (the sitting member steps aside) or a vacant one;
-  //    otherwise they are the party's candidate there for the next election
+  // 3. the seat, as the House stands now. Nobody sitting is moved aside to make room: a new member takes only a seat
+  //    that is vacant now, through its by-election, as the party's candidate (the by-election is called for them);
+  //    a candidate contests the seat or the nomination against whoever holds it today.
   const r = world.ridingById[p.ridingId];
-  const cur = state.ridings[r.id].mp;
   p.displacedNpcId = null;
+  const holder = p.ridingDeferred ? null : state.ridings[r.id]?.mp || null;
+  const runBy = () => {
+    const be = (state.house.byElections[r.id] ||= { ridingId: r.id, vacantWeek: state.week, status: 'vacant', cause: 'resignation', formerMp: null });
+    if (be.status !== 'called') { Object.assign(be, { status: 'called', calledWeek: state.week, pollingWeek: state.week + 8, auto: true }); (state.continuityWire ||= []).push({ week: state.week + 1, text: `A by-election is called in ${r.name}: polling day in eight weeks.` }); }
+    be.playerCandidate = true;
+    p.position = 'candidate'; p.electedOn = null; p.contest = { kind: 'by', ridingId: r.id };
+  };
   if (isMP(p)) {
-    if (!cur || (cur !== old.id && partyOf(state, world, cur) === p.party)) {
-      if (cur) { if (state.generated[cur]) state.generated[cur].status = 'absent_from_world'; else dyn(state, cur).status = 'absent_from_world'; p.displacedNpcId = cur; }
-      state.ridings[r.id].mp = newId;
-      delete state.house.byElections[r.id];
-      p.electedOn = state.date;
-    } else { p.position = 'candidate'; p.electedOn = null; p.contest = { kind: 'general', againstParty: partyOf(state, world, cur) }; }
+    if (holder) throw new Error(`${r.name} has a sitting member: a new member can only take a seat that is vacant now.`);
+    runBy();
+  } else if (p.position === 'candidate' && !p.ridingDeferred) {
+    if (!holder) runBy();
+    else p.contest = { kind: partyOf(state, world, holder) === p.party ? 'nomination' : 'general', incumbentNpcId: holder, ridingId: r.id, againstParty: partyOf(state, world, holder) };
   }
   p.protectedUntil = state.week + 6;
   // the new character's record starts here (the obituary counts from it)

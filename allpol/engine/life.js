@@ -9,7 +9,8 @@ import { PROV_REGION, PLACES, placeOf } from './rules/offices.js';
 import { stature, BORN_DEFAULT } from './record.js';
 
 const F = (o) => Object.freeze(o);
-export const GAME_YEAR = 1979;
+import { GAME_YEAR, START_YEAR } from './gameyear.js';
+export { GAME_YEAR };
 
 // ------------------------------------------------------------------------------------------------ the cards
 export const STYLED = F({
@@ -165,7 +166,8 @@ export const BASE_ATTR = 4;
 
 const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const ageOf = (life) => GAME_YEAR - (+life?.born || GAME_YEAR - 40);
-export const bornDefault = (position) => BORN_DEFAULT[position] || 1939;
+/** A default year of birth for the position, as old as in 1979 relative to the year the story stands in. */
+export const bornDefault = (position) => (BORN_DEFAULT[position] || 1939) + (GAME_YEAR - START_YEAR);
 const ageBand = (age) => AGE.bands.find((b) => age >= b.from && age <= b.to) || AGE.bands[1];
 
 /** A blank life: nothing answered. */

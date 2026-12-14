@@ -18,6 +18,7 @@ import * as settings from './screens/settings.js';
 import * as party from './screens/party.js';
 import { side } from './screens/side.js';
 import { resetStory } from './screens/story.js';
+import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
 import { heroScene } from './kit/scene.js';
@@ -65,6 +66,8 @@ export async function render() {
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
     if (needsGame && !S.game) { S.route = { name: 'title', args: [] }; [mod, needsGame, sub] = ROUTES.title; if (location.hash && location.hash !== '#title') history.replaceState(null, '', '#title'); }
     if (needsGame && S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'party', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }
+    // the year the story stands in, for the builder, the record and the faces (a successor's 2020 is not 1979)
+    { const yr = S.game ? yearOf(S.game.state) : 1979; setGameYear(yr); art.setGameYear?.(yr); }
     const root = document.getElementById('ui-root');
     const inGame = !!S.game && needsGame;
     if (inGame) { try { openWeek(); } catch (e) { console.warn('plan', e); } }

@@ -17,6 +17,7 @@ import { lifeFromSheet } from '../../engine/backstory.js';
 import { entryView as officeEntry, setBlank as officeSet } from '../kit/officeform.js';
 
 const ZERO_DEFAULT = { corruption: 'full', satire: 'sharp', deaths: 'offscreen', historicalDeaths: true, playerDeath: false, director: 'front_page', uiLang: 'en' };
+const AGE_MIN = 25, AGE_MAX = 68;
 const ATTR_WORDS = { oratory: 'Speaking', media: 'The press', retail: 'Doorsteps', organization: 'Organising', policy: 'Policy', backroom: 'The back room', stamina: 'Stamina' };
 let builder = null;
 let ridingFilter = { prov: null, q: '' };
@@ -119,7 +120,7 @@ function poster(c) {
   if (c.position !== 'media' && !c.party) return `<figure class="ui-presspass ui-presspass--plain"><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pn', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(POSITION_CARDS[c.position]?.label || '')}</span></figure>`;
   if (c.position === 'media') {
     const o = W().outletById?.[c.outlet]?.name || 'Your paper';
-    return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pp', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · 1979</i></figure>`;
+    return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pp', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · ${GAME_YEAR}</i></figure>`;
   }
   return art.posterPreview(look, { party: c.party || 'PC', name, riding: c.ridingDeferred ? '' : r?.name || '', slogan: c.slogan || slogan(c) });
 }
@@ -180,12 +181,14 @@ function home(c) {
   const prov = l.homeProv;
   const places = prov ? placesFor(W(), c, prov) : [];
   const born = +l.born || bornDefault(c.position);
-  const years = [1915, 1921, 1927, 1933, 1939, 1945, 1951];
+  // the years on offer move with the year the story stands in (a successor in 2020 was not born in 1915)
+  const shift = GAME_YEAR - 1979;
+  const years = [1915, 1921, 1927, 1933, 1939, 1945, 1951].map((y) => y + shift);
   const homeDone = !!(prov && l.hometown);
   return `${qa('home', homeDone, `${esc(l.hometown || '')}, ${esc((PROV_NAME[prov] || '').replace(/^the /, ''))} · born ${born}`, 'Where is home?', '', `<div class="ui-pills" role="group" aria-label="Province">${PROV_ORDER.map((p) => chip('homeProv', p, prov === p, PROV_NAME[p].replace(/^the /, ''))).join('')}</div>
     ${prov ? `<div class="ui-cards ui-cards--towns">${places.slice(0, 12).map((p) => card('hometown', p.name, l.hometown === p.name, p.name, p.line || '')).join('')}</div>
     <label class="ui-field ui-field--inline"><span>Or another town</span><input type="text" maxlength="40" value="${esc(places.some((p) => p.name === l.hometown) ? '' : l.hometown || '')}" data-action="text" data-field="hometown" placeholder="Type its name"></label>` : ''}
-    <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input type="number" min="1911" max="1954" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
+    <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input type="number" min="${GAME_YEAR - AGE_MAX}" max="${GAME_YEAR - AGE_MIN}" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
   ${homeDone || c.ridingId || c.ridingDeferred ? ridingPicker(c) : ''}`;
 }
 /** The live House for a successor (seats as they stand now); null for a new game (the May 1979 result). */
@@ -384,7 +387,7 @@ export function mount(root, { args }) {
   void args;
   root.querySelectorAll('input[data-action="text"], textarea[data-action="text"]').forEach((i) => i.addEventListener('change', () => {
     const f = i.dataset.field;
-    if (f === 'born') { const y = Math.max(1911, Math.min(1954, Math.round(+i.value) || bornDefault(c.position))); life(c).born = y; }
+    if (f === 'born') { const y = Math.max(GAME_YEAR - AGE_MAX, Math.min(GAME_YEAR - AGE_MIN, Math.round(+i.value) || bornDefault(c.position))); life(c).born = y; }
     else if (f === 'hometown') { if (i.value.trim()) { life(c).hometown = i.value.trim().slice(0, 40); ui.open = null; } }
     else c[f] = i.value;
     again();

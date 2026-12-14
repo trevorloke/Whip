@@ -237,3 +237,64 @@ test('a module that fails to load (the site was updated) shows the reload card, 
     await page.waitForSelector('.ui-title');
   } finally { await browser.close().catch(() => {}); await srv.close().catch(() => {}); }
 });
+
+test('a new character starts from a blank builder: after a restart nothing of the last one is left (filters, tabs, searches)', async () => {
+  const t = await open();
+  try {
+    const { page, go, problems } = t;
+    await go('#new', '.ui-life');
+    await who(page, { name: 'Peg Hollis', position: 'media', prov: 'QC' }).catch(() => {});
+    await page.fill('input[data-action="outlet-q"]', 'Devoir'); await page.waitForTimeout(400);
+    await page.locator('[data-field="outlet"]').first().click();
+    await page.click('[data-field="homeProv"][data-value="QC"]');
+    await page.locator('[data-field="hometown"]').first().click();
+    await page.click('[data-action="riding-later"]');
+    await page.click('[data-action="story-tab"][data-tab="kit"]');
+    await page.click('[data-action="take-oath"]');
+    await started(page);
+    await go('#title', '.ui-homemenu');
+    await page.click('.ui-homemenu [data-action="new-game"]');
+    await page.click('[data-action="new-game-go"]');
+    await page.waitForSelector('.ui-life');
+    assert.equal(await page.inputValue('input[data-field="name"]'), '');
+    assert.equal(await page.locator('.ui-card.is-on, .ui-pill.is-on, .ui-party.is-on').count(), 0, 'nothing chosen');
+    assert.equal(await page.locator('[data-action="story-tab"][data-tab="life"].is-on').count(), 1, 'the story opens on the life');
+    await page.click('[data-field="position"][data-value="media"]');
+    assert.equal(await page.inputValue('input[data-action="outlet-q"]'), '', 'the outlet search is empty');
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});
+
+test('Surprise me on the riding: a Windsor home gives a Windsor seat; a senator is asked for a province, not a riding', async () => {
+  const t = await open();
+  try {
+    const { page, go, problems } = t;
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => { globalThis.__ALLPOL__.creation = null; location.hash = '#title'; });
+      await go('#new', '.ui-life');
+      await page.fill('input[data-field="name"]', 'Morag Sinclair'); await page.press('input[data-field="name"]', 'Tab');
+      await page.click('[data-field="position"][data-value="candidate"]');
+      await page.click('[data-field="party"][data-value="PC"]');
+      await page.click('[data-field="homeProv"][data-value="ON"]');
+      await page.fill('input[data-field="hometown"]', 'Windsor'); await page.press('input[data-field="hometown"]', 'Tab');
+      await page.waitForSelector('.ui-rlist');
+      await page.click('[data-action="surprise"][data-field="riding"]');
+      await page.waitForTimeout(100);
+      const name = await page.evaluate(() => globalThis.__ALLPOL__.world.ridingById[globalThis.__ALLPOL__.creation.ridingId]?.name);
+      assert.match(name || '', /Windsor/, `run ${i}: ${name}`);
+    }
+    // a senator: a province, no riding question; the office never asks for one
+    await page.evaluate(() => { globalThis.__ALLPOL__.creation = null; location.hash = '#title'; });
+    await go('#new', '.ui-life');
+    await who(page, { name: 'Ruth Halvorson', position: 'senator', party: 'LIB', prov: 'SK' });
+    await page.waitForSelector('[data-field="division"]');
+    assert.equal(await page.locator('.ui-rlist, [data-action="riding-later"]').count(), 0, 'no riding question');
+    await page.click('[data-field="division"][data-value="SK"]');
+    await page.click('[data-action="take-oath"]');
+    await started(page);
+    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.state.player.division), 'SK');
+    await go('#office', '.ui-office');
+    assert.doesNotMatch(await page.locator('.ui-office').innerText(), /Choose your riding/i);
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});

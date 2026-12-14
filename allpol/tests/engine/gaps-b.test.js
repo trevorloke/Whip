@@ -455,7 +455,7 @@ test('B10: a character\'s end is a proper obituary from the record, and a new ch
   const world = g.world;
   const lib = world.ridings.find((r) => r.winner1979 === 'LIB' && !r.locked);
   const seatsBefore = { ...Object.fromEntries(Object.entries(g.state.parties).map(([k, x]) => [k, x.seats])) };
-  await g.succeed({ ...applyArchetype(world, 'pc_peterborough_teacher'), name: 'Colette Arsenault', party: 'LIB', ridingId: lib.id }, { mode: 'death' });
+  await g.succeed({ ...applyArchetype(world, 'pc_peterborough_teacher'), name: 'Colette Arsenault', party: 'LIB', position: 'candidate', ridingId: lib.id }, { mode: 'death' });
   const s = g.state;
   assert.equal(s.player.name, 'Colette Arsenault'); assert.equal(s.ending, null);
   const leg = s.circle.legacy.slice(-1)[0];
