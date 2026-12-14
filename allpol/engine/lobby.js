@@ -473,3 +473,21 @@ export function lobbyBook(state, world) {
     pitches: Object.entries(PITCHES).map(([id, p]) => ({ id, ...p })), left: Math.max(0, 3 - used.length), news: (b.news || []).filter((x) => x.week >= state.week - 3).slice(-2).reverse(),
   };
 }
+
+/**
+ * A lobbyist's public appearance for a client (batch 8: office.js holdAppearance): a press conference with the client,
+ * or testimony before a Commons committee. The client's file moves by how it went; it is in the client's log.
+ */
+export function clientAppearance(state, world, kind, band, { topic = '' } = {}) {
+  if (posOf(state) !== 'lobbyist') return null;
+  const b = book(state, world);
+  const active = b.clients.filter((c) => c.status === 'active');
+  const c = active.find((x) => topic && new RegExp(String(x.file).split(/\s/)[0], 'i').test(topic)) || active.sort((x, y) => x.due - y.due)[0];
+  if (!c) return null;
+  const gain = band === 'strong' ? 0.8 : band === 'fine' ? 0.4 : -0.1;
+  c.progress = round(clamp(c.progress + gain, 0, NEED + 1), 2);
+  const name = kind === 'testimony' ? `the ${c.word || c.file} committee` : 'the press conference';
+  c.log.push({ week: state.week, targetId: null, name: kind === 'testimony' ? `Testimony before ${name}` : `A press conference with ${c.name}`, kind, pitch: kind, outcome: band === 'rough' ? 'heard' : 'agreed' });
+  if (c.log.length > 12) c.log.shift();
+  return { client: c.name, file: c.file, word: c.word || null, gain, progress: c.progress, need: NEED };
+}

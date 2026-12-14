@@ -19,17 +19,18 @@ import { partyOf } from './parties.js';
 import { NOMINATION_OPEN, settleLocalPeople } from './creation.js';
 import { logLive } from './liverecord.js';
 import { sceneFacts } from './lines.js';
-import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editorOf } from './gallery.js';
+import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editorOf, weekPressers, noteCover, COMMITTEES as COVER_COMMITTEES } from './gallery.js';
+import { institutionTopics } from './institutions.js';
 import { qpPlan } from './live.js';
 import { preconditionHolds } from './events.js';
 import { ministersNow } from './ministry.js';
 import { workNarration } from './worktold.js';
 import { knownCandidates, candidatesView, meetCandidate, meetByName, candName, entryOf } from './candidates.js';
-import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
+import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel, clientAppearance } from './lobby.js';
 import { knownNotables } from './notables.js';
 import { recordQuests, presentLean, homecoming } from './recordplay.js';
 import { tickSenate } from './senate.js';
-import { fileWork, fileAct, tickFiles, filesView, fileQuests, ensureFiles } from './posfiles.js';
+import { fileWork, fileAct, tickFiles, filesView, fileQuests, ensureFiles, principalOf, movePrincipal } from './posfiles.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
@@ -600,18 +601,29 @@ export const APPEARANCES = F({
   speech: { label: 'Speech to a service club or chamber', hours: 3, cost: 50, base: { local: 1.5, profile: 0.5 }, attend: 0.4, note: 'The room is yours; a reporter may be at the back.' },
   public_event: { label: 'Public event (a ribbon, a rally, a march)', hours: 3, cost: 200, base: { local: 2 }, attend: 0.5, note: 'Pictures for the weekly if the photographer turns up.' },
   op_ed: { label: 'Op-ed (write it in the composer)', hours: 4, cost: 0, base: {}, attend: 1, writes: 'op_ed', note: 'Judged writing: goes past both staffers first.' },
+  // batch 8: the appearances of the people who work behind a principal or for a client
+  background: { label: 'A background briefing for the Gallery', hours: 2, cost: 0, base: { press: 1.5 }, attend: 0.9, only: ['staffer'], note: 'Not for attribution: "a senior official" says it, and the principal\'s line gets out.' },
+  ghost: { label: 'A statement drafted for your principal, under their name', hours: 3, cost: 0, base: { press: 1, profile: 0.5 }, attend: 0.7, only: ['staffer'], ghost: true, note: 'Your words, their name: the credit is shared, and so is the blame.' },
+  client_presser: { label: 'A press conference with a client', hours: 3, cost: 300, base: { press: 1.5, profile: 1 }, attend: 0.5, only: ['lobbyist'], client: true, note: 'The client\'s president at the microphone, you beside the easel: the file moves if the Gallery comes.' },
+  testimony: { label: 'Testify for a client before a Commons committee', hours: 4, cost: 0, base: { press: 1, profile: 1 }, attend: 0.6, only: ['lobbyist'], client: true, note: 'The brief, the members\' questions and the record: the committee writes its report with your figures in it.' },
 });
+// which appearances each position holds (the rest hold the general ones), and what they are called there
+const POS_APPEARANCES = F({ staffer: ['background', 'ghost', 'interview'], lobbyist: ['client_presser', 'testimony', 'interview', 'speech', 'op_ed'] });
+const SCRUM_LABEL = F({ mp: 'Scrum in the foyer of the House', senator: 'Scrum in the Senate foyer', mla: 'Scrum in the legislature foyer', mayor: 'Scrum on the City Hall steps', candidate: 'Scrum on the main street', organiser: 'Scrum outside party headquarters', union: 'Scrum on the union hall steps', business: 'Scrum outside head office' });
+const PRESSER_LABEL = F({ mp: 'Press conference in the National Press Theatre', senator: 'Press conference in the Senate press room', mla: 'Press conference in the legislature press gallery', mayor: 'Press conference in the council chamber', candidate: 'Press conference at the campaign office', organiser: 'Press conference at party headquarters', union: 'Press conference at the union hall', business: 'Press conference in the boardroom' });
 // every position but the Gallery's own holds them (a reporter goes to press conferences; covering one is in My Office)
 const PUBLIC_POS = ['mp', 'candidate', 'senator', 'organiser', 'mla', 'mayor', 'union', 'business', 'staffer', 'lobbyist'];
 export function appearancesFor(state) {
-  if (!PUBLIC_POS.includes(pos(state))) return [];
-  return Object.entries(APPEARANCES).map(([id, a]) => ({ id, ...a, done: (state.player.office?.appearances || []).some((x) => x.week === state.week && x.kind === id) }));
+  const P = pos(state);
+  if (!PUBLIC_POS.includes(P)) return [];
+  const ids = POS_APPEARANCES[P] || Object.keys(APPEARANCES).filter((id) => !APPEARANCES[id].only);
+  return ids.map((id) => [id, APPEARANCES[id]]).map(([id, a]) => ({ id, ...a, label: id === 'scrum' ? SCRUM_LABEL[P] || a.label : id === 'press_conference' ? PRESSER_LABEL[P] || a.label : a.label, done: (state.player.office?.appearances || []).some((x) => x.week === state.week && x.kind === id) }));
 }
 /** Hold a public appearance now (hours come off this week, like a conversation). */
 export function holdAppearance(state, world, kind, { topic = '', text: said = '' } = {}) {
   const A = APPEARANCES[kind];
   if (!A || A.writes) return { ok: false, error: A?.writes ? 'Write it in the composer.' : 'No such appearance.' };
-  if (!PUBLIC_POS.includes(pos(state))) return { ok: false, error: 'Not in your line of work.' };
+  if (!PUBLIC_POS.includes(pos(state)) || !appearancesFor(state).some((x) => x.id === kind)) return { ok: false, error: 'Not in your line of work.' };
   const o = ensureOffice(state);
   if (o.appearances.some((x) => x.week === state.week && x.kind === kind)) return { ok: false, error: 'Once a week is plenty.' };
   if (A.hours > freeHours(state) + 1e-9) return { ok: false, error: `Needs ${A.hours} free hours this week.` };
@@ -633,14 +645,24 @@ export function holdAppearance(state, world, kind, { topic = '', text: said = ''
     fx.push({ path: k, amount: Math.round(amt * 10) / 10 });
   }
   const rec = { week: state.week, kind, topic, pressCame, band };
+  // a staffer's piece goes out under the principal's name: the credit and the blame are shared with them
+  let shared = null, client = null;
+  if (A.ghost) {
+    const pr = principalOf(state, world);
+    if (pr) { const amt = band === 'strong' ? 2 : band === 'fine' ? 0.8 : -2; movePrincipal(state, world, amt, `${band === 'rough' ? 'a statement that went wrong' : 'a statement that landed'} under ${pr.name}'s name`); fx.push({ path: `regard.${pr.id}`, amount: amt, label: `${pr.name}'s regard` }); shared = { id: pr.id, name: pr.name, amount: amt }; rec.principal = pr.name; }
+  }
+  if (A.client) { client = clientAppearance(state, world, kind, pressCame ? band : band === 'strong' ? 'fine' : 'rough', { topic }); if (client) { rec.client = client.client; fx.push({ path: 'client', amount: client.gain, label: `${client.client}'s file` }); } }
   // a press conference or a scrum is told as it happened: who came, what they asked, what was said, the next day's paper
   if (kind === 'press_conference' || kind === 'scrum') Object.assign(rec, presserStory(state, world, { kind, topic, text: said, pressCame, band, rng }));
   // batch 7: the outcome is told from the topic, the place, the room, the result, and who came from which paper
   const told = appearanceOutcome(state, world, { kind, A, topic, pressCame, band, rng, came: rec.came || null });
   Object.assign(rec, { place: told.place, attendance: told.attendance, reporter: told.reporter, outlet: told.outlet, told: told.text });
   o.appearances.push(rec);
-  logLive(state, { kind: 'press', won: band === 'rough' ? false : band === 'strong' && pressCame ? true : null, topic: topic || null, what: `${{ press_conference: 'held a press conference', scrum: 'held a scrum', interview: 'gave a long interview', speech: 'spoke to a service club', public_event: 'held a public event at home' }[kind] || `held ${A.label.toLowerCase()}`}${topic ? ` on ${topic}` : ''}`, how: told.text });
-  const text = `${A.label}${topic ? ` on ${topic}` : ''}: ${told.text}`;
+  logLive(state, { kind: 'press', won: band === 'rough' ? false : band === 'strong' && pressCame ? true : null, topic: topic || null, what: `${{ press_conference: 'held a press conference', scrum: 'held a scrum', background: 'briefed the Gallery on background', ghost: 'drafted a statement for the principal', client_presser: 'held a press conference for a client', testimony: 'testified for a client before a Commons committee', interview: 'gave a long interview', speech: 'spoke to a service club', public_event: 'held a public event at home' }[kind] || `held ${A.label.toLowerCase()}`}${topic ? ` on ${topic}` : ''}`, how: told.text });
+  const label = appearancesFor(state).find((x) => x.id === kind)?.label || A.label;
+  let text = `${label}${topic ? ` on ${topic}` : ''}: ${told.text}`;
+  if (shared) text += ` It went out under ${shared.name}'s name; ${shared.amount >= 0 ? `${shared.name} took the credit and remembered who wrote it` : `${shared.name} took the heat in public, and you took it in private`}.`;
+  if (client) text += ` For ${client.client}: the file stands at ${client.progress} of ${client.need}.`;
   return { ok: true, pressCame, band, effects: fx, text, told: told.text, reporter: told.reporter, outlet: told.outlet, threadId: rec.id || null };
 }
 
@@ -648,7 +670,7 @@ export function holdAppearance(state, world, kind, { topic = '', text: said = ''
 const PRESSER_ROOM = F({ mp: 'the National Press Theatre', senator: 'the Senate press room', candidate: 'the campaign office', mla: 'the press gallery of the legislature', mayor: 'the council chamber', union: 'the union hall', business: 'the boardroom', lobbyist: 'a rented room at the Château Laurier', staffer: 'the minister\'s boardroom', organiser: 'party headquarters' });
 const SPEECH_ROOM = ['the Rotary lunch at {town}\'s Legion hall', 'the Chamber of Commerce breakfast in {town}', 'the Kiwanis dinner at the {town} curling club', 'the Lions Club at the {town} hotel', 'the Canadian Club in {town}', 'the Women\'s Institute in {town}'];
 const EVENT_ROOM = ['the arena in {town}', 'the main street of {town}', 'the park beside the {town} cenotaph', 'the parking lot of the {town} plaza', 'the steps of the {town} post office', 'the fairgrounds outside {town}'];
-const SCRUM_ROOM = F({ mp: 'the foyer of the House', senator: 'the Senate foyer', mla: 'the corridor outside the legislature', mayor: 'the steps of City Hall', default: 'the sidewalk outside' });
+const SCRUM_ROOM = F({ mp: 'the foyer of the House', senator: 'the Senate foyer', mla: 'the legislature foyer', mayor: 'the steps of City Hall', candidate: 'the main street', organiser: 'the sidewalk outside party headquarters', union: 'the steps of the union hall', business: 'the sidewalk outside head office', default: 'the sidewalk outside' });
 const BAND_LINE = F({
   strong: ['It went very well: {pronoun} had the room from the first sentence.', 'The line on {topic} was the one everyone quoted afterwards.', 'Even the sceptics at the back were nodding by the end.', 'It was the best {what} of the season, and people said so.'],
   fine: ['It went well enough: no harm done, and the point was made.', 'A workmanlike {what}: the case on {topic} was put, and heard.', 'Nothing went wrong, and one or two things went right.', 'The applause was polite and the questions were fair.'],
@@ -661,8 +683,8 @@ function appearanceOutcome(state, world, { kind, A, topic, pressCame, band, rng,
   const r = riding(state, world);
   const town = (r ? place(r) : home.town || 'town').trim();
   const T = lowerKeep(String(topic || '').trim()) || 'the week';
-  const what = { press_conference: 'press conference', scrum: 'scrum', interview: 'interview', speech: 'speech', public_event: 'event' }[kind] || 'appearance';
-  const placeName = kind === 'press_conference' ? PRESSER_ROOM[P] || PRESSER_ROOM.mp : kind === 'scrum' ? SCRUM_ROOM[P] || SCRUM_ROOM.default : kind === 'speech' ? rng.pick(SPEECH_ROOM).replace('{town}', town) : kind === 'public_event' ? rng.pick(EVENT_ROOM).replace('{town}', town) : null;
+  const what = { press_conference: 'press conference', scrum: 'scrum', interview: 'interview', speech: 'speech', public_event: 'event', background: 'briefing', ghost: 'statement', client_presser: 'press conference', testimony: 'testimony' }[kind] || 'appearance';
+  const placeName = kind === 'press_conference' ? PRESSER_ROOM[P] || PRESSER_ROOM.mp : kind === 'scrum' ? SCRUM_ROOM[P] || SCRUM_ROOM.default : kind === 'speech' ? rng.pick(SPEECH_ROOM).replace('{town}', town) : kind === 'public_event' ? rng.pick(EVENT_ROOM).replace('{town}', town) : kind === 'background' ? rng.pick(['a corner table at the National Press Club', 'the back booth of the Château Laurier bar', 'a sandwich lunch in a Centre Block office with the door shut']) : kind === 'ghost' ? rng.pick(['the wire, under the principal\'s name', 'the Gallery\'s pigeonholes, on the principal\'s letterhead']) : kind === 'client_presser' ? PRESSER_ROOM.lobbyist : kind === 'testimony' ? rng.pick(['committee room 112-N of the Centre Block', 'room 371 of the West Block', 'the Railway Committee Room']) : null;
   // who came: a Gallery reporter for the capital's events, the local paper for the home town's (or the Gallery, for a name)
   const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter' && isActive(state, world, n.id)).map((n) => n.id).sort();
   const local = kind === 'speech' || kind === 'public_event';
@@ -1361,9 +1383,38 @@ export function resolvePerson(state, world, id) {
 /** What there is to cover this week: the House, the parties, whatever the calendar holds. Never the private rooms. */
 export function eventsToCover(state, world) {
   const out = [];
-  if (state.house?.sitting) out.push({ id: 'qp', label: 'Question Period from the Gallery', hours: 2 }, { id: 'committee', label: 'A committee hearing', hours: 3 });
-  out.push({ id: 'presser', label: 'A minister\'s press conference', hours: 2 }, { id: 'opposition', label: 'The Opposition\'s news conference', hours: 2 }, { id: 'road', label: 'A day on the road with a leader', hours: 8 });
-  if (state.campaign || Object.values(state.house?.byElections || {}).some((b) => b.status === 'called')) out.push({ id: 'hustings', label: 'The campaign trail', hours: 6 });
+  const nm = (id) => (id ? card(state, world, id)?.name || null : null);
+  const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
+  const rng = rngFor(state, 'cover-menu', state.week);
+  // batch 8: every event on the menu is something that is really happening this week, and names its subject
+  if (state.house?.sitting) {
+    let top = null;
+    try { const plan = qpPlan(state, world, state.week); top = (plan?.ex || []).slice().sort((a, b) => b.heat - a.heat)[0] || null; } catch { top = null; }
+    out.push({ id: 'qp', label: top ? `Question Period from the Gallery: ${nm(top.askerId) || 'the Opposition'} on ${top.topic.title}` : 'Question Period from the Gallery', subject: top?.topic?.title || 'Question Period', npcId: top?.askerId || null, hours: 2 });
+    const [cname] = COVER_COMMITTEES[rng.int(0, COVER_COMMITTEES.length - 1)];
+    out.push({ id: 'committee', label: `The Standing Committee on ${cname}`, subject: cname, committee: cname, hours: 3 });
+  }
+  const pressers = weekPressers(state, world);
+  if (!pressers.length) out.push({ id: 'presser', label: 'A minister\'s press conference in the National Press Theatre', subject: 'the ministry', hours: 2 }, { id: 'opposition', label: 'The Official Opposition\'s news conference', subject: 'the Official Opposition', hours: 2 });
+  for (const x of pressers) {
+    if (x.kind === 'presser') out.push({ id: 'presser', label: `Press conference: ${x.title}`, subject: x.title, npcId: x.npcId, issueId: x.issueId, hours: 2 });
+    else out.push({ id: 'opposition', label: `News conference: ${x.title}`, subject: x.title, npcId: x.npcId, issueId: x.issueId, party: x.party, hours: 2 });
+  }
+  const leaders = Object.entries(state.parties || {}).filter(([k, v]) => v.leaderId && v.leaderId !== state.player.id && (v.seats || 0) > 0 && PN[k]).map(([k, v]) => [k, v.leaderId]);
+  if (leaders.length) { const [k, id] = leaders[(state.week + state.seed) % leaders.length]; out.push({ id: 'road', label: `A day on the road with ${nm(id) || 'a leader'}, ${PN[k]} leader`, subject: nm(id), npcId: id, party: k, hours: 8 }); }
+  if (state.campaign || state.flags?.campaign) out.push({ id: 'hustings', label: 'The campaign trail', subject: 'the general election', hours: 6 });
+  for (const be of Object.values(state.house?.byElections || {}).filter((b) => b.status === 'called')) {
+    const R = world.ridingById?.[be.ridingId];
+    if (R) out.push({ id: `by_${be.ridingId}`, label: `The by-election in ${R.name}`, subject: R.name, place: R.name, hours: 6 });
+  }
+  for (const r of (state.races || []).filter((x) => x.status === 'open')) {
+    const left = r.conventionWeek - state.week;
+    out.push({ id: `race_${r.id}`, label: `The ${PN[r.party] || r.party} leadership race${left <= 0 ? ': convention week' : `, ${left} week${left === 1 ? '' : 's'} to the convention`}`, subject: `the ${PN[r.party] || r.party} leadership`, party: r.party, npcId: (r.candidates || []).find((c) => c.id !== state.player.id)?.id || null, hours: 4 });
+  }
+  for (const a of Object.values(state.arcs || {}).filter((x) => x.status === 'open' && x.title).slice(0, 2)) out.push({ id: `arc_${a.id}`, label: `The story behind ${lowerKeep(a.title)}`, subject: a.title, hours: 4 });
+  try { for (const t of institutionTopics(state, world).slice(0, 2)) out.push({ id: `inst_${t.board}`, label: `${t.topic.charAt(0).toUpperCase()}${t.topic.slice(1)}`, subject: t.topic, fact: t.fact, issueId: t.issueId || null, hours: 3 }); } catch { /* no institution news this week */ }
+  // the notebook's leads: a source who said something worth following up
+  for (const q of notebookFor(state, world, { weeks: 3 }).filter((x) => !x.cover && !x.declined && x.npcId).slice(0, 2)) out.push({ id: `lead_${q.id}`, label: `Follow up with ${q.name} on ${lowerKeep(q.topic)}`, subject: q.topic, npcId: q.npcId, hours: 2 });
   // the set pieces a member or an organiser would work on, a reporter covers (batch 7): the arc's window, from the Gallery
   for (const t of world.arcTemplates || []) {
     if (t.kind !== 'setpiece' || !t.coverLabel || !t.weeks || state.week < t.weeks[0] || state.week > t.weeks[1]) continue;
@@ -1371,10 +1422,11 @@ export function eventsToCover(state, world) {
     if (a && state.anchors?.[a.id]) continue;
     // the budget is coming before it is tabled: the count starts before the vote is on the paper
     if (!a || !(a.preconditions || []).every((n) => n === 'budget_tabled' || preconditionHolds(state, world, n))) continue;
-    out.push({ id: `set_${t.id}`, label: t.coverLabel, hours: t.coverHours || 4, setpiece: t.id });
+    out.push({ id: `set_${t.id}`, label: t.coverLabel, subject: t.coverLabel, hours: t.coverHours || 4, setpiece: t.id });
   }
   const done = state.player.office?.work || [];
-  return out.map((e) => ({ ...e, done: done.some((x) => x.week === state.week && x.id === `cover_${e.id}`) }));
+  const seen = new Set();
+  return out.filter((e) => (seen.has(e.id) ? false : seen.add(e.id))).map((e) => ({ ...e, done: done.some((x) => x.week === state.week && x.id === `cover_${e.id}`) }));
 }
 const COVER_GOT = F({
   strong: ['a quote nobody else has', 'a document slid across the table', 'the line that will lead the newscast'],
@@ -1401,8 +1453,10 @@ export function coverEvent(state, world, id) {
   if (id === 'qp') { try { plan = qpPlan(state, world, state.week); } catch { plan = null; } }
   const N = coverNarration(state, world, E, band, rng, { fx, plan });
   o.work.push({ week: state.week, id: `cover_${id}`, kind: 'cover', label: E.label, band, got: N.facts.got, narration: N.text, facts: N.facts, effects: fx });
+  // what was said there goes in the notebook, with who said it (batch 8): the reporter can quote it in the story
+  const nq = N.facts.quote ? noteCover(state, world, { id: `cv_${state.week}_${id}`, npcId: N.facts.quote.npcId || E.npcId || null, topic: E.subject || E.label, text: N.facts.quote.text, band }) : null;
   logLive(state, { kind: 'press', won: band === 'strong' ? true : band === 'rough' ? false : null, what: `covered ${lowerKeep(E.label)} for ${world.outletById?.[p.outlet]?.name || 'the paper'}`, how: truncWords(N.text, 40) });
-  return { ok: true, band, effects: fx, got: N.facts.got, narration: N.text, text: `${N.text} Write it up while it is fresh.` };
+  return { ok: true, band, effects: fx, got: N.facts.got, narration: N.text, quote: nq, text: `${N.text} Write it up while it is fresh.` };
 }
 /** An on-the-record interview with anyone in any party. They may refuse; a refusal is itself a line in a story. */
 export function pressInterview(state, world, npcId, topic = '') {

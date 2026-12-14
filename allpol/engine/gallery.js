@@ -148,6 +148,17 @@ export function noteQuote(state, world, threadId) {
   if (d.notebook.length > 40) d.notebook.splice(0, d.notebook.length - 40);
   return q;
 }
+/** What a reporter heard at an event, in the notebook with who said it (batch 8: coverEvent). */
+export function noteCover(state, world, { id, npcId = null, topic, text, band = 'fine' }) {
+  if (!isPress(state) || !String(text || '').trim()) return null;
+  const d = desk(state);
+  if (d.notebook.some((q) => q.id === id)) return null;
+  const clean = truncWords(String(text).replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').trim(), 45).replace(/…$/, '');
+  const q = { id, npcId, week: state.week, topic: String(topic || 'the week in politics'), text: clean, full: clean, background: band === 'strong' && !npcId, declined: false, cover: true };
+  d.notebook.push(q);
+  if (d.notebook.length > 40) d.notebook.splice(0, d.notebook.length - 40);
+  return q;
+}
 // ------------------------------------------------------------------------------------------------ the interview itself
 const YESNO = /^(will|would|does|do|did|is|are|was|were|has|have|had|can|could|should|shall)\b/i;
 /**
@@ -335,7 +346,7 @@ export function applyQuoted(state, world, doc) {
 const PARTY_ADJ = { PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' };
 const CITIES = ['Moncton', 'Trois-Rivières', 'Sudbury', 'Brandon', 'Kamloops', 'Sherbrooke', 'Thunder Bay', 'Red Deer', 'Sydney', 'Kitchener', 'Chicoutimi', 'Prince George', 'Saskatoon', 'Windsor'];
 const ROOMS = ['Room 112-N of the Centre Block', 'the Railway Committee Room', 'Room 269 of the West Block', 'Room 371 of the West Block'];
-const COMMITTEES = [['Finance, Trade and Economic Affairs', 'Finance'], ['National Resources and Public Works', 'Energy'], ['Agriculture', 'Agriculture'], ['Transport and Communications', 'Transport'], ['Fisheries and Forestry', 'Fisheries'], ['Labour, Manpower and Immigration', 'Employment'], ['Health, Welfare and Social Affairs', 'Health'], ['External Affairs and National Defence', 'External']];
+export const COMMITTEES = [['Finance, Trade and Economic Affairs', 'Finance'], ['National Resources and Public Works', 'Energy'], ['Agriculture', 'Agriculture'], ['Transport and Communications', 'Transport'], ['Fisheries and Forestry', 'Fisheries'], ['Labour, Manpower and Immigration', 'Employment'], ['Health, Welfare and Social Affairs', 'Health'], ['External Affairs and National Defence', 'External']];
 const GOT = {
   strong: ['a line nobody else in the Gallery has', 'the one exchange that will lead the newscasts', 'a document passed along the bench afterwards', 'a name and a figure the others missed', 'a telephone number written on the back of an order paper', 'the paragraph the minister\'s office will wish it could take back', 'an answer to a question the others did not think to ask', 'the story behind the story, on the record'],
   fine: ['clean notes and two usable quotations', 'enough for a solid story inside the paper', 'a workmanlike account and one good line', 'the facts in the right order and one voice to carry them', 'six hundred words nobody will have to correct', 'what the wire has, and a paragraph it does not', 'a fair account and a name to ring tomorrow'],
@@ -365,7 +376,8 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
   const figure = fresh(state, rng, 'cover.figure', [`inflation at ${F.pi} per cent`, `unemployment at ${F.u} per cent`, `the bank rate at ${F.bank} per cent`, F.poll ? `a ${F.poll.pollster} that puts the government at ${F.poll.gov}` : `a House where the government has ${F.govSeats} of ${seatsWord(F.total)}`, F.minority ? `a government ${F.short} votes short of a majority` : `a majority of ${F.govSeats - F.majority + 1}`]);
   let who = '', said = '', facts = {};
   if (E.id === 'qp' && plan?.ex?.length) {
-    const x = plan.ex.slice().sort((a, b) => b.heat - a.heat)[rng.int(0, Math.min(1, plan.ex.length - 1))];
+    // the exchange the menu named (batch 8), else one of the two hottest
+    const x = plan.ex.find((y) => y.askerId === E.npcId && y.topic?.title === E.subject) || plan.ex.slice().sort((a, b) => b.heat - a.heat)[rng.int(0, Math.min(1, plan.ex.length - 1))];
     // what was said: the stock exchange on the subject, or each side's own line on the file
     const lq = [].concat(x.topic?.lines?.[x.party] || []), la = [].concat(x.topic?.lines?.[gov] || []);
     const q = x.topic?.q?.[rng.int(0, (x.topic.q?.length || 1) - 1)] || (lq.length ? lq[rng.int(0, lq.length - 1)] : ''), a = x.topic?.a?.[rng.int(0, (x.topic.a?.length || 1) - 1)] || (la.length ? la[rng.int(0, la.length - 1)] : '');
@@ -377,7 +389,7 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
     said = `${q ? `"${truncWords(q, 28)}"` : 'The question was sharp.'} ${a ? `The answer: "${truncWords(a, 24)}"` : ''}`.trim();
     facts = { event: 'Question Period', asker: nm(x.askerId), minister: nm(x.ministerId), topic: x.topic.title, heat: x.heat };
   } else if (E.id === 'committee') {
-    const [cname, word] = fresh(state, rng, 'cover.committee', COMMITTEES);
+    const [cname, word] = (E.committee && COMMITTEES.find((c) => c[0] === E.committee)) || fresh(state, rng, 'cover.committee', COMMITTEES);
     const m = mins.find((y) => (y.portfolios || [y.title]).some((p) => p.includes(word))) || mins[rng.int(0, Math.max(0, mins.length - 1))];
     const critic = opp[0] ? nm(Object.values(state.ridings).map((r) => r.mp).filter((id) => id && id !== state.player.id && partyOf(state, world, id) === opp[0] && isActive(state, world, id)).sort()[rng.int(0, 20)] || leaderNow(state, opp[0])) : 'an opposition member';
     who = fresh(state, rng, 'cover.committee.who', [
@@ -387,7 +399,7 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
     said = fresh(state, rng, 'cover.committee.said', [`The argument came down to ${figure}, and whether the department's own forecast believes it.`, `Asked three times what the program will cost next year, the witness gave three answers; ${critic} read all three back.`, `The chairman ruled two questions out of order. The third, on ${figure}, got an answer the minister's staff clearly had not cleared.`]);
     facts = { event: `Committee on ${cname}`, witness: m?.name || 'the deputy minister', critic, figure };
   } else if (E.id === 'presser') {
-    const m = mins.length ? fresh(state, rng, 'cover.presser.min', mins) : null;
+    const m = mins.find((y) => y.npcId === E.npcId) || (mins.length ? fresh(state, rng, 'cover.presser.min', mins) : null);
     who = fresh(state, rng, 'cover.presser.who', [
       `${m ? `${m.name}, the ${m.title},` : 'A minister'} met the press in the National Press Theatre on Wellington Street with two officials and a prepared text.`,
       `${m ? m.name : 'The minister'} came down to the Press Theatre at eleven; the room was ${band === 'rough' ? 'half empty' : 'full'}, and the television lights were on.`,
@@ -395,7 +407,7 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
     said = fresh(state, rng, 'cover.presser.said', [`The announcement was thin; the questions were about ${figure}.`, `The text ran four pages. The news was in what ${m ? surname(m.name) : 'the minister'} would not say when asked about ${figure}.`, `Asked whether ${pm} had approved it, ${m ? surname(m.name) : 'the minister'} said the government speaks with one voice, and looked at the officials.`]);
     facts = { event: 'Ministerial press conference', minister: m?.name || null, title: m?.title || null, figure };
   } else if (E.id === 'opposition') {
-    const k = opp.length ? fresh(state, rng, 'cover.opp.party', opp) : null;
+    const k = E.party && opp.includes(E.party) ? E.party : opp.length ? fresh(state, rng, 'cover.opp.party', opp) : null;
     const l = k ? nm(leaderNow(state, k)) : 'the Opposition';
     who = fresh(state, rng, 'cover.opp.who', [
       `${l} and two ${PARTY_ADJ[k] || 'opposition'} critics took the Press Theatre for forty minutes.`,
@@ -405,7 +417,7 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
     facts = { event: 'Opposition news conference', leader: l, party: k, figure };
   } else if (E.id === 'road') {
     const ks = partyIds(state, { includeOther: false }).filter((k) => leaderNow(state, k));
-    const k = ks.length ? fresh(state, rng, 'cover.road.party', ks) : gov;
+    const k = E.party && ks.includes(E.party) ? E.party : ks.length ? fresh(state, rng, 'cover.road.party', ks) : gov;
     const l = nm(leaderNow(state, k));
     const city = fresh(state, rng, 'cover.road.city', CITIES);
     const crowd = (band === 'rough' ? rng.int(4, 12) : rng.int(15, 70)) * 10;
@@ -434,6 +446,21 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
       said = fresh(state, rng, 'cover.set.pa.said', [`On the doorsteps they talked about ${figure} and about Diefenbaker, in that order.`, `The government's candidate's people are confident in public. One of them showed you the canvass sheets and stopped being confident.`, `The NDP have more volunteers than the other two together, and they know which doors to knock on twice.`]);
       facts = { event: 'The Prince Albert by-election', city };
     }
+  } else if (/^(by|race|arc|inst|lead)_/.test(String(E.id))) {
+    // batch 8: the week's own happenings, each with its subject named
+    const subj = E.subject || E.label;
+    const src = E.npcId ? nm(E.npcId) : null;
+    const kind = String(E.id).split('_')[0];
+    who = fresh(state, rng, `cover.${kind}.who`, {
+      by: [`You drove out to ${E.place || subj} for the by-election: three committee rooms, the signs on every lawn and the candidates at the legion hall.`, `${E.place || subj} has a by-election and you spent the day in it: the plant gate at seven, coffee row at ten, an all-candidates meeting in a school gym at night.`],
+      race: [`You worked the ${subj}: two candidates' hospitality suites, a delegate selection meeting in a church basement, and the counts each camp gives in private.`, `The ${subj} came to a hotel ballroom: speeches, buttons, and delegates being counted in the corridor.`],
+      arc: [`You spent the day on ${lowerKeep(subj)}: who is pushing it, who is in the way, and what it will cost.`, `The story behind ${lowerKeep(subj)} took you to three offices and a lunch counter on Sparks Street.`],
+      inst: [`You covered ${subj}. ${E.fact || ''}`.trim(), `${subj.charAt(0).toUpperCase()}${subj.slice(1)} was the story of the morning, and you were there for it. ${E.fact || ''}`.trim()],
+      lead: [`You went back to ${src || 'your source'} on ${lowerKeep(subj)}, in the office this time and with the notebook out.`, `A second conversation with ${src || 'your source'} about ${lowerKeep(subj)}: shorter than the first, and more useful.`],
+    }[kind]);
+    const line = E.issueId ? (world.issues || []).find((i) => i.id === E.issueId)?.partyLines?.[E.party || gov] : null;
+    said = fresh(state, rng, `cover.${kind}.said`, [`On ${figure}, everyone you asked had an answer and no two were the same.`, `${src ? `${src} said` : 'The best line of the day came from the back of the room:'} the question is ${figure}, and nobody in Ottawa wants to say so first.`, `Off the record you heard more than you can print; on the record, ${src || 'one of them'} was careful.`]);
+    facts = { event: E.label, subject: subj, source: src, ...(line ? { line } : {}) };
   } else {
     const city = fresh(state, rng, 'cover.trail.city', CITIES);
     const k = opp.length ? fresh(state, rng, 'cover.trail.party', [gov, ...opp]) : gov;
@@ -444,7 +471,14 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
   // a sentence of the week's air and one of the room, so the same kind of event is not the same account
   const col = weekColour(state, rng, F, { place: E.id === 'road' || E.id === 'hustings' ? 'town' : 'gallery', figure, mps: mins.slice(0, 2).map((m) => m.name) });
   const text = `${who} ${col.aside} ${said} ${col.detail} You came away with ${got}. ${moved}`.replace(/\s+/g, ' ').trim();
-  return { text, facts: { ...facts, band, got } };
+  // the line for the notebook: a quoted line from what was said, else the speaker's party line on the issue
+  const quoted = (String(said).match(/["“]([^"”]{20,})["”]/) || [])[1];
+  const iss = E.issueId ? (world.issues || []).find((i) => i.id === E.issueId) : null;
+  const speakerParty = E.npcId ? partyOf(state, world, E.npcId) : null;
+  const partyLine = iss && speakerParty ? (linesFor(iss, speakerParty, gov)[0] || iss.partyLines?.[speakerParty] || null) : null;
+  const qText = band === 'rough' ? null : quoted || partyLine || facts.line || null;
+  const qNpc = E.id === 'qp' && facts.asker ? (plan?.ex || []).find((x) => nm(x.askerId) === facts.asker)?.askerId || E.npcId : E.npcId || null;
+  return { text, facts: { ...facts, band, got, ...(qText ? { quote: { npcId: qNpc, text: qText } } : {}) } };
 }
 
 // ------------------------------------------------------------------------------------------------ the week's press conferences

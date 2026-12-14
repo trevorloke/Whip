@@ -8,6 +8,7 @@ import { postsFor, playerThreads, isUnread, ui } from './store.js';
 import { npcHears } from './people.js';
 import * as C from './chatter.js';
 import { makeRooms, standing } from './rooms.js';
+import { makeHomeRooms, HOME_ROOMS } from './homerooms.js';
 import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
@@ -111,6 +112,7 @@ const NOT_MP = 'Only Members of Parliament speak and vote in the House. You can 
 // The standing rooms (bills, committees, the Senate, the party rooms, the ministries, by-elections, the lobbies, the
 // world desk, PMO, cabinet, the department) are written from the game as it stands: rooms.js.
 const R = makeRooms({ P, weeksBack, sittingWeeks, regionalName });
+const HR = makeHomeRooms({ P });
 const CV = makeConventionBoards({ P });
 const CORNER = makeCorner({ P });
 
@@ -130,6 +132,16 @@ const CATS = [
     { id: 'clerk', name: "The Clerk's Office", icon: 'scroll', desc: 'Swearing-in, your member\'s file, and how this place works.', kinds: () => [], threads: clerkThreads },
     { id: 'library', name: 'The Library of Parliament', icon: 'book', desc: 'Reference: procedure, the 1979 House in figures, the calendar. Every fact carries its confidence.', kinds: () => [], threads: libraryThreads },
     { id: 'archives', name: 'The Archives', icon: 'key', desc: 'Your weeks on the Hill, the divisions and your scrapbook.', kinds: () => [], threads: archiveThreads },
+  ] },
+  // batch 8: each position's own room, written from its running files; only that position sees it
+  { id: 'yours', title: 'Where you work', desc: 'Your own place in the political world: the files on your desk and what you did with them.', boards: [
+    { id: 'legislature', name: 'Your legislature', icon: 'courthouse', show: (c) => c.p.position === HOME_ROOMS.legislature, desc: 'The provincial order paper, Question Period in the legislature, your bills and the government\'s survival.', kinds: () => ['post'], threads: HR.legislatureThreads },
+    { id: 'council', name: 'Council chamber', icon: 'gavel', show: (c) => c.p.position === HOME_ROOMS.council, desc: 'The council agenda, the by-laws, the minutes and the people around the table.', kinds: () => ['press_release', 'post'], threads: HR.councilThreads },
+    { id: 'unionhall', name: 'The union hall', icon: 'people', show: (c) => c.p.position === HOME_ROOMS.unionhall, desc: 'The locals, the bargaining table, strike votes and the strike fund.', kinds: () => ['statement', 'post'], threads: HR.unionThreads },
+    { id: 'boardroom', name: 'The boardroom', icon: 'dollar', show: (c) => c.p.position === HOME_ROOMS.boardroom, desc: 'The company, the board, the fundraising dinner and the trade file in Ottawa.', kinds: () => ['statement', 'post'], threads: HR.boardroomThreads },
+    { id: 'firm', name: 'The firm', icon: 'handshake', show: (c) => c.p.position === HOME_ROOMS.firm, desc: 'The clients, what each wants from Ottawa, and who has heard the case.', kinds: () => ['post'], threads: HR.firmThreads },
+    { id: 'warroom', name: 'War room', icon: 'telephone', show: (c) => c.p.position === HOME_ROOMS.warroom, desc: 'The principal, the Question Period book, the lines and the leaks.', kinds: () => ['post'], threads: HR.warRoomThreads },
+    { id: 'natoffice', name: 'National office', icon: 'map', show: (c) => c.p.position === HOME_ROOMS.natoffice, desc: 'Members signed, nominations, poll captains and convention delegates.', kinds: () => ['post'], threads: HR.nationalOfficeThreads },
   ] },
   { id: 'parliament', title: 'Parliament', desc: 'The floor of the House, Question Period, statements, bills, committees, the recorded divisions, the Senate and Hansard.', boards: [
     { id: 'commons', name: 'House of Commons: the floor', icon: 'mace', desc: 'Debates on government business: the Address in Reply, bills, the budget. One thread per item.', readable: true, lock: (c) => (!c.mp ? NOT_MP : c.sitting || c.week >= 19 ? null : 'The House does not sit until the Speech from the Throne on 9 October 1979.'), kinds: (c) => !c.mp ? [] : [c.s.house.maidenSpeechOffered && !c.p.maiden.speech ? 'maiden_speech' : null, c.sitting ? 'debate_speech' : null].filter(Boolean), threads: commonsThreads },

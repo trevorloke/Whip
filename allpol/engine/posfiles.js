@@ -418,11 +418,12 @@ export function fileAct(state, world, W, { band = 'fine', option = null, rng } =
       if (!b) break;
       const swing = f.council.members.filter((m) => m.lean === 'swing');
       if (opt === 'count') for (const m of swing) if (rng.chance(good ? 0.6 : 0.25)) m.lean = 'with';
-      const yes = f.council.members.filter((m) => m.lean === 'with').length + f.council.members.filter((m) => m.lean === 'swing').filter(() => rng.chance(opt === 'amend' ? 0.8 : good ? 0.55 : 0.3)).length;
-      const no = f.council.members.length - yes;
-      const pass = yes > no || (yes === no && opt !== 'call' ? true : yes === no && good);
+      // the mayor sits and votes with council: six councillors and the chair, so a vote is never tied
+      const yesC = f.council.members.filter((m) => m.lean === 'with').length + f.council.members.filter((m) => m.lean === 'swing').filter(() => rng.chance(opt === 'amend' ? 0.8 : good ? 0.55 : 0.3)).length;
+      const yes = yesC + 1, no = f.council.members.length - yesC;
+      const pass = yes > no;
       const stageName = ['first', 'second', 'third'][Math.min(2, b.stage)];
-      const tie = yes === no ? ' on your tie-breaking vote' : '';
+      const tie = pass && yes - no === 1 ? ', your own vote deciding it' : '';
       if (pass) { b.stage += 1; if (opt === 'amend') b.amended = true; if (b.stage >= 3) { b.stage = 3; b.passed = state.week; } }
       else { b.stage = 4; b.defeated = state.week; const ag = f.council.members.find((m) => m.lean === 'against'); if (ag) lines.push(`Councillor ${ag.name} led the vote against.`); }
       const minute = `${cap1(b.title)}, ${stageName} reading: ${pass ? 'carried' : 'lost'} ${Math.max(yes, no)} to ${Math.min(yes, no)}${tie}${opt === 'amend' && pass ? ', as amended' : ''}.`;

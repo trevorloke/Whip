@@ -93,30 +93,33 @@ export function availableActivities(state, world) {
   const p = state.player;
   const govt = p.party === state.government?.party;
   const out = [];
+  const pos = p.position || 'mp';
+  // a reporter is told plainly that the House's work is not theirs (owner rule: media never see MP-only things)
+  const MP_ONLY = pos === 'media' ? 'not your job' : 'Members of Parliament only';
   for (const [id, a] of Object.entries(ACTIVITIES)) {
     let ok = true, why = null;
-    if (a.hidden && !(id === 'maiden_speech' && state.house?.maidenSpeechOffered && !p.maiden.speech)) { ok = false; why = 'not offered'; }
-    if (a.when === 'sitting' && !sitting) { ok = false; why = 'the House is not sitting'; }
-    if (a.when === 'campaign' && !inCampaign(state, a)) { ok = false; why = a.general ? 'only in a general election' : 'no campaign under way'; }
-    const pos = p.position || 'mp';
-    if (a.positions && !a.positions.includes(pos)) { ok = false; why = 'not your job'; }
-    if (a.when === 'campaign' && pos === 'media') { ok = false; why = 'the Gallery covers campaigns; it does not run them'; }
-    if (!a.positions && pos !== 'mp' && a.group === 'ottawa') { ok = false; why = 'Members of Parliament only'; }
+    // the first reason stands: what is not the position's job is said so, before any reason of timing or standing
+    const no = (w) => { if (ok) { ok = false; why = w; } };
+    if (a.hidden && !(id === 'maiden_speech' && state.house?.maidenSpeechOffered && !p.maiden.speech)) no('not offered');
+    if (a.positions && !a.positions.includes(pos)) no('not your job');
+    if (a.when === 'campaign' && pos === 'media') no('the Gallery covers campaigns; it does not run them');
+    if (!a.positions && pos !== 'mp' && a.group === 'ottawa') no(MP_ONLY);
     // a reporter runs no riding and sends no releases; only a sitting member has a constituency office
-    if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help'].includes(id))) { ok = false; why = 'not your job'; }
-    if (pos !== 'mp' && (id === 'casework' || id === 'clinic')) { ok = false; why = 'Members of Parliament only'; }
+    if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help'].includes(id))) no('not your job');
+    if (pos !== 'mp' && (id === 'casework' || id === 'clinic')) no(MP_ONLY);
     // what is simply not the position's work stays that; otherwise riding work waits for a riding
-    if (p.ridingDeferred && NEEDS_RIDING(id, a) && !(why === 'Members of Parliament only' || why === 'not your job') && pos !== 'media') { ok = false; why = 'choose a riding first (My Office)'; }
-    else if (p.ridingDeferred && NEEDS_RIDING(id, a) && ok) { ok = false; why = 'not your job'; }
-    if (a.gov && !govt) { ok = false; why = 'government members only'; }
-    if (a.gate?.whip != null && p.meters.whip < a.gate.whip) { ok = false; why = 'needs the whip on side'; }
-    if (a.needsSlot && !state.house?.qpRoster?.[state.week]) { ok = false; why = 'no QP slot this week'; }
-    if (a.needsCommittee && !p.house?.committee) { ok = false; why = 'no committee seat yet'; }
-    if (a.needsArc && !Object.values(state.arcs).some((x) => x.status === 'open')) { ok = false; why = 'no open arc'; }
-    if (a.needsByelection && !Object.values(state.house?.byElections || {}).some((b) => b.status === 'called')) { ok = false; why = 'no by-election called'; }
-    if (a.needsProject && !(p.projectsWon || []).length) { ok = false; why = 'no federal project to announce'; }
-    if (ok && PARTY_WORK.has(id) && sitsOutside(state)) { ok = false; why = 'you sit outside every caucus'; }
-    if (p.house?.suspendedWeek === state.week && a.group === 'ottawa') { ok = false; why = 'named and suspended this week'; }
+    if (p.ridingDeferred && NEEDS_RIDING(id, a)) no(pos === 'media' ? 'not your job' : 'choose a riding first (My Office)');
+    if (a.when === 'sitting' && !sitting) no('the House is not sitting');
+    if (a.when === 'campaign' && !inCampaign(state, a)) no(a.general ? 'only in a general election' : 'no campaign under way');
+    if (a.gov && !govt) no('government members only');
+    if (a.gate?.whip != null && p.meters.whip < a.gate.whip) no('needs the whip on side');
+    if (a.needsSlot && !state.house?.qpRoster?.[state.week]) no('no QP slot this week');
+    if (a.needsCommittee && !p.house?.committee) no('no committee seat yet');
+    if (a.needsArc && !Object.values(state.arcs).some((x) => x.status === 'open')) no('no open arc');
+    if (a.needsByelection && !Object.values(state.house?.byElections || {}).some((b) => b.status === 'called')) no('no by-election called');
+    if (a.needsProject && !(p.projectsWon || []).length) no('no federal project to announce');
+    if (ok && PARTY_WORK.has(id) && sitsOutside(state)) no('you sit outside every caucus');
+    if (p.house?.suspendedWeek === state.week && a.group === 'ottawa') no('named and suspended this week');
     out.push({ id, label: a.label, group: a.group, hours: a.hours, step: a.step, writes: a.writes || null, available: ok, why, exempt: !!a.exempt });
   }
   return out;

@@ -106,6 +106,9 @@ const TILE = {
   pm: ['pc', 'sun', 'half', 'telephone'], groups: ['plum', 'orange', 'disc', 'glass'], venues: ['green', 'gold', 'tri', 'coffee'],
   gm_ask: ['gold', 'ink', 'disc', 'question'], gm_suggest: ['sun', 'lib', 'half', 'bell'],
   corner: ['stone', 'gold', 'half', 'people'], membership: ['navy', 'gold', 'disc', 'handshake'],
+  // where you work (batch 8): one room for each position outside the House
+  legislature: ['sc', 'gold', 'arch', 'mace'], council: ['green', 'sun', 'half', 'gavel'], unionhall: ['orange', 'ink', 'tri', 'people'], boardroom: ['teal', 'gold', 'disc', 'dollar'],
+  firm: ['plum', 'gold', 'tri', 'handshake'], warroom: ['ink', 'orange', 'split', 'telephone'], natoffice: ['navy', 'sun', 'half', 'map'],
 };
 const fg = (k) => (['ink', 'navy', 'pc', 'lib', 'green', 'plum', 'teal', 'sc'].includes(k) ? '#fff6e6' : P.ink);
 function shape(kind, c) {
