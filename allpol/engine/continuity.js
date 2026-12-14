@@ -8,7 +8,7 @@ import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
 import { generalReport, tickCampaign, tickByElections } from './elections.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
-import { generateNpc, isActive, dyn, bornNow, tickLifecycle, retireAtDissolution, freshRoleOk } from './npc.js';
+import { generateNpc, isActive, dyn, bornNow, tickLifecycle, retireAtDissolution, freshRoleOk, ageOf } from './npc.js';
 import { clamp, round } from './util.js';
 import { raceWeek, conventionSpeech, tickNomination } from './live.js';
 import { logLive } from './liverecord.js';
@@ -275,7 +275,10 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   const cands = [];
   // the first race in a party has two established names; later ones belong more and more to new faces
   const nth = (state.races || []).filter((r) => r.party === party).length;
-  for (const x of realContenders(state, world, party, nth === 0 ? 2 : 1)) cands.push({ id: x.id, support: (nth === 0 ? 18 : 15) + (x.stats?.profile || 30) / 6 });
+  // over the years the established names count for less and the new faces for more (batch 9); nobody past seventy runs
+  const yrs = Math.max(0, +String(state.date).slice(0, 4) - 1979);
+  const oldW = clamp(1 - yrs / 22, 0.3, 1), newB = Math.min(9, yrs * 0.45);
+  for (const x of realContenders(state, world, party, nth === 0 ? 2 : 1).filter((x) => (ageOf(state, world, x.id) || 0) <= 70)) cands.push({ id: x.id, support: ((nth === 0 ? 18 : 15) + (x.stats?.profile || 30) / 6) * oldW });
   // the leader who is going is out of it for good
   const going = state.parties[party].leaderId;
   if (going) { const fl = (state.parties[party].formerLeaders ||= []); if (!fl.includes(going)) fl.push(going); }
@@ -286,7 +289,7 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
     const g = state.generated[id];
     g.stats.profile = rng.int(25, 55); g.stats.debate = rng.int(50, 85); g.stats.organization = rng.int(45, 85); g.stats.media = rng.int(45, 80);
     g.rising = true;
-    cands.push({ id, support: 14 + rng.int(0, 14) });
+    cands.push({ id, support: 14 + rng.int(0, 14) + newB });
   }
   const race = { id: `race_${party}_${state.week}`, party, cause, openedWeek: state.week, conventionWeek: state.week + (weeks || rng.int(14, 20)), status: 'open', candidates: cands, endorsements: {}, ballots: [], winner: null };
   (state.races ||= []).push(race);

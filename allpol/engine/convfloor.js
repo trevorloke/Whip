@@ -8,7 +8,7 @@ import { clamp, round } from './util.js';
 import { partyOf } from './parties.js';
 import { applyDelta } from './effects.js';
 import { logLive } from './liverecord.js';
-import { isActive, dyn, queueRegard } from './npc.js';
+import { isActive, dyn, queueRegard, ageOf } from './npc.js';
 import { liveIssues } from './issues.js';
 import { im } from './issuemeta.js';
 import { addDriver } from './world.js';
@@ -238,6 +238,18 @@ export function approvalTerms(state, world, conv, { speech = conv.speech || null
   const since = leaderSince(state, k), tenure = state.week - since;
   if (tenure < V.tenure.honeymoonWeeks) add('honeymoon', V.tenure.honeymoon * (1 - Math.max(0, tenure) / V.tenure.honeymoonWeeks), 'a new leader, still being given time');
   else { const years = tenure / 52; if (years > V.tenure.staleAfterYears) add('tenure', Math.max(V.tenure.staleMax, (V.tenure.stalePer2Years * (years - V.tenure.staleAfterYears)) / 2), `${Math.floor(years)} years in the job`); }
+  // the long run: general elections lost under this leader, years since the party last governed, the leader's age
+  const gens = (state.elections || []).filter((e) => e.kind === 'general');
+  const lostUnder = gens.filter((e) => e.week >= since && e.government !== k).length;
+  if (lostUnder >= V.losses.from) add('losses', Math.max(V.losses.max, V.losses.per * (lostUnder - V.losses.from + 1)), `${lostUnder} general elections lost as leader`);
+  const governed = ['PC', 'LIB'].includes(k) || gens.some((e) => e.government === k);
+  if (governed && state.government?.party !== k) {
+    const lastGov = Math.max(k === 'LIB' || k === 'PC' ? 0 : -1e9, ...gens.filter((e) => e.government === k).map((e) => e.week));
+    const out = gens.filter((e) => e.week > lastGov).length ? (state.week - (gens.find((e) => e.week > lastGov)?.week ?? state.week)) / 52 : 0;
+    if (out > V.wilderness.afterYears) add('wilderness', Math.max(V.wilderness.max, V.wilderness.perYear * (out - V.wilderness.afterYears)), `${Math.floor(out)} years out of office`);
+  }
+  const lid = state.parties[k]?.leaderId, lage = lid ? ageOf(state, world, lid) : null;
+  if (lage && lage > V.age.from) add('age', Math.max(V.age.max, V.age.perYear * (lage - V.age.from)), `a leader of ${lage}`);
   if (conv.host && leaderProv(state, world, k) === conv.host.prov) add('home', V.homeCrowd, `a home crowd in ${conv.host.name}`);
   add('carry', cy.carry || 0, 'a leader who stayed on after a weak vote last time');
   const capP = (state.player.meters?.caucus || 0) >= 70 || (state.player.posts || []).length ? V.playerCapSenior : V.playerCap;

@@ -64,7 +64,7 @@ export const FLOOR = F({
 
 /** The vote on the leader. Approval = base + terms + noise; above `softAt` the excess counts at `soft`. */
 export const VOTE = F({
-  base: 76, noise: 2.5, softAt: 85, soft: 0.4, min: 12, max: 97,
+  base: 70, noise: 5.5, softAt: 85, soft: 0.4, min: 12, max: 97,
   out: 50, safe: 70,                     // 50 per cent or less: out. Under 70: likely to resign. 70 or more: safe.
   polls: { k: 40, floorVote: 8, lo: -10, hi: 8, leading: 3, govTrailing: -3, trailBy: 5 },
   election: { wonGov: 5, gained: 3, lost: -4, lostGov: -8, fadeWeeks: 104, seed1979: { PC: 5, LIB: -8, NDP: 3, SC: -4 } },
@@ -73,6 +73,8 @@ export const VOTE = F({
   org: { discontentFrom: 35, per: 10, max: 4, weak: 2, weakBelow: 50, leaderOrg: 33 },
   tenure: { honeymoon: 8, honeymoonWeeks: 52, staleAfterYears: 6, stalePer2Years: -1, staleMax: -4 },
   homeCrowd: 1.5,
+  // the long run (batch 9): a leader who keeps losing, a party long out of office, a leader getting old
+  losses: { from: 2, per: -4, max: -12 }, wilderness: { afterYears: 4, perYear: -0.8, max: -6 }, age: { from: 64, perYear: -0.7, max: -7 },
   speech: { triumph: 6, success: 3, desk: 0, muddle: -3, flop: -6, backfire: -6, unheard: -4 },
   stance: { embrace: { add: 1, floor: 0.5, mult: 1 }, finesse: { add: 0, floor: 1, mult: 0.75 }, defy: { add: 0, floor: 1.5, mult: 1.5 } },
   playerCap: 8, playerCapSenior: 10, quiet: 0.6, exposure: 0.15,
