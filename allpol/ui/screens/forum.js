@@ -138,7 +138,8 @@ function board(id, page) {
   // the caucus room, the whip's office and every other party room lead to the Party page (standing, leaving, other parties)
   const strip = ['party', 'independents'].includes(b.cat) ? `<p class="ui-pty-strip">${c.suspended ? 'You are suspended from caucus.' : c.independent ? 'You sit as an independent.' : id === 'whip' ? 'Your file with the whip, any warning, and what follows from it:' : 'Your standing in the party, leaving it, and other parties:'} <a href="#party">Your party page ›</a></p>` : '';
   const acts = INST_BY_ID[id] && !lock ? actionsPanel(id) : '';
-  return `${crumbs(trail)}${strip}${subHtml}${acts}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
+  const press = id === 'scrums' && !lock ? pressPanel() : '';
+  return `${crumbs(trail)}${strip}${subHtml}${acts}${press}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
 }
 function ctxLite() {
   const s = st(), w = W();
@@ -206,6 +207,14 @@ function votePanel(v) {
 }
 function scrumPanel(t) {
   return `<aside class="ui-panel ui-scrum">${art.icon('microphone', { size: 28 })}<div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a CBC camera. Say something quotable, or nothing at all.</p><button type="button" class="ui-btn ui-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;
+}
+// a standing panel on the Scrums board, for every position and in recess too: call the press in, or take a scrum
+function pressPanel() {
+  const s = st(), pos = s.player.position || 'mp';
+  if (pos === 'media') return `<aside class="ui-panel ui-presspanel" data-panel="press">${art.icon('microphone', { size: 28 })}<div><h3>The Gallery's side of the microphone</h3><p>Reporters go to press conferences; they do not call them. The week's conferences are listed below. To cover one for the paper, book it under Coverage in <a href="#office">My Office</a>; to put questions to someone yourself, ask them for an interview from their page.</p></div></aside>`;
+  const apps = g().office()?.appearances || [];
+  const btn = (k, label) => { const a = apps.find((x) => x.id === k); return a ? `<button type="button" class="ui-btn${k === 'press_conference' ? ' ui-btn--gold' : ''}" data-action="presser" data-kind="${k}"${a.done ? ' disabled' : ''}>${esc(label)} <i>(${a.hours} h${a.cost ? `, $${a.cost}` : ''})</i>${a.done ? ' · done this week' : ''}</button>` : ''; };
+  return `<aside class="ui-panel ui-presspanel" data-panel="press">${art.icon('microphone', { size: 28 })}<div><h3>Call a press conference, or take a scrum</h3><p>Open to you in any week, sitting or not. Say what you came to say first; each later sentence answers a question in turn. The Gallery decides whether to come, and the next day's paper decides what it meant.</p><label class="ui-field"><span>On</span><input type="text" data-presser-topic maxlength="80" placeholder="The Lift Lock, the mortgage credit…"></label><label class="ui-field"><span>What you will say</span><textarea data-presser-text rows="4" maxlength="1200" placeholder="Your statement, then your answers, one sentence each."></textarea></label><div class="ui-btnrow">${btn('press_conference', 'Call a press conference')}${btn('scrum', 'Take a scrum')}</div></div></aside>`;
 }
 function venuePanel(t) {
   const v = t.venue;
@@ -390,6 +399,15 @@ export async function onAction(act, el) {
       toast(`<b>Hear, hear!</b> ${bits.filter(Boolean).join(' ')}`, { kind: r.side === 'other' ? 'warn' : 'info', ms: 3200 });
     }
     S.keepScroll = true; S.render();
+    return true;
+  }
+  if (act === 'presser') {
+    const topic = document.querySelector('[data-presser-topic]')?.value || '';
+    const text = document.querySelector('[data-presser-text]')?.value || '';
+    const r = g().holdAppearance(el.dataset.kind, { topic, text });
+    touch();
+    toast(esc(r.text || r.error || ''), { kind: r.ok ? 'info' : 'warn' });
+    if (r.ok && r.threadId) location.hash = `#thread/${r.threadId}`; else { S.keepScroll = true; S.render(); }
     return true;
   }
   if (act === 'heckle') {

@@ -427,3 +427,26 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
   const text = `${who} ${col.aside} ${said} ${col.detail} You came away with ${got}. ${moved}`.replace(/\s+/g, ' ').trim();
   return { text, facts: { ...facts, band, got } };
 }
+
+// ------------------------------------------------------------------------------------------------ the week's press conferences
+/**
+ * The press conferences other people held in a week (listed on the Scrums board every week, sitting or not): a
+ * minister in the National Press Theatre on a live file, and the Official Opposition's answer. Fixed by the week.
+ * → [{id, kind: 'presser'|'opposition', npcId, title, issueId, party}]
+ */
+export function weekPressers(state, world, wk = state.week) {
+  const r = rngFrom(state.seed, 'pressers', wk);
+  const gov = govParty(state);
+  const live = (world.issues || []).filter((i) => (!i.liveWeek || i.liveWeek <= wk) && (!i.untilWeek || i.untilWeek >= wk));
+  if (!live.length) return [];
+  const out = [];
+  const mins = ministersNow(state, world).filter((m) => m.title !== 'Prime Minister' && m.npcId !== state.player.id);
+  const iss = live[r.int(0, live.length - 1)];
+  const byFile = mins.find((m) => iss.file && (m.portfolios || [m.title]).some((x) => new RegExp(String(iss.file).split(/[ -]/)[0], 'i').test(x))) || mins[r.int(0, Math.max(0, mins.length - 1))];
+  if (byFile) out.push({ id: `presser-${wk}-min`, kind: 'presser', npcId: byFile.npcId, title: `${byFile.name}, ${byFile.title}, on ${lowerKeep(iss.title)}`, issueId: iss.id, party: gov });
+  const opp = partyIds(state, { includeOther: false }).filter((k) => k !== gov && (state.parties[k]?.seats || 0) > 0).sort((a, b) => (state.parties[b].seats || 0) - (state.parties[a].seats || 0))[0];
+  const lead = opp ? leaderNow(state, opp) : null;
+  const iss2 = live[(live.indexOf(iss) + 1 + r.int(0, Math.max(0, live.length - 2))) % live.length];
+  if (lead && lead !== state.player.id) out.push({ id: `presser-${wk}-opp`, kind: 'opposition', npcId: lead, title: `${nameOf(state, world, lead)} answers the government on ${lowerKeep(iss2.title)}`, issueId: iss2.id, party: opp });
+  return out;
+}

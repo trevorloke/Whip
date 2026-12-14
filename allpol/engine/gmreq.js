@@ -197,7 +197,10 @@ export function buildPayload(state, world, kind, args = {}) {
     // desk gets the structured brief (never sent to the server)
     if (t.interview) { ctx.liveScenes = [`This thread is a press interview: the player is a reporter for ${world.outletById?.[state.player.outlet]?.name || 'a newspaper'}; answer the question asked, on the record, in sentences fit to quote; no bargaining.`, ...ctx.liveScenes].slice(0, 6); base.deskInterview = interviewBrief(state, world, t, text); }
     // desk mode reads the same record in its structured form (never sent to the server: toBody takes ctx only)
-    base.deskLive = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what && !/^(watched|sat through)/.test(e.what)).slice(-2).map((e) => ({ what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }));
+    // never this thread's own record read back to the player (a scrum is logged when it opens)
+    base.deskLive = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what && !/^(watched|sat through)/.test(e.what) && e.ref !== t.id && !(t.channel === 'scrum' && e.kind === 'press' && e.week === state.week)).slice(-2).map((e) => ({ what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }));
+    // whether the player sits with the government: only a government member is asked to choose between the PM and home
+    base.deskPlayerGov = !!state.player.party && state.player.party === state.government?.party && ['mp', 'senator'].includes(state.player.position || 'mp');
     Object.assign(base, { submission: text, lang: ctx.npc?.lang || 'en' });
   } else if (kind === 'gm_answer') {
     // Ask the GM: the player's question about their own game, with the state of that game as the game master may

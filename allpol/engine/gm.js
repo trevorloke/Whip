@@ -296,15 +296,31 @@ function npcResult(payload, world, rng) {
   const arche = /reporter|columnist|correspondent|gallery/i.test(role) ? 'reporter' : /editor/i.test(role) ? 'editor' : /whip/i.test(role) ? 'whip' : /minister/i.test(role) ? 'minister' : /lobby|association|federation|chamber|council|union/i.test(role) ? 'lobbyist' : /aide|staff|assistant|secretary|organi[sz]er/i.test(role) ? 'staff' : 'any';
   const fits = (l) => (l.archetype || 'any') === 'any' || l.archetype === arche;
   const en = (world?.cannedLines || []).filter((l) => (l.lang || 'en') === 'en' && fits(l));
-  const lines = en.filter((l) => (l.mood === mood || l.mood === 'any') && l.intent === (deal ? 'offers_deal' : intent) && (l.channel === 'any' || l.channel === ctx.thread?.channel || !l.channel));
-  const pool = lines.length ? lines : en.filter((l) => l.intent === intent);
+  const scrum = ctx.thread?.channel === 'scrum', topic = String(ctx.thread?.topic || '').trim();
+  // a scrum asks about the thread's own subject; only a government member is asked to choose between the PM and home
+  const fair = (l) => (payload.deskPlayerGov || !/Prime Minister|government have the votes|cabinet|your minister/i.test(l.text)) && (!scrum || !topic || /\{topic\}/.test(l.text) || !ISSUEISH.test(l.text));
+  const lines = en.filter((l) => fair(l) && (l.mood === mood || l.mood === 'any') && l.intent === (deal ? 'offers_deal' : intent) && (l.channel === 'any' || l.channel === ctx.thread?.channel || !l.channel));
+  const onTopic = scrum && topic ? lines.filter((l) => /\{topic\}/.test(l.text)) : [];
+  const pool = onTopic.length ? onTopic : lines.length ? lines : en.filter((l) => fair(l) && l.intent === intent);
   const tpl = pool.length ? pick(rng, pool).text : 'Leave it with me.';
-  const base = fill(tpl, { player: 'friend', topic: ctx.thread?.topic || 'that', riding: ctx.npc?.region || 'the riding' });
+  const base = fill(tpl, { player: 'friend', topic: ctx.thread?.topic || 'that', riding: ctx.npc?.region || 'the riding' }).replace(/^friend, (\S)/, (m0, c) => c.toUpperCase());
   const note = ctx.thread?.channel === 'note';
   let reply = note ? base : responsive(payload, world, { base, mood, intent, rng });
   // someone from the player's own past opens with it, the first time they speak
   if (!note && ctx.npc?.recordTie && (ctx.exchangeNo || 1) <= 1) { const open = tieOpening(ctx.npc.recordTie, Math.floor(rng.next() * 7)); if (open) reply = `${open} ${reply}`; }
+  // nobody names themselves: a sentence with the speaker's own name in it is dropped
+  reply = notSelf(reply, ctx.npc?.name);
   return { reply: truncWords(reply, note ? LIMITS.npc_turn.noteReplyWords : LIMITS.npc_turn.replyWords), intent, deal, asks, perception: null, mood };
+}
+const ISSUEISH = /eighteen cents|gallon|embassy|refugee|petro-?canada|mortgage|referendum|fishery|wheat|crow rate|oil price/i;
+function notSelf(text, name) {
+  const n = String(name || '').trim();
+  if (!n) return text;
+  const last = n.split(/\s+/).slice(-1)[0];
+  const re = new RegExp(`\\b(${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|(Mr|Mrs|Ms|Miss|Dr)\\.? ${last.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`);
+  if (!re.test(text)) return text;
+  const kept = String(text).split(/(?<=[.!?])\s+/).filter((x) => !re.test(x));
+  return kept.length ? kept.join(' ') : 'Leave it with me.';
 }
 // The desk's NPC answers what the player actually wrote (owner feedback 7 Dec): it takes up the player's own words,
 // answers a question when one was asked, gives the speaker's party line when an issue was raised, and ends with
@@ -326,6 +342,7 @@ const ANSWER = {
   will_leak: ['You asked {q}. You did not hear this from me.'],
 };
 const BACK = ['What would you do in my place?', 'Who else have you said this to?', 'What do you want from me, exactly, and by when?', 'And if the leader says no?', 'How does that play in your own riding?', 'Is that your view or the view you were sent with?'];
+const PRESS_ANSWER = ['You ask {q}. I will put that to the government and print what you said first.', '{q}? I ask the questions out here; you answer them.', 'I will ask the minister {q}, and I will tell my readers you asked it first.'];
 const PRESS_BACK = ['Is that the party\'s position or your own?', 'Can I quote you on that, by name?', 'What is the figure behind it?', 'Have you told your leader, or will the leader read it in my paper?', 'Who disagrees with you in caucus?'];
 function responsive(payload, world, { base, mood, intent, rng }) {
   const ctx = payload.ctx || {};
@@ -340,7 +357,7 @@ function responsive(payload, world, { base, mood, intent, rng }) {
   const press = /reporter|gallery|columnist|editor|correspondent|anchor/i.test(`${ctx.npc?.role || ''} ${ctx.npc?.kind || ''}`) || ctx.thread?.channel === 'scrum';
   const parts = [];
   if (claim) parts.push(pick(rng, ACK[mood] || ACK.neutral).replace('{s}', head(claim.replace(/[.!]$/, ''), 16)));
-  if (q) parts.push(pick(rng, ANSWER[intent] || ANSWER.no_change).replace('{q}', `"${head(q.replace(/\?$/, ''), 14)}"`));
+  if (q) parts.push(pick(rng, press ? PRESS_ANSWER : ANSWER[intent] || ANSWER.no_change).replace('{q}', `"${head(q.replace(/\?$/, ''), 14)}"`));
   if (issue && world) { const l = party ? lineOf(world, issue.id, party) : null; parts.push(press ? `On ${issuePhrase(world, issue.id)}, my readers have heard every party's line. What they have not heard is what you would actually do.` : l ? `On ${issuePhrase(world, issue.id)}, you know where I stand: ${l.split(/(?<=[.!?])\s+/)[0]}` : `On ${issuePhrase(world, issue.id)}, I have not said anything publicly, and I would rather hear your reasons before I do.`); }
   // what the player has just done in public (a question in the House, a debate, a scrum): people have seen it and say so
   const seen = (payload.deskLive || []).slice(-1)[0];

@@ -14,6 +14,7 @@ import { instThreads } from './institutions.js';
 import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
 import { INST_BY_ID, instShown, hasRiding, homeBase, clerkFile, arrivalSnap } from '../bridge.js';
 import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine, instRecord } from './recordposts.js';
+import { weekPressers } from '../../engine/gallery.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
 export const KINDS = {
@@ -671,7 +672,36 @@ function scrumThreads(c) {
       P('post', target, wk, 2, '15:07', ['That is all for today. Thank you.']),
     ] };
   });
-  return [...scrums, ...talkThreads('scrums', 'scrum', 'From the Gallery')];
+  // the week's press conferences (every week, sitting or not): a minister in the Press Theatre, the Opposition's answer
+  const pressers = weeksBack(4).flatMap((wk) => { let L = []; try { L = weekPressers(c.s, c.w, wk); } catch { L = []; } return L.map((x) => presserThread(x, wk)); });
+  // the player's own press conferences and scrums: who came, what they asked, what was said, the next day's paper
+  const mine = (c.p.office?.appearances || []).filter((a) => a.id && a.week > c.week - 8).map((a) => myPresserThread(a, c));
+  return [...mine, ...pressers, ...scrums, ...talkThreads('scrums', 'scrum', 'From the Gallery')];
+}
+function presserThread(x, wk) {
+  const r = rng('presser', x.id);
+  const iss = (W().issues || []).find((i) => i.id === x.issueId);
+  const line = C.partyLine(iss, x.party) || '';
+  const sents = C.sentsOf ? C.sentsOf(line) : [C.firstSentence(line)];
+  const rep = r.shuffle(C.reporters()).slice(0, 2);
+  const label = C.issueLabel(iss);
+  return { id: x.id, title: `${x.kind === 'presser' ? 'Press conference' : 'News conference'}: ${x.title}`, starter: who(x.npcId), week: wk, order: 2, tags: [x.kind === 'presser' ? 'Press Theatre' : 'Opposition'], posts: [
+    P('system', null, wk, 1, '11:00', `${x.kind === 'presser' ? 'The National Press Theatre, 150 Wellington Street' : 'The Opposition lobby'}: ${who(x.npcId)?.name || 'a speaker'}, ${rep.length} reporters with questions.`),
+    P('post', x.npcId, wk, 1, '11:02', [sents[0] || `We have something to say on ${label}.`]),
+    ...(rep[0] ? [P('post', rep[0], wk, 1, '11:10', [r.pick([`${who(x.npcId)?.name || 'Sir'}, on ${label}: what does it cost, and when?`, `On ${label}: is that the whole of it?`, `Who disagrees with you on ${label}, and why are they wrong?`])])] : []),
+    P('post', x.npcId, wk, 1, '11:11', [sents[1] || (x.kind === 'presser' ? 'We will have more to say when the House sits.' : 'The government knows what it has to answer.')]),
+  ] };
+}
+function myPresserThread(a, c) {
+  const me = c.p.id;
+  const kind = a.kind === 'scrum' ? 'Scrum' : 'Press conference';
+  const came = (a.came || []).map((id) => who(id)?.name).filter(Boolean);
+  const posts = [P('system', null, a.week, 2, '10:00', `${kind}${a.topic ? ` on ${a.topic}` : ''}. ${came.length ? `Came: ${came.join(', ')}.` : 'No reporters came.'}`)];
+  if (a.statement) posts.push(P('post', me, a.week, 2, '10:05', [a.statement]));
+  (a.questions || []).forEach((q, i) => { posts.push(P('post', q.by, a.week, 2, `10:${String(10 + i * 5).padStart(2, '0')}`, [q.q])); if (a.answers?.[i]) posts.push(P('post', me, a.week, 2, `10:${String(12 + i * 5).padStart(2, '0')}`, [a.answers[i]])); });
+  const pk2 = a.pickup || {};
+  posts.push(P('system', null, a.week, 3, '07:00', pk2.outlet ? `The next day, ${pk2.outlet}: "${pk2.headline}". ${pk2.line || ''}`.trim() : `The next day: ${pk2.line || 'nothing in the papers.'}`));
+  return { id: a.id, title: `Your ${kind.toLowerCase()}${a.topic ? `: ${a.topic}` : ''}`, starter: who(me), week: a.week, order: 5, tags: ['Yours'], posts };
 }
 function columnThreads(c) {
   const out = [];

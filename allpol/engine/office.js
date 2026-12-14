@@ -14,6 +14,7 @@ import { isActive } from './npc.js';
 import { partyOf } from './parties.js';
 import { NOMINATION_OPEN, settleLocalPeople } from './creation.js';
 import { logLive } from './liverecord.js';
+import { sceneFacts } from './lines.js';
 import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editorOf } from './gallery.js';
 import { qpPlan } from './live.js';
 import { ministersNow } from './ministry.js';
@@ -333,13 +334,14 @@ export const APPEARANCES = F({
   public_event: { label: 'Public event (a ribbon, a rally, a march)', hours: 3, cost: 200, base: { local: 2 }, attend: 0.5, note: 'Pictures for the weekly if the photographer turns up.' },
   op_ed: { label: 'Op-ed (write it in the composer)', hours: 4, cost: 0, base: {}, attend: 1, writes: 'op_ed', note: 'Judged writing: goes past both staffers first.' },
 });
-const PUBLIC_POS = ['mp', 'candidate', 'senator', 'organiser', 'mla', 'mayor', 'union', 'business'];
+// every position but the Gallery's own holds them (a reporter goes to press conferences; covering one is in My Office)
+const PUBLIC_POS = ['mp', 'candidate', 'senator', 'organiser', 'mla', 'mayor', 'union', 'business', 'staffer', 'lobbyist'];
 export function appearancesFor(state) {
   if (!PUBLIC_POS.includes(pos(state))) return [];
   return Object.entries(APPEARANCES).map(([id, a]) => ({ id, ...a, done: (state.player.office?.appearances || []).some((x) => x.week === state.week && x.kind === id) }));
 }
 /** Hold a public appearance now (hours come off this week, like a conversation). */
-export function holdAppearance(state, world, kind, { topic = '' } = {}) {
+export function holdAppearance(state, world, kind, { topic = '', text: said = '' } = {}) {
   const A = APPEARANCES[kind];
   if (!A || A.writes) return { ok: false, error: A?.writes ? 'Write it in the composer.' : 'No such appearance.' };
   if (!PUBLIC_POS.includes(pos(state))) return { ok: false, error: 'Not in your line of work.' };
@@ -363,10 +365,45 @@ export function holdAppearance(state, world, kind, { topic = '' } = {}) {
     applyDelta(state, { path: k, amount: amt, reason: `${A.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
     fx.push({ path: k, amount: Math.round(amt * 10) / 10 });
   }
-  o.appearances.push({ week: state.week, kind, topic, pressCame, band });
+  const rec = { week: state.week, kind, topic, pressCame, band };
+  // a press conference or a scrum is told as it happened: who came, what they asked, what was said, the next day's paper
+  if (kind === 'press_conference' || kind === 'scrum') Object.assign(rec, presserStory(state, world, { kind, topic, text: said, pressCame, band, rng }));
+  o.appearances.push(rec);
   logLive(state, { kind: 'press', won: band === 'rough' ? false : band === 'strong' && pressCame ? true : null, topic: topic || null, what: `${{ press_conference: 'held a press conference', scrum: 'held a scrum in the foyer of the House', interview: 'gave a long interview', speech: 'spoke to a service club', public_event: 'held a public event at home' }[kind] || `held ${A.label.toLowerCase()}`}${topic ? ` on ${topic}` : ''}`, how: `${pressCame ? 'The press came' : 'No reporters turned up'}, and it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.` });
   const text = `${A.label}${topic ? ` on ${topic}` : ''}: ${pressCame ? 'the press came' : 'no reporters turned up'}; it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.`;
-  return { ok: true, pressCame, band, effects: fx, text };
+  return { ok: true, pressCame, band, effects: fx, text, threadId: rec.id || null };
+}
+
+const PRESS_Q = [
+  (x) => `On ${x.topic}: what will it cost, and who pays for it?`,
+  (x) => `Is that a promise, or a hope?`,
+  (x) => `Who in Ottawa agrees with you on ${x.topic}?`,
+  (x) => `${x.party ? `Has your leader seen what you are saying today about ${x.topic}?` : `Who are you speaking for today?`}`,
+  (x) => `With ${x.figure}, why should anyone listen to you on ${x.topic} now?`,
+  (x) => `What would you do about ${x.topic} that is not being done?`,
+  (x) => `Can we quote you on that, by name?`,
+];
+const PRESS_SPIN = { strong: ['takes on', 'presses', 'puts the case on', 'calls for action on'], fine: ['speaks on', 'weighs in on', 'raises'], rough: ['stumbles on', 'struggles over', 'is pressed on'] };
+/** What happened at a player's press conference or scrum: who came, their questions, the player's answers, the pickup. */
+function presserStory(state, world, { kind, topic, text, pressCame, band, rng }) {
+  const p = state.player;
+  const subject = String(topic || '').trim() || 'the week in Ottawa';
+  const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter' && isActive(state, world, n.id)).map((n) => n.id).sort();
+  const n = pressCame ? clamp(Math.round(2 + (p.meters?.profile || 0) / 25 + (kind === 'scrum' ? 1 : 0)), 2, 6) : 0;
+  const came = rng.shuffle(reps).slice(0, n);
+  const bank = sceneFacts(state, world).bank;
+  const F = { topic: lowerKeep(subject), party: !!p.party && !['media'].includes(pos(state)), figure: bank != null ? `the bank rate at ${bank} per cent` : 'prices where they are' };
+  const qs = rng.shuffle(PRESS_Q.slice()).slice(0, Math.min(3, came.length)).map((f, i) => ({ by: came[i], q: f(F) }));
+  const said = String(text || '').replace(/\s+/g, ' ').trim();
+  const sents = said ? said.split(/(?<=[.!?])\s+(?=[A-Z"'])/).filter((x) => x.length > 2) : [];
+  const statement = sents.length ? sents[0] : null;
+  const answers = qs.map((q, i) => sents[i + 1] || (i === qs.length - 1 && sents.length ? 'I have said what I came to say.' : band === 'rough' ? 'I will come back to you on that.' : `My position on ${F.topic} has not changed since I walked in.`));
+  const outlets = (world.outlets || []).filter((o) => ['broadsheet', 'tabloid', 'wire', 'tv', 'french_daily'].includes(o.kind)).map((o) => o.name).sort();
+  const sur = String(p.name || '').split(/\s+/).slice(-1)[0];
+  const pickup = pressCame && outlets.length
+    ? { outlet: outlets[rng.int(0, outlets.length - 1)], headline: `${sur} ${rng.pick(PRESS_SPIN[band] || PRESS_SPIN.fine)} ${F.topic}`.replace(/^./, (c) => c.toUpperCase()), line: band === 'strong' ? (statement ? `The line that ran: "${truncWords(statement, 22)}"` : 'The clip ran on the evening news.') : band === 'fine' ? 'A few paragraphs on an inside page.' : 'The story was the question that went unanswered.' }
+    : { outlet: null, headline: null, line: 'no paper carried it.' };
+  return { id: `scrum-mine-${state.week}-${kind === 'scrum' ? 's' : 'pc'}`, came, questions: qs, statement, answers, pickup, text: said.slice(0, 1200) };
 }
 
 // ------------------------------------------------------------------------------------------------ the staff's proposed schedule
