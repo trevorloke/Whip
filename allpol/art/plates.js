@@ -8,7 +8,7 @@ import { cut } from './cuts.js';
 
 let BY_ID = new Map();
 let BASE = 'assets/';
-const RATIOS = { '16:9': '16 / 9', '4:3': '4 / 3', '3:2': '3 / 2', '1:1': '1 / 1', '2:1': '2 / 1', '3:1': '3 / 1', '3:4': '3 / 4', '4:5': '4 / 5' };
+const RATIOS = { '16:9': '16 / 9', '4:3': '4 / 3', '3:2': '3 / 2', '1:1': '1 / 1', '2:1': '2 / 1', '3:1': '3 / 1', '4:1': '4 / 1', '3:4': '3 / 4', '4:5': '4 / 5' };
 const FAMILIES = new Set(['plate', 'wire', 'ink']);
 
 /** Hand the manifest's entries to the slot function (an array of {id, family, aspect, cut, alt, file, ...}). */
@@ -36,7 +36,8 @@ export function plate(id, opts = {}) {
   const ratio = RATIOS[aspect] || '3 / 2';
   const alt = opts.alt ?? e?.alt ?? '';
   const ground = treat === 'wire' ? 'newsprint' : treat === 'ink' ? 'cartoon' : undefined;
-  const drawn = cut(opts.cut || e?.cut || 'hill', { ground, label: alt || undefined, decorative: Boolean(e?.file || opts.live) });
+  const [ra, rb] = (RATIOS[aspect] || '3 / 2').split(' / ').map(Number);
+  const drawn = cut(opts.cut || e?.cut || 'hill', { ground, ratio: ra / rb, label: alt || undefined, decorative: Boolean(e?.file || opts.live) });
   let img = '';
   const src = opts.live || (e?.file ? url(e.file) : null);
   if (src) {

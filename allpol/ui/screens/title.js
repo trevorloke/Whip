@@ -1,12 +1,11 @@
 // The title screen and the Home menu (owner feedback 7 Dec: "Home menu: export, save, restart, or kill off the
-// character and continue the storyline with a new character"): the Peace Tower at night (original SVG), the four
-// party emblems, the opening disclaimer, the saves in this browser (newest first, each with Load and Delete), and,
+// character and continue the storyline with a new character"): the Hill at dusk (a picture slot: its drawn cut until
+// a picture lands, wide at a desk and tall on a phone), the wordmark and one sentence, the opening disclaimer, the saves in this browser (newest first, each with Load and Delete), and,
 // while a game is open, the way back to it with save, export, restart and a new character. No real person's face
 // appears here (ARCH §9.1). The game-master mode lives in Settings only.
 import { S, W, art, esc, toast, gmMode, longIso } from '../core.js';
 import { listSaves, loadGame, importSave, deleteSave } from '../../engine/api.js';
 import { POSITION_CARDS } from '../../engine/life.js';
-import { titlePoster } from '../kit/scene.js';
 import { exportSave } from './week.js';
 import { confirmDialog } from '../kit/dialog.js';
 
@@ -47,14 +46,11 @@ export function render() {
   const T = W()?.templates || {};
   const cont = saves[0];
   const inGame = !!S.game;
-  return `<section class="ui-title">
-    <div class="ui-title-sky">${titlePoster()}</div>
+  return `<section class="ui-title pr-title">
+    <div class="pr-title-pic">${art.plate('title-hill-dusk', { className: 'pr-title-wide', sizes: '60vw' })}${art.plate('title-hill-dusk-tall', { className: 'pr-title-tall', sizes: '100vw' })}</div>
     <div class="ui-title-card">
-      <p class="ui-kicker">Ottawa · June 1979</p>
       <h1 class="ui-title-name ui-wordmark">AllPol</h1>
-      <p class="ui-title-band">The 31st Parliament · Ottawa</p>
-      <p class="ui-title-sub">A forum game of Canadian federal politics. The Clark minority has just been sworn in: 136 seats of 282, six short of a majority. Join them in the House, the Gallery, the back rooms or back home.</p>
-      <div class="ui-emblems">${['PC', 'LIB', 'NDP', 'SC'].map((p) => art.emblem(p, { size: 64 })).join('')}</div>
+      <p class="ui-title-sub">A forum game of Canadian federal politics from June 1979, when the Clark minority has just been sworn in six seats short of a majority: join them in the House, the Gallery, the back rooms or back home.</p>
       ${inGame ? homeMenu() : ''}
       <div class="ui-title-actions">
         ${!inGame && cont ? `<button type="button" class="ui-btn ui-btn--gold ui-btn--wide" data-action="continue">Continue: ${esc(cont.player || 'your character')}, ${esc(gameDate(cont))}</button>` : ''}

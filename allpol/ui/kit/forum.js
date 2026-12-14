@@ -65,7 +65,8 @@ export function threadRow(t) {
 /** threadList({board, threads, page, pages, base}) → html with the board's poster head and the New thread pill. */
 export function threadList(v) {
   const b = v.board || {};
-  const head = `<header class="ui-board-head">${boardTile(b.id, { size: 72, locked: !!b.locked })}<div><h1>${esc(b.name || '')}</h1><p>${esc(b.desc || '')}</p></div>${b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 14 })} ${esc(b.locked.reason || '')}</p>` : `<button type="button" class="ui-btn ui-btn--gold" data-action="new-thread" data-board="${esc(b.id || '')}">${icon('quill', { size: 16 })} New thread</button>`}</header>`;
+  // head:false: the board page draws its own head (kicker, nameplate, live line, banner; ui/forum/boardhead.js)
+  const head = v.head === false ? '' : `<header class="ui-board-head">${boardTile(b.id, { size: 72, locked: !!b.locked })}<div><h1>${esc(b.name || '')}</h1><p>${esc(b.desc || '')}</p></div>${b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 14 })} ${esc(b.locked.reason || '')}</p>` : `<button type="button" class="ui-btn ui-btn--gold" data-action="new-thread" data-board="${esc(b.id || '')}">${icon('quill', { size: 16 })} New thread</button>`}</header>`;
   const sticky = (v.threads || []).filter((t) => t.sticky), rest = (v.threads || []).filter((t) => !t.sticky);
   const pg = pager(v.page, v.pages, v.base);
   return `<section class="ui-tlist" data-board="${esc(b.id || '')}">${head}${pg}<ul class="ui-trows">${sticky.map(threadRow).join('')}${sticky.length && rest.length ? '<li class="ui-trow-sep" aria-hidden="true">Threads</li>' : ''}${rest.map(threadRow).join('')}</ul>${pg}</section>`;

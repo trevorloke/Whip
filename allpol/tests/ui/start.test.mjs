@@ -201,7 +201,7 @@ test('the chrome says nothing the owner banned: no DESK pill, no online status, 
     const { page, go, problems } = t;
     const banned = /\bDESK\b|offline|alternate|You are one of them/;
     assert.doesNotMatch(await page.locator('.ui-title').innerText(), banned, 'title');
-    assert.match(await page.locator('.ui-title').innerText(), /Join them in the House, the Gallery, the back rooms or back home/);
+    assert.match(await page.locator('.ui-title').innerText(), /join them in the House, the Gallery, the back rooms or back home/i);
     await go('#settings', '.ui-credits h2');
     await page.waitForFunction(() => !/Loading the credits/.test(document.querySelector('.ui-credits').textContent));
     assert.doesNotMatch(await page.locator('.ui-settings').innerText(), banned, 'settings before a game');

@@ -33,8 +33,11 @@ test('the real manifest has no files yet, so every slot draws and none fetches',
     assert.match(html, new RegExp(`data-cut="${e.cut}"`), `${e.id} draws ${e.cut}`);
     assert.ok(html.includes(`aria-label="${e.alt.replace(/'/g, '&#39;').replace(/"/g, '&quot;')}"`) || html.includes('aria-label="'), e.id);
   }
-  assert.match(plate('wire-scrum'), /<rect width="300" height="200" fill="#E9E2CF"\/>/, 'wire slots draw on newsprint');
+  assert.match(plate('wire-scrum'), /<rect x="0" width="300" height="200" fill="#E9E2CF"\/>/, 'wire slots draw on newsprint');
   assert.match(plate('toon-snowbank'), /fill="#FFFFFF"/, 'ink slots draw on cartoon paper');
+  // a wide slot widens the board rather than slicing through the place
+  assert.match(plate('hill-summer', { ratio: '4:1' }), /viewBox="-250 0 800 200"/, 'a 4:1 slot draws a 4:1 board');
+  assert.match(plate('hill-summer', { ratio: '3:1' }), /viewBox="-150 0 600 200"/, 'a 3:1 slot draws a 3:1 board');
   setPlateManifest([]);
 });
 

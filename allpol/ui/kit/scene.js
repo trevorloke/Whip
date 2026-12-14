@@ -2,7 +2,7 @@
 // centennial poster art meeting the Gothic Revival Centre Block. Flat colour fields, bold geometric shapes, a
 // sunburst behind the Peace Tower. Original drawings, no photographs, no logos. Pure functions returning SVG/HTML
 // strings (testable in Node); every text value is escaped.
-import { esc, icon, cut, towerGroup } from '../../art/index.js';
+import { esc, icon, cut, towerGroup, plate } from '../../art/index.js';
 
 export const POSTER = {
   paper: '#f3e8d2', paper2: '#ead9b8', card: '#fffaf0', ink: '#2a1c18', blue: '#2b5fb4', navy: '#1e4486',
@@ -45,9 +45,20 @@ export function leafRoundel(r = 44, disc = '#fff6e6', leaf = P.lib) {
 /**
  * The header scene behind the AllPol wordmark: sky field, hills, red colour fields, the sun and its rays, the
  * Centre Block. viewBox 1440×250, sliced from the bottom so phones keep the tower.
- * opts.mood: 'day' | 'sitting' (deeper sky) | 'night' (navy, moon-gold sun).
+ * opts.mood: 'day' | 'sitting' (deeper sky) | 'night' (navy, moon-gold sun); with opts.plate, a season of heroMood().
  */
+/** The index header's picture slot for the season: night look → hill-night; December to March → hill-winter; the
+ * House sitting or September to November → hill-autumn; else hill-summer. month: 0–11. */
+export const HERO_PLATES = { summer: 'hill-summer', autumn: 'hill-autumn', winter: 'hill-winter', night: 'hill-night' };
+export function heroMood({ month = 5, sitting = false, night = false } = {}) {
+  if (night) return 'night';
+  if (month === 11 || month <= 2) return 'winter';
+  if (sitting || (month >= 8 && month <= 10)) return 'autumn';
+  return 'summer';
+}
 export function heroScene(opts = {}) {
+  // the mood hook: a season names the header's picture slot (its drawn cut until a picture lands; no text over it)
+  if (HERO_PLATES[opts.mood] && opts.plate) return plate(HERO_PLATES[opts.mood], { ratio: '4:1', className: 'pr-hero-plate', sizes: '100vw' });
   const night = opts.mood === 'night';
   const sky = night ? '#17254a' : opts.mood === 'sitting' ? '#24529e' : P.blue;
   const sun = night ? '#e9d79a' : P.sun;

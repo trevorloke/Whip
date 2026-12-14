@@ -1,6 +1,6 @@
 // AllPol client: boot, the hash router, the forum chrome (header, ticker, tabs, side panel), and the global
 // click delegation. Screens live in ui/screens/*.js and export render(args) → html and optionally mount(el, args).
-import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, clearToasts, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer } from './core.js';
+import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, clearToasts, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer, isoOf } from './core.js';
 import { closeDialog } from './kit/dialog.js';
 import { loadWorld, loadGame, listSaves } from '../engine/api.js';
 import * as title from './screens/title.js';
@@ -22,7 +22,7 @@ import { resetStory } from './screens/story.js';
 import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
-import { heroScene } from './kit/scene.js';
+import { heroScene, heroMood } from './kit/scene.js';
 import { loadPlates, installPlateErrors } from './kit/plate.js';
 import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml, mountWire } from './kit/wire.js';
@@ -140,10 +140,10 @@ function shell(body) {
   // the poster header belongs to the forum index; every other page carries a slim nameplate so the page starts at once
   const poster = cur === 'index';
   const head = poster
-    ? `<header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
-    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${esc(parl)} · Ottawa</span></a>
+    ? `<header class="ui-hero pr-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ plate: true, mood: heroMood({ month: Number(String(isoOf(s.week, 2)).slice(5, 7)) - 1, sitting: !!desk.sitting, night: !!s.ending || prefs.theme === 'night' }) })}
+    <div class="pr-hero-band"><a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${esc(parl)} · Ottawa</span></a>
     ${tools}
-    <div class="ui-datecard"><p class="ui-datecard-k">This turn</p><p class="ui-datecard-d">${esc(turnOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${hours}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
+    <div class="ui-datecard"><p class="ui-datecard-k">This turn</p><p class="ui-datecard-d">${esc(turnOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${hours}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div></div>
   </header>`
     : `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
     <p class="pr-plate-folio"><span>${esc(turnOfLabel(s.week))}</span> <span><span class="pr-l">${esc(parl)}</span><span class="pr-s">${esc(parl.replace(/^The /, ''))}</span></span> <span><span class="pr-l">${esc(sits)}</span><span class="pr-s">${desk.sitting ? 'Sitting' : 'Recess'}</span></span> <span class="pr-plate-hours">${hours}</span></p>

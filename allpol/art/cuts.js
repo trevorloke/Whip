@@ -207,7 +207,8 @@ export const hasCut = (name) => Boolean(PLACES[name]) || CUT_IDS.includes(name);
 export const cutLabel = (name) => { const [p, v] = parse(name); return p === 'hill' && v === 'night' ? 'Parliament Hill at night' : p === 'hill' && v === 'winter' ? 'Parliament Hill in snow' : p === 'hill' && v === 'dusk' ? 'Parliament Hill at dusk' : LABEL[p]; };
 
 /**
- * cut(name, { ground, size, label, uid, decorative }) → an <svg> string.
+ * cut(name, { ground, size, label, uid, decorative, ratio }) → an <svg> string. ratio: the slot's width over height;
+ * above 1.5 the board widens to match (the place stays whole in the middle).
  * ground: a tint name ('blue' | 'red' | 'green' | 'ochre'), 'newsprint' (wire slots, greys only) or 'cartoon' (ink on
  * white); default: the cut's own tint. size: a px width and height (a square tile); without it the svg fills its box
  * (slice). decorative: aria-hidden instead of role="img".
@@ -223,20 +224,33 @@ export function cut(name, opts = {}) {
   const ground = grey ? GROUNDS[opts.ground] : T;
   const k = { I: CUT_INK, W: grey && opts.ground === 'cartoon' ? '#FFFFFF' : CUT_PAPER, T, S: `url(#${uid}d2)`, D1: `url(#${uid}d1)`, D2: `url(#${uid}d2)` };
   // the sky: two bands of dot screen over the spot (night: an ink sky with a paper moon)
+  // a slot wider than 3:2 widens the board itself (sky and ground run on to the sides), so a 3:1 banner or a 4:1
+  // header shows the whole place instead of a slice through its middle
+  const ratio = Number(opts.ratio) > 1.5 ? Math.min(6, Number(opts.ratio)) : 1.5;
+  const VW = Math.round(200 * ratio), X0 = Math.round(150 - VW / 2);
+  const groundY = place === 'hill' ? 160 : 150;
   const sky = night
-    ? R(0, 0, 300, 200, CUT_INK) + R(0, 70, 300, 80, `url(#${uid}d2p)`) + C(236, 40, 12, CUT_PAPER) + [[40, 30], [90, 18], [190, 26], [270, 70], [20, 80]].map(([x, y]) => C(x, y, 1.6, CUT_PAPER)).join('')
-    : opts.ground === 'cartoon' ? '' : R(0, 0, 300, 40, k.D2) + R(0, 40, 300, 50, k.D1);
+    ? R(X0, 0, VW, 200, CUT_INK) + R(X0, 70, VW, 80, `url(#${uid}d2p)`) + C(236, 40, 12, CUT_PAPER) + [[40, 30], [90, 18], [190, 26], [270, 70], [20, 80]].map(([x, y]) => C(x, y, 1.6, CUT_PAPER)).join('')
+    : opts.ground === 'cartoon' ? '' : R(X0, 0, VW, 40, k.D2) + R(X0, 40, VW, 50, k.D1);
+  let sides = ratio > 1.5 ? R(X0, groundY, VW, 200 - groundY, night ? T : k.W) + L(`M${X0},${groundY} H${X0 + VW}`, CUT_INK, 1.5) : '';
+  if (sides && place === 'hill') {
+    // the bank and river run on out of the frame (drawn full width below), a row of trees on the bank, more stars on a night sky
+    const X1 = X0 + VW;
+    for (let x = -30; x > X0 + 10; x -= 46) sides += winter ? L(`M${x},160 V140 M${x - 8},148 L${x},140 L${x + 8},146`, k.I, 2) : bush(x, 160, 10 + ((-x / 46) % 3) * 2, k.I);
+    for (let x = 330; x < X1 - 10; x += 46) sides += winter ? L(`M${x},160 V140 M${x - 8},148 L${x},140 L${x + 8},146`, k.I, 2) : bush(x, 160, 10 + ((x / 46) % 3) * 2, k.I);
+    if (night) for (let x = X0 + 23, i = 0; x < X1; x += 61, i++) if (x < 0 || x > 300) sides += C(x, 20 + ((i * 37) % 90), 1.6, CUT_PAPER);
+  }
   let body;
   if (place === 'hill') {
     const kk = night ? { ...k, I: CUT_INK, W: T } : k;
-    body = centreBlock(kk, 150, 160, 112, night ? { lit: grey ? CUT_PAPER : TINTS.ochre, copper: T, flag: CUT_PAPER } : {}) + R(0, 160, 300, 40, night ? T : k.W) + (winter ? '' : Pa('M0,170 Q80,162 150,172 T300,168 V200 H0Z', night ? CUT_INK : T))
+    body = centreBlock(kk, 150, 160, 112, night ? { lit: grey ? CUT_PAPER : TINTS.ochre, copper: T, flag: CUT_PAPER } : {}) + R(X0, 160, VW, 40, night ? T : k.W) + (winter ? '' : Pa(`M${X0},170 Q80,162 150,172 T${X0 + VW},168 V200 H${X0}Z`, night ? CUT_INK : T))
       + (winter ? Pa('M0,160 Q40,150 60,160Z M240,160 Q270,148 300,158 V160Z', k.W) + L('M28,160 V138 M20,146 L28,138 L36,144 M272,160 V140 M264,148 L272,140 L280,146', k.I, 2) + [[60, 30], [120, 60], [200, 36], [250, 90], [30, 110], [280, 28]].map(([x, y]) => C(x, y, 2.2, k.W)).join('') : bush(30, 160, 14, k.I) + bush(272, 160, 12, k.I));
   } else body = PLACES[place](k, { dress: variant });
   const label = opts.label ?? cutLabel(name);
   const a11y = opts.decorative ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(label)}"`;
   const sz = opts.size ? ` width="${opts.size}" height="${opts.size}"` : '';
   const defs = dotDefs(uid).replace('</defs>', `<pattern id="${uid}d2p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.7" fill="${T}"/></pattern></defs>`);
-  return `<svg class="pl-cut" viewBox="0 0 300 200"${sz} preserveAspectRatio="xMidYMid slice" ${a11y} data-cut="${esc(place)}${variant ? `-${esc(variant)}` : ''}">${defs}<rect width="300" height="200" fill="${night ? CUT_INK : ground}"/>${sky}${body}<rect x="0.5" y="0.5" width="299" height="199" fill="none" stroke="${CUT_INK}" stroke-width="1"/></svg>`;
+  return `<svg class="pl-cut" viewBox="${X0} 0 ${VW} 200"${sz} preserveAspectRatio="xMidYMid slice" ${a11y} data-cut="${esc(place)}${variant ? `-${esc(variant)}` : ''}">${defs}<rect x="${X0}" width="${VW}" height="200" fill="${night ? CUT_INK : ground}"/>${sky}${sides}${body}<rect x="${X0 + 0.5}" y="0.5" width="${VW - 1}" height="199" fill="none" stroke="${CUT_INK}" stroke-width="1"/></svg>`;
 }
 
 /** A cut as a small square tile for rows (default 28px), decorative: the row's name sits beside it. */

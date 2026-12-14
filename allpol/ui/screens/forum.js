@@ -14,6 +14,7 @@ import { hoursLeft } from '../forum/plan.js';
 import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js';
 import { INST_BY_ID, INSTITUTIONS, homeBase } from '../bridge.js';
 import { confirmDialog } from '../kit/dialog.js';
+import { boardHead } from '../forum/boardhead.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -131,9 +132,10 @@ function board(id, page) {
   const pages = Math.max(1, Math.ceil(all.length / 25));
   S.pageBase = `#board/${id}/`;
   const kinds = lock ? [] : (b.kinds?.(c) || []);
-  const html = K.threadList({ board: { id, name: boardName(id), desc: boardDesc(id), icon: b.icon, locked: lock ? { reason: lock } : kinds.length ? null : { reason: 'Nothing to post here this week. Read on.' } }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/` });
+  const html = K.threadList({ head: false, board: { id, name: boardName(id), desc: boardDesc(id), icon: b.icon }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/` });
+  // sub-boards: a quiet row of links under the things to do
   const subs = subforumsOf(id);
-  const subHtml = subs.length ? `<section class="ui-subforums"><h2 class="ui-sec"><span>Subforums</span></h2><ul class="ui-board-list">${subs.map((x) => K.boardRow(boardSummary(x.id))).join('')}</ul></section>` : '';
+  const subHtml = subs.length ? `<nav class="ui-subforums pr-subrow" aria-label="Rooms off this one"><span class="pr-subrow-k">Also here</span><ul>${subs.map((x) => { const sm = boardSummary(x.id); return `<li><a href="${esc(sm.href || `#board/${x.id}`)}">${esc(sm.name)}</a>${sm.unread ? ' <span class="ui-new">New</span>' : ''}</li>`; }).join('')}</ul></nav>` : '';
   const parent = PARENT[id] && BOARDS[PARENT[id]]?.show(ctxLite()) ? PARENT[id] : null;
   const trail = [{ label: 'AllPol', href: '#index' }, { label: districtName(b.cat) || b.catTitle }, ...(parent ? [{ label: boardName(parent), href: `#board/${parent}` }] : []), { label: boardName(id) }];
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(id)}">Mark this board read</button></div>`;
@@ -141,7 +143,15 @@ function board(id, page) {
   const strip = ['party', 'independents'].includes(b.cat) ? `<p class="ui-pty-strip">${c.suspended ? 'You are suspended from caucus.' : c.independent ? 'You sit as an independent.' : id === 'whip' ? 'Your file with the whip, any warning, and what follows from it:' : 'Your standing in the party, leaving it, and other parties:'} <a href="#party">Your party page ›</a></p>` : '';
   const acts = INST_BY_ID[id] && !lock ? actionsPanel(id) : '';
   const press = id === 'scrums' && !lock ? pressPanel() : '';
-  return `${crumbs(trail)}${strip}${subHtml}${acts}${press}${html}${all.length ? tools : '<p class="ui-empty">No threads yet.</p>'}`;
+  // one live line: how many threads, how many unread, and the newest
+  const fresh = all.filter((t) => isUnread(t)).length;
+  const newest = all.find((t) => !t.sticky) || all[0];
+  const live = all.length ? `${plural(all.length, 'thread')}${fresh ? ` · <b>${fresh} new</b>` : ''}${newest ? ` · latest: <a href="#thread/${esc(newest.id)}">${esc(newest.title)}</a>` : ''}` : 'No threads yet.';
+  const head = boardHead({ id, cat: b.cat, name: boardName(id), desc: boardDesc(id), live, party: c.p?.party });
+  // things to do: the new-thread key, or the reason the door is shut
+  const reason = lock || (kinds.length ? null : 'Nothing to post here this week. Read on.');
+  const todo = `<div class="pr-board-todo">${reason ? `<p class="ui-lockreason">${art.icon('lock', { size: 14 })} ${esc(reason)}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(id)}">${art.icon('quill', { size: 16 })} New thread</button>`}</div>`;
+  return `${crumbs(trail)}${head}${todo}${strip}${acts}${press}${subHtml}${html}${all.length ? tools : ''}`;
 }
 function ctxLite() {
   const s = st(), w = W();
