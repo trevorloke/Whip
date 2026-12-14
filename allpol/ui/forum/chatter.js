@@ -6,6 +6,7 @@
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow, issueLive, hasRiding, homeBase } from '../bridge.js';
 import { lineOf } from '../../engine/copydesk.js';
+import { firstSentence as firstOf, stripLead, quotableSentences } from '../../engine/util.js';
 export { issueLabel, lowerLead };
 
 export const PARTY_WORD = { PC: 'Tory', LIB: 'Grit', NDP: 'Dipper', SC: 'Créditiste' };
@@ -24,7 +25,7 @@ export function partyLine(issue, party) {
   return issue?.partyLines?.[party] || W()?.lexicon?.partyLines?.[party]?.[issue?.id] || null;
 }
 // split after . ! ? but never after a title or initial ("Mr.", "Mrs.", "Dr.", "St.", "U.S.", "J.")
-export const firstSentence = (t) => String(t || '').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt|Sen|U\.S|[A-Z])\.)(?<=[.!?])\s+/)[0];
+export const firstSentence = (t) => stripLead(firstOf(t));
 
 // ------------------------------------------------------------------------------------------------ people pools
 export function mpsOf(party, { exclude = [] } = {}) {
@@ -186,7 +187,7 @@ export function gossipFill(week, n = 3) {
 export function tvLeadIn(week) { const r = rng('tv', week); return r.pick(W()?.templates?.tvLeadIns || ['Good evening.']); }
 
 // ------------------------------------------------------------------------------------------------ replies to the player's own posts
-const sentsOf = (t) => String(t || '').replace(/\s+/g, ' ').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt)\.)(?<=[.!?])\s+/).map((x) => x.trim().replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')).filter((x) => x.split(' ').length >= 4);
+export const sentsOf = (t) => quotableSentences(t, 4);
 const clip = (t, n = 16) => { const w = String(t).split(' '); return w.slice(0, n).join(' ').replace(/[.,;:!?]+$/, '') + (w.length > n ? '…' : ''); };
 // Every reply takes up something the player actually wrote (owner feedback 7 Dec: thoughtful and responsive, never generic).
 const ENGAGE = {

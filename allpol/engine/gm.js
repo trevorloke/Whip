@@ -6,7 +6,7 @@ import { validate } from './validate.js';
 import { toBody } from './gmreq.js';
 import { makeRng, hashSeed } from './rng.js';
 import { anachronisms } from './lint.js';
-import { words, wordCount, truncWords, fill, clamp } from './util.js';
+import { words, wordCount, truncWords, fill, clamp, sentences, stripLead } from './util.js';
 import { leadPlan, weekStories } from './press.js';
 import { columnCopy, lettersCopy, gossipLine, voiceOf, isFrenchVoice, localLead } from './newsdesk.js';
 import { weekStart } from './time.js';
@@ -66,7 +66,7 @@ const DIM_CRITIQUE = {
   audience_fit: ['It is not clear who this is for.', 'Write for the people who will read it, not for the Gallery.'],
   authenticity: ['A phrase or two does not belong in 1979.', 'It sounds more like a briefing note than a Member.'],
 };
-const sentencesOf = (text) => String(text || '').replace(/\s+/g, ' ').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt)\.)(?<=[.!?])\s+/).map((x) => x.trim()).filter((x) => wordCount(x) >= 3);
+const sentencesOf = (text) => sentences(text).map((x) => stripLead(x).trim()).filter((x) => wordCount(x) >= 3);
 const NUMBERY = /\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|per cent|percent|half|dozen)\b/i;
 const BOILER = /^(for immediate release|my question is for|i rise today|the member will raise|i thank the)|will raise the matter|question is for the/i;
 const ASKS = /\b(call(s|ed)? on|urg(e|es|ed)|ask(s|ed|ing)?|demand(s|ed)?|propos(e|es|ed)|move that|should|must|will the (minister|prime minister|government)|when will|commit)\b/i;
@@ -76,7 +76,7 @@ const head = (t, n = 9) => { const w = words(String(t || '').replace(/["“”]/
 const proseOf = (text) => String(text || '').split(/\n+/).map((l) => l.trim()).filter((l) => l && !/^(for immediate release|-30-|###)$/i.test(l) && !(l === l.toUpperCase() && /[A-Z]/.test(l) && wordCount(l) <= 12)).join(' ').replace(/^(?:[A-Z][A-Z .'-]{2,30}(?:,\s*[A-Za-z. ]{2,12})?)\s*(?:[—–-]+|\(CP\)\s*[—–-]*)\s*/, '').replace(/\b[A-Z]{3,}(?:,\s*[A-Z][a-z.]+)?\s*[—–]\s*/g, '');
 /** The sentence of a piece most worth quoting: a whole sentence, never a fragment or a dateline. */
 function bestSentence(text, maxWords = 30) {
-  const sents = sentencesOf(proseOf(text)).filter((x) => x !== x.toUpperCase() && wordCount(x) >= 5);
+  const sents = sentencesOf(proseOf(text)).filter((x) => x !== x.toUpperCase() && wordCount(x) >= 6);
   if (!sents.length) return '';
   const score = (x) => (NUMBERY.test(x) ? 3 : 0) + (BOILER.test(x) ? -6 : 0) + (wordCount(x) > maxWords ? -4 : 0) - Math.abs(wordCount(x) - 14) / 6 + (/\?$/.test(x) ? -1 : 0);
   const b = sents.slice().sort((a, c) => score(c) - score(a))[0];

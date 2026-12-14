@@ -83,3 +83,59 @@ export const poss = (t) => { const x = String(t || '').trim(); return !x ? x : /
 export const seatsWord = (n) => `${n} seat${Number(n) === 1 ? '' : 's'}`;
 /** "32nd", "33rd". */
 export const ordinalNum = (n) => { const k = Number(n) || 0, t = k % 100; return `${k}${t > 10 && t < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][Math.min(k % 10, 4) % 4] || 'th'}`; };
+
+// ------------------------------------------------------------------------------------------------ sentences
+// One sentence splitter for the whole game (forum quotes, the desk judge, signatures): it never breaks after a title
+// or a place abbreviation ("Mr.", "St. John's", "Sault Ste. Marie", "Mt. Pearl", "Ont."), an initial ("J. Smith",
+// "U.S."), inside a quotation, or inside an all-caps dateline lead ("SAULT STE. MARIE, Ont. —", "OTTAWA."); a
+// dateline lead is held with the sentence it introduces, and stripLead() takes it off before a sentence is quoted.
+const ABBR = new Set(['mr', 'mrs', 'ms', 'dr', 'st', 'ste', 'mt', 'ft', 'pt', 'hon', 'rt', 'sen', 'gen', 'lt', 'col', 'capt', 'maj', 'sgt', 'rev', 'fr', 'prof', 'jr', 'sr', 'mme', 'mlle', 'messrs', 'msgr', 'gov',
+  'ont', 'que', 'nfld', 'man', 'sask', 'alta', 'nwt', 'co', 'corp', 'inc', 'ltd', 'bros', 'no', 'nos', 'vs', 'cf', 'approx', 'dept', 'univ', 'ave', 'blvd', 'rd', 'jan', 'feb', 'mar', 'apr', 'aug', 'sept', 'sep', 'oct', 'nov', 'dec', 'e.g', 'i.e', 'p.m', 'a.m']);
+const OPENQ = '"“‘«', CLOSEQ = '"”’»';
+const isUpper = (ch) => !!ch && ch !== ch.toLowerCase() && ch === ch.toUpperCase();
+/** True when the text is an all-caps dateline lead ("OTTAWA", "SAULT STE. MARIE, Ont. —"). */
+const isDatelineLead = (t) => { const x = String(t).replace(/,\s*[A-Z][a-z]{1,5}\.?\s*[—–-]*\s*$/, '').replace(/[\s.,—–()-]+$/g, ''); return /^[A-Z][A-Z .'’()-]{1,40}$/.test(x) && /[A-Z]{3,}/.test(x); };
+/** Split prose into whole sentences, safely. Whitespace is normalized; empty pieces are dropped. */
+export function sentences(text) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!s) return [];
+  const out = [];
+  let start = 0, inQ = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '"') { inQ = !inQ; continue; }
+    if (ch === '“' || ch === '«') { inQ = true; continue; }
+    if (ch === '”' || ch === '»') { inQ = false; continue; }
+    if (ch !== '.' && ch !== '!' && ch !== '?') continue;
+    // closing quotes and brackets that end the sentence with the stop
+    let j = i + 1, closed = false;
+    while (j < s.length && (CLOSEQ.includes(s[j]) || s[j] === ')')) { if (s[j] === '"' || s[j] === '”' || s[j] === '»') closed = true; j++; }
+    if (s[j] !== ' ') { if (closed) { inQ = false; i = j - 1; } continue; }
+    const next = s[j + 1];
+    if (!next || !(isUpper(next) || OPENQ.includes(next) || /\d/.test(next))) { if (closed) { inQ = false; i = j - 1; } continue; }
+    if (inQ && !closed) continue;                      // a stop inside a quotation is the speaker's, not ours
+    if (ch === '.') {
+      const prev = s.slice(start, i).split(' ').pop().replace(/^[("“‘'«]+/, '');
+      if (ABBR.has(prev.toLowerCase()) || /^[A-Z]$/.test(prev) || /^(?:[A-Za-z]\.)+[A-Za-z]$/.test(prev)) continue;   // "St.", "J.", "U.S."
+      if (isDatelineLead(s.slice(start, i))) continue;   // "OTTAWA." stays with its story
+    }
+    if (closed) inQ = false;
+    out.push(s.slice(start, j).trim());
+    start = j + 1;
+    i = j;
+  }
+  if (start < s.length) out.push(s.slice(start).trim());
+  return out.filter(Boolean);
+}
+/** The first whole sentence of a text. */
+export const firstSentence = (t) => sentences(t)[0] || '';
+/** A sentence without its all-caps dateline lead ("SAULT STE. MARIE, Ont. — The mill…" → "The mill…"). */
+export function stripLead(t) {
+  const s = String(t || '').trim();
+  const m = s.match(/^([A-Z][A-Z .'’()-]{1,40}(?:,\s*[A-Z][A-Za-z.]{1,6})?)\s*(?:\(CP\)\s*)?(?:[—–]|-{1,2}|\.)\s+/);
+  return m && isDatelineLead(m[1]) ? s.slice(m[0].length) : s;
+}
+/** The sentences of a piece fit to quote: dateline leads off, "Mr. Speaker," off, at least `min` words. */
+export const quotableSentences = (t, min = 6) => sentences(t).map((x) => stripLead(x).replace(/^(Mr\.|Madam|Monsieur le|Madame la)\s+(Speaker|Président|Présidente)\s*[,:.!]?\s*/i, '')).filter((x) => words(x).length >= min);
+/** "a" or "an" before a word, by sound ("an hour", "a union", "an MP"). */
+export const aOrAn = (w) => { const x = String(w || '').trim(); return (/^(?:[aeio]|u(?!ni|s[eu]|ra|ro|ti|ku|ga))/i.test(x) && !/^(?:one|once|eu|ewe)/i.test(x)) || /^(?:hour|honest|honou?r|heir)/i.test(x) || /^[FHLMNRSX](?:[A-Z]|$)/.test(x) ? 'an' : 'a'; };

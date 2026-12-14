@@ -9,7 +9,7 @@ import { recordEffects, neighbours, titleOf, styleAs, officeWeight, stature, exp
 import { lifeEffects, lifeToChoices, attrsFromLife, TRADES, TEMPERS, FLAWS, tradeLabel } from './life.js';
 import { compose, syncBio, bioText, editBio, resolvePending, rewriteBio, bioPending } from './biography.js';
 import { generateNpc, addMemory, addFavour, dyn } from './npc.js';
-import { clamp } from './util.js';
+import { clamp, sentences } from './util.js';
 
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 /** Move one of the player's numbers (creation only: no ledger, no curve), inside its range. */
@@ -324,6 +324,6 @@ export function sigLines(state, world) {
 /** A short line of biography for under the player's posts (the press kit, cut to a signature's length). */
 export function sigBio(state) {
   const kit = String(state.player?.bioKit || '');
-  const rest = kit.split(/(?<=[.!?])\s+/).slice(1, 3).join(' ');
+  const rest = sentences(kit).slice(1, 3).join(' ');
   return rest.length > 220 ? `${rest.slice(0, 217).replace(/\s+\S*$/, '')}…` : rest;
 }

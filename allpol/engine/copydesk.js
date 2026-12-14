@@ -9,7 +9,7 @@ import { im, linesFor } from './issuemeta.js';
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
-import { round, cap1, truncWords, words, partyTag, seatsWord } from './util.js';
+import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, stripLead, quotableSentences } from './util.js';
 import { liveRecord } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
 import { sitsOutside } from './parties.js';
@@ -27,7 +27,9 @@ const partyAdj = (state, k) => ADJ[k] || state?.parties?.[k]?.short || k;
 const partyName = (state, k) => PN[k] || state?.parties?.[k]?.name || k;
 const nm = (state, world, id) => (id ? whoOf(state, world, id)?.name || null : null);
 const sur = (n) => String(n || '').split(' ').slice(-1)[0];
-const first = (t) => String(t || '').split(/(?<!\b(?:Mr|Mrs|Ms|Dr|St|Hon|Rt|Sen|U\.S|[A-Z])\.)(?<=[.!?])\s+/)[0].trim();
+const first = (t) => stripLead(firstSentence(t)).trim();
+/** The sentence of the player's piece a reply quotes: a whole sentence of six words or more, never a dateline. */
+const quoteOf = (t) => quotableSentences(t)[0] || first(t);
 const COMMON = new Set(['the', 'a', 'an', 'no', 'more', 'new', 'who', 'what', 'where', 'when', 'why', 'how', 'after', 'time', 'it', 'its', 'there', 'they', 'their', 'this', 'that', 'in', 'on', 'for', 'with', 'both', 'every', 'some', 'our', 'we', 'jobs', 'rates', 'inflation', 'unemployment', 'oil', 'gas', 'mortgage', 'homeowners', 'refugee', 'fishermen', 'fish', 'business', 'churches', 'towns', 'motorists', 'consumers', 'leaders', 'parties', 'delegates', 'election', 'campaign', 'pressure', 'opposition', 'ministers', 'backbenchers', 'premiers', 'caucus', 'plant', 'young', 'secrets', 'access', 'freedom', 'sponsorship', 'polls', 'dollar', 'bank', 'embassy', 'federalists', 'referendum', 'restraint']);
 const lower1 = (t) => { const w = String(t || '').split(/[\s:,]/)[0]; return COMMON.has(w.toLowerCase()) && !/^[A-Z]{2,}/.test(w) ? String(t).charAt(0).toLowerCase() + String(t).slice(1) : String(t || ''); };
 /** A quotation followed by its attribution: the full stop inside becomes a comma. */
@@ -193,7 +195,7 @@ function playerPara(S, state, world, issueId, k) {
   if ((p.position || 'mp') === 'media') return null; // the Gallery reports the argument; it is not a party to it
   const d = S.docs.find((x) => !issueId || x.brief?.issue === issueId || String(x.text).toLowerCase().includes(String(issuePhrase(world, issueId)).split(' ').slice(-1)[0])) || null;
   if (!d) return null;
-  const sents = String(d.text).replace(/^(Mr\.|Madam|Monsieur le|Madame la)\s+(Speaker|Président|Présidente)\s*[,:.!]?\s*/i, '').split(/(?<=[.!?])\s+/).filter((t) => words(t).length >= 6 && words(t).length <= 45);
+  const sents = quotableSentences(d.text).filter((t) => words(t).length >= 6 && words(t).length <= 45);
   const q = sents[hash(k, d.id) % Math.max(1, Math.min(3, sents.length))] || sents[0];
   if (!q) return null;
   const how = { press_release: 'in a statement from the office', qp_question: 'on the floor in Question Period', so43: 'rising under Standing Order 43', maiden_speech: 'in a maiden speech', debate_speech: 'in debate', op_ed: 'in an article offered to the papers', town_hall: 'at a public meeting at home', news_story: 'in print', column: 'in a column' }[d.kind] || 'this week';
@@ -560,7 +562,7 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter').map((n) => n.id);
   const rot = (arr, n, salt) => { const out = []; for (let i = 0; i < arr.length && out.length < n; i++) { const x = arr[(hash(salt, S.wk) + i * 7) % arr.length]; if (!out.includes(x)) out.push(x); } return out; };
   const topics = [];
-  for (const d of S.docs.slice(0, 2)) topics.push({ topic: d.title || `${p.name}'s ${String(d.kind).replace(/_/g, ' ')}`, reply_to: truncWords(first(String(d.text).replace(/^(Mr\.|Madam)\s+Speaker\s*[,:.!]?\s*/i, '')), 28), docId: d.id });
+  for (const d of S.docs.slice(0, 2)) topics.push({ topic: d.title || `${p.name}'s ${String(d.kind).replace(/_/g, ' ')}`, reply_to: truncWords(quoteOf(d.text), 28), docId: d.id });
   for (const e of (S.live || []).slice(0, 1)) topics.push({ topic: truncWords(`${p.name} ${{ qp: 'in Question Period', race: 'and the leadership race', campaign: 'on the campaign trail', nomination: 'and the nomination', press: 'and the press', seat: 'and the by-election', party: 'and the party' }[e.kind] || 'this week'}`, 12), reply_to: e.quote ? truncWords(e.quote, 28) : null, live: { what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind } });
   for (const r of S.reports.slice(0, 1)) topics.push({ topic: r.kind === 'by' ? `the ${r.name} by-election` : 'the election result' });
   for (const r of [...S.decided, ...S.races].slice(0, 1)) topics.push({ topic: `the ${r.name} leadership`, raceId: r.id });

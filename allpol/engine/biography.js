@@ -7,6 +7,7 @@
 //
 // Hand edits are the player's: syncBio never overwrites an edited paragraph. When a later choice changes what that
 // paragraph was written from, the new wording is offered beside it ("Update" or "Keep mine").
+import { aOrAn } from './util.js';
 import { rngFrom } from './rng.js';
 import { PARTY_INFO, AMBITIONS } from './rules/creation.js';
 import { OFFICES, BANNERS, PROV_NAME, PROV_REGION, LEGISLATURE, placeOf } from './rules/offices.js';
@@ -17,7 +18,7 @@ const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
 export const num = (n) => (n <= 20 ? NUM[n] : n < 60 ? `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${NUM[n % 10]}` : ''}` : String(n));
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
-const an = (w) => (/^[aeiou]/i.test(w) ? `an ${w}` : `a ${w}`);
+const an = (w) => `${aOrAn(w)} ${w}`;
 const list = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const PRON = { m: { he: 'he', him: 'him', his: 'his', man: 'man' }, f: { he: 'she', him: 'her', his: 'her', man: 'woman' }, '?': { he: 'they', him: 'them', his: 'their', man: 'native' } };
 const PARTY_PL = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Social Crediters' };
