@@ -40,6 +40,7 @@ import * as aides from './aides.js';
 import { partyView, partyAct as partyDo, historyView as partyHistory } from './party.js';
 import * as backstory from './backstory.js';
 import * as cabinetC from './cabinet.js';
+import * as leaderC from './leader.js';
 import { withGameYear, yearOf } from './gameyear.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
@@ -604,6 +605,22 @@ export class Game {
     if (act === 'lead') r = cabinetC.leadBill(s, w, arg);
     else if (act === 'appoint') r = cabinetC.appointMinister(s, w, arg, arg2);
     else r = { ok: false, error: 'Not something a minister can do.' };
+    this.changed();
+    return r;
+  }
+  // -------------------------------------------------------------------------------------------- the leader's office (careers batch 6)
+  /** The leader's office: critics, the opposition day, non-confidence, the caucus chair, the tour (null unless the player leads). */
+  leader() { if (leaderC.ensureLeaderOffice(this.state, this.world)) this.changed(); return leaderC.leaderView(this.state, this.world); }
+  /** 'critic' (file, npcId), 'oppday' (issueId), 'nonconfidence', 'chair' (tone), 'tour' (region). */
+  leaderAct(act, arg = null, arg2 = null) {
+    const s = this.state, w = this.world;
+    let r;
+    if (act === 'critic') r = leaderC.appointCritic(s, w, arg, arg2);
+    else if (act === 'oppday') r = leaderC.pickOppositionDay(s, w, arg);
+    else if (act === 'nonconfidence') { this.requireOpen(); r = leaderC.moveNonConfidence(s, w); }
+    else if (act === 'chair') { this.requireOpen(); r = leaderC.chairCaucus(s, w, arg); }
+    else if (act === 'tour') { this.requireOpen(); r = leaderC.leaderTour(s, w, arg); }
+    else r = { ok: false, error: 'Not something a leader does.' };
     this.changed();
     return r;
   }

@@ -58,6 +58,15 @@ export function fixedBlocks(state, world) {
   // an independent, or a member suspended from caucus, is invited to no caucus: only the House itself asks for them
   const outside = sitsOutside(state);
   if (outside && !sitting) return [];
+  // a party leader chairs caucus and leads in the House; a member's invitations (regional caucus, the whip's roster) are not for them
+  const leads = state.parties?.[state.player.party]?.leaderId === state.player.id && !outside;
+  if (leads) {
+    if (!sitting) return [{ id: 'caucus_phone', label: "The leader's call with caucus", hours: FIXED_RECESS.caucus_phone.hours, skippable: true }].map(mark);
+    const out = [{ id: 'caucus', label: 'Chair the national caucus', hours: FIXED_SITTING.caucus.hours, skippable: true },
+      ...(pos === 'mp' && Object.values(state.ridings || {}).some((x) => x.mp === state.player.id) ? [{ id: 'house_duty', label: 'In the House as leader: Question Period and the big debates', hours: Math.min(houseDutyHours(state), 8), skippable: true }] : [])];
+    if (pos === 'mp' && r?.travelBand) out.push({ id: 'travel', label: `Travel home (${r.travelBand} h)`, hours: r.travelBand, skippable: true });
+    return out.map(mark);
+  }
   if (sitting) {
     const out = [
       ...(outside ? [] : [{ id: 'caucus', label: FIXED_SITTING.caucus.label, hours: FIXED_SITTING.caucus.hours, skippable: true },

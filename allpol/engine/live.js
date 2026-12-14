@@ -277,6 +277,10 @@ function qpOptions(state, world, S) {
     { id: 'straight', label: 'Answer it straight', preview: 'Facts and a plan. Your caucus and the Gallery respect it if you carry it off (Policy).', text: C.straight },
     { id: 'attack', label: 'Turn it back on them', preview: 'A counter-punch. A clip for the evening news if it lands (Oratory); a bad headline if it does not.', text: C.attack },
     { id: 'deflect', label: 'Give nothing away', preview: 'Safe. Nothing lost in the House; the Gallery notices a dodge.', text: C.deflect }] };
+  if (x && x.mine === 'ask' && role === 'opp_leader') return { kind: 'ask', prompt: `The Speaker: "The ${x.askerTitle}." The leaders' round is yours to open; the minister is ${ministerName}, the subject ${t.title}. How do you lead?`, options: [
+    { id: 'sharp', label: `Lead the round yourself: go for ${ministerName}`, preview: 'The lead question, in your own words. A clip for the evening news if it lands (Oratory); a swat from the front bench if it does not.', text: C.sharp },
+    { id: 'round', label: `Set the attack line for the whole round: ${t.title}`, preview: 'Every question from your benches comes back to the same subject, critic after critic. If the round holds together the government has a bad day (Backroom); if it does not, the Gallery says the opposition has one idea.', text: C.line },
+    { id: 'riding', label: 'Make it about the people paying for it', preview: 'Safe: a question about families and towns. The party hears its leader\'s priorities.', text: C.riding }] };
   if (x && x.mine === 'ask') {
     const own = role === 'gov_member';
     return { kind: 'ask', prompt: `The Speaker: "The honourable member for ${riding}." The minister is ${ministerName}; the subject is ${t.title}. What do you ask?`, options: [
@@ -381,6 +385,12 @@ export function qpAct(state, world, choice, { week = null, runsOn = true } = {})
       reply = composeReply(state, rng, won ? 'sharp_won' : 'sharp_lost', rc);
       text = composeResult(state, rng, won ? 'sharp_won' : 'sharp_lost', RC);
       fx = won ? [['profile', lead ? 1.5 : 1], ['press', 1], ['caucus', own ? -0.5 : 0.8], ['whip', own ? -1.5 : 0]] : [['profile', -0.3], ['caucus', -0.4], ['whip', own ? -1 : 0]];
+    } else if (choice === 'round') {
+      // the leader sets one line for every question the party asks today: the critics carry it
+      won = roll('backroom'); heat = won ? 84 : 58;
+      reply = composeReply(state, rng, won ? 'sharp_won' : 'line_opp', rc);
+      text = won ? `Question after question from your benches comes back to ${RC.topic}. By the fourth, ${RC.min} is reading the same answer again, and the Gallery has its story: the opposition ran the House today.` : `The first two questions hold the line on ${RC.topic}; by the third a critic has drifted to a local grievance, and ${RC.min} is let off the hook. The columnists say the opposition has one idea and cannot keep to it.`;
+      fx = won ? [['profile', 1.2], ['press', 1.5], ['caucus', 1], ['partyBase', 0.8]] : [['press', -0.6], ['caucus', -0.3]];
     } else if (choice === 'riding') {
       won = true; heat = 38;
       reply = composeReply(state, rng, 'riding', rc);
@@ -456,7 +466,8 @@ function qpEntry(sc, K, choice, won, opt, x) {
   const e = { kind: 'qp', topic, vs: K === 'answer' || K === 'defend' ? x?.asker?.name : min, won };
   if (K === 'ask') {
     e.what = `asked ${min}, ${title}, about ${topic} in Question Period on ${day}`; e.quote = said;
-    e.how = choice === 'sharp' ? (won ? `${min} had no answer ready, and the Gallery scored the exchange for the questioner.` : `${min} swatted it away to laughter from the government benches.`) : choice === 'riding' ? `${min} promised to follow it up; the question was aimed at the local paper.` : 'It was the party\'s line of the day, delivered as written.';
+    if (choice === 'round') e.what = `set the attack line on ${topic} for every question from the party's benches in Question Period on ${day}, and led it with a question to ${min}`;
+    e.how = choice === 'round' ? (won ? 'The round held together: question after question on the one subject, and the government had a bad day.' : 'The line did not hold past the third question, and the government was let off.') : choice === 'sharp' ? (won ? `${min} had no answer ready, and the Gallery scored the exchange for the questioner.` : `${min} swatted it away to laughter from the government benches.`) : choice === 'riding' ? `${min} promised to follow it up; the question was aimed at the local paper.` : 'It was the party\'s line of the day, delivered as written.';
   } else if (K === 'answer') {
     e.what = `answered ${x?.asker?.name || 'the opposition'} on ${topic} in Question Period on ${day}`; e.quote = said;
     e.how = choice === 'straight' ? (won ? 'The answer had the figures in it and the government benches thumped their desks.' : 'The answer ran long and lost the House.') : choice === 'attack' ? (won ? 'The counter-attack brought the government side to its feet.' : 'The Speaker had to call for order, and the story was a Prime Minister losing patience.') : 'It gave nothing away, and the Gallery called it a non-answer.';

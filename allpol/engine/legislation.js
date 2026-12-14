@@ -327,7 +327,14 @@ function oppositionDay(state, world, L, week, rng, day) {
   const mine = L.oppDays.filter((d) => d.party === party).slice(-3).map((d) => fam(d.issue));
   const top = issueStandings(state, world).slice(0, 5);
   const scored = top.map((i) => ({ i, s: i.important + (i.owner === party ? 6 : 0) + (i.owner !== gov ? 3 : 0) - (mine.includes(fam(i.id)) ? 40 : 0) - (recent.includes(fam(i.id)) ? 25 : 0) + rng.int(0, 4) }));
-  const pick = scored.sort((a, b) => b.s - a.s)[0]?.i;
+  let pick = scored.sort((a, b) => b.s - a.s)[0]?.i;
+  // the player leads an opposition party and has picked the subject (leader.pickOppositionDay): the party takes the
+  // day when it is the Official Opposition, or on its turn among the smaller parties, and moves on that subject
+  const me = state.player, lo = state.leaderOffice;
+  if (lo?.oppDay && lo.since != null && state.parties[me?.party]?.leaderId === me.id && parties.includes(me.party) && (party === me.party || me.party === parties[0])) {
+    const want = issueStandings(state, world).find((i) => i.id === lo.oppDay.issue);
+    if (want) { party = me.party; pick = want; lo.lastOppDay = { issue: want.id, week }; lo.oppDay = null; }
+  }
   if (!pick) return null;
   const adj = ADJ[party] || String(state.parties[party]?.name || party).replace(/\s+Party( of Canada)?$/i, '');
   const vote = {

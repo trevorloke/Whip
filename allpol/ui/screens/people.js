@@ -15,6 +15,7 @@ export function render({ sub, args }) {
   if (sub === 'person') return person(args[0]);
   if (sub === 'career') return career();
   if (sub === 'cabinet') return cabinetPage();
+  if (sub === 'leader') return leaderPage();
   return rolodex(args[0] || '');
 }
 
@@ -73,7 +74,7 @@ function career() {
   <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}</span></a>`).join('')}</div></div>
   <div class="ui-panel"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
   ${(c.accomplishments || []).length ? `<div class="ui-panel"><h2>Accomplishments</h2><ul>${c.accomplishments.map((a) => `<li>${esc(a.label || a.text || a)}</li>`).join('')}</ul></div>` : ''}
-  ${c.cabinet ? `<div class="ui-panel ui-cab-link"><h2>${c.minister ? esc(c.minister.title) : 'The ministry'}</h2><p>${c.minister ? 'Your department, its bills, the cabinet room and your questions in the House.' : 'You are Prime Minister: build your cabinet.'}</p><a class="ui-btn ui-btn--gold" href="#cabinet">${c.minister ? 'Your ministry ›' : 'Build your cabinet ›'}</a></div>` : ''}${nominationPanel()}${partyPanel()}${partyRecord(c)}${racesPanel()}
+  ${c.leads ? `<div class="ui-panel ui-leader-link"><h2>The leader's office</h2><p>Critics, the opposition day, non-confidence, caucus in the chair and the leader's tour.</p><a class="ui-btn ui-btn--gold" href="#leader">The leader's office ›</a></div>` : ''}${c.cabinet ? `<div class="ui-panel ui-cab-link"><h2>${c.minister ? esc(c.minister.title) : 'The ministry'}</h2><p>${c.minister ? 'Your department, its bills, the cabinet room and your questions in the House.' : 'You are Prime Minister: build your cabinet.'}</p><a class="ui-btn ui-btn--gold" href="#cabinet">${c.minister ? 'Your ministry ›' : 'Build your cabinet ›'}</a></div>` : ''}${nominationPanel()}${partyPanel()}${partyRecord(c)}${racesPanel()}
   ${storyPanels()}</section>`;
 }
 
@@ -106,6 +107,22 @@ function cabinetPage() {
   const shuffles = v.shuffles.length ? `<div class="ui-panel"><h2>Shuffles</h2><ul>${v.shuffles.map((x) => `<li>${esc(weekOfLabel(x.week))}: ${esc(CAUSE[x.cause] || x.cause)}.${x.in.length ? ` In: ${esc(x.in.join(', '))}.` : ''}${x.out.length ? ` Out: ${esc(x.out.join(', '))}.` : ''}${x.mine?.up ? ` <b>You: ${esc(x.mine.up)}.</b>` : x.mine?.out ? ' <b>You were dropped.</b>' : x.mine?.passed ? ' You were considered and passed over.' : ''}</li>`).join('')}</ul><p class="ui-dim">The next shuffle: ${esc(weekOfLabel(v.nextShuffle))}.</p></div>` : '';
   void s;
   return `<section class="ui-cabinet">${head}${work}${builder}${door}${table}${shuffles}</section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the leader's office
+const REGION_WORD = { Atlantic: 'Atlantic Canada', Quebec: 'Quebec', Ontario: 'Ontario', Prairies: 'the Prairies', BC: 'British Columbia', North: 'the North' };
+function leaderPage() {
+  const v = g().leader();
+  if (!v) return `<section class="ui-panel"><p>You do not lead a party.</p><a href="#career">Career</a></section>`;
+  const nc = v.nonConfidence;
+  const critics = v.government ? `<div class="ui-panel"><h2>The ministry</h2><p>Your party governs: the cabinet is yours to build.</p><a class="ui-btn ui-btn--gold" href="#cabinet">Build your cabinet ›</a></div>`
+    : `<div class="ui-panel ui-critics"><h2>Your critics</h2><p class="ui-help">Each critic shadows a minister. How well they do follows their skill and, above all, what they think of you: a critic who resents the leader goes through the motions.</p><ul class="ui-cab-list">${v.critics.map((c, i) => `<li><b>${esc(c.dept)}</b>: ${c.critic ? `<a href="#person/${esc(c.critic.id)}">${esc(c.critic.name)}</a> <span class="ui-chip">${esc(c.critic.heart)}</span> <span class="ui-dim">showing ${esc(c.critic.value)}</span>` : '<i>vacant</i>'}
+      <span class="ui-cab-pick"><select data-critic-pick="${i}" aria-label="Choose the critic for ${esc(c.dept)}"><option value="">Choose…</option>${v.bench.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select><button type="button" class="ui-btn ui-btn--small" data-action="leader-critic" data-i="${i}" data-file="${esc(c.file)}">Name</button></span></li>`).join('')}</ul></div>`;
+  const oppDay = v.government ? '' : `<div class="ui-panel"><h2>The next opposition day</h2>${v.oppDay ? `<p>Your pick: <b>${esc(v.oppDay.title)}</b>. The party moves on it at its next allotted day.</p>` : '<p class="ui-dim">No pick yet: the House leader will choose from the polls.</p>'}<div class="ui-chips">${v.issues.map((i) => `<button type="button" class="ui-btn ui-btn--small" data-action="leader-oppday" data-id="${esc(i.id)}">${esc(i.title)}</button>`).join('')}</div></div>`;
+  const conf = nc ? `<div class="ui-panel ui-nc"><h2>Move non-confidence</h2>${nc.ok ? `<p>${esc(nc.preview)}</p><button type="button" class="ui-btn ui-btn--gold" data-action="leader-nc">Give notice of the motion</button>` : `<p class="ui-dim">${esc(nc.why)}</p>`}</div>` : '';
+  const chair = `<div class="ui-panel"><h2>The national caucus</h2>${v.chaired ? `<p>You chaired caucus this week (${esc(v.tones.find((t) => t.id === v.chaired)?.label || v.chaired)}).</p>` : `<p class="ui-help">You are in the chair this week. How do you run the room?</p><div class="ui-tray-acts">${v.tones.map((t) => `<button type="button" class="ui-btn" data-action="leader-chair" data-tone="${esc(t.id)}" title="${esc(t.preview)}">${esc(t.label)}</button>`).join('')}</div><ul class="ui-dim">${v.tones.map((t) => `<li><b>${esc(t.label)}:</b> ${esc(t.preview)}</li>`).join('')}</ul>`}</div>`;
+  const tour = `<div class="ui-panel"><h2>The leader's tour</h2>${v.toured ? '<p>You are on the road this week.</p>' : `<p class="ui-help">Eight hours: halls, local candidates on the platform, the regional papers.</p><div class="ui-chips">${v.regions.map((r) => `<button type="button" class="ui-btn ui-btn--small" data-action="leader-tour" data-region="${esc(r)}">${esc(REGION_WORD[r] || r)}</button>`).join('')}</div>`}${v.tours.length ? `<ul>${v.tours.map((t) => `<li>${esc(weekOfLabel(t.week))}: ${esc(REGION_WORD[t.region] || t.region)} (${t.won ? 'full halls' : 'thin crowds'})</li>`).join('')}</ul>` : ''}</div>`;
+  return `<section class="ui-leader"><header class="ui-pagehead"><p class="ui-kicker"><a href="#career">Career</a></p><h1>${v.pm ? "The Prime Minister's office" : "The leader's office"}</h1><p>In Question Period you open the leaders' round and set the attack line for every question your benches ask: <a href="#qp">Question Period ›</a></p></header>${critics}${conf}${oppDay}${chair}${tour}</section>`;
 }
 
 // Seeking a nomination (batch 5): any partisan without a seat. The door says what is given up; a second click confirms.
@@ -142,6 +159,12 @@ function partyRecord(c) {
 let builder = null;
 export async function onAction(act, el) {
   if (await storyAction(act, el)) return true;
+  if (act === 'leader-critic') { const sel = document.querySelector(`[data-critic-pick="${el.dataset.i}"]`); const r = g().leaderAct('critic', el.dataset.file, sel?.value || null); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'info' : 'error' }); S.keepScroll = true; S.render(); return true; }
+  if (['leader-oppday', 'leader-nc', 'leader-chair', 'leader-tour'].includes(act)) {
+    let r;
+    try { r = act === 'leader-oppday' ? g().leaderAct('oppday', el.dataset.id) : act === 'leader-nc' ? g().leaderAct('nonconfidence') : act === 'leader-chair' ? g().leaderAct('chair', el.dataset.tone) : g().leaderAct('tour', el.dataset.region); } catch (e) { r = { ok: false, error: e.message }; }
+    toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 7000 }); touch(); S.keepScroll = true; S.render(); return true;
+  }
   if (act === 'cab-lead') { const r = g().cabinetAct('lead', el.dataset.id); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 6000 }); S.keepScroll = true; S.render(); return true; }
   if (act === 'cab-appoint') { const sel = document.querySelector(`[data-cab-pick="${el.dataset.i}"]`); const r = g().cabinetAct('appoint', el.dataset.title, sel?.value || null); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'info' : 'error' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'nom-seek') { NOM.confirm = true; S.keepScroll = true; S.render(); return true; }

@@ -393,7 +393,7 @@ export function careerView(state, world) {
     milestones: state.milestones.map((x) => milestoneView(world, x)).filter(Boolean),
     // the dated party history (membership.js): member, suspended, independent, joined
     partyHistory: safe(() => historyView(state, world), []), membership: safe(() => membershipTag(state, world), null),
-    minister: safe(() => ministerOf(state), null), cabinet: safe(() => (ministerOf(state) || state.government?.pm === p.id ? { href: '#cabinet' } : null), null),
+    leads: state.parties?.[p.party]?.leaderId === p.id, minister: safe(() => ministerOf(state), null), cabinet: safe(() => (ministerOf(state) || state.government?.pm === p.id ? { href: '#cabinet' } : null), null),
   };
 }
 /** @returns {Milestone|null} */

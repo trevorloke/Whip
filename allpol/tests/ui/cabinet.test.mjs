@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')); }
 
-async function begin() {
+async function begin(arch = 'pc_peterborough_teacher') {
   const srv = await serve(0);
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
@@ -19,10 +19,10 @@ async function begin() {
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   await page.goto(`${srv.url}?gm=desk&seed=11`);
   await page.waitForSelector('.ui-title');
-  await page.evaluate(async () => {
-    const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher');
+  await page.evaluate(async (id) => {
+    const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === id);
     globalThis.__ALLPOL__.creation = { ...a.choices };
-  });
+  }, arch);
   await page.evaluate(() => { location.hash = '#new/full/5'; });
   await page.waitForSelector('[data-action="take-oath"]');
   await page.click('[data-action="take-oath"]');
@@ -72,6 +72,28 @@ test('a Prime Minister who is the player builds the cabinet', async () => {
     await page.selectOption('[data-cab-pick="0"]', id);
     await page.click('[data-action="cab-appoint"][data-i="0"]');
     await page.waitForFunction(() => /your choice/.test(document.querySelector('.ui-cab-builder')?.textContent || ''));
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});
+
+test("an opposition leader's office: critics, the opposition day, caucus in the chair, the tour", async () => {
+  const t = await begin('lib_toronto_organizer');
+  try {
+    const { page, go, overflow, problems } = t;
+    await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; s.parties[s.player.party].leaderId = s.player.id; });
+    await go('#career', '.ui-leader-link');
+    await go('#leader', '.ui-critics');
+    await overflow('leader');
+    assert.ok((await page.locator('.ui-critics li').count()) >= 12, 'a critic for every file');
+    assert.doesNotMatch(await page.locator('.ui-critics').innerText(), /vacant/);
+    const id = await page.evaluate(() => document.querySelector('[data-critic-pick="0"] option:nth-child(2)').value);
+    await page.selectOption('[data-critic-pick="0"]', id);
+    await page.click('[data-action="leader-critic"][data-i="0"]');
+    await page.click('[data-action="leader-oppday"]');
+    await page.waitForFunction(() => /Your pick/.test(document.querySelector('.ui-leader')?.textContent || ''));
+    await page.click('[data-action="leader-chair"][data-tone="listen"]');
+    await page.waitForFunction(() => /You chaired caucus this week/.test(document.querySelector('.ui-leader')?.textContent || ''));
+    assert.ok(await page.$('.ui-nc'), 'the non-confidence door is shown');
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });
