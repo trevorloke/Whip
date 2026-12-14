@@ -7,9 +7,11 @@
 import { rngFor } from './rng.js';
 import { clamp, round } from './util.js';
 import { patronValue, movePatron, bars, hasPatron, POSITION_PATRONS, BAR_LABELS, roundInfo, accomplishmentWeight } from './careers.js';
-import { SELECTION } from './rules/balance.js';
+import { SELECTION, HOUSE } from './rules/balance.js';
 import { weekStart } from './time.js';
 import { applyDelta } from './effects.js';
+import { availableActivities } from './activities.js';
+import { sitsOutside } from './parties.js';
 
 const F = Object.freeze;
 const pos = (state) => state.player.position || 'mp';
@@ -76,7 +78,7 @@ export const LADDERS = F({
 const OWN_WORK = F({
   media: { acts: ['write_story', 'work_sources'], docs: ['news_story', 'column'] },
   staffer: { acts: ['brief_principal', 'speechwrite'] },
-  organiser: { acts: ['nomination_work', 'membership_drive'] },
+  organiser: { acts: ['nomination_work', 'membership_drive'], work: ['org_field', 'org_recruit', 'org_list'] },
   senator: { acts: ['senate_sitting'] },
   union: { work: ['union_bargain', 'union_rally', 'union_endorse'] },
   mayor: { work: ['mayor_council', 'mayor_ottawa', 'mayor_ribbon'] },
@@ -119,7 +121,8 @@ export function recordFor(state) {
     const interviews = work.filter((w) => w.kind === 'interview').length;
     return { value: stories * 2 + covered + interviews, words: [`Stories and columns that ran: ${stories}`, `Events covered: ${covered}`, `Interviews done: ${interviews}`] };
   }
-  if (W.acts) { const h = round(hoursOn(state, W.acts), 1); return { value: h, words: [`Hours on the job's own work: ${h}`] }; }
+  if (W.acts && !W.work) { const h = round(hoursOn(state, W.acts), 1); return { value: h, words: [`Hours on the job's own work: ${h}`] }; }
+  if (W.acts) { const h = round(hoursOn(state, W.acts), 1), d = work.filter((w) => W.work.includes(w.id) && w.band !== 'rough').length; return { value: h + 4 * d, words: [`Hours on the job's own work: ${h}`, `Field work done well: ${d} time${d === 1 ? '' : 's'}`] }; }
   const done = work.filter((w) => (W.work || []).includes(w.id) && w.band !== 'rough').length;
   const words = [`The job's own work done well: ${done} time${done === 1 ? '' : 's'}`];
   let value = done;
@@ -193,7 +196,7 @@ export function ladderGates(state, world, rung) {
 }
 const weekLabel = (w) => (w ? weekStart(w) : 'when called');
 const HOW = F({
-  media: ['write_story', 'cover an event', 'work_sources'], staffer: ['brief_principal', 'speechwrite'], organiser: ['nomination_work', 'membership_drive'],
+  media: ['write_story', 'cover an event', 'work_sources'], staffer: ['brief_principal', 'speechwrite'], organiser: ['org_field', 'org_recruit', 'org_list'],
   union: ['union_bargain', 'union_rally', 'union_endorse'], mayor: ['mayor_council', 'mayor_ottawa', 'mayor_ribbon'], mla: ['mla_question', 'mla_file', 'mla_organise'],
   lobbyist: ['lob_client', 'deliver for a client', 'lob_brief'], business: ['biz_dinner', 'biz_chamber', 'biz_minister'], senator: ['senate_sitting', 'attend caucus'], candidate: ['candidate work', 'the doors'],
 });
@@ -346,4 +349,52 @@ function officeElection(state, world) {
   else { l.defeated = state.week; movePatron(state, own, -15, 'Defeated at the polls'); applyDelta(state, { path: 'local', amount: -5, reason: `Lost the ${kind} election`, kind: 'event' }); }
   state.inbox?.slips?.push({ id: `s_office_el_${state.week}`, from: null, week: state.week, text: won ? `Re-elected. The ${kind} election went your way.` : `Defeated in the ${kind} election. The next door is federal: Seek the nomination.`, options: ['R-noted'], lapseWeek: state.week + 2, urgent: !won, kind: 'office_election' });
   return { kind, won };
+}
+
+// ------------------------------------------------------------------------------------------------ objectives that can be done
+/** The documents a position may write from the Office page and the boards (ui/screens/office.js writeLinks). */
+export function writableKinds(state) {
+  const P = pos(state), p = state.player;
+  if (P === 'media') return ['news_story', ...(hasColumn(state) ? ['column'] : [])];
+  const out = ['press_release', 'pitch_letter', 'statement'];
+  const inCaucus = !sitsOutsideSafe(state);
+  if ((P === 'mp' || P === 'senator') && inCaucus) { out.push('caucus_speech'); if (p.party === state.government?.party) out.push('caucus_submission'); }
+  if (P === 'mp') out.push('so43', 'qp_question');
+  else out.push('op_ed');
+  return out;
+}
+function sitsOutsideSafe(state) { try { return sitsOutside(state); } catch { return false; } }
+/**
+ * Can the position do this objective this quarter? Each test is checked against what the game offers the position:
+ * activities it may book (availableActivities; a sitting-only one counts when the quarter sits), documents it may
+ * write, its own work (POSITION_WORK) and public appearances (appearancesFor).
+ */
+export function objectiveDoable(state, world, def, sittingWeeks = 0) {
+  const P = pos(state), p = state.player;
+  let acts = null;
+  const actOk = (id) => {
+    acts ||= availableActivities(state, world);
+    const a = acts.find((x) => x.id === id);
+    return !!a && (a.available || (a.why === 'the House is not sitting' && sittingWeeks >= 3) || (a.why === 'no committee seat yet' && P === 'mp' && state.week <= HOUSE.committeeWeek && sittingWeeks >= 3));
+  };
+  // the position's own work (office.js POSITION_WORK; OWN_WORK names the same ids) and its public appearances (all but
+  // the Gallery: office.js appearancesFor). Imported by name, not from office.js, to keep careers.js free of a cycle.
+  const workOk = (id) => P !== 'candidate' && (OWN_WORK[P]?.work || []).includes(id);
+  switch (def.test) {
+    case 'hours': return def.acts.some(actOk);
+    case 'docs': return def.kinds.some((k) => writableKinds(state).includes(k));
+    case 'work': return def.ids.some(workOk);
+    case 'kind': return P === 'media';
+    case 'appear': return P !== 'media';
+    case 'clients_signed': return P === 'lobbyist' && workOk('lob_client');
+    case 'patron_at_least': return hasPatron(state, def.patron);
+    case 'raised': return actOk('fundraising_calls') && !!p.ridingId && !p.ridingDeferred;
+    case 'members': return actOk('membership_drive');
+    case 'exec': return actOk('riding_exec');
+    case 'caucus_all': case 'confidence_all': case 'casework_lt': return P === 'mp' && !p.seatless;
+    case 'off_line_zero': return P === 'mp' || P === 'senator';
+    case 'local_at_least': return hasPatron(state, 'constituents');
+    case 'donors_kept': return actOk('fundraising_calls');
+    default: return false;
+  }
 }

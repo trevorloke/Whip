@@ -40,3 +40,14 @@ export async function drive(g, years, each = null) {
   return out;
 }
 
+
+/** A new game in a position outside (or inside) the House, as the Builder makes one (careers batch 6). */
+export async function asPosition(position, seed = 5) {
+  const world = await getWorld();
+  const base = applyArchetype(world, ARCH);
+  const own = world.ridings.find((r) => r.winner1979 === 'PC' && !r.locked && r.mpNpcId);
+  const extra = position === 'mp' ? {} : position === 'candidate' ? { position, ridingId: own.id } : position === 'media' ? { position, outlet: 'O-globe', ridingId: null, ridingDeferred: true } : { position, ridingId: null, ridingDeferred: true };
+  const g = await newGame(world, { ...base, ...extra }, { seed, gmMode: 'mock', store: memoryStore(), settings: { turnWeeks: 1 }, mockOptions: { desk: true } });
+  g.noAutosave = true;
+  return g;
+}

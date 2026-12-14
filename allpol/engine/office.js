@@ -584,6 +584,12 @@ export const POSITION_WORK = F({
     { id: 'cand_casework', label: 'Shadow the sitting member\'s casework', hours: 3, attr: 'retail', prep: 'casework', needs: 'incumbent', note: 'The pension cheque that never came, the passport, the farm loan: people tell the candidate what the member did not fix.', base: { local: 2 } },
     { id: 'cand_byhelp', label: 'Help in a by-election elsewhere', hours: 6, cost: 150, attr: 'organization', needs: 'by', note: 'A weekend on the doors for the party\'s candidate; the party notices who came.', base: { caucus: 1.5, partyBase: 1.5, profile: 0.5 } },
   ],
+  // a party organiser (careers batch 6): the field work the national director reads
+  organiser: [
+    { id: 'org_field', label: 'Run a field school for volunteers', hours: 4, attr: 'organization', note: 'A church basement, a flip chart and thirty volunteers who will knock on doors in the next campaign.', base: { partyBase: 2, caucus: 0.5 } },
+    { id: 'org_recruit', label: 'Recruit a candidate', hours: 4, attr: 'backroom', note: 'A riding with no candidate, a name on a list and a long lunch.', base: { caucus: 1.5, partyBase: 1 } },
+    { id: 'org_list', label: 'Clean the membership lists', hours: 3, attr: 'organization', note: 'Dead members, moved members and members who never knew they had joined.', base: { partyBase: 1.5 } },
+  ],
   business: [
     { id: 'biz_dinner', label: 'Host a fundraising dinner', hours: 5, cost: 800, attr: 'organization', note: 'A hundred dollars a plate; the party remembers who filled the room.', base: { 'money.riding': 5000, donors: 12, partyBase: 2.5 } },
     { id: 'biz_chamber', label: 'Speak to the Chamber of Commerce', hours: 3, attr: 'oratory', note: 'Interest rates, the dollar and what Ottawa should do about both.', base: { 'groups.business': 1.5, profile: 1.5, press: 0.5 } },

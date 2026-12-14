@@ -228,6 +228,19 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
       who = pick('who', [`Lunch at the Rideau Club with ${minName}${on ? `, about ${on}` : ''}. You asked for nothing.`, `${minName} took your call and then your lunch invitation${on ? ` on ${on}` : ''}; the executive assistant came too and ate nothing.`]);
       said = pick('said', [`${minShort} wanted to know what business really thinks of ${figure}. You said it plainly, which ministers hear less often than they should.`, `You talked about the file for ten minutes and about the caucus for an hour. Both of you learned something.`, `Over coffee ${minShort} asked whether you had ever thought of the Senate. You changed the subject, slowly.`]);
       break;
+    // a party organiser (office.js POSITION_WORK.organiser)
+    case 'org_field':
+      who = pick('who', [`A field school in a church basement: ${n / 10} volunteers, a flip chart and a pot of coffee that ran out at nine.`, `You taught ${n / 10} volunteers how to read a poll map and how to knock on a door without being sent away.`, `The field school ran all Saturday; by four o'clock ${n / 20} of them could run a phone bank on their own.`]);
+      said = pick('said', [`They asked about ${figure}. You said the doors would tell them more than the papers do.`, `${own[0] || 'A member of the caucus'} dropped in for an hour and stayed for three.`, `One of the volunteers asked when the party would hold a convention. You wrote the name down.`]);
+      break;
+    case 'org_recruit':
+      who = pick('who', [`A long lunch with a high-school principal who might carry a riding nobody else wants.`, `You drove two hours to see a farm-equipment dealer the riding executive swears by. He said he would talk to his wife.`, `A woman who runs the biggest credit union in the county heard you out, then asked who the leader was going to be in five years.`]);
+      said = pick('said', [`They wanted to know what it costs, in money and in evenings. You told them the truth about both.`, `The talk turned to ${figure}, as it does.`, `${leader}'s office will want a name by the spring.`]);
+      break;
+    case 'org_list':
+      who = pick('who', [`You went through the membership lists for three ridings: ${n} names, a third of them out of date.`, `An afternoon with the lists: the dead, the moved and the members who never knew they had joined.`, `The lists for the region are clean for the first time since the last campaign.`]);
+      said = pick('said', [`The national director will see it in the numbers.`, `It is not work anyone notices until a nomination meeting goes wrong.`, `${own[0] || 'A member of the caucus'} asked for a copy. You said you would think about it.`]);
+      break;
     // a candidate waiting for the writ (office.js POSITION_WORK.candidate)
     case 'cand_team':
       who = pick('who', [`You spent the evening at ${president}'s kitchen table building the team: a campaign manager who has done it twice, an official agent who is an accountant, and a sign chairman with a truck.`, `${n / 10} people came to the first meeting of the campaign team in the back room of the Legion; you left with a manager, an agent and a phone-bank captain, and one name nobody would take.`, `You asked three people to run the campaign before one said yes. ${president} says the second refusal will be back by spring.`]);

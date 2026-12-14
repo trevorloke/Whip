@@ -1,24 +1,13 @@
 // Careers batch 6, item 4: every position has its own ladder, its own patrons and a next door.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { getWorld } from './_helpers.js';
-import { newGame, applyArchetype } from '../../engine/api.js';
-import { memoryStore } from '../../engine/save.js';
+import { asPosition } from './_helpers.js';
 import { POSITIONS } from '../../engine/creation.js';
 import { nextDoor, shownBars, hasPatron } from '../../engine/careers.js';
 import { LADDERS, ladderRound, rungIndex, hasColumn, tickLadder, ladderMerit, answerOffer, electionWeek } from '../../engine/ladders.js';
 
 const OWN = { mp: 'whip', candidate: 'association', senator: 'whip', staffer: 'principal', organiser: 'director', media: 'editor', mla: 'legislature', mayor: 'council', lobbyist: 'clients', union: 'members', business: 'board' };
 
-export async function asPosition(position, seed = 5) {
-  const world = await getWorld();
-  const base = applyArchetype(world, 'pc_peterborough_teacher');
-  const own = world.ridings.find((r) => r.winner1979 === 'PC' && !r.locked && r.mpNpcId);
-  const extra = position === 'mp' ? {} : position === 'candidate' ? { position, ridingId: own.id } : position === 'media' ? { position, outlet: 'O-globe', ridingId: null, ridingDeferred: true } : { position, ridingId: null, ridingDeferred: true };
-  const g = await newGame(world, { ...base, ...extra }, { seed, gmMode: 'mock', store: memoryStore(), settings: { turnWeeks: 1 }, mockOptions: { desk: true } });
-  g.noAutosave = true;
-  return g;
-}
 
 test('every position has a next door and its own patron on the Career page', async () => {
   assert.equal(Object.keys(POSITIONS).length, 11);

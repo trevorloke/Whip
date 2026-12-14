@@ -11,7 +11,7 @@ import { objCounters } from './activities.js';
 import { partyOf, sitsOutside } from './parties.js';
 import { isActive } from './npc.js';
 import { legState } from './legislation.js';
-import { ladderRound, ladderDoor } from './ladders.js';
+import { ladderRound, ladderDoor, objectiveDoable } from './ladders.js';
 
 // ------------------------------------------------------------------------------------------------ tracks
 export const TRACKS = Object.freeze({
@@ -149,6 +149,7 @@ const OBJ = {
     { id: 'duty_hours', text: 'Take 6 hours of extra House or whip duty', test: 'hours', acts: ['house_duty_extra', 'whip_duty'], n: 6, sitting: true },
     { id: 'casework_lt_10', text: 'Keep the casework queue under 10', test: 'casework_lt', n: 10, end: true },
     { id: 'confidence_votes', text: 'Attend every confidence vote', test: 'confidence_all', end: true, sitting: true },
+    { id: 'senate6', text: 'Six hours in the Senate chamber', test: 'hours', acts: ['senate_sitting'], n: 6, sitting: true },
   ],
   association: [
     { id: 'raise', text: 'Raise $3,000', test: 'raised', n: 3000 },
@@ -172,8 +173,61 @@ const OBJ = {
   donors: [
     { id: 'calls', text: 'Ten hours of fundraising calls', test: 'hours', acts: ['fundraising_calls'], n: 10 },
     { id: 'keep_list', text: 'Keep the donor list from shrinking', test: 'donors_kept', end: true },
+    { id: 'dinner', text: 'Host a fundraising dinner', test: 'work', ids: ['biz_dinner'], n: 1 },
+  ],
+  // the patrons of the positions outside the House (careers batch 6): each sets work the position can do
+  editor: [
+    { id: 'file3', text: 'File three stories that run', test: 'docs', kinds: ['news_story', 'column'], n: 3 },
+    { id: 'cover2', text: 'Cover two events for the desk', test: 'kind', kinds: ['cover'], n: 2 },
+    { id: 'interview2', text: 'Two interviews on the record', test: 'kind', kinds: ['interview'], n: 2 },
+  ],
+  readers: [
+    { id: 'write8', text: 'Eight hours at the typewriter', test: 'hours', acts: ['write_story'], n: 8 },
+    { id: 'column1', text: 'A column readers talk about', test: 'docs', kinds: ['column'], n: 1 },
+    { id: 'readers50', text: 'Readers at 50 or better', test: 'patron_at_least', patron: 'readers', n: 50, end: true },
+  ],
+  members: [
+    { id: 'bargain', text: 'Lead a round of bargaining', test: 'work', ids: ['union_bargain'], n: 1 },
+    { id: 'rally', text: 'Call a rally, or put the local behind a candidate', test: 'work', ids: ['union_rally', 'union_endorse'], n: 1 },
+    { id: 'members50', text: 'The members\' confidence at 50 or better', test: 'patron_at_least', patron: 'members', n: 50, end: true },
+  ],
+  clients: [
+    { id: 'sign', text: 'Sign a new client', test: 'clients_signed', n: 1 },
+    { id: 'brief2', text: 'Brief a minister\'s office twice', test: 'work', ids: ['lob_brief'], n: 2 },
+    { id: 'reception', text: 'Host a reception on the Hill', test: 'work', ids: ['lob_reception'], n: 1 },
+  ],
+  council: [
+    { id: 'chair2', text: 'Chair council twice', test: 'work', ids: ['mayor_council'], n: 2 },
+    { id: 'ottawa', text: 'Take the town\'s case to Ottawa', test: 'work', ids: ['mayor_ottawa'], n: 1 },
+    { id: 'ribbon', text: 'Open something', test: 'work', ids: ['mayor_ribbon'], n: 1 },
+  ],
+  legislature: [
+    { id: 'question2', text: 'Two questions in the legislature', test: 'work', ids: ['mla_question'], n: 2 },
+    { id: 'fedprov', text: 'Carry a federal-provincial file', test: 'work', ids: ['mla_file'], n: 1 },
+    { id: 'machine', text: 'Lend your machine to the federal riding', test: 'work', ids: ['mla_organise'], n: 1 },
+  ],
+  principal: [
+    { id: 'brief8', text: 'Eight hours briefing your principal', test: 'hours', acts: ['brief_principal'], n: 8 },
+    { id: 'speech6', text: 'Six hours on your principal\'s speeches', test: 'hours', acts: ['speechwrite'], n: 6 },
+  ],
+  director: [
+    { id: 'field', text: 'Run a field school for volunteers', test: 'work', ids: ['org_field'], n: 1 },
+    { id: 'recruit', text: 'Recruit a candidate', test: 'work', ids: ['org_recruit'], n: 1 },
+    { id: 'lists', text: 'Clean the membership lists', test: 'work', ids: ['org_list'], n: 1 },
+  ],
+  board: [
+    { id: 'chamber', text: 'Speak to the Chamber of Commerce', test: 'work', ids: ['biz_chamber'], n: 1 },
+    { id: 'minister', text: 'A word with the minister', test: 'work', ids: ['biz_minister'], n: 1 },
+    { id: 'appear', text: 'Speak for the company in public', test: 'appear', n: 1 },
   ],
 };
+// the party, for a position outside the caucus room: what it can do for the party in public
+const PARTY_OBJ = [
+  { id: 'tour', text: 'Four hours on a regional tour for the party', test: 'hours', acts: ['regional_tour'], n: 4 },
+  { id: 'appear2', text: 'Two public appearances', test: 'appear', n: 2 },
+  { id: 'release', text: 'Put out a press release', test: 'docs', kinds: ['press_release', 'statement'], n: 1 },
+];
+export const OBJECTIVES = OBJ;
 
 /** The current objective quarter: weeks 1–17 (prologue and summer), 18–31 (Q4 1979), then calendar quarters (D18). */
 export function objectiveQuarter(week) {
@@ -195,12 +249,18 @@ export function issueObjectives(state, world) {
   const sittingWeeks = countSitting(world, Q.from, Q.to);
   const rng = rngFor(state, 'objectives', Q.id);
   const issued = [];
+  const pos = p.position || 'mp';
   for (let [patron, menu] of Object.entries(OBJ)) {
     if (!hasPatron(state, patron)) continue; // a patron the position does not have sets no objectives
     const mpOnly = new Set(['attend_caucus', 'duty_hours', 'casework_lt_10', 'confidence_votes', 'committee', 'caucus_voice', 'clinics']);
-    if ((p.position || 'mp') !== 'mp') menu = menu.filter((o) => !mpOnly.has(o.id));
+    if (pos !== 'mp') menu = menu.filter((o) => !mpOnly.has(o.id));
+    if (patron === 'caucus' && pos !== 'mp' && pos !== 'senator') menu = [...menu, ...PARTY_OBJ.filter((o) => !(OBJ.leader.some((x) => x.id === o.id) && hasPatron(state, 'leader')))];
+    // only what the position can actually do this quarter (careers batch 6): activities it may book, documents it
+    // may write, its own work and appearances (ladders.js objectiveDoable)
+    menu = menu.filter((o) => objectiveDoable(state, world, o, sittingWeeks));
     if (!menu.length) continue;
     const ok = menu.filter((o) => !o.sitting || sittingWeeks >= 3).filter((o) => o.id !== 'confidence_votes' || (state.house?.pendingVotes || []).some((v) => v.week >= Q.from && v.week <= Q.to));
+    if (!ok.length) continue;
     const n = Math.min(ok.length, patron === 'caucus' || patron === 'donors' ? 2 : rng.int(2, 3));
     const items = rng.shuffle(ok).slice(0, n).map((o) => ({ id: `obj_${Q.id}_${patron}_${o.id}`, key: o.id, text: o.text, test: o.test, done: false }));
     const set = { patron, quarter: Q.id, fromWeek: Q.from, toWeek: Q.to, items, status: 'open', startDonors: Math.round(p.money.donors.count) };
@@ -217,9 +277,16 @@ function countSitting(world, a, b) {
 }
 function itemDone(state, set, item, atEnd) {
   const p = state.player;
-  const def = OBJ[set.patron].find((o) => o.id === item.key);
+  const def = OBJ[set.patron]?.find((o) => o.id === item.key) || PARTY_OBJ.find((o) => o.id === item.key);
+  if (!def) return false;
   const c = (p.objCounters || {})[set.quarter] || { hours: {}, docs: {}, confidenceVotes: {} };
+  const inQ = (w) => w >= set.fromWeek && w <= set.toWeek;
   switch (def.test) {
+    case 'work': return (p.office?.work || []).filter((w) => inQ(w.week) && def.ids.includes(w.id)).length >= def.n;
+    case 'kind': return (p.office?.work || []).filter((w) => inQ(w.week) && def.kinds.includes(w.kind)).length >= def.n;
+    case 'appear': return (p.office?.appearances || []).filter((a) => inQ(a.week)).length >= def.n;
+    case 'clients_signed': return (p.office?.book?.clients || []).filter((x) => inQ(x.since)).length >= def.n;
+    case 'patron_at_least': return atEnd && patronValue(state, def.patron) >= def.n;
     case 'hours': return def.acts.reduce((s, a) => s + (c.hours[a] || 0), 0) >= def.n;
     case 'docs': return def.kinds.reduce((s, k) => s + (c.docs[k] || 0), 0) >= def.n;
     case 'raised': return (c.raised || 0) >= def.n;

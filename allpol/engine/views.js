@@ -35,7 +35,7 @@ const FIXED_BLOCKS = { ...FIXED_SITTING, ...FIXED_RECESS };
 import { METER_LABELS, POSTS } from './rules/thresholds.js';
 import { DOC_KINDS } from './rules/writing.js';
 import { validatePlan, expected, repeatFactor, availableActivities, fixedBlocks } from './activities.js';
-import { bars as patronBars, shownBars, gates, nextDoor, merit } from './careers.js';
+import { bars as patronBars, shownBars, gates, nextDoor, merit, BAR_LABELS } from './careers.js';
 import { ladderMerit, ladderOf, rungLabel } from './ladders.js';
 import { ministerOf } from './cabinet.js';
 import { partyIds, partyOf } from './parties.js';
@@ -308,7 +308,7 @@ export function caucusView(state, world) {
   };
 }
 function objectivesView(state) {
-  return state.player.objectives.filter((o) => o.status === 'open' || o.quarter === state.player.objectiveQuarter).map((o) => ({ patron: o.patron, quarter: o.quarter, status: o.status, toWeek: o.toWeek, items: o.items.map((i) => ({ id: i.id, text: i.text, done: !!i.done })) }));
+  return state.player.objectives.filter((o) => o.status === 'open' || o.quarter === state.player.objectiveQuarter).map((o) => ({ patron: o.patron, label: o.patron === 'caucus' && !['mp', 'senator'].includes(state.player.position || 'mp') ? 'The party' : BAR_LABELS[o.patron] || o.patron, quarter: o.quarter, status: o.status, toWeek: o.toWeek, items: o.items.map((i) => ({ id: i.id, text: i.text, done: !!i.done })) }));
 }
 export function ridingView(state, world) {
   const p = state.player;
