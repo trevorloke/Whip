@@ -4,10 +4,10 @@
   "type": "module",
   "description": "AllPol: static ES-module game. No dependencies, no build step. This file only tells Node the .js files are ES modules and names the test scripts.",
   "scripts": {
-    "test": "node --test 'tests/engine/**/*.test.js' 'tests/content/**/*.test.js' 'tests/art/**/*.test.js'",
+    "test": "node --test 'tests/engine/**/*.test.js' 'tests/content/**/*.test.js' 'tests/art/**/*.test.js' 'tests/art/**/*.test.mjs'",
     "test:engine": "node --test 'tests/engine/**/*.test.js'",
     "test:content": "node --test 'tests/content/**/*.test.js'",
-    "test:art": "node --test 'tests/art/**/*.test.js'",
+    "test:art": "node --test 'tests/art/**/*.test.js' 'tests/art/**/*.test.mjs'",
     "test:ui": "node --test --test-concurrency=1 'tests/ui/**/*.test.mjs'",
     "sim": "node sim/run.js",
     "sim:econ": "node sim/econ.js",
