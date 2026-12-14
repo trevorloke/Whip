@@ -1,0 +1,143 @@
+/* AllPol: the desk. Things the player handles at the desk, each a piece of paper on a stock of its own:
+   Rolodex cards, the regard meter printed on them, the desk diary, conversations (the telephone log, the menu card,
+   the scrum, notes, letters, the telex), the staff's suggested week (a typed memo) and the likeness builder.
+   Linked after shell.css (the order of the sheets is in ARCH 9.10: print, shell, plates, studio, papers, boards,
+   desk, motion). Every rule here takes its ground and its ink from the same place: an artefact sets --stock (named in
+   the stock list of print.css) and reads --p-ink, which on a stock is always the dark ink, by day and by night. */
+
+/* ============================================================ 1. Rolodex cards */
+.ap-rolodex {
+  background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55);
+  padding: 24px 16px 16px; gap: 12px 16px; font: 400 14px/20px var(--f-sans); max-width: none; height: 100%; box-sizing: border-box;
+}
+/* the slot a Rolodex card hangs by */
+.ap-rolodex-hole { top: 8px; width: 40px; height: 6px; margin-left: -20px; border-radius: 0; background: transparent; border: 1px solid var(--p-rule); box-sizing: border-box; }
+.ap-rolodex h3 { font: 650 20px/24px var(--f-read); color: var(--p-ink); }
+.ap-rolodex .ap-author-role { color: var(--p-ink); }
+.ap-rolodex .ap-author-party, .ap-rolodex .ap-author-riding { color: var(--p-ink2); font-size: 13px; line-height: 18px; }
+.ap-rolodex .ap-meter { margin-top: 4px; }
+.ap-rolodex .ap-face { filter: none; }
+.ui-rolocard { height: 100%; transition: transform 120ms var(--ease); }
+.ui-rolocard:hover { transform: translateY(-2px); }
+.ui-rolocard:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.ui-cards-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+@media (prefers-reduced-motion: reduce) { .ui-rolocard:hover { transform: none; } }
+html.is-reduced .ui-rolocard:hover { transform: none; }
+
+/* ============================================================ 2. the regard meter
+   Five pips in the ink of the ground they stand on; the one that is true is filled, a range fills both ends and
+   hatches between; the word is printed once, beside them. Never colour alone, never a number. */
+.ap-meter--regard, .ap-meter--regard:not(:has(.ap-meter-label)) { display: inline-grid; grid-template-columns: auto auto minmax(0, 1fr); justify-content: start; align-items: center; column-gap: 8px; row-gap: 2px; max-width: 100%; font: 400 14px/18px var(--f-sans); color: var(--p-ink); }
+.ap-meter--regard:not(:has(.ap-meter-label)) { grid-template-columns: auto minmax(0, 1fr); }
+.ap-meter--regard .ap-meter-label, .ap-rolodex .ap-meter--regard .ap-meter-label { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); min-width: 0; }
+.ap-meter--regard .ap-rsegs { gap: 3px; }
+.ap-meter--regard .ap-rseg, .ap-rolodex .ap-rseg { width: 14px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--p-ink); border-radius: 0; background: transparent; box-shadow: none; }
+.ap-meter--regard .ap-rseg.is-lit { background: var(--p-ink); border-color: var(--p-ink); box-shadow: none; }
+.ap-meter--regard .ap-rseg.is-hatch { background: repeating-linear-gradient(45deg, var(--p-ink) 0 1.5px, transparent 1.5px 4px); }
+.ap-meter--regard .ap-meter-text { font: 700 14px/18px var(--f-sans); color: var(--p-ink); min-width: 0; }
+.ui-regard { flex-wrap: wrap; }
+
+/* ============================================================ 3. the desk diary */
+.ui-diary-wrap { border: 0; box-shadow: none; background: transparent; }
+.ui-diary-wrap > .ap-diary + .ap-diary { margin-top: 16px; }
+.ui-diary-wrap > .ui-help { margin-top: 8px; }
+.ap-diary { background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-rule); border-top: 3px solid var(--p-ink); border-radius: 0; box-shadow: none; font: 400 13px/18px var(--f-sans); }
+.ap-diary-head { align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 8px 12px; background: transparent; color: var(--p-ink); border-bottom: 1px solid var(--p-rule); font: 700 15px/20px var(--f-sans); }
+.ap-diary-hours { padding: 0; border-radius: 0; background: transparent; color: var(--p-ink); font: 700 13px/20px var(--f-sans); font-variant-numeric: tabular-nums lining-nums; }
+.ap-diary-day { padding: 8px; border-bottom: 1px solid var(--p-rule); }
+.ap-diary-day:last-child { border-bottom: 0; }
+@media (min-width: 700px) {
+  .ap-diary-day { border-right: 1px solid var(--p-rule); border-bottom: 0; min-height: 128px; }
+  .ap-diary-day:last-child { border-right: 0; }
+}
+.ap-diary-day.is-today { background: color-mix(in srgb, var(--a-tint-ochre) 30%, var(--stock)); }
+.ap-diary-date { font: 700 13px/18px var(--f-sans); color: var(--p-ink); }
+.ap-diary-date span { font: 400 12px/18px var(--f-sans); color: var(--p-ink2); font-variant-numeric: tabular-nums lining-nums; }
+.ap-diary-day.is-holiday .ap-diary-date { color: var(--p-red); }
+.ap-dentry { padding: 2px 4px 2px 6px; border-radius: 0; border-left: 3px solid var(--p-rule); background: transparent; color: var(--p-ink); font: 400 13px/17px var(--f-typed); }
+.ap-dentry--fixed { background: transparent; border-left-color: var(--a-carbon); }
+.ap-dentry--house { background: transparent; border-left-color: var(--p-green); }
+.ap-dentry--deadline { background: transparent; border-left-color: var(--p-red); font-weight: 700; }
+.ap-dentry--player { background: color-mix(in srgb, var(--a-tint-ochre) 45%, var(--stock)); border-left-color: var(--p-ink); }
+.ap-dentry--holiday { color: var(--p-red); border-left-color: var(--p-red); }
+
+/* ============================================================ 4. conversations
+   A conversation is one sheet; its head says what kind of meeting it is (the dial, the menu card, the microphones),
+   never a dark panel. What the other side said is boxed on the sheet; the player's own lines are on manila. */
+.ap-convo { background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55); }
+.ap-convo--scrum { --stock: var(--a-newsprint); }
+.ap-convo--telex { --stock: var(--a-canary); }
+.ap-convo .ap-convo-body, .ap-convo--note .ap-convo-body, .ap-convo--letter .ap-convo-body { background: transparent; padding: 16px; gap: 12px; }
+.ap-chrome, .ap-chrome--phone, .ap-chrome--dinner, .ap-chrome--lunch, .ap-chrome--drinks, .ap-chrome--scrum, .ap-chrome--note, .ap-chrome--letter, .ap-chrome--telex {
+  background: var(--stock, var(--p-bond)); color: var(--p-ink); border-radius: 0; border-bottom: 1px solid var(--p-rule); padding: 12px 16px; gap: 12px; transform: none; box-shadow: none;
+}
+.ap-chrome-who { font: 400 14px/18px var(--f-sans); color: var(--p-ink); }
+.ap-chrome-who b { font: 700 16px/20px var(--f-sans); color: var(--p-ink); }
+.ap-chrome-who i, .ap-chrome--note i, .ap-chrome--letter i { font: 400 13px/18px var(--f-sans); font-style: normal; color: var(--p-ink2); }
+.ap-chrome-sub, .ap-chrome--note .ap-chrome-sub, .ap-chrome--letter .ap-chrome-sub { font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
+.ap-note-fold { background: linear-gradient(225deg, var(--p-rule) 50%, transparent 50%); opacity: .45; }
+.ap-letterhead { border-bottom: 2px solid var(--a-carbon); }
+.ap-letterhead div { font: 400 12px/16px var(--f-sans); letter-spacing: .08em; color: var(--a-carbon); }
+.ap-letterhead b { font: 700 13px/16px var(--f-read); letter-spacing: .14em; }
+.ap-telex-band { font: 700 13px/18px var(--f-typed); color: var(--p-ink); border-bottom: 1px dashed var(--p-rule); }
+.ap-menucard { border: 1px solid var(--p-ink); outline: 3px double var(--p-rule); outline-offset: -7px; padding: 12px; color: var(--p-ink); }
+.ap-menucard-venue { font: italic 600 20px/24px var(--f-read); color: var(--p-ink); }
+.ap-menucard-sub { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.ap-chat { max-width: min(92%, calc(60ch + 80px)); }
+.ap-chat-bubble, .ap-convo .ap-chat-bubble, .ap-convo--note .ap-chat-bubble, .ap-convo--letter .ap-chat-bubble {
+  max-width: 60ch; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; padding: 8px 12px; font: 400 16px/24px var(--f-sans);
+}
+/* the player's own lines: a light stock of their own (manila), named in the stock list of print.css */
+.ap-chat.is-mine .ap-chat-bubble, .ap-convo .ap-chat.is-mine .ap-chat-bubble { background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; }
+.ap-convo--telex .ap-chat-bubble { font: 400 15px/22px var(--f-typed); text-transform: uppercase; }
+.ap-chat-who, .ap-convo--note .ap-chat-who, .ap-convo--letter .ap-chat-who { font: 400 12px/16px var(--f-sans); color: var(--p-ink2); font-variant-numeric: tabular-nums lining-nums; }
+.ap-chat-who .ap-name, .ap-chat-who .ap-name.is-me, .ap-convo--note .ap-chat-who .ap-name, .ap-convo--letter .ap-chat-who .ap-name { font-weight: 700; color: var(--p-ink); }
+.ap-chat-bubble p { margin: 4px 0 0; }
+.ap-chat-via { font-size: 13px; line-height: 18px; opacity: 1; color: var(--p-ink2); border-top: 1px dashed var(--p-rule); }
+
+/* ============================================================ 5. the suggested week: a typed memo with a red stamp */
+.ui-suggest { display: flow-root; margin: 16px 0; padding: 20px 20px 16px; background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55); font: 400 15px/22px var(--f-typed); }
+.ui-suggest-stamp { float: right; margin: -4px -4px 8px 16px; transform: rotate(-6deg); }
+.ui-suggest-stamp svg { width: 112px; }
+.ui-suggest > div { min-width: 0; }
+.ui-suggest b { font: 700 17px/24px var(--f-typed); color: var(--p-ink); }
+.ui-suggest p { margin: 8px 0 12px; font: 400 15px/22px var(--f-typed); color: var(--p-ink); }
+.ui-suggest .ui-prop-why { margin: 4px 0 8px; padding-left: 20px; font: 400 14px/20px var(--f-typed); color: var(--p-ink); }
+.ui-suggest .ui-kicker { margin: 12px 0 4px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-red); }
+.ui-suggest .ui-prop-more summary { min-height: 44px; display: flex; align-items: center; list-style: none; cursor: pointer; font: 400 14px/20px var(--f-typed); color: var(--p-ink); text-decoration: underline; text-underline-offset: 3px; }
+.ui-suggest .ui-prop-more summary::-webkit-details-marker { display: none; }
+.ui-suggest .ui-prop-more summary::before { content: '\25B8'; margin-right: 8px; text-decoration: none; display: inline-block; }
+.ui-suggest .ui-prop-more[open] summary::before { content: '\25BE'; }
+.ui-suggest .ui-prop-alts { clear: both; }
+.ui-suggest .ui-prop-alts > span, .ui-suggest .ui-sec { color: var(--p-ink); }
+
+/* ============================================================ 6. the likeness builder
+   Choices are square keys; the one chosen is the ink fill (the ink list in print.css); nothing is a pill. */
+.ap-ab { color: var(--p-ink); font: 400 14px/20px var(--f-sans); gap: 16px; }
+.ap-ab-preview { border-radius: 2px; border: 2px solid var(--p-ink); box-shadow: none; }
+.ap-ab-exprs { gap: 4px; }
+.ap-ab-expr { min-height: 36px; padding: 6px 12px; border: 1px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); font: 400 13px/18px var(--f-sans); }
+.ap-ab-expr.is-on { background: var(--p-ink); color: var(--p-on-ink); border-color: var(--p-ink); font-weight: 700; }
+.ap-ab-tools, .ap-ab-presets { gap: 8px; }
+.ap-ab-presets .ap-ab-label { flex-basis: 100%; }
+.ap-ab-presets .ap-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; letter-spacing: .06em; border-width: 1px; }
+.ap-ab-tabs { flex-wrap: wrap; overflow-x: visible; gap: 0 4px; border-bottom: 1px solid var(--p-rule); }
+.ap-ab-tab { min-height: 44px; padding: 10px 12px; font: 700 13px/18px var(--f-sans); color: var(--p-ink2); }
+.ap-ab-tab.is-on { color: var(--p-ink); border-color: var(--p-redfill); }
+.ap-ab-label { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); margin-bottom: 6px; }
+.ap-ab-chip span { min-height: 40px; padding: 9px 12px; border: 1px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); font: 400 14px/20px var(--f-sans); }
+.ap-ab-chip input:checked + span { font-weight: 700; }
+.ap-ab-chip input:focus-visible + span, .ap-ab-sw input:focus-visible + i { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.ap-ab-sw i { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--p-ink); box-sizing: border-box; }
+.ap-ab-sw input:checked + i { border-color: var(--p-ink); box-shadow: 0 0 0 2px var(--p-paper), 0 0 0 5px var(--p-ink); }
+.ap-ab-field--swatch { gap: 10px; }
+.ap-ab-field--range { grid-template-columns: minmax(88px, 110px) minmax(0, 1fr) 76px; }
+.ap-ab-field--range .ap-ab-label { text-transform: none; letter-spacing: 0; font: 400 14px/20px var(--f-sans); color: var(--p-ink); }
+.ap-ab-field--range input, .ap-ab-field--bool input { accent-color: var(--p-ink); }
+.ap-ab-field--range output { font: 400 13px/18px var(--f-sans); color: var(--p-ink); }
+.ap-ab-field--range .ap-ab-label::first-letter { text-transform: uppercase; }
+
+/* ============================================================ 7. My Office is a page, not a card
+   (life.css gives the builder's "office held" card the same class name; the page takes none of its box) */
+section.ui-office { position: static; border: 0; background: transparent; padding: 0; margin: 0; box-shadow: none; }

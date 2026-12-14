@@ -125,9 +125,9 @@ export function emblem(party, opts = {}) {
     + (mono ? '' : `<path d="M32.5 -32.5 A46 46 0 0 1 -32.5 32.5 A40 40 0 0 0 32.5 -32.5 Z" fill="${darken(P.color, 0.22)}"/>`)
     + `<circle r="31" fill="${mono ? 'none' : '#f7f1e1'}" stroke="${mono ? ink : '#141820'}" stroke-width="${mono ? 2 : 2.4}"/>`
     + (mono ? '' : rays(30, lighten(P.color, 0.78)) + `<circle r="30" fill="none" stroke="#e3b54a" stroke-width="1"/>`)
-    + ringText(NL, 38.5, NL.length > 20 ? 7.2 : 8.4, ink, -90, NL.length > 20 ? 300 : 250)
+    // the name round the rim is lettering only where it can be read: 12px and up at the size drawn (the name is always in the title and the label)
+    + ((NL.length > 20 ? 7.2 : 8.4) * px / 100 >= 12 ? ringText(NL, 38.5, NL.length > 20 ? 7.2 : 8.4, ink, -90, NL.length > 20 ? 300 : 250) : '')
     + `<g transform="scale(0.95)">${MOT(mono ? ink : P.color)}</g>`
-    + (mono ? '' : `<path d="M-38 -14 A40 40 0 0 1 -14 -38" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`)
     + `</svg>`;
 }
 

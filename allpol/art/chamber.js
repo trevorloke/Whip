@@ -111,7 +111,7 @@ export function chamber(view, opts = {}) {
   L.push(rect(26, 28, 30, 870, `fill="${C.brass}" opacity="0.5"`) + rect(572, 574, 30, 870, `fill="${C.brass}" opacity="0.5"`));
   // end galleries: press gallery over the Speaker (north), the Speaker's gallery at the door (south)
   L.push(rect(28, 572, 10, 30, `fill="#1c3a26"`) + rect(28, 572, 870, 890, `fill="#1c3a26"`));
-  const lab = `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="10" letter-spacing="2" fill="${C.cream}" text-anchor="middle" opacity="0.8"`;
+  const lab = `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="10" letter-spacing="2" fill="${C.cream}" text-anchor="middle"`;
   L.push(text(300, 23, 'PRESS GALLERY', lab, land ? -90 : 0));
   L.push(text(300, 883, "SPEAKER'S GALLERY", lab, land ? -90 : 0));
   // side labels, in the side galleries (players will not know the convention)
@@ -137,6 +137,7 @@ export function chamber(view, opts = {}) {
     L.push(figure(P(300, 74), C.gown, 9));
   }
   const spk = speakerSeat ? (v.speaker && v.speaker.name ? v.speaker.name : names[speakerSeat.mpId] || '') : '';
+  L.push(rect(246, 354, 116.5, 129, `rx="2" fill="#1c3a26"`)); // the label's own plate: gold lettering never stands on the oak of the dais
   L.push(text(300, 124, opts.committee ? 'IN COMMITTEE' : (v.speaker && v.speaker.gender === 'f' ? 'MADAM SPEAKER' : 'MR. SPEAKER'),
     `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="9" letter-spacing="1.6" fill="#f6d27a" text-anchor="middle"`, land ? -90 : 0).replace('<text', '<text class="ap-speaker-label"'));
   // pages on the dais steps
@@ -204,7 +205,7 @@ export function chamber(view, opts = {}) {
   const [b0x, b0y] = P(225, 800), [b1x, b1y] = P(375, 800);
   L.push(`<path d="M${n(b0x)} ${n(b0y)} L${n(b1x)} ${n(b1y)}" stroke="#b8913a" stroke-width="3.5"/><circle cx="${n(b0x)}" cy="${n(b0y)}" r="3.5" fill="#b8913a"/><circle cx="${n(b1x)}" cy="${n(b1y)}" r="3.5" fill="#b8913a"/>`);
   L.push(figure(P(300, 826), C.gown, 7, false, false, true));
-  const small = `font-family="Archivo, Arial, sans-serif" font-size="8.5" fill="${C.cream}" text-anchor="middle" opacity="0.75"`;
+  const small = `font-family="Archivo, Arial, sans-serif" font-size="8.5" fill="${C.cream}" text-anchor="middle"`;
   L.push(text(300, 846, 'SERGEANT-AT-ARMS', small, land ? -90 : 0));
   L.push(text(300, 812, 'THE BAR', small, land ? -90 : 0));
   L.push(text(300, 262, opts.committee ? 'MACE BELOW THE TABLE' : 'THE TABLE · THE MACE', small, land ? -90 : 0));
@@ -213,7 +214,7 @@ export function chamber(view, opts = {}) {
     const da = meAt.side === 'government' ? -1 : 1;
     const [tx, ty] = land ? [meAt.x, meAt.y + (da > 0 ? -18 : 20)] : [meAt.x + da * 20, meAt.y + 3];
     L.push(`<g class="ap-me" pointer-events="none"><circle class="ap-me-ring" cx="${n(meAt.x)}" cy="${n(meAt.y)}" r="11" fill="none" stroke="#f6d27a" stroke-width="2.2"/>`
-      + `<g transform="translate(${n(tx)} ${n(ty)})"><rect x="-13" y="-7" width="26" height="13" rx="3" fill="#f6d27a" stroke="${C.ink}" stroke-width="1"/><text y="3" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="8.5" letter-spacing="1" fill="${C.ink}">YOU</text></g></g>`);
+      + `<g transform="translate(${n(tx)} ${n(ty)})"><rect x="-17" y="-10" width="34" height="19" rx="2" fill="#f6d27a" stroke="${C.ink}" stroke-width="1"/><text y="3" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="8.5" letter-spacing="1" fill="${C.ink}">YOU</text></g></g>`);
   }
   // 8. the Clerk's tally card, in the aisle below the Table
   if (v.division) {

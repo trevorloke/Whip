@@ -48,7 +48,12 @@ test('five parties × four variants, with the party name as text and the token c
       if (variant !== 'mono') assert.ok(svg.toLowerCase().includes(c), `${p} ${variant} uses ${c}`);
       // the four 1979 parties' default badge is their real logo (an image file); every other emblem names the party in text
       if (variant === 'badge' && p !== 'OTH') { assert.match(svg, /<image href="[^"]*assets\/logos\/\w+\.png"/, `${p} badge is the real logo`); assert.ok(existsSync(new URL(svg.match(/<image href="([^"]+)"/)[1])), `${p} logo file ships`); }
-      else assert.match(svg, /<text[\s>]/, `${p} ${variant} names the party in text`);
+      else if (variant === 'rosette' || variant === 'flat') assert.match(svg, /<text[\s>]/, `${p} ${variant} names the party in text`);
+      else {
+        // the drawn disc carries the name round its rim only where the lettering reaches 12px; smaller, the name is in the title and the label
+        assert.match(A.emblem(p, { variant, logo: false, size: 200 }), /<text[\s>]/, `${p} ${variant} names the party in text at 200px`);
+        assert.doesNotMatch(A.emblem(p, { variant, logo: false, size: 40 }), /<text[\s>]/, `${p} ${variant} sets no lettering under 12px`);
+      }
     }
   }
 });

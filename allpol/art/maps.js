@@ -47,7 +47,10 @@ export function provinceMap(mapView, opts = {}) {
         lab.push(`<path d="M${n(x)} ${n(y)} L${small[0]} ${small[1]}" stroke="#3b3326" stroke-width="1.4" stroke-dasharray="3 3"/>`);
         [x, y] = small;
       }
-      lab.push(`<g class="ap-prov-label" transform="translate(${n(x)} ${n(y)})"><text text-anchor="middle" y="-4" font-size="${small ? 20 : 24}" font-weight="700" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="#1c1a17" stroke="${PAPER}" stroke-width="4" paint-order="stroke">${esc(code)}</text>${txt ? `<text text-anchor="middle" y="20" font-size="${small ? 18 : 21}" font-family="Archivo, Arial, sans-serif" fill="#1c1a17" stroke="${PAPER}" stroke-width="4" paint-order="stroke">${esc(txt)}</text>` : ''}${pv.playerHere ? '<circle cx="0" cy="30" r="6" fill="#e3b54a" stroke="#1c1a17" stroke-width="2"/>' : ''}</g>`);
+      // a label never stands on a party's colour: it has a paper plate of its own, whatever is underneath
+      const fs = small ? 20 : 24, fs2 = small ? 18 : 21;
+      const pw = Math.max(String(code).length * fs * 0.62, String(txt).length * fs2 * 0.6) + 14, ph = txt ? 52 : 28;
+      lab.push(`<g class="ap-prov-label" transform="translate(${n(x)} ${n(y)})"><rect x="${n(-pw / 2)}" y="-26" width="${n(pw)}" height="${ph}" fill="${PAPER}" stroke="#3b3326" stroke-width="1.2"/><text text-anchor="middle" y="-4" font-size="${fs}" font-weight="700" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="#1c1a17">${esc(code)}</text>${txt ? `<text text-anchor="middle" y="19" font-size="${fs2}" font-family="Archivo, Arial, sans-serif" fill="#1c1a17">${esc(txt)}</text>` : ''}${pv.playerHere ? `<circle cx="0" cy="${ph - 26 + 9}" r="6" fill="#e3b54a" stroke="#1c1a17" stroke-width="2"/>` : ''}</g>`);
     }
   }
   const legend = ORDER.filter((k) => k !== 'OTH').map((k, i) => `<g transform="translate(${30 + i * 150} ${MAP_H - 26})"><rect width="22" height="16" rx="3" fill="${PARTY[k].color}"/><text x="30" y="13" font-size="18" font-family="Archivo, Arial, sans-serif" fill="#1c1a17">${esc(PARTY[k].short)}</text></g>`).join('');

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import { serve } from './serve.mjs';
-import { audit, knownFor } from './_contrast.mjs';
+import { audit } from './_contrast.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -19,26 +19,6 @@ const LOOKS = ['poster', 'night'];
 // the four families of the print look (style bible 4): no text may be set in anything else
 const FAMILIES = ['Archivo', 'Newsreader', 'Courier Prime', 'UnifrakturMaguntia'];
 
-// Findings that are known and not yet fixed: skipped, but printed on every run. { selector, route, look } where
-// selector is a piece of the finding's path, and route or look may be '*'. Later work deletes entries; an entry
-// that no longer matches anything is printed as stale.
-const KNOWN = [
-  { selector: 'g > text', route: 'house', look: '*' },
-  { selector: 'svg.ap-chamber.ap-chamber--portrait > text', route: 'house', look: '*' },
-  { selector: 'svg.ap-chamber.ap-chamber--portrait > text.ap-speaker-label', route: 'house', look: '*' },
-  { selector: 'details.ui-prop-more > summary', route: 'office', look: 'night' },
-  { selector: 'div > b', route: 'office', look: 'night' },
-  { selector: 'div > p', route: 'office', look: 'night' },
-  { selector: 'p.ui-prop-alts > span', route: 'office', look: 'night' },
-  { selector: 'div.ap-meter.ap-meter--regard > span.ap-meter-text', route: 'people', look: '*' },
-  { selector: 'g.ap-prov-label > text', route: 'pulse', look: '*' },
-  { selector: 'svg.ap-emblem.ap-emblem--badge > text', route: 'pulse', look: '*' },
-  { selector: 'ol.ui-live-order > li.is-done', route: 'qp/turn', look: 'poster' },
-  { selector: 'g.ap-prov-label > text', route: 'results', look: '*' },
-  { selector: 'div.ui-title-card > h1.ui-title-name.ui-wordmark', route: 'title', look: 'poster' },
-  { selector: 'li > span.ap-rstamp.ap-rstamp--rumour', route: 'wrap', look: '*' },
-];
-
 test('every screen reads at AA contrast at 390 and 1280, day and night, and none scrolls sideways', { timeout: 900000 }, async () => {
   const srv = await serve(0);
   const browser = await chromium.launch();
@@ -47,7 +27,6 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
   const problems = [];
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   const findings = [];
-  const used = new Set();
   let checked = 0, sampled = 0;
   const stops = [];
   try {
@@ -73,7 +52,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
           checked += r.checked; sampled += r.sampled;
           const where = { route, look: lk, width: w };
           const all = [...r.failures, ...r.fonts.map((f) => ({ path: f.path, text: `"${f.text}" is set in ${f.family}, not one of the four families`, ratio: 0, need: 0 })), ...(r.overflow ? [{ path: 'overflow', text: `the page is ${r.overflow.scrollWidth}px wide in a ${r.overflow.innerWidth}px window`, ratio: 0, need: 0 }] : [])];
-          for (const f of all) { const ks = knownFor(KNOWN, f, where); for (const k of ks) used.add(k); findings.push({ ...where, ...f, known: ks.length > 0 }); }
+          for (const f of all) findings.push({ ...where, ...f });
         }
       }
       await page.setViewportSize({ width: 390, height: 844 });
@@ -102,6 +81,20 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     await go('#pm', '.ui-main', 'pm');
     const convo = await hrefOf('.ui-main a[href^="#pm/"]:not([href="#pm/new"])');
     if (convo) await go(convo, '.ui-main', 'pm/one');
+    // a conversation with a line of the player's own in it (their bubble was once dark type on a dark ground)
+    await page.evaluate(() => { location.hash = '#pm/new'; });
+    await page.waitForSelector('[data-pm-q]');
+    await page.fill('[data-pm-q]', 'Kempling'); await page.waitForTimeout(600);
+    await page.locator('[data-action="pm-to"]').first().click();
+    await page.waitForSelector('[data-action="pm-open"]');
+    await page.fill('[data-pm-topic]', 'the whip line on the excise tax');
+    await page.click('[data-action="pm-open"]');
+    await page.waitForFunction(() => location.hash.startsWith('#pm/t_'));
+    await page.fill('[data-pm-text]', 'Bill, Peg Hollis here. My riding is nervous about the gasoline tax. Can we talk before caucus?');
+    await page.click('[data-action="pm-send"]');
+    await page.waitForFunction(() => document.querySelectorAll('.ap-convo .ap-chat').length >= 2, null, { timeout: 15000 });
+    assert.ok(await page.locator('.ap-convo .ap-chat.is-mine').count(), 'the conversation holds a line of the player\'s own');
+    await look('pm/talk');
     await go('#office', '.ui-office', 'office');
     await go('#office/aides', '.ui-office', 'office/aides');
     await go('#office/staff', '.ui-office', 'office/staff');
@@ -151,13 +144,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
   }
   if (process.env.CONTRAST_DUMP) writeFileSync(process.env.CONTRAST_DUMP, JSON.stringify(findings, null, 1));
   const line = (f) => `${f.route} @${f.width} ${f.look}: ${f.path}${f.need ? ` | "${f.text}" ${f.fg} on ${f.bg} = ${f.ratio} (needs ${f.need}, ${f.size}px, ${f.how})` : ` | ${f.text}`}`;
-  const fresh = findings.filter((f) => !f.known);
-  const skipped = findings.length - fresh.length;
   console.log(`contrast: ${stops.length} screens x ${WIDTHS.length} widths x ${LOOKS.length} looks; ${checked} pieces of text checked (${sampled} against sampled pixels)`);
-  if (KNOWN.length) {
-    console.log(`KNOWN, skipped (${KNOWN.length} entries covering ${skipped} findings):`);
-    for (const k of KNOWN) console.log(`  ${used.has(k) ? '' : 'STALE '}${k.route} ${k.look}: ${k.selector}`);
-  }
   assert.deepEqual(problems, []);
-  assert.equal(fresh.length, 0, `${fresh.length} new contrast or overflow findings:\n${[...new Set(fresh.map(line))].slice(0, 80).join('\n')}`);
+  assert.equal(findings.length, 0, `${findings.length} contrast or overflow findings:\n${[...new Set(findings.map(line))].slice(0, 80).join('\n')}`);
 });

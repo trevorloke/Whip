@@ -205,8 +205,3 @@ export async function audit(page, { maxHeight = 15000, families = null } = {}) {
   }
   return { overflow, failures, fonts, checked: res.nodes.length, sampled };
 }
-
-/** The KNOWN entries that cover a finding: the entry's selector text appears in its path, and its route and look match ('*' = any). */
-export function knownFor(known, f, where) {
-  return known.filter((k) => f.path.includes(k.selector) && (k.route === '*' || k.route === where.route) && (k.look === '*' || k.look === where.look) && (!k.width || k.width === where.width));
-}

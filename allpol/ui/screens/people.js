@@ -25,9 +25,9 @@ function rolodex() {
   const r = g().view('rolodex');
   const groups = { all: 'Everyone', PC: 'Tories', LIB: 'Grits', NDP: 'New Democrats', SC: 'Créditistes', none: 'No party' };
   const list = r.people.filter((p) => filter === 'all' || (filter === 'none' ? !p.party : p.party === filter));
-  return `<section class="ui-rolodex"><header class="ui-pagehead"><h1>The Rolodex</h1><p>${r.count} cards. Regard is a word, never a number: Enemy, Cool, Neutral, Warm, Ally.</p></header>
+  return `<section class="ui-rolodex"><header class="ui-pagehead"><h1>The Rolodex</h1><p>${r.count} cards. Regard is a word, never a number: Enemy, Cold, Neutral, Warm, Ally.</p></header>
   <div class="ui-chips" role="group" aria-label="Filter">${Object.entries(groups).map(([k, l]) => `<button type="button" class="ui-btn ui-btn--small${filter === k ? ' ui-btn--gold' : ''}" data-action="rolo-filter" data-f="${k}">${esc(l)}</button>`).join('')}</div>
-  <div class="ui-cards-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p, { note: p.regard?.label })}</a>`).join('') || '<p class="ui-empty">No cards.</p>'}</div><p><a class="ui-btn" href="#pm/new">Find anyone by name: members, candidates past and present ›</a></p></section>`;
+  <div class="ui-cards-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p)}</a>`).join('') || '<p class="ui-empty">No cards.</p>'}</div><p><a class="ui-btn" href="#pm/new">Find anyone by name: members, candidates past and present ›</a></p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a person
@@ -49,7 +49,7 @@ function person(id) {
   const chans = Object.entries(CHANNELS).filter(([k]) => okCh.includes(k));
   void sitting;
   return `<section class="ui-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
-  <div class="ui-person-head">${art.face(w, { size: 'xl', frame: 'card', credit: true })}<div><h1>${esc(w.name)} ${w.party ? art.partyChip(w.party) : ''}</h1><p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="ui-dim">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}<b>${esc(w.regard.label)}</b></div>` : ''}</div></div>
+  <div class="ui-person-head">${art.face(w, { size: 'xl', frame: 'card', credit: true })}<div><h1>${esc(w.name)} ${w.party ? art.partyChip(w.party) : ''}</h1><p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="ui-dim">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}</div>` : ''}</div></div>
   <div class="ui-panel"><h2>Get in touch</h2><div class="ui-chips">${chans.map(([k, c]) => `<button type="button" class="ui-btn ui-btn--small" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}">${art.icon({ phone: 'telephone', note: 'scroll', meeting: 'handshake', dinner: 'glass', letter: 'envelope' }[k] || 'speech', { size: 14 })} ${esc(c.label)}</button>`).join('')}</div></div>
   ${v ? `<div class="ui-person-grid"><div class="ui-panel"><h2>What they remember</h2>${v.memory.length ? `<ul>${v.memory.slice(-8).reverse().map((m) => `<li>${esc(typeof m === 'string' ? m : m.text || m.label || '')}${m.week ? ` <i class="ui-dim">${esc(weekOfLabel(m.week))}</i>` : ''}</li>`).join('')}</ul>` : '<p class="ui-dim">Nothing yet. You are a name on a list.</p>'}
   <p>Favours: ${v.owed.toYou ? `they owe you ${v.owed.toYou}` : 'they owe you nothing'}; ${v.owed.byYou ? `you owe them ${v.owed.byYou}` : 'you owe them nothing'}.</p></div>

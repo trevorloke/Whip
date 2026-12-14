@@ -114,6 +114,7 @@
    they are named here: papers, Hansard, slips, the diary, Rolodex cards, in-tray cards, memos, the Wire. */
 .g-stock, .ap-paper, .ap-hansard, .ap-pollbox, .ap-slip, .ap-diary, .ap-rolodex, .ap-cartoon, .ap-radio, .ap-letterhead, .ap-env,
 .ap-chrome--note, .ap-chrome--letter, .ap-chrome--telex, .ap-convo--note .ap-convo-body, .ap-convo--letter .ap-convo-body,
+.ap-convo, .ap-chat.is-mine .ap-chat-bubble,
 article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui-hpaper, .ui-datecard, .ui-toast, .ap-toast {
   --stock: var(--a-bond);
   --p-paper: var(--stock); --p-bond: var(--a-bond); --p-sunk: var(--stock);
@@ -133,10 +134,10 @@ article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui
 .stock--newsprint, .ap-paper, .ui-waitcard, .ui-wait, .ui-cartoon { --stock: var(--a-newsprint); }
 .stock--bond { --stock: var(--a-bond); }
 .stock--pink, .ap-slip { --stock: var(--a-pink); }
-.stock--manila, article.ui-card, .ap-env { --stock: var(--a-manila); }
+.stock--manila, article.ui-card, .ap-env, .ap-chat.is-mine .ap-chat-bubble { --stock: var(--a-manila); }
 .stock--canary, .ui-wire, .ui-toast, .ap-chrome--telex { --stock: var(--a-canary); }
 /* party colours never carry a name on pink or manila: ink there */
-.stock--pink, .stock--manila, .ap-slip, article.ui-card, .ap-env { --party-PC-text: var(--a-ink); --party-LIB-text: var(--a-ink); --party-NDP-text: var(--a-ink); --party-SC-text: var(--a-ink); --party-OTH-text: var(--a-ink); }
+.stock--pink, .stock--manila, .ap-slip, article.ui-card, .ap-env, .ap-chat.is-mine .ap-chat-bubble { --party-PC-text: var(--a-ink); --party-LIB-text: var(--a-ink); --party-NDP-text: var(--a-ink); --party-SC-text: var(--a-ink); --party-OTH-text: var(--a-ink); }
 /* carbon copy: the one dark stock, bond-coloured type */
 .stock--carbon { --stock: var(--a-carbon); --p-bond: #35467A; --p-ink: var(--a-on-carbon); --p-ink2: #D5DAEA; --p-rule: #8E9BC6; --p-red: #FFB0A8; --p-blue: #C3D5FA; --p-green: #A6E0B8; --p-goldtext: #F0BD4A; --p-on-ink: var(--a-carbon);
   --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink); --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-card: var(--p-bond); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2); }
@@ -557,3 +558,68 @@ html.is-reduced .ui-toast { animation: none; }
 @keyframes pr-thump { from { transform: scale(1.15); } to { transform: none; } }
 html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
 @media (prefers-reduced-motion: reduce) { [data-stamp-in].is-armed.is-stamped { animation: none; } }
+
+/* ============================================================ 9. the sweep: what still spoke the old language */
+/* the breadcrumb is one line: the way back, then the page itself cut short (its full title is the heading below) */
+.ui-crumbs ol { flex-wrap: nowrap; gap: 0 6px; min-width: 0; font: 700 12px/20px var(--f-sans); letter-spacing: .1em; }
+.ui-crumbs li { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.ui-crumbs li:last-child { flex: 0 1 auto; overflow: hidden; }
+.ui-crumbs li:last-child > span { overflow: hidden; text-overflow: ellipsis; }
+.ui-crumbs li + li::before { margin: 0; color: var(--p-ink2); }
+@media (max-width: 599px) {
+  /* on a phone: the parent only, as the way back */
+  .ui-crumbs li:not(:nth-last-child(2)):not(:only-child) { display: none; }
+  .ui-crumbs li:nth-last-child(2)::before { content: '\2039'; }
+  .ui-crumbs li:nth-last-child(2) { flex: 0 1 auto; overflow: hidden; }
+  .ui-crumbs li:nth-last-child(2) > a { overflow: hidden; text-overflow: ellipsis; min-height: 32px; display: inline-flex; align-items: center; }
+}
+
+/* the Speaker's list: a name already heard keeps its full ink and gains a tick; nothing is faded */
+.ui-live-order { gap: 8px; }
+.ui-live-order li { display: inline-flex; align-items: center; min-height: 32px; padding: 2px 10px; border: 1px solid var(--p-rule); background: var(--p-bond); color: var(--p-ink); font: 700 14px/20px var(--f-sans); }
+.ui-live-order li.is-done { opacity: 1; background: transparent; color: var(--p-ink); font-weight: 400; }
+.ui-live-order li.is-done::after { content: ''; flex: none; width: 5px; height: 10px; margin: -3px 2px 0 8px; border: solid var(--p-ink); border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.ui-live-order li.is-now { border-color: var(--i-paper); }
+.ui-live-order li.is-mine { outline: 3px solid var(--p-redfill); outline-offset: 2px; }
+
+/* the steps to a convention: every step in view (they wrap), the ones behind keep their ink and gain a tick */
+.ui-cv-steps { flex-wrap: wrap; overflow-x: visible; gap: 8px; }
+.ui-cv-steps li { flex: 1 1 148px; max-width: 240px; padding: 8px 10px; border: 1px solid var(--p-rule); background: var(--p-bond); color: var(--p-ink); font: 400 13px/18px var(--f-sans); }
+.ui-cv-steps li small { color: var(--p-ink2); font-size: 12px; line-height: 16px; }
+.ui-cv-steps li.is-done { opacity: 1; background: transparent; }
+.ui-cv-steps li.is-done b::after { content: ''; display: inline-block; width: 5px; height: 10px; margin: 0 2px 1px 8px; border: solid var(--p-ink); border-width: 0 2px 2px 0; transform: rotate(40deg); }
+.ui-cv-steps li.is-now { border-color: var(--i-paper); }
+.ui-cv-steps li.is-now small { color: var(--i-ink2); }
+
+/* a system line in a thread: the time keeps to one line, under the sentence when there is no room beside it */
+.ui-post--system { flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 8px 0; font-size: 14px; line-height: 20px; }
+.ui-post--system > svg { align-self: center; }
+.ui-post--system > span { flex: 1 1 200px; min-width: 0; }
+.ui-post--system time { margin-left: auto; white-space: nowrap; font: 700 12px/20px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: tabular-nums lining-nums; }
+
+/* the Game Master's seal: the size of a face beside it, at every width */
+.ui-gm-seal { width: 56px; height: 56px; }
+.ui-gm-seal span { width: 40px; height: 40px; font-size: 16px; letter-spacing: .04em; }
+@media (min-width: 760px) { .ui-gm-seal { width: 96px; height: 96px; } .ui-gm-seal span { width: 64px; height: 64px; font-size: 24px; } }
+
+/* the title: the wordmark is printed on the card, in ink, whole */
+.ui-title-card > .ui-title-name { margin: 24px 0 8px; color: var(--p-ink); font-size: clamp(56px, 17vw, 96px); line-height: .96; }
+
+/* a rumour's stamp: full ink in a violet that reads on every paper */
+.ap-rstamp { opacity: 1; font: 700 12px/16px var(--f-sans); border-radius: 2px; }
+.ap-rstamp--rumour { color: #5B3391; }
+.ap-rstamp--denied { color: var(--a-ink); }
+
+/* share bars: the party's name is never cut; on a phone it has the line to itself, the bar and the figures under it.
+   The change is a triangle and a signed number (a square when nothing moved), never colour alone. */
+.ui-sharebars { gap: 8px; }
+.ui-sharebars li { grid-template-columns: minmax(96px, 34%) minmax(0, 1fr) auto auto; gap: 4px 8px; }
+.ui-sharebars li > b { font: 700 15px/20px var(--f-sans); font-variant-numeric: tabular-nums lining-nums; min-width: 6ch; text-align: right; }
+.ui-sharebars small { font: 700 12px/20px var(--f-sans); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; min-width: 5ch; }
+.ui-sharebars small.is-level { color: var(--p-ink2); }
+.ui-sb-track { height: 12px; background: var(--p-bond); border: 1px solid var(--p-ink); }
+@media (max-width: 599px) {
+  .ui-sharebars li { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .ui-sb-name { grid-column: 1 / -1; white-space: normal; overflow: visible; }
+}
+.ui-sb-track > span { box-sizing: border-box; border-right: 1.5px solid var(--p-ink); }

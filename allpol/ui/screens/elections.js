@@ -19,7 +19,7 @@ export function render({ sub, args }) {
 /** Horizontal share bars: rows [{party, pct, delta?}]. */
 export function shareBars(rows, { max = null, mine = null } = {}) {
   const m = max || Math.max(10, ...rows.map((r) => r.pct || 0));
-  return `<ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN(r.party) || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta >= 0 ? 'is-up' : 'is-down'}">${esc(sign(r.delta))}</small>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN(r.party) || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta > 0 ? 'is-up' : r.delta < 0 ? 'is-down' : 'is-level'}">${r.delta > 0 ? '▲ +' : r.delta < 0 ? '▼ −' : '■ '}${esc(Math.abs(r.delta))}<span class="ui-sr">${r.delta > 0 ? ' up' : r.delta < 0 ? ' down' : ' no change'}</span></small>` : ''}</li>`).join('')}</ul>`;
 }
 
 // A candidate's name opens their file: every candidate is a person who can be met, called and written about.
