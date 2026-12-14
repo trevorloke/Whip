@@ -23,6 +23,12 @@ const DEFAULTS = {
   HEARTBEAT_SECONDS: "15",
   GLOBAL_CACHE_SECONDS: "10",
   LOCK_VERIFY_MS: "150",
+  // Live art (API.md "Live art"). Inert until an image provider key is set; "off" is the kill switch.
+  ART_LIVE: "on",
+  ART_DAILY_USD: "2.00",
+  ART_MONTHLY_USD: "20.00",
+  ART_DAILY_IMAGES: "60",
+  ART_PLAYER_DAILY_IMAGES: "6",
 };
 
 function num(v, fallback) {
@@ -70,7 +76,27 @@ export function readConfig(env) {
     turnstileSecret: typeof env.TURNSTILE_SECRET === "string" && env.TURNSTILE_SECRET ? env.TURNSTILE_SECRET : null,
     // Only for local tests against a mock siteverify. Never set in wrangler.toml or the dashboard.
     turnstileVerifyUrl: env.TURNSTILE_VERIFY_URL ? String(env.TURNSTILE_VERIFY_URL) : "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+    art: {
+      live: get("ART_LIVE") === "on",
+      dailyMicros: usdToMicros(num(get("ART_DAILY_USD"), DEFAULTS.ART_DAILY_USD)),
+      monthlyMicros: usdToMicros(num(get("ART_MONTHLY_USD"), DEFAULTS.ART_MONTHLY_USD)),
+      dailyImages: num(get("ART_DAILY_IMAGES"), DEFAULTS.ART_DAILY_IMAGES),
+      playerDailyImages: num(get("ART_PLAYER_DAILY_IMAGES"), DEFAULTS.ART_PLAYER_DAILY_IMAGES),
+      // Only for local tests against a mock provider. Never set in wrangler.toml or the dashboard.
+      baseUrls: {
+        gemini: env.GEMINI_BASE_URL ? String(env.GEMINI_BASE_URL) : undefined,
+        openai: env.OPENAI_BASE_URL ? String(env.OPENAI_BASE_URL) : undefined,
+        xai: env.XAI_BASE_URL ? String(env.XAI_BASE_URL) : undefined,
+      },
+    },
   };
+}
+
+const set = (v) => typeof v === "string" && v.length > 0;
+
+/** Live art: is it switched on, and which image provider keys are set. Booleans only: never values. */
+export function artStatus(env) {
+  return { live: readConfig(env).art.live, gemini: set(env.GEMINI_API_KEY), openai: set(env.OPENAI_API_KEY), xai: set(env.XAI_API_KEY) };
 }
 
 /** What is missing for the GM endpoints to work. Booleans only: never values. */

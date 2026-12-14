@@ -37,3 +37,15 @@ SESSIONS_PER_IP_DAILY = "5"
 REQUESTS_PER_HOUR = "120"
 REQUESTS_PER_DAY = "400"
 HEARTBEAT_SECONDS = "15"
+
+# Live art (API.md "Live art", SETUP.md §9). Pictures of places, rooms and scenes made on demand, once each, for
+# every player. Inert until a provider key is set; the three keys are Pages SECRETS, never written here:
+#   wrangler pages secret put GEMINI_API_KEY --project-name whip
+#   wrangler pages secret put OPENAI_API_KEY --project-name whip
+#   wrangler pages secret put XAI_API_KEY --project-name whip
+# ART_LIVE = "off" is the kill switch: every request then gets the committed or drawn picture.
+ART_LIVE = "on"
+ART_DAILY_USD = "2.00"
+ART_MONTHLY_USD = "20.00"
+ART_DAILY_IMAGES = "60"
+ART_PLAYER_DAILY_IMAGES = "6"
