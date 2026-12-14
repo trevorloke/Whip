@@ -11,6 +11,7 @@ import { objCounters } from './activities.js';
 import { partyOf, sitsOutside } from './parties.js';
 import { isActive } from './npc.js';
 import { legState } from './legislation.js';
+import { ladderRound, ladderDoor } from './ladders.js';
 
 // ------------------------------------------------------------------------------------------------ tracks
 export const TRACKS = Object.freeze({
@@ -21,7 +22,31 @@ export const TRACKS = Object.freeze({
 });
 
 // ------------------------------------------------------------------------------------------------ bars (§4.5)
-export const BAR_LABELS = { leader: 'Leader', whip: 'Whip', caucus: 'Caucus', association: 'Riding association', constituents: 'Constituents', donors: 'Donors' };
+export const BAR_LABELS = { leader: 'Leader', whip: 'Whip', caucus: 'Caucus', association: 'Riding association', constituents: 'Constituents', donors: 'Donors',
+  // the patrons of the positions outside the House (careers batch 6)
+  members: 'Members', clients: 'Clients', council: 'Council and Ratepayers', legislature: 'The legislature', principal: 'Your principal', director: 'The national director', board: 'The board', editor: 'Editor', readers: 'Readers' };
+/** Whose confidence each position lives on (careers batch 6). The first listed is the position's own. */
+export const POSITION_PATRONS = Object.freeze({
+  mp: ['leader', 'whip', 'caucus', 'association', 'constituents', 'donors'],
+  candidate: ['association', 'constituents', 'leader', 'caucus', 'donors'],
+  senator: ['whip', 'leader', 'caucus', 'donors'],
+  staffer: ['principal', 'leader', 'caucus'],
+  organiser: ['director', 'leader', 'caucus', 'donors'],
+  media: ['editor', 'readers'],
+  mla: ['legislature', 'leader', 'caucus', 'association', 'constituents', 'donors'],
+  mayor: ['council', 'association', 'constituents', 'donors'],
+  lobbyist: ['clients', 'leader', 'caucus'],
+  union: ['members', 'leader', 'caucus', 'donors'],
+  business: ['board', 'donors', 'leader', 'caucus'],
+});
+const OWN_PATRONS = ['members', 'clients', 'council', 'legislature', 'principal', 'director', 'board', 'editor', 'readers'];
+/** A position patron's standing (0-100), kept in p.patrons once it has moved; until then read from what the player already has. */
+export function patronValue(state, id) {
+  const p = state.player, m = p.meters;
+  if (p.patrons?.[id] != null) return p.patrons[id];
+  const seed = { editor: 40 + m.press / 3, readers: 30 + m.profile / 2, members: 45 + (p.groups?.labour || 0) / 4, clients: 45, council: 40 + m.local / 4, legislature: 50, principal: 50 + m.caucus / 5, director: 45 + m.caucus / 5, board: 50 }[id];
+  return round(clamp(seed ?? 50, 0, 100), 1);
+}
 export const leaderScore = (m) => clamp(0.4 * m.leader.loyalty + 0.6 * m.leader.competence - 0.5 * m.leader.liability, 0, 100);
 
 /** The six patron bars for an MP, as views over existing meters (§4.5). */
@@ -35,6 +60,7 @@ export function bars(state) {
     constituents: { value: m.local, parts: [{ label: 'Local', value: m.local }, { label: 'Open cases', value: p.caseQueue.length }] },
     donors: { value: p.money.donors.confidence, parts: [{ label: 'Donors', value: Math.round(p.money.donors.count) }, { label: 'Avg gift $', value: p.money.donors.avgGift }] },
   };
+  for (const id of OWN_PATRONS) if ((POSITION_PATRONS[state.player.position || 'mp'] || []).includes(id)) v[id] = { value: patronValue(state, id), parts: [] };
   return Object.entries(v).map(([id, x]) => ({ id, patron: id, label: BAR_LABELS[id], value: round(x.value, 1), band: x.value < 15 ? 'collapsed' : x.value < 30 ? 'low' : x.value >= 70 ? 'high' : 'ok', parts: x.parts }));
 }
 /** The underlying meter a bar rule moves (§4.5: "a rule that moves a bar applies to the underlying meter"). */
@@ -44,27 +70,35 @@ function moveBar(state, id, amount, reason) {
   // penalties land in full
   if (id === 'whip') return applyDelta(state, { path, amount: amount * 2, reason, kind: amount < 0 ? 'system' : 'event', noCurve: amount < 0 });
   if (id === 'donors') { state.player.money.donors.confidence = clamp(state.player.money.donors.confidence + amount, 0, 100); return amount; }
+  if (OWN_PATRONS.includes(id)) return movePatron(state, id, amount, reason);
   return applyDelta(state, { path, amount, reason, kind: amount < 0 ? 'system' : 'event', noCurve: amount < 0 });
 }
 
-/** Which patrons a position has: a reporter has no party room, nobody outside the House has a whip, no riding means nobody at home. */
+/** Move a position patron's standing (the ledger names it). */
+export function movePatron(state, id, amount, reason) {
+  const P = (state.player.patrons ||= {});
+  const was = patronValue(state, id);
+  P[id] = round(clamp(was + amount, 0, 100), 1);
+  const got = round(P[id] - was, 2);
+  if (got) (state.player.patronLog ||= []).push({ week: state.week, id, amount: got, reason });
+  if ((state.player.patronLog || []).length > 60) state.player.patronLog.splice(0, state.player.patronLog.length - 60);
+  return got;
+}
+/** Which patrons a position has (POSITION_PATRONS): nobody outside a party room has a leader to please, no riding means nobody at home. */
 export function hasPatron(state, id) {
   const p = state.player, pos = p.position || 'mp';
-  if (pos === 'media') return false;
+  if (!(POSITION_PATRONS[pos] || POSITION_PATRONS.mp).includes(id)) return false;
   if (['leader', 'whip', 'caucus'].includes(id) && sitsOutside(state)) return false; // no party room: nobody there to please or to lose
-  if (id === 'whip') return pos === 'mp' || pos === 'senator';
-  if (id === 'association' || id === 'constituents') return !p.ridingDeferred && ['mp', 'candidate', 'mla', 'mayor'].includes(pos);
-  if (id === 'donors') return !['lobbyist', 'staffer'].includes(pos);
+  if (id === 'association' || id === 'constituents') return !p.ridingDeferred && !!p.ridingId;
   return true;
 }
 /** The bars shown on the Career page: the patrons this position has; a reporter's standing is with readers and sources. */
 export function shownBars(state) {
   const p = state.player, m = p.meters;
-  if ((p.position || 'mp') === 'media') {
-    const band = (v) => (v < 15 ? 'collapsed' : v < 30 ? 'low' : v >= 70 ? 'high' : 'ok');
-    return [{ id: 'press', patron: 'press', label: 'Standing in the Gallery', value: round(m.press, 1), band: band(m.press), parts: [] }, { id: 'profile', patron: 'profile', label: 'Readers who know your byline', value: round(m.profile, 1), band: band(m.profile), parts: [] }];
-  }
-  return bars(state).filter((b) => hasPatron(state, b.id)).map((b) => (b.id === 'caucus' && (p.position || 'mp') !== 'mp' && p.position !== 'senator' ? { ...b, label: 'The party' } : b));
+  const band = (v) => (v < 15 ? 'collapsed' : v < 30 ? 'low' : v >= 70 ? 'high' : 'ok');
+  if ((p.position || 'mp') === 'media') return [...bars(state).filter((b) => hasPatron(state, b.id)), { id: 'press', patron: 'press', label: 'Standing in the Gallery', value: round(m.press, 1), band: band(m.press), parts: [] }];
+  const order = POSITION_PATRONS[p.position || 'mp'] || [];
+  return bars(state).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)).filter((b) => hasPatron(state, b.id)).map((b) => (b.id === 'caucus' && (p.position || 'mp') !== 'mp' && p.position !== 'senator' ? { ...b, label: 'The party' } : b));
 }
 /** 30/15 thresholds: warnings and collapses, once per crossing (Resolve step 12). Returns slips for the in-tray. */
 export function checkBars(state, world) {
@@ -91,9 +125,19 @@ export function checkBars(state, world) {
   p.bars = Object.fromEntries(bars(state).map((b) => [b.id, { value: b.value, band: b.band, collapsed: flags[b.id]?.collapsed || false }]));
   return slips;
 }
+const PATRON_WARN = {
+  editor: 'The editor wants a word: the desk has had thin copy from you, or none.', readers: 'Letters to the editor ask what happened to your byline.',
+  members: 'The executive board says the members are asking what their dues buy.', clients: 'A client has asked for a meeting about the retainer.',
+  council: 'Council is restless, and the ratepayers\' association has booked the hall.', legislature: 'The House leader says your seat in the legislature is looking empty.',
+  principal: 'Your principal asked, in front of the others, where the briefing was.', director: 'The national director wants to know what you have been doing in the field.',
+  board: 'The chairman of the board would like a quiet lunch.',
+};
 function warningSlip(state, world, b) {
   const p = state.player;
   const from = { leader: state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party], whip: p.people.deputy_whip || (p.party === (state.government?.party || 'PC') ? officersNow(state, world).chiefGovernmentWhip : p.party === officersNow(state, world).opposition ? officersNow(state, world).chiefOppositionWhip : state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party]), caucus: p.people.deputy_whip, association: p.association.presidentNpcId, constituents: p.people.local_editor, donors: p.people.treasurer }[b.id];
+  const own = { editor: p.people?.editor || null, principal: p.people?.principal || null, director: p.people?.director || null };
+  if (!from && own[b.id]) return { id: `s_bar_${b.id}_${state.week}`, from: own[b.id], week: state.week, text: PATRON_WARN[b.id], options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
+  if (PATRON_WARN[b.id]) return { id: `s_bar_${b.id}_${state.week}`, from: from || p.staff?.la || null, week: state.week, text: PATRON_WARN[b.id], options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
   const text = { leader: "The leader's office has noticed.", whip: 'The whip wants a word about attendance and loyalty.', caucus: 'Colleagues are cooling on you.', association: 'The association president called: the executive is restless.', constituents: 'The local weekly asks where its MP has been.', donors: "A big donor has stopped returning calls." }[b.id];
   return { id: `s_bar_${b.id}_${state.week}`, from, week: state.week, text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
 }
@@ -275,8 +319,9 @@ export function gates(state, world, post) {
 
 /** The Career screen's "next door": the nearest gate, its 1–3 unmet requirements and what moves them. */
 export function nextDoor(state, world) {
-  // the caucus ladder is for a sitting member: nobody else is shown a door that is not theirs
-  if ((state.player.position || 'mp') !== 'mp' || state.player.seatless) return null;
+  // the caucus ladder is for a sitting member; every other position climbs its own (ladders.js)
+  if ((state.player.position || 'mp') !== 'mp') return ladderDoor(state, world);
+  if (state.player.seatless) return null;
   const held = new Set(state.player.posts.map((x) => x.post));
   const p = state.player;
   if (state.parties?.[p.party]?.leaderId === p.id) return { post: 'leader', label: state.government?.pm === p.id ? 'Prime Minister' : 'Party leader', ok: true, unmet: [], note: state.government?.pm === p.id ? 'You lead the government. The door now is the next election: keep the House and the country.' : 'You lead the party. The next door is government: win the House, or bring the government down and win the election after.', ...roundInfo(state), counts: [] };
@@ -503,7 +548,7 @@ export function careerRounds(state, world, wk = state.week) {
       const has05 = p.posts.some((x) => tierOf(x) === 0.5), has1 = p.posts.some((x) => tierOf(x) >= 1);
       if (!has1) { const d = tier1Round(state, world); if (d) out.push(d); if (!has05 && !d?.won) { const d2 = selectionRound(state, world); if (d2) out.push(d2); } }
     }
-  } else if (typeof ladderRound === 'function') { const d = ladderRound(state, world, causes); if (d) out.push(d); }
+  } else { const d = ladderRound(state, world, causes); if (d) out.push(d); }
   B.rounds.push({ week: wk, causes, vacancies: vac.map((v) => v.post), debriefs: out.map((d) => ({ tier: d.tier, won: !!d.won, post: d.post || null })) });
   if (B.rounds.length > 40) B.rounds.splice(0, B.rounds.length - 40);
   state.log.push({ week: wk, type: 'career_round', causes });

@@ -12,7 +12,7 @@ import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
 import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
-import { INST_BY_ID, instShown, hasRiding, homeBase, clerkFile, arrivalSnap, boardAccess } from '../bridge.js';
+import { INST_BY_ID, instShown, hasRiding, homeBase, clerkFile, arrivalSnap, boardAccess, hasColumn } from '../bridge.js';
 import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine, instRecord } from './recordposts.js';
 import { weekPressers } from '../../engine/gallery.js';
 
@@ -63,7 +63,7 @@ export function roleFlags(s = st()) {
   // member suspended from caucus still sees the party's rooms, locked, with the way back on the door
   const ms = pos === 'media' ? 'none' : s.membership?.status || (p.party === 'OTH' ? 'independent' : 'member');
   const independent = ms === 'independent', suspended = ms === 'suspended';
-  return { mp, gov, cabinet, partyMember: pos !== 'media' && !independent, caucus: (mp || pos === 'senator') && !independent, pmo: gov && (cabinet || pos === 'staffer'), media: pos === 'media', govParty: s.government?.party || 'PC', independent, suspended, outside: independent || suspended, cardParty: suspended ? s.membership?.home || p.party : p.party };
+  return { mp, gov, cabinet, partyMember: pos !== 'media' && !independent, caucus: (mp || pos === 'senator') && !independent, pmo: gov && (cabinet || pos === 'staffer'), media: pos === 'media', column: hasColumn(s), govParty: s.government?.party || 'PC', independent, suspended, outside: independent || suspended, cardParty: suspended ? s.membership?.home || p.party : p.party };
 }
 const weeksBack = (n, from = st().week) => Array.from({ length: n }, (_, i) => from - i).filter((x) => x >= 1);
 const sittingWeeks = (n) => { const w = W(); return weeksBack(30).filter((x) => isSitting(w, x)).slice(0, n); };
@@ -117,7 +117,7 @@ const CORNER = makeCorner({ P });
 // ------------------------------------------------------------------------------------------------ the institutions
 // The rooms around politics (owner feedback 7 Dec): each board is a real place with its own record, a reference post
 // with graphics, the week's threads and things to do that cost hours (engine/institutions.js, ui/forum/institutions.js).
-const instKinds = (id) => (c) => (['bank', 'court', 'auditor', 'fmc'].includes(id) ? (c.media ? ['news_story', 'column', 'post'] : ['statement', 'op_ed', 'post']) : ['post']);
+const instKinds = (id) => (c) => (['bank', 'court', 'auditor', 'fmc'].includes(id) ? (c.media ? ['news_story', ...(c.column ? ['column'] : []), 'post'] : ['statement', 'op_ed', 'post']) : ['post']);
 const cap1 = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 function instBoard(id, o = {}) {
   const B = INST_BY_ID[id];
@@ -171,7 +171,7 @@ const CATS = [
     { id: 'editorials', name: 'Editorials and polls', icon: 'ballot_box', desc: 'What the papers think and what the pollsters say. Each pollster has a lean; each paper has a stance.', kinds: () => ['letter'], threads: editorialThreads },
     { id: 'releases', name: 'Press releases', icon: 'typewriter', desc: 'Every MP\'s and party\'s releases, one thread each. Only the Game Master answers a release; then it closes.', kinds: () => ['press_release'], threads: releaseThreads },
     { id: 'scrums', name: 'Scrums', icon: 'microphone', desc: 'Outside the Chamber after QP: reporters, notebooks and microphones.', kinds: () => [], threads: scrumThreads },
-    { id: 'columns', name: 'Columns and op-eds', icon: 'quill', desc: 'The Commentariat, each with a voice, and your own op-eds: both staffers read them before the paper does.', kinds: (c) => (c.media ? ['news_story', 'column'] : ['op_ed', 'letter']), threads: columnThreads },
+    { id: 'columns', name: 'Columns and op-eds', icon: 'quill', desc: 'The Commentariat, each with a voice, and your own op-eds: both staffers read them before the paper does.', kinds: (c) => (c.media ? ['news_story', ...(c.column ? ['column'] : [])] : ['op_ed', 'letter']), threads: columnThreads },
     { id: 'letters', name: 'Letters to the editor', icon: 'envelope', desc: 'Readers write in. So can you.', kinds: () => ['letter'], threads: letterThreads },
     { id: 'broadcast', name: 'Radio and television', icon: 'tv', desc: "CBC's The National, Radio-Canada's Téléjournal, CTV News, and the open-line show on your local AM station.", kinds: () => ['callin'], threads: broadcastThreads },
     { id: 'gossip', name: 'Gallery gossip', icon: 'eye', desc: 'What the Press Gallery hears in the corridors. Rumours, confirmed and denied.', kinds: () => [], threads: gossipThreads },

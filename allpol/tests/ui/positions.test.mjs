@@ -54,6 +54,21 @@ test('a Gallery reporter: press badge, a desk, events to cover, interviews, no M
     }
     await go('#compose/columns/news_story', 'form.ui-composer');
     await overflow('story composer');
+    // the reporter's own ladder (careers batch 6): no column until the editor gives you one; then a rival calls
+    assert.doesNotMatch(html, /Your column/, 'no column for a new reporter');
+    await go('#career', '.ui-ladder');
+    assert.match(await page.locator('.ui-ladder').innerText(), /Gallery reporter \(you are here\)[\s\S]*Columnist/);
+    assert.match(await page.locator('.ui-door').innerText(), /Columnist/);
+    assert.match(await page.locator('.ui-bars').innerText(), /Editor[\s\S]*Readers/);
+    await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; s.player.ladder = { position: 'media', rung: 'columnist', since: s.week, history: [], terms: 0 }; s.player.offers = [{ id: 'offer_x', outlet: 'O-star', outletName: 'The Toronto Star', rung: 'bureau_chief', rungLabel: 'Ottawa bureau chief', week: s.week, expires: s.week + 4, status: 'open' }]; });
+    await go('#office', '.ui-office');
+    assert.match(await page.locator('.ui-office').innerHTML(), /Your column/, 'a columnist has the column');
+    await go('#career', '.ui-offers');
+    await overflow('career with an offer');
+    await page.click('[data-action="offer"][data-how="accept"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.outlet === 'O-star');
+    await page.waitForSelector('.ui-ladder');
+    assert.match(await page.locator('.ui-ladder').innerText(), /Ottawa bureau chief \(you are here\)/);
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

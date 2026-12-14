@@ -26,3 +26,4 @@ export { regard as regardOf } from '../engine/npc.js';
 export { partyLine, govLineOf, lineWords } from '../engine/house.js';
 export { partyName, partyIds } from '../engine/parties.js';
 export { boardAccess } from '../engine/cabinet.js';
+export { hasColumn } from '../engine/ladders.js';

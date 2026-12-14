@@ -30,6 +30,7 @@ import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, ap
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
 import { tickCabinet } from './cabinet.js';
 import { tickLeaderOffice } from './leader.js';
+import { tickLadder } from './ladders.js';
 import { checkBars, checkObjectives, issueObjectives, assignCommittee, nextDoor, objectiveQuarter, careerRounds } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
 import { situation, tvGraphics, forumSlots, deskForumPost, DESK_THREAD_POSTS, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
@@ -270,6 +271,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   let debrief = null;
   // the rounds run every quarter, at the session's selection weeks and on a vacancy, for every position (careers.js)
   { const ds = careerRounds(state, world, wk); if (ds.length) debrief = ds.find((d) => d.won) || ds[ds.length - 1]; }
+  tickLadder(state, world);   // the position's own patrons, and a mayor's or a provincial member's election (ladders.js)
   // 12. careers: bars, objectives, NMR, next door
   const barSlips = checkBars(state, world);
   for (const s of barSlips) if (!state.inbox.slips.some((x) => x.id === s.id)) state.inbox.slips.push(s);

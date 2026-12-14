@@ -3,7 +3,7 @@
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
 import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, turnOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
-import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, partyLine, dayLabel } from '../bridge.js';
+import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, partyLine, dayLabel, hasColumn } from '../bridge.js';
 import { composeHref } from './forum.js';
 import { freezeWeek } from '../forum/boards.js';
 import { openWaiting } from '../kit/waiting.js';
@@ -96,7 +96,7 @@ function writeLinks(d) {
   if (mp && s.house.maidenSpeechOffered && !s.player.maiden.speech) items.push(['maiden_speech', 'Your maiden speech', 'mace']);
   if (mp || pos === 'senator') items.push(['caucus_speech', 'A word in caucus', 'people']);
   if ((mp || pos === 'senator') && s.player.party === s.government?.party) items.push(['caucus_submission', 'A caucus committee submission', 'scroll']);
-  if (pos === 'media') return [['news_story', 'A news story', 'newspaper'], ['column', 'Your column', 'quill']].map(([k, l, ic]) => `<a class="ui-write ui-write--ink" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('');
+  if (pos === 'media') return [['news_story', 'A news story', 'newspaper'], ...(hasColumn(s) ? [['column', 'Your column', 'quill']] : [])].map(([k, l, ic]) => `<a class="ui-write ui-write--ink" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('');
   if (pos !== 'mp') items.push(['op_ed', 'An op-ed for a daily paper', 'quill']);
   items.push(['pitch_letter', 'A pitch letter to a minister', 'envelope']);
   return items.map(([k, l, ic]) => `<a class="ui-write ui-write--${WRITE_COL[k] || 'gold'}" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('')

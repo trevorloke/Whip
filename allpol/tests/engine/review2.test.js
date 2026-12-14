@@ -29,7 +29,9 @@ const allText = (x, out = []) => { if (typeof x === 'string') out.push(x); else 
 test('positions see only what is theirs: no door, whip, caucus diary, LA or deal menus for a reporter; no riding people without a riding', async () => {
   const g = await as('media');
   const p = g.state.player;
-  assert.equal(g.view('career').nextDoor, null, 'the caucus ladder is a member\'s');
+  // the caucus ladder is a member's; a reporter's door is on the paper's own ladder (careers batch 6)
+  assert.equal(g.view('career').nextDoor.post, 'columnist', 'a reporter\'s next door is a column');
+  assert.ok(!g.view('career').nextDoor.ladder.some((r) => /caucus|committee|secretary/i.test(r.label)));
   assert.ok(!g.view('career').bars.some((b) => /Whip|Caucus|Riding|Constituents|Donors|Leader/.test(b.label)), 'a reporter has no patrons in a party');
   assert.ok(g.view('desk').bars.find((b) => b.id === 'party').none);
   assert.ok(!g.view('desk').bars.find((b) => b.id === 'purse').parts.some((x) => /Riding|Donors/.test(x.label)));

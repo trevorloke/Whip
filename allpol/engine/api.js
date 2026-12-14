@@ -41,6 +41,7 @@ import { partyView, partyAct as partyDo, historyView as partyHistory } from './p
 import * as backstory from './backstory.js';
 import * as cabinetC from './cabinet.js';
 import * as leaderC from './leader.js';
+import * as laddersC from './ladders.js';
 import { withGameYear, yearOf } from './gameyear.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
@@ -610,6 +611,8 @@ export class Game {
   }
   // -------------------------------------------------------------------------------------------- the leader's office (careers batch 6)
   /** The leader's office: critics, the opposition day, non-confidence, the caucus chair, the tour (null unless the player leads). */
+  /** A rival outlet's offer: accept or decline (careers batch 6, ladders.js). */
+  answerOffer(id, how) { const r = laddersC.answerOffer(this.state, this.world, id, how); if (r.ok) this.changed(); return r; }
   leader() { if (leaderC.ensureLeaderOffice(this.state, this.world)) this.changed(); return leaderC.leaderView(this.state, this.world); }
   /** 'critic' (file, npcId), 'oppday' (issueId), 'nonconfidence', 'chair' (tone), 'tour' (region). */
   leaderAct(act, arg = null, arg2 = null) {

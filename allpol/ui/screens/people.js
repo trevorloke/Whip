@@ -68,7 +68,7 @@ function career() {
   return `<section class="ui-career"><header class="ui-pagehead"><h1>${esc(c.who.name)}</h1><p>${esc(c.who.role)}${s.player.position === 'media' ? '' : ` · ${esc(c.membership || partyLong(s.player.party))}`} · ${esc(weekOfLabel(s.week))}</p></header>
   <div class="ui-career-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: c.who.name, riding: s.player.ridingDeferred ? '' : r?.name || '' }) : art.face(c.who, { size: 'xl', frame: 'card' })}<button type="button" class="ui-btn ui-btn--small" data-action="edit-look">Change your likeness</button><div id="ui-builder" class="ui-builder" hidden></div></div>
   <div><div class="ui-panel"><h2>Where you stand</h2><ul class="ui-bars">${c.bars.map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
-  ${doorPanel(c)}</div></div>
+  ${doorPanel(c)}${ladderPanel(c)}</div></div>
   <div class="ui-panel"><h2>This quarter's objectives</h2>${c.objectives.map((o) => `<div class="ui-obj"><h3>${esc(o.patron.charAt(0).toUpperCase() + o.patron.slice(1))} <span class="ui-chip">${esc(o.status)}</span></h3><ul>${o.items.map((i) => `<li class="${i.done ? 'is-done' : ''}">${i.done ? '✓' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`).join('') || '<p class="ui-dim">None set.</p>'}</div>
   <div class="ui-panel"><h2>Milestones</h2>${ms.length ? art.badgeShelf(ms) : '<p class="ui-dim">Your first milestone is a week away.</p>'}</div>
   <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}</span></a>`).join('')}</div></div>
@@ -79,6 +79,13 @@ function career() {
 }
 
 /** The next door (careers batch 6): the post in view, what stands in the way, when the next round is and what counts. */
+/** The position's own ladder (careers batch 6): the rungs, where you stand, and a rival outlet's offer. */
+function ladderPanel(c) {
+  const nd = c.nextDoor;
+  if (!nd?.ladder) return '';
+  const offers = (c.offers || []).map((o) => `<li class="ui-offer"><b>${esc(o.outletName)}</b> offers you ${esc(o.rungLabel.toLowerCase())}. <span class="ui-dim">It stands until ${esc(weekOfLabel(o.expires))}.</span> <button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="offer" data-id="${esc(o.id)}" data-how="accept">Accept</button> <button type="button" class="ui-btn ui-btn--small" data-action="offer" data-id="${esc(o.id)}" data-how="decline">Decline</button></li>`).join('');
+  return `<div class="ui-panel ui-ladder"><h2>The ladder</h2><ol class="ui-ladder-rungs">${nd.ladder.map((r) => `<li class="${r.current ? 'is-current' : r.held ? 'is-held' : ''}">${r.current ? '<b>' : ''}${esc(r.label)}${r.current ? ' (you are here)</b>' : ''}</li>`).join('')}</ol>${offers ? `<h3>Offers</h3><ul class="ui-offers">${offers}</ul>` : ''}</div>`;
+}
 function doorPanel(c) {
   const nd = c.nextDoor;
   const merit = c.merit ? `<p>Merit: ${Math.round(c.merit.merit || 0)} of 100.</p><ul class="ui-merit">${(c.merit.terms || []).map((t) => `<li>${art.meter(t.max ? t.value / t.max : 0, { kind: 'bar', label: t.label, showValue: true, valueText: `${Math.round(t.value * 10) / 10} / ${t.max}` })}</li>`).join('')}</ul>` : '';
@@ -165,6 +172,7 @@ export async function onAction(act, el) {
     try { r = act === 'leader-oppday' ? g().leaderAct('oppday', el.dataset.id) : act === 'leader-nc' ? g().leaderAct('nonconfidence') : act === 'leader-chair' ? g().leaderAct('chair', el.dataset.tone) : g().leaderAct('tour', el.dataset.region); } catch (e) { r = { ok: false, error: e.message }; }
     toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 7000 }); touch(); S.keepScroll = true; S.render(); return true;
   }
+  if (act === 'offer') { const r = g().answerOffer(el.dataset.id, el.dataset.how); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 6000 }); S.keepScroll = true; S.render(); return true; }
   if (act === 'cab-lead') { const r = g().cabinetAct('lead', el.dataset.id); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 6000 }); S.keepScroll = true; S.render(); return true; }
   if (act === 'cab-appoint') { const sel = document.querySelector(`[data-cab-pick="${el.dataset.i}"]`); const r = g().cabinetAct('appoint', el.dataset.title, sel?.value || null); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'info' : 'error' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'nom-seek') { NOM.confirm = true; S.keepScroll = true; S.render(); return true; }
