@@ -245,7 +245,7 @@ export function accordTerms(state, world, party) {
   const date = weekStart(state.week);
   const taken = new Set(L.bills.filter((b) => b.status === 'law' || (b.parl === L.parl && (b.status === 'active' || b.status === 'notice'))).map((b) => b.key));
   for (const x of L.pledged || []) taken.add(x.key);
-  const rank = Object.fromEntries(issueStandings(state, world).map((i, n) => [i.id, n]));
+  const rank = Object.fromEntries(issueStandings(state, world).flatMap((i, n) => (i.ids || [i.id]).map((id) => [id, n])));
   const out = [];
   for (const i of world.issues || []) {
     const def = ISSUE_BILLS[i.id];
@@ -284,7 +284,7 @@ function newBill(state, world, L, week, rng) {
   }
   const bk = `borrowing-${fy}`;
   if (fresh(bk)) cands.push({ key: bk, title: `the Borrowing Authority bill, ${fy}`, file: 'Finance', money: true, w: 1000 });
-  const rank = Object.fromEntries(issueStandings(state, world).map((i) => [i.id, i.important]));
+  const rank = Object.fromEntries(issueStandings(state, world).flatMap((i) => (i.ids || [i.id]).map((id) => [id, i.important])));
   for (const i of world.issues || []) {
     if (!issueLive(state, i, date)) continue;
     const def = ISSUE_BILLS[i.id] || (i.bill && !NOT_BILLS.has(i.id) && !/estimates|resolution/i.test(i.bill) ? { title: i.bill, file: i.file } : null);

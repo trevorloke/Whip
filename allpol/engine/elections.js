@@ -360,7 +360,7 @@ export function tickCampaign(state, world) {
     const rng = rngFor(state, 'campaign-beat', b.id, state.week);
     const ev = { id: b.id, week: state.week, text: b.text(leaders), effects: {} };
     for (const k of majorParties(state)) {
-      const prof = world.npcs?.[state.parties[k]?.leaderId]?.stats?.profile ?? 40;
+      const prof = leaderProfile(state, world, state.parties[k]?.leaderId, 40);
       let q = round(rng.normal(0, b.id === 'debate' ? 1.4 : 0.6) + (prof - 45) / 60 + (C.push[k] || 0) * 0.3, 2);
       // a player who leads a party fights the debate to their own plan (the campaign scene)
       if (b.id === 'debate' && state.parties[k]?.leaderId === state.player.id) {
@@ -419,34 +419,76 @@ export function campaignView(state, world) {
 // ------------------------------------------------------------------------------------------------ the issues
 // The four perennial worries, in words a motion can use; each live issue speaks for itself (its `say`).
 const POOL_SAY = { inflation: 'inflation and interest rates', jobs: 'unemployment', unity: 'national unity', energy: 'energy prices' };
+// The pollster's question is about topics, not files: a live issue joins the perennial worry it belongs to (the
+// referendum is the unity question; the recession is the jobs question), so the brief never lists one worry twice.
+const TOPIC_OF = { inflation_rates: 'prices', mortgage_deductibility: 'prices', wage_restraint: 'prices', unemployment: 'jobs', recession: 'jobs', auto_industry: 'jobs', deficit: 'deficit' };
+export const issueTopic = (i) => TOPIC_OF[i.id] || ({ inflation: 'prices', jobs: 'jobs', unity: 'unity', energy: 'energy' })[i.id] || i.topic || i.id;
 /**
- * What voters call the most important problem, and whom they trust on it: every issue on the list, most important
- * first (the polling brief shows the top six; the opposition chooses its allotted days from the top). Each entry:
- * {id, title, say, important (per cent), owner (the party most trusted), trust {party: per cent}}.
+ * What voters call the most important problem, and whom they trust on it: one entry per topic, most important first
+ * (the polling brief shows the top six; the opposition chooses its allotted days from the top). The weights come from
+ * the game: inflation and the prime rate, unemployment and the output gap, the live issues and how fresh they are, a
+ * campaign's focus on the government's record. Each entry: {id, ids (every issue merged into it), topic, title, say,
+ * important (per cent), owner (the party most trusted), trust {party: per cent}}.
  */
 export function issueStandings(state, world) {
   const avg = (state.polls?.latest || { avg: state.polls?.opinion || {} }).avg || {};
   const parties = majorParties(state);
   const live = (world.issues || []).filter((i) => issueLive(state, i));
-  const econ = state.economy || {};
-  const pool = [
-    { id: 'inflation', title: 'Inflation and interest rates', w: 20 + (econ.cpi || econ.inflation || 9) },
-    { id: 'jobs', title: 'Unemployment', w: 12 + (econ.unemployment || 7.5) * 1.5 },
-    { id: 'unity', title: 'National unity and Quebec', w: 16 },
-    { id: 'energy', title: 'Energy prices', w: 14 },
-    ...live.map((i) => ({ id: i.id, title: i.title, say: i.say, w: 8 })),
+  const E = state.economy?.weekly || state.economy || {};
+  const cpi = E.cpi ?? E.inflation ?? 9, u = E.unemployment ?? 7.5, prime = E.prime ?? 12, gap = E.gap ?? 0;
+  const campaign = !!state.flags?.campaign;
+  const fixed = [
+    { id: 'inflation', title: 'Inflation and interest rates', w: 8 + cpi * 1.4 + Math.max(0, prime - 10) * 0.9 },
+    { id: 'jobs', title: 'Unemployment', w: 4 + u * 1.8 + Math.max(0, -gap) * 1.5 },
+    { id: 'unity', title: 'National unity and Quebec', w: 9 },
+    { id: 'energy', title: 'Energy prices', w: 8 },
   ];
+  const groups = new Map();
+  for (const f of fixed) groups.set(issueTopic(f), { topic: issueTopic(f), fixed: f, live: [], w: f.w * (campaign && ['prices', 'jobs'].includes(issueTopic(f)) ? 1.2 : 1) });
+  for (const i of live) {
+    const t = issueTopic(i);
+    const hot = i.liveWeek != null && state.week - i.liveWeek < 8 ? 4 : 0;   // a new issue is on every front page
+    const w = 6 + hot + (t === 'unity' && i.id === 'referendum' ? 12 : 0);
+    if (!groups.has(t)) groups.set(t, { topic: t, fixed: null, live: [], w: 0 });
+    const G = groups.get(t);
+    G.live.push({ ...i, w });
+    G.w += G.fixed ? w * 0.6 : w;
+  }
+  const pool = [...groups.values()].map((G) => {
+    // the pollster's own wording for a perennial worry, unless one live issue has become the worry (the referendum)
+    const lead = G.live.slice().sort((a, b) => b.w - a.w)[0] || null;
+    const shown = lead && (!G.fixed || lead.w >= 18) ? lead : G.fixed;
+    return { id: shown.id, ids: [...new Set([...(G.fixed ? [G.fixed.id] : []), ...G.live.map((x) => x.id)])], topic: G.topic, title: shown.title, say: shown.say || null, w: G.w };
+  });
   const tw = pool.reduce((t, i) => t + i.w, 0);
   return pool.map((i) => {
-    const r2 = rngFor(state, 'issue-poll', i.id, Math.floor(state.week / 2));
-    const moved = issueTrust(state, i.id);   // applause for a side on this issue (applause.js)
+    const r2 = rngFor(state, 'issue-poll', i.topic, Math.floor(state.week / 2));
+    const moved = i.ids.reduce((acc, id) => { for (const [k, v] of Object.entries(issueTrust(state, id))) acc[k] = (acc[k] || 0) + v; return acc; }, {});   // applause for a side on this topic (applause.js)
     const trust = normalize(Object.fromEntries(parties.map((k) => [k, Math.max(0.5, (avg[k] || 0) + r2.normal(0, 4) + (moved[k] || 0))])), 100);
     const owner = parties.slice().sort((a, b) => trust[b] - trust[a])[0];
-    return { id: i.id, title: i.title, say: i.say || POOL_SAY[i.id] || lowerKeep(i.title), important: round((i.w / tw) * 100, 0), owner, trust: Object.fromEntries(Object.entries(trust).map(([k, v]) => [k, round(v, 0)])) };
+    return { id: i.id, ids: i.ids, topic: i.topic, title: i.title, say: i.say || POOL_SAY[i.id] || lowerKeep(i.title), important: round((i.w / tw) * 100, 0), owner, trust: Object.fromEntries(Object.entries(trust).map(([k, v]) => [k, round(v, 0)])) };
   }).sort((a, b) => b.important - a.important);
 }
 
 // ------------------------------------------------------------------------------------------------ the polling brief
+/** A leader's public profile wherever their numbers live: the real cast, a generated leader (state.generated), or the player. */
+function leaderProfile(state, world, id, dflt = 40) {
+  if (!id) return dflt;
+  if (id === state.player?.id) return state.player.meters?.profile ?? dflt;
+  return state.generated?.[id]?.stats?.profile ?? world.npcs?.[id]?.stats?.profile ?? dflt;
+}
+/** The advice opens on the trend, read over a month and over a quarter: a bounce is not a climb, a wobble not a slide. */
+function trendOpening(m, q) {
+  const up = (x, t) => x > t, dn = (x, t) => x < -t;
+  if (up(m, 0.8) && up(q, 2)) return `A steady climb: up ${m} in a month and ${q} in a quarter. Spend it on the seats that were out of reach.`;
+  if (up(m, 0.8)) return `A bounce, not yet a trend: up ${m} in a month${q < 0 ? ` but still ${Math.abs(q)} down on the quarter` : ''}. Give it something to stand on before it fades.`;
+  if (dn(m, 0.8) && dn(q, 2)) return `A long slide: down ${Math.abs(m)} in a month and ${Math.abs(q)} in a quarter. Stop the bleeding before it becomes the story.`;
+  if (dn(m, 0.8)) return `A wobble: down ${Math.abs(m)} in a month${q > 0 ? `, after a good quarter (+${q})` : ''}. Find what moved it before the press does.`;
+  if (up(q, 2)) return `Holding the gains: flat this month, up ${q} over the quarter.`;
+  if (dn(q, 2)) return `The slide has stopped, for now: flat this month, down ${Math.abs(q)} over the quarter.`;
+  return 'Flat: nothing is moving the numbers.';
+}
+
 /** The polling brief: national with trend, regions, leaders, issues, the seat projection and advice per party. */
 export function pollingBrief(state, world) {
   const L = state.polls?.latest || { avg: state.polls?.opinion || {} };
@@ -460,7 +502,7 @@ export function pollingBrief(state, world) {
   const rng = rngFor(state, 'leader-poll', state.week);
   const leaders = parties.map((k) => {
     const id = state.parties[k]?.leaderId;
-    const prof = world.npcs?.[id]?.stats?.profile ?? 35;
+    const prof = leaderProfile(state, world, id, 35);
     const approve = clamp(round(18 + (avg[k] || 0) * 0.7 + (prof - 40) / 4 + rng.normal(0, 1.5), 0), 8, 72);
     return { party: k, id, name: nameOf(state, world, id) || 'Leader vacant', approve, disapprove: clamp(round(78 - approve + rng.normal(0, 3), 0), 10, 80), pull: Math.max(0.1, (avg[k] || 0) * (0.6 + prof / 100)) };
   });
@@ -471,14 +513,24 @@ export function pollingBrief(state, world) {
   let seats = {};
   try { seats = projectNow(state, world); } catch { seats = {}; }
   const advice = {};
+  // the longer window: a quarter ago (or the first poll on file)
+  const quarter = hist.filter((h) => h.week <= state.week - 12).slice(-1)[0] || hist[0] || avg;
   for (const k of parties) {
     const n = national.find((x) => x.party === k);
+    const q = round((avg[k] || 0) - (quarter[k] ?? avg[k] ?? 0), 1);
     const best = regions.filter((r) => r.leader === k).map((r) => r.region);
     const close = regions.filter((r) => r.leader !== k && (r.shares[r.leader] - (r.shares[k] || 0)) < 7).map((r) => r.region);
     const ownIssue = issues.find((i) => i.owner === k);
     const weakIssue = issues.find((i) => i.owner !== k && i.important >= 15);
-    const lines = [];
-    lines.push(n.change > 0.8 ? `Momentum: up ${n.change} in a month.` : n.change < -0.8 ? `Slipping: down ${Math.abs(n.change)} in a month; stop the bleeding before it becomes the story.` : 'Flat: nothing is moving the numbers.');
+    const lines = [trendOpening(n.change, q)];
+    // what has happened to the party lately: a by-election lost, a leadership race, a new leader, the writ
+    const byLost = (state.elections || []).filter((e) => e.kind === 'by' && state.week - e.week <= 26 && e.formerParty === k && e.winner !== k).slice(-1)[0];
+    const race = (state.races || []).find((r) => r.party === k && r.status === 'open');
+    const crowned = (state.races || []).filter((r) => r.party === k && r.status !== 'open' && r.winner && state.week - (r.conventionWeek ?? -99) <= 12).slice(-1)[0];
+    if (byLost) lines.push(`Losing ${byLost.name} in the by-election is still the story${byLost.winner ? ` the ${partyName(state, byLost.winner, 'plural')} tell` : ''}: show the seat was the candidate's loss, not the party's.`);
+    if (race) lines.push(`Nothing sticks while the leadership race is open; the numbers that matter come after the convention${race.conventionWeek ? ` in week ${race.conventionWeek}` : ''}.`);
+    else if (crowned) lines.push(`${nameOf(state, world, crowned.winner) || 'The new leader'} has a honeymoon to spend: name the two or three things the party now stands for before the other side names them.`);
+    if (state.flags?.campaign) lines.push(n.change < 0 ? 'With the writ out, a slide this late is hard to stop: fight on the ground you already hold.' : 'With the writ out, protect the lead in the seats you need, not the national number.');
     if (close.length) lines.push(`Competitive in ${close.join(', ')}: that is where seats change hands.`);
     if (best.length) lines.push(`Protect the lead in ${best.join(', ')}.`);
     if (ownIssue) lines.push(`Talk about ${lowerKeep(ownIssue.title)}: voters trust you most on it.`);
