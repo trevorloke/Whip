@@ -72,7 +72,7 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
   for (const r of world.ridings) {
     const b = byRiding[r.id], was = prev[r.id]?.party || r.winner1979;
     ridings[r.id] = [b.winner, was, round(b.margin, 1)];
-    if (was && was !== b.winner) changes.push({ id: r.id, name: r.name, prov: r.prov, from: was, to: b.winner, margin: round(b.margin, 1), loser: nameOf(state, world, prev[r.id]?.mp) });
+    if (was && was !== b.winner) changes.push({ id: r.id, name: r.name, prov: r.prov, from: was, to: b.winner, margin: round(b.margin, 1), loser: prev[r.id]?.retired ? null : nameOf(state, world, prev[r.id]?.mp) });
   }
   const gains = {};
   for (const c of changes) { gains[c.to] = (gains[c.to] || 0) + 1; gains[c.from] = (gains[c.from] || 0) - 1; }
@@ -81,7 +81,7 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
   const leaders = Object.fromEntries(majorParties(state).map((k) => [state.parties[k]?.leaderId, k]));
   for (const r of world.ridings) {
     const m = prev[r.id]?.mp; const b = byRiding[r.id];
-    if (!m) continue;
+    if (!m || prev[r.id].retired) continue;
     const isLeader = leaders[m]; const card = world.npcs?.[m];
     const big = isLeader || card?.real && /minister|leader|house leader|whip/i.test(`${card?.role || ''} ${card?.kind || ''}`);
     if (!big) continue;

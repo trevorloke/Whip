@@ -8,7 +8,7 @@ import { SELECTION } from './rules/balance.js';
 import { rngFor, rngFrom } from './rng.js';
 import { personKind, generatedId } from './ids.js';
 import { distance, clamp, round } from './util.js';
-import { partyOf } from './parties.js';
+import { partyOf, recountSeats } from './parties.js';
 import { ledgerFor, applyDelta } from './effects.js';
 
 export const traitKey = (t) => {
@@ -310,7 +310,13 @@ export function driftRivals(state, world) {
 }
 
 // -------------------------------------------------------------------------------------------- generated people
-const DECADES = ['1910s', '1920s', '1930s', '1940s', '1950s'];
+const DECADES = ['1910s', '1920s', '1930s', '1940s', '1950s', '1960s', '1970s', '1980s', '1990s'];
+/** The year of the game's date. */
+export const gameYear = (state) => +String(state?.date || '1979').slice(0, 4) || 1979;
+/** A birth year for a new person: the game's date less 30 to 60 years (or the range given), never a fixed era. */
+export const bornNow = (state, r, lo = 30, hi = 60) => gameYear(state) - (typeof r === 'number' ? r : r.int(lo, hi));
+/** The name decade for a birth year (era-correct first names), clamped to the decades the data has. */
+export const nameDecade = (year) => DECADES[clamp(Math.floor((year - 1910) / 10), 0, DECADES.length - 1)];
 /**
  * Generate a fictional person (riding staff, notables, local rival, by-election candidates). No look: ART derives
  * faces from the id (ARCH §9.3). Stand-in rules for people in real seats: no secrets, no hidden role.
@@ -321,8 +327,9 @@ export function generateNpc(state, world, { role, kind = 'riding', region, lang 
   const id = generatedId(state.nextGenId++);
   const r = rngFrom(state.seed, 'gen', id);
   const g = gender || (r.chance(['secretary', 'constituency_staff'].includes(role) ? 0.6 : ['legislative_assistant'].includes(role) ? 0.35 : 0.2) ? 'f' : 'm');
-  const year = born || clamp(Math.round(r.normal(1930, 9)), 1915, 1958);
-  const dec = DECADES[clamp(Math.floor((year - 1910) / 10), 0, 4)];
+  // born relative to the game's date (30 to 60 years before it), so the people of 2005 are not born in 1930
+  const year = born || gameYear(state) - clamp(Math.round(r.normal(46, 8)), 30, 60);
+  const dec = nameDecade(year);
   const names = world.names || {};
   const L = lang === 'fr' ? 'fr' : 'en';
   const firstPool = names.first?.[L]?.[g]?.[dec] || names.first?.en?.[g]?.[dec] || ['Pat'];
@@ -363,4 +370,174 @@ export function advanceStorylines(state, world) {
   const text = (STEPS[g.role] || ['has news', 'wants a word', 'is restless', 'makes a decision', 'moves on'])[d.storyStep - 1];
   beats.push({ npc: id, step: d.storyStep, text: `${g.name} ${text}` });
   return beats;
+}
+
+// -------------------------------------------------------------------------------------------- the NPC lifecycle
+// Owner feedback 7 Dec: real people may be NPCs, but the game's own (fictional) cast takes over as the years pass.
+// Once a year people age, die (fictional people by the tables; real people only on their real date, and only with
+// historical deaths on), take appointments (the Senate, the bench, a posting abroad, provincial politics) and leave
+// their seats; at each dissolution members retire by age, by tenure, or after losing a leadership race. Seats emptied
+// in mid-term go to by-elections (elections.tickByElections). Nothing here ever invents misconduct by a real person:
+// a resignation under a cloud happens only to fictional members.
+export const REAL_ROLE_CUTOFF = 1989;   // ten years after 1979: real people take no new leadership or cabinet roles
+/** Age of a person in the game's year (null when unknown). */
+export function ageOf(state, world, id) {
+  const c = card(state, world, id);
+  const b = +c?.born || (c?.bornDate ? +String(c.bornDate).slice(0, 4) : 0);
+  return b ? gameYear(state) - b : null;
+}
+/** May this person take a NEW leadership or cabinet role? Real people stop ten years after 1979 or past seventy. */
+export function freshRoleOk(state, world, id) {
+  if (!id || id === state.player?.id) return true;
+  const c = card(state, world, id);
+  if (!c?.real) return true;
+  if (gameYear(state) > REAL_ROLE_CUTOFF) return false;
+  const a = ageOf(state, world, id);
+  return a == null || a <= 70;
+}
+/** Annual mortality of a fictional person at an age (a Gompertz curve near Canadian life tables of the period). */
+export const mortality = (age, health = 75) => clamp(0.0003 * Math.exp(0.095 * (age - 30)) * (health < 60 ? 1.3 : 1), 0, age >= 100 ? 1 : 0.6);
+const lc = (state) => (state.lifecycle ||= { year: gameYear(state), log: [], races: [] });
+const seatOf = (state, id) => Object.keys(state.ridings || {}).find((k) => state.ridings[k].mp === id) || null;
+const leaderParty = (state, id) => Object.keys(state.parties || {}).find((k) => state.parties[k].leaderId === id) || null;
+const nameIn = (state, world, id) => card(state, world, id)?.name || 'A member';
+/** The seat falls vacant in mid-term: a by-election follows within the legal window (elections.tickByElections). */
+export function vacateSeat(state, world, rid, cause, formerMp) {
+  if (!rid || !state.ridings?.[rid]) return null;
+  state.ridings[rid].mp = null;
+  const party = partyOf(state, world, formerMp);
+  (state.house.byElections ||= {})[rid] = { ridingId: rid, vacantWeek: state.week, status: 'vacant', cause, formerMp, formerParty: party || null };
+  recountSeats(state, world);
+  return state.house.byElections[rid];
+}
+const DEPART = {
+  senate: (n, r) => `${n}, member for ${r}, is summoned to the Senate. The seat in the Commons is vacant.`,
+  bench: (n, r) => `${n} resigns as member for ${r} on appointment to the bench.`,
+  diplomatic: (n, r) => `${n} leaves the House for a diplomatic posting abroad. ${r} will choose a new member.`,
+  provincial: (n, r) => `${n} resigns as member for ${r} to run in provincial politics.`,
+  private: (n, r) => `${n} resigns as member for ${r} to return to private life.`,
+  race: (n, r) => `${n}, beaten in the leadership race, resigns as member for ${r}.`,
+  cloud: (n, r) => `${n} resigns as member for ${r} as questions mount about a business partner. The party says the matter is closed.`,
+  death: (n, r, a) => `${n}, member for ${r}, has died${a ? ` at ${a}` : ''}. The House will observe a moment's silence.`,
+  age: (n, r) => `${n}, member for ${r}, steps down from the House after a long career.`,
+};
+function depart(state, world, id, kind, out) {
+  const rid = seatOf(state, id);
+  const d = dyn(state, id);
+  const n = nameIn(state, world, id), R = world.ridingById?.[rid]?.name || 'the riding', a = ageOf(state, world, id);
+  if (kind === 'death') { d.status = 'dead'; if (state.generated?.[id]) state.generated[id].status = 'dead'; }
+  else if (kind === 'senate') { d.office = { kind: 'senate', since: state.week }; const g = state.generated?.[id]; if (g) { g.kind = 'senator'; g.role = 'senator'; g.notable = 'senator'; g.roleLabel = `Senator (${g.region || 'Canada'})`; } (state.notables ||= { senators: [], organisers: {}, staff: {}, mlas: {}, mayors: {} }).senators.push(id); }
+  else { d.status = 'retired'; d.office = { kind, since: state.week }; }
+  if (rid) vacateSeat(state, world, rid, kind === 'death' ? 'death' : kind === 'senate' || kind === 'bench' || kind === 'diplomatic' ? 'appointment' : 'resignation', id);
+  const lp = leaderParty(state, id);
+  if (lp) out.leadersGoing.push({ party: lp, id, cause: kind === 'death' ? 'death' : 'retirement' });
+  const text = rid ? DEPART[kind](n, R, a) : kind === 'death' ? `${n} has died${a ? ` at ${a}` : ''}.` : null;
+  if (text) out.news.push(text);
+  lc(state).log.push({ week: state.week, id, kind, rid: rid || null, real: !!card(state, world, id)?.real });
+  if (lc(state).log.length > 300) lc(state).log.splice(0, lc(state).log.length - 300);
+}
+/** Real deaths fall on the real date (historical deaths on); the two set-piece deaths of 1979 are left to events.js. */
+function realDeaths(state, world, out) {
+  if (state.settings?.historicalDeaths === false) return;
+  const anchored = (world._deathAnchored ||= new Set((world.anchors || []).filter((a) => a.domain === 'death').map((a) => a.npcId)));
+  const list = (world._realDeaths ||= Object.values(world.npcs || {}).filter((n) => n.real && n.deathDate && !anchored.has(n.id)).map((n) => [n.deathDate, n.id]).sort());
+  for (const [date, id] of list) {
+    if (date > state.date) break;
+    const d = state.npcs[id];
+    if (d && ['dead', 'absent_from_world'].includes(d.status)) continue;
+    if (!d && !seatOf(state, id) && !leaderParty(state, id)) { dyn(state, id).status = 'dead'; continue; }
+    depart(state, world, id, 'death', out);
+  }
+}
+/**
+ * The weekly lifecycle hook (continuity.tickContinuity): real deaths on their dates, the yearly round once the year
+ * turns, and the losers of a leadership race just decided. Returns {news, leadersGoing: [{party, id, cause}]}.
+ */
+export function tickLifecycle(state, world) {
+  const out = { news: [], leadersGoing: [] };
+  const L = lc(state);
+  realDeaths(state, world, out);
+  // a defeated leadership candidate: some quit the House at once, the rest are likelier to retire at the dissolution
+  for (const race of (state.races || []).filter((r) => r.status === 'decided' && !L.races.includes(r.id))) {
+    L.races.push(race.id);
+    if (L.races.length > 40) L.races.shift();
+    for (const c of race.candidates) {
+      if (c.id === race.winner || c.id === state.player?.id || !isActive(state, world, c.id)) continue;
+      dyn(state, c.id).lostRace = state.week;
+      const r = rngFrom(state.seed, 'race-loser', race.id, c.id);
+      if (seatOf(state, c.id) && !state.flags?.campaign && r.chance(0.22)) depart(state, world, c.id, 'race', out);
+      else if (!seatOf(state, c.id) && state.generated?.[c.id] && r.chance(0.4)) { dyn(state, c.id).status = 'retired'; dyn(state, c.id).office = { kind: 'private', since: state.week }; }
+    }
+  }
+  const y = gameYear(state);
+  if (y > L.year) { L.year = y; yearly(state, world, out); }
+  return out;
+}
+function yearly(state, world, out) {
+  const y = gameYear(state);
+  const rng = rngFrom(state.seed, 'lifecycle', y);
+  // 1. fictional mortality: everyone the game has made, and the fictional cast of the data
+  const fictional = [...Object.keys(state.generated || {}), ...Object.values(world.npcs || {}).filter((n) => !n.real).map((n) => n.id)].sort();
+  for (const id of fictional) {
+    if (!isActive(state, world, id) || id === state.player?.id) continue;
+    const a = ageOf(state, world, id);
+    if (a == null || a < 40) continue;
+    if (rngFrom(state.seed, 'mortality', y, id).chance(mortality(a, card(state, world, id)?.stats?.health))) depart(state, world, id, 'death', out);
+  }
+  // 2. senators retire at seventy-five, as the law requires
+  const N = state.notables;
+  if (N?.senators?.length) for (const id of N.senators.slice()) { const a = ageOf(state, world, id); if (a != null && a >= 75 && isActive(state, world, id)) { dyn(state, id).status = 'retired'; N.senators = N.senators.filter((x) => x !== id); out.news.push(`${nameIn(state, world, id)} retires from the Senate at seventy-five.`); } }
+  // 3. members in mid-term: appointments, provincial politics, private life; the very old step down; a fictional
+  //    member may go under a cloud (never a real one). A campaign under way fills every seat anyway.
+  if (state.flags?.campaign) return;
+  const gov = state.government?.party;
+  const leaders = new Set(Object.values(state.parties || {}).map((p) => p.leaderId).filter(Boolean));
+  const mps = Object.keys(state.ridings || {}).sort().map((k) => state.ridings[k].mp).filter((id) => id && id !== state.player?.id && !leaders.has(id) && isActive(state, world, id));
+  for (const id of mps) {
+    const a = ageOf(state, world, id) ?? 50, real = !!card(state, world, id)?.real, party = partyOf(state, world, id);
+    const r = rngFrom(state.seed, 'midterm', y, id);
+    if (a >= 88) { depart(state, world, id, 'age', out); continue; }
+    const pGov = party === gov ? 0.0095 : 0, pProv = 0.0035, pPriv = real && y > REAL_ROLE_CUTOFF ? 0.02 : 0.003, pCloud = real ? 0 : 0.0025;
+    const roll = r.next();
+    if (roll < pGov) depart(state, world, id, a >= 55 ? (r.chance(0.6) ? 'senate' : 'bench') : r.chance(0.5) ? 'diplomatic' : 'bench', out);
+    else if (roll < pGov + pProv) depart(state, world, id, 'provincial', out);
+    else if (roll < pGov + pProv + pPriv) depart(state, world, id, 'private', out);
+    else if (roll < pGov + pProv + pPriv + pCloud) depart(state, world, id, 'cloud', out);
+  }
+  // 4. leaders: the real generation hands over in the decade after 1979; anyone grows too old for it
+  for (const k of Object.keys(state.parties || {}).sort()) {
+    const P = state.parties[k], id = P.leaderId;
+    if (!id || id === state.player?.id || P.leadershipOpen || (state.races || []).some((r) => r.party === k && r.status === 'open') || !isActive(state, world, id)) continue;
+    const a = ageOf(state, world, id) ?? 55, real = !!card(state, world, id)?.real;
+    const p = real ? (y >= 1994 ? 1 : y > REAL_ROLE_CUTOFF ? 0.45 : a >= 70 ? 0.4 : 0) : a >= 75 ? 0.8 : a >= 70 ? 0.3 : 0;
+    if (p && rng.chance(p)) { out.leadersGoing.push({ party: k, id, cause: 'retirement' }); out.news.push(`${nameIn(state, world, id)} announces that he will step down as leader once the party has chosen a successor.`.replace(' he ', card(state, world, id)?.gender === 'f' ? ' she ' : ' he ')); }
+  }
+}
+
+/**
+ * The dissolution: members decide whether to run again. Age, years in the House, a lost leadership race, being a
+ * former leader, and (for the real cast, after the first decade) the turn of a generation all weigh. Marks them
+ * `retiring`; seats.generalElection treats their seats as open. Returns the names, for the wire.
+ */
+export function retireAtDissolution(state, world) {
+  const y = gameYear(state);
+  const leaders = new Set(Object.values(state.parties || {}).map((p) => p.leaderId).filter(Boolean));
+  const former = new Set(Object.values(state.parties || {}).flatMap((p) => p.formerLeaders || []));
+  const going = [];
+  for (const k of Object.keys(state.ridings || {}).sort()) {
+    const id = state.ridings[k].mp;
+    if (!id || id === state.player?.id || leaders.has(id) || !isActive(state, world, id)) continue;
+    const c = card(state, world, id), d = dyn(state, id);
+    const a = ageOf(state, world, id) ?? 50;
+    const since = c?.firstElected || (c?.elected ? +String(c.elected).slice(0, 4) : null) || (c?.firstElectedAll?.[0]) || y - 4;
+    const tenure = y - since;
+    let p = 0.05 + (a >= 85 ? 1 : a >= 75 ? 0.75 : a >= 70 ? 0.45 : a >= 65 ? 0.22 : a >= 60 ? 0.08 : 0) + (tenure >= 24 ? 0.35 : tenure >= 16 ? 0.15 : tenure >= 10 ? 0.05 : 0);
+    if (d.lostRace != null && state.week - d.lostRace < 260) p += 0.35;
+    if (former.has(id) || d.leaderEmeritus) p += 0.45;
+    if (c?.real) p += y >= 1998 ? 0.9 : y >= 1993 ? 0.6 : y > REAL_ROLE_CUTOFF ? 0.35 : 0;
+    if (rngFrom(state.seed, 'retire-dissolution', state.week, id).chance(clamp(p, 0, 1))) { d.retiring = true; going.push(id); }
+  }
+  // the candidates' roster forgets the real people who would no longer stand, and the departed
+  for (const R of Object.values(state.cands || {})) for (const [k, e] of Object.entries(R)) if (e.id && (!isActive(state, world, e.id) || !freshRoleOk(state, world, e.id))) delete R[k];
+  return going;
 }

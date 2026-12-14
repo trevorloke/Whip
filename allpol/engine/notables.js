@@ -2,7 +2,7 @@
 // everyone else deal with every position): senators, ministers' executive assistants, the parties' organisers,
 // provincial members and mayors. Each is a named, fictional person made once and kept (npc.generateNpc), so they can
 // be lobbied, called, interviewed and remembered like anyone else. Made on demand, a few dozen at most.
-import { generateNpc, card, isActive } from './npc.js';
+import { generateNpc, card, isActive, bornNow } from './npc.js';
 import { partyIds } from './parties.js';
 import { ministersNow } from './ministry.js';
 
@@ -17,7 +17,7 @@ const make = (state, world, o) => generateNpc(state, world, { tier: 'B', ...o })
 /** Six senators who sit on the committees that see the bills: made once. */
 export function senators(state, world) {
   const N = store(state);
-  if (!N.senators.length) N.senators = SENATE.map(([party, region, lang]) => make(state, world, { role: 'senator', kind: 'senator', region, lang, party: state.parties?.[party] ? party : null, born: 1915 + (state.nextGenId % 12), extra: { roleLabel: `Senator (${region})`, notable: 'senator' } }));
+  if (!N.senators.length) N.senators = SENATE.map(([party, region, lang]) => make(state, world, { role: 'senator', kind: 'senator', region, lang, party: state.parties?.[party] ? party : null, born: bornNow(state, 45 + (state.nextGenId % 16)), extra: { roleLabel: `Senator (${region})`, notable: 'senator' } }));
   return N.senators.filter((id) => alive(state, world, id));
 }
 /** The party's national organiser (its national director): made once per party. */
@@ -31,7 +31,7 @@ export function staffOf(state, world, ministerId) {
   const N = store(state);
   const m = ministersNow(state, world).find((x) => x.npcId === ministerId);
   if (!m) return null;
-  if (!alive(state, world, N.staff[ministerId])) N.staff[ministerId] = make(state, world, { role: 'executive_assistant', kind: 'staff', region: 'Ontario', party: null, born: 1940 + (state.nextGenId % 14), extra: { roleLabel: `Executive assistant to ${m.name}`.slice(0, 60), notable: 'staff', principal: ministerId } });
+  if (!alive(state, world, N.staff[ministerId])) N.staff[ministerId] = make(state, world, { role: 'executive_assistant', kind: 'staff', region: 'Ontario', party: null, born: bornNow(state, 28 + (state.nextGenId % 14)), extra: { roleLabel: `Executive assistant to ${m.name}`.slice(0, 60), notable: 'staff', principal: ministerId } });
   else { const g = state.generated[N.staff[ministerId]]; if (g) g.roleLabel = `Executive assistant to ${m.name}`.slice(0, 60); }
   return N.staff[ministerId];
 }

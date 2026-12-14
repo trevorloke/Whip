@@ -14,7 +14,7 @@ import { partyIds, partyOf } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { applyDelta, PROV_NAMES } from './effects.js';
 import { logLive } from './liverecord.js';
-import { isActive } from './npc.js';
+import { isActive, gameYear, bornNow, nameDecade } from './npc.js';
 import { freeHours } from './conversations.js';
 import { CYCLE, SPACING, DELEGATE_SHARE, SMALL_PARTY, FIRST_SLOTS, LEAD, HOURS, AFTER_RACE, AFTER_ELECTION, CITIES, CITY_BY_ID, REGIONS, BID, LABOUR_PARTIES, LEADER_SINCE_1979 } from './rules/conventions.js';
 
@@ -44,7 +44,10 @@ const sizeOf = (state, party) => Math.max(120, Math.round(((state.parties[party]
 export function person(state, world, key, { region = 'Ontario', lang = 'en', gender = null, decade = null } = {}) {
   const r = rngFrom(state.seed, 'cv-person', key);
   const g = gender || (r.chance(0.3) ? 'f' : 'm');
-  const dec = decade || r.pick(['1920s', '1930s', '1930s', '1940s']);
+  // era-correct: a person of the convention is born 30 to 60 years before the game's date (a fixed decade asked for
+  // by a caller is moved forward by as many decades as the game has run, so the "youth" of 1999 are not born in 1950)
+  const shift = Math.max(0, Math.floor((gameYear(state) - 1979) / 10));
+  const dec = decade ? nameDecade(+decade.slice(0, 4) + 10 * shift) : nameDecade(bornNow(state, r));
   const L = lang === 'fr' ? 'fr' : 'en';
   const names = world.names || {};
   const first = names.first?.[L]?.[g]?.[dec] || names.first?.en?.[g]?.[dec] || ['Pat'];

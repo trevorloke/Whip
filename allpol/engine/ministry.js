@@ -3,7 +3,7 @@
 // governs and the same people still sit; after a change of government, a defeat, a retirement or a leadership race
 // the game's own state decides. Everything here is read-only and derived from the state.
 import { partyOf, partyIds } from './parties.js';
-import { card, isActive } from './npc.js';
+import { card, isActive, freshRoleOk } from './npc.js';
 
 const CORE = [
   'Minister of Finance', 'Secretary of State for External Affairs', 'Minister of Energy, Mines, and Resources', 'Minister of Justice and Attorney General',
@@ -53,7 +53,7 @@ export function ministersNow(state, world) {
   if (titles.length) {
     // a former leader does not serve under a successor
     const former = new Set(state.parties?.[gov]?.formerLeaders || []);
-    const bench = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && !taken.has(id) && !former.has(id) && !state.npcs?.[id]?.leaderEmeritus && isActive(state, world, id) && partyOf(state, world, id) === gov)
+    const bench = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && !taken.has(id) && !former.has(id) && !state.npcs?.[id]?.leaderEmeritus && isActive(state, world, id) && partyOf(state, world, id) === gov && freshRoleOk(state, world, id))
       .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
     titles.forEach((title, i) => { const id = bench[i]; if (!id) return; taken.add(id); list.push({ npcId: id, name: card(state, world, id)?.name || id, title, portfolios: [title], house: 'Commons', original: false }); });
   }

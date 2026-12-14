@@ -8,7 +8,7 @@ import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
 import { generalReport, tickCampaign, tickByElections } from './elections.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
-import { generateNpc, isActive, dyn } from './npc.js';
+import { generateNpc, isActive, dyn, bornNow, tickLifecycle, retireAtDissolution, freshRoleOk } from './npc.js';
 import { clamp, round } from './util.js';
 import { raceWeek, conventionSpeech, tickNomination } from './live.js';
 import { logLive } from './liverecord.js';
@@ -44,6 +44,9 @@ export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}
   // forward so that whoever wins leads the campaign, and takes office at once if the party wins
   for (const race of (state.races || []).filter((r) => r.status === 'open')) hurryRace(state, world, race);
   onElectionCalled(state, world);   // a party convention that would fall in the campaign is put back
+  // members decide at the dissolution whether to run again (npc.retireAtDissolution): their seats are open seats
+  const going = retireAtDissolution(state, world);
+  if (going.length) wire(state, `${going.length === 1 ? 'One member is' : `${going.length} members are`} not running again${going.length ? `, among them ${going.slice(0, 4).map((id) => nameOf(state, world, id)).join(', ')}` : ''}.`);
   return state.electionDue;
 }
 
@@ -219,7 +222,7 @@ export function syncPrimeMinister(state, world, { cause = null } = {}) {
     // nobody holds the office (a death, a departure): the caucus names one of its own that day, who serves until the party has chosen
     const running = new Set((race?.candidates || []).map((c) => c.id));
     const prof = (id) => (state.generated?.[id]?.stats || world.npcs?.[id]?.stats || {}).profile || 0;
-    const pool = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && !running.has(id) && !(P.formerLeaders || []).includes(id) && serving(id)).sort((a, b) => prof(b) - prof(a) || (a < b ? -1 : 1));
+    const pool = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && !running.has(id) && !(P.formerLeaders || []).includes(id) && serving(id)).sort((a, b) => freshRoleOk(state, world, b) - freshRoleOk(state, world, a) || prof(b) - prof(a) || (a < b ? -1 : 1));
     rightful = pool[0] || null;
     if (!rightful) return null;
     if (!race && !state.flags.campaign) openRace(state, world, g.party, { cause: 'vacancy' });
@@ -252,7 +255,8 @@ function realContenders(state, world, party, n) {
   const leader = state.parties[party]?.leaderId;
   // a leader who has stepped down stays stepped down (owner feedback 7 Dec): no former leader comes back for the crown
   const former = new Set([...(state.parties[party]?.formerLeaders || []), ...Object.keys(state.npcs || {}).filter((id) => state.npcs[id]?.leaderEmeritus)]);
-  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && !former.has(x.id) && x.ridingId && state.ridings[x.ridingId]?.mp === x.id && isActive(state, world, x.id))
+  // real people take no new leadership roles ten years after 1979 or past seventy (npc.freshRoleOk): the game's own cast takes over
+  return Object.values(world.npcs || {}).filter((x) => x.real && x.party === party && x.id !== leader && !former.has(x.id) && x.ridingId && state.ridings[x.ridingId]?.mp === x.id && isActive(state, world, x.id) && freshRoleOk(state, world, x.id))
     .sort((a, b) => (b.stats?.profile || 0) - (a.stats?.profile || 0)).slice(0, n);
 }
 
@@ -271,7 +275,7 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   const nNew = rng.int(2, 3) + (nth > 0 ? 1 : 0);
   for (let i = 0; i < nNew; i++) {
     const reg = region();
-    const id = generateNpc(state, world, { role: 'leadership_candidate', kind: 'mp', region: reg, lang: reg === 'Quebec' ? 'fr' : 'en', party, tier: 'S', born: rng.int(1925, 1945) });
+    const id = generateNpc(state, world, { role: 'leadership_candidate', kind: 'mp', region: reg, lang: reg === 'Quebec' ? 'fr' : 'en', party, tier: 'S', born: bornNow(state, rng, 36, 58) });
     const g = state.generated[id];
     g.stats.profile = rng.int(25, 55); g.stats.debate = rng.int(50, 85); g.stats.organization = rng.int(45, 85); g.stats.media = rng.int(45, 80);
     g.rising = true;
@@ -421,6 +425,20 @@ export function crossFloor(state, world, to) {
 /** NPC moves between parties, checked each quarter: now a process (applied, welcomed, refused), see defection.npcMoves. */
 export function npcDefections(state, world) { return npcMoves(state, world); }
 
+/** A leader dies or announces retirement: an interim leader where the chair is empty, and a race. */
+function leaderGoes(state, world, { party, id, cause }) {
+  const P = state.parties[party];
+  if (!P || P.leaderId !== id) return;
+  if (cause === 'death') {
+    // the caucus names an interim leader from its own (the governing party's is the Prime Minister: syncPrimeMinister)
+    const prof = (x) => (state.generated?.[x]?.stats || world.npcs?.[x]?.stats || {}).profile || 0;
+    const pool = Object.values(state.ridings || {}).map((r) => r.mp).filter((x) => x && x !== state.player.id && isActive(state, world, x) && partyOf(state, world, x) === party).sort((a, b) => freshRoleOk(state, world, b) - freshRoleOk(state, world, a) || prof(b) - prof(a) || (a < b ? -1 : 1));
+    const fl = (P.formerLeaders ||= []); if (!fl.includes(id)) fl.push(id);
+    if (state.government?.party !== party && pool[0]) { P.leaderId = pool[0]; P.interimLeaderId = pool[0]; P.leaderSince = state.week; }
+  }
+  if (!activeRace(state, party)) openRace(state, world, party, { cause: cause === 'death' ? 'death' : 'retirement' });
+}
+
 // ------------------------------------------------------------------------------------------------ the weekly hook
 /** Everything continuity does in a week (Resolve, after the House). Returns {election, news}. */
 export function tickContinuity(state, world) {
@@ -434,6 +452,10 @@ export function tickContinuity(state, world) {
   const campaign = tickCampaign(state, world);
   const nomination = tickNomination(state, world);
   const election = tickElections(state, world);
+  // the NPC lifecycle: deaths, appointments, retirements, leaders who go (npc.tickLifecycle); vacancies feed by-elections
+  const life = tickLifecycle(state, world);
+  for (const t of life.news) wire(state, t);
+  for (const x of life.leadersGoing) leaderGoes(state, world, x);
   const byes = tickByElections(state, world);
   for (const x of [...campaign, ...nomination, ...byes]) wire(state, x.text);
   // Trudeau's resignation (or any leader's) opens a race the moment the flag is up

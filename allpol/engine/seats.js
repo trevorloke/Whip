@@ -191,7 +191,10 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
   // a candidate is on the ballot only with a riding chosen and the nomination in hand
   const runs = p.position === 'candidate' && !!p.ridingId && !p.ridingDeferred && p.contest?.kind !== 'lost';
   if (runs) xp[p.ridingId] = { ...(xp[p.ridingId] || {}), [p.party]: (xp[p.ridingId]?.[p.party] || 0) + clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) };
-  const prev = Object.fromEntries(world.ridings.map((r) => { const m = state.ridings[r.id].mp; return [r.id, { mp: m, party: m ? partyOf(state, world, m) : null }]; }));
+  const prev = Object.fromEntries(world.ridings.map((r) => { const m = state.ridings[r.id].mp; return [r.id, { mp: m, party: m ? partyOf(state, world, m) : null, retired: !!(m && state.npcs?.[m]?.retiring) }]; }));
+  // members who chose at the dissolution not to run again (npc.retireAtDissolution) leave open seats: no incumbent,
+  // their personal vote gone, and their party's new candidate on the ballot
+  for (const r of world.ridings) { const m = state.ridings[r.id].mp; if (m && m !== p.id && state.npcs?.[m]?.retiring) { state.ridings[r.id].mp = null; const d = state.npcs[m]; delete d.retiring; d.status = 'retired'; d.office = { kind: 'retired', since: state.week }; } }
   const { seats, byRiding } = projectAll(state, world, t, { noise: true, seedKey, extraPts: xp });
   let playerWon = true;
   // every candidate is a named person (candidates.js): the slate is fixed before the count, the winner of a seat that
