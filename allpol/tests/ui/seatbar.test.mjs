@@ -55,6 +55,30 @@ test('seat-bar segments carry party colours on the Commons, the Pulse and #resul
     });
     await page.evaluate(() => { location.hash = '#results'; });
     check(await colours('.ui-main'), '#results');
+    // one count of the votes: 'Your riding' and 'Riding by riding' (which opens on your riding) show the same ballot,
+    // and the margin comes with one decimal and in votes; the archive is by Parliament
+    const panels = await page.evaluate(() => ({ mine: document.querySelector('.ui-myriding table')?.innerText, any: document.querySelector('.ui-anyriding table')?.innerText, margin: document.querySelector('.ui-myriding [data-margin]')?.innerText, archive: document.querySelector('[data-archive]')?.innerText }));
+    assert.ok(panels.mine && panels.mine.replace(/ ✓|\(incumbent\)|\(ran [^)]*\)/g, '').replace(/\s+/g, ' ').trim() === panels.any.replace(/ ✓|\(incumbent\)|\(ran [^)]*\)/g, '').replace(/\s+/g, ' ').trim(), `the same numbers in both panels:\n${panels.mine}\n---\n${panels.any}`);
+    assert.match(panels.margin, /margin \d+\.\d points \([\d,]+ votes\)/);
+    assert.match(panels.archive, /Parliament/);
+    // a by-election after the general: the swing is since the last election, never since 1979
+    await page.evaluate(async () => {
+      const S = globalThis.__ALLPOL__, G = S.game, s = G.state;
+      const m = await import(new URL('engine/elections.js', location.href));
+      const rid = Object.keys(s.ridings).find((k) => s.ridings[k].mp && s.ridings[k].mp !== s.player.id && k !== s.player.ridingId);
+      const mp = s.ridings[rid].mp; s.ridings[rid].mp = null;
+      s.house.byElections[rid] = { ridingId: rid, status: 'called', vacantWeek: s.week, calledWeek: s.week, pollingWeek: s.week, cause: 'resignation', formerMp: mp, push: 0, log: [] };
+      m.holdByElection(s, S.world, rid);
+      G.changed?.();
+    });
+    await page.evaluate(() => { location.hash = '#house'; });
+    await page.waitForSelector('.ui-commons');
+    await page.evaluate(() => { location.hash = '#results/0'; });
+    await page.waitForFunction(() => /by-election/i.test(document.querySelector('.ui-results .ui-kicker')?.innerText || ''));
+    const by = await page.evaluate(() => document.querySelector('.ui-results').innerText);
+    assert.match(by, /Swing since the last election/);
+    assert.doesNotMatch(by, /since 1979/);
+    assert.match(by, /Margin: \d+\.\d points \([\d,]+ votes\)/);
     assert.deepEqual(problems, []);
   } finally { await browser.close(); await srv.close(); }
 });

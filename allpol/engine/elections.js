@@ -101,16 +101,50 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
   const rep = {
     kind: 'general', week: state.week, date: state.date, parliament: (state.parliament || 31) + 1, seats: res.seats, prevSeats, vote, prevVote: pv, swing, government: res.government, majority: res.majority, oldGov,
     turnout: round(world.ridings.reduce((t, r) => t + (r.turnoutPct || 70), 0) / world.ridings.length, 1), provs, changes: changes.sort((a, b) => a.margin - b.margin), gains, notable: notable.slice(0, 12), close, mine, debrief, ridings,
-    // every riding's ballot, compactly: [[party, candidate, per cent], ...] (kept for the latest election only)
-    ballots: Object.fromEntries(world.ridings.map((r) => [r.id, Object.entries(byRiding[r.id].shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, byRiding[r.id].cands?.[k]?.name || candidateName(state, world, r.id, k), round(v * 100, 1)])])),
+    // every riding's ballot, compactly: [[party, candidate, per cent, votes], ...] (kept for the latest general only);
+    // the votes are counted once, here, so 'Your riding' and 'Riding by riding' show the same numbers
+    ballots: Object.fromEntries(world.ridings.map((r) => { const cast = castIn(r); return [r.id, Object.entries(byRiding[r.id].shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, byRiding[r.id].cands?.[k]?.name || candidateName(state, world, r.id, k), round(v * 100, 1), Math.round(cast * v)])]; })),
     headline: `${partyName(state, res.government, 'plural')} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${partyTag(k)} ${n}`).join(', ')}`,
   };
+  if (mine) mine.marginVotes = marginVotes(mine.ballot);
   state.lastVote = vote;
   (state.elections ||= []).push(rep);
-  if (state.elections.length > 6) state.elections.splice(0, state.elections.length - 6);
-  for (const e of state.elections.slice(0, -2)) delete e.ridings; // only the latest two keep the seat-by-seat map
-  for (const e of state.elections.slice(0, -1)) delete e.ballots;  // and only the latest keeps every ballot
+  archiveReports(state);
   return rep;
+}
+
+/** Votes cast in a riding (the electors at its turnout): one count for every ballot the game shows. */
+const castIn = (r) => Math.round((r?.electors || 40000) * ((r?.turnoutPct || 70) / 100));
+/** The winner's margin in votes, from a ballot (objects or compact rows [party, name, pct, votes]). */
+export function marginVotes(b) {
+  const v = (x) => (Array.isArray(x) ? x[3] : x?.votes) || 0;
+  return b && b.length > 1 ? v(b[0]) - v(b[1]) : b?.length ? v(b[0]) : 0;
+}
+/**
+ * The archive (owner: results must last). Every election ever held keeps a compact summary for good: the seats, the
+ * vote, the headline, the provinces and the player's riding (a by-election its ballot). Only the latest few keep the
+ * full detail (debriefs, notable results, the closest races); the latest general keeps every riding's ballot and
+ * the latest two the seat-by-seat map.
+ */
+export const DETAIL_KEEP = 8;
+export function archiveReports(state) {
+  const L = state.elections || [];
+  const gens = L.map((e, i) => (e.kind === 'general' ? i : -1)).filter((i) => i >= 0);
+  const lastGen = gens[gens.length - 1] ?? -1;
+  L.forEach((e, i) => {
+    if (e.kind === 'general' && i !== lastGen) delete e.ballots;
+    if (e.kind === 'general' && !gens.slice(-2).includes(i)) delete e.ridings;
+    if (e.summary || i >= L.length - DETAIL_KEEP || i === lastGen) return;
+    e.summary = true;
+    delete e.debrief; delete e.close;
+    if (e.kind === 'general') { e.notable = (e.notable || []).slice(0, 5); e.changed = (e.changes || []).length; e.changes = (e.changes || []).slice(0, 10); }
+  });
+}
+/** A riding's shares at the last general election (per cent), or null before the first one. */
+export function lastGeneralShares(state, rid) {
+  const e = (state.elections || []).filter((x) => x.kind === 'general' && x.ballots).slice(-1)[0];
+  const rows = e?.ballots?.[rid];
+  return rows ? Object.fromEntries(rows.map(([k, , pct]) => [k, pct / 100])) : null;
 }
 
 /** One paragraph of feedback and one of advice per party, from its seats, vote, swing and regions. */
@@ -259,7 +293,7 @@ export function holdByElection(state, world, rid) {
 }
 
 /** Feedback and advice after a by-election, for the parties that ran, each from its own night. */
-function byDebriefs(state, r, res, swing, formerParty) {
+function byDebriefs(state, r, res, swing, formerParty, since = '1979') {
   const ran = majorParties(state).filter((k) => (res.shares[k] || 0) >= 0.004).sort((a, b) => (res.shares[b] || 0) - (res.shares[a] || 0));
   const gov = state.government?.party;
   const out = {};
@@ -275,25 +309,30 @@ function byDebriefs(state, r, res, swing, formerParty) {
     else if (sw <= -4) advice = k === gov ? `Down ${Math.abs(sw)} points while in office. ${west[0].toUpperCase()}${west.slice(1)} is sending the government a message, and it will be read in caucus on Wednesday.` : `Down ${Math.abs(sw)} points with a government to run against. The message did not travel to ${r.name}.`;
     else if (pct < 10) advice = `A token showing. Decide whether ${r.prov} is worth a real campaign next time or only a name on the ballot.`;
     else advice = `Little moved for the party in ${r.name}; nothing here changes the plan for ${west}.`;
-    out[k] = { feedback: `${partyName(state, k, 'plural')}: ${pct}% (${sw >= 0 ? '+' : ''}${sw} since 1979).`, advice };
+    out[k] = { feedback: `${partyName(state, k, 'plural')}: ${pct}% (${sw >= 0 ? '+' : ''}${sw} since ${since}).`, advice };
   });
   return out;
 }
 /** A by-election report (also used by the scripted Prince Albert by-election). */
 export function byReport(state, world, rid, res, { formerParty = null, holders = {}, playerWon = null } = {}) {
   const r = world.ridingById[rid];
-  const base = r.baseShares || {};
+  // the swing is measured from the riding's last general election; before the first one, from 1979
+  const last = lastGeneralShares(state, rid);
+  const base = last || r.baseShares || {};
+  const since = last ? 'the last election' : '1979';
   const swing = Object.fromEntries(Object.keys(res.shares).map((k) => [k, round(((res.shares[k] || 0) - (base[k] || 0)) * 100, 1)]));
   const gained = formerParty && formerParty !== res.winner;
+  const b = ballot(state, world, rid, res.shares, holders, res.cands || null);
+  const mv = marginVotes(b);
   const rep = {
-    kind: 'by', week: state.week, date: state.date, ridingId: rid, name: r.name, prov: r.prov, region: r.region, winner: res.winner, formerParty, margin: round(res.margin, 1), swing, playerWon,
-    ballot: ballot(state, world, rid, res.shares, holders, res.cands || null),
-    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${partyTag(res.winner)}) ${gained ? `takes the seat from the ${partyName(state, formerParty, 'plural')}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
+    kind: 'by', week: state.week, date: state.date, parliament: state.parliament || 31, ridingId: rid, name: r.name, prov: r.prov, region: r.region, winner: res.winner, formerParty, margin: round(res.margin, 1), marginVotes: mv, swing, swingSince: since, playerWon,
+    ballot: b,
+    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${partyTag(res.winner)}) ${gained ? `takes the seat from the ${partyName(state, formerParty, 'plural')}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1).toFixed(1)} points (${mv.toLocaleString('en-CA')} votes)`,
     reading: gained ? `A gain for the ${partyName(state, res.winner, 'plural')}: national commentators will read it as a verdict on the ${(state.government?.party ? partyName(state, state.government?.party) : null) || 'present'} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
-    debrief: byDebriefs(state, r, res, swing, formerParty),
+    debrief: byDebriefs(state, r, res, swing, formerParty, since),
   };
   (state.elections ||= []).push(rep);
-  if (state.elections.length > 6) state.elections.splice(0, state.elections.length - 6);
+  archiveReports(state);
   return rep;
 }
 

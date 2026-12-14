@@ -108,9 +108,13 @@ export function tickElections(state, world) {
   state.house.nextConfidenceWeek = g.minority ? state.week + rngFor(state, 'conf-gap', state.week).int(...CONFIDENCE.gapAfterElection) : null;
   for (const k of Object.keys(accordsOf(state))) endAccord(state, world, k, 'ended');
   // leaders who lose pay for it: their parties open races
+  // (never the party that has just formed the government, however many seats it gave up: its leader is Prime
+  // Minister tonight). Power lost is a 'defeat'; a party that only lost ground has 'losses'.
   for (const k of partyIds(state, { includeOther: false })) {
-    const lost = (state.parties[k].seats || 0) < (oldSeats[k] || 0) - 5 || (k === oldGov && g.party !== oldGov);
-    if (lost && !activeRace(state, k) && rngFor(state, 'leader-quits', state.week, k).chance(k === oldGov ? 0.7 : 0.45)) openRace(state, world, k, { cause: 'defeat' });
+    if (k === g.party) continue;
+    const ousted = k === oldGov && g.party !== oldGov;
+    const lost = (state.parties[k].seats || 0) < (oldSeats[k] || 0) - 5 || ousted;
+    if (lost && !activeRace(state, k) && rngFor(state, 'leader-quits', state.week, k).chance(ousted ? 0.7 : 0.45)) openRace(state, world, k, { cause: ousted ? 'defeat' : 'losses' });
   }
   wire(state, `${pname(state, g.party)} ${g.minority ? 'minority' : 'majority'}: ${Object.entries(res.seats).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ')}.`);
   return { ...res, parliament: state.parliament, headline: report.headline };

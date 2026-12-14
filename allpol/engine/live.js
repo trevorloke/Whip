@@ -1068,7 +1068,7 @@ export function liveNow(state, world, { runsOn = true } = {}) {
   for (const be of Object.values(state.house?.byElections || {})) {
     const R = world.ridingById[be.ridingId];
     if (be.status === 'called' && !(be.leaderSeat && be.playerCandidate)) { const left = be.pollingWeek - state.week; out.push({ id: `by-${be.ridingId}`, href: `#by/${be.ridingId}`, label: `By-election in ${R.name}`, note: `${left <= 0 ? 'Polling day is this week' : `Polling day in ${left} week${left === 1 ? '' : 's'}`}: ${be.playerCandidate ? 'you are the candidate.' : posOf(state) === 'media' ? 'cover it.' : 'stand, work for your candidate, or go and watch.'}`, urgent: !!be.playerCandidate && !(be.pacts?.[state.week] >= 2) }); }
-    else if (be.status === 'held' && (be.heldWeek ?? -9) >= state.week - 1) out.push({ id: `by-${be.ridingId}`, href: `#by/${be.ridingId}`, label: `By-election night in ${R.name}`, note: be.result ? `${pname(state, be.result.winner)} ${be.formerParty && be.formerParty !== be.result.winner ? 'gain' : 'win'} by ${round(be.result.margin || 0, 1)} points.` : 'The result.', urgent: !!be.playerCandidate });
+    else if (be.status === 'held' && (be.heldWeek ?? -9) >= state.week - 1) out.push({ id: `by-${be.ridingId}`, href: `#by/${be.ridingId}`, label: `By-election night in ${R.name}`, note: be.result ? `${pname(state, be.result.winner)} ${be.formerParty && be.formerParty !== be.result.winner ? 'gain' : 'win'} by ${(round(be.result.margin || 0, 1)).toFixed(1)} points.` : 'The result.', urgent: !!be.playerCandidate });
   }
   for (const r of (state.races || []).filter((x) => x.status === 'open' || x.conventionWeek >= state.week - 2)) {
     const left = r.conventionWeek - state.week;
