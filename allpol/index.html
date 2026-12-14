@@ -19,8 +19,17 @@
 <div id="ui-root" aria-live="polite"><noscript><p style="padding:16px">AllPol needs JavaScript.</p></noscript></div>
 <div id="ui-toasts" class="ui-toasts" role="status" aria-live="polite"></div>
 <script type="module">
-import { boot } from './ui/app.js';
-boot();
+// a module that fails to load (a browser holding part of an older version after a deploy) asks for a reload
+// instead of leaving a blank page or a "Creation errors" start
+const updated = (e) => {
+  console.warn('AllPol could not load', e);
+  const root = document.getElementById('ui-root');
+  if (!root) return;
+  root.innerHTML = '<section class="ui-panel ui-reload" role="alert" style="max-width:520px;margin:48px auto;padding:20px;text-align:center"><h2>AllPol was updated</h2><p>A newer version of the game is on the site, and this page still holds part of the old one. Your saved games are safe in this browser.</p><p><button type="button" class="ui-btn ui-btn--gold" data-reload>Reload</button></p></section>';
+  root.querySelector('[data-reload]').addEventListener('click', () => location.reload());
+};
+globalThis.__allpolUpdated = updated;
+import('./ui/app.js').then((m) => m.boot()).catch(updated);
 </script>
 </body>
 </html>

@@ -164,6 +164,10 @@ window.addEventListener('hashchange', (e) => {
   }
   render();
 });
+// a module fetched later that no longer matches this page (the site was updated meanwhile): offer the reload
+const STALE = /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|does not provide an export named|is not a valid JavaScript MIME type/i;
+addEventListener('unhandledrejection', (e) => { if (STALE.test(String(e.reason?.message || e.reason || ''))) globalThis.__allpolUpdated?.(e.reason); });
+addEventListener('error', (e) => { if (STALE.test(String(e.message || ''))) globalThis.__allpolUpdated?.(e.error || e.message); });
 // the tab is closing or hidden: a desk change waiting on the debounce is saved now
 addEventListener('pagehide', () => { S.game?.flushAutosave?.(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') S.game?.flushAutosave?.(); });

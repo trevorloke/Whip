@@ -220,3 +220,20 @@ test('the chrome says nothing the owner banned: no DESK pill, no online status, 
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });
+
+test('a module that fails to load (the site was updated) shows the reload card, not a blank page', async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    await page.route('**/ui/screens/title.js', (r) => r.fulfill({ status: 404, contentType: 'text/plain', body: 'gone' }));
+    await page.goto(`${srv.url}?gm=desk`);
+    await page.waitForSelector('.ui-reload');
+    assert.match(await page.locator('.ui-reload').innerText(), /AllPol was updated/);
+    assert.equal(await page.locator('.ui-reload [data-reload]').count(), 1);
+    // and with the file back, Reload opens the game
+    await page.unroute('**/ui/screens/title.js');
+    await page.click('.ui-reload [data-reload]');
+    await page.waitForSelector('.ui-title');
+  } finally { await browser.close().catch(() => {}); await srv.close().catch(() => {}); }
+});

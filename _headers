@@ -1,0 +1,5 @@
+# Cloudflare Pages response headers (the deploy output is the repository root: wrangler.toml pages_build_output_dir).
+# AllPol is static ES modules with no bundler: a browser holding yesterday's module next to today's breaks on load.
+# Every AllPol file is revalidated on each load (cheap: an unchanged file answers 304), so a deploy is seen at once.
+/allpol/*
+  Cache-Control: no-cache, must-revalidate
