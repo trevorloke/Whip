@@ -58,7 +58,12 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     const look = async (route) => {
       stops.push(route);
       const t0 = Date.now();
-      await page.evaluate(() => document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove())); // the sunburst and toasts are passing overlays (tests/ui/dialog.test.mjs reads a toast on its own)
+      // the sunburst and toasts are passing overlays (tests/ui/dialog.test.mjs reads a toast on its own): one that
+      // arrives while a screen is being measured would be read as the ground of whatever it happens to cover
+      await page.evaluate(() => {
+        document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove());
+        if (!document.getElementById('t-no-overlays')) { const st = document.createElement('style'); st.id = 't-no-overlays'; st.textContent = '.ui-burst, #ui-toasts { display: none !important; }'; document.head.appendChild(st); }
+      });
       for (const [w, h] of WIDTHS) {
         await page.setViewportSize({ width: w, height: h });
         for (const lk of LOOKS) {
