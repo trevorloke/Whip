@@ -2,7 +2,7 @@
 // viewer's Faces mode injected, a seeded RNG for presentation-only variety, date/time labels, and Who helpers.
 // Presentation never moves a number: everything numeric comes from the engine's views.
 import * as A from '../art/index.js';
-import { whoOf, weekStart, isoLongDate, ministersNow } from './bridge.js';
+import { whoOf, weekStart, isoLongDate, ministersNow, mainPortfolio, clipRole } from './bridge.js';
 
 // ------------------------------------------------------------------------------------------------ preferences
 // Per-viewer conveniences only (ARCH D25): faces, motion, theme, GM mode, collapsed categories. Every access wrapped.
@@ -114,8 +114,13 @@ export function at(week, day = 0, time = null) {
 export function inWeekOf(week) { return String(weekOfLabel(week)).replace(/^Week of /, 'in the week of '); }
 /** The turn's dates for labels: '4–17 June 1979' in a two-week turn (this week and the next), else the week. */
 export function turnOfLabel(week) {
-  const two = (st()?.settings?.turnWeeks ?? 2) >= 2;
-  const a = toDate(isoOf(week, 0)), b = toDate(isoOf(week + (two ? 1 : 0), 6));
+  // the weeks the turn really covers: in the wrap, the weeks that ran; while open, two only when the turn runs on
+  const s = st();
+  let from = week, to = week;
+  const tw = s?.lastWrap?.turnWeeks;
+  if (s?.phase === 'wrap' && week === s.week) { if (Array.isArray(tw) && tw.length === 2 && tw[1] === week) from = tw[0]; }
+  else if ((s?.settings?.turnWeeks ?? 2) >= 2) { let on = true; try { if (s?.phase === 'open' && week === s.week && S.game?.runsOn) on = !!S.game.runsOn(); } catch { /* keep two */ } if (on) to = week + 1; }
+  const a = toDate(isoOf(from, 0)), b = toDate(isoOf(to, 6));
   const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const sameM = a.getUTCMonth() === b.getUTCMonth(), sameY = a.getUTCFullYear() === b.getUTCFullYear();
   return `${a.getUTCDate()}${sameM && sameY ? '' : ` ${M[a.getUTCMonth()]}`}${sameY ? '' : ` ${a.getUTCFullYear()}`}–${b.getUTCDate()} ${M[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
@@ -162,8 +167,7 @@ export function fixDeep(v, depth = 0) {
 }
 function shortTitle(min) {
   const ps = min.portfolios || [min.title];
-  const main = ps.find((p) => /^(Prime Minister|Minister of|Secretary of State|President of|Solicitor|Deputy Prime|Leader of)/.test(p)) || min.title || 'Minister';
-  return String(main).slice(0, 40);
+  return clipRole(mainPortfolio(ps) || min.title || 'Minister');
 }
 /** A Who for a person who exists only in the client's chatter (callers, generic reporters). Fictional, seeded. */
 export function extra(id, name, role = '', o = {}) { return { id, name, kind: 'generated', party: o.party || null, role, gender: o.gender || '?', born: o.born || null, real: false, look: null }; }

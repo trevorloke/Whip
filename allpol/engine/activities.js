@@ -6,7 +6,7 @@ import { HOURS, FIXED_SITTING, FIXED_RECESS, REPEAT, ACTIVITIES, PRESETS } from 
 import { HOUSE } from './rules/balance.js';
 import { applyDelta, DAMPENERS, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
-import { isSitting } from './time.js';
+import { isSitting, sitsIn } from './time.js';
 import { clamp, round } from './util.js';
 import { campaignPush } from './elections.js';
 import { sitsOutside } from './parties.js';
@@ -48,7 +48,9 @@ function houseDutyHours(state) {
  * player accepts it; travel home comes with House duty. Only accepted ones take hours (validatePlan).
  */
 export function fixedBlocks(state, world) {
-  const sitting = isSitting(world, state.week);
+  const sitting = sitsIn(state, world, state.week);
+  // Parliament dissolved: no House, no caucus and no whip's roster until the new House meets
+  if (state.flags?.campaign) return [];
   const r = world.ridingById[state.player.ridingId];
   const acc = new Set(state.player.acceptBlocks || []);
   const dec = new Set(state.player.skipBlocks || []);

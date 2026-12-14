@@ -219,7 +219,7 @@ export function envelope(slip, opts = {}) {
     return `<article class="ap-slip ap-slip--whip"><header><b>WHIP NOTICE</b>${s.time ? `<time>${esc(s.time)}</time>` : ''}</header><p class="ap-whip-what">${esc(s.text || '')}</p><div class="ap-whip-lines" aria-label="${lines}-line whip">${Array.from({ length: lines }, () => '<i></i>').join('')}</div><p class="ap-whip-from">${esc(s.from || 'The Chief Government Whip')}</p></article>`;
   }
   if (k === 'memo') {
-    return `<article class="ap-slip ap-slip--memo"><header><b>MEMORANDUM</b></header><dl><dt>TO</dt><dd>${esc(s.to || '')}</dd><dt>FROM</dt><dd>${esc(s.from || '')}</dd>${s.time ? `<dt>DATE</dt><dd>${esc(s.time)}</dd>` : ''}${s.subject ? `<dt>RE</dt><dd>${esc(s.subject)}</dd>` : ''}</dl><p>${esc(s.text || '')}</p></article>`;
+    return `<article class="ap-slip ap-slip--memo"><header><b>MEMORANDUM</b></header><dl><dt>TO</dt><dd>${esc(s.to || 'You')}</dd><dt>FROM</dt><dd>${esc(s.from || '')}</dd>${s.time ? `<dt>DATE</dt><dd>${esc(s.time)}</dd>` : ''}${s.subject ? `<dt>RE</dt><dd>${esc(s.subject)}</dd>` : ''}</dl><p>${esc(s.text || '')}</p></article>`;
   }
   return `<article class="ap-slip ap-slip--letter"><div class="ap-env-flap" aria-hidden="true"></div><p class="ap-env-to">${esc(s.to || '')}</p><div class="ap-env-stamp" aria-hidden="true">17¢</div><p class="ap-env-from">${esc(s.from || '')}${who}</p><p class="ap-hand">${esc(s.text || '')}</p></article>`;
 }

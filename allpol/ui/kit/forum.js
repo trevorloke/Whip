@@ -6,13 +6,16 @@
 import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage } from '../../art/index.js';
 import { boardTile, partyField, burstSvg } from './scene.js';
 
+// a release's own furniture typed by the player ("FOR IMMEDIATE RELEASE", "-30-") is printed once, by the frame
+const FURNITURE = /^\s*(for immediate release|-\s*30\s*-|###)\s*$/i;
+const unframe = (body) => (Array.isArray(body) ? body : String(body ?? '').split(/\n{2,}/)).map((p) => String(p ?? '').split('\n').filter((l) => !FURNITURE.test(l)).join('\n').trim()).filter(Boolean);
 const paras = (body) => (Array.isArray(body) ? body : String(body ?? '').split(/\n{2,}/)).filter((p) => p !== '' && p != null).map((p) => `<p>${esc(p)}</p>`).join('');
 // The party beside a name is a colour stripe and the party's real logo, never a code: the full name is in the title
 // and the aria-label (the written party stays in the author sidebar and on the person's page).
 export const ptag = (w) => (w && w.party && PARTY[w.party] ? `<span class="ui-pdot ui-pdot--${esc(w.party)}" role="img" title="${esc(PARTY[w.party].name)}" aria-label="${esc(PARTY[w.party].name)}">${emblem(w.party, { size: 15 })}</span>` : '');
 /** "Joe Clark" with his party's stripe and logo: a name links to the person's file (FORUM-UX §8). */
 export function nameTag(w, o = {}) {
-  if (!w) return '';
+  if (!w) return '<span class="ui-name">the notice board</span>';
   return `<a class="ui-name${w.kind === 'player' ? ' is-me' : ''}" href="#person/${esc(w.id || '')}" data-person="${esc(w.id || '')}">${esc(w.name || '')}</a>${o.noParty ? '' : ' ' + ptag(w)}`;
 }
 export const stars = (n) => { const k = Math.max(0, Math.min(5, Math.round(Number(n) || 0))); return `<span class="ui-stars" aria-label="Standing ${k} of 5">${'★'.repeat(k)}<i>${'★'.repeat(5 - k)}</i></span>`; };
@@ -36,7 +39,8 @@ export function pager(page, pages, base = '#page/') {
 export function boardRow(b) {
   const latest = b.latest && b.latest.who
     ? `<div class="ui-latest">${face(b.latest.who, { size: 'xs', frame: 'card' })}<div><a class="ui-latest-title" href="#thread/${esc(b.latest.threadId || '')}">${esc(b.latest.threadTitle || '')}</a><span>by ${nameTag(b.latest.who)}</span><time>${esc(b.latest.at || '')}</time></div></div>`
-    : `<div class="ui-latest ui-latest--none">${b.locked ? 'Closed to you' : 'No posts yet'}</div>`;
+    : b.latest && b.latest.threadTitle ? `<div class="ui-latest"><div><a class="ui-latest-title" href="#thread/${esc(b.latest.threadId || '')}">${esc(b.latest.threadTitle)}</a><time>${esc(b.latest.at || '')}</time></div></div>`
+    : `<div class="ui-latest ui-latest--none">${b.locked ? 'Closed to you' : (b.posts || b.threads) ? '' : 'No posts yet'}</div>`;
   const sub = (b.sub || []).length ? `<div class="ui-subboards">${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}${s.plain ? ` title="${esc(s.plain)}"` : ''}>${esc(s.name)}</a>`).join('')}</div>` : '';
   const lock = b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 12 })} ${esc(b.locked.reason || 'Locked')}</p>` : '';
   return `<li class="ui-board${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}">${boardTile(b.id, { unread: b.unread, locked: b.locked, icon: b.locked ? 'lock' : null })}<div class="ui-board-main"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}">${esc(b.name)}</a>${b.unread ? '<span class="ui-new">New</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}<p class="ui-board-desc">${esc(b.desc || '')}</p>${sub}${lock}</div><div class="ui-board-counts"><span><b>${esc(b.threads ?? 0)}</b> thread${(b.threads ?? 0) === 1 ? '' : 's'}</span><span><b>${esc(b.posts ?? 0)}</b> post${(b.posts ?? 0) === 1 ? '' : 's'}</span></div>${latest}</li>`;
@@ -56,7 +60,7 @@ export function threadRow(t) {
   const tags = [...(t.sticky ? ['Sticky'] : []), ...(t.tags || [])];
   const pages = t.pages > 1 ? `<span class="ui-trow-pages">${Array.from({ length: Math.min(t.pages, 3) }, (_, i) => `<a href="#thread/${esc(t.id)}/${i + 1}">${i + 1}</a>`).join('')}${t.pages > 3 ? `…<a href="#thread/${esc(t.id)}/${t.pages}">${t.pages}</a>` : ''}</span>` : '';
   const state = t.locked ? 'lock' : t.hot ? 'fire' : t.sticky ? 'pin' : null;
-  return `<li class="ui-trow${t.unread ? ' is-unread' : ''}${t.sticky ? ' is-sticky' : ''}${t.locked ? ' is-locked' : ''}" data-thread="${esc(t.id)}">${face(t.starter, { size: 'sm', frame: 'card' })}<div class="ui-trow-main"><div class="ui-trow-tags">${t.unread ? '<span class="ui-new">New</span>' : ''}${state ? icon(state, { size: 14 }) : ''}${tags.map(tagChip).join('')}${t.stage ? `<span class="ui-stage">${esc(t.stage)}</span>` : ''}</div><a class="ui-trow-title" href="#thread/${esc(t.id)}">${esc(t.title)}</a><span class="ui-trow-by">by ${nameTag(t.starter)}${pages}</span></div><div class="ui-trow-counts"><span><b>${esc(t.replies ?? 0)}</b> replies</span><span><b>${esc(t.views ?? 0)}</b> views</span></div>${t.last && t.last.who ? `<div class="ui-latest"><div><span>${nameTag(t.last.who)}</span><time>${esc(t.last.at || '')}</time></div></div>` : '<div class="ui-latest"></div>'}</li>`;
+  return `<li class="ui-trow${t.unread ? ' is-unread' : ''}${t.sticky ? ' is-sticky' : ''}${t.locked ? ' is-locked' : ''}" data-thread="${esc(t.id)}">${face(t.starter, { size: 'sm', frame: 'card' })}<div class="ui-trow-main"><div class="ui-trow-tags">${t.unread ? '<span class="ui-new">New</span>' : ''}${state ? icon(state, { size: 14 }) : ''}${tags.map(tagChip).join('')}${t.stage ? `<span class="ui-stage">${esc(t.stage)}</span>` : ''}</div><a class="ui-trow-title" href="#thread/${esc(t.id)}">${esc(t.title)}</a><span class="ui-trow-by">by ${nameTag(t.starter)}${pages}</span></div><div class="ui-trow-counts"><span><b>${esc(t.replies ?? 0)}</b> ${(t.replies ?? 0) === 1 ? 'reply' : 'replies'}</span><span><b>${esc(t.views ?? 0)}</b> views</span></div>${t.last && t.last.who ? `<div class="ui-latest"><div><span>${nameTag(t.last.who)}</span><time>${esc(t.last.at || '')}</time></div></div>` : '<div class="ui-latest"></div>'}</li>`;
 }
 /** threadList({board, threads, page, pages, base}) → html with the board's poster head and the New thread pill. */
 export function threadList(v) {
@@ -116,7 +120,7 @@ export function post(p, o = {}) {
   return `<article class="ui-post ui-post--${esc(kind)}${x.unread ? ' is-unread' : ''}${a && a.kind === 'player' ? ' is-mine' : ''}${ap && ap.much ? ' is-much' : ''}${ap && ap.mine ? ' is-heard' : ''}" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"${x.lang ? ` lang="${esc(x.lang)}"` : ''}>`
     + authorCard(a, { expression: x.expression })
     + `<div class="ui-post-main"><header class="ui-post-head">${speaker}${label}${ribbon}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
-    + `<div class="ui-post-body">${release}${quote}${paras(x.body)}${x.figure || ''}${inter}${release ? '<p class="ui-release-end">-30-</p>' : ''}</div>${whip}`
+    + `<div class="ui-post-body">${release}${quote}${paras(release ? unframe(x.body) : x.body)}${x.figure || ''}${inter}${release ? '<p class="ui-release-end">-30-</p>' : ''}</div>${whip}`
     + (x.result ? `<div class="ui-result" data-stamp-in>${resultBox(x.result)}</div>` : '')
     + `${sig}${apLine}${acts}</div></article>`;
 }

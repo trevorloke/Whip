@@ -15,7 +15,7 @@ import { clamp, lowerKeep, truncWords, partyLong } from './util.js';
 import { card } from './npc.js';
 import { freeHours, openThread } from './conversations.js';
 import { isActive } from './npc.js';
-import { partyOf } from './parties.js';
+import { partyOf, sitsOutside as sitsOutsideParty } from './parties.js';
 import { NOMINATION_OPEN, settleLocalPeople } from './creation.js';
 import { logLive } from './liverecord.js';
 import { sceneFacts } from './lines.js';
@@ -335,9 +335,13 @@ export function staffReview(state, world, doc, text) {
     const h = [];
     if (words < band[0]) h.push(`Too thin for a ${DOC_KINDS[doc.kind].label.toLowerCase()}: the brief wants ${band[0]}–${band[1]} words.`);
     if (words > band[1]) h.push('It runs long. Cut the second half of every paragraph.');
-    if (!/\d/.test(t)) h.push('Put a number in it: a figure makes a reporter believe you.');
+    if (!/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|forty|fifty|hundred|thousand|million|billion|half|per cent)\b/i.test(t)) h.push('Put a number in it: a figure makes a reporter believe you.');
     if (/\b(always|never|everyone|nobody)\b/i.test(t)) h.push('An absolute ("always", "never") is a gift to the other side. Soften it.');
-    if (doc.brief?.partyLine && !doc.brief.partyLine.toLowerCase().split(/\W+/).some((w) => w.length > 5 && lower.includes(w))) h.push('The whip will ask why it does not carry the party line.');
+    // the line is the leader's to set: a leader, a Prime Minister or a member outside any caucus is not asked to carry it
+    const setsLine = state.government?.pm === state.player.id || state.parties?.[state.player.party]?.leaderId === state.player.id || sitsOutsideParty(state);
+    const lineWords = String(doc.brief?.partyLine || '').toLowerCase().split(/\W+/).filter((w) => w.length > 4 && !/^(about|which|their|there|these|those|would|should|could|government|canadians?)$/.test(w));
+    const issueWords = String(doc.brief?.issue?.title || '').toLowerCase().split(/\W+/).filter((w) => w.length > 4);
+    if (!setsLine && lineWords.length && !lineWords.some((w) => lower.includes(w)) && !issueWords.some((w) => lower.includes(w))) h.push(`It does not say the party's line on ${doc.brief?.issue?.title ? lowerKeep(doc.brief.issue.title) : 'the file'}; the whip may ask why.`);
     if (hill.focus === 'media' && !/[.!?]["']?\s*$/.test(t.split('\n')[0] || '')) h.push('Lead with one sentence that would survive as a headline.');
     if (hill.focus === 'policy') h.push('Name the program or the act: it reads as work, not opinion.');
     notes.push({ role: 'hill', name: hill.name, skill: hill.skill, lines: h.slice(0, hill.skill >= 4 ? 4 : 2), verdict: h.length ? 'Fix it first' : 'Good to go' });
@@ -347,7 +351,7 @@ export function staffReview(state, world, doc, text) {
     if (r && !lower.includes(place(r).toLowerCase())) h.push(`Nobody in ${place(r)} will see themselves in it. Name a street, a plant, a family.`);
     if (/\b(stakeholders?|leverage|paradigm)\b/i.test(t)) h.push('That is Ottawa talk. The coffee shop will not read past it.');
     if (rid.focus === 'local_press') h.push('The weekly goes to bed Tuesday night: get it there by Monday.');
-    if (rid.focus === 'organiser') h.push('The association president should hear it from you before she reads it.');
+    if (rid.focus === 'organiser') { const pres = card(state, world, state.player.association?.presidentNpcId || state.player.people?.president); const pn = pres?.gender === 'f' ? 'she reads' : pres?.gender === 'm' ? 'he reads' : 'reading'; h.push(pres?.name ? `${pres.name}, the association president, should hear it from you before ${pn === 'reading' ? 'reading' : pn} it.` : 'The association president should hear it from you before reading it.'); }
     notes.push({ role: 'riding', name: rid.name, skill: rid.skill, lines: h.slice(0, rid.skill >= 4 ? 3 : 2), verdict: h.length > 1 ? 'Fix it first' : 'Good to go' });
   }
   const missing = ['hill', 'riding'].filter((k) => !o.staff[k]);
@@ -395,22 +399,39 @@ function crewReview(state, world, doc, text) {
 
 // ------------------------------------------------------------------------------------------------ aide first drafts
 const DRAFT_OPEN = F({
-  press_release: (n, pl, iss) => `FOR IMMEDIATE RELEASE\n\n${n} calls for action on ${iss} in ${pl}\n\nOTTAWA — ${n}, Member of Parliament for ${pl}, today said families in ${pl} cannot wait any longer on ${iss}.`,
+  press_release: (n, pl, iss, who) => `${n} calls for action on ${iss}\n\n${pl.toUpperCase()} — ${n}, ${who}, said today that people in ${pl} cannot wait any longer on ${iss}.`,
   op_ed: (n, pl, iss) => `In ${pl}, ${iss} is not an abstraction. It is the conversation at every kitchen table I sit at.`,
   statement: (n, pl, iss) => `Statement by ${n} on ${iss}.`,
   pitch_letter: (n, pl, iss) => `Dear Minister,\n\nI write on behalf of my constituents in ${pl} about ${iss}.`,
   caucus_submission: (n, pl, iss) => `To the caucus committee: a note from ${n} (${pl}) on ${iss}.`,
+  maiden_speech: (n, pl, iss) => `Mr. Speaker, it is an honour to rise for the first time as the member for ${pl}, and to speak on ${iss}.`,
+  debate_speech: (n, pl, iss) => `Mr. Speaker, I rise to speak on ${iss}, and on what it means for the people of ${pl}.`,
+  so43: (n, pl, iss) => `Mr. Speaker, the people of ${pl} are asking a plain question about ${iss}.`,
+  caucus_speech: (n, pl, iss) => `Colleagues, a word from ${pl} on ${iss}.`,
+  qp_question: (n, pl, iss) => `Mr. Speaker, my question is for the government, on ${iss}.`,
 });
-/** An optional first draft from the Hill staffer: a skeleton the player rewrites. Code-built, no AI. */
+/** A label for whatever a document is about: an issue object, a target object or a string. */
+const aboutOf = (x) => (x == null ? null : typeof x === 'string' ? x : x.title || x.label || x.name || x.say || null);
+/** An optional first draft from the Hill staffer: a real first pass, with the one line only the player can write left open. Code-built, no AI. */
 export function aideDraft(state, world, doc) {
   const p = state.player, r = riding(state, world);
-  const n = p.name || 'the Member', pl = r?.name || 'the riding';
-  const iss = doc.brief?.issueLabel || doc.brief?.issue || doc.target || 'the file before the House';
-  const open = (DRAFT_OPEN[doc.kind] || ((a, b, c) => `${a} (${b}) on ${c}.`))(n, pl, iss);
+  const n = p.name || 'the Member', pl = r ? place(r) : 'Ottawa';
+  const raw = aboutOf(doc.brief?.issueLabel) || aboutOf(doc.brief?.issue) || (typeof doc.target === 'string' && doc.target !== 'national' ? doc.target : aboutOf(doc.target)) || 'the file before the House';
+  const iss = lowerKeep(raw);
+  const P = pos(state);
+  const who = P === 'mp' ? `Member of Parliament for ${r?.name || pl}` : P === 'candidate' ? `${partyLong(p.party)} candidate${r ? ` in ${r.name}` : ''}` : { senator: 'Senator', staffer: 'party strategist', organiser: 'party organiser', mayor: `mayor of ${pl}`, mla: 'provincial member', lobbyist: 'government-relations consultant', union: 'labour leader', business: 'business leader' }[P] || 'a party figure';
+  const open = (DRAFT_OPEN[doc.kind] || ((a, b, c) => `${a} (${b}) on ${c}.`))(n, pl, iss, who);
   const hill = ensureOffice(state).staff.hill;
-  const body = [open, '', `[Why it matters here: one fact about ${place(r)}: a plant, a farm, a family.]`, `[What you want: the one thing the government should do, and by when.]`, `[A line from you that a reporter could quote.]`];
-  if (doc.kind === 'press_release') body.push('', '-30-', `Contact: ${hill?.name || 'the office'}, ${p.name ? `office of ${p.name}` : ''}`.trim());
-  return { text: body.join('\n'), by: hill?.name || 'your aide', note: 'A skeleton to rewrite in your own words. Judged writing rewards your voice, not the aide\'s.' };
+  const line = doc.brief?.partyLine ? String(doc.brief.partyLine).replace(/\s+/g, ' ').trim() : null;
+  const town = r ? place(r) : 'this country';
+  const body = [open, ''];
+  if (line) body.push(`${line.replace(/[.]?$/, '.')} That is the position, and it is the right one for ${town}.`);
+  body.push(`In ${town}, ${iss} is not a headline. It is a family deciding whether to renew a mortgage, a plant counting its orders, a young person looking at the bus schedule out of town.`);
+  body.push('[Your own line: what you saw or heard yourself, the one a reporter would quote.]');
+  body.push(`The government knows what is needed. ${doc.kind === 'pitch_letter' ? 'I ask you to act before the end of the session, and I would welcome a meeting.' : 'It should act before the end of the session, and say so plainly.'}`);
+  if (doc.kind === 'press_release') body.push('', '-30-', `Contact: ${hill?.name || 'the office'}${p.name ? `, office of ${p.name}` : ''}`);
+  if (doc.kind === 'pitch_letter') body.push('', 'Yours sincerely,', n);
+  return { text: body.join('\n'), by: hill?.name || 'your aide', note: 'A first pass to rewrite in your own words: the bracketed line is yours to write. Judged writing rewards your voice, not the aide\'s.' };
 }
 
 // ------------------------------------------------------------------------------------------------ lobbyists
@@ -1454,8 +1475,8 @@ export function coverEvent(state, world, id) {
   const N = coverNarration(state, world, E, band, rng, { fx, plan });
   o.work.push({ week: state.week, id: `cover_${id}`, kind: 'cover', label: E.label, band, got: N.facts.got, narration: N.text, facts: N.facts, effects: fx });
   // what was said there goes in the notebook, with who said it (batch 8): the reporter can quote it in the story
-  const nq = N.facts.quote ? noteCover(state, world, { id: `cv_${state.week}_${id}`, npcId: N.facts.quote.npcId || E.npcId || null, topic: E.subject || E.label, text: N.facts.quote.text, band }) : null;
-  logLive(state, { kind: 'press', won: band === 'strong' ? true : band === 'rough' ? false : null, what: `covered ${lowerKeep(E.label)} for ${world.outletById?.[p.outlet]?.name || 'the paper'}`, how: truncWords(N.text, 40) });
+  const nq = N.facts.quote ? noteCover(state, world, { id: `cv_${state.week}_${id}`, npcId: N.facts.quote.npcId || E.npcId || null, topic: E.subject || E.label, text: N.facts.quote.text, heard: N.facts.quote.text, band }) : null;
+  logLive(state, { kind: 'press', won: band === 'strong' ? true : band === 'rough' ? false : null, what: `covered ${/^(press|news) conference/i.test(E.label) ? 'a ' : ''}${lowerKeep(E.label)} for ${world.outletById?.[p.outlet]?.name || 'the paper'}`, how: truncWords(N.text, 40) });
   return { ok: true, band, effects: fx, got: N.facts.got, narration: N.text, quote: nq, text: `${N.text} Write it up while it is fresh.` };
 }
 /** An on-the-record interview with anyone in any party. They may refuse; a refusal is itself a line in a story. */

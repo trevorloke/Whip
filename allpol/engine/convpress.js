@@ -189,7 +189,7 @@ export function conventionGraphics(state, world) {
 export function conventionTopic(state, world) {
   const c = inTheNews(state)[0];
   if (!c) return null;
-  return { topic: c.host ? `the ${partyName(state, c.party)} convention in ${c.host.name}` : `where the ${partyName(state, c.party)} convention should be held` };
+  return { topic: c.host ? `the ${partyName(state, c.party)} convention in ${c.host.name}` : `where the ${partyName(state, c.party)} convention should be held`, party: c.party };
 }
 
 // ------------------------------------------------------------------------------------------------ the convention's own forum

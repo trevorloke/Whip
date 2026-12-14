@@ -368,7 +368,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 18. feed and wrap
   step(18, 'The wrap');
   const poll = W.poll;
-  const feed = assembleFeed(state, world, wt, { anchors, poll, cartoon, cartoonCaption: (wt.commentary || []).find((c) => c.kind === 'cartoon')?.text || cartoonCaption(state, world, cartoon || { sceneId: null, cast: [], labels: {} }), voices, doorstep: wt.doorstep || doorstep.prose || doorstep.text, wire: [...crossings.map((c) => ({ text: c.text, urgent: true })), ...anchors.filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, urgent: true })), ...worldEvents.map((e) => ({ text: e.text, urgent: !!e.urgent }))] });
+  const feed = assembleFeed(state, world, wt, { anchors, poll, cartoon, cartoonCaption: (wt.commentary || []).find((c) => c.kind === 'cartoon')?.text || cartoonCaption(state, world, cartoon || { sceneId: null, cast: [], labels: {} }), voices, bundleWeeks: bundle?.weeks || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, wire: [...crossings.map((c) => ({ text: c.text, urgent: true })), ...anchors.filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, urgent: true })), ...worldEvents.map((e) => ({ text: e.text, urgent: !!e.urgent }))] });
   // ready-made copy names the government of 1979: when the game has another, the same lines name it instead
   currentNamesDeep(state, world, feed);
   const milestones = checkMilestones(state, world, 'wrap');
@@ -443,7 +443,7 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
   S = S || situation(state, world);
   const said = (d) => truncWords(String(d.text || '').replace(/\s+/g, ' '), 30);
   const p = state.player;
-  const ps = (state.press.playerStories[state.week] || [])[0];
+  const ps = (state.press.playerStories[state.week] || [])[0] || (state.press.playerStories[state.week - 1] || [])[0];
   return {
     weeks: [state.week],
     ledgerDigest: ledger.filter((e) => e.before != null && Math.abs(e.after - e.before) >= 0.5).slice(0, 8).map((e) => `${e.label} ${round(e.before, 0)}→${round(e.after, 0)}: ${e.reasons.slice(0, 2).map((r) => r.label).join(', ')}`),

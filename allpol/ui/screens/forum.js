@@ -59,10 +59,11 @@ const clip = (t, n) => { const x = String(t || '').trim(); if (x.length <= n) re
 function hookLabel(h) {
   const a = h.action || {};
   if (a.type === 'card') {
-    const c = (st().hand || []).find((x) => (x.cardId || x.id) === a.ref); const cv = c ? null : g().view('intray').cards.find((x) => x.cardId === a.ref); const t = cv?.title || c?.title;
-    if (t) return `${t}: ${cv?.text || ''}`.replace(/: $/, '');
-    const full = W()?.cardById?.[a.ref]?.text; // the engine cuts the hook at 60 characters, mid-word
-    if (full) return clip(full, 110);
+    // the in-tray's card, with its {company}, {employer} and {town} filled in from the player's own answers
+    let cv = null; try { cv = g().view('intray').cards.find((x) => x.cardId === a.ref) || null; } catch { cv = null; }
+    if (cv?.title) return clip(`${cv.title}: ${cv.text || ''}`.replace(/: $/, ''), 140);
+    if (cv?.text) return clip(cv.text, 110);
+    return h.label;
   }
   if ((a.type === 'thread' || a.type === 'slip') && /^[a-z]/.test(h.label)) {
     const sl = (st().inbox.slips || []).find((x) => x.id === a.ref);
@@ -488,7 +489,7 @@ async function submit(form) {
       if (rv) {
         rv.read = text;
         const box = form.querySelector('[data-out="preread"]');
-        box.innerHTML = `<div class="ui-aide ui-staffread">${rv.notes.map((n) => art.envelope({ kind: 'memo', from: n.name, from: n.title || n.name, subject: `${n.label ? n.label : n.role === 'hill' ? 'Hill staffer' : n.role === 'riding' ? 'Riding staffer' : n.role === 'editor' ? 'Your editor' : 'The desk'}: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : n.role === 'editor' ? 'Nothing to add. It runs.' : n.role === 'copy' ? 'Clean copy. No marks.' : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.map((m) => (/^(hill|riding)$/.test(m) ? `${m} staffer` : m)).join(' or '))} to read it: hire one from My Office.</p>` : ''}<p class="ui-help">${rv.editor ? 'Your editor and the desk have read it. Revise, or press the button again to file it as it stands.' : 'Your staff have read it. Revise, or press the button again to publish as it stands.'}</p></div>`;
+        box.innerHTML = `<div class="ui-aide ui-staffread">${rv.notes.map((n) => art.envelope({ kind: 'memo', to: st().player.name, from: n.title || n.name, subject: `${n.label ? n.label : n.role === 'hill' ? 'Hill staffer' : n.role === 'riding' ? 'Riding staffer' : n.role === 'editor' ? 'Your editor' : 'The desk'}: ${n.verdict}`, text: n.lines.length ? n.lines.join(' ') : n.role === 'editor' ? 'Nothing to add. It runs.' : n.role === 'copy' ? 'Clean copy. No marks.' : 'Nothing to add. Send it.' })).join('')}${rv.missing.length ? `<p class="ui-warn">No ${esc(rv.missing.map((m) => (/^(hill|riding)$/.test(m) ? `${m} staffer` : m)).join(' or '))} to read it: hire one from My Office.</p>` : ''}<p class="ui-help">${rv.editor ? 'Your editor and the desk have read it. Revise, or press the button again to file it as it stands.' : 'Your staff have read it. Revise, or press the button again to publish as it stands.'}</p></div>`;
         box.scrollIntoView?.({ block: 'center' });
         return;
       }
@@ -514,9 +515,14 @@ async function submit(form) {
       res = await postPlain(place, { kind, text, title });
     }
     saveDraft(key, null);
+    // the box is emptied once the piece is out: a second press never posts it twice
+    for (const el of form.querySelectorAll('textarea, input[type="text"]')) el.value = '';
     touch();
     location.hash = `#thread/${res.threadId}/last`;
     if (location.hash === `#thread/${res.threadId}/last`) S.render();
+  } catch (e) {
+    console.warn('comp-submit', e);
+    toast('That could not be posted. Your text is kept: try again, or save it as a draft.', { kind: 'error' });
   } finally { S.busy = false; form.classList.remove('is-busy'); }
 }
 void DOC_KINDS; void BOARDS; void INSTITUTIONS;

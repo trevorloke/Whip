@@ -147,7 +147,7 @@ const GRUMBLES = [
   'On {issue}, the regional ministers were told on Tuesday and the backbench on Thursday. That is the wrong way round.',
   'I had a delegation from the chamber of commerce in my office on Monday. Their first question was about {issue}; their second was whether anybody in Ottawa was listening.',
   'If we are going to take a beating on {issue}, let us at least take it for something we believe in.',
-  'My wife reads the papers more carefully than I do, and she tells me we are losing the argument on {issue}. She is usually right.',
+  'My constituency secretary reads the papers more carefully than I do, and tells me we are losing the argument on {issue}. The secretary is usually right.',
   'Somebody should draft three sentences on {issue} that a member can say on open-line radio without a briefing book. I volunteer to test them.',
 ];
 export function caucusLine(mpId, week, i = 0) {

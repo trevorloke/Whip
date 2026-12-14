@@ -181,7 +181,7 @@ export function applyDocument(state, world, doc) {
   if ((doc.kind === 'caucus_speech' || doc.kind === 'caucus_submission') && mult > 0) {
     const dw = p.people.deputy_whip;
     if (dw) queueRegard(state, dw, Math.round(2 * mult), `${k.label} in caucus, week ${state.week}`, { source: 'ai' });
-    if (k.leak && rngFor(state, 'caucus-leak', doc.id).chance(k.leak)) state.queue.push({ kind: 'leak', docId: doc.id, text: res.quotable || null });
+    if (k.leak && rngFor(state, 'caucus-leak', doc.id).chance(k.leak)) { state.queue.push({ kind: 'leak', docId: doc.id, text: res.quotable || null }); state.log.push({ week: state.week, type: 'caucus_leak', ref: doc.id }); }
   }
   if (doc.kind === 'maiden_speech') { p.maiden.speech = true; state.log.push({ week: state.week, type: 'maiden_speech', ref: doc.id }); }
   if (doc.kind === 'qp_question') { p.maiden.question = true; }

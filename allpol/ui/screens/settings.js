@@ -68,7 +68,7 @@ export async function mount(root) {
   f?.addEventListener('change', async () => {
     const file = f.files?.[0];
     if (!file) return;
-    try { await S.game?.flushAutosave?.(); const game = await importSave(S.world, file, { gmMode: gmMode(), now: () => new Date().toISOString() }); game.slot = `imported-${Date.now().toString(36)}`; S.game = game; S.wireGame(); await S.game.save(); toast('Save imported.'); location.hash = '#index'; } catch (e) { toast(`That file did not load: ${esc(e.message)}`, { kind: 'error' }); }
+    try { await S.game?.flushAutosave?.(); const game = await importSave(S.world, file, { gmMode: gmMode(), now: () => new Date().toISOString() }); game.slot = `imported-${Date.now().toString(36)}`; S.game = game; S.wireGame(); await S.game.save(); toast('Save imported.'); location.hash = '#index'; } catch (e) { toast(/not a save/.test(e?.message || '') ? 'That file is not an AllPol save. Choose a .allpol file made with Export.' : 'That save could not be opened. It may be damaged or from a newer version of the game.', { kind: 'error' }); }
   });
   if (!saves) { try { saves = await listSaves(); } catch { saves = []; } S.keepScroll = true; S.render(); return; }
   if (!credits) {

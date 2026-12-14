@@ -37,7 +37,7 @@ test('constituent requests arrive and can be handled; written pieces get both st
   const id = g.newDocument('press_release');
   const rev = g.staffReview(id, text(60));
   assert.equal(rev.notes.length, 2);
-  assert.ok(g.aideDraft(id).text.includes('FOR IMMEDIATE RELEASE'));
+  assert.ok(g.aideDraft(id).text.includes('-30-') && !/\[object Object\]/.test(g.aideDraft(id).text));
   const so = g.newDocument('caucus_speech');
   assert.equal(g.staffReview(so, text(60)), null);
 });

@@ -85,7 +85,8 @@ export async function mount(root) {
       // an imported game gets a slot of its own: it never writes over the autosave of another game
       game.slot = `imported-${Date.now().toString(36)}`;
       S.game = game; S.wireGame(); await S.game.save(); toast('Save imported.'); location.hash = '#index';
-    } catch (e) { toast(`That file did not load: ${esc(e.message)}`, { kind: 'error' }); }
+    } catch (e) { toast(/not a save/.test(e?.message || '') ? 'That file is not an AllPol save. Choose a .allpol file made with Export.' : 'That save could not be opened. It may be damaged or from a newer version of the game.', { kind: 'error' }); }
+    f.value = '';
   });
 }
 /** Load a slot as the game (the open game is saved first). */
@@ -94,7 +95,7 @@ export async function loadSlot(slot) {
     await S.game?.flushAutosave?.();
     S.game = await loadGame(S.world, slot, opts());
     S.wireGame(); location.hash = '#index';
-  } catch (e) { toast(`Could not load: ${esc(e.message)}`, { kind: 'error' }); }
+  } catch (e) { toast(/not a save/.test(e?.message || '') ? 'That saved game is damaged and cannot be opened. You can delete it from the list.' : `Could not load: ${esc(e.message)}`, { kind: 'error' }); }
 }
 /** Leave the open game (saved first) for a blank builder; a new game's start moves the autosave aside (create.js). */
 async function newGame() {

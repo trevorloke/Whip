@@ -47,6 +47,8 @@ export function editorOf(state, world) {
   return d.editor;
 }
 
+// a figure is a number written either way, a date or a day: "two per cent", "Monday", "October" all count
+const FIGURE = { test: (t) => /\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|dozen|per cent|percent)\b/i.test(t) || /\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|June|July|August|September|October|November|December)\b/.test(t) };
 const OPINION = /\b(I think|I believe|in my view|in my opinion|it is obvious|clearly|disgraceful|shameful|outrageous|pathetic|must resign|ought to be ashamed)\b/i;
 const ARGUES = /\b(should|must|ought|wrong|right|mistake|folly|deserves?|cannot|will not do|has to)\b/i;
 const HEDGE = /\b(sources say|it is said|observers believe|some say|insiders say|it is understood)\b/i;
@@ -63,7 +65,8 @@ export function editorReview(state, world, doc, text) {
   const kind = doc.kind;
   const band = DOC_KINDS[kind]?.wordBand || [250, 800];
   const n = wordsOf(t).length;
-  const first = t.split(/(?<=[.!?])\s+/)[0] || '';
+  // a dateline ("OTTAWA." or "OTTAWA, June 4 —") is not the lede
+  const first = t.replace(/^\s*[A-Z][A-Z .'’-]{2,30}(?:,[^.—–-]{0,30})?\s*(?:[.—–:-]+)\s*/, '').split(/(?<=[.!?])\s+(?=[A-Z"“])/)[0] || '';
   const uses = quoteUse(state, world, doc, t);
   const book = notebookFor(state, world, { weeks: 3 });
   const chief = [];
@@ -81,10 +84,10 @@ export function editorReview(state, world, doc, text) {
     const sides = Object.entries(PARTY_WORDS).filter(([, re]) => re.test(t)).map(([k]) => k);
     if (sides.length === 1) chief.push(`Only the ${PN[sides[0]]} side is in it. Call the other parties for a line, or say that they would not comment.`);
     if (HEDGE.test(t) && !uses.length) chief.push(`"${t.match(HEDGE)[0]}" will not carry a story on its own. One named voice is worth six unnamed ones.`);
-    if (!/\d/.test(t)) chief.push('There is no figure anywhere: a vote, a dollar amount, a date. Find the number.');
+    if (!FIGURE.test(t)) chief.push('There is no figure anywhere: a vote, a dollar amount, a date. Find the number.');
   } else {
     if (!ARGUES.test(t)) chief.push('A column argues. I cannot tell from this what you think should happen, or who ought to be annoyed by it.');
-    if (!/\d/.test(t) && !quoted) chief.push('Give the reader one hard thing to hold on to: a figure, a quotation, a date. Opinion needs a fact under it.');
+    if (!FIGURE.test(t) && !quoted) chief.push('Give the reader one hard thing to hold on to: a figure, a quotation, a date. Opinion needs a fact under it.');
     const idle = book.filter((q) => !q.background && !q.declined && !uses.some((u) => u.quoteId === q.id));
     if (idle.length) chief.push(`${idle[0].name} told you something on ${lowerKeep(idle[0].topic)} this month. A column that has talked to someone beats one that has only thought about it.`);
   }
@@ -149,12 +152,14 @@ export function noteQuote(state, world, threadId) {
   return q;
 }
 /** What a reporter heard at an event, in the notebook with who said it (batch 8: coverEvent). */
-export function noteCover(state, world, { id, npcId = null, topic, text, band = 'fine' }) {
+export function noteCover(state, world, { id, npcId = null, topic, text, band = 'fine', heard = '' }) {
   if (!isPress(state) || !String(text || '').trim()) return null;
   const d = desk(state);
   if (d.notebook.some((q) => q.id === id)) return null;
   const clean = truncWords(String(text).replace(/\s+/g, ' ').replace(/^["“]|["”]$/g, '').trim(), 45).replace(/…$/, '');
-  const q = { id, npcId, week: state.week, topic: String(topic || 'the week in politics'), text: clean, full: clean, background: band === 'strong' && !npcId, declined: false, cover: true };
+  // the whole of what was said in the room is in the notes, not only the line the notebook shows
+  const full = String(heard || '').replace(/\s+/g, ' ').trim();
+  const q = { id, npcId, week: state.week, topic: String(topic || 'the week in politics'), text: clean, full: full && full.includes(clean.slice(0, 20)) ? full.slice(0, 1400) : clean, background: band === 'strong' && !npcId, declined: false, cover: true, used: [] };
   d.notebook.push(q);
   if (d.notebook.length > 40) d.notebook.splice(0, d.notebook.length - 40);
   return q;
@@ -251,7 +256,8 @@ export function quoteUse(state, world, doc, text) {
       const sn = norm(surname(n.name));
       if (!sn || !around.split(' ').includes(sn)) continue;
       const mine = book.filter((q) => q.npcId === id);
-      if (mine.some((q) => longestRun(wordsOf(q.full), qw).len >= Math.min(4, qw.length))) continue;
+      // a fragment of what they said, word for word, is theirs: only words they never spoke are invented
+      if (mine.some((q) => { const r = longestRun(wordsOf(`${q.full} ${q.text}`), qw).len; return r >= Math.min(4, qw.length) || r >= qw.length * 0.6; })) continue;
       if (!out.some((u) => u.npcId === id && u.how === 'invented')) out.push({ quoteId: null, npcId: id, name: n.name, party: partyOf(state, world, id) || n.party || null, how: 'invented', words: qw.length, named: true, background: false, text: truncWords(m[1], 30) });
     }
   }
@@ -262,7 +268,7 @@ export function markQuotes(state, world, doc) {
   if (!isPress(state) || !PRESS_KINDS.includes(doc.kind)) return [];
   const uses = quoteUse(state, world, doc, doc.text);
   doc.quotes = uses;
-  for (const u of uses) { const q = desk(state).notebook.find((x) => x.id === u.quoteId); if (q && !q.used.includes(doc.id)) q.used.push(doc.id); }
+  for (const u of uses) { const q = desk(state).notebook.find((x) => x.id === u.quoteId); if (q && !(q.used ||= []).includes(doc.id)) q.used.push(doc.id); }
   return uses;
 }
 /** Score points for sourcing (writing.scoreJudgement context): faithful quotes lift a story, fabrication sinks it. */

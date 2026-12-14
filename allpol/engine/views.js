@@ -422,14 +422,29 @@ export function hansardView(state, world) {
   const docs = state.player.docs;
   return { entries: state.press.hansard.slice(-20).map((h) => (h.docId && docs[h.docId] ? safe(() => hansardEntry(state, world, docs[h.docId]), null) : null)).filter(Boolean) };
 }
+const round1 = (x) => Math.round(x * 10) / 10;
+/** The ledger of the whole turn: a two-week turn's first week is counted with its second (each meter from where it stood). */
+function turnLedger(w) {
+  const second = w.ledger || [];
+  const first = w.firstWeek?.ledger || [];
+  if (!first.length) return second;
+  const by = new Map();
+  for (const l of first) by.set(l.path, { ...l, reasons: [...(l.reasons || [])] });
+  for (const l of second) {
+    const a = by.get(l.path);
+    if (!a) { by.set(l.path, { ...l, reasons: [...(l.reasons || [])] }); continue; }
+    by.set(l.path, { ...l, before: a.before, reasons: [...a.reasons, ...(l.reasons || [])] });
+  }
+  return [...by.values()];
+}
 /** @returns {WrapView|null} */
 export function wrapView(state, world, week = state.week) {
   const w = state.lastWrap && state.lastWrap.week === week ? state.lastWrap : null;
   if (!w) return state.wraps[week] ? { week, reveal: null, feed: feedView(state, world, week), ledger: [], commentary: [], doorstep: null, gossip: [], worldDesk: state.wraps[week].nextBriefing, events: [], milestones: [], nextWeekTeaser: null, ending: state.ending, summary: state.wraps[week].summary, advice: state.wraps[week].advice || null } : null;
   return {
-    week, reveal: w.reveal, feed: feedView(state, world, week), ledger: w.ledger, commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
+    week, reveal: w.reveal, feed: feedView(state, world, week), ledger: turnLedger(w), commentary: w.commentary, doorstep: w.doorstep, gossip: w.gossip, worldDesk: w.worldDesk, events: w.events,
     party: safe(() => partyTurn(state, world, w.turnWeeks), null),
-    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: w.net, summary: w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, playerPosts: w.playerPosts || [], sources: w.sources || [], work: w.work || [], institutions: w.institutions || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
+    milestones: (w.milestones || []), nextWeekTeaser: w.nextWeekTeaser, ending: w.ending || state.ending, net: round1((w.net || 0) + (w.firstWeek?.net || 0)), summary: w.firstWeek?.summary && w.firstWeek.summary !== w.summary && !/quiet week/i.test(w.firstWeek.summary) ? `${w.firstWeek.summary} ${w.summary || ''}`.trim() : w.summary, advice: w.advice || state.wraps[week]?.advice || null, debrief: w.debrief || null, applause: w.applause || null, playerPosts: w.playerPosts || [], sources: w.sources || [], work: w.work || [], institutions: w.institutions || [], objectives: w.objectives || [], chapter: w.chapter || null, turnWeeks: w.turnWeeks || null, election: w.election || null, elections: (state.elections || []).filter((e) => e.week === week || (w.turnWeeks || []).includes(e.week)).map((e) => ({ kind: e.kind, week: e.week, headline: e.headline })),
   };
 }
 export function ffView(state, world, last = null, needed = null) {
@@ -456,7 +471,8 @@ export function endingView(state, world) {
 export function settingsView(state) { return { ...state.settings }; }
 export function diaryView(state, world) {
   const p = state.player;
-  return safe(() => diary(world, state.week, { sitting: !!state.house.sitting, travel: world.ridingById[p.ridingId]?.travelBand || 0, extra: safe(() => conventionDiary(state, world), []) }), []);
+  const posn = p.position || 'mp';
+  return safe(() => diary(world, state.week, { sitting: !!state.house.sitting, member: posn === 'mp', caucus: (posn === 'mp' || posn === 'senator') && !sitsOutside(state) && !state.flags?.campaign, travel: world.ridingById[p.ridingId]?.travelBand || 0, extra: safe(() => conventionDiary(state, world), []) }), []);
 }
 
 /** Dispatch by name: 'desk', 'thread:<id>', 'feed:<week>', … (ARCH §8.1). */

@@ -3,7 +3,7 @@
 // own, and a Speaker who finds them a question when there is time. This board is written from the game as it
 // stands. Also here: the notice a member suspended from caucus reads on the locked doors of the party rooms.
 import { st, W, g, rng, who, extra, weekOfLabel } from '../core.js';
-import { isSitting, partyLine } from '../bridge.js';
+import { isSitting, sitsIn, partyLine } from '../bridge.js';
 
 const CLERK = () => extra('fic_office_of_the_clerk', 'Office of the Clerk', 'House of Commons', {});
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -60,7 +60,7 @@ export function makeCorner({ P }) {
       ].filter(Boolean))) });
       const r = rng('ind', wk, s.seed);
       const speakers = others.slice(0, 3);
-      if (speakers.length) out.push({ id: `ind-talk-w${wk}`, title: isSitting(w, wk) ? 'Notes from the far end of the chamber' : 'Notes from the recess', starter: who(speakers[0].id), week: wk, tags: ['This week'], posts: speakers.map((o, i) => P('post', o.id, wk, 2 + i, `1${1 + i}:${String(10 + i * 17).padStart(2, '0')}`, [LINES[(r.int(0, LINES.length - 1) + i * 3) % LINES.length](o.name, o.name.split(' ')[0])])) });
+      if (speakers.length) out.push({ id: `ind-talk-w${wk}`, title: sitsIn(st(), w, wk) ? 'Notes from the far end of the chamber' : 'Notes from the recess', starter: who(speakers[0].id), week: wk, tags: ['This week'], posts: speakers.map((o, i) => P('post', o.id, wk, 2 + i, `1${1 + i}:${String(10 + i * 17).padStart(2, '0')}`, [LINES[(r.int(0, LINES.length - 1) + i * 3) % LINES.length](o.name, o.name.split(' ')[0])])) });
     } else {
       out.push({ id: 'ind-outside', title: 'Outside the parties', starter: clerk, week: wk, sticky: true, tags: ['Sticky'], posts: [P('post', me, wk, 0, '09:00', [
         `${v.statusLine} ${v.footing ? `You work now as: ${v.footing.toLowerCase()}.` : ''}`,

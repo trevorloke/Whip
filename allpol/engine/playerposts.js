@@ -85,7 +85,10 @@ export function answerPlayerPosts(state, world, digest, forumWeek = []) {
   let n = 0;
   for (const d of digest) {
     const quoted = quotableSentences(d.full || d.text, 4).map((x) => x.slice(0, 40));
-    const replies = forumWeek.filter((x) => x.playerPost && x.postId === d.id);
+    // a party's own rooms are in camera: only the party's own members answer there
+    const inCamera = CAUCUS.has(d.board) || PARTY.has(d.board) || /^(cau|reg|pmo|cab|whip|hq)[-_]/.test(String(d.threadId || ''));
+    const sameSide = (id) => (state.npcs?.[id]?.party || world.npcs?.[id]?.party || null) === p.party && !['dead', 'retired', 'defeated', 'absent_from_world'].includes(state.npcs?.[id]?.status);
+    const replies = forumWeek.filter((x) => x.playerPost && x.postId === d.id && (!inCamera || sameSide(x.npcId)));
     if (!replies.length) continue;
     const list = ((state.ui ||= {}).posts ||= {})[d.threadId] ||= [];
     const by = [];

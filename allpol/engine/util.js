@@ -49,7 +49,7 @@ const PROPER_NOUNS = ['British Columbia', 'Nova Scotia', 'New Brunswick', 'Princ
   'Atlantic', 'Maritimes', 'Maritime', 'Prairies', 'Prairie', 'the West', 'Western', 'the North', 'Northern', 'Arctic', 'Acadia', 'Acadian', 'Cape Breton', 'Canada', 'Canadian', 'Canadians', 'Ottawa', 'Toronto', 'Montreal', 'Montréal', 'Vancouver', 'Calgary', 'Edmonton',
   'Winnipeg', 'Halifax', 'Regina', 'Saskatoon', 'St. John\'s', 'Jerusalem', 'Israel', 'Iran', 'Tehran', 'Afghanistan', 'United States', 'American', 'Americans', 'Washington', 'British', 'Britain', 'French', 'English', 'Indian', 'Inuit', 'Métis', 'Indochinese', 'Vietnamese',
   'Petro-Canada', 'Crow', 'Bank Act', 'Bank of Canada', 'Commons', 'Senate', 'Parliament', 'Treasury Board', 'Privy Council', 'Gallup',
-  'Liberal', 'Liberals', 'Conservative', 'Conservatives', 'Tory', 'Tories', 'Grit', 'Grits', 'New Democrat', 'New Democrats', 'New Democratic', 'Créditiste', 'Créditistes', 'Social Credit', 'Parti', 'Québécois', 'Bloc Québécois',
+  'Progressive Conservative', 'Progressive Conservatives', 'Liberal', 'Liberals', 'Conservative', 'Conservatives', 'Tory', 'Tories', 'Grit', 'Grits', 'New Democrat', 'New Democrats', 'New Democratic', 'Créditiste', 'Créditistes', 'Social Credit', 'Parti', 'Québécois', 'Bloc Québécois',
   'January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Christmas', 'Easter'];
 const PROPER_ACR = new Set(['NDP', 'PC', 'PQ', 'CBC', 'CTV', 'OPEC', 'RCMP', 'UIC', 'CMHC', 'NATO', 'PMO', 'PCO', 'MP', 'MPs', 'CN', 'CP', 'VIA', 'FIRA', 'NEP', 'U.S.', 'GNP', 'CPP', 'MLA', 'CRTC']);
 const PROPER_KEEP_RE = new RegExp(`(^|[^\\p{L}])(${PROPER_NOUNS.slice().sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');
@@ -63,7 +63,17 @@ export function lowerKeep(t) {
   const keep = [];
   const hold = (m) => `\u0001${keep.push(m) - 1}\u0001`;
   const held = s.replace(/(?<![\p{L}])[A-Z][A-Za-z.]*[A-Z.]s?(?![\p{L}])/gu, (m) => (PROPER_ACR.has(m) ? hold(m) : m)).replace(PROPER_KEEP_RE, (m, pre, w) => pre + hold(w));
-  return held.toLowerCase().replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
+  // a capital inside the phrase is a name ("covered a news conference: Pierre Trudeau answers…", "Ray Hnatyshyn,
+  // Minister of Energy"): only a word that opens the phrase (or a clause after a colon) is lowered, and even then not
+  // when it starts a run of capitals (a person's name), unless it is an article
+  const named = held.replace(/(?<![\p{L}'’\u0001])[A-Z][\p{L}'’.-]*/gu, (w, at, all) => {
+    const before = all.slice(0, at), after = all.slice(at + w.length);
+    const opens = !before.trim() || /(:|;|[\p{Ll}\d]{2}[.!?])\s+$/u.test(before);
+    if (opens && /^(The|A|An|On|In|At|For|Of|And|To|With|News|Press|Interview)$/.test(w)) return w;
+    const linked = /^\s+[A-Z]/.test(after) || (!opens && /(?<![\p{L}])[A-Z][\p{L}'’.-]*\s+$/u.test(before) && !/(?<![\p{L}])(The|A|An)\s+$/.test(before));
+    return linked ? hold(w) : w;
+  });
+  return named.toLowerCase().replace(/\u0001(\d+)\u0001/g, (m, i) => keep[+i]);
 }
 /** The province or region as it is written: "quebec" → "Quebec", "bc" → "BC", "prairies" → "Prairies". */
 export function properPlace(t) {
@@ -139,3 +149,19 @@ export function stripLead(t) {
 export const quotableSentences = (t, min = 6) => sentences(t).map((x) => stripLead(x).replace(/^(Mr\.|Madam|Monsieur le|Madame la)\s+(Speaker|Président|Présidente)\s*[,:.!]?\s*/i, '')).filter((x) => words(x).length >= min);
 /** "a" or "an" before a word, by sound ("an hour", "a union", "an MP"). */
 export const aOrAn = (w) => { const x = String(w || '').trim(); return (/^(?:[aeio]|u(?!ni|s[eu]|ra|ro|ti|ku|ga))/i.test(x) && !/^(?:one|once|eu|ewe)/i.test(x)) || /^(?:hour|honest|honou?r|heir)/i.test(x) || /^[FHLMNRSX](?:[A-Z]|$)/.test(x) ? 'an' : 'a'; };
+
+/** The portfolio a minister is known by: the department, not the agency they also answer for. */
+export function mainPortfolio(portfolios = []) {
+  const ps = (portfolios || []).filter(Boolean);
+  const rank = (t) => /^Prime Minister/.test(t) ? 0 : /^Deputy Prime/.test(t) ? 1 : /^Secretary of State for External/.test(t) ? 2 : /^Minister of Finance/.test(t) ? 3
+    : /^Minister of (?!State)/.test(t) ? 4 : /^(President of|Solicitor General|Postmaster)/.test(t) ? 5 : /^Secretary of State/.test(t) ? 6 : /^(Leader of|Government House Leader)/.test(t) ? 7 : /^Minister of State/.test(t) ? 8 : 9;
+  return ps.slice().sort((a, b) => rank(a) - rank(b))[0] || null;
+}
+/** A role or title short enough for a card, cut at a word (never mid-word) and never ending on a dangling "of". */
+export function clipRole(t, n = 48) {
+  const s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= n) return s;
+  const short = s.replace(/^Minister responsible for (the )?/, 'Minister for ').replace(/^Minister of State \(([^)]+)\)/, 'Minister of State, $1');
+  if (short.length <= n) return short;
+  return short.slice(0, short.lastIndexOf(' ', n)).replace(/[\s,(]+(of|for|and|the|to|on|in|responsible)?[\s,(]*$/i, '').replace(/[\s,(]+$/, '');
+}

@@ -5,6 +5,7 @@
 // derived here so the engine runs on the real 282 ridings and the real 1979 members. Light checks; it reports
 // missing files instead of crashing.
 import { registerIssues } from './issuemeta.js';
+import { mainPortfolio } from './util.js';
 import { ridingIds, realId, slug, PROVINCES, PARTIES } from './ids.js';
 import { TRAVEL_BAND, OTTAWA_AREA } from './rules/activities.js';
 import { travelFor } from './office.js';
@@ -254,7 +255,7 @@ function buildNpcs(W, files) {
     const r = m.riding ? ridingByName[slug(m.riding)] : null;
     const id = r ? r.mpNpcId : realId(m.name);
     const portfolios = (m.portfolios || []).map((p) => p.portfolio);
-    ministry.push({ npcId: id, name: r ? npcs[id]?.name || m.name : m.name, house: m.house, ridingId: r?.id || null, prov: r?.prov || provCode(m.province), portfolios, title: portfolios[0] || 'Minister' });
+    ministry.push({ npcId: id, name: r ? npcs[id]?.name || m.name : m.name, house: m.house, ridingId: r?.id || null, prov: r?.prov || provCode(m.province), portfolios, title: mainPortfolio(portfolios) || 'Minister' });
     if (!npcs[id]) {
       const pp = peopleIdx[m.personId];
       npcs[id] = { id, name: m.name, real: true, verified: 'wikipedia', wiki: pp?.wikiTitle || m.name, party: 'PC', ridingId: null, prov: provCode(m.province),

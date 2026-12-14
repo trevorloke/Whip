@@ -34,6 +34,9 @@ export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}
   state.electionDue = { week: state.week + weeks, cause, calledWeek: state.week };
   state.flags.campaign = true;
   state.flags.election_called = true;
+  // the weeks Parliament stands dissolved (the writ and the weeks before the new House meets): no sittings, no QP
+  ((state.house ||= {}).dissolutions ||= []).push({ from: state.week, to: state.week + weeks + 3 });
+  if (state.house.dissolutions.length > 12) state.house.dissolutions.splice(0, state.house.dissolutions.length - 12);
   // Parliament is dissolved: the business on the Order Paper for the weeks to come dies with it
   state.house.pendingVotes = (state.house.pendingVotes || []).filter((v) => v.week <= state.week);
   for (const w of Object.keys(state.house.qpRoster || {})) if (+w > state.week) delete state.house.qpRoster[w];

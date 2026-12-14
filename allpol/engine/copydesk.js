@@ -74,6 +74,13 @@ const issueOf = (world, id) => world.issueById?.[id] || (world.issues || []).fin
 const ISSUE_MIN = { embassy: 'External Affairs', boat_people: 'Immigration', petro_can: 'Energy', mortgage_deductibility: 'Finance', oil_pricing: 'Energy', gas_tax: 'Finance', referendum: 'Federal-Provincial', inflation_rates: 'Finance', freedom_of_information: 'Justice', unemployment: 'Employment', fisheries: 'Fisheries', west_alienation: 'Energy' };
 const ISSUE_PHRASE = { embassy: 'the Jerusalem embassy promise', boat_people: 'the Indochinese refugees', petro_can: 'the sale of Petro-Canada', mortgage_deductibility: 'the mortgage interest credit', oil_pricing: 'the price of Alberta oil', gas_tax: 'the 18-cent excise on gasoline', referendum: 'the Quebec referendum', inflation_rates: 'inflation and interest rates', freedom_of_information: 'freedom of information', unemployment: 'jobs', fisheries: 'the Atlantic fishery', west_alienation: 'the anger in the West' };
 export const issuePhrase = (world, id) => ISSUE_PHRASE[id] || im(id)?.say || lower1(issueOf(world, id)?.title || 'the matter');
+/** The npc id of the minister who holds a file in this game, or null (a minister speaks only on the files they hold). */
+export function ministerOnFile(state, world, issueId) {
+  const key = ISSUE_MIN[issueId] || im(issueId)?.file;
+  if (!key) return null;
+  const m = ministersNow(state, world).find((x) => (x.portfolios || [x.title]).some((p) => new RegExp(key, 'i').test(p)));
+  return m?.npcId || null;
+}
 function ministerOn(state, world, issueId) {
   // the minister who holds the file in this game (a new government names its own: ministry.js)
   const key = ISSUE_MIN[issueId] || im(issueId)?.file;
@@ -83,6 +90,7 @@ function ministerOn(state, world, issueId) {
   return w?.name ? { name: w.name, title: /^(Minister|Secretary|President|Solicitor|Postmaster|Leader|Prime)/.test(port || '') ? port : `${port || key} Minister` } : null;
 }
 
+const PRIVATE_KINDS = new Set(['caucus_speech', 'caucus_submission', 'pitch_letter', 'private_note', 'letter_private', 'application_letter']);
 /** How a judged piece landed: 'good', 'bad' or 'mid' (a desk read has no band, so its quality stands in). */
 export function landed(d) { const b = d?.result?.band; if (b === 'triumph' || b === 'success') return 'good'; if (b === 'flop' || b === 'backfire') return 'bad'; if (b === 'desk') return (d.result.Q ?? 0.5) >= 0.62 ? 'good' : (d.result.Q ?? 0.5) < 0.38 ? 'bad' : 'mid'; return 'mid'; }
 
@@ -107,7 +115,9 @@ export function situation(state, world) {
   const campaign = state.flags?.campaign ? { weeksLeft: due ? due.week - wk : null, cause: due?.cause || null, beats: (state.campaign?.events || []).filter((e) => e.week === wk || e.week === wk - 1) } : null;
   const byCalled = Object.values(state.house?.byElections || {}).filter((b) => b.status === 'called').map((b) => ({ name: world.ridingById[b.ridingId]?.name, week: b.pollingWeek, player: !!b.playerCandidate }));
   const p = state.player;
-  const docs = Object.values(p.docs || {}).filter((d) => (d.week === wk || d.week === wk - 1) && d.text && !d.aide && ['judged', 'applied'].includes(d.status));
+  // what the papers can know: a caucus speech, a note to caucus or a private letter is not public unless it leaked
+  const leaked = new Set((state.log || []).filter((l) => l.type === 'leak' || l.type === 'caucus_leak').map((l) => l.ref));
+  const docs = Object.values(p.docs || {}).filter((d) => (d.week === wk || d.week === wk - 1) && d.text && !d.aide && ['judged', 'applied'].includes(d.status) && (!PRIVATE_KINDS.has(d.kind) || leaked.has(d.id)));
   const leader = (k) => nm(state, world, state.parties[k]?.leaderId);
   // what the player did in the turn's live scenes, in public (liverecord.js): Question Period, races, the trail, scrums
   let liveRec = [];
@@ -150,6 +160,9 @@ function arithmetic(S, state, k) {
   const others = S.opp.slice(0, 3).map((x) => `${num(S.seats[x])} ${partyNick(state, x)}`.replace(/^one (.*)s$/, 'one $1'));
   if (!S.minority) return pk([`With ${S.seats[S.gov]} of the ${seatsWord(S.total)}, the ${g} can pass what they like; the only arithmetic that matters is inside their own caucus room.`, `The ${g} hold a majority of ${S.seats[S.gov]} in a House of ${S.total}. The opposition can delay and embarrass. It cannot defeat.`], k);
   return pk([
+    `${S.seats[S.gov]} seats on the government side. ${S.majority} needed. Everything else in this story follows from those two numbers.`,
+    `Count the House before reading the speeches: ${S.seats[S.gov]} ${g}, ${others.join(', ')}.`,
+    `The government whip's tally sheet still reads ${S.seats[S.gov]} against ${S.total - S.seats[S.gov]}.`,
     `Nothing moves in this Parliament without a count. The ${g} hold ${S.seats[S.gov]} of ${seatsWord(S.total)}; ${S.majority} is a majority; the difference is made up, or not, one conversation at a time.`,
     `Behind every speech is the same sum: ${S.seats[S.gov]} government members, ${S.total - S.seats[S.gov]} others, and a majority that begins at ${S.majority}.`,
     `The government survives on the opposition's unwillingness to combine. Should ${others.slice(0, 2).join(' and ')} ever vote together with the rest, ${S.seats[S.gov]} ${g} would not be enough.`,
@@ -169,7 +182,7 @@ function econLine(S, slant, k) {
   const have = all.length > 2 ? [all[r0], all[(r0 + 1 + (hash(k, slant) % (all.length - 1))) % all.length]] : all;
   const list = have.length > 1 ? `${have.slice(0, -1).join(', ')} and ${have[have.length - 1]}` : have[0];
   const by = {
-    establishment: [`The numbers that frame the argument are not in dispute: ${list}. Bay Street's question is what any of this does to the deficit, and whether the bond market believes the answer.`, `Behind the politics sit the figures the Finance Department watches: ${list}. Investors want to hear a number for the deficit before they hear another speech.`],
+    establishment: [`The numbers that frame the argument are not in dispute: ${list}. Bay Street's question is what any of this does to the deficit, and whether the bond market believes the answer.`, `Behind the politics sit the figures the Finance Department watches: ${list}. Investors want to hear a number for the deficit before they hear another speech.`, `On Bay Street the week was read in figures, not speeches: ${list}.`, `The figures on the deputy minister's desk this week: ${list}. None of them moved because of anything said in the House.`, `For the record, the economy the politicians are arguing about: ${list}.`, `Set beside ${list}, the week's speeches look smaller than they sounded.`],
     populist_right: [`Here is what it looks like from the kitchen table: ${list}. Nobody on the Hill pays their own mortgage out of a pay packet that shrinks every month.`, `Do the math Ottawa will not: ${list}. That is the bill, and the taxpayer gets it.`],
     liberal_progressive: [`For a family renewing a mortgage this fall the debate is not abstract: ${list}. The people paying for the delay do not sit in the House.`, `The human arithmetic is harsher than the parliamentary kind: ${list}, and a winter coming.`],
     western: [`From Calgary it reads differently. With ${list}, the West is asked once more to wait while the East decides what its oil is worth.`, `The oilpatch keeps its own ledger: ${list}, and every month of indecision in Ottawa is a rig that does not move.`],
@@ -198,7 +211,7 @@ function playerPara(S, state, world, issueId, k) {
   const sents = quotableSentences(d.text).filter((t) => words(t).length >= 6 && words(t).length <= 45);
   const q = sents[hash(k, d.id) % Math.max(1, Math.min(3, sents.length))] || sents[0];
   if (!q) return null;
-  const how = { press_release: 'in a statement from the office', qp_question: 'on the floor in Question Period', so43: 'rising under Standing Order 43', maiden_speech: 'in a maiden speech', debate_speech: 'in debate', op_ed: 'in an article offered to the papers', town_hall: 'at a public meeting at home', news_story: 'in print', column: 'in a column' }[d.kind] || 'this week';
+  const how = { press_release: 'in a statement from the office', qp_question: 'on the floor in Question Period', so43: 'rising under Standing Order 43', maiden_speech: 'in a maiden speech', debate_speech: 'in debate', op_ed: 'in an article offered to the papers', town_hall: 'at a public meeting at home', news_story: 'in print', column: 'in a column', caucus_speech: 'in a closed caucus meeting, according to a member who was in the room', caucus_submission: 'in a note to caucus that has found its way to the Gallery' }[d.kind] || 'this week';
   const band = landed(d);
   const tail = band === 'good' ? pk([' The line was being repeated in the lobbies by evening.', ' It was noticed on both sides of the House.', ' Reporters asked for copies.'], k) : band === 'bad' ? pk([' It did not travel far.', ' The front bench did not pick it up.'], k) : '';
   return `Among those heard from was ${p.name}, ${playerTag(state, world)}, ${how}: "${truncWords(q, 40)}"${tail}`;
@@ -293,6 +306,15 @@ const issueTopic = (id) => ISSUE_TOPIC[id] || im(id)?.topic || 'house';
 export function composeStory(state, world, { S = situation(state, world), odef = {}, lede = [], issueId = null, topic = null, lead = true, k = 0, mega = false } = {}) {
   const slant = odef.slant || 'establishment';
   const body = lede.filter(Boolean).map(String);
+  // a death is not a policy story: no seating-plan reaction, no arithmetic, no economy; the House's tributes instead
+  if (isDeath(`${topic || ''} ${body.join(' ')}`)) {
+    const i = hash(odef.id, S.wk, k), j = hash(odef.id, S.wk, k, 2);
+    const add = (t) => { if (t && !body.some((b) => b.includes(t.slice(0, 30)))) body.push(t); };
+    add(TRIBUTE[i % TRIBUTE.length]);
+    // a lead is a full obituary page: two scenes from the Hill and two lines on what follows
+    if (lead) { add(TRIBUTE[(i + 1 + (j % (TRIBUTE.length - 1))) % TRIBUTE.length]); add(TRIBUTE2[j % TRIBUTE2.length]); add(TRIBUTE2[(j + 1) % TRIBUTE2.length]); }
+    return body;
+  }
   const order = (ORDER[slant] || ORDER[{ prairie: 'western', pacific: 'western', anglo_quebec: 'establishment', acadian: 'atlantic', regional_en: 'capital' }[slant]] || ORDER.establishment).slice(0, lead ? 7 : 2);
   const has = (t) => body.some((b) => t && b.includes(String(t).slice(0, 32)));
   for (const step of order) {
@@ -317,6 +339,19 @@ export function composeStory(state, world, { S = situation(state, world), odef =
   }
   return body;
 }
+/** Whether a story is about a death (an obituary is never read as a policy win or loss). */
+export const isDeath = (t) => /\b(dies|died|dead|death|funeral|obituar\w*|passes away|passed away|mourn\w*|lies in state|state funeral)\b/i.test(String(t || ''));
+const TRIBUTE = [
+  'The tributes in the House crossed every bench. Members who had spent years opposing each other spoke of a colleague, and for an afternoon nobody kept score.',
+  'Flags on the Peace Tower were lowered. The party leaders spoke in turn, briefly and well, and the Speaker let the silence that followed run longer than the rules provide.',
+  'In the corridors of the Centre Block the talk was of old campaigns and old kindnesses. The politics, everyone agreed, could wait a week.',
+  'Telegrams of condolence came from every provincial capital. Members from all parties signed the book of condolence in the Hall of Honour.',
+];
+const TRIBUTE2 = [
+  'Arrangements for the funeral are to be announced by the family. The House is expected to adjourn early on the day.',
+  'Those who served alongside recalled a working life given to Parliament and to the people at home, and to the long days in between.',
+  'The assessments of a career will come later. This week belonged to the family and to the people who knew the person behind the title.',
+];
 /** Reaction to a story with no party line on file: paraphrase by party, never an invented quotation. */
 function anchorReaction(S, state, k) {
   const g = partyNick(state, S.gov), a = partyNick(state, S.opp[0] || 'LIB'), b = S.opp[1] ? partyNick(state, S.opp[1]) : null;
@@ -424,7 +459,7 @@ export function specialStories(state, world, { S = situation(state, world), odef
 
 // ------------------------------------------------------------------------------------------------ columns
 const COL_THESIS = {
-  establishment: ['The trouble with {issue} is not that the government lacks a policy. It has several, and they do not agree with one another.', 'There is a rule in Ottawa that a file nobody will own becomes a file everybody must answer for. {Issue} has reached that stage.', 'It is the mark of a serious government that it can say what a thing will cost. On {issue}, we are still waiting for the invoice.'],
+  establishment: ['The trouble with {issue} is not that the government lacks a policy. It has several, and they do not agree with one another.', 'There is a rule in Ottawa that a file nobody will own becomes a file everybody must answer for. {Issue} has reached that stage.', 'It is the mark of a serious government that it can say what a thing will cost. On {issue}, we are still waiting for the invoice.', 'Every Parliament has a file that tells you what kind of Parliament it is. This one\'s is {issue}.', 'Ottawa likes to say {issue} is complicated. It is, but not in the way Ottawa means: the policy is simple, and the politics are not.', 'The briefing books on {issue} are thick and the speeches are thin. Usually it is the other way round.'],
   populist_right: ['Here is a number for the geniuses on the Hill: {prime}. That is what the bank wants from you. Now ask what they did about {issue} this week. Nothing you can spend.', 'They talked about {issue} again. Talk is free. Everything else just went up.', 'You want to know who won the week on {issue}? Not you, pal.'],
   liberal_progressive: ['Somewhere tonight a family is doing its sums, and {issue} is not an abstraction to them. It should not be one in the House either.', 'The measure of a Parliament is who it forgets. On {issue} this week, it forgot the people with the least room to wait.', 'It takes a particular talent to turn {issue} into a procedural argument. Ottawa has that talent in abundance.'],
   nationalist_fr: ['Ottawa spent the week on {issue} and believes it was not talking about Quebec. It was. It always is.', 'From here, {issue} looks like one more demonstration of a federation that decides first and consults afterwards.', 'There are two debates in this country and only one of them is held in the House of Commons. {Issue} belongs, whether Ottawa knows it or not, to the other.'],
@@ -437,8 +472,13 @@ const COL_TURN = [
   'What nobody says aloud is that the timetable suits everyone. The government buys weeks; the opposition buys grievances; the bill is sent to the voter.',
   'The interesting people this week were not on the front benches. They were the backbenchers who went home, listened, and came back saying things their leaders would rather they did not.',
   'Watch the small parties. With the House this close, a handful of members who agree on little else can decide what the country does next, and they know it.',
+  'It is worth remembering who is not in the room. The provinces, the banks and the unions will each have a say on this, and none of them has to stand for election in this Parliament.',
+  'There is a version of this story in which everyone in the House is right about the problem and wrong about the timing. It is the most likely version.',
+  'Spend an hour in the cafeteria of the West Block and you will hear the real debate: not whether, but who goes first and who gets the blame.',
+  'One measure of a government is what it does on a Friday afternoon when nobody is watching. On this file, Friday afternoons have been very quiet.',
+  'The senior officials are, as usual, ahead of their ministers. The question is whether the ministers know it.',
 ];
-const COL_KICK = ['The House will be counted before it is persuaded. It usually is.', 'Somebody will blink. The polls suggest who.', 'We will know more when the bells ring. We usually know less.', 'That is not a prediction. It is arithmetic.', 'The voters, as ever, are ahead of the people asking for their votes.', 'File it under things everyone knows and no one will say at the microphone.'];
+const COL_KICK = ['The House will be counted before it is persuaded. It usually is.', 'Somebody will blink. The polls suggest who.', 'We will know more when the bells ring. We usually know less.', 'That is not a prediction. It is arithmetic.', 'The voters, as ever, are ahead of the people asking for their votes.', 'File it under things everyone knows and no one will say at the microphone.', 'The question will be asked again next week, by people who already know the answer.', 'Ottawa can live with a bad answer. It cannot live for long without any answer at all.', 'In this town the second draft is the one that counts. We are still reading the first.', 'Somewhere in the Langevin Block a memo already says how this ends. Nobody has read it aloud yet.', 'Keep the clipping. It will be useful when they say they always knew.', 'The rest is footnotes, and footnotes have a way of becoming headlines in a minority.'];
 /** A full column (three or four paragraphs) on the week's top story, in the voice's stance. */
 export function composeColumn(state, world, voice = {}, { S = situation(state, world), issueId = null, topTitle = null, k = 0 } = {}) {
   const od = world.outletById?.[voice.outlet || voice.outletId] || {};
@@ -599,6 +639,10 @@ export function forumSlots(state, world, { S = situation(state, world), stories 
   const ROT = [caucusRoom ? 'caucus' : partyRoom ? 'party_forum' : null, ...ROOMS.slice(spin), ...ROOMS.slice(0, spin)].filter(Boolean);
   let ni = 0;
   const boardFor = (t, i) => {
+    // another party's own business (its convention, its race) is talked about on the floor, never in this party's room
+    if (t.party && t.party !== p.party && !t.mine) return ROOMS[(spin + i) % ROOMS.length];
+    const pb0 = { regional_caucus: 'caucus', caucus_committees: 'caucus', whip: 'caucus', hq: 'party_forum', convention: 'party_forum' }[t.postBoard] || t.postBoard;
+    if (t.mine && pb0 !== t.postBoard) t = { ...t, postBoard: pb0 };
     if (t.mine) return pos === 'media' ? 'scrums' : t.postBoard && ['caucus', 'party_forum', 'commons', 'scrums', 'lobbies'].includes(t.postBoard) && (t.postBoard !== 'caucus' || caucusRoom) && (t.postBoard !== 'party_forum' || partyRoom) ? t.postBoard : 'commons';
     if (t.raceId) { const r = [...S.decided, ...S.races].find((x) => x.id === t.raceId); return r && r.party === p.party && caucusRoom ? 'caucus' : 'commons'; }
     if (t.record) return 'commons';
@@ -667,12 +711,13 @@ const META_RE = /\b(post|writes|wrote|says|asks|question for|picking up|agree wi
 export function pointOf(text, avoid = '') {
   const own = String(text || '').replace(OPENER_RE, ' ');
   const skip = new Set([...quotableSentences(avoid, 1), ...ANSWER_FIXED].map((x) => x.toLowerCase()));
-  const c = quotableSentences(own, 6).filter((x) => words(x).length <= 24 && !META_RE.test(x) && !skip.has(x.toLowerCase()));
+  const c = quotableSentences(own, 7).filter((x) => words(x).length <= 24 && !/^(tell me where i am wrong|who else here has declared)/i.test(x) && !META_RE.test(x) && !skip.has(x.toLowerCase()));
   return c.find((x) => /\d|\b(cost|pay|vote|plan|figure|number)\b/i.test(x)) || c[0] || null;
 }
 /** The opening of an answer to the post before: by name, quoting the point it made. */
 export function answerLead(state, world, slot, prevText, body = '') {
   if (!slot.prev) return '';
+  if (isDeath(slot.topic)) return pk([`${slot.prev} said it well.`, `I would only add a word to what ${slot.prev} wrote.`, `Like ${slot.prev}, I have a memory of my own.`], `${slot.slot_id}|${slot.npc_id}`, 'tr');
   const q0 = pointOf(prevText, body);
   const q = q0 ? (/[?!]$/.test(q0) ? q0 : q0.replace(/[.,;:]+$/, '') + '.') : null;
   const mineP = world.npcs?.[slot.npc_id]?.party, prevP = world.npcs?.[slot.prev_npc_id]?.party || null;
@@ -719,8 +764,17 @@ const REACT = {
 };
 const MIN_SAY = ['The government\'s position has not changed: "{line}"', 'Let me be clear about where we stand. "{line}"', 'Here is the answer, and you may quote me: "{line}"', 'I said it in the House and I will say it here: "{line}"'];
 const MIN_ADD = ['The opposition may not like the timetable, but it is ours, and we will keep it.', 'I would ask the Gallery to judge us by what is done by Christmas, not by what is said by Friday.', 'If there is a better proposal, the member opposite is welcome to put it on the Order Paper.', 'My door is open to anybody with a costed alternative. None has come through it yet.'];
+const TRIB_POST = {
+  colleague: ['I will leave the politics for another week. {who} served this country, and this place is poorer for the loss.', 'My first week here, {who} stopped me in a Centre Block corridor, asked where I was from, and remembered the answer a year later. That is the part I will miss.', 'Whatever bench you sat on, {who} made you better at the job by being in the room. I have written to the family tonight.'],
+  rival: ['We sat on opposite sides and I never once doubted the sincerity across the aisle. {who} will be missed on every bench, mine included.', 'There will be time for the arguments. Tonight I only want to say that {who} was a parliamentarian in the full sense of the word.', 'I disagreed with {who} on most things and admired the way the disagreements were conducted. That is rarer than it should be.'],
+  reporter: ['The Gallery has been going through the clippings all afternoon. {who} was never an easy interview and never a dull one.', 'I covered {who} for years. The obituary is written; it does not say half of what the people in this building knew.', 'A note from the Gallery: the assessments can wait. This week the stories people tell in the corridors are kinder than anything printed.'],
+};
 function deskForumBody(state, world, slot, { S }) {
   const n = world.npcs?.[slot.npc_id] || {};
+  if (isDeath(slot.topic)) {
+    const whoName = String(slot.topic).replace(/^(across the floor:\s*)/i, '').split(/,|\s+(?:dies|died|is dead|dead)\b/i)[0].trim() || 'our late colleague';
+    return pk(TRIB_POST[slot.role] || TRIB_POST.rival, `${slot.slot_id}|${slot.npc_id}`, 'trib').replace(/\{who\}/g, whoName);
+  }
   if (slot.minister) {
     const key = `${slot.slot_id}|${slot.npc_id}|${S.wk}`;
     const l = slot.issueId ? lineOf(world, slot.issueId, n.party || S.gov, { gov: S.gov, k: hash(key) % 7 }) : null;

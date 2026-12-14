@@ -3,7 +3,7 @@
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
 import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, turnOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
-import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, partyLine, dayLabel, hasColumn } from '../bridge.js';
+import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, sitsIn, partyLine, dayLabel, hasColumn } from '../bridge.js';
 import { composeHref } from './forum.js';
 import { freezeWeek } from '../forum/boards.js';
 import { openWaiting } from '../kit/waiting.js';
@@ -51,7 +51,7 @@ function diaryTurn(s, d, days, left) {
   const two = (s.settings?.turnWeeks ?? 2) >= 2, posn = s.player.position || 'mp';
   const one = art.diary(days, { weekLabel: two ? `First week: ${weekLabel(s.week)}` : weekLabel(s.week), hoursLeft: left });
   if (!two) return one;
-  const days2 = diaryFor(W(), s.week + 1, { sitting: isSitting(W(), s.week + 1), member: posn === 'mp', caucus: posn === 'mp' || posn === 'senator' });
+  const days2 = diaryFor(W(), s.week + 1, { sitting: sitsIn(s, W(), s.week + 1), member: posn === 'mp', caucus: (posn === 'mp' || posn === 'senator') && !['independent', 'suspended'].includes(s.membership?.status) && s.player.party !== 'OTH' && !s.flags?.campaign });
   return `${one}${art.diary(days2, { weekLabel: `Second week: ${weekLabel(s.week + 1)}`, hoursLeft: left })}<p class="ui-help">Your plan runs in each of the turn's two weeks; anything that needs you stops the turn after the first.</p>`;
 }
 function desk() {
@@ -60,7 +60,7 @@ function desk() {
   if (d.phase === 'wrap') return `<section class="ui-panel"><h2>The turn is done.</h2><p>Read the turn in review before the next turn opens.</p><a class="ui-btn ui-btn--gold" href="#wrap/${s.week}">The week in review</a></section>`;
   const left = hoursLeft(d);
   const posn = s.player.position || 'mp';
-  const days = diaryFor(W(), s.week, { sitting: d.sitting, member: posn === 'mp', caucus: posn === 'mp' || posn === 'senator' });
+  const days = diaryFor(W(), s.week, { sitting: d.sitting, member: posn === 'mp', caucus: (posn === 'mp' || posn === 'senator') && !['independent', 'suspended'].includes(s.membership?.status) && s.player.party !== 'OTH' && !s.flags?.campaign });
   const me = who(s.player.id);
   const intray = d.briefing.intray || {};
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);

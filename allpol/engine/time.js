@@ -141,6 +141,13 @@ export function isSitting(world, n) {
   const mon = toDay(weekStart(n)), fri = mon + 4;
   return cal(world).sittings.some((s) => toDay(s.from) <= fri && toDay(s.to) >= mon);
 }
+/** Whether the House sits in week n in this game: the calendar's sittings, less any weeks Parliament stood dissolved. */
+export function sitsIn(state, world, n) {
+  if (!isSitting(world, n)) return false;
+  const due = state?.electionDue;
+  if (due && n >= (due.calledWeek ?? state.week) && n <= due.week + 3) return false;
+  return !(state?.house?.dissolutions || []).some((d) => n >= d.from && n <= d.to);
+}
 export function sittingInfo(world, n) {
   const mon = toDay(weekStart(n)), fri = mon + 4;
   return cal(world).sittings.find((s) => toDay(s.from) <= fri && toDay(s.to) >= mon) || null;

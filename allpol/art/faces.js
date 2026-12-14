@@ -77,7 +77,7 @@ export function caricature(whoOrLook, opts = {}) {
 export function labelOf(who) {
   if (!who) return '';
   const tag = who.party && PARTY[who.party] ? ` (${PARTY[who.party].tag})` : '';
-  return (who.name || 'Unknown') + tag + (who.role ? ', ' + who.role : '');
+  return (who.name || 'The notice board') + tag + (who.role ? ', ' + who.role : '');
 }
 
 /** Photos were retired: the game draws everyone. These stay as stubs so older callers keep working. */
@@ -94,7 +94,7 @@ export function face(who, opts = {}) {
   const size = opts.size || 'md';
   const px = sizePx(size);
   const frame = opts.frame || 'round';
-  const w = who || { id: 'anon', name: 'Unknown' };
+  const w = who || { id: 'anon', name: 'The notice board' };
   const label = labelOf(w);
   const ink = frame === 'news' || opts.ink;
   const bg = frame === 'news' ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);

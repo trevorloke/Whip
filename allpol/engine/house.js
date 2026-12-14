@@ -81,6 +81,8 @@ export function partyLine(state, vote, { party = null } = {}) {
   if (vote.lines?.[k] && k !== gov) return vote.lines[k];
   const gl = govLineOf(vote);
   if (k === gov) return gl;
+  // a party always votes for its own motion: whatever its appetite for an election, it does not abstain on itself
+  if (vote.confidence && vote.party && vote.party === k && vote.sponsor !== 'government') return flipLine(gl);
   if (vote.confidence) { const st = confidenceStance(state, k, vote); return st === 'government' ? gl : st === 'abstain' ? 'abstain' : flipLine(gl); }
   // the government's own business (its bills, its estimates): a party that keeps the government in office (an
   // accord, the Créditiste Deal) carries it, the Créditistes without a Deal sit on their hands, and the rest of the
@@ -132,7 +134,8 @@ export function division(state, world, motion = {}, opts = {}) {
       // an independent (or a member suspended from caucus) has no line: a vote not declared is an abstention, and no
       // whip takes attendance
       const free = myLine === 'free';
-      const miss = !historical && !free && rngFor(state, 'player-miss', motion.id || 'm').chance(MISS_PER_SHORT_HOUR * houseDutyShortfall(state, world));
+      // a vote the member cast is a vote the member was there for: only an undeclared vote can be missed
+      const miss = !playerVote && !historical && !free && rngFor(state, 'player-miss', motion.id || 'm').chance(MISS_PER_SHORT_HOUR * houseDutyShortfall(state, world));
       byMp[m.mpId] = miss ? 'absent' : (playerVote || (free ? 'abstain' : myLine));
       continue;
     }

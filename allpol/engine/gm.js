@@ -409,13 +409,13 @@ function worldResult(payload, world) {
   let li = 0;
   const commentary = (ctx.commentaryVoices || []).map((v, i) => {
     if (v.kind === 'callin') { const coast = ['NL', 'PE', 'NS', 'NB', 'BC'].includes(payload.record?.player?.riding?.province); const cs = (T.callers || ['Caller from {town}: Ottawa should listen.']).filter((t) => coast || !/wharf|harbour|fish|boat\b/i.test(t)); return { voice_id: v.voice_id, kind: v.kind, text: fill(rot(cs, week * 5 + i)[0], { town }) }; }
-    if (v.kind === 'cartoon') return { voice_id: v.voice_id, kind: v.kind, text: ctx.cartoon?.caption || 'Ottawa, this week.' };
+    if (v.kind === 'cartoon') return ctx.cartoon?.caption ? { voice_id: v.voice_id, kind: v.kind, text: ctx.cartoon.caption } : null;
     if (v.kind === 'letter') { const l = letters[li++ % Math.max(1, letters.length)]; return { voice_id: v.voice_id, kind: v.kind, text: l ? `${l.text} — ${l.from}` : 'Sir: the riding is watching.' }; }
     const o = { slant: world?.outletById?.[v.outlet_id]?.slant, kind: world?.outletById?.[v.outlet_id]?.kind, lang: v.lang || world?.outletById?.[v.outlet_id]?.lang };
     const voice = voiceOf(o);
     const c = columnCopy({ voice, topic: isFrenchVoice(voice) ? 'la question du jour' : (topics[0] ? TOPIC_WORDS[topics[0]] : 'the week'), lead: isFrenchVoice(voice) ? null : top && i % 2 === 0 ? top : null, k: week + i * 3 });
     return { voice_id: v.voice_id, kind: v.kind, text: truncWords(c.body.join('\n'), 60) };
-  });
+  }).filter(Boolean);
   return {
     events, headlines,
     npc_moves: (ctx.npcMoves || []).map((m) => ({ npc_id: m.npc_id, action: m.action, target: m.target ?? null, public_text: truncWords(m.note || m.action, 40) })),

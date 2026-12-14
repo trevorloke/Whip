@@ -1,5 +1,6 @@
 // The `Who` view model (ARCH §8.2): every person in every view. Shared by views.js and press.js.
 import { ministerEntry } from './ministry.js';
+import { mainPortfolio, clipRole } from './util.js';
 import { personKind } from './ids.js';
 import { card, regardView } from './npc.js';
 import { partyOf } from './parties.js';
@@ -21,33 +22,42 @@ export function roleOf(state, world, id) {
     const post = state.player.posts.filter((x) => (POSTS[x.post]?.tier ?? 0) >= 1 && ['parl_secretary', 'regional_chair'].includes(x.post)).slice(-1)[0];
     const pl = state.player, pos = pl.position || 'mp';
     const rn = pl.ridingDeferred ? '' : world.ridingById[pl.ridingId]?.name || '';
-    if (pos === 'media') return `Press Gallery, ${world.outletById?.[pl.outlet]?.name || 'the Gallery'}`.slice(0, 40);
+    if (pos === 'media') return `Press Gallery, ${world.outletById?.[pl.outlet]?.name || 'the Gallery'}`.slice(0, 48);
     const ind = state.membership ? state.membership.status === 'independent' : pl.party === 'OTH';
-    if (pos !== 'mp') return (rn && pos === 'candidate' ? `${ind ? 'Independent candidate' : 'Candidate'}, ${rn}` : (ind && pl.footing) || PLAYER_ROLE[pos] || 'Party member').slice(0, 40);
-    if (pl.minister?.title && pl.party === (state.government?.party || 'PC')) return String(pl.minister.title).slice(0, 40);
-    return (post ? POSTS[post.post].label : `MP for ${rn}`).slice(0, 40);
+    if (pos !== 'mp') return (rn && pos === 'candidate' ? `${ind ? 'Independent candidate' : 'Candidate'}, ${rn}` : (ind && pl.footing) || PLAYER_ROLE[pos] || 'Party member').slice(0, 48);
+    if (pl.minister?.title && pl.party === (state.government?.party || 'PC')) return clipRole(pl.minister.title);
+    return (post ? POSTS[post.post].label : `MP for ${rn}`).slice(0, 48);
   }
   const n = card(state, world, id);
   if (!n) return '';
   // offices as they stand in this game: the ministry of the day, the leaders the parties have now
   const min = ministerEntry(state, world, id);
-  if (min) return String(min.portfolio || min.title || min.portfolios?.[0] || 'Minister').replace(/^Minister\s*[—–-]\s*/, '').slice(0, 40);
-  if (Object.values(state.parties || {}).some((x) => x.leaderId === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 40);
-  if (Object.values(world.partyLeaders || {}).includes(id) && state.npcs?.[id]?.status !== 'dead') { const sits = Object.values(state.ridings || {}).some((r) => r.mp === id); return `Former leader, ${partyOf(state, world, id) || ''}${sits ? '' : ' (no seat)'}`.slice(0, 40); }
+  if (min) return clipRole(String(min.portfolio || mainPortfolio(min.portfolios) || min.title || 'Minister').replace(/^Minister\s*[—–-]\s*/, ''));
+  if (Object.values(state.parties || {}).some((x) => x.leaderId === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 48);
+  if (Object.values(world.partyLeaders || {}).includes(id) && state.npcs?.[id]?.status !== 'dead') { const sits = Object.values(state.ridings || {}).some((r) => r.mp === id); return `Former leader, ${partyOf(state, world, id) || ''}${sits ? '' : ' (no seat)'}`.slice(0, 48); }
   if (world.houseOfficers?.speaker === id) return 'Speaker of the House';
   // the people at home of a player with no riding carry their own label (creation.settleHomePeople)
   if (n.home && n.roleLabel) return String(n.roleLabel).slice(0, 48);
   if (n.role && ROLE_WORDS[n.role]) return ROLE_WORDS[n.role];
-  if (n.kind === 'reporter') return (world.outletById?.[n.outlet || n.outletId]?.name ? `Reporter, ${world.outletById[n.outlet || n.outletId].name}` : 'Press Gallery reporter').slice(0, 40);
+  if (n.kind === 'reporter') return (world.outletById?.[n.outlet || n.outletId]?.name ? `Reporter, ${world.outletById[n.outlet || n.outletId].name}` : 'Press Gallery reporter').slice(0, 48);
   const rid = n.ridingId || Object.keys(state.ridings || {}).find((k) => state.ridings[k].mp === id);
-  if (rid && state.ridings?.[rid]?.mp === id) return `MP for ${world.ridingById[rid]?.name || rid}`.slice(0, 40);
-  return String(n.roleLabel || n.role || n.kind || '').replace(/_/g, ' ').slice(0, 40);
+  if (rid && state.ridings?.[rid]?.mp === id) return `MP for ${world.ridingById[rid]?.name || rid}`.slice(0, 48);
+  return String(n.roleLabel || n.role || n.kind || '').replace(/_/g, ' ').slice(0, 48);
 }
 
 /**
  * Build a Who. `withRegard` adds the regard label (Rolodex and thread views). `mood`/`expression` pass through.
  * @returns {{id, name, kind, party, role, ridingName?, gender, born, real, look, mood?, expression?, regard?}}
  */
+/** A readable name for an id whose card is gone (a folded record) or never existed (an office): never "Unknown". */
+function nameFromId(id) {
+  const raw = String(id || '');
+  if (/^(fic|npc|real)_[a-z]/.test(raw)) {
+    const small = new Set(['of', 'the', 'and', 'for', 'de', 'du', 'la', 'le']);
+    return raw.replace(/^(fic|npc|real)_/, '').replace(/_\d+$/, '').split('_').map((w, i) => (i && small.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+  }
+  return 'A former member';
+}
 export function whoOf(state, world, id, { withRegard = false, mood = null, expression = null } = {}) {
   if (!id) return null;
   const isPlayer = id === state.player?.id;
@@ -55,7 +65,7 @@ export function whoOf(state, world, id, { withRegard = false, mood = null, expre
   const kind = isPlayer ? 'player' : personKind(id) || 'fictional';
   const rid = isPlayer ? state.player.ridingId : n?.ridingId;
   const w = {
-    id, name: n?.name || 'Unknown', kind: kind === 'unknown' ? 'fictional' : kind, party: partyOf(state, world, id) || null, role: roleOf(state, world, id),
+    id, name: n?.name || nameFromId(id), kind: kind === 'unknown' ? 'fictional' : kind, party: partyOf(state, world, id) || null, role: roleOf(state, world, id),
     gender: n?.gender === 'f' || n?.gender === 'm' ? n.gender : '?', born: n?.born ?? null, real: !!(n?.real && !isPlayer), look: isPlayer ? state.player.look ?? null : null,
   };
   if (rid && world.ridingById?.[rid] && !(isPlayer && state.player.ridingDeferred)) w.ridingName = world.ridingById[rid].name;

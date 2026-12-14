@@ -36,7 +36,14 @@ export function snapshot(state, { label = null, savedAt = null } = {}) {
 export function restore(obj) {
   if (!obj || typeof obj !== 'object') throw new Error('not a save');
   const st = obj.format === SAVE_FORMAT ? obj.state : obj;
+  // a file that is not an AllPol game (any JSON at all) is refused before it can become a broken save
+  if (!looksLikeState(st)) throw new Error('not a save');
   return migrate(clone(st));
+}
+/** Whether a value has the bones of a game state: a player with meters and a name, a week, the parties. */
+export function looksLikeState(st) {
+  return !!(st && typeof st === 'object' && st.player && typeof st.player === 'object' && st.player.meters && typeof st.player.meters === 'object'
+    && typeof st.player.name === 'string' && Number.isFinite(+st.week) && st.parties && typeof st.parties === 'object');
 }
 const hasCS = () => typeof globalThis.CompressionStream === 'function' && typeof globalThis.DecompressionStream === 'function';
 /** Gzip a JSON value to bytes (Uint8Array). Falls back to UTF-8 JSON bytes. */
@@ -64,7 +71,9 @@ export async function exportFile(state, opts = {}) {
 /** Import a `.allpol` file (Blob, ArrayBuffer or Uint8Array) → a migrated state. */
 export async function importFile(fileOrBytes) {
   const buf = fileOrBytes instanceof Blob ? await fileOrBytes.arrayBuffer() : fileOrBytes;
-  return restore(await decode(buf));
+  let raw;
+  try { raw = await decode(buf); } catch { throw new Error('not a save'); }
+  return restore(raw);
 }
 
 // ------------------------------------------------------------------------------------------------ adapters
