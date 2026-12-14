@@ -4,7 +4,7 @@
 import { seekAccord as seekAccordC } from './confidence.js';
 import { institutionView, institutionAct, instShown } from './institutions.js';
 import { loadWorld } from './data.js';
-import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN } from './creation.js';
+import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN, settleLocalPeople } from './creation.js';
 import { startGame, beginWeek, resolveWeek, fastForward as ffBatch, canFastForward, judgeDocument, bundleLines, playerNeeded } from './turn.js';
 import { createGM } from './gm.js';
 import { buildPayload, payloadHash } from './gmreq.js';
@@ -13,7 +13,7 @@ import { newDocument as mkDoc, preRead as aidePreRead, scoreJudgement } from './
 import { openThread as openT, prepareExchange, applyReply, deliverUnanswered, proposeMenu as propose, closeThread as closeT, openScrum as scrumOpen, channelsFor, freeHours as freeHoursOf } from './conversations.js';
 import { playCard as play, discardCard as discard } from './deck.js';
 import { openArc, stopConditions } from './events.js';
-import { contestByElection } from './elections.js';
+import { contestByElection, useSettler } from './elections.js';
 import { crossFloor as cross, endorse as endorseC, enterRace as runC, racesView } from './continuity.js';
 import { retire as retireC } from './succession.js';
 import { respondStorylet as storylet } from './menaces.js';
@@ -70,6 +70,9 @@ export async function archiveAutosave(store = defaultStore(), opts = {}) { retur
 export async function importSave(world, file, opts = {}) { const state = await importFile(file); return new Game(world, state, opts); }
 
 const VOTES = new Set(['yea', 'nay', 'abstain', 'absent']);
+
+// a by-election candidate in a new riding meets its people (creation.js; elections.js cannot import it directly)
+useSettler(settleLocalPeople);
 
 export class Game {
   constructor(world, state, { gm = null, gmMode = null, store = null, now = null, fetchImpl, baseUrl, mockOptions, slot = 'auto' } = {}) {
@@ -589,7 +592,7 @@ export class Game {
   nominationDoor() { return office.nominationDoor(this.state, this.world); }
   seekNomination(ridingId = null) { const r = office.seekNomination(this.state, this.world, ridingId); this.changed(); return r; }
   /** Run in a called by-election (a seatless player only). */
-  contestBy(ridingId) { const r = contestByElection(this.state, this.world, ridingId); this.changed(); return r; }
+  contestBy(ridingId, { confirm = false } = {}) { const r = contestByElection(this.state, this.world, ridingId, { confirm }); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
   // -------------------------------------------------------------------------------------------- live scenes
   /** Scenes to watch or play: 'qp' (arg: a week of this turn, default this week), 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */

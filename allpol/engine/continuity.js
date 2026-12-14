@@ -91,8 +91,11 @@ export function tickElections(state, world) {
   state.parliament = (state.parliament || 31) + 1;
   state.house.pendingVotes = state.house.pendingVotes.filter((v) => !v.confidence);
   // the player's fate is never an ending: a beaten member is a candidate for the next time
-  if (wasMp && !res.playerWon) { p.position = 'candidate'; p.candidateLost = false; p.contest = { kind: 'general', againstParty: null }; }
-  if (p.position === 'candidate' && p.candidateLost) p.candidateLost = false;
+  const night = report.mine ? { winner: report.mine.winner, margin: report.mine.margin, mp: report.mine.ballot?.[0]?.name || null } : null;
+  if (wasMp && !res.playerWon) { p.position = 'candidate'; p.candidateLost = false; p.contest = { kind: 'general', ridingId: p.ridingId, nominated: true, stayed: true, againstParty: night?.winner || null }; }
+  // a candidate who was not a member before: beaten, never stranded (elections.afterLossOptions: here again, another
+  // riding, or back to the old work)
+  else if (p.position === 'candidate' && p.candidateLost) { p.candidateLost = false; p.contest = { ...(p.contest || {}), kind: 'lost', election: 'general', ridingId: p.ridingId, heldWeek: state.week, result: night, from: p.contest?.from || p.formerPosition || null }; }
   // the government: the largest party's leader
   const g = state.government;
   // a party that wins while it is still choosing its leader settles it that night: the delegates' choice, not the

@@ -176,6 +176,12 @@ function nomination() {
   const sc = g().live('nomination');
   if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>The nomination</h1><p>You have no nomination to fight. A candidate who chooses a riding their own party holds must first beat the sitting member at a meeting of the riding association.</p></div>${back}</section>`;
   const head = (k, t, p) => `<header class="ui-pagehead"><p class="ui-kicker">${esc(k)}</p><h1>${esc(t)}</h1><p>${p}</p></header>`;
+  if (sc.kind === 'beaten') {
+    const r = sc.result || {};
+    return `<section class="ui-live">${head(sc.election === 'by' ? 'The by-election' : 'The general election', `${r.mp || 'Your opponent'} takes ${sc.riding}`, `${r.winner ? `The ${esc(partyTag(r.winner))} win it by ${esc(r.margin)} points.` : ''} You lost this one. Nothing is lost for good: choose what comes next.`)}
+    <div class="ui-panel">${art.stamp('DEFEATED', { tone: '#cf2a2f', size: 120 })}</div><div class="ui-panel ui-live-yours"><h2>What now?</h2>${opts(sc.options, 'nom-act')}</div>${back}</section>`;
+  }
+  if (sc.kind === 'stayed') return `<section class="ui-live">${head('The candidate', `Still the candidate in ${sc.riding}`, `${sc.holder ? `${esc(sc.holder)}${sc.against ? ` (${esc(partyTag(sc.against))})` : ''} holds the seat now.` : 'The seat is held by another party.'} You stayed on to fight it again at the general election.`)}<div class="ui-panel"><p class="ui-help">Build your name in the riding now: the organisation you built is the start of the next campaign.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#office">To your office</a><a class="ui-btn" href="#polls">The polling brief</a></div></div>${back}</section>`;
   if (sc.kind === 'acclaimed') return `<section class="ui-live">${head('The nomination', `Acclaimed in ${sc.riding}`, 'No one in your own party holds this seat, and no one else sought the nomination. You are the candidate. The fight is the election itself.')}<div class="ui-panel"><p class="ui-help">Build your name in the riding now: door-knocking, the riding association, local appearances. When an election or by-election is called, campaign activities open in your plan.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#office">To your office</a><a class="ui-btn" href="#polls">The polling brief</a></div></div>${back}</section>`;
   if (sc.kind === 'won' || sc.kind === 'lost') {
     const r = sc.result || { mine: 0, theirs: 0, rival: 'the member' };
@@ -283,7 +289,12 @@ export async function onAction(act, el) {
   if (act === 'campaign-act') { say(g().liveAct('campaign', el.dataset.id), 'milestone'); again(); return true; }
   if (act === 'nom-act') { const r = g().liveAct('nomination', el.dataset.id); say(r, 'milestone'); if (r.ok && el.dataset.id === 'another') { location.hash = '#office'; return true; } again(); return true; }
   if (act === 'seat-ask') { const r = g().liveAct('seat', 'ask', el.dataset.id); say(r, 'milestone'); again(); return true; }
-  if (act === 'by-act') { const r = g().liveAct('by', el.dataset.id, el.dataset.rid); say(r, 'milestone'); again(); return true; }
+  if (act === 'by-act') {
+    let r = g().liveAct('by', el.dataset.id, el.dataset.rid);
+    // moving from a riding already chosen drops the candidacy there: the player confirms it first
+    if (!r.ok && r.confirm) { if (!window.confirm(r.error)) return true; r = g().liveAct('by', 'run-confirm', el.dataset.rid); }
+    say(r, 'milestone'); again(); return true;
+  }
   if (act === 'seat-act') { const r = g().liveAct('seat', el.dataset.id); say(r, 'milestone'); again(); return true; }
   if (act === 'nom-speech') { say(g().liveAct('nomination', 'speech', el.dataset.id)); again(); return true; }
   return false;

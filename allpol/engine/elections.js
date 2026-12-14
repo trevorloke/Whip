@@ -13,6 +13,10 @@ import { logLive } from './liverecord.js';
 import { issueTrust } from './applause.js';
 import { candName, candidatesView, meetCandidate } from './candidates.js';
 
+// creation.settleLocalPeople, registered by office.js (importing creation.js here would close an import cycle)
+let settleLocalPeople = null;
+export const useSettler = (f) => { settleLocalPeople = f; };
+
 const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
 const pn = (k) => PN[k] || k;
 const REGIONS = ['Atlantic', 'Quebec', 'Ontario', 'Prairies', 'BC', 'North'];
@@ -165,20 +169,65 @@ export function tickByElections(state, world) {
   return out;
 }
 
-/** A seatless player (candidate, organiser, staffer...) runs in a called by-election for their own party. */
-export function contestByElection(state, world, ridingId) {
+/**
+ * A seatless player (candidate, organiser, staffer, deferred or not) runs in a called by-election for their own party.
+ * Moving from a riding already chosen drops the candidacy there: the call returns {ok: false, confirm} with the
+ * warning until `confirm` is passed. The new riding becomes home: its people are settled and standing starts afresh.
+ */
+export function contestByElection(state, world, ridingId, { confirm = false } = {}) {
   const be = state.house.byElections?.[ridingId];
-  const p = state.player;
+  const p = state.player, R = world.ridingById[ridingId];
   if (!be || be.status !== 'called') return { ok: false, why: 'no by-election called there' };
   if (['mp', 'senator'].includes(p.position || 'mp')) return { ok: false, why: 'you already hold a seat' };
   if ((p.position || 'mp') === 'media') return { ok: false, why: 'the paper would need your resignation first' };
+  if (!p.party || p.party === 'OTH') return { ok: false, why: 'a by-election candidate needs a party behind them' };
+  const old = !p.ridingDeferred && p.ridingId && p.ridingId !== ridingId ? world.ridingById[p.ridingId] : null;
+  if (old && !confirm) return { ok: false, confirm: true, why: `You would leave ${old.name}${p.position === 'candidate' && p.contest ? ' and drop your candidacy there' : ''}: ${R.name} becomes your riding. Confirm to go ahead.` };
   be.playerCandidate = true;
-  p.contest = { kind: 'by', ridingId };
-  p.formerPosition = p.position;
+  const from = p.position === 'candidate' ? p.formerPosition || p.contest?.from || null : p.position;
+  p.contest = { kind: 'by', ridingId, from, prevRidingId: old ? old.id : p.ridingDeferred ? null : p.formerRidingId || null, prevContest: old && p.contest ? { ...p.contest } : null, deferred: !!p.ridingDeferred };
+  if (p.position !== 'candidate') { p.formerPosition = p.position; p.formerPresent = p.present ? { ...p.present } : null; }
   p.position = 'candidate';
-  p.ridingId = ridingId;
+  if (p.ridingId !== ridingId || p.ridingDeferred) {
+    // a new riding: the place, its people and standing that starts from nothing
+    p.ridingId = ridingId; p.ridingDeferred = false; p.chosenRidingWeek = state.week;
+    p.meters.local = Math.min(p.meters.local ?? 30, 30);
+    if (p.association) { p.association.health = Math.min(p.association.health ?? 50, 50); p.association.presidentNpcId = null; }
+    if (p.caseQueue) p.caseQueue.length = 0;
+    p.people = {};
+    try { settleLocalPeople?.(state, world, R); } catch { /* the riding's people come with the first visit */ }
+  }
   state.log.push({ week: state.week, type: 'byelection_contest', ref: ridingId });
   return { ok: true };
+}
+/** What a beaten candidate can do next (the nomination scene's choices). */
+export function afterLossOptions(state, world) {
+  const p = state.player, c = p.contest;
+  if (p.position !== 'candidate' || c?.kind !== 'lost' || !c.election) return [];
+  const R = world.ridingById[c.ridingId], prev = c.prevRidingId ? world.ridingById[c.prevRidingId] : null;
+  const POS = { staffer: 'party headquarters', organiser: 'organising for the party', lobbyist: 'lobbying', union: 'the union', business: 'the firm', mla: 'the provincial legislature', mayor: 'City Hall', senator: 'the Senate', media: 'the paper' };
+  const back = c.from && c.from !== 'candidate' && c.from !== 'mp' && !(['mla', 'senator'].includes(c.from) && p.formerLeft === 'resigned');
+  return [
+    { id: 'here', label: `Run in ${R?.name || 'this riding'} again at the general election`, preview: 'Stay on as the candidate: the organisation you built is the start of the next campaign.' },
+    ...(prev ? [{ id: 'home', label: `Go back to ${prev.name}`, preview: `Your old riding${c.prevContest ? ' and the candidacy you left there, if the party will have you back' : ''}.` }] : []),
+    { id: 'another', label: 'Look for another riding', preview: 'Give this one up and choose a new riding from your office when you are ready.' },
+    ...(back ? [{ id: 'return', label: `Go back to ${POS[c.from] || 'what you did before'}`, preview: 'Leave candidacy behind for now. The door to a nomination stays open on your Career page.' }] : []),
+  ];
+}
+/** The player's choice after a lost election (by-election or general): see afterLossOptions. */
+export function afterLoss(state, world, choice) {
+  const p = state.player, c = p.contest;
+  if (!afterLossOptions(state, world).some((o) => o.id === choice)) return { ok: false, error: 'Not one of the choices.' };
+  const R = world.ridingById[c.ridingId];
+  if (choice === 'here') { p.contest = { kind: 'general', ridingId: c.ridingId, nominated: true, stayed: true, againstParty: c.result?.winner || null, from: c.from || null, heldWeek: state.week }; return { ok: true, text: `You stay on in ${R.name}. The next campaign starts at the next door.` }; }
+  if (choice === 'home') { p.ridingId = c.prevRidingId; p.ridingDeferred = false; p.contest = c.prevContest ? { ...c.prevContest } : { kind: 'general', ridingId: c.prevRidingId, from: c.from || null }; return { ok: true, text: `Back to ${world.ridingById[c.prevRidingId].name}.` }; }
+  if (choice === 'another') { p.ridingDeferred = true; p.contest = null; return { ok: true, text: 'You are looking for another riding. Choose one from your office when you are ready.' }; }
+  // back to the old position (an MLA who resigned, or a senator, has nothing to go back to: not offered)
+  p.position = c.from; p.contest = null;
+  if (p.formerPresent && p.formerLeft !== 'resigned') p.present = { ...p.formerPresent };
+  p.formerLeft = null; p.formerPosition = null; p.candidateLost = false;
+  state.log.push({ week: state.week, type: 'returned_to', ref: p.position });
+  return { ok: true, text: `You go back to ${{ staffer: 'party headquarters', organiser: 'organising for the party', lobbyist: 'your clients', union: 'the union', business: 'the firm', mayor: 'City Hall' }[p.position] || 'your old work'}. The door to a nomination stays open.` };
 }
 
 /** The points the player's own candidacy adds in a by-election: standing in the riding, hours, and the campaign fought. */
@@ -199,7 +248,8 @@ export function holdByElection(state, world, rid) {
   let playerWon = null;
   if (be.playerCandidate) {
     playerWon = res.winner === p.party;
-    if (playerWon) { p.position = 'mp'; p.electedOn = state.date; p.contest = null; } else p.candidateLost = false;
+    if (playerWon) { p.position = 'mp'; p.electedOn = state.date; p.contest = null; p.formerPosition = null; }
+    else { p.candidateLost = false; p.contest = { ...p.contest, kind: 'lost', election: 'by', ridingId: rid, heldWeek: state.week, result: { winner: res.winner, margin: round(res.margin, 1), mp: nameOf(state, world, res.mp) } }; }
     const R = world.ridingById[rid];
     logLive(state, { kind: 'seat', won: playerWon, what: `${playerWon ? 'won' : 'lost'} the ${R.name} by-election${be.leaderSeat ? `, the seat ${nameOf(state, world, be.formerMp) || 'a colleague'} gave up so that the leader could enter the House` : ''}`, how: `${playerWon ? `The margin was ${round(res.margin, 1)} points.` : `${nameOf(state, world, res.mp) || 'The winner'} (${partyTag(res.winner)}) took it by ${round(res.margin, 1)} points.`}${be.leaderSeat ? (playerWon ? ' The party has its leader on the floor of the House at last.' : ' The leader is still outside the House, and the party has lost a seat it held.') : ''}` });
   }

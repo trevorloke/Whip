@@ -42,7 +42,7 @@ function results(arg) {
   const nav = `<p class="ui-chips">${list.map((x, j) => `<a class="ui-btn ui-btn--small${j === i ? ' ui-btn--gold' : ''}" href="#results/${j}">${esc(x.kind === 'general' ? `General, ${weekOfLabel(x.week)}` : `${x.name}, ${weekOfLabel(x.week)}`)}</a>`).join('')}</p>`;
   if (e.kind === 'by') {
     return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">By-election · ${esc(e.name)} (${esc(e.prov)})</p><h1>${esc(e.headline)}</h1><p>${esc(e.reading)}</p></header>${nav}
-    <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${ballotTable(e.ballot, e.ridingId)}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. The nomination for the general election is still yours to keep.'}</b></p>` : ''}</div>
+    <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${ballotTable(e.ballot, e.ridingId)}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. <a href="#nomination">Choose what comes next: run here again, go home, or go back to your old work ›</a>'}</b></p>` : ''}</div>
     <div class="ui-panel"><h2>Swing since 1979</h2>${shareBars(e.ballot.map((c) => ({ party: c.party, pct: c.pct, delta: e.swing[c.party] })), { mine })}<p class="ui-dim">Margin: ${esc(e.margin)} points.</p></div></div>
     <div class="ui-panel"><h2>What it means for each party</h2>${debriefs(e.debrief, mine)}</div></section>`;
   }
@@ -106,6 +106,6 @@ export function mount(root) {
 }
 export async function onAction(act, el) {
   if (act === 'meet-cand') { const r = g().meetCandidate(el.dataset.rid, el.dataset.party, el.dataset.name || null); if (r.ok) location.hash = `#person/${r.id}`; else toast(esc(r.error || 'Nobody of that name.'), { kind: 'warn' }); return true; }
-  if (act === 'by-contest') { const r = g().contestBy(el.dataset.id); toast(r.ok ? 'You are the candidate. Put campaign activities in your plan.' : esc(r.why || 'Not possible'), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'by-contest') { let r = g().contestBy(el.dataset.id); if (!r.ok && r.confirm && window.confirm(r.why)) r = g().contestBy(el.dataset.id, { confirm: true }); toast(r.ok ? 'You are the candidate. Put campaign activities in your plan.' : esc(r.why || 'Not possible'), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
   return false;
 }

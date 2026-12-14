@@ -27,7 +27,7 @@ test('a vacancy is called and held as a by-election a seatless player can contes
   s.house.byElections[rid] = { ridingId: rid, vacantWeek: 1, status: 'called', calledWeek: 1, pollingWeek: 3, auto: true };
   assert.equal(contestByElection(s, g.world, rid).ok, false); // a sitting member cannot
   s.player.position = 'organiser';
-  assert.equal(contestByElection(s, g.world, rid).ok, true);
+  assert.equal(contestByElection(s, g.world, rid, { confirm: true }).ok, true); // leaving the riding already chosen is confirmed
   for (let i = 0; i < 4 && g.state.house.byElections[rid].status !== 'held'; i++) { await g.endWeek(); g.nextWeek(); }
   const e = g.state.elections.at(-1);
   assert.equal(e.kind, 'by');

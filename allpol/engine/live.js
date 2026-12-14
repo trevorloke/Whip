@@ -11,7 +11,7 @@ import { partyOf, partyIds, recountSeats, sitsOutside } from './parties.js';
 import { isActive, regard, addFavour, dyn, addMemory } from './npc.js';
 import { isSitting, weekEnd, dayLabel } from './time.js';
 import { whoOf } from './who.js';
-import { campaignPush, playerByPts, contestByElection } from './elections.js';
+import { campaignPush, playerByPts, contestByElection, afterLossOptions, afterLoss } from './elections.js';
 import { byElectionOdds } from './seats.js';
 import { clamp, round, lowerKeep } from './util.js';
 import { logLive, recordLines } from './liverecord.js';
@@ -751,7 +751,11 @@ export function nominationScene(state, world) {
   const p = state.player, c0 = p.contest;
   if (posOf(state) !== 'candidate' || !c0) return null;
   const R = world.ridingById[c0.ridingId || p.ridingId];
+  if (c0.kind === 'lost' && c0.election) return { kind: 'beaten', election: c0.election, riding: R?.name, result: c0.result || null, options: afterLossOptions(state, world) };
   if (c0.kind === 'lost') return { kind: 'lost', riding: R?.name, result: c0.result, canAgain: (state.lastElectionWeek ?? -1) > (c0.heldWeek ?? 0), options: true };
+  if (c0.kind === 'by') return null;
+  // never 'acclaimed' for a seat another party holds after beating the player: the candidate stayed on to fight it again
+  if (c0.stayed) return p.ridingDeferred ? null : { kind: 'stayed', riding: R?.name, against: c0.againstParty || null, holder: nameOf(state, world, state.ridings?.[c0.ridingId || p.ridingId]?.mp) };
   if (c0.kind !== 'nomination') return p.ridingDeferred ? null : { kind: c0.nominated ? 'won' : 'acclaimed', riding: R?.name, result: c0.result || null, against: c0.againstParty || R?.winner1979 || null };
   const c = nomination(state, world);
   if (!c) return null;
@@ -769,6 +773,7 @@ export function nominationScene(state, world) {
 
 export function nominationAct(state, world, act, arg = null) {
   const p = state.player;
+  if (p.contest?.kind === 'lost' && p.contest.election) return afterLoss(state, world, act);
   if (act === 'another') { if (!['lost', 'nomination'].includes(p.contest?.kind)) return { ok: false, error: 'Not possible.' }; p.ridingDeferred = true; p.contest = null; return { ok: true, text: 'You are looking for another riding. Choose one from your office when you are ready.' }; }
   if (act === 'again') { if (p.contest?.kind !== 'lost') return { ok: false, error: 'Not possible.' }; p.contest = { kind: 'nomination', incumbentNpcId: state.ridings[p.contest.ridingId]?.mp || null, ridingId: p.contest.ridingId }; nomination(state, world); return { ok: true, text: 'You are a candidate for the nomination again.' }; }
   const c = nomination(state, world);
@@ -991,7 +996,7 @@ export function byAct(state, world, rid, act) {
   if (!be || be.status !== 'called') return { ok: false, error: 'No by-election is under way there.' };
   if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   const R = world.ridingById[rid], p = state.player;
-  if (act === 'run') { const r = contestByElection(state, world, rid); return r.ok ? { ok: true, text: `You are the ${pname(state, p.party)} candidate in ${R.name}. Polling day is ${be.pollingWeek - state.week} week${be.pollingWeek - state.week === 1 ? '' : 's'} away.` } : { ok: false, error: r.why || 'Not possible.' }; }
+  if (act === 'run' || act === 'run-confirm') { const r = contestByElection(state, world, rid, { confirm: act === 'run-confirm' }); if (r.confirm) return { ok: false, confirm: true, error: r.why }; return r.ok ? { ok: true, text: `You are the ${pname(state, p.party)} candidate in ${R.name}. Polling day is ${be.pollingWeek - state.week} week${be.pollingWeek - state.week === 1 ? '' : 's'} away.` } : { ok: false, error: r.why || 'Not possible.' }; }
   const role = byRole(state, world, be);
   if (!BY_ACTS[role][act]) return { ok: false, error: 'Not something you can do in this campaign.' };
   if (role === 'candidate' && be.leaderSeat) return seatAct(state, world, act);
@@ -1076,7 +1081,7 @@ export function liveNow(state, world, { runsOn = true } = {}) {
   const c = p.contest;
   if (posOf(state) === 'candidate' && c && !p.ridingDeferred && (c.kind === 'nomination' || c.kind === 'lost' || (c.nominated && (c.heldWeek ?? -9) >= state.week - 2))) {
     const R = world.ridingById[c.ridingId || p.ridingId];
-    out.push({ id: 'nomination', href: '#nomination', label: `The nomination in ${R?.name || 'your riding'}`, note: c.kind === 'lost' ? 'You lost the vote. Decide what comes next.' : c.kind === 'nomination' ? (c.meetingWeek != null && c.meetingWeek - state.week <= 0 ? 'The meeting is this week.' : 'Sign up members before the meeting.') : 'You won. See the count.', urgent: c.kind !== 'general' });
+    out.push({ id: 'nomination', href: '#nomination', label: c.kind === 'lost' && c.election ? `After ${R?.name || 'the election'}` : `The nomination in ${R?.name || 'your riding'}`, note: c.kind === 'lost' && c.election ? 'You lost the election. Decide what comes next: run again, go home, or go back to your old work.' : c.kind === 'lost' ? 'You lost the vote. Decide what comes next.' : c.kind === 'nomination' ? (c.meetingWeek != null && c.meetingWeek - state.week <= 0 ? 'The meeting is this week.' : 'Sign up members before the meeting.') : 'You won. See the count.', urgent: c.kind !== 'general' });
   }
   const last = (state.elections || []).slice(-1)[0];
   if (last && last.kind === 'general' && last.week >= state.week - 1) out.push({ id: 'night', href: '#night', label: 'Election night', note: 'Watch the results come in, province by province.', urgent: true });

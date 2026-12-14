@@ -83,3 +83,40 @@ test('a staffer seeks a nomination from the Career page: what is given up, then 
     assert.deepEqual(problems, []);
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('a beaten by-election candidate chooses what comes next: back to lobbying', async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const problems = [];
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    page.setDefaultTimeout(20000);
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    await page.goto(`${srv.url}?gm=desk&seed=13`);
+    await page.waitForSelector('.ui-title');
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'lobbyist', ridingId: null, ridingDeferred: true }; });
+    await page.evaluate(() => { location.hash = '#new/full/5'; });
+    await page.waitForSelector('[data-action="take-oath"]');
+    await page.click('[data-action="take-oath"]');
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 15000 });
+    const rid = await page.evaluate(() => {
+      const G = globalThis.__ALLPOL__.game, s = G.state;
+      const r = Object.keys(s.ridings).find((k) => k.startsWith('QC') && s.ridings[k].mp && s.ridings[k].mp !== s.player.id);
+      s.house.byElections[r] = { ridingId: r, vacantWeek: s.week, status: 'called', calledWeek: s.week, pollingWeek: s.week + 1, auto: true, cause: 'death', formerMp: s.ridings[r].mp };
+      s.ridings[r].mp = null;
+      return r;
+    });
+    await page.evaluate((r) => { location.hash = `#by/${r}`; }, rid);
+    await page.waitForSelector('[data-action="by-act"][data-id="run"]');
+    await page.click('[data-action="by-act"][data-id="run"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.position === 'candidate');
+    await page.evaluate(async (r) => { const G = globalThis.__ALLPOL__.game; G.state.house.byElections[r].push = -40; for (let i = 0; i < 3 && G.state.house.byElections[r].status !== 'held'; i++) { await G.holdWeek(); G.nextWeek(); } }, rid);
+    await page.evaluate(() => { location.hash = '#nomination'; });
+    await page.waitForSelector('[data-action="nom-act"][data-id="return"]');
+    assert.match(await page.locator('.ui-live').innerText(), /What now\?/);
+    assert.doesNotMatch(await page.locator('.ui-live').innerText(), /Acclaimed/);
+    await page.click('[data-action="nom-act"][data-id="return"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.position === 'lobbyist');
+    assert.deepEqual(problems, []);
+  } finally { await browser.close(); await srv.close(); }
+});

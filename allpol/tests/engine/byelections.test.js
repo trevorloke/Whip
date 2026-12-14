@@ -52,7 +52,8 @@ test('each by-election is a live scene: contest, work, cover or watch', async ()
   // an organiser stands
   s.player.position = 'organiser';
   assert.ok(byScene(s, w, rid).canContest);
-  assert.ok(byAct(s, w, rid, 'run').ok);
+  assert.ok(byAct(s, w, rid, 'run').confirm, 'leaving a chosen riding is confirmed first');
+  assert.ok(byAct(s, w, rid, 'run-confirm').ok);
   sc = byScene(s, w, rid);
   assert.equal(sc.role, 'candidate');
   for (let i = 0; i < 8 && g.state.house.byElections[rid].status !== 'held'; i++) { await g.endWeek(); g.nextWeek(); }
