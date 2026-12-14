@@ -606,6 +606,9 @@ export class Game {
     this.lastFF = null;
     // the hand-over takes a full turn: with two-week turns the new character starts where a turn starts
     if ((this.state.settings.turnWeeks ?? 2) >= 2 && this.state.week % 2 === 0 && !this.state.ending) { await this.holdWeek(); if (!this.state.ending) this.nextWeek(); }
+    // the arrival is dated the week the new character actually starts (after any turn alignment above)
+    const arr = this.state.arrivals?.[this.state.arrivals.length - 1];
+    if (arr && arr.id === this.state.player.id && arr.successor) { arr.week = this.state.week; arr.date = this.state.date || arr.date; }
     await this.autosave();
     this.changed();
     return this.view('desk');

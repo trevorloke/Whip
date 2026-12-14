@@ -503,7 +503,9 @@ async function start(ch) {
       S.wireGame();
       await S.game.save();
       toast(`${esc(ch.name)} takes up the story: ${esc(roleLine({ ...ch, ...S.game.state.player }))}.`, { kind: 'milestone' });
-      location.hash = '#office';
+      // the successor lands on their own arrival in the Clerk's office: the oath or appointment, what carried over and
+      // the first turn (the first character's oath and file stay there as history)
+      location.hash = `#thread/cl-arrive-${S.game.state.player.id}`;
     } catch (e) { toast(`That did not work: ${esc(e.message)}`, { kind: 'error' }); }
     return;
   }

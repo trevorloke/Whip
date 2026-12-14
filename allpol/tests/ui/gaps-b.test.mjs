@@ -110,7 +110,23 @@ test('the end of a character: the obituary page, a way back, and on to a new cha
     await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, name: 'Marguerite Lachance', position: 'organiser', ridingId: null, ridingDeferred: true }; });
     await go('#new/full/5', '[data-action="take-oath"]');
     await page.click('[data-action="take-oath"]');
-    await page.waitForFunction(() => location.hash.startsWith('#office'), null, { timeout: 15000 });
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-arrive-'), null, { timeout: 15000 });
+    // the successor lands on a dated arrival of their own; the first character's oath is still on file, under their name
+    await page.waitForSelector('.ui-post');
+    const arrive = await page.evaluate(async () => {
+      const { at } = await import(new URL('ui/core.js', location.href));
+      const s = globalThis.__ALLPOL__.game.state;
+      return { html: [...document.querySelectorAll('.ui-post')].map((x) => x.outerHTML).join(' '), expect: at(s.week, 0, '10:30'), id: s.player.id };
+    });
+    assert.ok(arrive.html.includes(arrive.expect), `the arrival is dated this week (${arrive.expect})`);
+    assert.match(arrive.html, /Marguerite Lachance/);
+    assert.match(arrive.html, /What does not carry over/);
+    assert.match(arrive.html, /Plan the turn/);
+    await go('#thread/cl-oath', '.ui-post');
+    const oath = (await page.locator('.ui-post').allTextContents()).join(' ');
+    assert.ok(oath.includes(before.name), 'the old oath still names the first character');
+    assert.doesNotMatch(oath, /Marguerite Lachance/);
+    await go('#office', '.ui-office');
     const after = await page.evaluate(() => ({ week: globalThis.__ALLPOL__.game.state.week, name: globalThis.__ALLPOL__.game.state.player.name, ending: globalThis.__ALLPOL__.game.state.ending || null, legacy: (globalThis.__ALLPOL__.game.state.circle?.legacy || []).map((x) => x.name) }));
     assert.equal(after.name, 'Marguerite Lachance'); assert.equal(after.ending, null); assert.ok(after.week >= before.week && after.week <= before.week + 2, 'the same world goes on');
     assert.ok(after.legacy.includes(before.name), 'the old character is part of the world\'s past');

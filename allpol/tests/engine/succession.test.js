@@ -20,6 +20,12 @@ for (const year of [2020, 2060]) {
     await g.succeed(ch, { mode: 'death' });
     const p = g.state.player;
     assert.equal(p.name, 'Colette Arsenault');
+    // the first character stays on file; the successor's arrival is dated the week she starts, with what carried over
+    const arr = g.state.arrivals;
+    assert.ok(arr.length >= 2 && arr[0].id !== p.id && arr[0].snap.name !== 'Colette Arsenault');
+    const mine = arr.at(-1);
+    assert.equal(mine.id, p.id); assert.equal(mine.week, g.state.week); assert.ok(mine.successor && mine.carried.length);
+    assert.equal(p.ridingId, null); assert.equal(p.home?.prov, 'NB');
     assert.equal(p.born, born); assert.equal(p.age, 46, 'her age is counted to now');
     assert.equal(+g.state.date.slice(0, 4), year);
     const bio = p.bio;
