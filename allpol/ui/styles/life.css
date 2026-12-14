@@ -122,6 +122,7 @@
 @media (min-width: 1000px) { .ui-life-strip { display: none; } }
 /* likeness, biography, fine-tune */
 .ui-life-like { display: grid; gap: 14px; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 999px) { .ui-life-cols:has(.ui-life-like) .ui-life-poster { display: none; } }
 @media (max-width: 480px) { .ui-life-like { grid-template-columns: minmax(0, 1fr); } .ui-life-like .ui-poster { max-width: 220px; } }
 .ui-bio-edit { font: 400 15.5px/1.55 Georgia, 'Old Standard TT', serif; min-height: 240px; }
 .ui-bio-pending { border: 2.5px dashed var(--u-pc); background: var(--u-card); padding: 10px 12px; margin: 0 0 12px; }

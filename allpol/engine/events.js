@@ -80,6 +80,7 @@ export function fireAnchor(state, world, a, { halfVariance = false } = {}) {
   // set pieces and computed anchors
   if (a.domain === 'death' && a.npcId) deathOf(state, world, a.npcId, rec);
   if (a.domain === 'byelection' && a.kind === 'setpiece') princeAlbert(state, world, a, rec);
+  else if (a.domain === 'byelection' && a.ridingId) historyByElection(state, world, a, rec);
   if (a.domain === 'confidence') {
     const onPaper = state.house.pendingVotes.find((v) => v.confidence && v.week === state.week);
     const res = confidenceVote(state, world, onPaper ? { voteId: onPaper.id } : {});
@@ -127,6 +128,20 @@ function deathOf(state, world, npcId, rec) {
     recountSeats(state, world);
     rec.facts.push(`${world.ridingById[rid].name} is vacant`);
   }
+}
+/** A by-election history records without a set piece: the sitting member leaves (as they did), and the vote is held. */
+function historyByElection(state, world, a, rec) {
+  const rid = a.ridingId;
+  if (!state.ridings?.[rid] || state.house.byElections?.[rid]?.status === 'held') { rec.outcome = 'no vacancy'; return; }
+  if (!state.house.byElections?.[rid]) {
+    const old = state.ridings[rid].mp;
+    if (old && old === state.player?.id) { rec.outcome = 'no vacancy'; return; }
+    if (old) { const d = dyn(state, old); d.status = 'retired'; d.office = { kind: 'provincial', since: state.week }; }
+    state.ridings[rid].mp = null;
+    (state.house.byElections ||= {})[rid] = { ridingId: rid, vacantWeek: state.week, status: 'vacant', cause: 'resignation', formerMp: old || null };
+    recountSeats(state, world);
+  }
+  princeAlbert(state, world, a, rec);
 }
 /** The Prince Albert by-election (polling day week 25): the seat model decides, with the player's help hours. */
 function princeAlbert(state, world, a, rec) {

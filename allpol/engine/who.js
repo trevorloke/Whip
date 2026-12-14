@@ -24,6 +24,7 @@ export function roleOf(state, world, id) {
     const rn = pl.ridingDeferred ? '' : world.ridingById[pl.ridingId]?.name || '';
     if (pos === 'media') return `Press Gallery, ${world.outletById?.[pl.outlet]?.name || 'the Gallery'}`.slice(0, 48);
     const ind = state.membership ? state.membership.status === 'independent' : pl.party === 'OTH';
+    if (pos === 'candidate' && pl.party && state.parties?.[pl.party]?.leaderId === pl.id) return (state.government?.party === pl.party ? 'Prime Minister, without a seat' : 'Party leader, seeking a seat').slice(0, 48);
     if (pos !== 'mp') return (rn && pos === 'candidate' ? `${ind ? 'Independent candidate' : 'Candidate'}, ${rn}` : (ind && pl.footing) || PLAYER_ROLE[pos] || 'Party member').slice(0, 48);
     if (pl.minister?.title && pl.party === (state.government?.party || 'PC')) return clipRole(pl.minister.title);
     return (post ? POSTS[post.post].label : `MP for ${rn}`).slice(0, 48);

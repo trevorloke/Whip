@@ -251,7 +251,7 @@ function orderPaperView(state, world, runsOn = null) {
     // the rest of the day's business (legislation.js): first readings, committee reports, the Senate, the estimates
     for (const x of safe(() => paperView(state, world, wk), [])) items.push({ kind: 'business', sub: x.kind, at: weekdayIndex(x.day), dateLabel: dayLabel(wk, x.day), text: x.text, bill: x.bill, week: wk });
     if (sitting) {
-      const qd = qpDay(state, wk), slot = state.house.qpRoster?.[wk] || null;
+      const qd = qpDay(state, wk, world), slot = state.house.qpRoster?.[wk] || null;
       const written = Object.values(p.docs || {}).some((d) => d.week === wk && d.kind === 'qp_question' && d.status !== 'draft');
       items.push({ kind: 'qp', at: weekdayIndex(qd), dateLabel: dayLabel(wk, qd), week: wk, done: !!qpDone(state, wk), href: wk === state.week ? '#qp' : inTurn(wk) ? `#qp/${wk}` : null,
         slot: slot && mp ? { maiden: !!slot.maiden, minister: who(state, world, slot.ministerId), file: slot.file, written, writeHref: `#thread/qp-${wk}` } : null });

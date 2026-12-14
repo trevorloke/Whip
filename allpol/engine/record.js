@@ -250,7 +250,7 @@ export function checkRecord(world, c) {
       if (g0 && g1 && g0.party !== g1.party) add(`${cap1(PROV_NAME[e.prov])} changed governments in ${g0.to}: ${BANNERS[g0.party].short} until then, ${BANNERS[g1.party].short} after.`, [fix(`End in ${g0.to}`, { to: g0.to, banner: g0.party, ended: 'defeated' }, e.id), fix(`Begin in ${g1.from}`, { from: g1.from, banner: g1.party }, e.id)]);
       else if (g0 && g0.party !== e.banner) {
         const fx = [fix(`Make it ${BANNERS[g0.party].short}`, { banner: g0.party }, e.id)];
-        if (mine.length) { const s = mine[mine.length - 1], gs = governmentIn(e.prov, s[1]); fx.push(fix(`Move to ${gs.from}–${gs.to ?? GAME_YEAR}`, { from: Math.max(gs.from, born + d.minAge), to: Math.min(gs.to ?? GAME_YEAR - 1, GAME_YEAR - 1) }, e.id)); }
+        if (mine.length) { const s = mine[mine.length - 1], gs = governmentIn(e.prov, s[1]); { const mf = Math.max(gs.from, born + d.minAge), mt = Math.min(gs.to ?? GAME_YEAR - 1, GAME_YEAR - 1); fx.push(fix(`Move to ${mf}–${mt}`, { from: mf, to: mt }, e.id)); } }
         fx.push(e.kind === 'premier' ? fix('Be Leader of the Opposition instead', { kind: 'opposition' }, e.id) : fix('Be an opposition member instead', { kind: 'member', portfolio: null }, e.id));
         add(`${BANNERS[g0.party].short} governed ${PROV_NAME[e.prov]} ${g0.to ? `from ${g0.from} to ${g0.to}` : `from ${g0.from}`}.`, fx);
       }

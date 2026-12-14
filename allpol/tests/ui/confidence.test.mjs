@@ -21,7 +21,7 @@ test('the confidence panel: stances, the count, the next test, and talks for an 
     page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
     page.on('dialog', (d) => d.accept());
-    await page.goto(`${srv.url}?gm=desk&seed=7`);
+    await page.goto(`${srv.url}?gm=desk&seed=9`);
     await page.waitForSelector('.ui-title');
     await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices }; });
     await page.evaluate(() => { location.hash = '#new/full/5'; });

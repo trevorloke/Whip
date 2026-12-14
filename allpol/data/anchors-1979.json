@@ -223,7 +223,8 @@
   "conf": "firm",
   "ridingName": "Burin—St. George's",
   "week": 16,
-  "ridingId": "NL-002"
+  "ridingId": "NL-002",
+  "winnerNpcId": "npc_roger_simmons"
  },
  {
   "id": "H-1979-10-09-throne-speech",

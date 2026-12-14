@@ -34,7 +34,7 @@ function context(world, c) {
   const full = String(c.name || '').trim() || 'The newcomer';
   const sur = full.split(/\s+/).slice(-1)[0];
   // styled as nobody yet: the surname stands where a pronoun would
-  const pr = g === '?' ? { he: sur, him: sur, his: `${sur}'s`, man: 'native' } : PRON[g];
+  const pr = g === '?' ? { he: sur, him: 'them', his: 'their', man: 'native' } : PRON[g];
   const position = c.position || null;
   const born = +l.born || (c.age ? GAME_YEAR - c.age : 0) || (position ? bornDefault(position) : 1939);
   const r = c.ridingDeferred ? null : world?.ridingById?.[c.ridingId] || null;

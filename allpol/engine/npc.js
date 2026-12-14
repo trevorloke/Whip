@@ -341,7 +341,14 @@ export function generateNpc(state, world, { role, kind = 'riding', region, lang 
   const used = new Set(Object.values(state.generated).map((x) => x.name));
   const realNames = world._realNames ||= new Set(Object.values(world.npcs || {}).filter((x) => x.real).map((x) => x.name));
   let name;
+  // fewer namesakes: a surname already in the cast, or a first name used twice, is passed over while others are left
+  const lastN = new Map(), firstN = new Map();
+  for (const n of used) { const w = String(n || '').split(/\s+/); if (w.length < 2) continue; lastN.set(w[w.length - 1], (lastN.get(w[w.length - 1]) || 0) + 1); firstN.set(w[0], (firstN.get(w[0]) || 0) + 1); }
   for (let i = 0; i < 40; i++) { name = `${r.pick(firstPool)} ${r.pick(lastPool)}`; if (!used.has(name) && !FAMOUS.has(name) && !realNames.has(name)) break; }
+  // (from a separate stream, so the rest of the person drawn from r is unchanged)
+  const varied = (nm) => { const w = String(nm).split(/\s+/); return (lastN.get(w[w.length - 1]) || 0) < 1 && (firstN.get(w[0]) || 0) < 2; };
+  const nr = rngFrom(state.seed, 'gen-name', id);
+  for (let i = 0; i < 28 && !varied(name); i++) { const c = `${nr.pick(firstPool)} ${nr.pick(lastPool)}`; if (!used.has(c) && !FAMOUS.has(c) && !realNames.has(c) && varied(c)) { name = c; break; } }
   const tpl = (world.ridingPeopleTemplates || []).find((t) => t.role === role);
   const pool = tpl?.traitsPool || ['Cautious', 'Proud', 'Clubbable'];
   const rec = {

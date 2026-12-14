@@ -94,7 +94,9 @@ function deskNotes(payload, scores, flags, rng, world = null) {
   const ranked0 = sents.slice().sort((a, b2) => lineScore(b2) - lineScore(a));
   const punchy = ranked0[0] || sents[0] || '';
   const town = ctx.riding ? String(ctx.riding).split(/[—–]/)[0].trim() : null;
-  const issue = ctx.brief?.issue ? String(ctx.brief.issue).replace(/_/g, ' ') : (ctx.weekIssues || [])[0] ? String(ctx.weekIssues[0]).replace(/_/g, ' ') : null;
+  const wk0 = (ctx.weekIssues || [])[0] ? String(ctx.weekIssues[0]).replace(/_/g, ' ') : null;
+  const lowText = text.toLowerCase();
+  const issue = ctx.brief?.issue ? String(ctx.brief.issue).replace(/_/g, ' ') : wk0 && wk0.toLowerCase().split(/[^\p{L}]+/u).some((w) => w.length > 5 && lowText.includes(w)) ? wk0 : null;
   const line = ctx.brief?.partyLine ? String(ctx.brief.partyLine).split(/(?<=[.!?])\s+/)[0] : null;
   const year = String(payload.meta?.date || '1979').slice(0, 4);
   const anach = world ? anachronisms(world, text, payload.meta?.date || '1979-06-04')[0]?.term : null;
@@ -138,7 +140,12 @@ function deskNotes(payload, scores, flags, rng, world = null) {
   if (press && !has(/\b(said|told|according to|asked|replied)\b/i)) advice.push('Attribute it. Who said so, and to whom? A fact without a source is a rumour in print.');
   if (worstScore < 3 && advice.length < 3 && FIX[worstDim] !== weakest) advice.push(FIX[worstDim]);
   if (/^qp_/.test(kind) && advice.length < 3) advice.push(`Have the supplementary ready before you stand. If the minister dodges, repeat ${(text.match(/\$[\d,.]+|\d[\d,.]*\s?(?:per cent|jobs|families)/) || ['your figure'])[0]} and ask for a date.`);
-  if (!press && !/^qp_/.test(kind) && advice.length < 2 && issue) advice.push(`Follow it up: a question in the House or a letter to the minister on ${issue} would make this a campaign instead of a statement.`);
+  if (!press && !/^qp_/.test(kind) && advice.length < 2 && issue) advice.push(pick(rng, [
+    `Follow it up: one more piece on ${issue} next week, with one fact this one did not have, makes it a campaign instead of a statement.`,
+    `Take ${issue} to the people it touches: one meeting, one photograph, and one quotation from somebody who is not you.`,
+    `Find the ally on ${issue} you do not have yet: someone on another bench, or outside politics, who will say it with you.`,
+    `Give ${issue} a date: say when you will come back to it and what you will want by then, so the papers can hold someone to it.`,
+  ]));
   if (press && advice.length < 2) advice.push('Ring the other side before you file. One line from the people the story is about makes it harder to deny.');
   if (advice.length < 2) advice.push(`Read "${head(longest || sents[0] || text, 8)}" aloud. If you run out of breath, so will the reader; cut until you do not.`);
   void rng;

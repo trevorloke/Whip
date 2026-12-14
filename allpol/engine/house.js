@@ -8,7 +8,7 @@ import { ministersNow, pmNow, ministerFor } from './ministry.js';
 import { voteCast, confidenceMover, fitAnchor } from './history.js';
 import { HOUSE, SOCRED_DEAL } from './rules/balance.js';
 import { rngFor, rngFrom } from './rng.js';
-import { isSitting } from './time.js';
+import { isSitting, qpDaysIn } from './time.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds } from './parties.js';
 import { isActive, addMemory } from './npc.js';
@@ -349,7 +349,7 @@ export function qpRoster(state, world, week = state.week) {
   if (!slot) return null;
   const pickd = pickMinister(state, world, week);
   const minister = pickd?.m;
-  const entry = { week, maiden, ministerId: minister?.npcId || null, file: pickd?.file || 'the government', day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][rngFrom(state.seed, week, 'qp-day').int(0, 4)] };
+  const entry = { week, maiden, ministerId: minister?.npcId || null, file: pickd?.file || 'the government', day: (() => { const ds = qpDaysIn(world, week); const all = ds.length ? ds : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']; return all[rngFrom(state.seed, week, 'qp-day').int(0, all.length - 1)]; })() };
   R[week] = entry;
   const qw = (p.house.qpWeeks ||= []);
   if (!qw.includes(week)) { qw.push(week); if (qw.length > 24) qw.splice(0, qw.length - 24); }

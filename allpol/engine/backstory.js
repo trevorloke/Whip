@@ -126,6 +126,7 @@ export function applyBackstory(state, world, c) {
   p.expect = { level: fx.level, label: EXPECTATION[fx.level].label };
   p.bannerMismatch = fx.mismatch ? { banner: fx.mismatch.banner, label: fx.mismatch.label, entry: fx.mismatch.entry } : null;
   if (fx.fresh && c.life) p.protectedUntil = Math.max(p.protectedUntil || 0, 10);
+  if (p.maiden && p.record.some((e) => e.kind === 'former_mp')) p.maiden = { ...p.maiden, speech: true, question: true };
   p.present = presentOffice(world, cc) || presentDefault(world, { ...c, position: p.position }, p.home);
   settlePeople(state, world);
   writeBio(state, world, { meta: c.bioMeta || null, typed: c.life ? null : c.bio });

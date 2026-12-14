@@ -152,9 +152,9 @@ export function assess(state, world, app) {
 function wouldHelp(state, world, app, A) {
   const out = [];
   const pr = app.pressed || {};
-  if (A.leader.stance !== 'for' && !(pr.leader >= 2)) out.push('Make the case to the leader in person (dinner with the leader).');
-  if (A.caucus.stance !== 'for' && !(pr.caucus >= 2)) out.push('Work their caucus: the members who will sit beside you have a say.');
-  if (A.riding && A.riding.stance !== 'for' && !(pr.riding >= 2)) out.push(`Go and face the ${A.riding.riding} executive yourself.`);
+  if (A.leader.stance !== 'for' && !(pr.leader >= 2)) out.push(pr.leader >= 1 ? 'One more dinner with the leader: the first one has not settled it.' : 'Make the case to the leader in person (dinner with the leader).');
+  if (A.caucus.stance !== 'for' && !(pr.caucus >= 2)) out.push(pr.caucus >= 1 ? 'Another round of coffees with their caucus: the room has not come round yet.' : 'Work their caucus: the members who will sit beside you have a say.');
+  if (A.riding && A.riding.stance !== 'for' && !(pr.riding >= 2)) out.push(pr.riding >= 1 ? `Go back to the ${A.riding.riding} executive: one meeting has not won them.` : `Go and face the ${A.riding.riding} executive yourself.`);
   if ((app.letter?.q ?? 0) < 0.55) out.push('Write a better letter: say why this party, what you bring, and what you will do for the riding.');
   if (app.terms?.post === 'cabinet') out.push('Ask for less: a cabinet seat for a newcomer is the hardest thing for a caucus to swallow.');
   if (app.terms?.nomination && A.riding?.stance === 'against') out.push('Drop the guaranteed nomination and offer to face the members\' vote.');

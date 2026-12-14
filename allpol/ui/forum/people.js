@@ -68,8 +68,11 @@ export function standing(w) {
   if (!w || !s) return {};
   if (w.kind === 'player' || w.id === s.player?.id) {
     const u = ui();
-    const mine = Object.values(u.posts || {}).flat().filter((p) => p && p.author === s.player.id).length;
-    const docs = Object.values(s.player.docs || {}).filter((d) => d.status && d.status !== 'draft').length;
+    const own = new Map();
+    for (const p of Object.values(u.posts || {}).flat()) if (p && p.author === s.player.id && p.kind !== 'question') own.set(p.origId || p.id, p);
+    const posted = new Set([...own.values()].map((p) => p.docId).filter(Boolean));
+    const mine = own.size;
+    const docs = Object.entries(s.player.docs || {}).filter(([id, d]) => d.status && !['draft', 'judging'].includes(d.status) && !posted.has(id)).length;
     const prof = Number(s.player.meters?.profile) || 0;
     return { posts: mine + docs, stars: Math.max(1, Math.min(5, 1 + Math.floor(prof / 20))) };
   }

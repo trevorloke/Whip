@@ -10,7 +10,7 @@ import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats, sitsOutside } from './parties.js';
 import { isActive, regard, addFavour, dyn, addMemory } from './npc.js';
-import { isSitting, weekEnd, dayLabel } from './time.js';
+import { isSitting, weekEnd, dayLabel, qpDaysIn } from './time.js';
 import { whoOf } from './who.js';
 import { campaignPush, playerByPts, contestByElection, afterLossOptions, afterLoss } from './elections.js';
 import { byElectionOdds } from './seats.js';
@@ -164,7 +164,7 @@ export function qpPlan(state, world, week = state.week) {
     if (!min.id) return;
     const heat = clamp(Math.round((s.lead ? 62 : s.friendly ? 22 : 45) + heatRng.normal(0, 12) + (s.supp ? 12 : 0)), 5, 98);
     const isLeader = s.lead && asker === leaderOf(s.party), stands = s.lead && !isLeader && sl && asker === standIn(s.party);
-    const askerTitle = isLeader ? (s.party === opp[0] ? 'Leader of the Opposition' : `Leader of the ${pname(state, s.party)} Party`) : stands ? (s.party === opp[0] ? 'Opposition House Leader' : `${pname(state, s.party)} House Leader`) : `Member for ${world.ridingById[ridingOf[asker]]?.name || 'the riding'}`;
+    const askerTitle = isLeader ? (s.party === opp[0] ? 'Leader of the Opposition' : `Leader of the ${PN[s.party] && s.party !== 'OTH' ? PN[s.party] : pname(state, s.party)} Party`) : stands ? (s.party === opp[0] ? 'Opposition House Leader' : `${pname(state, s.party)} House Leader`) : `Member for ${world.ridingById[ridingOf[asker]]?.name || 'the riding'}`;
     ex.push({ n, party: s.party, askerId: asker, askerTitle, askerRid: ridingOf[asker] || null, ministerId: min.id, ministerTitle: min.title.replace(/^the /, ''), topic: t, heat, lead: !!s.lead, supp: !!s.supp, friendly: !!s.friendly, pmQ: !!(s.pm && pm), standFor: stands ? sl : null, minStandFor: s.pm && pm && pmStandFor ? pmStandFor : null });
   });
   return { week, ex, opp, gov, pm, pmStandFor, topics, ridingOf, seatless: Object.fromEntries(opp.map((k) => [k, seatless(k)])) };
@@ -223,7 +223,7 @@ function qpScript(state, world, week = state.week) {
   const ex = P.ex.map((x) => ({ ...x }));
   // the player's turn
   let turnAt = ex.length, mine = null, alt = null;
-  const myTitle = () => (role === 'opp_leader' ? (p.party === opp[0] ? 'Leader of the Opposition' : `Leader of the ${pname(state, p.party)} Party`) : `Member for ${world.ridingById[p.ridingId]?.name || 'your riding'}`);
+  const myTitle = () => (role === 'opp_leader' ? (p.party === opp[0] ? 'Leader of the Opposition' : `Leader of the ${PN[p.party] && p.party !== 'OTH' ? PN[p.party] : pname(state, p.party)} Party`) : `Member for ${world.ridingById[p.ridingId]?.name || 'your riding'}`);
   const setAsk = (idx) => { if (idx < 0) return false; Object.assign(ex[idx], { askerId: p.id, askerTitle: myTitle(), askerRid: p.ridingId, mine: 'ask', standFor: null }); turnAt = idx; mine = ex[idx]; return true; };
   if (role === 'pm') { const idx = ex.findIndex((x) => x.ministerId === pm || x.lead); if (idx >= 0) { for (const x of ex) if (x.pmQ) { x.ministerId = p.id; x.ministerTitle = 'Prime Minister'; x.minStandFor = null; } Object.assign(ex[idx], { ministerId: p.id, ministerTitle: 'Prime Minister', mine: 'answer' }); turnAt = idx; mine = ex[idx]; } }
   else if (role === 'minister') {
@@ -264,7 +264,7 @@ function qpScript(state, world, week = state.week) {
     if (alt) altChoices = { topic: { id: alt.id, file: alt.file, title: alt.title }, text: composeChoices(state, rng, { ...base, topic: alt }, F).sharp };
   } else if (mine && ['answer', 'defend'].includes(mine.mine)) choices = composeChoices(state, rng, { party: gov, topic: mine.topic, askerRiding: Rn(mine)?.name || null, R: Rn(mine), min: role === 'minister' ? `the ${mine.ministerTitle}`.replace(/^the the /, 'the ') : 'the Prime Minister' }, F, { answer: true });
   if (mine) { delete mine.topic.q; delete mine.topic.a; }
-  const S = { week, key, role, rostered, ex, turnAt, mineAt: mine ? ex.indexOf(mine) : -1, choices, alt: altChoices, opp, gov, day: qpDay(state, week) };
+  const S = { week, key, role, rostered, ex, turnAt, mineAt: mine ? ex.indexOf(mine) : -1, choices, alt: altChoices, opp, gov, day: qpDay(state, week, world) };
   scripts[week] = S;
   return S;
 }
@@ -319,7 +319,7 @@ export function qpScene(state, world, { week = null, runsOn = true } = {}) {
   // a week of this turn: this week's Question Period, or next week's in a two-week turn
   const wk = week != null && weeks.includes(+week) ? +week : state.week;
   const base = { week: wk, role, roleLabel: role === 'opp_member' && sitsOutside(state) ? 'an independent member, at the far end of the opposition benches: the Speaker calls you when the parties have had their turns' : ROLE_LABEL[role], floor: FLOOR.includes(role),
-    weeks: weeks.map((w) => ({ week: w, day: qpDay(state, w), done: !!qpDone(state, w), current: w === wk, href: w === state.week ? '#qp' : `#qp/${w}` })) };
+    weeks: weeks.map((w) => ({ week: w, day: qpDay(state, w, world), done: !!qpDone(state, w), current: w === wk, href: w === state.week ? '#qp' : `#qp/${w}` })) };
   const seat = ['leader_gallery', 'pm_gallery'].includes(role) ? { href: '#seat', note: 'A leader needs a seat. Ask a colleague in a safe riding to step aside, and fight the by-election.' } : null;
   if (state.flags?.campaign || !isSitting(world, wk)) {
     let next = null;
@@ -342,8 +342,11 @@ export function qpScene(state, world, { week = null, runsOn = true } = {}) {
 }
 
 /** The day of the week's Question Period the player is part of: the whip's slot when there is one, else a sitting day. */
-export function qpDay(state, week = state.week) {
-  return state.house?.qpRoster?.[week]?.day || ['Monday', 'Tuesday', 'Wednesday', 'Thursday'][rngFrom(state.seed, week, 'qp-live-day').int(0, 3)];
+export function qpDay(state, week = state.week, world = null) {
+  if (state.house?.qpRoster?.[week]?.day) return state.house.qpRoster[week].day;
+  const ds = (world ? qpDaysIn(world, week).filter((d) => d !== 'Friday') : []);
+  const all = ds.length ? ds : ['Monday', 'Tuesday', 'Wednesday', 'Thursday'];
+  return all[rngFrom(state.seed, week, 'qp-live-day').int(0, all.length - 1)];
 }
 /**
  * The sitting weeks of the open turn whose Question Period the player can take part in now: this week, and next week
@@ -510,7 +513,12 @@ export function platformOf(state, world, race, candId) {
   const base = R ? `${R.name}, ${R.prov}` : state.generated?.[candId]?.region || 'the party at large';
   const planks = r.shuffle(PLANKS).slice(0, 3);
   const st = isP ? { debate: 50 + attr(state, 'oratory') * 5, organization: 40 + attr(state, 'organization') * 6, media: 40 + attr(state, 'media') * 6 } : statsOf(state, world, candId);
-  const strength = [['debate', 'the best debater in the field'], ['organization', 'the best organization on the ground'], ['media', 'the candidate the cameras like']].sort((a, b) => (st[b[0]] || 0) - (st[a[0]] || 0))[0][1];
+  const stOf = (id) => (id === state.player.id ? { debate: 50 + attr(state, 'oratory') * 5, organization: 40 + attr(state, 'organization') * 6, media: 40 + attr(state, 'media') * 6 } : statsOf(state, world, id));
+  const field = (race.candidates || []).map((c) => c.id).filter((id) => id && id !== candId);
+  const kinds = [['debate', 'the best debater in the field', 'a quick hand in a debate'], ['organization', 'the best organization on the ground', 'a solid organization in the regions'], ['media', 'the candidate the cameras like', 'easy on television']];
+  const best = kinds.slice().sort((a, b) => (st[b[0]] || 0) - (st[a[0]] || 0))[0];
+  const tops = field.every((id) => (stOf(id)[best[0]] || 0) < (st[best[0]] || 0));
+  const strength = tops ? best[1] : best[2];
   const idx = Math.max(0, race.candidates.findIndex((c) => c.id === candId));
   return { slogan: rngFrom(state.seed, 'slogans', race.id).shuffle(SLOGANS)[idx % SLOGANS.length], planks, base, strength };
 }
@@ -1104,7 +1112,7 @@ export function liveNow(state, world, { runsOn = true } = {}) {
     const done = !!qpDone(state, wk);
     const role = qpRole(state);
     const ahead = wk > state.week;
-    out.push({ id: ahead ? 'qp-next' : 'qp', href: ahead ? `#qp/${wk}` : '#qp', label: ahead ? `Question Period next week (${dayLabel(wk, qpDay(state, wk))})` : 'Question Period, live', note: done ? 'You have had your turn; read the exchanges again.' : ['press', 'senator', 'gallery'].includes(role) ? 'Watch from the gallery.' : role === 'leader_gallery' ? 'You have no seat: choose the question your House leader will put.' : role === 'pm_gallery' ? 'You have no seat: choose the answer your deputy will give.' : ahead ? 'This turn covers two weeks: take your turn in next week\'s Question Period now.' : 'You are on the floor. Your turn will come.', urgent: !done });
+    out.push({ id: ahead ? 'qp-next' : 'qp', href: ahead ? `#qp/${wk}` : '#qp', label: ahead ? `Question Period next week (${dayLabel(wk, qpDay(state, wk, world))})` : 'Question Period, live', note: done ? 'You have had your turn; read the exchanges again.' : ['press', 'senator', 'gallery'].includes(role) ? 'Watch from the gallery.' : role === 'leader_gallery' ? 'You have no seat: choose the question your House leader will put.' : role === 'pm_gallery' ? 'You have no seat: choose the answer your deputy will give.' : ahead ? 'This turn covers two weeks: take your turn in next week\'s Question Period now.' : 'You are on the floor. Your turn will come.', urgent: !done });
   }
   // party membership: a hearing to attend, an answer from a party, an invitation, a vote both sides want
   try {

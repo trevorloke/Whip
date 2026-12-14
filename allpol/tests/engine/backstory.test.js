@@ -126,7 +126,7 @@ test('a possible life: ages, overlaps, banners and governments are checked, and 
   d.record = [Object.assign(newEntry(w, d, 'premier'), { prov: 'MB', from: 1970, to: 1976, banner: 'PC' })];
   chk = checkRecord(w, d);
   assert.match(chk.issues[0].text, /NDP governed Manitoba from 1969 to 1977/);
-  assert.deepEqual(chk.issues[0].fixes.map((f) => f.label), ['Make it NDP', 'Move to 1977–1979', 'Be Leader of the Opposition instead']);
+  assert.deepEqual(chk.issues[0].fixes.map((f) => f.label), ['Make it NDP', 'Move to 1977–1978', 'Be Leader of the Opposition instead']);
   applyFix(d, chk.issues[0].fixes[2]);
   assert.equal(d.record[0].kind, 'opposition'); assert.equal(checkRecord(w, d).ok, true, 'the PC leader opposed the NDP government');
   // a change of government inside the years

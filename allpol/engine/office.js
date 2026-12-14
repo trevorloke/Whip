@@ -59,6 +59,8 @@ export function travelFor(r) {
     if (EAST_ON.test(n)) { h = 2; mode = 'car'; note = 'Down the 416 or the 7 by car.'; }
     else if (NORTH_ON.test(n)) { h = /Kenora|Rainy|Thunder|Fort William|Port Arthur|Superior/.test(n) ? 7 : 5.5; note = 'A connecting flight north, then the car.'; }
     else if (TORONTO.test(n)) { h = 3; note = 'The Air Canada shuttle to Toronto, or the train.'; }
+    else if (/Windsor|Essex|Kent|Sarnia|Lambton/.test(n)) { h = 4; mode = 'air'; note = 'A flight to Windsor, or to Toronto and then the 401.'; }
+    else if (/Hamilton|Wentworth|Niagara|St\. Catharines|Welland|Lincoln|Brant|Halton/.test(n)) { h = 3.5; mode = 'air'; note = 'A flight to Toronto, then the QEW or the 403.'; }
     else { h = 4; mode = 'air'; note = 'A flight to Toronto or London, then the 401.'; }
   } else if (pc === 'QC') {
     if (REMOTE_QC.test(n)) { h = 7; note = 'Quebecair north or east, then a long drive.'; }

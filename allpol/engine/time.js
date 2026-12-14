@@ -148,6 +148,15 @@ export function sitsIn(state, world, n) {
   if (due && n >= (due.calledWeek ?? state.week) && n <= due.week + 3) return false;
   return !(state?.house?.dissolutions || []).some((d) => n >= d.from && n <= d.to);
 }
+/** The weekdays of week n on which Question Period can sit: sitting days, never the day a session opens mid-week
+ * (the Speech from the Throne has the House to itself), Monday to Friday. Empty when the House does not sit. */
+export function qpDaysIn(world, n) {
+  const s = sittingInfo(world, n);
+  if (!s) return [];
+  const mon = toDay(weekStart(n)), from = toDay(s.from), to = toDay(s.to);
+  const first = from > mon ? from + 1 : mon;
+  return ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].filter((d, i) => mon + i >= first && mon + i <= to);
+}
 export function sittingInfo(world, n) {
   const mon = toDay(weekStart(n)), fri = mon + 4;
   return cal(world).sittings.find((s) => toDay(s.from) <= fri && toDay(s.to) >= mon) || null;
