@@ -1,5 +1,6 @@
 // Hours (DESIGN §2.3, §5; ARCH §3 activities.js): the weekly budget, fixed blocks, presets, the Standing Plan,
 // plan validation, expected-effect ranges, resolution of hours-only activities, the 4-week repeat window.
+import { hasRiding } from './home.js';
 import { HOURS, FIXED_SITTING, FIXED_RECESS, REPEAT, ACTIVITIES, PRESETS } from './rules/activities.js';
 import { HOUSE } from './rules/balance.js';
 import { applyDelta, DAMPENERS, accruesLocally } from './effects.js';
@@ -135,7 +136,9 @@ export function baseEffects(state, world, id, hours) {
     case 'town_hall': add('local', e.local); add(`groups.${mainGroup(r)}`, 0.4); add('money.riding', -300); break;
     case 'riding_exec': add('association', e.association); break;
     case 'membership_drive': add('members', (e.membersMin + e.membersMax) / 2); add('money.riding', -500); add('association', 1); break;
-    case 'fundraising_calls': add('money.riding', hours * (e.dollarsPerHour + e.perOrg * (state.player.attrs.organization - 3)) * (state.player.money.donors.yieldMult ?? 1)); add('donors', hours * e.donorsPerHour); break;
+    // no riding, no riding account: the calls raise money for party HQ (or, for a lobbyist or a business leader, the
+    // firm's political fund), which shows as standing with the party, not as dollars in an account the player holds
+    case 'fundraising_calls': if (!hasRiding(state.player)) { add(['lobbyist', 'business', 'union'].includes(state.player.position) ? 'profile' : 'partyBase', hours * 0.25); break; } add('money.riding', hours * (e.dollarsPerHour + e.perOrg * (state.player.attrs.organization - 3)) * (state.player.money.donors.yieldMult ?? 1)); add('donors', hours * e.donorsPerHour); break;
     case 'door_knock': add('local', (hours / 4) * e.localPer4h); break;
     case 'take_credit': add('local', e.local); break;
     case 'house_duty_extra': case 'whip_duty': add('whip', (hours / 2) * e.whipPer2h); break;
@@ -284,7 +287,7 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
     if (def.when === 'campaign') { const be = Object.values(state.house.byElections || {}).find((b) => b.status === 'called' && b.playerCandidate); if (be && !state.flags.campaign) be.playerHours = (be.playerHours || 0) + a.hours; }
     if (a.activityId === 'byelection_help') { const be = Object.values(state.house.byElections).find((b) => b.status === 'called'); if (be) be.playerHours = (be.playerHours || 0) + a.hours; }
     if (a.activityId === 'membership_drive') { p.association.members = Math.round(p.association.members); ctr.members = (ctr.members || 0) + 80; }
-    if (a.activityId === 'fundraising_calls') { ctr.raised = (ctr.raised || 0) + a.hours * 300; p.money.donors.confidence = clamp(p.money.donors.confidence + a.hours * 0.6, 0, 100); }
+    if (a.activityId === 'fundraising_calls' && hasRiding(p)) { ctr.raised = (ctr.raised || 0) + a.hours * 300; p.money.donors.confidence = clamp(p.money.donors.confidence + a.hours * 0.6, 0, 100); }
     if (a.activityId === 'riding_exec') ctr.exec = (ctr.exec || 0) + 1;
     if (a.activityId === 'social_circuit' || a.activityId === 'cultivate_journalist') state.queue.push({ kind: 'social', activityId: a.activityId, hours: a.hours });
     if (a.activityId === 'whip_duty' || a.activityId === 'house_duty_extra') { (state.house.whipHours ||= {})[state.week] = (state.house.whipHours[state.week] || 0) + a.hours; }

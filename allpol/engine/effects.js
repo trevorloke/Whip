@@ -55,8 +55,8 @@ function ledgerEntry(state, path, before) {
 }
 
 // A player who has put off choosing a riding has no riding at all (owner feedback 7 Dec): no standing at home, no
-// association, no members. Nothing moves on those paths until a riding is chosen from My Office.
-const LOCAL_PATHS = new Set(['local', 'association', 'members']);
+// association, no members and no riding account. Nothing moves on those paths until a riding is chosen from My Office.
+const LOCAL_PATHS = new Set(['local', 'association', 'members', 'money.riding']);
 /** Does the player have a riding (false while the choice is put off)? */
 export const hasRiding = (state) => !!state?.player && !state.player.ridingDeferred && !!state.player.ridingId;
 /** False for the local meters of a player with no riding: the delta is dropped. */

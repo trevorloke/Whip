@@ -67,6 +67,43 @@ export function settleLocalPeople(s, world, r) {
   p.people.phone_in_host = mk('phone_in_host');
 }
 
+/**
+ * The people at home of a player with no federal riding, fitted to the position (no riding association for anyone
+ * who has no riding): a mayor's council, clerk and deputy mayor; an MLA's provincial constituency office and
+ * association; everyone else the home town's notables and family only. A reporter's people are the newsroom's.
+ * @returns {string[]} the roles made
+ */
+export function settleHomePeople(s, world, home) {
+  const p = s.player, pos = p.position || 'mp', region = PROV_REGION[home.prov] || 'Ontario';
+  const lang = p.native === 'fr' ? 'fr' : 'en';
+  const mk = (role, label, o = {}) => generateNpc(s, world, { role, region, lang, party: null, tier: 'A', ...o, extra: { roleLabel: label, home: home.town, ...(o.extra || {}) } });
+  const town = home.town, made = [];
+  const put = (k, id) => { p.people[k] = id; made.push(k); };
+  if (pos === 'media') return made;
+  if (pos === 'mayor') {
+    const city = p.present?.place || town;
+    put('city_clerk', mk('city_clerk', `City clerk, ${city}`, { tier: 'S' }));
+    put('deputy_mayor', mk('deputy_mayor', `Deputy mayor, ${city}`, { tier: 'S' }));
+    put('councillor', mk('councillor', `Councillor, ${city}`));
+    put('council_critic', mk('councillor', `Councillor (your sharpest critic), ${city}`));
+    put('local_editor', mk('local_editor', `Editor, the ${city} paper`));
+    return made;
+  }
+  if (pos === 'mla') {
+    const seat = p.present?.place || town;
+    put('mla_office', mk('constituency_staff', `Provincial constituency office, ${seat}`, { tier: 'S' }));
+    put('mla_president', mk('association_president', `Provincial association president, ${seat}`, { party: p.party, tier: 'S' }));
+    put('local_editor', mk('local_editor', `Editor, the ${town} paper`));
+    put('notable_community', mk('notable_community', `Community leader, ${town}`));
+    return made;
+  }
+  // lobbyist, union or business leader, staffer, organiser and senator: the home town and the family, nothing more
+  put('notable_employer', mk('notable_employer', `Employer, ${town}`));
+  put('notable_community', mk('notable_community', `Community leader, ${town}`));
+  put('local_editor', mk('local_editor', `Editor, the ${town} paper`));
+  if (p.family && p.family !== 'single') put('family', mk('family', p.family === 'married_children' ? 'Your spouse (and the children)' : 'Your spouse', { tier: 'S', extra: { family: true } }));
+  return made;
+}
 
 export { NOMINATION_OPEN };
 /**
@@ -319,6 +356,7 @@ function finalizeNow(world, choices, seed, opts) {
     // no riding: nobody at home. One assistant answers the telephone; the rest arrive with a riding (settleLocalPeople).
     s.player.association.presidentNpcId = null;
     s.player.staff.la = generateNpc(s, world, { role: 'assistant', region, lang, party: (c.position || 'mp') === 'media' ? null : c.party, tier: 'S', extra: { roleLabel: ASSISTANT_LABEL[c.position] || 'Assistant' } });
+    settleHomePeople(s, world, home);
   } else settleLocalPeople(s, world, r);
   pickRivals(s, world);
   // the regional deputy whip (fictional, §15 D2) and the confidant slot

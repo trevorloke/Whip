@@ -167,7 +167,7 @@ const CATS = [
     { id: 'bookshop', name: 'The bookshop', icon: 'book', desc: 'A bookseller near the Hill where members publish memoirs and tracts.', lock: () => 'Writing a book arrives in a later milestone.', readable: true, kinds: () => [], threads: () => [] },
   ] },
   { id: 'country', title: 'Across the country', desc: 'Your riding, the provinces, the cities, the by-elections and the lobbies.', boards: [
-    { id: 'riding', name: 'Your riding', icon: 'lamp', desc: 'Casework, the riding association, the local weekly, the in-tray.', kinds: () => ['press_release', 'post'], threads: ridingThreads },
+    { id: 'riding', name: 'Your riding', icon: 'lamp', desc: 'Casework, the riding association, the local weekly, the in-tray.', show: (x) => !(x.media && !hasRiding(x.p)), kinds: () => ['press_release', 'post'], threads: ridingThreads },
     { id: 'provinces', name: 'The provinces and territories', icon: 'map', desc: 'Premiers, legislatures and provincial elections.', kinds: () => ['post'], threads: provinceThreads },
     { id: 'cities', name: 'The cities', icon: 'bridge', desc: 'Toronto, Montreal, Vancouver, Calgary, Edmonton, Winnipeg, Ottawa, Halifax…', kinds: () => ['post'], threads: cityThreads },
     { id: 'byelections', name: 'By-elections and Elections Canada', icon: 'ballot_box', desc: 'One campaign thread per by-election.', kinds: () => ['post'], threads: R.byelectionThreads },
@@ -203,7 +203,7 @@ export function boardDesc(id) { const b = BOARDS[id] || {}; const plain = plainN
 /** Everything a board can be found by: its Canadian name, its old plain one, and what it is about. */
 export const boardWords = (id) => `${boardName(id)} ${BOARDS[id]?.name || ''} ${boardDesc(id)} ${PLAIN_WORDS[id] || ''} ${INST_BY_ID[id]?.words || ''}`.toLowerCase();
 export const districtName = (catId) => (catId === 'party' ? `Your party: ${ptagLong(st()?.player?.party)}` : DISTRICTS[catId]?.[0] || CATS.find((c) => c.id === catId)?.title || '');
-function ridingBoardName() { const p = st().player; if (p.ridingDeferred) return 'No riding chosen yet'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
+function ridingBoardName() { const p = st().player; if (!hasRiding(p)) return g().view('riding').home?.label || 'Home town (optional)'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = homeBase(st(), W()); return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 
@@ -627,8 +627,7 @@ function ridingThreads(c) {
   const p = c.p;
   const rv = g().view('riding');
   const out = [];
-  if (rv.none) return [{ id: 'rid-none', title: 'You have not chosen a riding', starter: who(p.id), week: c.week, sticky: true, tags: ['Sticky'], posts: [
-    P('post', p.id, c.week, 0, '09:00', ['You put off choosing a riding, so there is nothing here yet: no constituency office, no association, no local paper and no standing at home. Nothing you do builds a name in any riding until you choose one.'], { figure: '<p><a class="ui-btn" href="#office">Choose a riding from My Office ›</a></p>' })] }];
+  if (rv.none) return homeThreads(c, rv);
   out.push({ id: 'rid-office', title: `The constituency office, ${rv.riding.name}`, starter: who(p.staff.secretary) || who(p.id), week: c.week, sticky: true, tags: ['Sticky'], posts: [
     P('post', p.staff.secretary, c.week, 0, '08:45', [`Good morning. ${rv.cases.open} open cases on the desk; the oldest has waited ${rv.cases.oldest} week${rv.cases.oldest === 1 ? '' : 's'}. ${rv.cases.cleared} cleared since the election.`, `Riding account: $${rv.money.riding.toLocaleString('en-CA')}. Donors on the list: ${rv.money.donors.count}.`]),
     ...(p.staff.constituency?.[0] ? [P('post', p.staff.constituency[0], c.week, 0, '09:10', [rng('case', c.week).pick(['Mrs. Pilkey called again about her pension cheque.', 'The Legion wants a letter of congratulations for the anniversary dinner.', 'Two passport files, one UIC appeal and a fellow who wants the post office moved back.', 'The mayor\'s office asked whether you will be at the ribbon-cutting on Saturday.'])])] : []),
@@ -639,6 +638,34 @@ function ridingThreads(c) {
   ] });
   const lp = (c.s.press.feed?.[c.week - 1]?.pages || []).find((x) => x.outlet?.kind === 'weekly');
   if (lp) out.push({ id: `rid-weekly-${c.week - 1}`, title: `${lp.outlet.name}: ${lp.lead.headline}`, starter: lp.lead.byline || who(p.people.local_editor), week: c.week - 1, posts: [P('post', lp.lead.byline?.id || p.people.local_editor, c.week - 1, 3, '06:00', [lp.lead.headline, ...(lp.lead.body || [])])] });
+  return out;
+}
+// Home for a player with no riding (owner feedback 7 Dec: nobody outside Parliament is given a constituency): a
+// mayor's City Hall, an MLA's provincial office, or the home town, which is optional. The people are home's own.
+function homeThreads(c, rv) {
+  const p = c.p, H = rv.home || {}, wk = c.week, pp = p.people || {};
+  const by = (k) => (pp[k] ? pp[k] : null);
+  const out = [];
+  if (H.kind === 'city') {
+    const clerk = by('city_clerk'), dep = by('deputy_mayor'), cr = by('council_critic');
+    out.push({ id: 'home-council', title: `${H.label}: the council agenda`, starter: who(clerk) || who(p.id), week: wk, sticky: true, tags: ['Sticky'], posts: [
+      ...(clerk ? [P('post', clerk, wk, 0, '08:30', [`Good morning, Your Worship. Council sits Tuesday evening; the agenda is on your desk. The roads budget, a rezoning on the east side and a letter from the province about transfer payments. Ottawa's grants come up whenever the province's do.`])] : []),
+      ...(dep ? [P('post', dep, wk, 0, '09:15', ['I can carry the roads item if you would rather speak to the rezoning. Count the votes before Tuesday: it is closer than it looks.'])] : []),
+      ...(cr ? [P('post', cr, wk, 1, '19:40', ['Some of us would like to know what the mayor is doing in Ottawa when the potholes are here.'])] : []),
+    ] });
+  } else if (H.kind === 'mla') {
+    const off = by('mla_office'), pres = by('mla_president');
+    out.push({ id: 'home-mla', title: H.label, starter: who(off) || who(p.id), week: wk, sticky: true, tags: ['Sticky'], posts: [
+      ...(off ? [P('post', off, wk, 0, '09:00', [`Good morning. The provincial office has the usual: two people about the highway, a school board asking about the grant, and a reporter who wants to know whether you are thinking about Ottawa. I told her you were thinking about ${H.provName || 'the province'}.`])] : []),
+      ...(pres ? [P('post', pres, wk, 1, '20:00', ['The provincial association meets the second Thursday. If you are going federal one day, tell me first, not the paper.'])] : []),
+    ] });
+  } else {
+    out.push({ id: 'home-town', title: `${H.town || 'Home'}: home town news (optional)`, starter: who(by('local_editor')) || who(p.id), week: wk, sticky: true, tags: ['Sticky'], posts: [
+      P('post', by('local_editor') || p.id, wk, 0, '07:30', [`The ${H.town || 'home'} paper keeps an eye on its own: a line about you when you are in the news, and a call when something at home needs a voice in Ottawa. You have no riding, so nothing here is a duty. Choose one from My Office if you ever want a seat to run in.`], { figure: '<p><a class="ui-btn ui-btn--small" href="#office">My Office ›</a></p>' }),
+      ...(by('notable_community') ? [P('post', by('notable_community'), wk, 1, '12:10', ['If you are home at the end of the month, the hall supper would be glad of you. Nothing formal.'])] : []),
+      ...(by('family') ? [P('post', by('family'), wk, 2, '21:30', ['Ring when you can. The week was long here too.'])] : []),
+    ] });
+  }
   return out;
 }
 function provinceThreads(c) {

@@ -56,3 +56,33 @@ for (const position of DEFERRED) {
     assert.equal(g.state.player.ridingId, null);
   });
 }
+
+// The people at home fit the position: no riding association for anyone without a riding.
+const roleSet = (rv) => new Set(rv.people.map((x) => x.role));
+test('no riding: the riding view holds the people the position has, and a lobbyist\'s fundraising touches no riding account', async () => {
+  const world = await getWorld();
+  const base = applyArchetype(world, 'pc_peterborough_teacher');
+  const mk = async (position, more = {}) => {
+    const g = await newGame(world, { ...base, position, ridingId: null, ridingDeferred: true, hometown: 'Brandon', life: { homeProv: 'MB', hometown: 'Brandon', seed: 4 }, fromLife: true, ...(position === 'media' ? { outlet: 'O-globe' } : {}), ...(position === 'senator' ? { division: 'MB' } : {}), ...more }, { seed: 5, gmMode: 'desk', store: memoryStore(), settings: { turnWeeks: 2 } });
+    g.noAutosave = true;
+    return g;
+  };
+  for (const position of ['mayor', 'mla', 'lobbyist', 'union', 'business', 'staffer', 'organiser', 'senator', 'media']) {
+    const g = await mk(position);
+    const rv = g.view('riding'), roles = roleSet(rv);
+    assert.equal(rv.none, true);
+    assert.ok(!roles.has('association_president') && !roles.has('president') && !roles.has('treasurer') && !roles.has('local_rival'), `${position}: no riding association (${[...roles]})`);
+    assert.equal(g.state.player.association.presidentNpcId, null);
+    if (position === 'mayor') { for (const r of ['city_clerk', 'deputy_mayor', 'councillor']) assert.ok(roles.has(r), `mayor: ${r}`); assert.match(rv.home.label, /Brandon: City Hall/); }
+    else if (position === 'mla') { assert.ok(roles.has('mla_office') && roles.has('mla_president'), 'MLA: the provincial office and association'); assert.match(rv.home.label, /provincial constituency office/); }
+    else if (position === 'media') { assert.equal(rv.people.length, 0, 'a reporter has no home apparatus'); assert.equal(rv.home.label, null); assert.ok(!g.view('desk').bars.some((b) => b.id === 'riding'), 'no riding bar for a reporter'); assert.ok(g.view('desk').bars.some((b) => b.id === 'readers')); }
+    else { assert.equal(rv.home.label, 'Home town (optional)'); assert.ok(roles.has('notable_community') && roles.has('local_editor'), `${position}: home-town notables`); assert.ok(roles.has('family'), `${position}: family`); for (const x of rv.people) assert.match(x.who.role || '', /Brandon|spouse/i, `${position}: ${x.role} is from home`); }
+  }
+  const g = await mk('lobbyist');
+  const before = g.state.player.money.riding;
+  const r = g.setPlan([{ activityId: 'fundraising_calls', hours: 6 }]);
+  assert.notEqual(r?.ok, false, `the plan is accepted: ${JSON.stringify(r)}`);
+  const wrap = await g.endWeek();
+  assert.equal(g.state.player.money.riding, before, 'no riding account moves');
+  assert.ok(!/Riding account/.test(JSON.stringify(wrap) + JSON.stringify(g.view('wrap'))), 'the wrap ledger has no riding account line');
+});

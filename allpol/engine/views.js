@@ -19,6 +19,7 @@
 // @typedef {{docId, band, score, Q, scores, flags, weakest, strongest, desk, held, preview, pickup, hansard?, heckle?, minister?, edge?, milestones}} DocResult
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
+import { homeBase } from './home.js';
 import { conventionDiary } from './conventions.js';
 import { racesView } from './continuity.js';
 import { awayView, instructionsView, aideStop } from './aides.js';
@@ -103,7 +104,9 @@ export function summaryBars(state, world) {
   const heat = clamp(p.menaces.rumour * 8 + p.menaces.evidence * 5 + Math.max(0, m.stress - 50) / 2, 0, 100);
   const B = (id, label, value, parts) => ({ id, label, value: round(value, 1), band: id === 'heat' ? (value >= 60 ? 'high' : value >= 30 ? 'ok' : 'low') : band3(value), parts });
   return [
-    p.ridingDeferred ? { id: 'riding', label: 'Riding', value: 0, band: 'low', none: true, parts: [{ label: 'No riding chosen', value: 'nothing accrues at home' }] } : B('riding', 'Riding', m.local, [{ label: 'Local', value: round(m.local, 1) }, { label: 'Association', value: round(p.association.health, 1) }, { label: 'Open cases', value: p.caseQueue.length }]),
+    // a reporter has no riding: the bar is the readers (how far the by-line carries)
+    media ? B('readers', 'Readers', (m.profile + m.press) / 2, [{ label: world.outletById?.[p.outlet]?.name || 'The paper', value: 'your by-line' }, { label: 'Profile', value: round(m.profile, 1) }])
+    : p.ridingDeferred ? { id: 'riding', label: 'Riding', value: 0, band: 'low', none: true, noneText: p.position === 'senator' ? 'A senator sits for a province, not a riding.' : 'No riding chosen: nothing accrues at home until you choose one in My Office.', parts: [{ label: 'No riding chosen', value: 'nothing accrues at home' }] } : B('riding', 'Riding', m.local, [{ label: 'Local', value: round(m.local, 1) }, { label: 'Association', value: round(p.association.health, 1) }, { label: 'Open cases', value: p.caseQueue.length }]),
     media ? { id: 'party', label: 'Party', value: 0, band: 'low', none: true, noneText: 'The Gallery belongs to no party room.', parts: [] }
       : B('party', 'Party', mp ? party : (pb.caucus + pb.leader) / 2, [{ label: mp ? 'Caucus' : 'The party', value: round(m.caucus, 1) }, ...(mp ? [{ label: 'Whip', value: m.whip >= 0 ? `${Math.round(m.whip)} in credit` : `${Math.round(-m.whip)} owed` }] : []), { label: 'Leader', value: round(pb.leader, 1) }]),
     B('press', 'Press', m.press, [{ label: 'Press', value: round(m.press, 1) }, { label: 'Profile', value: round(m.profile, 1) }]),
@@ -233,12 +236,17 @@ export function ridingView(state, world) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   const ind = safe(() => indicatorsAt(state, world), null);
-  if (p.ridingDeferred) return {
+  if (p.ridingDeferred) { const hb = homeBase(state, world), pos = p.position || 'mp'; return {
     none: true, riding: { id: null, name: 'No riding chosen', prov: null, region: null, setting: null, language: null, margin1979: null },
+    // home, as the position has it: a mayor's City Hall, an MLA's provincial office, or the home town (optional)
+    home: { town: hb.town, prov: hb.prov, provName: hb.provName, kind: pos === 'mayor' ? 'city' : pos === 'mla' ? 'mla' : pos === 'media' ? null : 'town',
+      label: pos === 'mayor' ? `${p.present?.place || hb.town}: City Hall` : pos === 'mla' ? `${p.present?.place || hb.town}: the provincial constituency office` : pos === 'media' ? null : 'Home town (optional)' },
     local: null, association: { health: null, members: 0, president: null },
     money: { riding: Math.round(p.money.riding), personal: Math.round(p.money.personal), warChest: Math.round(p.money.warChest), donors: { count: Math.round(p.money.donors.count), avgGift: p.money.donors.avgGift, confidence: round(p.money.donors.confidence, 1) } },
-    cases: { open: 0, oldest: 0, cleared: state.stats.casesCleared }, people: [], staff: [], doorstep: null, economy: ind,
-  };
+    cases: { open: 0, oldest: 0, cleared: state.stats.casesCleared },
+    people: Object.entries(p.people).filter(([k, id]) => id && k !== 'deputy_whip').map(([role, id]) => ({ role, who: who(state, world, id, { withRegard: true }) })).filter((x) => x.who),
+    staff: [p.staff.la].filter(Boolean).map((id) => who(state, world, id)), doorstep: null, economy: ind,
+  }; }
   return {
     riding: { id: r.id, name: r.name, prov: r.prov, region: r.region, setting: r.setting, language: r.language, margin1979: r.marginPct ?? r.margin ?? null },
     local: round(p.meters.local, 1), association: { health: round(p.association.health, 1), members: p.association.members, president: who(state, world, p.association.presidentNpcId) },

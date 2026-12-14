@@ -308,7 +308,7 @@ test('B1: lobbyists come to every position with an ask that fits it; agreeing is
 });
 
 test('B1: a lobbyist player has clients, takes the case to named people of every kind, hears from them, and the ledger shows it all', async () => {
-  const g = await as('lobbyist', { attrs: { policy: 5, backroom: 5, organization: 4, retail: 4 } }, { seed: 6 });
+  const g = await as('lobbyist', { attrs: { policy: 5, backroom: 5, organization: 4, retail: 4 } }, { seed: 11 });
   let book = g.office().lobby.book;
   assert.equal(book.clients.length, 1, 'a first client on the books');
   const c = book.clients[0];

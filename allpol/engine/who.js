@@ -34,6 +34,8 @@ export function roleOf(state, world, id) {
   if (Object.values(state.parties || {}).some((x) => x.leaderId === id)) return `Leader, ${partyOf(state, world, id) || ''}`.slice(0, 40);
   if (Object.values(world.partyLeaders || {}).includes(id) && state.npcs?.[id]?.status !== 'dead') { const sits = Object.values(state.ridings || {}).some((r) => r.mp === id); return `Former leader, ${partyOf(state, world, id) || ''}${sits ? '' : ' (no seat)'}`.slice(0, 40); }
   if (world.houseOfficers?.speaker === id) return 'Speaker of the House';
+  // the people at home of a player with no riding carry their own label (creation.settleHomePeople)
+  if (n.home && n.roleLabel) return String(n.roleLabel).slice(0, 48);
   if (n.role && ROLE_WORDS[n.role]) return ROLE_WORDS[n.role];
   if (n.kind === 'reporter') return (world.outletById?.[n.outlet || n.outletId]?.name ? `Reporter, ${world.outletById[n.outlet || n.outletId].name}` : 'Press Gallery reporter').slice(0, 40);
   const rid = n.ridingId || Object.keys(state.ridings || {}).find((k) => state.ridings[k].mp === id);
