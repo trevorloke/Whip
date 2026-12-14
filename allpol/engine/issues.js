@@ -21,3 +21,8 @@ export function issueLive(state, i, date = state.date) {
 }
 /** The live issues of the game, in the data's order. */
 export const liveIssues = (state, world, date = state.date) => (world.issues || []).filter((i) => issueLive(state, i, date));
+/** An issue's record by id: the world's own files, or a file this game has generated (issuegen.js registers those). */
+export function issueRec(world, id) {
+  if (!id) return null;
+  return world?.issueById?.[id] || (world?.issues || []).find((i) => i.id === id) || null;
+}

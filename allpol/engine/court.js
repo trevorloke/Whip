@@ -7,7 +7,8 @@
 // the House. Seats fall vacant by law at seventy-five and by retirement; a Prime Minister or Minister of Justice who
 // plays chooses among named candidates, and everyone else can press, comment, intervene or cover it.
 import { inst, F, fileKey, roleOf, facts, blocked, spend, roll, applyFx, moveIssue, tell, news, movedLine, fixedRng, rngFor, fresh, round, clamp, num, money, dayOf, yearOf, surname, nameOf, ministerBy, pmBy, criticOf, addDriver, PARTY_PLURAL, lowerKeep } from './instcore.js';
-import { issueLive } from './issues.js';
+import { issueLive, liveIssues, issueRec } from './issues.js';
+import { eraPerson } from './names.js';
 import { isSitting } from './time.js';
 
 // The bench the game opens with: the Court as it sat in June 1979. `lean` is each judge's public record on the
@@ -88,31 +89,47 @@ const ageAt = (j, iso) => +iso.slice(0, 4) - +j.born.slice(0, 4) - (iso.slice(5)
 const leanWord = (l) => (l >= 0.4 ? 'for Ottawa' : l <= -0.4 ? 'for the provinces' : 'down the middle');
 const J = (j) => `${j.cj ? 'Chief Justice' : j.gender === 'f' ? 'Madam Justice' : 'Mr. Justice'} ${surname(j.name)}`;
 
-function shortlist(state, c, seat, seq) {
+const SEAT_REGION = F({ QC: ['Quebec'], ON: ['Ontario'], West: ['Prairies', 'BC'], Atlantic: ['Atlantic'] });
+/** Names on the open vacancies' lists now: nobody is on two lists at once. */
+const listed = (c) => new Set((c.vacancies || []).flatMap((v) => v.shortlist.map((x) => x.name)));
+function shortlist(state, world, c, seat, seq) {
   const r = fixedRng(state, 'scc-list', seq);
-  const pool = NAMES[seat].filter(([n]) => !c.used.includes(n));
-  const picks = r.shuffle([...pool]).slice(0, 4);
-  if (!picks.some(([, g]) => g === 'f')) { const w = pool.find(([n, g]) => g === 'f' && !picks.some(([m]) => m === n)); if (w) picks[3] = w; }
+  const onBench = new Set(c.bench.map((j) => j.name));
+  const busy = listed(c);
+  // the names only an appointment consumes (c.used): someone passed over can be on the next list for the seat
+  const pool = NAMES[seat].filter(([n]) => !c.used.includes(n) && !busy.has(n) && !onBench.has(n));
+  let picks = r.shuffle([...pool]).slice(0, 4).map(([name, gender]) => ({ name, gender }));
+  // a short pool is topped up with judges of the generation now on the courts below (born 52 to 64 years ago)
+  for (let i = 0; picks.length < 4 && i < 12; i++) {
+    const regs = SEAT_REGION[seat];
+    const pp = eraPerson(state, world, `scc-gen-${seq}-${i}`, { region: regs[i % regs.length], lang: seat === 'QC' ? 'fr' : 'en', age: 52 + ((seq + i * 5) % 13), avoid: [...c.used, ...busy, ...onBench, ...picks.map((x) => x.name)] });
+    if (!c.used.includes(pp.name) && !busy.has(pp.name) && !onBench.has(pp.name) && !picks.some((x) => x.name === pp.name)) picks.push({ name: pp.name, gender: pp.gender, born: pp.born });
+  }
+  if (!picks.some((x) => x.gender === 'f')) { const w = pool.find(([n, g]) => g === 'f' && !picks.some((x) => x.name === n)); if (w) picks[3] = { name: w[0], gender: 'f' }; }
   const schools = r.shuffle(['centralist', 'provincial', 'libertarian', 'restraint']);
-  return picks.map(([name, gender], i) => {
+  const yr = +state.date.slice(0, 4);
+  return picks.map(({ name, gender, born }, i) => {
     const sc = schools[i % 4], S = SCHOOL[sc];
     const from = COURTS[seat][(seq + i * 2 + r.int(0, 1)) % COURTS[seat].length];
-    c.used.push(name);
-    return { id: `cand_${seq}_${i}`, name, gender, from, age: 52 + r.int(0, 12), school: sc, lean: round(S.lean[0] + r.next() * (S.lean[1] - S.lean[0]), 2), note: `${name}, of ${from}: ${S.word}; ${S.note}.` };
+    const age = born ? yr - born : 52 + r.int(0, 12);
+    return { id: `cand_${seq}_${i}`, name, gender, from, age, school: sc, lean: round(S.lean[0] + r.next() * (S.lean[1] - S.lean[0]), 2), note: `${name}, of ${from}: ${S.word}; ${S.note}.` };
   });
 }
-function vacate(state, c, j, cause) {
+function vacate(state, world, c, j, cause) {
   c.bench = c.bench.filter((x) => x.id !== j.id);
   const seq = ++c.seq;
   const r = fixedRng(state, 'scc-vac', seq);
-  const v = { id: `v${seq}`, seat: j.seat, from: j.name, cj: !!j.cj, cause, week: state.week, shortlist: shortlist(state, c, j.seat, seq), press: {}, decideBy: state.week + r.int(6, 10) };
+  const v = { id: `v${seq}`, seat: j.seat, from: j.name, cj: !!j.cj, cause, week: state.week, shortlist: shortlist(state, world, c, j.seat, seq), press: {}, decideBy: state.week + r.int(6, 10) };
   c.vacancies.push(v);
   if (j.cj) { const senior = [...c.bench].sort((a, b) => a.since - b.since)[0]; if (senior) senior.cj = true; }
   news(state, 'court', `${J({ ...j })} ${cause === 'age' ? 'has reached seventy-five and retired from the Supreme Court of Canada, as the Supreme Court Act requires' : `has given notice of retirement from the Supreme Court of Canada`}. The seat is ${SEAT_NAME[j.seat]}'s by ${j.seat === 'QC' ? 'law' : 'custom'}; the Prime Minister names the successor.${j.cj ? ` ${J(c.bench.find((x) => x.cj) || {})} becomes Chief Justice.` : ''}`, { urgent: true });
   return v;
 }
 function appoint(state, world, c, v, cand, { byPlayer = false } = {}) {
+  if (!v || !cand) return null;   // nothing to appoint from: the seat waits for a list
   c.vacancies = c.vacancies.filter((x) => x.id !== v.id);
+  if (!c.used.includes(cand.name)) c.used.push(cand.name);
+  if (c.used.length > 120) c.used.splice(0, c.used.length - 120);
   const j = { id: `j_${cand.id}`, name: cand.name, gender: cand.gender, born: `${+state.date.slice(0, 4) - cand.age}-06-01`, seat: v.seat, lean: cand.lean, since: +state.date.slice(0, 4), school: cand.school, fictional: true };
   c.bench.push(j);
   c.appointed.push({ week: state.week, name: cand.name, seat: v.seat, school: cand.school, byPlayer, replaced: v.from });
@@ -124,11 +141,60 @@ function appoint(state, world, c, v, cand, { byPlayer = false } = {}) {
 const benchLean = (c) => round(c.bench.reduce((n, j) => n + j.lean, 0), 2);
 const benchWord = (c) => { const l = benchLean(c); return l >= 0.8 ? 'toward Ottawa' : l <= -0.8 ? 'toward the provinces' : 'neither way'; };
 
-function fileCase(state, world, c, issue, { by = null, referred = false } = {}) {
-  const T = CASES[issue.id];
+// ------------------------------------------------------------------------------------------------ the docket in the long run
+// (batch 9) A case comes from a live file or from a law this game's Parliament has passed. The 1979 files keep their
+// own questions; any other file, and a file whose own case has been heard in the last ten years, is brought by a named
+// litigant on the question the era asks (the division of powers, and from 1982 the Charter). No title comes back
+// within ten years.
+const ORGS = F([['the Canadian Civil Liberties Association', 'Canadian Civil Liberties Association'], ['a coalition of farm groups', 'National Farmers Union'], ['the Canadian Labour Congress', 'Canadian Labour Congress'], ['the Canadian Federation of Independent Business', 'Canadian Federation of Independent Business'], ['an association of municipalities', 'Federation of Canadian Municipalities'], ['a council of First Nations', 'Assembly of First Nations'], ['the Consumers\' Association of Canada', 'Consumers\' Association of Canada'], ['a national association of retired people', 'Canadian Association of Retired Persons'], ['a group of physicians', 'Canadian Medical Association'], ['an environmental law association', 'Canadian Environmental Law Association'], ['a teachers\' federation', 'Canadian Teachers\' Federation'], ['the trucking industry', 'Canadian Trucking Alliance']]);
+const PROVS = F(['Alberta', 'Quebec', 'Ontario', 'Saskatchewan', 'British Columbia', 'Manitoba', 'Newfoundland', 'Nova Scotia', 'New Brunswick', 'Prince Edward Island']);
+export const caseOf = (k) => k.T || caseOf(k) || { q: 'the question before the Court', fed: 'the government\'s reading stands', prov: 'the government\'s reading fails', title: k.title, short: k.short, by: k.by, kind: k.kind };
+const recentTitle = (state, c, t) => (c.titles || []).some((x) => x.t === t && state.week - x.week < 520);
+/** The case a source raises now: {T, issueId}. src is {issue} or {bill}. */
+function caseFrom(state, world, c, src, seq) {
+  for (let n = 0; n < 6; n++) { const m = caseTry(state, world, c, src, seq, n); if (m && !recentTitle(state, c, m.T.title)) return m; }
+  return null;
+}
+function caseTry(state, world, c, src, seq, n) {
+  const r = fixedRng(state, 'scc-src', seq, n);
+  const charter = state.date >= '1982-04-17';
+  if (src.issue && CASES[src.issue.id] && !recentTitle(state, c, CASES[src.issue.id].title)) return { T: CASES[src.issue.id], issueId: src.issue.id };
+  const noun = src.bill ? `the ${String(src.bill.title).replace(/^(An Act|Bill C-\d+:?)\s*/i, '').replace(/^to /, '').replace(/^the /i, '') || 'Act'}` : lowerKeep(src.issue.noun || src.issue.say || src.issue.title);
+  const short = src.bill ? String(src.bill.title) : noun;
+  const ref = !src.bill && r.chance(0.4);
+  if (ref) {
+    const prov = PROVS[r.int(0, PROVS.length - 1)];
+    const title = `Reference re ${noun} (${prov})`;
+    return { issueId: src.issue.id, T: { kind: 'reference', by: `the Government of ${prov}`, short, title, q: `whether Ottawa may act on ${noun} without the agreement of the provinces`, fed: `Ottawa may act on ${noun} under its own powers`, prov: `Ottawa may act on ${noun} only with the provinces' agreement: the federal plan must be negotiated` } };
+  }
+  const person = r.chance(0.5) ? eraPerson(state, world, `scc-lit-${seq}`, { region: ['Ontario', 'Quebec', 'Prairies', 'BC', 'Atlantic'][r.int(0, 4)], age: 30 + r.int(0, 35) }) : null;
+  const [org, orgName] = ORGS[r.int(0, ORGS.length - 1)];
+  const party = person ? surname(person.name) : orgName;
+  const title = `${party} v. Attorney General of Canada (${src.bill ? 'the ' + short : noun})`;
+  const T = charter
+    ? { kind: 'appeal', by: person ? `${person.name}, backed by ${org}` : org, short, title, q: `whether the government's measures on ${noun} infringe the Charter of Rights and Freedoms`, fed: `the measures on ${noun} stand: any limit they put on rights is reasonable and demonstrably justified`, prov: `the measures on ${noun} infringe the Charter and are of no force or effect: Parliament must try again` }
+    : { kind: 'appeal', by: person ? person.name : org, short, title, q: `whether Parliament had the power to act as it did on ${noun}`, fed: `Parliament acted within its powers on ${noun}`, prov: `Parliament reached into provincial jurisdiction on ${noun}: the measure must be redrawn` };
+  return { T, issueId: src.issue?.id || null, billId: src.bill?.id || null };
+}
+/** The sources a new case can come from now: live files and recent laws, none with a case open or just decided. */
+function sources(state, world, c) {
+  const busy = (id) => c.docket.some((k) => (k.issueId === id || k.billId === id) && (k.status !== 'decided' || state.week - k.decidedWeek < 60));
+  const issues = liveIssues(state, world).filter((i) => !busy(i.id)).map((issue) => ({ issue }));
+  const laws = (state.house?.leg?.bills || []).filter((b) => b.status === 'law' && !busy(b.id) && !(c.lawsHeard || []).includes(b.id)).slice(-6).map((bill) => ({ bill }));
+  return [...issues, ...laws];
+}
+function fileCase(state, world, c, src0, { by = null, referred = false } = {}) {
+  const src = src0?.issue || src0?.bill ? src0 : { issue: src0 };
   const seq = ++c.seq;
+  const made = caseFrom(state, world, c, src, seq);
+  if (!made) return null;
+  const T = { ...made.T };
+  if (referred) { T.kind = 'reference'; T.title = recentTitle(state, c, T.title.replace(/^Appeal on/, 'Reference re')) ? `Reference re ${T.short} (${state.date.slice(0, 4)})` : T.title.replace(/^Appeal on/, 'Reference re'); }
   const r = fixedRng(state, 'scc-case', seq);
-  const k = { id: `c${seq}`, issueId: issue.id, kind: referred ? 'reference' : T.kind, by: by || T.by, title: referred ? T.title.replace(/^Appeal on/, 'Reference re') : T.title, short: T.short, filedWeek: state.week, hearWeek: state.week + r.int(3, 5), ruleWeek: 0, status: 'filed', tilt: round(r.next() * 2 - 1, 2), sway: 0, interveners: [], referred: referred || undefined };
+  const k = { id: `c${seq}`, issueId: made.issueId, billId: made.billId || undefined, T, kind: T.kind, by: by || T.by, title: T.title, short: T.short, filedWeek: state.week, hearWeek: state.week + r.int(3, 5), ruleWeek: 0, status: 'filed', tilt: round(r.next() * 2 - 1, 2), sway: 0, interveners: [], referred: referred || undefined };
+  (c.titles ||= []).push({ t: k.title, week: state.week });
+  c.titles = c.titles.filter((x) => state.week - x.week < 520);
+  if (made.billId) (c.lawsHeard ||= []).push(made.billId);
   k.ruleWeek = k.hearWeek + r.int(4, 7);
   c.docket.push(k);
   news(state, 'court', `${referred ? 'The government has referred a question to the Supreme Court of Canada' : `${cap(k.by)} ${T.kind === 'reference' ? 'has put a constitutional question before the Supreme Court of Canada' : 'has been given leave to appeal to the Supreme Court of Canada'}`}: ${T.q}. The hearing is set for the week of ${dayOf(k.hearWeek, 0).replace(/^Monday, /, '')}.`);
@@ -137,7 +203,7 @@ function fileCase(state, world, c, issue, { by = null, referred = false } = {}) 
 const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 const splitWord = (k) => (k.split[1] === 0 ? 'unanimously' : `${num(k.split[0])} to ${num(k.split[1])}`);
 function decide(state, world, c, k) {
-  const T = CASES[k.issueId];
+  const T = caseOf(k);
   const votes = c.bench.map((j) => { const r = fixedRng(state, 'scc-vote', k.id, j.id); return { j, v: j.lean + k.tilt * 0.9 + k.sway + (r.next() - 0.5) * 0.9 }; });
   const yes = votes.filter((x) => x.v > 0), noes = votes.filter((x) => x.v <= 0);
   const side = yes.length > noes.length ? 'fed' : 'prov';
@@ -145,12 +211,12 @@ function decide(state, world, c, k) {
   const writer = [...maj].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]?.j;
   const dissent = [...min].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0]?.j || null;
   Object.assign(k, { status: 'decided', decidedWeek: state.week, side, split: [maj.length, min.length], writer: writer ? J(writer) : 'the Court', dissent: dissent ? J(dissent) : null, law: T[side] });
-  c.law[k.issueId] = { side, week: state.week, text: T[side], split: k.split, title: k.title };
+  c.law[k.issueId || `law:${k.billId}`] = { side, week: state.week, text: T[side], split: k.split, title: k.title };
   const fa = facts(state, world);
   const opp = Object.keys(state.parties || {}).filter((x) => x !== fa.gov && x !== 'OTH').sort((a, b) => (state.parties[b].seats || 0) - (state.parties[a].seats || 0))[0];
   addDriver(state, { party: fa.gov, amount: side === 'fed' ? 0.35 : -0.45, label: side === 'fed' ? 'won at the Supreme Court' : 'lost at the Supreme Court', decayWeeks: 8, source: 'court' });
-  moveIssue(state, k.issueId, fa.gov, side === 'fed' ? 0.5 : -0.6);
-  if (opp) moveIssue(state, k.issueId, opp, side === 'fed' ? -0.2 : 0.4);
+  if (k.issueId) moveIssue(state, k.issueId, fa.gov, side === 'fed' ? 0.5 : -0.6);
+  if (opp && k.issueId) moveIssue(state, k.issueId, opp, side === 'fed' ? -0.2 : 0.4);
   // a government that loses must come back to the House with a bill, if the House is sitting to receive one: it is
   // drafted this week and put on next week's Order Paper, where every member sees it before the division is taken
   let bill = null;
@@ -180,15 +246,16 @@ export function openCourt(state, world) {
   const R = roleOf(state, world);
   // seats fall vacant: seventy-five by law; one judge who chooses to go; later, the odd early retirement
   for (const j of [...c.bench]) {
-    if (ageAt(j, state.date) >= 75) vacate(state, c, j, 'age');
-    else if (c.early && c.early.id === j.id && state.week >= c.early.week) { c.early = null; vacate(state, c, j, 'notice'); }
-    else if (state.week > 30 && state.week % 52 === 14 && ageAt(j, state.date) >= 68 && fixedRng(state, 'scc-retire', j.id, state.week).chance(0.14)) vacate(state, c, j, 'notice');
+    if (ageAt(j, state.date) >= 75) vacate(state, world, c, j, 'age');
+    else if (c.early && c.early.id === j.id && state.week >= c.early.week) { c.early = null; vacate(state, world, c, j, 'notice'); }
+    else if (state.week > 30 && state.week % 52 === 14 && ageAt(j, state.date) >= 68 && fixedRng(state, 'scc-retire', j.id, state.week).chance(0.14)) vacate(state, world, c, j, 'notice');
   }
   // the cabinet fills a seat itself unless the player is the one who chooses
   for (const v of [...c.vacancies]) {
     if (R.just || state.week < v.decideBy) continue;
     const gp = facts(state, world).gov;
     const r = fixedRng(state, 'scc-pick', v.id);
+    if (!v.shortlist?.length) v.shortlist = shortlist(state, world, c, v.seat, ++c.seq);
     const pref = (x) => (gp === 'LIB' ? x.lean : gp === 'PC' || gp === 'SC' ? -x.lean : x.school === 'libertarian' ? 0.8 : 0) * 0.5;
     const best = [...v.shortlist].sort((a, b) => (pref(b) + (v.press[b.id] || 0) + r.next() * 0.6) - (pref(a) + (v.press[a.id] || 0) + r.next() * 0.6))[0];
     appoint(state, world, c, v, best);
@@ -202,8 +269,7 @@ export function openCourt(state, world) {
   const open = c.docket.filter((k) => k.status !== 'decided');
   const r = rngFor(state, 'scc-new');
   if (open.length < 3 && r.chance(open.length ? 0.22 : 0.6)) {
-    const taken = new Set(c.docket.filter((k) => k.status !== 'decided' || state.week - k.decidedWeek < 60).map((k) => k.issueId));
-    const pool = (world.issues || []).filter((i) => CASES[i.id] && issueLive(state, i) && !taken.has(i.id));
+    const pool = sources(state, world, c);
     if (pool.length) fileCase(state, world, c, pool[r.int(0, pool.length - 1)]);
   }
   if (c.docket.length > 30) c.docket.splice(0, c.docket.length - 30);
@@ -212,7 +278,7 @@ export function openCourt(state, world) {
 
 // ------------------------------------------------------------------------------------------------ the threads
 function caseThread(state, world, c, k, fa) {
-  const T = CASES[k.issueId];
+  const T = caseOf(k);
   const r = fixedRng(state, 'scc-th', k.id);
   const i0 = Math.max(0, c.docket.indexOf(k));
   const forFed = COUNSEL[i0 % 3], forProv = COUNSEL[(i0 + 1 + r.int(0, 1)) % 3 === i0 % 3 ? (i0 + 1) % 3 : (i0 + 1 + r.int(0, 0)) % 3];
@@ -262,11 +328,11 @@ function actsFor(state, world, R) {
   const open = c.docket.filter((k) => k.status !== 'decided');
   const toHear = open.filter((k) => k.status === 'filed');
   const candOpts = v ? v.shortlist.map((x) => ({ id: x.id, label: x.name, note: x.note })) : [];
-  const caseOpts = (list, sides) => list.flatMap((k) => sides.map((s) => ({ id: `${k.id}:${s}`, label: `${cap(k.short)}: ${s === 'fed' ? 'for Ottawa' : 'for the provinces'}`, note: CASES[k.issueId][s] })));
+  const caseOpts = (list, sides) => list.flatMap((k) => sides.map((s) => ({ id: `${k.id}:${s}`, label: `${cap(k.short)}: ${s === 'fed' ? 'for Ottawa' : 'for the provinces'}`, note: caseOf(k)[s] })));
   if (R.just) {
     out.push(A('court_appoint', 'Appoint a judge', 3, 'backroom', v ? `${v.from}'s seat (${SEAT_NAME[v.seat]}) is yours to fill. The judge you choose will sit for years and vote on every file on the docket.` : 'No seat is vacant.', { why: v ? null : 'No seat is vacant.', opts: candOpts }));
-    const pool = (world.issues || []).filter((i) => CASES[i.id] && issueLive(state, i) && !c.docket.some((k) => k.issueId === i.id && (k.status !== 'decided' || state.week - k.decidedWeek < 60)));
-    out.push(A('court_refer', 'Refer a question to the Court', 3, 'policy', pool.length ? 'Ask the Court to settle a live file before the government acts on it. It takes the heat off for two months; then the answer binds you.' : 'Every live file is before the Court already or has been answered.', { why: pool.length ? null : 'No live file is waiting for an answer.', opts: pool.slice(0, 5).map((i) => ({ id: i.id, label: cap(CASES[i.id].short), note: `The question: ${CASES[i.id].q}.` })) }));
+    const pool = sources(state, world, c).filter((x) => x.issue).map((x) => x.issue);
+    out.push(A('court_refer', 'Refer a question to the Court', 3, 'policy', pool.length ? 'Ask the Court to settle a live file before the government acts on it. It takes the heat off for two months; then the answer binds you.' : 'Every live file is before the Court already or has been answered.', { why: pool.length ? null : 'No live file is waiting for an answer.', opts: pool.slice(0, 5).map((i) => ({ id: i.id, label: cap(CASES[i.id]?.short || lowerKeep(i.noun || i.say || i.title)), note: `The question: ${CASES[i.id]?.q || `whether Ottawa may act on ${lowerKeep(i.noun || i.say || i.title)} without the provinces`}.` })) }));
     out.push(WATCH(open));
     return out;
   }
@@ -278,7 +344,7 @@ function actsFor(state, world, R) {
   if (R.pos !== 'staffer' && R.pos !== 'organiser' && R.pos !== 'candidate') out.push(A('court_intervene', 'Intervene in a case', 5, 'policy', toHear.length ? 'Seek leave to intervene and file a factum before the hearing. A good one moves a judge or two; your name is on the side you chose when the ruling comes.' : open.length ? 'Argument has been heard: it is too late to intervene. A new case will be filed before long.' : 'Nothing is before the Court to intervene in.', { cost: 800, why: toHear.length ? null : 'No case is awaiting its hearing.', opts: caseOpts(toHear, ['fed', 'prov']) }));
   if (R.cabinet) out.push(A('court_colleague', 'Have a word with the Minister of Justice', 2, 'backroom', v ? 'Tell the minister who you think should have the seat. Ministers are listened to.' : 'No seat is vacant.', { why: v ? null : 'No seat is vacant.', opts: candOpts }));
   else out.push(A('court_press', R.pos === 'union' || R.pos === 'business' || R.pos === 'lobbyist' ? 'Write to the Prime Minister about the vacancy' : 'Press for a candidate', 2, 'backroom', v ? `Put your name behind one of the four being spoken of for ${v.from}'s seat. The cabinet weighs who is pressing for whom.` : 'No seat is vacant.', { why: v ? null : 'No seat is vacant.', opts: candOpts }));
-  out.push(A('court_comment', R.pos === 'staffer' ? 'Draft the party\'s line on the Court' : 'Comment on the Court', 1, 'media', open.length || v || Object.keys(c.law).length ? 'A statement on the case before the Court, the last ruling or the vacancy.' : 'A statement on the Court and the files that may reach it.', { opts: [...(v ? [{ id: 'woman', label: 'It is time a woman sat on the Court', note: 'Popular, and ahead of the government.' }, { id: 'region', label: `The seat belongs to ${SEAT_NAME[v.seat]}`, note: 'Speaks for the region; safe.' }] : []), ...(open[0] ? [{ id: `case:${open[0].id}:fed`, label: `Ottawa is right on ${open[0].short}`, note: CASES[open[0].issueId].fed }, { id: `case:${open[0].id}:prov`, label: `Ottawa is wrong on ${open[0].short}`, note: CASES[open[0].issueId].prov }] : []), { id: 'respect', label: 'Leave the judges to judge', note: 'Dull and unimpeachable.' }] }));
+  out.push(A('court_comment', R.pos === 'staffer' ? 'Draft the party\'s line on the Court' : 'Comment on the Court', 1, 'media', open.length || v || Object.keys(c.law).length ? 'A statement on the case before the Court, the last ruling or the vacancy.' : 'A statement on the Court and the files that may reach it.', { opts: [...(v ? [{ id: 'woman', label: 'It is time a woman sat on the Court', note: 'Popular, and ahead of the government.' }, { id: 'region', label: `The seat belongs to ${SEAT_NAME[v.seat]}`, note: 'Speaks for the region; safe.' }] : []), ...(open[0] ? [{ id: `case:${open[0].id}:fed`, label: `Ottawa is right on ${open[0].short}`, note: caseOf(open[0]).fed }, { id: `case:${open[0].id}:prov`, label: `Ottawa is wrong on ${open[0].short}`, note: CASES[open[0].issueId].prov }] : []), { id: 'respect', label: 'Leave the judges to judge', note: 'Dull and unimpeachable.' }] }));
   out.push(WATCH(open));
   return out;
 }
@@ -312,11 +378,12 @@ export function actCourt(state, world, id, arg = null) {
       break;
     }
     case 'court_refer': {
-      const iss = (world.issues || []).find((i) => i.id === opt.id);
+      const iss = liveIssues(state, world).find((i) => i.id === opt.id) || issueRec(world, opt.id);
       const k = fileCase(state, world, c, iss, { by: 'the Governor in Council', referred: 'player' });
+      if (!k) return { ok: false, error: 'The Court has answered that question within the decade; the Department of Justice advises against asking again.' };
       fx = applyFx(state, world, { 'file.justice': 1.5, 'leader.competence': 0.5 }, 1, `Referred ${k.short} to the Supreme Court`);
       issue(iss.id, fa.gov, -0.15);
-      text = `The order in council went through on Thursday: the question of ${k.short} is referred to the Supreme Court of Canada. In the House the answer to every question on the file is now six words long, "the matter is before the Court," and will be until the judgment, which the Registrar expects ${num(Math.max(1, k.ruleWeek - state.week))} weeks from now. ${pick('ref', ['The opposition called it hiding behind the judges, and was half right.', 'Two premiers said they would be at the hearing with their own counsel.', 'The department had wanted the reference for a year; the political staff had not.'])} When the Court answers, the answer binds you: ${CASES[iss.id].fed}, or ${CASES[iss.id].prov}. ${movedLine(fx, extra)}`;
+      text = `The order in council went through on Thursday: the question of ${k.short} is referred to the Supreme Court of Canada. In the House the answer to every question on the file is now six words long, "the matter is before the Court," and will be until the judgment, which the Registrar expects ${num(Math.max(1, k.ruleWeek - state.week))} weeks from now. ${pick('ref', ['The opposition called it hiding behind the judges, and was half right.', 'Two premiers said they would be at the hearing with their own counsel.', 'The department had wanted the reference for a year; the political staff had not.'])} When the Court answers, the answer binds you: ${k.T.fed}, or ${k.T.prov}. ${movedLine(fx, extra)}`;
       what = `referred the question of ${k.short} to the Supreme Court`;
       break;
     }
@@ -337,11 +404,11 @@ export function actCourt(state, world, id, arg = null) {
     case 'court_intervene': {
       const [kid, side] = String(opt.id).split(':');
       const k = c.docket.find((x) => x.id === kid);
-      const T = CASES[k.issueId];
+      const T = caseOf(k);
       const sway = (side === 'fed' ? 1 : -1) * (band === 'strong' ? 0.35 : band === 'fine' ? 0.15 : 0);
       k.sway = round(clamp(k.sway + sway, -0.6, 0.6), 2);
       k.interveners.push({ name: p.name, player: true, side, week: state.week });
-      fx = applyFx(state, world, { profile: 1, press: 0.8, [`file.${fileKey((world.issues || []).find((i) => i.id === k.issueId)?.file)}`]: 1.5 }, Math.max(mult, 0.4), `Intervened at the Supreme Court on ${k.short}`);
+      fx = applyFx(state, world, { profile: 1, press: 0.8, [`file.${fileKey(issueRec(world, k.issueId)?.file)}`]: 1.5 }, Math.max(mult, 0.4), `Intervened at the Supreme Court on ${k.short}`);
       const who = R.pos === 'mla' ? 'for your constituents and, in effect, for the province' : R.pos === 'mayor' ? 'for the town' : R.pos === 'union' ? 'for the union' : R.pos === 'business' ? 'for your members' : R.pos === 'lobbyist' ? 'for a client' : 'in your own name as a parliamentarian';
       text = `Leave to intervene was granted on Tuesday, ${who}. Counsel cost ${money(800)} and earned it: a factum of twenty pages arguing that ${T[side]}. ${band === 'strong' ? `It is the best thing filed in the case. ${pick('strong', ['Two of the judges\' clerks have asked for extra copies.', 'The other side has asked for time to reply to it, which is a compliment.', 'A law professor rang to ask who wrote it.'])}` : band === 'fine' ? 'It is sound, it is short, and it will be read.' : 'It repeats the main party\'s argument with less authority; the Court will note it and move on.'} The hearing is in the week of ${dayOf(k.hearWeek, 0).replace(/^Monday, /, '')}. Your name is now on ${side === 'fed' ? 'Ottawa\'s' : 'the provinces\''} side of ${k.short}, and it will be there on the day of the judgment. ${movedLine(fx, [sway ? 'the case tilted a little your way' : null])}`;
       what = `intervened at the Supreme Court on ${k.short}, ${side === 'fed' ? 'for the federal position' : 'against the federal position'}`;
@@ -362,7 +429,7 @@ export function actCourt(state, world, id, arg = null) {
     case 'court_comment': {
       const [kind, kid, side] = String(opt.id).split(':');
       if (kind === 'case') {
-        const k = c.docket.find((x) => x.id === kid); const T = CASES[k.issueId];
+        const k = c.docket.find((x) => x.id === kid); const T = caseOf(k);
         const onLine = R.gov ? side === 'fed' : side === 'prov';
         fx = applyFx(state, world, onLine ? { press: 0.6, profile: 0.4, caucus: R.sits ? 0.3 : 0 } : { press: 1, profile: 0.6, whip: R.sits ? -0.8 : 0, caucus: R.sits ? -0.3 : 0 }, mult, `Commented on ${k.short}`);
         if (R.partisan) issue(k.issueId, p.party, (onLine ? 0.2 : 0.1) * mult);
@@ -382,10 +449,10 @@ export function actCourt(state, world, id, arg = null) {
     }
     default: { // court_watch
       const k = c.docket.find((x) => x.status !== 'decided') || null;
-      const file = k ? fileKey((world.issues || []).find((i) => i.id === k.issueId)?.file) : 'justice';
+      const file = k ? fileKey(issueRec(world, k.issueId)?.file) : 'justice';
       fx = applyFx(state, world, { [`file.${file}`]: 1.5, 'file.justice': k ? 0.5 : 1 }, Math.max(mult, 0.6), 'An afternoon at the Supreme Court');
       isPrivate = true;
-      text = k ? `A seat in the public benches at the back, coat on your knee, for the argument on ${k.short}. The question is ${CASES[k.issueId].q}. You came away knowing what the newspapers will not print: which judge is worried about what. ${J(c.bench.find((j) => j.lean <= -0.4) || c.bench[0])} is not persuaded by Ottawa; ${J(c.bench.find((j) => j.lean >= 0.3) || c.bench[1])} is; the rest kept their own counsel. ${good ? 'In the corridor one of the junior counsel explained the point you had missed, for the price of a cigarette.' : 'The acoustics are poor and the lawyers face the bench, not you.'} ${movedLine(fx)}` : `No great case this week: a criminal appeal from the Prairies, argued for two hours before seven judges. You watched how they work: who asks, who writes, who looks at the clock. It will be worth having seen when one of your own files arrives here. ${movedLine(fx)}`;
+      text = k ? `A seat in the public benches at the back, coat on your knee, for the argument on ${k.short}. The question is ${caseOf(k).q}. You came away knowing what the newspapers will not print: which judge is worried about what. ${J(c.bench.find((j) => j.lean <= -0.4) || c.bench[0])} is not persuaded by Ottawa; ${J(c.bench.find((j) => j.lean >= 0.3) || c.bench[1])} is; the rest kept their own counsel. ${good ? 'In the corridor one of the junior counsel explained the point you had missed, for the price of a cigarette.' : 'The acoustics are poor and the lawyers face the bench, not you.'} ${movedLine(fx)}` : `No great case this week: a criminal appeal from the Prairies, argued for two hours before seven judges. You watched how they work: who asks, who writes, who looks at the clock. It will be worth having seen when one of your own files arrives here. ${movedLine(fx)}`;
       what = k ? `sat in on the Supreme Court hearing on ${k.short}` : 'spent an afternoon at the Supreme Court';
     }
   }

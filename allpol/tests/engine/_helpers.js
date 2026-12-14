@@ -51,3 +51,23 @@ export async function asPosition(position, seed = 5) {
   g.noAutosave = true;
   return g;
 }
+
+/**
+ * Drive `years` of the world as the weekly resolve moves it, without the player's own week (batch 9): continuity
+ * (elections, races, the lifecycle), the economy, and the institutions' week. `each(year)` runs at every year's end.
+ */
+export async function driveWorld(g, years, each = null) {
+  const s = g.state, w = g.world;
+  const { tickEconomy } = await import('../../engine/econ.js');
+  const { openInstitutions } = await import('../../engine/institutions.js');
+  const lr = await import('../../engine/issuegen.js').catch(() => null);
+  for (let i = 0; i < 52 * years; i++) {
+    s.week++; s.date = weekStart(s.week);
+    tickContinuity(s, w);
+    tickEconomy(s, w);
+    if (lr?.tickIssues) lr.tickIssues(s, w);
+    openInstitutions(s, w);
+    if (s.week % 52 === 0 && each) each(+s.date.slice(0, 4));
+  }
+  return g;
+}

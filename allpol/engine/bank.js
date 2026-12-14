@@ -8,6 +8,7 @@ import { inst, F, roleOf, facts, blocked, spend, roll, applyFx, moveIssue, tell,
 import { indicatorsAt, nudgeEconomy, outlook, WORLD_INPUTS } from './econ.js';
 import { issueLive } from './issues.js';
 import { isSitting, isFirstWeekOfMonth } from './time.js';
+import { eraPerson } from './names.js';
 
 export const GOVERNOR_ID = 'npc_gerald_bouey';
 // The Bank's own people below the Governor, the Street and the statisticians: all fictional.
@@ -20,10 +21,52 @@ const BANK = F({ key: 'boc_office', name: 'Bank of Canada', role: '234 Wellingto
 
 function B(state) {
   const I = inst(state);
-  return (I.bank ||= { hist: [], governor: { id: GOVERNOR_ID, name: 'Gerald Bouey', since: 1973, termEnd: '1980-02-01' }, credibility: 70, leans: [], directive: null });
+  const b = (I.bank ||= { hist: [], governor: { id: GOVERNOR_ID, name: 'Gerald Bouey', since: 1973, termEnd: '1980-02-01' }, credibility: 70, leans: [], directive: null });
+  // the people below the Governor (batch 9): a roster that ages, moves up and is refilled; the Governor's birth year
+  // and terms served, so that nobody stays at 234 Wellington past seventy or beyond two terms
+  b.governor.born ??= b.governor.id === GOVERNOR_ID ? 1920 : 1928;
+  b.governor.terms ??= 1;
+  b.governor.gender ??= 'm';
+  b.deputies ||= [{ key: SENIOR.key, name: SENIOR.name, role: 'Senior Deputy Governor', born: 1928, gender: 'm' }, { key: RESEARCH.key, name: RESEARCH.name, role: 'Deputy Governor (research)', born: 1933, gender: 'f' }];
+  b.governors ||= [{ name: b.governor.name, since: b.governor.since }];
+  return b;
+}
+/** The Governor's pronouns, for the threads (a generated Governor may be a woman). */
+const pro = (b) => (b.governor.gender === 'f' ? { he: 'she', He: 'She', his: 'her', him: 'her', man: 'woman' } : { he: 'he', He: 'He', his: 'his', him: 'him', man: 'man' });
+const yearNow = (state) => +String(state.date).slice(0, 4);
+const ageNow = (state, born) => yearNow(state) - born;
+/** May this Governor be given another seven years? Not past two terms, and not to serve beyond seventy. */
+export const renewable = (state, b) => (b.governor.terms || 1) < 2 && ageNow(state, b.governor.born || 1930) + 7 <= 70;
+/** Keep the deputies' bench full: anyone past sixty-five retires, and the gaps are filled from the Bank's own economists. */
+function refreshDeputies(state, world, b) {
+  b.deputies = b.deputies.filter((d) => ageNow(state, d.born) < 66 && d.name !== b.governor.name);
+  const roles = ['Senior Deputy Governor', 'Deputy Governor (research)', 'Deputy Governor (markets)'];
+  for (let i = 0; b.deputies.length < 3 && i < 6; i++) {
+    const role = roles.find((r) => !b.deputies.some((d) => d.role === r)) || 'Deputy Governor';
+    const pp = eraPerson(state, world, `boc-dep-${yearNow(state)}-${b.deputies.length}-${i}`, { age: 44 + ((yearNow(state) + i) % 9), avoid: [b.governor.name, ...b.deputies.map((d) => d.name)], region: ['Ontario', 'Quebec', 'BC', 'Prairies', 'Atlantic'][(yearNow(state) + i) % 5], lang: (yearNow(state) + i) % 4 === 1 ? 'fr' : 'en' });
+    if (pp.name === b.governor.name || b.deputies.some((d) => d.name === pp.name)) continue;
+    b.deputies.push({ key: `boc_dep_${pp.name.replace(/\W+/g, '_').toLowerCase()}`, name: pp.name, role, born: pp.born, gender: pp.gender });
+  }
+  // the senior deputy is the longest-serving one
+  b.deputies.sort((x, y) => (x.role === 'Senior Deputy Governor' ? -1 : y.role === 'Senior Deputy Governor' ? 1 : 0));
+  if (b.deputies[0] && b.deputies[0].role !== 'Senior Deputy Governor' && !b.deputies.some((d) => d.role === 'Senior Deputy Governor')) b.deputies[0].role = 'Senior Deputy Governor';
+}
+/** Who could be the next Governor: the deputies, an economist from outside, and someone from the Street or a university. */
+export function governorShortlist(state, world, b = B(state)) {
+  refreshDeputies(state, world, b);
+  const yr = yearNow(state);
+  const out = b.deputies.filter((d) => ageNow(state, d.born) <= 62).slice(0, 2).map((d) => ({ id: d.key, name: d.name, born: d.born, gender: d.gender, from: d.role, note: `${d.role}: continuity, and the market knows ${d.gender === 'f' ? 'her' : 'him'}.` }));
+  const outside = [['an economist', 'Chief economist of a chartered bank', 'The Street\'s choice: the bond market would cheer'], ['a professor', 'Professor of economics, Queen\'s University', 'An outsider with a reputation and no friends to repay']];
+  outside.forEach(([what, from, note], i) => {
+    const pp = eraPerson(state, world, `boc-out-${yr}-${i}`, { age: 50 + ((yr + i * 3) % 8), avoid: [b.governor.name, ...out.map((x) => x.name)], region: i ? 'Ontario' : ['Ontario', 'Quebec', 'BC'][yr % 3], lang: !i && yr % 3 === 1 ? 'fr' : 'en' });
+    if (out.some((x) => x.name === pp.name) || pp.name === b.governor.name) return;
+    out.push({ id: `boc_out_${yr}_${i}`, name: pp.name, born: pp.born, gender: pp.gender, from, note: `${from}: ${note}.`, what });
+  });
+  return out;
 }
 const govBy = (b) => (b.governor.id ? { id: b.governor.id } : { key: `boc_gov_${b.governor.name.replace(/\W+/g, '_').toLowerCase()}`, name: b.governor.name, role: 'Governor of the Bank of Canada' });
-const usRate = (state) => { const q = Math.max(0, state.economy?.q ?? 1); return WORLD_INPUTS.usFF[Math.min(q, WORLD_INPUTS.usFF.length - 1)]; };
+// New York's rate: the recalled series, then the generated one the economy model carries (econ.inputsAt)
+const usRate = (state) => { const S = state.economy?.series; const v = S?.[S.length - 1]?.usFF; if (Number.isFinite(v)) return round(v, 2); const q = Math.max(0, state.economy?.q ?? 1); return WORLD_INPUTS.usFF[Math.min(q, WORLD_INPUTS.usFF.length - 1)]; };
 /** The monthly payment on a mortgage of $50,000 over 25 years at a point above prime. */
 export const mortgagePayment = (prime, principal = 50000) => { const r = (prime + 1) / 1200; return Math.round((principal * r) / (1 - Math.pow(1 + r, -300))); };
 
@@ -46,15 +89,28 @@ export function openBank(state, world) {
   b.credibility = round(clamp(b.credibility + (b.credibility < 70 ? 0.5 : 0), 20, 90), 1);
   // the Governor's seven-year term: the government of the day renews it or names a successor (a minister who plays
   // decides it at the Bank; otherwise the cabinet does, on how the Bank and the government have got on)
-  if (state.date >= b.governor.termEnd) settleTerm(state, world, b.credibility >= 45 ? 'renew' : 'replace', { byPlayer: false });
+  if (world && state.date >= b.governor.termEnd) settleTerm(state, world, b.credibility >= 45 ? 'renew' : 'replace', { byPlayer: false });
+  else if (world && state.week % 52 === 0) refreshDeputies(state, world, b);
   return b;
 }
-function settleTerm(state, world, how, { byPlayer }) {
+function settleTerm(state, world, how, { byPlayer, pick = null }) {
   const b = B(state);
   const old = b.governor.name;
-  const end = `${+state.date.slice(0, 4) + 7}${state.date.slice(4)}`;
-  if (how === 'renew') { b.governor.termEnd = end; news(state, 'bank', `${old} has been appointed to a further seven-year term as Governor of the Bank of Canada.`); }
-  else { b.governor = { id: null, name: SENIOR.name, since: +state.date.slice(0, 4), termEnd: end, was: old }; b.credibility = clamp(b.credibility - (byPlayer ? 6 : 2), 20, 90); news(state, 'bank', `${SENIOR.name}, the Senior Deputy Governor, has been named Governor of the Bank of Canada; ${old} leaves 234 Wellington Street at the end of his term.`, { urgent: true }); }
+  const end = `${yearNow(state) + 7}${state.date.slice(4)}`;
+  // a Governor past two terms, or who would serve beyond seventy, retires whatever anyone wants
+  if (how === 'renew' && renewable(state, b)) { b.governor.termEnd = end; b.governor.terms = (b.governor.terms || 1) + 1; news(state, 'bank', `${old} has been appointed to a further seven-year term as Governor of the Bank of Canada.`); return b.governor; }
+  const list = governorShortlist(state, world, b).filter((c) => c.name !== old);
+  const next = (pick && list.find((c) => c.id === pick || c.name === pick)) || list[0];
+  if (!next) { b.governor.termEnd = `${yearNow(state) + 1}${state.date.slice(4)}`; return b.governor; }   // never an empty office: an acting year
+  const why = !renewable(state, b) && how === 'renew' ? ((b.governor.terms || 1) >= 2 ? ' after two terms' : ' at the end of his term, at the age the Bank\'s governors retire'.replace('his', pro(b).his)) : '';
+  b.governor = { id: null, name: next.name, since: yearNow(state), termEnd: end, was: old, born: next.born, gender: next.gender || 'm', terms: 1, from: next.from };
+  b.governors.push({ name: next.name, since: yearNow(state) });
+  if (b.governors.length > 20) b.governors.splice(0, b.governors.length - 20);
+  b.deputies = b.deputies.filter((d) => d.name !== next.name);
+  refreshDeputies(state, world, b);
+  b.credibility = clamp(b.credibility - (byPlayer ? 6 : 2), 20, 90);
+  news(state, 'bank', `${next.name}, ${next.from ? next.from.replace(/^./, (c) => c.toLowerCase()) : 'of the Bank'}, has been named Governor of the Bank of Canada; ${old} leaves 234 Wellington Street${why || ' at the end of the term'}.`, { urgent: true });
+  return b.governor;
 }
 const last = (state) => { const b = openBank(state); return b.hist[b.hist.length - 1]; };
 /** After the economy is pushed from outside, this Thursday's record follows it. */
@@ -98,14 +154,14 @@ export function governorStatement(state, h) {
   const why = reasons(h).slice(0, 3).map((k, i) => WHY[k][(h.week + i * 2 + r.int(0, 5)) % WHY[k].length](c));
   return [`${dayOf(h.week, 3)}. ${open[(h.week + r.int(0, 3)) % open.length](c)}`, ...why, CLOSE[(h.week * 3 + r.int(0, 1)) % CLOSE.length]];
 }
-const STREET_UP = [(c) => `The Street had ${stepWord(c.h.move)} in the price by Tuesday. What it had not priced is that the statement reads like a man who expects to do it again. Prime goes to ${rate(c.prime)} at the chartered banks by Monday, and a ${money(50000)} mortgage now costs ${money(c.pay)} a month.`, (c) => `Bonds sold off on the announcement and came half-way back. At ${rate(c.h.rate)} the Bank is ${c.h.rate >= c.h.us ? 'above' : 'still below'} New York, and that spread is the whole story: my desk thinks the next move is ${c.h.rate >= c.h.us ? 'a pause' : 'up again'}.`, (c) => `Every builder who rings me asks when it ends. With prices at ${pct(c.h.cpi)} and the dollar at ${c.h.cad} cents, the honest answer is not this quarter. The five-year mortgage is the number to watch, and it is going to ${rate(c.prime + 1)}.`];
+const STREET_UP = [(c) => `The Street had ${stepWord(c.h.move)} in the price by Tuesday. What it had not priced is that the statement reads like a ${c.man || 'man'} who expects to do it again. Prime goes to ${rate(c.prime)} at the chartered banks by Monday, and a ${money(50000)} mortgage now costs ${money(c.pay)} a month.`, (c) => `Bonds sold off on the announcement and came half-way back. At ${rate(c.h.rate)} the Bank is ${c.h.rate >= c.h.us ? 'above' : 'still below'} New York, and that spread is the whole story: my desk thinks the next move is ${c.h.rate >= c.h.us ? 'a pause' : 'up again'}.`, (c) => `Every builder who rings me asks when it ends. With prices at ${pct(c.h.cpi)} and the dollar at ${c.h.cad} cents, the honest answer is not this quarter. The five-year mortgage is the number to watch, and it is going to ${rate(c.prime + 1)}.`];
 const STREET_DOWN = [(c) => `A cut of ${stepWord(c.h.move)}, and the dollar held at ${c.h.cad} cents: that is the test passed. If it holds through next Thursday the banks will take prime to ${rate(c.prime)}, and somebody in this country may build a house.`, (c) => `The Bank blinked, or the Americans did; it comes to the same thing for a family renewing at ${rate(c.prime + 1)}. On a ${money(50000)} mortgage the payment falls to ${money(c.pay)} a month.`, (c) => `Do not read a turn into one Thursday. Prices are still rising ${pct(c.h.cpi)} a year. What the cut says is that the Bank thinks the dollar can stand it at ${c.h.cad} cents.`];
 const STREET_HOLD = [(c) => `No change, and no surprise. The statement is the news: read the paragraph about ${c.h.cad < 85 ? 'the dollar' : c.h.cpi >= 9 ? 'prices' : 'the money supply'} twice. Prime stays at ${rate(c.prime)}.`, (c) => `A quiet Thursday. At ${rate(c.h.rate)} against ${rate(c.h.us)} in New York, the Bank has ${c.h.rate >= c.h.us ? 'room it has not had for some time' : 'no room at all'}; the next move depends on Washington more than on Wellington Street.`, (c) => `Unchanged at ${rate(c.h.rate)}. My clients have stopped asking when rates come down and started asking how long they can carry inventory at ${rate(c.prime)}. The answer is in the unemployment figure, which is ${pct(c.h.u)}.`, (c) => `The auction went quietly and so did the announcement. A ${money(50000)} mortgage still costs ${money(c.pay)} a month, which is ${money(Math.abs(c.pay - c.pay0))} ${c.pay >= c.pay0 ? 'more' : 'less'} than it would cost at a prime of ten and a quarter.`];
 const FX = [(c) => `The dollar closed at ${c.h.cad} U.S. cents${c.h.dCad ? `, ${c.h.dCad > 0 ? 'up' : 'down'} ${Math.abs(c.h.dCad)} on the week` : ', unchanged on the week'}. ${c.h.dCad < 0 ? 'The selling came out of New York after lunch, and the Bank was in the market: you can always tell, because the bids appear from nowhere at the round number.' : c.h.dCad > 0 ? 'Commercial buying, mostly; the Bank let it run and took the chance to rebuild reserves.' : 'Two-way business and thin. The Bank was not seen.'}`, (c) => `${c.h.cad} cents at the close. ${c.h.cad < 84 ? 'Under eighty-four the telephone calls come from Ottawa, not just from clients.' : c.h.cad > 87 ? 'Above eighty-seven the exporters start to ring, and they are not ringing to say thank you.' : 'In this range nobody rings anybody.'} World oil at ${money(c.h.oil || 20)} U.S. a barrel is doing the currency no harm.`, (c) => `For the tourists: a U.S. dollar costs $${(100 / c.h.cad).toFixed(2)} Canadian. For the trade: ${c.h.cad} bid, the spread to New York ${round(c.h.rate - c.h.us, 2)} points ${c.h.rate >= c.h.us ? 'in our favour' : 'against us'}, and nobody willing to be long Canada over a weekend ${c.minority ? 'with a minority government counting votes' : 'on a hunch'}.`];
 function weekThread(state, world, h, fa) {
   const r = fixedRng(state, 'boc-th', h.week);
   const b = B(state);
-  const c = { h, prime: round(h.rate + 1.25, 2), pay: mortgagePayment(h.rate + 1.25), pay0: mortgagePayment(10.25), minority: fa.minority };
+  const c = { man: pro(b).man, h, prime: round(h.rate + 1.25, 2), pay: mortgagePayment(h.rate + 1.25), pay0: mortgagePayment(10.25), minority: fa.minority };
   const st = STREET[(h.week + r.int(0, 1)) % STREET.length];
   const pool = h.move > 0 ? STREET_UP : h.move < 0 ? STREET_DOWN : STREET_HOLD;
   const crit = criticOf(state, world, 2);
@@ -143,8 +199,12 @@ function actsFor(state, world, R) {
   const moveWord = h.move > 0 ? 'the increase' : h.move < 0 ? 'the cut' : 'Thursday\'s statement';
   if (R.fin) {
     out.push(A('bank_consult', 'Sit down with the Governor on Friday', 2, 'policy', `The regular meeting of the Minister of Finance and the Governor. You hear where the Bank thinks rates, prices and the dollar are heading before anyone else does. Nothing leaves the room.`));
-    out.push(A('bank_lean', 'Lean on the Governor', 2, 'backroom', `Ask for easier money. A quiet word may work or may leak; a public quarrel moves the dollar, not the rate; a directive under the Bank Act gets the cut and costs you the Governor.`, { opts: [{ id: 'private', label: 'A private word', note: 'He may shade the rate down half a point, or decline. Either way it may leak.' }, { id: 'public', label: 'Say it in public', note: 'Popular with borrowers and the party. The dollar and business confidence fall; the rate does not.' }, ...(b.directive ? [] : [{ id: 'directive', label: 'Issue a directive', note: 'The rate comes down a full point by order. The Governor resigns; the dollar, confidence and your government\'s standing all pay.' }])] }));
-    if (state.date >= addDays(b.governor.termEnd, -70)) out.push(A('bank_term', 'Decide the Governor\'s next term', 2, 'backroom', `${b.governor.name}'s term ends on ${MONTHS_LONG(b.governor.termEnd)}. Renew it, or name the Senior Deputy Governor in his place.`, { opts: [{ id: 'renew', label: `Renew ${surname(b.governor.name)}`, note: 'Continuity: the market shrugs, and so does the Bank.' }, { id: 'replace', label: `Name ${SENIOR.name}`, note: 'Your own Governor, at a cost in the Bank\'s standing while the market learns him.' }] }));
+    out.push(A('bank_lean', 'Lean on the Governor', 2, 'backroom', `Ask for easier money. A quiet word may work or may leak; a public quarrel moves the dollar, not the rate; a directive under the Bank Act gets the cut and costs you the Governor.`, { opts: [{ id: 'private', label: 'A private word', note: `${pro(b).He} may shade the rate down half a point, or decline. Either way it may leak.` }, { id: 'public', label: 'Say it in public', note: 'Popular with borrowers and the party. The dollar and business confidence fall; the rate does not.' }, ...(b.directive ? [] : [{ id: 'directive', label: 'Issue a directive', note: 'The rate comes down a full point by order. The Governor resigns; the dollar, confidence and your government\'s standing all pay.' }])] }));
+    if (state.date >= addDays(b.governor.termEnd, -70)) {
+      const can = renewable(state, b);
+      const list = governorShortlist(state, world, b).filter((c) => c.name !== b.governor.name);
+      out.push(A('bank_term', 'Decide the Governor\'s next term', 2, 'backroom', `${b.governor.name}'s term ends on ${MONTHS_LONG(b.governor.termEnd)}. ${can ? 'Renew it, or name a successor.' : `${surname(b.governor.name)} ${(b.governor.terms || 1) >= 2 ? 'has served two terms' : 'would serve past seventy'} and goes: name the successor.`}`, { opts: [...(can ? [{ id: 'renew', label: `Renew ${surname(b.governor.name)}`, note: 'Continuity: the market shrugs, and so does the Bank.' }] : []), ...list.map((c) => ({ id: c.id, label: `Name ${c.name}`, note: c.note }))] }));
+    }
     return out;
   }
   if (R.cabinet) {
@@ -191,7 +251,7 @@ export function actBank(state, world, id, arg = null) {
   if (no) return { ok: false, error: no };
   const opt = a.opts ? a.opts.find((o) => o.id === arg) || a.opts[0] : null;
   const b = B(state), h = last(state), fa = facts(state, world), p = state.player;
-  const G = b.governor.name, Gs = surname(G);
+  const G = b.governor.name, Gs = surname(G), P0 = pro(b);
   spend(state, a);
   const { rng, band, mult } = roll(state, `${id}_${opt?.id || ''}`, a.attr);
   const live = liveRates(state, world);
@@ -205,7 +265,7 @@ export function actBank(state, world, id, arg = null) {
     case 'bank_consult': {
       isPrivate = true;
       fx = applyFx(state, world, { 'file.finance': 2, 'leader.competence': R.pm ? 0 : 0.8 }, Math.max(mult, 0.5), 'The Friday meeting with the Governor');
-      text = `${pick('open', [`Friday, four o'clock, the Governor's office on the fifth floor of 234 Wellington: tea, no officials, and the week's charts on the table.`, `${Gs} came to you this time, by the side door of the Confederation Building, with one folder.`, `You and ${Gs} walked the length of the Bank's atrium before either of you said anything that mattered.`])} ${readAhead(state, h)} ${good ? pick('good', [`You asked what would change it, and ${Gs} said: New York, and the deficit, in that order.`, `${Gs} said the thing he would deny saying: that the Bank can live with this government's borrowing for two more quarters, not four.`, `He asked for nothing but warning before the budget, and you gave your word.`]) : pick('rough', [`You pressed him on timing and he closed the folder. The projection you heard; the reasoning you will read in the annual report.`, `It was a correct meeting. ${Gs} told you what the charts said and nothing of what he thinks.`])} ${movedLine(fx)}`;
+      text = `${pick('open', [`Friday, four o'clock, the Governor's office on the fifth floor of 234 Wellington: tea, no officials, and the week's charts on the table.`, `${Gs} came to you this time, by the side door of the Confederation Building, with one folder.`, `You and ${Gs} walked the length of the Bank's atrium before either of you said anything that mattered.`])} ${readAhead(state, h)} ${good ? pick('good', [`You asked what would change it, and ${Gs} said: New York, and the deficit, in that order.`, `${Gs} said the thing ${P0.he} would deny saying: that the Bank can live with this government's borrowing for two more quarters, not four.`, `${P0.He} asked for nothing but warning before the budget, and you gave your word.`]) : pick('rough', [`You pressed him on timing and he closed the folder. The projection you heard; the reasoning you will read in the annual report.`, `It was a correct meeting. ${Gs} told you what the charts said and nothing of what ${P0.he} thinks.`])} ${movedLine(fx)}`;
       what = `met the Governor of the Bank of Canada, ${G}, for the Friday meeting`;
       break;
     }
@@ -232,13 +292,16 @@ export function actBank(state, world, id, arg = null) {
       } else {
         b.directive = state.week; b.credibility = 40;
         const old = b.governor.name;
-        b.governor = { id: null, name: SENIOR.name, since: +state.date.slice(0, 4), termEnd: `${+state.date.slice(0, 4) + 7}${state.date.slice(4)}`, was: old };
+        const nx = governorShortlist(state, world, b).find((c) => c.name !== old) || { name: SENIOR.name, born: 1930, gender: 'm' };
+        b.governor = { id: null, name: nx.name, since: yearNow(state), termEnd: `${yearNow(state) + 7}${state.date.slice(4)}`, was: old, born: nx.born, gender: nx.gender || 'm', terms: 1, from: nx.from };
+        b.governors.push({ name: nx.name, since: yearNow(state) });
+        refreshDeputies(state, world, b);
         nudgeEconomy(state, 'i', -1, 3); nudgeEconomy(state, 'e', -1.5, 2); nudgeEconomy(state, 'conf', -5, 2);
         addDriver(state, { party: fa.gov, amount: -0.8, label: 'forced out the Governor', decayWeeks: 12, source: 'bank' });
         fx = applyFx(state, world, { press: -3, 'groups.business': -3, 'groups.labour': 1.5, profile: 3, partyBase: 1 }, 1, 'A directive to the Bank of Canada');
         issue(fa.gov, 0.6);
-        news(state, 'bank', `The government has issued a written directive to the Bank of Canada under the Bank Act, ordering the Bank Rate down a full point. ${old} has resigned as Governor; ${SENIOR.name} succeeds him. The dollar fell a cent and a half.`, { urgent: true });
-        text = `The directive went to the Governor in Council on Tuesday and was tabled on Wednesday: specific, in writing, as the Bank Act has allowed since the Coyne affair and as no government had ever dared. The Bank Rate comes down a full point, by order. ${old} read it standing, said that the Act left him one honourable course, and took it; his letter of resignation was on the wire within the hour. ${SENIOR.name}, the Senior Deputy Governor, is Governor now. The dollar lost a cent and a half before the Bank's own dealers steadied it; the bond market wants a higher yield to hold anything Canadian; and every editorial page in the country has the same subject. Borrowers will feel the cut within the month, and nobody will forget who gave it to them or how. ${movedLine(fx, ['the Bank Rate a full point lower for three quarters', 'the dollar down about a cent and a half', 'business confidence down sharply', 'the government down in the polls', ...extra])}`;
+        news(state, 'bank', `The government has issued a written directive to the Bank of Canada under the Bank Act, ordering the Bank Rate down a full point. ${old} has resigned as Governor; ${nx.name} succeeds. The dollar fell a cent and a half.`, { urgent: true });
+        text = `The directive went to the Governor in Council on Tuesday and was tabled on Wednesday: specific, in writing, as the Bank Act has allowed since the Coyne affair and as no government had ever dared. The Bank Rate comes down a full point, by order. ${old} read it standing, said that the Act left ${P0.him} one honourable course, and took it; ${P0.his} letter of resignation was on the wire within the hour. ${SENIOR.name}, the Senior Deputy Governor, is Governor now. The dollar lost a cent and a half before the Bank's own dealers steadied it; the bond market wants a higher yield to hold anything Canadian; and every editorial page in the country has the same subject. Borrowers will feel the cut within the month, and nobody will forget who gave it to them or how. ${movedLine(fx, ['the Bank Rate a full point lower for three quarters', 'the dollar down about a cent and a half', 'business confidence down sharply', 'the government down in the polls', ...extra])}`;
         extra = [];
       }
       what = how === 'directive' ? `issued a directive to the Bank of Canada ordering the Bank Rate down; the Governor resigned` : how === 'public' ? `said in public that the Bank Rate of ${rate(h.rate)} is too high and the Governor should say when it ends` : `asked the Governor privately for a lower Bank Rate`;
@@ -247,10 +310,13 @@ export function actBank(state, world, id, arg = null) {
       return { ...r2, option: how };
     }
     case 'bank_term': {
-      settleTerm(state, world, opt.id, { byPlayer: true });
-      fx = applyFx(state, world, opt.id === 'renew' ? { 'groups.business': 0.5, press: 0.3 } : { profile: 1, 'groups.business': -0.5 }, 1, 'The Governor\'s term');
-      text = opt.id === 'renew' ? `You signed the recommendation on Thursday: ${G} for seven more years. The announcement took four lines and moved nothing, which was the point. ${movedLine(fx)}` : `You told ${Gs} yourself, in his own office, that the government would not be asking him to stay. ${SENIOR.name} moves up from Senior Deputy; the Street spent the week reading everything he has ever said in public, and the dollar waited to be introduced. ${movedLine(fx)}`;
-      what = opt.id === 'renew' ? `renewed ${G} as Governor of the Bank of Canada` : `named ${SENIOR.name} Governor of the Bank of Canada in place of ${G}`;
+      const was = { ...b.governor }, P0 = pro(b);
+      const gv = settleTerm(state, world, opt.id === 'renew' ? 'renew' : 'replace', { byPlayer: true, pick: opt.id });
+      const kept = gv.name === was.name;
+      fx = applyFx(state, world, kept ? { 'groups.business': 0.5, press: 0.3 } : { profile: 1, 'groups.business': -0.5 }, 1, 'The Governor\'s term');
+      const P1 = pro(b);
+      text = kept ? `You signed the recommendation on Thursday: ${G} for seven more years. The announcement took four lines and moved nothing, which was the point. ${movedLine(fx)}` : `You told ${Gs} yourself, in ${P0.his} own office, that the government would not be asking ${P0.him} to stay. ${gv.name} comes to the fifth floor from ${gv.from ? gv.from.replace(/^./, (c) => c.toLowerCase()) : 'the Bank'}; the Street spent the week reading everything ${P1.he} has ever said in public, and the dollar waited to be introduced. ${movedLine(fx)}`;
+      what = kept ? `renewed ${G} as Governor of the Bank of Canada` : `named ${gv.name} Governor of the Bank of Canada in place of ${G}`;
       break;
     }
     case 'bank_cabinet': {
@@ -284,7 +350,7 @@ export function actBank(state, world, id, arg = null) {
     case 'bank_background': {
       isPrivate = true;
       fx = applyFx(state, world, { press: 1, caucus: 0.8, 'file.finance': 1 }, Math.max(mult, 0.4), 'Lunch with a deputy governor');
-      text = `Lunch with ${RESEARCH.name} at a table by the window, not for attribution and understood to be so. ${good ? `She would not say where the rate goes. She said where the Bank is looking: ${h.us > h.rate ? `New York, where rates are near ${rate(h.us)}` : h.cad < 85 ? `the dollar, which the Bank does not want below ${Math.floor(h.cad)} cents` : `the money supply, which is inside its range for once`}. ${readAhead(state, h).replace('The staff projection, which does not leave the building:', 'Reading between her sentences:')}` : 'She was charming for an hour and told you nothing that is not in the annual report. The lunch was the point: the next time you ring, the call will be returned.'} ${movedLine(fx)}`;
+      text = `Lunch with ${(b.deputies.find((d) => /research/.test(d.role)) || b.deputies[0] || RESEARCH).name} at a table by the window, not for attribution and understood to be so. ${good ? `She would not say where the rate goes. She said where the Bank is looking: ${h.us > h.rate ? `New York, where rates are near ${rate(h.us)}` : h.cad < 85 ? `the dollar, which the Bank does not want below ${Math.floor(h.cad)} cents` : `the money supply, which is inside its range for once`}. ${readAhead(state, h).replace('The staff projection, which does not leave the building:', 'Reading between her sentences:')}` : 'She was charming for an hour and told you nothing that is not in the annual report. The lunch was the point: the next time you ring, the call will be returned.'} ${movedLine(fx)}`;
       what = 'had a background lunch with a deputy governor of the Bank of Canada';
       break;
     }
@@ -292,8 +358,8 @@ export function actBank(state, world, id, arg = null) {
       const com = R.pos === 'senator' ? 'the Senate Committee on Banking, Trade and Commerce' : 'the Standing Committee on Finance, Trade and Economic Affairs';
       fx = applyFx(state, world, opt.id === 'jobs' ? { 'file.finance': 1.5, press: 1.2, profile: 0.8 } : opt.id === 'dollar' ? { 'file.finance': 2.5, press: 0.5, 'groups.business': 0.5 } : { 'file.finance': 1.5, press: 1, caucus: R.gov ? -0.3 : 0.8 }, mult, `Questioned the Governor at committee`);
       issue(p.party, (opt.id === 'jobs' ? 0.3 : 0.15) * mult);
-      const q = opt.id === 'jobs' ? `how many jobs a point on the Bank Rate costs, and whether the Bank keeps the figure` : opt.id === 'dollar' ? `whether the Bank is defending ${Math.floor(h.cad)} cents on the dollar, and what it has spent doing it` : `how often he speaks to ${finName}, and whether he has ever been asked to hold a rate back`;
-      text = `Room 209, West Block, ${com}. ${G} had his statement, two officials and a glass of water. On your round you asked ${q}. ${good ? pick('good', [`He answered for six minutes without notes, and the answer was news: the Bank's own estimate, on the record for the first time.`, `"The honourable ${R.pos === 'senator' ? 'senator' : 'member'} has asked the question I would ask in his place," ${Gs} said, and then answered it. The Gallery's pens moved.`, `He tried the annual report on you. You had read it, and quoted page forty back to him. The second answer was better than the first.`]) : pick('rough', [`He gave you the annual report, slowly, until the chairman called time.`, `You ran long on the preamble and the chairman gave your second question to the next member.`, `${Gs} answered a question you had not quite asked, and you did not catch it until the transcript.`])} With the Bank Rate at ${rate(h.rate)} and unemployment at ${pct(h.u)}, ${good ? 'it will be quoted' : 'somebody else\'s exchange will be quoted'}. ${movedLine(fx, extra)}`;
+      const q = opt.id === 'jobs' ? `how many jobs a point on the Bank Rate costs, and whether the Bank keeps the figure` : opt.id === 'dollar' ? `whether the Bank is defending ${Math.floor(h.cad)} cents on the dollar, and what it has spent doing it` : `how often ${P0.he} speaks to ${finName}, and whether ${P0.he} has ever been asked to hold a rate back`;
+      text = `Room 209, West Block, ${com}. ${G} had ${P0.his} statement, two officials and a glass of water. On your round you asked ${q}. ${good ? pick('good', [`${P0.He} answered for six minutes without notes, and the answer was news: the Bank's own estimate, on the record for the first time.`, `"The honourable ${R.pos === 'senator' ? 'senator' : 'member'} has asked the question I would ask in ${P0.his} place," ${Gs} said, and then answered it. The Gallery's pens moved.`, `${P0.He} tried the annual report on you. You had read it, and quoted page forty back to ${P0.him}. The second answer was better than the first.`]) : pick('rough', [`${P0.He} gave you the annual report, slowly, until the chairman called time.`, `You ran long on the preamble and the chairman gave your second question to the next member.`, `${Gs} answered a question you had not quite asked, and you did not catch it until the transcript.`])} With the Bank Rate at ${rate(h.rate)} and unemployment at ${pct(h.u)}, ${good ? 'it will be quoted' : 'somebody else\'s exchange will be quoted'}. ${movedLine(fx, extra)}`;
       what = `questioned the Governor of the Bank of Canada at committee on ${opt.id === 'jobs' ? 'jobs and mortgages' : opt.id === 'dollar' ? 'the dollar' : 'the Bank\'s independence'}`;
       break;
     }
@@ -318,7 +384,7 @@ export function actBank(state, world, id, arg = null) {
       isPrivate = true;
       fx = applyFx(state, world, { 'groups.business': 1.2, caucus: 0.5, profile: 0.5, ...(R.pos === 'lobbyist' ? { 'money.personal': 1200 } : {}) }, mult, a.label);
       b.credibility = clamp(b.credibility + (good ? 1 : 0), 20, 90);
-      text = `Half an hour at 234 Wellington with ${SENIOR.name}, the Senior Deputy Governor, and a young economist taking notes. You brought ${R.pos === 'lobbyist' ? 'the client\'s' : 'your members\''} figures: orders, payrolls, and what ${rate(h.rate + 1.25)} prime is doing to both. ${good ? `${surname(SENIOR.name)} asked for the tables and kept them. "We see the banks' numbers every week. We do not often see yours."` : `${surname(SENIOR.name)} was courteous and brief: the Bank has heard the same case from six associations this month.`} ${movedLine(fx)}`;
+      text = `Half an hour at 234 Wellington with ${(b.deputies[0] || SENIOR).name}, the Senior Deputy Governor, and a young economist taking notes. You brought ${R.pos === 'lobbyist' ? 'the client\'s' : 'your members\''} figures: orders, payrolls, and what ${rate(h.rate + 1.25)} prime is doing to both. ${good ? `${surname(SENIOR.name)} asked for the tables and kept them. "We see the banks' numbers every week. We do not often see yours."` : `${surname(SENIOR.name)} was courteous and brief: the Bank has heard the same case from six associations this month.`} ${movedLine(fx)}`;
       what = 'took a brief to the Bank of Canada';
       break;
     }
@@ -326,7 +392,7 @@ export function actBank(state, world, id, arg = null) {
       fx = applyFx(state, world, { 'money.personal': 1500, 'groups.business': 0.8, 'file.finance': 1 }, mult, 'Read the Bank for a client');
       const o = outlook(state);
       const call = o ? (o.bankRate > h.rate + 0.2 ? 'higher by the next quarter' : o.bankRate < h.rate - 0.2 ? 'lower by the next quarter' : 'about where it is through the next quarter') : 'about where it is';
-      text = `Four pages for the client by Friday noon. Thursday's statement, line by line: what ${Gs} said about ${h.cad < 85 ? 'the dollar' : 'prices'}, what he left out, and the sentence that was not in last week's. Your call: the Bank Rate ${good ? call : pick('wrong', ['unchanged for a month, then down', 'at its peak'])}; the dollar ${h.cad < 85 ? 'defended at about this level' : 'left alone'}; and ${fa.minority ? 'a minority government that will not risk a fight with the Bank before it has to face the House' : 'a government with the votes to ignore the complaints'}. ${good ? 'The client moved a bond issue on the strength of it and renewed the retainer.' : 'The client had read the same thing in the Globe on Friday morning, and said so.'} ${movedLine(fx)}`;
+      text = `Four pages for the client by Friday noon. Thursday's statement, line by line: what ${Gs} said about ${h.cad < 85 ? 'the dollar' : 'prices'}, what ${P0.he} left out, and the sentence that was not in last week's. Your call: the Bank Rate ${good ? call : pick('wrong', ['unchanged for a month, then down', 'at its peak'])}; the dollar ${h.cad < 85 ? 'defended at about this level' : 'left alone'}; and ${fa.minority ? 'a minority government that will not risk a fight with the Bank before it has to face the House' : 'a government with the votes to ignore the complaints'}. ${good ? 'The client moved a bond issue on the strength of it and renewed the retainer.' : 'The client had read the same thing in the Globe on Friday morning, and said so.'} ${movedLine(fx)}`;
       what = 'read the Bank of Canada\'s statement for a client';
       isPrivate = true;
       break;
