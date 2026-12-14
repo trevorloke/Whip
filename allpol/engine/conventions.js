@@ -486,7 +486,7 @@ function spend(state, hours) {
 export function bidAct(state, world, convId, act, arg = null, arg2 = null) {
   const conv = convById(state, convId);
   if (!conv) return { ok: false, error: 'No such convention.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   const R = bidRole(state, world, conv), p = state.player;
   const open = ['bidding', 'shortlist', 'visited'].includes(conv.status);
   if (!open) return { ok: false, error: conv.status === 'called' ? `Bids open the week of ${longDate(weekStart(conv.ms.bids), false)}.` : 'The site has been chosen.' };

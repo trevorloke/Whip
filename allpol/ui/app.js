@@ -1,6 +1,6 @@
 // AllPol client: boot, the hash router, the forum chrome (header, ticker, tabs, side panel), and the global
 // click delegation. Screens live in ui/screens/*.js and export render(args) → html and optionally mount(el, args).
-import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, touch, weekOfLabel, who, gmMode, gmLabel, checkServer } from './core.js';
+import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer } from './core.js';
 import { loadWorld, loadGame, listSaves } from '../engine/api.js';
 import * as title from './screens/title.js';
 import * as create from './screens/create.js';
@@ -109,9 +109,9 @@ function shell(body) {
   <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
     <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : `The ${ordinalNum(s.parliament || 31)} Parliament · Ottawa`}</span></a>
     <div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
-    <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free</a>` : '<a href="#wrap">the week is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
+    <div class="ui-datecard"><p class="ui-datecard-k">This turn</p><p class="ui-datecard-d">${esc(turnOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free</a>` : '<a href="#wrap">the turn is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
   </header>
-  ${wireHtml(wire, { fallback: `${weekOfLabel(s.week)} · ${desk.sessionLabel}` })}
+  ${wireHtml(wire, { fallback: `${turnOfLabel(s.week)} · ${desk.sessionLabel}` })}
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short, tip]) => id === 'more'
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
@@ -149,7 +149,7 @@ document.addEventListener('click', async (e) => {
     console.warn(act, err);
     S.busy = false;
     const m = String(err?.message || '');
-    toast(/wrap phase/i.test(m) ? 'The week is done. Read the wrap and go on to the next turn first.' : `Not now: ${esc(m || 'that did not work.')}`, { kind: 'warn' });
+    toast(/wrap phase/i.test(m) ? 'The turn is done. Read the turn in review and go on to the next turn first.' : `Not now: ${esc(m || 'that did not work.')}`, { kind: 'warn' });
   }
 });
 // A hash that names something on the page (a post's number '#post-<id>', the skip link's '#ui-main', a paper's

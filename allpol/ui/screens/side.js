@@ -1,6 +1,6 @@
 // The side panel beside every in-game page (below the page on phones): hours and End the week, notifications,
 // who is around this week, the latest activity on the boards, the poll, and the next door.
-import { g, st, W, art, esc, rng, who, weekOfLabel, slipFrom, slipLine } from '../core.js';
+import { g, st, W, art, esc, rng, who, weekOfLabel, turnOfLabel, slipFrom, slipLine } from '../core.js';
 import { threadsOf, BOARDS, boardName } from '../forum/boards.js';
 import { readCount } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
@@ -12,10 +12,10 @@ export function side() {
   const s = st();
   const d = g().view('desk');
   if (s.ending) return `<section class="ui-sidecard ui-sidecard--hours"><h3>The end of the chapter</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#end">How it ends</a></section>`;
-  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The week is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The week in review</a></section>${onNow()}${notes()}`;
+  if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The turn is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The turn in review</a></section>${onNow()}${notes()}`;
   const left = hoursLeft(d);
   const planned = d.hours.plan.reduce((n, a) => n + a.hours, 0);
-  return `${K.hoursCard(left, d.hours.budget, { week: weekOfLabel(s.week), note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' })}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
+  return `${K.hoursCard(left, d.hours.budget, { week: `This turn: ${turnOfLabel(s.week)}`, note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' })}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
 }
 /** Live events to walk into this week: Question Period, a leadership race, the campaign, a nomination, election night. */
 function onNow() {

@@ -559,7 +559,7 @@ export function raceAct(state, world, raceId, act, arg = null) {
   if (act === 'ifout') { if (!isCand || !race.candidates.some((c) => c.id === arg && c.id !== p.id)) return { ok: false, error: 'Choose one of the other candidates.' }; plan.ifOut = arg; return { ok: true, text: `If you are dropped from the ballot, you will walk to ${nameOf(state, world, arg)}.` }; }
   const def = RACE_ACTS[act];
   if (!def) return { ok: false, error: 'Not possible.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   if (race.acts?.[state.week]) return { ok: false, error: 'You have done your work on the race this week. More next week.' };
   const endorsed = race.endorsements?.[p.id];
   if ((def.cand && !isCand) || (def.backer && (!endorsed || race.party !== p.party || isCand)) || (def.press && posOf(state) !== 'media')) return { ok: false, error: 'That is not open to you in this race.' };
@@ -641,7 +641,7 @@ export function campaignAct(state, world, act, arg = null) {
   if (act === 'plan') { if (!sc.mine.plan || !DEBATE_PLAN[arg]) return { ok: false, error: 'Only a party leader plans for the debate, and only before it.' }; C.playerDebate = arg; logLive(state, { kind: 'campaign', private: true, what: `plans to fight the televised leaders' debate this way: ${DEBATE_PLAN[arg].label.toLowerCase()}` }); return { ok: true, text: `Debate plan: ${DEBATE_PLAN[arg].label.toLowerCase()}.` }; }
   if (act === 'tour') {
     if (!sc.mine.tour || !TOUR_REGIONS[arg]) return { ok: false, error: 'Only a party leader sets the tour.' };
-    if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+    if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
     if (sc.mine.tour.chosen) return { ok: false, error: 'The tour is booked for this week.' };
     (C.playerTour ||= {})[state.week] = arg;
     const good = attr(state, 'retail') + rngFor(state, 'leader-tour', arg).normal(0, 2) >= 5;
@@ -737,7 +737,7 @@ export function nominationAct(state, world, act, arg = null) {
   if (!c) return { ok: false, error: 'You have no nomination to fight.' };
   if (act === 'speech') { if (!NOM_SPEECH[arg]) return { ok: false, error: 'Not one of the speeches.' }; c.speech = arg; logLive(state, { kind: 'nomination', private: true, what: `plans this speech for the nomination meeting: ${NOM_SPEECH[arg].label.toLowerCase()}` }); return { ok: true, text: `On the night: ${NOM_SPEECH[arg].label.toLowerCase()}.` }; }
   if (!NOM_ACTS[act]) return { ok: false, error: 'Not possible.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   if ((c.acts[state.week] || 0) >= 2) return { ok: false, error: 'Two pushes a week is all one candidate and a card table can manage. More next week.' };
   const rng = rngFor(state, 'nom-act', act, c.acts[state.week] || 0);
   let text = '', fx = [['stress', 1.2]];
@@ -848,7 +848,7 @@ export function seatAct(state, world, act, arg = null) {
     const sc = seatScene(state, world);
     if (!sc || sc.kind !== 'ask') return { ok: false, error: 'You have no need of a seat, or a by-election is already under way.' };
     if (state.flags?.campaign) return { ok: false, error: 'Not during a general election.' };
-    if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+    if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
     const o = sc.options.find((x) => x.ridingId === arg);
     if (!o) return { ok: false, error: 'Not one of the seats on offer.' };
     const S0 = (L.seat ||= { refused: [] });
@@ -879,7 +879,7 @@ export function seatAct(state, world, act, arg = null) {
   const be = seatBe(state);
   if (!be) return { ok: false, error: 'You have no by-election to fight.' };
   if (!SEAT_ACTS[act]) return { ok: false, error: 'Not possible.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   be.acts ||= {};
   if ((be.acts[state.week] || 0) >= 2) return { ok: false, error: 'Two pushes a week is what one candidate can do and still lead a party. More next week.' };
   const rng = rngFor(state, 'seat-act', act, be.acts[state.week] || 0);

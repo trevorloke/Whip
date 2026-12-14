@@ -112,6 +112,14 @@ export function at(week, day = 0, time = null) {
 }
 /** A week named inside a sentence: "in the week of 12 November 1979". */
 export function inWeekOf(week) { return String(weekOfLabel(week)).replace(/^Week of /, 'in the week of '); }
+/** The turn's dates for labels: '4–17 June 1979' in a two-week turn (this week and the next), else the week. */
+export function turnOfLabel(week) {
+  const two = (st()?.settings?.turnWeeks ?? 2) >= 2;
+  const a = toDate(isoOf(week, 0)), b = toDate(isoOf(week + (two ? 1 : 0), 6));
+  const M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const sameM = a.getUTCMonth() === b.getUTCMonth(), sameY = a.getUTCFullYear() === b.getUTCFullYear();
+  return `${a.getUTCDate()}${sameM && sameY ? '' : ` ${M[a.getUTCMonth()]}`}${sameY ? '' : ` ${a.getUTCFullYear()}`}–${b.getUTCDate()} ${M[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+}
 export function weekOfLabel(week) {
   const d = toDate(isoOf(week, 0));
   return `Week of ${d.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCFullYear()}`;

@@ -343,7 +343,7 @@ export function convAct(state, world, id, act, arg = null, arg2 = null) {
   const S = scene(conv), k = conv.party, pn = partyName(state, k);
   if (act === 'decide') return leaderChoice(state, world, id, arg);
   if (act === 'follow') return followAct(state, world, id, arg, arg2, (h) => spend(state, h));
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   if (act === 'attend') {
     if (state.week !== conv.week || !conv.host) return { ok: false, error: `The convention opens on ${longDate(convDays(conv)[0])}.` };
     if (conv.status === 'held') return { ok: false, error: 'The convention is over.' };
@@ -536,7 +536,7 @@ const WRITE = { pitch: { kind: 'convention_pitch', min: 60 }, resolution: { kind
 export function writeCheck(state, world, id, what, opts = {}) {
   const conv = convById(state, id), W = WRITE[what];
   if (!conv || !W) return { ok: false, error: 'No such piece.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   const role = convRole(state, world, conv), S = scene(conv);
   const beat = beatsOf(conv).find((x) => !S.beats[x]);
   if (what === 'pitch') {

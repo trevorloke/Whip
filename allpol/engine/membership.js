@@ -631,7 +631,7 @@ export const questsView = (state) => mem(state).quests.map((x) => ({ ...x, ...QU
 export function soundOut(state, world, npcId, freeHours) {
   const m = mem(state), p = state.player;
   if (statusOf(state) !== 'independent' || posOf(state) !== 'mp' || !holdsSeat(state)) return { ok: false, error: 'Only an independent member of the House can gather a group of independents.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   if ((m.soundedWeek || 0) === state.week) return { ok: false, error: 'One such conversation a week: these things are noticed.' };
   if (freeHours != null && freeHours < 3) return { ok: false, error: 'Needs 3 free hours this week.' };
   const party = partyOf(state, world, npcId);

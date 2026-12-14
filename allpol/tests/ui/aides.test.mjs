@@ -91,7 +91,7 @@ test('fast-forward: the instructions are offered once, nobody is left on read, a
     for (const h of new Set(hrefs)) {
       const sel = h.startsWith('#pm/slip/') ? '.ui-pm-slip' : h === '#intray' ? '.ui-intray' : h.startsWith('#board/') ? '#ui-main' : '.ui-office';
       await go(h, sel);
-      assert.doesNotMatch(await page.locator('#ui-main').innerText(), /has gone|not on file|Something went wrong|The week is done/, `${h} opens something real`);
+      assert.doesNotMatch(await page.locator('#ui-main').innerText(), /has gone|not on file|Something went wrong|The week is done|The turn is done/, `${h} opens something real`);
     }
     const slipHref = hrefs.find((h) => h.startsWith('#pm/slip/'));
     if (slipHref) { await go(slipHref, '.ui-pm-slip'); assert.match(await page.locator('.ui-pm-slip').innerText(), /A holding reply, sent in your name by/); assert.ok(await page.locator('[data-action="slip"][data-opt="R-call"]').count(), 'and the player can still call back'); }

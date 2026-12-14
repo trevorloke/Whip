@@ -251,7 +251,7 @@ export function pressCase(state, world, act, text = '') {
   if (!app || !['pending', 'deferred'].includes(app.status)) return { ok: false, error: 'You have no application pending.' };
   const A0 = PRESS[act];
   if (!A0) return { ok: false, error: 'Not possible.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   if (act === 'riding' && !hasHome(state)) return { ok: false, error: 'No riding association is concerned in your case.' };
   if (app.pressLog.some((x) => x.week === state.week && x.act === act)) return { ok: false, error: 'Once a week is as hard as that door can be pushed.' };
   if (act !== 'letter' && (app.pressed[act] || 0) >= 2) return { ok: false, error: 'You have made that case twice. More of the same will not move it.' };

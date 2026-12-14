@@ -1,7 +1,7 @@
 // The forum itself (FORUM-UX §1–§4): the board index with this week's briefing, board thread lists, threads with
 // posts and author sidebars, the composer (judged writing costs hours and is graded by the game master; plain posts
 // are free and move nothing), and the panels a thread can carry: a vote to cast, a QP slot, a scrum, a venue.
-import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, words as wc, plural, slipFrom } from '../core.js';
+import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, turnOfLabel, words as wc, plural, slipFrom } from '../core.js';
 import { boardDesc, boardWords, districtName, BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags, subforumsOf, boardSummary, PARENT, SUBFORUMS } from '../forum/boards.js';
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
 import { markRead, markUnread, readCount, saveDraft, draft, ui as fui } from '../forum/store.js';
@@ -32,7 +32,7 @@ function index() {
   const s = st();
   const d = g().view('desk');
   const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>the forum: every room on and off Parliament Hill · ${esc(weekOfLabel(s.week))}</small></h2>${toolbar()}${K.boardIndex(cats)}${K.legend()}</section>`;
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>the forum: every room on and off Parliament Hill · ${esc(turnOfLabel(s.week))}</small></h2>${toolbar()}${K.boardIndex(cats)}${K.legend()}</section>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -83,7 +83,7 @@ function briefing(d) {
   const hooks = (d.hooks || []).slice(0, 6).map((h) => { const [ic, col] = tone(h); return `<li><a class="ui-hook ui-hook--${col}" href="${hookHref(h)}"><span class="ui-hook-ic">${art.icon(ic, { size: 22 })}</span><span>${esc(hookLabel(h))}</span><b aria-hidden="true">›</b></a></li>`; }).join('');
   const bc = d.bigCall;
   const big = bc ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#cf2a2f', size: 96 })}<div><b>${esc(bc.title || bc.label || '')}</b>${bc.text ? `<p>${esc(bc.text)}</p>` : ''}<a class="ui-btn ui-btn--gold" href="${bc.voteId ? `#vote/${bc.voteId}` : bc.action?.type === 'screen' && String(bc.action.ref).startsWith('vote:') ? `#vote/${String(bc.action.ref).slice(5)}` : bc.action?.type === 'compose' ? composeHref(bc.action.ref) : '#house'}">Decide ›</a></div></div>` : '';
-  return `<section class="ui-briefing" aria-label="This week's briefing"><div class="ui-briefing-text"><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>This week on the Hill</h1>${narrative}</div>
+  return `<section class="ui-briefing" aria-label="This turn's briefing"><div class="ui-briefing-text"><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>This turn on the Hill</h1>${narrative}</div>
   <div class="ui-briefing-plate"><h2>On your plate</h2>${hooks ? `<ul class="ui-hooks">${hooks}</ul>` : '<p class="ui-dim">A quiet desk. Read the boards, ring someone, or plan the week.</p>'}<a class="ui-btn ui-btn--ink ui-btn--wide" href="#office">${art.icon('lamp', { size: 18 })} Plan the week in My Office</a></div>
   ${conf || sb.gallup ? `<div class="ui-briefing-state">${sb.gallup?.national ? `<p class="ui-gallup">Gallup, ${esc(weekOfLabel(sb.gallup.week))}: ${Object.entries(sb.gallup.national).filter(([k, v]) => typeof v === 'number' && k !== 'OTH').map(([k, v]) => `${esc(PARTY_SHORT[k] || k)} ${Math.round(v)}%`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : ''}${big}</section>`;
 }

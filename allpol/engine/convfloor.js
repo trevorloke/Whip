@@ -554,7 +554,7 @@ export function followAct(state, world, convId, fid, choice = null, spendHours =
   const f = conv?.followups?.find((x) => x.id === fid);
   if (!f) return { ok: false, error: 'No such task.' };
   if (f.done) return { ok: false, error: 'That is done.' };
-  if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
   if (state.week > f.due) return { ok: false, error: 'The moment has passed: the convention was too long ago.' };
   const refuse = choice === 'refuse';
   if (!refuse && spendHours) { const err = spendHours(f.hours); if (err) return { ok: false, error: err }; }

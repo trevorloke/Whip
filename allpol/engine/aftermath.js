@@ -80,7 +80,7 @@ export function aftermathAct(state, world, id, choice, text = '', freeHours = nu
   const opt = mo.options.find((o) => o.id === choice);
   if (!opt) return { ok: false, error: 'Not one of the choices.' };
   if (opt.hours) {
-    if (state.phase !== 'open') return { ok: false, error: 'The week is done. Go on to the next turn first.' };
+    if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
     if (freeHours != null && opt.hours > freeHours + 1e-9) return { ok: false, error: `Needs ${opt.hours} free hours this week.` };
     p.hours.cardHours = (p.hours.cardHours || 0) + opt.hours;
   }

@@ -26,7 +26,7 @@ import { awayView, instructionsView, aideStop } from './aides.js';
 import { letterOptions } from './post.js';
 import { pollingBrief, campaignView, electionsView } from './elections.js';
 import { whoOf, outletRef, MOOD_EXPRESSION, roleOf } from './who.js';
-import { weekLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek } from './time.js';
+import { weekLabel, turnLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek } from './time.js';
 import { ACTIVITIES, FIXED_SITTING, FIXED_RECESS } from './rules/activities.js';
 const FIXED_BLOCKS = { ...FIXED_SITTING, ...FIXED_RECESS };
 import { METER_LABELS, POSTS } from './rules/thresholds.js';
@@ -66,7 +66,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
   const gmS = gm?.status ? gm.status() : { mode: 'desk', online: false, ink: null };
   const sinfo = safe(() => sittingInfo(world, state.week), null);
   return {
-    week: state.week, dateLabel: weekLabel(state.week), era: state.era || eraOf(state.week), sitting: !!state.house.sitting, phase: state.phase,
+    week: state.week, dateLabel: (state.settings.turnWeeks ?? 2) >= 2 ? turnLabel(state.week) : weekLabel(state.week), weekDates: weekLabel(state.week), era: state.era || eraOf(state.week), sitting: !!state.house.sitting, phase: state.phase,
     sessionLabel: state.flags.campaign && state.electionDue ? (() => { const n = Math.max(0, state.electionDue.week - state.week); return n === 0 ? 'Election campaign: polling day is this week' : `Election campaign: polling day in ${n} week${n === 1 ? '' : 's'}`; })() : sinfo?.label || (state.house.sitting ? 'The House sits' : 'Recess'),
     turnWeeks: state.phase === 'open' && (state.settings.turnWeeks ?? 2) >= 2 ? 2 : 1, parliament: state.parliament || 31, electionDue: state.electionDue || null,
     races: safe(() => racesView(state, world), []),

@@ -43,6 +43,14 @@ export function weekLabel(n) {
   return `${left} – Sun ${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
 }
 
+/** A turn's dates: '4–17 June 1979' for a two-week turn (the week and the next), else the week's own label. */
+export function turnLabel(n, weeks = 2) {
+  if (weeks < 2) return weekLabel(n);
+  const a = new Date(toDay(weekStart(n)) * DAY), b = new Date(toDay(weekEnd(n + 1)) * DAY);
+  const sameM = a.getUTCMonth() === b.getUTCMonth(), sameY = a.getUTCFullYear() === b.getUTCFullYear();
+  return `${a.getUTCDate()}${sameM && sameY ? '' : ` ${MONTHS[a.getUTCMonth()]}`}${sameY ? '' : ` ${a.getUTCFullYear()}`}–${b.getUTCDate()} ${MONTHS[b.getUTCMonth()]} ${b.getUTCFullYear()}`;
+}
+
 /** Calendar weeks since the member's election day (22 May 1979 for the 1979 class), sitting or not. */
 export function weeksInHouseAt(n, electedIso = ELECTION_1979) {
   return Math.max(0, Math.floor((toDay(weekStart(n)) - toDay(electedIso)) / 7));

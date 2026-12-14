@@ -2,8 +2,8 @@
 // presets, add an activity), the in-tray (phone slips, letters, cards, storylets, arcs to pitch), the conversation
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
 import { campaignPanel } from './elections.js';
-import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
-import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag } from '../bridge.js';
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel, turnOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
+import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting } from '../bridge.js';
 import { composeHref } from './forum.js';
 import { openWaiting } from '../kit/waiting.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
@@ -45,18 +45,26 @@ function standBar(b) {
   const v = Math.max(0, Math.min(100, Number(b.value) || 0));
   return `<li class="ui-stand ui-stand--${esc(BAR_COL[b.id] || 'gold')} ui-band--${esc(b.band)}"><span class="ui-stand-dial" style="--v:${v}" aria-hidden="true">${art.icon(BAR_IC[b.id] || 'star', { size: 18 })}</span><div><p class="ui-stand-head"><b>${esc(b.label)}</b><span>${Math.round(v)}</span></p><div class="ui-stand-bar" role="img" aria-label="${esc(b.label)} ${Math.round(v)} of 100"><i style="width:${v}%"></i></div><p class="ui-stand-parts">${(b.parts || []).map((x) => `<span>${esc(partText(x))}</span>`).join('')}</p></div></li>`;
 }
+// the calendar shows both weeks of a two-week turn (the plan runs in each)
+function diaryTurn(s, d, days, left) {
+  const two = (s.settings?.turnWeeks ?? 2) >= 2, posn = s.player.position || 'mp';
+  const one = art.diary(days, { weekLabel: two ? `First week: ${weekLabel(s.week)}` : weekLabel(s.week), hoursLeft: left });
+  if (!two) return one;
+  const days2 = diaryFor(W(), s.week + 1, { sitting: isSitting(W(), s.week + 1), member: posn === 'mp', caucus: posn === 'mp' || posn === 'senator' });
+  return `${one}${art.diary(days2, { weekLabel: `Second week: ${weekLabel(s.week + 1)}`, hoursLeft: left })}<p class="ui-help">Your plan runs in each of the turn's two weeks; anything that needs you stops the turn after the first.</p>`;
+}
 function desk() {
   const s = st();
   const d = g().view('desk');
-  if (d.phase === 'wrap') return `<section class="ui-panel"><h2>The week is done.</h2><p>Read the wrap before the next week opens.</p><a class="ui-btn ui-btn--gold" href="#wrap/${s.week}">The week in review</a></section>`;
+  if (d.phase === 'wrap') return `<section class="ui-panel"><h2>The turn is done.</h2><p>Read the turn in review before the next turn opens.</p><a class="ui-btn ui-btn--gold" href="#wrap/${s.week}">The week in review</a></section>`;
   const left = hoursLeft(d);
   const posn = s.player.position || 'mp';
   const days = diaryFor(W(), s.week, { sitting: d.sitting, member: posn === 'mp', caucus: posn === 'mp' || posn === 'senator' });
   const me = who(s.player.id);
   const intray = d.briefing.intray || {};
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);
-  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? 'each week of this two-week turn (your plan runs both weeks)' : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>
-  <div class="ui-diary-wrap">${art.diary(days, { weekLabel: weekOfLabel(s.week), hoursLeft: left })}</div>
+  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>
+  <div class="ui-diary-wrap">${diaryTurn(s, d, days, left)}</div>
   <div class="ui-office-grid">
     <div class="ui-office-main">
       ${planner(d, left)}
@@ -73,7 +81,7 @@ function desk() {
       ${d.wire.length ? art.wireStrip(d.wire.map((x) => (typeof x === 'string' ? { text: x } : x))) : ''}
     </div>
   </div>
-  <div class="ui-endbar"><button type="button" class="ui-btn" data-action="hold-week" title="End the week quietly: nothing new is started">Hold the week</button><a class="ui-btn ui-btn--gold" href="#office/end">End the week ›</a></div></section>`;
+  <div class="ui-endbar"><button type="button" class="ui-btn" data-action="hold-week" title="End the turn quietly: nothing new is started">Hold the turn</button><a class="ui-btn ui-btn--gold" href="#office/end">End the turn ›</a></div></section>`;
 }
 const WRITE_COL = { press_release: 'orange', so43: 'gold', qp_question: 'lib', maiden_speech: 'green', caucus_speech: 'pc', caucus_submission: 'sky', pitch_letter: 'plum' };
 function writeLinks(d) {
@@ -102,7 +110,7 @@ function planner(d, left) {
   const pct = (x) => Math.max(0, Math.min(100, (x / Math.max(1, d.hours.budget)) * 100)).toFixed(1);
   const fixedH = d.hours.fixed.filter((f) => f.accepted).reduce((n, f) => n + (Number(f.hours) || 0), 0);
   const talk = (st().player.hours.talkHours || 0) + (st().player.hours.cardHours || 0);
-  return `<section class="ui-panel ui-planner"><h2>${art.icon('lamp', { size: 20 })} The week's hours</h2>
+  return `<section class="ui-panel ui-planner"><h2>${art.icon('lamp', { size: 20 })} This turn's hours</h2>
   <div class="ui-hourbank" role="img" aria-label="${esc(`${left} of ${d.hours.budget} hours free; ${Math.round(used * 10) / 10} planned; ${fixedH} accepted`)}"><i class="ui-hb-fixed" style="width:${pct(fixedH)}%"></i><i class="ui-hb-plan" style="width:${pct(used)}%"></i><i class="ui-hb-talk" style="width:${pct(talk)}%"></i></div>
   <p class="ui-hourbank-key"><span><i class="ui-hb-free"></i><b>${esc(left)} h</b> free</span><span><i class="ui-hb-plan"></i>${Math.round(used * 10) / 10} h planned</span>${talk ? `<span><i class="ui-hb-talk"></i>${Math.round(talk * 10) / 10} h talking and cards</span>` : ''}${fixedH ? `<span><i class="ui-hb-fixed"></i>${fixedH} h accepted</span>` : ''}</p>
   ${d.hours.fixed.length ? `<div class="ui-invites"><p class="ui-kicker">${art.icon('envelope', { size: 14 })} Invitations this week: nothing is booked until you say yes</p><ul>${d.hours.fixed.map((f) => `<li class="${f.accepted ? 'is-yes' : f.declined ? 'is-no' : ''}"><span><b>${esc(f.label)}</b> ${f.hours} h${f.withDuty ? ' <span class="ui-dim">(comes with House duty)</span>' : ''}</span>${f.withDuty ? `<span class="ui-chip">${f.accepted ? 'booked' : 'not needed'}</span>` : `<span class="ui-invite-btns"><button type="button" class="ui-pill${f.accepted ? ' is-on' : ''}" data-action="invite" data-block="${esc(f.id)}" data-yes="1" aria-pressed="${f.accepted}">I'll be there</button><button type="button" class="ui-pill${f.declined ? ' is-on' : ''}" data-action="invite" data-block="${esc(f.id)}" data-yes="0" aria-pressed="${f.declined}">Send regrets</button></span>`}</li>`).join('')}</ul></div>` : ''}
@@ -183,20 +191,20 @@ function endWeekPage() {
   const left = hoursLeft(d);
   const pending = s.player.position && s.player.position !== 'mp' ? [] : s.house.pendingVotes.filter((v) => !v.playerVote && v.week <= s.week);
   const slips = (s.inbox.slips || []).filter((x) => !x.answered && x.lapseWeek === s.week);
-  return `<section class="ui-endweek"><header class="ui-pagehead"><h1>End the week</h1><p>${esc(weekOfLabel(s.week))}</p></header>
+  return `<section class="ui-endweek"><header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
   <ul class="ui-checklist">
     <li class="${left > 0 ? 'is-warn' : 'is-ok'}">${left > 0 ? `${left} hours unplanned. They become rest.` : 'Every hour is spoken for.'}</li>
     ${pending.map((v) => `<li class="is-warn">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>. The whip's line is ${esc(v.line)}; with no decision you vote with it.</li>`).join('')}
-    ${slips.map((x) => `<li class="is-warn">${esc(slipFrom(x)?.name || 'Someone')}'s message lapses this week.</li>`).join('')}
+    ${slips.map((x) => `<li class="is-warn">${esc(slipFrom(x)?.name || 'Someone')}'s message lapses this turn.</li>`).join('')}
   </ul>
   <p class="ui-help">While the turn is written up you can watch it happen, read the wire, and play the whip’s count.</p>
-  <div class="ui-endbar"><a class="ui-btn" href="#office">Back to the office</a><button type="button" class="ui-btn ui-btn--gold" data-action="commit-week">Commit the week</button></div></section>`;
+  <div class="ui-endbar"><a class="ui-btn" href="#office">Back to the office</a><button type="button" class="ui-btn ui-btn--gold" data-action="commit-week">End the turn</button></div></section>`;
 }
 async function commitWeek(hold = false) {
   if (S.busy) return;
   S.busy = true;
   const two = !hold && g().pairsNext?.({ hold });
-  const wait = openWaiting({ kicker: weekOfLabel(st().week), title: two ? 'The fortnight is being written' : 'The week is being written', sub: 'The House sits, the Gallery files, the papers go to press.', readyText: 'The papers are on your desk.', goLabel: 'Read the wrap ›' });
+  const wait = openWaiting({ kicker: turnOfLabel(st().week), title: two ? 'The fortnight is being written' : 'The week is being written', sub: 'The House sits, the Gallery files, the papers go to press.', readyText: 'The papers are on your desk.', goLabel: 'Read the wrap ›' });
   try {
     const wrap = await g().endWeek({ hold, onProgress: (p) => wait.progress(p) });
     touch();
