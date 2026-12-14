@@ -109,7 +109,7 @@ function render() {
   out.push(section('issue', 'A whole newspaper issue', 'Front page, full article pages with datelines, bylines with the reporter\'s face, pull quotes, quotes from NPCs and the player, links to the board threads; editorial, columns, letters, cartoon, poll and obituaries.',
     A.newspaperIssue(F.ISSUE, { mode })));
   // ---------------------------------------------------------------- broadcast
-  out.push(section('broadcast', 'TV and radio', 'CBC's The National and the other title cards; a generic local open-line phone-in.',
+  out.push(section('broadcast', 'TV and radio', 'CBC\'s The National and the other title cards; a generic local open-line phone-in.',
     `<div class="g-grid" style="--min:320px">${A.tvCard(F.FEED.tv, { mode })}${A.radioCard(F.FEED.radio, { mode })}</div>`
     + `<h3 class="g-sub">The real programmes (our own title cards)</h3><div class="g-grid" style="--min:320px">${[['The National', 'CBC'], ['Le Téléjournal', 'Radio-Canada'], ['CTV National News', 'CTV']].map(([show, network]) => A.tvCard({ ...F.FEED.tv, show, network })).join('')}${A.radioCard({ ...F.FEED.radio, show: 'As It Happens', station: 'CBC Radio' })}</div>`));
   // ---------------------------------------------------------------- cartoons

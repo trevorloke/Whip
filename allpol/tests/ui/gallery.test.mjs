@@ -1,6 +1,6 @@
 // The art gallery in a real browser (ARCH §13.3): art/gallery.html at 390 and 1280 px, no console errors,
-// no requests beyond Google Fonts, no horizontal scroll; screenshots into tests/art/shots/ (gitignored).
-// Run: node --test tests/art/gallery.test.mjs   (needs Playwright; set PLAYWRIGHT_PATH if it is not resolvable)
+// no requests beyond Google Fonts, no horizontal scroll; screenshots into tests/ui/shots/gallery/ (gitignored).
+// Part of npm run test:ui. Run alone: node --test tests/ui/gallery.test.mjs   (needs Playwright; set PLAYWRIGHT_PATH if it is not resolvable)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const SHOTS = path.join(ROOT, 'tests/art/shots');
+const SHOTS = path.join(ROOT, 'tests/ui/shots/gallery');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.md': 'text/plain' };
 
 async function loadPlaywright() {

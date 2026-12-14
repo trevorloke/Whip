@@ -599,7 +599,7 @@ Stamps and seals (FILED on submit, SENT on a letter, PASSED/DEFEATED on votes, S
 
 ### 9.10 The gallery (`art/gallery.html`)
 
-A dev page (served, not linked) showing every emblem variant, 40 seeded caricatures at every size and expression, every hand-tuned real look beside its photo, the map, the chamber with a test division, every news component with fixture data, every scene, badge and stamp, in both light and dark backgrounds and at 390 px. `tests/art/gallery.test.mjs` screenshots it (Playwright) for review.
+A dev page (served, not linked) showing every emblem variant, 40 seeded caricatures at every size and expression, every hand-tuned real look beside its photo, the map, the chamber with a test division, every news component with fixture data, every scene, badge and stamp, in both light and dark backgrounds and at 390 px. `tests/ui/gallery.test.mjs` screenshots it (Playwright) for review.
 ---
 
 ## 10. M1a screens and navigation (CLIENT)
@@ -696,7 +696,7 @@ JSON parses; every file matches its §4.2 schema; every real person's id equals 
 - Map: 12 provinces/territories with `data-prov`, the NWT as one shape; labels for all; the text table equivalent matches.
 - Chamber: 282 seats + Speaker; government on the Speaker's right; `animateDivision` resolves under reduced motion immediately.
 - Size budget: `assets/` ≤ 8 MB, `art/` ≤ 400 KB.
-- `gallery.test.mjs`: loads `art/gallery.html` at 390 and 1280 px, no console errors, no horizontal scroll, screenshots into `tests/art/shots/` (gitignored).
+- `gallery.test.mjs`: loads `art/gallery.html` at 390 and 1280 px, no console errors, no horizontal scroll, screenshots into `tests/ui/shots/gallery/` (gitignored); it lives in `tests/ui/` and runs with `npm run test:ui`.
 
 ### 13.4 UI (`tests/ui/*.test.mjs`, CLIENT; Playwright)
 - `const require = createRequire(import.meta.url); const { chromium } = require('playwright');` then `chromium.launch()`. **Never run `playwright install`.**
