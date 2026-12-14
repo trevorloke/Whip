@@ -5,7 +5,7 @@
 import { S, g, st, W, rng, who, at, touch } from '../core.js';
 import { ACTIVITIES, DOC_KINDS, availableActivities } from '../bridge.js';
 import { KINDS, findThread } from './boards.js';
-import { addPosts, createThread, newId } from './store.js';
+import { addPosts, createThread, newId, postsFor } from './store.js';
 import { repliesFor, canned } from './chatter.js';
 import { deskAnswer } from '../../engine/askgm.js';
 
@@ -65,7 +65,7 @@ export async function postWriting(place, { kind, text, title = '', supplementary
   }
   posts.push({ id: newId('p'), author: null, week: s.week, day: dayFor(kind), time: '18:00', kind: 'gm', label: res.desk ? "The aide's read" : 'Game Master', title: narrationTitle(res, kind), body: narration(res, kind), result: { band: bandLabel(res.band), preview: (res.preview || []).map((p) => ({ meter: meterLabel(p.meter), delta: p.delta })), strongest: res.strongest, weakest: res.weakest, advice: res.advice || [], rewrite: res.rewrite }, docId, heckle: res.heckle });
   if (res.pickup?.headline) posts.push({ id: newId('p'), author: null, week: s.week, day: 4, time: '06:00', kind: 'system', body: `${res.pickup.outlet?.name || 'The papers'} picks it up: "${res.pickup.headline}"` });
-  if (!release) for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, band: res.band, seed: docId })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: Math.min(6, dayFor(kind) + 1), time: '09:30', kind: 'post', body: [r.text], expression: r.mood === 'friendly' ? 'smile' : r.mood === 'hostile' ? 'frown' : r.mood === 'guarded' ? 'worried' : 'neutral' });
+  if (!release) for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, band: res.band, seed: docId, threadId, prior: priorOf(threadId), published: !!DOC_KINDS[docKind]?.public || ['news_story', 'column', 'op_ed', 'statement', 'press_release', 'letter_to_editor'].includes(docKind) })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: Math.min(6, dayFor(kind) + 1), time: '09:30', kind: 'post', body: [r.text], expression: r.mood === 'friendly' ? 'smile' : r.mood === 'hostile' ? 'frown' : r.mood === 'guarded' ? 'worried' : 'neutral' });
   addPosts(threadId, posts);
   await game.autosave?.();
   return { threadId, result: res, docId, plan };
@@ -89,7 +89,7 @@ export async function postPlain(place, { kind, text, title = '' }) {
     posts.push({ id: newId('p'), author: null, week: s.week, day: 2, time: '20:05', kind: 'gm', label: 'Game Master', body });
   }
   else if (kind === 'suggestion') posts.push({ id: newId('p'), author: null, week: s.week, day: 2, time: '20:05', kind: 'system', body: 'Noted with thanks. Suggestions are kept with your save.' });
-  else for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, seed: threadId })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: 3, time: '10:00', kind: 'post', body: [r.text] });
+  else for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, seed: threadId, threadId, prior: priorOf(threadId), published: false })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: 3, time: '10:00', kind: 'post', body: [r.text] });
   addPosts(threadId, posts);
   await g().autosave?.();
   return { threadId };
@@ -100,6 +100,8 @@ function startThread(board, title, kind, meta = null) {
   createThread({ id, board, title: String(title).slice(0, 90), starter: s.player.id, week: s.week, tags: kind === 'press_release' ? ['Press release'] : [], kind, meta });
   return id;
 }
+/** The words already in a thread (a reply never repeats one of its templates). */
+const priorOf = (threadId) => { const t = findThreadSafe(threadId); return [...(t?.allPosts || []), ...postsFor(threadId)].map((x) => (Array.isArray(x.body) ? x.body.join(' ') : String(x.body || ''))); };
 const findThreadSafe = (id) => { try { return findThread(id); } catch { return null; } };
 const boardOf = (threadId) => (st().ui?.threads?.[threadId]?.board) || String(threadId).split('-')[0];
 const firstWords = (t) => String(t).trim().split(/\s+/).slice(0, 8).join(' ') + (String(t).trim().split(/\s+/).length > 8 ? '…' : '');

@@ -5,7 +5,8 @@
 // Words attributed to real people are invented and are never presented as quotations (the footer says so).
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { issueLabel, lowerLead, ministersNow, officersNow, leadersNow, issueLive, hasRiding, homeBase } from '../bridge.js';
-import { lineOf } from '../../engine/copydesk.js';
+import { lineOf, situation } from '../../engine/copydesk.js';
+import { issueOfText } from '../../engine/applause.js';
 import { firstSentence as firstOf, stripLead, quotableSentences } from '../../engine/util.js';
 export { issueLabel, lowerLead };
 
@@ -236,43 +237,136 @@ const FOLLOW = {
   reporter: ['What is the number?', 'When does it happen?', 'Who is against it?', 'Can I have that on the record?'],
   member: ['When will we see it in the riding?', 'Who do we write to?', 'Will the leader say the same thing?'],
 };
-/** Three to five NPC replies to a player's post on a board: colleagues, critics, reporters, members, each answering the post itself. */
-export function repliesFor(board, text, { week, band = null, seed = '' } = {}) {
+// ------------------------------------------------------------------------------------------------ the reply planner
+// What the player said, sentence by sentence: a question gets an answer (the replier's party line on the issue, or
+// a fact of the game), a proposal is weighed by what it costs and who pays, a claim is agreed with or rebutted by
+// side, a fact is checked against the game's own figures.
+const PROPOSAL = /\b(should|must|ought to|we need|i propose|i am calling|i call on|calling on|let us|let's|i will move|i would move|i'd like to see|bring (it|.+) forward|put .* on the table)\b/i;
+const NUMBERISH = /\d|\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|hundred|thousand|million|billion|per cent|percent|half)\b/i;
+export function classify(sentence) {
+  const s = String(sentence || '').trim();
+  if (/\?["”']?$/.test(s)) return 'question';
+  if (PROPOSAL.test(s)) return 'proposal';
+  if (NUMBERISH.test(s)) return 'fact';
+  return 'claim';
+}
+export function planReplies(text) {
+  const sents = sentsOf(text);
+  const order = { question: 0, proposal: 1, claim: 2, fact: 3 };
+  return sents.map((s, i) => ({ s, kind: classify(s), i })).sort((a, b) => order[a.kind] - order[b.kind] || a.i - b.i);
+}
+// who pays for a proposal, by its words
+function payer(t) {
+  const x = String(t).toLowerCase();
+  if (/tax|excise|levy|duty/.test(x)) return 'the taxpayer at the pump and the till';
+  if (/loan|guarantee|bail|subsid|grant/.test(x)) return 'the Treasury, if the guarantee is ever called';
+  if (/province|provincial|premier/.test(x)) return 'the provinces, which will want to be asked first';
+  if (/rate|interest|mortgage|bank/.test(x)) return 'the borrowers, and the dollar';
+  if (/job|plant|mill|worker|union|wage/.test(x)) return 'the employer first and the UI fund after';
+  if (/farm|wheat|grain|fish|fisher/.test(x)) return 'the producers, through the boards';
+  return 'somebody who has not been asked yet';
+}
+// a figure from the game, for an answer that needs one
+function gameFact(k, about = '') {
+  try {
+    const S = situation(st(), W());
+    const rate = S.econ?.prime != null ? `The prime rate is ${S.econ.prime} per cent this week.` : null, jobs = S.econ?.unemployment != null ? `Unemployment is ${S.econ.unemployment} per cent.` : null, prices = S.econ?.cpi != null ? `Prices are up ${S.econ.cpi} per cent on the year.` : null, seats = S.seats?.[S.gov] ? `The government has ${S.seats[S.gov]} seats of ${S.total}, and needs ${S.majority} to carry a vote alone.` : null;
+    const x = String(about).toLowerCase();
+    const fit = /rate|mortgage|interest|bank|borrow/.test(x) ? rate : /job|unemploy|plant|mill|layoff|work/.test(x) ? jobs : /price|inflation|cost of living|grocer/.test(x) ? prices : /vote|seat|minority|majority|election/.test(x) ? seats : null;
+    if (fit) return fit;
+    const f = [rate, jobs, prices, seats].filter(Boolean);
+    return f.length ? f[k % f.length] : null;
+  } catch { return null; }
+}
+const PLAN = {
+  question: {
+    same: ['To your question ("{q}"): our answer is "{line}" It is the line, and for once it is also the truth.', 'You asked "{q}" The short answer is "{line}" The long answer is in the leader\'s office, and I have asked for it.', '"{q}" Fair question. {fact} That is the number I would build the answer on.'],
+    other: ['You asked "{q}" Here is our answer, since the government will not give one: "{line}"', '"{q}" I will answer it, because nobody on your side has. {fact}', 'On "{q}": we have been clear. "{line}" The member may not like the answer, but it is an answer.'],
+    reporter: ['"{q}" I put the same question to the minister\'s office this morning. The answer was "{line}", which is not quite an answer. {fact}', 'You asked "{q}" The figure I have is this: {fact} Whether anyone in this building will stand behind it is another matter.'],
+    member: ['"{q}" At our riding executive we asked the same thing. The answer we got was "{line}" I would like a better one.', 'You asked "{q}" {fact} That is what people at the coffee shop already know.'],
+  },
+  proposal: {
+    same: ['"{q}" I would support it. The cost falls on {payer}, and we should say so before the other side does.', 'On "{q}": good, if we can put a price on it. It comes out of {payer}; caucus will want the figure.', '"{q}" I like it. Who carries it in committee? The money comes from {payer}, and the Treasury Board will ask.'],
+    other: ['"{q}" And who pays? {payer}. The member has not said how much.', 'The member proposes "{q}" It sounds generous until you notice that the bill goes to {payer}.', '"{q}" We could support something like it, costed and with the provinces consulted. As written, it lands on {payer}.'],
+    reporter: ['"{q}" What does it cost, and who pays? My guess is {payer}. Will you confirm a figure on the record?', 'You propose "{q}" Has anyone in your own party costed it? The bill would land on {payer}.'],
+    member: ['"{q}" Fine, but who pays? At the plant gate they will say {payer}.', '"{q}" I would sign that petition. Just tell us what it costs before somebody else does.'],
+  },
+  claim: {
+    same: ['"{q}" Agreed, and I will say it in my own riding this weekend.', 'You wrote "{q}" That is the argument, and you made it better than the leader\'s office did.', '"{q}" Yes. The trick is to keep saying it after the papers lose interest.'],
+    other: ['"{q}" That is not how it looks from this side of the House. Our line is "{line}"', 'You wrote "{q}" The record says otherwise, and the record is printed.', '"{q}" A claim is not a policy. Show me the vote that backs it.'],
+    reporter: ['"{q}" Is that the party\'s position or your own?', 'You wrote "{q}" Who in your own party disagrees? There is always somebody.'],
+    member: ['"{q}" Good. Now say it where the leader can hear it.', '"{q}" We have been saying that in the riding associations since the spring.'],
+  },
+  fact: {
+    same: ['"{q}" The figure is right, and it should be on every leaflet. {fact}', 'You wrote "{q}" Good: a number. {fact} Put the two side by side and the argument makes itself.'],
+    other: ['"{q}" The figure is selective. {fact}', 'You cite "{q}" Here is the other number the member left out: {fact}'],
+    reporter: ['"{q}" I checked. {fact} The member\'s figure holds, as far as I can tell.', '"{q}" Where does the figure come from? I will need the source before I print it.'],
+    member: ['"{q}" That is the number people at home feel. {fact}', '"{q}" Put that on a card for the canvassers.'],
+  },
+};
+// press pieces: the people it is about and the people who read it (only on pieces the player published)
+const hashN = (...parts) => { let h = 2166136261; for (const c of parts.join('|')) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
+const MEMBER_NAMES = [['Doug Ferrier', 'Brandon'], ['Marion Keats', 'Truro'], ['Ron Lesperance', 'Sudbury'], ['Gwen Talbot', 'Kamloops'], ['Hector MacRae', 'Antigonish'], ['Lorna Pettigrew', 'Owen Sound'], ['Stan Wojcik', 'Thunder Bay'], ['Yvette Daigle', 'Moncton'], ['Bill Kostiuk', 'Yorkton'], ['Ruth Ainslie', 'Belleville']];
+/** A party member who posts: one fixed person per thread and slot (the same id every time, so the sidebar's count holds). */
+function memberOf(tid, slot) {
+  const [name, town] = MEMBER_NAMES[hashN(tid, 'member', slot) % MEMBER_NAMES.length];
+  return extra(`gen_member_${name.toLowerCase().replace(/[^a-z]+/g, '_')}`, name, `Party member, ${town}`);
+}
+/**
+ * Three to five NPC replies to a player's post on a board, each answering what the post actually said (the reply
+ * planner above). One fixed person per role and slot in a thread (seeded by the thread's id), never the same template
+ * twice in a thread (`prior`: the thread's posts so far), and the press's own reactions only on pieces the player
+ * published (`published`).
+ */
+export function repliesFor(board, text, { week, band = null, seed = '', threadId = null, prior = [], published = false } = {}) {
+  const tid = threadId || seed || board;
   const r = rng('reply', board, week, seed, text.length);
   const s = st();
   const mood = band === 'triumph' || band === 'success' ? 'friendly' : band === 'flop' || band === 'backfire' ? 'hostile' : r.pick(['friendly', 'neutral', 'guarded']);
-  const topic = liveIssues(week)[0] ? issueLabel(liveIssues(week)[0]) : 'this';
   const mine = s.player.party;
   const pcs = mpsOf(mine), others = ['PC', 'LIB', 'NDP'].filter((p) => p !== mine).flatMap((p) => mpsOf(p).slice(0, 30));
-  const sents = sentsOf(text);
-  const ranked = sents.slice().sort((a, b) => Math.abs(a.split(' ').length - 13) - Math.abs(b.split(' ').length - 13));
-  const out = [];
-  const used = new Set();
-  // a reporter's piece is answered by the people it is about and the people who read it, never by "caucus colleagues"
-  const press = s.player.position === 'media';
-  const add = (id, role0, m, intent, archetype0 = role0 === 'reporter' ? 'reporter' : 'any') => {
-    if (!id || used.has(id)) return; used.add(id);
-    const role = press && (role0 === 'colleague' || role0 === 'rival') ? 'subject' : role0;
-    const archetype = archetype0;
-    if (press) { const q0 = ranked.length ? ranked[out.length % ranked.length] : null; const e0 = q0 ? r.pick(ENGAGE[role === 'reporter' ? 'peer' : 'subject'][m] || ENGAGE[role === 'reporter' ? 'peer' : 'subject'].neutral).replace('{q}', clip(q0) + (/[.!?…]$/.test(clip(q0)) ? '' : '.')) : ''; out.push({ author: id, text: [e0, r.pick(FOLLOW[role === 'reporter' ? 'peer' : 'subject'])].filter(Boolean).join(' '), mood: m }); return; }
-    const q = ranked.length ? ranked[out.length % ranked.length] : null;
-    const base = canned(archetype, { mood: m, intent, r, vars: { topic } });
-    const eng = q ? r.pick(ENGAGE[role]?.[m] || ENGAGE[role]?.neutral || ENGAGE.colleague.neutral).replace('{q}', clip(q) + (/[.!?…]$/.test(clip(q)) ? '' : '.')).replace(/\{name\}/g, s.player.name) : '';
-    const follow = /\?\s*$/.test(base) || /\?\s*$/.test(eng) ? '' : r.pick(FOLLOW[role] || FOLLOW.colleague);
-    out.push({ author: id, text: [eng, base, follow].filter(Boolean).join(' '), mood: m });
+  const plan = planReplies(text);
+  const priorText = prior.map((x) => String(x || '')).join('\n');
+  const out = [], used = new Set(), usedT = new Set();
+  const fixed = (pool, role, slot) => { if (!pool.length) return null; for (let i = 0; i < pool.length; i++) { const id = pool[(hashN(tid, role, slot) + i * 7) % pool.length]; if (!used.has(id)) return id; } return null; };
+  // a template is used once in a thread: its longest fixed fragment must not be in the thread already
+  const pickT = (arr, k) => { for (let i = 0; i < (arr || []).length; i++) { const t = arr[(k + i) % arr.length]; const frag = t.split(/\{[a-z]+\}/).sort((a, b) => b.length - a.length)[0].trim(); if (usedT.has(t) || (frag.length > 12 && priorText.includes(frag))) continue; usedT.add(t); return t; } return null; };
+  const issue = (() => { try { return issueOfText(s, W(), text); } catch { return null; } })() || liveIssues(week)[0] || null;
+  // a reporter's published piece is answered by the people it is about and the people who read it
+  const press = s.player.position === 'media' && published;
+  const reply = (id, role, m) => {
+    if (!id || (typeof id === 'string' && used.has(id))) return;
+    used.add(typeof id === 'string' ? id : id.id);
+    const k = hashN(tid, typeof id === 'string' ? id : id.id, out.length);
+    const item = plan.length ? plan[out.length % plan.length] : null;
+    const q = item ? clip(item.s, 18) + (/[.!?…]$/.test(clip(item.s, 18)) ? '' : item.kind === 'question' ? '?' : '.') : null;
+    if (press) {
+      const pool = ENGAGE[role === 'reporter' ? 'peer' : 'subject'];
+      const e0 = q ? (pickT(pool[m] || pool.neutral, k) || pickT(pool.neutral, k) || '').replace('{q}', q) : '';
+      out.push({ author: id, text: [e0, pickT(FOLLOW[role === 'reporter' ? 'peer' : 'subject'], k)].filter(Boolean).join(' '), mood: m });
+      return;
+    }
+    const party = typeof id === 'string' ? (s.npcs?.[id]?.party || W().npcs[id]?.party || null) : mine;
+    const side = role === 'reporter' ? 'reporter' : role === 'member' ? 'member' : party === mine ? 'same' : 'other';
+    const line = firstSentence(partyLine(issue, side === 'reporter' ? s.government?.party || 'PC' : party || mine) || '');
+    const fact = gameFact(k, `${item?.s || ''} ${text}`);
+    const kinds = item ? [item.kind, 'claim', 'question', 'proposal', 'fact'] : ['claim'];
+    let t = null;
+    for (const kd of kinds) { t = pickT((PLAN[kd][side] || []).filter((x) => (line || !x.includes('{line}')) && (fact || !x.includes('{fact}')) && (q || !x.includes('{q}'))), k); if (t) break; }
+    const body = (t || `${s.player.name} has a point, and I want to think about it before I answer.`).replace('{q}', q || '').replace('{line}', line).replace('{fact}', fact || '').replace('{payer}', item ? payer(item.s) : 'somebody').replace(/\{name\}/g, s.player.name).replace(/\s+/g, ' ').trim();
+    out.push({ author: id, text: body, mood: m });
   };
-  const member = () => extra(`gen_member_${r.int(100, 999)}`, r.pick(['Doug Ferrier', 'Marion Keats', 'Ron Lesperance', 'Gwen Talbot', 'Hector MacRae', 'Lorna Pettigrew', 'Stan Wojcik', 'Yvette Daigle']), 'Party member');
-  const memberPost = (m) => { const q = ranked.length ? ranked[out.length % ranked.length] : null; const w = member(); out.push({ author: w, text: q ? `${r.pick(ENGAGE.member[m] || ENGAGE.member.neutral).replace('{q}', clip(q) + (/…$/.test(clip(q)) ? '' : '.'))}` : r.pick(['Good to hear from you on here. Now tell the leader.', 'Agreed, but who pays for it?']), mood: m }); };
+  const reps = reporters();
   switch (board) {
     case 'caucus': case 'regional_caucus': case 'caucus_committees':
-      add(r.pick(pcs), 'colleague', mood, r.pick(['no_change', 'warmer'])); add(r.pick(pcs), 'colleague', r.pick(['neutral', 'guarded']), 'no_change'); add(r.pick(pcs), 'colleague', mood === 'hostile' ? 'guarded' : r.pick(['friendly', 'neutral']), 'no_change'); if (r.chance(0.5)) add(r.pick(pcs), 'colleague', 'guarded', 'wants_something'); break;
+      reply(fixed(pcs, 'colleague', 0), 'colleague', mood); reply(fixed(pcs, 'colleague', 1), 'colleague', r.pick(['neutral', 'guarded'])); reply(fixed(pcs, 'colleague', 2), 'colleague', mood === 'hostile' ? 'guarded' : 'friendly'); if (r.chance(0.5)) reply(fixed(pcs, 'colleague', 3), 'colleague', 'guarded'); break;
     case 'releases': case 'letters': case 'columns': case 'broadcast': case 'editorials': case 'riding':
-      add(r.pick(reporters()), 'reporter', mood, r.pick(['no_change', 'wants_something'])); add(r.pick(others), 'rival', mood === 'friendly' ? 'guarded' : 'hostile', 'cooler'); add(r.pick(reporters()), 'reporter', r.pick(['neutral', 'guarded']), 'no_change'); if (r.chance(0.6)) add(r.pick(pcs), 'colleague', mood === 'hostile' ? 'guarded' : 'friendly', 'warmer'); break;
+      reply(fixed(reps, 'reporter', 0), 'reporter', mood); reply(fixed(others, 'rival', 0), 'rival', mood === 'friendly' ? 'guarded' : 'hostile'); reply(fixed(reps, 'reporter', 1), 'reporter', r.pick(['neutral', 'guarded'])); if (r.chance(0.6)) reply(fixed(pcs, 'colleague', 0), 'colleague', mood === 'hostile' ? 'guarded' : 'friendly'); break;
     case 'party_forum': case 'hq':
-      memberPost(mood); memberPost(r.pick(['neutral', 'guarded'])); if (r.chance(0.7)) memberPost(mood === 'hostile' ? 'hostile' : 'friendly'); if (r.chance(0.5)) add(r.pick(pcs), 'colleague', 'friendly', 'warmer'); break;
+      reply(memberOf(tid, 0), 'member', mood); reply(memberOf(tid, 1), 'member', r.pick(['neutral', 'guarded'])); if (r.chance(0.7)) reply(memberOf(tid, 2), 'member', mood === 'hostile' ? 'hostile' : 'friendly'); if (r.chance(0.5)) reply(fixed(pcs, 'colleague', 0), 'colleague', 'friendly'); break;
     default:
-      add(r.pick(pcs.slice(0, 40)), 'colleague', mood, r.pick(['no_change', 'warmer'])); add(r.pick(others), 'rival', mood === 'friendly' ? 'neutral' : r.pick(['guarded', 'hostile']), r.pick(['no_change', 'cooler'])); add(r.pick(pcs.slice(0, 40)), 'colleague', r.pick(['neutral', 'guarded']), 'no_change'); if (r.chance(0.5)) add(r.pick(reporters()), 'reporter', r.pick(['neutral', 'guarded']), 'wants_something');
+      reply(fixed(pcs.slice(0, 40), 'colleague', 0), 'colleague', mood); reply(fixed(others, 'rival', 0), 'rival', mood === 'friendly' ? 'neutral' : r.pick(['guarded', 'hostile'])); reply(fixed(pcs.slice(0, 40), 'colleague', 1), 'colleague', r.pick(['neutral', 'guarded'])); if (r.chance(0.5)) reply(fixed(reps, 'reporter', 0), 'reporter', r.pick(['neutral', 'guarded']));
   }
-  return out.filter((x) => x.author);
+  return out.filter((x) => x.author && x.text);
 }
 export { who };
