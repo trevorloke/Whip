@@ -47,6 +47,22 @@ export const HOUSE = F({
   rolesPerBackbenchers: 4,                // about 1 tier-0.5 role per 4 backbenchers (§6.1)
   heckle: { base: 20, risk: 12, edgePlayer: 22, edgeMinister: 10, order: 25, withdraw: 40, clip: 15, rowdy: 10 },
 });
+// The confidence of the House (confidence.js). An opposition party's appetite for an election: its poll standing
+// against its last result, the government's slide, its two-month trend, its money, how soon the voters would be asked
+// again (strongly against for the first year, neutral at about eighteen months), and its leadership. Above zero it
+// votes to bring a minority down; below, it abstains. Tuned so minorities live a median of about eighteen months.
+export const CONFIDENCE = F({
+  pollGain: 0.1, govSlide: 0.05, trend: 0.06, money: 0.5,
+  fatigueFloor: -1.1, fatigueWeeks: 72, fatigueCap: 0.35,
+  race: -0.8, newLeader: -0.25, newLeaderWeeks: 16, drift: 0.25,
+  chestRaise: 0.55, chestBurn: 6,
+  gapAfterSurvive: [8, 16], gapAfterElection: [22, 36],
+  motionChance: 0.6, motionScore: 0.4, budgetGap: 30,
+  accordWeeks: [52, 78], talkCooldown: 8, talkBase: 0.3, talkAppetite: 0.4, governmentTalkMult: 0.7, whipTrust: 60,
+  breakScore: 0.8, breakChance: 0.12,
+  inviteWithin: 52, inviteChance: 0.55,
+  mandateWeeks: 240,
+});
 export const SOCRED_DEAL = F({
   terms: {
     'D-party-status': { label: 'Back party status for the Créditistes by a rule change', score: 30, base: 0.45 },

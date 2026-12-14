@@ -304,23 +304,25 @@ test('the vote follows from the game: band frequencies by the leader\'s conditio
 
 test('a leader voted out is out at once: an interim leader, a race, and a Prime Minister stays as caretaker; the old random review is gone', async () => {
   const g = await game({ seed: 4 });
-  await hold(g, (x) => !!pendingConv(x.state, 'PC')?.done.book);
+  // the governing party's convention (whichever party governs by then: minorities live by play)
+  await hold(g, (x) => !!pendingConv(x.state, x.state.government.party)?.done.book);
   const s = g.state, w = g.world;
-  const c = pendingConv(s, 'PC');
-  const old = s.parties.PC.leaderId;
+  const K = s.government.party;
+  const c = pendingConv(s, K);
+  const old = s.parties[K].leaderId;
   assert.equal(s.government.pm, old);
   // a party in collapse: the delegates' ballot, not a quarterly roll, removes the leader
-  Object.assign(s.parties.PC, { cohesion: 40, leaderSecurity: 30, shocks: 30 });
-  s.polls.latest.avg.PC = 14; s.lastVote = { PC: 36, LIB: 40, NDP: 18, SC: 5 };
-  Object.assign(s.conventions.cycle.PC, { ignored: 3, carry: -3 });   // and a leader who ignored the last convention and stayed on a weak vote
+  Object.assign(s.parties[K], { cohesion: 40, leaderSecurity: 30, shocks: 30 });
+  s.polls.latest.avg[K] = 14; s.lastVote = { PC: 36, LIB: 40, NDP: 18, SC: 5 };
+  Object.assign(s.conventions.cycle[K], { ignored: 3, carry: -3 });   // and a leader who ignored the last convention and stayed on a weak vote
   s.week = c.week;
   finishConvention(s, w, c);
   assert.equal(c.vote.band, 'out', `voted out (${c.vote.pct})`);
   assert.equal(c.aftermath.decision, 'out');
-  assert.notEqual(s.parties.PC.leaderId, old, 'an interim leader leads the party');
-  assert.equal(s.parties.PC.interimLeaderId, s.parties.PC.leaderId);
-  const race = activeRace(s, 'PC');
-  assert.ok(race && race.cause === 'review' && !race.candidates.some((x) => x.id === s.parties.PC.interimLeaderId), 'a race is open and the interim leader is not in it');
+  assert.notEqual(s.parties[K].leaderId, old, 'an interim leader leads the party');
+  assert.equal(s.parties[K].interimLeaderId, s.parties[K].leaderId);
+  const race = activeRace(s, K);
+  assert.ok(race && race.cause === 'review' && !race.candidates.some((x) => x.id === s.parties[K].interimLeaderId), 'a race is open and the interim leader is not in it');
   assert.equal(s.government.pm, old, 'the Prime Minister is not changed by a party ballot');
   assert.ok(s.government.caretaker, 'and stays as a caretaker until the party has chosen');
   assert.ok(race.conventionWeek - s.week <= 14, 'a governing party chooses quickly');

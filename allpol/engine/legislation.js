@@ -118,6 +118,22 @@ function syncParliament(state, world) {
   L.parl = parl; L.next = 2; L.opened = openingWeek(state, world); L.divNo = 0;
   return L;
 }
+/** The session as it stands (a new Parliament synced): the legislative state. */
+export const currentSession = (state, world) => syncParliament(state, world);
+/**
+ * A new session of the same Parliament (a change of government without an election: the Governor General has asked
+ * another party to govern). The old government's bills die on prorogation; the new ministry reads its own Speech from
+ * the Throne at the next sitting. Numbering carries on in the Parliament's list.
+ */
+export function newSession(state, world) {
+  const L = syncParliament(state, world);
+  for (const b of L.bills) if (b.parl === L.parl && (b.status === 'active' || b.status === 'notice')) { b.status = 'died'; b.died = state.week; b.onPaper = null; b.prorogued = true; }
+  for (const w of Object.keys(L.paper)) if (+w > state.week) delete L.paper[w];
+  L.session = (L.session || 1) + 1;
+  L.opened = sittingAfter(world, state.week, 1);
+  L.pledged = [];
+  return L;
+}
 /** The next number in this Parliament's list of recorded divisions (Division No. 1, 2, ...). */
 export function divisionNo(state) {
   const L = legState(state);
@@ -220,6 +236,36 @@ function callBill(state, L, week, rng) {
   for (const x of short) x.held = (x.held || 0) + 1;
   return null;
 }
+/**
+ * What a party could ask for in a supply-and-confidence agreement: the government bills it supports in principle on
+ * the files that lead the polls, not yet law nor already before the House. [{key, issue, title, file, support}]
+ */
+export function accordTerms(state, world, party) {
+  const L = legState(state);
+  const date = weekStart(state.week);
+  const taken = new Set(L.bills.filter((b) => b.status === 'law' || (b.parl === L.parl && (b.status === 'active' || b.status === 'notice'))).map((b) => b.key));
+  for (const x of L.pledged || []) taken.add(x.key);
+  const rank = Object.fromEntries(issueStandings(state, world).map((i, n) => [i.id, n]));
+  const out = [];
+  for (const i of world.issues || []) {
+    const def = ISSUE_BILLS[i.id];
+    if (!def || !issueLive(state, i, date)) continue;
+    const key = `issue-${i.id}`;
+    if (taken.has(key)) continue;
+    const backs = def.support === 'all' || def.support?.[party] === 'yea';
+    if (!backs) continue;
+    out.push({ key, issue: i.id, title: def.title, file: def.file || i.file, support: def.support, own: def.support !== 'all', rank: rank[i.id] ?? 99 });
+  }
+  return out.sort((a, b) => (b.own - a.own) || a.rank - b.rank);
+}
+/** An agreement's price: the bill goes on notice at the next sitting, with the partner party behind it. */
+export function pledgeBill(state, world, term, party) {
+  const L = legState(state);
+  const live = L.bills.find((b) => b.key === term.key && b.parl === L.parl && (b.status === 'active' || b.status === 'notice'));
+  if (live) { live.support = live.support === 'all' ? 'all' : { ...(live.support || {}), [party]: 'yea' }; live.accord = party; return live; }
+  (L.pledged ||= []).push({ key: term.key, issue: term.issue || null, title: term.title, file: term.file, support: term.support === 'all' ? 'all' : { ...(term.support || {}), [party]: 'yea' }, party });
+  return null;
+}
 /** A new government bill on notice for first reading: the year's borrowing authority first, then the live files the polls rank highest, then the year's housekeeping. */
 function newBill(state, world, L, week, rng) {
   const date = weekStart(week), y = +date.slice(0, 4), fy = fiscalYear(date);
@@ -227,6 +273,15 @@ function newBill(state, world, L, week, rng) {
   const law = new Set(L.bills.filter((b) => b.status === 'law').map((b) => b.key));
   const fresh = (k) => !had.has(k) && !law.has(k);
   const cands = [];
+  // a bill promised to a partner in a supply-and-confidence agreement comes first
+  const owed = (L.pledged || []).find((x) => fresh(x.key));
+  if (owed) {
+    L.pledged = L.pledged.filter((x) => x !== owed);
+    const b = { no: L.next, id: `C-${L.next}`, parl: L.parl, key: owed.key, title: owed.title, file: owed.file, issue: owed.issue, support: owed.support, money: false, status: 'notice', at: 'first', due: week, onPaper: null, held: 0, history: [], noticed: week, accord: owed.party };
+    L.next++;
+    L.bills.push(b);
+    return b;
+  }
   const bk = `borrowing-${fy}`;
   if (fresh(bk)) cands.push({ key: bk, title: `the Borrowing Authority bill, ${fy}`, file: 'Finance', money: true, w: 1000 });
   const rank = Object.fromEntries(issueStandings(state, world).map((i) => [i.id, i.important]));
@@ -307,7 +362,11 @@ export function drawPaper(state, world, week) {
   const divide = !throne && !legacy && !budgetWeek;
   if (throne) P.items.push({ kind: 'throne', day: 1 });
   const sup = throne ? null : supplyDue(world, week);
-  if (sup) P.items.push({ ...sup, kind: 'supply', period: sup.kind });
+  // in a minority the estimates are a vote of confidence (confidence.js has put it on the paper): the vote stands for them
+  const supConf = sup ? state.house.pendingVotes.find((v) => v.week === week && v.confidence && v.supply === sup.key) : null;
+  if (sup) P.items.push({ ...sup, kind: 'supply', period: sup.kind, ...(supConf ? { confidence: supConf.id } : {}) });
+  // an opposition motion of confidence takes that week's allotted day
+  const oppConf = state.house.pendingVotes.some((v) => v.week === week && v.confidence && v.sponsor === 'opposition');
   const mains = throne ? null : mainsDue(state, week);
   if (mains) { L.mains[mains] = week; P.items.push({ kind: 'mains', fy: mains, day: 1 }); }
   // what the committees, the report stage and the Senate finish this week
@@ -322,7 +381,7 @@ export function drawPaper(state, world, week) {
     const b = callBill(state, L, week, rng);
     if (b) { const v = billVote(state, b, week, gDay); votes.push(v); P.items.push({ kind: 'vote', vote: v.id, bill: b.id, stage: b.at, day: gDay }); b.onPaper = week; }
   }
-  if (divide && (!votes.length || sup || rng.chance(HOUSE.oppositionDayChance))) {
+  if (divide && !oppConf && (!votes.length || sup || rng.chance(HOUSE.oppositionDayChance))) {
     const days = [1, 2, 3].filter((d) => d !== gDay || !votes.length);
     const oDay = sup ? sup.day : rng.pick(days);
     const od = oppositionDay(state, world, L, week, rng, oDay);
@@ -337,7 +396,7 @@ export function drawPaper(state, world, week) {
   const [lo, hi] = HOUSE.billsInPlay;
   const want = lo + rngFrom(state.seed, L.parl, 'bills-in-play').int(0, hi - lo);
   const moving = live(L).filter((b) => (b.held || 0) < 3).length;
-  let n = throne ? 2 : moving < want ? 1 : 0;
+  let n = throne ? 2 : moving < want || (L.pledged || []).length ? 1 : 0;
   for (; n > 0; n--) {
     const b = newBill(state, world, L, week, rng);
     if (!b) break;
@@ -404,6 +463,7 @@ export function resolvePaper(state, world, week) {
       const od = L.oppDays.find((x) => x.vote === it.vote);
       if (od && d) od.carried = !!d.carried;
     } else if (it.kind === 'supply' && !dissolved) {
+      if (it.confidence && !(state.house.divisions || []).some((d) => d.id === it.confidence && d.survived)) continue;
       (L.supplied ||= {})[it.key] = week;
       out.push({ kind: 'supply', title: it.title });
     }
@@ -457,5 +517,5 @@ export function billsView(state, world) {
 export function paperView(state, world, week) {
   const P = state.house?.leg?.paper?.[week];
   if (!P) return [];
-  return P.items.filter((it) => it.kind !== 'vote').map((it) => ({ kind: it.kind === 'step' ? it.stage : it.kind, day: it.day ?? 2, text: paperText(state, world, it, P), bill: it.bill || null })).filter((x) => x.text);
+  return P.items.filter((it) => it.kind !== 'vote' && !it.confidence).map((it) => ({ kind: it.kind === 'step' ? it.stage : it.kind, day: it.day ?? 2, text: paperText(state, world, it, P), bill: it.bill || null })).filter((x) => x.text);
 }

@@ -1,6 +1,7 @@
 // The engine API the client uses (ARCH §8.1). A Game wraps one state, the world and a GM adapter; every method is a
 // player action from §6.2, and views come from views.js. The engine reads no clock: autosave timestamps come from an
 // injected `now()` (the CLIENT passes one; sims and tests leave it null).
+import { seekAccord as seekAccordC } from './confidence.js';
 import { institutionView, institutionAct, instShown } from './institutions.js';
 import { loadWorld } from './data.js';
 import { catalog, bpPreview, finalize, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN } from './creation.js';
@@ -480,6 +481,8 @@ export class Game {
     const line = partyLine(this.state, v);
     return { ok: true, vote: choice, line, offLine: line !== 'free' && choice !== line };
   }
+  /** Talks for a supply-and-confidence agreement with an opposition party (or, as an opposition leader, the offer of one's own). */
+  seekAccord(party, term = null) { const r = seekAccordC(this.state, this.world, party, term); this.changed(); return r; }
   pinPage(week, outletId) {
     const sb = this.state.press.scrapbook;
     if (!sb.some((x) => x.week === week && x.outletId === outletId)) sb.push({ week, outletId });

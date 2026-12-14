@@ -19,6 +19,7 @@
 // @typedef {{docId, band, score, Q, scores, flags, weakest, strongest, desk, held, preview, pickup, hansard?, heckle?, minister?, edge?, milestones}} DocResult
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
+import { confidenceView } from './confidence.js';
 import { homeBase } from './home.js';
 import { conventionDiary } from './conventions.js';
 import { racesView } from './continuity.js';
@@ -195,6 +196,12 @@ function voteSummary(state, world, v) {
   return { id: v.id, motion: v.motion || v.title, week: v.week, day: v.day ?? null, dateLabel: v.day != null ? dayLabel(v.week, v.day, { year: true }) : null, ahead: v.week > state.week, confidence: !!v.confidence, playerVote: v.playerVote || null, line, tally: safe(() => tallyBand(state, world, v), null),
     kind: v.kind || (v.confidence ? 'confidence' : null), bill: v.bill || null, stage: v.stage || null, text: v.text || null, party: v.party || null, no: v.no ?? null };
 }
+const CONF_STAKES = {
+  throne: 'The address in reply to the Speech from the Throne: the House\'s first word on the new government\'s program. ',
+  budget: 'The budget: the government\'s money, and its first test. ',
+  supply: 'The estimates: without supply the government cannot pay its bills. ',
+  motion: 'The opposition says in so many words that it has no confidence in the government. ',
+};
 const STAKES = {
   second: 'Second reading is the vote on the principle of the bill. If it is defeated, the bill is dead for this Parliament.',
   third: 'Third reading is the House\'s last word on the bill. Carried, it goes to the Senate; defeated, it is dead.',
@@ -247,7 +254,7 @@ export function voteView(state, world, voteId) {
   const b = v.bill && L ? L.bills.find((x) => x.id === v.bill && x.parl === (v.parl ?? L.parl)) : null;
   const pending = state.house.pendingVotes.includes(v);
   return {
-    ...voteSummary(state, world, v), stakes: v.confidence ? 'A confidence vote: if the government loses, Parliament is dissolved.' : STAKES[v.kind === 'opposition' ? 'opposition' : v.stage] || null,
+    ...voteSummary(state, world, v), stakes: v.confidence ? `${CONF_STAKES[v.kind] || ''}A confidence vote: if the government loses, it resigns or asks for a dissolution${(state.parliament || 31) > 31 ? ' (soon after an election the Governor General may send for the second party instead)' : ''}.` : STAKES[v.kind === 'opposition' ? 'opposition' : v.stage] || null,
     bill: b ? safe(() => billView(state, world, b), null) : null,
     arithmetic: pending ? safe(() => houseArithmetic(state, world, v), null) : null,
     socred: { members: sc, terms: deal.terms, scoreBand: deal.score >= 60 ? 'likely' : deal.score >= 35 ? 'possible' : 'unlikely' },
@@ -463,6 +470,7 @@ export function view(state, world, name, opts = {}) {
     case 'aides': return instructionsView(state, world);
     case 'vote': return voteView(state, world, arg);
     case 'bills': return billsView(state, world);
+    case 'confidence': return confidenceView(state, world);
     case 'ending': return endingView(state, world);
     case 'settings': return settingsView(state);
     case 'diary': return diaryView(state, world);
@@ -471,6 +479,6 @@ export function view(state, world, name, opts = {}) {
     default: throw new Error(`unknown view ${name}`);
   }
 }
-export const VIEW_NAMES = ['polls', 'elections', 'desk', 'intray', 'threads', 'house', 'caucus', 'riding', 'rolodex', 'pulse', 'map', 'chamber', 'career', 'feed', 'papers', 'gossip', 'hansard', 'wrap', 'ff', 'ending', 'settings', 'diary', 'bills'];
+export const VIEW_NAMES = ['polls', 'elections', 'desk', 'intray', 'threads', 'house', 'caucus', 'riding', 'rolodex', 'pulse', 'map', 'chamber', 'career', 'feed', 'papers', 'gossip', 'hansard', 'wrap', 'ff', 'ending', 'settings', 'diary', 'bills', 'confidence'];
 function safe(f, dflt) { try { return f(); } catch { return dflt; } }
 void longDate; void availableActivities; void gates; void cartoonView;

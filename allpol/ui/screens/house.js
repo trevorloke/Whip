@@ -26,6 +26,7 @@ function hub() {
   ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}
   <div class="ui-house-grid">
   ${orderPaper(h, s)}
+  ${confidencePanel()}
   ${billsPanel(h)}
   <div class="ui-panel"><h2>Divisions taken</h2>${divs.length ? `<ul class="ui-divs">${divs.map((d) => `<li><a href="#vote/${esc(d.id)}">${art.stamp(d.yeas > d.nays ? 'CARRIED' : 'NEGATIVED', { tone: d.yeas > d.nays ? '#2f8a4c' : '#cf2a2f', size: 70 })}<span><b>${esc(d.title || d.motion || '')}</b> ${d.yeas}–${d.nays} · ${esc(weekOfLabel(d.week))}${d.playerVote ? ` · you voted ${esc(d.playerVote)}` : ''}</span></a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet this Parliament.</p>'}</div></div>
   <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#qp">Question Period, live ›</a> · <a href="#board/qp">The QP board ›</a> · <a href="#pulse">Polls and the map ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#results">Election results ›</a></p></section>`;
@@ -54,6 +55,31 @@ function orderPaper(h, s) {
   ${slots.map((x) => `<p>${art.icon('microphone', { size: 16 })} ${x.slot.maiden ? 'Your maiden question' : 'Your question'}, ${esc(x.dateLabel)}: to ${art.nameTag(x.slot.minister)} on ${esc(x.slot.file)}. <a href="${esc(x.slot.writeHref)}">Write it ›</a></p>`).join('')}
   ${h.maidenSpeechOffered && !h.maiden.speech && mp ? `<p>${art.icon('mace', { size: 16 })} The whip has offered you a slot for your maiden speech. <a href="#compose/commons/maiden_speech">Write it ›</a></p>` : ''}</div>`;
 }
+
+// ------------------------------------------------------------------------------------------------ confidence
+const STANCE = { opposition: 'Would vote the government down', abstain: 'Would sit it out', government: 'Keeps the government in office' };
+/**
+ * The confidence of the House (owner feedback: minority governments live and die by play): where each opposition
+ * party stands on a vote of confidence today and why, the agreements that keep a government in office, the next test,
+ * and, for a member who can broker one, talks for a supply-and-confidence agreement.
+ */
+function confidencePanel() {
+  const c = g().view('confidence');
+  if (!c?.minority) return '';
+  const n = c.count;
+  const kind = { throne: 'the Address in Reply', budget: 'the budget', supply: 'the estimates', motion: 'a motion of non-confidence' };
+  const row = (r) => `<li data-party="${esc(r.party)}" data-stance="${esc(r.stance)}"><div class="ui-conf-head"><b>${esc(r.name)}</b><span>${r.seats} seat${r.seats === 1 ? '' : 's'}</span><em>${esc(STANCE[r.stance] || r.stance)}</em></div>
+    ${r.accord ? `<p class="ui-conf-accord">${art.icon('handshake', { size: 16 })} A supply-and-confidence agreement until ${esc(r.accord.untilLabel)}${r.accord.term ? `, for ${esc(r.accord.term)}` : ''}.</p>` : r.legacy ? '<p class="ui-dim">The Créditistes deal one member at a time: their votes follow the Deal.</p>' : `<p class="ui-dim">${esc(r.reasons.join('; '))}.</p>`}
+    ${r.canTalk ? `<div class="ui-conf-talk"><label>Offer <select data-terms="${esc(r.party)}">${r.terms.length ? r.terms.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('') : '<option value="">no bill: votes for time</option>'}</select></label><button type="button" class="ui-btn" data-action="seek-accord" data-party="${esc(r.party)}">Open talks</button><small>The odds: ${odds(r.odds)}</small></div>` : r.cool ? '<p class="ui-dim">Talks broke off lately: give it a few weeks.</p>' : ''}</li>`;
+  return `<div class="ui-panel ui-confidence"><h2>${art.icon('people', { size: 20 })} The confidence of the House</h2>
+  <p>The ${esc(c.govName)} government has ${c.govSeats} seats of ${c.total}. On a vote of confidence it needs more members behind it than against it. As the parties stand today: <b>${n.forGov}</b> for, <b>${n.against}</b> against, ${n.sitting} sitting it out: <b class="ui-conf-verdict" data-survives="${n.survives}">it would ${n.survives ? 'survive' : 'fall'}</b>.</p>
+  ${c.nextVote ? `<p>${art.icon('ballot_box', { size: 16 })} The next test: <a href="#vote/${esc(c.nextVote.id)}">${esc(c.nextVote.motion)}</a>, ${esc(weekOfLabel(c.nextVote.week))}.</p>` : `<p class="ui-dim">No vote of confidence is on the Order Paper. The estimates, the budget and the opposition's own motions bring them.</p>`}
+  <ul class="ui-conflist">${c.rows.map(row).join('')}</ul>
+  ${c.own ? (c.own.signed ? '<p>Your party keeps the government in office under its agreement.</p>' : c.own.cool ? '<p class="ui-dim">You made the offer lately; the Prime Minister\'s office has not called back.</p>' : `<p><button type="button" class="ui-btn" data-action="seek-accord" data-party="${esc(c.own.party)}">Offer the government your members' votes on confidence</button> <small class="ui-dim">The odds: ${odds(c.own.odds)}</small></p>`) : ''}
+  <p class="ui-help">${esc(c.role.why)}</p>
+  ${c.history.length ? `<p class="ui-dim">Lately: ${c.history.slice(-3).map((x) => `${kind[x.kind] || 'confidence'}, ${x.survived ? 'survived' : 'defeated'} ${x.yeas}–${x.nays} (${esc(weekOfLabel(x.week))})`).join('; ')}.</p>` : ''}</div>`;
+}
+const odds = (p) => (p == null ? 'unknown' : p >= 0.6 ? 'good' : p >= 0.35 ? 'even' : p >= 0.15 ? 'poor' : 'long');
 
 // ------------------------------------------------------------------------------------------------ the bills
 const STAGE_SHORT = { first: '1st', second: '2nd', committee: 'Ctte', report: 'Rpt', third: '3rd', senate: 'Sen', assent: 'RA' };
@@ -208,6 +234,12 @@ export function mount(root, { sub, args }) {
 export async function onAction(act, el) {
   if (act === 'replay-division') { play(document.getElementById('ui-root')); return true; }
   if (act === 'skip-division') { abort?.abort?.(); return true; }
+  if (act === 'seek-accord') {
+    const party = el.dataset.party, term = document.querySelector(`select[data-terms="${party}"]`)?.value || null;
+    const r = g().seekAccord(party, term); touch();
+    toast(esc(r.ok === false ? r.error || 'Not now.' : r.text), { kind: r.signed ? 'info' : 'warn' });
+    S.keepScroll = true; S.render(); return true;
+  }
   if (act === 'cast-vote' && S.route.name === 'vote') { const r = g().setVote(el.dataset.vote, el.dataset.choice); touch(); if (r.offLine) toast('Off the line. The whip will hear of it.', { kind: 'warn' }); S.keepScroll = true; S.render(); return true; }
   return false;
 }

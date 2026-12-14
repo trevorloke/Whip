@@ -84,13 +84,13 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   p.objectiveQuarter = Q.id;
   // 6. House business
   if (state.house.sitting && state.week >= HOUSE.maidenQuestionWeeks[0] && state.week <= HOUSE.maidenQuestionWeeks[1] + 2 && !p.maiden.speech) state.house.maidenSpeechOffered = true;
+  scheduleConfidence(state, world);   // first: a confidence vote takes its day (the estimates, an allotted day)
   scheduleVotes(state, world);
-  scheduleConfidence(state, world);
   qpRoster(state, world);
   // the Order Paper a turn ahead (owner feedback: both weeks of a turn have House business the player can act on):
   // next week's divisions, a confidence vote falling due and the Question Period list go on the paper now, so a
   // two-week turn shows, and lets the player settle, both weeks' business before it is written up
-  if ((state.settings?.turnWeeks ?? 2) >= 2) { scheduleVotes(state, world, state.week + 1); scheduleConfidence(state, world, state.week + 1); qpRoster(state, world, state.week + 1); }
+  if ((state.settings?.turnWeeks ?? 2) >= 2) { scheduleConfidence(state, world, state.week + 1); scheduleVotes(state, world, state.week + 1); qpRoster(state, world, state.week + 1); }
   openSetPieces(state, world);
   // 3. the plan (owner rule 30: the game books no hours for the player). The player's own Standing Plan carries
   // over; otherwise the week opens empty and a preset waits as the aide's suggestion (hours.suggested), which the
@@ -256,7 +256,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
         // the opposition's next motion of non-confidence comes at once (continuity.scheduleConfidence holds the vote);
         // before the December budget vote that vote is already the test
         const follows = !!(govSponsored && next && !state.flags.campaign && state.government?.minority && state.house.nextConfidenceWeek && !state.house.pendingVotes.some((x) => x.confidence));
-        if (follows) state.house.nextConfidenceWeek = Math.min(state.house.nextConfidenceWeek, next);
+        if (follows) { state.house.nextConfidenceWeek = Math.min(state.house.nextConfidenceWeek, next); state.house.nextConfidenceForced = next; }
         anchors.push({ id: `${v.id}-lost`, title: govSponsored ? `The government's defeat on ${what}` : `The government's loss on ${what}`, fired: true, outcome: `${govSponsored ? `The government lost the vote on ${what}, ${res.yeas} to ${res.nays}` : `The House passed ${what} against the government, ${res.yeas} to ${res.nays}`}${follows ? '; the opposition will move non-confidence when the House next sits' : ''}`, division: { yeas: res.yeas, nays: res.nays } });
       }
     }

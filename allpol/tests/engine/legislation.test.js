@@ -78,7 +78,8 @@ test('over two years: no bill number is reused for another title, no stage is ta
   // a recorded division in every sitting week of a sitting Parliament, bar the Throne Speech and the 1979 budget week
   for (const P of papers.values()) {
     if (P.week > s.week || !isSitting(g.world, P.week) || P.items.some((it) => it.kind === 'throne') || (P.parl === 31 && P.week === 28)) continue;
-    assert.ok(P.items.some((it) => it.kind === 'vote'), `week ${P.week}: a division on the paper`);
+    // (a vote of confidence, the estimates in a minority or a motion of non-confidence, stands for the week's business)
+    assert.ok(P.items.some((it) => it.kind === 'vote') || s.house.divisions.some((d) => d.week === P.week && d.confidence), `week ${P.week}: a division on the paper`);
   }
   void W;
 });

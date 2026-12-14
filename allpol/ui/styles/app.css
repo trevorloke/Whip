@@ -841,6 +841,19 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-votes .is-business > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 2px dashed var(--u-edge); background: transparent; font-size: 13px; color: var(--u-text); }
 .ui-votes .is-business small { color: var(--u-dim); }
 /* the bills before Parliament: each bill's stages as a row of pips */
+/* the confidence of the House: each opposition party's stance, its reasons and the talks */
+.ui-conflist { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 10px; }
+.ui-conflist > li { padding: 10px 12px; border: 2.5px solid var(--u-edge); background: var(--u-card2); border-left-width: 8px; }
+.ui-conflist > li[data-stance="opposition"] { border-left-color: #cf2a2f; }
+.ui-conflist > li[data-stance="abstain"] { border-left-color: #b8a46a; }
+.ui-conflist > li[data-stance="government"] { border-left-color: #2f8a4c; }
+.ui-conf-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.ui-conf-head em { font-style: normal; font-weight: 700; margin-left: auto; }
+.ui-conflist p { margin: 6px 0 0; font-size: 14px; }
+.ui-conf-talk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.ui-conf-talk label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; font-size: 14px; }
+.ui-conf-talk select { max-width: 100%; min-width: 0; font: inherit; padding: 6px; border: 2px solid var(--u-edge); background: var(--u-card); color: var(--u-text); }
+.ui-conf-verdict[data-survives="false"] { color: #cf2a2f; }
 .ui-billlist { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 12px; }
 .ui-billlist > li { padding: 10px 12px; border: 2.5px solid var(--u-edge); background: var(--u-card2); }
 .ui-billlist p { margin: 0 0 6px; font-size: 14px; }

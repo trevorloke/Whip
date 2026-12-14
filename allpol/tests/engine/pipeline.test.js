@@ -23,7 +23,9 @@ test('the game never ends: invariants hold through the December vote, the electi
   }
   assert.ok(sawChapter, 'the week-29 chapter note');
   assert.ok(g.state.flags.december_vote_held);
-  if (g.state.log.some((x) => x.type === 'confidence_vote' && !x.survived)) assert.ok(g.state.log.some((x) => x.type === 'general_election'), 'a defeat leads to an election, and play goes on');
+  // every defeat on confidence leads to a dissolution (or, soon after an election, to the second party), and play goes on
+  for (const d of g.state.log.filter((x) => x.type === 'confidence_vote' && !x.survived)) assert.ok(g.state.log.some((x) => (x.type === 'election_called' || x.type === 'invitation') && x.week >= d.week && x.week <= d.week + 1), `the defeat of week ${d.week} leads to an election or a new government`);
+  if (g.state.log.some((x) => x.type === 'confidence_vote' && !x.survived && x.week + 10 < g.week)) assert.ok(g.state.log.some((x) => x.type === 'general_election' || x.type === 'invitation'), 'and the country votes');
 });
 test('the same seed replays exactly', async () => {
   const run = async () => { const g = await game({ seed: 5 }); await holdTo(g, 12); return JSON.stringify(g.state); };

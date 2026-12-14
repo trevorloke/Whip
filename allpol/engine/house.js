@@ -18,6 +18,7 @@ import { oppositionAppetite } from './continuity.js';
 import { outsideCaucus, noteVote, afterConfidence } from './party.js';
 import { hashSeed } from './rng.js';
 import { drawPaper, divisionNo } from './legislation.js';
+import { governmentSeeksAccord, afterConfidenceVote } from './confidence.js';
 const nameOf = (state, world, id) => (id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || null);
 
 // ------------------------------------------------------------------------------------------------ members
@@ -221,13 +222,16 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   // owner feedback 7 Dec: not a replay of history. Each opposition party's appetite for an election (polls, a
   // leaderless party, a fresh mandate) sets how many of its members turn up; a government ahead in the polls
   // also finds the Créditistes easier to hold.
-  const oppBy = historical ? null : oppositionAppetite(state, world);
+  // the government, about to lose, makes a last offer to a party that does not want an election (confidence.js)
+  const accord = historical || voteId === 'V-1979-12-13' ? null : governmentSeeksAccord(state, world, v);
+  const oppBy = historical ? null : oppositionAppetite(state, world, { legacy: voteId === 'V-1979-12-13' });
   const avg = state.polls?.latest?.avg || {};
   const gov = state.government?.party || 'PC';
   const rival = Math.max(0, ...Object.entries(avg).filter(([k]) => k !== gov).map(([, x]) => x));
-  const scLean = !historical && (dealScore(state, world) + Math.max(0, (avg[gov] || 0) - rival) * 2) >= HOUSE.socredDealBar ? 'government' : null;
+  const scLean = !historical && (state.parliament || 31) === 31 && (dealScore(state, world) + Math.max(0, (avg[gov] || 0) - rival) * 2) >= HOUSE.socredDealBar ? 'government' : null;
   const res = division(state, world, { id: voteId, title: v.motion, sponsor: v.sponsor || 'opposition', moverId: v.moverId || null, stances: v.stances || null }, { confidence: true, historical, playerVote, rngKey: voteId === 'V-1979-12-13' ? 'confidence' : `confidence-${voteId}`, pcAttendance: delayed ? 0.995 : null, oppBy, socred: scLean });
   res.delayed = delayed;
+  res.accord = accord || null;
   res.dealScore = state.house.deal.SC.score;
   const mine = res.byMp[p.id];
   const ctr = objCounters(state);
@@ -273,7 +277,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   state.flags.december_vote_held = true;
   // SoCred members remember the deal
   if (res.socred === 'government') for (const id of state.house.deal.SC.brokers || []) addMemory(state, world, id, { what: 'kept the government alive on your terms', effect: 5, salience: 4, tags: ['deal'] });
-  const rec = { id: voteId, no: divisionNo(state) ?? undefined, week: state.week, day: v.day ?? undefined, title: v.motion, confidence: true, sponsor: v.sponsor || 'opposition', line: myLine === 'free' ? null : myLine, free: myLine === 'free' || undefined, stances: v.stances || undefined, kind: v.kind || undefined, yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
+  const rec = { id: voteId, no: divisionNo(state) ?? undefined, week: state.week, day: v.day ?? undefined, title: v.motion, confidence: true, sponsor: v.sponsor || 'opposition', line: myLine === 'free' ? null : myLine, free: myLine === 'free' || undefined, stances: v.stances || undefined, kind: v.kind || undefined, short: v.short || undefined, text: v.text || undefined, party: v.party || undefined, supply: v.supply || undefined, accord: res.accord?.party || undefined, yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
   // the cast as this game has it (history.voteCast): the papers, the newscast and the vote-night screen tell it from this
   rec.cast = res.cast = voteCast(state, world, v, res);
   rec.moverId = rec.cast.moverId; rec.moverName = rec.cast.moverName;
@@ -281,6 +285,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== voteId);
   state.house.lastDivision = { ...rec, sequence: res.sequence };
   state.log.push({ week: state.week, type: 'confidence_vote', ref: voteId, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine });
+  afterConfidenceVote(state, world, v, res);
   return res;
 }
 

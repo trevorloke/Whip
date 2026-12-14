@@ -3,13 +3,12 @@
 // tests; parties choose new leaders in races the player can join or shape; members (the player included) cross the
 // floor; and a retired or dead character hands the same world on to a new one.
 import { endCharacter } from './obituary.js';
-import { rngFor, rngFrom } from './rng.js';
+import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
 import { generalReport, tickCampaign, tickByElections } from './elections.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
 import { generateNpc, isActive, dyn } from './npc.js';
-import { isSitting, quarterOf } from './time.js';
 import { clamp, round } from './util.js';
 import { raceWeek, conventionSpeech, tickNomination } from './live.js';
 import { logLive } from './liverecord.js';
@@ -18,9 +17,9 @@ import { leaveParty } from './membership.js';
 import { npcMoves } from './defection.js';
 import { tickConventions, onElectionCalled, onRaceOpened } from './convfloor.js';
 import { raceSupport } from './recordplay.js';
-import { confidenceMover } from './history.js';
-import { ministerFor } from './ministry.js';
-import { dissolveBills } from './legislation.js';
+import { dissolveBills, newSession } from './legislation.js';
+import { confidenceBusiness, appetite, tickConfidence, accordsOf, endAccord } from './confidence.js';
+import { CONFIDENCE } from './rules/balance.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -57,14 +56,16 @@ function maybeGovernmentCallsElection(state, world) {
   const avg = state.polls?.latest?.avg || {};
   const lead = (avg[g.party] || 0) - Math.max(...Object.entries(avg).filter(([k]) => k !== g.party).map(([, v]) => v), 0);
   const rng = rngFor(state, 'snap-election', state.week);
-  if (age >= 250) return callElection(state, world, { cause: 'mandate' });                        // five years is the limit
+  if (age >= CONFIDENCE.mandateWeeks) return callElection(state, world, { cause: 'mandate' });   // five years is the limit (and the campaign runs inside it)
   if (age >= 180 && rng.chance(0.03 + Math.max(0, lead) * 0.004)) return callElection(state, world, { cause: 'timing' });
   if (g.minority && age >= 40 && lead > 8 && rng.chance(0.04)) return callElection(state, world, { cause: 'snap' });
 }
 
 /** Called once a week from resolveWeek. Returns the election result when one was held this week. */
 export function tickElections(state, world) {
-  if (state.flags.govt_defeated && !state.electionDue && !state.flags.campaign) callElection(state, world, { cause: 'defeat', weeks: state.week >= 28 && state.week <= 29 ? 38 - state.week : 10 });
+  // a government beaten on confidence asks for a dissolution; soon after an election the Governor General may instead
+  // ask the second party whether it can command the House
+  if (state.flags.govt_defeated && !state.electionDue && !state.flags.campaign && !invitation(state, world)) callElection(state, world, { cause: 'defeat', weeks: state.week >= 28 && state.week <= 29 ? 38 - state.week : 10 });
   maybeGovernmentCallsElection(state, world);
   const due = state.electionDue;
   if (!due || state.week < due.week) return null;
@@ -98,7 +99,8 @@ export function tickElections(state, world) {
   g.pm = state.parties[g.party]?.leaderId || g.pm || null;
   g.confidenceLost = false;
   syncPrimeMinister(state, world, { cause: 'election' });
-  state.house.nextConfidenceWeek = g.minority ? state.week + 22 + rngFor(state, 'conf-gap', state.week).int(0, 16) : null;
+  state.house.nextConfidenceWeek = g.minority ? state.week + rngFor(state, 'conf-gap', state.week).int(...CONFIDENCE.gapAfterElection) : null;
+  for (const k of Object.keys(accordsOf(state))) endAccord(state, world, k, 'ended');
   // leaders who lose pay for it: their parties open races
   for (const k of partyIds(state, { includeOther: false })) {
     const lost = (state.parties[k].seats || 0) < (oldSeats[k] || 0) - 5 || (k === oldGov && g.party !== oldGov);
@@ -108,43 +110,77 @@ export function tickElections(state, world) {
   return { ...res, parliament: state.parliament, headline: report.headline };
 }
 
-/** A minority faces a confidence test when the opposition sees its chance (an opposition day, a budget). */
+/**
+ * A minority faces the House's confidence on Parliament's own calendar (confidence.js): the Throne Speech, the budget,
+ * the estimates, and the opposition's motions once the cooling-off after the last test is over.
+ */
 export function scheduleConfidence(state, world, week = state.week) {
-  const g = state.government;
-  if (!g?.minority || state.flags.campaign || !state.house.nextConfidenceWeek || week < state.house.nextConfidenceWeek) return null;
-  if (!isSitting(world, week) || state.house.pendingVotes.some((v) => v.confidence)) return null;
-  const id = `V-conf-${week}`;
-  // the motion is this House's own: who moves it, whose budget or whose Supply it is
-  const kind = rngFrom(state.seed, week, 'conf-motion', week).pick(['motion', 'budget', 'supply']);
-  const mv = confidenceMover(state, world, kind), who = mv ? nameOf(state, world, mv.id) : null;
-  const fin = ministerFor(state, world, 'Finance');
-  const motion = kind === 'budget' ? `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (a matter of confidence)`
-    : kind === 'supply' ? `${who ? `${who}'s` : 'An opposition'} Supply motion, which the opposition has made a matter of confidence`
-      : `${who ? `${who}'s` : 'An opposition'} motion of non-confidence in the government`;
-  const v = { id, week, motion, sponsor: 'opposition', confidence: true, line: 'nay', moverId: mv?.id || null, kind, day: kind === 'budget' ? 3 : 2 };
-  if (kind === 'budget' && fin) { wire(state, `${fin.name}, the Minister of Finance, has ${week > state.week ? 'given notice of' : 'brought down'} a budget; ${who || 'the opposition'} ${week > state.week ? 'will move' : 'has moved'} a subamendment, and the vote on it is a vote of confidence.`); }
-  state.house.pendingVotes.push(v);
-  state.house.nextConfidenceWeek = week + 26 + rngFrom(state.seed, week, 'conf-gap', week).int(0, 20);
-  return v;
+  return confidenceBusiness(state, world, week);
 }
 
 /**
  * How badly each opposition party wants an election (owner: outcomes follow play, not history): the polls against
  * the government, a party with no settled leader, money and fatigue. Returns per-party attendance on confidence.
  */
-export function oppositionAppetite(state, world) {
+export function oppositionAppetite(state, world, { legacy = false } = {}) {
   const avg = state.polls?.latest?.avg || {};
   const gov = state.government?.party || 'PC';
   const out = {};
   for (const k of partyIds(state)) {
     if (k === gov) continue;
-    const lead = (avg[k] || 0) - (avg[gov] || 0);
-    let a = 0.95 + 0.004 * lead;
-    if (activeRace(state, k) || state.flags[`${k.toLowerCase()}_leadership_open`]) a -= 0.04;       // no leader, no appetite
-    if (state.lastElectionWeek != null && state.week - state.lastElectionWeek < 30) a -= 0.05;      // voters punish an early return
-    out[k] = clamp(round(a, 3), 0.7, 1);
+    if (legacy) {
+      // the December 1979 vote keeps the attendance its set piece was tuned on
+      const lead = (avg[k] || 0) - (avg[gov] || 0);
+      let a = 0.95 + 0.004 * lead;
+      if (activeRace(state, k) || state.flags[`${k.toLowerCase()}_leadership_open`]) a -= 0.04;
+      if (state.lastElectionWeek != null && state.week - state.lastElectionWeek < 30) a -= 0.05;
+      out[k] = clamp(round(a, 3), 0.7, 1);
+      continue;
+    }
+    // the stance (vote it down, or sit it out) is the party's decision (confidence.appetite); how many turn up follows
+    // how badly it wants the election
+    out[k] = k === 'OTH' ? 0.94 : clamp(round(0.95 + 0.05 * appetite(state, world, k).score, 3), 0.9, 1);
   }
   return out;
+}
+
+/**
+ * The Governor General's discretion (King-Byng, 1926): a government beaten on confidence within a year of an election
+ * may be refused its dissolution if the second party, with a leader in place, can command the House with the others'
+ * forbearance. That party forms a minority government in the same Parliament, and meets the House with a Throne Speech.
+ */
+export function invitation(state, world) {
+  const g = state.government;
+  if (!g || (state.parliament || 31) <= 31 || state.lastElectionWeek == null) return null;
+  if (state.week - state.lastElectionWeek >= CONFIDENCE.inviteWithin || g.invited?.week >= state.lastElectionWeek) return null;
+  const old = g.party, seats = (k) => state.parties[k]?.seats || 0;
+  const opp = partyIds(state, { includeOther: false }).filter((k) => k !== old && seats(k) > 0).sort((a, b) => seats(b) - seats(a));
+  const k2 = opp[0];
+  const leader = k2 && state.parties[k2].leaderId;
+  if (!k2 || !leader || activeRace(state, k2) || leader === state.player?.id && state.player.position !== 'mp') return null;
+  if (!Object.values(state.ridings || {}).some((r) => r.mp === leader)) return null;
+  // the others would let it govern if an election is the last thing they want
+  const friends = opp.slice(1).filter((k) => appetite(state, world, k).score < 0.3).reduce((t, k) => t + seats(k), 0);
+  if (seats(k2) + friends <= seats(old)) return null;
+  if (!rngFor(state, 'invitation', state.week).chance(CONFIDENCE.inviteChance)) return null;
+  const oldPm = g.pm;
+  const months = Math.max(1, Math.round((state.week - state.lastElectionWeek) / 4.33));
+  g.party = k2; g.pm = leader; g.minority = true; g.since = state.date; g.confidenceLost = false; g.reshuffled = true;
+  g.invited = { week: state.week, from: old, prevPm: oldPm };
+  state.flags.govt_defeated = false;
+  state.divergence.govt = 1;
+  // the old government's business dies on prorogation; the new one opens a session with its own Speech
+  state.house.pendingVotes = (state.house.pendingVotes || []).filter((v) => v.week <= state.week && !v.confidence);
+  for (const w of Object.keys(state.house.qpRoster || {})) if (+w > state.week) delete state.house.qpRoster[w];
+  newSession(state, world);
+  for (const k of Object.keys(accordsOf(state))) endAccord(state, world, k, 'ended');
+  state.house.nextConfidenceWeek = state.week + rngFor(state, 'conf-gap-invited', state.week).int(10, 18);
+  const p = state.player;
+  if (p.party === old && (p.posts || []).some((x) => x.post === 'parl_secretary')) { p.posts = p.posts.filter((x) => x.post !== 'parl_secretary'); wire(state, `${p.name} is no longer a parliamentary secretary: the ministry has gone.`); }
+  state.log.push({ week: state.week, type: 'invitation', party: k2, pm: leader, from: old, prevPm: oldPm });
+  wire(state, `The Governor General declines ${nameOf(state, world, oldPm)}'s request for a dissolution, ${months} month${months === 1 ? '' : 's'} after the election, and sends for ${nameOf(state, world, leader)}, who says the ${padj(state, k2)} party can command the confidence of the House. There will be no election: a new ministry meets the House with a Speech from the Throne.`);
+  syncPrimeMinister(state, world, { cause: 'invitation' });
+  return g.invited;
 }
 
 // ------------------------------------------------------------------------------------------------ leadership races
@@ -205,7 +241,7 @@ export function syncPrimeMinister(state, world, { cause = null } = {}) {
   wire(state, `${who} is sworn in as Prime Minister at Rideau Hall${interim ? `, to serve until the ${padj(state, g.party)} party has chosen a leader` : why === 'election' ? `, at the head of a ${padj(state, g.party)} ${g.minority ? 'minority' : 'majority'}` : ''}${was ? `; ${was} ${why === 'election' ? 'resigned the office that morning' : 'has handed over the seals'}` : ''}.`);
   if (rightful === p.id) {
     applyDelta(state, { path: 'profile', amount: 20, reason: 'Sworn in as Prime Minister', kind: 'event', noCurve: true });
-    logLive(state, { kind: 'office', won: true, what: 'was sworn in as Prime Minister at Rideau Hall', how: why === 'election' ? `The ${padj(state, g.party)} party won ${rec.seats} seats${g.minority ? ', short of a majority' : ''}.` : `The ${padj(state, g.party)} party was already in office, and its new leader took the Prime Minister's oath the week of the convention.` });
+    logLive(state, { kind: 'office', won: true, what: 'was sworn in as Prime Minister at Rideau Hall', how: why === 'election' ? `The ${padj(state, g.party)} party won ${rec.seats} seats${g.minority ? ', short of a majority' : ''}.` : why === 'invitation' ? `The government of the day was beaten in the House, and the Governor General sent for you rather than dissolve Parliament.` : `The ${padj(state, g.party)} party was already in office, and its new leader took the Prime Minister's oath the week of the convention.` });
   }
   return rec;
 }
@@ -394,6 +430,7 @@ export function tickContinuity(state, world) {
   const party = tickParty(state, world);
   const defections = party.moves;
   for (const t of party.news) wire(state, t);
+  tickConfidence(state, world);   // the parties' money; supply-and-confidence agreements that run out or break
   const campaign = tickCampaign(state, world);
   const nomination = tickNomination(state, world);
   const election = tickElections(state, world);
