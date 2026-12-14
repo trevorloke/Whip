@@ -80,12 +80,20 @@ function talkThreads(board, prefix, label) {
   const out = [];
   for (const wk of Object.keys(forum).map(Number).sort((a, b) => b - a).slice(0, 4)) {
     const by = new Map();
-    for (const x of (forum[wk] || []).filter((y) => y.board === board && y.text)) { if (!by.has(x.topic)) by.set(x.topic, []); by.get(x.topic).push(x); }
+    // one thread per conversation (forumSlots' thread key; older saves grouped by topic)
+    for (const x of (forum[wk] || []).filter((y) => y.board === board && y.text)) { const k = x.thread || x.topic; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
     let i = 0;
-    for (const [topic, posts] of by) {
+    for (const [, posts] of by) {
+      const topic = posts[0].topic;
       const title = String(topic).charAt(0).toUpperCase() + String(topic).slice(1);
+      const textOf = new Map(posts.map((x) => [x.slotId, x.text]));
       out.push({ id: `${prefix}-talk${wk}-${i}`, title: label ? `${label}: ${title}` : title, starter: who(posts[0].npcId), week: wk, order: 5 - i, tags: posts.some((x) => x.replyTo) ? ['About you'] : ['This week'],
-        posts: posts.map((x, j) => P('post', x.npcId, wk, Math.min(4, 2 + Math.floor(j / 2)), `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}`, ...(x.aide ? { title: `Posted in your name by ${x.aide.name}, your ${x.aide.title}` } : {}) })) });
+        posts: posts.map((x, j) => {
+          // an answer carries the line it answers, quoted under the poster's name
+          const prevText = x.replyToSlot ? textOf.get(x.replyToSlot) : null;
+          const quote = prevText && x.prevNpcId ? { who: who(x.prevNpcId), text: C.firstSentence(prevText) } : null;
+          return P('post', x.npcId, wk, Math.min(4, 2 + Math.floor(j / 2)), `${String(11 + ((i * 2 + j * 3) % 8)).padStart(2, '0')}:${String((7 + j * 17 + i * 11) % 60).padStart(2, '0')}`, String(x.text).split(/\n+/).filter(Boolean), { id: `t${wk}_${x.slotId}`, ...(quote ? { quote } : {}), ...(x.aide ? { title: `Posted in your name by ${x.aide.name}, your ${x.aide.title}` } : {}) });
+        }) });
       i++;
     }
   }
@@ -139,7 +147,7 @@ const CATS = [
     { id: 'pmo', name: "The Prime Minister's Office", icon: 'key', priv: true, show: (c) => c.pmo, desc: 'The Langevin Block. Staff and ministers.', kinds: () => ['post'], threads: R.pmoThreads },
     { id: 'hq', name: 'Party headquarters', icon: 'dollar', desc: 'Fundraising, membership, policy resolutions and the next convention.', kinds: () => ['post'], threads: R.hqThreads },
     { id: 'convention', name: 'The party convention', icon: 'ballot_box', priv: true, desc: 'Every two years: the contest for the host city, the resolutions book, the count on the leader, and the three days themselves.', kinds: () => ['post'], threads: CV.partyThreads },
-    { id: 'party_forum', name: 'Party forum (grassroots)', icon: 'speech', desc: 'Members across the country: resolutions, complaints, leadership chatter.', kinds: () => ['post'], threads: R.partyForumThreads },
+    { id: 'party_forum', name: 'Party forum (grassroots)', icon: 'speech', desc: 'Members across the country: resolutions, complaints, leadership chatter.', kinds: () => ['post'], threads: (c) => [...R.partyForumThreads(c), ...talkThreads('party_forum', 'pf', null)] },
   ] },
   { id: 'independents', title: 'No party', desc: 'For members and others who sit outside every party.', show: (c) => c.outside, boards: [
     { id: 'corner', name: "The independents' corner", icon: 'people', desc: 'The far end of the opposition benches: who sits there, the votes that are your own, and the ways forward.', kinds: () => ['post'], threads: CORNER.threads },
@@ -171,7 +179,7 @@ const CATS = [
     { id: 'provinces', name: 'The provinces and territories', icon: 'map', desc: 'Premiers, legislatures and provincial elections.', kinds: () => ['post'], threads: provinceThreads },
     { id: 'cities', name: 'The cities', icon: 'bridge', desc: 'Toronto, Montreal, Vancouver, Calgary, Edmonton, Winnipeg, Ottawa, Halifax…', kinds: () => ['post'], threads: cityThreads },
     { id: 'byelections', name: 'By-elections and Elections Canada', icon: 'ballot_box', desc: 'One campaign thread per by-election.', kinds: () => ['post'], threads: R.byelectionThreads },
-    { id: 'lobbies', name: 'Interest groups and lobbies', icon: 'handshake', desc: 'Farmers, the oil patch, labour, business, churches, the fishery.', kinds: () => ['post'], threads: R.lobbyThreads },
+    { id: 'lobbies', name: 'Interest groups and lobbies', icon: 'handshake', desc: 'Farmers, the oil patch, labour, business, churches, the fishery.', kinds: () => ['post'], threads: (c) => [...R.lobbyThreads(c), ...talkThreads('lobbies', 'lob', 'Across the floor')] },
     instBoard('clc', { priv: true }), instBoard('bcni', { priv: true }), instBoard('fmc'),
   ] },
   { id: 'world', title: 'The world', desc: 'Foreign affairs as Canada saw them in 1979.', boards: [
@@ -241,7 +249,9 @@ export function findThread(id) {
 const THREAD_PREFIX = { ind: 'corner', qp: 'qp', so43: 'so43', rel: 'releases', cau: 'caucus', pmo: 'pmo', cab: 'cabinet', dept: 'department', reg: 'regional_caucus', whip: 'whip', div: 'division', vote: 'division', pt: null, hans: 'hansard', gos: 'gossip', tv: 'broadcast', radio: 'broadcast', ed: 'editorials', poll: 'editorials', col: 'columns', let: 'letters', venue: 'venues', grp: 'groups', prov: 'provinces', city: 'cities', lob: 'lobbies', for: 'foreign', by: 'byelections', bill: 'bills', com: 'committees', cl: 'clerk', lib: 'library', arc: 'archives', hq: 'hq', pf: 'party_forum', min: 'ministries', sen: 'senate', biz: 'business', floor: 'commons', rid: 'riding', scrum: 'scrums', gm: 'gm_ask', ccm: 'caucus_committees', boc: 'bank', scc: 'court', yow: 'airport', gg: 'rideau', pco: 'treasury', ec: 'elections', ag: 'auditor', npc: 'pressclub', clc: 'clc', biz: 'bcni', fmc: 'fmc' };
 function resolvePost(x) {
   const author = x.authorWho || (x.author ? who(x.author) : null);
-  return { ...x, author, at: x.at || at(x.week || st().week, x.day ?? 2, x.time || null) };
+  // an answer the engine wrote into the player's own thread quotes the player's post
+  const quote = x.quote && !x.quote.who ? { who: x.quote.player ? who(st().player.id) : x.quote.npcId ? who(x.quote.npcId) : null, text: x.quote.text } : x.quote;
+  return { ...x, author, ...(quote ? { quote } : {}), at: x.at || at(x.week || st().week, x.day ?? 2, x.time || null) };
 }
 function playerThreadDef(t) {
   return { id: t.id, board: t.board, title: t.title, starter: t.starterWho || who(t.starter), week: t.week, tags: t.tags || [], posts: [], player: true, order: 1, locked: !!t.meta?.locked };

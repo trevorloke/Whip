@@ -169,7 +169,7 @@ export const LIMITS = {
     inbox: 3, inboxBodyWords: 170, gossip: 6, gossipWords: 80, worldDeskWords: 220,
     commentary: [4, 9], commentaryWords: 240, captionWords: 20, doorstepWords: 40, weekSummaryWords: 220,
     canonUpdates: 5, canonWords: 30, newNpcs: 2, newNpcHookWords: 30, anchorNarrationWords: 320,
-    broadcasts: 3, segments: 9, segmentWords: 170, segmentTitleWords: 12, forumPosts: 16, forumPostWords: 140, adviceWords: 180,
+    broadcasts: 3, segments: 9, segmentWords: 170, segmentTitleWords: 12, forumPosts: 36, forumPostWords: 110, adviceWords: 180,
     sceneLines: 20, sceneTextWords: 110, sceneReplyWords: 130,
   },
   compact: { chronicleWords: 400, threadChronicleWords: 80, impressionChars: 200 },

@@ -204,7 +204,7 @@ test('the game master is told: the world turn carries the institutions, and the 
   assert.ok(ctx.institutions.every((l) => l.length <= 260));
   const slots = ctx.forumSlots.filter((f) => /-i\d+$/.test(f.slot_id));
   assert.ok(slots.length >= 1 && slots.every((f) => f.fact && INSTITUTIONS.some((b) => b.id === f.board)));
-  assert.ok(ctx.forumSlots.length <= 16, 'within the limit on forum posts');
+  assert.ok(ctx.forumSlots.length <= 36, 'within the limit on forum posts');
   const posts = Object.values(g.state.press.forum).flat().filter((x) => x.board === 'bank');
   assert.ok(posts.length >= 1 && posts.every((x) => x.text && x.text.length > 60 && /Bank Rate/.test(x.text)), 'the desk writes them when the game master is away');
   assert.ok(institutionTopics(g.state, g.world).length >= 1);

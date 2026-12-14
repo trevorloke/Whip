@@ -467,7 +467,7 @@ export class Game {
       this.state = r2.state;
       const w = this.state.lastWrap;
       w.turnWeeks = [first.week, w.week];
-      for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats', 'institutions']) w[k] = [...(first[k] || []), ...(w[k] || [])];
+      for (const k of ['anchors', 'divisions', 'milestones', 'crossings', 'objectives', 'promises', 'rivalNews', 'beats', 'institutions', 'playerPosts']) w[k] = [...(first[k] || []), ...(w[k] || [])];
       if (first.applause || w.applause) w.applause = { week: w.week, received: [...(first.applause?.received || []), ...(w.applause?.received || [])], given: [...(first.applause?.given || []), ...(w.applause?.given || [])], side: [...(first.applause?.side || []), ...(w.applause?.side || [])], lines: [...(first.applause?.lines || []), ...(w.applause?.lines || [])] };
       w.sources = [...(first.sources || []), ...(w.sources || [])];
       { const told = Object.fromEntries((this.state.player.office?.work || []).map((x) => [`${x.week}:${x.id}`, x])); w.work = [...(first.work || []), ...(w.work || [])].map((x) => ({ ...x, narration: told[`${x.week}:${x.id}`]?.narration || x.narration, gm: !!told[`${x.week}:${x.id}`]?.gm })); }

@@ -229,6 +229,8 @@ function worldRules(v, payload, out) {
   { const seen = new Set(); v.forum_posts = v.forum_posts.filter((f) => fslots.has(f.slot_id) && String(f.text || '').trim() && !seen.has(f.slot_id) && seen.add(f.slot_id)); }
   keepFirst(v.forum_posts, L.forumPosts, out, 'forum_posts');
   for (const f of v.forum_posts) truncParas(f, 'text', L.forumPostWords, out, 'forum post');
+  // a post that answers another names the poster it answers (the thread is a conversation, not a row of statements)
+  { const by = new Map((ctx.forumSlots || []).map((f) => [f.slot_id, f])); for (const f of v.forum_posts) { const sl = by.get(f.slot_id); const sur = String(sl?.answers || '').split(' ').slice(-1)[0]; if (sur && !String(f.text).includes(sur)) { f.text = `${sl.answers}: ${f.text}`; out.warnings.push('forum answer named'); } } }
   if (v.gm_advice != null) { if (!String(v.gm_advice).trim()) v.gm_advice = null; else truncParas(v, 'gm_advice', L.adviceWords, out, 'advice'); }
   // the live scenes' lines: only slots code sent; a Question Period slot needs both the question and the answer
   const sslots = new Map((ctx.sceneSlots || []).map((x) => [x.slot_id, x]));

@@ -1,6 +1,7 @@
 // The client's own forum records, kept inside the save as state.ui (so they travel with exports): the player's
-// posts and threads, the NPC replies drawn for them (fixed once drawn), read markers and drafts. Cosmetic only:
-// nothing here is read by the engine or moves a number.
+// posts and threads, the NPC replies drawn for them (fixed once drawn), read markers and drafts. The engine reads the
+// player's free posts at the end of each turn (engine/playerposts.js): members answer them in the week's talk, and
+// they move a few small, capped things that the turn report lists.
 import { st, touch } from '../core.js';
 
 export function ui() {

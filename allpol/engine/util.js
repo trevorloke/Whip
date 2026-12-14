@@ -49,7 +49,7 @@ const PROPER_NOUNS = ['British Columbia', 'Nova Scotia', 'New Brunswick', 'Princ
   'Atlantic', 'Maritimes', 'Maritime', 'Prairies', 'Prairie', 'the West', 'Western', 'the North', 'Northern', 'Arctic', 'Acadia', 'Acadian', 'Cape Breton', 'Canada', 'Canadian', 'Canadians', 'Ottawa', 'Toronto', 'Montreal', 'Montréal', 'Vancouver', 'Calgary', 'Edmonton',
   'Winnipeg', 'Halifax', 'Regina', 'Saskatoon', 'St. John\'s', 'Jerusalem', 'Israel', 'Iran', 'Tehran', 'Afghanistan', 'United States', 'American', 'Americans', 'Washington', 'British', 'Britain', 'French', 'English', 'Indian', 'Inuit', 'Métis', 'Indochinese', 'Vietnamese',
   'Petro-Canada', 'Crow', 'Bank Act', 'Bank of Canada', 'Commons', 'Senate', 'Parliament', 'Treasury Board', 'Privy Council', 'Gallup',
-  'Liberal', 'Liberals', 'Conservative', 'Conservatives', 'Tory', 'Tories', 'Grit', 'Grits', 'New Democrat', 'New Democrats', 'Créditiste', 'Créditistes', 'Social Credit', 'Parti', 'Québécois', 'Bloc Québécois',
+  'Liberal', 'Liberals', 'Conservative', 'Conservatives', 'Tory', 'Tories', 'Grit', 'Grits', 'New Democrat', 'New Democrats', 'New Democratic', 'Créditiste', 'Créditistes', 'Social Credit', 'Parti', 'Québécois', 'Bloc Québécois',
   'January', 'February', 'March', 'April', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Christmas', 'Easter'];
 const PROPER_ACR = new Set(['NDP', 'PC', 'PQ', 'CBC', 'CTV', 'OPEC', 'RCMP', 'UIC', 'CMHC', 'NATO', 'PMO', 'PCO', 'MP', 'MPs', 'CN', 'CP', 'VIA', 'FIRA', 'NEP', 'U.S.', 'GNP', 'CPP', 'MLA', 'CRTC']);
 const PROPER_KEEP_RE = new RegExp(`(^|[^\\p{L}])(${PROPER_NOUNS.slice().sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`, 'gu');

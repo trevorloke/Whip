@@ -9,7 +9,7 @@ import { im, linesFor } from './issuemeta.js';
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
 import { isSitting } from './time.js';
-import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, stripLead, quotableSentences } from './util.js';
+import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, stripLead, quotableSentences, sentences, lowerKeep } from './util.js';
 import { liveRecord } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
 import { sitsOutside } from './parties.js';
@@ -554,41 +554,135 @@ export function composeBroadcast(state, world, { S = situation(state, world), ou
 
 // ------------------------------------------------------------------------------------------------ the forums
 const BOARD_OF = { colleague: 'caucus', rival: 'commons', reporter: 'scrums', member: 'party_forum' };
-/** The slots the week's forum talk fills: who posts, where, about what (the live GM writes them; the desk can too). */
-export function forumSlots(state, world, { S = situation(state, world), stories = [] } = {}) {
-  const p = state.player;
-  const sitting = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && world.npcs?.[id]);
-  const mine = sitting.filter((id) => (world.npcs[id].party || null) === p.party), others = sitting.filter((id) => world.npcs[id].party && world.npcs[id].party !== p.party);
+/** Forum posts a turn may carry (the world_turn budget: gm-schemas LIMITS.world_turn.forumPosts). */
+export const FORUM_CAP = 36;
+/** How many posts of a thread the desk writes when the GM did not: the opening and two answers. */
+export const DESK_THREAD_POSTS = 3;
+/**
+ * The slots the turn's forum talk fills (owner feedback 7 Dec: the people here post much more, and answer you). Three
+ * to five topics (the player's own piece or post first, then the top stories), each a thread on one board with three
+ * to six posters in order, from both sides plus a reporter: slot.prev and reply_to_slot make every post after the
+ * first an answer to the one before, by name. Each board has its own mix: caucus is the player's own party only, the
+ * lobbies are cross-party, the scrums are reporters and a minister. The institutions' boards add a reporter and a
+ * member from each side.
+ */
+export function forumSlots(state, world, { S = situation(state, world), stories = [], playerPosts = [] } = {}) {
+  const p = state.player, pos = p.position || 'mp';
+  const alive = (id) => !['dead', 'retired', 'defeated', 'absent_from_world'].includes(state.npcs?.[id]?.status);
+  const sitting = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== p.id && world.npcs?.[id] && alive(id));
+  const partyOf = (id) => state.npcs?.[id]?.party || world.npcs[id]?.party || null;
+  const mine = sitting.filter((id) => partyOf(id) === p.party), others = sitting.filter((id) => partyOf(id) && partyOf(id) !== p.party);
+  const govSide = sitting.filter((id) => partyOf(id) === S.gov), oppSide = sitting.filter((id) => partyOf(id) && partyOf(id) !== S.gov);
   const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter').map((n) => n.id);
+  const mins = ministersNow(state, world).filter((m) => m.npcId && m.npcId !== p.id && world.npcs?.[m.npcId] && (m.house || 'Commons') === 'Commons').map((m) => m.npcId);
   const rot = (arr, n, salt) => { const out = []; for (let i = 0; i < arr.length && out.length < n; i++) { const x = arr[(hash(salt, S.wk) + i * 7) % arr.length]; if (!out.includes(x)) out.push(x); } return out; };
-  const topics = [];
-  for (const d of S.docs.slice(0, 2)) topics.push({ topic: d.title || `${p.name}'s ${String(d.kind).replace(/_/g, ' ')}`, reply_to: truncWords(quoteOf(d.text), 28), docId: d.id });
-  for (const e of (S.live || []).slice(0, 1)) topics.push({ topic: truncWords(`${p.name} ${{ qp: 'in Question Period', race: 'and the leadership race', campaign: 'on the campaign trail', nomination: 'and the nomination', press: 'and the press', seat: 'and the by-election', party: 'and the party' }[e.kind] || 'this week'}`, 12), reply_to: e.quote ? truncWords(e.quote, 28) : null, live: { what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind } });
-  for (const r of S.reports.slice(0, 1)) topics.push({ topic: r.kind === 'by' ? `the ${r.name} by-election` : 'the election result' });
-  for (const r of [...S.decided, ...S.races].slice(0, 1)) topics.push({ topic: `the ${r.name} leadership`, raceId: r.id });
-  if (S.campaign) topics.push({ topic: 'the campaign' });
-  try { const cv = conventionTopic(state, world); if (cv) topics.push(cv); } catch { /* no topic */ }
-  for (const s of stories.slice(0, 4)) if (s?.title) topics.push({ topic: s.title, issueId: s.issueId || null });
-  // the player's own past is talk for the first weeks, and again whenever a new chapter of it is told
-  try { const rt = recordTopic(state, world); if (rt) topics.splice(Math.min(1, topics.length), 0, rt); } catch { /* no record */ }
-  if (!topics.length) topics.push({ topic: 'the week in the House' });
-  const who = [...rot(mine, 5, 'c').map((id) => ['colleague', id]), ...rot(others, 5, 'r').map((id) => ['rival', id]), ...rot(reps, 2, 'g').map((id) => ['reporter', id])];
-  const base = who.slice(0, 12).map(([role, id], i) => { const t = topics[i % topics.length]; return { slot_id: `F${S.wk}-${i + 1}`, npc_id: id, role, board: BOARD_OF[role], topic: t.topic, reply_to: t.reply_to || null, issueId: t.issueId || null, raceId: t.raceId || null, live: t.live || null, ...(t.record ? { record: t.record } : {}) }; })
-    // one voice of each kind on the player's past, no more: the rest talk about the week
-    .map((sl, i, all) => (sl.record && all.slice(0, i).some((o) => o.record && o.role === sl.role) ? { ...sl, record: undefined, topic: (topics.find((t) => !t.record) || { topic: 'the week in the House' }).topic } : sl));
+  // the player's own: a piece, a free post, a live moment; then the week's stories and races
+  const own = [];
+  for (const d of S.docs.slice(0, 2)) own.push({ topic: d.title || `${p.name}'s ${String(d.kind).replace(/_/g, ' ')}`, reply_to: truncWords(quoteOf(d.text), 28), docId: d.id, issueId: d.brief?.issue || null, mine: true });
+  for (const x of (playerPosts || []).slice(-2)) own.push({ topic: x.title, reply_to: truncWords(quotableSentences(x.full || x.text, 6)[0] || x.text, 28), postBoard: x.board, issueId: x.issueId || null, addressed: x.addressed || [], postId: x.id, mine: true, post: true });
+  for (const e of (S.live || []).slice(0, 1)) own.push({ topic: truncWords(`${p.name} ${{ qp: 'in Question Period', race: 'and the leadership race', campaign: 'on the campaign trail', nomination: 'and the nomination', press: 'and the press', seat: 'and the by-election', party: 'and the party' }[e.kind] || 'this week'}`, 12), reply_to: e.quote ? truncWords(e.quote, 28) : null, live: { what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }, mine: true });
+  const news = [];
+  for (const r of S.reports.slice(0, 1)) news.push({ topic: r.kind === 'by' ? `the ${r.name} by-election` : 'the election result' });
+  for (const r of [...S.decided, ...S.races].slice(0, 1)) news.push({ topic: `the ${r.name} leadership`, raceId: r.id });
+  if (S.campaign) news.push({ topic: 'the campaign' });
+  try { const cv = conventionTopic(state, world); if (cv) news.push(cv); } catch { /* no topic */ }
+  const talk = state.playerPosts?.talk || {};
+  for (const st of stories.slice(0, 6).map((x, i) => [x, i - (talk[x?.issueId] || 0) * 2]).sort((a, b) => a[1] - b[1]).map(([x]) => x).slice(0, 4)) if (st?.title) news.push({ topic: st.title, issueId: st.issueId || null });
+  try { const rt = recordTopic(state, world); if (rt) news.splice(0, 0, rt); } catch { /* no record */ }
+  const topics = [...own.slice(0, 3), ...news].filter((t, i, a) => a.findIndex((u) => u.topic === t.topic) === i).slice(0, 5);
+  while (topics.length < 3) topics.push({ topic: ['the week in the House', 'what the minority can still pass', 'the mood back home'][topics.length] });
+  // where each topic is talked about: the player's own where the player can read it; the rest across the rooms
+  const caucusRoom = ['mp', 'senator'].includes(pos) && mine.length >= 3 && !sitsOutside(state);
+  const partyRoom = pos !== 'media' && mine.length >= 3 && !sitsOutside(state);
+  // the party's own room first (caucus, or the party forum for those outside caucus), then the floor in rotation
+  const ROOMS = ['commons', 'scrums', 'lobbies'], spin = S.wk % ROOMS.length;
+  const ROT = [caucusRoom ? 'caucus' : partyRoom ? 'party_forum' : null, ...ROOMS.slice(spin), ...ROOMS.slice(0, spin)].filter(Boolean);
+  let ni = 0;
+  const boardFor = (t, i) => {
+    if (t.mine) return pos === 'media' ? 'scrums' : t.postBoard && ['caucus', 'party_forum', 'commons', 'scrums', 'lobbies'].includes(t.postBoard) && (t.postBoard !== 'caucus' || caucusRoom) && (t.postBoard !== 'party_forum' || partyRoom) ? t.postBoard : 'commons';
+    if (t.raceId) { const r = [...S.decided, ...S.races].find((x) => x.id === t.raceId); return r && r.party === p.party && caucusRoom ? 'caucus' : 'commons'; }
+    if (t.record) return 'commons';
+    return ROT[ni++ % ROT.length];
+  };
+  const used = new Set();
+  const take = (arr, salt) => { const x = rot(arr.filter((id) => !used.has(id)), 1, salt)[0] || null; if (x) used.add(x); return x; };
+  // the cast of a thread, in posting order: [role, id]
+  const castFor = (board, t, i) => {
+    const n = 3 + (hash('n', S.wk, i, t.topic) % 4);            // 3 to 6 posters
+    // the people a free post addressed answer it first (a reporter, a minister or a member, on any board)
+    const first = (t.addressed || []).filter((id) => !used.has(id) && world.npcs[id] && alive(id) && (board !== 'caucus' || partyOf(id) === p.party)).slice(0, 1).map((id) => { used.add(id); return [world.npcs[id].kind === 'reporter' ? 'reporter' : 'colleague', id]; });
+    const minister = t.issueId ? (() => { const m = ministerOn(state, world, t.issueId); const id = m && mins.find((x) => world.npcs[x]?.name === m.name); return id && !used.has(id) ? id : null; })() : null;
+    const seq = [];
+    if (board === 'caucus' || board === 'party_forum') for (let j = 0; j < n; j++) seq.push(['colleague', take(mine, `c${i}${j}`)]);
+    else if (board === 'scrums') {
+      const m = minister || take(mins, `m${i}`);
+      for (let j = 0; j < n; j++) seq.push(j === 1 && m ? ['minister', (used.add(m), m)] : ['reporter', take(reps, `g${i}${j}`)]);
+    } else if (board === 'lobbies') for (let j = 0; j < n; j++) seq.push(j % 2 ? ['rival', take(oppSide, `lo${i}${j}`)] : ['colleague', take(govSide, `lg${i}${j}`)]);
+    else for (let j = 0; j < n; j++) seq.push(j === n - 1 ? ['reporter', take(reps, `r${i}${j}`)] : j % 2 ? ['rival', take(others, `o${i}${j}`)] : ['colleague', take(mine.length ? mine : others, `m${i}${j}`)]);
+    // the side of the House decides the role: a colleague is of the player's party; a lobby's government member is a rival to an opposition player
+    return [...first, ...seq].slice(0, Math.max(n, first.length)).filter(([, id]) => id).map(([role, id]) => [role === 'minister' || role === 'reporter' ? role : partyOf(id) === p.party ? 'colleague' : 'rival', id]);
+  };
+  const slots = [];
+  let k = 0;
+  topics.forEach((t, i) => {
+    const board = boardFor(t, i);
+    const cast = castFor(board, t, i);
+    let prev = null;
+    cast.forEach(([role, id], j) => {
+      if (slots.length >= FORUM_CAP - 6) return;
+      const sl = { slot_id: `F${S.wk}-${++k}`, npc_id: id, role: role === 'minister' ? 'rival' : role, minister: role === 'minister' || undefined, board, topic: t.topic, thread: `T${i}`, order: j,
+        reply_to: (j === 0 || (j === 2 && t.mine)) ? t.reply_to || null : null, issueId: t.issueId || null, raceId: t.raceId || null, live: j === 0 ? t.live || null : null,
+        prev: prev ? world.npcs[prev.npc_id]?.name || null : null, prev_npc_id: prev?.npc_id || null, reply_to_slot: prev?.slot_id || null,
+        ...(t.record && j <= 1 ? { record: t.record } : {}), ...(t.post ? { playerPost: true, postId: t.postId, addressed: t.addressed } : {}) };
+      slots.push(sl); prev = sl;
+    });
+  });
   // the institutions' boards (the Bank of Canada, the Supreme Court, the Conference Centre, the Auditor General): a
   // reporter and a member from each side of the House talk about what the institution did this week
   let inst = [];
   try { inst = institutionTopics(state, world); } catch { inst = []; }
-  const used = new Set(base.map((x) => x.npc_id));
-  const fresh1 = (arr, salt) => rot(arr.filter((id) => !used.has(id)), 1, salt)[0] || rot(arr, 1, salt)[0] || null;
-  const extra = [];
-  inst.forEach((t, k) => {
-    const pair = k === 0 ? [['reporter', fresh1(reps, `ir${k}`)], ['rival', fresh1(others, `io${k}`)]] : [[k % 2 ? 'colleague' : 'rival', fresh1(k % 2 ? (mine.length ? mine : others) : others, `im${k}`)]];
-    for (const [role, id] of pair) { if (!id || extra.length >= 4) continue; used.add(id); extra.push({ slot_id: `F${S.wk}-i${extra.length + 1}`, npc_id: id, role: role === 'colleague' && !mine.length ? 'rival' : role, board: t.board, topic: t.topic, reply_to: null, issueId: null, raceId: null, live: null, inst: { board: t.board, fact: t.fact, issueId: t.issueId || null } }); }
+  inst.slice(0, 2).forEach((t, q) => {
+    let prev = null;
+    for (const [role, id] of [['reporter', take(reps, `ir${q}`)], ['rival', take(oppSide, `io${q}`)], ['colleague', take(govSide, `ig${q}`)]]) {
+      if (!id || slots.length >= FORUM_CAP) continue;
+      const sl = { slot_id: `F${S.wk}-i${slots.length + 1}`, npc_id: id, role: role === 'reporter' ? 'reporter' : partyOf(id) === p.party ? 'colleague' : 'rival', board: t.board, topic: t.topic, thread: `I${q}`, order: prev ? prev.order + 1 : 0, reply_to: null, issueId: null, raceId: null, live: null,
+        prev: prev ? world.npcs[prev.npc_id]?.name || null : null, prev_npc_id: prev?.npc_id || null, reply_to_slot: prev?.slot_id || null, inst: { board: t.board, fact: t.fact, issueId: t.issueId || null } };
+      slots.push(sl); prev = sl;
+    }
   });
-  return [...base, ...extra];
+  return slots;
 }
+// How a poster takes up the post before (the desk's answers; the live GM writes its own): by name, quoting a clause.
+const ANSWER = {
+  agree: ['{prev} is right, and I would go further: "{q}" should be the first line of everything we say on this.', 'I agree with {prev}. "{q}" is the sentence; now we need the figure that goes with it.', '{prev} writes "{q}" Yes. And the people at home have been saying it longer than we have.', 'Picking up from {prev}: "{q}" is fair, as far as it goes. It does not yet say who does the work.', '{prev} has put it better than the leader\'s office managed all week: "{q}"'],
+  rebut: ['{prev} writes "{q}" I have heard that sentence from that side of the House before, and it was not true then either.', 'With respect to {prev}: "{q}" is a slogan. Show me the vote that backs it.', '{prev} says "{q}" Then why did the member\'s own front bench vote the other way?', 'I read {prev}\'s post twice. "{q}" Fine words. Nobody at home can spend them.', '{prev} would have us believe "{q}" The record says otherwise, and the record is printed.'],
+  ask: ['{prev} writes "{q}" Is that on the record, and can I use the name?', 'A question for {prev}, since the post invites one: "{q}" By when, and at what cost?', '{prev} says "{q}" My readers will want to know who disagrees. Somebody always does.', 'I have {prev}\'s line in my notebook: "{q}" What is the number behind it?'],
+  minister: ['{prev} asks a fair question, and I will answer it plainly.', 'To {prev}\'s question: the government has a position, and I will give it to you on the record.', '{prev} knows I cannot comment on every rumour in the Gallery. On the substance, though:', 'I will take {prev}\'s question, since nobody else on this side will.'],
+};
+const ANSWER_FIXED = Object.values(ANSWER).flat().flatMap((t) => sentences(t)).filter((x) => !/[{}]/.test(x));
+// the openers of desk posts: they introduce a post and are never the thing an answer quotes
+const OPENER_RE = /(?:^|\s)(?:Speaking as one of the people who has to defend this at home:|I will say here what I said in the lobby\.|Before Wednesday's caucus, a thought\.|Not for the Gallery, but:|Members opposite will not like this\.|From across the floor:|Let me put our case plainly\.|I have listened to a week of this\.|One observation, and then I will leave it\.|From the Gallery, for what it is worth:|A reporter's question, since nobody answered it in the scrum:|What I could not fit in tomorrow's paper:|For the record, before the spin sets:|A reporter's note:|Filed an hour ago, and here is what would not fit:|From the government side:|Let me say what the minister cannot:|Before the opposition writes the headline:|Speaking for nobody but myself and my constituents:|The government will not like this:|Our side has been saying this for months:|One question for the Treasury benches:)/g;
+const META_RE = /\b(post|writes|wrote|says|asks|question for|picking up|agree with|with respect to|read .* twice|in my notebook)\b|["“”]/i;
+/** The point of a post worth answering: its own words, not its opener, its quotations or its answer to someone else. */
+export function pointOf(text, avoid = '') {
+  const own = String(text || '').replace(OPENER_RE, ' ');
+  const skip = new Set([...quotableSentences(avoid, 1), ...ANSWER_FIXED].map((x) => x.toLowerCase()));
+  const c = quotableSentences(own, 6).filter((x) => words(x).length <= 24 && !META_RE.test(x) && !skip.has(x.toLowerCase()));
+  return c.find((x) => /\d|\b(cost|pay|vote|plan|figure|number)\b/i.test(x)) || c[0] || null;
+}
+/** The opening of an answer to the post before: by name, quoting the point it made. */
+export function answerLead(state, world, slot, prevText, body = '') {
+  if (!slot.prev) return '';
+  const q0 = pointOf(prevText, body);
+  const q = q0 ? (/[?!]$/.test(q0) ? q0 : q0.replace(/[.,;:]+$/, '') + '.') : null;
+  const mineP = world.npcs?.[slot.npc_id]?.party, prevP = world.npcs?.[slot.prev_npc_id]?.party || null;
+  const key = `${slot.slot_id}|${slot.npc_id}|${S_WK(state)}`;
+  const kind = slot.minister ? 'minister' : slot.role === 'reporter' ? 'ask' : !prevP ? 'ask' : prevP === mineP ? 'agree' : 'rebut';
+  const pool = (ANSWER[kind] || ANSWER.agree).filter((t) => q || !t.includes('{q}'));
+  const t = pk(pool.length ? pool : [`${slot.prev} has a point, though I would put it differently.`, `I take ${slot.prev}'s point, and I want to add to it.`, `${slot.prev} is right about the problem and, I think, wrong about the cure.`], key, 'ans');
+  return t.replace(/\{prev\}/g, slot.prev).replace('{q}', q || '');
+}
+const S_WK = (state) => state.week || 0;
 const INST_OPEN = { reporter: ['From the Gallery:', 'Filed an hour ago, and here is what would not fit:', 'For the record, before the spin sets:', 'A reporter\'s note:'], gov: ['From the government side:', 'Let me say what the minister cannot:', 'Before the opposition writes the headline:', 'Speaking for nobody but myself and my constituents:'], opp: ['From across the floor:', 'The government will not like this:', 'Our side has been saying this for months:', 'One question for the Treasury benches:'] };
 const INST_TAKE = {
   bank: { reporter: ['The Governor\'s statement is three paragraphs long and the second is the one to read: he is telling the government, politely, that he is doing this alone.', 'I asked the Minister of Finance\'s office for a comment and got one sentence about the Bank\'s independence. I asked the critic and got four pages.', 'The number that matters to my readers is the mortgage renewal, and nobody on the Hill would put one on the record today.'], gov: ['Nobody on this side enjoys it. But the member who wants politicians setting the Bank Rate should say so plainly, and then explain what happens to the dollar the morning after.', 'Rates follow inflation and the American market. The government can do something about the first, and is; I would like the opposition to tell us which spending it would cut to help.', 'I have farmers and builders at home who cannot carry this. I have told the minister so. I will not tell them the Governor is the villain, because he is not.'], opp: ['The Bank does what it must because the government will not do what it should. The Minister of Finance has one tool and it belongs to somebody else.', 'Every Thursday this is announced as though it were the weather. It is a policy, and somebody chose it, and the people paying for it did not.', 'I will give the Governor this: he at least turns up to the committee. I would like the same of the minister.'] },
@@ -608,8 +702,28 @@ const FP_OPEN = { colleague: ['Speaking as one of the people who has to defend t
 const FP_REPLY = ['I read what {player} wrote: "{quote}" {verdict}', '{player} says: "{quote}" {verdict}', 'On {player}\'s point ("{quote}"): {verdict}'];
 const FP_VERDICT = { colleague: ['That is the first version of our position I could repeat on a doorstep. I would add one thing: say what it costs, before the other side says it for us.', 'I agree with the aim and worry about the timing. Has the whip seen this? Because the minister certainly has by now.', 'Good. More of us should be putting our names to something. I will back it in regional caucus if you bring it there.'], rival: ['Fine words. Will the member vote that way when the bells ring? That is the only test that counts over here.', 'I would welcome it if I believed the front bench had read it. They have not, and the member knows they have not.', 'Half of that we could support, and the member should ask why the government will not.'], reporter: ['Is that the party\'s position or the member\'s own? My editor will ask, so I am asking first.', 'It is a quotable line. What I could not find was the figure behind it. Is there one?', 'I would have led with the second paragraph. Is the member available for ten minutes tomorrow?'] };
 /** One forum post in desk mode: the NPC's party line on the topic, the week's fact, and an answer to the player when asked. */
-export function deskForumPost(state, world, slot, { S = situation(state, world) } = {}) {
+export function deskForumPost(state, world, slot, { S = situation(state, world), prevText = null } = {}) {
+  const body = deskForumBody(state, world, slot, { S });
+  if (!slot.prev) return body;
+  // every post after a thread's first answers the one before, by name, before it says its own piece
+  const lead = answerLead(state, world, slot, prevText, body);
+  return `${lead} ${body.replace(OPENER_RE, ' ')}`.replace(/\s+/g, ' ').trim();
+}
+const REACT = {
+  colleague: ['On {t}, the people who stop me in the grocery store are ahead of us: they want to know what changes for them, not who said what in the foyer.', 'I raised {t} at my riding executive on Saturday. Nobody asked about the politics; they asked about the date.', 'What worries me about {t} is that we are arguing about it in here while the other side is explaining it on the open-line shows.', 'I would rather we owned {t} than reacted to it. One plain announcement before the break would do more than a month of good speeches.', 'On {t}, the regional ministers should be told before the Gallery is. Last time we read about it in the Citizen.', 'If we are going to take a position on {t}, let us take it together and once. Four versions in four ridings is how a story gets legs.', 'My mail on {t} is running about two to one, and not the way the leader\'s office thinks.', 'I have no quarrel with the line on {t}. I have a quarrel with how long it takes to say.'],
+  rival: ['On {t}, the {gov} have had a month to say what they mean and have used it to say what they feel.', 'The House stands at {seats}. On {t}, that means the government needs somebody on this side, and it has not asked.', 'Every member who has spoken for the government on {t} has used the word "responsible". Not one has used a number.', 'I will be fair: on {t} the government is not wrong about the problem. It is wrong about who should carry it.', 'Our critics asked about {t} in committee on Tuesday. The deputy minister was more candid than the minister has been all year.', 'If {t} were going as well as the government says, we would not be hearing about it at every stop between here and Kenora.', 'On {t}, the question is not who is right in this room but who pays outside it, and I notice nobody opposite has answered it.', 'There is an amendment on {t} ready to go. Whether it passes depends on members opposite reading it before they vote against it.'],
+  reporter: ['For the record on {t}: three offices gave me three different dates this week, and one of them was the minister\'s own.', 'I have been calling around on {t}. The backbench is more worried than the front bench, which is usually the right way round.', 'On {t}, the person to watch is not in this thread. It is whoever drafts the cabinet document, and nobody will tell me who that is.', 'A note on {t}: my editor wants a number by Thursday. So far the best I have is a range wide enough to drive a truck through.', 'On {t}, the people at home have heard enough adjectives. My readers want a date and a dollar figure.', 'I asked the PMO about {t} at four o\'clock. The answer came at six and said nothing it did not say at noon.'],
+  close: { colleague: ['Who will take it to caucus on Wednesday?', 'I will say so in regional caucus if someone seconds it.', 'Somebody correct me if the numbers say otherwise.', 'That is my two cents; the leader\'s office can have them for free.'], rival: ['I look forward to the answer in Question Period.', 'We will see how members vote when the bells ring.', 'The record will be in Hansard, where it belongs.', 'I would be glad to be proved wrong, and I do not expect to be.'], reporter: ['My door is open until six.', 'Anybody who wants to correct me can do it on the record.', 'I will print the answer if anyone gives me one.', 'Calls returned until deadline.'] },
+};
+const MIN_SAY = ['The government\'s position has not changed: "{line}"', 'Let me be clear about where we stand. "{line}"', 'Here is the answer, and you may quote me: "{line}"', 'I said it in the House and I will say it here: "{line}"'];
+const MIN_ADD = ['The opposition may not like the timetable, but it is ours, and we will keep it.', 'I would ask the Gallery to judge us by what is done by Christmas, not by what is said by Friday.', 'If there is a better proposal, the member opposite is welcome to put it on the Order Paper.', 'My door is open to anybody with a costed alternative. None has come through it yet.'];
+function deskForumBody(state, world, slot, { S }) {
   const n = world.npcs?.[slot.npc_id] || {};
+  if (slot.minister) {
+    const key = `${slot.slot_id}|${slot.npc_id}|${S.wk}`;
+    const l = slot.issueId ? lineOf(world, slot.issueId, n.party || S.gov, { gov: S.gov, k: hash(key) % 7 }) : null;
+    return `${l ? pk(MIN_SAY, key, 'ms').replace('{line}', first(l).replace(/"/g, '\'')) : `On ${slot.topic}, the government will say more when it has something to say, and not before.`} ${pk(MIN_ADD, key, 'ma')}`;
+  }
   const party = n.party || null;
   const key = `${slot.slot_id}|${slot.npc_id}`;
   if (slot.inst) return instDeskPost(state, world, slot, S);
@@ -635,7 +749,7 @@ export function deskForumPost(state, world, slot, { S = situation(state, world) 
     return race.winner ? `${open} ${race.winner} won it fairly, on the ${ORD[race.ballots.length - 1] || 'last'} ballot, and the rest of us owe the new leader a clear run. ${slot.role === 'rival' ? `We will find out in Question Period what ${sur(race.winner)} is made of.` : 'Those who backed someone else should say so once and then get to work.'}` : `${open} I have heard all of them now. ${c.name} is ${c.style}, and the pitch (${c.plank}) is the only one I have heard argued from the delegates' side of the table. ${race.cands[0].name === c.name ? 'Being in front means everyone else\'s second ballot is aimed at you.' : `${race.cands[0].name} leads, but leading in ${num(race.weeksLeft)} weeks out has lost more conventions than it has won.`} Who else here has declared?`;
   }
   const seats = `${S.seats[S.gov]} to ${S.total - S.seats[S.gov]}`;
-  const prev = slot.prev ? pk([`${slot.prev} has a point above, though I would put it differently.`, `I read ${slot.prev}'s post twice before answering.`, `With respect to ${slot.prev}, that is half the story.`, `${slot.prev} is right about the problem and wrong about the cure.`], key, 9) + ' ' : '';
+  const prev = ''; // the answer to the post before is answerLead's (deskForumPost)
   if (slot.issueId) {
     const otherParty = party === S.gov ? S.opp[0] : S.gov;
     const own = slot.role === 'reporter' ? lineOf(world, slot.issueId, S.opp[0]) : party && lineOf(world, slot.issueId, party), other = lineOf(world, slot.issueId, slot.role === 'reporter' ? S.gov : otherParty);
@@ -668,6 +782,12 @@ export function deskForumPost(state, world, slot, { S = situation(state, world) 
     ]).replace(/\s+/g, ' ');
   }
   if (S.campaign) return `${prev}${open} ${cap1(num(Math.max(0, S.campaign.weeksLeft ?? 0)))} weeks out and the national tour has not come within a hundred miles of my riding. ${S.poll ? `The ${S.poll.pollster || 'Gallup'} says what it says;` : ''} the canvass sheets say something different, and I trust the canvass. How are others finding the doors?`;
+  // an answer further down a thread says its own piece on the topic, not the opener's arithmetic again
+  if ((slot.order || 0) > 0) {
+    const T = lowerKeep(slot.topic || 'this');
+    const R = slot.role === 'reporter' ? REACT.reporter : slot.role === 'colleague' ? REACT.colleague : REACT.rival;
+    return `${pk(R, key, 'r1')} ${pk(REACT.close[slot.role] || REACT.close.rival, key, 'r2')}`.replace(/\{t\}/g, T).replace(/\{gov\}/g, NICK[S.gov] || 'government').replace(/\{seats\}/g, `${S.seats[S.gov]} to ${S.total - S.seats[S.gov]}`);
+  }
   const topic = slot.topic && !/^the week in the House$/i.test(slot.topic) ? pk([`The papers have settled on "${slot.topic}" as the story of the week.`, `"${slot.topic}" is on every front page, and I understand why.`, `I have been asked about "${slot.topic}" a dozen times since Monday.`], key, 7) + ' ' : '';
   return `${prev}${open} ${topic}${slot.role === 'reporter' ? pk(['What I want to know is who it helps in this building, because nobody will say so on the record.', 'My question for members is a simple one: does it change a single vote in the House?', 'Off the record I am told it matters more than the official line admits. On the record, nobody will be quoted.'], key, 8) : arithmetic(S, state, hash(key, 4))} ${pk(['What is the plan for the next confidence test, and who has been told?', 'I would like to hear from the newer members on this, not only the usual voices.', 'If anyone has a better reading of the numbers, post it.', 'Tell me where I am wrong.'], key, 5)}`.replace(/\s+/g, ' ');
 }

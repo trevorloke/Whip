@@ -123,7 +123,7 @@ export function applyDocApplause(state, world, doc) {
   return entry;
 }
 
-function moveIssue(state, issueId, party, amount) {
+export function moveIssue(state, issueId, party, amount) {
   const T = ((state.polls.issueTrust ||= {})[issueId] ||= {});
   const before = T[party] || 0;
   T[party] = clamp(before + amount, -APPLAUSE.issueMax, APPLAUSE.issueMax);

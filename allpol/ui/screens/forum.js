@@ -181,7 +181,7 @@ function decoratePost(p, t) {
     let band = null;
     if (p.author?.kind === 'player') { const i = t.allPosts.indexOf(p); const gm = t.allPosts.slice(i + 1, i + 3).find((q) => q.kind === 'gm' && q.result); band = gm?.result?.band || p.result?.band || null; }
     const key = hearKey(t, p);
-    x.applause = applause({ ...p, id: key }, { band, mine: !!heard()[key] });
+    x.applause = applause({ ...p, id: key, origId: p.id }, { band, mine: !!heard()[key] });
     x.reactions = { hear: x.applause ? x.applause.count : 0, heckle: x.reactions?.heckle || (t.board === 'qp' ? hearBase(`h${key}`, x.kind) % 9 : 0) };
   }
   return x;

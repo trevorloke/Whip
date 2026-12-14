@@ -1,9 +1,10 @@
 // Player actions on the forum. Every judged post is a real engine document (newDocument → submitDocument): the
 // engine scores it, charges its hours through the week's plan and applies its effects at the week's end. Plain
-// posts are cosmetic and move nothing. NPC reactions to the player's posts are drawn once and kept in the save.
+// posts are read by the engine at the turn's end (engine/playerposts.js): members answer them in the week's talk and
+// they move small, capped things. NPC reactions to the player's posts are drawn once and kept in the save.
 import { S, g, st, W, rng, who, at, touch } from '../core.js';
 import { ACTIVITIES, DOC_KINDS, availableActivities } from '../bridge.js';
-import { KINDS } from './boards.js';
+import { KINDS, findThread } from './boards.js';
 import { addPosts, createThread, newId } from './store.js';
 import { repliesFor, canned } from './chatter.js';
 import { deskAnswer } from '../../engine/askgm.js';
@@ -74,7 +75,12 @@ export async function postWriting(place, { kind, text, title = '', supplementary
 export async function postPlain(place, { kind, text, title = '' }) {
   const s = st();
   const threadId = place.threadId || startThread(place.board, title || firstWords(text), kind);
-  const posts = [{ id: newId('p'), author: s.player.id, week: s.week, day: 2, time: '20:00', kind: 'post', title: null, body: paras(text) }];
+  // the engine reads free posts at the turn's end: where it was posted, under what title, and to whom
+  const board = place.board || boardOf(threadId);
+  const t0 = place.threadId ? findThreadSafe(place.threadId) : null;
+  const before = t0 ? [...(t0.allPosts || [])].reverse().find((x) => x.author && x.author.kind !== 'player' && x.author.id && x.kind !== 'gm' && x.kind !== 'system') : null;
+  const addressed = [...(place.to ? [place.to] : []), ...(before?.author?.id ? [before.author.id] : [])];
+  const posts = [{ id: newId('p'), author: s.player.id, week: s.week, day: 2, time: '20:00', kind: 'post', title: null, body: paras(text), board, threadTitle: t0?.title || title || firstWords(text), addressed }];
   if (kind === 'gm') {
     // the live game master answers from the state of the player's own game; the desk's answer is the fallback
     let a = null;
@@ -94,6 +100,7 @@ function startThread(board, title, kind, meta = null) {
   createThread({ id, board, title: String(title).slice(0, 90), starter: s.player.id, week: s.week, tags: kind === 'press_release' ? ['Press release'] : [], kind, meta });
   return id;
 }
+const findThreadSafe = (id) => { try { return findThread(id); } catch { return null; } };
 const boardOf = (threadId) => (st().ui?.threads?.[threadId]?.board) || String(threadId).split('-')[0];
 const firstWords = (t) => String(t).trim().split(/\s+/).slice(0, 8).join(' ') + (String(t).trim().split(/\s+/).length > 8 ? '…' : '');
 const paras = (t) => String(t).split(/\n{2,}|\n/).map((x) => x.trim()).filter(Boolean);

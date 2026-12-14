@@ -15,6 +15,7 @@ import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceSt
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
 import { applyDocApplause, settleApplause } from './applause.js';
+import { digestPlayerPosts, settlePlayerPosts, answerPlayerPosts } from './playerposts.js';
 import { applyQuoted } from './gallery.js';
 import { workSlots, keepWorkLines } from './worktold.js';
 import { LIMITS } from './gm-schemas.js';
@@ -26,7 +27,7 @@ import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, ap
 import { confidenceVote, routineDivision, scheduleVotes, qpRoster } from './house.js';
 import { checkBars, checkObjectives, issueObjectives, selectionRound, assignCommittee, nextDoor, objectiveQuarter, tier1Round } from './careers.js';
 import { pickGossip, commentaryVoices, pickCartoon, cartoonCaption, outletsForWeek, assembleFeed, weekPlan } from './press.js';
-import { situation, tvGraphics, forumSlots, deskForumPost, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
+import { situation, tvGraphics, forumSlots, deskForumPost, DESK_THREAD_POSTS, adviceHints, adviceDue, deskAdvice, landed, specialStories } from './copydesk.js';
 import { liveLines, qpSlots, debateSlots, keepSceneLines, raceDebateWeeks } from './live.js';
 import { checkMilestones } from './milestones.js';
 import { buildPayload } from './gmreq.js';
@@ -201,6 +202,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     sources.push(...applyQuoted(state, world, d));
     docs.push({ id: d.id, kind: d.kind, band: d.result?.band, pickup: r?.pickup || null });
   }
+  // the player's free forum posts: a digest for the talk and the GM, and their small capped effects
+  const postDigest = digestPlayerPosts(state, world);
+  const postFx = settlePlayerPosts(state, world, postDigest);
   // "Hear, hear!": the week's applause, given and received, settles with small capped effects
   const applause = settleApplause(state, world);
   // 7. conversations
@@ -287,9 +291,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // the copy desk's facts (copydesk.js): the graphics a newscast may show, the forum slots NPCs fill, what the desk
   // would say to the player in private, and the races and campaigns that must be covered
   const S = situation(state, world);
-  const slots = forumSlots(state, world, { S, stories: wp.stories });
+  const slots = forumSlots(state, world, { S, stories: wp.stories, playerPosts: postDigest });
   const dueAdvice = adviceDue(state, world, { S });
-  const ctx1 = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp, S, slots, dueAdvice });
+  const ctx1 = worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp, S, slots, dueAdvice, postDigest });
   const ctx = bundle?.weeks?.length ? bundleCtx(state, world, ctx1, bundle) : ctx1;
   const payload = buildPayload(state, world, 'world_turn', { ctx });
   let wt = null, wtSource = 'desk';
@@ -304,10 +308,20 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // the forums: every slot gets its post, the live GM's own words where it wrote them (owner feedback 7 Dec: NPCs post much more)
   const gmPosts = Object.fromEntries((wt.forum_posts || []).map((f) => [f.slot_id, f.text]));
   const forum = (state.press.forum ||= {});
-  const lastOn = {}; // within a thread a poster answers the one before (the desk's posts read as a conversation)
-  for (const sl of slots) { const tk = `${sl.board}|${sl.topic}`; sl.prev = lastOn[tk] || null; lastOn[tk] = world.npcs?.[sl.npc_id]?.name || null; }
-  forum[wk] = slots.map((sl) => ({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, replyTo: sl.reply_to || null, text: gmPosts[sl.slot_id] || deskForumPost(state, world, sl, { S }), gm: !!gmPosts[sl.slot_id] }));
+  // within a thread every post answers the one before, by name (forumSlots sets slot.prev); the desk writes a thread's
+  // opening and two answers where the GM wrote nothing, and a thread stops at its first unwritten post
+  const lastText = {}, ended = new Set();
+  forum[wk] = [];
+  for (const sl of slots) {
+    const tk = `${sl.board}|${sl.thread || sl.topic}`;
+    if (ended.has(tk)) continue;
+    const text = gmPosts[sl.slot_id] || ((sl.order || 0) < DESK_THREAD_POSTS ? deskForumPost(state, world, sl, { S, prevText: lastText[tk] || null }) : null);
+    if (!text) { ended.add(tk); continue; }
+    lastText[tk] = text;
+    forum[wk].push({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, thread: sl.thread || null, order: sl.order || 0, prevNpcId: sl.prev_npc_id || null, replyToSlot: sl.reply_to_slot || null, replyTo: sl.reply_to || null, ...(sl.playerPost ? { playerPost: true, postId: sl.postId } : {}), ...(sl.minister ? { minister: true } : {}), text, gm: !!gmPosts[sl.slot_id] });
+  }
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
+  answerPlayerPosts(state, world, postDigest, forum[wk]);
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
   if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world), ...convSlots(state, world, wk + 1)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
   // a private word from the GM's desk, now and then
@@ -325,7 +339,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
     commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
-    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, sources, institutions: institutionNews(state, wk).map((n) => ({ board: n.board, text: n.text, urgent: !!n.urgent })), work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
+    nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, playerPosts: postFx, sources, institutions: institutionNews(state, wk).map((n) => ({ board: n.board, text: n.text, urgent: !!n.urgent })), work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
   };
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)
   if (wk === CHAPTER_END_WEEK) wrap.chapter = chapterEnding(state, world);
@@ -385,7 +399,7 @@ function processSocial(state, world) {
     if (p.people.deputy_whip) queueRegard(state, p.people.deputy_whip, 1, 'seen around the Hill', { source: 'hours' });
   }
 }
-function worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp = null, S = null, slots = [], dueAdvice = false }) {
+function worldCtx(state, world, { anchors, moves, gossip, openers, voices, cartoon, cands, doorstep, ledger, startMeters, wp = null, S = null, slots = [], dueAdvice = false, postDigest = [] }) {
   S = S || situation(state, world);
   const said = (d) => truncWords(String(d.text || '').replace(/\s+/g, ' '), 30);
   const p = state.player;
@@ -408,7 +422,8 @@ function worldCtx(state, world, { anchors, moves, gossip, openers, voices, carto
     standings: `${S.ids.map((k) => `${k} ${S.seats[k]}`).join(', ')}; ${S.majority} for a majority; government: ${S.gov}${S.minority ? ' (minority)' : ''}`,
     playerActs: S.docs.slice(0, 4).map((d) => `${String(d.kind).replace(/_/g, ' ')} (${landed(d) === 'good' ? 'landed well' : landed(d) === 'bad' ? 'went badly' : 'passable'}): "${said(d)}"`),
     tvGraphics: tvGraphics(state, world, { S }).map((g) => ({ id: g.id, title: g.title, rows: g.rows.map((r) => `${r.label} ${r.value}${g.unit === '%' ? '%' : ''}${r.note ? ` (${r.note})` : ''}`).join('; '), foot: g.foot || '' })),
-    forumSlots: slots.map((f) => ({ slot_id: f.slot_id, npc_id: f.npc_id, name: world.npcs[f.npc_id]?.name || '', party: world.npcs[f.npc_id]?.party || null, board: f.board, topic: truncWords(f.topic, 14), reply_to: f.reply_to || null, ...(f.inst ? { fact: truncWords(f.inst.fact, 40) } : {}) })),
+    playerPosts: postDigest.map((d) => ({ board: d.board, title: d.title, text: d.text, addressed: d.addressed.map((id) => world.npcs[id]?.name).filter(Boolean), issue: d.issueTitle || null })),
+    forumSlots: slots.map((f) => ({ slot_id: f.slot_id, npc_id: f.npc_id, name: world.npcs[f.npc_id]?.name || '', party: world.npcs[f.npc_id]?.party || null, board: f.board, thread: f.thread || null, topic: truncWords(f.topic, 14), reply_to: f.reply_to || null, reply_to_slot: f.reply_to_slot || null, answers: f.prev || null, ...(f.minister ? { minister: true } : {}), ...(f.inst ? { fact: truncWords(f.inst.fact, 40) } : {}) })),
     coverage: specialStories(state, world, { S, odef: { id: 'ctx' } }).slice(0, 4).map((x) => ({ topic: x.topic, headline: x.headline, facts: truncWords(x.body.slice(0, x.topic === 'election' ? 4 : 2).join(' '), 150) })),
     adviceDue: !!dueAdvice, adviceHints: adviceHints(state, world, { S }),
     // the player's live scenes this turn: where a nomination fight, a leadership race or a campaign stands, and what
