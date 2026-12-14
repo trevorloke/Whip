@@ -18,6 +18,7 @@ import { situation, adviceHints, landed } from './copydesk.js';
 import { recordBrief, styledRole, recordTie } from './recordplay.js';
 import { statusOf, mem, formerParty, partyAdj } from './membership.js';
 import { institutionLines } from './institutions.js';
+import { partyLine } from './house.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -111,7 +112,7 @@ function answerCtx(state, world, text, desk) {
   const seat = Object.values(state.ridings || {}).some((r) => r.mp === p.id);
   const poll = S.poll?.national ? Object.entries(S.poll.national).filter(([k, v]) => k !== 'OTH' && v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ') : null;
   const plan = (p.hours?.plan || []).map((a) => `${String(a.activityId).replace(/_/g, ' ')} ${a.hours}h`).join(', ');
-  const votes = (state.house?.pendingVotes || []).slice(0, 4).map((v) => truncWords(`wk ${v.week}: ${v.motion}${v.confidence ? ' (confidence)' : ''}${v.line ? `; the party line is ${v.line}` : ''}${v.playerVote ? `; you have said ${v.playerVote}` : ''}`, 40));
+  const votes = (state.house?.pendingVotes || []).slice(0, 4).map((v) => truncWords(`wk ${v.week}: ${v.motion}${v.confidence ? ' (confidence)' : ''}${(() => { const l = partyLine(state, v); return l === 'free' ? '; a free vote for this member' : `; the party line is ${l}`; })()}${v.playerVote ? `; you have said ${v.playerVote}` : ''}`, 40));
   const promises = (p.promises || []).filter((x) => x.status === 'open').slice(0, 5).map((x) => truncWords(`to ${card(state, world, x.to)?.name || 'someone'}: ${x.text || x.what || x.kind || 'a promise'}${x.due != null ? ` (due wk ${x.due})` : ''}`, 30));
   return {
     context: speakerContext(state, world),

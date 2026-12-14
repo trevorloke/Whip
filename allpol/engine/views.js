@@ -34,7 +34,7 @@ import { DOC_KINDS } from './rules/writing.js';
 import { validatePlan, expected, repeatFactor, availableActivities, fixedBlocks } from './activities.js';
 import { bars as patronBars, shownBars, gates, nextDoor, merit } from './careers.js';
 import { partyIds, partyOf } from './parties.js';
-import { seatPlan, tallyBand, members } from './house.js';
+import { seatPlan, tallyBand, members, partyLine } from './house.js';
 import { pollView, cartoonView, hansardEntry } from './press.js';
 import { POLL_DISCLAIMER, aggregate, pollsterName } from './polls.js';
 import { regardView, card, relOf } from './npc.js';
@@ -83,7 +83,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
     briefing: {
       digest: (state.lastWrap?.anchors || []).filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, tag: 'history' })),
       gossip: (state.press.gossip[state.week - 1] || []).map((g) => ({ id: g.gossip_id, text: g.text || g.angle, status: g.status || 'rumour' })),
-      houseBusiness: state.house.pendingVotes.map((x) => ({ id: x.id, motion: x.motion, week: x.week, confidence: !!x.confidence, vote: x.playerVote || null })),
+      houseBusiness: state.house.pendingVotes.map((x) => ({ id: x.id, motion: x.motion, week: x.week, confidence: !!x.confidence, vote: x.playerVote || null, line: partyLine(state, x) })),
       worldDesk: state.briefing?.narrative || null,
       intray: { slips: openSlips(state).length, letters: state.inbox.letters.filter((l) => !l.answered).length, cards: state.hand.length },
     },
@@ -179,12 +179,15 @@ export function houseView(state, world) {
     qp: qp ? { maiden: !!qp.maiden, minister: who(state, world, qp.ministerId), file: qp.file, day: qp.day } : null,
     maidenSpeechOffered: !!state.house.maidenSpeechOffered && !p.maiden.speech, maiden: { ...p.maiden },
     votes: state.house.pendingVotes.map((v) => voteSummary(state, world, v)),
-    divisions: state.house.divisions.slice(-6).map((d) => ({ id: d.id, motion: d.motion, week: d.week, yeas: d.yeas, nays: d.nays, carried: d.carried, confidence: !!d.confidence, playerVote: d.playerVote || null })),
+    divisions: state.house.divisions.slice(-6).map((d) => ({ id: d.id, motion: d.title || d.motion, week: d.week, yeas: d.yeas, nays: d.nays, carried: d.carried ?? (d.yeas > d.nays), confidence: !!d.confidence, playerVote: d.playerVote || null, line: d.line || (d.free ? 'free' : null) })),
     committee: p.house.committee, seats: seatCounts(state, world), government: { party: state.government.party, pm: who(state, world, state.government.pm), minority: !!state.government.minority },
   };
 }
 function voteSummary(state, world, v) {
-  return { id: v.id, motion: v.motion, week: v.week, confidence: !!v.confidence, playerVote: v.playerVote || null, tally: safe(() => tallyBand(state, world, v), null) };
+  // a division already taken keeps the line the member was shown; a pending one reads it from the party (partyLine)
+  const taken = !state.house.pendingVotes.includes(v);
+  const line = taken ? v.line || (v.free ? 'free' : null) : partyLine(state, v);
+  return { id: v.id, motion: v.motion || v.title, week: v.week, confidence: !!v.confidence, playerVote: v.playerVote || null, line, tally: safe(() => tallyBand(state, world, v), null) };
 }
 export function voteView(state, world, voteId) {
   const v = state.house.pendingVotes.find((x) => x.id === voteId) || state.house.divisions.find((x) => x.id === voteId);
@@ -196,7 +199,8 @@ export function voteView(state, world, voteId) {
     ...voteSummary(state, world, v), stakes: v.confidence ? 'A confidence vote: if the government loses, Parliament is dissolved.' : null,
     socred: { members: sc, terms: deal.terms, scoreBand: deal.score >= 60 ? 'likely' : deal.score >= 35 ? 'possible' : 'unlikely' },
     free: sitsOutside(state),
-    whip: { line: sitsOutside(state) ? 'free' : v.line || (v.sponsor === 'opposition' || v.confidence ? 'nay' : 'yea'), hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
+    // the whip's line for this member (partyLine): the same line the whip's notice, the desk and the division use
+    whip: { line: voteSummary(state, world, v).line || 'free', hours: [26, 27, 28].reduce((s, w) => s + (state.house.whipHours?.[w] || 0), 0) },
     result: div ? { yeas: div.yeas, nays: div.nays, carried: div.carried, survived: div.survived ?? null, margin: div.margin ?? null } : null,
     chamber: div ? chamberView(state, world, div) : null,
   };

@@ -42,47 +42,101 @@ export function dealScore(state, world) {
   return score;
 }
 
+// ------------------------------------------------------------------------------------------------ the whip's line
+/** The government's own vote on a motion: Yea on its own business, Nay on the opposition's. */
+export const govLineOf = (vote) => ((vote?.sponsor || 'government') === 'opposition' ? 'nay' : 'yea');
+const flipLine = (l) => (l === 'yea' ? 'nay' : l === 'nay' ? 'yea' : l);
+/**
+ * Where a party stands on a matter of confidence: 'government' (it keeps the government in office: an accord, the
+ * Créditiste Deal), 'abstain' (its members stay in their seats), or 'opposition' (it votes to bring the government
+ * down). The stance the party took when the vote went on the Order Paper wins; then a signed accord; then the
+ * party's standing default (the Créditistes sit it out unless the Deal is made).
+ */
+export function confidenceStance(state, party, vote = null) {
+  const gov = state.government?.party || 'PC';
+  if (party === gov) return 'government';
+  const set = vote?.stances?.[party];
+  if (set) return set;
+  if (state.house?.accords?.[party]?.status === 'signed') return 'government';
+  if (party === 'SC') return (state.house?.deal?.SC?.score || 0) >= HOUSE.socredDealBar ? 'government' : 'abstain';
+  return 'opposition';
+}
+/**
+ * The whip's line on a vote, for the player (no `party`) or for any party. A government member gets the government's
+ * line, the opposition the inverse; on a matter of confidence each opposition party votes its stance (above); a vote
+ * the House leaves free, and every vote of a member outside any caucus (an independent, a suspended member), is
+ * 'free'. Returns 'yea' | 'nay' | 'abstain' | 'free'. One source for the vote card, the whip's notices, the desk's
+ * warnings, the division itself and the discipline that follows it.
+ */
+export function partyLine(state, vote, { party = null } = {}) {
+  const forPlayer = party == null;
+  const k = forPlayer ? state.player?.party : party;
+  if (!vote || vote.free) return 'free';
+  if (!k || k === 'OTH') return 'free';
+  if (forPlayer && outsideCaucus(state)) return 'free';
+  if (vote.lines?.[k]) return vote.lines[k];
+  const gl = govLineOf(vote);
+  if (k === (state.government?.party || 'PC')) return gl;
+  if (vote.confidence) { const st = confidenceStance(state, k, vote); return st === 'government' ? gl : st === 'abstain' ? 'abstain' : flipLine(gl); }
+  return flipLine(gl);
+}
+
+/** The line in words, as a whip says it: {short, long}. */
+export function lineWords(line) {
+  return { yea: { short: 'Yea', long: 'vote Yea' }, nay: { short: 'Nay', long: 'vote Nay' }, abstain: { short: 'Abstain', long: 'stay in your seat and abstain' }, free: { short: 'Free vote', long: 'vote as you see fit: no whip instructs you' } }[line] || { short: String(line || ''), long: String(line || '') };
+}
+
 // ------------------------------------------------------------------------------------------------ divisions
 /**
- * A division. `motion.sponsor` is the moving side ('opposition' or 'government'); government MPs vote against an
- * opposition motion. Options:
- *  - confidence: true for a confidence vote (PC attendance HOUSE.confidenceAttendancePC per MP, cut by whip hours)
+ * A division. `motion.sponsor` is the moving side ('opposition' or 'government'); every party votes its line
+ * (partyLine, with any `motion.stances` on confidence). Options:
+ *  - confidence: true for a confidence vote (government attendance HOUSE.confidenceAttendancePC per MP, cut by whip hours)
  *  - historical: { absent: [mpId], socred: 'abstain' } forces the record (the replay test)
- *  - socred: 'abstain' | 'government' | 'opposition' | null (null: by the Deal score)
+ *  - socred: 'abstain' | 'government' | 'opposition' | null (null: the Créditistes' stance as the party line has it)
  *  - playerVote: 'yea' | 'nay' | 'abstain' | 'absent' | null (null: the party line)
  * Returns {yeas, nays, abstain, absent, byParty, byMp, sequence, carried, survived, margin}.
  */
 export function division(state, world, motion = {}, opts = {}) {
   const { confidence = true, historical = null, socred = null, playerVote = null, rngKey = 'division', pcAttendance = null, oppAttendance = null, oppBy = null } = opts;
+  if (state.house?.deal?.SC) dealScore(state, world);
   const gov = governmentSide(state);
   const ms = members(state, world);
   const byMp = {};
   const absentSet = new Set(historical?.absent || []);
-  const scMode = historical?.socred || socred || (dealScore(state, world) >= HOUSE.socredDealBar ? 'government' : 'abstain');
   const whipCut = whipAbsenceCut(state);
   const pAtt = pcAttendance ?? (confidence ? 1 - (1 - HOUSE.confidenceAttendancePC) * (1 - whipCut) : HOUSE.npcAttendanceBase);
   const oAtt = oppAttendance ?? (confidence ? HOUSE.confidenceAttendanceOpp : HOUSE.npcAttendanceBase);
   const sponsorYea = motion.sponsor !== 'government';
+  // the question as each party's whip reads it; a forced Créditiste stance (the replay, the Deal) overrides theirs
+  const scForce = historical?.socred || socred || null;
+  const vote = { id: motion.id, sponsor: motion.sponsor || 'government', confidence, free: !!motion.free, lines: motion.lines || null, stances: { ...(motion.stances || {}), ...(scForce ? { SC: scForce } : {}) } };
+  const lines = {};
+  const lineOf = (party) => (lines[party] ??= partyLine(state, vote, { party }));
+  const scMode = (() => { const l = lineOf('SC'); return l === 'abstain' ? 'abstain' : l === govLineOf(vote) ? 'government' : 'opposition'; })();
+  const myLine = partyLine(state, vote);
   for (const m of ms) {
     if (m.speaker) { byMp[m.mpId] = 'speaker'; continue; }
     const isPlayer = m.mpId === state.player?.id;
     const onGov = gov.has(m.party);
     // vote by party line
-    let line = onGov ? (sponsorYea ? 'nay' : 'yea') : (sponsorYea ? 'yea' : 'nay');
-    if (m.party === 'SC') line = scMode === 'abstain' ? 'abstain' : scMode === 'government' ? (sponsorYea ? 'nay' : 'yea') : (sponsorYea ? 'yea' : 'nay');
+    let line = lineOf(m.party);
     if (isPlayer) {
       // an independent (or a member suspended from caucus) has no line: a vote not declared is an abstention, and no
       // whip takes attendance
-      const free = outsideCaucus(state);
+      const free = myLine === 'free';
       const miss = !historical && !free && rngFor(state, 'player-miss', motion.id || 'm').chance(MISS_PER_SHORT_HOUR * houseDutyShortfall(state, world));
-      byMp[m.mpId] = miss ? 'absent' : (playerVote || (free ? 'abstain' : line));
+      byMp[m.mpId] = miss ? 'absent' : (playerVote || (free ? 'abstain' : myLine));
       continue;
     }
+    // a free vote: each member as they see it, most of them with their own side
+    if (line === 'free' && m.party !== 'OTH') { const own = onGov ? govLineOf(vote) : flipLine(govLineOf(vote)); line = hashSeed(state.seed, 'free-vote', motion.id || 'm', m.mpId) % 100 < 70 ? own : flipLine(own); }
     // independents vote as they see it, each for themselves; those who sit in the player's group vote with the player
     if (m.party === 'OTH' && !historical) {
       const grp = (state.membership?.group || []).includes(m.mpId) && outsideCaucus(state) && ['yea', 'nay'].includes(playerVote);
       line = grp ? playerVote : hashSeed(state.seed, 'ind-vote', motion.id || 'm', m.mpId) % 100 < 45 ? (sponsorYea ? 'nay' : 'yea') : (sponsorYea ? 'yea' : 'nay');
     }
+    if (m.party === 'OTH' && historical) line = sponsorYea ? 'yea' : 'nay';
+    if (line === 'free') line = 'abstain';
     let present;
     if (historical) present = !absentSet.has(m.mpId);
     else {
@@ -165,7 +219,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   const gov = state.government?.party || 'PC';
   const rival = Math.max(0, ...Object.entries(avg).filter(([k]) => k !== gov).map(([, x]) => x));
   const scLean = !historical && (dealScore(state, world) + Math.max(0, (avg[gov] || 0) - rival) * 2) >= HOUSE.socredDealBar ? 'government' : null;
-  const res = division(state, world, { id: voteId, title: v.motion, sponsor: 'opposition', moverId: v.moverId || null }, { confidence: true, historical, playerVote, rngKey: voteId === 'V-1979-12-13' ? 'confidence' : `confidence-${voteId}`, pcAttendance: delayed ? 0.995 : null, oppBy, socred: scLean });
+  const res = division(state, world, { id: voteId, title: v.motion, sponsor: v.sponsor || 'opposition', moverId: v.moverId || null, stances: v.stances || null }, { confidence: true, historical, playerVote, rngKey: voteId === 'V-1979-12-13' ? 'confidence' : `confidence-${voteId}`, pcAttendance: delayed ? 0.995 : null, oppBy, socred: scLean });
   res.delayed = delayed;
   res.dealScore = state.house.deal.SC.score;
   const mine = res.byMp[p.id];
@@ -173,18 +227,26 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   if (mine === 'absent') { p.votes.missed++; p.votes.confidenceMissed++; ctr.confidenceVotes.missed++; state.stats.votes.missed++; }
   else { p.votes.attended++; ctr.confidenceVotes.attended++; state.stats.votes.attended++; }
   // the whip's file (discipline.js): a member who breaks the line on confidence has given grounds; an independent's
-  // free vote may be the one that decides it (defection.afterConfidence)
+  // free vote may be the one that decides it (defection.afterConfidence). The line is the player's own party's
+  // (partyLine): the government side sustains, each opposition party votes its stance.
+  const myLine = partyLine(state, v);
   if (mine && !historical) {
-    const myLine = p.party === (state.government?.party || 'PC') ? 'nay' : 'yea';
     noteVote(state, world, { vote: v, mine, line: myLine, confidence: true });
     afterConfidence(state, world, { voteId, mine, yeas: res.yeas, nays: res.nays, survived: res.survived });
   }
   // discipline (§7.5): abstaining on confidence Whip −40, Leader −40; voting against −100
-  const line = 'nay';
-  if (p.party === (state.government?.party || 'PC')) {
-    if (mine === 'abstain') { applyDelta(state, { path: 'whip', amount: -40, reason: 'Abstained on a confidence vote', kind: 'event', noCurve: true }); applyDelta(state, { path: 'leader.loyalty', amount: -40, reason: 'Abstained on a confidence vote', kind: 'event', noCurve: true }); }
-    if (mine === 'yea') { applyDelta(state, { path: 'whip', amount: -100, reason: 'Voted against the government on confidence', kind: 'event', noCurve: true }); applyDelta(state, { path: 'leader.loyalty', amount: -100, reason: 'Voted against the government on confidence', kind: 'event', noCurve: true }); }
-    if (mine === line) { applyDelta(state, { path: 'whip', amount: 4, reason: 'In your seat for the vote', kind: 'event' }); }
+  const onGovSide = p.party === (state.government?.party || 'PC');
+  const leads = state.parties?.[p.party]?.leaderId === p.id;
+  if (myLine !== 'free' && mine && mine !== 'absent' && (!p.position || p.position === 'mp') && !leads) {
+    const broke = mine !== myLine;
+    const hard = broke && mine !== 'abstain' && myLine !== 'abstain';
+    if (broke) {
+      const why = onGovSide ? (hard ? 'Voted against the government on confidence' : 'Abstained on a confidence vote') : hard ? 'Voted against your party on confidence' : mine === 'abstain' ? 'Abstained against your party on confidence' : 'Broke your party\'s abstention on confidence';
+      applyDelta(state, { path: 'whip', amount: hard ? -100 : -40, reason: why, kind: 'event', noCurve: true });
+      applyDelta(state, { path: 'leader.loyalty', amount: hard ? -100 : -40, reason: why, kind: 'event', noCurve: true });
+    } else applyDelta(state, { path: 'whip', amount: 4, reason: 'In your seat for the vote', kind: 'event' });
+  }
+  if (onGovSide) {
     // the member who brought down the government: had the player voted with the line, would it have survived?
     const flip = mine === 'absent' || mine === 'abstain' ? 1 : mine === 'yea' ? 2 : 0;
     if (!res.survived && flip && res.margin - flip <= 0) {
@@ -204,7 +266,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   state.flags.december_vote_held = true;
   // SoCred members remember the deal
   if (res.socred === 'government') for (const id of state.house.deal.SC.brokers || []) addMemory(state, world, id, { what: 'kept the government alive on your terms', effect: 5, salience: 4, tags: ['deal'] });
-  const rec = { id: voteId, week: state.week, title: v.motion, confidence: true, sponsor: 'opposition', line: v.line || 'nay', yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
+  const rec = { id: voteId, week: state.week, title: v.motion, confidence: true, sponsor: v.sponsor || 'opposition', line: myLine === 'free' ? null : myLine, free: myLine === 'free' || undefined, stances: v.stances || undefined, kind: v.kind || undefined, yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
   // the cast as this game has it (history.voteCast): the papers, the newscast and the vote-night screen tell it from this
   rec.cast = res.cast = voteCast(state, world, v, res);
   rec.moverId = rec.cast.moverId; rec.moverName = rec.cast.moverName;
@@ -217,18 +279,19 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
 
 /** An ordinary (non-confidence) division with the player's vote recorded (weekly business). */
 export function routineDivision(state, world, vote) {
-  const res = division(state, world, { id: vote.id, title: vote.motion, sponsor: vote.sponsor || 'government' }, { confidence: !!vote.confidence, playerVote: vote.playerVote || null, rngKey: 'routine' });
+  const res = division(state, world, { id: vote.id, title: vote.motion, sponsor: vote.sponsor || 'government', stances: vote.stances || null, lines: vote.lines || null, free: !!vote.free }, { confidence: !!vote.confidence, playerVote: vote.playerVote || null, rngKey: 'routine' });
   const p = state.player;
   const seated = !p.position || p.position === 'mp';
   const mine = seated ? res.byMp[p.id] : null;
   if (!seated) { /* not in the House: no vote, no whip */ }
   else if (mine === 'absent') { p.votes.missed++; state.stats.votes.missed++; applyDelta(state, { path: 'whip', amount: -3, reason: 'Missed a recorded division', kind: 'system' }); }
   else { p.votes.attended++; state.stats.votes.attended++; }
-  const govLine = vote.sponsor === 'opposition' ? 'nay' : 'yea';
-  const line = p.party === (state.government?.party || 'PC') ? govLine : govLine === 'yea' ? 'nay' : 'yea';
-  const free = outsideCaucus(state);
-  if (seated && !free && mine && mine !== 'absent' && mine !== line) { applyDelta(state, { path: 'whip', amount: mine === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' }); noteVote(state, world, { vote, mine, line, confidence: !!vote.confidence }); }
-  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line: free ? null : line, free: free || undefined, yeas: res.yeas, nays: res.nays, survived: res.survived, playerVote: mine, confidence: !!vote.confidence });
+  // the line the member was shown (partyLine): the same one the vote card, the whip's notice and the desk gave
+  const line = partyLine(state, vote);
+  const free = line === 'free';
+  const leads = state.parties?.[p.party]?.leaderId === p.id;
+  if (seated && !free && !leads && mine && mine !== 'absent' && mine !== line) { applyDelta(state, { path: 'whip', amount: mine === 'abstain' || line === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' }); noteVote(state, world, { vote, mine, line, confidence: !!vote.confidence }); }
+  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line: free ? null : line, free: free || undefined, yeas: res.yeas, nays: res.nays, carried: res.carried, survived: res.survived, playerVote: mine, confidence: !!vote.confidence, byParty: res.byParty, bill: vote.bill || undefined, stage: vote.stage || undefined, kind: vote.kind || undefined });
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== vote.id);
   return res;
 }
@@ -365,7 +428,7 @@ export function scheduleVotes(state, world) {
     else if (coming) {
       const mv = confidenceMover(state, world, 'budget'), who = mv ? nameOf(state, world, mv.id) : null;
       const fin = ministerFor(state, world, 'Finance');
-      state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (non-confidence)`, sponsor: 'opposition', confidence: true, line: (state.player.party === (state.government?.party || 'PC')) ? 'nay' : 'yea', playerVote: null, setPiece: true, moverId: mv?.id || null });
+      state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (non-confidence)`, sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: mv?.id || null });
     }
   }
   if (isSitting(world, state.week) && state.week >= 20 && state.week % 2 === 0 && state.week !== 28) {

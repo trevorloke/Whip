@@ -16,7 +16,7 @@ import { contestByElection } from './elections.js';
 import { crossFloor as cross, endorse as endorseC, enterRace as runC, racesView } from './continuity.js';
 import { retire as retireC } from './succession.js';
 import { respondStorylet as storylet } from './menaces.js';
-import { heckle } from './house.js';
+import { heckle, partyLine } from './house.js';
 import { checkMilestones } from './milestones.js';
 import { queueRegard, card as npcCard } from './npc.js';
 import { applyDelta } from './effects.js';
@@ -474,7 +474,9 @@ export class Game {
     if (!v) return { ok: false, error: 'No such vote pending.' };
     v.playerVote = choice;
     this.changed();
-    return { ok: true, vote: choice, line: v.line || null, offLine: !!v.line && choice !== v.line };
+    // the line the member was shown (house.partyLine): off it is off it, whichever side of the House
+    const line = partyLine(this.state, v);
+    return { ok: true, vote: choice, line, offLine: line !== 'free' && choice !== line };
   }
   pinPage(week, outletId) {
     const sb = this.state.press.scrapbook;

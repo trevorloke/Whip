@@ -3,7 +3,7 @@
 // (ui/forum/store.js). Procedure is expressed as separate boards, the way PolUK and PolCan did it. Reading is
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
-import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord } from '../bridge.js';
+import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord, partyLine } from '../bridge.js';
 import { postsFor, playerThreads, isUnread, ui } from './store.js';
 import { npcHears } from './people.js';
 import * as C from './chatter.js';
@@ -614,7 +614,7 @@ function divisionThreads(c) {
   for (const v of c.s.house.pendingVotes || []) {
     if (c.outside) { out.push({ id: `vote-${v.id}`, title: `To be put: ${v.motion}`, starter: CLERK(), week: v.week, sticky: true, tags: ['Division', ...(v.confidence ? ['Breaking'] : [])], vote: v, posts: [P('post', CLERK(), v.week, 1, '10:00', `${v.confidence ? 'A matter of confidence. ' : ''}No whip instructs a member who sits with no party: this vote is your own. ${v.playerVote ? `You have told the Table: ${v.playerVote.toUpperCase()}.` : 'A member who rises for neither side is recorded as abstaining.'}`)] }); continue; }
     out.push({ id: `vote-${v.id}`, title: `To be put: ${v.motion}`, starter: who(myWhip(c)), week: v.week, sticky: true, tags: [v.confidence ? 'Whip notice' : 'Division', ...(v.confidence ? ['Breaking'] : [])], vote: v, posts: [
-      P('whip', myWhip(c), v.week, 1, '10:00', `${v.confidence ? 'A confidence vote. ' : ''}The line is ${(c.gov ? String(v.line || 'yea') : String(v.line || 'yea') === 'yea' ? 'nay' : 'yea').toUpperCase()}. ${v.confidence ? 'All members in the House. No pairs.' : 'Members are expected in their places.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' }),
+      P('whip', myWhip(c), v.week, 1, '10:00', `${v.confidence ? 'A confidence vote. ' : ''}${whipSays(c, v)} ${v.confidence ? 'All members in the House. No pairs.' : 'Members are expected in their places.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' }),
       ...(v.playerVote ? [P('system', null, v.week, 2, '11:00', `You have told the whip: ${v.playerVote.toUpperCase()}.`)] : []),
     ] });
   }
@@ -656,12 +656,18 @@ function caucusThreads(c) {
   }
   return [...out, ...talkThreads('caucus', 'cau')];
 }
+/** The whip's instruction on a vote, in the whip's words, from the engine's line for this member (house.partyLine). */
+function whipSays(c, v) {
+  const l = partyLine(c.s, v);
+  if (l === 'abstain') return 'The line is to ABSTAIN: members stay in their seats when the question is put.';
+  if (l === 'free') return 'This is a free vote. The whip gives no instruction.';
+  return `The line is ${l.toUpperCase()}.`;
+}
 function whipThreads(c) {
   const out = [];
   const whip = myWhip(c);
   const dw = c.p.people.deputy_whip;
-  const lineOf = (v) => { const l = String(v.line || 'yea'); return c.gov ? l : l === 'yea' ? 'nay' : 'yea'; };
-  for (const v of c.s.house.pendingVotes || []) out.push({ id: `whip-${v.id}`, title: `${v.confidence ? 'Three-line whip' : 'Whip'}: ${v.motion}`, starter: who(whip), week: v.week, sticky: true, tags: ['Whip notice'], vote: v, posts: [P('whip', whip, v.week, 1, '09:00', `The line is ${lineOf(v).toUpperCase()}. ${v.confidence ? 'Every member in the House for the vote. No pairs. No exceptions.' : 'Members in their places, please.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' })] });
+  for (const v of c.s.house.pendingVotes || []) out.push({ id: `whip-${v.id}`, title: `${v.confidence ? 'Three-line whip' : 'Whip'}: ${v.motion}`, starter: who(whip), week: v.week, sticky: true, tags: ['Whip notice'], vote: v, posts: [P('whip', whip, v.week, 1, '09:00', `${whipSays(c, v)} ${v.confidence ? 'Every member in the House for the vote. No pairs. No exceptions.' : 'Members in their places, please.'}`, { whipLines: v.confidence ? 3 : 2, title: 'Whip notice' })] });
   out.push({ id: 'whip-duty', title: 'House duty and pairing', starter: who(dw) || who(whip), week: Math.min(c.week, 19), posts: [P('post', dw || whip, Math.min(c.week, 19), 0, '09:00', [`House duty is twelve hours a sitting week for every ${c.gov ? 'government' : 'caucus'} member: minority rules. If you must be away, ask for a pair through this office; the opposition whips decide whether to grant it. ${c.p.meters.whip < 0 ? 'Your attendance has been noted.' : ''}`])] });
   return out;
 }

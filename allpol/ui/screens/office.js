@@ -3,7 +3,7 @@
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
 import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, turnOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
-import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting } from '../bridge.js';
+import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, partyLine } from '../bridge.js';
 import { composeHref } from './forum.js';
 import { freezeWeek } from '../forum/boards.js';
 import { openWaiting } from '../kit/waiting.js';
@@ -195,7 +195,7 @@ function endWeekPage() {
   return `<section class="ui-endweek"><header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
   <ul class="ui-checklist">
     <li class="${left > 0 ? 'is-warn' : 'is-ok'}">${left > 0 ? `${left} hours unplanned. They become rest.` : 'Every hour is spoken for.'}</li>
-    ${pending.map((v) => `<li class="is-warn">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>. The whip's line is ${esc(v.line)}; with no decision you vote with it.</li>`).join('')}
+    ${pending.map((v) => { const l = partyLine(s, v); return `<li class="is-warn" data-line="${esc(l)}">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>. ${l === 'free' ? 'It is a free vote: with no decision you are recorded as abstaining.' : l === 'abstain' ? 'The whip\'s line is to abstain; with no decision you stay in your seat.' : `The whip's line is ${l === 'yea' ? 'Yea' : 'Nay'}; with no decision you vote with it.`}</li>`; }).join('')}
     ${slips.map((x) => `<li class="is-warn">${esc(slipFrom(x)?.name || 'Someone')}'s message lapses this turn.</li>`).join('')}
   </ul>
   <p class="ui-help">While the turn is written up you can watch it happen, read the wire, and play the whip’s count.</p>

@@ -23,3 +23,4 @@ export { hasRiding, homeBase } from '../engine/home.js';
 export { clerkFile, arrivalSnap } from '../engine/arrival.js';
 export { issueOfText, issueTrust } from '../engine/applause.js';
 export { regard as regardOf } from '../engine/npc.js';
+export { partyLine, govLineOf, lineWords } from '../engine/house.js';

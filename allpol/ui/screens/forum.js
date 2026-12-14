@@ -6,7 +6,7 @@ import { boardDesc, boardWords, districtName, BOARDS, KINDS, threadsOf, findThre
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
 import { markRead, markThreadRead, markUnread, readCount, isUnread, postHash, saveDraft, draft, ui as fui } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
-import { DOC_KINDS } from '../bridge.js';
+import { DOC_KINDS, partyLine, lineWords } from '../bridge.js';
 import * as K from '../kit/forum.js';
 import { dress, heard, unhear, applause } from '../forum/people.js';
 import { cheer, stampsIn } from '../kit/delight.js';
@@ -201,9 +201,11 @@ function slotPanel(slot) {
 function votePanel(v) {
   if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
   const mine = v.playerVote || st().house.pendingVotes.find((x) => x.id === v.id)?.playerVote;
-  const lineWord = { yea: 'Yea', nay: 'Nay', free: 'a free vote' }[v.line] || v.line;
+  // the member's own line (house.partyLine), never the raw motion's
+  const line = partyLine(st(), st().house.pendingVotes.find((x) => x.id === v.id) || v);
+  const lineWord = line === 'free' ? 'none: a free vote' : lineWords(line).short;
   return `<aside class="ui-panel ui-votepanel${v.confidence ? ' is-confidence' : ''}"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">${v.confidence ? 'Confidence · three-line whip' : 'Recorded division'} · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>The whip's line: <b>${esc(lineWord)}</b>.${v.confidence ? ' If the government loses, Parliament is dissolved.' : ''}</p>
-  <div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn${mine === c ? ' ui-btn--gold' : ''}${c === v.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${mine === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}</button>`).join('')}</div>${mine ? `<p class="ui-ok">You will vote <b>${esc(mine)}</b>. The division is taken when the week ends.</p>` : ''}<a href="#vote/${esc(v.id)}">Go to the chamber ›</a></div></aside>`;
+  <div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn${mine === c ? ' ui-btn--gold' : ''}${c === line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${mine === c}">${{ yea: 'Yea', nay: 'Nay', abstain: 'Abstain', absent: 'Stay away' }[c]}</button>`).join('')}</div>${mine ? `<p class="ui-ok">You will vote <b>${esc(mine)}</b>. The division is taken when the week ends.</p>` : ''}<a href="#vote/${esc(v.id)}">Go to the chamber ›</a></div></aside>`;
 }
 function scrumPanel(t) {
   return `<aside class="ui-panel ui-scrum">${art.icon('microphone', { size: 28 })}<div><h3>The scrum is forming outside the Chamber</h3><p>Microphones, notebooks and a CBC camera. Say something quotable, or nothing at all.</p><button type="button" class="ui-btn ui-btn--gold" data-action="join-scrum" data-topic="${esc(t.title)}">Step into the scrum</button></div></aside>`;

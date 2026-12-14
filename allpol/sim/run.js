@@ -131,7 +131,7 @@ export const PERSONAS = {
     await answerOpeners(game, 1);
     if (s.week % 3 === 0 && s.player.people.deputy_whip) await talk(game, s.player.people.deputy_whip, 'phone', 'the week ahead');
     if (s.week >= 22 && s.week <= 28) await workSocred(game);
-    for (const v of s.house.pendingVotes) game.setVote(v.id, v.line || 'nay');
+    for (const v of s.house.pendingVotes) { const l = game.view(`vote:${v.id}`)?.whip?.line; if (l && l !== 'free') game.setVote(v.id, l); }
   },
   async loyalist(game) {
     const s = game.state;
@@ -148,7 +148,7 @@ export const PERSONAS = {
     else await write(game, s.week % 2 ? 'caucus_speech' : 'press_release');
     await answerOpeners(game, 1);
     if (s.week % 4 === 1 && s.player.people.deputy_whip) await talk(game, s.player.people.deputy_whip, 'phone', 'what the whip needs');
-    for (const v of s.house.pendingVotes) game.setVote(v.id, v.line || 'nay');
+    for (const v of s.house.pendingVotes) { const l = game.view(`vote:${v.id}`)?.whip?.line; if (l && l !== 'free') game.setVote(v.id, l); }
   },
   async maxer(game) { return PERSONAS.grinder(game, { rest: 0 }); },
   async idle() { /* holds */ },

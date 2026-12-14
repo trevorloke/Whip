@@ -3,7 +3,7 @@
 // own, and a Speaker who finds them a question when there is time. This board is written from the game as it
 // stands. Also here: the notice a member suspended from caucus reads on the locked doors of the party rooms.
 import { st, W, g, rng, who, extra, weekOfLabel } from '../core.js';
-import { isSitting } from '../bridge.js';
+import { isSitting, partyLine } from '../bridge.js';
 
 const CLERK = () => extra('fic_office_of_the_clerk', 'Office of the Clerk', 'House of Commons', {});
 const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -54,7 +54,7 @@ export function makeCorner({ P }) {
       ] });
       const votes = (s.house.pendingVotes || []).slice(0, 4);
       if (votes.length) out.push({ id: 'ind-votes', title: 'Free votes: the divisions to come', starter: clerk, week: wk, sticky: true, tags: ['Division'], posts: votes.map((x, i) => P('post', clerk, x.week || wk, 1, `0${9 + i}:30`, [
-        `${x.motion}${x.confidence ? ' (a matter of confidence)' : ''}. Moved from the ${x.sponsor === 'opposition' ? 'opposition' : 'government'} side; the government will vote ${x.sponsor === 'opposition' ? 'Nay' : 'Yea'} and the Official Opposition ${x.sponsor === 'opposition' ? 'Yea' : 'Nay'}.`,
+        `${x.motion}${x.confidence ? ' (a matter of confidence)' : ''}. Moved from the ${x.sponsor === 'opposition' ? 'opposition' : 'government'} side; ${(() => { const gv = s.government?.party || 'PC'; const op = Object.keys(s.parties || {}).filter((k) => k !== gv && k !== 'OTH').sort((a, b) => (s.parties[b].seats || 0) - (s.parties[a].seats || 0))[0]; const say = (l) => (l === 'abstain' ? 'abstain' : `vote ${l === 'yea' ? 'Yea' : 'Nay'}`); return `the government will ${say(partyLine(s, x, { party: gv }))}${op ? ` and the Official Opposition ${say(partyLine(s, x, { party: op }))}` : ''}`; })()}.`,
         `No whip instructs a member who sits here. ${x.playerVote ? `You have told the Table you will vote ${x.playerVote === 'yea' ? 'Yea' : x.playerVote === 'nay' ? 'Nay' : x.playerVote}.` : 'You have not said how you will vote; a member who does not rise for either side is recorded as abstaining.'} Cast or change your vote under Recorded Divisions.`,
         x.confidence ? (A.minority ? `The government has ${A.govSeats} and a majority is ${A.majority}: on this one, the ${num(Math.max(1, A.seats.OTH || 1))} vote${(A.seats.OTH || 1) === 1 ? '' : 's'} at this end of the chamber may be the ones that matter.` : `The government has ${A.govSeats}, a majority; it does not need this corner today.`) : null,
       ].filter(Boolean))) });
