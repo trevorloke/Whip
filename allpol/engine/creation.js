@@ -17,7 +17,7 @@ import { weekStart } from './time.js';
 import { lifeToChoices, lifeErrors, ridingFit } from './life.js';
 import { GAME_YEAR, withGameYear, yearOf } from './gameyear.js';
 import { applyBackstory } from './backstory.js';
-import { presentOffice } from './record.js';
+import { presentOffice, presentDefault } from './record.js';
 import { homeFromChoices } from './home.js';
 import { recordArrival } from './arrival.js';
 import { PROV_REGION } from './rules/offices.js';
@@ -313,7 +313,7 @@ function finalizeNow(world, choices, seed, opts) {
   Object.assign(s.settings, opts.settings || {});
   const c = choices, deferred = !isMP(c) && !!c.ridingDeferred, r = deferred ? null : world.ridingById[c.ridingId];
   // no riding yet: home is the builder's hometown or the present office (home.js); never a placeholder riding
-  const pres = presentOffice(world, c);
+  const pres = presentOffice(world, c) || (isMP(c) ? null : presentDefault(world, c, homeFromChoices(world, c, null)));
   const home = r && !(pres && !isMP(c)) ? { prov: r.prov, town: String(c.hometown || r.name.split(/[—–]/)[0]).trim() } : homeFromChoices(world, c, pres);
   const attrs = { ...Object.fromEntries(ATTRS.map((a) => [a, 3])), ...(c.attrs || {}) };
   const sheet = prev.sheet;

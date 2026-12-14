@@ -82,7 +82,7 @@ test('the other positions have work of their own; a non-MP may choose a riding l
     s.player.hours ||= {}; s.player.hours.free = 100;
     assert.equal(s.player.ridingDeferred, true);
     const work = office.workFor(s, world);
-    assert.equal(work.length, 3, position);
+    assert.ok(work.length >= 3, position);
     const r = office.doWork(s, world, work[0].id);
     assert.equal(r.ok, true, `${position}: ${r.error}`);
     assert.ok(r.effects.length || r.band === 'rough');

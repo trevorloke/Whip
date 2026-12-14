@@ -5,7 +5,7 @@
 import { OFFICES, BANNERS, PROV_REGION, PROV_NAME, placeOf } from './rules/offices.js';
 import { BACKGROUNDS } from './rules/creation.js';
 import { METER_RANGES } from './rules/thresholds.js';
-import { recordEffects, neighbours, titleOf, styleAs, officeWeight, stature, expectationLevel, EXPECTATION, presentOffice, recordLines, checkRecord, normalizeEntry, fedFamily, spanLong, GAME_YEAR, MAX_ENTRIES } from './record.js';
+import { recordEffects, neighbours, titleOf, styleAs, officeWeight, stature, expectationLevel, EXPECTATION, presentOffice, presentDefault, recordLines, checkRecord, normalizeEntry, fedFamily, spanLong, GAME_YEAR, MAX_ENTRIES } from './record.js';
 import { lifeEffects, lifeToChoices, attrsFromLife, TRADES, TEMPERS, FLAWS, tradeLabel } from './life.js';
 import { compose, syncBio, bioText, editBio, resolvePending, rewriteBio, bioPending } from './biography.js';
 import { generateNpc, addMemory, addFavour, dyn } from './npc.js';
@@ -126,7 +126,7 @@ export function applyBackstory(state, world, c) {
   p.expect = { level: fx.level, label: EXPECTATION[fx.level].label };
   p.bannerMismatch = fx.mismatch ? { banner: fx.mismatch.banner, label: fx.mismatch.label, entry: fx.mismatch.entry } : null;
   if (fx.fresh && c.life) p.protectedUntil = Math.max(p.protectedUntil || 0, 10);
-  p.present = presentOffice(world, cc);
+  p.present = presentOffice(world, cc) || presentDefault(world, { ...c, position: p.position }, p.home);
   settlePeople(state, world);
   writeBio(state, world, { meta: c.bioMeta || null, typed: c.life ? null : c.bio });
   return p;
@@ -276,7 +276,7 @@ export function amendRecord(state, world, id, patch) {
   if (mine.length) return { ok: false, error: mine[0].text, fixes: mine[0].fixes };
   Object.assign(e, next);
   p.styledAs = styleAs(p.record) || '';
-  p.present = presentOffice(world, playerAsChoices(p)) || p.present || null;
+  p.present = presentOffice(world, playerAsChoices(p)) || p.present || presentDefault(world, { position: p.position, party: p.party, hometown: p.hometown }, p.home) || null;
   writeBio(state, world);
   return { ok: true, entry: e };
 }

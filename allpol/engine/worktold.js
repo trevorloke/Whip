@@ -28,7 +28,8 @@ const BECAUSE = {
   rough: ['because the other side had been there first', 'because the room had already made up its mind', 'because the week\'s news crowded it out', 'because you asked for too much at once', 'because the one person who mattered sent a deputy', 'because you were tired and it showed', 'because the figures you brought were a month old', 'because somebody had a grievance and the floor'],
 };
 const WORDS = { local: 'your standing at home', profile: 'your profile', press: 'your name with the press', caucus: 'your standing with the federal caucus', partyBase: 'your standing in the party', association: 'the riding association', 'money.personal': 'your own account', 'money.riding': 'the riding account', donors: 'the donor list', 'groups.business': 'business', 'groups.labour': 'labour' };
-const fxWord = (e) => { const w = WORDS[e.path] || (/^prov\./.test(e.path) ? 'your standing in the province' : lowerKeep(String(e.path).replace(/^groups\./, '').replace(/_/g, ' '))); return /^money/.test(e.path) ? `${w} ${e.amount >= 0 ? 'up' : 'down'} $${Math.abs(Math.round(e.amount)).toLocaleString('en-CA')}` : `${w} ${e.amount >= 0 ? '+' : ''}${e.amount}`; };
+const PATRON_WORDS = { council: 'council', legislature: 'the legislature', members: 'the members', board: 'the board', principal: 'your principal', director: 'the national director', clients: 'your clients', editor: 'your editor', readers: 'your readers' };
+const fxWord = (e) => { if (e.label) return `${e.label} ${e.amount >= 0 ? '+' : ''}${e.amount}`; const w = WORDS[e.path] || (/^patron\./.test(e.path) ? `the confidence of ${PATRON_WORDS[e.path.slice(7)] || e.path.slice(7)}` : null) || (/^prov\./.test(e.path) ? 'your standing in the province' : lowerKeep(String(e.path).replace(/^groups\./, '').replace(/_/g, ' '))); return /^money/.test(e.path) ? `${w} ${e.amount >= 0 ? 'up' : 'down'} $${Math.abs(Math.round(e.amount)).toLocaleString('en-CA')}` : `${w} ${e.amount >= 0 ? '+' : ''}${e.amount}`; };
 
 // More ways each piece of work is told (c: the names and figures of the account).
 const MORE = {
@@ -135,7 +136,7 @@ export function weekColour(state, rng, F, { place = 'hill', figure = '', mps = [
  * The account of one piece of position work. @returns {{text, facts}}
  * @param {object} W the POSITION_WORK entry; band 'strong'|'fine'|'rough'; fx the effects applied
  */
-export function workNarration(state, world, W, band, rng, { fx = [], topic = '', client: clientGiven = null, cand = null } = {}) {
+export function workNarration(state, world, W, band, rng, { fx = [], topic = '', client: clientGiven = null, cand = null, option = null } = {}) {
   const p = state.player;
   const F = sceneFacts(state, world);
   const nm = (id) => (id === p.id ? p.name : card(state, world, id)?.name || null);
@@ -162,7 +163,11 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const president = nm(p.association?.presidentNpcId) || 'the association president';
   const editor = nm(p.people?.local_editor) || 'the editor of the weekly';
   const client = clientGiven || fresh(state, rng, 'work.client', CLIENTS);
-  const employer = fresh(state, rng, 'work.employer', EMPLOYERS);
+  // the builder's answers (posfiles.workProfile): the union's employer, the company, the staffer's principal
+  const work = p.work || {};
+  const employer = (W.local && (p.files?.locals || []).find((l) => l.id === W.local)?.employer) || (work.employer && p.position === 'union' ? work.employer : null) || fresh(state, rng, 'work.employer', EMPLOYERS);
+  const company = work.company && p.position === 'business' ? work.company : 'the company';
+  const prin = nm(work.principalNpcId) || 'your principal';
   const govAdj = { PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' }[gov] || gov;
   const others = partyIds(state, { includeOther: false }).filter((k) => k !== p.party);
   let who = '', said = '';
@@ -269,6 +274,51 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
     case 'cand_byhelp':
       who = pick('who', [`A weekend on the doors in the ${cand?.by || 'by-election'} riding for the party's candidate: you knocked on ${n} doors in a subdivision you had never seen.`, `You drove to ${cand?.by || 'the by-election'} with a carload of your own volunteers and worked the phones in the committee room until ten.`, `The ${cand?.by || 'by-election'} campaign put you on the main street on Saturday morning, handing out cards beside the candidate.`]);
       said = pick('said', [`The people there are worried about ${figure}, as they are at home.`, `The campaign manager took your name and your telephone number; the party keeps a list of who comes.`, `${own[0] || 'A member of the caucus'} was on the same street, and noticed you.`]);
+      break;
+    // a party staffer (batch 8): the work is done for a named principal
+    case 'staff_qpbook':
+      who = pick('who', [`You had ${prin}'s Question Period book on the desk by eleven: forty tabs, a page each${on ? `, the first on ${on}` : ''}.`, `The QP book took the morning: the Gallery's likely questions, the government's likely answers and a supplementary for each${on ? `, built around ${on}` : ''}.`, `You and two researchers rebuilt the QP book after the morning papers came in${on ? `; ${on} went to the front` : ''}.`]);
+      said = pick('said', [`${prin} read it in the car and asked one question about ${figure}.`, `You wrote every answer to fit in twenty seconds, because that is what the cameras keep.`, `The hardest page was the one about ${figure}; you rewrote it three times.`]);
+      break;
+    case 'staff_scrum':
+      who = pick('who', [`Ten minutes with ${prin} in the corridor behind the chamber before the scrum${on ? ` on ${on}` : ''}: three questions, three answers, one line.`, `You walked ${prin} from the office to the foyer${on ? ` rehearsing the answer on ${on}` : ''}, and stopped at the door.`, `You played the Gallery yourself in ${poss(prin)} office${on ? `, on ${on}` : ''}, and asked the rudest question first.`]);
+      said = pick('said', [`The line you settled on was short enough to survive the edit.`, `${prin} wanted to talk about ${figure}; you wanted them to talk about anything else.`, `You warned that the CBC would ask the question twice. It did.`]);
+      break;
+    case 'staff_throne':
+      who = pick('who', [`Two nights on the reply to the Speech from the Throne for ${prin}: forty minutes of text, and the paragraph the papers would quote.`, `You wrote ${poss(prin)} reply to the Throne Speech in the research bureau with the lights off in every other office.`]);
+      said = pick('said', [`The speech promised everything except an answer on ${figure}. The reply said so.`, `You found the three promises in the Speech from the Throne that the government made last year as well.`]);
+      break;
+    case 'staff_warroom':
+      who = pick('who', [`The war room opened at six: the clippings, the wires and the morning line to every member's office by eight${on ? `, on ${on}` : ''}.`, `You ran the issues desk all week${on ? ` on ${on}` : ''}: a rebuttal for every story and a line for every member who called.`, `Four telephones, a telex and the morning papers spread over the table${on ? `; ${on} on every front page` : ''}.`]);
+      said = pick('said', [`The other side's story was about ${figure}; yours was about them.`, `By noon the caucus had the line; by three, half of them had used it.`]);
+      break;
+    case 'staff_research':
+      who = pick('who', [`You briefed the research bureau for ${prin}${on ? ` on ${on}` : ''}: what is needed, by when, and in how many pages.`, `The researchers came up from the basement with their notebooks${on ? `, and you gave them ${on}` : ''} and a Thursday deadline.`]);
+      said = pick('said', [`They asked whether ${prin} would read it. You said that depended on page one.`, `You asked for the figure on ${figure} that the department does not publish.`]);
+      break;
+    case 'staff_leak':
+      who = pick('who', [`A plain envelope, a reporter you trust and a corner table at the Press Club.`, `A call to the night desk at seven, before the first edition closed.`, `Lunch at the Château Grill with a columnist who owes you one.`]);
+      said = pick('said', [`Nobody said where it came from, and nobody asked.`, `You offered a better story than the one they had, and they took it.`]);
+      break;
+    case 'org_members': case 'org_nomination': case 'org_bymachine': case 'org_delegates':
+      who = pick('who', [`${W.label}${on ? `, with ${on} on everyone's mind` : ''}: a church hall, a card table and a box of membership forms.`, `A long day on the road for the national director: ${lowerKeep(W.label)}, two coffee shops and a motel in the evening.`, `You worked the telephones in the regional office from eight until the switchboard closed: ${lowerKeep(W.label)}.`]);
+      said = pick('said', [`Everyone asked about ${figure}; you asked them to sign.`, `${own[0] || 'A member of the caucus'} dropped in, saw the lists and stayed to help.`, `The director will see it in the numbers on Monday.`]);
+      break;
+    case 'mla_bill':
+      who = pick('who', [`Your bill was called at ${leg} after the orders of the day; ${on ? `${on} was` : 'the government\'s business was'} on everyone else's mind.`, `You moved your bill at ${leg} with the press gallery in ${capital} half empty and the Clerk reading the motion.`]);
+      said = pick('said', [`You spoke for twelve minutes and took questions for twenty.`, `The government House leader asked what it would cost. You had the figure, and the figure was small.`]);
+      break;
+    case 'mayor_budget':
+      who = pick('who', [`The budget meeting in the council chamber in ${town} ran past midnight, with the treasurer's binders on every desk and the ratepayers in the gallery.`, `You brought down the municipal budget in ${town}: four hours of line items and one of speeches.`]);
+      said = pick('said', [`Everyone in the room knew what ${figure} had done to the borrowing.`, `The treasurer's numbers did not add up the first time, and the second time they added up to a tax increase.`]);
+      break;
+    case 'union_clc':
+      who = pick('who', [`Three thousand delegates in a hall in ${capital === 'Ottawa' ? 'Winnipeg' : 'Ottawa'} for the Canadian Labour Congress, and your union's delegation in the front rows.`, `The CLC convention opened with the anthem and the roll call; your delegates sat together and voted together.`]);
+      said = pick('said', [`The leader of the NDP spoke on the second morning, about ${figure}.`, `You worked the caucuses at night, local by local.`]);
+      break;
+    case 'biz_board':
+      who = pick('who', [`The board of ${company} met in the boardroom at nine: three directors, the comptroller and the quarter's figures.`, `A board meeting at ${company} with the bank's man in attendance, which is never a good sign and not always a bad one.`]);
+      said = pick('said', [`The directors wanted to know what ${figure} does to the order book.`, `You put the payroll on the table first, because everything else follows from it.`]);
       break;
     default:
       who = `${W.label}${on ? ` (${on})` : ''}.`;

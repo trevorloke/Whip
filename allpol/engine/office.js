@@ -28,9 +28,11 @@ import { knownCandidates, candidatesView, meetCandidate, meetByName, candName, e
 import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
 import { knownNotables } from './notables.js';
 import { recordQuests, presentLean, homecoming } from './recordplay.js';
+import { fileWork, fileAct, tickFiles, filesView, fileQuests, ensureFiles } from './posfiles.js';
 
 const F = (o) => Object.freeze(o);
 const pos = (state) => state.player.position || 'mp';
+const FILE_POS = new Set(['mayor', 'mla', 'union', 'business', 'staffer', 'organiser']);
 export const hasOffice = (state) => pos(state) === 'mp';
 const riding = (state, world) => (state.player.ridingDeferred ? null : world.ridingById?.[state.player.ridingId] || null);
 const place = (r) => (r ? String(r.name).split('—')[0] : 'the riding');
@@ -444,6 +446,12 @@ function offerQuests(state, world, rng) {
   const rq = recordQuests(state, world).filter((q) => !o.quests.some((x) => x.id === q.id) && !o.questOffers.some((x) => x.id === q.id) && q.steps.every((s) => stepOpen(state, world, s, q.weeks)));
   if (rq.length && !o.questOffers.some((x) => String(x.id).startsWith('qr_')) && rng.chance(state.week <= 3 ? 0.9 : 0.35)) { o.questOffers.push({ ...rq[rng.int(0, rq.length - 1)], week: state.week }); return; }
   if (!rng.chance(state.week <= 3 ? 0.95 : 0.7)) return;
+  // the running files make their own errands: the contract at the plant, the dinner's tables, the by-law, the bill
+  if (FILE_POS.has(pos(state)) && rng.chance(0.4)) {
+    const done = new Set([...o.quests.map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
+    const fq = fileQuests(state, world).filter((q) => !done.has(q.id) && q.steps.every((s) => stepOpen(state, world, s, q.weeks)));
+    if (fq.length) { o.questOffers.push({ ...fq[0], week: state.week }); return; }
+  }
   // the position's own pool and the general one, then (when those are spent) a quest made from the week
   const recent = new Set([...o.quests.filter((q) => q.status === 'active' || q.start >= state.week - 16).map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
   const pool = [...(POS_QUESTS[pos(state)] || []), ...QUEST_POOL].filter((q) => !recent.has(q.id) && q.steps.every((s) => stepOpen(state, world, s, q.weeks)));
@@ -634,7 +642,7 @@ const WEEK_BASE = F({
   business: [['run_firm', 12, 3, 'home'], ['business_lunch', 4, 2.2, 'capital'], ['fundraising_calls', 4, 1.8, 'campaign'], ['cultivate_journalist', 2, 1, 'capital'], ['file_study', 3, 1, 'any'], ['briefing_books', 3, 1, 'capital'], ['regional_tour', 4, 0.8, 'campaign'], ['language_lessons', 2, 0.5, 'any']],
 });
 // where a position's own work happens (POSITION_WORK ids)
-const WORK_WHERE = F({ mayor_council: 'home', mayor_ottawa: 'capital', mayor_ribbon: 'home', mla_question: 'capital', mla_file: 'capital', mla_organise: 'home', lob_client: 'capital', lob_brief: 'capital', lob_reception: 'capital', union_bargain: 'home', union_rally: 'home', union_endorse: 'campaign', biz_dinner: 'campaign', biz_chamber: 'home', biz_minister: 'capital', org_field: 'campaign', org_recruit: 'campaign', org_list: 'capital', cand_team: 'campaign', cand_chest: 'campaign', cand_captains: 'campaign', cand_members: 'home', cand_radio: 'home', cand_casework: 'home', cand_byhelp: 'campaign' });
+const WORK_WHERE = F({ mayor_council: 'home', mayor_ottawa: 'capital', mayor_ribbon: 'home', mla_question: 'capital', mla_file: 'capital', mla_organise: 'home', lob_client: 'capital', lob_brief: 'capital', lob_reception: 'capital', union_bargain: 'home', union_rally: 'home', union_endorse: 'campaign', biz_dinner: 'campaign', biz_chamber: 'home', biz_minister: 'capital', org_field: 'campaign', org_recruit: 'campaign', org_list: 'capital', cand_team: 'campaign', cand_chest: 'campaign', cand_captains: 'campaign', cand_members: 'home', cand_radio: 'home', cand_casework: 'home', cand_byhelp: 'campaign', mla_bill: 'capital', mayor_budget: 'home', union_clc: 'capital', biz_board: 'home', org_members: 'campaign', org_nomination: 'campaign', org_bymachine: 'campaign', org_delegates: 'campaign', staff_qpbook: 'capital', staff_scrum: 'capital', staff_throne: 'capital', staff_warroom: 'capital', staff_research: 'capital', staff_leak: 'capital' });
 const PATRON_WORD = F({ leader: 'the leader', whip: 'the whip', caucus: 'caucus', association: 'the association', constituents: 'constituents', donors: 'the donors', members: 'the members', clients: 'your clients', council: 'council', legislature: 'the legislature', principal: 'your principal', director: 'the national director', board: 'the board', editor: 'your editor', readers: 'readers' });
 const FILE_WORD = (f) => String(f || 'transport').replace(/_/g, ' ');
 const money = (n) => `$${Math.round(n || 0).toLocaleString('en-CA')}`;
@@ -937,6 +945,7 @@ export function openOfficeWeek(state, world) {
   if (hasOffice(state)) newRequests(state, world, rng);
   // lobbyists come to every position where it makes sense; a lobbyist hears from the people they lobby
   tickLobby(state, world);
+  if (FILE_POS.has(pos(state))) o.fileNews = tickFiles(state, world);
   newApproach(state, world, rng);
   o.work = (o.work || []).filter((x) => x.week >= state.week - 12);
   offerQuests(state, world, rng);
@@ -983,7 +992,7 @@ export function officeView(state, world) {
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-10).reverse(), book: lobbyBook(state, world) },
     quests: o.quests.filter((q) => q.status === 'active').map((q) => ({ ...q, steps: q.steps.map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers.map((q) => ({ ...q, steps: (q.steps || []).map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })),
-    appearances: appearancesFor(state), standing: standingView(state), proposal: o.proposal, work: workFor(state, world), prep: pos(state) === 'candidate' && !state.player.ridingDeferred ? { pts: prepPts(state), done: { ...(state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {}) }, stakes: candStakes(state, world) } : null, position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
+    appearances: appearancesFor(state), standing: standingView(state), files: filesView(state, world), fileNews: o.fileNews || [], proposal: o.proposal, work: workFor(state, world), prep: pos(state) === 'candidate' && !state.player.ridingDeferred ? { pts: prepPts(state), done: { ...(state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {}) }, stakes: candStakes(state, world) } : null, position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
     press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse(), editor: editorOf(state, world), notebook: notebookFor(state, world, { weeks: 8 }).slice(0, 10) } : null,
   };
 }
@@ -1030,11 +1039,13 @@ export const POSITION_WORK = F({
     { id: 'mla_question', label: 'Question in the legislature', hours: 3, attr: 'oratory', note: 'Put the provincial government on the spot; the capital press may carry it.', base: { prov: 3, profile: 1, press: 1 } },
     { id: 'mla_file', label: 'Carry a federal-provincial file', hours: 4, attr: 'policy', note: 'Work a file Ottawa and the province share; federal caucus notices who knows it.', base: { prov: 2, caucus: 1.5 } },
     { id: 'mla_organise', label: 'Lend your machine to the federal riding', hours: 4, attr: 'organization', note: 'Your poll captains work for the federal association too.', base: { association: 3, local: 1.5, partyBase: 1 } },
+    { id: 'mla_bill', label: 'Move your bill', hours: 4, attr: 'policy', note: 'A bill of your own, one stage at a time.', base: { 'patron.legislature': 1.5, prov: 1 } },
   ],
   mayor: [
     { id: 'mayor_council', label: 'Chair council', hours: 4, attr: 'backroom', note: 'Get a contested by-law through; the town watches how you run a room.', base: { local: 3, profile: 0.5 } },
     { id: 'mayor_ottawa', label: 'Take the town\'s case to Ottawa', hours: 6, cost: 300, attr: 'policy', note: 'A delegation to the minister for the arena, the sewer or the airport.', base: { local: 2.5, caucus: 1, profile: 1 } },
     { id: 'mayor_ribbon', label: 'Open something', hours: 2, attr: 'retail', note: 'A ribbon, a pair of scissors and the weekly\'s photographer.', base: { local: 2, 'groups.business': 0.4 } },
+    { id: 'mayor_budget', label: 'Bring down the municipal budget', hours: 5, attr: 'policy', note: 'The mill rate, the shortfall and what gets cut.', base: { 'patron.council': 1 } },
   ],
   lobbyist: [
     { id: 'lob_client', label: 'Sign a client', hours: 4, attr: 'backroom', note: 'A retainer, if you land it; the client expects results.', base: { 'money.personal': 4000, 'groups.business': 0.5 } },
@@ -1045,6 +1056,7 @@ export const POSITION_WORK = F({
     { id: 'union_bargain', label: 'Lead a round of bargaining', hours: 6, attr: 'backroom', note: 'A settlement makes your name with the members; a bad one is yours too.', base: { 'groups.labour': 2, profile: 1 } },
     { id: 'union_rally', label: 'Call a rally', hours: 4, cost: 400, attr: 'oratory', note: 'Placards, a flatbed truck and a bullhorn. The cameras like a crowd.', base: { 'groups.labour': 1.5, press: 1.5, profile: 1.5, 'groups.business': -0.5 } },
     { id: 'union_endorse', label: 'Put the local behind a candidate', hours: 3, attr: 'organization', note: 'Volunteers and a cheque for the party of your choice.', base: { partyBase: 3, association: 2 } },
+    { id: 'union_clc', label: 'The CLC convention', hours: 8, attr: 'oratory', note: 'The labour movement in one hall: resolutions, the executive and the leader of the NDP at the podium.', base: { 'groups.labour': 1 } },
   ],
   // a nominated candidate waiting for the writ: the work that decides a close seat before the campaign begins.
   // Stakes scale with how near an election looks (candStakes); `prep` is what the work leaves behind on the day.
@@ -1059,14 +1071,28 @@ export const POSITION_WORK = F({
   ],
   // a party organiser (careers batch 6): the field work the national director reads
   organiser: [
-    { id: 'org_field', label: 'Run a field school for volunteers', hours: 4, attr: 'organization', note: 'A church basement, a flip chart and thirty volunteers who will knock on doors in the next campaign.', base: { partyBase: 2, caucus: 0.5 } },
-    { id: 'org_recruit', label: 'Recruit a candidate', hours: 4, attr: 'backroom', note: 'A riding with no candidate, a name on a list and a long lunch.', base: { caucus: 1.5, partyBase: 1 } },
+    { id: 'org_members', label: 'Sign up members', hours: 4, attr: 'retail', note: 'The director counts every card.', base: { partyBase: 0.5 } },
+    { id: 'org_recruit', label: 'Find a candidate for a vacant nomination', hours: 4, attr: 'backroom', note: 'A riding with no candidate, a name on a list and a long lunch.', base: { caucus: 1.5, partyBase: 1 } },
+    { id: 'org_nomination', label: 'Run a nomination meeting', hours: 5, attr: 'organization', note: 'A school gym, a ballot box and the association watching how you run it.', base: { partyBase: 1.5 } },
+    { id: 'org_bymachine', label: 'Build a by-election machine', hours: 6, cost: 150, attr: 'organization', note: 'A committee room, phone banks, and a driver for every poll.', base: { caucus: 1, partyBase: 1.5 } },
+    { id: 'org_field', label: 'Train poll captains', hours: 4, attr: 'organization', note: 'A church basement, a flip chart and thirty volunteers who will knock on doors in the next campaign.', base: { partyBase: 2, caucus: 0.5 } },
+    { id: 'org_delegates', label: 'Deliver convention delegates', hours: 4, attr: 'backroom', note: 'Delegate selection meetings: who goes to the convention, and whose they are.', base: { partyBase: 1, caucus: 0.5 } },
     { id: 'org_list', label: 'Clean the membership lists', hours: 3, attr: 'organization', note: 'Dead members, moved members and members who never knew they had joined.', base: { partyBase: 1.5 } },
+  ],
+  // a party staffer (batch 8): everything for a named principal, whose regard is the staffer's bar
+  staffer: [
+    { id: 'staff_qpbook', label: 'Draft the Question Period book', hours: 4, attr: 'policy', note: 'Every likely question, with an answer your principal can say in twenty seconds.', base: { 'leader.competence': 0.4 } },
+    { id: 'staff_scrum', label: 'Prepare a scrum', hours: 2, attr: 'media', note: 'The three questions the Gallery will ask, and the one line worth saying.', base: { press: 0.3 } },
+    { id: 'staff_throne', label: 'Write the reply to the Speech from the Throne', hours: 6, attr: 'oratory', note: 'Forty minutes of text for the debate on the Address in Reply.', base: { caucus: 0.8 } },
+    { id: 'staff_warroom', label: 'Run the war room', hours: 6, attr: 'media', note: 'The morning line, the rebuttals and the clippings by seven.', base: { caucus: 0.5 } },
+    { id: 'staff_research', label: 'Brief the research bureau', hours: 3, attr: 'policy', note: 'Tell the researchers what the principal needs by Thursday.', base: { 'leader.competence': 0.3 } },
+    { id: 'staff_leak', label: 'Leak a story, or kill one', hours: 2, attr: 'backroom', note: 'A brown envelope, or a call to the desk.', base: {} },
   ],
   business: [
     { id: 'biz_dinner', label: 'Host a fundraising dinner', hours: 5, cost: 800, attr: 'organization', note: 'A hundred dollars a plate; the party remembers who filled the room.', base: { 'money.riding': 5000, donors: 12, partyBase: 2.5 } },
     { id: 'biz_chamber', label: 'Speak to the Chamber of Commerce', hours: 3, attr: 'oratory', note: 'Interest rates, the dollar and what Ottawa should do about both.', base: { 'groups.business': 1.5, profile: 1.5, press: 0.5 } },
     { id: 'biz_minister', label: 'A word with the minister', hours: 3, attr: 'backroom', note: 'Lunch at the Rideau Club. You ask for nothing, this time.', base: { caucus: 2, 'groups.business': 0.5 } },
+    { id: 'biz_board', label: 'Meet the board', hours: 3, attr: 'backroom', note: 'The directors, the quarter\'s figures and what the company does next.', base: { 'patron.board': 0.5 } },
   ],
 });
 /**
@@ -1097,6 +1123,8 @@ const calledElsewhere = (state) => Object.values(state.house?.byElections || {})
 /** The position's own work as it stands this week: labels with the names in them, what is not open and why. */
 function workList(state, world) {
   const list = POSITION_WORK[pos(state)] || [];
+  // the positions with running files (posfiles.js): names, options with previews, and what is open this week
+  if (FILE_POS.has(pos(state))) return list.map((w) => fileWork(state, world, w));
   if (pos(state) !== 'candidate') return list.map((w) => ({ ...w }));
   const p = state.player;
   const { incumbent, rival } = candRivals(state, world);
@@ -1124,7 +1152,7 @@ function rollWork(state, key, attr) {
   return { rng, band, mult: band === 'strong' ? 1.5 : band === 'fine' ? 1 : -0.4 };
 }
 /** Do one piece of your own position's work now. */
-export function doWork(state, world, id, { topic = '' } = {}) {
+export function doWork(state, world, id, { topic = '', option = null } = {}) {
   const W = workList(state, world).find((w) => w.id === id);
   if (!W) return { ok: false, error: 'Not in your line of work.' };
   if (W.available === false) return { ok: false, error: W.why || 'Not open this week.' };
@@ -1142,6 +1170,7 @@ export function doWork(state, world, id, { topic = '' } = {}) {
     // money and donors come only when it works; a bad day costs standing, not cash
     const amt = (/^money|^donors|^members/.test(k) ? (mult > 0 ? v * mult : 0) : v < 0 ? v : v * mult) * (mult > 0 ? W.stakes || 1 : 1);
     if (!amt || !accruesLocally(state, path)) continue;
+    if (path.startsWith('patron.')) { const got = movePatron(state, path.slice(7), amt, W.label); if (got) fx.push({ path, amount: Math.round(got * 10) / 10 }); continue; }
     applyDelta(state, { path, amount: amt, reason: `${W.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
     fx.push({ path, amount: Math.round(amt * 10) / 10 });
   }
@@ -1157,11 +1186,15 @@ export function doWork(state, world, id, { topic = '' } = {}) {
     if (W.byRid && state.house.byElections[W.byRid]) { const be = state.house.byElections[W.byRid]; be.playerHours = (be.playerHours || 0) + W.hours * (band === 'rough' ? 0.5 : 1); (be.log ||= []).push({ week: state.week, text: `${p.name}, the candidate in ${world.ridingById[p.ridingId]?.name || 'another riding'}, comes in to work the doors.` }); }
     cand = { incumbent: R.incumbent?.name || null, rival: R.rival?.name || null, rivalParty: R.rival?.party || null, by: W.byRid ? world.ridingById[W.byRid]?.name : null, stakes: W.stakesWord };
   }
-  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic, client: signed?.name || null, cand });
+  // the running file moves (posfiles.js): the by-law, the grant, the contract, the tables, the principal's regard
+  const FA = FILE_POS.has(pos(state)) ? fileAct(state, world, W, { band, option, rng: rngFor(state, `work_file_${id}_${state.week}`) }) : null;
+  if (FA) fx.push(...FA.fx.filter((e) => !fx.some((x) => x.path === e.path)));
+  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic: topic || W.topicAuto || '', client: signed?.name || null, cand, option: FA?.option || null });
+  if (FA?.lines?.length) N.text = `${N.text} ${FA.lines.join(' ')}`;
   if (id === 'lob_client') N.text += signed ? ` They signed before the coffee came: they want ${signed.want}, and they will give you twelve weeks.` : band === 'rough' ? [' They said they would think about it, which in this town means no.', ' They thanked you for your time and took the other firm\'s card out of a pocket on the way to the elevator.', ' The president looked at the comptroller, and the comptroller looked at the fee.'][state.week % 3] : [' They liked what they heard, but your book is full: four clients is all one name on a door can carry.', ' You could have signed them on the spot. With four files open you sent them to a friend instead, who will remember it.', ' They are yours when you have room. With four clients on the books, you do not.'][state.week % 3];
-  o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, narration: N.text, facts: N.facts, effects: fx });
+  o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, option: FA?.option || null, narration: N.text, facts: N.facts, effects: fx });
   logLive(state, { kind: 'press', private: true, won: band === 'strong' ? true : band === 'rough' ? false : null, topic: topic || null, what: `${lowerKeep(W.label)}${topic ? ` (${topic})` : ''}`, how: truncWords(N.text, 40) });
-  return { ok: true, band, effects: fx, narration: N.text, text: N.text };
+  return { ok: true, band, effects: fx, narration: N.text, text: N.text, option: FA?.option || null, wire: FA?.wire || null };
 }
 
 // ------------------------------------------------------------------------------------------------ the Press Gallery

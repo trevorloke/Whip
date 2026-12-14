@@ -61,7 +61,8 @@ export function bars(state) {
     donors: { value: p.money.donors.confidence, parts: [{ label: 'Donors', value: Math.round(p.money.donors.count) }, { label: 'Avg gift $', value: p.money.donors.avgGift }] },
   };
   for (const id of OWN_PATRONS) if ((POSITION_PATRONS[state.player.position || 'mp'] || []).includes(id)) v[id] = { value: patronValue(state, id), parts: [] };
-  return Object.entries(v).map(([id, x]) => ({ id, patron: id, label: BAR_LABELS[id], value: round(x.value, 1), band: x.value < 15 ? 'collapsed' : x.value < 30 ? 'low' : x.value >= 70 ? 'high' : 'ok', parts: x.parts }));
+  const pn = state.player.work?.principalName;
+  return Object.entries(v).map(([id, x]) => ({ id, patron: id, label: pn && (id === 'principal' || id === 'director') ? `${BAR_LABELS[id]}: ${pn}` : BAR_LABELS[id], value: round(x.value, 1), band: x.value < 15 ? 'collapsed' : x.value < 30 ? 'low' : x.value >= 70 ? 'high' : 'ok', parts: x.parts }));
 }
 /** The underlying meter a bar rule moves (§4.5: "a rule that moves a bar applies to the underlying meter"). */
 function moveBar(state, id, amount, reason) {

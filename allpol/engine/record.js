@@ -415,6 +415,19 @@ const FILE_WORDS = { urban_affairs: 'housing and the cities', constitution: 'the
 const listWords = (a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 export { FILE_WORDS, GROUP_WORDS, listWords };
 
+/**
+ * Batch 8: a mayor or a provincial member always has a present office, even with no record told: the place asked in
+ * the builder's first step (c.presentPlace), else the home town, sitting since a plausible year.
+ */
+export function presentDefault(world, c, home = null) {
+  const pos = c.position;
+  if (pos !== 'mayor' && pos !== 'mla') return null;
+  const prov = home?.prov || c.life?.homeProv || 'ON';
+  const place = String(c.presentPlace || c.life?.hometown || c.hometown || home?.town || '').trim() || home?.town || 'Ottawa';
+  const e = { id: 'present', kind: pos === 'mayor' ? 'mayor' : 'member', place, prov, from: 1976, to: null, current: true, banner: pos === 'mla' ? c.party : 'NONE', council: 'split' };
+  const po = presentOffice(world, { record: [e] });
+  return po ? { ...po, entry: null, synthetic: true } : null;
+}
 /** The present office of a sitting mayor or provincial member: who sits with them, and when they next face voters. */
 export function presentOffice(world, c) {
   const e = (c.record || []).find((x) => x.current && x.to == null && ['mayor', 'reeve', 'member', 'minister', 'opposition', 'party_leader'].includes(x.kind));
