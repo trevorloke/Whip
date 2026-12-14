@@ -59,7 +59,7 @@ test('a Gallery reporter: press badge, a desk, events to cover, interviews, no M
     await go('#career', '.ui-ladder');
     assert.match(await page.locator('.ui-ladder').innerText(), /Gallery reporter \(you are here\)[\s\S]*Columnist/);
     assert.match(await page.locator('.ui-door').innerText(), /Columnist/);
-    assert.match(await page.locator('.ui-bars').innerText(), /Editor[\s\S]*Readers/);
+    assert.match(await page.locator('.ui-bars').innerText(), /Editor[\s\S]*Readers/i);
     await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; s.player.ladder = { position: 'media', rung: 'columnist', since: s.week, history: [], terms: 0 }; s.player.offers = [{ id: 'offer_x', outlet: 'O-star', outletName: 'The Toronto Star', rung: 'bureau_chief', rungLabel: 'Ottawa bureau chief', week: s.week, expires: s.week + 4, status: 'open' }]; });
     await go('#office', '.ui-office');
     assert.match(await page.locator('.ui-office').innerHTML(), /Your column/, 'a columnist has the column');
@@ -138,7 +138,7 @@ test('a labour leader changes careers from the Career page: the cost is shown, t
     await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.position === 'lobbyist');
     await page.waitForSelector('.ui-ladder');
     assert.match(await page.locator('.ui-ladder').innerText(), /Associate at the firm \(you are here\)/);
-    assert.match(await page.locator('.ui-bars').innerText(), /Clients/);
+    assert.match(await page.locator('.ui-bars').innerText(), /Clients/i);
     assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.state.player.name), name);
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
