@@ -96,14 +96,18 @@ export function townOf() { const s = st(); if (!s?.player) return 'town'; return
 export function qpExchanges(week, n = 3) {
   const r = rng('qp', week);
   const iss = r.shuffle(liveIssues(week)).slice(0, n);
-  const L = leaders();
-  const askers = [L.LIB, L.NDP, ...r.shuffle(mpsOf('LIB')).slice(0, 2), ...r.shuffle(mpsOf('NDP')).slice(0, 1)];
+  const L = leaders(), s = st();
+  // the House as it stands in this game: the opposition asks, the Prime Minister and the ministers answer
+  const gov = s?.government?.party || 'PC';
+  const opp = Object.keys(s?.parties || {}).filter((k) => k !== gov && k !== 'OTH' && (s.parties[k].seats || 0) > 0).sort((a, b) => (s.parties[b].seats || 0) - (s.parties[a].seats || 0));
+  const askers = [...opp.slice(0, 2).map((k) => L[k]), ...r.shuffle(mpsOf(opp[0] || 'LIB')).slice(0, 2), ...r.shuffle(mpsOf(opp[1] || opp[0] || 'NDP')).slice(0, 1)].filter(Boolean);
+  const pm = s?.government?.pm || L[gov];
   return iss.map((issue, i) => {
     const asker = askers[i % askers.length];
-    const ap = W().npcs[asker]?.party || 'LIB';
-    const answerer = i === 0 ? L.PC : ministerOnIssue(issue);
+    const ap = s?.npcs?.[asker]?.party || W().npcs[asker]?.party || opp[0] || 'LIB';
+    const answerer = i === 0 ? pm : ministerOnIssue(issue);
     const qLine = partyLine(issue, ap) || `What does the government intend to do about ${issueLabel(issue)}?`;
-    const aLine = partyLine(issue, 'PC') || 'The government is studying the matter carefully.';
+    const aLine = partyLine(issue, gov) || 'The government is studying the matter carefully.';
     return {
       issue, asker, answerer,
       q: `Mr. Speaker, my question is for the ${i === 0 ? 'Prime Minister' : 'minister'}. ${firstSentence(qLine)} ${r.pick(['Will the government come clean with this House?', 'When will the government act?', 'Why should Canadians believe a word of it?', 'Is that the policy, or is it not?'])}`,

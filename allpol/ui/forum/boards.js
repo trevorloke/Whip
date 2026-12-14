@@ -456,22 +456,23 @@ function archiveThreads(c) {
 function commonsThreads(c) {
   const out = [];
   if (c.week >= 19) {
-    const L = C.leaders();
+    const L = C.leaders(), F = standing(), gv = F.gov, op = F.opp || 'LIB', th = F.third?.[0] || null;
     const sp = C.officers().speaker;
     const iss = C.liveIssues(19);
     out.push({ id: 'floor-throne', title: 'The Speech from the Throne and the Address in Reply', starter: who(sp), week: 19, stage: 'Debate on the Address', tags: ['Government business'], posts: [
       P('speaker', sp, 19, 1, '15:00', 'Order. I have the honour to inform the House that when this House did attend His Excellency the Governor General this day in the Senate chamber, His Excellency was pleased to make a speech to both Houses of Parliament.'),
-      P('post', L.PC, 19, 2, '15:10', [`Mr. Speaker, Canadians voted in May for change. ${C.firstSentence(C.partyLine(iss[0], 'PC') || '')} ${C.firstSentence(C.partyLine(iss[1], 'PC') || '')}`]),
-      P('post', L.LIB, 19, 2, '16:05', [`Mr. Speaker, a speech full of studies. ${C.firstSentence(C.partyLine(iss[0], 'LIB') || '')}`], { interjections: ['Some hon. Members: Hear, hear!'] }),
-      P('post', L.NDP, 19, 2, '16:40', [`Mr. Speaker, ordinary working people will look in vain in this speech for anything about their jobs or their prices. ${C.firstSentence(C.partyLine(iss[2] || iss[0], 'NDP') || '')}`]),
-      P('post', L.SC, 19, 3, '11:20', [`Mr. Speaker, we will judge this government by what it does, not by what it reads from the Throne. ${C.firstSentence(C.partyLine(iss[0], 'SC') || '')}`]),
+      P('post', F.pm || L[gv], 19, 2, '15:10', [`Mr. Speaker, Canadians voted for change. ${C.firstSentence(C.partyLine(iss[0], gv) || '')} ${C.firstSentence(C.partyLine(iss[1], gv) || '')}`]),
+      P('post', L[op], 19, 2, '16:05', [`Mr. Speaker, a speech full of studies. ${C.firstSentence(C.partyLine(iss[0], op) || '')}`], { interjections: ['Some hon. Members: Hear, hear!'] }),
+      ...(th && L[th] ? [P('post', L[th], 19, 2, '16:40', [`Mr. Speaker, ordinary working people will look in vain in this speech for anything about their jobs or their prices. ${C.firstSentence(C.partyLine(iss[2] || iss[0], th) || '')}`])] : []),
+      ...((F.third || []).slice(1, 2).filter((k) => L[k]).map((k) => P('post', L[k], 19, 3, '11:20', [`Mr. Speaker, we will judge this government by what it does, not by what it reads from the Throne. ${C.firstSentence(C.partyLine(iss[0], k) || '')}`]))),
     ] });
   }
   for (const wk of sittingWeeks(4)) {
     const vote = (c.s.house.divisions || []).find((d) => d.week === wk && !d.confidence) || c.s.house.pendingVotes.find((v) => v.week === wk && !v.confidence);
     if (!vote) continue;
     const r = rng('floor', wk);
-    const pcs = C.mpsOf('PC'), libs = C.mpsOf('LIB'), ndps = C.mpsOf('NDP');
+    const F = standing();
+    const pcs = C.mpsOf(F.gov), libs = C.mpsOf(F.opp || 'LIB'), ndps = C.mpsOf(F.third?.[0] || F.opp || 'NDP');
     const motion = vote.title || vote.motion;
     out.push({ id: `floor-w${wk}`, title: `Government orders: ${motion}`, starter: who(C.officers().governmentHouseLeader), week: wk, stage: /reading/i.test(motion) ? 'Second reading' : 'Debate', tags: ['Government bill'], posts: [
       P('post', C.officers().governmentHouseLeader, wk, 1, '15:30', [`Mr. Speaker, I move the motion standing in my name: ${lowerKeep(motion)}.`]),
@@ -485,7 +486,7 @@ function commonsThreads(c) {
     const div = (c.s.house.divisions || []).find((d) => d.id === 'V-1979-12-13');
     out.push({ id: 'floor-budget', title: 'The budget: the Minister of Finance\'s motion, and the NDP subamendment', starter: who(fin), week: 28, stage: 'Budget debate', tags: ['Government bill', 'Breaking'], sticky: c.week === 28, posts: [
       P('post', fin, 28, 1, '20:00', ['Mr. Speaker, I move that this House approves in general the budgetary policy of the government. Short-term pain for long-term gain: the excise on transportation fuels, the mortgage-interest and property-tax credit, and a plan to bring the deficit down.'], { interjections: ['Some hon. Members: Hear, hear!', 'Some hon. Members: Oh, oh!'] }),
-      P('post', C.leaders().LIB, 28, 2, '15:20', [C.partyLine(c.w.issueById?.gas_tax, 'LIB') || 'Eighteen cents a gallon. The government should be ashamed.']),
+      P('post', C.leaders()[standing().opp || 'LIB'], 28, 2, '15:20', [C.partyLine(c.w.issueById?.gas_tax, standing().opp || 'LIB') || 'Eighteen cents a gallon. The government should be ashamed.']),
       P('post', 'npc_bob_rae', 28, 2, '16:40', ['Mr. Speaker, I move, seconded by the member for Winnipeg North Centre, that the amendment be amended by adding thereto the words: "and this House unreservedly condemns the government for its betrayal of its election promises."'], { quote: null }),
       ...(div ? [P('system', null, 28, 3, '22:15', `The question was put on the subamendment: yeas ${div.yeas}, nays ${div.nays}. ${div.survived ? 'Negatived. The government survives.' : 'Carried. The government is defeated.'}`)] : [P('whip', myWhip(c), 28, 2, '18:00', 'All members are to be in the House Thursday evening for the vote on the subamendment. No pairs. No exceptions.', { whipLines: 3, title: 'Three-line whip' })]),
     ] });
@@ -522,7 +523,7 @@ function qpThreads(c) {
 function so43Threads(c) {
   return sittingWeeks(5).map((wk) => {
     const r = rng('so43t', wk);
-    const ids = r.shuffle([...C.mpsOf('PC'), ...C.mpsOf('LIB'), ...C.mpsOf('NDP')]).slice(0, 4);
+    const ids = r.shuffle(Object.keys(standing().seats || {}).filter((k) => k !== 'OTH').flatMap((k) => C.mpsOf(k))).slice(0, 4);
     return { id: `so43-${wk}`, title: `Statements by Members: ${weekOfLabel(wk)}`, starter: who(C.officers().speaker), week: wk, posts: ids.map((id, i) => P('statement', id, wk, i % 5, `14:0${i}`, [C.so43Statement(id, wk, i)])) };
   });
 }
@@ -599,8 +600,10 @@ function releaseThreads(c) {
   for (const wk of weeksBack(4)) {
     const r = rng('rel', wk);
     const posts = [];
-    for (const id of r.shuffle([...C.ministers()]).slice(0, 2)) { const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '10:30', [`${who(id)?.name}, ${who(id)?.role}, said today: ${C.partyLine(i2, 'PC') || ''}`], { title: i2?.title })); }
-    for (const party of ['LIB', 'NDP']) { const id = r.pick(C.mpsOf(party)); const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '13:15', [C.partyLine(i2, party) || ''], { title: i2?.title, releaseFrom: `Office of ${who(id)?.name}, ${{ LIB: "Liberal Party of Canada", NDP: "New Democratic Party" }[party] || ptag(party)}` })); }
+    const F = standing();
+    // ministers speak their own party's line; the opposition parties of this House answer
+    for (const id of r.shuffle([...C.ministers()]).slice(0, 2)) { const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '10:30', [`${who(id)?.name}, ${who(id)?.role}, said today: ${C.partyLine(i2, who(id)?.party || F.gov) || ''}`], { title: i2?.title })); }
+    for (const party of [F.opp, ...(F.third || [])].filter(Boolean).slice(0, 2)) { const id = r.pick(C.mpsOf(party)); const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '13:15', [C.partyLine(i2, party) || ''], { title: i2?.title, releaseFrom: `Office of ${who(id)?.name}, ${{ PC: 'Progressive Conservative Party of Canada', LIB: 'Liberal Party of Canada', NDP: 'New Democratic Party', SC: 'Ralliement créditiste' }[party] || ptag(party)}` })); }
     // one thread per release, closed: a release is read, not argued with (owner feedback 7 Dec)
     posts.forEach((x, i) => out.push({ id: `rel-${wk}-${i}`, title: x.title ? `${x.author?.name || 'Release'}: ${x.title}` : `Release from ${x.author?.name || 'an MP'}`, starter: x.author, week: wk, posts: [x], locked: true, tags: ['Press release'] }));
   }
@@ -614,7 +617,7 @@ function scrumThreads(c) {
     const issue = r.pick(C.liveIssues(wk));
     return { id: `scrum-${wk}`, title: `Scrum after QP: ${who(target)?.name} on ${C.issueLabel(issue)}`, starter: who(rep[0]), week: wk, scrum: wk === c.week, posts: [
       P('post', rep[0], wk, 2, '15:05', [`Minister, on ${C.issueLabel(issue)}: yes or no?`]),
-      P('post', target, wk, 2, '15:06', [C.firstSentence(C.partyLine(issue, 'PC') || 'We are looking at it.')]),
+      P('post', target, wk, 2, '15:06', [C.firstSentence(C.partyLine(issue, who(target)?.party || standing().gov) || 'We are looking at it.')]),
       P('post', rep[1], wk, 2, '15:06', [C.canned('reporter', { mood: 'guarded', intent: 'wants_something', r })]),
       P('post', target, wk, 2, '15:07', ['That is all for today. Thank you.']),
     ] };
@@ -623,11 +626,12 @@ function scrumThreads(c) {
 }
 function columnThreads(c) {
   const out = [];
+  const F = standing();
   for (const wk of weeksBack(4).filter((w2) => c.s.press.feed?.[w2])) {
     const r = rng('col', wk);
     for (const v of r.shuffle((c.w.voices || []).filter((x) => x.bylineNpcId)).slice(0, 2)) {
       const issue = r.pick(C.liveIssues(wk));
-      out.push({ id: `col-${wk}-${v.voice_id}`, title: `${who(v.bylineNpcId)?.name}: ${issue?.title || 'Notes from the Hill'}`, starter: who(v.bylineNpcId), week: wk, posts: [P('post', v.bylineNpcId, wk, 4, '06:00', [`${r.pick(['The trouble in Ottawa this week', 'Here is what nobody on the Hill will say out loud', 'Watch the backbench'])}: ${issue?.title?.toLowerCase()}. The government says "${C.firstSentence(C.partyLine(issue, 'PC') || '')}" The opposition says "${C.firstSentence(C.partyLine(issue, 'LIB') || '')}"`, `${v.stance ? v.stance.charAt(0).toUpperCase() + v.stance.slice(1) + '.' : ''} ${r.pick(['Both sides are counting votes, not ideas.', 'A minority government lives week to week.', 'Christmas is coming and so, I suspect, is an election.'])}`])] });
+      out.push({ id: `col-${wk}-${v.voice_id}`, title: `${who(v.bylineNpcId)?.name}: ${issue?.title || 'Notes from the Hill'}`, starter: who(v.bylineNpcId), week: wk, posts: [P('post', v.bylineNpcId, wk, 4, '06:00', [`${r.pick(['The trouble in Ottawa this week', 'Here is what nobody on the Hill will say out loud', 'Watch the backbench'])}: ${issue?.title?.toLowerCase()}. The ${C.PARTY_NAME[F.gov] || 'present'} government says "${C.firstSentence(C.partyLine(issue, F.gov) || '')}" The ${C.PARTY_NAME[F.opp] || 'official'} opposition says "${C.firstSentence(C.partyLine(issue, F.opp || 'LIB') || '')}"`, `${v.stance ? v.stance.charAt(0).toUpperCase() + v.stance.slice(1) + '.' : ''} ${r.pick(['Both sides are counting votes, not ideas.', 'A minority government lives week to week.', 'Christmas is coming and so, I suspect, is an election.'])}`])] });
     }
   }
   return out;
@@ -823,7 +827,7 @@ function groupThreads(c) {
   const out = [];
   if (!press && pcs.length) out.push({ id: 'grp-table', title: `The ${c.p.ridingDeferred ? '' : `${regionalName().replace(/ \S+ caucus$/, '')} `}${C.PARTY_ADJ[c.p.party] || ''} table, Parliamentary Restaurant`.replace(/\s+/g, ' '), starter: who(pcs[0]), week: c.week, tags: ['Private'], posts: pcs.map((id, i) => P('chat', id, c.week, 1, `12:${String(10 + i * 5).padStart(2, '0')}`, [tableLines[i] || tableLines[0]])) });
   out.push({ id: 'grp-gallery-bar', title: press ? 'The Press Gallery bar (nothing on the record)' : 'The Press Gallery bar (members welcome, nothing on the record)', starter: who(reps[0]), week: c.week, tags: ['Private'], posts: reps.map((id, i) => P('chat', id, c.week, 3, `18:${String(10 + i * 9).padStart(2, '0')}`, [barLines[i] || barLines[0]])) });
-  if ((c.p.position || 'mp') === 'mp' && !c.p.ridingDeferred) { const other = r.pick(C.mpsOf(c.p.party === 'LIB' ? (F.gov === 'LIB' ? F.opp || 'PC' : 'PC') : 'LIB')); if (other) out.push({ id: 'grp-flight', title: 'The Friday flight home', starter: who(c.p.id), week: c.week, tags: ['Private'], posts: [P('chat', other, c.week, 4, '17:40', [r.pick([`Same row as last week. Did your Whip let you out early too, or is ${say(0)} keeping yours as busy as mine?`, `You people ${c.gov ? 'govern' : 'oppose'} all week and then fly home beside the enemy. I will not tell if you will not.`, `I read what you said this week. I disagreed with most of it, and I would not have put it better.`])])] }); }
+  if ((c.p.position || 'mp') === 'mp' && !c.p.ridingDeferred) { const other = r.pick(C.mpsOf(c.p.party === F.gov ? F.opp || 'LIB' : F.gov || 'PC')); if (other) out.push({ id: 'grp-flight', title: 'The Friday flight home', starter: who(c.p.id), week: c.week, tags: ['Private'], posts: [P('chat', other, c.week, 4, '17:40', [r.pick([`Same row as last week. Did your Whip let you out early too, or is ${say(0)} keeping yours as busy as mine?`, `You people ${c.gov ? 'govern' : 'oppose'} all week and then fly home beside the enemy. I will not tell if you will not.`, `I read what you said this week. I disagreed with most of it, and I would not have put it better.`])])] }); }
   return out;
 }
 export const VENUES = [
@@ -855,7 +859,7 @@ function venueThreads(c) {
   const press = c.p.position === 'media', member = (c.p.position || 'mp') === 'mp' || c.p.position === 'senator';
   const rooms = VENUES.filter((v) => !(v.id === 'legion' && (press || c.p.ridingDeferred)) && !(v.id === 'lounge' && !member) && !(v.id === 'curling' && !member)).map((v, i) => {
     const r = rng('venue', v.id, c.week);
-    const pool = v.id === 'pressclub' ? C.reporters() : v.id === 'legion' ? Object.values(c.p.people).filter(Boolean) : v.id === 'curling' ? [...C.mpsOf('PC'), ...C.mpsOf('LIB'), ...C.mpsOf('NDP')] : v.id === 'embassy' ? C.ministers() : [...C.mpsOf('PC'), ...C.mpsOf('LIB')];
+    const pool = v.id === 'pressclub' ? C.reporters() : v.id === 'legion' ? Object.values(c.p.people).filter(Boolean) : v.id === 'curling' ? [...C.mpsOf(F.gov || 'PC'), ...C.mpsOf(F.opp || 'LIB'), ...(F.third || []).flatMap((k) => C.mpsOf(k))] : v.id === 'embassy' ? C.ministers() : [...C.mpsOf(F.gov || 'PC'), ...C.mpsOf(F.opp || 'LIB')];
     const here = r.shuffle(pool).slice(0, 3);
     const x = { say: iss.length ? (iss[(c.week + i) % iss.length].say || lowerKeep(iss[(c.week + i) % iss.length].title)) : 'the estimates', vote: vote ? lowerKeep(String(vote.motion)).slice(0, 60) : null, pmName: who(F.pm)?.name || 'The Prime Minister', poll: F.poll || null, minority: !!F.minority, short: F.short, bank: F.bank ?? 12, nextMonth: MON[(MON.indexOf(F.month || 'June') + 2) % 12], oppAdj: C.PARTY_ADJ[F.opp] || 'Liberal' };
     const lines = r.shuffle((VENUE_TALK[v.id] || VENUE_TALK.chateau).slice());

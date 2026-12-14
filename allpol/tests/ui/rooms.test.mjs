@@ -9,6 +9,9 @@ import { memoryStore } from '../../engine/save.js';
 import { callElection } from '../../engine/continuity.js';
 import { S, touch } from '../../ui/core.js';
 import { BOARDS, threadsOf, buildThreads } from '../../ui/forum/boards.js';
+import { ministersNow } from '../../engine/ministry.js';
+import { linesFor } from '../../engine/issuemeta.js';
+import { firstSentence } from '../../engine/util.js';
 
 const ROOMS = ['bills', 'committees', 'senate', 'regional_caucus', 'caucus_committees', 'hq', 'party_forum', 'ministries', 'byelections', 'lobbies', 'foreign', 'pmo', 'cabinet', 'department'];
 const text = (ts) => ts.flatMap((t) => [t.title, ...(t.posts || t.allPosts || []).map((p) => (Array.isArray(p.body) ? p.body.join(' ') : String(p.body || '')))]).join('\n');
@@ -62,6 +65,28 @@ test('after a change of government and a vacancy the rooms follow the game, not 
   assert.ok(by.includes(world.ridingById[rid].name) && /On the ballot: .+\(PC\).+\(Lib\.\)|On the ballot: .+\(Lib\.\).+\(PC\)/.test(by), 'the by-election lists its candidates by name');
   assert.doesNotMatch(by, /Prince Albert|Diefenbaker/, 'no scripted by-election that this game has not had');
   assert.doesNotMatch(bills, /undefined/);
+  // the older boards read the game's government too: Question Period, releases, scrums, columns, the floor, the venues
+  const wk0 = s.week;
+  s.week = 20; s.press.feed ||= {}; for (const k of [17, 18, 19, 20]) s.press.feed[k] ||= { pages: [] };
+  touch();
+  const older = Object.fromEntries(['qp', 'releases', 'scrums', 'columns', 'commons', 'venues'].map((id) => [id, buildThreads(id)]));
+  for (const [id, ts] of Object.entries(older)) { assert.ok(ts.length >= 1, `${id}: has threads`); assert.doesNotMatch(text(ts), /undefined|NaN|\[object/, `${id}: clean`); }
+  const mins = new Set(ministersNow(s, world).map((m) => m.npcId).filter(Boolean));
+  assert.ok([...mins].every((id) => (s.npcs?.[id]?.party || world.npcs[id]?.party) === 'LIB'), 'a Liberal ministry');
+  // every line written for the opposition benches (of any party, in this House or 1979's)
+  const oppLines = new Set();
+  for (const i of world.issues || []) { for (const party of ['PC', 'LIB', 'NDP', 'SC']) { for (const l of linesFor(i, party, 'LIB').concat(party === 'PC' ? [] : linesFor(i, party, 'PC'))) if (party !== 'LIB' || !linesFor(i, 'LIB', 'LIB').includes(l)) oppLines.add(firstSentence(l)); } }
+  for (const [id, ts] of Object.entries(older)) for (const t of ts) for (const p of t.posts || []) {
+    const aid = p.author?.id;
+    if (!aid || !mins.has(aid) || ['question'].includes(p.kind)) continue;
+    const body = Array.isArray(p.body) ? p.body.join(' ') : String(p.body || '');
+    for (const l of oppLines) assert.ok(!l || l.length < 25 || !body.includes(l), `${id}: minister ${p.author.name} speaks an opposition line: ${l}`);
+  }
+  const answers = older.qp.flatMap((t) => t.posts).filter((p) => p.kind === 'answer'), questions = older.qp.flatMap((t) => t.posts).filter((p) => p.kind === 'question');
+  assert.ok(answers.length && answers.every((p) => p.author && (p.author.id === lib.id || mins.has(p.author.id))), 'the Liberal Prime Minister and his ministers answer in Question Period');
+  assert.ok(questions.length && questions.every((p) => p.author && (s.npcs?.[p.author.id]?.party || world.npcs[p.author.id]?.party) !== 'LIB'), 'the opposition asks');
+  assert.match(text(older.columns), /Liberal government says/); assert.match(text(older.columns), /Progressive Conservative opposition says/);
+  s.week = wk0; touch();
   // a campaign: headquarters and the grassroots talk about it
   callElection(s, world, { weeks: 6 });
   touch();
