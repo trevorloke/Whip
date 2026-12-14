@@ -14,9 +14,50 @@ const LEG = {
   NL: ['the Confederation Building', 'St. John\'s'], MB: ['the Legislature on Broadway', 'Winnipeg'], SK: ['the Legislature', 'Regina'], AB: ['the Legislature', 'Edmonton'], BC: ['the Legislature', 'Victoria'],
   YT: ['the Territorial Council', 'Whitehorse'], NT: ['the Territorial Council', 'Yellowknife'],
 };
-const COUNCIL = ['Councillor Hrynyshyn', 'Councillor Beaulieu', 'Councillor MacAskill', 'Councillor Petrenko', 'Councillor O\'Dell', 'the deputy reeve', 'Councillor Lachance', 'Councillor Whitcombe'];
+const COUNCIL = ['Councillor Hrynyshyn', 'Councillor Beaulieu', 'Councillor MacAskill', 'Councillor Petrenko', 'Councillor O\'Dell', 'the deputy mayor', 'Councillor Lachance', 'Councillor Whitcombe'];
 const CLIENTS = ['a Montreal engineering firm', 'the pulp and paper producers', 'a grain-handling co-operative', 'the brewers', 'an Alberta gas pipeline', 'the generic drug makers', 'a shipyard on the Saint John River', 'the cable television operators', 'a trucking association', 'the life insurers'];
 const EMPLOYERS = ['the mill', 'the smelter', 'the assembly plant', 'the school board', 'the grain handlers', 'the hospital board', 'the transit commission', 'the shipyard'];
+// what a mayor cuts a ribbon on: a thing the town built, never an issue of the day (the issue is what people talked about)
+const RIBBONS = ['the new wing of the arena', 'the seniors\' residence on Water Street', 'the new fire hall', 'the bridge deck over the river', 'the library branch in the east end', 'the curling rink\'s new ice plant', 'the sewage lagoon on the town line', 'the community centre in the old school', 'the industrial park\'s first lot', 'the bandshell in the park', 'the waterfront walk', 'the new public works garage'];
+// how the topic of the day is told when the work itself is about something else (a ribbon, a dinner, a field school)
+const TALK = [
+  (t) => `the talk was all ${t}`, (t) => `everyone there wanted to talk about ${t}`, (t) => `${t} came up before the coffee did`, (t) => `half the conversations in the room were about ${t}`,
+  (t) => `somebody raised ${t}, and after that nobody talked of much else`, (t) => `what people wanted to know about was ${t}`, (t) => `the questions afterwards were all on ${t}`, (t) => `you were asked about ${t} four times before you got to the car`,
+];
+// work whose own object is fixed (the ribbon, the dinner, the endorsement): a typed topic is what the room talked about
+const TALK_IDS = new Set(['mayor_ribbon', 'biz_dinner', 'union_endorse', 'lob_reception', 'mla_organise', 'org_field', 'org_recruit', 'org_list', 'org_members', 'org_nomination', 'org_bymachine', 'org_delegates', 'cand_team', 'cand_chest', 'cand_captains', 'cand_members', 'cand_casework', 'cand_byhelp', 'staff_leak', 'union_clc', 'biz_board', 'mayor_budget']);
+// the federal file a topic belongs to (the portfolio word a minister must hold, as lobby.js fitsFile matches c.word)
+const FILE_WORDS = [
+  [/restraint|deficit|budget|prime rate|bank rate/i, ['Finance']],
+  [/oil|gas\b|energy|petro|pipeline|wellhead|excise|18-cent|self-sufficien/i, ['Energy']],
+  [/fish|groundfish|quota|cod\b/i, ['Fisheries']],
+  [/farm|grain|wheat|crow|feed|freight/i, ['Agriculture', 'Wheat Board']],
+  [/acid rain|environment|pollution|effluent/i, ['Environment']],
+  [/strike|wage|labour|union|contract|back-to-work|bargain/i, ['Labour']],
+  [/job|unemploy|immigra|refugee|boat people|training/i, ['Employment and Immigration']],
+  [/medicare|health|hospital|extra billing|pension|welfare/i, ['Health and Welfare']],
+  [/auto|tariff|import|industry|plant|factory|machinery|trade|export/i, ['Industry, Trade', 'International Trade']],
+  [/rail|transport|airport|harbour|port\b|truck|highway/i, ['Transport']],
+  [/housing|rental|sewer|sewage|waterworks|water main|arena|bridge|road|fire hall|library|community centre|municipal|grant/i, ['Housing', 'Public Works', 'Regional Economic Expansion', 'Urban Affairs']],
+  [/cable|television|broadcast|communications|radio/i, ['Communications']],
+  [/constitution|referendum|federal-provincial|quebec|alienation|equalization/i, ['Federal-Provincial', 'Justice']],
+  [/defence|cruise|missile|base\b/i, ['National Defence']],
+  [/embassy|jerusalem|foreign|external/i, ['External Affairs', 'Secretary of State for External']],
+  [/interest|inflation|deficit|budget|tax|mortgage|bank|dollar|recession|restraint|prime rate/i, ['Finance']],
+];
+const fileWordsOf = (t) => (FILE_WORDS.find(([re]) => re.test(String(t || ''))) || [null, null])[1];
+// the minister whose portfolio holds the topic's file, else one for the line of work, else anyone at the table
+function fileMinister(state, rng, mins, topic, fallback = []) {
+  const holds = (words) => (words ? mins.filter((m) => (m.portfolios || [m.title]).some((x) => words.some((w) => String(x).includes(w)))) : []);
+  const by = holds(fileWordsOf(topic));
+  const titled = (m, words) => ({ ...m, title: (m.portfolios || [m.title]).find((x) => words.some((w) => String(x).includes(w))) || m.title });
+  if (by.length) return titled(by[0], fileWordsOf(topic));
+  const fb = holds(fallback);
+  if (fb.length) return titled(fb[0], fallback);
+  return mins.length ? fresh(state, rng, 'work.min', mins) : null;
+}
+const MIN_FOR = { mayor_ottawa: ['Public Works', 'Housing', 'Regional Economic Expansion'], mla_file: ['Federal-Provincial', 'Finance'], union_rally: ['Labour'], union_bargain: ['Labour'], biz_minister: ['Industry, Trade'], biz_chamber: ['Finance'], lob_brief: ['Industry, Trade'], lob_client: ['Industry, Trade'], lob_reception: ['Industry, Trade'] };
+const num = (k) => Number(k).toLocaleString('en-CA');
 const OUT = {
   strong: ['It could not have gone better', 'The room was yours', 'It went the way you would have scripted it', 'You got more than you came for', 'People will be told about it by those who were there', 'You left with everything you had asked for and a thing you had not', 'It was one of the good days', 'Nobody who was there will need reminding who you are', 'It worked, and it was seen to work', 'You would not change a minute of it', 'The telephone started ringing before you were back at your desk', 'It did more than you had planned for', 'A good day, and you knew it at the time', 'You will be asked back'],
   fine: ['It did what it had to', 'A workmanlike day', 'It went well enough', 'Nothing spectacular, nothing wasted', 'It was a day\'s work and it will stand', 'No one will write about it and no one will complain of it', 'You got most of it', 'It moved the thing an inch, which is how things move', 'Solid, and soon forgotten'],
@@ -33,10 +74,6 @@ const fxWord = (e) => { if (e.label) return `${e.label} ${e.amount >= 0 ? '+' : 
 
 // More ways each piece of work is told (c: the names and figures of the account).
 const MORE = {
-  mla_question: {
-    who: [(c) => `The Speaker at ${c.leg} recognized you third${c.on ? `, on ${c.on}` : ''}. The Treasurer was away, and the question went to a junior minister who had not expected one.`, (c) => `You gave notice of your question at ${c.leg} the day before${c.on ? ` (${c.on})` : ''}, so the government had its answer typed, and you had your supplementary ready for exactly that answer.`],
-    said: [() => 'You asked how many families in the province renew a mortgage this year, and whether anyone at the cabinet table knew the number. Nobody did.', () => 'The minister read from a note. You asked the same question again without the adjectives, and the galleries noticed that the second answer was shorter.'],
-  },
   mla_file: {
     who: [(c) => `A day in a hotel conference room in ${c.capital} with officials from both governments${c.on ? ` on ${c.on}` : ''}: flip charts, a federal assistant deputy minister, and you at the end of the table.`, (c) => `You went down to Ottawa yourself for ${c.on || 'the shared file'}, and waited an hour outside the office of ${c.minName} with a briefcase on your knee.`],
     said: [() => 'Ottawa\'s people spoke of national standards and the province\'s of jurisdiction. You asked each of them what a town of four thousand would actually get.', (c) => `The federal side had ${c.figure} on its mind and little else. You gave them a way to say yes that cost nothing this fiscal year.`],
@@ -44,18 +81,6 @@ const MORE = {
   mla_organise: {
     who: [(c) => `Saturday morning in a committee room above the hardware store: ${c.president}, your provincial sign crew and ${c.n / 10} federal members who had not met each other.`, (c) => `You lent the federal association your provincial lists for an evening of telephone calls; ${c.president} brought the coffee and the scripts.`],
     said: [() => 'Half the names on the federal list had moved or died. By ten o\'clock there was a clean one, and three new poll captains.', () => 'Your people know every lane in the riding and the federal people know every donor. You spent the evening making them trade.'],
-  },
-  mayor_council: {
-    who: [(c) => `The by-law on ${c.on || 'the downtown parking levy'} came back to council for third reading; ${c.c1} moved to defer it and ${c.c2} seconded before you could look up.`, (c) => `A special meeting of council on ${c.on || 'the budget shortfall'}, called for seven and started at half past, with the treasurer's report on every desk.`],
-    said: [() => 'You left the chair to speak, which a mayor does once a year, and took four minutes.', () => 'The deferral lost on a tie, and you broke it. Nobody thanked you and nobody was surprised.'],
-  },
-  mayor_ottawa: {
-    who: [(c) => `You flew to Ottawa on the early flight for ${c.on || 'the waterworks grant'} and saw ${c.minName} at four, after the House rose.`, (c) => `The meeting with ${c.minName}${c.on ? ` on ${c.on}` : ''} was moved twice and held in the end in a corridor of the Confederation Building, standing up.`],
-    said: [(c) => `You had brought photographs. ${c.minShort} looked at every one of them, which ministers do not always do.`, (c) => `The department's man said the program was oversubscribed. You asked who had subscribed, and whether any of them had waited as long as ${c.town}.`],
-  },
-  mayor_ribbon: {
-    who: [(c) => `The ceremony for ${c.on || 'the new fire hall'} was at noon in a hard wind; ${c.n} people stood through it, and the Legion colour party did not move.`, (c) => `You cut the ribbon on ${c.on || 'the seniors\' residence'} with the oldest resident holding the other end, and ${c.editor} got the picture the paper will run.`],
-    said: [() => 'You named the foreman, the fund-raising committee and the woman who made the sandwiches.', () => 'A man asked when the road would be done. You gave him the month, and wrote it on your hand where he could see.'],
   },
   lob_client: {
     who: [(c) => `${cap1(c.client)} sent three people to your office${c.on ? ` about ${c.on}` : ''}: the president, who talked, a comptroller, who did not, and a nephew.`, (c) => `You met ${c.client} in a hotel suite off Sparks Street${c.on ? ` on ${c.on}` : ''}; they had already seen two other firms and said so.`],
@@ -68,26 +93,6 @@ const MORE = {
   lob_reception: {
     who: [(c) => `A buffet in the Railway Committee Room${c.on ? ` for ${c.on}` : ''}: ${c.n / 10 + 15} acceptances, ${c.mps[0] || 'a member'} at the door early and the Gallery at the bar.`, (c) => `You hosted at the Rideau Club${c.on ? ` on ${c.on}` : ''}. ${c.mps[0] || 'One member'} brought ${c.mps[1] || 'another'}, which doubled the value of the evening.`],
     said: [() => 'The client\'s president made a short speech, and you had made him cut it by half beforehand.', (c) => `Two assistants from ${c.minShort === 'the minister' ? 'the minister\'s' : `${c.minShort}'s`} office stayed until the end. You remembered their names and their departments.`],
-  },
-  union_bargain: {
-    who: [(c) => `Talks with ${c.employer} resumed at the hotel at nine${c.on ? ` on ${c.on}` : ''} and broke off at two in the morning, with the conciliator carrying notes between floors.`, (c) => `The membership voted on the last offer from ${c.employer}${c.on ? ` (${c.on})` : ''} in the Legion hall: ${c.n} ballots, counted twice.`],
-    said: [(c) => `Management's figure took no account of ${c.figure}. You asked them to say aloud what that does to a pay packet by spring.`, () => 'You told the committee what the strike fund could carry and for how long. Nobody liked the arithmetic and nobody disputed it.'],
-  },
-  union_rally: {
-    who: [(c) => `${c.n * 2} people on the steps${c.on ? ` for ${c.on}` : ''}, with banners from six locals and a sound system borrowed from the Steelworkers.`, (c) => `The rally${c.on ? ` on ${c.on}` : ''} filled the hall and the street outside it; the police counted ${c.n} and your marshals counted twice that.`],
-    said: [(c) => `You spoke without notes for eleven minutes, mostly about ${c.figure}, and stopped while they still wanted more.`, () => 'The cameras came for the crowd and stayed for the speech. One line of it will be on the late news.'],
-  },
-  union_endorse: {
-    who: [(c) => `The executive board met in camera to decide whom the union backs${c.on ? ` (${c.on})` : ''}; three parties had written asking, and one had sent a candidate in person.`, (c) => `You took the endorsement question to the delegates${c.on ? ` on ${c.on}` : ''}: a standing vote, and a division when the chair could not call it.`],
-    said: [() => 'You asked each party one question, the same one, in writing. The answers were read to the board in full.', () => 'Some locals wanted no endorsement at all. You let them make the case, and then counted.'],
-  },
-  biz_dinner: {
-    who: [(c) => `A hundred-dollar plate in the ballroom${c.on ? ` for ${c.on}` : ''}: ${c.n / 10 + 8} tables sold, the head table full, and ${c.leader} sending regrets and a telegram.`, (c) => `You filled the room at the Board of Trade${c.on ? ` on ${c.on}` : ''} by telephoning every name yourself; ${c.own[0] || 'a member of the caucus'} spoke, and kept it short.`],
-    said: [() => 'You thanked the people who bought tables and named the ones who bought two.', (c) => `The talk at the head table was ${c.figure}. The cheques were written anyway.`],
-  },
-  biz_chamber: {
-    who: [(c) => `You addressed the Chamber of Commerce luncheon${c.on ? ` on ${c.on}` : ''}: ${c.n} members, chicken, and a question period you had asked for.`, (c) => `The Canadian Club had you for its noon speaker${c.on ? ` (${c.on})` : ''}; the text went to the papers at eleven, embargoed until one.`],
-    said: [(c) => `You gave them three numbers, and one of them was ${c.figure}.`, () => 'The first question was hostile and the second was from a competitor. You answered both as though they were friendly.'],
   },
   biz_minister: {
     who: [(c) => `Twenty-five minutes with ${c.minName}${c.on ? ` on ${c.on}` : ''}, in the minister's Centre Block office, with a division bell expected and a secretary watching the clock.`, (c) => `${c.minName} came to your boardroom rather than the reverse${c.on ? `, to talk about ${c.on}` : ''}, which told the staff what the meeting was worth.`],
@@ -148,7 +153,11 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const town = p.position === 'mayor' && civic?.place ? civic.place : R ? String(R.name).split(/[—–-]/)[0].trim() : HB.town || 'the town';
   const gov = govParty(state);
   const mins = ministersNow(state, world).filter((m) => m.title !== 'Prime Minister' && m.npcId !== p.id);
-  const min = mins.length ? fresh(state, rng, 'work.min', mins) : null;
+  // a lobbyist's client on the books (the one just signed, else the first active one); a firm's trade file
+  const lobClient = /^lob_/.test(W.id) ? (p.office?.book?.clients || []).find((x) => x.status === 'active' && (!clientGiven || x.name === clientGiven)) : null;
+  const minTopic = W.topicAuto || (W.id === 'biz_minister' ? p.files?.trade?.title || '' : '') || topic || '';
+  // the minister is the one whose portfolio holds the topic's file (as lobby.js fitsFile), else the work's own file
+  const min = fileMinister(state, rng, mins, minTopic, [...(lobClient?.word ? [lobClient.word] : []), ...(MIN_FOR[W.id] || [])]);
   const minName = min ? `${min.name}, the ${min.title}` : 'the minister';
   const surOf = (nm0) => { const t = String(nm0).trim().split(/\s+/); return t.length > 2 && /^(de|du|des|la|le|van|von|st\.?|ste\.?)$/i.test(t[t.length - 2]) ? t.slice(-2).join(' ') : t[t.length - 1]; };
   const minShort = min ? surOf(min.name) : 'the minister';
@@ -158,11 +167,16 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const mps = rng.shuffle(sitting).slice(0, 3).map(nm).filter(Boolean);
   const own = rng.shuffle(sitting.filter((id) => partyOf(state, world, id) === p.party)).slice(0, 2).map(nm).filter(Boolean);
   const figure = fresh(state, rng, 'work.figure', [`inflation at ${F.pi} per cent`, `the bank rate at ${F.bank} per cent`, `unemployment at ${F.u} per cent`, F.minority ? `a government ${F.short} votes short of a majority` : `a government with ${seatsWord(F.govSeats)}`, F.poll ? `the ${F.poll.pollster} that has the government at ${F.poll.gov}` : `a House of ${F.total} with no party sure of it`]);
-  const on = topic ? lowerKeep(topic) : null;
+  // the work's own object (the by-law, the bill, the grant, the trade file) is what it is on; a typed topic beside it,
+  // or on work whose object is fixed (a ribbon is cut on a building, a dinner sells tables), is what the room talked of
+  const objectOn = W.topicAuto ? lowerKeep(W.topicAuto) : null;
+  const topicOn = topic && topic !== W.topicAuto ? lowerKeep(topic) : null;
+  const talkOnly = TALK_IDS.has(W.id) || !!(objectOn && topicOn);
+  const on = objectOn || (talkOnly ? null : topicOn);
   const n = (band === 'rough' ? rng.int(3, 9) : rng.int(12, 40)) * 10;
   const president = nm(p.association?.presidentNpcId) || 'the association president';
   const editor = nm(p.people?.local_editor) || 'the editor of the weekly';
-  const client = clientGiven || fresh(state, rng, 'work.client', CLIENTS);
+  const client = clientGiven || lobClient?.name || fresh(state, rng, 'work.client', CLIENTS);
   // the builder's answers (posfiles.workProfile): the union's employer, the company, the staffer's principal
   const work = p.work || {};
   const employer = (W.local && (p.files?.locals || []).find((l) => l.id === W.local)?.employer) || (work.employer && p.position === 'union' ? work.employer : null) || fresh(state, rng, 'work.employer', EMPLOYERS);
@@ -170,12 +184,52 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   const prin = nm(work.principalNpcId) || 'your principal';
   const govAdj = { PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Créditiste' }[gov] || gov;
   const others = partyIds(state, { includeOther: false }).filter((k) => k !== p.party);
-  let who = '', said = '';
-  const pick = (key, pool) => fresh(state, rng, `work.${W.id}.${key}`, pool);
+  const PROV_MIN = { Finance: 'the provincial Treasurer', Energy: 'the provincial Minister of Energy', Agriculture: 'the Minister of Agriculture', Environment: 'the Minister of the Environment', Labour: 'the Minister of Labour', 'Employment and Immigration': 'the Minister of Labour', 'Health and Welfare': 'the Minister of Health', 'Industry, Trade': 'the Minister of Industry', Transport: 'the Minister of Transportation', Housing: 'the Minister of Housing', Fisheries: 'the Minister of Fisheries', Communications: 'the provincial Minister of Communications', 'Federal-Provincial': 'the Minister of Intergovernmental Affairs', 'National Defence': 'the Premier', 'External Affairs': 'the Premier' };
+  const provMin = PROV_MIN[(fileWordsOf(topic) || [])[0]] || 'the provincial Treasurer';
+  // the mayor's own council by name (posfiles.js), two different members
+  const councilNames = (p.files?.council?.members || []).map((m) => `Councillor ${String(m.name).split(/\s+/).slice(-1)[0]}`);
+  const CPOOL = councilNames.length >= 2 ? councilNames : COUNCIL;
+  const c1 = fresh(state, rng, 'work.c1', CPOOL);
+  const c2 = fresh(state, rng, 'work.c2', CPOOL.filter((x) => x !== c1));
+  const venue = option === 'gate' ? `the gate at ${employer}` : `the steps of ${leg}`;
+  const fr = p.files?.fundraising || null;
+  const pName = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[fr?.party || p.party] || 'party';
+  const grant = p.files?.grant;
+  const obj = grant && grant.stage === 4 && rng.chance(0.4) ? grant.project : fresh(state, rng, 'work.ribbon', RIBBONS);
+  let who = '', said = '', optSaid = false;
+  // the scene and the exchange are gathered as pools and drawn after, together with the MORE pools
+  const pools = {};
+  const pick = (key, pool) => { if (key === 'who' || key === 'said') { pools[key] = pool; return pool[0]; } return fresh(state, rng, `work.${W.id}.${key}`, pool); };
   switch (W.id) {
     case 'mla_question':
-      who = pick('who', [`At ${leg} you rose in question period and put it to the provincial Treasurer${on ? ` on ${on}` : ''}; the press gallery in ${capital} had four reporters in it.`, `You had the second question of the day at ${leg}${on ? `, on ${on}` : ''}, and the Premier chose to answer it in person.`, `Your question at ${leg}${on ? ` on ${on}` : ''} came late in the hour, with the galleries thinning and the Clerk watching the clock.`]);
-      said = pick('said', [`You tied it to ${figure} and asked what the province means to do while Ottawa makes up its mind.`, `The answer blamed Ottawa. Your supplementary asked which minister in Ottawa the Premier had actually telephoned.`, `You read a constituent's mortgage renewal into the record, and asked the government to say the figure aloud.`]);
+      who = pick('who', [
+        `At ${leg} you rose in question period and put it to ${provMin}${on ? ` on ${on}` : ''}; the press gallery in ${capital} had four reporters in it.`,
+        `You had the second question of the day at ${leg}${on ? `, on ${on}` : ''}, and the Premier chose to answer it in person.`,
+        `Your question at ${leg}${on ? ` on ${on}` : ''} came late in the hour, with the galleries thinning and the Clerk watching the clock.`,
+        `The Speaker at ${leg} recognized you third${on ? `, on ${on}` : ''}. ${cap1(provMin)} was away, and the question went to a junior minister who had not expected one.`,
+        `You gave notice of your question at ${leg} the day before${on ? ` (${on})` : ''}, so the government had its answer typed, and you had your supplementary ready for exactly that answer.`,
+        `Question period in ${capital} opened with yours${on ? `, on ${on}` : ''}; your House leader had traded two places to get it to the top of the list.`,
+        `Halfway through the oral questions at ${leg} you caught the Speaker's eye${on ? ` and put ${on} to ${provMin}` : ` and put your question to ${provMin}`}.`,
+        `The government benches at ${leg} were full for once when you stood${on ? ` on ${on}` : ''}; somebody had told them it was coming.`,
+        `Your caucus gave you the lead question at ${leg}${on ? `, on ${on},` : ''} because the leader had a cold and the House leader had a grudge against ${provMin}.`,
+        `Late on a Thursday at ${leg} you got the last question of the week${on ? `, on ${on}` : ''}, and the press gallery in ${capital} stayed in its seats for it.`,
+        `In the members' lobby at ${leg}, ten minutes before the bells, you were still cutting your question${on ? ` on ${on}` : ''} down to forty words.`,
+        `${cap1(provMin)} saw you rise at ${leg}${on ? ` on ${on}` : ''} and reached for the binder before you had said a word.`,
+      ]);
+      said = pick('said', option === 'local' ? [
+        `You read a constituent's letter into the record, with her name and her permission, and asked the government to answer her rather than you.`,
+        `You named the street, the family and the date the cheque stopped. ${cap1(provMin)} promised to look into it before you sat down.`,
+        `It was one family's case and you made it everybody's: what happens to the next one who writes in.`,
+      ] : option === 'ottawa' ? [
+        `The answer blamed Ottawa. Your supplementary asked which minister in Ottawa the Premier had actually telephoned.`,
+        `You tied it to ${figure} and asked what the province means to do while Ottawa makes up its mind.`,
+        `You asked what Ottawa owes the province on it, and the government had to choose between agreeing with you and defending the federal side.`,
+      ] : [
+        `You asked how many families in the province renew a mortgage this year, and whether anyone at the cabinet table knew the number. Nobody did.`,
+        `The minister read from a note. You asked the same question again without the adjectives, and the galleries noticed that the second answer was shorter.`,
+        `You tied it to ${figure} and asked what ${provMin} meant to do about it before the House rose.`,
+      ]);
+      optSaid = true;
       break;
     case 'mla_file':
       who = pick('who', [`You carried ${on || 'the cost-sharing file'} between ${capital} and Ottawa: two days of meetings, the second in the office of ${minName}.`, `The federal-provincial officials met in ${capital} on ${on || 'the shared-cost programs'}; you were the only elected person who stayed for all of it.`, `${minName} was in ${capital}, and you had forty minutes with the federal side on ${on || 'the file Ottawa and the province share'}.`]);
@@ -186,16 +240,72 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
       said = pick('said', [`The talk was of ${figure} and what it does on the doorstep. By the end there was a canvass schedule with names beside the polls.`, `${president} wanted volunteers; you wanted to know who the federal candidate will be. Each of you got half an answer.`]);
       break;
     case 'mayor_council':
-      who = pick('who', [`Council sat until past eleven on ${on || 'the contested by-law'}; ${pick('c1', COUNCIL)} led the opposition and ${pick('c2', COUNCIL)} would not say which way the vote would go.`, `You chaired a full council on ${on || 'the zoning by-law'}, with ${n / 10} ratepayers in the public seats and ${editor} taking notes at the press table.`]);
-      said = pick('said', [`You let everyone speak once and nobody twice, then called the question.`, `The amendment would have gutted it. You ruled it out of order, and the Clerk found the section that let you.`, `It turned on what the town can afford with ${figure}; you had the treasurer's figures and used them.`]);
+      who = pick('who', [
+        `Council sat until past eleven on ${on || 'the contested by-law'}; ${c1} led the opposition and ${c2} would not say which way the vote would go.`,
+        `You chaired a full council on ${on || 'the zoning by-law'}, with ${n / 10} ratepayers in the public seats and ${editor} taking notes at the press table.`,
+        `${cap1(on ? (/by-law$/i.test(on) ? on : `the by-law on ${on}`) : 'the downtown parking levy by-law')} came back to council; ${c1} moved to defer it and ${c2} seconded before you could look up.`,
+        `A special meeting of council on ${on || 'the budget shortfall'}, called for seven and started at half past, with the treasurer's report on every desk.`,
+      ]);
+      said = pick('said', option === 'count' ? [
+        `You had seen the undecided councillors one at a time over the week, ${c2} last of all, and you knew the count before you called it.`,
+        `Two telephone calls on Sunday and a coffee with ${c2} on Monday: by the meeting you were counting votes, not hoping for them.`,
+      ] : option === 'amend' ? [
+        `You took the amendment from the floor rather than fight it. The by-law is weaker, and it has the votes.`,
+        `${c1} moved to water it down and you accepted, which surprised the mover more than anyone.`,
+      ] : [
+        `You let everyone speak once and nobody twice, then called the question.`,
+        `You left the chair to speak, which a mayor does once a year, and took four minutes. Then you called the question.`,
+        `It turned on what the town can afford with ${figure}; you had the treasurer's figures, used them, and called the vote.`,
+      ]);
+      optSaid = true;
       break;
     case 'mayor_ottawa':
-      who = pick('who', [`You took a delegation from ${town} to Ottawa for ${on || 'the arena and the sewer'}: the reeve, the clerk and two councillors, in the office of ${minName}.`, `${minName} gave the ${town} delegation half an hour${on ? ` on ${on}` : ''}; the deputy minister sat in and said nothing.`]);
-      said = pick('said', [`You asked for one thing, with a figure and a date. ${minShort} asked what the province had put in.`, `${minShort} talked about restraint and ${figure}. You talked about a town that has waited six years, and left the engineering report on the desk.`, `The meeting ran over. On the way out the executive assistant asked for your direct line, which is how these things begin.`]);
+      who = pick('who', option === 'mp' ? [
+        `You went through the local member, who carried ${on || 'the application'} into the office of ${minName} and telephoned you from the corridor afterwards.`,
+        `The member for the riding took ${on || 'the town\'s file'} to ${minName} in person; you sent the engineering report ahead in a courier envelope.`,
+      ] : option === 'public' ? [
+        `You took ${on || 'the grant'} to the papers before you took it to Ottawa: a press conference on the City Hall steps, then a call to the office of ${minName}.`,
+        `The open letter to ${minName} on ${on || 'the grant'} ran on the front page of the weekly; the telephone call from Ottawa came the same afternoon.`,
+      ] : [
+        `You took a delegation from ${town} to Ottawa for ${on || 'the arena and the sewer'}: the deputy mayor, the clerk and two councillors, in the office of ${minName}.`,
+        `${minName} gave the delegation from ${town} half an hour${on ? ` on ${on}` : ''}; the deputy minister sat in and said nothing.`,
+        `You flew to Ottawa on the early flight for ${on || 'the waterworks grant'} and saw ${minName} at four, after the House rose.`,
+        `The meeting with ${minName}${on ? ` on ${on}` : ''} was moved twice and held in the end in a corridor of the Confederation Building, standing up.`,
+      ]);
+      said = pick('said', [
+        `You asked for one thing, with a figure and a date. ${minShort} asked what the province had put in.`,
+        `${minShort} talked about restraint and ${figure}. You talked about a town that has waited six years, and left the engineering report on the desk.`,
+        `The meeting ran over. On the way out the executive assistant asked for your direct line, which is how these things begin.`,
+        `You had brought photographs. ${minShort} looked at every one of them, which ministers do not always do.`,
+        `The department's man said the program was oversubscribed. You asked who had subscribed, and whether any of them had waited as long as ${town}.`,
+      ]);
       break;
     case 'mayor_ribbon':
-      who = pick('who', [`You opened ${on || 'the new wing of the arena'} with a pair of borrowed scissors; ${n} people came, and ${editor} sent the photographer.`, `A ribbon, a platform party and a high-school band for ${on || 'the new bridge deck'}: ${n} on the sidewalk and the weekly's camera at the front.`]);
-      said = pick('said', [`You kept it to four minutes and thanked the people who did the work by name.`, `Somebody in the crowd asked about taxes. You answered that one too.`, `The band played longer than you spoke, which is the right proportion.`]);
+      who = pick('who', [
+        `You opened ${obj} with a pair of borrowed scissors; ${n} people came, and ${editor} sent the photographer.`,
+        `A ribbon, a platform party and a high-school band for ${obj}: ${n} on the sidewalk and the weekly's camera at the front.`,
+        `The ceremony for ${obj} was at noon in a hard wind; ${n} people stood through it, and the Legion colour party did not move.`,
+        `You cut the ribbon on ${obj} with the oldest resident holding the other end, and ${editor} got the picture the paper will run.`,
+        `The contractor's foreman handed you the scissors at ${obj} and asked you to be quick, because his men were on the clock.`,
+        `Saturday morning, ${obj}: coffee in paper cups, ${n} townspeople and a minister of the gospel to bless it.`,
+        `The school choir sang before you opened ${obj}, and sang again after, which was longer than the speeches.`,
+        `It rained on the opening of ${obj}, so the platform party stood under the eaves and ${n} people stood in the wet to watch.`,
+        `You opened ${obj} three weeks late and four per cent over budget, and said so first, before anyone else could.`,
+        `${cap1(c1)} and ${c2} both turned up for the opening of ${obj}, which they had voted against, and stood in the front row.`,
+        `The plaque on ${obj} had your name on it and the date wrong; the clerk had a new one ordered before the band finished.`,
+        `The children from the nearest school were let out to see ${obj} opened, and ${n} parents came with them.`,
+      ]);
+      said = pick('said', option === 'announce' ? [
+        `You used the platform to announce the next project, with the date council will see it, and the weekly led with that instead of the ribbon.`,
+        `The news was in the last paragraph of your remarks: the next phase is funded. The applause came a beat late, which is how you know it registered.`,
+      ] : [
+        `You kept it to four minutes and thanked the people who did the work by name.`,
+        `Somebody in the crowd asked about taxes. You answered that one too.`,
+        `The band played longer than you spoke, which is the right proportion.`,
+        `You named the foreman, the fund-raising committee and the woman who made the sandwiches.`,
+        `A man asked when the road would be done. You gave him the month, and wrote it on your hand where he could see.`,
+      ]);
+      optSaid = true;
       break;
     case 'lob_client':
       who = pick('who', [`You pitched ${client} over lunch at the Château Laurier${on ? ` on ${on}` : ''}: their vice-president for government affairs and a lawyer who wrote everything down.`, `${client.charAt(0).toUpperCase()}${client.slice(1)} came to your office on Sparks Street wanting to know who in Ottawa decides${on ? ` ${on}` : ' their file'}, and what it costs to be heard.`]);
@@ -210,24 +320,125 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
       said = pick('said', [`You did not make a speech. You made nine introductions, and the client met the two people who matter.`, `The talk at the bar was all ${figure}. Yours, quietly, was about who sits on the committee that will see the bill.`, `${mps[2] || 'One member'} asked what you wanted. You said nothing tonight, and meant it.`]);
       break;
     case 'union_bargain':
-      who = pick('who', [`You led the bargaining with ${employer}${on ? ` on ${on}` : ''}: eleven hours across a table with a conciliator in the next room.`, `The committee met ${poss(employer)} lawyers at the Holiday Inn${on ? ` over ${on}` : ''}; you spoke for ${n * 6} members and they knew the strike vote was in your pocket.`]);
-      said = pick('said', [`With ${figure}, the wage offer was a cut in everything but name. You said so, with the arithmetic.`, `They moved on wages when you moved on the length of the contract. Nobody shook hands until the language was typed.`, `The sticking point was the cost-of-living clause. You would not sign without it.`]);
+      who = pick('who', [
+        `You led the bargaining with ${employer}${on ? ` on ${on}` : ''}: eleven hours across a table with a conciliator in the next room.`,
+        `The committee met ${poss(employer)} lawyers at the Holiday Inn${on ? ` over ${on}` : ''}; you spoke for ${num(n * 6)} members and they knew it.`,
+        `Talks with ${employer} resumed at the hotel at nine${on ? ` on ${on}` : ''} and broke off at two in the morning, with the conciliator carrying notes between floors.`,
+        `You met the bargaining committee in the union hall at seven, then ${poss(employer)} people at ten${on ? `, on ${on}` : ''}.`,
+      ]);
+      said = pick('said', option === 'strike' ? [
+        `You told ${employer} the pickets would be at the gate at midnight, and they were.`,
+        `The strike call went out to the stewards by telephone before the evening shift. The members walked out together, which is the only way that works.`,
+      ] : option === 'settle' ? [
+        `You took what was on the table back to the members and told them straight what it was and what it was not.`,
+        `It was less than they asked for. You said so at the meeting, and said why it was still worth signing.`,
+      ] : option === 'vote' ? [
+        `You told ${employer} the members would vote on a strike, and gave them the date. Their side of the table went quiet.`,
+        `The strike vote is called. You told the committee what the strike fund could carry and for how long; nobody disputed the arithmetic.`,
+      ] : option === 'campaign' ? [
+        `You went shift to shift with the stewards before the vote: a strong yes is the best thing you can carry back to the table.`,
+        `At the plant gate at six in the morning you asked each of them for a yes, and told them what a weak one would cost.`,
+      ] : [
+        `With ${figure}, the wage offer was a cut in everything but name. You said so, with the arithmetic.`,
+        `Management's figure took no account of ${figure}. You asked them to say aloud what that does to a pay packet by spring.`,
+        `They moved on wages when you moved on the length of the contract. Nobody shook hands until the language was typed.`,
+        `The sticking point was the cost-of-living clause. You would not give it up.`,
+      ]);
+      optSaid = true;
       break;
     case 'union_rally':
-      who = pick('who', [`The rally${on ? ` on ${on}` : ''} drew ${n * 3} to the steps of the legislature: placards, a flatbed truck, a borrowed public-address system and two television crews.`, `${n * 2} members marched${on ? ` over ${on}` : ''}; you spoke last, from the back of a truck, into a wind.`]);
-      said = pick('said', [`You gave them ${figure} and asked who was paying for it. The answer came back from the crowd.`, `You named the minister, ${minShort}, and the crowd did the rest.`, `You kept it short: one demand, one date, and a promise to be back.`]);
+      who = pick('who', [
+        `The rally${on ? ` on ${on}` : ''} drew ${num(n * 3)} to ${venue}: placards, a flatbed truck, a borrowed public-address system and two television crews.`,
+        `${num(n * 2)} members marched to ${venue}${on ? ` over ${on}` : ''}; you spoke last, from the back of a truck, into a wind.`,
+        `${num(n * 2)} people at ${venue}${on ? ` for ${on}` : ''}, with banners from six locals and a sound system borrowed from the Steelworkers.`,
+        `The rally${on ? ` on ${on}` : ''} filled ${venue} and the street beyond it; the police counted ${num(n)} and your marshals counted twice that.`,
+        `Buses from four locals pulled up at ${venue} at eleven${on ? `, for the rally on ${on}` : ''}; by noon there was no room on the sidewalk.`,
+        `You stood on a crate at ${venue} with a bullhorn${on ? ` and spoke on ${on}` : ''}; ${num(n)} members stood in the cold to hear it.`,
+        `The pipe band from the steelworkers' local led the march to ${venue}${on ? ` over ${on}` : ''}, and ${num(n * 2)} followed it.`,
+        `It started as a lunch-hour meeting at ${venue}${on ? ` on ${on}` : ''} and by one o'clock it was a rally, ${num(n)} strong and still coming.`,
+        `The marshals in red armbands kept ${num(n * 2)} people moving at ${venue}${on ? `; the signs were all about ${on}` : ''}.`,
+        `Your executive had argued for a week about holding it at ${venue}. On the day${on ? `, with ${on} on every placard` : ''}, nobody argued.`,
+        `The television trucks were parked at ${venue} before the first bus arrived${on ? `; they had come for ${on}` : ''}, and they stayed for the crowd.`,
+        `A wet morning, ${venue} and ${num(n)} union jackets${on ? `: the rally on ${on}` : ''}, with the retired members in the front row because they insisted.`,
+      ]);
+      said = pick('said', [
+        `You gave them ${figure} and asked who was paying for it. The answer came back from the crowd.`,
+        `You named the minister, ${minShort}, and the crowd did the rest.`,
+        `You kept it short: one demand, one date, and a promise to be back.`,
+        `You spoke without notes for eleven minutes, mostly about ${figure}, and stopped while they still wanted more.`,
+        `The cameras came for the crowd and stayed for the speech. One line of it will be on the late news.`,
+        option === 'gate' ? `The plant manager watched from an upstairs window at ${employer}. You made sure he could hear.` : `The windows of ${leg} were full of faces. You made sure they could hear.`,
+      ]);
       break;
     case 'union_endorse':
-      who = pick('who', [`The local's executive voted${on ? ` on ${on}` : ''} to put its volunteers and a cheque behind the party's candidate; ${president} came to say thank you in person.`, `You took the endorsement to the membership meeting: ${n} in the hall, a show of hands and one long speech against.`]);
-      said = pick('said', [`You told them an endorsement is work, not a press release: sign crews, drivers and scrutineers on the day.`, `The objection was that the party forgets labour between elections. You said that is what the cheque is a reminder of.`]);
+      who = pick('who', option === 'candidates' ? [
+        `The executive board went down the list riding by riding, and endorsed the candidates who had stood with the locals, whatever their party.`,
+        `You took the slate of candidates to the delegates: each name read out, each record on labour read after it, and a vote on each.`,
+        `The political action committee had interviewed every candidate in the region; you brought its list to the board, and the board took it as written.`,
+        `Endorsing candidates one at a time took the whole evening, and three of the names were argued over twice.`,
+        `You went through the candidates' answers to the union's questionnaire at the board table, one riding at a time.`,
+      ] : [
+        `The executive board met in camera to decide whom the union backs; three parties had written asking, and one had sent a candidate in person.`,
+        `You took the endorsement question to the delegates: a standing vote, and a division when the chair could not call it.`,
+        `The local's executive voted to put its volunteers and a cheque behind the ${pName}; ${president} came to say thank you in person.`,
+        `You took the endorsement to the membership meeting: ${num(n)} in the hall, a show of hands and one long speech against.`,
+        `The ${pName} sent its provincial secretary to the board meeting to ask for the endorsement, and waited in the corridor for the answer.`,
+        `The resolution to endorse the ${pName} was moved by the biggest local and seconded by the smallest, which you had arranged.`,
+        `You wrote the endorsement yourself, two paragraphs, and read it to the board before you read it to the press.`,
+      ]);
+      said = pick('said', [
+        `You asked each party one question, the same one, in writing. The answers were read to the board in full.`,
+        `Some locals wanted no endorsement at all. You let them make the case, and then counted.`,
+        `You told them an endorsement is work, not a press release: sign crews, drivers and scrutineers on the day.`,
+        `The objection was that the parties forget labour between elections. You said that is what an endorsement is a reminder of.`,
+      ]);
       break;
     case 'biz_dinner':
-      who = pick('who', [`A hundred dollars a plate at the Royal York${on ? ` for ${on}` : ''}: ${n} sold, ${own[0] || 'a front-bencher'} at the head table and ${leader} sending a telegram.`, `Your fundraising dinner filled ${Math.round(n / 8)} tables${on ? ` on ${on}` : ''}; ${own[0] || 'the guest speaker'} spoke and the party's bagmen counted the room.`]);
-      said = pick('said', [`The speech was about ${figure}. The conversations at the tables were about who gets the nomination.`, `You introduced the speaker in ninety seconds and spent the rest of the night going table to table.`, `The cheques came in at the coffee. The party's fundraising chairman asked whether you would do it again in the spring.`]);
+      who = pick('who', option === 'board' ? [
+        `You put it to the board of ${company}: a table each for the ${pName} dinner, at a hundred dollars a plate. ${fr ? `${fr.sold ? `${fr.sold} of ${fr.target} tables are sold now` : `None of the ${fr.target} tables is sold yet`}.` : ''}`,
+        `Each director of ${company} got a letter from you and a telephone call the day after, asking for a table at the dinner.`,
+        `The comptroller of ${company} wrote the cheques for the directors' tables at the dinner, and the directors were told afterwards.`,
+      ] : option === 'leader' ? [
+        `You booked ${leader} as the speaker for the ${pName} dinner, and the tables began to sell on the name alone.`,
+        `${poss(leader)} office confirmed the date for the dinner on Tuesday; by Friday you had sold more tables than in the month before.`,
+        `With ${leader} on the card, the dinner sold itself to everyone but the people who sold tables last year.`,
+      ] : [
+        `Three evenings on the telephone selling tables for the ${pName} dinner${fr ? `: ${fr.sold ? `${fr.sold} of ${fr.target} sold so far` : `none of ${fr.target} sold yet`}` : ''}, at a hundred dollars a plate.`,
+        `You went down the list of last year's buyers yourself, one call at a time, for the ${pName} dinner${on ? ` (the talk on every call was ${on})` : ''}.`,
+        `You sold tables for the dinner over lunches at the club: the bank manager, the car dealer and a lawyer who bought two.`,
+        `A morning on the telephone in your office at ${company}, working through the dinner list with your secretary keeping the tally.`,
+      ]);
+      said = pick('said', [
+        `Everyone who bought a table asked who would be at the head table. You told them, and named the ones who had bought two.`,
+        `The talk on the telephone was ${figure}. The cheques were written anyway.`,
+        `The party's fundraising chairman called to ask how it was going, and you read him the list.`,
+        `Two old buyers said no this year and said why. You wrote down the reasons for the party.`,
+      ]);
       break;
     case 'biz_chamber':
-      who = pick('who', [`You spoke to the Chamber of Commerce at lunch${on ? ` on ${on}` : ''}: ${n} members, the bank managers at one table and a reporter from the business page at the back.`, `The Board of Trade gave you the after-lunch slot${on ? ` for ${on}` : ''}: ${n} in the room and the chairman keeping an eye on the clock.`]);
-      said = pick('said', [`You said what ${figure} does to a firm that has to borrow to meet a payroll, and what Ottawa should do about it.`, `You were asked whether you would run. You said a businessman who complains about government ought to be willing to try it.`, `You named ${poss(pm)} government and the opposition both, and the room liked that you spared neither.`]);
+      who = pick('who', [
+        `You spoke to the Chamber of Commerce at lunch${on ? ` on ${on}` : ''}: ${n} members, the bank managers at one table and a reporter from the business page at the back.`,
+        `The Board of Trade gave you the after-lunch slot${on ? ` for ${on}` : ''}: ${n} in the room and the chairman keeping an eye on the clock.`,
+        `You addressed the Chamber of Commerce luncheon${on ? ` on ${on}` : ''}: ${n} members, chicken, and a question period you had asked for.`,
+        `The Canadian Club had you for its noon speaker${on ? ` (${on})` : ''}; the text went to the papers at eleven, embargoed until one.`,
+        `The Rotary had booked you for twenty minutes${on ? ` on ${on}` : ''}; you took fifteen and left five for questions, which nobody ever does.`,
+        `A breakfast meeting of the Chamber's executive${on ? ` on ${on}` : ''}: ${n / 10} men and two women around a table at the hotel, and you at the head of it.`,
+        `The Chamber's annual meeting put you after the treasurer's report${on ? ` to speak on ${on}` : ''}, which meant the room was awake and impatient.`,
+        `Your speech to the Board of Trade${on ? ` on ${on}` : ''} was printed and handed out at the door; ${n} took a copy and most of them read it during the soup.`,
+        `The Chamber of Commerce in ${town} filled the hotel ballroom${on ? ` to hear you on ${on}` : ''}: ${n} members and the mayor at the head table.`,
+        `The Junior Chamber had you to its dinner${on ? ` on ${on}` : ''}: ${n} young men in a hurry, and every one of them with a question.`,
+        `You were the guest of the Retail Merchants' Association${on ? ` on ${on}` : ''}, in a hall above the bank: ${n} shopkeepers and their accountants.`,
+      ]);
+      said = pick('said', option === 'ottawa' ? [
+        `You named ${poss(pm)} government and the opposition both, and the room liked that you spared neither.`,
+        `You said Ottawa had made ${figure} worse and could make it better, and gave three ways. A minister's office asked for the text.`,
+        `You were asked whether you would run. You said a businessman who complains about government ought to be willing to try it.`,
+      ] : [
+        `You said what ${figure} does to a firm that has to borrow to meet a payroll, and showed them the figures from ${company}.`,
+        `You gave them three numbers, and one of them was ${figure}.`,
+        `The first question was hostile and the second was from a competitor. You answered both with the figures.`,
+      ]);
+      optSaid = true;
       break;
     case 'biz_minister':
       who = pick('who', [`Lunch at the Rideau Club with ${minName}${on ? `, about ${on}` : ''}. You asked for nothing.`, `${minName} took your call and then your lunch invitation${on ? ` on ${on}` : ''}; the executive assistant came too and ate nothing.`]);
@@ -328,17 +539,22 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
   // the same work is never told the same way twice running: more scenes and exchanges than the first few, and a
   // sentence of the week's air and of the room
   const M = MORE[W.id];
-  if (M) {
-    const cc = { leg, capital, town, minName, minShort, leader, pm, mps, own, figure, on, n, president, editor, client, employer, govAdj, c1: fresh(state, rng, 'work.c1', COUNCIL), c2: fresh(state, rng, 'work.c2', COUNCIL) };
-    if (fresh(state, rng, `work.${W.id}.whosrc`, ['a', 'b', 'a', 'b', 'a']) === 'b') who = fresh(state, rng, `work.${W.id}.who2`, M.who)(cc);
-    if (fresh(state, rng, `work.${W.id}.saidsrc`, ['a', 'b', 'b', 'a', 'a']) === 'b') said = fresh(state, rng, `work.${W.id}.said2`, M.said)(cc);
-  }
+  const cc = { leg, capital, town, minName, minShort, leader, pm, mps, own, figure, on, n, president, editor, client, employer, govAdj, c1, c2 };
+  const whoAll = [...(pools.who || []), ...(M?.who || []).map((f) => f(cc))];
+  const saidAll = [...(pools.said || []), ...(optSaid ? [] : (M?.said || []).map((f) => f(cc)))];
+  if (whoAll.length) who = fresh(state, rng, `work.${W.id}.${option || ''}.opener`, whoAll);
+  if (saidAll.length) said = fresh(state, rng, `work.${W.id}.${option || ''}.exchange`, saidAll);
+  // the topic of the day, told as talk where the work is about something else
+  if (talkOnly && topicOn) { const t = fresh(state, rng, 'work.talk', TALK)(topicOn); who = /\.$/.test(who.trim()) ? `${who.trim().replace(/\.$/, '')}; ${t}.` : `${who.trim()} ${cap1(t)}.`; }
   // the room the work was done in: the Hill, the provincial capital, a hall at home, or out of doors (no room at all)
-  const place = /^(mla_question|mla_file)$/.test(W.id) ? 'capital' : /^(mayor_council|mla_organise|union_endorse|biz_chamber|biz_dinner|cand_)/.test(W.id) ? 'town' : /^(mayor_ribbon|union_rally|union_bargain)$/.test(W.id) ? 'none' : 'hill';
+  const place = /^(mla_question|mla_file)$/.test(W.id) ? 'capital' : /^(mayor_council|mla_organise|union_endorse|biz_chamber|cand_)/.test(W.id) ? 'town' : /^(mayor_ribbon|union_rally|union_bargain|biz_dinner)$/.test(W.id) ? 'none' : 'hill';
   const col = weekColour(state, rng, F, { place, figure, mps });
   const moved = fx.length ? `What moved: ${fx.map(fxWord).join(', ')}, ${fresh(state, rng, `work.because.${band}`, BECAUSE[band])}.` : `Nothing moved, ${fresh(state, rng, `work.because.${band}`, BECAUSE[band])}.`;
-  const text = `${who} ${col.aside} ${said} ${col.detail} ${fresh(state, rng, `work.out.${band}`, OUT[band])}. ${moved}${cand?.stakes ? ` ${cand.stakes}` : ''}`.replace(/\s+/g, ' ').trim();
-  return { text, facts: { work: W.label, topic: topic || null, band, minister: min?.name || null, place: W.id.startsWith('mla') ? capital : W.id.startsWith('mayor') || W.id.startsWith('cand_') ? (W.id === 'cand_byhelp' && cand?.by ? cand.by : town) : 'Ottawa' } };
+  const text0 = `${who} ${col.aside} ${said} ${col.detail} ${fresh(state, rng, `work.out.${band}`, OUT[band])}. ${moved}${cand?.stakes ? ` ${cand.stakes}` : ''}`.replace(/\s+/g, ' ').trim();
+  // a minister named with the title, mid-sentence, closes the apposition with a comma
+  const text1 = min ? text0.split(`${minName} `).join(`${minName}, `).replace(new RegExp(`(${minName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}), ([;:.])`, 'g'), '$1$2') : text0;
+  const text = text1.replace(/\b(the|The) the\b/g, '$1');
+  return { text, facts: { work: W.label, topic: topic || null, band, minister: min?.name || null, ministerTitle: min?.title || null, place: W.id.startsWith('mla') ? capital : W.id.startsWith('mayor') || W.id.startsWith('cand_') ? (W.id === 'cand_byhelp' && cand?.by ? cand.by : town) : 'Ottawa' } };
 }
 
 /**
