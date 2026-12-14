@@ -196,6 +196,8 @@ export class Game {
   candidates(rids = null) { return cands.candidatesView(this.state, this.world, { rids }); }
   /** The reporter's notebook: what interviewees said, offered in the story composer. */
   notebook(opts = {}) { return gallery.isPress(this.state) ? gallery.notebookFor(this.state, this.world, opts) : []; }
+  /** The ridings for 'Choose your riding' (My Office), by province, with holder, closed reason and preview. */
+  ridingChoices() { return office.ridingChoices(this.state, this.world); }
   chooseRiding(ridingId) { const r = office.chooseRiding(this.state, this.world, ridingId); this.changed(); return r; }
   responseOptions(threadId) { return office.responseOptions(this.state, this.world, threadId); }
 

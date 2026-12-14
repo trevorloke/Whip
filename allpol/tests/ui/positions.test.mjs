@@ -72,9 +72,39 @@ test('a mayor puts off the riding, does a mayor\'s work, then chooses a riding',
     await page.waitForSelector('[data-action="work"][disabled]');
     await page.click('[data-action="appear"]:not([disabled])');
     await page.waitForSelector('[data-action="appear"][disabled]');
+    // the builder's picker: search across provinces, a preview of the consequence, then the button
+    assert.equal(await page.locator('[data-action="riding-choose"][disabled]').count(), 1, 'nothing chosen yet');
+    await page.fill('input[data-rp-q]', 'Peterborough');
+    await page.waitForSelector('input[data-action="rp-pick"][value]');
+    await page.waitForFunction(() => document.querySelectorAll('input[data-action="rp-pick"]').length <= 3);
+    await page.click('input[data-action="rp-pick"]');
+    await page.waitForSelector('[data-rp-preview]');
+    assert.match(await page.locator('[data-rp-preview]').innerText(), /Peterborough.*home riding/);
     await page.click('[data-action="riding-choose"]');
     await page.waitForFunction(() => !document.querySelector('[data-action="riding-choose"]'));
-    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.state.player.ridingDeferred), false);
+    const pl = await page.evaluate(() => { const p = globalThis.__ALLPOL__.game.state.player; return { d: p.ridingDeferred, name: globalThis.__ALLPOL__.game.world.ridingById[p.ridingId]?.name }; });
+    assert.equal(pl.d, false); assert.match(pl.name, /Peterborough/);
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});
+
+test('a Social Credit candidate chooses a riding later: a seat the party protects cannot be clicked; another shows the contest', async () => {
+  const t = await begin({ position: 'candidate', party: 'SC', ridingId: null, ridingDeferred: true });
+  try {
+    const { page, go, problems } = t;
+    await go('#office', '.ui-office');
+    const seats = await page.evaluate(() => { const g = globalThis.__ALLPOL__.game; const all = Object.values(g.ridingChoices()).flat(); return { shut: all.find((r) => r.closed)?.name, open: all.find((r) => !r.closed && r.holderParty === 'LIB')?.name }; });
+    assert.ok(seats.shut && seats.open, JSON.stringify(seats));
+    await page.fill('input[data-rp-q]', seats.shut);
+    await page.waitForFunction((n) => [...document.querySelectorAll('.ui-rpick li')].some((li) => li.innerText.includes(n)) && document.querySelectorAll('input[data-action="rp-pick"]').length < 5, seats.shut);
+    const li = page.locator('.ui-rpick li', { hasText: seats.shut }).first();
+    assert.equal(await li.locator('input[disabled]').count(), 1, 'the protected seat is disabled');
+    assert.match(await li.innerText(), /protect/);
+    await page.fill('input[data-rp-q]', seats.open);
+    await page.waitForFunction((n) => [...document.querySelectorAll('.ui-rpick li')].some((x) => x.innerText.includes(n) && x.querySelector('input:not([disabled])')), seats.open);
+    await page.locator('.ui-rpick li', { hasText: seats.open }).first().locator('input').click();
+    await page.waitForSelector('[data-rp-preview]');
+    assert.match(await page.locator('[data-rp-preview]').innerText(), /You will run as the Social Credit candidate against .+ \(Liberal\)/);
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

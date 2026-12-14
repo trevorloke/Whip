@@ -7,7 +7,8 @@ import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { DOC_KINDS, SPOKEN } from './rules/writing.js';
-import { clamp, lowerKeep, truncWords } from './util.js';
+import { clamp, lowerKeep, truncWords, partyLong } from './util.js';
+import { card } from './npc.js';
 import { freeHours, openThread } from './conversations.js';
 import { isActive } from './npc.js';
 import { partyOf } from './parties.js';
@@ -676,6 +677,31 @@ export function pressInterview(state, world, npcId, topic = '') {
 
 // ------------------------------------------------------------------------------------------------ choosing a riding later
 /** A player who is not an MP may put off choosing a riding, then settle on one. Candidates then have a contest. */
+/**
+ * Choosing a riding later (My Office): the ridings as the House stands now, each with who holds it, whether this
+ * player may take it (and why not) and a one-line preview of what the choice means.
+ * @returns {{[prov]: {id, name, prov, holderParty, holderName, closed: string|null, preview: string}[]}}
+ */
+export function ridingChoices(state, world) {
+  const out = {};
+  for (const r of world.ridings || []) (out[r.prov] ||= []).push(ridingChoice(state, world, r));
+  for (const k of Object.keys(out)) out[k].sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
+export function ridingChoice(state, world, r) {
+  const p = state.player, posn = pos(state);
+  const holder = state.ridings?.[r.id]?.mp || null;
+  const hp = holder ? partyOf(state, world, holder) : null;
+  const hn = holder ? card(state, world, holder)?.name || null : null;
+  const own = !!hp && hp === p.party;
+  const closed = posn === 'candidate' && own && !NOMINATION_OPEN[p.party] ? `${partyLong(p.party)} rules protect a sitting member's nomination${hn ? `: ${hn} holds it` : ''}.` : null;
+  const ptxt = partyLong(p.party);
+  const preview = posn === 'candidate'
+    ? (!holder ? `You will run in ${r.name}, a seat with no member now: win its by-election or the general election.` : own ? `You will contest the ${ptxt} nomination against ${hn || 'the sitting member'}.` : `You will run as the ${ptxt} candidate against ${hn || 'the sitting member'} (${partyLong(hp)}).`)
+    : posn === 'organiser' ? `You will organise the ${ptxt} association in ${r.name}${hn ? `, where ${hn} (${partyLong(hp)}) holds the seat` : ''}.`
+    : `${r.name} becomes your home riding: an association to build and a local name to earn; no seat to contest.`;
+  return { id: r.id, name: r.name, prov: r.prov, holderParty: hp, holderName: hn, closed, preview };
+}
 export function chooseRiding(state, world, ridingId) {
   const p = state.player, r = world.ridingById?.[ridingId];
   if (pos(state) === 'mp') return { ok: false, error: 'A sitting member already has a riding.' };

@@ -206,6 +206,8 @@ async function commitWeek(hold = false) {
 }
 
 export function mount(root) {
+  const rq = root.querySelector('input[data-rp-q]');
+  rq?.addEventListener('input', () => { RP.q = rq.value; clearTimeout(rq._t); rq._t = setTimeout(() => { S.keepScroll = true; S.render(); const n = document.querySelector('input[data-rp-q]'); if (n) { n.focus(); try { n.setSelectionRange(n.value.length, n.value.length); } catch { /* not text */ } } }, 250); });
   const sel = root.querySelector('select[data-action="plan-add"]');
   sel?.addEventListener('change', () => {
     const id = sel.value;
@@ -227,7 +229,9 @@ export async function onAction(act, el) {
   if (act === 'int-find-clear') { S.intFind = null; S.keepScroll = true; S.render(); return true; }
   if (act === 'cover') { const r = g().coverEvent(el.dataset.id); touch(); toast(esc(r.ok ? `You came away with ${r.got}. ${fxText(r.effects)}. The account is in your notebook below.` : r.error || ''), { kind: r.ok ? 'info' : 'warn' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'interview') { const r = g().pressInterview(document.querySelector('[data-int-npc]')?.value, document.querySelector('[data-int-topic]')?.value || ''); touch(); if (r.ok) { location.hash = `#pm/${r.threadId}`; } else { toast(esc(r.error || ''), { kind: 'warn' }); S.keepScroll = true; S.render(); } return true; }
-  if (act === 'riding-choose') { const r = g().chooseRiding(document.querySelector('[data-riding-pick]')?.value); touch(); toast(esc(r.text || r.error || ''), { kind: r.ok ? 'info' : 'warn' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'rp-pick') { RP.id = el.value; S.keepScroll = true; S.render(); return true; }
+  if (act === 'rp-prov') { RP.prov = el.dataset.prov; RP.q = ''; S.keepScroll = true; S.render(); return true; }
+  if (act === 'riding-choose') { const r = g().chooseRiding(RP.id); if (r.ok) Object.assign(RP, { prov: null, q: '', id: null }); touch(); toast(esc(r.text || r.error || ''), { kind: r.ok ? 'info' : 'warn' }); S.keepScroll = true; S.render(); return true; }
   if (act === 'lobby-go') { const sel = document.querySelector(`[data-lobby-target="${el.dataset.client}"]`); const r = g().lobbyApproach({ clientId: el.dataset.client, target: sel?.value, pitch: el.dataset.pitch }); touch(); S.lobbyTold = r.ok ? `${r.text} ${fxText(r.effects)}` : null; toast(esc(r.ok ? r.text : r.error || ''), { kind: r.ok && (r.outcome === 'agreed' || r.delivered) ? 'info' : 'warn', ms: 7000 }); S.keepScroll = true; S.render(); return true; }
   if (act === 'lobby') { const r = g().answerLobbyist(el.dataset.id, el.dataset.how); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
   if (act === 'quest') { const r = g().takeQuest(el.dataset.id); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
@@ -272,14 +276,31 @@ function propWhy() {
   const pr = g().office().proposal;
   return pr?.why?.length ? `<ul class="ui-dim">${pr.why.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
 }
+// Choosing a riding later: the builder's picker (province pills, search, holders as the House stands now, closed
+// seats disabled with the reason) and a one-line preview of the consequence before the button.
+const RP = { prov: null, q: '', id: null };
+function ridingPickerPanel(o) {
+  const all = g().ridingChoices();
+  const PROV = ['NL', 'PE', 'NS', 'NB', 'QC', 'ON', 'MB', 'SK', 'AB', 'BC', 'YT', 'NT'].filter((k) => all[k]);
+  const prov = RP.prov || (all[st().player.home?.prov] ? st().player.home.prov : 'ON');
+  const q = RP.q.trim().toLowerCase();
+  const list = (q ? Object.values(all).flat() : all[prov] || []).filter((r) => !q || r.name.toLowerCase().includes(q)).slice(0, 60);
+  const pick = RP.id ? Object.values(all).flat().find((r) => r.id === RP.id && !r.closed) : null;
+  const row = (r) => `<li class="${RP.id === r.id ? 'is-on' : ''}${r.closed ? ' is-locked' : ''}"><label><input type="radio" name="office-riding" value="${esc(r.id)}" data-action="rp-pick" ${RP.id === r.id ? 'checked' : ''} ${r.closed ? 'disabled' : ''}><b>${esc(r.name)}</b><span>${esc(r.prov)} · ${r.holderParty ? `held by ${esc(r.holderName || 'a member')} (${esc(partyTag(r.holderParty))})` : 'no member now'}</span>${r.closed ? `<span class="ui-held">${esc(r.closed)}</span>` : ''}</label></li>`;
+  return `<section class="ui-panel ui-rpick"><h2>${art.icon('map', { size: 20 })} Choose your riding</h2><p class="ui-help">You have no riding. No cases arrive, no association meets, and nothing you do builds standing at home until you choose one. ${o.position === 'candidate' ? 'A candidate needs a riding to contest: a seat another party holds, or your own party\'s nomination where the party allows it.' : 'Pick the place you call home when you are ready; it is optional.'}</p>
+  <div class="ui-pills" role="group" aria-label="Province">${PROV.map((k) => `<button type="button" class="ui-pill${k === prov && !q ? ' is-on' : ''}" data-action="rp-prov" data-prov="${k}">${k}</button>`).join('')}</div>
+  <label class="ui-field"><span>Search every riding</span><input type="search" value="${esc(RP.q)}" data-rp-q placeholder="Riding name"></label>
+  <ul class="ui-rlist">${list.map(row).join('') || '<li class="ui-dim">No ridings match.</li>'}</ul>
+  ${pick ? `<p class="ui-rp-preview" data-rp-preview><b>${esc(pick.name)}:</b> ${esc(pick.preview)}</p>` : '<p class="ui-dim">Pick a riding to see what it means.</p>'}
+  <button type="button" class="ui-btn ui-btn--gold" data-action="riding-choose"${pick ? '' : ' disabled'}>Make it my riding</button></section>`;
+}
 function officePanels() {
   const o = g().office();
   const out = [];
   // a reporter has no riding to choose: the Gallery is the beat
   // a senator sits for a province, never a riding
   if (o.ridingDeferred && o.position !== 'media' && o.position !== 'senator') {
-    const rs = Object.values(W().ridingById).sort((a, b) => a.prov.localeCompare(b.prov) || a.name.localeCompare(b.name));
-    out.push(`<section class="ui-panel"><h2>${art.icon('map', { size: 20 })} Choose your riding</h2><p class="ui-help">You have no riding. No cases arrive, no association meets, and nothing you do builds standing at home until you choose one; riding work stays closed in your plan. ${o.position === 'candidate' ? 'A candidate needs a riding to contest: a seat another party holds, or your own party\'s nomination.' : 'Pick the place you call home when you are ready.'}</p><label class="ui-field"><span>Riding</span><select data-riding-pick>${rs.map((r) => { const mp = st().ridings?.[r.id]?.mp; const hp = mp ? who(mp)?.party : null; return `<option value="${esc(r.id)}">${esc(r.prov)} · ${esc(r.name)} (${hp ? `held by the ${esc(partyTag(hp))}` : 'vacant'})</option>`; }).join('')}</select></label><button type="button" class="ui-btn ui-btn--gold" data-action="riding-choose">Make it my riding</button></section>`);
+    out.push(ridingPickerPanel(o));
   }
   if (o.press) {
     const P = o.press;
