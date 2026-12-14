@@ -98,7 +98,7 @@ const TILE = {
   cabinet: ['ink', 'gold', 'disc', 'lock'], department: ['stone', 'navy', 'tri', 'scroll'], ministries: ['stone', 'pc', 'arch', 'courthouse'], treasury: ['green', 'gold', 'tri', 'dollar'],
   newsstand: ['paper2', 'ink', 'half', 'newspaper'], editorials: ['card', 'lib', 'disc', 'ballot_box'], releases: ['orange', 'ink', 'tri', 'typewriter'],
   scrums: ['lib', 'sun', 'half', 'microphone'], columns: ['plum', 'sun', 'disc', 'quill'], letters: ['sky', 'card', 'tri', 'envelope'],
-  broadcast: ['ink', 'orange', 'disc', 'tv'], gossip: ['plum', 'gold', 'half', 'eye'], bookshop: ['green', 'orange', 'arch', 'book'],
+  broadcast: ['ink', 'orange', 'disc', 'tv'], gossip: ['plum', 'gold', 'half', 'eye'],
   riding: ['orange', 'sun', 'disc', 'lamp'], provinces: ['sc', 'gold', 'tri', 'map'], cities: ['sky', 'navy', 'half', 'bridge'],
   byelections: ['lib', 'card', 'split', 'ballot_box'], lobbies: ['teal', 'gold', 'tri', 'handshake'], foreign: ['navy', 'sky', 'disc', 'globe'],
   bank: ['green', 'gold', 'disc', 'dollar'], court: ['ink', 'gold', 'arch', 'courthouse'], airport: ['navy', 'sky', 'tri', 'globe'], rideau: ['lib', 'gold', 'arch', 'key'], elections: ['pc', 'card', 'split', 'ballot_box'], auditor: ['stone', 'lib', 'tri', 'scroll'],

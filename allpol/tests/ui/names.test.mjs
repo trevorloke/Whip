@@ -54,5 +54,5 @@ test('search finds a board by its Canadian name, by its plain label and by what 
 
 test('ids, routes and thread prefixes are untouched: only the names changed', async () => {
   await start();
-  for (const id of ['clerk', 'library', 'archives', 'commons', 'business', 'qp', 'so43', 'bills', 'committees', 'division', 'senate', 'hansard', 'caucus', 'regional_caucus', 'caucus_committees', 'whip', 'pmo', 'hq', 'party_forum', 'cabinet', 'department', 'ministries', 'treasury', 'newsstand', 'editorials', 'releases', 'scrums', 'columns', 'letters', 'broadcast', 'gossip', 'bookshop', 'riding', 'provinces', 'cities', 'byelections', 'lobbies', 'foreign', 'pm', 'groups', 'venues', 'gm_ask', 'gm_suggest']) assert.ok(BOARDS[id], `${id} is still a board`);
+  for (const id of ['clerk', 'library', 'archives', 'commons', 'business', 'qp', 'so43', 'bills', 'committees', 'division', 'senate', 'hansard', 'caucus', 'regional_caucus', 'caucus_committees', 'whip', 'pmo', 'hq', 'party_forum', 'cabinet', 'department', 'ministries', 'treasury', 'newsstand', 'editorials', 'releases', 'scrums', 'columns', 'letters', 'broadcast', 'gossip', 'riding', 'provinces', 'cities', 'byelections', 'lobbies', 'foreign', 'pm', 'groups', 'venues', 'gm_ask', 'gm_suggest']) assert.ok(BOARDS[id], `${id} is still a board`);
 });

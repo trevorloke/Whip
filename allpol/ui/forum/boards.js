@@ -135,7 +135,7 @@ const CATS = [
     { id: 'business', name: 'Business of the House', icon: 'gavel', desc: 'The Government House Leader\'s Thursday statement; routine proceedings.', kinds: () => [], threads: businessThreads },
     { id: 'qp', name: 'Question Period', icon: 'microphone', desc: 'One thread per sitting week. The whip hands out the slots; the Speaker keeps order (mostly).', kinds: (c) => (c.mp && c.s.house.qpRoster[c.week] && !docDone('qp_question') ? ['qp_question'] : []), threads: qpThreads },
     { id: 'so43', name: 'Statements by Members (S.O. 43)', icon: 'speech', desc: 'Sixty seconds before Question Period: a riding, a tribute, a grievance.', kinds: (c) => (c.mp && c.sitting && !docDone('so43') ? ['so43'] : []), threads: so43Threads },
-    { id: 'bills', name: 'Bills: first, second and third reading', icon: 'scroll', desc: 'The Order Paper: government bills by stage. Private members\' bills arrive in a later milestone.', kinds: () => [], threads: R.billThreads },
+    { id: 'bills', name: 'Bills: first, second and third reading', icon: 'scroll', desc: 'The Order Paper: government bills by stage.', kinds: () => [], threads: R.billThreads },
     { id: 'committees', name: 'Standing committees', icon: 'people', desc: 'Agriculture; Finance, Trade and Economic Affairs; Transport; External Affairs and National Defence; Justice; Fisheries.', kinds: () => [], threads: R.committeeThreads },
     { id: 'division', name: 'Recorded Divisions (Yeas and Nays)', icon: 'ballot_box', desc: 'Every recorded vote, how each party voted, and the votes still to come. Members cast theirs here.', kinds: () => [], threads: divisionThreads },
     { id: 'senate', name: 'The Senate', icon: 'courthouse', desc: 'The Red Chamber. Read-mostly: Senators post.', lock: (c) => (c.p.position === 'senator' ? null : 'Senators only may post.'), readable: true, kinds: (c) => (c.p.position === 'senator' ? ['post'] : []), threads: R.senateThreads },
@@ -174,7 +174,6 @@ const CATS = [
     { id: 'letters', name: 'Letters to the editor', icon: 'envelope', desc: 'Readers write in. So can you.', kinds: () => ['letter'], threads: letterThreads },
     { id: 'broadcast', name: 'Radio and television', icon: 'tv', desc: "CBC's The National, Radio-Canada's Téléjournal, CTV News, and the open-line show on your local AM station.", kinds: () => ['callin'], threads: broadcastThreads },
     { id: 'gossip', name: 'Gallery gossip', icon: 'eye', desc: 'What the Press Gallery hears in the corridors. Rumours, confirmed and denied.', kinds: () => [], threads: gossipThreads },
-    { id: 'bookshop', name: 'The bookshop', icon: 'book', desc: 'A bookseller near the Hill where members publish memoirs and tracts.', lock: () => 'Writing a book arrives in a later milestone.', readable: true, kinds: () => [], threads: () => [] },
   ] },
   { id: 'country', title: 'Across the country', desc: 'Your riding, the provinces, the cities, the by-elections and the lobbies.', boards: [
     { id: 'riding', name: 'Your riding', icon: 'lamp', desc: 'Casework, the riding association, the local weekly, the in-tray.', show: (x) => !(x.media && !hasRiding(x.p)), kinds: () => ['press_release', 'post'], threads: ridingThreads },
@@ -205,11 +204,28 @@ const HIDDEN = 'This room is not open to you in your present position.';
 export const BOARDS = Object.fromEntries(CATS.flatMap((c) => c.boards.map((b) => { const show = (x) => (!c.show || c.show(x)) && (!b.show || b.show(x)); return [b.id, { ...b, show, lock: (x) => (!show(x) ? HIDDEN : c.id === 'party' && x.suspended ? suspendedNotice() : b.lock?.(x) || null), readable: b.readable && !b.show && !c.show, cat: c.id, catTitle: c.title }]; })));
 // Canadian names (owner feedback 7 Dec): a board is called by its Ottawa name for this player (names.js); its plain
 // label leads its description, so the index and the head of the board always say what the place is.
-const nameCtx = () => { const s = st(); return { party: s?.player?.party, media: (s?.player?.position || 'mp') === 'media' }; };
+const nameCtx = () => { const s = st(); return { party: s?.player?.party, media: (s?.player?.position || 'mp') === 'media', candidate: (s?.player?.position || 'mp') === 'candidate' }; };
 export const boardName = (id) => (id === 'regional_caucus' ? regionalName() : id === 'riding' ? ridingBoardName() : placeName(id, nameCtx()) || BOARDS[id]?.name || id);
 const capFirst = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
 export const boardPlain = (id) => plainName(id, nameCtx()) || INST_BY_ID[id]?.plain || null;
-export function boardDesc(id) { const b = BOARDS[id] || {}; const plain = plainName(id, nameCtx()); return plain ? `${capFirst(plain)}. ${b.desc || ''}`.trim() : b.desc || ''; }
+export function boardDesc(id) { const b = BOARDS[id] || {}; const plain = plainName(id, nameCtx()); if (!plain) return b.desc || ''; const extra2 = newPart(`${plain} ${placeName(id, nameCtx()) || ''} ${b.name || ''}`, b.desc); return `${capFirst(plain)}.${extra2 ? ` ${extra2}` : ''}`; }
+// the part of a board's description that its labels do not already say: a sentence (or the head of one, before a
+// colon) whose words are mostly in the labels is dropped, so the index stops repeating itself
+const STOP = new Set('the a an and or of in on to for with by at from its it is are be what who each one your you their this that'.split(' '));
+const sig = (t) => String(t || '').toLowerCase().replace(/[^a-z\u00c0-\u017f ]+/g, ' ').split(/\s+/).filter((x) => x.length > 2 && !STOP.has(x)).map((x) => x.replace(/s$/, ''));
+function newPart(labels, desc) {
+  const have = new Set(sig(labels));
+  const fresh = (x) => { const w = sig(x); return w.length > 0 && w.filter((y) => !have.has(y)).length / w.length > 0.6; };
+  const out = [];
+  for (const sent of String(desc || '').split(/(?<=[.!?])\s+/).filter(Boolean)) {
+    const k = sent.indexOf(': ');
+    if (k < 0) { if (fresh(sent)) out.push(sent); continue; }
+    const head = sent.slice(0, k), tail = sent.slice(k + 2);
+    const fh = fresh(head), ft = fresh(tail);
+    if (fh && ft) out.push(sent); else if (ft) out.push(capFirst(tail)); else if (fh) out.push(`${head}.`);
+  }
+  return out.join(' ').replace(/([^.!?…])$/, '$1.').trim();
+}
 /** Everything a board can be found by: its Canadian name, its old plain one, and what it is about. */
 export const boardWords = (id) => `${boardName(id)} ${BOARDS[id]?.name || ''} ${boardDesc(id)} ${PLAIN_WORDS[id] || ''} ${INST_BY_ID[id]?.words || ''}`.toLowerCase();
 export const districtName = (catId) => (catId === 'party' ? `Your party: ${ptagLong(st()?.player?.party)}` : DISTRICTS[catId]?.[0] || CATS.find((c) => c.id === catId)?.title || '');
@@ -317,7 +333,7 @@ export const SUBFORUMS = {
   caucus: ['regional_caucus', 'caucus_committees', 'whip'],
   hq: ['convention', 'party_forum'],
   cabinet: ['department', 'treasury'],
-  editorials: ['columns', 'letters', 'bookshop'],
+  editorials: ['columns', 'letters'],
   broadcast: ['scrums', 'gossip'],
   provinces: ['cities', 'fmc'],
   elections: ['byelections'],
@@ -470,13 +486,29 @@ function libraryThreads(c) {
     P('post', LIBRARY(), 1, 1, '09:00', ['Everything a new member asks the Library for in the first month, in one place: the provinces and their premiers, the legislatures, the federal seats, and the reference notes by subject. Each fact carries its confidence.'], { figure: referenceFigure(c, topics) }),
   ] });
   const cal = c.w.calendar || {};
-  out.push({ id: 'lib-calendar', title: 'The parliamentary calendar, 1979', starter: LIBRARY(), week: 1, posts: [P('post', LIBRARY(), 1, 2, '10:00', [
-    ...(cal.sittings || []).map((x) => `Sitting: ${x.from} to ${x.to} (${x.note || 'session ' + x.session}) [${x.conf}]`),
-    ...(cal.holidays || []).slice(0, 8).map((h) => `${h.date}: ${h.name}${h.scope && h.scope !== 'national' ? ` (${h.scope})` : ''} [${h.conf}]`),
-    cal.recessNote || '',
-  ].filter(Boolean))] });
+  out.push(calendarThread(c));
   return out;
 }
+// The parliamentary calendar, from this game: the Throne Speech, the sitting weeks to come, the holidays, and a
+// dissolution only if this game had one. Prose dates; the confidence tags stay in the data.
+function calendarThread(c) {
+  const s = c.s, w = c.w, cal = w.calendar || {};
+  const sit = (cal.sittings || [])[0] || null;
+  const day = (iso) => { try { return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/^(\w+),? /, '$1 '); } catch { return iso; } };
+  const lines = [];
+  if (sit) lines.push(s.date >= sit.from ? `The Throne Speech opened the ${ordinal(sit.parliament || 31)} Parliament on ${day(sit.from)}.` : `The Throne Speech opens the ${ordinal(sit.parliament || 31)} Parliament on ${day(sit.from)}; until then the House stands adjourned and members are at home.`);
+  const called = (s.log || []).filter((e) => e.type === 'election_called').slice(-1)[0];
+  if (called) lines.push(`Parliament was dissolved in the ${weekOfLabel(called.week).replace(/^Week/, 'week')}${called.week_due ? `; polling day falls in the ${weekOfLabel(called.week_due).replace(/^Week/, 'week')}` : ''}.`);
+  const ahead = [];
+  if (!s.flags?.campaign) for (let k = s.week; k < s.week + 26 && ahead.length < 8; k++) if (isSitting(w, k)) ahead.push(k);
+  if (s.flags?.campaign) lines.push('The House does not sit while the campaign is on.');
+  else if (ahead.length) lines.push(`Sitting weeks to come: ${ahead.map((k) => weekOfLabel(k).replace(/^Week of /, '')).join('; ')}${ahead.length === 8 ? ', and on' : ''}.`);
+  else lines.push('No sittings are called in the next six months.');
+  const hol = (cal.holidays || []).filter((h) => h.date >= s.date && (!h.scope || h.scope === 'national')).slice(0, 5);
+  if (hol.length) lines.push(`Holidays ahead: ${hol.map((h) => `${h.name}, ${day(h.date)}`).join('; ')}.`);
+  return { id: 'lib-calendar', title: 'The parliamentary calendar', starter: LIBRARY(), week: 1, posts: [P('post', LIBRARY(), 1, 2, '10:00', lines)] };
+}
+const ordinal = (n) => `${n}${[, 'st', 'nd', 'rd'][(n % 100 >> 3 ^ 1) && n % 10] || 'th'}`;
 const PROV_PARTY_COL = { PC: '#1c3f94', LIB: '#d71920', NDP: '#f37021', SC: '#0b7a3e', PQ: '#3d8fd1', UN: '#7a5c2e' };
 /** The reference desk's figure: a province table with legislature bars and premiers, then the notes by subject. */
 function referenceFigure(c, topics) {

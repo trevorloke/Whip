@@ -33,12 +33,14 @@ export const PLACES = {
   newsstand: ['The Sparks Street newsstand', 'this week\'s newspapers, front page to back'],
   editorials: ['The editorial pages', 'editorials and polls: what the papers think and the pollsters say'],
   releases: ['The Gallery mail slots', 'press releases, one thread each'],
-  scrums: ['The scrum', 'reporters outside the Chamber after Question Period'],
+  scrums: ['The scrum', 'reporters outside the Chamber after Question Period, and press conferences in any week'],
   columns: ['The op-ed page', 'columns and opinion pieces, the commentators\' and your own'],
   letters: ['Letters to the editor', 'readers write in, and so can you'],
   broadcast: ['The National and the open line', 'radio and television: the newscasts and the phone-in show'],
   gossip: ['The Hot Room', 'the Press Gallery newsroom: what the Gallery hears in the corridors'],
-  bookshop: ['The bookshop on Elgin', 'memoirs and tracts'],
+  convention: ['The convention floor', 'your party\'s convention: the host city, the resolutions, the count on the leader'],
+  conventions: ['The convention floor, from the Gallery', 'every party\'s policy convention as the Gallery had it'],
+  riding: [(c) => (c.candidate ? 'The campaign office' : c.media ? 'Home' : 'The constituency office'), (c) => (c.candidate ? 'your campaign: the doorsteps, the association, the local weekly' : 'your riding: casework, the association, the local weekly, the in-tray')],
   provinces: ['The provincial capitals', 'the provinces and territories: premiers, legislatures, provincial elections'],
   cities: ['City Hall', 'the cities, from St. John\'s to Victoria'],
   byelections: ['The writs', 'by-elections: one campaign thread each'],
@@ -54,7 +56,7 @@ export const PLACES = {
 export const PLAIN_WORDS = {
   clerk: 'clerk\'s office orientation welcome start', archives: 'archives history record scrapbook', commons: 'house of commons the floor debate speeches', business: 'business of the house agenda', so43: 'statements by members s.o. 43', bills: 'bills first second third reading legislation', committees: 'standing committees committee', division: 'recorded divisions yeas and nays votes voting',
   senate: 'the senate senators upper house', caucus: 'national caucus party meeting', whip: 'whip discipline', pmo: 'prime minister\'s office pmo', hq: 'party headquarters fundraising membership', party_forum: 'party forum grassroots members', cabinet: 'cabinet room ministers', department: 'your department bureaucracy officials', ministries: 'the ministries departments announcements',
-  newsstand: 'newsstand newspapers papers news', editorials: 'editorials and polls opinion polling', releases: 'press releases', scrums: 'scrums reporters', columns: 'columns and op-eds opinion', broadcast: 'radio and television tv news', gossip: 'gallery gossip rumours press gallery', bookshop: 'bookshop books', provinces: 'the provinces and territories premiers', cities: 'the cities mayors',
+  newsstand: 'newsstand newspapers papers news', editorials: 'editorials and polls opinion polling', releases: 'press releases', scrums: 'scrums reporters', columns: 'columns and op-eds opinion', broadcast: 'radio and television tv news', gossip: 'gallery gossip rumours press gallery', provinces: 'the provinces and territories premiers', cities: 'the cities mayors',
   byelections: 'by-elections and elections canada', lobbies: 'interest groups and lobbies lobbyists', foreign: 'foreign affairs world embassies', pm: 'private messages pm phone calls letters', groups: 'group chats', venues: 'venues on and off the hill bars restaurants clubs', riding: 'your riding constituency office casework', regional_caucus: 'regional caucus province',
 };
 /** The headings of the index: category id → [Canadian heading, what it holds]. */
