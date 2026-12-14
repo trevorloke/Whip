@@ -697,6 +697,12 @@ const LETTERS = [
   (x) => `Sir: The members shout at one another about ${x.say} every afternoon and go to dinner together every evening. In ${x.town} we have noticed.`,
   (x) => `Sir: I am tired of being told that ${x.say} is complicated. So is my household budget, and I balance it.`,
 ];
+/** The letter writers' home towns, kept with the save: the same reader always writes from the same town. */
+function letterTowns() {
+  const u = ui();
+  if (!u.letterTowns) { u.letterTowns = {}; const regions = Object.keys(LETTER_TOWNS); LETTER_NAMES.forEach((n, i) => { const region = regions[i % regions.length]; const towns = LETTER_TOWNS[region]; u.letterTowns[n] = { region, town: towns[(i * 3) % towns.length] }; }); }
+  return u.letterTowns;
+}
 function letterThreads(c) {
   const F = (() => { try { return standing(); } catch { return {}; } })();
   const fc = (id) => who(id)?.name ? `${who(id).gender === 'f' ? 'Mrs.' : 'Mr.'} ${who(id).name.split(' ').slice(-1)[0]}` : null;
@@ -706,11 +712,18 @@ function letterThreads(c) {
     const picks = r.shuffle(live.slice()).slice(0, 3);
     const tpls = r.shuffle(LETTERS.map((_, i) => i));
     const names = r.shuffle(LETTER_NAMES.slice());
+    const usedNames = new Set();
     const posts = picks.map((iss, i) => {
       const region = Object.entries(iss.regionWeights || { Ontario: 1 }).sort((a, b) => b[1] - a[1])[(i + wk) % 2]?.[0] || 'Ontario';
-      const town = r.pick(LETTER_TOWNS[region] || LETTER_TOWNS.Ontario);
+      // a letter writer lives in one town for the whole game (a persistent name-to-town map in the save)
+      const home = letterTowns();
+      const nm0 = names.find((n) => !usedNames.has(n) && home[n]?.region === region) || names.find((n) => !usedNames.has(n)) || names[i];
+      usedNames.add(nm0);
+      home[nm0] ||= { region, town: r.pick(LETTER_TOWNS[region] || LETTER_TOWNS.Ontario) };
+      const town = home[nm0].town;
+      names[i] = nm0;
       const x = { say: iss.say || lowerKeep(iss.title), town, bank: F.bank ?? 12, u: F.u ?? 7.5, pi: F.pi ?? 9.5, govAdj: C.PARTY_NAME[F.gov] || 'present', opp: fc(F.L?.[F.opp]) || 'The Leader of the Opposition', pm: fc(F.pm) || 'the Prime Minister', job: r.pick(LETTER_JOBS) };
-      return P('post', extra(`gen_letter_${wk}_${i}`, names[i], `Reader, ${town}`), wk, 5, `0${6 + i}:00`, [LETTERS[tpls[i]](x)]);
+      return P('post', extra(`gen_letter_${names[i].toLowerCase().replace(/[^a-z]+/g, '_')}`, names[i], `Reader, ${town}`), wk, 5, `0${6 + i}:00`, [LETTERS[tpls[i]](x)]);
     });
     // what the player did in public is the kind of thing readers write in about
     const rec = wk === c.week ? (F.record || []).filter((e) => e.what && e.kind !== 'press').slice(-1)[0] : null;
@@ -730,10 +743,12 @@ function broadcastThreads(c) {
 }
 function gossipThreads(c) {
   const out = [];
-  const col = Object.values(c.w.npcs).find((n) => n.id === 'fic_phil_garneau')?.id || C.reporters()[0];
+  // the column rotates among the Gallery's reporters, week by week
+  const gallery = C.reporters().slice().sort();
   for (const wk of weeksBack(5)) {
-    const items = (c.s.press.feed?.[wk]?.gossip?.items || []).map((x) => x.text);
-    const fill = C.gossipFill(wk, items.length ? 1 : 3);
+    const col = gallery[(wk * 7) % Math.max(1, gallery.length)] || Object.values(c.w.npcs).find((n) => n.id === 'fic_phil_garneau')?.id;
+    const items = [...new Set((c.s.press.feed?.[wk]?.gossip?.items || []).map((x) => x.text))];
+    const fill = C.gossipFill(wk, items.length ? 1 : 3, items);
     out.push({ id: `gos-${wk}`, title: `Gallery Gossip: ${weekOfLabel(wk)}`, starter: who(col), week: wk, posts: [P('post', col, wk, 4, '06:00', [...items, ...fill].map((t) => `• ${t}`))] });
   }
   return out;

@@ -103,7 +103,8 @@ test('desk-mode copy knows a departure: the papers, the forum talk, the advice a
   const papers = JSON.stringify(feed.pages);
   assert.match(papers, /sit as an independent|sits as an independent/);
   assert.match(papers, /I was sent here by the people of the riding/, 'the player\'s own words are quoted');
-  const forum = (s.press.forum[wk] || []).map((x) => x.text).join(' ');
+  // a two-week turn: the talk of either week (the phrase ledger does not let the second week repeat the first)
+  const forum = [...(s.press.forum[wk - 1] || []), ...(s.press.forum[wk] || [])].map((x) => x.text).join(' ');
   assert.match(forum, /left the Progressive Conservative party to sit as an independent/, 'the forums talk about it');
   const adv = s.lastWrap.advice || deskAdvice(s, g.world);
   assert.match(String(adv), /answer to nobody|personal vote|independent/i);

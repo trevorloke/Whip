@@ -16,6 +16,7 @@ import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scr
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
 import { applyDocApplause, settleApplause } from './applause.js';
 import { digestPlayerPosts, settlePlayerPosts, answerPlayerPosts } from './playerposts.js';
+import { freshText, markUsed, pruneUsed } from './phrases.js';
 import { applyQuoted } from './gallery.js';
 import { workSlots, keepWorkLines } from './worktold.js';
 import { LIMITS } from './gm-schemas.js';
@@ -310,17 +311,21 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const forum = (state.press.forum ||= {});
   // within a thread every post answers the one before, by name (forumSlots sets slot.prev); the desk writes a thread's
   // opening and two answers where the GM wrote nothing, and a thread stops at its first unwritten post
-  const lastText = {}, ended = new Set();
+  const lastText = {}, ended = new Set(), seenIn = {};
   forum[wk] = [];
   for (const sl of slots) {
     const tk = `${sl.board}|${sl.thread || sl.topic}`;
     if (ended.has(tk)) continue;
-    const text = gmPosts[sl.slot_id] || ((sl.order || 0) < DESK_THREAD_POSTS ? deskForumPost(state, world, sl, { S, prevText: lastText[tk] || null }) : null);
+    const seen = (seenIn[tk] ||= new Set());
+    // the desk never repeats itself: other wordings first, then a stale sentence is dropped (engine/phrases.js)
+    const text = gmPosts[sl.slot_id] || ((sl.order || 0) < DESK_THREAD_POSTS ? freshText(state, (n) => deskForumPost(state, world, n ? { ...sl, slot_id: `${sl.slot_id}~${n}` } : sl, { S, prevText: lastText[tk] || null }), { seen }) : null);
     if (!text) { ended.add(tk); continue; }
+    markUsed(state, text, seen);
     lastText[tk] = text;
     forum[wk].push({ slotId: sl.slot_id, npcId: sl.npc_id, role: sl.role, board: sl.board, topic: sl.topic, thread: sl.thread || null, order: sl.order || 0, prevNpcId: sl.prev_npc_id || null, replyToSlot: sl.reply_to_slot || null, replyTo: sl.reply_to || null, ...(sl.playerPost ? { playerPost: true, postId: sl.postId } : {}), ...(sl.minister ? { minister: true } : {}), text, gm: !!gmPosts[sl.slot_id] });
   }
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
+  pruneUsed(state);
   answerPlayerPosts(state, world, postDigest, forum[wk]);
   // the House as it stood this week, for the forum's past weeks (ui/forum/rooms.js standing(week))
   const snap = (state.press.snap ||= {});

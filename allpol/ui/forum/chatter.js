@@ -143,6 +143,12 @@ const GRUMBLES = [
   '{arithmetic}',
   'On {issue}: {line} We should be saying it louder.',
   'The Gallery is writing us off already. We can prove them wrong, but only if we stay disciplined.',
+  'Can we please stop learning the leader\'s position on {issue} from the six o\'clock news? A phone call on Sunday night would do.',
+  'On {issue}, the regional ministers were told on Tuesday and the backbench on Thursday. That is the wrong way round.',
+  'I had a delegation from the chamber of commerce in my office on Monday. Their first question was about {issue}; their second was whether anybody in Ottawa was listening.',
+  'If we are going to take a beating on {issue}, let us at least take it for something we believe in.',
+  'My wife reads the papers more carefully than I do, and she tells me we are losing the argument on {issue}. She is usually right.',
+  'Somebody should draft three sentences on {issue} that a member can say on open-line radio without a briefing book. I volunteer to test them.',
 ];
 export function caucusLine(mpId, week, i = 0) {
   const r = rng('caucus', mpId, week, i);
@@ -153,7 +159,9 @@ export function caucusLine(mpId, week, i = 0) {
   const total = Object.values(s?.parties || {}).reduce((n, x) => n + (x.seats || 0), 0) || 282, have = s?.parties?.[gov]?.seats || 0, short = Math.max(0, Math.floor(total / 2) + 1 - have);
   const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const arithmetic = mine === gov ? (short > 0 ? `We are ${NUM[short] || short} ${short === 1 ? 'seat' : 'seats'} short of a majority. Every one of us should be in the House for every vote. No Friday flights.` : 'We have a majority, and majorities get lazy. Every one of us should be in the House for every vote.') : (short > 0 ? `The government is ${NUM[short] || short} ${short === 1 ? 'seat' : 'seats'} short of a majority. Every one of us in the House for every vote, and one Thursday it falls.` : 'They have their majority. Our job is to make them pay for every clause, in committee and in the papers.');
-  return fill(r.pick(GRUMBLES), { issue: issue ? issueLabel(issue) : 'the budget', line: firstSentence(partyLine(issue, mine) || ''), arithmetic, office: mine === gov ? 'the PMO' : 'the leader\'s office' });
+  // a thread's posts are drawn without replacement: the i-th voice takes the i-th line after the week's start
+  const at = (hashN('grumble', week) + i * 5) % GRUMBLES.length;
+  return fill(GRUMBLES[at], { issue: issue ? issueLabel(issue) : 'the budget', line: firstSentence(partyLine(issue, mine) || ''), arithmetic, office: mine === gov ? 'the PMO' : 'the leader\'s office' });
 }
 
 // ------------------------------------------------------------------------------------------------ grassroots and interest groups
@@ -164,6 +172,12 @@ const MEMBER_POSTS = [
   'Fundraising dinner in {town} on the 20th. Tickets fifty dollars. The MP has promised to say a few words.',
   'Is it true the national office wants to move the convention to Winnipeg? Some of us would rather it stayed in Ottawa.',
   'Letter to the members: the minority is fragile. Every riding should have a campaign committee on paper by Christmas.',
+  'Our youth wing in {town} wants a resolution on {issue} for the convention floor. Who on the policy committee should they send it to?',
+  'Three of us drove four hours to the regional meeting and the MP left after the lunch. I say this with love.',
+  'The phone tree in {town} is ready. What we do not have is anything to say when people answer.',
+  'Raffle in {town} raised six hundred dollars for the riding fund. The quilt went to the Liberal next door, which we are choosing to see as outreach.',
+  'On {issue}: my neighbours are not ideologues. They want to know what it costs and when it happens.',
+  'Can someone from the national office explain the new membership forms? Our secretary has been at it since August.',
 ];
 export function memberPost(id, week, i = 0) {
   const r = rng('member', id, week, i);
@@ -185,9 +199,10 @@ export function callers(week, n = 4) {
   const T = W()?.templates || {};
   return r.shuffle(T.callers || []).slice(0, n).map((t) => fill(t, { town: /^Peterborough/.test(townOf()) ? r.pick([townOf(), 'Lakefield', 'Norwood', 'Havelock', 'Bobcaygeon', 'Millbrook', 'Keene']) : townOf() }));
 }
-export function gossipFill(week, n = 3) {
+export function gossipFill(week, n = 3, not = []) {
   const r = rng('gossip', week);
-  return r.shuffle(W()?.templates?.gossipFallbacks || []).slice(0, n);
+  // without replacement, and never an item the column already carries
+  return r.shuffle([...new Set(W()?.templates?.gossipFallbacks || [])]).filter((t) => !not.includes(t)).slice(0, n);
 }
 export function tvLeadIn(week) { const r = rng('tv', week); return r.pick(W()?.templates?.tvLeadIns || ['Good evening.']); }
 
