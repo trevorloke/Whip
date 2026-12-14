@@ -4,7 +4,7 @@
 // player's own sheet. Presentation only: nothing here moves a number. Dates never run past the game's present.
 import { st, W, rng, who } from '../core.js';
 import { ui } from './store.js';
-import { ministersNow, officersNow, leadersNow, homeBase } from '../bridge.js';
+import { ministersNow, officersNow, leadersNow, homeBase, issueOfText, issueTrust, regardOf } from '../bridge.js';
 import { sigLines, sigBio } from '../../engine/backstory.js';
 
 const PROV = { NL: 'Nfld.', PE: 'P.E.I.', NS: 'N.S.', NB: 'N.B.', QC: 'Que.', ON: 'Ont.', MB: 'Man.', SK: 'Sask.', AB: 'Alta.', BC: 'B.C.', YT: 'Yukon', NT: 'N.W.T.' };
@@ -104,6 +104,38 @@ export function bioLine(w) {
 export function setSignature(text) { ui().sig = String(text || '').slice(0, 300); }
 /** "Hear, hear!" bookkeeping: seeded applause on others' posts, plus the player's own (kept with the save). */
 export function hearBase(postId, kind) { if (kind === 'gm' || kind === 'system' || kind === 'division') return 0; return rng('hear', postId).int(0, 24); }
+/**
+ * Who applauds an NPC's post, from where the room stands (not a dice roll): the author's own party applauds its own
+ * (more in the House, more for a minister or a leader), a party trusted on the thread's issue draws more, the
+ * player's friends in the room join in, and the other side heckles in the Commons. Fixed with the week: a frozen
+ * week keeps its count. → { hear, heckle }
+ */
+const LOUD = new Set(['qp', 'commons', 'floor', 'convention']);
+const ROOMY = new Set(['caucus', 'party_forum', 'regional_caucus', 'cabinet']);
+export function npcHears(post, thread) {
+  const a = post?.author;
+  if (!a || a.kind === 'player' || ['gm', 'system', 'division', 'speaker', 'chat'].includes(post.kind)) return { hear: 0, heckle: 0 };
+  const s = st(), w = W();
+  const r = rng('stance', `${thread?.id || ''}~${a.id || a.name || ''}~${String(Array.isArray(post.body) ? post.body.join(' ') : post.body || '').slice(0, 80)}`);
+  const board = thread?.board || '';
+  const loud = LOUD.has(board), roomy = ROOMY.has(board);
+  let hear = 0, heckle = 0;
+  if (a.party) {
+    const own = partyMembers(a.party).length;
+    let rate = loud ? 0.1 : roomy ? 0.08 : 0.035;
+    const n = who(a.id);
+    if (/Prime Minister|Leader|Minister/.test(`${n?.role || ''} ${a.role || ''}`)) rate *= 1.5;
+    hear = own * rate;
+    // a party trusted on the thread's issue draws a little more
+    try { const iss = issueOfText(s, w, thread?.title || ''); const tr = iss ? issueTrust(s, iss.id)[a.party] || 0 : 0; hear += Math.max(-3, Math.min(4, tr * 3)); } catch { /* no issue */ }
+    if (loud) { const opp = Object.keys(mpCacheBy()).filter((p) => p !== a.party).reduce((t, p) => t + partyMembers(p).length, 0); heckle = Math.round(opp * 0.03 + r.int(0, 2)); }
+  } else hear = r.int(0, 3);
+  // the player's friends in the room
+  try { if (a.id && s?.player && regardOf(s, w, a.id) >= 3) hear += 2; } catch { /* not a card */ }
+  hear = Math.max(0, Math.round(hear + r.int(-2, 2)));
+  return { hear, heckle };
+}
+function mpCacheBy() { partyMembers(''); return mpCache.by; }
 /** The posts the player has said "Hear, hear!" to: the engine's record (player.hears), plus older saves' client marks. */
 export function heard() { const s = st(); const u = ui(); u.heard ||= {}; return { ...u.heard, ...(s?.player?.hears || {}) }; }
 export function unhear(postId) { const u = ui(); if (u.heard) delete u.heard[postId]; }
@@ -134,7 +166,7 @@ export function applause(post, { band = null, mine = false } = {}) {
     if (rec) { const names = (rec.by || []).map((id) => who(id)?.name).filter(Boolean); return { count: rec.count + (mine ? 1 : 0), names: names.slice(0, 2), mine, much: rec.count >= 20, real: true }; }
     return { count: mine ? 1 : 0, names: [], mine, much: false };
   }
-  if (isPlayer) { const [lo, hi] = BAND_HEARS[band] || [2, 14]; count += r.int(lo, hi); } else count += hearBase(post.id, post.kind);
+  if (isPlayer) { const [lo, hi] = BAND_HEARS[band] || [2, 14]; count += r.int(lo, hi); } else count += Number.isFinite(post.hears) ? post.hears : npcHears(post, null).hear;
   const pool = partyMembers(a.party).filter((id) => id !== a.id);
   const names = [];
   for (let i = 0; i < Math.min(2, count, pool.length); i++) { const x = who(pool[r.int(0, pool.length - 1)]); if (x?.name && !names.includes(x.name) && x.party === a.party) names.push(x.name); }

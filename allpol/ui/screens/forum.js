@@ -8,7 +8,7 @@ import { markRead, markThreadRead, markUnread, readCount, isUnread, postHash, sa
 import * as C from '../forum/chatter.js';
 import { DOC_KINDS } from '../bridge.js';
 import * as K from '../kit/forum.js';
-import { dress, hearBase, heard, unhear, applause } from '../forum/people.js';
+import { dress, heard, unhear, applause } from '../forum/people.js';
 import { cheer, stampsIn } from '../kit/delight.js';
 import { hoursLeft } from '../forum/plan.js';
 import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js';
@@ -32,7 +32,7 @@ function index() {
   const s = st();
   const d = g().view('desk');
   const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>the forum: every room on and off Parliament Hill · ${esc(turnOfLabel(s.week))}</small></h2>${toolbar()}${K.boardIndex(cats)}${K.legend()}</section>`;
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>the forum: every room on and off Parliament Hill · ${esc(turnOfLabel(s.week))}</small></h2>${toolbar()}${applaudedPanel()}${K.boardIndex(cats)}${K.legend()}</section>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -176,7 +176,7 @@ const oldHearKey = (t, p) => `${t.id}~${t.allPosts.indexOf(p)}`;
 function decoratePost(p, t) {
   const x = { ...p };
   if (x.kind === 'gm' && x.result && !x.result.preview) x.result.preview = [];
-  if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = t.board === 'qp' || t.board === 'commons' ? ['reply', 'quote', 'hear', 'heckle', 'pm'] : ['reply', 'quote', 'hear', 'pm'];
+  if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = ['reply', 'quote', 'hear', 'heckle', 'pm'];
   if (x.author && x.kind !== 'gm' && x.kind !== 'chat') x.author = dress(x.author);
   if (x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') {
     // "Hear, hear!": who else applauded (NPCs applaud the player's posts too, more when the piece landed)
@@ -184,7 +184,9 @@ function decoratePost(p, t) {
     if (p.author?.kind === 'player') { const i = t.allPosts.indexOf(p); const gm = t.allPosts.slice(i + 1, i + 3).find((q) => q.kind === 'gm' && q.result); band = gm?.result?.band || p.result?.band || null; }
     const key = hearKey(t, p);
     x.applause = applause({ ...p, id: key, origId: p.id }, { band, mine: !!(heard()[key] || heard()[oldHearKey(t, p)]) });
-    x.reactions = { hear: x.applause ? x.applause.count : 0, heckle: x.reactions?.heckle || (t.board === 'qp' ? hearBase(`h${key}`, x.kind) % 9 : 0) };
+    const shamed = !!st().player?.shames?.[key];
+    x.reactions = { hear: x.applause ? x.applause.count : 0, heckle: (x.reactions?.heckle || p.heckles || 0) + (shamed ? 1 : 0) };
+    x.shamed = shamed;
   }
   return x;
 }
@@ -256,6 +258,24 @@ function readForm(form) {
 
 // ------------------------------------------------------------------------------------------------ unread and search
 function allThreads() { return Object.keys(BOARDS).filter((b) => !BOARDS[b].href).flatMap((b) => threadsOf(b)); }
+/** "Most applauded this week": the posts the room applauded most in this turn's threads (its own count, kept with the week). */
+function mostApplauded(n = 5) {
+  const wk = st().week;
+  const out = [];
+  for (const t of allThreads()) {
+    if (t.lastWeek < wk - 1) continue;
+    for (const p of t.allPosts || []) if (p.author && p.author.kind !== 'player' && (p.hears || 0) > 0 && (p.week ?? t.week) >= wk - 1) out.push({ t, p, n: p.hears });
+  }
+  out.sort((a, b) => b.n - a.n || String(a.t.id).localeCompare(String(b.t.id)));
+  const seen = new Set();
+  return out.filter((x) => (seen.has(x.t.id) ? false : seen.add(x.t.id))).slice(0, n);
+}
+function applaudedPanel() {
+  const top = mostApplauded();
+  if (!top.length) return '';
+  const line = (x) => { const body = Array.isArray(x.p.body) ? x.p.body.join(' ') : String(x.p.body || ''); const cut = body.length > 110 ? `${body.slice(0, 107).replace(/\s+\S*$/, '')}…` : body; return `<li><a href="#thread/${esc(x.t.id)}">${esc(x.t.title || '')}</a> <span class="ui-dim">· ${esc(x.p.author?.name || '')} · ${x.n} hear, hear</span><br><small>${esc(cut)}</small></li>`; };
+  return `<section class="ui-panel ui-applauded" data-panel="applauded"><h2 class="ui-sec"><span>Most applauded this week</span></h2><ul class="ui-plain">${top.map(line).join('')}</ul></section>`;
+}
 function newThreads() { primeRead(); const wk = st().week; return allThreads().filter((t) => isUnread(t) && t.lastWeek >= wk - 1); }
 // a new character starts with only the few threads that matter unread (the welcome, the arrival, home), not the
 // whole forum's back catalogue: everything else is marked read once, on the first look
@@ -275,7 +295,7 @@ function unread() {
   const groups = new Map();
   for (const t of list) { const k = PARENT[t.board] || t.board; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
   const body = [...groups].map(([k, ts]) => `<li class="ui-trow-sep">${esc(boardName(k))} · ${ts.length} new<button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(k)}">Mark read</button></li>${ts.map((t) => K.threadRow({ ...rowOf(t), tags: [...(t.board !== k ? [boardName(t.board)] : []), ...(t.tags || [])] })).join('')}`).join('');
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: "What's new" }])}<section class="ui-tlist"><header class="ui-board-head"><div><h1>What's new</h1><p>Threads with posts you have not read, this week and last, by board.</p></div><button type="button" class="ui-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ui-trows">${body || '<li class="ui-empty">You are all caught up.</li>'}</ul></section>`;
+  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: "What's new" }])}<section class="ui-tlist"><header class="ui-board-head"><div><h1>What's new</h1><p>Threads with posts you have not read, this week and last, by board.</p></div><button type="button" class="ui-btn" data-action="mark-all-read">Mark all read</button></header><ul class="ui-trows">${body || '<li class="ui-empty">You are all caught up.</li>'}</ul>${applaudedPanel()}</section>`;
 }
 function search(q) {
   const ql = q.toLowerCase();
@@ -370,7 +390,22 @@ export async function onAction(act, el) {
     S.keepScroll = true; S.render();
     return true;
   }
-  if (act === 'heckle') { cheer(el, ['Shame!', 'Order!', 'Resign!', 'Oh, oh!'][Math.floor(Math.random() * 4)]); el.classList.add('is-on'); return true; }
+  if (act === 'heckle') {
+    // "Shame!": the mirror of "Hear, hear!" (it costs the author's regard; the whip or the Gallery notices)
+    const p = S.curThread?.allPosts.find((x) => x.id === el.dataset.post);
+    if (!p) return true;
+    const key = hearKey(S.curThread, p);
+    const on = !st().player?.shames?.[key];
+    const r = g().shame({ postId: key, authorId: p?.author?.id || null, threadId: S.curThread?.id || null, on });
+    touch();
+    if (on) {
+      cheer(el, 'Shame!');
+      const bits = [r.regard ? `${esc(r.name || p?.author?.name || 'The author')} heard you, and will remember it.` : r.name ? `${esc(r.name)} has had enough from you this week.` : 'The room heard you.', r.side === 'own' ? 'Your whip does not like members heckling their own side.' : r.side === 'other' ? 'The Gallery noted a heckler.' : ''];
+      toast(`<b>Shame!</b> ${bits.filter(Boolean).join(' ')}`, { kind: 'warn', ms: 3200 });
+    }
+    S.keepScroll = true; S.render();
+    return true;
+  }
   if (act === 'pm') {
     const p = S.curThread?.allPosts.find((x) => x.id === el.dataset.post);
     const id = p?.author?.id;

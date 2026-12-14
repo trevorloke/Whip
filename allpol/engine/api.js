@@ -428,6 +428,45 @@ export class Game {
     this.changed();
     return { ok: true, on: true, regard: rec.regard, side: rec.side, sideAmount: rec.sideAmount, name: c?.name || null, party: rec.party, issueId: rec.issueId };
   }
+  /**
+   * "Shame!" on someone's post: the public heckle, the mirror of "Hear, hear!". Toggles. It costs the author's regard
+   * for the player (twice per author per week counts; the weekly regard cap applies). Heckling a colleague of one's
+   * own party is noticed by the whip; heckling the other side is noticed by the Gallery, a little. Three effects a
+   * week count either way; the turn report lists them.
+   * @returns {{ok: boolean, on?: boolean, regard?: number, side?: 'own'|'other'|null, sideAmount?: number, name?: string}}
+   */
+  shame({ postId, authorId = null, threadId = null, on = true } = {}) {
+    const s = this.state, p = s.player;
+    if (!postId) return { ok: false };
+    p.shames ||= {};
+    const had = p.shames[postId];
+    if (!on) {
+      if (!had) return { ok: true, on: false };
+      s.pendingRegard = (s.pendingRegard || []).filter((q) => !(q.tags || []).includes(`shame:${postId}`));
+      if (had.side && had.sideAmount && had.week === s.week) applyDelta(s, { path: had.side === 'own' ? 'whip' : 'press', amount: -had.sideAmount, reason: '"Shame!" withdrawn', kind: 'system', noCurve: true });
+      delete p.shames[postId];
+      this.changed();
+      return { ok: true, on: false };
+    }
+    if (had) return { ok: true, on: true, regard: had.regard || 0, side: had.side || null, sideAmount: had.sideAmount || 0 };
+    const c = authorId && authorId !== p.id ? npcCard(s, this.world, authorId) : null;
+    const week = Object.values(p.shames).filter((h) => h.week === s.week);
+    const rec = { week: s.week, authorId: c ? authorId : null, threadId, regard: 0, side: null, sideAmount: 0, party: c?.party || null };
+    if (c) {
+      const own = !!(c.party && p.party && c.party === p.party);
+      if (week.filter((h) => h.authorId === authorId && h.regard).length < 2) {
+        rec.regard = own ? -0.8 : -0.6;
+        queueRegard(s, authorId, rec.regard, 'Cried "Shame!" at their post', { source: 'ai', salience: 2, tags: ['shame', `shame:${postId}`], isPublic: true });
+      }
+      if (week.filter((h) => h.side).length < 3) {
+        rec.side = own ? 'own' : 'other';
+        rec.sideAmount = applyDelta(s, own ? { path: 'whip', amount: -0.3, reason: 'Heckled a colleague of your own party', kind: 'event', noCurve: true } : { path: 'press', amount: -0.1, reason: 'A heckler, the Gallery noted', kind: 'event', noCurve: true });
+      }
+    }
+    p.shames[postId] = rec;
+    this.changed();
+    return { ok: true, on: true, regard: rec.regard, side: rec.side, sideAmount: rec.sideAmount, name: c?.name || null, party: rec.party };
+  }
   setVote(voteId, choice) {
     if (!VOTES.has(choice)) return { ok: false, error: 'Unknown vote.' };
     if (this.state.player.position && this.state.player.position !== 'mp') return { ok: false, error: 'Only Members of Parliament vote in the House.' };

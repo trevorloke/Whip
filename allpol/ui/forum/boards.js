@@ -5,6 +5,7 @@
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
 import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord } from '../bridge.js';
 import { postsFor, playerThreads, isUnread, ui } from './store.js';
+import { npcHears } from './people.js';
 import * as C from './chatter.js';
 import { makeRooms, standing } from './rooms.js';
 import { makeCorner, suspendedNotice } from './corner.js';
@@ -228,8 +229,9 @@ const FROZEN_FULL = 8, FROZEN_KEEP = 26;
 const weeklyThread = (t) => !!t && !t.player && !t.sticky && Number.isFinite(t.week) && (WEEKLY.test(t.id) || new RegExp(`(^|-)(?:w|talk|weekly-)?${t.week}(?:-|$)`).test(t.id));
 const whoLite = (a) => (a && typeof a === 'object' ? { id: a.id || null, name: a.name || '', role: a.role || '', party: a.party || null, kind: a.kind || null } : null);
 const whoBack = (a) => (a ? (a.id && who(a.id)) || a : null);
-function freezePost(p) {
+function freezePost(p, t) {
   const x = { ...p, author: whoLite(p.author) };
+  if (!Number.isFinite(p.hears)) { const h = npcHears(p, t); x.hears = h.hear; x.heckles = h.heckle; }
   if (p.quote) x.quote = { who: whoLite(p.quote.who), text: p.quote.text };
   return x;
 }
@@ -238,7 +240,7 @@ function thawPost(p) { return { ...p, author: whoBack(p.author), ...(p.quote ? {
 export function freezeThread(t) {
   const F = (ui().frozen ||= {});
   if (!weeklyThread(t) || F[t.id]) return;
-  try { F[t.id] = JSON.parse(JSON.stringify({ week: t.week, title: t.title, starter: whoLite(t.starter), tags: t.tags || [], stage: t.stage || null, locked: !!t.locked, order: t.order || 0, posts: (t.posts || []).map(freezePost) })); } catch { /* not kept */ }
+  try { F[t.id] = JSON.parse(JSON.stringify({ week: t.week, title: t.title, starter: whoLite(t.starter), tags: t.tags || [], stage: t.stage || null, locked: !!t.locked, order: t.order || 0, posts: (t.posts || []).map((p) => freezePost(p, t)) })); } catch { /* not kept */ }
 }
 function frozenOf(t, week) {
   if (!weeklyThread(t)) return t;
@@ -276,8 +278,13 @@ export function threadsOf(boardId) {
     const extraPosts = postsFor(t.id).map(resolvePost);
     t.allPosts = [...(t.posts || []), ...extraPosts];
     t.lastWeek = Math.max(t.week || 0, ...postsFor(t.id).map((x) => x.week || 0));
+    // the room's applause, from where it stands (kept with a frozen week); a well-applauded thread rises
+    t.hears = 0;
+    for (const p of t.allPosts) { if (!Number.isFinite(p.hears)) { const h = npcHears(p, t); p.hears = h.hear; p.heckles = h.heckle; } t.hears += p.hears || 0; }
+    t.hears += (t.extraHears || 0);
   }
-  list.sort((a, b) => (b.sticky ? 1 : 0) - (a.sticky ? 1 : 0) || (b.lastWeek - a.lastWeek) || (b.order || 0) - (a.order || 0));
+  const loudness = (t) => Math.floor((t.hears || 0) / 10);
+  list.sort((a, b) => (b.sticky ? 1 : 0) - (a.sticky ? 1 : 0) || (b.lastWeek - a.lastWeek) || (loudness(b) - loudness(a)) || (b.order || 0) - (a.order || 0));
   memo.threads[boardId] = list;
   return list;
 }
