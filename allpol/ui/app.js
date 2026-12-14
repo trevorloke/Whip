@@ -37,7 +37,7 @@ const ROUTES = {
   house: [house, true, 'house'], chamber: [house, true, 'chamber'], vote: [house, true, 'vote'], pulse: [house, true, 'pulse'],
   person: [people, true, 'person'], rolodex: [people, true, 'rolodex'], career: [people, true, 'career'],
   results: [elections, true, 'results'], polls: [elections, true, 'polls'],
-  live: [live, true, 'live'], qp: [live, true, 'qp'], race: [live, true, 'race'], campaign: [live, true, 'campaign'], nomination: [live, true, 'nomination'], seat: [live, true, 'seat'], night: [live, true, 'night'],
+  live: [live, true, 'live'], qp: [live, true, 'qp'], race: [live, true, 'race'], campaign: [live, true, 'campaign'], nomination: [live, true, 'nomination'], seat: [live, true, 'seat'], by: [live, true, 'by'], night: [live, true, 'night'],
   convention: [convention, true, 'convention'],
   wrap: [week, true, 'wrap'], ff: [week, true, 'ff'], end: [week, true, 'end'],
   settings: [settings, false, 'settings'],
@@ -102,7 +102,7 @@ function shell(body) {
   const officeTip = { mp: 'My Office: your room in the Confederation Building and the constituency office at home. Plan the week here.', media: 'My Office: your desk in the Hot Room, the Press Gallery newsroom. Plan the week here.', senator: 'My Office: your Senate office in the East Block. Plan the week here.', candidate: 'My Office: the campaign office. Plan the week here.' }[pos] || 'My Office: your desk, your staff and your diary. Plan the week here.';
   const tabs = [['index', 'The Hill', 'speech', 'Hill', 'The Hill: the forum, every room on and off Parliament Hill'], ['office', 'My Office', 'lamp', 'Office', officeTip], ['pm', 'Messages', 'telephone', 'Calls', 'The message centre: calls, notes, letters and private conversations'], ['news', 'Newsstand', 'newspaper', 'News', 'The Sparks Street newsstand: this week\'s papers and newscasts'], ['house', 'The House', 'mace', 'House', 'The Commons Chamber: who sits where, the votes, and what is on now'], ['more', 'More', 'star', 'More', 'More: who\'s who, your career, polls, the map, settings']];
   const cur = S.route.name;
-  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'night', 'convention'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings', 'party'].includes(cur));
+  const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'by', 'night', 'convention'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'settings', 'party'].includes(cur));
   const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>

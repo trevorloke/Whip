@@ -2,24 +2,11 @@
 // years are driven through the continuity hook (the same weekly path resolveWeek takes after the House).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { game } from './_helpers.js';
+import { game, drive } from './_helpers.js';
 import { weekStart } from '../../engine/time.js';
-import { tickContinuity, openRace } from '../../engine/continuity.js';
+import { openRace } from '../../engine/continuity.js';
 import { card, ageOf, generateNpc, freshRoleOk, mortality } from '../../engine/npc.js';
 import { ministersNow } from '../../engine/ministry.js';
-
-/** Drive `years` of weeks through the continuity hook; `each(year)` runs at every year's end. */
-export async function drive(g, years, each = null) {
-  const s = g.state, w = g.world;
-  const out = { byes: [] };
-  for (let i = 0; i < 52 * years; i++) {
-    s.week++; s.date = weekStart(s.week);
-    const r = tickContinuity(s, w);
-    for (const b of r.byElections || []) out.byes.push({ week: s.week, year: +s.date.slice(0, 4), ridingId: b.ridingId });
-    if (s.week % 52 === 0 && each) each(+s.date.slice(0, 4));
-  }
-  return out;
-}
 
 test('forty years: no member over 90, the real cast gone from the House after 2000, no real leader after 1995', async () => {
   for (const seed of [3, 8]) {

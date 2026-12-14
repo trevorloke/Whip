@@ -4,14 +4,14 @@
 // election campaign with the leaders' tours and the televised debate; and the nomination contest a candidate fights
 // against a sitting member of their own party. Everything here is deterministic from the seed and the week.
 import { ministersNow } from './ministry.js';
-import { meetCandidate, candName, yieldTo, entryOf } from './candidates.js';
+import { meetCandidate, candName, yieldTo, entryOf, candidatesView, whoRuns } from './candidates.js';
 import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats, sitsOutside } from './parties.js';
-import { isActive, regard, addFavour, dyn } from './npc.js';
+import { isActive, regard, addFavour, dyn, addMemory } from './npc.js';
 import { isSitting, weekEnd, dayLabel } from './time.js';
 import { whoOf } from './who.js';
-import { campaignPush, playerByPts } from './elections.js';
+import { campaignPush, playerByPts, contestByElection } from './elections.js';
 import { byElectionOdds } from './seats.js';
 import { clamp, round, lowerKeep } from './util.js';
 import { logLive, recordLines } from './liverecord.js';
@@ -932,6 +932,106 @@ export function seatAct(state, world, act, arg = null) {
   return { ok: true, text, effects: apply(state, fx, 'The by-election'), gain: round(gain, 1) };
 }
 
+// ================================================================================================ every by-election
+// Every by-election is a live scene (batch 5): the riding, the candidates by name, the estimate, the campaign as it
+// goes, and the player's part in it, whatever their position. A seatless partisan can stand; a member or organiser
+// works for the party's candidate; the Gallery covers it; anyone can go and watch. Polling night is the full result.
+const BY_ACTS = {
+  candidate: SEAT_ACTS,
+  worker: {
+    doors: { label: 'Knock on doors for the candidate', preview: 'A Saturday of polls on foot (Retail). Hours on the by-election and a little standing with the local party.' },
+    phones: { label: 'Run the phone bank for a night', preview: 'The lists, the call sheets, the identified vote (Organization). Turn-out on polling day is won here.' },
+    stage: { label: 'Speak at the candidate\'s rally', preview: 'Your name on the poster and your voice in the hall (Oratory). The local weekly covers it; the national press might.' },
+    money: { label: 'Raise money for the campaign', preview: 'Telephone calls to people who give (Backroom). Pays for the leaflets and the last week of radio.' },
+  },
+  press: {
+    profile: { label: 'File a riding profile', preview: 'The plant, the main street, the coffee shop: what this riding is voting about. Builds your name as a reporter.' },
+    interview: { label: 'Interview the front-runner', preview: 'Twenty minutes in the committee room. A quote the others will have to answer.' },
+    doors: { label: 'Go door to door with a candidate', preview: 'You see what the voters say when the candidate is on the step. The colour makes the story.' },
+  },
+  watcher: {
+    visit: { label: 'Go and see the campaign', preview: 'An afternoon in the riding: the committee rooms, the all-candidates meeting. You learn how the seat is moving.' },
+  },
+};
+const byRole = (state, world, be) => {
+  const p = state.player, pos = posOf(state);
+  if (be.playerCandidate) return 'candidate';
+  if (pos === 'media') return 'press';
+  if (p.party && p.party !== 'OTH' && !sitsOutside(state)) return 'worker';
+  return 'watcher';
+};
+/** A by-election as a scene. `rid` defaults to the first called. Null when there is nothing called or just held there. */
+export function byScene(state, world, rid = null) {
+  const bes = state.house?.byElections || {};
+  const be = rid ? bes[rid] : Object.values(bes).find((b) => b.status === 'called');
+  if (!be || !['called', 'held'].includes(be.status)) return null;
+  const p = state.player, R = world.ridingById[be.ridingId];
+  const base = { ridingId: be.ridingId, riding: R.name, prov: R.prov, region: R.region, cause: be.cause || 'vacancy', former: nameOf(state, world, be.formerMp), formerParty: be.formerParty || (be.formerMp ? partyOf(state, world, be.formerMp) : null), others: Object.values(bes).filter((b) => b.status === 'called' && b.ridingId !== be.ridingId).map((b) => ({ ridingId: b.ridingId, name: world.ridingById[b.ridingId]?.name })) };
+  if (be.status === 'held') {
+    const idx = (state.elections || []).slice().reverse().findIndex((e) => e.kind === 'by' && e.ridingId === be.ridingId && e.week === be.heldWeek);
+    return { ...base, kind: 'held', winner: be.result?.winner || null, mp: nameOf(state, world, be.result?.mp), margin: round(be.result?.margin ?? 0, 1), resultIndex: idx >= 0 ? idx : null, playerCandidate: !!be.playerCandidate, log: (be.log || []).slice(-8).reverse() };
+  }
+  const role = byRole(state, world, be);
+  const mine = role === 'candidate' ? playerByPts(state, be) : Math.min(2, (be.playerHours || 0) * 0.08);
+  let odds = null; try { odds = byElectionOdds(state, world, be.ridingId, { extraPts: p.party ? { [p.party]: mine } : {} }); } catch { odds = null; }
+  const estimate = odds ? Object.entries(odds.shares).filter(([, v]) => v >= 0.02).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, share: round(v * 100, 0), mine: k === p.party })) : [];
+  const used = be.pacts?.[state.week] || 0;
+  const canContest = !['mp', 'senator', 'media'].includes(posOf(state)) && !be.playerCandidate && !!p.party && p.party !== 'OTH' && !sitsOutside(state);
+  return { ...base, kind: 'campaign', role, pollingWeek: be.pollingWeek, calledWeek: be.calledWeek, weeksLeft: Math.max(0, be.pollingWeek - state.week), tonight: be.pollingWeek - state.week <= 0,
+    candidates: candidatesView(state, world, { rids: [be.ridingId] }), estimate, leader: estimate[0]?.party || null, hours: be.playerHours || 0, push: round(be.push || 0, 1), canContest,
+    actsLeft: Math.max(0, 2 - used), actions: Object.entries(BY_ACTS[role]).map(([id, a]) => ({ id, ...a })), log: (be.log || []).slice(-8).reverse() };
+}
+/** The player's move in a by-election: 'run' (stand), or one of the role's acts (two a week). */
+export function byAct(state, world, rid, act) {
+  const be = state.house?.byElections?.[rid];
+  if (!be || be.status !== 'called') return { ok: false, error: 'No by-election is under way there.' };
+  if (state.phase !== 'open') return { ok: false, error: 'The turn is done. Go on to the next turn first.' };
+  const R = world.ridingById[rid], p = state.player;
+  if (act === 'run') { const r = contestByElection(state, world, rid); return r.ok ? { ok: true, text: `You are the ${pname(state, p.party)} candidate in ${R.name}. Polling day is ${be.pollingWeek - state.week} week${be.pollingWeek - state.week === 1 ? '' : 's'} away.` } : { ok: false, error: r.why || 'Not possible.' }; }
+  const role = byRole(state, world, be);
+  if (!BY_ACTS[role][act]) return { ok: false, error: 'Not something you can do in this campaign.' };
+  if (role === 'candidate' && be.leaderSeat) return seatAct(state, world, act);
+  be.pacts ||= {};
+  if ((be.pacts[state.week] || 0) >= 2) return { ok: false, error: 'Two days in the riding a week is what the rest of your work allows. More next week.' };
+  const rng = rngFor(state, 'by-act', rid, act, be.pacts[state.week] || 0);
+  const front = Object.entries((() => { try { return byElectionOdds(state, world, rid).shares; } catch { return {}; } })()).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  const theirs = p.party && whoRuns(state, world, rid, p.party, { create: true });
+  const cand = theirs?.name || `the ${pname(state, p.party)} candidate`;
+  let text = '', fx = [['stress', 1]], hours = 0, gain = 0, won = null;
+  if (role === 'candidate') {
+    if (act === 'canvass') { gain = 0.35 + attr(state, 'retail') / 12 + rng.normal(0, 0.15); text = `Three polls on foot in ${R.name}. Doors open; most people have heard of you by now, and a few have made up their minds.`; }
+    if (act === 'rally') { won = attr(state, 'oratory') + rng.normal(0, 2.2) >= 5.5; gain = won ? 1 : 0.2; fx.push(['profile', won ? 0.5 : 0.1]); text = won ? `The hall in ${R.name} is full, and a minister comes to share the stage. The local paper puts it on the front page.` : 'The rally is thinner than promised; the story is the empty chairs.'; }
+    if (act === 'machine') { gain = 0.3 + (attr(state, 'organization') + attr(state, 'backroom')) / 24 + rng.normal(0, 0.15); text = `An evening with the poll captains${be.formerMp ? ` who worked for ${nameOf(state, world, be.formerMp)}` : ''}. Most of them will work for you.`; }
+    if (act === 'local') { gain = 0.4 + rng.normal(0, 0.1); fx.push(['local', 2]); text = `Two days learning ${R.name}: the plant, the hospital board, the rink. People notice that you listened.`; }
+    be.push = round(Math.min(6, (be.push || 0) + Math.max(0.05, gain)), 2);
+  } else if (role === 'worker') {
+    if (act === 'doors') { hours = 6; fx.push(['partyBase', 0.3]); text = `A Saturday on foot in ${R.name} with ${cand}: forty doors, three dogs and a man who wants to talk about the post office.`; }
+    if (act === 'phones') { hours = 5; fx.push(['caucus', 0.2]); text = `A night at the phone bank. The call sheets come back marked: the identified vote is bigger than the campaign thought.`; }
+    if (act === 'stage') { won = attr(state, 'oratory') + rng.normal(0, 2) >= 5; hours = 4; fx.push(['profile', won ? 0.4 : 0.1], ['partyBase', 0.3]); text = won ? `You warm up the hall for ${cand}, and the line that gets the laugh is in the local paper.` : `You speak before ${cand}; the hall is polite, and the local paper spells your name wrong.`; }
+    if (act === 'money') { hours = 3; fx.push(['caucus', 0.3]); text = `Twenty telephone calls to people who give. The campaign can afford the last week of radio in ${R.name}.`; }
+    be.playerHours = round((be.playerHours || 0) + hours, 1);
+    if (theirs?.id) { try { addMemory(state, world, theirs.id, { what: `came to ${R.name} to help in the by-election`, effect: 3, salience: 2 }); } catch { /* a person not yet met */ } }
+  } else if (role === 'press') {
+    const frId = front ? meetCandidate(state, world, rid, front) : null;
+    const fr = frId ? { id: frId, name: nameOf(state, world, frId) } : null;
+    if (act === 'profile') { fx.push(['profile', 0.4]); text = `Your profile of ${R.name} runs on the weekend: the plant, the main street, and what the ${R.region === 'Quebec' ? 'parish' : 'Legion'} hall thinks of Ottawa. Two other papers follow it up.`; }
+    if (act === 'interview') { fx.push(['profile', 0.5]); text = `${fr?.name || 'The front-runner'} gives you twenty minutes in the committee room and one sentence the other campaigns will have to answer.`; if (fr?.id) { try { addMemory(state, world, fr.id, { what: 'interviewed me during the by-election', effect: 1, salience: 1 }); } catch { /* not yet a person */ } } }
+    if (act === 'doors') { fx.push(['profile', 0.3]); text = `You go door to door with a candidate. What the voters say on the step is better than anything said in the committee room.`; }
+    (state.continuityWire ||= []).push({ week: state.week, text: `From ${R.name}: ${p.name} reports on the by-election.` });
+  } else {
+    fx = [['stress', -0.5]];
+    text = `An afternoon in ${R.name}: the committee rooms, the lawn signs, an all-candidates meeting in a school gym. ${estimateLine(state, world, rid)}`;
+  }
+  be.pacts[state.week] = (be.pacts[state.week] || 0) + 1;
+  (be.log ||= []).push({ week: state.week, text });
+  if (be.log.length > 20) be.log.splice(0, be.log.length - 20);
+  logLive(state, { kind: 'seat', won, what: role === 'press' ? `covered the ${R.name} by-election` : role === 'candidate' ? `campaigned in ${R.name} as the by-election candidate` : role === 'worker' ? `worked in the ${R.name} by-election for ${cand}` : `went to watch the ${R.name} by-election` });
+  return { ok: true, text, hours, effects: apply(state, fx, `The ${R.name} by-election`) };
+}
+const estimateLine = (state, world, rid) => {
+  try { const o = byElectionOdds(state, world, rid); const top = Object.entries(o.shares).sort((a, b) => b[1] - a[1]); return `The talk in the riding: the ${pname(state, top[0][0])} ahead${top[1] ? `, the ${pname(state, top[1][0])} ${round((top[0][1] - top[1][1]) * 100, 0)} points back` : ''}.`; } catch { return ''; }
+};
+
 // ================================================================================================ what is on now
 /** Every live event the player can walk into this week, for the House hub and the side panel. */
 export function liveNow(state, world, { runsOn = true } = {}) {
@@ -955,6 +1055,12 @@ export function liveNow(state, world, { runsOn = true } = {}) {
   let seat = null;
   try { seat = seatScene(state, world); } catch { seat = null; }
   if (seat) out.push({ id: 'seat', href: '#seat', label: seat.kind === 'campaign' ? `Your by-election in ${seat.riding}` : seat.kind === 'won' ? `You hold ${seat.riding}` : 'A seat in the House', note: seat.kind === 'campaign' ? (seat.tonight ? 'Polling day is this week.' : `Polling day in ${seat.weeksLeft} week${seat.weeksLeft === 1 ? '' : 's'}: campaign for it.`) : seat.kind === 'won' ? 'You won the by-election. You can take your place on the floor.' : 'You lead from outside the House. Ask a colleague in a safe seat to step aside.', urgent: seat.kind === 'campaign' ? seat.actsLeft > 0 : seat.kind === 'ask' && !seat.askedThisWeek && !seat.campaign });
+  // every by-election under way, and the nights just past
+  for (const be of Object.values(state.house?.byElections || {})) {
+    const R = world.ridingById[be.ridingId];
+    if (be.status === 'called' && !(be.leaderSeat && be.playerCandidate)) { const left = be.pollingWeek - state.week; out.push({ id: `by-${be.ridingId}`, href: `#by/${be.ridingId}`, label: `By-election in ${R.name}`, note: `${left <= 0 ? 'Polling day is this week' : `Polling day in ${left} week${left === 1 ? '' : 's'}`}: ${be.playerCandidate ? 'you are the candidate.' : posOf(state) === 'media' ? 'cover it.' : 'stand, work for your candidate, or go and watch.'}`, urgent: !!be.playerCandidate && !(be.pacts?.[state.week] >= 2) }); }
+    else if (be.status === 'held' && (be.heldWeek ?? -9) >= state.week - 1) out.push({ id: `by-${be.ridingId}`, href: `#by/${be.ridingId}`, label: `By-election night in ${R.name}`, note: be.result ? `${pname(state, be.result.winner)} ${be.formerParty && be.formerParty !== be.result.winner ? 'gain' : 'win'} by ${round(be.result.margin || 0, 1)} points.` : 'The result.', urgent: !!be.playerCandidate });
+  }
   for (const r of (state.races || []).filter((x) => x.status === 'open' || x.conventionWeek >= state.week - 2)) {
     const left = r.conventionWeek - state.week;
     out.push({ id: r.id, href: `#race/${r.id}`, label: `${pname(state, r.party)} leadership${r.status === 'open' ? '' : ': convention night'}`, note: r.status === 'open' ? (left <= 0 ? 'The convention votes this week.' : `Convention in ${left} week${left === 1 ? '' : 's'}: platforms, delegates, debates.`) : `${nameOf(state, world, r.winner)} won on the ${ordinal(r.ballots.length)} ballot. Watch the ballots.`, urgent: r.party === p.party && r.status === 'open' && !r.acts?.[state.week] && (r.candidates.some((c) => c.id === p.id) || !r.endorsements?.[p.id]) });

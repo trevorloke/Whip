@@ -1,6 +1,8 @@
 // Shared helpers for the engine tests: one world per process; games driven through the real Game API with MockGM.
 import { loadWorld, newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
+import { weekStart } from '../../engine/time.js';
+import { tickContinuity } from '../../engine/continuity.js';
 
 let worldP = null;
 export const getWorld = () => (worldP ||= loadWorld());
@@ -24,3 +26,17 @@ export async function playTo(g, week, each = null) {
   return g;
 }
 export const text = (n = 30) => Array.from({ length: n }, (_, i) => ['Peterborough', 'families', 'deserve', 'a', 'fair', 'deal', 'on', 'prices', 'and', 'jobs'][i % 10]).join(' ') + '.';
+
+/** Drive `years` of weeks through the continuity hook; `each(year)` runs at every year's end. */
+export async function drive(g, years, each = null) {
+  const s = g.state, w = g.world;
+  const out = { byes: [] };
+  for (let i = 0; i < 52 * years; i++) {
+    s.week++; s.date = weekStart(s.week);
+    const r = tickContinuity(s, w);
+    for (const b of r.byElections || []) out.byes.push({ week: s.week, year: +s.date.slice(0, 4), ridingId: b.ridingId });
+    if (s.week % 52 === 0 && each) each(+s.date.slice(0, 4));
+  }
+  return out;
+}
+

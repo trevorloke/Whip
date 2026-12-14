@@ -22,6 +22,7 @@ export function render({ sub, args }) {
   if (sub === 'campaign') return campaign();
   if (sub === 'nomination') return nomination();
   if (sub === 'seat') return seat();
+  if (sub === 'by') return byElection(args[0]);
   if (sub === 'night') return night(args[0]);
   return index();
 }
@@ -190,6 +191,25 @@ function nomination() {
   ${sc.log.length ? `<div class="ui-panel"><h2>So far</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${back}</section>`;
 }
 
+// ------------------------------------------------------------------------------------------------ every by-election
+const ROLE_WORD = { candidate: 'You are the candidate', worker: 'Work for your party\'s candidate', press: 'Cover it for your paper', watcher: 'Go and watch' };
+const CAUSE_WORD = { death: 'died in office', appointment: 'was appointed and left the House', resignation: 'resigned the seat', vacancy: 'left the seat' };
+function byElection(rid) {
+  const sc = g().live('by', rid || null);
+  const head = (k, t, p) => `<header class="ui-pagehead"><p class="ui-kicker">${k}</p><h1>${esc(t)}</h1><p>${p}</p></header>`;
+  if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>By-elections</h1><p>No by-election is under way. When a seat falls vacant the government calls a by-election within six months, often several on one day; each one appears here and in what is on.</p><p class="ui-more-link"><a href="#results">Past results ›</a></p></div>${back}</section>`;
+  const others = sc.others.length ? `<p class="ui-chips">${sc.others.map((o) => `<a class="ui-btn ui-btn--small" href="#by/${esc(o.ridingId)}">${esc(o.name)}</a>`).join('')}</p>` : '';
+  if (sc.kind === 'held') return `<section class="ui-live ui-nom">${head(`By-election · ${esc(sc.riding)} (${esc(sc.prov)})`, `${sc.mp || 'The winner'} (${partyTag(sc.winner)}) wins`, `By ${esc(sc.margin)} points${sc.formerParty && sc.formerParty !== sc.winner ? `, a seat taken from the ${esc(partyTag(sc.formerParty))}` : ''}.`)}
+    <div class="ui-panel">${sc.resultIndex != null ? `<a class="ui-btn ui-btn--gold" href="#results/${esc(sc.resultIndex)}">The full result: every candidate, the swing, what it means for each party ›</a>` : ''}${sc.log.length ? `<ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul>` : ''}</div>${others}${back}</section>`;
+  const m = Math.max(1, ...sc.estimate.map((e) => e.share));
+  const slate = sc.candidates.map((c) => `<li>${dot(c.party)}${c.player ? `<b>${esc(c.name)}</b> (you)` : c.id ? `<a href="#person/${esc(c.id)}">${esc(c.name)}</a>` : esc(c.name)} <span class="ui-dim">${esc(partyTag(c.party))}${c.runs?.length ? `, ran ${c.runs.length === 1 ? 'once' : `${c.runs.length} times`} before` : ', a first run'}</span></li>`).join('');
+  return `<section class="ui-live ui-nom">${head(`By-election · ${esc(sc.riding)} (${esc(sc.prov)})`, sc.tonight ? 'Polling day is this week' : `Polling day in ${sc.weeksLeft} week${sc.weeksLeft === 1 ? '' : 's'}`, `${sc.former ? `${esc(sc.former)}${sc.formerParty ? ` (${esc(partyTag(sc.formerParty))})` : ''} ${esc(CAUSE_WORD[sc.cause] || 'left the seat')}.` : 'The seat is vacant.'} Polling day is ${esc(inWeekOf(sc.pollingWeek))}.`)}${others}
+  <div class="ui-wrap-grid"><div class="ui-panel"><h2>On the ballot</h2><ul class="ui-slate">${slate}</ul>${sc.canContest ? `<p><button type="button" class="ui-btn ui-btn--gold" data-action="by-act" data-id="run" data-rid="${esc(sc.ridingId)}">Stand here for your party</button></p><p class="ui-help">You would give up what you do now for the campaign; if you lose, you can go back to it.</p>` : ''}</div>
+  <div class="ui-panel"><h2>Where it stands</h2><ul class="ui-sharebars">${sc.estimate.map((e) => `<li class="${e.mine ? 'is-mine' : ''}"><span class="ui-sb-name">${dot(e.party)}${esc(partyTag(e.party))}</span><span class="ui-sb-track"><span class="ui-seg--${esc(e.party)}" style="width:${((e.share / m) * 100).toFixed(1)}%"></span></span><b>${esc(e.share)}%</b></li>`).join('')}</ul><p class="ui-dim">The organisers' estimate if the vote were held today.${sc.role === 'worker' ? ` You have given ${esc(sc.hours)} hours to the campaign.` : sc.role === 'candidate' ? ` Your own campaign has added ${esc(sc.push)} points.` : ''}</p></div></div>
+  <div class="ui-panel ui-live-yours"><h2>${art.icon('star', { size: 20 })} ${esc(ROLE_WORD[sc.role])}</h2>${sc.actsLeft ? `<p class="ui-help">${sc.actsLeft} day${sc.actsLeft === 1 ? '' : 's'} in the riding left this week.</p>${opts(sc.actions, 'by-act', { data: ` data-rid="${esc(sc.ridingId)}"` })}` : '<p class="ui-ok">Two days in the riding this week. More next week.</p>'}${sc.tonight ? '<p><a class="ui-btn ui-btn--gold" href="#office/end">End the turn and count the votes ›</a></p>' : ''}</div>
+  ${sc.log.length ? `<div class="ui-panel"><h2>The campaign so far</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${back}</section>`;
+}
+
 // ------------------------------------------------------------------------------------------------ a seat for a leader
 const WILL = { willing: ['Willing', 'ui-chip--pmb'], reluctant: ['Reluctant', 'ui-chip--question'], no: ['Will not', 'ui-chip--whip'] };
 function seat() {
@@ -263,6 +283,7 @@ export async function onAction(act, el) {
   if (act === 'campaign-act') { say(g().liveAct('campaign', el.dataset.id), 'milestone'); again(); return true; }
   if (act === 'nom-act') { const r = g().liveAct('nomination', el.dataset.id); say(r, 'milestone'); if (r.ok && el.dataset.id === 'another') { location.hash = '#office'; return true; } again(); return true; }
   if (act === 'seat-ask') { const r = g().liveAct('seat', 'ask', el.dataset.id); say(r, 'milestone'); again(); return true; }
+  if (act === 'by-act') { const r = g().liveAct('by', el.dataset.id, el.dataset.rid); say(r, 'milestone'); again(); return true; }
   if (act === 'seat-act') { const r = g().liveAct('seat', el.dataset.id); say(r, 'milestone'); again(); return true; }
   if (act === 'nom-speech') { say(g().liveAct('nomination', 'speech', el.dataset.id)); again(); return true; }
   return false;

@@ -597,6 +597,7 @@ export class Game {
     if (kind === 'campaign') return liveScenes.campaignScene(s, w);
     if (kind === 'nomination') return liveScenes.nominationScene(s, w);
     if (kind === 'seat') return liveScenes.seatScene(s, w);
+    if (kind === 'by') return liveScenes.byScene(s, w, arg || null);
     if (kind === 'convention') return convScenes.convScene(s, w, arg);
     return liveScenes.liveNow(s, w, { runsOn: this.runsOn() });
   }
@@ -611,6 +612,7 @@ export class Game {
     else if (kind === 'campaign') r = liveScenes.campaignAct(s, w, act, arg);
     else if (kind === 'nomination') r = liveScenes.nominationAct(s, w, act, arg);
     else if (kind === 'seat') r = liveScenes.seatAct(s, w, act, arg);
+    else if (kind === 'by') r = liveScenes.byAct(s, w, arg, act);
     else if (kind === 'convention') r = convScenes.convAct(s, w, id, act, arg);
     else r = { ok: false, error: 'No such scene.' };
     this.changed();

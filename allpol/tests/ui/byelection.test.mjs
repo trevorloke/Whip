@@ -1,0 +1,52 @@
+// Every by-election is a live scene (batch 5): a member opens #by/<riding>, sees the ballot by name and the estimate,
+// and works for the party's candidate; the day's work goes into the campaign log. 390 wide.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')); }
+
+test('a by-election scene: the ballot, the estimate and a day of work for the candidate', async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const problems = [];
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    page.setDefaultTimeout(20000);
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('dialog', (d) => d.accept());
+    await page.goto(`${srv.url}?gm=desk&seed=17`);
+    await page.waitForSelector('.ui-title');
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices }; });
+    await page.evaluate(() => { location.hash = '#new/full/5'; });
+    await page.waitForSelector('[data-action="take-oath"]');
+    await page.click('[data-action="take-oath"]');
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 15000 });
+    const rid = await page.evaluate(() => {
+      const G = globalThis.__ALLPOL__.game, s = G.state;
+      const r = Object.keys(s.ridings).find((k) => s.ridings[k].mp && s.ridings[k].mp !== s.player.id && k.startsWith('ON-0'));
+      s.house.byElections[r] = { ridingId: r, vacantWeek: s.week, status: 'called', calledWeek: s.week, pollingWeek: s.week + 6, auto: true, cause: 'appointment', formerMp: s.ridings[r].mp };
+      s.ridings[r].mp = null;
+      return r;
+    });
+    await page.evaluate((r) => { location.hash = `#by/${r}`; }, rid);
+    await page.waitForSelector('.ui-nom .ui-slate');
+    const txt = await page.locator('.ui-live').innerText();
+    assert.match(txt, /On the ballot/);
+    assert.match(txt, /Polling day in 6 weeks/);
+    assert.match(txt, /Work for your party's candidate/);
+    assert.ok(await page.locator('.ui-slate li').count() >= 3, 'every party\'s candidate by name');
+    await page.click('[data-action="by-act"][data-id="doors"]');
+    await page.waitForSelector('.ui-live-trail li');
+    assert.match(await page.locator('.ui-live-trail').innerText(), /Saturday on foot/);
+    // the What is on list links to it
+    await page.evaluate(() => { location.hash = '#live'; });
+    await page.waitForSelector('.ui-live-list');
+    assert.ok(await page.locator(`.ui-live-list a[href="#by/${rid}"]`).count() >= 1);
+    assert.deepEqual(problems, []);
+  } finally { await browser.close(); await srv.close(); }
+});

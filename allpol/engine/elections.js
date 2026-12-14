@@ -4,7 +4,7 @@
 // called on a schedule and contestable by a seatless player, and a detailed polling brief every turn with advice for
 // every party.
 import { issueLive } from './issues.js';
-import { rngFor } from './rng.js';
+import { rngFor, rngFrom } from './rng.js';
 import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { byElection, projectNow, SEAT_MODEL } from './seats.js';
@@ -133,17 +133,31 @@ function partyDebriefs(state, world, { seats, prevSeats, vote, swing, provs, gov
 }
 
 // ------------------------------------------------------------------------------------------------ by-elections
-/** Vacant seats are called after 6-10 weeks; the vote is 8 weeks later (no by-elections during a general campaign). */
+/**
+ * By-elections within the legal window (the Parliament of Canada Act and the Canada Elections Act): the writ goes out
+ * between eleven and 180 days after a seat falls vacant, on a day the government chooses, and the campaign runs at
+ * least 36 days. Governments like to call several at once, so the vacancies waiting are called together, with one
+ * polling day five to eight weeks on. A general election fills every vacancy (none is called during a campaign).
+ */
+export const BY_WINDOW = Object.freeze({ minWeeks: 2, maxWeeks: 25, batchAfter: 2, campaignWeeks: [5, 8] });
 export function tickByElections(state, world) {
   const out = [];
   const bes = state.house?.byElections || {};
+  if (state.flags.campaign) return out;
   const anchored = new Set((world.anchors || []).map((a) => a.ridingId).filter(Boolean));
+  const vacant = Object.entries(bes).filter(([rid, be]) => be.status === 'vacant' && !(anchored.has(rid) && state.week < 40)).sort((a, b) => (a[1].vacantWeek ?? 0) - (b[1].vacantWeek ?? 0) || (a[0] < b[0] ? -1 : 1));
+  const age = (be) => state.week - (be.vacantWeek ?? state.week);
+  // the government's own day for each seat (decided once), never later than the 180 days the law allows
+  for (const [rid, be] of vacant) if (be.callAfter == null) be.callAfter = BY_WINDOW.minWeeks + rngFrom(state.seed, 'be-call', rid, be.vacantWeek ?? 0).int(0, 16);
+  if (vacant.some(([, be]) => age(be) >= Math.min(be.callAfter, BY_WINDOW.maxWeeks))) {
+    const batch = vacant.filter(([, be]) => age(be) >= BY_WINDOW.batchAfter);
+    const left = rngFrom(state.seed, 'be-polling', state.week).int(...BY_WINDOW.campaignWeeks);
+    for (const [, be] of batch) Object.assign(be, { status: 'called', calledWeek: state.week, pollingWeek: state.week + left, auto: true });
+    const names = batch.map(([rid]) => world.ridingById[rid].name);
+    out.push({ text: batch.length === 1 ? `A by-election is called in ${names[0]}: polling day in ${left} weeks.` : `By-elections are called in ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}: one polling day for all ${batch.length}, in ${left} weeks.` });
+  }
   for (const [rid, be] of Object.entries(bes)) {
-    if (state.flags.campaign) break;
-    if (be.status === 'vacant' && !(anchored.has(rid) && state.week < 40) && state.week - (be.vacantWeek ?? state.week) >= 6 + rngFor(state, 'be-call', rid).int(0, 4)) {
-      Object.assign(be, { status: 'called', calledWeek: state.week, pollingWeek: state.week + 8, auto: true });
-      out.push({ text: `A by-election is called in ${world.ridingById[rid].name}: polling day in eight weeks.` });
-    } else if (be.status === 'called' && be.auto && state.week >= be.pollingWeek) {
+    if (be.status === 'called' && be.auto && state.week >= be.pollingWeek) {
       const rep = holdByElection(state, world, rid);
       out.push({ text: rep.headline, report: rep });
     }
@@ -181,6 +195,7 @@ export function holdByElection(state, world, rid) {
   const formerParty = be.formerMp ? partyOf(state, world, be.formerMp) : null;
   const res = byElection(state, world, rid, { playerHours: be.playerCandidate ? 0 : be.playerHours || 0, candidates: be.playerCandidate ? { [p.party]: p.id } : {}, extraPts: extra });
   be.status = 'held'; be.heldWeek = state.week;
+  (be.log ||= []).push({ week: state.week, text: `Polling day. ${nameOf(state, world, res.mp) || 'The winner'} (${partyTag(res.winner)}) takes ${world.ridingById[rid].name} by ${round(res.margin, 1)} points.` });
   let playerWon = null;
   if (be.playerCandidate) {
     playerWon = res.winner === p.party;
