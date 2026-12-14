@@ -47,7 +47,7 @@ export function newState(world, { seed = 1 } = {}) {
     hand: [], deck: { discards: [], seen: {} },
     press: { frontPages: {}, gossip: {}, commentary: {}, hansard: [], clips: [], feed: {}, scrapbook: [], playerStories: {} },
     milestones: [], briefing: null, ledger: {}, wraps: {}, canon: [], chronicles: [], log: [],
-    aiResults: {}, held: [], precedents: [], adBank: [], queue: [], pendingRegard: [], openersNext: [],
+    aiResults: {}, held: [], precedents: [], adBank: [], queue: [], pendingRegard: [], openersNext: [], pending: { coldMessages: [] },
     stats: { weeks: [], votes: { attended: 0, missed: 0 }, casesCleared: 0, promisesKept: 0, deals: 0, scrums: 0, speakerInterventions: 0, clips: 0, frontPages: 0, pickups: 0, threadsOpened: 0 },
     ending: null,
   };

@@ -13,6 +13,7 @@ import { hoursBudget, fixedBlocks, validatePlan, presetPlan, resolveActivities, 
 import { drawCards } from './deck.js';
 import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceStorylines, queueRegard, dyn, card } from './npc.js';
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
+import { settleCold } from './coldmail.js';
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
 import { applyDocApplause, settleApplause } from './applause.js';
 import { digestPlayerPosts, settlePlayerPosts, answerPlayerPosts } from './playerposts.js';
@@ -285,7 +286,9 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // the week's news judgement, once: who leads with what (the world turn and the feed share it)
   const wp = weekPlan(state, world, anchors);
   const cartoon = pickCartoon(state, world, { newsmakers, story: wp.stories[0] || null });
-  const openers = chooseOpeners(state, world, moved.openers);
+  // cold messages the player left this turn: some get a call-back next turn (coldmail.js)
+  const cold = settleCold(state, world);
+  const openers = chooseOpeners(state, world, [...cold.callbacks, ...(moved.openers || [])]);
   const cands = candidates(state, world);
   // 16. the world turn (one call; MockGM in desk mode or when noAI)
   step(16, 'The papers');

@@ -211,15 +211,20 @@ export function prepareExchange(state, world, threadId, text) {
   return { ok: true, text: clean, exchangeNo, cap: ch.cap, hours, menus: buildMenus(state, world, t) };
 }
 
-/** An unsolicited message is delivered and the thread closes unanswered: no GM call, no allowance, no regard. */
+/**
+ * An unsolicited message is delivered and the thread closes: no GM call, no allowance. It is queued for the turn's
+ * end (coldmail.js), when the person may call back, have their staff send a holding note, or say nothing.
+ */
 export function deliverUnanswered(state, threadId, text) {
   const t = state.threads[threadId];
   t.exchanges.push({ who: state.player.id, text, week: state.week });
   t.lastWeek = state.week;
   t.status = 'closed';
   t.closedWeek = state.week;
-  t.summary = 'Message delivered. No reply: they owe you nothing, and may never answer.';
-  return { threadId, delivered: true, noReply: true, closed: true };
+  t.summary = 'Message delivered. They owe you nothing; they may call back, or never answer.';
+  const q = ((state.pending ||= {}).coldMessages ||= []);
+  q.push({ threadId, npcId: t.npcId, text: String(text || '').slice(0, 800), channel: t.channel, topic: t.topic || '', week: state.week });
+  return { threadId, delivered: true, noReply: true, closed: true, queued: true };
 }
 
 /**
@@ -413,7 +418,10 @@ export function chooseOpeners(state, world, wanted = []) {
   const seen = new Set((state.inbox?.slips || []).filter((x) => !x.answered && x.from).map((x) => (typeof x.from === 'string' ? x.from : x.from.id)));
   const uniq = pool.filter((o) => o.from && isActive(state, world, o.from) && !seen.has(o.from) && seen.add(o.from));
   const n = clamp(1 + (rng.chance(0.5) ? 1 : 0) + (uniq.length > 3 && rng.chance(0.3) ? 1 : 0), 1, 3);
-  const picked = uniq.slice(0, n).map((o, i) => ({ ...o, slotId: `S-${state.week + 1}-${i + 1}` }));
+  // a call-back to the player's own note always comes through (coldmail.js); the rest fill the day as before
+  const backs = uniq.filter((o) => o.kind === 'callback').slice(0, 3);
+  const rest = uniq.filter((o) => o.kind !== 'callback').slice(0, Math.max(backs.length ? 1 : 0, n - backs.length));
+  const picked = [...backs, ...rest].map((o, i) => ({ ...o, slotId: `S-${state.week + 1}-${i + 1}` }));
   state.openersNext = picked;
   return picked;
 }
@@ -430,6 +438,7 @@ const OPENER_TEXT = {
   'has something for your notebook': ['Something for your notebook', (c) => [`I have something on ${c.issue} that your readers have not seen. Not on this telephone. Call me back and bring a pencil.`, `You have been fair to me in print, so I will be straight: there is movement on ${c.issue} this week. Ring me before the others do.`, `If you are writing about ${c.issue}, you should hear our side before you file. I am in my office until the bells.`]],
 };
 function openerBody(state, world, o, n) {
+  if (o.kind === 'callback' && o.subject && o.text) return { subject: o.subject, text: o.text, about: o.about || null };
   const T = OPENER_TEXT[o.purpose];
   const name = n?.name || 'Someone';
   if (!T) { const pur = String(o.purpose || 'would like a word'); return { subject: `${name} ${pur}`, text: `${name} ${pur}. Please call back this week.` }; }
@@ -454,7 +463,7 @@ export function deliverOpeners(state, world, bodies = {}) {
     const n = card(state, world, o.from);
     const B = openerBody(state, world, o, n);
     const gmB = bodies[o.slotId];
-    const real = gmB && /^[A-Z]/.test(String(gmB.subject || '')) && !String(gmB.body || '').toLowerCase().startsWith(String(o.purpose).toLowerCase()) && String(gmB.body || '').length > 30;
+    const real = o.kind !== 'callback' && gmB && /^[A-Z]/.test(String(gmB.subject || '')) && !String(gmB.body || '').toLowerCase().startsWith(String(o.purpose).toLowerCase()) && String(gmB.body || '').length > 30;
     state.inbox.slips.push({ id: o.slotId, from: o.from, week: state.week, subject: real ? gmB.subject : B.subject, text: real ? gmB.body : B.text, options: ['R-call', 'R-ignore'], lapseWeek: state.week + CONVERSATION.lapseWeeks, kind: 'opener', openerKind: o.kind, gatekeeper: o.kind === 'whip', purpose: o.purpose || null, about: real ? null : B.about || null });
   }
   state.openersNext = [];
