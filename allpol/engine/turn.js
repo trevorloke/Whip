@@ -104,7 +104,7 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   openOfficeWeek(state, world);
   tickRecord(state, world);   // the record's people ring, a change of colours is raised, a present office's election nears
   const staffProp = proposeSchedule(state, world, Math.max(0, p.hours.free - 12), availableActivities(state, world));
-  p.office.proposal = { week: state.week, plan: staffProp.plan, why: staffProp.why, hours: staffProp.hours, work: staffProp.work || [], workHours: staffProp.workHours || 0, status: 'proposed' };
+  p.office.proposal = { week: state.week, plan: staffProp.plan, why: staffProp.why, hours: staffProp.hours, work: staffProp.work || [], workHours: staffProp.workHours || 0, label: staffProp.label, alts: staffProp.alts || [], chosen: 'staff', status: 'proposed' };
   let suggestion = standing.length ? standing : staffProp.plan.length ? staffProp.plan : presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
   if (!validatePlan(state, world, suggestion).ok) suggestion = presetPlan(state, world, state.house.sitting ? 'ottawa' : 'riding', { scaleMax: 1 });
   // the aide's suggestion never books writing (the player writes; balance review) and leaves hours free

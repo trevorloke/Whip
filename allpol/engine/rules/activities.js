@@ -94,6 +94,26 @@ export const ACTIVITIES = F({
   brief_principal: { label: 'Brief your principal', group: 'ottawa', hours: [2, 6], step: 1, when: 'any', attr: 'policy', positions: ['staffer'], effects: { filePer3h: 2, caucus: 0.5 } },
   speechwrite: { label: 'Write a speech for your principal', group: 'ottawa', hours: [2, 6], step: 1, when: 'any', attr: 'oratory', positions: ['staffer'], effects: { caucus: 1 } },
   nomination_work: { label: 'Work toward a nomination', group: 'riding', hours: [2, 8], step: 1, when: 'any', attr: 'organization', positions: ['candidate', 'organiser'], effects: { association: 2, local: 1 } },
+  // each position's own week (batch 7): the day job the staff build a schedule around. perHour: meter -> per hour
+  // ('prov.@' is the home province; 'patron.X' a position patron). Exempt: the job is the job, not a lever.
+  senate_committee: { label: 'Senate committee study', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'policy', positions: ['senator'], perHour: { file: 0.5, caucus: 0.06 } },
+  senate_region: { label: 'Speak for your region (calls, letters, a visit home)', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'retail', positions: ['senator'], perHour: { 'prov.@': 0.25, profile: 0.05 } },
+  war_room: { label: 'Run the issues desk (the morning line, the rebuttal)', group: 'job', hours: [3, 12], step: 1, exempt: true, when: 'any', attr: 'media', positions: ['staffer'], perHour: { 'patron.principal': 0.15, caucus: 0.06 } },
+  travel_principal: { label: 'Travel with your principal', group: 'job', hours: [4, 12], step: 2, exempt: true, when: 'any', attr: 'backroom', positions: ['staffer'], perHour: { 'patron.principal': 0.18, profile: 0.03 } },
+  organiser_calls: { label: 'Call round the riding presidents', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'organization', positions: ['organiser'], perHour: { partyBase: 0.2, 'patron.director': 0.12 } },
+  organiser_road: { label: 'Work a region for the party (a weekend on the road)', group: 'job', hours: [4, 12], step: 2, exempt: true, when: 'any', attr: 'organization', positions: ['organiser'], perHour: { partyBase: 0.22, 'patron.director': 0.1 } },
+  gallery_watch: { label: 'Watch the House from the Press Gallery', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'sitting', attr: 'media', positions: ['media'], perHour: { press: 0.15, 'patron.editor': 0.05 } },
+  read_papers: { label: 'Read the papers, the wires and the Order Paper', group: 'job', hours: [1, 6], step: 1, exempt: true, when: 'any', attr: 'policy', positions: ['media'], perHour: { press: 0.08, 'patron.readers': 0.04 } },
+  mla_house: { label: 'Sit in the legislature', group: 'job', hours: [3, 12], step: 1, exempt: true, when: 'any', attr: 'oratory', positions: ['mla'], perHour: { 'prov.@': 0.22, 'patron.legislature': 0.12 } },
+  mla_office: { label: 'Your provincial constituency office', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'retail', positions: ['mla'], perHour: { 'prov.@': 0.12, 'patron.legislature': 0.04 } },
+  city_hall: { label: 'Run City Hall (the mayor\'s day job)', group: 'job', hours: [4, 16], step: 2, exempt: true, when: 'any', attr: 'backroom', positions: ['mayor'], perHour: { 'patron.council': 0.15, 'prov.@': 0.04 } },
+  town_rounds: { label: 'Main street, the coffee shops and the rink', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'retail', positions: ['mayor'], perHour: { 'patron.council': 0.08, profile: 0.04 } },
+  client_files: { label: 'Work the client files', group: 'job', hours: [3, 12], step: 1, exempt: true, when: 'any', attr: 'policy', positions: ['lobbyist'], perHour: { 'patron.clients': 0.15 } },
+  hill_rounds: { label: 'Walk the Hill: offices, corridors, the Parliamentary Restaurant', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'backroom', positions: ['lobbyist'], perHour: { caucus: 0.12, press: 0.04 } },
+  union_office: { label: 'Run the union office: grievances and the executive', group: 'job', hours: [4, 14], step: 2, exempt: true, when: 'any', attr: 'organization', positions: ['union'], perHour: { 'patron.members': 0.12, 'groups.labour': 0.03 } },
+  shop_floor: { label: 'Walk the shop floor and the picket lines', group: 'job', hours: [2, 8], step: 1, exempt: true, when: 'any', attr: 'retail', positions: ['union'], perHour: { 'patron.members': 0.15, 'groups.labour': 0.03 } },
+  run_firm: { label: 'Run the company', group: 'job', hours: [4, 16], step: 2, exempt: true, when: 'any', attr: 'organization', positions: ['business'], perHour: { 'patron.board': 0.12 } },
+  business_lunch: { label: 'Lunch at the Rideau Club and the Chamber', group: 'job', hours: [2, 6], step: 1, exempt: true, when: 'any', attr: 'backroom', positions: ['business'], perHour: { 'groups.business': 0.06, caucus: 0.1 } },
   maiden_speech: { label: 'Maiden speech', group: 'ottawa', hours: [3, 3], step: 3, writes: 'maiden_speech', when: 'sitting', hidden: true, attr: 'oratory' },
 });
 

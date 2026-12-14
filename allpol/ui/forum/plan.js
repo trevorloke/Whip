@@ -22,7 +22,11 @@ export function openWeek(opts = {}) {
   const game = g(), s = st();
   if (!game || !s || s.phase !== 'open' || s.ending) return false;
   const u = ui();
-  if (u.plan && u.plan.week === s.week) return false;
+  if (u.plan && u.plan.week === s.week) {
+    // the staff redrew the week (a nomination won mid-week, another week chosen): keep the desk's suggestion in step
+    if (!u.plan.confirmed && Array.isArray(s.player.hours.suggested)) u.plan.suggestion = s.player.hours.suggested.map((a) => ({ activityId: a.activityId, hours: a.hours }));
+    return false;
+  }
   const plan = (s.player.hours.plan || []).map((a) => ({ activityId: a.activityId, hours: a.hours }));
   const engineSuggests = Array.isArray(s.player.hours.suggested);
   if (engineSuggests) {

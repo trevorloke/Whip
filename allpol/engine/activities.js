@@ -1,6 +1,7 @@
 // Hours (DESIGN §2.3, §5; ARCH §3 activities.js): the weekly budget, fixed blocks, presets, the Standing Plan,
 // plan validation, expected-effect ranges, resolution of hours-only activities, the 4-week repeat window.
-import { hasRiding } from './home.js';
+import { hasRiding, homeBase } from './home.js';
+import { movePatron } from './careers.js';
 import { HOURS, FIXED_SITTING, FIXED_RECESS, REPEAT, ACTIVITIES, PRESETS } from './rules/activities.js';
 import { HOUSE } from './rules/balance.js';
 import { applyDelta, DAMPENERS, accruesLocally } from './effects.js';
@@ -182,7 +183,10 @@ export function baseEffects(state, world, id, hours) {
     case 'exercise': add('stress', hours * e.stressPerHour); add('health', hours * e.healthPerHour); break;
     case 'rest': add('stress', hours * e.stressPerHour); break;
     case 'family_time': add('family', hours * e.familyPerHour); add('stress', hours * e.stressPerHour); break;
-    default: break;
+    default:
+      // a position's own week (batch 7): per-hour effects on its meters and its patrons
+      if (a?.perHour) for (const [k, v] of Object.entries(a.perHour)) add(k === 'file' ? `file.${state.player.studyFile || topFile(state)}` : k === 'prov.@' ? `prov.${homeBase(state, world).prov}` : k, v * hours);
+      break;
   }
   return out;
 }
@@ -281,6 +285,7 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
     for (const [path, amt] of Object.entries(eff)) {
       const isMoney = path.startsWith('money.') || path === 'members' || path === 'donors';
       const raw = isMoney ? amt * (path.startsWith('money.') && amt < 0 ? 1 : noise * mult) : amt * am * noise * mult;
+      if (path.startsWith('patron.')) { movePatron(state, path.slice(7), raw * (rf < 1 ? rf : 1), def.label); continue; }
       const d = { path, amount: raw, reason: def.label, source: 'hours', kind: 'hours' };
       if (rf < 1 && !isMoney) { d.mult = rf; d.multLabel = `${DAMPENERS.repeat} ×${rf}`; }
       if (hold && !isMoney) { d.mult = (d.mult || 1) * 1; }

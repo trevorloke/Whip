@@ -690,6 +690,9 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-suggest > div { flex: 1 1 220px; min-width: 0; }
 .ui-suggest b { font-size: 16px; }
 .ui-suggest p { margin: 4px 0 10px; font-size: 14.5px; }
+.ui-suggest .ui-prop-why { margin: 4px 0 8px; padding-left: 18px; font-size: 13.5px; }
+.ui-suggest .ui-prop-more summary { cursor: pointer; font-size: 13.5px; }
+.ui-prop-alts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; font-size: 13.5px; }
 .ui-suggest-stamp { flex: none; transform: rotate(-8deg); }
 .ui-suggest-stamp svg { width: 96px; height: auto; display: block; }
 .ui-empty-plan { padding: 12px 14px; border: 2.5px dashed var(--u-stone); color: var(--u-dim); font-size: 14.5px; }
@@ -1387,3 +1390,5 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 /* the party beside a name: a stripe in the party's colour and its logo, no letters */
 .ui-pdot { display: inline-flex; align-items: center; padding-left: 3px; border-left: 3px solid #5d6675; vertical-align: -3px; line-height: 0; }
 .ui-pdot--PC { border-color: var(--u-pc); } .ui-pdot--LIB { border-color: var(--u-lib); } .ui-pdot--NDP { border-color: var(--u-ndp); } .ui-pdot--SC { border-color: var(--u-sc); }
+.ui-chip--hours { margin-left: 6px; border-width: 1px; font-size: 10px; }
+.ui-card-short { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }

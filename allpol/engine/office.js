@@ -3,7 +3,9 @@
 // proposed schedule (a proposal only, never booked), real travel time from Ottawa, lobbyists who come calling with a
 // visible ledger of their influence, side quests that turn commitments into work, and the aide's first drafts.
 import { homeBase } from './home.js';
-import { weekOf, START_ISO } from './time.js';
+import { weekOf, START_ISO, isSitting } from './time.js';
+import { fixedBlocks, invitationIds, objCounters, availableActivities } from './activities.js';
+import { OBJECTIVES } from './careers.js';
 import { prepPts } from './seats.js';
 import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
@@ -409,46 +411,273 @@ function presserStory(state, world, { kind, topic, text, pressCame, band, rng })
 }
 
 // ------------------------------------------------------------------------------------------------ the staff's proposed schedule
-/**
- * The staff's proposal for the week: an optimised plan from where the MP stands (backlog, stress, family, the
- * association, the campaign, travel). A proposal only: the player accepts, edits or vetoes it; nothing is booked.
- */
-export function proposeSchedule(state, world, free0, available) {
-  const p = state.player, m = p.meters;
-  // the position's own work first (a candidate's team, chest, captains...), then activities in the hours left
-  const work = proposeWork(state, world, Math.max(0, Math.floor(free0 * 0.6)));
-  const workHours = work.reduce((n, w) => n + w.hours, 0);
-  const free = Math.max(0, free0 - workHours);
-  const avail = new Set(available.filter((a) => a.available && !a.writes).map((a) => a.id));
-  const want = [];
-  const why = [];
-  const add = (id, h, reason) => { if (avail.has(id) && !want.some((w) => w.activityId === id)) { want.push({ activityId: id, hours: h }); if (reason) why.push(reason); } };
-  const cases = (p.caseQueue || []).length;
-  const campaign = !!state.flags?.campaign || available.some((a) => a.group === 'campaign' && a.available);
-  if (campaign) { add('canvass', 8, 'Canvass: the campaign is on'); add('gotv', 4); add('all_candidates_debate', 4); add('fundraising_calls', 4); }
-  if (m.stress > 65) add('rest', 8, `Rest: stress is at ${Math.round(m.stress)}`);
-  if (p.family !== 'single' && m.family < 45) add('family_time', 6, 'Family time: home is fraying');
-  if (cases > 4) add('casework', Math.min(8, cases), `Casework: ${cases} files open`);
-  if ((p.association?.health ?? 60) < 45) add('riding_exec', 2, 'The association needs its MP');
-  if (m.local < 45) add('events_circuit', 4, 'Be seen in the riding');
-  if (state.house?.sitting) { add('committee_work', 4, 'Committee: where files are won'); add('house_duty_extra', 2); }
-  if (m.press < 30) add('cultivate_journalist', 2, 'The Gallery barely knows you');
-  if (m.caucus < 40) add('social_circuit', 2, 'Caucus colleagues need to know you');
-  for (const q of (p.office?.quests || []).filter((x) => x.status === 'active')) for (const s of q.steps) if (s.done < s.times && !ACTIVITIES[s.activity]?.writes) add(s.activity, ACTIVITIES[s.activity]?.hours?.[0] || 2, `For "${q.title}"`);
-  add('file_study', 2); add('fundraising_calls', 2); add('rest', 4);
+// Batch 7: the staff (or, for a position without staff, the assistant) build a realistic week from the position's own
+// activities, its own work, open promises (quests, lobby promises, client files), open matters (an arc, a by-election)
+// and, where there is one, the riding. Weighted by this quarter's objectives, open cases, the campaign, the committee
+// seat and stress, with a deliberate rest block. Each block says why, in the position's own terms. Two or three other
+// weeks are offered beside it (home-heavy, capital-heavy, campaign). A proposal only: nothing is booked.
+const WEEK = F({ reserve: 12, workCap: 74, target: 72 });
+// [activity, hours, weight, where]: where is 'home' (the riding or the home town), 'capital' (Ottawa, or the provincial
+// capital for a provincial member), 'campaign' or 'any'
+const WEEK_BASE = F({
+  mp: [['casework', 6, 3, 'home'], ['clinic', 4, 2, 'home'], ['events_circuit', 5, 2, 'home'], ['door_knock', 4, 1, 'home'], ['coffee_row', 2, 1, 'home'], ['school_visit', 2, 0.9, 'home'], ['riding_exec', 2, 1.2, 'home'], ['fundraising_calls', 3, 1.4, 'home'], ['phone_bank', 2, 0.8, 'home'], ['committee_work', 5, 2.4, 'capital'], ['house_duty_extra', 3, 1.5, 'capital'], ['social_circuit', 3, 1.5, 'capital'], ['mentor_lunch', 2, 1, 'capital'], ['cultivate_journalist', 2, 1.4, 'capital'], ['petition', 1, 0.6, 'capital'], ['written_question', 1, 0.6, 'capital'], ['file_study', 4, 1.5, 'any'], ['briefing_books', 3, 1, 'any'], ['regional_tour', 4, 0.8, 'any'], ['language_lessons', 2, 0.5, 'any']],
+  candidate: [['door_knock', 6, 3, 'home'], ['events_circuit', 5, 2.5, 'home'], ['nomination_work', 4, 2, 'home'], ['coffee_row', 3, 1.5, 'home'], ['school_visit', 2, 1, 'home'], ['riding_exec', 2, 1.5, 'home'], ['membership_drive', 6, 1.3, 'home'], ['fundraising_calls', 4, 2, 'campaign'], ['phone_bank', 3, 1.5, 'campaign'], ['cultivate_journalist', 2, 1, 'capital'], ['file_study', 3, 1, 'any'], ['briefing_books', 3, 1, 'any'], ['regional_tour', 4, 1, 'capital'], ['language_lessons', 2, 0.5, 'any']],
+  senator: [['senate_sitting', 6, 3, 'capital'], ['senate_committee', 6, 2.5, 'capital'], ['senate_region', 5, 2, 'home'], ['file_study', 4, 1.5, 'any'], ['briefing_books', 4, 1.2, 'any'], ['regional_tour', 4, 1.2, 'home'], ['fundraising_calls', 3, 1, 'campaign'], ['cultivate_journalist', 2, 1, 'capital'], ['language_lessons', 2, 0.5, 'any']],
+  staffer: [['war_room', 8, 3, 'capital'], ['brief_principal', 5, 3, 'capital'], ['speechwrite', 5, 2.5, 'capital'], ['travel_principal', 6, 1.6, 'home'], ['file_study', 4, 1.5, 'any'], ['briefing_books', 4, 1.3, 'any'], ['cultivate_journalist', 2, 1.4, 'capital'], ['regional_tour', 4, 0.8, 'home'], ['fundraising_calls', 3, 0.8, 'campaign'], ['language_lessons', 2, 0.5, 'any']],
+  organiser: [['organiser_calls', 6, 3, 'capital'], ['organiser_road', 8, 2.5, 'home'], ['nomination_work', 4, 2, 'home'], ['membership_drive', 6, 1.5, 'home'], ['fundraising_calls', 4, 2, 'campaign'], ['regional_tour', 6, 1.8, 'campaign'], ['file_study', 3, 1, 'any'], ['briefing_books', 3, 0.8, 'any'], ['cultivate_journalist', 2, 1, 'capital'], ['language_lessons', 2, 0.5, 'any']],
+  media: [['write_story', 8, 3, 'capital'], ['work_sources', 5, 2.8, 'capital'], ['gallery_watch', 5, 2.4, 'capital'], ['read_papers', 4, 2, 'any'], ['file_study', 4, 1.4, 'any'], ['briefing_books', 4, 1.2, 'any'], ['language_lessons', 2, 0.6, 'any']],
+  mla: [['mla_house', 8, 3, 'capital'], ['mla_office', 5, 2.5, 'home'], ['fundraising_calls', 3, 1.4, 'campaign'], ['regional_tour', 4, 1.2, 'campaign'], ['cultivate_journalist', 2, 1.2, 'capital'], ['file_study', 4, 1.3, 'any'], ['briefing_books', 3, 1, 'any'], ['language_lessons', 2, 0.5, 'any']],
+  mayor: [['city_hall', 12, 3, 'home'], ['town_rounds', 5, 2.4, 'home'], ['fundraising_calls', 3, 1.2, 'campaign'], ['regional_tour', 4, 1, 'campaign'], ['cultivate_journalist', 2, 1, 'capital'], ['file_study', 4, 1.2, 'any'], ['briefing_books', 3, 1, 'capital'], ['language_lessons', 2, 0.5, 'any']],
+  lobbyist: [['client_files', 8, 3, 'capital'], ['hill_rounds', 5, 2.6, 'capital'], ['file_study', 4, 1.6, 'any'], ['briefing_books', 4, 1.4, 'any'], ['cultivate_journalist', 2, 1.2, 'capital'], ['fundraising_calls', 3, 1, 'campaign'], ['regional_tour', 4, 0.6, 'home'], ['language_lessons', 2, 0.5, 'any']],
+  union: [['union_office', 10, 3, 'home'], ['shop_floor', 5, 2.6, 'home'], ['fundraising_calls', 3, 1, 'campaign'], ['regional_tour', 4, 1.2, 'campaign'], ['cultivate_journalist', 2, 1.2, 'capital'], ['file_study', 4, 1.2, 'any'], ['briefing_books', 3, 1, 'capital'], ['language_lessons', 2, 0.5, 'any']],
+  business: [['run_firm', 12, 3, 'home'], ['business_lunch', 4, 2.2, 'capital'], ['fundraising_calls', 4, 1.8, 'campaign'], ['cultivate_journalist', 2, 1, 'capital'], ['file_study', 3, 1, 'any'], ['briefing_books', 3, 1, 'capital'], ['regional_tour', 4, 0.8, 'campaign'], ['language_lessons', 2, 0.5, 'any']],
+});
+// where a position's own work happens (POSITION_WORK ids)
+const WORK_WHERE = F({ mayor_council: 'home', mayor_ottawa: 'capital', mayor_ribbon: 'home', mla_question: 'capital', mla_file: 'capital', mla_organise: 'home', lob_client: 'capital', lob_brief: 'capital', lob_reception: 'capital', union_bargain: 'home', union_rally: 'home', union_endorse: 'campaign', biz_dinner: 'campaign', biz_chamber: 'home', biz_minister: 'capital', org_field: 'campaign', org_recruit: 'campaign', org_list: 'capital', cand_team: 'campaign', cand_chest: 'campaign', cand_captains: 'campaign', cand_members: 'home', cand_radio: 'home', cand_casework: 'home', cand_byhelp: 'campaign' });
+const PATRON_WORD = F({ leader: 'the leader', whip: 'the whip', caucus: 'caucus', association: 'the association', constituents: 'constituents', donors: 'the donors', members: 'the members', clients: 'your clients', council: 'council', legislature: 'the legislature', principal: 'your principal', director: 'the national director', board: 'the board', editor: 'your editor', readers: 'readers' });
+const FILE_WORD = (f) => String(f || 'transport').replace(/_/g, ' ');
+const money = (n) => `$${Math.round(n || 0).toLocaleString('en-CA')}`;
+
+/** The facts a reason is written from. */
+function weekCtx(state, world) {
+  const p = state.player, m = p.meters, hb = homeBase(state, world), r = riding(state, world);
+  const file = p.studyFile || Object.entries(p.fileMastery || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'transport';
+  const clients = (p.office?.book?.clients || []).filter((c) => c.status === 'active');
+  const be = Object.values(state.house?.byElections || {}).find((b) => b.status === 'called');
+  const arc = Object.values(state.arcs || {}).find((x) => x.status === 'open');
+  return {
+    P: pos(state), m, p, r, hasRiding: !!r, place: r ? place(r) : hb.town, town: hb.town, provName: hb.provName || 'the province', legislature: hb.legislature || 'the legislature',
+    cases: (p.caseQueue || []).length, file, committee: p.house?.committee || null, sitting: !!isSitting(world, state.week),
+    campaign: !!state.flags?.campaign, outlet: world.outletById?.[p.outlet]?.name || 'the paper', clients, be: be ? (world.ridingById[be.ridingId]?.name || 'a riding') : null,
+    arc: arc ? (world.arcById?.[arc.id]?.title || arc.title || 'the open matter') : null, assoc: p.association?.health ?? 60, account: p.money?.riding ?? 0,
+    fr: p.native === 'fr', family: p.family, partyName: p.party && !['IND', 'OTH'].includes(p.party) && partyLong(p.party) ? `the ${partyLong(p.party)} party` : 'the party',
+  };
+}
+/** Why the staff put a block in the week, in the position's own terms. */
+function reasonFor(id, c) {
+  const { m, P } = c;
+  const R = {
+    casework: () => (c.cases ? `${c.cases} file${c.cases === 1 ? '' : 's'} open at the constituency office` : 'Casework: the files that come in on Monday'),
+    clinic: () => `A Saturday clinic in ${c.place}: the people who never write`,
+    events_circuit: () => (m.local < 45 ? `Be seen in the riding: standing at home is ${Math.round(m.local)}` : `The ${c.place} circuit: suppers, legion halls and the fair`),
+    door_knock: () => (P === 'candidate' ? `On the doors in ${c.place}: every name goes on the card file` : `On the doors in ${c.place}, between elections, when it counts most`),
+    coffee_row: () => `Coffee row in ${c.place}: hear it before the weekly prints it`,
+    school_visit: () => 'A school and a seniors\' home: the photographs the weekly runs',
+    riding_exec: () => (c.assoc < 45 ? `The association is at ${Math.round(c.assoc)}: the executive needs to see you` : 'The riding executive meets: keep the president on side'),
+    membership_drive: () => (P === 'organiser' ? 'A membership drive: the lists the national director reads' : 'A membership drive: the members who vote at the nomination'),
+    fundraising_calls: () => (c.hasRiding ? `The riding account stands at ${money(c.account)}: calls to last year's donors` : ['lobbyist', 'business', 'union'].includes(P) ? `Calls for ${c.partyName}: the finance committee remembers who raises` : `Money for ${c.partyName}: the national office keeps the list`),
+    phone_bank: () => 'Call through the membership list: who is still with you',
+    committee_work: () => `${c.committee || 'Committee'}: where files are won`,
+    house_duty_extra: () => 'Extra House duty: the whip counts who stays for the votes',
+    social_circuit: () => (m.caucus < 40 ? 'Caucus colleagues need to know you' : 'The receptions on the Hill: who is talking to whom'),
+    mentor_lunch: () => 'Lunch with an old hand who has seen five Parliaments',
+    cultivate_journalist: () => (m.press < 30 ? 'The Gallery barely knows your name' : P === 'union' ? 'A labour reporter who will call you first on the next strike' : 'Keep a reporter on side before you need one'),
+    petition: () => `A petition from ${c.place}, presented in the House`,
+    written_question: () => 'A written question on the Order Paper: the department has to answer',
+    file_study: () => `The ${FILE_WORD(c.file)} file: know it cold`,
+    briefing_books: () => (P === 'media' ? 'The departmental reports nobody else in the Gallery reads' : P === 'lobbyist' ? 'The estimates and the regulations: where a client\'s case is won' : `The briefing books on ${FILE_WORD(c.file)}`),
+    regional_tour: () => (P === 'organiser' ? 'A tour of the ridings that have no candidate yet' : `Speak in the ridings next door for ${c.partyName}`),
+    language_lessons: () => (c.fr ? 'English lessons: the Gallery asks its questions in both languages' : 'French lessons: a question answered in both languages travels further'),
+    nomination_work: () => (P === 'organiser' ? 'A nomination meeting to organise: the party wants a candidate in place' : `The nomination in ${c.place}: sign up the members who will vote`),
+    senate_sitting: () => (c.sitting ? 'The Senate sits: the bills come up from the House' : 'The Senate\'s business: the bills that will come up'),
+    senate_committee: () => `A Senate committee study on ${FILE_WORD(c.file)}: the report the House will have to read`,
+    senate_region: () => `${c.provName}'s case: the region expects its senator to speak for it`,
+    war_room: () => 'The issues desk: your principal needs the line by eight in the morning',
+    travel_principal: () => 'On the road with your principal: the speech, the hotel and the scrum after',
+    brief_principal: () => 'Brief your principal before the week\'s questions',
+    speechwrite: () => 'The speech for Thursday night, and the remarks for Saturday',
+    organiser_calls: () => 'Riding presidents who hear from headquarters stay loyal',
+    organiser_road: () => 'A weekend on the road: the ridings the party must hold',
+    write_story: () => `${c.outlet} wants copy: the desk keeps a hole for you`,
+    work_sources: () => 'Your sources: the call before the story is the story',
+    gallery_watch: () => 'Question Period from the Gallery: the story is often in the supplementary',
+    read_papers: () => 'The papers, the wires and the Order Paper: what everyone else has',
+    mla_house: () => `${c.legislature.replace(/^./, (x) => x.toUpperCase())} sits: the government's bills and your questions`,
+    mla_office: () => `Your provincial office in ${c.town}: the files Queen's Park, Quebec or Regina sends back`.replace(/Queen's Park, Quebec or Regina/, c.legislature),
+    city_hall: () => `Council business at ${c.town} City Hall: budgets, by-laws and the ratepayers`,
+    town_rounds: () => `Main street in ${c.town}: the rink, the legion and the coffee shops`,
+    client_files: () => (c.clients.length ? `The client files: ${c.clients.slice(0, 3).map((x) => x.name).join(', ')}` : 'The firm\'s files: the next client is in them'),
+    hill_rounds: () => 'Walk the Hill: offices, corridors and the Parliamentary Restaurant',
+    union_office: () => 'The union office: grievances, the executive and the strike fund',
+    shop_floor: () => 'The shop floor: the members want to see the president',
+    run_firm: () => 'The company: the board meets, and the bank wants figures',
+    business_lunch: () => 'Lunch at the Rideau Club and the Chamber: who is up, who is down',
+    arc_work: () => `An open matter: ${c.arc}`,
+    byelection_help: () => `The ${c.be} by-election: ${c.partyName} counts who comes`,
+    canvass: () => 'Canvass: the campaign is on and every vote is identified on the doors',
+    gotv: () => 'Get out the vote: drivers, phones and scrutineers',
+    all_candidates_debate: () => 'The all-candidates debate in the church basement',
+    endorsements: () => 'Chase the endorsements: the mayor, the union and the chamber',
+    local_ads: () => 'Local ads: the weekly, the radio and the lawn signs',
+    campaign_media: () => 'Open-line radio and the campaign interviews',
+    leader_tour_stop: () => 'The leader\'s tour stops here: a hall to fill',
+    platform_plank: () => 'A plank for the platform: headquarters is writing it now',
+    debate_prep: () => 'Help prepare the leader for the television debate',
+    rest: () => (m.stress > 65 ? `Rest: stress is at ${Math.round(m.stress)}, and it shows` : 'Rest: an evening and a Sunday with the telephone off'),
+    family_time: () => (m.family < 45 ? 'Family time: home is fraying' : 'Family time: Sunday dinner and the hockey game'),
+    exercise: () => 'A walk, a skate or a swim: the doctor said so',
+  };
+  return (R[id] || (() => ACTIVITIES[id]?.label || id))();
+}
+
+/** What this quarter's objectives, promises and open matters want: {acts: {id: {hours, weight, reason}}, work: {id: reason}}. */
+function weekWants(state, world, c, avail) {
+  const p = state.player, acts = {}, work = {};
+  const want = (id, hours, weight, reason) => { if (!avail.has(id)) return; const w = acts[id]; if (!w || w.weight < weight) acts[id] = { hours: Math.max(hours, w?.hours || 0), weight, reason }; };
+  // the quarter's objectives (careers.js): hours on named activities, the position's own work
+  const ctr = objCounters(state);
+  for (const set of (p.objectives || []).filter((s) => s.quarter === p.objectiveQuarter && s.status === 'open')) {
+    for (const it of set.items.filter((x) => !x.done)) {
+      const def = (OBJECTIVES[set.patron] || []).find((o) => o.id === it.key) || (it.key === 'tour' ? { test: 'hours', acts: ['regional_tour'], n: 4 } : null);
+      if (!def) continue;
+      const who = `Objective for ${set.patron === 'caucus' && c.P !== 'mp' && c.P !== 'senator' ? 'the party' : PATRON_WORD[set.patron] || 'your patrons'}`;
+      if (def.test === 'hours') {
+        const done = def.acts.reduce((n, a) => n + (ctr.hours?.[a] || 0), 0);
+        const left = Math.max(0, def.n - done);
+        const a = def.acts.find((x) => avail.has(x));
+        if (a && left > 0) want(a, Math.min(left, 8), 4, `${who}: ${lowerKeep(it.text)}`);
+      } else if (def.test === 'work') for (const id of def.ids) work[id] ||= `${who}: ${lowerKeep(it.text)}`;
+      else if (def.test === 'exec') want('riding_exec', 2, 3.5, `${who}: ${lowerKeep(it.text)}`);
+      else if (def.test === 'members') want('membership_drive', 6, 3, `${who}: ${lowerKeep(it.text)}`);
+      else if (def.test === 'raised') want('fundraising_calls', 5, 3.5, `${who}: ${lowerKeep(it.text)}`);
+    }
+  }
+  // promises: side quests and lobby promises (an activity, or a piece of the position's own work)
+  for (const q of (p.office?.quests || []).filter((x) => x.status === 'active')) for (const s of q.steps) {
+    if (s.done >= s.times) continue;
+    if (ACTIVITIES[s.activity] && !ACTIVITIES[s.activity].writes) want(s.activity, ACTIVITIES[s.activity].hours[0] * Math.max(1, Math.min(2, s.times - s.done)), 5, `For "${q.title}"${q.due ? `, due week ${q.due}` : ''}`);
+    else if ((POSITION_WORK[c.P] || []).some((w) => w.id === s.activity)) work[s.activity] = `For "${q.title}"`;
+  }
+  // open matters: an arc, a by-election, the campaign
+  if (c.arc) want('arc_work', 4, 3, null);
+  if (c.be) want('byelection_help', 6, c.P === 'organiser' ? 4 : 2, null);
+  for (const id of ['canvass', 'gotv', 'all_candidates_debate', 'endorsements', 'campaign_media', 'local_ads', 'leader_tour_stop', 'platform_plank', 'debate_prep']) if (avail.has(id)) want(id, ACTIVITIES[id].hours[0] + (id === 'canvass' ? 4 : 0), id === 'canvass' || id === 'gotv' ? 5 : 3.5, null);
+  // open cases, the committee seat, the press and the party room
+  if (c.cases > 4) want('casework', Math.min(10, c.cases), 3 + c.cases / 4, null);
+  if (c.committee && c.sitting) want('committee_work', 6, 3.5, null);
+  if (c.m.local < 45 && c.hasRiding) want('events_circuit', 5, 3.5, null);
+  if (c.m.press < 30) want('cultivate_journalist', 2, 2.5, null);
+  if (c.clients.length) want('client_files', Math.min(12, 4 + 2 * c.clients.length), 4, null);
+  return { acts, work };
+}
+const EMPH = F({
+  staff: { home: 1, capital: 1, campaign: 1, any: 1 },
+  home: { home: 2.6, capital: 0.35, campaign: 1.2, any: 0.8 },
+  capital: { home: 0.35, capital: 2.6, campaign: 0.8, any: 1 },
+  campaign: { home: 1.3, capital: 0.4, campaign: 3.5, any: 0.6 },
+});
+function altLabel(id, c) {
+  if (id === 'home') return c.hasRiding ? 'A riding-heavy week' : c.P === 'mayor' ? `A week at home in ${c.town}` : c.P === 'union' ? 'A week with the members' : c.P === 'business' ? 'A week at the company' : `A week at home in ${c.town}`;
+  if (id === 'capital') return c.P === 'mla' ? `A week at ${c.legislature}` : c.P === 'media' ? 'A Gallery-heavy week' : 'An Ottawa-heavy week';
+  if (id === 'campaign') return c.campaign || c.be ? 'A campaign week' : c.P === 'organiser' ? 'A week building the machine' : 'A week building for the campaign';
+  return 'The staff\'s week';
+}
+/** The position's own work the week could carry: [{id, label, hours, reason, where, score}] (candidates: least done first). */
+function workOptions(state, world, wants) {
+  const p = state.player;
+  const prep = p.candPrep?.ridingId === p.ridingId ? p.candPrep : {};
+  const st = pos(state) === 'candidate' ? candStakes(state, world) : null;
+  const done = p.office?.work || [];
+  return workFor(state, world).filter((w) => w.available !== false && !w.done && !(w.cost && (p.money?.personal ?? 0) < w.cost)).map((w) => {
+    const recent = done.filter((x) => x.id === w.id && x.week >= state.week - 6).length;
+    const score = (wants.work[w.id] ? 6 : 2) - recent * 0.8 + (w.needs === 'by' ? 3 : 0) - (prep[w.prep] || 0) * 0.5 + ((w.id.length + state.week) % 3) * 0.1;
+    return { id: w.id, label: w.label, hours: w.hours, reason: wants.work[w.id] || (st ? st.word : w.note), where: WORK_WHERE[w.id] || 'any', score };
+  });
+}
+function buildWeek(state, world, c, opts, emph, room, inv, targetCap = WEEK.target) {
+  const { cands, workOpts } = opts;
+  const E = EMPH[emph];
+  const m = c.m;
+  // the rest block first: deliberate, bigger when stress is up; family where there is one
+  const restBlock = [];
+  const restH = (m.stress > 65 ? 14 : m.stress > 45 ? 10 : 8) + (targetCap < WEEK.target ? 4 : 0);
+  if (opts.avail.has('rest')) restBlock.push({ activityId: 'rest', hours: restH, reason: reasonFor('rest', c) });
+  if (c.family && c.family !== 'single' && opts.avail.has('family_time')) restBlock.push({ activityId: 'family_time', hours: m.family < 45 ? 10 : 6, reason: reasonFor('family_time', c) });
+  let restTot = restBlock.reduce((n, a) => n + a.hours, 0);
+  const target = Math.min(room, targetCap);
+  let workRoom = Math.max(0, Math.min(room - restTot, WEEK.workCap - inv, target - restTot));
+  // the position's own work: two or three pieces, the ones objectives and promises want first
+  const nWork = emph === 'campaign' || (pos(state) === 'candidate' && candStakes(state, world).near >= 0.7) ? 3 : 2;
+  const work = [];
+  let wh = 0;
+  for (const w of workOpts.slice().sort((a, b) => b.score * E[b.where] - a.score * E[a.where])) {
+    if (work.length >= nWork) break;
+    if (wh + w.hours > workRoom * 0.45) continue;
+    work.push({ id: w.id, label: w.label, hours: w.hours, reason: w.reason });
+    wh += w.hours;
+  }
+  // activities by score, at their proposed hours, within the room left
+  const order = cands.map((x) => ({ ...x, s: x.weight * (E[x.where] ?? 1) })).sort((a, b) => b.s - a.s || (a.id < b.id ? -1 : 1));
   const plan = [];
-  let used = 0;
-  for (const w of want) {
-    const d = ACTIVITIES[w.activityId];
-    let h = clamp(w.hours, d.hours[0], d.hours[1]);
-    if (d.step) h = Math.round(h / d.step) * d.step;
-    if (used + h > free) h = d.step ? Math.floor((free - used) / d.step) * d.step : free - used;
-    if (h < d.hours[0] || h <= 0) continue;
-    plan.push({ activityId: w.activityId, hours: h });
+  let used = wh;
+  const fit = (id, h) => { const d = ACTIVITIES[id]; h = clamp(h, d.hours[0], d.hours[1]); if (d.step) h = Math.round(h / d.step) * d.step; return h; };
+  for (const x of order) {
+    if (x.s < 0.5) continue;
+    let h = fit(x.id, x.hours * (E[x.where] >= 2 ? 1.5 : 1));
+    if (used + h > workRoom) { const d = ACTIVITIES[x.id]; h = d.step ? Math.floor((workRoom - used) / d.step) * d.step : workRoom - used; }
+    if (h < ACTIVITIES[x.id].hours[0] || h <= 0) continue;
+    plan.push({ activityId: x.id, hours: h, reason: x.reason, s: x.s });
     used += h;
   }
-  if (work.length) why.unshift(`${work.map((w) => w.label).join('; ')} (${workHours} h). ${candStakes(state, world).word}`);
-  return { plan, why: why.slice(0, 5), hours: used + workHours, work, workHours };
+  // top up toward the target: more of what matters most, then a longer rest
+  for (let pass = 0; pass < 6 && used < workRoom; pass++) {
+    for (const a of plan) {
+      const d = ACTIVITIES[a.activityId], st = d.step || 1;
+      if (used + st > workRoom || a.hours + st > d.hours[1] || a.hours >= (pass + 2) * Math.max(d.hours[0], 2)) continue;
+      a.hours += st; used += st;
+    }
+  }
+  if (opts.avail.has('exercise') && used + restTot + 2 <= target) restBlock.push({ activityId: 'exercise', hours: m.stress > 45 ? 3 : 2, reason: reasonFor('exercise', c) }), restTot += restBlock[restBlock.length - 1].hours;
+  for (const a of restBlock) {
+    const cap = a.activityId === 'rest' ? 16 : a.activityId === 'family_time' ? 12 : 4;
+    while (used + restTot < Math.min(60, room) && a.hours + 1 <= cap) { a.hours += 1; restTot += 1; }
+  }
+  const out = [...plan.map(({ s, ...a }) => a), ...restBlock];
+  const hours = out.reduce((n, a) => n + a.hours, 0) + wh;
+  return { plan: out, work, workHours: wh, hours };
+}
+/**
+ * The staff's proposal for the week, and two or three alternatives. free0 is the free hours less a reserve; the
+ * invitations the staff would accept (caucus, House duty, the trip home) come out of it too.
+ */
+export function proposeSchedule(state, world, free0, available) {
+  const c = weekCtx(state, world);
+  const avail = new Set(available.filter((a) => a.available && !a.writes).map((a) => a.id));
+  const acc = new Set(state.player.acceptBlocks || []);
+  const blocks = fixedBlocks(state, world);
+  const take = new Set(invitationIds(state, world).filter((id) => !(state.player.skipBlocks || []).includes(id) && !acc.has(id)));
+  const inv = blocks.filter((b) => !b.accepted && (take.has(b.id) || (b.id === 'travel' && (take.has('house_duty') || acc.has('house_duty'))))).reduce((n, b) => n + (Number(b.hours) || 0), 0);
+  const fixedAcc = blocks.filter((b) => b.accepted).reduce((n, b) => n + (Number(b.hours) || 0), 0);
+  const room = Math.max(0, free0 - inv);
+  const wants = weekWants(state, world, c, avail);
+  const cands = [];
+  const seen = new Set();
+  for (const [id, h, w, where] of WEEK_BASE[c.P] || WEEK_BASE.mp) {
+    if (!avail.has(id)) continue;
+    const x = wants.acts[id];
+    cands.push({ id, hours: Math.max(h, x?.hours || 0), weight: w + (x?.weight || 0), where, reason: x?.reason || reasonFor(id, c) });
+    seen.add(id);
+  }
+  for (const [id, x] of Object.entries(wants.acts)) if (!seen.has(id) && !['rest', 'family_time', 'exercise'].includes(id)) cands.push({ id, hours: x.hours, weight: 1 + x.weight, where: ACTIVITIES[id].group === 'campaign' || id === 'byelection_help' ? 'campaign' : ACTIVITIES[id].group === 'ottawa' ? 'capital' : ACTIVITIES[id].group === 'riding' ? 'home' : 'any', reason: x.reason || reasonFor(id, c) });
+  const opts = { cands, workOpts: workOptions(state, world, wants), avail };
+  const inv2 = inv + fixedAcc;
+  const main = buildWeek(state, world, c, opts, 'staff', room, inv2);
+  const why = [...main.work.map((w) => `${w.label} (${w.hours} h): ${w.reason}`), ...main.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${a.reason}`)];
+  if (main.work.length) why.unshift(`${main.work.map((w) => w.label).join('; ')} (${main.workHours} h). ${pos(state) === 'candidate' ? candStakes(state, world).word : 'Your own work first: nobody else in the building can do it.'}`);
+  const alts = [];
+  const hasCamp = c.campaign || !!c.be || ['candidate', 'organiser'].includes(c.P) || cands.some((x) => x.where === 'campaign' && x.weight >= 3) || opts.workOpts.some((w) => w.where === 'campaign');
+  for (const id of ['home', 'capital', ...(hasCamp ? ['campaign'] : [])]) {
+    const w = buildWeek(state, world, c, opts, id, room, inv2);
+    const sig = (x) => JSON.stringify([x.plan.map((a) => `${a.activityId}${a.hours}`), x.work.map((a) => a.id)]);
+    if (sig(w) === sig(main) || alts.some((a) => sig(a) === sig(w))) continue;
+    alts.push({ id, label: altLabel(id, c), ...w, why: [...w.work.map((x) => `${x.label} (${x.hours} h): ${x.reason}`), ...w.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${a.reason}`)] });
+  }
+  // a position whose week is all in one place gets a lighter week beside it: the same work, more of Sunday
+  if (alts.length < 2) {
+    const w = buildWeek(state, world, c, opts, 'staff', room, inv2, 62);
+    alts.push({ id: 'light', label: 'A lighter week', ...w, why: [...w.work.map((x) => `${x.label} (${x.hours} h): ${x.reason}`), ...w.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${a.reason}`)] });
+  }
+  return { plan: main.plan, why, hours: main.hours, work: main.work, workHours: main.workHours, alts: alts.slice(0, 3), label: altLabel('staff', c) };
 }
 /**
  * A player who becomes a candidate mid-week (a nomination, a by-election contested) finds the staff's proposal
@@ -457,13 +686,26 @@ export function proposeSchedule(state, world, free0, available) {
 export function amendProposal(state, world) {
   const o = ensureOffice(state);
   const pr = o.proposal, p = state.player;
-  if (!pr || pr.week !== state.week || pr.status !== 'proposed' || pr.work?.length) return null;
-  const sugg = (p.hours.suggested || []).reduce((n, a) => n + a.hours, 0);
-  const work = proposeWork(state, world, Math.max(0, freeHours(state) - sugg - 4));
-  if (!work.length) return null;
-  pr.work = work; pr.workHours = work.reduce((n, w) => n + w.hours, 0); pr.hours = (pr.hours || 0) + pr.workHours;
-  pr.why = [`${work.map((w) => w.label).join('; ')} (${pr.workHours} h). ${candStakes(state, world).word}`, ...(pr.why || [])].slice(0, 5);
+  if (!pr || pr.week !== state.week || pr.status !== 'proposed') return null;
+  // a change of position redraws the whole week (a staffer's issues desk is no candidate's work)
+  const sp = proposeSchedule(state, world, Math.max(0, freeHours(state) - WEEK.reserve), availableActivities(state, world));
+  Object.assign(pr, { plan: sp.plan, why: sp.why, hours: sp.hours, work: sp.work, workHours: sp.workHours, alts: sp.alts, label: sp.label, chosen: 'staff', options: null });
+  if (!(p.hours.standing || []).length) p.hours.suggested = sp.plan.map((a) => ({ ...a }));
   return pr;
+}
+/** Take one of the staff's other weeks instead (home-heavy, capital-heavy, campaign): it becomes the suggestion. */
+export function chooseAlternative(state, world, id) {
+  const o = ensureOffice(state);
+  const pr = o.proposal;
+  if (!pr || pr.week !== state.week) return { ok: false, error: 'No proposal this week.' };
+  if (pr.workDone) return { ok: false, error: 'The week is already under way.' };
+  pr.options ||= [{ id: 'staff', label: pr.label || 'The staff\'s week', plan: pr.plan, work: pr.work, workHours: pr.workHours, hours: pr.hours, why: pr.why }, ...(pr.alts || [])];
+  const alt = pr.options.find((x) => x.id === id);
+  if (!alt) return { ok: false, error: 'Not one of the staff\'s weeks.' };
+  pr.alts = pr.options.filter((x) => x.id !== id);
+  Object.assign(pr, { plan: alt.plan, work: alt.work, workHours: alt.workHours, hours: alt.hours, why: alt.why, label: alt.label, chosen: id, status: 'proposed' });
+  state.player.hours.suggested = alt.plan.map((a) => ({ ...a }));
+  return { ok: true, proposal: pr };
 }
 /** Do the proposal's own work (accepting the staff's week): each item once, if the hours are still there. */
 export function doProposalWork(state, world) {
@@ -643,20 +885,6 @@ export function workFor(state, world) {
   const list = workList(state, world);
   const done = state.player.office?.work || [];
   return list.map((w) => { const last = done.filter((x) => x.id === w.id && x.narration).slice(-1)[0]; return { ...w, done: done.some((x) => x.week === state.week && x.id === w.id), told: last && last.week >= state.week - 1 ? last.narration : null }; });
-}
-/** The candidate's work the staff would put in the week: the least-done first, more of it as an election nears. */
-function proposeWork(state, world, free) {
-  if (pos(state) !== 'candidate') return [];
-  const prep = state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {};
-  const st = candStakes(state, world);
-  const n = st.near >= 0.7 ? 3 : 2;
-  const open = workFor(state, world).filter((w) => w.available !== false && !w.done && !(w.cost && (state.player.money?.personal ?? 0) < w.cost));
-  // the by-election next door comes first when one is on (the party remembers); then whatever is least done
-  const order = open.sort((a, b) => (b.needs === 'by') - (a.needs === 'by') || (prep[a.prep] || 0) - (prep[b.prep] || 0) || ((a.id + state.week).length % 3) - ((b.id + state.week).length % 3));
-  const out = [];
-  let h = 0;
-  for (const w of order) { if (out.length >= n) break; if (h + w.hours > free) continue; out.push({ id: w.id, label: w.label, hours: w.hours }); h += w.hours; }
-  return out;
 }
 function rollWork(state, key, attr) {
   const rng = rngFor(state, `work_${key}_${state.week}`);

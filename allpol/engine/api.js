@@ -175,6 +175,8 @@ export class Game {
     this.changed();
     return r;
   }
+  /** Take one of the staff's other weeks (home-heavy, capital-heavy, campaign) as this week's suggestion. */
+  chooseWeek(id) { this.requireOpen(); const r = office.chooseAlternative(this.state, this.world, id); this.changed(); return r; }
   handleRequest(id, how) { this.requireOpen(); const r = office.handleRequest(this.state, this.world, id, how); this.changed(); return r; }
   openHiring(role) { const r = office.openHiring(this.state, role); this.changed(); return r; }
   hireStaff(role, id) { const r = office.hire(this.state, role, id); this.changed(); return r; }
@@ -395,6 +397,46 @@ export class Game {
     return r;
   }
   playCard(cardId, choiceId) { this.requireOpen(); const r = play(this.state, this.world, cardId, choiceId); this.changed(); return r; }
+  /**
+   * Free `hours` from the week's plan (batch 7: a card or a call that needs hours the plan has taken): trims the
+   * plan's lowest rows first (the last ones the staff put in), leaving the rest block for last. Returns what it cut.
+   */
+  freeFromPlan(hours) {
+    this.requireOpen();
+    const p = this.state.player;
+    let need = Math.round((hours - freeHoursOf(this.state)) * 100) / 100;
+    if (need <= 0) return { ok: true, freed: 0, trimmed: [] };
+    const plan = (p.hours.plan || []).map((a) => ({ ...a }));
+    const restish = (id) => ['rest', 'family_time', 'exercise'].includes(id);
+    const order = [...plan.keys()].reverse().sort((a, b) => restish(plan[a].activityId) - restish(plan[b].activityId));
+    const trimmed = [];
+    let freed = 0;
+    for (const i of order) {
+      if (need <= 1e-9) break;
+      const a = plan[i], d = ACTIVITIES[a.activityId] || { hours: [0, 99], step: 1 };
+      const st = d.step || 1, was = a.hours;
+      while (need > 1e-9 && a.hours > 0) {
+        if (a.hours - st >= Math.max(d.hours[0], st) || d.hours[0] === 0) { const cut = Math.min(st, a.hours); a.hours = Math.round((a.hours - cut) * 100) / 100; need -= cut; freed += cut; }
+        else { need -= a.hours; freed += a.hours; a.hours = 0; }
+      }
+      if (a.hours !== was) trimmed.push({ activityId: a.activityId, label: d.label || a.activityId, from: was, to: a.hours });
+    }
+    p.hours.plan = plan.filter((a) => a.hours > 0);
+    this.changed();
+    return { ok: need <= 1e-9, freed: Math.round(freed * 100) / 100, trimmed };
+  }
+  /** Free the hours a card's choice needs from the plan, then play it: one click. */
+  playCardFreeing(cardId, choiceId) {
+    const c = this.world.cardById?.[cardId], ch = c?.choices?.find((x) => x.id === choiceId);
+    if (!ch) return { ok: false, error: 'Unknown choice.' };
+    const planned = (this.state.player.hours.plan || []).reduce((n, a) => n + a.hours, 0);
+    if ((ch.hours || 0) > freeHoursOf(this.state) + planned + 1e-9) return { ok: false, error: `Even with the plan cleared, ${ch.hours} h will not fit this week.` };
+    const f = this.freeFromPlan(ch.hours || 0);
+    if (!f.ok) return { ok: false, error: `Even with the plan trimmed, ${ch.hours} h will not fit this week.` };
+    const r = this.playCard(cardId, choiceId);
+    if (r.ok !== false) r.freed = f;
+    return r;
+  }
   discardCard(cardId) { const r = discard(this.state, cardId); this.changed(); return { ok: r }; }
   startArc(templateId, opts = {}) { this.requireOpen(); const r = openArc(this.state, this.world, templateId, opts); this.changed(); return r; }
   respondStorylet(id, choiceId) { const r = storylet(this.state, this.world, id, choiceId); this.changed(); return r; }
