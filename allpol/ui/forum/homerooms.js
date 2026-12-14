@@ -58,7 +58,7 @@ export function makeHomeRooms({ P }) {
       { id: 'cou-members', title: 'Around the council table', starter: CL, week: wk(), order: 2, tags: ['Council'], posts: [P('system', null, wk(), 1, '18:30', f.council.map((m) => `${m.name} (ward ${m.ward}): ${m.lean}`).join('. ') + '.', { id: 'cou-mem-0' })] },
       { id: 'cou-money', title: `${cap(f.grant.project)}, and the municipal budget`, starter: CL, week: wk(), order: 3, tags: ['Grant', 'Budget'], posts: [
         P('system', null, wk(), 2, '10:00', `The application to Ottawa under ${f.grant.program} for $${f.grant.amount} million: ${f.grant.stageWord}.`, { id: 'cou-g-0' }),
-        P('system', null, wk(), 2, '10:10', `The ${f.budget.year} budget: a mill rate of ${f.budget.millRate}, a shortfall of ${money(f.budget.shortfall)}, ${f.budget.stage}.`, { id: 'cou-b-0' }),
+        P('system', null, wk(), 2, '10:10', (f.budget.stage === 'adopted' && f.budget.adoptedYear ? `The ${f.budget.adoptedYear} budget is adopted: a mill rate of ${f.budget.millRate}${f.budget.shortfall ? `, with ${money(f.budget.shortfall)} carried forward` : ''}.` : `The ${f.budget.year} budget: a mill rate of ${f.budget.millRate}, a shortfall of ${money(f.budget.shortfall)}, ${f.budget.stage}.`), { id: 'cou-b-0' }),
       ] },
       workThread('cou-work', 'From the mayor\'s office', 'mayor_', CL),
     ].filter(Boolean);

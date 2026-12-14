@@ -113,3 +113,17 @@ test('desk-mode copy knows a departure: the papers, the forum talk, the advice a
   assert.match(ans, /Party membership has three states/);
   assert.ok(g.view('wrap').party.lines.length >= 1, 'the turn report has it');
 });
+
+test('a career moment leads the papers: leaving the party is a front page, not paragraph six', async () => {
+  const g = await start('mp', 117);
+  await turns(g, 'member', 1);
+  g.partyAct('leave', { reason: 'principle', text: GOOD });
+  await g.endWeek();
+  const feed = g.state.press.feed[g.week];
+  const sur = g.state.player.name.split(' ').slice(-1)[0];
+  const leads = feed.pages.filter((p) => new RegExp(sur).test(p.lead.headline));
+  assert.ok(leads.length >= 2, `the player's departure leads at least two papers: ${feed.pages.map((p) => p.lead.headline).join(' | ')}`);
+  const heads = feed.pages.map((p) => p.lead.headline.toLowerCase());
+  assert.equal(new Set(heads).size, heads.length, 'each paper its own headline');
+  assert.match(leads[0].lead.body.join(' '), /independent/);
+});

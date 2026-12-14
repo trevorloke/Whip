@@ -316,8 +316,9 @@ export function ridingView(state, world) {
   const p = state.player;
   const r = world.ridingById[p.ridingId];
   const ind = safe(() => indicatorsAt(state, world), null);
-  if (p.ridingDeferred) { const hb = homeBase(state, world), pos = p.position || 'mp'; return {
-    none: true, riding: { id: null, name: 'No riding chosen', prov: null, region: null, setting: null, language: null, margin1979: null },
+  // a mayor or an MLA keeps a federal riding only as an address: their home is City Hall or the provincial office
+  if (p.ridingDeferred || ['mayor', 'mla'].includes(p.position)) { const hb = homeBase(state, world), pos = p.position || 'mp'; return {
+    none: true, riding: !p.ridingDeferred && r ? { id: r.id, name: r.name, prov: r.prov, region: r.region, setting: r.setting, language: r.language, margin1979: r.marginPct ?? r.margin ?? null } : { id: null, name: 'No riding chosen', prov: null, region: null, setting: null, language: null, margin1979: null },
     // home, as the position has it: a mayor's City Hall, an MLA's provincial office, or the home town (optional)
     home: { town: hb.town, prov: hb.prov, provName: hb.provName, kind: pos === 'mayor' ? 'city' : pos === 'mla' ? 'mla' : pos === 'media' ? null : 'town',
       label: pos === 'mayor' ? `${p.present?.place || hb.town}: City Hall` : pos === 'mla' ? `${p.present?.place || hb.town}: the provincial constituency office` : pos === 'media' ? null : 'Home town (optional)' },

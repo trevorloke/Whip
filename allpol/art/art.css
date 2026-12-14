@@ -622,7 +622,8 @@
 .ap-poster { margin: 0; width: 240px; max-width: 100%; background: #f6f1e4; color: #1c1a17; border: 6px solid var(--pc); box-shadow: 0 8px 20px #000a; display: grid; position: relative; font-family: var(--ap-cond); text-align: center; }
 .ap-poster-face svg { width: 100%; height: auto; display: block; }
 .ap-poster-text { display: flex; flex-direction: column; padding: 8px 8px 12px; background: var(--pc); color: #fff; }
-.ap-poster-vote { font: 700 13px var(--ap-cond); letter-spacing: .4em; } .ap-poster-name { font: 700 26px/1 var(--ap-cond); letter-spacing: .02em; } .ap-poster-riding { font: 13px var(--ap-sans); } .ap-poster-slogan { font: italic 14px var(--ap-serif); margin-top: 4px; color: #f6d27a; }
+.ap-poster-vote { font: 700 13px var(--ap-cond); letter-spacing: .4em; } .ap-poster-name { font: 700 26px/1 var(--ap-cond); letter-spacing: .02em; } .ap-poster-riding { font: 13px var(--ap-sans); } .ap-poster-slogan { font: italic 600 14px var(--ap-serif); margin-top: 4px; color: #fff; text-shadow: 0 1px 2px #0008; }
+.ap-poster--card .ap-poster-vote { letter-spacing: .25em; font-size: 12px; }
 .ap-poster-emblem { position: absolute; right: 6px; top: 6px; }
 
 /* cartoons */

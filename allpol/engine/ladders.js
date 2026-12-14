@@ -169,6 +169,9 @@ export function ladderMerit(state) {
 /** The next municipal, provincial or federal election week the ladder knows of (null when none is scheduled). */
 export function electionWeek(state, kind) {
   const w = state.week;
+  // a sitting mayor or member has a date of their own (the council panel's and the staff's): one date everywhere
+  const due = state.player?.files?.civic?.dueWeek;
+  if (due && due >= w && state.player.files.civic.kind === kind) return due;
   if (kind === 'municipal') { const first = 70; return w <= first ? first : first + Math.ceil((w - first) / 156) * 156; }
   if (kind === 'provincial') { const first = 88; return w <= first ? first : first + Math.ceil((w - first) / 208) * 208; }
   return null;   // federal: the general election decides (continuity.js)

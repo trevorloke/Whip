@@ -37,10 +37,15 @@ function control(field, opt, look, uid) {
 
 /** Campaign-poster preview: the caricature on a period election poster with the party emblem and slogan. */
 export function posterPreview(look, opts = {}) {
+  const L = normalizeLook(look);
+  // not everyone runs for a seat: a reporter gets a press card, a senator, a mayor or a lobbyist a portrait card
+  if (opts.mode === 'card') {
+    const pc = opts.party && PARTY[opts.party] && !opts.neutral ? PARTY[opts.party].color : '#2b2d33';
+    return `<figure class="ap-poster ap-poster--card" style="--pc:${pc}"><div class="ap-poster-face">${renderCaricature(L, { idPrefix: freshId('ab'), size: 150, expression: 'smile', background: opts.neutral ? 'paper' : (PARTY[opts.party] ? opts.party : 'paper') })}</div><div class="ap-poster-text"><span class="ap-poster-vote">${esc(String(opts.kicker || '').toUpperCase())}</span><b class="ap-poster-name">${esc((opts.name || 'Your Name').toUpperCase())}</b>${opts.role ? `<span class="ap-poster-riding">${esc(opts.role)}</span>` : ''}${opts.slogan ? `<span class="ap-poster-slogan">${esc(opts.slogan)}</span>` : ''}</div></figure>`;
+  }
   const p = PARTY[opts.party] ? opts.party : 'PC';
   const P = PARTY[p];
-  const L = normalizeLook(look);
-  return `<figure class="ap-poster ap-party--${p}" style="--pc:${P.color}"><div class="ap-poster-face">${renderCaricature(L, { idPrefix: freshId('ab'), size: 150, expression: 'smile', background: p })}</div><div class="ap-poster-text"><span class="ap-poster-vote">VOTE</span><b class="ap-poster-name">${esc((opts.name || 'Your Name').toUpperCase())}</b><span class="ap-poster-riding">${esc(opts.riding || 'Your riding')}</span><span class="ap-poster-slogan">${esc(opts.slogan || 'A strong voice for home')}</span></div><div class="ap-poster-emblem">${emblem(p, { size: 46 })}</div></figure>`;
+  return `<figure class="ap-poster ap-party--${p}" style="--pc:${P.color}"><div class="ap-poster-face">${renderCaricature(L, { idPrefix: freshId('ab'), size: 150, expression: 'smile', background: p })}</div><div class="ap-poster-text"><span class="ap-poster-vote">VOTE</span><b class="ap-poster-name">${esc((opts.name || 'Your Name').toUpperCase())}</b>${opts.riding ? `<span class="ap-poster-riding">${esc(opts.riding)}</span>` : ''}<span class="ap-poster-slogan">${esc(opts.slogan || 'A strong voice for home')}</span></div><div class="ap-poster-emblem">${emblem(p, { size: 46 })}</div></figure>`;
 }
 
 /**

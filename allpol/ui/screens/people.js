@@ -58,6 +58,15 @@ function person(id) {
 }
 
 // ------------------------------------------------------------------------------------------------ career
+/** A campaign poster for those who run for a seat; a press card or a portrait card for everyone else. */
+const CARD_KICKER = { media: 'Press Gallery', senator: 'The Senate', staffer: 'Parliament Hill staff', organiser: 'Party organiser', mla: 'Member of the Legislature', mayor: 'Mayor', lobbyist: 'Government relations', union: 'Labour', business: 'Business' };
+function careerPoster(s, c, r, look) {
+  const p = s.player, pos = p.position || 'mp';
+  if ((pos === 'mp' || pos === 'candidate') && !p.ridingDeferred && r) return art.posterPreview(look, { party: p.party, name: c.who.name, riding: r.name });
+  const kicker = CARD_KICKER[pos] || 'Ottawa';
+  const role = pos === 'media' ? (W().outletById?.[p.outlet]?.name || c.who.role) : c.who.role;
+  return art.posterPreview(look, { mode: 'card', neutral: pos === 'media', party: p.party, name: c.who.name, kicker, role });
+}
 function career() {
   const s = st();
   const c = g().view('career');
@@ -66,7 +75,7 @@ function career() {
   const ms = g().milestones();
   const scrap = s.press.scrapbook || [];
   return `<section class="ui-career"><header class="ui-pagehead"><h1>${esc(c.who.name)}</h1><p>${esc(c.who.role)}${s.player.position === 'media' ? '' : ` · ${esc(c.membership || partyLong(s.player.party))}`} · ${esc(weekOfLabel(s.week))}</p></header>
-  <div class="ui-career-grid"><div class="ui-poster">${look ? art.posterPreview(look, { party: s.player.party, name: c.who.name, riding: s.player.ridingDeferred ? '' : r?.name || '' }) : art.face(c.who, { size: 'xl', frame: 'card' })}<button type="button" class="ui-btn ui-btn--small" data-action="edit-look">Change your likeness</button><div id="ui-builder" class="ui-builder" hidden></div></div>
+  <div class="ui-career-grid"><div class="ui-poster">${look ? careerPoster(s, c, r, look) : art.face(c.who, { size: 'xl', frame: 'card' })}<button type="button" class="ui-btn ui-btn--small" data-action="edit-look">Change your likeness</button><div id="ui-builder" class="ui-builder" hidden></div></div>
   <div><div class="ui-panel"><h2>Where you stand</h2><ul class="ui-bars">${c.bars.map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
   ${doorPanel(c)}${ladderPanel(c)}</div></div>
   <div class="ui-panel"><h2>This quarter's objectives</h2>${c.objectives.map((o) => `<div class="ui-obj"><h3>${esc(o.label || o.patron.charAt(0).toUpperCase() + o.patron.slice(1))} <span class="ui-chip">${esc(o.status)}</span></h3><ul>${o.items.map((i) => `<li class="${i.done ? 'is-done' : ''}">${i.done ? '✓' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`).join('') || '<p class="ui-dim">None set.</p>'}</div>

@@ -242,7 +242,7 @@ function newPart(labels, desc) {
 /** Everything a board can be found by: its Canadian name, its old plain one, and what it is about. */
 export const boardWords = (id) => `${boardName(id)} ${BOARDS[id]?.name || ''} ${boardDesc(id)} ${PLAIN_WORDS[id] || ''} ${INST_BY_ID[id]?.words || ''}`.toLowerCase();
 export const districtName = (catId) => (catId === 'party' ? `Your party: ${ptagLong(st()?.player?.party)}` : DISTRICTS[catId]?.[0] || CATS.find((c) => c.id === catId)?.title || '');
-function ridingBoardName() { const p = st().player; if (!hasRiding(p)) return g().view('riding').home?.label || 'Home town (optional)'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
+function ridingBoardName() { const p = st().player; if (!hasRiding(p) || ['mayor', 'mla'].includes(p.position)) return g().view('riding').home?.label || 'Home town (optional)'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = homeBase(st(), W()); return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
 function docDone(kind, week = st().week) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 
@@ -456,7 +456,7 @@ function firstActions(c) {
   const own = { mp: ['#board/caucus', 'Look into the caucus room: the invitation to Wednesday caucus is waiting'], senator: ['#board/caucus', 'Look into the caucus room: Wednesday caucus is an invitation, not a summons'],
     candidate: home ? ['#board/riding', 'Open your campaign office: the association is waiting'] : ['#office', 'Choose the riding you will run in'], media: ['#compose/columns/news_story', 'File your first story'],
     staffer: ['#party', 'Read the party page: who is up, who is down'], organiser: ['#party', 'Read the party page: the lists start there'],
-    mla: ['#board/riding', 'Open the provincial office: the constituency is waiting'], mayor: ['#board/riding', 'Open City Hall: the council agenda is on your desk'],
+    mla: ['#board/riding', 'Open the provincial office: the constituency is waiting'], mayor: ['#office', 'Open City Hall: the council agenda is on your desk'],
     lobbyist: ['#board/lobbies', 'Read the lobbies board: who else is in town this week'], union: ['#board/lobbies', 'Read the lobbies board: labour and business, side by side'], business: ['#board/lobbies', 'Read the lobbies board: the boards of trade and the CLC'] }[pos] || ['#index', 'Look around the forum'];
   const tray = pos === 'media' ? ['#office', 'Cover an event or interview someone, on the record'] : ['#intray', 'Answer whoever is waiting in the in-tray'];
   return [tray, own, ['#office', 'Plan the turn in My Office']];
@@ -474,15 +474,28 @@ function welcomeFrom(c) {
   if (p.staff?.la) return { by: p.staff.la, text: pos === 'lobbyist' ? 'The office is open and the telephone works. The client wants a meeting with the minister; I have told them we will see.' : 'I have cleared the diary and the messages are on your desk. Ottawa first, or home?' };
   return null;
 }
+// who opens the door: the Clerk only for those who sit in the Commons
+function welcomeHost(c) {
+  const pos = c.p.position || 'mp', town = c.p.home?.town || 'the city';
+  if (pos === 'mp' || pos === 'candidate') return CLERK();
+  if (pos === 'senator') return extra('fic_clerk_of_the_senate', 'Office of the Clerk', 'The Senate', {});
+  if (pos === 'media') return extra('fic_press_gallery_secretary', 'The Gallery secretary', 'Parliamentary Press Gallery', {});
+  if (pos === 'mayor') return extra('fic_city_clerk_office', 'Office of the City Clerk', `City of ${town}`, {});
+  if (pos === 'mla') return extra('fic_leg_clerk_office', 'Office of the Clerk', 'The provincial legislature', {});
+  if (pos === 'staffer' || pos === 'organiser') return extra('fic_party_hq_desk', 'The front desk', 'Party headquarters', {});
+  return extra('fic_hill_notice_board', 'The notice board', 'Parliament Hill', {});
+}
+const INVITES = { mp: 'caucus, committees and dinners', senator: 'caucus, committees and dinners', candidate: 'meetings, halls and dinners', media: 'briefings, scrums and dinners', mayor: 'council, delegations and dinners', mla: 'the legislature, delegations and dinners' };
 function welcomeThread(c) {
   const pos = c.p.position || 'mp', wks = (c.s.settings?.turnWeeks ?? 2) >= 2 ? 2 : 1;
   const hrs = c.p.hours?.budget || 112;
   const acts = firstActions(c);
   const figure = `<ol class="ui-first-acts">${acts.map(([href, label]) => `<li><a class="ui-btn ui-btn--small" data-first-act href="${esc(href)}">${esc(label)} ›</a></li>`).join('')}</ol>`;
   const from = welcomeFrom(c);
-  return { id: 'cl-welcome', title: 'Welcome: read this first', starter: CLERK(), week: 1, sticky: true, tags: ['Sticky'], posts: [
-    P('post', CLERK(), 1, 0, '09:00', [WELCOME[pos] || WELCOME.mp,
-      `The game moves ${wks === 2 ? 'a fortnight at a time: each turn is two weeks' : 'a week at a time'}. You have ${hrs} hours a week, ${hrs * wks} in a turn, and nothing is booked for you: caucus, committees and dinners are invitations that wait for your yes. Reading is free; writing, telephone calls and travel cost hours. When the turn is planned, End the turn: the world moves, the papers come out and the next turn opens.`,
+  const host = welcomeHost(c);
+  return { id: 'cl-welcome', title: 'Welcome: read this first', starter: host, week: 1, sticky: true, tags: ['Sticky'], posts: [
+    P('post', host, 1, 0, '09:00', [WELCOME[pos] || WELCOME.mp,
+      `The game moves ${wks === 2 ? 'a fortnight at a time: each turn is two weeks' : 'a week at a time'}. You have ${hrs} hours a week, ${hrs * wks} in a turn, and nothing is booked for you: ${INVITES[pos] || 'meetings and dinners'} are invitations that wait for your yes. Reading is free; writing, telephone calls and travel cost hours. When the turn is planned, End the turn: the world moves, the papers come out and the next turn opens.`,
       'Three things worth doing first:'], { figure }),
     ...(from ? [P('post', from.by, 1, 0, '09:20', [from.text])] : []),
   ] };

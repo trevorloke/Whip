@@ -7,6 +7,7 @@
 import { S, W, art, esc, toast, rng, gmMode } from '../core.js';
 import { creationCatalog, ridingsForPicker, newGame, archiveAutosave } from '../../engine/api.js';
 import { openWeek } from '../forum/plan.js';
+import { sentences } from '../../engine/util.js';
 import { sunburst } from '../kit/delight.js';
 import { ridingFit, seatNow, SENATE_DIVISIONS, SENATE_CLOSED } from '../../engine/life.js';
 import { STYLED, POSITION_CARDS, TEMPERS, FLAWS, SECOND_LANGUAGE, COLOURS, JOB, TUNE, blankLife, tradeCards, wantCards, lifeErrors, lifeToChoices, attrsFromLife, tuneMove, cleanTune, nativeFor, placesFor, bornDefault, answered, GAME_YEAR } from '../../engine/life.js';
@@ -85,7 +86,10 @@ function page(n) {
   const c = choices();
   const st = steps(c);
   const out = story(c);
-  const errs = c.life ? lifeErrors(W(), c, liveState()) : [];
+  // the record's own impossibilities (two offices at once, a change of government) count too: Start waits for them
+  let recIssues = [];
+  try { recIssues = c.life ? (checkRecord(W(), c).issues || []).map((x) => x.text) : []; } catch { recIssues = []; }
+  const errs = [...(c.life ? lifeErrors(W(), c, liveState()) : []), ...recIssues];
   const ready = !errs.length;
   const body = [null, stepWho, stepBefore, stepHeld, stepLike, stepWant][n](c, out);
   const dis = ready ? '' : ' disabled aria-disabled="true" title="Not yet: see what is still needed"';
@@ -96,8 +100,8 @@ function page(n) {
   const need = errs.length && (String(c.name || '').trim() || c.position || n > 1) ? `<p class="ui-life-need">To start: ${esc(errs.map((e) => e.replace(/\.$/, '')).join('; '))}.</p>` : '';
   // the latest line written, for the strip that follows the thumb on a small screen
   const changed = out.paras.filter((p) => ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text);
-  if (changed.length) ui.last = changed[changed.length - 1].text.split(/(?<=[.!?])\s/)[0];
-  else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = out.paras[0].text.split(/(?<=[.!?])\s/)[0];
+  if (changed.length) ui.last = sentences(changed[changed.length - 1].text)[0] || '';
+  else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = sentences(out.paras[0].text)[0] || '';
   return `<section class="ui-create ui-life">${header(liveState() ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
   <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
@@ -386,11 +390,19 @@ export function mount(root, { args }) {
     }
   }
   void args;
+  // a field's change fires on blur, often from the press of the next button (a name typed, then Ms. tapped at once):
+  // the page is redrawn only after that press has landed, so the tap is never swallowed
+  if (!root._pressWatch) {
+    root._pressWatch = true;
+    root.addEventListener('pointerdown', () => { ui.pressing = true; }, true);
+    window.addEventListener('pointerup', () => { if (!ui.pressing) return; ui.pressing = false; if (ui.redrawAfter) { ui.redrawAfter = false; setTimeout(() => { again(); }, 0); } }, true);
+  }
   root.querySelectorAll('input[data-action="text"], textarea[data-action="text"]').forEach((i) => i.addEventListener('change', () => {
     const f = i.dataset.field;
     if (f === 'born') { const y = Math.max(GAME_YEAR - AGE_MAX, Math.min(GAME_YEAR - AGE_MIN, Math.round(+i.value) || bornDefault(c.position))); life(c).born = y; }
     else if (f === 'hometown') { if (i.value.trim()) { life(c).hometown = i.value.trim().slice(0, 40); ui.open = null; } }
     else c[f] = i.value;
+    if (ui.pressing) { ui.redrawAfter = true; return; }
     again();
   }));
   root.querySelectorAll('textarea[data-action="bio-text"]').forEach((i) => i.addEventListener('change', () => { story(c); c.bioMeta = editBio(c.bioMeta, i.value); again(); }));

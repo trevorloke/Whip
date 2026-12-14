@@ -111,7 +111,9 @@ export function obituary(state, world, { mode = 'death' } = {}) {
   const pos = p.position || 'mp';
   const R = p.ridingDeferred ? null : world.ridingById?.[p.ridingId] || null;
   const place = R ? R.name : 'Ottawa';
-  const town = R ? String(R.name).split(/[—–-]/)[0].trim() : p.hometown || 'Ottawa';
+  // home is where the character lives (the builder's town), else the riding's first name
+  const homeTown = (p.home?.town && !(R && p.home.town === 'Ottawa') ? p.home.town : null) || (p.hometown ? String(p.hometown).split(/[—–,]/)[0].trim() : null);
+  const town = homeTown || (R ? String(R.name).split(/[—–-]/)[0].trim() : 'Ottawa');
   const party = PN[p.party] || state.parties?.[p.party]?.name || p.party;
   const T = tally(state, world);
   const FR = friendsAndRivals(state, world);
@@ -128,12 +130,14 @@ export function obituary(state, world, { mode = 'death' } = {}) {
   const paragraphs = [];
   // 1. the lede
   paragraphs.push(death
-    ? `${p.name}, ${pos === 'media' ? `the ${ROLE.media} ${title}` : title}, died this week${R ? ` at home in ${town}` : ' in Ottawa'}. ${He} ${was} ${age}.`
+    ? `${p.name}, ${pos === 'media' ? `the ${ROLE.media} ${title}` : title}, died this week${R || homeTown ? ` at home in ${town}` : ' in Ottawa'}. ${He} ${was} ${age}.`
     : `${p.name}, ${pos === 'media' ? `the ${ROLE.media} ${title}` : title}, said this week that ${he} ${he === 'they' ? 'are' : 'is'} leaving public life at ${age}. "${fresh1(rng, ['I have said what I came to say.', 'There is a time to go, and it is better chosen than imposed.', 'I would rather be asked why I left than why I stayed.'])}"`);
   // 2. where they came from
-  const fam = p.family === 'married_children' ? `${He} ${he === 'they' ? 'leave' : 'leaves'} a spouse and children.` : p.family === 'married' ? `${He} ${he === 'they' ? 'leave' : 'leaves'} a spouse.` : '';
+  // a death leaves a family; a retirement goes home to one
+  const kin = p.family === 'married_children' ? 'a spouse and children' : p.family === 'married' ? 'a spouse' : null;
+  const fam = !kin ? '' : death ? `${He} ${he === 'they' ? 'leave' : 'leaves'} ${kin}.` : `${He} ${he === 'they' ? 'go' : 'goes'} home to ${kin}, who have waited long enough.`;
   const langs = (p.lang?.fr || 0) >= 2 && (p.lang?.en || 0) >= 2 ? ` ${He} worked in both official languages.` : '';
-  paragraphs.push(`${bg.length ? `A ${list(bg.slice(0, 2))} by trade` : 'A newcomer to public life'}${p.hometown ? ` from ${String(p.hometown).split(/[—–]/)[0]}` : ''}, ${first} ${pos === 'mp' && p.electedOn ? `entered the House in ${String(p.electedOn).slice(0, 4)}` : pos === 'media' ? `covered Parliament Hill for ${outlet?.name || 'the paper'}` : `came to Ottawa as a ${ROLE[pos] || 'party worker'}`} and stayed ${T.weeks >= 100 ? `${num(Math.round(T.weeks / 52))} years` : T.weeks >= 52 ? 'more than a year' : T.weeks >= 9 ? `${num(Math.round(T.weeks / 4.3))} months` : 'only a few weeks'}.${langs}${p.bio ? ` ${truncWords(String(p.bio).replace(/\s+/g, ' '), 40)}` : ''}`);
+  paragraphs.push(`${bg.length ? `A ${list(bg.slice(0, 2))} by trade` : 'A newcomer to public life'}${p.hometown ? ` from ${String(p.hometown).split(/[—–]/)[0]}` : ''}, ${first} ${pos === 'mp' && p.electedOn ? `entered the House in ${String(p.electedOn).slice(0, 4)}` : pos === 'media' ? `covered Parliament Hill for ${outlet?.name || 'the paper'}` : `came to Ottawa as a ${ROLE[pos] || 'party worker'}`} and stayed ${T.weeks >= 100 ? `${num(Math.round(T.weeks / 52))} years` : T.weeks >= 52 ? 'more than a year' : T.weeks >= 9 ? `${num(Math.round(T.weeks / 4.3))} months` : 'only a few weeks'}.${langs}`);
   // 3. the work
   const work = [];
   if (pos === 'media') {

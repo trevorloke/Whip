@@ -393,7 +393,7 @@ function filesPanel(v, news) {
     <h3>Council</h3><ul class="ui-list" data-council>${li(v.council.map((m) => `Ward ${m.ward}: <b>${esc(m.name)}</b> <span class="ui-chip">${esc(m.lean)}</span>`))}</ul>
     <h3>The agenda</h3><ul class="ui-list">${li(v.agenda.map((b) => `${esc(b.title)} <span class="ui-dim">${esc(b.stage)}</span>`))}</ul>
     <h3>The grant</h3><p>${esc(v.grant.project)}, $${esc(v.grant.amount)} million under ${esc(v.grant.program)}: <b>${esc(v.grant.stageWord)}</b>.</p>
-    <h3>The budget</h3><p>${esc(v.budget.year)}: mill rate ${esc(v.budget.millRate)}, shortfall $${Number(v.budget.shortfall).toLocaleString('en-CA')} (${esc(v.budget.stage)}).</p>
+    <h3>The budget</h3><p>${v.budget.stage === 'adopted' && v.budget.adoptedYear ? `The ${esc(v.budget.adoptedYear)} budget is adopted: mill rate ${esc(v.budget.millRate)}${v.budget.shortfall ? `, with $${Number(v.budget.shortfall).toLocaleString('en-CA')} carried forward` : ', balanced'}. The ${esc(v.budget.year)} budget comes to council next autumn.` : `The ${esc(v.budget.year)} budget: mill rate ${esc(v.budget.millRate)}, shortfall $${Number(v.budget.shortfall).toLocaleString('en-CA')} (${esc(v.budget.stage)}).`}</p>
     ${v.minutes.length ? `<h3>Minutes</h3><ul class="ui-list">${li(v.minutes.map((m) => `Week ${m.week}: ${esc(m.text)}`))}</ul>` : ''}${el.weeksLeft <= 5 && !el.lost ? '<a class="ui-btn ui-btn--gold" href="#civic">The campaign ›</a>' : ''}</section>`;
   }
   if (v.position === 'mla') {

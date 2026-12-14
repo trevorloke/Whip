@@ -150,12 +150,14 @@ export const TRADE_STAGES = F(['a brief at the department', 'on the minister\'s 
 const COUNCIL_WORDS = F({ with: 'with you', swing: 'undecided', against: 'against you' });
 
 const civicDue = (state, po) => {
-  const w = po?.nextElection ? weekOf(String(po.nextElection).length === 7 ? `${po.nextElection}-15` : String(po.nextElection).slice(0, 10)) : state.week + 52;
+  const iso = String(po?.nextElection || '').match(/^(\d{4}-\d{2})(-\d{2})?/);
+  const w = iso ? weekOf(`${iso[1]}${iso[2] || '-15'}`) : state.week + 52;
   return w > state.week + 1 ? w : state.week + 52;
 };
 
 function makeMayorFiles(state, world, rng) {
   const p = state.player, po = p.present || {};
+  { const due = civicDue(state, po); if (p.present && Number.isFinite(due)) p.present.nextElection = weekStart(due); }
   const region = PROV_REGION[po.prov] || 'Ontario', lang = po.prov === 'QC' ? 'fr' : 'en';
   const used = new Set([p.name]);
   const n = 6;
@@ -460,7 +462,7 @@ export function fileAct(state, world, W, { band = 'fine', option = null, rng } =
       if (opt === 'hold') { bu.shortfall = Math.round(bu.shortfall * 1.6); d('local', 1.5, 'No tax increase'); lines.push(`The ${bu.year} budget holds the mill rate at ${bu.millRate}. The shortfall, $${bu.shortfall.toLocaleString('en-CA')}, rolls into next year.`); }
       if (opt === 'raise') { bu.millRate = round(bu.millRate + bu.shortfall / 150000, 1); bu.shortfall = 0; d('local', -1, 'A tax increase'); d('patron.council', 1.5, 'A balanced budget'); lines.push(`The mill rate goes to ${bu.millRate}. The ratepayers' association will be at the next meeting.`); }
       if (opt === 'cut') { const cut = ['the Sunday library hours', 'the second snowplough route', 'the summer pool staff', 'the transit night service'][state.week % 4]; bu.shortfall = 0; d('patron.council', 2, 'A balanced budget'); d('local', -0.5, `Cut ${cut}`); lines.push(`The budget balances by cutting ${cut}. Expect letters.`); }
-      bu.stage = 'adopted'; bu.adoptedWeek = state.week;
+      bu.stage = 'adopted'; bu.adoptedWeek = state.week; bu.adoptedYear = bu.year;
       wireText = `${f.place} adopts its ${bu.year} budget: the mill rate ${opt === 'raise' ? `rises to ${bu.millRate}` : `stays at ${bu.millRate}`}${opt === 'cut' ? ', with cuts to services' : ''}.`;
       bu.year += 1;
       break;
@@ -534,7 +536,7 @@ export function fileAct(state, world, W, { band = 'fine', option = null, rng } =
     case 'org_list': reg(good ? 0.8 : 0, 'clean membership lists'); lines.push(opt === 'call' ? 'You called every name before you struck it; forty came back as members.' : 'The dead and the moved are off the lists, which are shorter and true.'); break;
     default: break;
   }
-  if (wireText) { wire(state, wireText); logLive(state, { kind: 'press', what: lowerKeep(wireText.replace(/\.$/, '')) }); }
+  if (wireText) { wire(state, wireText); logLive(state, { kind: 'press', what: `made the news: ${wireText.replace(/\.$/, '')}` }); }
   return { lines, fx, wire: wireText, option: opt };
 }
 function settleLocal(state, f, L, how) {

@@ -459,6 +459,9 @@ export function assembleFeed(state, world, wt, facts = {}) {
   const vars = (s) => ({ yeas: s?.vote?.yeas, nays: s?.vote?.nays, survived: s?.vote?.survived, socred: s?.vote?.socred, dissolved: !!s?.dissolved, winnerName: s?.result?.name, winnerParty: s?.result?.party, adapted: !!s?.adapted, ...(s?.vars || {}) });
   const copyOf = (id) => { const s = storyById[id]; return s?.anchor ? anchorCopy(s, vars(s)) : null; };
   const myDocs = Object.values(p.docs).filter((d) => turnWeeks.includes(d.week) && d.text && ['judged', 'applied'].includes(d.status) && !d.aide);
+  // the player's career moment leads the first two national papers and the riding weekly
+  const career = careerMoment(state, world, turnWeeks);
+  const careerAt = new Set(career ? [...outlets.filter((o) => o.kind !== 'weekly' && o.kind !== 'tv' && o.outlet_id !== p.outlet).slice(0, 2).map((o) => o.outlet_id), ...outlets.filter((o) => o.kind === 'weekly').map((o) => o.outlet_id)] : []);
   const pages = outlets.map((o, i) => {
     const ref = outletRef(state, world, o.outlet_id);
     const odef = world.outletById?.[o.outlet_id] || {};
@@ -470,7 +473,8 @@ export function assembleFeed(state, world, wt, facts = {}) {
     const mine = playerStory && !mega && (playerStory.outletId === o.outlet_id || (o.kind === 'weekly' && playerStory.channel === 'local'));
     const hs = (heads[o.outlet_id] || []).filter((h) => h?.text);
     let lead;
-    if (mine) lead = { headline: playerStory.headline, deck: playerStory.quote ? `"${playerStory.quote}"${isMediaPlayer(state) && playerStory.quoteBy ? ` — ${playerStory.quoteBy}` : ''}` : null, byline: isMediaPlayer(state) ? whoOf(state, world, p.id) : reporterFor(state, world, o.outlet_id), body: isMediaPlayer(state) ? playerStoryParas(state, world, playerStory) : [playerStoryBody(state, world, playerStory, fr)], photo: isMediaPlayer(state) ? null : whoOf(state, world, p.id), kicker: o.kind === 'weekly' ? 'LOCAL' : null, tag: 'player' };
+    if (career && !mega && careerAt.has(o.outlet_id)) { const ci = [...careerAt].indexOf(o.outlet_id); const ch = [career.headline, ...(career.alts || [])][ci % (1 + (career.alts || []).length)]; lead = { headline: o.kind === 'tabloid' ? ch.toUpperCase() : ch, deck: null, byline: reporterFor(state, world, o.outlet_id), body: career.body.slice(), photo: ci === 0 || o.kind === 'weekly' ? whoOf(state, world, p.id) : null, tag: 'player', kicker: 'ON THE HILL', long: true, tier: 'big' }; }
+    else if (mine) lead = { headline: playerStory.headline, deck: playerStory.quote ? `"${playerStory.quote}"${isMediaPlayer(state) && playerStory.quoteBy ? ` — ${playerStory.quoteBy}` : ''}` : null, byline: isMediaPlayer(state) ? whoOf(state, world, p.id) : reporterFor(state, world, o.outlet_id), body: isMediaPlayer(state) ? playerStoryParas(state, world, playerStory) : [playerStoryBody(state, world, playerStory, fr)], photo: isMediaPlayer(state) ? null : whoOf(state, world, p.id), kicker: o.kind === 'weekly' ? 'LOCAL' : null, tag: 'player' };
     else if (o.kind === 'weekly') {
       const maiden = myDocs.find((d) => d.kind === 'maiden_speech');
       const top = wp.stories[0];
@@ -679,14 +683,65 @@ export function assembleFeed(state, world, wt, facts = {}) {
   return feed;
 }
 const PAPER_COOL = 6;
+/**
+ * The player's career moment this turn, if there was one (a leadership won, the oath as Prime Minister, a floor
+ * crossed, a party left, a seat lost): a front-page story of its own, never paragraph six of a rates story.
+ */
+export function careerMoment(state, world, weeks) {
+  const p = state.player;
+  if (!p || (p.position || 'mp') === 'media') return null;
+  const ws = new Set(weeks);
+  const log = (state.log || []).filter((l) => ws.has(l.week));
+  const name = p.name, sur = surname(p.name);
+  const pn = (k) => partyLong(k) || 'the party';
+  const R = p.ridingDeferred ? null : world.ridingById?.[p.ridingId];
+  const has = (t, f = () => true) => log.find((l) => l.type === t && f(l));
+  const pm = has('sworn_in', (l) => l.pm === p.id);
+  const won = has('race_decided', (l) => l.winner === p.id) || has('became_leader');
+  const crossed = has('crossed_floor', (l) => l.to && l.to !== 'IND');
+  const left = has('left_party') || has('expelled');
+  const ge = has('general_election');
+  const lostSeat = ge && ge.playerWon === false;
+  const leaderNow = state.parties?.[p.party]?.leaderId === p.id;
+  const founded = has('party_founded');
+  if (pm) return { kind: 'pm', headline: `${name} sworn in as Prime Minister`, alts: [`A new Prime Minister: ${sur} takes the oath`, `${sur} takes office at Rideau Hall`], body: [
+    `${name} took the oath as Prime Minister at Rideau Hall this week${pm.cause === 'election' ? ', after an election that gave the ' + pn(pm.party) + ' the most seats' : ''}.`,
+    `The new Prime Minister arrives with a record the Gallery knows and a cabinet it does not yet. The first test is the House: who will sit where, and who will vote with the new government when the bells ring.`,
+    `${sur}'s office said the ministry would be named within days. Across the floor the new opposition said it would judge the government by its first budget, not its first speech.`,
+  ] };
+  if (won) { const race = won.type === 'race_decided' ? won : null; return { kind: 'leader', alts: [`${pn(p.party)} delegates choose ${sur}`, `${sur} to lead the ${pn(p.party)}`], headline: `${sur} wins the ${pn(p.party)} leadership${race?.ballots > 1 ? ` on the ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][race.ballots] || race.ballots + 'th'} ballot` : ''}`, body: [
+    `${name} is the new leader of the ${pn(p.party)} Party${race?.ballots > 1 ? `, elected on the ${['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][race.ballots] || race.ballots + 'th'} ballot after a convention that went longer than the organisers had planned` : ''}.`,
+    `The delegates who did not vote for ${sur} were on the floor when the result was read. How many of them are in the caucus room on Wednesday will say more about the next year than the speech that followed.`,
+    `${R ? `In ${R.name}, the riding association had a party of its own. ` : ''}The other parties offered congratulations in the usual words, and their research offices began a file.`,
+  ] }; }
+  if (crossed) return { kind: 'crossed', headline: `${sur} crosses the floor to the ${pn(crossed.to)}`, alts: [`${sur} joins the ${pn(crossed.to)}`, `A walk across the aisle: ${sur} changes sides`], body: [
+    `${name}${R ? `, the member for ${R.name},` : ''} crossed the floor of the House of Commons this week and took a seat with the ${pn(crossed.to)}.`,
+    `It is the rarest walk in Parliament, a few steps across the green carpet, and it ends friendships on one side faster than it makes them on the other.`,
+    `${R ? `In ${R.name} the question is simpler: whether the people who voted for one party will vote for the member in another.` : 'The question now is who follows, and who never forgives it.'}`,
+  ] };
+  if (left) return { kind: 'left', alts: [`${sur} leaves the ${pn(left.from)} caucus`, `${sur} goes it alone`], headline: left.type === 'expelled' ? `${sur} expelled from the ${pn(left.from)} caucus` : `${sur} quits the ${pn(left.from)} to sit as an independent`, body: [
+    left.type === 'expelled' ? `The ${pn(left.from)} Party expelled ${name} from its caucus this week. ${sur} now sits as an independent.` : `${name} left the ${pn(left.from)} Party this week and now sits as an independent${R ? ` for ${R.name}` : ''}.`,
+    `An independent member is called after the parties have spoken, serves on no committee unless the House appoints one, and answers to nobody but the voters at home.`,
+    `Old colleagues were careful in public. In the lobby, the word used most was not one that gets printed.`,
+  ] };
+  if (lostSeat) return { kind: 'seat', alts: [`${sur} beaten at home`, `Voters in ${R?.name || 'the riding'} turn out ${sur}`], headline: leaderNow ? `${pn(p.party)} leader ${sur} loses own seat` : `${sur} defeated in ${R?.name || 'the riding'}`, body: [
+    `${name} lost ${R ? `${R.name}` : 'the seat'} in the general election${leaderNow ? `, a defeat for the ${pn(p.party)} leader that the party's own result could not hide` : ''}.`,
+    leaderNow ? `A leader without a seat cannot sit in the House. The first question for the party is which member will step aside so that a by-election can be called.` : `The concession speech was short. The volunteers who had knocked on the doors stayed to stack the chairs.`,
+    `The other parties were generous in the way winners can afford to be.`,
+  ] };
+  if (founded) return { kind: 'founded', headline: `${sur} launches a new party`, alts: [`${sur} starts a party of ${p.gender === 'f' ? 'her' : p.gender === 'm' ? 'his' : 'their'} own`, `A new party on the Hill`], body: [`${name} founded a new party this week, and set out to prove that a name and a platform can become an organisation before the next election.`, 'The registered parties were polite about it. Their organisers were counting.'] };
+  return null;
+}
 function freshenPapers(state, pages, columns) {
   const ledger = (state.press.paperUsed ||= {});
   const seen = new Set();
   const counts = (x) => words(x).length >= 7;
   const stale = (x) => { if (!counts(x)) return false; const k = phraseKey(x); if (seen.has(k)) return true; const last = ledger[k]; return last != null && last !== state.week && state.week - last < PAPER_COOL; };
-  const mark = (para) => { for (const x of sentences(para)) if (counts(x)) seen.add(phraseKey(x)); };
+  const mark = (para) => { if (words(para).length >= 4 && words(para).length < 14) seen.add(`¶${phraseKey(para)}`); for (const x of sentences(para)) if (counts(x)) seen.add(phraseKey(x)); };
   const scrubPara = (para) => {
     const t = String(para || '');
+    // a short stock paragraph (a column's closing line) is judged whole: "That is not a prediction. It is arithmetic."
+    if (words(t).length >= 4 && words(t).length < 14) { const k = `¶${phraseKey(t)}`; const last = ledger[k]; if (seen.has(k) || (last != null && last !== state.week && state.week - last < PAPER_COOL)) return ''; }
     const ss = sentences(t);
     if (/["“”]/.test(t)) return ss.some(stale) ? '' : t;
     return ss.filter((x) => !stale(x)).join(' ');

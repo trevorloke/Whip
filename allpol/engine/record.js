@@ -175,7 +175,14 @@ export function newEntry(world, c, kind, { current = false } = {}) {
   const earliest = born + d.minAge;
   let from, to;
   if (current) { to = null; from = clamp(GAME_YEAR - Math.min(d.term, 5), Math.max(earliest, 1945), GAME_YEAR); }
-  else { to = clamp(Math.max(lastEnd && lastEnd < GAME_YEAR - 1 ? Math.min(GAME_YEAR - 1, lastEnd + d.term) : GAME_YEAR - 2, earliest + 1), earliest, GAME_YEAR); from = clamp(to - d.term, earliest, to); }
+  else {
+    to = clamp(Math.max(lastEnd && lastEnd < GAME_YEAR - 1 ? Math.min(GAME_YEAR - 1, lastEnd + d.term) : GAME_YEAR - 2, earliest + 1), earliest, GAME_YEAR); from = clamp(to - d.term, earliest, to);
+    // no room after the record (the years up to now are taken): the new office goes before the earliest one, so a
+    // tap never builds two offices held at once
+    const firstFrom = Math.min(...others.map((x) => x.from).filter((x) => Number.isFinite(+x)).map(Number), Infinity);
+    const clash = others.some((x) => (x.from ?? -Infinity) < to && (x.to ?? GAME_YEAR) > from);
+    if (clash && Number.isFinite(firstFrom) && firstFrom - 1 > earliest) { to = firstFrom; from = clamp(to - d.term, earliest, to - 1); }
+  }
   let n = others.length + 1;
   while (others.some((x) => x.id === `o${n}`)) n++;
   const e = { id: `o${n}`, kind, prov: home.prov, place: d.where === 'none' || d.where === 'prov' ? '' : d.where === 'riding' && home.riding && kind === 'riding_president' ? home.riding.name : home.town, from, to, banner: null, began: ['officer', 'professor', 'clergy', 'crown', 'mandarin', 'broadcaster', 'editor', 'parl_sec', 'fed_minister', 'minister'].includes(kind) ? 'appointed' : 'elected', ended: current ? 'still' : 'retired', known: [], current: !!current };
@@ -310,15 +317,18 @@ export function neighbours(e) {
   const chairs = e.kind === 'premier' ? (PREMIERS[e.prov] || []).map(([name, f, t, party]) => ({ name, from: f, to: t, party, firm: true })) : e.kind === 'mayor' && MAYORS[e.place] ? MAYORS[e.place].map(([name, f, t, firm]) => ({ name, from: f, to: t, firm })) : null;
   if (chairs) {
     const what = e.kind === 'premier' ? 'Premier' : 'mayor';
+    // a party and its forerunner (the CCF and the NDP) are one side: a premier does not defeat their own party
+    const other = (a) => !!(a && e.banner && a !== e.banner && !(fedFamily(a) && fedFamily(a) === fedFamily(e.banner)));
     const pred = chairs.filter((x) => x.from < e.from && x.firm).slice(-1)[0];
-    if (pred && (pred.to ?? 9999) >= e.from - 1) out.push({ name: pred.name, role: pred.party && pred.party !== e.banner ? 'opponent' : 'predecessor', line: pred.party && pred.party !== e.banner ? `${pred.name}, whose government fell in ${e.from}` : `${pred.name}, ${what} before ${e.from}` });
-    for (const x of chairs.filter((y) => y.firm && y.from >= e.from && y.from < to && y.name !== pred?.name).slice(0, 2)) out.push({ name: x.name, role: 'colleague', line: e.kind === 'premier' ? `${x.name}, a senior minister in those years` : `${x.name}, who sat on council in those years` });
+    if (pred && (pred.to ?? 9999) >= e.from - 1) out.push({ name: pred.name, role: other(pred.party) ? 'opponent' : 'predecessor', line: other(pred.party) ? `${pred.name}, whose government fell in ${e.from}` : `${pred.name}, ${what} before ${e.from}` });
+    // a real premier of another party in those years was never one of the player's ministers
+    for (const x of chairs.filter((y) => y.firm && y.from >= e.from && y.from < to && y.name !== pred?.name && !(e.kind === 'premier' && other(y.party))).slice(0, 2)) out.push({ name: x.name, role: 'colleague', line: e.kind === 'premier' ? `${x.name}, a senior minister in those years` : `${x.name}, who sat on council in those years` });
     if (e.to != null) {
       const succ = chairs.find((x) => x.firm && (x.from >= to || (x.from < to && (x.to ?? 9999) > to)) && !out.some((o) => o.name === x.name && o.role === 'colleague' && x.from < to - 1));
       const s2 = succ || chairs.filter((x) => x.firm && (x.to ?? 9999) > to).slice(-1)[0];
       if (s2 && !out.some((o) => o.name === s2.name && o.role !== 'colleague')) {
         const i = out.findIndex((o) => o.name === s2.name);
-        const rec2 = { name: s2.name, role: s2.party && s2.party !== e.banner ? 'opponent' : 'successor', line: s2.party && s2.party !== e.banner ? `${s2.name}, who formed the next government` : `${s2.name}, who took the chair after ${to}` };
+        const rec2 = { name: s2.name, role: other(s2.party) ? 'opponent' : 'successor', line: other(s2.party) ? `${s2.name}, who formed the next government` : `${s2.name}, who took the chair after ${to}` };
         if (i >= 0) out[i] = rec2; else out.push(rec2);
       }
     }
@@ -434,7 +444,8 @@ export function presentOffice(world, c) {
   if (!e) return null;
   if (['mayor', 'reeve'].includes(e.kind)) {
     const ct = (world?.citiesData || []).find((x) => x.name === e.place);
-    const next = ct?.nextElection ? String(ct.nextElection).slice(0, 10) : ['ON', 'MB'].includes(e.prov) ? '1980-11-10' : e.prov === 'QC' ? '1981-11-01' : e.prov === 'BC' ? '1980-11-15' : '1980-10-15';
+    const iso = String(ct?.nextElection || '').match(/^(\d{4}-\d{2})(-\d{2})?/);
+    const next = iso ? `${iso[1]}${iso[2] || '-15'}` : ['ON', 'MB'].includes(e.prov) ? '1980-11-10' : e.prov === 'QC' ? '1981-11-01' : e.prov === 'BC' ? '1980-11-15' : '1980-10-15';
     const council = e.council || 'split';
     return { kind: e.kind, entry: e.id, place: e.place, prov: e.prov, since: e.from, council, nextElection: next, words: `${cap1(titleOf(e))} since ${e.from}. ${{ with: 'Council is with you: most votes go your way.', split: 'Council is split: every vote is counted twice before it is called.', against: 'Council is against you: you win by going over its head to the town.' }[council]}` };
   }

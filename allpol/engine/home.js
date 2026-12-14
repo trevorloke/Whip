@@ -46,7 +46,7 @@ export function homeBase(state, world) {
   const legislature = present && !['mayor', 'reeve'].includes(present.kind) ? LEGISLATURE[present.prov] || null : null;
   const city = present && ['mayor', 'reeve'].includes(present.kind) ? present.place || null : null;
   if (r) {
-    return { riding: r, prov: r.prov, town: townOfRiding(r), region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', travelBand: r.travelBand || 0, travelFrom: townOfRiding(r), provName: PROV_NAME[r.prov], legislature, city };
+    return { riding: r, prov: r.prov, town: city || townOfRiding(r), region: r.region, lang: r.language === 'francophone' ? 'fr' : 'en', travelBand: r.travelBand || 0, travelFrom: townOfRiding(r), provName: PROV_NAME[r.prov], legislature, city };
   }
   const home = p.home || { prov: p.division || 'ON', town: p.hometown || 'Ottawa' };
   const prov = home.prov || 'ON';

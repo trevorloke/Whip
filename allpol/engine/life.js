@@ -65,7 +65,14 @@ export function tradeCards(prov = null, gender = null) {
   const region = PROV_REGION[prov] || 'Ontario';
   const first = TRADE_ORDER[region] || [];
   const ids = [...first, ...Object.keys(TRADES).filter((k) => !first.includes(k))];
-  return ids.map((id) => ({ id, ...TRADES[id], label: tradeLabel(id, prov, gender) }));
+  return ids.map((id) => ({ id, ...TRADES[id], label: tradeLabel(id, prov, gender), line: tradeLine(id, prov, gender) }));
+}
+// a card's line follows its label: a miner is not told about the boat
+const AS_LINE = { 'Troller or logger': 'The boat or the woods, and the price of both.', 'Miner or mill hand': 'The shift, the shaft and the union hall.', 'Miner or rig hand': 'The shift, the rig and the price of oil.', 'Woods or mill worker': 'The camp, the mill and the cheque from the company.', 'Trapper or miner': 'The line, the shaft and the long winter.', 'Fish plant worker': 'The line at the plant, the season and the stamps.' };
+export function tradeLine(id, prov = null, gender = null) {
+  const t = TRADES[id];
+  if (!t) return '';
+  return AS_LINE[tradeLabel(id, prov, gender)] || t.line;
 }
 export function tradeLabel(id, prov = null, gender = null) {
   const t = TRADES[id];
