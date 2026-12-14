@@ -8,7 +8,7 @@ Portraits of real public figures are affectionate poster-style likenesses drawn 
 
 ## Real names, original pictures
 
-The game names real 1979 newspapers, magazines and broadcasters. Their nameplates and title cards in AllPol are our own period-style lettering and ornaments: no outlet's logo, wordmark, typeface artwork or emblem is copied or traced. The four 1979 parties are shown with their real logos of the period (see "Party logos" below). Every newspaper page carries the line "AllPol: alternate-history fiction", and the stories, quotes and cartoons in them are game inventions, not those outlets' work. Poll numbers are simulated; when the game shows a real polling firm's name, the figures are still game inventions.
+The game names real 1979 newspapers, magazines and broadcasters. Their nameplates and title cards in AllPol are our own period-style lettering and ornaments: no outlet's logo, wordmark, typeface artwork or emblem is copied or traced. The four 1979 parties are shown with their real logos of the period (see "Party logos" below). Every newspaper page carries the line "AllPol: a work of fiction", and the stories, quotes and cartoons in them are game inventions, not those outlets' work. Poll numbers are simulated; when the game shows a real polling firm's name, the figures are still game inventions.
 
 ## Party logos
 

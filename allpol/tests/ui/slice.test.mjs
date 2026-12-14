@@ -102,7 +102,7 @@ async function run(width, srv, browser) {
   await page.waitForSelector('.ui-title');
   await overflow('title'); await shot('01-title');
   // New game goes straight to the builder; the tone of the papers is one link away and keeps its defaults
-  await page.click('a[href="#new"]');
+  await page.click('[data-action="new-game"]');
   await page.waitForSelector('.ui-life');
   await go('#zero', '.ui-satire-sample');
   await page.check('input[data-field="satire"][value="savage"]');

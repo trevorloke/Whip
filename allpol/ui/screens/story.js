@@ -10,7 +10,10 @@ import { TEMPERS, FLAWS, tradeCards, wantCards } from '../../engine/life.js';
 import { BIO_MAX } from '../../engine/biography.js';
 import { entryView, setBlank } from '../kit/officeform.js';
 
-const sv = { edit: false, blank: null, draft: null, amend: null, adding: false, q: null, trade: null, temper: [], flaw: null, note: null, tab: 'life' };
+const SV0 = () => ({ edit: false, blank: null, draft: null, amend: null, adding: false, q: null, trade: null, temper: [], flaw: null, note: null, tab: 'life' });
+const sv = SV0();
+/** Back to nothing open, nothing drafted (a new or loaded character). */
+export function resetStory() { Object.assign(sv, SV0()); }
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 /** The player's choices with the draft office beside the record (so the same checks and suggestions apply). */
 function withDraft() {

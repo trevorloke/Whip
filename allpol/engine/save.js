@@ -75,7 +75,7 @@ export function memoryStore() {
     kind: 'memory',
     async put(slot, bytes, info) { saves.set(slot, bytes); meta.set(slot, info); },
     async get(slot) { return saves.get(slot) ?? null; },
-    async list() { return [...meta.entries()].map(([slot, info]) => ({ slot, ...info })); },
+    async list() { return [...meta.entries()].map(([slot, info]) => ({ ...info, slot })); },
     async remove(slot) { saves.delete(slot); meta.delete(slot); },
   };
 }
@@ -94,7 +94,7 @@ export function indexedDbStore(idb = globalThis.indexedDB) {
     kind: 'indexeddb',
     put: (slot, bytes, info) => tx(['saves', 'meta'], 'readwrite', (t) => { t.objectStore('saves').put(bytes, slot); t.objectStore('meta').put(info, slot); }),
     get: (slot) => tx(['saves'], 'readonly', (t) => req(t.objectStore('saves').get(slot))),
-    list: () => tx(['meta'], 'readonly', async (t) => { const s = t.objectStore('meta'); const [keys, vals] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]); return keys.map((k, i) => ({ slot: k, ...vals[i] })); }),
+    list: () => tx(['meta'], 'readonly', async (t) => { const s = t.objectStore('meta'); const [keys, vals] = await Promise.all([req(s.getAllKeys()), req(s.getAll())]); return keys.map((k, i) => ({ ...vals[i], slot: k })); }),
     remove: (slot) => tx(['saves', 'meta'], 'readwrite', (t) => { t.objectStore('saves').delete(slot); t.objectStore('meta').delete(slot); }),
   };
 }
@@ -112,7 +112,8 @@ export async function saveGame(store, state, { slot = 'auto', label = null, save
   prune(state);
   const snap = snapshot(state, { label, savedAt });
   const bytes = await encode(snap);
-  const info = { label: snap.label, week: state.week, player: snap.player, version: SAVE_VERSION, savedAt, bytes: bytes.length };
+  const p = state.player || {};
+  const info = { label: snap.label, week: state.week, player: snap.player, position: p.position || 'mp', party: p.party || null, outlet: p.outlet || null, ridingId: p.ridingDeferred ? null : p.ridingId || null, date: state.date || null, version: SAVE_VERSION, savedAt, bytes: bytes.length };
   await store.put(slot, bytes, info);
   prefs.set('lastSlot', slot);
   return { slot, ...info };
@@ -123,4 +124,24 @@ export async function loadSlot(store, slot) {
   if (!bytes) return null;
   return restore(await decode(bytes));
 }
-export async function listSaves(store) { return (await store.list()).sort((a, b) => (b.week || 0) - (a.week || 0)); }
+/** Every save, newest first (by when it was saved; an undated one by its week, after the dated ones). */
+export async function listSaves(store) { return sortSaves(await store.list()); }
+export function sortSaves(list) { return (list || []).slice().sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')) || (b.week || 0) - (a.week || 0)); }
+/** Delete a slot. */
+export async function deleteSlot(store, slot) { await store.remove(slot); return { ok: true }; }
+/**
+ * Move a slot (the autosave, before a new game takes it) to a slot of its own, named by when it was last saved. The
+ * game in it is never lost: the bytes are copied before the old slot is cleared. Returns the new slot, or null.
+ */
+export async function archiveSlot(store, from = 'auto', { stamp = null } = {}) {
+  const bytes = await store.get(from);
+  if (!bytes) return null;
+  const info = (await store.list()).find((x) => x.slot === from) || {};
+  const when = String(info.savedAt || stamp || '').replace(/[^0-9]/g, '').slice(0, 12) || '0';
+  let slot = `saved-${when}`;
+  for (let i = 2; (await store.get(slot)); i++) slot = `saved-${when}-${i}`;
+  const { slot: _old, ...keep } = info;
+  await store.put(slot, bytes, keep);
+  await store.remove(from);
+  return slot;
+}

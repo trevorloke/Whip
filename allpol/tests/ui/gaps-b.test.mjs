@@ -76,7 +76,8 @@ test('the end of a character: the obituary page, a way back, and on to a new cha
   const t = await begin({});
   try {
     const { page, go, overflow, problems } = t;
-    await go('#settings', '[data-action="game-successor"][data-mode="death"]');
+    await go('#title', '[data-action="home-leave"]');
+    await page.click('[data-action="home-leave"]');
     await page.click('[data-action="game-successor"][data-mode="death"]');
     await page.waitForSelector('.ui-obit');
     await overflow('obituary');
@@ -85,7 +86,8 @@ test('the end of a character: the obituary page, a way back, and on to a new cha
     assert.ok((html.match(/<p/g) || []).length >= 8, 'a full obituary');
     await page.click('[data-action="ending-cancel"]');
     await page.waitForFunction(() => location.hash.startsWith('#office'));
-    await go('#settings', '[data-action="game-successor"][data-mode="retire"]');
+    await go('#title', '[data-action="home-leave"]');
+    await page.click('[data-action="home-leave"]');
     await page.click('[data-action="game-successor"][data-mode="retire"]');
     await page.waitForSelector('.ui-obit.is-retired');
     assert.match(await page.locator('.ui-obit').innerHTML(), /leaves public life/);
@@ -105,7 +107,7 @@ test('the end of a character: the obituary page, a way back, and on to a new cha
     await page.waitForSelector('.ui-create-head');
     // a new character is chosen and takes up the same world
     const before = await page.evaluate(() => ({ week: globalThis.__ALLPOL__.game.state.week, name: globalThis.__ALLPOL__.game.state.player.name }));
-    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.successor = 'retire'; globalThis.__ALLPOL__.creation = { ...a.choices, name: 'Marguerite Lachance', position: 'organiser', ridingId: null, ridingDeferred: true }; });
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, name: 'Marguerite Lachance', position: 'organiser', ridingId: null, ridingDeferred: true }; });
     await go('#new/full/5', '[data-action="take-oath"]');
     await page.click('[data-action="take-oath"]');
     await page.waitForFunction(() => location.hash.startsWith('#office'), null, { timeout: 15000 });

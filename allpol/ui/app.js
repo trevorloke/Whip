@@ -17,6 +17,7 @@ import * as convention from './screens/convention.js';
 import * as settings from './screens/settings.js';
 import * as party from './screens/party.js';
 import { side } from './screens/side.js';
+import { resetStory } from './screens/story.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
 import { heroScene } from './kit/scene.js';
@@ -57,7 +58,10 @@ export async function render() {
   if (rendering) { again = true; return; }
   rendering = true;
   try {
+    const prevRoute = S.route?.name;
     S.route = parse();
+    // leaving the game for the Home menu always saves it first (and the title then lists it as it is now)
+    if (S.route.name === 'title' && prevRoute !== 'title') { title.enter(); if (S.game) { try { await S.game.flushAutosave(true); } catch { /* storage */ } } }
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
     if (needsGame && !S.game) { S.route = { name: 'title', args: [] }; [mod, needsGame, sub] = ROUTES.title; if (location.hash && location.hash !== '#title') history.replaceState(null, '', '#title'); }
     if (needsGame && S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'party', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }
@@ -88,8 +92,6 @@ function shell(body) {
   const pageOf = (t) => (feed?.pages || []).find((pg) => String(pg.lead?.headline || '').toUpperCase() === t);
   const hrefOf = (it) => { const pg = pageOf(it.text); if (pg) return `#news/paper/${wk}/${pg.outlet.id}`; if (feed?.tv?.lead?.headline && String(feed.tv.lead.headline).toUpperCase() === it.text) return `#news/tv/${wk}`; return `#news/${wk}`; };
   const wire = wireItems(feed?.ticker || [], outletName, hrefOf);
-  const gm = S.game.gmStatus();
-  const L = gmLabel(gm);
   const me = who(s.player.id);
   // [id, label, icon, phone label]: a phone tab is too narrow for "Newsstand" (art review: NEWSST…, THE HOU…)
   // Canadian names with a plain tooltip (owner feedback 7 Dec): the forum is the Hill; the office is where this position works
@@ -103,14 +105,14 @@ function shell(body) {
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
   <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
     <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : `The ${ordinalNum(s.parliament || 31)} Parliament · Ottawa`}</span></a>
-    <div class="ui-hero-tools"><button type="button" class="ui-gm-pill ${L.online ? 'is-online' : 'is-desk'}" data-action="gm-mode" title="${L.online ? 'Switch to desk mode' : 'Switch the AI game master on'}"><span class="ui-long">${esc(L.long)}</span><span class="ui-short">${esc(L.short)}</span></button><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
+    <div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
     <div class="ui-datecard"><p class="ui-datecard-k">In-game date</p><p class="ui-datecard-d">${esc(weekOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free</a>` : '<a href="#wrap">the week is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
   </header>
   ${wireHtml(wire, { fallback: `${weekOfLabel(s.week)} · ${desk.sessionLabel}` })}
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short, tip]) => id === 'more'
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
-  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('ballot_box', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('lamp', { size: 16 })} Home menu</a><a href="#settings">${art.icon('key', { size: 16 })} Menu: save, export, restart, new character</a></div>
+  <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('ballot_box', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('lamp', { size: 16 })} Home menu: save, export, restart, a new character</a><a href="#settings">${art.icon('key', { size: 16 })} Settings</a></div>
   <div class="ui-layout"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
   <footer class="ui-foot"><p><b>A work of fiction.</b> Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period with original drawn mastheads, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;
 }
@@ -162,6 +164,9 @@ window.addEventListener('hashchange', (e) => {
   }
   render();
 });
+// the tab is closing or hidden: a desk change waiting on the debounce is saved now
+addEventListener('pagehide', () => { S.game?.flushAutosave?.(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') S.game?.flushAutosave?.(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('ui-more'); if (m && !m.hidden) { m.hidden = true; document.querySelector('[data-action="more"]')?.focus(); } } });
 
 // ------------------------------------------------------------------------------------------------ boot
@@ -185,7 +190,8 @@ export async function boot() {
   // continue the last game when the route needs one
   const want = parse().name;
   if (!['title', 'zero', 'new', 'settings'].includes(want)) {
-    try { const saves = await listSaves(); if (saves.length) S.game = await loadGame(S.world, saves.find((x) => x.slot === 'auto')?.slot || saves[0].slot, { gmMode: gmMode(), now: () => new Date().toISOString() }); wireGame(); } catch { S.game = null; }
+    // the newest save (the same rule as the title's Continue)
+    try { const saves = await listSaves(); if (saves.length) S.game = await loadGame(S.world, saves[0].slot, { gmMode: gmMode(), now: () => new Date().toISOString() }); wireGame(); } catch { S.game = null; }
   }
   await render();
 }
@@ -202,9 +208,16 @@ export async function switchGm(next) {
 }
 export function wireGame() {
   const game = S.game;
+  // a game put in place (new, loaded, imported or handed on) leaves nothing of the last character's builder behind
+  S.successor = null; S.creation = null; S.gen = (S.gen || 0) + 1;
+  create.resetBuilder(); resetStory();
   if (!game) return;
   game.noAutosave = false;
-  game.on('gm-notice', (n) => toast(esc(n.text), { kind: 'gm', ms: 6000 }));
+  game.autosaveMs = 700;
+  if (game.wired) return;
+  game.wired = true;
+  // the game master falls back to the desk quietly (owner feedback 7 Dec: no online/offline status); Settings says why
+  game.on('gm-notice', (n) => { S.gmNotice = n.text; });
   // On load: ask the server whether the AI game master is in (desk mode until it answers).
   if (game.gmStatus().want !== 'desk') game.probeGm().then(() => { touch(); render(); }).catch(() => {});
   game.on('change', () => touch());

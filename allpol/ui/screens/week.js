@@ -143,8 +143,8 @@ export function mount(root, { sub }) {
 }
 export async function onAction(act, el) {
   if (S.route?.name === 'ff' && await onAidesAction(act, el)) return true;
-  if (act === 'death-successor') { S.successor = st().ending?.kind === 'retired' ? 'retire' : 'death'; S.creation = null; location.hash = '#new'; return true; }
-  if (act === 'ending-cancel') { const r = g().cancelEnding(); if (r.ok) { touch(); location.hash = '#office'; } else toast(esc(r.error || 'Not possible.'), { kind: 'warn' }); return true; }
+  if (act === 'death-successor') { S.successor = null; S.creation = null; location.hash = '#new'; return true; }
+  if (act === 'ending-cancel') { const r = g().cancelEnding(); if (r.ok) { S.successor = null; S.creation = null; touch(); g().autosave(); location.hash = '#office'; } else toast(esc(r.error || 'Not possible.'), { kind: 'warn' }); return true; }
   if (act === 'next-week') {
     if (S.busy) return true;
     const s = st();

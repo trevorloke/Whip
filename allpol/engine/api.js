@@ -23,7 +23,7 @@ import { applyDelta } from './effects.js';
 import { whoOf, MOOD_EXPRESSION } from './who.js';
 import { view as makeView, docResultView, wrapView, milestoneView } from './views.js';
 import { checkInvariants } from './state.js';
-import { defaultStore, saveGame, loadSlot, listSaves as listSlots, exportFile, importFile, restore, prefs } from './save.js';
+import { defaultStore, saveGame, loadSlot, listSaves as listSlots, exportFile, importFile, restore, prefs, deleteSlot, archiveSlot } from './save.js';
 import { LIMITS } from './gm-schemas.js';
 import { ACTIVITIES } from './rules/activities.js';
 import { wordCount } from './util.js';
@@ -58,16 +58,24 @@ export async function loadGame(world, slotOrSave, opts = {}) {
   const store = opts.store || defaultStore();
   const state = typeof slotOrSave === 'string' ? await loadSlot(store, slotOrSave) : restore(slotOrSave);
   if (!state) throw new Error('No such save.');
-  return new Game(world, state, { ...opts, store });
+  // a game loaded from a slot keeps saving to it: it never writes over another game's autosave
+  return new Game(world, state, { ...opts, store, slot: typeof slotOrSave === 'string' ? slotOrSave : opts.slot });
 }
 export async function listSaves(store = defaultStore()) { return listSlots(store); }
+export async function deleteSave(slot, store = defaultStore()) { return deleteSlot(store, slot); }
+/** Move the autosave to a dated slot of its own (a new game is about to take 'auto'). Returns the new slot or null. */
+export async function archiveAutosave(store = defaultStore(), opts = {}) { return archiveSlot(store, 'auto', opts); }
 export async function importSave(world, file, opts = {}) { const state = await importFile(file); return new Game(world, state, opts); }
 
 const VOTES = new Set(['yea', 'nay', 'abstain', 'absent']);
 
 export class Game {
-  constructor(world, state, { gm = null, gmMode = null, store = null, now = null, fetchImpl, baseUrl, mockOptions } = {}) {
+  constructor(world, state, { gm = null, gmMode = null, store = null, now = null, fetchImpl, baseUrl, mockOptions, slot = 'auto' } = {}) {
     this.world = world;
+    /** The slot this game autosaves to ('auto' for a new game; a loaded game keeps its own). */
+    this.slot = slot || 'auto';
+    /** Debounced autosave after every change (ms); off unless the client sets it. */
+    this.autosaveMs = 0;
     this.state = state;
     this.gm = gm || createGM({ mode: gmMode || state.settings.gmMode || 'auto', world, fetchImpl, baseUrl, mockOptions, clock: now ? () => Date.parse(now()) : null });
     this.store = store || defaultStore();
@@ -81,7 +89,21 @@ export class Game {
   // -------------------------------------------------------------------------------------------- events
   on(evt, fn) { (this.listeners[evt] ||= []).push(fn); return () => { this.listeners[evt] = this.listeners[evt].filter((f) => f !== fn); }; }
   emit(evt, data) { for (const f of this.listeners[evt] || []) { try { f(data); } catch { /* a listener never breaks the game */ } } }
-  changed() { this.emit('change'); }
+  changed() {
+    this.emit('change');
+    // every state-changing call ends here: save shortly after (debounced), so nothing done at the desk is lost
+    if (this.autosaveMs > 0 && !this.noAutosave) {
+      clearTimeout(this._autosaveT);
+      this._autosaveT = setTimeout(() => { this._autosaveT = null; this.autosave(); }, this.autosaveMs);
+      this._autosaveT?.unref?.();
+    }
+  }
+  /** Save now if a debounced autosave is waiting (or always, with force). */
+  async flushAutosave(force = false) {
+    const due = !!this._autosaveT;
+    clearTimeout(this._autosaveT); this._autosaveT = null;
+    return due || force ? this.autosave() : null;
+  }
   view(name, opts = {}) { return makeView(this.state, this.world, name, { gm: this.gm, canFF: this.state.phase === 'wrap' && canFastForward(this.state, this.world), lastFF: this.lastFF, needed: name === 'ff' && this.state.phase === 'wrap' ? playerNeeded(this.state, this.world) : null, ...opts }); }
   invariants() { return checkInvariants(this.state, this.world); }
   get week() { return this.state.week; }
@@ -488,8 +510,8 @@ export class Game {
   }
 
   // -------------------------------------------------------------------------------------------- housekeeping
-  async save(slot = 'auto') { return saveGame(this.store, this.state, { slot, savedAt: this.now ? this.now() : null }); }
-  async autosave() { if (this.noAutosave) return null; try { return await this.save('auto'); } catch { return null; } }
+  async save(slot = this.slot) { return saveGame(this.store, this.state, { slot, savedAt: this.now ? this.now() : null }); }
+  async autosave() { if (this.noAutosave) return null; try { return await this.save(this.slot); } catch { return null; } }
   async exportFile() { return exportFile(this.state, { savedAt: this.now ? this.now() : null }); }
   setGmMode(m) { this.gm.setMode?.(m); this.state.settings.gmMode = m; prefs.set('gmMode', m); this.changed(); }
   gmStatus() { return this.gm.status ? this.gm.status() : { mode: 'desk', online: false }; }

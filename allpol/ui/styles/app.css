@@ -1332,3 +1332,17 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 :root[data-look="night"] .ui-inst-tile { background: color-mix(in srgb, var(--u-gold) 6%, transparent); }
 :root[data-look="night"] .ui-spark { color: #ff9a8f; }
 @media (max-width: 520px) { .ui-inst-acts { grid-template-columns: 1fr; } .ui-flap { font-size: 11.5px; } .ui-flap th, .ui-flap td { padding: 4px 6px; } .ui-inst-cal time { min-width: 0; } }
+/* the Home menu and the saves on the title card */
+.ui-homemenu, .ui-savelist, .ui-newgame-ask { text-align: left; border: var(--u-line); background: var(--u-paper2); padding: 12px; margin: 0 0 14px; display: grid; gap: 10px; }
+.ui-homemenu h2, .ui-savelist h2 { font-size: 16px; margin: 0; }
+.ui-homemenu-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-homemenu-row > .ui-btn { flex: 1 1 auto; }
+.ui-homemenu-leave { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ui-homemenu-leave p { flex: 1 1 100%; margin: 0; font-size: 14px; }
+.ui-savelist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ui-savelist li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--u-card); border: 2px solid var(--u-edge); padding: 8px 10px; }
+.ui-savelist li.is-open { box-shadow: inset 6px 0 0 var(--u-gold); }
+.ui-savelist li > div:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.ui-savelist li span { font-size: 13px; color: var(--u-dim); overflow-wrap: anywhere; }
+.ui-savelist-acts { display: flex; gap: 6px; }
+.ui-newgame-ask p { margin: 0; }

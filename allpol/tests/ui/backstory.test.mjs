@@ -33,7 +33,7 @@ for (const width of [390, 1280]) {
     const t = await open(width);
     try {
       const { page, go, overflow, text, problems } = t;
-      await page.click('a[href="#new"]');
+      await page.click('[data-action="new-game"]');
       await page.waitForSelector('.ui-life');
       assert.equal(await page.locator('.ui-card.is-on, .ui-pill.is-on, .ui-party.is-on').count(), 0, 'a blank builder');
       assert.equal(await page.inputValue('input[data-field="name"]'), '');
@@ -83,7 +83,7 @@ test('a former premier: the sentence, the fixes, the story beside it; then the C
   const t = await open(390);
   try {
     const { page, go, overflow, problems } = t;
-    await page.click('a[href="#new"]');
+    await page.click('[data-action="new-game"]');
     await page.waitForSelector('.ui-life');
     const t0 = Date.now();
     await page.fill('input[data-field="name"]', 'Ruth Halvorson'); await page.press('input[data-field="name"]', 'Tab');

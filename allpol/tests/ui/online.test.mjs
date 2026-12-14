@@ -120,16 +120,15 @@ async function play(width) {
     const before = upstream().length;
     await page.goto(`http://127.0.0.1:${PORT}/allpol/?gm=auto&seed=7`);
     await page.waitForSelector('.ui-title');
-    await page.waitForFunction(() => /is in/.test(document.querySelector('.ui-gm-status')?.textContent || ''));
+    await page.waitForFunction(() => globalThis.__ALLPOL__?.server?.ok === true);
     await overflow('title'); await shot('01-title-online');
-    await page.click('a[href="#new"]');
+    await page.click('[data-action="new-game"]');
     await page.waitForSelector('.ui-life');
     await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
     await go('#new/full/5', '.ui-poster');
     await page.click('[data-action="take-oath"]');
     await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
     await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
-    await page.waitForSelector('.ui-gm-pill.is-online');
     await overflow('welcome'); await shot('02-welcome-online');
 
     // week 1 online
@@ -154,10 +153,9 @@ async function play(width) {
     assert.match(await page.textContent('[data-gm-status]'), /is in/);
 
     // ------------------------------------------------------------------ desk mode for two weeks
-    await go('#index', '.ui-boards');
-    await page.click('.ui-gm-pill');
+    // the game-master mode lives in Settings only (no status pill in the header)
+    await page.check('input[data-pref="gm"][value="desk"]');
     await page.waitForFunction(() => globalThis.__ALLPOL__.game.gmStatus().want === 'desk');
-    await page.waitForSelector('.ui-gm-pill.is-desk');
     const deskStart = upstream().length;
     const label3 = await post('#compose/releases/press_release', { title: 'Hollis on the fall fair', text: RELEASE.replace('Lift Lock repairs', 'the fall fair'), name: '09-release-desk' });
     assert.equal(label3.trim(), "The aide's read");
@@ -171,6 +169,7 @@ async function play(width) {
     // ------------------------------------------------------------------ save, reload, continue
     const week = await page.evaluate(() => globalThis.__ALLPOL__.game.state.week);
     await page.goto(`http://127.0.0.1:${PORT}/allpol/?gm=auto&seed=7#title`);
+    await page.reload(); // a hash-only goto keeps the page (and the game in memory, which the title offers as "Back to the game")
     await page.waitForSelector('[data-action="continue"]');
     await shot('13-title-continue');
     await page.click('[data-action="continue"]');

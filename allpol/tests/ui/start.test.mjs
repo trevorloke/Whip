@@ -89,3 +89,134 @@ test('an MP who picks a locked seat sees it is a contest, starts as a candidate,
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });
+
+/** A start from an archetype's choices (the quick way into a game for the tests that are about what comes after). */
+async function quickStart(page, go, extra = {}) {
+  await page.evaluate(async (x) => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, ...x }; }, extra);
+  await go('#new/full/5', '[data-action="take-oath"]');
+  await page.click('[data-action="take-oath"]');
+  await started(page);
+}
+const planRows = (page) => page.evaluate(() => globalThis.__ALLPOL__.game.state.player.hours.plan.length);
+
+test('the Home menu: plan rows survive Home and Back and a reload; kill off, "Not yet", then New game is a fresh game', async () => {
+  const t = await open();
+  try {
+    const { page, go, problems } = t;
+    await quickStart(page, go, { name: 'Peg Hollis' });
+    await go('#office', '.ui-office');
+    await page.click('[data-action="plan-take"]');
+    await page.waitForTimeout(150);
+    const rows = await planRows(page);
+    assert.ok(rows > 0, 'rows on the desk');
+    // Home: one menu, with the way back
+    await page.click('.ui-homebtn');
+    await page.waitForSelector('.ui-homemenu');
+    const menu = await page.locator('.ui-homemenu').innerText();
+    for (const w of [/Back to the game: Peg Hollis/i, /Save/i, /Export/i, /Restart/i, /Retire or kill off and continue with a new character/i]) assert.match(menu, w);
+    await page.click('.ui-homemenu a[href="#index"]');
+    await page.waitForSelector('.ui-boards, .ui-forum, #ui-main');
+    assert.equal(await planRows(page), rows, 'Back keeps the rows (no reload)');
+    // the More menu has one Home entry
+    await page.click('[data-action="more"]');
+    assert.equal(await page.locator('#ui-more a[href="#title"]').count(), 1);
+    // a reload continues with the rows (the desk was autosaved)
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => { location.hash = '#title'; });
+    await page.waitForSelector('.ui-homemenu');
+    await page.reload(); await page.waitForSelector('[data-action="continue"]');
+    await page.click('[data-action="continue"]');
+    await page.waitForFunction(() => location.hash === '#index');
+    assert.equal(await planRows(page), rows, 'Continue after a reload keeps them');
+    // kill off, then think better of it
+    await go('#title', '.ui-homemenu');
+    await page.click('[data-action="home-leave"]');
+    await page.click('[data-action="game-successor"][data-mode="death"]');
+    await page.waitForSelector('.ui-obit');
+    await page.click('[data-action="ending-cancel"]');
+    await page.waitForFunction(() => location.hash.startsWith('#office'));
+    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.state.ending), null);
+    // Home > New game: a fresh game, the old character alive in its own save, no legacy
+    await go('#title', '.ui-homemenu');
+    await page.click('[data-action="new-game"]');
+    await page.waitForSelector('.ui-newgame-ask');
+    assert.match(await page.locator('.ui-newgame-ask').innerText(), /Export it first/i);
+    await page.click('[data-action="new-game-go"]');
+    await page.waitForSelector('.ui-life');
+    assert.doesNotMatch(await page.locator('.ui-create-head').innerText(), /takes up the story/);
+    await who(page, { name: 'Ruth Halvorson', position: 'organiser', party: 'LIB', prov: 'NS' });
+    await page.click('[data-action="riding-later"]');
+    await page.click('[data-action="take-oath"]');
+    await started(page);
+    const now = await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; return { name: s.player.name, legacy: (s.circle?.legacy || []).length, week: s.week }; });
+    assert.deepEqual(now, { name: 'Ruth Halvorson', legacy: 0, week: 1 });
+    await go('#title', '.ui-savelist');
+    const list = await page.locator('.ui-savelist').innerText();
+    assert.match(list, /Peg Hollis/); assert.match(list, /Ruth Halvorson/);
+    await page.locator('.ui-savelist li', { hasText: 'Peg Hollis' }).locator('[data-action="title-load"]').click();
+    await page.waitForFunction(() => location.hash === '#index');
+    const old = await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; return { name: s.player.name, ending: s.ending || null }; });
+    assert.deepEqual(old, { name: 'Peg Hollis', ending: null }, 'the old character is alive');
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});
+
+test('two characters: play one to week 5, start another from the title, both are listed and load', async () => {
+  const t = await open({ query: 'gm=desk&seed=37' });
+  try {
+    const { page, go, problems } = t;
+    await quickStart(page, go, { name: 'Peg Hollis' });
+    await page.evaluate(async () => { const g = globalThis.__ALLPOL__.game; while (g.week < 5) { await g.endWeek(); g.nextWeek(); } await g.autosave(); });
+    await go('#title', '.ui-homemenu');
+    await page.click('[data-action="new-game"]');
+    await page.click('[data-action="new-game-go"]');
+    await page.waitForSelector('.ui-life');
+    await who(page, { name: 'Ruth Halvorson', position: 'lobbyist', party: 'PC', prov: 'MB' });
+    await page.click('[data-action="riding-later"]');
+    await page.click('[data-action="take-oath"]');
+    await started(page);
+    await go('#title', '.ui-savelist');
+    const items = await page.locator('.ui-savelist li').allInnerTexts();
+    assert.equal(items.length, 2, items.join(' | '));
+    assert.match(items[0], /Ruth Halvorson/, 'newest first'); assert.match(items[0], /Lobbyist/);
+    assert.match(items[1], /Peg Hollis/); assert.match(items[1], /Member of Parliament/); assert.match(items[1], /1979/);
+    for (const [name, week] of [['Peg Hollis', 5], ['Ruth Halvorson', 1]]) {
+      await go('#title', '.ui-savelist');
+      await page.locator('.ui-savelist li', { hasText: name }).locator('[data-action="title-load"]').click();
+      await page.waitForFunction(() => location.hash === '#index').catch(async (e) => { throw new Error(`${e.message} at ${await page.evaluate(() => location.hash)}: ${await page.locator('#ui-toasts').innerText()}`); });
+      const s = await page.evaluate(() => ({ name: globalThis.__ALLPOL__.game.state.player.name, week: globalThis.__ALLPOL__.game.state.week }));
+      assert.equal(s.name, name); assert.ok(s.week >= week, `${name} at week ${s.week}`);
+    }
+    // a save can be deleted (not the open one)
+    await go('#title', '.ui-savelist');
+    await page.locator('.ui-savelist li', { hasText: 'Peg Hollis' }).locator('[data-action="title-delete"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('.ui-savelist li').length === 1);
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});
+
+test('the chrome says nothing the owner banned: no DESK pill, no online status, no "alternate", no "You are one of them"', async () => {
+  const t = await open();
+  try {
+    const { page, go, problems } = t;
+    const banned = /\bDESK\b|offline|alternate|You are one of them/;
+    assert.doesNotMatch(await page.locator('.ui-title').innerText(), banned, 'title');
+    assert.match(await page.locator('.ui-title').innerText(), /Join them in the House, the Gallery, the back rooms or back home/);
+    await go('#settings', '.ui-credits h2');
+    await page.waitForFunction(() => !/Loading the credits/.test(document.querySelector('.ui-credits').textContent));
+    assert.doesNotMatch(await page.locator('.ui-settings').innerText(), banned, 'settings before a game');
+    await go('#title', '.ui-title');
+    await quickStart(page, go);
+    assert.doesNotMatch(await page.locator('.ui-hero').innerText(), banned, 'header');
+    assert.equal(await page.locator('.ui-gm-pill').count(), 0);
+    await go('#settings', '.ui-tone');
+    const set = await page.locator('.ui-settings').innerText();
+    assert.doesNotMatch(set, banned, 'settings in a game');
+    assert.doesNotMatch(set, /Corruption|Deaths on screen|can die/i);
+    await page.check('input[data-tone="satire"][value="savage"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.settings.content.satire === 'savage');
+    await go('#title', '.ui-homemenu');
+    assert.doesNotMatch(await page.locator('.ui-title').innerText(), banned, 'the Home menu');
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});

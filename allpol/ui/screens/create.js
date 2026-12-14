@@ -5,7 +5,7 @@
 // sheet. No points on screen. The first question alone starts a game; nothing is ever chosen for the player, and
 // "Surprise me" fills one question only when pressed (owner rule 34).
 import { S, W, art, esc, toast, rng, gmMode } from '../core.js';
-import { creationCatalog, ridingsForPicker, newGame } from '../../engine/api.js';
+import { creationCatalog, ridingsForPicker, newGame, archiveAutosave } from '../../engine/api.js';
 import { openWeek } from '../forum/plan.js';
 import { sunburst } from '../kit/delight.js';
 import { ridingFit, seatNow, SENATE_DIVISIONS, SENATE_CLOSED } from '../../engine/life.js';
@@ -32,8 +32,15 @@ let CT = null;
 async function creationText() { if (CT) return CT; try { const r = await fetch(new URL('../../data/creation-text.json', import.meta.url)); CT = await r.json(); } catch { CT = {}; } return CT; }
 creationText().then(() => { if (S.route?.name === 'new' || S.route?.name === 'zero') S.render?.(); });
 
+/** Everything this screen remembers between renders, back to blank: a new character starts from nothing (owner rule 34). */
+export function resetBuilder() {
+  ridingFilter = { prov: null, q: '' };
+  Object.assign(ui, { open: null, blank: null, tab: 'life', tuneFrom: null, outletQ: '', seen: {}, seenT: new Set(), last: '', likeness: false });
+  builder?.destroy?.(); builder = null;
+}
 function choices() {
   if (!S.creation) {
+    resetBuilder();
     S.creation = { startMode: 'backbench', position: null, outlet: null, party: null, ridingId: null, ridingDeferred: false, name: '', look: null, gmNote: '', ambitions: [],
       life: blankLife(Math.floor(Math.random() * 1e9) + 1), record: [], bioMeta: null };
   }
@@ -90,7 +97,7 @@ function page(n) {
   const changed = out.paras.filter((p) => ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text);
   if (changed.length) ui.last = changed[changed.length - 1].text.split(/(?<=[.!?])\s/)[0];
   else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = out.paras[0].text.split(/(?<=[.!?])\s/)[0];
-  return `<section class="ui-create ui-life">${header(S.successor ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
+  return `<section class="ui-create ui-life">${header(liveState() ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
   <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
   <div class="ui-life-cols"><div class="ui-life-q">${body}${need}${nav}</div>
@@ -484,25 +491,29 @@ async function start(ch) {
   const z = zero();
   const settings = { historicalDeaths: ZERO_DEFAULT.historicalDeaths, playerDeath: ZERO_DEFAULT.playerDeath, director: z.director, uiLang: z.uiLang, content: { corruption: ZERO_DEFAULT.corruption, adult: false, onScreenDeath: false, satire: z.satire } };
   ui.open = null; ui.blank = null; ui.tuneFrom = null; ui.likeness = false; ui.seen = {}; ui.seenT = new Set(); ui.last = '';
-  if (S.successor && S.game) {
+  // a successor only while the old character's ending is on the page (state.ending), never from a remembered flag
+  if (S.game?.state?.ending) {
     try {
-      const mode = S.successor;
+      const mode = S.game.state.ending.kind === 'retired' ? 'retire' : 'death';
       await S.game.succeed(ch, { mode });
       S.successor = null; S.creation = null;
       S.wireGame();
-      await S.game.save('auto');
-      toast(`${esc(ch.name)} takes up the story.`, { kind: 'milestone' });
+      await S.game.save();
+      toast(`${esc(ch.name)} takes up the story: ${esc(roleLine({ ...ch, ...S.game.state.player }))}.`, { kind: 'milestone' });
       location.hash = '#office';
     } catch (e) { toast(`That did not work: ${esc(e.message)}`, { kind: 'error' }); }
     return;
   }
   try {
     const seed = +(S.url.get('seed') || 0) || (Date.now() % 100000) + 1;
-    S.game = await newGame(W(), ch, { seed, gmMode: gmMode(), settings, now: () => new Date().toISOString() });
+    const game = await newGame(W(), ch, { seed, gmMode: gmMode(), settings, now: () => new Date().toISOString() });
+    // the last game's autosave moves to a slot of its own, under its own name and date, before this one takes 'auto'
+    try { await archiveAutosave(undefined, { stamp: new Date().toISOString() }); } catch { /* no storage */ }
+    S.game = game;
     S.wireGame();
     S.creation = null;
     try { openWeek({ fresh: true }); } catch { /* the desk will clear it on the first render */ }
-    await S.game.save('auto');
+    await S.game.save();
     const role = roleLine(ch);
     sunburst((ch.position || 'mp') === 'mp' ? 'Sworn in!' : 'You begin!', { tone: 'blue', sub: `${ch.name}, ${role}` });
     toast(`${esc(ch.name)} begins: ${esc(role)}.`, { kind: 'milestone' });
