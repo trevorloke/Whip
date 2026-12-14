@@ -25,7 +25,7 @@ export function standing(week = null) {
   const s = st(), w = W();
   // a past week reads the House as it stood that week (the snapshot kept at the wrap)
   const snap = week != null && week < s.week ? s.press?.snap?.[week] : null;
-  if (snap) { const now = standing(); return { ...now, gov: snap.gov, opp: snap.opp, third: snap.third || [], seats: snap.seats || now.seats, pm: snap.pm || now.pm, pmName: nm(snap.pm) || now.pmName, inGov: s.player.party === snap.gov }; }
+  if (snap) { const now = standing(); return { ...now, gov: snap.gov, opp: snap.opp, third: snap.third || [], seats: snap.seats || now.seats, pm: snap.pm || now.pm, pmName: nm(snap.pm) || now.pmName, inGov: s.player.party === snap.gov, polls: snap.regions?.length ? { ...(now.polls || {}), regions: snap.regions } : now.polls }; }
   let F = {};
   try { F = sceneFacts(s, w); } catch { F = {}; }
   const gov = s.government?.party || 'PC';
@@ -126,8 +126,9 @@ export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
     const S = standing();
     const dw = c.p.people.deputy_whip;
     const mates = C.mpsOf(c.p.party).filter((id) => (c.w.ridingById[c.w.npcs[id]?.ridingId || c.s.generated?.[id]?.ridingId]?.prov || c.w.npcs[id]?.prov) === c.prov);
-    const reg = S.polls?.regions?.find((x) => x.region === c.region) || null;
     return weeksBack(3).map((wk, k) => {
+      // that week's regional poll: a past week quotes the numbers it had then (the snapshot kept at the wrap)
+      const reg = standing(wk).polls?.regions?.find((x) => x.region === c.region) || null;
       const r = rng('reg', wk);
       const iss = C.liveIssues(wk).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
       const top = iss[(wk + 2) % Math.max(1, iss.length)];

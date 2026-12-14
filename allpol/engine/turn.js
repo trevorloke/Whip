@@ -14,6 +14,7 @@ import { drawCards } from './deck.js';
 import { chooseActions, resolveMoves, applyPendingRegard, driftRivals, advanceStorylines, queueRegard, dyn, card } from './npc.js';
 import { checkPromises, leakRolls, closeIdle, chooseOpeners, deliverOpeners, scrumEffects } from './conversations.js';
 import { settleCold } from './coldmail.js';
+import { regionalOpinion } from './polls.js';
 import { applyDocument, newDocument, scoreJudgement } from './writing.js';
 import { applyDocApplause, settleApplause } from './applause.js';
 import { digestPlayerPosts, settlePlayerPosts, answerPlayerPosts } from './playerposts.js';
@@ -332,7 +333,10 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   answerPlayerPosts(state, world, postDigest, forum[wk]);
   // the House as it stood this week, for the forum's past weeks (ui/forum/rooms.js standing(week))
   const snap = (state.press.snap ||= {});
-  snap[wk] = { gov: S.gov, opp: S.opp[0] || null, third: S.opp.slice(1), pm: state.government?.pm || null, seats: { ...S.seats } };
+  // with that week's regional poll, so a past week's regional caucus quotes the numbers it had then
+  const regions = [];
+  for (const r of ['Atlantic', 'Quebec', 'Ontario', 'Prairies', 'BC', 'North']) { if (!world.regionVote1979?.[r]) continue; try { const o = regionalOpinion(state, world, r); const ks = Object.keys(o).filter((k) => k !== 'OTH'); regions.push({ region: r, shares: Object.fromEntries(ks.map((k) => [k, Math.round((o[k] || 0) * 10) / 10])), leader: ks.sort((a, b) => (o[b] || 0) - (o[a] || 0))[0] }); } catch { /* no poll */ } }
+  snap[wk] = { gov: S.gov, opp: S.opp[0] || null, third: S.opp.slice(1), pm: state.government?.pm || null, seats: { ...S.seats }, regions };
   for (const k of Object.keys(snap)) if (wk - +k > 30) delete snap[k];
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
   if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world), ...convSlots(state, world, wk + 1)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
