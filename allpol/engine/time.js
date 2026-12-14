@@ -36,6 +36,20 @@ export function shortDate(iso) {
   const d = new Date(toDay(iso) * DAY);
   return `${d.getUTCDate()} ${MON3[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
+const WEEKDAY = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** A weekday as an offset from Monday: numbers pass through; 'Tuesday', 'Tue' and the like map; anything else is Wednesday. */
+export function weekdayIndex(d) {
+  if (typeof d === 'number' && Number.isFinite(d)) return Math.max(0, Math.min(6, Math.round(d)));
+  const i = WEEKDAY.findIndex((w) => w.slice(0, 3) === String(d || '').slice(0, 3));
+  return i >= 0 ? i : 2;
+}
+/** The date of a weekday in week n (0 = Monday). */
+export const dayIso = (n, day = 0) => addDays(weekStart(n), weekdayIndex(day));
+/** "Tuesday 9 October": a sitting day on the Order Paper, the House's own way of naming it. */
+export function dayLabel(n, day = 0, { year = false } = {}) {
+  const d = new Date(toDay(dayIso(n, day)) * DAY);
+  return `${WEEKDAY[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}${year ? ` ${d.getUTCFullYear()}` : ''}`;
+}
 /** "Mon 15 – Sun 21 October 1979" */
 export function weekLabel(n) {
   const a = new Date(toDay(weekStart(n)) * DAY), b = new Date(toDay(weekEnd(n)) * DAY);

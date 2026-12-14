@@ -3,7 +3,7 @@
 // tests; parties choose new leaders in races the player can join or shape; members (the player included) cross the
 // floor; and a retired or dead character hands the same world on to a new one.
 import { endCharacter } from './obituary.js';
-import { rngFor } from './rng.js';
+import { rngFor, rngFrom } from './rng.js';
 import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
 import { generalReport, tickCampaign, tickByElections } from './elections.js';
@@ -34,6 +34,9 @@ export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}
   state.electionDue = { week: state.week + weeks, cause, calledWeek: state.week };
   state.flags.campaign = true;
   state.flags.election_called = true;
+  // Parliament is dissolved: the business on the Order Paper for the weeks to come dies with it
+  state.house.pendingVotes = (state.house.pendingVotes || []).filter((v) => v.week <= state.week);
+  for (const w of Object.keys(state.house.qpRoster || {})) if (+w > state.week) delete state.house.qpRoster[w];
   state.log.push({ week: state.week, type: 'election_called', cause, week_due: state.electionDue.week });
   wire(state, `Parliament is dissolved. Canadians vote in ${weeks} weeks.`);
   // a party with no settled leader does not fight an election under the one who is going: the convention is brought
@@ -104,22 +107,22 @@ export function tickElections(state, world) {
 }
 
 /** A minority faces a confidence test when the opposition sees its chance (an opposition day, a budget). */
-export function scheduleConfidence(state, world) {
+export function scheduleConfidence(state, world, week = state.week) {
   const g = state.government;
-  if (!g?.minority || state.flags.campaign || !state.house.nextConfidenceWeek || state.week < state.house.nextConfidenceWeek) return null;
-  if (!isSitting(world, state.week) || state.house.pendingVotes.some((v) => v.confidence)) return null;
-  const id = `V-conf-${state.week}`;
+  if (!g?.minority || state.flags.campaign || !state.house.nextConfidenceWeek || week < state.house.nextConfidenceWeek) return null;
+  if (!isSitting(world, week) || state.house.pendingVotes.some((v) => v.confidence)) return null;
+  const id = `V-conf-${week}`;
   // the motion is this House's own: who moves it, whose budget or whose Supply it is
-  const kind = rngFor(state, 'conf-motion', state.week).pick(['motion', 'budget', 'supply']);
+  const kind = rngFrom(state.seed, week, 'conf-motion', week).pick(['motion', 'budget', 'supply']);
   const mv = confidenceMover(state, world, kind), who = mv ? nameOf(state, world, mv.id) : null;
   const fin = ministerFor(state, world, 'Finance');
   const motion = kind === 'budget' ? `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (a matter of confidence)`
     : kind === 'supply' ? `${who ? `${who}'s` : 'An opposition'} Supply motion, which the opposition has made a matter of confidence`
       : `${who ? `${who}'s` : 'An opposition'} motion of non-confidence in the government`;
-  const v = { id, week: state.week, motion, sponsor: 'opposition', confidence: true, line: 'nay', moverId: mv?.id || null, kind };
-  if (kind === 'budget' && fin) { wire(state, `${fin.name}, the Minister of Finance, has brought down a budget; ${who || 'the opposition'} has moved a subamendment, and the vote on it is a vote of confidence.`); }
+  const v = { id, week, motion, sponsor: 'opposition', confidence: true, line: 'nay', moverId: mv?.id || null, kind, day: kind === 'budget' ? 3 : 2 };
+  if (kind === 'budget' && fin) { wire(state, `${fin.name}, the Minister of Finance, has ${week > state.week ? 'given notice of' : 'brought down'} a budget; ${who || 'the opposition'} ${week > state.week ? 'will move' : 'has moved'} a subamendment, and the vote on it is a vote of confidence.`); }
   state.house.pendingVotes.push(v);
-  state.house.nextConfidenceWeek = state.week + 26 + rngFor(state, 'conf-gap', state.week).int(0, 20);
+  state.house.nextConfidenceWeek = week + 26 + rngFrom(state.seed, week, 'conf-gap', week).int(0, 20);
   return v;
 }
 

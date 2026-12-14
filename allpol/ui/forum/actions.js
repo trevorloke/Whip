@@ -56,12 +56,14 @@ export async function postWriting(place, { kind, text, title = '', supplementary
   const release = kind === 'press_release';
   const threadId = release ? startThread('releases', title || `${K.label}: ${firstWords(text)}`, kind, { locked: true }) : place.threadId || startThread(place.board, title || `${K.label}: ${firstWords(text)}`, kind);
   const d = s.player.docs[docId];
-  const qpDay = kind === 'qp_question' ? s.house.qpRoster?.[s.week]?.day ?? null : null;
-  const posts = [{ id: newId('p'), author: s.player.id, week: s.week, day: qpDay ?? dayFor(kind), time: timeFor(kind), kind: K.post, title: kind === 'press_release' ? title || null : null, body: paras(text), docId, lang: d.lang }];
+  // a question written ahead for next week's slot is dated on its own day
+  const qw = kind === 'qp_question' ? d.week ?? s.week : s.week;
+  const qpDay = kind === 'qp_question' ? s.house.qpRoster?.[qw]?.day ?? null : null;
+  const posts = [{ id: newId('p'), author: s.player.id, week: qw, day: qpDay ?? dayFor(kind), time: timeFor(kind), kind: K.post, title: kind === 'press_release' ? title || null : null, body: paras(text), docId, lang: d.lang }];
   if (kind === 'qp_question') {
-    if (d.qp?.minister_reply) posts.push({ id: newId('p'), author: d.qp.ministerId, week: s.week, day: qpDay ?? dayFor(kind), time: '14:24', kind: 'answer', body: [d.qp.minister_reply], interjections: heckleLines(res.heckle) });
-    if (supplementary) posts.push({ id: newId('p'), author: s.player.id, week: s.week, day: qpDay ?? dayFor(kind), time: '14:26', kind: 'question', title: 'Supplementary', body: [supplementary] });
-    if (d.qp?.speaker_intervention && d.qp.speaker_intervention !== 'none') posts.push({ id: newId('p'), author: W().houseOfficers?.speaker, week: s.week, day: qpDay ?? dayFor(kind), time: '14:27', kind: 'speaker', body: [d.qp.speaker_intervention === 'order' ? 'Order. Order, please. The hon. member will put the question.' : 'Order. The hon. member knows better than that. Order.'] });
+    if (d.qp?.minister_reply) posts.push({ id: newId('p'), author: d.qp.ministerId, week: qw, day: qpDay ?? dayFor(kind), time: '14:24', kind: 'answer', body: [d.qp.minister_reply], interjections: heckleLines(res.heckle) });
+    if (supplementary) posts.push({ id: newId('p'), author: s.player.id, week: qw, day: qpDay ?? dayFor(kind), time: '14:26', kind: 'question', title: 'Supplementary', body: [supplementary] });
+    if (d.qp?.speaker_intervention && d.qp.speaker_intervention !== 'none') posts.push({ id: newId('p'), author: W().houseOfficers?.speaker, week: qw, day: qpDay ?? dayFor(kind), time: '14:27', kind: 'speaker', body: [d.qp.speaker_intervention === 'order' ? 'Order. Order, please. The hon. member will put the question.' : 'Order. The hon. member knows better than that. Order.'] });
   }
   posts.push({ id: newId('p'), author: null, week: s.week, day: dayFor(kind), time: '18:00', kind: 'gm', label: res.desk ? "The aide's read" : 'Game Master', title: narrationTitle(res, kind), body: narration(res, kind), result: { band: bandLabel(res.band), preview: (res.preview || []).map((p) => ({ meter: meterLabel(p.meter), delta: p.delta })), strongest: res.strongest, weakest: res.weakest, advice: res.advice || [], rewrite: res.rewrite }, docId, heckle: res.heckle });
   if (res.pickup?.headline) posts.push({ id: newId('p'), author: null, week: s.week, day: 4, time: '06:00', kind: 'system', body: `${res.pickup.outlet?.name || 'The papers'} picks it up: "${res.pickup.headline}"` });

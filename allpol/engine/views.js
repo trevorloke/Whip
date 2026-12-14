@@ -26,7 +26,7 @@ import { awayView, instructionsView, aideStop } from './aides.js';
 import { letterOptions } from './post.js';
 import { pollingBrief, campaignView, electionsView } from './elections.js';
 import { whoOf, outletRef, MOOD_EXPRESSION, roleOf } from './who.js';
-import { weekLabel, turnLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek } from './time.js';
+import { weekLabel, turnLabel, era as eraOf, diary, sittingInfo, longDate, isSitting as isSittingWeek, dayLabel, weekdayIndex } from './time.js';
 import { ACTIVITIES, FIXED_SITTING, FIXED_RECESS } from './rules/activities.js';
 const FIXED_BLOCKS = { ...FIXED_SITTING, ...FIXED_RECESS };
 import { METER_LABELS, POSTS } from './rules/thresholds.js';
@@ -35,6 +35,7 @@ import { validatePlan, expected, repeatFactor, availableActivities, fixedBlocks 
 import { bars as patronBars, shownBars, gates, nextDoor, merit } from './careers.js';
 import { partyIds, partyOf } from './parties.js';
 import { seatPlan, tallyBand, members, partyLine } from './house.js';
+import { qpDay, qpDone } from './live.js';
 import { pollView, cartoonView, hansardEntry } from './press.js';
 import { POLL_DISCLAIMER, aggregate, pollsterName } from './polls.js';
 import { regardView, card, relOf } from './npc.js';
@@ -83,7 +84,7 @@ export function deskView(state, world, { gm = null, canFF = false } = {}) {
     briefing: {
       digest: (state.lastWrap?.anchors || []).filter((a) => a.fired).map((a) => ({ text: a.outcome || a.title, tag: 'history' })),
       gossip: (state.press.gossip[state.week - 1] || []).map((g) => ({ id: g.gossip_id, text: g.text || g.angle, status: g.status || 'rumour' })),
-      houseBusiness: state.house.pendingVotes.map((x) => ({ id: x.id, motion: x.motion, week: x.week, confidence: !!x.confidence, vote: x.playerVote || null, line: partyLine(state, x) })),
+      houseBusiness: state.house.pendingVotes.map((x) => ({ id: x.id, motion: x.motion, week: x.week, dateLabel: x.day != null ? dayLabel(x.week, x.day) : null, confidence: !!x.confidence, vote: x.playerVote || null, line: partyLine(state, x) })),
       worldDesk: state.briefing?.narrative || null,
       intray: { slips: openSlips(state).length, letters: state.inbox.letters.filter((l) => !l.answered).length, cards: state.hand.length },
     },
@@ -171,7 +172,7 @@ function previewOf(d) {
 }
 
 // ------------------------------------------------------------------------------------------------ House, caucus, riding
-export function houseView(state, world) {
+export function houseView(state, world, { runsOn = null } = {}) {
   const p = state.player;
   const qp = state.house.qpRoster[state.week];
   return {
@@ -179,6 +180,7 @@ export function houseView(state, world) {
     qp: qp ? { maiden: !!qp.maiden, minister: who(state, world, qp.ministerId), file: qp.file, day: qp.day } : null,
     maidenSpeechOffered: !!state.house.maidenSpeechOffered && !p.maiden.speech, maiden: { ...p.maiden },
     votes: state.house.pendingVotes.map((v) => voteSummary(state, world, v)),
+    orderPaper: orderPaperView(state, world, runsOn),
     divisions: state.house.divisions.slice(-6).map((d) => ({ id: d.id, motion: d.title || d.motion, week: d.week, yeas: d.yeas, nays: d.nays, carried: d.carried ?? (d.yeas > d.nays), confidence: !!d.confidence, playerVote: d.playerVote || null, line: d.line || (d.free ? 'free' : null) })),
     committee: p.house.committee, seats: seatCounts(state, world), government: { party: state.government.party, pm: who(state, world, state.government.pm), minority: !!state.government.minority },
   };
@@ -187,7 +189,31 @@ function voteSummary(state, world, v) {
   // a division already taken keeps the line the member was shown; a pending one reads it from the party (partyLine)
   const taken = !state.house.pendingVotes.includes(v);
   const line = taken ? v.line || (v.free ? 'free' : null) : partyLine(state, v);
-  return { id: v.id, motion: v.motion || v.title, week: v.week, confidence: !!v.confidence, playerVote: v.playerVote || null, line, tally: safe(() => tallyBand(state, world, v), null) };
+  return { id: v.id, motion: v.motion || v.title, week: v.week, day: v.day ?? null, dateLabel: v.day != null ? dayLabel(v.week, v.day, { year: true }) : null, ahead: v.week > state.week, confidence: !!v.confidence, playerVote: v.playerVote || null, line, tally: safe(() => tallyBand(state, world, v), null) };
+}
+/**
+ * The Order Paper for the weeks of this turn (owner feedback: both weeks' House business up front): each sitting day's
+ * recorded divisions and the player's Question Period, in order, for this week and, in a two-week turn, next week.
+ */
+function orderPaperView(state, world, runsOn = null) {
+  const p = state.player;
+  const mp = !p.position || p.position === 'mp';
+  const weeks = [state.week, ...((state.settings?.turnWeeks ?? 2) >= 2 && !state.ending ? [state.week + 1] : [])];
+  // runsOn: whether this turn also runs next week (the API's pairsNext); the paper for next week is out either way
+  const inTurn = (wk) => wk === state.week || runsOn !== false;
+  return weeks.map((wk) => {
+    const sitting = isSittingWeek(world, wk) && !state.flags?.campaign;
+    const items = [];
+    for (const v of state.house.pendingVotes.filter((x) => x.week === wk)) items.push({ ...voteSummary(state, world, v), kind: 'vote', at: weekdayIndex(v.day ?? 2), dateLabel: dayLabel(wk, v.day ?? 2) });
+    if (sitting) {
+      const qd = qpDay(state, wk), slot = state.house.qpRoster?.[wk] || null;
+      const written = Object.values(p.docs || {}).some((d) => d.week === wk && d.kind === 'qp_question' && d.status !== 'draft');
+      items.push({ kind: 'qp', at: weekdayIndex(qd), dateLabel: dayLabel(wk, qd), week: wk, done: !!qpDone(state, wk), href: wk === state.week ? '#qp' : inTurn(wk) ? `#qp/${wk}` : null,
+        slot: slot && mp ? { maiden: !!slot.maiden, minister: who(state, world, slot.ministerId), file: slot.file, written, writeHref: `#thread/qp-${wk}` } : null });
+    }
+    items.sort((a, b) => a.at - b.at);
+    return { week: wk, ahead: wk > state.week, inTurn: inTurn(wk), sitting, items };
+  });
 }
 export function voteView(state, world, voteId) {
   const v = state.house.pendingVotes.find((x) => x.id === voteId) || state.house.divisions.find((x) => x.id === voteId);
@@ -391,7 +417,7 @@ export function view(state, world, name, opts = {}) {
     case 'threads': return threadsView(state, world);
     case 'thread': return threadView(state, world, arg);
     case 'composer': return composerView(state, world, arg);
-    case 'house': return houseView(state, world);
+    case 'house': return houseView(state, world, opts);
     case 'caucus': return caucusView(state, world);
     case 'riding': return ridingView(state, world);
     case 'rolodex': return rolodexView(state, world);

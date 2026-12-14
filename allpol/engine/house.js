@@ -7,8 +7,8 @@ import { issueLive } from './issues.js';
 import { ministersNow, pmNow, ministerFor } from './ministry.js';
 import { voteCast, confidenceMover, fitAnchor } from './history.js';
 import { HOUSE, SOCRED_DEAL } from './rules/balance.js';
-import { rngFor } from './rng.js';
-import { isSitting } from './time.js';
+import { rngFor, rngFrom } from './rng.js';
+import { isSitting, weekEnd, dayLabel } from './time.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds } from './parties.js';
 import { isActive, addMemory } from './npc.js';
@@ -301,29 +301,42 @@ export function routineDivision(state, world, vote) {
  * This week's QP roster entry for the player (beginWeek step 6). A government backbencher gets a slot every 8–12
  * sitting weeks; the maiden question is guaranteed once in weeks 19–22.
  */
-export function qpRoster(state, world) {
+export function qpRoster(state, world, week = state.week) {
   const p = state.player;
-  if (!isSitting(world, state.week) || (p.position && p.position !== 'mp')) return null;
+  const R = (state.house.qpRoster ||= {});
+  // the whip's list is drawn once: a week already on the paper keeps its slot (or its lack of one)
+  if (R[week]) return R[week];
+  if (!isSitting(world, week) || state.flags?.campaign || (p.position && p.position !== 'mp')) return null;
   const [a, b] = HOUSE.maidenQuestionWeeks;
   let slot = false, maiden = false;
-  if (!p.maiden.question && state.week >= a && state.week <= b) {
-    const target = state.house.maidenQPWeek ||= a + rngFor(state, 'maiden-qp').int(0, b - a);
-    slot = state.week >= target; maiden = slot;
-  } else if (p.maiden.question) {
+  if (!p.maiden.question && week >= a && week <= b) {
+    // the maiden question is guaranteed in the first sitting month; one slot at a time: a turn that has it this week
+    // does not offer it again next week
+    const target = state.house.maidenQPWeek ||= a + rngFrom(state.seed, a, 'maiden-qp').int(0, b - a);
+    slot = week >= target && !(R[week - 1]?.maiden && week - 1 >= state.week);
+    maiden = slot;
+  } else {
+    // after that month (or for a member who arrives later) the party's list: the first question put is still the maiden one
     const last = Math.max(0, ...(p.house.qpWeeks || []));
-    const every = HOUSE.qpGovBackbenchEvery;
-    let gap = every[0] + rngFor(state, 'qp-gap', last).int(0, every[1] - every[0]);
+    // the parties share out the questions: an opposition backbencher is on the list every few weeks, a government
+    // backbencher (whose questions are the friendly ones) every couple of months
+    const gov = p.party === (state.government?.party || 'PC');
+    const every = gov ? HOUSE.qpGovBackbenchEvery : HOUSE.qpOppBackbenchEvery || HOUSE.qpGovBackbenchEvery;
+    let gap = every[0] + rngFrom(state.seed, week, 'qp-gap', last).int(0, every[1] - every[0]);
     // an independent has no party list to be on: the Speaker finds room when there is room (a recognised group does better)
     if (outsideCaucus(state)) gap = Math.round(gap * (state.membership?.groupRecognised ? 1.1 : 1.8));
-    slot = state.week - last >= gap;
+    slot = week - last >= gap;
     // the first Question Period as an independent: the Speaker calls the new independent once, by courtesy
-    if (state.membership?.status === 'independent' && !state.membership.firstQp) { slot = true; state.membership.firstQp = state.week; }
+    if (state.membership?.status === 'independent' && !state.membership.firstQp) { slot = true; state.membership.firstQp = week; }
+    maiden = slot && !p.maiden.question;
   }
   if (!slot) return null;
-  const pickd = pickMinister(state, world);
+  const pickd = pickMinister(state, world, week);
   const minister = pickd?.m;
-  const entry = { week: state.week, maiden, ministerId: minister?.npcId || null, file: pickd?.file || 'the government', day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][rngFor(state, 'qp-day').int(0, 4)] };
-  state.house.qpRoster[state.week] = entry;
+  const entry = { week, maiden, ministerId: minister?.npcId || null, file: pickd?.file || 'the government', day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][rngFrom(state.seed, week, 'qp-day').int(0, 4)] };
+  R[week] = entry;
+  const qw = (p.house.qpWeeks ||= []);
+  if (!qw.includes(week)) { qw.push(week); if (qw.length > 24) qw.splice(0, qw.length - 24); }
   return entry;
 }
 // The question goes to the minister whose file it is: the player's own file first, then the week's live issue,
@@ -337,15 +350,15 @@ const FILE_WORDS = {
 };
 const ISSUE_LABEL = { embassy: 'the Jerusalem embassy', boat_people: 'the Indochinese refugees', petro_can: 'Petro-Canada', mortgage_deductibility: 'the mortgage interest credit', oil_pricing: 'the price of oil', gas_tax: 'the 18-cent excise', referendum: 'the Quebec referendum', inflation_rates: 'interest rates', freedom_of_information: 'freedom of information', unemployment: 'unemployment', fisheries: 'the Atlantic fishery', west_alienation: 'the West' };
 const FILE_LABEL = { 'Minister of Energy, Mines, and Resources': 'energy', 'Minister of Finance': 'the economy', 'Minister of Employment and Immigration': 'immigration and jobs', 'Secretary of State for External Affairs': 'foreign affairs' };
-function pickMinister(state, world) {
+function pickMinister(state, world, week = state.week) {
   const r = { prov: homeBase(state, world).prov };
   // the ministry as it stands in this game (ministry.js), never the 1979 list taken on trust
   const ministry = ministersNow(state, world).filter((m) => m.house !== 'Senate' && m.title !== 'Prime Minister' && m.npcId !== state.player.id && isActive(state, world, m.npcId));
   if (!ministry.length) return null;
-  const last = Object.values(state.house.qpRoster || {}).filter((x) => x.week < state.week).sort((a, b) => b.week - a.week)[0]?.ministerId;
+  const last = Object.values(state.house.qpRoster || {}).filter((x) => x.week < week).sort((a, b) => b.week - a.week)[0]?.ministerId;
   const holds = (m, key) => (FILE_WORDS[key] || (im(key)?.file ? [im(key).file] : null) || [key]).some((w) => (m.portfolios || [m.title || '']).some((p) => String(p).toLowerCase().includes(String(w).toLowerCase())));
   const keys = [...Object.entries(state.player.fileMastery || {}).sort((x, y) => y[1] - x[1]).map(([k]) => k), ...(world.issues || []).filter((i) => issueLive(state, i)).map((i) => i.id)];
-  const rot = rngFor(state, 'qp-minister', state.week).int(0, 9);
+  const rot = rngFrom(state.seed, week, 'qp-minister', week).int(0, 9);
   for (const key of rot % 3 === 0 ? keys.slice(1).concat(keys.slice(0, 1)) : keys) {
     const m = ministry.find((x) => holds(x, key) && x.npcId !== last);
     if (m) { const iss = (world.issues || []).find((i) => i.id === key); return { m, file: ISSUE_LABEL[key] || im(key)?.say || (iss ? iss.title.replace(/^The /, 'the ') : null) || FILE_LABEL[m.title] || String(key).replace(/_/g, ' ') }; }
@@ -398,19 +411,20 @@ export function seatPlan(state, world) {
 
 // The House's ordinary business has names: a bill on a file that is live this week, an opposition day on another.
 const BILL_FOR = { oil_pricing: 'the Petroleum Administration Act amendments', petro_can: 'the Petro-Canada bill', mortgage_deductibility: 'the mortgage interest and property tax credit bill', freedom_of_information: 'the Freedom of Information bill', unemployment: 'the Unemployment Insurance Act amendments', fisheries: 'the Fisheries Act amendments', inflation_rates: 'the Borrowing Authority bill', boat_people: 'the Immigration Act amendments', west_alienation: 'the Western Grain Transportation bill', gas_tax: 'the Excise Tax Act amendments', referendum: 'the federal-provincial fiscal arrangements bill', embassy: 'the Export and Import Permits Act amendments' };
-function routineMotion(state, world) {
-  const rng = rngFor(state, 'routine-motion');
-  const live = (world.issues || []).filter((i) => (!i.live || i.live <= state.date) && (!i.until || i.until >= state.date));
+function routineMotion(state, world, week = state.week) {
+  const rng = rngFrom(state.seed, week, 'routine-motion');
+  const live = (world.issues || []).filter((i) => issueLive(state, i, weekEnd(week)));
   const iss = live.length ? live[rng.int(0, live.length - 1)] : null;
   const bill = (iss && (BILL_FOR[iss.id] || iss.bill)) || 'the Borrowing Authority bill';
-  const n = 10 + ((state.week * 7 + (state.seed || 0)) % 60);
+  const n = 10 + ((week * 7 + (state.seed || 0)) % 60);
   const say = iss ? (ISSUE_LABEL[iss.id] || iss.say || String(iss.title || '').replace(/^The /, 'the ')) : 'the cost of living';
   const m = rng.pick([[`Second reading of Bill C-${n}, ${bill}`, 'government'], [`An opposition motion on ${say}`, 'opposition'], [`Concurrence in the committee report on ${say}`, 'government'], ['Supplementary estimates (B)', 'government'], [`Third reading of Bill C-${n}, ${bill}`, 'government']]);
-  return { motion: m[0], sponsor: m[1], line: m[1] === 'opposition' ? 'nay' : 'yea' };
+  // deferred divisions are taken after Question Period, Tuesday to Thursday
+  return { motion: m[0], sponsor: m[1], line: m[1] === 'opposition' ? 'nay' : 'yea', day: 1 + rng.int(0, 2) };
 }
 /** Pending votes for the week (beginWeek step 6): the December subamendment and its budget in week 28. */
-export function scheduleVotes(state, world) {
-  if (state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.confidence && v.week === 28)) {
+export function scheduleVotes(state, world, week = state.week) {
+  if (week === state.week && state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.confidence && v.week === 28)) {
     // the budget comes down this week and the House votes on it this week, so the division goes on the Order Paper
     // now, where the member can decide how to vote. The vote history remembers (Bob Rae's subamendment to John
     // Crosbie's budget) is that vote only while this is still that House: the same government, the same Minister of
@@ -424,16 +438,18 @@ export function scheduleVotes(state, world) {
     const adapted = done ? !!done.adapted : !!fit?.anchor?.adapted;
     const rae = 'npc_bob_rae';
     const asHistory = coming && !adapted && (state.government?.party || 'PC') === 'PC' && pmNow(state) === world.partyLeaders?.PC && isActive(state, world, rae) && partyOf(state, world, rae) === 'NDP' && Object.values(state.ridings).some((r) => r.mp === rae);
-    if (asHistory) state.house.pendingVotes.push({ id: 'V-1979-12-13', week: 28, deadline: 28, motion: "Bob Rae's NDP subamendment to the budget motion (non-confidence)", sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: rae });
+    if (asHistory) state.house.pendingVotes.push({ id: 'V-1979-12-13', week: 28, deadline: 28, motion: "Bob Rae's NDP subamendment to the budget motion (non-confidence)", sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: rae, day: 3 });
     else if (coming) {
       const mv = confidenceMover(state, world, 'budget'), who = mv ? nameOf(state, world, mv.id) : null;
       const fin = ministerFor(state, world, 'Finance');
-      state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (non-confidence)`, sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: mv?.id || null });
+      state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (non-confidence)`, sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: mv?.id || null, day: 3 });
     }
   }
-  if (isSitting(world, state.week) && state.week >= 20 && state.week % 2 === 0 && state.week !== 28) {
-    const id = `V-${state.week}-routine`;
-    if (!state.house.pendingVotes.some((v) => v.id === id)) state.house.pendingVotes.push({ id, week: state.week, deadline: state.week, ...routineMotion(state, world), confidence: false, playerVote: null });
+  // a recorded division every sitting week, on the Order Paper a turn ahead (owner: both weeks of a turn have House
+  // business the player can act on)
+  if (isSitting(world, week) && !state.flags?.campaign && week >= 20 && week !== 28) {
+    const id = `V-${week}-routine`;
+    if (!state.house.pendingVotes.some((v) => v.id === id) && !(state.house.divisions || []).some((d) => d.id === id)) state.house.pendingVotes.push({ id, week, deadline: week, ...routineMotion(state, world, week), confidence: false, playerVote: null });
   }
   return state.house.pendingVotes;
 }

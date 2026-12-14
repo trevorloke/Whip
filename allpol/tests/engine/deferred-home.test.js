@@ -17,7 +17,9 @@ const DEFERRED = ['senator', 'staffer', 'organiser', 'media', 'mla', 'mayor', 'l
 // the national tables (every seat that changed hands, the close races, every ballot) may list Ottawa Centre: dropped
 const NATIONAL = new Set(['changes', 'gains', 'notable', 'close', 'ballots', 'ridings', 'byRiding', 'seatsMap', 'flips']);
 const J = (x) => JSON.stringify(x, (k, v) => (NATIONAL.has(k) ? undefined : v));
-const leaks = (blob) => { const out = []; for (const re of [/ON-054(?!"\s*:)/g, /Ottawa Centre/g]) { let m; while ((m = re.exec(blob))) if (!/MP, $|member for $/.test(blob.slice(m.index - 11, m.index))) out.push(blob.slice(Math.max(0, m.index - 100), m.index + 30)); } return out; };
+// the national paper's list of the closest seats that changed hands names whichever ridings they were
+const inClosest = (blob, at) => { const pre = blob.slice(Math.max(0, at - 600), at); const i = pre.lastIndexOf('changed hands. The closest: '); return i >= 0 && !/\.["\s]/.test(pre.slice(i + 28)); };
+const leaks = (blob) => { const out = []; for (const re of [/ON-054(?!"\s*:)/g, /Ottawa Centre/g]) { let m; while ((m = re.exec(blob))) if (!/MP, $|member for $/.test(blob.slice(m.index - 11, m.index)) && !inClosest(blob, m.index)) out.push(blob.slice(Math.max(0, m.index - 100), m.index + 30)); } return out; };
 
 for (const position of DEFERRED) {
   test(`no riding: ${position} plays 20 turns from Red Deer, Alberta, and nothing names a placeholder riding`, async () => {

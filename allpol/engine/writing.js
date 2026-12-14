@@ -44,8 +44,9 @@ export function liveIssues(state, world) {
 /** Create a draft document; returns its id. */
 export function newDocument(state, world, kind, opts = {}) {
   const p = state.player;
-  const id = `doc_${state.week}_${p.nextDocId++}`;
-  p.docs[id] = { id, kind, week: state.week, status: 'draft', text: '', title: '', lang: 'en', brief: briefFor(state, world, kind, opts), preRead: null, result: null, activityId: opts.activityId || null, target: opts.target || null };
+  const week = opts.week ?? state.week;
+  const id = `doc_${week}_${p.nextDocId++}`;
+  p.docs[id] = { id, kind, week, status: 'draft', text: '', title: '', lang: 'en', brief: briefFor(state, world, kind, opts), preRead: null, result: null, activityId: opts.activityId || null, target: opts.target || null };
   return id;
 }
 

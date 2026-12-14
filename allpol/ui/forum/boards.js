@@ -231,7 +231,7 @@ export const boardWords = (id) => `${boardName(id)} ${BOARDS[id]?.name || ''} ${
 export const districtName = (catId) => (catId === 'party' ? `Your party: ${ptagLong(st()?.player?.party)}` : DISTRICTS[catId]?.[0] || CATS.find((c) => c.id === catId)?.title || '');
 function ridingBoardName() { const p = st().player; if (!hasRiding(p)) return g().view('riding').home?.label || 'Home town (optional)'; const n = W().ridingById[p.ridingId]?.name; const pos = p.position || 'mp'; return `${n}: ${pos === 'mp' ? 'the constituency office' : pos === 'candidate' ? 'the campaign office' : 'home'}`; }
 function regionalName() { const r = homeBase(st(), W()); return `${{ ON: 'Ontario', QC: 'Quebec', NS: 'Nova Scotia', NB: 'New Brunswick', PE: 'Prince Edward Island', NL: 'Newfoundland', MB: 'Manitoba', SK: 'Saskatchewan', AB: 'Alberta', BC: 'British Columbia', YT: 'Yukon', NT: 'Northwest Territories' }[r?.prov] || r?.region} ${C.PARTY_ADJ[st().player.party] || ''} caucus`.replace(/\s+/g, ' '); }
-function docDone(kind) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
+function docDone(kind, week = st().week) { const s = st(); return Object.values(s.player.docs).some((d) => d.week === week && d.kind === kind && ['judged', 'aide', 'applied', 'held'].includes(d.status)); }
 
 // ------------------------------------------------------------------------------------------------ memo
 let memo = { key: null, threads: {} };
@@ -589,6 +589,12 @@ function businessThreads() {
 function qpThreads(c) {
   const out = [];
   const sp = C.officers().speaker;
+  // next week's slot, in a two-week turn: the whip's list is out and the question can be written now
+  const ahead = c.week + 1, next = c.s.house.qpRoster?.[ahead];
+  if (next && c.mp && g().runsOn?.()) {
+    const m = who(next.ministerId);
+    out.push({ id: `qp-${ahead}`, title: `Oral Questions: ${weekOfLabel(ahead)}`, starter: who(sp), week: ahead, tags: ['Next week'], posts: [P('system', null, c.week, 0, '09:30', docDone('qp_question', ahead) ? `Your question for ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][dayIndex(next.day)] || 'next week'} is with the Table.` : `The whip has put ${c.p.name} on next week's list for ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][dayIndex(next.day)] || 'a sitting day'}, to the ${m?.role || 'minister'} (${m?.name || ''})${next.maiden ? ': your maiden question' : ''}. This turn covers both weeks: write it now and it is put when the day comes.`)], slot: next });
+  }
   for (const wk of sittingWeeks(6)) {
     const slot = c.s.house.qpRoster[wk];
     const ex = C.qpExchanges(wk, 3);

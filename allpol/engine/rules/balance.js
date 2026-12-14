@@ -32,6 +32,7 @@ export const HOUSE = F({
   missChancePerShortHour: 0.06,           // §7.3
   delayMax: 0.25,                         // the PMO's chance to delay the vote, at most (design value)
   qpGovBackbenchEvery: [8, 12],
+  qpOppBackbenchEvery: [3, 5],            // an opposition backbencher is on the party's Question Period list every three to five weeks
   maidenQuestionWeeks: [19, 22],
   committeeWeek: 20,
   selectionWeeks: [19, 24],

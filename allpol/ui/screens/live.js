@@ -4,7 +4,7 @@
 // reveals itself a step at a time: the player waits, watches, and acts when their turn comes.
 import { S, g, st, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
 import { shareBars } from './elections.js';
-import { partyTag, seatsWord } from '../bridge.js';
+import { partyTag, seatsWord, dayLabel } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 
@@ -17,7 +17,7 @@ const opts = (list, action, { chosen = null, data = '' } = {}) => `<div class="u
 const back = '<p class="ui-more-link"><a href="#live">Everything that is on ›</a> · <a href="#house">The House ›</a></p>';
 
 export function render({ sub, args }) {
-  if (sub === 'qp') return qp();
+  if (sub === 'qp') return qp(args[0]);
   if (sub === 'race') return race(args[0]);
   if (sub === 'campaign') return campaign();
   if (sub === 'nomination') return nomination();
@@ -48,11 +48,15 @@ function exchange(x, { done = null } = {}) {
   ${art.heckleMeter(x.heat, { label: 'The noise in the House' })}
   ${mine ? `<div class="ui-live-result"><p><b>${done.won === true ? 'It worked.' : done.won === false ? 'It did not come off.' : 'Done.'}</b> ${esc(done.text)}</p>${fx(done.effects)}</div>` : ''}</article>`;
 }
-function qp() {
-  const sc = g().live('qp');
-  const s = st();
-  if (!sc.sitting) return `<section class="ui-live">${sc.seat ? `<div class="ui-panel"><p class="ui-help">${esc(sc.seat.note)} <a href="${esc(sc.seat.href)}">A seat in the House ›</a></p></div>` : ''}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a></p><h1>Question Period</h1><p>${esc(sc.why)}${sc.nextWeek ? ` The House is back ${esc(inWeekOf(sc.nextWeek))}.` : ''}</p></header><div class="ui-panel"><p class="ui-help">When the House sits, Question Period can be watched here as it happens: forty-five minutes, question by question, with your own turn in it.</p><a class="ui-btn" href="#board/qp">Past Question Periods on the board ›</a></div>${back}</section>`;
-  const key = `qp-${s.week}`;
+/** The Question Periods of this turn (this week's, and next week's in a two-week turn), to move between. */
+function qpWeekTabs(sc) {
+  if (!sc.weeks || (sc.weeks.length < 2 && sc.weeks.every((w) => w.current))) return '';
+  return `<nav class="ui-chips ui-qp-weeks" aria-label="The Question Periods of this turn">${sc.weeks.map((w) => `<a class="ui-pill ui-pill--sm${w.current ? ' is-on' : ''}" href="${esc(w.href)}" data-week="${w.week}"${w.current ? ' aria-current="page"' : ''}>${esc(dayLabel(w.week, w.day))}${w.done ? ' · done' : ''}</a>`).join('')}</nav>`;
+}
+function qp(weekArg) {
+  const sc = g().live('qp', weekArg != null && weekArg !== '' ? +weekArg : null);
+  if (!sc.sitting) return `<section class="ui-live">${qpWeekTabs(sc)}${sc.seat ? `<div class="ui-panel"><p class="ui-help">${esc(sc.seat.note)} <a href="${esc(sc.seat.href)}">A seat in the House ›</a></p></div>` : ''}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a></p><h1>Question Period</h1><p>${esc(sc.why)}${sc.nextWeek ? ` The House is back ${esc(inWeekOf(sc.nextWeek))}.` : ''}</p></header><div class="ui-panel"><p class="ui-help">When the House sits, Question Period can be watched here as it happens: forty-five minutes, question by question, with your own turn in it.</p><a class="ui-btn" href="#board/qp">Past Question Periods on the board ›</a></div>${back}</section>`;
+  const key = `qp-${sc.week}`;
   const N = sc.exchanges.length;
   const T = sc.turn;
   const watchTurn = T.kind === 'watch';
@@ -70,13 +74,14 @@ function qp() {
   const shown = sc.exchanges.slice(0, n).map((x) => exchange(x, { done: sc.done })).join('');
   let foot;
   if (myTurn) {
-    foot = `<div class="ui-panel ui-live-yours" id="qp-turn"><h2>${art.icon('microphone', { size: 20 })} ${watchTurn ? 'Your move' : T.kind === 'direct' || T.kind === 'defend' ? 'Your call, from the gallery' : 'Your turn'}</h2><p>${esc(T.prompt)}</p>${opts(T.options, 'qp-act')}${sc.writeHref ? `<p class="ui-help">You are on the roster this week. <a href="${esc(sc.writeHref)}">Write your question in your own words, for the Gallery to judge ›</a></p>` : ''}</div>`;
+    foot = `<div class="ui-panel ui-live-yours" id="qp-turn"><h2>${art.icon('microphone', { size: 20 })} ${watchTurn ? 'Your move' : T.kind === 'direct' || T.kind === 'defend' ? 'Your call, from the gallery' : 'Your turn'}</h2><p>${esc(T.prompt)}</p>${opts(T.options, 'qp-act', { data: ` data-week="${sc.week}"` })}${sc.writeHref ? `<p class="ui-help">You are on the roster ${sc.ahead ? 'next' : 'this'} week. <a href="${esc(sc.writeHref)}">Write your question in your own words, for the Gallery to judge ›</a></p>` : ''}</div>`;
   } else if (n < N) {
     foot = `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The Speaker calls the first question ›' : n === T.index - 1 && !sc.done ? 'Next question (then you) ›' : 'Next question ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${sc.done ? N : T.index}">${sc.done ? 'Read to the end' : watchTurn ? 'Skip to the end of the hour' : 'Skip to your turn'}</button></div>`;
   } else {
-    foot = `<div class="ui-panel"><p><b>The Speaker: "Orders of the day."</b> Question Period is over for this week.</p>${sc.done && watchTurn ? `<div class="ui-live-result"><p>${esc(sc.done.text)}</p>${fx(sc.done.effects)}</div>` : ''}<div class="ui-tray-acts"><a class="ui-btn" href="#board/qp">Talk about it on the board</a><a class="ui-btn" href="#house">The House</a></div></div>`;
+    const other = (sc.weeks || []).find((w) => !w.current && !w.done);
+    foot = `<div class="ui-panel"><p><b>The Speaker: "Orders of the day."</b> Question Period is over for ${sc.ahead ? 'that day' : 'this week'}.</p>${sc.done && watchTurn ? `<div class="ui-live-result"><p>${esc(sc.done.text)}</p>${fx(sc.done.effects)}</div>` : ''}<div class="ui-tray-acts">${other ? `<a class="ui-btn ui-btn--gold" href="${esc(other.href)}">${other.week > sc.week ? 'Next week\'s Question Period' : 'This week\'s Question Period'} (${esc(other.day)}) ›</a>` : ''}<a class="ui-btn" href="#board/qp">Talk about it on the board</a><a class="ui-btn" href="#house">The House</a></div></div>`;
   }
-  return `<section class="ui-live ui-qp"><header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(sc.day)}, ${esc(weekOfLabel(s.week))} · 2:15 p.m.</p><h1>Question Period, live</h1><p>You are here as ${esc(sc.roleLabel)}. ${sc.done ? 'You have had your turn this week.' : esc(place)}</p></header>
+  return `<section class="ui-live ui-qp" data-week="${sc.week}">${qpWeekTabs(sc)}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(dayLabel(sc.week, sc.day, { year: true }))} · 2:15 p.m.</p><h1>Question Period, live${sc.ahead ? ': next week' : ''}</h1><p>${sc.ahead ? 'This turn covers two weeks, so next week\'s Question Period is played now. ' : ''}You are here as ${esc(sc.roleLabel)}. ${sc.done ? `You have had your turn ${sc.ahead ? 'that' : 'this'} week.` : esc(place)}</p></header>
   <div class="ui-panel ui-live-orderbox"><h2>The Speaker's list</h2>${order}<p class="ui-dim">${n} of ${N} questions heard.</p></div>
   ${n === 0 ? `<div class="ui-panel"><p>The bells stop. The Speaker takes the Chair, prayers are read, the galleries fill. ${sc.floor ? 'You are in your seat.' : 'You find a place on the bench and lean forward.'}</p></div>` : ''}
   <div class="ui-live-stream" aria-live="polite">${shown}</div>${foot}${seatHint}${back}</section>`;
@@ -246,7 +251,7 @@ export async function onAction(act, el) {
   if (act === 'live-next') { step[el.dataset.key] = (step[el.dataset.key] ?? 0) + 1; S.liveScroll = true; again(); return true; }
   if (act === 'live-skip') { step[el.dataset.key] = +el.dataset.to || 99; S.liveScroll = true; again(); return true; }
   if (act === 'qp-act') {
-    const r = g().liveAct('qp', el.dataset.id);
+    const r = g().liveAct('qp', el.dataset.id, el.dataset.week || null);
     if (!r.ok) { say(r); return true; }
     if (r.won === true) sunburst('Hear, hear!', { tone: 'green', sub: 'The House heard that one.' });
     S.liveScroll = true; again(); return true;

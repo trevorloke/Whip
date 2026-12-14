@@ -76,7 +76,7 @@ function briefing(d) {
   const sb = d.stateBlock || {};
   const conf = (sb.confidence || []).map((c) => `<li>${art.meter(c.value / 100, { kind: 'bar', label: c.label, band: c.band })}</li>`).join('');
   const digest = [...(d.briefing.digest || []), ...(d.briefing.houseBusiness || [])].slice(0, 5);
-  const line = (x) => (typeof x === 'string' ? x : x.text || x.headline || (x.motion ? (x.id === 'V-1979-12-13' ? `Thursday 13 December, late in the evening: the House votes on ${x.motion.replace(/\s*\(non-confidence\)$/, '')}. If it carries, the government falls.` : `${x.confidence ? 'A confidence vote' : 'A recorded division'} this week: ${x.motion}.`) : ''));
+  const line = (x) => (typeof x === 'string' ? x : x.text || x.headline || (x.motion ? (x.id === 'V-1979-12-13' ? `Thursday 13 December, late in the evening: the House votes on ${x.motion.replace(/\s*\(non-confidence\)$/, '')}. If it carries, the government falls.` : `${x.confidence ? 'A confidence vote' : 'A recorded division'} ${x.week > s.week ? 'next week' : 'this week'}${x.dateLabel ? `, ${x.dateLabel}` : ''}: ${x.motion}.`) : ''));
   const paras = digest.map(line).filter(Boolean);
   const narrative = (paras.length ? paras : [openingLine(s.week, d)]).map((t) => `<p>${esc(t)}</p>`).join('');
   const tone = (h) => (h.action?.type === 'compose' ? ['quill', 'lib'] : h.action?.type === 'card' ? ['star', 'gold'] : h.action?.type === 'vote' ? ['ballot_box', 'green'] : ['telephone', 'pc']);
@@ -163,7 +163,8 @@ function threadView(id, pageArg) {
   const c = ctxLite();
   const lock = b.lock?.(c);
   let kinds = lock ? [] : (b.kinds?.(c) || []);
-  if (t.board === 'qp') kinds = t.slot ? kinds : [];
+  // a question slot (this week's, or next week's in a two-week turn) opens the composer until that week's question is in
+  if (t.board === 'qp') kinds = t.slot && !lock && !Object.values(st().player.docs).some((d) => d.week === (t.slot.week ?? st().week) && d.kind === 'qp_question' && ['judged', 'aide', 'applied', 'held'].includes(d.status)) ? ['qp_question'] : [];
   if (t.board === 'commons' && t.id !== `floor-w${st().week}` && t.id !== 'floor-throne' && t.id !== 'floor-budget' && !t.player) kinds = kinds.filter((k) => k !== 'maiden_speech');
   const panels = [t.slot ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
   const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
@@ -195,8 +196,9 @@ function decoratePost(p, t) {
 }
 function slotPanel(slot) {
   const m = slot.ministerId ? who(slot.ministerId) : null;
-  const done = Object.values(st().player.docs).some((d) => d.week === st().week && d.kind === 'qp_question' && d.status !== 'draft');
-  return `<aside class="ui-panel ui-slot">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? '<p class="ui-ok">Asked and answered this week.</p>' : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
+  const wk = slot.week ?? st().week;
+  const done = Object.values(st().player.docs).some((d) => d.week === wk && d.kind === 'qp_question' && d.status !== 'draft');
+  return `<aside class="ui-panel ui-slot" data-week="${wk}">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}${wk > st().week ? ', next week' : ''}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? `<p class="ui-ok">${wk > st().week ? 'Written and with the Table for next week.' : 'Asked and answered this week.'}</p>` : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
 }
 function votePanel(v) {
   if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
@@ -444,7 +446,7 @@ function docFor(form, kind) {
   const cs = comp[key];
   if (cs.docId && st().player.docs[cs.docId]?.status === 'draft') return cs.docId;
   const tgt = S.curThread?.slot?.ministerId || null;
-  cs.docId = g().newDocument(KINDS[kind].doc, { target: tgt });
+  cs.docId = g().newDocument(KINDS[kind].doc, { target: tgt, week: KINDS[kind].doc === 'qp_question' ? S.curThread?.slot?.week ?? null : null });
   return cs.docId;
 }
 function preread(form) {

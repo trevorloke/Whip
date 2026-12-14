@@ -151,13 +151,15 @@ function decide(state, world, c, k) {
   addDriver(state, { party: fa.gov, amount: side === 'fed' ? 0.35 : -0.45, label: side === 'fed' ? 'won at the Supreme Court' : 'lost at the Supreme Court', decayWeeks: 8, source: 'court' });
   moveIssue(state, k.issueId, fa.gov, side === 'fed' ? 0.5 : -0.6);
   if (opp) moveIssue(state, k.issueId, opp, side === 'fed' ? -0.2 : 0.4);
-  // a government that loses must come back to the House with a bill, if the House is sitting to receive one
+  // a government that loses must come back to the House with a bill, if the House is sitting to receive one: it is
+  // drafted this week and put on next week's Order Paper, where every member sees it before the division is taken
   let bill = null;
-  if (side === 'prov' && isSitting(world, state.week) && !state.flags?.campaign && state.house?.pendingVotes && !state.house.pendingVotes.some((v) => v.id === `V-${state.week}-court`)) {
-    bill = { id: `V-${state.week}-court`, week: state.week, deadline: state.week, motion: `The government's bill in answer to the Supreme Court on ${k.short}`, sponsor: 'government', line: 'yea', confidence: false, playerVote: null };
+  const wk = isSitting(world, state.week) && isSitting(world, state.week + 1) ? state.week + 1 : null;
+  if (side === 'prov' && wk && !state.flags?.campaign && state.house?.pendingVotes && !state.house.pendingVotes.some((v) => v.id === `V-${wk}-court`)) {
+    bill = { id: `V-${wk}-court`, week: wk, deadline: wk, day: 3, motion: `The government's bill in answer to the Supreme Court on ${k.short}`, sponsor: 'government', line: 'yea', confidence: false, playerVote: null };
     state.house.pendingVotes.push(bill);
   }
-  news(state, 'court', `The Supreme Court of Canada has ruled, ${splitWord(k)}, on ${k.short}: ${T[side]}. ${k.writer} wrote for the majority${k.dissent ? `; ${k.dissent} dissented` : ''}.${bill ? ' The government will bring a bill to the House this week.' : ''}`, { urgent: true });
+  news(state, 'court', `The Supreme Court of Canada has ruled, ${splitWord(k)}, on ${k.short}: ${T[side]}. ${k.writer} wrote for the majority${k.dissent ? `; ${k.dissent} dissented` : ''}.${bill ? ' The government will bring a bill to the House next week.' : ''}`, { urgent: true });
   (state.canon ||= []).push({ id: `C${state.canon.length + 1}`, fact: `The Supreme Court ruled ${k.split[0]}-${k.split[1]} that ${T[side]}.`, week: state.week });
   // those who put their names to a side are remembered for it
   const p = state.player;

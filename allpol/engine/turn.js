@@ -86,6 +86,10 @@ export function beginWeek(state, world, { autoPlan = false } = {}) {
   scheduleVotes(state, world);
   scheduleConfidence(state, world);
   qpRoster(state, world);
+  // the Order Paper a turn ahead (owner feedback: both weeks of a turn have House business the player can act on):
+  // next week's divisions, a confidence vote falling due and the Question Period list go on the paper now, so a
+  // two-week turn shows, and lets the player settle, both weeks' business before it is written up
+  if ((state.settings?.turnWeeks ?? 2) >= 2) { scheduleVotes(state, world, state.week + 1); scheduleConfidence(state, world, state.week + 1); qpRoster(state, world, state.week + 1); }
   openSetPieces(state, world);
   // 3. the plan (owner rule 30: the game books no hours for the player). The player's own Standing Plan carries
   // over; otherwise the week opens empty and a preset waits as the aide's suggestion (hours.suggested), which the
@@ -162,7 +166,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
     // the Standing Plan only (none set: just the fixed blocks), at 0.5×, no writing
     p.hours.plan = (p.hours.standing || []).filter((a) => !ACTIVITIES[a.activityId]?.writes && validatePlan(state, world, [a]).ok).map((a) => ({ ...a }));
     for (const d of Object.values(p.docs)) if (d.week === wk && d.status !== 'applied') d.status = 'held_nmr';
-    for (const v of state.house.pendingVotes) v.playerVote = null;
+    // the weeks being held lose the member's say; a choice already made for a later week on the paper stands
+    for (const v of state.house.pendingVotes) if (v.week <= wk) v.playerVote = null;
     p.skipBlocks = []; p.acceptBlocks = [];
   } else p.nmr.consecutive = 0;
   // 1. world tick
@@ -507,7 +512,9 @@ function pruneFeeds(state) {
  */
 export function playerNeeded(state, world, n = state.week + 1) {
   const s = state, p = s.player;
-  const v = s.house.pendingVotes.find((x) => x.week === n || (x.confidence && x.week <= n));
+  // a routine division is on the Order Paper a turn ahead and the player settles it with this turn's business; a
+  // confidence vote, or a set piece, is a night of its own
+  const v = s.house.pendingVotes.find((x) => (x.week === n && (x.confidence || x.setPiece)) || (x.confidence && x.week <= n));
   if (v) return v.confidence ? 'A vote of confidence is due in the House.' : 'A vote is due in the House.';
   if (s.electionDue && s.electionDue.week === n) return 'The country votes.';
   if ((s.races || []).some((r) => r.status === 'open' && r.conventionWeek === n && r.party === p.party)) return 'Your party chooses its leader.';

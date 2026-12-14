@@ -7,7 +7,7 @@ export { availableActivities } from '../engine/activities.js';
 export { DOC_KINDS } from '../engine/rules/writing.js';
 export { CHANNELS, freeHours, reachChance, inRolodex } from '../engine/conversations.js';
 export { whoOf } from '../engine/who.js';
-export { weekStart, weekLabel, longDate as isoLongDate, isSitting, diary as diaryFor } from '../engine/time.js';
+export { weekStart, weekLabel, longDate as isoLongDate, isSitting, diary as diaryFor, dayLabel } from '../engine/time.js';
 export { POSTS, METER_LABELS } from '../engine/rules/thresholds.js';
 export { memoryStore } from '../engine/save.js';
 export { issueLabel, lowerLead } from '../engine/newsdesk.js';

@@ -105,7 +105,7 @@ export class Game {
     clearTimeout(this._autosaveT); this._autosaveT = null;
     return due || force ? this.autosave() : null;
   }
-  view(name, opts = {}) { return makeView(this.state, this.world, name, { gm: this.gm, canFF: this.state.phase === 'wrap' && canFastForward(this.state, this.world), lastFF: this.lastFF, needed: name === 'ff' && this.state.phase === 'wrap' ? playerNeeded(this.state, this.world) : null, ...opts }); }
+  view(name, opts = {}) { return makeView(this.state, this.world, name, { gm: this.gm, canFF: this.state.phase === 'wrap' && canFastForward(this.state, this.world), lastFF: this.lastFF, needed: name === 'ff' && this.state.phase === 'wrap' ? playerNeeded(this.state, this.world) : null, runsOn: name === 'house' ? this.runsOn() : null, ...opts }); }
   invariants() { return checkInvariants(this.state, this.world); }
   get week() { return this.state.week; }
   get phase() { return this.state.phase; }
@@ -202,9 +202,11 @@ export class Game {
   responseOptions(threadId) { return office.responseOptions(this.state, this.world, threadId); }
 
   // -------------------------------------------------------------------------------------------- write
-  newDocument(kind, { target = null, issue = null, activityId = null } = {}) {
+  newDocument(kind, { target = null, issue = null, activityId = null, week = null } = {}) {
     this.requireOpen();
-    const id = mkDoc(this.state, this.world, kind, { target, issue, activityId: activityId || Object.keys(ACTIVITIES).find((k) => ACTIVITIES[k].writes === kind) || null });
+    // a question for next week's Question Period is written now, in a two-week turn, and put when that week sits
+    const ahead = week != null && +week === this.state.week + 1 && kind === 'qp_question' && !!this.state.house.qpRoster?.[+week] && this.runsOn();
+    const id = mkDoc(this.state, this.world, kind, { target, issue, activityId: activityId || Object.keys(ACTIVITIES).find((k) => ACTIVITIES[k].writes === kind) || null, week: ahead ? +week : null });
     this.changed();
     return id;
   }
@@ -229,7 +231,7 @@ export class Game {
     gallery.markQuotes(s, w, d);   // a reporter's piece is read against the notebook as it is filed
     let first, second = null;
     if (d.kind === 'qp_question') {
-      const q = s.house.qpRoster[s.week] || {};
+      const q = s.house.qpRoster[d.week] || s.house.qpRoster[s.week] || {};
       first = await this.gm.call('qp_exchange', buildPayload(s, w, 'qp_exchange', { doc: d, stage: 'question', ministerId: q.ministerId }), { onDelta });
       if (first?.ok && supplementary) {
         const prev = { question: d.text, minister_reply: first.result.minister_reply };
@@ -584,22 +586,24 @@ export class Game {
   contestBy(ridingId) { const r = contestByElection(this.state, this.world, ridingId); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
   // -------------------------------------------------------------------------------------------- live scenes
-  /** Scenes to watch or play: 'qp', 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */
+  /** Scenes to watch or play: 'qp' (arg: a week of this turn, default this week), 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */
   live(kind, arg = null) {
     const s = this.state, w = this.world;
-    if (kind === 'qp') return liveScenes.qpScene(s, w);
+    if (kind === 'qp') return liveScenes.qpScene(s, w, { week: arg != null && arg !== '' ? +arg : null, runsOn: this.runsOn() });
     if (kind === 'race') return liveScenes.raceScene(s, w, arg);
     if (kind === 'campaign') return liveScenes.campaignScene(s, w);
     if (kind === 'nomination') return liveScenes.nominationScene(s, w);
     if (kind === 'seat') return liveScenes.seatScene(s, w);
     if (kind === 'convention') return convScenes.convScene(s, w, arg);
-    return liveScenes.liveNow(s, w);
+    return liveScenes.liveNow(s, w, { runsOn: this.runsOn() });
   }
+  /** Whether the open turn also runs next week (pairsNext), for the scenes and the Order Paper: only while a turn is open. */
+  runsOn() { try { return this.state.phase === 'open' && this.pairsNext(); } catch { return false; } }
   /** The player's part in a scene. kind as above; act and arg depend on the scene. Returns {ok, text?, effects?, error?}. */
   liveAct(kind, act, arg = null, id = null) {
     const s = this.state, w = this.world;
     let r;
-    if (kind === 'qp') { this.requireOpen(); r = liveScenes.qpAct(s, w, act); }
+    if (kind === 'qp') { this.requireOpen(); r = liveScenes.qpAct(s, w, act, { week: arg != null && arg !== '' ? +arg : null, runsOn: this.runsOn() }); }
     else if (kind === 'race') r = liveScenes.raceAct(s, w, id, act, arg);
     else if (kind === 'campaign') r = liveScenes.campaignAct(s, w, act, arg);
     else if (kind === 'nomination') r = liveScenes.nominationAct(s, w, act, arg);

@@ -3,7 +3,7 @@
 // allowance, the game master's ink, the wire, and the end of the week with its progress steps.
 import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, turnOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
-import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, partyLine } from '../bridge.js';
+import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting, partyLine, dayLabel } from '../bridge.js';
 import { composeHref } from './forum.js';
 import { freezeWeek } from '../forum/boards.js';
 import { openWaiting } from '../kit/waiting.js';
@@ -91,13 +91,16 @@ function writeLinks(d) {
   const pos = s.player.position || 'mp', mp = pos === 'mp';
   if (mp && d.sitting) items.push(['so43', 'An S.O. 43 statement', 'speech']);
   if (mp && s.house.qpRoster[s.week]) items.push(['qp_question', 'Your question in QP', 'microphone']);
+  // next week's slot, in a two-week turn: written now, put when the day comes
+  const nextQp = mp && g().runsOn?.() ? s.house.qpRoster?.[s.week + 1] : null;
   if (mp && s.house.maidenSpeechOffered && !s.player.maiden.speech) items.push(['maiden_speech', 'Your maiden speech', 'mace']);
   if (mp || pos === 'senator') items.push(['caucus_speech', 'A word in caucus', 'people']);
   if ((mp || pos === 'senator') && s.player.party === s.government?.party) items.push(['caucus_submission', 'A caucus committee submission', 'scroll']);
   if (pos === 'media') return [['news_story', 'A news story', 'newspaper'], ['column', 'Your column', 'quill']].map(([k, l, ic]) => `<a class="ui-write ui-write--ink" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('');
   if (pos !== 'mp') items.push(['op_ed', 'An op-ed for a daily paper', 'quill']);
   items.push(['pitch_letter', 'A pitch letter to a minister', 'envelope']);
-  return items.map(([k, l, ic]) => `<a class="ui-write ui-write--${WRITE_COL[k] || 'gold'}" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('');
+  return items.map(([k, l, ic]) => `<a class="ui-write ui-write--${WRITE_COL[k] || 'gold'}" href="${composeHref(k)}"><span class="ui-write-ic">${art.icon(ic, { size: 24 })}</span><span>${esc(l)}</span></a>`).join('')
+    + (nextQp ? `<a class="ui-write ui-write--${WRITE_COL.qp_question}" href="#thread/qp-${s.week + 1}"><span class="ui-write-ic">${art.icon('microphone', { size: 24 })}</span><span>${esc(`Your question in QP next week (${dayLabel(s.week + 1, nextQp.day)})`)}</span></a>` : '');
 }
 const PRESET_IC = { ottawa: ['mace', 'An Ottawa week'], riding: ['lamp', 'A riding week'], campaign: ['ballot_box', 'Campaign mode'] };
 function planner(d, left) {
@@ -190,12 +193,17 @@ function endWeekPage() {
   if (s.phase === 'wrap') { setTimeout(() => { location.hash = `#wrap/${s.week}`; }, 0); return ''; }
   const d = g().view('desk');
   const left = hoursLeft(d);
-  const pending = s.player.position && s.player.position !== 'mp' ? [] : s.house.pendingVotes.filter((v) => !v.playerVote && v.week <= s.week);
+  // the turn's weeks: this one, and next week too when the turn runs on (owner: both weeks' House business up front)
+  const two = !!g().pairsNext?.();
+  const last = s.week + (two ? 1 : 0);
+  const pending = s.player.position && s.player.position !== 'mp' ? [] : s.house.pendingVotes.filter((v) => !v.playerVote && v.week <= last);
+  const qpLeft = (() => { try { return (g().live('qp').weeks || []).filter((w) => !w.done && w.week <= last).map((w) => ({ ...w, sc: g().live('qp', w.week) })).filter((w) => w.sc.sitting && w.sc.floor); } catch { return []; } })();
   const slips = (s.inbox.slips || []).filter((x) => !x.answered && x.lapseWeek === s.week);
   return `<section class="ui-endweek"><header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
   <ul class="ui-checklist">
     <li class="${left > 0 ? 'is-warn' : 'is-ok'}">${left > 0 ? `${left} hours unplanned. They become rest.` : 'Every hour is spoken for.'}</li>
-    ${pending.map((v) => { const l = partyLine(s, v); return `<li class="is-warn" data-line="${esc(l)}">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>. ${l === 'free' ? 'It is a free vote: with no decision you are recorded as abstaining.' : l === 'abstain' ? 'The whip\'s line is to abstain; with no decision you stay in your seat.' : `The whip's line is ${l === 'yea' ? 'Yea' : 'Nay'}; with no decision you vote with it.`}</li>`; }).join('')}
+    ${pending.map((v) => { const l = partyLine(s, v); return `<li class="is-warn" data-line="${esc(l)}" data-week="${v.week}">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>${v.day != null ? ` (${esc(dayLabel(v.week, v.day))})` : ''}. ${l === 'free' ? 'It is a free vote: with no decision you are recorded as abstaining.' : l === 'abstain' ? 'The whip\'s line is to abstain; with no decision you stay in your seat.' : `The whip's line is ${l === 'yea' ? 'Yea' : 'Nay'}; with no decision you vote with it.`}</li>`; }).join('')}
+    ${qpLeft.map((w) => `<li class="is-warn" data-qp="${w.week}">You have not taken your turn in <a href="${esc(w.href)}">Question Period on ${esc(dayLabel(w.week, w.day))}</a>${w.week > s.week ? ', next week' : ''}. Without you the hour goes on as it would.</li>`).join('')}
     ${slips.map((x) => `<li class="is-warn">${esc(slipFrom(x)?.name || 'Someone')}'s message lapses this turn.</li>`).join('')}
   </ul>
   <p class="ui-help">While the turn is written up you can watch it happen, read the wire, and play the whip’s count.</p>
