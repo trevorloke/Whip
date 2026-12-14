@@ -61,8 +61,11 @@ export async function driveWorld(g, years, each = null) {
   const { tickEconomy } = await import('../../engine/econ.js');
   const { openInstitutions } = await import('../../engine/institutions.js');
   const lr = await import('../../engine/issuegen.js').catch(() => null);
+  const { tickPartySystem } = await import('../../engine/parties.js');
+  const { isFirstWeekOfMonth } = await import('../../engine/time.js');
   for (let i = 0; i < 52 * years; i++) {
     s.week++; s.date = weekStart(s.week);
+    if (isFirstWeekOfMonth(s.week)) tickPartySystem(s, w);
     tickContinuity(s, w);
     tickEconomy(s, w);
     if (lr?.tickIssues) lr.tickIssues(s, w);

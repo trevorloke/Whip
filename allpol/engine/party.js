@@ -2,7 +2,8 @@
 // (discipline.js) and with any move between parties (defection.js); the one weekly step continuity calls; the lines
 // the game master reads; and the one door the API uses for every action.
 import { SEAT_MODEL, projectRiding, regionalTargets, swingOf } from './seats.js';
-import { transformShares, partyOf } from './parties.js';
+import { transformShares, partyOf, foundParty, regionOfProv } from './parties.js';
+import { EMERGENT_TEMPLATES, PRESSURE } from './rules/parties.js';
 import { leaderNow } from './ministry.js';
 import { card, isActive } from './npc.js';
 import { freeHours } from './conversations.js';
@@ -128,6 +129,7 @@ export function partyView(state, world) {
     hearing: m.case && !m.case.closed && !(m.case.decided && state.week - m.case.decided.week > 2) ? D.hearingScene(state, world) : null,
     application: X.applicationView(state, world),
     applyTo: st !== 'member' || !leads ? X.applyOptions(state, world) : [],
+    found: foundOptions(state, world),
     approaches: Object.entries(X.APPROACH).map(([id, a]) => ({ id, ...a })),
     terms: { post: M.caucusPos(state) ? Object.entries(X.TERMS.post).map(([id, t]) => ({ id, label: t.label })) : [], nomination: !p.ridingDeferred && ['mp', 'candidate', 'mla', 'mayor'].includes(pos) ? Object.entries(X.TERMS.nomination).filter(([id]) => id !== 'other' || pos === 'candidate').map(([id, t]) => ({ id, label: t.label })) : [], debts: true },
     invitations: X.invitationsView(state, world),
@@ -268,6 +270,7 @@ export function partyAct(state, world, act, a = {}) {
     case 'hearing': return D.hearingAct(state, world, a.act, a.arg ?? null);
     case 'ask-return': { const r = D.askReturn(state, world); if (r.ok) M.release(state, 'reinstate'); return r; }
     case 'apply': return X.applyToParty(state, world, a);
+    case 'found': return foundNewParty(state, world, a);
     case 'press': return X.pressCase(state, world, a.act, a.text || '');
     case 'withdraw': return X.withdrawApplication(state, world);
     case 'take-offer': return X.takeOffer(state, world, a);
@@ -289,3 +292,45 @@ export const outsideCaucus = M.outsideCaucus;
 export const noteVote = D.noteVote;
 export const afterConfidence = X.afterConfidence;
 void SEAT_MODEL;
+
+// ------------------------------------------------------------------------------------------------ a party of your own (batch 9)
+/**
+ * The movements the player could found a party on: every cause whose template has no living party, with how ready the
+ * country is (its pressure), plus a party of the player's own naming. Ready means members will come: below that, the
+ * founding is a lonely press conference.
+ */
+export function foundOptions(state, world) {
+  const p = state.player;
+  if (!hasParty(state) || posOf(state) === 'media') return [];
+  const alive = new Set(Object.values(state.parties).filter((x) => !['defunct', 'merged'].includes(x.status)).map((x) => x.template).filter(Boolean));
+  const ps = state.partySystem?.pressures || {};
+  const out = Object.entries(PRESSURE.causes).filter(([, c]) => c.template !== 'successor' && !alive.has(c.template)).map(([cause, c]) => {
+    const t = EMERGENT_TEMPLATES[c.template];
+    const pr = Math.round(ps[cause]?.value || 0);
+    return { id: c.template, cause, name: t.name, short: t.short, label: c.label, readiness: pr, note: `${c.label}: ${pr >= 60 ? 'the country is ready; members and money will come' : pr >= 30 ? 'a real following, not yet a wave' : 'a handful of believers so far'}. Strong in ${(t.regions || []).join(' and ') || 'no region yet'}.` };
+  });
+  out.push({ id: 'own', cause: 'own', name: 'A party of your own naming', short: null, label: 'Your own cause', readiness: Math.round(Math.min(60, (p.meters?.profile || 0))), note: 'Your name and your platform: strong where you are known, nowhere else at first.' });
+  return out;
+}
+/** Found a new party and lead it: the old party is left behind (its leadership too), the new one starts in your region. */
+export function foundNewParty(state, world, { template = 'own', name = '', short = '' } = {}) {
+  const p = state.player;
+  if (!hasParty(state) || posOf(state) === 'media') return { ok: false, error: 'The Press Gallery founds no parties.' };
+  if (state.flags?.campaign) return { ok: false, error: 'Not in the middle of a general election: found it when the writ is over.' };
+  if ((p.meters?.profile || 0) < 20) return { ok: false, error: 'Nobody would come yet: build a public profile first (Profile 20).' };
+  const opt = foundOptions(state, world).find((o) => o.id === template);
+  if (!opt) return { ok: false, error: 'That movement already has a party. You can apply to join it instead.' };
+  const region = regionOfProv(world.ridingById?.[p.ridingId]?.prov) || 'Ontario';
+  const nm = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const def = template === 'own' ? { ...EMERGENT_TEMPLATES.successor, name: nm || `${region} Reform Party`, short: String(short || '').trim().slice(0, 16) || (nm ? nm.split(' ')[0] : region), colour: '#6b4fa0', ideology: { ...(state.parties[cardParty(state)]?.ideology || EMERGENT_TEMPLATES.successor.ideology) }, startShare: { [region]: 0.05 } } : null;
+  const id = foundParty(state, world, template === 'own' ? 'successor' : template, { cause: opt.cause, def, founderId: p.id, region });
+  if (!id) return { ok: false, error: 'That movement already has a party.' };
+  const r = M.joinParty(state, world, id, { via: 'founded', style: 'walk' });
+  if (r && r.ok === false) { state.parties[id].status = 'defunct'; return r; }
+  state.parties[id].leaderId = p.id;
+  const P = state.parties[id];
+  (state.continuityWire ||= []).push({ week: state.week, text: `${p.name} founds the ${P.name} and will lead it${opt.readiness >= 60 ? '; the founding meeting fills the hall' : ''}.` });
+  state.log.push({ week: state.week, type: 'party_founded', party: id, by: 'player' });
+  M.tell(state, { id: `found-${id}`, title: `You found the ${P.name}`, outcome: `${p.name} has founded the ${P.name} and leads it`, paras: [`The founding meeting is in a rented hall with a borrowed sound system and more reporters than anyone expected. You are the leader of the ${P.name}: its platform is yours to write, its candidates yours to find, and its first convention a year away.`] });
+  return { ok: true, party: id, name: P.name, text: `You have founded the ${P.name}, and you lead it.` };
+}

@@ -45,7 +45,7 @@ function main(v) {
   const kick = '<a href="#career">Career</a> · <a href="#office">My Office</a>';
   const title = v.status === 'member' ? `Your party: ${v.partyName}` : v.status === 'suspended' ? `Suspended from the ${v.partyName} caucus` : 'You sit as an independent';
   return `<section class="ui-pty">${head(kick, title, `${esc(v.statusLine)} ${v.seat ? esc(v.arithmetic.line) : ''}`)}
-  ${needs(v)}${aftermath(v)}${hearingCard(v)}${courting(v)}${invitations(v)}${application(v)}${suspension(v)}${discipline(v)}${independent(v)}${leader(v)}${moves(v)}${history(v)}</section>`;
+  ${needs(v)}${aftermath(v)}${hearingCard(v)}${courting(v)}${invitations(v)}${application(v)}${suspension(v)}${discipline(v)}${independent(v)}${leader(v)}${moves(v)}${founding(v)}${history(v)}</section>`;
 }
 function needs(v) {
   if (!v.pending.length) return '';
@@ -158,6 +158,12 @@ function moves(v) {
   if (v.status !== 'member' || v.leads) return '';
   return v.application || !v.applyTo.length ? '' : `<div class="ui-panel" id="join"><h2>${art.icon('handshake', { size: 20 })} Another party?</h2><p>Nobody walks into another caucus. You apply; that party's leader, its caucus and the riding association decide over a few weeks. Applying quietly from inside your own party risks a leak, and your whip treats a leak as grounds.</p><div class="ui-tray-acts"><a class="ui-btn" href="#party/apply">Apply to another party…</a></div>${v.past.length ? `<p class="ui-dim">Before: ${v.past.map((x) => `${esc(x.name)} (${esc(x.status)}, ${esc(weekOfLabel(x.week))})`).join('; ')}.</p>` : ''}</div>`;
 }
+/** A party of your own (batch 9): the movements with no party yet, and one of your own naming. */
+function founding(v) {
+  if (!v.found?.length || v.leads || v.application) return '';
+  return `<div class="ui-panel" id="found"><h2>${art.icon('flag', { size: 20 })} A party of your own?</h2><p>New parties are founded on a cause the old ones will not carry. You leave your party, you lead the new one, and you start where the cause is strongest. Readiness is how many people are already looking for it.</p>
+  <ul class="ui-list">${v.found.map((o) => `<li><b>${esc(o.name)}</b> <span class="ui-dim">(readiness ${o.readiness})</span><br><span class="ui-dim">${esc(o.note)}</span><br>${o.id === 'own' ? `<label class="ui-field"><span>Its name</span><input id="party-found-name" maxlength="60" placeholder="The ... Party"></label>` : ''}<button type="button" class="ui-btn" data-action="party-found" data-id="${esc(o.id)}">Found ${o.id === 'own' ? 'it' : `the ${esc(o.short || o.name)}`}…</button></li>`).join('')}</ul></div>`;
+}
 function history(v) {
   return `<div class="ui-panel" id="history"><h2>Your party record</h2><ul class="ui-live-trail">${v.history.map((h) => `<li><small>${esc(h.when)}</small> ${esc(h.text)}</li>`).join('')}</ul></div>${v.leads && v.leave.can ? `<div class="ui-panel"><h2>Resign the leadership and leave</h2><p class="ui-dim">A leader who leaves the party gives up the leadership with it.</p><a class="ui-btn" href="#party/leave">Sit as an independent…</a></div>` : ''}`;
 }
@@ -214,7 +220,7 @@ function applyPage(v) {
     ${v.terms.post.length ? `<h3>A post</h3><div class="ui-pty-radios">${radio('post', '', F.post, 'None')}${v.terms.post.map((t) => radio('post', t.id, F.post, t.label)).join('')}</div>` : ''}
     ${v.terms.nomination.length ? `<h3>The nomination</h3><div class="ui-pty-radios">${radio('nomination', '', F.nomination, 'Face the members\' vote')}${v.terms.nomination.map((t) => radio('nomination', t.id, F.nomination, t.label)).join('')}</div>` : ''}
     <div class="ui-pty-radios"><label class="ui-opt ui-opt--check${F.debts ? ' is-on' : ''}"><input type="checkbox" data-action="party-debts" ${F.debts ? 'checked' : ''}><b>Help with your campaign debts</b></label></div></div>
-  <div class="ui-panel ui-live-yours"><h2>5. Your letter</h2><label class="ui-field"><span>To ${esc(P.leader?.name || 'the leader')} (optional, but it is read)</span><textarea id="party-letter" rows="7" maxlength="4000" placeholder="Why this party, what you bring, what you will do for the riding."></textarea><i>They will weigh your voting record, what you have said about them in public, your standing, what your seat is worth to them, how your old party and the riding will react, and this.</i></label>
+  <div class="ui-panel ui-live-yours"><h2>5. Your letter</h2><label class="ui-field"><span>To ${esc(P.leader?.name || P.addressee || 'the leader')} (optional, but it is read)</span>${P.leaderNote ? `<p class="ui-dim">${esc(P.leaderNote)}</p>` : ''}<textarea id="party-letter" rows="7" maxlength="4000" placeholder="Why this party, what you bring, what you will do for the riding."></textarea><i>They will weigh your voting record, what you have said about them in public, your standing, what your seat is worth to them, how your old party and the riding will react, and this.</i></label>
   <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--gold" data-action="party-apply">Send the application</button><a class="ui-btn" href="#party">Not now</a></div></div></section>`;
 }
 
@@ -250,6 +256,12 @@ export async function onAction(act, el) {
     if (id === 'walk' && !confirm('Walk out and leave the party? This cannot be taken back.')) return true;
     const r = say(G.partyAct('hearing', { act: id, arg: id === 'defend' ? val('party-defence') : id === 'walk' ? val('party-walk') : el.dataset.arg || null }), id === 'decide' || id === 'walk' ? 'milestone' : 'info');
     if (r.ok && (id === 'walk' || (id === 'decide' && r.outcome === 'expelled'))) location.hash = '#party'; else { S.liveScroll = true; again(); }
+    return true;
+  }
+  if (act === 'party-found') {
+    if (!confirm('Found a new party? You leave your own party (and any post in it) and lead the new one.')) return true;
+    const r = say(G.partyAct('found', { template: el.dataset.id, name: val('party-found-name') }), 'milestone');
+    again();
     return true;
   }
   if (act === 'party-apply') {

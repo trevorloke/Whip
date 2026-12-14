@@ -116,6 +116,16 @@ export function tickPartySystem(state, world, inputs = {}) {
   if (state.flags?.constitution_without_quebec) push.quebec_split = (push.quebec_split || 0) + 8;
   for (const p of Object.values(state.parties)) if (p.id !== 'OTH' && p.status !== 'defunct' && p.status !== 'merged' && (op[p.id] ?? 10) < 8 && p.seats > 20) push.collapse = (push.collapse || 0) + 5;
   push.single_issue = (push.single_issue || 0) + (state.week > 200 ? 1 : 0);
+  // the long run (batch 9): the country's own files feed the movements (issuegen.js)
+  const liveTpl = new Set((state.issuesGen?.list || []).filter((i) => i.live <= state.date && (!i.until || i.until >= state.date)).map((i) => i.template));
+  // the 1979 files that never close count too, from 1984 (a movement takes years to organise)
+  if (state.date >= '1984-01-01') for (const i of world.issues || []) if ((!i.live || i.live <= state.date) && (!i.until || i.until >= state.date)) liveTpl.add({ west_alienation: 'west', fisheries: 'atlantic', acid_rain: 'climate' }[i.id] || i.id);
+  const lp = (cause, n) => { push[cause] = (push[cause] || 0) + n; };
+  if (liveTpl.has('west') || liveTpl.has('pipelines')) lp('western_alienation', 4);
+  if (state.issuesGen?.prov?.QC?.gov === 'PQ' || liveTpl.has('sovereignty')) lp('quebec_split', 4);
+  if (liveTpl.has('climate') || liveTpl.has('coasts') || liveTpl.has('wildfire')) lp('single_issue', 3.5);
+  if (liveTpl.has('atlantic') || liveTpl.has('coasts')) lp('maritime_rights', 3.5);
+  if (liveTpl.has('reform_vote')) lp('collapse', 2);
   for (const cause of Object.keys(PRESSURE.causes)) {
     const cur = ps.pressures[cause] || { value: 0, since: state.week };
     cur.value = clamp(cur.value + (push[cause] || 0) - PRESSURE.decayPerMonth, 0, 100);
@@ -137,6 +147,7 @@ export function tickPartySystem(state, world, inputs = {}) {
       if (!rng.chance(PRESSURE.formChancePerMonth)) continue;
       const id = foundParty(state, world, PRESSURE.causes[cause].template, { cause });
       pr.value = 30;
+      if (!id) continue;
       out.push({ kind: 'emerge', party: id, cause });
       break;
     }
@@ -146,21 +157,28 @@ export function tickPartySystem(state, world, inputs = {}) {
 const canMajorChange = (state) => state.partySystem.lastMajorWeek == null || state.week - state.partySystem.lastMajorWeek >= PRESSURE.minWeeksBetween;
 
 /** Found a new party from a template (or a custom definition). Returns its id. */
-export function foundParty(state, world, templateId, { cause = null, def = null, founderId = null } = {}) {
+export function foundParty(state, world, templateId, { cause = null, def = null, founderId = null, region = null } = {}) {
   const t = def || EMERGENT_TEMPLATES[templateId] || EMERGENT_TEMPLATES.successor;
+  const tpl = def ? null : (EMERGENT_TEMPLATES[templateId] ? templateId : 'successor');
+  // a template is a movement, not a brand: while a party born of it is alive, nobody founds it again (batch 9)
+  if (tpl && tpl !== 'successor' && Object.values(state.parties).some((p) => p.template === tpl && !['defunct', 'merged'].includes(p.status))) return null;
   let id = (t.id || t.short || templateId).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4) || 'NEW';
-  while (state.parties[id]) id += 'X';
+  // a party of the same initials that has gone takes a number, never a string of X's
+  if (state.parties[id]) { const base = id.slice(0, 3); let n = 2; while (state.parties[`${base}${n}`]) n++; id = `${base}${n}`; }
   state.parties[id] = {
     id, name: t.name, short: t.short, nickname: t.short, colour: t.colour, founded: +String(state.date || '1979').slice(0, 4), real: false,
     status: 'no_status', seats: 0, cohesion: 70, leaderSecurity: 80, discontent: 0, sleaze: 0, strength: {}, leaderId: founderId,
-    delegates: t.delegates || 500, supermajority: MERGER.defaultThreshold, ideology: { ...t.ideology }, emergent: true, foundedWeek: state.week, zeroSince: null, cause, factions: [],
+    delegates: t.delegates || 500, supermajority: MERGER.defaultThreshold, ideology: { ...t.ideology }, emergent: true, foundedWeek: state.week, zeroSince: null, cause, factions: [], template: tpl,
   };
-  for (const prov of Object.keys(REGION_OF_PROV)) state.parties[id].strength[prov] = (t.regions || []).includes(REGION_OF_PROV[prov]) ? 30 : 5;
-  state.partySystem.shareTransforms.push({ kind: 'emerge', party: id, week: state.week, startShare: { ...(t.startShare || {}) }, ideology: { ...t.ideology } });
+  // where it is strong: the template's own regional start (a founder's home region for a party with none)
+  const start = { ...(t.startShare || {}) };
+  if (!Object.keys(start).length && region) start[region] = 0.04;
+  for (const prov of Object.keys(REGION_OF_PROV)) { const sh = start[REGION_OF_PROV[prov]] || 0; state.parties[id].strength[prov] = Math.round(sh > 0 ? clamp(12 + sh * 220, 12, 45) : (t.regions || []).includes(REGION_OF_PROV[prov]) ? 18 : 4); }
+  state.partySystem.shareTransforms.push({ kind: 'emerge', party: id, week: state.week, startShare: start, ideology: { ...t.ideology } });
   // national opinion: take the new party's weighted start share from ideologically close parties
   const op = state.polls?.opinion;
   if (op) {
-    const nat = Object.entries(t.startShare || {}).reduce((s, [reg, v]) => s + v * (REGION_WEIGHT[reg] || 0), 0) * 100;
+    const nat = Object.entries(start).reduce((s, [reg, v]) => s + v * (REGION_WEIGHT[reg] || 0), 0) * 100;
     takeShare(op, id, nat, state.parties);
   }
   state.partySystem.lastMajorWeek = state.week;

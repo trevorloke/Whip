@@ -168,13 +168,16 @@ function wouldHelp(state, world, app, A) {
 export function applyOptions(state, world) {
   if (!hasParty(state)) return [];
   const m = mem(state), mine = cardParty(state);
-  return partyIds(state, { includeOther: false }).filter((k) => k !== mine && (state.parties[k].seats > 0 || state.parties[k].leaderId)).map((k) => {
+  return partyIds(state, { includeOther: false }).filter((k) => k !== mine && (state.parties[k].seats > 0 || state.parties[k].leaderId || state.parties[k].emergent)).map((k) => {
     const leader = leaderNow(state, k);
+    // a new party still choosing its first leader reads its applications in committee (batch 9)
+    const addressee = leader ? nameOf(state, world, leader) : `the founding executive of the ${partyAdj(state, k)} party`;
     const voices = voicesIn(state, world, k, 8);
     const cool = m.cooling?.[k] || 0;
     const rs = ridingSide(state, world, k);
     return {
-      party: k, name: partyAdj(state, k), nick: partyNick(state, k), seats: state.parties[k].seats || 0, leader: leader ? { id: leader, name: nameOf(state, world, leader) } : null,
+      party: k, name: partyAdj(state, k), nick: partyNick(state, k), seats: state.parties[k].seats || 0, leader: leader ? { id: leader, name: nameOf(state, world, leader) } : null, addressee, leaderless: !leader,
+      leaderNote: leader ? null : `The ${partyNick(state, k)} have no leader yet: a founding executive reads applications, and a newcomer with a following is welcome. Write to the executive; the new leader will inherit your file.`,
       goBetweens: voices.filter((v) => v.regard >= 0).slice(0, 3).map((v) => ({ id: v.id, name: v.name, trust: v.regard >= 30 ? 'a friend: discreet' : 'an acquaintance: may talk' })),
       sponsors: voices.filter((v) => v.regard >= 10).slice(0, 4).map((v) => ({ id: v.id, name: v.name })),
       riding: rs, former: m.history.some((h) => h.party === k), expelled: m.expelledBy?.[k] != null,
@@ -258,7 +261,7 @@ export function pressCase(state, world, act, text = '') {
   if (A0.hours > freeHours(state) + 1e-9) return { ok: false, error: `Needs ${A0.hours} free hours this week.` };
   p.hours.cardHours = (p.hours.cardHours || 0) + A0.hours;
   const rng = rngFor(state, 'press-case', act, state.week);
-  const to = app.party, leader = leaderNow(state, to), ln = nameOf(state, world, leader) || 'the leader';
+  const to = app.party, leader = leaderNow(state, to), ln = nameOf(state, world, leader) || `the founding executive of the ${partyAdj(state, to)} party`;
   let out;
   if (act === 'letter') {
     const read = readStatement(state, world, text, { about: to, wants: 'letter' });

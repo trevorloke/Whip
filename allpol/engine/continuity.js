@@ -7,9 +7,9 @@ import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { generalElection } from './seats.js';
 import { generalReport, tickCampaign, tickByElections } from './elections.js';
-import { partyOf, partyIds, recountSeats } from './parties.js';
+import { partyOf, partyIds, recountSeats, proposeMerger, ratifyMerger, regionOfProv } from './parties.js';
 import { generateNpc, isActive, dyn, bornNow, tickLifecycle, retireAtDissolution, freshRoleOk, ageOf } from './npc.js';
-import { clamp, round } from './util.js';
+import { clamp, round, distance } from './util.js';
 import { raceWeek, conventionSpeech, tickNomination } from './live.js';
 import { logLive } from './liverecord.js';
 import { tickParty } from './party.js';
@@ -452,6 +452,7 @@ function leaderGoes(state, world, { party, id, cause }) {
 // ------------------------------------------------------------------------------------------------ the weekly hook
 /** Everything continuity does in a week (Resolve, after the House). Returns {election, news}. */
 export function tickContinuity(state, world) {
+  tickNewParties(state, world);
   tickConventions(state, world);
   const races = tickRaces(state, world);
   // party membership (owner, 7 Dec): discipline, applications and invitations for the player, and the same process for NPCs
@@ -481,4 +482,76 @@ export function tickContinuity(state, world) {
   const news = (state.continuityWire || []).filter((x) => x.week === state.week).map((x) => x.text);
   if (state.continuityWire?.length > 60) state.continuityWire.splice(0, state.continuityWire.length - 60);
   return { election, races, defections, news, stories: party.stories, byElections: byes.filter((x) => x.report).map((x) => x.report) };
+}
+
+// ------------------------------------------------------------------------------------------------ new parties (batch 9)
+const MERGE = { dist: 0.3, per: 6, decay: 3, at: 100, ratifyAfter: 20 };
+const MERGED_NAMES = { right: ['Conservative Alliance', 'National Conservative Party', 'United Reform and Conservative Party'], left: ['Democratic Alliance', 'Progressive Alliance', 'Social Democratic Union'], centre: ['National Unity Party', 'Canadian Union Party', 'Party of the Centre'] };
+/**
+ * Weekly: a new party that has no leader opens a founding race (its first leader is chosen within months, from MPs who
+ * cross to it and the notables who founded it); parties that split the same vote feel pressure to merge, negotiate,
+ * and put the merger to both conventions.
+ */
+export function tickNewParties(state, world) {
+  for (const P of Object.values(state.parties || {})) {
+    if (!P.emergent || P.leaderId || ['defunct', 'merged'].includes(P.status) || activeRace(state, P.id)) continue;
+    if ((state.races || []).some((r) => r.party === P.id && state.week - r.openedWeek < 30)) continue;
+    foundingRace(state, world, P.id);
+  }
+  if (state.week % 4 !== 0 || !state.partySystem) return;
+  const ps = state.partySystem;
+  const op = state.polls?.latest?.avg || state.polls?.opinion || {};
+  const live = partyIds(state, { includeOther: false }).filter((k) => state.parties[k].status !== 'bloc');
+  const top = Math.max(0, ...live.map((k) => op[k] || 0));
+  const M = (ps.mergePressure ||= {});
+  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+    const a = live[i], b = live[j], key = [a, b].sort().join('+');
+    const near = distance(state.parties[a].ideology, state.parties[b].ideology) < MERGE.dist;
+    const split = near && Math.max(op[a] || 0, op[b] || 0) < top && (op[a] || 0) + (op[b] || 0) > top && Math.min(op[a] || 0, op[b] || 0) >= 4;
+    M[key] = (ps.mergeCool?.[key] || 0) > state.week ? 0 : clamp((M[key] || 0) + (split ? MERGE.per : -MERGE.decay), 0, 100);
+  }
+  // a negotiation under way goes to both conventions after twenty weeks
+  for (const m of Object.values(ps.mergers || {})) if (m.status === 'negotiating' && state.week - m.openedWeek >= MERGE.ratifyAfter) {
+    const res = ratifyMerger(state, world, m.id, { whip: Object.fromEntries(m.parties.map((k) => [k, 2])) });
+    // a merger that fails is not tried again by the same two parties for a decade
+    if (res.status !== 'passed') (ps.mergeCool ||= {})[[...m.parties].sort().join('+')] = state.week + 520;
+    wire(state, res.status === 'passed' ? `The ${pname(state, m.parties[0])} and the ${pname(state, m.parties[1])} have voted to merge: the ${m.name} is born.` : `The merger of the ${pname(state, m.parties[0])} and the ${pname(state, m.parties[1])} has failed on the convention floor.`);
+  }
+  const busy = Object.values(ps.mergers || {}).some((m) => m.status === 'negotiating');
+  const canChange = ps.lastMajorWeek == null || state.week - ps.lastMajorWeek >= 260;
+  if (busy || !canChange || state.flags?.campaign) return;
+  const [key, v] = Object.entries(M).sort((x, y) => y[1] - x[1])[0] || [];
+  if (!key || v < MERGE.at) return;
+  const [a, b] = key.split('+').sort((x, y) => (op[y] || 0) - (op[x] || 0));
+  if (!state.parties[a] || !state.parties[b]) return;
+  const econ = (state.parties[a].ideology.econ + state.parties[b].ideology.econ) / 2;
+  const pool = MERGED_NAMES[econ > 15 ? 'right' : econ < -15 ? 'left' : 'centre'];
+  const name = pool.find((n) => !Object.values(state.parties).some((p) => p.name === n)) || `${state.parties[a].short}–${state.parties[b].short} Alliance`;
+  const short = name.split(/\s+/).filter((w) => /^[A-Z]/.test(w)).map((w) => w[0]).join('').slice(0, 4);
+  const id = proposeMerger(state, world, { a, b, name, short, terms: {}, endorsedBy: [a, b] });
+  M[key] = 40;
+  wire(state, `The ${pname(state, a)} and the ${pname(state, b)} open talks on a merger: one party, the ${name}, to stop splitting the vote. Both conventions must agree.`);
+  state.log.push({ week: state.week, type: 'merger_talks', merger: id, parties: [a, b] });
+}
+/** A new party's first leadership race: members of other caucuses who cross to it, and the notables who founded it. */
+export function foundingRace(state, world, k) {
+  const P = state.parties[k];
+  if (!P) return null;
+  const rng = rngFor(state, 'founding', k, state.week);
+  const strongIn = new Set(Object.entries(P.strength || {}).filter(([, v]) => v >= 12).map(([prov]) => regionOfProv(prov)));
+  // the members who cross: close to the new party in their ideas, from where it is strong, not leaders, not the player
+  const leaders = new Set(Object.values(state.parties).map((x) => x.leaderId).filter(Boolean));
+  const pool = Object.values(state.ridings || {}).filter((r) => r.mp && r.mp !== state.player?.id && !leaders.has(r.mp) && isActive(state, world, r.mp) && strongIn.has(world.ridingById?.[r.id]?.region))
+    .map((r) => ({ id: r.mp, from: partyOf(state, world, r.mp) })).filter((x) => x.from && x.from !== k && x.from !== 'OTH' && state.parties[x.from] && distance(state.parties[x.from].ideology, P.ideology) < 0.45 && state.government?.pm !== x.id);
+  const crossing = rng.shuffle(pool).slice(0, rng.int(0, 2)).filter(() => rng.chance(0.7));
+  for (const x of crossing) {
+    if (state.generated?.[x.id]) state.generated[x.id].party = k; else dyn(state, x.id).party = k;
+    wire(state, `${nameOf(state, world, x.id)} leaves the ${pname(state, x.from)} caucus to sit for the ${pname(state, k)}.`);
+  }
+  if (crossing.length) recountSeats(state, world);
+  const race = openRace(state, world, k, { cause: 'founding', weeks: rng.int(12, 18) });
+  if (!race) return null;
+  for (const x of crossing) race.candidates.unshift({ id: x.id, support: 22 + rng.int(0, 10), defector: x.from });
+  wire(state, `The ${pname(state, k)} will choose its first leader at a founding convention${crossing.length ? `; ${crossing.map((x) => nameOf(state, world, x.id)).join(' and ')} ${crossing.length === 1 ? 'is' : 'are'} in` : ''}.`);
+  return race;
 }

@@ -37,7 +37,7 @@ test('to 2050: fifteen files or more in every decade, no duplicate resolutions, 
   assert.ok(convs.some((c) => (c.resolutions || []).some((x) => String(x.key).startsWith('g-'))), 'a convention debates a generated file');
   for (const c of convs) {
     const seen = new Set();
-    for (const x of c.resolutions || []) { const k = `${x.key}|${x.stance}|${x.kind}`; assert.ok(!seen.has(k), `${c.id}: ${x.key} twice at stance ${x.stance}`); seen.add(k); }
+    for (const x of (c.resolutions || []).filter((y) => y.status !== 'merged')) { const k = `${x.key}|${x.stance}|${x.kind}`; assert.ok(!seen.has(k), `${c.id}: ${x.key} twice at stance ${x.stance}`); seen.add(k); }
   }
   // the Court hears generated files too
   const { inst } = await import('../../engine/instcore.js');

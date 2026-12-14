@@ -215,3 +215,25 @@ test('applying to another party: choose, approach, sponsors, terms, a letter; th
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });
+
+test('a member founds a party of their own from the Party page and leads it (batch 9)', async () => {
+  const t = await begin({}, 390);
+  const { page, go, overflow, noIds, problems } = t;
+  try {
+    await page.evaluate(() => { globalThis.__ALLPOL__.game.state.player.meters.profile = 45; });
+    await go('#party', '#found');
+    const txt = await page.locator('#found').innerText();
+    assert.match(txt, /A party of your own/);
+    assert.match(txt, /Ecology Party|Western Reform Movement/);
+    await page.fill('#party-found-name', 'Kawartha Reform Party');
+    await page.click('#found [data-action="party-found"][data-id="own"]');
+    await page.waitForFunction(() => { const s = globalThis.__ALLPOL__.game.state; return s.parties[s.player.party]?.name === 'Kawartha Reform Party'; });
+    const lead = await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; return s.parties[s.player.party].leaderId === s.player.id; });
+    assert.ok(lead, 'the founder leads the new party');
+    await go('#party', '.ui-pty, #ui-main');
+    assert.match(await page.locator('#ui-main').innerText(), /Kawartha Reform/);
+    await overflow('the party page after founding');
+    await noIds('the party page after founding');
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});
