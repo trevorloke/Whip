@@ -97,7 +97,7 @@ test('posts carry the author sidebar, the career signature and a Hear, hear! cou
   const author = { id: 'npc_x', name: 'Flora MacDonald', party: 'PC', role: 'Secretary of State for External Affairs', sig: ['Secretary of State for External Affairs (1979–present)', 'Member of Parliament for Kingston and the Islands, Ont. (1972–present)'], posts: 812, stars: 4 };
   const html = K.post({ id: 'p1', kind: 'post', author, at: 'Mon 4 June, 09:00', body: 'Colleagues.\n\nA word.', reactions: { hear: 4 } }, { n: 1, heard: true });
   assert.match(html, /class="ui-post ui-post--post"/);
-  assert.match(html, /class="ui-author" style="--field:#/);
+  assert.match(html, /class="ui-author" data-party="PC" style="--field:#/);
   assert.match(html, /<footer class="ui-sig"><span>Secretary of State for External Affairs \(1979–present\)<\/span>/);
   assert.match(html, /Posts 812/);
   assert.match(html, /aria-label="Standing 4 of 5"/);

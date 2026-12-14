@@ -1,0 +1,426 @@
+/* AllPol: the print look ("Period Print with a Big Board"). Loaded after app.css, life.css and convention.css.
+   Everything the player reads or handles is a piece of 1979 printed matter lying on one quiet sheet.
+
+   THREE GROUNDS. Every component stands on exactly one and takes BOTH its background and its text from that
+   ground's tokens, never by inheritance:
+     CHROME  .g-chrome  --p-*  the sheet the game is printed on (day edition, or the night desk)
+     STOCK   .g-stock   --a-*  a paper artefact: always dark ink on light paper, in both looks
+     STUDIO  .g-studio  --s-*  broadcast and results: always dark, the same in both looks
+   Inside a stock or a studio the chrome tokens are re-pointed at that ground, so a key, a link or a chip placed
+   there reads correctly without a rule of its own. No rule may set a background without setting a colour.
+   Every pair below is held to WCAG AA by tests/art/tokens.test.js (ratios in brackets: text on that ground). */
+
+/* ============================================================ 1. tokens */
+:root {
+  /* chrome, day edition */
+  --p-paper: #EEE7D6; --p-bond: #FBF8EF; --p-sunk: #E3DAC4;
+  --p-ink: #1B1A17;      /* 14.1 paper, 16.4 bond, 12.5 sunk */
+  --p-ink2: #544E45;     /* 6.7 / 7.8 / 5.9 */
+  --p-rule: #857C68;     /* 3.35 paper, 3.9 bond: hairlines and input borders only, never text */
+  --p-red: #B3201A;      /* 5.4 / 6.3 / 4.8 */
+  --p-redfill: #C8281E; --p-on-redfill: #FFFFFF; /* 5.6 */
+  --p-blue: #1D3F8F;     /* links and the focus ring: 7.9 / 9.2 / 7.0 */
+  --p-green: #1E5B3A;    /* 6.5 / 7.6 / 5.8 */
+  --p-gold: #D9A62B; --p-on-gold: #1B1A17; /* a fill only, with ink (7.8); never text on paper */
+  --p-goldtext: #6F4A05; /* where the old look wrote in gold on paper: 6.4 / 7.4 / 5.7 */
+  --p-on-ink: #EEE7D6;   /* the selected state: ink fill, paper text (14.1) */
+  /* the ink fill as a ground of its own (a selected choice, an ink bar): what stands on it */
+  --i-paper: #1B1A17; --i-bond: #2A2823; --i-ink: #EEE7D6; --i-ink2: #CFC7B5; --i-rule: #8F8778; --i-red: #FF9086; --i-blue: #A3C0F5; --i-green: #8ED6A6; --i-goldtext: #E2B13C;
+
+  /* stocks: the paper an artefact is printed on; ink is the same on all of them */
+  --a-ink: #1B1A17; --a-ink2: #4A453D; --a-red: #8F1712; --a-blue: #1D3F8F; --a-green: #17522D; --a-rule: #6B6353;
+  --a-newsprint: #E9E2CF; --a-bond: #FBF8EF; --a-pink: #F4C5CC; --a-manila: #E6CF9C; --a-canary: #F1E6A8;
+  --a-carbon: #2B3A67; --a-on-carbon: #FBF8EF; /* 10.4 */
+  /* spot tints behind cuts: ink only on them */
+  --a-tint-blue: #9DB7DE; --a-tint-red: #E8A59C; --a-tint-green: #A9C9B0; --a-tint-ochre: #E5C777;
+
+  /* studio: the same in both looks */
+  --s-bg: #0F1830; --s-bg2: #18244A; --s-bg3: #22315F;
+  --s-text: #F5EFE0;     /* 15.3 / 13.2 / 10.9 */
+  --s-dim: #B9C0D4;      /* 9.7 / 8.3 / 6.9 */
+  --s-gold: #F0BD4A;     /* 10.1 / 8.7 / 7.2 */
+  --s-live: #FF7A70; --s-up: #7FD69A; --s-down: #FF8F88; --s-link: #A3C0F5;
+  --s-rule: #5A6AA8;     /* decoration only */
+
+  /* party: a fill that may carry text (with its "on" colour), the name as text, and a mark (bar, square, dot) */
+  --party-PC-fill: #1F4AA0; --party-PC-on: #FFFFFF;
+  --party-LIB-fill: #CF2A2F; --party-LIB-on: #FFFFFF;
+  --party-NDP-fill: #EF8B1D; --party-NDP-on: #1B1A17;
+  --party-SC-fill: #26753F; --party-SC-on: #FFFFFF;
+  --party-OTH-fill: #5D6675; --party-OTH-on: #FFFFFF;
+  --party-PC-text-day: #1F4AA0; --party-LIB-text-day: #A61B1B; --party-NDP-text-day: #8A4200; --party-SC-text-day: #1F5E34; --party-OTH-text-day: #4A5260;
+  --party-PC-text-night: #8FB4F2; --party-LIB-text-night: #FF8F88; --party-NDP-text-night: #FFB25A; --party-SC-text-night: #7FD69A; --party-OTH-text-night: #B7BFCC;
+  --party-PC-mark-night: #5B8BE6; --party-LIB-mark-night: #E0444A; --party-NDP-mark-night: #EF8B1D; --party-SC-mark-night: #3FA862; --party-OTH-mark-night: #8791A3;
+  --party-PC-text: var(--party-PC-text-day); --party-LIB-text: var(--party-LIB-text-day); --party-NDP-text: var(--party-NDP-text-day); --party-SC-text: var(--party-SC-text-day); --party-OTH-text: var(--party-OTH-text-day);
+  --party-PC-mark: var(--party-PC-fill); --party-LIB-mark: var(--party-LIB-fill); --party-NDP-mark: var(--party-NDP-fill); --party-SC-mark: var(--party-SC-fill); --party-OTH-mark: var(--party-OTH-fill);
+  --party-keyline: 1.5px solid var(--p-ink); /* marks on paper carry a keyline (orange alone is 2:1) */
+
+  /* type: four families */
+  --f-sans: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --f-read: Newsreader, Georgia, 'Times New Roman', serif;
+  --f-typed: 'Courier Prime', 'Courier New', Courier, monospace;
+  --f-black: UnifrakturMaguntia, 'Old English Text MT', serif;
+
+  /* space, shape, elevation, motion */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+  --r-key: 2px;
+  --lift-1: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55);
+  --lift-2: 0 2px 0 rgba(0, 0, 0, .35), 0 20px 44px -12px rgba(0, 0, 0, .55);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+:root[data-look="night"] {
+  /* chrome, night desk */
+  --p-paper: #14171B; --p-bond: #1E2228; --p-sunk: #0E1013;
+  --p-ink: #EFE8D8;      /* 14.7 / 13.1 / 15.6 */
+  --p-ink2: #BDB5A4;     /* 8.8 / 7.8 / 9.4 */
+  --p-rule: #7F786A;     /* 4.1 / 3.65 */
+  --p-red: #FF9086;      /* 8.2 / 7.3 */
+  --p-redfill: #C8281E; --p-on-redfill: #FFFFFF;
+  --p-blue: #A3C0F5;     /* 9.8 / 8.7 */
+  --p-green: #8ED6A6;    /* 10.6 / 9.4 */
+  --p-gold: #E2B13C; --p-on-gold: #1B1A17; /* 9.1 as text; ink on it 8.8 */
+  --p-goldtext: #E2B13C;
+  --p-on-ink: #14171B;   /* the selected state: light fill, night text (14.7) */
+  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
+  /* at night the papers are lamp-lit sheets on a dark desk */
+  --a-newsprint: #DCD4BF; --a-bond: #E6E0D0; --a-pink: #E8B5BD; --a-manila: #D8C08C; --a-canary: #E3D896;
+  --party-PC-text: var(--party-PC-text-night); --party-LIB-text: var(--party-LIB-text-night); --party-NDP-text: var(--party-NDP-text-night); --party-SC-text: var(--party-SC-text-night); --party-OTH-text: var(--party-OTH-text-night);
+  --party-PC-mark: var(--party-PC-mark-night); --party-LIB-mark: var(--party-LIB-mark-night); --party-NDP-mark: var(--party-NDP-mark-night); --party-SC-mark: var(--party-SC-mark-night); --party-OTH-mark: var(--party-OTH-mark-night);
+  --party-keyline: 0 solid transparent;
+}
+
+/* ============================================================ 2. the grounds
+   A ground sets the --p-* tokens for everything standing on it, then repeats the old names (block 3 explains). */
+
+/* CHROME, stated outright (for a chrome island inside another ground) */
+.g-chrome {
+  --p-paper: #EEE7D6; --p-bond: #FBF8EF; --p-sunk: #E3DAC4; --p-ink: #1B1A17; --p-ink2: #544E45; --p-rule: #857C68; --p-red: #B3201A;
+  --p-blue: #1D3F8F; --p-green: #1E5B3A; --p-gold: #D9A62B; --p-goldtext: #6F4A05; --p-on-ink: #EEE7D6;
+  --i-paper: #1B1A17; --i-bond: #2A2823; --i-ink: #EEE7D6; --i-ink2: #CFC7B5; --i-rule: #8F8778; --i-red: #FF9086; --i-blue: #A3C0F5; --i-green: #8ED6A6; --i-goldtext: #E2B13C;
+  --party-PC-text: var(--party-PC-text-day); --party-LIB-text: var(--party-LIB-text-day); --party-NDP-text: var(--party-NDP-text-day); --party-SC-text: var(--party-SC-text-day); --party-OTH-text: var(--party-OTH-text-day);
+  --party-PC-mark: var(--party-PC-fill); --party-LIB-mark: var(--party-LIB-fill); --party-NDP-mark: var(--party-NDP-fill); --party-SC-mark: var(--party-SC-fill); --party-OTH-mark: var(--party-OTH-fill);
+  --party-keyline: 1.5px solid var(--p-ink);
+}
+:root[data-look="night"] .g-chrome {
+  --p-paper: #14171B; --p-bond: #1E2228; --p-sunk: #0E1013; --p-ink: #EFE8D8; --p-ink2: #BDB5A4; --p-rule: #7F786A; --p-red: #FF9086;
+  --p-blue: #A3C0F5; --p-green: #8ED6A6; --p-gold: #E2B13C; --p-goldtext: #E2B13C; --p-on-ink: #14171B;
+  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
+  --party-PC-text: var(--party-PC-text-night); --party-LIB-text: var(--party-LIB-text-night); --party-NDP-text: var(--party-NDP-text-night); --party-SC-text: var(--party-SC-text-night); --party-OTH-text: var(--party-OTH-text-night);
+  --party-PC-mark: var(--party-PC-mark-night); --party-LIB-mark: var(--party-LIB-mark-night); --party-NDP-mark: var(--party-NDP-mark-night); --party-SC-mark: var(--party-SC-mark-night); --party-OTH-mark: var(--party-OTH-mark-night);
+  --party-keyline: 0 solid transparent;
+}
+
+/* STOCK: bond unless a .stock--* names the paper. The art kit's artefacts stand on a stock without saying so, so
+   they are named here: papers, Hansard, slips, the diary, Rolodex cards, in-tray cards, memos, the Wire. */
+.g-stock, .ap-paper, .ap-hansard, .ap-pollbox, .ap-slip, .ap-diary, .ap-rolodex, .ap-cartoon, .ap-radio, .ap-letterhead, .ap-env,
+.ap-chrome--note, .ap-chrome--letter, .ap-chrome--telex, .ap-convo--note .ap-convo-body, .ap-convo--letter .ap-convo-body,
+.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui-hpaper, .ui-datecard, .ui-toast, .ap-toast {
+  --stock: var(--a-bond);
+  --p-paper: var(--stock); --p-bond: var(--a-bond); --p-sunk: var(--stock);
+  --p-ink: var(--a-ink); --p-ink2: var(--a-ink2); --p-rule: var(--a-rule); --p-red: var(--a-red); --p-blue: var(--a-blue); --p-green: var(--a-green);
+  --p-gold: #D9A62B; --p-goldtext: #5F3F04; --p-on-ink: var(--stock);
+  --i-paper: #1B1A17; --i-bond: #2A2823; --i-ink: #EEE7D6; --i-ink2: #CFC7B5; --i-rule: #8F8778; --i-red: #FF9086; --i-blue: #A3C0F5; --i-green: #8ED6A6; --i-goldtext: #E2B13C;
+  --party-PC-text: var(--party-PC-text-day); --party-LIB-text: var(--party-LIB-text-day); --party-NDP-text: var(--party-NDP-text-day); --party-SC-text: var(--party-SC-text-day); --party-OTH-text: var(--party-OTH-text-day);
+  --party-PC-mark: var(--party-PC-fill); --party-LIB-mark: var(--party-LIB-fill); --party-NDP-mark: var(--party-NDP-fill); --party-SC-mark: var(--party-SC-fill); --party-OTH-mark: var(--party-OTH-fill);
+  --party-keyline: 1.5px solid var(--a-ink);
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
+}
+.stock--newsprint, .ap-paper, .ui-waitcard, .ui-wait, .ui-cartoon { --stock: var(--a-newsprint); }
+.stock--bond { --stock: var(--a-bond); }
+.stock--pink, .ap-slip { --stock: var(--a-pink); }
+.stock--manila, .ui-card, .ap-env { --stock: var(--a-manila); }
+.stock--canary, .ui-wire, .ui-toast, .ap-chrome--telex { --stock: var(--a-canary); }
+/* party colours never carry a name on pink or manila: ink there */
+.stock--pink, .stock--manila, .ap-slip, .ui-card, .ap-env { --party-PC-text: var(--a-ink); --party-LIB-text: var(--a-ink); --party-NDP-text: var(--a-ink); --party-SC-text: var(--a-ink); --party-OTH-text: var(--a-ink); }
+/* carbon copy: the one dark stock, bond-coloured type */
+.stock--carbon { --stock: var(--a-carbon); --p-bond: #35467A; --p-ink: var(--a-on-carbon); --p-ink2: #D5DAEA; --p-rule: #8E9BC6; --p-red: #FFB0A8; --p-blue: #C3D5FA; --p-green: #A6E0B8; --p-goldtext: #F0BD4A; --p-on-ink: var(--a-carbon);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink); --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-card: var(--p-bond); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2); }
+
+/* STUDIO: broadcast and results; and the art kit's dark sets (the television, the chamber floor, the scoreboard) */
+.g-studio, .ap-tv, .ap-result, .ap-shelf, .ui-chamber-svg, .ui-extra--tv, .ui-rack {
+  --p-paper: var(--s-bg); --p-bond: var(--s-bg2); --p-sunk: var(--s-bg3);
+  --p-ink: var(--s-text); --p-ink2: var(--s-dim); --p-rule: #8C98C6; --p-red: var(--s-down); --p-blue: var(--s-link); --p-green: var(--s-up);
+  --p-gold: var(--s-gold); --p-goldtext: var(--s-gold); --p-on-ink: var(--s-bg);
+  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
+  --party-PC-text: var(--party-PC-text-night); --party-LIB-text: var(--party-LIB-text-night); --party-NDP-text: var(--party-NDP-text-night); --party-SC-text: var(--party-SC-text-night); --party-OTH-text: var(--party-OTH-text-night);
+  --party-PC-mark: var(--party-PC-mark-night); --party-LIB-mark: var(--party-LIB-mark-night); --party-NDP-mark: var(--party-NDP-mark-night); --party-SC-mark: var(--party-SC-mark-night); --party-OTH-mark: var(--party-OTH-mark-night);
+  --party-keyline: 0 solid transparent;
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
+}
+
+/* INK: the ink fill as a ground. A chosen option, the current step, an ink bar: light type on ink by day, the
+   reverse at night; on a stock it is always the dark fill. One list, so "selected" looks the same everywhere. */
+.g-ink,
+.ui-pill.is-on, .ui-pill[aria-pressed="true"], .ui-opt.is-on, .ui-rlist li.is-on, .ui-steps .is-on a, .ui-party.is-on,
+label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked), .ui-people-pick li.is-on button, .ui-subtabs a.is-on, .ui-tab.is-on,
+.ui-live-order li.is-now, .ui-live-opt.is-on, .ui-card.is-on, .ui-blank.is-on, .ui-cv-steps li.is-now, .ui-life-tab.is-on,
+.ui-seat-legend li.is-mine, .ui-away-sum li.is-need, .ui-trow-sep.is-ink, .ap-comp-kind.is-on, .ap-comp-kind:has(input:checked), .ap-ab-chip input:checked + span, .ap-pager b {
+  --p-paper: var(--i-paper); --p-bond: var(--i-bond); --p-sunk: var(--i-paper);
+  --p-ink: var(--i-ink); --p-ink2: var(--i-ink2); --p-rule: var(--i-rule); --p-red: var(--i-red); --p-blue: var(--i-blue); --p-green: var(--i-green);
+  --p-goldtext: var(--i-goldtext); --p-on-ink: var(--i-paper);
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
+  background: var(--i-paper); color: var(--i-ink); border-color: var(--i-paper); box-shadow: none;
+}
+
+/* ============================================================ 3. the old names, re-pointed
+   app.css (--u-*) and art.css (--ap-*, the paper constants) keep their variable names; their values now come from
+   the ground they stand on. A custom property that refers to another is worked out where it is declared, so the
+   old names are declared again on every ground (the stock, studio and ink blocks above repeat this list). */
+:root, :root[data-look="night"], .g-chrome {
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
+  --u-pc: var(--party-PC-fill); --u-lib: var(--party-LIB-fill); --u-ndp: var(--party-NDP-fill); --u-orange: var(--party-NDP-fill); --u-sc: var(--party-SC-fill);
+  --u-shadow: none; --u-shadow-sm: none; --u-dots: none; --ap-radius: 2px;
+  --u-display: var(--f-sans); --u-sans: var(--f-sans); --u-serif: var(--f-read);
+  --ap-serif: var(--f-read); --ap-sans: var(--f-sans); --ap-news: var(--f-read); --ap-cond: var(--f-sans); --ap-mono: var(--f-typed);
+  --ap-poster: var(--f-sans); --ap-jost: var(--f-sans); --ap-black: var(--f-black);
+  --pc: var(--party-PC-fill); --lib: var(--party-LIB-fill); --ndp: var(--party-NDP-fill); --sc: var(--party-SC-fill); --oth: var(--party-OTH-fill);
+  --newsprint: var(--a-newsprint); --manila: var(--a-manila); --pink-slip: var(--a-pink); --ink: var(--a-ink); --carbon: var(--a-carbon);
+}
+.g-chrome { background-color: var(--p-paper); color: var(--p-ink); }
+.g-stock { background-color: var(--stock); color: var(--p-ink); }
+.g-studio { background-color: var(--s-bg); color: var(--s-text); }
+
+/* ============================================================ 4. type
+   Archivo: all chrome, labels, numerals, studio graphics. Newsreader: everything meant to be read. Courier Prime:
+   typed things only. UnifrakturMaguntia: blackletter nameplates of classic broadsheets only. Nothing under 12px. */
+html, body { background-color: var(--p-paper); color: var(--p-ink); font: 400 16px/24px var(--f-sans); font-stretch: 100%; font-variant-numeric: lining-nums tabular-nums; font-optical-sizing: auto; }
+body { background-image: none; }
+*, *::before, *::after { text-shadow: none !important; }
+h1, h2, h3, h4 { color: inherit; letter-spacing: 0; }
+h1 { font: 900 32px/36px var(--f-sans); font-stretch: 108%; letter-spacing: -.01em; margin: 0 0 8px; }
+h2 { font: 800 22px/28px var(--f-sans); }
+h3 { font: 700 17px/24px var(--f-sans); }
+h4 { font: 700 14px/20px var(--f-sans); }
+@media (max-width: 480px) { h1 { font-size: 28px; line-height: 32px; } h2 { font-size: 20px; line-height: 26px; } }
+a { color: var(--p-blue); text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { color: var(--p-red); }
+:focus-visible, [data-look="night"] :focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.ui-dim, .ui-help { color: var(--p-ink2); font-size: 14px; line-height: 20px; }
+.ui-ok { color: var(--p-green); } .ui-warn { color: var(--p-red); }
+.ui-kicker { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-red); }
+.ui-empty { color: var(--p-ink2); }
+
+/* ============================================================ 5. the poster chrome, retired
+   The Parliament Hill Poster stays as art (title, sunburst, campaign poster, portraits); as chrome it goes: no dot
+   ground, no text-shadow, no hard offset shadows, no pills, no one-weight display face. These lists name the old
+   rules of app.css, life.css, convention.css and art.css so their own files need no rewrite. */
+/* one-weight display faces: Archivo needs its weight said */
+.ui-sec, .ui-wordmark, .ui-datecard-d, .ui-wire-label, .ui-gm-choose legend, .ui-fs legend, .ui-arch-text h3, .ui-bp b, .ui-stepper output, .ui-hook > b, .ui-cat-title, .ui-board-name, .ui-trow-title, .ui-author .ui-name, .ui-gm-seal span, .ui-div-side b, .ui-sidecard > h3, .ui-hours-big b, .ui-office-hours b, .ui-office-tray b, .ui-stand-head span, .ui-seat-legend li b, .ui-seg, .ui-tally b, .ui-votenight.is-fell .ui-fell, .ui-burst-word b, .ui-cheer b, .ui-waiting-head h1, .ui-waiting-clock p span, .ui-waiting-hud b, .ui-waiting-card h3, .ui-waiting-score b, .ui-q > legend, .ui-q--done > b, .ui-life-blank b, .ui-presspass-top, .ui-why h3, .ui-cv-figure b, .ap-ident-name, .ap-ident--ctv .ap-ident-top { font-weight: 800; }
+/* condensed faces: the width axis of Archivo */
+.ap-ptag, .ap-chip, .ap-kicker, .ap-fp-letters h4, .ap-pollbox h4, .ap-related h4, .ap-paper--tabloid .ap-hl--lead, .ap-mh--tabloid .ap-mh-name, .ap-mh--monthly_magazine .ap-mh-name, .ap-mh--union_weekly .ap-mh-name, .ap-mh--tv_bulletin, .ap-mh--radio_open_line, .ap-article-flag, .ap-section-head, .ap-tv-show, .ap-tv-hl, .ap-tv-knobs span, .ap-radio-id b, .ap-onair, .ap-ticker-label, .ap-rstamp, .ap-toast-kicker, .ap-slip header, .ap-slip-row > span, .ap-env-stamp, .ap-fh-hours b, .ap-post-kind, .ap-div-side b, .ap-div-names h4, .ap-poster, .ap-poster-vote, .ap-poster-name, .ap-np--tsun b, .ap-np--tsun small, .ap-np--calherald { font-stretch: 72%; }
+/* no hard offset shadows (they survive only on the title poster and the campaign poster) */
+.ui-error, .ui-btn--ink, .ui-hero-tools .ui-iconbtn, .ui-datecard, .ui-briefing, .ui-cat, .ui-board-head, .ui-trows, .ui-post, .ui-post.is-unread, .ui-post.is-mine, .ui-post--gm, .ui-composer, .ui-votepanel.is-confidence, .ui-office-head, .ui-endbar, .ui-rack, .ui-rack-item > :first-child, .ui-yourvote, .ui-person-head, .ui-post.is-much { box-shadow: none; }
+@media (min-width: 640px) { [data-look="night"] .ui-datecard, .ui-datecard { box-shadow: none; } }
+@media (max-width: 639px) { .ui-datecard { box-shadow: none; } }
+/* no pills: corners are square, 2px on keys and paper */
+.ui-btn, .ap-btn, .ui-pill, .ui-new, .ui-gm-pill, .ui-hero-tools .ui-homebtn, .ui-badge, .ui-steps a, .ui-subboards a, label.ui-comp-kind, .ui-office-tray, .ui-menus .ui-btn, .ui-subtabs a, .ui-rival, .ui-cheer b, .ui-invites li, .ui-arch-later, .ui-ftools-search input, .ui-ref-temp, .ui-ref-notes, .ui-segment, .ui-segment-kind, .ui-gfx, .ui-notebook, .ui-candprep, .ui-away-fx, .ui-inst-tile, .ui-inst-seatbar, .ui-bench-seat, .ui-bench-lean, .ui-inst-act, .ui-pills--stack .ui-pill, .ap-chip, .ap-tag, .ap-issue-nav, .ap-issue-nav a, .ap-toast, .ap-bar, .ap-ribbon, .ap-bar i, .ap-diary, .ap-diary-hours, .ap-mics i, .ap-result, .ap-fh-hours, .ap-fh-unread, .ap-pager a, .ap-pager b, .ap-floor, .ap-post-kind, .ap-thread-locked, .ap-comp-kind, .ap-comp-field input, .ap-comp-field textarea, .ap-notes a, .ap-chat-bubble, .ap-chat.is-mine .ap-chat-bubble, .ap-rolodex, .ap-rolodex-hole, .ap-ident { border-radius: 2px; }
+@media (min-width: 1000px) { .ui-tab { border-radius: 2px; } }
+/* nothing under 12px */
+.ui-table thead th, .ui-chip, .ui-ptag, .ui-new, .ui-stage, .ui-brand-sub, .ui-gm-pill, .ui-datecard-k, .ui-wire-item i, .ui-wire-sep, .ui-tab, .ui-badge, .ui-bp-chip, .ui-sev, .ui-arch-party, .ui-subboards a, .ui-trow-pages a, .ui-trow-sep, .ui-author-party, .ui-author-stats, .ui-post-kind, .ui-post-meta, .ui-quote cite, label.ui-comp-kind i, .ui-vote-buttons i, .ui-rack-item i, .ui-seatbar-maj span, .ui-stagepips li, .ui-ref-table small, .ui-conf, .ui-waiting-wire li i, .ui-segment-kind, .ui-gfx-foot, .ui-inst-tile-k, .ui-bench-key, .ui-flap thead th, .ui-chip--hours, .ui-presspass i, .ui-life-strip b, .ui-bio-diff h5, .ui-cv-day, .ap-ptag, .ap-tag, .ap-stage, .ap-face-role, .ap-byline i, .ap-watermark, .ap-paper--thumb, .ap-mh-ears, .ap-mh-rule, .ap-mh-strip, .ap-article-flag, .ap-pollbox-date, .ap-pollbox-note, .ap-poll-list small, .ap-tv-show, .ap-tv-knobs span, .ap-radio-scale, .ap-onair, .ap-rstamp, .ap-shelf-item i, .ap-toast-kicker, .ap-letterhead div, .ap-menucard-sub, .ap-slip-boxes i, .ap-result-grade span, .ap-trow-sep, .ap-post-kind, .ap-who i, .ap-activity time, .ap-pm-meta, .ap-ab-expr, .ap-ident-top, .ap-ident-sub, .ap-press { font-size: 12px; }
+@media (min-width: 760px) { .ui-cat-cols { font-size: 12px; } }
+@media (max-width: 520px) { .ui-flap { font-size: 12px; } }
+@media (min-width: 860px) { .ap-cat-cols { font-size: 12px; } }
+
+/* ============================================================ 6. the sheet: page furniture
+   Rules do the work of boxes: a 3px ink rule over a section, hairlines between rows, a double rule under a
+   nameplate. Level 0 is printed on the sheet: no box, no shadow. */
+.ui-panel { background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; padding: 12px 0 0; margin: 0 0 32px; }
+.ui-panel .ui-panel { border-top-width: 1px; border-top-color: var(--p-rule); margin-bottom: 16px; }
+.ui-error { border-color: var(--p-redfill); }
+.ui-pagehead, .ui-pagehead--poster { position: static; margin: 0 0 24px; padding: 0 0 12px; background: transparent; color: var(--p-ink); border: 0; border-bottom: 4px double var(--p-ink); overflow: visible; }
+.ui-pagehead--poster::after { content: none; }
+.ui-pagehead > p, .ui-pagehead--poster > p { color: var(--p-ink2); margin-bottom: 4px; }
+.ui-pagehead--poster .ui-kicker, .ui-pagehead .ui-kicker { color: var(--p-red); }
+.ui-pagehead--poster h1 { max-width: none; }
+.ui-sec { font: 800 22px/28px var(--f-sans); margin: 32px 0 12px; padding-top: 8px; border-top: 3px solid var(--p-ink); }
+.ui-sec::before { content: none; }
+.ui-more-link { font-size: 14px; line-height: 20px; }
+
+/* tables: a 3px ink rule over the head, hairlines between rows */
+.ui-table th, .ui-table td { border-bottom: 1px solid var(--p-rule); padding: 8px; }
+.ui-table thead th { background: transparent; color: var(--p-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; border-top: 3px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); }
+
+/* ============================================================ 7. keys, pills, chips, fields */
+/* keys: 44px, three ranks. Outlined is the default; ink-filled for the main ordinary act; one red key per screen
+   for the consequential act (End the turn, Send, Vote, Begin). */
+.ui-btn, .ap-btn { min-height: 44px; padding: 8px 16px; border: 2px solid var(--p-ink); border-radius: var(--r-key); background: transparent; color: var(--p-ink); font: 700 13px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; box-shadow: none; transition: background-color 120ms var(--ease), color 120ms var(--ease), transform 120ms var(--ease); }
+.ui-btn:hover, .ap-btn:hover { background: var(--p-sunk); color: var(--p-ink); border-color: var(--p-ink); }
+.ui-btn:active, .ap-btn:active { transform: translateY(1px); box-shadow: none; }
+.ui-btn[disabled], .ap-btn[disabled], .ui-btn[aria-disabled="true"] { box-shadow: none; }
+.ui-btn--gold, .ap-btn--gold, .ui-btn--ink { background: var(--p-ink); color: var(--p-on-ink); border-color: var(--p-ink); box-shadow: none; }
+.ui-btn--gold:hover, .ap-btn--gold:hover, .ui-btn--ink:hover { background: var(--p-ink2); color: var(--p-on-ink); border-color: var(--p-ink2); }
+.ui-btn--act, .ap-btn--red, .ui-btn[data-action="end-week"], .ui-btn[data-action="commit-week"], .ui-btn[data-action="next-week"], .ui-btn[data-action="comp-submit"], .ui-btn[data-action="pm-send"], .ui-btn--gold[data-action="take-oath"] { background: var(--p-redfill); color: var(--p-on-redfill); border-color: var(--p-redfill); }
+.ui-btn--act:hover, .ap-btn--red:hover, .ui-btn[data-action="end-week"]:hover, .ui-btn[data-action="commit-week"]:hover, .ui-btn[data-action="next-week"]:hover, .ui-btn[data-action="comp-submit"]:hover, .ui-btn[data-action="pm-send"]:hover, .ui-btn--gold[data-action="take-oath"]:hover { background: #A81F17; color: #FFFFFF; border-color: #A81F17; }
+.ui-btn--small, .ap-btn--small { min-height: 36px; padding: 4px 12px; font-size: 12px; }
+.ui-iconbtn { border-radius: var(--r-key); border: 2px solid var(--p-ink); background: transparent; color: var(--p-ink); box-shadow: none; }
+/* pills are square now: a choice, ink-filled when chosen */
+.ui-pill { min-height: 40px; padding: 6px 12px; border: 1.5px solid var(--p-ink); border-radius: var(--r-key); background: transparent; color: var(--p-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .08em; }
+.ui-pill:hover { background: var(--p-sunk); color: var(--p-ink); }
+.ui-pill.is-on:hover, .ui-aides .ui-pill.is-on, .ui-pill[aria-pressed="true"]:hover { background: var(--i-paper); color: var(--i-ink); }
+.ui-pill--gold { background: var(--p-sunk); color: var(--p-ink); }
+.ui-pill--sm { min-height: 36px; padding: 4px 10px; }
+/* chips: informational, square, one ink */
+.ui-chip { padding: 1px 6px; border: 1px solid var(--p-ink); border-radius: 0; background: transparent; color: var(--p-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .06em; }
+.ui-chip--gov, .ui-chip--pmb, .ui-chip--question, .ui-chip--division, .ui-chip--sticky, .ui-chip--gm, .ui-chip--hours { background: transparent; color: var(--p-ink); }
+.ui-chip--whip, .ui-chip--breaking, .ui-chip--leaked { background: var(--p-redfill); color: var(--p-on-redfill); border-color: var(--p-redfill); }
+.ui-chip--private, .ui-chip--locked { background: var(--p-ink); color: var(--p-on-ink); border-color: var(--p-ink); }
+.ui-new { background: var(--p-redfill); color: var(--p-on-redfill); border-radius: 0; font: 700 12px/18px var(--f-sans); letter-spacing: .08em; }
+.ui-stage { color: var(--p-ink2); font-size: 12px; }
+/* party: a fill that carries its own "on" colour; a mark beside a name */
+.ui-ptag, .ap-ptag { background: var(--party-OTH-fill); color: var(--party-OTH-on); font: 700 12px/18px var(--f-sans); letter-spacing: .04em; box-shadow: none; border-radius: 0; }
+.ui-ptag--PC, .ap-ptag--PC { background: var(--party-PC-fill); color: var(--party-PC-on); }
+.ui-ptag--LIB, .ap-ptag--LIB { background: var(--party-LIB-fill); color: var(--party-LIB-on); }
+.ui-ptag--NDP, .ap-ptag--NDP { background: var(--party-NDP-fill); color: var(--party-NDP-on); }
+.ui-ptag--SC, .ap-ptag--SC { background: var(--party-SC-fill); color: var(--party-SC-on); }
+.ui-dot { width: 12px; height: 12px; border: var(--party-keyline); background: var(--party-OTH-mark); margin-right: 6px; vertical-align: -1px; }
+.ui-dot--PC { background: var(--party-PC-mark); } .ui-dot--LIB { background: var(--party-LIB-mark); } .ui-dot--NDP { background: var(--party-NDP-mark); } .ui-dot--SC { background: var(--party-SC-mark); } .ui-dot--OTH { background: var(--party-OTH-mark); }
+.ui-stars { color: var(--p-ink); letter-spacing: 1px; }
+.ui-stars i, .ui-author-stats .ui-stars i { color: transparent; -webkit-text-stroke: 1px var(--p-ink2); }
+/* fields: bond, a hairline, a ring on focus */
+input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="email"], select, textarea { min-height: 44px; padding: 10px 12px; border: 1px solid var(--p-rule); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); font: 400 16px/24px var(--f-sans); box-shadow: none; }
+textarea, .ui-comp-text, [data-look="night"] .ui-comp-text { background: var(--p-bond); color: var(--p-ink); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 1px; box-shadow: none; border-color: var(--p-ink); }
+::placeholder { color: var(--p-ink2); opacity: 1; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--p-ink); }
+.ui-field > span { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+.ui-field > i { color: var(--p-ink2); }
+
+/* ============================================================ 8. the forum on the sheet */
+.ui-hook { background: transparent; border: 0; border-bottom: 1px solid var(--p-rule); color: var(--p-ink); padding: 8px 0; }
+.ui-hook:hover { transform: none; box-shadow: none; background: var(--p-sunk); color: var(--p-ink); }
+.ui-hook-ic, .ui-hook--lib .ui-hook-ic, .ui-hook--pc .ui-hook-ic, .ui-hook--green .ui-hook-ic, .ui-hook--gold .ui-hook-ic { background: transparent; color: var(--p-ink); border: 1px solid var(--p-ink); }
+.ui-bigcall, [data-look="night"] .ui-bigcall { border: 0; border-left: 6px solid var(--p-redfill); background: var(--p-sunk); color: var(--p-ink); }
+.ui-boards { gap: 32px; }
+.ui-cat { background: transparent; color: var(--p-ink); border: 0; box-shadow: none; }
+.ui-cat-head, .ui-cat--1 .ui-cat-head, .ui-cat--2 .ui-cat-head, .ui-cat--3 .ui-cat-head, .ui-cat--4 .ui-cat-head { background: transparent; color: var(--p-ink); border-top: 3px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); padding: 8px 36px 8px 0; }
+.ui-cat-head::after { right: 6px; border-right-width: 2px; border-bottom-width: 2px; }
+.ui-cat-title { font: 800 20px/26px var(--f-sans); letter-spacing: 0; }
+.ui-cat-desc { font: 400 14px/20px var(--f-sans); color: var(--p-ink2); opacity: 1; }
+.ui-cat-cols { color: var(--p-ink2); }
+.ui-board { border-top: 1px solid var(--p-rule); padding: 14px 0; }
+.ui-board.is-locked { background: none; }
+.ui-board.is-locked .ui-board-name { color: var(--p-ink2); }
+.ui-board-name { font: 650 20px/26px var(--f-read); color: var(--p-ink); }
+.ui-board-name:hover { color: var(--p-red); text-decoration-thickness: 1px; }
+.ui-board-desc { font-size: 14px; line-height: 20px; color: var(--p-ink); }
+.ui-board-counts, .ui-trow-counts, .ui-latest time, .ui-latest--none, .ui-lockreason, .ui-lockline, .ui-legend { color: var(--p-ink2); }
+.ui-board-counts b, .ui-trow-counts b, .ui-latest-title { color: var(--p-ink); }
+.ui-subboards a { font: 700 12px/16px var(--f-sans); letter-spacing: .06em; padding: 4px 8px; border: 1px solid var(--p-rule); border-radius: 0; background: transparent; color: var(--p-ink); }
+.ui-subboards a.is-unread { background: transparent; color: var(--p-ink); border-color: var(--p-ink); box-shadow: inset 4px 0 0 var(--p-redfill); padding-left: 12px; }
+.ui-subboards a:hover { background: var(--p-sunk); color: var(--p-ink); }
+.ui-tile { border: 1px solid var(--p-ink); box-shadow: none; background: var(--p-sunk); }
+.ui-tile.is-unread::after { border-radius: 0; width: 10px; height: 10px; top: 0; right: 0; background: var(--p-redfill); border: 0; border-left: 2px solid var(--p-paper); border-bottom: 2px solid var(--p-paper); }
+.ui-crumbs a { color: var(--p-ink); } .ui-crumbs [aria-current] { color: var(--p-ink2); }
+.ui-board-head { background: transparent; color: var(--p-ink); border: 0; border-bottom: 4px double var(--p-ink); box-shadow: none; padding: 0 0 12px; margin-bottom: 24px; }
+.ui-board-head p { color: var(--p-ink2); }
+.ui-trows { background: transparent; border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; }
+.ui-trow { border-top: 1px solid var(--p-rule); padding: 12px 0; }
+.ui-trow.is-sticky, [data-look="night"] .ui-trow.is-sticky { background: transparent; }
+.ui-trow-title { font: 650 18px/24px var(--f-read); color: var(--p-ink); }
+.ui-trow-title:hover { color: var(--p-red); }
+.ui-trow.is-unread .ui-trow-title, [data-look="night"] .ui-trow.is-unread .ui-trow-title { color: var(--p-ink); }
+.ui-trow.is-unread .ui-trow-title::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--p-redfill); vertical-align: 2px; }
+.ui-trow-by { color: var(--p-ink2); }
+.ui-trow-pages a { border: 1px solid var(--p-rule); color: var(--p-ink); font-size: 12px; }
+.ui-trow-sep { background: transparent; color: var(--p-ink2); border-top: 3px solid var(--p-ink); padding: 6px 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; }
+/* a post: a sheet of bond with the author in the margin, the party as a 6px bar on the left edge */
+.ui-thread-title { font: 650 26px/30px var(--f-read); letter-spacing: 0; }
+@media (min-width: 760px) { .ui-thread-title { font-size: 32px; line-height: 36px; } }
+.ui-floor { background: var(--p-sunk); color: var(--p-ink); border: 0; border-left: 6px solid var(--p-ink); box-shadow: none; }
+.ui-thread-locked { color: var(--p-ink2); }
+.ui-posts { gap: 16px; }
+.ui-post { background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-rule); box-shadow: none; }
+.ui-post.is-unread { border-top: 3px solid var(--p-redfill); }
+.ui-post.is-mine { border-top: 3px solid var(--p-ink); }
+.ui-author, .ui-author--gm { --bar: var(--party-OTH-mark); background: var(--p-sunk); color: var(--p-ink); border-bottom: 1px solid var(--p-rule); border-left: 6px solid var(--bar); }
+.ui-author[data-party="PC"] { --bar: var(--party-PC-mark); } .ui-author[data-party="LIB"] { --bar: var(--party-LIB-mark); } .ui-author[data-party="NDP"] { --bar: var(--party-NDP-mark); } .ui-author[data-party="SC"] { --bar: var(--party-SC-mark); }
+.ui-author--gm, .ui-author[data-party=""] { --bar: var(--p-ink); }
+.ui-author::before { content: none; }
+.ui-author .ap-face { filter: none; }
+.ui-author .ui-name { font: 700 16px/20px var(--f-sans); color: var(--p-ink); }
+.ui-author-role, .ui-author-riding { color: var(--p-ink2); opacity: 1; font-size: 13px; line-height: 18px; }
+.ui-author-party { font: 700 12px/16px var(--f-sans); letter-spacing: .06em; color: var(--p-ink); }
+.ui-author-party svg { background: #FFFFFF; border-radius: 0; outline: 1px solid var(--p-rule); }
+.ui-author-stats { border-top: 1px solid var(--p-rule); color: var(--p-ink2); font: 700 12px/16px var(--f-sans); letter-spacing: .06em; }
+.ui-author-regard { color: var(--p-ink); }
+@media (min-width: 760px) { .ui-author { border-bottom: 0; border-right: 1px solid var(--p-rule); } .ui-author .ap-face { filter: none; } }
+.ui-post-kind { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; color: var(--p-red); }
+.ui-post-kind--gm { color: var(--p-on-ink); background: var(--p-ink); border: 0; padding: 1px 8px; }
+.ui-post-kind--whip { color: var(--p-on-redfill); background: var(--p-redfill); }
+.ui-post-meta, .ui-post-n { color: var(--p-ink2); font-size: 12px; }
+.ui-post-title { font: 650 24px/28px var(--f-read); }
+.ui-post-body, .ui-post--gm .ui-post-body { font: 400 17px/27px var(--f-read); max-width: 66ch; }
+@media (min-width: 1000px) { .ui-post-body, .ui-post--gm .ui-post-body { font-size: 18px; line-height: 28px; } }
+.ui-quote { border-left: 3px solid var(--p-ink); background: transparent; padding: 0 0 0 12px; color: var(--p-ink); }
+.ui-quote cite { color: var(--p-ink2); font: 700 12px/16px var(--f-sans); letter-spacing: .06em; }
+.ui-interjection { font: italic 16px/24px var(--f-read); color: var(--p-ink2); border-left: 1px solid var(--p-rule); }
+.ui-speaker-mark { background: var(--p-sunk); border: 1px solid var(--p-ink); border-radius: 0; color: var(--p-ink); }
+.ui-release-head { border: 0; border-top: 3px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); background: transparent; color: var(--p-ink); font-family: var(--f-typed); }
+.ui-sig { border-top: 1px solid var(--p-rule); color: var(--p-ink2); font: italic 14px/20px var(--f-read); }
+.ui-sig span:first-child { color: var(--p-ink); }
+.ui-post-acts [data-action="hear"].is-on { background: var(--i-paper); color: var(--i-ink); }
+.ui-post--system { background: transparent; color: var(--p-ink2); border: 0; border-top: 1px solid var(--p-rule); border-bottom: 1px solid var(--p-rule); }
+.ui-post--gm { border: 1px solid var(--p-ink); }
+.ui-gm-seal { border: 2px solid var(--p-ink); background: var(--p-bond); border-radius: 50%; }
+.ui-gm-seal svg { display: none; }
+.ui-gm-seal span { color: var(--p-on-ink); background: var(--p-ink); border: 0; font-weight: 800; }
+.ui-div-head { background: transparent; color: var(--p-ink); border-bottom: 1px solid var(--p-ink); border-top: 3px solid var(--p-ink); }
+.ui-div-head .ui-post-kind { color: var(--p-red); } .ui-div-head .ui-post-title { color: var(--p-ink); } .ui-div-head time { color: var(--p-ink2); opacity: 1; }
+.ui-div-side { border: 0; border-top: 1px solid var(--p-ink); background: transparent; color: var(--p-ink); }
+.ui-div-side b { font: 800 40px/40px var(--f-sans); font-stretch: 75%; }
+.ui-div-side--yea i { background: var(--p-ink); } .ui-div-side--nay i { background: var(--p-redfill); }
+.ui-composer { background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; padding: 12px 0 0; }
+label.ui-comp-kind { border: 1.5px solid var(--p-ink); border-radius: var(--r-key); color: var(--p-ink); }
+label.ui-comp-kind i, .ui-comp-kind { color: var(--p-ink2); }
+label.ui-comp-kind.is-on i, label.ui-comp-kind:has(input:checked) i, label.ui-comp-kind.is-on b, label.ui-comp-kind:has(input:checked) b { color: var(--i-ink); }
+.ui-comp-kind b { color: var(--p-ink); }
+.ui-comp-bar { color: var(--p-ink2); }
+.ui-comp-cost, [data-look="night"] .ui-comp-cost { color: var(--p-ink); }
+.ui-vote-buttons .is-line { outline: 2px dashed var(--p-red); }
+.ui-vbtn--yea:not(.ui-btn--gold):hover, .ui-vbtn--nay:not(.ui-btn--gold):hover { background: var(--p-sunk); }
+.ui-venue-people i { color: var(--p-ink2); }
+
+/* ============================================================ 9. leftovers of the old look, named one by one
+   Rules of app.css, life.css and convention.css that wrote a colour of their own on a ground they did not set. */
+code, kbd, pre, samp { font-family: var(--f-typed); }
+.ui-hours-big b, .ui-office-hours b { color: var(--p-ink); font: 800 44px/44px var(--f-sans); font-stretch: 75%; }
+.ui-gm-status { color: var(--p-ink); }
+.ui-sharebars small.is-up { color: var(--p-green); } .ui-sharebars small.is-down { color: var(--p-red); }
+.ui-inst-opt small { opacity: 1; color: var(--p-ink2); }
+.ui-life-strip { background: var(--i-paper); color: var(--i-ink); } .ui-life-strip b { color: var(--i-goldtext); }
+.ui-life-blank { background: var(--p-sunk); color: var(--p-ink); } .ui-life-blank b { color: var(--p-ink2); }
+.ui-extra--tv { background: var(--s-bg); color: var(--s-text); } .ui-extra--tv b, .ui-extra--tv span { color: var(--s-text); }
+.ui-card.is-on span, .ui-card.is-on small, .ui-card.is-on i, .ui-blank.is-on span, .ui-blank.is-on small { color: var(--i-ink2); }
+.ui-card.is-on b, .ui-card.is-on h3, .ui-blank.is-on b { color: var(--i-ink); }
+.ui-sidecard { background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; }
+.ui-sidecard > h3, .ui-sidecard--notes > h3, .ui-sidecard--hours > h3, .ui-sidecard--people > h3 { background: transparent; color: var(--p-ink); border: 0; border-bottom: 1px solid var(--p-rule); padding-left: 0; padding-right: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+.ui-wire { background: var(--stock); color: var(--p-ink); border-color: var(--p-ink); }
+.ui-wire a, .ui-wire-item, .ui-wire-item b { color: var(--p-ink); } .ui-wire-item i, .ui-wire-sep { color: var(--p-ink2); }
+.ui-wire-label { background: var(--a-ink); color: var(--a-canary); }
+.ui-inst-act { border: 1px solid var(--p-rule); border-radius: var(--r-key); } .ui-inst-act.is-off { opacity: 1; border-style: dashed; }
+/* a toast is a telegram strip: it never takes a click meant for the page under it */
+#ui-toasts, .ui-toast { pointer-events: none; }
+.ui-toast { background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-ink); border-left: 6px solid var(--p-ink); border-radius: 0; box-shadow: var(--lift-2); font: 400 14px/20px var(--f-typed); }
+.ui-toast--warn, .ui-toast--error { border-left-color: var(--a-red); } .ui-toast--good, .ui-toast--milestone { border-left-color: var(--a-green); }
+/* on phones the section bar is fixed to the bottom: anything scrolled into view (a focused key, a jump link) stops clear of it */
+@media (max-width: 999px) { html { scroll-padding-bottom: 76px; } }

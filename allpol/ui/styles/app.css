@@ -1,6 +1,8 @@
 /* AllPol client chrome in the Parliament Hill Poster look (CLIENT owns ui-*; art.css owns ap-*).
    Expo 67 / centennial / NFB modernist poster: warm cream paper, flat colour fields, 3px ink rules, hard ink
-   shadows, Archivo Black for display, Jost for text, pills for buttons. A night variant via [data-look="night"].
+   shadows, Archivo Black for display, Jost for text, pills for buttons.
+   SUPERSEDED IN PART: print.css (loaded after this file) re-points every token here and retires the poster
+   chrome; this file keeps the layout. New rules go in the print sheets, not here.
    Phone first: 16px gutters, 44px targets, tabs as a bottom bar; two columns from 1000px. */
 
 /* ------------------------------------------------------------ tokens */
@@ -19,14 +21,6 @@
   /* ART components take the poster paper */
   --ap-bg: var(--u-paper); --ap-panel: var(--u-card); --ap-panel2: var(--u-card2); --ap-line: #b9a47e; --ap-text: var(--u-text); --ap-dim: var(--u-dim);
   --ap-gold: #8a5f08; --ap-gold2: #6f4a05; --ap-red: var(--u-lib); --ap-green: var(--u-sc); --ap-radius: 4px;
-}
-:root[data-look="night"] {
-  --u-paper: #141c36; --u-paper2: #1b2546; --u-card: #212c52; --u-card2: #28345e;
-  --u-text: #f3e8d2; --u-dim: #c3b9a6; --u-edge: #060912; --u-on-edge: #f3e8d2;
-  --u-red-text: #ff9a8f; --u-green-text: #8fe0a6; --u-link: #9fc4e8;
-  --u-dots: radial-gradient(rgba(255, 240, 200, .05) 1px, transparent 1.2px), radial-gradient(rgba(255, 240, 200, .03) 1px, transparent 1.2px);
-  --ap-bg: var(--u-paper); --ap-panel: var(--u-card); --ap-panel2: var(--u-card2); --ap-line: #3a4777; --ap-text: var(--u-text); --ap-dim: var(--u-dim);
-  --ap-gold: #e9b23a; --ap-gold2: #f6d27a;
 }
 
 /* ------------------------------------------------------------ base */
@@ -47,7 +41,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 input[type="text"], input[type="search"], input[type="number"], select, textarea { width: 100%; max-width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 0; border: 2.5px solid var(--u-edge); background: var(--u-card); color: var(--u-text); }
 textarea { line-height: 1.55; resize: vertical; }
 :focus-visible { outline: 3px solid var(--u-pc); outline-offset: 3px; }
-[data-look="night"] :focus-visible { outline-color: var(--u-gold); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; box-shadow: var(--u-shadow-sm); }
 table { border-collapse: collapse; }
 .ui-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -151,7 +144,6 @@ table { border-collapse: collapse; }
 .ui-short { display: inline; }
 @media (min-width: 640px) {
   .ui-long { display: inline; } .ui-short { display: none; }
-  [data-look="night"] .ui-datecard { box-shadow: 7px 7px 0 #060912; }
   .ui-hero { min-height: 230px; padding: 30px 28px; }
   .ui-brand .ui-wordmark { font-size: 72px; }
   .ui-brand-sub { font-size: 12px; padding: 4px 10px; }
@@ -221,7 +213,6 @@ a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, 
 .ui-toast--milestone, .ui-toast--result { border-left-color: var(--u-sc); }
 .ui-toast.is-out { opacity: 0; transition: opacity .35s; }
 .ui-gm-status { margin: 6px 0 8px; font-size: 14.5px; font-weight: 600; color: var(--u-pc); }
-[data-look="night"] .ui-gm-status { color: var(--u-sky); }
 @media (min-width: 1000px) { .ui-toasts { bottom: 24px; left: auto; right: 24px; align-items: flex-end; } }
 
 /* ------------------------------------------------------------ title */
@@ -263,7 +254,6 @@ a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, 
 .ui-opt { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: start; padding: 10px; border: 2.5px solid transparent; cursor: pointer; min-height: 44px; }
 .ui-opt:hover { background: var(--u-card2); }
 .ui-opt.is-on { border-color: var(--u-edge); background: #fff1c8; box-shadow: var(--u-shadow-sm); }
-[data-look="night"] .ui-opt.is-on { background: var(--u-card2); }
 .ui-opt.is-disabled { opacity: .55; cursor: not-allowed; }
 .ui-opt input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--u-pc); }
 .ui-opt b { font-weight: 700; }
@@ -343,7 +333,6 @@ a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, 
 .ui-rlist input { width: 20px; height: 20px; accent-color: var(--u-pc); }
 .ui-rlist span { grid-column: 2; font-size: 13px; color: var(--u-dim); }
 .ui-rlist li.is-on { background: #fff1c8; box-shadow: inset 6px 0 0 var(--u-lib); }
-[data-look="night"] .ui-rlist li.is-on { background: var(--u-card2); }
 .ui-rlist li.is-locked { opacity: .65; }
 .ui-held { display: flex; align-items: center; gap: 6px; }
 .ui-rlist li.ui-rgroup { display: grid; gap: 2px; padding: 10px; background: var(--u-paper2); }
@@ -394,7 +383,6 @@ a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, 
 .ui-conf { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
 .ui-gallup { font: 700 13px var(--u-sans); letter-spacing: .08em; text-transform: uppercase; }
 .ui-bigcall { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 12px; border: 3px dashed var(--u-lib); background: #fff0e8; flex-wrap: wrap; }
-[data-look="night"] .ui-bigcall { background: var(--u-card2); }
 .ui-bigcall svg { flex: none; width: 90px; height: auto; }
 .ui-bigcall > div { flex: 1 1 200px; min-width: 0; }
 
@@ -471,9 +459,7 @@ a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, 
 .ui-trow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 12px 14px; border-top: 3px solid var(--u-edge); }
 .ui-trow:first-child { border-top: 0; }
 .ui-trow.is-sticky { background: #fff3d2; }
-[data-look="night"] .ui-trow.is-sticky { background: var(--u-card2); }
 .ui-trow.is-unread .ui-trow-title { color: var(--u-pc); }
-[data-look="night"] .ui-trow.is-unread .ui-trow-title { color: var(--u-sky); }
 .ui-trow-main { min-width: 0; }
 .ui-trow-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 3px; }
 .ui-trow-tags:empty { display: none; }
@@ -596,11 +582,9 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-comp-kind b { color: var(--u-text); }
 .ui-comp-field { margin: 0 0 12px; }
 .ui-comp-text { min-height: 180px; font-size: 16px; background: #fffef8; }
-[data-look="night"] .ui-comp-text { background: var(--u-card2); }
 .ui-comp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--u-dim); margin: 6px 0; }
 .ui-comp-words, .ui-comp-cost { font-weight: 700; letter-spacing: .06em; }
 .ui-comp-cost { color: var(--u-pc); }
-[data-look="night"] .ui-comp-cost { color: var(--u-sky); }
 .ui-comp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .ui-composer.is-busy { opacity: .9; }
 .ui-composer.is-busy .ui-comp-actions { pointer-events: none; opacity: .5; }
@@ -635,7 +619,6 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-sidecard > :last-child { margin-bottom: 0; }
 .ui-hours-big { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
 .ui-hours-big b { font: 400 44px/1 var(--u-display); color: var(--u-pc); }
-[data-look="night"] .ui-hours-big b { color: var(--u-gold); }
 .ui-hours-big span { font-weight: 600; font-size: 14px; }
 .ui-hours-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 0 0 10px; }
 .ui-hours-bar i { height: 16px; border: 2px solid var(--u-edge); background: var(--u-paper2); }
@@ -675,7 +658,6 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 @media (min-width: 1200px) { .ui-office-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 .ui-office-main, .ui-office-side { min-width: 0; }
 .ui-hourbank { display: flex; height: 26px; border: var(--u-line); background: repeating-linear-gradient(135deg, #fff6e6 0 8px, #f6e7c6 8px 16px); margin: 4px 0 8px; overflow: hidden; }
-[data-look="night"] .ui-hourbank { background: var(--u-card2); }
 .ui-hourbank i { display: block; height: 100%; flex: none; transition: width .4s ease-out; }
 .ui-hb-fixed { background: var(--u-stone); } .ui-hb-plan { background: var(--u-pc); } .ui-hb-talk { background: var(--u-lib); }
 .ui-hourbank i + i { border-left: 2px solid var(--u-edge); }
@@ -686,7 +668,6 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-hourbank-key .ui-hb-free { background: #fff6e6; }
 .ui-fixed { display: flex; align-items: flex-start; gap: 6px; font-size: 13.5px; color: var(--u-dim); margin: 6px 0 10px; }
 .ui-suggest { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 12px 0; padding: 12px 14px; background: #e7f0fb; border: 3px dashed var(--u-pc); }
-[data-look="night"] .ui-suggest { background: var(--u-card2); }
 .ui-suggest > div { flex: 1 1 220px; min-width: 0; }
 .ui-suggest b { font-size: 16px; }
 .ui-suggest p { margin: 4px 0 10px; font-size: 14.5px; }
@@ -743,7 +724,6 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-checklist li { padding: 10px 12px; background: var(--u-card); border: 2.5px solid var(--u-edge); border-left: 10px solid var(--u-sc); }
 .ui-checklist li.is-warn { border-left-color: var(--u-orange); }
 .ui-progress ol { list-style: none; padding: 0; display: grid; gap: 4px; font: 700 14px var(--u-sans); letter-spacing: .06em; color: var(--u-pc); }
-[data-look="night"] .ui-progress ol { color: var(--u-gold); }
 .ui-progress li { animation: ui-in .2s ease-out; }
 .ui-allow { min-width: 0; }
 
@@ -805,7 +785,6 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-house-grid, .ui-vote-grid, .ui-pulse-grid, .ui-person-grid, .ui-career-grid, .ui-wrap-grid, .ui-ending-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .ui-house-grid, .ui-vote-grid, .ui-pulse-grid, .ui-person-grid, .ui-wrap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ui-career-grid { grid-template-columns: 300px minmax(0, 1fr); } .ui-ending-grid { grid-template-columns: 260px minmax(0, 1fr) minmax(0, 1fr); } }
 .ui-commons { padding: 0; background: #e9dcc0; overflow: hidden; }
-[data-look="night"] .ui-commons { background: var(--u-card); }
 .ui-commons-cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 16px; background: var(--u-edge); color: var(--u-on-edge); font: 700 12px var(--u-sans); letter-spacing: .16em; text-transform: uppercase; }
 .ui-commons > .ui-seat-legend { padding: 12px 16px 0; }
 .ui-commons > .ui-seatbar { margin: 0 16px 34px; }
@@ -1032,23 +1011,8 @@ html.is-reduced .ui-wire-window { overflow-x: auto; }
 @media (min-width: 640px) { .ui-tab-s { display: none; } .ui-tab-l { display: inline; } }
 
 /* ------------------------------------------------------------ readability (owner feedback 7 Dec)
-   No dark text on dark fields, no light text on light fields, in either look: every dark panel redefines the text
-   tokens light for everything inside it, and in the night look every light panel redefines them dark. Text wraps
-   rather than being cut off. */
-.ui-hero, .ui-author, .ui-author--gm, .ui-briefing-text, .ui-cat-head, .ui-rack, .ui-chamber-svg, .ui-extra--tv, .ui-wire, .ui-div-head,
-.ui-cat--1 .ui-cat-head, .ui-cat--2 .ui-cat-head, .ui-cat--4 .ui-cat-head {
-  --u-text: #fff6e6; --u-dim: #eadfc8; --u-link: #fff6e6; --u-red-text: #ffb3aa; --u-green-text: #b6efc5; color: #fff6e6;
-}
-.ui-cat--3 .ui-cat-head { --u-text: #2a1c18; --u-dim: #3d2e26; --u-link: #2a1c18; color: #2a1c18; }
-.ui-hero a, .ui-author a, .ui-briefing-text a, .ui-rack a, .ui-cat-head a { color: inherit; }
-:root[data-look="night"] :is(.ui-opt.is-on, .ui-rlist li.is-on, .ui-bigcall, .ui-trow.is-sticky, .ui-comp-text, .ui-vbtn--yea:hover, .ui-vbtn--nay:hover,
-  .ui-suggest, .ui-card, .ui-card--storylet, .ui-commons, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-datecard, .ui-gm-pill, .ui-party.is-on, .ui-btn--gold,
-  .ui-chip, .ui-bp-chip, .ui-office-head, .ui-burst-word, .ui-hourbank-key .ui-hb-free, label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked)) {
-  --u-text: #2a1c18; --u-dim: #4d3d33; --u-link: #1f4aa0; --u-red-text: #b0201f; --u-green-text: #23683a; color: #2a1c18;
-}
-:root[data-look="night"] :is(.ui-gm-status, .ui-bp b, .ui-trow.is-unread .ui-trow-title, .ui-comp-cost, .ui-hours-big b, .ui-progress ol, .ui-burst--blue .ui-burst-word b) { color: var(--u-sky); }
-:root[data-look="night"] :is(a:hover, .ui-board-name:hover, .ui-trow-title:hover, .ui-notes a:hover, .ui-office-tray b, .ui-votenight.is-confidence h1) { color: #ff9a8f; }
-:root[data-look="night"] .ui-datecard-k { color: #b0201f; }
+   Which text colour goes with which ground is settled in print.css (three grounds, each with its own tokens).
+   Text wraps rather than being cut off. */
 /* minimal: wrap, never cut */
 .ui-tab span, .ui-latest-title, .ap-latest-title, .ap-pm-main span { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .ui-gm-pill { max-width: none; }
@@ -1370,8 +1334,6 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-inst-told .ui-req { margin: 8px 0; } .ui-inst-told p { margin: 4px 0; }
 .ui-trip-q { margin: 10px 0 4px; font-size: 16px; }
 .ui-inst-news ul { margin: 6px 0 0; padding-left: 18px; } .ui-inst-news li { margin: 4px 0; } .ui-inst-news li.is-urgent { font-weight: 600; }
-:root[data-look="night"] .ui-inst-tile { background: color-mix(in srgb, var(--u-gold) 6%, transparent); }
-:root[data-look="night"] .ui-spark { color: #ff9a8f; }
 @media (max-width: 520px) { .ui-inst-acts { grid-template-columns: 1fr; } .ui-flap { font-size: 11.5px; } .ui-flap th, .ui-flap td { padding: 4px 6px; } .ui-inst-cal time { min-width: 0; } }
 /* the Home menu and the saves on the title card */
 .ui-homemenu, .ui-savelist, .ui-newgame-ask { text-align: left; border: var(--u-line); background: var(--u-paper2); padding: 12px; margin: 0 0 14px; display: grid; gap: 10px; }

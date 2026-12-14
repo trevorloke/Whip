@@ -1,7 +1,7 @@
 // The guard rail for the look of the game (owner feedback 7 Dec: "black-on-black unreadable text"): one seeded desk
 // game is walked through every main screen at phone width (390) and desktop width (1280), in the day look and the
 // night look, and every visible piece of text must reach WCAG AA contrast against what is painted behind it
-// (tests/ui/_contrast.mjs). No page may scroll sideways. Run alone: node --test tests/ui/contrast.test.mjs
+// (tests/ui/_contrast.mjs). No page may scroll sideways, and no text may be set outside the four font families. Run alone: node --test tests/ui/contrast.test.mjs
 // CONTRAST_DUMP=<file> writes every finding as JSON (for looking at, never read by the test).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,80 +16,30 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRe
 
 const WIDTHS = [[390, 844], [1280, 800]];
 const LOOKS = ['poster', 'night'];
+// the four families of the print look (style bible 4): no text may be set in anything else
+const FAMILIES = ['Archivo', 'Newsreader', 'Courier Prime', 'UnifrakturMaguntia'];
 
 // Findings that are known and not yet fixed: skipped, but printed on every run. { selector, route, look } where
 // selector is a piece of the finding's path, and route or look may be '*'. Later work deletes entries; an entry
 // that no longer matches anything is printed as stale.
 const KNOWN = [
-  { selector: 'footer.ui-foot > p', route: '*', look: 'poster' },
-  { selector: 'g > text', route: '*', look: '*' },
-  { selector: 'li > small.is-up', route: '*', look: 'night' },
-  { selector: 'p > b', route: '*', look: 'poster' },
-  { selector: 'div > time', route: 'board/bank', look: 'night' },
-  { selector: 'div.ui-trow-counts > span', route: 'board/bank', look: 'night' },
-  { selector: 'div.ui-trow-main > a.ui-trow-title', route: 'board/bank', look: 'night' },
-  { selector: 'div.ui-trow-main > span.ui-trow-by', route: 'board/bank', look: 'night' },
-  { selector: 'li.ui-inst-act.is-off > p.ui-lockline', route: 'board/bank', look: 'poster' },
-  { selector: 'span > a.ui-name', route: 'board/bank', look: 'night' },
-  { selector: 'span > b', route: 'board/bank', look: 'night' },
-  { selector: 'span.ui-trow-by > a.ui-name', route: 'board/bank', look: 'night' },
-  { selector: 'div > time', route: 'board/division', look: 'night' },
-  { selector: 'div.ui-trow-counts > span', route: 'board/division', look: 'night' },
-  { selector: 'div.ui-trow-main > span.ui-trow-by', route: 'board/division', look: 'night' },
-  { selector: 'span > a.ui-name', route: 'board/division', look: 'night' },
-  { selector: 'span > b', route: 'board/division', look: 'night' },
-  { selector: 'span.ui-trow-by > a.ui-name', route: 'board/division', look: 'night' },
-  { selector: 'h2 > span.ui-chip.ui-chip--pmb', route: 'career', look: '*' },
-  { selector: 'i.ui-seatbar-maj > span', route: 'house', look: 'night' },
-  { selector: 'li > b', route: 'house', look: 'night' },
-  { selector: 'li > span.ui-legend-name', route: 'house', look: 'night' },
-  { selector: 'p.ui-more-link > a', route: 'house', look: 'night' },
-  { selector: 'svg.ap-chamber.ap-chamber--landscape > text', route: 'house', look: '*' },
+  { selector: 'g > text', route: 'house', look: '*' },
   { selector: 'svg.ap-chamber.ap-chamber--portrait > text', route: 'house', look: '*' },
   { selector: 'svg.ap-chamber.ap-chamber--portrait > text.ap-speaker-label', route: 'house', look: '*' },
-  { selector: 'div.ap-meter.ap-meter--bar > span.ap-meter-label', route: 'index', look: '*' },
-  { selector: 'div.ui-board-main > span.ui-chip.ui-chip--private', route: 'index', look: 'night' },
+  { selector: 'div.ap-meter.ap-meter--bar > span.ap-meter-label', route: 'index', look: 'poster' },
   { selector: 'div.ui-briefing-text > p.ui-kicker', route: 'index', look: '*' },
-  { selector: 'li > span.ui-chip.ui-chip--private', route: 'index', look: 'night' },
-  { selector: 'summary.ui-cat-head > span.ui-cat-desc', route: 'index', look: '*' },
-  { selector: 'button.ui-btn.ui-btn--small > span.ui-chip.ui-chip--hours', route: 'intray', look: 'poster' },
-  { selector: 'div > h3', route: 'intray', look: 'night' },
-  { selector: 'div > p', route: 'intray', look: 'night' },
-  { selector: 'button.ui-card > b', route: 'new/1', look: 'night' },
-  { selector: 'button.ui-card > span', route: 'new/1', look: 'night' },
-  { selector: 'figure.ui-life-blank > b', route: 'new/1', look: 'poster' },
-  { selector: 'button.ui-card > b', route: 'new/5', look: 'night' },
-  { selector: 'button.ui-card > span', route: 'new/5', look: 'night' },
-  { selector: 'article.ap-paper.ap-article > div.ap-article-flag', route: 'news/paper', look: '*' },
-  { selector: 'nav.ui-subtabs > a.is-on', route: 'news/tv', look: 'night' },
-  { selector: 'a.ui-office-tray > b', route: 'office', look: 'night' },
   { selector: 'details.ui-prop-more > summary', route: 'office', look: 'night' },
   { selector: 'div > b', route: 'office', look: 'night' },
-  { selector: 'div > button.ui-btn', route: 'office', look: 'night' },
   { selector: 'div > p', route: 'office', look: 'night' },
-  { selector: 'div > p.ui-kicker', route: 'office', look: 'night' },
-  { selector: 'h2 > span.ui-chip.ui-chip--pmb', route: 'office', look: '*' },
-  { selector: 'p.ui-prop-alts > button.ui-pill', route: 'office', look: 'night' },
+  { selector: 'p.ui-office-hours > b', route: 'office', look: 'night' },
   { selector: 'p.ui-prop-alts > span', route: 'office', look: 'night' },
-  { selector: 'ul.ui-dim.ui-prop-why > li', route: 'office', look: 'night' },
   { selector: 'div.ap-meter.ap-meter--regard > span.ap-meter-text', route: 'people', look: '*' },
-  { selector: 'div.ap-rolodex-text > span.ap-author-role', route: 'people', look: 'night' },
-  { selector: 'li.is-mine > small.is-up', route: 'polls', look: 'night' },
   { selector: 'g.ap-prov-label > text', route: 'pulse', look: '*' },
   { selector: 'svg.ap-emblem.ap-emblem--badge > text', route: 'pulse', look: '*' },
-  { selector: 'a > span', route: 'qp', look: 'poster' },
-  { selector: 'nav.ui-chips.ui-qp-weeks > a.ui-pill.ui-pill--sm.is-on', route: 'qp/turn', look: 'night' },
-  { selector: 'ol.ui-live-order > li.is-done', route: 'qp/turn', look: '*' },
+  { selector: 'ol.ui-live-order > li.is-done', route: 'qp/turn', look: 'poster' },
   { selector: 'g.ap-prov-label > text', route: 'results', look: '*' },
-  { selector: 'li > small.is-down', route: 'results', look: 'night' },
-  { selector: 'li.is-mine > small.is-down', route: 'results', look: 'night' },
-  { selector: 'label.ui-opt.is-on > b', route: 'settings', look: 'night' },
-  { selector: 'span.ui-author-stats > span.ui-stars', route: 'thread', look: '*' },
-  { selector: 'div > span.ui-post-kind', route: 'thread/division', look: '*' },
   { selector: 'div.ui-title-card > h1.ui-title-name.ui-wordmark', route: 'title', look: 'poster' },
-  { selector: 'div > span.ap-gossip-by', route: 'wrap', look: '*' },
   { selector: 'li > span.ap-rstamp.ap-rstamp--rumour', route: 'wrap', look: '*' },
-  { selector: 'li.is-mine > small.is-up', route: 'wrap', look: 'night' },
 ];
 
 test('every screen reads at AA contrast at 390 and 1280, day and night, and none scrolls sideways', { timeout: 900000 }, async () => {
@@ -111,16 +61,16 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     const look = async (route) => {
       stops.push(route);
       const t0 = Date.now();
-      await page.evaluate(() => document.querySelectorAll('.ui-burst').forEach((x) => x.remove())); // the sunburst is a passing overlay
+      await page.evaluate(() => document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove())); // the sunburst and toasts are passing overlays (tests/ui/dialog.test.mjs reads a toast on its own)
       for (const [w, h] of WIDTHS) {
         await page.setViewportSize({ width: w, height: h });
         for (const lk of LOOKS) {
           await setLook(lk);
           await page.waitForTimeout(120);
-          const r = await audit(page);
+          const r = await audit(page, { families: FAMILIES });
           checked += r.checked; sampled += r.sampled;
           const where = { route, look: lk, width: w };
-          const all = [...r.failures, ...(r.overflow ? [{ path: 'overflow', text: `the page is ${r.overflow.scrollWidth}px wide in a ${r.overflow.innerWidth}px window`, ratio: 0, need: 0 }] : [])];
+          const all = [...r.failures, ...r.fonts.map((f) => ({ path: f.path, text: `"${f.text}" is set in ${f.family}, not one of the four families`, ratio: 0, need: 0 })), ...(r.overflow ? [{ path: 'overflow', text: `the page is ${r.overflow.scrollWidth}px wide in a ${r.overflow.innerWidth}px window`, ratio: 0, need: 0 }] : [])];
           for (const f of all) { const ks = knownFor(KNOWN, f, where); for (const k of ks) used.add(k); findings.push({ ...where, ...f, known: ks.length > 0 }); }
         }
       }

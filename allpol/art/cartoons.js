@@ -75,7 +75,7 @@ function tag(x, y, text, rot = 0) {
   if (!text) return '';
   const t = String(text).toUpperCase().slice(0, 28);
   const w = Math.max(40, t.length * 7.2 + 14);
-  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${rot})"><rect x="${n(-w / 2)}" y="-10" width="${n(w)}" height="20" rx="2" fill="${CREAM}" ${st} stroke-width="1.6"/><text text-anchor="middle" y="5" font-family="Oswald, 'Arial Narrow', sans-serif" font-size="12" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(t)}</text></g>`;
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${rot})"><rect x="${n(-w / 2)}" y="-10" width="${n(w)}" height="20" rx="2" fill="${CREAM}" ${st} stroke-width="1.6"/><text text-anchor="middle" y="5" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="12" font-weight="600" fill="${INK}" letter-spacing="0.5">${esc(t)}</text></g>`;
 }
 const ground = (y, x0 = 0, x1 = 400) => `<path d="M${x0} ${y} H${x1}" ${st}/>` + Array.from({ length: 14 }, (_, i) => `<path d="M${x0 + 10 + i * ((x1 - x0) / 14)} ${y + 4} l-6 6" ${st} stroke-width="1"/>`).join('');
 
@@ -103,7 +103,7 @@ const DRAW = {
       + `<ellipse cx="200" cy="150" rx="22" ry="15" fill="${CREAM}" ${st}/><path d="M188 128 q4 -10 0 -18 M200 126 q4 -10 0 -18 M212 128 q4 -10 0 -18" fill="none" ${st} stroke-width="1.4"/>` + tag(200, 186, L.potato);
   },
   calendar_countdown(c, L) {
-    return ground(270) + `<rect x="220" y="50" width="140" height="160" fill="${CREAM}" ${st}/><rect x="220" y="50" width="140" height="34" fill="${hatch('c')}" ${st}/><text x="290" y="160" text-anchor="middle" font-family="Oswald, sans-serif" font-size="72" font-weight="700" fill="${INK}">13</text>` + tag(290, 230, L.date)
+    return ground(270) + `<rect x="220" y="50" width="140" height="160" fill="${CREAM}" ${st}/><rect x="220" y="50" width="140" height="34" fill="${hatch('c')}" ${st}/><text x="290" y="160" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="72" font-weight="700" fill="${INK}">13</text>` + tag(290, 230, L.date)
       + body(120, 172, 1, 'point') + head(c[0], 120, 162, 76);
   },
   gas_pump(c, L) {
@@ -204,7 +204,7 @@ export function cartoon(view, opts = {}) {
     + `<rect x="4" y="4" width="392" height="292" fill="none" stroke="${INK}" stroke-width="3"/>`
     + `<g class="ap-cartoon-art">${inner}</g>`
     + `<text x="388" y="290" text-anchor="end" font-family="'Courier Prime', monospace" font-style="italic" font-size="12" fill="${INK}">${esc(sig)}</text>`
-    + capLines.map((l, i) => `<text x="200" y="${318 + i * 17}" text-anchor="middle" font-family="'Old Standard TT', Georgia, serif" font-style="italic" font-size="15" fill="${INK}">${esc(l)}</text>`).join('')
+    + capLines.map((l, i) => `<text x="200" y="${318 + i * 17}" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="15" fill="${INK}">${esc(l)}</text>`).join('')
     + `</svg>`;
 }
 

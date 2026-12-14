@@ -68,7 +68,10 @@ function syncParties(state) {
   for (const p of extra) {
     const P = art.registerParty(p.id, { name: p.name, short: p.short, colour: p.colour });
     if (!P || !/^[A-Z]+$/.test(p.id)) continue;
-    rules.push(`.ui-dot--${p.id},.ui-seg--${p.id},.ap-ptag--${p.id}{background:${P.color};color:#fff}.ap-chip.ap-party--${p.id}{border-color:${P.color}}`);
+    const T = art.partyTokens(P.color);
+    // a fill with the text colour that reads on it; the name as text and the mark, by day and on the dark grounds
+    rules.push(`:root{--party-${p.id}-fill:${T.fill};--party-${p.id}-on:${T.on};--party-${p.id}-text:${T.text};--party-${p.id}-mark:${T.fill}}:root[data-look="night"],.g-studio{--party-${p.id}-text:${T.textNight};--party-${p.id}-mark:${T.markNight}}`
+      + `.ui-seg--${p.id},.ap-ptag--${p.id},.ui-ptag--${p.id}{background:${T.fill};color:${T.on}}.ui-dot--${p.id}{background:var(--party-${p.id}-mark)}.ui-author[data-party="${p.id}"]{--bar:var(--party-${p.id}-mark)}.ap-chip.ap-party--${p.id}{border-color:${T.fill}}`);
   }
   let el = document.getElementById('ap-party-colours');
   if (!el) { el = document.createElement('style'); el.id = 'ap-party-colours'; document.head.appendChild(el); }

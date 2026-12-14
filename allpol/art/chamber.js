@@ -111,11 +111,11 @@ export function chamber(view, opts = {}) {
   L.push(rect(26, 28, 30, 870, `fill="${C.brass}" opacity="0.5"`) + rect(572, 574, 30, 870, `fill="${C.brass}" opacity="0.5"`));
   // end galleries: press gallery over the Speaker (north), the Speaker's gallery at the door (south)
   L.push(rect(28, 572, 10, 30, `fill="#1c3a26"`) + rect(28, 572, 870, 890, `fill="#1c3a26"`));
-  const lab = `font-family="Oswald, 'Archivo Black', sans-serif" font-size="10" letter-spacing="2" fill="${C.cream}" text-anchor="middle" opacity="0.8"`;
+  const lab = `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="10" letter-spacing="2" fill="${C.cream}" text-anchor="middle" opacity="0.8"`;
   L.push(text(300, 23, 'PRESS GALLERY', lab, land ? -90 : 0));
   L.push(text(300, 883, "SPEAKER'S GALLERY", lab, land ? -90 : 0));
   // side labels, in the side galleries (players will not know the convention)
-  const side = `font-family="Oswald, 'Archivo Black', sans-serif" font-size="11" font-weight="700" letter-spacing="2.4" text-anchor="middle"`;
+  const side = `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="11" font-weight="700" letter-spacing="2.4" text-anchor="middle"`;
   L.push(text(18, 470, "GOVERNMENT · SPEAKER'S RIGHT", `${side} fill="#f6d27a"`, land ? 0 : -90).replace('<text', '<text dominant-baseline="middle"'));
   L.push(text(582, 470, "OPPOSITION · SPEAKER'S LEFT", `${side} fill="#f6d27a"`, land ? 0 : 90).replace('<text', '<text dominant-baseline="middle"'));
   // main door in the south wall
@@ -138,7 +138,7 @@ export function chamber(view, opts = {}) {
   }
   const spk = speakerSeat ? (v.speaker && v.speaker.name ? v.speaker.name : names[speakerSeat.mpId] || '') : '';
   L.push(text(300, 124, opts.committee ? 'IN COMMITTEE' : (v.speaker && v.speaker.gender === 'f' ? 'MADAM SPEAKER' : 'MR. SPEAKER'),
-    `font-family="Oswald, 'Archivo Black', sans-serif" font-size="9" letter-spacing="1.6" fill="#f6d27a" text-anchor="middle"`, land ? -90 : 0).replace('<text', '<text class="ap-speaker-label"'));
+    `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="9" letter-spacing="1.6" fill="#f6d27a" text-anchor="middle"`, land ? -90 : 0).replace('<text', '<text class="ap-speaker-label"'));
   // pages on the dais steps
   for (const a of [244, 356]) for (const b of [104, 118]) L.push(figure(P(a, b), '#1f2a44', 5.5, true));
   // 4. the Table, with the Clerk and four Clerks-at-the-Table
@@ -204,7 +204,7 @@ export function chamber(view, opts = {}) {
   const [b0x, b0y] = P(225, 800), [b1x, b1y] = P(375, 800);
   L.push(`<path d="M${n(b0x)} ${n(b0y)} L${n(b1x)} ${n(b1y)}" stroke="#b8913a" stroke-width="3.5"/><circle cx="${n(b0x)}" cy="${n(b0y)}" r="3.5" fill="#b8913a"/><circle cx="${n(b1x)}" cy="${n(b1y)}" r="3.5" fill="#b8913a"/>`);
   L.push(figure(P(300, 826), C.gown, 7, false, false, true));
-  const small = `font-family="Inter, sans-serif" font-size="8.5" fill="${C.cream}" text-anchor="middle" opacity="0.75"`;
+  const small = `font-family="Archivo, Arial, sans-serif" font-size="8.5" fill="${C.cream}" text-anchor="middle" opacity="0.75"`;
   L.push(text(300, 846, 'SERGEANT-AT-ARMS', small, land ? -90 : 0));
   L.push(text(300, 812, 'THE BAR', small, land ? -90 : 0));
   L.push(text(300, 262, opts.committee ? 'MACE BELOW THE TABLE' : 'THE TABLE · THE MACE', small, land ? -90 : 0));
@@ -213,7 +213,7 @@ export function chamber(view, opts = {}) {
     const da = meAt.side === 'government' ? -1 : 1;
     const [tx, ty] = land ? [meAt.x, meAt.y + (da > 0 ? -18 : 20)] : [meAt.x + da * 20, meAt.y + 3];
     L.push(`<g class="ap-me" pointer-events="none"><circle class="ap-me-ring" cx="${n(meAt.x)}" cy="${n(meAt.y)}" r="11" fill="none" stroke="#f6d27a" stroke-width="2.2"/>`
-      + `<g transform="translate(${n(tx)} ${n(ty)})"><rect x="-13" y="-7" width="26" height="13" rx="3" fill="#f6d27a" stroke="${C.ink}" stroke-width="1"/><text y="3" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1" fill="${C.ink}">YOU</text></g></g>`);
+      + `<g transform="translate(${n(tx)} ${n(ty)})"><rect x="-13" y="-7" width="26" height="13" rx="3" fill="#f6d27a" stroke="${C.ink}" stroke-width="1"/><text y="3" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="8.5" letter-spacing="1" fill="${C.ink}">YOU</text></g></g>`);
   }
   // 8. the Clerk's tally card, in the aisle below the Table
   if (v.division) {
@@ -221,9 +221,9 @@ export function chamber(view, opts = {}) {
     const yeas = standing ? r.yeas || 0 : 0, nays = standing ? r.nays || 0 : 0;
     const [cx, cy] = P(300, land ? 690 : 600);
     const cw = 132, chh = 78;
-    const big = `text-anchor="middle" font-family="Oswald, 'Archivo Black', sans-serif" font-weight="700" font-size="19" letter-spacing="1"`;
+    const big = `text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="19" letter-spacing="1"`;
     L.push(`<g class="ap-division-count" transform="translate(${n(cx)} ${n(cy)})"><rect x="${-cw / 2}" y="${-chh / 2}" width="${cw}" height="${chh}" rx="6" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>`
-      + `<text y="${-chh / 2 + 14}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" letter-spacing="1.2" fill="#5c4a2a">THE CLERK'S COUNT</text>`
+      + `<text y="${-chh / 2 + 14}" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#5c4a2a">THE CLERK'S COUNT</text>`
       + `<text y="4" ${big} fill="#2f6b3a">YEAS <tspan data-count="yeas">${esc(yeas)}</tspan></text><text y="28" ${big} fill="#9a2530">NAYS <tspan data-count="nays">${esc(nays)}</tspan></text>`
       + `</g>`);
   }
@@ -254,7 +254,7 @@ function mixHex(a, b, t) {
 function staticBanner(d, W, H) {
   const passed = d.result.yeas > d.result.nays;
   const col = passed ? '#2f7a3b' : '#b3262d';
-  return `<g class="ap-banner-stamp" transform="translate(${W / 2} ${n(H * 0.45)}) rotate(-6)"><rect x="-110" y="-34" width="220" height="68" rx="6" fill="#f6f1e4" opacity="0.96" stroke="${col}" stroke-width="5"/><text y="6" text-anchor="middle" font-family="'Archivo Black', Oswald, sans-serif" font-size="30" letter-spacing="3" fill="${col}">${passed ? 'CARRIED' : 'NEGATIVED'}</text><text y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#3a2a1e">Yeas ${esc(d.result.yeas)} · Nays ${esc(d.result.nays)}</text></g>`;
+  return `<g class="ap-banner-stamp" transform="translate(${W / 2} ${n(H * 0.45)}) rotate(-6)"><rect x="-110" y="-34" width="220" height="68" rx="6" fill="#f6f1e4" opacity="0.96" stroke="${col}" stroke-width="5"/><text y="6" text-anchor="middle" font-family="Archivo, 'Arial Black', sans-serif" font-weight="900" font-size="30" letter-spacing="3" fill="${col}">${passed ? 'CARRIED' : 'NEGATIVED'}</text><text y="24" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="10" fill="#3a2a1e">Yeas ${esc(d.result.yeas)} · Nays ${esc(d.result.nays)}</text></g>`;
 }
 
 function standingSet(division) {

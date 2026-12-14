@@ -25,4 +25,4 @@ The PNG files are Wikimedia's 500-pixel renderings of those drawings, unaltered.
 
 ## Fonts
 
-Web fonts are loaded from Google Fonts under the SIL Open Font License: Playfair Display, Inter, Old Standard TT, Oswald, Courier Prime, UnifrakturMaguntia, and, where the page links them, Archivo Black and Jost. Every use has a system-font fallback.
+Web fonts are loaded from Google Fonts under the SIL Open Font License: Archivo (variable width and weight) for the chrome, labels, numerals and broadcast graphics; Newsreader for everything meant to be read; Courier Prime for typed things; and UnifrakturMaguntia for the blackletter nameplates of the classic broadsheets. Every use has a system-font fallback.

@@ -36,7 +36,7 @@ test('no photographs ship: no portrait files, no photo index, no <img> in any fa
 
 // ---------------------------------------------------------------- emblems
 test('five parties × four variants, with the party name as text and the token colour', () => {
-  const tokens = { PC: '#1f4e9c', LIB: '#c8202f', NDP: '#f08a1c', SC: '#2e8b3d', OTH: '#7d8696' };
+  const tokens = { PC: '#1f4aa0', LIB: '#cf2a2f', NDP: '#ef8b1d', SC: '#26753f', OTH: '#5d6675' };
   assert.deepEqual(A.PARTY_COLORS, tokens);
   const css = readFileSync(P('art/art.css'), 'utf8');
   for (const [p, c] of Object.entries(tokens)) {

@@ -47,10 +47,10 @@ export function provinceMap(mapView, opts = {}) {
         lab.push(`<path d="M${n(x)} ${n(y)} L${small[0]} ${small[1]}" stroke="#3b3326" stroke-width="1.4" stroke-dasharray="3 3"/>`);
         [x, y] = small;
       }
-      lab.push(`<g class="ap-prov-label" transform="translate(${n(x)} ${n(y)})"><text text-anchor="middle" y="-4" font-size="${small ? 20 : 24}" font-weight="700" font-family="Oswald, sans-serif" fill="#1c1a17" stroke="${PAPER}" stroke-width="4" paint-order="stroke">${esc(code)}</text>${txt ? `<text text-anchor="middle" y="20" font-size="${small ? 18 : 21}" font-family="Inter, sans-serif" fill="#1c1a17" stroke="${PAPER}" stroke-width="4" paint-order="stroke">${esc(txt)}</text>` : ''}${pv.playerHere ? '<circle cx="0" cy="30" r="6" fill="#e3b54a" stroke="#1c1a17" stroke-width="2"/>' : ''}</g>`);
+      lab.push(`<g class="ap-prov-label" transform="translate(${n(x)} ${n(y)})"><text text-anchor="middle" y="-4" font-size="${small ? 20 : 24}" font-weight="700" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="#1c1a17" stroke="${PAPER}" stroke-width="4" paint-order="stroke">${esc(code)}</text>${txt ? `<text text-anchor="middle" y="20" font-size="${small ? 18 : 21}" font-family="Archivo, Arial, sans-serif" fill="#1c1a17" stroke="${PAPER}" stroke-width="4" paint-order="stroke">${esc(txt)}</text>` : ''}${pv.playerHere ? '<circle cx="0" cy="30" r="6" fill="#e3b54a" stroke="#1c1a17" stroke-width="2"/>' : ''}</g>`);
     }
   }
-  const legend = ORDER.filter((k) => k !== 'OTH').map((k, i) => `<g transform="translate(${30 + i * 150} ${MAP_H - 26})"><rect width="22" height="16" rx="3" fill="${PARTY[k].color}"/><text x="30" y="13" font-size="18" font-family="Inter, sans-serif" fill="#1c1a17">${esc(PARTY[k].short)}</text></g>`).join('');
+  const legend = ORDER.filter((k) => k !== 'OTH').map((k, i) => `<g transform="translate(${30 + i * 150} ${MAP_H - 26})"><rect width="22" height="16" rx="3" fill="${PARTY[k].color}"/><text x="30" y="13" font-size="18" font-family="Archivo, Arial, sans-serif" fill="#1c1a17">${esc(PARTY[k].short)}</text></g>`).join('');
   const t = opts.title || 'Canada, 1979: seats by province';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_W} ${MAP_H}" class="ap-map" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title><desc>${esc(provinceSummary(mapView))}</desc>`
     + `<rect width="${MAP_W}" height="${MAP_H}" fill="#cfdde6"/>`
@@ -96,20 +96,20 @@ export function hemicycle(seats, opts = {}) {
     const hl = opts.highlightParty === k;
     const dim = opts.highlightParty && !hl && k !== 'vacant';
     const seg = `<g data-party="${esc(k)}"><rect x="${n(x)}" y="${Y0}" width="${n(Math.max(0.5, w))}" height="${BH}" fill="${colOf(k)}"${dim ? ' opacity="0.72"' : ''}/>`
-      + (w >= 24 ? `<text x="${n(x + w / 2)}" y="${Y0 + 18}" text-anchor="middle" font-size="12" font-weight="700" font-family="Oswald, 'Archivo Black', sans-serif" fill="${k === 'vacant' ? '#141820' : '#fff'}">${esc(c)}</text>` : '')
+      + (w >= 24 ? `<text x="${n(x + w / 2)}" y="${Y0 + 18}" text-anchor="middle" font-size="12" font-weight="700" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="${k === 'vacant' ? '#141820' : '#fff'}">${esc(c)}</text>` : '')
       + (hl ? `<rect x="${n(x + 1)}" y="${Y0 + 1}" width="${n(Math.max(0.5, w - 2))}" height="${BH - 2}" fill="none" stroke="#f6d27a" stroke-width="2"/>` : '') + '</g>';
     x += w;
     return seg;
   }).join('');
   const mx = X0 + (BW * (maj - 0.5)) / total;
   const marker = `<path d="M${n(mx)} ${Y0 - 6} V${Y0 + BH + 4}" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>`
-    + `<text x="${n(Math.min(W - 12, Math.max(12, mx)))}" y="${Y0 - 9}" text-anchor="${mx > W - 60 ? 'end' : mx < 60 ? 'start' : 'middle'}" font-size="9.5" font-weight="700" font-family="Inter, sans-serif" fill="currentColor">${esc(maj)} to win</text>`;
+    + `<text x="${n(Math.min(W - 12, Math.max(12, mx)))}" y="${Y0 - 9}" text-anchor="${mx > W - 60 ? 'end' : mx < 60 ? 'start' : 'middle'}" font-size="9.5" font-weight="700" font-family="Archivo, Arial, sans-serif" fill="currentColor">${esc(maj)} to win</text>`;
   // legend: chips that wrap
   const items = parts.map(([k, c]) => ({ k, label: `${nameOf(k)} ${c}`, w: 20 + 6.4 * `${nameOf(k)} ${c}`.length }));
   let lx = X0, ly = Y0 + BH + 20;
   const leg = items.map((it) => {
     if (lx + it.w > X0 + BW) { lx = X0; ly += 16; }
-    const out = `<g transform="translate(${n(lx)} ${ly})"><rect y="-8.5" width="10" height="10" rx="2" fill="${colOf(it.k)}" stroke="currentColor" stroke-width="0.6"/><text x="14" y="0" font-size="10.5" font-family="Inter, sans-serif" fill="currentColor"${opts.highlightParty === it.k ? ' font-weight="700"' : ''}>${esc(it.label)}</text></g>`;
+    const out = `<g transform="translate(${n(lx)} ${ly})"><rect y="-8.5" width="10" height="10" rx="2" fill="${colOf(it.k)}" stroke="currentColor" stroke-width="0.6"/><text x="14" y="0" font-size="10.5" font-family="Archivo, Arial, sans-serif" fill="currentColor"${opts.highlightParty === it.k ? ' font-weight="700"' : ''}>${esc(it.label)}</text></g>`;
     lx += it.w;
     return out;
   }).join('');
@@ -118,7 +118,7 @@ export function hemicycle(seats, opts = {}) {
   const label = `Seats in the House of Commons: ${legend}. ${maj} to win a majority.`;
   const px = opts.size ? (typeof opts.size === 'number' ? opts.size : { sm: 200, md: 300, lg: 420 }[opts.size] || 300) : null;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-hemi ap-seatbar"${px ? ` width="${px}" height="${Math.round((px * H) / W)}"` : ''} role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
-    + `<text x="${X0}" y="12" font-size="11" font-weight="700" letter-spacing="1" font-family="Oswald, 'Archivo Black', sans-serif" fill="currentColor">${esc(total)} SEATS</text>`
+    + `<text x="${X0}" y="12" font-size="11" font-weight="700" letter-spacing="1" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="currentColor">${esc(total)} SEATS</text>`
     + `<rect x="${X0 - 1}" y="${Y0 - 1}" width="${BW + 2}" height="${BH + 2}" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>`
     + segs + marker + leg + '</svg>';
 }

@@ -85,13 +85,13 @@ export function attrs(o) {
   return s;
 }
 
-/** Party tokens shared with art.css (ARCH §9.5). */
+/** Party tokens shared with ui/styles/print.css (ARCH §9.5): `color` is the fill that may carry text (art/tokens.js has the rest). */
 export const PARTY = {
-  PC: { color: '#1f4e9c', dark: '#123266', light: '#d9e3f5', name: 'Progressive Conservative', short: 'PC', tag: 'PC', fr: 'Progressiste-conservateur' },
-  LIB: { color: '#c8202f', dark: '#7f121c', light: '#f7d9dc', name: 'Liberal', short: 'Liberal', tag: 'Lib', fr: 'Libéral' },
-  NDP: { color: '#f08a1c', dark: '#a85a07', light: '#fde6cc', name: 'New Democratic', short: 'NDP', tag: 'NDP', fr: 'Néo-démocrate' },
-  SC: { color: '#2e8b3d', dark: '#1b5a26', light: '#d6eedb', name: 'Social Credit', short: 'Social Credit', tag: 'SC', fr: 'Crédit social' },
-  OTH: { color: '#7d8696', dark: '#4d5563', light: '#e3e6eb', name: 'Independent / Other', short: 'Other', tag: 'Ind', fr: 'Autre' },
+  PC: { color: '#1f4aa0', dark: '#123266', light: '#d9e3f5', name: 'Progressive Conservative', short: 'PC', tag: 'PC', fr: 'Progressiste-conservateur' },
+  LIB: { color: '#cf2a2f', dark: '#7f121c', light: '#f7d9dc', name: 'Liberal', short: 'Liberal', tag: 'Lib', fr: 'Libéral' },
+  NDP: { color: '#ef8b1d', dark: '#8a4200', light: '#fde6cc', name: 'New Democratic', short: 'NDP', tag: 'NDP', fr: 'Néo-démocrate' },
+  SC: { color: '#26753f', dark: '#1b5a26', light: '#d6eedb', name: 'Social Credit', short: 'Social Credit', tag: 'SC', fr: 'Crédit social' },
+  OTH: { color: '#5d6675', dark: '#4a5260', light: '#e3e6eb', name: 'Independent / Other', short: 'Other', tag: 'Ind', fr: 'Autre' },
 };
 export const partyOf = (p) => PARTY[p] || null;
 /**

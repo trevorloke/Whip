@@ -126,7 +126,7 @@ function walk() {
     // a picture shares the glyph box: only pixels can tell which one is on top
     if (ground && media.some((m) => !m.el.contains(el) && boxes.some((b) => hits(b, m)))) ground = null;
     if (!ground) how = 'pixels';
-    out.push({ path: pathOf(el), text: text.trim().replace(/\s+/g, ' ').slice(0, 60), fg: fg.slice(0, 3), alpha, ground, how, need, size: Math.round(size * 10) / 10, bold,
+    out.push({ path: pathOf(el), text: text.trim().replace(/\s+/g, ' ').slice(0, 60), fg: fg.slice(0, 3), alpha, ground, how, need, size: Math.round(size * 10) / 10, bold, family: cs.fontFamily.split(',')[0].trim().replace(/["']/g, ''),
       boxes: boxes.slice(0, 6).map((b) => ({ x: b.left + sx, y: b.top + sy, w: b.width, h: b.height })) });
   };
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -147,8 +147,11 @@ function walk() {
 
 const NO_TEXT = '*, *::before, *::after { transition: none !important; color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } svg text, svg tspan { fill: transparent !important; stroke: transparent !important; } ::placeholder { color: transparent !important; }';
 
-/** audit(page, { maxHeight }) → { overflow, failures, checked, sampled }. Leaves the page as it found it. */
-export async function audit(page, { maxHeight = 15000 } = {}) {
+/**
+ * audit(page, { maxHeight, families }) → { overflow, failures, fonts, checked, sampled }. Leaves the page as it found it.
+ * With `families` (a list of font family names), `fonts` lists every piece of text whose first font family is not one of them.
+ */
+export async function audit(page, { maxHeight = 15000, families = null } = {}) {
   const vp = page.viewportSize();
   const first = await page.evaluate(walk);
   const overflow = first.overflow;
@@ -167,9 +170,11 @@ export async function audit(page, { maxHeight = 15000 } = {}) {
     await page.setViewportSize(vp);
   }
   const failures = [];
+  const fonts = [];
   let sampled = 0;
   const scale = png ? png.width / vp.width : 1;
   for (const n of res.nodes) {
+    if (families && !families.includes(n.family)) fonts.push({ path: n.path, text: n.text, family: n.family });
     let r, bg;
     if (n.how === 'style') {
       bg = n.ground;
@@ -198,7 +203,7 @@ export async function audit(page, { maxHeight = 15000 } = {}) {
     }
     if (r + 0.005 < n.need) failures.push({ path: n.path, text: n.text, fg: toHex(over(n.fg, Math.min(1, n.alpha), bg)), bg: toHex(bg), ratio: Math.round(r * 100) / 100, need: n.need, size: n.size, how: n.how });
   }
-  return { overflow, failures, checked: res.nodes.length, sampled };
+  return { overflow, failures, fonts, checked: res.nodes.length, sampled };
 }
 
 /** The KNOWN entries that cover a finding: the entry's selector text appears in its path, and its route and look match ('*' = any). */

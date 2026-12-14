@@ -58,10 +58,9 @@
 /* an office as a sentence with tappable blanks */
 .ui-office { position: relative; border: 2.5px solid var(--u-edge); background: var(--u-card); padding: 12px 12px 34px; margin: 0 0 10px; box-shadow: var(--u-shadow-sm); }
 .ui-office.has-note { border-color: var(--u-orange); }
-.ui-office-line { margin: 0; font: 400 16.5px/2.1 Georgia, 'Old Standard TT', serif; }
+.ui-office-line { margin: 0; font: 400 16.5px/2.1 var(--u-serif); }
 .ui-office-line > b { font-family: var(--u-sans); font-weight: 800; }
 .ui-blank { display: inline; text-align: left; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 2px 7px; margin: 0 1px; border: 0; border-bottom: 2.5px solid var(--u-pc); background: #e7f0fb; color: #14306b; font: 700 15px/1.4 var(--u-sans); cursor: pointer; border-radius: 3px 3px 0 0; }
-[data-look="night"] .ui-blank { background: #2c3a6b; color: #e6eeff; border-bottom-color: var(--u-sky); }
 .ui-blank.is-empty { border-bottom-style: dashed; font-weight: 500; font-style: italic; }
 .ui-blank.is-on { background: var(--u-gold); color: #2a1c18; border-bottom-color: var(--u-edge); }
 .ui-blank-ed { margin: 10px 0 2px; padding: 10px; background: var(--u-paper2); border: 2px dashed var(--u-edge); }
@@ -91,7 +90,7 @@
 .ui-life-tab { flex: 1 1 0; min-height: 42px; padding: 6px 4px; border: 0; border-right: 2px solid #2a1c18; background: #e6dcc3; color: #2a1c18; font: 700 12.5px/1.15 var(--u-sans); cursor: pointer; }
 .ui-life-tab:last-child { border-right: 0; }
 .ui-life-tab.is-on { background: #fbf6e9; box-shadow: inset 0 4px 0 var(--u-lib); }
-.ui-life-text { padding: 14px 16px; font: 400 15.5px/1.55 Georgia, 'Old Standard TT', serif; min-height: 140px; }
+.ui-life-text { padding: 14px 16px; font: 400 15.5px/1.55 var(--u-serif); min-height: 140px; }
 .ui-life-text p { margin: 0 0 .8em; }
 .ui-life-text p:last-child { margin-bottom: 0; }
 .ui-life-text .ui-dim { color: #6a5a4e; font-style: italic; }
@@ -100,9 +99,9 @@
 @keyframes ui-ink { 0% { background: #ffe58a; opacity: .2; transform: translateY(4px); } 30% { opacity: 1; transform: none; } 100% { background: transparent; } }
 .is-reduced .ui-life-text p.is-new, .is-reduced .ui-tl.is-new { animation: none; }
 .ui-life-sig { font: 600 13.5px var(--u-sans); border-top: 2px dotted #b9a47e; padding-top: 8px; }
-.ui-hpaper-mast { text-align: center; font: 400 26px/1.1 'UnifrakturMaguntia', 'Old Standard TT', Georgia, serif; border-bottom: 3px double #2a1c18; padding-bottom: 6px; margin-bottom: 8px; }
-.ui-hpaper h3 { font: 700 19px/1.15 'Old Standard TT', Georgia, serif; text-align: center; margin: 0 0 8px; letter-spacing: .01em; }
-.ui-hpaper p { font: 400 14.5px/1.5 'Old Standard TT', Georgia, serif; text-align: justify; hyphens: auto; }
+.ui-hpaper-mast { text-align: center; font: 400 26px/1.1 var(--ap-black); border-bottom: 3px double #2a1c18; padding-bottom: 6px; margin-bottom: 8px; }
+.ui-hpaper h3 { font: 700 19px/1.15 var(--u-serif); text-align: center; margin: 0 0 8px; letter-spacing: .01em; }
+.ui-hpaper p { font: 400 14.5px/1.5 var(--u-serif); text-align: justify; hyphens: auto; }
 /* the timeline: the life in ink, the country in grey */
 .ui-timeline { list-style: none; margin: 0; padding: 4px 0 4px 14px; border-left: 3px solid var(--u-edge); display: grid; gap: 3px; }
 .ui-tl { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: baseline; position: relative; font-size: 14px; }
@@ -124,13 +123,13 @@
 .ui-life-like { display: grid; gap: 14px; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); align-items: start; }
 @media (max-width: 999px) { .ui-life-cols:has(.ui-life-like) .ui-life-poster { display: none; } }
 @media (max-width: 480px) { .ui-life-like { grid-template-columns: minmax(0, 1fr); } .ui-life-like .ui-poster { max-width: 220px; } }
-.ui-bio-edit { font: 400 15.5px/1.55 Georgia, 'Old Standard TT', serif; min-height: 240px; }
+.ui-bio-edit { font: 400 15.5px/1.55 var(--u-serif); min-height: 240px; }
 .ui-bio-pending { border: 2.5px dashed var(--u-pc); background: var(--u-card); padding: 10px 12px; margin: 0 0 12px; }
 .ui-bio-pending > p { margin: 0 0 8px; }
 .ui-bio-diff { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); margin: 0 0 10px; }
 @media (min-width: 620px) { .ui-bio-diff { grid-template-columns: 1fr 1fr; } }
 .ui-bio-diff h5 { margin: 0 0 4px; font: 700 11.5px var(--u-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--u-dim); }
-.ui-bio-diff p { margin: 0; font: 400 14.5px/1.5 Georgia, 'Old Standard TT', serif; }
+.ui-bio-diff p { margin: 0; font: 400 14.5px/1.5 var(--u-serif); }
 .ui-life-more { border: 2.5px solid var(--u-edge); background: var(--u-card); margin: 0 0 12px; }
 .ui-life-more > summary { cursor: pointer; padding: 10px 12px; font: 700 14.5px var(--u-sans); min-height: 44px; }
 .ui-life-more > :not(summary) { margin-left: 12px; margin-right: 12px; }
@@ -145,7 +144,7 @@
 /* the Career page: the life, why it matters, and adding to it */
 .ui-story { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .ui-story { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
-.ui-story-bio p { font: 400 16px/1.6 Georgia, 'Old Standard TT', serif; margin: 0 0 .8em; }
+.ui-story-bio p { font: 400 16px/1.6 var(--u-serif); margin: 0 0 .8em; }
 .ui-why { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .ui-why article { border-left: 6px solid var(--u-pc); padding: 2px 0 2px 10px; min-width: 0; }
 .ui-why h3 { margin: 0 0 4px; font: 400 16px var(--u-display); }

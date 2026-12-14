@@ -25,7 +25,7 @@ export function badge(m, opts = {}) {
   const label = earned ? `${ms.title || 'Milestone'} (${t.label})${ms.text ? ': ' + ms.text : ''}` : (ms.hidden ? 'A hidden milestone, not yet earned' : `${ms.title || 'Milestone'}: not yet earned`);
   const face1 = earned ? `url(#${gid})` : '#3a404c';
   const ink = earned ? t.rim : '#59606d';
-  const glyph = earned || !ms.hidden ? iconPaths(ms.icon, earned ? t.rim : '#59606d') : `<text y="8" text-anchor="middle" font-size="24" font-family="Playfair Display, serif" fill="#59606d">?</text>`;
+  const glyph = earned || !ms.hidden ? iconPaths(ms.icon, earned ? t.rim : '#59606d') : `<text y="8" text-anchor="middle" font-size="24" font-family="Newsreader, Georgia, serif" fill="#59606d">?</text>`;
   const ribbonCol = earned ? ({ bronze: '#7b2d26', silver: '#22406e', gold: '#7a1f2b' }[ms.tier] || '#7b2d26') : '#2a2f38';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 116" width="${px}" height="${n(px * 1.16)}" class="ap-badge ap-badge--${esc(ms.tier || 'bronze')}${earned ? ' is-earned' : ' is-locked'}" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
     + `<defs><radialGradient id="${gid}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${t.a}"/><stop offset="1" stop-color="${t.b}"/></radialGradient></defs>`
@@ -78,8 +78,8 @@ export function stamp(text, opts = {}) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="${px}" height="${px}" class="ap-stamp ap-stamp--${kind}" role="img" aria-label="${esc(word + (sub ? ' ' + sub : ''))}" style="transform:rotate(${angle}deg)">`
       + `<path d="${teeth}Z" fill="${fill}"${emb ? ' stroke="#cbbd99" stroke-width="1"' : ''}/>`
       + `<circle r="36" fill="none" stroke="${ink}" stroke-width="1.6"/><circle r="31" fill="none" stroke="${ink}" stroke-width="0.8"/>`
-      + `<text y="${sub ? -2 : 5}" text-anchor="middle" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${word.length > 8 ? 11 : 14}" letter-spacing="1" fill="${ink}">${esc(word)}</text>`
-      + (sub ? `<text y="13" text-anchor="middle" font-family="Oswald, sans-serif" font-size="7.5" letter-spacing="1.2" fill="${ink}">${esc(sub)}</text>` : '')
+      + `<text y="${sub ? -2 : 5}" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${word.length > 8 ? 11 : 14}" letter-spacing="1" fill="${ink}">${esc(word)}</text>`
+      + (sub ? `<text y="13" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="7.5" letter-spacing="1.2" fill="${ink}">${esc(sub)}</text>` : '')
       + `</svg>`;
   }
   const w = Math.max(90, word.length * 17 + 30), h = sub ? 62 : 48;
@@ -87,7 +87,7 @@ export function stamp(text, opts = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${n(px)}" height="${n((px * h) / w)}" class="ap-stamp ap-stamp--rubber" role="img" aria-label="${esc(word + (sub ? ' ' + sub : ''))}" style="transform:rotate(${angle}deg)">`
     + `<defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="${hash(word) % 97}" result="t"/><feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.5" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>`
     + `<g filter="url(#${id})" fill="none" stroke="${col}"><rect x="3" y="3" width="${w - 6}" height="${h - 6}" rx="5" stroke-width="3.4"/><rect x="8" y="8" width="${w - 16}" height="${h - 16}" rx="3" stroke-width="1.2"/>`
-    + `<text x="${w / 2}" y="${sub ? 32 : 33}" text-anchor="middle" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="25" letter-spacing="3" fill="${col}" stroke="none">${esc(word)}</text>`
+    + `<text x="${w / 2}" y="${sub ? 32 : 33}" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="25" letter-spacing="3" fill="${col}" stroke="none">${esc(word)}</text>`
     + (sub ? `<text x="${w / 2}" y="49" text-anchor="middle" font-family="'Courier Prime', monospace" font-size="10" letter-spacing="1" fill="${col}" stroke="none">${esc(sub)}</text>` : '')
     + `</g></svg>`;
 }
@@ -139,7 +139,7 @@ function dial(v, opts) {
     const [x0, y0] = p(a0, 40), [x1, y1] = p(a1, 40);
     const [lx, ly] = p((a0 + a1) / 2, 28);
     const col = (opts.zoneColors || ['#6fae5a', '#e3b54a', '#d0703a', '#b3262d'])[i] || '#9aa3b2';
-    return `<path d="M${n(x0)} ${n(y0)} A40 40 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${col}" stroke-width="7"/><text x="${n(lx)}" y="${n(ly + 2)}" text-anchor="middle" font-size="6.4" font-family="Oswald, sans-serif" fill="#3a3328">${esc(z)}</text>`;
+    return `<path d="M${n(x0)} ${n(y0)} A40 40 0 0 1 ${n(x1)} ${n(y1)}" fill="none" stroke="${col}" stroke-width="7"/><text x="${n(lx)}" y="${n(ly + 2)}" text-anchor="middle" font-size="6.4" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="#3a3328">${esc(z)}</text>`;
   }).join('');
   return `<div class="ap-meter ap-meter--dial" ${opts.aria}><svg viewBox="-50 -50 100 70" width="${opts.width || 150}" height="${n((opts.width || 150) * 0.7)}" aria-hidden="true"><circle r="48" fill="#f2e6c4" stroke="#8a6a1c" stroke-width="3"/><circle r="44" fill="none" stroke="#c9a54a" stroke-width="0.8"/>${zoneArcs}<g class="ap-needle" style="--a:${n(a)}deg" transform="rotate(${n(a)})"><path d="M-1.6 4 L0 -38 L1.6 4 Z" fill="#26231f"/></g><circle r="4.5" fill="#8a6a1c"/></svg>${opts.label ? `<span class="ap-meter-label">${esc(opts.label)}</span>` : ''}</div>`;
 }

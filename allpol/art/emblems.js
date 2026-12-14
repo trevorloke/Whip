@@ -36,7 +36,7 @@ function ringText(text, r, size, color, startDeg = -90, spanDeg = 300) {
     const a = a0 + i * step;
     const rad = (a * Math.PI) / 180;
     const x = Math.cos(rad) * r, y = Math.sin(rad) * r;
-    return `<text x="${n(x)}" y="${n(y)}" transform="rotate(${n(a + 90)} ${n(x)} ${n(y)})" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="600" fill="${color}">${esc(ch)}</text>`;
+    return `<text x="${n(x)}" y="${n(y)}" transform="rotate(${n(a + 90)} ${n(x)} ${n(y)})" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="600" fill="${color}">${esc(ch)}</text>`;
   }).join('');
 }
 
@@ -80,7 +80,7 @@ function newBadge(id, P, opts) {
     + `<path d="M32.5 -32.5 A46 46 0 0 1 -32.5 32.5 A40 40 0 0 0 32.5 -32.5 Z" fill="${darken(P.color, 0.22)}"/>`
     + `<circle cy="-6" r="30" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>` + `<g transform="translate(0 -6)">${rays(29, lighten(P.color, 0.78))}<g transform="scale(1.05)">${NEW_MOTIF[kind](P.color)}</g></g>`
     + `<path d="M-46 18 H46 L40 27 L46 36 H-46 L-40 27 Z" fill="${darken(P.color, 0.3)}" stroke="#141820" stroke-width="2"/>`
-    + `<text y="27.5" text-anchor="middle" dominant-baseline="central" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${fs}" letter-spacing=".5" fill="#fff">${esc(nm)}</text>`
+    + `<text y="27.5" text-anchor="middle" dominant-baseline="central" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${fs}" letter-spacing=".5" fill="#fff">${esc(nm)}</text>`
     + `<path d="M-38 -14 A40 40 0 0 1 -14 -38" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/></svg>`;
 }
 
@@ -101,7 +101,7 @@ export function emblem(party, opts = {}) {
       + `<rect x="1.5" y="1.5" width="157" height="47" rx="8" fill="${P.color}" stroke="#141820" stroke-width="3"/>`
       + `<path d="M52 49 L76 1 H92 L68 49 Z" fill="${darken(P.color, 0.18)}"/><path d="M3 10 Q3 3 10 3 H150" fill="none" stroke="#fff" stroke-width="2" opacity="0.35"/>`
       + `<g transform="translate(25 25) scale(0.85)"><circle r="20" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>${MOT(P.color)}</g>`
-      + `<text x="100" y="27" text-anchor="middle" dominant-baseline="central" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${text.length > 9 ? 15 : 19}" letter-spacing="1" fill="#fff">${esc(text)}</text></svg>`;
+      + `<text x="100" y="27" text-anchor="middle" dominant-baseline="central" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${text.length > 9 ? 15 : 19}" letter-spacing="1" fill="#fff">${esc(text)}</text></svg>`;
   }
   if (variant === 'rosette') {
     let petals = '';
@@ -114,7 +114,7 @@ export function emblem(party, opts = {}) {
       + petals
       + `<circle r="27" fill="#f7f1e1" stroke="${P.color}" stroke-width="3"/>`
       + `<g transform="translate(0 -5) scale(0.62)">${MOT(P.color)}</g>`
-      + `<text y="15" text-anchor="middle" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${NS.length > 6 ? 8 : 10}" fill="${darken(P.color, 0.25)}">${esc(NS)}</text></svg>`;
+      + `<text y="15" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${NS.length > 6 ? 8 : 10}" fill="${darken(P.color, 0.25)}">${esc(NS)}</text></svg>`;
   }
   const mono = variant === 'mono';
   const ink = mono ? (opts.color || 'currentColor') : '#fff';

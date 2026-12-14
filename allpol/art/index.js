@@ -1,7 +1,8 @@
 // AllPol art kit: the single entry point CLIENT imports (ARCH §9.2). Pure functions return HTML/SVG strings
 // (every text value escaped inside); the animation kit and the avatar builder work on elements CLIENT hands in.
-// Styles: link art/art.css. Fonts (Google Fonts): Playfair Display, Inter, Old Standard TT, Oswald, Courier Prime,
-// UnifrakturMaguntia; Archivo Black and Jost if linked (all have fallbacks). Faces are always drawn: no photographs.
+// Styles: link art/art.css, then ui/styles/print.css for the game's tokens. Fonts (Google Fonts): Archivo (variable
+// width and weight), Newsreader, Courier Prime and UnifrakturMaguntia, each with a fallback. Faces are always drawn:
+// no photographs.
 
 // faces
 export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram } from './faces.js';
@@ -27,3 +28,4 @@ export { forumHeader, breadcrumbs, pager, boardIndex, boardRow, forumLegend, thr
 export { animateDivision, revealFrontPage, stampOn, countUp, typeOut, typeDone, pulse, shake, flipCard, slideIn, setHeckle, cascade, setMotion, reduced } from './anim.js';
 // helpers CLIENT may want
 export { esc, PARTY, registerParty } from './util.js';
+export { contrast, luminance, partyTokens, tokensOf, PARTY_TOKENS, GROUNDS } from './tokens.js';

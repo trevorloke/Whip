@@ -165,7 +165,7 @@ function banner(svgEl, d) {
   const cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] * 0.45;
   const col = passed ? '#2f7a3b' : '#b3262d';
   const word = passed ? 'CARRIED' : 'NEGATIVED';
-  g.innerHTML = `<g class="ap-banner-stamp" transform="translate(${cx} ${cy}) rotate(-6)"><rect x="-110" y="-34" width="220" height="68" rx="6" fill="#f6f1e4" opacity="0.96" stroke="${col}" stroke-width="5"/><text y="6" text-anchor="middle" font-family="'Archivo Black', Oswald, sans-serif" font-size="30" letter-spacing="3" fill="${col}">${word}</text><text y="24" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#3a2a1e">Yeas ${Number(d.result.yeas) || 0} · Nays ${Number(d.result.nays) || 0}</text></g>`;
+  g.innerHTML = `<g class="ap-banner-stamp" transform="translate(${cx} ${cy}) rotate(-6)"><rect x="-110" y="-34" width="220" height="68" rx="6" fill="#f6f1e4" opacity="0.96" stroke="${col}" stroke-width="5"/><text y="6" text-anchor="middle" font-family="Archivo, 'Arial Black', sans-serif" font-weight="900" font-size="30" letter-spacing="3" fill="${col}">${word}</text><text y="24" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="10" fill="#3a2a1e">Yeas ${Number(d.result.yeas) || 0} · Nays ${Number(d.result.nays) || 0}</text></g>`;
   g.setAttribute('aria-label', `${word}: yeas ${d.result.yeas}, nays ${d.result.nays}`);
   if (!reduced()) play(g.firstElementChild, [{ opacity: 0, transform: `translate(${cx}px, ${cy}px) scale(2.2) rotate(-12deg)` }, { opacity: 1, transform: `translate(${cx}px, ${cy}px) scale(1) rotate(-6deg)` }], { duration: 360, easing: 'cubic-bezier(.3,1.4,.6,1)' });
 }
