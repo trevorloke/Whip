@@ -62,9 +62,9 @@ const ASKS = F({
     T(`Get a resolution on ${L.file} to the floor of the party's next policy convention`, 'three tables bought at the leader\'s dinner', 'regional_tour', { partyBase: 1.5 }),
     T(`Seat ${poss(L.client)} people beside the leader at the next fundraiser`, 'a list of two hundred new donors', 'fundraising_calls', { donors: 20, partyBase: 0.5 }),
   ],
-  staffer: (L) => [
-    T(`Put ${poss(L.client)} two-page brief on ${L.file} in your principal's weekend reading`, 'early warning of what the industry will say in public', 'brief_principal', { 'leader.competence': 0.5 }, { rumour: 0.6 }),
-    T(`Find ${L.client} fifteen minutes on your principal's calendar`, 'a friendly audience for the next speech', 'brief_principal', { caucus: 0.5 }, { rumour: 0.6 }),
+  staffer: (L, W = {}) => [
+    T(`Put ${poss(L.client)} two-page brief on ${L.file} in ${W.principalName ? poss(W.principalName) : 'your principal\'s'} weekend reading`, 'early warning of what the industry will say in public', 'brief_principal', { 'leader.competence': 0.5 }, { rumour: 0.6 }),
+    T(`Find ${L.client} fifteen minutes on ${W.principalName ? poss(W.principalName) : 'your principal\'s'} calendar`, 'a friendly audience for the next speech', 'brief_principal', { caucus: 0.5 }, { rumour: 0.6 }),
   ],
   media: (L) => [
     T(`Look at a document on ${L.file} before anyone else in the Gallery sees it`, 'the document, on background: a story nobody else has', 'write_story', { press: 0.5 }, { tip: true, rumour: 0 }),
@@ -78,8 +78,14 @@ const ASKS = F({
     T(`Write to Ottawa, on town letterhead, in support of ${L.client} on ${L.file}`, 'a promise to keep the local payroll where it is', 'mayor_ottawa', { local: 1 }, { work: true }),
     T(`Receive a delegation from ${L.client} at city hall`, 'a cheque for the arena fund', 'mayor_council', { local: 0.8 }, { work: true }),
   ],
-  union: (L) => [T(`Sign a joint letter with ${L.client} on ${L.file}`, 'their support the next time your members are on a picket line', 'union_rally', { profile: 0.5 }, { work: true })],
-  business: (L) => [T(`Join ${poss(L.client)} coalition on ${L.file} and lend it your name`, 'a seat on the delegation that sees the minister', 'biz_minister', { profile: 0.5 }, { work: true })],
+  union: (L, W = {}) => [
+    T(`Sign a joint letter with ${L.client} on ${L.file}`, 'their support the next time your members are on a picket line', 'union_rally', { profile: 0.5 }, { work: true }),
+    ...(W.employer ? [T(`Keep ${L.file} out of the talks with ${W.employer} and say a good word for ${L.client} to your locals`, `their help when ${W.employer} next pleads poverty at the table`, 'union_bargain', { profile: 0.4 }, { work: true })] : []),
+  ],
+  business: (L, W = {}) => [
+    T(`Join ${poss(L.client)} coalition on ${L.file} and lend it your name`, 'a seat on the delegation that sees the minister', 'biz_minister', { profile: 0.5 }, { work: true }),
+    ...(W.company ? [T(`Put ${W.company} on ${poss(L.client)} brief on ${L.file} to the minister`, `a word for ${W.company} with the trade officials in Ottawa`, 'biz_minister', { profile: 0.4 }, { work: true })] : []),
+  ],
 });
 const STEP_LABEL = F({ mla_question: 'Question in the legislature', mla_file: 'Carry a federal-provincial file', mayor_ottawa: 'Take the town\'s case to Ottawa', mayor_council: 'Chair council', union_rally: 'Call a rally', biz_minister: 'A word with the minister', write_story: 'Write a story', work_sources: 'Work your sources', senate_sitting: 'Sit in the Senate', brief_principal: 'Brief your principal', briefing_books: 'Read the briefing books', file_study: 'Study the file', coffee_row: 'Coffee row and main street', fundraising_calls: 'Fundraising calls', regional_tour: 'Tour the neighbouring ridings' });
 export const stepLabel = (id) => STEP_LABEL[id] || null;
@@ -106,7 +112,7 @@ export function newApproach(state, world, rng) {
   const pool = LOBBYISTS.filter((L) => !recent.has(L.id) && !(L.group === 'labour' && role === 'business') && !(L.group === 'business' && role === 'union'));
   if (!pool.length) return null;
   const L = rng.pick(pool);
-  const t = rng.pick(make(L));
+  const t = rng.pick(make(L, state.player.work || {}));
   const a = { id: `lob_${state.week}`, lobbyistId: L.id, npcId: lobbyistNpc(state, world, L), name: L.name, firm: L.firm, client: L.client, ask: t.ask, offer: t.offer, group: L.group, file: L.file, role, step: t.step, gain: t.gain, work: !!t.work, tip: !!t.tip, rumour: t.rumour ?? 0.5, week: state.week, status: 'open', dir: 'in' };
   lob.asks.push(a);
   return a;

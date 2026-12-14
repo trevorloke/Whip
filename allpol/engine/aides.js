@@ -18,7 +18,7 @@ import { clamp, round, lowerKeep, cap1, poss, truncWords } from './util.js';
 import { card, queueRegard, isActive } from './npc.js';
 import { weekStart, isSitting } from './time.js';
 import { fresh } from './lines.js';
-import { ensureOffice, hasOffice } from './office.js';
+import { ensureOffice, hasOffice, staffSlots } from './office.js';
 import { fixedBlocks } from './activities.js';
 import { LETTERS, penName, letterOptions } from './post.js';
 import { CONVERSATION } from './rules/balance.js';
@@ -136,14 +136,14 @@ const effFor = (a, cls) => eff(a) + ((FOCUS_CLASS[a?.focus] || []).includes(cls)
 const EQUIV = F({
   candidate: { title: 'campaign manager', alt: 'campaign volunteer', where: 'the campaign office' },
   senator: { title: 'secretary', where: 'the Senate office' },
-  media: { title: 'desk assistant', alt: 'operator at the bureau\'s answering service', where: 'the bureau' },
+  media: { title: 'news clerk', alt: 'operator at the bureau\'s answering service', where: 'the bureau' },
   staffer: { title: 'colleague in the office', where: 'the office' },
-  organiser: { title: 'deputy organiser', where: 'the regional office' },
+  organiser: { title: 'party office assistant', where: 'the party office' },
   mayor: { title: 'clerk', where: 'the mayor\'s office' },
-  mla: { title: 'constituency secretary', where: 'the constituency office' },
+  mla: { title: 'legislature assistant', where: 'the constituency office' },
   lobbyist: { title: 'associate', where: 'the firm' },
-  union: { title: 'executive assistant', where: 'the union\'s head office' },
-  business: { title: 'secretary', where: 'the executive office' },
+  union: { title: 'secretary-treasurer', where: 'the union\'s head office' },
+  business: { title: 'executive assistant', where: 'the executive office' },
 });
 function princOf(state) {
   const p = state.player, pos = posOf(state);
@@ -176,8 +176,12 @@ export function aideTeam(state, world) {
   const volunteer = pos === 'candidate' && !r;
   const title = (broadcast || volunteer) && E.alt ? E.alt : pos === 'mayor' ? `${r?.setting === 'urban' ? 'city' : 'town'} clerk` : E.title;
   const where = pos === 'media' ? `the ${world?.outletById?.[p.outlet]?.name?.replace(/^The /, '') || 'Gallery'} bureau` : pos === 'senator' ? `${poss(P)} office in the Senate` : pos === 'mla' ? `${poss(P)} constituency office${town ? ` in ${town}` : ''}` : pos === 'candidate' ? `${poss(P)} campaign office${town ? ` in ${town}` : ''}` : E.where;
-  const a = { ...A[pos], title, where, handles: 'everything that reaches you' };
-  return { home: a, desk: a, list: [a] };
+  // the staff page's people (office.js staffSlots): the aide answers the mail; a second reads the writing beside them
+  const S = staffSlots(state);
+  const cr = S?.staff.aide;
+  const a = { ...A[pos], ...(cr ? { name: cr.name, gender: cr.gender ?? A[pos].gender ?? null, skill: cr.skill, morale: cr.morale, focus: cr.focus } : {}), title, where, handles: 'everything that reaches you' };
+  const second = S?.staff.second ? { ...S.staff.second, role: 'second', title: S.roles.second.label.toLowerCase(), where: S.roles.second.where, handles: 'the writing, beside the first' } : null;
+  return { home: a, desk: a, list: second ? [a, second] : [a] };
 }
 const aideFor = (team, cls, local = false) => (cls === 'constituents' || local ? team.home : team.desk);
 

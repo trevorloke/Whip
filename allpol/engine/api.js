@@ -34,6 +34,8 @@ import * as cands from './candidates.js';
 import * as obit from './obituary.js';
 import { docApplause, issueOfText } from './applause.js';
 import * as liveScenes from './live.js';
+import { civicScene, civicAct } from './posfiles.js';
+import { senateScene, senateAct } from './senate.js';
 import * as convScenes from './convscene.js';
 import { deskAnswer } from './askgm.js';
 import * as aides from './aides.js';
@@ -182,6 +184,7 @@ export class Game {
   hireStaff(role, id) { const r = office.hire(this.state, role, id); this.changed(); return r; }
   fireStaff(role) { const r = office.fire(this.state, role); this.changed(); return r; }
   manageStaff(role, how) { const r = office.manageStaff(this.state, role, how); this.changed(); return r; }
+  staffFocus(role, focus) { const r = office.setStaffFocus(this.state, role, focus); this.changed(); return r; }
   answerLobbyist(id, how) { this.requireOpen(); const r = office.answerLobbyist(this.state, this.world, id, how); this.changed(); return r; }
   /** A lobbyist takes a client's case to someone: {clientId, target, pitch}. */
   lobbyApproach(o = {}) { this.requireOpen(); const r = office.lobbyApproach(this.state, this.world, o); this.changed(); return r; }
@@ -680,7 +683,7 @@ export class Game {
   contestBy(ridingId, { confirm = false } = {}) { const r = contestByElection(this.state, this.world, ridingId, { confirm }); if (r.ok) office.amendProposal(this.state, this.world); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
   // -------------------------------------------------------------------------------------------- live scenes
-  /** Scenes to watch or play: 'qp' (arg: a week of this turn, default this week), 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */
+  /** Scenes to watch or play: 'civic' (a mayor's or provincial member's own election), 'senate' (a senator's chamber; liveAct('senate', act, arg, how)), 'qp' (arg: a week of this turn, default this week), 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */
   live(kind, arg = null) {
     const s = this.state, w = this.world;
     if (kind === 'qp') return liveScenes.qpScene(s, w, { week: arg != null && arg !== '' ? +arg : null, runsOn: this.runsOn() });
@@ -690,6 +693,8 @@ export class Game {
     if (kind === 'seat') return liveScenes.seatScene(s, w);
     if (kind === 'by') return liveScenes.byScene(s, w, arg || null);
     if (kind === 'convention') return convScenes.convScene(s, w, arg);
+    if (kind === 'civic') return civicScene(s, w);
+    if (kind === 'senate') return senateScene(s, w);
     return liveScenes.liveNow(s, w, { runsOn: this.runsOn() });
   }
   /** Whether the open turn also runs next week (pairsNext), for the scenes and the Order Paper: only while a turn is open. */
@@ -705,6 +710,8 @@ export class Game {
     else if (kind === 'seat') r = liveScenes.seatAct(s, w, act, arg);
     else if (kind === 'by') r = liveScenes.byAct(s, w, arg, act);
     else if (kind === 'convention') r = convScenes.convAct(s, w, id, act, arg);
+    else if (kind === 'civic') { this.requireOpen(); r = civicAct(s, w, act); }
+    else if (kind === 'senate') { this.requireOpen(); r = senateAct(s, w, act, arg, id); }
     else r = { ok: false, error: 'No such scene.' };
     this.changed();
     return r;

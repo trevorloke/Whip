@@ -304,7 +304,7 @@ test('in a normal turn the aide answers the routine ones on request and leaves t
 });
 
 test('every position has its equivalent of the two staffers, and the same mechanics', async () => {
-  const TITLE = { candidate: 'campaign manager', senator: 'secretary', media: 'desk assistant', staffer: 'colleague in the office', organiser: 'deputy organiser', mla: 'constituency secretary', lobbyist: 'associate', union: 'executive assistant', business: 'secretary' };
+  const TITLE = { candidate: 'campaign manager', senator: 'secretary', media: 'news clerk', staffer: 'colleague in the office', organiser: 'party office assistant', mla: 'legislature assistant', lobbyist: 'associate', union: 'secretary-treasurer', business: 'executive assistant' };
   for (const position of Object.keys(POSITIONS).filter((p) => p !== 'mp')) {
     const g = await atWrap(await as(position, { seed: 9 }), 4);
     const team = aides.aideTeam(g.state, g.world);

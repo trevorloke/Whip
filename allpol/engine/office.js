@@ -28,6 +28,7 @@ import { knownCandidates, candidatesView, meetCandidate, meetByName, candName, e
 import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
 import { knownNotables } from './notables.js';
 import { recordQuests, presentLean, homecoming } from './recordplay.js';
+import { tickSenate } from './senate.js';
 import { fileWork, fileAct, tickFiles, filesView, fileQuests, ensureFiles } from './posfiles.js';
 
 const F = (o) => Object.freeze(o);
@@ -80,14 +81,68 @@ export const STAFF_ROLES = F({
 });
 const SALARY = [0, 9000, 11000, 13500, 16000, 19000];
 
-function mkStaffer(rng, role, idx) {
-  const focus = rng.pick(Object.keys(STAFF_ROLES[role].focuses));
+// Batch 8: every position outside the House has its own staff: one person, and a second where the work needs two.
+// The first is the aide who answers the mail (aides.js aideTeam); both read every written piece before it goes out.
+const FOC = (o) => F(o);
+export const POS_STAFF = F({
+  mayor: {
+    aide: { label: 'City clerk', where: 'city hall', focuses: FOC({ bylaws: 'by-laws: drafts them so they stand up in court', budget: 'the budget: knows every line of the mill rate', council: 'council: counts the votes before the meeting' }) },
+    second: { label: 'Executive assistant', where: 'the mayor\'s office', focuses: FOC({ media: 'media: on first names with the city desk', community: 'the community: every service club and church hall', ottawa: 'Ottawa: knows the program officers by name' }) },
+  },
+  mla: {
+    aide: { label: 'Legislature assistant', where: 'your office at the legislature', focuses: FOC({ question: 'Question Period: writes a question that lands', bills: 'bills: reads the order paper at breakfast', caucus: 'caucus: counts the members on your side' }) },
+    second: { label: 'Constituency secretary', where: 'the constituency office', focuses: FOC({ casework: 'casework: a fixer who knows every office in town', local_press: 'the local press: on first names with the weekly editor', organiser: 'organising: knows the association and the volunteers' }) },
+  },
+  union: {
+    aide: { label: 'Secretary-treasurer', where: 'the union\'s head office', focuses: FOC({ strike_fund: 'the strike fund: knows to the dollar what a week out costs', contracts: 'contracts: reads every clause twice', locals: 'the locals: on first names with every president' }) },
+    second: { label: 'Staff representative', where: 'the locals', focuses: FOC({ bargaining: 'bargaining: has sat across the table forty times', organising: 'organising: signs up a shop in a weekend', media: 'media: writes the leaflet and the press release' }) },
+  },
+  business: {
+    aide: { label: 'Executive assistant', where: 'the executive office', focuses: FOC({ board: 'the board: keeps the directors informed and calm', ottawa: 'Ottawa: knows the trade officials by name', press: 'the business press: lunches with the Financial Post' }) },
+    second: { label: 'Director of public affairs', where: 'head office', focuses: FOC({ media: 'media: writes a clean release', community: 'the community: the plant towns and their mayors', government: 'government: the deputy ministers and their assistants' }) },
+  },
+  media: { aide: { label: 'News clerk', where: 'the bureau', focuses: FOC({ clips: 'the clippings: finds any story in the morgue in five minutes', phones: 'the phones: has every press secretary\'s number', wire: 'the wire: watches the Canadian Press all day' }) } },
+  staffer: { aide: { label: 'Colleague in the office', where: 'the office', focuses: FOC({ calendar: 'the calendar: guards the principal\'s hours', correspondence: 'correspondence: drafts a letter in the principal\'s voice', research: 'research: finds the figure by noon' }) } },
+  organiser: {
+    aide: { label: 'Party office assistant', where: 'the party office', focuses: FOC({ lists: 'the lists: membership and donor cards in order', phones: 'the phones: rings the riding presidents', events: 'events: books the halls and the buses' }) },
+    second: { label: 'Field organiser', where: 'the region', focuses: FOC({ nominations: 'nominations: knows who could run where', training: 'training: turns volunteers into poll captains', money: 'money: the riding treasurers and their books' }) },
+  },
+  senator: { aide: { label: 'Secretary', where: 'your office in the Senate', focuses: FOC({ committee: 'committee: reads the bills clause by clause', correspondence: 'correspondence: answers the letters from home', press: 'the press: knows the few reporters who cover the Senate' }) } },
+  lobbyist: {
+    aide: { label: 'Associate', where: 'the firm', focuses: FOC({ research: 'research: a brief in a day', ministers: 'ministers: knows their executive assistants', clients: 'clients: keeps them happy between bills' }) },
+    second: { label: 'Research associate', where: 'the firm', focuses: FOC({ statistics: 'statistics: Statistics Canada tables by heart', law: 'law: reads a bill like a contract', committees: 'committees: every hearing and witness list' }) },
+  },
+  candidate: { aide: { label: 'Campaign manager', where: 'the campaign office', focuses: FOC({ canvass: 'the canvass: the poll-by-poll map', money: 'money: the cheques and the receipts', press: 'the press: the weekly and the radio station' }) } },
+});
+/** The jobs on the player's staff now: an MP's two (riding, Hill), or the position's own (aide, second). */
+export const staffRoles = (state) => (hasOffice(state) ? STAFF_ROLES : POS_STAFF[pos(state)] || null);
+
+function mkStaffer(rng, role, idx, roles = STAFF_ROLES) {
+  const focus = rng.pick(Object.keys(roles[role].focuses));
   const skill = clamp(rng.int(1, 5), 1, 5);
   return { id: `stf_${role}_${idx}`, role, name: `${rng.pick(FIRST)} ${rng.pick(LAST)}`, skill, focus, salary: SALARY[skill], morale: 60, hiredWeek: null };
 }
 function applicants(state, role, n = 3) {
-  const rng = rngFor(state, `staff_apply_${role}_${state.player.office?.applyRound || 0}`);
-  return Array.from({ length: n }, (_, i) => mkStaffer(rng, role, `${state.week}_${state.player.office?.applyRound || 0}_${i}`));
+  const rng = rngFor(state, `staff_apply_${pos(state)}_${role}_${state.player.office?.applyRound || 0}`);
+  return Array.from({ length: n }, (_, i) => mkStaffer(rng, role, `${state.week}_${state.player.office?.applyRound || 0}_${i}`, staffRoles(state)));
+}
+/** The staff and the applicants of the player's position: {staff, apps, roles} (null for a position with none). */
+export function staffSlots(state) {
+  const o = ensureOffice(state);
+  if (hasOffice(state)) return { staff: o.staff, apps: o.applicants, roles: STAFF_ROLES };
+  const P = pos(state), roles = POS_STAFF[P];
+  if (!roles) return null;
+  o.crew ||= {}; o.crewApps ||= {}; o.crewStarted ||= {};
+  const staff = (o.crew[P] ||= {}), apps = (o.crewApps[P] ||= {}), started = (o.crewStarted[P] ||= {});
+  for (const role of Object.keys(roles)) {
+    if (staff[role] || started[role]) continue;
+    // the first one comes with the job (the aide keeps the name the mail already knows: aides.js aideTeam)
+    const rng = rngFor({ seed: state.seed, week: 0 }, 'crew_start', P, role);
+    const known = role === 'aide' ? o.aides?.[P] : null;
+    staff[role] = { ...mkStaffer(rng, role, 'start', roles), skill: known?.skill ?? 3, salary: SALARY[3], hiredWeek: state.week, ...(known ? { name: known.name, gender: known.gender || null } : {}) };
+    started[role] = true;
+  }
+  return { staff, apps, roles };
 }
 
 /** Ensure the office exists (older saves; any MP). */
@@ -109,35 +164,46 @@ export function ensureOffice(state) {
 }
 
 export function openHiring(state, role) {
-  const o = ensureOffice(state);
-  if (!STAFF_ROLES[role]) return { ok: false, error: 'No such job.' };
+  const o = ensureOffice(state), S = staffSlots(state);
+  if (!S?.roles[role]) return { ok: false, error: 'No such job.' };
   o.applyRound = (o.applyRound || 0) + 1;
-  o.applicants[role] = applicants(state, role);
-  return { ok: true, applicants: o.applicants[role] };
+  S.apps[role] = applicants(state, role);
+  return { ok: true, applicants: S.apps[role] };
 }
 export function hire(state, role, applicantId) {
-  const o = ensureOffice(state);
-  const a = (o.applicants[role] || []).find((x) => x.id === applicantId);
+  const S = staffSlots(state);
+  if (!S?.roles[role]) return { ok: false, error: 'No such job.' };
+  const a = (S.apps[role] || []).find((x) => x.id === applicantId);
   if (!a) return { ok: false, error: 'That applicant has moved on.' };
-  if (o.staff[role]) fire(state, role, { quiet: true });
-  o.staff[role] = { ...a, hiredWeek: state.week, morale: 65 };
-  o.applicants[role] = [];
-  return { ok: true, staffer: o.staff[role], text: `${a.name} starts Monday in ${STAFF_ROLES[role].where}.` };
+  if (S.staff[role]) fire(state, role, { quiet: true });
+  S.staff[role] = { ...a, hiredWeek: state.week, morale: 65 };
+  S.apps[role] = [];
+  return { ok: true, staffer: S.staff[role], text: `${a.name} starts Monday in ${S.roles[role].where}.` };
 }
 export function fire(state, role, { quiet = false } = {}) {
-  const o = ensureOffice(state);
-  const s = o.staff[role];
+  const S = staffSlots(state);
+  const s = S?.staff[role];
   if (!s) return { ok: false, error: 'Nobody in that job.' };
-  o.staff[role] = null;
+  S.staff[role] = null;
   if (!quiet) { applyDelta(state, { path: 'stress', amount: 2, reason: `Let ${s.name} go`, kind: 'office' }); if (role === 'riding') applyDelta(state, { path: 'association', amount: -2, reason: `${s.name} was popular with the volunteers`, kind: 'office' }); }
   return { ok: true, text: `${s.name} clears the desk.` };
 }
+/** Set what a staffer spends their time on (one of the job's focuses). */
+export function setStaffFocus(state, role, focus) {
+  const S = staffSlots(state);
+  const s = S?.staff[role];
+  if (!s) return { ok: false, error: 'Nobody in that job.' };
+  if (!S.roles[role].focuses[focus]) return { ok: false, error: 'Not part of that job.' };
+  if (s.focus === focus) return { ok: true, text: `${s.name} is on it already.` };
+  s.focus = focus; s.morale = clamp(s.morale - 2, 0, 100);
+  return { ok: true, text: `${s.name} turns to ${S.roles[role].focuses[focus].split(':')[0]}.` };
+}
 /** Management: a word of thanks, a raise, or a talk about the work. */
 export function manageStaff(state, role, how) {
-  const s = ensureOffice(state).staff[role];
+  const s = staffSlots(state)?.staff[role];
   if (!s) return { ok: false, error: 'Nobody in that job.' };
   if (how === 'praise') { s.morale = clamp(s.morale + 8, 0, 100); return { ok: true, text: `${s.name} looks pleased.` }; }
-  if (how === 'raise') { s.salary += 1000; s.morale = clamp(s.morale + 15, 0, 100); applyDelta(state, { path: 'money.riding', amount: -500, reason: `A raise for ${s.name}`, kind: 'office' }); return { ok: true, text: `${s.name} takes the raise; the office budget feels it.` }; }
+  if (how === 'raise') { s.salary += 1000; s.morale = clamp(s.morale + 15, 0, 100); applyDelta(state, { path: hasOffice(state) ? 'money.riding' : 'money.personal', amount: -500, reason: `A raise for ${s.name}`, kind: 'office' }); return { ok: true, text: `${s.name} takes the raise; the office budget feels it.` }; }
   if (how === 'push') { s.morale = clamp(s.morale - 10, 0, 100); s.skill = Math.min(5, s.skill + (s.morale > 50 ? 0.5 : 0)); return { ok: true, text: s.morale > 50 ? `${s.name} takes it on board.` : `${s.name} goes quiet. Watch that.` }; }
   return { ok: false, error: 'Not a thing you can do.' };
 }
@@ -250,11 +316,12 @@ export function handleRequest(state, world, id, how) {
 
 // ------------------------------------------------------------------------------------------------ staff advice on writing
 /** Written pieces (not spoken ones) get both staffers' notes before they go public. Returns null for oral pieces. */
-export function needsStaffReview(state, kind) { return (hasOffice(state) && !SPOKEN.includes(kind) && !!DOC_KINDS[kind]) || (isPress(state) && PRESS_KINDS.includes(kind)); }
+export function needsStaffReview(state, kind) { return (isPress(state) && PRESS_KINDS.includes(kind)) || (!isPress(state) && !!staffRoles(state) && !SPOKEN.includes(kind) && !!DOC_KINDS[kind]); }
 export function staffReview(state, world, doc, text) {
   if (!needsStaffReview(state, doc.kind)) return null;
   // a reporter has no staff: the editor and the copy desk read a story or a column before it runs
-  if (isPress(state)) return editorReview(state, world, doc, text);
+  if (isPress(state)) { const rv = editorReview(state, world, doc, text); const clerk = staffSlots(state)?.staff.aide; if (rv && clerk) { rv.notes.push(crewNote(state, world, 'aide', clerk, doc, text)); doc.staffReview = rv; } return rv; }
+  if (!hasOffice(state)) return crewReview(state, world, doc, text);
   const o = ensureOffice(state);
   const t = String(text || '');
   const lower = t.toLowerCase();
@@ -283,6 +350,43 @@ export function staffReview(state, world, doc, text) {
     notes.push({ role: 'riding', name: rid.name, skill: rid.skill, lines: h.slice(0, rid.skill >= 4 ? 3 : 2), verdict: h.length > 1 ? 'Fix it first' : 'Good to go' });
   }
   const missing = ['hill', 'riding'].filter((k) => !o.staff[k]);
+  const review = { week: state.week, notes, missing, ok: notes.every((n) => n.verdict === 'Good to go') };
+  doc.staffReview = review;
+  return review;
+}
+
+/** What a position's own staff look for in a written piece (batch 8): the job's own facts, then the craft. */
+const CREW_LOOKS = F({
+  mayor: { aide: (t, x) => [!/by-?law|council|ward/i.test(t) && 'Say what council will actually vote on: name the by-law or the ward.', x.place && !t.toLowerCase().includes(x.place.toLowerCase()) && `Put ${x.place} in the first line.`], second: (t) => [!/\d/.test(t) && 'Put a dollar figure in it: the city desk will ask.'] },
+  mla: { aide: (t) => [!/minister|premier|legislature|bill/i.test(t) && 'Name the minister or the bill: the legislature reads for that.'], second: (t, x) => [x.place && !t.toLowerCase().includes(x.place.toLowerCase()) && `Nobody in ${x.place} will see themselves in it.`] },
+  union: { aide: (t, x) => [x.employer && !t.includes(x.employer) && `Name ${x.employer}: the members want to see it in print.`, /\bstrike\b/i.test(t) && !/vote|mandate/i.test(t) && 'Do not say strike before the members have voted.'], second: (t) => [!/local|members|brothers|sisters/i.test(t) && 'Talk to the members, not about them.'] },
+  business: { aide: (t, x) => [x.company && !t.includes(x.company) && `The board will want ${x.company} named.`, /\blay-?offs?\b/i.test(t) && 'Never the word lay-off in a release: the board will have your hide.'], second: (t) => [!/\d/.test(t) && 'A figure: jobs, payroll, dollars invested.'] },
+  media: { aide: (t) => [!/["“]/.test(t) && 'The morgue has nothing on record from them: get a quotation.'] },
+  staffer: { aide: (t, x) => [x.principal && !t.includes(x.principal.split(' ').slice(-1)[0]) && `It goes out under ${x.principal}'s name: write it in that voice.`] },
+  organiser: { aide: (t) => [!/members|volunteers|riding/i.test(t) && 'The riding presidents read for one thing: what it asks of their volunteers.'], second: (t) => [!/\d/.test(t) && 'Give the field a number: members, captains, dollars.'] },
+  senator: { aide: (t) => [!/senate|committee|bill/i.test(t) && 'Say it is from the Senate: the clerk of the committee will want the bill named.'] },
+  lobbyist: { aide: (t) => [!/client|industry|jobs/i.test(t) && 'Name who it is for. A brief with no client is an opinion.'], second: (t) => [!/\d/.test(t) && 'Statistics Canada has a table for this: use it.'] },
+  candidate: { aide: (t, x) => [x.place && !t.toLowerCase().includes(x.place.toLowerCase()) && `Say ${x.place}: it is the riding you are asking.`] },
+});
+function crewNote(state, world, role, s, doc, text) {
+  const S = staffSlots(state), t = String(text || ''), P = pos(state), p = state.player;
+  const words = t.split(/\s+/).filter(Boolean).length;
+  const band = DOC_KINDS[doc.kind]?.wordBand || [60, 400];
+  const x = { place: p.present?.place || p.home?.town || null, employer: p.work?.employer || null, company: p.work?.company || null, principal: p.work?.principalName || null };
+  const h = [];
+  if (role === 'aide' && words < band[0]) h.push(`Too thin: it wants ${band[0]}–${band[1]} words.`);
+  if (role === 'aide' && words > band[1]) h.push('It runs long. Cut the second half of every paragraph.');
+  h.push(...(CREW_LOOKS[P]?.[role]?.(t, x) || []).filter(Boolean));
+  if (/\b(always|never|everyone|nobody)\b/i.test(t)) h.push('An absolute ("always", "never") is a gift to the other side. Soften it.');
+  const label = S?.roles[role]?.label || 'Staff';
+  return { role, label, name: s.name, title: `${s.name}, ${label.toLowerCase()}`, skill: s.skill, lines: h.slice(0, s.skill >= 4 ? 3 : 2), verdict: h.length > (role === 'aide' ? 0 : 1) ? 'Fix it first' : 'Good to go' };
+}
+/** Every position's staff read a written piece before it goes out (batch 8: needsStaffReview for all). */
+function crewReview(state, world, doc, text) {
+  const S = staffSlots(state);
+  if (!S) return null;
+  const notes = Object.entries(S.staff).filter(([, s]) => s).map(([role, s]) => crewNote(state, world, role, s, doc, text));
+  const missing = Object.keys(S.roles).filter((k) => !S.staff[k]).map((k) => S.roles[k].label.toLowerCase());
   const review = { week: state.week, notes, missing, ok: notes.every((n) => n.verdict === 'Good to go') };
   doc.staffReview = review;
   return review;
@@ -942,10 +1046,12 @@ export function openOfficeWeek(state, world) {
   for (const a of o.lobby.asks.filter((x) => x.status === 'open' && x.week < state.week - 1 && !(x.holdUntil >= state.week))) a.status = 'lapsed';
   progressQuests(state, world, state.week - 1);
   for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
+  if (!hasOffice(state)) for (const s of Object.values(staffSlots(state)?.staff || {})) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
   if (hasOffice(state)) newRequests(state, world, rng);
   // lobbyists come to every position where it makes sense; a lobbyist hears from the people they lobby
   tickLobby(state, world);
   if (FILE_POS.has(pos(state))) o.fileNews = tickFiles(state, world);
+  if (pos(state) === 'senator') o.fileNews = tickSenate(state, world);
   newApproach(state, world, rng);
   o.work = (o.work || []).filter((x) => x.week >= state.week - 12);
   offerQuests(state, world, rng);
@@ -988,7 +1094,7 @@ export function officeView(state, world) {
   const o = ensureOffice(state);
   const r = riding(state, world);
   return {
-    hasOffice: hasOffice(state), travel: travelFor(r), staff: o.staff, applicants: o.applicants, roles: STAFF_ROLES,
+    hasOffice: hasOffice(state), travel: travelFor(r), ...(() => { const S = staffSlots(state); return S ? { staff: S.staff, applicants: S.apps, roles: S.roles } : { staff: {}, applicants: {}, roles: {} }; })(),
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-10).reverse(), book: lobbyBook(state, world) },
     quests: o.quests.filter((q) => q.status === 'active').map((q) => ({ ...q, steps: q.steps.map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers.map((q) => ({ ...q, steps: (q.steps || []).map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })),

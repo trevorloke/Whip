@@ -22,6 +22,8 @@ import { roleLines } from './issuemeta.js';
 import { partyLines, partyView } from './party.js';
 import { conventionNow, conventionStatus } from './convscene.js';
 import { onNominationDay } from './office.js';
+import { civicScene } from './posfiles.js';
+import { senateScene } from './senate.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, k) => state.parties?.[k]?.short || PN[k] || k;
@@ -1134,6 +1136,16 @@ export function liveNow(state, world, { runsOn = true } = {}) {
     const R = world.ridingById[c.ridingId || p.ridingId];
     out.push({ id: 'nomination', href: '#nomination', label: c.kind === 'lost' && c.election ? `After ${R?.name || 'the election'}` : `The nomination in ${R?.name || 'your riding'}`, note: c.kind === 'lost' && c.election ? 'You lost the election. Decide what comes next: run again, go home, or go back to your old work.' : c.kind === 'lost' ? 'You lost the vote. Decide what comes next.' : c.kind === 'nomination' ? (c.meetingWeek != null && c.meetingWeek - state.week <= 0 ? 'The meeting is this week.' : 'Sign up members before the meeting.') : 'You won. See the count.', urgent: c.kind !== 'general' });
   }
+  // a senator's chamber: the bills at third reading, the government leader's questions, the committee, the letters
+  try {
+    const sv = senateScene(state, world);
+    if (sv) { const open = sv.bills.filter((b) => !b.mine).length; out.push({ id: 'senate', href: '#senate', label: 'The Red Chamber', note: `${sv.sitting ? 'The Senate sits.' : 'The Senate stands adjourned.'} ${open ? `${open} bill${open === 1 ? '' : 's'} at third reading; ` : ''}the committee on ${sv.committee.name} is on ${sv.committee.study}.`, urgent: sv.sitting && (!sv.qp.asked || open > 0) }); }
+  } catch { /* no Senate this week */ }
+  // a mayor's or provincial member's own election: the campaign weeks and the night after
+  try {
+    const cv = civicScene(state, world);
+    if (cv && cv.kind !== 'ahead') out.push({ id: 'civic', href: '#civic', label: cv.kind === 'night' ? `${cv.title}: the result` : cv.title, note: cv.kind === 'night' ? (cv.result.won ? `You won with ${cv.result.share} per cent.` : `You lost to ${cv.result.rival}.`) : cv.tonight ? 'Polling day is this week.' : `Polling day in ${cv.weeksLeft} week${cv.weeksLeft === 1 ? '' : 's'}: campaign against ${cv.rival}.`, urgent: cv.kind === 'campaign' && cv.actions.some((a) => !a.done) });
+  } catch { /* no election of the player's own */ }
   const last = (state.elections || []).slice(-1)[0];
   if (last && last.kind === 'general' && last.week >= state.week - 1) out.push({ id: 'night', href: '#night', label: 'Election night', note: 'Watch the results come in, province by province.', urgent: true });
   // the parties' policy conventions: the bid for the host city, the resolutions book, the three days and the vote

@@ -448,6 +448,8 @@ export function resolvePaper(state, world, week) {
       out.push({ kind: 'first', bill: b.id, title: b.title });
     } else if (it.kind === 'step' && b) {
       if (b.status !== 'active' || b.at !== it.stage || dissolved) continue;
+      // the Senate amended it (back to the Commons) or adjourned its debate (senate.js): it waits for its new day
+      if (it.stage === 'senate' && (b.senateHold ?? 0) > week) { b.due = b.senateHold; continue; }
       if (!reach(b, it.stage, week)) continue;
       if (it.stage === 'senate') { reach(b, 'assent', week); b.status = 'law'; b.at = null; b.due = null; out.push({ kind: 'assent', bill: b.id, title: b.title }); }
       else { b.at = NEXT[it.stage]; b.due = sittingAfter(world, week, 1); out.push({ kind: it.stage, bill: b.id, title: b.title }); }

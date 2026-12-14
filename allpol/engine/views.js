@@ -19,6 +19,7 @@
 // @typedef {{docId, band, score, Q, scores, flags, weakest, strongest, desk, held, preview, pickup, hansard?, heckle?, minister?, edge?, milestones}} DocResult
 // @typedef {{threadId, speaker:Who, reply, mood, expression, intent, deal, promise?, allowance, closed}} ExchangeResult
 // @typedef {{week, reveal:FrontPage|null, feed:Feed|null, ledger, commentary, doorstep, gossip, worldDesk, events, milestones, nextWeekTeaser, ending}} WrapView
+import { fillWork } from './posfiles.js';
 import { confidenceView } from './confidence.js';
 import { partyWhip, officersNow } from './ministry.js';
 import { whipOf } from './membership.js';
@@ -133,7 +134,7 @@ export function intrayView(state, world) {
     letters: state.inbox.letters.filter((l) => !l.answered).map((l) => ({ id: l.id, subject: l.subject, text: l.text, week: l.week, lapseWeek: l.lapseWeek, invite: l.invite || null, from: typeof l.from === 'string' ? who(state, world, l.from) || { name: l.from } : l.from, options: letterOptions(state, l), held: l.aide?.held ? { by: l.aide.name, title: l.aide.title, text: l.aide.text, week: l.aide.week } : null })),
     // what the aides answered lately, so the record of a letter shows the reply that went out
     answered: state.inbox.letters.filter((l) => l.answered && l.aide?.text && state.week - (l.answeredWeek ?? 0) <= 3).slice(-6).reverse().map((l) => ({ id: l.id, subject: l.subject, text: l.text, from: typeof l.from === 'string' ? who(state, world, l.from) || { name: l.from } : l.from, by: l.aide.name, title: l.aide.title, reply: l.aide.text, week: l.aide.week, declined: l.answered === 'aide-declined' })),
-    cards: state.hand.map((h) => { const c = world.cardById?.[h.cardId] || {}; return { cardId: h.cardId, title: c.title || '', text: c.text || '', choices: (c.choices || []).map((x) => ({ id: x.id, label: String(x.label || '').replace(/\s*\(\d+(?:\.\d+)? h\)\s*$/, ''), hours: x.hours || 0 })), expires: h.expires ?? null, npc: c.npcId ? who(state, world, c.npcId) : null, held: h.aide?.held ? { by: h.aide.name, title: h.aide.title, text: h.aide.text || null } : null }; }),
+    cards: state.hand.map((h) => { const c = world.cardById?.[h.cardId] || {}; return { cardId: h.cardId, title: fillWork(state, world, c.title || ''), text: fillWork(state, world, c.text || ''), choices: (c.choices || []).map((x) => ({ id: x.id, label: String(x.label || '').replace(/\s*\(\d+(?:\.\d+)? h\)\s*$/, ''), hours: x.hours || 0 })), expires: h.expires ?? null, npc: c.npcId ? who(state, world, c.npcId) : null, held: h.aide?.held ? { by: h.aide.name, title: h.aide.title, text: h.aide.text || null } : null }; }),
     storylets: state.inbox.storylets.filter((x) => !x.answered).map((x) => ({ id: x.id, title: x.title, text: x.text, choices: x.choices || [] })),
     arcs: { open: Object.values(state.arcs).filter((a) => a.status === 'open').map((a) => ({ id: a.id, title: a.title, status: a.status })), pitchable: safe(() => pitchable(state, world), []).map((t) => ({ id: t.id, title: t.title })) },
   };

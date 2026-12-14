@@ -33,7 +33,7 @@ export const LEGISLATURES = F({
 });
 
 /** A plausible name for a person of the region (names data; no real person). */
-function personName(world, rng, region = 'Ontario', lang = 'en', used = new Set()) {
+export function personName(world, rng, region = 'Ontario', lang = 'en', used = new Set()) {
   const L = lang === 'fr' ? 'fr' : 'en';
   for (let i = 0; i < 20; i++) {
     const g = rng.chance(0.3) ? 'f' : 'm';
@@ -491,7 +491,7 @@ export function fileAct(state, world, W, { band = 'fine', option = null, rng } =
       if (!L) break;
       L.round = (L.round || 0) + 1;
       if (opt === 'settle') { settleLocal(state, f, L, 'table'); lines.push(`Local ${L.no} settles with ${L.employer} at ${L.offer}% a year, against an ask of ${L.ask}%.`); d('patron.members', L.offer >= L.ask - 2 ? 2 : -2, `Settled at ${L.employer}`); wireText = `${L.employer} and ${f.union} Local ${L.no} in ${L.town} reach a settlement: ${L.offer}% a year.`; break; }
-      if (opt === 'vote') { L.status = 'vote'; L.voteWeek = state.week + 1; lines.push(`A strike vote is called at ${L.employer}; the ballots will be counted next week.`); d('patron.members', 1, 'A strike vote called'); wireText = `${f.union} calls a strike vote at ${L.employer} in ${L.town}.`; break; }
+      if (opt === 'vote') { L.status = 'vote'; L.voteWeek = state.week + 1; lines.push(`A strike vote is called at ${L.employer}; the ballots will be counted next week.`); d('patron.members', 1, 'A strike vote called'); wireText = `${cap1(f.union)} calls a strike vote at ${L.employer} in ${L.town}.`; break; }
       if (opt === 'campaign') { L.campaign = (L.campaign || 0) + (good ? 8 : 3); lines.push('You toured the shifts at the gate: the vote will be stronger for it.'); break; }
       if (opt === 'strike') { L.status = 'strike'; L.strikeWeek = state.week; d('press', 1, 'A strike called'); d('groups.business', -0.5, 'A strike called'); lines.push(`Local ${L.no} walks out at ${L.employer}. The pickets were up at six.`); wireText = `Strike at ${L.employer}: ${L.members.toLocaleString('en-CA')} members of ${f.union} Local ${L.no} walk out in ${L.town}.`; break; }
       // hold: the employer moves on a good day
@@ -567,7 +567,7 @@ export function tickFiles(state, world) {
         L.vote = { week: state.week, yes };
         if (yes > 50) { L.status = 'mandate'; L.offer = round(Math.min(L.ask, L.offer + 1 + gap * 0.15), 1); }
         else L.status = 'bargaining';
-        const t = `${f.union} Local ${L.no} votes ${yes} per cent ${yes > 50 ? 'in favour of a strike' : 'for a strike, short of a mandate'} at ${L.employer} in ${L.town}.${yes > 50 ? ` ${L.employer} improves its offer to ${L.offer}%.` : ''}`;
+        const t = `${cap1(f.union)} Local ${L.no} votes ${yes} per cent ${yes > 50 ? 'in favour of a strike' : 'for a strike, short of a mandate'} at ${L.employer} in ${L.town}.${yes > 50 ? ` ${L.employer} improves its offer to ${L.offer}%.` : ''}`;
         wire(state, t); out.push(t);
         movePatron(state, 'members', yes > 50 ? 2 : -2, `The strike vote at ${L.employer}`);
       } else if (L.status === 'strike') {
@@ -748,4 +748,21 @@ export function fileQuests(state, world) {
   if (P === 'staffer') { const pr = principalOf(state, world); if (pr) out.push({ id: `qf_principal_${state.week >> 3}`, title: `A good month for ${pr.name}`, text: `${pr.name} has a hard month ahead. Prepare the scrums, run the war room and brief the research bureau.`, steps: [{ activity: 'staff_scrum', times: 1 }, { activity: 'staff_warroom', times: 1 }, { activity: 'staff_research', times: 1 }], weeks: 6, reward: { 'patron.principal': 4 }, generated: true }); }
   if (P === 'organiser') out.push({ id: `qf_noms_${state.week >> 3}`, title: 'Fill an empty nomination', text: 'Find a candidate where the party has none, and run the meeting that nominates them.', steps: [{ activity: 'org_recruit', times: 1 }, { activity: 'org_nomination', times: 1 }], weeks: 6, reward: { 'patron.director': 4 }, generated: true });
   return out;
+}
+
+/** The builder's answers as words for a card or a line: {employer}, {company}, {principal}, {union}, {town}. */
+export function workVars(state, world) {
+  const p = state.player, w = p.work || {};
+  const f = p.files || {};
+  const lead = (f.locals || []).find((l) => l.status !== 'settled') || (f.locals || [])[0];
+  return {
+    employer: lead?.employer || w.employer || 'the company', company: w.company || 'the company', union: w.company && p.position === 'union' ? w.company : 'the union',
+    principal: w.principalName || 'Your principal', town: lead?.town || p.present?.place || p.home?.town || 'town',
+  };
+}
+/** Fill a text's {placeholders} from workVars (a sentence that starts with one gets a capital). */
+export function fillWork(state, world, text) {
+  if (!text || !/\{(employer|company|principal|union|town)\}/.test(text)) return text;
+  const v = workVars(state, world);
+  return String(text).replace(/\{(employer|company|principal|union|town)\}/g, (m, k) => v[k]).replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 }

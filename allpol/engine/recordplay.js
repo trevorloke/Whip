@@ -107,7 +107,8 @@ export function tickRecord(state, world) {
       state.inbox.slips.push({ id: `S-rec-vote-${state.week}`, from: p.staff.la, week: state.week, subject: mayor ? `${po.place} votes in ${weeksLeft} weeks` : `${PROV_NAME[po.prov]} votes in ${weeksLeft} weeks`, text: mayor ? `The municipal election is ${weeksLeft} weeks off. Council is ${{ with: 'with you', split: 'split', against: 'against you' }[po.council]}, and whoever means to run against you has started knocking on doors. Time at home now is worth more than time in Ottawa.` : `The provincial election is ${weeksLeft} weeks off and your seat is on the line with the rest. The party will want to know whether you are running again or going federal.`, options: ['R-noted'], lapseWeek: state.week + 2, kind: 'note', answered: false });
       out.push({ reminder: weeksLeft });
     }
-    if (weeksLeft <= 0 && !po.voted) {
+    // a mayor or provincial member in office fights the election as a live scene (posfiles.js tickCivic): not here too
+    if (weeksLeft <= 0 && !po.voted && !(p.files?.civic && ['mayor', 'mla'].includes(p.position))) {
       po.voted = state.week;
       const local = p.ridingDeferred ? (p.cityStanding?.[po.place] ?? 50) : p.meters.local;
       const strong = local + (po.council === 'with' ? 6 : po.council === 'against' ? -6 : 0) + (mayor ? 0 : (p.provincialStanding?.[po.prov] ?? 20) / 4);

@@ -167,14 +167,14 @@ test('a normal turn: "Have my aide answer the routine ones" on the in-tray and o
   } finally { await t.close(); }
 });
 
-test('a reporter\'s desk assistant: the same panel, in the Gallery\'s own words', async () => {
+test('a reporter\'s news clerk: the same panel, in the Gallery\'s own words', async () => {
   const t = await begin({ position: 'media', outlet: 'O-globe', ridingId: null, ridingDeferred: true }, 390);
   try {
     const { page, go, overflow, problems } = t;
     await go('#office/aides', 'section[data-aides]');
     await overflow('a reporter\'s aides page');
     const text = await page.locator('section[data-aides]').innerText();
-    assert.match(text, /your desk assistant/);
+    assert.match(text, /your news clerk/);
     assert.match(text, /Readers and viewers/); assert.match(text, /Sources/); assert.match(text, /Publicists and lobbyists/);
     assert.doesNotMatch(text, /Constituents|The party|riding staffer|Hill staffer|the Whip|Never speak to the press/i);
     assert.match(text, /my editor/i);

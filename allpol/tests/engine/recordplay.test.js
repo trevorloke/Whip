@@ -14,6 +14,7 @@ import { buildPayload, toBody, record as campaignRecord, speakerContext } from '
 import { merit } from '../../engine/careers.js';
 import { whoOf } from '../../engine/who.js';
 import { deskAnswer } from '../../engine/askgm.js';
+import { tickFiles } from '../../engine/posfiles.js';
 import { tickRecord, recordQuests, raceSupport, presentLean, recordBrief, recordReach } from '../../engine/recordplay.js';
 import { reachChance } from '../../engine/conversations.js';
 import { chooseRiding } from '../../engine/office.js';
@@ -173,9 +174,16 @@ test('a former Premier brings delegates to a leadership race; a sitting mayor wo
   gm.state.date = '1980-07-23'; gm.state.week = 60;
   assert.ok(tickRecord(gm.state, w).some((o) => o.reminder === 12));
   assert.ok(gm.state.inbox.slips.some((x) => /Truro votes in 12 weeks/.test(x.subject)));
+  // batch 8: the mayor's own files hold the same election as a live scene (posfiles.js civic): due on the record's
+  // date, fought there, and never counted twice by the record
+  const due = gm.state.player.files.civic.dueWeek;
+  assert.ok(Math.abs(due - 73) <= 2, `the civic election is due with the record's (${due})`);
   gm.state.date = '1980-10-20'; gm.state.week = 73;
   const out = tickRecord(gm.state, w);
-  assert.ok(out.some((o) => /Murdoch Fraser is returned as mayor of Truro/.test(o.wire || '')));
+  assert.ok(!out.some((o) => /returned as mayor/.test(o.wire || '')), 'no second, record-side vote');
+  gm.state.player.files.civic.dueWeek = gm.state.week;
+  const ran = tickFiles(gm.state, w);
+  assert.ok(ran.some((t) => /mayor of Truro with [\d.]+ per cent/.test(t)), ran.join(' | '));
   assert.match(q.present.nextElection, /^1983-/);
   assert.deepEqual(gm.invariants(), []);
 });

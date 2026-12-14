@@ -1878,7 +1878,7 @@
   "urgent": false,
   "expiresAfter": 3,
   "title": "A wildcat walkout",
-  "text": "The night shift at the bearing plant walked out at three in the morning over a firing. It is illegal under the contract, and the company has a lawyer at the labour board by nine.",
+  "text": "The night shift at {employer} walked out at three in the morning over a firing. It is illegal under the contract, and the company has a lawyer at the labour board by nine.",
   "choices": [
    {
     "id": "back",
@@ -1918,7 +1918,7 @@
   "urgent": false,
   "expiresAfter": 3,
   "title": "A plant closure",
-  "text": "Head office in Cleveland announced the plant will close in ninety days. Four hundred members, and the youngest has eleven years in.",
+  "text": "Head office says the {employer} plant in {town} will close in ninety days. Four hundred members, and the youngest has eleven years in.",
   "choices": [
    {
     "id": "fight",
@@ -2123,7 +2123,7 @@
   "urgent": false,
   "expiresAfter": 3,
   "title": "Layoffs at the plant",
-  "text": "The bank wants the payroll cut by a tenth before it renews the line of credit. The union president has already heard.",
+  "text": "The bank wants the payroll at {company} cut by a tenth before it renews the line of credit. The union president has already heard.",
   "choices": [
    {
     "id": "cut",
@@ -2161,7 +2161,7 @@
   "urgent": false,
   "expiresAfter": 3,
   "title": "A takeover offer",
-  "text": "A conglomerate in Montreal has offered a third above the share price. The board meets on Monday and the founder's family will not take your calls.",
+  "text": "A conglomerate in Montreal has offered a third above the share price for {company}. The board meets on Monday and the founder's family will not take your calls.",
   "choices": [
    {
     "id": "board",
@@ -2493,7 +2493,7 @@
   "urgent": false,
   "expiresAfter": 3,
   "title": "The principal's 11 p.m. gaffe",
-  "text": "Your principal said something at a riding dinner that is now on the eleven o'clock news. The phones start at six; the Gallery wants a clarification by seven.",
+  "text": "{principal} said something at a riding dinner that is now on the eleven o'clock news. The phones start at six; the Gallery wants a clarification by seven.",
   "choices": [
    {
     "id": "clean",
@@ -2529,7 +2529,7 @@
   "urgent": false,
   "expiresAfter": 3,
   "title": "A hostile scrum on Thursday",
-  "text": "The story about the department's contracts is not going away. Your principal walks out of the chamber into the cameras on Thursday.",
+  "text": "The story about the department's contracts is not going away. {principal} walks out of the chamber into the cameras on Thursday.",
   "choices": [
    {
     "id": "prep",

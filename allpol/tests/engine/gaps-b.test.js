@@ -303,7 +303,7 @@ test('B1: lobbyists come to every position with an ask that fits it; agreeing is
     assert.ok(step.activity, `${position}: the promise has a step`);
     if (position === 'media') assert.ok(g.notebook().some((q) => q.background && q.tip), 'a reporter gets the lobbyist as a source, on background');
   }
-  assert.match(seen.senator, /Senate/); assert.match(seen.media, /Gallery|write/); assert.match(seen.mayor, /town|city hall/); assert.match(seen.staffer, /principal/);
+  assert.match(seen.senator, /Senate/); assert.match(seen.media, /Gallery|write/); assert.match(seen.mayor, /town|city hall/); assert.match(seen.staffer, /principal|calendar|weekend reading/);
   assert.ok(new Set(Object.values(seen)).size >= 8, 'the ask fits the position');
 });
 

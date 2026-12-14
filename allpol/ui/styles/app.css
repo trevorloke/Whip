@@ -826,6 +826,7 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-seg { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; color: #fff; font: 400 13px var(--u-display); }
 .ui-seg + .ui-seg { border-left: 2px solid var(--u-edge); }
 .ui-seg--PC { background: var(--u-pc); } .ui-seg--LIB { background: var(--u-lib); } .ui-seg--NDP { background: var(--u-orange); color: #2a1c18; } .ui-seg--SC { background: var(--u-sc); } .ui-seg--OTH { background: #5d6675; } .ui-seg--vacant { background: #b8ab92; color: #2a1c18; }
+.ui-seg--mine { background: var(--u-gold, #b8862b); } .ui-seg--rival { background: #5d6675; }
 .ui-seatbar-maj { position: absolute; top: -8px; bottom: -8px; width: 0; border-left: 3px dashed var(--u-edge); }
 .ui-seatbar-maj span { position: absolute; top: 100%; left: 0; transform: translateX(-50%); white-space: nowrap; margin-top: 2px; font: 700 11px var(--u-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--u-text); }
 .ui-seats svg { width: 100%; height: auto; }

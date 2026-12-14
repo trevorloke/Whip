@@ -24,6 +24,8 @@ export function render({ sub, args }) {
   if (sub === 'seat') return seat();
   if (sub === 'by') return byElection(args[0]);
   if (sub === 'night') return night(args[0]);
+  if (sub === 'civic') return civic();
+  if (sub === 'senate') return senate();
   return index();
 }
 
@@ -239,6 +241,41 @@ function seat() {
   ${sc.called.length ? `<div class="ui-panel"><h2>Or a seat already vacant</h2><ul class="ui-live-trail">${sc.called.map((b) => `<li><b>${esc(b.name)}</b>: a by-election is called, polling day ${esc(inWeekOf(b.pollingWeek))}. <a href="#polls">Stand there ›</a></li>`).join('')}</ul></div>` : ''}${back}</section>`;
 }
 
+// ------------------------------------------------------------------------------------------------ a mayor's or provincial member's own election
+function civic() {
+  const sc = g().live('civic');
+  const head = (k, t, p) => `<header class="ui-pagehead"><p class="ui-kicker">${esc(k)}</p><h1>${esc(t)}</h1><p>${p}</p></header>`;
+  if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>Your election</h1><p>A mayor or a provincial member faces the voters on a calendar of their own. You hold no such office.</p></div>${back}</section>`;
+  const council = sc.council ? `<div class="ui-panel" data-civic-council><h2>Council</h2><ul class="ui-live-trail">${sc.council.map((m) => `<li><b>${esc(m.name)}</b> <small>${esc(m.ward)}</small> <span class="ui-chip ${m.lean === 'with you' ? 'ui-chip--pmb' : m.lean === 'against you' ? 'ui-chip--whip' : 'ui-chip--question'}">${esc(m.lean)}</span>${m.fresh ? ' <small>newly elected</small>' : ''}</li>`).join('')}</ul></div>` : '';
+  if (sc.kind === 'ahead') return `<section class="ui-live" data-civic="ahead">${head(sc.mayor ? 'City hall' : 'The legislature', sc.title, `Polling day is ${esc(inWeekOf(sc.week))}, ${esc(sc.weeksLeft)} weeks away. The campaign opens five weeks before it.`)}${back}</section>`;
+  if (sc.kind === 'night') {
+    const r = sc.result;
+    return `<section class="ui-live" data-civic="night">${head(`${sc.title} · ${esc(weekOfLabel(r.week))}`, r.won ? 'You won' : 'You lost', `${esc(r.share)} per cent for you against ${esc(r.rival)}. ${esc(r.council || r.seats || '')}${r.government ? `; the government is ${esc(r.government)}.` : '.'}`)}
+    <div class="ui-panel">${art.stamp(r.won ? 'ELECTED' : 'DEFEATED', { tone: r.won ? '#2f8a4c' : '#a33', size: 130 })}</div>${council}${back}</section>`;
+  }
+  const bar = `<ul class="ui-sharebars"><li class="is-mine"><span class="ui-sb-name">You</span><span class="ui-sb-track"><span class="ui-seg--mine" style="width:${esc(sc.estimate.mine)}%"></span></span><b>${esc(sc.estimate.mine)}%</b></li><li><span class="ui-sb-name">${esc(sc.rival)}</span><span class="ui-sb-track"><span class="ui-seg--rival" style="width:${esc(sc.estimate.theirs)}%"></span></span><b>${esc(sc.estimate.theirs)}%</b></li></ul>`;
+  const acts = sc.actions.map((a) => ({ id: a.id, label: `${a.label}${a.done ? ' (done this week)' : ''}`, preview: `${a.note} ${a.hours} h${a.cost ? `, $${a.cost.toLocaleString('en-CA')}` : ''}.` }));
+  return `<section class="ui-live ui-nom" data-civic="campaign">${head(sc.mayor ? `${sc.place} · the municipal election` : `${sc.place} · the provincial election`, sc.tonight ? 'Polling day is this week' : `Polling day in ${sc.weeksLeft} week${sc.weeksLeft === 1 ? '' : 's'}`, `You against ${esc(sc.rival)}.`)}
+  <div class="ui-panel"><h2>Where it stands</h2>${bar}<p class="ui-dim">Your campaign manager's count if the vote were held today.</p></div>
+  <div class="ui-panel ui-live-yours"><h2>${art.icon('star', { size: 20 })} This week</h2>${opts(acts, 'civic-act')}${sc.tonight ? '<p><a class="ui-btn ui-btn--gold" href="#office/end">End the turn and count the votes ›</a></p>' : ''}</div>
+  ${council}${sc.log.length ? `<div class="ui-panel"><h2>The campaign so far</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${back}</section>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the Red Chamber
+function senate() {
+  const sc = g().live('senate');
+  if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>The Senate</h1><p>The Red Chamber is for senators. You can watch its bills on the Order Paper.</p></div>${back}</section>`;
+  const head = `<header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The Senate · ${esc(sc.division ? `the division of ${sc.division}, ${sc.prov}` : sc.prov)}</p><h1>The Red Chamber</h1><p>${sc.sitting ? 'The Senate sits this week.' : 'The Senate stands adjourned; the committees and the letters do not.'} ${esc(sc.hoursThisWeek)} h of Senate work this week, ${esc(sc.hoursTotal)} h in all.</p></header>`;
+  const qp = `<div class="ui-panel" data-senate-qp><h2>${art.icon('microphone', { size: 20 })} Question Period</h2><p class="ui-help">Questions go to ${esc(sc.leader)}, Leader of the Government in the Senate. One a week, 2 h.</p>${!sc.sitting ? '<p class="ui-dim">Not while the Senate is adjourned.</p>' : sc.qp.asked ? '<p class="ui-ok">You have put your question this week.</p>' : opts(sc.qp.topics.map((t) => ({ id: t.id, label: t.title, preview: t.file ? `The ${t.file} file.` : 'The bill before the Senate.' })), 'senate-qp')}</div>`;
+  const bills = `<div class="ui-panel" data-senate-bills><h2>${art.icon('scroll', { size: 20 })} Third reading</h2>${sc.bills.length ? sc.bills.map((b) => `<article class="ui-live-cand"><div><h3>Bill ${esc(b.id)}: ${esc(b.title)}</h3>${b.amended ? '<p class="ui-chip ui-chip--question">Amended by the Senate</p>' : ''}${b.mine ? `<p class="ui-ok">Your say: ${esc(b.mine)}.</p>` : opts(b.options, 'senate-vote', { data: ` data-bill="${esc(b.id)}"` })}</div></article>`).join('') : '<p class="ui-dim">No Commons bill is before the Senate this week. They come up from the House after third reading there.</p>'}</div>`;
+  const c = sc.committee;
+  const com = `<div class="ui-panel" data-senate-committee><h2>${art.icon('gavel', { size: 20 })} The Standing Committee on ${esc(c.name)}</h2><p>Chaired by ${esc(c.chair)}. The study: <b>${esc(c.study)}</b>, ${esc(c.hearings)} of ${esc(c.need)} hearings held.</p>${c.witnesses.length ? `<ul class="ui-live-trail">${c.witnesses.map((w) => `<li>${esc(w.name)}, ${esc(w.from)}</li>`).join('')}</ul>` : ''}${c.done ? '<p class="ui-ok">The committee has met this week.</p>' : `<div class="ui-tray-acts">${c.canReport ? '<button type="button" class="ui-btn ui-btn--gold" data-action="senate-com" data-id="report">Write and table the report (5 h)</button>' : '<button type="button" class="ui-btn" data-action="senate-com" data-id="hearing">Sit for a hearing (4 h)</button>'}</div>`}${c.reports.length ? `<h3>Reports tabled</h3><ul class="ui-live-trail">${c.reports.map((r) => `<li><small>${esc(weekOfLabel(r.week))}</small> ${esc(r.title)}</li>`).join('')}</ul>` : ''}</div>`;
+  const L = sc.letters;
+  const letters = `<div class="ui-panel" data-senate-letters><h2>${art.icon('envelope', { size: 20 })} Letters from ${esc(L.list[0]?.where || sc.prov)}</h2><ul class="ui-live-trail">${L.list.map((x) => `<li>From ${esc(x.from)}</li>`).join('')}</ul>${L.done ? '<p class="ui-ok">Answered this week.</p>' : '<button type="button" class="ui-btn" data-action="senate-letters">Answer them (2 h)</button>'} <span class="ui-dim">${esc(L.answered)} answered in all.</span></div>`;
+  const log = sc.log.length ? `<div class="ui-panel"><h2>Lately</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : '';
+  return `<section class="ui-live ui-senate" data-senate>${head}${bills}${qp}${com}${letters}${log}${back}</section>`;
+}
+
 // ------------------------------------------------------------------------------------------------ election night
 const NIGHT = [['Atlantic Canada', ['NL', 'PE', 'NS', 'NB'], '8:00 p.m. Atlantic'], ['Quebec', ['QC'], '8:00 p.m. Eastern'], ['Ontario', ['ON'], '8:00 p.m. Eastern'], ['The Prairies', ['MB', 'SK', 'AB'], '8:00 p.m. Mountain'], ['British Columbia and the North', ['BC', 'YT', 'NT'], '8:00 p.m. Pacific']];
 function night(arg) {
@@ -295,6 +332,11 @@ export async function onAction(act, el) {
     if (!r.ok && r.confirm) { if (!window.confirm(r.error)) return true; r = g().liveAct('by', 'run-confirm', el.dataset.rid); }
     say(r, 'milestone'); again(); return true;
   }
+  if (act === 'senate-qp') { say(g().liveAct('senate', 'qp', el.dataset.id), 'milestone'); again(); return true; }
+  if (act === 'senate-vote') { say(g().liveAct('senate', 'vote', el.dataset.bill, el.dataset.id), 'milestone'); again(); return true; }
+  if (act === 'senate-com') { say(g().liveAct('senate', el.dataset.id), 'milestone'); again(); return true; }
+  if (act === 'senate-letters') { say(g().liveAct('senate', 'letters')); again(); return true; }
+  if (act === 'civic-act') { say(g().liveAct('civic', el.dataset.id), 'milestone'); again(); return true; }
   if (act === 'seat-act') { const r = g().liveAct('seat', el.dataset.id); say(r, 'milestone'); again(); return true; }
   if (act === 'nom-speech') { say(g().liveAct('nomination', 'speech', el.dataset.id)); again(); return true; }
   return false;

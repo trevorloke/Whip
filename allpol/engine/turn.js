@@ -1,6 +1,7 @@
 // The weekly turn (ARCH §6): beginWeek (code only), the open phase (api.js), resolveWeek in strict code order
 // (§6.3), the one world_turn call, the feed and the wrap; fast-forward batches; NMR holds; the M1a set pieces and
 // the chapter end; and the code-only continuation (to 1981) for the M0 sims.
+import { fillWork } from './posfiles.js';
 import { convSlots } from './convscene.js';
 import { worldEventsDue, currentNamesDeep, fitAnchor } from './history.js';
 import { CAUCUS_SKIP, HOUSE, WEEKLY, SOCIAL, NMR, STRESS } from './rules/balance.js';
@@ -141,7 +142,7 @@ export function briefing(state, world) {
   for (const arc of Object.values(state.arcs).filter((a) => a.status === 'open').slice(0, 2)) hooks.push({ id: `h_arc_${arc.id}`, label: `${arc.title}: work on it`, action: { type: 'activity', ref: 'arc_work' } });
   const slip = state.inbox.slips.find((s) => !s.answered && s.kind === 'opener');
   if (slip) hooks.push({ id: `h_slip_${slip.id}`, label: slip.subject, action: { type: 'thread', ref: slip.id } });
-  if (state.hand[0]) hooks.push({ id: `h_card_${state.hand[0].cardId}`, label: truncWords(world.cardById[state.hand[0].cardId]?.text || '', 14) || 'A card', action: { type: 'card', ref: state.hand[0].cardId } });
+  if (state.hand[0]) hooks.push({ id: `h_card_${state.hand[0].cardId}`, label: truncWords(fillWork(state, world, world.cardById[state.hand[0].cardId]?.text || ''), 14) || 'A card', action: { type: 'card', ref: state.hand[0].cardId } });
   const vote = state.house.pendingVotes.find((x) => x.confidence);
   const bigCall = vote ? { label: `The vote: ${vote.motion}`, action: { type: 'screen', ref: `vote:${vote.id}` } } : qp ? { label: 'Write your question', action: { type: 'compose', ref: 'qp_question' } } : null;
   const instHooks = (() => { try { return institutionHooks(state, world); } catch { return []; } })();
