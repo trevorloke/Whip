@@ -10,6 +10,7 @@ import { openWaiting } from '../kit/waiting.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
 import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesAction } from '../kit/away.js';
 import { partyPanel } from './party.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 export function render({ args }) {
   if (S.route.name === 'intray') return intray();
@@ -257,7 +258,7 @@ export async function onAction(act, el) {
   if (act === 'quest') { const r = g().takeQuest(el.dataset.id); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
   if (act === 'staff-open') { g().openHiring(el.dataset.role); touch(); S.keepScroll = true; S.render(); return true; }
   if (act === 'staff-hire') { const r = g().hireStaff(el.dataset.role, el.dataset.id); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
-  if (act === 'staff-fire') { if (!confirm('Let this staffer go?')) return true; const r = g().fireStaff(el.dataset.role); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
+  if (act === 'staff-fire') { if (!(await confirmDialog({ title: 'Let this staffer go?', body: 'The desk stays empty until you hire someone else.', confirm: 'Let them go', cancel: 'Keep them', danger: true }))) return true; const r = g().fireStaff(el.dataset.role); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
   if (act === 'staff-focus') { const r = g().staffFocus(el.dataset.role, el.dataset.focus); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
   if (act === 'staff-manage') { const r = g().manageStaff(el.dataset.role, el.dataset.how); touch(); toast(esc(r.text || r.error || '')); S.keepScroll = true; S.render(); return true; }
   if (act === 'plan-take' || act === 'plan-take-edit') { const r = takeSuggestion(); if (r.work?.length) toast(esc(`Done as proposed: ${r.work.filter((w) => w.ok).map((w) => (g().office().work.find((x) => x.id === w.id)?.label || w.id)).join('; ') || 'nothing (no hours left)'}. The accounts are under "Before the writ".`)); if (r.ok !== false) g().office().proposal && (st().player.office.proposal.status = 'accepted'); if (act === 'plan-take-edit' && r.ok !== false) toast('On the desk: change any line with − and +, or drop it.'); if (r.ok === false) toast(esc((r.errors || []).join(' ')), { kind: 'warn' }); S.keepScroll = true; S.render(); return true; }

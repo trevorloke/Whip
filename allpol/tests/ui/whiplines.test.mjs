@@ -18,7 +18,7 @@ test('a Liberal member is whipped NAY on a government bill, everywhere the line 
     page.setDefaultTimeout(20000);
     page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
     page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-    page.on('dialog', (d) => d.accept());
+    await page.addInitScript(() => { new MutationObserver(() => document.querySelector('[data-dialog-ok]')?.click()).observe(document, { childList: true, subtree: true }); }); // every question the game asks is answered yes
     await page.goto(`${srv.url}?gm=desk&seed=31`);
     await page.waitForSelector('.ui-title');
     await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'lib_montreal_notaire'); globalThis.__ALLPOL__.creation = { ...a.choices }; });

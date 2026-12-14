@@ -7,6 +7,7 @@ import { shareBars } from './elections.js';
 import { partyTag, seatsWord, dayLabel, partyName } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 const step = {}; // how far each scene has been revealed, by scene key
 const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
@@ -329,7 +330,7 @@ export async function onAction(act, el) {
   if (act === 'by-act') {
     let r = g().liveAct('by', el.dataset.id, el.dataset.rid);
     // moving from a riding already chosen drops the candidacy there: the player confirms it first
-    if (!r.ok && r.confirm) { if (!window.confirm(r.error)) return true; r = g().liveAct('by', 'run-confirm', el.dataset.rid); }
+    if (!r.ok && r.confirm) { if (!(await confirmDialog({ title: 'Stand here instead?', body: r.error, confirm: 'Stand here', cancel: 'Stay put', danger: true }))) return true; r = g().liveAct('by', 'run-confirm', el.dataset.rid); }
     say(r, 'milestone'); again(); return true;
   }
   if (act === 'senate-qp') { say(g().liveAct('senate', 'qp', el.dataset.id), 'milestone'); again(); return true; }

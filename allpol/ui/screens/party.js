@@ -4,6 +4,7 @@
 // with the real consequences before you confirm; applying to another party and pressing the case while it decides;
 // invitations; and, for a leader, the cases and applicants that wait on you. A Gallery reporter never sees it.
 import { S, g, st, art, esc, toast, who, weekOfLabel } from '../core.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 const F = { reason: 'principle', party: null, approach: 'quiet', goBetween: null, sponsors: [], post: '', nomination: '', debts: false, style: 'walk', ask: 'post' };
 const face = (id, size = 'sm') => { try { const w = id ? who(id) : null; return w ? art.face(w, { size }) : ''; } catch { return ''; } };
@@ -246,7 +247,7 @@ export async function onAction(act, el) {
   if (act === 'party-debts') { F.debts = !!el.checked; keep('party-letter'); again(); return true; }
   if (act === 'party-leave') {
     const v = G.party();
-    if (!confirm(`Leave the ${v.leave.partyName} party now and sit as an independent? This cannot be taken back.`)) return true;
+    if (!(await confirmDialog({ title: `Leave the ${v.leave.partyName} party?`, body: 'You will sit as an independent from today. This cannot be taken back.', confirm: 'Leave the party', cancel: 'Stay', danger: true }))) return true;
     const r = say(G.partyAct('leave', { reason: F.reason, text: val('party-reason') }), 'milestone');
     if (r.ok) goTo('#party'); else again();
     return true;
@@ -255,13 +256,13 @@ export async function onAction(act, el) {
   if (act === 'party-return') { say(G.partyAct('ask-return'), 'milestone'); again(); return true; }
   if (act === 'party-hearing') {
     const id = el.dataset.id;
-    if (id === 'walk' && !confirm('Walk out and leave the party? This cannot be taken back.')) return true;
+    if (id === 'walk' && !(await confirmDialog({ title: 'Walk out of the hearing?', body: 'You leave the party with it. This cannot be taken back.', confirm: 'Walk out', cancel: 'Stay in the room', danger: true }))) return true;
     const r = say(G.partyAct('hearing', { act: id, arg: id === 'defend' ? val('party-defence') : id === 'walk' ? val('party-walk') : el.dataset.arg || null }), id === 'decide' || id === 'walk' ? 'milestone' : 'info');
     if (r.ok && (id === 'walk' || (id === 'decide' && r.outcome === 'expelled'))) goTo('#party'); else { S.liveScroll = true; again(); }
     return true;
   }
   if (act === 'party-found') {
-    if (!confirm('Found a new party? You leave your own party (and any post in it) and lead the new one.')) return true;
+    if (!(await confirmDialog({ title: 'Found a new party?', body: 'You leave your own party, and any post in it, and lead the new one.', confirm: 'Found the party', cancel: 'Not yet', danger: true }))) return true;
     const r = say(G.partyAct('found', { template: el.dataset.id, name: val('party-found-name') }), 'milestone');
     again();
     return true;
@@ -272,7 +273,7 @@ export async function onAction(act, el) {
     return true;
   }
   if (act === 'party-press') { say(G.partyAct('press', { act: el.dataset.id, text: val('party-letter') })); again(); return true; }
-  if (act === 'party-withdraw') { if (!confirm('Withdraw? They will remember that you asked and then walked away.')) return true; say(G.partyAct('withdraw')); again(); return true; }
+  if (act === 'party-withdraw') { if (!(await confirmDialog({ title: 'Withdraw your application?', body: 'They will remember that you asked and then walked away.', confirm: 'Withdraw', cancel: 'Leave it in', danger: true }))) return true; say(G.partyAct('withdraw')); again(); return true; }
   if (act === 'party-take') { const r = say(G.partyAct('take-offer', { style: F.style, reason: 'principle', text: val('party-reason') }), 'milestone'); if (r.ok) goTo('#party'); else again(); return true; }
   if (act === 'party-decline') { say(G.partyAct('decline-offer')); again(); return true; }
   if (act === 'party-ack') { G.partyAct('ack-application'); again(); return true; }

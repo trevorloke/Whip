@@ -1,6 +1,7 @@
 // AllPol client: boot, the hash router, the forum chrome (header, ticker, tabs, side panel), and the global
 // click delegation. Screens live in ui/screens/*.js and export render(args) → html and optionally mount(el, args).
-import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer } from './core.js';
+import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, clearToasts, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer } from './core.js';
+import { closeDialog } from './kit/dialog.js';
 import { loadWorld, loadGame, listSaves } from '../engine/api.js';
 import * as title from './screens/title.js';
 import * as create from './screens/create.js';
@@ -77,6 +78,7 @@ function syncParties(state) {
   if (!el) { el = document.createElement('style'); el.id = 'ap-party-colours'; document.head.appendChild(el); }
   el.textContent = rules.join('\n');
 }
+let shownHash = null;
 export async function render() {
   // A render asked for while one is drawing (a screen's mount that has just read its saves) runs right after it.
   if (rendering) { again = true; return; }
@@ -84,6 +86,8 @@ export async function render() {
   try {
     const prevRoute = S.route?.name;
     S.route = parse();
+    // a new page: strips left from the page before are cleared, and an unanswered question is a cancel
+    if (location.hash !== shownHash) { shownHash = location.hash; clearToasts(); closeDialog(); }
     // leaving the game for the Home menu always saves it first (and the title then lists it as it is now)
     if (S.route.name === 'title' && prevRoute !== 'title') { title.enter(); if (S.game) { try { await S.game.flushAutosave(true); } catch { /* storage */ } } }
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;

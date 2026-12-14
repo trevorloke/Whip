@@ -6,6 +6,7 @@ import { loadSlot } from './title.js';
 import { exportSave } from './week.js';
 import { ui as forumUi } from '../forum/store.js';
 import { setSignature } from '../forum/people.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 let saves = null;
 let credits = null;
@@ -81,7 +82,7 @@ export async function onAction(act, el) {
   if (act === 'load-slot') { await loadSlot(el.dataset.slot); return true; }
   if (act === 'game-successor') {
     const mode = el.dataset.mode === 'death' ? 'death' : 'retire';
-    if (!confirm(mode === 'death' ? `${st().player.name} dies. You will read the obituary, then choose who picks up the story. Continue?` : `${st().player.name} retires from public life. You will read the farewell, then choose who picks up the story. Continue?`)) return true;
+    if (!(await confirmDialog(mode === 'death' ? { title: `${st().player.name} dies`, body: 'You will read the obituary, then choose who picks up the story.', confirm: 'Write the obituary', cancel: 'Not yet', danger: true } : { title: `${st().player.name} retires`, body: 'You will read the farewell, then choose who picks up the story.', confirm: 'Retire from public life', cancel: 'Not yet', danger: true }))) return true;
     // the papers print the obituary (or the farewell) from the record; the new character is chosen from that page
     g().endCharacter(mode); touch(); S.successor = null; S.creation = null; location.hash = '#end'; return true;
   }

@@ -8,6 +8,7 @@ import { listSaves, loadGame, importSave, deleteSave } from '../../engine/api.js
 import { POSITION_CARDS } from '../../engine/life.js';
 import { titlePoster } from '../kit/scene.js';
 import { exportSave } from './week.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 let saves = [];
 let sig = '';
@@ -111,7 +112,7 @@ export async function onAction(act, el) {
   if (act === 'title-load') { await loadSlot(el.dataset.slot); return true; }
   if (act === 'title-delete') {
     const x = saves.find((y) => y.slot === el.dataset.slot);
-    if (!x || !confirm(`Delete the save of ${x.player || 'this character'} (${gameDate(x)})? This cannot be undone; export it first to keep a copy.`)) return true;
+    if (!x || !(await confirmDialog({ title: 'Delete this save?', body: `The save of ${x.player || 'this character'} (${gameDate(x)}) will be gone for good. Export it first to keep a copy.`, confirm: 'Delete the save', cancel: 'Keep it', danger: true }))) return true;
     if (S.game && S.game.slot === x.slot) { toast('That game is open now: go back to it, or start another, before deleting its save.', { kind: 'warn' }); return true; }
     await deleteSave(x.slot); sig = ''; toast('Save deleted.'); await relist(); return true;
   }

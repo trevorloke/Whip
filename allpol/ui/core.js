@@ -178,19 +178,61 @@ export const partyName = (p) => (p && PARTY[p] ? PARTY[p].name : p || '');
 // ------------------------------------------------------------------------------------------------ small DOM helpers
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-export function toast(html, { kind = 'info', ms = 4200 } = {}) {
+// Toasts are telegram strips in one lane directly under the header: one on screen at a time, the rest queued. A
+// new one waits until the strip on screen has had a moment to be read, then takes its place; a route change clears
+// whatever was left from the page before (strips born with that same click are kept).
+const TOAST = { queue: [], el: null, at: 0, timer: null, MIN: 1200 };
+function toastLane() {
   const box = document.getElementById('ui-toasts');
-  if (!box) return;
+  if (!box) return null;
+  // the lane hangs under the header (the nameplate, or the Wire under it), wherever the page is scrolled
+  const bar = document.querySelector('.ui-wire') || document.querySelector('.ui-hero, .pr-plate');
+  const under = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+  box.style.setProperty('--toast-top', `${Math.max(8, under + 8)}px`);
+  return box;
+}
+function toastOut(el, fast) {
+  if (!el || el.dataset.out) return;
+  el.dataset.out = '1';
+  el.classList.add('is-out');
+  setTimeout(() => el.remove(), fast ? 0 : 200);
+}
+function toastNext() {
+  clearTimeout(TOAST.timer); TOAST.timer = null;
+  const box = toastLane();
+  if (!box) { TOAST.queue = []; return; }
+  if (TOAST.el && !TOAST.el.isConnected) TOAST.el = null;
+  if (!TOAST.queue.length) return;
+  // a sunburst has the page: the strip waits until it has gone, so one event is never announced twice at once
+  if (document.querySelector('.ui-burst:not(.is-out)')) { TOAST.timer = setTimeout(toastNext, 250); return; }
+  const wait = TOAST.el ? TOAST.MIN - (Date.now() - TOAST.at) : 0;
+  if (wait > 0) { TOAST.timer = setTimeout(toastNext, wait); return; }
+  if (TOAST.el) toastOut(TOAST.el, true);
+  const t = TOAST.queue.shift();
   const el = document.createElement('div');
-  el.className = `ui-toast ui-toast--${kind}`;
+  el.className = `ui-toast ui-toast--${t.kind}`;
   el.setAttribute('role', 'status');
-  el.innerHTML = html;
-  el.title = 'Click to dismiss';
-  const out = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 400); };
-  el.addEventListener('click', out, { once: true });
+  el.dataset.born = String(t.born);
+  el.innerHTML = `<div class="ui-toast-text">${t.html}</div><button type="button" class="ui-toast-x" aria-label="Dismiss">×</button>`;
+  el.querySelector('.ui-toast-x').addEventListener('click', (e) => { e.stopPropagation(); toastOut(el); if (TOAST.el === el) { TOAST.el = null; toastNext(); } });
   box.appendChild(el);
-  while (box.children.length > 2) box.firstElementChild.remove();
-  setTimeout(out, ms);
+  TOAST.el = el; TOAST.at = Date.now();
+  setTimeout(() => { toastOut(el); if (TOAST.el === el) { TOAST.el = null; toastNext(); } }, t.ms);
+  if (TOAST.queue.length) TOAST.timer = setTimeout(toastNext, TOAST.MIN);
+}
+export function toast(html, { kind = 'info', ms = 4200 } = {}) {
+  if (!document.getElementById('ui-toasts')) return;
+  TOAST.queue.push({ html, kind, ms, born: Date.now() });
+  if (TOAST.queue.length > 4) TOAST.queue.splice(0, TOAST.queue.length - 4); // a backlog is never read: keep the latest
+  toastNext();
+}
+/** A route change: strips left over from the page before are cleared; ones born in the last moment (the click that navigated) stay. */
+export function clearToasts() {
+  const cut = Date.now() - 800;
+  TOAST.queue = TOAST.queue.filter((t) => t.born >= cut);
+  const box = document.getElementById('ui-toasts');
+  for (const el of [...(box?.children || [])]) if (+el.dataset.born < cut) { toastOut(el, true); if (TOAST.el === el) TOAST.el = null; }
+  toastNext();
 }
 export const n1 = (x) => (x == null || Number.isNaN(+x) ? '—' : (Math.round(+x * 10) / 10).toString());
 export const plural = (n, s, p = s + 's') => `${n} ${n === 1 ? s : p}`;

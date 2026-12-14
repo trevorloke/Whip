@@ -4,6 +4,7 @@
 import { seatsWord, ordinalNum, partyTag, partyName } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 // every party by its name in state.parties, the four of 1979 and any that emerge (bridge partyName)
 const PN = (k) => partyName(st(), k, 'long');
@@ -131,6 +132,6 @@ export function mount(root) {
 }
 export async function onAction(act, el) {
   if (act === 'meet-cand') { const r = g().meetCandidate(el.dataset.rid, el.dataset.party, el.dataset.name || null); if (r.ok) location.hash = `#person/${r.id}`; else toast(esc(r.error || 'Nobody of that name.'), { kind: 'warn' }); return true; }
-  if (act === 'by-contest') { let r = g().contestBy(el.dataset.id); if (!r.ok && r.confirm && window.confirm(r.why)) r = g().contestBy(el.dataset.id, { confirm: true }); toast(r.ok ? 'You are the candidate. Put campaign activities in your plan.' : esc(r.why || 'Not possible'), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
+  if (act === 'by-contest') { let r = g().contestBy(el.dataset.id); if (!r.ok && r.confirm && (await confirmDialog({ title: 'Contest this by-election?', body: r.why, confirm: 'Contest it', cancel: 'Stay put', danger: true }))) r = g().contestBy(el.dataset.id, { confirm: true }); toast(r.ok ? 'You are the candidate. Put campaign activities in your plan.' : esc(r.why || 'Not possible'), { kind: r.ok ? 'milestone' : 'error' }); S.keepScroll = true; S.render(); return true; }
   return false;
 }

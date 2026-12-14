@@ -13,6 +13,7 @@ import { cheer, stampsIn } from '../kit/delight.js';
 import { hoursLeft } from '../forum/plan.js';
 import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js';
 import { INST_BY_ID, INSTITUTIONS, homeBase } from '../bridge.js';
+import { confirmDialog } from '../kit/dialog.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -352,7 +353,7 @@ export async function onAction(act, el) {
   if (act === 'comp-delegate' && form) { delegate(form); return true; }
   if (act === 'comp-aidedraft' && form) {
     const ta = form.querySelector('[data-comp="text"]');
-    if (ta.value.trim() && !confirm('Replace what you have written with the aide\'s skeleton?')) return true;
+    if (ta.value.trim() && !(await confirmDialog({ title: 'Replace your draft?', body: "What you have written is replaced by the aide's skeleton.", confirm: 'Replace it', cancel: 'Keep mine', danger: true }))) return true;
     const r = g().aideDraft(docFor(form, comp[form.dataset.composer].kind));
     ta.value = r.text; ta.dispatchEvent(new Event('input', { bubbles: true }));
     toast(`${esc(r.by)} left a first draft. ${esc(r.note)}`);

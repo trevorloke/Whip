@@ -19,7 +19,7 @@ async function open({ width = 390, query = 'gm=desk&seed=31' } = {}) {
   const problems = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-  page.on('dialog', (d) => d.accept());
+  await page.addInitScript(() => { new MutationObserver(() => document.querySelector('[data-dialog-ok]')?.click()).observe(document, { childList: true, subtree: true }); }); // every question the game asks is answered yes
   await page.goto(`${srv.url}?${query}`);
   await page.waitForSelector('.ui-title');
   const go = async (hash, sel) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(sel); await page.waitForTimeout(120); };
@@ -73,8 +73,8 @@ test('an MP who picks a locked seat sees it is a contest, starts as a candidate,
     assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.creation.position), 'candidate');
     await page.click('[data-action="take-oath"]');
     await started(page);
-    const toasts = await page.locator('#ui-toasts').innerText();
-    assert.match(toasts, /Morag Sinclair begins: Candidate in Yellowhead/);
+    // the telegram strip follows the sunburst (never on top of it)
+    await page.waitForFunction(() => /Morag Sinclair begins: Candidate in Yellowhead/.test(document.getElementById('ui-toasts').innerText), null, { timeout: 8000 });
     // and a sitting mayor is styled by the office
     await page.evaluate(() => { globalThis.__ALLPOL__.creation = null; location.hash = '#title'; });
     await go('#new', '.ui-life');
@@ -85,7 +85,7 @@ test('an MP who picks a locked seat sees it is a contest, starts as a candidate,
     await page.waitForTimeout(150);
     await page.click('[data-action="take-oath"]');
     await started(page);
-    assert.match(await page.locator('#ui-toasts').innerText(), /Ruth Halvorson begins: Mayor of Regina/);
+    await page.waitForFunction(() => /Ruth Halvorson begins: Mayor of Regina/.test(document.getElementById('ui-toasts').innerText), null, { timeout: 8000 });
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

@@ -417,10 +417,6 @@ code, kbd, pre, samp { font-family: var(--f-typed); }
 .ui-wire a, .ui-wire-item, .ui-wire-item b { color: var(--p-ink); } .ui-wire-item i, .ui-wire-sep { color: var(--p-ink2); }
 .ui-wire-label { background: var(--a-ink); color: var(--a-canary); }
 .ui-inst-act { border: 1px solid var(--p-rule); border-radius: var(--r-key); } .ui-inst-act.is-off { opacity: 1; border-style: dashed; }
-/* a toast is a telegram strip: it never takes a click meant for the page under it */
-#ui-toasts, .ui-toast { pointer-events: none; }
-.ui-toast { background: var(--stock); color: var(--p-ink); border: 1px solid var(--p-ink); border-left: 6px solid var(--p-ink); border-radius: 0; box-shadow: var(--lift-2); font: 400 14px/20px var(--f-typed); }
-.ui-toast--warn, .ui-toast--error { border-left-color: var(--a-red); } .ui-toast--good, .ui-toast--milestone { border-left-color: var(--a-green); }
 /* on phones the section bar is fixed to the bottom: anything scrolled into view (a focused key, a jump link) stops clear of it */
 @media (max-width: 999px) { html { scroll-padding-bottom: 76px; } }
 
@@ -514,3 +510,50 @@ article.ui-card .ui-btn--gold { background: var(--p-ink); color: var(--p-on-ink)
 .ui-office-hours b { font: 800 22px/28px var(--f-sans); color: var(--p-ink); background: transparent; border: 0; border-bottom: 2px solid var(--p-ink); padding: 0 2px; }
 .ui-office-tray { background: transparent; color: var(--p-ink); border: 2px solid var(--p-ink); box-shadow: none; }
 .ui-office-tray b { color: var(--p-red); font: 800 20px/24px var(--f-sans); }
+
+/* ============================================================ 11. the dialog and the telegram strip */
+/* one dialog: a typed memo on bond, held in the hand (level 2); a bottom sheet on phones */
+html.pr-locked { overflow: hidden; }
+.pr-dialog-veil { position: fixed; inset: 0; z-index: 90; display: grid; place-items: end center; background: rgba(15, 16, 19, .62); padding: 0; }
+.pr-dialog { width: 100%; max-width: 520px; max-height: 86vh; overflow: auto; padding: 20px 16px 24px; background: var(--stock); color: var(--p-ink); border-top: 6px solid var(--a-ink); box-shadow: var(--lift-2); outline: none; animation: pr-sheet 160ms var(--ease) both; }
+.pr-dialog-k { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--a-ink); font: 700 12px/16px var(--f-typed); letter-spacing: .14em; text-transform: uppercase; color: var(--p-ink); }
+.pr-dialog-k span { color: var(--p-ink2); font-weight: 400; }
+.pr-dialog h2 { margin: 0 0 8px; font: 800 22px/28px var(--f-sans); color: var(--p-ink); }
+.pr-dialog-body p { margin: 0 0 8px; font: 400 16px/24px var(--f-typed); color: var(--p-ink); max-width: 60ch; }
+.pr-dialog-keys { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.pr-dialog-keys .ui-btn { flex: 1 1 140px; }
+@media (min-width: 640px) {
+  .pr-dialog-veil { place-items: center; padding: 24px; }
+  .pr-dialog { padding: 24px 28px; border-radius: var(--r-key); }
+  .pr-dialog-keys .ui-btn { flex: 0 0 auto; }
+}
+@keyframes pr-sheet { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+html.is-reduced .pr-dialog { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pr-dialog { animation: none; } }
+
+/* toasts: canary telegram strips, one at a time, in a lane directly under the header (top right from 1000px).
+   The strip itself never takes a click meant for the page; its small close key does. */
+.ui-toasts { position: fixed; z-index: 60; top: var(--toast-top, 8px); bottom: auto; left: 8px; right: 8px; display: block; pointer-events: none; }
+@media (min-width: 1000px) { .ui-toasts { top: var(--toast-top, 8px); bottom: auto; left: auto; right: 24px; width: 420px; } }
+.ui-toast { pointer-events: none; cursor: default; position: relative; display: flex; align-items: flex-start; gap: 8px; width: 100%; max-width: none; margin: 0; padding: 10px 8px 10px 12px; background: var(--stock); color: var(--p-ink); border: 1px solid var(--a-ink); border-left: 6px solid var(--a-ink); border-radius: 0; box-shadow: var(--lift-2); font: 400 14px/20px var(--f-typed); animation: pr-strip 160ms var(--ease) both; }
+.ui-toast--warn, .ui-toast--gm, .ui-toast--error { border-left-color: var(--a-red); }
+.ui-toast--milestone, .ui-toast--result, .ui-toast--good { border-left-color: var(--a-green); }
+.ui-toast-text { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-height: 7.5em; overflow: hidden; }
+.ui-toast-text > span, .ui-toast-text > b { min-width: 0; }
+.ui-toast-x { pointer-events: auto; flex: none; width: 32px; height: 32px; margin: -4px 0 -4px 0; border: 0; background: transparent; color: var(--p-ink); font: 700 20px/1 var(--f-sans); cursor: pointer; }
+.ui-toast-x:hover { background: var(--a-ink); color: var(--stock); }
+.ui-toast.is-out { opacity: 0; transition: opacity 160ms; }
+.ui-toast svg { max-width: 72px; height: auto; flex: none; }
+.ap-toast { background: transparent; color: var(--p-ink); border: 0; border-radius: 0; box-shadow: none; padding: 0; max-width: none; font: 400 14px/20px var(--f-typed); }
+.ap-toast b { font: 700 16px/20px var(--f-sans); color: var(--p-ink); }
+.ap-toast-kicker { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; color: var(--p-ink2); }
+@keyframes pr-strip { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+html.is-reduced .ui-toast { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ui-toast { animation: none; } }
+
+/* stamps and grade boxes are on the page from the start; arriving in view they only thump (115 to 100 per cent) */
+[data-stamp-in].is-armed { opacity: 1; transform: none; }
+[data-stamp-in].is-armed.is-stamped { opacity: 1; transform: none; transition: none; animation: pr-thump 140ms cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes pr-thump { from { transform: scale(1.15); } to { transform: none; } }
+html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
+@media (prefers-reduced-motion: reduce) { [data-stamp-in].is-armed.is-stamped { animation: none; } }

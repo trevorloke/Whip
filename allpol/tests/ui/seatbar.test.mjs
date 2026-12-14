@@ -17,7 +17,7 @@ test('seat-bar segments carry party colours on the Commons, the Pulse and #resul
   try {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
     page.setDefaultTimeout(20000);
-    page.on('dialog', (d) => d.accept());
+    await page.addInitScript(() => { new MutationObserver(() => document.querySelector('[data-dialog-ok]')?.click()).observe(document, { childList: true, subtree: true }); }); // every question the game asks is answered yes
     page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
     await page.goto(`${srv.url}?gm=desk&seed=4`);
     await page.waitForSelector('.ui-title');
