@@ -53,3 +53,17 @@ Character creation and backstory:
 - Owner, 7 Dec (character creation and backstory): 'keep simplifying the biography process and make character creation and backstory fun. Auto populate the biography based on selections but allow a player to make changes. If a player is a Mayor or former Mayor or Premier or whatever.... ask them for things like dates, geography, party, etc... so that it can factor in to the game more'
 Policy conventions:
 - Owner, 7 Dec (policy conventions): 'add in policy conventions for parties every two years. Have a bidding process for hosts, and a focused 3 day convention where the members and caucus debate key policies, issues, and ideas within the party before a major speech is given by the leader along with an approval/disapproval vote following it. Any leader getting 50% or less is automatically turfed, anyone getting less than 70% is likely to resign, anyone above 70% is highly unlikely to resign. These will occur at different times and places for each party'
+
+## Owner note, 14 December: visuals and generated art
+
+The owner's words:
+
+> let's also make sure that the visual presentation of the game improves tenfold. I want better graphics and thing generated even if it means integrating with another AI system like Gemini / Antigravity and/or the new OpenAI image creation system or even Grok
+
+> I like it and feel free to use canva, no problem for the art ahead of time. For in game real-time, I can give you API keys to each of them and you can run whichever makes sense?
+
+What this means for builders:
+
+- Art made ahead of time and committed to the repository may be generated with the Canva image generator. The owner has approved this.
+- Art made live during play: the server supports Gemini, OpenAI and Grok (xAI). Assume the owner will set keys for all three (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`, as secrets, never in files). The server chooses the provider that makes most sense for each kind of image (quality for the style, price, speed, what the provider allows), and falls back to the next provider whose key is set when one fails or refuses, then to drawn art. The choice is a table in one place so it can be changed without touching callers.
+- No generated image depicts or resembles a real person. Generated images carry no lettering. Player-typed text never reaches an image prompt. A spend cap applies.
