@@ -2,7 +2,7 @@
 // centennial poster art meeting the Gothic Revival Centre Block. Flat colour fields, bold geometric shapes, a
 // sunburst behind the Peace Tower. Original drawings, no photographs, no logos. Pure functions returning SVG/HTML
 // strings (testable in Node); every text value is escaped.
-import { esc, icon } from '../../art/index.js';
+import { esc, icon, cut, towerGroup } from '../../art/index.js';
 
 export const POSTER = {
   paper: '#f3e8d2', paper2: '#ead9b8', card: '#fffaf0', ink: '#2a1c18', blue: '#2b5fb4', navy: '#1e4486',
@@ -21,7 +21,8 @@ export function rays(cx, cy, r, n = 24, phase = 0) {
   return d;
 }
 
-/** The Centre Block and Peace Tower silhouette, tower centred on x = 0, ground at y = 0 (drawn upward). */
+/** The Centre Block and Peace Tower silhouette, tower centred on x = 0, ground at y = 0 (drawn upward). The tower is
+ * the art kit's one Peace Tower drawing (art/cuts.js), shared with the cuts and the favicon. */
 export function centreBlock(fill = P.ink, glow = P.orange, opts = {}) {
   const w = opts.wings ?? 210;
   const win = [];
@@ -30,11 +31,9 @@ export function centreBlock(fill = P.ink, glow = P.orange, opts = {}) {
   const turrets = [-w, -w + 50, -w + 90, w - 120, w - 80, w - 28].map((x) => `<path d="M${x},-80 l10,-18 l10,18Z"/>`).join('');
   return `<g fill="${fill}"><rect x="${-w}" y="-80" width="${w * 2}" height="80"/>${turrets}
   <rect x="${-w}" y="-110" width="28" height="30"/><rect x="${w - 28}" y="-110" width="28" height="30"/><path d="M${-w},-110 l14,-22 l14,22Z M${w - 28},-110 l14,-22 l14,22Z"/>
-  <rect x="-40" y="-188" width="80" height="188"/><rect x="-30" y="-210" width="60" height="26"/><path d="M-36,-188 l6,-10 l6,10Z M24,-188 l6,-10 l6,10Z"/>
-  <path d="M-30,-210 L0,-264 L30,-210Z"/><rect x="-2" y="-280" width="4" height="22"/></g>
-  <rect x="-1" y="-278" width="16" height="10" fill="${P.lib}"/>
-  <circle cx="0" cy="-146" r="14" fill="${P.sun}" stroke="${fill}" stroke-width="3"/><path d="M0,-146 v-9 M0,-146 l7,4" stroke="${fill}" stroke-width="2.5" fill="none"/>
-  <g fill="${glow}"><rect x="-22" y="-110" width="10" height="26" rx="5"/><rect x="12" y="-110" width="10" height="26" rx="5"/><rect x="-22" y="-66" width="10" height="26" rx="5"/><rect x="12" y="-66" width="10" height="26" rx="5"/>${win.join('')}</g>`;
+  </g>
+  <g transform="scale(1.75)">${towerGroup({ ink: fill, paper: glow, roof: P.paper, flag: P.lib })}</g>
+  <g fill="${glow}">${win.join('')}</g>`;
 }
 
 /** A geometric maple leaf in a disc (the poster's roundel). */
@@ -87,46 +86,26 @@ export function burstSvg(colors = [P.sun, P.orange]) {
 }
 
 // ------------------------------------------------------------------------------------------------ board tiles
-// A small illustrated tile per board and venue: a flat colour field, one bold geometric shape and ART's icon.
-const TILE = {
-  clerk: ['green', 'gold', 'tri', 'scroll'], library: ['navy', 'sun', 'disc', 'book'], archives: ['stone', 'ink', 'half', 'key'],
-  commons: ['green', 'gold', 'arch', 'mace'], business: ['ink', 'gold', 'disc', 'gavel'], qp: ['lib', 'sun', 'disc', 'speech'],
-  so43: ['orange', 'card', 'half', 'microphone'], bills: ['paper2', 'lib', 'tri', 'scroll'], committees: ['teal', 'sun', 'disc', 'people'],
-  division: ['green', 'lib', 'split', 'ballot_box'], senate: ['lib', 'gold', 'arch', 'courthouse'], hansard: ['ink', 'paper', 'half', 'book'],
-  caucus: ['pc', 'gold', 'disc', 'people'], regional_caucus: ['pc', 'sky', 'tri', 'map'], caucus_committees: ['navy', 'gold', 'half', 'quill'],
-  whip: ['ink', 'lib', 'tri', 'mace'], pmo: ['navy', 'sun', 'arch', 'key'], hq: ['pc', 'sun', 'disc', 'dollar'], convention: ['lib', 'gold', 'arch', 'ballot_box'], conventions: ['navy', 'gold', 'half', 'ballot_box'], party_forum: ['sky', 'pc', 'half', 'speech'],
-  cabinet: ['ink', 'gold', 'disc', 'lock'], department: ['stone', 'navy', 'tri', 'scroll'], ministries: ['stone', 'pc', 'arch', 'courthouse'], treasury: ['green', 'gold', 'tri', 'dollar'],
-  newsstand: ['paper2', 'ink', 'half', 'newspaper'], editorials: ['card', 'lib', 'disc', 'ballot_box'], releases: ['orange', 'ink', 'tri', 'typewriter'],
-  scrums: ['lib', 'sun', 'half', 'microphone'], columns: ['plum', 'sun', 'disc', 'quill'], letters: ['sky', 'card', 'tri', 'envelope'],
-  broadcast: ['ink', 'orange', 'disc', 'tv'], gossip: ['plum', 'gold', 'half', 'eye'],
-  riding: ['orange', 'sun', 'disc', 'lamp'], provinces: ['sc', 'gold', 'tri', 'map'], cities: ['sky', 'navy', 'half', 'bridge'],
-  byelections: ['lib', 'card', 'split', 'ballot_box'], lobbies: ['teal', 'gold', 'tri', 'handshake'], foreign: ['navy', 'sky', 'disc', 'globe'],
-  bank: ['green', 'gold', 'disc', 'dollar'], court: ['ink', 'gold', 'arch', 'courthouse'], airport: ['navy', 'sky', 'tri', 'globe'], rideau: ['lib', 'gold', 'arch', 'key'], elections: ['pc', 'card', 'split', 'ballot_box'], auditor: ['stone', 'lib', 'tri', 'scroll'],
-  pressclub: ['plum', 'gold', 'disc', 'glass'], clc: ['orange', 'ink', 'half', 'people'], bcni: ['teal', 'gold', 'disc', 'handshake'], fmc: ['navy', 'gold', 'split', 'map'],
-  pm: ['pc', 'sun', 'half', 'telephone'], groups: ['plum', 'orange', 'disc', 'glass'], venues: ['green', 'gold', 'tri', 'coffee'],
-  gm_ask: ['gold', 'ink', 'disc', 'question'], gm_suggest: ['sun', 'lib', 'half', 'bell'],
-  corner: ['stone', 'gold', 'half', 'people'], membership: ['navy', 'gold', 'disc', 'handshake'],
-  // where you work (batch 8): one room for each position outside the House
-  legislature: ['sc', 'gold', 'arch', 'mace'], council: ['green', 'sun', 'half', 'gavel'], unionhall: ['orange', 'ink', 'tri', 'people'], boardroom: ['teal', 'gold', 'disc', 'dollar'],
-  firm: ['plum', 'gold', 'tri', 'handshake'], warroom: ['ink', 'orange', 'split', 'telephone'], natoffice: ['navy', 'sun', 'half', 'map'],
+// Since the print look (style bible 8) a board is told by its cut: a small two-colour drawing of the real place.
+const CUT_OF = {
+  clerk: 'ledger', library: 'rotunda', archives: 'ledger', commons: 'chamber', business: 'chamber', qp: 'chamber', so43: 'lecterns', bills: 'ledger',
+  committees: 'horseshoe', division: 'bell-door', senate: 'red-chamber', hansard: 'printing-press', caucus: 'oak-door', regional_caucus: 'oak-door',
+  caucus_committees: 'oak-door', whip: 'bell-door', pmo: 'mansard-block', hq: 'phone-table', convention: 'arena', conventions: 'arena', party_forum: 'stacking-chairs',
+  cabinet: 'mansard-block', department: 'mansard-block', ministries: 'mansard-block', treasury: 'ledger', newsstand: 'lamp-street', editorials: 'printing-press',
+  releases: 'typewriter', scrums: 'corridor', columns: 'typewriter', letters: 'typewriter', broadcast: 'anchor-desk-national', gossip: 'bar', riding: 'storefront',
+  provinces: 'station-hall', cities: 'streetcar', byelections: 'ballot-boxes', lobbies: 'booth', foreign: 'terminal', bank: 'bank', court: 'court', airport: 'terminal',
+  rideau: 'gate', elections: 'ballot-boxes', auditor: 'ledger', pressclub: 'bar', clc: 'stacking-chairs', bcni: 'boardroom', fmc: 'station-hall', pm: 'phone-table',
+  groups: 'booth', venues: 'lamp-street', gm_ask: 'press-desks', gm_suggest: 'press-desks', corner: 'hill-day', membership: 'phone-table',
+  legislature: 'legislature', council: 'horseshoe', unionhall: 'stacking-chairs', boardroom: 'boardroom', firm: 'booth', warroom: 'tally-board', natoffice: 'phone-table',
 };
-const fg = (k) => (['ink', 'navy', 'pc', 'lib', 'green', 'plum', 'teal', 'sc'].includes(k) ? '#fff6e6' : P.ink);
-function shape(kind, c) {
-  if (kind === 'disc') return `<circle cx="29" cy="29" r="20" fill="${c}"/>`;
-  if (kind === 'tri') return `<path d="M0,58 L29,8 L58,58Z" fill="${c}"/>`;
-  if (kind === 'half') return `<path d="M4,58 A25,25 0 0 1 54,58Z" fill="${c}"/>`;
-  if (kind === 'arch') return `<path d="M12,58 V30 A17,17 0 0 1 46,30 V58Z" fill="${c}"/>`;
-  if (kind === 'split') return `<path d="M0,0 L58,58 H0Z" fill="${c}"/>`;
-  return '';
-}
-/** boardTile(boardId, { size, locked, unread }) → html: the board's illustrated tile. */
+/** The cut that stands for a board (every board has one; an unknown board draws the Hill). */
+export const boardCut = (id) => CUT_OF[id] || 'hill-day';
+/** boardTile(boardId, { size, locked, unread }) → html: the board's cut as a small square tile (28px by default). */
 export function boardTile(id, opts = {}) {
-  const [bg, acc, sh, ic] = TILE[id] || ['stone', 'gold', 'disc', 'speech'];
-  const size = opts.size || 58;
-  const B = P[bg] || bg, A = P[acc] || acc;
-  const glyph = opts.icon || ic;
-  return `<span class="ui-tile${opts.unread ? ' is-unread' : ''}${opts.locked ? ' is-locked' : ''}" style="width:${size}px;height:${size}px" aria-hidden="true"><svg viewBox="0 0 58 58" width="${size}" height="${size}"><rect width="58" height="58" fill="${B}"/>${shape(sh, A)}</svg><span class="ui-tile-ic">${icon(glyph, { size: Math.round(size * 0.52), color: fg(acc) })}</span></span>`;
+  const size = opts.size || 28;
+  const lock = opts.locked || opts.icon === 'lock' ? `<span class="ui-tile-lock">${icon('lock', { size: Math.max(10, Math.round(size * 0.42)), color: '#1B1A17' })}</span>` : '';
+  return `<span class="ui-tile${opts.unread ? ' is-unread' : ''}${opts.locked ? ' is-locked' : ''}" style="width:${size}px;height:${size}px" aria-hidden="true">${cut(boardCut(id), { size, decorative: true })}${lock}</span>`;
 }
-export const TILE_IDS = Object.keys(TILE);
+export const TILE_IDS = Object.keys(CUT_OF);
 /** Which colour a party's author sidebar takes. */
 export function partyField(party) { return { PC: P.pc, LIB: P.lib, NDP: '#c96a12', SC: P.sc, OTH: '#5d6675' }[party] || P.green; }

@@ -13,6 +13,9 @@ export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
 export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
 export { chamber, divisionText, layoutSeats } from './chamber.js';
+// picture slots: one slot function with a drawn cut underneath (style bible 10)
+export { plate, plateInfo, setPlateManifest } from './plates.js';
+export { cut, cutTile, cutLabel, hasCut, CUT_IDS, TINTS, DOTS, dotDefs, peaceTower, towerGroup } from './cuts.js';
 // news kit
 export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, nameplateKey } from './news/masthead.js';
 export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand } from './news/frontpage.js';

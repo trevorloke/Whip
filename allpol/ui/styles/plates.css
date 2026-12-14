@@ -1,0 +1,42 @@
+/* Picture slots (style bible 10): one figure per slot, a drawn cut inline and, when the manifest lists a file, a
+   picture faded in over it. Three treatments so committed and live pictures match: PLATE as is, WIRE greyscale on
+   newsprint under a dot screen, INK multiplied on cartoon paper; DUOTONE greyscale over a party tint (--pl-tint).
+   No text is ever set over a .pl: names sit on a band beside or under it. Loaded after shell.css. */
+.pl { position: relative; display: block; margin: 0; width: 100%; overflow: hidden; background: var(--a-bond); color: var(--a-ink); isolation: isolate; }
+.pl > .pl-cut { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pl > .pl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; animation: pl-in 320ms cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes pl-in { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pl > .pl-img { animation: none; opacity: 1; } }
+html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
+
+/* WIRE: a news picture on newsprint, greyscale and hard, under a 4px dot screen */
+.pl--wire { background: var(--a-newsprint); }
+.pl--wire > .pl-img { filter: grayscale(1) contrast(1.25) brightness(1.04); mix-blend-mode: multiply; }
+.pl--wire::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .22; mix-blend-mode: multiply;
+  background-image: radial-gradient(circle, #1B1A17 0.9px, transparent 1.3px); background-size: 4px 4px; }
+.pl--wire:not(:has(.pl-img))::after { content: none; }
+
+/* INK: a cartoon backdrop multiplied on cartoon paper (the drawn heads go on top) */
+.pl--ink { background: #FFFFFF; }
+.pl--ink > .pl-img { filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; }
+
+/* DUOTONE: greyscale multiplied over the party's tint (caucus, convention and victory plates) */
+.pl--duotone { --pl-tint: var(--a-tint-blue); background: var(--pl-tint); }
+.pl--duotone > .pl-img { filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
+
+/* small cut tiles beside a name in rows */
+.pl-tile { display: inline-block; flex: none; overflow: hidden; border: 1px solid var(--a-ink); background: var(--a-bond); line-height: 0; vertical-align: middle; }
+.pl-tile > svg { display: block; width: 100%; height: 100%; }
+
+/* board tiles are the board's cut at 28px (app.css set 50px on phones with !important) */
+.ui-board .ui-tile { width: 28px !important; height: 28px !important; }
+.ui-tile { background: var(--a-bond); }
+.ui-tile > svg { display: block; width: 100%; height: 100%; }
+.ui-tile.is-locked { filter: grayscale(1); }
+.ui-tile-lock { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; background: #FBF8EF; border-top: 1px solid #1B1A17; border-left: 1px solid #1B1A17; line-height: 0; }
+.ui-tile.is-unread::after { width: 8px; height: 8px; }
+.ui-board { grid-template-columns: 28px minmax(0, 1fr); }
+.ui-board > .ui-tile { margin-top: 4px; }
+@media (min-width: 760px) { .ui-board { grid-template-columns: 28px minmax(0, 1fr) 100px minmax(0, 230px); } }
+@media (max-width: 420px) { .ui-board { grid-template-columns: 28px minmax(0, 1fr); } }
+

@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..600&family=Courier+Prime:wght@400;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="art.css">
 <link rel="stylesheet" href="../ui/styles/print.css">
+<link rel="stylesheet" href="../ui/styles/plates.css">
 <style>
   :root { --ap-serif: Newsreader, Georgia, serif; --ap-sans: Archivo, Arial, sans-serif; --ap-news: Newsreader, Georgia, serif; --ap-cond: Archivo, 'Arial Narrow', sans-serif; --ap-poster: Archivo, 'Arial Black', sans-serif; --ap-jost: Archivo, Arial, sans-serif; }
   * { box-sizing: border-box; }
@@ -33,6 +34,11 @@
   @media (min-width: 1000px) { .g-forum { grid-template-columns: minmax(0, 1fr) 300px; } }
   .g-aside { display: flex; flex-direction: column; gap: 12px; }
   .g-toastbox { min-height: 80px; position: relative; }
+  .g-night { background: #14171B; color: #EFE8D8; padding: 14px; }
+  .g-dayg { background: #EEE7D6; color: #1B1A17; padding: 14px; }
+  .g-cut640 { width: min(100%, 640px); }
+  .g-slots { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .g-slots figcaption, .g-cutname { font: 600 12px/16px var(--ap-sans); padding: 4px 0; }
   .g-card { position: relative; padding: 16px; background: #f4eedc; color: #1c1a17; border-radius: 8px; min-height: 120px; }
 </style>
 </head>
@@ -45,7 +51,7 @@
 <nav class="g-nav" aria-label="Sections">
   <a href="#emblems">Emblems</a><a href="#faces">Faces</a><a href="#real">Real cast</a><a href="#fictional">Fictional cast</a><a href="#builder">Avatar builder</a>
   <a href="#place">Map and House</a><a href="#news">News</a><a href="#issue">Newspaper issue</a><a href="#broadcast">TV and radio</a><a href="#cartoons">Cartoons</a>
-  <a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
+  <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
 </nav>
 <main id="g-main"></main>
 <script type="module">
@@ -54,6 +60,8 @@ import * as F from './fixtures.js';
 import { BADGE_ICONS } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
+// the picture manifest, as the game loads it: no file yet, so every slot shows its cut
+try { A.setPlateManifest(await (await fetch('../assets/plates/manifest.json')).json()); } catch { A.setPlateManifest([]); }
 const prefs = { mode: 'color' };
 const titleCase = (id) => id.replace(/^npc_/, '').split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 const C = F.CAST;
@@ -118,6 +126,15 @@ function render() {
   out.push(section('cartoons', `Editorial cartoons (${A.SCENES.length} scenes)`, 'Political metaphors only, drawn in the poster style. Code picks the scene and cast; the GM writes only the caption.',
     `<div class="g-grid" style="--min:300px">${A.SCENES.map((s, i) => `<div>${A.cartoon({ sceneId: s.id, cast: Array.from({ length: s.castSlots }, (_, k) => ({ who: castPool[(i + k * 2) % castPool.length], label: null })), labels: Object.fromEntries(s.labelSlots.map((l) => [l, l.toUpperCase()])), caption: `${s.title}: a caption from the GM goes here.`, outletName: 'The National Ledger', signature: 'by "Kip"' }, { width: 400 })}</div>`).join('')}</div>`));
   // ---------------------------------------------------------------- juice
+  // ---------------------------------------------------------------- picture slots and cuts
+  const slotIds = ['title-hill-dusk', 'hill-night', 'place-commons', 'place-caucus-door', 'inst-bank', 'room-mp-office', 'region-prairie', 'event-press-hall', 'set-national', 'cover-unity', 'wire-scrum', 'toon-hill-lawn'];
+  out.push(section('plates', 'Picture slots', 'plate(id): one figure per slot with a fixed aspect ratio. With no file in assets/plates/manifest.json it shows the slot\'s drawn cut; a picture listed there fades in over the cut. PLATE as is, WIRE on newsprint, INK on cartoon paper, DUOTONE over a party tint. No text is set over a picture: the name sits on the band below.',
+    `<div class="g-slots g-dayg">${slotIds.map((id) => `<div>${A.plate(id)}<p class="g-cutname">${id}</p></div>`).join('')}<div>${A.plate('place-caucus-door', { treatment: 'duotone', party: '#9DB7DE', ratio: '2:1' })}<p class="g-cutname">duotone (blue tint)</p></div></div>`));
+  out.push(section('cuts', `Cuts (${A.CUT_IDS.length})`, 'Two-colour letterpress drawings of real places, made in code: a spot-tint ground, a two-band dot-screen sky, the place in ink and paper-white, one dot-tint shadow, a 1px keyline. At 28px beside a name in rows, and large as the fallback of a picture slot, on the day and night grounds.',
+    `<h3 class="g-sub">28px, day ground</h3><div class="g-row g-dayg">${A.CUT_IDS.map((id) => `<span title="${id}">${A.cutTile(id)}</span>`).join('')}</div>
+    <h3 class="g-sub">28px, night ground</h3><div class="g-row g-night">${A.CUT_IDS.map((id) => `<span title="${id}">${A.cutTile(id)}</span>`).join('')}</div>
+    <h3 class="g-sub">640px</h3><div class="g-grid g-dayg" style="--min:300px">${A.CUT_IDS.map((id) => `<div class="g-cut640"><div style="aspect-ratio:3/2">${A.cut(id)}</div><p class="g-cutname">${id}</p></div>`).join('')}</div>
+    <h3 class="g-sub">On newsprint and cartoon paper, night ground</h3><div class="g-grid g-night" style="--min:300px">${['hill-winter', 'press-desks', 'voter-queue', 'arena'].map((id) => `<div><div style="aspect-ratio:3/2">${A.cut(id, { ground: 'newsprint' })}</div><p class="g-cutname">${id}, newsprint</p></div>`).join('')}${['hill-day', 'chamber', 'gas-pump'].map((id) => `<div><div style="aspect-ratio:3/2">${A.cut(id, { ground: 'cartoon' })}</div><p class="g-cutname">${id}, cartoon</p></div>`).join('')}</div>`));
   out.push(section('juice', 'Juice: badges, stamps, meters, diary, chrome, slips', 'Visual juice never moves a number. Everything here shows a value the engine computed.',
     `<h3 class="g-sub">Badges (every icon; bronze, silver, gold; locked)</h3><div class="g-row">${BADGE_ICONS.map((ic, i) => A.badge({ id: 'b' + i, title: ic.replace(/_/g, ' '), icon: ic, tier: ['bronze', 'silver', 'gold'][i % 3] }, { size: 64 })).join('')}${A.badge({ id: 'lk', title: 'Hidden', icon: 'gavel', tier: 'gold', hidden: true }, { size: 64, earned: false })}${A.badge({ id: 'lk2', title: 'Locked', icon: 'quill', tier: 'silver' }, { size: 64, earned: false })}</div>`
     + `<h3 class="g-sub">Milestone shelf and toast</h3>${A.badgeShelf(F.MILESTONES.map((m, i) => ({ ...m, earned: i < 4 })), { earnedIds: F.MILESTONES.slice(0, 4).map((m) => m.id) })}<div class="g-toastbox" id="g-toast">${A.milestoneToast(F.MILESTONES[2])}</div><button type="button" class="ap-btn" id="g-toast-btn">Slide in a toast</button>`

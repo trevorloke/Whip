@@ -13,8 +13,10 @@ const P = (rel) => new URL(rel, root);
 test('no photographs ship: no portrait files, no photo index, no <img> in any face', () => {
   assert.ok(!existsSync(P('assets/portraits/')), 'assets/portraits/ is gone');
   assert.ok(!existsSync(P('art/portrait-index.js')), 'art/portrait-index.js is gone');
-  // the only image files that ship are the four parties' real logos (owner: "use real logos"), never a photo
-  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) { if (e.name !== 'logos') walk(new URL(e.name + '/', url), out); } else out.push(e.name); } return out; };
+  // the only image files that ship are the four parties' real logos (owner: "use real logos"), the paper grain tiles
+  // (assets/tex/, noise made by tools/art/grain.mjs) and reviewed picture slots of places (assets/gen/, listed in the
+  // plate manifest and checked by tools/art/import.mjs check), never a photo
+  const walk = (url, out = []) => { for (const e of readdirSync(url, { withFileTypes: true })) { if (e.isDirectory()) { if (!['logos', 'tex', 'gen'].includes(e.name)) walk(new URL(e.name + '/', url), out); } else out.push(e.name); } return out; };
   assert.ok(!walk(P('assets/')).some((f) => /\.(jpe?g|png|webp|gif)$/i.test(f)), 'no raster images in assets/ outside logos/');
   assert.deepEqual(readdirSync(P('assets/logos/')).sort(), ['lib.png', 'ndp.png', 'pc.png', 'sc.png']);
   for (const who of [F.CAST.clark, F.CAST.trudeau, { id: 'fic_somebody', name: 'Somebody', party: 'LIB' }]) {
@@ -199,7 +201,7 @@ function du(url) {
   }
   return total;
 }
-test('size budgets: assets ≤ 8 MB, art code ≤ 420 KB (the 1979 party logos)', () => {
+test('size budgets: assets ≤ 8 MB, art code ≤ 480 KB (the 1979 party logos; the drawn cuts and picture slots)', () => {
   const assets = du(P('assets/'));
   assert.ok(assets <= 8 * 1024 * 1024, `assets ${assets}`);
   // shipped art code: everything under art/ except the dev gallery, the fixtures and the build-time scripts
@@ -212,7 +214,7 @@ test('size budgets: assets ≤ 8 MB, art code ≤ 420 KB (the 1979 party logos)'
     }
   };
   walk(P('art/'));
-  assert.ok(art <= 420 * 1024, `art ${art}`);
+  assert.ok(art <= 480 * 1024, `art ${art}`);
 });
 
 // ---------------------------------------------------------------- news kit

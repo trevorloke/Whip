@@ -23,6 +23,7 @@ import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
 import { heroScene } from './kit/scene.js';
+import { loadPlates, installPlateErrors } from './kit/plate.js';
 import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml, mountWire } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
@@ -248,10 +249,14 @@ export async function boot() {
   const root = document.getElementById('ui-root');
   // the test card in index.html stays up while the data loads (put back if a second boot finds the root empty)
   if (!root.querySelector('.pr-testcard')) root.innerHTML = '<div class="pr-testcard" role="status"><div class="pr-testcard-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="pr-testcard-name">AllPol</p><p class="pr-testcard-line">Please stand by</p></div>';
+  // the picture manifest loads beside the data; every slot shows its drawn cut until (and unless) a picture lands
+  installPlateErrors();
+  const plates = loadPlates();
   try {
     // data/parties.json is optional in the engine and not shipped yet; skip the request so a 404 does not reach the console.
     const fetchImpl = (url) => (/\/data\/parties\.json$/.test(String(url)) ? Promise.resolve(new Response('null', { status: 404 })) : fetch(url));
     S.world = await loadWorld({ fetchImpl });
+    await plates;
   } catch (e) {
     root.innerHTML = `<section class="ui-panel ui-error"><h2>The data did not load.</h2><p>${esc(e.message)}</p></section>`;
     return;
