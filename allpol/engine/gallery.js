@@ -415,6 +415,25 @@ export function coverNarration(state, world, E, band, rng, { fx = [], plan = nul
     ]);
     said = fresh(state, rng, 'cover.road.said', [`The stump speech has a new passage on ${figure}; it got the only applause that was not arranged.`, `On the plane ${surname(l)} talked for twenty minutes, not for attribution, about ${figure} and about who in the caucus is restless.`, `A man at the plant gate asked ${surname(l)} about ${figure} and would not let go of the handshake until he had an answer.`]);
     facts = { event: 'A day on the road', leader: l, party: k, city, crowd };
+  } else if (String(E.id).startsWith('set_')) {
+    // a set piece seen from the press table (batch 7): the reporter covers what a member would work on
+    const lead = opp[0] || gov;
+    if (E.setpiece === 'S-december-vote') {
+      who = fresh(state, rng, 'cover.set.vote.who', [
+        `You spent the evening in the Gallery above a House that counted itself twice before the bells: the whips on the floor, ${PARTY_ADJ[lead] || lead} members drifting in from the lobby, and the Créditistes in a knot at the back.`,
+        `You worked the corridor outside the government lobby while the whips counted: who was in town, who was in hospital, who had a plane to catch, and who was not answering the telephone.`,
+      ]);
+      said = fresh(state, rng, 'cover.set.vote.said', [`A government whip, not for attribution, gave you the count to the vote: it was closer than the Prime Minister's office is saying in public.`, `The Social Credit members would not say how they would vote; one of them said the price had not been met, and then said he had not said it.`, `On ${figure}, the opposition has its argument; on the count, it has the numbers, if everyone turns up.`]);
+      facts = { event: 'The confidence vote', pm, lead };
+    } else {
+      const city = 'Prince Albert';
+      who = fresh(state, rng, 'cover.set.pa.who', [
+        `You drove into ${city} with the by-election on every lawn: the old Chief's seat, three parties' signs on the same corner and a committee room on Central Avenue that never closed.`,
+        `${city} in the snow: the candidates at the curling rink, the legion and the co-op, and a town that has voted for one man since 1953 deciding who comes next.`,
+      ]);
+      said = fresh(state, rng, 'cover.set.pa.said', [`On the doorsteps they talked about ${figure} and about Diefenbaker, in that order.`, `The government's candidate's people are confident in public. One of them showed you the canvass sheets and stopped being confident.`, `The NDP have more volunteers than the other two together, and they know which doors to knock on twice.`]);
+      facts = { event: 'The Prince Albert by-election', city };
+    }
   } else {
     const city = fresh(state, rng, 'cover.trail.city', CITIES);
     const k = opp.length ? fresh(state, rng, 'cover.trail.party', [gov, ...opp]) : gov;

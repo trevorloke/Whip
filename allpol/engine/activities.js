@@ -103,7 +103,7 @@ export function availableActivities(state, world) {
     if (a.when === 'campaign' && pos === 'media') { ok = false; why = 'the Gallery covers campaigns; it does not run them'; }
     if (!a.positions && pos !== 'mp' && a.group === 'ottawa') { ok = false; why = 'Members of Parliament only'; }
     // a reporter runs no riding and sends no releases; only a sitting member has a constituency office
-    if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help', 'arc_work'].includes(id))) { ok = false; why = 'not your job'; }
+    if (pos === 'media' && !a.positions && (a.group === 'riding' || ['press_release', 'scrum', 'cultivate_journalist', 'regional_tour', 'byelection_help'].includes(id))) { ok = false; why = 'not your job'; }
     if (pos !== 'mp' && (id === 'casework' || id === 'clinic')) { ok = false; why = 'Members of Parliament only'; }
     // what is simply not the position's work stays that; otherwise riding work waits for a riding
     if (p.ridingDeferred && NEEDS_RIDING(id, a) && !(why === 'Members of Parliament only' || why === 'not your job') && pos !== 'media') { ok = false; why = 'choose a riding first (My Office)'; }
@@ -292,6 +292,8 @@ export function resolveActivities(state, world, { mult = 1, halfVariance = false
       applyDelta(state, d);
     }
     if (!def.exempt) (p.repeatWindow[a.activityId] ||= []).push(state.week);
+    // every week an activity was worked (exempt or not): side quests count their steps from it
+    { const aw = ((p.actWeeks ||= {})[a.activityId] ||= []); if (!aw.includes(state.week)) aw.push(state.week); if (aw.length > 20) aw.splice(0, aw.length - 20); }
     // side effects that are not meters
     if (a.activityId === 'casework') { const n = Math.min(p.caseQueue.length, Math.round(a.hours * am)); p.caseQueue.splice(0, n); state.stats.casesCleared += n; ctr.casesCleared = (ctr.casesCleared || 0) + n; }
     if (a.activityId === 'language_lessons') { const l = p.native === 'fr' ? 'en' : 'fr'; p.xp[l] = (p.xp[l] || 0) + a.hours; if (p.xp[l] >= 100 && (p.lang[l] || 0) < 3) { p.xp[l] -= 100; p.lang[l] = (p.lang[l] || 0) + 1; } }

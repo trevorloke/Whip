@@ -110,7 +110,8 @@
   "writing": "pitch_letter",
   "text": "Decentralization: 150 jobs on somebody's list.",
   "conf": "template",
-  "arc": "A5"
+  "arc": "A5",
+  "needsRiding": true
  },
  {
   "id": "A6",
@@ -126,7 +127,8 @@
   "writing": "caucus_submission",
   "text": "Keep a base open or win a contract; politics over price ignites regional fury.",
   "conf": "template",
-  "arc": true
+  "arc": true,
+  "needsRiding": true
  },
  {
   "id": "A7",
@@ -145,7 +147,8 @@
   "writing": "pitch_letter",
   "text": "Classic constituency pork; persistence wins it.",
   "conf": "template",
-  "arc": "A7"
+  "arc": "A7",
+  "needsRiding": true
  },
  {
   "id": "A8",
@@ -161,7 +164,8 @@
   "writing": "caucus_submission",
   "text": "A firm will locate here or in the next riding, for a DREE incentive.",
   "conf": "template",
-  "arc": true
+  "arc": true,
+  "needsRiding": true
  },
  {
   "id": "A9",
@@ -231,7 +235,8 @@
   "writing": "pitch_letter",
   "text": "A long arc; the province is the gatekeeper.",
   "conf": "template",
-  "arc": "A12"
+  "arc": "A12",
+  "needsRiding": true
  },
  {
   "id": "A13",
@@ -314,7 +319,8 @@
   ],
   "writing": "press_release",
   "text": "A branch plant announces layoffs; the union local calls the MP before the company does.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "B15",
@@ -356,7 +362,8 @@
   ],
   "writing": "statement",
   "text": "A mill or mine cuts a shift; the town counts its mortgages.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "B16",
@@ -380,7 +387,8 @@
   "levers": [],
   "writing": null,
   "text": "Interest rates and land prices meet; the tractor convoy forms.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "B17",
@@ -481,7 +489,8 @@
   ],
   "writing": "press_release",
   "text": "Fisheries and Oceans trims a quota; the wharf is angry and the plant is worried.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "B21",
@@ -580,7 +589,8 @@
   ],
   "writing": "statement",
   "text": "High water threatens homes; disaster assistance is a federal-provincial tangle.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "C25",
@@ -637,7 +647,8 @@
   ],
   "writing": "statement",
   "text": "Smoke over the riding; an evacuation; the MP is expected on the scene, not in the way.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "C26",
@@ -683,7 +694,8 @@
   ],
   "writing": "statement",
   "text": "Weather does what weather does; the lines are down and the phones ring.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "C27",
@@ -702,7 +714,8 @@
   "levers": [],
   "writing": null,
   "text": "Handled as respectful news; families are never characters.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "C28",
@@ -841,7 +854,20 @@
   "writing": "statement",
   "text": "A fictional riding-level patronage story touches the player's association; the player answers. Never involves a real person.",
   "conf": "template",
-  "realPeople": "never"
+  "realPeople": "never",
+  "party": "PC",
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
+  ]
  },
  {
   "id": "D34",
@@ -860,7 +886,8 @@
   "writing": null,
   "text": "Only fictional ministers appointed in play. Disabled in M1a (every 1979 minister is real).",
   "conf": "template",
-  "realPeople": "never"
+  "realPeople": "never",
+  "party": "partisan"
  },
  {
   "id": "D35",
@@ -875,7 +902,19 @@
   "levers": [],
   "writing": null,
   "text": "Cabinet or budget leaks; you may be the leaker, the accused or the beneficiary.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
+  ]
  },
  {
   "id": "D36",
@@ -915,7 +954,11 @@
   ],
   "writing": "statement",
   "text": "A reporter asks about one of the player's own claims. It is either clean, sloppy or worse, by code.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp",
+   "senator"
+  ]
  },
  {
   "id": "D37",
@@ -952,7 +995,19 @@
   ],
   "writing": "statement",
   "text": "The player's own words, clipped. Quick-response writing is judged.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
+  ]
  },
  {
   "id": "E38",
@@ -967,7 +1022,8 @@
   "levers": [],
   "writing": null,
   "text": "A seat opens; campaign in someone else's riding. Prince Albert is the M1a set piece.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "E39",
@@ -1012,6 +1068,9 @@
     "text": "capital punishment was abolished in 1976",
     "conf": "firm"
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1057,7 +1116,8 @@
   "levers": [],
   "writing": null,
   "text": "Pick a side, chair a campaign, or run.",
-  "conf": "template"
+  "conf": "template",
+  "party": "partisan"
  },
  {
   "id": "E43",
@@ -1074,7 +1134,11 @@
   "levers": [],
   "writing": null,
   "text": "Seek appointment through the whip; draft the report.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp",
+   "senator"
+  ]
  },
  {
   "id": "E44",
@@ -1091,7 +1155,10 @@
   "levers": [],
   "writing": null,
   "text": "Win the draw, draft the bill, survive the hour.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp"
+  ]
  },
  {
   "id": "E45",
@@ -1106,7 +1173,10 @@
   "levers": [],
   "writing": null,
   "text": "Someone wants to cross, or you are courted.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp"
+  ]
  },
  {
   "id": "E46",
@@ -1142,7 +1212,11 @@
   ],
   "writing": null,
   "text": "Posts below cabinet rotate in the fall; code runs the selection round (D19). Cabinet itself does not change in M1a.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp",
+   "senator"
+  ]
  },
  {
   "id": "E47",
@@ -1157,7 +1231,11 @@
   "levers": [],
   "writing": null,
   "text": "Sign, organize or squash.",
-  "conf": "template"
+  "conf": "template",
+  "positions": [
+   "mp",
+   "senator"
+  ]
  },
  {
   "id": "E48",
@@ -1172,7 +1250,8 @@
   "levers": [],
   "writing": null,
   "text": "The riding association is broke; the 1974 Election Expenses Act frames the fix.",
-  "conf": "template"
+  "conf": "template",
+  "party": "partisan"
  },
  {
   "id": "E49",
@@ -1189,7 +1268,8 @@
   "levers": [],
   "writing": null,
   "text": "Help, endorse or run (§9A). Newfoundland (18 June 1979) is the M1a prologue beat.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "E50",
@@ -1206,7 +1286,8 @@
   "levers": [],
   "writing": null,
   "text": "Rebuild a national party from a by-election and a Western movement.",
-  "conf": "template"
+  "conf": "template",
+  "party": "partisan"
  },
  {
   "id": "E51",
@@ -1221,7 +1302,8 @@
   "levers": [],
   "writing": null,
   "text": "Help, endorse or run (§9B).",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true
  },
  {
   "id": "E52",

@@ -43,7 +43,20 @@
   },
   "text": "Churches and service clubs across Canada are forming groups of five to sponsor Indochinese refugee families. Your clergy notable wants the MP at the first meeting and a release in the weekly.",
   "conf": "firm",
-  "confNote": "private sponsorship of Indochinese refugees, 1979 ; the riding group is fictional"
+  "confNote": "private sponsorship of Indochinese refugees, 1979 ; the riding group is fictional",
+  "needsRiding": true,
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
+  ]
  },
  {
   "id": "P-nl-election",
@@ -83,7 +96,20 @@
   },
   "text": "Brian Peckford's PCs face the voters on 18 June. Atlantic Tory MPs are asked for phone-canvass evenings. The result does not depend on you.",
   "conf": "firm",
-  "confNote": "Newfoundland general election, 18 June 1979; PC majority"
+  "confNote": "Newfoundland general election, 18 June 1979; PC majority",
+  "party": "partisan",
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
+  ]
  },
  {
   "id": "S-prince-albert",
@@ -146,7 +172,22 @@
   "text": "John Diefenbaker had sat in the Commons since 1940 and for Prince Albert since 1953. His death leaves the seat open; polling day is 19 November. The NDP has a strong local candidate. Volunteers from across the caucus are asked for weekends.",
   "realOutcome": "Stan Hovdebo (NDP) won the by-election on 19 November 1979",
   "conf": "firm",
-  "confNote": "by-election date and winner: people-1979.json byElections1979"
+  "confNote": "by-election date and winner: people-1979.json byElections1979",
+  "party": "partisan",
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
+  ],
+  "coverLabel": "The Prince Albert by-election",
+  "coverHours": 6
  },
  {
   "id": "S-december-vote",
@@ -194,7 +235,13 @@
   "engineHandled": true,
   "text": "The budget is coming and the government is six votes short of a majority. The whips want every Tory in the chamber, and somebody has to talk to the Créditistes.",
   "realOutcome": "Defeated 139–133 on 13 December 1979 on the NDP subamendment; Social Credit abstained",
-  "conf": "firm"
+  "conf": "firm",
+  "party": "government",
+  "positions": [
+   "mp"
+  ],
+  "coverLabel": "Count the House: the December confidence vote",
+  "coverHours": 4
  },
  {
   "id": "A2",
@@ -272,7 +319,12 @@
    "project": true
   },
   "text": "The Canada Games Council will choose a host for a future Games. A mid-sized town with a new arena and enough volunteers can win it.",
-  "conf": "template; no real bid or host is named"
+  "conf": "template; no real bid or host is named",
+  "needsRiding": true,
+  "positions": [
+   "mp",
+   "candidate"
+  ]
  },
  {
   "id": "A5",
@@ -332,7 +384,12 @@
    "project": true
   },
   "text": "The government talks about moving federal work out of Ottawa. A regional processing office with 150 jobs is on somebody's list.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true,
+  "positions": [
+   "mp",
+   "candidate"
+  ]
  },
  {
   "id": "A7",
@@ -388,7 +445,12 @@
    "project": true
   },
   "text": "Small, frequent, classic constituency work: a small-craft harbour, a post office or a regional airport terminal. Persistence wins it.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true,
+  "positions": [
+   "mp",
+   "candidate"
+  ]
  },
  {
   "id": "A12",
@@ -448,7 +510,12 @@
    "project": true
   },
   "text": "The twinning, the bridge or the ferry everyone at the Legion has wanted since 1958. The province is the gatekeeper.",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true,
+  "positions": [
+   "mp",
+   "candidate"
+  ]
  },
  {
   "id": "A11",
@@ -502,6 +569,507 @@
    }
   },
   "text": "A town anniversary is coming. Done well, it brings everyone in. Done badly, it reopens old quarrels (Indigenous and Acadian sensitivities are handled with care).",
-  "conf": "template"
+  "conf": "template",
+  "needsRiding": true,
+  "positions": [
+   "mp",
+   "candidate"
+  ]
+ },
+ {
+  "id": "X-cand-platform",
+  "title": "A platform for the riding",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "candidate"
+  ],
+  "needsRiding": true,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "listen",
+    "weeks": [
+     1,
+     6
+    ],
+    "hoursNeeded": 8,
+    "writing": "press_release",
+    "success": "a release that names three local promises"
+   },
+   {
+    "key": "platform",
+    "weeks": [
+     4,
+     14
+    ],
+    "hoursNeeded": 10,
+    "writing": "op_ed",
+    "success": "an op-ed the weekly runs"
+   }
+  ],
+  "reward": {
+   "local": 4,
+   "association": 3,
+   "profile": 1
+  },
+  "failCost": {
+   "local": -1
+  },
+  "text": "The national platform says nothing about the riding. Write your own: what you will fight for, in words the weekly can print, and the people who will stand beside you when you say it.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-senate-inquiry",
+  "title": "A Senate inquiry into freight rates",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "senator"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "reference",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 10,
+    "writing": "pitch_letter",
+    "success": "the government leader in the Senate agrees to a reference"
+   },
+   {
+    "key": "report",
+    "weeks": [
+     6,
+     18
+    ],
+    "hoursNeeded": 12,
+    "writing": "op_ed",
+    "success": "a report the House has to answer"
+   }
+  ],
+  "reward": {
+   "profile": 3,
+   "caucus": 2,
+   "accomplishment": {
+    "type": "policy",
+    "weight": 1
+   }
+  },
+  "failCost": {
+   "profile": -1
+  },
+  "text": "Shippers in your region pay more to move a carload than anyone in the country. A Senate committee inquiry would make the railways explain why, under oath.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-staff-platform",
+  "title": "Your principal's idea in the platform",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "staffer"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "paper",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 8,
+    "writing": "pitch_letter",
+    "success": "a two-page paper the policy chair will read"
+   },
+   {
+    "key": "committee",
+    "weeks": [
+     6,
+     16
+    ],
+    "hoursNeeded": 10,
+    "writing": "statement",
+    "success": "the campaign committee signs off"
+   }
+  ],
+  "reward": {
+   "patron.principal": 6,
+   "caucus": 2,
+   "accomplishment": {
+    "type": "policy",
+    "weight": 1
+   }
+  },
+  "failCost": {
+   "patron.principal": -2
+  },
+  "text": "Your principal has one idea worth a chapter in the next platform. Turn it into a costed page, and get it past the policy chair and the campaign committee.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-org-region",
+  "title": "Rebuild the party in a lost region",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "organiser"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "map",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 10,
+    "writing": null,
+    "success": "a list of who is still a member, poll by poll"
+   },
+   {
+    "key": "slate",
+    "weeks": [
+     6,
+     18
+    ],
+    "hoursNeeded": 12,
+    "writing": "pitch_letter",
+    "success": "six associations with presidents and a plan"
+   }
+  ],
+  "reward": {
+   "patron.director": 6,
+   "partyBase": 3,
+   "accomplishment": {
+    "type": "party",
+    "weight": 1
+   }
+  },
+  "failCost": {
+   "patron.director": -2
+  },
+  "text": "The party holds nothing between two cities and has no association worth the name in six ridings. Map who is left, find the people who will run them, and get a slate in place.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-press-land",
+  "title": "An investigation: the land by the new airport",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "media"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "dig",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 10,
+    "writing": null,
+    "success": "the registry, the numbered companies and two people who will talk"
+   },
+   {
+    "key": "publish",
+    "weeks": [
+     5,
+     14
+    ],
+    "hoursNeeded": 6,
+    "writing": "news_story",
+    "success": "a story the desk runs on the front"
+   }
+  ],
+  "reward": {
+   "patron.editor": 6,
+   "press": 3,
+   "profile": 2
+  },
+  "failCost": {
+   "patron.editor": -2
+  },
+  "text": "Someone bought the farms around the site of the new airport a month before the announcement. The land registry has the names; the story is who told them.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-mla-accord",
+  "title": "A federal-provincial agreement for the region",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "mla"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "case",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 10,
+    "writing": "pitch_letter",
+    "success": "the federal minister's office takes the file"
+   },
+   {
+    "key": "sign",
+    "weeks": [
+     6,
+     18
+    ],
+    "hoursNeeded": 10,
+    "writing": "op_ed",
+    "success": "both governments agree in public"
+   }
+  ],
+  "reward": {
+   "patron.legislature": 5,
+   "caucus": 2,
+   "profile": 2,
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 1
+   }
+  },
+  "failCost": {
+   "patron.legislature": -2
+  },
+  "text": "A regional development agreement sits unsigned between the two capitals. You know the people at both ends: carry it until both ministers sign.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-mayor-park",
+  "title": "An industrial park for the town",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "mayor"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [
+   "role:regional_minister"
+  ],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "council",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 8,
+    "writing": "pitch_letter",
+    "success": "council votes the servicing; the minister has the letter"
+   },
+   {
+    "key": "grant",
+    "weeks": [
+     6,
+     18
+    ],
+    "hoursNeeded": 12,
+    "writing": "press_release",
+    "success": "the grant is announced"
+   }
+  ],
+  "reward": {
+   "patron.council": 6,
+   "profile": 2,
+   "accomplishment": {
+    "type": "constituency",
+    "weight": 1
+   }
+  },
+  "failCost": {
+   "patron.council": -2
+  },
+  "text": "The town has serviced land and no tenants. A federal regional development grant would bring the first plant; council has to agree to the servicing, and Ottawa to the grant.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-lobby-act",
+  "title": "Change the act",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "lobbyist"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "brief",
+    "weeks": [
+     1,
+     10
+    ],
+    "hoursNeeded": 10,
+    "writing": "pitch_letter",
+    "success": "a brief the department cannot dismiss"
+   },
+   {
+    "key": "minister",
+    "weeks": [
+     8,
+     20
+    ],
+    "hoursNeeded": 12,
+    "writing": "op_ed",
+    "success": "the minister says it in public"
+   }
+  ],
+  "reward": {
+   "patron.clients": 6,
+   "caucus": 2,
+   "money.personal": 6000
+  },
+  "failCost": {
+   "patron.clients": -2
+  },
+  "text": "One section of one act costs a client industry a fortune each year. Two years of patient work could change it: a brief, a coalition, and a minister who agrees in public.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-union-pensions",
+  "title": "Portable pensions: the members' campaign",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "union"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "campaign",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 10,
+    "writing": "press_release",
+    "success": "a campaign the papers cover"
+   },
+   {
+    "key": "law",
+    "weeks": [
+     6,
+     18
+    ],
+    "hoursNeeded": 12,
+    "writing": "op_ed",
+    "success": "a minister who promises a bill"
+   }
+  ],
+  "reward": {
+   "patron.members": 6,
+   "groups": {
+    "labour": 1.5
+   },
+   "profile": 2
+  },
+  "failCost": {
+   "patron.members": -2
+  },
+  "text": "A worker who changes jobs loses the pension. The members want the law changed, and they want their president to be the one who changed it.",
+  "conf": "fictional"
+ },
+ {
+  "id": "X-biz-mission",
+  "title": "A trade mission to open a market",
+  "kind": "pitch",
+  "template": null,
+  "weeks": null,
+  "deadlineWeeks": 24,
+  "positions": [
+   "business"
+  ],
+  "needsRiding": false,
+  "eligibility": {},
+  "gatekeepers": [],
+  "competitors": [],
+  "phases": [
+   {
+    "key": "mission",
+    "weeks": [
+     1,
+     8
+    ],
+    "hoursNeeded": 8,
+    "writing": "pitch_letter",
+    "success": "the trade minister agrees to lead it"
+   },
+   {
+    "key": "order",
+    "weeks": [
+     6,
+     16
+    ],
+    "hoursNeeded": 10,
+    "writing": "op_ed",
+    "success": "an order signed and a tariff on the table"
+   }
+  ],
+  "reward": {
+   "patron.board": 6,
+   "groups": {
+    "business": 1.5
+   },
+   "profile": 2
+  },
+  "failCost": {
+   "patron.board": -2
+  },
+  "text": "A market abroad is closed to the company's product by a tariff nobody in Ottawa has asked about. Lead a trade mission, and bring back an order and a minister.",
+  "conf": "fictional"
  }
 ]

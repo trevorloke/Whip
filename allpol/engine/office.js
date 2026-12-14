@@ -2,10 +2,10 @@
 // manages (one in the riding, one on the Hill), their advice on every written piece before it goes public, the staff's
 // proposed schedule (a proposal only, never booked), real travel time from Ottawa, lobbyists who come calling with a
 // visible ledger of their influence, side quests that turn commitments into work, and the aide's first drafts.
-import { homeBase } from './home.js';
+import { homeBase, hasRiding } from './home.js';
 import { weekOf, START_ISO, isSitting } from './time.js';
 import { fixedBlocks, invitationIds, objCounters, availableActivities } from './activities.js';
-import { OBJECTIVES } from './careers.js';
+import { OBJECTIVES, movePatron } from './careers.js';
 import { prepPts } from './seats.js';
 import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
@@ -21,6 +21,7 @@ import { logLive } from './liverecord.js';
 import { sceneFacts } from './lines.js';
 import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editorOf } from './gallery.js';
 import { qpPlan } from './live.js';
+import { preconditionHolds } from './events.js';
 import { ministersNow } from './ministry.js';
 import { workNarration } from './worktold.js';
 import { knownCandidates, candidatesView, meetCandidate, meetByName, candName, entryOf } from './candidates.js';
@@ -270,6 +271,9 @@ export function answerLobbyist(state, world, id, how) {
 export function lobbyApproach(state, world, o) { ensureOffice(state); return lobbyApproachTo(state, world, o); }
 
 // ------------------------------------------------------------------------------------------------ side quests and commitments
+// Batch 7: every position has its own pool, and the game makes more from what is going on, so the offers never stop.
+// A quest is offered only when every step is open to the position; one whose step closes (a change of career, a riding
+// given up) lapses without a penalty. Steps are activities, the position's own work, public appearances or writing.
 const QUEST_POOL = F([
   { id: 'q_bridge', title: 'Save the {town} bridge', text: 'The provincial engineers condemned the bridge; the federal infrastructure money needs a champion. Lobby the minister twice and hold a town hall.', steps: [{ activity: 'lobby_minister', times: 2 }, { activity: 'town_hall', times: 1 }], weeks: 8, reward: { local: 4, association: 3 }, broken: { local: -2 } },
   { id: 'q_plant', title: 'Keep the plant open', text: 'The biggest employer in {town} may close. Meet the union, the owners and the minister: committee work, a statement in the House and a fundraiser for the strike fund.', steps: [{ activity: 'committee_work', times: 2 }, { activity: 'so43', times: 1, doc: true }, { activity: 'events_circuit', times: 1 }], weeks: 8, reward: { local: 5, 'groups.labour': 2 }, broken: { local: -3 } },
@@ -277,53 +281,152 @@ const QUEST_POOL = F([
   { id: 'q_gallery', title: 'Get noticed in the Gallery', text: 'Nobody in the Press Gallery knows your name. Cultivate two journalists, hold a press conference and publish an op-ed.', steps: [{ activity: 'cultivate_journalist', times: 2 }, { activity: 'press_conference', times: 1 }, { activity: 'op_ed', times: 1, doc: true }], weeks: 10, reward: { press: 4, profile: 3 } },
   { id: 'q_file', title: 'Master a file', text: 'The caucus needs someone who knows the file cold. Ten hours of study and two committee sessions.', steps: [{ activity: 'file_study', times: 3 }, { activity: 'committee_work', times: 2 }], weeks: 8, reward: { caucus: 3, 'leader.competence': 2 } },
   { id: 'q_promise', title: 'Keep the campaign promise', text: 'You promised the seniors\' centre in {town} a new van. Clear the casework, write the minister and announce it.', steps: [{ activity: 'casework', times: 2 }, { activity: 'lobby_minister', times: 1 }, { activity: 'press_release', times: 1, doc: true }], weeks: 8, reward: { local: 4, 'groups.seniors': 2 }, broken: { local: -3, press: -1 }, commitment: true },
+  { id: 'q_doors', title: 'Every door on the main street', text: 'The weekly says nobody has seen you on {town}\'s main street since the last campaign. Knock on the doors, sit at the coffee counter, and let them see you.', steps: [{ activity: 'door_knock', times: 2 }, { activity: 'coffee_row', times: 2 }], weeks: 6, reward: { local: 3, association: 1 } },
 ]);
-function questFrom(state, t, r = null) {
-  return { id: t.id, title: t.title.replace('{town}', place(r)), text: t.text.replace('{town}', place(r)), steps: t.steps.map((s) => ({ ...s, done: 0 })), start: state.week, due: state.week + t.weeks, reward: t.reward, broken: t.broken || null, commitment: !!t.commitment, status: 'active' };
+const POS_QUESTS = F({
+  mayor: [
+    { id: 'qm_arena', title: 'The arena grant', text: 'The old arena\'s roof failed the inspection, and the minor hockey league has nowhere to play in {town}. Put it through council, take the town\'s case to Ottawa for the federal share, and keep City Hall behind it.', steps: [{ activity: 'mayor_council', times: 1 }, { activity: 'mayor_ottawa', times: 1 }, { activity: 'city_hall', times: 2 }], weeks: 8, reward: { 'patron.council': 6, profile: 2 }, broken: { 'patron.council': -3 }, commitment: true },
+    { id: 'qm_sewer', title: 'The sewage plant before the spring thaw', text: 'The province has ordered {town} to fix the sewage plant, and the ratepayers will not pay for all of it. Walk main street, take it to Ottawa and stand up in public for the bill.', steps: [{ activity: 'town_rounds', times: 2 }, { activity: 'mayor_ottawa', times: 1 }, { activity: 'speech', times: 1 }], weeks: 9, reward: { 'patron.council': 5, 'groups.municipal': 1 }, broken: { 'patron.council': -2 } },
+  ],
+  mla: [
+    { id: 'qa_pmb', title: 'A private member\'s bill', text: 'You have a bill in the drawer: a small one, on the thing your constituents raise at every door. Carry the file, ask the minister in the House twice and make the case in the papers.', steps: [{ activity: 'mla_file', times: 1 }, { activity: 'mla_question', times: 2 }, { activity: 'op_ed', times: 1, doc: true }], weeks: 10, reward: { 'patron.legislature': 6, profile: 2 }, broken: { 'patron.legislature': -2 }, commitment: true },
+    { id: 'qa_hospital', title: 'Keep the hospital wing open', text: 'The ministry wants to close the wing in {town}. Work the constituency office, sit through the estimates and speak at the rally.', steps: [{ activity: 'mla_office', times: 2 }, { activity: 'mla_house', times: 2 }, { activity: 'speech', times: 1 }], weeks: 8, reward: { 'patron.legislature': 4, 'groups.seniors': 1 }, broken: { 'patron.legislature': -2 } },
+  ],
+  union: [
+    { id: 'qu_contract', title: 'A first contract at the new plant', text: 'The workers at the new plant outside {town} signed cards in the spring; the company has not sat down since. Two rounds at the table, the shop floor every week and a rally if it comes to that.', steps: [{ activity: 'union_bargain', times: 2 }, { activity: 'shop_floor', times: 2 }, { activity: 'union_rally', times: 1 }], weeks: 10, reward: { 'patron.members': 8, 'groups.labour': 1.5 }, broken: { 'patron.members': -4 }, commitment: true },
+    { id: 'qu_safety', title: 'An inquiry after the accident', text: 'A man was hurt on the night shift, and the company calls it his own fault. Run the office through it, call the press, and find a reporter who will stay with it.', steps: [{ activity: 'union_office', times: 2 }, { activity: 'press_conference', times: 1 }, { activity: 'cultivate_journalist', times: 1 }], weeks: 8, reward: { 'patron.members': 5, press: 1.5 }, broken: { 'patron.members': -2 } },
+  ],
+  business: [
+    { id: 'qb_dinner', title: 'The leader\'s dinner', text: 'The party wants a thousand people in a hotel ballroom and the leader at the head table, and it has asked you to fill it. Host the dinner, make the calls and work the lunches.', steps: [{ activity: 'biz_dinner', times: 1 }, { activity: 'fundraising_calls', times: 2 }, { activity: 'business_lunch', times: 1 }], weeks: 8, reward: { partyBase: 3, 'patron.board': 3, donors: 15 }, broken: { partyBase: -2 }, commitment: true },
+    { id: 'qb_line', title: 'Bring the new line home', text: 'Head office is choosing between {town} and a plant in Ohio for the new line. Run the company through the numbers, see the minister and make the case to the Chamber.', steps: [{ activity: 'run_firm', times: 2 }, { activity: 'biz_minister', times: 1 }, { activity: 'biz_chamber', times: 1 }], weeks: 9, reward: { 'patron.board': 6, 'groups.business': 1 }, broken: { 'patron.board': -3 } },
+  ],
+  staffer: [
+    { id: 'qs_scrum', title: 'Get your principal through a hostile scrum', text: 'The Gallery smells blood after this week\'s story, and your principal walks out of the chamber into the cameras on Thursday. Brief them twice, run the issues desk on it and write the lines.', steps: [{ activity: 'brief_principal', times: 2 }, { activity: 'war_room', times: 2 }, { activity: 'speechwrite', times: 1 }], weeks: 6, reward: { 'patron.principal': 7, caucus: 1 }, broken: { 'patron.principal': -3 }, commitment: true },
+    { id: 'qs_tour', title: 'The principal\'s western swing', text: 'Four cities in five days, and the advance work is yours. Travel with your principal, write the speeches and keep a reporter friendly.', steps: [{ activity: 'travel_principal', times: 2 }, { activity: 'speechwrite', times: 1 }, { activity: 'cultivate_journalist', times: 1 }], weeks: 8, reward: { 'patron.principal': 5, profile: 1 } },
+  ],
+  organiser: [
+    { id: 'qo_300', title: 'Three hundred members before the convention', text: 'The national director wants three hundred new members signed before the delegates are chosen. Call the riding presidents, clean the lists and spend two weekends on the road.', steps: [{ activity: 'organiser_calls', times: 2 }, { activity: 'org_list', times: 1 }, { activity: 'organiser_road', times: 2 }], weeks: 10, reward: { 'patron.director': 7, partyBase: 2 }, broken: { 'patron.director': -3 }, commitment: true },
+    { id: 'qo_slate', title: 'A candidate in every riding in the region', text: 'Six ridings have no candidate and no one asking. Find two, and spend a weekend making sure the associations are ready for them.', steps: [{ activity: 'org_recruit', times: 2 }, { activity: 'organiser_road', times: 1 }], weeks: 9, reward: { 'patron.director': 5, caucus: 1.5 } },
+  ],
+  media: [
+    { id: 'qr_series', title: 'A three-part series', text: 'The desk has given you three days of the front section if you can fill them. Write three stories that run, and work the sources that make them more than the press releases.', steps: [{ activity: 'write_story', times: 3 }, { activity: 'work_sources', times: 2 }], weeks: 8, reward: { 'patron.editor': 6, press: 2, profile: 1 }, broken: { 'patron.editor': -3 } },
+    { id: 'qr_money', title: 'Follow the money in the estimates', text: 'Somewhere in the blue books is a program that spends twice what it says. Read the papers and the Order Paper, then write it.', steps: [{ activity: 'read_papers', times: 2 }, { activity: 'write_story', times: 1 }], weeks: 6, reward: { 'patron.readers': 4, press: 1.5 } },
+  ],
+  lobbyist: [
+    { id: 'ql_coalition', title: 'A coalition of firms', text: 'Four firms with the same problem and four different lawyers. Put them in one room, give them one brief, and walk it round the Hill.', steps: [{ activity: 'client_files', times: 2 }, { activity: 'lob_brief', times: 1 }, { activity: 'lob_reception', times: 1 }, { activity: 'hill_rounds', times: 1 }], weeks: 10, reward: { 'patron.clients': 7, 'groups.business': 1 }, broken: { 'patron.clients': -3 }, commitment: true },
+    { id: 'ql_regs', title: 'Stop the regulation before it is gazetted', text: 'A regulation that would cost a client millions goes to the Gazette in six weeks. Walk the Hill twice, brief the minister\'s office and know the file better than the department does.', steps: [{ activity: 'hill_rounds', times: 2 }, { activity: 'lob_brief', times: 1 }, { activity: 'briefing_books', times: 1 }], weeks: 6, reward: { 'patron.clients': 5, caucus: 1 } },
+  ],
+  senator: [
+    { id: 'qn_report', title: 'A Senate report the House must read', text: 'The committee has a reference nobody wanted. Make it the report the government cannot ignore: three sittings of study and a press conference to release it.', steps: [{ activity: 'senate_committee', times: 3 }, { activity: 'press_conference', times: 1 }], weeks: 10, reward: { profile: 3, caucus: 2, 'leader.competence': 1 } },
+    { id: 'qn_region', title: 'The region\'s case for the port', text: 'The harbour commission wants its senator to carry the case for the port. Speak for the region, tour it for the party and give the long interview.', steps: [{ activity: 'senate_region', times: 2 }, { activity: 'regional_tour', times: 1 }, { activity: 'interview', times: 1 }], weeks: 8, reward: { profile: 2, partyBase: 2 } },
+  ],
+  candidate: [
+    { id: 'qc_kitchen', title: 'A hundred kitchen tables', text: 'The campaign manager has a list of a hundred homes where the vote is soft. Sign up the members, knock on the doors and be seen at the school.', steps: [{ activity: 'cand_members', times: 1 }, { activity: 'door_knock', times: 2 }, { activity: 'school_visit', times: 1 }], weeks: 8, reward: { local: 3, association: 2 } },
+  ],
+});
+const POOL_BY_ID = Object.fromEntries([...QUEST_POOL, ...Object.values(POS_QUESTS).flat()].map((q) => [q.id, q]));
+const townOf = (state, world) => { const r = riding(state, world); return r ? place(r) : homeBase(state, world).town; };
+function questFrom(state, t, r = null, world = null) {
+  const town = r ? place(r) : world ? homeBase(state, world).town : place(r);
+  return { id: t.id, title: t.title.replaceAll('{town}', town), text: t.text.replaceAll('{town}', town), steps: t.steps.map((s) => ({ ...s, done: 0 })), start: state.week, due: state.week + t.weeks, reward: t.reward, broken: t.broken || null, commitment: !!t.commitment, status: 'active' };
 }
+/** Can the player do this step at all in this position (now, or in a sitting week before it falls due)? */
+export function stepOpen(state, world, step, weeks = 8) {
+  const id = step.activity;
+  if (ACTIVITIES[id]) {
+    const a = availableActivities(state, world).find((x) => x.id === id);
+    if (!a) return false;
+    if (a.available) return true;
+    if (a.why === 'the House is not sitting') { for (let w = state.week + 1; w <= state.week + weeks; w++) if (isSitting(world, w)) return true; }
+    return false;
+  }
+  if ((POSITION_WORK[pos(state)] || []).some((w) => w.id === id)) return workList(state, world).some((w) => w.id === id && w.available !== false);
+  if (APPEARANCES[id]) return PUBLIC_POS.includes(pos(state)) && (!APPEARANCES[id].writes || !needsWritingSeat(state, id));
+  return false;
+}
+/** A step's name as the player reads it. */
+export function stepName(state, id) { return ACTIVITIES[id]?.label || Object.values(POSITION_WORK).flat().find((w) => w.id === id)?.label || APPEARANCES[id]?.label || stepLabel(id) || String(id).replace(/_/g, ' '); }
+const needsWritingSeat = (state, kind) => kind === 'op_ed' && pos(state) === 'media';
 export function takeQuest(state, world, id) {
   const o = ensureOffice(state);
-  const t = QUEST_POOL.find((q) => q.id === id) || o.questOffers.find((q) => q.id === id);
+  const offer = o.questOffers.find((q) => q.id === id);
+  const t = POOL_BY_ID[id] || offer;
   if (!t || o.quests.some((q) => q.id === id && q.status === 'active')) return { ok: false, error: 'Not on offer.' };
-  const q = questFrom(state, QUEST_POOL.find((x) => x.id === id) || { weeks: 8, reward: {}, ...t }, riding(state, world));
+  if (!(t.steps || []).every((s) => stepOpen(state, world, s, t.weeks || 8))) return { ok: false, error: 'Not something you can do in your position.' };
+  const q = questFrom(state, POOL_BY_ID[id] || { weeks: 8, reward: {}, ...t }, riding(state, world), world);
   o.quests.push(q);
   o.questOffers = o.questOffers.filter((x) => x.id !== id);
   return { ok: true, quest: q, text: `Taken on: ${q.title}. Due by week ${q.due}.` };
 }
+// what a quest the game makes up pays, by position: the position's own patron where it has one
+const OWN_PATRON = F({ mayor: 'council', mla: 'legislature', union: 'members', business: 'board', staffer: 'principal', organiser: 'director', media: 'editor', lobbyist: 'clients' });
+const GEN_TITLE = F({
+  mp: (t, town) => `Carry ${t} for ${town}`, candidate: (t, town) => `Make ${t} the issue in ${town}`, senator: (t) => `A Senate question on ${t}`,
+  staffer: (t) => `Get your principal ready on ${t}`, organiser: (t) => `Organise the party's answer on ${t}`, media: (t) => `The story behind ${t}`,
+  mla: (t) => `Ottawa and the province on ${t}`, mayor: (t, town) => `What ${t} means for ${town}`, lobbyist: (t) => `A client's case on ${t}`,
+  union: (t) => `The members' stake in ${t}`, business: (t) => `The firm's interest in ${t}`,
+});
+/** A quest made from the state of the game: the week's live issue (or home), two of the position's own activities and a piece of its own work or a public appearance. */
+function genQuest(state, world, rng) {
+  const P = pos(state), o = state.player.office;
+  const town = townOf(state, world);
+  const date = state.date || '';
+  const live = (world.issues || []).filter((i) => (!i.live || i.live <= date) && (!i.until || i.until >= date));
+  const used = new Set((o.quests || []).concat(o.questOffers || []).filter((q) => q.week >= state.week - 20 || q.start >= state.week - 20).map((q) => q.topic));
+  const iss = rng.shuffle(live.slice()).find((i) => !used.has(i.id)) || null;
+  const topic = iss ? lowerKeep(iss.title) : `${town}'s future`;
+  const avail = new Set(availableActivities(state, world).filter((a) => a.available && !a.writes).map((a) => a.id));
+  const base = (WEEK_BASE[P] || WEEK_BASE.mp).filter(([id]) => avail.has(id) && !['language_lessons'].includes(id));
+  if (base.length < 1) return null;
+  const acts = rng.shuffle(base.slice(0, 6)).slice(0, 2).map(([id]) => ({ activity: id, times: 2 }));
+  const extra = rng.shuffle([...(workList(state, world).filter((w) => w.available !== false).map((w) => w.id)), ...(PUBLIC_POS.includes(P) ? ['speech', 'interview'] : [])])[0];
+  const steps = [...acts, ...(extra ? [{ activity: extra, times: 1 }] : [])].filter((s) => stepOpen(state, world, s, 6));
+  if (!steps.length) return null;
+  const own = OWN_PATRON[P];
+  const reward = own ? { [`patron.${own}`]: 4, profile: 1 } : hasRiding(state) ? { local: 2.5, profile: 1 } : { caucus: 1.5, profile: 1 };
+  const label = (s) => ACTIVITIES[s.activity]?.label || (POSITION_WORK[P] || []).find((w) => w.id === s.activity)?.label || APPEARANCES[s.activity]?.label || s.activity;
+  return { id: `qg_${state.week}_${P}_${(o.genN = (o.genN || 0) + 1)}`, title: (GEN_TITLE[P] || GEN_TITLE.mp)(topic, town), text: `${iss ? `Everyone is talking about ${topic}, and nobody in your line of work has said anything worth hearing about it.` : `Nobody is talking about ${town}'s future, which is why it needs saying.`} The work: ${steps.map((s) => `${lowerKeep(label(s))}${s.times > 1 ? ` (${s.times} times)` : ''}`).join(', ')}.`, steps, weeks: 6, reward, broken: null, topic: iss?.id || null, week: state.week, generated: true };
+}
 function offerQuests(state, world, rng) {
   const o = state.player.office;
-  if (pos(state) === 'media') return; // a reporter keeps no promises to constituents
+  // an offer not taken goes stale after four weeks; one whose steps have closed goes at once
+  o.questOffers = o.questOffers.filter((q) => (q.week ?? state.week) >= state.week - 4 && (q.steps || []).every((s) => stepOpen(state, world, s, q.weeks || 8)));
   if (o.questOffers.length >= 2) return;
   // errands that grow from the player's own record come first: home's project, the old government's decisions, an invitation back
-  const rq = recordQuests(state, world).filter((q) => !o.quests.some((x) => x.id === q.id) && !o.questOffers.some((x) => x.id === q.id));
-  if (rq.length && !o.questOffers.some((x) => String(x.id).startsWith('qr_')) && rng.chance(state.week <= 3 ? 0.9 : 0.35)) { o.questOffers.push(rq[rng.int(0, rq.length - 1)]); return; }
-  const r = riding(state, world);
-  const used = new Set([...o.quests.map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
-  // a quest about a town needs a town; the association's needs a riding; a lobbyist's promises are to clients
-  const needsHome = new Set(['q_bridge', 'q_plant', 'q_members', 'q_promise']);
-  const pool = pos(state) === 'lobbyist' ? [] : QUEST_POOL.filter((q) => !used.has(q.id) && (r || !needsHome.has(q.id)) && (hasOffice(state) || !/so43|committee|town_hall/.test(JSON.stringify(q.steps))));
-  if (pool.length && rng.chance(0.4)) { const t = rng.pick(pool); o.questOffers.push({ id: t.id, title: t.title.replace('{town}', place(r)), text: t.text.replace('{town}', place(r)), weeks: t.weeks, steps: t.steps }); }
+  const rq = recordQuests(state, world).filter((q) => !o.quests.some((x) => x.id === q.id) && !o.questOffers.some((x) => x.id === q.id) && q.steps.every((s) => stepOpen(state, world, s, q.weeks)));
+  if (rq.length && !o.questOffers.some((x) => String(x.id).startsWith('qr_')) && rng.chance(state.week <= 3 ? 0.9 : 0.35)) { o.questOffers.push({ ...rq[rng.int(0, rq.length - 1)], week: state.week }); return; }
+  if (!rng.chance(state.week <= 3 ? 0.95 : 0.7)) return;
+  // the position's own pool and the general one, then (when those are spent) a quest made from the week
+  const recent = new Set([...o.quests.filter((q) => q.status === 'active' || q.start >= state.week - 16).map((q) => q.id), ...o.questOffers.map((q) => q.id)]);
+  const pool = [...(POS_QUESTS[pos(state)] || []), ...QUEST_POOL].filter((q) => !recent.has(q.id) && q.steps.every((s) => stepOpen(state, world, s, q.weeks)));
+  if (pool.length && rng.chance(0.7)) { const t = rng.pick(pool); const town = townOf(state, world); o.questOffers.push({ id: t.id, title: t.title.replaceAll('{town}', town), text: t.text.replaceAll('{town}', town), weeks: t.weeks, steps: t.steps, reward: t.reward, broken: t.broken || null, commitment: !!t.commitment, week: state.week }); return; }
+  const g = genQuest(state, world, rng);
+  if (g) o.questOffers.push(g);
 }
-/** Count progress from what the player actually did (the repeat window and documents applied). */
-function progressQuests(state, lastWeek) {
+/** Count progress from what the player actually did (activity hours, documents, appearances, the position's own work). */
+function progressQuests(state, world, lastWeek) {
   const p = state.player, o = p.office;
   for (const q of o.quests.filter((x) => x.status === 'active')) {
     for (const s of q.steps) {
-      const uses = (p.repeatWindow[s.activity] || []).filter((w) => w >= q.start && w <= lastWeek).length;
-      const docs = Object.values(p.docs || {}).filter((d) => d.week >= q.start && d.week <= lastWeek && (d.kind === s.activity || d.activityId === s.activity) && ['applied', 'judged', 'aide'].includes(d.status)).length;
-      const appear = (o.appearances || []).filter((a) => a.week >= q.start && a.week <= lastWeek && a.kind === s.activity).length;
+      const inQ = (w) => w >= q.start && w <= lastWeek;
+      const uses = [...new Set([...(p.actWeeks?.[s.activity] || []), ...(p.repeatWindow[s.activity] || [])])].filter(inQ).length;
+      const docs = Object.values(p.docs || {}).filter((d) => inQ(d.week) && (d.kind === s.activity || d.activityId === s.activity) && ['applied', 'judged', 'aide'].includes(d.status)).length;
+      const appear = (o.appearances || []).filter((a) => inQ(a.week) && a.kind === s.activity).length;
       // a position's own work (a question in the legislature, a delegation to Ottawa) and a reporter's filing count too
-      const own = (o.work || []).filter((w) => w.week >= q.start && w.week <= lastWeek && (w.id === s.activity || (s.activity === 'write_story' && false))).length;
-      const filed = s.activity === 'write_story' ? Object.values(p.docs || {}).filter((d) => d.week >= q.start && d.week <= lastWeek && ['news_story', 'column'].includes(d.kind) && ['applied', 'judged'].includes(d.status)).length : s.activity === 'work_sources' ? (o.work || []).filter((w) => w.week >= q.start && w.week <= lastWeek && w.kind === 'interview' && w.threadId).length : 0;
+      const own = (o.work || []).filter((w) => inQ(w.week) && w.id === s.activity).length;
+      const filed = s.activity === 'write_story' ? Object.values(p.docs || {}).filter((d) => inQ(d.week) && ['news_story', 'column'].includes(d.kind) && ['applied', 'judged'].includes(d.status)).length : s.activity === 'work_sources' ? (o.work || []).filter((w) => inQ(w.week) && w.kind === 'interview' && w.threadId).length : 0;
       s.done = Math.min(s.times, Math.max(s.done || 0, uses + docs + appear + own + filed));
     }
+    const gain = (k, v, reason) => (k.startsWith('patron.') ? movePatron(state, k.slice(7), v, reason) : applyDelta(state, { path: k, amount: v, reason, kind: 'quest' }));
     if (q.steps.every((s) => s.done >= s.times)) {
       q.status = 'done';
-      for (const [k, v] of Object.entries(q.reward || {})) applyDelta(state, { path: k, amount: v, reason: `Delivered: ${q.title}`, kind: 'quest' });
+      for (const [k, v] of Object.entries(q.reward || {})) gain(k, v, `Delivered: ${q.title}`);
       state.log.push({ week: state.week, type: 'quest_done', ref: q.id, text: q.title });
     } else if (state.week > q.due) {
-      q.status = 'failed';
-      for (const [k, v] of Object.entries(q.broken || {})) applyDelta(state, { path: k, amount: v, reason: `${q.commitment ? 'Broken promise' : 'Fell through'}: ${q.title}`, kind: 'quest' });
+      // a step the position can no longer take (a change of career, a riding given up) is nobody's broken promise
+      const closed = q.steps.some((s) => s.done < s.times && !stepOpen(state, world, s, 0));
+      q.status = closed ? 'lapsed' : 'failed';
+      if (!closed) for (const [k, v] of Object.entries(q.broken || {})) gain(k, v, `${q.commitment ? 'Broken promise' : 'Fell through'}: ${q.title}`);
     }
   }
 }
@@ -731,7 +834,7 @@ export function openOfficeWeek(state, world) {
   }
   o.requests = o.requests.filter((x) => x.status === 'open' || x.week >= state.week - 4);
   for (const a of o.lobby.asks.filter((x) => x.status === 'open' && x.week < state.week - 1 && !(x.holdUntil >= state.week))) a.status = 'lapsed';
-  progressQuests(state, state.week - 1);
+  progressQuests(state, world, state.week - 1);
   for (const s of Object.values(o.staff)) if (s) s.morale = clamp(s.morale + (state.player.meters.stress > 75 ? -3 : 1), 0, 100);
   if (hasOffice(state)) newRequests(state, world, rng);
   // lobbyists come to every position where it makes sense; a lobbyist hears from the people they lobby
@@ -751,7 +854,7 @@ export function officeView(state, world) {
     hasOffice: hasOffice(state), travel: travelFor(r), staff: o.staff, applicants: o.applicants, roles: STAFF_ROLES,
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-10).reverse(), book: lobbyBook(state, world) },
-    quests: o.quests.filter((q) => q.status === 'active'), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers,
+    quests: o.quests.filter((q) => q.status === 'active').map((q) => ({ ...q, steps: q.steps.map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers.map((q) => ({ ...q, steps: (q.steps || []).map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })),
     appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), prep: pos(state) === 'candidate' && !state.player.ridingDeferred ? { pts: prepPts(state), done: { ...(state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {}) }, stakes: candStakes(state, world) } : null, position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
     press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse(), editor: editorOf(state, world), notebook: notebookFor(state, world, { weeks: 8 }).slice(0, 10) } : null,
   };
@@ -994,6 +1097,15 @@ export function eventsToCover(state, world) {
   if (state.house?.sitting) out.push({ id: 'qp', label: 'Question Period from the Gallery', hours: 2 }, { id: 'committee', label: 'A committee hearing', hours: 3 });
   out.push({ id: 'presser', label: 'A minister\'s press conference', hours: 2 }, { id: 'opposition', label: 'The Opposition\'s news conference', hours: 2 }, { id: 'road', label: 'A day on the road with a leader', hours: 8 });
   if (state.campaign || Object.values(state.house?.byElections || {}).some((b) => b.status === 'called')) out.push({ id: 'hustings', label: 'The campaign trail', hours: 6 });
+  // the set pieces a member or an organiser would work on, a reporter covers (batch 7): the arc's window, from the Gallery
+  for (const t of world.arcTemplates || []) {
+    if (t.kind !== 'setpiece' || !t.coverLabel || !t.weeks || state.week < t.weeks[0] || state.week > t.weeks[1]) continue;
+    const a = (world.anchors || []).find((x) => x.id === t.eligibility?.anchor);
+    if (a && state.anchors?.[a.id]) continue;
+    // the budget is coming before it is tabled: the count starts before the vote is on the paper
+    if (!a || !(a.preconditions || []).every((n) => n === 'budget_tabled' || preconditionHolds(state, world, n))) continue;
+    out.push({ id: `set_${t.id}`, label: t.coverLabel, hours: t.coverHours || 4, setpiece: t.id });
+  }
   const done = state.player.office?.work || [];
   return out.map((e) => ({ ...e, done: done.some((x) => x.week === state.week && x.id === `cover_${e.id}`) }));
 }

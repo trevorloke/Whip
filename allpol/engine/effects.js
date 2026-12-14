@@ -59,6 +59,8 @@ function ledgerEntry(state, path, before) {
 const LOCAL_PATHS = new Set(['local', 'association', 'members', 'money.riding']);
 /** Does the player have a riding (false while the choice is put off)? */
 export const hasRiding = (state) => !!state?.player && !state.player.ridingDeferred && !!state.player.ridingId;
+/** Does the player answer to a whip (a member of the House or the Senate)? */
+export const answersToWhip = (state) => ['mp', 'senator'].includes(state?.player?.position || 'mp');
 /** False for the local meters of a player with no riding: the delta is dropped. */
 export const accruesLocally = (state, path) => !(state?.player?.ridingDeferred && LOCAL_PATHS.has(path));
 
@@ -72,6 +74,8 @@ export const accruesLocally = (state, path) => !(state?.player?.ridingDeferred &
 export function applyDelta(state, d) {
   if (!d || !d.path || !Number.isFinite(d.amount) || d.amount === 0) return 0;
   if (!accruesLocally(state, d.path)) return 0;
+  // only a member of a party room in Parliament answers to a whip (batch 7): nothing moves it for anyone else
+  if (d.path === 'whip' && !answersToWhip(state)) return 0;
   const { full, range, meter } = locate(d.path);
   const before = Number(getPath(state, full) ?? 0);
   const e = ledgerEntry(state, d.path, round(before));

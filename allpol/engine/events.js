@@ -17,6 +17,9 @@ import { confidenceVote } from './house.js';
 import { clamp, round, truncWords, partyTag } from './util.js';
 import { isSitting } from './time.js';
 import { partyStops } from './party.js';
+import { writableKinds } from './ladders.js';
+import { movePatron } from './careers.js';
+import { sitsOutside } from './parties.js';
 
 // ------------------------------------------------------------------------------------------------ anchors
 /** δ by anchor domain: how far the world has drifted from history on that front (§12.3). */
@@ -165,7 +168,8 @@ export function openSetPieces(state, world) {
     if (t.kind !== 'setpiece' || !t.weeks || t.weeks[0] !== state.week || state.arcs[t.id]) continue;
     const a = (world.anchors || []).find((x) => x.id === t.eligibility?.anchor);
     if (!a || !(a.preconditions || []).every((n) => preconditionHolds(state, world, n))) continue;
-    openArc(state, world, t.id, { anchorId: a.id });
+    // the by-election is called whoever the player is; the arc is the player's only when it fits them (a reporter covers it)
+    if (arcEligible(state, world, t)) openArc(state, world, t.id, { anchorId: a.id });
     if (a.domain === 'byelection' && a.ridingId && state.house.byElections[a.ridingId]) {
       Object.assign(state.house.byElections[a.ridingId], { status: 'called', calledWeek: state.week, pollingWeek: a.week });
     }
@@ -190,6 +194,41 @@ export function historicalCrossings(state, world) {
   return out;
 }
 
+// ------------------------------------------------------------------------------------------------ who an arc or an event is for
+// Batch 7: arcs and event templates say whose they are. `positions` lists the positions they fit; `needsRiding` wants a
+// riding chosen; `party` is a party key, 'government' (the governing party's members) or 'partisan' (anyone in a party
+// room: not the Gallery, not an independent). An arc whose writing the position cannot do is not theirs either.
+const posOf = (state) => state.player.position || 'mp';
+function partyFits(state, want) {
+  const p = state.player;
+  if (!want) return true;
+  if (want === 'government') return !!p.party && p.party === state.government?.party && !sitsOutside(state);
+  if (want === 'partisan') return posOf(state) !== 'media' && !!p.party && !['IND', 'OTH'].includes(p.party) && !sitsOutside(state);
+  return p.party === want;
+}
+export function arcEligible(state, world, t) {
+  if (!t) return false;
+  const P = posOf(state);
+  if (t.positions && !t.positions.includes(P)) return false;
+  if (t.needsRiding && !hasRiding(state.player)) return false;
+  if (!partyFits(state, t.party)) return false;
+  if (P !== 'mp') { const can = writableKinds(state); if ((t.phases || []).some((ph) => ph.writing && !can.includes(ph.writing))) return false; }
+  return true;
+}
+/** Is an event template one that could happen to this player (position, riding, party, date)? */
+export function templateEligible(state, world, t) {
+  const e = t.eligibility || {};
+  const P = posOf(state);
+  if (t.positions && !t.positions.includes(P)) return false;
+  if (t.needsRiding && !hasRiding(state.player)) return false;
+  if (!partyFits(state, t.party || e.party)) return false;
+  if (e.anchorOnly || e.baggageOnly) return false;
+  if (e.weeks && (state.week < e.weeks[0] || state.week > e.weeks[1])) return false;
+  if (e.months && !e.months.includes(String(state.date || '').slice(5, 7))) return false;
+  if (e.minDate && String(state.date || '') < e.minDate) return false;
+  return true;
+}
+
 // ------------------------------------------------------------------------------------------------ pool events
 /** 3–6 eligible pool candidates for the world turn (Resolve step 15). */
 export function candidates(state, world) {
@@ -205,7 +244,7 @@ export function candidates(state, world) {
     if (e.provinces && !e.provinces.includes(r.prov)) return false;
     if (e.sitting != null && e.sitting !== isSitting(world, state.week)) return false;
     if (cd[t.id] && state.week - cd[t.id] < (t.cooldownWeeks || 6)) return false;
-    return true;
+    return templateEligible(state, world, t);
   });
   const n = Math.min(pool.length, rng.int(3, 6));
   const picked = [];
@@ -268,18 +307,18 @@ function gatekeeperId(state, world, g) {
 }
 /** Templates the player may pitch now (§10.1 "pitch a project"); at least one is always on offer. */
 export function pitchable(state, world) {
-  // a project at home needs a riding to build it in
-  if (!hasRiding(state.player)) return [];
-  const r = world.ridingById[state.player.ridingId];
+  // a project at home needs a riding to build it in; each position has projects of its own (batch 7)
+  const r = hasRiding(state.player) ? world.ridingById[state.player.ridingId] : null;
   const open = Object.values(state.arcs).filter((a) => a.status === 'open');
   if (open.length >= ARCS.maxOpen) return [];
-  return (world.arcTemplates || []).filter((a) => a.kind === 'pitch' && !state.arcs[a.id] && (!a.eligibility?.settings || a.eligibility.settings.includes(r.setting)) && (!a.eligibility?.provinces || a.eligibility.provinces.includes(r.prov)));
+  return (world.arcTemplates || []).filter((a) => a.kind === 'pitch' && !state.arcs[a.id] && arcEligible(state, world, a) && (!a.needsRiding || (r && (!a.eligibility?.settings || a.eligibility.settings.includes(r.setting)) && (!a.eligibility?.provinces || a.eligibility.provinces.includes(r.prov)))));
 }
 /** Open an arc (pitch-a-project or a set piece). Returns {ok, arcId} or {ok:false, error}. */
 export function openArc(state, world, templateId, { anchorId = null } = {}) {
   const t = world.arcById?.[templateId] || (world.arcTemplates || []).find((a) => a.id === templateId);
   if (!t) return { ok: false, error: 'No such project.' };
   if (state.arcs[t.id]) return { ok: false, error: 'Already under way.' };
+  if (!arcEligible(state, world, t)) return { ok: false, error: 'Not a project for someone in your position.' };
   const open = Object.values(state.arcs).filter((a) => a.status === 'open');
   if (open.length >= ARCS.maxOpen) return { ok: false, error: `At most ${ARCS.maxOpen} projects at once.` };
   state.arcs[t.id] = {
@@ -292,7 +331,7 @@ export function openArc(state, world, templateId, { anchorId = null } = {}) {
 }
 function openArcForAnchor(state, world, a) {
   const t = (world.arcTemplates || []).find((x) => x.id === a.arcId || x.eligibility?.anchor === a.id || (x.kind === 'prologue' && a.kind === 'setpiece' && x.eligibility?.weeks && state.week >= x.eligibility.weeks[0] && state.week <= x.eligibility.weeks[1]));
-  if (t && !state.arcs[t.id]) openArc(state, world, t.id, { anchorId: a.id });
+  if (t && !state.arcs[t.id] && arcEligible(state, world, t)) openArc(state, world, t.id, { anchorId: a.id });
 }
 /** Phase success P = 0.15 + 0.35·hoursRatio + 0.25·avgQ + 0.25·gatekeeperSupport (§10.1). */
 export function phaseChance(state, world, arc, phase) {
@@ -340,11 +379,12 @@ export function closeArc(state, world, arc, success, why) {
     for (const [k, v] of Object.entries(rw)) {
       if (k === 'accomplishment' && v) { state.player.accomplishments.push({ kind: v.type || 'constituency', weight: v.weight || 1, week: state.week, via: arc.id }); continue; }
       if (k === 'groups' && v) { for (const [g, amt] of Object.entries(v)) applyDelta(state, { path: `groups.${g}`, amount: amt, reason: t.title, kind: 'event' }); continue; }
+      if (k.startsWith('patron.') && typeof v === 'number') { movePatron(state, k.slice(7), v, `${t.title}: success`); continue; }
       if (typeof v === 'number') applyDelta(state, { path: k, amount: v, reason: `${t.title}: success`, kind: 'event' });
     }
     for (const id of arc.gatekeepers) addMemory(state, world, id, { what: `worked with you on ${t.title}`, effect: 3, salience: 3, tags: ['arc'] });
   } else {
-    applyDelta(state, { path: 'local', amount: -1, reason: `${t.title}: fell through`, kind: 'event' });
+    for (const [k, v] of Object.entries(t.failCost || { local: -1 })) { if (k.startsWith('patron.')) movePatron(state, k.slice(7), v, `${t.title}: fell through`); else applyDelta(state, { path: k, amount: v, reason: `${t.title}: fell through`, kind: 'event' }); }
   }
   state.log.push({ week: state.week, type: success ? 'arc_done' : 'arc_failed', ref: arc.id });
   return arc;
