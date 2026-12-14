@@ -833,7 +833,7 @@ function reasonFor(id, c) {
     cultivate_journalist: () => (m.press < 30 ? 'The Gallery barely knows your name' : P === 'union' ? 'A labour reporter who will call you first on the next strike' : 'Keep a reporter on side before you need one'),
     petition: () => `A petition from ${c.place}, presented in the House`,
     written_question: () => 'A written question on the Order Paper: the department has to answer',
-    file_study: () => `The ${FILE_WORD(c.file)} file: know it cold`,
+    file_study: () => (P === 'media' ? 'Your beat: know it better than the people you cover' : `The ${FILE_WORD(c.file)} file: know it cold`),
     briefing_books: () => (P === 'media' ? 'The departmental reports nobody else in the Gallery reads' : P === 'lobbyist' ? 'The estimates and the regulations: where a client\'s case is won' : `The briefing books on ${FILE_WORD(c.file)}`),
     regional_tour: () => (P === 'organiser' ? 'A tour of the ridings that have no candidate yet' : `Speak in the ridings next door for ${c.partyName}`),
     language_lessons: () => (c.fr ? 'English lessons: the Gallery asks its questions in both languages' : 'French lessons: a question answered in both languages travels further'),

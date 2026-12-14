@@ -447,7 +447,7 @@ function worldResult(payload, world) {
     world_desk: rot((T.worldDesk || ['Elsewhere this week, the world went on.']).filter((t) => !(/OPEC/.test(t) && weekStart(week) < '1979-06-28')), week)[0] || 'Elsewhere this week, the world went on.',
     commentary,
     doorstep: truncWords(doorProse || pick(rng, T.doorstep || ['Quiet week on the doorsteps.']), 25),
-    week_summary: truncWords(`Week ${(ctx.weeks || []).join('–')}: ${leadTitle || 'a working week in Ottawa and the riding'}. ${(ctx.liveScenes || []).filter((l) => /^wk /.test(l) && !/private plan/.test(l)).slice(-2).map((l) => l.replace(/^wk \d+, [^:]+: /, '')).join(' ')}`.trim(), 150),
+    week_summary: truncWords(`${(ctx.weeks || []).length > 1 ? `Weeks ${ctx.weeks[0]}–${ctx.weeks[ctx.weeks.length - 1]}` : `Week ${(ctx.weeks || [])[0] ?? ''}`}: ${leadTitle || ((ctx.weeks || []).length > 2 ? 'working weeks in Ottawa' : 'a working week in Ottawa')}. ${(ctx.liveScenes || []).filter((l) => /^wk /.test(l) && !/private plan/.test(l)).slice(-2).map((l) => l.replace(/^wk \d+, [^:]+: /, '')).join(' ')}`.trim(), 150),
     canon_updates: [], new_npcs: [],
     // the desk leaves the live scenes to the line composer (engine/lines.js), which writes them when the scene opens
     scene_lines: [],
