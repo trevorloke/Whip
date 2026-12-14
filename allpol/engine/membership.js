@@ -10,7 +10,7 @@ import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds, recountSeats } from './parties.js';
 import { card, dyn, regard, addMemory, isActive, generateNpc, pickRivals } from './npc.js';
-import { leaderNow, partyWhip } from './ministry.js';
+import { leaderNow, partyWhip, officersNow } from './ministry.js';
 import { logLive } from './liverecord.js';
 import { issueLive } from './issues.js';
 import { weekLabel, isSitting } from './time.js';
@@ -123,7 +123,9 @@ export function settleCaucus(state, world, { rivals = false } = {}) {
 /** The player's friends and critics in a caucus: [{id, name, regard}] (friends first). */
 export function voicesIn(state, world, party, n = 6) {
   const lead = leaderNow(state, party), wh = whipOf(state, world, party);
-  const all = caucusOf(state, world, party).filter((id) => id !== lead && id !== wh);
+  // the Speaker sits above party: not a caucus voice
+  const spk = officersNow(state, world).speaker;
+  const all = caucusOf(state, world, party).filter((id) => id !== lead && id !== wh && id !== spk);
   const known = all.map((id) => ({ id, name: nameOf(state, world, id), regard: round(regard(state, world, id), 0), mem: (state.npcs[id]?.rel?.memory || []).length }));
   // those who know the player first (a memory of them), then the best-known members of the caucus
   const pool = [...known.filter((x) => x.mem), ...known.filter((x) => !x.mem).slice(0, 14)];
@@ -654,6 +656,7 @@ export function soundOut(state, world, npcId, freeHours) {
   const party = partyOf(state, world, npcId);
   if (!npcId || !isActive(state, world, npcId) || !Object.values(state.ridings).some((r) => r.mp === npcId)) return { ok: false, error: 'Not a sitting member.' };
   if (leaderNow(state, party) === npcId) return { ok: false, error: 'A party leader does not leave the party.' };
+  if (officersNow(state, world).speaker === npcId) return { ok: false, error: 'The Speaker sits above party and joins no group.' };
   m.soundedWeek = state.week;
   p.hours.cardHours = (p.hours.cardHours || 0) + 3;
   const rng = rngFor(state, 'sound-out', npcId, state.week);

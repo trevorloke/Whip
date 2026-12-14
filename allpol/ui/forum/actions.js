@@ -116,7 +116,7 @@ function narrationTitle(res, kind) { return `${DOC_KINDS[KINDS[kind].doc]?.label
 function narration(res, kind) {
   const r = rng('narr', res.docId, res.band);
   const b = res.band;
-  const where = { qp_question: 'the House', so43: 'the House', caucus_speech: 'the caucus room', caucus_submission: 'the caucus committee', press_release: 'the wire and the riding weeklies', maiden_speech: 'the House', debate_speech: 'the House', statement: 'the press', pitch_letter: "the minister's office", town_hall: 'the hall' }[KINDS[kind].doc] || 'the room';
+  const where = { qp_question: 'the House', so43: 'the House', caucus_speech: 'the caucus room', caucus_submission: 'the caucus committee', press_release: 'the wire desk', maiden_speech: 'the House', debate_speech: 'the House', statement: 'the press', pitch_letter: "the minister's office", town_hall: 'the hall' }[KINDS[kind].doc] || 'the room';
   const lines = {
     triumph: [`It lands. ${cap(where)} goes quiet for a second, then loud.`, 'People who did not know your name on Monday know it by Friday.'],
     success: [`${cap(where)} takes it well.`, r.pick(['A couple of heads nod. A reporter writes something down.', 'Not a headline-maker, but solid. The whip notices that sort of thing.'])],

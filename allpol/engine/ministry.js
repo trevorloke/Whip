@@ -54,6 +54,8 @@ export function ministersNow(state, world) {
   if (titles.length) {
     // a former leader does not serve under a successor
     const former = new Set(state.parties?.[gov]?.formerLeaders || []);
+    // the Speaker sits above party: never at the cabinet table
+    if (world.houseOfficers?.speaker && !state.house?.speakerChanged) former.add(world.houseOfficers.speaker);
     const bench = Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== state.player?.id && !taken.has(id) && !former.has(id) && !state.npcs?.[id]?.leaderEmeritus && isActive(state, world, id) && partyOf(state, world, id) === gov && freshRoleOk(state, world, id))
       .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
     titles.forEach((title, i) => { const id = bench[i]; if (!id) return; taken.add(id); list.push({ npcId: id, name: card(state, world, id)?.name || id, title, portfolios: [title], house: 'Commons', original: false }); });
@@ -61,7 +63,7 @@ export function ministersNow(state, world) {
   // shuffles (cabinet.js): members dropped from the ministry make way for the best of the bench
   const dropped = new Set(state.cabinet?.dropped || []);
   if (dropped.size) {
-    const bench = () => Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== me.id && !list.some((m) => m.npcId === id) && id !== pm && !dropped.has(id) && !(state.parties?.[gov]?.formerLeaders || []).includes(id) && isActive(state, world, id) && partyOf(state, world, id) === gov)
+    const bench = () => Object.values(state.ridings || {}).map((r) => r.mp).filter((id) => id && id !== me.id && !list.some((m) => m.npcId === id) && id !== pm && !dropped.has(id) && !(id === world.houseOfficers?.speaker && !state.house?.speakerChanged) && !(state.parties?.[gov]?.formerLeaders || []).includes(id) && isActive(state, world, id) && partyOf(state, world, id) === gov)
       .sort((a, b) => profileOf(state, world, b) - profileOf(state, world, a) || (a < b ? -1 : 1));
     for (const m of list) if (dropped.has(m.npcId)) { const id = bench()[0]; if (id) Object.assign(m, { npcId: id, name: card(state, world, id)?.name || id, original: false }); }
   }

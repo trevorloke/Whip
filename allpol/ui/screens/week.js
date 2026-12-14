@@ -164,8 +164,10 @@ export async function onAction(act, el) {
     let ok = true;
     try {
       try { freezeWeek(); } catch { /* the forum keeps what it can */ }
-      await g().fastForward({ maxWeeks: 12, onProgress: (p) => wait.progress(p) });
+      const r = await g().fastForward({ maxWeeks: 12, onProgress: (p) => wait.progress(p) });
       touch();
+      // nothing ran (the very next week needs you): say why, and stay where you are, rather than report an empty absence
+      if (!r?.weeks?.length) { ok = false; wait.close(); toast(`The weeks cannot run on without you: ${esc(String(r?.stopReason?.text || r?.stopReason || 'something next week needs you').replace(/\.$/, ''))}. Deal with it first, then fast-forward.`, { kind: 'warn', ms: 8000 }); S.busy = false; ffRunning = false; S.render(); return true; }
     } catch (e) { ok = false; wait.close(); toast(esc(e.message), { kind: 'error' }); }
     finally { S.busy = false; ffRunning = false; }
     S.ffDone = true;

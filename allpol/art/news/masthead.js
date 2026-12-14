@@ -50,7 +50,7 @@ const NAMEPLATES = {
   star: { names: ['the toronto star', 'toronto star'], html: () => `<small>The</small><span>Toronto</span>${orn('star')}<span>Star</span>` },
   tsun: { names: ['toronto sun', 'the toronto sun'], html: () => `<span class="ap-np-band"><b>The Toronto Sun</b><small>Seven mornings a week</small></span>` },
   lapresse: { names: ['la presse'], html: () => `<span>La Presse</span>` },
-  ledevoir: { names: ['le devoir'], html: () => `<span>Le Devoir</span><span class="ap-np-ribbon">Penser juste, écrire droit</span>` },
+  ledevoir: { names: ['le devoir'], html: () => `<span>Le Devoir</span><span class="ap-np-ribbon">Think straight, write true</span>` },
   ocitizen: { names: ['the ottawa citizen', 'ottawa citizen'], html: () => `<span>The Ottawa</span>${orn('tower')}<span>Citizen</span>` },
   ptbo: { names: ['the peterborough examiner', 'peterborough examiner'], html: () => `<small>The Peterborough</small>${orn('liftlock')}<span>Examiner</span>` },
   calherald: { names: ['calgary herald', 'the calgary herald'], html: () => `<span>Calgary</span>${orn('derrick')}<span>Herald</span>` },

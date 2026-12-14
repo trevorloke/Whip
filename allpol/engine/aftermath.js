@@ -4,7 +4,7 @@
 // with named people and consequences that last. membership.js opens the record (m.aftermath) when the move is made.
 import { rngFor } from './rng.js';
 import { applyDelta } from './effects.js';
-import { addMemory } from './npc.js';
+import { addMemory, card as npcCard } from './npc.js';
 import { leaderNow } from './ministry.js';
 import { logLive } from './liverecord.js';
 import { clamp, round } from './util.js';
@@ -29,7 +29,7 @@ function moments(state, world) {
       : `The bells have stopped and the ${partyNick(state, old)} are filing out past you. ${stayed.length ? `${stayed[0]} catches your eye.` : ''} ${turned.length ? `${turned[0]} is studying the carpet.` : ''} ${a.kind === 'expelled' ? 'A week ago you would have been walking with them.' : 'You chose this, and they all know it.'}`.replace(/\s+/g, ' '),
     options: [
       { id: 'hands', label: 'Shake every hand that is offered', preview: 'You stand where you are and let them come or not. The friends you kept stay kept; nobody can say you hid.' },
-      { id: 'leader', label: `Go straight to ${oldLeader || 'the leader'} and say it to their face`, preview: 'Hard to do and hard to forget. A leader respects it or resents it, by temperament; the Gallery, watching from above, respects it.' },
+      { id: 'leader', label: `Go straight to ${oldLeader || 'the leader'} and say it to ${(() => { const g = old ? npcCard(state, world, leaderNow(state, old))?.gender : null; return g === 'f' ? 'her' : g === 'm' ? 'his' : 'their'; })()} face`, preview: 'Hard to do and hard to forget. A leader respects it or resents it, by temperament; the Gallery, watching from above, respects it.' },
       { id: 'past', label: 'Walk straight through without a word', preview: 'The photograph of the session. It hardens the ones who turned, and it is the picture the papers use.' },
     ],
   });

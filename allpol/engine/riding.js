@@ -74,7 +74,11 @@ export function tickRiding(state, world, { halfVariance = false } = {}) {
 export function doorstepFacts(state, world) {
   const L = ledgerFor(state);
   const e = L.find((x) => x.path === 'local');
-  if (state.player.ridingDeferred) return { text: 'No riding chosen: there are no doorsteps to read yet.', prose: 'You have no riding yet, so there is no talk at home to report. Choose one from My Office when you are ready.', tone: 'neutral', reasons: [] };
+  // only someone who will run for a seat is told to choose one; a reporter, a senator or a lobbyist has no doorsteps
+  if (state.player.ridingDeferred) {
+    const runs = ['mp', 'candidate'].includes(state.player.position || 'mp');
+    return runs ? { text: 'No riding chosen: there are no doorsteps to read yet.', prose: 'You have no riding yet, so there is no talk at home to report. Choose one from My Office when you are ready.', tone: 'neutral', reasons: [] } : { text: '', prose: '', tone: 'neutral', reasons: [], none: true };
+  }
   const r = world.ridingById[state.player.ridingId];
   const town = r.name.split(/[—–-]/)[0].trim();
   if (!e || !e.reasons.length) return { text: `Quiet week on the doorsteps of ${r.name}.`, prose: `A quiet week around ${town}; the member's name hardly came up.`, tone: 'neutral', reasons: [] };

@@ -328,7 +328,7 @@
  {
   "id": "ms_throne",
   "title": "The Throne Speech",
-  "text": "You were in the Senate chamber for the Speech from the Throne.",
+  "text": "Parliament opened with the Speech from the Throne: the first session of your time in public life is under way.",
   "icon": "mace",
   "tier": "bronze",
   "test": {

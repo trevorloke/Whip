@@ -703,12 +703,13 @@ function appearanceOutcome(state, world, { kind, A, topic, pressCame, band, rng,
   const home = homeBase(state, world);
   const r = riding(state, world);
   const town = (r ? place(r) : home.town || 'town').trim();
-  const T = lowerKeep(String(topic || '').trim()) || 'the week';
+  const T = lowerKeep(String(topic || '').trim()) || 'the questions of the day';
   const what = { press_conference: 'press conference', scrum: 'scrum', interview: 'interview', speech: 'speech', public_event: 'event', background: 'briefing', ghost: 'statement', client_presser: 'press conference', testimony: 'testimony' }[kind] || 'appearance';
   const placeName = kind === 'press_conference' ? PRESSER_ROOM[P] || PRESSER_ROOM.mp : kind === 'scrum' ? SCRUM_ROOM[P] || SCRUM_ROOM.default : kind === 'speech' ? rng.pick(SPEECH_ROOM).replace('{town}', town) : kind === 'public_event' ? rng.pick(EVENT_ROOM).replace('{town}', town) : kind === 'background' ? rng.pick(['a corner table at the National Press Club', 'the back booth of the Château Laurier bar', 'a sandwich lunch in a Centre Block office with the door shut']) : kind === 'ghost' ? rng.pick(['the wire, under the principal\'s name', 'the Gallery\'s pigeonholes, on the principal\'s letterhead']) : kind === 'client_presser' ? PRESSER_ROOM.lobbyist : kind === 'testimony' ? rng.pick(['committee room 112-N of the Centre Block', 'room 371 of the West Block', 'the Railway Committee Room']) : null;
   // who came: a Gallery reporter for the capital's events, the local paper for the home town's (or the Gallery, for a name)
   const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter' && isActive(state, world, n.id)).map((n) => n.id).sort();
-  const local = kind === 'speech' || kind === 'public_event';
+  // a mayor's council chamber or a provincial member's gallery is covered by the home papers, not the Ottawa Gallery
+  const local = kind === 'speech' || kind === 'public_event' || (kind === 'press_conference' && ['mayor', 'mla'].includes(P));
   let reporter = null, outlet = null;
   if (pressCame || kind === 'interview') {
     const ed = p.people?.local_editor ? card(state, world, p.people.local_editor) : null;

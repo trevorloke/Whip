@@ -162,7 +162,7 @@ function moves(v) {
 function founding(v) {
   if (!v.found?.length || v.leads || v.application) return '';
   return `<div class="ui-panel" id="found"><h2>${art.icon('flag', { size: 20 })} A party of your own?</h2><p>New parties are founded on a cause the old ones will not carry. You leave your party, you lead the new one, and you start where the cause is strongest. Readiness is how many people are already looking for it.</p>
-  <ul class="ui-list">${v.found.map((o) => `<li><b>${esc(o.name)}</b> <span class="ui-dim">(readiness ${o.readiness})</span><br><span class="ui-dim">${esc(o.note)}</span><br>${o.id === 'own' ? `<label class="ui-field"><span>Its name</span><input id="party-found-name" maxlength="60" placeholder="The ... Party"></label>` : ''}<button type="button" class="ui-btn" data-action="party-found" data-id="${esc(o.id)}">Found ${o.id === 'own' ? 'it' : `the ${esc(o.short || o.name)}`}…</button></li>`).join('')}</ul></div>`;
+  <ul class="ui-list">${v.found.map((o) => `<li><b>${esc(o.name)}</b> <span class="ui-dim">(readiness ${o.readiness})</span><br><span class="ui-dim">${esc(o.note)}</span><br>${o.id === 'own' ? `<label class="ui-field"><span>Its name</span><input id="party-found-name" maxlength="60" placeholder="The ... Party"></label>` : ''}<button type="button" class="ui-btn" data-action="party-found" data-id="${esc(o.id)}">Found ${o.id === 'own' ? 'it' : `the ${esc(o.name || o.short)}`}</button></li>`).join('')}</ul></div>`;
 }
 function history(v) {
   return `<div class="ui-panel" id="history"><h2>Your party record</h2><ul class="ui-live-trail">${v.history.map((h) => `<li><small>${esc(h.when)}</small> ${esc(h.text)}</li>`).join('')}</ul></div>${v.leads && v.leave.can ? `<div class="ui-panel"><h2>Resign the leadership and leave</h2><p class="ui-dim">A leader who leaves the party gives up the leadership with it.</p><a class="ui-btn" href="#party/leave">Sit as an independent…</a></div>` : ''}`;
@@ -228,6 +228,8 @@ function applyPage(v) {
 const again = () => { S.keepScroll = true; S.render(); };
 const say = (r, kind = 'info') => { toast(r.ok ? esc(r.text || 'Done.') : esc(r.error || 'Not possible.'), { kind: r.ok ? kind : 'error', ms: r.ok ? 9000 : 5200 }); return r; };
 const val = (id) => document.getElementById(id)?.value || '';
+// setting the hash the page is already on draws nothing: redraw instead (an accepted offer shows at once)
+const goTo = (h) => { if (location.hash === h) again(); else location.hash = h; };
 export function mount(root, { args }) {
   const sub = args?.[0];
   if (sub && !['leave', 'hearing', 'apply'].includes(sub)) { const el = root.querySelector(`#${CSS.escape(sub)}`); if (el && !S.keepScroll) { try { el.scrollIntoView({ block: 'start' }); } catch { /* old browsers */ } } }
@@ -246,7 +248,7 @@ export async function onAction(act, el) {
     const v = G.party();
     if (!confirm(`Leave the ${v.leave.partyName} party now and sit as an independent? This cannot be taken back.`)) return true;
     const r = say(G.partyAct('leave', { reason: F.reason, text: val('party-reason') }), 'milestone');
-    if (r.ok) location.hash = '#party'; else again();
+    if (r.ok) goTo('#party'); else again();
     return true;
   }
   if (act === 'party-answer') { say(G.partyAct('answer-warning', { how: el.dataset.id, text: val('party-explain') })); again(); return true; }
@@ -255,7 +257,7 @@ export async function onAction(act, el) {
     const id = el.dataset.id;
     if (id === 'walk' && !confirm('Walk out and leave the party? This cannot be taken back.')) return true;
     const r = say(G.partyAct('hearing', { act: id, arg: id === 'defend' ? val('party-defence') : id === 'walk' ? val('party-walk') : el.dataset.arg || null }), id === 'decide' || id === 'walk' ? 'milestone' : 'info');
-    if (r.ok && (id === 'walk' || (id === 'decide' && r.outcome === 'expelled'))) location.hash = '#party'; else { S.liveScroll = true; again(); }
+    if (r.ok && (id === 'walk' || (id === 'decide' && r.outcome === 'expelled'))) goTo('#party'); else { S.liveScroll = true; again(); }
     return true;
   }
   if (act === 'party-found') {
@@ -271,10 +273,10 @@ export async function onAction(act, el) {
   }
   if (act === 'party-press') { say(G.partyAct('press', { act: el.dataset.id, text: val('party-letter') })); again(); return true; }
   if (act === 'party-withdraw') { if (!confirm('Withdraw? They will remember that you asked and then walked away.')) return true; say(G.partyAct('withdraw')); again(); return true; }
-  if (act === 'party-take') { const r = say(G.partyAct('take-offer', { style: F.style, reason: 'principle', text: val('party-reason') }), 'milestone'); if (r.ok) location.hash = '#party'; else again(); return true; }
+  if (act === 'party-take') { const r = say(G.partyAct('take-offer', { style: F.style, reason: 'principle', text: val('party-reason') }), 'milestone'); if (r.ok) goTo('#party'); else again(); return true; }
   if (act === 'party-decline') { say(G.partyAct('decline-offer')); again(); return true; }
   if (act === 'party-ack') { G.partyAct('ack-application'); again(); return true; }
-  if (act === 'party-invite') { const r = say(G.partyAct('invitation', { id: el.dataset.id, how: el.dataset.how, style: F.style, ask: el.dataset.ask }), el.dataset.how === 'accept' ? 'milestone' : 'info'); if (r.ok && el.dataset.how === 'accept') location.hash = '#party'; else again(); return true; }
+  if (act === 'party-invite') { const r = say(G.partyAct('invitation', { id: el.dataset.id, how: el.dataset.how, style: F.style, ask: el.dataset.ask }), el.dataset.how === 'accept' ? 'milestone' : 'info'); if (r.ok && el.dataset.how === 'accept') goTo('#party'); else again(); return true; }
   if (act === 'party-court') { say(G.partyAct('court', { side: el.dataset.id })); again(); return true; }
   if (act === 'party-sound') { say(G.partyAct('sound-out', { npcId: el.dataset.npc }), 'milestone'); again(); return true; }
   if (act === 'party-moment') { say(G.partyAct('aftermath', { id: el.dataset.moment, choice: el.dataset.id, text: val(`party-moment-${el.dataset.moment}`) }), 'milestone'); again(); return true; }
