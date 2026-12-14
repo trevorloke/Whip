@@ -28,7 +28,11 @@ export function card(state, world, id) {
 }
 /** Dynamic record (created on demand). */
 export function dyn(state, id) {
-  return (state.npcs[id] ||= { status: 'active', tier: null, posts: [], attendance: 0.94, storyStep: 0, lastActionWeek: null, rel: newRel() });
+  const d = (state.npcs[id] ||= { status: 'active', tier: null, posts: [], attendance: 0.94, storyStep: 0, lastActionWeek: null, rel: newRel() });
+  // a record folded into the history (compact.js), or made bare elsewhere, gets its working parts back when needed
+  if (!d.rel) d.rel = newRel();
+  if (!d.posts) d.posts = [];
+  return d;
 }
 const newRel = () => ({ trust: TRUST.start, owedToPlayer: 0, owedByPlayer: 0, memory: [], perceptions: [], impression: '', lastContact: null, scenes: [] });
 export const relOf = (state, id) => (dyn(state, id).rel ||= newRel());

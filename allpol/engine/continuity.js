@@ -274,7 +274,7 @@ export function openRace(state, world, party, { cause = 'resignation', weeks = n
   const region = () => rng.pick(['Ontario', 'Quebec', 'Atlantic', 'Prairies', 'BC']);
   const cands = [];
   // the first race in a party has two established names; later ones belong more and more to new faces
-  const nth = (state.races || []).filter((r) => r.party === party).length;
+  const nth = (state.races || []).filter((r) => r.party === party).length + (state.archive?.races || []).filter((r) => r.party === party).length;
   // over the years the established names count for less and the new faces for more (batch 9); nobody past seventy runs
   const yrs = Math.max(0, +String(state.date).slice(0, 4) - 1979);
   const oldW = clamp(1 - yrs / 22, 0.3, 1), newB = Math.min(9, yrs * 0.45);

@@ -52,6 +52,7 @@ import { pitchable } from './events.js';
 import { round, clamp } from './util.js';
 import { historyView, membershipTag, partyTurn } from './party.js';
 import { sitsOutside } from './parties.js';
+import { netAverage } from './compact.js';
 
 const PARTY_SET = ['PC', 'LIB', 'NDP', 'SC', 'OTH'];
 const band3 = (v) => (v < 30 ? 'low' : v >= 70 ? 'high' : 'ok');
@@ -449,7 +450,7 @@ export function endingView(state, world) {
     ...state.ending, who: who(state, world, p.id), seats: seatCounts(state, world), bars: patronBars(state),
     tributes: (state.ending.obituary?.tributes || []).map((t) => ({ ...t, who: who(state, world, t.id) })), before: (state.circle?.legacy || []).slice().reverse().map((l) => ({ name: l.name, how: l.how, week: l.week, party: l.party, position: l.position, headline: l.obit?.headline || null, years: l.obit?.years || null })),
     vacates: { seat: state.ridings?.[p.ridingId]?.mp === p.id ? world.ridingById[p.ridingId]?.name : null, leader: state.parties?.[p.party]?.leaderId === p.id, pm: state.government?.pm === p.id }, milestones: state.milestones.map((x) => milestoneView(world, x)).filter(Boolean),
-    scorecard: { weeks: state.week, netAvg: round(state.stats.weeks.reduce((s, x) => s + x.net, 0) / Math.max(1, state.stats.weeks.length), 2), docs: Object.values(p.docs).filter((d) => d.result && !d.result.desk).length, threads: state.stats.threadsOpened, deals: state.stats.deals, promisesKept: state.stats.promisesKept, posts: p.posts.length },
+    scorecard: { weeks: state.week, netAvg: round(netAverage(state.stats), 2), docs: Object.values(p.docs).filter((d) => d.result && !d.result.desk).length, threads: state.stats.threadsOpened, deals: state.stats.deals, promisesKept: state.stats.promisesKept, posts: p.posts.length },
   };
 }
 export function settingsView(state) { return { ...state.settings }; }

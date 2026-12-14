@@ -665,7 +665,7 @@ export function applyPitch(state, world, conv, band, text = '') {
 
 // ------------------------------------------------------------------------------------------------ the weekly tick
 /** An older convention kept as a summary: where, the vote, what was carried; the working papers are dropped. */
-function summarize(c) {
+export function summarize(c) {
   c.trimmed = true;
   c.bids = c.bids.filter((b) => ['won', 'lost'].includes(b.status)).map((b) => ({ city: b.city, status: b.status, parts: b.parts, guarantee: b.guarantee, chair: { name: b.chair.name, role: b.chair.role }, people: { mayor: b.people.mayor, assoc: b.people.assoc, wing: b.people.wing, hall: b.people.hall, hotel: b.people.hotel }, reasons: b.reasons.slice(0, 2), noise: {}, visit: null, player: b.player ? { role: b.player.role, outcome: b.player.outcome || null, lined: {}, acts: {}, stops: [] } : null }));
   c.exec = [];

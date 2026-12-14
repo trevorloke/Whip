@@ -51,6 +51,7 @@ import { availableActivities } from './activities.js';
 import { clone, round, truncWords } from './util.js';
 import { sweep as aidesSweep, beginAway, endAway, aideStop, aideSlots, keepAideLines, lapsePost } from './aides.js';
 import { deliverPost } from './post.js';
+import { compactState } from './compact.js';
 
 export const CHAPTER_END_WEEK = 29;
 export const CONTINUATION_ELECTION_WEEK = 38;
@@ -385,6 +386,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   state.wraps[wk] = { summary: wt.week_summary, net, nextBriefing: wt.world_desk, headlines: feed.pages.map((x) => x.lead.headline), advice: advice || undefined };
   state.lastWrap = wrap;
   pruneFeeds(state);
+  compactState(state, world);
   state.phase = 'wrap';
   return { state, wrap, resolve: { menaces, anchors, docs, ctx: ctx1 } };
 }
