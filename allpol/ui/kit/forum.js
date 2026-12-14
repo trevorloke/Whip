@@ -157,8 +157,7 @@ const card = (title, body, cls = '') => `<section class="ui-sidecard ${cls}"><h3
 /** The hours bank: what is left, as a chunky segmented bar, and End the turn. */
 export function hoursCard(left, total, o = {}) {
   const L = Math.max(0, Number(left) || 0), T = Math.max(1, Number(total) || 60);
-  const segs = 12, on = Math.round((L / T) * segs);
-  return card(esc(o.week || 'This turn'), `<p class="ui-hours-big"><b>${esc(L)}</b><span>of ${esc(T)} hours free</span></p><div class="ui-hours-bar" aria-hidden="true">${Array.from({ length: segs }, (_, i) => `<i class="${i < on ? 'is-on' : ''}"></i>`).join('')}</div>${o.note ? `<p class="ui-dim">${esc(o.note)}</p>` : ''}<a class="ui-btn ui-btn--gold ui-btn--wide" href="#office/end" data-action="end-week">End the turn</a>`, 'ui-sidecard--hours');
+  return card(esc(o.week || 'This turn'), `<p class="ui-hours-big"><b>${esc(L)}</b><span>of ${esc(T)} hours free</span></p>${meter(L / T, { kind: 'bar', label: 'Hours free', showValue: false })}${o.note ? `<p class="ui-dim">${esc(o.note)}</p>` : ''}<a class="ui-btn ui-btn--gold ui-btn--wide" href="#office/end" data-action="end-week">End the turn</a>`, 'ui-sidecard--hours');
 }
 export function notesCard(items) {
   const ic = { reply: 'speech', mention: 'microphone', whip: 'mace', invite: 'star', pm: 'telephone', press: 'newspaper', poll: 'ballot_box', milestone: 'star' };

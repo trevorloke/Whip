@@ -39,12 +39,10 @@ export function partText(p) {
   if (v && typeof v === 'object' && (v.label || v.band)) return `${label}: ${String(v.label || v.band).replace(/_/g, ' ')}`;
   return `${label}: —`;
 }
-const BAR_COL = { readers: 'ink', riding: 'orange', party: 'pc', press: 'ink', purse: 'green', heat: 'lib' };
-const BAR_IC = { readers: 'newspaper', riding: 'lamp', party: 'people', press: 'newspaper', purse: 'dollar', heat: 'fire' };
 function standBar(b) {
-  if (b.none) return `<li class="ui-stand ui-stand--${esc(BAR_COL[b.id] || 'gold')} ui-band--low"><span class="ui-stand-dial" style="--v:0" aria-hidden="true">${art.icon(BAR_IC[b.id] || 'star', { size: 18 })}</span><div><p class="ui-stand-head"><b>${esc(b.label)}</b><span>—</span></p><p class="ui-stand-parts"><span>${b.noneText ? esc(b.noneText) : 'No riding chosen: nothing accrues at home. <a href="#office">Choose one below ›</a>'}</span></p></div></li>`;
+  if (b.none) return `<li class="ui-stand ui-band--low"><div><p class="ui-stand-head"><b>${esc(b.label)}</b></p><p class="ui-stand-parts"><span>${b.noneText ? esc(b.noneText) : 'No riding chosen: nothing accrues at home. <a href="#office">Choose one below ›</a>'}</span></p></div></li>`;
   const v = Math.max(0, Math.min(100, Number(b.value) || 0));
-  return `<li class="ui-stand ui-stand--${esc(BAR_COL[b.id] || 'gold')} ui-band--${esc(b.band)}"><span class="ui-stand-dial" style="--v:${v}" aria-hidden="true">${art.icon(BAR_IC[b.id] || 'star', { size: 18 })}</span><div><p class="ui-stand-head"><b>${esc(b.label)}</b><span>${Math.round(v)}</span></p><div class="ui-stand-bar" role="img" aria-label="${esc(b.label)} ${Math.round(v)} of 100"><i style="width:${v}%"></i></div><p class="ui-stand-parts">${(b.parts || []).map((x) => `<span>${esc(partText(x))}</span>`).join('')}</p></div></li>`;
+  return `<li class="ui-stand ui-band--${esc(b.band)}"><div>${art.meter(v / 100, { kind: 'bar', label: b.label, band: b.band })}<p class="ui-stand-parts">${(b.parts || []).map((x) => `<span>${esc(partText(x))}</span>`).join('')}</p></div></li>`;
 }
 // the calendar shows both weeks of a two-week turn (the plan runs in each)
 function diaryTurn(s, d, days, left) {

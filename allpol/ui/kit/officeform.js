@@ -48,7 +48,7 @@ function blankEditor(c, e, blank) {
   if (blank === 'prov') body = `<div class="ui-pills">${PROV_ORDER.map((p) => set(p, PROV_NAME[p].replace(/^the /, ''), e.prov === p)).join('')}</div>`;
   else if (blank === 'place') {
     if (d.where === 'riding') { const rs = (W().ridings || []).filter((r) => r.prov === e.prov); body = `<div class="ui-pills ui-pills--scroll">${rs.map((r) => set(r.name, r.name, e.place === r.name)).join('')}</div>${typed('Riding or town', '')}`; }
-    else body = `<div class="ui-cards ui-cards--towns">${placesFor(W(), c, e.prov).slice(0, 12).map((p) => set(p.name, p.name, e.place === p.name, p.line || ' ')).join('')}</div>${typed(d.where === 'seat' ? 'Constituency or town' : 'Town, township or county', '')}`;
+    else body = `<div class="ui-lifecards ui-lifecards--towns">${placesFor(W(), c, e.prov).slice(0, 12).map((p) => set(p.name, p.name, e.place === p.name, p.line || ' ')).join('')}</div>${typed(d.where === 'seat' ? 'Constituency or town' : 'Town, township or county', '')}`;
   } else if (blank === 'from' || blank === 'to') {
     const els = (d.group === 'prov' ? PROV_ELECTIONS[e.prov] : d.group === 'fed' ? FED_ELECTIONS : null) || [];
     const lo = born + d.minAge;

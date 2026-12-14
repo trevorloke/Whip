@@ -27,7 +27,8 @@ function wrap(week) {
   const d = g().view('desk');
   const ledger = (w.ledger || []).map((l) => {
     const delta = Math.round((l.after - l.before) * 10) / 10;
-    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}"><div class="ui-ledger-head"><b>${esc(l.label || meterLabel(l.path))}</b>${l.path === 'whip' ? `<span>${Math.round(l.after) < 0 ? `${-Math.round(l.after)} owed to the Whip` : `${Math.round(l.after)} in credit`} <i>(${delta >= 0 ? 'up' : 'down'} ${Math.abs(delta)} this week)</i></span>` : `<span><span data-countup data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${Math.round(l.after)}</span> <i>(${delta >= 0 ? '+' : '−'}${Math.abs(delta)})</i></span>`}</div>${art.meter(l.path === 'whip' ? (l.after + 100) / 200 : Math.max(0, l.after) / 100, { kind: 'bar', label: l.label })}<ul>${ledgerReasons(l.reasons)}</ul></li>`;
+    const whip = l.path === 'whip';
+    return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}">${art.meter(whip ? (l.after + 100) / 200 : Math.max(0, l.after) / 100, { kind: 'bar', label: l.label || meterLabel(l.path), valueText: whip ? (Math.round(l.after) < 0 ? `${-Math.round(l.after)} owed to the Whip` : `${Math.round(l.after)} in credit`) : null, countFrom: whip ? null : l.before, last: whip ? (l.before + 100) / 200 : Math.max(0, l.before) / 100, delta })}<ul>${ledgerReasons(l.reasons)}</ul></li>`;
   }).join('');
   const ms = (w.milestones || []);
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
@@ -119,7 +120,7 @@ function ending() {
   <div class="ui-ending-grid">
   ${record ? `<div class="ui-panel"><h2>The record</h2><table class="ui-table ui-obit-record"><tbody>${record}</tbody></table></div>` : ''}
   ${tributes ? `<div class="ui-panel"><h2>What they said</h2>${tributes}</div>` : ''}
-  <div class="ui-panel"><h2>How ${death ? 'they' : 'you'} stood</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: `${b.label} · ${Math.round(b.value)}`, band: b.band })}</li>`).join('')}</ul></div>
+  <div class="ui-panel"><h2>How ${death ? 'they' : 'you'} stood</h2><ul class="ui-bars">${(e.bars || []).map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: b.label, band: b.band })}</li>`).join('')}</ul></div>
   <div class="ui-panel"><h2>The House ${death ? 'they leave' : 'you leave'}</h2>${seatLegend(e.seats || {}, { mine: s.player.party })}${seatBar(e.seats || {}, { total: 282, majority: 142 })}</div></div>
   <div class="ui-panel"><h2>Milestones</h2>${g().milestones().length ? art.badgeShelf(g().milestones()) : '<p class="ui-dim">None.</p>'}</div>
   <div class="ui-panel ui-succession"><h2>Who picks up the story?</h2>

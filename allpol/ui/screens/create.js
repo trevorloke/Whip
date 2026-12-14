@@ -169,7 +169,7 @@ function stepWho(c) {
     : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
   return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
-  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-cards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line)).join('')}</div>`, dice('position'))}
+  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line)).join('')}</div>`, dice('position'))}
   ${pos === 'mayor' || pos === 'mla' ? q(pos === 'mayor' ? 'Mayor of which town?' : 'Member for which provincial seat?', 'Leave it empty and it is your home town.', `<label class="ui-field ui-field--inline"><span>${pos === 'mayor' ? 'Town or city' : 'Seat'}</span><input type="text" maxlength="40" value="${esc(c.presentPlace || '')}" data-action="text" data-field="presentPlace" placeholder="${esc(l.hometown || 'Your home town')}"></label>`) : ''}
   ${banner}
   ${pos && (c.party || c.outlet) ? home(c) : ''}`;
@@ -191,7 +191,7 @@ function home(c) {
   const years = [1915, 1921, 1927, 1933, 1939, 1945, 1951].map((y) => y + shift);
   const homeDone = !!(prov && l.hometown);
   return `${qa('home', homeDone, `${esc(l.hometown || '')}, ${esc((PROV_NAME[prov] || '').replace(/^the /, ''))} · born ${born}`, 'Where is home?', '', `<div class="ui-pills" role="group" aria-label="Province">${PROV_ORDER.map((p) => chip('homeProv', p, prov === p, PROV_NAME[p].replace(/^the /, ''))).join('')}</div>
-    ${prov ? `<div class="ui-cards ui-cards--towns">${places.slice(0, 12).map((p) => card('hometown', p.name, l.hometown === p.name, p.name, p.line || '')).join('')}</div>
+    ${prov ? `<div class="ui-lifecards ui-lifecards--towns">${places.slice(0, 12).map((p) => card('hometown', p.name, l.hometown === p.name, p.name, p.line || '')).join('')}</div>
     <label class="ui-field ui-field--inline"><span>Or another town</span><input type="text" maxlength="40" value="${esc(places.some((p) => p.name === l.hometown) ? '' : l.hometown || '')}" data-action="text" data-field="hometown" placeholder="Type its name"></label>` : ''}
     <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input type="number" min="${GAME_YEAR - AGE_MAX}" max="${GAME_YEAR - AGE_MIN}" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
   ${homeDone || c.ridingId || c.ridingDeferred ? ridingPicker(c) : ''}`;
@@ -244,7 +244,7 @@ function stepBefore(c) {
   const g = STYLED[l.styled]?.gender || null;
   const cards = tradeCards(l.homeProv || W().ridingById[c.ridingId]?.prov || null, g);
   return q(c.position === 'media' ? 'What did you do before the Gallery?' : 'What did you do before politics?', 'One, or tap a second for "and also". Tap again to take it back.',
-    `<div class="ui-cards">${cards.map((t) => card('trade', t.id, l.trade === t.id || l.trade2 === t.id, t.label, t.line)).join('')}</div>`, dice('trade'));
+    `<div class="ui-lifecards">${cards.map((t) => card('trade', t.id, l.trade === t.id || l.trade2 === t.id, t.label, t.line)).join('')}</div>`, dice('trade'));
 }
 
 // ------------------------------------------------------------------------------------------------ 3. what you have held
@@ -256,7 +256,7 @@ function stepHeld(c) {
   const job = JOB[c.position];
   const present = PRESENT[c.position];
   const cur = rec.find((e) => e.current);
-  const jobQ = job ? q(job.ask, '', `<div class="ui-cards">${Object.entries(job.opts).map(([k, o]) => card('job', k, l.job === k, o.label, o.line)).join('')}</div>`) : '';
+  const jobQ = job ? q(job.ask, '', `<div class="ui-lifecards">${Object.entries(job.opts).map(([k, o]) => card('job', k, l.job === k, o.label, o.line)).join('')}</div>`) : '';
   const presentQ = present ? q(c.position === 'mayor' ? 'The office you hold today' : 'Your seat today', cur ? '' : 'Tap the one you hold. Every blank is already filled with a suggestion; change any of them.',
     cur ? officeEntry(c, cur, chk, ui) : `<div class="ui-pills">${present.map((k) => `<button type="button" class="ui-pill" data-action="add-office" data-kind="${k}" data-current="1">${esc(OFFICES[k].label)}</button>`).join('')}</div>`) : '';
   const past = rec.filter((e) => !e.current);
@@ -280,7 +280,7 @@ function stepLike(c) {
   const region = PROV_REGION[l.homeProv] || W().ridingById[c.ridingId]?.region || null;
   const colours = Object.entries(COLOURS).sort((a, b) => ((b[1].region || []).includes(region) ? 1 : 0) - ((a[1].region || []).includes(region) ? 1 : 0)).slice(0, 9);
   return `${q('What are you like?', 'Pick two. Each makes you better at something, and each has its catch.',
-    `<div class="ui-cards">${Object.entries(TEMPERS).filter(([, v]) => !(v.not || []).includes(c.position)).map(([k, v]) => card('temper', k, t.includes(k), v.label, v.catch)).join('')}</div>`, dice('temper'))}
+    `<div class="ui-lifecards">${Object.entries(TEMPERS).filter(([, v]) => !(v.not || []).includes(c.position)).map(([k, v]) => card('temper', k, t.includes(k), v.label, v.catch)).join('')}</div>`, dice('temper'))}
   ${q('And the catch your friends would add?', 'Optional. Nothing here is a scandal: it is temperament, and it buys you a little more ability elsewhere.', `<div class="ui-pills">${Object.entries(FLAWS).map(([k, v]) => chip('flaw', k, l.flaw === k, v.label)).join('')}</div>`)}
   ${q(native === 'fr' ? 'And in English?' : 'And in French?', '', `<div class="ui-pills">${SECOND_LANGUAGE.map((o) => chip('second', o.v, l.second === o.v, o.label)).join('')}</div>
     <p class="ui-life-native">First language: ${chip('native', 'en', native === 'en', 'English')}${chip('native', 'fr', native === 'fr', 'French')}</p>`)}
@@ -296,7 +296,7 @@ function stepWant(c, out) {
   const have = l.want || (c.ambitions || [])[0];
   const pend = bioPending(c.bioMeta);
   const text = bioText(c.bioMeta);
-  return `${q('What are you after?', 'One for now. You can add to it once you are in Ottawa.', `<div class="ui-cards">${wants.map((w) => card('want', w.id, have === w.id, w.label, w.line)).join('')}</div>`, dice('want'))}
+  return `${q('What are you after?', 'One for now. You can add to it once you are in Ottawa.', `<div class="ui-lifecards">${wants.map((w) => card('want', w.id, have === w.id, w.label, w.line)).join('')}</div>`, dice('want'))}
   ${q('Your likeness', '', `<div class="ui-life-like"><div class="ui-poster">${poster(c)}</div><div><button type="button" class="ui-btn" data-action="shuffle-look">Shuffle</button> <button type="button" class="ui-btn" data-action="open-likeness">${ui.likeness ? 'Done' : 'Set every feature'}</button>
     ${c.position === 'media' ? '' : `<label class="ui-field"><span>Poster slogan</span><input type="text" maxlength="48" value="${esc(c.slogan || slogan(c))}" data-action="text" data-field="slogan"></label>`}</div></div><div id="ui-builder" class="ui-builder"${ui.likeness ? '' : ' hidden'}></div>`)}
   ${q('Your biography', 'Written from your answers. It is yours: change any of it. What you change is never written over.',

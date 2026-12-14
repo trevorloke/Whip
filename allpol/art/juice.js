@@ -127,7 +127,16 @@ export function meter(value, opts = {}) {
     // typewriter-ribbon gauge: two-tone ribbon, black/red
     return `<div class="ap-meter ap-meter--ribbon" ${aria}>${label ? `<span class="ap-meter-label">${esc(label)}</span>` : ''}<span class="ap-ribbon"><i style="width:${pct}%"></i></span>${opts.showValue ? `<span class="ap-meter-text">${esc(opts.valueText || pct)}</span>` : ''}</div>`;
   }
-  return `<div class="ap-meter ap-meter--bar" ${aria}>${label ? `<span class="ap-meter-label">${esc(label)}</span>` : ''}<span class="ap-bar"><i style="width:${pct}%;${opts.tone ? `background:${esc(opts.tone)}` : ''}"></i></span>${opts.showValue ? `<span class="ap-meter-text">${esc(opts.valueText || pct)}</span>` : ''}</div>`;
+  // The one meter: label, an outlined 10px track with an ink fill, a tick where it stood last turn, the value at the
+  // right in tabular figures, and the change as a triangle with a signed number (direction is never colour alone).
+  const d = opts.delta == null ? null : Math.round(Number(opts.delta) * 10) / 10;
+  const dir = d == null || !Number.isFinite(d) ? '' : d > 0 ? 'up' : d < 0 ? 'down' : 'level';
+  const shown = opts.valueText != null ? String(opts.valueText) : String(pct);
+  const change = dir ? `<span class="pr-meter-delta is-${dir}">${dir === 'up' ? '▲' : dir === 'down' ? '▼' : '■'} ${dir === 'up' ? '+' : dir === 'down' ? '−' : ''}${Math.abs(d)}</span>` : '';
+  const tick = opts.last == null || !Number.isFinite(Number(opts.last)) ? '' : `<u class="pr-meter-tick" style="left:${Math.round(clamp(Number(opts.last), 0, 1) * 100)}%"></u>`;
+  const count = opts.countFrom != null && opts.valueText == null ? ` data-countup data-from="${Math.round(Number(opts.countFrom) || 0)}" data-to="${pct}"` : '';
+  const said = `${label ? label + ': ' : ''}${shown}${dir === 'up' ? `, up ${Math.abs(d)}` : dir === 'down' ? `, down ${Math.abs(d)}` : dir === 'level' ? ', no change' : ''}`;
+  return `<div class="ap-meter ap-meter--bar${opts.band ? ` is-${esc(opts.band)}` : ''}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(said)}">${label ? `<span class="ap-meter-label">${esc(label)}</span>` : ''}${opts.showValue === false ? '' : `<span class="ap-meter-text"${count}>${esc(shown)}</span>`}${change}<span class="ap-bar"><i style="width:${pct}%"></i>${tick}</span></div>`;
 }
 
 function dial(v, opts) {

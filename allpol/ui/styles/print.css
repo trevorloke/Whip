@@ -114,7 +114,7 @@
    they are named here: papers, Hansard, slips, the diary, Rolodex cards, in-tray cards, memos, the Wire. */
 .g-stock, .ap-paper, .ap-hansard, .ap-pollbox, .ap-slip, .ap-diary, .ap-rolodex, .ap-cartoon, .ap-radio, .ap-letterhead, .ap-env,
 .ap-chrome--note, .ap-chrome--letter, .ap-chrome--telex, .ap-convo--note .ap-convo-body, .ap-convo--letter .ap-convo-body,
-.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui-hpaper, .ui-datecard, .ui-toast, .ap-toast {
+article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui-hpaper, .ui-datecard, .ui-toast, .ap-toast {
   --stock: var(--a-bond);
   --p-paper: var(--stock); --p-bond: var(--a-bond); --p-sunk: var(--stock);
   --p-ink: var(--a-ink); --p-ink2: var(--a-ink2); --p-rule: var(--a-rule); --p-red: var(--a-red); --p-blue: var(--a-blue); --p-green: var(--a-green);
@@ -133,10 +133,10 @@
 .stock--newsprint, .ap-paper, .ui-waitcard, .ui-wait, .ui-cartoon { --stock: var(--a-newsprint); }
 .stock--bond { --stock: var(--a-bond); }
 .stock--pink, .ap-slip { --stock: var(--a-pink); }
-.stock--manila, .ui-card, .ap-env { --stock: var(--a-manila); }
+.stock--manila, article.ui-card, .ap-env { --stock: var(--a-manila); }
 .stock--canary, .ui-wire, .ui-toast, .ap-chrome--telex { --stock: var(--a-canary); }
 /* party colours never carry a name on pink or manila: ink there */
-.stock--pink, .stock--manila, .ap-slip, .ui-card, .ap-env { --party-PC-text: var(--a-ink); --party-LIB-text: var(--a-ink); --party-NDP-text: var(--a-ink); --party-SC-text: var(--a-ink); --party-OTH-text: var(--a-ink); }
+.stock--pink, .stock--manila, .ap-slip, article.ui-card, .ap-env { --party-PC-text: var(--a-ink); --party-LIB-text: var(--a-ink); --party-NDP-text: var(--a-ink); --party-SC-text: var(--a-ink); --party-OTH-text: var(--a-ink); }
 /* carbon copy: the one dark stock, bond-coloured type */
 .stock--carbon { --stock: var(--a-carbon); --p-bond: #35467A; --p-ink: var(--a-on-carbon); --p-ink2: #D5DAEA; --p-rule: #8E9BC6; --p-red: #FFB0A8; --p-blue: #C3D5FA; --p-green: #A6E0B8; --p-goldtext: #F0BD4A; --p-on-ink: var(--a-carbon);
   --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink); --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-card: var(--p-bond); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2); }
@@ -410,8 +410,7 @@ code, kbd, pre, samp { font-family: var(--f-typed); }
 .ui-life-strip { background: var(--i-paper); color: var(--i-ink); } .ui-life-strip b { color: var(--i-goldtext); }
 .ui-life-blank { background: var(--p-sunk); color: var(--p-ink); } .ui-life-blank b { color: var(--p-ink2); }
 .ui-extra--tv { background: var(--s-bg); color: var(--s-text); } .ui-extra--tv b, .ui-extra--tv span { color: var(--s-text); }
-.ui-card.is-on span, .ui-card.is-on small, .ui-card.is-on i, .ui-blank.is-on span, .ui-blank.is-on small { color: var(--i-ink2); }
-.ui-card.is-on b, .ui-card.is-on h3, .ui-blank.is-on b { color: var(--i-ink); }
+.ui-blank.is-on span, .ui-blank.is-on small { color: var(--i-ink2); } .ui-blank.is-on b { color: var(--i-ink); }
 .ui-sidecard { background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; }
 .ui-sidecard > h3, .ui-sidecard--notes > h3, .ui-sidecard--hours > h3, .ui-sidecard--people > h3 { background: transparent; color: var(--p-ink); border: 0; border-bottom: 1px solid var(--p-rule); padding-left: 0; padding-right: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
 .ui-wire { background: var(--stock); color: var(--p-ink); border-color: var(--p-ink); }
@@ -424,3 +423,94 @@ code, kbd, pre, samp { font-family: var(--f-typed); }
 .ui-toast--warn, .ui-toast--error { border-left-color: var(--a-red); } .ui-toast--good, .ui-toast--milestone { border-left-color: var(--a-green); }
 /* on phones the section bar is fixed to the bottom: anything scrolled into view (a focused key, a jump link) stops clear of it */
 @media (max-width: 999px) { html { scroll-padding-bottom: 76px; } }
+
+/* ============================================================ 10. components, built once */
+/* THE METER (art/juice.js meter, kind 'bar'): label, a 10px outlined track with an ink fill, a tick where it stood
+   last turn, the value at the right, the change as a triangle and a signed number. */
+.ap-meter--bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 4px; align-items: baseline; font: 400 14px/20px var(--f-sans); color: var(--p-ink); }
+.ap-meter--bar .ap-meter-label { grid-column: 1; grid-row: 1; font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink); }
+.ap-meter--bar .ap-meter-text { grid-column: 2; grid-row: 1; font: 700 14px/16px var(--f-sans); color: var(--p-ink); text-align: right; }
+.ap-meter--bar.is-critical .ap-meter-text { color: var(--p-red); }
+.pr-meter-delta { grid-column: 3; grid-row: 1; font: 700 12px/16px var(--f-sans); white-space: nowrap; }
+.pr-meter-delta.is-up { color: var(--p-green); } .pr-meter-delta.is-down { color: var(--p-red); } .pr-meter-delta.is-level { color: var(--p-ink2); }
+.ap-meter--bar .ap-bar, .ap-rolodex .ap-meter--bar .ap-bar { grid-column: 1 / -1; grid-row: 2; position: relative; display: block; flex: none; height: 10px; min-width: 0; border: 1px solid var(--p-ink); border-radius: 0; background: var(--p-bond); overflow: visible; }
+.ap-meter--bar .ap-bar i { display: block; height: 100%; background: var(--p-ink); border-radius: 0; transition: width 600ms var(--ease); }
+.pr-meter-tick { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--p-redfill); outline: 1px solid var(--p-paper); }
+.ui-conf, .ui-bars, .ui-merit, .ui-stands, .ui-ledger-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 12px; }
+.ui-stand-parts, .ui-ledger-row ul, .ui-bar p { color: var(--p-ink2); font-size: 13px; line-height: 18px; }
+.ui-stand-head { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; }
+/* the hours of the turn, as one stacked bar: accepted, planned, in conversation, free */
+.ui-hourbank { height: 14px; border: 1px solid var(--p-ink); background: var(--p-bond); }
+.ui-hb-fixed { background: var(--p-ink); } .ui-hb-plan { background: var(--p-ink2); } .ui-hb-talk { background: repeating-linear-gradient(135deg, var(--p-ink) 0 2px, var(--p-bond) 2px 5px); }
+.ui-hourbank i + i { border-left: 1px solid var(--p-bond); }
+.ui-hourbank-key i { border: 1px solid var(--p-ink); width: 12px; height: 12px; } .ui-hourbank-key .ui-hb-free { background: var(--p-bond); }
+/* share bars (polls, counts): the party mark carries the colour, the value sits beside it */
+.ui-sb-track { height: 12px; background: var(--p-bond); border: 1px solid var(--p-ink); }
+.ui-live-ballot .ui-sb-track > span { background: var(--p-ink); }
+
+/* tables: no header breaks inside a word; on phones the tracking closes up */
+.ui-table { font-size: 14px; line-height: 20px; }
+.ui-table th, .ui-table td { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.ui-table td { overflow-wrap: break-word; }
+.ui-table tbody th { font-weight: 700; text-align: left; }
+.ui-ref-table tr.is-mine, .ui-table tr.is-mine { background: var(--p-sunk); box-shadow: inset 4px 0 0 var(--p-ink); }
+.ui-ref-table small { font-size: 12px; opacity: 1; color: var(--p-ink2); }
+.ui-ref figcaption, .ui-ref-notes { color: var(--p-ink2); font-size: 13px; line-height: 18px; }
+@media (max-width: 520px) { .ui-table thead th { letter-spacing: .02em; padding-left: 4px; padding-right: 4px; } .ui-table th, .ui-table td { padding: 8px 4px; } }
+.ui-live-ex, .ui-live-ballot, .ui-live-round { background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; padding: 12px 0 0; }
+
+/* a segmented control: one choice of a few, the chosen one ink-filled */
+.pr-seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--p-ink); border-radius: var(--r-key); overflow: hidden; }
+.pr-seg > button, .pr-seg > a, .pr-seg > label { min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 0; border-left: 1.5px solid var(--p-ink); margin-left: -1.5px; background: transparent; color: var(--p-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; }
+.pr-seg > :hover { background: var(--p-sunk); color: var(--p-ink); }
+.pr-seg > .is-on, .pr-seg > [aria-pressed="true"], .pr-seg > [aria-current="true"], .pr-seg > [aria-current="page"], .pr-seg > label:has(input:checked) { background: var(--i-paper); color: var(--i-ink); }
+.pr-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.pr-seg > label:has(input:focus-visible) { outline: 3px solid var(--p-blue); outline-offset: -3px; }
+/* an empty state: a cut, one sentence, one action */
+.pr-empty { display: grid; justify-items: center; gap: 12px; padding: 32px 16px; text-align: center; color: var(--p-ink2); border-top: 1px solid var(--p-rule); border-bottom: 1px solid var(--p-rule); }
+.pr-empty > svg, .pr-empty > .pr-empty-cut { width: 64px; height: 64px; color: var(--p-ink2); }
+.pr-empty > p { margin: 0; max-width: 44ch; font: 400 16px/24px var(--f-sans); color: var(--p-ink2); }
+.ui-empty { font-style: normal; color: var(--p-ink2); }
+.ui-empty-plan { border: 1px dashed var(--p-rule); color: var(--p-ink2); }
+
+/* choices in the builder: a card on the sheet, ink-filled when chosen */
+button.ui-card { background: var(--p-bond); color: var(--p-ink); border: 1.5px solid var(--p-ink); border-radius: var(--r-key); box-shadow: none; }
+button.ui-card:hover { background: var(--p-sunk); color: var(--p-ink); }
+button.ui-card span { color: var(--p-ink2); font-size: 13px; line-height: 18px; }
+button.ui-card.is-on, button.ui-card.is-on:hover { background: var(--i-paper); color: var(--i-ink); box-shadow: none; }
+button.ui-card.is-on span { color: var(--i-ink2); }
+.ui-card--later { border-style: dashed; }
+/* the in-tray card: a manila file, loose on the sheet */
+article.ui-card { background: var(--stock); color: var(--p-ink); border: 0; border-radius: var(--r-key); box-shadow: var(--lift-1); }
+article.ui-card--storylet { background: var(--stock); }
+article.ui-card .ui-btn { background: transparent; color: var(--p-ink); }
+article.ui-card .ui-btn--gold { background: var(--p-ink); color: var(--p-on-ink); }
+.ui-opt { border: 1.5px solid var(--p-ink); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); }
+.ui-opt.is-disabled { opacity: 1; color: var(--p-ink2); border-style: dashed; }
+.ui-opt input { accent-color: var(--p-ink); }
+/* the turn's briefing: printed on the sheet, the reading column on the left, the plate and the six bars on the right */
+.ui-briefing { background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; }
+.ui-briefing-text { background: transparent; color: var(--p-ink); padding: 16px 0; }
+.ui-briefing-text::after { content: none; }
+.ui-briefing-text .ui-kicker { color: var(--p-red); }
+.ui-briefing-text h1 { color: var(--p-ink); }
+.ui-briefing-text p { font: 400 17px/27px var(--f-read); max-width: 66ch; }
+.ui-briefing-text a { color: var(--p-blue); }
+.ui-briefing-plate { padding: 16px 0; border-top: 1px solid var(--p-rule); }
+.ui-briefing-plate h2, .ui-briefing-state h2 { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; }
+.ui-briefing-state { padding: 0 0 16px; }
+.ui-briefing > .ui-bigcall { margin: 0 0 16px; }
+.ui-gallup { font-size: 14px; line-height: 20px; color: var(--p-ink2); }
+@media (min-width: 900px) {
+  .ui-briefing-text { padding: 24px 32px 24px 0; }
+  .ui-briefing-plate { border-top: 0; border-left: 1px solid var(--p-rule); padding: 24px 0 16px 24px; }
+  .ui-briefing-state { border-left: 1px solid var(--p-rule); padding: 0 0 16px 24px; }
+}
+/* page heads that were poster panels: a nameplate on the sheet */
+.ui-office-head, .ui-person-head { background: transparent; color: var(--p-ink); border: 0; border-bottom: 4px double var(--p-ink); box-shadow: none; padding: 0 0 16px; }
+.ui-office-head::before { content: none; }
+.ui-office-head .ap-face, .ui-person-head .ap-face { filter: none; }
+.ui-office-head h1, .ui-office-head .ui-kicker { color: var(--p-ink); } .ui-office-head .ui-kicker { color: var(--p-red); }
+.ui-office-hours b { font: 800 22px/28px var(--f-sans); color: var(--p-ink); background: transparent; border: 0; border-bottom: 2px solid var(--p-ink); padding: 0 2px; }
+.ui-office-tray { background: transparent; color: var(--p-ink); border: 2px solid var(--p-ink); box-shadow: none; }
+.ui-office-tray b { color: var(--p-red); font: 800 20px/24px var(--f-sans); }
