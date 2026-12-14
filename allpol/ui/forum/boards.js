@@ -11,7 +11,7 @@ import { makeCorner, suspendedNotice } from './corner.js';
 import { makeConventionBoards } from './convboards.js';
 import { instThreads } from './institutions.js';
 import { placeName, plainName, PLAIN_WORDS, DISTRICTS } from './names.js';
-import { INST_BY_ID, instShown, hasRiding, homeBase } from '../bridge.js';
+import { INST_BY_ID, instShown, hasRiding, homeBase, clerkFile, arrivalSnap } from '../bridge.js';
 import { recordProvinces, recordCity, hometownClipping, provinceLine, cityLine, instRecord } from './recordposts.js';
 
 // ------------------------------------------------------------------------------------------------ composer kinds
@@ -318,26 +318,36 @@ function pmSummary() {
 // Each returns ThreadDef[]: {id, title, starter: Who, week, tags, sticky, stage, posts: Post[], floor?, panel?}
 
 function clerkThreads(c) {
-  const p = c.p, r = c.r || { name: homeBase(c.s, c.w).town, prov: homeBase(c.s, c.w).prov };
-  const sheet = [
-    `${p.name}, ${p.age}, ${p.gender === 'f' ? 'Member' : 'Member'} of Parliament for ${r.name} (${r.prov}). ${ptagLong(p.party)}. Elected 22 May 1979; ${p.priorService === 'first' ? 'first term' : p.priorService === 'second' ? 'second term (first elected 1974)' : 'a veteran of three Parliaments or more'}.`,
-    `Background: ${(p.background || []).map((b) => b.replace(/_/g, ' ')).join(', ') || '—'}. Traits: ${(p.traits || []).map((t) => t.replace(/_/g, ' ')).join(', ') || '—'}. Languages: English ${p.lang.en ?? 0}/3, French ${p.lang.fr ?? 0}/3.`,
-    `Ambitions on file: ${(p.ambitions || []).map((a) => a.replace(/_/g, ' ')).join(', ') || '—'}.`,
-    p.bioKit ? `On file: ${p.bioKit}` : p.bio ? `Biography: ${p.bio}` : 'No biography lodged.',
-  ];
-  return [
+  // the file is written from the position, as the player was on the day they arrived (engine/arrival.js); the first
+  // character's file stays in the record after a successor, and each successor has an arrival of their own
+  const arr = c.s.arrivals?.length ? c.s.arrivals : [{ id: c.p.id, week: 1, successor: false, carried: [], snap: arrivalSnap(c.s, c.w) }];
+  const first = arr[0], F0 = clerkFile(first.snap), me = first.id === c.p.id;
+  const priv = { actions: [] };   // the file is private: no hear-hears, no replies
+  const out = [
     { id: 'cl-welcome', title: 'Welcome to the 31st Parliament: read this first', starter: CLERK(), week: 1, sticky: true, tags: ['Sticky'], posts: [
       P('post', CLERK(), 1, 0, '09:00', ['Welcome to Ottawa. This is a forum for the whole political world of 1979: the House, your party, the press, the provinces and the back rooms. Go anywhere and read anything. Post wherever your role allows.', 'Each week you have a budget of hours. Writing in the House, to the papers or to caucus costs the hours the form takes; a phone call costs a little; reading is free. Plan the rest of your week in My Office (the Desk). When you are done, End the week: the game master turns the world, the papers come out, and the next week opens.', 'Your words are judged by the game master on a published rubric. Numbers are kept by the game, never by the game master. In Desk mode (offline) your aide reads your work instead, at half strength, and never calls it a flop.', 'The House rises for the summer. It returns with the Speech from the Throne on Tuesday 9 October 1979. Until then you may fast-forward quiet weeks; the calendar stops you when something happens.']),
       P('gm', null, 1, 0, '09:05', ['Out of character, once: everything in AllPol is a work of fiction. Real people of 1979 appear in their public roles; words the game puts in their mouths are invented, not quotations. The newspapers and networks are real outlets of the period, but every story and quote they carry here is invented, and the reporters and many minor characters are fictional.'], { label: 'Game Master' }),
     ] },
-    { id: 'cl-oath', title: `Sworn in: ${p.name}, ${r.name}`, starter: CLERK(), week: 1, posts: [
-      P('system', null, 1, 0, '10:30', (!p.position || p.position === 'mp' ? `${p.name} took the oath of allegiance before the Clerk and signed the Test Roll as Member for ${r.name}.` : `${p.name} starts work this week (${({ candidate: 'candidate in ' + r.name, senator: 'Senator', staffer: 'party staffer', organiser: 'party organiser', media: 'Press Gallery' })[p.position] || p.position}).`)),
-      P('post', p.id, 1, 0, '10:45', ['Thank you. I intend to earn it.']),
+    { id: 'cl-oath', title: F0.oathTitle, starter: CLERK(), week: 1, posts: [
+      P('system', null, 1, 0, '10:30', F0.oathLine),
+      P('post', me ? c.p.id : extra(`gen_first_${first.id}`, first.snap.name, F0.role), 1, 0, '10:45', [F0.firstDay]),
       // the paper back home has run its profile of the newcomer
-      ...(hometownClipping() ? [P('post', hometownClipping().who, 1, 1, '08:00', hometownClipping().body)] : []),
+      ...(me && hometownClipping() ? [P('post', hometownClipping().who, 1, 1, '08:00', hometownClipping().body)] : []),
     ] },
-    { id: 'cl-file', title: `Member's file: ${p.name}`, starter: CLERK(), week: 1, posts: [P('post', CLERK(), 1, 0, '11:00', sheet), ...(p.gmNote ? [P('post', p.id, 1, 0, '11:05', [`For the game master: ${p.gmNote}`])] : [])] },
+    { id: 'cl-file', title: F0.fileTitle, starter: CLERK(), week: 1, tags: ['Private'], posts: [P('post', CLERK(), 1, 0, '11:00', F0.fileLines, priv), ...(me && c.p.gmNote ? [P('post', c.p.id, 1, 0, '11:05', [`For the game master: ${c.p.gmNote}`], priv)] : [])] },
   ];
+  // each successor's arrival, dated the week they began: the oath, accreditation or appointment, what carried over
+  // and the first turn
+  for (const a of arr.slice(1)) {
+    const F = clerkFile(a.snap), mine = a.id === c.p.id;
+    out.push({ id: `cl-arrive-${a.id}`, title: F.oathTitle, starter: CLERK(), week: a.week, sticky: mine && c.week - a.week < 2, tags: mine ? ['Your arrival'] : [], posts: [
+      P('system', null, a.week, 0, '10:30', F.oathLine),
+      P('post', mine ? c.p.id : extra(`gen_arr_${a.id}`, a.snap.name, F.role), a.week, 0, '10:45', [F.firstDay]),
+      P('post', CLERK(), a.week, 0, '11:00', [...(a.carried || []), 'What does not carry over: the in-tray, the hand of cards and any open conversation were the last character\'s; the people around you now are your own.', 'Your first turn: read the welcome in this office, answer whoever is waiting in the in-tray, and plan the fortnight in My Office.'], { figure: '<p><a class="ui-btn ui-btn--small" href="#office">Plan the turn ›</a> <a class="ui-btn ui-btn--small" href="#intray">The in-tray ›</a></p>' }),
+      P('post', CLERK(), a.week, 0, '11:05', F.fileLines, priv),
+    ] });
+  }
+  return out;
 }
 function libraryThreads(c) {
   const fp = c.w.factpack || [];

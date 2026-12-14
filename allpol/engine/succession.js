@@ -9,6 +9,7 @@ import { beginWeek } from './turn.js';
 import { openRace } from './continuity.js';
 import { obituary } from './obituary.js';
 import { settlePeople } from './backstory.js';
+import { recordArrival, arrivalSnap } from './arrival.js';
 
 /** The people a successor's record implies, and the world's record of it, made in the continuing world. */
 function resettle(state, world, p) {
@@ -20,6 +21,8 @@ function resettle(state, world, p) {
 export function retire(state, world, choices, { mode = 'retire' } = {}) {
   const old = state.player;
   if (!old) throw new Error('No character to retire.');
+  // a save from before arrivals were kept: file the first character now, as of their first week
+  if (!state.arrivals?.length) state.arrivals = [{ id: old.id, week: 1, date: '1979-06-04', successor: false, carried: [], snap: arrivalSnap(state, world) }];
   if (state.phase === 'open') state.phase = 'wrap';
   // 1. the old character leaves the stage
   // the obituary (or the valedictory) is written from the record before anything changes, and kept with the world
@@ -88,6 +91,12 @@ export function retire(state, world, choices, { mode = 'retire' } = {}) {
   initRiding(state, world);
   // 5. time moves on a week as the new character takes up the story
   state.phase = 'wrap';
+  // the successor's own arrival: dated this week, with what carried over (the first character's file stays as history)
+  const carried = [`The world goes on from where ${old.name} left it: the House, the parties, the papers and the people in them.`];
+  if (old.party === p.party && old.party !== 'OTH') carried.push(`The ${old.party} family knew ${old.name}; some of that regard, good and bad, attaches to whoever picks up the story.`);
+  if (state.circle.legacy?.length) carried.push(`${old.name}'s record is in the archive: ${mode === 'death' ? 'an obituary' : 'a valedictory'} ran in the papers.`);
   beginWeek(state, world);
+  state.arrivals ||= [];
+  recordArrival(state, world, { successor: true, carried });
   return { ok: true, id: newId, position: p.position };
 }

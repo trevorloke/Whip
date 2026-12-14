@@ -19,6 +19,7 @@ import { GAME_YEAR, withGameYear, yearOf } from './gameyear.js';
 import { applyBackstory } from './backstory.js';
 import { presentOffice } from './record.js';
 import { homeFromChoices } from './home.js';
+import { recordArrival } from './arrival.js';
 import { PROV_REGION } from './rules/offices.js';
 
 /** Everything the creation screens need (parties, modes, tables, archetypes, ridings grouped by province). */
@@ -366,6 +367,8 @@ function finalizeNow(world, choices, seed, opts) {
   s.date = weekStart(1);
   // the backstory: what the record does, the people it implies, the biography (backstory.js)
   applyBackstory(s, world, c);
+  // the Clerk's file on the first character, as they are on the day they arrive (kept after any successor)
+  recordArrival(s, world);
   s.phase = 'creation';
   return s;
 }

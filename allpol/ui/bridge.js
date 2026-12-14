@@ -20,3 +20,4 @@ export { sceneFacts } from '../engine/lines.js';
 export { issueLive } from '../engine/issues.js';
 export { INSTITUTIONS, INST_BY_ID, instShown } from '../engine/institutions.js';
 export { hasRiding, homeBase } from '../engine/home.js';
+export { clerkFile, arrivalSnap } from '../engine/arrival.js';
