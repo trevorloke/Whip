@@ -37,6 +37,7 @@ import { buildPayload } from './gmreq.js';
 import { createMockGM } from './gm.js';
 import { validate } from './validate.js';
 import { tickContinuity, scheduleConfidence } from './continuity.js';
+import { resolvePaper } from './legislation.js';
 import { partyOf, sitsOutside } from './parties.js';
 import { openInstitutions, institutionHooks, institutionNews, institutionLines } from './institutions.js';
 import { openOfficeWeek, proposeSchedule } from './office.js';
@@ -229,7 +230,10 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // 10. House: divisions due this week (the December vote if no anchor carried it), committees
   step(10, 'The House');
   const divisions = [];
-  for (const v of [...state.house.pendingVotes].filter((x) => x.week === wk)) {
+  // the week's divisions in the order the House takes them, day by day; once the government has lost the confidence of
+  // the House, or Parliament is dissolved, the rest of the week's business dies on the Order Paper
+  for (const v of [...state.house.pendingVotes].filter((x) => x.week === wk).sort((a, b) => (a.day ?? 2) - (b.day ?? 2))) {
+    if (!v.confidence && (state.flags.campaign || state.flags.govt_defeated || state.government?.confidenceLost)) { state.house.pendingVotes = state.house.pendingVotes.filter((x) => x !== v); continue; }
     if (v.confidence && v.id !== 'V-1979-12-13') { const res = confidenceVote(state, world, { voteId: v.id }); anchors.push({ id: v.id, title: v.motion, fired: true, outcome: `${res.survived ? 'The government survives' : 'The government is defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred }, domain: 'confidence', adapted: true, vars: res.cast || null }); continue; }
     if (v.id === 'V-1979-12-13') { if (!state.flags.december_vote_held) { const res = confidenceVote(state, world, {}); anchors.push({ id: v.id, title: 'The vote on the budget subamendment', fired: true, outcome: `${res.survived ? 'Survives' : 'Defeated'} ${res.yeas}–${res.nays}`, vote: { yeas: res.yeas, nays: res.nays, survived: res.survived, socred: res.socred }, adapted: !!(res.cast && !res.cast.hist), vars: res.cast || null }); } continue; }
     if (hold) v.playerVote = null;
@@ -242,7 +246,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
       const govSponsored = (v.sponsor || 'government') !== 'opposition';
       const lost = govSponsored ? res.yeas < res.nays : res.yeas > res.nays;
       if (lost && !hold) {
-        const what = String(v.motion || 'the motion').replace(/^(Second|Third) reading of Bill (C-\d+), /, 'Bill $2, ').replace(/^Concurrence in /, '').replace(/^An opposition motion/, 'an opposition motion').replace(/^Supplementary estimates \(B\)/, 'the supplementary estimates');
+        const what = v.short || String(v.motion || 'the motion').replace(/^(Second|Third) reading of Bill (C-\d+), /, 'Bill $2, ').replace(/^Concurrence in /, '').replace(/^An opposition motion/, 'an opposition motion').replace(/^Supplementary estimates \(B\)/, 'the supplementary estimates');
         addDriver(state, { party: gov, amount: govSponsored ? -0.3 : -0.15, label: govSponsored ? 'Defeated in the House' : 'Lost a vote to the opposition', decayWeeks: 6, source: 'house' });
         if (state.parties?.[gov]) state.parties[gov].leaderSecurity = Math.max(0, (state.parties[gov].leaderSecurity ?? 70) - (govSponsored ? 3 : 1));
         (state.house.govDefeats ||= []).push({ week: wk, id: v.id, motion: v.motion, yeas: res.yeas, nays: res.nays });
@@ -257,6 +261,8 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
       }
     }
   }
+  // the rest of the week's Order Paper: first readings, committee reports, report stage, the Senate, the estimates
+  const legislation = resolvePaper(state, world, wk);
   if (wk === HOUSE.committeeWeek) assignCommittee(state, world);
   // 11. vacancies and selection rounds
   let debrief = null;
@@ -359,7 +365,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   const wrap = {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
     commentary: wt.commentary || [], doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: (wt.events || []).map((e) => e.candidate_id),
-    anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
+    anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, legislation, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: wtSource,
     nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, playerPosts: postFx, sources, institutions: institutionNews(state, wk).map((n) => ({ board: n.board, text: n.text, urgent: !!n.urgent })), work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
   };
   // the old chapter end (week 29) is now a milestone in a game that goes on (owner feedback 7 Dec)

@@ -34,6 +34,14 @@ export const HOUSE = F({
   qpGovBackbenchEvery: [8, 12],
   qpOppBackbenchEvery: [3, 5],            // an opposition backbencher is on the party's Question Period list every three to five weeks
   maidenQuestionWeeks: [19, 22],
+  // the legislative calendar (legislation.js): official party status at twelve seats (since 1963) carries allotted
+  // days; the government keeps three to five bills moving; a bill takes one to three sitting weeks to second reading,
+  // two to four in committee, two to five in the Senate; a House leader calls a contested bill only with a margin
+  recognisedParty: 12,
+  billsInPlay: [3, 5],
+  billSecondAfter: [1, 3], billCommittee: [2, 4], billSenate: [2, 5],
+  callMargin: 2,
+  oppositionDayChance: 0.5,
   committeeWeek: 20,
   selectionWeeks: [19, 24],
   rolesPerBackbenchers: 4,                // about 1 tier-0.5 role per 4 backbenchers (§6.1)

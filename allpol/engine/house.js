@@ -8,7 +8,7 @@ import { ministersNow, pmNow, ministerFor } from './ministry.js';
 import { voteCast, confidenceMover, fitAnchor } from './history.js';
 import { HOUSE, SOCRED_DEAL } from './rules/balance.js';
 import { rngFor, rngFrom } from './rng.js';
-import { isSitting, weekEnd, dayLabel } from './time.js';
+import { isSitting } from './time.js';
 import { applyDelta } from './effects.js';
 import { partyOf, partyIds } from './parties.js';
 import { isActive, addMemory } from './npc.js';
@@ -17,6 +17,7 @@ import { clamp, round, lowerKeep } from './util.js';
 import { oppositionAppetite } from './continuity.js';
 import { outsideCaucus, noteVote, afterConfidence } from './party.js';
 import { hashSeed } from './rng.js';
+import { drawPaper, divisionNo } from './legislation.js';
 const nameOf = (state, world, id) => (id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || null);
 
 // ------------------------------------------------------------------------------------------------ members
@@ -74,10 +75,16 @@ export function partyLine(state, vote, { party = null } = {}) {
   if (!vote || vote.free) return 'free';
   if (!k || k === 'OTH') return 'free';
   if (forPlayer && outsideCaucus(state)) return 'free';
-  if (vote.lines?.[k]) return vote.lines[k];
+  const gov = state.government?.party || 'PC';
+  // a bill's own lines (legislation.js: the opposition parties that support it in principle); never the government's
+  if (vote.lines?.[k] && k !== gov) return vote.lines[k];
   const gl = govLineOf(vote);
-  if (k === (state.government?.party || 'PC')) return gl;
+  if (k === gov) return gl;
   if (vote.confidence) { const st = confidenceStance(state, k, vote); return st === 'government' ? gl : st === 'abstain' ? 'abstain' : flipLine(gl); }
+  // the government's own business (its bills, its estimates): a party that keeps the government in office (an
+  // accord, the Créditiste Deal) carries it, the Créditistes without a Deal sit on their hands, and the rest of the
+  // opposition votes against it. An opposition motion has the whole opposition behind it.
+  if (gl === 'yea') { const st = confidenceStance(state, k, null); if (st === 'government') return gl; if (st === 'abstain') return 'abstain'; }
   return flipLine(gl);
 }
 
@@ -266,7 +273,7 @@ export function confidenceVote(state, world, { voteId = 'V-1979-12-13', historic
   state.flags.december_vote_held = true;
   // SoCred members remember the deal
   if (res.socred === 'government') for (const id of state.house.deal.SC.brokers || []) addMemory(state, world, id, { what: 'kept the government alive on your terms', effect: 5, salience: 4, tags: ['deal'] });
-  const rec = { id: voteId, week: state.week, title: v.motion, confidence: true, sponsor: v.sponsor || 'opposition', line: myLine === 'free' ? null : myLine, free: myLine === 'free' || undefined, stances: v.stances || undefined, kind: v.kind || undefined, yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
+  const rec = { id: voteId, no: divisionNo(state) ?? undefined, week: state.week, day: v.day ?? undefined, title: v.motion, confidence: true, sponsor: v.sponsor || 'opposition', line: myLine === 'free' ? null : myLine, free: myLine === 'free' || undefined, stances: v.stances || undefined, kind: v.kind || undefined, yeas: res.yeas, nays: res.nays, abstain: res.abstain, absent: res.absent, byParty: res.byParty, survived: res.survived, playerVote: mine, delayed, dealScore: res.dealScore, socred: res.socred };
   // the cast as this game has it (history.voteCast): the papers, the newscast and the vote-night screen tell it from this
   rec.cast = res.cast = voteCast(state, world, v, res);
   rec.moverId = rec.cast.moverId; rec.moverName = rec.cast.moverName;
@@ -291,7 +298,8 @@ export function routineDivision(state, world, vote) {
   const free = line === 'free';
   const leads = state.parties?.[p.party]?.leaderId === p.id;
   if (seated && !free && !leads && mine && mine !== 'absent' && mine !== line) { applyDelta(state, { path: 'whip', amount: mine === 'abstain' || line === 'abstain' ? -10 : -20, reason: 'Broke the party line on a division', kind: 'event' }); noteVote(state, world, { vote, mine, line, confidence: !!vote.confidence }); }
-  state.house.divisions.push({ id: vote.id, week: state.week, title: vote.motion, sponsor: vote.sponsor || 'government', line: free ? null : line, free: free || undefined, yeas: res.yeas, nays: res.nays, carried: res.carried, survived: res.survived, playerVote: mine, confidence: !!vote.confidence, byParty: res.byParty, bill: vote.bill || undefined, stage: vote.stage || undefined, kind: vote.kind || undefined });
+  state.house.divisions.push({ id: vote.id, no: divisionNo(state) ?? undefined, week: state.week, day: vote.day ?? undefined, title: vote.motion, short: vote.short || undefined, text: vote.text || undefined, titleFr: vote.titleFr || undefined, sponsor: vote.sponsor || 'government', line: free ? null : line, free: free || undefined, yeas: res.yeas, nays: res.nays, carried: res.carried, survived: res.survived, playerVote: mine, confidence: !!vote.confidence, byParty: res.byParty, bill: vote.bill || undefined, stage: vote.stage || undefined, kind: vote.kind || undefined, party: vote.party || undefined, issue: vote.issue || undefined });
+  if (state.house.divisions.length > 400) state.house.divisions.splice(0, state.house.divisions.length - 400);
   state.house.pendingVotes = state.house.pendingVotes.filter((x) => x.id !== vote.id);
   return res;
 }
@@ -409,20 +417,7 @@ export function seatPlan(state, world) {
   return { seats, government: gSide.length, opposition: oSide.length, speaker: sp?.mpId || null };
 }
 
-// The House's ordinary business has names: a bill on a file that is live this week, an opposition day on another.
-const BILL_FOR = { oil_pricing: 'the Petroleum Administration Act amendments', petro_can: 'the Petro-Canada bill', mortgage_deductibility: 'the mortgage interest and property tax credit bill', freedom_of_information: 'the Freedom of Information bill', unemployment: 'the Unemployment Insurance Act amendments', fisheries: 'the Fisheries Act amendments', inflation_rates: 'the Borrowing Authority bill', boat_people: 'the Immigration Act amendments', west_alienation: 'the Western Grain Transportation bill', gas_tax: 'the Excise Tax Act amendments', referendum: 'the federal-provincial fiscal arrangements bill', embassy: 'the Export and Import Permits Act amendments' };
-function routineMotion(state, world, week = state.week) {
-  const rng = rngFrom(state.seed, week, 'routine-motion');
-  const live = (world.issues || []).filter((i) => issueLive(state, i, weekEnd(week)));
-  const iss = live.length ? live[rng.int(0, live.length - 1)] : null;
-  const bill = (iss && (BILL_FOR[iss.id] || iss.bill)) || 'the Borrowing Authority bill';
-  const n = 10 + ((week * 7 + (state.seed || 0)) % 60);
-  const say = iss ? (ISSUE_LABEL[iss.id] || iss.say || String(iss.title || '').replace(/^The /, 'the ')) : 'the cost of living';
-  const m = rng.pick([[`Second reading of Bill C-${n}, ${bill}`, 'government'], [`An opposition motion on ${say}`, 'opposition'], [`Concurrence in the committee report on ${say}`, 'government'], ['Supplementary estimates (B)', 'government'], [`Third reading of Bill C-${n}, ${bill}`, 'government']]);
-  // deferred divisions are taken after Question Period, Tuesday to Thursday
-  return { motion: m[0], sponsor: m[1], line: m[1] === 'opposition' ? 'nay' : 'yea', day: 1 + rng.int(0, 2) };
-}
-/** Pending votes for the week (beginWeek step 6): the December subamendment and its budget in week 28. */
+/** Pending votes for the week (beginWeek step 6): the week's Order Paper, and the December subamendment and its budget in week 28. */
 export function scheduleVotes(state, world, week = state.week) {
   if (week === state.week && state.week === 28 && !state.flags.december_vote_held && state.flags.budget_tabled !== false && !state.house.pendingVotes.some((v) => v.confidence && v.week === 28)) {
     // the budget comes down this week and the House votes on it this week, so the division goes on the Order Paper
@@ -445,12 +440,9 @@ export function scheduleVotes(state, world, week = state.week) {
       state.house.pendingVotes.push({ id: `V-w${state.week}-budget`, week: 28, deadline: 28, motion: `${who ? `${who}'s` : 'The opposition\'s'} subamendment to the motion on ${fin ? `${fin.name}'s budget` : 'the budget'} (non-confidence)`, sponsor: 'opposition', confidence: true, line: 'nay', playerVote: null, setPiece: true, moverId: mv?.id || null, day: 3 });
     }
   }
-  // a recorded division every sitting week, on the Order Paper a turn ahead (owner: both weeks of a turn have House
-  // business the player can act on)
-  if (isSitting(world, week) && !state.flags?.campaign && week >= 20 && week !== 28) {
-    const id = `V-${week}-routine`;
-    if (!state.house.pendingVotes.some((v) => v.id === id) && !(state.house.divisions || []).some((d) => d.id === id)) state.house.pendingVotes.push({ id, week, deadline: week, ...routineMotion(state, world, week), confidence: false, playerVote: null });
-  }
+  // the week's Order Paper (legislation.js), drawn a turn ahead (owner: both weeks of a turn have House business the
+  // player can act on): the government's bills by stage, the estimates in their season, the opposition's allotted days
+  drawPaper(state, world, week);
   return state.house.pendingVotes;
 }
 

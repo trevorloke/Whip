@@ -31,7 +31,8 @@ test('a Liberal member is whipped NAY on a government bill, everywhere the line 
     const id = await page.evaluate(async () => {
       const G = globalThis.__ALLPOL__.game;
       for (let i = 0; i < 60; i++) {
-        const v = G.state.house.pendingVotes.find((x) => x.week === G.state.week && !x.confidence && (x.sponsor || 'government') === 'government');
+        // a government measure the Liberals oppose (not one of the bills every party supports in principle)
+        const v = G.state.house.pendingVotes.find((x) => x.week === G.state.week && !x.confidence && (x.sponsor || 'government') === 'government' && !x.lines?.LIB);
         if (v && G.state.phase === 'open') return v.id;
         for (const f of G.view('desk').hours.fixed) G.acceptBlock(f.id);
         await G.holdWeek(); G.nextWeek();

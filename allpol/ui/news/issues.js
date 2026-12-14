@@ -136,7 +136,7 @@ function houseArticle(week, o, r, fr) {
   for (const d of divs) {
     const passed = d.confidence ? !d.survived : d.yeas > d.nays;
     body.push(fr
-      ? `La Chambre s'est prononcée sur ${MOTION_FR[d.title || d.motion] || 'une motion'} : ${d.yeas} pour, ${d.nays} contre. ${d.confidence ? (d.survived ? 'Le gouvernement survit.' : 'Le gouvernement est renversé ; le Parlement sera dissous.') : passed ? 'Adoptée.' : 'Rejetée.'}`
+      ? `La Chambre s'est prononcée sur ${MOTION_FR[d.title || d.motion] || d.titleFr || 'une motion'} : ${d.yeas} pour, ${d.nays} contre. ${d.confidence ? (d.survived ? 'Le gouvernement survit.' : 'Le gouvernement est renversé ; le Parlement sera dissous.') : passed ? 'Adoptée.' : 'Rejetée.'}`
       : `The House divided on ${lowerLead(d.title || d.motion || 'a motion')}: ${d.yeas} yeas, ${d.nays} nays. ${d.confidence ? (d.survived ? 'The government survived.' : 'The government fell, and Parliament will be dissolved.') : passed ? 'Carried.' : 'Negatived.'}`);
   }
   // the player's words as Hansard prints them: the first full sentence after "Mr. Speaker," (never cut at "Mr.")

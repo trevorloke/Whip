@@ -20,6 +20,7 @@ import { tickConventions, onElectionCalled, onRaceOpened } from './convfloor.js'
 import { raceSupport } from './recordplay.js';
 import { confidenceMover } from './history.js';
 import { ministerFor } from './ministry.js';
+import { dissolveBills } from './legislation.js';
 
 const PARTY_NAMES = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, id) => state.parties?.[id]?.name || PARTY_NAMES[id] || id;
@@ -37,6 +38,7 @@ export function callElection(state, world, { cause = 'defeat', weeks = 10 } = {}
   // Parliament is dissolved: the business on the Order Paper for the weeks to come dies with it
   state.house.pendingVotes = (state.house.pendingVotes || []).filter((v) => v.week <= state.week);
   for (const w of Object.keys(state.house.qpRoster || {})) if (+w > state.week) delete state.house.qpRoster[w];
+  dissolveBills(state);   // every bill not yet law dies on the Order Paper
   state.log.push({ week: state.week, type: 'election_called', cause, week_due: state.electionDue.week });
   wire(state, `Parliament is dissolved. Canadians vote in ${weeks} weeks.`);
   // a party with no settled leader does not fight an election under the one who is going: the convention is brought

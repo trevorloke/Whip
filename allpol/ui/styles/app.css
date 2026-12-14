@@ -836,6 +836,29 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-divs svg { width: 70px; height: auto; flex: none; }
 .ui-divs span { display: flex; flex-direction: column; min-width: 0; }
 .ui-votes .is-confidence a { border-left: 10px solid var(--u-lib); }
+.ui-votes .is-opposition a { border-left: 6px solid var(--u-orange); }
+/* the rest of the Order Paper: first readings, committee reports, the Senate, the estimates */
+.ui-votes .is-business > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 2px dashed var(--u-edge); background: transparent; font-size: 13px; color: var(--u-text); }
+.ui-votes .is-business small { color: var(--u-dim); }
+/* the bills before Parliament: each bill's stages as a row of pips */
+.ui-billlist { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 12px; }
+.ui-billlist > li { padding: 10px 12px; border: 2.5px solid var(--u-edge); background: var(--u-card2); }
+.ui-billlist p { margin: 0 0 6px; font-size: 14px; }
+.ui-billlist p.ui-dim { margin: 6px 0 0; font-size: 13px; }
+.ui-billlist [data-status="defeated"], .ui-billlist [data-status="died"] { opacity: .78; }
+.ui-stagepips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.ui-stagepips li { min-width: 0; flex: 1 1 0; padding: 3px 1px; border: 2px solid var(--u-edge); font: 700 10px/1.2 var(--u-sans); letter-spacing: 0; text-transform: uppercase; text-align: center; color: var(--u-dim); background: var(--u-card); overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.ui-stagepips li.is-done { background: #2f8a4c; color: #fff; }
+.ui-stagepips li.is-lost { background: #cf2a2f; color: #fff; }
+.ui-stagepips li.is-now { outline: 3px solid var(--u-gold, #d9a520); outline-offset: -1px; color: var(--u-text); }
+.ui-billbox h2 { font-size: 18px; }
+.ui-motion-text { margin: 8px 0 12px; padding: 10px 14px; border-left: 6px solid var(--u-edge); background: var(--u-card2); font-style: italic; }
+/* the House leader's count on a vote: each party, its seats and its line */
+.ui-arith { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+.ui-arith li { display: grid; grid-template-columns: 4em 3em 1fr; gap: 8px; align-items: center; padding: 4px 8px; border: 2px solid var(--u-edge); background: var(--u-card); font-size: 14px; }
+.ui-arith li[data-line="yea"] span:last-child { color: #2f8a4c; font-weight: 700; }
+.ui-arith li[data-line="nay"] span:last-child { color: #cf2a2f; font-weight: 700; }
+.ui-arith-party { font-weight: 700; }
 .ui-tally { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 14px 0; }
 .ui-tally > div:not(.ui-tally-stamp) { display: flex; flex-direction: column; align-items: center; min-width: 96px; padding: 8px 12px; background: var(--u-card); border: 2.5px solid var(--u-edge); box-shadow: var(--u-shadow-sm); }
 .ui-tally b { font: 400 38px/1.05 var(--u-display); }

@@ -50,7 +50,9 @@ test('an opposition member who votes the line the House screen shows, for 30 tur
       // the vote card, the house hub and the desk agree
       assert.equal(g.view('house').votes.find((x) => x.id === v.id).line, shown);
       assert.equal(g.view('desk').briefing.houseBusiness.find((x) => x.id === v.id).line, shown);
-      if (!v.confidence) assert.equal(shown, v.sponsor === 'opposition' ? 'yea' : 'nay', `${v.motion}: the opposition votes against the government's business`);
+      // the Official Opposition votes against the government's business, except a bill it supports in principle
+      // (legislation.js: the Freedom of Information bill, the Fisheries Act amendments...), and for its own motions
+      if (!v.confidence) assert.equal(shown, v.lines?.LIB || (v.sponsor === 'opposition' ? 'yea' : 'nay'), `${v.motion}: the opposition's line`);
       const r = g.setVote(v.id, shown);
       assert.equal(r.ok, true);
       assert.equal(r.offLine, false, 'the vote is on the line');

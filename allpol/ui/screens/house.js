@@ -26,6 +26,7 @@ function hub() {
   ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}
   <div class="ui-house-grid">
   ${orderPaper(h, s)}
+  ${billsPanel(h)}
   <div class="ui-panel"><h2>Divisions taken</h2>${divs.length ? `<ul class="ui-divs">${divs.map((d) => `<li><a href="#vote/${esc(d.id)}">${art.stamp(d.yeas > d.nays ? 'CARRIED' : 'NEGATIVED', { tone: d.yeas > d.nays ? '#2f8a4c' : '#cf2a2f', size: 70 })}<span><b>${esc(d.title || d.motion || '')}</b> ${d.yeas}–${d.nays} · ${esc(weekOfLabel(d.week))}${d.playerVote ? ` · you voted ${esc(d.playerVote)}` : ''}</span></a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet this Parliament.</p>'}</div></div>
   <p class="ui-more-link"><a href="#board/division">Recorded divisions ›</a> · <a href="#qp">Question Period, live ›</a> · <a href="#board/qp">The QP board ›</a> · <a href="#pulse">Polls and the map ›</a> · <a href="#polls">The polling brief ›</a> · <a href="#results">Election results ›</a></p></section>`;
 }
@@ -39,17 +40,45 @@ function orderPaper(h, s) {
   const mp = !s.player.position || s.player.position === 'mp';
   const two = op.length > 1 && op.some((w) => w.ahead && w.sitting && w.inTurn);
   const item = (x) => {
+    if (x.kind === 'business') return `<li class="is-business" data-week="${x.week}" data-sub="${esc(x.sub)}"><div><small>${esc(x.dateLabel)}</small><span>${esc(x.text)}.</span></div></li>`;
     if (x.kind === 'vote') {
       const lw = lineWords(x.line || 'free').short;
-      return `<li class="is-vote${x.confidence ? ' is-confidence' : ''}" data-week="${x.week}" data-line="${esc(x.line || 'free')}"><a href="#vote/${esc(x.id)}"><small>${esc(x.dateLabel)}</small><b>${esc(x.motion)}</b><span>${x.confidence ? 'A confidence vote · ' : ''}${mp ? `The whip: ${esc(lw)} · ${x.playerVote ? `You: ${esc(x.playerVote)}` : 'Not yet decided'}` : 'The members decide'}</span></a></li>`;
+      const what = x.confidence ? 'A confidence vote · ' : x.voteKind === 'opposition' ? 'An allotted day · ' : x.voteKind === 'bill' ? `Government bill, ${x.stage === 'third' ? 'third' : 'second'} reading · ` : '';
+      return `<li class="is-vote${x.confidence ? ' is-confidence' : ''}${x.voteKind === 'opposition' ? ' is-opposition' : ''}" data-week="${x.week}" data-line="${esc(x.line || 'free')}"><a href="#vote/${esc(x.id)}"><small>${esc(x.dateLabel)}</small><b>${esc(x.motion)}</b><span>${what}${mp ? `The whip: ${esc(lw)} · ${x.playerVote ? `You: ${esc(x.playerVote)}` : 'Not yet decided'}` : 'The members decide'}</span></a></li>`;
     }
     return `<li class="is-qp" data-week="${x.week}"><a href="${esc(x.href || '#qp')}"><small>${esc(x.dateLabel)}</small><b>Question Period${x.slot ? (x.slot.maiden ? ': your maiden question' : ': your question') : ''}</b><span>${x.slot ? `To ${esc(x.slot.minister?.name || 'the minister')} on ${esc(x.slot.file)}${x.slot.written ? ', written and ready' : ''}. ` : ''}${x.done ? 'You have taken your turn on the floor.' : mp ? 'Your turn on the floor is still to come.' : 'Watch it from the gallery.'}</span></a></li>`;
   };
   const slots = op.flatMap((w) => w.items.filter((x) => x.kind === 'qp' && x.slot && !x.slot.written));
   return `<div class="ui-panel ui-orderpaper"><h2>${art.icon('ballot_box', { size: 20 })} The Order Paper</h2>${two ? '<p class="ui-help">This turn covers two weeks. Settle both weeks\' votes and take both Question Periods before you end it.</p>' : ''}
-  ${op.map((w) => `<h3>${w.ahead ? 'Next week' : 'This week'} · ${esc(weekOfLabel(w.week))}</h3>${w.ahead && w.sitting && !w.inTurn ? '<p class="ui-dim">Next week opens a turn of its own; its business is on the paper now.</p>' : ''}${!w.sitting ? `<p class="ui-dim">${s.flags?.campaign ? 'Parliament is dissolved.' : 'The House does not sit.'}</p>` : w.items.length ? `<ul class="ui-votes" data-week="${w.week}">${w.items.map(item).join('')}</ul>` : '<p class="ui-dim">No recorded divisions.</p>'}`).join('')}
+  ${op.map((w) => `<h3>${w.ahead ? 'Next week' : 'This week'} · ${esc(weekOfLabel(w.week))}</h3>${w.ahead && w.sitting && !w.inTurn ? '<p class="ui-dim">Next week opens a turn of its own; its business is on the paper now.</p>' : ''}${!w.sitting ? `<p class="ui-dim">${s.flags?.campaign ? 'Parliament is dissolved.' : 'The House does not sit.'}</p>` : w.items.length ? `<ul class="ui-votes" data-week="${w.week}">${w.items.map(item).join('')}</ul>` : '<p class="ui-dim">No business on the paper.</p>'}`).join('')}
   ${slots.map((x) => `<p>${art.icon('microphone', { size: 16 })} ${x.slot.maiden ? 'Your maiden question' : 'Your question'}, ${esc(x.dateLabel)}: to ${art.nameTag(x.slot.minister)} on ${esc(x.slot.file)}. <a href="${esc(x.slot.writeHref)}">Write it ›</a></p>`).join('')}
   ${h.maidenSpeechOffered && !h.maiden.speech && mp ? `<p>${art.icon('mace', { size: 16 })} The whip has offered you a slot for your maiden speech. <a href="#compose/commons/maiden_speech">Write it ›</a></p>` : ''}</div>`;
+}
+
+// ------------------------------------------------------------------------------------------------ the bills
+const STAGE_SHORT = { first: '1st', second: '2nd', committee: 'Ctte', report: 'Rpt', third: '3rd', senate: 'Sen', assent: 'RA' };
+const cap = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+/** A bill's stages as a row of pips: done, lost, the one it waits at. */
+export function billPips(b) {
+  return `<ol class="ui-stagepips" aria-label="The stages of Bill ${esc(b.id)}">${b.stages.map((x) => `<li class="${x.done ? 'is-done' : ''}${x.lost ? ' is-lost' : ''}${x.current ? ' is-now' : ''}" title="${esc(cap(x.words))}${x.week ? `: ${esc(weekOfLabel(x.week))}` : ''}${x.yeas != null ? ` (${x.yeas}–${x.nays})` : ''}">${esc(STAGE_SHORT[x.stage])}</li>`).join('')}</ol>`;
+}
+/** Where a bill stands, in a sentence. */
+export function billStatus(b) {
+  if (b.status === 'law') return 'Law: Royal Assent given.';
+  if (b.status === 'defeated') { const l = b.stages.find((x) => x.lost); return `Defeated at ${l?.words || 'a reading'}${l?.yeas != null ? `, ${l.yeas} to ${l.nays}` : ''}.`; }
+  if (b.status === 'died') return 'Died on the Order Paper when Parliament was dissolved.';
+  if (b.status === 'notice') return `On notice: first reading ${b.next?.dateLabel ? `on ${b.next.dateLabel}` : 'this week'}.`;
+  if (b.held) return `Waiting for ${b.atWords}: the government has not called it, because on party lines it would lose.`;
+  if (b.next?.onPaper) return `${cap(b.atWords)}${b.next.dateLabel ? ` on ${b.next.dateLabel}` : ' this week'}.`;
+  if (b.at === 'committee') return `Before ${b.committee}.`;
+  if (b.at === 'senate') return 'Before the Senate.';
+  return `Waiting for ${b.atWords}.`;
+}
+function billsPanel(h) {
+  const B = h.bills || { active: [], recent: [] };
+  if (!B.active.length && !B.recent.length) return '';
+  const row = (b) => `<li data-bill="${esc(b.id)}" data-status="${esc(b.status)}"><p><b>Bill ${esc(b.id)}</b>, ${esc(b.title)}${b.minister ? ` <small>(${esc(b.minister.name)})</small>` : ''}</p>${billPips(b)}<p class="ui-dim">${esc(billStatus(b))}</p></li>`;
+  return `<div class="ui-panel ui-bills"><h2>${art.icon('scroll', { size: 20 })} Bills before Parliament</h2><p class="ui-help">The ${esc(ordinalNum(B.parliament))} Parliament. A bill goes through each stage once, in order: first reading, second reading, committee, report stage, third reading, the Senate, Royal Assent.</p>${B.active.length ? `<ul class="ui-billlist">${B.active.map(row).join('')}</ul>` : '<p class="ui-dim">No government bill is before the House.</p>'}${B.recent.length ? `<h3>Lately</h3><ul class="ui-billlist">${B.recent.map(row).join('')}</ul>` : ''}<p class="ui-more-link"><a href="#board/bills">The bills on the forum ›</a></p></div>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the chamber
@@ -101,15 +130,31 @@ function voteNight(id) {
     <p>You voted <b>${esc(v.playerVote || 'with the line')}</b>. ${v.whip.line === 'free' ? 'It was a free vote: no whip instructed you.' : `The whip's line was ${esc(lineWord)}.`}</p>
     <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Watch the members rise again</button><button type="button" class="ui-btn" data-action="skip-division" hidden>Skip</button><a class="ui-btn" href="#board/division">The Division Lobby</a></div></section>`;
   }
-  return `<section class="ui-votenight${v.confidence ? ' is-confidence' : ''}" data-line="${esc(v.whip.line)}"><p class="ui-kicker"><a href="#house">The House</a> · ${v.confidence ? 'A confidence vote' : 'A recorded division'} · ${esc(VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
+  return `<section class="ui-votenight${v.confidence ? ' is-confidence' : ''}" data-line="${esc(v.whip.line)}"><p class="ui-kicker"><a href="#house">The House</a> · ${v.confidence ? 'A confidence vote' : v.kind === 'opposition' ? 'An allotted day' : 'A recorded division'} · ${esc(VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
+  ${v.text ? `<blockquote class="ui-motion-text">${esc(v.text)}</blockquote>` : ''}
   ${v.stakes ? `<p class="ui-stakes">${esc(v.stakes)}</p>` : ''}
+  ${billBox(v)}
   <div class="ui-chamber-svg ui-chamber-svg--vote">${(() => { try { return art.chamber({ ...(v.chamber || g().view('chamber')), division: null }, chamberOpts({ title: 'Where the members will rise' })); } catch { return ''; } })()}</div>
   <div class="ui-vote-grid"><div class="ui-panel">${art.envelope({ kind: 'whip', lines: v.confidence ? 3 : 1, text: whipText, time: weekOfLabel(v.week) })}${v.whip.hours ? `<p class="ui-dim">Your whip duty this sitting: ${v.whip.hours} h.</p>` : ''}</div>
-  <div class="ui-panel"><h2>The arithmetic</h2><p>${esc(v.tally?.text || '')}</p>${art.heckleMeter(Math.min(100, Math.max(0, 50 + (v.tally?.dealScore || 0) / 2)), { label: 'How close' })}
-  <h3>The Créditistes (${socred.length})</h3>${art.faceStack(socred, { size: 'sm', max: 6 })}<p class="ui-dim">A deal with Social Credit looks <b>${esc(v.socred?.scoreBand || 'unlikely')}</b>.${(v.socred?.terms || []).length ? ` Terms: ${esc(v.socred.terms.join('; '))}.` : ''}</p><p><a href="#person/${esc(W().partyLeaders?.SC || '')}">Talk to ${esc(who(W().partyLeaders?.SC)?.name || 'their leader')} ›</a></p></div></div>
+  <div class="ui-panel"><h2>The arithmetic</h2>${arithmetic(v)}${v.confidence ? `<p>${esc(v.tally?.text || '')}</p>${art.heckleMeter(Math.min(100, Math.max(0, 50 + (v.tally?.dealScore || 0) / 2)), { label: 'How close' })}` : ''}
+  ${socred.length && (v.confidence || v.arithmetic?.rows?.some((r) => r.party === 'SC')) ? `<h3>The Créditistes (${socred.length})</h3>${art.faceStack(socred, { size: 'sm', max: 6 })}<p class="ui-dim">A deal with Social Credit looks <b>${esc(v.socred?.scoreBand || 'unlikely')}</b>.${(v.socred?.terms || []).length ? ` Terms: ${esc(v.socred.terms.join('; '))}.` : ''}</p><p><a href="#person/${esc(W().partyLeaders?.SC || '')}">Talk to ${esc(who(W().partyLeaders?.SC)?.name || 'their leader')} ›</a></p>` : ''}</div></div>
   <div class="ui-panel ui-yourvote"><h2>Your vote</h2><div class="ui-vote-buttons" role="group" aria-label="Your vote">${['yea', 'nay', 'abstain', 'absent'].map((c) => `<button type="button" class="ui-btn ui-vbtn ui-vbtn--${c}${v.playerVote === c ? ' ui-btn--gold' : ''}${c === v.whip.line ? ' is-line' : ''}" data-action="cast-vote" data-vote="${esc(v.id)}" data-choice="${c}" aria-pressed="${v.playerVote === c}">${{ yea: 'Rise for the yeas', nay: 'Rise for the nays', abstain: 'Stay seated (abstain)', absent: 'Stay away' }[c]}${c === v.whip.line ? ' <i>(the line)</i>' : ''}</button>`).join('')}</div>
   ${v.playerVote ? `<p class="ui-ok">You will vote <b>${esc(v.playerVote)}</b>.${v.whip.line !== 'free' && v.playerVote !== v.whip.line ? ' Off the line: the whip will remember it.' : ''} The division is taken ${v.ahead ? `next week, on ${esc(v.dateLabel || '')}` : 'when the week ends'}.</p>` : v.whip.line === 'free' ? '<p class="ui-dim">No whip instructs you: this is a free vote. If you do not decide, you are recorded as abstaining.</p>' : '<p class="ui-dim">If you do not decide, you vote with the line.</p>'}
   <a class="ui-btn ui-btn--gold" href="#office/end">End the turn and take the division ›</a></div></section>`;
+}
+
+/** The bill a division is about: its stages so far, and who moves it. */
+function billBox(v) {
+  const b = v.bill;
+  if (!b) return '';
+  return `<div class="ui-panel ui-billbox" data-bill="${esc(b.id)}"><h2>${art.icon('scroll', { size: 18 })} Bill ${esc(b.id)}, ${esc(b.title)}</h2>${b.minister ? `<p>Moved by ${art.nameTag(b.minister.id ? who(b.minister.id) || b.minister : b.minister)}, ${esc(b.minister.title || 'the minister')}.</p>` : ''}${billPips(b)}<p class="ui-dim">${esc(b.stages.filter((x) => x.done).map((x) => `${cap(x.words)}: ${weekOfLabel(x.week)}${x.yeas != null ? ` (${x.yeas}–${x.nays})` : ''}`).join(' · ') || 'Not yet read a first time.')}</p></div>`;
+}
+/** How the House divides on party lines, party by party (the House leader's count). */
+function arithmetic(v) {
+  const a = v.arithmetic;
+  if (!a) return '';
+  const word = { yea: 'Yea', nay: 'Nay', abstain: 'Abstain', free: 'Free vote' };
+  return `<ul class="ui-arith">${a.rows.map((r) => `<li data-party="${esc(r.party)}" data-line="${esc(r.line)}"><span class="ui-arith-party">${esc(r.party)}</span><b>${r.seats}</b><span>${esc(word[r.line] || r.line)}</span></li>`).join('')}</ul><p>${esc(a.verdict)}</p>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the pulse

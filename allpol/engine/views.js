@@ -36,6 +36,7 @@ import { bars as patronBars, shownBars, gates, nextDoor, merit } from './careers
 import { partyIds, partyOf } from './parties.js';
 import { seatPlan, tallyBand, members, partyLine } from './house.js';
 import { qpDay, qpDone } from './live.js';
+import { billsView, billView, paperView } from './legislation.js';
 import { pollView, cartoonView, hansardEntry } from './press.js';
 import { POLL_DISCLAIMER, aggregate, pollsterName } from './polls.js';
 import { regardView, card, relOf } from './npc.js';
@@ -181,7 +182,9 @@ export function houseView(state, world, { runsOn = null } = {}) {
     maidenSpeechOffered: !!state.house.maidenSpeechOffered && !p.maiden.speech, maiden: { ...p.maiden },
     votes: state.house.pendingVotes.map((v) => voteSummary(state, world, v)),
     orderPaper: orderPaperView(state, world, runsOn),
-    divisions: state.house.divisions.slice(-6).map((d) => ({ id: d.id, motion: d.title || d.motion, week: d.week, yeas: d.yeas, nays: d.nays, carried: d.carried ?? (d.yeas > d.nays), confidence: !!d.confidence, playerVote: d.playerVote || null, line: d.line || (d.free ? 'free' : null) })),
+    // the bills before Parliament (legislation.js): each with its number, its stage, its history and what comes next
+    bills: safe(() => billsView(state, world), { parliament: state.parliament || 31, active: [], recent: [] }),
+    divisions: state.house.divisions.slice(-6).map((d) => ({ id: d.id, no: d.no ?? null, motion: d.title || d.motion, week: d.week, yeas: d.yeas, nays: d.nays, carried: d.carried ?? (d.yeas > d.nays), confidence: !!d.confidence, playerVote: d.playerVote || null, line: d.line || (d.free ? 'free' : null), kind: d.kind || null, bill: d.bill || null, stage: d.stage || null })),
     committee: p.house.committee, seats: seatCounts(state, world), government: { party: state.government.party, pm: who(state, world, state.government.pm), minority: !!state.government.minority },
   };
 }
@@ -189,7 +192,24 @@ function voteSummary(state, world, v) {
   // a division already taken keeps the line the member was shown; a pending one reads it from the party (partyLine)
   const taken = !state.house.pendingVotes.includes(v);
   const line = taken ? v.line || (v.free ? 'free' : null) : partyLine(state, v);
-  return { id: v.id, motion: v.motion || v.title, week: v.week, day: v.day ?? null, dateLabel: v.day != null ? dayLabel(v.week, v.day, { year: true }) : null, ahead: v.week > state.week, confidence: !!v.confidence, playerVote: v.playerVote || null, line, tally: safe(() => tallyBand(state, world, v), null) };
+  return { id: v.id, motion: v.motion || v.title, week: v.week, day: v.day ?? null, dateLabel: v.day != null ? dayLabel(v.week, v.day, { year: true }) : null, ahead: v.week > state.week, confidence: !!v.confidence, playerVote: v.playerVote || null, line, tally: safe(() => tallyBand(state, world, v), null),
+    kind: v.kind || (v.confidence ? 'confidence' : null), bill: v.bill || null, stage: v.stage || null, text: v.text || null, party: v.party || null, no: v.no ?? null };
+}
+const STAKES = {
+  second: 'Second reading is the vote on the principle of the bill. If it is defeated, the bill is dead for this Parliament.',
+  third: 'Third reading is the House\'s last word on the bill. Carried, it goes to the Senate; defeated, it is dead.',
+  opposition: 'An opposition motion on an allotted day. It binds no one, but a government that loses it has lost the House for a day, and the papers will say so.',
+};
+/** How the House stands on a pending vote, party by party, if every member came: the House leader's count. */
+function houseArithmetic(state, world, v) {
+  const parties = partyIds(state, { includeOther: false }).filter((k) => (state.parties[k]?.seats || 0) > 0);
+  const rows = parties.map((k) => ({ party: k, seats: state.parties[k].seats || 0, line: partyLine(state, v, { party: k }) })).sort((a, b) => b.seats - a.seats);
+  const sum = (l) => rows.filter((r) => r.line === l).reduce((t, r) => t + r.seats, 0);
+  const yea = sum('yea'), nay = sum('nay'), abstain = sum('abstain');
+  const close = Math.abs(yea - nay) <= 6;
+  const verdict = yea === nay ? `On party lines it is a tie, ${yea} to ${nay}: the Speaker's casting vote would keep things as they are, and the motion would fail.`
+    : `On party lines the motion ${yea > nay ? 'carries' : 'fails'}, ${Math.max(yea, nay)} to ${Math.min(yea, nay)}${abstain ? `, with ${abstain} sitting it out` : ''}.${close ? ' A handful of absences on either side decides it.' : ''}`;
+  return { rows, yea, nay, abstain, verdict };
 }
 /**
  * The Order Paper for the weeks of this turn (owner feedback: both weeks' House business up front): each sitting day's
@@ -204,7 +224,9 @@ function orderPaperView(state, world, runsOn = null) {
   return weeks.map((wk) => {
     const sitting = isSittingWeek(world, wk) && !state.flags?.campaign;
     const items = [];
-    for (const v of state.house.pendingVotes.filter((x) => x.week === wk)) items.push({ ...voteSummary(state, world, v), kind: 'vote', at: weekdayIndex(v.day ?? 2), dateLabel: dayLabel(wk, v.day ?? 2) });
+    for (const v of state.house.pendingVotes.filter((x) => x.week === wk)) items.push({ ...voteSummary(state, world, v), kind: 'vote', voteKind: v.kind || (v.confidence ? 'confidence' : null), at: weekdayIndex(v.day ?? 2), dateLabel: dayLabel(wk, v.day ?? 2) });
+    // the rest of the day's business (legislation.js): first readings, committee reports, the Senate, the estimates
+    for (const x of safe(() => paperView(state, world, wk), [])) items.push({ kind: 'business', sub: x.kind, at: weekdayIndex(x.day), dateLabel: dayLabel(wk, x.day), text: x.text, bill: x.bill, week: wk });
     if (sitting) {
       const qd = qpDay(state, wk), slot = state.house.qpRoster?.[wk] || null;
       const written = Object.values(p.docs || {}).some((d) => d.week === wk && d.kind === 'qp_question' && d.status !== 'draft');
@@ -221,8 +243,13 @@ export function voteView(state, world, voteId) {
   const deal = state.house.deal?.SC || { terms: [], score: 0 };
   const sc = members(state, world).filter((x) => x.party === 'SC').map((x) => who(state, world, x.mpId, { withRegard: true }));
   const div = state.house.divisions.find((x) => x.id === voteId);
+  const L = state.house.leg;
+  const b = v.bill && L ? L.bills.find((x) => x.id === v.bill && x.parl === (v.parl ?? L.parl)) : null;
+  const pending = state.house.pendingVotes.includes(v);
   return {
-    ...voteSummary(state, world, v), stakes: v.confidence ? 'A confidence vote: if the government loses, Parliament is dissolved.' : null,
+    ...voteSummary(state, world, v), stakes: v.confidence ? 'A confidence vote: if the government loses, Parliament is dissolved.' : STAKES[v.kind === 'opposition' ? 'opposition' : v.stage] || null,
+    bill: b ? safe(() => billView(state, world, b), null) : null,
+    arithmetic: pending ? safe(() => houseArithmetic(state, world, v), null) : null,
     socred: { members: sc, terms: deal.terms, scoreBand: deal.score >= 60 ? 'likely' : deal.score >= 35 ? 'possible' : 'unlikely' },
     free: sitsOutside(state),
     // the whip's line for this member (partyLine): the same line the whip's notice, the desk and the division use
@@ -435,6 +462,7 @@ export function view(state, world, name, opts = {}) {
     case 'away': return awayView(state, world);
     case 'aides': return instructionsView(state, world);
     case 'vote': return voteView(state, world, arg);
+    case 'bills': return billsView(state, world);
     case 'ending': return endingView(state, world);
     case 'settings': return settingsView(state);
     case 'diary': return diaryView(state, world);
@@ -443,6 +471,6 @@ export function view(state, world, name, opts = {}) {
     default: throw new Error(`unknown view ${name}`);
   }
 }
-export const VIEW_NAMES = ['polls', 'elections', 'desk', 'intray', 'threads', 'house', 'caucus', 'riding', 'rolodex', 'pulse', 'map', 'chamber', 'career', 'feed', 'papers', 'gossip', 'hansard', 'wrap', 'ff', 'ending', 'settings', 'diary'];
+export const VIEW_NAMES = ['polls', 'elections', 'desk', 'intray', 'threads', 'house', 'caucus', 'riding', 'rolodex', 'pulse', 'map', 'chamber', 'career', 'feed', 'papers', 'gossip', 'hansard', 'wrap', 'ff', 'ending', 'settings', 'diary', 'bills'];
 function safe(f, dflt) { try { return f(); } catch { return dflt; } }
 void longDate; void availableActivities; void gates; void cartoonView;

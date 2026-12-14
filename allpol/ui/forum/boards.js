@@ -549,19 +549,37 @@ function commonsThreads(c) {
       ...((F.third || []).slice(1, 2).filter((k) => L[k]).map((k) => P('post', L[k], 19, 3, '11:20', [`Mr. Speaker, we will judge this government by what it does, not by what it reads from the Throne. ${C.firstSentence(C.partyLine(iss[0], k) || '')}`]))),
     ] });
   }
+  // the week's business on the floor: the government's bill or estimates, and the opposition's allotted day (the
+  // Order Paper as legislation.js draws it; a division taken reads as it went)
   for (const wk of sittingWeeks(4)) {
-    const vote = (c.s.house.divisions || []).find((d) => d.week === wk && !d.confidence) || c.s.house.pendingVotes.find((v) => v.week === wk && !v.confidence);
-    if (!vote) continue;
-    const r = rng('floor', wk);
+    const taken = (c.s.house.divisions || []).filter((d) => d.week === wk && !d.confidence);
+    const pending = c.s.house.pendingVotes.filter((v) => v.week === wk && !v.confidence && !taken.some((d) => d.id === v.id));
     const F = standing();
     const pcs = C.mpsOf(F.gov), libs = C.mpsOf(F.opp || 'LIB'), ndps = C.mpsOf(F.third?.[0] || F.opp || 'NDP');
-    const motion = vote.title || vote.motion;
-    out.push({ id: `floor-w${wk}`, title: `Government orders: ${motion}`, starter: who(C.officers().governmentHouseLeader), week: wk, stage: /reading/i.test(motion) ? 'Second reading' : 'Debate', tags: ['Government bill'], posts: [
-      P('post', C.officers().governmentHouseLeader, wk, 1, '15:30', [`Mr. Speaker, I move the motion standing in my name: ${lowerKeep(motion)}.`]),
-      P('post', r.pick(libs), wk, 1, '15:50', [C.canned('any', { mood: 'hostile', intent: 'cooler', r, vars: { topic: lowerKeep(motion) } }), 'The government has not made its case.']),
-      P('post', r.pick(pcs), wk, 2, '11:10', ['Mr. Speaker, the people of my riding sent me here to get things done, and this measure does exactly that.'], { interjections: ['Some hon. Members: Hear, hear!'] }),
-      P('post', r.pick(ndps), wk, 2, '11:40', ['Mr. Speaker, we will judge it on whether it helps the people who are hurting. So far, it does not.']),
-    ] });
+    const firstGov = [...taken, ...pending].find((x) => x.kind !== 'opposition' && x.sponsor !== 'opposition');
+    for (const vote of [...taken, ...pending]) {
+      const r = rng('floor', wk, vote.id);
+      const motion = vote.title || vote.motion;
+      const opp = vote.kind === 'opposition' || vote.sponsor === 'opposition';
+      const res = vote.yeas != null ? P('system', null, wk, vote.day ?? 3, '17:45', `The House divided: yeas ${vote.yeas}, nays ${vote.nays}. ${vote.yeas > vote.nays ? 'Carried.' : 'Negatived.'}`) : null;
+      if (opp) {
+        const mover = vote.party && vote.party !== F.gov ? C.mpsOf(vote.party) : libs;
+        out.push({ id: /-opp$/.test(vote.id) ? `floor-opp-w${wk}` : `floor-${vote.id}`, title: motion, starter: r.pick(mover) || null, week: wk, stage: 'Allotted day', tags: ['Opposition day'], posts: [
+          P('post', r.pick(mover), wk, vote.day ?? 2, '15:30', [`Mr. Speaker, I move: ${vote.text || `that this House condemns the government on ${String(vote.short || motion).replace(/^the [A-Za-z ]+ motion on /, '')}.`}`]),
+          P('post', r.pick(pcs), wk, vote.day ?? 2, '16:10', ['Mr. Speaker, the honourable member has found a subject and lost the facts. The government\'s record on it is on the public accounts for anyone who cares to read them.'], { interjections: ['Some hon. Members: Hear, hear!'] }),
+          P('post', r.pick(ndps), wk, vote.day ?? 2, '16:50', [C.canned('any', { mood: 'hostile', intent: 'cooler', r, vars: { topic: lowerKeep(String(vote.short || motion)) } })]),
+          ...(res ? [res] : []),
+        ] });
+        continue;
+      }
+      out.push({ id: vote === firstGov ? `floor-w${wk}` : `floor-${vote.id}`, title: `Government orders: ${motion}`, starter: who(C.officers().governmentHouseLeader), week: wk, stage: vote.stage === 'third' ? 'Third reading' : vote.stage === 'second' || /reading/i.test(motion) ? 'Second reading' : 'Debate', tags: ['Government bill'], posts: [
+        P('post', C.officers().governmentHouseLeader, wk, 1, '15:30', [`Mr. Speaker, I move the motion standing in my name: ${lowerKeep(motion)}.`]),
+        P('post', r.pick(libs), wk, 1, '15:50', [C.canned('any', { mood: 'hostile', intent: 'cooler', r, vars: { topic: lowerKeep(motion) } }), 'The government has not made its case.']),
+        P('post', r.pick(pcs), wk, 2, '11:10', ['Mr. Speaker, the people of my riding sent me here to get things done, and this measure does exactly that.'], { interjections: ['Some hon. Members: Hear, hear!'] }),
+        P('post', r.pick(ndps), wk, 2, '11:40', ['Mr. Speaker, we will judge it on whether it helps the people who are hurting. So far, it does not.']),
+        ...(res ? [res] : []),
+      ] });
+    }
   }
   if (c.week >= 28 || c.s.flags?.budget_tabled) {
     const fin = C.ministerFor('Finance');
@@ -627,7 +645,7 @@ function divisionThreads(c) {
   for (const d of [...(c.s.house.divisions || [])].reverse().slice(0, 12)) {
     const byParty = Object.entries(d.byParty || {}).map(([party, x]) => ({ party, yeas: x.yea || 0, nays: x.nay || 0, absent: (x.absent || 0) + (x.abstain || 0) }));
     out.push({ id: `div-${d.id}`, title: `Division: ${d.title || d.motion}`, starter: who(C.officers().speaker), week: d.week, tags: [d.confidence ? 'Breaking' : 'Division'], posts: [
-      { id: `div-${d.id}-p`, kind: 'division', at: at(d.week, 3, '22:15'), title: d.title || d.motion, division: { number: d.id.replace(/\D/g, '').slice(-3) || '', motion: d.title || d.motion, yeas: d.yeas, nays: d.nays, carried: d.confidence ? !d.survived : d.yeas > d.nays, byParty }, body: d.playerVote ? [`You voted ${String(d.playerVote).toUpperCase()}.`] : null },
+      { id: `div-${d.id}-p`, kind: 'division', at: at(d.week, 3, '22:15'), title: d.title || d.motion, division: { number: d.no != null ? String(d.no) : d.id.replace(/\D/g, '').slice(-3) || '', motion: d.title || d.motion, yeas: d.yeas, nays: d.nays, carried: d.confidence ? !d.survived : d.yeas > d.nays, byParty }, body: d.playerVote ? [`You voted ${String(d.playerVote).toUpperCase()}.`] : null },
     ] });
   }
   return out;

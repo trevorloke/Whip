@@ -47,34 +47,55 @@ export function standing(week = null) {
 const figure = (S, r) => r.pick([`inflation at ${S.pi} per cent`, `a bank rate of ${S.bank} per cent`, `unemployment at ${S.u} per cent`, ...(S.poll ? [`a ${S.poll.pollster} that has the government at ${S.poll.gov}`] : []), S.minority ? `a government ${num(S.short)} ${S.short === 1 ? 'vote' : 'votes'} short of a majority` : `a majority of ${num(S.govSeats - S.majority + 1)}`]);
 const econFigure = (S, r) => r.pick([`inflation at ${S.pi} per cent`, `a bank rate of ${S.bank} per cent`, `unemployment at ${S.u} per cent`]);
 const critic = (S, party, k = 0) => { const l = S.L[party]; const pool = C.mpsOf(party).filter((id) => id !== l); return pool.length ? pool[(k * 7 + 3) % pool.length] : l; };
-const stageOf = (weeksIn) => (weeksIn >= 8 ? 'Third reading' : weeksIn >= 5 ? 'Committee stage' : weeksIn >= 2 ? 'Second reading' : 'First reading');
 
 /** makeRooms({P, weeksBack, sittingWeeks, regionalName, myWhip}) → the thread builders, each (c) → ThreadDef[]. */
 export function makeRooms({ P, weeksBack, sittingWeeks, regionalName }) {
   // ---------------------------------------------------------------------------------------------- bills
   function billThreads(c) {
     const S = standing();
-    const sat = sittingWeeks(30);
-    if (!sat.length) return [{ id: 'bill-order-paper', title: 'The Order Paper is empty until the House meets', starter: CLERK(), week: 1, posts: [P('system', null, 1, 0, '09:00', `No bill can be introduced until Parliament opens. The ${FULL[S.gov] || S.gov} government of ${S.pmName} will set out its programme in the Speech from the Throne; with ${S.govSeats} of ${seatsWord(S.total)}${S.minority ? `, ${num(S.short)} short of a majority, every bill will need votes from across the floor` : ' it can pass what it likes'}.`, { id: 'bill-op-1' })] }];
-    const first = sat[sat.length - 1];
-    const iss = C.liveIssues(c.week).filter((i) => i.bill || ['mortgage_deductibility', 'petro_can', 'freedom_of_information', 'oil_pricing', 'gas_tax', 'unemployment', 'fisheries'].includes(i.id)).slice(0, 5);
-    return iss.map((i, k) => {
-      const intro = Math.max(first, Math.min(c.week, first + k * 2));
-      const weeksIn = sat.filter((wk) => wk >= intro).length;
-      const stage = S.campaign ? 'Died on the Order Paper' : stageOf(weeksIn);
-      const minister = C.ministerOnIssue(i);
-      const title = C.ministerTitle(minister) || 'the minister';
+    let B = null;
+    try { B = g().view('bills'); } catch { B = null; }
+    const bills = B ? [...B.active, ...B.recent] : [];
+    if (!bills.length) {
+      const sat = sittingWeeks(30);
+      return [{ id: 'bill-order-paper', title: sat.length ? 'The Order Paper: no government bill yet' : 'The Order Paper is empty until the House meets', starter: CLERK(), week: Math.max(1, sat[0] || 1), posts: [P('system', null, Math.max(1, sat[0] || 1), 0, '09:00', sat.length ? `No government bill stands on the Order Paper. The ${FULL[S.gov] || S.gov} government of ${S.pmName} has ${S.govSeats} of ${seatsWord(S.total)}${S.minority ? `, ${num(S.short)} short of a majority: every bill it brings in will need votes from across the floor` : ''}.` : `No bill can be introduced until Parliament opens. The ${FULL[S.gov] || S.gov} government of ${S.pmName} will set out its programme in the Speech from the Throne; with ${S.govSeats} of ${seatsWord(S.total)}${S.minority ? `, ${num(S.short)} short of a majority, every bill will need votes from across the floor` : ' it can pass what it likes'}.`, { id: 'bill-op-1' })] }];
+    }
+    // the game's own Order Paper (legislation.js): each bill with its number, its stages as they went, the division
+    // lists and where it stands; the debate from the minister and the critics of each party
+    return bills.slice(0, 8).map((b, k) => {
+      const issue = b.issue ? (W().issues || []).find((i) => i.id === b.issue) : null;
+      const minister = b.minister?.id || C.ministerOnIssue(issue || { file: b.file });
       const oc = critic(S, S.opp, k), tc = S.third[0] ? critic(S, S.third[0], k) : null;
-      const r = rng('bill', i.id, c.week);
-      const div = S.divisions.find((d) => new RegExp(String(i.title).split(' ')[0], 'i').test(d.title || ''));
-      const posts = [
-        P('post', minister, intro, 1, '15:00', [`Mr. Speaker, I have the honour to move that the bill respecting ${lowerKeep(C.issueLabel(i))} be now read a ${weeksIn >= 2 ? 'second' : 'first'} time. ${C.partyLine(i, S.gov) || 'The government will set out its measure in committee.'}`], { id: `bill-${i.id}-m` }),
-        P('post', oc, intro, 2, '16:00', [`${C.partyLine(i, S.opp) || 'The Official Opposition is not persuaded.'} The ${title} asks the House to take this on trust with ${figure(S, r)}. We will want the figures in committee.`], { id: `bill-${i.id}-o` }),
-        ...(tc ? [P('post', tc, intro, 3, '16:40', [`${C.partyLine(i, S.third[0]) || 'My party will judge the bill on what it does for working people.'}${S.minority ? ` And the minister should remember the arithmetic: ${seatsWord(S.govSeats)} do not pass a bill in a House of ${S.total}.` : ''}`], { id: `bill-${i.id}-t` })] : []),
-        ...(div ? [P('system', null, div.week, 4, '17:45', `The House divided on ${lowerKeep(div.title)}: yeas ${div.yeas}, nays ${div.nays}.`, { id: `bill-${i.id}-d` })] : []),
-        P('system', null, Math.min(c.week, intro + weeksIn), 2, '16:30', S.campaign ? `Parliament is dissolved: the bill died on the Order Paper, and its fate is the next House's to decide. Polling day is in ${num(S.campaign.weeksLeft)} week${S.campaign.weeksLeft === 1 ? '' : 's'}.` : `Stage: ${stage}${stage === 'Committee stage' ? `, before the standing committee; ${nm(minister) || 'the minister'} appears as a witness` : stage === 'Third reading' ? `. The vote will turn on ${S.minority ? `whether the ${PLURAL[S.third[0]] || PLURAL[S.opp] || 'opposition'} sit on their hands` : 'nothing: the government has the numbers'}` : ''}. (Bill stages are the game's own, not the historical Order Paper.)`, { id: `bill-${i.id}-s` }),
-      ];
-      return { id: `bill-${i.id}`, title: `Government bill: ${i.title}`, starter: who(minister), week: Math.min(c.week, intro + Math.max(0, weeksIn - 1)), stage, tags: ['Government bill'], posts };
+      const st = Object.fromEntries(b.stages.map((x) => [x.stage, x]));
+      const intro = st.first?.week ?? b.noticed ?? c.week;
+      const r = rng('bill', b.id, b.parl, c.week);
+      const backs = (party) => b.support === 'all' || (Array.isArray(b.support) && b.support.includes(party));
+      const stance = (party, k2) => backs(party)
+        ? [`My party supports the principle of ${b.title}, and will say so at second reading. We will want to see it improved in committee.`, `We will vote for this bill. It is overdue, and the minister knows we would have brought in something like it ourselves.`][k2 % 2]
+        : [`${issue ? `${C.partyLine(issue, party) || ''} ` : ''}The ${FULL[party] || party} members will vote against this bill at second reading.`, `The minister asks the House to take this bill on trust with ${figure(S, r)}. We will not.`][k2 % 2];
+      const posts = [P('post', minister, intro, 1, '15:00', [`Mr. Speaker, I have the honour to move that Bill ${b.id}, ${b.title}, be now read a first time and printed. ${issue ? C.partyLine(issue, S.gov) || '' : 'The bill is a measure of the kind every session needs, and the government asks for its early passage.'}`.trim()], { id: `bill-${b.id}-m` })];
+      const debate = st.second?.week ?? (b.at === 'second' && b.next?.week ? Math.min(c.week, b.next.week) : null);
+      if (debate) {
+        posts.push(P('post', oc, debate, 1, '16:00', [stance(S.opp, k)], { id: `bill-${b.id}-o` }));
+        if (tc) posts.push(P('post', tc, debate, 2, '16:40', [`${stance(S.third[0], k + 1)}${S.minority && !backs(S.third[0]) ? ` And the minister should remember the arithmetic: ${seatsWord(S.govSeats)} do not pass a bill in a House of ${S.total}.` : ''}`], { id: `bill-${b.id}-t` }));
+      }
+      for (const x of b.stages.filter((y) => y.week != null && y.stage !== 'first')) {
+        const div = x.yeas != null ? ` The House divided: yeas ${x.yeas}, nays ${x.nays}. ${x.lost ? 'Negatived: the bill is dead.' : 'Carried.'}` : '';
+        const what = x.stage === 'second' ? `Second reading.${div}${x.lost ? '' : ` Referred to ${b.committee}.`}`
+          : x.stage === 'committee' ? `Reported from ${b.committee}${r.chance(0.5) ? ' with amendments' : ' without amendment'}.`
+            : x.stage === 'report' ? 'Report stage concluded; the bill as amended concurred in.'
+              : x.stage === 'third' ? `Third reading.${div}${x.lost ? '' : ' The bill goes to the Senate.'}`
+                : x.stage === 'senate' ? 'Passed by the Senate without amendment.' : 'Royal Assent.';
+        posts.push(P('system', null, x.week, 3, '17:45', what, { id: `bill-${b.id}-${x.stage}` }));
+      }
+      const label = b.status === 'law' ? 'Royal Assent' : b.status === 'defeated' ? 'Defeated' : b.status === 'died' ? 'Died on the Order Paper' : b.status === 'notice' ? 'First reading' : String(b.atWords || '').replace(/^\w/, (m) => m.toUpperCase());
+      const now = b.status === 'law' ? 'It is law.' : b.status === 'defeated' ? 'The House defeated it; it cannot come back this Parliament.' : b.status === 'died' ? 'Parliament was dissolved: the bill died on the Order Paper, and its fate is the next House\'s to decide.'
+        : b.held ? `It waits for ${b.atWords}: the government has not called it, because on party lines it would lose.${S.minority ? ` The ${PLURAL[S.third[0]] || 'smaller parties'} hold the key.` : ''}`
+          : b.next?.onPaper ? `${label}${b.next.dateLabel ? ` is on the Order Paper for ${b.next.dateLabel}` : ' is on the Order Paper this week'}.`
+            : b.at === 'committee' ? `Before ${b.committee}; ${nm(minister) || 'the minister'} appears as a witness.` : b.at === 'senate' ? 'Before the Senate.' : `Waiting for ${b.atWords}.`;
+      posts.push(P('system', null, c.week, 0, '09:00', `Stage: ${label}. ${now} (Bill numbers and stages are this game's own Order Paper, not the historical one.)`, { id: `bill-${b.id}-s` }));
+      const last = Math.max(intro, ...b.stages.map((x) => x.week || 0));
+      return { id: `bill-${b.parl}-${b.id}`, title: `Bill ${b.id}: ${String(b.title).replace(/^the /, 'The ')}`, starter: who(minister), week: Math.min(c.week, last), stage: label, tags: ['Government bill', ...(b.held ? ['Held'] : [])], posts };
     });
   }
   // ---------------------------------------------------------------------------------------------- committees

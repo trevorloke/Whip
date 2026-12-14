@@ -315,6 +315,36 @@ export function campaignView(state, world) {
   };
 }
 
+// ------------------------------------------------------------------------------------------------ the issues
+// The four perennial worries, in words a motion can use; each live issue speaks for itself (its `say`).
+const POOL_SAY = { inflation: 'inflation and interest rates', jobs: 'unemployment', unity: 'national unity', energy: 'energy prices' };
+/**
+ * What voters call the most important problem, and whom they trust on it: every issue on the list, most important
+ * first (the polling brief shows the top six; the opposition chooses its allotted days from the top). Each entry:
+ * {id, title, say, important (per cent), owner (the party most trusted), trust {party: per cent}}.
+ */
+export function issueStandings(state, world) {
+  const avg = (state.polls?.latest || { avg: state.polls?.opinion || {} }).avg || {};
+  const parties = majorParties(state);
+  const live = (world.issues || []).filter((i) => issueLive(state, i));
+  const econ = state.economy || {};
+  const pool = [
+    { id: 'inflation', title: 'Inflation and interest rates', w: 20 + (econ.cpi || econ.inflation || 9) },
+    { id: 'jobs', title: 'Unemployment', w: 12 + (econ.unemployment || 7.5) * 1.5 },
+    { id: 'unity', title: 'National unity and Quebec', w: 16 },
+    { id: 'energy', title: 'Energy prices', w: 14 },
+    ...live.map((i) => ({ id: i.id, title: i.title, say: i.say, w: 8 })),
+  ];
+  const tw = pool.reduce((t, i) => t + i.w, 0);
+  return pool.map((i) => {
+    const r2 = rngFor(state, 'issue-poll', i.id, Math.floor(state.week / 2));
+    const moved = issueTrust(state, i.id);   // applause for a side on this issue (applause.js)
+    const trust = normalize(Object.fromEntries(parties.map((k) => [k, Math.max(0.5, (avg[k] || 0) + r2.normal(0, 4) + (moved[k] || 0))])), 100);
+    const owner = parties.slice().sort((a, b) => trust[b] - trust[a])[0];
+    return { id: i.id, title: i.title, say: i.say || POOL_SAY[i.id] || lowerKeep(i.title), important: round((i.w / tw) * 100, 0), owner, trust: Object.fromEntries(Object.entries(trust).map(([k, v]) => [k, round(v, 0)])) };
+  }).sort((a, b) => b.important - a.important);
+}
+
 // ------------------------------------------------------------------------------------------------ the polling brief
 /** The polling brief: national with trend, regions, leaders, issues, the seat projection and advice per party. */
 export function pollingBrief(state, world) {
@@ -336,23 +366,7 @@ export function pollingBrief(state, world) {
   const tp = leaders.reduce((t, x) => t + x.pull, 0) || 1;
   for (const x of leaders) { x.bestPm = round((x.pull / tp) * 85, 0); delete x.pull; }
   // issues: what voters call the most important problem, and which party they trust on it
-  const live = (world.issues || []).filter((i) => issueLive(state, i));
-  const econ = state.economy || {};
-  const pool = [
-    { id: 'inflation', title: 'Inflation and interest rates', w: 20 + (econ.cpi || econ.inflation || 9) },
-    { id: 'jobs', title: 'Unemployment', w: 12 + (econ.unemployment || 7.5) * 1.5 },
-    { id: 'unity', title: 'National unity and Quebec', w: 16 },
-    { id: 'energy', title: 'Energy prices', w: 14 },
-    ...live.map((i) => ({ id: i.id, title: i.title, w: 8 })),
-  ];
-  const tw = pool.reduce((t, i) => t + i.w, 0);
-  const issues = pool.map((i) => {
-    const r2 = rngFor(state, 'issue-poll', i.id, Math.floor(state.week / 2));
-    const moved = issueTrust(state, i.id);   // applause for a side on this issue (applause.js)
-    const trust = normalize(Object.fromEntries(parties.map((k) => [k, Math.max(0.5, (avg[k] || 0) + r2.normal(0, 4) + (moved[k] || 0))])), 100);
-    const owner = parties.slice().sort((a, b) => trust[b] - trust[a])[0];
-    return { id: i.id, title: i.title, important: round((i.w / tw) * 100, 0), owner, trust: Object.fromEntries(Object.entries(trust).map(([k, v]) => [k, round(v, 0)])) };
-  }).sort((a, b) => b.important - a.important).slice(0, 6);
+  const issues = issueStandings(state, world).slice(0, 6);
   let seats = {};
   try { seats = projectNow(state, world); } catch { seats = {}; }
   const advice = {};
