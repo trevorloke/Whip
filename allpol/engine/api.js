@@ -42,6 +42,7 @@ import * as backstory from './backstory.js';
 import * as cabinetC from './cabinet.js';
 import * as leaderC from './leader.js';
 import * as laddersC from './ladders.js';
+import * as careerC from './careerchange.js';
 import { withGameYear, yearOf } from './gameyear.js';
 
 export { loadWorld, bpPreview, applyArchetype, ridingsForPicker, contestFor, NOMINATION_OPEN };
@@ -611,6 +612,9 @@ export class Game {
   }
   // -------------------------------------------------------------------------------------------- the leader's office (careers batch 6)
   /** The leader's office: critics, the opposition day, non-confidence, the caucus chair, the tour (null unless the player leads). */
+  /** Change careers (careerchange.js): the choices and what leaving costs; then the move itself. */
+  careerChoices() { return careerC.careerChoices(this.state, this.world); }
+  changeCareer(to, opts = {}) { this.requireOpen(); const r = careerC.changeCareer(this.state, this.world, to, opts); if (r.ok) this.changed(); return r; }
   /** A rival outlet's offer: accept or decline (careers batch 6, ladders.js). */
   answerOffer(id, how) { const r = laddersC.answerOffer(this.state, this.world, id, how); if (r.ok) this.changed(); return r; }
   leader() { if (leaderC.ensureLeaderOffice(this.state, this.world)) this.changed(); return leaderC.leaderView(this.state, this.world); }

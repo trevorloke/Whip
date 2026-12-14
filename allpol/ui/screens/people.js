@@ -74,11 +74,24 @@ function career() {
   <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}</span></a>`).join('')}</div></div>
   <div class="ui-panel"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
   ${(c.accomplishments || []).length ? `<div class="ui-panel"><h2>Accomplishments</h2><ul>${c.accomplishments.map((a) => `<li>${esc(a.label || a.text || a)}</li>`).join('')}</ul></div>` : ''}
-  ${c.leads ? `<div class="ui-panel ui-leader-link"><h2>The leader's office</h2><p>Critics, the opposition day, non-confidence, caucus in the chair and the leader's tour.</p><a class="ui-btn ui-btn--gold" href="#leader">The leader's office ›</a></div>` : ''}${c.cabinet ? `<div class="ui-panel ui-cab-link"><h2>${c.minister ? esc(c.minister.title) : 'The ministry'}</h2><p>${c.minister ? 'Your department, its bills, the cabinet room and your questions in the House.' : 'You are Prime Minister: build your cabinet.'}</p><a class="ui-btn ui-btn--gold" href="#cabinet">${c.minister ? 'Your ministry ›' : 'Build your cabinet ›'}</a></div>` : ''}${nominationPanel()}${partyPanel()}${partyRecord(c)}${racesPanel()}
+  ${c.leads ? `<div class="ui-panel ui-leader-link"><h2>The leader's office</h2><p>Critics, the opposition day, non-confidence, caucus in the chair and the leader's tour.</p><a class="ui-btn ui-btn--gold" href="#leader">The leader's office ›</a></div>` : ''}${c.cabinet ? `<div class="ui-panel ui-cab-link"><h2>${c.minister ? esc(c.minister.title) : 'The ministry'}</h2><p>${c.minister ? 'Your department, its bills, the cabinet room and your questions in the House.' : 'You are Prime Minister: build your cabinet.'}</p><a class="ui-btn ui-btn--gold" href="#cabinet">${c.minister ? 'Your ministry ›' : 'Build your cabinet ›'}</a></div>` : ''}${nominationPanel()}${changePanel()}${partyPanel()}${partyRecord(c)}${racesPanel()}
   ${storyPanels()}</section>`;
 }
 
 /** The next door (careers batch 6): the post in view, what stands in the way, when the next round is and what counts. */
+/** Change careers (careers batch 6): the character is kept; the old job remembers how you left it. */
+function changePanel() {
+  const ch = g().careerChoices?.();
+  if (!ch?.ok) return '';
+  const opts = ch.options.map((o) => `<option value="${esc(o.id)}">${esc(o.label)} (start as ${esc(o.start.toLowerCase())})</option>`).join('');
+  const outlets = ch.outlets.map((o) => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('');
+  const hist = (ch.history || []).map((h) => `<li>${esc(weekOfLabel(h.week))}: left ${esc(POS_WORD[h.from] || h.from)} for ${esc(POS_WORD[h.to] || h.to)}${h.patron ? ` <span class="ui-dim">(${esc(h.patron.label)} now ${esc(Math.round(h.patron.now))})</span>` : ''}</li>`).join('');
+  return `<details class="ui-panel ui-change"><summary><h2>Change careers</h2></summary><p>You keep your name, your record and everyone you know. You are ${esc(ch.fromLabel.toLowerCase())} now; leaving costs something:</p><ul class="ui-change-cost">${ch.cost.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+  <label class="ui-field"><span>The new line of work</span><select data-change-to>${opts}</select></label>
+  <label class="ui-field" data-change-outlet-wrap><span>The paper (for the Gallery)</span><select data-change-outlet>${outlets}</select></label>
+  <p class="ui-dim">${esc(ch.nomination)}</p><button type="button" class="ui-btn ui-btn--gold" data-action="change-career">Resign and make the move</button>${hist ? `<h3>Where you have been</h3><ul>${hist}</ul>` : ''}</details>`;
+}
+const POS_WORD = { staffer: 'the party staff', organiser: 'the party organisation', media: 'the Gallery', lobbyist: 'lobbying', union: 'the union', business: 'business', mla: 'the legislature', mayor: 'City Hall', senator: 'the Senate', mp: 'the House', candidate: 'the campaign' };
 /** The position's own ladder (careers batch 6): the rungs, where you stand, and a rival outlet's offer. */
 function ladderPanel(c) {
   const nd = c.nextDoor;
@@ -171,6 +184,11 @@ export async function onAction(act, el) {
     let r;
     try { r = act === 'leader-oppday' ? g().leaderAct('oppday', el.dataset.id) : act === 'leader-nc' ? g().leaderAct('nonconfidence') : act === 'leader-chair' ? g().leaderAct('chair', el.dataset.tone) : g().leaderAct('tour', el.dataset.region); } catch (e) { r = { ok: false, error: e.message }; }
     toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 7000 }); touch(); S.keepScroll = true; S.render(); return true;
+  }
+  if (act === 'change-career') {
+    const to = document.querySelector('[data-change-to]')?.value, outlet = document.querySelector('[data-change-outlet]')?.value || null;
+    const r = g().changeCareer(to, { outlet: to === 'media' ? outlet : null });
+    toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 8000 }); S.render(); return true;
   }
   if (act === 'offer') { const r = g().answerOffer(el.dataset.id, el.dataset.how); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 6000 }); S.keepScroll = true; S.render(); return true; }
   if (act === 'cab-lead') { const r = g().cabinetAct('lead', el.dataset.id); toast(esc(r.ok ? r.text : r.error), { kind: r.ok ? 'milestone' : 'error', ms: 6000 }); S.keepScroll = true; S.render(); return true; }

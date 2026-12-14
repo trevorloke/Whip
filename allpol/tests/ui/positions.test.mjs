@@ -123,3 +123,23 @@ test('a Social Credit candidate chooses a riding later: a seat the party protect
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });
+
+test('a labour leader changes careers from the Career page: the cost is shown, the person is kept', async () => {
+  const t = await begin({ position: 'union', ridingId: null, ridingDeferred: true });
+  try {
+    const { page, go, overflow, problems } = t;
+    await go('#career', '.ui-change');
+    await page.click('.ui-change summary');
+    assert.match(await page.locator('.ui-change').innerText(), /leaving costs something[\s\S]*members elected you/i);
+    await overflow('change careers');
+    const name = await page.evaluate(() => globalThis.__ALLPOL__.game.state.player.name);
+    await page.selectOption('[data-change-to]', 'lobbyist');
+    await page.click('[data-action="change-career"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.position === 'lobbyist');
+    await page.waitForSelector('.ui-ladder');
+    assert.match(await page.locator('.ui-ladder').innerText(), /Associate at the firm \(you are here\)/);
+    assert.match(await page.locator('.ui-bars').innerText(), /Clients/);
+    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.state.player.name), name);
+    assert.deepEqual(problems, []);
+  } finally { await t.close(); }
+});

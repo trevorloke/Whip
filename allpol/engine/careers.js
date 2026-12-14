@@ -244,14 +244,15 @@ export function objectiveQuarter(week) {
 export function issueObjectives(state, world) {
   const p = state.player;
   const Q = objectiveQuarter(state.week);
-  if (p.objectives.some((o) => o.quarter === Q.id)) return [];
+  // one set per patron per quarter: a change of career (careerchange.js) brings the new patrons' sets mid-quarter
+  const has = new Set(p.objectives.filter((o) => o.quarter === Q.id).map((o) => o.patron));
   p.objectiveQuarter = Q.id;
   const sittingWeeks = countSitting(world, Q.from, Q.to);
   const rng = rngFor(state, 'objectives', Q.id);
   const issued = [];
   const pos = p.position || 'mp';
   for (let [patron, menu] of Object.entries(OBJ)) {
-    if (!hasPatron(state, patron)) continue; // a patron the position does not have sets no objectives
+    if (!hasPatron(state, patron) || has.has(patron)) continue; // a patron the position does not have sets none; nor one already set
     const mpOnly = new Set(['attend_caucus', 'duty_hours', 'casework_lt_10', 'confidence_votes', 'committee', 'caucus_voice', 'clinics']);
     if (pos !== 'mp') menu = menu.filter((o) => !mpOnly.has(o.id));
     if (patron === 'caucus' && pos !== 'mp' && pos !== 'senator') menu = [...menu, ...PARTY_OBJ.filter((o) => !(OBJ.leader.some((x) => x.id === o.id) && hasPatron(state, 'leader')))];
