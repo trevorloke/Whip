@@ -20,6 +20,7 @@ import { issueLive } from './issues.js';
 import { roleLines } from './issuemeta.js';
 import { partyLines, partyView } from './party.js';
 import { conventionNow, conventionStatus } from './convscene.js';
+import { onNominationDay } from './office.js';
 
 const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
 const pname = (state, k) => state.parties?.[k]?.short || PN[k] || k;
@@ -708,12 +709,14 @@ function nomination(state, world) {
   if (posOf(state) !== 'candidate' || !c || c.kind !== 'nomination' || p.ridingDeferred) return null;
   // the seat has changed hands since: there is no member of your own party to unseat, only an opponent to beat
   const holder = state.ridings[c.ridingId || p.ridingId]?.mp;
-  if (holder && holder !== p.id && partyOf(state, world, holder) !== p.party) { p.contest = { kind: 'general', ridingId: c.ridingId || p.ridingId, incumbentNpcId: holder }; return null; }
+  // (an open nomination, against a party colleague who ran here before, goes on whoever holds the seat)
+  if (!c.open && holder && holder !== p.id && partyOf(state, world, holder) !== p.party) { p.contest = { kind: 'general', ridingId: c.ridingId || p.ridingId, incumbentNpcId: holder }; return null; }
   if (c.meetingWeek == null) {
     c.ridingId ||= p.ridingId;
     c.openedWeek = state.week; c.meetingWeek = state.week + 6 + rngFrom(state.seed, 'nom-date', c.ridingId, state.week).int(0, 3);
     c.signed = 0; c.sway = 0; c.acts = {};
   }
+  c.acts ||= {}; c.signed ??= 0; c.sway ??= 0;
   return c;
 }
 function nomRival(state, world, c) {
@@ -800,10 +803,11 @@ export function tickNomination(state, world) {
   // rival who wins keeps the nomination and will be on the ballot
   if (!n.rival.sitting) { if (won) yieldTo(state, world, c.ridingId, p.party, { lostNomination: true }); else { const e = entryOf(state, world, c.ridingId, p.party, { create: false }); if (e) (e.runs ||= []).push([state.week, 'n', 0, 1]); } }
   if (won) {
-    p.contest = { kind: 'general', ridingId: c.ridingId, nominated: true, beat: n.rival.id, result, heldWeek: state.week };
+    p.contest = { kind: 'general', ridingId: c.ridingId, nominated: true, beat: n.rival.id, result, heldWeek: state.week, from: c.from || null };
+    try { onNominationDay(state, world); } catch { /* the old office has no formalities */ }
     apply(state, [['profile', n.rival.sitting ? 3 : 1.5], ['local', 4], ['whip', n.rival.sitting ? -3 : 0]], 'Won the nomination');
   } else {
-    p.contest = { kind: 'lost', ridingId: c.ridingId, result, heldWeek: state.week };
+    p.contest = { kind: 'lost', ridingId: c.ridingId, result, heldWeek: state.week, from: c.from || null };
     apply(state, [['caucus', n.rival.sitting ? -2 : 0], ['stress', 4]], 'Lost the nomination');
   }
   state.log.push({ week: state.week, type: 'nomination', won, mine: n.mine, theirs: n.theirs });

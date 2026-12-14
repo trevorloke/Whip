@@ -19,7 +19,7 @@ import { isPress, PRESS_KINDS, editorReview, coverNarration, notebookFor, editor
 import { qpPlan } from './live.js';
 import { ministersNow } from './ministry.js';
 import { workNarration } from './worktold.js';
-import { knownCandidates, candidatesView, meetCandidate, meetByName, candName } from './candidates.js';
+import { knownCandidates, candidatesView, meetCandidate, meetByName, candName, entryOf } from './candidates.js';
 import { answerApproach, newApproach, tickLobby, lobbyBook, signClient, lobbyApproach as lobbyApproachTo, stepLabel } from './lobby.js';
 import { knownNotables } from './notables.js';
 import { recordQuests, presentLean, homecoming } from './recordplay.js';
@@ -761,4 +761,106 @@ export function chooseRiding(state, world, ridingId) {
   if (pos(state) === 'candidate' && ng?.kind === 'other' && ng.party === p.party && !own) { p.contest.nominated = true; p.contest.heldWeek = state.week; ng.kind = 'used'; ng.riding = r.id; }
   state.log.push({ week: state.week, type: 'riding_chosen', ref: r.id });
   return { ok: true, text: `${r.name} it is. You start as a newcomer there: standing at home now builds from what you do.${p.contest?.kind === 'nomination' ? ' Your own party holds the seat, so you must win the nomination first.' : ''}` };
+}
+
+// ------------------------------------------------------------------------------------------------ seeking a nomination
+// Batch 5: any partisan who holds no seat can seek their party's nomination: a staffer, an organiser, a lobbyist, a
+// labour or business leader, a senator, a provincial member or a mayor. The door says plainly what is given up; the
+// player becomes a candidate (the old position kept as formerPosition, to go back to after a loss), and the nomination
+// scene and the campaign take it from there. A provincial member resigns the legislature, and a mayor takes leave from
+// City Hall, on nomination day. A reporter has to leave the paper first.
+const GIVES = {
+  staffer: ['your job at party headquarters (you can come back to it if you lose)', 'the inside track on the leader\'s office'],
+  organiser: ['your post as an organiser of the party (you can come back to it if you lose)', 'the neutrality an organiser owes every riding'],
+  lobbyist: ['your clients and your retainers: a candidate cannot lobby the government it hopes to join', 'your income while the campaign lasts'],
+  union: ['the presidency of your union local while you run', 'the claim to speak for all the members, whatever their vote'],
+  business: ['the running of your firm while you run', 'your quiet access to ministers'],
+  senator: ['your seat in the Senate, for good: a senator who runs for the Commons resigns', 'the appointment for life'],
+  mla: ['your seat in the provincial legislature, on nomination day: a by-election back home', 'your standing in the provincial caucus'],
+  mayor: ['City Hall, on nomination day: you take leave, and council names an acting mayor', 'the mayor\'s salary while the campaign lasts'],
+};
+/** The door on the Career page: whether the player can seek a nomination, where, and what it costs. */
+export function nominationDoor(state, world) {
+  const p = state.player, posn = pos(state);
+  if (['mp', 'candidate'].includes(posn)) return null;
+  if (posn === 'media') return { ok: false, media: true, why: 'A reporter seeks no nomination while on the paper\'s payroll. Resign from the paper first; then the door is open like anyone else\'s.' };
+  if (!p.party || p.party === 'OTH' || (state.membership && ['independent', 'suspended'].includes(state.membership.status))) return { ok: false, why: 'A nomination is a party\'s to give: you need to be a member in good standing of a party first.' };
+  const r = p.ridingDeferred ? null : world.ridingById?.[p.ridingId] || null;
+  const choice = r ? ridingChoice(state, world, r) : null;
+  return {
+    ok: true, position: posn, gives: GIVES[posn] || ['what you do now, while the campaign lasts'], ridingId: r?.id || null, riding: r?.name || null,
+    needsRiding: !r, closed: choice?.closed || null, preview: r ? seekPreview(state, world, r) : 'Choose the riding you will seek the nomination in.',
+    leave: posn === 'mla' ? 'You resign your seat in the legislature on nomination day.' : posn === 'mayor' ? 'You take leave from City Hall on nomination day.' : null,
+  };
+}
+function seekPreview(state, world, r) {
+  const p = state.player, holder = state.ridings?.[r.id]?.mp || null, hp = holder ? partyOf(state, world, holder) : null;
+  const hn = holder ? card(state, world, holder)?.name || 'the sitting member' : null;
+  if (hp === p.party) return `${hn} holds ${r.name} for your party: you would contest the nomination against a sitting member, and the members of the association decide.`;
+  const ent = entryOf(state, world, r.id, p.party, { create: false });
+  const rival = ent && (ent.runs || []).length ? ent.n : null;
+  return `${rival ? `${rival} ran here for your party before and wants the nomination again: the members decide at a meeting in six weeks or so.` : `No one else in your party is after the ${r.name} nomination: you would be acclaimed.`}${holder ? ` Then the election itself, against ${hn} (${partyLong(hp)}).` : ' The seat has no member now.'}`;
+}
+/**
+ * Seek the nomination (confirmed on the door). ridingId: needed when the riding was put off. Sets formerPosition,
+ * position 'candidate' and the contest ('nomination' when someone else wants it, 'general' when acclaimed).
+ */
+export function seekNomination(state, world, ridingId = null) {
+  const door = nominationDoor(state, world);
+  if (!door) return { ok: false, error: 'You are already a candidate or a member.' };
+  if (!door.ok) return { ok: false, error: door.why, media: !!door.media };
+  const p = state.player;
+  const rid = door.ridingId || ridingId;
+  const r = world.ridingById?.[rid];
+  if (!r) return { ok: false, error: 'Choose a riding first.', needsRiding: true };
+  const holder = state.ridings?.[r.id]?.mp || null;
+  const own = !!holder && partyOf(state, world, holder) === p.party;
+  if (own && !NOMINATION_OPEN[p.party]) return { ok: false, error: `${partyLong(p.party)} rules protect a sitting member's nomination in ${r.name}: pick a seat another party holds.` };
+  const was = pos(state);
+  p.formerPosition = was;
+  p.formerPresent = p.present ? { ...p.present } : null;
+  p.formerRidingId = p.ridingDeferred ? null : p.ridingId;
+  p.position = 'candidate';
+  if (p.ridingDeferred) {
+    const res = chooseRiding(state, world, r.id);
+    if (!res.ok) { p.position = was; return res; }
+  } else {
+    p.contest = { kind: own ? 'nomination' : 'general', incumbentNpcId: holder && holder !== p.id ? holder : null, ridingId: r.id };
+  }
+  // someone of the party who ran here before wants it too: an open nomination, decided by the members
+  const ent = entryOf(state, world, r.id, p.party, { create: false });
+  if (p.contest.kind === 'general' && ent && (ent.runs || []).length && !p.contest.nominated) p.contest = { kind: 'nomination', incumbentNpcId: null, ridingId: r.id, open: true };
+  if (p.contest.kind === 'general') { p.contest.acclaimedWeek = state.week; onNominationDay(state, world); }
+  p.contest.from = was;
+  state.log.push({ week: state.week, type: 'seek_nomination', ref: r.id, from: was });
+  logLive(state, { kind: 'nomination', what: `left ${POS_WORD[was] || 'the old job'} to seek the ${partyLong(p.party)} nomination in ${r.name}` });
+  return { ok: true, contest: p.contest.kind, text: p.contest.kind === 'nomination' ? `You are seeking the ${partyLong(p.party)} nomination in ${r.name}. Sign up members before the meeting.` : `Nobody else came forward: you are the ${partyLong(p.party)} candidate in ${r.name}.${door.leave ? ` ${door.leave}` : ''}` };
+}
+const POS_WORD = { staffer: 'party headquarters', organiser: 'the party\'s organisation', lobbyist: 'the lobbying firm', union: 'the union local', business: 'the firm', senator: 'the Senate', mla: 'the provincial legislature', mayor: 'City Hall' };
+/**
+ * Nomination day (won or acclaimed): a provincial member resigns the legislature; a mayor takes leave; a senator
+ * resigns. Each has a standing effect. Called from here and from live.tickNomination.
+ */
+export function onNominationDay(state, world) {
+  const p = state.player, was = p.contest?.from || p.formerPosition;
+  if (!p.formerPresent && !['senator'].includes(was)) return null;
+  const prov = p.formerPresent?.prov || homeBase(state, world).prov;
+  let text = null;
+  if (was === 'mla') {
+    p.formerLeft = 'resigned'; p.present = null;
+    applyDelta(state, { path: `prov.${prov}`, amount: -4, reason: 'Resigned the provincial seat to run federally', kind: 'event' });
+    applyDelta(state, { path: 'partyBase', amount: 1, reason: 'Gave up a sure seat to run for the party', kind: 'event' });
+    text = `${p.name} resigns from the ${p.formerPresent?.place ? `legislature (${p.formerPresent.place})` : 'provincial legislature'} to carry the party's colours federally. A provincial by-election follows.`;
+  } else if (was === 'mayor') {
+    p.formerLeft = 'leave';
+    applyDelta(state, { path: 'local', amount: 2, reason: 'Took leave from City Hall to run', kind: 'event' });
+    applyDelta(state, { path: 'stress', amount: 2, reason: 'The campaign and City Hall at once', kind: 'event' });
+    text = `${p.name} takes leave as mayor${p.formerPresent?.place ? ` of ${p.formerPresent.place}` : ''} to run; council names an acting mayor.`;
+  } else if (was === 'senator') {
+    p.formerLeft = 'resigned'; p.division = null;
+    applyDelta(state, { path: 'profile', amount: 1.5, reason: 'Resigned from the Senate to run', kind: 'event' });
+    text = `${p.name} resigns from the Senate to run for the House of Commons.`;
+  }
+  if (text) (state.continuityWire ||= []).push({ week: state.week, text });
+  return text;
 }

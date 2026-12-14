@@ -585,6 +585,9 @@ export class Game {
   /** Leadership races: the view, endorse a candidate, or run. */
   races() { return racesView(this.state, this.world); }
   endorse(candidateId) { const r = endorseC(this.state, this.world, candidateId); this.changed(); return r; }
+  /** Seeking a nomination (batch 5): the door (what it costs; null for a member or candidate), and the step itself. */
+  nominationDoor() { return office.nominationDoor(this.state, this.world); }
+  seekNomination(ridingId = null) { const r = office.seekNomination(this.state, this.world, ridingId); this.changed(); return r; }
   /** Run in a called by-election (a seatless player only). */
   contestBy(ridingId) { const r = contestByElection(this.state, this.world, ridingId); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }

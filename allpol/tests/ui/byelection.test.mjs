@@ -50,3 +50,36 @@ test('a by-election scene: the ballot, the estimate and a day of work for the ca
     assert.deepEqual(problems, []);
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('a staffer seeks a nomination from the Career page: what is given up, then a confirmation', async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const problems = [];
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    page.setDefaultTimeout(20000);
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    await page.goto(`${srv.url}?gm=desk&seed=12`);
+    await page.waitForSelector('.ui-title');
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'staffer', ridingId: null, ridingDeferred: true }; });
+    await page.evaluate(() => { location.hash = '#new/full/5'; });
+    await page.waitForSelector('[data-action="take-oath"]');
+    await page.click('[data-action="take-oath"]');
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 15000 });
+    await page.evaluate(() => { location.hash = '#career'; });
+    await page.waitForSelector('.ui-nomdoor');
+    assert.match(await page.locator('.ui-nomdoor').innerText(), /What you give up/);
+    assert.ok(await page.locator('[data-action="nom-seek"]').isDisabled(), 'a riding first');
+    const rid = await page.evaluate(() => { const s = globalThis.__ALLPOL__.game.state; return Object.keys(s.ridings).find((k) => k.startsWith('ON') && s.ridings[k].mp && globalThis.__ALLPOL__.game.world.npcs[s.ridings[k].mp]?.party === 'LIB'); });
+    await page.selectOption('[data-nom-riding]', rid);
+    await page.waitForSelector('[data-action="nom-seek"]:not([disabled])');
+    await page.click('[data-action="nom-seek"]');
+    await page.waitForSelector('[data-action="nom-seek-confirm"]');
+    await page.click('[data-action="nom-seek-confirm"]');
+    await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.position === 'candidate');
+    const p = await page.evaluate(() => { const x = globalThis.__ALLPOL__.game.state.player; return { former: x.formerPosition, rid: x.ridingId, kind: x.contest?.kind }; });
+    assert.deepEqual([p.former, p.rid], ['staffer', rid]);
+    assert.ok(['general', 'nomination'].includes(p.kind));
+    assert.deepEqual(problems, []);
+  } finally { await browser.close(); await srv.close(); }
+});
