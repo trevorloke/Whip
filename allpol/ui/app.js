@@ -17,14 +17,14 @@ import * as live from './screens/live.js';
 import * as convention from './screens/convention.js';
 import * as settings from './screens/settings.js';
 import * as party from './screens/party.js';
-import { side } from './screens/side.js';
+import { side, deskCount } from './screens/side.js';
 import { resetStory } from './screens/story.js';
 import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
 import { heroScene } from './kit/scene.js';
 import { ordinalNum } from './bridge.js';
-import { wireItems, wireHtml } from './kit/wire.js';
+import { wireItems, wireHtml, mountWire } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
 
 // ------------------------------------------------------------------------------------------------ routes
@@ -133,26 +133,58 @@ function shell(body) {
   const active = (id) => id === cur || (id === 'index' && ['board', 'thread', 'compose', 'unread', 'search'].includes(cur)) || (id === 'house' && ['chamber', 'vote', 'pulse', 'live', 'qp', 'race', 'campaign', 'nomination', 'seat', 'by', 'night', 'civic', 'senate', 'convention'].includes(cur)) || (id === 'office' && ['intray'].includes(cur)) || (id === 'more' && ['rolodex', 'person', 'career', 'cabinet', 'leader', 'settings', 'party'].includes(cur));
   const badge = (id) => (id === 'pm' && pendingPm() ? `<b class="ui-badge">${pendingPm()}</b>` : id === 'house' && s.house.pendingVotes.some((v) => !v.playerVote) ? '<b class="ui-badge">!</b>' : id === 'news' && newPapers() ? '<b class="ui-badge">New</b>' : '');
   const sits = desk.sitting ? 'The House sits' : 'The House is in recess';
+  const parl = s.flags?.govt_defeated ? 'Parliament dissolved' : `The ${ordinalNum(s.parliament || 31)} Parliament`;
+  const hours = s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free a week</a>` : '<a href="#wrap">the turn is done</a>';
+  const tools = `<div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn ui-setbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}<span class="ui-long">Settings</span></a></div>`;
+  // the poster header belongs to the forum index; every other page carries a slim nameplate so the page starts at once
+  const poster = cur === 'index';
+  const head = poster
+    ? `<header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
+    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${esc(parl)} · Ottawa</span></a>
+    ${tools}
+    <div class="ui-datecard"><p class="ui-datecard-k">This turn</p><p class="ui-datecard-d">${esc(turnOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${hours}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
+  </header>`
+    : `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
+    <p class="pr-plate-folio"><span>${esc(turnOfLabel(s.week))}</span> <span><span class="pr-l">${esc(parl)}</span><span class="pr-s">${esc(parl.replace(/^The /, ''))}</span></span> <span><span class="pr-l">${esc(sits)}</span><span class="pr-s">${desk.sitting ? 'Sitting' : 'Recess'}</span></span> <span class="pr-plate-hours">${hours}</span></p>
+    ${tools}</header>`;
+  // the margin: beside the page on a wide screen. On a narrow one only the index carries it whole; every other page
+  // gets a slim strip (hours, what is on the desk, End the turn) that opens it as a drawer.
+  const drawer = isNarrow() && !poster;
+  const n = deskCount();
+  const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : '<a class="ui-btn pr-strip-end" href="#office/end">End the turn</a>';
+  const strip = drawer ? `<div class="pr-strip" role="group" aria-label="This turn">${s.phase === 'open' && !s.ending ? `<a class="pr-strip-hours" href="#office" title="Plan the turn in My Office"><b>${esc(left)}</b> h free</a>` : ''}<button type="button" class="pr-strip-desk" data-action="margin" aria-expanded="false" aria-controls="pr-drawer">${n ? `<b>${n}</b> on your desk` : 'This turn'}<span class="pr-caret" aria-hidden="true">▾</span></button>${end}</div>
+  <aside class="ui-side pr-drawer" id="pr-drawer" aria-label="This turn" hidden></aside>` : '';
   return `<a class="ui-skip" href="#ui-main">Skip to content</a>
-  <header class="ui-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ mood: s.ending || prefs.theme === 'night' ? 'night' : desk.sitting ? 'sitting' : 'day' })}
-    <a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${s.flags?.govt_defeated ? 'Parliament dissolved · Ottawa' : `The ${ordinalNum(s.parliament || 31)} Parliament · Ottawa`}</span></a>
-    <div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('lamp', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn" href="#settings" aria-label="Settings">${art.icon('key', { size: 18 })}</a></div>
-    <div class="ui-datecard"><p class="ui-datecard-k">This turn</p><p class="ui-datecard-d">${esc(turnOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free a week</a>` : '<a href="#wrap">the turn is done</a>'}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div>
-  </header>
+  ${head}
   ${wireHtml(wire, { fallback: `${turnOfLabel(s.week)} · ${desk.sessionLabel}` })}
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short, tip]) => id === 'more'
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
   <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('star', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('ballot_box', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('ballot_box', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('lamp', { size: 16 })} Home menu: save, export, restart, a new character</a><a href="#settings">${art.icon('key', { size: 16 })} Settings</a></div>
-  <div class="ui-layout"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main><aside class="ui-side" aria-label="This week">${side()}</aside></div>
-  <footer class="ui-foot"><p><b>A work of fiction.</b> Real people of 1979 appear in their public roles; words the game gives them are invented, not quotations. The newspapers, networks and shows are real outlets of the period with original drawn mastheads, but every story, headline, byline and quote they carry here is invented; poll figures are simulated. <a href="#settings">Credits, privacy and settings</a>.</p></footer>`;
+  ${strip}
+  <div class="ui-layout${drawer ? ' is-single' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer ? '' : `<aside class="ui-side" aria-label="This turn">${side()}</aside>`}</div>
+  <footer class="ui-foot"><p><a href="#settings">Credits, privacy and settings</a></p></footer>`;
 }
+/** True on a screen too narrow to carry the margin beside the page (the shell is drawn again when this changes). */
+const NARROW = '(max-width: 999px)';
+const isNarrow = () => { try { return matchMedia(NARROW).matches; } catch { return false; } };
 export function latestFeed() { const s = st(); const ws = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a); return ws.length ? s.press.feed[ws[0]] : null; }
 const newPapers = () => { const s = st(); const latest = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a)[0]; return latest && (s.ui?.seen?.news || 0) < latest; };
 const pendingPm = () => (st().inbox.slips || []).filter((x) => !x.answered && (x.lapseWeek == null || x.lapseWeek >= st().week)).length;
 function mountShell(root) {
-  const t = root.querySelector('.ui-wire');
-  if (t && document.documentElement.classList.contains('is-reduced')) t.classList.add('is-static');
+  mountWire(root, { reduced: document.documentElement.classList.contains('is-reduced') });
+}
+/** Open or shut the margin drawer under the strip (narrow screens); returns whether it was open. */
+function margin(open) {
+  const d = document.getElementById('pr-drawer');
+  const b = document.querySelector('[data-action="margin"]');
+  if (!d || !b) return false;
+  const was = !d.hidden;
+  d.hidden = open == null ? was : !open;
+  // the margin is drawn when the drawer opens and taken away when it shuts: a shut drawer holds nothing
+  d.innerHTML = d.hidden ? '' : side();
+  b.setAttribute('aria-expanded', String(!d.hidden));
+  return was;
 }
 
 // ------------------------------------------------------------------------------------------------ global delegation
@@ -164,6 +196,7 @@ document.addEventListener('click', async (e) => {
     return;
   }
   const act = a.dataset.action;
+  if (act === 'margin') { margin(null); return; }
   if (act === 'more') { const m = document.getElementById('ui-more'); if (m) { m.hidden = !m.hidden; a.setAttribute('aria-expanded', String(!m.hidden)); } return; }
   if (act === 'gm-mode') { await switchGm(S.game.gmStatus().want === 'desk' ? 'auto' : 'desk'); return; }
   if (act === 'end-week') { location.hash = '#office/end'; return; }
@@ -202,7 +235,7 @@ addEventListener('error', (e) => { if (STALE.test(String(e.message || ''))) glob
 // the tab is closing or hidden: a desk change waiting on the debounce is saved now
 addEventListener('pagehide', () => { S.game?.flushAutosave?.(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') S.game?.flushAutosave?.(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('ui-more'); if (m && !m.hidden) { m.hidden = true; document.querySelector('[data-action="more"]')?.focus(); } } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const m = document.getElementById('ui-more'); if (m && !m.hidden) { m.hidden = true; document.querySelector('[data-action="more"]')?.focus(); } else if (margin(false)) document.querySelector('[data-action="margin"]')?.focus(); } });
 
 // ------------------------------------------------------------------------------------------------ boot
 export async function boot() {
@@ -210,8 +243,11 @@ export async function boot() {
   if (S.url.has('gm')) globalThis.__ALLPOL__ = S; // test hook: only when a GM override is in the URL
   applyPrefs();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { applyPrefs(); });
+  // the margin moves between the side of the page and the drawer as the window crosses the narrow width
+  matchMedia(NARROW).addEventListener?.('change', () => { if (S.game) { S.keepScroll = true; render(); } });
   const root = document.getElementById('ui-root');
-  root.innerHTML = `<div class="ui-loading">${heroScene({ mood: prefs.theme === 'night' ? 'night' : 'day' })}<div><div class="ui-loading-sun" aria-hidden="true"></div><p class="ui-wordmark">AllPol</p><p>Opening the doors of the Centre Block…</p></div></div>`;
+  // the test card in index.html stays up while the data loads (put back if a second boot finds the root empty)
+  if (!root.querySelector('.pr-testcard')) root.innerHTML = '<div class="pr-testcard" role="status"><div class="pr-testcard-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="pr-testcard-name">AllPol</p><p class="pr-testcard-line">Please stand by</p></div>';
   try {
     // data/parties.json is optional in the engine and not shipped yet; skip the request so a 404 does not reach the console.
     const fetchImpl = (url) => (/\/data\/parties\.json$/.test(String(url)) ? Promise.resolve(new Response('null', { status: 404 })) : fetch(url));

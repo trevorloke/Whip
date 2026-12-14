@@ -207,7 +207,7 @@ test('the chrome says nothing the owner banned: no DESK pill, no online status, 
     assert.doesNotMatch(await page.locator('.ui-settings').innerText(), banned, 'settings before a game');
     await go('#title', '.ui-title');
     await quickStart(page, go);
-    assert.doesNotMatch(await page.locator('.ui-hero').innerText(), banned, 'header');
+    assert.doesNotMatch(await page.locator('.ui-hero, .pr-plate').first().innerText(), banned, 'header');
     assert.equal(await page.locator('.ui-gm-pill').count(), 0);
     await go('#settings', '.ui-tone');
     const set = await page.locator('.ui-settings').innerText();

@@ -1,6 +1,6 @@
-// The Wire: the headline ticker under the header. The engine's ticker can carry the same headline once per paper
+// The Wire: the teletype line under the header. The engine's ticker can carry the same headline once per paper
 // (four papers leading with one story read as one line said four times), so the client folds repeats into a single
-// item and names the papers that ran it. Pure; the scroll is CSS (static under reduced motion).
+// item and names the papers that ran it. wireItems, calm and wireHtml are pure; mountWire steps the line in the page.
 import { esc } from '../../art/index.js';
 
 const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
@@ -39,10 +39,54 @@ export function calm(t) {
   low = low.replace(/(^|[^a-zà-ÿ.])([a-z]{2,4}|u\.s\.|u\.k\.)(?![a-zà-ÿ])/g, (m, pre, w) => (ACRONYM.has(w) ? pre + w.toUpperCase() : m));
   return low.charAt(0).toUpperCase() + low.slice(1);
 }
-/** wireHtml(items) → the ticker strip; the track is doubled so the CSS loop is seamless. */
+/**
+ * wireHtml(items) → the Wire: one teletype line. Every headline is in the strip once (each a link to its story);
+ * the one marked data-now is on the paper and the rest wait off it, still reachable by keyboard. mountWire() steps
+ * through them; nothing scrolls.
+ */
 export function wireHtml(items, o = {}) {
   const list = items.length ? items : [{ text: o.fallback || 'Ottawa', sources: [] }];
-  const one = list.map((x) => `${x.href ? `<a class="ui-wire-item" href="${esc(x.href)}">` : '<span class="ui-wire-item">'}${esc(x.plain || calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}${x.href ? '</a>' : '</span>'}<span class="ui-wire-sep" aria-hidden="true">◆</span>`).join('');
-  const dur = Math.max(18, list.reduce((n, x) => n + x.text.length, 0) * 0.32);
-  return `<div class="ui-wire${list.length < 2 ? ' is-static' : ''}" role="region" aria-label="The Wire: this week's headlines"><b class="ui-wire-label">The Wire</b><div class="ui-wire-window"><div class="ui-wire-track" style="--dur:${dur.toFixed(0)}s"><div class="ui-wire-run">${one}</div><div class="ui-wire-run" aria-hidden="true">${one.replace(/<a /g, '<a tabindex="-1" ')}</div></div></div></div>`;
+  const one = list.map((x, i) => `${x.href ? `<a class="ui-wire-item" href="${esc(x.href)}"` : '<span class="ui-wire-item"'}${i === 0 ? ' data-now' : ''}>${esc(x.plain || calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}${x.href ? '</a>' : '</span>'}`).join('');
+  const many = list.length > 1;
+  return `<div class="ui-wire${many ? '' : ' is-static'}" role="region" aria-label="The Wire: this turn's headlines"><b class="ui-wire-label">The Wire</b><div class="ui-wire-window"><div class="ui-wire-run">${one}</div></div>${many ? `<button type="button" class="ui-wire-next" data-wire-next aria-label="Next headline, 1 of ${list.length}"><span aria-hidden="true">1/${list.length}</span></button>` : ''}</div>`;
+}
+/** How long a headline stays on the line, and how fast one is typed (ms a character, capped). */
+export const WIRE = { hold: 6000, perChar: 14, maxType: 900 };
+let wireTimer = null;
+/**
+ * mountWire(root, {reduced}) → starts the stepping line under a freshly drawn shell: a headline types on, holds six
+ * seconds and gives way to the next. It waits while the pointer or the keyboard is on the strip, the Next key steps
+ * by hand, and under reduced motion nothing types and nothing moves until that key is pressed.
+ */
+export function mountWire(root, o = {}) {
+  clearInterval(wireTimer); wireTimer = null;
+  const el = root?.querySelector?.('.ui-wire');
+  if (!el) return;
+  const items = [...el.querySelectorAll('.ui-wire-item')];
+  const next = el.querySelector('[data-wire-next]');
+  if (items.length < 2) return;
+  let at = Math.max(0, items.findIndex((x) => x.hasAttribute('data-now')));
+  let held = false;
+  const show = (i, type) => {
+    at = (i + items.length) % items.length;
+    for (const [k, x] of items.entries()) { x.toggleAttribute('data-now', k === at); x.removeAttribute('data-typing'); }
+    const cur = items[at];
+    if (type && !o.reduced) {
+      const n = Math.max(1, cur.textContent.length);
+      cur.style.setProperty('--n', n);
+      cur.style.setProperty('--type', `${Math.min(WIRE.maxType, n * WIRE.perChar)}ms`);
+      cur.setAttribute('data-typing', '');
+    }
+    if (next) { next.setAttribute('aria-label', `Next headline, ${at + 1} of ${items.length}`); next.firstElementChild.textContent = `${at + 1}/${items.length}`; }
+  };
+  el.addEventListener('pointerenter', () => { held = true; });
+  el.addEventListener('pointerleave', () => { held = el.contains(document.activeElement); });
+  el.addEventListener('focusin', (e) => { held = true; const k = items.indexOf(e.target.closest?.('.ui-wire-item')); if (k >= 0 && k !== at) show(k, false); });
+  el.addEventListener('focusout', () => { setTimeout(() => { held = el.contains(document.activeElement) || el.matches(':hover'); }, 0); });
+  next?.addEventListener('click', () => show(at + 1, true));
+  if (o.reduced) return;
+  wireTimer = setInterval(() => {
+    if (!el.isConnected) { clearInterval(wireTimer); wireTimer = null; return; }
+    if (!held && !document.hidden) show(at + 1, true);
+  }, WIRE.hold);
 }

@@ -33,8 +33,11 @@ test('the Wire lists each headline once, with every paper that ran it', () => {
   assert.equal(items.length, 2);
   assert.deepEqual(items[0].sources, ['The Globe and Mail', 'Le Devoir', 'Toronto Sun']);
   const html = wireHtml(items);
-  const [run] = html.split('<div class="ui-wire-run" aria-hidden="true">');
-  assert.equal(count(run, /class="ui-wire-item"/g), 2, 'one item per headline in the visible run');
+  assert.equal(count(html, /class="ui-wire-item"/g), 2, 'each headline is in the strip once');
+  assert.equal(count(html, / data-now/g), 1, 'one of them is on the line');
+  assert.doesNotMatch(html, /ui-wire-track|aria-hidden="true"><(a|span) class="ui-wire-item"/, 'no doubled marquee run');
+  assert.match(html, /data-wire-next aria-label="Next headline, 1 of 2"/);
+  assert.doesNotMatch(wireHtml(items.slice(0, 1)), /data-wire-next/, 'one headline needs no Next key');
   assert.match(html, /3 papers/);
   assert.equal(calm('THE CLARK MINISTRY IS SWORN IN'), 'The Clark ministry is sworn in');
   assert.equal(calm('Already fine'), 'Already fine');

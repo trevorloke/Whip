@@ -1,4 +1,4 @@
-// The side panel beside every in-game page (below the page on phones): hours and End the week, notifications,
+// The margin beside every in-game page (a drawer under the strip on phones): hours and End the turn, notifications,
 // who is around this week, the latest activity on the boards, the poll, and the next door.
 import { g, st, W, art, esc, rng, who, weekOfLabel, turnOfLabel, slipFrom, slipLine } from '../core.js';
 import { threadsOf, BOARDS, boardName } from '../forum/boards.js';
@@ -23,7 +23,7 @@ function onNow() {
   try { items = g().live(); } catch { items = []; }
   return items.length ? `<section class="ui-sidecard ui-sidecard--live"><h3>On now</h3>${liveList(items)}</section>` : '';
 }
-function notes() {
+function noteItems() {
   const s = st();
   const items = [];
   for (const v of s.house.pendingVotes || []) if (!v.playerVote) items.push({ kind: 'whip', text: `${v.confidence ? 'Three-line whip' : 'Vote'}: ${v.motion}`, ref: `vote/${v.id}`, unread: true });
@@ -31,18 +31,23 @@ function notes() {
   for (const x of (s.inbox.slips || []).filter((y) => !y.answered && (y.lapseWeek == null || y.lapseWeek >= s.week)).reverse()) { const f = slipFrom(x); const line = slipLine(x); if (seenSlip.has(line) || seenSlip.size >= 4) continue; seenSlip.add(line); items.push({ kind: 'pm', text: line, ref: `pm/slip/${x.id}`, unread: true, who: f }); }
   const r = s.house.qpRoster?.[s.week];
   if (r && !Object.values(s.player.docs).some((d) => d.week === s.week && d.kind === 'qp_question' && d.status !== 'draft')) items.push({ kind: 'mention', text: 'You have a slot in Question Period', ref: `thread/qp-${s.week}`, unread: true });
-  if ((s.hand || []).length) items.push({ kind: 'invite', text: `${s.hand.length} on the desk`, ref: 'intray', unread: false });
+  if ((s.hand || []).length) items.push({ kind: 'invite', text: `${s.hand.length} on the desk`, ref: 'intray', unread: false, count: s.hand.length });
   const latest = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a)[0];
   if (latest && (s.ui?.seen?.news || 0) < latest) items.push({ kind: 'press', text: "Saturday's papers are out", ref: `news/${latest}`, unread: true });
-  return K.notesCard(items.slice(0, 7));
+  return items.slice(0, 7);
 }
+const notes = () => K.notesCard(noteItems());
+/** How many things wait on the desk this turn (the strip on a narrow screen prints it). */
+export function deskCount() { try { return noteItems().reduce((n, x) => n + (x.count || 1), 0); } catch { return 0; } }
 function around() {
   const s = st();
   const r = rng('around', s.week);
   const O = C.officers();
   const mine = s.player.position === 'media' ? null : C.whipOf(s.player.party, s.government?.party || 'PC');
-  const ids = [...new Set([mine, ...r.shuffle(C.mpsOf(s.player.party)).slice(0, 3), r.pick(C.mpsOf('LIB')), r.pick(C.reporters())])].filter(Boolean);
-  const people = ids.map((id) => who(id)).filter(Boolean);
+  // four at most, and a mix: your whip, a colleague, someone opposite and a reporter (the Rolodex has everyone)
+  const own = r.shuffle(C.mpsOf(s.player.party)).slice(0, 3);
+  const ids = [...new Set([mine, own[0], r.pick(C.mpsOf('LIB')), r.pick(C.reporters()), own[1], own[2]].filter(Boolean))];
+  const people = ids.map((id) => who(id)).filter(Boolean).slice(0, 4);
   const total = new Set([...C.mpsOf(s.player.party), ...C.mpsOf('LIB'), ...C.mpsOf('NDP'), ...C.reporters()]).size;
   return K.whoCard(people, 'People to know', { n: Math.max(0, total - people.length - 1), href: '#rolodex' });
 }

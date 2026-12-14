@@ -159,7 +159,8 @@ async function run(width, srv, browser) {
   assert.ok(await page.locator('.ui-suggest [data-action="plan-take"]').isVisible(), "the aide's suggestion is offered");
   const officeText = await page.textContent('.ui-office');
   assert.doesNotMatch(officeText, /NaN|undefined/, 'My Office prints no NaN');
-  assert.match(await page.textContent('.ui-hours-big b'), /^\d+(\.\d)?$/);
+  // the hours free: in the margin on a wide screen, in the strip on a phone
+  assert.match(await page.textContent('.ui-layout .ui-hours-big b, .pr-strip-hours b'), /^\d+(\.\d)?$/);
 
   // -------------------------------------------------------------------------- week 1: the forum, writing, talking, planning
   await go('#index', '.ui-boards', '13-index');

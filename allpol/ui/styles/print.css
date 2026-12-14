@@ -162,7 +162,7 @@ article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui
    reverse at night; on a stock it is always the dark fill. One list, so "selected" looks the same everywhere. */
 .g-ink,
 .ui-pill.is-on, .ui-pill[aria-pressed="true"], .ui-opt.is-on, .ui-rlist li.is-on, .ui-steps .is-on a, .ui-party.is-on,
-label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked), .ui-people-pick li.is-on button, .ui-subtabs a.is-on, .ui-tab.is-on,
+label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked), .ui-people-pick li.is-on button, .ui-subtabs a.is-on,
 .ui-live-order li.is-now, .ui-live-opt.is-on, .ui-card.is-on, .ui-blank.is-on, .ui-cv-steps li.is-now, .ui-life-tab.is-on,
 .ui-seat-legend li.is-mine, .ui-away-sum li.is-need, .ui-trow-sep.is-ink, .ap-comp-kind.is-on, .ap-comp-kind:has(input:checked), .ap-ab-chip input:checked + span, .ap-pager b {
   --p-paper: var(--i-paper); --p-bond: var(--i-bond); --p-sunk: var(--i-paper);

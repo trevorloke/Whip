@@ -162,18 +162,10 @@ table { border-collapse: collapse; }
 .ui-wire { display: flex; align-items: stretch; height: 42px; background: var(--u-edge); color: #f3e8d2; font: 600 15px/1 var(--u-sans); overflow: hidden; white-space: nowrap; border-bottom: 3px solid var(--u-edge); }
 .ui-wire-label { flex: none; display: flex; align-items: center; padding: 0 14px; background: var(--u-lib); color: #fff6e6; font: 400 13px var(--u-display); letter-spacing: .14em; text-transform: uppercase; }
 .ui-wire-window { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; display: flex; align-items: center; }
-.ui-wire-track { display: flex; width: max-content; animation: ui-marquee var(--dur, 60s) linear infinite; }
-.ui-wire:hover .ui-wire-track, .ui-wire:focus-within .ui-wire-track { animation-play-state: paused; }
 .ui-wire-run { display: flex; align-items: center; flex: none; padding-left: 18px; }
 .ui-wire-item { display: inline-flex; align-items: baseline; gap: 8px; }
 .ui-wire-item i { font: 700 11px var(--u-sans); font-style: normal; letter-spacing: .12em; text-transform: uppercase; color: var(--u-gold); }
 a.ui-wire-item { color: inherit; text-decoration: none; } a.ui-wire-item:hover, a.ui-wire-item:focus-visible { text-decoration: underline; }
-.ui-wire:hover .ui-wire-track, .ui-wire:focus-within .ui-wire-track { animation-play-state: paused; }
-.ui-wire-sep { color: var(--u-gold); margin: 0 18px; font-size: 11px; }
-.ui-wire.is-static .ui-wire-track { animation: none; }
-.ui-wire.is-static .ui-wire-run[aria-hidden="true"] { display: none; }
-.ui-wire.is-static .ui-wire-window { overflow-x: auto; scrollbar-width: none; }
-@keyframes ui-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 /* tabs: a bottom bar on phones, sticky pills from 1000px ------------ */
 .ui-tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); background: var(--u-card); border-top: var(--u-line); padding-bottom: env(safe-area-inset-bottom); }
@@ -946,14 +938,8 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 
 /* reduced motion: the Settings choice (html.is-reduced) and the system preference */
 html.is-reduced *, html.is-reduced *::before, html.is-reduced *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
-html.is-reduced .ui-wire-track { animation: none !important; }
-html.is-reduced .ui-wire-run[aria-hidden="true"] { display: none; }
-html.is-reduced .ui-wire-window { overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
   .ui-toast, .ui-progress li, .ui-enter, .ui-hero-rays, .ui-title-rays, .ui-burst, .ui-burst-rays, .ui-burst-word, .ui-loading-sun, .ui-post-acts [data-action="hear"].is-on { animation: none; }
-  .ui-wire-track { animation: none; }
-  .ui-wire-run[aria-hidden="true"] { display: none; }
-  .ui-wire-window { overflow-x: auto; }
   [data-stamp-in].is-armed { opacity: 1; transform: none; }
   .ui-rack-item > :first-child, .ui-arch, .ui-hook, .ui-write, .ui-extra, .ui-rolocard, .ui-votes a, .ui-divs a { transition: none; }
 }
