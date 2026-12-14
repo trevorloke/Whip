@@ -85,9 +85,9 @@ const SEG_LABEL = { open: 'Tonight', report: 'Report', graphic: 'On screen', int
 function segment(sg, graphics) {
   const paras = String(sg.text || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
   const talk = sg.kind === 'panel' || sg.kind === 'interview';
-  const line = (t) => { const m = talk ? t.match(/^([A-ZÀ-Ý][^:]{1,48}):\s+(.*)$/s) : null; return m ? `<p class="ui-seg-line"><b>${esc(m[1])}</b> ${esc(m[2])}</p>` : `<p>${esc(t)}</p>`; };
+  const line = (t) => { const m = talk ? t.match(/^([A-ZÀ-Ý][^:]{1,48}):\s+(.*)$/s) : null; return m ? `<p class="ui-segment-line"><b>${esc(m[1])}</b> ${esc(m[2])}</p>` : `<p>${esc(t)}</p>`; };
   const gr = sg.graphicId ? (graphics || []).find((x) => x.id === sg.graphicId) : null;
-  return `<li class="ui-seg ui-seg--${esc(sg.kind)}"><header><span class="ui-seg-kind">${esc(SEG_LABEL[sg.kind] || 'Report')}</span><h3>${esc(sg.title || '')}</h3>${sg.speaker && !talk ? `<span class="ui-seg-by">${esc(sg.speaker)}</span>` : ''}</header>${gr ? tvGraphic(gr) : ''}${paras.map(line).join('')}</li>`;
+  return `<li class="ui-segment ui-segment--${esc(sg.kind)}"><header><span class="ui-segment-kind">${esc(SEG_LABEL[sg.kind] || 'Report')}</span><h3>${esc(sg.title || '')}</h3>${sg.speaker && !talk ? `<span class="ui-segment-by">${esc(sg.speaker)}</span>` : ''}</header>${gr ? tvGraphic(gr) : ''}${paras.map(line).join('')}</li>`;
 }
 function tv(week, outletId) {
   const f = feedOf(week);
