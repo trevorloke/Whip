@@ -175,20 +175,23 @@ export function onlineLine(people, summary) {
 }
 
 // ------------------------------------------------------------------------------------------------ the House in numbers
-const ORDER = ['PC', 'LIB', 'NDP', 'SC', 'OTH'];
-const PNAME = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Other' };
+const ORDER0 = ['PC', 'LIB', 'NDP', 'SC'];
+// the four of 1979 first, then any party that emerged or merged (its name from the palette, art registerParty), Other last
+const orderOf = (s) => [...ORDER0, ...Object.keys(s || {}).filter((k) => !ORDER0.includes(k) && k !== 'OTH' && k !== 'vacant').sort(), 'OTH'];
+const PN0 = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Other' };
+const pname = (p) => PN0[p] || PARTY[p]?.name || p;
 /** seatLegend(seats) → html: one chip per party with its full count; wraps, never clips (fixes the old legend). */
 export function seatLegend(seats, o = {}) {
   const s = seats || {};
-  const items = ORDER.filter((p) => s[p]).map((p) => `<li class="${o.mine === p ? 'is-mine' : ''}"><i class="ui-dot ui-dot--${p}"></i><span class="ui-legend-name">${esc(PNAME[p])}</span><b>${esc(s[p])}</b></li>`);
+  const items = orderOf(s).filter((p) => s[p]).map((p) => `<li class="${o.mine === p ? 'is-mine' : ''}"><i class="ui-dot ui-dot--${esc(p)}"></i><span class="ui-legend-name">${esc(pname(p))}</span><b>${esc(s[p])}</b></li>`);
   if (s.vacant) items.push(`<li><i class="ui-dot"></i><span class="ui-legend-name">Vacant</span><b>${esc(s.vacant)}</b></li>`);
   return `<ul class="ui-seat-legend" aria-label="Seats by party">${items.join('')}</ul>`;
 }
 /** seatBar(seats, { total, majority }) → html: the House as one stacked poster bar with the majority line. */
 export function seatBar(seats, o = {}) {
   const s = seats || {};
-  const total = o.total || ORDER.reduce((n, p) => n + (s[p] || 0), 0) + (s.vacant || 0) || 282;
+  const total = o.total || orderOf(s).reduce((n, p) => n + (s[p] || 0), 0) + (s.vacant || 0) || 282;
   const maj = o.majority || Math.floor(total / 2) + 1;
-  const segs = [...ORDER.filter((p) => s[p]).map((p) => [p, s[p]]), ...(s.vacant ? [['vacant', s.vacant]] : [])];
-  return `<div class="ui-seatbar" role="img" aria-label="${esc(segs.map(([p, n]) => `${PNAME[p] || 'Vacant'} ${n}`).join(', '))}; ${maj} for a majority">${segs.map(([p, n]) => `<span class="ui-seg ui-seg--${esc(p)}" style="flex:${n}"><b>${n >= total * 0.06 ? esc(n) : ''}</b></span>`).join('')}<i class="ui-seatbar-maj" style="left:${((maj / total) * 100).toFixed(2)}%"><span>${esc(maj)} for a majority</span></i></div>`;
+  const segs = [...orderOf(s).filter((p) => s[p]).map((p) => [p, s[p]]), ...(s.vacant ? [['vacant', s.vacant]] : [])];
+  return `<div class="ui-seatbar" role="img" aria-label="${esc(segs.map(([p, n]) => `${p === 'vacant' ? 'Vacant' : pname(p)} ${n}`).join(', '))}; ${maj} for a majority">${segs.map(([p, n]) => `<span class="ui-seg ui-seg--${esc(p)}" style="flex:${n}"><b>${n >= total * 0.06 ? esc(n) : ''}</b></span>`).join('')}<i class="ui-seatbar-maj" style="left:${((maj / total) * 100).toFixed(2)}%"><span>${esc(maj)} for a majority</span></i></div>`;
 }

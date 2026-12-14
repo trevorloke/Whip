@@ -94,6 +94,17 @@ export const PARTY = {
   OTH: { color: '#7d8696', dark: '#4d5563', light: '#e3e6eb', name: 'Independent / Other', short: 'Other', tag: 'Ind', fr: 'Autre' },
 };
 export const partyOf = (p) => PARTY[p] || null;
+/**
+ * A party that emerged or merged in play (state.parties) joins the palette: its colour, name and shorthand, so every
+ * emblem, chip and tag can draw it. The four of 1979 and Other are never overwritten. Returns the entry.
+ */
+export function registerParty(id, { name, short, colour, color } = {}) {
+  if (!id || ['PC', 'LIB', 'NDP', 'SC', 'OTH'].includes(id)) return PARTY[id] || null;
+  const c = /^#[0-9a-f]{6}$/i.test(colour || color || '') ? (colour || color) : '#6b5b95';
+  const sh = short || name || id;
+  PARTY[id] = { color: c, dark: darken(c, 0.35), light: lighten(c, 0.8), name: name || sh, short: sh, tag: sh.length <= 6 ? sh : String(id).slice(0, 4), fr: name || sh, emergent: true };
+  return PARTY[id];
+}
 
 export const SIZES = { xs: 32, sm: 44, md: 72, lg: 128, xl: 200 };
 export const sizePx = (s) => (typeof s === 'number' ? s : SIZES[s] || SIZES.md);

@@ -5,7 +5,7 @@
 // every party.
 import { issueLive } from './issues.js';
 import { rngFor, rngFrom } from './rng.js';
-import { partyOf, partyIds } from './parties.js';
+import { partyOf, partyIds, partyName } from './parties.js';
 import { regionalOpinion } from './polls.js';
 import { byElection, projectNow, SEAT_MODEL, prepPts } from './seats.js';
 import { normalize, round, clamp, lowerKeep, partyTag, seatsWord } from './util.js';
@@ -17,8 +17,6 @@ import { candName, candidatesView, meetCandidate } from './candidates.js';
 let settleLocalPeople = null;
 export const useSettler = (f) => { settleLocalPeople = f; };
 
-const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
-const pn = (k) => PN[k] || k;
 const REGIONS = ['Atlantic', 'Quebec', 'Ontario', 'Prairies', 'BC', 'North'];
 const nameOf = (state, world, id) => (!id ? null : id === state.player?.id ? state.player.name : state.generated?.[id]?.name || world.npcs?.[id]?.name || null);
 const majorParties = (state) => partyIds(state, { includeOther: false });
@@ -90,7 +88,7 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
     const big = isLeader || card?.real && /minister|leader|house leader|whip/i.test(`${card?.role || ''} ${card?.kind || ''}`);
     if (!big) continue;
     const held = b.winner === prev[r.id].party;
-    notable.push({ id: r.id, name: r.name, who: nameOf(state, world, m), party: prev[r.id].party, held, margin: round(b.margin, 1), text: `${nameOf(state, world, m)} ${held ? 'holds' : 'loses'} ${r.name}${held ? ` by ${round(b.margin, 1)} points` : ` to the ${pn(b.winner)}`}${isLeader ? ' (party leader)' : ''}.` });
+    notable.push({ id: r.id, name: r.name, who: nameOf(state, world, m), party: prev[r.id].party, held, margin: round(b.margin, 1), text: `${nameOf(state, world, m)} ${held ? 'holds' : 'loses'} ${r.name}${held ? ` by ${round(b.margin, 1)} points` : ` to the ${partyName(state, b.winner, 'plural')}`}${isLeader ? ' (party leader)' : ''}.` });
   }
   notable.sort((a, b) => (a.held - b.held) || a.margin - b.margin);
   const close = world.ridings.map((r) => ({ id: r.id, name: r.name, prov: r.prov, winner: byRiding[r.id].winner, margin: round(byRiding[r.id].margin, 1) })).sort((a, b) => a.margin - b.margin).slice(0, 8);
@@ -105,7 +103,7 @@ export function generalReport(state, world, res, { prevSeats = {}, prevVote = nu
     turnout: round(world.ridings.reduce((t, r) => t + (r.turnoutPct || 70), 0) / world.ridings.length, 1), provs, changes: changes.sort((a, b) => a.margin - b.margin), gains, notable: notable.slice(0, 12), close, mine, debrief, ridings,
     // every riding's ballot, compactly: [[party, candidate, per cent], ...] (kept for the latest election only)
     ballots: Object.fromEntries(world.ridings.map((r) => [r.id, Object.entries(byRiding[r.id].shares).filter(([, v]) => v >= 0.004).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, byRiding[r.id].cands?.[k]?.name || candidateName(state, world, r.id, k), round(v * 100, 1)])])),
-    headline: `${pn(res.government)} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${partyTag(k)} ${n}`).join(', ')}`,
+    headline: `${partyName(state, res.government, 'plural')} ${res.majority ? 'win a majority' : 'form a minority'}: ${Object.entries(res.seats).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${partyTag(k)} ${n}`).join(', ')}`,
   };
   state.lastVote = vote;
   (state.elections ||= []).push(rep);
@@ -123,7 +121,7 @@ function partyDebriefs(state, world, { seats, prevSeats, vote, swing, provs, gov
     const strong = Object.entries(provs).filter(([, P]) => P.leader === k).map(([pv]) => pv);
     const weak = Object.entries(provs).filter(([, P]) => (P.vote[k] || 0) < (vote[k] || 0) * 0.6 && (P.seats[k] || 0) === 0).map(([pv]) => pv);
     const verdict = k === gov ? (majority ? 'A majority: four years to govern without asking anyone.' : 'Government, but a minority: every confidence vote is a negotiation.') : k === oldGov ? 'Power lost. The post-mortem starts tonight and the leader\'s future with it.' : d > 0 ? 'A good night that grows the caucus.' : d < 0 ? 'A bad night: seats lost and questions to answer.' : 'Standing still.';
-    const fb = `${pn(k)}: ${seatsWord(n)} (${d >= 0 ? '+' : ''}${d}), ${vote[k] ?? 0}% of the vote (${sw >= 0 ? '+' : ''}${sw}). ${verdict}${strong.length ? ` First in ${strong.join(', ')}.` : ''}`;
+    const fb = `${partyName(state, k, 'plural')}: ${seatsWord(n)} (${d >= 0 ? '+' : ''}${d}), ${vote[k] ?? 0}% of the vote (${sw >= 0 ? '+' : ''}${sw}). ${verdict}${strong.length ? ` First in ${strong.join(', ')}.` : ''}`;
     const adv = [];
     if (weak.length) adv.push(`Rebuild in ${weak.slice(0, 3).join(', ')}, where the party took no seats and ran well below its national vote.`);
     const near = Object.entries(provs).filter(([, P]) => P.leader !== k && (P.vote[k] || 0) >= (P.vote[P.leader] || 0) - 6).map(([pv]) => pv);
@@ -260,7 +258,6 @@ export function holdByElection(state, world, rid) {
   return rep;
 }
 
-const GOV_ADJ = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' };
 /** Feedback and advice after a by-election, for the parties that ran, each from its own night. */
 function byDebriefs(state, r, res, swing, formerParty) {
   const ran = majorParties(state).filter((k) => (res.shares[k] || 0) >= 0.004).sort((a, b) => (res.shares[b] || 0) - (res.shares[a] || 0));
@@ -271,14 +268,14 @@ function byDebriefs(state, r, res, swing, formerParty) {
     const behind = round(((res.shares[res.winner] || 0) - (res.shares[k] || 0)) * 100, 1);
     const west = r.region === 'Prairies' || r.region === 'BC' ? 'the West' : r.region;
     let advice;
-    if (k === res.winner) advice = formerParty && formerParty !== k ? `A seat taken from the ${pn(formerParty)}: put the new member in front of the cameras this week, and take the same message to the neighbouring ridings.` : 'A hold. Bank it quietly; the margin, not the win, is what the other war rooms will study.';
+    if (k === res.winner) advice = formerParty && formerParty !== k ? `A seat taken from the ${partyName(state, formerParty, 'plural')}: put the new member in front of the cameras this week, and take the same message to the neighbouring ridings.` : 'A hold. Bank it quietly; the margin, not the win, is what the other war rooms will study.';
     else if (k === formerParty) advice = `The seat is gone. Find out before the next general election whether ${r.name} left the party or only left this candidate.`;
     else if (i === 1 && behind <= 8) advice = `${behind} points short. The nomination should stay with a candidate who can start again tomorrow; this is now a target seat.`;
     else if (sw >= 2) advice = `Up ${sw} points: not a win, but the organisation built here is worth keeping together for the general election.`;
     else if (sw <= -4) advice = k === gov ? `Down ${Math.abs(sw)} points while in office. ${west[0].toUpperCase()}${west.slice(1)} is sending the government a message, and it will be read in caucus on Wednesday.` : `Down ${Math.abs(sw)} points with a government to run against. The message did not travel to ${r.name}.`;
     else if (pct < 10) advice = `A token showing. Decide whether ${r.prov} is worth a real campaign next time or only a name on the ballot.`;
     else advice = `Little moved for the party in ${r.name}; nothing here changes the plan for ${west}.`;
-    out[k] = { feedback: `${pn(k)}: ${pct}% (${sw >= 0 ? '+' : ''}${sw} since 1979).`, advice };
+    out[k] = { feedback: `${partyName(state, k, 'plural')}: ${pct}% (${sw >= 0 ? '+' : ''}${sw} since 1979).`, advice };
   });
   return out;
 }
@@ -291,8 +288,8 @@ export function byReport(state, world, rid, res, { formerParty = null, holders =
   const rep = {
     kind: 'by', week: state.week, date: state.date, ridingId: rid, name: r.name, prov: r.prov, region: r.region, winner: res.winner, formerParty, margin: round(res.margin, 1), swing, playerWon,
     ballot: ballot(state, world, rid, res.shares, holders, res.cands || null),
-    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${partyTag(res.winner)}) ${gained ? `takes the seat from the ${pn(formerParty)}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
-    reading: gained ? `A gain for the ${pn(res.winner)}: national commentators will read it as a verdict on the ${GOV_ADJ[state.government?.party] || 'present'} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
+    headline: `${r.name} by-election: ${nameOf(state, world, res.mp) || 'the'} (${partyTag(res.winner)}) ${gained ? `takes the seat from the ${partyName(state, formerParty, 'plural')}` : formerParty ? 'holds the seat' : 'wins'} by ${round(res.margin, 1)} points`,
+    reading: gained ? `A gain for the ${partyName(state, res.winner, 'plural')}: national commentators will read it as a verdict on the ${(state.government?.party ? partyName(state, state.government?.party) : null) || 'present'} government.` : `A hold: no upset, though the swing of ${swing[state.government?.party] ?? 0} points for the government party will be studied in every war room.`,
     debrief: byDebriefs(state, r, res, swing, formerParty),
   };
   (state.elections ||= []).push(rep);
@@ -318,7 +315,7 @@ export function tickCampaign(state, world) {
   const left = due.week - state.week;
   const C = (state.campaign ||= { week0: state.week, events: [], push: {}, quality: {} });
   const out = [];
-  const leaders = majorParties(state).map((k) => `${nameOf(state, world, state.parties[k]?.leaderId) || pn(k)} (${k})`).join(', ');
+  const leaders = majorParties(state).map((k) => `${nameOf(state, world, state.parties[k]?.leaderId) || partyName(state, k, 'plural')} (${k})`).join(', ');
   for (const b of CAMPAIGN_BEATS) {
     if (b.left !== left || C.events.some((e) => e.id === b.id && e.week === state.week)) continue;
     const rng = rngFor(state, 'campaign-beat', b.id, state.week);
@@ -338,12 +335,12 @@ export function tickCampaign(state, world) {
     }
     if (b.id === 'debate') {
       const best = Object.entries(ev.effects).sort((a, c) => c[1] - a[1])[0][0];
-      ev.text += ` The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || pn(best)} won it.`;
+      ev.text += ` The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || partyName(state, best, 'plural')} won it.`;
       const mine = state.player.party;
       if (state.parties[mine]?.leaderId === state.player.id && ev.effects[mine] != null) {
         const order = Object.entries(ev.effects).sort((a, c) => c[1] - a[1]).map(([k]) => k), at = order.indexOf(mine);
         const PLAN = { attack: 'putting the Prime Minister on trial', statesman: 'looking like a Prime Minister', kitchen: 'talking past the others to the kitchen table' };
-        logLive(state, { kind: 'campaign', won: at === 0 ? true : at === order.length - 1 ? false : null, what: `fought the televised leaders' debate by ${PLAN[ev.playerStyle] || PLAN.statesman}`, how: at === 0 ? 'The consensus of the pundits: it was the winning performance.' : `The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || pn(best)} won it; ${state.player.name} placed ${['first', 'second', 'third', 'fourth', 'fifth'][at] || 'last'} of ${order.length}.` });
+        logLive(state, { kind: 'campaign', won: at === 0 ? true : at === order.length - 1 ? false : null, what: `fought the televised leaders' debate by ${PLAN[ev.playerStyle] || PLAN.statesman}`, how: at === 0 ? 'The consensus of the pundits: it was the winning performance.' : `The consensus: ${nameOf(state, world, state.parties[best]?.leaderId) || partyName(state, best, 'plural')} won it; ${state.player.name} placed ${['first', 'second', 'third', 'fourth', 'fifth'][at] || 'last'} of ${order.length}.` });
       }
     }
     C.events.push(ev);

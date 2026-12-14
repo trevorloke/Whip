@@ -1,11 +1,13 @@
 // Elections and polling (owner feedback 7 Dec): election night results (general and by-elections) with the seat bar,
 // the province map, vote and swing bars, seats changing hands, notable results, the player's riding ballot and a
 // debrief for every party; the campaign desk; and the polling brief (national, regions, leaders, issues, advice).
-import { seatsWord, ordinalNum, partyTag } from '../bridge.js';
+import { seatsWord, ordinalNum, partyTag, partyName } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 
-const PN = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Other' };
+// every party by its name in state.parties, the four of 1979 and any that emerge (bridge partyName)
+const PN = (k) => partyName(st(), k, 'long');
+const PL = (k) => partyName(st(), k, 'plural');
 const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
 
 export function render({ sub, args }) {
@@ -16,7 +18,7 @@ export function render({ sub, args }) {
 /** Horizontal share bars: rows [{party, pct, delta?}]. */
 export function shareBars(rows, { max = null, mine = null } = {}) {
   const m = max || Math.max(10, ...rows.map((r) => r.pct || 0));
-  return `<ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN[r.party] || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta >= 0 ? 'is-up' : 'is-down'}">${esc(sign(r.delta))}</small>` : ''}</li>`).join('')}</ul>`;
+  return `<ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN(r.party) || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta >= 0 ? 'is-up' : 'is-down'}">${esc(sign(r.delta))}</small>` : ''}</li>`).join('')}</ul>`;
 }
 
 // A candidate's name opens their file: every candidate is a person who can be met, called and written about.
@@ -48,11 +50,11 @@ function results(arg) {
   }
   const provs = Object.fromEntries(Object.entries(e.provs).map(([p, P]) => [p, { seats: P.seats, leader: P.leader, label: p, playerHere: e.mine && W().ridingById[e.mine.id]?.prov === p }]));
   const gains = Object.entries(e.gains || {}).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
-  return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(ordinalNum(e.parliament))} Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changes.length))} changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PN[e.oldGov])}s are out.` : ''}</p></header>${nav}
+  return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(ordinalNum(e.parliament))} Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changes.length))} changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PL(e.oldGov))} are out.` : ''}</p></header>${nav}
   <div class="ui-panel"><h2>The new House</h2>${seatLegend(e.seats, { mine })}${seatBar(e.seats, { total: 282, majority: 142 })}<p class="ui-dim">${Object.entries(e.seats).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n} (${sign(n - (e.prevSeats[k] || 0))})`).join(' · ')}</p></div>
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The popular vote</h2>${shareBars(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, pct: v, delta: e.swing[k] })), { mine })}<p class="ui-dim">Change from the last election in small type.</p></div>
   <div class="ui-panel">${art.provinceMap({ provinces: provs, hemicycle: {} }, { labels: true, title: 'Who won each province' })}<details open><summary>Province by province</summary><table class="ui-table"><thead><tr><th>Prov.</th><th>Seats</th><th>Vote</th></tr></thead><tbody>${Object.entries(e.provs).map(([p, P]) => `<tr><td><i class="ui-dot ui-dot--${esc(P.leader)}"></i>${esc(p)}</td><td>${Object.entries(P.seats).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</td><td>${Object.entries(P.vote).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</td></tr>`).join('')}</tbody></table></details></div></div>
-  ${e.mine ? `<div class="ui-panel"><h2>Your riding: ${esc(e.mine.name)}</h2>${ballotTable(e.mine.ballot, e.mine.id)}<p class="ui-dim">${e.mine.was && e.mine.was !== e.mine.winner ? `A gain for the ${esc(PN[e.mine.winner])}s from the ${esc(PN[e.mine.was])}s` : `${esc(PN[e.mine.winner])} hold`}, margin ${esc(e.mine.margin)} points.</p></div>` : ''}
+  ${e.mine ? `<div class="ui-panel"><h2>Your riding: ${esc(e.mine.name)}</h2>${ballotTable(e.mine.ballot, e.mine.id)}<p class="ui-dim">${e.mine.was && e.mine.was !== e.mine.winner ? `A gain for the ${esc(PL(e.mine.winner))} from the ${esc(PL(e.mine.was))}` : `${esc(PN(e.mine.winner))} hold`}, margin ${esc(e.mine.margin)} points.</p></div>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>Notable results</h2>${e.notable.length ? `<ul>${e.notable.map((n) => `<li class="${n.held ? '' : 'is-down'}"><i class="ui-dot ui-dot--${esc(n.party)}"></i>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="ui-dim">No big names fell.</p>'}<h3>The closest races</h3><ul>${e.close.map((c) => `<li><i class="ui-dot ui-dot--${esc(c.winner)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.winner)} by ${esc(c.margin)}</li>`).join('')}</ul></div>
   <div class="ui-panel"><h2>Seats changing hands</h2>${gains.length ? `<p>${gains.map(([k, n]) => `<b>${esc(k)} ${esc(sign(n))}</b>`).join(' · ')}</p>` : ''}<ul class="ui-changes">${e.changes.slice(0, 40).map((c) => `<li><i class="ui-dot ui-dot--${esc(c.to)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.to)} gain from ${esc(c.from)}${c.loser ? `, ${esc(c.loser)} defeated` : ''} · ${esc(c.margin)}</li>`).join('')}</ul>${e.changes.length > 40 ? `<p class="ui-dim">And ${e.changes.length - 40} more.</p>` : ''}</div></div>
   ${e.ballots ? anyRiding(e) : ''}
@@ -84,7 +86,7 @@ export function pollsPanel(b, { full = false } = {}) {
   <h3>By region</h3><table class="ui-table"><thead><tr><th>Region</th>${b.national.map((n) => `<th>${esc(partyTag(n.party))}</th>`).join('')}</tr></thead><tbody>${b.regions.map((r) => `<tr><td><i class="ui-dot ui-dot--${esc(r.leader)}"></i>${esc(r.region)}</td>${b.national.map((n) => `<td${n.party === r.leader ? ' class="is-win"' : ''}>${esc(r.shares[n.party] ?? 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>
   <h3>The leaders</h3><table class="ui-table"><thead><tr><th>Leader</th><th>Approve</th><th>Disapprove</th><th>Best PM</th></tr></thead><tbody>${b.leaders.map((l) => `<tr><td><i class="ui-dot ui-dot--${esc(l.party)}"></i>${l.id ? `<a href="#person/${esc(l.id)}">${esc(l.name)}</a>` : esc(l.name)}</td><td>${esc(l.approve)}%</td><td>${esc(l.disapprove)}%</td><td>${esc(l.bestPm)}%</td></tr>`).join('')}</tbody></table>
   <h3>The issues</h3><table class="ui-table"><thead><tr><th>Most important problem</th><th>Share</th><th>Most trusted</th></tr></thead><tbody>${b.issues.map((i) => `<tr><td>${esc(i.title)}</td><td>${esc(i.important)}%</td><td><i class="ui-dot ui-dot--${esc(i.owner)}"></i>${esc(i.owner)} ${esc(i.trust[i.owner])}%</td></tr>`).join('')}</tbody></table>
-  <h3>Advice for each party</h3><div class="ui-debriefs">${adv.map(([k, a]) => `<div class="ui-debrief${k === mine ? ' is-mine' : ''}">${art.emblem(k, { size: 28 })}<div><p><b>${esc(PN[k])}</b> · ${esc(a.seats)} projected seats</p><p>${esc(a.text)}</p></div></div>`).join('')}</div>`;
+  <h3>Advice for each party</h3><div class="ui-debriefs">${adv.map(([k, a]) => `<div class="ui-debrief${k === mine ? ' is-mine' : ''}">${art.emblem(k, { size: 28 })}<div><p><b>${esc(PN(k))}</b> · ${esc(a.seats)} projected seats</p><p>${esc(a.text)}</p></div></div>`).join('')}</div>`;
 }
 
 export function campaignPanel(c) {

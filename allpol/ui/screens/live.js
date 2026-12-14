@@ -4,7 +4,7 @@
 // reveals itself a step at a time: the player waits, watches, and acts when their turn comes.
 import { S, g, st, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
 import { shareBars } from './elections.js';
-import { partyTag, seatsWord, dayLabel } from '../bridge.js';
+import { partyTag, seatsWord, dayLabel, partyName } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 
@@ -250,13 +250,13 @@ function night(arg) {
   const n = Math.min(NIGHT.length, step[key] ?? 0);
   step[key] = n;
   const run = {};
-  const PN = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Others' };
+  const PN = (k) => partyName(st(), k, 'plural');   // any party, by its name (bridge partyName)
   const blocks = NIGHT.slice(0, n).map(([label, provs, clock]) => {
     const here = {};
     for (const p of provs) for (const [k, v] of Object.entries(e.provs[p]?.seats || {})) { here[k] = (here[k] || 0) + v; run[k] = (run[k] || 0) + v; }
     const lead = Object.entries(run).sort((a, b) => b[1] - a[1]);
     const total = lead.reduce((t, [, v]) => t + v, 0);
-    return `<div class="ui-live-ballot"><h3>${esc(label)} <small>polls close ${esc(clock)}</small></h3><p>${Object.entries(here).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${dot(k)}<b>${esc(k)} ${v}</b>`).join(' · ')}</p><p class="ui-dim">${esc(total)} of 282 seats decided: ${esc(lead.map(([k, v]) => `${PN[k] || k} ${v}`).join(', '))}.${lead[0] && lead[0][1] >= 142 ? ` The ${esc(PN[lead[0][0]] || lead[0][0])} have a majority.` : ''}</p></div>`;
+    return `<div class="ui-live-ballot"><h3>${esc(label)} <small>polls close ${esc(clock)}</small></h3><p>${Object.entries(here).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${dot(k)}<b>${esc(k)} ${v}</b>`).join(' · ')}</p><p class="ui-dim">${esc(total)} of 282 seats decided: ${esc(lead.map(([k, v]) => `${PN(k) || k} ${v}`).join(', '))}.${lead[0] && lead[0][1] >= 142 ? ` The ${esc(PN(lead[0][0]) || lead[0][0])} have a majority.` : ''}</p></div>`;
   }).join('');
   const done = n >= NIGHT.length;
   return `<section class="ui-live ui-night"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))}</p><h1>${done ? esc(e.headline) : 'The polls are closing'}</h1><p>${done ? `Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changes.length))} changed hands.` : 'The results come in from east to west, as they did on every election night before the networks could count faster than the clocks.'}</p></header>

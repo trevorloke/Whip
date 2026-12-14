@@ -46,6 +46,22 @@ export function partyIds(state, { includeOther = true, includeGone = false } = {
 }
 
 /** A person's current party: the player, generated people, then any state override, then the world record. */
+// ------------------------------------------------------------------------------------------------ names
+// One way to name any party, the four of 1979 and any that emerge or merge later (state.parties): 'long' the full
+// name as a label ("Progressive Conservative", "Western Reform Movement"), 'short' as a paper's shorthand ("PC",
+// "Western Reform"), 'plural' its people ("Liberals", "the Western Reform Movement" as a collective). Never "undefined".
+const PN_LONG = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit', OTH: 'Independent' };
+const PN_SHORT = { PC: 'PC', LIB: 'Liberal', NDP: 'NDP', SC: 'Social Credit', OTH: 'Independent' };
+const PN_PLURAL = { PC: 'Progressive Conservatives', LIB: 'Liberals', NDP: 'New Democrats', SC: 'Créditistes', OTH: 'Independents' };
+export function partyName(state, k, form = 'long') {
+  if (!k) return form === 'plural' ? 'others' : 'Other';
+  const p = state?.parties?.[k];
+  const known = form === 'plural' ? PN_PLURAL[k] : form === 'short' ? PN_SHORT[k] : PN_LONG[k];
+  // a party that kept a founding code but took a new name (a merger) is called by its name
+  if (known && (!p || !p.emergent)) return known;
+  if (p) return form === 'short' ? p.short || p.name || String(k) : p.name || p.short || String(k);
+  return known || String(k);
+}
 export function partyOf(state, world, id) {
   if (!id) return null;
   if (id === state.player?.id) return state.player.party;

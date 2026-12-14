@@ -54,6 +54,26 @@ export function go(hash) { if (location.hash === hash) render(); else location.h
 // ------------------------------------------------------------------------------------------------ render
 let rendering = false;
 let again = false;
+/**
+ * Parties that emerged or merged in play join the palette (art.registerParty) and get their colour on every dot,
+ * bar segment, tag and chip (one style sheet, rewritten only when the party list changes).
+ */
+let partyKey = '';
+function syncParties(state) {
+  const extra = Object.values(state?.parties || {}).filter((p) => p.emergent || !['PC', 'LIB', 'NDP', 'SC', 'OTH'].includes(p.id));
+  const key = extra.map((p) => `${p.id}:${p.name}:${p.colour}`).join('|');
+  if (key === partyKey) return;
+  partyKey = key;
+  const rules = [];
+  for (const p of extra) {
+    const P = art.registerParty(p.id, { name: p.name, short: p.short, colour: p.colour });
+    if (!P || !/^[A-Z]+$/.test(p.id)) continue;
+    rules.push(`.ui-dot--${p.id},.ui-seg--${p.id},.ap-ptag--${p.id}{background:${P.color};color:#fff}.ap-chip.ap-party--${p.id}{border-color:${P.color}}`);
+  }
+  let el = document.getElementById('ap-party-colours');
+  if (!el) { el = document.createElement('style'); el.id = 'ap-party-colours'; document.head.appendChild(el); }
+  el.textContent = rules.join('\n');
+}
 export async function render() {
   // A render asked for while one is drawing (a screen's mount that has just read its saves) runs right after it.
   if (rendering) { again = true; return; }
@@ -66,6 +86,7 @@ export async function render() {
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
     if (needsGame && !S.game) { S.route = { name: 'title', args: [] }; [mod, needsGame, sub] = ROUTES.title; if (location.hash && location.hash !== '#title') history.replaceState(null, '', '#title'); }
     if (needsGame && S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'party', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }
+    if (S.game) syncParties(S.game.state);
     // the year the story stands in, for the builder, the record and the faces (a successor's 2020 is not 1979)
     { const yr = S.game ? yearOf(S.game.state) : 1979; setGameYear(yr); art.setGameYear?.(yr); }
     const root = document.getElementById('ui-root');

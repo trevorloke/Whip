@@ -62,9 +62,33 @@ export function logo(party, opts = {}) {
  * emblem(party, { size, variant: 'badge'|'rosette'|'flat'|'mono', title }) -> svg
  * The party's name is always present as text (accessibility rule: colour is never the only carrier).
  */
+// A party that emerges in play (art/util registerParty) gets a badge of its own: its colour, a sunburst, a motif
+// chosen from its name (a maple leaf, mountains or a rising sun), and its name set straight on a ribbon, never a
+// fallback ballot box and never letters stacked round a rim too small to read.
+const NEW_MOTIF = {
+  leaf: (c) => `<path d="M0 -17 L3 -10 L7 -12 L6 -4 L12 -7 L10 -1 L15 1 L9 5 L10 9 L3 7 L2 14 H-2 L-3 7 L-10 9 L-9 5 L-15 1 L-10 -1 L-12 -7 L-6 -4 L-7 -12 L-3 -10 Z" fill="${c}"/>`,
+  peaks: (c) => `<path d="M-17 12 L-6 -8 L0 2 L6 -12 L17 12 Z" fill="${c}"/><path d="M6 -12 L9.5 -5.5 L6 -7 L3 -5 Z M-6 -8 L-3.6 -3.6 L-6 -5 L-8.2 -3.8 Z" fill="#fff"/>`,
+  sun: (c) => `<circle cy="4" r="8" fill="${c}"/>${[-70, -35, 0, 35, 70].map((a) => `<path d="M0 4 L${n(Math.sin(a * Math.PI / 180) * 17)} ${n(4 - Math.cos(a * Math.PI / 180) * 17)}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`).join('')}<rect x="-17" y="6" width="34" height="8" fill="#f7f1e1"/>`,
+};
+function newBadge(id, P, opts) {
+  const px = sizePx(opts.size || 'sm');
+  const nm = String(P.short || P.name || id).toUpperCase();
+  const kind = /west|prairie|alberta|rock|mountain|bc\b/i.test(P.name) ? 'peaks' : /new|renew|dawn|forward|reform/i.test(P.name) ? 'sun' : 'leaf';
+  const fs = nm.length > 14 ? 7 : nm.length > 10 ? 8.4 : nm.length > 7 ? 10 : 12;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="${n(px)}" height="${n(px)}" class="ap-emblem ap-emblem--badge ap-emblem--new" data-party="${esc(id)}" data-motif="${kind}" role="img" aria-label="${esc(P.name)} party emblem (AllPol original)"><title>${esc(P.name)}</title>`
+    + `<circle r="49" fill="#141820"/><circle r="46" fill="${P.color}" stroke="#e3b54a" stroke-width="2"/>`
+    + `<path d="M32.5 -32.5 A46 46 0 0 1 -32.5 32.5 A40 40 0 0 0 32.5 -32.5 Z" fill="${darken(P.color, 0.22)}"/>`
+    + `<circle cy="-6" r="30" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>` + `<g transform="translate(0 -6)">${rays(29, lighten(P.color, 0.78))}<g transform="scale(1.05)">${NEW_MOTIF[kind](P.color)}</g></g>`
+    + `<path d="M-46 18 H46 L40 27 L46 36 H-46 L-40 27 Z" fill="${darken(P.color, 0.3)}" stroke="#141820" stroke-width="2"/>`
+    + `<text y="27.5" text-anchor="middle" dominant-baseline="central" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${fs}" letter-spacing=".5" fill="#fff">${esc(nm)}</text>`
+    + `<path d="M-38 -14 A40 40 0 0 1 -14 -38" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/></svg>`;
+}
+
 export function emblem(party, opts = {}) {
+  if (PARTY[party]?.emergent && (opts.variant || 'badge') === 'badge') return newBadge(party, PARTY[party], opts);
   const p = PARTY[party] ? party : 'OTH';
   const P = PARTY[p];
+  const MOT = MOTIF[p] || NEW_MOTIF.leaf, NS = NAME_SHORT[p] || String(P.short).toUpperCase(), NL = NAME_LONG[p] || String(P.name).toUpperCase();
   const variant = opts.variant || 'badge';
   if (variant === 'badge' && LOGO[p] && opts.logo !== false) return logo(p, opts);
   const px = sizePx(opts.size || 'sm');
@@ -76,7 +100,7 @@ export function emblem(party, opts = {}) {
     return head('0 0 160 50', w, h)
       + `<rect x="1.5" y="1.5" width="157" height="47" rx="8" fill="${P.color}" stroke="#141820" stroke-width="3"/>`
       + `<path d="M52 49 L76 1 H92 L68 49 Z" fill="${darken(P.color, 0.18)}"/><path d="M3 10 Q3 3 10 3 H150" fill="none" stroke="#fff" stroke-width="2" opacity="0.35"/>`
-      + `<g transform="translate(25 25) scale(0.85)"><circle r="20" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>${MOTIF[p](P.color)}</g>`
+      + `<g transform="translate(25 25) scale(0.85)"><circle r="20" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>${MOT(P.color)}</g>`
       + `<text x="100" y="27" text-anchor="middle" dominant-baseline="central" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${text.length > 9 ? 15 : 19}" letter-spacing="1" fill="#fff">${esc(text)}</text></svg>`;
   }
   if (variant === 'rosette') {
@@ -89,8 +113,8 @@ export function emblem(party, opts = {}) {
       + `<path d="M-20 20 L-30 88 L-20 80 L-12 90 L-4 24 Z" fill="${P.color}" stroke="${darken(P.color, 0.35)}" stroke-width="1.4"/><path d="M20 20 L30 88 L20 80 L12 90 L4 24 Z" fill="${darken(P.color, 0.12)}" stroke="${darken(P.color, 0.35)}" stroke-width="1.4"/>`
       + petals
       + `<circle r="27" fill="#f7f1e1" stroke="${P.color}" stroke-width="3"/>`
-      + `<g transform="translate(0 -5) scale(0.62)">${MOTIF[p](P.color)}</g>`
-      + `<text y="15" text-anchor="middle" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${NAME_SHORT[p].length > 6 ? 8 : 10}" fill="${darken(P.color, 0.25)}">${esc(NAME_SHORT[p])}</text></svg>`;
+      + `<g transform="translate(0 -5) scale(0.62)">${MOT(P.color)}</g>`
+      + `<text y="15" text-anchor="middle" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="700" font-size="${NS.length > 6 ? 8 : 10}" fill="${darken(P.color, 0.25)}">${esc(NS)}</text></svg>`;
   }
   const mono = variant === 'mono';
   const ink = mono ? (opts.color || 'currentColor') : '#fff';
@@ -101,8 +125,8 @@ export function emblem(party, opts = {}) {
     + (mono ? '' : `<path d="M32.5 -32.5 A46 46 0 0 1 -32.5 32.5 A40 40 0 0 0 32.5 -32.5 Z" fill="${darken(P.color, 0.22)}"/>`)
     + `<circle r="31" fill="${mono ? 'none' : '#f7f1e1'}" stroke="${mono ? ink : '#141820'}" stroke-width="${mono ? 2 : 2.4}"/>`
     + (mono ? '' : rays(30, lighten(P.color, 0.78)) + `<circle r="30" fill="none" stroke="#e3b54a" stroke-width="1"/>`)
-    + ringText(NAME_LONG[p], 38.5, NAME_LONG[p].length > 20 ? 7.2 : 8.4, ink, -90, NAME_LONG[p].length > 20 ? 300 : 250)
-    + `<g transform="scale(0.95)">${MOTIF[p](mono ? ink : P.color)}</g>`
+    + ringText(NL, 38.5, NL.length > 20 ? 7.2 : 8.4, ink, -90, NL.length > 20 ? 300 : 250)
+    + `<g transform="scale(0.95)">${MOT(mono ? ink : P.color)}</g>`
     + (mono ? '' : `<path d="M-38 -14 A40 40 0 0 1 -14 -38" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`)
     + `</svg>`;
 }

@@ -26,4 +26,4 @@ export { forumHeader, breadcrumbs, pager, boardIndex, boardRow, forumLegend, thr
 // animation kit
 export { animateDivision, revealFrontPage, stampOn, countUp, typeOut, typeDone, pulse, shake, flipCard, slideIn, setHeckle, cascade, setMotion, reduced } from './anim.js';
 // helpers CLIENT may want
-export { esc, PARTY } from './util.js';
+export { esc, PARTY, registerParty } from './util.js';
