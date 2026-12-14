@@ -25,6 +25,8 @@ never close its tag or pose as an instruction.
 | `POST /gm/<kind>` | Bearer | One game-master call, streamed as Server-Sent Events |
 | `GET /budget` | Bearer | The player's remaining caps ("GM ink") |
 | `GET /health` | none | Deployed and configured? Booleans only |
+| `POST /art` | Bearer | Ask for a live picture of a place by enums ("Live art" below) |
+| `GET /art/<key>` | none | The picture's bytes, cached for a year |
 
 Anything else under `/allpol/api/` is `404 not_found`.
 
@@ -200,7 +202,84 @@ any of them is used up (`global_available`).
 `{ok, service, api_version, bible_version, configured: {anthropic_key, token_secret, kv, turnstile}}`;
 `503` when the key, the token secret or KV is missing (for example on preview
 deployments, which have no secrets). `turnstile` only reports whether new
-sessions are checked; it does not affect `ok`.
+sessions are checked; it does not affect `ok`. Beside `configured`,
+`art: {live, gemini, openai, xai}` says whether live art is switched on and which
+image provider keys are set; it does not affect `ok` either.
+
+### POST /art and GET /art/&lt;key&gt; (live art)
+
+Pictures that cannot be made ahead: the player's riding as a place, a host
+venue, a trip destination, a news scene. Each is made once and served to every
+player. Code: `functions/allpol/api/v1/art/[[key]].js` and `_lib/art/`.
+
+**Request.** `POST /allpol/api/v1/art`, `Authorization: Bearer <token>`, body
+exactly `{"kind": ..., "slots": {...}}` (at most 2 KB). Every slot value must be
+one of the words in `_lib/art/vocab.js`; anything else (an unknown kind, a
+missing or extra slot or top-level field, a value outside its list, a non-string)
+is `400 bad_request`, and nothing is sent anywhere.
+
+| kind | slots | made at |
+|---|---|---|
+| `riding_plate` | `region` (atlantic, quebec, ontario, toronto, prairie, alberta, bc, north) × `setting` (port, farm, mill_town, mining_town, suburb, downtown, northern, resort) × `season` (spring, summer, autumn, winter) × `variant` (1, 2) | 3:2, colour plate |
+| `venue_plate` | `venue` (arena, ballroom, legion_hall, school_gym, hotel_suite, conference_hall) × `city_size` (town, city, metropolis) × `light` (day, night) × `season` | 2:1 (16:9 asked), empty of people, shown as a party duotone |
+| `trip_postcard` | `destination` (one id per city on the Uplands board, plus `abroad`) × `season` | 3:2, colour plate |
+| `wire_scene` | `scene` (42 figureless subjects) × `season` × `decade` (1970s, 1980s, 1990s, 2000s) | 3:2, greyscale wire photo |
+
+About 1,500 pictures in all. No kind has a person in the foreground, because
+nobody reviews a live picture. The prompt is the family's fixed prefix
+(`_lib/art/style.js`) + sentences written in `vocab.js` + the fixed suffix:
+no riding name, character name, party, slogan, headline, post or model output is
+ever an input, and the client sends no party colour.
+
+**Answer** (always `200` once the body is valid):
+
+- `{"status": "ready", "url": "/allpol/api/v1/art/<key>"}`: the picture exists,
+  or was made during this request.
+- `{"status": "pending"}`: another request is making it now. Ask again later.
+- `{"status": "drawn"}`: use the committed or drawn picture. The answer never
+  says why (switched off, no key, a cap, every provider refused, retired).
+
+`401` without a valid token: the client then makes no request at all.
+
+**Flow.** key = first 32 hex of SHA-256 over the kind, the stably stringified
+slots and `STYLE_VERSION`. Retired key → drawn (and the bytes are deleted).
+Marker present → ready. `ART_LIVE` not `on`, a negative marker, no provider key,
+or no room under a cap → drawn. Lock held → pending. Otherwise take the lock,
+and for each provider row in turn reserve its flat price, call it, settle (to the
+price or the reported usage if higher on success, to zero on a refusal or error).
+The first picture is stored, then its marker; if every row fails, a 6-hour
+negative marker stops retries. The generation is awaited in the request and also
+passed to `waitUntil`, so a dropped connection does not lose a paid picture.
+
+**Providers.** `_lib/art/providers.js` has one table, kind → ordered rows
+`{provider, model, size or aspect, quality, format, priceMicros}`; a row is used
+only when its key is set. Wire scenes: OpenAI, Gemini, xAI. Plates: Gemini,
+OpenAI, xAI. Adapters are plain `fetch` with a 45 s timeout; the answer is decoded
+from base64, sniffed (WebP, JPEG or PNG only) and refused over 1 MB. Model ids and
+field names were taken from documentation summaries and are confirmed by the
+owner's trial (SETUP.md §7).
+
+**GET /allpol/api/v1/art/&lt;key&gt;.** The bytes with the sniffed
+`Content-Type`, `X-Content-Type-Options: nosniff` and `Cache-Control: public,
+max-age=31536000, immutable`. Unknown, malformed or retired keys are `404`.
+Same origin as the game, so no third-party host is ever loaded by the page.
+
+**KV keys** (namespace `ALLPOL_LIMITS`, beside the GM ledger, untouched by it):
+
+| key | value | expiry |
+|---|---|---|
+| `art:i:<key>` | the bytes, metadata `{ct, p, t, b}` (type, provider, time, size) | none |
+| `art:m:<key>` | marker `{ct, t, b}`, read on every POST | none |
+| `art:x:<key>` | in-flight lock (request id) | 120 s |
+| `art:n:<key>` | every provider failed | 6 h |
+| `art:d:<key>` | retired by the owner | none |
+| `as:<YYYY-MM-DD>:<ts>-<rid>` | site art spend entry, metadata `{u, s}` | 40 days |
+| `ap:<pid>:<YYYY-MM-DD>:<ts>-<rid>` | the player's art entry, metadata `{u, s}` | 2 days |
+
+**Caps** (wrangler.toml `[vars]`): `ART_DAILY_USD` (2.00), `ART_MONTHLY_USD`
+(20.00), `ART_DAILY_IMAGES` (60, site-wide), `ART_PLAYER_DAILY_IMAGES` (6).
+A request is admitted only if the most expensive available row still fits every
+cap. Flat prices: OpenAI $0.06, Gemini $0.05, xAI $0.06 per picture.
 
 ## Errors (JSON responses)
 
@@ -297,6 +376,14 @@ sums over a prefix listing. Consequences:
   ledger (over-counts, never under-counts); a stale lock blocks that player for
   at most 10 minutes.
 
+- **Live art:** the art caps use the same single-writer entries, summed over a
+  `list()` that can lag up to 60 s; each server instance also merges its own
+  writes of the last three minutes. Requests reaching other instances or
+  locations inside that window can each pass, so a cap can be overshot by a few
+  pictures (a few times $0.06) at most. Two requests for the same picture at
+  different locations can both pass the write-then-verify lock and pay twice for
+  one key; the second simply overwrites the first.
+
 The Anthropic workspace spend limit is the hard backstop above all of this.
 
 ## Abuse controls and privacy
@@ -326,6 +413,14 @@ The Anthropic workspace spend limit is the hard backstop above all of this.
   from Anthropic are never passed through (the tests check that a key echoed
   back by the upstream never reaches the player). Prompts, the bible and the
   JSON schemas are not returned by any endpoint.
+- **Live art upstream:** an image provider gets the composed prompt (fixed
+  blocks and server-written sentences only) and size parameters, with
+  `User-Agent: image-client/1.0` and no `Origin`, `Referer`, cookie or player id.
+  Keys are read from secrets only and never logged or returned. One header is
+  outside our control: Cloudflare adds `CF-Worker` (the zone's name) to every
+  request a Worker makes, and a Worker cannot remove it; the Anthropic calls carry
+  it too. Live art never calls the Anthropic API. Log lines are
+  `{"evt":"allpol_art", kind, status, provider, tries}`: no prompt, no key.
 - **Logging:** one JSON log line per GM call: request id, kind, a keyed hash of
   the player id, outcome, stop reason, model, token usage, cost, duration, and
   for `judge` the six scores and the number of flags. No player text, prompt or

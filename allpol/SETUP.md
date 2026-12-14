@@ -223,3 +223,71 @@ owner saves a **dev** key on that session's environment through the secure
 credential form the session offers (it is stored by the platform and injected
 into requests; the developer never sees it). Use the `allpol-worker-dev` key with
 its small limit, never the production key.
+
+## 7. Optional: live art (pictures made during play)
+
+The game already has a drawn picture in every slot and can show committed art.
+Live art adds pictures that cannot be made ahead (the player's riding as a place,
+a host hall, a trip destination, news scenery) from Google Gemini, OpenAI or xAI.
+Each picture is made once and then served to every player. Nothing happens until
+at least one key is set, and the page never mentions it either way.
+
+**7.1 Keys.** Create an API key with each provider you want to use (billing must
+be on: image models have no free tier), with a low monthly spend limit at the
+provider. Then, from the repository root, run one or more of:
+
+```
+wrangler pages secret put GEMINI_API_KEY --project-name whip
+wrangler pages secret put OPENAI_API_KEY --project-name whip
+wrangler pages secret put XAI_API_KEY --project-name whip
+```
+
+Paste each key when asked. Never put a key in a file, a commit or a message.
+The server uses whichever providers have keys: plates try Gemini, then OpenAI,
+then xAI; news scenes try OpenAI, then Gemini, then xAI.
+
+**7.2 Limits** (`wrangler.toml` `[vars]`; changing one is a commit, applied on the next deploy):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ART_LIVE` | `on` | `off` is the kill switch: every request gets the committed or drawn picture |
+| `ART_DAILY_USD` | 2.00 | Live art spend per day, all players |
+| `ART_MONTHLY_USD` | 20.00 | Live art spend per month, all players |
+| `ART_DAILY_IMAGES` | 60 | New pictures per day, all players |
+| `ART_PLAYER_DAILY_IMAGES` | 6 | New pictures per day caused by one player |
+
+These are separate from the game master's caps. `GET /allpol/api/v1/health`
+shows `"art": {"live", "gemini", "openai", "xai"}` as true or false.
+
+**7.3 Retiring a picture.** If a picture is wrong (a stray mark that looks like
+lettering, anything that looks like a face), find its key (the last part of its
+address, `/allpol/api/v1/art/<key>`, e.g. from the browser's "Open image in new
+tab") and run:
+
+```
+wrangler kv key put --binding ALLPOL_LIMITS art:d:<key> retired --remote
+```
+
+The next request deletes the picture and the slot goes back to its drawn art.
+To retire everything at once, set `ART_LIVE = "off"`.
+
+**7.4 The trial (before relying on it).** The provider details (model names,
+field names, prices) came from documentation summaries that could not be checked
+when this was written. Before leaving live art on, make 12 pictures by hand with
+each key you set, and look at every one at full size:
+
+1. With only one key set, play until four different ridings, two convention or
+   election nights and one trip abroad have been shown (or ask the developer for
+   the 12-request trial list), then open each picture's address.
+2. Reject any picture with a letter-like mark, a number, a logo, a readable face
+   or a resemblance to anyone; retire it (7.3).
+3. Check the provider's usage page against the art spend (about $0.05 to $0.06 a
+   picture).
+4. If a provider answers nothing at all (every picture stays drawn), its request
+   fields may have changed: tell the developer which provider, and remove that
+   key until it is fixed. Gemini's person controls (`personGeneration`,
+   `prominentPeople`) and its JPEG option are the fields most likely to need it.
+
+A Worker cannot see whether a picture contains a stray mark or a face. The
+safeguards are figureless subjects, the strictest person settings the providers
+offer, the halftone on news pictures, the caps and the retire command.
