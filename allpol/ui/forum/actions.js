@@ -86,7 +86,7 @@ export async function postPlain(place, { kind, text, title = '' }) {
     let a = null;
     try { a = await g().askGm(text); } catch { a = null; }
     const body = a?.paragraphs?.length ? [...a.paragraphs, ...(a.steps?.length ? [`What I would do next: ${a.steps.map((x, i) => `(${i + 1}) ${x}`).join(' ')}`] : [])] : gmAnswer(text);
-    posts.push({ id: newId('p'), author: null, week: s.week, day: 2, time: '20:05', kind: 'gm', label: 'Game Master', body });
+    posts.push({ id: newId('p'), author: null, week: s.week, day: 2, time: '20:05', kind: 'gm', label: "The Game Master's desk · out of character", body });
   }
   else if (kind === 'suggestion') posts.push({ id: newId('p'), author: null, week: s.week, day: 2, time: '20:05', kind: 'system', body: 'Noted with thanks. Suggestions are kept with your save.' });
   else for (const r of repliesFor(place.board || boardOf(threadId), text, { week: s.week, seed: threadId, threadId, prior: priorOf(threadId), published: false })) posts.push({ id: newId('p'), author: typeof r.author === 'string' ? r.author : null, authorWho: typeof r.author === 'object' ? r.author : null, week: s.week, day: 3, time: '10:00', kind: 'post', body: [r.text] });

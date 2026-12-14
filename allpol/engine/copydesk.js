@@ -820,7 +820,7 @@ export function adviceHints(state, world, { S = situation(state, world) } = {}) 
   return out.slice(0, 7);
 }
 /** The desk's private word to the player: one thing done well, one thing costing them, two or three concrete next steps. */
-export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
+export function deskAdvice(state, world, { S = situation(state, world), record = false } = {}) {
   const p = state.player, m = p.meters || {}, pos = p.position || 'mp';
   const good = [], cost = [], next = [];
   const best = S.docs.filter((d) => d.result).sort((a, b) => (b.result.Q ?? 0) - (a.result.Q ?? 0))[0];
@@ -846,12 +846,77 @@ export function deskAdvice(state, world, { S = situation(state, world) } = {}) {
   if (myRace && !myRace.endorsed && !myRace.cands.some((c) => c.player)) next.push(`Your party is choosing a leader. ${myRace.cands[0].name} leads at about ${myRace.cands[0].share} per cent. Endorse while an endorsement is still worth something, or say publicly what you would need to hear first.`);
   if (S.campaign) next.push(pos === 'media' ? `It is a campaign: ${S.campaign.weeksLeft ?? 'a few'} weeks left. Spend a day with one leader and a week in one riding; the story is wherever the two disagree.` : p.ridingDeferred ? `It is a campaign: ${S.campaign.weeksLeft ?? 'a few'} weeks left. You have no riding of your own to hold, so put your hours where the party is close: the polling brief says where.` : `It is a campaign: ${S.campaign.weeksLeft ?? 'a few'} weeks left. Put your hours into the riding and one national push; read the polling brief for your party's advice before you book anything else.`);
   if (S.byCalled.length && !['mp', 'senator', 'media'].includes(pos)) next.push(`${S.byCalled[0].name} is voting soon. A by-election is the fastest way into the House; consider contesting it or working it for your party.`);
-  if (pos === 'media') next.push('File at least one story and request one interview from each side of the House this turn; the piece with a named source and a figure is the one editors move to the front.');
-  if (next.length < 3) next.push(S.sittingNext ? pk(['The House sits next turn: prepare one sharp question for Question Period on the story leading the papers, and aim it at the minister who actually owns the file.', 'The House is sitting next turn. A statement of under a minute on something from your own riding costs you nothing and puts your name in Hansard.', 'With the House back, pick one file and become the member who knows it. Ask the Library for a note, then ask the minister something the note says the department cannot answer.'], S.wk, 'n') : pk(['The House is away: use the time for a town hall or an op-ed, and private messages to two people whose regard you need.', 'With the House away, the riding is where regard is earned. Hold one public meeting, and write it up for the weekly yourself with a local name in the first line.', 'A recess is when the Gallery is short of copy. Send one reporter a short statement with a figure in it; a quiet week is the easiest time to be printed.'], S.wk, 'n'));
-  if (next.length < 3) next.push(pk(['Answer someone in the forums by name. People here remember who engaged with them, and regard is built one reply at a time.', 'Pick one colleague whose regard you need and send a private message about their file, not yours. People remember who asked.', 'Read the Commentariat before you write. The columnist who is hardest on your party has usually named the argument you will have to answer.'], S.wk, 'f'));
-  const body = [good[0], cost[0] || null, `For next turn: ${next.slice(0, 3).map((x, i) => `(${i + 1}) ${x}`).join(' ')}`].filter(Boolean);
+  // what the position does: a reporter's sources, lock-ups and scoops; an organiser's memberships; a Senator's committee
+  next.push(...(POSITION_STEPS[pos] || []).map((f) => f(S)));
+  if (pos === 'media') next.push(...MEDIA_FILL);
+  else if (['mp', 'senator'].includes(pos)) next.push(...(S.sittingNext ? HOUSE_FILL : RECESS_FILL));
+  else next.push(...OUTSIDE_FILL);
+  next.push(...(pos === 'media' ? [] : FORUM_FILL));
+  // never the steps of the previous advice, nor one given in the last few weeks (while others remain)
+  const log = state.adviceLog || [];
+  const lastKeys = new Set(log.length ? log[log.length - 1].keys : []);
+  const recentKeys = new Set(log.filter((x) => S.wk - x.wk < ADVICE_COOLDOWN).flatMap((x) => x.keys));
+  const uniq = [...new Set(next.filter(Boolean))];
+  const fresh = uniq.filter((x) => !recentKeys.has(stepKey(x)));
+  const allowed = uniq.filter((x) => !lastKeys.has(stepKey(x)));
+  const rot = (xs) => { const k = xs.findIndex((x) => FILLERS.has(x)); if (k < 0) return xs; const head = xs.slice(0, k), tail = xs.slice(k); const off = S.wk % Math.max(1, tail.length); return [...head, ...tail.slice(off), ...tail.slice(0, off)]; };
+  const steps = (fresh.length >= 3 ? rot(fresh) : [...rot(fresh), ...rot(allowed.filter((x) => !fresh.includes(x)))]).slice(0, 3);
+  if (record) { state.adviceLog = [...log, { wk: S.wk, keys: steps.map(stepKey) }].slice(-12); }
+  // before the second week nobody is told their turn was quiet: there has not been one yet
+  const opening = S.wk < 2 && !S.docs.length && !lw && !la ? pk(['Your first turn. Nothing is expected of you yet except to learn where things are; the steps below are where people usually start.', 'The first week is for finding the rooms and the people in them. Start with the steps below; the rest comes.'], S.wk, 'o') : good[0];
+  const body = [opening, cost[0] || null, `For next turn: ${steps.map((x, i) => `(${i + 1}) ${x}`).join(' ')}`].filter(Boolean);
   return body.join('\n');
 }
+const ADVICE_COOLDOWN = 6;
+const stepKey = (x) => String(x).toLowerCase().replace(/[^a-z ]+/g, '').split(' ').filter(Boolean).slice(0, 8).join(' ');
+const POSITION_STEPS = {
+  media: [
+    () => 'Cultivate a source: a member or an official who will talk to you off the record. Take one to lunch this turn and ask about their file, not yours.',
+    (S) => (S.sittingNext ? 'Get into the next lock-up: the budget, a department\'s report or a ministerial briefing. The reporter who reads the documents first writes the story everyone else follows.' : 'Ask a department for its briefing on the story you are chasing. A lock-up or a briefing is where the figures are, and the figures are the story.'),
+    () => 'Go after a scoop: one story nobody else has, confirmed by two people who do not know each other. Hold it until it stands up.',
+  ],
+  organiser: [
+    () => 'Sign up members: run a membership drive where the party is thin. Every card is a vote at the next nomination and the next convention.',
+    () => 'Meet a riding executive that is short of members and promise them a night of your time for their drive.',
+  ],
+  staffer: [() => 'Write your principal a one-page note on the file the papers are running, with one figure and one line they could say in public.'],
+  senator: [
+    () => 'Take a seat on a Senate committee study and read its witness list. A Senator who knows the file in committee is quoted when the bill comes over from the Commons.',
+    () => 'Ask the committee chair for a day of hearings on a subject from your own region. The Senate is listened to when it does the slow work the Commons will not.',
+  ],
+  candidate: [() => 'Knock on doors in the polls you lost last time, and write down what you hear. A candidate who can quote the doorstep is taken seriously by the riding executive.'],
+  lobbyist: [() => 'Book one meeting for a client with the minister\'s office that holds their file, and bring a one-page brief with a figure in it.'],
+  union: [() => 'Take your members\' case to the minister who holds the labour file, in writing, with the number of jobs at stake in the first line.'],
+  business: [() => 'Put your members\' case to the minister who holds your file, in writing, with one figure for jobs and one for investment.'],
+  mla: [() => 'Write to the federal minister whose decision lands on your province, and copy the Premier\'s office.'],
+  mayor: [() => 'Write to the federal minister whose money your town needs, and copy your member of Parliament.'],
+};
+const MEDIA_FILL = [
+  'File at least one story this turn and request one interview from each side of the House; the piece with a named source and a figure is the one editors move to the front.',
+  'Read the other papers\' front pages before you file. The story they all missed is usually the one sitting in a committee transcript.',
+  'Call a member you have never quoted. People who have never been asked are often the ones who say something new.',
+];
+const HOUSE_FILL = [
+  'The House sits next turn: prepare one sharp question for Question Period on the story leading the papers, and aim it at the minister who actually owns the file.',
+  'The House is sitting next turn. A statement of under a minute on something from your own riding costs you nothing and puts your name in Hansard.',
+  'With the House back, pick one file and become the member who knows it. Ask the Library for a note, then ask the minister something the note says the department cannot answer.',
+];
+const RECESS_FILL = [
+  'The House is away: use the time for a town hall or an op-ed, and private messages to two people whose regard you need.',
+  'With the House away, the riding is where regard is earned. Hold one public meeting, and write it up for the weekly yourself with a local name in the first line.',
+  'A recess is when the Gallery is short of copy. Send one reporter a short statement with a figure in it; a quiet week is the easiest time to be printed.',
+];
+const OUTSIDE_FILL = [
+  'Send a reporter a short statement with a figure in it; the Gallery prints people who make its job easy.',
+  'Write to the minister who holds the file you care about, briefly, with one figure and one request.',
+  'Go to one public event where people you need will be, and talk to two of them by name.',
+];
+const FORUM_FILL = [
+  'Answer someone in the forums by name. People here remember who engaged with them, and regard is built one reply at a time.',
+  'Pick one person whose regard you need and send a private message about their file, not yours. People remember who asked.',
+  'Read the Commentariat before you write. The columnist who is hardest on you has usually named the argument you will have to answer.',
+];
+const FILLERS = new Set([...MEDIA_FILL, ...HOUSE_FILL, ...RECESS_FILL, ...OUTSIDE_FILL, ...FORUM_FILL]);
 /** Whether the desk speaks this turn: when something pressing happened, otherwise every third turn. */
 export function adviceDue(state, world, { S = situation(state, world) } = {}) {
   const last = Object.entries(state.wraps || {}).filter(([, w]) => w?.advice).map(([k]) => +k).sort((a, b) => b - a)[0] || 0;

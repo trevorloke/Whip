@@ -178,6 +178,8 @@ function decoratePost(p, t) {
   if (x.kind === 'gm' && x.result && !x.result.preview) x.result.preview = [];
   if (x.author && x.author.kind !== 'player' && x.kind !== 'speaker' && x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') x.actions = ['reply', 'quote', 'hear', 'heckle', 'pm'];
   if (x.author && x.kind !== 'gm' && x.kind !== 'chat') x.author = dress(x.author);
+  // the Game Master's desk is out of character: nobody applauds a question or its answer
+  if (t.board === 'gm_ask') { x.actions = x.author?.kind === 'player' ? [] : x.actions; return x; }
   if (x.kind !== 'gm' && x.kind !== 'system' && x.kind !== 'division') {
     // "Hear, hear!": who else applauded (NPCs applaud the player's posts too, more when the piece landed)
     let band = null;

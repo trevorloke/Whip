@@ -932,7 +932,11 @@ function venueThreads(c) {
   return [...rooms, ...talkThreads('commons', 'venue', 'In the lobbies')];
 }
 function gmThreads(c) {
-  return [{ id: 'gm-faq', title: 'How to play: questions answered', starter: extra('fic_gm', 'The Game Master', 'Out of character'), week: 1, sticky: true, tags: ['GM'], posts: [P('gm', null, 1, 0, '09:00', ['Ask anything here. In Desk mode (offline) the desk answers from the rulebook; with the AI game master online, questions are answered in the next weekly turn.', 'Quick answers: hours are planned in My Office; writing is judged when you post it and its effects land when the week ends; reading never costs anything; your regard with people shows as words, never numbers; the polls you see are simulated.'], { label: 'Game Master' })] }];
+  const desk = extra('fic_gm', "The Game Master's desk", 'Out of character');
+  const faq = { id: 'gm-faq', title: 'How to play: questions answered', starter: desk, week: 1, sticky: true, tags: ['GM'], posts: [P('gm', null, 1, 0, '09:00', ['Ask anything here: a rule, a person, an issue, who to see about something, or what to do next. The desk answers from your own game, the people in it and the state it is in.', 'Quick answers: hours are planned in My Office; writing is judged when you post it and its effects land when the turn ends; reading never costs anything; your regard with people shows as words, never numbers; the polls you see are simulated.'], { label: "The Game Master's desk · out of character" })] };
+  // each private word from the desk is kept here, to reread
+  const words = Object.entries(c.s.wraps || {}).filter(([, w]) => w?.advice).map(([k, w]) => ({ id: `gm-word-${k}`, title: `A private word: week ${k}`, starter: desk, week: +k, tags: ['Private'], private: true, posts: [P('gm', null, +k, 4, '18:00', String(w.advice).split(/\n+/).filter(Boolean), { label: "The Game Master's desk · out of character" })] }));
+  return [faq, ...words];
 }
 
 // ------------------------------------------------------------------------------------------------ PMO, cabinet, department

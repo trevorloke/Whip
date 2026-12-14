@@ -337,7 +337,7 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
   if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world), ...convSlots(state, world, wk + 1)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
   // a private word from the GM's desk, now and then
-  const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S }) : null);
+  const advice = wt.gm_advice || (dueAdvice ? deskAdvice(state, world, { S, record: true }) : null);
   // 18. feed and wrap
   step(18, 'The wrap');
   const poll = W.poll;
