@@ -135,7 +135,7 @@ const PATRON_WARN = {
 function warningSlip(state, world, b) {
   const p = state.player;
   const from = { leader: state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party], whip: p.people.deputy_whip || (p.party === (state.government?.party || 'PC') ? officersNow(state, world).chiefGovernmentWhip : p.party === officersNow(state, world).opposition ? officersNow(state, world).chiefOppositionWhip : state.parties?.[p.party]?.leaderId || world.partyLeaders?.[p.party]), caucus: p.people.deputy_whip, association: p.association.presidentNpcId, constituents: p.people.local_editor, donors: p.people.treasurer }[b.id];
-  const own = { editor: p.people?.editor || null, principal: p.people?.principal || null, director: p.people?.director || null };
+  const own = { editor: p.people?.editor || null, principal: p.people?.principal || null, director: p.people?.director || null, clients: p.people?.client || null, members: p.people?.steward || null, board: p.people?.chairman || null, council: p.people?.city_clerk || null, legislature: p.people?.prov_whip || null };
   if (!from && own[b.id]) return { id: `s_bar_${b.id}_${state.week}`, from: own[b.id], week: state.week, text: PATRON_WARN[b.id], options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
   if (PATRON_WARN[b.id]) return { id: `s_bar_${b.id}_${state.week}`, from: from || p.staff?.la || null, week: state.week, text: PATRON_WARN[b.id], options: ['R-call', 'R-ignore'], lapseWeek: state.week + 2, urgent: false, kind: 'bar_warning', patron: b.id };
   const text = { leader: "The leader's office has noticed.", whip: 'The whip wants a word about attendance and loyalty.', caucus: 'Colleagues are cooling on you.', association: 'The association president called: the executive is restless.', constituents: 'The local weekly asks where its MP has been.', donors: "A big donor has stopped returning calls." }[b.id];
@@ -168,7 +168,9 @@ const OBJ = {
   constituents: [
     { id: 'clinics', text: 'Hold two constituency clinics', test: 'hours', acts: ['clinic'], n: 8 },
     { id: 'events', text: 'Twelve hours on the local events circuit', test: 'hours', acts: ['events_circuit', 'door_knock'], n: 12 },
-    { id: 'local_55', text: 'Local standing at 55 or better', test: 'local_at_least', n: 55, end: true },
+    // batch 7: judged on the gain over the quarter, not a fixed bar a long-serving member clears without trying
+    { id: 'local_gain', text: 'Gain local standing over the quarter (above 80, hold it)', test: 'local_gain', n: 2, end: true },
+    { id: 'local_55', text: 'Local standing at 55 or better', test: 'local_at_least', n: 55, end: true, retired: true },
   ],
   donors: [
     { id: 'calls', text: 'Ten hours of fundraising calls', test: 'hours', acts: ['fundraising_calls'], n: 10 },
@@ -258,13 +260,13 @@ export function issueObjectives(state, world) {
     if (patron === 'caucus' && pos !== 'mp' && pos !== 'senator') menu = [...menu, ...PARTY_OBJ.filter((o) => !(OBJ.leader.some((x) => x.id === o.id) && hasPatron(state, 'leader')))];
     // only what the position can actually do this quarter (careers batch 6): activities it may book, documents it
     // may write, its own work and appearances (ladders.js objectiveDoable)
-    menu = menu.filter((o) => objectiveDoable(state, world, o, sittingWeeks));
+    menu = menu.filter((o) => !o.retired && objectiveDoable(state, world, o, sittingWeeks));
     if (!menu.length) continue;
     const ok = menu.filter((o) => !o.sitting || sittingWeeks >= 3).filter((o) => o.id !== 'confidence_votes' || (state.house?.pendingVotes || []).some((v) => v.week >= Q.from && v.week <= Q.to));
     if (!ok.length) continue;
     const n = Math.min(ok.length, patron === 'caucus' || patron === 'donors' ? 2 : rng.int(2, 3));
     const items = rng.shuffle(ok).slice(0, n).map((o) => ({ id: `obj_${Q.id}_${patron}_${o.id}`, key: o.id, text: o.text, test: o.test, done: false }));
-    const set = { patron, quarter: Q.id, fromWeek: Q.from, toWeek: Q.to, items, status: 'open', startDonors: Math.round(p.money.donors.count) };
+    const set = { patron, quarter: Q.id, fromWeek: Q.from, toWeek: Q.to, items, status: 'open', startDonors: Math.round(p.money.donors.count), startLocal: Math.round((p.meters.local || 0) * 10) / 10 };
     p.objectives.push(set);
     issued.push(set);
   }
@@ -298,6 +300,7 @@ function itemDone(state, set, item, atEnd) {
     case 'confidence_all': return atEnd && (c.confidenceVotes?.missed || 0) === 0 && (c.confidenceVotes?.attended || 0) >= 1;
     case 'off_line_zero': return atEnd && (c.offLine || 0) === 0;
     case 'local_at_least': return atEnd && p.meters.local >= def.n;
+    case 'local_gain': { if (!atEnd) return false; const st = set.startLocal ?? 50; return st >= 80 ? p.meters.local >= st - 1 : p.meters.local >= st + def.n; }
     case 'donors_kept': return atEnd && p.money.donors.count >= set.startDonors - 1;
     default: return false;
   }

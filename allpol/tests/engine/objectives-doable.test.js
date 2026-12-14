@@ -34,7 +34,7 @@ function checkSet(g, pos, set, label) {
       case 'raised': case 'members': case 'exec': assert.ok(s.player.ridingId && !s.player.ridingDeferred, `${where}: a riding`); break;
       case 'caucus_all': case 'confidence_all': case 'casework_lt': assert.equal(pos, 'mp', where); break;
       case 'off_line_zero': assert.ok(['mp', 'senator'].includes(pos), `${where}: someone who votes`); break;
-      case 'local_at_least': assert.ok(s.player.ridingId, where); break;
+      case 'local_at_least': case 'local_gain': assert.ok(s.player.ridingId, where); break;
       case 'patron_at_least': case 'donors_kept': break;
       default: assert.fail(`${where}: an unknown test`);
     }

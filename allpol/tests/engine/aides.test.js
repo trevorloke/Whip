@@ -35,6 +35,7 @@ const slip = (g, o) => { const s = { id: `S-test-${g.state.inbox.slips.length}`,
 test('a fast-forward leaves nobody on read: every call, letter, request and card gets an outcome and a reply', async () => {
   const g = await atWrap(await game({ seed: 7 }));
   assert.equal(g.view('desk').canFastForward, true);
+  const fromWeek = g.week;
   const r = await ffBatch(g.state, g.world, g.gm, { maxWeeks: 6 });
   g.state = r.state;
   assert.ok(r.weeks.length >= 4, 'the weeks ran');
@@ -58,7 +59,8 @@ test('a fast-forward leaves nobody on read: every call, letter, request and card
   for (const t of replies) { assert.ok(t.split(/\s+/).length >= 25, `a reply is a real letter: ${t}`); assert.match(t, /Hollis/, 'it speaks for the member by name'); assert.ok(!/undefined|null|NaN|\$\{/.test(t), t); }
   assert.ok(new Set(replies).size >= replies.length - 1, 'no two replies are the same letter');
   // nobody who was answered is charged as ignored
-  const reasons = Object.values(g.state.ledger || {}).flat().flatMap((e) => (e.reasons || []).map((x) => x.label));
+  // (only the weeks the aides ran: what lapsed before the member went away is the member's own doing)
+  const reasons = Object.entries(g.state.ledger || {}).filter(([w]) => +w > fromWeek).flatMap(([, es]) => es).flatMap((e) => (e.reasons || []).map((x) => x.label));
   assert.ok(!reasons.some((l) => /Nobody called back/.test(l)), 'no constituent was left without a call');
   // held items wait for the player, with time to answer
   for (const s of g.state.inbox.slips.filter((x) => x.aide?.held && !x.answered)) assert.ok(s.lapseWeek >= g.week + 2, 'a held call waits two full weeks after the return');

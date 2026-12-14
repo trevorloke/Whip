@@ -370,7 +370,9 @@ function responsive(payload, world, { base, mood, intent, rng }) {
           : `You ${seen.what}, I hear. ${w === true ? 'Do not expect it to buy you anything here.' : 'I would not mention it, in your place.'}`);
   }
   parts.push(base);
-  if (!['ends_meeting', 'refuses', 'offers_deal', 'wants_something'].includes(intent) && !/\?\s*$/.test(base)) parts.push(pick(rng, press ? PRESS_BACK : BACK));
+  // a question back that fits the person asked: nobody asks a reporter or a player with no riding about their riding
+  const back = (press ? PRESS_BACK : BACK).filter((q) => ctx.riding || !/riding/.test(q));
+  if (!['ends_meeting', 'refuses', 'offers_deal', 'wants_something'].includes(intent) && !/\?\s*$/.test(base)) parts.push(pick(rng, back.length ? back : BACK));
   return parts.join(' ');
 }
 function worldResult(payload, world) {

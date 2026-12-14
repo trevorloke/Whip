@@ -622,14 +622,45 @@ export function raceAct(state, world, raceId, act, arg = null) {
   const rng = rngFor(state, 'race-act', race.id, act);
   const me = race.candidates.find((c) => c.id === (def.backer ? endorsed : p.id));
   let fx = [], text = '', gain = 0;
-  if (act === 'phones') { gain = 0.8 + attr(state, 'organization') / 5 + rng.normal(0, 0.4); text = 'Four days on the telephone. A dozen riding presidents say yes; a dozen more say "we\'ll see", which is not no.'; fx = [['stress', 1.5]]; }
-  if (act === 'tour') { gain = 0.6 + attr(state, 'retail') / 5 + rng.normal(0, 0.6); text = `Three provinces in five days. The halls are fuller than the organizers feared, especially in ${rng.pick(CITIES)}.`; fx = [['stress', 2.5], ['profile', 0.5]]; }
-  if (act === 'paper') { gain = 0.3 + attr(state, 'policy') / 6 + rng.normal(0, 0.3); text = 'The paper gets a respectful editorial and a quarrel with one rival camp, which is the better of the two.'; fx = [['profile', 0.6], ['press', 0.5], ['stress', 1]]; }
-  if (act === 'organize') { gain = 0.5 + attr(state, 'organization') / 8; text = `You deliver a list of committed delegates to ${nameOf(state, world, endorsed)}'s campaign. They know who brought it.`; fx = [['partyBase', 0.6], ['stress', 1]]; }
-  if (act === 'cover') { text = 'Your piece on the race runs with a photograph. Two campaigns call to complain, which means it was read.'; fx = [['press', 0.8], ['profile', 0.4]]; }
+  // batch 7: the week is told from the race itself: the candidate, the places, the delegates, how it went, who wrote it up
+  const cname = me ? nameOf(state, world, me.id) : 'your candidate';
+  const rival = race.candidates.filter((c) => c.id !== me?.id).sort((a, b) => b.support - a.support)[0];
+  const rname = rival ? nameOf(state, world, rival.id) : 'the front-runner';
+  const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter').sort((a, b) => a.id.localeCompare(b.id));
+  const rep = reps.length ? reps[rng.int(0, reps.length - 1)] : null;
+  const scribe = rep ? `${rep.name} of ${world.outletById?.[rep.outletId || rep.outlet]?.name || 'the Gallery'}` : 'the Canadian Press';
+  const city = rng.pick(CITIES), city2 = rng.pick(CITIES.filter((c) => c !== city));
+  const good = (g, hi) => g >= hi;
+  if (act === 'phones') {
+    gain = 0.8 + attr(state, 'organization') / 5 + rng.normal(0, 0.4); fx = [['stress', 1.5]];
+    const yes = Math.max(3, Math.round(gain * 8 + rng.int(0, 4)));
+    text = good(gain, 1.6) ? rng.pick([`Four days on the telephone. ${yes} riding presidents say yes, and two of them were counted for ${rname} last week.`, `${yes} delegates committed from the lists, most of them in ${city}. ${rname}'s people noticed by Thursday.`, `The calls went better than anyone hoped: ${yes} committed, and the president in ${city} offered to work the phones for you.`])
+      : rng.pick([`Four days on the telephone. ${yes} say yes; a dozen more say "we'll see", which is not no.`, `${yes} delegates from the lists, and a long call with a president in ${city} who wanted to talk about ${rname}.`, `Slow going: ${yes} committed, and three who had promised last month now want to meet ${rname} first.`]);
+  }
+  if (act === 'tour') {
+    gain = 0.6 + attr(state, 'retail') / 5 + rng.normal(0, 0.6); fx = [['stress', 2.5], ['profile', 0.5]];
+    const crowd = rng.int(8, 45) * 10;
+    text = good(gain, 1.5) ? rng.pick([`Three provinces in five days. ${crowd} in a church basement in ${city}, more than came out for ${rname}; ${scribe} wrote it up.`, `From ${city} to ${city2} by car. The halls were full, and ${scribe} called it the best week of the campaign.`, `${crowd} at the Legion in ${city} on a Tuesday night. ${scribe} was there and counted the chairs.`])
+      : rng.pick([`Three provinces in five days. ${crowd} in ${city}, fewer in ${city2}, and a flat tire outside both.`, `The hall in ${city} was half empty; ${scribe} said so. ${city2} was better.`, `A long week on the road from ${city} to ${city2}. Polite crowds, and the questions were all about ${rname}.`]);
+  }
+  if (act === 'paper') {
+    gain = 0.3 + attr(state, 'policy') / 6 + rng.normal(0, 0.3); fx = [['profile', 0.6], ['press', 0.5], ['stress', 1]];
+    text = good(gain, 0.9) ? rng.pick([`The paper gets a respectful editorial and a quarrel with ${rname}'s camp, which is the better of the two.`, `${scribe} gave the paper a column and called it the only costed idea in the race.`, `Three editorial boards read it. Two liked it, and ${rname} borrowed a page by Friday.`])
+      : rng.pick([`The paper landed on a busy news day. ${scribe} gave it four paragraphs.`, `${rname}'s people called the paper "a thesis looking for a party"; ${scribe} printed the line.`, `The paper reads well and was read by few. The delegates in ${city} asked about something else.`]);
+  }
+  if (act === 'organize') {
+    gain = 0.5 + attr(state, 'organization') / 8; fx = [['partyBase', 0.6], ['stress', 1]];
+    const n = Math.round(gain * 10 + rng.int(2, 9));
+    text = rng.pick([`You deliver ${n} committed delegates to ${cname}'s campaign, most of them from ${city}. They know who brought them.`, `A list of ${n} delegates to ${cname}'s organisers, signed and checked. ${rname}'s people had been calling the same names.`, `${n} delegates from ${city} and ${city2}, delivered to ${cname}. The campaign chairman rang to say thank you.`]);
+  }
+  if (act === 'cover') {
+    fx = [['press', 0.8], ['profile', 0.4]];
+    text = rng.pick([`Your piece on the race runs with a photograph from ${city}. Two campaigns call to complain, which means it was read.`, `Your piece on ${rname}'s week runs on page three. ${cname === 'your candidate' ? 'The other camps' : 'Every camp'} wants a correction; none is owed.`, `You file from ${city}: the crowds, the money, and a delegate who has changed sides twice. The desk runs every word.`, `A long piece on the delegate count, from ${city} and ${city2}. The campaign managers read it before breakfast.`]);
+  }
   if (me && gain) me.support = Math.max(1, me.support + gain);
   (race.acts ||= {})[state.week] = act;
   (race.events ||= []).push({ week: state.week, kind: 'you', cand: me?.id || null, text: `You: ${lowerKeep(def.label)}.` });
+  (race.actLog ||= []).push({ week: state.week, act, text, reporter: rep && text.includes(rep.name) ? rep.id : null, outlet: rep && text.includes(rep.name) ? rep.outletId || rep.outlet || null : null });
   logLive(state, { kind: 'race', what: { phones: `spent the week on the telephone to riding presidents, working the delegate lists for the ${pname(state, race.party)} leadership`, tour: `took the ${pname(state, race.party)} leadership campaign on the road, three provinces in five days`, paper: `released a policy paper in the ${pname(state, race.party)} leadership race`, organize: `organized delegates for ${nameOf(state, world, endorsed)} in the ${pname(state, race.party)} leadership race`, cover: `filed from the ${pname(state, race.party)} leadership trail` }[act], how: text });
   return { ok: true, text, effects: apply(state, fx, 'The leadership race'), gain: round(gain, 1) };
 }

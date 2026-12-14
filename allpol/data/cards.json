@@ -43,6 +43,9 @@
      "caseQueue": 1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -76,6 +79,9 @@
      "caseQueue": 1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -110,6 +116,9 @@
      "caseQueue": 0
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -140,6 +149,9 @@
      "local": -1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -175,6 +187,9 @@
      }
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -213,6 +228,9 @@
      "caseQueue": -1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -255,6 +273,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -293,6 +314,9 @@
      "local": 1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -326,6 +350,9 @@
      "caseQueue": 1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -364,6 +391,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -395,6 +425,9 @@
     "hours": 1,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -430,6 +463,9 @@
      "local": -1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -462,6 +498,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -499,6 +538,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -530,6 +572,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -560,6 +605,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -571,7 +619,7 @@
   "urgent": false,
   "expiresAfter": 2,
   "title": "A reporter calls",
-  "text": "A Gallery reporter says a story about your region is coming on Thursday and wants a comment before deadline.",
+  "text": "A Gallery reporter says a story touching your work is coming on Thursday and wants a comment before deadline. The question is pointed, and the story runs with you or without you.",
   "choices": [
    {
     "id": "comment",
@@ -592,6 +640,18 @@
      "press": -1
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "lobbyist",
+   "union",
+   "business"
   ]
  },
  {
@@ -633,6 +693,10 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp",
+   "senator"
   ]
  },
  {
@@ -664,6 +728,12 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor"
   ]
  },
  {
@@ -695,6 +765,12 @@
      "local": -1
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor"
   ]
  },
  {
@@ -726,6 +802,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -763,6 +842,13 @@
      "local": -1
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor",
+   "senator"
   ]
  },
  {
@@ -796,6 +882,12 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor"
   ]
  },
  {
@@ -807,7 +899,7 @@
   "urgent": false,
   "expiresAfter": 4,
   "title": "Rotary wants a speaker",
-  "text": "The Rotary Club needs a speaker for Thursday lunch: \"Ottawa, the minority and you\".",
+  "text": "The Rotary Club needs a speaker for Thursday lunch on \"Ottawa, the minority and the rest of us\". Eighty members, a head table and the weekly's photographer.",
   "choices": [
    {
     "id": "go",
@@ -826,6 +918,15 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor",
+   "senator",
+   "union",
+   "business"
   ]
  },
  {
@@ -861,6 +962,10 @@
      "local": -1
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate"
   ]
  },
  {
@@ -894,6 +999,12 @@
      "local": 1
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor"
   ]
  },
  {
@@ -930,6 +1041,12 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "mla",
+   "mayor"
   ]
  },
  {
@@ -964,6 +1081,10 @@
      "local": 1
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "senator"
   ]
  },
  {
@@ -995,6 +1116,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1028,6 +1152,9 @@
      "caucus": -1
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1061,6 +1188,9 @@
      "leader": -2
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1097,6 +1227,10 @@
      }
     }
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate"
   ]
  },
  {
@@ -1130,6 +1264,9 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1170,6 +1307,9 @@
      }
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1209,6 +1349,9 @@
      }
     }
    }
+  ],
+  "positions": [
+   "mp"
   ]
  },
  {
@@ -1240,6 +1383,17 @@
     "hours": 0,
     "effects": {}
    }
+  ],
+  "positions": [
+   "mp",
+   "candidate",
+   "senator",
+   "staffer",
+   "organiser",
+   "mla",
+   "mayor",
+   "union",
+   "business"
   ]
  },
  {
@@ -1276,6 +1430,2184 @@
       "role": "local_rival",
       "amount": -2
      }
+    }
+   }
+  ],
+  "positions": [
+   "mp"
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_ratepayers",
+  "kind": "position",
+  "positions": [
+   "mayor"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A ratepayers' delegation",
+  "text": "Forty ratepayers fill the council chamber about the mill rate, with a petition and a lawyer's letter. The chairman of the association wants the mayor, not the clerk.",
+  "choices": [
+   {
+    "id": "meet",
+    "label": "Hear them out in the chamber (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.council": 3,
+     "stress": 1
+    }
+   },
+   {
+    "id": "clerk",
+    "label": "Leave it to the clerk",
+    "hours": 0,
+    "effects": {
+     "patron.council": -2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_snowplough",
+  "kind": "position",
+  "positions": [
+   "mayor"
+  ],
+  "weight": 2,
+  "eligibility": {
+   "months": [
+    "11",
+    "12",
+    "01",
+    "02",
+    "03"
+   ]
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The snowploughs are on strike",
+  "text": "The outside workers walked out at midnight and four inches of snow came down at two. The phones at City Hall have not stopped.",
+  "choices": [
+   {
+    "id": "table",
+    "label": "Sit down with the local yourself (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.council": 2,
+     "groups": {
+      "labour": 1
+     }
+    }
+   },
+   {
+    "id": "hold",
+    "label": "Hold the line and hire contractors (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.council": 1,
+     "groups": {
+      "labour": -2,
+      "business": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_arena_roof",
+  "kind": "position",
+  "positions": [
+   "mayor"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The arena roof",
+  "text": "The engineer's report on the arena roof arrived on a Friday afternoon. It is worse than anyone said, and the hockey season starts in a month.",
+  "choices": [
+   {
+    "id": "close",
+    "label": "Close it and call Ottawa (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.council": 2,
+     "profile": 1
+    }
+   },
+   {
+    "id": "patch",
+    "label": "Patch it and hope (1 h)",
+    "hours": 1,
+    "effects": {
+     "patron.council": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_developer",
+  "kind": "position",
+  "positions": [
+   "mayor"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A developer with a plan",
+  "text": "A developer from Toronto wants to rezone the old fairgrounds for a shopping plaza. Half of council likes the taxes; the other half likes the fairgrounds.",
+  "choices": [
+   {
+    "id": "back",
+    "label": "Back the plaza (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.council": 1,
+     "groups": {
+      "business": 1
+     },
+     "rumour": 0.3
+    }
+   },
+   {
+    "id": "refuse",
+    "label": "Keep the fairgrounds (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.council": 2,
+     "groups": {
+      "business": -1
+     }
+    }
+   },
+   {
+    "id": "study",
+    "label": "Send it to a study",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_twin_town",
+  "kind": "position",
+  "positions": [
+   "mayor"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A twin-town delegation",
+  "text": "The mayor of your twin town in France arrives on Tuesday with six councillors and a crate of wine. Somebody has to show them the town.",
+  "choices": [
+   {
+    "id": "host",
+    "label": "Host them yourself (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.council": 1,
+     "profile": 1,
+     "stress": 1
+    }
+   },
+   {
+    "id": "deputy",
+    "label": "Send the deputy mayor",
+    "hours": 0,
+    "effects": {
+     "patron.council": -0.5
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_water_main",
+  "kind": "position",
+  "positions": [
+   "mayor"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A water main breaks",
+  "text": "The main under Water Street burst at six in the morning. The bakery is flooded and the hospital is on bottled water.",
+  "choices": [
+   {
+    "id": "scene",
+    "label": "Go to the scene and stay (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.council": 3,
+     "profile": 1
+    }
+   },
+   {
+    "id": "statement",
+    "label": "A statement from City Hall",
+    "hours": 0,
+    "effects": {
+     "patron.council": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_pmb_second",
+  "kind": "position",
+  "positions": [
+   "mla"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Your bill needs a seconder",
+  "text": "Your private member's bill comes up on Thursday afternoon and nobody has agreed to second it. The House leader says it is up to you.",
+  "choices": [
+   {
+    "id": "rounds",
+    "label": "Work the members' lounge (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.legislature": 3
+    }
+   },
+   {
+    "id": "drop",
+    "label": "Let it die on the Order Paper",
+    "hours": 0,
+    "effects": {
+     "patron.legislature": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_fed_prov",
+  "kind": "position",
+  "positions": [
+   "mla"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A federal-provincial row",
+  "text": "Ottawa has cut the transfer for hospital beds and the Premier wants backbenchers on the radio blaming Ottawa. Your federal cousins are in the House of Commons, and they are listening.",
+  "choices": [
+   {
+    "id": "radio",
+    "label": "Go on the radio for the Premier (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.legislature": 2,
+     "caucus": -1,
+     "profile": 1
+    }
+   },
+   {
+    "id": "quiet",
+    "label": "Stay quiet (0 h)",
+    "hours": 0,
+    "effects": {
+     "patron.legislature": -1,
+     "caucus": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_riding_school",
+  "kind": "position",
+  "positions": [
+   "mla"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The school board's list",
+  "text": "The school board chairman has a list of three schools that need roofs and one that needs closing. He wants to know which you will fight for.",
+  "choices": [
+   {
+    "id": "fight",
+    "label": "Fight for the roofs (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.legislature": 1,
+     "groups": {
+      "education": 1
+     }
+    }
+   },
+   {
+    "id": "close",
+    "label": "Back the closing (1 h)",
+    "hours": 1,
+    "effects": {
+     "patron.legislature": 2,
+     "groups": {
+      "education": -1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_estimates_night",
+  "kind": "position",
+  "positions": [
+   "mla"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Estimates until midnight",
+  "text": "The legislature sits late on the ministry's estimates. The whip wants bodies in the chamber, and the minister wants friendly questions.",
+  "choices": [
+   {
+    "id": "sit",
+    "label": "Sit until midnight (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.legislature": 3,
+     "stress": 1
+    }
+   },
+   {
+    "id": "home",
+    "label": "Go home to the riding",
+    "hours": 0,
+    "effects": {
+     "patron.legislature": -2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_federal_nomination",
+  "kind": "position",
+  "positions": [
+   "mla"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A federal riding is open",
+  "text": "The federal association in a neighbouring riding has no candidate. Two of its executive drove to the capital to ask whether you have ever thought about Ottawa.",
+  "choices": [
+   {
+    "id": "lunch",
+    "label": "Have lunch with them (2 h)",
+    "hours": 2,
+    "effects": {
+     "partyBase": 1,
+     "profile": 1
+    }
+   },
+   {
+    "id": "no",
+    "label": "Say the legislature needs you",
+    "hours": 0,
+    "effects": {
+     "patron.legislature": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cabinet_rumour",
+  "kind": "position",
+  "positions": [
+   "mla"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A shuffle rumour",
+  "text": "The Premier's office has called three backbenchers this week. You were not one of them, yet.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Call the Premier's chief of staff (1 h)",
+    "hours": 1,
+    "effects": {
+     "patron.legislature": 1,
+     "rumour": 0.2
+    }
+   },
+   {
+    "id": "wait",
+    "label": "Wait by the telephone",
+    "hours": 0,
+    "effects": {
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_wildcat",
+  "kind": "position",
+  "positions": [
+   "union"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A wildcat walkout",
+  "text": "The night shift at the bearing plant walked out at three in the morning over a firing. It is illegal under the contract, and the company has a lawyer at the labour board by nine.",
+  "choices": [
+   {
+    "id": "back",
+    "label": "Stand with them at the gate (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.members": 3,
+     "groups": {
+      "labour": 1,
+      "business": -1
+     },
+     "press": 1
+    }
+   },
+   {
+    "id": "order",
+    "label": "Order them back and grieve it (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.members": -2,
+     "groups": {
+      "business": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_plant_closure",
+  "kind": "position",
+  "positions": [
+   "union"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A plant closure",
+  "text": "Head office in Cleveland announced the plant will close in ninety days. Four hundred members, and the youngest has eleven years in.",
+  "choices": [
+   {
+    "id": "fight",
+    "label": "Fight it: rally, the minister, the cameras (6 h)",
+    "hours": 6,
+    "effects": {
+     "patron.members": 4,
+     "profile": 2,
+     "stress": 2
+    }
+   },
+   {
+    "id": "severance",
+    "label": "Bargain the best severance (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.members": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_strike_vote",
+  "kind": "position",
+  "positions": [
+   "union"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A strike vote",
+  "text": "Bargaining has gone nowhere for eleven weeks. The executive wants a strike vote on Sunday; the members want to know what their president recommends.",
+  "choices": [
+   {
+    "id": "recommend",
+    "label": "Recommend a strike mandate (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.members": 3,
+     "groups": {
+      "business": -1
+     }
+    }
+   },
+   {
+    "id": "more",
+    "label": "Ask for two more weeks at the table (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.members": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_raid",
+  "kind": "position",
+  "positions": [
+   "union"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A raid from the other union",
+  "text": "An international union is signing cards in your biggest local. The organiser has a car, an expense account and a grievance list.",
+  "choices": [
+   {
+    "id": "meet",
+    "label": "Meet the local executive (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.members": 3
+    }
+   },
+   {
+    "id": "ignore",
+    "label": "Trust the members",
+    "hours": 0,
+    "effects": {
+     "patron.members": -2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_backto_work",
+  "kind": "position",
+  "positions": [
+   "union"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Back-to-work legislation",
+  "text": "Ottawa is talking about back-to-work legislation for the postal workers. The Federation wants every union president on a platform this weekend.",
+  "choices": [
+   {
+    "id": "speak",
+    "label": "Speak at the rally (3 h)",
+    "hours": 3,
+    "effects": {
+     "groups": {
+      "labour": 1
+     },
+     "press": 1,
+     "profile": 1
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Send a message of support",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_safety",
+  "kind": "position",
+  "positions": [
+   "union"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A man hurt on the line",
+  "text": "A press operator lost two fingers on the night shift. The company says he removed the guard; the men on the line say the guard was never there.",
+  "choices": [
+   {
+    "id": "inspect",
+    "label": "Bring in the inspector and the press (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.members": 3,
+     "press": 1,
+     "groups": {
+      "business": -1
+     }
+    }
+   },
+   {
+    "id": "grieve",
+    "label": "File the grievance (1 h)",
+    "hours": 1,
+    "effects": {
+     "patron.members": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_leaders_dinner",
+  "kind": "position",
+  "positions": [
+   "business"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The leader's dinner",
+  "text": "The party's finance chairman wants a table of ten at the leader's dinner, and he would like the names of the other nine by Friday.",
+  "choices": [
+   {
+    "id": "fill",
+    "label": "Fill the table (3 h)",
+    "hours": 3,
+    "effects": {
+     "partyBase": 2,
+     "donors": 10,
+     "money.personal": -1000
+    }
+   },
+   {
+    "id": "two",
+    "label": "Buy two seats",
+    "hours": 0,
+    "effects": {
+     "money.personal": -250
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_layoffs",
+  "kind": "position",
+  "positions": [
+   "business"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Layoffs at the plant",
+  "text": "The bank wants the payroll cut by a tenth before it renews the line of credit. The union president has already heard.",
+  "choices": [
+   {
+    "id": "cut",
+    "label": "Cut, and tell the town yourself (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.board": 2,
+     "groups": {
+      "labour": -2
+     }
+    }
+   },
+   {
+    "id": "fight",
+    "label": "Go to the bank and fight for time (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.board": -1,
+     "groups": {
+      "labour": 1
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_takeover",
+  "kind": "position",
+  "positions": [
+   "business"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A takeover offer",
+  "text": "A conglomerate in Montreal has offered a third above the share price. The board meets on Monday and the founder's family will not take your calls.",
+  "choices": [
+   {
+    "id": "board",
+    "label": "Prepare the board (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.board": 3,
+     "stress": 1
+    }
+   },
+   {
+    "id": "sell",
+    "label": "Recommend the sale",
+    "hours": 0,
+    "effects": {
+     "patron.board": -1,
+     "money.personal": 20000
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_tariff",
+  "kind": "position",
+  "positions": [
+   "business"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A tariff in Washington",
+  "text": "Congress is talking about a duty on your product. The Canadian embassy says it can do nothing without an industry delegation.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Lead the delegation (6 h)",
+    "hours": 6,
+    "effects": {
+     "profile": 2,
+     "groups": {
+      "business": 1
+     }
+    }
+   },
+   {
+    "id": "letter",
+    "label": "Write to the minister",
+    "hours": 1,
+    "effects": {
+     "groups": {
+      "business": 0.5
+     }
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_chamber_chair",
+  "kind": "position",
+  "positions": [
+   "business"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The Chamber wants a chairman",
+  "text": "The Chamber of Commerce nominating committee wants you as next year's president. It means every Tuesday lunch for a year.",
+  "choices": [
+   {
+    "id": "yes",
+    "label": "Accept (2 h)",
+    "hours": 2,
+    "effects": {
+     "groups": {
+      "business": 1
+     },
+     "profile": 1
+    }
+   },
+   {
+    "id": "no",
+    "label": "Decline with thanks",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_donation",
+  "kind": "position",
+  "positions": [
+   "business"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A cheque for the other side",
+  "text": "The other party's fundraiser called. Half your board gives to both sides, as a matter of prudence.",
+  "choices": [
+   {
+    "id": "both",
+    "label": "Give to both (1 h)",
+    "hours": 1,
+    "effects": {
+     "money.personal": -500,
+     "partyBase": -1,
+     "groups": {
+      "business": 0.5
+     }
+    }
+   },
+   {
+    "id": "ours",
+    "label": "Give only to your own",
+    "hours": 0,
+    "effects": {
+     "partyBase": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_client_angry",
+  "kind": "position",
+  "positions": [
+   "lobbyist"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A client wants results",
+  "text": "The president of your biggest client has read the regulation in the Gazette and wants to know what, exactly, the retainer bought.",
+  "choices": [
+   {
+    "id": "report",
+    "label": "Fly to head office with a report (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.clients": 3
+    }
+   },
+   {
+    "id": "letter",
+    "label": "Send a two-page memo",
+    "hours": 1,
+    "effects": {
+     "patron.clients": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_coalition",
+  "kind": "position",
+  "positions": [
+   "lobbyist"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Four firms, one problem",
+  "text": "Four firms in the same industry have the same problem with the same department and four different lawyers. They might pay you to be their one voice.",
+  "choices": [
+   {
+    "id": "build",
+    "label": "Put them in one room (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.clients": 3,
+     "money.personal": 3000
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Too many masters",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_registry",
+  "kind": "position",
+  "positions": [
+   "lobbyist"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Who are you working for?",
+  "text": "A reporter has noticed you lunching with a minister's executive assistant and wants to know who your clients are.",
+  "choices": [
+   {
+    "id": "say",
+    "label": "Tell him, on the record (1 h)",
+    "hours": 1,
+    "effects": {
+     "press": 1,
+     "patron.clients": -1
+    }
+   },
+   {
+    "id": "none",
+    "label": "No comment",
+    "hours": 0,
+    "effects": {
+     "press": -1,
+     "rumour": 0.3
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_reception",
+  "kind": "position",
+  "positions": [
+   "lobbyist"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A reception in Room 200",
+  "text": "The industry association wants a reception in the West Block with every member of the committee. The invitations must go out by Wednesday.",
+  "choices": [
+   {
+    "id": "host",
+    "label": "Organise it (5 h)",
+    "hours": 5,
+    "effects": {
+     "caucus": 2,
+     "money.personal": -800
+    }
+   },
+   {
+    "id": "skip",
+    "label": "Skip it this session",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_former_staffer",
+  "kind": "position",
+  "positions": [
+   "lobbyist"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A former staffer wants a job",
+  "text": "A minister's former chief of staff wants to join your firm. He knows every door in the Langevin Block, and every reporter knows him.",
+  "choices": [
+   {
+    "id": "hire",
+    "label": "Hire him (2 h)",
+    "hours": 2,
+    "effects": {
+     "caucus": 2,
+     "rumour": 0.4,
+     "money.personal": -3000
+    }
+   },
+   {
+    "id": "no",
+    "label": "Wish him well",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_brief_due",
+  "kind": "position",
+  "positions": [
+   "lobbyist"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A brief due Friday",
+  "text": "The committee wants written submissions by Friday noon. Your client's lawyers have sent forty pages; the committee will read four.",
+  "choices": [
+   {
+    "id": "write",
+    "label": "Rewrite it in four pages (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.clients": 3
+    }
+   },
+   {
+    "id": "send",
+    "label": "Send the forty",
+    "hours": 0,
+    "effects": {
+     "patron.clients": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_gaffe",
+  "kind": "position",
+  "positions": [
+   "staffer"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The principal's 11 p.m. gaffe",
+  "text": "Your principal said something at a riding dinner that is now on the eleven o'clock news. The phones start at six; the Gallery wants a clarification by seven.",
+  "choices": [
+   {
+    "id": "clean",
+    "label": "Write the clarification and the lines (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.principal": 3,
+     "stress": 2
+    }
+   },
+   {
+    "id": "nothing",
+    "label": "Say nothing and let it pass",
+    "hours": 0,
+    "effects": {
+     "patron.principal": -2,
+     "press": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_scrum_prep",
+  "kind": "position",
+  "positions": [
+   "staffer"
+  ],
+  "weight": 2,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A hostile scrum on Thursday",
+  "text": "The story about the department's contracts is not going away. Your principal walks out of the chamber into the cameras on Thursday.",
+  "choices": [
+   {
+    "id": "prep",
+    "label": "Prep with three hard questions (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.principal": 2
+    }
+   },
+   {
+    "id": "hope",
+    "label": "Hope they ask about something else",
+    "hours": 0,
+    "effects": {
+     "patron.principal": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_leak_hunt",
+  "kind": "position",
+  "positions": [
+   "staffer"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Who leaked the memo?",
+  "text": "A memo from your office is in the Globe. Your principal wants to know who leaked it, and is looking at the staff.",
+  "choices": [
+   {
+    "id": "find",
+    "label": "Find out, quietly (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.principal": 2,
+     "stress": 1
+    }
+   },
+   {
+    "id": "own",
+    "label": "Say it might have been your drafts folder",
+    "hours": 0,
+    "effects": {
+     "patron.principal": -2,
+     "caucus": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_weekend_speech",
+  "kind": "position",
+  "positions": [
+   "staffer"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A speech by Saturday",
+  "text": "Your principal is speaking to the provincial convention on Saturday night. The draft from the research office is twelve pages of statistics.",
+  "choices": [
+   {
+    "id": "write",
+    "label": "Rewrite it overnight (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.principal": 3,
+     "stress": 1
+    }
+   },
+   {
+    "id": "trim",
+    "label": "Cut it to six pages (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.principal": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_headhunt",
+  "kind": "position",
+  "positions": [
+   "staffer"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "An offer from another office",
+  "text": "A minister's chief of staff has offered you a job: more money, a bigger office and a principal on the way up.",
+  "choices": [
+   {
+    "id": "talk",
+    "label": "Hear them out (1 h)",
+    "hours": 1,
+    "effects": {
+     "caucus": 1,
+     "patron.principal": -1
+    }
+   },
+   {
+    "id": "loyal",
+    "label": "Tell your principal about it",
+    "hours": 0,
+    "effects": {
+     "patron.principal": 2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_tour_advance",
+  "kind": "position",
+  "positions": [
+   "staffer"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Advance for the tour",
+  "text": "Your principal's regional tour leaves Monday and nobody has checked the halls, the hotels or the local candidates.",
+  "choices": [
+   {
+    "id": "advance",
+    "label": "Do the advance yourself (6 h)",
+    "hours": 6,
+    "effects": {
+     "patron.principal": 3,
+     "stress": 1
+    }
+   },
+   {
+    "id": "phone",
+    "label": "Do it by telephone (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.principal": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_contested_nom",
+  "kind": "position",
+  "positions": [
+   "organiser"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A contested nomination meeting",
+  "text": "Two candidates have signed up four hundred instant members each for Saturday's nomination meeting in a riding you need to win. One of them has a brother on the national executive.",
+  "choices": [
+   {
+    "id": "chair",
+    "label": "Go and run the meeting straight (6 h)",
+    "hours": 6,
+    "effects": {
+     "patron.director": 3,
+     "partyBase": 1,
+     "stress": 2
+    }
+   },
+   {
+    "id": "phone",
+    "label": "Settle it by telephone (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.director": 1,
+     "rumour": 0.2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_lists_missing",
+  "kind": "position",
+  "positions": [
+   "organiser"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The lists have gone missing",
+  "text": "The membership lists for three ridings left the provincial office in someone's car and have not come back.",
+  "choices": [
+   {
+    "id": "chase",
+    "label": "Chase them down (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.director": 2
+    }
+   },
+   {
+    "id": "rebuild",
+    "label": "Rebuild from the receipts (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.director": 3,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_candidate_school",
+  "kind": "position",
+  "positions": [
+   "organiser"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A candidates' school",
+  "text": "Twenty new candidates arrive in Ottawa on Friday for a weekend on canvassing, money and the media. The speakers have not been confirmed.",
+  "choices": [
+   {
+    "id": "run",
+    "label": "Run the weekend (6 h)",
+    "hours": 6,
+    "effects": {
+     "patron.director": 3,
+     "partyBase": 2
+    }
+   },
+   {
+    "id": "half",
+    "label": "Do the Saturday (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.director": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_riding_feud",
+  "kind": "position",
+  "positions": [
+   "organiser"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A riding association at war",
+  "text": "The president and the treasurer of a riding association have stopped speaking, and the bank account needs both signatures.",
+  "choices": [
+   {
+    "id": "mediate",
+    "label": "Drive out and mediate (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.director": 2,
+     "partyBase": 1
+    }
+   },
+   {
+    "id": "trustee",
+    "label": "Put the association under trusteeship",
+    "hours": 1,
+    "effects": {
+     "patron.director": 1,
+     "partyBase": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_by_volunteers",
+  "kind": "position",
+  "positions": [
+   "organiser"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Volunteers for the by-election",
+  "text": "The party's candidate in a by-election has forty volunteers and needs two hundred by polling day.",
+  "choices": [
+   {
+    "id": "bus",
+    "label": "Organise buses from the cities (4 h)",
+    "hours": 4,
+    "effects": {
+     "patron.director": 2,
+     "partyBase": 2
+    }
+   },
+   {
+    "id": "phone",
+    "label": "A phone tree (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.director": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_convention_hall",
+  "kind": "position",
+  "positions": [
+   "organiser"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The convention hall",
+  "text": "The hotel has double-booked the ballroom for the policy convention with a dental association. The convention is in five weeks.",
+  "choices": [
+   {
+    "id": "fix",
+    "label": "Find another hall (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.director": 2
+    }
+   },
+   {
+    "id": "share",
+    "label": "Share the hotel with the dentists",
+    "hours": 0,
+    "effects": {
+     "patron.director": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_scoop",
+  "kind": "position",
+  "positions": [
+   "media"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A scoop with a catch",
+  "text": "A source in a minister's office offers you the cabinet document everyone wants, on one condition: you hold it until Monday, after the minister's announcement.",
+  "choices": [
+   {
+    "id": "hold",
+    "label": "Take it and hold it (2 h)",
+    "hours": 2,
+    "effects": {
+     "patron.editor": 1,
+     "press": 1
+    }
+   },
+   {
+    "id": "run",
+    "label": "Get it from someone else and run it now (5 h)",
+    "hours": 5,
+    "effects": {
+     "patron.editor": 3,
+     "press": -1
+    }
+   },
+   {
+    "id": "pass",
+    "label": "Pass",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_editor_spike",
+  "kind": "position",
+  "positions": [
+   "media"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The desk spiked your story",
+  "text": "The night editor cut your story to four paragraphs to make room for a hockey trade. The minister's office noticed what was cut.",
+  "choices": [
+   {
+    "id": "fight",
+    "label": "Fight for it in the morning meeting (1 h)",
+    "hours": 1,
+    "effects": {
+     "patron.editor": -1,
+     "patron.readers": 1
+    }
+   },
+   {
+    "id": "rewrite",
+    "label": "Rewrite it for the weekend (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.editor": 2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_libel",
+  "kind": "position",
+  "positions": [
+   "media"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A lawyer's letter",
+  "text": "A businessman you named in last week's story has sent the publisher a lawyer's letter. The publisher wants your notes on his desk by noon.",
+  "choices": [
+   {
+    "id": "notes",
+    "label": "Go through the notes with the lawyer (3 h)",
+    "hours": 3,
+    "effects": {
+     "patron.editor": 1,
+     "stress": 2
+    }
+   },
+   {
+    "id": "stand",
+    "label": "Stand by the story",
+    "hours": 0,
+    "effects": {
+     "patron.editor": -1,
+     "press": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_panel",
+  "kind": "position",
+  "positions": [
+   "media"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A Sunday panel",
+  "text": "The CBC wants a Gallery reporter on its Sunday political panel, across from a columnist who thinks you are a fool.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Do the panel (3 h)",
+    "hours": 3,
+    "effects": {
+     "profile": 2,
+     "patron.readers": 1
+    }
+   },
+   {
+    "id": "no",
+    "label": "Stay in print",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_junket",
+  "kind": "position",
+  "positions": [
+   "media"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A free trip",
+  "text": "A Crown corporation offers the Gallery a free trip to see its new plant in the north. Your paper's rule is that the paper pays.",
+  "choices": [
+   {
+    "id": "pay",
+    "label": "Go, and bill the paper (8 h)",
+    "hours": 8,
+    "effects": {
+     "patron.editor": 1,
+     "press": 1
+    }
+   },
+   {
+    "id": "decline",
+    "label": "Decline",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_source_burned",
+  "kind": "position",
+  "positions": [
+   "media"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A source in trouble",
+  "text": "Your best source in a minister's office has been called in by the deputy minister about a leak. She wants to know whether you will protect her.",
+  "choices": [
+   {
+    "id": "protect",
+    "label": "Protect her, whatever it costs (2 h)",
+    "hours": 2,
+    "effects": {
+     "press": 2,
+     "patron.editor": -1
+    }
+   },
+   {
+    "id": "distance",
+    "label": "Keep your distance",
+    "hours": 0,
+    "effects": {
+     "press": -2
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_senate_amend",
+  "kind": "position",
+  "positions": [
+   "senator"
+  ],
+  "weight": 2,
+  "eligibility": {
+   "sitting": true
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "An amendment from the Senate",
+  "text": "A bill from the House has a section that would hit your region hard. A Senate amendment would send it back to the Commons, and the government would not thank you.",
+  "choices": [
+   {
+    "id": "move",
+    "label": "Move the amendment (4 h)",
+    "hours": 4,
+    "effects": {
+     "profile": 2,
+     "caucus": -1
+    }
+   },
+   {
+    "id": "speak",
+    "label": "Speak, but vote for the bill (2 h)",
+    "hours": 2,
+    "effects": {
+     "caucus": 1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_senate_travel",
+  "kind": "position",
+  "positions": [
+   "senator"
+  ],
+  "weight": 2,
+  "eligibility": {
+   "sitting": false
+  },
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A committee trip",
+  "text": "The committee on foreign affairs travels to Brussels in the recess. A seat is open, and the region would like you home.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go (16 h)",
+    "hours": 16,
+    "effects": {
+     "profile": 1,
+     "caucus": 1,
+     "family": -2
+    }
+   },
+   {
+    "id": "home",
+    "label": "Stay home",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_senate_reform",
+  "kind": "position",
+  "positions": [
+   "senator"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Abolish the Senate?",
+  "text": "A provincial premier says the Senate should be abolished. A reporter wants a senator to say why it should not be.",
+  "choices": [
+   {
+    "id": "defend",
+    "label": "Defend it on the record (2 h)",
+    "hours": 2,
+    "effects": {
+     "press": 1,
+     "profile": 1
+    }
+   },
+   {
+    "id": "reform",
+    "label": "Say it should be elected (2 h)",
+    "hours": 2,
+    "effects": {
+     "profile": 2,
+     "caucus": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_senate_fundraiser",
+  "kind": "position",
+  "positions": [
+   "senator"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The party wants your Rolodex",
+  "text": "The party's chief fundraiser asks for an evening of your telephone time and your list of old friends.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Make the calls (3 h)",
+    "hours": 3,
+    "effects": {
+     "partyBase": 2,
+     "donors": 8
+    }
+   },
+   {
+    "id": "no",
+    "label": "Plead the committee",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_senate_region_case",
+  "kind": "position",
+  "positions": [
+   "senator"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A case from home",
+  "text": "A harbour commission from your region wants its senator to see the minister about a breakwater the department has forgotten.",
+  "choices": [
+   {
+    "id": "see",
+    "label": "Take them to the minister (3 h)",
+    "hours": 3,
+    "effects": {
+     "profile": 1,
+     "caucus": 1
+    }
+   },
+   {
+    "id": "letter",
+    "label": "Write a letter",
+    "hours": 1,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_senate_attendance",
+  "kind": "position",
+  "positions": [
+   "senator"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Attendance in the Senate",
+  "text": "A columnist has published the attendance records of every senator. Yours is not the worst.",
+  "choices": [
+   {
+    "id": "more",
+    "label": "Be in the chamber every sitting day (4 h)",
+    "hours": 4,
+    "effects": {
+     "press": 1,
+     "caucus": 1
+    }
+   },
+   {
+    "id": "ignore",
+    "label": "Ignore it",
+    "hours": 0,
+    "effects": {
+     "press": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cand_nomination",
+  "kind": "position",
+  "positions": [
+   "candidate"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A rival for the nomination",
+  "text": "A local lawyer is signing up members for the nomination meeting. The association president says it is open; the association president is his cousin.",
+  "choices": [
+   {
+    "id": "sign",
+    "label": "Sign up members of your own (4 h)",
+    "hours": 4,
+    "effects": {
+     "association": 2,
+     "local": 1
+    }
+   },
+   {
+    "id": "ignore",
+    "label": "Trust your friends",
+    "hours": 0,
+    "effects": {
+     "association": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cand_debate",
+  "kind": "position",
+  "positions": [
+   "candidate"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "A debate at the high school",
+  "text": "The high school's student council wants all the declared candidates on stage on Thursday afternoon.",
+  "choices": [
+   {
+    "id": "go",
+    "label": "Go (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "groups": {
+      "education": 1
+     }
+    }
+   },
+   {
+    "id": "regret",
+    "label": "Regrets",
+    "hours": 0,
+    "effects": {
+     "local": -0.5
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cand_sign",
+  "kind": "position",
+  "positions": [
+   "candidate"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Lawn signs before the writ",
+  "text": "The sign chairman wants to know how many signs to order, and who pays.",
+  "choices": [
+   {
+    "id": "order",
+    "label": "Order a thousand and pay a deposit (1 h)",
+    "hours": 1,
+    "effects": {
+     "association": 1,
+     "money.personal": -400
+    }
+   },
+   {
+    "id": "wait",
+    "label": "Wait for the writ",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cand_coffee",
+  "kind": "position",
+  "positions": [
+   "candidate"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "Coffee parties",
+  "text": "Your campaign manager has twelve households willing to host coffee parties if you will come to each.",
+  "choices": [
+   {
+    "id": "all",
+    "label": "Do six this week (6 h)",
+    "hours": 6,
+    "effects": {
+     "local": 2,
+     "stress": 1
+    }
+   },
+   {
+    "id": "two",
+    "label": "Do two (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 0.8
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cand_incumbent",
+  "kind": "position",
+  "positions": [
+   "candidate"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The incumbent's newsletter",
+  "text": "The sitting member's newsletter landed in every mailbox, and it takes credit for a bridge you think his government delayed.",
+  "choices": [
+   {
+    "id": "answer",
+    "label": "Answer it in the weekly (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1,
+     "press": 1
+    }
+   },
+   {
+    "id": "let",
+    "label": "Let it go",
+    "hours": 0,
+    "effects": {}
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "pcard_cand_money",
+  "kind": "position",
+  "positions": [
+   "candidate"
+  ],
+  "weight": 2,
+  "eligibility": {},
+  "urgent": false,
+  "expiresAfter": 3,
+  "title": "The official agent needs money",
+  "text": "Your official agent says the campaign account has eleven hundred dollars and the printer wants three thousand.",
+  "choices": [
+   {
+    "id": "call",
+    "label": "Call the donors (3 h)",
+    "hours": 3,
+    "effects": {
+     "association": 1,
+     "money.riding": 1500
+    }
+   },
+   {
+    "id": "own",
+    "label": "Lend it from your own pocket",
+    "hours": 0,
+    "effects": {
+     "money.personal": -2000,
+     "money.riding": 2000
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "card_test_plant",
+  "kind": "riding_test",
+  "positions": [
+   "mp",
+   "candidate"
+  ],
+  "weight": 0,
+  "eligibility": {},
+  "urgent": true,
+  "expiresAfter": 2,
+  "title": "The plant is closing",
+  "text": "Head office has announced that the plant will close. It is the biggest payroll in the riding, and the town wants to know what its member is going to do, today.",
+  "choices": [
+   {
+    "id": "gate",
+    "label": "Be at the gate at shift change, and stay (6 h)",
+    "hours": 6,
+    "effects": {
+     "local": 3,
+     "groups": {
+      "labour": 1
+     },
+     "stress": 2
+    }
+   },
+   {
+    "id": "minister",
+    "label": "Get the minister on the telephone (2 h)",
+    "hours": 2,
+    "effects": {
+     "local": 1.5
+    }
+   },
+   {
+    "id": "statement",
+    "label": "A statement from the office",
+    "hours": 0,
+    "effects": {
+     "local": -1
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "card_test_scandal",
+  "kind": "riding_test",
+  "positions": [
+   "mp",
+   "candidate"
+  ],
+  "weight": 0,
+  "eligibility": {},
+  "urgent": true,
+  "expiresAfter": 2,
+  "title": "A scandal close to home",
+  "text": "The riding association's treasurer has been charged with taking money from the seniors' housing fund. He was at your side on election night, and the photograph is on the front of the weekly.",
+  "choices": [
+   {
+    "id": "face",
+    "label": "Face it at a public meeting (4 h)",
+    "hours": 4,
+    "effects": {
+     "local": 2.5,
+     "association": -2,
+     "stress": 2
+    }
+   },
+   {
+    "id": "distance",
+    "label": "Ask for his resignation by telephone (1 h)",
+    "hours": 1,
+    "effects": {
+     "local": 1,
+     "association": -3
+    }
+   },
+   {
+    "id": "silent",
+    "label": "Say nothing",
+    "hours": 0,
+    "effects": {
+     "local": -1.5,
+     "rumour": 0.5
+    }
+   }
+  ]
+ },
+ {
+  "conf": "design",
+  "id": "card_test_rival",
+  "kind": "riding_test",
+  "positions": [
+   "mp",
+   "candidate"
+  ],
+  "weight": 0,
+  "eligibility": {},
+  "urgent": true,
+  "expiresAfter": 2,
+  "title": "A rival is organising",
+  "text": "Your old opponent has rented a storefront on the main street and is signing up members, with a coffee urn and a list of everything you have not done.",
+  "choices": [
+   {
+    "id": "doors",
+    "label": "A week of doors in the polls he is working (6 h)",
+    "hours": 6,
+    "effects": {
+     "local": 2.5,
+     "association": 2
+    }
+   },
+   {
+    "id": "exec",
+    "label": "Rally your executive (2 h)",
+    "hours": 2,
+    "effects": {
+     "association": 3,
+     "local": 0.8
+    }
+   },
+   {
+    "id": "ignore",
+    "label": "Ignore him",
+    "hours": 0,
+    "effects": {
+     "local": -1
     }
    }
   ]

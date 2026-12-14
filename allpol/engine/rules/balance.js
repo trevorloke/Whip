@@ -18,7 +18,7 @@ export const RIDING = F({
   donorChurnYear: 0.10,
   donorBar: { base: 20, perDonor: 0.25, perGiftDollar: 1 },
   caseStart: 9,
-  localDriftTo: 50, localDriftRate: 0.01, // gentle pull toward 50 per week (design value)
+  localDriftTo: 50, localDriftRate: 0.01, localExpectFrom: 70, localExpectRate: 0.12, // gentle pull toward 50 per week (design value)
 });
 
 export const CAUCUS_SKIP = F({ caucus: -3, whip: -5 });
@@ -88,7 +88,7 @@ export const GALLUP = F({
   sleazePerPoint: -0.5,
 });
 
-export const DECK = F({ draw: 3, hold: 5, expireWeeks: 4 });
+export const DECK = F({ draw: 3, hold: 5, expireWeeks: 4, cooldownWeeks: 8 });
 export const MENACE = F({
   exposureBase: 1, exposureProfile40: 1, exposureProfile70: 2, digging: 2,
   surfaceRoll: 0.05, storyletAt: [30, 60], storyletWeekly: 0.12,

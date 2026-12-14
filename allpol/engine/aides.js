@@ -322,6 +322,20 @@ const CASE = F({
   post: { about: 'the post office and the council\'s resolution', dept: 'Canada Post', did: 'sent the township\'s resolution to the district director with a request that no decision be taken before the member has been heard', wrong: 'told the township clerk the post office was safe, which nobody had said' },
   grant: { about: 'the letter of support for the arena\'s Canada Works application', dept: 'the Canada Works project office', did: 'drafted the letter of support in the usual form and sent it to the project officer; a copy is enclosed for the board', wrong: 'sent the letter of support for the wrong project, and the arena board has had to explain' },
   tax: { about: 'your reassessment by Revenue Canada', dept: 'the district taxation office', did: 'reached the district office\'s problem desk and got you a named officer and a direct telephone number; he is expecting your call', wrong: 'gave the district office the wrong social insurance number, and the reassessment is now in a muddle' },
+  layoff: { about: 'the layoff notices at the plant', dept: 'the Canada Employment Centre', did: 'asked the Employment Centre to send its industrial adjustment officer to the plant this week, and he has agreed to meet the local', wrong: 'asked for the adjustment officer and was told to write' },
+  wharf: { about: 'the government wharf', dept: 'Small Craft Harbours', did: 'had the wharf moved up the repair list and an engineer sent to look at it before the next storm season', wrong: 'was told the wharf is on the list, and nothing about where' },
+  licence: { about: 'the fishing licence that was lost', dept: 'the Department of Fisheries and Oceans', did: 'had the licence held back from reissue while the hospital records are reviewed; the area manager has the file', wrong: 'reached the area office after the licence had already been reissued' },
+  branchline: { about: 'the branch line and the elevator', dept: 'the Canadian Transport Commission', did: 'filed the town\'s brief with the Commission and asked for a hearing in the town itself, which has been granted', wrong: 'missed the Commission\'s filing date by a day' },
+  graincars: { about: 'the grain cars for the elevator', dept: 'the Canadian Wheat Board', did: 'reached the Board\'s car allocation office, and the elevator is on next week\'s list', wrong: 'was told the allocation is set for the month' },
+  french: { about: 'service in French at the federal office', dept: 'the Commissioner of Official Languages', did: 'written to the office manager and to the Commissioner; the office has named a bilingual clerk for the counter', wrong: 'sent the complaint to the wrong department' },
+  student: { about: 'your Canada Student Loan', dept: 'the provincial student aid office', did: 'found the loan papers waiting on a missing signature from the college; they are signed, and the cheque is on its way', wrong: 'was told the file is with the bank, and the bank says it is with the province' },
+  customs: { about: 'the truck held at the border', dept: 'Canada Customs', did: 'reached the port superintendent, found the missing form in his own office, and had the truck released', wrong: 'reached the port after the shift had changed' },
+  housing: { about: 'the housing co-op and CMHC', dept: 'Central Mortgage and Housing', did: 'obtained the reasons for the refusal in writing and a meeting with the regional director to answer them', wrong: 'was told the reasons are confidential' },
+  noise: { about: 'the petition on aircraft noise', dept: 'Transport Canada', did: 'sent the petition to the Minister of Transport with a request that the early departure be reviewed', wrong: 'had the petition returned for want of a covering letter' },
+  citizenship: { about: 'your citizenship ceremony', dept: 'the Citizenship Court', did: 'had you placed in the ceremony at the end of the month; the judge\'s office will write', wrong: 'was told the court\'s list is full until the new year' },
+  smallbiz: { about: 'the loan for the hardware store', dept: 'the Federal Business Development Bank', did: 'arranged for the branch manager to look again at the application with the new figures', wrong: 'was told the decision stands' },
+  band: { about: 'the housing allocation for the band', dept: 'the Department of Indian Affairs', did: 'reached the regional director, and the allocation promised in March is confirmed in writing', wrong: 'was referred from the regional office to Ottawa and back again' },
+  flood: { about: 'the flood assistance claims', dept: 'the Emergency Planning office', did: 'found the claims at the provincial office waiting for a federal stamp, and had them sent on', wrong: 'was told the claims are being processed in the order received' },
   complaint: { about: 'your letter about the vote', dept: null, did: 'read every page of it; my answer to each of your points is enclosed, without argument, and the member has the original on the desk', wrong: 'answered the angry letter with the form reply meant for congratulations' },
 });
 const MISHAP = F({
@@ -385,6 +399,7 @@ function slipInfo(state, world, s) {
   else if (k === 'donor' || /donor/i.test(sub)) { cls = 'party'; needs = { key: 'money', why: 'it is about the money, and the treasurer needs you' }; }
   else if (k === 'reporter') { cls = 'press'; fam = 'reporter'; if ((p.menaces?.rumour ?? 0) >= 6) needs = { key: 'crisis', why: 'a reporter is calling while a rumour about you is running, and a wrong word would be printed' }; }
   else if (k === 'source') { cls = 'colleagues'; fam = 'source'; }
+  else if (k === 'position') { cls = 'party'; needs = { key: 'self', why: 'it is about your own work, from the person you answer to there, and it wants your own voice' }; }
   else if (k === 'rival' || k === 'court') {
     cls = 'colleagues'; fam = 'coffee';
     // somebody from another party sounding the player out is an approach, and nobody answers that for them
@@ -594,7 +609,7 @@ function doRequest(X, q) {
   const mode = modeFor(X, 'constituents', { needs });
   if (leave(X, mode, needs)) { X.left++; return; }
   const rng = rngFor(state, 'aide-req', q.id);
-  q.person ||= penName(rng, '');
+  q.person ||= q.who || penName(rng, '');
   const K = CASE[q.kind] || { about: 'the matter you brought to this office', dept: 'the department', did: 'opened a file and made the first calls', wrong: 'lost the thread of it' };
   const c = replyCtx(X, { to: q.person, about: K.about, aide });
   const lead = K.dept ? `${c.P} asked this office to take up your case with ${K.dept}` : `${c.P} asked me to answer ${K.about}`;

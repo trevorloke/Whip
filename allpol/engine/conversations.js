@@ -8,7 +8,10 @@ import { TRUST, NPC_TRAITS, LEAK_TRAITS } from './rules/npcTraits.js';
 import { rngFor } from './rng.js';
 import { isSitting } from './time.js';
 import { applyDelta } from './effects.js';
-import { card, dyn, relOf, regard, regardView, traitsOf, queueRegard, addMemory, addPerception, noteScene, addFavour, isActive } from './npc.js';
+import { card, dyn, relOf, regard, regardView, traitsOf, queueRegard, addMemory, addPerception, noteScene, addFavour, isActive, generateNpc } from './npc.js';
+import { answersToWhip } from './effects.js';
+import { homeBase } from './home.js';
+import { PROV_REGION } from './rules/offices.js';
 import { partyOf } from './parties.js';
 import { stripTags } from './lint.js';
 import { clamp, wordCount, truncWords, round, lowerKeep } from './util.js';
@@ -396,11 +399,49 @@ export function leakRolls(state, world) {
  * Choose 1–3 NPC-initiated openers for next week (Resolve step 15), from NPC moves, patron warnings, open arcs and
  * the riding. Always at least one.
  */
+// The people who ring each position about its own work (batch 7): kept in p.people under the patron's own key, so a
+// patron's warning comes from the same person. [key, role, label, party?, purposes]
+const POS_CALLERS = {
+  staffer: [['principal', 'principal', 'Your principal', true, ['wants you in the office early', 'needs lines for the scrum']]],
+  organiser: [['director', 'national_director', 'National director, the party', true, ['wants the membership numbers', 'has a riding in trouble']]],
+  media: [['editor', 'desk_editor', 'Your editor, on the desk', false, ['wants your file for the weekend', 'has a story for you']]],
+  lobbyist: [['client', 'client', 'President of your biggest client', false, ['wants to know what the retainer bought', 'has a new problem in Ottawa']]],
+  union: [['steward', 'chief_steward', 'Chief steward, the biggest local', false, ['has trouble on the shop floor', 'wants the executive to meet']]],
+  business: [['chairman', 'board_chairman', 'Chairman of your board', false, ['wants a word before the board meets', 'has heard from the bank']]],
+  mayor: [['city_clerk', null, null, false, ['has the council agenda']], ['council_critic', null, null, false, ['is counting votes on council']]],
+  mla: [['mla_president', null, null, false, ['has news from the provincial association']], ['prov_whip', 'provincial_whip', 'Caucus whip, the legislature', true, ['checks the legislature\'s week']]],
+  senator: [['senate_clerk', 'committee_clerk', 'Clerk of your Senate committee', false, ['has the committee\'s week']]],
+  candidate: [['campaign_manager', 'campaign_manager', 'Your campaign manager', true, ['wants the canvass numbers']]],
+};
+/** The person who rings a position about its own work: made once, kept in p.people. */
+export function positionCaller(state, world, key) {
+  const p = state.player, pos = p.position || 'mp';
+  const def = (POS_CALLERS[pos] || []).find((x) => x[0] === key);
+  if (!def) return null;
+  const have = p.people?.[key];
+  if (have && (state.generated?.[have] || world.npcs?.[have])) return have;
+  if (!def[1]) return null;
+  const home = homeBase(state, world);
+  const region = home.region || PROV_REGION[home.prov] || 'Ontario';
+  const id = generateNpc(state, world, { role: def[1], kind: 'contact', region, lang: p.native === 'fr' ? 'fr' : 'en', party: def[3] ? p.party : null, tier: 'S', extra: { roleLabel: def[2] } });
+  (p.people ||= {})[key] = id;
+  return id;
+}
+const COFFEE = { mp: 'the West Block cafeteria', senator: 'the Senate restaurant', staffer: 'the Confederation Building basement', organiser: 'the coffee shop under party headquarters', mla: 'the legislature cafeteria', mayor: 'the diner across from City Hall', lobbyist: 'the Château Laurier lobby', union: 'the hall canteen', business: 'the club', candidate: 'the Legion', media: 'the National Press Club' };
+const WHOSE = { mp: 'the member\'s view on {i}, if the member has one', candidate: 'the candidate\'s view on {i}, before the other fellow gives his', mla: 'the MLA\'s view on {i}', mayor: 'the mayor\'s view on {i}', senator: 'the senator\'s view on {i}, since the town has one', union: 'the union\'s view on {i}', business: 'what the town\'s biggest employer thinks of {i}', lobbyist: 'what an old boy from here who works in Ottawa makes of {i}', staffer: 'what a local person on the Hill makes of {i}', organiser: 'what the party\'s man from here makes of {i}' };
+
 export function chooseOpeners(state, world, wanted = []) {
   const p = state.player;
   const rng = rngFor(state, 'openers');
   const pool = [...wanted];
-  if (p.people.deputy_whip && (state.week % 3 === 0 || p.meters.whip < 15)) pool.push({ from: p.people.deputy_whip, purpose: p.meters.whip < 15 ? 'wants to talk about your attendance' : 'checks in before the week', kind: 'whip' });
+  const posn0 = p.position || 'mp';
+  // each position's own callers: the principal, the editor, the steward, the clerk; one of them most weeks
+  for (const [key, , , , purposes] of POS_CALLERS[posn0] || []) {
+    if (!rng.chance(0.55)) continue;
+    const from = positionCaller(state, world, key);
+    if (from) pool.push({ from, purpose: purposes[(state.week + key.length) % purposes.length], kind: 'position' });
+  }
+  if (p.people.deputy_whip && answersToWhip(state) && (state.week % 3 === 0 || p.meters.whip < 15)) pool.push({ from: p.people.deputy_whip, purpose: p.meters.whip < 15 ? 'wants to talk about your attendance' : 'checks in before the week', kind: 'whip' });
   if (p.people.president && state.week % 4 === 1) pool.push({ from: p.people.president, purpose: 'has news from the riding executive', kind: 'riding' });
   const reporters = Object.values(world.npcs).filter((n) => n.kind === 'reporter').map((n) => n.id).sort();
   const posn = p.position || 'mp';
@@ -431,10 +472,28 @@ const OPENER_TEXT = {
   'checks in before the week': ['The week ahead', (c) => [`A word about the week before it starts: who is on House duty, and what the Whip expects of the back row${c.sitting ? ' while the House sits' : ' before the House comes back'}. Five minutes.`, `Nothing alarming. I like to know where my members are and what they are working on${c.vote ? `, and there is the vote on ${c.vote} to plan for` : ''}. Call when you have a moment.`, `Checking in, as I do with everyone in the region. If there is anything you need from the Whip's office this week, now is the time to ask.`]],
   'has news from the riding executive': ['News from the riding executive', (c) => [`The executive met on ${c.night} night. Membership stands at ${c.members}, and there were questions about when you will next be home. Call me and I will give you the rest.`, `Two things from the executive: the date of the annual meeting, and a motion about ${c.issue} that passed without you in the room. You will want to hear about the second.`, `The executive wants you at the next meeting in ${c.town}. There is some grumbling, nothing that an evening of your time would not cure.`]],
   'calls for comment on a story': ['A request for comment', (c) => [`I am writing about ${c.issue} for the weekend paper and your name has come up. I would like a comment before I file${c.day ? ` on ${c.day}` : ''}.`, `A story of mine on ${c.issue} runs this week. You are in it. I would sooner have your words than describe you as unavailable.`, `Two people have told me where you stand on ${c.issue}. I would like to hear it from you. I am at the Gallery number until six.`]],
-  'sounds you out over coffee': ['Coffee, when you have a moment', (c) => [`Not business, exactly. I would like twenty minutes over coffee in the West Block cafeteria about ${c.issue}, and about where people in the party think you are going.`, `Some of us have been talking about ${c.issue}, and your name came up kindly. Coffee this week? I am buying.`, `I have been meaning to sit down with you since ${c.month}. No agenda I can put on a telephone slip. Call me back.`]],
+  'sounds you out over coffee': ['Coffee, when you have a moment', (c) => [`Not business, exactly. I would like twenty minutes over coffee in ${c.coffee} about ${c.issue}, and about where people in the party think you are going.`, `Some of us have been talking about ${c.issue}, and your name came up kindly. Coffee this week? I am buying.`, `I have been meaning to sit down with you since ${c.month}. No agenda I can put on a telephone slip. Call me back.`]],
   'worries about the donor list': ['The donor list', (c) => [`The donor list is shrinking and I have to tell the executive something. ${c.donors} names, and fewer cheques each month. Can we talk before I do?`, `Three of our regular givers did not renew. Nobody will say why to me. They might say why to you. Please call.`, `I cannot balance the association's books on what came in last month. I need an evening of your telephone time. Ring me.`]],
   'wants to talk about the budget vote': ['The budget vote', (c) => [`Our caucus has not decided how it votes on the budget. Before it does, I would like to know whether anyone on your side is prepared to talk about what matters to us. Call me.`, `Six votes can matter in this House, as your Whip knows. I am free for a conversation about the budget tomorrow.`]],
-  'wants a quote for this week\'s paper': ['A quote for the weekly', (c) => [`We go to press ${c.day || 'Wednesday'}. I have space on the front for the member's view on ${c.issue}, if the member has one. Call the newsroom.`, `The paper would like a line from you on ${c.issue}. Two sentences will do. I am at my desk all afternoon.`]],
+  'wants a quote for this week\'s paper': ['A quote for the weekly', (c) => [`We go to press ${c.day || 'Wednesday'}. I have space on the front for ${c.whose}. Call the newsroom.`, `The paper would like a line from you on ${c.issue}. Two sentences will do. I am at my desk all afternoon.`]],
+  'wants you in the office early': ['In early tomorrow', (c) => [`Can you be in by seven? ${c.issue} is going to come up, and I want the lines on my desk before the others are in.`, `I need you before caucus, not after it. Bring what you have on ${c.issue}, and bring the bad news first.`]],
+  'needs lines for the scrum': ['Lines for the scrum', (c) => [`They will be waiting outside the chamber${c.day ? ` on ${c.day}` : ''}, and they will ask about ${c.issue}. Three answers, short, and one I can say twice.`, `The Gallery has been at me about ${c.issue}. I need something better than "no comment" by noon.`]],
+  'wants the membership numbers': ['The membership numbers', (c) => [`I need the numbers from your region by Friday: new members, renewals, and the ridings that have gone quiet. The national executive meets the week after.`, `Head office wants to know where we stand before the convention. Ring me with the membership figures, and be honest about the bad ones.`]],
+  'has a riding in trouble': ['A riding in trouble', (c) => [`One of your associations has not met since ${c.month} and the president will not answer the telephone. Can you get out there?`, `Two people want the same nomination in one of your ridings and they are both phoning me. Sort it out before it reaches the papers.`]],
+  'wants your file for the weekend': ['Your file for the weekend', (c) => [`I have a hole on page one for Saturday. What have you got on ${c.issue}? Twelve hundred words, and I need it by six on Friday.`, `The weekend section wants a long piece from the Hill. ${c.Issue} would do, if you have anybody who will talk.`]],
+  'has a story for you': ['A story for you', (c) => [`Something came over the transom on ${c.issue}. It might be nothing. Come by the desk and have a look before I give it to somebody else.`, `A reader rang with a tip about ${c.issue}. Names, dates and a grudge. Worth a day of your time, I think.`]],
+  'wants to know what the retainer bought': ['What the retainer bought', (c) => [`The board asked me this morning what we are getting for the retainer. I said I would ask you. I need something for them by Thursday.`, `We have paid you since ${c.month}. I am not complaining, but on ${c.issue} the department still does not know our name. Call me.`]],
+  'has a new problem in Ottawa': ['A new problem in Ottawa', (c) => [`Our people in the plant have heard something about ${c.issue}. If it is true, it costs us money. Find out what you can.`, `A letter came from the department about ${c.issue}, and our lawyers do not like it. I want you in the room before they answer it.`]],
+  'has trouble on the shop floor': ['Trouble on the shop floor', (c) => [`The night shift is talking about walking out over the new foreman. I can hold them a week, maybe. Come down to the plant.`, `Management posted a new schedule without a word to us. The members want to know what their president is going to do about it.`]],
+  'wants the executive to meet': ['The executive wants to meet', (c) => [`The executive wants a meeting before the end of the month about ${c.issue} and the dues. Can you be there ${c.night} night?`, `Some of the locals are asking what the union is saying on ${c.issue}. The executive wants to hear it from you.`]],
+  'wants a word before the board meets': ['Before the board meets', (c) => [`The board meets on ${c.night}. I would like ten minutes with you first, about the quarter and about ${c.issue}.`, `Two directors have been talking to each other, which is never a good sign. Lunch before the meeting?`]],
+  'has heard from the bank': ['A call from the bank', (c) => [`The bank rang. They want to talk about the line of credit before the end of the month. I would rather you took the call than I did.`, `The manager at the bank has been asking about the order book. Nothing urgent, he says, which means it is.`]],
+  'has the council agenda': ['The council agenda', (c) => [`The agenda for ${c.night} is out: the arena, two rezonings and a delegation from the ratepayers. You will want to read the third item before the others do.`, `Council meets ${c.night}. There is a motion from the floor about ${c.issue} that nobody showed me until this morning.`]],
+  'is counting votes on council': ['Counting votes on council', (c) => [`I make it four to three against you on the arena, and I am one of the four. Persuade me.`, `I am counting heads for ${c.night} night. You do not have the votes yet. Call me if you want to know who is wavering.`]],
+  'has news from the provincial association': ['News from the provincial association', (c) => [`The provincial executive met ${c.night}. Membership stands where it did, and they would like to see their MLA at a meeting before the summer.`, `A motion about ${c.issue} went through the association without you in the room. You will want to hear about it.`]],
+  'checks the legislature\'s week': ['The legislature\'s week', (c) => [`The House leader has estimates on ${c.night} and wants everyone in the chamber until the vote. I am counting on you.`, `A word about the week: a bill on ${c.issue} comes up, and the caucus votes as one. Call me if that is a problem.`]],
+  'has the committee\'s week': ['The committee\'s week', (c) => [`The committee meets Tuesday and Wednesday. Two witnesses on ${c.issue}, and the chair would like a senator who has read the brief.`, `The steering committee wants to travel in the recess. Before I book anything, will you be coming?`]],
+  'wants the canvass numbers': ['The canvass numbers', (c) => [`I need the canvass numbers by Friday: the polls you have done, the signs, and who said they would vote for us. ${c.town} is the one I worry about.`, `We are behind on the doors in the north end. Can you give me two evenings this week?`]],
   'has something for your notebook': ['Something for your notebook', (c) => [`I have something on ${c.issue} that your readers have not seen. Not on this telephone. Call me back and bring a pencil.`, `You have been fair to me in print, so I will be straight: there is movement on ${c.issue} this week. Ring me before the others do.`, `If you are writing about ${c.issue}, you should hear our side before you file. I am in my office until the bells.`]],
 };
 function openerBody(state, world, o, n) {
@@ -451,8 +510,11 @@ function openerBody(state, world, o, n) {
     sitting: !!state.house?.sitting, vote: (state.house?.pendingVotes || [])[0]?.motion ? lowerKeep(String(state.house.pendingVotes[0].motion)).slice(0, 60) : null,
     night: rng.pick(['Monday', 'Tuesday', 'Thursday']), members: p.association?.members ?? 0, town: r ? String(r.name).split(/[—–-]/)[0].trim() : 'town',
     issue: iss ? lowerKeep(iss.title) : 'the week in Ottawa', day: rng.pick(['Thursday', 'Friday', null]), donors: Math.round(p.money?.donors?.count || 0),
+    coffee: COFFEE[p.position || 'mp'] || 'the coffee shop',
     month: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][(Number(String(state.date).slice(5, 7)) || 6) - 1],
   };
+  c.Issue = c.issue.charAt(0).toUpperCase() + c.issue.slice(1);
+  c.whose = (WHOSE[p.position || 'mp'] || 'your view on {i}').replace('{i}', c.issue);
   const lines = T[1](c);
   const text = lines[rng.int(0, lines.length - 1)];
   return { subject: T[0], text, about: text.includes(c.issue) ? c.issue : null };

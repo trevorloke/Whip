@@ -53,6 +53,9 @@ export function tickRiding(state, world, { halfVariance = false } = {}) {
   // Local drifts gently toward 50 (memory fades both ways)
   const pull = (RIDING.localDriftTo - p.meters.local) * RIDING.localDriftRate;
   if (Math.abs(pull) > 0.01) applyDelta(state, { path: 'local', amount: pull, reason: 'Memories fade', source: 'riding', kind: 'system' });
+  // batch 7: near the top, the riding expects more each week: what was a favour last year is the least it asks now
+  if (p.meters.local > RIDING.localExpectFrom) applyDelta(state, { path: 'local', amount: -(p.meters.local - RIDING.localExpectFrom) * RIDING.localExpectRate, reason: 'The riding expects more of a popular member', source: 'riding', kind: 'system' });
+  testStanding(state, world, r, rng);
   // health, stress, family (§4.4)
   if (p.meters.stress > 75) applyDelta(state, { path: 'health', amount: -1, reason: 'Stress above 75', kind: 'system' });
   else if (p.meters.stress < 40 && p.meters.health < 85) applyDelta(state, { path: 'health', amount: 0.5, reason: 'Rested', kind: 'system' });
@@ -105,4 +108,32 @@ export function doorstepProse(reasons = [], town = 'the riding', tone = 'flat', 
   if (good.length) parts.push(`${open}, people talked about ${good.slice(0, n).join(' and ')}.`);
   if (bad.length) parts.push(`${good.length ? 'Some grumbled about' : `${open}, the grumbling was about`} ${bad.slice(0, n).join(' and ')}.`);
   return parts.join(' ');
+}
+
+// Batch 7: a high standing at home is tested. Above 70, now and then, something happens that the member did not cause
+// and must answer: the plant closes, a scandal touches the association, the old opponent starts organising. The news
+// costs standing at once; the card on the desk is the chance to earn some of it back.
+const TESTS = [
+  { id: 'card_test_plant', hit: [3, 6], why: (t) => `The plant in ${t} is closing` },
+  { id: 'card_test_scandal', hit: [2.5, 5], why: () => 'A scandal in the riding association' },
+  { id: 'card_test_rival', hit: [2, 4], why: () => 'Your old opponent is organising' },
+];
+export function testStanding(state, world, r, rng) {
+  const p = state.player, L = p.meters.local;
+  if (!['mp', 'candidate'].includes(p.position || 'mp') || L < 70) return null;
+  const T = (p.ridingTests ||= []);
+  const last = T.length ? T[T.length - 1].week : -99;
+  if (state.week - last < 5 || !rng.chance(clamp(0.1 + (L - 70) / 60, 0, 0.6))) return null;
+  const recent = new Set(T.filter((x) => state.week - x.week < 20).map((x) => x.id));
+  const pool = TESTS.filter((t) => !recent.has(t.id) && world.cardById?.[t.id]);
+  if (!pool.length) return null;
+  const t = rng.pick(pool);
+  const town = String(r?.name || 'the riding').split(/[—–-]/)[0].trim();
+  const hit = round(t.hit[0] + rng.next() * (t.hit[1] - t.hit[0]) + (L - 70) / 10, 1);
+  applyDelta(state, { path: 'local', amount: -hit, reason: t.why(town), source: 'riding', kind: 'system' });
+  if (!state.hand.some((h) => h.cardId === t.id)) state.hand.push({ cardId: t.id, drawnWeek: state.week, urgent: false, test: true });
+  T.push({ week: state.week, id: t.id, hit });
+  if (T.length > 20) T.shift();
+  state.log.push({ week: state.week, type: 'riding_test', ref: t.id });
+  return t.id;
 }

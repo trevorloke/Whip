@@ -142,17 +142,45 @@ export function manageStaff(state, role, how) {
 const eff = (s) => (s ? s.skill * (0.6 + s.morale / 250) : 0);
 
 // ------------------------------------------------------------------------------------------------ the constituency office
+// Batch 7: requests come from the riding's own facts: its setting, its region's industries, its language, named people
+// on named streets. A kind of request does not come back for eight weeks, and never twice in one week.
+const INDUSTRY = F({
+  Atlantic: { rural: ['the fish plant', 'the pulp mill', 'the coal mine'], urban: ['the shipyard', 'the dockyard', 'the refinery'] },
+  Quebec: { rural: ['the asbestos mine', 'the paper mill', 'the dairy co-op'], urban: ['the textile mill', 'the aircraft plant', 'the shoe factory'] },
+  Ontario: { rural: ['the cheese factory', 'the nickel mine', 'the tobacco co-op'], urban: ['the auto plant', 'the steel mill', 'the appliance factory'] },
+  Prairies: { rural: ['the grain elevator', 'the potash mine', 'the packing plant'], urban: ['the CN shops', 'the refinery', 'the packing plant'] },
+  BC: { rural: ['the sawmill', 'the cannery', 'the copper mine'], urban: ['the shipyard', 'the sawmill', 'the docks'] },
+  North: { rural: ['the mine', 'the co-op store', 'the airstrip'], urban: ['the mine', 'the hospital', 'the airstrip'] },
+});
+const STREETS = F({ en: ['Elm Street', 'the Second Concession', 'King Street', 'Victoria Avenue', 'Church Street', 'Mill Road', 'Water Street', 'the Base Line'], fr: ['rue Principale', 'le rang Saint-Joseph', 'rue de l\'Église', 'boulevard Saint-Laurent', 'rue Notre-Dame', 'le chemin du Roy'] });
+const VILLAGES = F({ Atlantic: ['Port Hood', 'Cape Sable', 'Grand Bank', 'Petit-de-Grat'], Quebec: ['Saint-Félix', 'Sainte-Anne', 'Lac-aux-Sables', 'Saint-Ours'], Ontario: ['Ballinafad', 'Mount Forest', 'Glen Morris', 'Elmvale'], Prairies: ['Elbow', 'Carievale', 'Wynyard', 'Vulcan'], BC: ['Lumby', 'Port Edward', 'Salmo', 'Hagensborg'], North: ['Fort Providence', 'Carmacks', 'Rae', 'Mayo'] });
+const isUrban = (r) => ['urban', 'suburban'].includes(r?.setting);
+// {kind, when(r), subject(c), body(c), fix, stakes}: c = {who, Who, sur, title, street, town, village, plant, n}
 const REQUESTS = F([
-  { kind: 'pension', subject: 'An old-age pension cheque has stopped', body: 'A widow on {street} has had no Old Age Security cheque for two months after a change of address.', fix: 'casework', stakes: 2 },
-  { kind: 'immigration', subject: 'A family reunification file is stuck', body: 'A family runs the corner store; the mother\'s sponsorship has sat at the Rome visa office for a year.', fix: 'call', stakes: 3 },
-  { kind: 'ui', subject: 'An unemployment insurance claim refused', body: 'A laid-off mill hand was told he quit. His foreman says he did not.', fix: 'casework', stakes: 2 },
-  { kind: 'passport', subject: 'A passport needed by Friday', body: 'A couple fly to a funeral overseas; the passport office has lost the application.', fix: 'call', stakes: 1 },
-  { kind: 'veterans', subject: 'A veteran\'s disability pension review', body: 'A Dieppe veteran has waited fourteen months for a review of his pension.', fix: 'letter', stakes: 3 },
-  { kind: 'farm', subject: 'Farm Credit loan in trouble', body: 'A young farm couple face foreclosure with interest rates climbing.', fix: 'call', stakes: 3 },
-  { kind: 'post', subject: 'The rural post office may close', body: 'Canada Post is reviewing the post office in {town}. The township council wants you on side.', fix: 'visit', stakes: 4 },
-  { kind: 'grant', subject: 'A Canada Works grant for the arena', body: 'The arena board wants a letter of support for a Canada Works application.', fix: 'letter', stakes: 2 },
-  { kind: 'tax', subject: 'Revenue Canada reassessment', body: 'A small contractor has been reassessed for three years and cannot get a call back.', fix: 'casework', stakes: 2 },
-  { kind: 'complaint', subject: 'An angry letter about your vote', body: 'A long-time party member writes in pen, hard enough to tear the page, about how you voted.', fix: 'visit', stakes: 1 },
+  { kind: 'pension', g: 'f', subject: (c) => `${c.Who}'s pension cheque has stopped`, body: (c) => `${c.title} ${c.sur} of ${c.street}, ${c.town}, has had no Old Age Security cheque for two months, since a change of address the department says it never received.`, fix: 'casework', stakes: 2 },
+  { kind: 'immigration', subject: (c) => `The ${c.sur} family's sponsorship is stuck`, body: (c) => `The ${c.sur}s run the corner store on ${c.street}. The mother's sponsorship has sat at the visa office in Rome for a year, and the father has stopped sleeping.`, fix: 'call', stakes: 3 },
+  { kind: 'ui', g: 'm', subject: (c) => `A UI claim refused: laid off at ${c.plant}`, body: (c) => `${c.Who} was laid off at ${c.plant} and told he quit. His foreman says he did not, in writing.`, fix: 'casework', stakes: 2 },
+  { kind: 'passport', subject: (c) => `${c.Who} needs a passport by Friday`, body: (c) => `${c.Who} flies to a funeral overseas on Saturday; the passport office has lost the application and the photographs.`, fix: 'call', stakes: 1 },
+  { kind: 'veterans', g: 'm', subject: (c) => `${c.Who}'s disability pension review`, body: (c) => `${c.Who} was at Dieppe. He has waited fourteen months for the review of his disability pension, and his wife writes the letters now.`, fix: 'letter', stakes: 3 },
+  { kind: 'farm', when: (r) => !isUrban(r), subject: (c) => `Farm Credit is calling the ${c.sur} loan`, body: (c) => `A young couple on the ${c.sur} place outside ${c.village} face foreclosure with interest rates climbing and the crop not yet in.`, fix: 'call', stakes: 3 },
+  { kind: 'post', when: (r) => !isUrban(r), subject: (c) => `The post office in ${c.village} may close`, body: (c) => `Canada Post is reviewing the post office in ${c.village}. The township council wants you on side, and the postmistress has been there thirty-one years.`, fix: 'visit', stakes: 4 },
+  { kind: 'grant', subject: (c) => `A Canada Works grant for the ${c.town} arena`, body: (c) => `The arena board in ${c.town} wants a letter of support for a Canada Works application: a new roof, and eleven jobs for the winter.`, fix: 'letter', stakes: 2 },
+  { kind: 'tax', subject: (c) => `Revenue Canada has reassessed ${c.Who}`, body: (c) => `${c.Who}, a contractor on ${c.street}, has been reassessed for three years and cannot get a call back from the district office.`, fix: 'casework', stakes: 2 },
+  { kind: 'complaint', subject: (c) => `An angry letter from ${c.Who} about your vote`, body: (c) => `${c.Who}, a party member for thirty years, writes in pen, hard enough to tear the page, about how you voted.`, fix: 'visit', stakes: 1 },
+  { kind: 'layoff', subject: (c) => `Layoff notices at ${c.plant}`, body: (c) => `${c.n} people at ${c.plant} have their notices. The local wants to know whether there is a federal program, and whether their member will come and say so at the gate.`, fix: 'visit', stakes: 4 },
+  { kind: 'wharf', when: (r) => !isUrban(r) && ['Atlantic', 'BC'].includes(r?.region), subject: (c) => `The government wharf at ${c.village} is falling in`, body: (c) => `The wharf at ${c.village} lost another section in the last storm. Small Craft Harbours says it is on a list; the fishermen say the list is older than the wharf.`, fix: 'letter', stakes: 3 },
+  { kind: 'licence', when: (r) => !isUrban(r) && ['Atlantic', 'BC', 'Quebec'].includes(r?.region), subject: (c) => `${c.Who} has lost a fishing licence`, body: (c) => `${c.Who} missed the renewal while in hospital, and Fisheries has given the licence to the next name on the list.`, fix: 'call', stakes: 3 },
+  { kind: 'branchline', when: (r) => !isUrban(r) && r?.region === 'Prairies', subject: (c) => `CN wants to abandon the line to ${c.village}`, body: (c) => `The Canadian Transport Commission hears CN's application to abandon the branch line to ${c.village} next month. Without it, the elevator closes.`, fix: 'visit', stakes: 4 },
+  { kind: 'graincars', when: (r) => !isUrban(r) && r?.region === 'Prairies', subject: (c) => `No grain cars for ${c.village}`, body: (c) => `The elevator at ${c.village} has been full since September and the Wheat Board has sent no cars. ${c.Who} has a quota and nowhere to put it.`, fix: 'call', stakes: 2 },
+  { kind: 'french', when: (r) => r?.language !== 'anglophone' || r?.region === 'Quebec', subject: (c) => `No service in French at the ${c.town} office`, body: (c) => `${c.Who} was told at the federal office in ${c.town} to come back with someone who speaks English.`, fix: 'letter', stakes: 2 },
+  { kind: 'student', subject: (c) => `${c.Who}'s student loan has not come`, body: (c) => `${c.Who} is in second year and the Canada Student Loan has not come. Tuition was due on the first.`, fix: 'casework', stakes: 1 },
+  { kind: 'customs', subject: (c) => `Customs held ${c.Who}'s truck`, body: (c) => `${c.Who}'s truck has sat at the border for four days over a form that nobody can find. There is a load of produce in the back.`, fix: 'call', stakes: 2 },
+  { kind: 'housing', when: isUrban, subject: (c) => `CMHC turned down the ${c.street} co-op`, body: (c) => `The housing co-op on ${c.street} has its land and its members, and a letter from CMHC saying no without saying why.`, fix: 'letter', stakes: 3 },
+  { kind: 'noise', when: isUrban, subject: (c) => `Aircraft noise over ${c.street}`, body: (c) => `A petition with four hundred names from ${c.street} and the streets around it, about the new flight path and the five-forty-five departure.`, fix: 'letter', stakes: 2 },
+  { kind: 'citizenship', subject: (c) => `${c.Who}'s citizenship ceremony keeps being put off`, body: (c) => `${c.Who} passed the test in the spring. The ceremony has been postponed three times, and the job offer depends on it.`, fix: 'call', stakes: 1 },
+  { kind: 'smallbiz', subject: (c) => `A small business loan for ${c.sur}'s Hardware`, body: (c) => `${c.sur}'s Hardware on ${c.street} has been turned down by the Federal Business Development Bank. Three jobs, and the only hardware store in ${c.town}.`, fix: 'call', stakes: 2 },
+  { kind: 'band', when: (r) => !isUrban(r), subject: () => 'A letter from the band council', body: (c) => `The chief and council near ${c.village} write about a housing allocation from Indian Affairs that was promised in March and has not come.`, fix: 'visit', stakes: 3 },
+  { kind: 'flood', when: (r) => !isUrban(r), subject: (c) => `Spring flood claims in ${c.village}`, body: (c) => `The river came up into the basements of ${c.village} in April. The disaster assistance forms went to Ottawa and did not come back.`, fix: 'casework', stakes: 2 },
 ]);
 export const HANDLE = F({
   staff: { label: 'Give it to the riding staffer', hours: 0, note: 'Free; how well it goes depends on the staffer.' },
@@ -162,16 +190,36 @@ export const HANDLE = F({
   decline: { label: 'Explain you cannot help', hours: 0, note: 'Honest; they will not thank you.' },
 });
 
+function constituent(world, r, rng, gender = null) {
+  const lang = r?.language === 'francophone' ? 'fr' : 'en', region = r?.region || 'Ontario';
+  const g = gender || (rng.chance(0.5) ? 'f' : 'm');
+  const firsts = world.names?.first?.[lang]?.[g] || {};
+  const pool = Object.values(firsts).flat();
+  const lasts = world.names?.last?.[region]?.[lang] || world.names?.last?.[region]?.en || ['Wilson', 'Tremblay', 'Kowalski'];
+  const first = pool.length ? rng.pick(pool) : (g === 'f' ? 'Margaret' : 'John');
+  const sur = rng.pick(lasts);
+  return { who: `${first} ${sur}`, sur, gender: g, title: g === 'f' ? (lang === 'fr' ? 'Madame' : 'Mrs.') : (lang === 'fr' ? 'Monsieur' : 'Mr.') };
+}
 function newRequests(state, world, rng) {
   const o = state.player.office;
   const r = riding(state, world);
-  const n = rng.int(1, r?.setting === 'urban' ? 3 : 2);
+  const n = rng.int(1, isUrban(r) ? 3 : 2);
+  // a kind of request does not come back within eight weeks (open, handled or lapsed), nor twice in a week
+  const seen = (o.requestKinds ||= []).filter((x) => x.week > state.week - 8);
+  o.requestKinds = seen.slice(-40);
+  const recent = new Set([...seen.map((x) => x.kind), ...o.requests.filter((x) => x.status === 'open').map((x) => x.kind)]);
+  const lang = r?.language === 'francophone' ? 'fr' : 'en';
   for (let i = 0; i < n; i++) {
-    const t = rng.pick(REQUESTS);
-    if (t.kind === 'farm' && r?.setting === 'urban') continue;
+    const pool = REQUESTS.filter((t) => !recent.has(t.kind) && (!t.when || t.when(r)));
+    if (!pool.length) break;
+    const t = rng.pick(pool);
     const id = `req_${state.week}_${i}`;
     if (o.requests.some((x) => x.id === id)) continue;
-    o.requests.push({ id, kind: t.kind, subject: t.subject, text: t.body.replace('{street}', rng.pick(['Elm Street', 'the Second Concession', 'rue Principale', 'King Street'])).replace('{town}', place(r)), best: t.fix, stakes: t.stakes, week: state.week, due: state.week + 3, status: 'open' });
+    const who = constituent(world, r, rng, t.g || null);
+    const c = { ...who, Who: who.who, street: rng.pick(STREETS[lang].filter((x) => !isUrban(r) || !/Concession|Base Line|Mill Road|rang|chemin/.test(x))), town: place(r).trim(), village: rng.pick(VILLAGES[r?.region] || VILLAGES.Ontario), plant: rng.pick((INDUSTRY[r?.region] || INDUSTRY.Ontario)[isUrban(r) ? 'urban' : 'rural']), n: rng.int(4, 40) * 10 };
+    recent.add(t.kind);
+    o.requestKinds.push({ week: state.week, kind: t.kind });
+    o.requests.push({ id, kind: t.kind, subject: t.subject(c), text: t.body(c), who: t.kind === 'band' ? null : { name: c.who, role: '', gender: c.gender }, best: t.fix, stakes: t.stakes, week: state.week, due: state.week + 3, status: 'open' });
   }
 }
 
@@ -475,11 +523,61 @@ export function holdAppearance(state, world, kind, { topic = '', text: said = ''
   const rec = { week: state.week, kind, topic, pressCame, band };
   // a press conference or a scrum is told as it happened: who came, what they asked, what was said, the next day's paper
   if (kind === 'press_conference' || kind === 'scrum') Object.assign(rec, presserStory(state, world, { kind, topic, text: said, pressCame, band, rng }));
+  // batch 7: the outcome is told from the topic, the place, the room, the result, and who came from which paper
+  const told = appearanceOutcome(state, world, { kind, A, topic, pressCame, band, rng, came: rec.came || null });
+  Object.assign(rec, { place: told.place, attendance: told.attendance, reporter: told.reporter, outlet: told.outlet, told: told.text });
   o.appearances.push(rec);
-  logLive(state, { kind: 'press', won: band === 'rough' ? false : band === 'strong' && pressCame ? true : null, topic: topic || null, what: `${{ press_conference: 'held a press conference', scrum: 'held a scrum in the foyer of the House', interview: 'gave a long interview', speech: 'spoke to a service club', public_event: 'held a public event at home' }[kind] || `held ${A.label.toLowerCase()}`}${topic ? ` on ${topic}` : ''}`, how: `${pressCame ? 'The press came' : 'No reporters turned up'}, and it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.` });
-  const text = `${A.label}${topic ? ` on ${topic}` : ''}: ${pressCame ? 'the press came' : 'no reporters turned up'}; it went ${band === 'strong' ? 'very well' : band === 'fine' ? 'well enough' : 'badly'}.`;
-  return { ok: true, pressCame, band, effects: fx, text, threadId: rec.id || null };
+  logLive(state, { kind: 'press', won: band === 'rough' ? false : band === 'strong' && pressCame ? true : null, topic: topic || null, what: `${{ press_conference: 'held a press conference', scrum: 'held a scrum', interview: 'gave a long interview', speech: 'spoke to a service club', public_event: 'held a public event at home' }[kind] || `held ${A.label.toLowerCase()}`}${topic ? ` on ${topic}` : ''}`, how: told.text });
+  const text = `${A.label}${topic ? ` on ${topic}` : ''}: ${told.text}`;
+  return { ok: true, pressCame, band, effects: fx, text, told: told.text, reporter: told.reporter, outlet: told.outlet, threadId: rec.id || null };
 }
+
+// Where a position holds its press conference, and where a speech or an event happens (the home town by default).
+const PRESSER_ROOM = F({ mp: 'the National Press Theatre', senator: 'the Senate press room', candidate: 'the campaign office', mla: 'the press gallery of the legislature', mayor: 'the council chamber', union: 'the union hall', business: 'the boardroom', lobbyist: 'a rented room at the Château Laurier', staffer: 'the minister\'s boardroom', organiser: 'party headquarters' });
+const SPEECH_ROOM = ['the Rotary lunch at {town}\'s Legion hall', 'the Chamber of Commerce breakfast in {town}', 'the Kiwanis dinner at the {town} curling club', 'the Lions Club at the {town} hotel', 'the Canadian Club in {town}', 'the Women\'s Institute in {town}'];
+const EVENT_ROOM = ['the arena in {town}', 'the main street of {town}', 'the park beside the {town} cenotaph', 'the parking lot of the {town} plaza', 'the steps of the {town} post office', 'the fairgrounds outside {town}'];
+const SCRUM_ROOM = F({ mp: 'the foyer of the House', senator: 'the Senate foyer', mla: 'the corridor outside the legislature', mayor: 'the steps of City Hall', default: 'the sidewalk outside' });
+const BAND_LINE = F({
+  strong: ['It went very well: {pronoun} had the room from the first sentence.', 'The line on {topic} was the one everyone quoted afterwards.', 'Even the sceptics at the back were nodding by the end.', 'It was the best {what} of the season, and people said so.'],
+  fine: ['It went well enough: no harm done, and the point was made.', 'A workmanlike {what}: the case on {topic} was put, and heard.', 'Nothing went wrong, and one or two things went right.', 'The applause was polite and the questions were fair.'],
+  rough: ['It went badly: the one question that mattered went unanswered.', 'The answer on {topic} came out longer than the question, and it showed.', 'Half the room was looking at the clock by the end.', 'A heckler had the best line of the day, and the reporters wrote it down.'],
+});
+/** The outcome of a public appearance, from what is known about it: topic, place, room, result and who came. */
+function appearanceOutcome(state, world, { kind, A, topic, pressCame, band, rng, came }) {
+  const p = state.player, P = pos(state);
+  const home = homeBase(state, world);
+  const r = riding(state, world);
+  const town = (r ? place(r) : home.town || 'town').trim();
+  const T = lowerKeep(String(topic || '').trim()) || 'the week';
+  const what = { press_conference: 'press conference', scrum: 'scrum', interview: 'interview', speech: 'speech', public_event: 'event' }[kind] || 'appearance';
+  const placeName = kind === 'press_conference' ? PRESSER_ROOM[P] || PRESSER_ROOM.mp : kind === 'scrum' ? SCRUM_ROOM[P] || SCRUM_ROOM.default : kind === 'speech' ? rng.pick(SPEECH_ROOM).replace('{town}', town) : kind === 'public_event' ? rng.pick(EVENT_ROOM).replace('{town}', town) : null;
+  // who came: a Gallery reporter for the capital's events, the local paper for the home town's (or the Gallery, for a name)
+  const reps = Object.values(world.npcs || {}).filter((n) => n.kind === 'reporter' && isActive(state, world, n.id)).map((n) => n.id).sort();
+  const local = kind === 'speech' || kind === 'public_event';
+  let reporter = null, outlet = null;
+  if (pressCame || kind === 'interview') {
+    const ed = p.people?.local_editor ? card(state, world, p.people.local_editor) : null;
+    const weekly = r ? world.outletById?.[`O-local-${r.id}`]?.name : null;
+    if (local && (ed || weekly) && !(p.meters.profile > 45 && rng.chance(0.4))) { reporter = ed?.name || null; outlet = weekly || `the ${town} paper`; }
+    else {
+      const id = (came && came[0]) || (reps.length ? reps[rng.int(0, reps.length - 1)] : null);
+      const n = id ? world.npcs?.[id] : null;
+      reporter = n?.name || null; outlet = world.outletById?.[n?.outletId || n?.outlet]?.name || (kind === 'interview' ? 'CBC Radio' : 'the Canadian Press');
+    }
+  }
+  const attendance = kind === 'speech' ? rng.int(4, 22) * 10 : kind === 'public_event' ? rng.int(5, 60) * 10 : kind === 'press_conference' ? (pressCame ? (came?.length || rng.int(2, 6)) : 0) : null;
+  const who = reporter ? `${reporter} of ${outlet}` : outlet;
+  const room = kind === 'speech' ? `${attendance} people at ${placeName}` : kind === 'public_event' ? `about ${attendance} people at ${placeName}` : placeName;
+  const opener = kind === 'interview'
+    ? rng.pick([`${who} gave you forty minutes on ${T}`, `A long sit-down with ${who} on ${T}`, `${who} came with a tape recorder and a list of questions on ${T}`])
+    : pressCame
+      ? rng.pick([`${room}, and ${who} in the front row`, `${who} was there: ${room}, on ${T}`, `On ${T}, to ${room}; ${who} took notes`, `${cap(room)}. ${who} came, and stayed to the end`])
+      : rng.pick([`${cap(room)}, on ${T}, and no reporter came`, `On ${T}, to ${room}. The press table stayed empty`, `${cap(room)}; the only camera was a constituent's Instamatic`]);
+  const tail = rng.pick(BAND_LINE[band] || BAND_LINE.fine).replace('{topic}', T).replace('{what}', what).replace('{pronoun}', p.gender === 'f' ? 'she' : p.gender === 'm' ? 'he' : 'you');
+  const paper = pressCame && outlet ? (band === 'rough' ? ` ${outlet} ran the awkward moment.` : band === 'strong' ? ` ${outlet} ran it ${local ? 'on the front' : 'with a photograph'}.` : ` ${outlet} gave it a few paragraphs inside.`) : '';
+  return { text: `${cap(opener)}. ${tail}${paper.replace(/^ (\w)/, (m, x) => ` ${x.toUpperCase()}`)}`.replace(/\.\./g, '.'), reporter, outlet, place: placeName, attendance };
+}
+const cap = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
 
 const PRESS_Q = [
   (x) => `On ${x.topic}: what will it cost, and who pays for it?`,
@@ -846,6 +944,36 @@ export function openOfficeWeek(state, world) {
   return o;
 }
 
+// ------------------------------------------------------------------------------------------------ spending standing
+// Batch 7: a high standing at home is something to spend: on another candidate's nomination, on volunteers for a
+// neighbouring riding, or on the leader. Each costs standing and hours, and pays where the party sees it.
+export const SPEND_STANDING = F({
+  endorse: { label: 'Endorse the party\'s candidate next door', hours: 2, local: -2.5, gives: { partyBase: 1.5, 'leader.loyalty': 1 }, note: 'Your name on their leaflet. The town notices you lending it.' },
+  volunteers: { label: 'Send your volunteers to a neighbouring riding', hours: 3, local: -1.5, gives: { association: -3, partyBase: 2.5, caucus: 2 }, note: 'Two carloads every Saturday. Your own executive will grumble.' },
+  leader: { label: 'Bring the leader home for a dinner', hours: 4, local: -2, gives: { 'leader.loyalty': 4, profile: 1 }, note: 'A full hall for the leader. Some at home think you are going national.' },
+});
+const SPEND_MIN = 65, SPEND_EVERY = 6;
+export function standingView(state) {
+  const p = state.player;
+  if (!['mp', 'candidate'].includes(pos(state)) || !hasRiding(p)) return null;
+  const L = p.meters.local, done = p.office?.spent || [];
+  return { local: Math.round(L * 10) / 10, min: SPEND_MIN, options: Object.entries(SPEND_STANDING).map(([id, x]) => { const last = done.filter((d) => d.id === id).slice(-1)[0]; const wait = last ? last.week + SPEND_EVERY - state.week : 0; return { id, ...x, ready: L >= SPEND_MIN && wait <= 0, why: L < SPEND_MIN ? `Needs local standing of ${SPEND_MIN}` : wait > 0 ? `Again in ${wait} week${wait === 1 ? '' : 's'}` : null }; }), tests: (p.ridingTests || []).slice(-3).reverse() };
+}
+export function spendStanding(state, world, id) {
+  const p = state.player, x = SPEND_STANDING[id];
+  const v = standingView(state);
+  const opt = v?.options.find((o) => o.id === id);
+  if (!x || !opt) return { ok: false, error: 'Not something you can do from here.' };
+  if (!opt.ready) return { ok: false, error: opt.why };
+  if (x.hours > freeHours(state) + 1e-9) return { ok: false, error: `Needs ${x.hours} free hours this week.` };
+  p.hours.cardHours = (p.hours.cardHours || 0) + x.hours;
+  applyDelta(state, { path: 'local', amount: x.local, reason: x.label, kind: 'office', noCurve: true });
+  for (const [k, a] of Object.entries(x.gives)) applyDelta(state, { path: k, amount: a, reason: x.label, kind: 'office' });
+  (ensureOffice(state).spent ||= []).push({ week: state.week, id });
+  logLive(state, { kind: 'riding', what: { endorse: 'lent their name to the party\'s candidate in the next riding', volunteers: 'sent their volunteers to work a neighbouring riding', leader: 'brought the leader home for a dinner in the riding' }[id] });
+  return { ok: true, text: `${x.label}: done. ${x.note}` };
+}
+
 /** The office as the UI sees it. */
 export function officeView(state, world) {
   const o = ensureOffice(state);
@@ -855,7 +983,7 @@ export function officeView(state, world) {
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-10).reverse(), book: lobbyBook(state, world) },
     quests: o.quests.filter((q) => q.status === 'active').map((q) => ({ ...q, steps: q.steps.map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers.map((q) => ({ ...q, steps: (q.steps || []).map((x) => ({ ...x, label: x.label || stepName(state, x.activity) })) })),
-    appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), prep: pos(state) === 'candidate' && !state.player.ridingDeferred ? { pts: prepPts(state), done: { ...(state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {}) }, stakes: candStakes(state, world) } : null, position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
+    appearances: appearancesFor(state), standing: standingView(state), proposal: o.proposal, work: workFor(state, world), prep: pos(state) === 'candidate' && !state.player.ridingDeferred ? { pts: prepPts(state), done: { ...(state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {}) }, stakes: candStakes(state, world) } : null, position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
     press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse(), editor: editorOf(state, world), notebook: notebookFor(state, world, { weeks: 8 }).slice(0, 10) } : null,
   };
 }

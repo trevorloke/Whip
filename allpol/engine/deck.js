@@ -6,12 +6,18 @@ import { applyDelta } from './effects.js';
 import { isSitting } from './time.js';
 import { queueRegard } from './npc.js';
 import { hasRiding, homeBase } from './home.js';
+import { movePatron, hasPatron } from './careers.js';
 
 // A card is somebody's business: casework and local invitations need a riding and a member's office, committee and
 // whip cards need a seat, and nobody tips off a reporter about their own trade.
+// what a constituency card is about, in the constituency office's own kinds (office.js REQUESTS)
+const CARD_SUBJECT = { card_immigration_case: 'immigration', card_pension_cheque: 'pension', card_uic_claim: 'ui', card_passport_rush: 'passport', card_veterans_pension: 'veterans', card_farm_credit: 'farm', card_wharf_repair: 'wharf', card_post_office: 'post', card_student_loan: 'student', card_customs_seizure: 'customs', card_band_council: 'band', card_flood_claim: 'flood' };
 const NPC_ASK = { card_colleague_shift: 'mp', card_whip_pairing: 'mp', card_president_fundraiser: 'home', card_minister_favour: 'gov', card_union_local: 'mphome', card_mayor_grant: 'mphome', card_lobbyist_lunch: 'notlobby', card_rival_friendly: 'mp' };
-function fitsPosition(state, c) {
+export function fitsPosition(state, c) {
   const p = state.player, pos = p.position || 'mp', mp = pos === 'mp', home = hasRiding(p) && pos !== 'media';
+  // every card names the positions it is written for (batch 7); the kind's own checks still apply on top
+  if (Array.isArray(c.positions) && !c.positions.includes(pos)) return false;
+  if (c.kind === 'position') return true;
   if (c.kind === 'constituency') return mp && home;
   if (c.kind === 'committee') return mp;
   if (c.kind === 'invitation') return home && ['mp', 'candidate', 'mla', 'mayor', 'senator'].includes(pos);
@@ -30,6 +36,7 @@ function fitsPosition(state, c) {
 }
 function eligible(state, world, c) {
   if (c.kind === 'temptation') return false;                      // M1a
+  if (c.kind === 'riding_test') return false;                     // dealt by the riding (riding.js), never drawn
   const e = c.eligibility || {};
   // the riding's setting, or (with no riding) nothing: a card that needs a rural or urban riding waits for one
   const r = hasRiding(state.player) ? world.ridingById[state.player.ridingId] : null;
@@ -47,13 +54,21 @@ function eligible(state, world, c) {
 
 /** Expire old cards and draw up to 3 new ones (hand ≤ 5). Returns the drawn cards. */
 export function drawCards(state, world) {
-  state.hand = state.hand.filter((h) => h.urgent || state.week - h.drawnWeek < DECK.expireWeeks);
+  const gone = state.hand.filter((h) => !(h.urgent || state.week - h.drawnWeek < DECK.expireWeeks));
+  for (const h of gone) state.deck.discards.push({ cardId: h.cardId, week: state.week, played: null, expired: true });
+  state.hand = state.hand.filter((h) => !gone.includes(h));
+  if (state.deck.discards.length > 200) state.deck.discards.splice(0, state.deck.discards.length - 200);
   // a card that no longer fits who the player is (a seat lost, a riding given up) leaves the hand
   state.hand = state.hand.filter((h) => { const c = (world.cards || []).find((x) => x.id === h.cardId); return !c || fitsPosition(state, c); });
   const rng = rngFor(state, 'deck');
   const inHand = new Set(state.hand.map((h) => h.cardId));
-  const recent = new Set((state.deck.discards || []).filter((d) => state.week - d.week < 3).map((d) => d.cardId));
-  const pool = (world.cards || []).filter((c) => !inHand.has(c.id) && !recent.has(c.id) && eligible(state, world, c));
+  // a card played, passed or left to lapse does not come back for its cooldown (batch 7: no repeats), and a card about
+  // something already in the constituency office's queue is not dealt beside it
+  const last = {};
+  for (const d of state.deck.discards || []) last[d.cardId] = Math.max(last[d.cardId] ?? -1e9, d.week);
+  const cooling = (c) => last[c.id] != null && state.week - last[c.id] < (c.cooldown ?? DECK.cooldownWeeks ?? 8);
+  const queued = new Set((state.player.office?.requests || []).filter((q) => q.status === 'open').map((q) => q.kind));
+  const pool = (world.cards || []).filter((c) => !inHand.has(c.id) && !cooling(c) && !(CARD_SUBJECT[c.id] && queued.has(CARD_SUBJECT[c.id])) && eligible(state, world, c));
   const drawn = [];
   for (let i = 0; i < DECK.draw && state.hand.length < DECK.hold && pool.length; i++) {
     const c = rng.weighted(pool, (x) => x.weight ?? 1);
@@ -83,6 +98,7 @@ export function playCard(state, world, cardId, choiceId) {
     if (k === 'caseQueue') { if (v < 0) p.caseQueue.splice(0, -v); else for (let j = 0; j < v; j++) p.caseQueue.push({ id: `case_card_${state.week}_${j}`, week: state.week, kind: 'referral' }); continue; }
     if (k === 'regard' && typeof v === 'object') { for (const [who, amt] of Object.entries(v)) queueRegard(state, resolveWho(state, who), amt, c.text?.slice(0, 60) || 'a favour', { source: 'event' }); continue; }
     if (k === 'groups' && typeof v === 'object') { for (const [g, amt] of Object.entries(v)) applyDelta(state, { path: `groups.${g}`, amount: amt, reason: c.text?.slice(0, 50) || 'Card', kind: 'card' }); continue; }
+    if (k.startsWith('patron.')) { if (typeof v === 'number' && hasPatron(state, k.slice(7))) movePatron(state, k.slice(7), v, (c.title || 'Card').slice(0, 60)); continue; }
     if (typeof v === 'number') applyDelta(state, { path: k, amount: v, reason: (c.title || c.text || 'Card').slice(0, 60), source: 'card', kind: 'card' });
   }
   if (ch.opens) state.queue.push({ kind: 'opens', ref: ch.opens, cardId });

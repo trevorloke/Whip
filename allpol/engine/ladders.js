@@ -393,7 +393,7 @@ export function objectiveDoable(state, world, def, sittingWeeks = 0) {
     case 'exec': return actOk('riding_exec');
     case 'caucus_all': case 'confidence_all': case 'casework_lt': return P === 'mp' && !p.seatless;
     case 'off_line_zero': return P === 'mp' || P === 'senator';
-    case 'local_at_least': return hasPatron(state, 'constituents');
+    case 'local_at_least': case 'local_gain': return hasPatron(state, 'constituents');
     case 'donors_kept': return actOk('fundraising_calls');
     default: return false;
   }
