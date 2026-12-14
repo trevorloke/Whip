@@ -105,7 +105,12 @@ export function playCard(state, world, cardId, choiceId) {
   state.hand.splice(i, 1);
   state.deck.discards.push({ cardId, week: state.week, played: choiceId });
   state.log.push({ week: state.week, type: 'card', ref: cardId, choice: choiceId });
-  return { ok: true };
+  // the result, said plainly (owner rule 31): what was chosen, what it moves, what it costs
+  const WORD = { local: 'standing at home', press: 'the press', caucus: 'standing in caucus', profile: 'profile', partyBase: 'the party base', 'money.riding': 'the riding account', 'money.personal': 'your own pocket', whip: 'the whip', members: 'members', association: 'the association', donors: 'donors', stamina: 'stamina', leader: 'the leader' };
+  const moves = Object.entries(ch.effects || {}).filter(([k, v]) => typeof v === 'number' && WORD[k] && v).map(([k, v]) => `${WORD[k]} ${v > 0 ? 'up' : 'down'}${k.startsWith('money.') ? ` $${Math.abs(v).toLocaleString('en-CA')}` : ''}`);
+  const label = String(ch.label || '').replace(/\s*\(\d+(?:\.\d+)? h\)\s*$/, '').replace(/[.]$/, '');
+  const text = `${label || 'Settled'}.${moves.length ? ` ${moves.join('; ').replace(/^./, (x) => x.toUpperCase())}.` : ''}${ch.hours ? ` ${ch.hours} h of the week go to it.` : ''}${ch.opens ? ' It opens something new: watch the in-tray.' : ''}`;
+  return { ok: true, text };
 }
 const resolveWho = (state, who) => (who.startsWith('role:') ? state.player.people[who.slice(5)] || null : who);
 

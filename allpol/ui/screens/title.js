@@ -24,7 +24,7 @@ const gameDate = (x) => (x.date ? longIso(x.date) : `week ${x.week ?? ''}`);
 function saveList() {
   if (!saves.length) return '';
   const live = S.game?.slot;
-  return `<section class="ui-savelist" aria-label="Saved games"><h2>Saved games</h2><ul>${saves.map((x) => `<li class="${S.game && x.slot === live ? 'is-open' : ''}" data-slot="${esc(x.slot)}"><div><b>${esc(x.player || 'A character')}</b><span>${esc(posLabel(x))}</span><span>${esc(gameDate(x))}${x.savedAt ? ` · saved ${esc(savedWhen(x.savedAt))}` : ''}${S.game && x.slot === live ? ' · open now' : ''}</span></div>
+  return `<section class="ui-savelist" aria-label="Saved games"><h2>Saved games</h2><ul>${saves.map((x) => `<li class="${S.game && x.slot === live ? 'is-open' : ''}" data-slot="${esc(x.slot)}"><div><b>${esc(x.player || 'A character')}</b><span>${esc(posLabel(x))}</span><span>${esc(gameDate(x))}${x.savedAt ? ` · saved ${esc(savedWhen(x.savedAt))}` : ''}${S.game && x.slot === live ? ' · open now' : ''}</span><span class="ui-dim">${esc(slotKind(x.slot))}</span></div>
     <div class="ui-savelist-acts"><button type="button" class="ui-btn ui-btn--small" data-action="title-load" data-slot="${esc(x.slot)}">Load</button><button type="button" class="ui-btn ui-btn--small" data-action="title-delete" data-slot="${esc(x.slot)}" aria-label="Delete the save of ${esc(x.player || 'this character')}">Delete</button></div></li>`).join('')}</ul></section>`;
 }
 function homeMenu() {
@@ -89,6 +89,8 @@ export async function mount(root) {
     f.value = '';
   });
 }
+/** Which kind of save a slot is, so two saves of one character can be told apart. */
+const slotKind = (slot) => (slot === 'auto' ? 'Autosave' : /^imported-/.test(slot) ? 'Imported' : /^saved-/.test(slot) ? 'Autosave, set aside when a new game began' : 'Saved by you');
 /** Load a slot as the game (the open game is saved first). */
 export async function loadSlot(slot) {
   try {

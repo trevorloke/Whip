@@ -1260,7 +1260,7 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-aide-cls { font-weight: 700; }
 .ui-aide-modes { display: flex; flex-wrap: wrap; gap: 6px; }
 .ui-aides .ui-pill { color: var(--u-text); }
-.ui-aides .ui-pill.is-on { color: #fff; }
+.ui-aides .ui-pill.is-on { color: #2a1c18; font-weight: 700; }
 .ui-aides h3 { margin: 12px 0 4px; font-size: 15px; }
 .ui-away > h2 { margin-bottom: 6px; }
 .ui-away-sum { list-style: none; padding: 0; margin: 10px 0 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -1393,3 +1393,6 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-pdot--PC { border-color: var(--u-pc); } .ui-pdot--LIB { border-color: var(--u-lib); } .ui-pdot--NDP { border-color: var(--u-ndp); } .ui-pdot--SC { border-color: var(--u-sc); }
 .ui-chip--hours { margin-left: 6px; border-width: 1px; font-size: 10px; }
 .ui-card-short { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* the poster roundel sits at the edge of a phone-width header: shown only where it fits whole */
+@media (max-width: 560px) { .ui-hero-roundel { display: none; } }

@@ -58,6 +58,9 @@ function person(id) {
 }
 
 // ------------------------------------------------------------------------------------------------ career
+// the engine's work ids, as the office names them
+const HOW_WORDS = { write_story: 'filing stories', work_sources: 'working your sources', news_story: 'news stories', column: 'columns', brief_principal: 'briefing your principal', speechwrite: 'speechwriting', nomination_work: 'nominations', membership_drive: 'membership drives', org_field: 'field work', org_recruit: 'recruiting candidates', org_list: 'the lists', senate_sitting: 'the Senate sittings', union_bargain: 'bargaining', union_rally: 'rallies', union_endorse: 'endorsements', mayor_council: 'council business', mayor_ottawa: 'the case in Ottawa', mayor_ribbon: 'ribbon-cuttings', mla_question: 'questions in the legislature', mla_file: 'provincial files', mla_organise: 'organising', lob_client: 'client work', lob_brief: 'briefs to ministers', lob_reception: 'receptions', biz_dinner: 'party dinners', biz_chamber: 'the chamber of commerce', biz_minister: 'meetings with ministers', cand_team: 'the campaign team', cand_chest: 'the war chest', cand_captains: 'poll captains', cand_members: 'members', cand_radio: 'radio', cand_casework: 'casework', cand_byhelp: 'by-election help', objectives: 'objectives', time: 'time' };
+const howWord = (id) => HOW_WORDS[id] || String(id).replace(/^(lob|biz|mayor|mla|union|org|cand)_/, '').replace(/_/g, ' ');
 /** A campaign poster for those who run for a seat; a press card or a portrait card for everyone else. */
 const CARD_KICKER = { media: 'Press Gallery', senator: 'The Senate', staffer: 'Parliament Hill staff', organiser: 'Party organiser', mla: 'Member of the Legislature', mayor: 'Mayor', lobbyist: 'Government relations', union: 'Labour', business: 'Business' };
 function careerPoster(s, c, r, look) {
@@ -112,7 +115,7 @@ function doorPanel(c) {
   const nd = c.nextDoor;
   const merit = c.merit ? `<p>Merit: ${Math.round(c.merit.merit || 0)} of 100.</p><ul class="ui-merit">${(c.merit.terms || []).map((t) => `<li>${art.meter(t.max ? t.value / t.max : 0, { kind: 'bar', label: t.label, showValue: true, valueText: `${Math.round(t.value * 10) / 10} / ${t.max}` })}</li>`).join('')}</ul>` : '';
   if (!nd) return `<div class="ui-panel ui-door"><h2>The next door</h2><p class="ui-dim">No door in view.</p>${merit}</div>`;
-  const unmet = (nd.unmet || []).map((u) => `<li>${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}${(u.how || []).length ? ` <span class="ui-dim">(what moves it: ${esc(u.how.join(', ').replace(/_/g, ' '))})</span>` : ''}</li>`).join('');
+  const unmet = (nd.unmet || []).map((u) => `<li>${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}${(u.how || []).length ? ` <span class="ui-dim">(what moves it: ${esc(u.how.map(howWord).join(', '))})</span>` : ''}</li>`).join('');
   return `<div class="ui-panel ui-door"><h2>The next door</h2><p><b>${esc(nd.label)}</b> ${nd.ok ? art.stamp('ELIGIBLE', { tone: '#2f8a4c', size: 80 }) : ''}</p>${nd.note ? `<p>${esc(nd.note)}</p>` : ''}${unmet ? `<ul>${unmet}</ul>` : ''}
   ${nd.nextRound ? `<p class="ui-door-round">The next round: <b>${esc(nd.nextRoundWords)}</b> (${esc(weekOfLabel(nd.nextRound))}).${nd.rounds ? ` ${esc(nd.rounds)} round${nd.rounds === 1 ? '' : 's'} held so far.` : ''}</p>` : ''}
   ${(nd.counts || []).length ? `<p>What counts with the people who decide:</p><ul class="ui-door-counts">${nd.counts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${merit}</div>`;

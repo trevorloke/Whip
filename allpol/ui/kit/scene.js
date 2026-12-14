@@ -62,7 +62,7 @@ export function heroScene(opts = {}) {
   <path d="M1080,250 L1440,110 L1440,250Z" fill="${P.lib}"/>
   <path d="M1140,250 L1440,170 L1440,250Z" fill="${P.gold}" opacity=".9"/>
   <g transform="translate(760,250)">${centreBlock(P.ink, night ? '#f6d27a' : P.orange)}</g>
-  <g transform="translate(1000,192) scale(.9)">${leafRoundel(44)}</g>
+  <g class="ui-hero-roundel" transform="translate(1000,192) scale(.9)">${leafRoundel(44)}</g>
   <path d="M0,250 h1440" stroke="${P.ink}" stroke-width="6"/></svg>`;
 }
 

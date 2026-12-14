@@ -8,7 +8,7 @@ import { conventionStories, conventionGraphics, conventionTopic } from './convpr
 import { im, linesFor } from './issuemeta.js';
 import { ministersNow } from './ministry.js';
 import { whoOf } from './who.js';
-import { isSitting } from './time.js';
+import { isSitting, longDate } from './time.js';
 import { round, cap1, truncWords, words, partyTag, seatsWord, firstSentence, stripLead, quotableSentences, sentences, lowerKeep } from './util.js';
 import { liveRecord } from './liverecord.js';
 import { partyHints, partyAdvice } from './party.js';
@@ -253,7 +253,7 @@ function pollPara(S, state, slant, k) {
   if (!L) return null;
   const trend = L.govDelta ? `The government party is ${sgn(L.govDelta)} from the previous published sounding.` : 'The government party has not moved since the previous published sounding.';
   const read = L.lead === S.gov ? pk([`A lead of ${L.gap} is thin comfort for a government ${S.minority ? 'without a majority' : 'with this much on its plate'}.`, `It leads, but by ${L.gap}, and leads of that size have melted before.`], k) : pk([`Trailing by ${L.gap}, the government has every reason to avoid an election and the opposition every reason to wonder whether to force one.`, `A gap of ${L.gap} is the fact that sits behind every calculation on the opposition benches.`], k);
-  return `The latest ${L.pollster} figures put ${L.text}. ${trend} ${read}`;
+  return `${/^polling average$/i.test(String(L.pollster || '')) ? 'The polling average puts' : `The latest ${L.pollster} figures put`} ${L.text}. ${trend} ${read}`;
 }
 
 // What a reader needs to know to follow the file (well-established background only; the figures are code's).
@@ -431,7 +431,7 @@ export function electionStory(state, world, rep, { S, odef = {}, k = 0 } = {}) {
   }
   const order = Object.entries(rep.seats || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
   const votes = Object.entries(rep.vote || {}).filter(([p]) => (rep.seats || {})[p] > 0).sort((a, b) => b[1] - a[1]).map(([p, v]) => `${partyNick(state, p)} ${round(v, 1)} per cent (${(rep.swing?.[p] || 0) >= 0 ? '+' : ''}${round(rep.swing?.[p] || 0, 1)})`);
-  const ch = (rep.changes || []).slice(0, 6).map((c) => `${c.name} (${partyAdj(state, c.from)} to ${partyAdj(state, c.to)}, by ${c.margin} points)`);
+  const ch = (rep.changes || []).slice(0, 6).map((c) => `${c.name} (${partyAdj(state, c.from)} to ${partyAdj(state, c.to)}, by ${c.margin} ${+c.margin === 1 ? "point" : "points"})`);
   const provs = Object.entries(rep.provs || {}).map(([pv, P]) => `${pv}: ${Object.entries(P.seats).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${p} ${n}`).join(', ')}`);
   const win = rep.government;
   return { headline: truncWords(rep.headline, 14), deck: `${order.map(([p, n]) => `${p} ${n}`).join(', ')}; turnout ${rep.turnout} per cent`, topic: 'election', body: [
@@ -526,7 +526,7 @@ export function tvGraphics(state, world, { S = situation(state, world), brief = 
   for (const r of [...S.decided, ...S.races].slice(0, 1)) out.push(r.ballots.length ? { id: `G-ballot-${r.party}`, kind: 'bars', title: `${r.name} convention: final ballot`, max: 100, unit: '%', rows: r.ballots[r.ballots.length - 1].results.map((x) => ({ label: r.cands.find((c) => c.id === x.id)?.name || 'Candidate', party: r.party, value: x.share })), foot: `Ballot ${r.ballots.length}` } : { id: `G-race-${r.party}`, kind: 'bars', title: `${r.name} leadership: delegate estimates`, max: 100, unit: '%', rows: r.cands.slice(0, 5).map((c) => ({ label: c.name, party: r.party, value: c.share, note: `${c.delegates}` })), foot: `${r.delegates} delegates; convention in ${r.weeksLeft} week${r.weeksLeft === 1 ? '' : 's'}` });
   try { out.push(...conventionGraphics(state, world)); } catch { /* no graphic */ }
   if (S.divisions.length) { const d = S.divisions[S.divisions.length - 1]; out.push({ id: 'G-division', kind: 'tally', title: truncWords(d.title || d.motion || 'The division', 10), rows: [{ label: 'Yeas', value: d.yeas }, { label: 'Nays', value: d.nays }], foot: d.confidence ? (d.survived ? 'The government survives' : 'The government is defeated') : d.yeas > d.nays ? 'Carried' : 'Negatived' }); }
-  if (S.poll?.national) out.push({ id: 'G-poll', kind: 'bars', title: `${S.poll.pollster || 'Gallup'}: voting intention`, max: 60, unit: '%', rows: Object.keys(S.poll.national).filter((p) => p !== 'OTH' && S.poll.national[p] >= 1).sort((a, b) => S.poll.national[b] - S.poll.national[a]).map((p) => bar(p, round(S.poll.national[p], 0), S.prevPoll?.national?.[p] != null ? `${round(S.poll.national[p] - S.prevPoll.national[p], 0) >= 0 ? '+' : ''}${round(S.poll.national[p] - S.prevPoll.national[p], 0)}` : null)), foot: `Published ${S.poll.published || ''}`.trim() });
+  if (S.poll?.national) out.push({ id: 'G-poll', kind: 'bars', title: `${S.poll.pollster || 'Gallup'}: voting intention`, max: 60, unit: '%', rows: Object.keys(S.poll.national).filter((p) => p !== 'OTH' && S.poll.national[p] >= 1).sort((a, b) => S.poll.national[b] - S.poll.national[a]).map((p) => bar(p, round(S.poll.national[p], 0), S.prevPoll?.national?.[p] != null ? `${round(S.poll.national[p] - S.prevPoll.national[p], 0) >= 0 ? '+' : ''}${round(S.poll.national[p] - S.prevPoll.national[p], 0)}` : null)), foot: S.poll.published ? `Published ${(() => { try { return longDate(String(S.poll.published).slice(0, 10), false); } catch { return S.poll.published; } })()}` : '' });
   if (S.campaign && brief?.seats && Object.keys(brief.seats).length) out.push({ id: 'G-projection', kind: 'bars', title: 'Seat projection on this week\'s polls', max: S.total, rows: Object.entries(brief.seats).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([p, n]) => bar(p, n)), foot: `${S.majority} needed for a majority` });
   out.push({ id: 'G-seats', kind: 'bars', title: 'Standings in the House', max: S.total, rows: S.ids.map((p) => bar(p, S.seats[p])), foot: `${S.majority} needed for a majority` });
   if (S.econ) out.push({ id: 'G-econ', kind: 'table', title: 'The economy this week', rows: [S.econ.prime != null && { label: 'Prime rate', value: `${S.econ.prime}%` }, S.econ.cad != null && { label: 'Dollar', value: `${S.econ.cad}¢ U.S.` }, S.econ.cpi != null && { label: 'Inflation', value: `${S.econ.cpi}%` }, S.econ.unemployment != null && { label: 'Unemployment', value: `${S.econ.unemployment}%` }].filter(Boolean), foot: 'Bank of Canada; Statistics Canada' });

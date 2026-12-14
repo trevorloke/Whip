@@ -1018,7 +1018,7 @@ export function proposeSchedule(state, world, free0, available) {
   const opts = { cands, workOpts: workOptions(state, world, wants), avail };
   const inv2 = inv + fixedAcc;
   const main = buildWeek(state, world, c, opts, 'staff', room, inv2);
-  const why = [...main.work.map((w) => `${w.label} (${w.hours} h): ${w.reason}`), ...main.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${a.reason}`)];
+  const why = [...main.work.map((w) => `${w.label} (${w.hours} h): ${w.reason}`), ...main.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${hoursSaid(a.reason, a.hours)}`)];
   if (main.work.length) why.unshift(`${main.work.map((w) => w.label).join('; ')} (${main.workHours} h). ${pos(state) === 'candidate' ? candStakes(state, world).word : 'Your own work first: nobody else in the building can do it.'}`);
   const alts = [];
   const hasCamp = c.campaign || !!c.be || ['candidate', 'organiser'].includes(c.P) || cands.some((x) => x.where === 'campaign' && x.weight >= 3) || opts.workOpts.some((w) => w.where === 'campaign');
@@ -1026,14 +1026,25 @@ export function proposeSchedule(state, world, free0, available) {
     const w = buildWeek(state, world, c, opts, id, room, inv2);
     const sig = (x) => JSON.stringify([x.plan.map((a) => `${a.activityId}${a.hours}`), x.work.map((a) => a.id)]);
     if (sig(w) === sig(main) || alts.some((a) => sig(a) === sig(w))) continue;
-    alts.push({ id, label: altLabel(id, c), ...w, why: [...w.work.map((x) => `${x.label} (${x.hours} h): ${x.reason}`), ...w.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${a.reason}`)] });
+    alts.push({ id, label: altLabel(id, c), ...w, why: [...w.work.map((x) => `${x.label} (${x.hours} h): ${x.reason}`), ...w.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${hoursSaid(a.reason, a.hours)}`)] });
   }
   // a position whose week is all in one place gets a lighter week beside it: the same work, more of Sunday
   if (alts.length < 2) {
     const w = buildWeek(state, world, c, opts, 'staff', room, inv2, 62);
-    alts.push({ id: 'light', label: 'A lighter week', ...w, why: [...w.work.map((x) => `${x.label} (${x.hours} h): ${x.reason}`), ...w.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${a.reason}`)] });
+    alts.push({ id: 'light', label: 'A lighter week', ...w, why: [...w.work.map((x) => `${x.label} (${x.hours} h): ${x.reason}`), ...w.plan.map((a) => `${ACTIVITIES[a.activityId].label} (${a.hours} h): ${hoursSaid(a.reason, a.hours)}`)] });
   }
   return { plan: main.plan, why, hours: main.hours, work: main.work, workHours: main.workHours, alts: alts.slice(0, 3), label: altLabel('staff', c) };
+}
+// a reason taken from an objective ("Ten hours of fundraising calls") says the hours the plan actually gives it
+const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+function hoursSaid(reason, hours) {
+  const h = Math.round(+hours || 0);
+  return String(reason || '').replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|\d+) hours\b/i, (m, w) => {
+    const said = /^\d+$/.test(w) ? +w : NUMW.indexOf(w.toLowerCase());
+    if (said === h || !h) return m;
+    const word = NUMW[h] || String(h);
+    return `${/^[A-Z]/.test(w) ? word.replace(/^./, (c) => c.toUpperCase()) : word} hours`;
+  });
 }
 /**
  * A player who becomes a candidate mid-week (a nomination, a by-election contested) finds the staff's proposal
@@ -1152,8 +1163,10 @@ export function responseOptions(state, world, threadId) {
   const t = state.threads?.[threadId];
   if (!t) return [];
   const npc = world.npcs?.[t.npcId] || state.npcs?.[t.npcId] || {};
-  const first = String(npc.name || '').split(' ')[0] || 'there';
-  const topic = t.topic || 'this';
+  const first = String(npc.name || '').split(' ')[0] || '';
+  // a slip's subject line ("A courtesy call, of a kind…", "News from the riding executive") is not a subject to name
+  const rawTopic = String(t.topic || '').trim().replace(/[.…:;!?]+$/, '');
+  const topic = !rawTopic || /^(a|an|news|re|call|letter|note|message|reply|phone|returning|courtesy|following up)\b/i.test(rawTopic) || /[,:…]/.test(rawTopic) || rawTopic.split(/\s+/).length > 7 ? 'what you raised' : lowerKeep(rawTopic);
   const r = riding(state, world);
   const same = npc.party && npc.party === state.player.party;
   const n = (t.exchanges || []).length;
@@ -1170,10 +1183,10 @@ export function responseOptions(state, world, threadId) {
     ];
   }
   const opts = [
-    { id: 'warm', label: 'Warm', text: n ? `I appreciate you being straight with me, ${first}. Let me think about what you have said on ${topic}.` : `${first}, thanks for taking the call. I wanted to talk to you about ${topic} before anyone else does.` },
-    { id: 'ask', label: 'Ask', text: `What would it take to move ${topic} forward? Tell me who is in the way and what they need.` },
+    { id: 'warm', label: 'Warm', text: n ? `I appreciate you being straight with me${first ? `, ${first}` : ''}. Let me think about what you have said${topic === 'what you raised' ? '' : ` on ${topic}`}.` : `${first ? `${first}, thanks` : 'Thanks'} for taking the call. I wanted to talk to you about ${topic} before anyone else does.` },
+    { id: 'ask', label: 'Ask', text: topic === 'what you raised' ? 'Tell me plainly what you need from me, and who else is in the way.' : `What would it take to move ${topic} forward? Tell me who is in the way and what they need.` },
     { id: 'press', label: 'Press', text: `I have to be blunt: ${place(r)} cannot wait on ${topic}. If nothing moves by the end of the month I will have to say so publicly.` },
-    { id: 'offer', label: 'Offer', text: same ? `If you can help me on ${topic}, I will be there when you need a voice in caucus.` : `This need not be partisan. If you help on ${topic}, I will say so, on the record, in ${place(r)}.` },
+    { id: 'offer', label: 'Offer', text: same && ['mp', 'senator'].includes(pos(state)) && npc.kind !== 'npc_local' && /MP|minister|senator|member/i.test(npc.role || '') ? `If you can help me on ${topic}, I will be there when you need a voice in caucus.` : same ? `If you can help me on ${topic}, I will remember it, and so will the people I bring with me.` : `This need not be partisan. If you help on ${topic}, I will say so, on the record, in ${place(r)}.` },
   ];
   return opts;
 }

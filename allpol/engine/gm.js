@@ -312,6 +312,21 @@ function npcResult(payload, world, rng) {
   reply = notSelf(reply, ctx.npc?.name);
   return { reply: truncWords(reply, note ? LIMITS.npc_turn.noteReplyWords : LIMITS.npc_turn.replyWords), intent, deal, asks, perception: null, mood };
 }
+// a message is about the issue whose own distinctive words it uses most, and only if it uses them at least twice
+// (a Chrysler speech that says "Canada" is not about Petro-Canada)
+const MSG_GENERIC = new Set(['canada', 'canadian', 'canadians', 'federal', 'government', 'credit', 'rates', 'prices', 'pricing', 'policy', 'national', 'issue', 'interest', 'property', 'information', 'industry', 'security', 'alberta', 'quebec', 'atlantic', 'western']);
+const MSG_ALIAS = { auto_industry: ['chrysler', 'auto pact', 'assembly line', 'automobile', 'car plant', 'auto worker', 'autoworker'], embassy: ['jerusalem', 'embassy', 'tel aviv'], boat_people: ['refugee', 'boat people', 'vietnam', 'indochin'], petro_can: ['petro-canada', 'petrocan', 'petro canada'], gas_tax: ['excise', 'eighteen cents', '18-cent', 'gallon'], mortgage_deductibility: ['mortgage'], referendum: ['referendum', 'sovereignty'], fisheries: ['fishery', 'fishermen', 'fish plant', 'quota'], crow_rate: ['crow rate', 'crow\'s nest'], acid_rain: ['acid rain'], unemployment: ['unemploy', 'jobless', 'layoff'], farm_debt: ['farm debt', 'farmers'], deficit: ['deficit'] };
+function issueOfMessage(issues, lower) {
+  let best = null, bestN = 0;
+  for (const i of issues) {
+    const ws = [...new Set(String(i.title || '').toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 4 && !MSG_GENERIC.has(w)))];
+    let n = 0;
+    for (const a of MSG_ALIAS[i.id] || []) if (lower.includes(a)) n += 2;
+    for (const w of ws) if (lower.includes(w)) n += 1;
+    if (n > bestN) { best = i; bestN = n; }
+  }
+  return bestN >= 2 ? best : null;
+}
 const ISSUEISH = /eighteen cents|gallon|embassy|refugee|petro-?canada|mortgage|referendum|fishery|wheat|crow rate|oil price/i;
 function notSelf(text, name) {
   const n = String(name || '').trim();
@@ -352,7 +367,7 @@ function responsive(payload, world, { base, mood, intent, rng }) {
   const q = sents.filter((x) => /\?$/.test(x)).slice(-1)[0] || null;
   const claim = sents.filter((x) => x !== q && wordCount(x) >= 4).sort((a, b2) => Math.abs(wordCount(a) - 12) - Math.abs(wordCount(b2) - 12))[0] || null;
   const lower = msg.toLowerCase();
-  const issue = (world?.issues || []).find((i) => String(i.title || '').toLowerCase().split(/\W+/).filter((w) => w.length > 4).some((w) => lower.includes(w)) || lower.includes(String(i.id).replace(/_/g, ' ')));
+  const issue = issueOfMessage(world?.issues || [], lower);
   const party = ctx.npc?.party || null;
   const press = /reporter|gallery|columnist|editor|correspondent|anchor/i.test(`${ctx.npc?.role || ''} ${ctx.npc?.kind || ''}`) || ctx.thread?.channel === 'scrum';
   const parts = [];
