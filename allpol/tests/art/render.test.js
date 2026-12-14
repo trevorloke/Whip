@@ -132,3 +132,13 @@ test('the scene catalogue in assets matches SCENES', async () => {
     assert.ok(s.topics.length && s.satire.every((d) => ['dry', 'sharp', 'savage'].includes(d)));
   }
 });
+
+test('a name tag carries no party code: a stripe and the logo, the full name in the title and aria-label', () => {
+  for (const w of [C.clark, { id: 'x1', name: 'Pat Doe', party: 'LIB' }, { id: 'x2', name: 'Sam Roe', party: 'NDP' }]) {
+    const out = A.nameTag(w);
+    const textNodes = out.replace(/<title>[^<]*<\/title>/g, '').replace(/<[^>]*>/g, '\u0000').split('\u0000').map((x) => x.trim()).filter(Boolean);
+    assert.ok(textNodes.every((t) => !/^(PC|Lib\.?|NDP|SC)$|\((PC|Lib\.?|NDP)\)/.test(t)), `no code: ${textNodes.join(' | ')}`);
+    assert.match(out, /aria-label="(Progressive Conservative|Liberal|New Democratic)"/);
+  }
+});
+

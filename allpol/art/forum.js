@@ -23,8 +23,9 @@ import { meter, resultBox, stamp, envelope, channelChrome } from './juice.js';
 const paras = (body) => (Array.isArray(body) ? body : String(body || '').split(/\n{2,}/)).filter((p) => p !== '' && p != null).map((p) => `<p>${esc(p)}</p>`).join('');
 /** The press badge: a white card with a red band, nothing like a party tag. */
 export const pressBadge = (who) => `<span class="ap-press" title="${esc(typeof who?.press === 'string' ? who.press : 'Press Gallery')}"><b>PRESS</b></span>`;
-const ptag = (who) => (who && who.press ? pressBadge(who) : who && who.party && PARTY[who.party] ? `<span class="ap-ptag ap-ptag--${esc(who.party)}">${esc(PARTY[who.party].tag)}</span>` : '');
-/** "Joe Clark (PC)" — names always carry the party tag (FORUM-UX §8). */
+// the party beside a name: a colour stripe and the real logo, the full name in the title and aria-label, no code
+const ptag = (who) => (who && who.press ? pressBadge(who) : who && who.party && PARTY[who.party] ? `<span class="ap-pdot ap-pdot--${esc(who.party)}" role="img" title="${esc(PARTY[who.party].name)}" aria-label="${esc(PARTY[who.party].name)}">${emblem(who.party, { size: 15 })}</span>` : '');
+/** "Joe Clark" with his party's stripe and logo (FORUM-UX §8). */
 export function nameTag(who, opts = {}) {
   if (!who) return '';
   const me = who.kind === 'player' ? ' is-me' : '';
@@ -140,7 +141,7 @@ export function post(p, opts = {}) {
     + `<footer class="ap-post-foot">${react}${acts}</footer></div></article>`;
 }
 
-const ACTIONS = { reply: 'Reply', quote: 'Quote', hear: 'Hear, hear!', heckle: 'Heckle', pm: 'Send privately', report: 'Report to the whip', leak: 'Leak', respond: 'Respond' };
+const ACTIONS = { reply: 'Reply', quote: 'Quote', hear: 'Hear, hear!', heckle: 'Heckle', pm: 'Send privately', leak: 'Leak' };
 function postActions(p, list) {
   const ids = Array.isArray(list) ? list : p.actions || (p.kind === 'speaker' ? ['quote'] : p.author && p.author.kind === 'player' ? ['quote'] : ['reply', 'quote', 'hear', 'pm']);
   return `<div class="ap-post-actions" role="group" aria-label="Post actions">${ids.map((id) => `<button type="button" class="ap-btn ap-btn--small${id === 'heckle' ? ' ap-btn--red' : ''}" data-action="${esc(id)}" data-post="${esc(p.id || '')}">${esc(ACTIONS[id] || id)}</button>`).join('')}</div>`;

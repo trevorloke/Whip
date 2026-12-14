@@ -7,8 +7,10 @@ import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage } 
 import { boardTile, partyField, burstSvg } from './scene.js';
 
 const paras = (body) => (Array.isArray(body) ? body : String(body ?? '').split(/\n{2,}/)).filter((p) => p !== '' && p != null).map((p) => `<p>${esc(p)}</p>`).join('');
-export const ptag = (w) => (w && w.party && PARTY[w.party] ? `<span class="ui-ptag ui-ptag--${esc(w.party)}">${esc(PARTY[w.party].tag)}</span>` : '');
-/** "Joe Clark PC": a name links to the person's file and always carries the party tag (FORUM-UX §8). */
+// The party beside a name is a colour stripe and the party's real logo, never a code: the full name is in the title
+// and the aria-label (the written party stays in the author sidebar and on the person's page).
+export const ptag = (w) => (w && w.party && PARTY[w.party] ? `<span class="ui-pdot ui-pdot--${esc(w.party)}" role="img" title="${esc(PARTY[w.party].name)}" aria-label="${esc(PARTY[w.party].name)}">${emblem(w.party, { size: 15 })}</span>` : '');
+/** "Joe Clark" with his party's stripe and logo: a name links to the person's file (FORUM-UX §8). */
 export function nameTag(w, o = {}) {
   if (!w) return '';
   return `<a class="ui-name${w.kind === 'player' ? ' is-me' : ''}" href="#person/${esc(w.id || '')}" data-person="${esc(w.id || '')}">${esc(w.name || '')}</a>${o.noParty ? '' : ' ' + ptag(w)}`;
@@ -74,14 +76,14 @@ export function authorCard(w, o = {}) {
   return `<aside class="ui-author" style="--field:${partyField(w.party)}">${face(w, { size: o.size || 'md', expression: o.expression, frame: 'card' })}<div class="ui-author-text">${nameTag(w, { noParty: true })}${w.role ? `<span class="ui-author-role">${esc(w.role)}</span>` : ''}${w.ridingName && !String(w.role || '').includes(w.ridingName) ? `<span class="ui-author-riding">${esc(w.ridingName)}</span>` : ''}${party ? `<span class="ui-author-party">${emblem(w.party, { size: 18 })}<span>${esc(party.name)}</span></span>` : ''}<span class="ui-author-stats">${w.posts != null ? `<span>Posts ${esc(w.posts)}</span>` : ''}${w.stars != null ? stars(w.stars) : ''}</span>${regard}</div></aside>`;
 }
 const KIND_LABEL = { speaker: 'The Speaker', whip: 'Whip notice', release: 'Press release', statement: 'Statement (S.O. 43)', question: 'Oral question', answer: 'Answer' };
-const ACT = { reply: 'Reply', quote: 'Quote', hear: 'Hear, hear!', heckle: 'Shame!', pm: 'Send privately', report: 'Report to the whip', respond: 'Respond' };
+const ACT = { reply: 'Reply', quote: 'Quote', hear: 'Hear, hear!', heckle: 'Shame!', pm: 'Send privately' };
 export function postActions(p, list, o = {}) {
   const ids = Array.isArray(list) ? list : p.actions || (p.kind === 'speaker' ? ['quote'] : p.author && p.author.kind === 'player' ? ['quote'] : ['reply', 'quote', 'hear', 'pm']);
   const hear = p.applause ? p.applause.count - (o.heard ? 1 : 0) : (p.reactions && p.reactions.hear) || 0, heck = (p.reactions && p.reactions.heckle) || 0;
   return `<div class="ui-post-acts" role="group" aria-label="Post actions">${ids.map((id) => {
-    const mine = id === 'hear' && o.heard;
+    const mine = (id === 'hear' && o.heard) || (id === 'heckle' && p.shamed);
     const n = id === 'hear' ? hear + (mine ? 1 : 0) : id === 'heckle' ? heck : null;
-    return `<button type="button" class="ui-pill${id === 'reply' ? ' ui-pill--gold' : ''}${mine ? ' is-on' : ''}" data-action="${esc(id)}" data-post="${esc(p.id || '')}"${id === 'hear' ? ` aria-pressed="${mine ? 'true' : 'false'}" title="A public nod, like a like: the author thinks a little better of you, and it lends the post weight."` : ''}>${esc(ACT[id] || id)}${n ? ` <b data-out="n">· ${n}</b>` : id === 'hear' ? ' <b data-out="n"></b>' : ''}</button>`;
+    return `<button type="button" class="ui-pill${id === 'reply' ? ' ui-pill--gold' : ''}${mine ? ' is-on' : ''}" data-action="${esc(id)}" data-post="${esc(p.id || '')}"${id === 'hear' ? ` aria-pressed="${mine ? 'true' : 'false'}" title="A public nod, like a like: the author thinks a little better of you, and it lends the post weight."` : id === 'heckle' ? ` aria-pressed="${mine ? 'true' : 'false'}" title="A public heckle: the author thinks less of you, and your whip or the Gallery notices."` : ''}>${esc(ACT[id] || id)}${n ? ` <b data-out="n">· ${n}</b>` : id === 'hear' ? ' <b data-out="n"></b>' : ''}</button>`;
   }).join('')}</div>`;
 }
 /**

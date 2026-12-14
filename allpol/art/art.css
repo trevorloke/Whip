@@ -702,3 +702,7 @@
 .ap-press b { font-weight: 800; }
 
 .ap-result-advice ol { margin: 4px 0 0; padding-left: 1.3em; } .ap-result-advice li { margin: 0 0 4px; }
+
+/* the party beside a name: a stripe in the party's colour and its logo, no letters */
+.ap-pdot { display: inline-flex; align-items: center; gap: 0; padding-left: 3px; border-left: 3px solid var(--oth); vertical-align: -3px; line-height: 0; }
+.ap-pdot--PC { border-color: var(--pc); } .ap-pdot--LIB { border-color: var(--lib); } .ap-pdot--NDP { border-color: var(--ndp); } .ap-pdot--SC { border-color: var(--sc); }

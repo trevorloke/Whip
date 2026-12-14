@@ -1346,3 +1346,7 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-savelist li span { font-size: 13px; color: var(--u-dim); overflow-wrap: anywhere; }
 .ui-savelist-acts { display: flex; gap: 6px; }
 .ui-newgame-ask p { margin: 0; }
+
+/* the party beside a name: a stripe in the party's colour and its logo, no letters */
+.ui-pdot { display: inline-flex; align-items: center; padding-left: 3px; border-left: 3px solid #5d6675; vertical-align: -3px; line-height: 0; }
+.ui-pdot--PC { border-color: var(--u-pc); } .ui-pdot--LIB { border-color: var(--u-lib); } .ui-pdot--NDP { border-color: var(--u-ndp); } .ui-pdot--SC { border-color: var(--u-sc); }
