@@ -4,7 +4,7 @@
 import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, words as wc, plural, slipFrom } from '../core.js';
 import { boardDesc, boardWords, districtName, BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags, subforumsOf, boardSummary, PARENT, SUBFORUMS } from '../forum/boards.js';
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
-import { markRead, markUnread, readCount, saveDraft, draft } from '../forum/store.js';
+import { markRead, markUnread, readCount, saveDraft, draft, ui as fui } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
 import { DOC_KINDS } from '../bridge.js';
 import * as K from '../kit/forum.js';
@@ -89,11 +89,23 @@ function briefing(d) {
 }
 const PARTY_SHORT = { PC: 'PC', LIB: 'Liberal', NDP: 'NDP', SC: 'Créditiste' };
 function openingLine(week, d) {
-  const pos = st().player.position || 'mp';
-  if (week === 1 && pos !== 'mp') return ({ candidate: 'Your first week as a candidate. No seat yet: the riding, the doorsteps and the local paper are where you win one. The House is something you watch from the gallery, for now.', senator: 'Your first week in the Senate. The Red Chamber sits on its own calendar; your caucus still meets on Wednesday.', staffer: 'Your first week on the party staff. Your principal needs lines, briefs and someone who answers the phone.', organiser: 'Your first week as a party organiser. Nominations, memberships, money and the next campaign.', media: 'Your first week in the Press Gallery. Find the story before your rivals do.' })[pos] || '';
-  if (week === 1) return 'Your first week as a Member of Parliament. The Clerk has your file, the whip has your number, and the riding expects you home on Friday. The House does not sit until the autumn: this summer is for the riding, the caucus and learning the place.';
-  if (d.sitting) return 'The House sits. Question Period at 2:15, statements before it, caucus on Wednesday morning. The Gallery is watching the minority arithmetic.';
-  return 'Recess. The riding, the barbecue circuit and the phone. The government is settling in; the Opposition is regrouping.';
+  const p = st().player, pos = p.position || 'mp';
+  const first = (st().arrivals || []).slice(-1)[0];
+  if (week <= 2 || (first && week - first.week < 2)) return ({
+    mp: 'Your first turn as a Member of Parliament. The Clerk has your file, the whip has your number and the riding expects you home. The House does not sit until the autumn: this summer is for the riding, the caucus and learning the place.',
+    candidate: 'Your first turn as a candidate. No seat yet: the doorsteps, the halls and the local paper are where you win one. The House is something you watch from the public gallery, for now.',
+    senator: 'Your first turn in the Senate. The Red Chamber sits on its own calendar; your caucus meets with the Commons members on Wednesday, and the committees want people who read the bills.',
+    staffer: 'Your first turn on the party staff. Your principal needs lines, briefs and someone who answers the telephone; the caucus research bureau needs everything yesterday.',
+    organiser: 'Your first turn as a party organiser. Nominations, memberships, money and the next campaign: start with the lists, and with whoever is not returning calls.',
+    media: 'Your first turn in the Press Gallery. Cover what happens, interview anyone in any party, and find the story before the others do.',
+    mla: `Your first turn of the federal season. You hold a seat in ${p.present?.prov ? 'the provincial legislature' : 'your legislature'}; Ottawa is where half your constituents' questions are decided.`,
+    mayor: `Your first turn of the federal season. ${p.present?.place || p.home?.town || 'The town'} needs Ottawa's grants, its post office and its patience; council needs you on Tuesday.`,
+    lobbyist: 'Your first turn in the trade. A client, a case and a list of people who decide it: ministers, their staff, the backbench and the Gallery.',
+    union: 'Your first turn in Ottawa for the members: wages, the UI cheque and the plants. Make the government hear it, and the opposition say it.',
+    business: 'Your first turn in Ottawa for the firm: interest rates, the budget and the party\'s dinners. Everyone wants your confidence; few have earned it.',
+  })[pos] || '';
+  if (d.sitting) return pos === 'mp' ? 'The House sits. Question Period at 2:15, statements before it, caucus on Wednesday morning. The Gallery is watching the minority arithmetic.' : 'The House sits: Question Period at 2:15, and the Gallery watching the minority arithmetic. Everyone with business on the Hill is in town.';
+  return pos === 'mp' ? 'Recess. The riding, the barbecue circuit and the telephone. The government is settling in; the Opposition is regrouping.' : 'Recess on the Hill. The government is settling in, the Opposition is regrouping, and the people who make the country\'s case are out making it.';
 }
 
 // ------------------------------------------------------------------------------------------------ a board
@@ -242,7 +254,19 @@ function readForm(form) {
 
 // ------------------------------------------------------------------------------------------------ unread and search
 function allThreads() { return Object.keys(BOARDS).filter((b) => !BOARDS[b].href).flatMap((b) => threadsOf(b)); }
-function newThreads() { const wk = st().week; return allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= wk - 1); }
+function newThreads() { primeRead(); const wk = st().week; return allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= wk - 1); }
+// a new character starts with only the few threads that matter unread (the welcome, the arrival, home), not the
+// whole forum's back catalogue: everything else is marked read once, on the first look
+const MATTERS = /^(cl-welcome|cl-oath|cl-arrive-|home-|rid-office|caucus-|whip-)/;
+function primeRead() {
+  const s = st(), u = fui();
+  if (!s?.player || u.primed === s.player.id) return;
+  const arr = (s.arrivals || []).slice(-1)[0];
+  if (s.week > (arr?.week || 1) + 1) { u.primed = s.player.id; return; }   // an older game: leave its reading alone
+  const keep = (id) => (arr?.successor ? id === `cl-arrive-${s.player.id}` || /^home-|^rid-office/.test(id) : MATTERS.test(id) && !id.startsWith('cl-arrive-'));
+  for (const t of allThreads()) if (!keep(t.id)) u.read[t.id] = Math.max(u.read[t.id] || 0, t.allPosts.length);
+  u.primed = s.player.id;
+}
 /** What's new: unread threads from this week and last, grouped by board, newest board activity first. */
 function unread() {
   const list = newThreads().slice(0, 80);

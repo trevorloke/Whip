@@ -324,10 +324,7 @@ function clerkThreads(c) {
   const first = arr[0], F0 = clerkFile(first.snap), me = first.id === c.p.id;
   const priv = { actions: [] };   // the file is private: no hear-hears, no replies
   const out = [
-    { id: 'cl-welcome', title: 'Welcome to the 31st Parliament: read this first', starter: CLERK(), week: 1, sticky: true, tags: ['Sticky'], posts: [
-      P('post', CLERK(), 1, 0, '09:00', ['Welcome to Ottawa. This is a forum for the whole political world of 1979: the House, your party, the press, the provinces and the back rooms. Go anywhere and read anything. Post wherever your role allows.', 'Each week you have a budget of hours. Writing in the House, to the papers or to caucus costs the hours the form takes; a phone call costs a little; reading is free. Plan the rest of your week in My Office (the Desk). When you are done, End the week: the game master turns the world, the papers come out, and the next week opens.', 'Your words are judged by the game master on a published rubric. Numbers are kept by the game, never by the game master. In Desk mode (offline) your aide reads your work instead, at half strength, and never calls it a flop.', 'The House rises for the summer. It returns with the Speech from the Throne on Tuesday 9 October 1979. Until then you may fast-forward quiet weeks; the calendar stops you when something happens.']),
-      P('gm', null, 1, 0, '09:05', ['Out of character, once: everything in AllPol is a work of fiction. Real people of 1979 appear in their public roles; words the game puts in their mouths are invented, not quotations. The newspapers and networks are real outlets of the period, but every story and quote they carry here is invented, and the reporters and many minor characters are fictional.'], { label: 'Game Master' }),
-    ] },
+    welcomeThread(c),
     { id: 'cl-oath', title: F0.oathTitle, starter: CLERK(), week: 1, posts: [
       P('system', null, 1, 0, '10:30', F0.oathLine),
       P('post', me ? c.p.id : extra(`gen_first_${first.id}`, first.snap.name, F0.role), 1, 0, '10:45', [F0.firstDay]),
@@ -348,6 +345,58 @@ function clerkThreads(c) {
     ] });
   }
   return out;
+}
+// The first turn's welcome (owner feedback 7 Dec: more intuitive, a community to join): what a turn is, where the
+// hours go and three first things worth doing, as links, then a word from someone in the player's own world.
+const WELCOME = {
+  mp: 'Welcome to the 31st Parliament. You are a Member: the House, your caucus and your riding all have a claim on you, and none of them will wait politely.',
+  candidate: 'Welcome to the campaign. You have no seat yet: the doors, the halls and the local paper are where you win one. The galleries of the House are open to you as to any citizen.',
+  senator: 'Welcome to the Senate. The Red Chamber sits on its own calendar and reads every bill twice; your caucus meets with the Commons members on Wednesday.',
+  staffer: 'Welcome to the Hill staff. Your principal needs lines by noon, briefs by six and someone who picks up the telephone on the first ring.',
+  organiser: 'Welcome to the organisation. Nominations, memberships, money and the next campaign: every riding has a list, and every list has a weak spot.',
+  media: 'Welcome to the Parliamentary Press Gallery. You belong to no party room: you cover all of them, interview anyone, and file before six.',
+  mla: 'Welcome to the federal season. You hold a provincial seat; Ottawa decides half of what your constituents ask you about. Watch, be heard, and decide when to make the jump.',
+  mayor: 'Welcome to the federal season. The town\'s case is made in Ottawa as much as at City Hall: grants, the post office, the highway and the railway.',
+  lobbyist: 'Welcome to the trade. Your client\'s case is put plainly to the people who decide it: ministers, their staff, the backbench and the press.',
+  union: 'Welcome to Ottawa. The members sent you with their case: wages, the UI cheque, the plant that might close. Make the government hear it.',
+  business: 'Welcome to Ottawa. A payroll, a board and opinions about the budget: the government needs your confidence, and the party needs your dinners.',
+};
+// the third first action, per position (the other two are the in-tray and planning the turn)
+function firstActions(c) {
+  const pos = c.p.position || 'mp', home = hasRiding(c.p);
+  const own = { mp: ['#board/caucus', 'Look into the caucus room: the invitation to Wednesday caucus is waiting'], senator: ['#board/caucus', 'Look into the caucus room: Wednesday caucus is an invitation, not a summons'],
+    candidate: home ? ['#board/riding', 'Open your campaign office: the association is waiting'] : ['#office', 'Choose the riding you will run in'], media: ['#compose/columns/news_story', 'File your first story'],
+    staffer: ['#party', 'Read the party page: who is up, who is down'], organiser: ['#party', 'Read the party page: the lists start there'],
+    mla: ['#board/riding', 'Open the provincial office: the constituency is waiting'], mayor: ['#board/riding', 'Open City Hall: the council agenda is on your desk'],
+    lobbyist: ['#board/lobbies', 'Read the lobbies board: who else is in town this week'], union: ['#board/lobbies', 'Read the lobbies board: labour and business, side by side'], business: ['#board/lobbies', 'Read the lobbies board: the boards of trade and the CLC'] }[pos] || ['#index', 'Look around the forum'];
+  const tray = pos === 'media' ? ['#office', 'Cover an event or interview someone, on the record'] : ['#intray', 'Answer whoever is waiting in the in-tray'];
+  return [tray, own, ['#office', 'Plan the turn in My Office']];
+}
+function welcomeFrom(c) {
+  const p = c.p, pos = p.position || 'mp', pp = p.people || {};
+  const lead = c.s.parties?.[p.party]?.leaderId || null;
+  if (pos === 'media') { const ed = g().office().press?.editor; return ed ? { by: extra('gen_my_editor', ed.name, `${ed.title.replace(/^the /, '')}`.replace(/^./, (m) => m.toUpperCase())), text: `Welcome aboard. The desk wants a story by Friday and a column when you have one worth reading. You can interview anyone in any party; nobody owns you, and that is the point. Bring me something the others do not have.` } : null; }
+  if (pos === 'mp') { const w0 = pp.deputy_whip || lead; return w0 ? { by: w0, text: `Welcome to the caucus. My door is open and my telephone is on. Nothing is booked for you: caucus, House duty and committees are invitations, and I keep a list of who says yes. Come and see me before the House sits.` } : null; }
+  if (pos === 'senator') return lead ? { by: lead, text: 'Welcome. The Senate is where the party\'s memory sits. Your experience is why you are here: use it on the bills, and on me.' } : null;
+  if (pos === 'staffer' || pos === 'organiser') return lead ? { by: lead, text: pos === 'staffer' ? 'Glad to have you. Lines before Question Period, a brief I can read in the car, and the truth when nobody else will tell me.' : 'Glad to have you. I need ridings that can win and nominations that do not embarrass us. Start with the list.' } : null;
+  if (pos === 'mayor' && pp.city_clerk) return { by: pp.city_clerk, text: 'Good morning, Your Worship. The council agenda is on your desk, and Ottawa has written about the grant for the arena. Both want an answer this fortnight.' };
+  if (pos === 'mla' && (pp.mla_president || pp.mla_office)) return { by: pp.mla_president || pp.mla_office, text: 'Welcome back. The provincial association is behind you, and some of them are already asking whether you are going federal. Tell us first.' };
+  if (pos === 'candidate' && pp.president) return { by: pp.president, text: 'Welcome. The association executive meets Thursday. Bring your nomination papers and a cheque book; we will bring the coffee.' };
+  if (p.staff?.la) return { by: p.staff.la, text: pos === 'lobbyist' ? 'The office is open and the telephone works. The client wants a meeting with the minister; I have told them we will see.' : 'I have cleared the diary and the messages are on your desk. Ottawa first, or home?' };
+  return null;
+}
+function welcomeThread(c) {
+  const pos = c.p.position || 'mp', wks = (c.s.settings?.turnWeeks ?? 2) >= 2 ? 2 : 1;
+  const hrs = c.p.hours?.budget || 112;
+  const acts = firstActions(c);
+  const figure = `<ol class="ui-first-acts">${acts.map(([href, label]) => `<li><a class="ui-btn ui-btn--small" data-first-act href="${esc(href)}">${esc(label)} ›</a></li>`).join('')}</ol>`;
+  const from = welcomeFrom(c);
+  return { id: 'cl-welcome', title: 'Welcome: read this first', starter: CLERK(), week: 1, sticky: true, tags: ['Sticky'], posts: [
+    P('post', CLERK(), 1, 0, '09:00', [WELCOME[pos] || WELCOME.mp,
+      `The game moves ${wks === 2 ? 'a fortnight at a time: each turn is two weeks' : 'a week at a time'}. You have ${hrs} hours a week, ${hrs * wks} in a turn, and nothing is booked for you: caucus, committees and dinners are invitations that wait for your yes. Reading is free; writing, telephone calls and travel cost hours. When the turn is planned, End the turn: the world moves, the papers come out and the next turn opens.`,
+      'Three things worth doing first:'], { figure }),
+    ...(from ? [P('post', from.by, 1, 0, '09:20', [from.text])] : []),
+  ] };
 }
 function libraryThreads(c) {
   const fp = c.w.factpack || [];
