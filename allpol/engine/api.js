@@ -132,7 +132,10 @@ export class Game {
     const p = this.state.player;
     p.acceptBlocks = [...new Set([...(p.acceptBlocks || []), ...(p.hours.suggestedBlocks || [])])].filter((id) => !(p.skipBlocks || []).includes(id));
     p.hours.fixed = fixedBlocks(this.state, this.world);
-    return this.setPlan(p.hours.suggested || []);
+    const r = this.setPlan(p.hours.suggested || []);
+    // the staff's proposal also carries the position's own work (a candidate's team, war chest...): done on accepting
+    if (r.ok !== false) { const work = office.doProposalWork(this.state, this.world); if (work.length) { r.work = work; this.changed(); } }
+    return r;
   }
   applyPreset(id) { this.requireOpen(); const plan = presetPlan(this.state, this.world, id); this.state.player.hours.lastPreset = id; return this.setPlan(plan); }
   setStanding(allocs, watch = null) {
@@ -164,6 +167,7 @@ export class Game {
     if (!o.proposal || o.proposal.week !== this.state.week) return { ok: false, error: 'No proposal this week.' };
     o.proposal.status = yes ? 'accepted' : 'vetoed';
     const r = yes ? this.setPlan(o.proposal.plan) : { ok: true };
+    if (yes && r.ok !== false) r.work = office.doProposalWork(this.state, this.world);
     this.changed();
     return r;
   }
@@ -590,9 +594,9 @@ export class Game {
   endorse(candidateId) { const r = endorseC(this.state, this.world, candidateId); this.changed(); return r; }
   /** Seeking a nomination (batch 5): the door (what it costs; null for a member or candidate), and the step itself. */
   nominationDoor() { return office.nominationDoor(this.state, this.world); }
-  seekNomination(ridingId = null) { const r = office.seekNomination(this.state, this.world, ridingId); this.changed(); return r; }
+  seekNomination(ridingId = null) { const r = office.seekNomination(this.state, this.world, ridingId); if (r.ok) office.amendProposal(this.state, this.world); this.changed(); return r; }
   /** Run in a called by-election (a seatless player only). */
-  contestBy(ridingId, { confirm = false } = {}) { const r = contestByElection(this.state, this.world, ridingId, { confirm }); this.changed(); return r; }
+  contestBy(ridingId, { confirm = false } = {}) { const r = contestByElection(this.state, this.world, ridingId, { confirm }); if (r.ok) office.amendProposal(this.state, this.world); this.changed(); return r; }
   enterRace() { const r = runC(this.state, this.world); this.changed(); return r; }
   // -------------------------------------------------------------------------------------------- live scenes
   /** Scenes to watch or play: 'qp' (arg: a week of this turn, default this week), 'race' (arg: race id), 'campaign', 'nomination', 'seat' (a seatless leader's way into the House), 'now' (what is on this week). */

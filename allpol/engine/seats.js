@@ -177,6 +177,15 @@ export function byElectionOdds(state, world, ridingId, { extraPts = {}, vacant =
   return projectRiding(st, world, ridingId, swingOf(normalize(target), base), { noise: false, extraPts });
 }
 
+/**
+ * What a candidate's work leaves for the day: points on their own party's share in their riding, up to 2.5. Each kind
+ * of preparation counts up to four good weeks; work for another riding (a by-election) does not count here.
+ */
+export function prepPts(state) {
+  const p = state.player, c = p.candPrep;
+  if (!c || c.ridingId !== p.ridingId) return 0;
+  return Math.round(Math.min(2.5, Object.entries(c).filter(([k]) => k !== 'ridingId').reduce((s, [, v]) => s + Math.min(4, v || 0) * 0.12, 0)) * 100) / 100;
+}
 // ------------------------------------------------------------------------------------------------ general election
 /**
  * An instant general election (the M0 continuation; M1b plays the campaign). Winners keep a sitting member of
@@ -190,7 +199,8 @@ export function generalElection(state, world, { seedKey = 'general', targets = n
   const xp = { ...(extraPts || {}) };
   // a candidate is on the ballot only with a riding chosen and the nomination in hand
   const runs = p.position === 'candidate' && !!p.ridingId && !p.ridingDeferred && p.contest?.kind !== 'lost';
-  if (runs) xp[p.ridingId] = { ...(xp[p.ridingId] || {}), [p.party]: (xp[p.ridingId]?.[p.party] || 0) + clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) };
+  if (runs) xp[p.ridingId] = { ...(xp[p.ridingId] || {}), [p.party]: (xp[p.ridingId]?.[p.party] || 0) + clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + prepPts(state) };
+  if (runs) p.candPrep = null;   // the machine was spent on the day; a candidate who stays on builds it again
   const prev = Object.fromEntries(world.ridings.map((r) => { const m = state.ridings[r.id].mp; return [r.id, { mp: m, party: m ? partyOf(state, world, m) : null, retired: !!(m && state.npcs?.[m]?.retiring) }]; }));
   // members who chose at the dissolution not to run again (npc.retireAtDissolution) leave open seats: no incumbent,
   // their personal vote gone, and their party's new candidate on the ballot

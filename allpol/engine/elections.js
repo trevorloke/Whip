@@ -7,7 +7,7 @@ import { issueLive } from './issues.js';
 import { rngFor, rngFrom } from './rng.js';
 import { partyOf, partyIds } from './parties.js';
 import { regionalOpinion } from './polls.js';
-import { byElection, projectNow, SEAT_MODEL } from './seats.js';
+import { byElection, projectNow, SEAT_MODEL, prepPts } from './seats.js';
 import { normalize, round, clamp, lowerKeep, partyTag, seatsWord } from './util.js';
 import { logLive } from './liverecord.js';
 import { issueTrust } from './applause.js';
@@ -233,7 +233,7 @@ export function afterLoss(state, world, choice) {
 /** The points the player's own candidacy adds in a by-election: standing in the riding, hours, and the campaign fought. */
 export function playerByPts(state, be) {
   const p = state.player;
-  return clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + (be.playerHours || 0) * 0.1 + (be.push || 0) + (be.mood === 'courtesy' ? 3 : be.mood === 'fight' ? -2 : 0);
+  return clamp((p.meters.local - 50) / SEAT_MODEL.playerLocalDiv, -SEAT_MODEL.playerLocalCap, SEAT_MODEL.playerLocalCap) + (be.ridingId === p.ridingId ? prepPts(state) : 0) + (be.playerHours || 0) * 0.1 + (be.push || 0) + (be.mood === 'courtesy' ? 3 : be.mood === 'fight' ? -2 : 0);
 }
 /** Hold an auto-called by-election and report it (the player may be a candidate). */
 export function holdByElection(state, world, rid) {

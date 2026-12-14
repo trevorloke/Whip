@@ -3,6 +3,8 @@
 // proposed schedule (a proposal only, never booked), real travel time from Ottawa, lobbyists who come calling with a
 // visible ledger of their influence, side quests that turn commitments into work, and the aide's first drafts.
 import { homeBase } from './home.js';
+import { weekOf, START_ISO } from './time.js';
+import { prepPts } from './seats.js';
 import { applyDelta, accruesLocally } from './effects.js';
 import { rngFor } from './rng.js';
 import { ACTIVITIES } from './rules/activities.js';
@@ -411,8 +413,12 @@ function presserStory(state, world, { kind, topic, text, pressCame, band, rng })
  * The staff's proposal for the week: an optimised plan from where the MP stands (backlog, stress, family, the
  * association, the campaign, travel). A proposal only: the player accepts, edits or vetoes it; nothing is booked.
  */
-export function proposeSchedule(state, world, free, available) {
+export function proposeSchedule(state, world, free0, available) {
   const p = state.player, m = p.meters;
+  // the position's own work first (a candidate's team, chest, captains...), then activities in the hours left
+  const work = proposeWork(state, world, Math.max(0, Math.floor(free0 * 0.6)));
+  const workHours = work.reduce((n, w) => n + w.hours, 0);
+  const free = Math.max(0, free0 - workHours);
   const avail = new Set(available.filter((a) => a.available && !a.writes).map((a) => a.id));
   const want = [];
   const why = [];
@@ -441,7 +447,31 @@ export function proposeSchedule(state, world, free, available) {
     plan.push({ activityId: w.activityId, hours: h });
     used += h;
   }
-  return { plan, why: why.slice(0, 5), hours: used };
+  if (work.length) why.unshift(`${work.map((w) => w.label).join('; ')} (${workHours} h). ${candStakes(state, world).word}`);
+  return { plan, why: why.slice(0, 5), hours: used + workHours, work, workHours };
+}
+/**
+ * A player who becomes a candidate mid-week (a nomination, a by-election contested) finds the staff's proposal
+ * amended at once: the candidate's own work goes into the hours the suggested plan leaves free.
+ */
+export function amendProposal(state, world) {
+  const o = ensureOffice(state);
+  const pr = o.proposal, p = state.player;
+  if (!pr || pr.week !== state.week || pr.status !== 'proposed' || pr.work?.length) return null;
+  const sugg = (p.hours.suggested || []).reduce((n, a) => n + a.hours, 0);
+  const work = proposeWork(state, world, Math.max(0, freeHours(state) - sugg - 4));
+  if (!work.length) return null;
+  pr.work = work; pr.workHours = work.reduce((n, w) => n + w.hours, 0); pr.hours = (pr.hours || 0) + pr.workHours;
+  pr.why = [`${work.map((w) => w.label).join('; ')} (${pr.workHours} h). ${candStakes(state, world).word}`, ...(pr.why || [])].slice(0, 5);
+  return pr;
+}
+/** Do the proposal's own work (accepting the staff's week): each item once, if the hours are still there. */
+export function doProposalWork(state, world) {
+  const o = ensureOffice(state);
+  const pr = o.proposal;
+  if (!pr || pr.week !== state.week || !pr.work?.length || pr.workDone) return [];
+  pr.workDone = true;
+  return pr.work.map((w) => ({ id: w.id, ...doWork(state, world, w.id) }));
 }
 
 // ------------------------------------------------------------------------------------------------ the weekly turn
@@ -480,7 +510,7 @@ export function officeView(state, world) {
     requests: o.requests.filter((x) => x.status === 'open'), recent: o.requestLog.slice(-5).reverse(), handle: HANDLE,
     lobby: { open: o.lobby.asks.filter((x) => x.status === 'open'), ledger: o.lobby.ledger.slice(-10).reverse(), book: lobbyBook(state, world) },
     quests: o.quests.filter((q) => q.status === 'active'), questsDone: o.quests.filter((q) => q.status !== 'active').slice(-5), questOffers: o.questOffers,
-    appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
+    appearances: appearancesFor(state), proposal: o.proposal, work: workFor(state, world), prep: pos(state) === 'candidate' && !state.player.ridingDeferred ? { pts: prepPts(state), done: { ...(state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {}) }, stakes: candStakes(state, world) } : null, position: pos(state), ridingDeferred: !!state.player.ridingDeferred,
     press: pos(state) === 'media' ? { outlet: world.outletById?.[state.player.outlet]?.name || 'the Gallery', sources: interviewees(state, world), events: eventsToCover(state, world), filed: (o.work || []).filter((x) => x.kind === 'cover' || x.kind === 'interview').slice(-6).reverse(), editor: editorOf(state, world), notebook: notebookFor(state, world, { weeks: 8 }).slice(0, 10) } : null,
   };
 }
@@ -543,16 +573,84 @@ export const POSITION_WORK = F({
     { id: 'union_rally', label: 'Call a rally', hours: 4, cost: 400, attr: 'oratory', note: 'Placards, a flatbed truck and a bullhorn. The cameras like a crowd.', base: { 'groups.labour': 1.5, press: 1.5, profile: 1.5, 'groups.business': -0.5 } },
     { id: 'union_endorse', label: 'Put the local behind a candidate', hours: 3, attr: 'organization', note: 'Volunteers and a cheque for the party of your choice.', base: { partyBase: 3, association: 2 } },
   ],
+  // a nominated candidate waiting for the writ: the work that decides a close seat before the campaign begins.
+  // Stakes scale with how near an election looks (candStakes); `prep` is what the work leaves behind on the day.
+  candidate: [
+    { id: 'cand_team', label: 'Build the campaign team', hours: 4, attr: 'organization', prep: 'team', note: 'A manager, an official agent, a sign chairman and somebody who can run a phone bank.', base: { association: 2.5, local: 0.8 } },
+    { id: 'cand_chest', label: 'Raise the war chest', hours: 4, attr: 'backroom', prep: 'chest', note: 'Calls to the people who gave last time, and to a few who gave to the other side.', base: { 'money.riding': 2500, donors: 8 } },
+    { id: 'cand_captains', label: 'Recruit poll captains', hours: 3, attr: 'organization', prep: 'captains', note: 'One name for every poll. The map on the office wall fills in, or it does not.', base: { association: 2, local: 0.6 } },
+    { id: 'cand_members', label: 'Sign up members', hours: 3, attr: 'retail', prep: 'members', note: 'Kitchen tables and church basements: members vote at the nomination and work on the day.', base: { members: 25, partyBase: 0.8, local: 0.5 } },
+    { id: 'cand_radio', label: 'Debate the incumbent on local radio', hours: 2, attr: 'oratory', prep: 'debate', needs: 'rival', note: 'The morning open-line show: twenty minutes, two chairs and the callers.', base: { local: 1.8, press: 1, profile: 0.5 } },
+    { id: 'cand_casework', label: 'Shadow the sitting member\'s casework', hours: 3, attr: 'retail', prep: 'casework', needs: 'incumbent', note: 'The pension cheque that never came, the passport, the farm loan: people tell the candidate what the member did not fix.', base: { local: 2 } },
+    { id: 'cand_byhelp', label: 'Help in a by-election elsewhere', hours: 6, cost: 150, attr: 'organization', needs: 'by', note: 'A weekend on the doors for the party\'s candidate; the party notices who came.', base: { caucus: 1.5, partyBase: 1.5, profile: 0.5 } },
+  ],
   business: [
     { id: 'biz_dinner', label: 'Host a fundraising dinner', hours: 5, cost: 800, attr: 'organization', note: 'A hundred dollars a plate; the party remembers who filled the room.', base: { 'money.riding': 5000, donors: 12, partyBase: 2.5 } },
     { id: 'biz_chamber', label: 'Speak to the Chamber of Commerce', hours: 3, attr: 'oratory', note: 'Interest rates, the dollar and what Ottawa should do about both.', base: { 'groups.business': 1.5, profile: 1.5, press: 0.5 } },
     { id: 'biz_minister', label: 'A word with the minister', hours: 3, attr: 'backroom', note: 'Lunch at the Rideau Club. You ask for nothing, this time.', base: { caucus: 2, 'groups.business': 0.5 } },
   ],
 });
-export function workFor(state, world) {
+/**
+ * How near an election looks to a candidate: 1 with the writ out (a general campaign, or a by-election in their own
+ * riding), else from the government's age (four years is the norm, five the limit) and a minority's fragility.
+ * The stakes multiply what a candidate's work moves; the word tells the player why.
+ */
+export function candStakes(state, world) {
+  const p = state.player;
+  const own = Object.values(state.house?.byElections || {}).some((b) => b.status === 'called' && b.ridingId === p.ridingId);
+  if (state.flags?.campaign || own) return { near: 1, mult: 1.5, word: 'The writ is out: every hour counts double.' };
+  const age = Math.max(0, state.week - weekOf(state.government?.since || START_ISO));
+  const near = clamp((age - 104) / 130, 0, 0.85) + (state.government?.minority ? 0.3 : 0);
+  const n = clamp(near, 0, 0.95);
+  const word = n >= 0.7 ? 'An election looks close: the work now is the work that shows on the day.' : n >= 0.35 ? (state.government?.minority ? 'A minority can fall any week: build as if the writ were coming.' : 'The government is past its midpoint: the machine wants building now.') : 'An election is a long way off: the work keeps, but it moves less.';
+  return { near: Math.round(n * 100) / 100, mult: Math.round((0.6 + 0.9 * n) * 100) / 100, word };
+}
+/** The candidate's rival on the radio and the member whose casework they shadow (null when the seat is open). */
+function candRivals(state, world) {
+  const p = state.player;
+  const mp = state.ridings?.[p.ridingId]?.mp || null;
+  const inc = mp && mp !== p.id && isActive(state, world, mp) && partyOf(state, world, mp) !== p.party ? mp : null;
+  const row = state.cands?.[p.ridingId] || {};
+  const other = Object.entries(row).filter(([k, e]) => k !== p.party && e?.n).map(([k, e]) => ({ party: k, name: e.n }))[0] || null;
+  return { incumbent: inc ? { id: inc, name: card(state, world, inc)?.name || 'the member', party: partyOf(state, world, inc) } : null, rival: inc ? { name: card(state, world, inc)?.name || 'the member', party: partyOf(state, world, inc) } : other };
+}
+const calledElsewhere = (state) => Object.values(state.house?.byElections || {}).filter((b) => b.status === 'called' && b.ridingId !== state.player.ridingId && !b.playerCandidate).sort((a, b) => a.pollingWeek - b.pollingWeek)[0] || null;
+/** The position's own work as it stands this week: labels with the names in them, what is not open and why. */
+function workList(state, world) {
   const list = POSITION_WORK[pos(state)] || [];
+  if (pos(state) !== 'candidate') return list.map((w) => ({ ...w }));
+  const p = state.player;
+  const { incumbent, rival } = candRivals(state, world);
+  const be = calledElsewhere(state);
+  const stakes = candStakes(state, world);
+  return list.map((w) => {
+    const x = { ...w, stakes: stakes.mult, stakesWord: stakes.word };
+    if (p.ridingDeferred || !p.ridingId) { x.available = false; x.why = 'Choose a riding first.'; return x; }
+    if (w.needs === 'incumbent' && !incumbent) { x.available = false; x.why = 'The seat is open: there is no sitting member to shadow.'; }
+    if (w.needs === 'incumbent' && incumbent) x.label = `Shadow ${incumbent.name}'s casework`;
+    if (w.needs === 'rival') { if (!rival) { x.available = false; x.why = 'Nobody else is nominated yet.'; } else x.label = incumbent ? `Debate ${rival.name}, the member, on local radio` : `Debate ${rival.name} (${rival.party}) on local radio`; }
+    if (w.needs === 'by') { if (!be) { x.available = false; x.why = 'No by-election is called just now.'; } else { x.label = `Help in the ${world.ridingById[be.ridingId]?.name || ''} by-election`; x.byRid = be.ridingId; } }
+    return x;
+  });
+}
+export function workFor(state, world) {
+  const list = workList(state, world);
   const done = state.player.office?.work || [];
   return list.map((w) => { const last = done.filter((x) => x.id === w.id && x.narration).slice(-1)[0]; return { ...w, done: done.some((x) => x.week === state.week && x.id === w.id), told: last && last.week >= state.week - 1 ? last.narration : null }; });
+}
+/** The candidate's work the staff would put in the week: the least-done first, more of it as an election nears. */
+function proposeWork(state, world, free) {
+  if (pos(state) !== 'candidate') return [];
+  const prep = state.player.candPrep?.ridingId === state.player.ridingId ? state.player.candPrep : {};
+  const st = candStakes(state, world);
+  const n = st.near >= 0.7 ? 3 : 2;
+  const open = workFor(state, world).filter((w) => w.available !== false && !w.done && !(w.cost && (state.player.money?.personal ?? 0) < w.cost));
+  // the by-election next door comes first when one is on (the party remembers); then whatever is least done
+  const order = open.sort((a, b) => (b.needs === 'by') - (a.needs === 'by') || (prep[a.prep] || 0) - (prep[b.prep] || 0) || ((a.id + state.week).length % 3) - ((b.id + state.week).length % 3));
+  const out = [];
+  let h = 0;
+  for (const w of order) { if (out.length >= n) break; if (h + w.hours > free) continue; out.push({ id: w.id, label: w.label, hours: w.hours }); h += w.hours; }
+  return out;
 }
 function rollWork(state, key, attr) {
   const rng = rngFor(state, `work_${key}_${state.week}`);
@@ -562,8 +660,9 @@ function rollWork(state, key, attr) {
 }
 /** Do one piece of your own position's work now. */
 export function doWork(state, world, id, { topic = '' } = {}) {
-  const W = (POSITION_WORK[pos(state)] || []).find((w) => w.id === id);
+  const W = workList(state, world).find((w) => w.id === id);
   if (!W) return { ok: false, error: 'Not in your line of work.' };
+  if (W.available === false) return { ok: false, error: W.why || 'Not open this week.' };
   const o = ensureOffice(state);
   o.work ||= [];
   if (o.work.some((x) => x.week === state.week && x.id === id)) return { ok: false, error: 'Once a week is plenty.' };
@@ -576,7 +675,7 @@ export function doWork(state, world, id, { topic = '' } = {}) {
   for (const [k, v] of Object.entries(W.base)) {
     const path = k === 'prov' ? `prov.${provOf(state, world)}` : k;
     // money and donors come only when it works; a bad day costs standing, not cash
-    const amt = /^money|^donors/.test(k) ? (mult > 0 ? v * mult : 0) : v < 0 ? v : v * mult;
+    const amt = (/^money|^donors|^members/.test(k) ? (mult > 0 ? v * mult : 0) : v < 0 ? v : v * mult) * (mult > 0 ? W.stakes || 1 : 1);
     if (!amt || !accruesLocally(state, path)) continue;
     applyDelta(state, { path, amount: amt, reason: `${W.label}${topic ? `: ${topic}` : ''}`, kind: 'office' });
     fx.push({ path, amount: Math.round(amt * 10) / 10 });
@@ -585,7 +684,15 @@ export function doWork(state, world, id, { topic = '' } = {}) {
   // a lobbyist who lands a client has a new file on the books: the firm that was pitched is the firm that signs
   let signed = null;
   if (id === 'lob_client' && band !== 'rough') signed = signClient(state, world, rngFor(state, `client_${state.week}`));
-  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic, client: signed?.name || null });
+  // a candidate's work leaves something for the day (prepPts), and a weekend in a by-election goes to that campaign
+  let cand = null;
+  if (pos(state) === 'candidate') {
+    const R = candRivals(state, world);
+    if (W.prep) { if (p.candPrep?.ridingId !== p.ridingId) p.candPrep = { ridingId: p.ridingId }; p.candPrep[W.prep] = Math.round(((p.candPrep[W.prep] || 0) + (band === 'strong' ? 1.5 : band === 'fine' ? 1 : 0.3)) * 10) / 10; }
+    if (W.byRid && state.house.byElections[W.byRid]) { const be = state.house.byElections[W.byRid]; be.playerHours = (be.playerHours || 0) + W.hours * (band === 'rough' ? 0.5 : 1); (be.log ||= []).push({ week: state.week, text: `${p.name}, the candidate in ${world.ridingById[p.ridingId]?.name || 'another riding'}, comes in to work the doors.` }); }
+    cand = { incumbent: R.incumbent?.name || null, rival: R.rival?.name || null, rivalParty: R.rival?.party || null, by: W.byRid ? world.ridingById[W.byRid]?.name : null, stakes: W.stakesWord };
+  }
+  const N = workNarration(state, world, W, band, rngFor(state, `work_told_${id}_${state.week}`), { fx, topic, client: signed?.name || null, cand });
   if (id === 'lob_client') N.text += signed ? ` They signed before the coffee came: they want ${signed.want}, and they will give you twelve weeks.` : band === 'rough' ? [' They said they would think about it, which in this town means no.', ' They thanked you for your time and took the other firm\'s card out of a pocket on the way to the elevator.', ' The president looked at the comptroller, and the comptroller looked at the fee.'][state.week % 3] : [' They liked what they heard, but your book is full: four clients is all one name on a door can carry.', ' You could have signed them on the spot. With four files open you sent them to a friend instead, who will remember it.', ' They are yours when you have room. With four clients on the books, you do not.'][state.week % 3];
   o.work.push({ week: state.week, id, kind: 'work', label: W.label, topic, band, narration: N.text, facts: N.facts, effects: fx });
   logLive(state, { kind: 'press', private: true, won: band === 'strong' ? true : band === 'rough' ? false : null, topic: topic || null, what: `${lowerKeep(W.label)}${topic ? ` (${topic})` : ''}`, how: truncWords(N.text, 40) });

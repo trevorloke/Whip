@@ -1222,6 +1222,7 @@ html.is-reduced .ui-waiting, html.is-reduced .ui-waiting-wire li, html.is-reduce
 .ui-notebook .ui-req p { font-style: italic; }
 .ui-told { margin: 6px 0 8px; padding: 6px 12px; border-left: 3px solid var(--ap-line, #b9a47e); }
 .ui-told p { margin: 0; }
+.ui-candprep { margin: 4px 0 10px; padding: 6px 10px; background: var(--u-card2); border-left: 3px solid var(--u-gold); border-radius: 4px; }
 .ui-sources li, .ui-applause-report li, .ui-ledger-told li { margin: 6px 0; }
 
 .ui-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--u-link); text-decoration: underline; cursor: pointer; text-align: left; }

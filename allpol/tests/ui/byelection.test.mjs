@@ -80,6 +80,14 @@ test('a staffer seeks a nomination from the Career page: what is given up, then 
     const p = await page.evaluate(() => { const x = globalThis.__ALLPOL__.game.state.player; return { former: x.formerPosition, rid: x.ridingId, kind: x.contest?.kind }; });
     assert.deepEqual([p.former, p.rid], ['staffer', rid]);
     assert.ok(['general', 'nomination'].includes(p.kind));
+    // the candidate's own work while waiting for the writ, on the office page, with the stakes and what is built
+    await page.evaluate(() => { location.hash = '#office'; });
+    await page.waitForSelector('[data-cand-prep]');
+    const panel = page.locator('section.ui-panel', { has: page.locator('[data-cand-prep]') });
+    assert.match(await panel.innerText(), /Before the writ[\s\S]*Build the campaign team[\s\S]*on local radio/);
+    await panel.locator('[data-action="work"][data-id="cand_team"]').click();
+    await page.waitForSelector('[data-action="work"][data-id="cand_team"][disabled]');
+    assert.match(await page.locator('[data-cand-prep]').innerText(), /team \d/);
     assert.deepEqual(problems, []);
   } finally { await browser.close(); await srv.close(); }
 });

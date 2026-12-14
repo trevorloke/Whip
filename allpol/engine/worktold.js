@@ -135,7 +135,7 @@ export function weekColour(state, rng, F, { place = 'hill', figure = '', mps = [
  * The account of one piece of position work. @returns {{text, facts}}
  * @param {object} W the POSITION_WORK entry; band 'strong'|'fine'|'rough'; fx the effects applied
  */
-export function workNarration(state, world, W, band, rng, { fx = [], topic = '', client: clientGiven = null } = {}) {
+export function workNarration(state, world, W, band, rng, { fx = [], topic = '', client: clientGiven = null, cand = null } = {}) {
   const p = state.player;
   const F = sceneFacts(state, world);
   const nm = (id) => (id === p.id ? p.name : card(state, world, id)?.name || null);
@@ -228,6 +228,35 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
       who = pick('who', [`Lunch at the Rideau Club with ${minName}${on ? `, about ${on}` : ''}. You asked for nothing.`, `${minName} took your call and then your lunch invitation${on ? ` on ${on}` : ''}; the executive assistant came too and ate nothing.`]);
       said = pick('said', [`${minShort} wanted to know what business really thinks of ${figure}. You said it plainly, which ministers hear less often than they should.`, `You talked about the file for ten minutes and about the caucus for an hour. Both of you learned something.`, `Over coffee ${minShort} asked whether you had ever thought of the Senate. You changed the subject, slowly.`]);
       break;
+    // a candidate waiting for the writ (office.js POSITION_WORK.candidate)
+    case 'cand_team':
+      who = pick('who', [`You spent the evening at ${president}'s kitchen table building the team: a campaign manager who has done it twice, an official agent who is an accountant, and a sign chairman with a truck.`, `${n / 10} people came to the first meeting of the campaign team in the back room of the Legion; you left with a manager, an agent and a phone-bank captain, and one name nobody would take.`, `You asked three people to run the campaign before one said yes. ${president} says the second refusal will be back by spring.`]);
+      said = pick('said', [`The manager wanted a budget and a date. You had the budget.`, `The talk was of ${figure} and what it does on the doorstep.`, `Somebody asked who the other side will run. ${cand?.rival ? `${cand.rival}, you said, and the room went quiet for a moment.` : 'Nobody knows yet, you said, which is an advantage for a month.'}`]);
+      break;
+    case 'cand_chest':
+      who = pick('who', [`Four hours on the telephone to the people who gave last time: ${n / 10} calls, and a list of the ones who said call back.`, `Coffee with the riding's three biggest donors, one after another in the same booth at the same restaurant.`, `A cheque-collecting tour of the main street: the hardware store, the car dealer, the lawyer above the bank.`]);
+      said = pick('said', [`Each of them asked what you think about ${figure}. Each of them heard the same answer.`, `One of them gave to the other side last time, and said so. He gave to you this time, and said that too.`, `The agent counted it that night: enough for the signs, not yet enough for the radio.`]);
+      break;
+    case 'cand_captains':
+      who = pick('who', [`The poll map went up on the office wall: ${Math.round(n / 3)} polls, and you spent the evening finding a name for each one.`, `You drove the back roads with ${president}, stopping at farm kitchens to ask the same question: will you take the poll?`, `You recruited poll captains in the church basement after the bingo; ${n / 10} said yes, two said maybe, and one asked who was paying for the gas.`]);
+      said = pick('said', [`A poll without a captain is a poll you lose. By the end of the night there were fewer of them.`, `The old captains knew every house; the new ones knew every name on the voters' list. You need both.`, `The talk was of ${figure}, and of who did the job for the party last time.`]);
+      break;
+    case 'cand_members':
+      who = pick('who', [`Kitchen tables and church basements: you sold memberships at two dollars apiece and wrote the receipts yourself.`, `You worked the membership list door to door in the new subdivision, where nobody knows the party and everybody knows the mortgage rate.`, `A coffee party in a supporter's living room: ${n / 10} neighbours, a plate of squares and a membership form beside each cup.`]);
+      said = pick('said', [`They asked about ${figure}. You asked them to join.`, `A member is a vote at the nomination and a volunteer on the day; you told them both.`, `One woman said she had never been asked before. She signed her husband up too.`]);
+      break;
+    case 'cand_radio':
+      who = pick('who', [`The morning open-line show gave you twenty minutes${cand?.rival ? ` across the table from ${cand.rival}` : ''}${on ? ` on ${on}` : ''}, and the switchboard lit up before the first commercial.`, `${cand?.rival || 'Your opponent'} came to the studio with notes; you came with a constituent's letter${on ? ` about ${on}` : ''}. The host let the callers decide.`, `The local station's debate ran forty minutes${on ? ` on ${on}` : ''}. ${cand?.rival || 'The other candidate'} had the record; you had the questions.`]);
+      said = pick('said', [`You tied it to ${figure} and asked what the member has done about it in Ottawa.`, `A caller asked whether you would vote against your own party. You answered, and it was the clip the station played at noon.`, `${cand?.rival ? `${cand.rival} said you had never held office.` : 'You were told you had never held office.'} You said that was rather the point.`]);
+      break;
+    case 'cand_casework':
+      who = pick('who', [`You sat with people the member's office had not called back: a pension cheque three months late, a passport for a funeral, a farm loan in a drawer.`, `${n / 10} files in a morning at the coffee shop: ${cand?.incumbent ? `${cand.incumbent}'s office` : 'the member\'s office'} had a letter on each, and nothing done on most.`, `You drove a widow to the Canada Pension office in town and waited while she was seen.`]);
+      said = pick('said', [`You cannot fix them yet. You can write them down, and you can say so on the day.`, `Two of them you could fix with a telephone call, and did.`, `Every one of them ended with the same question: when is the election?`]);
+      break;
+    case 'cand_byhelp':
+      who = pick('who', [`A weekend on the doors in the ${cand?.by || 'by-election'} riding for the party's candidate: you knocked on ${n} doors in a subdivision you had never seen.`, `You drove to ${cand?.by || 'the by-election'} with a carload of your own volunteers and worked the phones in the committee room until ten.`, `The ${cand?.by || 'by-election'} campaign put you on the main street on Saturday morning, handing out cards beside the candidate.`]);
+      said = pick('said', [`The people there are worried about ${figure}, as they are at home.`, `The campaign manager took your name and your telephone number; the party keeps a list of who comes.`, `${own[0] || 'A member of the caucus'} was on the same street, and noticed you.`]);
+      break;
     default:
       who = `${W.label}${on ? ` (${on})` : ''}.`;
       said = `The week's talk was of ${figure}.`;
@@ -242,11 +271,11 @@ export function workNarration(state, world, W, band, rng, { fx = [], topic = '',
     if (fresh(state, rng, `work.${W.id}.saidsrc`, ['a', 'b', 'b', 'a', 'a']) === 'b') said = fresh(state, rng, `work.${W.id}.said2`, M.said)(cc);
   }
   // the room the work was done in: the Hill, the provincial capital, a hall at home, or out of doors (no room at all)
-  const place = /^(mla_question|mla_file)$/.test(W.id) ? 'capital' : /^(mayor_council|mla_organise|union_endorse|biz_chamber|biz_dinner)$/.test(W.id) ? 'town' : /^(mayor_ribbon|union_rally|union_bargain)$/.test(W.id) ? 'none' : 'hill';
+  const place = /^(mla_question|mla_file)$/.test(W.id) ? 'capital' : /^(mayor_council|mla_organise|union_endorse|biz_chamber|biz_dinner|cand_)/.test(W.id) ? 'town' : /^(mayor_ribbon|union_rally|union_bargain)$/.test(W.id) ? 'none' : 'hill';
   const col = weekColour(state, rng, F, { place, figure, mps });
   const moved = fx.length ? `What moved: ${fx.map(fxWord).join(', ')}, ${fresh(state, rng, `work.because.${band}`, BECAUSE[band])}.` : `Nothing moved, ${fresh(state, rng, `work.because.${band}`, BECAUSE[band])}.`;
-  const text = `${who} ${col.aside} ${said} ${col.detail} ${fresh(state, rng, `work.out.${band}`, OUT[band])}. ${moved}`.replace(/\s+/g, ' ').trim();
-  return { text, facts: { work: W.label, topic: topic || null, band, minister: min?.name || null, place: W.id.startsWith('mla') ? capital : W.id.startsWith('mayor') ? town : 'Ottawa' } };
+  const text = `${who} ${col.aside} ${said} ${col.detail} ${fresh(state, rng, `work.out.${band}`, OUT[band])}. ${moved}${cand?.stakes ? ` ${cand.stakes}` : ''}`.replace(/\s+/g, ' ').trim();
+  return { text, facts: { work: W.label, topic: topic || null, band, minister: min?.name || null, place: W.id.startsWith('mla') ? capital : W.id.startsWith('mayor') || W.id.startsWith('cand_') ? (W.id === 'cand_byhelp' && cand?.by ? cand.by : town) : 'Ottawa' } };
 }
 
 /**
