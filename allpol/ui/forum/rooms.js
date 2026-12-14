@@ -21,8 +21,11 @@ const CLERK_PC = () => extra('fic_clerk_privy_council', 'Clerk of the Privy Coun
 const WIRE = () => extra('fic_wire_service', 'The Canadian Press', 'Wire', {});
 
 /** The game as it stands, for the rooms: one read of the state per render of a board. */
-export function standing() {
+export function standing(week = null) {
   const s = st(), w = W();
+  // a past week reads the House as it stood that week (the snapshot kept at the wrap)
+  const snap = week != null && week < s.week ? s.press?.snap?.[week] : null;
+  if (snap) { const now = standing(); return { ...now, gov: snap.gov, opp: snap.opp, third: snap.third || [], seats: snap.seats || now.seats, pm: snap.pm || now.pm, pmName: nm(snap.pm) || now.pmName, inGov: s.player.party === snap.gov }; }
   let F = {};
   try { F = sceneFacts(s, w); } catch { F = {}; }
   const gov = s.government?.party || 'PC';

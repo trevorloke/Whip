@@ -4,7 +4,7 @@
 import { S, g, st, W, art, esc, rng, who, toast, touch, weekOfLabel, turnOfLabel, words as wc, plural, slipFrom } from '../core.js';
 import { boardDesc, boardWords, districtName, BOARDS, KINDS, threadsOf, findThread, indexView, boardName, kindHours, kindBand, roleFlags, subforumsOf, boardSummary, PARENT, SUBFORUMS } from '../forum/boards.js';
 import { postWriting, postPlain, ensurePlanned, bandLabel, talkTo } from '../forum/actions.js';
-import { markRead, markUnread, readCount, saveDraft, draft, ui as fui } from '../forum/store.js';
+import { markRead, markThreadRead, markUnread, readCount, isUnread, postHash, saveDraft, draft, ui as fui } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
 import { DOC_KINDS } from '../bridge.js';
 import * as K from '../kit/forum.js';
@@ -117,7 +117,7 @@ function toolbar(extra = '') {
 function rowOf(t) {
   const n = t.allPosts.length;
   const last = [...t.allPosts].reverse().find((p) => p.author);
-  return { id: t.id, title: t.title, starter: t.starter, replies: Math.max(0, n - 1), views: 20 + (rng('v', t.id).int(5, 400)) + n * 7, unread: n > readCount(t.id), sticky: !!t.sticky, tags: t.tags || [], stage: t.stage, locked: !!t.locked, hot: n > 8, last: last ? { who: last.author, at: last.at } : null, pages: Math.ceil(n / PER) };
+  return { id: t.id, title: t.title, starter: t.starter, replies: Math.max(0, n - 1), views: 20 + (rng('v', t.id).int(5, 400)) + n * 7, unread: isUnread(t), sticky: !!t.sticky, tags: t.tags || [], stage: t.stage, locked: !!t.locked, hot: n > 8, last: last ? { who: last.author, at: last.at } : null, pages: Math.ceil(n / PER) };
 }
 function board(id, page) {
   const b = BOARDS[id];
@@ -170,7 +170,9 @@ function threadView(id, pageArg) {
   return `${panels}${html}${tools}${composer}`;
 }
 // post ids are rebuilt with the forum; a post's place in its thread is what stays put
-const hearKey = (t, p) => `${t.id}~${t.allPosts.indexOf(p)}`;
+// a hear-hear is keyed by the post's content (its author and words), so it stays with the post when a thread changes
+const hearKey = (t, p) => `${t.id}~${postHash(p)}`;
+const oldHearKey = (t, p) => `${t.id}~${t.allPosts.indexOf(p)}`;
 function decoratePost(p, t) {
   const x = { ...p };
   if (x.kind === 'gm' && x.result && !x.result.preview) x.result.preview = [];
@@ -181,7 +183,7 @@ function decoratePost(p, t) {
     let band = null;
     if (p.author?.kind === 'player') { const i = t.allPosts.indexOf(p); const gm = t.allPosts.slice(i + 1, i + 3).find((q) => q.kind === 'gm' && q.result); band = gm?.result?.band || p.result?.band || null; }
     const key = hearKey(t, p);
-    x.applause = applause({ ...p, id: key, origId: p.id }, { band, mine: !!heard()[key] });
+    x.applause = applause({ ...p, id: key, origId: p.id }, { band, mine: !!(heard()[key] || heard()[oldHearKey(t, p)]) });
     x.reactions = { hear: x.applause ? x.applause.count : 0, heckle: x.reactions?.heckle || (t.board === 'qp' ? hearBase(`h${key}`, x.kind) % 9 : 0) };
   }
   return x;
@@ -254,7 +256,7 @@ function readForm(form) {
 
 // ------------------------------------------------------------------------------------------------ unread and search
 function allThreads() { return Object.keys(BOARDS).filter((b) => !BOARDS[b].href).flatMap((b) => threadsOf(b)); }
-function newThreads() { primeRead(); const wk = st().week; return allThreads().filter((t) => t.allPosts.length > readCount(t.id) && t.lastWeek >= wk - 1); }
+function newThreads() { primeRead(); const wk = st().week; return allThreads().filter((t) => isUnread(t) && t.lastWeek >= wk - 1); }
 // a new character starts with only the few threads that matter unread (the welcome, the arrival, home), not the
 // whole forum's back catalogue: everything else is marked read once, on the first look
 const MATTERS = /^(cl-welcome|cl-oath|cl-arrive-|home-|rid-office|caucus-|whip-)/;
@@ -264,7 +266,7 @@ function primeRead() {
   const arr = (s.arrivals || []).slice(-1)[0];
   if (s.week > (arr?.week || 1) + 1) { u.primed = s.player.id; return; }   // an older game: leave its reading alone
   const keep = (id) => (arr?.successor ? id === `cl-arrive-${s.player.id}` || /^home-|^rid-office/.test(id) : MATTERS.test(id) && !id.startsWith('cl-arrive-'));
-  for (const t of allThreads()) if (!keep(t.id)) u.read[t.id] = Math.max(u.read[t.id] || 0, t.allPosts.length);
+  for (const t of allThreads()) if (!keep(t.id)) markThreadRead(t);
   u.primed = s.player.id;
 }
 /** What's new: unread threads from this week and last, grouped by board, newest board activity first. */
@@ -290,7 +292,7 @@ export function mount(root, { sub, args }) {
   root.querySelectorAll('.ui-board[data-board="newsstand"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#news'));
   root.querySelectorAll('.ui-board[data-board="pm"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#pm'));
   stampsIn(root);
-  if (sub === 'thread' && S.curThread) markRead(S.curThread.id, S.curThread.allPosts.length);
+  if (sub === 'thread' && S.curThread) markThreadRead(S.curThread);
   for (const form of root.querySelectorAll('form.ui-composer')) {
     const key = form.dataset.composer;
     const ta = form.querySelector('[data-comp="text"]');
@@ -340,9 +342,9 @@ export async function onAction(act, el) {
   }
   if (act === 'join-scrum') { const r = g().openScrum({ topic: el.dataset.topic }); touch(); if (r?.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r?.reason || 'The scrum has moved on.')); return true; }
   if (act === 'venue-join') { const r = talkTo(el.dataset.npc, el.dataset.channel, el.dataset.topic); if (r.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r.reason || 'Not now.')); return true; }
-  if (act === 'mark-board-read') { for (const b of [el.dataset.board, ...(SUBFORUMS[el.dataset.board] || [])]) for (const t of threadsOf(b)) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
+  if (act === 'mark-board-read') { for (const b of [el.dataset.board, ...(SUBFORUMS[el.dataset.board] || [])]) for (const t of threadsOf(b)) markThreadRead(t); touch(); S.render(); return true; }
   if (act === 'mark-unread') { markUnread(el.dataset.thread); touch(); location.hash = `#board/${el.dataset.board}`; return true; }
-  if (act === 'mark-all-read') { for (const t of allThreads()) markRead(t.id, t.allPosts.length); touch(); S.render(); return true; }
+  if (act === 'mark-all-read') { for (const t of allThreads()) markThreadRead(t); touch(); S.render(); return true; }
   if (act === 'do-search') { const q = (document.querySelector('[data-search]')?.value || '').trim(); if (!q) { toast('Type a word or a name to search for.'); document.querySelector('[data-search]')?.focus(); return true; } S.go(`#search/${encodeURIComponent(q)}`); return true; }
   if (act === 'reply' || act === 'quote') {
     const ta = document.querySelector('form.ui-composer [data-comp="text"]');

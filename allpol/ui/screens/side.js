@@ -2,7 +2,7 @@
 // who is around this week, the latest activity on the boards, the poll, and the next door.
 import { g, st, W, art, esc, rng, who, weekOfLabel, turnOfLabel, slipFrom, slipLine } from '../core.js';
 import { threadsOf, BOARDS, boardName } from '../forum/boards.js';
-import { readCount } from '../forum/store.js';
+import { isUnread } from '../forum/store.js';
 import * as C from '../forum/chatter.js';
 import * as K from '../kit/forum.js';
 import { hoursLeft } from '../forum/plan.js';
@@ -56,7 +56,7 @@ function activity() {
     try { ts = threadsOf(b); } catch { ts = []; }
     for (const t of ts.slice(0, 2)) {
       const p = [...t.allPosts].reverse().find((x) => x.author);
-      if (p && t.lastWeek >= s.week - 1) items.push({ who: p.author, text: `in ${boardName(b)}: ${t.title}`, threadId: t.id, at: p.at, unread: t.allPosts.length > readCount(t.id) });
+      if (p && t.lastWeek >= s.week - 1) items.push({ who: p.author, text: `in ${boardName(b)}: ${t.title}`, threadId: t.id, at: p.at, unread: isUnread(t) });
     }
   }
   return K.activityCard(items.slice(0, 6));

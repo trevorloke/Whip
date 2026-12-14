@@ -5,6 +5,7 @@ import { campaignPanel } from './elections.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, turnOfLabel, who, plural, slipFrom, slipBody, slipSubject, slipOptions, gmLabel } from '../core.js';
 import { ACTIVITIES, availableActivities, diaryFor, lowerKeep, properPlace, partyTag, weekLabel, isSitting } from '../bridge.js';
 import { composeHref } from './forum.js';
+import { freezeWeek } from '../forum/boards.js';
 import { openWaiting } from '../kit/waiting.js';
 import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } from '../forum/plan.js';
 import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesAction } from '../kit/away.js';
@@ -206,6 +207,7 @@ async function commitWeek(hold = false) {
   const two = !hold && g().pairsNext?.({ hold });
   const wait = openWaiting({ kicker: turnOfLabel(st().week), title: two ? 'The fortnight is being written' : 'The week is being written', sub: 'The House sits, the Gallery files, the papers go to press.', readyText: 'The papers are on your desk.', goLabel: 'Read the wrap ›' });
   try {
+    try { freezeWeek(); } catch { /* the forum keeps what it can */ }
     const wrap = await g().endWeek({ hold, onProgress: (p) => wait.progress(p) });
     touch();
     wait.ready(() => { location.hash = `#wrap/${wrap.week}`; });

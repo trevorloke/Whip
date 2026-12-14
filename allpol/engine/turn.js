@@ -322,6 +322,10 @@ export async function resolveWeek(state0, world, gm, opts = {}) {
   }
   for (const k of Object.keys(forum)) if (wk - +k >= 8) delete forum[k];
   answerPlayerPosts(state, world, postDigest, forum[wk]);
+  // the House as it stood this week, for the forum's past weeks (ui/forum/rooms.js standing(week))
+  const snap = (state.press.snap ||= {});
+  snap[wk] = { gov: S.gov, opp: S.opp[0] || null, third: S.opp.slice(1), pm: state.government?.pm || null, seats: { ...S.seats } };
+  for (const k of Object.keys(snap)) if (wk - +k > 30) delete snap[k];
   // the live scenes the game master wrote (next week's Question Period, tonight's debate): kept for the scenes
   if ((wt.scene_lines || []).length) { keepSceneLines(state, wt.scene_lines, [...qpSlots(state, world, wk + 1), ...debateSlots(state, world), ...convSlots(state, world, wk + 1)]); keepWorkLines(state, wt.scene_lines); keepAideLines(state, wt.scene_lines); }
   // a private word from the GM's desk, now and then

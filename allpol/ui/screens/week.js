@@ -4,6 +4,7 @@
 import { INST_BY_ID } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, who, inWeekOf } from '../core.js';
 import { meterLabel } from '../forum/actions.js';
+import { freezeWeek } from '../forum/boards.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 import { pollsPanel } from './elections.js';
@@ -162,6 +163,7 @@ export async function onAction(act, el) {
     const wait = openWaiting({ kicker: 'Fast-forward', title: 'The quiet weeks go by', sub: 'Your Standing Plan runs and your aides answer in your name; it stops the moment something needs you.', readyText: 'You are needed again.', passText: (n) => `Week ${n} goes by.`, goLabel: 'See what happened ›' });
     let ok = true;
     try {
+      try { freezeWeek(); } catch { /* the forum keeps what it can */ }
       await g().fastForward({ maxWeeks: 12, onProgress: (p) => wait.progress(p) });
       touch();
     } catch (e) { ok = false; wait.close(); toast(esc(e.message), { kind: 'error' }); }

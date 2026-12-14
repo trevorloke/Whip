@@ -4,7 +4,7 @@
 // free everywhere; posting costs the hours the engine charges; locked boards say how to get in.
 import { st, W, S, g, rng, who, extra, at, weekOfLabel, isoOf, ptag, dayIndex, esc, art } from '../core.js';
 import { isSitting, DOC_KINDS, lowerKeep, partyTag, seatsWord } from '../bridge.js';
-import { postsFor, playerThreads, readCount, ui } from './store.js';
+import { postsFor, playerThreads, isUnread, ui } from './store.js';
 import * as C from './chatter.js';
 import { makeRooms, standing } from './rooms.js';
 import { makeCorner, suspendedNotice } from './corner.js';
@@ -218,6 +218,46 @@ function docDone(kind) { const s = st(); return Object.values(s.player.docs).som
 // ------------------------------------------------------------------------------------------------ memo
 let memo = { key: null, threads: {} };
 function key() { const s = st(); return `${S.version}|${s.week}|${s.phase}`; }
+// ------------------------------------------------------------------------------------------------ frozen weeks
+// A week's threads (Question Period, releases, scrums, columns, letters, the week's talk) are kept in the save once
+// the week has passed (state.ui.frozen[threadId]) and shown from there: history stays put. Rolling rooms (the venues,
+// the constituency office, the ministries, the cities) are rebuilt; their read markers keep a hash of the words.
+const WEEKLY = /^(qp|so43|rel|scrum|col|let|tv|radio|gos|ed|poll|floor-w|div|vote|whip|reg|ccm)-|-talk\d+-/;
+const FROZEN_FULL = 8, FROZEN_KEEP = 26;
+// a week's thread: one of the weekly boards, or any thread whose id names its own week (cau-w3, rid-weekly-4, qp-12)
+const weeklyThread = (t) => !!t && !t.player && !t.sticky && Number.isFinite(t.week) && (WEEKLY.test(t.id) || new RegExp(`(^|-)(?:w|talk|weekly-)?${t.week}(?:-|$)`).test(t.id));
+const whoLite = (a) => (a && typeof a === 'object' ? { id: a.id || null, name: a.name || '', role: a.role || '', party: a.party || null, kind: a.kind || null } : null);
+const whoBack = (a) => (a ? (a.id && who(a.id)) || a : null);
+function freezePost(p) {
+  const x = { ...p, author: whoLite(p.author) };
+  if (p.quote) x.quote = { who: whoLite(p.quote.who), text: p.quote.text };
+  return x;
+}
+function thawPost(p) { return { ...p, author: whoBack(p.author), ...(p.quote ? { quote: { who: whoBack(p.quote.who), text: p.quote.text } } : {}) }; }
+/** Keep a week's thread as it stands (once); later builds show the kept one. */
+export function freezeThread(t) {
+  const F = (ui().frozen ||= {});
+  if (!weeklyThread(t) || F[t.id]) return;
+  try { F[t.id] = JSON.parse(JSON.stringify({ week: t.week, title: t.title, starter: whoLite(t.starter), tags: t.tags || [], stage: t.stage || null, locked: !!t.locked, order: t.order || 0, posts: (t.posts || []).map(freezePost) })); } catch { /* not kept */ }
+}
+function frozenOf(t, week) {
+  if (!weeklyThread(t)) return t;
+  const f = ui().frozen?.[t.id];
+  if (!f) { if (t.week < week) freezeThread(t); return t; }
+  if (t.week >= week) return t;   // the live week is still being written
+  return { ...t, title: f.title, starter: whoBack(f.starter), tags: f.tags, stage: f.stage, locked: f.locked, order: f.order, posts: f.summary ? [P('system', null, f.week, 0, '09:00', f.summary)] : f.posts.map(thawPost), frozen: true };
+}
+/** At the end of a turn: keep every week's thread built so far, and bound the store (summaries after eight weeks). */
+export function freezeWeek() {
+  const s = st();
+  if (!s) return;
+  for (const id of Object.keys(BOARDS)) { if (BOARDS[id].href) continue; let ts = []; try { ts = BOARDS[id].threads(ctx()) || []; } catch { ts = []; } for (const t of ts) if (t.week <= s.week) freezeThread(t); }
+  const F = ui().frozen || {};
+  for (const [id, f] of Object.entries(F)) {
+    if (s.week - f.week > FROZEN_KEEP) delete F[id];
+    else if (s.week - f.week > FROZEN_FULL && !f.summary) F[id] = { week: f.week, title: f.title, starter: f.starter, tags: f.tags, locked: true, order: f.order, posts: [], summary: `${f.posts.length} post${f.posts.length === 1 ? '' : 's'} in ${weekOfLabel(f.week)}. ${String((f.posts.find((x) => x.body)?.body ?? '')).replace(/,/g, ', ').slice(0, 200)}`.trim() };
+  }
+}
 /** The generated threads of a board, built now with no lock and no safety net (tests and tools). */
 export function buildThreads(boardId) { return BOARDS[boardId].threads(ctx()) || []; }
 /** Every thread on a board (generated + the player's), newest first, sticky first. */
@@ -228,6 +268,8 @@ export function threadsOf(boardId) {
   const c = ctx();
   let list = [];
   if (b && !(b.lock?.(c) && !b.readable && boardId !== 'commons')) { try { list = b.threads(c) || []; } catch (e) { console.warn('board', boardId, e); list = []; } }
+  // past weeks are frozen: a week's thread is the one the player read that week, not a rebuild from today's game
+  list = list.map((t) => frozenOf(t, c.week));
   for (const t of playerThreads(boardId)) list.push(playerThreadDef(t));
   for (const t of list) {
     t.board = t.board || boardId;
@@ -301,7 +343,7 @@ export function boardSummary(id, c = ctx()) {
   const latestT = ths.filter((t) => t.allPosts.length).sort((a, x) => (x.lastWeek ?? x.week ?? 0) - (a.lastWeek ?? a.week ?? 0))[0];
   const lp0 = latestT ? [...latestT.allPosts].reverse().find((x) => x.author) : null;
   const lp = lp0 || (latestT?.starter ? { author: latestT.starter, at: latestT.allPosts[latestT.allPosts.length - 1]?.at } : null);
-  const unread = ths.some((t) => t.allPosts.length > readCount(t.id));
+  const unread = ths.some((t) => isUnread(t));
   const special = id === 'newsstand' ? newsstandSummary() : id === 'pm' ? pmSummary() : null;
   return {
     id, name: boardName(id), desc: boardDesc(id), plain: boardPlain(id), icon: b.icon, private: !!b.priv, threads: special?.threads ?? ths.length, posts: special?.posts ?? posts,
@@ -600,7 +642,7 @@ function releaseThreads(c) {
   for (const wk of weeksBack(4)) {
     const r = rng('rel', wk);
     const posts = [];
-    const F = standing();
+    const F = standing(wk);
     // ministers speak their own party's line; the opposition parties of this House answer
     for (const id of r.shuffle([...C.ministers()]).slice(0, 2)) { const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '10:30', [`${who(id)?.name}, ${who(id)?.role}, said today: ${C.partyLine(i2, who(id)?.party || F.gov) || ''}`], { title: i2?.title })); }
     for (const party of [F.opp, ...(F.third || [])].filter(Boolean).slice(0, 2)) { const id = r.pick(C.mpsOf(party)); const i2 = r.pick(C.liveIssues(wk)); posts.push(P('release', id, wk, r.int(0, 4), '13:15', [C.partyLine(i2, party) || ''], { title: i2?.title, releaseFrom: `Office of ${who(id)?.name}, ${{ PC: 'Progressive Conservative Party of Canada', LIB: 'Liberal Party of Canada', NDP: 'New Democratic Party', SC: 'Ralliement créditiste' }[party] || ptag(party)}` })); }
@@ -626,9 +668,9 @@ function scrumThreads(c) {
 }
 function columnThreads(c) {
   const out = [];
-  const F = standing();
   for (const wk of weeksBack(4).filter((w2) => c.s.press.feed?.[w2])) {
     const r = rng('col', wk);
+    const F = standing(wk);
     for (const v of r.shuffle((c.w.voices || []).filter((x) => x.bylineNpcId)).slice(0, 2)) {
       const issue = r.pick(C.liveIssues(wk));
       out.push({ id: `col-${wk}-${v.voice_id}`, title: `${who(v.bylineNpcId)?.name}: ${issue?.title || 'Notes from the Hill'}`, starter: who(v.bylineNpcId), week: wk, posts: [P('post', v.bylineNpcId, wk, 4, '06:00', [`${r.pick(['The trouble in Ottawa this week', 'Here is what nobody on the Hill will say out loud', 'Watch the backbench'])}: ${issue?.title?.toLowerCase()}. The ${C.PARTY_NAME[F.gov] || 'present'} government says "${C.firstSentence(C.partyLine(issue, F.gov) || '')}" The ${C.PARTY_NAME[F.opp] || 'official'} opposition says "${C.firstSentence(C.partyLine(issue, F.opp || 'LIB') || '')}"`, `${v.stance ? v.stance.charAt(0).toUpperCase() + v.stance.slice(1) + '.' : ''} ${r.pick(['Both sides are counting votes, not ideas.', 'A minority government lives week to week.', 'Christmas is coming and so, I suspect, is an election.'])}`])] });
