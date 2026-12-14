@@ -13,6 +13,7 @@ import { leaderNow, officersNow } from './ministry.js';
 import { logLive } from './liverecord.js';
 import { quarterOf } from './time.js';
 import { mentionsAgainstLeader } from './conversations.js';
+import { instructionsOf, aideTeam } from './aides.js';
 import { clamp, round, truncWords } from './util.js';
 import { mem, statusOf, hasParty, caucusPos, holdsSeat, cardParty, IND, partyAdj, partyNick, nameOf, whipOf, settleCaucus, voicesIn, caucusOf, seatWorth, arithmetic, refreshArithmetic, arithmeticLine, readStatement, becomeIndependent, tell, hold, release, num } from './membership.js';
 
@@ -55,7 +56,7 @@ export function officerOf(state, world, party = cardParty(state)) {
 
 // ------------------------------------------------------------------------------------------------ the record
 /** Write an offence on the member's file. Only a member has a file; an independent answers to nobody. */
-export function noteOffence(state, world, kind, { text = null, weight = null } = {}) {
+export function noteOffence(state, world, kind, { text = null, weight = null, line = null } = {}) {
   if (!hasParty(state)) return null;
   const st0 = statusOf(state);
   // a suspended member is outside the whip (a free vote is free) but still answers for words and for other parties
@@ -65,7 +66,7 @@ export function noteOffence(state, world, kind, { text = null, weight = null } =
   // a leader is not whipped by the leader's own whip: the caucus removes a leader by other means (a review, a race)
   if (state.parties[cardParty(state)]?.leaderId === state.player.id) return null;
   const w = weight ?? O.w;
-  const e = { week: state.week, kind, text: truncWords(text || O.say, 30), w };
+  const e = { week: state.week, kind, text: truncWords(text || O.say, 30), w, ...(line ? { line } : {}) };
   m.offences.push(e);
   if (m.offences.length > 24) m.offences.shift();
   m.heat = clamp(m.heat + w, 0, 140);
@@ -122,7 +123,10 @@ function slip(state, from, subject, text, id) {
   if (!from || state.inbox.slips.some((x) => x.id === id)) return;
   state.inbox.slips.push({ id, from, week: state.week, subject, text, options: ['R-call', 'R-noted'], lapseWeek: state.week + 3, kind: 'party', answered: false });
 }
-const chargeList = (m, n = 4) => m.offences.slice(-n).map((o) => `${o.text} (${o.week === undefined ? '' : `week ${o.week}`})`.replace(' ()', ''));
+/** An offence said to the member: "you voted against the whip", or a clause of its own ("your standing with the whip is below the danger line"). */
+export const youDid = (o, fallback = 'have been going your own way') => (o ? o.line || `you ${o.text}` : `you ${fallback}`);
+const cap1s = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
+const chargeList = (m, n = 4) => m.offences.slice(-n).map((o) => `${youDid(o)} (${o.week === undefined ? '' : `week ${o.week}`})`.replace(' ()', ''));
 
 /**
  * The weekly step (continuity calls it at Resolve, after the House has voted and the week's writing has been read):
@@ -146,10 +150,17 @@ export function tickDiscipline(state, world) {
     return [`${p.name} is suspended from the ${partyAdj(state, party)} caucus until the allegations are answered.`];
   }
   // standing below the danger line is itself a ground (the line is on the Party page)
-  if (caucusPos(state) && ((p.meters.whip ?? 0) <= LINES.whipDanger || (p.meters.caucus ?? 50) <= LINES.caucusDanger) && (m.lowWeek || 0) !== state.week) {
-    m.lowWeek = state.week;
-    noteOffence(state, world, 'low_standing', { text: (p.meters.whip ?? 0) <= LINES.whipDanger ? 'standing with the whip is below the danger line' : 'standing in caucus is below the danger line' });
+  // (once for each spell below the line, not every week of it: the file records the fall, conduct records the rest)
+  const low = caucusPos(state) && ((p.meters.whip ?? 0) <= LINES.whipDanger || (p.meters.caucus ?? 50) <= LINES.caucusDanger);
+  if (!low) m.lowStreak = null;
+  else if (m.lowStreak == null) {
+    m.lowStreak = state.week; m.lowWeek = state.week;
+    const whipLow = (p.meters.whip ?? 0) <= LINES.whipDanger;
+    noteOffence(state, world, 'low_standing', { text: whipLow ? 'fell below the danger line with the whip' : 'fell below the danger line in caucus', line: whipLow ? 'your standing with the whip is below the danger line' : 'your standing in caucus is below the danger line' });
   }
+  // a warning nobody has answered: the aides answer it under the standing instructions (at once while the member is
+  // away on a fast-forward; otherwise on the last day the slip allows)
+  aidesAnswerWarning(state, world);
   // cooling: a quiet week takes heat off the file
   if ((m.lastOffenceWeek || -9) < state.week && !m.case) m.heat = Math.max(0, m.heat - LINES.decay);
   if (m.stage > 0 && m.stage < 3 && m.heat < 12 && state.week - (m.stageWeek || 0) >= 8) { m.stage = 0; m.warnings.push({ week: state.week, level: 'closed', text: `${R.officer === 'the whip' ? 'The whip' : 'The party'} has closed the file: a clean sheet.` }); }
@@ -158,19 +169,19 @@ export function tickDiscipline(state, world) {
   if (m.stage === 0 && m.heat >= LINES.private) {
     m.stage = 1; m.stageWeek = state.week;
     const text = pk(rng, [
-      `A private word, and it stays private if this stops. I have a note here that you ${m.offences.slice(-1)[0]?.text || 'have been going your own way'}. Members are allowed a conscience; they are not allowed a habit. Come and see me before the next vote.`,
-      `Nobody else has heard this from me yet. You ${m.offences.slice(-1)[0]?.text || 'are off the line'}, and colleagues have noticed. I would rather fix it over coffee than in caucus. Call me back.`,
+      `A private word, and it stays private if this stops. I have a note here that ${youDid(m.offences.slice(-1)[0])}. Members are allowed a conscience; they are not allowed a habit. Come and see me before the next vote.`,
+      `Nobody else has heard this from me yet. ${cap1s(youDid(m.offences.slice(-1)[0], 'are off the line'))}, and colleagues have noticed. I would rather fix it over coffee than in caucus. Call me back.`,
     ]);
     m.warnings.push({ week: state.week, level: 'private', from: officer, text, answered: null });
     slip(state, officer, 'a private warning', text, `s_party_private_${state.week}`);
     logLive(state, { kind: 'party', private: true, what: `was warned privately by ${oname}, ${R.officer} of the ${partyAdj(state, party)} party, after the member ${m.offences.slice(-1)[0]?.text || 'broke ranks'}` });
   } else if (m.stage === 1 && m.heat >= LINES.formal && (m.stageWeek || 0) < state.week) {
     m.stage = 2; m.stageWeek = state.week;
-    const text = `This is a formal warning, in writing, copied to the leader's office. The file records that you ${chargeList(m, 3).join('; ')}. A further breach will be put before ${R.body}. You may answer this letter, and you would be wise to.`;
+    const text = `This is a formal warning, in writing, copied to the leader's office. The file records that ${chargeList(m, 3).join('; that ')}. A further breach will be put before ${R.body}. You may answer this letter, and you would be wise to.`;
     m.warnings.push({ week: state.week, level: 'formal', from: officer, text, answered: null });
     slip(state, officer, 'a formal warning, in writing', text, `s_party_formal_${state.week}`);
     out.push(`${oname} has given ${p.name} a formal warning: the ${partyNick(state, party)} say the next breach goes to ${R.body}.`);
-    logLive(state, { kind: 'party', what: `was given a formal written warning by the ${partyAdj(state, party)} ${R.officer.replace(/^the /, '')}`, how: `The file: ${chargeList(m, 3).join('; ')}.` });
+    logLive(state, { kind: 'party', what: `was given a formal written warning by the ${partyAdj(state, party)} ${R.officer.replace(/^the /, '')}`, how: `The file: ${m.offences.slice(-3).map((o) => o.text).join('; ')}.` });
   } else if (m.stage === 2 && m.heat >= LINES.hearing && (m.stageWeek || 0) < state.week) {
     m.stage = 3; m.stageWeek = state.week;
     openCase(state, world);
@@ -187,10 +198,10 @@ function openCase(state, world) {
   m.warnings.push({ week: state.week, level: 'hearing', from: officer, text });
   slip(state, officer, `you are called to a ${R.hearing}`, text, `s_party_hearing_${state.week}`);
   hold(state, { id: 'hearing', text: `Your ${R.hearing} before ${R.body}.`, href: '#party/hearing' });
-  logLive(state, { kind: 'party', what: `was called to a ${R.hearing} before ${R.body} of the ${partyAdj(state, party)} party`, how: `The charges: ${chargeList(m, 4).join('; ')}.` });
+  logLive(state, { kind: 'party', what: `was called to a ${R.hearing} before ${R.body} of the ${partyAdj(state, party)} party`, how: `The charges: ${m.offences.slice(-4).map((o) => o.text).join('; ')}.` });
   tell(state, { id: 'party-hearing-called', title: `${p.name} is called to account by the ${partyNick(state, party)}`, outcome: `The ${partyAdj(state, party)} party has called ${p.name} to a ${R.hearing}`, paras: [
     `${p.name} has been summoned to a ${R.hearing} before ${R.body}, the last step before a member is suspended or put out.`,
-    `The complaints, as members describe them: ${chargeList(m, 3).join('; ')}.`,
+    `The complaints, as members describe them: the member ${m.offences.slice(-3).map((o) => o.text).join('; ')}.`,
     holdsSeat(state) ? `${arithmeticLine(state, world, null)} A caucus that counts its seats before it counts its grievances may find this one expensive.` : null,
   ] });
 }
@@ -237,6 +248,38 @@ export function answerWarning(state, world, act, text = '') {
   w.answered = act;
   logLive(state, { kind: 'party', what: `answered the ${w.level} warning from the ${partyAdj(state, p.party)} whip by ${act === 'apologise' ? 'apologising' : act === 'explain' ? 'explaining in writing' : 'refusing to back down'}`, quote: act === 'explain' ? text : null });
   return { ok: true, text: out, effects: fx, heat: Math.round(m.heat) };
+}
+
+// ------------------------------------------------------------------------------------------------ the aides answer
+const AIDE_EXPLAIN = (P) => `${P} has asked me to answer your letter while ${P === 'The member' ? 'the member is' : 'they are'} away from the office. ${P} takes the whip's concerns seriously, will be in the House for the divisions when it sits, and will hold the party line on the votes that matter to the government's business. ${P} would welcome a word with you on return to Ottawa.`;
+/**
+ * A warning from the whip that the member has not answered: the staff answer it in the member's name under the
+ * standing instructions for the party (aides.js): warm or brief, an apology and an undertaking to hold the line;
+ * decline, a civil explanation; hold, nothing (it waits for the member). While the member is away on a fast-forward
+ * they answer at once; otherwise on the last day the whip's slip allows. Returns the answer, or null.
+ */
+export function aidesAnswerWarning(state, world) {
+  if (statusOf(state) !== 'member' || !caucusPos(state)) return null;
+  const m = mem(state), p = state.player;
+  const w = m.warnings.slice().reverse().find((x) => ['private', 'formal'].includes(x.level));
+  if (!w || w.answered) return null;
+  const slip = (state.inbox.slips || []).find((x) => x.id === `s_party_${w.level}_${w.week}`);
+  if (slip?.answered) return null;
+  const away = !!p.office?.away?.open;
+  const due = away || state.week >= (slip?.lapseWeek ?? w.week + 3);
+  if (!due || w.week === state.week) return null;
+  const mode = instructionsOf(state).classes.party;
+  if (!mode || mode === 'hold') return null;
+  const team = aideTeam(state, world), aide = team.desk || team.home;
+  const act = mode === 'decline' ? 'explain' : 'apologise';
+  const r = answerWarning(state, world, act, act === 'explain' ? AIDE_EXPLAIN(p.name || 'The member') : '');
+  if (!r.ok) return null;
+  w.byAide = { name: aide?.name || 'your office', title: aide?.title || null, week: state.week, act };
+  if (slip) { slip.answered = 'R-noted'; slip.answeredWeek = state.week; slip.aide = { name: aide?.name || null, filed: true, week: state.week, discipline: true }; }
+  const note = `${aide?.name || 'Your office'}${aide?.title ? `, your ${aide.title},` : ''} answered the whip's ${w.level} warning in your name${act === 'apologise' ? ': an apology, and an undertaking to hold the line' : ': a civil explanation'}, on your standing instructions for the party.`;
+  (state.inbox.slips ||= []).push({ id: `s_party_aide_${state.week}`, from: p.staff?.la || null, week: state.week, subject: 'Answered the whip for you', text: note, options: ['R-noted'], kind: 'note', answered: false, lapseWeek: state.week + 3 });
+  state.log.push({ week: state.week, type: 'aide_answered_whip', level: w.level, act });
+  return { ...r, by: aide?.name || null, act };
 }
 
 // ------------------------------------------------------------------------------------------------ the hearing (a live scene)
@@ -487,7 +530,7 @@ export function disciplineView(state, world) {
     status: st, stage, heat: Math.round(m.heat), lines: LINES, room: R, officer: officer ? { id: officer, name: nameOf(state, world, officer) } : null,
     stageWord: ['In good standing', 'Privately warned', 'Formally warned', 'Called to a hearing'][stage] || 'In good standing',
     next: stage === 0 ? `A private warning comes at ${LINES.private} on the whip's file.` : stage === 1 ? `A formal warning comes at ${LINES.formal}.` : stage === 2 ? `A ${R.hearing} is called at ${LINES.hearing}.` : `The ${R.hearing} decides.`,
-    offences: m.offences.slice(-8).reverse().map((o) => ({ week: o.week, text: o.text, weight: o.w })),
+    offences: m.offences.slice(-8).reverse().map((o) => ({ week: o.week, text: o.text, line: o.line || null, weight: o.w })),
     warnings: m.warnings.slice(-4).reverse().map((w) => ({ week: w.week, level: w.level, text: w.text, answered: w.answered || null, from: w.from ? nameOf(state, world, w.from) : null })),
     canAnswer: st === 'member' && !!last && !last.answered && !(m.case && !m.case.decided), answers: Object.entries(ANSWERS).map(([id, a]) => ({ id, ...a })),
     danger: caucusPos(state) && st === 'member' ? { whip: Math.round(p.meters.whip ?? 0), whipLine: LINES.whipDanger, caucus: Math.round(p.meters.caucus ?? 0), caucusLine: LINES.caucusDanger } : null,

@@ -230,7 +230,7 @@ export function partyAdvice(state, world) {
   const c = m.case && !m.case.decided && !m.case.closed ? m.case : null;
   if (c) {
     const friends = M.caucusPos(state) ? M.voicesIn(state, world, c.party, 8).filter((v) => v.regard >= 15) : [];
-    cost = `You are called before ${R.body}. The file says you ${c.charges.slice(-2).map((o) => o.text).join(', and that you ')}. Nothing else this turn matters as much.`;
+    cost = `You are called before ${R.body}. The file says that ${c.charges.slice(-2).map((o) => D.youDid(o)).join(', and that ')}. Nothing else this turn matters as much.`;
     next.push(friends.length ? `Before the hearing, speak to ${friends.slice(0, 2).map((f) => f.name).join(' and ')}: a colleague who rises for you is worth more than anything you can say for yourself.` : 'You have no friend in that room who will rise for you. Make one before the hearing: a favour done this week is remembered next week.');
     next.push('Write your defence before you walk in: answer the charges by name, speak to the riding, and say what you will do next. The room reads it the way the press would.');
   } else if (st === 'member' && m.stage >= 1) {
