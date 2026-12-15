@@ -201,7 +201,7 @@ function du(url) {
   }
   return total;
 }
-test('size budgets: assets ≤ 8 MB, art code ≤ 560 KB (the 1979 party logos; the drawn cuts and picture slots; the Big Board and its charts)', () => {
+test('size budgets: assets ≤ 8 MB, art code ≤ 600 KB (the 1979 party logos; the drawn cuts and picture slots; the Big Board and its charts; faces in three renderings)', () => {
   const assets = du(P('assets/'));
   assert.ok(assets <= 8 * 1024 * 1024, `assets ${assets}`);
   // shipped art code: everything under art/ except the dev gallery, the fixtures and the build-time scripts
@@ -214,7 +214,7 @@ test('size budgets: assets ≤ 8 MB, art code ≤ 560 KB (the 1979 party logos; 
     }
   };
   walk(P('art/'));
-  assert.ok(art <= 560 * 1024, `art ${art}`);
+  assert.ok(art <= 600 * 1024, `art ${art}`);
 });
 
 // ---------------------------------------------------------------- news kit

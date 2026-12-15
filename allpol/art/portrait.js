@@ -73,7 +73,7 @@ export const EXPR = {
   smug: { bi: 0, bo: 0, lid: 0.42, low: 0.2, sy: 0.95, asym: true },
 };
 
-function geometry(L, lo) {
+function geometry(L, lo, sigF = false) {
   const e = L.exaggerate;
   const sig = (k) => (L.signature === k ? e : 0);
   const f = FACE[L.face] || FACE.oval;
@@ -91,7 +91,7 @@ function geometry(L, lo) {
   const y = (t) => T + H * t;
   const aget = clamp((L.age - 34) / 46, 0, 1);
   const eyeBase = { round: [9.6, 5.3], narrow: [10, 3.9], heavy: [9.7, 4.9], bright: [9.8, 5.8] }[L.eyes] || [9.6, 5.3];
-  const big = lo ? 1.12 : 1;
+  const big = sigF ? 1.4 : lo ? 1.12 : 1;
   return {
     e, sig, tw, cw, jw, chw, H, T, chinY, y, turn, tilt, fx, jowl, aget,
     build: clamp(L.build == null ? 0.4 : L.build, 0, 1),
@@ -156,12 +156,17 @@ function paint(L, mode) {
  */
 export function drawPortrait(L, opts) {
   const px = opts.px;
-  const lo = px < 60 && opts.detail !== 'full';
-  const mode = opts.mode === 'ink' ? 'ink' : 'color';
+  const frame = FRAMES.includes(opts.frame) ? opts.frame : 'poster';
+  const sigF = frame === 'sig';
+  const cutF = frame === 'cut';
+  const lo = sigF || (px < 60 && opts.detail !== 'full');
+  const mode = opts.mode === 'ink' || cutF ? 'ink' : 'color';
   const expr = EXPR[opts.expression] ? opts.expression : 'neutral';
   const X = EXPR[expr];
+  if (sigF && opts.mark) L = markLook(L, opts.mark);
   const P = paint(L, mode);
-  const G = geometry(L, lo);
+  const G = geometry(L, lo, sigF);
+  if (sigF && opts.mark === 'ears') G.earS *= 1.25;
   const id = opts.id;
   const bust = opts.bust !== false;
   const OW = lo ? 3.4 : 2.4;            // outline weight
@@ -169,14 +174,21 @@ export function drawPortrait(L, opts) {
   const defs = [];
   const out = [];
   const fillOf = (c) => (c === 'HATCH' ? `url(#${id}x)` : c);
-  if (P.ink) defs.push(`<pattern id="${id}x" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4" height="4" fill="#fbf8f0"/><line x1="0" y1="0" x2="0" y2="4" stroke="#2a2522" stroke-width="1.1"/></pattern>`);
+  if (cutF) defs.push(cutDots(id));
+  else if (P.ink) defs.push(`<pattern id="${id}x" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4" height="4" fill="#fbf8f0"/><line x1="0" y1="0" x2="0" y2="4" stroke="#2a2522" stroke-width="1.1"/></pattern>`);
   const ln = (d, w = FW, col = P.line, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
   const fl = (d, c, extra = '') => `<path d="${d}" fill="${fillOf(c)}"${extra}/>`;
 
   // ---- background: flat poster fields, a sun disc, a diagonal band, halftone dots
   const bgKey = opts.background;
   const seed = ((L.skin * 7 + (L.age | 0) * 13 + String(L.hair).length * 31 + String(L.outfitColor).length * 3) % 97) / 97;
-  if (bgKey && FIELDS[bgKey]) {
+  if (bgKey && FIELDS[bgKey] && cutF) {
+    // the newsprint cut: paper, one dot-tint band, no sun
+    out.push(`<rect width="200" height="240" fill="${CUT_PAPER}"/><path d="M0,${n(176 - seed * 20)} L200,${n(118 + seed * 16)} L200,240 L0,240Z" fill="url(#${id}c1)"/>`);
+  } else if (bgKey && FIELDS[bgKey] && sigF) {
+    // the sig: a flat field, no sun disc, no band
+    out.push(`<rect width="200" height="240" fill="${P.ink ? FIELDS.paper[0] : FIELDS[bgKey][0]}"/>`);
+  } else if (bgKey && FIELDS[bgKey]) {
     const [field, sun, band, dots] = P.ink ? FIELDS.paper : FIELDS[bgKey];
     const sx = seed < 0.5 ? 150 - seed * 20 : 44 + (seed - 0.5) * 30, sy = 58 + seed * 26;
     out.push(`<rect width="200" height="240" fill="${field}"/>`);
@@ -267,25 +279,30 @@ export function drawPortrait(L, opts) {
   }
 
   h.push(eyes(L, G, P, lo, expr, X, id, FW, ln, fl));
-  h.push(nose(L, G, P, lo, FW, ln, fl));
+  const grow = (body, cx, cy) => (sigF ? `<g transform="translate(${n(cx)} ${n(cy)}) scale(1.4) translate(${n(-cx)} ${n(-cy)})">${body}</g>` : body);
+  h.push(grow(nose(L, G, P, lo, FW, ln, fl), 100 + fx * 1.25, G.noseY));
   if (['beard', 'goatee', 'mutton_chops'].includes(L.facial)) h.push(facialHair(L, G, P, lo, OW, ln, fl, 'base'));
-  h.push(mouth(L, G, P, lo, expr, id, FW, ln, fl));
+  h.push(grow(mouth(L, G, P, lo, expr, id, FW, ln, fl), 100 + fx * 1.1, mouthY));
   if (L.facial !== 'none') h.push(facialHair(L, G, P, lo, OW, ln, fl, 'top'));
   if (L.sideburns > 0 && !['bald', 'afro', 'long_straight', 'shag', 'bob', 'bouffant', 'beehive', 'perm', 'feathered'].includes(L.hair)) h.push(sideburns(L, G, P, OW, fillOf));
   if (hair.front) h.push(hair.front);
-  h.push(glasses(L, G, P, lo, OW));
+  h.push(glasses(L, G, P, lo, OW, sigF && opts.mark === 'glasses' ? 1.6 : 1));
   if (L.earrings) h.push(earrings(L, G, P));
   h.push(propsHead(L, G, P, lo, OW, ln, fl));
   if (expr === 'shout' && !lo) h.push(ln(`M${n(cxF + G.cw + 8)},${n(eyeY - 18)} l7,-5 M${n(cxF + G.cw + 10)},${n(eyeY - 8)} l9,-1 M${n(cxF - G.cw - 8)},${n(eyeY - 18)} l-7,-5`, 2.2, P.line));
   if (expr === 'worried' && !lo && !P.ink) h.push(`<path d="M${n(cxF + G.tw * 0.7)},${n(y(0.2))} q3,6 0,9 q-3,-3 0,-9Z" fill="#bfe1ef" stroke="${P.line}" stroke-width="1.2"/>`);
   out.push(`<g transform="${headT}">${h.join('')}</g>`);
-  if (bust) out.push(propsBody(L, G, P, lo, OW, ln, fl));
+  if (bust && !sigF) out.push(propsBody(L, G, P, lo, OW, ln, fl));
+  if (sigF && L.prop === 'rose') out.push(sigRose(G, P));
+  // the sig: a 1px keyline separates the face from whatever it sits on
+  if (sigF) out.push(`<rect x="31" y="9" width="138" height="165.6" fill="none" stroke="${CUT_INK}" stroke-width="1" vector-effect="non-scaling-stroke"/>`);
 
-  const vb = opts.crop ? '22 12 156 187.2' : '0 0 200 240';
+  const vb = sigF ? '30 8 140 168' : opts.crop ? '22 12 156 187.2' : '0 0 200 240';
   const label = opts.label ? esc(opts.label) : null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${Math.round(px * 1.2)}" class="ap-cari ap-poster-face-svg"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}>`
+  const body = `<defs>${defs.join('')}</defs>${out.join('')}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${Math.round(px * 1.2)}" class="ap-cari ap-poster-face-svg ap-cari--${frame}"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}>`
     + (label && opts.title !== false ? `<title>${label}</title>` : '')
-    + `<defs>${defs.join('')}</defs>${out.join('')}</svg>`;
+    + (cutF ? toTwoInks(body, id) : body) + '</svg>';
 }
 
 // -- ears
@@ -612,13 +629,13 @@ function hairShapes(L, G, P, lo, id) {
 }
 
 // -- glasses
-function glasses(L, G, P, lo, OW) {
+function glasses(L, G, P, lo, OW, boost = 1) {
   if (L.glasses === 'none') return '';
   const s = [];
   const big = 1 + 0.25 * G.sig('glasses');
   const ty = L.glasses;
   const col = { horn_rim: P.ink ? '#1d1a17' : '#2e1d16', wire: P.ink ? '#555' : '#b08a3e', aviator: P.ink ? '#555' : '#9a8a6a', half_moon: P.ink ? '#555' : '#a88440', big_square: P.ink ? '#2a2725' : '#5a3a24', cat_eye: P.ink ? '#1d1a17' : '#3a1f2e' }[ty];
-  const thick = { horn_rim: 4, wire: 1.6, aviator: 1.8, half_moon: 1.8, big_square: 3, cat_eye: 3.4 }[ty] * (lo ? 1.3 : 1);
+  const thick = { horn_rim: 4, wire: 1.6, aviator: 1.8, half_moon: 1.8, big_square: 3, cat_eye: 3.4 }[ty] * (lo ? 1.3 : 1) * boost;
   const tint = ty === 'aviator' || ty === 'big_square' ? 0.3 : 0.16;
   const { eyeY: ey, fx, turn } = G;
   for (const k of [-1, 1]) {
@@ -626,7 +643,7 @@ function glasses(L, G, P, lo, OW) {
     const cx = 100 + fx + k * G.ex * (far ? 0.9 : 1);
     const gw = (G.ew + 5) * big * (far ? 0.86 : 1), gh = (G.eh + 6) * big;
     let d;
-    if (ty === 'aviator') d = `M${n(cx - gw)},${n(ey - gh * 0.75)} L${n(cx + gw)},${n(ey - gh * 0.8)} Q${n(cx + gw + 2)},${n(ey + gh * 0.6)} ${n(cx + k * 3)},${n(ey + gh * 1.3)} Q${n(cx - gw - 2)},${n(ey + gh * 0.9)} ${n(cx - gw)},${n(ey - gh * 0.75)}Z`;
+    if (ty === 'aviator') d = aviatorLens(cx, ey, gw, gh, k);
     else if (ty === 'half_moon') d = `M${n(cx - gw)},${n(ey + 1)} L${n(cx + gw)},${n(ey + 1)} Q${n(cx + gw)},${n(ey + gh * 1.1)} ${n(cx)},${n(ey + gh * 1.1)} Q${n(cx - gw)},${n(ey + gh * 1.1)} ${n(cx - gw)},${n(ey + 1)}Z`;
     else if (ty === 'big_square') d = `M${n(cx - gw - 1)},${n(ey - gh * 0.85)} L${n(cx + gw + 1)},${n(ey - gh * 0.85)} L${n(cx + gw + 1)},${n(ey + gh * 1.1)} Q${n(cx)},${n(ey + gh * 1.3)} ${n(cx - gw - 1)},${n(ey + gh * 1.1)}Z`;
     else if (ty === 'cat_eye') d = `M${n(cx - gw)},${n(ey - gh * 0.4)} Q${n(cx)},${n(ey - gh * 1.05)} ${n(cx + k * gw * 1.3)},${n(ey - gh * 1.0)} Q${n(cx + k * gw)},${n(ey + gh)} ${n(cx)},${n(ey + gh * 0.95)} Q${n(cx - k * gw)},${n(ey + gh * 0.9)} ${n(cx - k * gw)},${n(ey - gh * 0.4)}Z`;
@@ -640,6 +657,15 @@ function glasses(L, G, P, lo, OW) {
   const bridgeY = ty === 'half_moon' ? ey + 2 : ey - (G.eh + 6) * big * 0.55;
   s.push(`<path d="M${n(bl)},${n(bridgeY)} Q${n(100 + fx * 1.1)},${n(bridgeY - 4)} ${n(br)},${n(bridgeY)}" stroke="${col}" stroke-width="${n(Math.max(2.2, thick * 0.75))}" fill="none"/>`);
   return s.join('');
+}
+
+/**
+ * One aviator lens: a flat brow bar, the outer side dropping into a deep rounded belly, the inner side running
+ * straight down by the nose. One closed curve with no cusp (the old two-arc path met in a point and read as a heart).
+ */
+export function aviatorLens(cx, ey, gw, gh, k) {
+  const o = (dx) => n(cx + k * dx); // k = +1: the outer side is to the right
+  return `M${o(-gw)},${n(ey - gh * 0.78)} L${o(gw)},${n(ey - gh * 0.82)} C${o(gw + 3)},${n(ey - gh * 0.1)} ${o(gw + 1)},${n(ey + gh * 1.05)} ${o(gw * 0.25)},${n(ey + gh * 1.2)} C${o(-gw * 0.35)},${n(ey + gh * 1.18)} ${o(-gw - 1)},${n(ey + gh * 0.55)} ${o(-gw)},${n(ey - gh * 0.78)}Z`;
 }
 
 function earrings(L, G, P) {
@@ -776,4 +802,66 @@ function propsBody(L, G, P, lo, OW, ln, fl) {
   if (L.prop === 'mukluks_badge') return `<g transform="translate(${n(bx - 36)},${n(top + 28)})"><circle r="${lo ? 7 : 5.5}" fill="${P.ink ? '#ddd' : '#c8202f'}" stroke="${P.line}" stroke-width="1.4"/><path d="M0,-3 l1,2 2,-.5 -1,2 1.5,1 -3.5,0 0,2.5 -.5,0 0,-2.5 -3.5,0 1.5,-1 -1,-2 2,.5Z" fill="#fff"/></g>`;
   if (L.prop === 'reading_glasses_on_chain') return `<path d="M${n(bx - 26)},${n(top + 2)} Q${n(bx - 20)},${n(top + 44)} ${n(bx)},${n(top + 46)} Q${n(bx + 20)},${n(top + 44)} ${n(bx + 26)},${n(top + 2)}" stroke="${P.ink ? '#777' : '#c9a04a'}" stroke-width="1.2" fill="none"/><g transform="translate(${n(bx)},${n(top + 50)})"><ellipse cx="-8" rx="7" ry="5" fill="${P.lens}" fill-opacity=".25" stroke="${P.line}" stroke-width="1.6"/><ellipse cx="8" rx="7" ry="5" fill="${P.lens}" fill-opacity=".25" stroke="${P.line}" stroke-width="1.6"/></g>`;
   return '';
+}
+
+// -- the three renderings of one LOOK (style bible 11)
+/** 'poster': the colour portrait (96 px and up); 'cut': newsprint, two inks; 'sig': under 56 px, tight and bold. */
+export const FRAMES = ['poster', 'cut', 'sig'];
+export const CUT_INK = '#1B1A17';
+export const CUT_PAPER = '#FBF8EF';
+const CUT_DOTS = [1, 1.7, 2.5, 3.3];
+/** The four shared dot screens on paper (radius on a 7-unit grid at 45 degrees), plus the hatch slot as dots. */
+function cutDots(id) {
+  const pat = (pid, r) => `<pattern id="${pid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${CUT_PAPER}"/><circle cx="3.5" cy="3.5" r="${r}" fill="${CUT_INK}"/></pattern>`;
+  return CUT_DOTS.map((r, i) => pat(`${id}c${i + 1}`, r)).join('') + pat(`${id}x`, CUT_DOTS[0]);
+}
+/**
+ * Reduce a drawn portrait to two inks: every solid fill becomes paper, ink, or one of the four dot screens by its
+ * lightness; every stroke becomes ink (or paper when it is a highlight). Skin is paper; hair and cloth are ink or dots.
+ */
+function toTwoInks(markup, id) {
+  const hexL = (h) => {
+    let x = h.slice(1); if (x.length === 3) x = x.split('').map((c) => c + c).join('');
+    return lum('#' + x.slice(0, 6));
+  };
+  const fill = (h) => {
+    const v = hexL(h);
+    if (v > 0.8) return CUT_PAPER;
+    if (v < 0.16) return CUT_INK;
+    const i = v > 0.62 ? 1 : v > 0.45 ? 2 : v > 0.3 ? 3 : 4;
+    return `url(#${id}c${i})`;
+  };
+  return markup
+    .replace(/(<pattern[\s\S]*?<\/pattern>)|\sfill="(#[0-9a-fA-F]{3,8})"/g, (m, pat, h) => (pat ? pat : ` fill="${fill(h)}"`))
+    .replace(/(<pattern[\s\S]*?<\/pattern>)|\sstroke="(#[0-9a-fA-F]{3,8})"/g, (m, pat, h) => (pat ? pat : ` stroke="${hexL(h) > 0.8 ? CUT_PAPER : CUT_INK}"`));
+}
+/** The distinguishing mark of a leader at small sizes, drawn from the LOOK they already have (looks.js SIG_MARKS). */
+function markLook(L, mark) {
+  const M = { ...L };
+  if (mark === 'hair' && M.hair !== 'bald') M.hairVolume = Math.min(1, M.hairVolume + 0.35);
+  if (mark === 'brow') { M.brow = 1; if (M.browShape === 'straight') M.browShape = 'bushy'; }
+  if (mark === 'chin') M.chin = Math.min(1, M.chin + 0.3);
+  return M;
+}
+/** The rose, worn at the jaw line where the sig crop can still see it. */
+function sigRose(G, P) {
+  const x = 100 - G.cw - 4, y = G.chinY + 4;
+  return `<g transform="translate(${n(x)},${n(y)}) scale(2)"><circle r="6.5" fill="${P.ink ? '#666' : '#d8233a'}" stroke="${P.line}" stroke-width="1.4"/><path d="M-3,-1 q3,-4 6,0 q-2,3 -5,2 M-1,-4 q4,1 4,5" stroke="${P.ink ? '#333' : '#8e0f22'}" stroke-width="1.2" fill="none"/></g>`;
+}
+
+/**
+ * A neutral silhouette (no gender, no features) for a character who has no title yet. Ink-two on the ground.
+ * opts: { px, frame: 'poster'|'cut'|'sig', label }
+ */
+export function silhouette(opts = {}) {
+  const px = opts.px || 72;
+  const sig = opts.frame === 'sig';
+  const vb = sig ? '30 8 140 168' : '0 0 200 240';
+  const label = opts.label ? esc(opts.label) : null;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${px}" height="${Math.round(px * 1.2)}" class="ap-cari ap-cari--silhouette"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}>`
+    + `<rect width="200" height="240" fill="#E3DAC4"/>`
+    + `<path d="M100,40 C128,40 144,62 144,92 C144,124 126,150 100,150 C74,150 56,124 56,92 C56,62 72,40 100,40Z" fill="#544E45"/>`
+    + `<path d="M84,146 L116,146 L120,170 C160,176 186,196 192,240 L8,240 C14,196 40,176 80,170Z" fill="#544E45"/>`
+    + (sig ? `<rect x="31" y="9" width="138" height="165.6" fill="none" stroke="${CUT_INK}" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '')
+    + '</svg>';
 }

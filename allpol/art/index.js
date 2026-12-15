@@ -5,9 +5,9 @@
 // no photographs.
 
 // faces
-export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram } from './faces.js';
-export { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, LOOK_ENUMS, LOOK_RANGES, LOOK_BOOLS, EXPRESSIONS, MOOD_TO_EXPRESSION, PRESETS, applyPreset, DEFAULT_LOOK, SKIN } from './caricature.js';
-export { REAL_LOOKS, FICTIONAL_LOOKS } from './looks.js';
+export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram, renderFor } from './faces.js';
+export { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, LOOK_ENUMS, LOOK_RANGES, LOOK_BOOLS, EXPRESSIONS, MOOD_TO_EXPRESSION, PRESETS, applyPreset, DEFAULT_LOOK, SKIN, FRAMES, silhouette } from './caricature.js';
+export { REAL_LOOKS, FICTIONAL_LOOKS, SIG_MARKS } from './looks.js';
 export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
 // party and place
 export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';

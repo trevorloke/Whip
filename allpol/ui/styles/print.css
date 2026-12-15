@@ -623,3 +623,11 @@ html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
   .ui-sb-name { grid-column: 1 / -1; white-space: normal; overflow: visible; }
 }
 .ui-sb-track > span { box-sizing: border-box; border-right: 1.5px solid var(--p-ink); }
+
+/* ---- Faces: three renderings of one look (style bible 11). The cut is drawn in two inks, so the newspaper frame
+   no longer needs a CSS greyscale filter; the sig is cropped to the head and sits whole in any container. */
+.ap-frame--news .ap-face-img { filter: none; background: #FBF8EF; border: 1px solid #1B1A17; }
+.ap-frame--round .ap-face-img svg.ap-cari--sig, .ap-frame--round .ap-face-img svg.ap-cari--silhouette { height: 100%; }
+.ap-frame--sig .ap-face-img { height: calc(var(--ap-face) * 1.2); border-radius: 0; }
+.ap-frame--poster .ap-face-img { border-radius: 0; box-shadow: 0 0 0 1px #1B1A17; }
+.ap-frame--cut .ap-face-img { background: #FBF8EF; box-shadow: 0 0 0 1px #1B1A17; }

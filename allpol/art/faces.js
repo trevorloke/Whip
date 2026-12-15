@@ -1,7 +1,7 @@
 // Faces for every person (ARCH §9.2–9.4): a drawn poster portrait, always. No photographs ship with the game.
 import { esc, hash, attrs, sizePx, PARTY, initials, uid } from './util.js';
-import { renderCaricature, normalizeLook, randomLook, MOOD_TO_EXPRESSION, EXPRESSIONS } from './caricature.js';
-import { REAL_LOOKS, FICTIONAL_LOOKS } from './looks.js';
+import { renderCaricature, normalizeLook, randomLook, MOOD_TO_EXPRESSION, EXPRESSIONS, FRAMES, silhouette } from './caricature.js';
+import { REAL_LOOKS, FICTIONAL_LOOKS, SIG_MARKS } from './looks.js';
 import { personKind } from '../engine/ids.js';
 
 // Where assets live, as a path (never an origin, so output carries no http: URL). Derived from this module's URL.
@@ -61,23 +61,37 @@ export function expressionFor(who, opts = {}) {
   return 'neutral';
 }
 
-/** caricature(who|look, {size, expression, background, mode}) -> svg */
+/**
+ * caricature(who|look, {size, expression, background, mode, frame: 'poster'|'cut'|'sig'}) -> svg
+ * With no frame the rendering follows the size: the sig under 56 px, the colour poster from there up.
+ */
 export function caricature(whoOrLook, opts = {}) {
   const isLook = whoOrLook && whoOrLook.v === 1 && 'skin' in whoOrLook && !('id' in whoOrLook);
-  const look = isLook ? whoOrLook : lookFor(whoOrLook);
   const who = isLook ? null : whoOrLook;
+  const label = opts.label === false ? null : (who ? labelOf(who) : opts.label || null);
+  const px = sizePx(opts.size || 'md');
+  const frame = FRAMES.includes(opts.frame) ? opts.frame : opts.mode === 'ink' ? 'poster' : px < 56 ? 'sig' : 'poster';
+  if (who && who.silhouette) return silhouette({ px, frame, label });
+  const look = isLook ? whoOrLook : lookFor(whoOrLook);
   const bg = opts.background === undefined ? (who && who.party) || null : opts.background;
   return renderCaricature(look, {
     size: opts.size || 'md', expression: isLook ? (opts.expression || 'neutral') : expressionFor(who, opts),
     background: bg, mode: opts.mode, bust: opts.bust, real: !!(who && (who.real || personKind(who.id) === 'real')),
-    label: opts.label === false ? null : (who ? labelOf(who) : opts.label || null), title: opts.title, idPrefix: opts.idPrefix,
+    label, title: opts.title, idPrefix: opts.idPrefix, frame, mark: frame === 'sig' && who ? SIG_MARKS[who.id] || null : null,
   });
+}
+
+/** The rendering a face gets: opts.frame wins; a newspaper is a cut; under 56 px a sig; else the colour poster. */
+export function renderFor(px, opts = {}) {
+  if (FRAMES.includes(opts.frame)) return opts.frame;
+  if (opts.frame === 'news' || opts.ink) return 'cut';
+  return px < 56 ? 'sig' : 'poster';
 }
 
 export function labelOf(who) {
   if (!who) return '';
-  const tag = who.party && PARTY[who.party] ? ` (${PARTY[who.party].tag})` : '';
-  return (who.name || 'The notice board') + tag + (who.role ? ', ' + who.role : '');
+  const party = who.party && PARTY[who.party] ? ` (${PARTY[who.party].name})` : '';
+  return (who.name || 'The notice board') + party + (who.role ? ', ' + who.role : '');
 }
 
 /** Photos were retired: the game draws everyone. These stay as stubs so older callers keep working. */
@@ -87,20 +101,23 @@ export function portraitInfo() { return null; }
 export function portraitCount() { return 0; }
 
 /**
- * face(who, {size, frame: 'round'|'card'|'news'|'tv'|'polaroid'|'none', expression, caption}) -> html
- * Always the drawn portrait (any legacy `mode: 'photo'` is ignored). Newspaper frames use pen-and-ink.
+ * face(who, {size, frame, expression, caption}) -> html. Always the drawn portrait.
+ * frame is either a rendering ('poster' | 'cut' | 'sig', style bible 11) or a container ('round' | 'card' | 'news' |
+ * 'tv' | 'polaroid' | 'none'); with a container the rendering follows renderFor(): a newspaper gets the cut, a face
+ * under 56 px the sig, anything larger the colour poster.
  */
 export function face(who, opts = {}) {
   const size = opts.size || 'md';
   const px = sizePx(size);
   const frame = opts.frame || 'round';
+  const render = renderFor(px, opts);
   const w = who || { id: 'anon', name: 'The notice board' };
   const label = labelOf(w);
-  const ink = frame === 'news' || opts.ink;
-  const bg = frame === 'news' ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);
-  const inner = caricature(w, { size: px, expression: opts.expression, background: bg, mode: ink ? 'ink' : 'color', title: false, label: label || false, idPrefix: uid('f') });
-  const cap = opts.caption ? `<figcaption class="ap-face-cap"><span class="ap-face-name">${esc(w.name || '')}</span>${w.party ? `<span class="ap-ptag ap-ptag--${esc(w.party)}">${esc(PARTY[w.party] ? PARTY[w.party].tag : w.party)}</span>` : ''}${w.role ? `<span class="ap-face-role">${esc(w.role)}</span>` : ''}</figcaption>` : '';
-  const cls = `ap-face ap-face--${esc(typeof size === 'number' ? 'px' : size)} ap-frame--${esc(frame)}${w.party ? ' ap-party--' + esc(w.party) : ''}`;
+  const paperish = render === 'cut' || frame === 'news';
+  const bg = paperish ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);
+  const inner = caricature(w, { size: px, expression: opts.expression, background: bg, frame: render, title: false, label: label || false, idPrefix: uid('f') });
+  const cap = opts.caption ? `<figcaption class="ap-face-cap"><span class="ap-face-name">${esc(w.name || '')}</span>${w.party && PARTY[w.party] ? `<span class="ap-ptag ap-ptag--${esc(w.party)}">${esc(PARTY[w.party].name)}</span>` : ''}${w.role ? `<span class="ap-face-role">${esc(w.role)}</span>` : ''}</figcaption>` : '';
+  const cls = `ap-face ap-face--${esc(typeof size === 'number' ? 'px' : size)} ap-frame--${esc(frame)} ap-render--${render}${w.party ? ' ap-party--' + esc(w.party) : ''}`;
   return `<figure${attrs({ class: cls, 'data-person': w.id || null, style: `--ap-face:${px}px` })}><span class="ap-face-img">${inner}</span>${cap}</figure>`;
 }
 

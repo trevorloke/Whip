@@ -6,9 +6,9 @@
 // never shifted by expression, age, exaggeration or mode. Eye shape, nose size and lips are never exaggerated.
 
 import { hash, clamp, rng } from './util.js';
-import { drawPortrait, SKIN } from './portrait.js';
+import { drawPortrait, SKIN, FRAMES, silhouette } from './portrait.js';
 
-export { SKIN };
+export { SKIN, FRAMES, silhouette };
 
 // -- LOOK v1 schema
 export const LOOK_ENUMS = {
@@ -79,7 +79,8 @@ const cache = new Map();
  * Render a LOOK as a poster portrait (SVG string).
  * opts: { size: px|'xs'..'xl', expression, background: party code | 'paper' | 'night' | 'gold' | 'green' | null,
  *         mode: 'color'|'ink', label, bust: true (false = head only, for cartoons), real, idPrefix, title: bool,
- *         crop: bool (head-and-shoulders crop; default on under 60 px) }
+ *         crop: bool (head-and-shoulders crop; default on under 60 px),
+ *         frame: 'poster' (colour, 96 px up) | 'cut' (newsprint, two inks) | 'sig' (under 56 px), mark: a SIG_MARKS entry }
  */
 export function renderCaricature(look, opts = {}) {
   const key = JSON.stringify([look, opts]);
@@ -89,8 +90,9 @@ export function renderCaricature(look, opts = {}) {
   const expression = EXPRESSIONS.includes(opts.expression) ? opts.expression : 'neutral';
   const bust = opts.bust !== false;
   const crop = opts.crop === undefined ? (px < 60 && bust) : !!opts.crop;
-  const id = (opts.idPrefix || 'k') + hash(JSON.stringify([L, expression, opts.mode || 'color', opts.background || null, bust, px < 60, crop])).toString(36);
-  const svg = drawPortrait(L, { px, expression, background: opts.background || null, mode: opts.mode, label: opts.label, title: opts.title, bust, id, crop, detail: opts.detail });
+  const frame = FRAMES.includes(opts.frame) ? opts.frame : 'poster';
+  const id = (opts.idPrefix || 'k') + hash(JSON.stringify([L, expression, opts.mode || 'color', opts.background || null, bust, px < 60, crop, frame, opts.mark || null])).toString(36);
+  const svg = drawPortrait(L, { px, expression, background: opts.background || null, mode: opts.mode, label: opts.label, title: opts.title, bust, id, crop, detail: opts.detail, frame, mark: opts.mark });
   if (cache.size > 600) cache.clear();
   cache.set(key, svg);
   return svg;

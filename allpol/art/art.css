@@ -49,7 +49,7 @@
 .ap-frame--round.ap-party--NDP .ap-face-img { box-shadow: 0 0 0 2px var(--ap-panel), 0 0 0 3.5px var(--ndp); }
 .ap-frame--round.ap-party--SC .ap-face-img { box-shadow: 0 0 0 2px var(--ap-panel), 0 0 0 3.5px var(--sc); }
 .ap-frame--card .ap-face-img { border-radius: 8px; box-shadow: 0 2px 0 #0006, 0 0 0 1px var(--ap-line); }
-.ap-frame--news .ap-face-img { filter: grayscale(1) contrast(1.15); border: 1px solid #222; background: #eee; }
+.ap-frame--news .ap-face-img { border: 1px solid #1B1A17; background: #FBF8EF; }
 .ap-frame--tv .ap-face-img { border-radius: 18% / 14%; box-shadow: inset 0 0 18px #000a; }
 .ap-frame--polaroid { background: #fbf8f0; padding: 6px 6px 22px; box-shadow: 0 3px 10px #0007; transform: rotate(-2deg); width: auto; }
 .ap-frame--polaroid .ap-face-img { width: var(--ap-face); }

@@ -154,3 +154,17 @@ export const FICTIONAL_LOOKS = {
   fic_evelyn_stroud: { born: 1939, gender: 'f', hair: 'bob', glasses: 'half_moon', facial: 'none', outfit: 'dress', brooch: true },
   fic_leo_fitzpatrick: { born: 1929, gender: 'm', hair: 'receding', glasses: 'none', facial: 'none', outfit: 'plaid_shirt' },
 };
+
+// One fixed distinguishing mark per party leader and senior minister, for the sig (under 56 px), where a face is
+// too small to carry a likeness. Each is drawn from the LOOK above and nothing else (no new likeness work): heavier
+// frames for glasses they already wear, the pipe, rose or cigarette they already carry, more of the hair, brows,
+// ears or chin already there. Tested in tests/art/caricature.test.js against the LOOK it amplifies.
+export const SIG_MARKS = {
+  npc_joe_clark: 'chin', npc_pierre_trudeau: 'rose', npc_ed_broadbent: 'brow', npc_fabien_roy: 'glasses',
+  npc_john_crosbie: 'glasses', npc_flora_macdonald: 'hair', npc_erik_nielsen: 'brow', npc_don_mazankowski: 'glasses',
+  npc_allan_maceachen: 'brow', npc_marc_lalonde: 'glasses', npc_jean_chretien: 'ears', npc_john_turner: 'hair',
+  npc_brian_mulroney: 'chin', npc_ray_hnatyshyn: 'glasses', npc_sinclair_stevens: 'hair', npc_walter_baker: 'glasses',
+  npc_michael_wilson: 'glasses', npc_david_crombie: 'hair', npc_rene_levesque: 'cigarette', npc_peter_lougheed: 'chin',
+  npc_bill_davis: 'pipe', npc_claude_ryan: 'brow', npc_herb_gray: 'glasses', npc_lloyd_axworthy: 'hair',
+  npc_monique_begin: 'glasses', npc_john_diefenbaker: 'hair',
+};
