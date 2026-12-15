@@ -19,6 +19,8 @@ async function begin(extra = {}) {
   page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
   await page.goto(`${srv.url}?gm=desk&seed=11`);
   await page.waitForSelector('.ui-title');
+  // the title is drawn before the world's data is in: wait for it before reading the ridings
+  await page.waitForFunction(() => globalThis.__ALLPOL__.world);
   await page.evaluate(async (x) => {
     const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher');
     const c = { ...a.choices, ...x };

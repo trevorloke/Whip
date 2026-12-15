@@ -46,6 +46,11 @@ function freshAsk() {
 }
 /** The Night desk shows the Hill at night on the title, not the pink dusk. */
 const night = () => { try { return document.documentElement.dataset.look === 'night'; } catch { return false; } };
+/** The world has landed (boot draws the title before it): fill the note that quotes its text, in place. */
+export function worldIn() {
+  const T = W()?.templates || {};
+  for (const el of document.querySelectorAll('.ui-disclaimer [data-t]')) if (T[el.dataset.t]) el.textContent = T[el.dataset.t];
+}
 export function render() {
   const T = W()?.templates || {};
   const cont = saves[0];
@@ -62,7 +67,7 @@ export function render() {
         <label class="ui-btn ui-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
       </div>
       ${saveList()}
-      <details class="ui-disclaimer"><summary>Before you start</summary><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><p>${esc(T.privacy || '')}</p></details>
+      <details class="ui-disclaimer"><summary>Before you start</summary><p data-t="disclaimer">${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><p data-t="privacy">${esc(T.privacy || '')}</p></details>
       <p class="ui-title-foot"><a href="#settings">Settings, credits and privacy</a> · <a href="../">The Whip</a></p>
     </div>
   </section>`;
@@ -82,7 +87,7 @@ export async function mount(root) {
     if (!file) return;
     try {
       await S.game?.flushAutosave?.();
-      const game = await importSave(S.world, file, opts());
+      const game = await importSave(S.world || await S.worldReady, file, opts());
       // an imported game gets a slot of its own: it never writes over the autosave of another game
       game.slot = `imported-${Date.now().toString(36)}`;
       S.game = game; S.wireGame(); await S.game.save(); toast('Save imported.'); location.hash = '#index';
@@ -96,7 +101,7 @@ const slotKind = (slot) => (slot === 'auto' ? 'Autosave' : /^imported-/.test(slo
 export async function loadSlot(slot) {
   try {
     await S.game?.flushAutosave?.();
-    S.game = await loadGame(S.world, slot, opts());
+    S.game = await loadGame(S.world || await S.worldReady, slot, opts());
     S.wireGame(); location.hash = '#index';
   } catch (e) { toast(/not a save/.test(e?.message || '') ? 'That saved game is damaged and cannot be opened. You can delete it from the list.' : `Could not load: ${esc(e.message)}`, { kind: 'error' }); }
 }
@@ -126,7 +131,7 @@ export async function onAction(act, el) {
   if (act === 'new-game-export') {
     try {
       if (S.game) await exportSave();
-      else { const auto = saves.find((x) => x.slot === 'auto'); if (auto) { const keep = S.game; S.game = await loadGame(S.world, 'auto', opts()); try { await exportSave(); } finally { S.game = keep; } } }
+      else { const auto = saves.find((x) => x.slot === 'auto'); if (auto) { const keep = S.game; S.game = await loadGame(S.world || await S.worldReady, 'auto', opts()); try { await exportSave(); } finally { S.game = keep; } } }
       toast('Exported. Now start the new game when you are ready.');
     } catch (e) { toast(`Export failed: ${esc(e.message)}`, { kind: 'error' }); }
     return true;

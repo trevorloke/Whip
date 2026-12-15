@@ -89,6 +89,8 @@ export async function render() {
   try {
     const prevRoute = S.route?.name;
     S.route = parse();
+    // every page but the title needs the world (boot draws the title before the data is in)
+    if (!S.world && S.worldReady && S.route.name !== 'title') { try { await S.worldReady; } catch { return; } S.route = parse(); }
     // a new page: strips left from the page before are cleared, and an unanswered question is a cancel
     let newPage = false;
     if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); }
@@ -290,17 +292,22 @@ export async function boot() {
   try {
     // data/parties.json is optional in the engine and not shipped yet; skip the request so a 404 does not reach the console.
     const fetchImpl = (url) => (/\/data\/parties\.json$/.test(String(url)) ? Promise.resolve(new Response('null', { status: 404 })) : fetch(url));
-    S.world = await loadWorld({ fetchImpl });
+    // the world (2 MB of data) loads behind the title: the title is drawn as soon as the code is in, and every other
+    // page waits for the world in render(); the Before you start note fills in when it lands
+    S.worldReady = loadWorld({ fetchImpl }).then((w) => { S.world = w; title.worldIn(); return w; });
+    if (!['title', ''].includes(location.hash.replace(/^#\/?/, '').split('/')[0])) await S.worldReady;
     await plates;
   } catch (e) {
     root.innerHTML = `<section class="ui-panel ui-error"><h2>The data did not load.</h2><p>${esc(e.message)}</p></section>`;
     return;
   }
+  S.worldReady.catch((e) => { root.innerHTML = `<section class="ui-panel ui-error"><h2>The data did not load.</h2><p>${esc(e.message)}</p></section>`; });
   // Online by default: is the AI game master in? (?gm=desk|mock|remote overrides; read by gmMode())
   if (gmMode() !== 'desk' && gmMode() !== 'mock') checkServer().then(() => { if (!S.game) render(); });
   // continue the last game when the route needs one
   const want = parse().name;
   if (!['title', 'zero', 'new', 'settings'].includes(want)) {
+    await S.worldReady;
     // the newest save (the same rule as the title's Continue)
     try { const saves = await listSaves(); if (saves.length) S.game = await loadGame(S.world, saves[0].slot, { gmMode: gmMode(), now: () => new Date().toISOString() }); wireGame(); } catch { S.game = null; }
   }
