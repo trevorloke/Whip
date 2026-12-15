@@ -109,6 +109,7 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 }
 .pl.pl-head, .pr-boardhead .pr-board-banner, .pr-cat-band, .pr-officehead .pr-office-plate, .pr-endturn-band, .ui-waiting-in > .pr-waiting-plate { border: 0; }
 .sb-plateband--slim .pl.pl-head { max-height: 160px; }
+@media (max-width: 759px) { .sb-plateband--slim .pl.pl-head { max-height: 120px; } }
 /* the title: the picture bleeds the full height on the left at desktop width, the card sits in the middle of the
    window beside it, and no frame closes the picture in */
 .pr-title-pic > .pl { border: 0; }

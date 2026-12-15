@@ -33,11 +33,13 @@ test('the real manifest has no files yet, so every slot draws and none fetches',
     assert.match(html, new RegExp(`data-cut="${e.cut}"`), `${e.id} draws ${e.cut}`);
     assert.ok(html.includes(`aria-label="${e.alt.replace(/'/g, '&#39;').replace(/"/g, '&quot;')}"`) || html.includes('aria-label="'), e.id);
   }
-  assert.match(plate('wire-scrum'), /<rect x="0" width="300" height="200" fill="#E9E2CF"\/>/, 'wire slots draw on newsprint');
+  assert.match(plate('wire-scrum'), /<rect x="0" y="0" width="300" height="200" fill="#E9E2CF"\/>/, 'wire slots draw on newsprint');
   assert.match(plate('toon-snowbank'), /fill="#FFFFFF"/, 'ink slots draw on cartoon paper');
-  // a wide slot widens the board rather than slicing through the place
-  assert.match(plate('hill-summer', { ratio: '4:1' }), /viewBox="-250 0 800 200"/, 'a 4:1 slot draws a 4:1 board');
-  assert.match(plate('hill-summer', { ratio: '3:1' }), /viewBox="-150 0 600 200"/, 'a 3:1 slot draws a 3:1 board');
+  // a wide slot draws the place's own band, run on to the sides, rather than the place small in the middle
+  for (const r of ['3:1', '4:1']) {
+    const [, x, y, w, h] = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(plate('hill-summer', { ratio: r })).map(Number);
+    assert.ok(w / h >= 8 && h < 200 && Math.abs(x + w / 2 - 150) <= 1, `${r}: a wide band centred on the place (${x} ${y} ${w} ${h})`);
+  }
   setPlateManifest([]);
 });
 
@@ -80,7 +82,7 @@ test('every manifest entry resolves to a cut that renders a non-empty SVG', () =
   for (const e of manifest) {
     assert.ok(hasCut(e.cut), `${e.id}: ${e.cut} is a cut`);
     const svg = cut(e.cut);
-    assert.match(svg, /^<svg class="pl-cut" viewBox="0 0 300 200"/);
+    assert.match(svg, /^<svg class="pl-cut" viewBox="0 -?\d+ 300 200"/);
     assert.ok(svg.length > 600, `${e.cut} draws something`);
   }
 });
@@ -121,4 +123,76 @@ test('the header, the title poster, the board tiles and the favicon draw from th
     assert.equal(balance(tile), null);
   }
   assert.match(boardTile('court', { locked: true }), /is-locked[\s\S]*ui-tile-lock/);
+});
+
+// ------------------------------------------------------------------------------------------------ composition
+const vb = (svg) => /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg).slice(1).map(Number);
+
+test('wide cuts fill their slot: the place fills the band\'s height and the ground under it is under a tenth', async () => {
+  const { frameOf, FRAME } = await import('../../art/cutwide.js');
+  // every place has a frame, and every wide drawing is the frame's band with its sides run on
+  for (const id of CUT_IDS) {
+    const place = id.replace(/^(hill|anchor-desk)-\w+$/, '$1');
+    const F = frameOf(place);
+    for (const r of [2, 3, 4, 6]) {
+      const svg = cut(id, { ratio: r, uid: 'w' });
+      const [x, y, w, h] = vb(svg);
+      assert.equal(y, F.t, `${id} ${r}:1 starts at the top of its band`);
+      assert.equal(y + h, F.b, `${id} ${r}:1 ends at the foot of its band`);
+      assert.ok(w / h >= r, `${id} ${r}:1 is drawn at least as wide as its slot`);
+      assert.equal(balance(svg, { svg: true }), null, `${id} ${r}:1`);
+      assert.doesNotMatch(svg, /undefined|NaN/, `${id} ${r}:1`);
+      // the paper ground under a building (water, fields, lawns and the streetcar's paved street are part of the picture; the mill and the village stand on a river bank)
+      if (F.g && place !== 'streetcar' && ['city', 'trees', 'airfield', 'mine', 'hill'].includes(F.f)) assert.ok((F.b - F.g) / h < 0.1, `${id}: the ground under it is ${Math.round(((F.b - F.g) / h) * 100)}% of the band`);
+      assert.ok(x < -250 && x + w > 550, `${id} ${r}:1 runs on to the sides`);
+    }
+  }
+  // the slots the checker measured: the motif's own drawing spans most of a 2:1 crop of its band
+  for (const id of ['bank', 'office-desk', 'chamber', 'printing-press', 'tally-board', 'ballroom']) {
+    const F = frameOf(id);
+    assert.ok((F.x1 - F.x0) / ((F.b - F.t) * 2) > 0.75, `${id}: the place spans most of a 2:1 view of its band`);
+    assert.ok(FRAME[id], `${id} has its own frame`);
+  }
+});
+
+test('the night hill: a dark building against a lit sky, not ink on ink', () => {
+  const svg = cut('hill-night', { ratio: 0.8, uid: 'n' });
+  const [, y, w, h] = vb(svg);
+  assert.ok(w / h <= 0.81 && y < 0, 'a tall title gets more sky, not a slice of the building');
+  assert.match(svg, /<rect x="\d+" y="92" width="\d+" height="68" fill="#9DB7DE"\/>/, 'a solid band of light behind the building');
+  assert.match(svg, /preserveAspectRatio="xMidYMax slice"/, 'a tall board keeps its foot when sliced');
+});
+
+test('the lawn on the hill is green in summer, a grey screen on newsprint, and white only in snow', () => {
+  assert.match(cut('hill-day', { uid: 'l' }), /<rect x="0" y="160" width="300" height="40" fill="#A9C9B0"\/>/);
+  assert.match(cut('hill-day', { ground: 'newsprint', uid: 'l' }), /<rect x="0" y="160" width="300" height="40" fill="url\(#ld3\)"\/>/);
+  assert.match(cut('hill-winter', { uid: 'l' }), /<rect x="0" y="160" width="300" height="40" fill="#FBF8EF"\/>/);
+});
+
+test('ridings draw their own kind of place, the same every time', async () => {
+  const { ridingCut } = await import('../../engine/artslots.js');
+  const ridings = JSON.parse(readFileSync(new URL('../../data/ridings.json', import.meta.url), 'utf8'));
+  const list = Array.isArray(ridings) ? ridings : ridings.ridings || Object.values(ridings);
+  const seen = new Map();
+  for (const r of list) {
+    const c = ridingCut(r);
+    assert.ok(hasCut(c), `${r.id}: ${c}`);
+    assert.equal(ridingCut({ ...r }), c, 'stable');
+    seen.set(c, (seen.get(c) || 0) + 1);
+  }
+  assert.ok(seen.size >= 12, `ridings draw ${seen.size} kinds of place: ${[...seen.keys()].join(', ')}`);
+  assert.ok(Math.max(...seen.values()) / list.length < 0.25, 'no one drawing stands for a quarter of the country');
+  const peterborough = list.find((r) => r.name === 'Peterborough');
+  assert.notEqual(ridingCut(peterborough), 'town-hall', 'Peterborough is a city main street, not the clock-tower town hall');
+  const byProv = (prov, setting) => list.filter((r) => r.prov === prov && r.setting === setting).map(ridingCut);
+  assert.ok(byProv('SK', 'rural').every((c) => ['elevator', 'headframe'].includes(c)), 'rural Saskatchewan: elevators (or a mine)');
+  assert.ok(byProv('QC', 'rural').includes('spire'), 'rural Quebec: the village church');
+});
+
+test('manifest ratios match the slots they are shown in', () => {
+  const ratioOf = (id) => manifest.find((e) => e.id === id).aspect;
+  for (const e of manifest.filter((x) => /^place-|^inst-/.test(x.id))) assert.equal(e.aspect, '4:1', `${e.id}: board banners and index bands are 4:1`);
+  assert.equal(ratioOf('event-hq-victory'), '3:1', 'the results head is 3:1');
+  const board = readFileSync(new URL('../../ui/forum/boardhead.js', import.meta.url), 'utf8');
+  assert.match(board, /ratio: '4:1', className: 'pr-board-banner'/);
 });

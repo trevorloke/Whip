@@ -21,8 +21,8 @@ export const available = (env = process.env) => Object.keys(PROVIDERS).filter((p
 /** The aspect each provider is asked for (a slot's aspect, or the nearest the provider offers; import crops). */
 export function sizeFor(provider, aspect) {
   if (provider === 'openai') return aspect === '4:5' || aspect === '3:4' ? '1024x1536' : aspect === '1:1' ? '1024x1024' : '1536x1024';
-  if (provider === 'gemini') return { '2:1': '16:9', '3:1': '21:9' }[aspect] || aspect;
-  return { '2:1': '16:9', '3:1': '21:9', '4:5': '3:4' }[aspect] || aspect;
+  if (provider === 'gemini') return { '2:1': '16:9', '3:1': '21:9', '4:1': '21:9' }[aspect] || aspect;
+  return { '2:1': '16:9', '3:1': '21:9', '4:1': '21:9', '4:5': '3:4' }[aspect] || aspect;
 }
 
 /** The type of an image from its first bytes: WebP, JPEG or PNG; anything else is null. */

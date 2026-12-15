@@ -3,7 +3,7 @@
 // drawn cut shows until a picture lands) and the live words; no name is ever part of the words.
 import { st, W } from '../core.js';
 import { monthNo } from '../../engine/instcore.js';
-import { ridingSlots, ridingPlateId, venueSlots, tripSlots, tripPlateId } from '../../engine/artslots.js';
+import { ridingSlots, ridingPlateId, ridingCut, venueSlots, tripSlots, tripPlateId } from '../../engine/artslots.js';
 
 const month = () => { try { return monthNo(st().week); } catch { return 6; } };
 
@@ -14,11 +14,11 @@ export function myRiding() {
   return W()?.ridingById?.[p.ridingId] || null;
 }
 
-/** {id, live, name} for the player's riding as a place, or null. */
+/** {id, live, name, cut} for the player's riding as a place, or null (cut: the drawing for its kind of place). */
 export function ridingPicture() {
   const r = myRiding();
   if (!r) return null;
-  return { id: ridingPlateId(r), live: { kind: 'riding_plate', slots: ridingSlots(r, month()) }, name: r.name };
+  return { id: ridingPlateId(r), live: { kind: 'riding_plate', slots: ridingSlots(r, month()) }, name: r.name, cut: ridingCut(r) };
 }
 
 /** {id, live} for a hall: venue 'conference_hall' | 'ballroom' | 'arena' …, size 'town' | 'city' | 'metropolis'. */

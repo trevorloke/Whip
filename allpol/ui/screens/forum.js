@@ -44,7 +44,7 @@ function index() {
   const cats = indexView().map((cat) => {
     const boards = cat.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b));
     const band = catBand(cat.id, { position: pos, riding: c.r, prov: c.prov, party: c.p.party });
-    const bandHtml = band ? art.plate(band.id, { ratio: '4:1', className: 'pr-cat-band', sizes: '(max-width: 760px) 100vw, 600px', ...(band.duo ? { treatment: 'duotone', party: band.duo } : {}) }) : '';
+    const bandHtml = band ? art.plate(band.id, { ratio: '4:1', className: 'pr-cat-band', sizes: '(max-width: 760px) 100vw, 600px', ...(band.duo ? { treatment: 'duotone', party: band.duo } : {}), ...(band.cut ? { cut: band.cut } : {}) }) : '';
     const logo = cat.id === 'party' && c.p.party && art.PARTY[c.p.party] ? `<span class="pr-cat-logo">${art.emblem(c.p.party, { size: 24 })}</span>` : '';
     const extra = cat.id === 'parliament' ? houseStrip() : '';
     // on a phone the strips are closed, except the player's party, Parliament and anything with something new

@@ -108,7 +108,7 @@ test('import crops to the slot, writes two WebP widths under budget, never upsca
   const assets = path.join(dir, 'assets'); mkdirSync(path.join(assets, 'plates'), { recursive: true });
   cpSync(path.join(ALLPOL, 'assets/plates/manifest.json'), path.join(assets, 'plates/manifest.json'));
   const src = path.join(dir, 'in'); mkdirSync(src);
-  // a 2400×1600 plate for a 2:1 slot, a 1000×700 wire for a 3:2 slot (smaller than 1200: never upscaled), an ink
+  // a 2400×1600 plate for a 4:1 slot, a 1000×700 wire for a 3:2 slot (smaller than 1200: never upscaled), an ink
   // soft noise (a small noise field blown up), as a painted picture compresses
   const noise = async (w, h) => sharp(await sharp({ create: { width: Math.ceil(w / 40), height: Math.ceil(h / 40), channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 40 } } }).png().toBuffer()).resize(w, h);
   await (await noise(2400, 1600)).png().toFile(path.join(src, 'place-commons.png'));
@@ -120,10 +120,10 @@ test('import crops to the slot, writes two WebP widths under budget, never upsca
   const list = JSON.parse(readFileSync(path.join(assets, 'plates/manifest.json'), 'utf8'));
   const e = list.find((x) => x.id === 'place-commons');
   assert.equal(e.file, 'gen/place-commons-1600.webp'); assert.equal(e.file2, 'gen/place-commons-800.webp');
-  assert.equal(e.w, 1600); assert.equal(e.h, 800);
+  assert.equal(e.w, 1600); assert.equal(e.h, 400);
   assert.equal(e.reviewed, false); assert.equal(e.tool, 'test');
   assert.match(e.avg, /^#[0-9a-f]{6}$/); assert.match(e.promptHash, /^[0-9a-f]{64}$/); assert.match(e.made, /^\d{4}-\d\d-\d\d$/);
-  for (const [f, w, h] of [['place-commons-1600.webp', 1600, 800], ['place-commons-800.webp', 800, 400]]) {
+  for (const [f, w, h] of [['place-commons-1600.webp', 1600, 400], ['place-commons-800.webp', 800, 200]]) {
     const m = await sharp(path.join(assets, 'gen', f)).metadata();
     assert.equal(m.format, 'webp'); assert.equal(m.width, w); assert.equal(m.height, h);
   }

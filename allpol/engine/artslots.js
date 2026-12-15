@@ -53,6 +53,30 @@ export function ridingSlots(riding, month) {
   return { region, setting, season: seasonOf(month), variant: String(1 + ((h >>> 8) % 2)) };
 }
 
+/**
+ * ridingCut(riding) → the drawn cut that stands for a riding until a picture lands (art/cuts.js names), chosen from its
+ * region and setting with the same stable hash, so ridings look like the kind of place they are: a prairie elevator,
+ * an outport wharf, a Quebec village church, a mill town, a mine, a suburb, a downtown, a main street, a lake, the
+ * bush. Never the riding's name: the same kind of riding draws the same kinds of place.
+ */
+export function ridingCut(riding) {
+  const sl = ridingSlots(riding, 6);
+  if (!sl) return 'town-hall';
+  const { region, setting, variant } = sl;
+  const two = variant === '2';
+  switch (setting) {
+    case 'port': return region === 'bc' ? 'port' : 'wharf';
+    case 'farm': return region === 'prairie' || region === 'alberta' ? (two && region === 'alberta' ? 'farm' : 'elevator') : region === 'quebec' ? 'spire' : region === 'ontario' && two ? 'town-hall' : 'farm';
+    case 'mill_town': return 'mill';
+    case 'mining_town': return region === 'alberta' ? 'pumpjack' : 'headframe';
+    case 'suburb': return 'suburb';
+    case 'downtown': return region === 'toronto' ? (two ? 'downtown' : 'streetcar') : region === 'alberta' || region === 'bc' || region === 'quebec' ? 'downtown' : 'mainstreet';
+    case 'northern': return 'bush-plane';
+    case 'resort': return 'lakeside';
+    default: return 'town-hall';
+  }
+}
+
 /** The committed region plate for a riding (manifest ids region-*). */
 export function ridingPlateId(riding) {
   const r = riding ? regionOf(riding) : 'ontario';

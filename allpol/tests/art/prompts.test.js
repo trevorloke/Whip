@@ -10,7 +10,7 @@ import { ALL_REAL, realHit } from '../../tools/real-names.mjs';
 const root = new URL('../../', import.meta.url);
 const prompts = JSON.parse(readFileSync(new URL('tools/art/prompts.json', root), 'utf8'));
 const manifest = JSON.parse(readFileSync(new URL('assets/plates/manifest.json', root), 'utf8'));
-const ASPECTS = ['16:9', '4:3', '3:2', '1:1', '2:1', '3:4', '4:5'];
+const ASPECTS = ['16:9', '4:3', '3:2', '1:1', '2:1', '3:1', '4:1', '3:4', '4:5'];
 // politicians of the period and since: never in a prompt (the generated pictures show places, never people)
 const PEOPLE = ['Clark', 'Trudeau', 'Broadbent', 'Turner', 'Mulroney', 'Chrétien', 'Chretien', 'Lévesque', 'Levesque', 'Davis', 'Lougheed', 'Blakeney', 'Diefenbaker', 'Pearson', 'Stanfield', 'Crosbie', 'MacDonald', 'Lalonde', 'Ryan', 'Carter', 'Reagan', 'Thatcher', 'Queen', 'Elizabeth', 'Schreyer', 'Jeanne Sauvé', 'Campbell', 'Martin', 'Harper'];
 

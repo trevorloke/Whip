@@ -5,9 +5,14 @@
 // text is ever drawn. Grounds: a spot tint (paper stock), 'newsprint' (wire slots: greys only) and 'cartoon' (ink on
 // white). Every cut is a stock artefact: ink on light paper in both looks.
 import { esc } from './util.js';
+import { R, Pa, L, C, Wn, crowd, tree, bush, peaceTower, towerGroup } from './cutparts.js';
+import { MORE_PLACES, MORE_TINTS, MORE_LABELS } from './cutplaces.js';
+import { frameOf, flanks, wallFill } from './cutwide.js';
 
-export const CUT_INK = '#1B1A17';
-export const CUT_PAPER = '#FBF8EF';
+export { peaceTower, towerGroup };
+
+export { CUT_INK, CUT_PAPER } from './cutparts.js';
+import { CUT_INK, CUT_PAPER } from './cutparts.js';
 /** The spot tints of the style bible (ink only on them). */
 export const TINTS = { blue: '#9DB7DE', red: '#E8A59C', green: '#A9C9B0', ochre: '#E5C777' };
 const GROUNDS = { newsprint: '#E9E2CF', cartoon: '#FFFFFF' };
@@ -20,61 +25,8 @@ export function dotDefs(uid, color = CUT_INK) {
   return `<defs>${DOTS.map((r, i) => `<pattern id="${uid}d${i + 1}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="${r}" fill="${color}"/></pattern>`).join('')}</defs>`;
 }
 
-// ------------------------------------------------------------------------------------------------ the Peace Tower
-/**
- * The Peace Tower, centred on x = 0 with its foot at y = 0, drawn upward, 1 unit = 1 px at scale 1 (about 150 tall).
- * Returns { body, roof, light, face, flag, shadow } path data so each caller fills them in its own two colours:
- * body = the shaft, turrets and belfry; roof = the copper roof; light = windows and the belfry openings;
- * face = the clock dial; flag = the flag on its pole; shadow = the right-hand face in shade.
- */
-export function peaceTower() {
-  const body = 'M-13,0 V-88 H-15 V-96 H-13 V-108 L-15,-108 L-15,-114 L15,-114 L15,-108 L13,-108 V-96 H15 V-88 H13 V0 Z'
-    + ' M-17,-114 L-17,-118 L-14,-124 L-11,-118 L-11,-114 Z M11,-114 L11,-118 L14,-124 L17,-118 L17,-114 Z';
-  const roof = 'M-12,-114 L-2,-146 H2 L12,-114 Z';
-  const light = 'M-8,-80 h5 v14 h-5Z M3,-80 h5 v14 h-5Z M-8,-56 h5 v12 h-5Z M3,-56 h5 v12 h-5Z M-8,-34 h5 v12 h-5Z M3,-34 h5 v12 h-5Z M-6,-12 a6,6 0 0 1 12,0 v12 h-12Z';
-  const face = 'M0,-107 m-6,0 a6,6 0 1 0 12,0 a6,6 0 1 0 -12,0Z';
-  const hands = 'M0,-107 V-111 M0,-107 L3,-105';
-  const flag = 'M-0.6,-146 V-158 H0.6 V-146Z M0.6,-158 H10 V-152 H0.6Z';
-  const shadow = 'M4,0 V-88 H13 V0Z M0,-146 H2 L12,-114 H0Z';
-  return { body, roof, light, face, hands, flag, shadow };
-}
-
-/** The tower as one SVG group in two inks: `ink` for the stone, `paper` for windows and dial, `roof` for the copper. */
-export function towerGroup({ ink = CUT_INK, paper = CUT_PAPER, roof = null, flag = null, shade = null } = {}) {
-  const t = peaceTower();
-  return `<g><path d="${t.body}" fill="${ink}"/>${shade ? `<path d="${t.shadow}" fill="${shade}"/>` : ''}<path d="${t.roof}" fill="${roof || ink}"/><path d="${t.light}" fill="${paper}"/><path d="${t.face}" fill="${paper}"/><path d="${t.hands}" stroke="${ink}" stroke-width="1.2" fill="none"/><path d="${t.flag}" fill="${flag || ink}"/></g>`;
-}
-
 // ------------------------------------------------------------------------------------------------ the recipe
 // Drawing helpers: every place is made from these, in ink (I), paper (W), the tint (T) and the shadow screen (S).
-const n = (v) => (Math.round(v * 10) / 10).toString();
-const R = (x, y, w, h, f) => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${f}"/>`;
-const Pa = (d, f) => `<path d="${d}" fill="${f}"/>`;
-const L = (d, c, w = 2) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="square"/>`;
-const C = (cx, cy, r, f) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="${f}"/>`;
-/** A grid of windows. */
-function Wn(x, y, cols, rows, dx, dy, w, h, f, arch = false) {
-  let s = '';
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const X = x + c * dx, Y = y + r * dy;
-    s += arch ? `<path d="M${n(X)},${n(Y + h)} V${n(Y + w / 2)} A${n(w / 2)},${n(w / 2)} 0 0 1 ${n(X + w)},${n(Y + w / 2)} V${n(Y + h)}Z" fill="${f}"/>` : R(X, Y, w, h, f);
-  }
-  return s;
-}
-/** A row of small figures seen from behind (heads and shoulders only, no faces). */
-function crowd(x0, x1, y, k, f, step = 9) {
-  let s = '';
-  for (let x = x0, i = 0; x < x1; x += step, i++) {
-    const h = 10 + ((i * 7) % 5);
-    s += C(x, y - h - 4, 3.2, f) + Pa(`M${n(x - 4.5)},${n(y)} V${n(y - h + 2)} Q${n(x)},${n(y - h - 2)} ${n(x + 4.5)},${n(y - h + 2)} V${n(y)}Z`, f);
-  }
-  return s;
-}
-/** A conifer. */
-const tree = (x, y, h, f) => Pa(`M${n(x)},${n(y - h)} L${n(x + h * 0.28)},${n(y)} H${n(x - h * 0.28)}Z`, f);
-/** A round deciduous tree. */
-const bush = (x, y, r, f) => C(x, y - r, r, f) + R(x - 1.5, y - r * 0.4, 3, r * 0.4, f);
-
 /** The Centre Block, wings out to ±w around the tower at x, foot at y. */
 function centreBlock(k, x = 150, y = 150, w = 112, opts = {}) {
   const { I, W, S, T } = k;
@@ -99,10 +51,7 @@ const PLACES = {
   chamber: (k) => R(20, 30, 260, 140, k.T) + Pa('M150,40 L134,62 H166Z', k.I) + R(136, 62, 28, 30, k.I) + R(142, 70, 16, 22, k.W)
     + [0, 1, 2, 3].map((i) => Pa(`M${30 + i * 8},${108 + i * 16} L${120 - i * 4},${100 + i * 8} V${106 + i * 8} L${30 + i * 8},${116 + i * 16}Z`, k.I) + Pa(`M${270 - i * 8},${108 + i * 16} L${180 + i * 4},${100 + i * 8} V${106 + i * 8} L${270 - i * 8},${116 + i * 16}Z`, k.I)).join('')
     + Pa('M120,100 L180,100 L210,170 H90Z', k.W) + Wn(40, 40, 3, 1, 24, 0, 10, 40, k.W, true) + Wn(212, 40, 3, 1, 24, 0, 10, 40, k.W, true) + R(150, 30, 130, 140, k.S),
-  'red-chamber': (k) => R(20, 30, 260, 140, k.T) + R(20, 30, 260, 20, k.I) + Wn(28, 34, 13, 1, 20, 0, 12, 12, k.W) + Pa('M150,58 L128,80 H172Z', k.I) + R(132, 80, 36, 40, k.I) + R(140, 88, 20, 32, k.W) + R(36, 66, 40, 30, k.I) + R(224, 66, 40, 30, k.I)
-    + [0, 1, 2].map((i) => R(26 + i * 10, 120 + i * 16, 90 - i * 6, 8, k.I) + R(184 + i * 4, 120 + i * 16, 90 - i * 6, 8, k.I)).join('') + R(150, 30, 130, 140, k.S),
   'oak-door': (k) => R(30, 25, 240, 150, k.W) + Wn(30, 25, 12, 8, 20, 18, 19, 17, k.T) + Pa('M108,170 V80 A42,42 0 0 1 192,80 V170Z', k.I) + Pa('M116,166 V84 A34,34 0 0 1 146,50.5 V166Z M154,166 V50.5 A34,34 0 0 1 184,84 V166Z', k.S) + C(146, 118, 3, k.W) + C(154, 118, 3, k.W) + R(108, 166, 84, 4, k.T) + R(210, 140, 50, 8, k.I) + R(214, 148, 4, 22, k.I) + R(252, 148, 4, 22, k.I),
-  'mansard-block': (k) => R(40, 80, 220, 72, k.I) + Pa('M34,80 L52,44 H248 L266,80Z', k.T) + Wn(64, 52, 9, 1, 20, 0, 8, 14, k.I, true) + Wn(52, 90, 10, 3, 20, 18, 8, 11, k.W) + Pa('M138,152 V128 A12,12 0 0 1 162,128 V152Z', k.W) + R(150, 80, 110, 72, k.S) + R(0, 152, 300, 48, k.W) + L('M0,164 H300', k.I, 2),
   street: (k) => Pa('M0,60 H90 V150 H0Z', k.I) + Pa('M0,44 L45,30 L90,44Z', k.T) + Wn(10, 70, 4, 3, 20, 22, 8, 12, k.W) + Pa('M210,56 H300 V150 H210Z', k.I) + Pa('M210,56 L255,40 L300,56Z', k.T) + Wn(220, 66, 4, 3, 20, 22, 8, 12, k.W) + R(210, 56, 90, 94, k.S)
     + Pa('M90,150 L130,100 H170 L210,150Z', k.W) + R(146, 104, 8, 6, k.I) + Pa('M104,142 h26 v-8 l-4,-6 h-18 l-4,6Z', k.I) + C(110, 143, 3, k.I) + C(126, 143, 3, k.I) + R(98, 90, 2, 60, k.I) + C(99, 88, 4, k.I) + R(200, 90, 2, 60, k.I) + C(201, 88, 4, k.I) + R(0, 150, 300, 50, k.T),
   'press-desks': (k) => R(20, 30, 260, 70, k.T) + Wn(120, 36, 1, 1, 0, 0, 60, 56, k.W, true) + [0, 1, 2].map((i) => R(30 + i * 90, 112, 74, 10, k.I) + R(34 + i * 90, 122, 4, 38, k.I) + R(96 + i * 90, 122, 4, 38, k.I) + R(46 + i * 90, 98, 28, 14, k.W) + R(48 + i * 90, 100, 24, 4, k.I) + L(`M${80 + i * 90},70 V88`, k.I, 1.5) + Pa(`M${70 + i * 90},98 L${80 + i * 90},86 L${90 + i * 90},98Z`, k.I)).join('') + R(150, 100, 150, 70, k.S) + R(0, 160, 300, 40, k.W),
@@ -111,7 +60,6 @@ const PLACES = {
   booth: (k) => R(20, 30, 260, 140, k.T) + Pa('M40,170 V60 Q40,40 60,40 H110 V170Z', k.I) + Pa('M190,170 V40 H240 Q260,40 260,60 V170Z', k.I) + R(110, 112, 80, 8, k.W) + R(146, 120, 8, 50, k.I) + Pa('M126,112 h12 v-10 h-12Z M162,112 h12 v-10 h-12Z', k.W) + L('M138,106 q5,0 5,4 M174,106 q5,0 5,4', k.W, 1.5) + Pa('M146,60 h8 l8,24 h-24Z', k.W) + R(149, 84, 2, 28, k.I) + R(190, 40, 70, 130, k.S),
   bank: (k) => R(60, 60, 180, 12, k.I) + Pa('M54,60 L150,26 L246,60Z', k.I) + Pa('M78,56 L150,34 L222,56Z', k.T) + [0, 1, 2, 3, 4, 5].map((i) => R(72 + i * 30, 74, 10, 58, k.I)).join('') + R(60, 132, 180, 6, k.I) + R(50, 138, 200, 6, k.I) + R(40, 144, 220, 6, k.I) + R(150, 60, 90, 90, k.S) + R(0, 150, 300, 50, k.W),
   court: (k) => R(50, 90, 200, 60, k.I) + Pa('M44,90 L64,46 H236 L256,90Z', k.T) + Pa('M120,46 L150,14 L180,46Z', k.T) + Wn(70, 96, 8, 2, 22, 24, 9, 16, k.W) + R(138, 120, 24, 30, k.W) + R(40, 150, 220, 6, k.I) + R(24, 20, 2, 130, k.I) + R(272, 20, 2, 130, k.I) + R(26, 20, 14, 9, k.I) + R(274, 20, 14, 9, k.I) + R(150, 46, 100, 104, k.S) + R(0, 156, 300, 44, k.W),
-  terminal: (k) => R(20, 110, 200, 40, k.I) + R(20, 104, 200, 6, k.T) + Wn(28, 116, 9, 1, 21, 0, 16, 20, k.W) + R(236, 60, 14, 90, k.I) + Pa('M226,60 H260 L254,44 H232Z', k.T) + R(230, 48, 26, 8, k.W) + R(0, 150, 300, 50, k.W) + Pa('M60,140 h130 q14,0 14,-8 h-130Z', k.I) + Pa('M110,138 l40,-14 h12 l-30,14Z M180,132 l10,-26 h8 l-4,26Z', k.I) + Wn(78, 132, 10, 1, 10, 0, 4, 3, k.W) + R(20, 110, 200, 40, k.S),
   gate: (k) => R(0, 150, 300, 50, k.W) + Pa('M150,150 L120,200 H180Z', k.T) + R(90, 56, 20, 94, k.I) + R(190, 56, 20, 94, k.I) + Pa('M86,56 h28 l-4,-10 h-20Z M186,56 h28 l-4,-10 h-20Z', k.I) + C(100, 40, 6, k.I) + C(200, 40, 6, k.I)
     + Array.from({ length: 9 }, (_, i) => R(112 + i * 9.5, 70, 2, 80, k.I)).join('') + L('M110,72 Q150,52 190,72 M110,98 H190', k.I, 2.5) + R(130, 120, 40, 2, k.I) + Pa('M240,120 h40 v-22 l-20,-12 l-20,12Z', k.T) + R(200, 56, 10, 94, k.S) + bush(40, 150, 18, k.I) + bush(270, 150, 14, k.I),
   'ballot-boxes': (k) => R(20, 30, 260, 92, k.T) + Wn(40, 40, 4, 1, 64, 0, 28, 50, k.W) + R(30, 122, 240, 8, k.I) + R(40, 130, 4, 40, k.I) + R(256, 130, 4, 40, k.I) + [0, 1, 2, 3, 4].map((i) => R(48 + i * 44, 90, 34, 32, k.W) + R(48 + i * 44, 90, 34, 32, 'none') + L(`M${48 + i * 44},90 h34 v32 h-34Z`, k.I, 2) + R(58 + i * 44, 94, 14, 2, k.I)).join('') + R(150, 90, 120, 32, k.S),
@@ -119,7 +67,7 @@ const PLACES = {
   'station-hall': (k) => R(20, 26, 260, 144, k.W) + Wn(40, 40, 3, 1, 84, 0, 52, 90, k.T, true) + [0, 1, 2, 3].map((i) => R(30 + i * 80, 26, 16, 144, k.I) + R(26 + i * 80, 26, 24, 8, k.I)).join('') + Wn(30, 26, 16, 1, 16, 0, 12, 6, k.T) + R(80, 140, 140, 6, k.I) + R(86, 146, 4, 24, k.I) + R(210, 146, 4, 24, k.I) + R(150, 26, 130, 144, k.S),
   rotunda: (k) => R(20, 30, 260, 140, k.T) + Pa('M60,170 V90 A90,60 0 0 1 240,90 V170Z', k.I) + R(140, 22, 20, 18, k.I) + Pa('M140,22 L150,10 L160,22Z', k.I) + Wn(72, 96, 8, 3, 20, 24, 12, 18, k.W) + Pa('M140,170 v-26 a10,10 0 0 1 20,0 v26Z', k.W) + C(150, 136, 6, k.W) + Pa('M60,90 A90,60 0 0 1 150,30 V170 H60Z', 'none') + Pa('M150,30 A90,60 0 0 1 240,90 V170 H150Z', k.S),
   'office-desk': (k) => R(20, 30, 260, 140, k.T) + Pa('M190,30 h60 v90 h-60Z', k.W) + Pa('M196,120 V60 A24,24 0 0 1 244,60 V120Z', k.T) + Pa('M206,120 l8,-36 l8,20 l8,-30 l8,46Z', k.I) + R(30, 112, 160, 10, k.I) + R(36, 122, 40, 48, k.I) + R(160, 122, 6, 48, k.I) + R(52, 84, 4, 28, k.I) + Pa('M40,84 h28 l-6,-14 h-16Z', k.I) + R(96, 96, 44, 16, k.W) + L('M96,104 h44', k.I, 1.5) + Pa('M146,112 h26 l-4,-10 h-18Z', k.I) + R(36, 122, 40, 48, k.S),
-  storefront: (k) => R(30, 40, 240, 110, k.I) + R(30, 40, 240, 16, k.T) + R(44, 66, 130, 70, k.W) + R(190, 66, 40, 84, k.T) + C(224, 110, 2.5, k.I) + R(52, 74, 114, 14, k.T) + R(60, 110, 40, 4, k.I) + R(64, 114, 3, 22, k.I) + R(94, 114, 3, 22, k.I) + R(240, 40, 30, 110, k.S) + R(0, 150, 300, 50, k.W) + Pa('M60,170 h80 q12,0 12,-10 l-14,-10 h-60 l-12,10Z', k.I) + C(80, 172, 6, k.I) + C(126, 172, 6, k.I) + Wn(80, 154, 3, 1, 18, 0, 12, 6, k.W),
+  storefront: (k) => R(30, 40, 240, 110, k.I) + R(30, 40, 240, 16, k.T) + R(44, 66, 130, 70, k.W) + R(190, 66, 40, 84, k.T) + C(224, 110, 2.5, k.I) + R(52, 74, 114, 14, k.T) + R(60, 110, 40, 4, k.I) + R(64, 114, 3, 22, k.I) + R(94, 114, 3, 22, k.I) + R(240, 40, 30, 110, k.S) + R(0, 150, 300, 50, k.W) + R(0, 156, 300, 44, k.T) + Pa('M60,170 h80 q12,0 12,-10 l-14,-10 h-60 l-12,10Z', k.I) + C(80, 172, 6, k.I) + C(126, 172, 6, k.I) + Wn(80, 154, 3, 1, 18, 0, 12, 6, k.W),
   'phone-table': (k) => R(20, 30, 260, 140, k.T) + R(180, 40, 80, 56, k.W) + [[196, 54], [224, 70], [240, 50], [210, 82]].map(([x, y]) => C(x, y, 3, k.I)).join('') + R(30, 112, 240, 8, k.I) + R(40, 120, 4, 50, k.I) + R(256, 120, 4, 50, k.I) + [0, 1, 2, 3].map((i) => Pa(`M${50 + i * 54},112 v-6 h24 v6Z`, k.I) + Pa(`M${50 + i * 54},104 q12,-10 24,0Z`, k.I)).join('') + R(44, 140, 30, 30, k.W) + L('M44,140 h30 v30 h-30Z', k.I, 2) + R(150, 112, 120, 58, k.S),
   fireplace: (k) => R(20, 30, 260, 140, k.T) + Wn(200, 44, 2, 1, 30, 0, 22, 70, k.W, true) + R(70, 60, 100, 10, k.I) + R(76, 70, 88, 100, k.I) + Pa('M96,170 V110 A24,24 0 0 1 144,110 V170Z', k.W) + Pa('M108,170 q12,-30 24,0Z', k.T) + R(84, 40, 72, 20, k.W) + L('M84,40 h72 v20 h-72Z', k.I, 2) + Pa('M196,170 v-40 q0,-14 16,-14 h20 q16,0 16,14 v40Z', k.I) + R(120, 60, 50, 110, k.S),
   horseshoe: (k) => R(20, 30, 260, 140, k.T) + R(120, 44, 60, 40, k.W) + R(144, 50, 12, 28, k.T) + R(140, 84, 20, 20, k.I) + Pa('M50,170 V120 A100,46 0 0 1 250,120 V170 H226 V124 A76,30 0 0 0 74,124 V170Z', k.I) + Wn(70, 108, 9, 1, 19, 0, 3, 8, k.W) + R(150, 84, 130, 86, k.S),
@@ -131,7 +79,7 @@ const PLACES = {
   spire: (k) => R(0, 150, 300, 50, k.W) + Pa('M0,166 H300 V200 H0Z', k.T) + R(130, 78, 40, 72, k.I) + Pa('M130,78 L150,62 L170,78Z', k.I) + R(144, 44, 12, 18, k.I) + Pa('M144,44 L150,8 L156,44Z', k.T) + R(149, 2, 2, 8, k.I) + Pa('M140,150 v-20 a10,10 0 0 1 20,0 v20Z', k.W) + C(150, 98, 7, k.W)
     + [[40, 118], [210, 122], [248, 116]].map(([x, y]) => R(x, y, 34, 32, k.I) + Pa(`M${x - 3},${y} L${x + 17},${y - 18} L${x + 37},${y}Z`, k.I) + R(x + 6, y + 8, 6, 8, k.W) + R(x + 22, y + 8, 6, 8, k.W)).join('') + R(150, 62, 20, 88, k.S),
   'town-hall': (k) => R(0, 70, 90, 80, k.I) + Wn(10, 80, 4, 2, 20, 26, 9, 14, k.W) + R(210, 76, 90, 74, k.I) + Wn(220, 86, 4, 2, 20, 26, 9, 14, k.W) + R(100, 80, 100, 70, k.I) + R(136, 34, 28, 46, k.I) + Pa('M132,34 L150,10 L168,34Z', k.T) + C(150, 48, 8, k.W) + L('M150,48 v-5 M150,48 l4,2', k.I, 1.5) + Wn(110, 90, 4, 2, 24, 26, 10, 16, k.W, true) + R(140, 126, 20, 24, k.W) + R(150, 34, 14, 46, k.S) + R(0, 150, 300, 50, k.W) + bush(96, 150, 12, k.T) + bush(206, 150, 12, k.T),
-  streetcar: (k) => Pa('M146,150 V40 H152 V150Z M140,62 h18 v-8 h-18Z', k.I) + C(149, 52, 9, k.I) + R(148, 18, 2, 26, k.I) + Pa('M0,150 V90 H40 V70 H70 V150Z M230,150 V60 H262 V84 H300 V150Z', k.T) + Wn(234, 66, 3, 4, 9, 18, 5, 10, k.W) + R(0, 150, 300, 50, k.W) + L('M0,26 H300', k.I, 1.5)
+  streetcar: (k) => Pa('M146,150 V40 H152 V150Z M140,62 h18 v-8 h-18Z', k.I) + C(149, 52, 9, k.I) + R(148, 18, 2, 26, k.I) + Pa('M0,150 V90 H40 V70 H70 V150Z M230,150 V60 H262 V84 H300 V150Z', k.T) + Wn(234, 66, 3, 4, 9, 18, 5, 10, k.W) + R(0, 150, 300, 50, k.T) + L('M0,150 H300', k.I, 1.5) + L('M0,26 H300', k.I, 1.5)
     + Pa('M60,156 V108 Q60,100 68,100 H232 Q240,100 240,108 V156Z', k.I) + R(60, 128, 180, 10, k.T) + Wn(72, 108, 8, 1, 20, 0, 14, 14, k.W) + L('M150,100 L170,26', k.I, 2) + C(90, 160, 6, k.I) + C(210, 160, 6, k.I) + L('M0,170 H300 M0,178 H300', k.I, 1.5),
   elevator: (k) => R(0, 150, 300, 50, k.T) + L('M0,160 H300 M0,166 H300', k.I, 2) + [[70, 54], [130, 40], [190, 60]].map(([x, y]) => R(x, y, 40, 150 - y, k.I) + Pa(`M${x - 4},${y} L${x + 20},${y - 18} L${x + 44},${y}Z`, k.I) + R(x + 12, y - 30, 16, 14, k.I) + Pa(`M${x + 10},${y - 30} L${x + 20},${y - 38} L${x + 30},${y - 30}Z`, k.I) + R(x + 16, y + 12, 8, 10, k.W) + R(x + 20, y, 20, 150 - y, k.S)).join('') + R(0, 150, 300, 6, k.W) + Wn(0, 178, 15, 1, 20, 0, 12, 3, k.W),
   pumpjack: (k) => Pa('M0,150 L40,120 L70,132 L110,104 L150,126 L200,96 L250,122 L300,108 V150Z', k.W) + R(0, 150, 300, 50, k.T) + Wn(0, 160, 30, 2, 10, 14, 6, 3, k.I)
@@ -148,7 +96,6 @@ const PLACES = {
     + Pa('M50,156 V108 Q50,96 62,96 H232 Q250,96 254,112 L258,130 V156Z', k.I) + R(56, 130, 196, 14, k.W) + Wn(64, 104, 7, 1, 24, 0, 18, 16, k.W) + R(238, 104, 12, 22, k.T) + C(84, 158, 11, k.I) + C(84, 158, 4, k.W) + C(220, 158, 11, k.I) + C(220, 158, 4, k.W) + bush(24, 150, 16, k.I) + bush(280, 150, 12, k.I),
   lecterns: (k) => R(20, 26, 260, 144, k.I) + C(150, 60, 50, k.T) + Pa('M20,120 H280 V170 H20Z', k.T) + [80, 150, 220].map((x) => Pa(`M${x - 22},150 L${x - 16},104 H${x + 16} L${x + 22},150Z`, k.W) + R(x - 18, 100, 36, 6, k.W) + L(`M${x},100 l-4,-14`, k.W, 1.5) + R(x - 16, 112, 32, 4, k.I)).join('') + R(150, 120, 130, 50, k.S),
   'bell-door': (k) => R(20, 26, 260, 144, k.W) + Wn(20, 26, 13, 8, 20, 18, 19, 17, k.T) + Pa('M110,170 V84 A40,40 0 0 1 190,84 V170Z', k.I) + Pa('M118,166 V88 A32,32 0 0 1 182,88 V166Z', k.S) + R(149, 92, 2, 74, k.W) + Pa('M226,60 q0,-14 12,-14 q12,0 12,14 v12 h4 v4 h-32 v-4 h4Z', k.I) + C(238, 80, 3, k.I) + R(236, 40, 4, 6, k.I) + crowd(40, 90, 170, k, k.I, 12),
-  'printing-press': (k) => R(20, 26, 260, 144, k.T) + Wn(40, 34, 5, 1, 48, 0, 30, 34, k.W) + R(40, 92, 180, 66, k.I) + C(90, 122, 22, k.W) + C(90, 122, 14, k.I) + C(160, 122, 22, k.W) + C(160, 122, 14, k.I) + Pa('M90,100 H160 V108 H90Z M90,136 H160 V144 H90Z', k.W) + R(220, 130, 60, 8, k.I) + [0, 1, 2].map((i) => R(228 + i * 16, 116, 12, 14, k.W)).join('') + C(250, 160, 10, k.I) + C(250, 160, 4, k.W) + R(150, 92, 70, 66, k.S) + R(20, 158, 260, 12, k.I),
   'anchor-desk': (k, o = {}) => {
     const dress = o.dress || 'national';
     const back = dress === 'private' ? Wn(20, 30, 1, 6, 0, 16, 260, 8, k.T) : dress === 'telejournal' ? Pa('M20,30 L120,30 L60,130 H20Z M180,30 H280 V130 H240Z', k.T) + R(200, 50, 50, 36, k.W) : C(150, 76, 50, k.T) + L('M100,76 H200 M150,26 V126 M112,52 H188 M112,100 H188', k.W, 2) + `<ellipse cx="150" cy="76" rx="22" ry="50" fill="none" stroke="${k.W}" stroke-width="2"/>`;
@@ -174,6 +121,7 @@ const PLACES = {
     + C(112, 104, 10, k.I) + C(112, 104, 6, k.W) + C(188, 104, 10, k.I) + C(188, 104, 6, k.W) + Pa('M146,82 h8 l-2,14 h-4Z', k.I) + R(149, 96, 2, 10, k.I)
     + R(34, 70, 14, 80, k.I) + R(34, 110, 34, 8, k.I) + R(60, 118, 6, 32, k.I) + R(252, 70, 14, 80, k.I) + R(232, 110, 34, 8, k.I) + R(234, 118, 6, 32, k.I),
   typewriter: (k) => R(20, 26, 260, 144, k.T) + R(200, 26, 4, 100, k.I) + Wn(208, 30, 1, 8, 0, 12, 70, 6, k.W) + Pa('M70,150 L84,96 H216 L230,150Z', k.I) + R(96, 60, 108, 30, k.W) + R(88, 86, 124, 10, k.I) + C(84, 91, 6, k.I) + C(216, 91, 6, k.I) + Wn(96, 110, 9, 3, 12, 11, 7, 6, k.W) + R(30, 150, 240, 20, k.I) + C(254, 140, 10, k.W) + R(150, 96, 80, 54, k.S),
+  ...MORE_PLACES,
 };
 // the hill in its four moods: the same drawing, a different spot and sky
 const HILL_MOODS = { day: 'blue', dusk: 'red', winter: 'blue', night: 'blue' };
@@ -186,6 +134,7 @@ const TINT_OF = {
   'town-hall': 'red', streetcar: 'red', elevator: 'ochre', pumpjack: 'ochre', port: 'blue', 'bush-plane': 'blue', 'tally-board': 'red', arena: 'red', ballroom: 'ochre',
   'dispatch-box': 'green', bus: 'green', lecterns: 'blue', 'bell-door': 'green', 'printing-press': 'ochre', 'anchor-desk': 'blue', dome: 'green', 'jet-wing': 'blue', 'gas-pump': 'red',
   puzzle: 'red', 'voter-queue': 'ochre', ledger: 'green', typewriter: 'ochre',
+  ...MORE_TINTS,
 };
 // what each cut shows, for its aria-label
 const LABEL = {
@@ -200,6 +149,7 @@ const LABEL = {
   ballroom: 'A hotel ballroom with balloons', 'dispatch-box': 'A briefcase and papers on a table', bus: 'A campaign bus on the highway', lecterns: 'Three lecterns in a studio', 'bell-door': 'The division bell by the chamber door',
   'printing-press': 'A rotary press', 'anchor-desk': 'A newscast studio desk', dome: 'A white capitol dome', 'jet-wing': 'An airliner wing above the clouds', 'gas-pump': 'Gasoline pumps', puzzle: 'A map of the country as puzzle pieces',
   'voter-queue': 'Voters waiting outside a school', ledger: 'An open ledger', typewriter: 'A typewriter on a desk', 'lawn-sign': 'Lawn signs on a residential street and a canvasser\'s clipboard', 'lunch-table': 'A lunch table for two under a hanging lamp',
+  ...MORE_LABELS,
 };
 
 /** Every cut name, including the hill's moods (hill-day …) and the three newscast dresses (anchor-desk-national …). */
@@ -216,9 +166,16 @@ function parse(name) {
 export const hasCut = (name) => Boolean(PLACES[name]) || CUT_IDS.includes(name);
 export const cutLabel = (name) => { const [p, v] = parse(name); return p === 'hill' && v === 'night' ? 'Parliament Hill at night' : p === 'hill' && v === 'winter' ? 'Parliament Hill in snow' : p === 'hill' && v === 'dusk' ? 'Parliament Hill at dusk' : LABEL[p]; };
 
+/** A wide slot's board is drawn this wide (in board heights), whatever its own ratio: the sides run on, so a capped
+ * band that shows wider than it was asked for (an 8:1 office head) still meets the place's own surroundings, and a
+ * narrower one only loses the far sides (the svg slices from the middle). */
+export const WIDE_BOARD = 8;
+
 /**
- * cut(name, { ground, size, label, uid, decorative, ratio }) → an <svg> string. ratio: the slot's width over height;
- * above 1.5 the board widens to match (the place stays whole in the middle).
+ * cut(name, { ground, size, label, uid, decorative, ratio }) → an <svg> string. ratio: the slot's width over height.
+ * From 2:1 the board is the place's own band (art/cutwide.js), so the place fills the height with less than a tenth
+ * of ground under it, and the sides run on with its surroundings; under 1.2:1 (a cover, the title on a phone) an
+ * outdoor place gets more sky above it; between, the 300×200 board (widened to the ratio).
  * ground: a tint name ('blue' | 'red' | 'green' | 'ochre'), 'newsprint' (wire slots, greys only) or 'cartoon' (ink on
  * white); default: the cut's own tint. size: a px width and height (a square tile); without it the svg fills its box
  * (slice). decorative: aria-hidden instead of role="img".
@@ -232,35 +189,46 @@ export function cut(name, opts = {}) {
   const winter = place === 'hill' && variant === 'winter';
   const T = grey ? (opts.ground === 'newsprint' ? '#BDB6A4' : '#FFFFFF') : TINTS[tintName];
   const ground = grey ? GROUNDS[opts.ground] : T;
-  const k = { I: CUT_INK, W: grey && opts.ground === 'cartoon' ? '#FFFFFF' : CUT_PAPER, T, S: `url(#${uid}d2)`, D1: `url(#${uid}d1)`, D2: `url(#${uid}d2)` };
-  // the sky: two bands of dot screen over the spot (night: an ink sky with a paper moon)
-  // a slot wider than 3:2 widens the board itself (sky and ground run on to the sides), so a 3:1 banner or a 4:1
-  // header shows the whole place instead of a slice through its middle
-  const ratio = Number(opts.ratio) > 1.5 ? Math.min(6, Number(opts.ratio)) : 1.5;
-  const VW = Math.round(200 * ratio), X0 = Math.round(150 - VW / 2);
-  const groundY = place === 'hill' ? 160 : 150;
-  const sky = night
-    ? R(X0, 0, VW, 200, CUT_INK) + R(X0, 70, VW, 80, `url(#${uid}d2p)`) + C(236, 40, 12, CUT_PAPER) + [[40, 30], [90, 18], [190, 26], [270, 70], [20, 80]].map(([x, y]) => C(x, y, 1.6, CUT_PAPER)).join('')
-    : opts.ground === 'cartoon' ? '' : R(X0, 0, VW, 40, k.D2) + R(X0, 40, VW, 50, k.D1);
-  let sides = ratio > 1.5 ? R(X0, groundY, VW, 200 - groundY, night ? T : k.W) + L(`M${X0},${groundY} H${X0 + VW}`, CUT_INK, 1.5) : '';
-  if (sides && place === 'hill') {
-    // the bank and river run on out of the frame (drawn full width below), a row of trees on the bank, more stars on a night sky
-    const X1 = X0 + VW;
-    for (let x = -30; x > X0 + 10; x -= 46) sides += winter ? L(`M${x},160 V140 M${x - 8},148 L${x},140 L${x + 8},146`, k.I, 2) : bush(x, 160, 10 + ((-x / 46) % 3) * 2, k.I);
-    for (let x = 330; x < X1 - 10; x += 46) sides += winter ? L(`M${x},160 V140 M${x - 8},148 L${x},140 L${x + 8},146`, k.I, 2) : bush(x, 160, 10 + ((x / 46) % 3) * 2, k.I);
-    if (night) for (let x = X0 + 23, i = 0; x < X1; x += 61, i++) if (x < 0 || x > 300) sides += C(x, 20 + ((i * 37) % 90), 1.6, CUT_PAPER);
-  }
+  const k = { I: CUT_INK, W: grey && opts.ground === 'cartoon' ? '#FFFFFF' : CUT_PAPER, T, S: `url(#${uid}d2)`, D1: `url(#${uid}d1)`, D2: `url(#${uid}d2)`, D3: `url(#${uid}d3)` };
+  const F = frameOf(place);
+  const wall = wallFill(place, k);
+  const r = Number(opts.ratio) > 0 ? Number(opts.ratio) : 1.5;
+  const wide = !opts.size && r >= 2;
+  const tall = !opts.size && !wide && r < 1.2 && (place === 'hill' || !wall);
+  let X0, Y0, VW, VH;
+  if (wide) { Y0 = F.t; VH = F.b - F.t; VW = Math.round(VH * Math.max(r, WIDE_BOARD)); X0 = Math.round(150 - VW / 2); }
+  else if (tall) { VW = 240; VH = Math.round(VW / r); X0 = 30; Y0 = Math.min(200, F.b) - VH; }
+  // an outdoor place on a card stands on less than a tenth of ground: the board moves down to the foot of its band
+  else { VW = Math.round(200 * Math.max(1.5, r)); VH = 200; X0 = Math.round(150 - VW / 2); Y0 = wall || opts.size ? 0 : Math.min(0, F.b - 200); }
+  const X1 = X0 + VW, Y1 = Y0 + VH;
+  // the sky: two bands of dot screen over the spot. At night an ink sky with a paper moon and stars, lit low down
+  // by the town so the building stands dark against the glow (a screen fading into a solid tint behind it).
+  const band = (y0, y1, f) => (Math.min(y1, Y1) > Math.max(y0, Y0) ? R(X0, Math.max(y0, Y0), VW, Math.min(y1, Y1) - Math.max(y0, Y0), f) : '');
+  let sky = '';
+  if (night) {
+    sky = band(Y0, 200, CUT_INK) + band(48, 72, `url(#${uid}d1p)`) + band(72, 92, `url(#${uid}d3p)`) + band(92, 160, T) + C(236, Math.max(Y0 + 22, 30), 12, CUT_PAPER);
+    for (let x = X0 + 17, i = 0; x < X1; x += 37, i++) { const y = Y0 + 8 + ((i * 53) % Math.max(20, 44 - Y0)); if (y < 46) sky += C(x, y, i % 3 ? 1.2 : 1.8, CUT_PAPER); }
+  } else if (opts.ground !== 'cartoon' && !(wide && wall)) sky = band(Y0, 40, k.D2) + band(40, 90, k.D1);
+  // the sides of a wide slot: the place's surroundings (art/cutwide.js); between 1.5 and 2, plain ground
+  let sides = '';
+  if (wide) sides = flanks(place, k, X0, X1, { night, winter, lit: grey ? CUT_PAPER : TINTS.ochre });
+  else if (VW > 300 && !wall) { const g = F.g || 150; sides = R(X0, g, VW, 200 - g, k.W) + L(`M${X0},${g} H${X1}`, CUT_INK, 1.5); }
   let body;
   if (place === 'hill') {
     const kk = night ? { ...k, I: CUT_INK, W: T } : k;
-    body = centreBlock(kk, 150, 160, 112, night ? { lit: grey ? CUT_PAPER : TINTS.ochre, copper: T, flag: CUT_PAPER } : {}) + R(X0, 160, VW, 40, night ? T : k.W) + (winter ? '' : Pa(`M${X0},170 Q80,162 150,172 T${X0 + VW},168 V200 H${X0}Z`, night ? CUT_INK : T))
+    // the lawn is green in summer (grey screen on newsprint), white only under snow; the river below it
+    const lawn = night ? CUT_INK : winter ? k.W : grey ? (opts.ground === 'newsprint' ? k.D3 : k.W) : TINTS.green;
+    const river = night ? T : T;
+    body = centreBlock(kk, 150, 160, 112, night ? { lit: grey ? CUT_PAPER : TINTS.ochre, copper: T, flag: CUT_PAPER } : {}) + R(X0, 160, VW, Math.max(40, Y1 - 160), lawn) + L(`M${X0},160 H${X1}`, CUT_INK, 1.5) + (winter ? '' : Pa(`M${X0},174 Q80,166 150,176 T${X1},172 V${Math.max(200, Y1)} H${X0}Z`, river))
       + (winter ? Pa('M0,160 Q40,150 60,160Z M240,160 Q270,148 300,158 V160Z', k.W) + L('M28,160 V138 M20,146 L28,138 L36,144 M272,160 V140 M264,148 L272,140 L280,146', k.I, 2) + [[60, 30], [120, 60], [200, 36], [250, 90], [30, 110], [280, 28]].map(([x, y]) => C(x, y, 2.2, k.W)).join('') : bush(30, 160, 14, k.I) + bush(272, 160, 12, k.I));
   } else body = PLACES[place](k, { dress: variant });
   const label = opts.label ?? cutLabel(name);
   const a11y = opts.decorative ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${esc(label)}"`;
   const sz = opts.size ? ` width="${opts.size}" height="${opts.size}"` : '';
-  const defs = dotDefs(uid).replace('</defs>', `<pattern id="${uid}d2p" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="1.7" fill="${T}"/></pattern></defs>`);
-  return `<svg class="pl-cut" viewBox="${X0} 0 ${VW} 200"${sz} preserveAspectRatio="xMidYMid slice" ${a11y} data-cut="${esc(place)}${variant ? `-${esc(variant)}` : ''}">${defs}<rect x="${X0}" width="${VW}" height="200" fill="${night ? CUT_INK : ground}"/>${sky}${sides}${body}<rect x="${X0 + 0.5}" y="0.5" width="${VW - 1}" height="199" fill="none" stroke="${CUT_INK}" stroke-width="1"/></svg>`;
+  const tp = (id, rr) => `<pattern id="${uid}${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="3.5" cy="3.5" r="${rr}" fill="${T}"/></pattern>`;
+  const defs = dotDefs(uid).replace('</defs>', `${tp('d2p', 1.7)}${night ? tp('d1p', 1) + tp('d3p', 2.5) : ''}</defs>`);
+  const bg = night ? CUT_INK : wide && wall ? wall : ground;
+  return `<svg class="pl-cut" viewBox="${X0} ${Y0} ${VW} ${VH}"${sz} preserveAspectRatio="${tall ? 'xMidYMax' : 'xMidYMid'} slice" ${a11y} data-cut="${esc(place)}${variant ? `-${esc(variant)}` : ''}">${defs}<rect x="${X0}" y="${Y0}" width="${VW}" height="${VH}" fill="${bg}"/>${sky}${sides}${body}<rect x="${X0 + 0.5}" y="${Y0 + 0.5}" width="${VW - 1}" height="${VH - 1}" fill="none" stroke="${CUT_INK}" stroke-width="1"/></svg>`;
 }
 
 /** A cut as a small square tile for rows (default 28px), decorative: the row's name sits beside it. */

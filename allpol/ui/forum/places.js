@@ -1,7 +1,7 @@
 // Which picture slot stands for which place (style bible 10, batch 6): the room each position works in, the region
 // a player comes from, and the band over each category of the Hill index. Plain lookups, no DOM; the slot ids are
 // manifest ids (assets/plates/manifest.json), so tools/art/import.mjs check can find them here.
-import { ridingPlateId } from '../../engine/artslots.js';
+import { ridingPlateId, ridingCut } from '../../engine/artslots.js';
 import { PARTY_TINT } from './boardhead.js';
 
 /** Position → the room it works in (My Office header, builder cards, the 'Where you work' band). */
@@ -30,12 +30,13 @@ const CAT_BANDS = {
 };
 /**
  * catBand(catId, {position, riding, prov, party}) → {id, duo} | null: the plate over a category of the index.
- * duo is the party tint when the slot is shown as a duotone (the caucus door).
+ * duo is the party tint when the slot is shown as a duotone (the caucus door); cut, for the country band of a player
+ * with a riding, the drawing of the riding's own kind of place.
  */
 export function catBand(cat, o = {}) {
   if (cat === 'gmdesk') return null;
   if (cat === 'yours') return { id: roomPlateId(o.position), duo: null };
-  if (cat === 'country') return { id: regionPlateId(o), duo: null };
+  if (cat === 'country') return { id: regionPlateId(o), duo: null, ...(o.riding ? { cut: ridingCut(o.riding) } : {}) };
   const id = CAT_BANDS[cat];
   if (!id) return null;
   return { id, duo: cat === 'party' ? PARTY_TINT[o.party] || null : null };

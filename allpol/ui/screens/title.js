@@ -56,7 +56,7 @@ export function render() {
   const cont = saves[0];
   const inGame = !!S.game;
   return `<section class="ui-title pr-title">
-    <div class="pr-title-pic">${night() ? art.plate('hill-night', { className: 'pr-title-wide', ratio: '3:2', sizes: '60vw', eager: true }) + art.plate('hill-night', { className: 'pr-title-tall', ratio: '4:5', sizes: '100vw', eager: true }) : art.plate('title-hill-dusk', { className: 'pr-title-wide', sizes: '60vw', eager: true }) + art.plate('title-hill-dusk-tall', { className: 'pr-title-tall', sizes: '100vw', eager: true })}</div>
+    <div class="pr-title-pic">${night() ? art.plate('hill-night', { className: 'pr-title-wide', ratio: '1:1', sizes: '60vw', eager: true }) + art.plate('hill-night', { className: 'pr-title-tall', ratio: '4:5', sizes: '100vw', eager: true }) : art.plate('title-hill-dusk', { className: 'pr-title-wide', sizes: '60vw', eager: true }) + art.plate('title-hill-dusk-tall', { className: 'pr-title-tall', sizes: '100vw', eager: true })}</div>
     <div class="ui-title-card">
       <h1 class="ui-title-name ui-wordmark">AllPol</h1>
       <p class="ui-title-sub">A forum game of Canadian federal politics from June 1979, when the Clark minority has just been sworn in six seats short of a majority: join them in the House, the Gallery, the back rooms or back home.</p>

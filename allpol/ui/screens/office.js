@@ -453,5 +453,5 @@ function staffPage() {
 function ridingInset() {
   const p = ridingPicture();
   if (!p) return '';
-  return `<div class="pl-inset">${art.plate(p.id, { ratio: '3:2', live: p.live, sizes: '200px' })}<p><span class="pl-inset-k">Your riding</span><b class="pl-inset-name">${esc(p.name)}</b></p></div>`;
+  return `<div class="pl-inset">${art.plate(p.id, { ratio: '3:2', live: p.live, cut: p.cut, sizes: '200px' })}<p><span class="pl-inset-k">Your riding</span><b class="pl-inset-name">${esc(p.name)}</b></p></div>`;
 }
