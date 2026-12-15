@@ -8,7 +8,7 @@
 export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram, renderFor } from './faces.js';
 export { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, LOOK_ENUMS, LOOK_RANGES, LOOK_BOOLS, EXPRESSIONS, MOOD_TO_EXPRESSION, PRESETS, applyPreset, DEFAULT_LOOK, SKIN, FRAMES, silhouette } from './caricature.js';
 export { REAL_LOOKS, FICTIONAL_LOOKS, SIG_MARKS } from './looks.js';
-export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
+export { avatarBuilder, avatarBuilderHtml, posterPreview, posterInks, POSTER_PAPER } from './builder.js';
 // party and place
 export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { seal, letterhead, sealKeyOf, SEALS, SEAL_IDS } from './seals.js';

@@ -178,7 +178,7 @@ export function post(p, o = {}) {
   const ribbon = ap && ap.much ? '<span class="ui-post-kind ui-post-kind--much">Much applauded</span>' : '';
   const mine = a && a.kind === 'player';
   return `<article class="ui-post pr-post ui-post--${esc(kind)}${x.unread ? ' is-unread' : ''}${mine ? ' is-mine' : ''}${ap && ap.much ? ' is-much' : ''}${ap && ap.mine ? ' is-heard' : ''}" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"${x.lang ? ` lang="${esc(x.lang)}"` : ''}>`
-    + authorCard(a, { expression: x.expression })
+    + authorCard(a, { expression: x.expression || (((x.applause && x.applause.count) || (x.reactions && x.reactions.hear) || 0) >= 5 ? 'grin' : undefined) })
     + `<div class="ui-post-main"><header class="ui-post-head">${mine ? '<span class="pr-hand" aria-label="Your post">☞</span>' : ''}${speaker}${label}${ribbon}<span class="ui-post-meta">${x.at ? `<time>${esc(x.at)}</time>` : ''}${o.n ? `<a href="#post-${esc(x.id || '')}" class="ui-post-n">#${esc(o.n)}</a>` : ''}</span>${x.title ? `<h3 class="ui-post-title">${esc(x.title)}</h3>` : ''}</header>`
     + body
     + (x.result ? `<div class="ui-result">${resultBox(x.result)}</div>` : '')

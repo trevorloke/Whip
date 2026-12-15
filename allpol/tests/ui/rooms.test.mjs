@@ -62,7 +62,7 @@ test('after a change of government and a vacancy the rooms follow the game, not 
   assert.match(min, /Liberal government/); assert.doesNotMatch(min, /Progressive Conservative government/);
   assert.ok(pmo.includes(lib.name), 'the PMO works for the Prime Minister of the game');
   assert.doesNotMatch(pmo + text(rooms.cabinet), /Joe Clark|Crosbie/, 'no minister of the old government in the new one\'s rooms');
-  assert.ok(by.includes(world.ridingById[rid].name) && /On the ballot: .+\(PC\).+\(Lib\.\)|On the ballot: .+\(Lib\.\).+\(PC\)/.test(by), 'the by-election lists its candidates by name');
+  assert.ok(by.includes(world.ridingById[rid].name) && /On the ballot: .+\(Conservative\).+\(Liberal\)|On the ballot: .+\(Liberal\).+\(Conservative\)/.test(by), 'the by-election lists its candidates by name');
   assert.doesNotMatch(by, /Prince Albert|Diefenbaker/, 'no scripted by-election that this game has not had');
   assert.doesNotMatch(bills, /undefined/);
   // the older boards read the game's government too: Question Period, releases, scrums, columns, the floor, the venues

@@ -83,7 +83,7 @@ export function properPlace(t) {
 }
 
 /** A party as a paper prints it after a name: never an engine code. `long` gives the adjective ("Liberal"). */
-const PARTY_TAGS = { PC: 'PC', LIB: 'Lib.', NDP: 'NDP', SC: 'Socred', OTH: 'Ind.', IND: 'Ind.', RHINO: 'Rhino', ML: 'M-L', COMM: 'Comm.', LBT: 'Libert.', UQ: 'Union populaire' };
+const PARTY_TAGS = { PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Social Credit', OTH: 'Independent', IND: 'Independent', RHINO: 'Rhinoceros', ML: 'Marxist-Leninist', COMM: 'Communist', LBT: 'Libertarian', UQ: 'Union populaire' };
 const PARTY_LONG = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Social Credit', OTH: 'Independent', IND: 'Independent' };
 export const partyTag = (k) => PARTY_TAGS[k] || (k ? String(k) : '');
 export const partyLong = (k) => PARTY_LONG[k] || PARTY_TAGS[k] || (k ? String(k) : '');

@@ -95,7 +95,7 @@ export function provinceTable(mapView) {
     const pv = provs[c] || { seats: {} };
     return `<tr data-prov="${c}"${pv.playerHere ? ' class="is-home"' : ''}><th scope="row">${esc(PROVINCE_SHAPES[c] ? PROVINCE_SHAPES[c].name : c)}</th>${ORDER.map((k) => `<td>${esc((pv.seats || {})[k] || 0)}</td>`).join('')}<td>${esc(totals(pv.seats))}</td></tr>`;
   }).join('');
-  return `<table class="ap-table ap-map-table"><caption>Seats by province</caption><thead><tr><th scope="col">Province</th>${ORDER.map((k) => `<th scope="col">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Canada</th>${ORDER.map((k) => `<td>${esc(PROVINCE_CODES.reduce((a, c) => a + (((provs[c] || {}).seats || {})[k] || 0), 0))}</td>`).join('')}<td>${esc(PROVINCE_CODES.reduce((a, c) => a + totals((provs[c] || {}).seats), 0))}</td></tr></tfoot></table>`;
+  return `<div class="ap-map-tablewrap" role="region" aria-label="Seats by province" tabindex="0"><table class="ap-table ap-map-table"><caption>Seats by province</caption><thead><tr><th scope="col">Province</th>${ORDER.map((k) => `<th scope="col">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Canada</th>${ORDER.map((k) => `<td>${esc(PROVINCE_CODES.reduce((a, c) => a + (((provs[c] || {}).seats || {})[k] || 0), 0))}</td>`).join('')}<td>${esc(PROVINCE_CODES.reduce((a, c) => a + totals((provs[c] || {}).seats), 0))}</td></tr></tfoot></table></div>`;
 }
 
 /**

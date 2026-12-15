@@ -122,7 +122,7 @@ export async function saveGame(store, state, { slot = 'auto', label = null, save
   const snap = snapshot(state, { label, savedAt });
   const bytes = await encode(snap);
   const p = state.player || {};
-  const info = { label: snap.label, week: state.week, player: snap.player, position: p.position || 'mp', party: p.party || null, outlet: p.outlet || null, ridingId: p.ridingDeferred ? null : p.ridingId || null, date: state.date || null, version: SAVE_VERSION, savedAt, bytes: bytes.length };
+  const info = { label: snap.label, week: state.week, player: snap.player, look: p.look || null, gender: p.gender || null, pid: p.id || null, born: p.born || null, position: p.position || 'mp', party: p.party || null, outlet: p.outlet || null, ridingId: p.ridingDeferred ? null : p.ridingId || null, date: state.date || null, version: SAVE_VERSION, savedAt, bytes: bytes.length };
   await store.put(slot, bytes, info);
   prefs.set('lastSlot', slot);
   return { slot, ...info };

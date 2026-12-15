@@ -30,7 +30,7 @@ export function normalizePoll(poll) {
 export function pollChart(poll, opts = {}) {
   const P = normalizePoll(poll);
   const W = opts.width || 360, H = opts.height || Math.round(W * 0.58);
-  const pad = { l: 30, r: 46, t: 14, b: 30 };
+  const pad = { l: 30, r: 104, t: 14, b: 30 };
   const parties = (opts.parties || PARTIES).filter((k) => P.series.some((s) => s.vals[k] !== null && !Number.isNaN(s.vals[k])) || P.polls.some((p) => p.vals[k] !== null));
   const maxV = Math.max(50, ...P.series.flatMap((s) => parties.map((k) => (s.band && s.band[k] ? s.band[k][1] : s.vals[k]) || 0)), ...P.polls.flatMap((p) => parties.map((k) => p.vals[k] || 0)));
   const yMax = Math.ceil(maxV / 10) * 10;
@@ -77,13 +77,13 @@ export function pollChart(poll, opts = {}) {
 function pollBars(P, ks, W, o) {
   const L = P.series[P.series.length - 1] || { vals: {} }, R = P.series[P.series.length - 2], v = (k) => L.vals[k];
   const rows = ks.filter((k) => v(k) != null && !Number.isNaN(v(k))).sort((a, b) => v(b) - v(a));
-  const H = rows.length * 26 + 30, mx = Math.max(50, ...rows.map(v)), sc = (W - 108) / mx;
+  const H = rows.length * 26 + 30, mx = Math.max(50, ...rows.map(v)), sc = (W - 170) / mx;
   const body = rows.map((k, i) => {
     const y = 8 + i * 26, w = Math.max(2, v(k) * sc), d = R && R.vals[k] != null ? Math.round(v(k) - R.vals[k]) : 0, c = PARTY[k].color;
-    return `<text x="38" y="${y + 15}" text-anchor="end" font-size="11" font-weight="700" ${txt(k)}>${esc(PARTY[k].tag)}</text><rect x="44" y="${y + 3}" width="${n(w)}" height="16" fill="${c}"/><text x="${n(50 + w)}" y="${y + 15}" font-size="11" font-weight="700" fill="currentColor">${Math.round(v(k))}${d ? ` (${d > 0 ? '+' : '−'}${Math.abs(d)})` : ''}</text>`;
+    return `<text x="94" y="${y + 15}" text-anchor="end" font-size="11" font-weight="700" ${txt(k)}>${esc(PARTY[k].tag)}</text><rect x="100" y="${y + 3}" width="${n(w)}" height="16" fill="${c}"/><text x="${n(106 + w)}" y="${y + 15}" font-size="11" font-weight="700" fill="currentColor">${Math.round(v(k))}${d ? ` (${d > 0 ? '+' : '−'}${Math.abs(d)})` : ''}</text>`;
   }).join('');
   const t = o.title || `${P.kind === 'aggregate' ? 'Polling average' : (P.pollster || 'Poll')}: ${rows.map((k) => `${PARTY[k].tag} ${v(k)}`).join(', ') || 'no data'}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-pollchart" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title>${body}<text x="44" y="${H - 6}" font-size="9" fill="currentColor" opacity="0.7">${esc(L.label || '')}${R ? ` · change since ${esc(R.label || 'the last poll')}` : ' · a trend line after three readings'}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-pollchart" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title>${body}<text x="100" y="${H - 6}" font-size="9" fill="currentColor" opacity="0.7">${esc(L.label || '')}${R ? ` · change since ${esc(R.label || 'the last poll')}` : ' · a trend line after three readings'}</text></svg>`;
 }
 
 function mark(kind, x, y, col, t) {
@@ -105,7 +105,7 @@ export function pollList(poll, opts = {}) {
   const P = normalizePoll(poll);
   if (!P.polls.length) return '';
   const parties = PARTIES.filter((k) => P.polls.some((p) => p.vals[k] !== null && !Number.isNaN(p.vals[k])));
-  return `<table class="ap-table ap-poll-list"><caption>${'Latest polls'}</caption><thead><tr><th scope="col">${'Pollster'}</th><th scope="col">${'Fielded'}</th>${parties.map((k) => `<th scope="col" class="ap-ptag--${k}">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">n</th></tr></thead><tbody>${P.polls.map((p) => `<tr${p.internal ? ' class="is-internal"' : ''}><th scope="row">${esc(p.pollster)}${p.internal ? ' <i>(internal)</i>' : ''}${p.client ? `<small>${esc(p.client)}</small>` : ''}</th><td>${esc(p.date)}</td>${parties.map((k) => `<td>${p.vals[k] === null || Number.isNaN(p.vals[k]) ? '–' : esc(p.vals[k])}</td>`).join('')}<td>${esc(p.n || '')}</td></tr>`).join('')}</tbody></table>`;
+  return `<div class="ap-map-tablewrap" role="region" aria-label="Latest polls" tabindex="0"><table class="ap-table ap-poll-list"><caption>${'Latest polls'}</caption><thead><tr><th scope="col">${'Pollster'}</th><th scope="col">${'Fielded'}</th>${parties.map((k) => `<th scope="col" class="ap-ptag--${k}">${esc(PARTY[k].tag)}</th>`).join('')}<th scope="col">n</th></tr></thead><tbody>${P.polls.map((p) => `<tr${p.internal ? ' class="is-internal"' : ''}><th scope="row">${esc(p.pollster)}${p.internal ? ' <i>(internal)</i>' : ''}${p.client ? `<small>${esc(p.client)}</small>` : ''}</th><td>${esc(p.date)}</td>${parties.map((k) => `<td>${p.vals[k] === null || Number.isNaN(p.vals[k]) ? '–' : esc(p.vals[k])}</td>`).join('')}<td>${esc(p.n || '')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 // French papers print the French party initials and a space before the per cent sign ("35 %")

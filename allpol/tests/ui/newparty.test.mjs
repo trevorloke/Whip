@@ -56,6 +56,25 @@ test('an emerged Western party is named, badged and coloured on the Pulse, the p
     assert.ok(badge.texts <= 2, `its name on a ribbon, not letters stacked round the rim (${badge.texts} text nodes)`);
     const seg = await page.evaluate((k) => { const e = document.querySelector(`.ui-pulse .ui-seatbar .ui-seg--${k}`); return e ? getComputedStyle(e).backgroundColor : null; }, id);
     assert.ok(seg && seg !== 'rgba(0, 0, 0, 0)', `the new party's seat-bar segment is coloured (${seg})`);
+    // the four colour roles of the style bible: a fill that carries text, its text colour, the name as text by day and
+    // by night, and the mark on the studio ground; each reaches its contrast floor
+    const roles = await page.evaluate(async (k) => {
+      const T = await import(new URL('art/tokens.js', location.href));
+      const U = await import(new URL('art/util.js', location.href));
+      const t = U.PARTY[k].tokens || T.partyTokens(U.PARTY[k].color);
+      const css = (v, el = document.documentElement) => getComputedStyle(el).getPropertyValue(v).trim().toUpperCase();
+      const day = { fill: css(`--party-${k}-fill`), on: css(`--party-${k}-on`), text: css(`--party-${k}-text`) };
+      document.documentElement.setAttribute('data-look', 'night');
+      const night = css(`--party-${k}-text`);
+      document.documentElement.setAttribute('data-look', 'poster');
+      const studio = document.querySelector('.g-studio');
+      return { t, day, night, studioMark: studio ? css(`--party-${k}-mark`, studio) : null, c: { fillOn: T.contrast(t.fill, t.on), textDay: Math.min(...T.LIGHT_GROUNDS.map((g) => T.contrast(t.text, g))), textNight: Math.min(...T.DARK_GROUNDS.map((g) => T.contrast(t.textNight, g))), mark: Math.min(...T.DARK_GROUNDS.map((g) => T.contrast(t.markNight, g))) } };
+    }, id);
+    assert.equal(roles.day.fill, roles.t.fill.toUpperCase(), 'the fill role is set');
+    assert.equal(roles.day.on, roles.t.on.toUpperCase(), 'text on the fill is set');
+    assert.equal(roles.day.text, roles.t.text.toUpperCase(), 'the name as text by day');
+    assert.equal(roles.night, roles.t.textNight.toUpperCase(), 'the name as text at night');
+    assert.ok(roles.c.fillOn >= 4.5 && roles.c.textDay >= 4.5 && roles.c.textNight >= 4.5 && roles.c.mark >= 3, JSON.stringify(roles.c));
     const polls = await look('#polls', '.ui-debriefs');
     assert.doesNotMatch(polls, /undefined/);
     // a general election: the results page names the party and nobody is "undefined"

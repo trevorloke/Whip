@@ -442,7 +442,7 @@ function night(arg) {
     const second = order[1]?.[0];
     const sw = second ? ((+e.swing?.[winner] || 0) - (+e.swing?.[second] || 0)) / 2 : 0;
     return `<div class="sb-night-end">${art.declared({ party: winner, words: declaredWords, names })}`
-      + `<div class="sb-night-winner">${L ? `<span class="sb-night-face">${face128(L)}</span>` : ''}<p><b>${esc(L?.name || PN(winner))}</b><span>${esc(majority ? `${PN(winner)} majority, ${e.seats[winner]} seats` : `${PN(winner)}, ${e.seats[winner]} seats`)}</span></p></div>`
+      + `<div class="sb-night-winner">${L ? `<span class="sb-night-face">${face128(L)}</span>` : ''}${art.PARTY[winner] ? `<span class="sb-winner-rosette sb-night-rosette">${art.emblem(winner, { variant: 'rosette', size: 56 })}</span>` : ''}<p><b>${esc(L?.name || PN(winner))}</b><span>${esc(majority ? `${PN(winner)} majority, ${e.seats[winner]} seats` : `${PN(winner)}, ${e.seats[winner]} seats`)}</span></p></div>`
       + `${second ? art.swingometer({ a: winner, b: second, swing: sw, names }) : ''}`
       + `<section class="sb-panel"><h2>The new House</h2>${art.seatArc(e.seats, { total: 282, majority: 142, names })}</section></div>`;
   })() : '';

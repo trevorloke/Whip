@@ -47,10 +47,14 @@ test('five parties × four variants, with the party name as text and the token c
       const svg = A.emblem(p, { variant });
       assert.match(svg, new RegExp(`data-party="${p}"`));
       assert.match(svg, /<title>[^<]+<\/title>/);
-      if (variant !== 'mono') assert.ok(svg.toLowerCase().includes(c), `${p} ${variant} uses ${c}`);
+      // the real logo sits on a plain white square with an ink keyline (style bible 8); every drawn emblem uses the token
+      if (variant !== 'mono' && !(variant === 'badge' && p !== 'OTH')) assert.ok(svg.toLowerCase().includes(c), `${p} ${variant} uses ${c}`);
+      if (variant === 'badge' && p !== 'OTH') assert.match(svg, /fill="#FFFFFF" stroke="#1B1A17" stroke-width="1"/, `${p} logo on a white square with a keyline`);
       // the four 1979 parties' default badge is their real logo (an image file); every other emblem names the party in text
       if (variant === 'badge' && p !== 'OTH') { assert.match(svg, /<image href="[^"]*assets\/logos\/\w+\.png"/, `${p} badge is the real logo`); assert.ok(existsSync(new URL(svg.match(/<image href="([^"]+)"/)[1])), `${p} logo file ships`); }
-      else if (variant === 'rosette' || variant === 'flat') assert.match(svg, /<text[\s>]/, `${p} ${variant} names the party in text`);
+      else if (variant === 'flat') assert.match(svg, /<text[\s>]/, `${p} ${variant} names the party in text`);
+      // the rosette carries no letters (they would render under 12px); its name is in the title and set beside it
+      else if (variant === 'rosette') assert.doesNotMatch(svg, /<text[\s>]/, `${p} rosette has no lettering`);
       else {
         // the drawn disc carries the name round its rim only where the lettering reaches 12px; smaller, the name is in the title and the label
         assert.match(A.emblem(p, { variant, logo: false, size: 200 }), /<text[\s>]/, `${p} ${variant} names the party in text at 200px`);

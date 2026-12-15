@@ -54,7 +54,7 @@ export function logo(party, opts = {}) {
   const [x, y, cw, ch] = (!opts.full && crop) || [0, 0, w, h];
   const W = opts.full ? Math.max(100, Math.round((100 * cw) / ch)) : 100;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 100" width="${n((px * W) / 100)}" height="${n(px)}" class="ap-emblem ap-emblem--logo" data-party="${party}" role="img" aria-label="${esc(P.name)} logo"><title>${esc(P.name)}</title>`
-    + `<rect x="2" y="2" width="${W - 4}" height="96" rx="10" fill="#fffdf6" stroke="${P.color}" stroke-width="3"/>`
+    + `<rect x="0.5" y="0.5" width="${W - 1}" height="99" fill="#FFFFFF" stroke="#1B1A17" stroke-width="1" vector-effect="non-scaling-stroke"/>`
     + `<svg x="9" y="9" width="${W - 18}" height="82" viewBox="${x} ${y} ${cw} ${ch}" preserveAspectRatio="xMidYMid meet"><image href="${esc(logoSrc(file))}" width="${w}" height="${h}"/></svg></svg>`;
 }
 
@@ -113,8 +113,8 @@ export function emblem(party, opts = {}) {
       + `<path d="M-20 20 L-30 88 L-20 80 L-12 90 L-4 24 Z" fill="${P.color}" stroke="${darken(P.color, 0.35)}" stroke-width="1.4"/><path d="M20 20 L30 88 L20 80 L12 90 L4 24 Z" fill="${darken(P.color, 0.12)}" stroke="${darken(P.color, 0.35)}" stroke-width="1.4"/>`
       + petals
       + `<circle r="27" fill="#f7f1e1" stroke="${P.color}" stroke-width="3"/>`
-      + `<g transform="translate(0 -5) scale(0.62)">${MOT(P.color)}</g>`
-      + `<text y="15" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${NS.length > 6 ? 8 : 10}" fill="${darken(P.color, 0.25)}">${esc(NS)}</text></svg>`;
+      // no letters on the rosette: the party's name sits beside it (and in the title), never a code under 12 px
+      + `<g transform="scale(0.8)">${MOT(P.color)}</g></svg>`;
   }
   const mono = variant === 'mono';
   const ink = mono ? (opts.color || 'currentColor') : '#fff';

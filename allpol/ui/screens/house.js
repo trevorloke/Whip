@@ -2,7 +2,7 @@
 // (the whip's line, the Créditistes, the tally band, your vote, then members rising row by row), and the Pulse
 // (polls, the map, the seat count, the parties).
 import { seatsWord, ordinalNum, lineWords } from '../bridge.js';
-import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, PARTY } from '../core.js';
 import { dayLabel } from '../bridge.js';
 import { sunburst } from '../kit/delight.js';
 import { liveList } from './live.js';
@@ -24,7 +24,7 @@ function hub() {
   const h = g().view('house');
   const gov = h.government;
   const divs = [...(s.house.divisions || [])].reverse().slice(0, 8);
-  return `<section class="ui-house"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. ${(() => { const vac = +(h.seats?.vacant || 0); const filled = 282 - vac; return vac > 0 ? `With ${vac} ${vac === 1 ? 'seat' : 'seats'} vacant, ${Math.floor(filled / 2) + 1} makes a majority.` : '142 makes a majority.'; })()}</p></header>
+  return `<section class="ui-house"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(PARTY[gov.party]?.name || gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. ${(() => { const vac = +(h.seats?.vacant || 0); const filled = 282 - vac; return vac > 0 ? `With ${vac} ${vac === 1 ? 'seat' : 'seats'} vacant, ${Math.floor(filled / 2) + 1} makes a majority.` : '142 makes a majority.'; })()}</p></header>
   <section class="ui-commons pr-commons"><div class="g-studio sb-stage sb-house-board"><h2>The House of Commons · ${ordinalNum(s.parliament || 31)} Parliament</h2>${houseBoard(h.seats, { prev: lastGeneralSeats(s) })}</div><div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div><p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></section>
   ${(() => { const on = g().live(); return on.length ? `<div class="ui-panel ui-live-hub"><h2>${art.icon('microphone', { size: 20 })} On now</h2>${liveList(on)}</div>` : ''; })()}
   ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}

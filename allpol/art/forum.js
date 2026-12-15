@@ -241,7 +241,7 @@ export function conversation(c, opts = {}) {
   const x = c || {};
   const others = x.with || [];
   const head = others.length > 1 || x.group
-    ? `<header class="ap-chrome ap-chrome--group">${faceStack(others, { size: 'sm', mode: opts.mode, max: 6 })}<div class="ap-chrome-who"><b>${esc(x.title || 'Group chat')}</b><span class="ap-chrome-sub">${others.map((w) => esc(w.name)).join(', ')}</span></div></header>`
+    ? `<header class="ap-chrome ap-chrome--group">${faceStack(others, { size: 'sm', mode: opts.mode, max: 6, names: false })}<div class="ap-chrome-who"><b>${esc(x.title || 'Group chat')}</b><span class="ap-chrome-sub">${others.map((w) => esc(w.name)).join(', ')}</span></div></header>`
     : channelChrome(x.channel, { who: others[0], title: x.title, venue: x.venue, mode: opts.mode });
   return `<section class="ap-convo ap-convo--${esc(x.channel || 'chat')}" data-thread="${esc(x.id || '')}">${head}<div class="ap-convo-body">${(x.messages || []).map((m) => chatMessage(m, opts)).join('')}</div></section>`;
 }
@@ -249,7 +249,7 @@ export function conversation(c, opts = {}) {
 /** pmList([{id, channel, with: [Who], title, last: {text, at}, unread}]) -> html: the private-messages inbox. */
 export function pmList(list, opts = {}) {
   const chIcon = { phone: 'telephone', note: 'scroll', letter: 'envelope', telex: 'typewriter', dinner: 'glass', lunch: 'coffee', drinks: 'glass', scrum: 'microphone', chat: 'speech', group: 'people' };
-  return `<ul class="ap-pms">${(list || []).map((c) => `<li class="ap-pm${c.unread ? ' is-unread' : ''}"><a href="#pm/${esc(c.id)}" data-thread="${esc(c.id)}">${(c.with || []).length > 1 ? faceStack(c.with, { size: 'xs', mode: opts.mode, max: 3 }) : face((c.with || [])[0], { size: 'sm', mode: opts.mode })}<div class="ap-pm-main"><b>${esc(c.title || (c.with || []).map((w) => w.name).join(', '))}</b><span>${esc(c.last ? c.last.text : '')}</span></div><span class="ap-pm-meta">${icon(chIcon[c.channel] || 'speech', { size: 16 })}<time>${esc(c.last ? c.last.at : '')}</time></span></a></li>`).join('')}</ul>`;
+  return `<ul class="ap-pms">${(list || []).map((c) => `<li class="ap-pm${c.unread ? ' is-unread' : ''}"><a href="#pm/${esc(c.id)}" data-thread="${esc(c.id)}">${(c.with || []).length > 1 ? faceStack(c.with, { size: 'xs', mode: opts.mode, max: 3, names: false }) : face((c.with || [])[0], { size: 'sm', mode: opts.mode })}<div class="ap-pm-main"><b>${esc(c.title || (c.with || []).map((w) => w.name).join(', '))}</b><span>${esc(c.last ? c.last.text : '')}</span></div><span class="ap-pm-meta">${icon(chIcon[c.channel] || 'speech', { size: 16 })}<time>${esc(c.last ? c.last.at : '')}</time></span></a></li>`).join('')}</ul>`;
 }
 
 /** personCard(Who, { mode, stats?: [{label, value01}], note? }) -> html: a Rolodex card with portrait, emblem and regard. */

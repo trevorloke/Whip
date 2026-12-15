@@ -5,6 +5,7 @@
 import { esc, PARTY, uid as freshId } from './util.js';
 import { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, PRESETS, applyPreset, SKIN, EXPRESSIONS } from './caricature.js';
 import { emblem } from './emblems.js';
+import { INK, tokensOf } from './tokens.js';
 
 const FIELD_LABEL = {
   skin: 'Skin tone', face: 'Face shape', headW: 'Head width', jaw: 'Jaw', chin: 'Chin', cheeks: 'Cheeks', cheekbones: 'Cheekbones', jowls: 'Jowls', ears: 'Ears', age: 'Age',
@@ -35,17 +36,44 @@ function control(field, opt, look, uid) {
   return `<fieldset class="ap-ab-field ap-ab-field--chips" data-field="${field}"><legend>${lbl}</legend><div class="ap-ab-chips">${opt.map((o) => `<label class="ap-ab-chip"><input type="radio" name="${name}" value="${esc(JSON.stringify(o.value))}"${o.value === v ? ' checked' : ''}><span>${esc(String(o.label).replace(/_/g, ' '))}</span></label>`).join('')}</div></fieldset>`;
 }
 
-/** Campaign-poster preview: the caricature on a period election poster with the party emblem and slogan. */
+/**
+ * The campaign poster as a two-ink screenprint (style bible 7 and 11): the party's ink and black on poster paper. The
+ * portrait is the newsprint cut (a coarse halftone from the shared dot screens) printed over a block of the party ink,
+ * which sits 2px out of register from the black keyline; paper grain from the bond stock; the hard offset shadow is
+ * kept here and on the title poster only. Every piece of type names its own ink and ground (data-fg, data-bg) so the
+ * contrast can be checked: name and kicker in the party's text-on-fill colour on the fill, the rest in ink on paper.
+ *
+ * posterPreview(look, { party, name, riding, slogan, mode: 'card', kicker, role, neutral, size: 'large',
+ *                       editable: bool (the slogan is an input), flip: bool (a press kit on the back) }) -> html
+ */
+export const POSTER_PAPER = '#FBF8EF';
+export function posterInks(party, { neutral = false } = {}) {
+  if (neutral || !PARTY[party]) return { fill: INK, on: '#F1E6A8' };
+  const t = PARTY[party].tokens || tokensOf(party, PARTY[party].color);
+  return { fill: t.fill, on: t.on };
+}
 export function posterPreview(look, opts = {}) {
   const L = normalizeLook(look);
-  // not everyone runs for a seat: a reporter gets a press card, a senator, a mayor or a lobbyist a portrait card
-  if (opts.mode === 'card') {
-    const pc = opts.party && PARTY[opts.party] && !opts.neutral ? PARTY[opts.party].color : '#2b2d33';
-    return `<figure class="ap-poster ap-poster--card" style="--pc:${pc}"><div class="ap-poster-face">${renderCaricature(L, { idPrefix: freshId('ab'), size: 150, expression: 'smile', background: opts.neutral ? 'paper' : (PARTY[opts.party] ? opts.party : 'paper') })}</div><div class="ap-poster-text"><span class="ap-poster-vote">${esc(String(opts.kicker || '').toUpperCase())}</span><b class="ap-poster-name">${esc((opts.name || 'Your Name').toUpperCase())}</b>${opts.role ? `<span class="ap-poster-riding">${esc(opts.role)}</span>` : ''}${opts.slogan ? `<span class="ap-poster-slogan">${esc(opts.slogan)}</span>` : ''}</div></figure>`;
-  }
-  const p = PARTY[opts.party] ? opts.party : 'PC';
-  const P = PARTY[p];
-  return `<figure class="ap-poster ap-party--${p}" style="--pc:${P.color}"><div class="ap-poster-face">${renderCaricature(L, { idPrefix: freshId('ab'), size: 150, expression: 'smile', background: p })}</div><div class="ap-poster-text"><span class="ap-poster-vote">VOTE</span><b class="ap-poster-name">${esc((opts.name || 'Your Name').toUpperCase())}</b>${opts.riding ? `<span class="ap-poster-riding">${esc(opts.riding)}</span>` : ''}<span class="ap-poster-slogan">${esc(opts.slogan || 'A strong voice for home')}</span></div><div class="ap-poster-emblem">${emblem(p, { size: 46 })}</div></figure>`;
+  const card = opts.mode === 'card';
+  const p = PARTY[opts.party] ? opts.party : card ? null : 'PC';
+  const { fill, on } = posterInks(p, { neutral: card && (opts.neutral || !p) });
+  const face = renderCaricature(L, { idPrefix: freshId('ps'), size: opts.size === 'large' ? 320 : 240, expression: 'smile', background: 'paper', frame: 'cut' });
+  const kicker = card ? String(opts.kicker || '').toUpperCase() : 'VOTE';
+  const name = String(opts.name || 'Your Name').toUpperCase();
+  const slogan = card ? opts.slogan || '' : opts.slogan || 'A strong voice for home';
+  const fg = (c, b) => ` data-fg="${c}" data-bg="${b}"`;
+  const sloganHtml = opts.editable && !card
+    ? `<label class="ap-sprint-slogan ap-sprint-edit"${fg(INK, POSTER_PAPER)}><span class="ap-sr">Your slogan</span><input type="text" maxlength="48" value="${esc(slogan)}" data-poster-slogan aria-label="Your poster slogan"></label>`
+    : slogan ? `<span class="ap-sprint-slogan"${fg(INK, POSTER_PAPER)}>${esc(slogan)}</span>` : '';
+  const line = card ? opts.role : opts.riding;
+  const front = `<figure class="ap-poster ap-sprint${card ? ' ap-poster--card' : ''}${opts.size === 'large' ? ' ap-sprint--large' : ''} g-stock stock--bond"${p ? ` data-party="${esc(p)}"` : ''} style="--pf:${fill};--po:${on}">`
+    + `<div class="ap-sprint-plate"><div class="ap-sprint-ink" aria-hidden="true"></div><div class="ap-sprint-face">${face}</div><div class="ap-sprint-key" aria-hidden="true"></div>${p && !card ? `<span class="ap-sprint-logo">${emblem(p, { size: 40 })}</span>` : ''}</div>`
+    + `<div class="ap-sprint-band"${fg(on, fill)}>${kicker ? `<span class="ap-poster-vote">${esc(kicker)}</span>` : ''}<b class="ap-poster-name">${esc(name)}</b></div>`
+    + `<div class="ap-sprint-foot">${line ? `<span class="ap-poster-riding"${fg(INK, POSTER_PAPER)}>${esc(line)}</span>` : ''}${sloganHtml}</div></figure>`;
+  if (!opts.flip) return front;
+  const party = p ? PARTY[p].name : '';
+  const back = `<div class="ap-presskit g-stock stock--bond"${fg(INK, POSTER_PAPER)}><p class="ap-presskit-k">Press kit</p><h3>${esc(opts.name || 'Your Name')}</h3><dl>${party ? `<dt>Party</dt><dd>${esc(party)}</dd>` : ''}${line ? `<dt>${card ? 'Post' : 'Riding'}</dt><dd>${esc(line)}</dd>` : ''}${slogan ? `<dt>Slogan</dt><dd>${esc(slogan)}</dd>` : ''}${opts.bio ? `<dt>In brief</dt><dd>${esc(opts.bio)}</dd>` : ''}</dl><p class="ap-presskit-note">For the Press Gallery: one sheet, typed, with the poster on the other side.</p></div>`;
+  return `<div class="ap-flip" data-flip><div class="ap-flip-front">${front}</div><div class="ap-flip-back">${back}</div><button type="button" class="ui-btn ui-btn--small ap-flip-btn" data-action="poster-flip" aria-label="Turn the poster over">Turn over</button></div>`;
 }
 
 /**

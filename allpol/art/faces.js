@@ -1,5 +1,5 @@
 // Faces for every person (ARCH §9.2–9.4): a drawn poster portrait, always. No photographs ship with the game.
-import { esc, hash, attrs, sizePx, PARTY, initials, uid } from './util.js';
+import { esc, hash, attrs, facePx as sizePx, PARTY, initials, uid } from './util.js';
 import { renderCaricature, normalizeLook, randomLook, MOOD_TO_EXPRESSION, EXPRESSIONS, FRAMES, silhouette } from './caricature.js';
 import { REAL_LOOKS, FICTIONAL_LOOKS, SIG_MARKS } from './looks.js';
 import { personKind } from '../engine/ids.js';
@@ -54,8 +54,11 @@ function stripMeta(t) {
   return rest;
 }
 
+/** The face a context calls for (style bible 11): on the floor they shout; winners and the much-applauded are pleased; defeat is grim. */
+export const CONTEXT_EXPRESSION = { floor: 'shout', stage: 'shout', heckle: 'shout', applauded: 'grin', winner: 'grin', won: 'grin', defeat: 'frown', concession: 'frown', lost: 'frown' };
 export function expressionFor(who, opts = {}) {
   if (opts.expression && EXPRESSIONS.includes(opts.expression)) return opts.expression;
+  if (opts.context && CONTEXT_EXPRESSION[opts.context]) return CONTEXT_EXPRESSION[opts.context];
   if (who && who.expression && EXPRESSIONS.includes(who.expression)) return who.expression;
   if (who && who.mood && MOOD_TO_EXPRESSION[who.mood]) return MOOD_TO_EXPRESSION[who.mood];
   return 'neutral';
@@ -115,7 +118,7 @@ export function face(who, opts = {}) {
   const label = labelOf(w);
   const paperish = render === 'cut' || frame === 'news';
   const bg = paperish ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);
-  const inner = caricature(w, { size: px, expression: opts.expression, background: bg, frame: render, title: false, label: label || false, idPrefix: uid('f') });
+  const inner = caricature(w, { size: px, expression: opts.expression, context: opts.context, background: bg, frame: render, title: false, label: label || false, idPrefix: uid('f') });
   const cap = opts.caption ? `<figcaption class="ap-face-cap"><span class="ap-face-name">${esc(w.name || '')}</span>${w.party && PARTY[w.party] ? `<span class="ap-ptag ap-ptag--${esc(w.party)}">${esc(PARTY[w.party].name)}</span>` : ''}${w.role ? `<span class="ap-face-role">${esc(w.role)}</span>` : ''}</figcaption>` : '';
   const cls = `ap-face ap-face--${esc(typeof size === 'number' ? 'px' : size)} ap-frame--${esc(frame)} ap-render--${render}${w.party ? ' ap-party--' + esc(w.party) : ''}`;
   return `<figure${attrs({ class: cls, 'data-person': w.id || null, style: `--ap-face:${px}px` })}><span class="ap-face-img">${inner}</span>${cap}</figure>`;
@@ -126,7 +129,9 @@ export function faceStack(people, opts = {}) {
   const max = opts.max || 6;
   const shown = (people || []).slice(0, max);
   const more = (people || []).length - shown.length;
-  return `<span class="ap-stack">${shown.map((p) => face(p, { size: opts.size || 'xs', frame: 'round' })).join('')}${more > 0 ? `<span class="ap-stack-more">+${more}</span>` : ''}</span>`;
+  // a face under 56 px always has a name beside it (style bible 11), unless the caller already sets the names
+  const names = opts.names === false ? '' : `<span class="ap-stack-names">${esc(shown.map((p) => (p && p.name) || '').filter(Boolean).join(', '))}</span>`;
+  return `<span class="ap-stack">${shown.map((p) => face(p, { size: opts.size || 'xs', frame: 'round' })).join('')}${more > 0 ? `<span class="ap-stack-more">+${more}</span>` : ''}${names}</span>`;
 }
 
 /** Fallback monogram (used only when a face cannot be drawn, e.g. no who at all). */

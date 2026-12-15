@@ -131,6 +131,6 @@ export function tvCard(tv, opts = {}) {
     + ident(key)
     + `<div class="ap-tv-set"><div class="ap-tv-screen sb-tv-screen">${slide}${BARS}</div></div>`
     + (lead.text ? `<p class="ap-tv-script"><b>${esc(t.anchor ? t.anchor.name : '')}:</b> ${esc(lead.text)}</p>` : '')
-    + ((t.items || []).length ? `<ol class="ap-tv-items">${t.items.map((it) => `<li>${it.who ? face(it.who, { size: 'xs' }) : ''}<div><b>${esc(it.headline)}</b>${it.text ? `<span>${esc(it.text)}</span>` : ''}</div></li>`).join('')}</ol>` : '')
+    + ((t.items || []).length ? `<ol class="ap-tv-items">${t.items.map((it) => `<li>${it.who ? face(it.who, { size: 'xs' }) : ''}<div>${it.who && it.who.name ? `<i class="ap-tv-who">${esc(it.who.name)}</i>` : ''}<b>${esc(it.headline)}</b>${it.text ? `<span>${esc(it.text)}</span>` : ''}</div></li>`).join('')}</ol>` : '')
     + `</article>`;
 }

@@ -121,10 +121,9 @@ function miniFace(c) {
   if (!c.look && !c.life?.styled && !c.gender) return '';
   return `<span class="pr-miniface" aria-hidden="true">${art.renderCaricature(art.normalizeLook(lookOf(c)), { idPrefix: 'mf', size: 40, expression: 'neutral' })}</span>`;
 }
-const SIL_TINT = { PC: '#9DB7DE', LIB: '#E8A59C', NDP: '#E5C777', SC: '#A9C9B0' };
 function silhouette(c, name) {
   const pos = POSITION_CARDS[c.position]?.label || '';
-  const svg = `<svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="A likeness not yet drawn"><rect width="120" height="120" fill="${SIL_TINT[c.party] || '#E3DAC4'}"/><circle cx="60" cy="48" r="22" fill="#544E45"/><path d="M18 120 C18 88 36 76 60 76 C84 76 102 88 102 120 Z" fill="#544E45"/></svg>`;
+  const svg = art.silhouette({ px: 120, label: 'A likeness not yet drawn' });
   return `<figure class="ui-presspass ui-presspass--plain pr-silhouette"><div class="ui-presspass-face">${svg}</div><strong>${esc(name)}</strong><span>${esc(c.position === 'media' ? 'Press Gallery' : pos)}</span><i class="pr-sil-note">Choose a title to draw your likeness.</i></figure>`;
 }
 function poster(c) {
@@ -141,7 +140,7 @@ function poster(c) {
     const o = W().outletById?.[c.outlet]?.name || 'Your paper';
     return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pp', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · ${GAME_YEAR}</i></figure>`;
   }
-  return art.posterPreview(look, { party: c.party || 'PC', name, riding: c.ridingDeferred ? '' : r?.name || '', slogan: c.slogan || slogan(c) });
+  return art.posterPreview(look, { party: c.party || 'PC', name, riding: c.ridingDeferred ? '' : r?.name || '', slogan: c.slogan || slogan(c), size: 'large', flip: true });
 }
 function storyPage(c, out) {
   const meta = c.bioMeta;
@@ -443,6 +442,7 @@ export function mount(root, { args }) {
 export async function onAction(act, el) {
   if (act === 'take-oath') { await start({ ...choices() }); return true; }
   if (act === 'zero') return false;
+  if (act === 'poster-flip') { const f = el.closest('[data-flip]'); if (f) await art.flipCard(f); return true; }
   const c = S.creation;
   if (!c) return false;
   if (act === 'to-story') { document.getElementById('ui-story')?.scrollIntoView({ behavior: 'smooth' }); return true; }

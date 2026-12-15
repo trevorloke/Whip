@@ -12,6 +12,7 @@ export function mount(root) {
   storyMount(root);
   const qi = root.querySelector('[data-rolo-q]');
   qi?.addEventListener('input', () => { rq = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('[data-rolo-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
+  root.querySelector('[data-poster-slogan]')?.addEventListener('change', (ev) => { const r = g().setSlogan(ev.target.value); if (r?.ok) toast('The printer has the new slogan.'); });
   root.querySelector('[data-nom-riding]')?.addEventListener('change', (ev) => { NOM.rid = ev.target.value; NOM.confirm = false; S.keepScroll = true; S.render(); });
 }
 
@@ -76,10 +77,10 @@ const howWord = (id) => HOW_WORDS[id] || String(id).replace(/^(lob|biz|mayor|mla
 const CARD_KICKER = { media: 'Press Gallery', senator: 'The Senate', staffer: 'Parliament Hill staff', organiser: 'Party organiser', mla: 'Member of the Legislature', mayor: 'Mayor', lobbyist: 'Government relations', union: 'Labour', business: 'Business' };
 function careerPoster(s, c, r, look) {
   const p = s.player, pos = p.position || 'mp';
-  if ((pos === 'mp' || pos === 'candidate') && !p.ridingDeferred && r) return art.posterPreview(look, { party: p.party, name: c.who.name, riding: r.name });
+  if ((pos === 'mp' || pos === 'candidate') && !p.ridingDeferred && r) return art.posterPreview(look, { party: p.party, name: c.who.name, riding: r.name, slogan: p.slogan || undefined, size: 'large', editable: true, flip: true, bio: c.who.role || '' });
   const kicker = CARD_KICKER[pos] || 'Ottawa';
   const role = pos === 'media' ? (W().outletById?.[p.outlet]?.name || c.who.role) : c.who.role;
-  return art.posterPreview(look, { mode: 'card', neutral: pos === 'media', party: p.party, name: c.who.name, kicker, role });
+  return art.posterPreview(look, { mode: 'card', neutral: pos === 'media', party: p.party, name: c.who.name, kicker, role, size: 'large', flip: true });
 }
 function career() {
   const s = st();
@@ -230,6 +231,7 @@ export async function onAction(act, el) {
     if (r.threadId) location.hash = `#pm/${r.threadId}`; else toast(esc(r.reason || 'No answer.'), { kind: 'warn' });
     return true;
   }
+  if (act === 'poster-flip') { const f = el.closest('[data-flip]'); if (f) await art.flipCard(f); return true; }
   if (act === 'edit-look') {
     const box = document.getElementById('ui-builder');
     if (!box) return true;

@@ -631,3 +631,55 @@ html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
 .ap-frame--sig .ap-face-img { height: calc(var(--ap-face) * 1.2); border-radius: 0; }
 .ap-frame--poster .ap-face-img { border-radius: 0; box-shadow: 0 0 0 1px #1B1A17; }
 .ap-frame--cut .ap-face-img { background: #FBF8EF; box-shadow: 0 0 0 1px #1B1A17; }
+.ap-stack-names { margin-left: 8px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px/18px var(--u-sans, Archivo, sans-serif); color: inherit; }
+.ap-tv-who { display: block; font-style: normal; font-weight: 700; }
+.pr-savesig:has(.ap-face) { width: auto; height: auto; background: none; border: 0; }
+/* The press pass: black and canary, never a party bar (style bible 11). Canary #F1E6A8 with ink 13.8:1; the band
+   is ink with canary type (13.8:1). */
+.ui-presspass { background: #F1E6A8; color: #1B1A17; border: 2px solid #1B1A17; }
+.ui-presspass .ui-presspass-top { background: #1B1A17; color: #F1E6A8; }
+.ui-presspass i, .ui-presspass span { color: #1B1A17; }
+.ui-presspass--plain { background: #FBF8EF; }
+@media (max-width: 480px) { .sb-leader-face svg { width: 56px; height: 56px; } .sb-leader-p { flex-wrap: wrap; } .sb-leader-p span { overflow-wrap: normal; word-break: normal; } }
+
+/* ---- The campaign poster: a two-ink screenprint (party ink and black on poster paper). The colour block sits 2px out
+   of register from the black keyline; the portrait (the newsprint cut) is multiplied onto it, so its paper takes the
+   party ink and its dots stay black. The hard 5px offset shadow survives here and on the title poster only. */
+.ap-sprint { width: 240px; max-width: 100%; margin: 0; padding: 12px 12px 14px; border: 2px solid #1B1A17; border-radius: 0; background-color: #FBF8EF; color: #1B1A17; box-shadow: 5px 5px 0 #1B1A17; display: grid; gap: 8px; position: relative; }
+.ap-sprint--large { width: 320px; }
+.ap-sprint-plate { position: relative; aspect-ratio: 5 / 6; isolation: isolate; }
+.ap-sprint-ink { position: absolute; inset: 0; transform: translate(2px, 2px); background: var(--pf); }
+.ap-sprint-face { position: absolute; inset: 0; mix-blend-mode: multiply; line-height: 0; }
+.ap-sprint-face svg { width: 100%; height: 100%; display: block; }
+.ap-sprint-key { position: absolute; inset: 0; border: 2px solid #1B1A17; pointer-events: none; }
+.ap-sprint-logo { position: absolute; right: 6px; top: 6px; line-height: 0; }
+.ap-sprint-band { display: grid; gap: 2px; padding: 8px 10px; background: var(--pf); color: var(--po); transform: translate(2px, 0); }
+.ap-sprint .ap-poster-vote { font: 800 13px/16px var(--f-sans, Archivo, sans-serif); letter-spacing: .4em; color: var(--po); }
+.ap-sprint .ap-poster-name { font: 900 26px/28px var(--f-sans, Archivo, sans-serif); font-stretch: 75%; letter-spacing: .02em; color: var(--po); overflow-wrap: anywhere; }
+.ap-sprint--large .ap-poster-name { font-size: 34px; line-height: 36px; }
+.ap-sprint-foot { display: grid; gap: 2px; }
+.ap-sprint .ap-poster-riding { font: 700 14px/20px var(--f-sans, Archivo, sans-serif); color: #1B1A17; text-transform: uppercase; letter-spacing: .06em; }
+.ap-sprint-slogan { font: italic 500 16px/22px var(--f-read, Newsreader, Georgia, serif); color: #1B1A17; }
+.ap-sprint-edit input { width: 100%; font: inherit; color: #1B1A17; background: #FBF8EF; border: 0; border-bottom: 1px dashed #544E45; padding: 2px 0; min-height: 32px; }
+.ap-sprint-edit input:focus { outline: 2px solid #1D3F8F; outline-offset: 2px; }
+.ap-flip { display: grid; gap: 8px; justify-items: start; perspective: 900px; }
+.ap-flip-back { display: none; }
+.ap-flip.is-flipped .ap-flip-front { display: none; }
+.ap-flip.is-flipped .ap-flip-back { display: block; }
+.ap-presskit { width: 320px; max-width: 100%; min-height: 300px; padding: 16px; border: 2px solid #1B1A17; background-color: #FBF8EF; color: #1B1A17; box-shadow: 5px 5px 0 #1B1A17; font: 400 15px/22px 'Courier Prime', 'Courier New', monospace; }
+.ap-presskit h3 { margin: 4px 0 8px; font: 700 20px/24px 'Courier Prime', 'Courier New', monospace; color: #1B1A17; }
+.ap-presskit-k { margin: 0; font: 700 12px/16px var(--f-sans, Archivo, sans-serif); letter-spacing: .1em; text-transform: uppercase; color: #544E45; }
+.ap-presskit dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+.ap-presskit dt { font-weight: 700; color: #1B1A17; } .ap-presskit dd { margin: 0; color: #1B1A17; }
+.ap-presskit-note { margin: 12px 0 0; color: #544E45; font-size: 13px; line-height: 18px; }
+.sb-sr { contain: strict; white-space: normal; } .sb-sr * { white-space: normal; }
+
+/* Seats-by-province table: party names are full words now, so the table may scroll inside its own box on phones */
+.ap-map-tablewrap { max-width: 100%; overflow-x: auto; }
+.ap-map-tablewrap:focus-visible { outline: 2px solid var(--p-blue, #1D3F8F); outline-offset: 2px; }
+
+/* The builder's final sheet shows the poster large: give it a column wide enough for its 320px sheet and hard shadow */
+.ui-life-like { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; }
+@media (max-width: 480px) { .ui-life-like { grid-template-columns: minmax(0, 1fr); } .ui-life-like .ui-poster { max-width: 340px; } }
+@media (min-width: 900px) { .ui-career-grid { grid-template-columns: 344px minmax(0, 1fr); } }
+.ui-career-grid > .ui-poster:has(.ap-sprint) { background: transparent; border: 0; padding: 0; }

@@ -762,6 +762,8 @@ export class Game {
     return this.view('desk');
   }
   setLook(look) { this.state.player.look = look && typeof look === 'object' ? { ...look } : null; this.changed(); return { ok: true }; }
+  /** The slogan on the player's campaign poster (cosmetic: it moves no number). */
+  setSlogan(text) { const t = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 48); this.state.player.slogan = t || null; this.changed(); return { ok: true, slogan: t }; }
   // -------------------------------------------------------------------------------------------- the backstory
   /** The life on the Career page: the biography and what is waiting on it, the timeline, the record and why it matters. */
   backstory() { return this.inYear(() => backstory.backstoryView(this.state, this.world)); }
