@@ -186,6 +186,7 @@ async function run(width, srv, browser) {
   }
   await go('#pm', '.ui-pm', '20-pm-inbox');
   await go('#office', '.ui-planner');
+  await page.click('.pr-planmore > summary'); // presets fold behind a disclosure
   await page.click('[data-action="preset"][data-preset="riding"]'); await page.waitForTimeout(300);
   await overflow('office'); await shot('21-office');
   await go('#house', '.ui-house', '22-house');

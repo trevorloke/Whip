@@ -489,3 +489,111 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .ui-career-grid > .ui-poster { justify-self: start; width: fit-content; max-width: 100%; }
 /* Repairs: an empty timeline draws nothing (its rule once showed as a stray tick under the blank page) */
 .ui-timeline[hidden] { display: none !important; }
+
+/* Round 2: My Office as a desk. The fortnight is one Day-Timer page; invitations are cards; presets and the rarely
+   used controls fold behind a disclosure; the riding sits on the name band; End the turn is the rail's red key only. */
+.pr-nameband-side { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 760px) { .pr-nameband-side { grid-column: auto; flex-direction: column; align-items: flex-end; } }
+.pr-nameband-side .pl-inset { grid-template-columns: 72px minmax(0, auto); gap: 4px 10px; margin: 0; padding: 0; border: 0; }
+.pr-nameband-side .pl-inset-name { font: 650 17px/22px var(--u-serif); }
+.pr-nameband-side .pl-inset-k { font-size: 12px; }
+.pr-nameband .pr-nameband-side .ui-office-tray { grid-column: auto; justify-self: auto; }
+
+.pr-daytimer { --stock: var(--a-bond); background: var(--a-bond); color: var(--a-ink); border: 1px solid var(--p-rule); border-radius: 2px; box-shadow: var(--lift-1); padding: 0 0 4px; }
+.pr-dt-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 10px 16px 8px; border-bottom: 2px solid var(--a-red); }
+.pr-dt-title { font: 800 13px/16px var(--f-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--a-ink); }
+.pr-dt-span { font: 400 14px/20px var(--f-sans); color: var(--a-ink2); font-variant-numeric: tabular-nums lining-nums; }
+.pr-dt-weeks { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .pr-dt-weeks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pr-dt-week + .pr-dt-week { border-left: 1px solid var(--p-rule); } }
+.pr-dt-wk { margin: 0; padding: 8px 16px 4px; font: 700 13px/18px var(--f-sans); color: var(--a-ink2); }
+.pr-dt-lines { list-style: none; margin: 0; padding: 0 16px 4px; }
+.pr-dt-line { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 5px 0 4px; border-bottom: 1px solid color-mix(in srgb, #6F8FC0 45%, transparent); min-height: 30px; }
+.pr-dt-line:last-child { border-bottom: 0; }
+.pr-dt-day { font: 700 13px/20px var(--f-sans); color: var(--a-ink); font-variant-numeric: tabular-nums lining-nums; border-right: 1px solid color-mix(in srgb, var(--a-red) 55%, transparent); }
+.pr-dt-line.is-holiday .pr-dt-day { color: var(--a-red); }
+.pr-dt-line.is-today .pr-dt-day::after { content: ' ·'; color: var(--a-red); }
+.pr-dt-what { display: grid; gap: 2px; font: 400 15px/20px var(--f-typed); color: var(--a-ink); min-width: 0; }
+.pr-dt-what time { font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }
+.pr-dt-open { color: var(--a-ink2); font-style: italic; font-family: var(--f-serif); }
+.pr-dt-note { margin: 4px 16px 6px; font: 400 13px/18px var(--f-sans); color: var(--a-ink2); }
+
+.pr-desk .pr-invites ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.pr-desk .pr-invites li.pr-invite { display: block; padding: 10px 14px 12px; border: 1px solid var(--p-rule); border-top: 3px double var(--a-ink); border-radius: 2px; box-shadow: var(--lift-1); text-align: center; }
+.pr-invite p { margin: 0; }
+.pr-invite-k { font: italic 400 13px/18px var(--f-serif); color: var(--a-ink2); }
+.pr-invite-what { display: grid; gap: 2px; margin: 4px 0 8px !important; }
+.pr-invite-what b { font: 650 17px/22px var(--f-serif); color: var(--a-ink); }
+.pr-invite-what span { font: 400 13px/18px var(--f-sans); color: var(--a-ink2); font-variant-numeric: tabular-nums lining-nums; }
+.pr-invite-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pr-invite-rsvp { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-green); }
+.pr-desk .pr-invites li.is-yes { border-top-color: var(--a-green); }
+
+.pr-fold { margin: 12px 0 0; border-top: 1px solid var(--p-rule); background: transparent; color: var(--p-ink); }
+.pr-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 44px; padding: 10px 0; cursor: pointer; list-style: none; color: var(--p-ink); }
+.pr-fold > summary::-webkit-details-marker { display: none; }
+.pr-fold > summary::before { content: "▸"; font: 700 14px/20px var(--f-sans); color: var(--p-ink); }
+.pr-fold[open] > summary::before { content: "▾"; }
+.pr-fold-k { font: 700 15px/20px var(--f-sans); color: var(--p-ink); }
+.pr-fold-sub { font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.pr-fold > .ui-panel { margin: 0; padding-top: 0; border-top: 0; }
+.pr-fold > .ui-panel > h2:first-child { display: none; }
+.pr-planmore .ui-presets { margin-top: 0; }
+
+.pr-drawer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; align-items: start; }
+@media (min-width: 1200px) { .pr-drawer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pr-drawer-grid > .ui-panel { margin-top: 0; }
+.pr-drawer-grid .ui-writes.pr-tiles { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+@media (min-width: 1200px) { .ui-office-side .pr-dt-weeks { grid-template-columns: minmax(0, 1fr); } .ui-office-side .pr-dt-week + .pr-dt-week { border-left: 0; border-top: 1px solid var(--p-rule); } }
+.pr-desk .pr-planner-diary { margin-top: 24px; }
+@media (min-width: 760px) {
+  .pr-officehead .pr-office-plate { aspect-ratio: 6 / 1 !important; }
+  .pr-desk .pr-invites li.pr-invite { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: left; }
+  .pr-invite-k { grid-column: 1; }
+  .pr-invite-what { grid-column: 1; margin-bottom: 0 !important; }
+  .pr-invite-btns, .pr-invite-rsvp { grid-column: 2; grid-row: 1 / span 2; }
+  .pr-desk .pr-invites ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1200px) { .pr-drawer-grid { display: block; columns: 2; column-gap: 24px; } .pr-drawer-grid > * { break-inside: avoid; display: inline-block; width: 100%; } }
+.pr-traybox .ui-allow { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--p-rule); }
+.pr-link44 { display: inline-flex; align-items: center; min-height: 44px; }
+/* Be seen in public: the appearances as a two-up list of keys, the cost on each */
+@media (min-width: 360px) { .pr-drawer-grid .ui-panel > .ui-tray-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .pr-drawer-grid .ui-panel > .ui-tray-acts > .ui-btn { white-space: normal; text-align: left; justify-content: flex-start; height: auto; margin: 0; } }
+@media (min-width: 1200px) { .ui-office-main .pr-dt-weeks { grid-template-columns: minmax(0, 1fr); } .ui-office-main .pr-dt-week + .pr-dt-week { border-left: 0; border-top: 1px solid var(--p-rule); } }
+.pr-drawer-grid > .pr-fold { margin-top: 0; margin-bottom: 8px; }
+.pr-desk .ui-suggest { padding: 16px 18px 14px; }
+.pr-desk .ui-suggest p { font-size: 14px; line-height: 20px; margin: 6px 0 8px; }
+.pr-desk .ui-suggest .ui-prop-why { font-size: 13px; line-height: 19px; }
+.pr-desk .ui-suggest .ui-prop-alts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pr-desk .ui-suggest .ui-prop-alts .ui-pill { font-size: 13px; padding: 4px 10px; }
+.pr-invite-what { display: block !important; }
+.pr-invite-what span { margin-left: 6px; }
+@media (min-width: 1200px) { .pr-officehead .pr-office-plate { aspect-ratio: 8 / 1 !important; } }
+
+/* tighter desk: rules, not air, between the sections; tiles with the pictogram beside the words */
+.pr-desk .ui-panel { margin-bottom: 24px; }
+.pr-desk .pr-tiles .ui-write { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 56px; padding: 8px 12px; }
+@media (max-width: 759px) {
+  .pr-officehead .pr-office-plate { aspect-ratio: 3 / 1 !important; }
+  .pr-desk .ui-stands { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+  .pr-desk .ui-stands .ui-stand-parts { font-size: 12px; line-height: 16px; }
+  .pr-desk .ui-panel { margin-bottom: 20px; }
+  .pr-desk .ui-suggest .ui-prop-why { padding-left: 16px; }
+  .pr-desk .pr-dt-line { grid-template-columns: 64px minmax(0, 1fr); }
+  .pr-desk .pr-dt-what { font-size: 14px; }
+}
+@media (max-width: 759px) {
+  .pr-traybox .ui-slips--mini { display: none; }
+  .pr-desk .ui-suggest .ui-prop-why { font-family: var(--f-sans); }
+  .pr-desk .ui-suggest b { font-size: 16px; line-height: 22px; }
+}
+@media (max-width: 759px) {
+  .pr-desk .pr-dt-line { grid-template-columns: 74px minmax(0, 1fr); }
+  .pr-desk .pr-planner-diary { margin-top: 16px; }
+  .pr-desk .ui-planner { margin-bottom: 16px; }
+  .pr-nameband-side { gap: 8px 12px; }
+  .pr-nameband-side .pl-inset { grid-template-columns: 56px minmax(0, auto); }
+  .pr-nameband-side .pl-inset-name { font-size: 15px; line-height: 20px; }
+  .pr-nameband-side .ui-office-tray { padding: 4px 10px; }
+  .pr-desk .ui-office-side > details, .pr-desk .ui-office-side > section:last-child { margin-bottom: 16px; }
+}
+@media (max-width: 759px) { .pr-desk .ui-suggest > div > .ui-btn { padding-left: 12px; padding-right: 12px; margin-bottom: 6px; } .pr-desk .ui-suggest { padding: 14px 14px 10px; } }

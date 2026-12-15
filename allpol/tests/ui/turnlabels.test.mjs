@@ -39,7 +39,9 @@ test('the turn is a fortnight on the desk, the office, the calendar, the end bar
     assert.match(seen['#index'], /4–17 June 1979/, 'the desk names the fortnight');
     assert.match(seen['#office'], /4–17 June 1979/);
     assert.match(seen['#office'], /First week/); assert.match(seen['#office'], /Second week/);
-    assert.match(seen['#office'], /End the turn/i); assert.match(seen['#office'], /Hold the turn/i);
+    assert.match(seen['#office'], /End the turn/i);
+    // one End the turn key on the office (the rail's red one): no second black key, no 'Hold the turn' duplicate
+    assert.equal(await page.evaluate(() => { location.hash = '#office'; return new Promise((r) => setTimeout(() => r([...document.querySelectorAll('#ui-root a, #ui-root button')].filter((b) => /End the turn/i.test(b.textContent) && b.getBoundingClientRect().height > 0).length), 400)); }), 1);
     assert.match(seen['#office/end'], /End the turn/i);
     assert.deepEqual(problems, []);
   } finally { await browser.close().catch(() => {}); await srv.close().catch(() => {}); }
