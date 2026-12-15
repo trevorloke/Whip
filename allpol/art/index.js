@@ -18,13 +18,13 @@ export { chamber, divisionText, layoutSeats } from './chamber.js';
 export { lowerThird, bigNumber, seatStack, seatBoard, seatGrid, seatArc, arcLayout, raceBar, ridingCard, swingometer, declared, callStrip, flapBoard, stageStrip, statTile, sparkPath, partyMark, partyFull, partyOrder, markOf, byRegion, REGIONS, provinceBars, PROVINCES } from './board.js';
 export { trend, smallMultiples, diverging, stepLine, ranked, spark, marker, spread, shortName } from './charts.js';
 // picture slots: one slot function with a drawn cut underneath (style bible 10)
-export { plate, plateInfo, setPlateManifest, setLiveResolver } from './plates.js';
+export { plate, plateInfo, setPlateManifest, setLiveResolver, markPlateFailed, resetPlateFailures } from './plates.js';
 export { cut, cutTile, cutLabel, hasCut, CUT_IDS, TINTS, DOTS, dotDefs, peaceTower, towerGroup } from './cuts.js';
 // news kit
 export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, nameplateKey } from './news/masthead.js';
 export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand, leadPicture, storyActions, HAND, insideSection, sectionHead } from './news/frontpage.js';
 export { extraEdition, extraHeadline, magazineCover, coverFor } from './news/extra.js';
-export { pictureFor, pictureCandidates, captionCut, ISSUE_PICTURES, TOPIC_PICTURES, WIRE_IDS } from './news/pictures.js';
+export { pictureFor, pictureCandidates, captionCut, seasonal, ISSUE_PICTURES, TOPIC_PICTURES, WIRE_IDS } from './news/pictures.js';
 export { radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
 export { tvCard, newscast, tvSlide, studioGraphic, placeOf, placePlate, DRESS, dressOf } from './news/newscast.js';
 export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';

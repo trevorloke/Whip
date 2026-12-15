@@ -192,8 +192,10 @@
 /* poll */
 .ap-pollbox { border: 1px solid var(--ink); padding: 8px 10px; background: #fffdf6; font: 13px var(--ap-sans); }
 .ap-pollbox ul { list-style: none; margin: 0 0 6px; padding: 0; }
-.ap-pollbox li { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; gap: 6px; margin: 3px 0; }
-.ap-pollbox-bar { height: 10px; background: #0001; } .ap-pollbox-bar i { display: block; height: 100%; }
+.ap-pollbox li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'p p' 'bar val'; align-items: center; gap: 2px 8px; margin: 4px 0; }
+.ap-pollbox-p { grid-area: p; word-break: normal; overflow-wrap: normal; hyphens: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-pollbox li > b { grid-area: val; min-width: 3.5ch; text-align: right; } .ap-pollbox-bar { grid-area: bar; }
+.ap-pollbox-bar { height: 10px; background: #0001; } .ap-pollbox-bar i { display: block; height: 100%; box-shadow: inset 0 0 0 1px var(--a-ink, #1b1a17); }
 .ap-pollbox-date { font-size: 11px; color: var(--a-ink2); margin: -4px 0 4px; }
 .ap-pollbox-note { font-size: 10.5px; color: var(--a-ink2); margin: 4px 0 0; }
 .ap-pollchart { width: 100%; height: auto; display: block; color: currentColor; font-family: var(--ap-sans); }

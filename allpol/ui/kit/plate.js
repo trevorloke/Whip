@@ -1,7 +1,8 @@
 // The picture manifest at boot (style bible 10): assets/plates/manifest.json is read once (same origin) and handed
 // to the art kit's plate(); on any failure the list is empty and every slot shows its drawn cut. One capture-phase
 // 'error' listener removes a picture that fails to load so the cut underneath shows. No spinner, no status line.
-import { setPlateManifest } from '../../art/index.js';
+import { setPlateManifest, markPlateFailed } from '../../art/index.js';
+import { forgetLive } from './liveart.js';
 
 let loading = null;
 /** Load the manifest once; resolves to the number of entries with a file. */
@@ -26,6 +27,12 @@ export function installPlateErrors(root = document) {
   installed = true;
   root.addEventListener('error', (e) => {
     const t = e.target;
-    if (t && t.tagName === 'IMG' && t.classList?.contains('pl-img')) t.remove();
+    if (t && t.tagName === 'IMG' && t.classList?.contains('pl-img')) {
+      // remembered, so the next render draws the cut and asks for nothing (no request per render, no flicker)
+      const src = t.getAttribute('src');
+      markPlateFailed(src);
+      forgetLive(src);
+      t.remove();
+    }
   }, true);
 }

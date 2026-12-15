@@ -456,3 +456,7 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
   .pr-wirewin { height: 168px; }
   .ui-waiting-head { gap: 12px; }
 }
+/* repair: the note at the foot of the waiting screen sits in the flow, so it never covers the whip's count or the lobby */
+.ui-waiting-foot { position: static; }
+.ui-waiting { scroll-padding-bottom: 0; }
+.ui-waiting-wire li.is-quiet { color: var(--a-ink2, #4A453D); font-style: italic; }

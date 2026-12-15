@@ -67,7 +67,7 @@ function desk() {
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);
   const P = officePanels();
   // the room the position works in, as a plate; the player's portrait framed on the name band beneath it
-  const band = art.plate(roomPlateId(posn), { ratio: '4:1', className: 'pr-office-plate', sizes: '(max-width: 760px) 100vw, 800px' });
+  const band = art.plate(roomPlateId(posn), { ratio: '4:1', className: 'pr-office-plate', eager: true, sizes: '(max-width: 760px) 100vw, 800px' });
   return `<section class="ui-office pr-desk"><header class="ui-office-head pr-officehead">${band}<div class="pr-nameband">${me ? `<span class="pr-frame">${art.face(me, { size: 96, frame: 'card' })}</span>` : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></div></header>${ridingInset()}
   <div class="ui-office-grid pr-desk-grid">
     <div class="ui-office-main">
@@ -210,7 +210,7 @@ function endWeekPage() {
   const slips = (s.inbox.slips || []).filter((x) => !x.answered && x.lapseWeek === s.week);
   const plan = d.hours.plan || [];
   const fixed = (d.hours.fixed || []).filter((f) => f.accepted);
-  return `<section class="ui-endweek pr-endturn">${art.plate('hill-night', { ratio: '4:1', className: 'pr-endturn-band', sizes: '(max-width: 760px) 100vw, 800px' })}<header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
+  return `<section class="ui-endweek pr-endturn">${art.plate('hill-night', { ratio: '4:1', className: 'pr-endturn-band', eager: true, sizes: '(max-width: 760px) 100vw, 800px' })}<header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
   <div class="pr-checksheet g-stock stock--bond">
   <h2 class="pr-check-h">The plan</h2>
   <ul class="pr-ticks">${[...fixed.map((f) => `<li><span aria-hidden="true">✓</span>${esc(f.label)} <i>${f.hours} h</i></li>`), ...plan.map((a) => `<li><span aria-hidden="true">✓</span>${esc(a.label)} <i>${a.hours} h</i></li>`)].join('') || '<li class="is-none">Nothing planned. The hours become rest.</li>'}</ul>

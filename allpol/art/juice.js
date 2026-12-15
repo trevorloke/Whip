@@ -133,7 +133,7 @@ export function meter(value, opts = {}) {
   const d = opts.delta == null ? null : Math.round(Number(opts.delta) * 10) / 10;
   const dir = d == null || !Number.isFinite(d) ? '' : d > 0 ? 'up' : d < 0 ? 'down' : 'level';
   const shown = opts.valueText != null ? String(opts.valueText) : String(pct);
-  const change = dir ? `<span class="pr-meter-delta is-${dir}">${dir === 'up' ? '▲' : dir === 'down' ? '▼' : '■'} ${dir === 'up' ? '+' : dir === 'down' ? '−' : ''}${Math.abs(d)}</span>` : '';
+  const change = dir ? (dir === 'level' ? '<span class="pr-meter-delta is-level">– no change</span>' : `<span class="pr-meter-delta is-${dir}">${dir === 'up' ? '▲ +' : '▼ −'}${Math.abs(d)}</span>`) : '';
   const tick = opts.last == null || !Number.isFinite(Number(opts.last)) ? '' : `<u class="pr-meter-tick" style="left:${Math.round(clamp(Number(opts.last), 0, 1) * 100)}%"></u>`;
   const count = opts.countFrom != null && opts.valueText == null ? ` data-countup data-from="${Math.round(Number(opts.countFrom) || 0)}" data-to="${pct}"` : '';
   const said = `${label ? label + ': ' : ''}${shown}${dir === 'up' ? `, up ${Math.abs(d)}` : dir === 'down' ? `, down ${Math.abs(d)}` : dir === 'level' ? ', no change' : ''}`;

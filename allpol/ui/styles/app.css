@@ -918,10 +918,10 @@ label.ui-comp-kind:focus-within { outline: 3px solid var(--u-pc); outline-offset
 .ui-burst { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; pointer-events: auto; cursor: pointer; overflow: hidden; animation: ui-burst-in .35s ease-out; }
 .ui-burst > svg { position: absolute; left: 50%; top: 50%; width: 140vmax; height: 140vmax; max-width: none; margin: -70vmax 0 0 -70vmax; opacity: .88; }
 .ui-burst-rays { transform-box: view-box; transform-origin: 50% 50%; animation: ui-spin 14s linear infinite; }
-.ui-burst-word { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 26px; max-width: calc(100vw - 32px); background: var(--u-card); color: #2a1c18; border: 4px solid #2a1c18; box-shadow: 10px 10px 0 #2a1c18; transform: rotate(-3deg); animation: ui-slam .45s cubic-bezier(.3, 1.6, .5, 1); text-align: center; }
+.ui-burst-word { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 26px; max-width: calc(100vw - 32px); background: var(--a-bond); color: var(--a-ink); border: 4px solid var(--a-ink); box-shadow: 10px 10px 0 var(--a-ink); transform: rotate(-3deg); animation: ui-slam .45s cubic-bezier(.3, 1.6, .5, 1); text-align: center; }
 .ui-burst-word b { font: 400 clamp(30px, 9vw, 64px)/1 var(--u-display); letter-spacing: -.5px; text-transform: uppercase; }
 .ui-burst-word span { font: 700 13px var(--u-sans); letter-spacing: .2em; text-transform: uppercase; }
-.ui-burst--red .ui-burst-word b { color: var(--u-lib); } .ui-burst--green .ui-burst-word b { color: #23683a; } .ui-burst--blue .ui-burst-word b { color: var(--u-pc); }
+.ui-burst--red .ui-burst-word b { color: var(--party-LIB-text-day); } .ui-burst--green .ui-burst-word b { color: var(--party-SC-text-day); } .ui-burst--blue .ui-burst-word b { color: var(--party-PC-text-day); }
 .ui-burst.is-out { opacity: 0; transition: opacity .4s; pointer-events: none; }
 .ui-burst.is-still { animation: none; }
 .ui-burst.is-still .ui-burst-rays, .ui-burst.is-still .ui-burst-word { animation: none; }

@@ -456,6 +456,12 @@
   "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The Peace Tower and the Centre Block of Parliament Hill in falling snow, the lawn white, a few tiny figures walking away along the centre walk. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
  },
  {
+  "id": "wire-hill-lawn",
+  "family": "wire",
+  "aspect": "3:2",
+  "prompt": "Black-and-white Canadian newspaper wire photograph from 1979, fast 35 mm film in available light: coarse grain, deep blacks, slightly soft focus, plain documentary framing from several metres back. Subject: The Peace Tower and the Centre Block of Parliament Hill on a hot summer afternoon, the lawn green and the trees in full leaf, a few tiny figures walking away along the centre walk. Cars, clothes and equipment of the late 1970s. Every person is anonymous: seen from behind or as a small distant figure, nobody faces the camera, no face is recognisable. No readable text anywhere: signs, placards, licence plates, papers and screens are blank or turned away; no logos or emblems. Monochrome only, no border, no watermark."
+ },
+ {
   "id": "wire-scrum",
   "family": "wire",
   "aspect": "3:2",

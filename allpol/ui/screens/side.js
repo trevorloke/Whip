@@ -8,14 +8,19 @@ import * as K from '../kit/forum.js';
 import { hoursLeft } from '../forum/plan.js';
 import { liveList } from './live.js';
 
-export function side() {
+/** The margin. In full (the Hill index and the phone drawer) it carries everything; beside any other page only the
+ * turn: the hours, End the turn, and what waits on the desk folded to a count. */
+export function side(o = {}) {
+  const full = o.full !== false;
   const s = st();
   const d = g().view('desk');
   if (s.ending) return `<section class="ui-sidecard ui-sidecard--hours"><h3>The end of the chapter</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#end">How it ends</a></section>`;
   if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The turn is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The turn in review</a></section>${onNow()}${notes()}`;
   const left = hoursLeft(d);
   const planned = d.hours.plan.reduce((n, a) => n + a.hours, 0);
-  return `${K.hoursCard(left, d.hours.budget, { week: `This turn: ${turnOfLabel(s.week)}`, note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' })}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
+  const hours = K.hoursCard(left, d.hours.budget, { week: `This turn: ${turnOfLabel(s.week)}`, note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' });
+  if (!full) return `${hours}${deskFold()}`;
+  return `${hours}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
 }
 /** Live events to walk into this week: Question Period, a leadership race, the campaign, a nomination, election night. */
 function onNow() {
@@ -37,6 +42,16 @@ function noteItems() {
   return items.slice(0, 7);
 }
 const notes = () => K.notesCard(noteItems());
+/** On your desk as a count that opens to the list (and what is on now), beside every page but the index. */
+function deskFold() {
+  const items = noteItems();
+  let live = [];
+  try { live = g().live(); } catch { live = []; }
+  const n = items.reduce((k, x) => k + (x.count || 1), 0);
+  if (!n && !live.length) return '';
+  const label = n ? `<b>${n}</b> on your desk` : 'On now';
+  return `<details class="ui-sidecard pr-deskfold"><summary>${label}${live.length && n ? ` · ${live.length} on now` : ''}</summary>${live.length ? `<div class="pr-deskfold-live">${liveList(live)}</div>` : ''}${K.notesCard(items).replace('<h3>On your desk</h3>', '')}</details>`;
+}
 /** How many things wait on the desk this turn (the strip on a narrow screen prints it). */
 export function deskCount() { try { return noteItems().reduce((n, x) => n + (x.count || 1), 0); } catch { return 0; } }
 function around() {

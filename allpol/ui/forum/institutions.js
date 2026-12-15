@@ -43,7 +43,7 @@ export function instThreads(id, P) {
 const n1 = (x) => (Math.round(x * 10) / 10).toString();
 function spark(vals, { w = 150, h = 44 } = {}) {
   const v = vals.filter((x) => Number.isFinite(x));
-  if (v.length < 2) return '';
+  if (v.length < 3) return '';
   const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
   const pts = v.map((y, i) => `${((i / (v.length - 1)) * (w - 8) + 4).toFixed(1)},${(h - 6 - ((y - lo) / span) * (h - 12)).toFixed(1)}`);
   const [lx, ly] = pts[pts.length - 1].split(',');

@@ -195,7 +195,7 @@ function voteNight(id) {
     const byParty = rec.byParty ? Object.entries(rec.byParty).map(([party, r]) => ({ party, yeas: r.yea || 0, nays: r.nay || 0, absent: (r.absent || 0) + (r.abstain || 0) })) : [];
     const sheet = vpSheet({ number: rec.no != null ? String(rec.no) : '', motion: v.motion, when: VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week), yeas: v.result.yeas, nays: v.result.nays, carried, fell, byParty, names: seq ? namesOf(seq) : null, rebels: seq ? rebelsOf(seq) : [], playerVote: v.playerVote || null, lineWord, free: v.whip.line === 'free' });
     return `<section class="ui-votenight is-done${v.confidence ? ' is-confidence' : ''}${fell ? ' is-fell' : ''}"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
-    <div class="sb-plateband">${art.plate('event-division-lobby', { ratio: '4:1', className: 'pl-head', sizes: '(max-width: 760px) 100vw, 1200px' })}</div>
+    <div class="sb-plateband">${art.plate('event-division-lobby', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}</div>
     ${sheet}
     <div class="ui-chamber-svg" data-chamber data-vote="${esc(v.id)}">${v.chamber ? art.chamber(v.chamber, chamberOpts()) : ''}</div>
     <details class="ui-panel ui-ceremony-box"${v.confidence ? ' open' : ''}><summary>How the House divided</summary>${ceremony(v)}</details>

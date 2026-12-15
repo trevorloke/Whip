@@ -190,10 +190,10 @@ function fxMeters(effects) {
   const list = (effects || []).slice(0, 3);
   if (!list.length) return '';
   return `<ul class="pr-fx">${list.map((e) => {
-    const d = Number(e.delta) || 0;
+    const d = Math.round((Number(e.delta) || 0) * 10) / 10;
     const w = Math.min(100, Math.round((Math.abs(d) / 10) * 100));
     const dir = d > 0 ? 'up' : d < 0 ? 'down' : 'level';
-    return `<li class="is-${dir}"><span class="pr-fx-k">${esc(e.meter || e.label || '')}</span><span class="pr-fx-track" aria-hidden="true"><i style="width:${w}%"></i></span><b>${dir === 'up' ? '▲ +' : dir === 'down' ? '▼ −' : '■ '}${esc(e.text || Math.abs(d))}</b></li>`;
+    return `<li class="is-${dir}"><span class="pr-fx-k">${esc(e.meter || e.label || '')}</span><span class="pr-fx-track" aria-hidden="true"><i style="width:${w}%"></i></span><b>${dir === 'up' ? '▲ +' : dir === 'down' ? '▼ −' : '– '}${esc(dir === 'level' ? (e.text || 'no change') : (e.text || Math.abs(d)))}</b></li>`;
   }).join('')}</ul>`;
 }
 /**

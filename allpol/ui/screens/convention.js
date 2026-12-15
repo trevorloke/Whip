@@ -337,5 +337,5 @@ function hallPlate(sc) {
   const venue = /arena|coliseum|stadium|gardens|forum|metro centre|auditorium/i.test(city?.hall || '') ? 'arena' : 'conference_hall';
   const p = venuePicture('event-convention-hall', { venue, size: cap >= 12000 ? 'metropolis' : cap >= 4000 ? 'city' : 'town', night: true });
   const tint = PARTY_TINT[sc.party];
-  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', live: p.live, sizes: '(max-width: 760px) 100vw, 1000px', ...(tint ? { treatment: 'duotone', party: tint } : {}) });
+  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', eager: true, live: p.live, sizes: '(max-width: 760px) 100vw, 1200px', ...(tint ? { treatment: 'duotone', party: tint } : {}) });
 }

@@ -114,7 +114,7 @@ function walk() {
     if (!boxes.length) return;
     const cs = getComputedStyle(el);
     const svgText = !!el.closest('svg');
-    let fg = parse(svgText ? cs.fill : (cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? cs.webkitTextFillColor : cs.color));
+    let fg = o.fg ? parse(o.fg) : parse(svgText ? cs.fill : (cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? cs.webkitTextFillColor : cs.color));
     if (!fg) return;
     const alpha = fg[3] * opacityOf(el) * (svgText ? +cs.fillOpacity || 1 : 1);
     if (alpha < 0.02) return;
@@ -141,6 +141,11 @@ function walk() {
   for (const el of document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), textarea, select')) {
     const v = el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent || '' : el.value || '';
     if (/\S/.test(v)) add(el, v, [el.getBoundingClientRect()]);
+    else if (el.tagName !== 'SELECT') {
+      // an empty field is judged as if typed in (its own colour), and its placeholder in the placeholder's colour
+      add(el, 'typed text', [el.getBoundingClientRect()]);
+      if (el.placeholder) { const pc = getComputedStyle(el, '::placeholder').color; if (pc && pc !== getComputedStyle(el).color) add(el, el.placeholder, [el.getBoundingClientRect()], { fg: pc }); }
+    }
   }
   return { nodes: out, overflow: document.documentElement.scrollWidth > innerWidth ? { scrollWidth: document.documentElement.scrollWidth, innerWidth } : null, height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) };
 }

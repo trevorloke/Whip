@@ -90,7 +90,8 @@ export async function render() {
     const prevRoute = S.route?.name;
     S.route = parse();
     // a new page: strips left from the page before are cleared, and an unanswered question is a cancel
-    if (location.hash !== shownHash) { shownHash = location.hash; clearToasts(); closeDialog(); }
+    let newPage = false;
+    if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); }
     // leaving the game for the Home menu always saves it first (and the title then lists it as it is now)
     if (S.route.name === 'title' && prevRoute !== 'title') { title.enter(); if (S.game) { try { await S.game.flushAutosave(true); } catch { /* storage */ } } }
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
@@ -110,7 +111,16 @@ export async function render() {
     if (inGame) mountShell(root);
     mountCharts(root);
     stampsIn(root);
-    if (!S.keepScroll) { window.scrollTo(0, 0); enter(root.querySelector('#ui-main')); }
+    if (!S.keepScroll) {
+      window.scrollTo(0, 0); enter(root.querySelector('#ui-main'));
+      // a new page: say only its title (the root is no live region) and put focus on its heading
+      if (S.route.name !== prevRoute || newPage) {
+        const h = root.querySelector('#ui-main h1') || root.querySelector('h1');
+        const say = document.getElementById('ui-announce');
+        if (say) say.textContent = (h?.textContent || document.title || '').trim().replace(/\s+/g, ' ');
+        if (h && !document.querySelector('.ui-waiting')) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      }
+    }
     S.keepScroll = false;
   } finally { rendering = false; }
   if (again) { again = false; S.keepScroll = true; await render(); }
@@ -169,7 +179,7 @@ function shell(body) {
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
   <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('ladder', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('rosette', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('map', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('house', { size: 16 })} Home menu: save, export, restart, a new character</a><a href="#settings">${art.icon('gear', { size: 16 })} Settings</a></div>
   ${strip}
-  <div class="ui-layout${drawer ? ' is-single' : ''}${stage ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer ? '' : `<aside class="ui-side" aria-label="This turn">${side()}</aside>`}</div>
+  <div class="ui-layout${drawer ? ' is-single' : ''}${stage ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer ? '' : `<aside class="ui-side${poster ? '' : ' is-slim'}" aria-label="This turn">${side({ full: poster })}</aside>`}</div>
   <footer class="ui-foot"><p><a href="#settings">Credits, privacy and settings</a></p></footer>`;
 }
 /** True on a screen too narrow to carry the margin beside the page (the shell is drawn again when this changes). */

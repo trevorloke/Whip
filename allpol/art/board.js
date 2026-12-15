@@ -29,9 +29,12 @@ export function partyMark(p, size = 28) {
 }
 const delta = (d, { unit = '', places = 0 } = {}) => {
   if (d == null || Number.isNaN(+d)) return '';
-  const v = +d, abs = places ? Math.abs(v).toFixed(places) : Math.abs(Math.round(v));
-  const word = v > 0 ? 'up' : v < 0 ? 'down' : 'no change';
-  return `<span class="sb-delta sb-delta--${v > 0 ? 'up' : v < 0 ? 'down' : 'level'}"><span aria-hidden="true">${v > 0 ? '▲' : v < 0 ? '▼' : '■'}</span> ${v > 0 ? '+' : v < 0 ? '−' : ''}${abs}${unit}<span class="sb-sr"> ${word}</span></span>`;
+  const abs = places ? Math.abs(+d).toFixed(places) : Math.abs(Math.round(+d));
+  // a change that rounds to nothing is no change: a dash in the secondary ink, no triangle, no colour
+  const v = Number(abs) === 0 ? 0 : +d;
+  if (!v) return '<span class="sb-delta sb-delta--level">– no change</span>';
+  const word = v > 0 ? 'up' : 'down';
+  return `<span class="sb-delta sb-delta--${v > 0 ? 'up' : 'down'}"><span aria-hidden="true">${v > 0 ? '▲' : '▼'}</span> ${v > 0 ? '+' : '−'}${abs}${unit}<span class="sb-sr"> ${word}</span></span>`;
 };
 export { delta as deltaText };
 const sr = (caption, head, rows) => `<div class="sb-sr"><table><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -282,8 +285,10 @@ export function stageStrip({ left = null, right = null, chair = null, noise = nu
 /** A small sparkline of marks only (no text): a polyline, the last point dotted. Step mode draws a staircase. */
 export function sparkPath(values = [], { w = 120, h = 32, step = false } = {}) {
   const v = values.filter((x) => x != null && !Number.isNaN(+x)).map(Number);
-  if (v.length < 2) return '';
+  // a trend needs three readings: below that a sparkline is a flat line and a dot
+  if (v.length < 3) return '';
   const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
+  if (hi === lo) return '';   // nothing moved: the tile's 'no change' says it, a flat line would not
   const X = (i) => 2 + ((w - 6) * i) / (v.length - 1), Y = (x) => h - 3 - ((h - 6) * (x - lo)) / span;
   let d = `M${X(0).toFixed(1)} ${Y(v[0]).toFixed(1)}`;
   for (let i = 1; i < v.length; i++) d += step ? `H${X(i).toFixed(1)}V${Y(v[i]).toFixed(1)}` : `L${X(i).toFixed(1)} ${Y(v[i]).toFixed(1)}`;

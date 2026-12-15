@@ -298,7 +298,7 @@ a:hover { color: var(--p-red); }
 .ui-stars { color: var(--p-ink); letter-spacing: 1px; }
 .ui-stars i, .ui-author-stats .ui-stars i { color: transparent; -webkit-text-stroke: 1px var(--p-ink2); }
 /* fields: bond, a hairline, a ring on focus */
-input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="email"], select, textarea { min-height: 44px; padding: 10px 12px; border: 1px solid var(--p-rule); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); font: 400 16px/24px var(--f-sans); box-shadow: none; }
+input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="email"], select, textarea { min-height: 44px; padding: 10px 12px; border: 1px solid var(--p-rule); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); font: 400 16px/24px var(--f-sans); box-shadow: none; }
 textarea, .ui-comp-text, [data-look="night"] .ui-comp-text { background: var(--p-bond); color: var(--p-ink); }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 1px; box-shadow: none; border-color: var(--p-ink); }
 ::placeholder { color: var(--p-ink2); opacity: 1; }
@@ -683,3 +683,5 @@ html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
 @media (max-width: 480px) { .ui-life-like { grid-template-columns: minmax(0, 1fr); } .ui-life-like .ui-poster { max-width: 340px; } }
 @media (min-width: 900px) { .ui-career-grid { grid-template-columns: 344px minmax(0, 1fr); } }
 .ui-career-grid > .ui-poster:has(.ap-sprint) { background: transparent; border: 0; padding: 0; }
+/* the heading that takes focus on a new page carries no ring (it is not a control) */
+h1[tabindex="-1"]:focus { outline: none; }

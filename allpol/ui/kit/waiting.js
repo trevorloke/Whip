@@ -3,7 +3,7 @@
 // small game to play meanwhile: "The whip's count" (name the party of a sitting member, against your own best).
 // Nothing here moves a number in the save. The screen never traps the player: when the turn is ready it goes on by
 // itself, unless a round of the game is under way, in which case it waits for the player to say so.
-import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, longIso, gmMode } from '../core.js';
+import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, gmMode } from '../core.js';
 import { calm } from './wire.js';
 
 const STAGES = [
@@ -65,14 +65,19 @@ export function openWaiting(o = {}) {
   const parties = [...new Set(pool.map((m) => m.party))].filter((p) => pool.filter((m) => m.party === p).length >= 2).slice(0, 5);
   const game = { on: false, score: 0, streak: 0, asked: 0, cur: null, locked: false, best: +prefs.whipBest || 0, left: 0 };
   let stage = 0, lastStep = 0, pass = 1, done = false, go = null, shown = new Set(), fillerI = Math.floor(Math.random() * FILLER.length), closed = false;
-  el.innerHTML = `<div class="ui-waiting-in g-chrome">${art.plate('event-press-hall', { ratio: '4:1', className: 'pr-waiting-plate', sizes: '(max-width: 1040px) 100vw, 1040px' })}<header class="ui-waiting-head"><div><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p></div>
+  el.innerHTML = `<div class="ui-waiting-in g-chrome">${art.plate('event-press-hall', { ratio: '4:1', className: 'pr-waiting-plate', eager: true, sizes: '(max-width: 1040px) 100vw, 1040px' })}<header class="ui-waiting-head"><div><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p></div>
   <div class="ui-waiting-clock pr-towerclock" role="timer" aria-label="Time waited">${towerClock()}<p><b data-w="day"></b><span data-w="elapsed">0:00</span></p></div></header>
   <section class="ui-waiting-stages pr-stagestrip" aria-label="What is happening"><ol data-w="stages">${STAGES.map((x, i) => `<li data-i="${i}"><b>${esc(x.label)}</b></li>`).join('')}</ol><p class="pr-stagestrip-now" data-w="now" aria-live="polite"></p></section>
   <div class="ui-waiting-grid"><section class="ui-waiting-game pr-tally" aria-label="A game while you wait"><h2>While you wait: the whip’s count</h2><div data-w="game"></div></section>
-  <section class="ui-waiting-wirebox" aria-label="On the wire"><h2>On the wire</h2><ul class="ui-waiting-wire pr-wirewin" data-w="wire" aria-live="polite"></ul></section></div>
+  <section class="ui-waiting-wirebox" aria-label="On the wire"><h2>On the wire</h2><ul class="ui-waiting-wire pr-wirewin" data-w="wire" aria-live="polite"><li class="is-quiet">The wire is quiet. The first items come in as the desks file.</li></ul></section></div>
   <footer class="ui-waiting-foot" data-w="foot"><p class="ui-dim">Nothing you do here changes your game. The turn goes on by itself when it is ready.</p></footer></div>`;
   d.body.appendChild(el);
   d.documentElement.classList.add('is-waiting');
+  // a real modal: the page under it is inert (no tabbing or reading behind the overlay) and focus moves in
+  const behind = ['ui-root', 'ui-toasts'].map((id) => d.getElementById(id)).filter(Boolean);
+  const before = d.activeElement;
+  behind.forEach((x) => { x.inert = true; x.setAttribute('aria-hidden', 'true'); });
+  { const h = el.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch { /* old browser */ } } }
   const $ = (k) => el.querySelector(`[data-w="${k}"]`);
 
   // ---------------------------------------------------------------- progress, the clock, the wire
@@ -89,7 +94,7 @@ export function openWaiting(o = {}) {
     // the in-game clock runs through the fortnight: a day every two seconds, the hands sweeping
     const ms = Date.now() - t0;
     const dayN = Math.floor(ms / 2000) % 14;
-    try { $('day').textContent = longIso(isoOf(startWeek + Math.floor(dayN / 7), dayN % 7)).replace(/,? \d{4}$/, ''); } catch { $('day').textContent = weekOfLabel(startWeek); }
+    try { const dt = new Date(`${isoOf(startWeek + Math.floor(dayN / 7), dayN % 7)}T12:00:00Z`); $('day').textContent = `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getUTCDay()]} ${dt.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][dt.getUTCMonth()]}`; } catch { $('day').textContent = weekOfLabel(startWeek); }
     if (!reducedNow()) { const h = (ms / 2000) * 720; $('hh').setAttribute('transform', `rotate(${(h / 12) % 360} ${CX} ${CY})`); $('mh').setAttribute('transform', `rotate(${h % 360} ${CX} ${CY})`); }
     if (game.on && game.left > 0) { game.left--; const c = el.querySelector('[data-w="left"]'); if (c) c.textContent = String(game.left); if (game.left <= 0) endRound(); }
   }
@@ -102,6 +107,7 @@ export function openWaiting(o = {}) {
     if (!line) { line = FILLER[fillerI++ % FILLER.length]; tag = 'Ottawa'; if (shown.has(line)) return; }
     shown.add(line);
     // a teletype window of fixed height: the newest line is typed at the foot and the oldest rolls off the top
+    ul.querySelector('.is-quiet')?.remove();
     ul.insertAdjacentHTML('beforeend', `<li><i>${tag}</i> ${esc(line)}</li>`);
     while (ul.children.length > 5) ul.firstElementChild.remove();
   }
@@ -155,7 +161,11 @@ export function openWaiting(o = {}) {
   });
   el.addEventListener('keydown', (e) => { if (game.on && /^[1-5]$/.test(e.key)) { const p = parties[+e.key - 1]; if (p) answer(p); } });
   intro();
-  function close() { if (closed) return; closed = true; timers.forEach(clearInterval); el.remove(); d.documentElement.classList.remove('is-waiting'); if (open === ctl) open = null; }
+  function close() {
+    if (closed) return; closed = true; timers.forEach(clearInterval); el.remove(); d.documentElement.classList.remove('is-waiting'); if (open === ctl) open = null;
+    behind.forEach((x) => { x.inert = false; x.removeAttribute('aria-hidden'); });
+    try { if (before && before.isConnected) before.focus({ preventScroll: true }); } catch { /* gone */ }
+  }
   function leave() { const f = go; close(); if (f) f(); }
   const ctl = {
     progress(p) {

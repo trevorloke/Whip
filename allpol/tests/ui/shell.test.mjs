@@ -113,7 +113,9 @@ for (const width of [390, 1280]) {
       } else {
         assert.equal(await page.locator('.pr-strip').count(), 0, 'no strip beside a margin');
         const rail = await page.evaluate(() => { const a = document.querySelector('.ui-layout > .ui-side'); const cs = getComputedStyle(a); return { pos: cs.position, max: cs.maxHeight, over: cs.overflowY, boxed: [...a.querySelectorAll('.ui-sidecard')].filter((c) => { const s = getComputedStyle(c); return parseFloat(s.borderLeftWidth) > 0 || s.boxShadow !== 'none'; }).length }; });
-        assert.deepEqual(rail, { pos: 'static', max: 'none', over: 'visible', boxed: 0 }, 'the margin is printed beside the page: no box, no inner scroll');
+        assert.deepEqual(rail, { pos: 'sticky', max: 'none', over: 'visible', boxed: 0 }, 'beside any page but the index the margin is the turn alone, sticky: no box, no inner scroll');
+        assert.equal(await page.locator('.ui-layout > .ui-side .ui-who, .ui-layout > .ui-side .ui-activity').count(), 0, 'People to know and the boards live on the Hill index only');
+        assert.equal(await page.locator('.ui-layout > .ui-side .ui-sidecard--hours a[href="#office/end"]').count(), 1, 'the turn and End the turn stay');
       }
 
       // the index keeps the poster and the whole margin, at any width

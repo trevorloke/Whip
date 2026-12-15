@@ -10,7 +10,7 @@ const EN = 'en';
 import { pollBox } from './poll.js';
 import { cartoon } from '../cartoons.js';
 import { plate } from '../plates.js';
-import { pictureFor, captionCut } from './pictures.js';
+import { pictureFor, captionCut, seasonal } from './pictures.js';
 import { extraEdition, magazineCover } from './extra.js';
 import { cutTile } from '../cuts.js';
 
@@ -38,7 +38,7 @@ const actionBar = (ref, lang, a) => `<nav class="np-acts-wrap" aria-label="Respo
  * wholly inside the frame. No id fits: null (the lead is then type-led).
  */
 export function leadPicture(lead, used, opts = {}) {
-  const id = lead.picture || pictureFor(lead, used);
+  const id = seasonal(lead.picture || pictureFor(lead, used), opts.date || lead.date);
   if (!id) return '';
   const who = lead.photo || null;
   const inset = who ? `<span class="np-inset">${face(who, { size: 'sm', frame: 'news' })}</span>` : '';
@@ -68,7 +68,7 @@ export function frontPage(fp, opts = {}) {
   const tabloid = style === 'tabloid';
   const used = opts.used instanceof Set ? opts.used : new Set();
   const href = typeof opts.articleHref === 'function' ? opts.articleHref : null;
-  const pic = leadPicture(lead, used);
+  const pic = leadPicture(lead, used, { date: fp.date });
   const more = lead.id && href ? `<a class="ap-more" href="${esc(href(lead.id))}">Continued inside ›</a>` : '';
   // the Inside index and the poll box stand at the foot of the lead column: the lead runs to the foot of the page and
   // the column beside it is never the only one with paper left (ui/kit/frontpage.js evens them out once laid out)

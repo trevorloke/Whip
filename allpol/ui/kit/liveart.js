@@ -65,5 +65,8 @@ export function configureLiveArt({ getToken: gt, fetchImpl, baseUrl } = {}) {
   setLiveResolver((kind, slots) => ({ key: slotKey(kind, slots), url: liveArt(kind, slots) }));
 }
 
+/** A live picture whose GET failed: its slot keeps its fallback for the rest of the session and is not asked again. */
+export function forgetLive(url) { if (!url) return; for (const [k, v] of known) if (v === url) known.set(k, null); }
+
 /** Forget everything asked (tests only). */
 export function resetLiveArt() { known.clear(); }

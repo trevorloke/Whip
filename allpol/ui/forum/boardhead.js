@@ -44,6 +44,6 @@ export const boardAddress = (id, cat, hqName) => (id === 'hq' && hqName && /\d/.
 export function boardHead(v) {
   const pid = v.picture?.id || boardPlateId(v.id, v.cat);
   const duo = DUO.has(pid) && PARTY_TINT[v.party];
-  const banner = plate(pid, { ratio: '3:1', className: 'pr-board-banner', sizes: '(max-width: 760px) 100vw, 800px', ...(v.picture?.live ? { live: v.picture.live } : {}), ...(duo ? { treatment: 'duotone', party: PARTY_TINT[v.party] } : {}) });
+  const banner = plate(pid, { ratio: '3:1', className: 'pr-board-banner', eager: true, sizes: '(max-width: 760px) 100vw, 800px', ...(v.picture?.live ? { live: v.picture.live } : {}), ...(duo ? { treatment: 'duotone', party: PARTY_TINT[v.party] } : {}) });
   return `<header class="pr-boardhead"><p class="pr-kicker">${esc(boardAddress(v.id, v.cat, v.name))}</p>${v.seal ? `<div class="pr-boardhead-title">${v.seal}<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1></div>` : `<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1>`}${v.desc ? `<p class="pr-boardhead-desc">${esc(v.desc)}</p>` : ''}${v.live ? `<p class="pr-boardhead-live">${v.live}</p>` : ''}${banner}</header>`;
 }

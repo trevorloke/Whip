@@ -74,6 +74,31 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
 
     // ------------------------------------------------------------ the first turn
     await look('thread');
+    // the sunburst card, alone on the screen, in both looks at both widths (it once kept dark type on a night card)
+    for (const [w, h] of WIDTHS) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const lk of LOOKS) {
+        await setLook(lk);
+        for (const tone of ['blue', 'red', 'green', 'gold']) {
+          await page.evaluate(async (tn) => {
+            document.getElementById('t-no-overlays')?.remove();
+            if (!document.getElementById('t-burst-only')) { const st = document.createElement('style'); st.id = 't-burst-only'; st.textContent = '#ui-root, #ui-toasts { visibility: hidden !important; } .ui-burst, .ui-burst * { animation: none !important; transition: none !important; opacity: 1 !important; }'; document.head.appendChild(st); }
+            const m = await import(new URL('ui/kit/delight.js', location.href));
+            document.querySelectorAll('.ui-burst').forEach((x) => x.remove());
+            const el = m.sunburst('Sworn in!', { moment: 'sworn', tone: tn, sub: 'Member of Parliament for Peterborough' });
+            if (el) el.replaceWith(el.cloneNode(true));   // its own timer would take it away mid-measure
+          }, tone);
+          await page.waitForTimeout(60);
+          assert.equal(await page.locator('.ui-burst-word').count(), 1, 'a sunburst is up to be measured');
+          const r = await audit(page, { families: FAMILIES });
+          checked += r.checked;
+          for (const f of r.failures) findings.push({ route: `burst/${tone}`, look: lk, width: w, ...f });
+        }
+        await page.evaluate(() => { document.querySelectorAll('.ui-burst').forEach((x) => x.remove()); document.getElementById('t-burst-only')?.remove(); });
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await setLook('poster');
     await go('#index', '.ui-main', 'index');
     await go('#board/commons', '.ui-main', 'board/commons');
     await go('#board/bank', '.ui-main', 'board/bank');

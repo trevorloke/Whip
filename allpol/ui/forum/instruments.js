@@ -24,11 +24,13 @@ function bank() {
   const f = figOf('bank', 'bank');
   if (!f) return '';
   const H = f.hist || [];
-  const pts = H.map((h) => ({ v: h.rate, label: shortWeek(h.week) }));
+  // one point per date on the axis (two readings in one turn share a label): the later one stands
+  const pts = H.map((h) => ({ v: h.rate, label: shortWeek(h.week) })).filter((p, i, a) => i === a.length - 1 || p.label !== a[i + 1].label);
   // drawn at the width it is shown, so its 12px labels stay 12px: one for phones, one for the desk
   const chart = pts.length > 1 ? `<div class="pr-instr-w pr-instr-w--narrow">${art.stepLine({ points: pts, width: 358, height: 150, title: 'Bank Rate', unit: '%', places: 2 })}</div><div class="pr-instr-w pr-instr-w--wide">${art.stepLine({ points: pts, width: 720, height: 180, title: 'Bank Rate', unit: '%', places: 2 })}</div>` : '';
   const move = f.now.move ? `${f.now.move > 0 ? '▲ up' : '▼ down'} ${Math.abs(f.now.move).toFixed(2)} this week` : 'unchanged this week';
-  return frame('bank', 'The Bank Rate', `<p class="pr-instr-big"><b>${(+f.now.rate).toFixed(2)}%</b><span>${esc(move)}</span></p>${chart}${econStrip(f.now, H)}`);
+  const first = pts.length > 1 ? '' : '<p class="pr-instr-first">The first reading this turn: the chart starts with the next announcement.</p>';
+  return frame('bank', 'The Bank Rate', `<p class="pr-instr-big"><b>${(+f.now.rate).toFixed(2)}%</b><span>${esc(move)}</span></p>${chart}${first}${econStrip(f.now, H)}`);
 }
 
 // ------------------------------------------------------------------------------------------------ the Court

@@ -310,3 +310,15 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 .np-obj--poll .ap-pollbox .ap-pollbox-date { color: var(--a-ink2); }
 .np-rack .ui-rack-item > :first-child { overflow: hidden; }
 .np-rack .ui-rack-name { position: relative; z-index: 2; }
+
+/* repair: the rack's papers stand on their shelf and the shelf rule runs above the name, never through it */
+.np-rack .ui-rack-item { justify-content: flex-end; }
+.np-rack .ui-rack-item::after { content: none; }
+.np-rack .ui-rack-item > .ui-rack-name { position: relative; padding-top: 10px; }
+.np-rack .ui-rack-item > .ui-rack-name::before { content: ''; position: absolute; left: -10px; right: -10px; top: 0; height: 4px; background: #9AA3B5; border-radius: 2px; }
+/* the briefs under a card's lead are a left-set list, bullets beside their lines */
+.ap-briefs { text-align: left; padding-left: 1.1em; }
+/* the newsstand's own tabs: a row that scrolls, with a fade at the edge to say so */
+.ui-subtabs { flex-wrap: nowrap; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); padding-right: 32px; }
+.ui-subtabs a { scroll-snap-align: start; }
+@media (min-width: 1000px) { .ui-subtabs { flex-wrap: wrap; -webkit-mask-image: none; mask-image: none; padding-right: 2px; } }

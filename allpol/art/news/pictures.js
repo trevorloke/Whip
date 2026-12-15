@@ -41,7 +41,7 @@ const WORDS = [
 ];
 
 /** Every wire slot the papers can use. */
-export const WIRE_IDS = [...new Set([...Object.values(ISSUE_PICTURES), ...Object.values(TOPIC_PICTURES), ...WORDS.map((w) => w[1])])];
+export const WIRE_IDS = [...new Set([...Object.values(ISSUE_PICTURES), ...Object.values(TOPIC_PICTURES), ...WORDS.map((w) => w[1]), 'wire-hill-lawn'])];
 
 const norm = (x) => String(x || '').trim().toLowerCase().replace(/[^a-z_ ]+/g, ' ').replace(/\s+/g, '_');
 
@@ -73,6 +73,18 @@ export function pictureFor(story, usedIds) {
   const id = pictureCandidates(story).find((x) => !used.has(x)) || null;
   if (id && usedIds instanceof Set) usedIds.add(id);
   return id;
+}
+
+/**
+ * The Hill picture follows the season (the June front page once showed a snowbound Parliament): the snow picture
+ * only from December to March, the green lawn the rest of the year. `date` is an ISO date or a Date; without one
+ * the id is returned as it is.
+ */
+export function seasonal(id, date) {
+  if (id !== 'wire-hill-snow' && id !== 'wire-hill-lawn') return id;
+  const m = date instanceof Date ? date.getMonth() + 1 : Number(String(date || '').slice(5, 7));
+  if (!m) return id;
+  return m === 12 || m <= 3 ? 'wire-hill-snow' : 'wire-hill-lawn';
 }
 
 /** A caption cut to a measure, ending with an ellipsis when cut (at a word boundary). */

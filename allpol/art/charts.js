@@ -51,6 +51,12 @@ export function spread(ys, gap, lo, hi) {
 export function trend(o = {}) {
   const S = o.series || [];
   const names = o.names || {};
+  // one reading is not a trend: the figures, and a line that says the chart starts with the next reading
+  if (S.length < 2) {
+    const one = S[0] || { vals: {} };
+    const ps1 = (o.parties || partyOrder(one.vals || {})).filter((p) => one.vals?.[p] != null && one.vals[p] > 0.4);
+    return `<figure class="ch ch-trend ch-first" aria-label="${esc(o.caption || 'The polls')}"><ul class="ch-first-figs">${ps1.map((p) => `<li><i class="ch-first-mark" style="--m:${markOf(p)}"></i><span>${esc(shortName(p, names))}</span><b>${esc(f1(one.vals[p]))}${o.unit === 'seats' ? '' : '%'}</b></li>`).join('')}</ul><figcaption class="ch-cap">${esc(one.label ? `${one.label}: the first reading. ` : 'The first reading. ')}The line starts with the next one.</figcaption></figure>`;
+  }
   const W = Math.max(280, Math.round(o.width || 640));
   const narrow = W < 480;
   const H = Math.round(o.height || Math.max(220, Math.min(360, W * 0.5)));
@@ -75,9 +81,10 @@ export function trend(o = {}) {
   const step = Math.max(1, Math.ceil(S.length / fit));
   S.forEach((s, i) => { if ((S.length - 1 - i) % step === 0 && s.label) out.push(`<text x="${n(X(i))}" y="${H - 8}" text-anchor="${i === S.length - 1 ? 'end' : 'middle'}" font-size="12" ${FONT} class="ch-dim">${esc(s.label)}</text>`); });
   // the last election, dotted, per party
-  if (o.baseline?.vals) for (const p of ps) { const v = +o.baseline.vals[p]; if (v > 0) out.push(`<path d="M${pad.l} ${n(Y(v))}H${W - pad.r}" style="stroke:${markOf(p)}" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round" opacity="0.9"/>`); }
+  let baseDrawn = false, bandDrawn = false;
+  if (o.baseline?.vals) for (const p of ps) { const v = +o.baseline.vals[p]; if (v > 0) baseDrawn = true; if (v > 0) out.push(`<path d="M${pad.l} ${n(Y(v))}H${W - pad.r}" style="stroke:${markOf(p)}" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round" opacity="0.9"/>`); }
   // the band of error at the end
-  for (const [i, p] of ps.entries()) { const b = o.band?.[p]; if (b && S.length > 1) { const x0 = X(Math.max(0, S.length - 1 - Math.max(1, Math.round(S.length * 0.15)))); out.push(`<rect x="${n(x0)}" y="${n(Y(b[1]))}" width="${n(X(S.length - 1) - x0)}" height="${n(Math.max(1, Y(b[0]) - Y(b[1])))}" fill="url(#${uid}-${i})" opacity="0.8"/>`); } }
+  for (const [i, p] of ps.entries()) { const b = o.band?.[p]; if (b && S.length > 2) { bandDrawn = true; const x0 = X(Math.max(0, S.length - 1 - Math.max(1, Math.round(S.length * 0.15)))); out.push(`<rect x="${n(x0)}" y="${n(Y(b[1]))}" width="${n(X(S.length - 1) - x0)}" height="${n(Math.max(1, Y(b[0]) - Y(b[1])))}" fill="url(#${uid}-${i})" opacity="0.8"/>`); } }
   // lines
   const ends = [];
   ps.forEach((p, i) => {
@@ -97,7 +104,7 @@ export function trend(o = {}) {
   ev.forEach((e, k) => { const at = Math.max(0, Math.min(S.length - 1, e.at ?? S.length - 1)); const x = X(at) - (ev.filter((z, j) => j > k && (z.at ?? S.length - 1) === (e.at ?? S.length - 1)).length * 18); out.push(`<g class="ch-ev"><path d="M${n(x)} ${pad.t}V${H - pad.b}" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3" opacity="0.45"/><circle cx="${n(x)}" cy="${pad.t - 10}" r="9" class="ch-ink"/><text x="${n(x)}" y="${pad.t - 6}" text-anchor="middle" font-size="12" font-weight="800" ${FONT} class="ch-on-ink">${k + 1}</text></g>`); });
   const last = S[S.length - 1];
   const title = o.title || `Polling ${o.unit === 'seats' ? 'seats' : 'average'}${last?.label ? `, ${last.label}` : ''}: ${ps.map((p) => `${shortName(p, names)} ${f1(last?.vals?.[p] ?? 0)}`).join(', ')}`;
-  const key = `<ul class="ch-key">${ps.map((p, i) => `<li><svg width="34" height="12" aria-hidden="true"><path d="M2 6H32" style="stroke:${markOf(p)}" stroke-width="3"${styleOf(p, i).dash ? ` stroke-dasharray="${styleOf(p, i).dash}"` : ''}/></svg>${esc(partyFull(p, names))}</li>`).join('')}${o.baseline?.vals ? `<li><svg width="34" height="12" aria-hidden="true"><path d="M2 6H32" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/></svg>${esc(o.baseline.label || 'The last election')}</li>` : ''}${(o.campaigns || []).length ? '<li><i class="ch-key-camp"></i>Campaign</li>' : ''}${o.band ? '<li><i class="ch-key-band"></i>Margin of error</li>' : ''}</ul>`;
+  const key = `<ul class="ch-key">${ps.map((p, i) => `<li><svg width="34" height="12" aria-hidden="true"><path d="M2 6H32" style="stroke:${markOf(p)}" stroke-width="3"${styleOf(p, i).dash ? ` stroke-dasharray="${styleOf(p, i).dash}"` : ''}/></svg>${esc(partyFull(p, names))}</li>`).join('')}${baseDrawn ? `<li><svg width="34" height="12" aria-hidden="true"><path d="M2 6H32" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/></svg>${esc(o.baseline.label || 'The last election')}</li>` : ''}${(o.campaigns || []).length ? '<li><i class="ch-key-camp"></i>Campaign</li>' : ''}${bandDrawn ? '<li><i class="ch-key-band"></i>Margin of error</li>' : ''}</ul>`;
   return `<figure class="ch ch-trend" aria-label="${esc(title)}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="ch-svg" role="img" aria-label="${esc(title)}">${out.join('')}</svg>${key}`
     + `${ev.length ? `<ol class="ch-events">${ev.map((e) => `<li>${esc(e.text)}</li>`).join('')}</ol>` : ''}`
     + sr(o.caption || 'The polls, week by week', ['When', ...ps.map((p) => partyFull(p, names))], S.map((s) => [s.label || '', ...ps.map((p) => (s.vals?.[p] == null ? '' : `${f1(s.vals[p])}%`))])) + '</figure>';

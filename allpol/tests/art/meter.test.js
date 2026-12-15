@@ -14,7 +14,7 @@ test('the bar meter: label, value, track; the change is a triangle and a signed 
   assert.match(down, /is-down">▼ −2\.5</);
   assert.match(down, /aria-valuetext="Donors: 30, down 2\.5"/);
   assert.ok(!down.includes('pr-meter-tick'), 'no tick when last turn is not known');
-  assert.match(meter(0.4, { kind: 'bar', label: 'Whip', delta: 0 }), /is-level">■ 0</);
+  assert.match(meter(0.4, { kind: 'bar', label: 'Whip', delta: 0 }), /is-level">– no change</);
 });
 
 test('the bar meter: never a row without a track; text is escaped; a value in words; a count-up', () => {

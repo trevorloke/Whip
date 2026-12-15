@@ -58,7 +58,7 @@ export function heroMood({ month = 5, sitting = false, night = false } = {}) {
 }
 export function heroScene(opts = {}) {
   // the mood hook: a season names the header's picture slot (its drawn cut until a picture lands; no text over it)
-  if (HERO_PLATES[opts.mood] && opts.plate) return plate(HERO_PLATES[opts.mood], { ratio: '4:1', className: 'pr-hero-plate', sizes: '100vw' });
+  if (HERO_PLATES[opts.mood] && opts.plate) return plate(HERO_PLATES[opts.mood], { ratio: '4:1', className: 'pr-hero-plate', sizes: '100vw', eager: true });
   const night = opts.mood === 'night';
   const sky = night ? '#17254a' : opts.mood === 'sitting' ? '#24529e' : P.blue;
   const sun = night ? '#e9d79a' : P.sun;
