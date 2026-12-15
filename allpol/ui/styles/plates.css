@@ -98,3 +98,5 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 @media (min-width: 760px) { .pl-inset { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); } }
 /* The boarding pass's postcard. */
 .pl.pl-postcard { max-width: 360px; margin: 0 0 12px; border: 1px solid var(--p-ink); }
+/* a duotone slot shows its drawn cut the same way: greyscale, multiplied over the party tint */
+.pl--duotone > :not(.pl-img) { filter: grayscale(1) contrast(1.05); mix-blend-mode: multiply; }

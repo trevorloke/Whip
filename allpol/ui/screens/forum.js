@@ -17,6 +17,7 @@ import { confirmDialog } from '../kit/dialog.js';
 import { boardHead } from '../forum/boardhead.js';
 import { ridingPicture } from '../kit/liveslots.js';
 import { swingNoise } from '../kit/board.js';
+import { catBand } from '../forum/places.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -35,8 +36,28 @@ export function render({ sub, args }) {
 function index() {
   const s = st();
   const d = g().view('desk');
-  const cats = indexView().map((c) => ({ ...c, boards: c.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b)) }));
-  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>the forum: every room on and off Parliament Hill · ${esc(turnOfLabel(s.week))}</small></h2>${toolbar()}${applaudedPanel()}${K.boardIndex(cats)}${K.legend()}</section>`;
+  const c = ctxLite();
+  const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 759px)').matches;
+  const pos = c.p.position || 'mp';
+  const cats = indexView().map((cat) => {
+    const boards = cat.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b));
+    const band = catBand(cat.id, { position: pos, riding: c.r, prov: c.prov, party: c.p.party });
+    const bandHtml = band ? art.plate(band.id, { ratio: '4:1', className: 'pr-cat-band', sizes: '(max-width: 760px) 100vw, 600px', ...(band.duo ? { treatment: 'duotone', party: band.duo } : {}) }) : '';
+    const logo = cat.id === 'party' && c.p.party && art.PARTY[c.p.party] ? `<span class="pr-cat-logo">${art.emblem(c.p.party, { size: 24 })}</span>` : '';
+    const extra = cat.id === 'parliament' ? houseStrip() : '';
+    // on a phone the strips are closed, except the player's party, Parliament and anything with something new
+    const collapsed = narrow && !['party', 'parliament'].includes(cat.id) && !boards.some((b) => b.unread);
+    return { ...cat, boards, band: bandHtml, logo, extra, collapsed };
+  });
+  return `${briefing(d)}<section class="ui-index"><h2 class="ui-sec"><span>The Hill</span><small>every room on and off Parliament Hill · ${esc(turnOfLabel(s.week))}</small></h2>${toolbar()}${applaudedPanel()}${K.boardIndex(cats)}${K.legend()}</section>`;
+}
+/** The House in one bar, for the Parliament strip of the index: the Big Board's seat bar, the majority notch. */
+function houseStrip() {
+  let seats = null;
+  try { seats = g().view('house').seats; } catch { seats = null; }
+  if (!seats) return '';
+  const vac = +(seats.vacant || 0);
+  return `<div class="pr-cat-seats">${K.seatBar(seats, { total: 282, majority: Math.floor((282 - vac) / 2) + 1 })}</div>`;
 }
 function hookHref(h) {
   const a = h.action || {};
@@ -76,21 +97,24 @@ function hookLabel(h) {
   }
   return h.label;
 }
+/** The briefing as a typed memo from the player's own office: 'Order of the day', three items, then where they stand. */
 function briefing(d) {
-  const s = st();
+  const s = st(), p = s.player;
   const sb = d.stateBlock || {};
-  const conf = (sb.confidence || []).map((c) => `<li>${art.meter(c.value / 100, { kind: 'bar', label: c.label, band: c.band })}</li>`).join('');
+  const conf = (sb.confidence || []).map((c) => `<li>${art.meter(c.value / 100, { kind: 'bar', label: c.label, band: c.band, valueText: String(Math.round(c.value)) })}</li>`).join('');
   const digest = [...(d.briefing.digest || []), ...(d.briefing.houseBusiness || [])].slice(0, 5);
   const line = (x) => (typeof x === 'string' ? x : x.text || x.headline || (x.motion ? (x.id === 'V-1979-12-13' ? `Thursday 13 December, late in the evening: the House votes on ${x.motion.replace(/\s*\(non-confidence\)$/, '')}. If it carries, the government falls.` : `${x.confidence ? 'A confidence vote' : 'A recorded division'} ${x.week > s.week ? 'next week' : 'this week'}${x.dateLabel ? `, ${x.dateLabel}` : ''}: ${x.motion}.`) : ''));
   const paras = digest.map(line).filter(Boolean);
-  const narrative = (paras.length ? paras : [openingLine(s.week, d)]).map((t) => `<p>${esc(t)}</p>`).join('');
-  const tone = (h) => (h.action?.type === 'compose' ? ['quill', 'lib'] : h.action?.type === 'card' ? ['star', 'gold'] : h.action?.type === 'vote' ? ['ballot_box', 'green'] : ['telephone', 'pc']);
-  const hooks = (d.hooks || []).slice(0, 6).map((h) => { const [ic, col] = tone(h); return `<li><a class="ui-hook ui-hook--${col}" href="${hookHref(h)}"><span class="ui-hook-ic">${art.icon(ic, { size: 22 })}</span><span>${esc(hookLabel(h))}</span><b aria-hidden="true">›</b></a></li>`; }).join('');
+  const lede = (paras.length ? paras : [openingLine(s.week, d)]).slice(0, 2).map((t) => `<p>${esc(t)}</p>`).join('');
+  const items = (d.hooks || []).slice(0, 3).map((h, i) => `<li><a class="ui-hook pr-od-item" href="${hookHref(h)}"><span class="pr-od-n" aria-hidden="true">${i + 1}.</span><span>${esc(hookLabel(h))}</span><b aria-hidden="true">›</b></a></li>`).join('');
   const bc = d.bigCall;
-  const big = bc ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#cf2a2f', size: 96 })}<div><b>${esc(bc.title || bc.label || '')}</b>${bc.text ? `<p>${esc(bc.text)}</p>` : ''}<a class="ui-btn ui-btn--gold" href="${bc.voteId ? `#vote/${bc.voteId}` : bc.action?.type === 'screen' && String(bc.action.ref).startsWith('vote:') ? `#vote/${String(bc.action.ref).slice(5)}` : bc.action?.type === 'compose' ? composeHref(bc.action.ref) : '#house'}">Decide ›</a></div></div>` : '';
-  return `<section class="ui-briefing" aria-label="This turn's briefing"><div class="ui-briefing-text"><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>This turn on the Hill</h1>${narrative}</div>
-  <div class="ui-briefing-plate"><h2>On your plate</h2>${hooks ? `<ul class="ui-hooks">${hooks}</ul>` : '<p class="ui-dim">A quiet desk. Read the boards, ring someone, or plan the fortnight.</p>'}<a class="ui-btn ui-btn--ink ui-btn--wide" href="#office">${art.icon('lamp', { size: 18 })} Plan the turn in My Office</a></div>
-  ${conf || sb.gallup ? `<div class="ui-briefing-state">${sb.gallup?.national ? `<p class="ui-gallup">The latest Gallup (published ${esc(weekOfLabel(sb.gallup.week))}): ${Object.entries(sb.gallup.national).filter(([k, v]) => typeof v === 'number' && k !== 'OTH').map(([k, v]) => `${esc(PARTY_SHORT[k] || k)} ${Math.round(v)}%`).join(' · ')}</p>` : ''}<ul class="ui-conf">${conf}</ul>${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : ''}${big}</section>`;
+  const big = bc ? `<div class="ui-bigcall">${art.stamp('BIG CALL', { tone: '#B3201A', size: 96 })}<div><b>${esc(bc.title || bc.label || '')}</b>${bc.text ? `<p>${esc(bc.text)}</p>` : ''}<a class="ui-btn ui-btn--gold" href="${bc.voteId ? `#vote/${bc.voteId}` : bc.action?.type === 'screen' && String(bc.action.ref).startsWith('vote:') ? `#vote/${String(bc.action.ref).slice(5)}` : bc.action?.type === 'compose' ? composeHref(bc.action.ref) : '#house'}">Decide ›</a></div></div>` : '';
+  const from = { mp: 'Your Hill office', candidate: 'Your campaign office', senator: 'Your Senate office', media: 'The Press Gallery desk' }[p.position || 'mp'] || 'Your office';
+  const gallup = sb.gallup?.national ? `<p class="ui-gallup">Gallup, published ${esc(weekOfLabel(sb.gallup.week))}: ${Object.entries(sb.gallup.national).filter(([k, v]) => typeof v === 'number' && k !== 'OTH').map(([k, v]) => `${esc(PARTY_SHORT[k] || k)} ${Math.round(v)}%`).join(' · ')}</p>` : '';
+  const state = conf || gallup ? `<div class="ui-briefing-state"><h2>Where you stand</h2><ul class="ui-conf">${conf}</ul>${gallup}${sb.promises?.length ? `<p class="ui-dim">${plural(sb.promises.length, 'promise')} outstanding.</p>` : ''}</div>` : '';
+  return `<section class="ui-briefing pr-od" aria-label="This turn's briefing"><div class="pr-od-memo g-stock stock--bond"><div class="ui-briefing-text"><p class="pr-od-k">Memorandum</p><h1>Order of the day</h1><dl class="pr-od-to"><dt>To</dt><dd>${esc(p.name || '')}</dd><dt>From</dt><dd>${esc(from)}</dd><dt>Date</dt><dd>${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</dd></dl><div class="pr-od-lede">${lede}</div></div>
+  <div class="ui-briefing-plate">${items ? `<ol class="ui-hooks pr-od-items">${items}</ol>` : '<p class="pr-od-quiet">A quiet desk. Read the boards, ring someone, or plan the fortnight.</p>'}<a class="ui-btn ui-btn--ink" href="#office">${art.icon('lamp', { size: 18 })} Plan the turn in My Office</a></div></div>
+  ${state}${big}</section>`;
 }
 const PARTY_SHORT = { PC: 'PC', LIB: 'Liberal', NDP: 'NDP', SC: 'Créditiste' };
 function openingLine(week, d) {
@@ -324,11 +348,12 @@ function mostApplauded(n = 5) {
   const seen = new Set();
   return out.filter((x) => (seen.has(x.t.id) ? false : seen.add(x.t.id))).slice(0, n);
 }
-function applaudedPanel() {
-  const top = mostApplauded();
+function applaudedPanel(n = 3) {
+  const top = mostApplauded(n);
   if (!top.length) return '';
-  const line = (x) => { const body = Array.isArray(x.p.body) ? x.p.body.join(' ') : String(x.p.body || ''); const cut = body.length > 110 ? `${body.slice(0, 107).replace(/\s+\S*$/, '')}…` : body; return `<li><a href="#thread/${esc(x.t.id)}">${esc(x.t.title || '')}</a> <span class="ui-dim">· ${esc(x.p.author?.name || '')} · ${x.n} hear, hear</span><br><small>${esc(cut)}</small></li>`; };
-  return `<section class="ui-panel ui-applauded" data-panel="applauded"><h2 class="ui-sec"><span>Most applauded this week</span></h2><ul class="ui-plain">${top.map(line).join('')}</ul></section>`;
+  const clip1 = (x) => { const body = Array.isArray(x.p.body) ? x.p.body.join(' ') : String(x.p.body || ''); return body.length > 150 ? `${body.slice(0, 147).replace(/\s+\S*$/, '')}…` : body; };
+  const one = (x) => `<li class="pr-clip"><figure class="pr-clip-who">${art.face(x.p.author, { size: 40, frame: 'card' })}<figcaption><b>${esc(x.p.author?.name || '')}</b><span>${esc(x.t.title || '')}</span></figcaption></figure><blockquote class="pr-clip-q"><p>${esc(clip1(x))}</p></blockquote><p class="pr-clip-n"><a href="#thread/${esc(x.t.id)}">Read it</a><span><b>${x.n}</b> hear, hear</span></p></li>`;
+  return `<section class="ui-applauded pr-clips" data-panel="applauded"><h2 class="ui-sec"><span>Most applauded this week</span></h2><ul>${top.map(one).join('')}</ul></section>`;
 }
 function newThreads() { primeRead(); const wk = st().week; return allThreads().filter((t) => isUnread(t) && t.lastWeek >= wk - 1); }
 // a new character starts with only the few threads that matter unread (the welcome, the arrival, home), not the

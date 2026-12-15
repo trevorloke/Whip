@@ -115,12 +115,17 @@ test('posts carry the author sidebar, the career signature and a Hear, hear! cou
   assert.doesNotMatch(esc, /<script>|<b>x<\/b>/);
 });
 
-test('the board index and thread list render as poster panels', () => {
+test('the board index is strips on an ink rule, and thread lists render', () => {
   const idx = K.boardIndex([{ id: 'hill', title: 'Arriving on the Hill', boards: [{ id: 'clerk', name: "The Clerk's Office", desc: 'Swearing-in.', threads: 3, posts: 6, unread: true }, { id: 'pmo', name: "The Prime Minister's Office", locked: { reason: 'PMO staff only.' }, private: true }] }]);
-  assert.match(idx, /class="ui-boards"/);
-  assert.match(idx, /class="ui-cat ui-cat--0"/);
+  assert.match(idx, /class="ui-boards pr-index"/);
+  assert.match(idx, /class="ui-cat pr-cat"/);
+  assert.doesNotMatch(idx, /ui-cat--\d/, 'no rotating colour bars');
+  assert.match(idx, /1 new/, 'the unread count on the strip');
   assert.equal(count(idx, /<li class="ui-board/g), 2);
   assert.match(idx, /PMO staff only\./);
+  // a board with threads never says 'No posts yet', even when no latest post is known
+  assert.doesNotMatch(K.boardRow({ id: 'x', name: 'X', threads: 2, posts: 0 }), /No posts yet/);
+  assert.match(K.boardRow({ id: 'x', name: 'X', threads: 0, posts: 0 }), /No posts yet/);
   const tl = K.threadList({ board: { id: 'clerk', name: "The Clerk's Office" }, threads: [{ id: 't1', title: 'Welcome', sticky: true, starter: { id: 'a', name: 'A' } }, { id: 't2', title: 'Second', starter: { id: 'b', name: 'B' } }], page: 1, pages: 2, base: '#board/clerk/' });
   assert.match(tl, /class="ui-tlist"/);
   assert.match(tl, /ui-trow-sep/);

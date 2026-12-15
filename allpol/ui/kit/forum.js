@@ -36,22 +36,34 @@ export function pager(page, pages, base = '#page/') {
 }
 
 // ------------------------------------------------------------------------------------------------ the board index
-/** boardRow(Board) → html: illustrated tile, name, description, sub-boards, counts and the latest post. */
+/**
+ * boardRow(Board) → html: two lines. The board's cut at 28px, its name and an unread dot, the counts at the right;
+ * under it, the latest thread (or, with none, the reason the door is shut or the board's line). A board with
+ * threads never says 'No posts yet'. Sub-boards are a quiet text row.
+ */
 export function boardRow(b) {
-  const latest = b.latest && b.latest.who
-    ? `<div class="ui-latest">${face(b.latest.who, { size: 'xs', frame: 'card' })}<div><a class="ui-latest-title" href="#thread/${esc(b.latest.threadId || '')}">${esc(b.latest.threadTitle || '')}</a><span>by ${nameTag(b.latest.who)}</span><time>${esc(b.latest.at || '')}</time></div></div>`
-    : b.latest && b.latest.threadTitle ? `<div class="ui-latest"><div><a class="ui-latest-title" href="#thread/${esc(b.latest.threadId || '')}">${esc(b.latest.threadTitle)}</a><time>${esc(b.latest.at || '')}</time></div></div>`
-    : `<div class="ui-latest ui-latest--none">${b.locked ? 'Closed to you' : (b.posts || b.threads) ? '' : 'No posts yet'}</div>`;
-  const sub = (b.sub || []).length ? `<div class="ui-subboards">${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}${s.plain ? ` title="${esc(s.plain)}"` : ''}>${esc(s.name)}</a>`).join('')}</div>` : '';
-  const lock = b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 12 })} ${esc(b.locked.reason || 'Locked')}</p>` : '';
-  return `<li class="ui-board${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}">${boardTile(b.id, { unread: b.unread, locked: b.locked, icon: b.locked ? 'lock' : null })}<div class="ui-board-main"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}">${esc(b.name)}</a>${b.unread ? '<span class="ui-new">New</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}<p class="ui-board-desc">${esc(b.desc || '')}</p>${sub}${lock}</div><div class="ui-board-counts"><span><b>${esc(b.threads ?? 0)}</b> thread${(b.threads ?? 0) === 1 ? '' : 's'}</span><span><b>${esc(b.posts ?? 0)}</b> post${(b.posts ?? 0) === 1 ? '' : 's'}</span></div>${latest}</li>`;
+  const n = Number(b.threads ?? 0) || 0, np = Number(b.posts ?? 0) || 0;
+  const lt = b.latest;
+  const meta = b.locked ? `<span class="pr-brow-lock">${icon('lock', { size: 12 })} ${esc(b.locked.reason || 'Closed to you')}</span>`
+    : lt && lt.threadTitle ? `<a class="ui-latest-title" href="${lt.threadId ? `#thread/${esc(lt.threadId)}` : esc(b.href || `#board/${b.id}`)}">${esc(lt.threadTitle)}</a>${lt.who && lt.who.name ? `<span class="pr-brow-by"> · ${esc(lt.who.name)}</span>` : ''}${lt.at ? `<time> · ${esc(lt.at)}</time>` : ''}`
+    : n || np ? `<span>${esc(b.desc || `${n} thread${n === 1 ? '' : 's'}`)}</span>` : '<span class="ui-latest--none">No posts yet</span>';
+  const sub = (b.sub || []).length ? `<p class="ui-subboards pr-brow-sub"><span class="pr-brow-subk">Also</span> ${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}${s.plain ? ` title="${esc(s.plain)}"` : ''}>${esc(s.name)}${s.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr"> (new)</span>' : ''}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : '';
+  const counts = b.locked ? '' : `<span class="ui-board-counts" aria-label="${n} thread${n === 1 ? '' : 's'}, ${np} post${np === 1 ? '' : 's'}"><b>${n}</b><span aria-hidden="true"> · </span><span class="pr-brow-np">${np} post${np === 1 ? '' : 's'}</span></span>`;
+  return `<li class="ui-board pr-brow${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}">${boardTile(b.id, { unread: b.unread, locked: b.locked })}<div class="ui-board-main"><p class="pr-brow-l1"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}"${b.desc ? ` title="${esc(b.desc)}"` : ''}>${esc(b.name)}</a>${b.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr">New posts</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}${counts}</p><p class="ui-latest pr-brow-l2">${meta}</p>${sub}</div></li>`;
 }
-/** boardIndex([Category]) → html: collapsible poster panels of board rows. */
+/**
+ * boardIndex([Category]) → html: one strip per category. A strip has its name on an ink rule (with the unread count
+ * when it is closed), then, inside, its picture band (c.band, html), a short line, anything the screen adds (c.extra)
+ * and its board rows. c.logo is set before the title (the party's real logo); c.collapsed closes the strip.
+ */
 export function boardIndex(cats) {
-  return `<div class="ui-boards">${(cats || []).map((c, i) => `<details class="ui-cat ui-cat--${i % 5}" data-cat="${esc(c.id)}"${c.collapsed ? '' : ' open'}><summary class="ui-cat-head"><span class="ui-cat-title">${esc(c.title)}</span>${c.desc ? `<span class="ui-cat-desc">${esc(c.desc)}</span>` : ''}<span class="ui-cat-cols" aria-hidden="true"><span>Threads</span><span>Latest</span></span></summary><ul class="ui-board-list">${(c.boards || []).map(boardRow).join('')}</ul></details>`).join('')}</div>`;
+  return `<div class="ui-boards pr-index">${(cats || []).map((c) => {
+    const fresh = (c.boards || []).filter((b) => b.unread).length;
+    return `<details class="ui-cat pr-cat" data-cat="${esc(c.id)}"${c.collapsed ? '' : ' open'}><summary class="ui-cat-head"><span class="ui-cat-title">${c.logo || ''}<span>${esc(c.title)}</span></span>${fresh ? `<span class="pr-cat-n"><i class="pr-dot" aria-hidden="true"></i>${fresh} new</span>` : ''}</summary>${c.band || ''}${c.desc ? `<p class="ui-cat-desc">${esc(c.desc)}</p>` : ''}${c.extra || ''}<ul class="ui-board-list">${(c.boards || []).map(boardRow).join('')}</ul></details>`;
+  }).join('')}</div>`;
 }
 export function legend() {
-  return `<ul class="ui-legend" aria-label="Legend"><li><span class="ui-new">New</span> New posts since you looked</li><li>${icon('lock', { size: 14 })} Closed to you, with the reason</li><li><span class="ui-chip ui-chip--private">Private</span> Members only</li></ul>`;
+  return `<ul class="ui-legend" aria-label="Legend"><li><i class="pr-dot" aria-hidden="true"></i> New posts since you looked</li><li>${icon('lock', { size: 14 })} Closed to you, with the reason</li><li><span class="ui-chip ui-chip--private">Private</span> Members only</li></ul>`;
 }
 
 // ------------------------------------------------------------------------------------------------ thread lists

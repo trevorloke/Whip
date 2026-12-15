@@ -15,3 +15,97 @@
 .pr-subrow-k { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
 .pr-subrow ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
 .pr-subrow a { font: 600 14px/20px var(--f-sans); color: var(--p-blue); }
+
+/* ============================================================ the Hill index (batch 6)
+   The briefing is a typed memo from the player's own office ('Order of the day': three items) beside 'Where you
+   stand' (the one meter, with numbers). Each category is a strip: its name on a 3px ink rule, its picture band,
+   two-line board rows with the board's cut at 28px. Two columns of strips from 1000px. */
+.ui-briefing.pr-od { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; border-top: 0; padding: 0; margin: 0 0 32px; background: transparent; color: var(--p-ink); }
+.pr-od-memo { padding: 20px 16px 16px; border-radius: 2px; box-shadow: var(--lift-1); font-family: var(--f-typed); }
+.pr-od-memo .ui-briefing-text { padding: 0; background: transparent; color: var(--p-ink); }
+.pr-od-k { margin: 0 0 4px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-red); }
+.pr-od-memo h1 { margin: 0 0 12px; font: 700 26px/30px var(--f-typed); letter-spacing: 0; color: var(--p-ink); }
+.pr-od-to { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 0 0 12px; padding: 0 0 12px; border-bottom: 1px solid var(--p-rule); font: 400 14px/20px var(--f-typed); }
+.pr-od-to dt { margin: 0; font-weight: 700; text-transform: uppercase; color: var(--p-ink); }
+.pr-od-to dt::after { content: ':'; }
+.pr-od-to dd { margin: 0; color: var(--p-ink); }
+.pr-od-lede p { margin: 0 0 8px; max-width: 66ch; font: 400 15px/23px var(--f-typed); color: var(--p-ink); }
+.pr-od-memo .ui-briefing-plate { padding: 12px 0 0; border: 0; }
+.pr-od-items { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 0; counter-reset: none; }
+.pr-od-memo .ui-hook.pr-od-item { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 4px; border: 0; border-top: 1px solid var(--p-rule); background: transparent; color: var(--p-ink); font: 400 15px/22px var(--f-typed); text-decoration: none; box-shadow: none; }
+.pr-od-memo .ui-hook.pr-od-item:hover { background: var(--a-newsprint); color: var(--p-ink); transform: none; }
+.pr-od-memo .ui-hook.pr-od-item > b { font: 700 18px/22px var(--f-sans); color: var(--p-ink); }
+.pr-od-n { font: 700 15px/22px var(--f-typed); color: var(--p-red); }
+.pr-od-quiet { margin: 0 0 16px; font: 400 15px/23px var(--f-typed); color: var(--p-ink2); }
+.ui-briefing.pr-od .ui-briefing-state { padding: 12px 0 0; border: 0; border-top: 3px solid var(--p-ink); }
+.ui-briefing.pr-od .ui-briefing-state h2 { margin: 0 0 12px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink); }
+.ui-briefing.pr-od .ui-gallup { font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.ui-briefing.pr-od > .ui-bigcall { margin: 0; }
+@media (min-width: 760px) {
+  .ui-briefing.pr-od { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+  .pr-od-memo { padding: 24px 24px 20px; }
+  .ui-briefing.pr-od .ui-briefing-state { border-left: 0; padding: 12px 0 0; }
+  .ui-briefing.pr-od > .ui-bigcall { grid-column: 1 / -1; }
+}
+
+/* Most applauded: three clippings, a sig, a pulled quote in Newsreader, the count */
+.pr-clips { margin: 0 0 32px; padding: 0; background: transparent; color: var(--p-ink); border: 0; box-shadow: none; }
+.pr-clips > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .pr-clips > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pr-clip { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--a-newsprint); color: var(--a-ink); border-radius: 2px; box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55);
+  --p-ink: var(--a-ink); --p-ink2: var(--a-ink2); --p-blue: var(--a-blue); --p-rule: var(--a-rule); --p-red: var(--a-red); }
+.pr-clip-who { display: flex; align-items: center; gap: 8px; margin: 0; }
+.pr-clip-who figcaption { display: flex; flex-direction: column; min-width: 0; font: 400 13px/18px var(--f-sans); color: var(--a-ink2); }
+.pr-clip-who figcaption b { font: 700 14px/20px var(--f-sans); color: var(--a-ink); }
+.pr-clip-who figcaption span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-clip-q { margin: 0; padding: 0 0 0 12px; border-left: 3px solid var(--a-ink); flex: 1 1 auto; }
+.pr-clip-q p { margin: 0; font: italic 400 16px/24px var(--f-read); color: var(--a-ink); }
+.pr-clip-n { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding-top: 8px; border-top: 1px solid var(--a-rule); font: 400 13px/18px var(--f-sans); color: var(--a-ink2); }
+.pr-clip-n a { color: var(--a-blue); font-weight: 700; }
+.pr-clip-n b { font: 800 16px/18px var(--f-sans); color: var(--a-ink); }
+
+/* the strips */
+.ui-boards.pr-index { display: block; gap: 0; margin: 0 0 16px; }
+.pr-index .ui-cat.pr-cat { display: block; margin: 0 0 24px; padding: 0; background: transparent; color: var(--p-ink); border: 0; box-shadow: none; break-inside: avoid; }
+@media (min-width: 1000px) { .ui-boards.pr-index { columns: 2; column-gap: 24px; } }
+.pr-cat > .ui-cat-head, .pr-cat > .ui-cat-head:hover { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-height: 44px; padding: 8px 28px 8px 0; background: transparent; color: var(--p-ink); border-top: 3px solid var(--p-ink); cursor: pointer; }
+.pr-cat .ui-cat-title { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; font: 800 18px/24px var(--f-sans); color: var(--p-ink); }
+.pr-cat-logo { display: inline-flex; flex: none; }
+.pr-cat-logo .ap-emblem { display: block; }
+.pr-cat-n { display: inline-flex; align-items: center; gap: 6px; flex: none; font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink); }
+.pr-cat[open] .pr-cat-n { display: none; }
+.pr-cat .ui-cat-desc { margin: 8px 0 4px; font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.pr-cat-band { margin: 0 0 4px; border: 1px solid var(--p-ink); }
+.pr-cat-seats { margin: 8px 0 4px; }
+.pr-index .ui-board-list { margin: 0; padding: 0; list-style: none; }
+.pr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--p-redfill); flex: none; vertical-align: middle; }
+
+/* a board row: two lines */
+.pr-index .ui-board.pr-brow, .ui-board.pr-brow { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 8px 0; border-top: 1px solid var(--p-rule); background: transparent; }
+.pr-brow:first-child { border-top: 0; }
+.pr-brow > .ui-tile { margin-top: 2px; }
+.pr-brow .ui-board-main { min-width: 0; }
+.pr-brow-l1 { display: flex; align-items: baseline; gap: 8px; margin: 0; min-width: 0; }
+.pr-brow .ui-board-name { flex: 0 1 auto; min-width: 0; margin: 0; font: 650 17px/24px var(--f-read); color: var(--p-ink); text-decoration: none; }
+.pr-brow .ui-board-name:hover { color: var(--p-red); text-decoration: underline; }
+.pr-brow-l1 .pr-dot { align-self: center; }
+.pr-brow .ui-board-counts { display: inline-flex; flex-direction: row; gap: 0; margin-left: auto; flex: none; font: 400 13px/18px var(--f-sans); color: var(--p-ink2); text-align: right; white-space: nowrap; }
+.pr-brow .ui-board-counts b { font: 700 13px/18px var(--f-sans); color: var(--p-ink); }
+.pr-brow .ui-board-counts b::after { content: ' threads'; font-weight: 400; color: var(--p-ink2); }
+.pr-brow-np { display: none; }
+@media (min-width: 1000px) { .pr-brow-np { display: inline; } }
+.pr-brow-l2.ui-latest { display: block; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 13px/20px var(--f-sans); color: var(--p-ink2); }
+.pr-brow-l2 .ui-latest-title { display: inline; font-weight: 600; color: var(--p-ink); white-space: nowrap; overflow: visible; text-decoration: none; }
+.pr-brow-l2 .ui-latest-title:hover { color: var(--p-red); text-decoration: underline; }
+.pr-brow-l2 time, .pr-brow-by { color: var(--p-ink2); font-size: 13px; }
+.pr-brow-l2 .ui-latest--none { font-style: normal; color: var(--p-ink2); }
+.pr-brow-lock { color: var(--p-ink2); }
+.pr-brow .ui-chip--private { flex: none; }
+.ui-subboards.pr-brow-sub { display: block; margin: 2px 0 0; font: 400 13px/20px var(--f-sans); color: var(--p-ink2); }
+.pr-brow-subk { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); margin-right: 4px; }
+.ui-subboards.pr-brow-sub a, .ui-subboards.pr-brow-sub a.is-unread { display: inline; padding: 0; border: 0; box-shadow: none; background: transparent; color: var(--p-blue); font: 600 13px/20px var(--f-sans); letter-spacing: 0; text-transform: none; text-decoration: underline; text-decoration-thickness: 1px; }
+.ui-subboards.pr-brow-sub a:hover { background: transparent; color: var(--p-red); }
+.ui-subboards.pr-brow-sub a .pr-dot { width: 6px; height: 6px; margin-left: 4px; }
+.ui-legend .pr-dot { margin-right: 4px; }
+/* the forum's tool row: on a phone the search box takes the whole first line */
+@media (max-width: 759px) { .ui-ftools-search { flex: 1 1 100%; order: -1; } }
