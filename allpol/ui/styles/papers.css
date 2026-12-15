@@ -322,3 +322,12 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 .ui-subtabs { flex-wrap: nowrap; scroll-snap-type: x proximity; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); padding-right: 32px; }
 .ui-subtabs a { scroll-snap-align: start; }
 @media (min-width: 1000px) { .ui-subtabs { flex-wrap: wrap; -webkit-mask-image: none; mask-image: none; padding-right: 2px; } }
+
+/* Repairs: on a phone the papers are one scrolling row of mastheads (with a fade to say there are more), not a stack
+   of keys; the clip key sits at the end of the row. */
+@media (max-width: 759px) {
+  .ui-paper-tools { flex-wrap: nowrap; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-bottom: 4px; }
+  .ui-paper-tools > .ui-chips { flex-wrap: nowrap; flex: none; }
+  .ui-paper-tools .ui-btn { flex: none; white-space: nowrap; font-family: var(--f-read); text-transform: none; letter-spacing: 0; font-weight: 700; }
+  .ui-paper-tools > .ui-btn { margin-right: 32px; }
+}

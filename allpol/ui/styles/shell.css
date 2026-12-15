@@ -181,3 +181,5 @@ html.is-reduced .pr-drawer { animation: none; }
 /* Repairs: End the turn is the same red key everywhere, in the rail and on the strip */
 .pr-strip .ui-btn.pr-strip-end[href="#office/end"] { background: var(--p-redfill); color: var(--p-on-redfill); border-left-color: var(--p-redfill); }
 .pr-strip .ui-btn.pr-strip-end[href="#office/end"]:hover { background: #A51F17; color: #FFFFFF; }
+/* Repairs: on a phone a Wire with no story (only the date, which the nameplate already carries) folds away */
+@media (max-width: 759px) { .ui-wire.is-quiet { display: none; } }

@@ -48,7 +48,7 @@ export function wireHtml(items, o = {}) {
   const list = items.length ? items : [{ text: o.fallback || 'Ottawa', sources: [] }];
   const one = list.map((x, i) => `${x.href ? `<a class="ui-wire-item" href="${esc(x.href)}"` : '<span class="ui-wire-item"'}${i === 0 ? ' data-now' : ''}>${esc(x.plain || calm(x.text))}${x.sources.length ? ` <i>${esc(x.sources.length > 2 ? `${x.sources.length} papers` : x.sources.join(', '))}</i>` : ''}${x.href ? '</a>' : '</span>'}`).join('');
   const many = list.length > 1;
-  return `<div class="ui-wire${many ? '' : ' is-static'}" role="region" aria-label="The Wire: this turn's headlines"><a class="ui-wire-label" href="#news/wire" title="The Wire: every bulletin this turn">The Wire</a><div class="ui-wire-window"><div class="ui-wire-run">${one}</div></div>${many ? `<button type="button" class="ui-wire-next" data-wire-next aria-label="Next headline, 1 of ${list.length}"><span aria-hidden="true">1/${list.length}</span></button>` : ''}</div>`;
+  return `<div class="ui-wire${many ? '' : ' is-static'}${items.length ? '' : ' is-quiet'}" role="region" aria-label="The Wire: this turn's headlines"><a class="ui-wire-label" href="#news/wire" title="The Wire: every bulletin this turn">The Wire</a><div class="ui-wire-window"><div class="ui-wire-run">${one}</div></div>${many ? `<button type="button" class="ui-wire-next" data-wire-next aria-label="Next headline, 1 of ${list.length}"><span aria-hidden="true">1/${list.length}</span></button>` : ''}</div>`;
 }
 /** How long a headline stays on the line, and how fast one is typed (ms a character, capped). */
 export const WIRE = { hold: 6000, perChar: 14, maxType: 900 };

@@ -487,3 +487,5 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-desk .ui-empty-plan { border: 0; border-left: 2px solid var(--p-rule); padding: 4px 0 4px 12px; background: transparent; color: var(--p-ink2); }
 /* Repairs: the career frame is the size of the portrait it holds */
 .ui-career-grid > .ui-poster { justify-self: start; width: fit-content; max-width: 100%; }
+/* Repairs: an empty timeline draws nothing (its rule once showed as a stray tick under the blank page) */
+.ui-timeline[hidden] { display: none !important; }
