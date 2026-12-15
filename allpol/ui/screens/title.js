@@ -18,29 +18,31 @@ const ask = { fresh: false, leave: false };
 export function enter() { ask.fresh = false; ask.leave = false; }
 const opts = () => ({ gmMode: gmMode(), now: () => new Date().toISOString() });
 const savedWhen = (iso) => { try { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-CA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
-const posLabel = (x) => (x.position === 'media' ? `${POSITION_CARDS.media.label}${W()?.outletById?.[x.outlet]?.name ? `, ${W().outletById[x.outlet].name}` : ''}` : `${POSITION_CARDS[x.position || 'mp']?.label || 'Member of Parliament'}${x.party ? ` (${x.party === 'LIB' ? 'Liberal' : x.party})` : ''}`);
+const posLabel = (x) => (x.position === 'media' ? `${POSITION_CARDS.media.label}${W()?.outletById?.[x.outlet]?.name ? `, ${W().outletById[x.outlet].name}` : ''}` : `${POSITION_CARDS[x.position || 'mp']?.label || 'Member of Parliament'}${x.party ? `, ${PARTY_NAME[x.party] || art.PARTY?.[x.party]?.name || 'independent'}` : ''}`);
+const PARTY_NAME = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic Party', SC: 'Social Credit', OTH: 'independent' };
 const gameDate = (x) => (x.date ? longIso(x.date) : `week ${x.week ?? ''}`);
 
 function saveList() {
   if (!saves.length) return '';
   const live = S.game?.slot;
-  return `<section class="ui-savelist" aria-label="Saved games"><h2>Saved games</h2><ul>${saves.map((x) => `<li class="${S.game && x.slot === live ? 'is-open' : ''}" data-slot="${esc(x.slot)}"><div><b>${esc(x.player || 'A character')}</b><span>${esc(posLabel(x))}</span><span>${esc(gameDate(x))}${x.savedAt ? ` · saved ${esc(savedWhen(x.savedAt))}` : ''}${S.game && x.slot === live ? ' · open now' : ''}</span><span class="ui-dim">${esc(slotKind(x.slot))}</span></div>
-    <div class="ui-savelist-acts"><button type="button" class="ui-btn ui-btn--small" data-action="title-load" data-slot="${esc(x.slot)}">Load</button><button type="button" class="ui-btn ui-btn--small" data-action="title-delete" data-slot="${esc(x.slot)}" aria-label="Delete the save of ${esc(x.player || 'this character')}">Delete</button></div></li>`).join('')}</ul></section>`;
+  // each save is a card: a sig (the party's logo on its white square), the name and office, the game date large
+  return `<section class="ui-savelist pr-saves" aria-label="Saved games"><h2>Saved games</h2><ul>${saves.map((x) => `<li class="pr-savecard${S.game && x.slot === live ? ' is-open' : ''}" data-slot="${esc(x.slot)}"><span class="pr-savesig">${x.party ? art.emblem(x.party, { size: 32 }) : art.icon('quill', { size: 24 })}</span><div class="pr-savetext"><b>${esc(x.player || 'A character')}</b><span>${esc(posLabel(x))}</span><span class="pr-savedate">${esc(gameDate(x))}</span><small>${x.savedAt ? `Saved ${esc(savedWhen(x.savedAt))}` : ''}${S.game && x.slot === live ? `${x.savedAt ? ' · ' : ''}open now` : ''} · ${esc(slotKind(x.slot))}</small></div>
+    <div class="ui-savelist-acts"><button type="button" class="ui-btn ui-btn--small ui-btn--ink" data-action="title-load" data-slot="${esc(x.slot)}">Load</button><button type="button" class="ui-btn ui-btn--small pr-btn-danger" data-action="title-delete" data-slot="${esc(x.slot)}" aria-label="Delete the save of ${esc(x.player || 'this character')}">Delete</button></div></li>`).join('')}</ul></section>`;
 }
 function homeMenu() {
   const p = S.game.state.player;
-  return `<section class="ui-homemenu" aria-label="Home menu"><h2>Home menu</h2>
+  return `<section class="ui-homemenu pr-homemenu" aria-label="Home menu"><h2>Home menu</h2>
     <a class="ui-btn ui-btn--gold ui-btn--wide" href="#index" data-home="back">Back to the game: ${esc(p.name)}</a>
-    <div class="ui-homemenu-row"><button type="button" class="ui-btn" data-action="save-slot">Save</button><button type="button" class="ui-btn" data-action="export-save">Export</button><button type="button" class="ui-btn" data-action="new-game">Restart</button></div>
+    <div class="ui-homemenu-row"><button type="button" class="ui-btn" data-action="save-slot">Save</button><button type="button" class="ui-btn" data-action="export-save">Export</button><button type="button" class="ui-btn" data-action="new-game">New game (Restart)</button></div>
     ${S.game.state.ending ? `<a class="ui-btn ui-btn--wide" href="#end">${esc(p.name)}'s story has ended: choose who goes on</a>`
-    : ask.leave ? `<div class="ui-homemenu-leave"><p>${esc(p.name)} leaves the stage; the world goes on, and a new character picks up the story.</p><button type="button" class="ui-btn" data-action="game-successor" data-mode="retire">Retire ${esc(p.name)}</button><button type="button" class="ui-btn" data-action="game-successor" data-mode="death">Kill off ${esc(p.name)}</button><button type="button" class="ui-btn ui-btn--small" data-action="home-leave">Not now</button></div>`
+    : ask.leave ? `<div class="ui-homemenu-leave pr-leave"><p>${esc(p.name)} leaves the stage; the world goes on, and a new character picks up the story.</p><div class="pr-leave-cards"><div class="pr-leave-card g-stock stock--bond"><h3>Retire</h3><p>A farewell in the papers; ${esc(p.name)} goes home.</p><button type="button" class="ui-btn ui-btn--ink" data-action="game-successor" data-mode="retire">Retire ${esc(p.name)}</button></div><div class="pr-leave-card g-stock stock--bond"><h3>Kill off</h3><p>An obituary; the story passes to someone new.</p><button type="button" class="ui-btn pr-btn-danger" data-action="game-successor" data-mode="death">Kill off ${esc(p.name)}</button></div></div><button type="button" class="pr-textkey" data-action="home-leave">Not now</button></div>`
     : '<button type="button" class="ui-btn ui-btn--wide" data-action="home-leave">Retire or kill off and continue with a new character</button>'}
   </section>`;
 }
 function freshAsk() {
   const auto = saves.find((x) => x.slot === 'auto') || (S.game ? { player: S.game.state.player.name } : null);
-  return `<div class="ui-newgame-ask" role="alertdialog" aria-label="Start a new game?"><p><b>Start a new game?</b> ${esc(auto?.player || 'Your game')} stays in the list of saved games, under its own name and date: nothing is written over.</p>
-    <div class="ui-homemenu-row"><button type="button" class="ui-btn ui-btn--gold" data-action="new-game-go">Start a new game</button><button type="button" class="ui-btn" data-action="new-game-export">Export it first</button><button type="button" class="ui-btn ui-btn--small" data-action="new-game-cancel">Cancel</button></div></div>`;
+  return `<div class="pr-dialog-veil pr-dialog-veil--inline"><div class="ui-newgame-ask pr-dialog g-stock stock--bond" role="alertdialog" aria-modal="true" aria-labelledby="newgame-t" tabindex="-1"><p class="pr-dialog-k">Memorandum <span>· the Home menu</span></p><h2 id="newgame-t">Start a new game?</h2><div class="pr-dialog-body"><p>${esc(auto?.player || 'Your game')} stays in the list of saved games, under its own name and date: nothing is written over.</p></div>
+    <div class="pr-dialog-keys"><button type="button" class="ui-btn ui-btn--small" data-action="new-game-cancel">Cancel</button><button type="button" class="ui-btn" data-action="new-game-export">Export it first</button><button type="button" class="ui-btn ui-btn--ink" data-action="new-game-go">Start a new game</button></div></div></div>`;
 }
 export function render() {
   const T = W()?.templates || {};
@@ -54,7 +56,7 @@ export function render() {
       ${inGame ? homeMenu() : ''}
       <div class="ui-title-actions">
         ${!inGame && cont ? `<button type="button" class="ui-btn ui-btn--gold ui-btn--wide" data-action="continue">Continue: ${esc(cont.player || 'your character')}, ${esc(gameDate(cont))}</button>` : ''}
-        ${ask.fresh ? freshAsk() : `<button type="button" class="ui-btn ${cont || inGame ? '' : 'ui-btn--gold '}ui-btn--wide" data-action="new-game">New game</button>`}
+        ${ask.fresh ? freshAsk() : inGame ? '' : `<button type="button" class="ui-btn ${cont ? '' : 'ui-btn--gold '}ui-btn--wide" data-action="new-game">New game</button>`}
         <label class="ui-btn ui-btn--wide ui-file">Import a save (.allpol)<input type="file" accept=".allpol,application/gzip,application/json" data-action="import-file" hidden></label>
       </div>
       ${saveList()}

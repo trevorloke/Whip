@@ -12,6 +12,7 @@ import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesActi
 import { partyPanel } from './party.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { ridingPicture } from '../kit/liveslots.js';
+import { roomPlateId } from '../forum/places.js';
 
 export function render({ args }) {
   if (S.route.name === 'intray') return intray();
@@ -64,24 +65,30 @@ function desk() {
   const me = who(s.player.id);
   const intray = d.briefing.intray || {};
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);
-  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>${ridingInset()}
-  <div class="ui-diary-wrap">${diaryTurn(s, d, days, left)}</div>
-  <div class="ui-office-grid">
+  const P = officePanels();
+  // the room the position works in, as a plate; the player's portrait framed on the name band beneath it
+  const band = art.plate(roomPlateId(posn), { ratio: '4:1', className: 'pr-office-plate', sizes: '(max-width: 760px) 100vw, 800px' });
+  return `<section class="ui-office pr-desk"><header class="ui-office-head pr-officehead">${band}<div class="pr-nameband">${me ? `<span class="pr-frame">${art.face(me, { size: 96, frame: 'card' })}</span>` : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></div></header>${ridingInset()}
+  <div class="ui-office-grid pr-desk-grid">
     <div class="ui-office-main">
       ${planner(d, left)}
       ${d.campaign ? campaignPanel(d.campaign) : ''}
-      <section class="ui-panel ui-panel--write"><h2>${art.icon('quill', { size: 20 })} Write something</h2><p class="ui-help">Judged writing costs hours and moves the numbers. Your aide can read it first.</p><div class="ui-writes">${writeLinks(d)}</div></section>
-      ${officePanels()}
-      <section class="ui-panel"><h2>${art.icon('envelope', { size: 20 })} The in-tray</h2><p>${plural(intray.slips || 0, 'phone slip')}, ${plural(intray.letters || 0, 'letter')}, ${plural(intray.cards || 0, 'card')} on the desk.</p>${intrayPreview()}<div class="ui-tray-acts"><a class="ui-btn" href="#intray">Open the in-tray</a>${routineButton(waitingCount())}</div></section>
-      ${aidesMini()}
     </div>
     <div class="ui-office-side">
       <section class="ui-panel ui-panel--stand"><h2>Where you stand</h2><ul class="ui-stands">${d.bars.map(standBar).join('')}</ul></section>
+      <section class="ui-panel pr-traybox"><h2>${art.icon('envelope', { size: 20 })} The in-tray</h2><p>${plural(intray.slips || 0, 'phone slip')}, ${plural(intray.letters || 0, 'letter')}, ${plural(intray.cards || 0, 'card')} on the desk.</p>${intrayPreview()}<div class="ui-tray-acts"><a class="ui-btn" href="#intray">Open the in-tray</a>${routineButton(waitingCount())}</div></section>
+      ${aidesMini()}
       <section class="ui-panel ui-allow"><h2>Conversations</h2>${art.meter(1 - d.allowance.used / Math.max(1, d.allowance.cap), { kind: 'bar', label: 'Conversation allowance', showValue: true, valueText: `${d.allowance.cap - d.allowance.used} of ${d.allowance.cap} exchanges left` })}<a href="#pm">Messages ›</a></section>
       ${gmPanel()}
       ${d.wire.length ? art.wireStrip(d.wire.map((x) => (typeof x === 'string' ? { text: x } : x))) : ''}
     </div>
   </div>
+  <div class="ui-diary-wrap pr-planner-diary">${diaryTurn(s, d, days, undefined)}</div>
+  <details class="pr-drawer" open><summary><span class="pr-drawer-k">Do something</span><span class="pr-drawer-sub">Write, be seen, see the people at the door. Each costs hours.</span></summary>
+    <section class="ui-panel ui-panel--write"><h2>${art.icon('quill', { size: 20 })} Write something</h2><p class="ui-help">Judged writing costs hours and moves the numbers. Your aide can read it first.</p><div class="ui-writes pr-tiles">${writeLinks(d)}</div></section>
+    ${P.doing}
+  </details>
+  <div class="pr-desk-more">${P.main}</div>
   <div class="ui-endbar"><button type="button" class="ui-btn" data-action="hold-week" title="End the turn quietly: nothing new is started">Hold the turn</button><a class="ui-btn ui-btn--gold" href="#office/end">End the turn ›</a></div></section>`;
 }
 const WRITE_COL = { press_release: 'orange', so43: 'gold', qp_question: 'lib', maiden_speech: 'green', caucus_speech: 'pc', caucus_submission: 'sky', pitch_letter: 'plum' };
@@ -178,8 +185,8 @@ function intray() {
   const rep = S.awayShown ? g().awayReport() : null;
   return `<section class="ui-intray"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>The in-tray</h1><p>Phone slips and letters lapse if you leave them. Cards cost hours when played. Your aide can take the routine ones.</p><div class="ui-tray-acts">${routineButton(waitingCount())}<a class="ui-btn ui-btn--small" href="#office/aides">Standing instructions ›</a></div></header>
   ${rep && rep.mode === 'routine' && rep.to === s.week ? awayReport(rep) : ''}
-  <h2>${art.icon('telephone', { size: 20 })} Phone slips and invitations</h2><div class="ui-slips">${slips || '<p class="ui-empty">No slips.</p>'}</div>
-  <h2>${art.icon('envelope', { size: 20 })} Letters</h2><div class="ui-slips">${letters || '<p class="ui-empty">No letters waiting.</p>'}</div>${answered ? `<h3>Answered for you lately</h3><ul class="ui-reqs">${answered}</ul>` : ''}
+  <h2>${art.icon('telephone', { size: 20 })} Phone slips and invitations</h2><div class="ui-slips pr-pile">${slips || '<p class="ui-empty">No slips.</p>'}</div>
+  <h2>${art.icon('envelope', { size: 20 })} Letters</h2><div class="ui-slips pr-pile">${letters || '<p class="ui-empty">No letters waiting.</p>'}</div>${answered ? `<h3>Answered for you lately</h3><ul class="ui-reqs">${answered}</ul>` : ''}
   <h2>${art.icon('folder', { size: 20 })} On the desk</h2><div class="ui-cards">${cards || '<p class="ui-empty">Nothing on the desk.</p>'}${stories}</div>
   <h2>${art.icon('calendar', { size: 20 })} Projects for the riding</h2><p class="ui-help">A project runs over several weeks: lobbying, letters, a minister's sign-off. Pitch one and it lands in your plan.</p>
   <ul class="ui-arcs">${(arcs.open || []).map((a) => `<li class="is-open"><b>${esc(a.title)}</b> <span class="ui-chip">under way</span>${a.stage ? ` <span class="ui-dim">${esc(a.stage)}</span>` : ''}</li>`).join('')}${(arcs.pitchable || []).map((a) => `<li><b>${esc(a.title)}</b><button type="button" class="ui-btn ui-btn--small" data-action="arc" data-arc="${esc(a.id)}">Take it on</button></li>`).join('')}</ul></section>`;
@@ -201,15 +208,21 @@ function endWeekPage() {
   const pending = s.player.position && s.player.position !== 'mp' ? [] : s.house.pendingVotes.filter((v) => !v.playerVote && v.week <= last);
   const qpLeft = (() => { try { return (g().live('qp').weeks || []).filter((w) => !w.done && w.week <= last).map((w) => ({ ...w, sc: g().live('qp', w.week) })).filter((w) => w.sc.sitting && w.sc.floor); } catch { return []; } })();
   const slips = (s.inbox.slips || []).filter((x) => !x.answered && x.lapseWeek === s.week);
-  return `<section class="ui-endweek"><header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
+  const plan = d.hours.plan || [];
+  const fixed = (d.hours.fixed || []).filter((f) => f.accepted);
+  return `<section class="ui-endweek pr-endturn">${art.plate('hill-night', { ratio: '4:1', className: 'pr-endturn-band', sizes: '(max-width: 760px) 100vw, 800px' })}<header class="ui-pagehead"><h1>End the turn</h1><p>${esc(turnOfLabel(s.week))}</p></header>
+  <div class="pr-checksheet g-stock stock--bond">
+  <h2 class="pr-check-h">The plan</h2>
+  <ul class="pr-ticks">${[...fixed.map((f) => `<li><span aria-hidden="true">✓</span>${esc(f.label)} <i>${f.hours} h</i></li>`), ...plan.map((a) => `<li><span aria-hidden="true">✓</span>${esc(a.label)} <i>${a.hours} h</i></li>`)].join('') || '<li class="is-none">Nothing planned. The hours become rest.</li>'}</ul>
+  <h2 class="pr-check-h">Still open</h2>
   <ul class="ui-checklist">
     <li class="${left > 0 ? 'is-warn' : 'is-ok'}">${left > 0 ? `${left} hours unplanned. They become rest.` : 'Every hour is spoken for.'}</li>
     ${pending.map((v) => { const l = partyLine(s, v); return `<li class="is-warn" data-line="${esc(l)}" data-week="${v.week}">You have not decided your vote on <a href="#vote/${esc(v.id)}">${esc(v.motion)}</a>${v.day != null ? ` (${esc(dayLabel(v.week, v.day))})` : ''}. ${l === 'free' ? 'It is a free vote: with no decision you are recorded as abstaining.' : l === 'abstain' ? 'The whip\'s line is to abstain; with no decision you stay in your seat.' : `The whip's line is ${l === 'yea' ? 'Yea' : 'Nay'}; with no decision you vote with it.`}</li>`; }).join('')}
     ${qpLeft.map((w) => `<li class="is-warn" data-qp="${w.week}">You have not taken your turn in <a href="${esc(w.href)}">Question Period on ${esc(dayLabel(w.week, w.day))}</a>${w.week > s.week ? ', next week' : ''}. Without you the hour goes on as it would.</li>`).join('')}
     ${slips.map((x) => `<li class="is-warn">${esc(slipFrom(x)?.name || 'Someone')}'s message lapses this turn.</li>`).join('')}
-  </ul>
+  </ul></div>
   <p class="ui-help">While the turn is written up you can watch it happen, read the wire, and play the whip’s count.</p>
-  <div class="ui-endbar"><a class="ui-btn" href="#office">Back to the office</a><button type="button" class="ui-btn ui-btn--gold" data-action="commit-week">End the turn</button></div></section>`;
+  <div class="ui-endbar"><a class="pr-textlink" href="#office">Back to the office</a><button type="button" class="ui-btn" data-action="commit-week">End the turn</button></div></section>`;
 }
 async function commitWeek(hold = false) {
   if (S.busy) return;
@@ -333,6 +346,7 @@ function ridingPickerPanel(o) {
 function officePanels() {
   const o = g().office();
   const out = [];
+  const doing = []; // 'Be seen' and the people at the door go in the Do-something drawer
   // a reporter has no riding to choose: the Gallery is the beat
   // a senator sits for a province, never a riding
   if (o.ridingDeferred && o.position !== 'media' && o.position !== 'senator') {
@@ -354,7 +368,7 @@ function officePanels() {
   if (!o.hasOffice && Object.keys(o.roles || {}).length) out.push(`<section class="ui-panel" data-crew><h2>${art.icon('lamp', { size: 20 })} Your staff</h2><ul>${Object.keys(o.roles).map((k) => { const s = o.staff[k]; return `<li><b>${esc(o.roles[k].label)}</b>: ${s ? `${esc(s.name)} <span class="ui-dim">(skill ${s.skill}/5, ${esc(String(o.roles[k].focuses[s.focus] || s.focus).split(':')[0])}, morale ${Math.round(s.morale)})</span>` : '<i>vacant</i>'}</li>`; }).join('')}</ul><a href="#office/staff">Staff and hiring ›</a></section>`);
   if (o.hasOffice) {
     const staff = ['riding', 'hill'].map((k) => { const s = o.staff[k]; return `<li><b>${esc(o.roles[k].label)}</b>: ${s ? `${esc(s.name)} <span class="ui-dim">(skill ${s.skill}/5, ${esc(s.focus.replace('_', ' '))}, morale ${Math.round(s.morale)})</span>` : '<i>vacant</i>'}</li>`; }).join('');
-    const reqs = o.requests.map((q) => `<li class="ui-req"><b>${esc(q.subject)}</b><p>${esc(q.text)}</p><p class="ui-dim">Answer by week ${q.due}. Stakes ${'●'.repeat(q.stakes)}</p>${q.aide?.held ? heldNote({ by: q.aide.name, title: q.aide.title, text: q.aide.text }) : ''}<div class="ui-tray-acts">${Object.entries(o.handle).map(([k, h]) => `<button type="button" class="ui-btn ui-btn--small" data-action="req" data-id="${esc(q.id)}" data-how="${k}" title="${esc(h.note)}">${esc(h.label)}${h.hours ? ` (${h.hours} h)` : ''}</button>`).join('')}</div></li>`).join('');
+    const reqs = o.requests.map((q) => `<li class="ui-req pr-case g-stock stock--manila"><b>${esc(q.subject)}</b><p>${esc(q.text)}</p><p class="ui-dim">Answer by week ${q.due}. Stakes ${'●'.repeat(q.stakes)}</p>${q.aide?.held ? heldNote({ by: q.aide.name, title: q.aide.title, text: q.aide.text }) : ''}<div class="ui-tray-acts">${Object.entries(o.handle).map(([k, h]) => `<button type="button" class="ui-btn ui-btn--small" data-action="req" data-id="${esc(q.id)}" data-how="${k}" title="${esc(h.note)}">${esc(h.label)}${h.hours ? ` (${h.hours} h)` : ''}</button>`).join('')}</div></li>`).join('');
     out.push(`<section class="ui-panel"><h2>${art.icon('lamp', { size: 20 })} The constituency office</h2><p class="ui-help">Home is ${esc(o.travel.hours)} h from the Hill each way. ${esc(o.travel.note)}</p><ul>${staff}</ul><a href="#office/staff">Staff and hiring ›</a>
     <h3>Constituents at the door</h3>${reqs ? `<ul class="ui-reqs">${reqs}</ul>` : '<p class="ui-empty">Nobody waiting this week.</p>'}${o.recent.length ? `<h3>Lately</h3><ul class="ui-reqs">${o.recent.map((r) => `<li class="ui-req"><b>${esc(r.subject)}</b> <span class="ui-chip">${esc(r.status)}</span>${r.by ? ` <span class="ui-dim">handled by ${esc(r.by)}, your ${esc(r.title || 'aide')}</span>` : ''}${r.reply ? `<details class="ui-away-reply"><summary>Read the letter that went out</summary><blockquote class="ui-away-sent"><p>${esc(r.reply)}</p><cite>Sent in your name by ${esc(r.by)}</cite></blockquote></details>` : ''}</li>`).join('')}</ul>` : ''}</section>`);
   }
@@ -363,20 +377,20 @@ function officePanels() {
     const tests = st.tests.length ? `<ul class="ui-list">${st.tests.map((t) => `<li>Week ${t.week}: ${esc({ card_test_plant: 'the plant closing', card_test_scandal: 'a scandal in the association', card_test_rival: 'your old opponent organising' }[t.id] || 'a test at home')} cost ${t.hit} points of standing.</li>`).join('')}</ul>` : '';
     out.push(`<section class="ui-panel" data-standing><h2>${art.icon('people', { size: 20 })} Your standing at home: ${st.local}</h2><p class="ui-help">High standing is tested, and it can be spent: from ${st.min} up, lend it where the party will see it. Each costs standing and hours.</p>${tests}<div class="ui-tray-acts">${st.options.map((x) => `<button type="button" class="ui-btn ui-btn--small" data-action="spend-standing" data-id="${esc(x.id)}" title="${esc(x.why || x.note)}" ${x.ready ? '' : 'disabled'}>${esc(x.label)} · ${x.hours} h · ${x.local} local</button>`).join('')}</div></section>`);
   }
-  if (o.appearances.length) out.push(`<section class="ui-panel"><h2>${art.icon('microphone', { size: 20 })} Be seen in public</h2><p class="ui-help">Hours come off this week. Reporters may not come; a good room still counts at home.</p><label class="ui-field"><span>On what?</span><input type="text" data-appear-topic maxlength="60" placeholder="The plant, the bridge, interest rates…"></label><div class="ui-tray-acts">${o.appearances.map((a) => a.writes ? `<a class="ui-btn ui-btn--small" href="#compose/columns/op_ed" title="${esc(a.note)}">${esc(a.label)}</a>` : `<button type="button" class="ui-btn ui-btn--small" data-action="appear" data-kind="${esc(a.id)}" title="${esc(a.note)}" ${a.done ? 'disabled' : ''}>${esc(a.label)} · ${a.hours} h${a.cost ? ` · $${a.cost}` : ''}</button>`).join('')}</div></section>`);
+  if (o.appearances.length) doing.push(`<section class="ui-panel"><h2>${art.icon('microphone', { size: 20 })} Be seen in public</h2><p class="ui-help">Hours come off this week. Reporters may not come; a good room still counts at home.</p><label class="ui-field"><span>On what?</span><input type="text" data-appear-topic maxlength="60" placeholder="The plant, the bridge, interest rates…"></label><div class="ui-tray-acts">${o.appearances.map((a) => a.writes ? `<a class="ui-btn ui-btn--small" href="#compose/columns/op_ed" title="${esc(a.note)}">${esc(a.label)}</a>` : `<button type="button" class="ui-btn ui-btn--small" data-action="appear" data-kind="${esc(a.id)}" title="${esc(a.note)}" ${a.done ? 'disabled' : ''}>${esc(a.label)} · ${a.hours} h${a.cost ? ` · $${a.cost}` : ''}</button>`).join('')}</div></section>`);
   if (o.lobby.book) out.push(lobbyBookPanel(o.lobby.book));
   if (o.lobby.open.length || o.lobby.ledger.length) {
     const HOW = { agree: 'agreed', listen: 'heard them out', refuse: 'refused', agreed: 'they agreed', heard: 'they heard you out', refused: 'they refused', soured: 'they took it badly', delivered: 'delivered', lost: 'client lost' };
     const open = o.lobby.open.map((a) => a.kind === 'inbound'
-      ? `<div class="ui-req"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)} <span class="ui-chip">comes to you</span><p>“${esc(a.ask)}”</p><p class="ui-dim">In it for you: ${esc(a.offer)}. It touches your client, ${esc(a.client)}.</p><div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">Say yes</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Think about it</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Say no</button></div></div>`
-      : `<div class="ui-req"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)}, for ${esc(a.client)}<p>Wants you to: ${esc(lowerKeep(a.ask))}. Offers: ${esc(a.offer)}.</p>${a.aide?.held ? heldNote({ by: a.aide.name, title: a.aide.title, text: a.aide.text }) : ''}<div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">${o.position === 'media' ? 'Take it, on background (they will expect a story)' : 'Agree (a promise you must keep)'}</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Hear them out</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Refuse the meeting</button></div></div>`).join('');
+      ? `<div class="ui-req pr-calling g-stock stock--bond"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)} <span class="ui-chip">comes to you</span><p>“${esc(a.ask)}”</p><p class="ui-dim">In it for you: ${esc(a.offer)}. It touches your client, ${esc(a.client)}.</p><div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">Say yes</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Think about it</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Say no</button></div></div>`
+      : `<div class="ui-req pr-calling g-stock stock--bond"><b>${a.npcId ? `<a href="#person/${esc(a.npcId)}">${esc(a.name)}</a>` : esc(a.name)}</b>, ${esc(a.firm)}, for ${esc(a.client)}<p>Wants you to: ${esc(lowerKeep(a.ask))}. Offers: ${esc(a.offer)}.</p>${a.aide?.held ? heldNote({ by: a.aide.name, title: a.aide.title, text: a.aide.text }) : ''}<div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="agree">${o.position === 'media' ? 'Take it, on background (they will expect a story)' : 'Agree (a promise you must keep)'}</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="listen">Hear them out</button><button type="button" class="ui-btn ui-btn--small" data-action="lobby" data-id="${esc(a.id)}" data-how="refuse">Refuse the meeting</button></div></div>`).join('');
     const ledger = o.lobby.ledger.map((l) => `<li><b>Week ${l.week}</b> · ${l.dir === 'out' ? 'you went to' : 'came to you:'} ${esc(l.name)}${l.role ? ` <span class="ui-dim">(${esc(l.role)})</span>` : ''} for ${esc(l.client)}: ${esc(lowerKeep(l.ask))}. <b>${esc(HOW[l.how] || l.how)}</b>${l.effects?.length ? `: ${esc(fxText(l.effects))}` : ''}${l.note ? `; ${esc(l.note)}` : ''}${l.progress != null && l.dir === 'out' ? ` <span class="ui-dim">(file at ${l.progress} of 3)</span>` : ''}</li>`).join('');
-    out.push(`<section class="ui-panel"><h2>${art.icon('handshake', { size: 20 })} ${o.lobby.book ? 'People who want something from you' : o.position === 'media' ? 'Lobbyists with something to show you' : 'Lobbyists'}</h2>${open || '<p class="ui-empty">Nobody at the door this week.</p>'}${ledger ? `<h3>Influence ledger</h3><p class="ui-help">Every dealing, who asked whom for what, and what it moved.</p><ul class="ui-ledger-told">${ledger}</ul>` : ''}</section>`);
+    doing.push(`<section class="ui-panel pr-lobby"><h2>${art.icon('handshake', { size: 20 })} ${o.lobby.book ? 'People who want something from you' : o.position === 'media' ? 'Lobbyists with something to show you' : 'Lobbyists'}</h2>${open || '<p class="ui-empty">Nobody at the door this week.</p>'}${ledger ? `<h3>Influence ledger</h3><p class="ui-help">Every dealing, who asked whom for what, and what it moved.</p><ul class="ui-ledger-told">${ledger}</ul>` : ''}</section>`);
   }
   // your standing with parties (member, suspended, independent), and the way to the Party page
   { const pp = partyPanel(); if (pp) out.push(pp); }
   if (o.quests.length || o.questOffers.length || o.questsDone.length) out.push(`<section class="ui-panel"><h2>${art.icon('star', { size: 20 })} Side quests and promises</h2>${o.quests.map((q) => `<div class="ui-req"><b>${esc(q.title)}</b>${q.commitment ? ' <span class="ui-chip">a promise</span>' : ''} <span class="ui-dim">due week ${q.due}</span><p>${esc(q.text)}</p><ul>${q.steps.map((s) => `<li>${s.done >= s.times ? '✓' : '○'} ${esc(s.label || ACTIVITIES[s.activity]?.label || s.activity.replace(/_/g, ' '))}: ${s.done}/${s.times}</li>`).join('')}</ul></div>`).join('')}${o.questOffers.map((q) => `<div class="ui-req"><b>${esc(q.title)}</b> <span class="ui-dim">${q.weeks} weeks</span><p>${esc(q.text)}</p>${(q.steps || []).length ? `<p class="ui-dim">${q.steps.map((s) => `${esc(s.label)}${s.times > 1 ? ` ×${s.times}` : ''}`).join(' · ')}</p>` : ''}<button type="button" class="ui-btn ui-btn--small" data-action="quest" data-id="${esc(q.id)}">Take it on</button></div>`).join('')}${o.questsDone.length ? `<p class="ui-dim">${o.questsDone.map((q) => `${esc(q.title)}: ${q.status === 'done' ? 'delivered' : q.status === 'lapsed' ? 'set aside (no longer yours to do)' : 'fell through'}`).join('; ')}</p>` : ''}</section>`);
-  return out.join('');
+  return { main: out.join(''), doing: doing.join('') };
 }
 // The running files of a position (posfiles.js): the council and its agenda, the legislature and its bills, the
 // locals and their contracts, the company and its tables, the principal and the national director's numbers.
@@ -427,6 +441,14 @@ function lobbyBookPanel(b) {
   }).join('');
   return `<section class="ui-panel ui-lobbybook"><h2>${art.icon('scroll', { size: 20 })} Your clients</h2><p class="ui-help">Each client wants one thing from Ottawa. Take the case to the people who decide or who can lean on them: ministers and their executive assistants, senators, members, candidates, the parties' organisers, reporters, provincial members and mayors. ★ marks the office that holds the file. ${b.left} approach${b.left === 1 ? '' : 'es'} left this week.</p>${clients ? `<ul class="ui-reqs">${clients}</ul>` : '<p class="ui-empty">No client on your books this week. Prospects come to a firm with room: one will be in touch within a fortnight. To go and find one now, use <b>Sign a client</b> under "Your own work" below.</p>'}${(b.news || []).map((x) => `<p class="ui-ok">${esc(x.text)}</p>`).join('')}${b.past.length ? `<p class="ui-dim">Past files: ${b.past.map((c) => `${esc(c.name)} (${c.status === 'delivered' ? 'delivered' : 'lost'})`).join('; ')}</p>` : ''}<div data-out="lobby-told"></div></section>`;
 }
+/** A personnel card: sig, name, five skill pips, morale as the one meter, the pay stub, and what they work on. */
+function personnelCard(s, R, k) {
+  const pips = `<span class="pr-pips" aria-hidden="true">${Array.from({ length: 5 }, (_, i) => `<i class="${i < s.skill ? 'is-on' : ''}"></i>`).join('')}</span>`;
+  const sig = art.face({ id: s.id || `staff_${k}_${s.name}`, name: s.name, kind: 'generated', gender: s.gender || '?', look: s.look || null }, { size: 56, frame: 'card' });
+  return `<div class="pr-personnel g-stock stock--bond"><div class="pr-pers-head">${sig}<div><p data-staff-name><b>${esc(s.name)}</b></p><p class="pr-pers-role">${esc(R.label)} · ${esc(String(R.focuses[s.focus] || s.focus).split(':')[0])}</p></div></div>
+  <p class="pr-pers-row"><span aria-hidden="true">Skill</span>${pips}<b class="pr-pips-n" aria-hidden="true">${s.skill}/5</b><span class="pr-sr">skill ${s.skill}/5 · Morale ${Math.round(s.morale)}</span></p>${art.meter(Math.max(0, Math.min(1, s.morale / 100)), { kind: 'bar', label: 'Morale', valueText: String(Math.round(s.morale)) })}
+  <p class="pr-paystub"><span>Pay</span><b>$${s.salary.toLocaleString('en-CA')}</b><span>a year</span></p></div>`;
+}
 function staffPage() {
   const o = g().office();
   const keys = Object.keys(o.roles || {});
@@ -434,8 +456,8 @@ function staffPage() {
   const block = (k) => {
     const s = o.staff[k], R = o.roles[k];
     const apps = (o.applicants[k] || []).map((a) => `<li><b>${esc(a.name)}</b> <span class="ui-dim">skill ${a.skill}/5 · ${esc(R.focuses[a.focus])} · $${a.salary.toLocaleString()}</span> <button type="button" class="ui-btn ui-btn--small" data-action="staff-hire" data-role="${k}" data-id="${esc(a.id)}">Hire</button></li>`).join('');
-    const focus = s ? `<div class="ui-pills" role="group" aria-label="Focus">${Object.entries(R.focuses).map(([f, line]) => `<button type="button" class="ui-pill${s.focus === f ? ' is-on' : ''}" aria-pressed="${s.focus === f}" data-action="staff-focus" data-role="${k}" data-focus="${esc(f)}" title="${esc(line)}">${esc(line.split(':')[0])}</button>`).join('')}</div>` : '';
-    return `<section class="ui-panel" data-staff-role="${esc(k)}"><h2>${esc(R.label)}</h2><p class="ui-help">Works in ${esc(R.where)}.</p>${s ? `<p data-staff-name><b>${esc(s.name)}</b>: skill ${s.skill}/5, ${esc(R.focuses[s.focus])}. Morale ${Math.round(s.morale)}. Salary $${s.salary.toLocaleString()}.</p><h3>What to work on</h3>${focus}<div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="praise">Thank them</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="raise">Give a raise</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="push">Push them harder</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-fire" data-role="${k}">Let them go</button></div>` : '<p><i>Vacant.</i></p>'}
+    const focus = s ? `<div class="ui-pills pr-seg" role="group" aria-label="Focus">${Object.entries(R.focuses).map(([f, line]) => `<button type="button" class="ui-pill${s.focus === f ? ' is-on' : ''}" aria-pressed="${s.focus === f}" data-action="staff-focus" data-role="${k}" data-focus="${esc(f)}" title="${esc(line)}">${esc(line.split(':')[0])}</button>`).join('')}</div>` : '';
+    return `<section class="ui-panel" data-staff-role="${esc(k)}"><h2>${esc(R.label)}</h2><p class="ui-help">Works in ${esc(R.where)}.</p>${s ? `${personnelCard(s, R, k)}<h3>What to work on</h3>${focus}<div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="praise">Thank them</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="raise">Give a raise</button><button type="button" class="ui-btn ui-btn--small" data-action="staff-manage" data-role="${k}" data-how="push">Push them harder</button></div><div class="pr-danger"><button type="button" class="ui-btn ui-btn--small pr-btn-danger" data-action="staff-fire" data-role="${k}">Let them go</button></div>` : '<p><i>Vacant.</i></p>'}
     ${apps ? `<h3>Applicants</h3><ul>${apps}</ul>` : `<button type="button" class="ui-btn" data-action="staff-open" data-role="${k}">${s ? 'Look for a replacement' : 'Advertise the job'}</button>`}</section>`;
   };
   const lead = o.hasOffice ? 'Two staffers, hired and managed by you. Both read every written piece before it goes public; the riding staffer works the constituency office; together they propose your week.' : `${keys.length === 2 ? 'Two people work for you' : 'One person works for you'}, hired and managed by you. ${keys.length === 2 ? 'Both read' : 'They read'} every written piece before it goes out, and the ${esc(o.roles[keys[0]].label.toLowerCase())} answers what reaches you while you are busy.`;

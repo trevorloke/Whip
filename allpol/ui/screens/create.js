@@ -16,6 +16,7 @@ import { titleOf, newEntry, checkRecord, applyFix, normalizeEntry, recordEffects
 import { compose, syncBio, bioText, editBio, resolvePending, bioPending, rewriteBio, BIO_MAX } from '../../engine/biography.js';
 import { lifeFromSheet } from '../../engine/backstory.js';
 import { entryView as officeEntry, setBlank as officeSet } from '../kit/officeform.js';
+import { roomPlateId, regionPlateId } from '../forum/places.js';
 
 const ZERO_DEFAULT = { corruption: 'full', satire: 'sharp', deaths: 'offscreen', historicalDeaths: true, playerDeath: false, director: 'front_page', uiLang: 'en' };
 const AGE_MIN = 25, AGE_MAX = 68;
@@ -29,7 +30,8 @@ const cat = () => (S.catalog ||= creationCatalog(W()));
 const ridingsFor = (c) => ridingsForPicker(W(), c.party || 'PC', true);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
-const dice = (f) => `<button type="button" class="ui-btn ui-btn--small ui-dice" data-action="surprise" data-field="${f}" title="Fill in this question at random">Surprise me</button>`;
+const DIE = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/><circle cx="16" cy="8" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="8" cy="16" r="1.8" fill="currentColor"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg>';
+const dice = (f) => `<button type="button" class="ui-btn ui-btn--small ui-dice pr-dice" data-action="surprise" data-field="${f}" aria-label="Surprise me" title="Surprise me: fill in this question at random">${DIE}<span class="pr-dice-t">Surprise me</span></button>`;
 let CT = null;
 async function creationText() { if (CT) return CT; try { const r = await fetch(new URL('../../data/creation-text.json', import.meta.url)); CT = await r.json(); } catch { CT = {}; } return CT; }
 creationText().then(() => { if (S.route?.name === 'new' || S.route?.name === 'zero') S.render?.(); });
@@ -104,7 +106,7 @@ function page(n) {
   else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = sentences(out.paras[0].text)[0] || '';
   return `<section class="ui-create ui-life">${header(liveState() ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
-  <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
+  <a class="ui-life-strip" href="#ui-story" data-action="to-story">${miniFace(c)}<b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
   <div class="ui-life-cols"><div class="ui-life-q">${body}${need}${nav}</div>
   <aside class="ui-life-page" id="ui-story" aria-label="Your story so far">${storyPage(c, out)}</aside></div></section>`;
 }
@@ -114,12 +116,25 @@ function lookOf(c) {
   const g = STYLED[c.life?.styled]?.gender || c.gender || 'm';
   return c.look || art.randomLook(`player-${c.life?.seed || c.name || 'x'}`, { gender: g, born: +c.life?.born || (c.age ? GAME_YEAR - c.age : bornDefault(c.position)) });
 }
+/** The 48px likeness in the story strip on phones: the head alone, once there is one to draw. */
+function miniFace(c) {
+  if (!c.look && !c.life?.styled && !c.gender) return '';
+  return `<span class="pr-miniface" aria-hidden="true">${art.renderCaricature(art.normalizeLook(lookOf(c)), { idPrefix: 'mf', size: 40, expression: 'neutral' })}</span>`;
+}
+const SIL_TINT = { PC: '#9DB7DE', LIB: '#E8A59C', NDP: '#E5C777', SC: '#A9C9B0' };
+function silhouette(c, name) {
+  const pos = POSITION_CARDS[c.position]?.label || '';
+  const svg = `<svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="A likeness not yet drawn"><rect width="120" height="120" fill="${SIL_TINT[c.party] || '#E3DAC4'}"/><circle cx="60" cy="48" r="22" fill="#544E45"/><path d="M18 120 C18 88 36 76 60 76 C84 76 102 88 102 120 Z" fill="#544E45"/></svg>`;
+  return `<figure class="ui-presspass ui-presspass--plain pr-silhouette"><div class="ui-presspass-face">${svg}</div><strong>${esc(name)}</strong><span>${esc(c.position === 'media' ? 'Press Gallery' : pos)}</span><i class="pr-sil-note">Choose a title to draw your likeness.</i></figure>`;
+}
 function poster(c) {
   const r = W().ridingById[c.ridingId];
   const look = lookOf(c);
   const name = c.name || 'Your name';
   // nothing is drawn for the player before they have said anything: no face, no party colours
   if (!String(c.name || '').trim() && !c.life?.styled && !c.position && !c.look) return '<figure class="ui-life-blank"><b>?</b><span>Your likeness goes here</span></figure>';
+  // no face is guessed: until a title (or man or woman) is chosen, a plain silhouette in the party's colour
+  if (!c.look && !c.life?.styled && !c.gender) return silhouette(c, name);
   // a banner not yet chosen: the portrait alone, on plain card
   if (c.position !== 'media' && !c.party) return `<figure class="ui-presspass ui-presspass--plain"><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pn', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(POSITION_CARDS[c.position]?.label || '')}</span></figure>`;
   if (c.position === 'media') {
@@ -136,7 +151,7 @@ function storyPage(c, out) {
   const paras = blank ? [] : (meta?.paras || []).filter((p) => p.text);
   const life = paras.length ? paras.map((p) => { const fresh = ui.seen[p.key] !== undefined && ui.seen[p.key] !== p.text; return `<p class="${fresh ? 'is-new' : ''}${p.mine ? ' is-mine' : ''}">${esc(p.text)}</p>`; }).join('') : '<p class="ui-dim">A blank page. Give yourself a name and it begins.</p>';
   const waiting = '<p class="ui-dim">A blank page. Give yourself a name and it begins.</p>';
-  const paper = blank ? waiting : `<div class="ui-hpaper"><div class="ui-hpaper-mast">${esc(out.paper.masthead)}</div><h3>${esc(out.paper.headline)}</h3>${out.paper.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
+  const paper = blank ? waiting : `<div class="ui-hpaper pr-clipping g-stock stock--newsprint">${art.plate(regionPlateId({ prov: c.life?.homeProv || c.prov }), { ratio: '3:2', className: 'pr-hpaper-plate' })}<div class="ui-hpaper-mast">${esc(out.paper.masthead)}</div><h3>${esc(out.paper.headline)}</h3>${out.paper.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
   const kit = blank ? waiting : `<p>${esc(out.kit)}</p><p class="ui-life-sig"><b>Signature:</b> ${esc(out.sig)}</p>`;
   const tl = blank ? [] : out.timeline;
   const html = `<div class="ui-life-poster">${poster(c)}</div>
@@ -150,7 +165,7 @@ function storyPage(c, out) {
 }
 
 // ------------------------------------------------------------------------------------------------ cards and chips
-const card = (field, value, on, label, line, extra = '') => `<button type="button" class="ui-card${on ? ' is-on' : ''}" aria-pressed="${!!on}" data-action="pick" data-field="${field}" data-value="${esc(value)}" ${extra}><b>${esc(label)}</b>${line ? `<span>${esc(line)}</span>` : ''}</button>`;
+const card = (field, value, on, label, line, extra = '', head = '') => `<button type="button" class="ui-card${on ? ' is-on' : ''}" aria-pressed="${!!on}" data-action="pick" data-field="${field}" data-value="${esc(value)}" ${extra}>${head}<b>${esc(label)}</b>${line ? `<span>${esc(line)}</span>` : ''}</button>`;
 const chip = (field, value, on, label, extra = '') => `<button type="button" class="ui-pill${on ? ' is-on' : ''}" aria-pressed="${!!on}" data-action="pick" data-field="${field}" data-value="${esc(value)}" ${extra}>${esc(label)}</button>`;
 /** A question of the first screen: once answered it folds to one line (tap Change to reopen), so the page stays short. */
 const qa = (key, done, summary, title, help, body, tool = '') => (done && ui.open !== key
@@ -169,7 +184,7 @@ function stepWho(c) {
     : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
   return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
-  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line)).join('')}</div>`, dice('position'))}
+  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards pr-poscards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line, '', art.plate(roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' }))).join('')}</div>`, dice('position'))}
   ${pos === 'mayor' || pos === 'mla' ? q(pos === 'mayor' ? 'Mayor of which town?' : 'Member for which provincial seat?', 'Leave it empty and it is your home town.', `<label class="ui-field ui-field--inline"><span>${pos === 'mayor' ? 'Town or city' : 'Seat'}</span><input type="text" maxlength="40" value="${esc(c.presentPlace || '')}" data-action="text" data-field="presentPlace" placeholder="${esc(l.hometown || 'Your home town')}"></label>`) : ''}
   ${banner}
   ${pos && (c.party || c.outlet) ? home(c) : ''}`;
@@ -227,7 +242,7 @@ function ridingPicker(c) {
     ${contest.length ? `<li class="ui-rgroup" role="presentation"><b>Contest the nomination: you start as a candidate</b><span>Pick one of these and you begin as your party's candidate there, not its member: a nomination or an election to win first.</span></li>${contest.map(row).join('')}` : ''}${shut.map(row).join('')}`;
   } else rows = list.map(row).join('');
   return qa('riding', rdone, c.ridingDeferred ? 'To be decided later' : esc(W().ridingById[c.ridingId]?.name || ''), title, help, `${later}
-  <div class="ui-riding-list"><div class="ui-pills">${provs.map((p) => `<button type="button" class="ui-pill${p === prov ? ' is-on' : ''}" data-action="riding-prov" data-prov="${p}">${p}</button>`).join('')}</div>
+  <div class="ui-riding-list">${art.plate(regionPlateId({ prov }), { ratio: '3:1', className: 'pr-region-plate' })}<div class="ui-pills">${provs.map((p) => `<button type="button" class="ui-pill${p === prov ? ' is-on' : ''}" data-action="riding-prov" data-prov="${p}">${p}</button>`).join('')}</div>
   <label class="ui-field"><span>Search ${esc(PROV_NAME[prov].replace(/^the /, ''))}</span><input type="search" value="${esc(f.q)}" data-action="riding-q" placeholder="Riding name"></label>
   <ul class="ui-rlist">${rows || '<li class="ui-dim">No ridings match.</li>'}</ul></div>`, dice('riding'));
 }

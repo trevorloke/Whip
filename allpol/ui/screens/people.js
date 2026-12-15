@@ -4,10 +4,14 @@
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, inWeekOf } from '../core.js';
 import { CHANNELS, partyLong } from '../bridge.js';
 import { partyPanel } from './party.js';
+import { PARTY_TINT } from '../forum/boardhead.js';
+import { regionPlateId } from '../forum/places.js';
 import { storyPanels, mount as storyMount, onAction as storyAction } from './story.js';
 
 export function mount(root) {
   storyMount(root);
+  const qi = root.querySelector('[data-rolo-q]');
+  qi?.addEventListener('input', () => { rq = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { S.keepScroll = true; S.render().then(() => { const n = document.querySelector('[data-rolo-q]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); });
   root.querySelector('[data-nom-riding]')?.addEventListener('change', (ev) => { NOM.rid = ev.target.value; NOM.confirm = false; S.keepScroll = true; S.render(); });
 }
 
@@ -21,13 +25,16 @@ export function render({ sub, args }) {
 
 // ------------------------------------------------------------------------------------------------ the Rolodex
 let filter = 'all';
+let rq = '';
 function rolodex() {
   const r = g().view('rolodex');
-  const groups = { all: 'Everyone', PC: 'Tories', LIB: 'Grits', NDP: 'New Democrats', SC: 'Créditistes', none: 'No party' };
-  const list = r.people.filter((p) => filter === 'all' || (filter === 'none' ? !p.party : p.party === filter));
-  return `<section class="ui-rolodex"><header class="ui-pagehead"><h1>The Rolodex</h1><p>${r.count} cards. Regard is a word, never a number: Enemy, Cold, Neutral, Warm, Ally.</p></header>
-  <div class="ui-chips" role="group" aria-label="Filter">${Object.entries(groups).map(([k, l]) => `<button type="button" class="ui-btn ui-btn--small${filter === k ? ' ui-btn--gold' : ''}" data-action="rolo-filter" data-f="${k}">${esc(l)}</button>`).join('')}</div>
-  <div class="ui-cards-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p)}</a>`).join('') || '<p class="ui-empty">No cards.</p>'}</div><p><a class="ui-btn" href="#pm/new">Find anyone by name: members, candidates past and present ›</a></p></section>`;
+  const groups = { all: ['Everyone', null], PC: ['Progressive Conservative', 'PC'], LIB: ['Liberal', 'LIB'], NDP: ['New Democratic', 'NDP'], SC: ['Social Credit', 'SC'], none: ['No party', null] };
+  const ql = rq.trim().toLowerCase();
+  const list = r.people.filter((p) => (filter === 'all' || (filter === 'none' ? !p.party : p.party === filter)) && (!ql || String(p.name || '').toLowerCase().includes(ql) || String(p.role || '').toLowerCase().includes(ql)));
+  return `<section class="ui-rolodex pr-rolodex"><header class="ui-pagehead"><h1>The Rolodex</h1><p>${r.count} cards. Regard is a word, never a number: Enemy, Cold, Neutral, Warm, Ally.</p></header>
+  <div class="pr-rolo-tools"><div class="ui-chips pr-seg" role="group" aria-label="Filter">${Object.entries(groups).map(([k, [l, logo]]) => `<button type="button" class="ui-btn ui-btn--small${filter === k ? ' is-on' : ''}" aria-pressed="${filter === k}" data-action="rolo-filter" data-f="${k}">${logo ? `<span class="pr-pick-logo">${art.emblem(logo, { size: 16 })}</span>` : ''}${esc(l)}</button>`).join('')}</div>
+  <label class="ui-field pr-rolo-q"><span>Search the cards</span><input type="search" data-rolo-q value="${esc(rq)}" placeholder="A name or a job"></label></div>
+  <div class="ui-cards-grid pr-rolo-grid">${list.map((p) => `<a class="ui-rolocard" href="#person/${esc(p.id)}">${art.personCard(p)}</a>`).join('') || `<div class="pr-empty"><p>No card matches. <a href="#pm/new">Look everyone up by name ›</a></p></div>`}</div><p><a class="ui-btn" href="#pm/new">Find anyone by name: members, candidates past and present ›</a></p></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a person
@@ -48,13 +55,17 @@ function person(id) {
   const okCh = g().channelsFor(id);
   const chans = Object.entries(CHANNELS).filter(([k]) => okCh.includes(k));
   void sitting;
-  return `<section class="ui-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
-  <div class="ui-person-head">${art.face(w, { size: 'xl', frame: 'card', credit: true })}<div><h1>${esc(w.name)} ${w.party ? art.partyChip(w.party) : ''}</h1><p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="ui-dim">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}</div>` : ''}</div></div>
-  <div class="ui-panel"><h2>Get in touch</h2><div class="ui-chips">${chans.map(([k, c]) => `<button type="button" class="ui-btn ui-btn--small" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}">${art.icon({ phone: 'telephone', note: 'scroll', meeting: 'handshake', dinner: 'glass', letter: 'envelope' }[k] || 'speech', { size: 14 })} ${esc(c.label)}</button>`).join('')}</div></div>
-  ${v ? `<div class="ui-person-grid"><div class="ui-panel"><h2>What they remember</h2>${v.memory.length ? `<ul>${v.memory.slice(-8).reverse().map((m) => `<li>${esc(typeof m === 'string' ? m : m.text || m.label || '')}${m.week ? ` <i class="ui-dim">${esc(weekOfLabel(m.week))}</i>` : ''}</li>`).join('')}</ul>` : '<p class="ui-dim">Nothing yet. You are a name on a list.</p>'}
-  <p>Favours: ${v.owed.toYou ? `they owe you ${v.owed.toYou}` : 'they owe you nothing'}; ${v.owed.byYou ? `you owe them ${v.owed.byYou}` : 'you owe them nothing'}.</p></div>
-  <div class="ui-panel"><h2>Promises</h2>${v.promises.length ? `<ul>${v.promises.map((p) => `<li>${esc(p.text || p.label || '')} <span class="ui-chip">${esc(p.status || 'open')}</span>${p.dueWeek ? ` <i>due ${esc(inWeekOf(p.dueWeek))}</i>` : ''}</li>`).join('')}</ul>` : '<p class="ui-dim">None.</p>'}
-  <h2>Conversations</h2>${v.threads.length ? `<ul>${v.threads.map((t) => `<li><a href="#pm/${esc(t.id)}">${esc(t.topic || CHANNELS[t.channel]?.label || 'Conversation')}</a></li>`).join('')}</ul>` : '<p class="ui-dim">None yet.</p>'}</div></div>` : ''}</section>`;
+  const plateId = raw.prov ? regionPlateId({ prov: raw.prov }) : null;
+  const CH_IC = { phone: 'telephone', note: 'quill', meeting: 'people', dinner: 'glass', letter: 'envelope' };
+  const memory = v?.memory?.length ? `<div class="ui-panel"><h2>What they remember</h2><ul class="pr-dated">${v.memory.slice(-8).reverse().map((m) => `<li>${m.week ? `<time>${esc(weekOfLabel(m.week).replace(/^Week of /, ''))}</time>` : ''}<span>${esc(typeof m === 'string' ? m : m.text || m.label || '')}</span></li>`).join('')}</ul></div>` : '';
+  const owed = v && (v.owed.toYou || v.owed.byYou) ? `<p class="pr-owed">Favours: ${v.owed.toYou ? `they owe you ${v.owed.toYou}` : 'they owe you nothing'}; ${v.owed.byYou ? `you owe them ${v.owed.byYou}` : 'you owe them nothing'}.</p>` : '';
+  const promises = v?.promises?.length ? `<div class="ui-panel"><h2>Promises</h2><ul>${v.promises.map((p) => `<li>${esc(p.text || p.label || '')} <span class="ui-chip">${esc(p.status || 'open')}</span>${p.dueWeek ? ` <i>due ${esc(inWeekOf(p.dueWeek))}</i>` : ''}</li>`).join('')}</ul></div>` : '';
+  const convos = v?.threads?.length ? `<div class="ui-panel"><h2>Conversations</h2><ul>${v.threads.map((t) => `<li><a href="#pm/${esc(t.id)}">${esc(t.topic || CHANNELS[t.channel]?.label || 'Conversation')}</a></li>`).join('')}</ul></div>` : '';
+  const none = v && !memory && !promises && !convos ? '<p class="pr-dossier-none">Nothing on file between you yet. You are a name on a list.</p>' : '';
+  return `<section class="ui-person pr-person"><p class="ui-kicker"><a href="#rolodex">The Rolodex</a></p>
+  <div class="ui-person-head pr-dossier g-stock stock--manila"><span class="pr-portrait" style="--pf:${esc(PARTY_TINT[w.party] || '#857C68')}">${art.face(w, { size: 'xl', frame: 'card', credit: true })}</span><div class="pr-dossier-text"><p class="pr-dossier-k">File</p><h1>${esc(w.name)}</h1>${w.party ? `<p class="pr-dossier-party">${art.partyChip(w.party, { long: true })}</p>` : ''}<p>${esc(w.role || v?.role || '')}</p>${facts.length ? `<p class="pr-dossier-facts">${facts.map(esc).join(' · ')}</p>` : ''}${w.regard ? `<div class="ui-regard">${art.meter(null, { kind: 'regard5', band: w.regard.band5, range: w.regard.range, label: 'Your regard' })}</div>` : ''}${owed}</div>${plateId ? `<div class="pr-dossier-plate">${art.plate(plateId, { ratio: '3:2', sizes: '200px' })}</div>` : ''}</div>
+  ${chans.length ? `<div class="pr-contact"><h2 class="pr-contact-h">Get in touch</h2><div class="pr-contact-row">${chans.map(([k, c]) => `<button type="button" class="pr-contact-obj pr-contact-obj--${esc(k)}" data-action="person-talk" data-npc="${esc(id)}" data-channel="${k}">${art.icon(CH_IC[k] || 'speech', { size: 28 })}<span>${esc(c.label)}</span></button>`).join('')}</div></div>` : ''}
+  ${memory || promises || convos ? `<div class="ui-person-grid">${memory}${promises}${convos}</div>` : none}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ career
@@ -81,10 +92,10 @@ function career() {
   <div class="ui-career-grid"><div class="ui-poster">${look ? careerPoster(s, c, r, look) : art.face(c.who, { size: 'xl', frame: 'card' })}<button type="button" class="ui-btn ui-btn--small" data-action="edit-look">Change your likeness</button><div id="ui-builder" class="ui-builder" hidden></div></div>
   <div><div class="ui-panel"><h2>Where you stand</h2><ul class="ui-bars">${c.bars.map((b) => `<li class="ui-bar ui-bar--${esc(b.band)}">${art.meter(b.value / 100, { kind: 'bar', label: b.label, band: b.band })}</li>`).join('')}</ul></div>
   ${doorPanel(c)}${ladderPanel(c)}</div></div>
-  <div class="ui-panel"><h2>This quarter's objectives</h2>${c.objectives.map((o) => `<div class="ui-obj"><h3>${esc(o.label || o.patron.charAt(0).toUpperCase() + o.patron.slice(1))} <span class="ui-chip">${esc(o.status)}</span></h3><ul>${o.items.map((i) => `<li class="${i.done ? 'is-done' : ''}">${i.done ? '✓' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`).join('') || '<p class="ui-dim">None set.</p>'}</div>
+  <div class="ui-panel"><h2>This quarter's objectives</h2><div class="pr-patrons">${c.objectives.map((o) => `<div class="ui-obj pr-patron g-stock stock--bond">${art.meter(o.items.length ? o.items.filter((i) => i.done).length / o.items.length : 0, { kind: 'bar', label: 'Progress', valueText: `${o.items.filter((i) => i.done).length} of ${o.items.length}` })}<h3>${esc(o.label || o.patron.charAt(0).toUpperCase() + o.patron.slice(1))} <span class="ui-chip">${esc(o.status)}</span></h3><ul>${o.items.map((i) => `<li class="${i.done ? 'is-done' : ''}">${i.done ? '✓' : '○'} ${esc(i.text)}</li>`).join('')}</ul></div>`).join('') || '<p class="ui-dim">None set.</p>'}</div></div>
   <div class="ui-panel"><h2>Milestones</h2>${ms.length ? art.badgeShelf(ms) : '<p class="ui-dim">Your first milestone is a week away.</p>'}</div>
   <div class="ui-panel"><h2>Rivals and friends</h2><div class="ui-chips">${(c.rivals || []).slice(0, 6).map((w) => `<a class="ui-rival" href="#person/${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}</span></a>`).join('')}</div></div>
-  <div class="ui-panel"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
+  <div class="ui-panel pr-scrap g-stock stock--manila"><h2>The scrapbook</h2>${scrap.length ? `<div class="ui-rack ui-rack--small">${scrap.map((x) => { const fp = s.press.feed[x.week]?.pages?.find((p) => p.outlet.id === x.outletId); return fp ? `<a class="ui-rack-item" href="#news/paper/${x.week}/${esc(x.outletId)}">${art.frontPage(fp, { size: 'thumb' })}<span>${esc(weekOfLabel(x.week))}</span></a>` : ''; }).join('')}</div>` : '<p class="ui-dim">Clip front pages from the Newsstand.</p>'}</div>
   ${(c.accomplishments || []).length ? `<div class="ui-panel"><h2>Accomplishments</h2><ul>${c.accomplishments.map((a) => `<li>${esc(a.label || a.text || a)}</li>`).join('')}</ul></div>` : ''}
   ${c.leads ? `<div class="ui-panel ui-leader-link"><h2>The leader's office</h2><p>Critics, the opposition day, non-confidence, caucus in the chair and the leader's tour.</p><a class="ui-btn ui-btn--gold" href="#leader">The leader's office ›</a></div>` : ''}${c.cabinet ? `<div class="ui-panel ui-cab-link"><h2>${c.minister ? esc(c.minister.title) : 'The ministry'}</h2><p>${c.minister ? 'Your department, its bills, the cabinet room and your questions in the House.' : 'You are Prime Minister: build your cabinet.'}</p><a class="ui-btn ui-btn--gold" href="#cabinet">${c.minister ? 'Your ministry ›' : 'Build your cabinet ›'}</a></div>` : ''}${nominationPanel()}${changePanel()}${partyPanel()}${partyRecord(c)}${racesPanel()}
   ${storyPanels()}</section>`;
@@ -116,7 +127,9 @@ function doorPanel(c) {
   const merit = c.merit ? `<p>Merit: ${Math.round(c.merit.merit || 0)} of 100.</p><ul class="ui-merit">${(c.merit.terms || []).map((t) => `<li>${art.meter(t.max ? t.value / t.max : 0, { kind: 'bar', label: t.label, showValue: true, valueText: `${Math.round(t.value * 10) / 10} / ${t.max}` })}</li>`).join('')}</ul>` : '';
   if (!nd) return `<div class="ui-panel ui-door"><h2>The next door</h2><p class="ui-dim">No door in view.</p>${merit}</div>`;
   const unmet = (nd.unmet || []).map((u) => `<li>${esc(u.req)}: ${esc(typeof u.have === 'number' ? `${Math.round(u.have * 10) / 10} of ${u.need}` : `${u.have} (needed: ${u.need})`)}${(u.how || []).length ? ` <span class="ui-dim">(what moves it: ${esc(u.how.map(howWord).join(', '))})</span>` : ''}</li>`).join('');
-  return `<div class="ui-panel ui-door"><h2>The next door</h2><p><b>${esc(nd.label)}</b> ${nd.ok ? art.stamp('ELIGIBLE', { tone: '#2f8a4c', size: 80 }) : ''}</p>${nd.note ? `<p>${esc(nd.note)}</p>` : ''}${unmet ? `<ul>${unmet}</ul>` : ''}
+  const segs = (nd.unmet || []).filter((u) => typeof u.have === 'number' && u.need).map((u) => ({ label: u.req, f: Math.max(0, Math.min(1, u.have / u.need)) }));
+  const bar = segs.length ? `<div class="pr-doorbar" role="img" aria-label="${esc(segs.map((x) => `${x.label}: ${Math.round(x.f * 100)} per cent of the way`).join('; '))}">${segs.map((x) => `<span><i style="width:${(x.f * 100).toFixed(0)}%"></i></span>`).join('')}</div>` : '';
+  return `<div class="ui-panel ui-door"><h2>The next door</h2>${bar}<p><b>${esc(nd.label)}</b> ${nd.ok ? art.stamp('ELIGIBLE', { tone: '#2f8a4c', size: 80 }) : ''}</p>${nd.note ? `<p>${esc(nd.note)}</p>` : ''}${unmet ? `<ul>${unmet}</ul>` : ''}
   ${nd.nextRound ? `<p class="ui-door-round">The next round: <b>${esc(nd.nextRoundWords)}</b> (${esc(weekOfLabel(nd.nextRound))}).${nd.rounds ? ` ${esc(nd.rounds)} round${nd.rounds === 1 ? '' : 's'} held so far.` : ''}</p>` : ''}
   ${(nd.counts || []).length ? `<p>What counts with the people who decide:</p><ul class="ui-door-counts">${nd.counts.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${merit}</div>`;
 }
