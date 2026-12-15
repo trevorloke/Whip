@@ -18,7 +18,7 @@ export function side(o = {}) {
   if (d.phase === 'wrap') return `<section class="ui-sidecard ui-sidecard--hours"><h3>The turn is done</h3><a class="ui-btn ui-btn--gold ui-btn--wide" href="#wrap/${s.week}">The turn in review</a></section>${onNow()}${notes()}`;
   const left = hoursLeft(d);
   const planned = d.hours.plan.reduce((n, a) => n + a.hours, 0);
-  const hours = K.hoursCard(left, d.hours.budget, { week: `This turn: ${turnOfLabel(s.week)}`, note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' });
+  const hours = K.hoursCard(left, d.hours.budget, { week: 'This turn', note: planned ? `${Math.round(planned * 10) / 10} h planned in My Office.` : 'Nothing booked yet: your hours are yours to spend.' });
   if (!full) return `${hours}${deskFold()}`;
   return `${hours}${onNow()}${notes()}${around()}${activity()}${poll()}${nextDoor()}`;
 }
