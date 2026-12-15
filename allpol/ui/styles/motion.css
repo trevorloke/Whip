@@ -1,0 +1,50 @@
+/* Motion (style bible 9). Loaded last. Motion means a result arriving: one reveal per screen, played once per event,
+   with a visible Skip on staged reveals; nothing loops except the on-air dot; under reduced motion (the system
+   preference or Settings, html.is-reduced) the final state is drawn directly. JS mirror: ui/kit/motion.js MOTION. */
+:root {
+  --m-press: 120ms; --m-sheet: 160ms; --m-page: 160ms; --m-enter: 240ms; --m-front: 320ms; --m-stamp: 140ms;
+  --m-bar: 600ms; --m-count: 1100ms; --m-flap: 60ms; --m-stagger: 60ms; --m-burst: 1200ms; --m-picture: 320ms;
+  --m-ease: cubic-bezier(.2, .8, .2, 1); --m-thump: cubic-bezier(.3, 1.5, .5, 1);
+  --ease: var(--m-ease);
+}
+
+/* the page: main fades in over 160 ms, nothing rises or slides */
+.ui-enter { animation: m-fade var(--m-page) var(--m-ease) both; }
+@keyframes m-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* keys answer a press in 120 ms */
+.ui-btn, .pr-key, button { transition-duration: var(--m-press); }
+
+/* sheets (dialog, toast) arrive in 160 ms */
+.pr-dialog, .ui-toast { animation-duration: var(--m-sheet); animation-timing-function: var(--m-ease); }
+
+/* bars grow over 600 ms */
+.ui-hourbank i, .ui-cv-fill, .ap-meter--bar .ap-bar i, .sb-race-fill, .sb-noise-t i { transition: width var(--m-bar) var(--m-ease); }
+
+/* the flap board: each flap turns in 60 ms steps, at most eight staggered */
+.pr-flapwrap tbody tr { animation-duration: calc(var(--m-flap) * 4); animation-delay: calc(min(var(--i, 0), 8) * var(--m-flap)); }
+
+/* the sunburst: 1.2 s, two inks, still rays, and it never takes a click */
+.ui-burst, .ui-burst * { pointer-events: none !important; cursor: default; }
+.ui-burst { animation: m-burst var(--m-burst) var(--m-ease) both; }
+.ui-burst-rays { animation: m-burst-turn var(--m-burst) var(--m-ease) both; }
+.ui-burst.is-out { opacity: 0; transition: opacity 300ms var(--m-ease); }
+@keyframes m-burst { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes m-burst-turn { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.ui-burst.is-still, .ui-burst.is-still .ui-burst-rays { animation: none; }
+
+/* nothing loops: the title and hero rays stand still (the on-air dot is the one exception, in studio.css) */
+.ui-hero-rays, .ui-title-rays { animation: none; }
+
+/* pictures fade in over their drawn fallback without moving anything */
+.pl > .pl-img { animation-duration: var(--m-picture); }
+
+/* the skip key of a staged reveal is always on view */
+[data-action="live-skip"], [data-action="skip-division"]:not([hidden]) { visibility: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-enter, .ui-burst, .ui-burst-rays, .pr-flapwrap tbody tr, .pr-dialog, .ui-toast { animation: none; }
+  .ui-hourbank i, .ui-cv-fill, .ap-meter--bar .ap-bar i, .sb-race-fill, .sb-noise-t i { transition: none; }
+}
+html.is-reduced .ui-enter, html.is-reduced .ui-burst, html.is-reduced .ui-burst-rays { animation: none; }
+html.is-reduced .ui-hourbank i, html.is-reduced .ui-cv-fill, html.is-reduced .ap-meter--bar .ap-bar i, html.is-reduced .sb-race-fill, html.is-reduced .sb-noise-t i { transition: none; }

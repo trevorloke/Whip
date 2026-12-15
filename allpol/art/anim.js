@@ -28,8 +28,8 @@ function play(el, keyframes, opts) {
 
 /** A soft pulse (new notification, unread marker). */
 export function pulse(el) { return play(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out', fill: 'none' }); }
-/** A short shake (a rejected action). Reduced motion: nothing. */
-export function shake(el) { if (reduced()) return Promise.resolve(); return play(el, [0, -6, 6, -4, 4, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380, fill: 'none' }); }
+/** A short shake (a rejected action, a defeat: 2 px by default). Reduced motion: nothing. */
+export function shake(el, px = 2) { if (reduced()) return Promise.resolve(); return play(el, [0, -px, px, -px, px, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 240, fill: 'none' }); }
 /** Flip a card over (opportunity hand); swaps faces halfway via the `is-flipped` class. */
 export async function flipCard(el) {
   if (!el) return;
@@ -38,12 +38,14 @@ export async function flipCard(el) {
   el.classList.toggle('is-flipped');
   await play(el, [{ transform: 'rotateY(-90deg)' }, { transform: 'rotateY(0deg)' }], { duration: 200, easing: 'ease-out', fill: 'none' });
 }
-/** Slide in from 'top'|'bottom'|'left'|'right' (toasts, slips that flutter in). */
-export function slideIn(el, from = 'bottom') {
-  const d = { top: [0, -40], bottom: [0, 40], left: [-60, 0], right: [60, 0] }[from] || [0, 40];
-  const rot = from === 'top' ? -4 : 0;
-  return play(el, [{ opacity: 0, transform: `translate(${d[0]}px, ${d[1]}px) rotate(${rot}deg)` }, { opacity: 1, transform: 'translate(0,0) rotate(0deg)' }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+/** A sheet arrives from 'top'|'bottom'|'left'|'right' (toasts, slips, dialogs): 160 ms, the default easing. */
+export function slideIn(el, from = 'bottom', opts = {}) {
+  const d = { top: [0, -16], bottom: [0, 16], left: [-24, 0], right: [24, 0] }[from] || [0, 16];
+  return play(el, [{ opacity: 0, transform: `translate(${d[0]}px, ${d[1]}px)` }, { opacity: 1, transform: 'translate(0,0)' }], { duration: opts.ms || 160, easing: EASE });
 }
+/** The style bible's default easing and the stamp's thump. */
+export const EASE = 'cubic-bezier(.2,.8,.2,1)';
+export const THUMP = 'cubic-bezier(.3,1.5,.5,1)';
 
 /** The spinning-newspaper drop (a fade under reduced motion). */
 export function revealFrontPage(el) {
@@ -56,19 +58,19 @@ export function revealFrontPage(el) {
   ], { duration: 900, easing: 'cubic-bezier(.2,.7,.2,1)' });
 }
 
-/** Thump a stamp onto an element: appends the SVG string, scales it down from large with a slight rotation. */
-export function stampOn(el, stampSvg) {
+/**
+ * Thump a stamp onto an element: appends the SVG string; it lands from 115 to 100 per cent in 140 ms
+ * (opts.defeat adds a 2 px shake). The stamp is fully inked before and after: it is never invisible.
+ */
+export function stampOn(el, stampSvg, opts = {}) {
   if (!el) return Promise.resolve();
   const holder = (el.ownerDocument || document).createElement('div');
   holder.className = 'ap-stamp-holder';
   holder.innerHTML = stampSvg;
   el.appendChild(holder);
   if (reduced()) return Promise.resolve(holder);
-  return play(holder, [
-    { opacity: 0, transform: 'scale(2.4) rotate(-12deg)' },
-    { opacity: 1, transform: 'scale(0.94) rotate(0deg)', offset: 0.7 },
-    { opacity: 1, transform: 'scale(1) rotate(0deg)' },
-  ], { duration: 360, easing: 'cubic-bezier(.3,1.4,.6,1)' }).then(() => holder);
+  return play(holder, [{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 140, easing: THUMP })
+    .then(() => (opts.defeat ? shake(el, 2) : undefined)).then(() => holder);
 }
 
 /** Count a number up (ledger lines, vote tallies). Resolves when done. */
@@ -76,7 +78,7 @@ export function countUp(el, from, to, opts = {}) {
   if (!el) return Promise.resolve();
   const fmt = opts.format || ((v) => String(Math.round(v)));
   if (reduced() || from === to) { el.textContent = fmt(to); return Promise.resolve(); }
-  const ms = opts.ms || 700;
+  const ms = opts.ms || 1100;
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   return new Promise((resolve) => {
     const step = () => {
@@ -184,9 +186,10 @@ export function setHeckle(meterEl, value0to100) {
   return play(needle, [{ transform: `rotate(${start}deg)` }, { transform: `rotate(${a + 8}deg)`, offset: 0.7 }, { transform: `rotate(${a}deg)` }], { duration: 650, easing: 'ease-out' });
 }
 
-/** Reveal posts one after another (a busy thread filling in). */
+/** Reveal items one after another, 60 ms apart; at most 8 are staggered and the rest arrive with the eighth. */
 export async function cascade(els, opts = {}) {
   const list = [...(els || [])];
   if (reduced()) { list.forEach((e) => { e.style.opacity = '1'; }); return; }
-  for (const e of list) { slideIn(e, opts.from || 'bottom'); await wait(opts.gap || 70); }
+  const cap = opts.max || 8;
+  for (let i = 0; i < list.length; i++) { slideIn(list[i], opts.from || 'bottom'); if (i < cap - 1) await wait(opts.gap || 60); }
 }

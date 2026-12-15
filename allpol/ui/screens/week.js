@@ -200,7 +200,6 @@ function ending() {
 }
 
 // ------------------------------------------------------------------------------------------------ wiring
-const burst = new Set();
 const counted = new Set();
 // a folded paper shows only what is wholly above the fold: any line of type cut by the fold is hidden, so no clipped
 // half-line is left on the sheet (and nothing is read against the fold rule)
@@ -218,14 +217,14 @@ let foldResize = false;
 export function mount(root, { sub }) {
   // the sunburst is kept for an election declared (style bible 9), once per wrap
   const wr = root.querySelector('.ui-wrap[data-current][data-event="election"]');
-  if (wr && !burst.has(wr.dataset.week)) { burst.add(wr.dataset.week); sunburst('The country has voted', { tone: 'gold', sub: weekOfLabel(+wr.dataset.week) }); }
+  if (wr) sunburst('The country has voted', { moment: 'declared', key: `wrap:${wr.dataset.week}`, tone: 'gold', sub: weekOfLabel(+wr.dataset.week) });
   // the turn in numbers counts up from where each meter stood, once per wrap
   root.querySelectorAll('.sb-wrapnum').forEach((el) => { const n = el.querySelector('.sb-num'); if (!n) return; const key = `${root.querySelector('.ui-wrap')?.dataset.week}:${el.dataset.to}`; if (counted.has(key)) return; counted.add(key); try { art.countUp(n, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
   foldCut(root.querySelector('.ui-wrap [data-fold]'));
   if (!foldResize) { foldResize = true; let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => foldCut(document.querySelector('.ui-wrap [data-fold]')), 120); }); }
   root.querySelectorAll('[data-countup]').forEach((el) => { try { art.countUp(el, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
   const st0 = root.querySelector('.ui-ending-stamp[data-stamp-text]');
-  if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg); } catch { st0.innerHTML = svg; } }
+  if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg, { defeat: st0.dataset.stampTone === 'red' }); } catch { st0.innerHTML = svg; } }
 }
 export async function onAction(act, el) {
   if (act === 'wrap-open-paper') {

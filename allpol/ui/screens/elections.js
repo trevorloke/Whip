@@ -10,6 +10,7 @@ import { PARTY_TINT } from '../forum/boardhead.js';
 import { pollHero } from '../kit/pollhero.js';
 import { houseBoard, partyNames } from '../kit/board.js';
 import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
+import { once } from '../kit/motion.js';
 
 // every party by its name in state.parties, the four of 1979 and any that emerge (bridge partyName)
 const PN = (k) => partyName(st(), k, 'long');
@@ -170,6 +171,9 @@ function polls() {
 
 export function mount(root) {
   mountMapTabs(root);
+  // the seats that changed hands arrive one after another, once per results page in a session (style bible 9)
+  const rows = root.querySelectorAll('.ui-results .sb-ft-list > li');
+  if (rows.length && once(`results:${location.hash}`)) art.cascade(rows);
   root.querySelector('.ui-anyriding .sb-grid')?.addEventListener('click', (ev) => { const a = ev.target.closest('.sb-sq[data-rid]'); if (!a) return; ev.preventDefault(); pickRiding(a.dataset.rid); });
   root.querySelector('[data-find-riding]')?.addEventListener('change', (ev) => { const q = ev.target.value.trim().toLowerCase(); const r = Object.values(W().ridingById).find((x) => x.name.toLowerCase() === q) || Object.values(W().ridingById).find((x) => x.name.toLowerCase().startsWith(q)); if (r) pickRiding(r.id); });
 }

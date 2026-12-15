@@ -2,6 +2,7 @@
 // them, each party's leader as a person), and the count-up that plays once per event (style bible 9).
 import { st, art, who } from '../core.js';
 import { partyName } from '../bridge.js';
+import { once } from './motion.js';
 
 /** Full names of the parties in `keys`, as the game names them (the four of 1979 and any founded in play). */
 export function partyNames(keys) {
@@ -30,10 +31,12 @@ const reduced = () => { try { return document.documentElement.classList.contains
 export function countUp(root, key, { ms = 1100 } = {}) {
   if (!root || !key || played.has(key)) return;
   played.add(key);
-  if (reduced() || typeof requestAnimationFrame !== 'function') return;
+  if (reduced() || typeof requestAnimationFrame !== 'function' || !once(`count:${key}`)) return;
   const els = [...root.querySelectorAll('.sb-num[data-count]')].filter((el) => el.textContent.trim() === String(el.dataset.count) && Number.isFinite(+el.dataset.count));
   if (!els.length) return;
-  const items = els.map((el) => ({ el, to: +el.dataset.count, from: Number.isFinite(+el.dataset.from) ? +el.dataset.from : 0, places: +el.dataset.places || 0 }));
+  // only numbers that changed count up; an unchanged number is simply shown
+  const items = els.map((el) => ({ el, to: +el.dataset.count, from: Number.isFinite(+el.dataset.from) ? +el.dataset.from : 0, places: +el.dataset.places || 0 })).filter((it) => it.from !== it.to);
+  if (!items.length) return;
   const t0 = performance.now();
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const tick = (now) => {

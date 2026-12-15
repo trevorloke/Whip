@@ -548,7 +548,8 @@ async function start(ch) {
     try { openWeek({ fresh: true }); } catch { /* the desk will clear it on the first render */ }
     await S.game.save();
     const role = roleLine(ch);
-    sunburst((ch.position || 'mp') === 'mp' ? 'Sworn in!' : 'You begin!', { tone: 'blue', sub: `${ch.name}, ${role}` });
+    if ((ch.position || 'mp') === 'mp') sunburst('Sworn in!', { moment: 'sworn', key: `sworn:${seed}:${ch.name}`, tone: 'blue', sub: `${ch.name}, ${role}` });
+    else toast(`${esc(ch.name)}, ${esc(role)}: you begin.`, { kind: 'milestone', ms: 4200 });
     toast(`${esc(ch.name)} begins: ${esc(role)}.`, { kind: 'milestone' });
     location.hash = '#thread/cl-welcome';
   } catch (e) { toast(`The Clerk could not swear you in: ${esc(e.message)}`, { kind: 'error' }); }

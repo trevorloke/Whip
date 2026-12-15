@@ -7,6 +7,9 @@ import { shareBars, ridingRows } from './elections.js';
 import { partyTag, seatsWord, dayLabel, partyName } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
+import { motionReduced } from '../kit/motion.js';
+// a staged reveal starts at its final state when motion is reduced (style bible 9)
+const startAt = (end) => (motionReduced() ? end : 0);
 import { confirmDialog } from '../kit/dialog.js';
 import { houseBoard, partyNames, partyLeaders, countUp, swingNoise, partyHead } from '../kit/board.js';
 import { PARTY_TINT } from '../forum/boardhead.js';
@@ -137,7 +140,7 @@ const whoCand = (sc, key) => { const c = candOf(sc, key); if (c?.who) return c.w
 function conventionNight(sc) {
   const key = `conv-${sc.id}`;
   const B = sc.ballots;
-  const n = Math.min(B.length, step[key] ?? 0);
+  const n = Math.min(B.length, step[key] ?? startAt(B.length));
   step[key] = n;
   const shown = B.slice(0, n).map((b, i) => {
     const rows = b.results.map((r, j) => ({ who: whoCand(sc, r.id || r.name), label: `${r.name}${r.player ? ' (you)' : ''}`, party: sc.party, value: Number(r.votes).toLocaleString('en-CA'), pct: +r.share, mine: !!r.player, expression: i === B.length - 1 ? (j === 0 ? 'grin' : 'frown') : undefined }));
@@ -210,7 +213,7 @@ function campaign() {
   let debate = '';
   if (d.state === 'done') {
     const N = d.rounds.length;
-    const n = Math.min(N, step[key] ?? 0);
+    const n = Math.min(N, step[key] ?? startAt(N));
     step[key] = n;
     debate = `<div class="ui-panel ui-live-debate"><div class="sb-plateband">${art.plate('event-debate-studio', { ratio: '4:1', className: 'pl-head', sizes: '(max-width: 760px) 100vw, 1200px' })}</div><h2>${art.icon('microphone', { size: 20 })} The leaders' debate</h2><p>Two hours, one studio, every network.${d.style ? ' You were at one of the podiums.' : ''}</p>
     ${debateStage(d, n, sc.leaders)}
@@ -288,7 +291,7 @@ function byNight(sc, others) {
   const list = g().view('elections');
   const e = sc.resultIndex != null ? list[sc.resultIndex] : null;
   const key = `by-${sc.ridingId}-${e?.week ?? ''}`;
-  const n = Math.min(BY_STEPS, step[key] ?? 0);
+  const n = Math.min(BY_STEPS, step[key] ?? startAt(BY_STEPS));
   step[key] = n;
   const done = n >= BY_STEPS;
   const names = partyNames([...(e?.ballot || []).map((c) => c.party), sc.winner, sc.formerParty].filter(Boolean));
@@ -392,7 +395,7 @@ function night(arg) {
   const e = list[idx];
   if (!e) return `<section class="ui-live"><div class="ui-panel"><h1>Election night</h1><p>No general election has been held in this game yet.</p></div>${back}</section>`;
   const key = `night-${e.week}`;
-  const n = Math.min(NIGHT.length, step[key] ?? 0);
+  const n = Math.min(NIGHT.length, step[key] ?? startAt(NIGHT.length));
   step[key] = n;
   const done = n >= NIGHT.length;
   const closed = new Set(NIGHT.slice(0, n).flatMap(([, p]) => p));
@@ -460,7 +463,6 @@ const face128 = (w) => { try { return art.face(w, { size: 128, frame: 'round', e
 // ------------------------------------------------------------------------------------------------ wiring
 const again = () => { S.keepScroll = true; S.render(); };
 const say = (r, okKind = 'info') => toast(r.ok ? esc(r.text || 'Done.') : esc(r.error || 'Not possible.'), { kind: r.ok ? okKind : 'error', ms: 5200 });
-const nightDone = new Set();
 export function mount(root) {
   const nt = root.querySelector('[data-night]');
   if (nt) {
@@ -469,10 +471,10 @@ export function mount(root) {
     try { from = JSON.parse(nt.dataset.from || '{}'); } catch { from = {}; }
     for (const t of nt.querySelectorAll('.sb-ptile')) { const p = [...t.classList].find((c) => c.startsWith('sb-m--'))?.slice(6); const el = t.querySelector('.sb-num[data-count]'); if (el && p) el.dataset.from = String(from[p] || 0); }
     countUp(nt, `${nt.dataset.night}:${nt.dataset.step}`);
-    if (+nt.dataset.step >= NIGHT.length && !nightDone.has(nt.dataset.night)) { nightDone.add(nt.dataset.night); const b = nt.querySelector('.sb-declared b'); sunburst('DECLARED', { tone: 'gold', sub: b ? b.textContent : '' }); }
+    if (+nt.dataset.step >= NIGHT.length) { const b = nt.querySelector('.sb-declared b'); sunburst('DECLARED', { moment: 'declared', key: `night:${nt.dataset.night}`, tone: 'gold', sub: b ? b.textContent : '' }); }
   }
   const cw = root.querySelector('[data-convwin]');
-  if (cw) { countUp(cw, `convwin:${cw.dataset.convwin}`); if (!nightDone.has(`cv:${cw.dataset.convwin}`)) { nightDone.add(`cv:${cw.dataset.convwin}`); sunburst('A NEW LEADER', { tone: 'gold', sub: cw.querySelector('.sb-winner-n')?.textContent || '' }); } }
+  if (cw) { countUp(cw, `convwin:${cw.dataset.convwin}`); sunburst('A NEW LEADER', { moment: 'leader', key: `cv:${cw.dataset.convwin}`, tone: 'gold', sub: cw.querySelector('.sb-winner-n')?.textContent || '' }); }
   const qs = swingNoise(root);
   // bring the newest step into view (the page keeps its scroll between steps)
   const el = (qs && !root.querySelector('#qp-turn') ? qs : null) || root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round, .sb-night-keys')].pop();
@@ -484,7 +486,7 @@ export async function onAction(act, el) {
   if (act === 'qp-act') {
     const r = g().liveAct('qp', el.dataset.id, el.dataset.week || null);
     if (!r.ok) { say(r); return true; }
-    if (r.won === true) sunburst('Hear, hear!', { tone: 'green', sub: 'The House heard that one.' });
+    if (r.won === true) toast('Hear, hear! The House heard that one.', { kind: 'milestone', ms: 4200 });
     S.liveScroll = true; again(); return true;
   }
   if (act === 'race-act') { const r = g().liveAct('race', el.dataset.id, null, el.dataset.race); say(r, 'milestone'); again(); return true; }

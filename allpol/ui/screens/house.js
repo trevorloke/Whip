@@ -5,6 +5,7 @@ import { seatsWord, ordinalNum, lineWords } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, PARTY } from '../core.js';
 import { dayLabel } from '../bridge.js';
 import { sunburst } from '../kit/delight.js';
+import { once } from '../kit/motion.js';
 import { liveList } from './live.js';
 import { pollHero } from '../kit/pollhero.js';
 import { houseBoard } from '../kit/board.js';
@@ -263,7 +264,9 @@ async function play(root) {
   if (vv?.result && !abort.signal.aborted) {
     const carried = vv.result.yeas > vv.result.nays;
     const fell = vv.confidence && vv.result.survived === false;
-    sunburst(fell ? 'Defeated!' : carried ? 'Carried!' : 'Negatived!', { tone: fell ? 'red' : carried ? 'green' : 'red', sub: `Yeas ${vv.result.yeas} · Nays ${vv.result.nays}` });
+    // a government falling earns the sunburst; any other division is a routine result and gets a strip instead
+    if (fell) { if (stampEl) art.shake(stampEl); sunburst('Defeated!', { moment: 'fallen', tone: 'red', key: `vote:${vid}`, sub: `Yeas ${vv.result.yeas} · Nays ${vv.result.nays}` }); }
+    else if (once(`vote-toast:${vid}`)) toast(`${carried ? 'Carried' : 'Negatived'}: yeas ${esc(vv.result.yeas)}, nays ${esc(vv.result.nays)}.`, { kind: carried ? 'milestone' : 'info', ms: 4200 });
   }
 }
 const autoplayed = new Set();

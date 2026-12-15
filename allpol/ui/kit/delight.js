@@ -3,27 +3,36 @@
 // respects prefers-reduced-motion and the Settings › Motion choice (art's reduced()).
 import { reduced, esc } from '../../art/index.js';
 import { burstSvg } from './scene.js';
+import { MOTION, BURST_MOMENTS, once, motionReduced } from './motion.js';
 
 const doc = () => globalThis.document;
-/** The big moment: a sunburst with a word across it (CARRIED, THE WEEK IS DONE, SWORN IN). Reduced motion: a still flash. */
+/**
+ * The big moment (style bible 9): a sunburst in two inks with a word across it, 1.2 s, pointer-events none, kept
+ * for four moments only: o.moment is 'sworn' (sworn in), 'declared' (an election declared), 'leader' (a leadership
+ * won) or 'fallen' (a government falling). Anything else returns null and the caller shows a toast instead, never
+ * both. o.key plays it once per event in the session. Reduced motion: a still sheet for the same time.
+ */
 export function sunburst(word, o = {}) {
   const d = doc();
-  if (!d?.body) return null;
+  if (!d?.body || !BURST_MOMENTS.includes(o.moment)) return null;
+  if (o.key && !once(`burst:${o.key}`)) return null;
   d.querySelectorAll('.ui-burst').forEach((x) => x.remove());
   const el = d.createElement('div');
-  el.className = `ui-burst ui-burst--${o.tone || 'gold'}${reduced() ? ' is-still' : ''}`;
+  const still = reduced() || motionReduced();
+  el.className = `ui-burst ui-burst--${o.tone || 'gold'}${still ? ' is-still' : ''}`;
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `${burstSvg(o.tone === 'red' ? ['#cf2a2f', '#f2a43a'] : o.tone === 'green' ? ['#2f8a4c', '#e9b23a'] : o.tone === 'blue' ? ['#2b5fb4', '#f3c64b'] : ['#f3c64b', '#f2a43a'])}<div class="ui-burst-word"><b>${esc(word)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ''}</div>`;
+  el.style.pointerEvents = 'none';
+  el.innerHTML = `${burstSvg(INKS[o.tone] || INKS.gold)}<div class="ui-burst-word"><b>${esc(word)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ''}</div>`;
   d.body.appendChild(el);
-  const ms = reduced() ? 900 : o.ms || 1900;
   let gone = false;
-  const out = () => { if (gone) return; gone = true; el.classList.add('is-out'); d.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 450); };
+  const out = () => { if (gone) return; gone = true; el.classList.add('is-out'); d.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 300); };
   const onKey = (e) => { if (e.key === 'Escape') out(); };
-  el.addEventListener('click', out);
   d.addEventListener('keydown', onKey);
-  setTimeout(out, ms);
+  setTimeout(out, MOTION.burst);
   return el;
 }
+// two inks per tone: the party or result ink and the gold
+const INKS = { red: ['#C8281E', '#F0BD4A'], green: ['#26753F', '#F0BD4A'], blue: ['#1F4AA0', '#F0BD4A'], gold: ['#F0BD4A', '#D9A62B'] };
 /** A little pop of words and confetti from an element (Hear, hear!). */
 export function cheer(fromEl, word = 'Hear, hear!') {
   const d = doc();
@@ -49,9 +58,9 @@ export function stampsIn(root) {
   els.forEach((el) => { el.classList.add('is-armed'); io.observe(el); });
   setTimeout(() => { els.forEach(go); io.disconnect(); }, 2500); // never leave a stamp unseen
 }
-/** The page entrance after each render (a short rise; nothing when motion is reduced). */
+/** The page entrance after each render: a 160 ms fade of main only (nothing when motion is reduced). */
 export function enter(main) {
-  if (!main || reduced()) return;
+  if (!main || reduced() || motionReduced()) return;
   main.classList.remove('ui-enter');
   void main.offsetWidth;
   main.classList.add('ui-enter');
