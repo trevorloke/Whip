@@ -3,7 +3,7 @@
 // small game to play meanwhile: "The whip's count" (name the party of a sitting member, against your own best).
 // Nothing here moves a number in the save. The screen never traps the player: when the turn is ready it goes on by
 // itself, unless a round of the game is under way, in which case it waits for the player to say so.
-import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, longIso } from '../core.js';
+import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, longIso, gmMode } from '../core.js';
 import { calm } from './wire.js';
 
 const STAGES = [
@@ -17,6 +17,12 @@ const STAGES = [
 const FILLER = ['The presses are warming up on Front Street.', 'A page runs a note down to the Whip’s office.', 'The Gallery is filing. Somebody wants a quote.', 'The bells are ringing somewhere in the Centre Block.', 'The night desk is holding page one.', 'A pollster is on the phones in Winnipeg.', 'The Clerk is reading the Order Paper.', 'Coffee is on in the Parliamentary Restaurant.'];
 const reducedNow = () => document.documentElement.classList.contains('is-reduced');
 let open = null;
+const CX = 50, CY = 64;
+/** The tower clock: a drawn tower top with a clock face and no numerals; the hands are the timer. */
+function towerClock() {
+  const ticks = Array.from({ length: 12 }, (_, i) => `<line x1="${CX}" y1="${CY - 25}" x2="${CX}" y2="${CY - (i % 3 ? 21 : 18)}" transform="rotate(${i * 30} ${CX} ${CY})"/>`).join('');
+  return `<svg viewBox="0 0 100 132" aria-hidden="true" class="pr-tower"><path class="pr-tower-stone" d="M50 2 L56 18 L62 18 L62 30 L72 34 L72 132 L28 132 L28 34 L38 30 L38 18 L44 18 Z"/><rect class="pr-tower-stone" x="22" y="34" width="56" height="62"/><circle class="pr-tower-face" cx="${CX}" cy="${CY}" r="27"/>${ticks}<line class="ui-waiting-hh" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - 14}" data-w="hh"/><line class="ui-waiting-mh" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - 22}" data-w="mh"/><circle cx="${CX}" cy="${CY}" r="2.6" class="ui-waiting-pin"/><path class="pr-tower-win" d="M28 108 H72 M28 120 H72"/></svg>`;
+}
 
 /** The sitting members, as the game has them now (party changes and by-elections included). */
 function members() {
@@ -59,11 +65,11 @@ export function openWaiting(o = {}) {
   const parties = [...new Set(pool.map((m) => m.party))].filter((p) => pool.filter((m) => m.party === p).length >= 2).slice(0, 5);
   const game = { on: false, score: 0, streak: 0, asked: 0, cur: null, locked: false, best: +prefs.whipBest || 0, left: 0 };
   let stage = 0, lastStep = 0, pass = 1, done = false, go = null, shown = new Set(), fillerI = Math.floor(Math.random() * FILLER.length), closed = false;
-  el.innerHTML = `<div class="ui-waiting-in">${art.plate('event-press-hall', { ratio: '4:1', className: 'pr-waiting-plate', sizes: '(max-width: 1040px) 100vw, 1040px' })}<header class="ui-waiting-head"><div><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p></div>
-  <div class="ui-waiting-clock" aria-label="Time waited"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/>${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="9" x2="50" y2="${i % 3 ? 14 : 18}" transform="rotate(${i * 30} 50 50)"/>`).join('')}<line class="ui-waiting-hh" x1="50" y1="50" x2="50" y2="27" data-w="hh"/><line class="ui-waiting-mh" x1="50" y1="50" x2="50" y2="14" data-w="mh"/><circle cx="50" cy="50" r="3.5" class="ui-waiting-pin"/></svg><p><b data-w="day"></b><span data-w="elapsed">0:00</span></p></div></header>
-  <div class="ui-waiting-grid"><section class="ui-waiting-stages" aria-label="What is happening"><h2>What is happening</h2><ol data-w="stages">${STAGES.map((x, i) => `<li data-i="${i}"><b>${esc(x.label)}</b><span>${esc(x.sub)}</span></li>`).join('')}</ol><div class="ui-waiting-bar" aria-hidden="true"><i data-w="bar"></i></div>
-  <h2>On the wire</h2><ul class="ui-waiting-wire" data-w="wire" aria-live="polite"></ul></section>
-  <section class="ui-waiting-game" aria-label="A game while you wait"><h2>While you wait: the whip’s count</h2><div data-w="game"></div></section></div>
+  el.innerHTML = `<div class="ui-waiting-in g-chrome">${art.plate('event-press-hall', { ratio: '4:1', className: 'pr-waiting-plate', sizes: '(max-width: 1040px) 100vw, 1040px' })}<header class="ui-waiting-head"><div><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p></div>
+  <div class="ui-waiting-clock pr-towerclock" role="timer" aria-label="Time waited">${towerClock()}<p><b data-w="day"></b><span data-w="elapsed">0:00</span></p></div></header>
+  <section class="ui-waiting-stages pr-stagestrip" aria-label="What is happening"><ol data-w="stages">${STAGES.map((x, i) => `<li data-i="${i}"><b>${esc(x.label)}</b></li>`).join('')}</ol><p class="pr-stagestrip-now" data-w="now" aria-live="polite"></p></section>
+  <div class="ui-waiting-grid"><section class="ui-waiting-game pr-tally" aria-label="A game while you wait"><h2>While you wait: the whip’s count</h2><div data-w="game"></div></section>
+  <section class="ui-waiting-wirebox" aria-label="On the wire"><h2>On the wire</h2><ul class="ui-waiting-wire pr-wirewin" data-w="wire" aria-live="polite"></ul></section></div>
   <footer class="ui-waiting-foot" data-w="foot"><p class="ui-dim">Nothing you do here changes your game. The turn goes on by itself when it is ready.</p></footer></div>`;
   d.body.appendChild(el);
   d.documentElement.classList.add('is-waiting');
@@ -71,8 +77,9 @@ export function openWaiting(o = {}) {
 
   // ---------------------------------------------------------------- progress, the clock, the wire
   function paint() {
-    $('stages').querySelectorAll('li').forEach((li, i) => { li.className = done || i < stage ? 'is-done' : i === stage ? 'is-now' : ''; });
-    $('bar').style.width = `${done ? 100 : Math.min(96, Math.round(((stage + 0.5) / STAGES.length) * 100))}%`;
+    $('stages').querySelectorAll('li').forEach((li, i) => { li.className = done || i < stage ? 'is-done' : i === stage ? 'is-now' : ''; if (i === stage && !done) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+    const cur = STAGES[Math.min(stage, STAGES.length - 1)];
+    $('now').innerHTML = done ? '<b>Done.</b> Everything has been written up.' : `<b>${esc(cur.label)}.</b> ${esc(cur.sub)}.`;
     if (pass > 1 && !done) $('sub').textContent = o.passText ? o.passText(pass) : 'Now the second week of the fortnight.';
   }
   function tick() {
@@ -83,7 +90,7 @@ export function openWaiting(o = {}) {
     const ms = Date.now() - t0;
     const dayN = Math.floor(ms / 2000) % 14;
     try { $('day').textContent = longIso(isoOf(startWeek + Math.floor(dayN / 7), dayN % 7)).replace(/,? \d{4}$/, ''); } catch { $('day').textContent = weekOfLabel(startWeek); }
-    if (!reducedNow()) { const h = (ms / 2000) * 720; $('hh').setAttribute('transform', `rotate(${(h / 12) % 360} 50 50)`); $('mh').setAttribute('transform', `rotate(${h % 360} 50 50)`); }
+    if (!reducedNow()) { const h = (ms / 2000) * 720; $('hh').setAttribute('transform', `rotate(${(h / 12) % 360} ${CX} ${CY})`); $('mh').setAttribute('transform', `rotate(${h % 360} ${CX} ${CY})`); }
     if (game.on && game.left > 0) { game.left--; const c = el.querySelector('[data-w="left"]'); if (c) c.textContent = String(game.left); if (game.left <= 0) endRound(); }
   }
   function wire() {
@@ -94,8 +101,9 @@ export function openWaiting(o = {}) {
     if (!line) { line = old.find((t) => !shown.has(t)); tag = 'Earlier'; }
     if (!line) { line = FILLER[fillerI++ % FILLER.length]; tag = 'Ottawa'; if (shown.has(line)) return; }
     shown.add(line);
-    ul.insertAdjacentHTML('afterbegin', `<li><i>${tag}</i> ${esc(line)}</li>`);
-    while (ul.children.length > 6) ul.lastElementChild.remove();
+    // a teletype window of fixed height: the newest line is typed at the foot and the oldest rolls off the top
+    ul.insertAdjacentHTML('beforeend', `<li><i>${tag}</i> ${esc(line)}</li>`);
+    while (ul.children.length > 5) ul.firstElementChild.remove();
   }
   const timers = [setInterval(tick, 1000), setInterval(wire, 2600)];
   tick(); wire(); paint();
@@ -111,9 +119,10 @@ export function openWaiting(o = {}) {
     game.cur = m;
     let face = '';
     try { face = art.face(m, { size: 'md' }); } catch { face = ''; }
-    $('game').innerHTML = `<div class="ui-waiting-hud"><span>Right: <b data-w="score">${game.score}</b></span><span>Run: <b>${game.streak}</b></span><span>Time: <b data-w="left">${game.left}</b></span></div>
-    <div class="ui-waiting-card" data-w="card"><div class="ui-waiting-face">${face.replace(/\sdata-person="[^"]*"/, '')}</div><div><h3>${esc(m.name)}</h3><p>${esc(m.riding ? `Member for ${m.riding}` : 'Member of Parliament')}</p></div></div>
-    <div class="ui-waiting-answers" role="group" aria-label="Which party?">${parties.map((p) => `<button type="button" class="ui-btn ui-waiting-ans" data-w-party="${esc(p)}" style="--c:${esc(PARTY[p].color || '#555')}">${esc(PARTY[p].name || p)}</button>`).join('')}</div><p class="ui-waiting-say" data-w="say" aria-live="polite"></p>`;
+    $('game').innerHTML = `<div class="ui-waiting-hud"><span>Right <b data-w="score">${game.score}</b></span><span>Run <b data-w="streak">${game.streak}</b></span><span>Clock <b data-w="left">${game.left}</b></span></div>
+    <div class="ui-waiting-card pr-tallycard" data-w="card"><div class="ui-waiting-face">${face.replace(/\sdata-person="[^"]*"/, '')}</div><div class="pr-tallycard-who"><h3>${esc(m.name)}</h3><p>${esc(m.riding ? `Member for ${m.riding}` : 'Member of Parliament')}</p></div><span class="pr-tallystamp" data-w="stamp" aria-hidden="true"></span></div>
+    <p class="pr-tally-ask">Which lobby do they walk through?</p>
+    <div class="ui-waiting-answers pr-doors" role="group" aria-label="Which party?">${parties.map((p) => `<button type="button" class="ui-btn ui-waiting-ans pr-door" data-w-party="${esc(p)}" style="--c:var(--party-${esc(p)}-fill, ${esc(art.markOf(p))})"><span class="pr-door-leaf" aria-hidden="true"></span><span class="pr-door-name">${esc(PARTY[p].name || p)}</span></button>`).join('')}</div><p class="ui-waiting-say" data-w="say" aria-live="polite"></p>`;
   }
   function answer(p) {
     if (game.locked || !game.cur || !game.on) return;
@@ -121,6 +130,10 @@ export function openWaiting(o = {}) {
     const right = p === game.cur.party;
     if (right) { game.score++; game.streak++; } else game.streak = 0;
     el.querySelectorAll('[data-w-party]').forEach((b) => { b.disabled = true; if (b.dataset.wParty === game.cur.party) b.classList.add('is-right'); else if (b.dataset.wParty === p) b.classList.add('is-wrong'); });
+    const stamp = $('stamp'); if (stamp) { stamp.textContent = right ? '✓' : '✗'; stamp.className = `pr-tallystamp ${right ? 'is-right' : 'is-wrong'}`; }
+    if (right && game.streak >= 2) { try { art.pulse($('streak')); } catch { /* decoration */ } }
+    const sk = $('streak'); if (sk) sk.textContent = String(game.streak);
+    const sc = $('score'); if (sc) sc.textContent = String(game.score);
     const say = $('say'); if (say) say.textContent = right ? ['Right.', 'Counted.', 'The whip nods.', 'Correct.'][game.score % 4] + (game.streak >= 3 ? ` ${game.streak} in a row.` : '') : `No: ${PARTY[game.cur.party].name || game.cur.party}.`;
     setTimeout(() => { if (!closed && game.on) next(); }, right ? 420 : 1100);
   }
@@ -157,7 +170,9 @@ export function openWaiting(o = {}) {
     ready(f) {
       go = f; done = true; paint();
       $('sub').textContent = o.readyText || 'The turn is ready.';
-      if (!game.on && !game.asked) { setTimeout(leave, Math.max(0, (o.minMs ?? 700) - (Date.now() - t0))); return; }
+      // a desk-mode turn is quick: the screen stays two seconds so it reads as a transition, not a flicker
+      const min = o.minMs ?? (gmMode() === 'desk' ? 2000 : 700);
+      if (!game.on && !game.asked) { setTimeout(leave, Math.max(0, min - (Date.now() - t0))); return; }
       foot();
       el.querySelector('[data-w="go"]')?.focus?.();
     },

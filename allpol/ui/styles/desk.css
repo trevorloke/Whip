@@ -381,3 +381,78 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; text-transform: none; letter-spacing: 0; }
 .pr-pers-row { position: relative; }
 .pr-pips-n { font: 700 13px/16px var(--f-sans); color: var(--p-ink); letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }
+
+/* ---------------------------------------------------------------- the waiting screen (style bible: chrome ground)
+   The plate band, the stages as a strip, the tower clock as the timer, the whip's count as a tally card that never
+   moves, and the Wire in a fixed-height typed window with the newest line at its foot. The sticky footer's height is
+   reserved so it never covers an answer. */
+.ui-waiting { background: var(--p-paper); background-image: none; color: var(--p-ink); scroll-padding-bottom: 104px; }
+.ui-waiting-in { padding-bottom: 0; gap: 16px; }
+.ui-waiting-head { border-bottom: 3px solid var(--p-ink); align-items: flex-end; flex-wrap: nowrap; }
+.ui-waiting-head h1 { font: 800 clamp(24px, 5vw, 40px)/1.1 var(--f-sans, var(--u-sans)); color: var(--p-ink); }
+.ui-waiting-sub, .ui-waiting .ui-kicker { color: var(--p-ink2); }
+.pr-towerclock { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+.pr-towerclock svg { width: 96px; height: 127px; }
+@media (min-width: 761px) { .pr-towerclock svg { width: 120px; height: 158px; } }
+.pr-towerclock .pr-tower-stone { fill: var(--p-sunk); stroke: var(--p-ink); stroke-width: 1.5; }
+.pr-towerclock .pr-tower-face { fill: var(--p-bond); stroke: var(--p-ink); stroke-width: 2.5; }
+.pr-towerclock .pr-tower-win { fill: none; stroke: var(--p-ink); stroke-width: 1.5; }
+.pr-towerclock svg line { stroke: var(--p-ink); stroke-width: 2; stroke-linecap: square; }
+.pr-towerclock svg .ui-waiting-hh { stroke-width: 4; } .pr-towerclock svg .ui-waiting-mh { stroke: var(--p-red); stroke-width: 2.5; }
+.pr-towerclock svg .ui-waiting-pin { fill: var(--p-ink); stroke: none; }
+.pr-towerclock p { margin: 0; display: grid; justify-items: center; text-align: center; }
+.pr-towerclock p b { font: 700 12px/16px var(--f-sans, var(--u-sans)); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-towerclock p span { font: 800 28px/1 var(--f-sans, var(--u-sans)); font-variant-numeric: tabular-nums lining-nums; min-width: 4ch; color: var(--p-ink); }
+
+.ui-waiting .ui-waiting-stages, .ui-waiting .ui-waiting-game, .ui-waiting-wirebox { background: transparent; border: 0; box-shadow: none; padding: 0; min-width: 0; color: var(--p-ink); }
+.ui-waiting h2 { font: 700 12px/16px var(--f-sans, var(--u-sans)); letter-spacing: .1em; color: var(--p-ink); border-top: 3px solid var(--p-ink); padding-top: 8px; }
+.pr-stagestrip ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.pr-stagestrip ol li { display: block; opacity: 1; border-top: 6px solid var(--p-rule); padding-top: 6px; min-width: 0; }
+.pr-stagestrip ol li::before { content: none; }
+.pr-stagestrip ol li b { display: block; font: 700 12px/16px var(--f-sans, var(--u-sans)); color: var(--p-ink2); overflow-wrap: anywhere; }
+.pr-stagestrip ol li.is-done { border-top-color: var(--p-ink); } .pr-stagestrip ol li.is-done b { color: var(--p-ink); }
+.pr-stagestrip ol li.is-now { border-top-color: var(--p-red); } .pr-stagestrip ol li.is-now b { color: var(--p-ink); }
+.pr-stagestrip ol li.is-now::before { content: none; animation: none; }
+.pr-stagestrip-now { margin: 8px 0 0; font: 400 14px/20px var(--f-sans, var(--u-sans)); color: var(--p-ink); min-height: 40px; }
+@media (max-width: 760px) { .pr-stagestrip ol li b { display: none; } .pr-stagestrip ol li { border-top-width: 8px; } }
+
+/* the Wire: a typed window of fixed height, newest line at the foot */
+.pr-wirewin { list-style: none; margin: 0; padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; height: 216px; min-height: 0; overflow: hidden; background: #F1E6A8; color: #1B1A17; border: 1px solid #1B1A17; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
+.pr-wirewin li { flex: none; font: 400 14px/20px var(--f-typed, 'Courier Prime', monospace); color: #1B1A17; border-left: 0; padding-left: 0; animation: none; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-wirewin li i { font: 700 12px/16px var(--f-typed, 'Courier Prime', monospace); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: #8F1712; margin-right: 6px; }
+
+/* the whip's count: a tally card of fixed size */
+.ui-waiting-hud { display: flex; gap: 16px; font: 700 12px/16px var(--f-sans, var(--u-sans)); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); margin: 0 0 8px; }
+.ui-waiting-hud b { display: inline-block; min-width: 2ch; font: 800 20px/1 var(--f-sans, var(--u-sans)); font-variant-numeric: tabular-nums lining-nums; color: var(--p-ink); }
+.pr-tallycard { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: center; height: 124px; padding: 12px; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-rule); box-sizing: border-box; overflow: hidden; }
+.pr-tallycard .ui-waiting-face { width: 96px; height: 96px; overflow: hidden; }
+.pr-tallycard .ui-waiting-face svg { width: 96px; height: 96px; }
+.pr-tallycard h3 { font: 650 20px/24px var(--f-read); margin: 0 0 4px; color: var(--p-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-tallycard p { margin: 0; font: 400 14px/20px var(--f-sans, var(--u-sans)); color: var(--p-ink2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pr-tallystamp { position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; display: grid; place-items: center; font: 900 30px/1 var(--f-sans, var(--u-sans)); border: 3px solid transparent; transform: rotate(-8deg); }
+.pr-tallystamp.is-right { color: #17522D; border-color: #17522D; background: var(--p-bond); }
+.pr-tallystamp.is-wrong { color: #8F1712; border-color: #8F1712; background: var(--p-bond); }
+:root[data-look="night"] .pr-tallystamp.is-right { color: #17522D; background: #FBF8EF; }
+:root[data-look="night"] .pr-tallystamp.is-wrong { color: #8F1712; background: #FBF8EF; }
+.pr-tally-ask { margin: 10px 0 6px; font: 700 14px/20px var(--f-sans, var(--u-sans)); color: var(--p-ink); }
+.pr-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 0; }
+.ui-waiting .pr-door { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 10px 6px 6px; border: 2px solid var(--p-ink); border-left: 2px solid var(--p-ink); background: var(--p-bond); color: var(--p-ink); text-align: left; white-space: normal; text-transform: none; letter-spacing: 0; font: 700 15px/18px var(--f-sans, var(--u-sans)); justify-content: flex-start; }
+.pr-door-leaf { flex: none; width: 22px; height: 40px; background: var(--c); border: 1.5px solid var(--p-ink); box-sizing: border-box; }
+.pr-door-name { min-width: 0; overflow-wrap: anywhere; }
+.ui-waiting .pr-door.is-right { background: var(--p-bond); color: var(--p-ink); outline: 3px solid var(--p-green); outline-offset: -5px; }
+.ui-waiting .pr-door.is-right .pr-door-name::after { content: ' ✓'; }
+.ui-waiting .pr-door.is-wrong { background: var(--p-bond); color: var(--p-ink); outline: 3px dashed var(--p-red); outline-offset: -5px; }
+.ui-waiting .pr-door.is-wrong .pr-door-name::after { content: ' ✗'; }
+.ui-waiting .pr-door:disabled { opacity: 1; }
+.ui-waiting-say { min-height: 20px; margin: 8px 0 0; font: 700 14px/20px var(--f-sans, var(--u-sans)); color: var(--p-ink); }
+.ui-waiting-score b { font: 800 34px/1 var(--f-sans, var(--u-sans)); font-variant-numeric: tabular-nums; color: var(--p-ink); }
+
+/* the footer: fixed height, sticky, its height reserved below the content */
+.ui-waiting-foot { position: sticky; bottom: 0; min-height: 72px; box-sizing: border-box; margin-top: 8px; padding: 12px 0; background: var(--p-paper); color: var(--p-ink); border-top: 1px solid var(--p-rule); }
+.ui-waiting-foot .ui-dim { color: var(--p-ink2); }
+.ui-waiting-in::after { content: ''; display: block; height: 24px; }
+@media (max-width: 760px) {
+  .ui-waiting-grid { display: flex; flex-direction: column; gap: 16px; }
+  .pr-wirewin { height: 168px; }
+  .ui-waiting-head { gap: 12px; }
+}
