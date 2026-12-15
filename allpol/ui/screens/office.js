@@ -11,6 +11,7 @@ import { hoursLeft, planState, confirmPlan, takeSuggestion, suggestionHours } fr
 import { awayReport, instructionsPanel, routineButton, waitingCount, onAidesAction } from '../kit/away.js';
 import { partyPanel } from './party.js';
 import { confirmDialog } from '../kit/dialog.js';
+import { ridingPicture } from '../kit/liveslots.js';
 
 export function render({ args }) {
   if (S.route.name === 'intray') return intray();
@@ -63,7 +64,7 @@ function desk() {
   const me = who(s.player.id);
   const intray = d.briefing.intray || {};
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);
-  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>
+  return `<section class="ui-office"><header class="ui-office-head">${me ? art.face(me, { size: 'lg', frame: 'card' }) : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${esc(me?.name || '')} · ${esc(me?.role || '')}</p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 26 })}<b>${trayN}</b><span>in the in-tray</span></a></header>${ridingInset()}
   <div class="ui-diary-wrap">${diaryTurn(s, d, days, left)}</div>
   <div class="ui-office-grid">
     <div class="ui-office-main">
@@ -439,4 +440,11 @@ function staffPage() {
   };
   const lead = o.hasOffice ? 'Two staffers, hired and managed by you. Both read every written piece before it goes public; the riding staffer works the constituency office; together they propose your week.' : `${keys.length === 2 ? 'Two people work for you' : 'One person works for you'}, hired and managed by you. ${keys.length === 2 ? 'Both read' : 'They read'} every written piece before it goes out, and the ${esc(o.roles[keys[0]].label.toLowerCase())} answers what reaches you while you are busy.`;
   return `<section class="ui-office" data-staff-page="${esc(o.position || '')}"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>Your staff</h1><p>${lead}</p></header>${keys.map(block).join('')}</section>`;
+}
+
+/** The riding as a place, small, under the office head: its picture (drawn until one lands) and its name beside it. */
+function ridingInset() {
+  const p = ridingPicture();
+  if (!p) return '';
+  return `<div class="pl-inset">${art.plate(p.id, { ratio: '3:2', live: p.live, sizes: '200px' })}<p><span class="pl-inset-k">Your riding</span><b class="pl-inset-name">${esc(p.name)}</b></p></div>`;
 }

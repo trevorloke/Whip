@@ -84,3 +84,17 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 /* The waiting screen: the press hall at night as a band over its head */
 .ui-waiting-in > .pr-waiting-plate { border: 1px solid var(--a-ink); }
 @media (max-width: 759px) { .ui-waiting-in > .pr-waiting-plate { aspect-ratio: 2 / 1 !important; } }
+
+/* ---------------------------------------------------------------- live art slots (a picture may land later) */
+/* A page head picture: 3:1 on a wide screen, 2:1 on a phone; a keyline, nothing set over it. */
+.pl.pl-head { margin: 0 0 16px; border: 1px solid var(--p-ink); }
+@media (max-width: 759px) { .pl.pl-head { aspect-ratio: 2 / 1 !important; } }
+/* The riding inset under the office head: a small picture with the name beside it on the sheet. */
+.pl-inset { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 12px 16px; align-items: center; margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--p-rule); color: var(--p-ink); }
+.pl-inset > .pl { margin: 0; border: 1px solid var(--p-ink); }
+.pl-inset p { margin: 0; display: grid; gap: 4px; min-width: 0; }
+.pl-inset-k { font: 700 12px/16px var(--u-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pl-inset-name { font: 650 22px/28px var(--u-serif); color: var(--p-ink); overflow-wrap: anywhere; }
+@media (min-width: 760px) { .pl-inset { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); } }
+/* The boarding pass's postcard. */
+.pl.pl-postcard { max-width: 360px; margin: 0 0 12px; border: 1px solid var(--p-ink); }

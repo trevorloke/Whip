@@ -24,6 +24,7 @@ import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
 import { heroScene, heroMood } from './kit/scene.js';
 import { loadPlates, installPlateErrors } from './kit/plate.js';
+import { configureLiveArt } from './kit/liveart.js';
 import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml, mountWire } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
@@ -252,6 +253,8 @@ export async function boot() {
   // the picture manifest loads beside the data; every slot shows its drawn cut until (and unless) a picture lands
   installPlateErrors();
   const plates = loadPlates();
+  // live pictures are asked for only while the AI game master holds a session (never in desk mode)
+  configureLiveArt({ getToken: () => S.game?.gm?.sessionToken?.() || null });
   try {
     // data/parties.json is optional in the engine and not shipped yet; skip the request so a 404 does not reach the console.
     const fetchImpl = (url) => (/\/data\/parties\.json$/.test(String(url)) ? Promise.resolve(new Response('null', { status: 404 })) : fetch(url));

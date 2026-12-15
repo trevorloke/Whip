@@ -717,6 +717,8 @@ export function createRemoteGM({ fetchImpl = globalThis.fetch, baseUrl = '/allpo
     /** Make sure there is a session (POST /session); false if the server will not issue one. */
     async ensureSession() { try { if (!token) await session(); return true; } catch (e) { st.lastError = e?.code || 'network'; if (e?.status === 429) { st.blockedUntil = until(3600e3); st.blockedWhy = e.code; } return false; } },
     setMode() {},
+    /** The session token already held (never fetches one): for the same-origin live art route. */
+    sessionToken() { return token; },
     status() { return { mode: 'remote', online: st.online, ink: st.ink, lastError: st.lastError, blocked: isBlocked() ? st.blockedWhy : (st.blockedWhy === 'budget_exhausted' && !now ? st.blockedWhy : null), servedBy: st.servedBy }; },
   };
   return api;
@@ -780,6 +782,8 @@ export function createGM({ mode = 'auto', fetchImpl = globalThis.fetch, baseUrl 
       if (cur === 'auto' && auto.decided === 'desk') return { ...r, mode: 'desk', want: 'auto', online: false, lastError: auto.why || r.lastError };
       return { ...r, mode: 'remote', want: cur, checked: !!auto.decided || cur === 'remote' };
     },
+    /** The remote session token, only while the AI game master is in use (never in desk or mock mode), else null. */
+    sessionToken() { return remote && (cur === 'remote' || (cur === 'auto' && auto.decided === 'remote')) ? remote.sessionToken() : null; },
     hold(item) { held.push(item); return held.length; },
     async flushHeld(handler) { const out = []; while (held.length) { const it = held.shift(); out.push(await handler(it)); } return out; },
   };

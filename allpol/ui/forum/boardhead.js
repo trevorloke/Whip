@@ -20,7 +20,7 @@ export const CAT_PLATES = {
 };
 // the party rooms are shown as a duotone in the party's light tint
 const DUO = new Set(['place-caucus-door', 'event-convention-hall']);
-const PARTY_TINT = { PC: '#9DB7DE', LIB: '#E8A59C', NDP: '#E5C777', SC: '#A9C9B0' };
+export const PARTY_TINT = { PC: '#9DB7DE', LIB: '#E8A59C', NDP: '#E5C777', SC: '#A9C9B0' };
 /** Where each board is, as a kicker over its name (the category's district when a board has no address of its own). */
 const ADDRESS = {
   committees: 'West Block, Parliament Hill', pmo: 'Langevin Block, Wellington Street', cabinet: 'Centre Block, Parliament Hill', bank: '234 Wellington Street',
@@ -34,12 +34,13 @@ export const boardPlateId = (id, cat) => BOARD_PLATES[id] || CAT_PLATES[cat] || 
 export const boardAddress = (id, cat, hqName) => (id === 'hq' && hqName && /\d/.test(hqName) ? hqName : ADDRESS[id] || CAT_ADDRESS[cat] || 'Ottawa');
 
 /**
- * boardHead({ id, cat, name, desc, live, party, hqName }) → html: kicker, nameplate, the label, one live line and the
- * banner. live is a short html string the caller builds (escaped there).
+ * boardHead({ id, cat, name, desc, live, party, hqName, picture }) → html: kicker, nameplate, the label, one live line
+ * and the banner. live is a short html string the caller builds (escaped there). picture: {id, live} replaces the
+ * board's banner slot (the riding board shows the player's own riding as a place).
  */
 export function boardHead(v) {
-  const pid = boardPlateId(v.id, v.cat);
+  const pid = v.picture?.id || boardPlateId(v.id, v.cat);
   const duo = DUO.has(pid) && PARTY_TINT[v.party];
-  const banner = plate(pid, { ratio: '3:1', className: 'pr-board-banner', sizes: '(max-width: 760px) 100vw, 800px', ...(duo ? { treatment: 'duotone', party: PARTY_TINT[v.party] } : {}) });
+  const banner = plate(pid, { ratio: '3:1', className: 'pr-board-banner', sizes: '(max-width: 760px) 100vw, 800px', ...(v.picture?.live ? { live: v.picture.live } : {}), ...(duo ? { treatment: 'duotone', party: PARTY_TINT[v.party] } : {}) });
   return `<header class="pr-boardhead"><p class="pr-kicker">${esc(boardAddress(v.id, v.cat, v.name))}</p><h1 class="pr-boardhead-name">${esc(v.name || '')}</h1>${v.desc ? `<p class="pr-boardhead-desc">${esc(v.desc)}</p>` : ''}${v.live ? `<p class="pr-boardhead-live">${v.live}</p>` : ''}${banner}</header>`;
 }

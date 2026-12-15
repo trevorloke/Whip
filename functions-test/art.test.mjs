@@ -94,11 +94,11 @@ before(async () => {
   mock = await startMockArtProviders();
   const bases = { GEMINI_BASE_URL: `${mock.url}/gemini`, OPENAI_BASE_URL: `${mock.url}/openai`, XAI_BASE_URL: `${mock.url}/xai` };
   const common = { TOKEN_SECRET, ANTHROPIC_API_KEY: "fake-anthropic-key-for-art-SECRET", ALLOW_LOCALHOST: "true", LOCK_VERIFY_MS: "30", ...bases };
-  servers.main = startWrangler("main", 8794, { ...common, ...KEYS });
-  servers.xai = startWrangler("xai", 8795, { ...common, XAI_API_KEY: KEYS.XAI_API_KEY, ART_DAILY_USD: "0.13" });
-  servers.caps = startWrangler("caps", 8796, { ...common, ...KEYS, ART_DAILY_IMAGES: "3", ART_PLAYER_DAILY_IMAGES: "2" });
-  servers.off = startWrangler("off", 8797, { ...common, ...KEYS, ART_LIVE: "off" });
-  servers.nokey = startWrangler("nokey", 8798, { ...common });
+  servers.main = startWrangler("main", 8811, { ...common, ...KEYS });
+  servers.xai = startWrangler("xai", 8812, { ...common, XAI_API_KEY: KEYS.XAI_API_KEY, ART_DAILY_USD: "0.13" });
+  servers.caps = startWrangler("caps", 8813, { ...common, ...KEYS, ART_DAILY_IMAGES: "3", ART_PLAYER_DAILY_IMAGES: "2" });
+  servers.off = startWrangler("off", 8814, { ...common, ...KEYS, ART_LIVE: "off" });
+  servers.nokey = startWrangler("nokey", 8815, { ...common });
   await Promise.all(Object.values(servers).map(waitReady));
 });
 

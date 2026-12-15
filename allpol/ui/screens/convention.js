@@ -4,6 +4,9 @@
 // a time, the leader's speech line by line, and the secret ballot counted region by region against the 50 and 70
 // lines. Finished beats fold to a line. Every button acts, or says why it cannot.
 import { S, g, st, art, esc, toast, weekOfLabel, who } from '../core.js';
+import { venuePicture } from '../kit/liveslots.js';
+import { PARTY_TINT } from '../forum/boardhead.js';
+import { CITY_BY_ID } from '../../engine/rules/conventions.js';
 
 const step = {};      // how far a count (or a roll call) has been revealed, by key
 const drafts = {};    // what the player has typed, by composer key (kept across re-renders)
@@ -53,7 +56,7 @@ function page(sc) {
   if (sc.book) parts.push(bookBlock(sc));
   if (sc.bid && (sc.bid.bids.length || sc.status === 'called')) parts.push(bidBlock(sc));
   if (sc.news.length) parts.push(`<div class="ui-panel"><h2>On the wire</h2><ul class="ui-live-trail">${sc.news.map((n) => `<li><small>${esc(weekOfLabel(n.week))}</small> ${esc(n.text)}</li>`).join('')}</ul></div>`);
-  return `<section class="ui-live ui-cv" data-conv="${esc(sc.id)}">${head}${post}${steps}${parts.join('')}${back}</section>`;
+  return `<section class="ui-live ui-cv" data-conv="${esc(sc.id)}">${head}${hallPlate(sc)}${post}${steps}${parts.join('')}${back}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the three days
@@ -322,4 +325,14 @@ export async function onAction(act, el) {
     S.liveScroll = true; again(); return true;
   }
   return false;
+}
+
+/** The convention hall (drawn until a picture lands), a duotone in the party's tint; empty halls only, no names on it. */
+function hallPlate(sc) {
+  const city = sc.host ? CITY_BY_ID[sc.host.id] : null;
+  const cap = Number(city?.cap) || 5000;
+  const venue = /arena|coliseum|stadium|gardens|forum|metro centre|auditorium/i.test(city?.hall || '') ? 'arena' : 'conference_hall';
+  const p = venuePicture('event-convention-hall', { venue, size: cap >= 12000 ? 'metropolis' : cap >= 4000 ? 'city' : 'town', night: true });
+  const tint = PARTY_TINT[sc.party];
+  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', live: p.live, sizes: '(max-width: 760px) 100vw, 1000px', ...(tint ? { treatment: 'duotone', party: tint } : {}) });
 }

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { plate, plateInfo, setPlateManifest, cut, cutTile, CUT_IDS, hasCut, peaceTower } from '../../art/index.js';
+import { plate, plateInfo, setPlateManifest, setLiveResolver, cut, cutTile, CUT_IDS, hasCut, peaceTower } from '../../art/index.js';
 import { balance, externalRefs } from './_helpers.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8'));
@@ -55,7 +55,21 @@ test('a manifest entry with a file adds one lazy picture over the cut with the r
   assert.match(d, /alt="Caucus"/);
   assert.equal(plateInfo('place-commons').cut, 'chamber');
   // a live picture (from the art route) is used before the committed file, without a srcset
-  assert.match(plate('place-commons', { live: '/allpol/api/v1/art/abc' }), /<img class="pl-img" src="\/allpol\/api\/v1\/art\/abc" width=/);
+  const K = '0123456789abcdef0123456789abcdef';
+  assert.match(plate('place-commons', { live: `/allpol/api/v1/art/${K}` }), new RegExp(`<img class="pl-img" src="/allpol/api/v1/art/${K}" width=`));
+  assert.ok(!plate('place-commons', { live: 'https://elsewhere.example/x.png' }).includes('elsewhere'), 'only the same-origin art route');
+  // live: {kind, slots} goes through the resolver; the figure carries data-live; an unknown url leaves the cut alone
+  const asked = [];
+  setLiveResolver((kind, slots) => { asked.push([kind, slots]); return { key: K, url: slots.region === 'bc' ? `/allpol/api/v1/art/${K}` : null }; });
+  const known = plate('place-commons', { live: { kind: 'riding_plate', slots: { region: 'bc' } } });
+  assert.match(known, new RegExp(`data-live="${K}"`));
+  assert.match(known, /<img class="pl-img"/);
+  const unknown = plate('place-commons', { live: { kind: 'riding_plate', slots: { region: 'north' } } });
+  assert.ok(!unknown.includes('/allpol/api/') && unknown.includes(`data-live="${K}"`), 'not known yet: the committed file (or the cut)');
+  setLiveResolver(() => { throw new Error('x'); });
+  assert.ok(!plate('place-commons', { live: { kind: 'riding_plate', slots: {} } }).includes('/allpol/api/'), 'a failing resolver is ignored');
+  setLiveResolver(null);
+  assert.equal(asked.length, 2);
   // text is escaped
   setPlateManifest([{ id: 'x', family: 'plate', aspect: '3:2', cut: 'bank', alt: '"><script>', file: 'gen/x-1500.webp' }]);
   assert.ok(!plate('x').includes('<script>'));

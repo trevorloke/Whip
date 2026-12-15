@@ -6,6 +6,7 @@
 // do on a board, a trip being played, visitors to meet.
 import { S, st, g, who, extra, esc, art, weekOfLabel } from '../core.js';
 import { INST_BY_ID, freeHours } from '../bridge.js';
+import { tripPicture } from '../kit/liveslots.js';
 
 const hoursFree = (s) => Math.max(0, Math.round(freeHours(s) * 10) / 10);
 
@@ -126,14 +127,20 @@ export function tripPanel(t) {
   if (!trip) return '';
   const on = v.trip && v.trip.key === t.trip ? v.trip : null;
   const why = !on && (v.went ? 'You have already been abroad this week.' : hoursFree(st()) < trip.hours ? `Needs ${trip.hours} free hours; you have ${hoursFree(st())}.` : st().phase !== 'open' ? 'The week is over.' : null);
-  if (!on) return `<aside class="ui-panel ui-inst ui-trip" data-trip="${esc(trip.key)}"><h3>${art.icon('globe', { size: 20 })} ${esc(trip.event)}</h3><p><b>${trip.hours} hours</b> of your week: ${trip.fly} flying there and back, ${trip.ground} on the ground in ${esc(trip.place)}.${trip.cost ? ` Your own share: ${money(trip.cost)}.` : ''} You will make two choices there. What you choose and how it goes comes home with you: your standing, the press, the people you travelled with, where the country stands on ${esc(trip.topic?.say || 'the file')}.</p>${why ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(why)}</p>` : ''}<div class="ui-inst-opts"><button type="button" class="ui-btn ui-btn--gold" data-action="trip-go" data-key="${esc(trip.key)}"${why ? ' disabled' : ''}>Go: ${esc(trip.flight)} from Uplands (${trip.hours} h)</button></div></aside>`;
+  if (!on) return `<aside class="ui-panel ui-inst ui-trip" data-trip="${esc(trip.key)}"><h3>${art.icon('globe', { size: 20 })} ${esc(trip.event)}</h3>${postcard(trip.place)}<p><b>${trip.hours} hours</b> of your week: ${trip.fly} flying there and back, ${trip.ground} on the ground in ${esc(trip.place)}.${trip.cost ? ` Your own share: ${money(trip.cost)}.` : ''} You will make two choices there. What you choose and how it goes comes home with you: your standing, the press, the people you travelled with, where the country stands on ${esc(trip.topic?.say || 'the file')}.</p>${why ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(why)}</p>` : ''}<div class="ui-inst-opts"><button type="button" class="ui-btn ui-btn--gold" data-action="trip-go" data-key="${esc(trip.key)}"${why ? ' disabled' : ''}>Go: ${esc(trip.flight)} from Uplands (${trip.hours} h)</button></div></aside>`;
   const parts = on.parts.map((p) => `<p>${esc(p)}</p>`).join('');
-  if (on.done) return `<aside class="ui-panel ui-inst ui-trip is-done" data-trip="${esc(trip.key)}"><h3>${art.icon('globe', { size: 20 })} Back from ${esc(on.place)}</h3>${told('airport') || parts}</aside>`;
-  return `<aside class="ui-panel ui-inst ui-trip is-on" data-trip="${esc(trip.key)}"><h3>${art.icon('globe', { size: 20 })} ${esc(on.place)}: choice ${on.step.n} of ${on.step.of}</h3>${parts}<p class="ui-trip-q"><b>${esc(on.step.q)}</b></p><div class="ui-inst-opts ui-inst-opts--stack">${on.step.opts.map((o) => `<div class="ui-inst-opt"><button type="button" class="ui-btn ui-btn--gold" data-action="trip-pick" data-opt="${esc(o.id)}">${esc(o.label)}</button><small>${esc(o.note)}</small></div>`).join('')}</div></aside>`;
+  if (on.done) return `<aside class="ui-panel ui-inst ui-trip is-done" data-trip="${esc(trip.key)}"><h3>${art.icon('globe', { size: 20 })} Back from ${esc(on.place)}</h3>${postcard(trip.place)}${told('airport') || parts}</aside>`;
+  return `<aside class="ui-panel ui-inst ui-trip is-on" data-trip="${esc(trip.key)}"><h3>${art.icon('globe', { size: 20 })} ${esc(on.place)}: choice ${on.step.n} of ${on.step.of}</h3>${postcard(trip.place)}${parts}<p class="ui-trip-q"><b>${esc(on.step.q)}</b></p><div class="ui-inst-opts ui-inst-opts--stack">${on.step.opts.map((o) => `<div class="ui-inst-opt"><button type="button" class="ui-btn ui-btn--gold" data-action="trip-pick" data-opt="${esc(o.id)}">${esc(o.label)}</button><small>${esc(o.note)}</small></div>`).join('')}</div></aside>`;
 }
 /** The arrivals thread: the visitors a position may meet. */
 export function arrivalsPanel(t) {
   const list = t.arrivals || [];
   if (!list.length) return '';
   return `<aside class="ui-panel ui-inst" data-inst="arrivals"><h3>${art.icon('handshake', { size: 20 })} Visitors you can see this week</h3><p class="ui-help">Two hours each, out of your week (you have <b>${hoursFree(st())}</b> free). What you learn and who remembers you is told in the turn report.</p><ul class="ui-inst-acts">${list.map((a) => `<li class="ui-inst-act${a.why ? ' is-off' : ''}"><div class="ui-inst-act-h"><b>${esc(a.head)}</b> ${hrs(2)}</div><p>With ${esc(a.who)}, from ${esc(a.from)}. They are here to talk about ${esc(a.ask)}.</p>${a.why ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(a.why)}</p>` : ''}<div class="ui-inst-opts"><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="inst-meet" data-id="${esc(a.id)}"${a.why ? ' disabled' : ''}>Meet them</button></div></li>`).join('')}</ul>${told('airport')}</aside>`;
+}
+
+/** The boarding pass's postcard of the destination (drawn until a picture lands; no lettering on it). */
+function postcard(place) {
+  const p = tripPicture(place);
+  return art.plate(p.id, { ratio: '3:2', className: 'pl-postcard', live: p.live, sizes: '360px' });
 }

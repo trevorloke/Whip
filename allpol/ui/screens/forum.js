@@ -15,6 +15,7 @@ import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js
 import { INST_BY_ID, INSTITUTIONS, homeBase } from '../bridge.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { boardHead } from '../forum/boardhead.js';
+import { ridingPicture } from '../kit/liveslots.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -147,7 +148,7 @@ function board(id, page) {
   const fresh = all.filter((t) => isUnread(t)).length;
   const newest = all.find((t) => !t.sticky) || all[0];
   const live = all.length ? `${plural(all.length, 'thread')}${fresh ? ` · <b>${fresh} new</b>` : ''}${newest ? ` · latest: <a href="#thread/${esc(newest.id)}">${esc(newest.title)}</a>` : ''}` : 'No threads yet.';
-  const head = boardHead({ id, cat: b.cat, name: boardName(id), desc: boardDesc(id), live, party: c.p?.party });
+  const head = boardHead({ id, cat: b.cat, name: boardName(id), desc: boardDesc(id), live, party: c.p?.party, picture: id === 'riding' ? ridingPicture() : null });
   // things to do: the new-thread key, or the reason the door is shut
   const reason = lock || (kinds.length ? null : 'Nothing to post here this week. Read on.');
   const todo = `<div class="pr-board-todo">${reason ? `<p class="ui-lockreason">${art.icon('lock', { size: 14 })} ${esc(reason)}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(id)}">${art.icon('quill', { size: 16 })} New thread</button>`}</div>`;
