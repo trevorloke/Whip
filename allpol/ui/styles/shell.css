@@ -182,4 +182,25 @@ html.is-reduced .pr-drawer { animation: none; }
 .pr-strip .ui-btn.pr-strip-end[href="#office/end"] { background: var(--p-redfill); color: var(--p-on-redfill); border-left-color: var(--p-redfill); }
 .pr-strip .ui-btn.pr-strip-end[href="#office/end"]:hover { background: #A51F17; color: #FFFFFF; }
 /* Repairs: on a phone a Wire with no story (only the date, which the nameplate already carries) folds away */
-@media (max-width: 759px) { .ui-wire.is-quiet { display: none; } }
+/* a Wire with nothing on it but the date folds away at every width: the nameplate carries the date */
+.ui-wire.is-quiet { display: none; }
+
+/* The margin as a full-width bar (stage screens on a wide screen): the rail's own cards set in one row on the same
+   1200px grid, so the turn, its hours, End the turn and the desk sit where they sit on every other page's rail. */
+.pr-railbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 24px; max-width: 1200px; margin: 16px auto 0; padding: 0 24px; background: transparent; color: var(--p-ink); }
+@media (min-width: 1248px) { .pr-railbar { padding: 0; } }
+.pr-railbar > .ui-sidecard { margin: 0; }
+.pr-railbar > .ui-sidecard--hours { flex: 1 1 auto; display: grid; grid-template-columns: auto auto minmax(120px, 1fr) auto; grid-template-areas: "h h h h" "big note meter end"; align-items: center; gap: 4px 24px; padding-bottom: 8px; }
+.pr-railbar > .ui-sidecard--hours > h3 { grid-area: h; }
+.pr-railbar .ui-hours-big { grid-area: big; margin: 0; }
+.pr-railbar .ui-hours-big b { font-size: 32px; line-height: 36px; }
+.pr-railbar .ui-sidecard--hours > .ap-meter, .pr-railbar .ui-sidecard--hours > [class*="meter"] { grid-area: meter; margin: 0; }
+.pr-railbar .ui-sidecard--hours > .ui-dim { grid-area: note; margin: 0; }
+.pr-railbar .ui-sidecard--hours > .ui-btn { grid-area: end; width: auto; min-width: 200px; margin: 0; }
+.pr-railbar > .pr-deskfold { flex: 0 0 240px; align-self: end; border-top: 3px solid var(--p-ink); padding-top: 4px; position: relative; }
+.pr-railbar > .pr-deskfold[open] > :not(summary) { position: absolute; z-index: 20; right: 0; width: 320px; background: var(--p-paper); color: var(--p-ink); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); padding: 8px 12px; }
+.ui-side.pr-railbar { flex-direction: row; position: static; height: auto; min-height: 0; max-height: none; overflow: visible; flex-wrap: nowrap; align-items: end; }
+.pr-railbar > .ui-sidecard--hours { flex: 1 1 0; min-width: 0; }
+/* overflow-x: hidden on both html and body made body a scroll container, so nothing could stick (the newscast's
+   set, the slim rail): clip keeps the page from scrolling sideways without making a scroll container */
+html, body { overflow-x: clip; }

@@ -178,7 +178,10 @@ function shell(body) {
   // a stage screen (election night, a by-election, a division, the campaign and the convention floor) gives up the
   // margin at every width: the slim strip carries it, and the page runs to 1200px on the studio ground
   const stage = STAGE.has(cur) || (cur === 'news' && S.route.args?.[0] === 'tv');
-  const drawer = (isNarrow() || stage) && !poster;
+  // on a wide screen a stage keeps the margin as a full-width bar above the page (the same cards as the rail, in a
+  // row); on a narrow screen every page but the index gets the strip
+  const drawer = isNarrow() && !poster;
+  const railbar = stage && !drawer;
   const n = deskCount();
   const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : '<a class="ui-btn pr-strip-end" href="#office/end">End the turn</a>';
   const strip = drawer ? `<div class="pr-strip" role="group" aria-label="This turn">${s.phase === 'open' && !s.ending ? `<a class="pr-strip-hours" href="#office" title="Plan the turn in My Office"><b>${esc(left)}</b> h free</a>` : ''}<button type="button" class="pr-strip-desk" data-action="margin" aria-expanded="false" aria-controls="pr-drawer">${n ? `<b>${n}</b> on your desk` : 'This turn'}<span class="pr-caret" aria-hidden="true">▾</span></button>${end}</div>
@@ -190,8 +193,8 @@ function shell(body) {
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
   <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('ladder', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('rosette', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('map', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('house', { size: 16 })} Home menu: save, export, restart, a new character</a><a href="#settings">${art.icon('gear', { size: 16 })} Settings</a></div>
-  ${strip}
-  <div class="ui-layout${drawer ? ' is-single' : ''}${stage ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer ? '' : `<aside class="ui-side${poster ? '' : ' is-slim'}" aria-label="This turn">${side({ full: poster })}</aside>`}</div>
+  ${strip}${railbar ? `<aside class="ui-side is-slim pr-railbar" aria-label="This turn">${side({ full: false })}</aside>` : ''}
+  <div class="ui-layout${drawer || railbar ? ' is-single' : ''}${stage ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer || railbar ? '' : `<aside class="ui-side${poster ? '' : ' is-slim'}" aria-label="This turn">${side({ full: poster })}</aside>`}</div>
   <footer class="ui-foot"><p><a href="#settings">Credits, privacy and settings</a></p></footer>`;
 }
 /** True on a screen too narrow to carry the margin beside the page (the shell is drawn again when this changes). */
