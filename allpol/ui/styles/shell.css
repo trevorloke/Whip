@@ -204,3 +204,20 @@ html.is-reduced .pr-drawer { animation: none; }
 /* overflow-x: hidden on both html and body made body a scroll container, so nothing could stick (the newscast's
    set, the slim rail): clip keeps the page from scrolling sideways without making a scroll container */
 html, body { overflow-x: clip; }
+
+/* Round 2: every small link and key is a 44px hit area. The padding grows the box and an equal negative margin gives
+   the space back, so nothing on the page moves; the Wire strip itself is 44px at desktop (it was 36). */
+.pr-plate-mark { display: inline-block; padding-block: 4px; margin-block: -4px; }
+.ui-board-name, .pr-brow .ui-board-name { display: inline-block; padding-block: 10px; margin-block: -10px; }
+button.ui-linkbtn { display: inline-block; min-height: 44px; padding-block: 10px; margin-block: -10px; }
+.sb-pips .sb-pip { width: 44px; height: 44px; margin: -8px; }
+.sb-pips.sb-pips { gap: 0; padding: 8px; }
+@media (min-width: 760px) { .ui-wire { height: 44px; } .ui-wire-window { align-items: center; } }
+.ui-wire-label { min-height: 44px; }
+.ui-wire-item[data-now] { padding-block: 12px; }
+@media (max-width: 759px) { .ui-wire-item[data-now] { padding-block: 4px; } }
+/* the headlines waiting off the line stay in the strip for the keyboard: invisible, but a whole target when focused */
+.ui-wire-item:not([data-now]) { width: 44px; height: 44px; }
+/* the rail's small links (people, Read, +N more) and the clipped speeches' Read it: same 44px hit area, same look */
+.ui-who .ui-name, .ui-activity li a, .ui-who-more, .pr-clip-n > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
+.pr-clip-n > a { padding-block: 13px; margin-block: -13px; }
