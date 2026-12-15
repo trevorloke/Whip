@@ -46,10 +46,10 @@ test('an emerged Western party is named, badged and coloured on the Pulse, the p
       await page.waitForSelector(sel);
       return page.evaluate(() => document.querySelector('main, .ui-main, body').innerText);
     };
-    const pulse = await look('#pulse', '.ui-parties');
+    const pulse = await look('#pulse', '.sb-pulse-board');
     assert.ok(pulse.includes(name), `the Pulse names ${name}`);
     assert.doesNotMatch(pulse, /undefined/);
-    const badge = await page.evaluate((k) => { const e = document.querySelector(`.ui-parties svg.ap-emblem[data-party="${k}"]`); return e ? { cls: e.getAttribute('class'), motif: e.dataset.motif, texts: e.querySelectorAll('text').length, html: e.outerHTML.length } : null; }, id);
+    const badge = await page.evaluate((k) => { const e = document.querySelector(`.sb-pulse-board svg.ap-emblem[data-party="${k}"]`); return e ? { cls: e.getAttribute('class'), motif: e.dataset.motif, texts: e.querySelectorAll('text').length, html: e.outerHTML.length } : null; }, id);
     assert.ok(badge, 'the new party has an emblem of its own');
     assert.match(badge.cls, /ap-emblem--new/);
     assert.ok(badge.motif, 'a motif, not a ballot box');

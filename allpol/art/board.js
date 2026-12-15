@@ -25,7 +25,7 @@ const mk = (p) => `sb-m--${esc(p || 'none')}`;
 export function partyMark(p, size = 28) {
   if (!p || p === 'vacant' || p === 'OTH' || p === 'IND') return `<span class="sb-logo sb-logo--none" aria-hidden="true" style="--sz:${size}px"></span>`;
   const l = logo(p, { size });
-  return `<span class="sb-logo" style="--sz:${size}px">${l || emblem(p, { variant: 'flat', size })}</span>`;
+  return `<span class="sb-logo" style="--sz:${size}px">${l || emblem(p, PARTY[p]?.emergent ? { size } : { variant: 'flat', size })}</span>`;
 }
 const delta = (d, { unit = '', places = 0 } = {}) => {
   if (d == null || Number.isNaN(+d)) return '';
