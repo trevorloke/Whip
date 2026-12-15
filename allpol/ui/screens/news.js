@@ -8,6 +8,8 @@ import { pollHero } from '../kit/pollhero.js';
 import { balanceFrontPages } from '../kit/frontpage.js';
 import { mountNewscasts } from '../kit/newscast.js';
 import { mountRadios } from '../kit/radio.js';
+import { weekReport } from '../news/hansard.js';
+import { wireRoll } from '../news/wire.js';
 
 export function render({ args }) {
   const s = st();
@@ -17,7 +19,8 @@ export function render({ args }) {
   if (a0 === 'tv') return tv(+a1 || weeks[0], args[2]);
   if (a0 === 'radio') return radio(+a1 || weeks[0]);
   if (a0 === 'gossip') return gossip(+a1 || weeks[0]);
-  if (a0 === 'hansard') return hansard();
+  if (a0 === 'hansard') return hansard(+a1 || weeks[0]);
+  if (a0 === 'wire') return wirePage(+a1 || weeks[0]);
   if (a0 === 'polls') return polls(+a1 || weeks[0]);
   if (a0 === 'paper') return paper(+a1 || weeks[0], args[2], args[3]);
   return rack(+a0 || weeks[0], weeks);
@@ -48,7 +51,7 @@ export function rackPages(pages) {
   });
 }
 function navStrip(week, here) {
-  const items = [['', 'Papers'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', feedOf(week)?.radio?.show || 'Open-line radio'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
+  const items = [['', 'Papers'], ['wire', 'The Wire'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', feedOf(week)?.radio?.show || 'Open-line radio'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
   return `<nav class="ui-subtabs" aria-label="The Newsstand">${items.map(([id, l]) => `<a href="#news/${id ? `${id}/${week}` : week}" class="${here === id ? 'is-on' : ''}"${here === id ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>`;
 }
 function rack(week, weeks) {
@@ -57,10 +60,60 @@ function rack(week, weeks) {
   ui().seen.news = Math.max(ui().seen.news || 0, week);
   return `<section class="ui-news"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The papers, the wire and the networks</p><h1>The Newsstand</h1><p>Saturday's editions, ${esc(weekOfLabel(week))}. Pick a paper to read the whole issue.</p></header>${navStrip(week, '')}
   ${extraBlock(week, f)}
-  <div class="ui-rack">${rackPages(f.pages).map(({ fp, dupOf }, i) => `<a class="ui-rack-item${dupOf ? ' is-dup' : ''}" style="--tilt:${[-1.2, 0.8, -0.4, 1.1, -0.9, 0.5][i % 6]}deg" href="#news/paper/${week}/${esc(fp.outlet.id)}">${art.frontPage(fp, { size: 'thumb' })}<span class="ui-rack-name">${esc(fp.outlet.name)}${dupOf ? `<i>Same lead as ${esc(dupOf)}</i>` : ''}</span></a>`).join('')}</div>
-  <div class="ui-news-extras"><a class="ui-extra ui-extra--tv" href="#news/tv/${week}">${art.icon('tv', { size: 24 })}<span><b>${esc(tvShow(f.tv))}</b>${esc(f.tv?.network || 'CBC Television')}: ${esc(f.tv?.lead?.headline || '')}</span></a><a class="ui-extra" href="#news/radio/${week}">${art.icon('radio', { size: 24 })}<span><b>${esc(f.radio?.show || 'Open Line')}</b>${esc(plural((f.radio?.callers || []).length, 'caller'))} on the line</span></a><a class="ui-extra" href="#news/gossip/${week}">${art.icon('eye', { size: 24 })}<span><b>Gallery gossip</b>${esc(plural((f.gossip?.items || []).length, 'item'))} from the Press Gallery</span></a><a class="ui-extra" href="#news/polls/${week}">${art.icon('ballot_box', { size: 24 })}<span><b>The polls</b>${esc(f.poll?.pollster || '')}</span></a></div>
+  ${rackHtml(week, f)}
+  ${fourObjects(week, f)}
   ${f.cartoon ? `<section class="ui-toonbox" aria-labelledby="toon-h"><h2 id="toon-h">This week's cartoon</h2><p class="ui-toon-from">${esc(f.cartoon.outletName || '')}${f.cartoonOutletId ? ` · <a href="#news/paper/${week}/${esc(f.cartoonOutletId)}">Read the paper</a>` : ''}</p><figure class="ui-cartoon">${art.cartoon(f.cartoon, { width: 520 })}</figure></section>` : ''}
-  <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ui-btn ui-btn--small${w === week ? ' ui-btn--gold' : ''}" href="#news/${w}">${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
+  <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ui-btn ui-btn--small${w === week ? ' is-on' : ''}" href="#news/${w}"${w === week ? ' aria-current="page"' : ''}>${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
+}
+/**
+ * The rack's order and widths so no cell is left empty: on three columns the lead paper is double width with one
+ * paper beside it (or the whole width), each further double-width paper shares its row with one thumb, the rest fill
+ * rows of three; on two columns the lead takes the row and an odd last paper does too. -> [{i, cls}] in rack order.
+ */
+export function rackLayout(n) {
+  if (n <= 0) return [];
+  const idx = [...Array(n).keys()];
+  let lead = 2, D = -1;
+  for (const L of [2, 3]) {
+    const m = n - 1 - (L === 2 ? 1 : 0);
+    for (let d = 0; d <= 2; d++) if (m - 2 * d >= 0 && (m - 2 * d) % 3 === 0) { D = d; break; }
+    if (D >= 0) { lead = L; break; }
+  }
+  if (D < 0) { lead = 3; D = 0; }
+  const rest = idx.slice(1);
+  const doubles = D ? rest.slice(-D) : [];
+  const singles = rest.filter((i) => !doubles.includes(i));
+  const order = [0];
+  if (lead === 2 && singles.length) order.push(singles.shift());
+  for (const d of doubles) { order.push(d); if (singles.length) order.push(singles.shift()); }
+  order.push(...singles);
+  const odd2 = (n - 1) % 2 === 1 ? order[order.length - 1] : null;
+  return order.map((i) => ({ i, cls: [i === 0 ? 'is-lead' : '', i === 0 && lead === 3 ? 'is-lead3' : '', doubles.includes(i) ? 'w3' : '', i !== 0 && i === odd2 ? 'w2' : ''].filter(Boolean).join(' ') }));
+}
+/** The front pages on a drawn wire rack: the lead paper double width, the rest as thumbs, no empty cell. */
+function rackHtml(week, f) {
+  const list = rackPages(f.pages);
+  return `<div class="ui-rack np-rack" aria-label="This week's papers">${rackLayout(list.length).map(({ i, cls }) => { const { fp, dupOf } = list[i]; return `<a class="ui-rack-item${cls ? ` ${cls}` : ''}${dupOf ? ' is-dup' : ''}" style="--tilt:${[-1.2, 0.8, -0.4, 1.1, -0.9, 0.5][i % 6]}deg" href="#news/paper/${week}/${esc(fp.outlet.id)}">${art.frontPage(fp, { size: i ? 'thumb' : 'card' })}<span class="ui-rack-name">${esc(fp.outlet.name)}${dupOf ? `<i>Same lead as ${esc(dupOf)}</i>` : ''}</span></a>`; }).join('')}</div>`;
+}
+const pollBoxFor = (f) => { let h = ''; try { h = f.poll ? art.pollBox(f.poll) : ''; } catch { h = ''; } if (!h) { try { h = art.pollBox(g().view('pulse').poll); } catch { h = ''; } } return h; };
+/** The second row: the newscast, the open line, the gossip column and the poll box, four equal objects with this week's line. */
+function fourObjects(week, f) {
+  const g1 = f.gossip?.items?.[0]?.text || '';
+  const cut = (t, n = 110) => { const x = String(t || ''); return x.length > n ? `${x.slice(0, x.lastIndexOf(' ', n - 1) > 40 ? x.lastIndexOf(' ', n - 1) : n - 1)}…` : x; };
+  const obj = (cls, href, icon, label, sub, line, extra = '') => `<article class="np-obj ${cls}"><h3><a href="${href}">${art.icon(icon, { size: 24 })}<span>${esc(label)}</span></a></h3>${sub ? `<p class="np-obj-sub">${esc(sub)}</p>` : ''}${line ? `<p class="np-obj-line">${esc(cut(line))}</p>` : ''}${extra}</article>`;
+  return `<div class="ui-news-extras np-four">`
+    + obj('ui-extra ui-extra--tv np-obj--tv', `#news/tv/${week}`, 'tv', tvShow(f.tv), f.tv?.network || 'CBC Television', f.tv?.lead?.headline || '')
+    + obj('ui-extra np-obj--radio', `#news/radio/${week}`, 'radio', f.radio?.show || 'Open Line', plural((f.radio?.callers || []).length, 'caller') + ' on the line', f.radio?.topic || f.radio?.callers?.[0]?.text || '')
+    + obj('ui-extra np-obj--gossip', `#news/gossip/${week}`, 'eye', 'Gallery gossip', plural((f.gossip?.items || []).length, 'item') + ' from the Press Gallery', g1)
+    + obj('ui-extra np-obj--poll', `#news/polls/${week}`, 'ballot_box', 'The polls', f.poll?.pollster || '', '', pollBoxFor(f))
+    + '</div>';
+}
+/** The Wire page: the turn's telex roll, every bulletin linked to its story, typed on the first time it is read. */
+function wirePage(week) {
+  const items = wireRoll(week);
+  return `<section class="ui-news ui-wirepage">${navStrip(week, 'wire')}<header class="ui-pagehead"><p class="ui-kicker">The Canadian Press, Ottawa bureau</p><h1>The Wire</h1><p>Every bulletin the bureau moved this turn, in the order filed. Each line opens its story.</p></header>`
+    + (items.length ? `${art.wireStrip(items, { service: 'The Canadian Press', desk: weekOfLabel(week).toUpperCase(), roll: true })}<p class="ui-wire-skip"><button type="button" class="ui-btn ui-btn--small" data-action="wire-skip">Show the whole roll</button></p>` : `<p class="ui-empty">The wire was quiet this turn. <a href="#news/${week}">Back to the papers</a></p>`)
+    + '</section>';
 }
 /** The turn after a general election opens on the Extra: the first daily's, with a way into the whole paper. */
 function extraBlock(week, f) {
@@ -112,24 +165,35 @@ function radio(week) {
   const r = f?.radio ? { ...f.radio, station: String(f.radio.station || '').replace('{freq}', '1420'), freq: f.radio.freq || 1420 } : null;
   return `<section class="ui-news">${navStrip(week, 'radio')}${r ? art.radioCard(r) : '<p class="ui-empty">Off the air.</p>'}<p class="ui-help">Call in from the forum: <a href="#board/broadcast">Radio and television ›</a></p></section>`;
 }
+/** The week's gossip from every outlet: the columnist's own items, then the rest the Gallery heard (its status kept). */
 function gossip(week) {
   const f = feedOf(week);
-  return `<section class="ui-news">${navStrip(week, 'gossip')}${f?.gossip ? art.gossipColumn({ ...f.gossip, title: 'Gallery gossip' }) : '<p class="ui-empty">Quiet week.</p>'}</section>`;
+  const weeks = Object.keys(st().press.feed || {}).map(Number).sort((a, b) => a - b);
+  const prev = weeks.filter((w) => w < week).pop() ?? week - 2;
+  const all = (() => { try { return g().view('gossip').items || []; } catch { return []; } })().filter((x) => x.week > prev && x.week <= week);
+  const status = new Map(all.map((x) => [x.id, x.status]));
+  const from = f?.gossip?.outlet?.name || f?.gossip?.outletName || '';
+  const items = [...(f?.gossip?.items || []).map((x) => ({ ...x, status: status.get(x.id) || x.status, from }))];
+  const seen = new Set(items.map((x) => x.id));
+  for (const x of all) if (!seen.has(x.id) && x.text) { seen.add(x.id); items.push({ id: x.id, text: x.text, status: x.status }); }
+  const columnist = f?.gossip?.columnist || null;
+  return `<section class="ui-news">${navStrip(week, 'gossip')}${art.gossipColumn({ columnist, outletName: from, title: 'Gallery Gossip', items })}</section>`;
 }
 function polls(week) {
   const p = g().view('pulse');
   const f = feedOf(week);
   return `<section class="ui-news">${navStrip(week, 'polls')}<div class="ui-panel"><h2>The polling average</h2>${pollHero('news-polls')}${art.pollList(f?.poll || p.poll)}</div><a href="#pulse">The full picture: the map, the economy and the seat count ›</a></section>`;
 }
-function hansard() {
-  const h = g().view('hansard');
-  const week = st().week;
-  return `<section class="ui-news">${navStrip(week, 'hansard')}${h.entries.length ? art.hansard(h.entries) : '<p class="ui-empty">Nothing of yours in Hansard yet. The House sits from 9 October 1979.</p>'}</section>`;
+/** The week's Official Report (ui/news/hansard.js weekReport): never a single empty sentence. */
+function hansard(week) {
+  const r = weekReport(week);
+  return `<section class="ui-news">${navStrip(week, 'hansard')}${art.hansard(r.entries, { date: r.date, title: r.title, column: r.column, meId: r.meId })}</section>`;
 }
 export function mount(root) {
   balanceFrontPages(root);
   mountNewscasts(root);
   mountRadios(root);
+  typeWire(root);
   root.querySelectorAll('.ap-issue a[data-section]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const id = a.dataset.section;
@@ -137,7 +201,34 @@ export function mount(root) {
     t?.scrollIntoView?.({ behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth', block: 'start' });
   }));
 }
+/** Type the Wire page's bulletins on, one after another, the first time a turn's roll is read (then shown whole). */
+let wireRun = 0;
+function typeWire(root) {
+  const lines = [...root.querySelectorAll('.ap-wire--roll [data-type]')];
+  const run = ++wireRun;
+  if (!lines.length) return;
+  const key = `allpol:wire:${location.hash}`;
+  let seen = false;
+  try { seen = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); } catch { /* storage */ }
+  if (seen || document.documentElement.classList.contains('is-reduced') || matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) { root.querySelector('.ui-wire-skip')?.remove(); return; }
+  const full = lines.map((l) => l.textContent);
+  lines.forEach((l) => { l.textContent = ''; l.closest('.ap-wire-item')?.classList.add('is-waiting'); });
+  let i = 0, n = 0;
+  const finish = () => { wireRun++; lines.forEach((l, k) => { typeDone(l); l.textContent = full[k]; l.closest('.ap-wire-item')?.classList.remove('is-waiting'); }); root.querySelector('.ui-wire-skip')?.remove(); };
+  root.querySelector('[data-action="wire-skip"]')?.addEventListener('click', finish, { once: true });
+  const step = () => {
+    if (run !== wireRun || !lines[i]?.isConnected) return;
+    if (n === 0) lines[i].closest('.ap-wire-item')?.classList.remove('is-waiting');
+    n = Math.min(full[i].length, n + 3);
+    art.typeOut(lines[i], full[i].slice(0, n));
+    if (n >= full[i].length) { typeDone(lines[i]); lines[i].textContent = full[i]; i++; n = 0; if (i >= lines.length) { root.querySelector('.ui-wire-skip')?.remove(); return; } setTimeout(step, 260); return; }
+    setTimeout(step, 28);
+  };
+  step();
+}
+const typeDone = (el) => art.typeDone?.(el);
 export async function onAction(act, el) {
+  if (act === 'wire-skip') return true; // handled where the roll is typed (typeWire)
   if (/^tv-/.test(act)) return true; // the newscast's own controls (ui/kit/newscast.js)
   if (act === 'pin-page') { const r = g().pinPage(+el.dataset.week, el.dataset.outlet); touch(); toast(r?.ok === false ? esc(r.error || 'Could not clip it.') : 'Clipped for your scrapbook.'); S.keepScroll = true; S.render(); return true; }
   return false;

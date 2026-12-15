@@ -228,3 +228,85 @@
 .ui-toonbox h2 { margin: 0; padding-top: 8px; border-top: 3px solid var(--p-ink); font: 800 22px/28px var(--f-sans); color: var(--p-ink); }
 .ui-toon-from { margin: 4px 0 12px; font: 500 14px/20px var(--f-sans); color: var(--p-ink2); }
 .ui-toonbox .ui-cartoon svg { width: 100%; height: auto; display: block; }
+
+/* ---------------------------------------------------------------- batch 5, item 6: the Wire, Hansard, gossip, the rack */
+/* the Wire line's label opens the Wire page */
+a.ui-wire-label { text-decoration: none; }
+a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+/* the Wire page: the telex roll on canary, every bulletin a link to its story */
+.ui-wirepage .ui-pagehead h1 { margin: 0; }
+.ap-wire.ap-wire--roll { max-width: 760px; margin: 0 0 16px; background-color: var(--a-canary); color: var(--a-ink); font: 400 15px/22px var(--f-typed); padding: 16px 36px; }
+.ap-wire--roll .ap-wire-head { font: 700 14px/20px var(--f-typed); border-bottom: 1px dashed var(--a-ink); padding-bottom: 6px; margin-bottom: 8px; }
+.ap-wire--roll .ap-wire-item { margin: 0; padding: 8px 0; border-bottom: 1px dashed var(--a-ink2); }
+.ap-wire--roll .ap-wire-at { display: block; color: var(--a-ink2); margin: 0 0 2px; font-variant-numeric: tabular-nums; }
+.ap-wire--roll .ap-wire-flag { display: inline-block; margin-right: 6px; padding: 0 4px; border: 2px solid var(--a-red); color: var(--a-red); font-weight: 700; }
+.ap-wire--roll .ap-wire-go { color: var(--a-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ap-wire--roll .ap-wire-go:hover, .ap-wire--roll .ap-wire-go:focus-visible { color: var(--a-blue); }
+.ap-wire--roll .ap-wire-item.is-waiting { visibility: hidden; }
+.ui-wire-skip { margin: 0 0 24px; }
+
+/* Hansard: the Official Report as printed: running head, two columns with a rule, column numbers, small capitals */
+.ap-hansard.ap-hansard--report { max-width: 900px; padding: 16px 20px 24px; }
+.ap-hansard--report .ap-hn-run { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--a-ink); padding-bottom: 4px; margin-bottom: 10px; font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--a-ink); font-variant-numeric: tabular-nums; }
+.ap-hansard--report .ap-hn-body { columns: 2 300px; column-gap: 32px; column-rule: 1px solid var(--a-ink2); font: 400 16px/24px var(--f-read); color: var(--a-ink); }
+.ap-hansard--report .ap-hn-col { display: block; text-align: right; font: 700 12px/16px var(--f-sans); color: var(--a-ink2); font-variant-numeric: tabular-nums; break-after: avoid; }
+.ap-hansard--report .ap-hn-speaker { font-variant: small-caps; font-weight: 700; letter-spacing: .02em; }
+.ap-hansard--report .ap-hn-h { margin: 14px 0 6px; text-align: center; font: 700 13px/18px var(--f-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--a-ink); break-after: avoid; }
+.ap-hansard--report .ap-hn-proc { margin: 6px 0; text-align: center; font-style: italic; }
+.ap-hansard--report .ap-hn-div { margin: 6px 0; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ap-hansard--report .ap-hn-entry p { margin: 6px 0; }
+.ap-hansard--report .is-mine > p:first-of-type, .ap-hansard--report .ap-hn-div.is-mine { border-left: 3px solid var(--a-red); padding-left: 8px; }
+.ap-hn-hand { vertical-align: -1px; color: var(--a-red); }
+.ap-hn-myvote { font-weight: 400; font-style: italic; }
+
+/* Gallery Gossip: a standing head and a rubber stamp on every item */
+.ap-gossip-stand { display: flex; align-items: center; gap: 12px; border-top: 3px solid var(--a-ink); border-bottom: 4px double var(--a-ink); padding: 8px 0; margin: 0 0 12px; }
+.ap-gossip-orn { flex: none; color: var(--a-red); }
+.ap-gossip .ap-gossip-title { margin: 0; font: italic 800 34px/1 var(--f-read); color: var(--a-ink); }
+.ap-gossip-tag { margin: 2px 0 0; font: italic 400 15px/20px var(--f-read); color: var(--a-ink2); }
+.ap-gossip .ap-gossip-head { border-bottom: 1px solid var(--a-ink2); padding-bottom: 8px; margin-bottom: 8px; }
+.ap-gossip .ap-gossip-items li { padding: 12px 120px 12px 0; border-bottom: 1px dotted var(--a-ink2); font: 400 16px/24px var(--f-read); color: var(--a-ink); }
+.ap-gossip-from { font: 600 12px/16px var(--f-sans); color: var(--a-ink2); white-space: nowrap; }
+.ap-gossip .ap-rstamp { font: 800 13px/16px var(--f-sans); letter-spacing: .1em; padding: 3px 8px; border: 3px solid currentColor; border-radius: 2px; opacity: 1; text-decoration: none; background: transparent; }
+.ap-gossip .ap-rstamp--rumour { color: var(--a-blue); } .ap-gossip .ap-rstamp--confirmed { color: var(--a-green); } .ap-gossip .ap-rstamp--denied { color: var(--a-red); }
+.ap-gossip-quiet { font: italic 400 16px/24px var(--f-read); color: var(--a-ink); }
+@media (max-width: 599px) {
+  .ap-gossip .ap-gossip-items li { padding-right: 0; }
+  .ap-gossip .ap-rstamp { position: static; display: inline-block; transform: rotate(-3deg); margin-top: 6px; }
+}
+
+/* the Newsstand: front pages on a drawn wire rack, the lead double width, no empty cell */
+.ui-rack.np-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 28px 16px; padding: 20px 20px 28px; border: 0; box-shadow: none; background: var(--s-bg); border-left: 6px solid #9AA3B5; border-right: 6px solid #9AA3B5; }
+.np-rack .ui-rack-item { position: relative; color: var(--s-text); }
+.np-rack .ui-rack-item::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: 26px; height: 4px; background: #9AA3B5; border-radius: 2px; pointer-events: none; }
+.np-rack .ui-rack-item > :first-child { position: relative; z-index: 1; }
+.np-rack .ui-rack-name { color: var(--s-text); }
+.np-rack .ui-rack-item i { color: var(--s-dim); opacity: 1; }
+.np-rack .is-lead, .np-rack .w2 { grid-column: span 2; }
+@media (min-width: 1000px) {
+  .ui-rack.np-rack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .np-rack .w2 { grid-column: auto; }
+  .np-rack .is-lead, .np-rack .w3 { grid-column: span 2; }
+  .np-rack .is-lead3 { grid-column: span 3; }
+}
+/* the second row: four equal objects, each with this week's line */
+.ui-news-extras.np-four { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin: 0 0 24px; }
+@media (min-width: 600px) { .ui-news-extras.np-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .ui-news-extras.np-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.np-four .np-obj { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 12px; min-width: 0; }
+.np-obj h3 { margin: 0; font: 800 15px/20px var(--f-sans); letter-spacing: .04em; text-transform: uppercase; }
+.np-obj h3 a { display: flex; gap: 8px; align-items: center; color: inherit; text-decoration: none; }
+.np-obj h3 a::after { content: ''; position: absolute; inset: 0; }
+.np-obj h3 a:focus-visible { outline: none; } .np-obj:focus-within { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.np-obj-sub { margin: 0; font: 400 13px/18px var(--f-sans); }
+.np-obj-line { margin: 0; font: 500 16px/22px var(--f-read); }
+.np-obj--tv .np-obj-sub { color: var(--s-dim); }
+.np-obj--poll .ap-pollbox { margin: 4px 0 0; max-width: none; }
+/* one highlight colour on the stand: the selected tab and the selected back issue are ink */
+.ui-news .ui-chips .ui-btn.is-on { background: var(--p-ink); color: var(--p-paper); border-color: var(--p-ink); }
+.ui-wire a.ui-wire-label, .ui-wire a.ui-wire-label:visited { color: var(--a-canary); }
+.np-rack .ap-paper .ap-byline, .np-rack .ap-paper .ap-byline i { color: var(--a-ink2); }
+.np-obj--poll .ap-pollbox, .np-obj--poll .ap-pollbox h4, .np-obj--poll .ap-pollbox li { color: var(--a-ink); }
+.np-obj--poll .ap-pollbox .ap-pollbox-date { color: var(--a-ink2); }
+.np-rack .ui-rack-item > :first-child { overflow: hidden; }
+.np-rack .ui-rack-name { position: relative; z-index: 2; }

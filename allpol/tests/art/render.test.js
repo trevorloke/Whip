@@ -343,3 +343,39 @@ test('the radio: a lamp per caller, the first lit on air, the host by the dial',
   assert.match(html, /On air/);
   assert.equal(balance(html), null);
 });
+
+test('the Wire roll: every bulletin a link to its story, urgent ones flagged, typed lines marked', () => {
+  const html = A.wireStrip([{ text: 'Gas tax up', urgent: true, at: 'Mon 09:00', href: '#news/paper/3/O-x' }, { text: 'Quiet day', href: '#news/3' }], { roll: true, service: 'The Canadian Press' });
+  assert.equal((html.match(/<a class="ap-wire-go" href="#news\//g) || []).length, 2);
+  assert.match(html, /class="ap-wire ap-wire--roll"/);
+  assert.match(html, /<b class="ap-wire-flag">BULLETIN<\/b>/);
+  assert.equal((html.match(/data-type/g) || []).length, 2);
+  assert.doesNotMatch(A.wireStrip(F.FEED.wire), /data-type|<a /, 'the plain strip is unchanged');
+  assert.equal(balance(html), null);
+});
+
+test('Hansard as printed: running head, column numbers, small-capital speakers, the player marked with a hand', () => {
+  const entries = [{ kind: 'proceeding', text: 'The House met at 2 p.m.' }, { kind: 'heading', text: 'Oral Questions' }, ...F.FEED.hansard, { ...F.FEED.hansard[0], speaker: C.player, mine: true }, { kind: 'division', text: 'Yeas, 139; Nays, 133.', mine: true, vote: 'nay' }, ...F.FEED.hansard];
+  const html = A.hansard(entries, { date: '1979-12-12', column: 2201 });
+  assert.match(html, /class="ap-hn-run"><span>[^<]+<\/span><span>COMMONS DEBATES<\/span><span>2201<\/span>/);
+  assert.match(html, /<span class="ap-hn-col">2201<\/span>/);
+  assert.match(html, /<span class="ap-hn-col">2202<\/span>/, 'a column number every few entries');
+  assert.match(html, /<h4 class="ap-hn-h">Oral Questions<\/h4>/);
+  assert.match(html, /<p class="ap-hn-proc">The House met at 2 p.m.<\/p>/);
+  assert.equal((html.match(/class="ap-hn-hand"/g) || []).length, 2, 'the hand on the player\'s words and the player\'s division');
+  assert.match(html, /You voted nay\./);
+  assert.match(html, /HOUSE OF COMMONS/);
+  assert.equal(balance(html), null);
+  assert.doesNotMatch(A.hansard(F.FEED.hansard), /ap-hn-run|ap-hn-col/, 'no running head without a column');
+});
+
+test('the gossip column: a standing head, a stamp on each item, the paper named, never an empty sentence', () => {
+  const html = A.gossipColumn({ ...F.FEED.gossip, items: F.FEED.gossip.items.map((x) => ({ ...x, from: 'The Ottawa Journal' })) }, { mode });
+  assert.match(html, /class="ap-gossip-stand"/);
+  assert.match(html, /class="ap-gossip-orn"/);
+  for (const w of ['RUMOUR', 'CONFIRMED', 'DENIED']) assert.match(html, new RegExp(`>${w}</span>`));
+  assert.equal((html.match(/class="ap-gossip-from"/g) || []).length, 3);
+  const quiet = A.gossipColumn({ columnist: C.garneau, items: [] });
+  assert.match(quiet, /class="ap-gossip-quiet">[^<]{20,}</);
+  assert.equal(balance(html), null);
+});

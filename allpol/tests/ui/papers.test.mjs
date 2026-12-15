@@ -250,3 +250,62 @@ test('the newscast steps with the keyboard, never plays by itself, and sits besi
     assert.deepEqual(errs, []);
   } finally { await browser.close(); await srv.close(); }
 });
+
+test('the Newsstand: every link goes somewhere, the Wire page links each bulletin, Hansard is never empty, the rack has no gap', { timeout: 300000 }, async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
+  page.setDefaultTimeout(30000);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await startGame(page, srv, { weeks: 4 });
+    await go(page, '#news', '.np-rack');
+    // the rack: the lead double width and the last row run to the right edge (no empty cell)
+    const rack = await page.evaluate(() => {
+      const r = document.querySelector('.np-rack'); const cs = getComputedStyle(r);
+      const right = r.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+      const its = [...r.querySelectorAll('.ui-rack-item')].map((a) => a.getBoundingClientRect());
+      const top = Math.max(...its.map((x) => Math.round(x.top)));
+      return { n: its.length, lead: its[0].width, one: Math.min(...its.slice(1).map((x) => x.width)), lastRight: Math.max(...its.filter((x) => Math.round(x.top) === top).map((x) => x.right)), right };
+    });
+    assert.ok(rack.n >= 3);
+    assert.ok(rack.lead > rack.one * 1.8, `the lead paper is double width (${rack.lead} vs ${rack.one})`);
+    assert.ok(rack.right - rack.lastRight < 4, `the last row reaches the right of the rack (${rack.lastRight} of ${rack.right})`);
+    assert.equal(await page.locator('.np-four .np-obj').count(), 4, 'four objects in the second row');
+    // the Wire line under the header opens the Wire page
+    assert.equal(await page.getAttribute('.ui-wire-label', 'href'), '#news/wire');
+    // every link on #news goes somewhere; every button does something
+    const { links, dead } = await page.evaluate(() => ({
+      links: [...new Set([...document.querySelectorAll('.ui-main a[href]')].map((a) => a.getAttribute('href')))],
+      dead: [...document.querySelectorAll('.ui-main button')].filter((b) => !b.dataset.action && b.type !== 'submit').map((b) => b.outerHTML.slice(0, 80)),
+    }));
+    assert.deepEqual(dead, [], 'no button without an action');
+    for (const h of links) {
+      assert.match(h, /^#[a-z]/, `a real route: ${h}`);
+      await go(page, h, '.ui-main');
+      const t = await page.evaluate(() => ({ err: !!document.querySelector('.ui-error'), len: document.querySelector('.ui-main').innerText.trim().length }));
+      assert.ok(!t.err && t.len > 40, `${h} draws a page`);
+    }
+    // the Wire page: a canary roll, each bulletin a link to its story
+    await go(page, '#news/wire', '.ap-wire--roll');
+    const wire = await page.evaluate(() => [...document.querySelectorAll('.ap-wire--roll .ap-wire-item')].map((x) => x.querySelector('a.ap-wire-go')?.getAttribute('href') || null));
+    assert.ok(wire.length >= 1 && wire.every((h) => h && /^#news\/(paper|tv)\//.test(h)), `every bulletin links to its story: ${wire.join(' ')}`);
+    // Hansard: the week's report, never an empty sentence
+    const hh = await page.evaluate(() => document.querySelector('.ui-main a[href^="#news/hansard"]')?.getAttribute('href'));
+    await go(page, hh, '.ap-hansard');
+    const hn = await page.evaluate(() => ({ run: !!document.querySelector('.ap-hn-run'), len: document.querySelector('.ap-hn-body').innerText.trim().length, empty: !!document.querySelector('.ui-main .ui-empty') }));
+    assert.ok(hn.run && hn.len > 80 && !hn.empty, 'the Official Report with its running head');
+    // gossip: the standing head and a stamp on every item
+    const gh = await page.evaluate(() => document.querySelector('.ui-main a[href^="#news/gossip"]')?.getAttribute('href'));
+    await go(page, gh, '.ap-gossip');
+    const gs = await page.evaluate(() => ({ stand: !!document.querySelector('.ap-gossip-stand'), items: document.querySelectorAll('.ap-gossip-items li').length, stamps: document.querySelectorAll('.ap-gossip-items .ap-rstamp').length, quiet: !!document.querySelector('.ap-gossip-quiet') }));
+    assert.ok(gs.stand && (gs.items ? gs.items === gs.stamps : gs.quiet));
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const h of ['#news', '#news/wire', hh, gh]) {
+      await go(page, h, '.ui-main');
+      assert.ok(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${h}: no sideways scroll at 390`);
+    }
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); await srv.close(); }
+});
