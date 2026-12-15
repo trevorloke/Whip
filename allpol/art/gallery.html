@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="art.css">
 <link rel="stylesheet" href="../ui/styles/print.css">
 <link rel="stylesheet" href="../ui/styles/plates.css">
+<link rel="stylesheet" href="../ui/styles/studio.css">
 <style>
   :root { --ap-serif: Newsreader, Georgia, serif; --ap-sans: Archivo, Arial, sans-serif; --ap-news: Newsreader, Georgia, serif; --ap-cond: Archivo, 'Arial Narrow', sans-serif; --ap-poster: Archivo, 'Arial Black', sans-serif; --ap-jost: Archivo, Arial, sans-serif; }
   * { box-sizing: border-box; }
@@ -51,7 +52,7 @@
 <nav class="g-nav" aria-label="Sections">
   <a href="#emblems">Emblems</a><a href="#faces">Faces</a><a href="#real">Real cast</a><a href="#fictional">Fictional cast</a><a href="#builder">Avatar builder</a>
   <a href="#place">Map and House</a><a href="#news">News</a><a href="#issue">Newspaper issue</a><a href="#broadcast">TV and radio</a><a href="#cartoons">Cartoons</a>
-  <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
+  <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#studio">Studio</a><a href="#board">Big Board</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
 </nav>
 <main id="g-main"></main>
 <script type="module">
@@ -77,6 +78,34 @@ function render() {
   out.push(section('emblems', 'Party emblems', 'Original period badges in each party\'s colour with the party\'s name as text. Not the parties\' logos: no maple-leaf box, no arrow, no wordmark.',
     ['badge', 'rosette', 'flat', 'mono'].map((v) => `<h3 class="g-sub">${v}</h3><div class="g-row">${['PC', 'LIB', 'NDP', 'SC', 'OTH'].map((p) => `<div class="g-cell">${A.emblem(p, { variant: v, size: v === 'flat' ? 40 : 84 })}${p}</div>`).join('')}</div>`).join('')
     + `<h3 class="g-sub">Chips and tags</h3><div class="g-row">${['PC', 'LIB', 'NDP', 'SC', 'OTH'].map((p) => A.partyChip(p) + ' ' + A.partyTag(p)).join(' ')}</div>`));
+  // ---------------------------------------------------------------- studio: party tokens and the broadcast set
+  {
+    const parties = [['PC', 'Progressive Conservative'], ['LIB', 'Liberal'], ['NDP', 'New Democratic'], ['SC', 'Social Credit'], ['OTH', 'Other']].map(([id, name]) => ({ id, name, T: A.PARTY_TOKENS[id] }))
+      .concat([['#6B5B95', 'Founded in play (violet)'], ['#E8D44D', 'Founded in play (yellow)'], ['#1A1A1A', 'Founded in play (black)'], ['#7FD8E8', 'Founded in play (sky)']].map(([c, name]) => ({ id: c, name, T: A.partyTokens(c) })));
+    const swatch = (p, ground) => `<li class="sb-swatch"><i style="background:${ground === 'day' ? p.T.fill : p.T.markStudio}${ground === 'day' ? ';outline:1.5px solid #1B1A17' : ''}"></i><span style="color:${ground === 'day' ? p.T.textDay : p.T.textNight}">${p.name}</span><b style="background:${p.T.fill};color:${p.T.onFill}">${p.name.split(' ')[0]}</b></li>`;
+    const glyphs = Object.keys(A.BROADCAST_ICONS).map((id) => A.glyph(id, { size: 18 })).join(' ');
+    out.push(section('studio', 'The studio ground and party tokens', 'Each party has four values: a fill that may carry text, its name as text on paper, its name as text at night and on the studio, and a mark for the studio. A party founded in play gets the same four from its one colour (partyTokens). The twelve broadcast glyphs are always set beside a word.',
+      `<h3 class="g-sub">On the day sheet</h3><div class="g-dayg"><ul class="sb-swatches">${parties.map((p) => swatch(p, 'day')).join('')}</ul><p style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 0">${glyphs}</p></div>`
+      + `<h3 class="g-sub">On the studio</h3><div class="g-studio sb-stage"><ul class="sb-swatches">${parties.map((p) => swatch(p, 'studio')).join('')}</ul><p style="display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 0">${glyphs}</p><div class="sb-panel"><h3>A studio panel</h3><p>No border, no shadow: a field with an eight-pixel bar on the left.</p></div></div>`));
+  }
+  // ---------------------------------------------------------------- the Big Board
+  {
+    const L = { PC: C.clark, LIB: C.trudeau, NDP: C.broadbent };
+    const six = { PC: 120, LIB: 100, NDP: 40, SC: 6, OTH: 4 };
+    const rid = []; for (const [prov, k] of [['NL', 7], ['PE', 4], ['NS', 11], ['NB', 10], ['QC', 75], ['ON', 95], ['MB', 14], ['SK', 14], ['AB', 21], ['BC', 28], ['YT', 1], ['NT', 2]]) for (let i = 0; i < k; i++) rid.push({ id: prov + i, name: `${prov} ${i}`, prov, party: prov === 'QC' ? (i % 9 ? 'LIB' : 'PC') : ['PC', 'LIB', 'NDP', 'PC'][i % 4], called: prov !== 'BC' || i < 9 });
+    const ballot = [{ name: 'Ann Lee', party: 'NDP', votes: 15230, pct: 41.2, who: { id: 'g_al', name: 'Ann Lee', gender: 'f', born: 1940, party: 'NDP' } }, { name: 'Bob Roy', party: 'LIB', votes: 14011, pct: 37.9, incumbent: true, who: { id: 'g_br', name: 'Bob Roy', gender: 'm', born: 1931, party: 'LIB' } }, { name: 'Cy Day', party: 'PC', votes: 7300, pct: 19.8, who: { id: 'g_cd', name: 'Cy Day', gender: 'm', born: 1946, party: 'PC' } }];
+    const kit = A.lowerThird({ kicker: 'Election night · 22 May 1979', title: 'The polls are closing', sub: 'Atlantic Canada has reported', onAir: true })
+      + A.seatBoard({ seats: six, prev: { PC: 136, LIB: 114, NDP: 26, SC: 6 }, leaders: L, vote: { PC: 35.9, LIB: 40.1, NDP: 17.9, SC: 4.6, OTH: 1.5 } })
+      + `<div class="sb-cols"><div class="sb-panel"><h3>Seats by region</h3>${A.seatGrid({ regions: A.byRegion(rid), href: (id) => '#board' })}</div><div class="sb-panel"><h3>Your riding</h3>${A.ridingCard({ name: 'Oshawa', prov: 'ON', ballot, prev: { winner: 'LIB' }, swing: { NDP: 6.1, LIB: -4.2, PC: -1.9 } })}</div></div>`
+      + `<div class="sb-cols"><div class="sb-panel"><h3>The new House</h3>${A.seatArc(six)}</div><div class="sb-panel"><h3>The swing</h3>${A.swingometer({ a: 'PC', b: 'LIB', swing: -3.4 })}</div></div>`
+      + A.declared({ party: 'LIB', words: 'Liberal majority government' })
+      + `<div class="sb-cols"><div class="sb-panel"><h3>The first ballot</h3>${A.raceBar({ rows: [{ who: C.clark, party: 'PC', value: 1036, pct: 42.1 }, { who: C.whip, party: 'PC', value: 874, pct: 35.5, mine: true }, { label: 'Undecided', party: 'vacant', pct: 22.4 }], line: { at: 50, label: '50 per cent to win' }, caption: 'Delegates, first ballot' })}</div><div class="sb-panel"><h3>Calls</h3>${A.callStrip([{ name: 'Oshawa', prov: 'ON', party: 'NDP', from: 'LIB' }, { name: 'Calgary Centre', prov: 'AB', party: 'PC', from: 'PC' }, { name: 'Vancouver Quadra', prov: 'BC', party: 'LIB', from: 'PC' }])}</div></div>`
+      + `<div class="sb-tiles">${A.bigNumber({ value: 133, label: 'Yeas', delta: 4 })}${A.bigNumber({ value: 128, label: 'Nays', delta: -3 })}${A.statTile({ label: 'Bank Rate', value: 14, unit: '%', delta: 0.5, spark: [11.25, 11.25, 12.25, 13, 14], step: true })}${A.statTile({ label: 'Unemployment', value: 7.4, unit: '%', delta: -0.1, spark: [7.9, 7.7, 7.5, 7.5, 7.4] })}</div>`
+      + A.stageStrip({ left: { who: C.trudeau, party: 'LIB', role: 'Leader of the Opposition' }, right: { who: C.clark, party: 'PC', role: 'Prime Minister' }, chair: { label: 'Mr. Speaker', role: 'The Speaker' }, noise: 70, lit: 'left' })
+      + `<div style="margin-top:16px">${A.flapBoard({ caption: 'Departures', cols: [{ key: 'to', label: 'Destination', width: 12 }, { key: 'at', label: 'Departs', width: 5 }, { key: 'gate', label: 'Gate', width: 3 }], rows: [{ to: 'Washington', at: '09:40', gate: '4' }, { to: 'London', at: '19:15', gate: '2' }] })}</div>`;
+    out.push(section('board', 'The Big Board', 'The studio\'s data kit: party tiles over the stacked seat bar, the 282 squares east to west, a riding with every candidate, a true hemicycle, the swingometer, the declared line, race bars scaled to the leader, the calls, big numbers, stat tiles, the floor as a strip and the flap board. Every value sits beside its party mark, never inside it.',
+      `<div class="g-studio sb-stage">${kit}</div><h3 class="g-sub">The same pieces on the day sheet</h3><div class="g-dayg">${A.seatBoard({ seats: six, leaders: L })}${A.ridingCard({ name: 'Oshawa', prov: 'ON', ballot, prev: { winner: 'LIB' } })}</div>`));
+  }
   // ---------------------------------------------------------------- faces
   const seeded = Array.from({ length: 40 }, (_, i) => ({ id: 'gen_' + String(1000 + i * 37), name: 'Generated ' + (i + 1), kind: 'generated', gender: i % 2 ? 'f' : 'm', born: 1906 + ((i * 13) % 52), party: ['PC', 'LIB', 'NDP', 'SC', null][i % 5], role: '' }));
   out.push(section('faces', 'Faces', 'Every person has a face. Sizes, frames, the seven expressions (driven by NPC mood), forty seeded generated people (period distributions by gender and birth decade), and the pen-and-ink newspaper mode.',

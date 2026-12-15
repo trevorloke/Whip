@@ -68,8 +68,25 @@ export const ICONS = {
   calendar: (c) => F(c, `M-14 -12H14V8H7V16H-14Z${B(-14, -6.8, 28, 1.8)}${B(-9, -1.6, 6, 5)}${B(-1.6, -1.6, 6, 5)}${B(-9, 6.4, 6, 5)}M8.8 9.8H14L8.8 16ZM-9.4 -17h3v5h-3ZM6.4 -17h3v5h-3Z`),
   ladder: (c) => L(c, 'M-7.5 -17V17M7.5 -17V17', 3) + L(c, 'M-7.5 -11H7.5M-7.5 -4H7.5M-7.5 3H7.5M-7.5 10H7.5', 2.6),
   flag: (c) => F(c, 'M-13.4 -17h3v34h-3ZM-9 -15H14L8.6 -7.5L14 0H-9Z'),
+  // the broadcast set: twelve marks for the board, the night and the results, always set beside a word
+  bc_onair: (c) => F(c, `${O(0, 0, 9)}`) + L(c, 'M-14 -10A17 17 0 0 0 -14 10M14 -10A17 17 0 0 1 14 10', 2.6),
+  bc_up: (c) => F(c, 'M0 -15L15 11H-15Z'),
+  bc_down: (c) => F(c, 'M0 15L15 -11H-15Z'),
+  bc_level: (c) => F(c, `${B(-15, -8, 30, 5)}${B(-15, 3, 30, 5)}`),
+  bc_gain: (c) => F(c, 'M-12 -16H12V14L0 6L-12 14Z' + `M-6 -6L-2 -2L6 -10L8 -8L-2 2L-8 -4Z`),
+  bc_hold: (c) => F(c, 'M-15 0L-10 -5L-4 1L10 -13L15 -8L-4 11Z'),
+  bc_declared: (c) => F(c, `${Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8, r = i % 2 ? 13 : 17; return `${i ? 'L' : 'M'}${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`; }).join('')}Z${O(0, 0, 8)}${O(0, 0, 5.4)}`),
+  bc_majority: (c) => F(c, `${B(-17, -4, 34, 8)}M-2 -16H2V16H-2Z${B(-15, -2, 11, 4)}`),
+  bc_polls_closed: (c) => F(c, `${O(0, 0, 16)}${O(0, 0, 12.6)}M-1.4 -10H1.4V1.4H-1.4ZM-1.4 -1.4H8V1.4H-1.4Z`),
+  bc_swing: (c) => F(c, 'M-15 8A15 15 0 0 1 9 -10L6 -14H17V-3L13 -6A11 11 0 0 0 -11 9Z'),
+  bc_pin: (c) => F(c, `M0 17L-10 2A12 12 0 1 1 10 2Z${O(0, -6, 4.6)}`),
+  bc_too_close: (c) => F(c, 'M-11 -17H11V-14L2 -1V1L11 14V17H-11V14L-2 1V-1L-11 -14ZM-6 -13H6L0 -5ZM-7 14H7L0 7Z'),
 };
 export const ICON_IDS = Object.keys(ICONS);
+/** The broadcast glyphs, each with the word it is always set beside. */
+export const BROADCAST_ICONS = { bc_onair: 'On air', bc_up: 'Up', bc_down: 'Down', bc_level: 'No change', bc_gain: 'Gain', bc_hold: 'Hold', bc_declared: 'Declared', bc_majority: 'Majority', bc_polls_closed: 'Polls closed', bc_swing: 'Swing', bc_pin: 'Riding', bc_too_close: 'Too close to call' };
+/** glyph(id, { size, word }) → a broadcast mark with its word beside it (never a mark alone). */
+export function glyph(id, { size = 16, word } = {}) { return `<span class="sb-glyph sb-glyph--${esc(id)}">${icon(id, { size })}<span>${esc(word ?? BROADCAST_ICONS[id] ?? '')}</span></span>`; }
 export const BADGE_ICONS = ['quill', 'microphone', 'gavel', 'scroll', 'handshake', 'telephone', 'typewriter', 'maple_leaf', 'ballot_box', 'mace', 'rosette', 'newspaper', 'camera', 'key', 'lamp', 'bridge', 'wharf', 'train', 'tractor', 'fish', 'hard_hat', 'church', 'pipe', 'coffee'];
 
 /** icon(id, { size=20, color='currentColor', title }) -> svg: one ink, so it follows the text colour (unknown ids draw a star). */

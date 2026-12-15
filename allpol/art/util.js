@@ -1,4 +1,7 @@
-// Small shared helpers for the art package. Pure, no DOM, no imports.
+// Small shared helpers for the art package. Pure, no DOM. Its one import (tokens.js, which imports this file back)
+// is used only inside functions, never while either module is first evaluated.
+import { partyTokens as tokensFor } from './tokens.js';
+export { partyTokens } from './tokens.js';
 
 /** HTML/XML-escape any text value. Every string that reaches markup goes through this. */
 export function esc(v) {
@@ -102,7 +105,8 @@ export function registerParty(id, { name, short, colour, color } = {}) {
   if (!id || ['PC', 'LIB', 'NDP', 'SC', 'OTH'].includes(id)) return PARTY[id] || null;
   const c = /^#[0-9a-f]{6}$/i.test(colour || color || '') ? (colour || color) : '#6b5b95';
   const sh = short || name || id;
-  PARTY[id] = { color: c, dark: darken(c, 0.35), light: lighten(c, 0.8), name: name || sh, short: sh, tag: sh.length <= 6 ? sh : String(id).slice(0, 4), fr: name || sh, emergent: true };
+  // a party founded in play gets the four values the fixed five have (fill, text by day and night, studio mark)
+  PARTY[id] = { color: c, dark: darken(c, 0.35), light: lighten(c, 0.8), name: name || sh, short: sh, tag: sh.length <= 6 ? sh : String(id).slice(0, 4), fr: name || sh, emergent: true, tokens: tokensFor(c) };
   return PARTY[id];
 }
 

@@ -201,7 +201,7 @@ function du(url) {
   }
   return total;
 }
-test('size budgets: assets ≤ 8 MB, art code ≤ 480 KB (the 1979 party logos; the drawn cuts and picture slots)', () => {
+test('size budgets: assets ≤ 8 MB, art code ≤ 560 KB (the 1979 party logos; the drawn cuts and picture slots; the Big Board and its charts)', () => {
   const assets = du(P('assets/'));
   assert.ok(assets <= 8 * 1024 * 1024, `assets ${assets}`);
   // shipped art code: everything under art/ except the dev gallery, the fixtures and the build-time scripts
@@ -214,7 +214,7 @@ test('size budgets: assets ≤ 8 MB, art code ≤ 480 KB (the 1979 party logos; 
     }
   };
   walk(P('art/'));
-  assert.ok(art <= 480 * 1024, `art ${art}`);
+  assert.ok(art <= 560 * 1024, `art ${art}`);
 });
 
 // ---------------------------------------------------------------- news kit
@@ -250,13 +250,15 @@ test('the real programmes get title cards; the ticker drops repeats and does not
   assert.match(two, /ap-ticker-dup/);
 });
 
-test('the seat count is a bar with a winning line and a legend that never drops a count', () => {
+test('the seat count is a true hemicycle of dots, with the majority marked and every count beside its full name', () => {
   const svg = A.hemicycle({ PC: 136, LIB: 114, NDP: 26, SC: 6, OTH: 0, vacant: 0 }, { highlightParty: 'PC', majority: 142 });
-  assert.match(svg, /142 to win/);
-  for (const t of ['PC 136', 'Lib 114', 'NDP 26', 'SC 6']) assert.ok(svg.includes(t), t);
+  assert.equal((svg.match(/<circle/g) || []).length, 282, 'one dot a seat');
+  assert.match(svg, /142 for a majority/);
+  for (const t of ['Progressive Conservative <b>136</b>', 'Liberal <b>114</b>', 'New Democratic <b>26</b>', 'Social Credit <b>6</b>']) assert.ok(svg.includes(t), t);
+  assert.doesNotMatch(svg, /<text/, 'no text drawn inside the svg');
   const [, , W, H] = svg.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
-  for (const m of svg.matchAll(/translate\(([\d.]+) ([\d.]+)\)/g)) { assert.ok(Number(m[1]) < W && Number(m[2]) < H, 'legend inside the frame'); }
-  assert.ok(!/<circle/.test(svg), 'no hemicycle dots');
+  for (const m of svg.matchAll(/cx="([\d.]+)" cy="([\d.]+)"/g)) assert.ok(+m[1] > 0 && +m[1] < W && +m[2] > 0 && +m[2] < H, 'dots inside the frame');
+  assert.match(svg, /<table class="sb-sr">/);
 });
 
 

@@ -53,15 +53,18 @@ function until(hex, grounds, need, dir) {
 
 // ------------------------------------------------------------------------------------------------ party tokens
 /** The four of 1979 and Other, as the style sheet has them. */
+// Each set carries the style bible's names (fill, onFill, textDay, textNight, markStudio) and the shorter ones the
+// first builders used (on, text, markNight): the same values, so either reads.
+const named = (t) => Object.freeze({ ...t, onFill: t.on, textDay: t.text, markStudio: t.markNight });
 export const PARTY_TOKENS = {
-  PC: { fill: '#1F4AA0', on: '#FFFFFF', text: '#1F4AA0', textNight: '#8FB4F2', markNight: '#5B8BE6' },
-  LIB: { fill: '#CF2A2F', on: '#FFFFFF', text: '#A61B1B', textNight: '#FF8F88', markNight: '#E0444A' },
-  NDP: { fill: '#EF8B1D', on: INK, text: '#8A4200', textNight: '#FFB25A', markNight: '#EF8B1D' },
-  SC: { fill: '#26753F', on: '#FFFFFF', text: '#1F5E34', textNight: '#7FD69A', markNight: '#3FA862' },
-  OTH: { fill: '#5D6675', on: '#FFFFFF', text: '#4A5260', textNight: '#B7BFCC', markNight: '#8791A3' },
+  PC: named({ fill: '#1F4AA0', on: '#FFFFFF', text: '#1F4AA0', textNight: '#8FB4F2', markNight: '#5B8BE6' }),
+  LIB: named({ fill: '#CF2A2F', on: '#FFFFFF', text: '#A61B1B', textNight: '#FF8F88', markNight: '#E0444A' }),
+  NDP: named({ fill: '#EF8B1D', on: INK, text: '#8A4200', textNight: '#FFB25A', markNight: '#EF8B1D' }),
+  SC: named({ fill: '#26753F', on: '#FFFFFF', text: '#1F5E34', textNight: '#7FD69A', markNight: '#3FA862' }),
+  OTH: named({ fill: '#5D6675', on: '#FFFFFF', text: '#4A5260', textNight: '#B7BFCC', markNight: '#8791A3' }),
 };
 /**
- * partyTokens(colour) → { fill, on, text, textNight, markNight } for a party founded in play, from its one colour:
+ * partyTokens(colour) → { fill, onFill, textDay, textNight, markStudio } (also as on, text, markNight) for a party founded in play, from its one colour:
  *   fill       a field that may carry text, with `on` (white, or ink where the colour is light) at 4.5:1 or better
  *   text       the party's name as coloured text on every light ground (4.5:1)
  *   textNight  the same on every night and studio ground (4.5:1)
@@ -71,12 +74,12 @@ export function partyTokens(colour) {
   const c = /^#[0-9a-f]{6}$/i.test(colour || '') ? colour.toUpperCase() : '#6B5B95';
   let fill = c, on = '#FFFFFF';
   if (contrast('#FFFFFF', c) < 4.5) { if (contrast(INK, c) >= 4.5) on = INK; else fill = until(c, ['#FFFFFF'], 4.5, -1); }
-  return {
+  return named({
     fill: fill.toUpperCase(), on,
     text: until(c, LIGHT_GROUNDS, 4.5, -1).toUpperCase(),
     textNight: until(c, DARK_GROUNDS, 4.5, +1).toUpperCase(),
     markNight: until(c, DARK_GROUNDS, 3, +1).toUpperCase(),
-  };
+  });
 }
 /** Tokens for any party id: the five fixed ones, else worked out from its colour. */
 export const tokensOf = (id, colour) => PARTY_TOKENS[id] || partyTokens(colour);

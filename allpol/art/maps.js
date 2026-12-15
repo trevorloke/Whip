@@ -1,6 +1,7 @@
 // The 1979 province map and the seat-count hemicycle (ARCH §9.5).
 import { esc, n, PARTY, mix } from './util.js';
 import { PROVINCE_SHAPES, MAP_W, MAP_H } from './canada-1979.js';
+import { seatArc } from './board.js';
 
 export const PROVINCE_CODES = ['NL', 'PE', 'NS', 'NB', 'QC', 'ON', 'MB', 'SK', 'AB', 'BC', 'YT', 'NT'];
 const PAPER = '#efe7d4';
@@ -80,48 +81,8 @@ export function provinceTable(mapView) {
 }
 
 /**
- * hemicycle(seats {PC, LIB, NDP, SC, OTH, vacant}, { highlightParty, majority, size, order }) -> svg.
- * (Name kept for callers.) The House as one stacked bar, the winning line marked "142 to win", and a legend
- * that wraps instead of clipping its counts.
+ * hemicycle(seats {PC, LIB, NDP, SC, OTH, vacant}, { highlightParty, majority, size, order }) -> html.
+ * A true hemicycle of dots (art/board.js seatArc): the parties filled from the left, the majority marked, the full
+ * names and counts beneath, and a visually hidden table. The export keeps its name for its callers.
  */
-export function hemicycle(seats, opts = {}) {
-  const s = seats || {};
-  const order = opts.order || ['PC', 'LIB', 'NDP', 'SC', 'OTH', 'vacant'];
-  const parts = order.map((k) => [k, Math.max(0, Number(s[k]) || 0)]).filter(([, c]) => c > 0);
-  const total = parts.reduce((a, [, c]) => a + c, 0) || 1;
-  const maj = opts.majority || Math.floor(total / 2) + 1;
-  const W = 320, X0 = 10, BW = 300, Y0 = 30, BH = 26;
-  const nameOf = (k) => (k === 'vacant' ? 'Vacant' : PARTY[k] ? PARTY[k].tag : k);
-  const colOf = (k) => (k === 'vacant' ? '#c9c3b4' : PARTY[k] ? PARTY[k].color : '#7d8696');
-  let x = X0;
-  const segs = parts.map(([k, c]) => {
-    const w = (BW * c) / total;
-    const hl = opts.highlightParty === k;
-    const dim = opts.highlightParty && !hl && k !== 'vacant';
-    const seg = `<g data-party="${esc(k)}"><rect x="${n(x)}" y="${Y0}" width="${n(Math.max(0.5, w))}" height="${BH}" fill="${colOf(k)}"${dim ? ' opacity="0.72"' : ''}/>`
-      + (w >= 24 ? `<text x="${n(x + w / 2)}" y="${Y0 + 18}" text-anchor="middle" font-size="12" font-weight="700" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="${k === 'vacant' ? '#141820' : '#fff'}">${esc(c)}</text>` : '')
-      + (hl ? `<rect x="${n(x + 1)}" y="${Y0 + 1}" width="${n(Math.max(0.5, w - 2))}" height="${BH - 2}" fill="none" stroke="#f6d27a" stroke-width="2"/>` : '') + '</g>';
-    x += w;
-    return seg;
-  }).join('');
-  const mx = X0 + (BW * (maj - 0.5)) / total;
-  const marker = `<path d="M${n(mx)} ${Y0 - 6} V${Y0 + BH + 4}" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>`
-    + `<text x="${n(Math.min(W - 12, Math.max(12, mx)))}" y="${Y0 - 9}" text-anchor="${mx > W - 60 ? 'end' : mx < 60 ? 'start' : 'middle'}" font-size="9.5" font-weight="700" font-family="Archivo, Arial, sans-serif" fill="currentColor">${esc(maj)} to win</text>`;
-  // legend: chips that wrap
-  const items = parts.map(([k, c]) => ({ k, label: `${nameOf(k)} ${c}`, w: 20 + 6.4 * `${nameOf(k)} ${c}`.length }));
-  let lx = X0, ly = Y0 + BH + 20;
-  const leg = items.map((it) => {
-    if (lx + it.w > X0 + BW) { lx = X0; ly += 16; }
-    const out = `<g transform="translate(${n(lx)} ${ly})"><rect y="-8.5" width="10" height="10" rx="2" fill="${colOf(it.k)}" stroke="currentColor" stroke-width="0.6"/><text x="14" y="0" font-size="10.5" font-family="Archivo, Arial, sans-serif" fill="currentColor"${opts.highlightParty === it.k ? ' font-weight="700"' : ''}>${esc(it.label)}</text></g>`;
-    lx += it.w;
-    return out;
-  }).join('');
-  const H = ly + 10;
-  const legend = parts.map(([k, c]) => `${nameOf(k)} ${c}`).join(' · ');
-  const label = `Seats in the House of Commons: ${legend}. ${maj} to win a majority.`;
-  const px = opts.size ? (typeof opts.size === 'number' ? opts.size : { sm: 200, md: 300, lg: 420 }[opts.size] || 300) : null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-hemi ap-seatbar"${px ? ` width="${px}" height="${Math.round((px * H) / W)}"` : ''} role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
-    + `<text x="${X0}" y="12" font-size="11" font-weight="700" letter-spacing="1" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" fill="currentColor">${esc(total)} SEATS</text>`
-    + `<rect x="${X0 - 1}" y="${Y0 - 1}" width="${BW + 2}" height="${BH + 2}" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>`
-    + segs + marker + leg + '</svg>';
-}
+export function hemicycle(seats, opts = {}) { return seatArc(seats, opts); }

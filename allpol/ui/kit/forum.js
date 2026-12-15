@@ -3,7 +3,7 @@
 // string builders over the same plain view models ART's forum kit takes (ARCH §8.2 Who; FORUM-UX §1–§3), so they run
 // in Node. Faces, emblems, icons, stamps, meters and result boxes come from art/index.js. Every text is escaped.
 // A Who may carry three client-side extras: sig (career lines), posts (count) and stars (0–5).
-import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage } from '../../art/index.js';
+import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage, seatStack } from '../../art/index.js';
 import { boardTile, partyField, burstSvg } from './scene.js';
 
 // a release's own furniture typed by the player ("FOR IMMEDIATE RELEASE", "-30-") is printed once, by the frame
@@ -191,11 +191,8 @@ export function seatLegend(seats, o = {}) {
   if (s.vacant) items.push(`<li><i class="ui-dot"></i><span class="ui-legend-name">Vacant</span><b>${esc(s.vacant)}</b></li>`);
   return `<ul class="ui-seat-legend" aria-label="Seats by party">${items.join('')}</ul>`;
 }
-/** seatBar(seats, { total, majority }) → html: the House as one stacked poster bar with the majority line. */
+/** seatBar(seats, { total, majority }) → html: the House as the Big Board's 40px stacked bar (art/board.js seatStack):
+ *  no numeral inside a party's colour, the majority notch, and 'N for a majority' set outside the bar. */
 export function seatBar(seats, o = {}) {
-  const s = seats || {};
-  const total = o.total || orderOf(s).reduce((n, p) => n + (s[p] || 0), 0) + (s.vacant || 0) || 282;
-  const maj = o.majority || Math.floor(total / 2) + 1;
-  const segs = [...orderOf(s).filter((p) => s[p]).map((p) => [p, s[p]]), ...(s.vacant ? [['vacant', s.vacant]] : [])];
-  return `<div class="ui-seatbar" role="img" aria-label="${esc(segs.map(([p, n]) => `${p === 'vacant' ? 'Vacant' : pname(p)} ${n}`).join(', '))}; ${maj} for a majority">${segs.map(([p, n]) => `<span class="ui-seg ui-seg--${esc(p)}" style="flex:${n}"><b>${n >= total * 0.06 ? esc(n) : ''}</b></span>`).join('')}<i class="ui-seatbar-maj" style="left:${((maj / total) * 100).toFixed(2)}%"><span>${esc(maj)} for a majority</span></i></div>`;
+  return seatStack(seats, { total: o.total, majority: o.majority, names: Object.fromEntries(Object.keys(seats || {}).map((p) => [p, pname(p)])) });
 }
