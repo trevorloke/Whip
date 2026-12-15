@@ -319,7 +319,8 @@
 .ap-letterhead-office div { display: flex; flex-direction: column; min-width: 0; }
 .ap-letterhead-office b { font: 700 13px/18px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink); }
 .ap-letterhead-office span { font: 400 13px/18px var(--f-typed); color: var(--p-ink2); }
-.pr-doc--office p { font: 400 15px/23px var(--f-typed); color: var(--p-ink); }
+/* letters from an office (the Clerk, the whip's office, the desk) are read, not typed: the body face on the sheet (style bible 4) */
+.pr-doc--office p { font: 400 17px/27px var(--f-read); color: var(--a-ink); }
 
 /* ============================================================ institution boards: seal, instrument, tiles, pass */
 .pr-boardhead-title { display: flex; align-items: center; gap: 12px; }
