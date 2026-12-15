@@ -72,6 +72,60 @@ export function nameplateKey(o) {
   return null;
 }
 
+// ---- fitting the nameplate to its column -----------------------------------------------------------------
+// A nameplate is sized from its own measure so it fills the column at card, thumb, 390 and desktop widths and never
+// breaks inside a word (batch 5). Two numbers per plate, in ems of its own face, measured in Chromium and kept here:
+// em, the plate set on one line, and word, its widest unbreakable piece (a word, or a word and its ornament).
+// The CSS (ui/styles/papers.css) applies the same rule as fitNameplate(): size = min(max, W / word, max(min, W / em)),
+// so the plate runs on one line when it fits at the minimum size, wraps at a word boundary when it does not, and the
+// widest word always fits whatever the width. Generic plates use the face's average advance per character (k).
+const NP_FACE = {
+  broadsheet_classic: { k: 0.49, max: 64, min: 26 }, broadsheet_modern: { k: 0.58, max: 56, min: 24 }, tabloid: { k: 0.52, max: 72, min: 28 },
+  french_daily: { k: 0.53, max: 58, min: 26 }, weekly_local: { k: 0.57, max: 42, min: 22 }, hebdo_local: { k: 0.57, max: 42, min: 22 },
+  monthly_magazine: { k: 0.87, max: 48, min: 22 }, union_weekly: { k: 0.5, max: 46, min: 22 },
+};
+// measured in Chromium at 100px (one line, then the widest unbreakable piece), with 4 per cent to spare; the browser
+// check in tests/ui/papers.test.mjs sets every plate at 190, 390 and 760 and fails on any overflow
+const NP_REAL = {
+  globe: { em: 11.8, word: 2.85, max: 52 }, star: { em: 9.0, word: 4.35, max: 56 }, tsun: { em: 5.5, word: 3.4, max: 64 },
+  lapresse: { em: 4.25, word: 2.8, max: 64 }, ledevoir: { em: 7.45, word: 5.3, max: 54 }, ocitizen: { em: 11.1, word: 3.75, max: 52 },
+  ptbo: { em: 10.7, word: 5.2, max: 52 }, calherald: { em: 11.75, word: 5.6, max: 54 }, chronicle: { em: 10.1, word: 4.5, max: 52 },
+  gazette: { em: 7.0, word: 3.3, max: 58 }, wfp: { em: 15.0, word: 6.35, max: 50 }, vsun: { em: 10.3, word: 5.6, max: 54 }, macleans: { em: 7.2, word: 7.2, max: 56 },
+};
+const npStyle = (style) => NP_FACE[style] || NP_FACE.broadsheet_modern;
+/** The measure of a nameplate: { em, word, max, min } in ems of its face (see above). */
+export function nameplateMeasure(outlet) {
+  const o = outlet || {};
+  const key = nameplateKey(o);
+  if (key) return { min: 22, ...NP_REAL[key] };
+  const f = npStyle(MASTHEAD_STYLES.includes(o.mastheadStyle) ? o.mastheadStyle : 'broadsheet_modern');
+  const name = String(o.name || 'The Paper').trim();
+  const kk = f.k;
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  return { em: +(name.length * kk).toFixed(2), word: +(longest * kk * 1.06).toFixed(2), max: f.max, min: f.min };
+}
+/**
+ * fitNameplate(outlet, widthPx, { min, max }) -> { size, lines }: the size the CSS will set at that column width and
+ * the lines the plate falls into (whole words only). Pure: the unit test runs every nameplate at 190, 390 and 760.
+ */
+export function fitNameplate(outlet, width, opts = {}) {
+  const m = nameplateMeasure(outlet);
+  const max = opts.max || m.max, min = opts.min || m.min;
+  const size = Math.min(max, width / m.word, Math.max(min, width / m.em));
+  const words = String((outlet && outlet.name) || 'The Paper').trim().split(/\s+/);
+  const per = m.em / Math.max(1, words.join(' ').length); // ems per character on this plate
+  const lines = [];
+  for (const w of words) {
+    const cur = lines[lines.length - 1];
+    if (cur && (cur.length + 1 + w.length) * per * size <= width + 0.5) lines[lines.length - 1] = `${cur} ${w}`; else lines.push(w);
+  }
+  return { size: +size.toFixed(2), lines, wordPx: +(m.word * size).toFixed(2) };
+}
+const npVars = (outlet, ink) => { const m = nameplateMeasure(outlet); return `--np-em:${m.em};--np-word:${m.word};--np-max:${m.max}px;--np-min:${m.min}px${ink ? `;--np-ink:url(#${ink})` : ''}`; };
+// a faint spread of ink at the edges of a big nameplate (applied by CSS at 28px and up only)
+let inkSeq = 0;
+const inkFilter = (id) => `<svg class="ap-np-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id}" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" xChannelSelector="R" yChannelSelector="G" result="d"/><feMorphology in="d" operator="dilate" radius=".25"/></filter></svg>`;
+
 /** masthead(outletRef, { date, dateLine, edition, price, weather, volume }) -> html */
 function baseMasthead(outlet, opts = {}) {
   const o = outlet || {};
@@ -80,38 +134,42 @@ function baseMasthead(outlet, opts = {}) {
   const dl = opts.dateLine || longDate(opts.date, lang);
   const ed = opts.edition ? `<span class="ap-mh-ed">${esc(opts.edition)}</span>` : '';
   const price = `<span class="ap-mh-price">${esc(opts.price || (style === 'weekly_local' || style === 'hebdo_local' ? '15¢' : '25¢'))}</span>`;
-  const name = esc(o.name || 'The Paper');
+  // a hyphenated word (Whig-Standard) is one word: it never breaks at its hyphen
+  const name = esc(o.name || 'The Paper').replace(/\S+-\S+/g, (w) => `<span class="ap-np-word">${w}</span>`);
+  const fit = ` style="${npVars(o)}"`;
   const motto = o.motto ? `<span class="ap-mh-motto">${esc(o.motto)}</span>` : '';
   const city = o.city ? esc(o.city) : '';
   const vol = opts.volume ? `<span>${esc(opts.volume)}</span>` : '';
   switch (style) {
     case 'broadsheet_classic':
-      return `<header class="ap-mh ap-mh--${style}"><div class="ap-mh-ears"><span class="ap-mh-ear">${esc(opts.weather || 'Weather: cool, clearing')}</span><span class="ap-mh-ear ap-mh-ear--r">${ed}${price}</span></div><h1 class="ap-mh-name">${name}</h1><div class="ap-mh-rule">${motto}<span>${esc(dl)}</span>${vol}${city ? `<span>${city}</span>` : ''}</div></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><div class="ap-mh-ears"><span class="ap-mh-ear">${esc(opts.weather || 'Weather: cool, clearing')}</span><span class="ap-mh-ear ap-mh-ear--r">${ed}${price}</span></div><h1 class="ap-mh-name"${fit}>${name}</h1><div class="ap-mh-rule">${motto}<span>${esc(dl)}</span>${vol}${city ? `<span>${city}</span>` : ''}</div></header>`;
     case 'tabloid':
-      return `<header class="ap-mh ap-mh--${style}"><h1 class="ap-mh-name">${name}</h1><div class="ap-mh-strip"><span>${esc(dl)}</span>${ed}${price}</div></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><h1 class="ap-mh-name"${fit}>${name}</h1><div class="ap-mh-strip"><span>${esc(dl)}</span>${ed}${price}</div></header>`;
     case 'french_daily':
-      return `<header class="ap-mh ap-mh--${style}"><div class="ap-mh-ears"><span class="ap-mh-ear">${city}</span><span class="ap-mh-ear ap-mh-ear--r">${price}</span></div><h1 class="ap-mh-name">${name}</h1><div class="ap-mh-rule">${motto}<span>${city ? city + ', ' : ''}${esc(dl)}</span>${ed}</div></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><div class="ap-mh-ears"><span class="ap-mh-ear">${city}</span><span class="ap-mh-ear ap-mh-ear--r">${price}</span></div><h1 class="ap-mh-name"${fit}>${name}</h1><div class="ap-mh-rule">${motto}<span>${city ? city + ', ' : ''}${esc(dl)}</span>${ed}</div></header>`;
     case 'weekly_local': case 'hebdo_local':
-      return `<header class="ap-mh ap-mh--${style}"><div class="ap-mh-name-row"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 4 L34 16 V36 H6 V16 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="16" y="24" width="8" height="12" fill="currentColor"/><path d="M20 4 V0" stroke="currentColor" stroke-width="2"/></svg><h1 class="ap-mh-name">${name}</h1></div><div class="ap-mh-rule">${motto}<span>${esc(dl)}</span>${price}</div></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><div class="ap-mh-name-row"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 4 L34 16 V36 H6 V16 Z" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="16" y="24" width="8" height="12" fill="currentColor"/><path d="M20 4 V0" stroke="currentColor" stroke-width="2"/></svg><h1 class="ap-mh-name"${fit}>${name}</h1></div><div class="ap-mh-rule">${motto}<span>${esc(dl)}</span>${price}</div></header>`;
     case 'wire_telex':
-      return `<header class="ap-mh ap-mh--${style}"><span class="ap-mh-name">${name.toUpperCase()}</span><span>${esc(String(opts.date || '').replace(/-/g, ''))} ${city.toUpperCase()}</span></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><span class="ap-mh-name">${esc(String(o.name || 'The Paper').toUpperCase())}</span><span>${esc(String(opts.date || '').replace(/-/g, ''))} ${city.toUpperCase()}</span></header>`;
     case 'monthly_magazine':
-      return `<header class="ap-mh ap-mh--${style}"><h1 class="ap-mh-name">${name}</h1><div class="ap-mh-strip"><span>${esc(dl.replace(/^\w+, /, ''))}</span>${price}</div></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><h1 class="ap-mh-name"${fit}>${name}</h1><div class="ap-mh-strip"><span>${esc(dl.replace(/^\w+, /, ''))}</span>${price}</div></header>`;
     case 'union_weekly':
-      return `<header class="ap-mh ap-mh--${style}"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4.3 2.6"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg><h1 class="ap-mh-name">${name}</h1><div class="ap-mh-strip">${motto}<span>${esc(dl)}</span></div></header>`;
+      return `<header class="ap-mh ap-mh--${style}"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4.3 2.6"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg><h1 class="ap-mh-name"${fit}>${name}</h1><div class="ap-mh-strip">${motto}<span>${esc(dl)}</span></div></header>`;
     case 'tv_bulletin': case 'radio_open_line':
-      return `<header class="ap-mh ap-mh--${style}"><span class="ap-mh-name">${name}</span>${motto}</header>`;
+      return `<header class="ap-mh ap-mh--${style}"><span class="ap-mh-name">${esc(o.name || 'The Paper')}</span>${motto}</header>`;
     default:
-      return `<header class="ap-mh ap-mh--broadsheet_modern"><div class="ap-mh-ears"><span class="ap-mh-ear">${esc(opts.weather || '')}</span><span class="ap-mh-ear ap-mh-ear--r">${ed}${price}</span></div><h1 class="ap-mh-name">${name}</h1><div class="ap-mh-rule">${motto}<span>${esc(dl)}</span>${city ? `<span>${city}</span>` : ''}</div></header>`;
+      return `<header class="ap-mh ap-mh--broadsheet_modern"><div class="ap-mh-ears"><span class="ap-mh-ear">${esc(opts.weather || '')}</span><span class="ap-mh-ear ap-mh-ear--r">${ed}${price}</span></div><h1 class="ap-mh-name"${fit}>${name}</h1><div class="ap-mh-rule">${motto}<span>${esc(dl)}</span>${city ? `<span>${city}</span>` : ''}</div></header>`;
   }
 }
 
 export function masthead(outlet, opts = {}) {
-  const html = baseMasthead(outlet, opts);
+  // one filter per masthead, with its own id (two copies of one id would let a hidden copy blank the visible one)
+  const ink = `ap-np-ink-${(++inkSeq).toString(36)}`;
+  const html = baseMasthead(outlet, opts).replace(/<\/header>$/, `${inkFilter(ink)}</header>`).replace(/(<h1 class="ap-mh-name" style="[^"]*)"/, `$1;--np-ink:url(#${ink})"`);
   const key = nameplateKey(outlet);
   if (!key) return html;
   const name = esc((outlet && outlet.name) || '');
-  const plate = `<h1 class="ap-mh-name ap-np ap-np--${key}" aria-label="${name}">${NAMEPLATES[key].html(name)}</h1>`;
+  const plate = `<h1 class="ap-mh-name ap-np ap-np--${key}" aria-label="${name}" style="${npVars(outlet, ink)}">${NAMEPLATES[key].html(name)}</h1>`;
   return html.replace(/^<header class="([^"]*)"/, `<header class="$1 ap-mh--real" data-nameplate="${key}"`)
-    .replace(/<h1 class="ap-mh-name">[\s\S]*?<\/h1>/, plate);
+    .replace(/<h1 class="ap-mh-name"[^>]*>[\s\S]*?<\/h1>/, plate);
 }

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../ui/styles/print.css">
 <link rel="stylesheet" href="../ui/styles/plates.css">
 <link rel="stylesheet" href="../ui/styles/studio.css">
+<link rel="stylesheet" href="../ui/styles/papers.css">
 <style>
   :root { --ap-serif: Newsreader, Georgia, serif; --ap-sans: Archivo, Arial, sans-serif; --ap-news: Newsreader, Georgia, serif; --ap-cond: Archivo, 'Arial Narrow', sans-serif; --ap-poster: Archivo, 'Arial Black', sans-serif; --ap-jost: Archivo, Arial, sans-serif; }
   * { box-sizing: border-box; }
@@ -37,6 +38,7 @@
   .g-toastbox { min-height: 80px; position: relative; }
   .g-night { background: #14171B; color: #EFE8D8; padding: 14px; }
   .g-dayg { background: #EEE7D6; color: #1B1A17; padding: 14px; }
+  .g-nightdesk { background: #14171B; padding: 14px; --a-newsprint: #DCD4BF; --a-bond: #E6E0D0; --a-pink: #E8B5BD; --a-manila: #D8C08C; --a-canary: #E3D896; }
   .g-cut640 { width: min(100%, 640px); }
   .g-slots { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
   .g-slots figcaption, .g-cutname { font: 600 12px/16px var(--ap-sans); padding: 4px 0; }
@@ -147,6 +149,9 @@ function render() {
     `<h3 class="g-sub">The Newsstand rack</h3>${A.newsstand(F.FEED.pages, { mode })}`
     + `<h3 class="g-sub">Front page (full)</h3>${A.frontPage(F.FRONT, { size: 'full', mode, actions: true })}`
     + `<h3 class="g-sub">Cards</h3><div class="g-grid" style="--min:300px">${[F.FRONT_FR, F.FRONT_TABLOID, F.FRONT_WEEKLY].map((p) => A.frontPage(p, { size: 'card', mode })).join('')}</div>`
+    + (() => { const six = [['broadsheet_classic', 'The Evening Telegram'], ['broadsheet_modern', 'The Kingston Whig-Standard'], ['tabloid', 'The Morning Courier'], ['french_daily', 'Le Nouvelliste'], ['weekly_local', 'The Riverside Weekly'], ['monthly_magazine', 'Saturday Review']];
+      const cards = () => six.map(([st, name]) => A.frontPage({ ...F.FRONT, outlet: { ...F.FRONT.outlet, id: 'g-' + st, name, mastheadStyle: st } }, { size: 'card', mode })).join('');
+      return `<h3 class="g-sub">The six house styles (day edition)</h3><div class="g-dayg g-grid" style="--min:300px">${cards()}</div><h3 class="g-sub">The six house styles (night desk: the same sheets under the lamp)</h3><div class="g-nightdesk g-grid" style="--min:300px">${cards()}</div>`; })()
     + `<h3 class="g-sub">Mastheads (all eleven styles)</h3><div class="g-grid" style="--min:300px">${A.MASTHEAD_STYLES.map((s, i) => `<div class="ap-paper">${A.masthead({ name: ['A broadsheet', 'A city daily', 'A tabloid', 'Un quotidien', 'The community paper', 'Le journal communautaire', 'Wire copy', 'A monthly', 'A union weekly', 'Television', 'Open-line radio'][i], mastheadStyle: s, lang: s.includes('french') || s.includes('hebdo') ? 'fr' : 'en', motto: 'Motto line', city: 'Ottawa' }, { date: '1979-12-12', edition: 'LATE CITY' })}<small>${s}</small></div>`).join('')}</div>`
     + `<h3 class="g-sub">Nameplates for the real 1979 papers (our own lettering, no logos)</h3><div class="g-grid" style="--min:300px">${[['O-globe', 'The Globe and Mail', 'broadsheet_classic'], ['O-star', 'The Toronto Star', 'broadsheet_modern'], ['O-tsun', 'Toronto Sun', 'tabloid'], ['O-lapresse', 'La Presse', 'french_daily', 'fr'], ['O-ledevoir', 'Le Devoir', 'french_daily', 'fr'], ['O-ocitizen', 'The Ottawa Citizen', 'broadsheet_modern'], ['O-ptbo', 'The Peterborough Examiner', 'broadsheet_classic'], ['O-calherald', 'Calgary Herald', 'broadsheet_modern'], ['O-chronicle', 'The Chronicle-Herald', 'broadsheet_classic'], ['O-gazette', 'The Gazette', 'broadsheet_classic'], ['O-wfp', 'Winnipeg Free Press', 'broadsheet_classic'], ['O-vsun', 'The Vancouver Sun', 'broadsheet_modern'], ['O-macleans', "Maclean's", 'monthly_magazine']].map(([id, name, st, lang]) => `<div class="ap-paper">${A.masthead({ id, name, mastheadStyle: st, lang: lang || 'en' }, { date: '1979-12-12' })}</div>`).join('')}</div>`
     + `<h3 class="g-sub">Polls</h3><div class="g-grid" style="--min:320px"><div class="ap-side">${A.pollChart(F.POLL, { width: 420 })}${A.pollList(F.POLL)}</div><div class="ap-paper">${A.pollBox(F.POLL)}</div></div>`

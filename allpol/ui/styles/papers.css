@@ -1,0 +1,79 @@
+/* PAPERS (style bible 3, 4, 7; batch 5): the newspapers are the centre of the look. Every paper is newsprint stock
+   with --a-* inks in both looks (at night the sheet is lamp-lit on a dark desk). Six house styles from MASTHEAD_STYLES:
+   classic broadsheet, modern broadsheet, tabloid, French-language daily (all text English), weekly, magazine.
+   Loaded after studio.css; matches app.css and art.css specificity where they are stronger. */
+
+/* ---------------------------------------------------------------- the sheet */
+.ap-paper { background-color: var(--a-newsprint); color: var(--a-ink); border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
+.ap-paper.is-tabloid, .ap-paper--tabloid, .ap-paper--weekly_local, .ap-paper--hebdo_local { background-color: var(--a-newsprint); }
+.ap-paper .ap-mh-ears, .ap-paper .ap-mh-rule, .ap-paper .ap-mh-strip { font-size: 12px; line-height: 16px; color: var(--a-ink2); }
+.ap-paper .ap-byline i { font-size: 12px; }
+
+/* ---------------------------------------------------------------- nameplates fitted to their column
+   size = min(max, W / widest word, max(min, W / whole plate)), W the masthead's own width (container units): one line
+   when it fits at the minimum size, a break at a word boundary when it does not, and never a split word. The measures
+   come from art/news/masthead.js (nameplateMeasure), the same numbers fitNameplate() uses in the unit test. */
+.ap-mh { container-type: inline-size; }
+.ap-mh .ap-mh-name[style*="--np-em"], .ap-mh .ap-mh-name.ap-np[style*="--np-em"] {
+  font-size: min(var(--np-max), calc(100cqi / var(--np-word)), max(var(--np-min), calc(100cqi / var(--np-em)))) !important;
+  overflow-wrap: normal; word-break: normal; hyphens: manual; text-wrap: balance; line-height: 1.04 !important; max-width: 100%;
+}
+.ap-np-word { white-space: nowrap; }
+.ap-np-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+/* a slight spread of ink on nameplates of 28px and up (a masthead of 300px or more sets them that size) */
+@container (min-width: 300px) { .ap-mh-name[style*="--np-ink"] { filter: var(--np-ink); } }
+.ap-paper--thumb .ap-mh .ap-mh-name[style*="--np-em"] { --np-min: 14px; --np-max: 24px; filter: none; }
+.ap-paper--card .ap-mh .ap-mh-name[style*="--np-em"] { --np-max: 44px; }
+.ap-mh .ap-np small, .ap-mh .ap-np-ribbon { font-size: max(12px, .3em); }
+.ap-paper--thumb .ap-np small, .ap-paper--thumb .ap-np-ribbon { display: none; }
+
+/* ---------------------------------------------------------------- 1. classic broadsheet: blackletter, six columns, column rules */
+.ap-mh--broadsheet_classic { border-bottom: 4px double var(--a-ink); }
+.ap-mh--broadsheet_classic:not(.ap-mh--real) .ap-mh-name { font-family: var(--f-black); font-weight: 400; letter-spacing: 0; color: var(--a-ink); }
+.ap-paper--broadsheet_classic .ap-hl { font-family: var(--f-read); font-weight: 700; }
+.ap-paper--broadsheet_classic .ap-cols { column-rule: 1px solid var(--a-rule); }
+
+/* ---------------------------------------------------------------- 2. modern broadsheet: Newsreader nameplate, five columns */
+.ap-mh--broadsheet_modern { border-bottom: 3px solid var(--a-ink); }
+.ap-mh--broadsheet_modern:not(.ap-mh--real) .ap-mh-name { font-family: var(--f-read); font-weight: 750; letter-spacing: -.01em; color: var(--a-ink); }
+.ap-paper--broadsheet_modern .ap-hl { font-family: var(--f-read); font-weight: 650; }
+.ap-paper--broadsheet_modern .ap-kicker { color: var(--a-red); }
+
+/* ---------------------------------------------------------------- 3. tabloid: the red band, condensed capitals, picture first */
+.ap-mh--tabloid:not(.ap-mh--real) { background: var(--p-redfill, #C8281E); color: #FFFFFF; border: 0; }
+.ap-mh--tabloid:not(.ap-mh--real) .ap-mh-name { color: #FFFFFF; font-family: var(--f-sans); font-weight: 900; font-stretch: 68%; font-style: normal; text-transform: uppercase; letter-spacing: 0; }
+.ap-mh--tabloid:not(.ap-mh--real) .ap-mh-strip, .ap-mh--tabloid:not(.ap-mh--real) .ap-mh-strip * { color: #FFFFFF; }
+.ap-mh--tabloid.ap-mh--real { border-bottom: 6px solid #C8281E; }
+.ap-paper--tabloid .ap-hl--lead { font-family: var(--f-sans); font-weight: 900; font-stretch: 68%; text-transform: uppercase; line-height: .96; letter-spacing: 0; }
+.ap-paper--tabloid .ap-hl { font-family: var(--f-sans); font-weight: 800; font-stretch: 75%; }
+.ap-paper--tabloid .ap-kicker { background: #C8281E; color: #FFFFFF; }
+
+/* ---------------------------------------------------------------- 4. French-language daily: an italic nameplate; every word on the page English */
+.ap-mh--french_daily { border-bottom: 3px double var(--a-ink); }
+.ap-mh--french_daily:not(.ap-mh--real) .ap-mh-name { font-family: var(--f-read); font-style: italic; font-weight: 700; color: var(--a-ink); }
+.ap-paper--french_daily .ap-hl { font-family: var(--f-read); font-weight: 600; }
+.ap-paper--french_daily .ap-deck { font-style: italic; }
+
+/* ---------------------------------------------------------------- 5. weekly: three columns and an ornament */
+.ap-mh--weekly_local, .ap-mh--hebdo_local { border-bottom: 2px solid var(--a-ink); }
+.ap-mh--weekly_local .ap-mh-name, .ap-mh--hebdo_local .ap-mh-name, .ap-mh-name-row { color: var(--a-green); }
+.ap-mh--weekly_local .ap-mh-name, .ap-mh--hebdo_local .ap-mh-name { font-family: var(--f-read); font-weight: 700; }
+.ap-mh--weekly_local::after, .ap-mh--hebdo_local::after { content: ''; display: block; height: 18px; margin: 4px auto 0; max-width: 220px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 18'%3E%3Cpath d='M20 15C12 15 9 9 12 5C14 2 18 4 18 7C18 9 16 10 15 8M20 15C28 15 31 9 28 5C26 2 22 4 22 7C22 9 24 10 25 8' fill='none' stroke='%231B1A17' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 40px 18px no-repeat,
+  linear-gradient(#1B1A17, #1B1A17) left 50% / calc(50% - 26px) 3px no-repeat, linear-gradient(#1B1A17, #1B1A17) right 50% / calc(50% - 26px) 3px no-repeat; }
+.ap-paper--weekly_local .ap-hl--lead, .ap-paper--hebdo_local .ap-hl--lead { font-family: var(--f-read); }
+
+/* ---------------------------------------------------------------- 6. magazine: a newsmagazine's red-box nameplate and cover lines */
+.ap-mh--monthly_magazine { border-bottom: 0; }
+.ap-mh--monthly_magazine:not(.ap-mh--real) .ap-mh-name { font-family: var(--f-sans); font-weight: 900; font-stretch: 112%; color: var(--a-red); text-transform: uppercase; letter-spacing: .06em; }
+.ap-paper--monthly_magazine .ap-hl { font-family: var(--f-sans); font-weight: 800; }
+
+/* the other styles (wire, union, broadcast) keep their kit look on the same stock */
+.ap-mh--union_weekly .ap-mh-name { color: var(--a-red); }
+
+/* headlines sized by the sheet they are on, not the window: a card or a thumb on a wide screen stays a card */
+.ap-paper--full, .ap-paper--card, .ap-paper--thumb { container: paper / inline-size; }
+.ap-paper.ap-paper--thumb .ap-hl--lead, .ap-paper.ap-paper--thumb.ap-paper--tabloid .ap-hl--lead { font-size: 15px; line-height: 18px; }
+.ap-paper.ap-paper--card .ap-hl--lead { font-size: clamp(20px, 8cqi, 28px); line-height: 1.12; }
+.ap-paper.ap-paper--card.ap-paper--tabloid .ap-hl--lead { font-size: clamp(28px, 12cqi, 44px); line-height: .98; }
+.ap-paper.ap-paper--full.ap-paper--tabloid .ap-hl--lead { font-size: clamp(36px, 10cqi, 76px); }
