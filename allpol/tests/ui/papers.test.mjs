@@ -145,3 +145,45 @@ test('the turn after a general election opens on the Extra, on the rack and in e
   } finally { await browser.close(); await srv.close(); }
   assert.deepEqual(errs, []);
 });
+
+test('one cartoon appears at most twice: once on the Newsstand, once in its own paper; other papers draw other scenes', { timeout: 240000 }, async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
+  page.setDefaultTimeout(30000);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await startGame(page, srv, { weeks: 4 });
+    const { week, outlet, others } = await page.evaluate(() => {
+      const s = globalThis.__ALLPOL__.game.state;
+      const week = Math.max(...Object.keys(s.press.feed).map(Number).filter((w) => s.press.feed[w]?.pages && s.press.feed[w]?.cartoon));
+      const f = s.press.feed[week];
+      return { week, outlet: f.cartoonOutletId, others: f.pages.map((p) => p.outlet).filter((o) => o.id !== f.cartoonOutletId && o.mastheadStyle !== 'monthly_magazine').slice(0, 3).map((o) => o.id) };
+    });
+    const labels = async () => page.evaluate(() => [...document.querySelectorAll('.ui-main svg.ap-cartoon')].map((x) => x.getAttribute('aria-label')));
+    const seen = new Map();
+    const add = (ls) => { for (const l of ls) seen.set(l, (seen.get(l) || 0) + 1); };
+    await go(page, `#news/${week}`, '.ui-toonbox');
+    assert.match(await page.textContent('.ui-toonbox h2'), /This week's cartoon/);
+    const rack = await labels();
+    assert.equal(rack.length, 1, 'one cartoon on the rack');
+    add(rack);
+    await go(page, `#news/paper/${week}/${outlet}`, '.ap-issue');
+    const own = await labels();
+    assert.equal(own.length, 1, 'once inside its own paper');
+    add(own);
+    await go(page, `#wrap/${week}`, '.ui-main');
+    add(await labels());
+    for (const [l, k] of seen) assert.ok(k <= 2, `${k} copies of: ${l}`);
+    const scenes = [];
+    for (const id of others) {
+      await go(page, `#news/paper/${week}/${id}`, '.ap-issue');
+      scenes.push(await page.evaluate(() => [...document.querySelectorAll('.ui-main svg.ap-cartoon')].map((x) => x.dataset.scene)));
+    }
+    const all = scenes.flat();
+    assert.ok(all.every((x, i) => all.indexOf(x) === i), `a different scene in every paper: ${all.join(', ')}`);
+    assert.ok(scenes.every((x) => x.length <= 1));
+  } finally { await browser.close(); await srv.close(); }
+  assert.deepEqual(errs, []);
+});

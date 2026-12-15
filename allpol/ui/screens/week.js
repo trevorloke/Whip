@@ -32,7 +32,7 @@ function wrap(week) {
   }).join('');
   const ms = (w.milestones || []);
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
-  ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full' })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
+  ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full', noCartoon: true })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
   ${w.advice ? `<aside class="ui-panel ui-gm-word" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${String(w.advice).split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}
   ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#cf2a2f', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
   ${w.party ? `<div class="ui-panel ui-party-turn"><h2>You and the parties this turn</h2>${w.party.lines.length ? `<ul>${w.party.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${w.party.pending.length ? `<p><b>Waiting on you:</b> ${w.party.pending.map((x) => `<a href="${esc(x.href)}">${esc(x.text)}</a>`).join(' ')}</p>` : ''}<p class="ui-more-link"><a href="#party">Your party page ›</a></p></div>` : ''}

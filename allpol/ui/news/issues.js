@@ -6,6 +6,7 @@
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { firstSentenceOf, skipAddress, lettersCopy, isoLongDate } from '../bridge.js';
 import { partyNames, partyLeaders } from '../kit/board.js';
+import { SCENES } from '../../art/cartoons.js';
 import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, officers, callers, issueLabel, lowerLead } from '../forum/chatter.js';
 
 const outletData = (id) => (W()?.outlets || []).find((o) => o.id === id) || null;
@@ -33,7 +34,31 @@ export function issuesFor(week) {
   const feed = s?.press?.feed?.[week];
   if (!feed || feed.pruned || !feed.pages) return [];
   const x = extraFor(week);
-  return feed.pages.map((fp, i) => { const iss = buildIssue(fp, feed, week, i); if (x && fp.outlet?.mastheadStyle !== 'monthly_magazine') iss.extra = x; return iss; });
+  const taken = new Set([feed.cartoon?.sceneId].filter(Boolean));
+  return feed.pages.map((fp, i) => { const iss = buildIssue(fp, feed, week, i); iss.cartoon = cartoonFor(feed, fp.outlet || {}, week, taken); if (x && fp.outlet?.mastheadStyle !== 'monthly_magazine') iss.extra = x; return iss; });
+}
+/**
+ * Each paper's own cartoon (one per outlet per turn): the cartoonist's paper prints the week's cartoon; every other
+ * daily and weekly draws the same newsmakers in a different scene, captioned from the scene's own lines. A magazine
+ * prints none.
+ */
+export function cartoonFor(feed, o, week, taken = new Set()) {
+  const base = feed?.cartoon;
+  if (!base) return null;
+  if (o.id === feed.cartoonOutletId) return base;
+  if (o.mastheadStyle === 'monthly_magazine' || o.kind === 'tv' || o.kind === 'radio' || o.kind === 'wire') return null;
+  const n = Math.max(1, (base.cast || []).filter((c) => c?.who).length);
+  const pool = SCENES.filter((sc) => sc.castSlots <= n && !taken.has(sc.id));
+  const scene = rng('cartoon', week, o.id || '').pick(pool.length ? pool : SCENES.filter((sc) => sc.castSlots <= n));
+  if (!scene) return null;
+  taken.add(scene.id);
+  const label = (base.cast || []).map((c) => c?.label).find(Boolean) || '';
+  const cast = (base.cast || []).filter((c) => c?.who).slice(0, scene.castSlots).map((c) => ({ who: c.who, label: null }));
+  const sat = st()?.settings?.content?.satire || 'sharp';
+  const lines = W()?.cartoonCaptions?.[scene.id] || {};
+  const tpl = lines[sat] || lines.sharp || lines.dry || '{cast0} has a week of it.';
+  const caption = tpl.replace(/\{cast0\}/g, cast[0]?.who?.name || 'The minister').replace(/\{cast1\}/g, cast[1]?.who?.name || 'the opposition').replace(/\{label\}/g, label ? label.toLowerCase() : 'the file');
+  return { sceneId: scene.id, cast, labels: Object.fromEntries((scene.labelSlots || []).map((l) => [l, label])), props: Object.fromEntries((scene.propSlots || []).map((p) => [p, p])), caption, outletName: o.name || '', signature: null };
 }
 /**
  * The Extra's figures when this turn's papers carry a general election result (an election held after the last

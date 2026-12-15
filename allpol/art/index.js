@@ -26,7 +26,7 @@ export { extraEdition, extraHeadline, magazineCover, coverFor } from './news/ext
 export { pictureFor, pictureCandidates, captionCut, ISSUE_PICTURES, TOPIC_PICTURES, WIRE_IDS } from './news/pictures.js';
 export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
 export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';
-export { cartoon, SCENES, SCENE_IDS } from './cartoons.js';
+export { cartoon, SCENES, SCENE_IDS, TOON_BACKDROPS, toonFor, SPOTS, spotFor } from './cartoons.js';
 // juice
 export { badge, badgeShelf, milestoneToast, stamp, STAMP_WORDS, meter, heckleMeter, diary, channelChrome, envelope, resultBox } from './juice.js';
 export { icon, iconPaths, ICON_IDS, BADGE_ICONS, BROADCAST_ICONS, glyph } from './icons.js';

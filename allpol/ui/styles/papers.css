@@ -218,3 +218,13 @@
 .ap-paper--thumb.np-cover .np-cv-type { min-height: 8rem; padding: 12px 8px; }
 .ap-paper--thumb.np-cover .np-cv-hl { font-size: clamp(16px, 12cqi, 24px); }
 .ap-paper--thumb.np-cover .np-cv-top { padding: 4px 8px 2px; }
+
+/* ---- cartoons: the backdrop plate under the panel once a file exists; the outlet's line under its cartoon ---- */
+.ap-toon { position: relative; line-height: 0; }
+.ap-toon > .pl { position: absolute; left: 1%; top: var(--toon-t); width: 98%; height: var(--toon-h); aspect-ratio: auto !important; margin: 0; }
+.ap-toon > svg { position: relative; display: block; width: 100%; height: auto; }
+.np-toon-cap { margin: 6px 0 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-ink2); }
+.ui-toonbox { margin: 24px 0; max-width: 560px; }
+.ui-toonbox h2 { margin: 0; padding-top: 8px; border-top: 3px solid var(--p-ink); font: 800 22px/28px var(--f-sans); color: var(--p-ink); }
+.ui-toon-from { margin: 4px 0 12px; font: 500 14px/20px var(--f-sans); color: var(--p-ink2); }
+.ui-toonbox .ui-cartoon svg { width: 100%; height: auto; display: block; }

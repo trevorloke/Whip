@@ -249,3 +249,39 @@ test('the newsmagazine cover: nameplate band, three cover lines, the plate when 
   assert.match(issue, /class="ap-paper ap-paper--monthly_magazine ap-paper--full np-cover"/);
   assert.match(A.frontPage({ ...F.FRONT, outlet: o }, { size: 'thumb' }), /np-cover/);
 });
+
+// ---- batch 5, item 4: cartoons
+test('every scene has its backdrop slot, labels set last at 12px or more at 275px wide, one spot colour per outlet', () => {
+  const MAP = { tightrope: 'toon-big-top', seesaw: 'toon-hill-lawn', tug_of_war: 'toon-hill-lawn', snakes_and_ladders: 'toon-hill-lawn', open_door: 'toon-hill-lawn', report_card: 'toon-hill-lawn', budget_axe: 'toon-commons-floor', hot_potato: 'toon-commons-floor', house_of_cards: 'toon-commons-floor', boxing_ring: 'toon-commons-floor', hockey_faceoff: 'toon-commons-floor', calendar_countdown: 'toon-commons-floor', gas_pump: 'toon-gas-station', rowboat: 'toon-open-sea', lifeboat: 'toon-open-sea', ship_of_state: 'toon-open-sea', canoe_one_paddle: 'toon-open-sea', the_long_wait: 'toon-snowbank', snowball: 'toon-snowbank', phone_booth: 'toon-prairie-road', crystal_ball: 'toon-prairie-road' };
+  assert.equal(A.SCENES.length, 21);
+  const manifest = new Set(JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8')).map((e) => e.id));
+  const C = F.CAST;
+  for (const s of A.SCENES) {
+    assert.equal(A.toonFor(s.id), MAP[s.id], s.id);
+    assert.ok(manifest.has(MAP[s.id]), `${MAP[s.id]} in the manifest`);
+    const svg = A.cartoon({ sceneId: s.id, cast: [C.clark, C.trudeau, C.broadbent].slice(0, s.castSlots).map((who) => ({ who, label: 'the minority' })), caption: 'A caption long enough to wrap onto a second line of the panel', outletName: 'The Courier' }, { width: 275 });
+    assert.equal(balance(svg, { svg: true }), null, s.id);
+    assert.match(svg, new RegExp(`data-toon="${MAP[s.id]}"`));
+    const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => +m[1]);
+    assert.ok(sizes.every((z) => z * (275 / 400) >= 12), `${s.id}: every text at least 12px at 275 (${Math.min(...sizes)})`);
+    // the labels come after the drawing: nothing is painted over a label
+    const art = svg.indexOf('class="ap-cartoon-art"'), tags = svg.indexOf('class="ap-cartoon-tags"');
+    assert.ok(art > 0 && tags > art, `${s.id}: labels set on top`);
+    assert.doesNotMatch(svg.slice(tags, svg.indexOf('</g>', svg.lastIndexOf('ap-ctag'))), /<path|<circle|<ellipse/, `${s.id}: nothing but labels in the label layer`);
+    assert.doesNotMatch(svg, /stroke-width="4\.5"\/>/, 'no stick limbs');
+  }
+  const spots = new Set(['The Courier', 'The Herald', 'Le Soleil', 'The Ledger', 'The Star', 'The Sun'].map((o) => A.spotFor(o)));
+  assert.ok(spots.size >= 2 && [...spots].every((c) => Object.values(A.SPOTS).includes(c)));
+});
+
+test('a cartoon backdrop file in the manifest puts the INK plate under the panel', () => {
+  A.setPlateManifest([{ id: 'toon-big-top', family: 'ink', aspect: '3:2', cut: 'arena', alt: '', file: 'toon-big-top-1200.webp', w: 1200, h: 800 }]);
+  try {
+    const html = A.cartoon({ sceneId: 'tightrope', cast: [{ who: F.CAST.clark, label: 'the minority' }], caption: 'x' });
+    assert.match(html, /^<div class="ap-toon"/);
+    assert.match(html, /<figure class="pl pl--ink"[^>]*data-plate="toon-big-top"/);
+    assert.match(html, /fill-rule="evenodd"/);
+    assert.equal(balance(html), null);
+  } finally { A.setPlateManifest([]); }
+  assert.match(A.cartoon({ sceneId: 'tightrope', cast: [{ who: F.CAST.clark }] }), /^<svg/);
+});
