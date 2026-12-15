@@ -9,11 +9,40 @@ import { masthead, longDate } from './masthead.js';
 const EN = 'en';
 import { pollBox } from './poll.js';
 import { cartoon } from '../cartoons.js';
+import { plate } from '../plates.js';
+import { pictureFor, captionCut } from './pictures.js';
 
+/** The printer's pointing hand, drawn (no glyph that falls outside the four faces): marks the player's own lines. */
+export const HAND = '<svg class="np-hand" viewBox="0 0 24 12" width="22" height="11" aria-hidden="true" focusable="false"><path d="M1 4h9l1-2h8a1.6 1.6 0 0 1 0 3.2h-3v.6h1.6a1.4 1.4 0 0 1 0 2.8H16v.4h.6a1.3 1.3 0 0 1 0 2.6H9C5 11.6 3 10 1 9Z" fill="currentColor"/></svg>';
 const paras = (body) => (Array.isArray(body) ? body : body ? [body] : []).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
 const byline = (who, opts = {}, prefix = 'By') => (who ? `<div class="ap-byline">${face(who, { size: 'xs', frame: 'news' })}<span>${esc(prefix)} <b>${esc(who.name || '')}</b>${who.role ? `<i>${esc(who.role)}</i>` : ''}</span></div>` : '');
 const photoBlock = (who, opts = {}, caption) => (who ? `<figure class="ap-news-photo">${face(who, { size: opts.big ? 'lg' : 'md', frame: 'news' })}<figcaption>${esc(caption || who.name || '')}${who.role ? ` — ${esc(who.role)}` : ''}</figcaption></figure>` : '');
-const actionBar = (ref, lang) => `<div class="ap-news-actions" role="group" aria-label="${'Respond'}">${[['discuss', 'Discuss in a thread'], ['respond', 'Issue a release'], ['letter', 'Write to the editor'], ['call', 'Call the reporter']].map(([a, t]) => `<button type="button" class="ap-btn ap-btn--small" data-action="${a}"${ref ? ` data-ref="${esc(ref)}"` : ''}>${esc(t)}</button>`).join('')}</div>`;
+/**
+ * One quiet line of actions under a story, as text links that go somewhere: discuss it (the story's own thread when
+ * it has one, else a new post on the opinion boards), issue a release, write to the editor, call the reporter.
+ */
+export function storyActions(a = {}) {
+  const t = (a.threads || [])[0];
+  const links = [[t ? `#thread/${t.id}` : '#compose/columns', 'Discuss'], ['#compose/releases/press_release', 'Issue a release'], ['#compose/letters/letter', 'Write to the editor']];
+  const rep = a.byline && a.byline.id && a.byline.kind !== 'player' ? a.byline : null;
+  if (rep) links.push([`#person/${rep.id}`, `Call ${rep.name || 'the reporter'}`]);
+  return `<p class="np-acts">${links.map(([h, l]) => `<a href="${esc(h)}">${esc(l)}</a>`).join('<span aria-hidden="true"> · </span>')}</p>`;
+}
+const actionBar = (ref, lang, a) => `<nav class="np-acts-wrap" aria-label="Respond to the story">${storyActions(a || {})}</nav>`;
+
+/**
+ * The lead's picture (style bible 10): a wire slot across the lead columns with its caption under it. The newsprint
+ * cut shows until a file lands in the manifest; a story about a named figure carries the drawn head as a small inset
+ * wholly inside the frame. No id fits: null (the lead is then type-led).
+ */
+export function leadPicture(lead, used, opts = {}) {
+  const id = lead.picture || pictureFor(lead, used);
+  if (!id) return '';
+  const who = lead.photo || null;
+  const inset = who ? `<span class="np-inset">${face(who, { size: 'sm', frame: 'news' })}</span>` : '';
+  const capText = lead.photoCaption || (who ? `${who.name || ''}${who.role ? `, ${who.role}` : ''}. ${lead.deck || lead.headline || ''}` : lead.deck || lead.headline || '');
+  return `<figure class="np-pic">${plate(id, { treatment: 'wire', ratio: '3:2', sizes: '(max-width: 640px) 100vw, 520px' }).replace('<figure class="pl ', '<div class="pl ').replace(/<\/figure>$/, `${inset}</div>`)}<figcaption class="np-cap">${esc(captionCut(capText, opts.capMax || 130))}</figcaption></figure>`;
+}
 
 /**
  * frontPage(frontPage, { size: 'full'|'card'|'thumb', actions?: bool }) -> html
@@ -34,16 +63,24 @@ export function frontPage(fp, opts = {}) {
     return `<article class="${cls}" lang="${esc(lang)}">${mh}${lead.kicker ? `<div class="ap-kicker">${esc(lead.kicker)}</div>` : ''}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.deck ? `<p class="ap-deck">${esc(lead.deck)}</p>` : ''}<div class="ap-card-row">${lead.photo ? photoBlock(lead.photo, opts) : ''}<div class="ap-card-body">${byline(lead.byline, opts)}${paras((lead.body || []).slice(0, 1))}</div></div>${(fp.stories || []).length ? `<ul class="ap-briefs">${fp.stories.slice(0, 3).map((s) => `<li${s.tag === 'player' ? ' class="is-player"' : ''}>${esc(s.headline)}</li>`).join('')}</ul>` : ''}</article>`;
   }
   const tabloid = style === 'tabloid';
-  const leadHtml = `<section class="ap-fp-lead"${lead.id ? ` data-article="${esc(lead.id)}"` : ''}>${lead.kicker ? `<div class="ap-kicker">${esc(lead.kicker)}</div>` : ''}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.deck ? `<p class="ap-deck">${esc(lead.deck)}</p>` : ''}${photoBlock(lead.photo, { ...opts, big: true }, lead.photoCaption)}${byline(lead.byline, opts)}<div class="ap-cols">${paras(lead.body)}</div>${lead.id ? `<a class="ap-more" href="#article/${esc(lead.id)}" data-article="${esc(lead.id)}">${'Continued on A2'} ›</a>` : ''}</section>`;
-  const stories = (fp.stories || []).map((s) => `<section class="ap-fp-story${s.tag === 'player' ? ' is-player' : ''}"${s.id ? ` data-article="${esc(s.id)}"` : ''}><h3 class="ap-hl">${esc(s.headline)}</h3>${s.photo ? `<div class="ap-story-photo">${face(s.photo, { size: 'sm', frame: 'news' })}</div>` : ''}${byline(s.byline, opts)}${paras(s.body)}</section>`).join('');
+  const used = opts.used instanceof Set ? opts.used : new Set();
+  const href = typeof opts.articleHref === 'function' ? opts.articleHref : null;
+  const pic = leadPicture(lead, used);
+  const more = lead.id && href ? `<a class="ap-more" href="${esc(href(lead.id))}">Continued inside ›</a>` : '';
+  // the Inside index and the poll box stand at the foot of the lead column: the lead runs to the foot of the page and
+  // the column beside it is never the only one with paper left (ui/kit/frontpage.js evens them out once laid out)
+  const inside = fp.inside && fp.inside.length ? `<nav class="ap-inside np-move" aria-label="Inside"><b>Inside</b>${fp.inside.map((x) => `<span>${x.section ? `<a href="#${esc(x.section)}" data-section="${esc(x.section)}">${esc(x.label)}</a>` : x.href ? `<a href="${esc(x.href)}">${esc(x.label)}</a>` : esc(x.label)} <i>${esc(x.page || '')}</i></span>`).join('')}</nav>` : '';
+  const poll = fp.poll ? `<div class="np-move np-poll">${pollBox(fp.poll, { lang })}</div>` : '';
+  const leadHtml = `<section class="ap-fp-lead${pic ? '' : ' np-typeled'}"${lead.id ? ` data-article="${esc(lead.id)}"` : ''}>${lead.kicker ? `<div class="ap-kicker">${esc(lead.kicker)}</div>` : ''}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.deck ? `<p class="ap-deck">${esc(lead.deck)}</p>` : ''}${pic || (lead.photo ? photoBlock(lead.photo, { ...opts, big: true }, lead.photoCaption) : '')}${byline(lead.byline, opts)}<div class="ap-cols np-body">${paras(lead.body)}</div>${more}<p class="np-thirty" aria-hidden="true">-30-</p><div class="np-foot">${inside}${poll}</div></section>`;
+  const stories = (fp.stories || []).map((s, i) => `<section class="ap-fp-story${s.tag === 'player' ? ' is-player' : ''}${i ? ' np-move' : ''}"${s.id ? ` data-article="${esc(s.id)}"` : ''}><h3 class="ap-hl">${s.tag === 'player' ? `${HAND} ` : ''}${s.id && href ? `<a href="${esc(href(s.id))}">${esc(s.headline)}</a>` : esc(s.headline)}</h3>${s.photo ? `<div class="ap-story-photo">${face(s.photo, { size: 'sm', frame: 'news' })}</div>` : ''}${byline(s.byline, opts)}<div class="np-sbody">${paras(s.body)}</div></section>`).join('');
   const side = [
-    fp.poll ? pollBox(fp.poll, { lang }) : '',
-    fp.cartoon ? `<figure class="ap-fp-cartoon">${cartoon(fp.cartoon, { width: 360 })}</figure>` : '',
-    (fp.columns || []).map((c) => `<aside class="ap-fp-column">${byline(c.voice, opts, 'Column')}<p>${esc(c.text)}</p></aside>`).join(''),
-    (fp.letters || []).length ? `<aside class="ap-fp-letters"><h4>${'Letters to the Editor'}</h4>${fp.letters.map((l) => `<blockquote><p>${esc(l.text)}</p><cite>— ${esc(l.from)}</cite></blockquote>`).join('')}</aside>` : '',
+    fp.cartoon && !opts.noCartoon ? `<figure class="ap-fp-cartoon np-move">${cartoon(fp.cartoon, { width: 360 })}</figure>` : '',
+    (fp.columns || []).map((c) => `<aside class="ap-fp-column np-move">${byline(c.voice, opts, 'Column')}<p>${esc(c.text)}</p></aside>`).join(''),
+    (fp.teasers || []).map((t) => `<aside class="np-teaser np-move"><h4>${esc(t.label)}</h4><p class="np-teaser-h">${t.section ? `<a href="#${esc(t.section)}" data-section="${esc(t.section)}">${esc(t.headline)}</a>` : esc(t.headline)}</p>${t.text ? `<p>${esc(captionCut(t.text, 180))}</p>` : ''}</aside>`).join(''),
+    (fp.letters || []).length ? `<aside class="ap-fp-letters np-move"><h4>${'Letters to the Editor'}</h4>${fp.letters.map((l) => `<blockquote><p>${esc(l.text)}</p><cite>— ${esc(l.from)}</cite></blockquote>`).join('')}</aside>` : '',
   ].join('');
-  const inside = fp.inside && fp.inside.length ? `<nav class="ap-inside" aria-label="Inside"><b>${'Inside'}</b>${fp.inside.map((x) => `<span>${esc(x.label)} <i>${esc(x.page || '')}</i></span>`).join('')}</nav>` : '';
-  return `<article class="${cls}${tabloid ? ' is-tabloid' : ''}" lang="${esc(lang)}">${mh}${inside}<div class="ap-fp-grid">${leadHtml}<div class="ap-fp-side">${stories}${side}</div></div>${opts.actions ? actionBar(lead.id, lang) : ''}</article>`;
+  const folio = `<footer class="np-folio"><span>A1</span><span>${esc(o.name || '')}</span><span>${esc(fp.dateLine || longDate(fp.date))}</span></footer>`;
+  return `<article class="${cls}${tabloid ? ' is-tabloid' : ''}" lang="${esc(lang)}">${mh}<div class="ap-fp-grid" data-fp-grid>${leadHtml}<div class="ap-fp-side">${stories}${side}</div></div><div class="np-fold" aria-hidden="true"></div>${folio}${opts.actions ? actionBar(lead.id, lang, { ...lead, byline: lead.byline }) : ''}</article>`;
 }
 
 /**
@@ -69,7 +106,7 @@ export function articlePage(a, opts = {}) {
     + byline(a.byline, opts)
     + photoBlock(a.photo, { ...opts, big: true }, a.photoCaption)
     + `<div class="ap-article-body"><p class="ap-dropcap">${dl}${esc(first)}</p>${rest.slice(0, mid).map((p) => `<p>${esc(p)}</p>`).join('')}${pq}${quotes}${rest.slice(mid).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`
-    + threads + (opts.actions !== false ? actionBar(a.id, lang) : '') + '</article>';
+    + threads + (opts.actions !== false ? actionBar(a.id, lang, a) : '') + '</article>';
 }
 
 /** editorial({headline, body, outlet}) -> html: the paper's own voice, unsigned. */
@@ -105,7 +142,14 @@ export function newspaperIssue(issue, opts = {}) {
   const lang = EN;
   const sections = issue.sections || [];
   const nav = `<nav class="ap-issue-nav" aria-label="${esc(o.name || '')} sections"><a href="#front" data-section="front">${'Front page'}</a>${sections.map((s) => `<a href="#${esc(s.id)}" data-section="${esc(s.id)}">${esc(s.title)}</a>`).join('')}${issue.editorial ? `<a href="#opinion" data-section="opinion">${'Opinion'}</a>` : ''}</nav>`;
-  const front = issue.front ? frontPage({ ...issue.front, outlet: o }, { mode: opts.mode, actions: true }) : '';
+  const used = new Set();
+  const inside = [...sections.slice(1).map((s, i) => ({ label: s.title, page: `A${i + 2}`, section: s.id })), ...(issue.editorial ? [{ label: 'Editorials and opinion', page: `A${sections.length + 1}`, section: 'opinion' }] : [])];
+  // the rail's teasers: the paper's own editorial and the head of each inside page, each a link to its section
+  const firstOf = (b) => (Array.isArray(b) ? b : [b]).filter(Boolean)[0] || '';
+  const teasers = [...(issue.editorial ? [{ label: 'Editorial', headline: issue.editorial.headline, text: firstOf(issue.editorial.body), section: 'opinion' }] : []),
+    ...sections.slice(1).map((s) => ({ s, a: (s.articles || [])[0] })).filter((x) => x.a).map(({ s, a }) => ({ label: s.title, headline: a.headline, text: firstOf(a.body), section: s.id })),
+    ...(issue.columns || []).slice(0, 1).map((c) => ({ label: `Column: ${c.voice ? c.voice.name : ''}`.replace(/: $/, ''), headline: c.title, text: firstOf(c.body), section: 'opinion' }))];
+  const front = issue.front ? frontPage({ ...issue.front, outlet: o, inside: issue.front.inside || inside, teasers: issue.front.teasers || teasers }, { mode: opts.mode, actions: true, used, articleHref: opts.articleHref }) : '';
   const secHtml = sections.map((s) => `<section class="ap-issue-section" id="ap-sec-${esc(s.id)}" data-section="${esc(s.id)}"><h3 class="ap-section-head">${esc(s.title)}</h3>${(s.articles || []).map((a) => articlePage(a, { outlet: o, mode: opts.mode, actions: true })).join('')}</section>`).join('');
   const opinion = (issue.editorial || (issue.columns || []).length || (issue.letters || []).length || issue.cartoon)
     ? `<section class="ap-issue-section" data-section="opinion"><h3 class="ap-section-head">${'Editorials and opinion'}</h3><div class="ap-opinion-grid">${issue.editorial ? editorial(issue.editorial, { outlet: o }) : ''}${issue.cartoon ? `<figure class="ap-paper ap-fp-cartoon">${cartoon(issue.cartoon, { width: 420 })}</figure>` : ''}${(issue.columns || []).map((c) => column(c, opts)).join('')}${(issue.letters || []).length ? letters(issue.letters, { lang }) : ''}${issue.poll ? `<div class="ap-paper">${pollBox(issue.poll, { lang })}</div>` : ''}</div></section>`

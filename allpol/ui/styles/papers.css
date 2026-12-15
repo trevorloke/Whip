@@ -77,3 +77,72 @@
 .ap-paper.ap-paper--card .ap-hl--lead { font-size: clamp(20px, 8cqi, 28px); line-height: 1.12; }
 .ap-paper.ap-paper--card.ap-paper--tabloid .ap-hl--lead { font-size: clamp(28px, 12cqi, 44px); line-height: .98; }
 .ap-paper.ap-paper--full.ap-paper--tabloid .ap-hl--lead { font-size: clamp(36px, 10cqi, 76px); }
+
+/* ---------------------------------------------------------------- the front page (full)
+   Phone: one column. From a 640px sheet: the lead across most of the grid with its body in two columns, the rail beside
+   it behind a column rule; the classic broadsheet on six columns (lead 4), the modern and the French daily on five
+   (lead 3), the weekly on three (lead 2). ui/kit/frontpage.js evens out the two feet once laid out. */
+.ap-paper--full .ap-fp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+.ap-paper--full .ap-fp-lead { border-right: 0; padding-right: 0; }
+.ap-fp-story { border-top: 1px solid var(--a-ink); }
+.ap-fp-side > .ap-fp-story:first-child { border-top: 3px solid var(--a-ink); }
+.ap-fp-story .ap-hl a { color: var(--a-ink); text-decoration: none; }
+.ap-fp-story .ap-hl a:hover { text-decoration: underline; }
+.ap-fp-story.is-player .ap-hl::before { content: none; }
+.np-hand { display: inline-block; vertical-align: .05em; color: var(--a-red); }
+@container paper (min-width: 640px) {
+  .ap-paper--full .ap-fp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .ap-paper--full .ap-fp-lead { grid-column: span 3; }
+  .ap-paper--full .ap-fp-side { grid-column: span 2; border-left: 1px solid var(--a-rule); padding-left: 16px; margin-left: -12px; }
+  .ap-paper--broadsheet_classic.ap-paper--full .ap-fp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ap-paper--broadsheet_classic.ap-paper--full .ap-fp-lead { grid-column: span 4; }
+  .ap-paper--weekly_local.ap-paper--full .ap-fp-grid, .ap-paper--hebdo_local.ap-paper--full .ap-fp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ap-paper--weekly_local.ap-paper--full .ap-fp-lead, .ap-paper--hebdo_local.ap-paper--full .ap-fp-lead { grid-column: span 2; }
+  .ap-paper--weekly_local.ap-paper--full .ap-fp-side, .ap-paper--hebdo_local.ap-paper--full .ap-fp-side { grid-column: span 1; }
+  .ap-paper--full .ap-fp-grid.np-layout { grid-template-columns: var(--np-cols); }
+  .ap-paper--full .ap-fp-grid.np-layout > .ap-fp-lead, .ap-paper--full .ap-fp-grid.np-layout > .ap-fp-side { grid-column: auto; }
+  .ap-paper--full .np-body { column-count: 2; column-width: auto; column-gap: 20px; column-rule: 1px solid var(--a-rule); }
+  .ap-paper--full .np-body3 .np-body { column-count: 3; }
+  .ap-paper--full .np-foot > .ap-fp-story > .np-sbody { column-count: 2; column-gap: 20px; column-rule: 1px solid var(--a-rule); }
+}
+.ap-paper--full .np-body p:first-child { margin-top: 0; }
+/* the tabloid: picture first */
+.ap-paper--tabloid .ap-fp-lead { display: flex; flex-direction: column; }
+.ap-paper--tabloid .ap-fp-lead > .np-pic { order: -1; margin-top: 0; }
+
+/* the picture across the lead columns, its caption under it; a named figure's drawn head as an inset inside the frame */
+.np-pic { margin: 8px 0 12px; }
+.np-pic .pl { position: relative; border: 1px solid var(--a-ink); }
+.np-inset { position: absolute; left: 8px; bottom: 8px; padding: 2px; background: var(--a-bond); border: 1px solid var(--a-ink); line-height: 0; z-index: 3; }
+.np-inset .ap-face { --ap-face: 56px; margin: 0; }
+.np-cap { margin-top: 4px; font: italic 400 13px/18px var(--f-read); color: var(--a-ink2); }
+.np-typeled .ap-hl--lead { font-size: clamp(30px, 7cqi, 52px); }
+
+/* the foot of the lead: the -30- end mark, the Inside index and the poll box */
+.np-thirty { margin: 8px 0 0; text-align: center; font: 700 12px/16px var(--f-sans); letter-spacing: .2em; color: var(--a-ink); }
+.np-foot > * { margin-top: 12px; }
+.np-foot .ap-inside { border-top: 3px solid var(--a-ink); border-bottom: 1px solid var(--a-ink); padding: 6px 0; margin-bottom: 0; font-size: 13px; }
+.np-foot .ap-inside a { color: var(--a-ink); }
+.np-poll .ap-pollbox, .np-foot .ap-pollbox { margin: 0; }
+.ap-fp-side > .np-move { margin-top: 12px; }
+
+/* the fold, the folio */
+.ap-paper--full { position: relative; }
+.np-fold { position: absolute; left: 0; right: 0; top: 50%; height: 14px; margin-top: -7px; pointer-events: none; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.045) 50%, rgba(255,255,255,.06) 55%, rgba(0,0,0,0)); }
+.ap-issue .ap-paper--full .np-fold, .ap-paper--card .np-fold { display: block; }
+.np-folio { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 16px; padding-top: 6px; border-top: 1px solid var(--a-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--a-ink2); }
+
+/* one quiet line of actions per story */
+.np-acts-wrap { margin-top: 12px; }
+.np-acts { margin: 8px 0 0; font: 400 14px/20px var(--f-sans); color: var(--a-ink2); }
+.np-acts a { color: var(--a-blue); text-decoration: underline; text-underline-offset: 2px; }
+.ap-paper .ap-more { color: var(--a-blue); }
+
+/* teasers in the rail: the editorial and the head of each inside page */
+.np-teaser { border-top: 1px solid var(--a-ink); padding-top: 8px; font: 400 14px/20px var(--f-read); }
+.np-teaser h4 { margin: 0 0 4px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-red); }
+.np-teaser p { margin: 0 0 4px; }
+.np-teaser-h { font: 700 17px/22px var(--f-read); }
+.np-teaser-h a { color: var(--a-ink); text-decoration: none; }
+.np-teaser-h a:hover { text-decoration: underline; }
+.np-picwide .np-pic .pl { aspect-ratio: 2 / 1 !important; }

@@ -5,6 +5,7 @@ import { S, g, st, W, art, esc, toast, touch, weekOfLabel, plural } from '../cor
 import { issuesFor } from '../news/issues.js';
 import { ui } from '../forum/store.js';
 import { pollHero } from '../kit/pollhero.js';
+import { balanceFrontPages } from '../kit/frontpage.js';
 
 export function render({ args }) {
   const s = st();
@@ -67,7 +68,7 @@ function paper(week, outletId, articleId) {
   const art1 = articleId ? [...(iss.sections || []).flatMap((s) => s.articles || [])].find((a) => a.id === articleId) : null;
   return `<section class="ui-paper"><p class="ui-kicker"><a href="#news/${week}">The Newsstand</a> · ${esc(weekOfLabel(week))}</p>
   <div class="ui-paper-tools"><div class="ui-chips">${issues.map((x) => `<a class="ui-btn ui-btn--small${x.outlet.id === iss.outlet.id ? ' ui-btn--gold' : ''}" href="#news/paper/${week}/${esc(x.outlet.id)}">${esc(x.outlet.name)}</a>`).join('')}</div><button type="button" class="ui-btn ui-btn--small" data-action="pin-page" data-week="${week}" data-outlet="${esc(iss.outlet.id)}">${pinned ? 'In your scrapbook' : 'Clip for the scrapbook'}</button></div>
-  ${art1 ? art.articlePage(art1, { outlet: iss.outlet }) : art.newspaperIssue(iss)}</section>`;
+  ${art1 ? art.articlePage(art1, { outlet: iss.outlet }) : art.newspaperIssue(iss, { articleHref: (id) => `#news/paper/${week}/${iss.outlet.id}/${id}` })}</section>`;
 }
 /** An on-screen graphic, drawn from the engine's own figures: bars (seats, polls, ballots), a tally (a division), a table. */
 export function tvGraphic(gr) {
@@ -120,7 +121,8 @@ function hansard() {
   return `<section class="ui-news">${navStrip(week, 'hansard')}${h.entries.length ? art.hansard(h.entries) : '<p class="ui-empty">Nothing of yours in Hansard yet. The House sits from 9 October 1979.</p>'}</section>`;
 }
 export function mount(root) {
-  root.querySelectorAll('.ap-issue-nav a[data-section]').forEach((a) => a.addEventListener('click', (e) => {
+  balanceFrontPages(root);
+  root.querySelectorAll('.ap-issue a[data-section]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const id = a.dataset.section;
     const t = id === 'front' ? root.querySelector('.ap-issue .ap-fp, .ap-issue > *:nth-child(2)') : root.querySelector(`.ap-issue [data-section="${CSS.escape(id)}"]:not(a)`);

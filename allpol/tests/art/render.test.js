@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import * as A from '../../art/index.js';
 import * as F from '../../art/fixtures.js';
 import { balance, externalRefs, EVIL, escaped } from './_helpers.js';
+import { readFileSync } from 'node:fs';
 
 const C = F.CAST;
 const mode = 'caricature';
@@ -142,3 +143,51 @@ test('a name tag carries no party code: a stripe and the logo, the full name in 
   }
 });
 
+
+// ---------------------------------------------------------------- the front page (batch 5)
+test('a full front page: kicker, headline, italic deck, a wire picture with its caption, the lead to the foot, the poll box and the Inside index in the lead, fold, folio and -30-', () => {
+  const h = A.frontPage(F.FRONT, { size: 'full', actions: true });
+  const lead = h.slice(h.indexOf('<section class="ap-fp-lead'), h.indexOf('<div class="ap-fp-side">'));
+  for (const re of [/class="ap-kicker">THE BUDGET</, /class="ap-hl ap-hl--lead"/, /class="ap-deck"/, /<figure class="np-pic"><div class="pl pl--wire"[^>]*data-plate="wire-gas-queue"/, /<figcaption class="np-cap">John Crosbie in the Commons<\/figcaption>/, /class="np-inset"/, /class="np-thirty"[^>]*>-30-</, /class="ap-inside np-move"/, /class="np-move np-poll"/]) assert.match(lead, re);
+  assert.match(h, /<div class="np-fold" aria-hidden="true"><\/div>/);
+  assert.ok(h.includes(`<footer class="np-folio"><span>A1</span><span>${A.esc(F.FRONT.outlet.name)}</span>`));
+  assert.match(h, /data-fp-grid/);
+  // the actions are links that go somewhere, never dead buttons
+  assert.doesNotMatch(h, /<button/);
+  for (const href of ['#compose/columns', '#compose/releases/press_release', '#compose/letters/letter', `#person/${F.FRONT.lead.byline.id}`]) assert.ok(h.includes(`href="${href}"`), href);
+  // the player's own story is marked with the drawn pointing hand
+  assert.match(h, /class="ap-fp-story is-player[^"]*"[^]*?<svg class="np-hand"/);
+});
+
+test('a lead with no picture that fits is type-led; a caption that is too long ends with an ellipsis', () => {
+  const h = A.frontPage({ ...F.FRONT, lead: { headline: 'Quiet week', body: ['Nothing to report.'] } }, { size: 'full' });
+  assert.match(h, /ap-fp-lead np-typeled/);
+  assert.doesNotMatch(h, /np-pic/);
+  const cap = A.captionCut('word '.repeat(60), 60);
+  assert.ok(cap.endsWith('…') && cap.length <= 60 && !/\s…$/.test(cap));
+  assert.equal(A.captionCut('Short caption.', 60), 'Short caption.');
+});
+
+test('pictureFor: the issue table, then the topic, then the headline; never one id twice in an issue', () => {
+  const T = { embassy: 'wire-embassy-gate', boat_people: 'wire-church-basement', petro_can: 'wire-pumpjacks', oil_pricing: 'wire-pumpjacks', mortgage_deductibility: 'wire-housing-street', gas_tax: 'wire-gas-queue', energy_security: 'wire-gas-queue', referendum: 'wire-rally-hall', inflation_rates: 'wire-bank-front', deficit: 'wire-bank-front', unemployment: 'wire-factory-gate', recession: 'wire-factory-gate', fisheries: 'wire-wharf', west_alienation: 'wire-grain-train', crow_rate: 'wire-grain-train', constitution: 'wire-conference-table', auto_industry: 'wire-assembly-line', acid_rain: 'wire-dead-lake', farm_debt: 'wire-farm-auction', wage_restraint: 'wire-picket', pensions: 'wire-pensioners', cruise: 'wire-airfield', medicare: 'wire-hospital', freedom_of_information: 'wire-hill-snow' };
+  for (const [issueId, id] of Object.entries(T)) assert.equal(A.pictureFor({ issueId }, new Set()), id, issueId);
+  for (const [topic, id] of [['election', 'wire-ballot-count'], ['convention', 'wire-convention-floor'], ['campaign', 'wire-campaign-bus'], ['byelection', 'wire-polling-queue']]) assert.equal(A.pictureFor({ topic }, new Set()), id, topic);
+  assert.equal(A.pictureFor({ headline: 'Senator dies at 81' }, new Set()), 'wire-half-mast');
+  assert.equal(A.pictureFor({ headline: 'Minister resigns over contracts' }, new Set()), 'wire-podium');
+  assert.equal(A.pictureFor({ headline: 'A quiet afternoon' }, new Set()), null);
+  const used = new Set();
+  const a = A.pictureFor({ issueId: 'petro_can', headline: 'Oil price row' }, used);
+  const b = A.pictureFor({ issueId: 'oil_pricing', headline: 'Oil price row' }, used);
+  assert.equal(a, 'wire-pumpjacks');
+  assert.notEqual(b, a, 'the second oil story gets another picture');
+  assert.ok(used.has(a) && used.has(b));
+  const manifest = JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8'));
+  for (const id of A.WIRE_IDS) assert.ok(manifest.some((e) => e.id === id && e.family === 'wire'), `${id} is a wire slot in the manifest`);
+});
+
+test('a whole issue never prints one picture twice, and its front page lists the inside pages as links', () => {
+  const h = A.newspaperIssue(F.ISSUE);
+  const ids = [...h.matchAll(/data-plate="(wire-[a-z-]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, ids.join(', '));
+  assert.match(h, /class="ap-inside np-move"[^]*?data-section="/);
+});

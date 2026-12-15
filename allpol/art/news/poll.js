@@ -2,6 +2,9 @@
 // each pollster with its own mark (FORUM-UX §7). Code computes every number; this only draws them.
 import { esc, n, PARTY } from '../util.js';
 import { shortDate } from './masthead.js';
+import { PARTY_TOKENS } from '../tokens.js';
+// a party's name as text takes the ground's text value for that party (never the fill: orange on paper is 2.5:1)
+const txt = (k) => `fill="${(PARTY_TOKENS[k] || PARTY_TOKENS.OTH).textDay}" style="fill:var(--party-${k}-text, ${(PARTY_TOKENS[k] || PARTY_TOKENS.OTH).textDay})"`;
 
 const PARTIES = ['PC', 'LIB', 'NDP', 'SC', 'OTH'];
 const MARKS = ['circle', 'square', 'diamond', 'triangle', 'cross', 'ring', 'bar', 'star'];
@@ -63,7 +66,7 @@ export function pollChart(poll, opts = {}) {
   // end labels, nudged apart
   ends.sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 11) ends[i].y = ends[i - 1].y + 11;
-  const lab = ends.map((e) => `<text x="${W - pad.r + 6}" y="${n(e.y + 3)}" font-size="10" font-weight="700" fill="${PARTY[e.k].color}">${esc(PARTY[e.k].tag)} ${esc(Math.round(e.v))}</text>`).join('');
+  const lab = ends.map((e) => `<text x="${W - pad.r + 6}" y="${n(e.y + 3)}" font-size="10" font-weight="700" ${txt(e.k)}>${esc(PARTY[e.k].tag)} ${esc(Math.round(e.v))}</text>`).join('');
   const last = P.series[P.series.length - 1];
   const summary = last ? parties.map((k) => `${PARTY[k].tag} ${last.vals[k]}`).join(', ') : 'no data';
   const title = opts.title || `${P.kind === 'aggregate' ? 'Polling average' : (P.pollster || 'Poll')}: ${summary}`;
@@ -77,7 +80,7 @@ function pollBars(P, ks, W, o) {
   const H = rows.length * 26 + 30, mx = Math.max(50, ...rows.map(v)), sc = (W - 108) / mx;
   const body = rows.map((k, i) => {
     const y = 8 + i * 26, w = Math.max(2, v(k) * sc), d = R && R.vals[k] != null ? Math.round(v(k) - R.vals[k]) : 0, c = PARTY[k].color;
-    return `<text x="38" y="${y + 15}" text-anchor="end" font-size="11" font-weight="700" fill="${c}">${esc(PARTY[k].tag)}</text><rect x="44" y="${y + 3}" width="${n(w)}" height="16" fill="${c}"/><text x="${n(50 + w)}" y="${y + 15}" font-size="11" font-weight="700" fill="currentColor">${Math.round(v(k))}${d ? ` (${d > 0 ? '+' : '−'}${Math.abs(d)})` : ''}</text>`;
+    return `<text x="38" y="${y + 15}" text-anchor="end" font-size="11" font-weight="700" ${txt(k)}>${esc(PARTY[k].tag)}</text><rect x="44" y="${y + 3}" width="${n(w)}" height="16" fill="${c}"/><text x="${n(50 + w)}" y="${y + 15}" font-size="11" font-weight="700" fill="currentColor">${Math.round(v(k))}${d ? ` (${d > 0 ? '+' : '−'}${Math.abs(d)})` : ''}</text>`;
   }).join('');
   const t = o.title || `${P.kind === 'aggregate' ? 'Polling average' : (P.pollster || 'Poll')}: ${rows.map((k) => `${PARTY[k].tag} ${v(k)}`).join(', ') || 'no data'}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-pollchart" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title>${body}<text x="44" y="${H - 6}" font-size="9" fill="currentColor" opacity="0.7">${esc(L.label || '')}${R ? ` · change since ${esc(R.label || 'the last poll')}` : ' · a trend line after three readings'}</text></svg>`;

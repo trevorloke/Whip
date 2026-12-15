@@ -63,3 +63,48 @@ test('nameplates fit their column at 190, 390 and 760 with no word split, day an
   } finally { await browser.close(); await srv.close(); }
   assert.deepEqual(errs, []);
 });
+
+/** A seeded desk game, a few weeks in, with Saturday's papers on the rack. */
+export async function startGame(page, srv, { seed = 31, weeks = 4 } = {}) {
+  await page.goto(`${srv.url}?gm=desk&seed=${seed}`);
+  await page.waitForSelector('.ui-title');
+  await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices }; });
+  await page.evaluate(() => { location.hash = '#new/full/5'; });
+  await page.waitForSelector('[data-action="take-oath"]');
+  await page.click('[data-action="take-oath"]');
+  await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 20000 });
+  await page.evaluate(async (n) => { const G = globalThis.__ALLPOL__.game; for (let i = 0; i < 60 && G.state.week < n; i++) { await G.holdWeek(); G.nextWeek(); } }, weeks);
+}
+export const go = async (page, hash, sel) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(sel); await page.waitForTimeout(300); };
+
+test('every front page on the rack runs both columns to the foot: no more than 200px of empty paper', { timeout: 240000 }, async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage();
+  page.setDefaultTimeout(30000);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await startGame(page, srv, { weeks: 6 });
+    await go(page, '#news', '.ui-main');
+    const papers = await page.evaluate(() => [...new Set([...document.querySelectorAll('.ui-main a[href^="#news/paper/"]')].map((a) => a.getAttribute('href')))]);
+    assert.ok(papers.length >= 3, 'several papers on the rack');
+    const gaps = [];
+    for (const href of papers) {
+      await go(page, href, '.ap-issue [data-fp-grid]');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      const r = await page.evaluate(() => {
+        const g = document.querySelector('.ap-issue [data-fp-grid]');
+        const lead = g.querySelector(':scope > .ap-fp-lead'), side = g.querySelector(':scope > .ap-fp-side');
+        const end = (el) => Math.max(...[...el.children].map((c) => c.getBoundingClientRect().bottom), el.getBoundingClientRect().top);
+        const bottom = g.getBoundingClientRect().bottom;
+        return { lead: Math.round(bottom - end(lead)), side: Math.round(bottom - end(side)), cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, pic: !!g.querySelector('.np-pic .pl') };
+      });
+      assert.ok(r.cols > 1, `${href}: two columns at 1280`);
+      if (r.lead > 200 || r.side > 200) gaps.push(`${href}: lead leaves ${r.lead}px, rail leaves ${r.side}px`);
+    }
+    assert.deepEqual(gaps, [], gaps.join('\n'));
+  } finally { await browser.close(); await srv.close(); }
+  assert.deepEqual(errs, []);
+});
