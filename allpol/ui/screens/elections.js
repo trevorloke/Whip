@@ -53,7 +53,7 @@ function results(arg, pick = null) {
   if (e.kind === 'by') {
     const byNames = partyNames(e.ballot.map((c) => c.party).concat(e.formerParty ? [e.formerParty] : []));
     const ballot = e.ballot.map((c) => ({ ...c, who: c.id ? who(c.id) : null, player: c.id === st().player.id }));
-    return `<section class="ui-results ui-results--by"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">By-election · ${esc(e.name)} (${esc(e.prov)})</p><h1>${esc(e.headline)}</h1><p>${esc(e.reading)}</p></header>${nav}
+    return `<section class="ui-results ui-results--by g-studio sb-stage sb-watch"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">By-election · ${esc(e.name)} (${esc(e.prov)})</p><h1>${esc(e.headline)}</h1><p>${esc(e.reading)}</p></header>${nav}
     <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${art.ridingCard({ id: e.ridingId, name: e.name, prov: e.prov, ballot, prev: e.formerParty ? { winner: e.formerParty } : null, margin: e.margin, marginVotes: e.marginVotes ?? marginOf(e.ballot), names: byNames, cand: (c) => candLink(c, e.ridingId), heading: 'h3' })}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. <a href="#nomination">Choose what comes next: run here again, go home, or go back to your old work ›</a>'}</b></p>` : ''}</div>
     <div class="ui-panel"><h2>Swing since ${esc(e.swingSince || '1979')}</h2>${voteMeters(e.ballot.map((c) => [c.party, c.pct]), e.swing, byNames)}<p class="ui-dim" data-margin>Margin: ${esc(marginText(e.margin, e.marginVotes ?? marginOf(e.ballot)))}.</p></div></div>
     ${e.debrief ? `<div class="ui-panel"><h2>What it means for each party</h2>${debriefs(e.debrief, mine)}</div>` : summaryNote()}</section>`;
@@ -64,7 +64,7 @@ function results(arg, pick = null) {
   const gains = Object.entries(e.gains || {}).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
   const chip = (p) => `<span class="sb-chip" style="--m:${art.markOf(p)}">${esc(NM(p))}</span>`;
   const changes = e.changes.slice(0, 40).map((c) => `<li class="sb-ft"><span class="sb-ft-r"><b>${esc(c.name)}</b> <small>${esc(PROV[c.prov] || c.prov)}</small></span><span class="sb-ft-chips">${chip(c.from)}<span class="sb-ft-arrow" aria-hidden="true">→</span><span class="ui-sr"> to </span>${chip(c.to)}</span><small class="sb-ft-n">${c.loser ? `${esc(c.loser)} defeated · ` : ''}margin ${esc(pts(c.margin))} points</small></li>`).join('');
-  return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(ordinalNum(e.parliament))} Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changed ?? e.changes.length))} changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PL(e.oldGov))} are out.` : ''}</p></header>${hqPlate(e)}${nav}
+  return `<section class="ui-results g-studio sb-stage sb-watch"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(ordinalNum(e.parliament))} Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changed ?? e.changes.length))} changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PL(e.oldGov))} are out.` : ''}</p></header>${hqPlate(e)}${nav}
   <div class="g-studio sb-stage sb-results-board"><h2>The new House</h2>${houseBoard(e.seats, { prev: e.prevSeats || null, vote: e.vote })}</div>
   <div class="ui-wrap-grid sb-results-grid"><div class="ui-panel"><h2>The popular vote</h2>${voteMeters(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]), e.swing, names)}<p class="ui-dim">The tick marks the last election; the change is beside the share.</p></div>
   <div class="ui-panel"><h2>Province by province</h2>${art.provinceBars({ provs: e.provs, home: e.mine ? W().ridingById[e.mine.id]?.prov : null, names: Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v])) })}</div></div>
@@ -165,7 +165,7 @@ export function campaignPanel(c) {
 
 function polls() {
   const b = g().view('polls');
-  return `<section class="ui-polls"><header class="ui-pagehead"><h1>The polling brief</h1><p>${esc(weekOfLabel(b.week))}. National, regional, leaders and issues, with what each party's strategists should do next.</p></header>
+  return `<section class="ui-polls g-studio sb-stage sb-watch"><header class="ui-pagehead"><h1>The polling brief</h1><p>${esc(weekOfLabel(b.week))}. National, regional, leaders and issues, with what each party's strategists should do next.</p></header>
   ${campaignPanel(g().view('desk').campaign)}<div class="ui-panel ui-polls-hero"><h2>The polling average</h2>${pollHero('polls-hero')}</div><div class="ui-panel">${pollsPanel(b, { full: true })}</div><p class="ui-more-link"><a href="#pulse">The Pulse: poll chart and seat map ›</a> · <a href="#results">Election results ›</a></p></section>`;
 }
 

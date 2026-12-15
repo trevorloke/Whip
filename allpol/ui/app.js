@@ -111,11 +111,12 @@ export async function render() {
     if (inGame) mountShell(root);
     mountCharts(root);
     stampsIn(root);
+    const mainHead = oneHeading(root);
     if (!S.keepScroll) {
       window.scrollTo(0, 0); enter(root.querySelector('#ui-main'));
       // a new page: say only its title (the root is no live region) and put focus on its heading
       if (S.route.name !== prevRoute || newPage) {
-        const h = root.querySelector('#ui-main h1') || root.querySelector('h1');
+        const h = mainHead;
         const say = document.getElementById('ui-announce');
         if (say) say.textContent = (h?.textContent || document.title || '').trim().replace(/\s+/g, ' ');
         if (h && !document.querySelector('.ui-waiting')) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -124,6 +125,19 @@ export async function render() {
     S.keepScroll = false;
   } finally { rendering = false; }
   if (again) { again = false; S.keepScroll = true; await render(); }
+}
+
+// One page, one level-one heading: the page's own title. Mastheads and boards drawn inside a page step down to
+// level two; a page that draws no h1 lends that level to its first heading.
+function oneHeading(root) {
+  const main = root.querySelector('#ui-main') || root;
+  const all = [...main.querySelectorAll('h1')];
+  const first = all.find((h) => !h.classList.contains('ap-mh-name')) || all[0];
+  for (const h of all) if (h !== first) { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); }
+  if (first) return first;
+  const lend = main.querySelector('h2, h3, [role="heading"]');
+  if (lend) { lend.setAttribute('role', 'heading'); lend.setAttribute('aria-level', '1'); }
+  return lend;
 }
 
 function shell(body) {
@@ -152,15 +166,13 @@ function shell(body) {
   const tools = `<div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('house', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn ui-setbtn" href="#settings" aria-label="Settings">${art.icon('gear', { size: 18 })}<span class="ui-long">Settings</span></a></div>`;
   // the poster header belongs to the forum index; every other page carries a slim nameplate so the page starts at once
   const poster = cur === 'index';
-  const head = poster
-    ? `<header class="ui-hero pr-hero${desk.sitting ? ' is-sitting' : ''}">${heroScene({ plate: true, mood: heroMood({ month: Number(String(isoOf(s.week, 2)).slice(5, 7)) - 1, sitting: !!desk.sitting, night: !!s.ending || prefs.theme === 'night' }) })}
-    <div class="pr-hero-band"><a class="ui-brand" href="#index" aria-label="AllPol: the forum index"><span class="ui-wordmark">AllPol</span><span class="ui-brand-sub">${esc(parl)} · Ottawa</span></a>
-    ${tools}
-    <div class="ui-datecard"><p class="ui-datecard-k">This turn</p><p class="ui-datecard-d">${esc(turnOfLabel(s.week))}</p><p class="ui-datecard-s">${esc(sits)} · ${hours}${me ? ` · <a href="#career" class="ui-datecard-me">${esc(me.name)}</a>` : ''}</p></div></div>
-  </header>`
-    : `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
+  // one nameplate on every screen; the index alone hangs the season's picture under it
+  const plateHead = `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
     <p class="pr-plate-folio"><span>${esc(turnOfLabel(s.week))}</span> <span><span class="pr-l">${esc(parl)}</span><span class="pr-s">${esc(parl.replace(/^The /, ''))}</span></span> <span><span class="pr-l">${esc(sits)}</span><span class="pr-s">${desk.sitting ? 'Sitting' : 'Recess'}</span></span> <span class="pr-plate-hours">${hours}</span></p>
     ${tools}</header>`;
+  const head = poster
+    ? `${plateHead}<header class="ui-hero pr-hero pr-hero--band${desk.sitting ? ' is-sitting' : ''}" aria-label="${esc(`${parl}, Ottawa`)}">${heroScene({ plate: true, mood: heroMood({ month: Number(String(isoOf(s.week, 2)).slice(5, 7)) - 1, sitting: !!desk.sitting, night: !!s.ending || prefs.theme === 'night' }) })}</header>`
+    : plateHead;
   // the margin: beside the page on a wide screen. On a narrow one only the index carries it whole; every other page
   // gets a slim strip (hours, what is on the desk, End the turn) that opens it as a drawer.
   // a stage screen (election night, a by-election, a division, the campaign and the convention floor) gives up the

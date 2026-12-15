@@ -460,3 +460,30 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .ui-waiting-foot { position: static; }
 .ui-waiting { scroll-padding-bottom: 0; }
 .ui-waiting-wire li.is-quiet { color: var(--a-ink2, #4A453D); font-style: italic; }
+
+/* repair: the preview frame is the size of the poster in it, and lifts softly instead of a hard offset shadow */
+.ui-life-poster { max-width: none; width: fit-content; margin: 0 auto; border: 0; box-shadow: none; background: transparent; }
+.ap-sprint, .ap-presskit { box-shadow: var(--lift-1); }
+.ap-flip { justify-items: center; }
+.pr-blankposter { min-height: 0; padding: 16px; background: var(--p-bond); border: 1px solid var(--p-rule); color: var(--p-ink2); }
+.pr-blankposter svg { width: 120px; height: auto; opacity: .45; }
+
+/* Repairs: every small key and pill still offers a 44px target. */
+.ui-btn--small, .ap-btn--small, .ui-pill--sm { min-height: 44px; }
+
+/* Repairs: My Office reads as a desk of printed things, not a web form. One container style on the page (the ruled
+   section); each invitation is a card on bond; the keys are typed lines, and ink fill is kept for the one
+   consequential action (End the turn) and for a chosen state. */
+.pr-desk .ui-btn:not(.ui-btn--gold):not(.is-on), .pr-desk .ui-pill:not(.is-on) { text-transform: none; letter-spacing: 0; font-weight: 600; box-shadow: none; border-width: 1px; background: var(--p-bond); color: var(--p-ink); }
+.pr-desk .ui-invites ul { gap: 10px; }
+.pr-desk .ui-invites li { background: var(--a-bond); color: var(--a-ink); border: 0; border-left: 4px solid var(--a-rule, #857C68); border-radius: 2px; box-shadow: var(--lift-1); padding: 10px 12px; }
+.pr-desk .ui-invites li .ui-dim { color: var(--a-ink2); }
+.pr-desk .ui-invites li.is-yes { background: var(--a-bond); border-left-color: var(--a-green); }
+.pr-desk .ui-invites li.is-no { opacity: 1; background: var(--a-bond); color: var(--a-ink2); text-decoration: line-through; text-decoration-thickness: 1px; }
+.pr-desk .ui-invites li .ui-btn { background: var(--a-bond); color: var(--a-ink); border-color: var(--a-ink); }
+.pr-desk .ui-presets { letter-spacing: .08em; }
+.pr-desk .ui-suggest, .pr-desk .ui-panel--write, .pr-desk .pr-traybox { border-style: solid; }
+.pr-desk .ui-panel .ui-panel { box-shadow: none; }
+.pr-desk .ui-empty-plan { border: 0; border-left: 2px solid var(--p-rule); padding: 4px 0 4px 12px; background: transparent; color: var(--p-ink2); }
+/* Repairs: the career frame is the size of the portrait it holds */
+.ui-career-grid > .ui-poster { justify-self: start; width: fit-content; max-width: 100%; }

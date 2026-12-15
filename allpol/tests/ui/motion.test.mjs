@@ -109,7 +109,7 @@ test('the sunburst never intercepts a click, and only the four big moments earn 
     assert.equal(r.hitBurst, false, 'a click passes through the burst');
     assert.equal(r.dur, '1.2s');
     // a key under the burst still works
-    const link = page.locator('a[href="#settings"], a[href^="#office"]').first();
+    const link = page.locator('a[href="#settings"]:visible, a[href^="#office"]:visible').first();
     await page.evaluate(async () => { const d = await import(new URL('ui/kit/delight.js', location.href)); d.sunburst('A NEW LEADER', { moment: 'leader', key: `t2:${Date.now()}` }); });
     await link.click({ timeout: 3000 });
     await page.waitForFunction(() => /#(settings|office)/.test(location.hash));

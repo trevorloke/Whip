@@ -118,18 +118,16 @@ for (const width of [390, 1280]) {
         assert.equal(await page.locator('.ui-layout > .ui-side .ui-sidecard--hours a[href="#office/end"]').count(), 1, 'the turn and End the turn stay');
       }
 
-      // the index keeps the poster and the whole margin, at any width
+      // the index keeps the same nameplate, the season's picture under it and the whole margin, at any width
       await go(page, '#index', '.ui-boards');
       assert.equal(await page.locator('header.ui-hero').count(), 1);
-      assert.equal(await page.locator('.pr-plate').count(), 0);
+      assert.equal(await page.locator('.pr-plate').count(), 1, 'one nameplate on every screen, the index too');
+      assert.equal(await page.locator('.ui-datecard').count(), 0, 'no boxed date card repeating the margin');
       assert.equal(await page.locator('.pr-strip').count(), 0);
       assert.ok(await page.locator('.ui-layout > .ui-side .ui-sidecard--hours').isVisible());
       const who = page.locator('.ui-layout > .ui-side .ui-who li');
       assert.ok(await who.count() >= 1 && await who.count() <= 4, 'People to know: four at most');
       assert.equal(await page.locator('.ui-layout > .ui-side a.ui-who-more[href="#rolodex"]').count(), 1, 'with a way to the Rolodex');
-      // the date card never lies over the leaf roundel
-      const clash = await page.evaluate(() => { const r = document.querySelector('.ui-hero-roundel'); const c = document.querySelector('.ui-datecard'); if (!r || getComputedStyle(r).display === 'none') return false; const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(); return !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top); });
-      assert.equal(clash, false, 'the date card leaves the roundel clear');
       assert.equal(await page.locator('.ui-foot').innerText().then((x) => /fiction/i.test(x)), false, 'no notice in the footer');
       assert.equal(await page.locator('.ui-foot a[href="#settings"]').count(), 1);
       assert.deepEqual(t.problems, []);

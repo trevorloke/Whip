@@ -55,7 +55,7 @@ export const WIRE = { hold: 6000, perChar: 14, maxType: 900 };
 let wireTimer = null;
 /**
  * mountWire(root, {reduced}) → starts the stepping line under a freshly drawn shell: a headline types on, holds six
- * seconds and gives way to the next. It waits while the pointer or the keyboard is on the strip, the Next key steps
+ * seconds and gives way to the next, once through the list and no more. It waits while the pointer or the keyboard is on the strip, the Next key steps
  * by hand, and under reduced motion nothing types and nothing moves until that key is pressed.
  */
 export function mountWire(root, o = {}) {
@@ -85,8 +85,10 @@ export function mountWire(root, o = {}) {
   el.addEventListener('focusout', () => { setTimeout(() => { held = el.contains(document.activeElement) || el.matches(':hover'); }, 0); });
   next?.addEventListener('click', () => show(at + 1, true));
   if (o.reduced) return;
+  // one pass through the headlines and the line stays put (WCAG 2.2.2): the Next key steps on by hand after that
+  let stepped = 0;
   wireTimer = setInterval(() => {
     if (!el.isConnected) { clearInterval(wireTimer); wireTimer = null; return; }
-    if (!held && !document.hidden) show(at + 1, true);
+    if (!held && !document.hidden) { show(at + 1, true); if (++stepped >= items.length - 1) { clearInterval(wireTimer); wireTimer = null; } }
   }, WIRE.hold);
 }

@@ -83,9 +83,10 @@ function centreBlock(k, x = 150, y = 150, w = 112, opts = {}) {
   s += R(x - w, y - 40, w * 2, 40, I);
   s += Pa(`M${x - w},${y - 40} L${x - w + 6},${y - 50} H${x + w - 6} L${x + w},${y - 40}Z`, opts.roof || I);
   for (const px of [x - w, x - w * 0.55, x + w * 0.55 - 16, x + w - 16]) s += R(px, y - 54, 16, 54, I) + Pa(`M${px},${y - 54} L${px + 8},${y - 66} L${px + 16},${y - 54}Z`, opts.roof || I);
+  // the shade of the east wing goes under its windows, so both wings' windows read the same
+  s += R(x + 4, y - 40, w - 4, 40, S);
   s += Wn(x - w + 22, y - 34, Math.floor((w - 40) / 10), 2, 10, 16, 4, 10, opts.lit || W, true);
   s += Wn(x + 22, y - 34, Math.floor((w - 40) / 10), 2, 10, 16, 4, 10, opts.lit || W, true);
-  s += R(x + 4, y - 40, w - 4, 40, S);
   s += `<g transform="translate(${x},${y}) scale(${opts.scale || 0.84})">${towerGroup({ ink: I, paper: opts.lit || W, roof: opts.copper || W, flag: opts.flag || W, shade: S })}</g>`;
   return s;
 }
@@ -163,6 +164,15 @@ const PLACES = {
   },
   'voter-queue': (k) => R(150, 56, 150, 94, k.I) + Pa('M146,56 L224,30 L304,56Z', k.I) + Wn(164, 70, 6, 2, 22, 30, 12, 18, k.W) + R(170, 120, 24, 30, k.T) + R(204, 120, 30, 12, k.W) + R(0, 150, 300, 50, k.W) + crowd(20, 170, 156, k, k.I, 14) + bush(40, 120, 26, k.T) + R(150, 56, 150, 94, k.S),
   ledger: (k) => R(20, 26, 260, 144, k.T) + Pa('M50,60 L150,70 L250,60 V150 L150,160 L50,150Z', k.W) + L('M150,70 V160', k.I, 2) + Array.from({ length: 7 }, (_, i) => L(`M60,${82 + i * 10} L140,${88 + i * 10} M160,${88 + i * 10} L240,${82 + i * 10}`, k.I, 1)).join('') + L('M100,70 V150', k.T, 2) + L('M200,70 V150', k.T, 2) + Pa('M50,150 L150,160 L250,150 V156 L150,166 L50,156Z', k.I) + R(150, 70, 100, 90, k.S),
+  // the organiser's ground: a street of lawn signs, a house behind, the clipboard of the canvass in front (no lettering)
+  'lawn-sign': (k) => R(20, 26, 260, 144, k.T) + R(20, 128, 260, 42, k.S) + L('M20,128 H280', k.I, 2) + Pa('M150,128 V82 L190,54 L230,82 V128Z', k.I) + R(178, 92, 24, 20, k.W) + R(196, 108, 12, 20, k.W)
+    + [40, 96].map((x) => R(x - 2, 80, 48, 34, k.I) + R(x, 82, 44, 30, k.W) + R(x + 6, 92, 32, 8, k.I) + R(x + 20, 114, 4, 30, k.I)).join('')
+    + R(234, 100, 44, 58, k.I) + R(238, 110, 36, 44, k.W) + R(248, 96, 16, 8, k.I) + L('M244,122 H268 M244,132 H268 M244,142 H258', k.I, 2),
+  // the lobbyist's lunch: a table for two under a hanging lamp, two chairs drawn back
+  'lunch-table': (k) => R(20, 26, 260, 144, k.T) + R(20, 150, 260, 20, k.I) + L('M150,26 V48', k.I, 2) + Pa('M132,62 L150,46 L168,62Z', k.I) + R(138, 62, 24, 4, k.W)
+    + Pa('M78,108 L66,146 H234 L222,108Z', k.W) + L('M78,108 L66,146 H234 L222,108Z', k.I, 2) + R(146, 146, 8, 6, k.I)
+    + C(112, 104, 10, k.I) + C(112, 104, 6, k.W) + C(188, 104, 10, k.I) + C(188, 104, 6, k.W) + Pa('M146,82 h8 l-2,14 h-4Z', k.I) + R(149, 96, 2, 10, k.I)
+    + R(34, 70, 14, 80, k.I) + R(34, 110, 34, 8, k.I) + R(60, 118, 6, 32, k.I) + R(252, 70, 14, 80, k.I) + R(232, 110, 34, 8, k.I) + R(234, 118, 6, 32, k.I),
   typewriter: (k) => R(20, 26, 260, 144, k.T) + R(200, 26, 4, 100, k.I) + Wn(208, 30, 1, 8, 0, 12, 70, 6, k.W) + Pa('M70,150 L84,96 H216 L230,150Z', k.I) + R(96, 60, 108, 30, k.W) + R(88, 86, 124, 10, k.I) + C(84, 91, 6, k.I) + C(216, 91, 6, k.I) + Wn(96, 110, 9, 3, 12, 11, 7, 6, k.W) + R(30, 150, 240, 20, k.I) + C(254, 140, 10, k.W) + R(150, 96, 80, 54, k.S),
 };
 // the hill in its four moods: the same drawing, a different spot and sky
@@ -172,7 +182,7 @@ const ANCHORS = { national: 'blue', private: 'red', telejournal: 'green' };
 const TINT_OF = {
   hill: 'blue', corridor: 'ochre', chamber: 'green', 'red-chamber': 'red', 'oak-door': 'ochre', 'mansard-block': 'green', street: 'blue', 'press-desks': 'ochre', 'lamp-street': 'ochre',
   booth: 'red', bank: 'green', court: 'green', terminal: 'blue', gate: 'green', 'ballot-boxes': 'blue', bar: 'ochre', 'station-hall': 'ochre', rotunda: 'ochre', 'office-desk': 'green',
-  storefront: 'red', 'phone-table': 'red', fireplace: 'red', horseshoe: 'blue', legislature: 'green', 'stacking-chairs': 'ochre', boardroom: 'blue', wharf: 'blue', spire: 'green',
+  'lawn-sign': 'green', 'lunch-table': 'red', storefront: 'red', 'phone-table': 'red', fireplace: 'red', horseshoe: 'blue', legislature: 'green', 'stacking-chairs': 'ochre', boardroom: 'blue', wharf: 'blue', spire: 'green',
   'town-hall': 'red', streetcar: 'red', elevator: 'ochre', pumpjack: 'ochre', port: 'blue', 'bush-plane': 'blue', 'tally-board': 'red', arena: 'red', ballroom: 'ochre',
   'dispatch-box': 'green', bus: 'green', lecterns: 'blue', 'bell-door': 'green', 'printing-press': 'ochre', 'anchor-desk': 'blue', dome: 'green', 'jet-wing': 'blue', 'gas-pump': 'red',
   puzzle: 'red', 'voter-queue': 'ochre', ledger: 'green', typewriter: 'ochre',
@@ -189,7 +199,7 @@ const LABEL = {
   pumpjack: 'Pumpjacks in a field', port: 'A harbour under the mountains', 'bush-plane': 'A float plane on a northern lake', 'tally-board': 'A results board in a studio', arena: 'An arena set for a convention',
   ballroom: 'A hotel ballroom with balloons', 'dispatch-box': 'A briefcase and papers on a table', bus: 'A campaign bus on the highway', lecterns: 'Three lecterns in a studio', 'bell-door': 'The division bell by the chamber door',
   'printing-press': 'A rotary press', 'anchor-desk': 'A newscast studio desk', dome: 'A white capitol dome', 'jet-wing': 'An airliner wing above the clouds', 'gas-pump': 'Gasoline pumps', puzzle: 'A map of the country as puzzle pieces',
-  'voter-queue': 'Voters waiting outside a school', ledger: 'An open ledger', typewriter: 'A typewriter on a desk',
+  'voter-queue': 'Voters waiting outside a school', ledger: 'An open ledger', typewriter: 'A typewriter on a desk', 'lawn-sign': 'Lawn signs on a residential street and a canvasser\'s clipboard', 'lunch-table': 'A lunch table for two under a hanging lamp',
 };
 
 /** Every cut name, including the hill's moods (hill-day …) and the three newscast dresses (anchor-desk-national …). */

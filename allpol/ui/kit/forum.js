@@ -13,7 +13,8 @@ const unframe = (body) => (Array.isArray(body) ? body : String(body ?? '').split
 const paras = (body) => (Array.isArray(body) ? body : String(body ?? '').split(/\n{2,}/)).filter((p) => p !== '' && p != null).map((p) => `<p>${esc(p)}</p>`).join('');
 // The party beside a name is a colour stripe and the party's real logo, never a code: the full name is in the title
 // and the aria-label (the written party stays in the author sidebar and on the person's page).
-export const ptag = (w) => (w && w.party && PARTY[w.party] ? `<span class="ui-pdot ui-pdot--${esc(w.party)}" role="img" title="${esc(PARTY[w.party].name)}" aria-label="${esc(PARTY[w.party].name)}">${emblem(w.party, { size: 15 })}</span>` : '');
+// the party's real logo at 20px, no stripe beside it; a person with no party keeps the slot empty so rows line up
+export const ptag = (w) => (w && w.party && PARTY[w.party] ? `<span class="ui-pdot ui-pdot--${esc(w.party)}" role="img" title="${esc(PARTY[w.party].name)}" aria-label="${esc(PARTY[w.party].name)}">${emblem(w.party, { size: 20 })}</span>` : '<span class="ui-pdot ui-pdot--none" aria-hidden="true"></span>');
 /** "Joe Clark" with his party's stripe and logo: a name links to the person's file (FORUM-UX §8). */
 export function nameTag(w, o = {}) {
   if (!w) return '<span class="ui-name">the notice board</span>';
@@ -135,7 +136,7 @@ export function postActions(p, list, o = {}) {
   const key = (id) => {
     const mine = (id === 'hear' && o.heard) || (id === 'heckle' && p.shamed);
     const n = id === 'hear' ? hear + (mine ? 1 : 0) : id === 'heckle' ? heck : null;
-    const cls = id === 'hear' ? `ui-btn ui-btn--ink pr-hear${mine ? ' is-on' : ''}` : id === 'reply' || id === 'heckle' ? `pr-textkey${mine ? ' is-on' : ''}` : 'pr-morekey';
+    const cls = id === 'hear' ? `ui-btn pr-hear${mine ? ' is-on' : ''}` : id === 'reply' || id === 'heckle' ? `pr-textkey${mine ? ' is-on' : ''}` : 'pr-morekey';
     return `<button type="button" class="${cls}" data-action="${esc(id)}" data-post="${esc(p.id || '')}"${id === 'hear' ? ` aria-pressed="${mine ? 'true' : 'false'}" title="A public nod, like a like: the author thinks a little better of you, and it lends the post weight."` : id === 'heckle' ? ` aria-pressed="${mine ? 'true' : 'false'}" title="A public heckle: the author thinks less of you, and your whip or the Gallery notices."` : ''}>${esc(ACT[id] || id)}${id === 'hear' ? ` <b data-out="n">${n ? n : ''}</b>` : n ? ` <b data-out="n">${n}</b>` : ''}</button>`;
   };
   const front = ['hear', 'reply', 'heckle'].filter((x) => ids.includes(x));
@@ -227,7 +228,7 @@ export function thread(t, o = {}) {
   const start = ((Number(x.page) || 1) - 1) * (o.perPage || 15);
   const posts = (x.posts || []).map((p, i) => post(p, { n: start + i + 1, heard: o.heard && o.heard.has(p.id) })).join('');
   const pg = pager(x.page, x.pages, o.base);
-  return `<section class="ui-thread" data-thread="${esc(x.id || '')}"><header class="ui-thread-head">${crumbs(x.crumbs || [])}<div class="ui-thread-tags">${boardTile(x.board && x.board.id, { size: 34 })}${(x.tags || []).filter((tg) => tg !== 'Sticky' && !String(x.title || '').toLowerCase().includes(String(tg).toLowerCase())).map(tagChip).join('')}${x.stage ? `<span class="ui-stage">${esc(x.stage)}</span>` : ''}</div><h1 class="ui-thread-title">${esc(x.title || '')}</h1>${floor}</header>${x.lead || ''}${pg}<div class="ui-posts">${posts}</div>${pg}${x.locked ? `<p class="ui-thread-locked">${icon('lock', { size: 16 })} This thread is closed.</p>` : ''}</section>`;
+  return `<section class="ui-thread" data-thread="${esc(x.id || '')}"><header class="ui-thread-head">${crumbs(x.crumbs || [])}<div class="ui-thread-tags">${(x.tags || []).filter((tg) => tg !== 'Sticky' && !String(x.title || '').toLowerCase().includes(String(tg).toLowerCase())).map(tagChip).join('')}${x.stage ? `<span class="ui-stage">${esc(x.stage)}</span>` : ''}</div><h1 class="ui-thread-title">${esc(x.title || '')}</h1>${floor}</header>${x.lead || ''}${pg}<div class="ui-posts">${posts}</div>${pg}${x.locked ? `<p class="ui-thread-locked">${icon('lock', { size: 16 })} This thread is closed.</p>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ side cards

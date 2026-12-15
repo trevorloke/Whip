@@ -57,7 +57,7 @@ function slipView(id) {
   const from = slipFrom(x);
   const A = x.aide || null;
   const note = A?.text ? `<blockquote class="ui-away-sent"><p>${esc(A.text)}</p><cite>${A.held ? 'A holding reply, sent' : A.declined ? 'Declined' : 'Answered'} in your name by ${esc(A.name)}, your ${esc(A.title)}${A.held ? '. It still waits for your own answer.' : ''}</cite></blockquote>` : '';
-  return `<section class="ui-pm-slip"><p class="ui-kicker"><a href="#pm">Messages</a></p>${art.envelope({ kind: 'slip', from: from?.name, of: from?.role, who: from, text: slipBody(x), callBack: true, time: weekOfLabel(s.week) })}
+  return `<section class="ui-pm-slip"><p class="ui-kicker"><a href="#pm">Messages</a></p><h1 class="sb-sr">${esc(`A message from ${from?.name || 'the switchboard'}`)}</h1>${art.envelope({ kind: 'slip', from: from?.name, of: from?.role, who: from, text: slipBody(x), callBack: true, time: weekOfLabel(s.week) })}
   ${note}
   <div class="ui-tray-acts">${x.answered ? `<p class="ui-ok">${A?.text ? `Answered for you by ${esc(A.name)}.` : A?.filed ? `Read and filed by ${esc(A.name)}.` : 'Answered.'}</p>${A?.threadId ? `<a class="ui-btn ui-btn--small" href="#pm/${esc(A.threadId)}">The record ›</a>` : ''}` : slipOptions(x).map((o) => `<button type="button" class="ui-btn${o.id === 'R-call' ? ' ui-btn--gold' : ''}" data-action="slip" data-slip="${esc(x.id)}" data-opt="${esc(o.id)}">${esc({ 'R-call': 'Call back now', 'R-ignore': 'Ignore it' }[o.id] || o.label.charAt(0).toUpperCase() + o.label.slice(1))}</button>`).join('')}</div></section>`;
 }
@@ -91,7 +91,7 @@ function convo(id) {
   const ch = CHANNELS[t.channel] || {};
   const open = t.status === 'open';
   const menus = (t.menus || []).filter((m) => !(t.dealsAccepted || []).includes(m));
-  return `<section class="ui-convo"><p class="ui-kicker"><a href="#pm">Messages</a> · ${esc(ch.label || t.channel)}${t.privacy === 'private' ? ' · private' : ' · on the record'}</p>
+  return `<section class="ui-convo"><p class="ui-kicker"><a href="#pm">Messages</a> · ${esc(ch.label || t.channel)}${t.privacy === 'private' ? ' · private' : ' · on the record'}</p><h1 class="sb-sr">${esc(t.topic || ch.label || 'A conversation')}</h1>
   ${art.conversation({ id: t.id, channel: t.channel, with: others, title: t.topic || ch.label, venue: t.venue, messages: msgs })}
   ${lastNpc ? `<p class="ui-mood">${art.face(lastNpc.who, { size: 'xs', expression: lastNpc.who?.expression })} ${esc(lastNpc.who?.name || '')} seems ${esc(lastNpc.who?.mood || 'guarded')}.${t.with?.regard ? ` Regard: <b>${esc(t.with.regard.label)}</b>.` : ''}</p>` : ''}
   <div class="ui-stream-bubble" data-out="pm-stream" hidden></div>

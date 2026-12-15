@@ -82,7 +82,7 @@
 .ap-seat.is-standing .ap-member { transform: scale(1.7); stroke: #fff; stroke-width: 1.6; filter: drop-shadow(0 1px 2px #000c); }
 .ap-seat.is-standing.is-counted .ap-member { transform: scale(1.15); stroke: #141820; stroke-width: .8; filter: none; }
 .ap-seat:not(.is-standing) .ap-yes, .ap-seat:not(.is-standing) .ap-no { opacity: 0; }
-.ap-chamber .ap-me-ring { animation: ap-glow 1.6s ease-in-out infinite; }
+.ap-chamber .ap-me-ring { animation: ap-glow 1.6s ease-in-out 1; }   /* once: nothing loops but the on-air dot */
 @keyframes ap-glow { 50% { stroke-opacity: .35; } }
 
 /* == papers (shared newsprint) */
@@ -708,3 +708,9 @@
 /* the party beside a name: a stripe in the party's colour and its logo, no letters */
 .ap-pdot { display: inline-flex; align-items: center; gap: 0; padding-left: 3px; border-left: 3px solid var(--oth); vertical-align: -3px; line-height: 0; }
 .ap-pdot--PC { border-color: var(--pc); } .ap-pdot--LIB { border-color: var(--lib); } .ap-pdot--NDP { border-color: var(--ndp); } .ap-pdot--SC { border-color: var(--sc); }
+/* the chamber's room labels are too small in the plan: hidden there, set in the HTML key under it */
+.ap-chamber .ap-ch-lab { display: none; }
+.ap-chamber-key { list-style: none; margin: 8px 0 0; padding: 8px 12px; display: grid; gap: 2px; font: 400 14px/20px var(--f-sans, Archivo, sans-serif); background: var(--p-bond, #FBF8EF); color: var(--p-ink2, #544E45); }
+.ap-chamber-key b { color: var(--p-ink, #1B1A17); font-weight: 700; }
+.g-studio .ap-chamber-key { background: var(--s-bg2, #18244A); color: var(--s-dim, #B9C0D4); }
+.g-studio .ap-chamber-key b { color: var(--s-text, #F5EFE0); }

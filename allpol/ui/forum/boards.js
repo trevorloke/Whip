@@ -490,7 +490,7 @@ function welcomeThread(c) {
   const pos = c.p.position || 'mp', wks = (c.s.settings?.turnWeeks ?? 2) >= 2 ? 2 : 1;
   const hrs = c.p.hours?.budget || 112;
   const acts = firstActions(c);
-  const figure = `<ol class="ui-first-acts">${acts.map(([href, label]) => `<li><a class="ui-btn ui-btn--small" data-first-act href="${esc(href)}">${esc(label)} ›</a></li>`).join('')}</ol>`;
+  const figure = `<ol class="ui-first-acts">${acts.map(([href, label]) => `<li><a class="pr-memo-link" data-first-act href="${esc(href)}">${esc(label)} ›</a></li>`).join('')}</ol>`;
   const from = welcomeFrom(c);
   const host = welcomeHost(c);
   return { id: 'cl-welcome', title: 'Welcome: read this first', starter: host, week: 1, sticky: true, tags: ['Sticky'], posts: [

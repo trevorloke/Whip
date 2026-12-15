@@ -43,6 +43,9 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
         document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove());
         if (!document.getElementById('t-no-overlays')) { const st = document.createElement('style'); st.id = 't-no-overlays'; st.textContent = '.ui-burst, #ui-toasts { display: none !important; }'; document.head.appendChild(st); }
       });
+      // one level-one heading per page, so a screen reader lands on the page's own title
+      const h1s = await page.evaluate(() => { const m = document.querySelector('#ui-main') || document.getElementById('ui-root'); return [...m.querySelectorAll('h1, [role="heading"][aria-level="1"]')].filter((h) => !(h.tagName === 'H1' && h.getAttribute('aria-level') && h.getAttribute('aria-level') !== '1')).length; });
+      if (h1s !== 1) findings.push({ route, look: '-', width: 0, path: 'headings', text: `${h1s} level-one headings (wants exactly one)`, ratio: 0, need: 0 });
       for (const [w, h] of WIDTHS) {
         await page.setViewportSize({ width: w, height: h });
         for (const lk of LOOKS) {

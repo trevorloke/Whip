@@ -108,7 +108,7 @@ function page(n) {
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
   <a class="ui-life-strip" href="#ui-story" data-action="to-story">${miniFace(c)}<b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
   <div class="ui-life-cols"><div class="ui-life-q">${body}${need}${nav}</div>
-  <aside class="ui-life-page" id="ui-story" aria-label="Your story so far">${storyPage(c, out)}</aside></div></section>`;
+  <aside class="ui-life-page" id="ui-story" aria-label="Your story so far">${storyPage(c, out, n)}</aside></div></section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the page that writes itself
@@ -131,7 +131,7 @@ function poster(c) {
   const look = lookOf(c);
   const name = c.name || 'Your name';
   // nothing is drawn for the player before they have said anything: no face, no party colours
-  if (!String(c.name || '').trim() && !c.life?.styled && !c.position && !c.look) return '<figure class="ui-life-blank"><b>?</b><span>Your likeness goes here</span></figure>';
+  if (!String(c.name || '').trim() && !c.life?.styled && !c.position && !c.look) return `<figure class="ui-life-blank pr-blankposter">${art.silhouette({ px: 120, label: 'A likeness not yet drawn' })}<span>Your likeness goes here</span></figure>`;
   // no face is guessed: until a title (or man or woman) is chosen, a plain silhouette in the party's colour
   if (!c.look && !c.life?.styled && !c.gender) return silhouette(c, name);
   // a banner not yet chosen: the portrait alone, on plain card
@@ -142,7 +142,7 @@ function poster(c) {
   }
   return art.posterPreview(look, { party: c.party || 'PC', name, riding: c.ridingDeferred ? '' : r?.name || '', slogan: c.slogan || slogan(c), size: 'large', flip: true });
 }
-function storyPage(c, out) {
+function storyPage(c, out, n = 1) {
   const meta = c.bioMeta;
   const tabs = [['life', 'Life story'], ['paper', 'The paper back home'], ['kit', 'Press kit']];
   // a page stays blank until there is a name to write about
@@ -153,9 +153,13 @@ function storyPage(c, out) {
   const paper = blank ? waiting : `<div class="ui-hpaper pr-clipping g-stock stock--newsprint">${art.plate(regionPlateId({ prov: c.life?.homeProv || c.prov }), { ratio: '3:2', className: 'pr-hpaper-plate' })}<div class="ui-hpaper-mast">${esc(out.paper.masthead)}</div><h3>${esc(out.paper.headline)}</h3>${out.paper.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
   const kit = blank ? waiting : `<p>${esc(out.kit)}</p><p class="ui-life-sig"><b>Signature:</b> ${esc(out.sig)}</p>`;
   const tl = blank ? [] : out.timeline;
-  const html = `<div class="ui-life-poster">${poster(c)}</div>
-  <div class="ui-life-paper"><div class="ui-life-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="ui-life-tab${ui.tab === k ? ' is-on' : ''}" aria-selected="${ui.tab === k}" data-action="story-tab" data-tab="${k}">${l}</button>`).join('')}</div>
-  <div class="ui-life-text ui-life-text--${ui.tab}">${ui.tab === 'paper' ? paper : ui.tab === 'kit' ? kit : life}</div></div>
+  // the last step has the poster and the life story in the page itself: the margin keeps the paper, the kit and the timeline
+  const last = n >= 5;
+  const shown = last ? tabs.filter(([k]) => k !== 'life') : tabs;
+  const tab = last && ui.tab === 'life' ? 'kit' : ui.tab;
+  const html = `${last ? '' : `<div class="ui-life-poster">${poster(c)}</div>`}
+  <div class="ui-life-paper"><div class="ui-life-tabs" role="tablist">${shown.map(([k, l]) => `<button type="button" role="tab" class="ui-life-tab${tab === k ? ' is-on' : ''}" aria-selected="${tab === k}" data-action="story-tab" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="ui-life-text ui-life-text--${tab}">${tab === 'paper' ? paper : tab === 'kit' ? kit : life}</div></div>
   <ol class="ui-timeline" aria-label="Your life, and the country's"${tl.length ? '' : ' hidden'}>${tl.map((t) => { const key = `${t.year}|${t.label}`; const fresh = ui.seenT.size > 0 && !ui.seenT.has(key); return `<li class="ui-tl ui-tl--${t.kind}${fresh ? ' is-new' : ''}"><time>${t.year}${t.to && t.to !== t.year ? `–${t.still ? '' : String(t.to).slice(2)}` : ''}</time><span>${esc(t.label)}</span></li>`; }).join('')}</ol>`;
   // remember what was shown, so the next answer's lines can arrive
   ui.seen = Object.fromEntries(paras.map((p) => [p.key, p.text]));
@@ -183,7 +187,7 @@ function stepWho(c) {
     : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
   return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
-  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards pr-poscards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line, '', art.plate(roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' }))).join('')}</div>`, dice('position'))}
+  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards pr-poscards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line, '', art.plate(k === 'senator' ? 'place-senate' : roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' }))).join('')}</div>`, dice('position'))}
   ${pos === 'mayor' || pos === 'mla' ? q(pos === 'mayor' ? 'Mayor of which town?' : 'Member for which provincial seat?', 'Leave it empty and it is your home town.', `<label class="ui-field ui-field--inline"><span>${pos === 'mayor' ? 'Town or city' : 'Seat'}</span><input type="text" maxlength="40" value="${esc(c.presentPlace || '')}" data-action="text" data-field="presentPlace" placeholder="${esc(l.hometown || 'Your home town')}"></label>`) : ''}
   ${banner}
   ${pos && (c.party || c.outlet) ? home(c) : ''}`;
@@ -445,7 +449,7 @@ export async function onAction(act, el) {
   if (act === 'poster-flip') { const f = el.closest('[data-flip]'); if (f) await art.flipCard(f); return true; }
   const c = S.creation;
   if (!c) return false;
-  if (act === 'to-story') { document.getElementById('ui-story')?.scrollIntoView({ behavior: 'smooth' }); return true; }
+  if (act === 'to-story') { document.getElementById('ui-story')?.scrollIntoView({ behavior: document.documentElement.classList.contains('is-reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return true; }
   if (act === 'reopen') { ui.open = ui.open === el.dataset.key ? null : el.dataset.key; again(); return true; }
   if (act === 'story-tab') { ui.tab = el.dataset.tab; again(); return true; }
   if (act === 'surprise') { surprise(c, el.dataset.field); again(); return true; }

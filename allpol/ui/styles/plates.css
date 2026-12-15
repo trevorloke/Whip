@@ -53,7 +53,7 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 /* The index header: the season's picture as a band, then the nameplate band under it (nothing is set on the picture). */
 .ui-hero.pr-hero { display: block; min-height: 0; padding: 0; overflow: visible; background: var(--p-paper); color: var(--p-ink); border-bottom: 4px double var(--p-ink); }
 .pr-hero > .pl { border-bottom: 1px solid var(--p-ink); }
-@media (max-width: 759px) { .pr-hero > .pl { aspect-ratio: 2 / 1 !important; } }
+@media (max-width: 759px) { .pr-hero > .pl { aspect-ratio: 3 / 1 !important; } }
 .pr-hero-band { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: var(--p-paper); color: var(--p-ink); }
 @media (min-width: 1000px) { .pr-hero-band { padding: 16px max(40px, calc(50% - 600px)); flex-wrap: nowrap; } }
 .pr-hero .ui-brand { position: static; z-index: auto; max-width: none; flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -100,3 +100,20 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 .pl.pl-postcard { max-width: 360px; margin: 0 0 12px; border: 1px solid var(--p-ink); }
 /* a duotone slot shows its drawn cut the same way: greyscale, multiplied over the party tint */
 .pl--duotone > :not(.pl-img) { filter: grayscale(1) contrast(1.05); mix-blend-mode: multiply; }
+
+/* repair: picture bands never push the page the player came for below the fold. Bands are capped (the cut is
+   drawn 'slice', so a capped band crops evenly), and they bleed: no frame round them, only the cut's own hairline. */
+.pl.pl-head, .pr-hero-plate, .pr-office-plate, .pr-board-banner, .pr-cat-band, .pr-waiting-plate, .pr-endturn-band { max-height: 200px; }
+@media (max-width: 759px) {
+  .pl.pl-head, .pr-hero-plate, .pr-office-plate, .pr-board-banner, .pr-cat-band, .pr-waiting-plate, .pr-endturn-band { max-height: 120px; }
+}
+.pl.pl-head, .pr-boardhead .pr-board-banner, .pr-cat-band, .pr-officehead .pr-office-plate, .pr-endturn-band, .ui-waiting-in > .pr-waiting-plate { border: 0; }
+.sb-plateband--slim .pl.pl-head { max-height: 160px; }
+/* the title: the picture bleeds the full height on the left at desktop width, the card sits in the middle of the
+   window beside it, and no frame closes the picture in */
+.pr-title-pic > .pl { border: 0; }
+@media (min-width: 1000px) {
+  .ui-title.pr-title { align-items: center; }
+  .pr-title-pic { align-self: stretch; height: 100vh; }
+  .pr-title-pic > .pr-title-wide { height: 100vh; border-right: 0; }
+}

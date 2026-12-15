@@ -27,7 +27,7 @@ test('the turn is a fortnight on the desk, the office, the calendar, the end bar
     const BAD = /end the week|each week of this two-week turn|\bWeek of|WEEK OF|hold the week|this week on the hill/i;
     const seen = {};
     // the forum index lists threads with their own dated titles: there, only the briefing, the date card and the head
-    for (const [hash, sel, parts] of [['#index', '.ui-briefing', ['.ui-briefing', '.ui-datecard', '.ui-index > h2', '.ui-sidecard--hours']], ['#office', '.ui-office', ['#ui-main', '.pr-plate', '.ui-sidecard--hours']], ['#office/end', '.ui-endweek', ['#ui-main', '.pr-plate']]]) {
+    for (const [hash, sel, parts] of [['#index', '.ui-briefing', ['.ui-briefing', '.pr-plate', '.ui-index > h2', '.ui-sidecard--hours']], ['#office', '.ui-office', ['#ui-main', '.pr-plate', '.ui-sidecard--hours']], ['#office/end', '.ui-endweek', ['#ui-main', '.pr-plate']]]) {
       await page.evaluate((h) => { location.hash = h; }, hash);
       await page.waitForSelector(sel);
       await page.waitForTimeout(200);

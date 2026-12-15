@@ -117,7 +117,7 @@ export function seatGrid({ regions = [], href = (id) => `#riding/${id}`, mine = 
     const line = partyOrder(cnt).filter((p) => cnt[p]).map((p) => `${partyFull(p, names)} ${cnt[p]}`).join(', ');
     return `<div class="sb-grid-g"><h4 class="sb-grid-h">${esc(g.name)} <span>${g.ridings.length}</span></h4><p class="sb-grid-sq">${g.ridings.map((r, k) => {
       const c = r.called !== false;
-      return `<a class="sb-sq${c ? '' : ' is-open'}${c && r.fresh ? ' is-new' : ''}${r.id === mine ? ' is-mine' : ''}" href="${esc(href(r.id))}" style="--m:${c ? markOf(r.party) : 'transparent'}${c && r.fresh ? `;--i:${k}` : ''}" aria-label="${esc(`${r.name}: ${c ? partyFull(r.party, names) : 'not yet called'}`)}" data-rid="${esc(r.id)}" data-party="${esc(c ? r.party : '')}"></a>`;
+      return `<a class="sb-sq${c ? '' : ' is-open'}${c && r.fresh ? ' is-new' : ''}${r.id === mine ? ' is-mine' : ''}" href="${esc(href(r.id))}" style="--m:${c ? markOf(r.party) : 'transparent'}${c && r.fresh ? `;--i:${k}` : ''}" aria-label="${esc(`${r.name}: ${c ? partyFull(r.party, names) : 'not yet called'}`)}" tabindex="-1" data-rid="${esc(r.id)}" data-party="${esc(c ? r.party : '')}"></a>`;
     }).join('')}</p><p class="sb-grid-line">${esc(line || 'Nothing called yet')}</p></div>`;
   }).join('');
   return `<section class="sb-grid" aria-label="${esc(`${called.length} of ${all.length} ridings called, by region`)}">${groups}</section>`;

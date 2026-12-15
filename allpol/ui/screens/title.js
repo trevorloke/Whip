@@ -44,12 +44,14 @@ function freshAsk() {
   return `<div class="pr-dialog-veil pr-dialog-veil--inline"><div class="ui-newgame-ask pr-dialog g-stock stock--bond" role="alertdialog" aria-modal="true" aria-labelledby="newgame-t" tabindex="-1"><p class="pr-dialog-k">Memorandum <span>· the Home menu</span></p><h2 id="newgame-t">Start a new game?</h2><div class="pr-dialog-body"><p>${esc(auto?.player || 'Your game')} stays in the list of saved games, under its own name and date: nothing is written over.</p></div>
     <div class="pr-dialog-keys"><button type="button" class="ui-btn ui-btn--small" data-action="new-game-cancel">Cancel</button><button type="button" class="ui-btn" data-action="new-game-export">Export it first</button><button type="button" class="ui-btn ui-btn--ink" data-action="new-game-go">Start a new game</button></div></div></div>`;
 }
+/** The Night desk shows the Hill at night on the title, not the pink dusk. */
+const night = () => { try { return document.documentElement.dataset.look === 'night'; } catch { return false; } };
 export function render() {
   const T = W()?.templates || {};
   const cont = saves[0];
   const inGame = !!S.game;
   return `<section class="ui-title pr-title">
-    <div class="pr-title-pic">${art.plate('title-hill-dusk', { className: 'pr-title-wide', sizes: '60vw', eager: true })}${art.plate('title-hill-dusk-tall', { className: 'pr-title-tall', sizes: '100vw', eager: true })}</div>
+    <div class="pr-title-pic">${night() ? art.plate('hill-night', { className: 'pr-title-wide', ratio: '3:2', sizes: '60vw', eager: true }) + art.plate('hill-night', { className: 'pr-title-tall', ratio: '4:5', sizes: '100vw', eager: true }) : art.plate('title-hill-dusk', { className: 'pr-title-wide', sizes: '60vw', eager: true }) + art.plate('title-hill-dusk-tall', { className: 'pr-title-tall', sizes: '100vw', eager: true })}</div>
     <div class="ui-title-card">
       <h1 class="ui-title-name ui-wordmark">AllPol</h1>
       <p class="ui-title-sub">A forum game of Canadian federal politics from June 1979, when the Clark minority has just been sworn in six seats short of a majority: join them in the House, the Gallery, the back rooms or back home.</p>

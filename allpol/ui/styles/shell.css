@@ -178,3 +178,6 @@ html.is-reduced .pr-drawer { animation: none; }
 .pr-deskfold[open] > summary::after { content: "▴"; }
 .pr-deskfold > .ui-sidecard { padding-top: 0; }
 .pr-deskfold-live { margin: 4px 0 8px; }
+/* Repairs: End the turn is the same red key everywhere, in the rail and on the strip */
+.pr-strip .ui-btn.pr-strip-end[href="#office/end"] { background: var(--p-redfill); color: var(--p-on-redfill); border-left-color: var(--p-redfill); }
+.pr-strip .ui-btn.pr-strip-end[href="#office/end"]:hover { background: #A51F17; color: #FFFFFF; }

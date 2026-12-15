@@ -685,3 +685,18 @@ html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
 .ui-career-grid > .ui-poster:has(.ap-sprint) { background: transparent; border: 0; padding: 0; }
 /* the heading that takes focus on a new page carries no ring (it is not a control) */
 h1[tabindex="-1"]:focus { outline: none; }
+/* on a wide screen the toasts stack at the foot of the window, clear of the margin's End the turn at its head */
+@media (min-width: 1000px) { .ui-toasts { top: auto; bottom: 24px; } }
+/* the popular vote in party colour, keylined on paper, like every other chart */
+.ui-sharebars .ui-sb-track > span { box-shadow: inset 0 0 0 1px var(--p-ink); }
+.ui-sharebars .ui-sb-track > .ui-seg--PC { background: var(--party-PC-fill); } .ui-sharebars .ui-sb-track > .ui-seg--LIB { background: var(--party-LIB-fill); }
+.ui-sharebars .ui-sb-track > .ui-seg--NDP { background: var(--party-NDP-fill); } .ui-sharebars .ui-sb-track > .ui-seg--SC { background: var(--party-SC-fill); }
+.ui-sharebars .ui-sb-track > .ui-seg--OTH, .ui-sharebars .ui-sb-track > [class*="ui-seg--IND"] { background: var(--party-OTH-fill); }
+/* the Parliament picker: one segmented row, the open Parliament filled with ink */
+.ui-archive { display: flex; flex-wrap: wrap; gap: 0; align-items: flex-start; }
+.ui-archive-parl { display: block; flex: 0 0 auto; }
+.ui-archive-parl > summary { order: 0; list-style: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--p-ink); margin: 0 -1px 0 0; background: var(--p-bond); color: var(--p-ink); font: 700 14px/20px var(--f-sans); cursor: pointer; }
+.ui-archive-parl > summary::-webkit-details-marker { display: none; }
+.ui-archive-parl[open] > summary { background: var(--p-ink); color: var(--p-on-ink); }
+.ui-archive-parl[open] > summary .ui-dim { color: var(--p-on-ink); }
+.ui-archive-parl > .ui-chips { margin: 8px 8px 0 0; }

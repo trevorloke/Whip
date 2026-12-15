@@ -90,7 +90,7 @@ function qp(weekArg) {
     foot = `<div class="ui-panel"><p><b>The Speaker: "Orders of the day."</b> Question Period is over for ${sc.ahead ? 'that day' : 'this week'}.</p>${sc.done && watchTurn ? `<div class="ui-live-result"><p>${esc(sc.done.text)}</p>${fx(sc.done.effects)}</div>` : ''}<div class="ui-tray-acts">${other ? `<a class="ui-btn ui-btn--gold" href="${esc(other.href)}">${other.week > sc.week ? 'Next week\'s Question Period' : 'This week\'s Question Period'} (${esc(other.day)}) ›</a>` : ''}<a class="ui-btn" href="#board/qp">Talk about it on the board</a><a class="ui-btn" href="#house">The House</a></div></div>`;
   }
   const shownRev = sc.exchanges.slice(0, n).map((x) => exchange(x, { done: sc.done, of: N })).reverse().join('');
-  return `<section class="ui-live ui-qp" data-week="${sc.week}">${qpWeekTabs(sc)}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(dayLabel(sc.week, sc.day, { year: true }))} · 2:15 p.m.</p><h1>Question Period, live${sc.ahead ? ': next week' : ''}</h1><p>${sc.ahead ? 'This turn covers two weeks, so next week\'s Question Period is played now. ' : ''}You are here as ${esc(sc.roleLabel)}. ${sc.done ? `You have had your turn ${sc.ahead ? 'that' : 'this'} week.` : esc(place)}</p></header>
+  return `<section class="ui-live ui-qp g-studio sb-stage sb-watch" data-week="${sc.week}">${qpWeekTabs(sc)}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(dayLabel(sc.week, sc.day, { year: true }))} · 2:15 p.m.</p><h1>Question Period, live${sc.ahead ? ': next week' : ''}</h1><p>${sc.ahead ? 'This turn covers two weeks, so next week\'s Question Period is played now. ' : ''}You are here as ${esc(sc.roleLabel)}. ${sc.done ? `You have had your turn ${sc.ahead ? 'that' : 'this'} week.` : esc(place)}</p></header>
   ${qpStage(sc, n)}
   <div class="ui-panel ui-live-orderbox"><h2>The Speaker's list</h2>${order}<p class="ui-dim">${n} of ${N} questions heard.</p></div>
   ${foot}
@@ -410,7 +410,7 @@ function night(arg) {
   const declaredWords = winner ? `${PN(winner)}: ${majority ? 'a majority government' : 'the most seats, a minority'}` : 'The House is decided';
   const total = Object.values(run).reduce((a, b) => a + b, 0);
   // lower third and the five time zones
-  const lower = art.lowerThird({ kicker: `Election night · ${weekOfLabel(e.week)}`, title: done ? declaredWords : 'The polls are closing', sub: done ? `${e.headline}. Turnout ${e.turnout}%.` : `${total} of 282 seats decided.`, party: done ? winner : null, onAir: true });
+  const lower = art.lowerThird({ kicker: `Election night · ${weekOfLabel(e.week)}`, title: done ? 'The results are in' : 'The polls are closing', sub: done ? `${e.headline}. Turnout ${e.turnout}%.` : `${total} of 282 seats decided.`, party: done ? winner : null, onAir: true });
   const zones = `<ol class="sb-zones" aria-label="Time zones">${NIGHT.map(([label, , clock], i) => `<li class="sb-zone${i < n ? ' is-closed' : ''}${i === n - 1 ? ' is-now' : ''}">${art.glyph('bc_polls_closed', { size: 14, word: label })}<small>${i < n ? 'Polls closed' : `Polls close ${esc(clock)}`}</small></li>`).join('')}</ol>`;
   // the board
   // change against dissolution: the whole House at the end, while counting only the seats decided so far
@@ -454,8 +454,7 @@ function night(arg) {
     : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`;
   const opening = n === 0 ? '<p class="sb-night-open">The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland. The results come in from east to west.</p>' : '';
   return `<section class="ui-live ui-night" data-night="${esc(key)}" data-step="${n}" data-from='${esc(JSON.stringify(before))}'>`
-    + `<div class="sb-plateband">${art.plate('event-election-night', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}</div>`
-    + `<div class="g-studio sb-stage sb-night">${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
+    + `<div class="g-studio sb-stage sb-night"><div class="sb-plateband sb-plateband--slim">${art.plate('event-election-night', { ratio: '6:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}</div>${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
     + `<div class="sb-night-side">${calls}<section class="sb-panel"><h2>Riding by riding</h2>${mapTabs('night-ridings', { gridHtml: grid, mapHtml: map, wide: false })}</section>${yours}${keys}</div></div></div>${back}</section>`;
 }
 const face128 = (w) => { try { return art.face(w, { size: 128, frame: 'round', expression: 'grin' }); } catch { return ''; } };

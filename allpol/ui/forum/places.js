@@ -7,8 +7,8 @@ import { PARTY_TINT } from './boardhead.js';
 /** Position → the room it works in (My Office header, builder cards, the 'Where you work' band). */
 export const ROOM_PLATES = {
   mp: 'room-mp-office', candidate: 'room-campaign-office', senator: 'room-senate-office',
-  staffer: 'room-backroom', strategist: 'room-backroom', organiser: 'room-backroom', media: 'place-hot-room',
-  mla: 'room-legislature', mayor: 'room-council-chamber', lobbyist: 'place-backroom-booth', union: 'room-union-hall', business: 'room-boardroom',
+  staffer: 'room-backroom', strategist: 'room-backroom', organiser: 'room-organiser', media: 'place-hot-room',
+  mla: 'room-legislature', mayor: 'room-council-chamber', lobbyist: 'room-lobby-lunch', union: 'room-union-hall', business: 'room-boardroom',
 };
 export const roomPlateId = (position) => ROOM_PLATES[position] || ROOM_PLATES.mp;
 

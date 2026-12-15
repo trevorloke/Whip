@@ -105,8 +105,8 @@ export const FRONT = {
 };
 export const FRONT_FR = {
   outlet: OUTLETS.boussole, date: '1979-12-12', edition: null, price: '20¢',
-  lead: { headline: 'Essence : 18 cents de plus le gallon', deck: 'Le budget Crosbie divise la Chambre; les créditistes tiennent la clé', byline: C.vachon, body: ['Le ministre des Finances, John Crosbie, a annoncé hier soir une hausse de 18 cents le gallon de la taxe d’accise sur l’essence.'], photo: C.roy },
-  stories: [{ headline: 'Fabien Roy prendra « tout son temps »', body: ['Le chef créditiste promet de lire le budget page par page.'], byline: null, photo: null, tag: 'world' }],
+  lead: { headline: 'Gasoline: 18 cents more a gallon', deck: 'The Crosbie budget divides the House; the Créditistes hold the key', byline: C.vachon, body: ['Finance Minister John Crosbie announced last night a rise of 18 cents a gallon in the excise tax on gasoline.'], photo: C.roy },
+  stories: [{ headline: 'Fabien Roy will take "all the time he needs"', body: ['The Créditiste leader promises to read the budget page by page.'], byline: null, photo: null, tag: 'world' }],
   poll: null, cartoon: null, columns: [], letters: [],
 };
 export const FRONT_TABLOID = {

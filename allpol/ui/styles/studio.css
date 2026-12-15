@@ -239,7 +239,7 @@ html.is-reduced .sb-glyph--bc_onair svg { animation: none; }
 /* the floor as a strip */
 .sb-stagestrip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 8px; padding: 12px; background: var(--p-bond); color: var(--p-ink); min-width: 0; }
 .sb-stage-p { display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; border-bottom: 6px solid var(--m, transparent); padding-bottom: 6px; opacity: .9; }
-.sb-stage-p.is-lit { opacity: 1; box-shadow: 0 -40px 40px -30px rgba(240, 189, 74, .35) inset; }
+.sb-stage-p.is-lit { opacity: 1; outline: 2px solid var(--s-gold); outline-offset: -2px; }
 .sb-stage-p p, .sb-stage-chair p { display: grid; margin: 0; font: 500 13px/18px var(--f-sans); color: var(--p-ink2); overflow-wrap: anywhere; }
 .sb-stage-p b, .sb-stage-chair b { font: 700 15px/20px var(--f-sans); color: var(--p-ink); }
 .sb-stage-face.is-flip { transform: scaleX(-1); }
@@ -736,8 +736,23 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .ui-fold-acts { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 12px 0 0; }
 
 /* a chart with one reading: the figures and a line, no plot */
-.ch-first-figs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; }
+.ch-first-figs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 16px; }
 .ch-first-figs li { display: flex; align-items: baseline; gap: 8px; }
 .ch-first-mark { flex: none; width: 12px; height: 12px; background: var(--m); box-shadow: 0 0 0 1.5px currentColor; align-self: center; }
-.ch-first-figs b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ch-first-figs b { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pr-instr-first { margin: 8px 0; color: var(--p-ink2); font-size: 14px; }
+/* the noise dial is clipped to its own box, and its label sits under it, clear of the arc */
+.sb-noise-dial svg { overflow: hidden; }
+.sb-noise-dial .ap-meter--dial { gap: 6px; }
+
+/* Repairs: the screens the player watches (polls, the Pulse, the House, Question Period, results) stand wholly on the
+   studio; a stage inside one is not a second slab. Artefacts lying on it keep their own stock. */
+.sb-watch { margin: 0; }
+.sb-watch a:not(.ui-btn):not(.ap-btn):not(.ui-pill) { color: var(--s-link); }
+.sb-watch .sb-stage { padding: 0; background: transparent; margin-bottom: 24px; }
+.sb-watch .ui-pagehead, .sb-watch .ui-panel:not(.g-stock) { background-color: transparent; color: var(--s-text); border-top-color: var(--s-rule); }
+.sb-watch .g-stock a:not(.ui-btn):not(.ap-btn):not(.ui-pill) { color: var(--a-blue); }
+/* Repairs: the script's reading passages are set in the book face; Courier keeps the slugs, the bylines and the heads */
+.sb-script .ui-segment p { font: 400 17px/27px var(--f-read); color: var(--a-ink); }
+.sb-script { background: var(--a-bond); }
+.sb-script-go { min-height: 44px; }

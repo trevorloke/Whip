@@ -112,12 +112,13 @@ export function chamber(view, opts = {}) {
   // end galleries: press gallery over the Speaker (north), the Speaker's gallery at the door (south)
   L.push(rect(28, 572, 10, 30, `fill="#1c3a26"`) + rect(28, 572, 870, 890, `fill="#1c3a26"`));
   const lab = `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="10" letter-spacing="2" fill="${C.cream}" text-anchor="middle"`;
-  L.push(text(300, 23, 'PRESS GALLERY', lab, land ? -90 : 0));
-  L.push(text(300, 883, "SPEAKER'S GALLERY", lab, land ? -90 : 0));
+  // the room's own labels are drawn small in the plan, so they are hidden there and set as the HTML key under it
+  L.push(text(300, 23, 'PRESS GALLERY', lab, land ? -90 : 0).replace('<text', '<text class="ap-ch-lab"'));
+  L.push(text(300, 883, "SPEAKER'S GALLERY", lab, land ? -90 : 0).replace('<text', '<text class="ap-ch-lab"'));
   // side labels, in the side galleries (players will not know the convention)
   const side = `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="11" font-weight="700" letter-spacing="2.4" text-anchor="middle"`;
-  L.push(text(18, 470, "GOVERNMENT · SPEAKER'S RIGHT", `${side} fill="#f6d27a"`, land ? 0 : -90).replace('<text', '<text dominant-baseline="middle"'));
-  L.push(text(582, 470, "OPPOSITION · SPEAKER'S LEFT", `${side} fill="#f6d27a"`, land ? 0 : 90).replace('<text', '<text dominant-baseline="middle"'));
+  L.push(text(18, 470, "GOVERNMENT · SPEAKER'S RIGHT", `${side} fill="#f6d27a"`, land ? 0 : -90).replace('<text', '<text class="ap-ch-lab" dominant-baseline="middle"'));
+  L.push(text(582, 470, "OPPOSITION · SPEAKER'S LEFT", `${side} fill="#f6d27a"`, land ? 0 : 90).replace('<text', '<text class="ap-ch-lab" dominant-baseline="middle"'));
   // main door in the south wall
   L.push(rect(280, 320, 890, 900, `fill="#3a2815"`));
   // 2. aisle runner, from the dais to the Bar
@@ -139,7 +140,7 @@ export function chamber(view, opts = {}) {
   const spk = speakerSeat ? (v.speaker && v.speaker.name ? v.speaker.name : names[speakerSeat.mpId] || '') : '';
   L.push(rect(246, 354, 116.5, 129, `rx="2" fill="#1c3a26"`)); // the label's own plate: gold lettering never stands on the oak of the dais
   L.push(text(300, 124, opts.committee ? 'IN COMMITTEE' : (v.speaker && v.speaker.gender === 'f' ? 'MADAM SPEAKER' : 'MR. SPEAKER'),
-    `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="9" letter-spacing="1.6" fill="#f6d27a" text-anchor="middle"`, land ? -90 : 0).replace('<text', '<text class="ap-speaker-label"'));
+    `font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-size="9" letter-spacing="1.6" fill="#f6d27a" text-anchor="middle"`, land ? -90 : 0).replace('<text', '<text class="ap-speaker-label ap-ch-lab"'));
   // pages on the dais steps
   for (const a of [244, 356]) for (const b of [104, 118]) L.push(figure(P(a, b), '#1f2a44', 5.5, true));
   // 4. the Table, with the Clerk and four Clerks-at-the-Table
@@ -206,15 +207,15 @@ export function chamber(view, opts = {}) {
   L.push(`<path d="M${n(b0x)} ${n(b0y)} L${n(b1x)} ${n(b1y)}" stroke="#b8913a" stroke-width="3.5"/><circle cx="${n(b0x)}" cy="${n(b0y)}" r="3.5" fill="#b8913a"/><circle cx="${n(b1x)}" cy="${n(b1y)}" r="3.5" fill="#b8913a"/>`);
   L.push(figure(P(300, 826), C.gown, 7, false, false, true));
   const small = `font-family="Archivo, Arial, sans-serif" font-size="8.5" fill="${C.cream}" text-anchor="middle"`;
-  L.push(text(300, 846, 'SERGEANT-AT-ARMS', small, land ? -90 : 0));
-  L.push(text(300, 812, 'THE BAR', small, land ? -90 : 0));
-  L.push(text(300, 262, opts.committee ? 'MACE BELOW THE TABLE' : 'THE TABLE · THE MACE', small, land ? -90 : 0));
+  L.push(text(300, 846, 'SERGEANT-AT-ARMS', small, land ? -90 : 0).replace('<text', '<text class="ap-ch-lab"'));
+  L.push(text(300, 812, 'THE BAR', small, land ? -90 : 0).replace('<text', '<text class="ap-ch-lab"'));
+  L.push(text(300, 262, opts.committee ? 'MACE BELOW THE TABLE' : 'THE TABLE · THE MACE', small, land ? -90 : 0).replace('<text', '<text class="ap-ch-lab"'));
   // 7. the player's seat
   if (meAt) {
     const da = meAt.side === 'government' ? -1 : 1;
     const [tx, ty] = land ? [meAt.x, meAt.y + (da > 0 ? -18 : 20)] : [meAt.x + da * 20, meAt.y + 3];
     L.push(`<g class="ap-me" pointer-events="none"><circle class="ap-me-ring" cx="${n(meAt.x)}" cy="${n(meAt.y)}" r="11" fill="none" stroke="#f6d27a" stroke-width="2.2"/>`
-      + `<g transform="translate(${n(tx)} ${n(ty)})"><rect x="-17" y="-10" width="34" height="19" rx="2" fill="#f6d27a" stroke="${C.ink}" stroke-width="1"/><text y="3" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="8.5" letter-spacing="1" fill="${C.ink}">YOU</text></g></g>`);
+      + `<g transform="translate(${n(tx)} ${n(ty)})"><rect x="-24" y="-13" width="48" height="26" rx="2" fill="#f6d27a" stroke="${C.ink}" stroke-width="1"/><text y="5" text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="15" letter-spacing="1" fill="${C.ink}">YOU</text></g></g>`);
   }
   // 8. the Clerk's tally card, in the aisle below the Table
   if (v.division) {
@@ -224,7 +225,7 @@ export function chamber(view, opts = {}) {
     const cw = 132, chh = 78;
     const big = `text-anchor="middle" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="19" letter-spacing="1"`;
     L.push(`<g class="ap-division-count" transform="translate(${n(cx)} ${n(cy)})"><rect x="${-cw / 2}" y="${-chh / 2}" width="${cw}" height="${chh}" rx="6" fill="${C.cream}" stroke="${C.ink}" stroke-width="2"/>`
-      + `<text y="${-chh / 2 + 14}" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="8" letter-spacing="1.2" fill="#5c4a2a">THE CLERK'S COUNT</text>`
+      + `<text y="${-chh / 2 + 14}" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#3a2a1e">THE CLERK'S COUNT</text>`
       + `<text y="4" ${big} fill="#2f6b3a">YEAS <tspan data-count="yeas">${esc(yeas)}</tspan></text><text y="28" ${big} fill="#9a2530">NAYS <tspan data-count="nays">${esc(nays)}</tspan></text>`
       + `</g>`);
   }
@@ -234,7 +235,8 @@ export function chamber(view, opts = {}) {
   const gov = seats.filter((s) => s.side === 'government').length, opp = seats.filter((s) => s.side === 'opposition').length;
   const t = opts.title || `The House of Commons: government ${gov} on the Speaker's right, opposition ${opp} on his left${speakerSeat ? ', the Speaker in the Chair' : ''}. The layout is plausible, not a verified 1979 seating chart.`;
   const px = typeof opts.size === 'number' ? opts.size : null;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-chamber ap-chamber--${land ? 'landscape' : 'portrait'}"${px ? ` width="${px}" height="${Math.round((px * H) / W)}"` : ''} role="img" aria-label="${esc(t)}"><title>${esc(t)}</title>${L.join('')}</svg>`;
+  const key = opts.key === false ? '' : `<ul class="ap-chamber-key"><li><b>At the head:</b> ${opts.committee ? 'the Chair' : `${v.speaker && v.speaker.gender === 'f' ? 'Madam' : 'Mr.'} Speaker`}, with the Press Gallery above</li><li><b>On the Speaker's right:</b> the government benches</li><li><b>On the Speaker's left:</b> the opposition benches</li><li><b>Between them:</b> the Table and the mace; the Bar and the Sergeant-at-Arms at the far end</li></ul>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="ap-chamber ap-chamber--${land ? 'landscape' : 'portrait'}"${px ? ` width="${px}" height="${Math.round((px * H) / W)}"` : ''} role="img" aria-label="${esc(t)}"><title>${esc(t)}</title>${L.join('')}</svg>${key}`;
 }
 
 /** A seated figure seen from above: shoulders and a head. Clerks get white bands, the Sergeant a sword. */

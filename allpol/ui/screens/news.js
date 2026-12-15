@@ -155,10 +155,10 @@ function castFaces(b) {
 function tv(week, outletId) {
   const f = feedOf(week);
   const casts = f?.broadcasts || [];
-  if (!casts.length) return `<section class="ui-news">${navStrip(week, 'tv')}${f?.tv ? art.tvCard({ ...f.tv, show: tvShow(f.tv) }) : '<p class="ui-empty">No broadcast that week.</p>'}</section>`;
+  if (!casts.length) return `<section class="ui-news"><h1 class="sb-sr">Television</h1>${navStrip(week, 'tv')}${f?.tv ? art.tvCard({ ...f.tv, show: tvShow(f.tv) }) : '<p class="ui-empty">No broadcast that week.</p>'}</section>`;
   const b = casts.find((x) => x.outletId === outletId) || casts.find((x) => x.outletId === f.tv?.outletId) || casts[0];
   const tabs = casts.length > 1 ? `<div class="ui-chips ui-cast-tabs" role="group" aria-label="Choose a newscast">${casts.map((x) => `<a class="ui-btn ui-btn--small${x === b ? ' ui-btn--gold' : ''}" href="#news/tv/${week}/${esc(x.outletId)}"${x === b ? ' aria-current="true"' : ''}>${esc(x.show)}<span class="ui-cast-net"> · ${esc(x.network || '')}</span></a>`).join('')}</div>` : '';
-  return `<section class="ui-news">${navStrip(week, 'tv')}${tabs}${art.newscast({ show: b.show, network: b.network, outletId: b.outletId, anchor: b.anchor, headline: b.headline, segments: b.segments || [] }, { graphics: f.graphics || [], faces: castFaces(b) })}</section>`;
+  return `<section class="ui-news"><h1 class="sb-sr">${esc(b.show || 'Television')}</h1>${navStrip(week, 'tv')}${tabs}${art.newscast({ show: b.show, network: b.network, outletId: b.outletId, anchor: b.anchor, headline: b.headline, segments: b.segments || [] }, { graphics: f.graphics || [], faces: castFaces(b) })}</section>`;
 }
 function radio(week) {
   const f = feedOf(week);
