@@ -25,7 +25,7 @@ export function badge(m, opts = {}) {
   const label = earned ? `${ms.title || 'Milestone'} (${t.label})${ms.text ? ': ' + ms.text : ''}` : (ms.hidden ? 'A hidden milestone, not yet earned' : `${ms.title || 'Milestone'}: not yet earned`);
   const face1 = earned ? `url(#${gid})` : '#3a404c';
   const ink = earned ? t.rim : '#59606d';
-  const glyph = earned || !ms.hidden ? iconPaths(ms.icon, earned ? t.rim : '#59606d') : `<text y="8" text-anchor="middle" font-size="24" font-family="Newsreader, Georgia, serif" fill="#59606d">?</text>`;
+  const glyph = earned || !ms.hidden ? iconPaths(ms.icon, earned ? t.rim : '#59606d') : `<path d="M-6 -7 A6.5 6.5 0 1 1 2.5 -1 C0 0.5 0 2 0 4.5 M0 9.5 V11" fill="none" stroke="#E3E5EA" stroke-width="3.2" stroke-linecap="round"/>`;
   const ribbonCol = earned ? ({ bronze: '#7b2d26', silver: '#22406e', gold: '#7a1f2b' }[ms.tier] || '#7b2d26') : '#2a2f38';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 116" width="${px}" height="${n(px * 1.16)}" class="ap-badge ap-badge--${esc(ms.tier || 'bronze')}${earned ? ' is-earned' : ' is-locked'}" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>`
     + `<defs><radialGradient id="${gid}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${t.a}"/><stop offset="1" stop-color="${t.b}"/></radialGradient></defs>`
@@ -53,7 +53,8 @@ export function milestoneToast(m) {
 }
 
 // -- stamps
-const STAMP_TONE = { red: '#b3262d', blue: '#2b4d9a', black: '#26231f', green: '#2f7a3b', violet: '#6b3fa0' };
+// stamp inks dark enough to read through the rubber's broken texture on any paper (style bible 7)
+const STAMP_TONE = { red: '#5E0D0A', blue: '#1D3F8F', black: '#1B1A17', green: '#17522D', violet: '#4B2577' };
 export const STAMP_WORDS = { FILED: 'red', SENT: 'blue', PASSED: 'green', CARRIED: 'green', DEFEATED: 'red', NEGATIVED: 'red', SECRET: 'red', CONFIDENTIAL: 'red', CONFIRMED: 'green', DENIED: 'black', RUMOUR: 'violet', RECEIVED: 'blue', APPROVED: 'green', HELD: 'black', LEAKED: 'red', 'ON THE RECORD': 'blue', 'OFF THE RECORD': 'black', 'ORDER!': 'red' };
 
 /**
@@ -72,7 +73,7 @@ export function stamp(text, opts = {}) {
     const px = opts.size || 96;
     const emb = kind === 'embossed';
     const fill = emb ? '#e8dfc8' : col;
-    const ink = emb ? '#b4a684' : '#fff';
+    const ink = emb ? '#5C4F33' : '#fff';
     let teeth = '';
     for (let i = 0; i < 32; i++) { const a = (i / 32) * Math.PI * 2; teeth += `${i ? 'L' : 'M'}${n(Math.cos(a) * 47)} ${n(Math.sin(a) * 47)} L${n(Math.cos(a + 0.098) * 42)} ${n(Math.sin(a + 0.098) * 42)} `; }
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" width="${px}" height="${px}" class="ap-stamp ap-stamp--${kind}" role="img" aria-label="${esc(word + (sub ? ' ' + sub : ''))}" style="transform:rotate(${angle}deg)">`
@@ -192,7 +193,7 @@ export function channelChrome(channel, opts = {}) {
   const cls = `ap-chrome ap-chrome--${esc(ch)}`;
   switch (ch) {
     case 'phone':
-      return `<header class="${cls}"><svg class="ap-rotary" viewBox="-30 -30 60 60" width="54" height="54" aria-hidden="true"><circle r="28" fill="#1c1a17"/><circle r="25" fill="#2b2824"/>${Array.from({ length: 10 }, (_, i) => { const a = (-60 + i * 27) * Math.PI / 180; return `<circle cx="${n(Math.cos(a) * 17)}" cy="${n(Math.sin(a) * 17)}" r="4.2" fill="#ece6d8"/><text x="${n(Math.cos(a) * 17)}" y="${n(Math.sin(a) * 17 + 2)}" text-anchor="middle" font-size="5" fill="#1c1a17">${(i + 1) % 10}</text>`; }).join('')}<circle r="8" fill="#e3b54a"/></svg>${f}<div class="ap-chrome-who">${name}<span class="ap-chrome-sub">${esc(title || 'On the line')}</span></div></header>`;
+      return `<header class="${cls}"><svg class="ap-rotary" viewBox="-30 -30 60 60" width="54" height="54" aria-hidden="true"><circle r="28" fill="#1c1a17"/><circle r="25" fill="#2b2824"/>${Array.from({ length: 10 }, (_, i) => { const a = (-60 + i * 27) * Math.PI / 180; return `<circle cx="${n(Math.cos(a) * 17)}" cy="${n(Math.sin(a) * 17)}" r="4.2" fill="#ece6d8"/>`; }).join('')}<circle r="8" fill="#e3b54a"/></svg>${f}<div class="ap-chrome-who">${name}<span class="ap-chrome-sub">${esc(title || 'On the line')}</span></div></header>`;
     case 'note':
       return `<header class="${cls}"><div class="ap-note-fold" aria-hidden="true"></div>${f}<div class="ap-chrome-who"><span class="ap-chrome-sub">${esc(title || 'A note passed along the bench')}</span>${name}</div></header>`;
     case 'letter':

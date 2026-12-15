@@ -1,5 +1,7 @@
 # AllPol: Design Document
 
+> The current visual rulebook is [design/STYLE.md](design/STYLE.md) (Period Print with a Big Board). Where this file disagrees with it, STYLE.md wins. The review surface is `art/gallery.html`.
+
 **AllPol** is a text-based political roleplay game for the Whip site, a sibling to Floor Fight. You play one Canadian politician, journalist or party figure in a world that starts on **Monday 4 June 1979**, the day Joe Clark's Progressive Conservative minority was sworn in. You write the press releases, Question Period questions, caucus speeches, cabinet memos and newspaper columns yourself. An AI game master (Claude) judges that writing, voices every other person in the country and narrates the week. Plain JavaScript keeps every number.
 
 The game follows the forum polsims it is modelled on: PolUK (politicsuk.net) first, then PolCan and the US Gov Sims, along with r/MHOC, r/cmhoc and Model US Gov. It keeps what made them fun: weekly turns, writing that visibly moves the numbers, a historical start that you then make your own, a press as a second career, and a provincial ladder below the national one. The AI-run cast fixes what killed them: too few players for too many seats, burnout among the human moderators and suspicion that the modellers were biased.

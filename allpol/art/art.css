@@ -275,7 +275,7 @@
 .ap-badge.is-locked { filter: none; opacity: .75; }
 .ap-shelf { list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 10px; background: linear-gradient(#3a2815, #2a1c0e); border-radius: var(--ap-radius); box-shadow: inset 0 -8px 0 #1a1108; }
 .ap-shelf-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font: 12px/1.2 var(--ap-sans); color: #f6eedb; }
-.ap-shelf-item i { font-size: 11px; color: #c9b48a; } .ap-shelf-item.is-locked b { color: #8a7b62; }
+.ap-shelf-item i { font-size: 11px; color: #c9b48a; } .ap-shelf-item.is-locked b { color: #B8A888; }
 .ap-toast { display: flex; gap: 10px; align-items: center; background: var(--ap-panel); color: var(--ap-text); border: 1px solid var(--ap-gold); border-radius: 12px; padding: 8px 14px 8px 8px; box-shadow: 0 10px 30px #000a; max-width: 360px; font: 13px/1.3 var(--ap-sans); }
 .ap-toast div { display: flex; flex-direction: column; } .ap-toast b { font: 700 16px var(--ap-serif); color: var(--ap-gold2); }
 .ap-toast-kicker { font: 700 10px var(--ap-cond); letter-spacing: .16em; text-transform: uppercase; color: var(--ap-dim); }
@@ -684,7 +684,7 @@
 .ap-ident { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; margin: -2px 0 10px; border-radius: 8px; color: #fff; background: #1d2a44; border-left: 6px solid #e3b54a; }
 .ap-ident-top { font: 600 10px/1 var(--ap-sans); letter-spacing: .2em; opacity: .85; }
 .ap-ident-name { font: 400 clamp(20px, 5vw, 30px)/1 var(--ap-poster); letter-spacing: .04em; }
-.ap-ident-sub { font: italic 11.5px/1.2 var(--ap-sans); opacity: .8; }
+.ap-ident-sub { font: italic 12px/1.2 var(--ap-sans); }
 .ap-ident--national { background: linear-gradient(90deg, #8c1520, #c8202f 60%, #e04a3a); border-left-color: #fff; }
 .ap-ident--telejournal { background: linear-gradient(90deg, #0f2f6b, #1f4e9c); border-left-color: #9cc0ff; }
 .ap-ident--ctv { background: #121a2e; border-left-color: #e3b54a; }

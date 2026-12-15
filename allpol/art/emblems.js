@@ -4,6 +4,7 @@
 // Motifs are AllPol inventions: PC the Peace Tower, Liberal an oil lamp, NDP a sunrise over a field,
 // Social Credit a wheat sheaf, Other a ballot box.
 import { esc, n, PARTY, sizePx, darken, lighten } from './util.js';
+import { tokensOf } from './tokens.js';
 
 /** Sunburst wedges inside radius r, alternating with the field (poster backgrounds, same as the portraits'). */
 function rays(r, color, count = 12) {
@@ -97,11 +98,13 @@ export function emblem(party, opts = {}) {
   if (variant === 'flat') {
     const w = px * 3.2, h = px;
     const text = (opts.text || P.short).toUpperCase();
+    // the band takes the party's text-carrying fill and its own text colour (orange carries ink, never white)
+    const T = P.tokens || tokensOf(p, P.color);
     return head('0 0 160 50', w, h)
-      + `<rect x="1.5" y="1.5" width="157" height="47" rx="8" fill="${P.color}" stroke="#141820" stroke-width="3"/>`
-      + `<path d="M52 49 L76 1 H92 L68 49 Z" fill="${darken(P.color, 0.18)}"/><path d="M3 10 Q3 3 10 3 H150" fill="none" stroke="#fff" stroke-width="2" opacity="0.35"/>`
+      + `<rect x="1.5" y="1.5" width="157" height="47" rx="8" fill="${T.fill}" stroke="#141820" stroke-width="3"/>`
+      + `<path d="M52 49 L76 1 H92 L68 49 Z" fill="${darken(T.fill, 0.18)}"/><path d="M3 10 Q3 3 10 3 H150" fill="none" stroke="#fff" stroke-width="2" opacity="0.35"/>`
       + `<g transform="translate(25 25) scale(0.85)"><circle r="20" fill="#f7f1e1" stroke="#141820" stroke-width="2.4"/>${MOT(P.color)}</g>`
-      + `<text x="100" y="27" text-anchor="middle" dominant-baseline="central" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${text.length > 9 ? 15 : 19}" letter-spacing="1" fill="#fff">${esc(text)}</text></svg>`;
+      + `<text x="100" y="27" text-anchor="middle" dominant-baseline="central" font-family="Archivo, 'Arial Narrow', sans-serif" font-stretch="75%" font-weight="700" font-size="${text.length > 9 ? 15 : 19}" letter-spacing="1" fill="${T.on}">${esc(text)}</text></svg>`;
   }
   if (variant === 'rosette') {
     let petals = '';
