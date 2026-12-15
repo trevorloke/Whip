@@ -162,6 +162,19 @@ function baseMasthead(outlet, opts = {}) {
   }
 }
 
+/**
+ * nameplateThumb(outlet) -> html: the paper's own drawn nameplate, small, for a picker on the rack (a real paper's
+ * period-style plate where one is drawn; otherwise its name set in its masthead style's face). Pure.
+ */
+export function nameplateThumb(outlet) {
+  const o = outlet || {};
+  const key = nameplateKey(o);
+  const name = esc(o.name || '');
+  if (key) return `<span class="np-thumb-plate ap-np ap-np--${key}" aria-hidden="true">${NAMEPLATES[key].html(name)}</span>`;
+  const style = MASTHEAD_STYLES.includes(o.mastheadStyle) ? o.mastheadStyle : 'broadsheet_modern';
+  return `<span class="np-thumb-plate np-thumb-gen np-thumb-gen--${style}" aria-hidden="true">${name}</span>`;
+}
+
 export function masthead(outlet, opts = {}) {
   // one filter per masthead, with its own id (two copies of one id would let a hidden copy blank the visible one)
   const ink = `ap-np-ink-${(++inkSeq).toString(36)}`;

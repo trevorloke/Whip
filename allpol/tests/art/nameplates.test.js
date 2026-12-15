@@ -55,3 +55,19 @@ test('the ink spread is one small filter; the plate keeps its name for screen re
   assert.match(h, /aria-label="La Presse"/);
   assert.match(h, /class="ap-np-defs"[^>]*aria-hidden="true"/);
 });
+
+test('nameplateThumb: a real paper gets its own drawn plate, any other paper its name in its house style', () => {
+  const star = A.nameplateThumb({ id: 'O-star', name: 'The Toronto Star', mastheadStyle: 'broadsheet_modern' });
+  assert.match(star, /class="np-thumb-plate ap-np ap-np--star"/);
+  const other = A.nameplateThumb({ id: 'O-x', name: 'The Brandon Sun', mastheadStyle: 'tabloid' });
+  assert.match(other, /np-thumb-gen--tabloid/);
+  assert.match(other, /The Brandon Sun/);
+  assert.match(A.nameplateThumb({ name: 'A & B' }), /A &amp; B/);
+});
+test('dates are in Canadian style: "Monday 4 June 1979", never "June 4, 1979"', async () => {
+  assert.equal(A.longDate('1979-06-04'), 'Monday 4 June 1979');
+  assert.equal(A.shortDate('1979-06-04'), '4 June 1979');
+  const T = await import('../../engine/time.js');
+  assert.equal(T.longDate('1979-06-04'), 'Monday 4 June 1979');
+  assert.equal(T.longDate('1979-06-04', false), '4 June 1979');
+});
