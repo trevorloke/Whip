@@ -174,7 +174,7 @@ export function openWaiting(o = {}) {
       if (n) lastStep = n;
       const i = n ? STAGES.findIndex((x) => n <= x.upTo) : stage;
       stage = i < 0 ? stage : i;
-      if (p?.phase === 'fallback') $('sub').textContent = 'The game master is busy; your desk is writing this one up.';
+      if (p?.phase === 'fallback') $('sub').textContent = 'The copy desk is setting the last pages.';
       paint();
     },
     ready(f) {
