@@ -11,6 +11,8 @@ import { pollBox } from './poll.js';
 import { cartoon } from '../cartoons.js';
 import { plate } from '../plates.js';
 import { pictureFor, captionCut } from './pictures.js';
+import { extraEdition, magazineCover } from './extra.js';
+import { cutTile } from '../cuts.js';
 
 /** The printer's pointing hand, drawn (no glyph that falls outside the four faces): marks the player's own lines. */
 export const HAND = '<svg class="np-hand" viewBox="0 0 24 12" width="22" height="11" aria-hidden="true" focusable="false"><path d="M1 4h9l1-2h8a1.6 1.6 0 0 1 0 3.2h-3v.6h1.6a1.4 1.4 0 0 1 0 2.8H16v.4h.6a1.3 1.3 0 0 1 0 2.6H9C5 11.6 3 10 1 9Z" fill="currentColor"/></svg>';
@@ -56,6 +58,7 @@ export function frontPage(fp, opts = {}) {
   const lead = fp.lead || {};
   const cls = `ap-paper ap-paper--${esc(style)} ap-paper--${esc(size)}`;
   const mh = masthead(o, { date: fp.date, dateLine: fp.dateLine, edition: fp.edition, price: fp.price, weather: fp.weather });
+  if (size === 'thumb' && style === 'monthly_magazine') return magazineCover({ outlet: o, date: fp.date, dateLine: fp.dateLine, price: fp.price, lead }, { size: 'thumb' });
   if (size === 'thumb') {
     return `<article class="${cls}" lang="${esc(lang)}" aria-label="${esc((o.name || '') + ': ' + (lead.headline || ''))}">${mh}<h2 class="ap-hl ap-hl--lead">${esc(lead.headline || '')}</h2>${lead.photo ? `<div class="ap-thumb-photo">${face(lead.photo, { size: 'sm', frame: 'news' })}</div>` : ''}</article>`;
   }
@@ -132,6 +135,33 @@ export function obituaries(list, opts = {}) {
   return `<section class="ap-paper ap-obits"><h3 class="ap-hl">${'Deaths'}</h3>${(list || []).map((x) => `<div class="ap-obit">${face(x.who, { size: 'sm', frame: 'news' })}<div><b>${esc(x.who ? x.who.name : '')}</b>${x.born ? ` <i>(${esc(x.born)}–${esc(x.died || '')})</i>` : ''}<p>${esc(x.text)}</p></div></div>`).join('')}</section>`;
 }
 
+/** Section furniture: each inside page has its own head (page number, a small cut, a spot rule), so pages differ at 390. */
+const SECTION_FURNITURE = { news: ['printing-press', 'blue'], house: ['chamber', 'green'], business: ['bank', 'ochre'], opinion: ['typewriter', 'red'], world: ['jet-wing', 'blue'], riding: ['town-hall', 'green'] };
+export function sectionHead(s, i = 0) {
+  const [c, tint] = SECTION_FURNITURE[s.id] || ['street', 'ochre'];
+  return `<header class="np-sec np-sec--${esc(tint)}"><span class="np-sec-pg">A${i + 1}</span>${cutTile(c, 28)}<h3 class="ap-section-head">${esc(s.title)}</h3></header>`;
+}
+/**
+ * One inside page: a sheet set in columns, a rule between stories and one quiet line of actions under each. The
+ * reporter's head shows once per run of stories by the same hand; the stories after carry the name alone.
+ */
+export function insideSection(s, i, o = {}) {
+  let last = null;
+  const stories = (s.articles || []).map((a) => {
+    const by = a.byline || null;
+    const same = by && last && (by.id ? by.id === last.id : by.name === last.name);
+    last = by;
+    const by1 = by ? (same ? `<div class="ap-byline np-byline--again"><span>By <b>${esc(by.name || '')}</b></span></div>` : byline(by)) : '';
+    const body = Array.isArray(a.body) ? a.body.filter(Boolean) : [a.body || ''];
+    const dl = a.dateline ? `<b class="ap-dateline">${esc(String(a.dateline).toUpperCase())} — </b>` : '';
+    const quotes = (a.quotes || []).map((q) => `<blockquote class="np-q"><p>${esc(q.text)}</p><cite>${esc(q.who && q.who.name)}</cite></blockquote>`).join('');
+    const pq = a.pullQuote ? `<blockquote class="ap-pullquote"><p>${esc(a.pullQuote.text || a.pullQuote)}</p></blockquote>` : '';
+    const mine = (a.tags || []).includes('player');
+    return `<article class="np-story${mine ? ' is-player' : ''}" data-article="${esc(a.id || '')}">${a.kicker ? `<div class="ap-kicker">${esc(a.kicker)}</div>` : ''}<h4 class="np-story-hl">${mine ? `${HAND} ` : ''}${esc(a.headline || '')}</h4>${a.deck ? `<p class="ap-deck">${esc(a.deck)}</p>` : ''}${by1}<p>${dl}${esc(body[0] || '')}</p>${body.slice(1, 3).map((p) => `<p>${esc(p)}</p>`).join('')}${pq}${quotes}${body.slice(3).map((p) => `<p>${esc(p)}</p>`).join('')}${storyActions(a)}</article>`;
+  }).join('');
+  return `<section class="ap-paper ap-issue-section np-section np-section--${esc(s.id)}" id="ap-sec-${esc(s.id)}" data-section="${esc(s.id)}">${sectionHead(s, i)}<div class="np-sheet">${stories}</div></section>`;
+}
+
 /**
  * newspaperIssue(issue, { mode, open?: articleId }) -> html : a whole paper for the Newsstand.
  * issue: { outlet, date, dateLine, edition, price, front: FrontPage, sections: [{id, title, articles: [Article]}],
@@ -149,13 +179,17 @@ export function newspaperIssue(issue, opts = {}) {
   const teasers = [...(issue.editorial ? [{ label: 'Editorial', headline: issue.editorial.headline, text: firstOf(issue.editorial.body), section: 'opinion' }] : []),
     ...sections.slice(1).map((s) => ({ s, a: (s.articles || [])[0] })).filter((x) => x.a).map(({ s, a }) => ({ label: s.title, headline: a.headline, text: firstOf(a.body), section: s.id })),
     ...(issue.columns || []).slice(0, 1).map((c) => ({ label: `Column: ${c.voice ? c.voice.name : ''}`.replace(/: $/, ''), headline: c.title, text: firstOf(c.body), section: 'opinion' }))];
-  const front = issue.front ? frontPage({ ...issue.front, outlet: o, inside: issue.front.inside || inside, teasers: issue.front.teasers || teasers }, { mode: opts.mode, actions: true, used, articleHref: opts.articleHref }) : '';
-  const secHtml = sections.map((s) => `<section class="ap-issue-section" id="ap-sec-${esc(s.id)}" data-section="${esc(s.id)}"><h3 class="ap-section-head">${esc(s.title)}</h3>${(s.articles || []).map((a) => articlePage(a, { outlet: o, mode: opts.mode, actions: true })).join('')}</section>`).join('');
+  const magazine = (o.mastheadStyle || '') === 'monthly_magazine';
+  const lines = [...(issue.front?.stories || []).map((x) => x.headline), ...sections.slice(1).map((x) => (x.articles || [])[0]?.headline)].filter(Boolean).slice(0, 3);
+  const cover = magazine && issue.front ? magazineCover({ outlet: o, date: issue.front.date, dateLine: issue.front.dateLine, price: issue.front.price, lead: issue.front.lead, lines }) : '';
+  const extra = issue.extra ? extraEdition({ outlet: o, date: issue.front?.date, dateLine: issue.front?.dateLine, price: issue.front?.price, ...issue.extra }) : '';
+  const front = cover || !issue.front ? cover : frontPage({ ...issue.front, outlet: o, inside: issue.front.inside || inside, teasers: issue.front.teasers || teasers }, { mode: opts.mode, actions: true, used, articleHref: opts.articleHref });
+  const secHtml = sections.map((s, i) => insideSection(s, i, o)).join('');
   const opinion = (issue.editorial || (issue.columns || []).length || (issue.letters || []).length || issue.cartoon)
-    ? `<section class="ap-issue-section" data-section="opinion"><h3 class="ap-section-head">${'Editorials and opinion'}</h3><div class="ap-opinion-grid">${issue.editorial ? editorial(issue.editorial, { outlet: o }) : ''}${issue.cartoon ? `<figure class="ap-paper ap-fp-cartoon">${cartoon(issue.cartoon, { width: 420 })}</figure>` : ''}${(issue.columns || []).map((c) => column(c, opts)).join('')}${(issue.letters || []).length ? letters(issue.letters, { lang }) : ''}${issue.poll ? `<div class="ap-paper">${pollBox(issue.poll, { lang })}</div>` : ''}</div></section>`
+    ? `<section class="ap-issue-section np-section np-section--opinion" data-section="opinion">${sectionHead({ id: 'opinion', title: 'Editorials and opinion' }, sections.length)}<div class="ap-opinion-grid">${issue.editorial ? editorial(issue.editorial, { outlet: o }) : ''}${issue.cartoon ? `<figure class="ap-paper ap-fp-cartoon">${cartoon(issue.cartoon, { width: 420 })}</figure>` : ''}${(issue.columns || []).map((c) => column(c, opts)).join('')}${(issue.letters || []).length ? letters(issue.letters, { lang }) : ''}${issue.poll ? `<div class="ap-paper">${pollBox(issue.poll, { lang })}</div>` : ''}</div></section>`
     : '';
   const obits = (issue.obituaries || []).length ? obituaries(issue.obituaries, { mode: opts.mode, lang }) : '';
-  return `<div class="ap-issue" data-outlet="${esc(o.id || '')}">${nav}${front}${secHtml}${opinion}${obits}</div>`;
+  return `<div class="ap-issue" data-outlet="${esc(o.id || '')}">${nav}${extra}${front}${secHtml}${opinion}${obits}</div>`;
 }
 
 /** The newsstand rack: one thumb per paper. */

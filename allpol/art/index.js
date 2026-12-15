@@ -21,7 +21,8 @@ export { plate, plateInfo, setPlateManifest, setLiveResolver } from './plates.js
 export { cut, cutTile, cutLabel, hasCut, CUT_IDS, TINTS, DOTS, dotDefs, peaceTower, towerGroup } from './cuts.js';
 // news kit
 export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, nameplateKey } from './news/masthead.js';
-export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand, leadPicture, storyActions, HAND } from './news/frontpage.js';
+export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand, leadPicture, storyActions, HAND, insideSection, sectionHead } from './news/frontpage.js';
+export { extraEdition, extraHeadline, magazineCover, coverFor } from './news/extra.js';
 export { pictureFor, pictureCandidates, captionCut, ISSUE_PICTURES, TOPIC_PICTURES, WIRE_IDS } from './news/pictures.js';
 export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
 export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';

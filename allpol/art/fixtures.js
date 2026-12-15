@@ -143,6 +143,14 @@ export const ISSUE = {
   obituaries: [{ who: { id: 'gen_0101', name: 'Walter Ingram', kind: 'generated', gender: 'm', born: 1902, party: null, role: 'Former reeve of Smith Township' }, born: 1902, died: 1979, text: 'Reeve for 22 years; founded the township fire brigade.' }],
 };
 
+/** The election Extra (batch 5): the figures of a general election, a few ridings per region. */
+export const EXTRA = {
+  seats: { LIB: 147, PC: 103, NDP: 32, SC: 0 }, prevSeats: { PC: 136, LIB: 114, NDP: 26, SC: 6 }, total: 282, majority: 142, isMajority: true, government: 'LIB',
+  leaders: { PC: C.clark, LIB: C.trudeau, NDP: C.broadbent },
+  ridings: [['r1', 'St. John\'s West', 'NL', 'PC'], ['r2', 'Halifax', 'NS', 'LIB'], ['r3', 'Mount Royal', 'QC', 'LIB'], ['r4', 'Beauce', 'QC', 'LIB'], ['r5', 'Peterborough', 'ON', 'PC'], ['r6', 'Oshawa', 'ON', 'NDP'], ['r7', 'Sudbury', 'ON', 'LIB'], ['r8', 'Yellowhead', 'AB', 'PC'], ['r9', 'Winnipeg North Centre', 'MB', 'NDP'], ['r10', 'Vancouver Centre', 'BC', 'PC'], ['r11', 'Yukon', 'YT', 'PC']].map(([id, name, prov, party]) => ({ id, name, prov, party })),
+  mine: 'r5', href: '#results/0',
+};
+
 export const FEED = {
   week: 28,
   ticker: [{ text: 'BUDGET: 18¢ gas tax at midnight' }, { text: 'Roy: Créditistes will "read every page"', urgent: false }, { text: 'Gallup: Liberals 47, PC 28, NDP 20' }, { text: 'Vote on NDP subamendment Thursday', urgent: true }, { text: 'Leafs fall 5-4 to Montreal' }],

@@ -108,3 +108,40 @@ test('every front page on the rack runs both columns to the foot: no more than 2
   } finally { await browser.close(); await srv.close(); }
   assert.deepEqual(errs, []);
 });
+
+test('the turn after a general election opens on the Extra, on the rack and in every daily', { timeout: 240000 }, async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const errs = [];
+  try {
+    for (const width of [390, 1280]) {
+      const page = await (await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })).newPage();
+      page.setDefaultTimeout(30000);
+      page.on('pageerror', (e) => errs.push(e.message));
+      await startGame(page, srv, { weeks: 3 });
+      // a general election held in the latest published week, as the engine records one
+      await page.evaluate(() => {
+        const G = globalThis.__ALLPOL__.game, s = G.state;
+        const week = Math.max(...Object.keys(s.press.feed).map(Number).filter((w) => s.press.feed[w]?.pages));
+        const rs = (G.world?.ridings || []).slice(0, 60);
+        const ps = ['LIB', 'PC', 'NDP'];
+        (s.elections ||= []).push({ kind: 'general', week, seats: { LIB: 147, PC: 103, NDP: 32 }, prevSeats: { PC: 136, LIB: 114, NDP: 26, SC: 6 }, government: 'LIB', majority: true, ridings: Object.fromEntries(rs.map((r, i) => [r.id, [ps[i % 3], 'PC', 4.2]])), mine: null });
+      });
+      await go(page, '#news', '.ui-main [data-extra]');
+      const rack = await page.evaluate(() => {
+        const x = document.querySelector('.ui-main [data-extra]');
+        const first = [...document.querySelectorAll('.ui-main .ap-paper')][0];
+        return { first: first === x, hl: x.querySelector('.np-xhl').textContent, bar: !!x.querySelector('.np-xbar[role="img"]'), leaders: x.querySelectorAll('.np-xleader').length, sq: x.querySelectorAll('.sb-sq').length, scroll: document.documentElement.scrollWidth - innerWidth, top: Math.round(x.getBoundingClientRect().top) };
+      });
+      assert.ok(rack.first, 'the rack opens on the Extra');
+      assert.equal(rack.hl, 'Liberals win a majority');
+      assert.ok(rack.bar && rack.sq > 0, 'seat bar and the squares of the House');
+      assert.ok(rack.scroll <= 0, `no horizontal scroll at ${width}`);
+      const href = await page.evaluate(() => document.querySelector('.ui-extra-wrap a[href^="#news/paper/"]').getAttribute('href'));
+      await go(page, href, '.ap-issue');
+      assert.ok(await page.evaluate(() => { const i = document.querySelector('.ap-issue'); const x = i.querySelector('[data-extra]'); return x && x.compareDocumentPosition(i.querySelector('[data-fp-grid], .np-cover')) & Node.DOCUMENT_POSITION_FOLLOWING; }), 'the paper opens on its Extra');
+      await page.context().close();
+    }
+  } finally { await browser.close(); await srv.close(); }
+  assert.deepEqual(errs, []);
+});

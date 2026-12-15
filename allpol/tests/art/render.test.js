@@ -191,3 +191,61 @@ test('a whole issue never prints one picture twice, and its front page lists the
   assert.equal(new Set(ids).size, ids.length, ids.join(', '));
   assert.match(h, /class="ap-inside np-move"[^]*?data-section="/);
 });
+
+// ---- batch 5, item 3: inside pages, the Extra, the newsmagazine cover
+test('an election-week issue opens on the Extra: banner, seat bar, leaders, the squares of the House', () => {
+  const html = A.newspaperIssue({ ...F.ISSUE, extra: F.EXTRA });
+  const at = html.indexOf('data-extra');
+  assert.ok(at > 0 && at < html.indexOf('data-fp-grid'), 'the Extra comes before the front page');
+  const x = A.extraEdition({ outlet: F.ISSUE.outlet, ...F.EXTRA });
+  assert.equal(balance(x), null);
+  assert.match(x, /class="np-xhl">Liberals win a majority</);
+  assert.match(x, /role="img" aria-label="Seats won: Progressive Conservative 103, Liberal 147, New Democratic 32\. 142 for a majority\."/);
+  assert.equal((x.match(/class="np-xseg"/g) || []).length, 3, 'no segment for a party with no seats');
+  assert.equal((x.match(/class="np-xleader[ "]/g) || []).length, 3);
+  assert.equal((x.match(/class="sb-sq/g) || []).length, 11);
+  assert.match(x, /<div class="sb-sr"><table>/);
+  assert.match(x, /href="#results\/0">Full results, riding by riding/);
+  assert.doesNotMatch(x, />(LIB|PC|NDP|SC)</, 'no letter codes');
+  assert.doesNotMatch(html.replace(x, ''), /<button/);
+  assert.doesNotMatch(A.newspaperIssue(F.ISSUE), /data-extra/, 'no Extra without a result');
+  assert.equal(A.extraHeadline({ government: 'PC', majority: false }), 'Tories to form a minority');
+});
+
+test('inside pages: one sheet in columns, section furniture, one line of actions per story, the reporter once per run', () => {
+  const by = F.ARTICLE.byline;
+  const s = { id: 'house', title: 'On the Hill', articles: [{ ...F.ARTICLE, id: 'a1' }, { ...F.ARTICLE, id: 'a2', headline: 'Second story' }, { ...F.ARTICLE, id: 'a3', byline: F.CAST.clark }] };
+  const html = A.insideSection(s, 1, F.ISSUE.outlet);
+  assert.equal(balance(html), null);
+  assert.match(html, /class="np-sec np-sec--green"><span class="np-sec-pg">A2<\/span>/);
+  assert.match(html, /<div class="np-sheet">/);
+  assert.equal((html.match(/class="np-acts"/g) || []).length, 3, 'one line of actions per story');
+  assert.equal((html.match(/np-byline--again/g) || []).length, by ? 1 : 0, 'the second story by the same hand carries the name alone');
+  assert.doesNotMatch(html, /<button/);
+  const heads = ['news', 'house', 'business', 'opinion'].map((id) => A.sectionHead({ id, title: id }, 0).match(/np-sec--(\w+)/)[1]);
+  assert.equal(new Set(heads).size, 4, 'each section has its own furniture');
+});
+
+test('the newsmagazine cover: nameplate band, three cover lines, the plate when a file exists, else a typographic field', () => {
+  const o = F.OUTLETS.monthly;
+  const lead = { headline: 'The price of oil', kicker: 'ENERGY', issueId: 'gas_tax' };
+  assert.equal(A.coverFor(lead), 'cover-energy');
+  assert.equal(A.coverFor({ headline: 'Quebec votes on its future', issueId: 'referendum' }), 'cover-unity');
+  assert.equal(A.coverFor({ headline: 'The ballot', kicker: 'ELECTION' }), 'cover-election');
+  assert.equal(A.coverFor({ headline: 'A quiet week' }), null);
+  const typed = A.magazineCover({ outlet: o, lead, lines: ['One', 'Two', 'Three', 'Four'] });
+  assert.equal(balance(typed), null);
+  assert.match(typed, /np-cv-type np-cv-type--ochre/);
+  assert.doesNotMatch(typed, /data-plate=/);
+  assert.equal((typed.match(/<li>/g) || []).length, 3);
+  A.setPlateManifest([{ id: 'cover-energy', family: 'plate', aspect: '4:5', cut: 'pumpjack', alt: 'Pumpjacks on the prairie', file: 'cover-energy-1200.webp', w: 1200, h: 1500 }]);
+  try {
+    const pic = A.magazineCover({ outlet: o, lead, lines: ['One'] });
+    assert.match(pic, /data-plate="cover-energy"/);
+    assert.match(pic, /aspect-ratio:4 \/ 5/);
+    assert.match(pic, /<img class="pl-img"/);
+  } finally { A.setPlateManifest([]); }
+  const issue = A.newspaperIssue({ ...F.ISSUE, outlet: o, front: { ...F.FRONT, outlet: o } });
+  assert.match(issue, /class="ap-paper ap-paper--monthly_magazine ap-paper--full np-cover"/);
+  assert.match(A.frontPage({ ...F.FRONT, outlet: o }, { size: 'thumb' }), /np-cover/);
+});

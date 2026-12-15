@@ -2,7 +2,7 @@
 // articles, editorial, columns, letters, cartoon, poll box, obituaries); CBC's The National, the open-line show on the riding's
 // AM station, Gallery Gossip, Hansard and the polls. Back issues by week.
 import { S, g, st, W, art, esc, toast, touch, weekOfLabel, plural } from '../core.js';
-import { issuesFor } from '../news/issues.js';
+import { issuesFor, extraFor } from '../news/issues.js';
 import { ui } from '../forum/store.js';
 import { pollHero } from '../kit/pollhero.js';
 import { balanceFrontPages } from '../kit/frontpage.js';
@@ -54,10 +54,18 @@ function rack(week, weeks) {
   if (!f) return rack(weeks[0], weeks);
   ui().seen.news = Math.max(ui().seen.news || 0, week);
   return `<section class="ui-news"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The papers, the wire and the networks</p><h1>The Newsstand</h1><p>Saturday's editions, ${esc(weekOfLabel(week))}. Pick a paper to read the whole issue.</p></header>${navStrip(week, '')}
+  ${extraBlock(week, f)}
   <div class="ui-rack">${rackPages(f.pages).map(({ fp, dupOf }, i) => `<a class="ui-rack-item${dupOf ? ' is-dup' : ''}" style="--tilt:${[-1.2, 0.8, -0.4, 1.1, -0.9, 0.5][i % 6]}deg" href="#news/paper/${week}/${esc(fp.outlet.id)}">${art.frontPage(fp, { size: 'thumb' })}<span class="ui-rack-name">${esc(fp.outlet.name)}${dupOf ? `<i>Same lead as ${esc(dupOf)}</i>` : ''}</span></a>`).join('')}</div>
   <div class="ui-news-extras"><a class="ui-extra ui-extra--tv" href="#news/tv/${week}">${art.icon('tv', { size: 24 })}<span><b>${esc(tvShow(f.tv))}</b>${esc(f.tv?.network || 'CBC Television')}: ${esc(f.tv?.lead?.headline || '')}</span></a><a class="ui-extra" href="#news/radio/${week}">${art.icon('radio', { size: 24 })}<span><b>${esc(f.radio?.show || 'Open Line')}</b>${esc(plural((f.radio?.callers || []).length, 'caller'))} on the line</span></a><a class="ui-extra" href="#news/gossip/${week}">${art.icon('eye', { size: 24 })}<span><b>Gallery gossip</b>${esc(plural((f.gossip?.items || []).length, 'item'))} from the Press Gallery</span></a><a class="ui-extra" href="#news/polls/${week}">${art.icon('ballot_box', { size: 24 })}<span><b>The polls</b>${esc(f.poll?.pollster || '')}</span></a></div>
   ${f.cartoon ? `<figure class="ui-cartoon">${art.cartoon(f.cartoon, { width: 520 })}<figcaption class="ui-sr">${esc(f.cartoon.caption || '')}</figcaption></figure>` : ''}
   <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ui-btn ui-btn--small${w === week ? ' ui-btn--gold' : ''}" href="#news/${w}">${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
+}
+/** The turn after a general election opens on the Extra: the first daily's, with a way into the whole paper. */
+function extraBlock(week, f) {
+  const x = extraFor(week);
+  const fp = (f.pages || []).find((p) => p.outlet?.mastheadStyle !== 'monthly_magazine');
+  if (!x || !fp) return '';
+  return `<div class="ui-extra-wrap">${art.extraEdition({ outlet: fp.outlet, date: fp.date, dateLine: fp.dateLine, price: fp.price, ...x })}<p class="ui-more-link"><a href="#news/paper/${week}/${esc(fp.outlet.id)}">Read the whole ${esc(fp.outlet.name)}</a></p></div>`;
 }
 function paper(week, outletId, articleId) {
   const issues = issuesFor(week);

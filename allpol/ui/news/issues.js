@@ -5,6 +5,7 @@
 // issues, and the player's own words. Presentation only; every number shown comes from the engine.
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { firstSentenceOf, skipAddress, lettersCopy, isoLongDate } from '../bridge.js';
+import { partyNames, partyLeaders } from '../kit/board.js';
 import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, officers, callers, issueLabel, lowerLead } from '../forum/chatter.js';
 
 const outletData = (id) => (W()?.outlets || []).find((o) => o.id === id) || null;
@@ -31,7 +32,31 @@ export function issuesFor(week) {
   const s = st();
   const feed = s?.press?.feed?.[week];
   if (!feed || feed.pruned || !feed.pages) return [];
-  return feed.pages.map((fp, i) => buildIssue(fp, feed, week, i));
+  const x = extraFor(week);
+  return feed.pages.map((fp, i) => { const iss = buildIssue(fp, feed, week, i); if (x && fp.outlet?.mastheadStyle !== 'monthly_magazine') iss.extra = x; return iss; });
+}
+/**
+ * The Extra's figures when this turn's papers carry a general election result (an election held after the last
+ * published week and no later than this one): seats, the change, the leaders, every riding's winner.
+ */
+export function extraFor(week) {
+  const s = st();
+  const prior = Object.keys(s?.press?.feed || {}).map(Number).filter((w) => w < week);
+  const after = prior.length ? Math.max(...prior) : -Infinity;
+  const els = s?.elections || [];
+  let idx = -1;
+  for (let i = els.length - 1; i >= 0; i--) if (els[i]?.kind === 'general' && els[i].week > after && els[i].week <= week) { idx = i; break; }
+  if (idx < 0) return null;
+  const e = els[idx];
+  const seats = { ...(e.seats || {}) };
+  const total = Object.values(seats).reduce((a, b) => a + (+b || 0), 0) || 282;
+  const byId = W()?.ridingById || {};
+  const ridings = Object.entries(e.ridings || {}).map(([id, r]) => ({ id, name: byId[id]?.name || id, prov: byId[id]?.prov || '', party: (Array.isArray(r) ? r[0] : r?.party) || 'OTH' })).filter((r) => r.prov);
+  return {
+    seats, prevSeats: e.prevSeats || null, total, majority: Math.floor(total / 2) + 1, isMajority: Boolean(e.majority), government: e.government || null,
+    leaders: partyLeaders(), names: partyNames(Object.keys({ ...seats, ...(e.prevSeats || {}) })), ridings, mine: e.mine?.id || null,
+    href: `#results/${idx}`, ridingHref: (id) => `#results/${idx}/${id}`, electionWeek: e.week,
+  };
 }
 export function issueFor(week, outletId) { return issuesFor(week).find((x) => x.outlet?.id === outletId) || null; }
 
