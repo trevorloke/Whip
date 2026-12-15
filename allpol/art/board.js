@@ -200,18 +200,19 @@ export function raceBar({ rows = [], scaleTo = 'leader', line = null, unit = '%'
 // ------------------------------------------------------------------------------------------------ ridingCard
 /**
  * ridingCard({name, prov, ballot:[{name, party, votes, pct, who, href, incumbent, ran, player}], prev:{winner},
- * swing:{party: points}, margin, marginVotes, names, counted, heading}) → a riding's whole result: the gain or hold
+ * swing:{party: points}, margin, marginVotes, names, counted, heading, final}) → a riding's whole result (final false: still
+ * counting, the leader 'leading' and nobody elected): the gain or hold
  * ribbon, every candidate with face, party, votes and share, the margin and the swing. The ballot is a real table.
  */
-export function ridingCard({ name = '', prov = '', ballot = [], prev = null, swing = null, margin = null, marginVotes = null, names = {}, counted = null, heading = 'h3', cand = null, id = '' } = {}) {
+export function ridingCard({ name = '', prov = '', ballot = [], prev = null, swing = null, margin = null, marginVotes = null, names = {}, counted = null, heading = 'h3', cand = null, id = '', final = true } = {}) {
   const win = ballot[0];
   const gain = win && prev?.winner && prev.winner !== win.party;
   const H = /^h[2-4]$/.test(heading) ? heading : 'h3';
-  const ribbon = win ? (gain ? glyph('bc_gain', { size: 16, word: `${partyFull(win.party, names)} gain from ${partyFull(prev.winner, names)}` }) : prev?.winner ? glyph('bc_hold', { size: 16, word: `${partyFull(win.party, names)} hold` }) : glyph('bc_declared', { size: 16, word: `${partyFull(win.party, names)} win` })) : '';
+  const ribbon = win && !final ? glyph('bc_too_close', { size: 16, word: `${partyFull(win.party, names)} leading` }) : win ? (gain ? glyph('bc_gain', { size: 16, word: `${partyFull(win.party, names)} gain from ${partyFull(prev.winner, names)}` }) : prev?.winner ? glyph('bc_hold', { size: 16, word: `${partyFull(win.party, names)} hold` }) : glyph('bc_declared', { size: 16, word: `${partyFull(win.party, names)} win` })) : '';
   const mv = marginVotes ?? (ballot.length > 1 ? (ballot[0].votes || 0) - (ballot[1].votes || 0) : null);
   const mp = margin ?? (ballot.length > 1 ? (ballot[0].pct || 0) - (ballot[1].pct || 0) : null);
   const top = Math.max(1, ...ballot.map((c) => +c.pct || 0));
-  const rows = ballot.map((c, i) => `<tr class="${i === 0 ? 'is-win' : ''}${c.player ? ' is-mine' : ''}" style="--m:${markOf(c.party)}"><td class="sb-bal-who">${c.who ? `<span class="sb-bal-face">${faceOf(c.who, 40, i === 0 ? 'smile' : undefined)}</span>` : ''}<span>${cand ? cand(c) : c.href ? `<a href="${esc(c.href)}">${esc(c.name)}</a>` : esc(c.name)}${c.incumbent ? ' <small>(incumbent)</small>' : c.ran ? ` <small>(ran ${c.ran === 1 ? 'once' : `${c.ran} times`} before)</small>` : ''}${i === 0 ? ' <span class="sb-elected">elected</span>' : ''}</span></td>`
+  const rows = ballot.map((c, i) => `<tr class="${i === 0 ? 'is-win' : ''}${c.player ? ' is-mine' : ''}" style="--m:${markOf(c.party)}"><td class="sb-bal-who">${c.who ? `<span class="sb-bal-face">${faceOf(c.who, 40, i === 0 ? 'smile' : undefined)}</span>` : ''}<span>${cand ? cand(c) : c.href ? `<a href="${esc(c.href)}">${esc(c.name)}</a>` : esc(c.name)}${c.incumbent ? ' <small>(incumbent)</small>' : c.ran ? ` <small>(ran ${c.ran === 1 ? 'once' : `${c.ran} times`} before)</small>` : ''}${i === 0 && final ? ' <span class="sb-elected">elected</span>' : ''}</span></td>`
     + `<td class="sb-bal-party">${esc(partyFull(c.party, names))}</td><td class="sb-bal-n">${esc(num(c.votes))}</td><td class="sb-bal-pct"><span class="sb-bal-bar" aria-hidden="true"><i style="width:${(((+c.pct || 0) / top) * 100).toFixed(1)}%"></i></span>${esc(n1(c.pct))}</td></tr>`).join('');
   const sw = swing && win ? Object.entries(swing).filter(([, v]) => v != null && Math.abs(v) >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 4) : [];
   return `<article class="sb-riding${gain ? ' is-gain' : ''}"${id ? ` data-rid="${esc(id)}"` : ''} aria-label="${esc(`${name}${prov ? ` (${prov})` : ''}: ${win ? `${partyFull(win.party, names)} ${gain ? 'gain' : 'win'}` : 'no result'}`)}">`

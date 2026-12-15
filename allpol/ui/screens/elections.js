@@ -8,6 +8,7 @@ import { confirmDialog } from '../kit/dialog.js';
 import { venuePicture } from '../kit/liveslots.js';
 import { PARTY_TINT } from '../forum/boardhead.js';
 import { pollHero } from '../kit/pollhero.js';
+import { houseBoard, partyNames } from '../kit/board.js';
 import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
 
 // every party by its name in state.parties, the four of 1979 and any that emerge (bridge partyName)
@@ -49,22 +50,32 @@ function results(arg, pick = null) {
   const mine = st().player.party;
   const nav = archiveNav(list, i);
   if (e.kind === 'by') {
-    return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">By-election · ${esc(e.name)} (${esc(e.prov)})</p><h1>${esc(e.headline)}</h1><p>${esc(e.reading)}</p></header>${nav}
-    <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${ballotTable(e.ballot, e.ridingId)}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. <a href="#nomination">Choose what comes next: run here again, go home, or go back to your old work ›</a>'}</b></p>` : ''}</div>
-    <div class="ui-panel"><h2>Swing since ${esc(e.swingSince || '1979')}</h2>${shareBars(e.ballot.map((c) => ({ party: c.party, pct: c.pct, delta: e.swing[c.party] })), { mine })}<p class="ui-dim" data-margin>Margin: ${esc(marginText(e.margin, e.marginVotes ?? marginOf(e.ballot)))}.</p></div></div>
+    const byNames = partyNames(e.ballot.map((c) => c.party).concat(e.formerParty ? [e.formerParty] : []));
+    const ballot = e.ballot.map((c) => ({ ...c, who: c.id ? who(c.id) : null, player: c.id === st().player.id }));
+    return `<section class="ui-results ui-results--by"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">By-election · ${esc(e.name)} (${esc(e.prov)})</p><h1>${esc(e.headline)}</h1><p>${esc(e.reading)}</p></header>${nav}
+    <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ballot</h2>${art.ridingCard({ id: e.ridingId, name: e.name, prov: e.prov, ballot, prev: e.formerParty ? { winner: e.formerParty } : null, margin: e.margin, marginVotes: e.marginVotes ?? marginOf(e.ballot), names: byNames, cand: (c) => candLink(c, e.ridingId), heading: 'h3' })}${e.playerWon != null ? `<p><b>${e.playerWon ? 'You won. You take your seat when the House next sits.' : 'You lost this one. <a href="#nomination">Choose what comes next: run here again, go home, or go back to your old work ›</a>'}</b></p>` : ''}</div>
+    <div class="ui-panel"><h2>Swing since ${esc(e.swingSince || '1979')}</h2>${voteMeters(e.ballot.map((c) => [c.party, c.pct]), e.swing, byNames)}<p class="ui-dim" data-margin>Margin: ${esc(marginText(e.margin, e.marginVotes ?? marginOf(e.ballot)))}.</p></div></div>
     ${e.debrief ? `<div class="ui-panel"><h2>What it means for each party</h2>${debriefs(e.debrief, mine)}</div>` : summaryNote()}</section>`;
   }
-  const provs = Object.fromEntries(Object.entries(e.provs).map(([p, P]) => [p, { seats: P.seats, leader: P.leader, label: p, playerHere: e.mine && W().ridingById[e.mine.id]?.prov === p }]));
+  const names = partyNames(Object.keys({ ...e.seats, ...(e.prevSeats || {}), ...(e.vote || {}) }));
+  const NM = (k) => names[k] || PN(k) || k;
+  const PROV = Object.fromEntries(art.PROVINCES);
   const gains = Object.entries(e.gains || {}).filter(([, n]) => n).sort((a, b) => b[1] - a[1]);
+  const chip = (p) => `<span class="sb-chip" style="--m:${art.markOf(p)}">${esc(NM(p))}</span>`;
+  const changes = e.changes.slice(0, 40).map((c) => `<li class="sb-ft"><span class="sb-ft-r"><b>${esc(c.name)}</b> <small>${esc(PROV[c.prov] || c.prov)}</small></span><span class="sb-ft-chips">${chip(c.from)}<span class="sb-ft-arrow" aria-hidden="true">→</span><span class="ui-sr"> to </span>${chip(c.to)}</span><small class="sb-ft-n">${c.loser ? `${esc(c.loser)} defeated · ` : ''}margin ${esc(pts(c.margin))} points</small></li>`).join('');
   return `<section class="ui-results"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))} · the ${esc(ordinalNum(e.parliament))} Parliament · <a href="#night/${i}">Watch the night unfold ›</a></p><h1>${esc(e.headline)}</h1><p>Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changed ?? e.changes.length))} changed hands.${e.oldGov && e.oldGov !== e.government ? ` A change of government: the ${esc(PL(e.oldGov))} are out.` : ''}</p></header>${hqPlate(e)}${nav}
-  <div class="ui-panel"><h2>The new House</h2>${seatLegend(e.seats, { mine })}${seatBar(e.seats, { total: 282, majority: 142 })}<p class="ui-dim">${Object.entries(e.seats).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n} (${sign(n - (e.prevSeats[k] || 0))})`).join(' · ')}</p></div>
-  <div class="ui-wrap-grid"><div class="ui-panel"><h2>The popular vote</h2>${shareBars(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, pct: v, delta: e.swing[k] })), { mine })}<p class="ui-dim">Change from the last election in small type.</p></div>
-  <div class="ui-panel">${art.provinceMap({ provinces: provs, hemicycle: {} }, { labels: true, title: 'Who won each province' })}<details open><summary>Province by province</summary><table class="ui-table"><thead><tr><th>Prov.</th><th>Seats</th><th>Vote</th></tr></thead><tbody>${Object.entries(e.provs).map(([p, P]) => `<tr><td><i class="ui-dot ui-dot--${esc(P.leader)}"></i>${esc(p)}</td><td>${Object.entries(P.seats).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</td><td>${Object.entries(P.vote).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</td></tr>`).join('')}</tbody></table></details></div></div>
+  <div class="g-studio sb-stage sb-results-board"><h2>The new House</h2>${houseBoard(e.seats, { prev: e.prevSeats || null, vote: e.vote })}</div>
+  <div class="ui-wrap-grid sb-results-grid"><div class="ui-panel"><h2>The popular vote</h2>${voteMeters(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]), e.swing, names)}<p class="ui-dim">The tick marks the last election; the change is beside the share.</p></div>
+  <div class="ui-panel"><h2>Province by province</h2>${art.provinceBars({ provs: e.provs, home: e.mine ? W().ridingById[e.mine.id]?.prov : null, names: Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v])) })}</div></div>
   ${e.mine ? `<div class="ui-panel ui-myriding"><h2>Your riding</h2>${card(e, e.mine.id, { was: e.mine.was, margin: e.mine.margin })}</div>` : ''}
-  <div class="ui-wrap-grid"><div class="ui-panel"><h2>Notable results</h2>${e.notable.length ? `<ul>${e.notable.map((n) => `<li class="${n.held ? '' : 'is-down'}"><i class="ui-dot ui-dot--${esc(n.party)}"></i>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="ui-dim">No big names fell.</p>'}${e.close ? `<h3>The closest races</h3><ul>${e.close.map((c) => `<li><i class="ui-dot ui-dot--${esc(c.winner)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.winner)} by ${esc(pts(c.margin))} points</li>`).join('')}</ul>` : ''}</div>
-  <div class="ui-panel"><h2>Seats changing hands</h2>${gains.length ? `<p>${gains.map(([k, n]) => `<b>${esc(k)} ${esc(sign(n))}</b>`).join(' · ')}</p>` : ''}<ul class="ui-changes">${e.changes.slice(0, 40).map((c) => `<li><i class="ui-dot ui-dot--${esc(c.to)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.to)} gain from ${esc(c.from)}${c.loser ? `, ${esc(c.loser)} defeated` : ''} · ${esc(pts(c.margin))} points</li>`).join('')}</ul>${(e.changed ?? e.changes.length) > Math.min(40, e.changes.length) ? `<p class="ui-dim">And ${(e.changed ?? e.changes.length) - Math.min(40, e.changes.length)} more.</p>` : ''}</div></div>
+  <div class="ui-wrap-grid sb-results-grid"><div class="ui-panel"><h2>Notable results</h2>${e.notable.length ? `<ul>${e.notable.map((n) => `<li class="${n.held ? '' : 'is-down'}">${esc(n.text)}</li>`).join('')}</ul>` : '<p class="ui-dim">No big names fell.</p>'}${e.close ? `<h3>The closest races</h3><ul>${e.close.map((c) => `<li>${esc(c.name)} <small>${esc(PROV[c.prov] || c.prov)}</small>: ${esc(NM(c.winner))} by ${esc(pts(c.margin))} points</li>`).join('')}</ul>` : ''}</div>
+  <div class="ui-panel"><h2>Seats changing hands</h2>${gains.length ? `<p class="sb-ft-net">${gains.map(([k, n]) => `<span>${esc(NM(k))} <b>${n > 0 ? '▲ +' : '▼ −'}${Math.abs(n)}</b></span>`).join('')}</p>` : ''}<ul class="sb-ft-list">${changes}</ul>${(e.changed ?? e.changes.length) > Math.min(40, e.changes.length) ? `<p class="ui-dim">And ${(e.changed ?? e.changes.length) - Math.min(40, e.changes.length)} more.</p>` : ''}</div></div>
   ${e.ballots ? anyRiding(e, i) : ''}
   ${e.debrief ? `<div class="ui-panel"><h2>The verdict for each party</h2>${debriefs(e.debrief, mine)}</div>` : summaryNote()}</section>`;
+}
+/** The popular vote as the one meter per party: the share on a 0 to 100 scale, last time's tick, the change. */
+function voteMeters(rows, swing = {}, names = {}) {
+  return `<div class="sb-votemeters">${rows.map(([k, v]) => { const d = swing?.[k]; const last = d != null ? (v - d) / 100 : null; return art.meter(v / 100, { label: names[k] || PN(k) || k, valueText: `${(+v).toFixed(1)}%`, delta: d, last }); }).join('')}</div>`;
 }
 const pts = (m) => (Number(m) || 0).toFixed(1);
 const marginOf = (rows) => (rows && rows.length > 1 ? (rows[0].votes || 0) - (rows[1].votes || 0) : 0);

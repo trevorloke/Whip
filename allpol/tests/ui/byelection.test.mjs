@@ -119,6 +119,16 @@ test('a beaten by-election candidate chooses what comes next: back to lobbying',
     await page.click('[data-action="by-act"][data-id="run"]');
     await page.waitForFunction(() => globalThis.__ALLPOL__.game.state.player.position === 'candidate');
     await page.evaluate(async (r) => { const G = globalThis.__ALLPOL__.game; G.state.house.byElections[r].push = -40; for (let i = 0; i < 3 && G.state.house.byElections[r].status !== 'held'; i++) { await G.holdWeek(); G.nextWeek(); } }, rid);
+    // the night of the by-election: one riding card counting poll by poll, then the declaration and the House
+    await page.evaluate(() => { location.hash = '#index'; });
+    await page.waitForSelector('.ui-main');
+    await page.evaluate((r) => { location.hash = `#by/${r}`; }, rid);
+    await page.waitForSelector('.ui-bynight');
+    for (let i = 0; i < 6 && (await page.$('.ui-bynight [data-action="live-next"]')); i++) await page.click('.ui-bynight [data-action="live-next"]');
+    await page.waitForSelector('.ui-bynight [data-by-line]');
+    assert.match(await page.locator('[data-by-line]').innerText(), /of 282/);
+    assert.match(await page.locator('.ui-bynight .sb-riding').innerText(), /All \d+ polls reporting/);
+    assert.ok((await page.locator('.ui-bynight .sb-ballot tbody tr').count()) >= 2, 'every candidate on the card');
     await page.evaluate(() => { location.hash = '#nomination'; });
     await page.waitForSelector('[data-action="nom-act"][data-id="return"]');
     assert.match(await page.locator('.ui-live').innerText(), /What now\?/);

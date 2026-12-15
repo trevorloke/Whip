@@ -129,3 +129,11 @@ test('provinceBars: twelve provinces east to west, counts beside empty marks, fu
   assert.doesNotMatch(visible(h), CODES);
   assert.match(h, /<div class="sb-sr"><table><caption>Seats by province/);
 });
+
+test('ridingCard while counting: the leader is leading, nobody is elected', () => {
+  const ballot = [{ name: 'A Person', party: 'PC', votes: 900, pct: 50 }, { name: 'B Person', party: 'LIB', votes: 800, pct: 44 }];
+  const h = A.ridingCard({ name: 'Somewhere', prov: 'ON', ballot, final: false, counted: '30 of 120 polls reporting' });
+  assert.doesNotMatch(h, /sb-elected/);
+  assert.match(h, /Progressive Conservative leading/);
+  assert.match(A.ridingCard({ name: 'Somewhere', prov: 'ON', ballot }), /sb-elected/);
+});

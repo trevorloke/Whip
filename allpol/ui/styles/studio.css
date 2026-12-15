@@ -403,3 +403,20 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-stage a.ui-btn:not(.ui-btn--gold), .sb-stage a.ui-btn:not(.ui-btn--gold):hover, .sb-night .ui-btn:not(.ui-btn--gold):hover { color: var(--s-text); }
 .sb-zone .sb-glyph { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 .sb-seg.sb-seg--open { background: transparent; }
+/* ============================================================ 9. results, ridings and by-elections */
+.ui-wrap-grid { align-items: start; } /* a panel keeps its own height, never its neighbour's */
+.sb-results-board h2 { margin: 0 0 12px; }
+.sb-votemeters { display: grid; gap: 10px; }
+.sb-chip { display: inline-block; padding: 2px 8px 2px 6px; border-left: 6px solid var(--m); background: var(--p-bond); color: var(--p-ink); outline: 1px solid var(--p-rule); outline-offset: -1px; font: 600 13px/18px var(--f-sans); white-space: normal; overflow-wrap: anywhere; }
+.sb-ft-list { list-style: none; margin: 0; padding: 0; }
+.sb-ft { display: grid; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--p-rule); margin: 0; min-width: 0; }
+.sb-ft-r { font: 400 15px/20px var(--f-sans); color: var(--p-ink); }
+.sb-ft-r small, .sb-ft-n { font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
+.sb-ft-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.sb-ft-arrow { font: 700 16px/18px var(--f-sans); color: var(--p-ink); }
+.sb-ft-net { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; font: 500 15px/20px var(--f-sans); color: var(--p-ink); }
+.sb-ft-net b { font-variant-numeric: tabular-nums lining-nums; }
+.sb-by-result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: center; padding: 16px; background: var(--a-bond); color: var(--a-ink); border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
+.sb-by-k { grid-column: 1 / -1; margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-ink2); }
+.sb-by-line { margin: 0; font: 400 17px/26px var(--f-serif, Georgia, serif); color: var(--a-ink); }
+@media (max-width: 520px) { .sb-by-result { grid-template-columns: minmax(0, 1fr); } }

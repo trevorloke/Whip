@@ -210,8 +210,7 @@ function byElection(rid) {
   const head = (k, t, p) => `<header class="ui-pagehead"><p class="ui-kicker">${k}</p><h1>${esc(t)}</h1><p>${p}</p></header>`;
   if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>By-elections</h1><p>No by-election is under way. When a seat falls vacant the government calls a by-election within six months, often several on one day; each one appears here and in what is on.</p><p class="ui-more-link"><a href="#results">Past results ›</a></p></div>${back}</section>`;
   const others = sc.others.length ? `<p class="ui-chips">${sc.others.map((o) => `<a class="ui-btn ui-btn--small" href="#by/${esc(o.ridingId)}">${esc(o.name)}</a>`).join('')}</p>` : '';
-  if (sc.kind === 'held') return `<section class="ui-live ui-nom">${head(`By-election · ${esc(sc.riding)} (${esc(sc.prov)})`, `${sc.mp || 'The winner'} (${partyTag(sc.winner)}) wins`, `By ${esc(sc.margin)} points${sc.formerParty && sc.formerParty !== sc.winner ? `, a seat taken from the ${esc(partyTag(sc.formerParty))}` : ''}.`)}
-    <div class="ui-panel">${sc.resultIndex != null ? `<a class="ui-btn ui-btn--gold" href="#results/${esc(sc.resultIndex)}">The full result: every candidate, the swing, what it means for each party ›</a>` : ''}${sc.log.length ? `<ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul>` : ''}</div>${others}${back}</section>`;
+  if (sc.kind === 'held') return byNight(sc, others);
   const m = Math.max(1, ...sc.estimate.map((e) => e.share));
   const slate = sc.candidates.map((c) => `<li>${dot(c.party)}${c.player ? `<b>${esc(c.name)}</b> (you)` : c.id ? `<a href="#person/${esc(c.id)}">${esc(c.name)}</a>` : esc(c.name)} <span class="ui-dim">${esc(partyTag(c.party))}${c.runs?.length ? `, ran ${c.runs.length === 1 ? 'once' : `${c.runs.length} times`} before` : ', a first run'}</span></li>`).join('');
   return `<section class="ui-live ui-nom">${head(`By-election · ${esc(sc.riding)} (${esc(sc.prov)})`, sc.tonight ? 'Polling day is this week' : `Polling day in ${sc.weeksLeft} week${sc.weeksLeft === 1 ? '' : 's'}`, `${sc.former ? `${esc(sc.former)}${sc.formerParty ? ` (${esc(partyTag(sc.formerParty))})` : ''} ${esc(CAUSE_WORD[sc.cause] || 'left the seat')}.` : 'The seat is vacant.'} Polling day is ${esc(inWeekOf(sc.pollingWeek))}.`)}${others}
@@ -219,6 +218,47 @@ function byElection(rid) {
   <div class="ui-panel"><h2>Where it stands</h2><ul class="ui-sharebars">${sc.estimate.map((e) => `<li class="${e.mine ? 'is-mine' : ''}"><span class="ui-sb-name">${dot(e.party)}${esc(partyTag(e.party))}</span><span class="ui-sb-track"><span class="ui-seg--${esc(e.party)}" style="width:${((e.share / m) * 100).toFixed(1)}%"></span></span><b>${esc(e.share)}%</b></li>`).join('')}</ul><p class="ui-dim">The organisers' estimate if the vote were held today.${sc.role === 'worker' ? ` You have given ${esc(sc.hours)} hours to the campaign.` : sc.role === 'candidate' ? ` Your own campaign has added ${esc(sc.push)} points.` : ''}</p></div></div>
   <div class="ui-panel ui-live-yours"><h2>${art.icon('star', { size: 20 })} ${esc(ROLE_WORD[sc.role])}</h2>${sc.actsLeft ? `<p class="ui-help">${sc.actsLeft} day${sc.actsLeft === 1 ? '' : 's'} in the riding left this week.</p>${opts(sc.actions, 'by-act', { data: ` data-rid="${esc(sc.ridingId)}"` })}` : '<p class="ui-ok">Two days in the riding this week. More next week.</p>'}${sc.tonight ? '<p><a class="ui-btn ui-btn--gold" href="#office/end">End the turn and count the votes ›</a></p>' : ''}</div>
   ${sc.log.length ? `<div class="ui-panel"><h2>The campaign so far</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${back}</section>`;
+}
+
+/**
+ * A by-election night: the same stage at small scale. One riding card counting poll by poll (a quarter of the polls
+ * a step), then the stamp, one line on what the seat does to the House, and the full result.
+ */
+const BY_STEPS = 4;
+function byNight(sc, others) {
+  const list = g().view('elections');
+  const e = sc.resultIndex != null ? list[sc.resultIndex] : null;
+  const key = `by-${sc.ridingId}-${e?.week ?? ''}`;
+  const n = Math.min(BY_STEPS, step[key] ?? 0);
+  step[key] = n;
+  const done = n >= BY_STEPS;
+  const names = partyNames([...(e?.ballot || []).map((c) => c.party), sc.winner, sc.formerParty].filter(Boolean));
+  const PN = (k) => names[k] || partyName(st(), k, 'long') || k;
+  const frac = done ? 1 : n / BY_STEPS;
+  const polls = 120;
+  // counting: the votes are the counted part of each candidate's total
+  const ballot = (e?.ballot || []).map((c) => {
+    return { ...c, who: c.id ? who(c.id) : null, votes: Math.round((c.votes || 0) * frac) };
+  });
+  const counted = done ? `All ${polls} polls reporting` : n ? `${Math.round(polls * frac)} of ${polls} polls reporting` : 'No polls reporting yet';
+  const cardHtml = e && n ? art.ridingCard({ id: sc.ridingId, name: sc.riding, prov: sc.prov, ballot, prev: done && sc.formerParty ? { winner: sc.formerParty } : null, margin: done ? e.margin : null, marginVotes: done ? e.marginVotes : null, names, counted, heading: 'h3', final: done }) : '';
+  const gained = sc.formerParty && sc.formerParty !== sc.winner;
+  const houseLine = (() => {
+    const parties = (g().view('pulse').parties || []).filter((x) => x.seats);
+    const gov = st().government?.party;
+    const gp = parties.find((x) => x.id === gov);
+    const w = parties.find((x) => x.id === sc.winner);
+    return `${gained ? `A gain for the ${PN(sc.winner)}` : `${PN(sc.winner)} hold`}: they now have ${w?.seats ?? '?'} seats of 282.${gp ? ` The government has ${gp.seats}; ${gp.seats >= 142 ? 'its majority stands' : `it is ${142 - gp.seats} short of a majority`}.` : ''}`;
+  })();
+  const lower = art.lowerThird({ kicker: `By-election · ${sc.riding} (${PROV_NAME[sc.prov] || sc.prov})`, title: done ? `${sc.mp || PN(sc.winner)} wins for the ${PN(sc.winner)}` : 'The polls have closed', sub: done ? `By ${sc.margin} points${gained ? `, a seat taken from the ${PN(sc.formerParty)}` : ''}.` : counted, party: done ? sc.winner : null, onAir: !done });
+  const keys = done
+    ? `<div class="ui-tray-acts sb-night-keys">${sc.resultIndex != null ? `<a class="ui-btn ui-btn--gold" href="#results/${esc(sc.resultIndex)}">The full result: every candidate, the swing, what it means for each party ›</a>` : ''}<a class="ui-btn" href="#house">The House</a></div>`
+    : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first polls ›' : 'More polls ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${BY_STEPS}">Skip to the result</button></div>`;
+  return `<section class="ui-live ui-nom ui-bynight">`
+    + `<div class="sb-plateband">${art.plate('inst-elections', { ratio: '4:1', className: 'pl-head', sizes: '(max-width: 760px) 100vw, 1200px' })}</div>`
+    + `<div class="g-studio sb-stage sb-night sb-by">${lower}${n === 0 ? `<p class="sb-night-open">The returning officer has the ballot boxes. ${esc(polls)} polls to count in ${esc(sc.riding)}.</p>` : ''}${cardHtml ? `<section class="sb-panel" style="--m:${art.markOf(done ? sc.winner : null)}">${cardHtml}</section>` : ''}`
+    + `${done ? `<div class="g-stock stock--bond sb-by-result"><p class="sb-by-k">Declared by the returning officer</p>${art.stamp(gained ? 'GAIN' : 'HELD', { tone: gained ? 'red' : 'green', size: 120 })}<p class="sb-by-line" data-by-line>${esc(houseLine)}</p></div>` : ''}${keys}</div>`
+    + `${sc.log.length ? `<div class="ui-panel"><h2>The campaign</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${others}${back}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a seat for a leader
