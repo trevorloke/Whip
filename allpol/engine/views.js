@@ -366,7 +366,7 @@ export function pulseView(state, world) {
     week: state.week, poll: latest ? pollView(state, world, latest) : null, disclaimer: POLL_DISCLAIMER,
     average: avg ? { national: avg.national || avg, pollsters: (avg.pollsters || []).map((x) => ({ id: x.id, name: pollsterName(state, world, x.id), weight: x.weight })) } : null,
     parties: partyIds(state).map((id) => ({ id, name: state.parties[id]?.name || id, short: state.parties[id]?.short || id, seats: state.parties[id]?.seats || 0, leader: state.parties[id]?.leaderId ? who(state, world, state.parties[id].leaderId) : null, status: state.parties[id]?.status || 'active' })),
-    economy: safe(() => indicatorsAt(state, world), null), map: mapView(state, world),
+    economy: state.economy?.weekly || (state.economy?.series?.length ? safe(() => indicatorsAt(state.economy, state.date), null) : null), map: mapView(state, world),
     drivers: (state.polls.drivers || []).filter((d) => d.permanent || (d.decayWeeks && state.week - d.week < d.decayWeeks)).slice(-8).map((d) => ({ party: d.party, label: d.label, amount: round(d.amount, 1) })),
   };
 }

@@ -23,8 +23,8 @@ export function render({ sub, args }) {
 
 /** Horizontal share bars: rows [{party, pct, delta?}]. */
 export function shareBars(rows, { max = null, mine = null } = {}) {
-  const m = max || Math.max(10, ...rows.map((r) => r.pct || 0));
-  return `<ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN(r.party) || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta > 0 ? 'is-up' : r.delta < 0 ? 'is-down' : 'is-level'}">${r.delta > 0 ? '▲ +' : r.delta < 0 ? '▼ −' : '■ '}${esc(Math.abs(r.delta))}<span class="ui-sr">${r.delta > 0 ? ' up' : r.delta < 0 ? ' down' : ' no change'}</span></small>` : ''}</li>`).join('')}</ul>`;
+  const m = max || Math.max(50, Math.ceil(Math.max(0, ...rows.map((r) => +r.pct || 0)) / 10) * 10);
+  return `<p class="ui-sb-scale">Scale: 0 to ${m}%</p><ul class="ui-sharebars">${rows.map((r) => `<li class="${r.party === mine ? 'is-mine' : ''}"><span class="ui-sb-name"><i class="ui-dot ui-dot--${esc(r.party)}"></i>${esc(r.label || PN(r.party) || r.party)}</span><span class="ui-sb-track"><span class="ui-seg--${esc(r.party)}" style="width:${Math.max(0.5, ((r.pct || 0) / m) * 100).toFixed(1)}%"></span></span><b>${esc(r.pct)}%</b>${r.delta != null ? `<small class="${r.delta > 0 ? 'is-up' : r.delta < 0 ? 'is-down' : 'is-level'}">${r.delta > 0 ? '▲ +' : r.delta < 0 ? '▼ −' : '■ '}${esc(Math.abs(r.delta))}<span class="ui-sr">${r.delta > 0 ? ' up' : r.delta < 0 ? ' down' : ' no change'}</span></small>` : ''}</li>`).join('')}</ul>`;
 }
 
 // A candidate's name opens their file: every candidate is a person who can be met, called and written about.
@@ -137,16 +137,22 @@ function slateList(cs) {
 // ------------------------------------------------------------------------------------------------ the polling brief
 export function pollsPanel(b, { full = false } = {}) {
   const mine = b.mine;
+  const names = partyNames(b.national.map((n) => n.party));
+  const NM = (k) => names[k] || PN(k) || k;
   const adv = Object.entries(b.advice).sort(([a], [c]) => (c === mine) - (a === mine));
-  const head = `<h2>${full ? 'The national numbers' : 'The polling brief'}</h2><p class="ui-dim">${b.estimated ? 'No fresh polls: an estimate from the last ones.' : `${esc(b.nPolls)} polls in the average.`} Projected seats: ${Object.entries(b.seats).filter(([, n]) => n).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${esc(k)} ${n}`).join(' · ')}.</p>
+  const head = `<h2>${full ? 'The national numbers' : 'The polling brief'}</h2><p class="ui-dim">${b.estimated ? 'No fresh polls: an estimate from the last ones.' : `${esc(b.nPolls)} polls in the average.`} Projected seats: ${Object.entries(b.seats).filter(([, n]) => n).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${esc(NM(k))} ${n}`).join(' · ')}.</p>
   ${shareBars(b.national.map((n) => ({ party: n.party, pct: n.pct, delta: n.change })), { mine })}`;
   if (!full) return `${head}<p class="ui-help"><b>Your strategists:</b> ${esc(b.advice[mine]?.text || '')}</p><a href="#polls">Regions, leaders, issues and advice for every party ›</a>`;
-  return `${head}
-  <h3>By region</h3><table class="ui-table"><thead><tr><th>Region</th>${b.national.map((n) => `<th>${esc(partyTag(n.party))}</th>`).join('')}</tr></thead><tbody>${b.regions.map((r) => `<tr><td><i class="ui-dot ui-dot--${esc(r.leader)}"></i>${esc(r.region)}</td>${b.national.map((n) => `<td${n.party === r.leader ? ' class="is-win"' : ''}>${esc(r.shares[n.party] ?? 0)}</td>`).join('')}</tr>`).join('')}</tbody></table>
-  <h3>The leaders</h3><table class="ui-table"><thead><tr><th>Leader</th><th>Approve</th><th>Disapprove</th><th>Best PM</th></tr></thead><tbody>${b.leaders.map((l) => `<tr><td><i class="ui-dot ui-dot--${esc(l.party)}"></i>${l.id ? `<a href="#person/${esc(l.id)}">${esc(l.name)}</a>` : esc(l.name)}</td><td>${esc(l.approve)}%</td><td>${esc(l.disapprove)}%</td><td>${esc(l.bestPm)}%</td></tr>`).join('')}</tbody></table>
-  <h3>The issues</h3><table class="ui-table"><thead><tr><th>Most important problem</th><th>Share</th><th>Most trusted</th></tr></thead><tbody>${b.issues.map((i) => `<tr><td>${esc(i.title)}</td><td>${esc(i.important)}%</td><td><i class="ui-dot ui-dot--${esc(i.owner)}"></i>${esc(i.owner)} ${esc(i.trust[i.owner])}%</td></tr>`).join('')}</tbody></table>
-  <h3>Advice for each party</h3><div class="ui-debriefs">${adv.map(([k, a]) => `<div class="ui-debrief${k === mine ? ' is-mine' : ''}">${art.emblem(k, { size: 28 })}<div><p><b>${esc(PN(k))}</b> · ${esc(a.seats)} projected seats</p><p>${esc(a.text)}</p></div></div>`).join('')}</div>`;
+  const regions = art.smallMultiples({ panels: b.regions.map((r) => ({ title: r.region, lead: r.leader, rows: b.national.map((n) => ({ party: n.party, pct: +r.shares[n.party] || 0 })) })), names, caption: 'By region' });
+  const leaders = `<div class="sb-leaders">${b.leaders.map((l) => { const w = l.id ? who(l.id) : null; const net = Math.round(l.approve - l.disapprove); return `<article class="sb-leader" style="--m:${art.markOf(l.party)}"><header>${w ? `<span class="sb-leader-face">${face96(w)}</span>` : ''}<div><h4>${l.id ? `<a href="#person/${esc(l.id)}">${esc(l.name)}</a>` : esc(l.name)}</h4><p class="sb-leader-p">${art.partyMark(l.party, 24)}<span>${esc(NM(l.party))}</span></p></div><b class="sb-leader-net ${net > 0 ? 'is-up' : net < 0 ? 'is-down' : ''}">${net > 0 ? '+' : net < 0 ? '−' : ''}${Math.abs(net)}<small>net</small></b></header>${art.diverging({ rows: [{ label: 'Approval', right: l.approve, left: l.disapprove }], max: 100, caption: `${l.name}: approve and disapprove` })}<p class="sb-leader-pm">Best prime minister: <b>${esc(l.bestPm)}%</b></p></article>`; }).join('')}</div>`;
+  const issues = art.ranked({ rows: b.issues.map((i) => ({ label: i.title, value: +i.important || 0, party: i.owner, note: `Most trusted: ${NM(i.owner)} ${i.trust?.[i.owner] ?? ''}%` })), caption: 'The most important problem', names });
+  return `<div class="sb-polls">${head}
+  <h3>By region</h3>${regions}
+  <h3>The leaders</h3>${leaders}
+  <div class="sb-polls-two"><div><h3>The issues</h3>${issues}</div>
+  <div><h3>Advice for each party</h3><div class="ui-debriefs">${adv.map(([k, a]) => `<div class="ui-debrief${k === mine ? ' is-mine' : ''}">${art.partyMark(k, 28)}<div><p><b>${esc(NM(k))}</b> · ${esc(a.seats)} projected seats</p><p>${esc(a.text)}</p></div></div>`).join('')}</div></div></div></div>`;
 }
+const face96 = (w) => { try { return art.face(w, { size: 96, frame: 'round' }); } catch { return ''; } };
 
 export function campaignPanel(c) {
   if (!c) return '';

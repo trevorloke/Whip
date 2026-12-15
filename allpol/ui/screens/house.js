@@ -7,6 +7,8 @@ import { seatLegend, seatBar } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 import { liveList } from './live.js';
 import { pollHero } from '../kit/pollhero.js';
+import { houseBoard } from '../kit/board.js';
+import { econStrip } from '../kit/econ.js';
 
 export function render({ sub, args }) {
   if (sub === 'chamber') return chamberPage();
@@ -188,15 +190,11 @@ function arithmetic(v) {
 function pulse() {
   const p = g().view('pulse');
   return `<section class="ui-pulse"><header class="ui-pagehead"><h1>The Pulse</h1><p>The polls, the map and the seat count, as the country stands this turn.</p></header>
-  <div class="ui-pulse-grid"><div class="ui-panel ui-pulse-hero"><h2>The polling average</h2>${pollHero('pulse-hero')}<details><summary>The latest polls, one by one</summary>${art.pollList(p.poll)}</details></div>
-  <div class="ui-panel"><h2>Seats by province</h2>${art.provinceBars({ provs: (p.map && p.map.provinces) || {}, home: W().ridingById[st().player.ridingId]?.prov })}</div></div>
-  <div class="ui-panel"><h2>The parties</h2>${(() => { const seats = Object.fromEntries((p.parties || []).filter((x) => x.seats).map((x) => [x.id, x.seats])); const n = Object.values(seats).reduce((a, b) => a + b, 0); if (n < 282) seats.vacant = 282 - n; return seatBar(seats, { total: 282, majority: 142 }); })()}<ul class="ui-parties">${(p.parties || []).map((x) => `<li>${art.emblem(x.id, { size: 40 })}<div><b>${esc(x.name)}</b><span>${seatsWord(x.seats)}</span><span>Leader: ${x.leader ? art.nameTag(x.leader) : '—'}</span></div>${x.leader ? art.face(x.leader, { size: 'sm' }) : ''}</li>`).join('')}</ul></div>
-  ${p.economy ? `<div class="ui-panel"><h2>The economy</h2>${econ(p.economy)}</div>` : ''}${(p.drivers || []).length ? `<div class="ui-panel"><h2>What moved the numbers</h2><ul>${p.drivers.map((d) => `<li>${esc(typeof d === 'string' ? d : d.label || d.text || '')}</li>`).join('')}</ul></div>` : ''}</section>`;
+  <div class="ui-panel ui-pulse-hero"><h2>The polling average</h2>${pollHero('pulse-hero')}<details><summary>The latest polls, one by one</summary>${art.pollList(p.poll)}</details></div>
+  <div class="ui-panel"><h2>Seats by province</h2>${art.provinceBars({ provs: (p.map && p.map.provinces) || {}, home: W().ridingById[st().player.ridingId]?.prov })}</div>
+  <div class="g-studio sb-stage sb-pulse-board"><h2>The parties</h2>${(() => { const seats = Object.fromEntries((p.parties || []).filter((x) => x.seats).map((x) => [x.id, x.seats])); const n = Object.values(seats).reduce((a, b) => a + b, 0); if (n < 282) seats.vacant = 282 - n; return houseBoard(seats); })()}</div>
+  ${p.economy ? `<div class="ui-panel"><h2>The economy</h2>${econStrip(p.economy)}</div>` : ''}${(p.drivers || []).length ? `<div class="ui-panel"><h2>What moved the numbers</h2><ul>${p.drivers.map((d) => `<li>${esc(typeof d === 'string' ? d : d.label || d.text || '')}</li>`).join('')}</ul></div>` : ''}</section>`;
 }
-function econ(e) {
-  return `<dl class="ui-econ">${Object.entries(e).filter(([, v]) => typeof v === 'number' || typeof v === 'string').map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
-}
-
 // ------------------------------------------------------------------------------------------------ wiring
 let abort = null;
 async function play(root) {

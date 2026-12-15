@@ -7,6 +7,7 @@
 import { S, st, g, who, extra, esc, art, weekOfLabel } from '../core.js';
 import { INST_BY_ID, freeHours } from '../bridge.js';
 import { tripPicture } from '../kit/liveslots.js';
+import { econStrip } from '../kit/econ.js';
 
 const hoursFree = (s) => Math.max(0, Math.round(freeHours(s) * 10) / 10);
 
@@ -58,11 +59,8 @@ export function figure(f) {
   if (!f) return '';
   if (f.kind === 'bank') {
     const H = f.hist || [];
-    return `<figure class="ui-ref ui-inst-fig"><figcaption>The Bank's figures, Thursday by Thursday (${H.length} weeks). The line is the trend; the dot is this week.</figcaption><div class="ui-inst-tiles">
-      ${tile('Bank Rate', `${f.now.rate}%`, f.now.move ? `${f.now.move > 0 ? 'up' : 'down'} ${Math.abs(f.now.move)} on Thursday` : 'unchanged on Thursday', spark(H.map((x) => x.rate)))}
-      ${tile('The dollar', `${f.now.cad}¢ U.S.`, 'what one Canadian dollar buys', spark(H.map((x) => x.cad)))}
-      ${tile('Prices', `${f.now.cpi}%`, 'rise in consumer prices over a year', spark(H.map((x) => x.cpi)))}
-      ${tile('Out of work', `${f.now.u}%`, 'of the labour force', spark(H.map((x) => x.u)))}
+    return `<figure class="ui-ref ui-inst-fig"><figcaption>The Bank's figures, Thursday by Thursday (${H.length} weeks). The line is the trend; the Bank Rate moves in steps.</figcaption><div class="ui-inst-tiles">
+    </div>${econStrip(f.now, H)}<div class="ui-inst-tiles">
       ${tile('Prime', `${f.now.prime}%`, 'what the banks charge their best customers')}
       ${tile('A $50,000 mortgage', `${money(f.now.payment)} a month`, 'over 25 years, at a point above prime')}
       ${tile('New York', `${f.now.us}%`, 'short-term rates in the United States')}

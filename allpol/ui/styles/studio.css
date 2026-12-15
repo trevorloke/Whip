@@ -420,3 +420,32 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-by-k { grid-column: 1 / -1; margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-ink2); }
 .sb-by-line { margin: 0; font: 400 17px/26px var(--f-serif, Georgia, serif); color: var(--a-ink); }
 @media (max-width: 520px) { .sb-by-result { grid-template-columns: minmax(0, 1fr); } }
+/* ============================================================ 10. polls, the Pulse and the economy */
+.ui-sb-scale { margin: 0 0 4px; font: 500 13px/18px var(--f-sans); color: var(--p-ink2); }
+.sb-polls h3 { margin: 24px 0 8px; }
+.sb-leaders { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.sb-leader { background: var(--p-bond); color: var(--p-ink); border-left: 6px solid var(--m); padding: 12px; min-width: 0; display: grid; gap: 8px; }
+.sb-leader header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.sb-leader-face svg { width: 96px; height: 96px; display: block; }
+.sb-leader h4 { margin: 0; font: 700 17px/22px var(--f-sans); color: var(--p-ink); }
+.sb-leader-p { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.sb-leader-net { display: grid; justify-items: end; font: 800 40px/40px var(--f-sans); font-stretch: 68%; font-variant-numeric: tabular-nums lining-nums; color: var(--p-ink); }
+.sb-leader-net small { font: 600 12px/16px var(--f-sans); color: var(--p-ink2); }
+.sb-leader-net.is-up { color: var(--p-green); } .sb-leader-net.is-down { color: var(--p-red); }
+.sb-leader-pm { margin: 0; font: 400 14px/20px var(--f-sans); color: var(--p-ink); }
+.sb-leader .ch-div-row { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr) 3.5rem; }
+.sb-leader .ch-div-key { grid-template-columns: minmax(0, 6rem) 1fr 1fr 3.5rem; }
+.sb-leader .ch-div-net { font-size: 20px; line-height: 22px; }
+@media (max-width: 600px) { .sb-leader-face svg { width: 64px; height: 64px; } .sb-leader .ch-div-row { grid-template-columns: minmax(0, 1fr) 3.5rem; } .sb-leader .ch-div-key { grid-template-columns: 1fr 1fr 3.5rem; } }
+.sb-polls-two { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) { .sb-polls-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.sb-econ { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0 0 12px; }
+@media (min-width: 900px) { .sb-econ { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sb-econ .sb-tile .sb-num { font-size: 30px; line-height: 32px; }
+.sb-pulse-board h2 { margin: 0 0 12px; }
+.ui-polls h2, .ui-polls h3, .ui-pulse h2 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+/* on a leader card the net figure is the large one in the header; the bar row carries the two sides only */
+.sb-leader .ch-div-net { display: none; }
+.sb-leader .ch-div-row { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); }
+.sb-leader .ch-div-key { grid-template-columns: minmax(0, 6rem) 1fr 1fr; }
+@media (max-width: 600px) { .sb-leader .ch-div-row { grid-template-columns: minmax(0, 1fr); } .sb-leader .ch-div-key { grid-template-columns: 1fr 1fr; } }
