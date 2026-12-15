@@ -110,6 +110,11 @@ test('swingometer, declared, callStrip, flapBoard and stageStrip', () => {
   const chair = st.slice(st.indexOf('sb-stage-chair'), st.indexOf('sb-stage-p--right'));
   assert.doesNotMatch(chair, /Conservative|Liberal|sb-stage-party/, 'the Speaker carries no party');
   noCodes(st, 'stageStrip');
+  // the one noise meter as the dial that anim setHeckle swings, its zone in words beside it
+  const sd = A.stageStrip({ left: { who: LEADERS.LIB, party: 'LIB' }, right: { who: LEADERS.PC, party: 'PC' }, chair: { label: 'The Speaker' }, noise: 85, dial: true });
+  assert.equal((sd.match(/ap-meter--dial/g) || []).length, 1, 'one dial');
+  assert.match(sd, /data-noise="85"/);
+  assert.match(sd, /class="sb-noise-z">Order!</);
 });
 
 test('a party founded in play takes its mark from its own variable', () => {

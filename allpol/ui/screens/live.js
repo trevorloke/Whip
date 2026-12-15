@@ -8,7 +8,7 @@ import { partyTag, seatsWord, dayLabel, partyName } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 import { confirmDialog } from '../kit/dialog.js';
-import { houseBoard, partyNames, partyLeaders, countUp } from '../kit/board.js';
+import { houseBoard, partyNames, partyLeaders, countUp, swingNoise } from '../kit/board.js';
 import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
 
 const step = {}; // how far each scene has been revealed, by scene key
@@ -46,12 +46,11 @@ function index() {
 }
 
 // ------------------------------------------------------------------------------------------------ Question Period
-function exchange(x, { done = null } = {}) {
+function exchange(x, { done = null, of = 0 } = {}) {
   const mine = x.mine && done;
-  return `<article class="ui-live-ex${x.mine ? ' is-mine' : ''}${x.lead ? ' is-lead' : ''}" id="qp-${x.i}">
+  return `<article class="ui-live-ex${x.mine ? ' is-mine' : ''}${x.lead ? ' is-lead' : ''}" id="qp-${x.i}">${of ? `<p class="pr-hn-no">Question ${x.i + 1} of ${of}</p>` : ''}
   <div class="ui-live-turn ui-live-turn--q">${face(x.asker)}<div><p class="ui-live-who">${dot(x.asker?.party)}<b>${esc(x.asker?.name || '')}</b>${x.mine === 'ask' ? ' (you)' : x.mine === 'direct' ? ' (asking for you)' : ''} <small>${esc(x.askerTitle)}${x.standFor && x.mine !== 'direct' ? `, for ${esc(x.standFor)}, who has no seat` : ''}</small> <span class="ui-chip ui-chip--question">${esc(x.topic)}</span></p><blockquote>${esc(x.q || '')}</blockquote></div></div>
   <div class="ui-live-turn ui-live-turn--a">${face(x.minister)}<div><p class="ui-live-who">${dot(x.minister?.party)}<b>${esc(x.minister?.name || '')}</b>${x.mine === 'answer' ? ' (you)' : x.mine === 'defend' ? ' (answering for you)' : ''} <small>${esc(x.ministerTitle)}${x.minStandFor && x.mine !== 'defend' ? `, for ${esc(x.minStandFor)}, who has no seat` : ''}</small></p><blockquote>${esc(x.a || '')}</blockquote></div></div>
-  ${art.heckleMeter(x.heat, { label: 'The noise in the House' })}
   ${mine ? `<div class="ui-live-result"><p><b>${done.won === true ? 'It worked.' : done.won === false ? 'It did not come off.' : 'Done.'}</b> ${esc(done.text)}</p>${fx(done.effects)}</div>` : ''}</article>`;
 }
 /** The Question Periods of this turn (this week's, and next week's in a two-week turn), to move between. */
@@ -77,20 +76,42 @@ function qp(weekArg) {
   const place = T.index >= N ? 'Your part comes when the hour is over.' : T.kind === 'direct' ? `Your party's question is ${nth} on the Speaker's list; you choose it, and your House leader puts it.` : T.kind === 'defend' ? `The ${nth} question is for the Prime Minister; you choose the answer, and your deputy gives it.` : `You are ${nth} on the Speaker's list.`;
   const seatHint = sc.seat ? `<div class="ui-panel"><p class="ui-help">${art.icon('ballot_box', { size: 18 })} ${esc(sc.seat.note)} <a href="${esc(sc.seat.href)}">A seat in the House ›</a></p></div>` : '';
   const order = `<ol class="ui-live-order" aria-label="The order of questions">${sc.order.map((o, i) => `<li class="${i < n ? 'is-done' : ''}${i === n ? ' is-now' : ''}${o.mine ? ' is-mine' : ''}">${dot(o.party)}${esc(o.mine === 'ask' ? 'You' : (o.name || '').split(' ').slice(-1)[0])}${o.mine === 'answer' ? ' (you answer)' : o.mine === 'back' ? ' (your moment)' : o.mine === 'direct' ? ' (your question)' : o.mine === 'defend' ? ' (your answer)' : ''}${i < n ? '<span class="ui-sr"> (heard)</span>' : ''}</li>`).join('')}</ol>`;
-  const shown = sc.exchanges.slice(0, n).map((x) => exchange(x, { done: sc.done })).join('');
   let foot;
   if (myTurn) {
-    foot = `<div class="ui-panel ui-live-yours" id="qp-turn"><h2>${art.icon('microphone', { size: 20 })} ${watchTurn ? 'Your move' : T.kind === 'direct' || T.kind === 'defend' ? 'Your call, from the gallery' : 'Your turn'}</h2><p>${esc(T.prompt)}</p>${opts(T.options, 'qp-act', { data: ` data-week="${sc.week}"` })}${sc.writeHref ? `<p class="ui-help">You are on the roster ${sc.ahead ? 'next' : 'this'} week. <a href="${esc(sc.writeHref)}">Write your question in your own words, for the Gallery to judge ›</a></p>` : ''}</div>`;
+    foot = `<div class="ui-panel ui-live-yours g-stock stock--canary pr-qp-turn" id="qp-turn"><h2>${art.icon('microphone', { size: 20 })} ${watchTurn ? 'Your move' : T.kind === 'direct' || T.kind === 'defend' ? 'Your call, from the gallery' : 'Your turn'}</h2><p>${esc(T.prompt)}</p>${opts(T.options, 'qp-act', { data: ` data-week="${sc.week}"` })}${sc.writeHref ? `<p class="ui-help">You are on the roster ${sc.ahead ? 'next' : 'this'} week. <a href="${esc(sc.writeHref)}">Write your question in your own words, for the Gallery to judge ›</a></p>` : ''}</div>`;
   } else if (n < N) {
     foot = `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The Speaker calls the first question ›' : n === T.index - 1 && !sc.done ? 'Next question (then you) ›' : 'Next question ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${sc.done ? N : T.index}">${sc.done ? 'Read to the end' : watchTurn ? 'Skip to the end of the hour' : 'Skip to your turn'}</button></div>`;
   } else {
     const other = (sc.weeks || []).find((w) => !w.current && !w.done);
     foot = `<div class="ui-panel"><p><b>The Speaker: "Orders of the day."</b> Question Period is over for ${sc.ahead ? 'that day' : 'this week'}.</p>${sc.done && watchTurn ? `<div class="ui-live-result"><p>${esc(sc.done.text)}</p>${fx(sc.done.effects)}</div>` : ''}<div class="ui-tray-acts">${other ? `<a class="ui-btn ui-btn--gold" href="${esc(other.href)}">${other.week > sc.week ? 'Next week\'s Question Period' : 'This week\'s Question Period'} (${esc(other.day)}) ›</a>` : ''}<a class="ui-btn" href="#board/qp">Talk about it on the board</a><a class="ui-btn" href="#house">The House</a></div></div>`;
   }
+  const shownRev = sc.exchanges.slice(0, n).map((x) => exchange(x, { done: sc.done, of: N })).reverse().join('');
   return `<section class="ui-live ui-qp" data-week="${sc.week}">${qpWeekTabs(sc)}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(dayLabel(sc.week, sc.day, { year: true }))} · 2:15 p.m.</p><h1>Question Period, live${sc.ahead ? ': next week' : ''}</h1><p>${sc.ahead ? 'This turn covers two weeks, so next week\'s Question Period is played now. ' : ''}You are here as ${esc(sc.roleLabel)}. ${sc.done ? `You have had your turn ${sc.ahead ? 'that' : 'this'} week.` : esc(place)}</p></header>
+  ${qpStage(sc, n)}
   <div class="ui-panel ui-live-orderbox"><h2>The Speaker's list</h2>${order}<p class="ui-dim">${n} of ${N} questions heard.</p></div>
+  ${foot}
   ${n === 0 ? `<div class="ui-panel"><p>The bells stop. The Speaker takes the Chair, prayers are read, the galleries fill. ${sc.floor ? 'You are in your seat.' : 'You find a place on the bench and lean forward.'}</p></div>` : ''}
-  <div class="ui-live-stream" aria-live="polite">${shown}</div>${foot}${seatHint}${back}</section>`;
+  ${n ? `<div class="pr-hansard"><p class="pr-hn-head">Hansard · Oral Questions${n > 1 ? ' · the latest first' : ''}</p><div class="ui-live-stream" aria-live="polite">${shownRev}</div></div>` : '<div class="ui-live-stream" aria-live="polite"></div>'}${seatHint}${back}</section>`;
+}
+/**
+ * The floor of the House as one strip at the top of Question Period: the member asking and the minister answering
+ * (the last exchange heard, or the first to come), the Speaker between them with no party tag, and ONE noise meter
+ * that swings (anim setHeckle) as each exchange lands.
+ */
+function qpStage(sc, n) {
+  const x = sc.exchanges[Math.max(0, n - 1)];
+  if (!x) return '';
+  let speaker = null;
+  try { speaker = g().view('chamber')?.speaker || null; } catch { speaker = null; }
+  const heat = n ? Math.round(+x.heat || 0) : 0;
+  const prev = n > 1 ? Math.round(+sc.exchanges[n - 2].heat || 0) : 0;
+  const strip = art.stageStrip({
+    left: { who: x.asker, party: x.asker?.party, role: x.askerTitle || 'Asking' },
+    right: { who: x.minister, party: x.minister?.party, role: x.ministerTitle || 'Answering' },
+    chair: { who: speaker, label: 'The Speaker', role: speaker ? 'Mr. Speaker' : 'In the Chair' },
+    noise: heat, dial: true, lit: n ? 'right' : 'left',
+  });
+  return `<div class="g-studio sb-stage pr-qp-stage" data-heat="${heat}" data-from="${prev}" data-qpstep="${sc.week}:${n}"><p class="pr-qp-now">${n ? `Question ${n} of ${sc.exchanges.length} · ${esc(x.topic || '')}` : 'The first question'}</p>${strip}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a leadership race
@@ -412,8 +433,9 @@ export function mount(root) {
     countUp(nt, `${nt.dataset.night}:${nt.dataset.step}`);
     if (+nt.dataset.step >= NIGHT.length && !nightDone.has(nt.dataset.night)) { nightDone.add(nt.dataset.night); const b = nt.querySelector('.sb-declared b'); sunburst('DECLARED', { tone: 'gold', sub: b ? b.textContent : '' }); }
   }
+  const qs = swingNoise(root);
   // bring the newest step into view (the page keeps its scroll between steps)
-  const el = root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round, .sb-night-keys')].pop();
+  const el = (qs && !root.querySelector('#qp-turn') ? qs : null) || root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round, .sb-night-keys')].pop();
   if (el && S.liveScroll) { S.liveScroll = false; try { el.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth' }); } catch { /* old browsers */ } }
 }
 export async function onAction(act, el) {

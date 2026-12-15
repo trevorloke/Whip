@@ -418,7 +418,7 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-ft-net b { font-variant-numeric: tabular-nums lining-nums; }
 .sb-by-result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: center; padding: 16px; background: var(--a-bond); color: var(--a-ink); border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
 .sb-by-k { grid-column: 1 / -1; margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-ink2); }
-.sb-by-line { margin: 0; font: 400 17px/26px var(--f-serif, Georgia, serif); color: var(--a-ink); }
+.sb-by-line { margin: 0; font: 400 17px/26px var(--f-read); color: var(--a-ink); }
 @media (max-width: 520px) { .sb-by-result { grid-template-columns: minmax(0, 1fr); } }
 /* ============================================================ 10. polls, the Pulse and the economy */
 .ui-sb-scale { margin: 0 0 4px; font: 500 13px/18px var(--f-sans); color: var(--p-ink2); }
@@ -449,3 +449,88 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-leader .ch-div-row { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); }
 .sb-leader .ch-div-key { grid-template-columns: minmax(0, 6rem) 1fr 1fr; }
 @media (max-width: 600px) { .sb-leader .ch-div-row { grid-template-columns: minmax(0, 1fr); } .sb-leader .ch-div-key { grid-template-columns: 1fr 1fr; } }
+/* ============================================================ 11. a division: the Votes and Proceedings sheet */
+.pr-vp { background-color: var(--a-bond); color: var(--a-ink); padding: 16px; border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); display: grid; gap: 12px; margin: 0 0 16px; min-width: 0; }
+.pr-vp-k { margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-ink2); }
+.pr-vp-motion { margin: 4px 0 0; font: 650 22px/28px var(--f-read); color: var(--a-ink); }
+.pr-vp-tally { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px; background: var(--s-bg); color: var(--s-text); }
+.pr-vp-tally .sb-big .sb-num { font-size: 56px; line-height: 56px; }
+.pr-vp-result { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pr-vp-banner { margin: 0; flex: 1 1 240px; padding: 10px 16px; background: var(--a-ink); color: var(--a-bond); font: 900 24px/30px var(--f-sans); letter-spacing: .04em; font-variant-numeric: tabular-nums lining-nums; display: grid; gap: 2px; }
+.pr-vp-banner span { font: 600 14px/20px var(--f-sans); letter-spacing: 0; }
+.pr-vp-stamp { flex: none; }
+.pr-vp-you { margin: 0; font: 400 17px/26px var(--f-read); color: var(--a-ink); }
+.pr-vp .sb-arc-svg { color: var(--a-ink); }
+.pr-vp .sb-arc-cap { color: var(--a-ink); }
+.pr-vp-parties { width: 100%; }
+.pr-vp-rebels h4, .pr-vp-names h4 { margin: 0 0 6px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--a-ink2); }
+.pr-vp-rebels ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.pr-vp-rebels li { display: flex; align-items: center; gap: 6px; margin: 0; font: 500 14px/20px var(--f-sans); }
+.pr-vp-rebels li svg { width: 40px; height: 40px; }
+.pr-vp-more { margin: 4px 0 0; font: 400 13px/18px var(--f-sans); color: var(--a-ink2); }
+.pr-vp-names summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 600 15px/20px var(--f-sans); color: var(--a-ink); }
+.pr-vp-cols { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 700px) { .pr-vp-cols { grid-template-columns: 1fr 1fr; } }
+.pr-vp-cols ul { list-style: none; margin: 0; padding: 0; columns: 2 12em; column-gap: 16px; font: 400 13px/18px var(--f-sans); color: var(--a-ink); }
+.pr-vp-cols li { margin: 0; break-inside: avoid; }
+/* ============================================================ 12. the House hub: board, Order Paper strip, bill line */
+.pr-commons { background: none; overflow: visible; padding: 0; display: grid; gap: 12px; }
+.pr-commons .sb-house-board h2 { margin: 0 0 12px; }
+.pr-commons > .ui-chamber-svg--hub { margin: 0; padding: 12px 16px 16px; background: #e9dcc0; }
+@media (max-width: 640px) { .pr-commons > .ui-chamber-svg--hub { display: none; } }
+.pr-commons > p { padding: 0; margin: 0; }
+/* 'On now' sits in the margin on every page; on the House it is in the page, so the margin does not repeat it */
+#ui-root[data-route="house"] .ui-sidecard--live { display: none; }
+.pr-opstrip { display: grid; gap: 12px; margin: 0 0 16px; }
+.pr-opwk { margin: 0 0 4px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-opdays { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 3px solid var(--p-ink); }
+.pr-opday { min-width: 0; min-height: 64px; padding: 6px 4px 8px; border-left: 1px solid var(--p-rule); display: flex; flex-direction: column; gap: 4px; background: var(--p-paper); color: var(--p-ink); }
+.pr-opday:first-child { border-left: 0; }
+.pr-opday.is-today { background: var(--p-bond); box-shadow: inset 0 3px 0 var(--p-red); }
+.pr-opdate { margin: 0; font: 600 12px/16px var(--f-sans); color: var(--p-ink2); font-variant-numeric: tabular-nums lining-nums; }
+.pr-opdate b { font: 800 16px/16px var(--f-sans); color: var(--p-ink); }
+.pr-opdate em { display: block; font: 700 12px/16px var(--f-sans); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--p-red); }
+.pr-opmark { display: block; min-width: 0; padding: 2px 4px; border: 1.5px solid var(--p-ink); border-radius: 2px; font: 700 12px/16px var(--f-sans); font-stretch: 68%; color: var(--p-ink); background: var(--p-bond); text-decoration: none; overflow-wrap: normal; }
+@media (max-width: 600px) { .pr-opday { padding: 6px 2px 8px; } .pr-opmark { padding: 2px; text-align: center; } }
+a.pr-opmark:hover, a.pr-opmark:focus-visible { background: var(--p-ink); color: var(--p-paper); }
+.pr-opmark.is-confidence, .pr-opmark.is-mine { background: var(--p-ink); color: var(--p-paper); }
+.pr-opmark--business { border-style: dashed; }
+.pr-opweek.is-off .pr-opday { background: var(--p-sunk); }
+.pr-opweek.is-off .pr-opdate { color: var(--p-ink2); }
+/* a bill: seven stops on a line, the marker moved to the stop it waits at */
+.pr-billline { position: relative; margin: 8px 0 4px; padding-top: 14px; }
+.ui-stagepips.pr-stops { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; position: relative; }
+.ui-stagepips.pr-stops::before { content: ''; position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 6px; height: 2px; background: var(--p-rule); }
+.ui-stagepips.pr-stops li { position: relative; padding: 0 2px; border: 0; background: none; color: var(--p-ink2); display: flex; flex-direction: column; align-items: center; gap: 4px; font: 600 12px/16px var(--f-sans); letter-spacing: 0; text-transform: none; white-space: normal; text-align: center; overflow: visible; outline: 0; }
+.ui-stagepips.pr-stops li i { width: 14px; height: 14px; border: 2px solid var(--p-ink); border-radius: 50%; background: var(--p-bond); position: relative; z-index: 1; }
+.ui-stagepips.pr-stops li.is-done { background: none; color: var(--p-ink); }
+.ui-stagepips.pr-stops li.is-done i { background: var(--p-green); border-color: var(--p-green); }
+.ui-stagepips.pr-stops li.is-lost { background: none; color: var(--p-red); }
+.ui-stagepips.pr-stops li.is-lost i { background: var(--p-redfill); border-color: var(--p-redfill); }
+.ui-stagepips.pr-stops li.is-now { color: var(--p-ink); font-weight: 800; outline: 0; }
+.ui-stagepips.pr-stops li.is-now i { border-width: 3px; }
+.pr-stop-l { display: none; }
+@media (min-width: 1000px) { .pr-stop-s { display: none; } .pr-stop-l { display: inline; } .ui-house-grid > .ui-bills { grid-column: 1 / -1; } }
+.pr-billmark { position: absolute; top: 0; left: calc((var(--at) + .5) * 100% / 7); width: 0; height: 0; margin-left: -6px; border: 6px solid transparent; border-top: 8px solid var(--p-ink); border-bottom: 0; animation: pr-billmark 600ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pr-billmark { from { left: calc(100% / 14); } }
+@media (prefers-reduced-motion: reduce) { .pr-billmark { animation: none; } }
+html.is-reduced .pr-billmark { animation: none; }
+/* ============================================================ 13. Question Period: the floor as a strip, Hansard, your turn */
+.pr-qp-stage { padding: 12px 16px 16px; margin: 0 0 16px; }
+.pr-qp-now { margin: 0 0 8px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--s-gold); }
+.sb-noise-dial { display: grid; justify-items: center; gap: 2px; margin-top: 4px; }
+.sb-noise-dial text { display: none; }
+.sb-noise-dial .ap-meter { background: none; border: 0; box-shadow: none; padding: 0; color: var(--s-dim); }
+.sb-noise-dial .ap-meter-label { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--s-dim); }
+.sb-noise-z { font: 800 16px/20px var(--f-sans); color: var(--s-text); }
+.pr-hansard { margin: 16px 0; }
+.pr-hn-head { margin: 0 0 8px; padding-bottom: 4px; border-bottom: 3px double var(--p-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-hn-no { margin: 0 0 4px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.ui-qp .pr-hansard .ui-live-ex { background: none; border: 0; box-shadow: none; padding: 12px 0; border-bottom: 1px solid var(--p-rule); border-radius: 0; color: var(--p-ink); }
+.ui-qp .pr-hansard .ui-live-ex blockquote { font: 400 17px/27px var(--f-read); color: var(--p-ink); max-width: 66ch; margin: 4px 0 0; padding: 0; border: 0; background: none; }
+.ui-qp .pr-hansard .ui-live-ex.is-mine { box-shadow: inset 4px 0 0 var(--p-ink); padding-left: 12px; }
+.pr-qp-turn { padding: 16px; border: 0; border-radius: 2px; box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
+.pr-qp-turn h2 { color: var(--a-ink); }
+.pr-qp-turn > p { font: 400 18px/28px var(--f-read); color: var(--a-ink); }
+.pr-qp-turn .ui-help { color: var(--a-ink2); }
+.pr-qp-turn a:not(.ui-btn) { color: var(--a-blue); }

@@ -44,3 +44,22 @@ export function countUp(root, key, { ms = 1100 } = {}) {
   for (const it of items) it.el.textContent = String(it.from);
   requestAnimationFrame(tick);
 }
+
+// ------------------------------------------------------------------------------------------------ the noise meter
+const swung = new Set();
+/**
+ * swingNoise(root) → the one noise meter of a Question Period strip (.pr-qp-stage) swings from data-from to
+ * data-heat with anim setHeckle, once per data-qpstep in a session; reduced motion sets it directly.
+ */
+export function swingNoise(root) {
+  const qs = root?.querySelector?.('.pr-qp-stage');
+  if (!qs) return null;
+  const dialEl = qs.querySelector('.ap-meter--dial');
+  if (dialEl && !swung.has(qs.dataset.qpstep)) {
+    swung.add(qs.dataset.qpstep);
+    const nd = dialEl.querySelector('.ap-needle');
+    if (nd) { nd.setAttribute('transform', `rotate(${(-120 + 2.4 * (+qs.dataset.from || 0)).toFixed(1)})`); nd.style.removeProperty('--a'); }
+    art.setHeckle(dialEl, +qs.dataset.heat || 0);
+  }
+  return qs;
+}

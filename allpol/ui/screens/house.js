@@ -3,12 +3,13 @@
 // (polls, the map, the seat count, the parties).
 import { seatsWord, ordinalNum, lineWords } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel } from '../core.js';
-import { seatLegend, seatBar } from '../kit/forum.js';
+import { dayLabel } from '../bridge.js';
 import { sunburst } from '../kit/delight.js';
 import { liveList } from './live.js';
 import { pollHero } from '../kit/pollhero.js';
 import { houseBoard } from '../kit/board.js';
 import { econStrip } from '../kit/econ.js';
+import { vpSheet, rebelsOf, namesOf } from '../kit/division.js';
 
 export function render({ sub, args }) {
   if (sub === 'chamber') return chamberPage();
@@ -24,7 +25,7 @@ function hub() {
   const gov = h.government;
   const divs = [...(s.house.divisions || [])].reverse().slice(0, 8);
   return `<section class="ui-house"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. ${(() => { const vac = +(h.seats?.vacant || 0); const filled = 282 - vac; return vac > 0 ? `With ${vac} ${vac === 1 ? 'seat' : 'seats'} vacant, ${Math.floor(filled / 2) + 1} makes a majority.` : '142 makes a majority.'; })()}</p></header>
-  <div class="ui-panel ui-commons"><div class="ui-commons-cap"><span>The House of Commons · ${ordinalNum(s.parliament || 31)} Parliament · ${Object.keys(s.ridings || {}).length || 282} seats</span></div>${seatLegend(h.seats, { mine: s.player.party })}<div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div>${seatBar(h.seats, { total: 282, majority: 142 })}<p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></div>
+  <section class="ui-commons pr-commons"><div class="g-studio sb-stage sb-house-board"><h2>The House of Commons · ${ordinalNum(s.parliament || 31)} Parliament</h2>${houseBoard(h.seats, { prev: lastGeneralSeats(s) })}</div><div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div><p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></section>
   ${(() => { const on = g().live(); return on.length ? `<div class="ui-panel ui-live-hub"><h2>${art.icon('microphone', { size: 20 })} On now</h2>${liveList(on)}</div>` : ''; })()}
   ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">${art.icon('eye', { size: 18 })} You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}
   <div class="ui-house-grid">
@@ -53,10 +54,40 @@ function orderPaper(h, s) {
     return `<li class="is-qp" data-week="${x.week}"><a href="${esc(x.href || '#qp')}"><small>${esc(x.dateLabel)}</small><b>Question Period${x.slot ? (x.slot.maiden ? ': your maiden question' : ': your question') : ''}</b><span>${x.slot ? `To ${esc(x.slot.minister?.name || 'the minister')} on ${esc(x.slot.file)}${x.slot.written ? ', written and ready' : ''}. ` : ''}${x.done ? 'You have taken your turn on the floor.' : mp ? 'Your turn on the floor is still to come.' : 'Watch it from the gallery.'}</span></a></li>`;
   };
   const slots = op.flatMap((w) => w.items.filter((x) => x.kind === 'qp' && x.slot && !x.slot.written));
-  return `<div class="ui-panel ui-orderpaper"><h2>${art.icon('ballot_box', { size: 20 })} The Order Paper</h2>${two ? (mp ? '<p class="ui-help">This turn covers two weeks. Settle both weeks\' votes and take both Question Periods before you end it.</p>' : '<p class="ui-help">This turn covers two weeks: both weeks\' business in the House is below.</p>') : ''}
+  return `<div class="ui-panel ui-orderpaper"><h2>${art.icon('ballot_box', { size: 20 })} The Order Paper</h2>${opStrip(op, s)}${two ? (mp ? '<p class="ui-help">This turn covers two weeks. Settle both weeks\' votes and take both Question Periods before you end it.</p>' : '<p class="ui-help">This turn covers two weeks: both weeks\' business in the House is below.</p>') : ''}
   ${op.map((w) => `<h3>${w.ahead ? 'Next week' : 'This week'} · ${esc(weekOfLabel(w.week))}</h3>${w.ahead && w.sitting && !w.inTurn ? '<p class="ui-dim">Next week opens a turn of its own; its business is on the paper now.</p>' : ''}${!w.sitting ? `<p class="ui-dim">${s.flags?.campaign ? 'Parliament is dissolved.' : 'The House does not sit.'}</p>` : w.items.length ? `<ul class="ui-votes" data-week="${w.week}">${w.items.map(item).join('')}</ul>` : '<p class="ui-dim">No business on the paper.</p>'}`).join('')}
   ${slots.map((x) => `<p>${art.icon('microphone', { size: 16 })} ${x.slot.maiden ? 'Your maiden question' : 'Your question'}, ${esc(x.dateLabel)}: to ${art.nameTag(x.slot.minister)} on ${esc(x.slot.file)}. <a href="${esc(x.slot.writeHref)}">Write it ›</a></p>`).join('')}
   ${h.maidenSpeechOffered && !h.maiden.speech && mp ? `<p>${art.icon('mace', { size: 16 })} The whip has offered you a slot for your maiden speech. <a href="#compose/commons/maiden_speech">Write it ›</a></p>` : ''}</div>`;
+}
+
+/** The seats each party won at the last general election, for the change on the board (none before one is held). */
+function lastGeneralSeats(s) {
+  const e = [...(s.elections || [])].reverse().find((x) => x.kind === 'general');
+  return e?.seats ? { ...e.seats } : null;
+}
+const OP_MARK = { vote: 'Vote', qp: 'Questions', business: 'Business' };
+/**
+ * The Order Paper as a two-week strip: Monday to Friday of each week of the paper, today marked, each day's business
+ * as a word (a vote, Question Period, the rest of the business). The full list follows beneath it.
+ */
+function opStrip(op, s) {
+  if (!op.length) return '';
+  const week = (w) => {
+    const days = [0, 1, 2, 3, 4].map((d) => {
+      const its = w.items.filter((x) => x.at === d);
+      const today = w.week === s.week && d === 0;
+      const marks = its.map((x) => {
+        const word = x.kind === 'vote' && x.confidence ? 'Confidence' : OP_MARK[x.kind] || 'Business';
+        const href = x.kind === 'vote' ? `#vote/${x.id}` : x.kind === 'qp' ? x.href : null;
+        const cls = `pr-opmark pr-opmark--${x.kind}${x.kind === 'vote' && x.confidence ? ' is-confidence' : ''}${x.kind === 'qp' && x.slot ? ' is-mine' : ''}`;
+        return href ? `<a class="${cls}" href="${esc(href)}">${word}</a>` : `<span class="${cls}">${word}</span>`;
+      });
+      const label = String(dayLabel(w.week, d)).split(' ');
+      return `<div class="pr-opday${today ? ' is-today' : ''}"${today ? ' aria-current="date"' : ''}><p class="pr-opdate"><span>${esc(label[0].slice(0, 3))}</span> <b>${esc(label[1])}</b>${today ? ' <em>Today</em>' : ''}</p>${marks.join('')}</div>`;
+    }).join('');
+    return `<div class="pr-opweek${w.sitting ? '' : ' is-off'}" aria-label="${esc(weekOfLabel(w.week))}"><p class="pr-opwk">${w.ahead ? 'Next week' : 'This week'}${w.sitting ? '' : ` · ${s.flags?.campaign ? 'dissolved' : 'not sitting'}`}</p><div class="pr-opdays">${days}</div></div>`;
+  };
+  return `<div class="pr-opstrip">${op.map(week).join('')}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------------ confidence
@@ -85,11 +116,18 @@ function confidencePanel() {
 const odds = (p) => (p == null ? 'unknown' : p >= 0.6 ? 'good' : p >= 0.35 ? 'even' : p >= 0.15 ? 'poor' : 'long');
 
 // ------------------------------------------------------------------------------------------------ the bills
-const STAGE_SHORT = { first: '1st', second: '2nd', committee: 'Ctte', report: 'Rpt', third: '3rd', senate: 'Sen', assent: 'RA' };
+const STAGE_SHORT = { first: '1st', second: '2nd', committee: 'Cttee', report: 'Report', third: '3rd', senate: 'Senate', assent: 'Assent' };
 const cap = (t) => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
-/** A bill's stages as a row of pips: done, lost, the one it waits at. */
+/**
+ * A bill's stages as a seven-stop line, first reading to Royal Assent: stops passed are filled, a lost one is crossed,
+ * and a marker moves along the line to the stop it waits at. Short names on phones, full stage names from 1000px.
+ */
 export function billPips(b) {
-  return `<ol class="ui-stagepips" aria-label="The stages of Bill ${esc(b.id)}">${b.stages.map((x) => `<li class="${x.done ? 'is-done' : ''}${x.lost ? ' is-lost' : ''}${x.current ? ' is-now' : ''}" title="${esc(cap(x.words))}${x.week ? `: ${esc(weekOfLabel(x.week))}` : ''}${x.yeas != null ? ` (${x.yeas}–${x.nays})` : ''}">${esc(STAGE_SHORT[x.stage])}</li>`).join('')}</ol>`;
+  const at = Math.max(0, b.stages.findIndex((x) => x.current || x.lost));
+  const last = b.stages.reduce((n, x, i) => (x.done ? i : n), -1);
+  const pos = b.stages.some((x) => x.current || x.lost) ? at : last;
+  const now = b.stages[at];
+  return `<div class="pr-billline" style="--at:${Math.max(0, pos)};--n:${b.stages.length - 1}"><ol class="ui-stagepips pr-stops" aria-label="The stages of Bill ${esc(b.id)}${now && (now.current || now.lost) ? `: ${now.lost ? 'lost at' : 'now at'} ${esc(now.words)}` : ''}">${b.stages.map((x) => `<li class="${x.done ? 'is-done' : ''}${x.lost ? ' is-lost' : ''}${x.current ? ' is-now' : ''}" title="${esc(cap(x.words))}${x.week ? `: ${esc(weekOfLabel(x.week))}` : ''}${x.yeas != null ? ` (${x.yeas}–${x.nays})` : ''}"><i aria-hidden="true"></i><span class="pr-stop-s">${esc(STAGE_SHORT[x.stage])}</span><span class="pr-stop-l">${esc(cap(x.words))}</span></li>`).join('')}</ol>${pos >= 0 && b.status !== 'law' && b.status !== 'died' ? '<span class="pr-billmark" aria-hidden="true"></span>' : ''}</div>`;
 }
 /** Where a bill stands, in a sentence. */
 export function billStatus(b) {
@@ -151,12 +189,15 @@ function voteNight(id) {
   if (done) {
     const carried = v.result.yeas > v.result.nays;
     const fell = v.confidence && v.result.survived === false;
+    const seq = v.chamber?.division?.sequence || null;
+    const rec = (st().house.divisions || []).find((d) => d.id === v.id) || {};
+    const byParty = rec.byParty ? Object.entries(rec.byParty).map(([party, r]) => ({ party, yeas: r.yea || 0, nays: r.nay || 0, absent: (r.absent || 0) + (r.abstain || 0) })) : [];
+    const sheet = vpSheet({ number: rec.no != null ? String(rec.no) : '', motion: v.motion, when: VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week), yeas: v.result.yeas, nays: v.result.nays, carried, fell, byParty, names: seq ? namesOf(seq) : null, rebels: seq ? rebelsOf(seq) : [], playerVote: v.playerVote || null, lineWord, free: v.whip.line === 'free' });
     return `<section class="ui-votenight is-done${v.confidence ? ' is-confidence' : ''}${fell ? ' is-fell' : ''}"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>
+    <div class="sb-plateband">${art.plate('event-division-lobby', { ratio: '4:1', className: 'pl-head', sizes: '(max-width: 760px) 100vw, 1200px' })}</div>
+    ${sheet}
     <div class="ui-chamber-svg" data-chamber data-vote="${esc(v.id)}">${v.chamber ? art.chamber(v.chamber, chamberOpts()) : ''}</div>
-    <div class="ui-tally"><div><span>Yeas</span><b data-count-up="${v.result.yeas}">${v.result.yeas}</b></div><div><span>Nays</span><b data-count-up="${v.result.nays}">${v.result.nays}</b></div><div class="ui-tally-stamp" data-stamp>${art.stamp(carried ? 'CARRIED' : 'NEGATIVED', { tone: carried && !fell ? '#2f8a4c' : '#cf2a2f', size: 150 })}</div></div>
-    ${fell ? `<p class="ui-fell">${art.stamp('GOVERNMENT DEFEATED', { tone: '#cf2a2f', size: 200 })} The government has lost the confidence of the House.</p>` : ''}
     <details class="ui-panel ui-ceremony-box"${v.confidence ? ' open' : ''}><summary>How the House divided</summary>${ceremony(v)}</details>
-    <p>You voted <b>${esc(v.playerVote || 'with the line')}</b>. ${v.whip.line === 'free' ? 'It was a free vote: no whip instructed you.' : `The whip's line was ${esc(lineWord)}.`}</p>
     <div class="ui-tray-acts"><button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Watch the members rise again</button><button type="button" class="ui-btn" data-action="skip-division" hidden>Skip</button><a class="ui-btn" href="#board/division">The Division Lobby</a></div></section>`;
   }
   return `<section class="ui-votenight${v.confidence ? ' is-confidence' : ''}" data-line="${esc(v.whip.line)}"><p class="ui-kicker"><a href="#house">The House</a> · ${v.confidence ? 'A confidence vote' : v.kind === 'opposition' ? 'An allotted day' : 'A recorded division'} · ${esc(VOTE_DAY[v.id] || v.dateLabel || weekOfLabel(v.week))}</p><h1>${esc(v.motion)}</h1>

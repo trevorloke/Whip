@@ -9,6 +9,7 @@ import { esc, PARTY } from './util.js';
 import { face } from './faces.js';
 import { logo, emblem } from './emblems.js';
 import { glyph } from './icons.js';
+import { heckleMeter } from './juice.js';
 
 const ORDER = ['PC', 'LIB', 'NDP', 'SC'];
 const n1 = (v) => (Math.round(Number(v) * 10) / 10).toFixed(1);
@@ -268,12 +269,12 @@ export function flapBoard({ cols = [], rows = [], caption = '' } = {}) {
  * stageStrip({left, right, chair, noise, names}) → the floor as a strip: two people facing (each {who, party, role}),
  * the chair between them with no party tag, and ONE noise meter (ap-meter--dial, driven by anim setHeckle).
  */
-export function stageStrip({ left = null, right = null, chair = null, noise = null, names = {}, lit = null } = {}) {
+export function stageStrip({ left = null, right = null, chair = null, noise = null, names = {}, lit = null, dial = false } = {}) {
   const side = (x, where) => (x ? `<div class="sb-stage-p sb-stage-p--${where}${lit === where ? ' is-lit' : ''}" style="--m:${markOf(x.party)}">${x.who ? `<span class="sb-stage-face${where === 'right' ? ' is-flip' : ''}">${faceOf(x.who, 96, x.expression)}</span>` : ''}<p><b>${esc(x.who?.name || x.label || '')}</b><span>${esc(x.role || '')}</span>${x.party ? `<span class="sb-stage-party">${esc(partyFull(x.party, names))}</span>` : ''}</p></div>` : '<div class="sb-stage-p"></div>');
   const z = noise == null ? null : Math.max(0, Math.min(100, +noise));
   const zone = z == null ? '' : z < 25 ? 'Quiet' : z < 50 ? 'Murmurs' : z < 80 ? 'Uproar' : 'Order!';
   return `<section class="sb-stagestrip" aria-label="${esc(`${left?.who?.name || left?.label || ''} and ${right?.who?.name || right?.label || ''}${chair ? `, ${chair.role || 'the chair'} presiding` : ''}`)}">${side(left, 'left')}`
-    + `<div class="sb-stage-chair">${chair?.who ? `<span class="sb-stage-face">${faceOf(chair.who, 56)}</span>` : ''}<p><b>${esc(chair?.who?.name || chair?.label || '')}</b><span>${esc(chair?.role || '')}</span></p>${z != null ? `<div class="sb-noise" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${z}" aria-label="The noise in the House: ${zone}"><span class="sb-noise-l">Noise</span><span class="sb-noise-t"><i style="width:${z}%"></i></span><b>${esc(zone)}</b></div>` : ''}</div>`
+    + `<div class="sb-stage-chair">${chair?.who ? `<span class="sb-stage-face">${faceOf(chair.who, 56)}</span>` : ''}<p><b>${esc(chair?.who?.name || chair?.label || '')}</b><span>${esc(chair?.role || '')}</span></p>${z != null && dial ? `<div class="sb-noise-dial" data-noise="${z}">${heckleMeter(z, { label: 'The noise in the House', width: 140 })}<b class="sb-noise-z">${esc(zone)}</b></div>` : z != null ? `<div class="sb-noise" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${z}" aria-label="The noise in the House: ${zone}"><span class="sb-noise-l">Noise</span><span class="sb-noise-t"><i style="width:${z}%"></i></span><b>${esc(zone)}</b></div>` : ''}</div>`
     + `${side(right, 'right')}</section>`;
 }
 

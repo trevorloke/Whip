@@ -16,6 +16,7 @@ import { INST_BY_ID, INSTITUTIONS, homeBase } from '../bridge.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { boardHead } from '../forum/boardhead.js';
 import { ridingPicture } from '../kit/liveslots.js';
+import { swingNoise } from '../kit/board.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -172,14 +173,15 @@ function threadView(id, pageArg) {
   S.pageBase = `#thread/${id}/`;
   S.curThread = t;
   const posts = t.allPosts.slice((page - 1) * PER, page * PER).map((p) => decoratePost(p, t));
-  const html = K.thread({ id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages }, { heard: new Set(posts.filter((x) => x.applause?.mine).map((x) => x.id)), base: `#thread/${id}/` });
+  const qpLead = t.board === 'qp' ? qpThreadStage(t) + (t.slot ? slotPanel(t.slot) : '') : '';
+  const html = K.thread({ lead: qpLead, id: t.id, title: t.title, board: { id: t.board, name: boardName(t.board) }, crumbs: [{ label: 'AllPol', href: '#index' }, { label: boardName(t.board), href: `#board/${t.board}` }, { label: t.title }], tags: t.tags, stage: t.stage, floor: t.floor, locked: t.locked, posts, page, pages }, { heard: new Set(posts.filter((x) => x.applause?.mine).map((x) => x.id)), base: `#thread/${id}/` });
   const c = ctxLite();
   const lock = b.lock?.(c);
   let kinds = lock ? [] : (b.kinds?.(c) || []);
   // a question slot (this week's, or next week's in a two-week turn) opens the composer until that week's question is in
   if (t.board === 'qp') kinds = t.slot && !lock && !Object.values(st().player.docs).some((d) => d.week === (t.slot.week ?? st().week) && d.kind === 'qp_question' && ['judged', 'aide', 'applied', 'held'].includes(d.status)) ? ['qp_question'] : [];
   if (t.board === 'commons' && t.id !== `floor-w${st().week}` && t.id !== 'floor-throne' && t.id !== 'floor-budget' && !t.player) kinds = kinds.filter((k) => k !== 'maiden_speech');
-  const panels = [t.slot ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
+  const panels = [t.slot && t.board !== 'qp' ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
   const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a>${t.inst && !t.trip && !t.arrivals && !lock ? `<a class="ui-btn ui-btn--small ui-btn--gold" href="#board/${esc(t.board)}">What you can do here ›</a>` : ''}</div>`;
   return `${panels}${html}${tools}${composer}`;
@@ -207,11 +209,35 @@ function decoratePost(p, t) {
   }
   return x;
 }
+/**
+ * The floor at the top of a Question Period thread: the member asking (the player when it is their slot, else the
+ * thread's first poster) facing the minister, the Speaker between with no party tag, and ONE noise meter set by the
+ * heckles the thread has drawn.
+ */
+function qpThreadStage(t) {
+  const posts = t.allPosts || [];
+  const me = st().player;
+  const floor = posts.filter((p) => p.author && !['speaker', 'system', 'gm', 'division'].includes(p.kind) && !/speaker/i.test(p.author.title || ''));
+  const asker = t.slot ? who(me.id) : floor[0]?.author || null;
+  const minister = t.slot?.ministerId ? who(t.slot.ministerId) : floor.find((p) => p.author.id !== asker?.id && p.author.party !== asker?.party)?.author || null;
+  const role = (x, dflt) => String(x?.title || x?.role || dflt).replace(/,?\s*\b(PC|LIB|NDP|SC|CCF|BQ)\b/g, '').trim() || dflt;
+  if (!asker && !minister) return '';
+  let speaker = null;
+  try { speaker = g().view('chamber')?.speaker || null; } catch { speaker = null; }
+  const heckles = posts.reduce((n, p) => n + (+p.heckles || +p.reactions?.heckle || 0), 0);
+  const noise = Math.min(100, 10 + Math.round(heckles * 1.5) + Math.max(0, floor.length - 2) * 2);
+  return `<div class="g-studio sb-stage pr-qp-stage" data-heat="${noise}" data-from="0" data-qpstep="t:${esc(t.id)}">${art.stageStrip({
+    left: asker ? { who: asker, party: asker.party, role: t.slot ? 'Asking' : role(asker, 'Asking') } : null,
+    right: minister ? { who: minister, party: minister.party, role: role(minister, 'Answering') } : null,
+    chair: { who: speaker, label: 'The Speaker', role: speaker ? 'Mr. Speaker' : 'In the Chair' },
+    noise, dial: true,
+  })}</div>`;
+}
 function slotPanel(slot) {
   const m = slot.ministerId ? who(slot.ministerId) : null;
   const wk = slot.week ?? st().week;
   const done = Object.values(st().player.docs).some((d) => d.week === wk && d.kind === 'qp_question' && d.status !== 'draft');
-  return `<aside class="ui-panel ui-slot" data-week="${wk}">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}${wk > st().week ? ', next week' : ''}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? `<p class="ui-ok">${wk > st().week ? 'Written and with the Table for next week.' : 'Asked and answered this week.'}</p>` : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
+  return `<aside class="ui-panel ui-slot g-stock stock--canary pr-qp-slot" data-week="${wk}">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}${wk > st().week ? ', next week' : ''}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? `<p class="ui-ok">${wk > st().week ? 'Written and with the Table for next week.' : 'Asked and answered this week.'}</p>` : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
 }
 function votePanel(v) {
   if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
@@ -337,6 +363,7 @@ function search(q) {
 
 // ------------------------------------------------------------------------------------------------ wiring
 export function mount(root, { sub, args }) {
+  swingNoise(root);
   root.querySelectorAll('.ui-board[data-board="newsstand"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#news'));
   root.querySelectorAll('.ui-board[data-board="pm"] a[href="#thread/"]').forEach((a) => a.setAttribute('href', '#pm'));
   stampsIn(root);

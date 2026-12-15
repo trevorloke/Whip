@@ -189,9 +189,9 @@ async function run(width, srv, browser) {
   await page.click('[data-action="preset"][data-preset="riding"]'); await page.waitForTimeout(300);
   await overflow('office'); await shot('21-office');
   await go('#house', '.ui-house', '22-house');
-  const legend = await page.textContent('.ui-seat-legend');
-  for (const t of ['Progressive Conservative', 'Liberal', 'New Democratic', 'Social Credit']) assert.ok(legend.includes(t), `legend shows ${t}`);
-  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.ui-seat-legend li')].filter((li) => li.scrollWidth > li.clientWidth + 1 || li.getBoundingClientRect().right > innerWidth).length), 0, 'no legend chip is clipped');
+  const legend = await page.textContent('.ui-commons .sb-house-board');
+  for (const t of ['Progressive Conservative', 'Liberal', 'New Democratic', 'Social Credit']) assert.ok(legend.includes(t), `the board shows ${t}`);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('.ui-commons .sb-house-board *')].filter((el) => el.getBoundingClientRect().right > innerWidth + 0.5).length), 0, 'nothing on the board runs off the page');
   await go('#rolodex', '.ui-rolodex', '23-rolodex');
   await go('#person/npc_joe_clark', '.ui-person', '24-person');
   await endWeek('25-week1');

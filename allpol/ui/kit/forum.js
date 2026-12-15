@@ -5,6 +5,7 @@
 // A Who may carry three client-side extras: sig (career lines), posts (count) and stars (0–5).
 import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage, seatStack } from '../../art/index.js';
 import { boardTile, partyField, burstSvg } from './scene.js';
+import { vpSheet } from './division.js';
 
 // a release's own furniture typed by the player ("FOR IMMEDIATE RELEASE", "-30-") is printed once, by the frame
 const FURNITURE = /^\s*(for immediate release|-\s*30\s*-|###)\s*$/i;
@@ -136,12 +137,9 @@ export function divisionPost(p) {
   const d = x.division || {};
   const yeas = Number(d.yeas ?? (d.result && d.result.yeas)) || 0, nays = Number(d.nays ?? (d.result && d.result.nays)) || 0;
   const carried = d.carried !== undefined ? d.carried : yeas > nays;
-  const tot = Math.max(1, yeas + nays);
-  const rows = (d.byParty || []).length ? `<table class="ui-table"><thead><tr><th scope="col">Party</th><th scope="col">Yeas</th><th scope="col">Nays</th><th scope="col">Away</th></tr></thead><tbody>${d.byParty.map((r) => `<tr><th scope="row">${emblem(r.party, { size: 14 })} ${esc(PARTY[r.party] ? PARTY[r.party].short : r.party)}</th><td>${esc(r.yeas)}</td><td>${esc(r.nays)}</td><td>${esc(r.absent ?? 0)}</td></tr>`).join('')}</tbody></table>` : '';
-  const names = d.names ? `<details class="ui-div-names"><summary>How every member voted</summary><h4>Yeas</h4><p>${(d.names.yeas || []).map(esc).join(', ')}</p><h4>Nays</h4><p>${(d.names.nays || []).map(esc).join(', ')}</p></details>` : '';
-  return `<article class="ui-post ui-post--division" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}"><header class="ui-div-head">${icon('mace', { size: 26, color: '#e9b23a' })}<div><span class="ui-post-kind">Division No. ${esc(d.number || '')}</span><h3 class="ui-post-title">${esc(d.motion || x.title || '')}</h3>${x.at ? `<time>${esc(x.at)}</time>` : ''}</div></header>`
-    + `<div class="ui-div-tally"><div class="ui-div-side ui-div-side--yea"><span>Yeas</span><b>${esc(yeas)}</b><i style="width:${((yeas / tot) * 100).toFixed(1)}%"></i></div><div class="ui-div-side ui-div-side--nay"><span>Nays</span><b>${esc(nays)}</b><i style="width:${((nays / tot) * 100).toFixed(1)}%"></i></div><div class="ui-div-stamp" data-stamp-in>${stamp(carried ? 'CARRIED' : 'NEGATIVED', { tone: carried ? '#2f8a4c' : '#cf2a2f', size: 140 })}</div></div>`
-    + rows + (x.chamberSvg || '') + names + (x.body ? `<div class="ui-post-body">${paras(x.body)}</div>` : '') + '</article>';
+  return `<article class="ui-post ui-post--division" data-post="${esc(x.id || '')}" id="post-${esc(x.id || '')}">`
+    + vpSheet({ number: d.number || '', motion: d.motion || x.title || '', when: x.at || '', yeas, nays, carried, byParty: d.byParty || [], names: d.names || null })
+    + (x.chamberSvg || '') + (x.body ? `<div class="ui-post-body">${paras(x.body)}</div>` : '') + '</article>';
 }
 /** thread(Thread, { heard: Set }) → html: crumbs, tags, the title, who has the floor, the posts and the pager. */
 export function thread(t, o = {}) {
@@ -150,7 +148,7 @@ export function thread(t, o = {}) {
   const start = ((Number(x.page) || 1) - 1) * (o.perPage || 15);
   const posts = (x.posts || []).map((p, i) => post(p, { n: start + i + 1, heard: o.heard && o.heard.has(p.id) })).join('');
   const pg = pager(x.page, x.pages, o.base);
-  return `<section class="ui-thread" data-thread="${esc(x.id || '')}"><header class="ui-thread-head">${crumbs(x.crumbs || [])}<div class="ui-thread-tags">${boardTile(x.board && x.board.id, { size: 34 })}${(x.tags || []).map(tagChip).join('')}${x.stage ? `<span class="ui-stage">${esc(x.stage)}</span>` : ''}</div><h1 class="ui-thread-title">${esc(x.title || '')}</h1>${floor}</header>${pg}<div class="ui-posts">${posts}</div>${pg}${x.locked ? `<p class="ui-thread-locked">${icon('lock', { size: 16 })} This thread is closed.</p>` : ''}</section>`;
+  return `<section class="ui-thread" data-thread="${esc(x.id || '')}"><header class="ui-thread-head">${crumbs(x.crumbs || [])}<div class="ui-thread-tags">${boardTile(x.board && x.board.id, { size: 34 })}${(x.tags || []).map(tagChip).join('')}${x.stage ? `<span class="ui-stage">${esc(x.stage)}</span>` : ''}</div><h1 class="ui-thread-title">${esc(x.title || '')}</h1>${floor}</header>${x.lead || ''}${pg}<div class="ui-posts">${posts}</div>${pg}${x.locked ? `<p class="ui-thread-locked">${icon('lock', { size: 16 })} This thread is closed.</p>` : ''}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ side cards
