@@ -10,8 +10,11 @@ export const BOARD_PLATES = {
   byelections: 'inst-elections', pressclub: 'inst-press-club', fmc: 'inst-conference-centre', provinces: 'inst-conference-centre', auditor: 'place-wellington',
   newsstand: 'place-sparks-street', riding: 'room-constituency-office', cities: 'region-toronto', convention: 'event-convention-hall', conventions: 'event-convention-hall',
   legislature: 'room-legislature', council: 'room-council-chamber', unionhall: 'room-union-hall', clc: 'room-union-hall', boardroom: 'room-boardroom', bcni: 'room-boardroom',
-  warroom: 'room-backroom', natoffice: 'room-backroom', hq: 'room-backroom', lobbies: 'place-backroom-booth', firm: 'place-backroom-booth', venues: 'place-sparks-street',
+  warroom: 'room-backroom', natoffice: 'room-backroom', hq: 'room-backroom', lobbies: 'place-backroom-booth', firm: 'place-backroom-booth', venues: 'inst-press-club',
   broadcast: 'place-hot-room', gm_ask: 'place-hot-room', gm_suggest: 'place-hot-room', corner: 'place-centre-block',
+  commons: 'place-commons', qp: 'place-commons', so43: 'place-commons', business: 'place-commons', bills: 'place-commons', committees: 'place-commons', hansard: 'place-commons',
+  caucus: 'place-caucus-door', regional_caucus: 'place-caucus-door', caucus_committees: 'place-caucus-door', whip: 'place-caucus-door',
+  pmo: 'place-langevin', treasury: 'place-langevin', cabinet: 'place-langevin', department: 'place-langevin', ministries: 'place-langevin',
 };
 /** Category id → picture slot. */
 export const CAT_PLATES = {
@@ -42,5 +45,5 @@ export function boardHead(v) {
   const pid = v.picture?.id || boardPlateId(v.id, v.cat);
   const duo = DUO.has(pid) && PARTY_TINT[v.party];
   const banner = plate(pid, { ratio: '3:1', className: 'pr-board-banner', sizes: '(max-width: 760px) 100vw, 800px', ...(v.picture?.live ? { live: v.picture.live } : {}), ...(duo ? { treatment: 'duotone', party: PARTY_TINT[v.party] } : {}) });
-  return `<header class="pr-boardhead"><p class="pr-kicker">${esc(boardAddress(v.id, v.cat, v.name))}</p><h1 class="pr-boardhead-name">${esc(v.name || '')}</h1>${v.desc ? `<p class="pr-boardhead-desc">${esc(v.desc)}</p>` : ''}${v.live ? `<p class="pr-boardhead-live">${v.live}</p>` : ''}${banner}</header>`;
+  return `<header class="pr-boardhead"><p class="pr-kicker">${esc(boardAddress(v.id, v.cat, v.name))}</p>${v.seal ? `<div class="pr-boardhead-title">${v.seal}<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1></div>` : `<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1>`}${v.desc ? `<p class="pr-boardhead-desc">${esc(v.desc)}</p>` : ''}${v.live ? `<p class="pr-boardhead-live">${v.live}</p>` : ''}${banner}</header>`;
 }

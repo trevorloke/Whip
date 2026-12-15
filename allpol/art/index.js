@@ -11,6 +11,7 @@ export { REAL_LOOKS, FICTIONAL_LOOKS } from './looks.js';
 export { avatarBuilder, avatarBuilderHtml, posterPreview } from './builder.js';
 // party and place
 export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
+export { seal, letterhead, sealKeyOf, SEALS, SEAL_IDS } from './seals.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
 export { chamber, divisionText, layoutSeats } from './chamber.js';
 // the Big Board: the studio's data kit (elections, the House, polls, conventions)

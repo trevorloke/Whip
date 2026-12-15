@@ -141,3 +141,243 @@ html.is-reduced .ui-rolocard:hover { transform: none; }
 /* ============================================================ 7. My Office is a page, not a card
    (life.css gives the builder's "office held" card the same class name; the page takes none of its box) */
 section.ui-office { position: static; border: 0; background: transparent; padding: 0; margin: 0; box-shadow: none; }
+
+/* ============================================================ 4b. Messages: each channel on its own light stock
+   A call is noted on a call sheet (bond), a note crosses the floor on a pink slip, a meeting is a manila file, a dinner
+   is a menu card (newsprint cream), a letter is on bond and a telex on canary. Text is always --a-ink on these. */
+.ap-convo--phone, .ap-convo--letter { --stock: var(--a-bond); }
+.ap-convo--note { --stock: var(--a-pink); }
+.ap-convo--meeting { --stock: var(--a-manila); }
+.ap-convo--dinner, .ap-convo--lunch, .ap-convo--drinks { --stock: var(--a-newsprint); }
+.ap-convo--phone .ap-convo-body { background-image: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--a-blue) 18%, transparent) 31px 32px); }
+
+/* the picker: 56px rows, face, name with the real logo beside it, one meta line */
+.pr-pick button { min-height: 56px; padding: 8px; gap: 12px; border: 1px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); box-shadow: none; text-align: left; }
+.pr-pick button:hover { background: var(--p-sunk); color: var(--p-ink); }
+.pr-pick li.is-on button { background: var(--p-paper); color: var(--p-ink); border-color: var(--p-paper); box-shadow: none; } /* the ink ground: print.css swaps the tokens */
+.pr-pick li.is-on i { color: var(--p-ink2); }
+.pr-pick-name { display: flex; align-items: center; gap: 6px; font: 700 15px/20px var(--f-sans); overflow-wrap: anywhere; }
+.pr-pick-logo { display: inline-flex; flex: none; background: #fff; border: 1px solid var(--a-rule, #857C68); line-height: 0; padding: 1px; }
+.pr-pick i { font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
+
+/* the 'how' picker: four or five pictogram tiles */
+.pr-how { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; border: 0; padding: 0; margin: 8px 0 12px; }
+.pr-how legend { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); margin-bottom: 6px; }
+.pr-howtile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 12px 8px; text-align: center; border: 2px solid var(--p-rule); border-radius: 2px; background: var(--p-bond); color: var(--p-ink); box-shadow: none; }
+.pr-howtile input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pr-howtile b { font: 700 13px/17px var(--f-sans); color: inherit; }
+.pr-howicon { display: block; line-height: 0; color: inherit; }
+.pr-howtile.is-on { background: var(--p-paper); color: var(--p-ink); border-color: var(--p-paper); box-shadow: none; }
+.pr-howtile:has(input:focus-visible) { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.pr-howtile.is-disabled { opacity: 1; color: var(--p-ink2); border-style: dashed; }
+
+/* the inbox: slips lie in a loose pile, each a little off square */
+.pr-pile { gap: 16px; }
+.pr-pile > .ui-sliplink:nth-child(3n+1) { transform: rotate(-1deg); }
+.pr-pile > .ui-sliplink:nth-child(3n+2) { transform: rotate(.8deg); }
+.pr-pile > .ui-sliplink:hover, .pr-pile > .ui-sliplink:focus-visible { transform: none; }
+@media (prefers-reduced-motion: reduce) { .pr-pile > .ui-sliplink { transform: none !important; } }
+
+/* pre-written replies are keys */
+.pr-replies { gap: 8px; }
+.pr-replykey { min-height: 40px; border: 2px solid var(--p-ink); background: var(--p-bond); color: var(--p-ink); border-radius: 2px; font: 700 13px/16px var(--f-sans); text-transform: none; letter-spacing: 0; white-space: normal; text-align: left; }
+.pr-replykey:hover { background: var(--p-sunk); color: var(--p-ink); }
+fieldset.pr-how { background: transparent; border: 0; box-shadow: none; padding: 0; }
+fieldset.pr-how > legend { background: transparent; color: var(--p-ink2); padding: 0; border: 0; float: left; width: 100%; grid-column: 1 / -1; }
+
+/* ============================================================ 6. My Office as a desk (batch 6)
+   The room the position works in as a plate; the portrait framed on the name band beneath it; two balanced columns
+   (the week on the left, where you stand and what waits on the right); one 'Do something' drawer; the rest in two
+   newspaper columns so neither side runs on empty. */
+.ui-office-head.pr-officehead { display: block; padding: 0; margin: 0 0 20px; background: transparent; color: var(--p-ink); border: 0; box-shadow: none; }
+.ui-office-head.pr-officehead::before { content: none; }
+.pr-officehead .pr-office-plate { margin: 0; border: 1px solid var(--p-ink); }
+@media (max-width: 759px) { .pr-officehead .pr-office-plate { aspect-ratio: 2 / 1 !important; } }
+.pr-nameband { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; align-items: end; padding: 0 0 12px; border-bottom: 3px solid var(--p-ink); }
+@media (min-width: 760px) { .pr-nameband { grid-template-columns: auto minmax(0, 1fr) auto; } }
+.pr-frame { display: block; margin-top: -40px; padding: 4px; background: var(--p-bond); border: 1px solid var(--p-ink); box-shadow: var(--lift-1); line-height: 0; }
+.pr-frame .ap-face { margin: 0; filter: none; }
+.pr-nameband h1 { margin: 4px 0 0; font: 900 32px/36px var(--f-sans); color: var(--p-ink); }
+.pr-nameband .ui-kicker, .pr-nameband .ui-office-who { color: var(--p-ink2); }
+.pr-nameband .ui-office-hours { margin: 4px 0 0; color: var(--p-ink); font-variant-numeric: tabular-nums lining-nums; }
+.pr-nameband .ui-office-tray { grid-column: 1 / -1; justify-self: start; }
+@media (min-width: 760px) { .pr-nameband .ui-office-tray { grid-column: auto; justify-self: end; } }
+.pr-desk-grid { margin-top: 16px; align-items: start; }
+.pr-desk-grid .ui-diary-wrap { margin-top: 16px; }
+
+/* the drawer: pictogram tiles with their cost */
+.pr-drawer { margin: 24px 0 0; border-top: 3px solid var(--p-ink); }
+.pr-drawer > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 0; cursor: pointer; list-style: none; color: var(--p-ink); }
+.pr-drawer > summary::-webkit-details-marker { display: none; }
+.pr-drawer > summary::before { content: "▸"; font: 700 16px/22px var(--f-sans); color: var(--p-ink); }
+.pr-drawer[open] > summary::before { content: "▾"; }
+.pr-drawer-k { font: 800 22px/28px var(--f-sans); color: var(--p-ink); }
+.pr-drawer-sub { font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.pr-drawer > .ui-panel { margin-top: 0; }
+.pr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pr-tiles .ui-write { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 88px; padding: 12px; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-ink); border-radius: 2px; box-shadow: none; text-decoration: none; font: 700 14px/18px var(--f-sans); }
+.pr-tiles .ui-write:hover { background: var(--p-sunk); color: var(--p-ink); }
+.pr-tiles .ui-write-ic { background: transparent; color: var(--p-ink); border: 0; width: auto; height: auto; }
+details.pr-drawer { background: transparent; color: var(--p-ink); padding: 0; box-shadow: none; border-left: 0; border-right: 0; border-bottom: 0; }
+.pr-planner-diary { margin-top: 24px; }
+.pr-desk-more { margin-top: 16px; }
+@media (min-width: 1200px) { .pr-desk-more { columns: 2; column-gap: 24px; } .pr-desk-more > * { break-inside: avoid; display: inline-block; width: 100%; } }
+
+/* constituents' cases are manila files; the people at the door leave calling cards */
+.pr-case { list-style: none; padding: 12px 14px 12px; margin: 0 0 12px; border-radius: 2px; box-shadow: var(--lift-1); border: 0; border-top: 14px solid color-mix(in srgb, var(--a-manila) 70%, #8A6A2A); }
+.pr-case b, .pr-case p { color: var(--p-ink); }
+.pr-calling { padding: 12px 14px; margin: 0 0 12px; border: 1px solid var(--p-rule); border-radius: 2px; box-shadow: var(--lift-1); max-width: 520px; }
+.pr-calling > b:first-child { font: 700 16px/22px var(--f-sans); letter-spacing: .02em; }
+.pr-calling p { color: var(--p-ink); }
+
+/* the in-tray: one stock per kind (slips pink, letters manila envelopes, cards manila, telegrams canary) */
+article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
+.pr-pile > .ui-tray-item:nth-child(3n+1) { transform: rotate(-.6deg); }
+.pr-pile > .ui-tray-item:nth-child(3n+2) { transform: rotate(.5deg); }
+@media (prefers-reduced-motion: reduce) { .pr-pile > .ui-tray-item { transform: none; } }
+/* personnel cards */
+.pr-personnel { max-width: 460px; padding: 14px 16px; margin: 8px 0 12px; border-radius: 2px; box-shadow: var(--lift-1); }
+.pr-pers-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.pr-pers-head p { margin: 0; color: var(--p-ink); }
+.pr-pers-head b { font: 700 17px/22px var(--f-sans); }
+.pr-pers-role { font: 400 13px/18px var(--f-sans); color: var(--p-ink2) !important; }
+.pr-pers-row { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-pips { display: inline-flex; gap: 4px; }
+.pr-pips i { width: 12px; height: 12px; border: 1.5px solid var(--p-ink); border-radius: 50%; background: transparent; }
+.pr-pips i.is-on { background: var(--p-ink); }
+.pr-paystub { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--p-rule); font: 400 14px/20px var(--f-typed); color: var(--p-ink); }
+.pr-paystub span:first-child { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-danger { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--p-rule); }
+.ui-btn.pr-btn-danger { background: transparent; color: var(--p-red); border-color: var(--p-red); }
+.ui-btn.pr-btn-danger:hover { background: var(--p-red); color: var(--p-bond); }
+/* end the turn: a checklist sheet under the night plate */
+.pr-endturn-band { margin: 0 0 16px; border: 1px solid var(--p-ink); }
+@media (max-width: 759px) { .pr-endturn-band { aspect-ratio: 2 / 1 !important; } }
+.pr-checksheet { max-width: 66ch; padding: 16px 20px; margin: 0 0 16px; border-radius: 2px; box-shadow: var(--lift-1); }
+.pr-check-h { margin: 0 0 6px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-check-h:not(:first-child) { margin-top: 16px; }
+.pr-ticks { list-style: none; margin: 0; padding: 0; font: 400 15px/23px var(--f-typed); color: var(--p-ink); }
+.pr-ticks li { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--p-rule); }
+.pr-ticks li span { font-weight: 700; color: var(--p-green); }
+.pr-ticks li i { margin-left: auto; font-style: normal; font-variant-numeric: tabular-nums lining-nums; }
+.pr-checksheet .ui-checklist { margin: 0; }
+.pr-textlink { color: var(--p-blue); text-decoration: underline; font: 400 15px/22px var(--f-sans); align-self: center; }
+.pr-endturn .ui-endbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: transparent; color: var(--p-ink); border: 0; border-top: 3px solid var(--p-ink); box-shadow: none; padding: 16px 0; position: static; }
+.pr-endturn .ui-endbar .ui-btn[data-action="commit-week"] { background: var(--p-redfill); color: #FFFFFF; border-color: var(--p-redfill); }
+.pr-endturn .ui-endbar .ui-btn[data-action="commit-week"]:hover { background: #A51F16; color: #FFFFFF; }
+
+/* ============================================================ 7. settings: three columns (the game, the look, your saves) */
+.pr-settings-cols { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .pr-settings-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } }
+.pr-settings-col { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.pr-settings-col > * { margin: 0; }
+.pr-settings-h { margin: 0; padding-top: 8px; border-top: 3px solid var(--p-ink); font: 800 22px/28px var(--f-sans); color: var(--p-ink); }
+.pr-looksample { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pr-ls { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--p-ink); border-radius: 2px; }
+.pr-ls b { font: 700 14px/18px var(--f-sans); }
+.pr-ls span { font: 400 13px/18px var(--f-read); }
+.pr-ls i { align-self: flex-start; margin-top: 6px; padding: 4px 8px; font: 700 12px/16px var(--f-sans); font-style: normal; letter-spacing: .08em; text-transform: uppercase; background: #C8281E; color: #FFFFFF; border-radius: 2px; }
+.pr-ls--day { background: #EEE7D6; color: #1B1A17; }
+.pr-ls--day span { color: #544E45; }
+.pr-ls--night { background: #14171B; color: #EFE8D8; }
+.pr-ls--night span { color: #BDB5A4; }
+.pr-settings-foot { margin-top: 32px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .pr-settings-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; } .pr-settings-foot .ui-credits { columns: 2; column-gap: 24px; } }
+
+/* ============================================================ 8. people: Rolodex cards and the dossier */
+.pr-rolo-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 16px; margin: 0 0 16px; }
+.pr-rolo-tools .pr-seg .ui-btn { min-height: 40px; }
+.pr-rolo-tools .pr-seg .ui-btn.is-on { background: var(--i-paper); color: var(--i-ink); }
+.pr-rolo-q { flex: 1 1 220px; margin: 0; }
+.pr-rolo-grid { align-items: stretch; }
+.pr-rolo-grid .ui-rolocard { display: flex; }
+.pr-rolo-grid .ap-rolodex { width: 100%; height: 100%; box-sizing: border-box; }
+.pr-rolodex .ap-rolodex-hole { margin-left: -46px; }
+.pr-rolodex .ap-rolodex-hole::after { content: ""; position: absolute; top: -1px; left: 52px; width: 40px; height: 6px; border: 1px solid var(--p-rule); box-sizing: border-box; }
+.pr-rolodex .ap-rolodex h3 { font: 700 18px/24px var(--f-typed); }
+
+.pr-dossier { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; padding: 20px; border-radius: 2px; box-shadow: var(--lift-1); border-top: 14px solid color-mix(in srgb, var(--a-manila) 70%, #8A6A2A); }
+@media (min-width: 1000px) { .pr-dossier { grid-template-columns: auto minmax(0, 1fr) 200px; } }
+.pr-portrait { display: block; padding: 8px; background: var(--pf); border: 1px solid var(--p-ink); line-height: 0; }
+.pr-portrait .ap-face { margin: 0; }
+.pr-dossier-text { min-width: 0; color: var(--p-ink); }
+.pr-dossier-text h1 { margin: 0 0 4px; font: 650 30px/34px var(--f-read); color: var(--p-ink); }
+.pr-dossier-text p { margin: 4px 0; color: var(--p-ink); }
+.pr-dossier-k { font: 700 12px/16px var(--f-sans) !important; letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2) !important; }
+.pr-dossier-facts { font: 400 14px/20px var(--f-typed); color: var(--p-ink2) !important; }
+.pr-dossier-plate { grid-column: 1 / -1; max-width: 260px; }
+@media (min-width: 1000px) { .pr-dossier-plate { grid-column: auto; } }
+.pr-dossier-plate .pl { border: 1px solid var(--p-ink); }
+.pr-owed { font: 400 14px/20px var(--f-sans); }
+.pr-dossier-none { margin: 16px 0; font: 400 16px/24px var(--f-read); color: var(--p-ink2); }
+.pr-contact { margin: 20px 0; }
+.pr-contact-h { margin: 0 0 8px; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.pr-contact-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.pr-contact-obj { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 12px 8px; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-ink); border-radius: 2px; box-shadow: var(--lift-1); font: 700 13px/17px var(--f-sans); text-align: center; cursor: pointer; }
+.pr-contact-obj:hover { background: var(--p-sunk); color: var(--p-ink); }
+.pr-contact-obj:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.pr-contact-obj--dinner { border-style: double; border-width: 4px; }
+.pr-dated { list-style: none; margin: 0; padding: 0; }
+.pr-dated li { display: grid; grid-template-columns: minmax(0, 8em) minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid var(--p-rule); }
+.pr-dated time { font: 700 13px/20px var(--f-sans); color: var(--p-ink2); }
+.ui-person-head.pr-dossier { background: var(--stock); color: var(--p-ink); }
+/* career: patrons as cards, the next door as one segmented bar, the scrapbook on manila */
+.pr-patrons { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.pr-patron { padding: 12px 14px; border-radius: 2px; box-shadow: var(--lift-1); }
+.pr-patron h3 { margin: 8px 0 4px; }
+.pr-doorbar { display: flex; gap: 3px; height: 12px; margin: 4px 0 12px; }
+.pr-doorbar span { flex: 1; border: 1.5px solid var(--p-ink); background: transparent; overflow: hidden; }
+.pr-doorbar i { display: block; height: 100%; background: var(--p-ink); }
+.ui-panel.pr-scrap { background: var(--stock); color: var(--p-ink); border-radius: 2px; box-shadow: var(--lift-1); padding: 16px; }
+.ui-career-grid { align-items: start; }
+.ui-career-grid > .ui-poster { align-self: start; height: auto; }
+@media (min-width: 1000px) { .ui-career-grid > .ui-poster { position: sticky; top: 16px; } }
+
+/* ============================================================ 9. the Home menu: save cards, leaving as two cards */
+.pr-saves ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pr-saves .pr-savecard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; padding: 12px; background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; }
+.pr-savecard.is-open { border: 2px solid var(--p-ink); }
+.pr-savesig { display: grid; place-items: center; width: 44px; height: 44px; background: #FFFFFF; border: 1px solid var(--p-rule); line-height: 0; color: #1B1A17; }
+.pr-savetext { display: flex; flex-direction: column; min-width: 0; }
+.pr-savetext b { font: 700 16px/22px var(--f-sans); color: var(--p-ink); }
+.pr-savetext span { font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
+.pr-savetext .pr-savedate { font: 800 20px/26px var(--f-sans); color: var(--p-ink); font-variant-numeric: tabular-nums lining-nums; }
+.pr-savetext small { font: 400 12px/16px var(--f-sans); color: var(--p-ink2); }
+.pr-savecard .ui-savelist-acts { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+@media (min-width: 640px) { .pr-saves .pr-savecard { grid-template-columns: auto minmax(0, 1fr) auto; } .pr-savecard .ui-savelist-acts { grid-column: auto; } }
+.pr-leave-cards { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin: 8px 0; }
+.pr-leave-card { padding: 12px; border-radius: 2px; box-shadow: var(--lift-1); display: flex; flex-direction: column; gap: 6px; }
+.pr-leave-card h3 { margin: 0; font: 700 17px/24px var(--f-sans); color: var(--p-ink); }
+.pr-leave-card p { margin: 0; font: 400 14px/20px var(--f-sans); color: var(--p-ink); }
+.pr-leave-card .ui-btn { margin-top: auto; align-self: flex-start; }
+.pr-dialog-veil--inline { z-index: 95; }
+
+/* ============================================================ 10. the character builder: nomination papers */
+.ui-q > .ui-dice.pr-dice { width: 44px; min-width: 44px; height: 44px; padding: 0; display: inline-grid; place-items: center; border: 2px solid var(--p-ink); border-style: solid; background: var(--p-bond); color: var(--p-ink); border-radius: 2px; margin: -6px 0 8px 8px; }
+.pr-dice-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pr-poscards .pl-plate, .pr-poscard-plate { margin: -1px -1px 8px; }
+@media (max-width: 759px) { .pr-poscard-plate { display: none; } }
+.pr-region-plate { margin: 0 0 10px; }
+@media (max-width: 759px) { .pr-region-plate { aspect-ratio: 4 / 1 !important; } }
+.pr-silhouette .ui-presspass-face svg { width: 100%; height: auto; display: block; }
+.pr-sil-note { display: block; font: italic 400 13px/18px var(--f-serif, Georgia, serif); color: var(--p-ink2); padding: 4px 10px 10px; text-align: center; }
+.pr-miniface { flex: none; width: 32px; height: 32px; overflow: hidden; border-radius: 2px; background: #FFFFFF; align-self: center; line-height: 0; }
+.pr-miniface svg { width: 32px; height: 32px; display: block; }
+.ui-life-strip { align-items: center; min-height: 48px; box-sizing: border-box; }
+@media (min-width: 1000px) {
+  .ui-life-page { position: static; max-height: none; overflow: visible; }
+  .ui-life-poster { position: sticky; top: 12px; z-index: 2; }
+}
+.ui-hpaper.pr-clipping { background: var(--stock, #E9E2CF); color: #1B1A17; border: 0; border-radius: 0; box-shadow: var(--lift-1); padding: 14px 16px 18px; clip-path: polygon(0 2%, 6% 0, 14% 1.5%, 23% 0, 34% 1.2%, 46% 0, 58% 1.4%, 70% 0, 82% 1.1%, 92% 0, 100% 1.6%, 100% 98%, 93% 100%, 81% 98.6%, 68% 100%, 55% 98.4%, 41% 100%, 29% 98.8%, 17% 100%, 7% 98.5%, 0 100%); }
+.pr-clipping .ui-hpaper-mast { color: #1B1A17; border-bottom-color: #1B1A17; }
+.pr-clipping h3, .pr-clipping p { color: #1B1A17; }
+.pr-clipping p { text-align: left; hyphens: manual; }
+.pr-hpaper-plate { margin: 0 0 10px; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1); }
+.ui-q:has(> .pr-dice) > legend { padding-right: 56px; }
+.ui-q > .ui-dice.pr-dice { position: absolute; top: 8px; right: 0; margin: 0; float: none; }
+/* phones: the mini bar carries the likeness; the one big poster lives at the side from 1000px */
+@media (max-width: 999px) { .ui-life-poster { display: none; } }
+.ui-q:has(> .pr-dice) > .ui-help { padding-right: 52px; }
+.pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; text-transform: none; letter-spacing: 0; }
+.pr-pers-row { position: relative; }
+.pr-pips-n { font: 700 13px/16px var(--f-sans); color: var(--p-ink); letter-spacing: 0; font-variant-numeric: tabular-nums lining-nums; }

@@ -52,7 +52,7 @@
   <label><input type="checkbox" id="g-reduce"> Reduce motion</label>
 </header>
 <nav class="g-nav" aria-label="Sections">
-  <a href="#emblems">Emblems</a><a href="#faces">Faces</a><a href="#real">Real cast</a><a href="#fictional">Fictional cast</a><a href="#builder">Avatar builder</a>
+  <a href="#emblems">Emblems</a><a href="#seals">Seals</a><a href="#faces">Faces</a><a href="#real">Real cast</a><a href="#fictional">Fictional cast</a><a href="#builder">Avatar builder</a>
   <a href="#place">Map and House</a><a href="#news">News</a><a href="#issue">Newspaper issue</a><a href="#broadcast">TV and radio</a><a href="#newscast">Newscast</a><a href="#cartoons">Cartoons</a>
   <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#studio">Studio</a><a href="#board">Big Board</a><a href="#charts">Charts</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
 </nav>
@@ -78,6 +78,9 @@ function section(id, title, note, html) {
 function render() {
   const mode = prefs.mode;
   const out = [];
+  // ---------------------------------------------------------------- seals
+  out.push(section('seals', 'Office seals', 'Original round seals for the offices that post (art/seals.js): one ink on bond, a pictogram, no lettering, no arms. Shown at 40, 64 and as a letterhead.',
+    `<div class="g-row">${A.SEAL_IDS.map((k) => `<div class="g-cell">${A.seal(k, { size: 64 })}${A.seal(k, { size: 40 })}<br>${A.SEALS[k].name}</div>`).join('')}</div><div class="g-row">${A.SEAL_IDS.slice(0, 3).map((k) => `<div class="g-cell" style="background:#FBF8EF;color:#1B1A17;padding:8px">${A.letterhead(k)}</div>`).join('')}</div>`));
   // ---------------------------------------------------------------- emblems
   out.push(section('emblems', 'Party emblems', 'Original period badges in each party\'s colour with the party\'s name as text. Not the parties\' logos: no maple-leaf box, no arrow, no wordmark.',
     ['badge', 'rosette', 'flat', 'mono'].map((v) => `<h3 class="g-sub">${v}</h3><div class="g-row">${['PC', 'LIB', 'NDP', 'SC', 'OTH'].map((p) => `<div class="g-cell">${A.emblem(p, { variant: v, size: v === 'flat' ? 40 : 84 })}${p}</div>`).join('')}</div>`).join('')

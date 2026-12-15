@@ -28,8 +28,23 @@ test('Shame! on a post: pressed, counted, a toast, and the author\'s regard queu
     await page.evaluate(() => { location.hash = '#index'; });
     await page.waitForSelector('.ui-index');
     assert.ok(await page.locator('[data-panel="applauded"] li').count() >= 1, 'the most applauded this week');
+    // the applauded clipping opens its thread; a caucus room is not the floor, so no Shame there
     const href = await page.locator('[data-panel="applauded"] a').first().getAttribute('href');
     await page.evaluate((h) => { location.hash = h; }, href);
+    await page.waitForSelector('button[data-action="hear"]');
+    const offFloor = await page.evaluate(() => globalThis.__ALLPOL__.curThread?.board);
+    if (!['commons', 'qp', 'so43', 'business', 'committees', 'hansard'].includes(offFloor)) assert.equal(await page.locator('button[data-action="heckle"]').count(), 0, `no Shame in ${offFloor}`);
+    // a heckle belongs to the floor of the House: play on until the House sits and a member has spoken
+    const floorId = await page.evaluate(async () => {
+      const G = globalThis.__ALLPOL__.game;
+      const core = await import(new URL('ui/core.js', location.href));
+      const B = await import(new URL('ui/forum/boards.js', location.href));
+      const find = () => { core.touch(); for (const b of ['commons', 'qp', 'so43']) for (const t of B.threadsOf(b)) if (t.allPosts.some((p) => p.author && p.author.kind !== 'player' && !['system', 'speaker', 'gm', 'division'].includes(p.kind || 'post'))) return t.id; return null; };
+      for (let i = 0; i < 40 && !find(); i++) { await G.holdWeek(); G.nextWeek(); }
+      return find();
+    });
+    assert.ok(floorId, 'a floor thread with a member\'s speech');
+    await page.evaluate((h) => { location.hash = h; }, `#thread/${floorId}`);
     const btn = page.locator('button[data-action="heckle"]').first();
     await btn.waitFor();
     await btn.click();

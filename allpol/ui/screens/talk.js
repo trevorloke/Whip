@@ -16,6 +16,10 @@ const MENU_LABEL = {
 const menuLabel = (id) => MENU_LABEL[id] || String(id).replace(/^[A-Z]-/, '').replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase());
 let q = '';
 let newTo = null;
+// the 'how' picker: one pictogram per way of getting in touch
+const HOW_ICON = { phone: 'telephone', note: 'quill', meeting: 'people', dinner: 'glass', letter: 'envelope' };
+// the real party logo beside a name, never a letter code
+const partyMark = (w) => (w && w.party && !w.press ? ` <span class="pr-pick-logo">${art.emblem(w.party, { size: 18 })}</span>` : '');
 
 export function render({ args }) {
   if (args[0] === 'new') return newConvo();
@@ -39,7 +43,7 @@ function inbox() {
   return `<section class="ui-pm"><header class="ui-pagehead"><h1>Messages</h1><p>Phone calls, notes, meetings, dinners and letters. ${tv.allowance.cap - tv.allowance.used} of ${tv.allowance.cap} exchanges left this week.</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#pm/new">${art.icon('telephone', { size: 16 })} Start a conversation</a>${routineButton(waitingCount())}</div></header>
   ${rep && rep.mode === 'routine' && rep.to === s.week ? awayReport(rep) : ''}
   ${nLetters ? `<p class="ui-more-link"><a href="#intray">${nLetters} letter${nLetters > 1 ? 's' : ''} waiting in the in-tray ›</a></p>` : ''}
-  ${slips.length ? `<h2>While you were out</h2><div class="ui-slips">${slips.map((x) => { const f = slipFrom(x); return `<a class="ui-sliplink" href="#pm/slip/${esc(x.id)}">${art.envelope({ kind: 'slip', from: f?.name, of: f?.role, who: f, text: slipSubject(x), callBack: true, time: x.lapseWeek ? `by week ${x.lapseWeek}` : '' })}</a>`; }).join('')}</div>` : ''}
+  ${slips.length ? `<h2>While you were out</h2><div class="ui-slips pr-pile">${slips.map((x) => { const f = slipFrom(x); return `<a class="ui-sliplink" href="#pm/slip/${esc(x.id)}">${art.envelope({ kind: 'slip', from: f?.name, of: f?.role, who: f, text: slipSubject(x), callBack: true, time: x.lapseWeek ? `by week ${x.lapseWeek}` : '' })}</a>`; }).join('')}</div>` : ''}
   <h2>Conversations</h2>${list.length ? art.pmList(list) : '<p class="ui-empty">No conversations yet. Pick up the phone.</p>'}
   <p class="ui-more-link"><a href="#board/groups">Group chats ›</a> · <a href="#board/venues">Venues on and off the Hill ›</a> · <a href="#rolodex">Your Rolodex ›</a></p></section>`;
 }
@@ -71,8 +75,8 @@ function newConvo() {
   const chans = Object.entries(CHANNELS).filter(([k]) => k !== 'scrum' && (!newTo || okCh.includes(k)));
   return `<section class="ui-pm-new"><p class="ui-kicker"><a href="#pm">Messages</a></p><h1>Start a conversation</h1>
   <label class="ui-field"><span>Who? Your Rolodex, or search everyone on the Hill</span><input type="search" value="${esc(q)}" data-pm-q placeholder="A name"></label>
-  <ul class="ui-people-pick">${pool.filter(Boolean).map((w) => `<li class="${newTo === w.id ? 'is-on' : ''}"><button type="button" data-action="pm-to" data-npc="${esc(w.id)}">${art.face(w, { size: 'sm' })}<span>${art.nameTag(w)}<i>${esc(w.role || '')}</i>${w.regard ? `<i>${esc(w.regard.label)}</i>` : ''}</span></button></li>`).join('') || '<li class="ui-empty">Nobody by that name.</li>'}</ul>
-  ${to ? `<div class="ui-panel"><h3>To ${art.nameTag(to)}</h3><fieldset class="ui-fs ui-fs--row"><legend>How</legend>${chans.map(([k, c]) => `<label class="ui-opt${k === 'phone' ? ' is-on' : ''}${c.sittingOnly && !sitting ? ' is-disabled' : ''}"><input type="radio" name="pm-ch" value="${k}" ${k === 'phone' ? 'checked' : ''} ${c.sittingOnly && !sitting ? 'disabled' : ''}><b>${esc(c.label)}</b></label>`).join('')}</fieldset>
+  <ul class="ui-people-pick pr-pick">${pool.filter(Boolean).map((w) => `<li class="${newTo === w.id ? 'is-on' : ''}"><button type="button" data-action="pm-to" data-npc="${esc(w.id)}"${newTo === w.id ? ' aria-pressed="true"' : ''}>${art.face(w, { size: 40 })}<span><b class="pr-pick-name">${esc(w.name || '')}${partyMark(w)}</b><i>${esc(w.role || '')}${w.regard ? ` · ${esc(w.regard.label)}` : ''}</i></span></button></li>`).join('') || '<li class="ui-empty">Nobody by that name.</li>'}</ul>
+  ${to ? `<div class="ui-panel"><h3>To ${art.nameTag(to)}</h3><fieldset class="ui-fs ui-fs--row pr-how"><legend>How</legend>${chans.map(([k, c]) => `<label class="ui-opt pr-howtile${k === 'phone' ? ' is-on' : ''}${c.sittingOnly && !sitting ? ' is-disabled' : ''}"><input type="radio" name="pm-ch" value="${k}" ${k === 'phone' ? 'checked' : ''} ${c.sittingOnly && !sitting ? 'disabled' : ''}><span class="pr-howicon" aria-hidden="true">${art.icon(HOW_ICON[k] || 'speech', { size: 32 })}</span><b>${esc(c.label)}</b></label>`).join('')}</fieldset>
   <label class="ui-field"><span>About</span><input type="text" data-pm-topic maxlength="80" placeholder="The plant closing, the vote on Thursday…"></label><button type="button" class="ui-btn ui-btn--gold" data-action="pm-open">Get in touch</button>${inRolodex(s, newTo) ? '' : '<p class="ui-dim">Not in your Rolodex: their office may not put you through. You can always leave a message; one aimed at their own file is likelier to get a call back.</p>'}</div>` : ''}</section>`;
 }
 
@@ -101,7 +105,7 @@ function replyChips(threadId) {
   let opts = [];
   try { opts = g().responseOptions(threadId) || []; } catch { opts = []; }
   if (!opts.length) return '';
-  return `<div class="ui-replies"><span class="ui-dim">Start from:</span>${opts.map((o) => `<button type="button" class="ui-btn ui-btn--small" data-action="pm-option" data-text="${esc(o.text)}" title="${esc(o.text)}">${esc(o.label)}</button>`).join('')}</div>`;
+  return `<div class="ui-replies pr-replies"><span class="ui-dim">Start from:</span>${opts.map((o) => `<button type="button" class="ui-btn ui-btn--small pr-replykey" data-action="pm-option" data-text="${esc(o.text)}" title="${esc(o.text)}">${esc(o.label)}</button>`).join('')}</div>`;
 }
 export function mount(root) {
   const qi = root.querySelector('[data-pm-q]');

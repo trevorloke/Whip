@@ -21,6 +21,9 @@ const reporters = (world) => Object.values(world.npcs || {}).filter((n) => n.kin
 const tally = (state) => Object.entries(state.parties || {}).filter(([k, x]) => (x.seats || 0) > 0 && k !== 'OTH').sort((a, b) => b[1].seats - a[1].seats).map(([k, x]) => ({ party: k, seats: x.seats }));
 const homeOf = (state, world) => { const p = state.player; const r = world.ridingById?.[p.ridingId]; return p.ridingDeferred || !r ? null : r; };
 
+// a weekly thread is titled by what changed: the first sentence of its first notice, cut at a word, else the office's name
+const headOf = (t, fallback) => { const x = String(t || '').split(/(?<=[.;:])\s/)[0].replace(/[.;:]$/, '').trim(); if (!x) return fallback; return x.length <= 72 ? x : `${x.slice(0, 72).replace(/\s+\S*$/, '')}…`; };
+
 // ================================================================================================ Rideau Hall
 const GG_ID = 'npc_edward_schreyer';
 const GH = F({ key: 'government_house', name: 'Government House', role: 'Rideau Hall, 1 Sussex Drive' });
@@ -211,7 +214,7 @@ export function viewPco(state, world) {
     `The Prime Minister is ${fa.pmName}. The ministry: ${ministry.map((m) => `${m.name} (${m.title.replace(/^Minister of /, '').replace(/^Secretary of State for /, '')})`).join('; ')}.`,
     `This year's rule from the Board: departments are to plan for increases of no more than ${r.weeks[state.week].ceiling} per cent, with prices rising ${pct(fa.cpi)} and the Bank Rate at ${rate(fa.bank)}. ${fa.minority ? `Nothing that needs a vote can be promised: the government is ${num(fa.short)} short in the House.` : 'What cabinet decides, the House will pass.'}`,
   ], fig: { kind: 'pco', ministry, ceiling: r.weeks[state.week].ceiling, cpi: fa.cpi, oic: r.weeks[state.week].oic } }] };
-  const weeks = Object.keys(r.weeks).map(Number).sort((a, b) => b - a).slice(0, 4).map((wk) => { const w = r.weeks[wk]; const iss = w.tb ? issueOf(world, w.tb.issueId) : null; return { id: `pco-w${wk}`, title: `Orders in Council and Treasury Board minutes: ${wkOf(wk)}`, week: wk, tags: ['Secret'], by: CLERK, posts: [
+  const weeks = Object.keys(r.weeks).map(Number).sort((a, b) => b - a).slice(0, 4).map((wk) => { const w = r.weeks[wk]; const iss = w.tb ? issueOf(world, w.tb.issueId) : null; return { id: `pco-w${wk}`, title: `${iss ? `Treasury Board on ${say(iss)}` : 'Orders in Council and Treasury Board minutes'} (${wkOf(wk)})`, week: wk, tags: ['Secret'], by: CLERK, posts: [
     { by: CLERK, day: 3, time: '16:00', kind: 'system', paras: [`Orders in Council approved this week: ${w.oic.map((o) => `${o.name}, to be ${o.post}`).join('; ')}.`] },
     ...(iss ? [{ by: TBS, day: 3, time: '17:30', paras: [`Treasury Board minute. The submission from ${iss.file} on ${say(iss)}, ${money(w.tb.amount * 1000000)} over three years, was ${w.tb.ok ? 'approved, the funds to be found within the department\'s existing envelope in the second and third years' : 'deferred: the Board was not satisfied that the cost had been fully stated, and asks the minister to return with offsets'}. The Board reminds departments that the ceiling of ${w.ceiling} per cent is a ceiling.`] }] : []),
   ] }; });
@@ -285,7 +288,7 @@ export function viewElections(state, world) {
     byes.length ? `By-elections: ${byes.map((b) => `${b.riding} (${b.status === 'called' ? `polling ${b.when}` : 'vacant, no writ yet'})`).join('; ')}.` : 'No seat is vacant.',
     `The limits: a candidate may spend $1 for each of the first 15,000 electors, 50 cents for each of the next 10,000 and 25 cents for each one after${home ? `; in ${home.name}, with ${(home.electors || 45000).toLocaleString('en-CA')} electors, that is ${money(spendingLimit(home.electors || 45000))}` : `; in a riding of 45,000 electors, ${money(spendingLimit(45000))}`}. A candidate who wins fifteen per cent of the vote is reimbursed part of it. A contributor gets a tax credit of 75 per cent on the first $100. Gifts over $100 are published.`,
   ], fig: { kind: 'elections', seats: tally(state), total: fa.total, majority: fa.majority, byes, limit: spendingLimit(home?.electors || 45000), electors: home?.electors || 45000, riding: home?.name || null } }] };
-  const weeks = Object.keys(r.weeks).map(Number).sort((a, b) => b - a).slice(0, 4).map((wk) => ({ id: `ec-w${wk}`, title: `Notices from the Chief Electoral Officer: ${wkOf(wk)}`, week: wk, by: CEO, posts: r.weeks[wk].notes.map((t, i) => ({ by: CEO, day: Math.min(4, i), time: '10:00', kind: 'system', paras: [t] })) }));
+  const weeks = Object.keys(r.weeks).map(Number).sort((a, b) => b - a).slice(0, 4).map((wk) => ({ id: `ec-w${wk}`, title: `${headOf(r.weeks[wk].notes[0], 'Notices from the Chief Electoral Officer')} (${wkOf(wk)})`, week: wk, by: CEO, posts: r.weeks[wk].notes.map((t, i) => ({ by: CEO, day: Math.min(4, i), time: '10:00', kind: 'system', paras: [t] })) }));
   return { id: 'elections', threads: [ref, ...weeks], actions: shown(state, ecActs(state, world, R)), topic: null };
 }
 

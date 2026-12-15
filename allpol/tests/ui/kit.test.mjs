@@ -96,17 +96,25 @@ test('every board has an illustrated poster tile, and the scenes draw', () => {
   assert.notEqual(partyField('PC'), partyField('LIB'));
 });
 
-test('posts carry the author sidebar, the career signature and a Hear, hear! count', () => {
-  const author = { id: 'npc_x', name: 'Flora MacDonald', party: 'PC', role: 'Secretary of State for External Affairs', sig: ['Secretary of State for External Affairs (1979–present)', 'Member of Parliament for Kingston and the Islands, Ont. (1972–present)'], posts: 812, stars: 4 };
+test('posts carry the author strip, the calling-card signature and a Hear, hear count', () => {
+  const author = { id: 'npc_x', name: 'Flora MacDonald', party: 'PC', role: 'Secretary of State for External Affairs, PC', sig: ['Secretary of State for External Affairs (1979–present)', 'Member of Parliament for Kingston and the Islands, Ont. (1972–present)'], posts: 812, stars: 4 };
   const html = K.post({ id: 'p1', kind: 'post', author, at: 'Mon 4 June, 09:00', body: 'Colleagues.\n\nA word.', reactions: { hear: 4 } }, { n: 1, heard: true });
-  assert.match(html, /class="ui-post ui-post--post"/);
-  assert.match(html, /class="ui-author" data-party="PC" style="--field:#/);
-  assert.match(html, /<footer class="ui-sig"><span>Secretary of State for External Affairs \(1979–present\)<\/span>/);
-  assert.match(html, /Posts 812/);
-  assert.match(html, /aria-label="Standing 4 of 5"/);
-  assert.match(html, /aria-pressed="true"[^>]*>Hear, hear! <b data-out="n">· 5<\/b>/);
+  assert.match(html, /class="ui-post pr-post ui-post--post"/);
+  assert.match(html, /class="ui-author pr-author" data-party="PC"/);
+  assert.match(html, /<footer class="ui-sig pr-callcard"><span>Secretary of State for External Affairs \(1979–present\)<\/span>/);
+  assert.match(html, /<span class="ui-author-role">Secretary of State for External Affairs<\/span>/, 'no party code in the role');
+  assert.match(html, /Progressive Conservative/);
+  assert.match(html, /aria-pressed="true"[^>]*>Hear, hear <b data-out="n">5<\/b>/);
+  assert.equal(count(html, /class="ui-btn/g), 1, 'Hear, hear is the only filled key');
+  assert.match(html, /<details class="pr-more"><summary>More<\/summary>/);
+  // a whip notice prints its line in HTML text on the pink slip; a release ends with the mark
+  assert.match(K.post({ id: 'w', kind: 'whip', whipLines: 3, author, body: 'Be in the House.' }), /stock--pink[\s\S]*pr-whip-line">Three-line whip</);
+  assert.match(K.post({ id: 'r', kind: 'release', author, body: 'News.' }), /stock--bond[\s\S]*-30-/);
   assert.equal(count(html, /<p>/g), 2);
-  const gm = K.post({ id: 'g1', kind: 'gm', body: 'The Gallery noticed.' });
+  const gm = K.post({ id: 'g1', kind: 'gm', body: 'The Gallery noticed.', result: { band: 'hit', preview: [{ meter: 'Caucus', delta: 3 }, { meter: 'Whip', delta: -2 }] } });
+  assert.match(gm, /stock--newsprint/);
+  assert.match(gm, /The verdict: <b>a hit<\/b>/, 'the grade is said in text');
+  assert.equal(count(gm, /<li class="is-/g), 2, 'a small meter per effect');
   assert.match(gm, /ui-post--gm/);
   assert.match(gm, /ui-post-kind--gm/);
   const div = K.post({ id: 'd1', kind: 'division', division: { number: 3, motion: 'Address in Reply', yeas: 140, nays: 130 } });
