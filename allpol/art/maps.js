@@ -58,7 +58,25 @@ export function provinceMap(mapView, opts = {}) {
   const t = opts.title || 'Canada, 1979: seats by province';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_W} ${MAP_H}" class="ap-map" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title><desc>${esc(provinceSummary(mapView))}</desc>`
     + `<rect width="${MAP_W}" height="${MAP_H}" fill="#cfdde6"/>`
-    + `<g>${parts.join('')}</g><g>${lab.join('')}</g>${labels ? legend : ''}</svg>`;
+    + `<g>${parts.join('')}</g><g>${lab.join('')}</g>${pinsOf(opts.pins)}${labels ? legend : ''}</svg>`;
+}
+
+/**
+ * Pins on the province map: [{prov, color, label}] each a filled disc with an ink keyline, set around the province's
+ * label point (several in one province fan out so none covers another). No text: the page lists the pins beside it.
+ */
+function pinsOf(pins) {
+  if (!pins || !pins.length) return '';
+  const by = {};
+  return `<g class="ap-pins">${pins.map((x) => {
+    const shape = PROVINCE_SHAPES[x.prov];
+    if (!shape) return '';
+    const i = (by[x.prov] = (by[x.prov] ?? -1) + 1);
+    const [x0, y0] = CALLOUT[x.prov] || shape.label;
+    const a = (i * 2.4) % (Math.PI * 2), r = i ? 30 + 8 * Math.floor(i / 6) : 0;
+    const cx = x0 + Math.cos(a) * r, cy = y0 + Math.sin(a) * r;
+    return `<g transform="translate(${n(cx)} ${n(cy)})"><title>${esc(x.label || '')}</title><path d="M0 0 C-12 -14 -14 -20 -14 -26 A14 14 0 1 1 14 -26 C14 -20 12 -14 0 0 Z" fill="${esc(x.color || '#5d6675')}" stroke="#1b1a17" stroke-width="3"/><circle cy="-26" r="5" fill="#fbf8ef"/></g>`;
+  }).join('')}</g>`;
 }
 
 export function provinceSummary(mapView) {

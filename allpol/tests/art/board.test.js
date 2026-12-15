@@ -142,3 +142,12 @@ test('ridingCard while counting: the leader is leading, nobody is elected', () =
   assert.match(h, /Progressive Conservative leading/);
   assert.match(A.ridingCard({ name: 'Somewhere', prov: 'ON', ballot }), /sb-elected/);
 });
+
+test('raceBar carries its rope through every track, named on the scale; provinceMap takes pins without text', () => {
+  const rb = A.raceBar({ rows: [{ label: 'A', party: 'LIB', pct: 40 }, { label: 'B', party: 'LIB', pct: 35 }], scaleTo: 'leader', line: { at: 50, label: '50% wins' } });
+  assert.match(rb, /class="sb-race has-rope"[^>]*style="--rope-at:\d+(\.\d)?%"/);
+  assert.match(rb, /<b class="sb-rope-key">50% wins<\/b>/);
+  const m = A.provinceMap({ provinces: {} }, { labels: false, pins: [{ prov: 'ON', color: '#5B8BE6', label: 'Toronto' }, { prov: 'ON', color: '#E0444A', label: 'Ottawa' }, { prov: 'BC', color: '#EF8B1D', label: 'Vancouver' }] });
+  assert.equal((m.match(/<g transform="translate\(/g) || []).length, 3, 'three pins');
+  assert.doesNotMatch(m.slice(m.indexOf('ap-pins')), /<text/, 'no lettering on the pins');
+});

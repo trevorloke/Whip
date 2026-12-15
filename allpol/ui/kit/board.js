@@ -33,15 +33,15 @@ export function countUp(root, key, { ms = 1100 } = {}) {
   if (reduced() || typeof requestAnimationFrame !== 'function') return;
   const els = [...root.querySelectorAll('.sb-num[data-count]')].filter((el) => el.textContent.trim() === String(el.dataset.count) && Number.isFinite(+el.dataset.count));
   if (!els.length) return;
-  const items = els.map((el) => ({ el, to: +el.dataset.count, from: Number.isFinite(+el.dataset.from) ? +el.dataset.from : 0 }));
+  const items = els.map((el) => ({ el, to: +el.dataset.count, from: Number.isFinite(+el.dataset.from) ? +el.dataset.from : 0, places: +el.dataset.places || 0 }));
   const t0 = performance.now();
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const tick = (now) => {
     const t = Math.min(1, (now - t0) / ms);
-    for (const it of items) it.el.textContent = String(Math.round(it.from + (it.to - it.from) * ease(t)));
+    for (const it of items) it.el.textContent = (it.from + (it.to - it.from) * ease(t)).toFixed(it.places);
     if (t < 1) requestAnimationFrame(tick);
   };
-  for (const it of items) it.el.textContent = String(it.from);
+  for (const it of items) it.el.textContent = it.from.toFixed(it.places);
   requestAnimationFrame(tick);
 }
 
@@ -62,4 +62,14 @@ export function swingNoise(root) {
     art.setHeckle(dialEl, +qs.dataset.heat || 0);
   }
   return qs;
+}
+
+// ------------------------------------------------------------------------------------------------ a party's head
+/**
+ * partyHead(party, {kicker, title, sub}) → a page head in the party's own colour (its fill, with the text colour made
+ * for that fill) and its real logo on a white square; a party founded in play gets the tokens registerParty gave it.
+ */
+export function partyHead(party, { kicker = '', title = '', sub = '', extra = '' } = {}) {
+  const k = String(party || 'OTH').replace(/[^\w-]/g, '');
+  return `<header class="ui-pagehead pr-partyhead" data-party="${k}" style="--pf:var(--party-${k}-fill, var(--p-ink));--po:var(--party-${k}-on, var(--p-paper))"><span class="pr-partyhead-logo">${art.emblem(k, { size: 48 })}</span><div><p class="ui-kicker">${kicker}</p><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra}</div></header>`;
 }

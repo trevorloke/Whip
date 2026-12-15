@@ -534,3 +534,57 @@ html.is-reduced .pr-billmark { animation: none; }
 .pr-qp-turn > p { font: 400 18px/28px var(--f-read); color: var(--a-ink); }
 .pr-qp-turn .ui-help { color: var(--a-ink2); }
 .pr-qp-turn a:not(.ui-btn) { color: var(--a-blue); }
+/* ============================================================ 14. leadership, conventions and the campaign */
+/* a party's own head: its fill with the text colour made for it, the real logo on a white square */
+.pr-partyhead { display: flex; gap: 16px; align-items: center; padding: 16px; background: var(--pf); color: var(--po); border: 0; box-shadow: none; }
+.pr-partyhead h1, .pr-partyhead p, .pr-partyhead .ui-kicker, .pr-partyhead .ui-cv-role { color: var(--po); }
+.pr-partyhead h1 { margin: 2px 0 4px; }
+.pr-partyhead > div { min-width: 0; }
+.pr-partyhead-logo { flex: none; display: grid; place-items: center; width: 64px; height: 64px; background: #fff; border: 1px solid #1b1a17; }
+.pr-partyhead-logo svg { max-width: 52px; max-height: 52px; }
+@media (max-width: 600px) { .pr-partyhead { align-items: flex-start; } .pr-partyhead-logo { width: 48px; height: 48px; } .pr-partyhead-logo svg { max-width: 40px; max-height: 40px; } }
+/* convention night: the ballots as race bars, the walk to an endorsement, the winner */
+.sb-ballot { margin: 16px 0; }
+.sb-walk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; color: var(--p-ink); }
+.sb-walk-f { flex: none; width: 40px; height: 40px; display: inline-block; overflow: hidden; }
+.sb-walk-f svg, .sb-walk-f img { width: 40px; height: 40px; }
+.sb-walk-arrow { font: 800 22px/1 var(--f-sans); color: var(--p-ink); }
+.sb-winner { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px; margin: 12px 0; background: var(--p-bond); color: var(--p-ink); border-top: 3px solid var(--p-ink); }
+.sb-winner-face svg { width: 128px; height: 128px; }
+.sb-winner-k { margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); }
+.sb-winner-n { margin: 2px 0; font: 800 26px/30px var(--f-sans); color: var(--p-ink); }
+.sb-winner-v { margin: 0; color: var(--p-ink); }
+.sb-winner-v .sb-num { font: 800 40px/40px var(--f-sans); font-stretch: 75%; font-variant-numeric: tabular-nums lining-nums; display: inline-block; min-width: 5ch; }
+.sb-pool { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 8px 0; padding: 8px 12px; border: 1.5px dashed var(--p-rule); color: var(--p-ink); }
+.sb-pool .sb-num { font: 800 24px/28px var(--f-sans); font-variant-numeric: tabular-nums; }
+.sb-log details summary { cursor: pointer; min-height: 32px; }
+.sb-log details ul { margin: 4px 0 8px 16px; }
+/* the approval vote: one large numeral against the ropes */
+.ui-cv-figure .sb-cv-big { font: 800 56px/56px var(--f-sans); font-stretch: 75%; font-variant-numeric: tabular-nums lining-nums; display: inline-block; min-width: 4ch; color: var(--p-ink); }
+/* numbers in ballot tables never break */
+.ui-cv-regions b, .ui-cv-counts b, .sb-race-val, .sb-race-val b, .sb-scorestrip td { white-space: nowrap; }
+/* maps with pins (the leaders' tours, the bid cities) */
+.sb-tourmap { margin: 12px 0; display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .sb-tourmap { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; } }
+.sb-tourmap-svg svg { width: 100%; height: auto; display: block; }
+.sb-tourmap figcaption ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sb-tourmap figcaption li { display: flex; align-items: center; gap: 8px; font: 400 14px/20px var(--f-sans); color: var(--p-ink); }
+.sb-pin { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--m); box-shadow: 0 0 0 1.5px var(--p-ink); }
+/* the debate: lecterns, the speaker lit, the score strip */
+.sb-debate { padding: 12px 16px 16px; margin: 12px 0; }
+.sb-lecterns { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.sb-lectern { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 10px; background: var(--s-bg2); color: var(--s-text); border-bottom: 8px solid var(--m); text-align: center; }
+.sb-lectern.is-lit { opacity: 1; background: var(--s-bg3); box-shadow: inset 0 3px 0 var(--s-gold); }
+.sb-lectern b { font: 700 14px/18px var(--f-sans); color: var(--s-text); }
+.sb-lectern span:not(.sb-lectern-face) { font: 400 12px/16px var(--f-sans); color: var(--s-dim); }
+.sb-lectern em { font: 700 12px/16px var(--f-sans); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--s-gold); }
+.sb-scorestrip { width: 100%; border-collapse: collapse; font: 400 13px/18px var(--f-sans); color: var(--s-text); font-variant-numeric: tabular-nums; }
+.sb-scorestrip caption { text-align: left; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--s-dim); padding-bottom: 4px; }
+.sb-scorestrip th, .sb-scorestrip td { padding: 4px 6px; border-bottom: 1px solid var(--s-rule); text-align: center; color: var(--s-text); background: none; }
+.sb-scorestrip th[scope="row"] { text-align: left; font-weight: 600; }
+.sb-scorestrip thead th { font-weight: 700; color: var(--s-dim); }
+.sb-tick { color: var(--s-gold); }
+.sb-off { color: var(--s-dim); }
+/* the rope of a race bar (50 per cent to win): a line through every track at the same place, named on the scale */
+.sb-race.has-rope .sb-race-rows .sb-race-track::after { content: ''; position: absolute; top: -4px; bottom: -4px; left: var(--rope-at); width: 2px; margin-left: -1px; background: var(--p-ink); }
+.sb-rope-key { font-weight: 800; color: var(--p-ink); }

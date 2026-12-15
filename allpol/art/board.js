@@ -193,7 +193,7 @@ export function raceBar({ rows = [], scaleTo = 'leader', line = null, unit = '%'
   }).join('');
   const rope = line ? `<i class="sb-rope" style="left:${w(line.at).toFixed(1)}%" aria-hidden="true"></i><span class="sb-rope-l" style="left:${w(line.at).toFixed(1)}%">${esc(line.label || `${line.at}${unit}`)}</span>` : '';
   const axis = scaleTo === 'total' ? '0 to 100 per cent' : `scaled to ${n1(max)}${unit}`;
-  return `<figure class="sb-race" aria-label="${esc(caption || 'Standings')}"><div class="sb-race-axis"><span class="sb-race-scale">${esc(scaleTo === 'total' ? 'Scale: 0 to 100' : `Scale: 0 to ${Math.round(max)}`)}${esc(unit)}</span><span class="sb-race-ropes">${rope}</span></div><ol class="sb-race-rows">${items}</ol>`
+  return `<figure class="sb-race${line ? ' has-rope' : ''}" aria-label="${esc(caption || 'Standings')}"${line ? ` style="--rope-at:${w(line.at).toFixed(1)}%"` : ''}><div class="sb-race-axis"><span class="sb-race-scale">${esc(scaleTo === 'total' ? 'Scale: 0 to 100' : `Scale: 0 to ${Math.round(max)}`)}${esc(unit)}${line ? ` · <b class="sb-rope-key">${esc(line.label || `${line.at}${unit}`)}</b> at the line` : ''}</span><span class="sb-race-ropes">${rope}</span></div><ol class="sb-race-rows">${items}</ol>`
     + sr(caption || 'Standings', ['Name', 'Share'], rows.map((r) => [r.label || r.who?.name || partyFull(r.party, names), `${r.value != null ? `${r.value}, ` : ''}${n1(r.pct)}${unit}`]))
     + `${caption ? `<figcaption class="sb-race-cap">${esc(caption)} · ${esc(axis)}</figcaption>` : ''}</figure>`;
 }

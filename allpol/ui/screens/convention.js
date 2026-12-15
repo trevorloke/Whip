@@ -6,6 +6,7 @@
 import { S, g, st, art, esc, toast, weekOfLabel, who } from '../core.js';
 import { venuePicture } from '../kit/liveslots.js';
 import { PARTY_TINT } from '../forum/boardhead.js';
+import { partyHead, countUp } from '../kit/board.js';
 import { CITY_BY_ID } from '../../engine/rules/conventions.js';
 
 const step = {};      // how far a count (or a roll call) has been revealed, by key
@@ -44,8 +45,7 @@ function index() {
 // ------------------------------------------------------------------------------------------------ one convention
 function page(sc) {
   const held = sc.status === 'held';
-  const head = `<header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">${art.emblem(sc.party, { size: 22 })} Policy convention · ${esc(sc.stage)}</p><h1>The ${esc(sc.partyName)} convention${sc.host ? `, ${esc(sc.host.name)}` : ''}</h1>
-    <p>${esc(sc.dates)}${sc.host ? ` · ${esc(sc.host.hall)}` : ''} · ${esc(num(sc.delegates))} delegates${held ? '' : sc.weeksLeft ? ` · ${esc(sc.weeksLeft)} week${sc.weeksLeft === 1 ? '' : 's'} away` : ' · this weekend'}</p><p class="ui-cv-role">${esc(sc.role.label)}.</p></header>`;
+  const head = partyHead(sc.party, { kicker: `Policy convention · ${esc(sc.stage)}`, title: `The ${esc(sc.partyName)} convention${sc.host ? `, ${esc(sc.host.name)}` : ''}`, sub: `${esc(sc.dates)}${sc.host ? ` · ${esc(sc.host.hall)}` : ''} · ${esc(num(sc.delegates))} delegates${held ? '' : sc.weeksLeft ? ` · ${esc(sc.weeksLeft)} week${sc.weeksLeft === 1 ? '' : 's'} away` : ' · this weekend'}`, extra: `<p class="ui-cv-role">${esc(sc.role.label)}.</p>` });
   const steps = `<ol class="ui-cv-steps" aria-label="The steps to the convention">${sc.steps.map((x) => `<li class="${x.done ? 'is-done' : ''}${!x.done && x.week === st().week ? ' is-now' : ''}"><b>${esc(x.label)}</b><small>${esc(weekOfLabel(x.week))}</small></li>`).join('')}</ol>`;
   const post = sc.postponed.length ? `<p class="ui-cv-note">Put back from ${esc(weekOfLabel(sc.postponed[sc.postponed.length - 1].from))}: ${esc(sc.postponed[sc.postponed.length - 1].why)}.</p>` : '';
   const parts = [];
@@ -55,8 +55,8 @@ function page(sc) {
   if (!held && (sc.estimate || sc.org)) parts.push(countBlock(sc));
   if (sc.book) parts.push(bookBlock(sc));
   if (sc.bid && (sc.bid.bids.length || sc.status === 'called')) parts.push(bidBlock(sc));
-  if (sc.news.length) parts.push(`<div class="ui-panel"><h2>On the wire</h2><ul class="ui-live-trail">${sc.news.map((n) => `<li><small>${esc(weekOfLabel(n.week))}</small> ${esc(n.text)}</li>`).join('')}</ul></div>`);
-  return `<section class="ui-live ui-cv" data-conv="${esc(sc.id)}">${head}${hallPlate(sc)}${post}${steps}${parts.join('')}${back}</section>`;
+  if (sc.news.length) { const nw = [...sc.news].reverse(); parts.push(`<div class="ui-panel"><h2>On the wire</h2><details class="ui-cv-more"><summary><small>${esc(weekOfLabel(nw[0].week))}</small> ${esc(nw[0].text)}${nw.length > 1 ? ` <span class="ui-dim">(+${nw.length - 1} earlier)</span>` : ''}</summary><ul class="ui-live-trail">${nw.slice(1).map((n) => `<li><small>${esc(weekOfLabel(n.week))}</small> ${esc(n.text)}</li>`).join('')}</ul></details></div>`); }
+  return `<section class="ui-live ui-cv" data-conv="${esc(sc.id)}">${hallPlate(sc)}${head}${post}${held ? '' : steps}${parts.join('')}${back}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ the three days
@@ -77,7 +77,7 @@ const countKey = (sc) => `cvcount-${sc.id}`;
 function countDone(sc) { const n = sc.vote?.count?.length || 0; return (step[countKey(sc)] ?? (sc.live?.open ? 0 : n)) >= n; }
 function voteBar(pct, { running = false } = {}) {
   const side = pct <= 50 ? 'out' : pct < 70 ? 'weak' : 'safe';
-  return `<div class="ui-cv-bar is-${side}" role="img" aria-label="${esc(pct)} per cent approve; the leader is out at 50 or less and safe at 70"><span class="ui-cv-fill" style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></span><i class="ui-cv-tick" style="left:50%"><b>50</b></i><i class="ui-cv-tick" style="left:70%"><b>70</b></i></div><p class="ui-cv-figure"><b>${esc(pct.toFixed(1))}</b> per cent approve${running ? ' so far' : ''}</p>`;
+  return `<div class="ui-cv-bar is-${side}" role="img" aria-label="${esc(pct)} per cent approve; the leader is out at 50 or less and safe at 70"><span class="ui-cv-fill" style="width:${Math.max(0, Math.min(100, pct)).toFixed(1)}%"></span><i class="ui-cv-tick" style="left:50%"><b>50</b></i><i class="ui-cv-tick" style="left:70%"><b>70</b></i></div><p class="ui-cv-figure"><b class="sb-num sb-cv-big" data-count="${esc(pct.toFixed(1))}" data-places="1">${esc(pct.toFixed(1))}</b> <span>per cent approve${running ? ' so far' : ''}</span></p>`;
 }
 function countReveal(sc, count) {
   const key = countKey(sc), n = Math.min(count.length, step[key] ?? (sc.live?.open ? 0 : count.length));
@@ -151,8 +151,8 @@ function liveBlock(sc) {
     h += `<div class="ui-panel ui-live-yours" id="cv-now"><h2>${art.icon('ballot_box', { size: 20 })} Will you go?</h2><p>Nothing is booked for you. The convention is in ${esc(sc.host.name)} this weekend; going costs the days and the trip, out of this week's hours.</p><div class="ui-live-opts">${L.attendOptions.map((o) => `<button type="button" class="ui-live-opt" data-action="cv-attend" data-conv="${esc(id)}" data-id="${esc(o.id)}"${o.ok ? '' : ` aria-disabled="true" data-why="${esc(o.why)}"`}><b>${esc(o.label)}${o.hours ? ` · ${esc(o.hours)} h` : ''}</b><span>${esc(o.ok ? o.preview : o.why)}</span></button>`).join('')}</div><p class="ui-help">If you stay away the convention goes on without you, and the party notices who was not there.</p></div>`;
   }
   const done = L.beats.map((b, i) => { const last = i === L.beats.length - 1 && !L.current; const body = beatBody(sc, b); return `<details class="ui-cv-beat"${last || (b.id === 'ballot' && !countDone(sc)) || open[`beat-${id}-${b.id}`] ? ' open' : ''} data-beat="${esc(b.id)}"><summary><span class="ui-cv-day">${esc(b.dayName)}</span> <b>${esc(b.title)}</b> <span class="ui-cv-sum">${b.id === 'ballot' && !countDone(sc) ? 'The count is being read.' : esc(b.summary || '')}</span></summary><div class="ui-cv-beatbody">${body}</div></details>`; }).join('');
-  if (done) h += `<div class="ui-panel ui-cv-beats"><h2>${L.over ? 'The three days' : 'So far'}</h2>${done}</div>`;
   if (L.current) h += currentBeat(sc);
+  if (done) h += `<div class="ui-panel ui-cv-beats"><h2>${L.over ? 'The three days' : 'So far'}</h2>${done}</div>`;
   if (L.closed) h += `<p class="ui-cv-note">${esc(L.closed)}</p>`;
   if (L.warn && L.current) h += `<p class="ui-cv-note">${esc(L.warn)}</p>`;
   return h;
@@ -247,6 +247,7 @@ function bidBlock(sc) {
   if (a.cover !== undefined && b.role.press) yours.push(`<div class="ui-tray-acts">${btn('File on the contest (3 h)', 'cv-act', { conv: id, act: 'cover' }, { cls: 'ui-btn--small ui-btn--gold', disabled: a.can ? (a.cover ? null : 'You have filed on the contest this week.') : a.why || 'Not now.' })}</div>`);
   if (yours.length) h += `<div class="ui-cv-yours"><h3>${art.icon('star', { size: 18 })} Your part in it</h3>${yours.join('')}</div>`;
   // the cities
+  if (b.bids.length) h += `<figure class="sb-tourmap sb-bidmap"><div class="sb-tourmap-svg">${art.provinceMap({ provinces: {} }, { labels: false, title: 'The cities bidding', pins: b.bids.map((x) => ({ prov: CITY_BY_ID[x.city]?.prov || 'ON', color: x.status === 'cut' ? '#8791A3' : x.mine ? '#F0BD4A' : '#5B8BE6', label: x.name })) })}</div><figcaption><ul>${b.bids.map((x) => `<li><i class="sb-pin" style="--m:${x.status === 'cut' ? '#8791A3' : x.mine ? '#F0BD4A' : '#5B8BE6'}" aria-hidden="true"></i><b>${esc(x.name)}</b>${x.status === 'cut' ? ' (cut)' : x.status === 'won' ? ' (the host)' : x.mine ? ' (yours)' : ''}</li>`).join('')}</ul></figcaption></figure>`;
   h += `<div class="ui-cv-bids">${b.bids.map((x) => {
     const acts = [];
     if (a.can && x.status !== 'cut' && !b.award) {
@@ -276,6 +277,8 @@ export function mount(root) {
   for (const t of root.querySelectorAll('textarea[data-draft]')) t.addEventListener('input', () => { drafts[t.dataset.draft] = t.value; });
   for (const s of root.querySelectorAll('select[data-change="cv-resfile"]')) s.addEventListener('change', () => { open[`resfile-${s.dataset.conv}`] = s.value; again(); });
   for (const d of root.querySelectorAll('details.ui-cv-beat')) d.addEventListener('toggle', () => { const id = root.querySelector('.ui-cv')?.dataset.conv; if (id) open[`beat-${id}-${d.dataset.beat}`] = d.open; });
+  const vote = root.querySelector('.ui-cv-vote');
+  if (vote) countUp(vote, `cvvote:${root.querySelector('.ui-cv')?.dataset.conv || ''}`);
   const el = root.querySelector('#cv-now') || [...root.querySelectorAll('.ui-cv-count')].pop();
   if (el && S.liveScroll) { S.liveScroll = false; try { el.scrollIntoView({ block: 'start', behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth' }); } catch { /* old browsers */ } }
 }
