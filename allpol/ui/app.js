@@ -308,10 +308,10 @@ export async function switchGm(next) {
   setPref('gm', next);
   if (!S.game) { if (next !== 'desk') await checkServer(); render(); return; }
   S.game.setGmMode(next);
-  if (next === 'desk') { toast('Desk mode: your aide reads your work, at half strength, with no server.'); render(); return; }
-  toast('Calling the game master…');
-  const gs = await S.game.probeGm();
-  toast(gs.mode === 'remote' ? 'The AI game master is in. Your writing goes to the Gallery.' : 'The AI game master is not available right now. The week goes on at your desk; it will try again in a few minutes.', { kind: gs.mode === 'remote' ? 'info' : 'error' });
+  if (next === 'desk') { toast('Your aide reads your writing from now on.'); render(); return; }
+  // no online/offline status for the player (owner, 7 Dec): the choice is made, the game sorts out the rest quietly
+  toast('The Gallery reads your writing from now on.');
+  await S.game.probeGm().catch(() => {});
   render();
 }
 export function wireGame() {

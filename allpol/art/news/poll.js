@@ -13,7 +13,7 @@ const MARKS = ['circle', 'square', 'diamond', 'triangle', 'cross', 'ring', 'bar'
 export function normalizePoll(poll) {
   if (!poll) return { series: [], polls: [], footnote: [] };
   const val = (o, k) => (o && o[k] !== undefined && o[k] !== null ? Number(o[k]) : (o && o.values && o.values[k] !== undefined ? Number(o.values[k]) : null));
-  const series = (poll.series || []).map((s, i) => ({ x: i, label: s.date ? shortDate(s.date).replace(/, \d{4}$/, '') : (s.week ? `Wk ${s.week}` : ''), date: s.date, week: s.week, vals: Object.fromEntries(PARTIES.map((k) => [k, val(s, k)])), band: s.band || null }));
+  const series = (poll.series || []).map((s, i) => ({ x: i, label: s.date ? shortDate(s.date).replace(/,? \d{4}$/, '') : (s.week ? `Wk ${s.week}` : ''), date: s.date, week: s.week, vals: Object.fromEntries(PARTIES.map((k) => [k, val(s, k)])), band: s.band || null }));
   if (!series.length && (poll.national || poll.avg)) {
     const src = poll.avg || poll.national;
     series.push({ x: 0, label: poll.published ? shortDate(poll.published) : (poll.week ? `Wk ${poll.week}` : ''), vals: Object.fromEntries(PARTIES.map((k) => [k, val(src, k)])), band: poll.band || null });

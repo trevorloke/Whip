@@ -21,8 +21,9 @@ export const dowOf = (iso) => DOW[new Date(toDay(iso) * DAY).getUTCDay()];
 
 export function longDate(iso, withDow = true) {
   const d = new Date(toDay(iso) * DAY);
-  const s = `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
-  return withDow ? `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()]}, ${s}` : s;
+  // Canadian style (owner): "Monday 4 June 1979", never "June 4, 1979"
+  const s = `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return withDow ? `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getUTCDay()]} ${s}` : s;
 }
 /** The French long date a Montreal paper prints: "le lundi 4 juin 1979". */
 export function longDateFr(iso, withDow = true) {

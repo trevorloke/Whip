@@ -150,7 +150,8 @@ async function play(width) {
     for (const k of ['judge', 'npc_turn', 'world_turn', 'gm_answer']) assert.ok(online.includes(k), `a ${k} call reached the server (${online.join(', ')})`);
     assert.equal((await gmLabel()).mode, 'remote');
     await go('#settings', '.ui-settings', '08-settings-online');
-    assert.match(await page.textContent('[data-gm-status]'), /is in/);
+    assert.match(await page.textContent('[data-gm-status]'), /reads your writing in full/);
+    assert.doesNotMatch(await page.textContent('.ui-settings'), /online|offline|AI game master|Desk mode|server is down/i, 'no online/offline or AI status (owner, 7 Dec)');
 
     // ------------------------------------------------------------------ desk mode for two weeks
     // the game-master mode lives in Settings only (no status pill in the header)

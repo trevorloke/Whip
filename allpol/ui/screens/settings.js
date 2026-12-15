@@ -1,6 +1,6 @@
 // Settings, saves, credits and privacy. Viewer conveniences (motion, look) live in this browser only; the
 // game master mode and the session-zero dials live with the save. Credits are read from assets/CREDITS.md.
-import { S, g, st, W, art, esc, prefs, setPref, toast, touch, weekOfLabel, gmMode, gmLabel } from '../core.js';
+import { S, g, st, W, art, esc, prefs, setPref, toast, touch, weekOfLabel, gmMode } from '../core.js';
 import { listSaves, importSave } from '../../engine/api.js';
 import { loadSlot } from './title.js';
 import { exportSave } from './week.js';
@@ -17,15 +17,13 @@ export function render() {
   const radio = (name, val, label, cur) => `<label class="ui-opt${cur === val ? ' is-on' : ''}"><input type="radio" name="${name}" value="${val}" data-pref="${name}" ${cur === val ? 'checked' : ''}><b>${esc(label)}</b></label>`;
   const gs = s ? g().gmStatus() : null;
   const gm = gs ? (gs.want === 'desk' ? 'desk' : 'auto') : (prefs.gm === 'desk' ? 'desk' : 'auto');
-  const L = gs ? gmLabel(gs) : null;
-  const server = S.server;
-  const statusLine = gm === 'desk' ? 'You are playing at your desk. Nothing is sent to the server.'
-    : L ? (L.online ? `The AI game master is in.${gs.ink?.cap ? ` GM ink left today: ${Math.round(100 * gs.ink.centsLeft / gs.ink.cap)}%.` : ''}` : `${L.long.replace(/^Desk mode · /, 'Right now ').replace(/^./, (c) => c.toUpperCase())}; the week goes on at your desk, and the game tries again every few minutes.`)
-    : server?.checked ? (server.ok ? 'The AI game master is in.' : 'The AI game master is not available right now; a new game starts at the desk.') : 'Checking the game master…';
+  // owner, 7 Dec: no online/offline or AI status shown to the player; the setting is just who reads your writing
+  const statusLine = gm === 'desk' ? 'Your aide reads your writing at half strength and never calls it a flop.'
+    : 'The Gallery reads your writing in full, plays the people you talk to and writes the week\'s papers. When it cannot, your aide takes the piece and the week goes on.';
   return `<section class="ui-settings"><header class="ui-pagehead"><p class="ui-kicker"><a href="${s ? '#index' : '#title'}">‹ ${s ? 'The forum' : 'Title'}</a></p><h1>Settings</h1></header>
   <div class="pr-settings-cols">
   <div class="pr-settings-col" data-col="game"><h2 class="pr-settings-h">The game</h2>
-  <fieldset class="ui-fs"><legend>Game master</legend>${radio('gm', 'auto', 'AI game master', gm)}${radio('gm', 'desk', 'Desk mode', gm)}<p class="ui-gm-status" data-gm-status>${esc(statusLine)}</p>${gm !== 'desk' ? '<button type="button" class="ui-btn ui-btn--small" data-action="gm-recheck">Check again</button>' : ''}<p class="ui-help">The AI game master judges your writing, plays the people you talk to and writes the week's news. Desk mode needs no server: your aide reads your writing at half strength and never calls it a flop. When the AI cannot answer (the server is down or today's GM ink is used up), that piece goes to the desk and the game carries on.</p></fieldset>
+  <fieldset class="ui-fs"><legend>Who reads your writing</legend>${radio('gm', 'auto', 'The Gallery (the full game)', gm)}${radio('gm', 'desk', 'Your aide (a quieter practice game)', gm)}<p class="ui-gm-status" data-gm-status>${esc(statusLine)}</p></fieldset>
   ${s ? `<section class="ui-panel ui-gamemenu"><h2>Your game</h2><p class="ui-help">Save, export, restart, or retire or kill off ${esc(s.player.name)} and go on with a new character: all in the Home menu. The game never ends on its own; only a death hands it to someone new, unless you choose to.</p><a class="ui-btn ui-btn--gold" href="#title">Open the Home menu</a></section>` : ''}
   ${s ? `<section class="ui-panel"><h2>Your forum signature</h2><p class="ui-help">Shown under every post you make, after your career lines. Up to 300 characters; **bold**, *italic* and new lines work.</p><label class="ui-field"><span>Signature</span><textarea rows="3" maxlength="300" data-sig>${esc(forumUi().sig || '')}</textarea></label><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="save-sig">Save signature</button></section>` : ''}
   </div><div class="pr-settings-col" data-col="look"><h2 class="pr-settings-h">The look</h2>
@@ -41,7 +39,7 @@ export function render() {
   <p class="ui-help">Saves are kept in this browser, on this device. Export a file to move a game to another one.</p></section>
   </div></div>
   <div class="pr-settings-foot">
-  <section class="ui-panel"><h2>About AllPol</h2><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><h3>Privacy</h3><p>${esc(T.privacy || 'Your game is stored in this browser. With the AI game master, your writing is sent to the game server to be judged.')}</p></section>
+  <section class="ui-panel"><h2>About AllPol</h2><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><h3>Privacy</h3><p>${esc(T.privacy || 'Your game is stored in this browser. When the Gallery reads your writing, it is sent to the game server to be judged.')}</p></section>
   <section class="ui-panel ui-credits"><h2>Credits</h2>${credits ? credits : '<p class="ui-dim">Loading the credits…</p>'}</section>
   </div></section>`;
 }

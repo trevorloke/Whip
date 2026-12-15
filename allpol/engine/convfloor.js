@@ -771,7 +771,7 @@ stages.hold = (state, world, conv) => {
   if (!paperOf(conv).length) setOrderPaper(state, world, conv);
   finishConvention(state, world, conv);
 };
-const weekName = (w) => { const d = new Date(Date.UTC(1979, 5, 4) + (w - 1) * 7 * 864e5); return `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]} ${d.getUTCDate()}`; };
+const weekName = (w) => { const d = new Date(Date.UTC(1979, 5, 4) + (w - 1) * 7 * 864e5); return `${d.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][d.getUTCMonth()]}`; };
 const lc = (t) => String(t).charAt(0).toLowerCase() + String(t).slice(1);
 /** Week by week after a convention: a leader who is consulting decides; a wounded leader may be forced out; bound resolutions are checked. */
 stages.weekly = (state, world, conv) => {

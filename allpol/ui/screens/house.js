@@ -159,7 +159,7 @@ function chamberArt() {
 }
 function chamberPage() {
   const c = g().view('chamber');
-  return `<section class="ui-chamber"><header class="ui-pagehead"><h1>The chamber</h1><p>A Westminster chamber: the Speaker in the Chair, the government on the Speaker's right, the opposition facing across the aisle and the Table. Your seat is marked.${c.division && (c.division.title || c.division.motion) ? ` The last division: ${esc(c.division.title || c.division.motion)}.` : ''}</p></header><div class="ui-chamber-svg" data-chamber>${art.chamber(c, chamberOpts({ title: 'The House of Commons, 1979', showStanding: !!c.division }))}</div>${c.division ? '<button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Replay the last division</button>' : ''}<p class="ui-dim">The exact 1979 seating chart is a plausible layout, not a verified one.</p></section>`;
+  return `<section class="ui-chamber"><header class="ui-pagehead"><h1>The chamber</h1><p>A Westminster chamber: the Speaker in the Chair, the government on the Speaker's right, the opposition facing across the aisle and the Table. Your seat is marked.${c.division && (c.division.title || c.division.motion) ? ` The last division: ${esc(c.division.title || c.division.motion)}.` : ''}</p></header><div class="ui-chamber-svg" data-chamber>${art.chamber(c, chamberOpts({ title: 'The House of Commons, 1979', showStanding: !!c.division }))}</div>${c.division ? '<button type="button" class="ui-btn ui-btn--gold" data-action="replay-division">Replay the last division</button>' : ''}</section>`;
 }
 
 // ------------------------------------------------------------------------------------------------ vote night

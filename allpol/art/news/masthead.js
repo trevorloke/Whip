@@ -9,7 +9,7 @@ const DOW_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'
 const MON_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
- * '1979-10-20' -> 'Saturday, October 20, 1979'. Pure: parses the ISO date itself. English only (owner rule): a
+ * '1979-10-20' -> 'Saturday 20 October 1979' (Canadian style). Pure: parses the ISO date itself. English only (owner rule): a
  * French-language paper keeps its nameplate and motto, and its dateline is set in English like everything else.
  */
 export function longDate(iso) {
@@ -20,12 +20,12 @@ export function longDate(iso) {
   const t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
   const yy = mo < 2 ? y - 1 : y;
   const dow = (yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) + t[mo] + d) % 7;
-  return `${DOW_EN[dow]}, ${MON_EN[mo]} ${d}, ${y}`;
+  return `${DOW_EN[dow]} ${d} ${MON_EN[mo]} ${y}`;
 }
 export function shortDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   if (!m) return String(iso || '');
-  return `${MON_EN[+m[2] - 1].slice(0, 3)}. ${+m[3]}, ${m[1]}`;
+  return `${+m[3]} ${MON_EN[+m[2] - 1]} ${m[1]}`;
 }
 
 

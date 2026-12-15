@@ -36,7 +36,8 @@ export const lastHeld = (state, party) => store(state).list.filter((c) => c.part
 export const activeParties = (state) => partyIds(state, { includeOther: false }).filter((k) => !['defunct', 'merged', 'bloc'].includes(state.parties[k].status));
 /** Friday, Saturday and Sunday of the convention's week. */
 export const convDays = (conv) => [4, 5, 6].map((d) => addDays(weekStart(conv.week), d));
-export const convDates = (conv) => { const [f, , s] = convDays(conv); return `${longDate(f, false).replace(/, \d{4}$/, '')} to ${longDate(s, false)}`; };
+// "23 to 25 November" (Canadian style; the year is understood, as a paper would print it)
+export const convDates = (conv) => { const [f, , s] = convDays(conv); const a = longDate(f, false).replace(/,? \d{4}$/, ''), b = longDate(s, false).replace(/,? \d{4}$/, ''); return a.split(' ')[1] === b.split(' ')[1] ? `${a.split(' ')[0]} to ${b}` : `${a} to ${b}`; };
 const sizeOf = (state, party) => Math.max(120, Math.round(((state.parties[party]?.delegates || 600) * DELEGATE_SHARE) / 10) * 10);
 
 // ------------------------------------------------------------------------------------------------ people of the convention

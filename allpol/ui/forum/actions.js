@@ -123,7 +123,7 @@ function narration(res, kind) {
     muddle: [`${cap(where)} hears it out politely.`, r.pick(['It was fine. Nobody will remember it.', 'Some of it worked. The rest sounded like a draft.'])],
     flop: [`It falls flat in ${where}.`, r.pick(['Somebody coughs. Somebody else checks a watch.', 'The Gallery has already moved on.'])],
     backfire: [`It goes wrong in ${where}.`, 'By evening it is the line everyone is repeating, and not kindly.'],
-    desk: ['Your aide read it over and filed it.', 'Desk mode: the aide\'s read counts at half strength and never calls it a flop. With the AI game master online, the Gallery judges it properly.'],
+    desk: ['Your aide read it over and filed it.', 'The aide\'s read counts at half strength and never calls it a flop. The Gallery judges a piece in full when it reads your writing.'],
   };
   const out = [...(lines[b] || lines.desk)];
   if (res.edge) out.push(`The exchange: ${String(res.edge).replace(/_/g, ' ')}.`);
