@@ -75,7 +75,7 @@ const summaryNote = () => '<p class="ui-dim ui-panel">An older election: the arc
  * A riding's ballot from the election's stored ballots (one count of the votes for every panel), with the people's
  * files from the player's riding report where it has them; the player's own riding report when ballots are gone.
  */
-function ridingRows(e, rid) {
+export function ridingRows(e, rid) {
   const rows = e.ballots?.[rid];
   const known = rid === e.mine?.id ? Object.fromEntries((e.mine.ballot || []).map((c) => [c.party, c])) : {};
   if (!rows) return (e.mine?.id === rid && e.mine.ballot) || [];

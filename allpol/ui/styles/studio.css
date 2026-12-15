@@ -364,3 +364,42 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 /* in the game the map carries no lettering of its own (at phone width it would be far under 12px): a riding's name
    comes in the tooltip, the sheet and the riding card; the squares beside it are labelled */
 .sb-rmap .rm-map text { display: none; }
+/* ============================================================ 8. election night (live.js night) */
+.sb-plateband { margin: 0 0 16px; }
+.sb-plateband .pl.pl-head { margin: 0; }
+.sb-night { display: grid; gap: 16px; }
+.sb-night h2 { font: 800 18px/24px var(--f-sans); margin: 0 0 8px; color: var(--s-text); }
+.sb-zones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sb-zone { margin: 0; padding: 6px 8px; background: var(--s-bg2); color: var(--s-dim); border-top: 3px solid var(--s-bg3); display: grid; gap: 2px; font: 600 13px/18px var(--f-sans); min-width: 0; }
+.sb-zone .sb-glyph { color: var(--s-text); }
+.sb-zone small { font: 500 12px/16px var(--f-sans); color: var(--s-dim); }
+.sb-zone.is-closed { border-top-color: var(--s-gold); }
+.sb-zone.is-now { background: var(--s-bg3); }
+@media (max-width: 720px) { .sb-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sb-zone:last-child { grid-column: 1 / -1; } }
+.sb-night-cols { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .sb-night-cols { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
+.sb-night-main, .sb-night-side { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.sb-night-open { margin: 0; font: 400 16px/24px var(--f-sans); color: var(--s-text); }
+.sb-night .sb-panel { background: var(--s-bg2); color: var(--s-text); border-left: 8px solid var(--m, var(--s-gold)); padding: 12px 16px; margin: 0; min-width: 0; }
+.sb-night .sb-tab { background: var(--s-bg2); color: var(--s-text); }
+.sb-night .sb-tabkeys { border-color: var(--s-text); }
+.sb-night .sb-tab + .sb-tab { border-left-color: var(--s-text); }
+.sb-night .sb-tab[aria-selected="true"] { background: var(--s-text); color: var(--s-bg); }
+.sb-night .sb-ribbon { display: inline-block; margin: 0 0 8px; }
+.sb-night-winner { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sb-night-winner p { margin: 0; display: grid; gap: 4px; }
+.sb-night-winner b { font: 800 26px/30px var(--f-sans); color: var(--s-text); }
+.sb-night-winner span { font: 400 16px/22px var(--f-sans); color: var(--s-dim); }
+.sb-night-face svg { width: 128px; height: 128px; display: block; }
+.sb-night-end { display: grid; gap: 16px; }
+.sb-night-keys { margin: 0; }
+.sb-night .ui-btn { min-height: 44px; }
+.sb-night .ui-btn:not(.ui-btn--gold) { background: transparent; color: var(--s-text); border-color: var(--s-text); }
+.sb-night .ui-btn--gold { background: var(--s-gold); color: var(--s-bg); border-color: var(--s-gold); }
+.sb-rmap--studio .rm .rm-tip, .sb-rmap--studio .rm .rm-sheet { background: var(--s-bg2); color: var(--s-text); border-color: var(--s-rule); }
+.sb-rmap--studio .rm .rm-tip b, .sb-rmap--studio .rm .rm-sheet b { color: var(--s-text); }
+.sb-rmap--studio .rm .rm-dim { color: var(--s-dim); }
+.sb-stage a.ui-btn--gold, .sb-stage a.ui-btn--gold:hover, .sb-night .ui-btn--gold:hover { color: var(--s-bg); background: var(--s-gold); }
+.sb-stage a.ui-btn:not(.ui-btn--gold), .sb-stage a.ui-btn:not(.ui-btn--gold):hover, .sb-night .ui-btn:not(.ui-btn--gold):hover { color: var(--s-text); }
+.sb-zone .sb-glyph { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+.sb-seg.sb-seg--open { background: transparent; }

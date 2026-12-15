@@ -88,7 +88,19 @@ test('Question Period live, a leadership race to convention night, the campaign 
     await go('#night', '.ui-night');
     for (let i = 0; i < 6 && (await page.$('.ui-night [data-action="live-next"]')); i++) await page.click('.ui-night [data-action="live-next"]');
     await page.waitForFunction(() => !!document.querySelector('.ui-night a[href^="#results/"]'));
+    // the night on the studio ground: the board, the declared line, the 282 squares, all called
+    const nightView = await page.evaluate(() => ({ studio: !!document.querySelector('.ui-night .g-studio .sb-board'), declared: document.querySelector('.ui-night .sb-declared')?.textContent || '', squares: document.querySelectorAll('.ui-night .sb-sq').length, open: document.querySelectorAll('.ui-night .sb-sq.is-open').length, yours: [...document.querySelectorAll('.sb-night-yours .sb-race-val b')].map((b) => b.textContent) }));
+    assert.ok(nightView.studio, 'the seat board stands on the studio ground');
+    assert.match(nightView.declared, /government|seats/);
+    assert.equal(nightView.squares, 282);
+    assert.equal(nightView.open, 0, 'every seat called at the end of the night');
     await overflow('election night');
+    if (nightView.yours.length) {
+      // one count of the votes: the night and #results agree on the player's riding
+      await go('#results', '.ui-myriding');
+      const res = await page.evaluate(() => [...document.querySelectorAll('.ui-myriding .sb-bal-n')].map((td) => td.textContent));
+      assert.deepEqual(res, nightView.yours, 'the same votes on the night and on #results');
+    }
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

@@ -2,12 +2,14 @@
 // turn; a leadership race (platforms, delegates, the trail, debates, convention night ballot by ballot); the campaign
 // trail and the leaders' debate; the nomination meeting; election night coming in from east to west. Every scene
 // reveals itself a step at a time: the player waits, watches, and acts when their turn comes.
-import { S, g, st, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
-import { shareBars } from './elections.js';
+import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf, who } from '../core.js';
+import { shareBars, ridingRows } from './elections.js';
 import { partyTag, seatsWord, dayLabel, partyName } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
 import { sunburst } from '../kit/delight.js';
 import { confirmDialog } from '../kit/dialog.js';
+import { houseBoard, partyNames, partyLeaders, countUp } from '../kit/board.js';
+import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
 
 const step = {}; // how far each scene has been revealed, by scene key
 const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
@@ -278,7 +280,13 @@ function senate() {
 }
 
 // ------------------------------------------------------------------------------------------------ election night
+// The night on the studio ground (Big Board item 5): the lower third, five time zones that close as the steps
+// advance, the seat board counting up against dissolution, the 282 squares (a Map tab beside them), three calls per
+// region, the player's riding as a race bar, and at the end the declared line, the winner's face, the swingometer and
+// the new House. Every riding figure comes from the same place as #results (ridingRows, e.ridings), so both agree.
 const NIGHT = [['Atlantic Canada', ['NL', 'PE', 'NS', 'NB'], '8:00 p.m. Atlantic'], ['Quebec', ['QC'], '8:00 p.m. Eastern'], ['Ontario', ['ON'], '8:00 p.m. Eastern'], ['The Prairies', ['MB', 'SK', 'AB'], '8:00 p.m. Mountain'], ['British Columbia and the North', ['BC', 'YT', 'NT'], '8:00 p.m. Pacific']];
+const PROV_NAME = Object.fromEntries(art.PROVINCES);
+const seatsTo = (e, n) => { const run = {}; for (const [, provs] of NIGHT.slice(0, n)) for (const p of provs) for (const [k, v] of Object.entries(e.provs[p]?.seats || {})) run[k] = (run[k] || 0) + v; return run; };
 function night(arg) {
   const list = g().view('elections');
   const idx = arg != null && list[+arg]?.kind === 'general' ? +arg : list.findIndex((e) => e.kind === 'general');
@@ -287,28 +295,85 @@ function night(arg) {
   const key = `night-${e.week}`;
   const n = Math.min(NIGHT.length, step[key] ?? 0);
   step[key] = n;
-  const run = {};
-  const PN = (k) => partyName(st(), k, 'plural');   // any party, by its name (bridge partyName)
-  const blocks = NIGHT.slice(0, n).map(([label, provs, clock]) => {
-    const here = {};
-    for (const p of provs) for (const [k, v] of Object.entries(e.provs[p]?.seats || {})) { here[k] = (here[k] || 0) + v; run[k] = (run[k] || 0) + v; }
-    const lead = Object.entries(run).sort((a, b) => b[1] - a[1]);
-    const total = lead.reduce((t, [, v]) => t + v, 0);
-    return `<div class="ui-live-ballot"><h3>${esc(label)} <small>polls close ${esc(clock)}</small></h3><p>${Object.entries(here).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${dot(k)}<b>${esc(k)} ${v}</b>`).join(' · ')}</p><p class="ui-dim">${esc(total)} of 282 seats decided: ${esc(lead.map(([k, v]) => `${PN(k) || k} ${v}`).join(', '))}.${lead[0] && lead[0][1] >= 142 ? ` The ${esc(PN(lead[0][0]) || lead[0][0])} have a majority.` : ''}</p></div>`;
-  }).join('');
   const done = n >= NIGHT.length;
-  return `<section class="ui-live ui-night"><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">Election night · ${esc(weekOfLabel(e.week))}</p><h1>${done ? esc(e.headline) : 'The polls are closing'}</h1><p>${done ? `Turnout ${esc(e.turnout)}%. ${seatsWord(esc(e.changes.length))} changed hands.` : 'The results come in from east to west, as they did on every election night before the networks could count faster than the clocks.'}</p></header>
-  <div class="ui-panel">${seatLegend(done ? e.seats : run, { mine: st().player.party })}${seatBar(done ? e.seats : run, { total: 282, majority: 142 })}</div>
-  <div class="ui-panel">${blocks || '<p>The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland.</p>'}
-  ${done ? `${e.mine ? `<div class="ui-live-result"><p><b>Your riding, ${esc(e.mine.name)}:</b> ${esc(e.mine.ballot.map((c) => `${c.name} (${partyTag(c.party)}) ${c.votes.toLocaleString('en-CA')}`).join('; '))}.</p></div>` : ''}<div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#results/${idx}">The full results, riding by riding ›</a><a class="ui-btn" href="#house">The House</a></div>` : `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`}</div>${back}</section>`;
+  const closed = new Set(NIGHT.slice(0, n).flatMap(([, p]) => p));
+  const fresh = new Set(n ? NIGHT[n - 1][1] : []);
+  const run = done ? e.seats : seatsTo(e, n);
+  const before = n ? seatsTo(e, n - 1) : {};
+  const names = partyNames(Object.keys({ ...e.seats, ...(e.prevSeats || {}) }));
+  const PN = (k) => names[k] || partyName(st(), k, 'long') || k;
+  const order = Object.entries(e.seats).sort((a, b) => b[1] - a[1]);
+  const winner = order[0]?.[0] || null;
+  const majority = (order[0]?.[1] || 0) >= 142;
+  const declaredWords = winner ? `${PN(winner)}: ${majority ? 'a majority government' : 'the most seats, a minority'}` : 'The House is decided';
+  const total = Object.values(run).reduce((a, b) => a + b, 0);
+  // lower third and the five time zones
+  const lower = art.lowerThird({ kicker: `Election night · ${weekOfLabel(e.week)}`, title: done ? declaredWords : 'The polls are closing', sub: done ? `${e.headline}. Turnout ${e.turnout}%.` : `${total} of 282 seats decided.`, party: done ? winner : null, onAir: true });
+  const zones = `<ol class="sb-zones" aria-label="Time zones">${NIGHT.map(([label, , clock], i) => `<li class="sb-zone${i < n ? ' is-closed' : ''}${i === n - 1 ? ' is-now' : ''}">${art.glyph('bc_polls_closed', { size: 14, word: label })}<small>${i < n ? 'Polls closed' : `Polls close ${esc(clock)}`}</small></li>`).join('')}</ol>`;
+  // the board
+  // change against dissolution: the whole House at the end, while counting only the seats decided so far
+  const prevRun = {};
+  if (!done) for (const r of Object.values(W().ridingById)) if (closed.has(r.prov)) { const was = e.ridings?.[r.id]?.[1] || e.ridings?.[r.id]?.[0]; if (was) prevRun[was] = (prevRun[was] || 0) + 1; }
+  const board = houseBoard(run, { prev: done ? e.prevSeats || null : n ? prevRun : null, vote: done ? e.vote : null, expressions: done && winner ? { [winner]: 'grin' } : {} });
+  // the squares and the map
+  const rs = Object.values(W().ridingById);
+  const grid = art.seatGrid({ regions: art.byRegion(rs.map((x) => ({ id: x.id, name: x.name, prov: x.prov, party: e.ridings?.[x.id]?.[0] || 'OTH', called: closed.has(x.prov), fresh: fresh.has(x.prov) && !done }))), href: (id) => `#results/${idx}/${id}`, mine: e.mine?.id || null, names });
+  const map = ridingMapSlot('night-map', { data: (id) => { const r = W().ridingById[id]; const h = e.ridings?.[id]; return h && r && closed.has(r.prov) ? { party: h[0], prevParty: h[1], marginPct: h[2] } : null; }, theme: 'studio', title: 'The ridings called so far', onPick: (id) => { location.hash = `#results/${idx}/${id}`; } });
+  // three calls from the region just closed
+  const calls = n && !done ? (() => {
+    const provs = NIGHT[n - 1][1];
+    const gains = (e.changes || []).filter((c) => provs.includes(c.prov)).slice(0, 3).map((c) => ({ name: c.name, prov: PROV_NAME[c.prov] || c.prov, party: c.to, from: c.from }));
+    const close = (e.close || []).filter((c) => provs.includes(c.prov) && !gains.some((x) => x.name === c.name)).slice(0, 3 - gains.length).map((c) => ({ name: c.name, prov: PROV_NAME[c.prov] || c.prov, party: c.winner, text: `${PN(c.winner)} by ${(+c.margin || 0).toFixed(1)} points` }));
+    return art.callStrip([...gains, ...close], { names, title: `Calls in ${NIGHT[n - 1][0]}` });
+  })() : '';
+  // the player's riding, once its polls have closed
+  let yours = '';
+  const myProv = e.mine?.id ? W().ridingById[e.mine.id]?.prov : null;
+  if (e.mine && closed.has(myProv)) {
+    const rows = ridingRows(e, e.mine.id);
+    const me = st().player.id;
+    const w0 = rows[0];
+    const gain = w0 && e.mine.was && e.mine.was !== w0.party;
+    const ribbon = w0 ? `<p class="sb-ribbon${gain ? ' is-gain' : ''}" style="--m:${art.markOf(w0.party)}">${art.glyph(gain ? 'bc_gain' : 'bc_hold', { size: 16, word: gain ? `${PN(w0.party)} gain from ${PN(e.mine.was)}` : `${PN(w0.party)} hold` })}</p>` : '';
+    yours = `<section class="sb-panel sb-night-yours" style="--m:${art.markOf(w0?.party)}"><h2>Your riding: ${esc(e.mine.name)}</h2>${ribbon}${art.raceBar({ rows: rows.map((c) => ({ who: c.id ? who(c.id) : null, label: c.name, party: c.party, value: (c.votes || 0).toLocaleString('en-CA'), pct: c.pct, mine: c.id === me, note: PN(c.party), href: c.id ? `#person/${c.id}` : null })), scaleTo: 'leader', unit: '%', caption: `${e.mine.name}, every candidate`, names })}</section>`;
+  }
+  // the end of the night
+  const end = done ? (() => {
+    const L = partyLeaders()[winner];
+    const second = order[1]?.[0];
+    const sw = second ? ((+e.swing?.[winner] || 0) - (+e.swing?.[second] || 0)) / 2 : 0;
+    return `<div class="sb-night-end">${art.declared({ party: winner, words: declaredWords, names })}`
+      + `<div class="sb-night-winner">${L ? `<span class="sb-night-face">${face128(L)}</span>` : ''}<p><b>${esc(L?.name || PN(winner))}</b><span>${esc(majority ? `${PN(winner)} majority, ${e.seats[winner]} seats` : `${PN(winner)}, ${e.seats[winner]} seats`)}</span></p></div>`
+      + `${second ? art.swingometer({ a: winner, b: second, swing: sw, names }) : ''}`
+      + `<section class="sb-panel"><h2>The new House</h2>${art.seatArc(e.seats, { total: 282, majority: 142, names })}</section></div>`;
+  })() : '';
+  const keys = done
+    ? `<div class="ui-tray-acts sb-night-keys"><a class="ui-btn ui-btn--gold" href="#results/${idx}">The full results, riding by riding ›</a><a class="ui-btn" href="#house">The new House</a></div>`
+    : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`;
+  const opening = n === 0 ? '<p class="sb-night-open">The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland. The results come in from east to west.</p>' : '';
+  return `<section class="ui-live ui-night" data-night="${esc(key)}" data-step="${n}" data-from='${esc(JSON.stringify(before))}'>`
+    + `<div class="sb-plateband">${art.plate('event-election-night', { ratio: '4:1', className: 'pl-head', sizes: '(max-width: 760px) 100vw, 1200px' })}</div>`
+    + `<div class="g-studio sb-stage sb-night">${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
+    + `<div class="sb-night-side">${calls}<section class="sb-panel"><h2>Riding by riding</h2>${mapTabs('night-ridings', { gridHtml: grid, mapHtml: map, wide: false })}</section>${yours}${keys}</div></div></div>${back}</section>`;
 }
+const face128 = (w) => { try { return art.face(w, { size: 128, frame: 'round', expression: 'grin' }); } catch { return ''; } };
 
 // ------------------------------------------------------------------------------------------------ wiring
 const again = () => { S.keepScroll = true; S.render(); };
 const say = (r, okKind = 'info') => toast(r.ok ? esc(r.text || 'Done.') : esc(r.error || 'Not possible.'), { kind: r.ok ? okKind : 'error', ms: 5200 });
+const nightDone = new Set();
 export function mount(root) {
+  const nt = root.querySelector('[data-night]');
+  if (nt) {
+    mountMapTabs(root);
+    let from = {};
+    try { from = JSON.parse(nt.dataset.from || '{}'); } catch { from = {}; }
+    for (const t of nt.querySelectorAll('.sb-ptile')) { const p = [...t.classList].find((c) => c.startsWith('sb-m--'))?.slice(6); const el = t.querySelector('.sb-num[data-count]'); if (el && p) el.dataset.from = String(from[p] || 0); }
+    countUp(nt, `${nt.dataset.night}:${nt.dataset.step}`);
+    if (+nt.dataset.step >= NIGHT.length && !nightDone.has(nt.dataset.night)) { nightDone.add(nt.dataset.night); const b = nt.querySelector('.sb-declared b'); sunburst('DECLARED', { tone: 'gold', sub: b ? b.textContent : '' }); }
+  }
   // bring the newest step into view (the page keeps its scroll between steps)
-  const el = root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round')].pop();
+  const el = root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round, .sb-night-keys')].pop();
   if (el && S.liveScroll) { S.liveScroll = false; try { el.scrollIntoView({ block: 'center', behavior: document.documentElement.classList.contains('is-reduced') ? 'auto' : 'smooth' }); } catch { /* old browsers */ } }
 }
 export async function onAction(act, el) {

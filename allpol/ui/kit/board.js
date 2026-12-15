@@ -1,0 +1,46 @@
+// The Big Board in the game: the pieces of art/board.js fed from the game's state (party names as the game knows
+// them, each party's leader as a person), and the count-up that plays once per event (style bible 9).
+import { st, art, who } from '../core.js';
+import { partyName } from '../bridge.js';
+
+/** Full names of the parties in `keys`, as the game names them (the four of 1979 and any founded in play). */
+export function partyNames(keys) {
+  const out = {};
+  for (const k of keys || []) { if (!k || k === 'vacant') continue; try { const n = partyName(st(), k, 'long'); if (n) out[k] = n; } catch { /* unknown party */ } }
+  return out;
+}
+/** Each party's leader as a person, for the faces on the board. */
+export function partyLeaders() {
+  const out = {};
+  for (const [k, p] of Object.entries(st().parties || {})) if (p?.leaderId) { try { const w = who(p.leaderId); if (w) out[k] = w; } catch { /* no such person */ } }
+  return out;
+}
+/** seatBoard for the game: names, leaders and the player's party filled in. */
+export function houseBoard(seats, { prev = null, vote = null, expressions = {}, total = 282, majority = 142 } = {}) {
+  return art.seatBoard({ seats, prev, vote, total, majority, leaders: partyLeaders(), names: partyNames(Object.keys({ ...(seats || {}), ...(prev || {}) })), mine: st().player?.party || null, expressions });
+}
+
+// ------------------------------------------------------------------------------------------------ count-up
+const played = new Set();
+const reduced = () => { try { return document.documentElement.classList.contains('is-reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
+/**
+ * countUp(root, key) → every .sb-num[data-count] under root whose text is its plain value counts up to it from
+ * data-from (default 0) over about a second. Played once per key in a session; reduced motion shows the value.
+ */
+export function countUp(root, key, { ms = 1100 } = {}) {
+  if (!root || !key || played.has(key)) return;
+  played.add(key);
+  if (reduced() || typeof requestAnimationFrame !== 'function') return;
+  const els = [...root.querySelectorAll('.sb-num[data-count]')].filter((el) => el.textContent.trim() === String(el.dataset.count) && Number.isFinite(+el.dataset.count));
+  if (!els.length) return;
+  const items = els.map((el) => ({ el, to: +el.dataset.count, from: Number.isFinite(+el.dataset.from) ? +el.dataset.from : 0 }));
+  const t0 = performance.now();
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const tick = (now) => {
+    const t = Math.min(1, (now - t0) / ms);
+    for (const it of items) it.el.textContent = String(Math.round(it.from + (it.to - it.from) * ease(t)));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  for (const it of items) it.el.textContent = String(it.from);
+  requestAnimationFrame(tick);
+}

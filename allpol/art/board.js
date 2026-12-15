@@ -62,10 +62,11 @@ export function seatStack(seats, { total = null, majority = null, names = {} } =
   const parts = [...partyOrder(s).filter((p) => s[p] > 0).map((p) => [p, s[p]]), ...(s.vacant > 0 ? [['vacant', s.vacant]] : [])];
   const T = total || parts.reduce((a, [, c]) => a + c, 0) || 282;
   const maj = majority || Math.floor(T / 2) + 1;
-  const words = parts.map(([p, c]) => `${partyFull(p, names)} ${c}`).join(', ');
+  const open = Math.max(0, T - parts.reduce((a, [, c]) => a + c, 0));
+  const words = parts.map(([p, c]) => `${partyFull(p, names)} ${c}`).join(', ') + (open ? `, ${open} not yet decided` : '');
   const at = (maj / T) * 100;
   return `<div class="sb-seatwrap"><p class="sb-maj-note" style="--at:${at.toFixed(2)}%">${glyph('bc_majority', { size: 14, word: `${maj} for a majority` })}</p>`
-    + `<div class="sb-seatbar ui-seatbar" role="img" aria-label="${esc(`${words}; ${maj} for a majority`)}">${parts.map(([p, c]) => `<span class="ui-seg ui-seg--${esc(p)} sb-seg" style="flex:${c};--m:${markOf(p)}" data-party="${esc(p)}" data-seats="${c}"></span>`).join('')}`
+    + `<div class="sb-seatbar ui-seatbar" role="img" aria-label="${esc(`${words}; ${maj} for a majority`)}">${parts.map(([p, c]) => `<span class="ui-seg ui-seg--${esc(p)} sb-seg" style="flex:${c};--m:${markOf(p)}" data-party="${esc(p)}" data-seats="${c}"></span>`).join('')}${open ? `<span class="sb-seg sb-seg--open" style="flex:${open}" data-open="${open}"></span>` : ''}`
     + `<i class="sb-notch" style="left:${at.toFixed(2)}%" aria-hidden="true"></i></div></div>`;
 }
 
@@ -100,8 +101,8 @@ export function byRegion(ridings) {
   return REGIONS.map(([name, provs]) => ({ name, provs, ridings: ridings.filter((r) => provs.includes(r.prov)).sort((a, b) => provs.indexOf(a.prov) - provs.indexOf(b.prov) || String(a.name).localeCompare(b.name)) })).filter((g) => g.ridings.length);
 }
 /**
- * seatGrid({regions:[{name, ridings:[{id, name, party, called}]}], href, mine, names}) → one square per riding,
- * grouped east to west; each square is a link to its riding. An uncalled seat is an empty square.
+ * seatGrid({regions:[{name, ridings:[{id, name, party, called, fresh}]}], href, mine, names}) → one square per riding,
+ * grouped east to west; each square is a link to its riding. An uncalled seat is an empty square; a fresh one flips in.
  */
 export function seatGrid({ regions = [], href = (id) => `#riding/${id}`, mine = null, names = {} } = {}) {
   const all = regions.flatMap((g) => g.ridings);
@@ -110,9 +111,9 @@ export function seatGrid({ regions = [], href = (id) => `#riding/${id}`, mine = 
     const cnt = {};
     for (const r of g.ridings) if (r.called !== false) cnt[r.party] = (cnt[r.party] || 0) + 1;
     const line = partyOrder(cnt).filter((p) => cnt[p]).map((p) => `${partyFull(p, names)} ${cnt[p]}`).join(', ');
-    return `<div class="sb-grid-g"><h4 class="sb-grid-h">${esc(g.name)} <span>${g.ridings.length}</span></h4><p class="sb-grid-sq">${g.ridings.map((r) => {
+    return `<div class="sb-grid-g"><h4 class="sb-grid-h">${esc(g.name)} <span>${g.ridings.length}</span></h4><p class="sb-grid-sq">${g.ridings.map((r, k) => {
       const c = r.called !== false;
-      return `<a class="sb-sq${c ? '' : ' is-open'}${r.id === mine ? ' is-mine' : ''}" href="${esc(href(r.id))}" style="--m:${c ? markOf(r.party) : 'transparent'}" aria-label="${esc(`${r.name}: ${c ? partyFull(r.party, names) : 'not yet called'}`)}" data-rid="${esc(r.id)}" data-party="${esc(c ? r.party : '')}"></a>`;
+      return `<a class="sb-sq${c ? '' : ' is-open'}${c && r.fresh ? ' is-new' : ''}${r.id === mine ? ' is-mine' : ''}" href="${esc(href(r.id))}" style="--m:${c ? markOf(r.party) : 'transparent'}${c && r.fresh ? `;--i:${k}` : ''}" aria-label="${esc(`${r.name}: ${c ? partyFull(r.party, names) : 'not yet called'}`)}" data-rid="${esc(r.id)}" data-party="${esc(c ? r.party : '')}"></a>`;
     }).join('')}</p><p class="sb-grid-line">${esc(line || 'Nothing called yet')}</p></div>`;
   }).join('');
   return `<section class="sb-grid" aria-label="${esc(`${called.length} of ${all.length} ridings called, by region`)}">${groups}</section>`;
@@ -210,7 +211,7 @@ export function ridingCard({ name = '', prov = '', ballot = [], prev = null, swi
   const mv = marginVotes ?? (ballot.length > 1 ? (ballot[0].votes || 0) - (ballot[1].votes || 0) : null);
   const mp = margin ?? (ballot.length > 1 ? (ballot[0].pct || 0) - (ballot[1].pct || 0) : null);
   const top = Math.max(1, ...ballot.map((c) => +c.pct || 0));
-  const rows = ballot.map((c, i) => `<tr class="${i === 0 ? 'is-win' : ''}${c.player ? ' is-mine' : ''}" style="--m:${markOf(c.party)}"><td class="sb-bal-who">${c.who ? `<span class="sb-bal-face">${faceOf(c.who, 40, i === 0 ? 'pleased' : undefined)}</span>` : ''}<span>${cand ? cand(c) : c.href ? `<a href="${esc(c.href)}">${esc(c.name)}</a>` : esc(c.name)}${c.incumbent ? ' <small>(incumbent)</small>' : c.ran ? ` <small>(ran ${c.ran === 1 ? 'once' : `${c.ran} times`} before)</small>` : ''}${i === 0 ? ' <span class="sb-elected">elected</span>' : ''}</span></td>`
+  const rows = ballot.map((c, i) => `<tr class="${i === 0 ? 'is-win' : ''}${c.player ? ' is-mine' : ''}" style="--m:${markOf(c.party)}"><td class="sb-bal-who">${c.who ? `<span class="sb-bal-face">${faceOf(c.who, 40, i === 0 ? 'smile' : undefined)}</span>` : ''}<span>${cand ? cand(c) : c.href ? `<a href="${esc(c.href)}">${esc(c.name)}</a>` : esc(c.name)}${c.incumbent ? ' <small>(incumbent)</small>' : c.ran ? ` <small>(ran ${c.ran === 1 ? 'once' : `${c.ran} times`} before)</small>` : ''}${i === 0 ? ' <span class="sb-elected">elected</span>' : ''}</span></td>`
     + `<td class="sb-bal-party">${esc(partyFull(c.party, names))}</td><td class="sb-bal-n">${esc(num(c.votes))}</td><td class="sb-bal-pct"><span class="sb-bal-bar" aria-hidden="true"><i style="width:${(((+c.pct || 0) / top) * 100).toFixed(1)}%"></i></span>${esc(n1(c.pct))}</td></tr>`).join('');
   const sw = swing && win ? Object.entries(swing).filter(([, v]) => v != null && Math.abs(v) >= 0.05).sort((a, b) => b[1] - a[1]).slice(0, 4) : [];
   return `<article class="sb-riding${gain ? ' is-gain' : ''}"${id ? ` data-rid="${esc(id)}"` : ''} aria-label="${esc(`${name}${prov ? ` (${prov})` : ''}: ${win ? `${partyFull(win.party, names)} ${gain ? 'gain' : 'win'}` : 'no result'}`)}">`
