@@ -57,9 +57,9 @@ test('seat-bar segments carry party colours on the Commons, the Pulse and #resul
     check(await colours('.ui-main'), '#results');
     // one count of the votes: 'Your riding' and 'Riding by riding' (which opens on your riding) show the same ballot,
     // and the margin comes with one decimal and in votes; the archive is by Parliament
-    const panels = await page.evaluate(() => ({ mine: document.querySelector('.ui-myriding table')?.innerText, any: document.querySelector('.ui-anyriding table')?.innerText, margin: document.querySelector('.ui-myriding [data-margin]')?.innerText, archive: document.querySelector('[data-archive]')?.innerText }));
+    const panels = await page.evaluate(() => ({ mine: document.querySelector('.ui-myriding table')?.innerText, any: document.querySelector('.ui-anyriding [data-riding-pick] table')?.innerText, margin: document.querySelector('.ui-myriding [data-margin]')?.innerText, archive: document.querySelector('[data-archive]')?.innerText }));
     assert.ok(panels.mine && panels.mine.replace(/ ✓|\(incumbent\)|\(ran [^)]*\)/g, '').replace(/\s+/g, ' ').trim() === panels.any.replace(/ ✓|\(incumbent\)|\(ran [^)]*\)/g, '').replace(/\s+/g, ' ').trim(), `the same numbers in both panels:\n${panels.mine}\n---\n${panels.any}`);
-    assert.match(panels.margin, /margin \d+\.\d points \([\d,]+ votes\)/);
+    assert.match(panels.margin, /[Mm]argin \d+\.\d points \([\d,]+ votes\)/);
     assert.match(panels.archive, /Parliament/);
     // a by-election after the general: the swing is since the last election, never since 1979
     await page.evaluate(async () => {

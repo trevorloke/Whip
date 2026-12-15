@@ -52,7 +52,7 @@
 <nav class="g-nav" aria-label="Sections">
   <a href="#emblems">Emblems</a><a href="#faces">Faces</a><a href="#real">Real cast</a><a href="#fictional">Fictional cast</a><a href="#builder">Avatar builder</a>
   <a href="#place">Map and House</a><a href="#news">News</a><a href="#issue">Newspaper issue</a><a href="#broadcast">TV and radio</a><a href="#cartoons">Cartoons</a>
-  <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#studio">Studio</a><a href="#board">Big Board</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
+  <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#studio">Studio</a><a href="#board">Big Board</a><a href="#charts">Charts</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
 </nav>
 <main id="g-main"></main>
 <script type="module">
@@ -105,6 +105,14 @@ function render() {
       + `<div style="margin-top:16px">${A.flapBoard({ caption: 'Departures', cols: [{ key: 'to', label: 'Destination', width: 12 }, { key: 'at', label: 'Departs', width: 5 }, { key: 'gate', label: 'Gate', width: 3 }], rows: [{ to: 'Washington', at: '09:40', gate: '4' }, { to: 'London', at: '19:15', gate: '2' }] })}</div>`;
     out.push(section('board', 'The Big Board', 'The studio\'s data kit: party tiles over the stacked seat bar, the 282 squares east to west, a riding with every candidate, a true hemicycle, the swingometer, the declared line, race bars scaled to the leader, the calls, big numbers, stat tiles, the floor as a strip and the flap board. Every value sits beside its party mark, never inside it.',
       `<div class="g-studio sb-stage">${kit}</div><h3 class="g-sub">The same pieces on the day sheet</h3><div class="g-dayg">${A.seatBoard({ seats: six, leaders: L })}${A.ridingCard({ name: 'Oshawa', prov: 'ON', ballot, prev: { winner: 'LIB' } })}</div>`));
+    const tw = Array.from({ length: 14 }, (_, i) => ({ label: i % 4 ? '' : `Week ${i + 1}`, vals: { PC: 36 + Math.sin(i / 2) * 2, LIB: 40 - Math.cos(i / 3), NDP: 18 + i / 8, SC: 3.6, OTH: 1.5 } }));
+    const charts = (id) => A.trend({ id, series: tw, width: 760, baseline: { vals: { PC: 35.9, LIB: 40.1, NDP: 17.9, SC: 4.6, OTH: 1.5 } }, events: [{ at: 4, text: 'Tories −1.1: prices' }, { at: 10, text: 'Liberals +0.8: the budget' }], campaigns: [[0, 3]], band: { LIB: [38, 42] }, caption: 'The polling average' })
+      + A.smallMultiples({ panels: [['Atlantic', 40, 45, 14], ['Quebec', 13, 68, 5], ['Ontario', 42, 37, 21], ['Prairies', 47, 22, 28], ['Alberta', 66, 22, 10], ['British Columbia', 44, 23, 32]].map(([title, PC, LIB, NDP]) => ({ title, rows: [{ party: 'PC', pct: PC }, { party: 'LIB', pct: LIB }, { party: 'NDP', pct: NDP }] })), caption: 'By region' })
+      + A.diverging({ rows: [{ label: 'Joe Clark', right: 31, left: 52 }, { label: 'Pierre Trudeau', right: 44, left: 41 }, { label: 'Ed Broadbent', right: 48, left: 30 }], caption: 'The leaders' })
+      + A.ranked({ rows: [{ label: 'Prices', value: 38, party: 'LIB' }, { label: 'Jobs', value: 27, party: 'NDP' }, { label: 'Energy', value: 21, party: 'PC' }], caption: 'The issues' })
+      + A.stepLine({ points: [{ label: 'June', v: 11.25 }, { label: 'July', v: 11.25 }, { label: 'Aug', v: 12.25 }, { label: 'Sept', v: 13 }, { label: 'Oct', v: 14 }], title: 'Bank Rate', width: 320 })
+      + A.provinceBars({ provs: { NL: { seats: { PC: 2, LIB: 4, NDP: 1 } }, QC: { seats: { PC: 2, LIB: 67, SC: 6 } }, ON: { seats: { PC: 57, LIB: 32, NDP: 6 } }, AB: { seats: { PC: 21 } } }, home: 'ON' });
+    out.push(section('charts', 'Charts', 'The trend with dashes, end markers, end labels, the last election, numbered events, a campaign and the margin of error; regions as small multiples on one scale; approval as a diverging bar; issues ranked; the Bank Rate as a staircase; seats by province as small stacked bars.', `<div>${charts('day')}</div><h3 class="g-sub">On the studio ground</h3><div class="g-studio sb-stage">${charts('studio')}</div>`));
   }
   // ---------------------------------------------------------------- faces
   const seeded = Array.from({ length: 40 }, (_, i) => ({ id: 'gen_' + String(1000 + i * 37), name: 'Generated ' + (i + 1), kind: 'generated', gender: i % 2 ? 'f' : 'm', born: 1906 + ((i * 13) % 52), party: ['PC', 'LIB', 'NDP', 'SC', null][i % 5], role: '' }));

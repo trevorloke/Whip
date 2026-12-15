@@ -266,3 +266,101 @@ html.is-reduced .sb-glyph--bc_onair svg { animation: none; }
 /* motion: a reveal plays once; reduced motion shows the final state */
 html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg, html.is-reduced .sb-race-fill, html.is-reduced .sb-swing-needle { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .sb-call, .sb-sq.is-new, .sb-seg, .sb-race-fill, .sb-swing-needle { animation: none !important; transition: none !important; } }
+
+/* ============================================================ 6. charts (art/charts.js), drawn at their real width */
+.ch-slot { width: 100%; min-width: 0; }
+.ch { margin: 0; min-width: 0; color: var(--p-ink); }
+.ch-svg { display: block; max-width: 100%; height: auto; overflow: visible; color: var(--p-ink); }
+.ch-svg .ch-dim { fill: var(--p-ink2); }
+.ch-svg .ch-on-ink { fill: var(--p-paper); }
+.ch-svg .ch-ink { fill: var(--p-ink); }
+.ch-key { display: flex; flex-wrap: wrap; gap: 4px 16px; list-style: none; margin: 8px 0 0; padding: 0; font: 500 13px/18px var(--f-sans); color: var(--p-ink); }
+.ch-key li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; margin: 0; padding: 0; }
+.ch-key li svg { flex: none; }
+.ch-key-camp, .ch-key-band { display: inline-block; width: 16px; height: 12px; }
+.ch-key-camp { background: color-mix(in srgb, currentColor 14%, transparent); }
+.ch-key-band { background: radial-gradient(currentColor 1.2px, transparent 1.6px) 0 0 / 5px 5px; }
+.ch-events { margin: 8px 0 0; padding: 0 0 0 24px; font: 400 14px/20px var(--f-sans); color: var(--p-ink); }
+.ch-events li::marker { font-weight: 800; }
+.ch-cap { margin: 8px 0 0; font: 500 13px/18px var(--f-sans); color: var(--p-ink2); }
+/* bars (small multiples, ranked): HTML, so the words are real text */
+.ch-sm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+@media (min-width: 760px) { .ch-sm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .ch-sm-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .ch-layout-wide .ch-sm-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.ch-sm { min-width: 0; border-top: 3px solid var(--p-ink); padding-top: 4px; }
+.ch-sm-h { margin: 0 0 6px; font: 800 13px/18px var(--f-sans); color: var(--p-ink); }
+.ch-bars, .ch-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ch-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 10px; column-gap: 6px; font: 500 13px/18px var(--f-sans); }
+.ch-bars li.is-lead .ch-bar-l { font-weight: 800; }
+.ch-bar-l { min-width: 0; overflow-wrap: anywhere; color: var(--p-ink); }
+.ch-bars li b, .ch-rank li b { font: 700 13px/18px var(--f-sans); font-variant-numeric: tabular-nums lining-nums; text-align: right; color: var(--p-ink); }
+.ch-bar-t { grid-column: 1 / -1; height: 10px; background: var(--p-sunk); outline: 1px solid var(--p-rule); display: block; }
+.ch-bar-t i { display: block; height: 100%; background: var(--m); border: var(--party-keyline); box-sizing: border-box; }
+.ch-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; font: 500 15px/20px var(--f-sans); }
+.ch-rank-l { display: grid; min-width: 0; color: var(--p-ink); }
+.ch-rank-l small { font: 500 13px/18px var(--f-sans); color: var(--p-ink2); }
+.ch-rank .ch-bar-t { grid-row: 2; height: 14px; }
+.ch-rank li b { grid-row: 1; grid-column: 2; font-size: 15px; }
+/* diverging: disapprove left, approve right */
+.ch-div-key { display: grid; grid-template-columns: minmax(0, 9rem) 1fr 1fr 4rem; margin: 0 0 4px; font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink2); }
+.ch-div-key-neg { grid-column: 2; text-align: right; padding-right: 8px; } .ch-div-key-pos { grid-column: 3; padding-left: 8px; }
+.ch-div-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ch-div-row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 4rem; align-items: center; gap: 8px; }
+.ch-div-l { display: grid; min-width: 0; font: 600 15px/20px var(--f-sans); color: var(--p-ink); overflow-wrap: anywhere; }
+.ch-div-l small { font: 500 13px/18px var(--f-sans); color: var(--p-ink2); }
+.ch-div-t { display: grid; grid-template-columns: 1fr 1fr; min-width: 0; }
+.ch-div-neg, .ch-div-pos { position: relative; display: flex; align-items: center; min-height: 24px; gap: 4px; }
+.ch-div-neg { flex-direction: row-reverse; border-right: 2px solid var(--p-ink); }
+.ch-div-neg i { height: 18px; background: repeating-linear-gradient(135deg, var(--p-red) 0 3px, transparent 3px 6px); outline: 1px solid var(--p-red); outline-offset: -1px; }
+.ch-div-pos i { height: 18px; background: var(--p-ink); }
+.ch-div-neg em, .ch-div-pos em { font: 700 13px/18px var(--f-sans); font-style: normal; color: var(--p-ink); font-variant-numeric: tabular-nums lining-nums; }
+.ch-div-net { display: grid; justify-items: end; font: 800 28px/28px var(--f-sans); font-stretch: 68%; font-variant-numeric: tabular-nums lining-nums; color: var(--p-ink); }
+.ch-div-net small { font: 600 12px/16px var(--f-sans); color: var(--p-ink2); }
+.ch-div-net.is-up { color: var(--p-green); } .ch-div-net.is-down { color: var(--p-red); }
+@media (max-width: 600px) { .ch-div-key { grid-template-columns: 1fr 1fr 4rem; } .ch-div-key-neg { grid-column: 1; } .ch-div-key-pos { grid-column: 2; } .ch-div-row { grid-template-columns: minmax(0, 1fr) 4rem; } .ch-div-l { grid-column: 1 / -1; } }
+/* older sheets size every svg on a page to its column (.ui-pulse svg): a chart is drawn at its real width, and a
+   glyph, a key swatch or a logo keeps its own size */
+.ui-main .ch-svg, .ui-pulse .ch-svg { width: auto; height: auto; max-width: 100%; }
+.ui-main .ch-key svg, .ui-pulse .ch-key svg, .ui-main .sb-glyph svg, .ui-pulse .sb-glyph svg { width: auto; height: auto; }
+.ui-main .sb-logo svg, .ui-pulse .sb-logo svg { width: 100%; height: 100%; }
+.ui-main .sb-arc-svg, .ui-pulse .sb-arc-svg, .ui-main .sb-swing-svg, .ui-pulse .sb-swing-svg { width: 100%; height: auto; }
+/* province bars (board.js provinceBars): twelve small stacked bars on one scale, the count beside, words beneath */
+.sb-provbars { margin: 0; color: var(--p-ink); }
+.sb-pb-list { list-style: none; margin: 0; padding: 0; }
+
+.sb-pb { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3ch; column-gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--p-rule); margin: 0; }
+
+.sb-pb-name { grid-column: 1; grid-row: 1; font: 700 14px/20px var(--f-sans); color: var(--p-ink); }
+.sb-pb-name small { font-weight: 400; color: var(--p-ink2); }
+.sb-pb.is-home .sb-pb-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+.sb-pb > .sb-pb-bar { grid-column: 2; grid-row: 1; display: flex; height: 14px; min-width: 4px; background: var(--p-sunk); box-shadow: 0 0 0 1px var(--party-keyline, transparent); }
+.sb-pb-seg { display: block; min-width: 2px; background: var(--m); }
+.sb-pb-seg + .sb-pb-seg { border-left: 2px solid var(--p-paper); }
+.sb-pb-n { grid-column: 3; grid-row: 1; justify-self: end; font: 800 16px/20px var(--f-sans); font-variant-numeric: tabular-nums lining-nums; color: var(--p-ink); }
+.sb-pb-seats, .sb-pb-vote { grid-column: 1 / -1; font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
+.sb-pb-cap { margin: 8px 0 0; font: 400 13px/18px var(--f-sans); color: var(--p-ink2); }
+@media (max-width: 600px) { .sb-pb { grid-template-columns: minmax(0, 1fr) 3ch; } .sb-pb > .sb-pb-bar { grid-column: 1 / -1; grid-row: 2; margin: 4px 0; } .sb-pb-n { grid-column: 2; } }
+/* ============================================================ 7. the riding map in the game (ui/kit/ridingmap.js) */
+.sb-tabs { margin: 0 0 16px; }
+.sb-tabkeys { display: inline-flex; margin: 0 0 12px; border: 2px solid var(--p-ink); }
+.sb-tab { min-height: 44px; min-width: 96px; padding: 0 16px; border: 0; background: var(--p-bond); color: var(--p-ink); font: 700 13px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.sb-tab + .sb-tab { border-left: 2px solid var(--p-ink); }
+.sb-tab[aria-selected="true"] { background: var(--p-ink); color: var(--p-paper); }
+.sb-tab:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 2px; }
+.sb-rmap { min-height: 200px; color: var(--p-ink); }
+.sb-rmap-wait { margin: 0; padding: 24px 0; font: 400 14px/20px var(--f-sans); color: var(--p-ink2); }
+.sb-rmap .rm { color: var(--p-ink); font-family: var(--f-sans); }
+.sb-rmap .rm svg.rm-map { border-radius: 0; max-height: min(78vh, 900px); }
+.sb-rmap .rm .rm-stage .rm-legend, .sb-rmap .rm .rm-under { display: none; }
+.sb-rmap .rm .rm-tip, .sb-rmap .rm .rm-sheet { background: var(--p-bond); color: var(--p-ink); border: 1px solid var(--p-rule); border-radius: 2px; font: 400 14px/20px var(--f-sans); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); }
+.sb-rmap .rm .rm-tip b, .sb-rmap .rm .rm-sheet b { font: 700 15px/20px var(--f-sans); color: var(--p-ink); }
+.sb-rmap .rm .rm-dim { color: var(--p-ink2); font-size: 13px; }
+.sb-rmap .rm .rm-sheet button { min-height: 44px; border-radius: 2px; border: 2px solid var(--p-ink); background: var(--p-bond); color: var(--p-ink); font: 700 13px/16px var(--f-sans); text-transform: uppercase; letter-spacing: .08em; }
+.sb-rmap .rm .rm-sheet button.rm-go { background: var(--p-ink); color: var(--p-paper); }
+.sb-find { display: grid; gap: 4px; max-width: 420px; margin: 0 0 16px; }
+.sb-find input { min-height: 44px; }
+.sb-riding-pick { scroll-margin-top: 96px; }
+/* in the game the map carries no lettering of its own (at phone width it would be far under 12px): a riding's name
+   comes in the tooltip, the sheet and the riding card; the squares beside it are labelled */
+.sb-rmap .rm-map text { display: none; }

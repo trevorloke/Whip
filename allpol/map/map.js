@@ -32,6 +32,16 @@ const FOREIGN = '#d8d2bd';
 const NEUTRAL = '#cfc9b8';
 const INK = '#1d1a14';
 const GOLD = '#e3b54a';
+/**
+ * Grounds the map can sit on (style bible 2): 'atlas' (the map's own paper, the default), 'chrome' (the game's day
+ * sheet) and 'studio' (the dark broadcast ground). Tints of marginal and unchanged seats mix toward the ground's paper.
+ */
+export const THEMES = {
+  atlas: { paper: PAPER, water: WATER, foreign: FOREIGN, edge: '#b9b29a' },
+  chrome: { paper: '#EEE7D6', water: '#D6E0E2', foreign: '#E3DAC4', edge: '#857C68' },
+  studio: { paper: '#22315F', water: '#0F1830', foreign: '#18244A', edge: '#5A6AA8' },
+};
+export const themeOf = (t) => (t && typeof t === 'object' ? { ...THEMES.atlas, ...t } : THEMES[t] || THEMES.atlas);
 export const VACANT = { bg: '#8f949b', line: '#f4f4f2' };
 export const LOCKED = { bg: '#d9d4c4', line: '#6d6a60' };
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -177,9 +187,9 @@ export const BANDS = [
 ];
 const BAND_TINT = Object.fromEntries(BANDS.map((b) => [b[0], b[3]]));
 /** A party colour toned toward paper for a marginal seat: safe seats are full strength; 'unknown' is mid. */
-export function tintFor(colour, band) {
+export function tintFor(colour, band, paper = PAPER) {
   const t = band === 'unknown' ? 0.3 : BAND_TINT[band] ?? 0;
-  return t ? mixOklab(colour, PAPER, t) : colour;
+  return t ? mixOklab(colour, paper, t) : colour;
 }
 
 // ---------------------------------------------------------------- views and counts
@@ -287,21 +297,21 @@ export function countSeats(ids, data) {
 }
 
 /** Fill colour for one riding under a view; pure so it can be tested and reused by other renderers. */
-export function fillFor(d, view, parties) {
+export function fillFor(d, view, parties, paper = PAPER) {
   if (!d) return NEUTRAL;
   const kind = view.kind || 'results';
   if (kind === 'claim') {
     if (d.unavailable) return 'url(#rm-locked)';
     if (d.claimedBy === 'player') return GOLD;
-    return mixOklab(parties[d.party]?.colour || NEUTRAL, PAPER, 0.45);
+    return mixOklab(parties[d.party]?.colour || NEUTRAL, paper, 0.45);
   }
   if (d.vacant) return 'url(#rm-vacant)';
   const c = parties[d.party]?.colour;
   if (!c) return NEUTRAL;
-  if (kind === 'flips') return d.changed ? c : mixOklab(c, PAPER, 0.72);
-  if (kind === 'byelections') return d.byElection ? c : mixOklab(c, PAPER, 0.7);
+  if (kind === 'flips') return d.changed ? c : mixOklab(c, paper, 0.72);
+  if (kind === 'byelections') return d.byElection ? c : mixOklab(c, paper, 0.7);
   if (view.tint === false) return c;
-  return tintFor(c, marginBand(d.marginPct) || 'unknown');
+  return tintFor(c, marginBand(d.marginPct) || 'unknown', paper);
 }
 
 /** A filename for an export: allpol-<view>-<asof>-<inset|canada>.png */
@@ -326,7 +336,7 @@ const swatchSvg = (fill, pattern) => pattern
 
 const CSS = `
 .rm{position:relative;font-family:Inter,system-ui,sans-serif;color:#ece6d8;--rm-gold:${GOLD}}
-.rm svg.rm-map{display:block;width:100%;height:auto;max-height:calc(100vh - 140px);background:${WATER};border-radius:6px;touch-action:manipulation}
+.rm svg.rm-map{display:block;width:100%;height:auto;max-height:calc(100vh - 140px);background:var(--rm-water,${WATER});border-radius:6px;touch-action:manipulation}
 .rm .rm-r{cursor:pointer;outline:none}
 .rm .rm-hit{cursor:pointer;fill:transparent;outline:none}
 .rm .rm-loc{cursor:pointer;outline:none}
@@ -418,8 +428,10 @@ export function createRidingMap(container, opts) {
     st.textContent = CSS;
     document.head.appendChild(st);
   }
+  const T = themeOf(opts.theme);
   const root = document.createElement('div');
-  root.className = 'rm';
+  root.className = `rm rm--${typeof opts.theme === 'string' ? opts.theme : 'atlas'}`;
+  root.style.setProperty('--rm-water', T.water);
   container.appendChild(root);
 
   // ---- toolbar: find a riding, province zoom, zoom buttons
@@ -463,7 +475,7 @@ export function createRidingMap(container, opts) {
     patternEls.push({ p: q, l: c, kind: 'dot' });
   }
 
-  el('rect', { x: SHEET_VIEWBOX[0] - 4000, y: SHEET_VIEWBOX[1] - 4000, width: SHEET_VIEWBOX[2] + 8000, height: SHEET_VIEWBOX[3] + 8000, fill: WATER, 'data-bg': '1' }, svg);
+  el('rect', { x: SHEET_VIEWBOX[0] - 4000, y: SHEET_VIEWBOX[1] - 4000, width: SHEET_VIEWBOX[2] + 8000, height: SHEET_VIEWBOX[3] + 8000, fill: T.water, 'data-bg': '1' }, svg);
   const paths = new Map(); // id -> [path elements]
   const byFrame = {}; // frame -> Map(id -> path)
   const frameGroups = {};
@@ -480,9 +492,9 @@ export function createRidingMap(container, opts) {
     byFrame[name] = new Map();
     if (name !== 'national' && f.rect) {
       const [x0, y0, x1, y1] = f.rect;
-      el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: WATER }, g);
+      el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: T.water }, g);
     }
-    if (geo.foreign[name]) el('path', { d: geo.foreign[name], fill: FOREIGN, stroke: '#b9b29a', 'stroke-width': 0.6, 'vector-effect': 'non-scaling-stroke' }, g);
+    if (geo.foreign[name]) el('path', { d: geo.foreign[name], fill: T.foreign, stroke: T.edge, 'stroke-width': 0.6, 'vector-effect': 'non-scaling-stroke' }, g);
     const rg = el('g', { 'stroke-linejoin': 'round' }, g);
     for (const ft of geo.features[name] || []) {
       const m = meta.get(ft.id) || {};
@@ -705,7 +717,7 @@ export function createRidingMap(container, opts) {
     const id = p.dataset.id;
     if (frame === 'sheet' && p.dataset.frame !== 'national' && opts.zoomOnInsetClick) { setFrame(p.dataset.frame); return; }
     rove(primaryEl(id, p.dataset.frame), false);
-    if (lastPointer === 'touch') {
+    if (lastPointer === 'touch' && !opts.tapSelects) {
       hideTip();
       highlight(p);
       if (selected === id) { closeSheet(); select(id); } else showSheet(id);
@@ -898,7 +910,7 @@ export function createRidingMap(container, opts) {
     root.classList.toggle('rm-claim', v.kind === 'claim');
     for (const [id, ps] of paths) {
       const d = dataOf(id);
-      const fill = fillFor(d, v, parties);
+      const fill = fillFor(d, v, parties, T.paper);
       const m = meta.get(id) || {};
       const p0 = parties[d.party];
       const label = [m.name || id, d.vacant ? 'vacant' : p0?.name, d.vacant ? '' : d.mp,
@@ -924,7 +936,7 @@ export function createRidingMap(container, opts) {
     for (const L of locEls) {
       const c = countSeats((geo.features[L.name] || []).map((f) => f.id), dataOf);
       const top = Object.entries(c).filter(([q]) => q !== 'VACANT').sort((a, b) => b[1] - a[1])[0];
-      L.poly.setAttribute('fill', top && parties[top[0]] ? mixOklab(parties[top[0]].colour, PAPER, 0.55) : 'url(#rm-loc)');
+      L.poly.setAttribute('fill', top && parties[top[0]] ? mixOklab(parties[top[0]].colour, T.paper, 0.55) : 'url(#rm-loc)');
     }
     // overlays: by-election rings, flipped seats outlined, the player's claim, locks
     overlay.replaceChildren();
@@ -1090,7 +1102,7 @@ export function createRidingMap(container, opts) {
         .sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
       model.rows = keys.map((q) => {
         const net = (counts[q] || 0) - (before[q] || 0);
-        return { key: q, label: parties[q]?.name || q, short: parties[q]?.short || q, colour: parties[q]?.colour || NEUTRAL, faded: mixOklab(parties[q]?.colour || NEUTRAL, PAPER, 0.72), gained: gained[q] || 0, held: held[q] || 0, n: counts[q] || 0, net };
+        return { key: q, label: parties[q]?.name || q, short: parties[q]?.short || q, colour: parties[q]?.colour || NEUTRAL, faded: mixOklab(parties[q]?.colour || NEUTRAL, T.paper, 0.72), gained: gained[q] || 0, held: held[q] || 0, n: counts[q] || 0, net };
       });
       const changed = Object.values(gained).reduce((a, b) => a + b, 0);
       model.extra = changed ? `${changed} seats changed hands. Net: ` + model.rows.filter((r) => r.net).sort((a, b) => b.net - a.net).map((r) => `${r.short} ${r.net > 0 ? '+' : '−'}${Math.abs(r.net)}`).join(' · ') : 'No seat changed hands';
@@ -1099,7 +1111,7 @@ export function createRidingMap(container, opts) {
       let avail = 0, locked = 0, mine = null;
       for (const id of allIds) { const d = dataOf(id); if (d.unavailable) locked++; else if (d.claimedBy === 'player') mine = id; else avail++; }
       model.rows = [
-        { key: 'avail', label: 'Available (sitting MP would retire)', colour: mixOklab(parties.PC.colour, PAPER, 0.45), n: avail },
+        { key: 'avail', label: 'Available (sitting MP would retire)', colour: mixOklab(parties.PC.colour, T.paper, 0.45), n: avail },
         { key: 'locked', label: 'Locked (leaders, ministers, Speaker)', colour: LOCKED.bg, pattern: LOCKED, n: locked },
         { key: 'mine', label: 'Your riding', colour: GOLD, n: mine ? 1 : 0 },
       ];

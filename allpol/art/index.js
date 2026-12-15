@@ -14,7 +14,8 @@ export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
 export { chamber, divisionText, layoutSeats } from './chamber.js';
 // the Big Board: the studio's data kit (elections, the House, polls, conventions)
-export { lowerThird, bigNumber, seatStack, seatBoard, seatGrid, seatArc, arcLayout, raceBar, ridingCard, swingometer, declared, callStrip, flapBoard, stageStrip, statTile, sparkPath, partyMark, partyFull, partyOrder, markOf, byRegion, REGIONS } from './board.js';
+export { lowerThird, bigNumber, seatStack, seatBoard, seatGrid, seatArc, arcLayout, raceBar, ridingCard, swingometer, declared, callStrip, flapBoard, stageStrip, statTile, sparkPath, partyMark, partyFull, partyOrder, markOf, byRegion, REGIONS, provinceBars, PROVINCES } from './board.js';
+export { trend, smallMultiples, diverging, stepLine, ranked, spark, marker, spread, shortName } from './charts.js';
 // picture slots: one slot function with a drawn cut underneath (style bible 10)
 export { plate, plateInfo, setPlateManifest, setLiveResolver } from './plates.js';
 export { cut, cutTile, cutLabel, hasCut, CUT_IDS, TINTS, DOTS, dotDefs, peaceTower, towerGroup } from './cuts.js';

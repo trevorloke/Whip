@@ -258,7 +258,7 @@ test('the seat count is a true hemicycle of dots, with the majority marked and e
   assert.doesNotMatch(svg, /<text/, 'no text drawn inside the svg');
   const [, , W, H] = svg.match(/viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number);
   for (const m of svg.matchAll(/cx="([\d.]+)" cy="([\d.]+)"/g)) assert.ok(+m[1] > 0 && +m[1] < W && +m[2] > 0 && +m[2] < H, 'dots inside the frame');
-  assert.match(svg, /<table class="sb-sr">/);
+  assert.match(svg, /<div class="sb-sr"><table>/);
 });
 
 

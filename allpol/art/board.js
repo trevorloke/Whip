@@ -33,7 +33,7 @@ const delta = (d, { unit = '', places = 0 } = {}) => {
   return `<span class="sb-delta sb-delta--${v > 0 ? 'up' : v < 0 ? 'down' : 'level'}"><span aria-hidden="true">${v > 0 ? '▲' : v < 0 ? '▼' : '■'}</span> ${v > 0 ? '+' : v < 0 ? '−' : ''}${abs}${unit}<span class="sb-sr"> ${word}</span></span>`;
 };
 export { delta as deltaText };
-const sr = (caption, head, rows) => `<table class="sb-sr"><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
+const sr = (caption, head, rows) => `<div class="sb-sr"><table><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
 const faceOf = (who, size, expression) => { try { return who ? face(who, { size, frame: 'round', expression }) : ''; } catch { return ''; } };
 
 // ------------------------------------------------------------------------------------------------ lowerThird
@@ -291,3 +291,29 @@ export function statTile({ label = '', value = 0, unit = '', delta: d = null, sp
   const v = typeof value === 'number' ? value.toFixed(places) : String(value);
   return `<div class="sb-tile" role="group" aria-label="${esc(`${label}: ${v}${unit}${d != null ? `, ${d > 0 ? 'up' : d < 0 ? 'down' : 'no change'} ${Math.abs(d).toFixed(places)}` : ''}`)}"><span class="sb-tile-l">${esc(label)}</span><b class="sb-num">${esc(v)}<small>${esc(unit)}</small></b>${delta(d, { places })}${spark ? sparkPath(spark, { step }) : ''}${note ? `<span class="sb-tile-n">${esc(note)}</span>` : ''}</div>`;
 }
+
+// ------------------------------------------------------------------------------------------------ provinceBars
+/** Province names, east to west (the order of every province list on the board). */
+export const PROVINCES = [['NL', 'Newfoundland'], ['PE', 'Prince Edward Island'], ['NS', 'Nova Scotia'], ['NB', 'New Brunswick'], ['QC', 'Quebec'], ['ON', 'Ontario'], ['MB', 'Manitoba'], ['SK', 'Saskatchewan'], ['AB', 'Alberta'], ['BC', 'British Columbia'], ['YT', 'Yukon'], ['NT', 'Northwest Territories']];
+/**
+ * provinceBars({provs:{code:{seats:{P:n}, vote:{P:pct}}}, home, names, caption}) → twelve small stacked bars, east to
+ * west, each the width of the province's seats on one scale (Ontario the longest), the seat count beside the bar and
+ * the vote share in words beneath. HTML, so every label is real text at its real size; a hidden table equivalent.
+ */
+export function provinceBars({ provs = {}, home = null, names = {}, caption = 'Seats by province' } = {}) {
+  const rows = PROVINCES.filter(([c]) => provs[c]);
+  const max = Math.max(1, ...rows.map(([c]) => Object.values(provs[c].seats || {}).reduce((a, b) => a + (+b || 0), 0)));
+  const body = rows.map(([c, name]) => {
+    const P = provs[c], s = P.seats || {}, tot = Object.values(s).reduce((a, b) => a + (+b || 0), 0);
+    const segs = partyOrder(s).filter((p) => s[p] > 0).map((p) => `<i class="sb-pb-seg" style="flex-grow:${s[p]};--m:${markOf(p)}" title="${esc(`${partyFull(p, names)}: ${s[p]}`)}"></i>`).join('');
+    const seatWords = partyOrder(s).filter((p) => s[p] > 0).map((p) => `${partyFull(p, names)} ${s[p]}`).join(', ');
+    const v = P.vote || {};
+    const vote = partyOrder(v).filter((p) => (+v[p] || 0) >= 1).map((p) => `${shortParty(p, names)} ${Math.round(+v[p])}%`).join(' · ');
+    return `<li class="sb-pb${c === home ? ' is-home' : ''}" data-prov="${esc(c)}"><span class="sb-pb-name">${esc(name)}${c === home ? ' <small>(yours)</small>' : ''}</span><span class="sb-pb-bar" style="width:${Math.round(Math.max(4, (100 * tot) / max) * 10) / 10}%" aria-hidden="true">${segs}</span><b class="sb-pb-n">${tot}</b><span class="sb-pb-seats">${esc(seatWords)}</span>${vote ? `<span class="sb-pb-vote">Vote: ${esc(vote)}</span>` : ''}</li>`;
+  }).join('');
+  const used = partyOrder(Object.assign({}, ...rows.map(([c]) => provs[c].seats || {})));
+  return `<figure class="sb-provbars" aria-label="${esc(caption)}"><ol class="sb-pb-list">${body}</ol><figcaption class="sb-pb-cap">${esc(caption)}. Bars on one scale: the longest is ${max} seats.</figcaption>`
+    + sr(caption, ['Province', ...used.map((p) => partyFull(p, names)), 'Seats'], rows.map(([c, name]) => [name, ...used.map((p) => String((provs[c].seats || {})[p] || 0)), String(Object.values(provs[c].seats || {}).reduce((a, b) => a + (+b || 0), 0))])) + '</figure>';
+}
+const SHORT_P = { PC: 'Conservative', LIB: 'Liberal', NDP: 'New Democrat', SC: 'Social Credit', OTH: 'Other' };
+const shortParty = (p, names = {}) => names[p] || SHORT_P[p] || partyFull(p, names);

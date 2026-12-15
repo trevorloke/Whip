@@ -2,11 +2,13 @@
 // the province map, vote and swing bars, seats changing hands, notable results, the player's riding ballot and a
 // debrief for every party; the campaign desk; and the polling brief (national, regions, leaders, issues, advice).
 import { seatsWord, ordinalNum, partyTag, partyName } from '../bridge.js';
-import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf } from '../core.js';
+import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf, who } from '../core.js';
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { venuePicture } from '../kit/liveslots.js';
 import { PARTY_TINT } from '../forum/boardhead.js';
+import { pollHero } from '../kit/pollhero.js';
+import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
 
 // every party by its name in state.parties, the four of 1979 and any that emerge (bridge partyName)
 const PN = (k) => partyName(st(), k, 'long');
@@ -15,7 +17,7 @@ const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
 
 export function render({ sub, args }) {
   if (sub === 'polls') return polls();
-  return results(args[0]);
+  return results(args[0], args[1]);
 }
 
 /** Horizontal share bars: rows [{party, pct, delta?}]. */
@@ -38,11 +40,12 @@ function debriefs(d, mine) {
 }
 
 // ------------------------------------------------------------------------------------------------ results
-function results(arg) {
+function results(arg, pick = null) {
   const list = g().view('elections');
   if (!list.length) return `<section class="ui-panel"><h1>Election results</h1><p>No election has been held in this game yet. Results of every general election and by-election appear here.</p><a href="#polls">The polling brief ›</a></section>`;
   const i = Math.min(list.length - 1, Math.max(0, +arg || 0));
   const e = list[i];
+  if (pick && e.ballots?.[pick]) lookRid = pick;
   const mine = st().player.party;
   const nav = archiveNav(list, i);
   if (e.kind === 'by') {
@@ -57,10 +60,10 @@ function results(arg) {
   <div class="ui-panel"><h2>The new House</h2>${seatLegend(e.seats, { mine })}${seatBar(e.seats, { total: 282, majority: 142 })}<p class="ui-dim">${Object.entries(e.seats).filter(([, n]) => n).map(([k, n]) => `${esc(k)} ${n} (${sign(n - (e.prevSeats[k] || 0))})`).join(' · ')}</p></div>
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>The popular vote</h2>${shareBars(Object.entries(e.vote).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ party: k, pct: v, delta: e.swing[k] })), { mine })}<p class="ui-dim">Change from the last election in small type.</p></div>
   <div class="ui-panel">${art.provinceMap({ provinces: provs, hemicycle: {} }, { labels: true, title: 'Who won each province' })}<details open><summary>Province by province</summary><table class="ui-table"><thead><tr><th>Prov.</th><th>Seats</th><th>Vote</th></tr></thead><tbody>${Object.entries(e.provs).map(([p, P]) => `<tr><td><i class="ui-dot ui-dot--${esc(P.leader)}"></i>${esc(p)}</td><td>${Object.entries(P.seats).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ${n}`).join(', ')}</td><td>${Object.entries(P.vote).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} ${v}`).join(', ')}</td></tr>`).join('')}</tbody></table></details></div></div>
-  ${e.mine ? `<div class="ui-panel ui-myriding"><h2>Your riding: ${esc(e.mine.name)}</h2>${ballotTable(ridingRows(e, e.mine.id), e.mine.id)}<p class="ui-dim" data-margin>${e.mine.was && e.mine.was !== e.mine.winner ? `A gain for the ${esc(PL(e.mine.winner))} from the ${esc(PL(e.mine.was))}` : `${esc(PN(e.mine.winner))} hold`}, margin ${esc(marginText(e.mine.margin, marginOf(ridingRows(e, e.mine.id))))}.</p></div>` : ''}
+  ${e.mine ? `<div class="ui-panel ui-myriding"><h2>Your riding</h2>${card(e, e.mine.id, { was: e.mine.was, margin: e.mine.margin })}</div>` : ''}
   <div class="ui-wrap-grid"><div class="ui-panel"><h2>Notable results</h2>${e.notable.length ? `<ul>${e.notable.map((n) => `<li class="${n.held ? '' : 'is-down'}"><i class="ui-dot ui-dot--${esc(n.party)}"></i>${esc(n.text)}</li>`).join('')}</ul>` : '<p class="ui-dim">No big names fell.</p>'}${e.close ? `<h3>The closest races</h3><ul>${e.close.map((c) => `<li><i class="ui-dot ui-dot--${esc(c.winner)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.winner)} by ${esc(pts(c.margin))} points</li>`).join('')}</ul>` : ''}</div>
   <div class="ui-panel"><h2>Seats changing hands</h2>${gains.length ? `<p>${gains.map(([k, n]) => `<b>${esc(k)} ${esc(sign(n))}</b>`).join(' · ')}</p>` : ''}<ul class="ui-changes">${e.changes.slice(0, 40).map((c) => `<li><i class="ui-dot ui-dot--${esc(c.to)}"></i>${esc(c.name)} (${esc(c.prov)}): ${esc(c.to)} gain from ${esc(c.from)}${c.loser ? `, ${esc(c.loser)} defeated` : ''} · ${esc(pts(c.margin))} points</li>`).join('')}</ul>${(e.changed ?? e.changes.length) > Math.min(40, e.changes.length) ? `<p class="ui-dim">And ${(e.changed ?? e.changes.length) - Math.min(40, e.changes.length)} more.</p>` : ''}</div></div>
-  ${e.ballots ? anyRiding(e) : ''}
+  ${e.ballots ? anyRiding(e, i) : ''}
   ${e.debrief ? `<div class="ui-panel"><h2>The verdict for each party</h2>${debriefs(e.debrief, mine)}</div>` : summaryNote()}</section>`;
 }
 const pts = (m) => (Number(m) || 0).toFixed(1);
@@ -88,14 +91,33 @@ function archiveNav(list, i) {
   const chip = ([x, j]) => `<a class="ui-btn ui-btn--small${j === i ? ' ui-btn--gold' : ''}" href="#results/${j}">${esc(x.kind === 'general' ? `General, ${weekOfLabel(x.week)}` : `${x.name}, ${weekOfLabel(x.week)}`)}</a>`;
   return `<div class="ui-archive" data-archive>${keys.map((k) => { const items = groups.get(k).sort((a, b) => (a[0].kind === 'general' ? -1 : 0) - (b[0].kind === 'general' ? -1 : 0) || b[0].week - a[0].week); const open = items.some(([, j]) => j === i) || k === keys[0]; return `<details class="ui-archive-parl"${open ? ' open' : ''}><summary>${k ? `The ${esc(ordinalNum(k))} Parliament` : 'Earlier'} <span class="ui-dim">${items.length} election${items.length === 1 ? '' : 's'}</span></summary><p class="ui-chips">${items.map(chip).join('')}</p></details>`; }).join('')}</div>`;
 }
-// Every riding's ballot, with every candidate by name (the latest election keeps them all).
+// Every riding's ballot, with every candidate by name (the latest election keeps them all): the 282 squares and the
+// riding map as two tabs, a search box, and one riding card for the riding chosen (it opens on the player's own).
 let lookRid = null;
-function anyRiding(e) {
+/** One riding as a card: every candidate with a face, votes, share, the margin and the swing. One count of the votes. */
+function card(e, rid, { was = null, margin = null } = {}) {
+  const r = W().ridingById[rid] || {};
+  const rows = ridingRows(e, rid);
+  const ballot = rows.map((c) => ({ ...c, who: c.id ? who(c.id) : { id: `cand-${rid}-${c.party}`, name: c.name, party: c.party, kind: 'generated', gender: '?' }, player: c.id === st().player.id }));
+  const prevWinner = was ?? e.ridings?.[rid]?.[1] ?? null;
+  return art.ridingCard({ id: rid, name: r.name || e.mine?.name || rid, prov: r.prov || '', ballot, prev: prevWinner ? { winner: prevWinner } : null, margin: margin ?? e.ridings?.[rid]?.[2] ?? null, marginVotes: marginOf(rows) || null, swing: e.swing, cand: (c) => candLink(c, rid), heading: 'h3' });
+}
+function anyRiding(e, i = 0) {
   const rs = Object.values(W().ridingById).sort((a, b) => a.prov.localeCompare(b.prov) || a.name.localeCompare(b.name));
   if (!lookRid || !e.ballots[lookRid]) lookRid = e.mine?.id && e.ballots[e.mine.id] ? e.mine.id : rs[0].id;
-  const r = W().ridingById[lookRid];
-  const b = ridingRows(e, lookRid);
-  return `<div class="ui-panel ui-anyriding"><h2>Riding by riding</h2><p class="ui-help">Every candidate in every riding is a person. Pick a riding to see its ballot; a name opens that person's file, win or lose.</p><label class="ui-field"><span>Riding</span><select data-any-riding>${rs.map((x) => `<option value="${esc(x.id)}" ${x.id === lookRid ? 'selected' : ''}>${esc(x.prov)} · ${esc(x.name)} (${esc(e.ridings?.[x.id]?.[0] || '')})</option>`).join('')}</select></label>${ballotTable(b, lookRid)}<p class="ui-dim">${esc(r.name)}: ${esc(PN(b[0]?.party))} by ${esc(marginText(e.ridings?.[lookRid]?.[2] ?? ((b[0]?.pct || 0) - (b[1]?.pct || 0)), marginOf(b)))}.</p></div>`;
+  const holder = (id) => e.ridings?.[id] || null;
+  const grid = art.seatGrid({ regions: art.byRegion(rs.map((x) => ({ id: x.id, name: x.name, prov: x.prov, party: holder(x.id)?.[0] || 'OTH' }))), href: (id) => `#results/${i}/${id}`, mine: e.mine?.id || null });
+  const map = ridingMapSlot('results-map', { data: (id) => { const h = holder(id); return h ? { party: h[0], prevParty: h[1], marginPct: h[2] } : null; }, theme: 'chrome', title: 'Who won each riding', onPick: pickRiding });
+  return `<div class="ui-panel ui-anyriding"><h2>Riding by riding</h2><p class="ui-help">Every candidate in every riding is a person. Choose a riding on the squares or the map, or find it by name; a name on the ballot opens that person's file, win or lose.</p>`
+    + mapTabs('results-ridings', { gridHtml: grid, mapHtml: map })
+    + `<label class="ui-field sb-find"><span>Find a riding</span><input type="search" list="results-riding-names" data-find-riding autocomplete="off" placeholder="Name of a riding"></label><datalist id="results-riding-names">${rs.map((x) => `<option value="${esc(x.name)}"></option>`).join('')}</datalist>`
+    + `<div class="sb-riding-pick" data-riding-pick>${card(e, lookRid)}</div></div>`;
+}
+/** Show one riding's card in the 'Riding by riding' panel without losing the reader's place. */
+function pickRiding(rid) {
+  lookRid = rid;
+  S.keepScroll = true;
+  Promise.resolve(S.render()).then(() => document.querySelector('[data-riding-pick]')?.scrollIntoView({ block: 'nearest' }));
 }
 function slateList(cs) {
   return cs.length ? `<ul class="ui-slate">${cs.map((c) => `<li><i class="ui-dot ui-dot--${esc(c.party)}"></i>${candLink(c, c.rid)} <span class="ui-dim">${esc(partyTag(c.party))}${c.incumbent ? ', the sitting member' : c.player ? ', you' : c.runs?.length ? `, ran ${c.runs.length === 1 ? 'once' : `${c.runs.length} times`} before` : ', a first run'}</span></li>`).join('')}</ul>` : '';
@@ -126,11 +148,13 @@ export function campaignPanel(c) {
 function polls() {
   const b = g().view('polls');
   return `<section class="ui-polls"><header class="ui-pagehead"><h1>The polling brief</h1><p>${esc(weekOfLabel(b.week))}. National, regional, leaders and issues, with what each party's strategists should do next.</p></header>
-  ${campaignPanel(g().view('desk').campaign)}<div class="ui-panel">${pollsPanel(b, { full: true })}</div><p class="ui-more-link"><a href="#pulse">The Pulse: poll chart and seat map ›</a> · <a href="#results">Election results ›</a></p></section>`;
+  ${campaignPanel(g().view('desk').campaign)}<div class="ui-panel ui-polls-hero"><h2>The polling average</h2>${pollHero('polls-hero')}</div><div class="ui-panel">${pollsPanel(b, { full: true })}</div><p class="ui-more-link"><a href="#pulse">The Pulse: poll chart and seat map ›</a> · <a href="#results">Election results ›</a></p></section>`;
 }
 
 export function mount(root) {
-  root.querySelector('[data-any-riding]')?.addEventListener('change', (ev) => { lookRid = ev.target.value; S.keepScroll = true; S.render(); });
+  mountMapTabs(root);
+  root.querySelector('.ui-anyriding .sb-grid')?.addEventListener('click', (ev) => { const a = ev.target.closest('.sb-sq[data-rid]'); if (!a) return; ev.preventDefault(); pickRiding(a.dataset.rid); });
+  root.querySelector('[data-find-riding]')?.addEventListener('change', (ev) => { const q = ev.target.value.trim().toLowerCase(); const r = Object.values(W().ridingById).find((x) => x.name.toLowerCase() === q) || Object.values(W().ridingById).find((x) => x.name.toLowerCase().startsWith(q)); if (r) pickRiding(r.id); });
 }
 export async function onAction(act, el) {
   if (act === 'meet-cand') { const r = g().meetCandidate(el.dataset.rid, el.dataset.party, el.dataset.name || null); if (r.ok) location.hash = `#person/${r.id}`; else toast(esc(r.error || 'Nobody of that name.'), { kind: 'warn' }); return true; }

@@ -6,7 +6,7 @@ import * as A from '../../art/index.js';
 
 const CODES = /(?:^|[\s>(,;:])(?:LIB|Lib|PC|NDP|SC|OTH|Ind)(?=[\s<),.;:]|$)/;
 /** The visible text of an HTML string: tags and the visually hidden tables removed, attributes ignored. */
-const visible = (html) => html.replace(/<table class="sb-sr">[^]*?<\/table>/g, ' ').replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const visible = (html) => html.replace(/<div class="sb-sr"><table>[^]*?<\/table><\/div>/g, ' ').replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const noCodes = (html, what) => assert.doesNotMatch(visible(html), CODES, `${what}: no letter codes in what is shown`);
 /** No numeral inside an element painted in a party's colour (a mark is empty; the value sits beside it). */
 const emptyMarks = (html, what) => {
@@ -36,7 +36,7 @@ test('seatBoard: a six-party House, full names, faces, change, the bar with the 
   assert.match(html, /data-person="npc_clark"/, 'the leader\'s face');
   assert.match(html, /<b class="sb-num sb-ptile-n" data-count="120"/);
   assert.match(html, /▼<\/span> −16/);
-  assert.match(html, /<table class="sb-sr"><caption>Seats in a House of 282/);
+  assert.match(html, /<div class="sb-sr"><table><caption>Seats in a House of 282/);
   assert.match(html, /<svg[^>]*aria-label="Progressive Conservative logo"/, 'the real logo');
   noCodes(html, 'seatBoard'); emptyMarks(html, 'seatBoard');
   const bar = A.seatStack(SIX, { total: 282, majority: 142 });
@@ -116,4 +116,16 @@ test('a party founded in play takes its mark from its own variable', () => {
   A.registerParty('REFORM', { name: 'Reform', colour: '#2E8B57' });
   const html = A.seatStack({ PC: 140, REFORM: 20 }, { total: 282, majority: 142 });
   assert.match(html, /--m:var\(--party-REFORM-mark, #2E8B57\)/i);
+});
+
+test('provinceBars: twelve provinces east to west, counts beside empty marks, full names, a table', () => {
+  const provs = Object.fromEntries(A.PROVINCES.map(([c], i) => [c, { seats: { PC: i + 1, LIB: 2, NDP: i % 3 }, vote: { PC: 40, LIB: 35, NDP: 20 } }]));
+  const h = A.provinceBars({ provs, home: 'ON' });
+  assert.equal((h.match(/class="sb-pb[ "]/g) || []).length, 12);
+  assert.ok(h.indexOf('Newfoundland') < h.indexOf('British Columbia'));
+  assert.match(h, /Ontario <small>\(yours\)<\/small>/);
+  assert.match(h, /Vote: Conservative 40% · Liberal 35% · New Democrat 20%/);
+  for (const m of h.matchAll(/<i class="sb-pb-seg"[^>]*>([^<]*)<\/i>/g)) assert.equal(m[1], '');
+  assert.doesNotMatch(visible(h), CODES);
+  assert.match(h, /<div class="sb-sr"><table><caption>Seats by province/);
 });

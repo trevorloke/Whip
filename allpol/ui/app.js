@@ -28,6 +28,7 @@ import { configureLiveArt } from './kit/liveart.js';
 import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml, mountWire } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
+import { mountCharts } from './kit/charts.js';
 
 // ------------------------------------------------------------------------------------------------ routes
 // '#index', '#board/<id>', '#thread/<id>/<page>', '#person/<id>', '#pm', '#pm/<id>', '#news', ...
@@ -107,6 +108,7 @@ export async function render() {
     root.dataset.route = S.route.name;
     if (mod.mount) { try { await mod.mount(root, { sub, args: S.route.args }); } catch (e) { console.error(e); } }
     if (inGame) mountShell(root);
+    mountCharts(root);
     stampsIn(root);
     if (!S.keepScroll) { window.scrollTo(0, 0); enter(root.querySelector('#ui-main')); }
     S.keepScroll = false;
