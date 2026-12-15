@@ -689,3 +689,48 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .ap-caller { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font: 700 13px/18px var(--f-sans); }
 .ap-caller .ap-lamp { margin-right: 2px; }
 .ap-caller-air { font: 800 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: #9E1B15; font-style: normal; }
+
+/* ---------------------------------------------------------------- batch 5, item 7: the turn in review */
+.ui-wrap-first { display: grid; gap: 16px; margin: 0 0 32px; min-width: 0; }
+.ui-wrap-first .ui-pagehead { margin: 0; }
+.ui-wrap-first .ui-pagehead h1 { margin: 0; }
+.ui-wrap-deck { margin: 4px 0 0; font: 400 17px/26px var(--f-read); color: var(--p-ink2); }
+.ui-wrap-band .pl { margin: 0; }
+.ui-wrap-band + .sb-lower { margin: 0; }
+.sb-wrapnums { padding: 16px 16px 14px; background: var(--s-bg); color: var(--s-text); min-width: 0; }
+.sb-wrapnums h2 { margin: 0 0 12px; font: 800 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--s-gold); }
+.sb-wrapnums-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+.sb-wrapnums-row:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
+@media (min-width: 700px) { .sb-wrapnums-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sb-wrapnums .sb-big { display: grid; border-left-color: var(--s-gold); }
+.sb-wrapnums .sb-big-l { color: var(--s-dim); }
+.sb-wrapnums .sb-num { color: var(--s-text); font-variant-numeric: tabular-nums lining-nums; }
+.sb-wrapnums .sb-delta--up { color: var(--s-up); } .sb-wrapnums .sb-delta--down { color: var(--s-down); } .sb-wrapnums .sb-delta--level { color: var(--s-dim); }
+.sb-wrapnums-net { margin: 12px 0 0; font: 600 14px/20px var(--f-sans); color: var(--s-dim); font-variant-numeric: tabular-nums; }
+.ui-wrap-need { padding: 12px 16px; background: var(--p-bond); color: var(--p-ink); border-left: 8px solid var(--p-redfill); }
+.ui-wrap-need p { margin: 0 0 4px; font: 400 16px/24px var(--f-read); color: var(--p-ink); }
+.ui-wrap-need .ui-kicker { font: 800 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-red); }
+.ui-wrap-need a { color: var(--p-blue); font: 700 14px/20px var(--f-sans); }
+.ui-wrap-gm.ui-gm-word { margin: 0; }
+.ui-wrap-key { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/* the ledger: rows of the one meter in a panel that sizes to its own content */
+.ui-wrap-ledger { width: fit-content; max-width: 100%; min-width: min(100%, 360px); box-sizing: border-box; margin: 0 0 32px; padding: 12px 20px 16px; background: var(--p-bond); color: var(--p-ink); border-top: 3px solid var(--p-ink); }
+.ui-wrap-ledger h2 { margin: 0 0 8px; }
+.ui-wrap-ledger .ui-ledger-list { max-width: 640px; }
+/* the Commentariat as column heads */
+.np-comm { margin: 0 0 32px; }
+.np-comm-h { margin: 0 0 12px; padding-top: 8px; border-top: 3px solid var(--p-ink); }
+.np-comm-cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.np-col { min-width: 0; font: 400 16px/24px var(--f-read); color: var(--p-ink); }
+.np-col p { margin: 0 0 10px; }
+.np-col-by { margin: 8px 0; font: 800 15px/20px var(--f-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--p-ink); }
+.np-col-by span { display: block; font: 400 13px/18px var(--f-sans); letter-spacing: 0; text-transform: none; color: var(--p-ink2); }
+.np-pull { margin: 4px 0 12px; padding: 8px 0; border-top: 1px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); }
+.np-pull p { margin: 0; font: italic 600 20px/26px var(--f-read); color: var(--p-ink); }
+@media (min-width: 700px) { .np-col + .np-col { border-left: 1px solid var(--p-rule); padding-left: 24px; } }
+/* the front page as a folded teaser, cut at the fold */
+.ui-wrap-paper { margin: 0 0 32px; }
+.ui-fold.is-folded { position: relative; max-height: 560px; overflow: hidden; }
+.ui-fold.is-folded::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, var(--p-ink) 0 8px, transparent 8px 14px); }
+.ui-fold.is-folded .is-under-fold { visibility: hidden; }
+.ui-fold-acts { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 12px 0 0; }

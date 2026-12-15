@@ -18,6 +18,60 @@ export function render({ sub, args }) {
 }
 
 // ------------------------------------------------------------------------------------------------ the wrap
+/**
+ * The turn's event, if it had one: a general election, a budget or a party convention. -> {kind, plate, kicker,
+ * title, deck, party} or null. The wrap then takes that event's plate band and lower third, and its deck names it.
+ */
+export function turnEvent(w, s = st()) {
+  const weeks = w.turnWeeks || [w.week];
+  const lo = Math.min(...weeks), hi = Math.max(...weeks);
+  const inTurn = (x) => x != null && x >= lo && x <= hi;
+  if (w.election) {
+    const won = !!w.election.playerWon;
+    return { kind: 'election', plate: won ? 'event-election-night' : 'event-hq-concession', kicker: 'Election night', title: w.election.headline || 'The country has voted', deck: `The general election: ${w.election.headline || 'the country has voted'}.` };
+  }
+  const conv = (s.conventions?.list || []).find((c) => c.status === 'held' && inTurn(c.week));
+  if (conv) {
+    const pn = { PC: 'Progressive Conservative', LIB: 'Liberal', NDP: 'New Democratic', SC: 'Social Credit' }[conv.party] || s.parties?.[conv.party]?.name || '';
+    const t = conv.kind === 'leadership' ? `The ${pn} leadership convention` : `The ${pn} policy convention`;
+    return { kind: 'convention', plate: conv.party === s.player?.party ? 'event-hq-victory' : 'event-convention-hall', kicker: 'Convention weekend', title: t, deck: `${t}${conv.city ? `, in ${conv.city}` : ''}.`, party: conv.party };
+  }
+  const C = s.house?.conf || {};
+  const budget = (C.history || []).find((h) => h.kind === 'budget' && inTurn(h.week)) || (C.budgets || []).find((b) => inTurn(b.tabled)) || (s.flags?.december_vote_held && inTurn(28) ? { week: 28 } : null);
+  if (budget) return { kind: 'budget', plate: 'event-budget', kicker: 'Budget night', title: budget.lost ? 'The budget is defeated' : 'The budget', deck: budget.lost ? 'Budget fortnight: the House voted the budget down.' : 'Budget fortnight: the Minister of Finance rose in the House.' };
+  return null;
+}
+/** The three or four meters that moved most this turn, as big numbers counting up from where they stood. */
+function turnNumbers(ledger) {
+  const rows = (ledger || []).filter((l) => l.path !== 'whip' && Number.isFinite(+l.after)).map((l) => ({ l, d: Math.round((l.after - l.before) * 10) / 10 }))
+    .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
+  return rows.map(({ l, d }) => `<div class="sb-wrapnum" data-from="${Math.round(l.before)}" data-to="${Math.round(l.after)}">${art.bigNumber({ value: Math.round(l.after), label: l.label || meterLabel(l.path), delta: d })}</div>`).join('');
+}
+/** The one thing that needs the player now: a party matter waiting, else the first item on the desk, else next turn. */
+function needsYou(w, d) {
+  const p = w.party?.pending?.[0];
+  if (p) return { text: p.text, href: p.href, label: 'Open it' };
+  const desk = (() => { try { return g().view('intray'); } catch { return null; } })();
+  const it = desk?.slips?.[0] || desk?.letters?.[0] || null;
+  if (it?.subject) return { text: `${it.from?.name ? `${it.from.name}: ` : ''}${it.subject}`, href: '#intray', label: 'To your in-tray' };
+  if (w.nextWeekTeaser) return { text: w.nextWeekTeaser, href: '#office', label: 'Plan the turn' };
+  return null;
+}
+/** The Commentariat as column heads: each columnist's drawn head and name, the column in roman, one line pulled out. */
+function commentariat(list) {
+  const cols = (list || []).filter((c) => c.kind !== 'cartoon' && String(c.text || '').trim()).slice(0, 3);
+  if (!cols.length) return '';
+  return `<section class="np-comm" aria-labelledby="comm-h"><h2 id="comm-h" class="np-comm-h">The Commentariat</h2><div class="np-comm-cols">${cols.map((c) => {
+    const v = (W().voices || []).find((x) => x.voice_id === c.voice_id);
+    const by = v?.bylineNpcId ? (() => { try { return who(v.bylineNpcId); } catch { return null; } })() : null;
+    const outlet = (W().outlets || []).find((x) => x.id === v?.outlet)?.name || '';
+    const paras = String(c.text || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
+    const sentences = paras.join(' ').match(/[^.!?]+[.!?]+/g) || [];
+    const pull = sentences.map((x) => x.trim()).filter((x) => x.length >= 40 && x.length <= 140).sort((a, b) => b.length - a.length)[0] || '';
+    return `<article class="np-col">${by ? art.face(by, { size: 'sm', frame: 'news' }) : ''}<h3 class="np-col-by">${esc(by?.name || voiceName(c.voice_id) || 'A columnist')}${outlet ? `<span>${esc(outlet)}</span>` : ''}</h3>${pull ? `<blockquote class="np-pull"><p>${esc(pull)}</p></blockquote>` : ''}${paras.map((t) => `<p>${esc(t)}</p>`).join('')}</article>`;
+  }).join('')}</div></section>`;
+}
+
 function wrap(week) {
   const s = st();
   let w = null;
@@ -31,18 +85,33 @@ function wrap(week) {
     return `<li class="ui-ledger-row ${delta >= 0 ? 'is-up' : 'is-down'}">${art.meter(whip ? (l.after + 100) / 200 : Math.max(0, l.after) / 100, { kind: 'bar', label: l.label || meterLabel(l.path), valueText: whip ? (Math.round(l.after) < 0 ? `${-Math.round(l.after)} owed to the Whip` : `${Math.round(l.after)} in credit`) : null, countFrom: whip ? null : l.before, last: whip ? (l.before + 100) / 200 : Math.max(0, l.before) / 100, delta })}<ul>${ledgerReasons(l.reasons)}</ul></li>`;
   }).join('');
   const ms = (w.milestones || []);
-  return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}><header class="ui-pagehead ui-pagehead--poster"><p class="ui-kicker">The week in review</p><h1>${esc(weekOfLabel(week))}</h1><p>${esc(w.summary || '')}</p></header>
-  ${w.reveal ? `<div class="ui-reveal" data-reveal>${art.frontPage(w.reveal, { size: 'full', noCartoon: true })}</div><p class="ui-more-link"><a href="#news/${week}">All of Saturday's papers ›</a></p>` : ''}
-  ${w.advice ? `<aside class="ui-panel ui-gm-word" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${String(w.advice).split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}
+  const ev = turnEvent({ ...w, week });
+  const nums = turnNumbers(w.ledger);
+  const need = current ? needsYou(w, d) : null;
+  const advice = String(w.advice || '').split(/\n+/).filter(Boolean);
+  const deck = ev ? ev.deck : (w.summary || (w.turnWeeks ? 'A working fortnight on the Hill.' : 'A working week on the Hill.'));
+  const nextKey = current ? `<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'What happens now ›' : 'On to the next turn ›'}</button>` : `<a class="ui-btn" href="#office">Back to the office</a>`;
+  return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}${ev ? ` data-event="${ev.kind}"` : ''}>
+  <div class="ui-wrap-first">
+  <header class="ui-pagehead"><p class="ui-kicker">The turn in review</p><h1>${esc(weekOfLabel(week))}</h1><p class="ui-wrap-deck">${esc(deck)}</p></header>
+  ${ev ? `<div class="ui-wrap-band">${art.plate(ev.plate, { ratio: '4:1', treatment: ev.party ? 'duotone' : 'plate', party: ev.party || undefined, alt: '' })}</div>${art.lowerThird({ kicker: ev.kicker, title: ev.title, party: ev.party || null })}` : ''}
+  ${nums ? `<section class="g-studio sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : 'week'} in numbers</h2><div class="sb-wrapnums-row">${nums}</div><p class="sb-wrapnums-net">Net movement: ${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</p></section>` : ''}
+  ${need ? `<aside class="ui-wrap-need" aria-label="Needs you"><p class="ui-kicker">Needs you</p><p>${esc(need.text)}</p><a href="${esc(need.href)}">${esc(need.label)} ›</a></aside>` : ''}
+  ${advice.length ? `<aside class="ui-gm-word ui-wrap-gm" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${advice.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}
+  <div class="ui-wrap-key">${nextKey}${current && d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}</div>
+  ${current && !d.canFastForward && !s.ending ? ffHint() : ''}
+  </div>
   ${w.ending ? `<div class="ui-panel ui-ending-teaser">${art.stamp(w.ending.title || 'THE END', { tone: '#cf2a2f', size: 180 })}<p>${esc(w.ending.text || '')}</p></div>` : ''}
+  <section class="ui-wrap-ledger" aria-labelledby="ledger-h"><h2 id="ledger-h">The ledger</h2><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet turn: nothing moved.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</section>
+  ${commentariat(w.commentary)}
+  ${w.reveal ? `<section class="ui-wrap-paper" aria-label="Saturday's front page"><div class="ui-fold is-folded" data-reveal data-fold>${art.frontPage(w.reveal, { size: 'full', noCartoon: true })}</div><p class="ui-fold-acts"><button type="button" class="ui-btn ui-btn--ink" data-action="wrap-open-paper" aria-expanded="false">Open the paper</button> <a href="#news/${week}">All of Saturday's papers ›</a></p></section>` : ''}
   ${w.party ? `<div class="ui-panel ui-party-turn"><h2>You and the parties this turn</h2>${w.party.lines.length ? `<ul>${w.party.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}${w.party.pending.length ? `<p><b>Waiting on you:</b> ${w.party.pending.map((x) => `<a href="${esc(x.href)}">${esc(x.text)}</a>`).join(' ')}</p>` : ''}<p class="ui-more-link"><a href="#party">Your party page ›</a></p></div>` : ''}
   ${w.chapter ? `<div class="ui-panel ui-chapter-note"><h2>${esc(w.chapter.title)}</h2><p>${esc(w.chapter.text)}</p><p class="ui-help">The game goes on from here.</p></div>` : ''}
   ${w.election ? `<div class="ui-panel ui-election-note"><h2>The country has voted</h2><p><b>${esc(w.election.headline || '')}</b></p>${seatLegend(w.election.seats || {}, { mine: s.player.party })}${seatBar(w.election.seats || {}, { total: 282, majority: 142 })}<p>${w.election.playerWon ? 'You are in the new Parliament.' : 'You are not in the new Parliament; the next campaign starts now.'}</p><div class="ui-tray-acts"><a class="ui-btn ui-btn--gold" href="#night">Watch election night unfold ›</a><a class="ui-btn" href="#results/0">The full results ›</a></div></div>` : ''}
   ${(w.elections || []).filter((e) => e.kind === 'by').map((e) => `<div class="ui-panel ui-election-note"><h2>By-election night</h2><p>${esc(e.headline)}</p><a class="ui-btn" href="#results">The full result ›</a></div>`).join('')}
   ${current ? `<div class="ui-panel">${pollsPanel(g().view('polls'))}</div>` : ''}
   ${w.turnWeeks ? `<p class="ui-help">This turn covered two weeks: ${esc(weekOfLabel(w.turnWeeks[0]))} and ${esc(inWeekOf(w.turnWeeks[1]))}.</p>` : ''}
-  <div class="ui-wrap-grid"><div class="ui-panel"><h2>The ledger</h2><p class="ui-dim">Net movement this ${w.turnWeeks ? "turn" : "week"}: ${w.net >= 0 ? '+' : ''}${Math.round((w.net || 0) * 10) / 10}.</p><ul class="ui-ledger-list">${ledger || '<li class="ui-dim">A quiet week.</li>'}</ul>${w.doorstep ? `<p><b>On the doorstep:</b> ${esc(w.doorstep)}</p>` : ''}</div>
-  <div>${(w.commentary || []).filter((c) => c.kind !== 'cartoon' && String(c.text || '').trim()).length ? `<div class="ui-panel"><h2>The Commentariat</h2>${w.commentary.filter((c) => c.kind !== 'cartoon' && String(c.text || '').trim()).slice(0, 5).map((c) => `<blockquote class="ui-quote">${String(c.text || '').split(/\n+/).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('')}<cite>${esc(voiceName(c.voice_id))}</cite></blockquote>`).join('')}</div>` : ''}
+  <div class="ui-wrap-grid">
   ${(w.gossip || []).length ? `<div class="ui-panel">${art.gossipColumn({ title: 'Gallery Gossip', columnist: s.press.feed[week]?.gossip?.columnist, items: w.gossip })}</div>` : ''}
   ${w.worldDesk ? `<div class="ui-panel"><h2>The world desk</h2><p>${esc(w.worldDesk)}</p></div>` : ''}
   ${(w.institutions || []).length ? `<div class="ui-panel ui-inst-news"><h2>Around the institutions</h2><ul>${w.institutions.map((x) => `<li${x.urgent ? ' class="is-urgent"' : ''}><a href="#board/${esc(x.board)}">${esc(INST_BY_ID[x.board]?.name || x.board)}</a>: ${esc(x.text)}</li>`).join('')}</ul></div>` : ''}
@@ -50,9 +119,8 @@ function wrap(week) {
   ${(w.sources || []).length ? `<div class="ui-panel ui-sources"><h2>How your sources took it</h2><ul>${w.sources.map((x) => `<li class="${x.how === 'faithful' ? 'is-up' : 'is-down'}"><b>${esc(x.name)}</b>: ${esc(x.line)} <span class="ui-dim">“${esc(x.said)}”</span></li>`).join('')}</ul></div>` : ''}
   ${w.applause?.lines?.length ? `<div class="ui-panel ui-applause-report"><h2>Hear, hear!</h2><p class="ui-dim">Applause is public, so it counts a little: for the author, for the side and for the issue.</p><ul>${w.applause.lines.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
   ${w.debrief ? `<div class="ui-panel"><h2>The debrief</h2><p>${esc(typeof w.debrief === 'string' ? w.debrief : w.debrief.text || '')}</p></div>` : ''}
-  ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div></div>
-  ${current && !d.canFastForward && !s.ending ? ffHint() : ''}
-  ${current ? `<div class="ui-endbar">${w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}${d.canFastForward && !s.ending ? `<a class="ui-btn" href="#ff">${s.week < 19 ? 'Skip to the Throne Speech' : 'Fast-forward the recess'}</a>` : ''}<button type="button" class="ui-btn ui-btn--gold" data-action="next-week">${s.ending ? 'What happens now ›' : 'On to the next turn ›'}</button></div>` : `<p><a href="#office">Back to the office</a></p>`}</section>`;
+  ${ms.length ? `<div class="ui-panel"><h2>Milestones</h2>${art.badgeShelf(ms)}</div>` : ''}</div>
+  ${current && w.nextWeekTeaser ? `<p class="ui-teaser">${esc(w.nextWeekTeaser)}</p>` : ''}</section>`;
 }
 // one line per cause (the same cause twice is summed), no internal tags, the small change folded into one line
 function ledgerReasons(reasons = []) {
@@ -133,17 +201,43 @@ function ending() {
 
 // ------------------------------------------------------------------------------------------------ wiring
 const burst = new Set();
+const counted = new Set();
+// a folded paper shows only what is wholly above the fold: any line of type cut by the fold is hidden, so no clipped
+// half-line is left on the sheet (and nothing is read against the fold rule)
+function foldCut(fold) {
+  if (!fold) return;
+  fold.querySelectorAll('.is-under-fold').forEach((x) => x.classList.remove('is-under-fold'));
+  if (!fold.classList.contains('is-folded')) return;
+  const cut = fold.getBoundingClientRect().top + fold.clientHeight - 6;
+  for (const el of fold.querySelectorAll('*')) {
+    const own = el instanceof SVGElement ? el.tagName.toLowerCase() === 'svg' : [...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || el.tagName === 'IMG';
+    if (own && el.getBoundingClientRect().bottom > cut) el.classList.add('is-under-fold');
+  }
+}
+let foldResize = false;
 export function mount(root, { sub }) {
-  const wr = root.querySelector('.ui-wrap[data-current]');
-  if (wr && !burst.has(wr.dataset.week)) { burst.add(wr.dataset.week); sunburst('The turn is done', { tone: 'gold', sub: weekOfLabel(+wr.dataset.week) }); }
-  // the ending page is an obituary or a farewell now: no sunburst over it (the old chapter ending cheered here)
-  const rev = root.querySelector('[data-reveal] .ap-fp, [data-reveal] > *');
-  if (rev) { try { art.revealFrontPage(rev); } catch { /* ignore */ } }
+  // the sunburst is kept for an election declared (style bible 9), once per wrap
+  const wr = root.querySelector('.ui-wrap[data-current][data-event="election"]');
+  if (wr && !burst.has(wr.dataset.week)) { burst.add(wr.dataset.week); sunburst('The country has voted', { tone: 'gold', sub: weekOfLabel(+wr.dataset.week) }); }
+  // the turn in numbers counts up from where each meter stood, once per wrap
+  root.querySelectorAll('.sb-wrapnum').forEach((el) => { const n = el.querySelector('.sb-num'); if (!n) return; const key = `${root.querySelector('.ui-wrap')?.dataset.week}:${el.dataset.to}`; if (counted.has(key)) return; counted.add(key); try { art.countUp(n, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
+  foldCut(root.querySelector('.ui-wrap [data-fold]'));
+  if (!foldResize) { foldResize = true; let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => foldCut(document.querySelector('.ui-wrap [data-fold]')), 120); }); }
   root.querySelectorAll('[data-countup]').forEach((el) => { try { art.countUp(el, +el.dataset.from, +el.dataset.to); } catch { /* ignore */ } });
   const st0 = root.querySelector('.ui-ending-stamp[data-stamp-text]');
   if (st0) { const svg = art.stamp(st0.dataset.stampText, { tone: st0.dataset.stampTone, size: 240 }); try { art.stampOn(st0, svg); } catch { st0.innerHTML = svg; } }
 }
 export async function onAction(act, el) {
+  if (act === 'wrap-open-paper') {
+    const fold = document.querySelector('.ui-wrap [data-fold]');
+    if (!fold) return true;
+    const open = fold.classList.toggle('is-folded') === false;
+    el.setAttribute('aria-expanded', String(open));
+    el.textContent = open ? 'Fold the paper' : 'Open the paper';
+    foldCut(fold);
+    if (open) { const fp = fold.querySelector('.ap-fp') || fold.firstElementChild; try { art.revealFrontPage(fp); } catch { /* ignore */ } }
+    return true;
+  }
   if (S.route?.name === 'ff' && await onAidesAction(act, el)) return true;
   if (act === 'death-successor') { S.successor = null; S.creation = null; location.hash = '#new'; return true; }
   if (act === 'ending-cancel') { const r = g().cancelEnding(); if (r.ok) { S.successor = null; S.creation = null; touch(); g().autosave(); location.hash = '#office'; } else toast(esc(r.error || 'Not possible.'), { kind: 'warn' }); return true; }
