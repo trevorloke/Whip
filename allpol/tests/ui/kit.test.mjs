@@ -240,7 +240,7 @@ test('newscasts have a rundown with graphics; the boards carry the week\'s talk;
     assert.ok(feed.broadcasts.length >= 2, 'two networks on the air');
     for (const b of feed.broadcasts) {
       const html = renderNews({ args: ['tv', String(g.week), b.outletId] });
-      assert.match(html, /class="ui-cast"/); assert.match(html, /ui-gfx-bar/, `${b.show} shows a graphic`); assert.match(html, /The panel/);
+      assert.match(html, /class="ui-cast[ "]/); assert.match(html, /data-action="tv-play" aria-pressed="false"/, "paused: no autoplay"); assert.match(html, /ui-gfx-bar/, `${b.show} shows a graphic`); assert.match(html, /The panel/);
       assert.doesNotMatch(html, /undefined|NaN|\[object/);
     }
     // the week's talk is on the boards, several posts a thread, nobody speaking French

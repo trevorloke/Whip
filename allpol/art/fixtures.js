@@ -151,6 +151,20 @@ export const EXTRA = {
   mine: 'r5', href: '#results/0',
 };
 
+/** A newscast with every kind of segment (the newscast player in the gallery and the render tests). */
+export const NEWSCAST = {
+  show: 'The National', network: 'CBC Television', outletId: 'O-nightly', anchor: CAST.rennick, headline: 'Budget night in Ottawa',
+  segments: [
+    { kind: 'open', title: 'Tonight', speaker: 'Gordon Rennick', text: 'Good evening. Tonight: an eighteen-cent budget, and a House that may not survive it.' },
+    { kind: 'report', title: 'Lines at the pumps', speaker: 'Elaine Prowse, in Calgary', text: 'In Calgary the oil men call it a start. At the pumps they call it something else.' },
+    { kind: 'graphic', title: 'Where the parties stand', graphicId: 'g-poll', text: 'Here is how that looks in numbers.' },
+    { kind: 'interview', title: 'The minister', speaker: 'Peter Vanstone', text: 'Gordon Rennick: Will the House pass it?\nPeter Vanstone: The government expects every member to read it first.' },
+    { kind: 'panel', title: 'At Issue', speaker: '', text: 'Marg Tolliver (Journal): The Créditistes hold the cards.\nPhil Garneau (Gossip): And they know it.' },
+    { kind: 'close', title: 'Good night', speaker: 'Gordon Rennick', text: 'That is The National. Good night.' },
+  ],
+};
+export const NEWSCAST_GRAPHICS = [{ id: 'g-poll', kind: 'bars', title: 'Voting intention', unit: '%', rows: [{ label: 'Liberal', value: 40, party: 'LIB' }, { label: 'Progressive Conservative', value: 37, party: 'PC' }, { label: 'New Democratic', value: 18, party: 'NDP' }, { label: 'Social Credit', value: 4, party: 'SC' }] }];
+
 export const FEED = {
   week: 28,
   ticker: [{ text: 'BUDGET: 18¢ gas tax at midnight' }, { text: 'Roy: Créditistes will "read every page"', urgent: false }, { text: 'Gallup: Liberals 47, PC 28, NDP 20' }, { text: 'Vote on NDP subamendment Thursday', urgent: true }, { text: 'Leafs fall 5-4 to Montreal' }],

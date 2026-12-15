@@ -1,11 +1,13 @@
 // The Newsstand (FORUM-UX §4): a rack of the week's papers, each a full issue (front page, sections with whole
 // articles, editorial, columns, letters, cartoon, poll box, obituaries); CBC's The National, the open-line show on the riding's
 // AM station, Gallery Gossip, Hansard and the polls. Back issues by week.
-import { S, g, st, W, art, esc, toast, touch, weekOfLabel, plural } from '../core.js';
+import { S, g, st, W, art, esc, toast, touch, weekOfLabel, plural, who } from '../core.js';
 import { issuesFor, extraFor } from '../news/issues.js';
 import { ui } from '../forum/store.js';
 import { pollHero } from '../kit/pollhero.js';
 import { balanceFrontPages } from '../kit/frontpage.js';
+import { mountNewscasts } from '../kit/newscast.js';
+import { mountRadios } from '../kit/radio.js';
 
 export function render({ args }) {
   const s = st();
@@ -78,36 +80,32 @@ function paper(week, outletId, articleId) {
   <div class="ui-paper-tools"><div class="ui-chips">${issues.map((x) => `<a class="ui-btn ui-btn--small${x.outlet.id === iss.outlet.id ? ' ui-btn--gold' : ''}" href="#news/paper/${week}/${esc(x.outlet.id)}">${esc(x.outlet.name)}</a>`).join('')}</div><button type="button" class="ui-btn ui-btn--small" data-action="pin-page" data-week="${week}" data-outlet="${esc(iss.outlet.id)}">${pinned ? 'In your scrapbook' : 'Clip for the scrapbook'}</button></div>
   ${art1 ? art.articlePage(art1, { outlet: iss.outlet }) : art.newspaperIssue(iss, { articleHref: (id) => `#news/paper/${week}/${iss.outlet.id}/${id}` })}</section>`;
 }
-/** An on-screen graphic, drawn from the engine's own figures: bars (seats, polls, ballots), a tally (a division), a table. */
-export function tvGraphic(gr) {
-  if (!gr) return '';
-  const rows = gr.rows || [];
-  const max = gr.max || Math.max(1, ...rows.map((r) => +r.value || 0));
-  const body = gr.kind === 'tally'
-    ? `<div class="ui-gfx-tally">${rows.map((r) => `<div><b>${esc(r.value)}</b><span>${esc(r.label)}</span></div>`).join('')}</div>`
-    : gr.kind === 'table'
-      ? `<table class="ui-gfx-table"><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th><td>${esc(r.value)}</td>${r.note ? `<td>${esc(r.note)}</td>` : ''}</tr>`).join('')}</tbody></table>`
-      : `<ol class="ui-gfx-bars">${rows.map((r) => `<li><span class="ui-gfx-l">${esc(r.label)}</span><span class="ui-gfx-track"><i class="ui-gfx-bar ui-gfx-bar--${esc(r.party || 'OTH')}" style="width:${Math.max(1.5, Math.min(100, ((+r.value || 0) / max) * 100)).toFixed(1)}%"></i></span><b class="ui-gfx-v">${esc(r.value)}${esc(gr.unit || '')}</b>${r.note != null && r.note !== '' ? `<em class="ui-gfx-n">${esc(r.note)}</em>` : '<em class="ui-gfx-n"></em>'}</li>`).join('')}</ol>`;
-  return `<figure class="ui-gfx ui-gfx--${esc(gr.kind || 'bars')}" role="img" aria-label="${esc(`${gr.title}: ${rows.map((r) => `${r.label} ${r.value}${gr.unit || ''}`).join(', ')}`)}"><figcaption>${esc(gr.title)}</figcaption>${body}${gr.foot ? `<p class="ui-gfx-foot">${esc(gr.foot)}</p>` : ''}</figure>`;
-}
-const SEG_LABEL = { open: 'Tonight', report: 'Report', graphic: 'On screen', interview: 'Interview', panel: 'The panel', close: 'Sign-off' };
-/** One segment of the rundown. Interviews and panels are printed as an exchange: "Name: line" becomes a speaker and a line. */
-function segment(sg, graphics) {
-  const paras = String(sg.text || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
-  const talk = sg.kind === 'panel' || sg.kind === 'interview';
-  const line = (t) => { const m = talk ? t.match(/^([A-ZÀ-Ý][^:]{1,48}):\s+(.*)$/s) : null; return m ? `<p class="ui-segment-line"><b>${esc(m[1])}</b> ${esc(m[2])}</p>` : `<p>${esc(t)}</p>`; };
-  const gr = sg.graphicId ? (graphics || []).find((x) => x.id === sg.graphicId) : null;
-  return `<li class="ui-segment ui-segment--${esc(sg.kind)}"><header><span class="ui-segment-kind">${esc(SEG_LABEL[sg.kind] || 'Report')}</span><h3>${esc(sg.title || '')}</h3>${sg.speaker && !talk ? `<span class="ui-segment-by">${esc(sg.speaker)}</span>` : ''}</header>${gr ? tvGraphic(gr) : ''}${paras.map(line).join('')}</li>`;
+/** An on-screen graphic, drawn from the engine's own figures (art/news/newscast.js studioGraphic). */
+export const tvGraphic = (gr) => art.studioGraphic(gr);
+/** The faces of the people a newscast puts on screen: the player when interviewed, the panellists by name. */
+function castFaces(b) {
+  const names = new Set();
+  for (const sg of b.segments || []) {
+    if (sg.kind === 'interview' && sg.speaker) names.add(sg.speaker);
+    if (sg.kind === 'panel') for (const m of String(sg.text || '').matchAll(/^([A-ZÀ-Ý][^:(\n]{1,40}?)(?:\s*\([^)]+\))?:/gm)) names.add(m[1].trim());
+  }
+  const p = st().player;
+  const byName = new Map(Object.entries(W()?.npcs || {}).map(([id, n]) => [n?.name, id]));
+  const out = {};
+  for (const n of names) {
+    const id = n === p?.name ? p.id : byName.get(n);
+    if (!id) continue;
+    try { const w = who(id); if (w) out[n] = w; } catch { /* nobody by that name */ }
+  }
+  return out;
 }
 function tv(week, outletId) {
   const f = feedOf(week);
   const casts = f?.broadcasts || [];
   if (!casts.length) return `<section class="ui-news">${navStrip(week, 'tv')}${f?.tv ? art.tvCard({ ...f.tv, show: tvShow(f.tv) }) : '<p class="ui-empty">No broadcast that week.</p>'}</section>`;
   const b = casts.find((x) => x.outletId === outletId) || casts.find((x) => x.outletId === f.tv?.outletId) || casts[0];
-  const own = f.tv && f.tv.outletId === b.outletId;
-  const card = art.tvCard({ show: b.show, network: b.network, outletId: b.outletId, anchor: b.anchor, lead: { headline: b.headline, who: own ? f.tv.lead?.who : null }, items: [] });
   const tabs = casts.length > 1 ? `<div class="ui-chips ui-cast-tabs" role="group" aria-label="Choose a newscast">${casts.map((x) => `<a class="ui-btn ui-btn--small${x === b ? ' ui-btn--gold' : ''}" href="#news/tv/${week}/${esc(x.outletId)}"${x === b ? ' aria-current="true"' : ''}>${esc(x.show)}<span class="ui-cast-net"> · ${esc(x.network || '')}</span></a>`).join('')}</div>` : '';
-  return `<section class="ui-news">${navStrip(week, 'tv')}${tabs}${card}<ol class="ui-cast" aria-label="${esc(b.show)}: the rundown">${(b.segments || []).map((sg) => segment(sg, f.graphics)).join('')}</ol></section>`;
+  return `<section class="ui-news">${navStrip(week, 'tv')}${tabs}${art.newscast({ show: b.show, network: b.network, outletId: b.outletId, anchor: b.anchor, headline: b.headline, segments: b.segments || [] }, { graphics: f.graphics || [], faces: castFaces(b) })}</section>`;
 }
 function radio(week) {
   const f = feedOf(week);
@@ -130,6 +128,8 @@ function hansard() {
 }
 export function mount(root) {
   balanceFrontPages(root);
+  mountNewscasts(root);
+  mountRadios(root);
   root.querySelectorAll('.ap-issue a[data-section]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const id = a.dataset.section;
@@ -138,6 +138,7 @@ export function mount(root) {
   }));
 }
 export async function onAction(act, el) {
+  if (/^tv-/.test(act)) return true; // the newscast's own controls (ui/kit/newscast.js)
   if (act === 'pin-page') { const r = g().pinPage(+el.dataset.week, el.dataset.outlet); touch(); toast(r?.ok === false ? esc(r.error || 'Could not clip it.') : 'Clipped for your scrapbook.'); S.keepScroll = true; S.render(); return true; }
   return false;
 }

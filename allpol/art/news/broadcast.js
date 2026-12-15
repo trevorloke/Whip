@@ -18,47 +18,38 @@ export function broadcastKey(x) {
 }
 const IDENT = {
   national: { top: 'CBC TELEVISION', name: 'THE NATIONAL', sub: 'Ten o’clock, coast to coast' },
-  telejournal: { top: 'RADIO-CANADA', name: 'LE TÉLÉJOURNAL', sub: 'Les nouvelles du soir' },
+  telejournal: { top: 'RADIO-CANADA', name: 'LE TÉLÉJOURNAL', sub: 'The evening news, coast to coast' },
   ctv: { top: 'CTV', name: 'NATIONAL NEWS', sub: 'Eleven o’clock' },
   aih: { top: 'CBC RADIO', name: 'As It Happens', sub: 'The phone-out show, weeknights' },
   morningside: { top: 'CBC RADIO', name: 'Morningside', sub: 'Weekday mornings' },
   thehouse: { top: 'CBC RADIO', name: 'The House', sub: 'Saturday mornings, from Parliament Hill' },
 };
 /** A title card for the real programme, or ''. */
-function ident(key) {
+export function ident(key) {
   const i = IDENT[key];
   if (!i) return '';
   return `<div class="ap-ident ap-ident--${key}" aria-hidden="true"><span class="ap-ident-top">${esc(i.top)}</span><b class="ap-ident-name">${esc(i.name)}</b><span class="ap-ident-sub">${esc(i.sub)}</span></div>`;
 }
 
-/** tvCard(tv, { mode }) -> html. tv: {show, network, anchor: Who, lead: {headline, text, who?}, items: [{headline, text, who}]} */
-export function tvCard(tv, opts = {}) {
-  const t = tv || {};
-  const lead = t.lead || {};
-  const maker = lead.who || (t.items && t.items[0] && t.items[0].who) || null;
-  const key = broadcastKey(t);
-  return `<article class="ap-tv${key ? ' ap-tv--' + key : ''}" aria-label="${esc((t.show || 'The National') + ' — ' + (lead.headline || ''))}">`
-    + ident(key)
-    + `<div class="ap-tv-set"><div class="ap-tv-screen"><div class="ap-tv-anchor">${face(t.anchor, { size: 'lg', frame: 'tv' })}</div>`
-    + (maker ? `<div class="ap-tv-slide">${face(maker, { size: 'sm', frame: 'none', background: maker.party || 'night' })}</div>` : '')
-    + `<div class="ap-tv-lower"><span class="ap-tv-show">${esc(t.show || 'The National')}</span><span class="ap-tv-hl">${esc(lead.headline || '')}</span></div><div class="ap-tv-scan" aria-hidden="true"></div></div>`
-    + `<div class="ap-tv-knobs" aria-hidden="true"><i></i><i></i><span>${esc(t.network || '')}</span></div></div>`
-    + (lead.text ? `<p class="ap-tv-script"><b>${esc(t.anchor ? t.anchor.name : '')}:</b> ${esc(lead.text)}</p>` : '')
-    + ((t.items || []).length ? `<ol class="ap-tv-items">${t.items.map((it) => `<li>${it.who ? face(it.who, { size: 'xs' }) : ''}<div><b>${esc(it.headline)}</b>${it.text ? `<span>${esc(it.text)}</span>` : ''}</div></li>`).join('')}</ol>` : '')
-    + `</article>`;
-}
-
-/** radioCard(radio, { mode }) -> html. radio: {show, station, freq?, host: Who, callers: [{from, text}], topic?} */
+/**
+ * radioCard(radio, { mode }) -> html. radio: {show, station, freq?, host: Who, callers: [{from, text}], topic?}
+ * The set: the host's drawn head by the dial, a lamp per caller's line (the one on air is lit), and the calls below,
+ * each with its line's lamp. ui/kit/radio.js moves the air to the caller the listener reads.
+ */
 export function radioCard(radio, opts = {}) {
   const r = radio || {};
   const freq = r.freq || (String(r.station || '').match(/\d{3,4}/) || ['1050'])[0];
   const pos = Math.max(4, Math.min(96, ((Number(freq) - 540) / (1600 - 540)) * 100));
   const key = broadcastKey(r);
-  return `<article class="ap-radio${key ? ' ap-radio--' + key : ''}" aria-label="${esc((r.show || 'Open Line') + ' on ' + (r.station || ''))}">` + ident(key)
-    + `<div class="ap-radio-set"><div class="ap-radio-grille" aria-hidden="true"></div><div class="ap-radio-dial"><div class="ap-radio-scale">${[550, 700, 900, 1100, 1300, 1600].map((f) => `<span>${f}</span>`).join('')}</div><i class="ap-radio-needle" style="left:${pos.toFixed(1)}%"></i></div>`
-    + `<div class="ap-radio-id"><b>${esc(r.station || '')}</b><span>${esc(r.show || 'Open Line')}</span><em class="ap-onair">ON AIR</em></div></div>`
-    + `<div class="ap-radio-host">${face(r.host, { size: 'sm' })}<div><b>${esc(r.host ? r.host.name : '')}</b>${r.topic ? `<span>${esc(r.topic)}</span>` : ''}</div></div>`
-    + `<ol class="ap-radio-calls">${(r.callers || []).map((c) => `<li><span class="ap-caller">${esc(c.from)}</span><p>${esc(c.text)}</p></li>`).join('')}</ol></article>`;
+  const calls = r.callers || [];
+  const lamps = calls.map((c, i) => `<i class="ap-lamp${i ? '' : ' is-lit'}" data-line="${i}"></i>`).join('');
+  return `<article class="ap-radio${key ? ' ap-radio--' + key : ''}" data-radio aria-label="${esc((r.show || 'Open Line') + ' on ' + (r.station || ''))}">` + ident(key)
+    + `<div class="ap-radio-set"><div class="ap-radio-grille" aria-hidden="true"></div>`
+    + `<div class="ap-radio-face-row">${r.host ? `<span class="ap-radio-head">${face(r.host, { size: 'sm', frame: 'news' })}</span>` : ''}<div class="ap-radio-dial"><div class="ap-radio-scale">${[550, 700, 900, 1100, 1300, 1600].map((f) => `<span>${f}</span>`).join('')}</div><i class="ap-radio-needle" style="left:${pos.toFixed(1)}%"></i></div></div>`
+    + `<div class="ap-radio-id"><b>${esc(r.station || '')}</b><span>${esc(r.show || 'Open Line')}</span><em class="ap-onair">ON AIR</em></div>`
+    + (calls.length ? `<div class="ap-radio-lamps" aria-hidden="true"><span>Lines</span>${lamps}</div>` : '') + `</div>`
+    + `<div class="ap-radio-host"><div><b>${esc(r.host ? r.host.name : '')}</b>${r.topic ? `<span>${esc(r.topic)}</span>` : ''}</div></div>`
+    + `<ol class="ap-radio-calls">${calls.map((c, i) => `<li data-line="${i}" tabindex="0"${i ? '' : ' aria-current="true"'}><span class="ap-caller"><i class="ap-lamp${i ? '' : ' is-lit'}" aria-hidden="true"></i>Line ${i + 1}: ${esc(c.from)}<em class="ap-caller-air">${i ? '' : 'On air'}</em></span><p>${esc(c.text)}</p></li>`).join('')}</ol></article>`;
 }
 
 /** ticker([{text, outletId?, urgent?}], { label }) -> html. Items are de-duplicated; with two or more the track is

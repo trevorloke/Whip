@@ -155,7 +155,7 @@ function shell(body) {
   // gets a slim strip (hours, what is on the desk, End the turn) that opens it as a drawer.
   // a stage screen (election night, a by-election, a division, the campaign and the convention floor) gives up the
   // margin at every width: the slim strip carries it, and the page runs to 1200px on the studio ground
-  const stage = STAGE.has(cur);
+  const stage = STAGE.has(cur) || (cur === 'news' && S.route.args?.[0] === 'tv');
   const drawer = (isNarrow() || stage) && !poster;
   const n = deskCount();
   const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : '<a class="ui-btn pr-strip-end" href="#office/end">End the turn</a>';
@@ -174,7 +174,7 @@ function shell(body) {
 }
 /** True on a screen too narrow to carry the margin beside the page (the shell is drawn again when this changes). */
 const NARROW = '(max-width: 999px)';
-/** The routes drawn as a stage (style bible 5): no margin beside the page, the page to 1200px. */
+/** The routes drawn as a stage (style bible 5): no margin beside the page, the page to 1200px (the newscast too). */
 const STAGE = new Set(['night', 'by', 'vote', 'results']);
 const isNarrow = () => { try { return matchMedia(NARROW).matches; } catch { return false; } };
 export function latestFeed() { const s = st(); const ws = Object.keys(s.press.feed || {}).map(Number).sort((a, b) => b - a); return ws.length ? s.press.feed[ws[0]] : null; }

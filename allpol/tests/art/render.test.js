@@ -43,6 +43,9 @@ const CASES = [
   ['newsstand', () => A.newsstand(F.FEED.pages, { mode })],
   ['tvCard', () => A.tvCard(F.FEED.tv, { mode })],
   ['radioCard', () => A.radioCard(F.FEED.radio, { mode })],
+  ['newscast', () => A.newscast(F.NEWSCAST, { graphics: F.NEWSCAST_GRAPHICS })],
+  ...['open', 'report', 'graphic', 'interview', 'panel', 'close'].map((k, i) => [`tvSlide ${k}`, () => A.tvSlide(F.NEWSCAST.segments[i], { anchor: C.rennick, graphics: F.NEWSCAST_GRAPHICS, index: i, total: 6 })]),
+  ['studioGraphic', () => A.studioGraphic(F.NEWSCAST_GRAPHICS[0])],
   ['ticker', () => A.ticker(F.FEED.ticker)],
   ['wireStrip', () => A.wireStrip(F.FEED.wire)],
   ['gossipColumn', () => A.gossipColumn(F.FEED.gossip, { mode })],
@@ -284,4 +287,59 @@ test('a cartoon backdrop file in the manifest puts the INK plate under the panel
     assert.equal(balance(html), null);
   } finally { A.setPlateManifest([]); }
   assert.match(A.cartoon({ sceneId: 'tightrope', cast: [{ who: F.CAST.clark }] }), /^<svg/);
+});
+
+test('the newscast: a slide per segment, paused on the first, Previous, Play and Next, a pip per segment, the script on canary', () => {
+  const html = A.newscast(F.NEWSCAST, { graphics: F.NEWSCAST_GRAPHICS });
+  const slides = html.match(/class="sb-tv-slide /g) || [];
+  assert.equal(slides.length, 6);
+  assert.equal((html.match(/class="sb-tv-slide [^"]*" data-slide="\d+"[^>]* hidden>/g) || []).length, 5, 'only the first slide shows');
+  for (const k of ['open', 'report', 'graphic', 'interview', 'panel', 'close']) assert.match(html, new RegExp(`sb-tv-slide--${k}`));
+  assert.match(html, /data-action="tv-play" aria-pressed="false">Play</, 'paused by default: no autoplay');
+  assert.match(html, /data-action="tv-prev"/); assert.match(html, /data-action="tv-next"/);
+  assert.equal((html.match(/class="sb-pip"/g) || []).length, 6);
+  assert.match(html, /<ol class="ui-cast sb-script g-stock stock--canary"/);
+  assert.equal((html.match(/class="sb-script-go" data-action="tv-go"/g) || []).length, 6, 'each script item jumps to its slide');
+  assert.match(html, /data-plate="region-alberta"/, 'a report from Calgary plays over the Alberta plate');
+  assert.match(html, /<span class="sb-tv-k">Calgary · Elaine Prowse<\/span>/, 'the place strap');
+  assert.match(html, /class="ui-gfx-bar ui-gfx-bar--LIB"/, 'the graphic is bars in studio type');
+  assert.match(html, /sb-tv-boxes--2/, 'the interview is two boxes with faces');
+  assert.match(html, /sb-tv-boxes--2[\s\S]*Marg Tolliver/, 'the panel boxes name the panellists');
+  assert.match(html, /class="ap-tv-bars"/, 'colour bars on switch-on');
+  assert.equal(balance(html), null);
+});
+
+test('the three channel dresses differ in strap, desk and backdrop slot, all in English', () => {
+  const ds = ['The National', 'CTV National News', 'Le Téléjournal'].map((show) => A.dressOf({ show }));
+  assert.equal(new Set(ds.map((d) => d.strap)).size, 3);
+  assert.equal(new Set(ds.map((d) => d.desk)).size, 3);
+  assert.deepEqual(ds.map((d) => d.set), ['set-national', 'set-private', 'set-telejournal']);
+  const tj = A.tvCard({ show: 'Le Téléjournal', network: 'Radio-Canada', lead: { headline: 'Budget night' } });
+  assert.match(tj, /data-plate="set-telejournal"/);
+  assert.match(tj, /sb-tv-strap--blue/);
+  assert.match(tj, /The evening news, coast to coast/);
+  assert.match(A.tvCard(F.FEED.tv), /ap-ident/);
+});
+
+test('placeOf and placePlate: the strap and the plate behind a filed report', () => {
+  assert.deepEqual(A.placeOf('Elaine Prowse, in Calgary'), { name: 'Elaine Prowse', place: 'Calgary' });
+  assert.deepEqual(A.placeOf('Peter Vanstone, on Wellington Street'), { name: 'Peter Vanstone', place: 'Wellington Street' });
+  assert.deepEqual(A.placeOf('Gordon Rennick'), { name: 'Gordon Rennick', place: '' });
+  assert.equal(A.placePlate('Calgary'), 'region-alberta');
+  assert.equal(A.placePlate('the convention hall'), 'event-convention-hall');
+  assert.equal(A.placePlate('Wellington Street'), 'place-wellington');
+  assert.equal(A.placePlate('somewhere'), 'place-centre-block');
+  const ids = new Set(JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8')).map((p) => p.id));
+  if (ids.size) for (const p of ['Calgary', 'Halifax', 'Montreal', 'Regina', 'Vancouver', 'Toronto', 'the convention hall', 'the campaign trail', 'the riding', 'the Commons foyer', 'Langevin Block', 'Wellington Street', 'x']) assert.ok(ids.has(A.placePlate(p)), p);
+});
+
+test('the radio: a lamp per caller, the first lit on air, the host by the dial', () => {
+  const html = A.radioCard(F.FEED.radio, { mode });
+  assert.equal((html.match(/<i class="ap-lamp[^"]*" data-line=/g) || []).length, 3, 'a lamp per caller by the dial');
+  assert.equal((html.match(/<li data-line="\d+"/g) || []).length, 3);
+  assert.equal((html.match(/ap-lamp is-lit/g) || []).length, 2, 'the first line lit, on the dial and on its row');
+  assert.match(html, /class="ap-radio-head"/);
+  assert.match(html, /aria-current="true"|aria-current="step"/);
+  assert.match(html, /On air/);
+  assert.equal(balance(html), null);
 });

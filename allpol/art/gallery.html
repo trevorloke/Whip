@@ -53,7 +53,7 @@
 </header>
 <nav class="g-nav" aria-label="Sections">
   <a href="#emblems">Emblems</a><a href="#faces">Faces</a><a href="#real">Real cast</a><a href="#fictional">Fictional cast</a><a href="#builder">Avatar builder</a>
-  <a href="#place">Map and House</a><a href="#news">News</a><a href="#issue">Newspaper issue</a><a href="#broadcast">TV and radio</a><a href="#cartoons">Cartoons</a>
+  <a href="#place">Map and House</a><a href="#news">News</a><a href="#issue">Newspaper issue</a><a href="#broadcast">TV and radio</a><a href="#newscast">Newscast</a><a href="#cartoons">Cartoons</a>
   <a href="#plates">Picture slots</a><a href="#cuts">Cuts</a><a href="#studio">Studio</a><a href="#board">Big Board</a><a href="#charts">Charts</a><a href="#juice">Juice</a><a href="#forum">Forum</a><a href="#messages">Messages</a>
 </nav>
 <main id="g-main"></main>
@@ -61,6 +61,8 @@
 import * as A from './index.js';
 import * as F from './fixtures.js';
 import { BADGE_ICONS } from './icons.js';
+import { mountNewscasts } from '../ui/kit/newscast.js';
+import { mountRadios } from '../ui/kit/radio.js';
 
 const $ = (s) => document.querySelector(s);
 // the picture manifest, as the game loads it: no file yet, so every slot shows its cut
@@ -162,9 +164,12 @@ function render() {
   out.push(section('extra', 'The Extra and the newsmagazine cover', 'When the turn carries a general election result each daily opens on an Extra: a banner across the page, the seat bar with the majority notch (marks keylined, figures in ink beside them), the leaders\' heads in a row and the squares of the House by region. The monthly magazine wears a cover: the nameplate and three cover lines on solid bands, the cover plate between them once a file exists, else a typographic cover on a spot field.',
     `${A.extraEdition({ outlet: F.ISSUE.outlet, ...F.EXTRA })}<div class="g-row" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));margin-top:16px">${['gas_tax', 'referendum', 'election'].map((k, i) => A.magazineCover({ outlet: F.OUTLETS.monthly, lead: { headline: ['The price of a tank of gas', 'Quebec decides', 'The winter election'][i], kicker: ['Energy', 'Unity', 'Election'][i], issueId: k, deck: 'What Ottawa will do, and what it will cost.' }, lines: ['Inside the budget the House turned down', 'The new men of the West', 'Our poll: who Canadians trust'] })).join('')}</div>`));
   // ---------------------------------------------------------------- broadcast
-  out.push(section('broadcast', 'TV and radio', 'CBC\'s The National and the other title cards; a generic local open-line phone-in.',
+  out.push(section('broadcast', 'TV and radio', 'CBC\'s The National and the other title cards; a generic local open-line phone-in with a lamp per caller (lit on air: focus or point at a call) and the host by the dial.',
     `<div class="g-grid" style="--min:320px">${A.tvCard(F.FEED.tv, { mode })}${A.radioCard(F.FEED.radio, { mode })}</div>`
     + `<h3 class="g-sub">The real programmes (our own title cards)</h3><div class="g-grid" style="--min:320px">${[['The National', 'CBC'], ['Le Téléjournal', 'Radio-Canada'], ['CTV National News', 'CTV']].map(([show, network]) => A.tvCard({ ...F.FEED.tv, show, network })).join('')}${A.radioCard({ ...F.FEED.radio, show: 'As It Happens', station: 'CBC Radio' })}</div>`));
+  out.push(section('newscast', 'The newscast on its set', 'A programme you watch: the set capped at 560px, its screen sized in container units, the strap a solid band below the anchor\'s chin, colour bars for 400ms on switch-on. Each segment is a slide: the open over the network\'s backdrop slot (set-national, set-private, set-telejournal; the drawn desk until a file lands), a report over the plate of the place it was filed from with a place strap, a full-screen graphic with bars that grow, interview and panel boxes with faces, the sign-off. Previous, Play, Next and a pip per segment; paused until Play; the arrow keys step while the set has focus. The script is typed on canary copy paper; each item jumps to its slide. Beside the set from 1000px, above it on a phone.',
+    A.newscast(F.NEWSCAST, { graphics: F.NEWSCAST_GRAPHICS })
+    + `<h3 class="g-sub">The three dresses</h3><div class="g-grid" style="--min:300px">${[['The National', 'CBC Television'], ['CTV National News', 'CTV'], ['Le Téléjournal', 'Radio-Canada']].map(([show, network]) => A.tvCard({ ...F.FEED.tv, show, network, items: [] })).join('')}</div>`));
   // ---------------------------------------------------------------- cartoons
   const castPool = [C.clark, C.trudeau, C.broadbent, C.crosbie, C.roy, C.flora, C.player];
   out.push(section('cartoons', `Editorial cartoons (${A.SCENES.length} scenes)`, 'Political metaphors only, pen and ink with cross-hatching and one spot colour per paper; the drawn heads are the caricatures. Each scene has a backdrop slot (an INK plate: toon-big-top, toon-hill-lawn, toon-commons-floor, toon-gas-station, toon-open-sea, toon-snowbank, toon-prairie-road); the drawn scenery stands in until a file lands. Labels are set last, on top of every prop, at 18 units (12px at 275px wide). Shown here at 275px.',
@@ -204,6 +209,8 @@ function render() {
 }
 
 function wire() {
+  mountNewscasts(document.getElementById('g-main'));
+  mountRadios(document.getElementById('g-main'));
   const el = document.getElementById('g-builder');
   if (el) A.avatarBuilder(el, { look: F.PLAYER_LOOK, gender: 'm', born: 1943, name: 'Alex Morrow', party: 'PC', riding: 'Peterborough', seed: 'gallery' });
   let ctl = null;

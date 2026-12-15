@@ -59,6 +59,7 @@ export const art = {
   newspaperIssue: (i, o) => A.newspaperIssue(fixDeep(i), m(o)),
   newsstand: (p, o) => A.newsstand(p, m(o)),
   tvCard: (t, o) => A.tvCard(fixDeep(t), m(o)),
+  newscast: (b, o) => A.newscast(fixDeep(b), m({ ...(o || {}), faces: Object.fromEntries(Object.entries(o?.faces || {}).map(([k, w]) => [k, fixWho(w)])) })),
   radioCard: (r, o) => A.radioCard(r, m(o)),
   gossipColumn: (x, o) => A.gossipColumn(x, m(o)),
   boardIndex: (c, o) => A.boardIndex(c, m(o)),

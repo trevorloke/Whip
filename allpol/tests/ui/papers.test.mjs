@@ -187,3 +187,66 @@ test('one cartoon appears at most twice: once on the Newsstand, once in its own 
   } finally { await browser.close(); await srv.close(); }
   assert.deepEqual(errs, []);
 });
+
+test('the newscast steps with the keyboard, never plays by itself, and sits beside its script at 1280 and above it at 390', { timeout: 240000 }, async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(30000);
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await startGame(page, srv, { weeks: 4 });
+    await go(page, '#news', '.ui-main');
+    const href = await page.evaluate(() => document.querySelector('.ui-main a[href^="#news/tv"]')?.getAttribute('href'));
+    assert.ok(href, 'the Newsstand links the newscast');
+    await go(page, href, '[data-newscast] .sb-tv-slide');
+    const state = () => page.evaluate(() => {
+      const c = document.querySelector('[data-newscast]');
+      const slides = [...c.querySelectorAll('.sb-tv-slide')];
+      return { n: slides.length, on: slides.findIndex((s) => !s.hidden), shown: slides.filter((s) => !s.hidden).length, pip: [...c.querySelectorAll('.sb-pip')].findIndex((p) => p.getAttribute('aria-current')), li: [...c.querySelectorAll('.sb-script > li')].findIndex((p) => p.getAttribute('aria-current')), play: c.querySelector('.sb-tv-play').getAttribute('aria-pressed') };
+    });
+    let s = await state();
+    assert.ok(s.n >= 3, `a newscast of several segments (${s.n})`);
+    assert.deepEqual([s.on, s.shown, s.pip, s.li, s.play], [0, 1, 0, 0, 'false'], 'paused on the first slide');
+    await page.waitForTimeout(6500);
+    assert.equal((await state()).on, 0, 'no autoplay');
+    // keyboard: Tab to Next and press Enter, then Space
+    await page.focus('[data-newscast] [data-action="tv-next"]');
+    await page.keyboard.press('Enter');
+    s = await state();
+    assert.deepEqual([s.on, s.pip, s.li], [1, 1, 1], 'Next steps one slide; the pip and the script follow');
+    await page.keyboard.press('Space');
+    assert.equal((await state()).on, 2);
+    await page.focus('[data-newscast] [data-action="tv-prev"]');
+    await page.keyboard.press('Enter');
+    assert.equal((await state()).on, 1, 'Previous steps back');
+    // the arrow keys step while the set has focus
+    await page.focus('[data-newscast] .sb-tv');
+    await page.keyboard.press('ArrowRight');
+    assert.equal((await state()).on, 2);
+    await page.keyboard.press('ArrowLeft');
+    assert.equal((await state()).on, 1);
+    // a pip and a script item jump
+    await page.focus(`[data-newscast] .sb-pip >> nth=${s.n - 1}`);
+    await page.keyboard.press('Enter');
+    assert.equal((await state()).on, s.n - 1);
+    await page.click('[data-newscast] .sb-script-go >> nth=0');
+    assert.equal((await state()).on, 0, 'a script item jumps the set to its slide');
+    // Play advances and toggles to Pause; Pause stops
+    await page.click('[data-newscast] [data-action="tv-play"]');
+    assert.equal((await state()).play, 'true');
+    await page.click('[data-newscast] [data-action="tv-play"]');
+    assert.equal((await state()).play, 'false');
+    const lay = () => page.evaluate(() => { const t = document.querySelector('[data-newscast] .sb-tv').getBoundingClientRect(); const sc = document.querySelector('[data-newscast] .sb-script').getBoundingClientRect(); return { tvW: t.width, beside: sc.left >= t.right - 1, above: sc.top >= t.bottom - 1, overflow: document.documentElement.scrollWidth > innerWidth }; });
+    let l = await lay();
+    assert.ok(l.tvW <= 561, `the set is capped at 560px (${l.tvW})`);
+    assert.ok(l.beside && !l.overflow, 'beside its script at 1280');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    l = await lay();
+    assert.ok(l.above && !l.overflow, 'above its script at 390, no sideways scroll');
+    assert.deepEqual(errs, []);
+  } finally { await browser.close(); await srv.close(); }
+});

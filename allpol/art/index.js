@@ -24,7 +24,8 @@ export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, namepla
 export { frontPage, articlePage, editorial, column, letters, obituaries, newspaperIssue, newsstand, leadPicture, storyActions, HAND, insideSection, sectionHead } from './news/frontpage.js';
 export { extraEdition, extraHeadline, magazineCover, coverFor } from './news/extra.js';
 export { pictureFor, pictureCandidates, captionCut, ISSUE_PICTURES, TOPIC_PICTURES, WIRE_IDS } from './news/pictures.js';
-export { tvCard, radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
+export { radioCard, ticker, wireStrip, gossipColumn, hansard, attribution, broadcastKey } from './news/broadcast.js';
+export { tvCard, newscast, tvSlide, studioGraphic, placeOf, placePlate, DRESS, dressOf } from './news/newscast.js';
 export { pollChart, pollList, pollBox, normalizePoll } from './news/poll.js';
 export { cartoon, SCENES, SCENE_IDS, TOON_BACKDROPS, toonFor, SPOTS, spotFor } from './cartoons.js';
 // juice
