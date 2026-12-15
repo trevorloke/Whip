@@ -136,8 +136,10 @@ export function meter(value, opts = {}) {
   const change = dir ? (dir === 'level' ? '<span class="pr-meter-delta is-level">– no change</span>' : `<span class="pr-meter-delta is-${dir}">${dir === 'up' ? '▲ +' : '▼ −'}${Math.abs(d)}</span>`) : '';
   const tick = opts.last == null || !Number.isFinite(Number(opts.last)) ? '' : `<u class="pr-meter-tick" style="left:${Math.round(clamp(Number(opts.last), 0, 1) * 100)}%"></u>`;
   const count = opts.countFrom != null && opts.valueText == null ? ` data-countup data-from="${Math.round(Number(opts.countFrom) || 0)}" data-to="${pct}"` : '';
+  // a party's meter (the popular vote) fills in the party's mark colour, keyed to the ground (style bible 3, Party)
+  const fillCss = opts.party ? `;background:var(--party-${esc(String(opts.party))}-mark, var(--p-ink))` : '';
   const said = `${label ? label + ': ' : ''}${shown}${dir === 'up' ? `, up ${Math.abs(d)}` : dir === 'down' ? `, down ${Math.abs(d)}` : dir === 'level' ? ', no change' : ''}`;
-  return `<div class="ap-meter ap-meter--bar${opts.band ? ` is-${esc(opts.band)}` : ''}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(said)}">${label ? `<span class="ap-meter-label">${esc(label)}</span>` : ''}${opts.showValue === false ? '' : `<span class="ap-meter-text"${count}>${esc(shown)}</span>`}${change}<span class="ap-bar"><i style="width:${pct}%"></i>${tick}</span></div>`;
+  return `<div class="ap-meter ap-meter--bar${opts.band ? ` is-${esc(opts.band)}` : ''}${opts.party ? ' is-party' : ''}"${opts.party ? ` data-party="${esc(String(opts.party))}"` : ''} role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${esc(said)}">${label ? `<span class="ap-meter-label">${esc(label)}</span>` : ''}${opts.showValue === false ? '' : `<span class="ap-meter-text"${count}>${esc(shown)}</span>`}${change}<span class="ap-bar"><i style="width:${pct}%${fillCss}"></i>${tick}</span></div>`;
 }
 
 function dial(v, opts) {

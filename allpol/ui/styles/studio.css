@@ -748,7 +748,7 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 /* Repairs: the screens the player watches (polls, the Pulse, the House, Question Period, results) stand wholly on the
    studio; a stage inside one is not a second slab. Artefacts lying on it keep their own stock. */
 .sb-watch { margin: 0; }
-.sb-watch a:not(.ui-btn):not(.ap-btn):not(.ui-pill) { color: var(--s-link); }
+.sb-watch a:not(.ui-btn):not(.ap-btn):not(.ui-pill):not(.sb-segctl-b) { color: var(--s-link); }
 .sb-watch .sb-stage { padding: 0; background: transparent; margin-bottom: 24px; }
 .sb-watch .ui-pagehead, .sb-watch .ui-panel:not(.g-stock) { background-color: transparent; color: var(--s-text); border-top-color: var(--s-rule); }
 .sb-watch .g-stock a:not(.ui-btn):not(.ap-btn):not(.ui-pill) { color: var(--a-blue); }
@@ -756,3 +756,25 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .sb-script .ui-segment p { font: 400 17px/27px var(--f-read); color: var(--a-ink); }
 .sb-script { background: var(--a-bond); }
 .sb-script-go { min-height: 44px; }
+
+/* Round 2: the results' Parliament picker is one segmented control (the selection filled, the rest in the same box) */
+.sb-segctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; color: var(--s-text); }
+.sb-segctl-k { font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--s-dim); }
+.sb-segctl-row { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--s-text); border-radius: 2px; }
+.sb-segctl-b { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--s-text); background: transparent; text-decoration: none; font: 700 13px/18px var(--f-sans); letter-spacing: .04em; }
+.sb-segctl-b + .sb-segctl-b { border-left: 1px solid var(--s-text); }
+.sb-segctl-b:hover { background: var(--s-bg3); color: var(--s-text); }
+.sb-segctl-b.is-on { background: var(--s-text); color: var(--s-bg); }
+.ui-archive .ui-archive-parl > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--s-text); }
+/* a party's popular vote fills in its mark */
+.ap-meter.is-party .ap-bar > i { background-color: var(--p-ink); }
+
+/* Round 2: election night's end. The winner and the swingometer share a row, and the dial fills its half */
+.sb-night-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 24px; align-items: center; margin: 16px 0; }
+@media (min-width: 760px) { .sb-night-pair { grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr); } .sb-night-pair .sb-night-winner { flex-direction: column; align-items: flex-start; margin: 0; } }
+.sb-night-pair .sb-swing { width: 100%; }
+.sb-night-pair .sb-swing-svg { max-width: none; width: 100%; }
+/* on party colours the last-election tick is a light stroke with a dark edge, so it reads on red and on the navy track */
+.ap-meter.is-party .pr-meter-tick { background: #F4EFE3; box-shadow: 0 0 0 1px #10162B; }
+.sb-segctl a.sb-segctl-b, .sb-segctl a.sb-segctl-b:visited { color: var(--s-text); text-decoration: none; }
+.sb-segctl a.sb-segctl-b.is-on, .sb-segctl a.sb-segctl-b.is-on:hover { background: var(--s-text); color: var(--s-bg); }

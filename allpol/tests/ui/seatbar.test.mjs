@@ -60,7 +60,7 @@ test('seat-bar segments carry party colours on the Commons, the Pulse and #resul
     const panels = await page.evaluate(() => ({ mine: document.querySelector('.ui-myriding table')?.innerText, any: document.querySelector('.ui-anyriding [data-riding-pick] table')?.innerText, margin: document.querySelector('.ui-myriding [data-margin]')?.innerText, archive: document.querySelector('[data-archive]')?.innerText }));
     assert.ok(panels.mine && panels.mine.replace(/ ✓|\(incumbent\)|\(ran [^)]*\)/g, '').replace(/\s+/g, ' ').trim() === panels.any.replace(/ ✓|\(incumbent\)|\(ran [^)]*\)/g, '').replace(/\s+/g, ' ').trim(), `the same numbers in both panels:\n${panels.mine}\n---\n${panels.any}`);
     assert.match(panels.margin, /[Mm]argin \d+\.\d points \([\d,]+ votes\)/);
-    assert.match(panels.archive, /Parliament/);
+    assert.match(panels.archive, /Parliament/i);
     // a by-election after the general: the swing is since the last election, never since 1979
     await page.evaluate(async () => {
       const S = globalThis.__ALLPOL__, G = S.game, s = G.state;

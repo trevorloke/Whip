@@ -28,3 +28,10 @@ test('the bar meter: never a row without a track; text is escaped; a value in wo
   assert.match(meter(0.9, { kind: 'bar', band: 'critical' }), /ap-meter--bar is-critical/);
   assert.equal(meter(7, { kind: 'bar' }).match(/aria-valuenow="(\d+)"/)[1], '100');
 });
+
+test('a party\'s meter fills in the party\'s mark (the popular vote on the results)', () => {
+  const m = meter(0.41, { label: 'Liberal', valueText: '40.6%', party: 'LIB', delta: 3.2 });
+  assert.match(m, /class="ap-meter ap-meter--bar is-party" data-party="LIB"/);
+  assert.match(m, /<i style="width:41%;background:var\(--party-LIB-mark, var\(--p-ink\)\)">/);
+  assert.doesNotMatch(meter(0.41, { label: 'Caucus' }), /is-party|--party-/);
+});

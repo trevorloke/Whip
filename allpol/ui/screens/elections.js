@@ -76,7 +76,7 @@ function results(arg, pick = null) {
 }
 /** The popular vote as the one meter per party: the share on a 0 to 100 scale, last time's tick, the change. */
 function voteMeters(rows, swing = {}, names = {}) {
-  return `<div class="sb-votemeters">${rows.map(([k, v]) => { const d = swing?.[k]; const last = d != null ? (v - d) / 100 : null; return art.meter(v / 100, { label: names[k] || PN(k) || k, valueText: `${(+v).toFixed(1)}%`, delta: d, last }); }).join('')}</div>`;
+  return `<div class="sb-votemeters">${rows.map(([k, v]) => { const d = swing?.[k]; const last = d != null ? (v - d) / 100 : null; return art.meter(v / 100, { label: names[k] || PN(k) || k, valueText: `${(+v).toFixed(1)}%`, delta: d, last, party: k }); }).join('')}</div>`;
 }
 const pts = (m) => (Number(m) || 0).toFixed(1);
 const marginOf = (rows) => (rows && rows.length > 1 ? (rows[0].votes || 0) - (rows[1].votes || 0) : 0);
@@ -98,10 +98,13 @@ export function ridingRows(e, rid) {
 /** The archive, by Parliament: each Parliament's general election and the by-elections held in it. */
 function archiveNav(list, i) {
   const groups = new Map();
-  list.forEach((x, j) => { const k = x.kind === 'general' ? x.parliament : x.parliament || null; const key = k || 0; if (!groups.has(key)) groups.set(key, []); groups.get(key).push([x, j]); });
+  list.forEach((x, j) => { const key = x.parliament || 0; if (!groups.has(key)) groups.set(key, []); groups.get(key).push([x, j]); });
   const keys = [...groups.keys()].sort((a, b) => b - a);
-  const chip = ([x, j]) => `<a class="ui-btn ui-btn--small${j === i ? ' ui-btn--gold' : ''}" href="#results/${j}">${esc(x.kind === 'general' ? `General, ${weekOfLabel(x.week)}` : `${x.name}, ${weekOfLabel(x.week)}`)}</a>`;
-  return `<div class="ui-archive" data-archive>${keys.map((k) => { const items = groups.get(k).sort((a, b) => (a[0].kind === 'general' ? -1 : 0) - (b[0].kind === 'general' ? -1 : 0) || b[0].week - a[0].week); const open = items.some(([, j]) => j === i) || k === keys[0]; return `<details class="ui-archive-parl"${open ? ' open' : ''}><summary>${k ? `The ${esc(ordinalNum(k))} Parliament` : 'Earlier'} <span class="ui-dim">${items.length} election${items.length === 1 ? '' : 's'}</span></summary><p class="ui-chips">${items.map(chip).join('')}</p></details>`; }).join('')}</div>`;
+  // one segmented control per Parliament: the elections side by side in one ruled box, the one shown filled
+  const seg = (k) => { const items = groups.get(k).sort((a, b) => (a[0].kind === 'general' ? -1 : 0) - (b[0].kind === 'general' ? -1 : 0) || b[0].week - a[0].week); return `<div class="sb-segctl" role="group" aria-label="${k ? `Elections of the ${esc(ordinalNum(k))} Parliament` : 'Earlier elections'}"><span class="sb-segctl-k">${k ? `The ${esc(ordinalNum(k))} Parliament` : 'Earlier'}</span><span class="sb-segctl-row">${items.map(([x, j]) => `<a class="sb-segctl-b${j === i ? ' is-on' : ''}" href="#results/${j}"${j === i ? ' aria-current="page"' : ''}>${esc(x.kind === 'general' ? `General, ${weekOfLabel(x.week)}` : `${x.name}, ${weekOfLabel(x.week)}`)}</a>`).join('')}</span></div>`; };
+  const cur = keys.find((k) => groups.get(k).some(([, j]) => j === i)) ?? keys[0];
+  const rest = keys.filter((k) => k !== cur);
+  return `<div class="ui-archive" data-archive>${seg(cur)}${rest.length ? `<details class="ui-archive-parl"><summary>Earlier Parliaments <span class="ui-dim">${rest.length}</span></summary>${rest.map(seg).join('')}</details>` : ''}</div>`;
 }
 // Every riding's ballot, with every candidate by name (the latest election keeps them all): the 282 squares and the
 // riding map as two tabs, a search box, and one riding card for the riding chosen (it opens on the player's own).

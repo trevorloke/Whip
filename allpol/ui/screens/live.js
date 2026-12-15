@@ -410,7 +410,7 @@ function night(arg) {
   const declaredWords = winner ? `${PN(winner)}: ${majority ? 'a majority government' : 'the most seats, a minority'}` : 'The House is decided';
   const total = Object.values(run).reduce((a, b) => a + b, 0);
   // lower third and the five time zones
-  const lower = art.lowerThird({ kicker: `Election night · ${weekOfLabel(e.week)}`, title: done ? 'The results are in' : 'The polls are closing', sub: done ? `${e.headline}. Turnout ${e.turnout}%.` : `${total} of 282 seats decided.`, party: done ? winner : null, onAir: true });
+  const lower = art.lowerThird({ kicker: `Election night · ${weekOfLabel(e.week)}`, title: done ? 'The results are in' : 'The polls are closing', sub: done ? `All 282 seats declared. Turnout ${e.turnout}%.` : `${total} of 282 seats decided.`, party: done ? winner : null, onAir: true });
   const zones = `<ol class="sb-zones" aria-label="Time zones">${NIGHT.map(([label, , clock], i) => `<li class="sb-zone${i < n ? ' is-closed' : ''}${i === n - 1 ? ' is-now' : ''}">${art.glyph('bc_polls_closed', { size: 14, word: label })}<small>${i < n ? 'Polls closed' : `Polls close ${esc(clock)}`}</small></li>`).join('')}</ol>`;
   // the board
   // change against dissolution: the whole House at the end, while counting only the seats decided so far
@@ -445,8 +445,8 @@ function night(arg) {
     const second = order[1]?.[0];
     const sw = second ? ((+e.swing?.[winner] || 0) - (+e.swing?.[second] || 0)) / 2 : 0;
     return `<div class="sb-night-end">${art.declared({ party: winner, words: declaredWords, names })}`
-      + `<div class="sb-night-winner">${L ? `<span class="sb-night-face">${face128(L)}</span>` : ''}${art.PARTY[winner] ? `<span class="sb-winner-rosette sb-night-rosette">${art.emblem(winner, { variant: 'rosette', size: 56 })}</span>` : ''}<p><b>${esc(L?.name || PN(winner))}</b><span>${esc(majority ? `${PN(winner)} majority, ${e.seats[winner]} seats` : `${PN(winner)}, ${e.seats[winner]} seats`)}</span></p></div>`
-      + `${second ? art.swingometer({ a: winner, b: second, swing: sw, names }) : ''}`
+      + `<div class="sb-night-pair"><div class="sb-night-winner">${L ? `<span class="sb-night-face">${face128(L)}</span>` : ''}${art.PARTY[winner] ? `<span class="sb-winner-rosette sb-night-rosette">${art.emblem(winner, { variant: 'rosette', size: 56 })}</span>` : ''}<p><b>${esc(L?.name || PN(winner))}</b><span>${esc(majority ? `${PN(winner)} majority, ${e.seats[winner]} seats` : `${PN(winner)}, ${e.seats[winner]} seats`)}</span></p></div>`
+      + `${second ? art.swingometer({ a: winner, b: second, swing: sw, names }) : ''}</div>`
       + `<section class="sb-panel"><h2>The new House</h2>${art.seatArc(e.seats, { total: 282, majority: 142, names })}</section></div>`;
   })() : '';
   const keys = done
