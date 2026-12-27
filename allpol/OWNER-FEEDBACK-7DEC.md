@@ -67,3 +67,20 @@ What this means for builders:
 - Art made ahead of time and committed to the repository may be generated with the Canva image generator. The owner has approved this.
 - Art made live during play: the server supports Gemini, OpenAI and Grok (xAI). Assume the owner will set keys for all three (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `XAI_API_KEY`, as secrets, never in files). The server chooses the provider that makes most sense for each kind of image (quality for the style, price, speed, what the provider allows), and falls back to the next provider whose key is set when one fails or refuses, then to drawn art. The choice is a table in one place so it can be changed without touching callers.
 - No generated image depicts or resembles a real person. Generated images carry no lettering. Player-typed text never reaches an image prompt. A spend cap applies.
+
+## Owner note, 27 December: realism, interaction and music
+
+The owner's words:
+
+> I want you to take the visual and interactive stylings of the game to the next level, make it far more realistic, less cartoony, I want it to be a visually stunning game. Add in music as well.
+
+What this means for builders:
+
+- This is now the art direction. Where it conflicts with the "Period Print" drawn look of 14–15 December (design/STYLE.md), this note wins. The drawn cuts, poster-style faces, caricatures, flat vector scenes and sticker-like icons are what the owner is calling cartoony.
+- Realistic means it looks photographed or physically real: photographic imagery, real materials under real light (paper, wood, brass, leather, glass, newsprint, a 1979 television picture), believable period objects, and faces that look like photographs of people. It does not mean flat illustration with a texture on top.
+- Visually stunning is a requirement, not a hope. Ambition counts: depth, light, atmosphere, time of day and season, cinematic staging of the big moments (election night, the House, a swearing-in, a convention).
+- Interactive stylings: the game should feel physical and alive to use. Screens change like scenes, objects respond to touch, the big moments are staged, and nothing feels like filling in a web form. Every interaction must still work by keyboard, on a phone, and with reduced motion.
+- Music: the game has an original score and sound. Music is written for this game; it never imitates an existing theme or recording. Existing tunes are used only when the composition is in the public domain and the recording is our own. The player can turn music and sound down or off at any time, and the choice is remembered. Nothing plays before the player's first tap or key press.
+- The earlier rules still hold: text is always readable (no black on black, contrast checked), no dead buttons, position-correct forums, English only with French names kept, no online/offline or AI status shown, never remind the player it is alternate history, Canadian date style, and the game books nothing for the player. "Minimal design" now means uncluttered and easy to read, not plain.
+- Pictures: no generated image depicts or resembles a real person, generated images carry no lettering, player-typed text never reaches an image prompt, and a spend cap applies. A generated face is never given to a real person. Every picture or sound that comes from outside (an archive, a library, a sample set) is recorded with its author, source and licence in assets/CREDITS.md, and only public-domain, CC0 or attribution-style licences that allow this use are accepted.
+- Nothing from this work goes to main or the live game until the owner approves. All of it is committed to the branch `realism`.
