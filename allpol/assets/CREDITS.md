@@ -1,28 +1,94 @@
-# AllPol art credits
+# AllPol credits
 
-## Original art
+Every picture and sound in AllPol is listed here with who made it, where it came from, its licence and what was changed. The list is written by a tool from one record kept beside each file, so nothing ships without an entry.
 
-Apart from the four party logos (see "Party logos" below), every picture in AllPol is original to the project and generated in code (`allpol/art/`): the poster-style portraits, maps, the House of Commons chamber, newspaper nameplates, broadcast title cards, editorial cartoons, badges, stamps and other illustrations. The game ships no photographs.
+## What the game is made of
 
-Portraits of real public figures are affectionate poster-style likenesses drawn from the code's own shapes. They exaggerate only neutral features (head size, chin, jaw, ears, brows, hairline, glasses, smile, jowls), with a cap, and never skin tone or features tied to ethnicity. Skin is always drawn from one natural palette.
+- **Photographs of real places** come from archives and libraries under open licences. Only four kinds are accepted, as the source's own record states them: public domain, CC0, CC BY and CC BY-SA. Each entry names the author, the source page, the licence, the licence our own cropped and graded file is offered under, and what we changed. A graded crop of a share-alike photograph is offered under that same licence.
+- **Renders and textures** are made for the game by the scripts in `allpol/tools/`: the paper, leather, wood, brass and film-grain tiles from noise alone, and the desk and window plates in Blender. They are original to the project. Where a render contains an outside photograph (the view behind the office window), that photograph has its own line.
+- **Generated pictures** of invented people and generic scenes are made on our own machine by an open model, from fixed prompts in the repository. They depict no real person and no real building, and carry no lettering. Each entry names the model, its licence, the checkpoint, the prompt and the seed, and the two people who looked at it.
+- **Music and sound** are composed and rendered for the game. Each entry names the sample sets used and their licences. A recording from outside is listed like a photograph.
+- **Drawing made in code** under `allpol/art/` (the printed maps, the seating plan of the House, newspaper nameplates, broadcast title cards and the older drawn pictures still in use) is original to the project.
+
+No real person is ever generated, drawn or altered. A real building is only ever shown by a real photograph.
 
 ## Real names, original pictures
 
-The game names real 1979 newspapers, magazines and broadcasters. Their nameplates and title cards in AllPol are our own period-style lettering and ornaments: no outlet's logo, wordmark, typeface artwork or emblem is copied or traced. The four 1979 parties are shown with their real logos of the period (see "Party logos" below). Every newspaper page carries the line "AllPol: a work of fiction", and the stories, quotes and cartoons in them are game inventions, not those outlets' work. Poll numbers are simulated; when the game shows a real polling firm's name, the figures are still game inventions.
+The game names real 1979 newspapers, magazines and broadcasters. Their nameplates and title cards in AllPol are our own period-style lettering and ornaments: no outlet's logo, wordmark, typeface artwork or emblem is copied or traced. The four 1979 parties are shown with their real logos of the period (see "Party logos" below). Every newspaper page carries the line "AllPol: a work of fiction", and the stories and quotes in them are game inventions, not those outlets' work. Poll numbers are simulated; when the game shows a real polling firm's name, the figures are still game inventions.
+
+## In this build
+
+14 recorded items: 0 photographs, 0 photographs under share-alike, 14 renders and textures, 0 generated pictures, 0 pieces of music and sound.
+
+Share-alike: 0 of the recorded items are under a share-alike licence, and so is one party logo (`pc.png`).
+
+## Photographs
+
+Real photographs under public domain, CC0 or CC BY terms, as each source states them. Our cropped and graded files are offered under the terms shown.
+
+None in this build.
+
+## Photographs under share-alike
+
+Real photographs under a CC BY-SA licence. Our cropped and graded file of each is offered under that same licence.
+
+None in this build.
+
+## Renders and textures
+
+Made for the game by the scripts in allpol/tools/. Original to the project; an outside photograph inside a render has its own line.
+
+| Picture | What | Author | Source | Licence | Changes |
+|---|---|---|---|---|---|
+| `bond` | Bond paper grain (the older 256 px tile, kept until its last use is removed) | AllPol project | `tools/art/grain.mjs` | Original to the project | None: made from noise by the script; no outside image |
+| `canary` | Canary paper grain (the older 256 px tile, kept until its last use is removed) | AllPol project | `tools/art/grain.mjs` | Original to the project | None: made from noise by the script; no outside image |
+| `film-grain` | Film grain (the live layer over stage plates) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `leather-green` | Green desk leather | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `manila` | Manila paper grain (the older 256 px tile, kept until its last use is removed) | AllPol project | `tools/art/grain.mjs` | Original to the project | None: made from noise by the script; no outside image |
+| `metal-brass` | Brushed brass (the one plate a screen may have) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `newsprint` | Newsprint grain (the older 256 px tile, kept until its last use is removed) | AllPol project | `tools/art/grain.mjs` | Original to the project | None: made from noise by the script; no outside image |
+| `paper-carbon` | Carbon-copy tissue | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `paper-card` | Index card stock (card tabs, seat cards, the seating plan) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `paper-fine` | Fine paper fibre (bond, pink, canary and carbon stocks) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `paper-kraft` | Manila and kraft fibre (dossiers, folders, envelopes) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `paper-newsprint` | Coarse newsprint with flecks (newspapers, the telex roll) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+| `pink` | Pink slip paper grain (the older 256 px tile, kept until its last use is removed) | AllPol project | `tools/art/grain.mjs` | Original to the project | None: made from noise by the script; no outside image |
+| `wood-walnut` | Walnut (the edge band on wide screens) | AllPol project | `tools/tex/textures.py` | Original to the project | None: made from noise by the script; no outside image |
+
+## Generated pictures
+
+Made on our own machine by an open model from fixed prompts. They depict no real person and no real building, and carry no lettering. Two people looked at every one.
+
+None in this build.
+
+## Music and sound
+
+Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.
+
+None in this build.
 
 ## Party logos
 
-The game identifies the four 1979 federal parties by their real logos of the period, in `allpol/assets/logos/`. They are the parties' marks, used only to identify the parties; AllPol is not affiliated with or endorsed by any party.
+The game identifies the four 1979 federal parties by their real logos of the period, in `allpol/assets/logos/`. They are the parties' marks, used only to identify the parties; AllPol is not affiliated with or endorsed by any party. Trademark rights, where they still exist, belong to the parties or their successors.
 
-| File | Logo | Source | Terms stated at the source |
-|---|---|---|---|
-| `pc.png` | Progressive Conservative Party of Canada, 1968–1988 | Wikimedia Commons, `File:PC Party logo, 1968-1988.svg`, drawn by Fer1997 | CC BY-SA 4.0 |
-| `lib.png` | Liberal Party of Canada, 1968 | Wikimedia Commons, `File:Liberal Party logo 1968.svg` | Public domain (simple text and shapes) |
-| `ndp.png` | New Democratic Party, 1974–1984 | Wikimedia Commons, `File:NDP logo, 1974-1984.svg` | Public domain (simple text and shapes) |
-| `sc.png` | Social Credit Party of Canada, 1979–80 elections | English Wikipedia, `File:Social Credit fed logo 79-80.svg` | Copyrighted logo, shown on Wikipedia as fair use for identification |
-
-The PNG files are Wikimedia's 500-pixel renderings of those drawings, unaltered. Trademark rights, where they still exist, belong to the parties or their successors.
+| File | What | Author | Source | Licence | Changes |
+|---|---|---|---|---|---|
+| `pc.png` | Progressive Conservative Party of Canada logo, 1968–1988 | The party's mark; drawn by Fer1997 | Wikimedia Commons, `File:PC Party logo, 1968-1988.svg` | CC BY-SA 4.0 | Wikimedia's 500-pixel rendering of the drawing, unaltered |
+| `lib.png` | Liberal Party of Canada logo, 1968 | The party's mark; the drawing's uploader is named on the source page | Wikimedia Commons, `File:Liberal Party logo 1968.svg` | Public domain (simple text and shapes) | Wikimedia's 500-pixel rendering of the drawing, unaltered |
+| `ndp.png` | New Democratic Party logo, 1974–1984 | The party's mark; the drawing's uploader is named on the source page | Wikimedia Commons, `File:NDP logo, 1974-1984.svg` | Public domain (simple text and shapes) | Wikimedia's 500-pixel rendering of the drawing, unaltered |
+| `sc.png` | Social Credit Party of Canada logo, 1979–80 elections | The party's mark; the drawing's uploader is named on the source page | English Wikipedia, `File:Social Credit fed logo 79-80.svg` | Copyrighted logo, shown on Wikipedia as fair use for identification | Wikimedia's 500-pixel rendering of the drawing, unaltered |
 
 ## Fonts
 
-Web fonts are loaded from Google Fonts under the SIL Open Font License: Archivo (variable width and weight) for the chrome, labels, numerals and broadcast graphics; Newsreader for everything meant to be read; Courier Prime for typed things; and UnifrakturMaguntia for the blackletter nameplates of the classic broadsheets. Every use has a system-font fallback.
+Web fonts are loaded from Google Fonts in one request. Every use has a system-font fallback.
+
+| Family | Used for | Author | Source | Licence | Changes |
+|---|---|---|---|---|---|
+| Archivo | Labels, keys, numerals, brass and broadcast graphics | Omnibus-Type | Google Fonts, https://fonts.google.com/specimen/Archivo | SIL Open Font License 1.1 | None |
+| Newsreader | Everything meant to be read | Production Type | Google Fonts, https://fonts.google.com/specimen/Newsreader | SIL Open Font License 1.1 | None |
+| Courier Prime | Everything typed: memoranda, slips, telex, card tabs | Alan Dague-Greene | Google Fonts, https://fonts.google.com/specimen/Courier+Prime | SIL Open Font License 1.1 | None |
+| UnifrakturMaguntia | Blackletter nameplates of the classic broadsheets | j. 'mach' wust | Google Fonts, https://fonts.google.com/specimen/UnifrakturMaguntia | SIL Open Font License 1.1 | None |
+
+## About this file
+
+This file and `credits.json` are written by `allpol/tools/credits/build.mjs` from the record kept beside each asset (`items/<id>.json`) and from `allpol/assets/credits/static.md`. To change a credit, change the record and run the tool.

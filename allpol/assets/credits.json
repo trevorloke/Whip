@@ -1,0 +1,427 @@
+{
+  "v": 1,
+  "licences": [
+    "public domain",
+    "CC0",
+    "CC BY",
+    "CC BY-SA",
+    "original to the project",
+    "generated on our own machine"
+  ],
+  "people_layer": false,
+  "counts": {
+    "records": 14,
+    "share_alike": 0,
+    "share_alike_ids": [],
+    "share_alike_logos": 1,
+    "groups": {
+      "photographs": 0,
+      "photographs-share-alike": 0,
+      "renders-textures": 14,
+      "generated": 0,
+      "music-sound": 0,
+      "party-logos": 4,
+      "fonts": 4
+    }
+  },
+  "groups": [
+    {
+      "id": "photographs",
+      "title": "Photographs",
+      "note": "Real photographs under public domain, CC0 or CC BY terms, as each source states them. Our cropped and graded files are offered under the terms shown.",
+      "rows": []
+    },
+    {
+      "id": "photographs-share-alike",
+      "title": "Photographs under share-alike",
+      "note": "Real photographs under a CC BY-SA licence. Our cropped and graded file of each is offered under that same licence.",
+      "rows": []
+    },
+    {
+      "id": "renders-textures",
+      "title": "Renders and textures",
+      "note": "Made for the game by the scripts in allpol/tools/. Original to the project; an outside photograph inside a render has its own line.",
+      "rows": [
+        {
+          "id": "bond",
+          "kind": "texture",
+          "title": "Bond paper grain (the older 256 px tile, kept until its last use is removed)",
+          "author": "AllPol project",
+          "source": "tools/art/grain.mjs",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "bond.webp"
+          ]
+        },
+        {
+          "id": "canary",
+          "kind": "texture",
+          "title": "Canary paper grain (the older 256 px tile, kept until its last use is removed)",
+          "author": "AllPol project",
+          "source": "tools/art/grain.mjs",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "canary.webp"
+          ]
+        },
+        {
+          "id": "film-grain",
+          "kind": "texture",
+          "title": "Film grain (the live layer over stage plates)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "film-grain.avif",
+            "film-grain.webp"
+          ]
+        },
+        {
+          "id": "leather-green",
+          "kind": "texture",
+          "title": "Green desk leather",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "leather-green.avif",
+            "leather-green.webp"
+          ]
+        },
+        {
+          "id": "manila",
+          "kind": "texture",
+          "title": "Manila paper grain (the older 256 px tile, kept until its last use is removed)",
+          "author": "AllPol project",
+          "source": "tools/art/grain.mjs",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "manila.webp"
+          ]
+        },
+        {
+          "id": "metal-brass",
+          "kind": "texture",
+          "title": "Brushed brass (the one plate a screen may have)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "metal-brass.avif",
+            "metal-brass.webp"
+          ]
+        },
+        {
+          "id": "newsprint",
+          "kind": "texture",
+          "title": "Newsprint grain (the older 256 px tile, kept until its last use is removed)",
+          "author": "AllPol project",
+          "source": "tools/art/grain.mjs",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "newsprint.webp"
+          ]
+        },
+        {
+          "id": "paper-carbon",
+          "kind": "texture",
+          "title": "Carbon-copy tissue",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "paper-carbon.avif",
+            "paper-carbon.webp"
+          ]
+        },
+        {
+          "id": "paper-card",
+          "kind": "texture",
+          "title": "Index card stock (card tabs, seat cards, the seating plan)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "paper-card.avif",
+            "paper-card.webp"
+          ]
+        },
+        {
+          "id": "paper-fine",
+          "kind": "texture",
+          "title": "Fine paper fibre (bond, pink, canary and carbon stocks)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "paper-fine.avif",
+            "paper-fine.webp"
+          ]
+        },
+        {
+          "id": "paper-kraft",
+          "kind": "texture",
+          "title": "Manila and kraft fibre (dossiers, folders, envelopes)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "paper-kraft.avif",
+            "paper-kraft.webp"
+          ]
+        },
+        {
+          "id": "paper-newsprint",
+          "kind": "texture",
+          "title": "Coarse newsprint with flecks (newspapers, the telex roll)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "paper-newsprint.avif",
+            "paper-newsprint.webp"
+          ]
+        },
+        {
+          "id": "pink",
+          "kind": "texture",
+          "title": "Pink slip paper grain (the older 256 px tile, kept until its last use is removed)",
+          "author": "AllPol project",
+          "source": "tools/art/grain.mjs",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "pink.webp"
+          ]
+        },
+        {
+          "id": "wood-walnut",
+          "kind": "texture",
+          "title": "Walnut (the edge band on wide screens)",
+          "author": "AllPol project",
+          "source": "tools/tex/textures.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None: made from noise by the script; no outside image",
+          "date": null,
+          "files": [
+            "wood-walnut.avif",
+            "wood-walnut.webp"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "generated",
+      "title": "Generated pictures",
+      "note": "Made on our own machine by an open model from fixed prompts. They depict no real person and no real building, and carry no lettering. Two people looked at every one.",
+      "rows": []
+    },
+    {
+      "id": "music-sound",
+      "title": "Music and sound",
+      "note": "Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.",
+      "rows": []
+    },
+    {
+      "id": "party-logos",
+      "title": "Party logos",
+      "note": "The four parties' real logos of the period, used only to identify the parties.",
+      "rows": [
+        {
+          "id": "pc.png",
+          "kind": "logo",
+          "title": "Progressive Conservative Party of Canada logo, 1968–1988",
+          "author": "The party's mark; drawn by Fer1997",
+          "source": "Wikimedia Commons, File:PC Party logo, 1968-1988.svg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Wikimedia's 500-pixel rendering of the drawing, unaltered",
+          "date": null,
+          "files": [
+            "pc.png"
+          ]
+        },
+        {
+          "id": "lib.png",
+          "kind": "logo",
+          "title": "Liberal Party of Canada logo, 1968",
+          "author": "The party's mark; the drawing's uploader is named on the source page",
+          "source": "Wikimedia Commons, File:Liberal Party logo 1968.svg",
+          "licence": "Public domain (simple text and shapes)",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Wikimedia's 500-pixel rendering of the drawing, unaltered",
+          "date": null,
+          "files": [
+            "lib.png"
+          ]
+        },
+        {
+          "id": "ndp.png",
+          "kind": "logo",
+          "title": "New Democratic Party logo, 1974–1984",
+          "author": "The party's mark; the drawing's uploader is named on the source page",
+          "source": "Wikimedia Commons, File:NDP logo, 1974-1984.svg",
+          "licence": "Public domain (simple text and shapes)",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Wikimedia's 500-pixel rendering of the drawing, unaltered",
+          "date": null,
+          "files": [
+            "ndp.png"
+          ]
+        },
+        {
+          "id": "sc.png",
+          "kind": "logo",
+          "title": "Social Credit Party of Canada logo, 1979–80 elections",
+          "author": "The party's mark; the drawing's uploader is named on the source page",
+          "source": "English Wikipedia, File:Social Credit fed logo 79-80.svg",
+          "licence": "Copyrighted logo, shown on Wikipedia as fair use for identification",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Wikimedia's 500-pixel rendering of the drawing, unaltered",
+          "date": null,
+          "files": [
+            "sc.png"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fonts",
+      "title": "Fonts",
+      "note": "Web fonts loaded from Google Fonts.",
+      "rows": [
+        {
+          "id": "Archivo",
+          "kind": "font",
+          "title": "Archivo: Labels, keys, numerals, brass and broadcast graphics",
+          "author": "Omnibus-Type",
+          "source": "Google Fonts, https://fonts.google.com/specimen/Archivo",
+          "licence": "SIL Open Font License 1.1",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None",
+          "date": null,
+          "files": []
+        },
+        {
+          "id": "Newsreader",
+          "kind": "font",
+          "title": "Newsreader: Everything meant to be read",
+          "author": "Production Type",
+          "source": "Google Fonts, https://fonts.google.com/specimen/Newsreader",
+          "licence": "SIL Open Font License 1.1",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None",
+          "date": null,
+          "files": []
+        },
+        {
+          "id": "Courier Prime",
+          "kind": "font",
+          "title": "Courier Prime: Everything typed: memoranda, slips, telex, card tabs",
+          "author": "Alan Dague-Greene",
+          "source": "Google Fonts, https://fonts.google.com/specimen/Courier+Prime",
+          "licence": "SIL Open Font License 1.1",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None",
+          "date": null,
+          "files": []
+        },
+        {
+          "id": "UnifrakturMaguntia",
+          "kind": "font",
+          "title": "UnifrakturMaguntia: Blackletter nameplates of the classic broadsheets",
+          "author": "j. 'mach' wust",
+          "source": "Google Fonts, https://fonts.google.com/specimen/UnifrakturMaguntia",
+          "licence": "SIL Open Font License 1.1",
+          "licence_class": null,
+          "licence_url": null,
+          "our_file": null,
+          "changes": "None",
+          "date": null,
+          "files": []
+        }
+      ]
+    }
+  ]
+}
