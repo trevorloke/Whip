@@ -38,7 +38,7 @@ let mock, wrangler, persist;
 before(async () => {
   mock = await startMockAnthropic();
   persist = mkdtempSync(path.join(tmpdir(), 'allpol-online-'));
-  const bindings = { ANTHROPIC_API_KEY: 'not-a-real-key', TOKEN_SECRET: 'x'.repeat(48), ANTHROPIC_BASE_URL: mock.url, ALLOW_LOCALHOST: 'true', SESSIONS_PER_IP_DAILY: '100', HEARTBEAT_SECONDS: '10' };
+  const bindings = { ANTHROPIC_API_KEY: 'not-a-real-key', TOKEN_SECRET: 'x'.repeat(48), ANTHROPIC_BASE_URL: mock.url, ALLOW_LOCALHOST: 'true', SESSIONS_PER_IP_DAILY: '100', HEARTBEAT_SECONDS: '2' };
   const args = ['wrangler', 'pages', 'dev', '.', '--port', String(PORT), '--inspector-port', String(PORT + 1000), '--ip', '127.0.0.1', '--persist-to', persist];
   for (const [k, v] of Object.entries(bindings)) args.push('--binding', `${k}=${v}`);
   wrangler = spawn('npx', args, { cwd: ROOT, env: { ...process.env, NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost', WRANGLER_SEND_METRICS: 'false' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
@@ -190,99 +190,3 @@ for (const width of [390, 1280]) {
     assert.deepEqual(problems, [], problems.join('\n'));
   });
 }
-
-/** A new game with the game master in, for the tests below. */
-async function newGame(page) {
-  await page.goto(`http://127.0.0.1:${PORT}/allpol/?gm=auto&seed=7`);
-  await page.waitForFunction(() => globalThis.__ALLPOL__?.server?.ok === true);
-  await page.click('[data-action="new-game"]');
-  await page.waitForSelector('.ui-life');
-  await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
-  await page.evaluate(() => { location.hash = '#new/full/5'; });
-  await page.waitForSelector('.ui-poster');
-  await page.click('[data-action="take-oath"]');
-  await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
-  await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
-}
-/** The upstream requests for the end of a turn, since `from`. */
-const turnsSince = (from) => mock.requests.slice(from).filter((r) => JSON.stringify(r.params.messages).includes('kind=\\"world_turn\\"'));
-
-// The live service refused every end-of-fortnight call with a 400 (December 2026), and the game wrote the turn from
-// its own engine without a word. Now the server asks once more in a plain form, and the game must take that answer.
-test('the end of a turn is still written by the game master when the service refuses the reply schema', { timeout: 300000 }, async () => {
-  const browser = await chromium.launch();
-  try {
-    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-    page.setDefaultTimeout(30000);
-    const problems = [];
-    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
-    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
-    const record = []; // what the browser's own network record holds for the end-of-turn call
-    page.on('response', (r) => { if (r.url().endsWith('/gm/world_turn')) record.push(r.text()); });
-    await newGame(page);
-
-    mock.markers = 'MOCK_400_SCHEMA';
-    const from = mock.requests.length;
-    await page.evaluate(() => { location.hash = '#office/end'; });
-    await page.click('[data-action="commit-week"]');
-    await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 60000 });
-    await page.waitForSelector('.ui-wrap');
-
-    const turns = turnsSince(from);
-    assert.deepEqual(turns.map((r) => Boolean(r.params.output_config.format)), [true, false], 'the enforced form, then the plain form');
-    const result = (await Promise.all(record)).join('').split('\n\n').find((b) => b.startsWith('event: result'));
-    const data = JSON.parse(result.slice(result.indexOf('{')));
-    assert.equal(data.valid, true);
-    assert.equal(data.refused_first.message, 'Schema is too complex for compilation.');
-    const state = await page.evaluate(() => JSON.stringify(globalThis.__ALLPOL__.game.state));
-    assert.ok(state.includes('The government counts heads; the opposition counts days.'), 'the game used the game master\'s turn');
-    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.gmStatus().mode), 'remote');
-    for (const text of [state, await page.evaluate(() => document.body.textContent)]) assert.doesNotMatch(text, /too complex for compilation|refused_first|invalid_request_error/, 'the reason is neither shown nor saved');
-    assert.deepEqual(problems, [], problems.join('\n'));
-  } finally { mock.markers = ''; await browser.close().catch(() => {}); }
-});
-
-// The server holds a player to one call at a time, and needs a heartbeat or two to see that a player has left. Here a
-// heartbeat is due every 10 s (5 s on the live site), so the reloaded page meets the lock of the turn it gave up.
-test('a page reloaded in the middle of the end of a turn still gets the turn from the game master', { timeout: 300000 }, async () => {
-  const browser = await chromium.launch();
-  try {
-    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
-    page.setDefaultTimeout(30000);
-    const answers = [];
-    page.on('response', (r) => { if (r.url().endsWith('/gm/world_turn')) answers.push(r.status()); });
-    await newGame(page);
-    await page.waitForTimeout(1500); // the game saves itself
-    const endTurn = async () => { await page.evaluate(() => { location.hash = '#office/end'; }); await page.click('[data-action="commit-week"]'); };
-
-    mock.markers = 'MOCK_SLOW_60000';
-    const from = mock.requests.length;
-    await endTurn();
-    for (let i = 0; i < 300 && !turnsSince(from).length; i++) await page.waitForTimeout(100);
-    assert.equal(turnsSince(from).length, 1, 'the game master is writing the turn');
-    await page.waitForTimeout(500);
-    await page.reload();
-    mock.markers = '';
-    await page.waitForFunction(() => !!globalThis.__ALLPOL__);
-    await page.evaluate(() => { location.hash = '#title'; });
-    await page.click('[data-action="continue"]');
-    await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
-    answers.length = 0;
-    await endTurn();
-    await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 120000 });
-    await page.waitForSelector('.ui-wrap');
-
-    const busy = answers.filter((x) => x === 429).length;
-    console.log(`  after the reload the server answered: ${answers.join(', ')}`);
-    assert.ok(busy > 0, 'the server still held the first call, so this test saw what it is for');
-    assert.deepEqual(answers, [...Array(busy).fill(429), 200]);
-    const wrap = await page.evaluate(() => globalThis.__ALLPOL__.game.state.lastWrap.source);
-    assert.equal(wrap, 'remote', 'the game master wrote the turn');
-    assert.doesNotMatch(await page.evaluate(() => document.body.textContent), /game master is still on|request_in_flight|still running/, 'and the player is told nothing about it');
-  } finally { mock.markers = ''; await browser.close().catch(() => {}); }
-});
-
-test('no request to the mock upstream broke a documented rule of the real service', () => {
-  assert.ok(mock.requests.length > 0);
-  assert.deepEqual(mock.violations, []);
-});

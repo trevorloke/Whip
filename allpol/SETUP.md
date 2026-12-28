@@ -141,7 +141,7 @@ key before sharing the game with anyone else.
    deletes the old `_worker.js/` first: while it exists, `wrangler pages functions
    build` silently re-bundles it instead of `functions/`). While
    `_worker.js/` exists Pages ignores `functions/`, so a stale bundle means the
-   old server keeps running (`npm test` fails then). (Alternative: set the build command to `npm ci`,
+   old server keeps running. (Alternative: set the build command to `npm ci`,
    delete `_worker.js/`, and Pages will bundle `functions/` itself.)
 7. **Deploying = pushing to `main`.** Every push to `main` rebuilds the site and
    the API together. There is no `wrangler deploy` step. Then open

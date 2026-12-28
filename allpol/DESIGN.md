@@ -2881,7 +2881,7 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 | `judge` | Any player document: press release, speech, caucus remark, letter, op-ed, memo, story, column, convention speech, eulogy, trial defence | `medium` (`low` if lever b passes evals) | Streamed upstream; the player sees an in-world wait card | `JudgeResult` |
 | `qp_exchange` | A QP slot, scrum or all-candidates exchange | `medium` | `minister_reply` comes first in the schema and is shown as it parses; the score follows | `QPResult` |
 | `npc_turn` | One exchange in a one-to-one thread (phone call, note, meeting, letter, cabinet scene or deal), or one round of a group thread (§11A) | `low` | Yes: `reply` comes first in the schema and is parsed incrementally | `NpcReply` |
-| `world_turn` | End of week (quiet weeks bundled 2–4 per call) | `medium` | A progress line, then the result | `WorldTurn` |
+| `world_turn` | End of week (quiet weeks bundled 2–4 per call) | `high` | A progress line, then the result | `WorldTurn` |
 | `narrate` | Election night, convention ballots, budget night, the 13 Dec vote, a referendum night (the outcome is already computed) | `low` | Yes, plain text | Text with `[[RIDING:id]]` markers |
 | `compact` | Every 13 weeks, or on memory overflow | `low` | No | `Compaction` |
 | `bio_check` | Once, at creation | `low` | No | Flags only |
@@ -2889,7 +2889,7 @@ Every request is **stateless and rebuilt from the save**. There is no long-runni
 
 **API settings** (checked against the current Claude API reference; verify exact SDK names when implementing):
 - Model `claude-opus-5-5`, with `thinking: {type: "adaptive"}`.
-- Thinking cannot be disabled on Opus 5.5; effort is the dial (default `medium`). **Effort is pinned at `medium` at the top level for every kind**, because a top-level effort change always invalidates the messages cache and, on some models, the system cache too. Kinds that need another level (`low` today; `high` for `forecast` when it is built) set it with an effort-only mid-conversation system message (`content: []` with `output_config: {effort}`; beta `mid-conversation-output-config-2026-07-01`, supported on Opus 5.5 with thinking on), placed after the cached prefix.
+- Thinking cannot be disabled on Opus 5.5; effort is the dial (default `medium`). **Effort is pinned at `medium` at the top level for every kind**, because a top-level effort change always invalidates the messages cache and, on some models, the system cache too. Kinds that need `low` or `high` set it with an effort-only mid-conversation system message (`content: []` with `output_config: {effort}`; beta `mid-conversation-output-config-2026-07-01`, supported on Opus 5.5 with thinking on), placed after the cached prefix.
 - Forced `tool_choice` returns a 400 on Opus 5.5. All structured results use **structured outputs** (`output_config.format` with a JSON schema), and every result is validated again in code.
 - Per-turn GM instructions (week, the NPCs present, menus) go in a **mid-conversation `role: "system"` message**. It is an operator channel the player cannot forge, and it keeps the cached prefix intact.
 - Always check `stop_reason`. For `npc_turn`, `world_turn` and `narrate`, enable the server-side refusal fallback (beta `server-side-fallback-2026-07-01`, `fallbacks: "default"`) and record which model answered. **The judge never falls back**: another model would silently change its calibration (§13.8), and would start with a cold cache. A judge refusal goes to the desk-mode heuristic plus "Hold for GM", and is logged.
@@ -3296,7 +3296,7 @@ Limits are kept in a Durable Object per player, so the counters are exact.
 - **Per IP:** 60 unauthenticated requests an hour; 5 new sessions a day.
 - **New anonymous sessions** start at $0.30 a day until they have 3 days of history or verify an email magic link.
 - **Global ceilings in two pools**, established players and new sessions. With a $10 per-player cap, the established pool must be sized to the expected number of daily players (for example about $3 × expected daily actives, since most players spend $1–5 a day), and the new pool kept small (for example $10 a day); the owner sets both (§17, Q8). The new pool trips first and alone, so abusers rotating sessions cannot force every player into desk mode. When a pool is exhausted its players get desk mode and the owner gets an alert.
-- **`max_tokens` per kind:** judge 6k, QP 6k, NPC 3k, world 32k (at effort `medium`), narrate 16k, compact 4k, forecast 12k. All calls are streamed upstream.
+- **`max_tokens` per kind:** judge 6k, QP 6k, NPC 3k, world 24k (it can run at effort `high`), narrate 16k, compact 4k, forecast 12k. All calls are streamed upstream.
 - **Hosting:** Workers Paid ($5 a month). The free plan's CPU limits are too tight for SSE parsing and validation of long outputs.
 
 ### 14.4 Request shape (illustrative; verify against the SDK when implementing)

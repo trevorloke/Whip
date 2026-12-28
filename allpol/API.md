@@ -63,7 +63,7 @@ Kinds (DESIGN §13.2):
 | `judge` | JSON (judge schema) | medium | 6000 | no | never |
 | `qp_exchange` | JSON (QP schema) | medium | 6000 | yes | never |
 | `npc_turn` | JSON (NPC, or NPC group if `group: true`) | low | 3000 | yes | Opus 5* |
-| `world_turn` | JSON (world schema) | medium | 32000 | no | Opus 5* |
+| `world_turn` | JSON (world schema) | high | 24000 | no | Opus 5* |
 | `narrate` | plain text | low | 16000 | yes | Opus 5* |
 | `compact` | JSON (compaction schema) | low | 4000 | no | never |
 | `bio_check` | JSON (`{flags}`) | low | 2000 | no | never |
@@ -131,44 +131,22 @@ is an outcome the engine computed, strings in `recent` and `request` are at most
 role-like tokens stripped, like the player's document.
 
 The model is `claude-opus-5-5` (setting `MODEL`) with adaptive thinking, effort
-pinned at `medium` at the top level and lowered for the `low` kinds by a
-mid-conversation effort message, the bible and the campaign record behind 1-hour
-cache breakpoints, and structured outputs (`output_config.format`) for the JSON
-kinds.
-
-**One plain retry.** When Anthropic answers with HTTP 400 before the stream has
-begun, the server sends the request once more in its plainest form. The model, the
-bible, the campaign record, the data, the player's document, the instructions,
-`max_tokens` and adaptive thinking stay. It goes without `output_config.format`,
-without the fallback model, without the effort message and without any beta flag;
-the kind's own effort goes to the top level. For the JSON kinds the instructions
-end with a request for one JSON object and the schema. There is at most one such
-retry, only for a 400, never once a message has started and never when the player
-has left. A refused request costs nothing, and the reservation covers the retry.
-Nothing guarantees the shape of a plain reply, so the server repairs it before the
-usual schema check (`readPlain` in `_lib/schemas.js`): it reads past a code fence,
-takes a reply out of an object that only wraps it, drops keys the schema does not
-know and list items that do not fit, and fills a missing list with `[]`, a missing
-nullable field with `null`, and a missing top-level text, or the deck or body of a
-headline, with `""`. The `result` event and the log line carry
-`repaired: {filled, dropped}`: how many fields were filled and how many list items
-were dropped. Nothing is filled in when the reply has none of the schema's keys, or
-when its main text is missing or empty (for `world_turn`, both `world_desk` and
-`week_summary`): an empty turn would hide the desk's fuller one. A reply that still
-fails is `valid: false`, as always.
+pinned at `medium` at the top level and changed per kind by a mid-conversation
+effort message, the bible and the campaign record behind 1-hour cache
+breakpoints, and structured outputs (`output_config.format`) for the JSON kinds.
 
 **The response is `200 text/event-stream`.** Events, in order:
 
 | Event | Data |
 |---|---|
 | `meta` | `{request_id, kind, max_tokens, reserved_usd}` |
-| `heartbeat` | `{t}` every 5 s (`HEARTBEAT_SECONDS`) until `done` |
+| `heartbeat` | `{t}` every 15 s (`HEARTBEAT_SECONDS`) until `done` |
 | `progress` | `{phase: "thinking" \| "writing"}` |
 | `fallback` | `{from, to}` when the platform switched to the fallback model |
 | `delta` | `{text}`: live text, for the "live text" kinds only |
-| `result` | `{request_id, kind, stop_reason, valid, errors?, output, judgement?, served_by, fallback_used, usage, repaired?, refused_first?}` |
-| `refusal` | `{request_id, category, fallback_used, discard_partial: true, desk_mode: true, hold_for_gm, message, refused_first?}` |
-| `error` | `{request_id, error, desk_mode: true, message, upstream?, refused_first?, …}` (see below) |
+| `result` | `{request_id, kind, stop_reason, valid, errors?, output, judgement?, served_by, fallback_used, usage}` |
+| `refusal` | `{request_id, category, fallback_used, discard_partial: true, desk_mode: true, hold_for_gm, message}` |
+| `error` | `{request_id, error, desk_mode: true, message, …}` (see below) |
 | `done` | `{request_id, cost_usd, remaining_usd}`, always last |
 
 For a valid `judge` result, `judgement` is what the game would use: the code
@@ -203,18 +181,6 @@ scored at the desk.
 Stream `error` codes: `max_tokens` (with `refund_hours: true`),
 `upstream_unavailable`, `upstream_busy` (Anthropic 429/503/529),
 `upstream_error`, `internal`. All carry `desk_mode: true`.
-
-**Why Anthropic refused.** Two fields are for whoever reads the browser's network
-record. The game never shows them. `refused_first` is there only when the first
-form of the request was refused with a 400 and the plain form was sent: on
-`result` it means that the plain form answered. `upstream` is on `error` when
-Anthropic answered with an error; it is about the last request sent. Each is
-`{status, type, code, request_id, message?}`: the HTTP status, Anthropic's error
-type, error code and request id, and its message with secrets and pieces of the
-request cut out (see "No leakage"). `message` is there only for a refusal about the shape or
-size of the request (400, 413). When the refusal is about the account (credit,
-billing, usage or spend limits, an organization, a workspace, a key), only
-`{status, type}` is sent.
 
 ### GET /budget
 
@@ -348,14 +314,6 @@ the server instance for a few minutes (rate limits up to 2, caps up to 10, never
 past the reset), so repeating the call gets the same `429` without any storage
 being touched.
 
-`request_in_flight` means that this player's last call still runs. It carries
-`retry_after_s: 5` and the `retry-after` header, and it is not remembered. The
-server sees that a player has left when their stream closes, which takes a
-heartbeat or two to show. It then stops the call and frees the lock (after 6 to
-10 s in local runs), and the reservation of the lost call stays in the ledger.
-For `world_turn` the game waits as told and asks again, for 90 s in all. Every
-other kind goes to the desk at once.
-
 ## Spend accounting
 
 Every call is admitted in this order: the rate limits (`REQUESTS_PER_HOUR`,
@@ -372,8 +330,7 @@ cut to what fits; below the kind's floor the call is refused with
 `budget_exhausted`. The
 reservation is written to KV before Claude is called and replaced with the actual
 cost from `usage` (per attempt from `usage.iterations` when a fallback ran) when
-the call ends. An upstream HTTP error before the stream starts costs nothing, so
-a request that was refused and answered in its plain form is charged once;
+the call ends. An upstream HTTP error before the stream starts costs nothing;
 anything else unexplained, including a player closing the tab mid-stream, keeps
 the reservation.
 
@@ -414,8 +371,7 @@ sums over a prefix listing. Consequences:
   reserved at the 1-hour cache-write rate (twice the base rate) and output at the
   full `max_tokens`, and the 64 KB body cap limits the error. A cold bible cache
   costs one extra cache write (about $0.22 for a 28k-token bible) beyond the
-  reservation. The plain form of a retried request does not share the cache of the
-  first form, so its bible cache is cold more often.
+  reservation.
 - **Crashes:** a call that dies before settling leaves its reservation in the
   ledger (over-counts, never under-counts); a stale lock blocks that player for
   at most 10 minutes.
@@ -453,14 +409,10 @@ The Anthropic workspace spend limit is the hard backstop above all of this.
 - **Data:** the free-form data fields are bounded and stripped (see
   `POST /gm/<kind>`), so the API can't be used as a general-purpose Claude
   endpoint by sending a task as "data".
-- **No leakage:** the API key is only in the Anthropic client. An error message
-  from Anthropic is never passed through as it came: `_lib/upstream.js` cuts out
-  every secret, every stretch of the request of 20 characters or more, everything
-  after a quotation that is not a single name, and every name or id from the
-  game's data, and sends no message at all about the account (the tests check
-  that a key, a piece of the prompt or a player's text echoed back by the upstream
-  reaches neither the player nor the log). Prompts, the bible and the JSON schemas
-  are not returned by any endpoint.
+- **No leakage:** the API key is only in the Anthropic client; error messages
+  from Anthropic are never passed through (the tests check that a key echoed
+  back by the upstream never reaches the player). Prompts, the bible and the
+  JSON schemas are not returned by any endpoint.
 - **Live art upstream:** an image provider gets the composed prompt (fixed
   blocks and server-written sentences only) and size parameters, with
   `User-Agent: image-client/1.0` and no `Origin`, `Referer`, cookie or player id.
@@ -471,11 +423,8 @@ The Anthropic workspace spend limit is the hard backstop above all of this.
   `{"evt":"allpol_art", kind, status, provider, tries}`: no prompt, no key.
 - **Logging:** one JSON log line per GM call: request id, kind, a keyed hash of
   the player id, outcome, stop reason, model, token usage, cost, duration, and
-  for `judge` the six scores and the number of flags. After a refusal by
-  Anthropic: `upstream` and `refused_first` as above, with the cleaned message or,
-  for an account matter, `about: "account"`; `form: "plain"` when the plain
-  form was sent; and, when a JSON kind was answered in it, `repaired`. No player
-  text, prompt or model output is logged or stored in KV.
+  for `judge` the six scores and the number of flags. No player text, prompt or
+  model output is logged or stored in KV.
 - **Static site:** `functions/` and `node_modules/` are never served; nothing the
   site serves contains a key or a prompt (SETUP.md §3).
 
@@ -491,15 +440,7 @@ with a fake key and a local mock of the Messages API and of Turnstile's siteveri
 (`functions-test/mock-anthropic.mjs`); no real key or network is used. While
 `_worker.js/` exists, `wrangler pages dev` runs the **bundle**, not
 `functions/`: run `npm run build:worker` before testing a change, and commit
-the bundle with it. `functions-test/bundle.test.mjs` fails when the bundle is out
-of date.
-
-The mock is strict: it checks every request against the documented rules of the
-Messages API (`functions-test/api-rules.mjs`, each with its source) and answers
-400 when one is broken. Each test file ends by checking that none was, because the
-plain retry would hide it. Marker words in the data make the mock refuse
-(`MOCK_400_SCHEMA`, `MOCK_400_FALLBACKS`, `MOCK_400_ALL` and more; see the top of
-the file).
+the bundle with it.
 
 `npm run test:page` drives the unlinked smoke page (`/allpol/smoke/`) in
 Chromium at 390 px against the same mock (port 8794): session, GM ink, one

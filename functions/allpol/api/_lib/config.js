@@ -20,7 +20,7 @@ const DEFAULTS = {
   SESSIONS_PER_IP_DAILY: "5",
   REQUESTS_PER_HOUR: "120",
   REQUESTS_PER_DAY: "400",
-  HEARTBEAT_SECONDS: "5",
+  HEARTBEAT_SECONDS: "15",
   GLOBAL_CACHE_SECONDS: "10",
   LOCK_VERIFY_MS: "150",
   // Live art (API.md "Live art"). Inert until an image provider key is set; "off" is the kill switch.

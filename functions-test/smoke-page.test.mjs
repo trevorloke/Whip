@@ -197,8 +197,3 @@ test("smoke page: refusal, invalid output and an exhausted budget show the desk-
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "smoke-desk-390.png"), fullPage: true });
   assert.deepEqual(problems, []);
 });
-
-test("smoke page: no request broke a documented rule of the service", (t) => {
-  if (!chromium) return t.skip("Playwright is not installed");
-  assert.deepEqual(mock.violations, []);
-});

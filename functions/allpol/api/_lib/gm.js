@@ -4,9 +4,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { readConfig, configStatus, microsToUsd } from "./config.js";
 import { errorJson, readJson, json } from "./http.js";
 import { authenticate } from "./auth.js";
-import { parseGmBody, buildRequest, plainForm, setMaxTokens, kindOf, sanitizePlayerText } from "./request.js";
-import { validate, readPlain } from "./schemas.js";
-import { secretValues, upstreamDiagnostic } from "./upstream.js";
+import { parseGmBody, buildRequest, setMaxTokens, kindOf, sanitizePlayerText } from "./request.js";
+import { validate } from "./schemas.js";
 import { estimateTokens, reservationMicros, maxTokensWithin, messageCostMicros, usageSummary } from "./pricing.js";
 import { acquireLock, releaseLock, playerState, globalSpent, reserve, settle, startOfNextDayIso } from "./ledger.js";
 import { evaluateCaps, cappedBody, retryAfterSeconds } from "./limits.js";
@@ -150,31 +149,12 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       }
     };
     const heartbeat = setInterval(() => { send("heartbeat", { t: Date.now() }); }, cfg.heartbeatMs);
-    // The closed stream is the first sign that the player has left; a failed write comes one
-    // heartbeat later. Stop here: the host lets a call run on for 30 seconds at most after its
-    // player has gone, and a call that is cut off leaves its lock behind for ten minutes.
-    writer.closed.catch(() => {
-      clientGone = true;
-      ac.abort();
-    });
 
     let started = false;
     let charge = reserved; // unless we learn the real cost, the reservation stands
     let outcome = "error";
     let final = null;
     let logExtra = {};
-    let sent = built.params;     // the form of the request that was sent last
-    let refusedFirst = null;     // why the service refused the first form, when the plain form was sent
-    const diagnose = (err) => {
-      try {
-        return upstreamDiagnostic(err, { secrets: secretValues(env), params: sent });
-      } catch { // a fault in the cleaner must cost neither the retry nor the error event
-        const bare = { status: err.status ?? null, type: "unknown" };
-        return { log: bare, client: bare };
-      }
-    };
-    // For the client's record; the game never shows it.
-    const refusedNote = () => (refusedFirst ? { refused_first: refusedFirst.client } : {});
     try {
       await send("meta", { request_id: rid, kind, max_tokens: maxTokens, reserved_usd: microsToUsd(reserved) });
       const client = new Anthropic({
@@ -183,44 +163,27 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
         maxRetries: 2,
         timeout: 10 * 60 * 1000,
       });
-      const attempt = async (params) => {
-        sent = params;
-        const stream = client.beta.messages.stream(params, { signal: ac.signal });
-        let phase = null;
-        for await (const event of stream) {
-          if (event.type === "message_start") {
-            started = true;
-          } else if (event.type === "content_block_start") {
-            const t = event.content_block.type;
-            if (t === "fallback") {
-              await send("fallback", { from: event.content_block.from?.model ?? null, to: event.content_block.to?.model ?? null });
-            } else if ((t === "thinking" || t === "redacted_thinking") && phase !== "thinking") {
-              phase = "thinking";
-              await send("progress", { phase });
-            } else if (t === "text" && phase !== "writing") {
-              phase = "writing";
-              await send("progress", { phase });
-            }
-          } else if (event.type === "content_block_delta" && event.delta.type === "text_delta" && k.liveText) {
-            await send("delta", { text: event.delta.text });
+      const stream = client.beta.messages.stream(built.params, { signal: ac.signal });
+      let phase = null;
+      for await (const event of stream) {
+        if (event.type === "message_start") {
+          started = true;
+        } else if (event.type === "content_block_start") {
+          const t = event.content_block.type;
+          if (t === "fallback") {
+            await send("fallback", { from: event.content_block.from?.model ?? null, to: event.content_block.to?.model ?? null });
+          } else if ((t === "thinking" || t === "redacted_thinking") && phase !== "thinking") {
+            phase = "thinking";
+            await send("progress", { phase });
+          } else if (t === "text" && phase !== "writing") {
+            phase = "writing";
+            await send("progress", { phase });
           }
+        } else if (event.type === "content_block_delta" && event.delta.type === "text_delta" && k.liveText) {
+          await send("delta", { text: event.delta.text });
         }
-        return stream.finalMessage();
-      };
-      try {
-        final = await attempt(built.params);
-      } catch (err) {
-        // One plain retry. A 400 before the stream began means the service would not take
-        // the request as it was written, and it costs nothing. The same request goes once
-        // more in its plainest form, whatever the cause was. The reservation covers it: one
-        // form is refused and free, and the estimate holds the longer of the two.
-        const refused = err instanceof Anthropic.APIError && err.status === 400 && !started;
-        if (!refused || clientGone || ac.signal.aborted) throw err;
-        refusedFirst = diagnose(err);
-        logExtra.form = "plain";
-        logExtra.refused_first = refusedFirst.log;
-        final = await attempt(plainForm(built));
       }
+      final = await stream.finalMessage();
       const cost = messageCostMicros(final, built.params.model);
       if (cost !== null) charge = cost;
 
@@ -240,22 +203,17 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
           desk_mode: true,
           hold_for_gm: kind === "judge" || kind === "qp_exchange",
           message: "The game master declined this one. Your aide will handle it at the desk.",
-          ...refusedNote(),
         });
       } else if (final.stop_reason === "max_tokens") {
         outcome = "max_tokens";
-        await send("error", { request_id: rid, error: "max_tokens", desk_mode: true, refund_hours: true, message: "The game master ran long. Your aide will handle this one at the desk.", ...refusedNote() });
+        await send("error", { request_id: rid, error: "max_tokens", desk_mode: true, refund_hours: true, message: "The game master ran long. Your aide will handle this one at the desk." });
       } else {
         let output = text;
         let valid = true;
         let errors = [];
-        // A plain reply can be repaired. How much was filled in or dropped is kept, because a
-        // thin answer that counts as "ok" would otherwise look like a good one.
-        const repaired = refusedFirst && built.schema ? { filled: 0, dropped: 0 } : undefined;
-        if (repaired) logExtra.repaired = repaired;
         if (built.schema) {
           try {
-            output = repaired ? readPlain(built.schema, text, repaired) : JSON.parse(text);
+            output = JSON.parse(text);
             errors = validate(built.schema, output);
             valid = errors.length === 0;
           } catch {
@@ -295,8 +253,6 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
           served_by: servedBy,
           fallback_used: fallbackUsed,
           usage: usageSummary(final),
-          ...(repaired ? { repaired } : {}),
-          ...refusedNote(),
         });
       }
     } catch (err) {
@@ -305,14 +261,12 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
       } else if (err instanceof Anthropic.APIConnectionError) {
         outcome = "upstream_connection";
         if (!started) charge = 0;
-        await send("error", { request_id: rid, error: "upstream_unavailable", desk_mode: true, message: "The game master could not be reached. The week goes on at your desk.", ...refusedNote() });
+        await send("error", { request_id: rid, error: "upstream_unavailable", desk_mode: true, message: "The game master could not be reached. The week goes on at your desk." });
       } else if (err instanceof Anthropic.APIError) {
         // An HTTP error before the stream began is not billed; an error event
         // mid-stream keeps the reservation (the attempt may have been billed).
         outcome = `upstream_${err.status ?? "stream_error"}`;
         if (!started) charge = 0;
-        const upstream = diagnose(err);
-        logExtra.upstream = upstream.log;
         const overloaded = err.status === 429 || err.status === 529 || err.status === 503;
         await send("error", {
           request_id: rid,
@@ -320,13 +274,11 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
           status: err.status ?? null,
           desk_mode: true,
           message: overloaded ? "The game master is busy. The week goes on at your desk." : "The game master hit a problem. The week goes on at your desk.",
-          upstream: upstream.client,
-          ...refusedNote(),
         });
       } else {
         outcome = "internal_error";
         if (!started) charge = 0;
-        await send("error", { request_id: rid, error: "internal", desk_mode: true, message: "Something went wrong on our side. The week goes on at your desk.", ...refusedNote() });
+        await send("error", { request_id: rid, error: "internal", desk_mode: true, message: "Something went wrong on our side. The week goes on at your desk." });
       }
     } finally {
       clearInterval(heartbeat);
@@ -344,8 +296,7 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
         remaining_usd: microsToUsd(Math.max(0, remainingBefore - settled)),
       });
       try { await writer.close(); } catch { /* client gone */ }
-      // One log line per request: ids, numbers, the outcome and, after a refusal, the
-      // service's own reason (upstream.js). No player text, prompt or output.
+      // One log line per request: ids, numbers and outcome only. No player text, prompt or output.
       console.log(JSON.stringify({
         evt: "allpol_gm",
         rid,

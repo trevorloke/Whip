@@ -2,8 +2,7 @@
 //
 // effort:      per-kind effort. The top-level effort is pinned at "medium" for every
 //              kind (a top-level change invalidates the cache); other levels are set
-//              by an effort-only mid-conversation system message (§13.2). Today only
-//              "low" is set that way: no kind raises the effort above the top level.
+//              by an effort-only mid-conversation system message (§13.2).
 // maxTokens:   §14.3. minTokens: the smallest output budget worth calling with when
 //              the remaining budget forces max_tokens down; below it the request is
 //              refused with a desk-mode reply instead.
@@ -82,9 +81,7 @@ export const KINDS = {
     instructions: (d) => npcInstructions(d),
   },
   world_turn: {
-    // Medium, so the request has the layout of judge and qp_exchange (no effort-only
-    // message). It is also quicker: the player waits for this whole reply.
-    effort: "medium",
+    effort: "high",
     maxTokens: 32000,
     minTokens: 6000,
     fallbacks: true,
