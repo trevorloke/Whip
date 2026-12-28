@@ -142,6 +142,37 @@ test('the first sentence follows the player’s own vote, and counts him in his 
   assert.ok(even > 0, 'a tie was among them');
 });
 
+test('whoever spoke to a name is the one who is named for it, a promise is listed once, and a card says why a name has moved', () => {
+  const night = decemberNight(REC), who = night.view().people.find((p) => p.moves.some((m) => m.k === 'reach')), at = () => night.view().people.find((p) => p.id === who.id);
+  night.move(who.id, { k: 'reach' }); assert.equal(at().seenWith, '', 'the answer to the press has just said it');
+  night.night(); assert.match(at().seenWith, /Dorothy Zinck has spoken to her\./);
+  if (!night.C.mem.find((x) => x.id === who.id).pushes.some((p) => p.by === 'colleague' && !p.reach)) assert.doesNotMatch(at().seenWith, /MacIsaac/);
+  let moved = 0, pairs = 0;
+  for (const [i] of REC.votes.entries()) {
+    const n = recordedNight(REC, i);
+    const words = () => JSON.stringify(n.view()); assert.doesNotMatch(words(), /\ba [AEIOU]/, REC.votes[i].vote.id);
+    while (n.view().phase === 'evening') {
+      for (const p of n.view().people) if (!n.move(p.id, { k: 'sound' }).ok) n.move(p.id, p.moves.find((m) => m.k === 'promise' && m.can) || {});
+      n.night(); const v = n.view(); if (v.phase !== 'evening') break;
+      // five hours were five questions: they talk to him, and nobody moves without a line that says why
+      for (const p of v.people) if (p.moved) { moved++; assert.ok([...v.heard, ...v.mate.did].some((t) => t.includes(p.sir)), `${REC.votes[i].vote.id}: ${p.sir} moved to ${p.lean}; the card says ${v.heard.join(' ')}`); }
+      assert.doesNotMatch(words(), /\ba [AEIOU]/, REC.votes[i].vote.id);
+    }
+    if (n.view().phase === 'call') n.lastCall('no');
+    n.bells(); const owed = n.view().owed; assert.equal(new Set(owed.map((o) => o.to + o.line)).size, owed.length, `${REC.votes[i].vote.id}: owed once`); assert.equal(n.view().rung, true);
+  }
+  assert.ok(moved > 8, String(moved));
+  // a man who is paired has said that he stays at home: the card and the bells say the same
+  for (const [i] of REC.votes.entries()) {
+    const n = recordedNight(REC, i);
+    const said = new Set();
+    while (n.view().phase === 'evening') { for (const p of n.view().people) { const m = p.moves.find((q) => q.k === 'pair' && q.can); if (!m || !n.move(p.id, m).ok) continue; const q = n.view().people.find((x) => x.id === p.id), yes = n.C.mem.find((x) => x.id === p.id).pushes.at(-1).agreed; if (yes) { pairs++; said.add(p.id); assert.equal(q.lean, 'In the corridor', q.said); } else assert.doesNotMatch(q.said, /yours|One a side/i); } n.night(); }
+    if (n.view().phase === 'call') n.lastCall('no');
+    for (const f of n.bells().faces) if (said.has(f.id)) assert.match(f.more, { away: /did what (he|she) said/, against: /^(Last night (he|she) told you something else\.)?$/, with: /Nobody had that/ }[f.how] || /^$/);
+  }
+  assert.ok(pairs > 1, String(pairs));
+});
+
 // ------------------------------------------------------------------------------------------------ the bells, before a browser
 test('the bells: one tick for each block and no other, and no beat gives the final count before the last name', () => {
   for (const [i, x] of REC.votes.entries()) for (const how of ['side', 'away', 'against']) {

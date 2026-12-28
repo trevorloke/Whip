@@ -50,10 +50,10 @@ export function openNight(o) {
   const rival = { name: o.rival?.name || 'their whip' }, mate = { name: o.mate?.name || 'your whip' };
   const sirOf = (p) => (p.name.includes(' ') && !p.name.startsWith('your') && !p.name.startsWith('their') ? W.wordsFor(p).sir : p.name);
   const Rival = sirOf(rival), Mate = sirOf(mate);
-  const used = new Set();
+  const used = new Set(), printed = new Set();          // lines that were spoken; visits of the rival's that a card has told of
   const person = (id) => { const x = by.get(id), k = o.who?.(id) || {}; const p = { name: H.name(id), gender: x?.m.card?.gender || 'm', place: x?.m.riding?.name, ...k }; if (p.place) p.place = String(p.place).replace(/\s*—\s*/g, '—'); return { ...p, w: W.wordsFor(p) }; };
 
-  const n = { round: 0, used: 0, phase: 'evening', how: 'side', call: null, called: null, sheet: null, base: {}, now: {}, told: {}, last: null, heard: [], did: [], est0: null, odds0: null, oddsLast: null, lines: 3, reached: false };
+  const n = { round: 0, used: 0, phase: 'evening', how: 'side', call: null, called: null, sheet: null, base: {}, now: {}, told: {}, last: null, heard: [], did: [], whip: [], est0: null, odds0: null, oddsLast: null, lines: 3, reached: false };
   const log = [];
 
   // ---------------------------------------------------------------------------------------------- an evening
@@ -66,16 +66,20 @@ export function openNight(o) {
     n.did = C.mem.flatMap((x, i) => x.pushes.slice(before[i]).filter((p) => p.by === 'colleague').map((p) => ({ x, p })));
     if (r === 0) { const V = read(); n.mu0 = V.mu; n.est0 = C.paper.m; n.odds0 = V.P; n.lines = lines(V.P); n.sheet = pick(V); for (const id of n.sheet) n.base[id] = word(by.get(id)); }
     n.now = Object.fromEntries(n.sheet.map((id) => [id, word(by.get(id))]));
+    // a name that has told him where it stands, and that has moved since because its own whip had it in
+    n.whip = r ? n.sheet.filter((id) => n.now[id] !== n.base[id] && by.get(id).sounded && by.get(id).pushes.some((p) => /^dep/.test(p.by) && p.round === r)) : [];
   }
   const his = () => { if (H.otherParty) brokerEvening(H, C, -side, broker.book, n.round, { hours: brokerHours }); };
   function closeEvening() {
     if (side < 0) his();
     const knew = new Set(C.mem.flatMap((x) => x.pushes.filter((p) => heardOf(x, p))));
     R.gossip(H, C, n.round);
-    n.heard = C.mem.flatMap((x) => x.pushes.filter((p) => p.by === 'broker' && heardOf(x, p) && !(knew.has(p) && p.round < n.round)).map((p) => ({ x, p })));
+    const fresh = (f) => { const a = C.mem.flatMap((x) => x.pushes.filter((p) => p.by === 'broker' && heardOf(x, p) && !printed.has(p) && f(p)).map((p) => ({ x, p }))); a.forEach((h) => printed.add(h.p)); return a; };
+    n.heard = fresh((p) => !(knew.has(p) && p.round < n.round));
     n.base = { ...n.now };
     n.round++;
-    if (n.round < T.rounds) { openEvening(); return; }
+    // where he goes first in the evening, whoever told you where he stands tells you of it: the card says why a name has moved
+    if (n.round < T.rounds) { openEvening(); n.heard.push(...fresh((p) => p.round === n.round)); return; }
     n.now = Object.fromEntries(n.sheet.map((id) => [id, word(by.get(id))]));
     n.did = [];
     const V = read(); n.oddsLast = V.P;
@@ -90,7 +94,8 @@ export function openNight(o) {
   const read = () => reading(H, C, 'you', side, book, { round: Math.min(n.round, T.rounds) });
   const rowOf = (x, V = read()) => V.rows.find((q) => q.x === x);
   /** The word on the card. One who can only stay away is in the corridor at his nearest, however warm he is. */
-  const word = (x) => { const k = x.away ? 'gone' : W.leanKey(R.seen(H, C, x, 'you', !!x.sounded) * side, x.band); return capped(x) && (k === 'with' || k === 'firmWith') ? 'away' : k; };
+  const word = (x) => { const k = x.away ? 'gone' : W.leanKey(R.seen(H, C, x, 'you', !!x.sounded) * side, x.band); if (paired(x) && !x.sounded && k !== 'gone') return 'away'; return (capped(x) || paired(x)) && (k === 'with' || k === 'firmWith') ? 'away' : k; };
+  const paired = (x) => x.pushes.some((p) => p.agreed);   // he has said that he stays at home, as the other one does
   /** The five names: those nearest to a change of mind that would help, by the player's own reading (players.js, `sheet`). */
   function pick(V) {
     if (o.sheet) return o.sheet.filter((id) => by.has(id));
@@ -167,6 +172,7 @@ export function openNight(o) {
       rival: { who: rival.name, next: rivalNext() }, mate: { who: mate.name, did: mateLines() },
       heard: heardLines(), owed: owedLines(), cost: costLines(),
       lastCall: n.phase === 'call' ? { who: rival.name, says: n.call.says, offer: n.call.line } : null,
+      ...(n.rung ? { rung: true } : {}),
     };
   }
   const clamp = (x, a = 4, b = 96) => Math.round(R.clamp(x, a, b));
@@ -186,11 +192,11 @@ export function openNight(o) {
   function hoursLine() {
     if (n.phase !== 'evening') return '';
     const h = hoursLeft(), all = T.budget - n.used;
-    return h === 0 ? 'No hours left tonight.' : `${W.cap(W.hoursOf(h))} left tonight${all <= T.eveningHours ? ', and that is the last of them' : ''}.`;
+    return h === 0 ? 'No hours left tonight.' : `${W.cap(W.hoursOf(h))} left${all <= T.eveningHours ? ', the last of them' : ' tonight'}.`;
   }
   function personView(id, V) {
     const x = by.get(id), p = person(id), w = p.w, P = H.person(x.m), q = rowOf(x, V), key = word(x), known = !!x.sounded;
-    const seen = x.pushes.filter((e) => e.by === 'broker' && heardOf(x, e)), ours = x.pushes.filter((e) => e.by === 'colleague' && e.k !== 'reach');
+    const seen = x.pushes.filter((e) => e.by === 'broker' && heardOf(x, e)), ours = x.pushes.filter((e) => e.by === 'colleague' && !e.reach), friend = x.pushes.some((e) => e.reach && e.round < n.round);
     const pr = W.partyWord(x.m.party, o.parties);
     const promised = x.pushes.filter((e) => e.by === 'you' && e.k === 'promise');
     return {
@@ -198,7 +204,7 @@ export function openNight(o) {
       lean: W.LEAN[key], key, sure: x.away ? 'Your whip says' : known ? `${w.He} told you ${w.himself}` : x.m.party === H.party ? 'Your whip says' : 'They say', pen: x.away ? 'pencil' : known ? 'ink' : x.m.party === H.party ? 'pencil' : 'faint',
       moved: n.base[id] && n.base[id] !== key ? W.LEAN[n.base[id]] : '',
       want: known ? W.wantShort(P.wants[0], w) : '', settled: !x.away && !!q && settled(x, q), wants: known ? W.wantsLine(P.wants, w, side === H.side ? H.canProject : true) : '', putsOff: known ? W.barLine(P.bar, w) : '',
-      seenWith: [seen.length ? `${Rival} has been to see ${w.him}${seen.length > 1 ? `, ${W.num(seen.length)} times` : ''}.` : '', ours.length ? `${Mate} has spoken to ${w.him}.` : ''].filter(Boolean).join(' '),
+      seenWith: [seen.length ? `${Rival} has been to see ${w.him}${seen.length > 1 ? `, ${W.num(seen.length)} times` : ''}.` : '', ours.length ? `${Mate} has spoken to ${w.him}.` : '', friend ? `${o.reach.by} has spoken to ${w.him}.` : '', n.whip.includes(id) ? whipLine(x, `${w.His} own whip`, w.him) : ''].filter(Boolean).join(' '),
       note: x.away ? '' : q && settled(x, q) ? (capped(x) ? `${w.He} will not cross the floor. In the corridor is as near as ${w.he} comes.` : `${w.He} is with you already, as far as anybody knows.`) : capped(x) ? `On a question of confidence ${w.he} will never cross the floor. ${w.He} can only stay away.` : '',
       promised: promised.map((e) => `You promised ${w.him} ${W.thingOwed(e.kind, w)}. ${w.He} goes first.`),
       said: n.told[id] || '', moves: movesFor(x, P, w, q),
@@ -217,12 +223,13 @@ export function openNight(o) {
   }
   const VERB = { argue: 'argued with', steady: 'steadied', press: 'leaned on', promise: 'promised something to', favour: 'called in a favour from', fetch: 'tried to bring back', pair: 'paired off' };
   // a real member is never named as one who wavers: he is one of so many of his party
-  const called = (x) => (H.inv.has(x.id) ? person(x.id).w.sir : `a ${W.partyWord(x.m.party, o.parties).one}`);
+  const called = (x) => { if (H.inv.has(x.id)) return person(x.id).w.sir; const one = W.partyWord(x.m.party, o.parties).one; return `${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${one}`; };
   function mateLines() {
     if (n.phase !== 'evening') return [];
     if (!n.did.length) return [`${Mate} found nobody to work on tonight.`];
     return n.did.map(({ x, p }) => `${Mate} ${VERB[p.k] || 'spoke to'} ${called(x)}${p.k === 'fetch' ? (p.back ? ', and got him' : ', and could not') : ''}.`);
   }
+  const whipLine = (x, his, him) => `${x.m.party === H.party ? 'Your whip’s office' : his} has had a word with ${him}.`;
   function heardLines() {
     if (n.round === 0) return [];
     const named = n.heard.filter((h) => H.inv.has(h.x.id)), others = n.heard.filter((h) => !H.inv.has(h.x.id));
@@ -231,11 +238,12 @@ export function openNight(o) {
     const n2 = {}; for (const h of others) n2[h.x.m.party] = (n2[h.x.m.party] || 0) + 1;
     for (const [p, k] of Object.entries(n2)) { const wd = W.partyWord(p, o.parties); out.push(k === 1 ? `One ${wd.one} says that ${Rival} has been to see him.` : `${W.cap(W.num(k))} ${wd.one}s say that ${Rival} has been to see them.`); }
     if (!out.length) out.push(`Nobody tells you where ${Rival} was last night.`);
+    for (const id of n.phase === 'evening' ? n.whip : []) { const w = person(id).w; out.push(whipLine(by.get(id), `${w.sir}${w.sir.endsWith('s') ? '’' : '’s'} own whip`, by.get(id).m.party === H.party ? w.sir : w.him)); }
     return [...new Set(out)];
   }
   function owedLines() {
     const out = [];
-    for (const x of C.mem) for (const p of x.pushes) if (p.by === 'you' && p.k === 'promise') { const q = person(x.id), K = T.kinds[p.kind]; out.push({ to: q.w.sir, thing: W.cap(W.thingOwed(p.kind, q.w)), by: W.longDate(dueDay(p.kind)), line: W.owedBy(p.kind, q.w, dueDay(p.kind)), hours: K.h ? W.cap(W.hoursOf(K.h)) : '', when: 'if' }); }
+    if (!n.rung) for (const x of C.mem) for (const p of x.pushes) if (p.by === 'you' && p.k === 'promise') { const q = person(x.id), K = T.kinds[p.kind]; out.push({ to: q.w.sir, thing: W.cap(W.thingOwed(p.kind, q.w)), by: W.longDate(dueDay(p.kind)), line: W.owedBy(p.kind, q.w, dueDay(p.kind)), hours: K.h ? W.cap(W.hoursOf(K.h)) : '', when: 'if' }); }
     for (const p of book.promises) if (p.status === 'open') { const q = person(p.to); out.push({ to: q.w.sir, thing: W.cap(W.thingOwed(p.kind, q.w)), by: W.longDate(W.mondayOf(p.due)), line: W.owedBy(p.kind, q.w, W.mondayOf(p.due)), hours: p.h ? W.cap(W.hoursOf(p.h)) : '', when: 'now' }); }
     return out;
   }
@@ -262,7 +270,7 @@ export function openNight(o) {
     }
     if (m.k === 'reach') {
       if (!o.reach || o.reach.id !== id || n.reached || x.away) return no('That has been done.');
-      n.reached = true; x.S += REACH * side; x.pushes.push({ by: 'colleague', side, k: 'argue', n: REACH * side, round: n.round, lands: n.round, hours: 0, heard: {}, before: x.S - REACH * side });
+      n.reached = true; x.S += REACH * side; x.pushes.push({ by: 'colleague', reach: true, side, k: 'argue', n: REACH * side, round: n.round, lands: n.round, hours: 0, heard: {}, before: x.S - REACH * side });
       return done(x, m, 0, before, '', `${o.reach.by} has spoken to ${w.him}.`);
     }
     if (H.inv && !H.inv.has(id)) return no('He has a seat at the table, not a price.');
@@ -275,7 +283,7 @@ export function openNight(o) {
     if (m.k === 'press') sit = added < 0 ? 'pushed' : up ? 'press-yes' : 'press-no';
     if (m.k === 'favour') sit = 'favour';
     if (m.k === 'steady') sit = z > x.band ? 'steady-yes' : 'steady-no';
-    if (m.k === 'pair') sit = 'pair';
+    if (m.k === 'pair') { sit = s1 >= 0 ? 'pair' : 'argue-no'; if (s1 >= 0) x.pushes.at(-1).agreed = true; }
     if (m.k === 'fetch') sit = x.pushes.at(-1).back ? 'fetch-yes' : 'fetch-no';
     return done(x, m, spent, before, say(sit, id, w), added < 0 ? 'You lost ground.' : '');
   }
@@ -350,8 +358,8 @@ export function openNight(o) {
   function faceView(x, res) {
     const p = person(x.id), h = res.how[x.id], t = toward(h), key = word(x), was = key === 'firmWith' || key === 'with' ? 'with' : key === 'away' || key === 'gone' ? 'away' : 'against';
     const how = h === 'absent' ? 'absent' : t > 0 ? 'with' : t < 0 ? 'against' : 'away';
-    const promised = x.pushes.some((e) => e.by === 'you' && e.k === 'promise');
-    const { did, more } = W.didLine(how, p.w, { said: !!x.sounded, promised, was, seed: `${H.seed}|${v.id}`, id: x.id, used });
+    const promised = paired(x) || x.pushes.some((e) => e.by === 'you' && e.k === 'promise');
+    const { did, more } = W.didLine(how, p.w, { said: !!x.sounded || paired(x), promised, was, seed: `${H.seed}|${v.id}`, id: x.id, used });
     return { id: x.id, name: p.name, sir: p.w.sir, place: p.place || '', party: W.partyWord(x.m.party, o.parties).one, gov: x.m.party === v.gov, face: p.face || null, card: n.sheet.includes(x.id), last: x.away ? 'Away from Ottawa' : `Last night: ${W.LEAN[key].toLowerCase()}`, vote: h === 'yea' || h === 'nay' ? h : 'away', how, did, more };
   }
   /** The House in blocks: each party on each side, the Yeas first, with its best known people named. Nobody real is named against his own party. */
