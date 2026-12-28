@@ -1,0 +1,5 @@
+recess    desks 634 | at least 3 new 86% | at least 4 new 63% | of all visits: second running 32% , third or more 6.9%
+all       desks 1440 | at least 3 new 87% | at least 4 new 57% | of all visits: second running 28% , third or more 5.5%
+sitting   desks 678 | at least 3 new 91% | at least 4 new 60% | of all visits: second running 21% , third or more 2.8%
+campaign  desks 128 | at least 3 new 73% | at least 4 new 12% | of all visits: second running 42% , third or more 11.1%
+done

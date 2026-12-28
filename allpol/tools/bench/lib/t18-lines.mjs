@@ -1,0 +1,11 @@
+// How often does careful work change the result of a vote with three lines, two lines and one line? Every final rule, unseen games.
+// node t18-lines.mjs [first seed] [last seed]
+import * as R from './rules.mjs'; import { INV, keepReal } from './house.mjs'; import { career } from './bench.mjs'; import { PLAYERS, aheadEvening, reading } from './players.mjs';
+const [a = '221', b = '300'] = process.argv.slice(2); keepReal(); INV.n = 56; const log = [];
+PLAYERS.log5 = { ...PLAYERS.ahead, evening: (H, C, side, book, round, hours, ctx) => { if (round === 0) log.push({ id: C.v.id, conf: C.conf, P0: reading(H, C, 'you', side, book, { round }).P }); return aheadEvening(H, C, side, book, round, hours, ctx, { sheet: 5 }); } };
+R.setT({ invHold: -8, realHold: 6, stayAway: true, stays: 2, brokerHours: { big: 3, small: 3 }, colleague: 2, projGov: true });
+const out = [], per = [];
+for (let s = +a; s <= +b; s++) { log.length = 0; const c = career(s, 'log5'), weeks = new Set(); for (const v of c.votes) { const e = log.find((x) => x.id === v.id); if (!e) continue; const lines = (e.conf && e.P0 < 0.9) || (e.P0 >= 0.05 && e.P0 <= 0.75) ? 3 : e.P0 > 0.75 ? 2 : 1; out.push({ lines, P0: e.P0, conf: e.conf, won: v.won, ch: v.changed }); if (lines === 3) weeks.add(Math.floor((v.week - 1) / 2)); } per.push(weeks.size); }
+for (const k of [3, 2, 1]) { const z = out.filter((e) => e.lines === k); console.log(`${k} lines: votes ${z.length}, a game ${(z.length / per.length).toFixed(1)}, won ${Math.round(100 * z.filter((e) => e.won).length / z.length)}, changed by your work ${Math.round(100 * z.filter((e) => e.ch).length / z.length)}`); }
+per.sort((x, y) => x - y); console.log('fortnights with a three-line vote, of 78: lowest tenth', per[Math.floor(per.length / 10)], 'middle', per[per.length >> 1], 'highest tenth', per[Math.floor(0.9 * per.length)]);
+for (const [lo, hi] of [[0, .05], [.05, .12], [.12, .3], [.3, .5], [.5, .75], [.75, .9], [.9, 1.01]]) { const z = out.filter((e) => e.P0 >= lo && e.P0 < hi); if (z.length) console.log(`first evening ${Math.round(lo * 100)} to ${Math.min(100, Math.round(hi * 100))}: votes ${z.length}, won ${Math.round(100 * z.filter((e) => e.won).length / z.length)}, changed ${Math.round(100 * z.filter((e) => e.ch).length / z.length)}`); }

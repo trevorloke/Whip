@@ -1,0 +1,26 @@
+THE PREPARED SAVE, SEED 44: who is near the middle of the House on Thursday 13 December 1979
+For S3 (the words) and S4 (the save). Printed by the lead designer's model on 28 December 2026.
+Command: cd direction/lead-work && PG=1 node play/vote.mjs ../critics/producer-work/game-44.json 28 '[[],[],[]]' steady 6
+
+THE PLAYER IN THIS SAVE: Nora Breen, 46, Progressive Conservative, Saint John, New Brunswick. She won by 673 votes.
+THE VOTE: the NDP subamendment to the budget motion. It is a vote of confidence. The Liberals lead the other side.
+ON PAPER: 136 against the government, 135 with it, 10 away. "If nothing changes, the government falls, 136 to 135."
+HOW OFTEN THE GOVERNMENT LIVES, 40 draws: 25 in 100 if she says nothing, 78 in 100 if she works five names with care.
+
+INVENTED MEMBERS NEAR THE MIDDLE (name, age, party, seat; where he stands; what he wants first, and second; what puts him off)
+  Albert Paquette    62  SC   Bellechasse               in the corridor           a day of yours in his riding; cover
+  Laurent Roy        51  SC   Rimouski                  leaning to you            your vote when he asks; cover
+  Donna Armstrong    44  NDP  Sault Ste. Marie          leaning against you       a project moved along; your vote      put off by being pushed
+  Ross Henderson     57  LIB  Parkdale-High Park        in the corridor           a project; a seat on a committee
+  Rick Smith         34  LIB  Welland                   leaning against you       cover; a file off his desk
+  James Truax        46  LIB  Thunder Bay-Atikokan      leaning against you       a file off his desk; your vote
+  Cecil Olson        60  LIB  St. Boniface              in the corridor           a project; your vote
+  Kenneth Van Dusen  51  LIB  Etobicoke-Lakeshore       firm against you          cover; a seat on a committee
+  Randy Fehr         36  NDP  Selkirk-Interlake         firm against you          a day of yours; cover                 put off by being pushed
+  Clifford Ferreira  53  LIB  Eglinton-Lawrence         firm against you          a file off his desk; your vote        put off by being pushed
+On her own side: Barry Rafuse 45, Gerald Melnyk 56, Douglas Sorensen 57 (all PC, invented) are steady but watched.
+
+On confidence, a member opposite can be brought to stay away. He never crosses. Nora Breen is on the government's side, so she can promise a project.
+
+THESE NAMES ARE THE MODEL'S. The game's own code gives names in another way. S4 makes the real save, prints its own list, and S3's words are fitted to that list, not to this one. What must hold: five invented members within reach, of at least three parties, with different wants.
+REAL MEMBERS (Mr. Whelan, Mr. Caouette, Mr. Darling and others) stand in the same count. They can be asked, argued with and steadied. They never have a want, a price or a promise.

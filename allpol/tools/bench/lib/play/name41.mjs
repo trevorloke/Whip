@@ -1,0 +1,2 @@
+import { world } from '../house.mjs'; import { eraPerson } from '/home/user/whip/allpol/engine/names.js'; import fs from 'node:fs';
+const S=JSON.parse(fs.readFileSync('play/state-41-w27.json')); for (const [k,r] of [['fixer','Quebec'],['fixer2','Ontario'],['fixer3','Quebec'],['fixer4','Ontario']]) { const p=eraPerson(S,world,k,{ region:r, gender:'m', age:52 }); console.log(k,r,p.name,1980-p.born); }

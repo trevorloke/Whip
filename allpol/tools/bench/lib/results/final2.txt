@@ -1,0 +1,50 @@
+seeds 160 planners idle,sheetleft,accept,home,hill,everybody,biggest,most,weakside,random,careful,careful+s,careful+w,seat,rise
+
+the twelve
+idle       score 15 | seat 35 | posts 0 | standing 3 | place 12 | first% 0 | beats accept% 0 | lose seat 100 | nomin 100 | post 0 | cttee 4 | friend 100 | people lost 82.7 | lost one% 100 | friends 0 | posts won/tried 0.0/0.0 | yes of 6 0 | home hrs over 0 | strain 0
+accept     score 54.3 | seat 87 | posts 23 | standing 42 | place 6.5 | first% 3 | beats accept% 0 | lose seat 24 | nomin 2 | post 59 | cttee 50 | friend 20 | people lost 12 | lost one% 100 | friends 4.1 | posts won/tried 1.1/2.8 | yes of 6 3.8 | home hrs over 0 | strain 12
+home       score 50.4 | seat 99 | posts 3 | standing 32 | place 7.3 | first% 5 | beats accept% 21 | lose seat 2 | nomin 0 | post 12 | cttee 57 | friend 99 | people lost 34.1 | lost one% 100 | friends 4.9 | posts won/tried 0.1/0.5 | yes of 6 3.7 | home hrs over 0 | strain 18
+hill       score 44.5 | seat 50 | posts 28 | standing 54 | place 7.6 | first% 1 | beats accept% 26 | lose seat 100 | nomin 100 | post 3 | cttee 0 | friend 0 | people lost 25.6 | lost one% 100 | friends 5.9 | posts won/tried 3.2/3.3 | yes of 6 3.8 | home hrs over 0 | strain 22
+everybody  score 47.3 | seat 63 | posts 25 | standing 48 | place 7.5 | first% 0 | beats accept% 48 | lose seat 74 | nomin 0 | post 52 | cttee 8 | friend 0 | people lost 0 | lost one% 1 | friends 9.8 | posts won/tried 2.1/2.8 | yes of 6 6 | home hrs over 98 | strain 43
+biggest    score 53.7 | seat 79 | posts 29 | standing 45 | place 6.3 | first% 3 | beats accept% 69 | lose seat 45 | nomin 8 | post 76 | cttee 32 | friend 0 | people lost 5.6 | lost one% 99 | friends 3.2 | posts won/tried 1.8/3.2 | yes of 6 3.8 | home hrs over 0 | strain 33
+most       score 57.5 | seat 84 | posts 32 | standing 48 | place 4.6 | first% 8 | beats accept% 83 | lose seat 34 | nomin 8 | post 70 | cttee 27 | friend 0 | people lost 2.6 | lost one% 84 | friends 4.1 | posts won/tried 1.9/3.8 | yes of 6 4.1 | home hrs over 0 | strain 20
+weakside   score 57.1 | seat 79 | posts 37 | standing 48 | place 4.4 | first% 16 | beats accept% 76 | lose seat 45 | nomin 4 | post 42 | cttee 2 | friend 0 | people lost 3.9 | lost one% 97 | friends 2.9 | posts won/tried 2.3/5.1 | yes of 6 3.8 | home hrs over 0 | strain 14
+random     score 41.5 | seat 57 | posts 19 | standing 44 | place 9.6 | first% 0 | beats accept% 21 | lose seat 78 | nomin 33 | post 46 | cttee 26 | friend 3 | people lost 5.2 | lost one% 98 | friends 2.6 | posts won/tried 1.3/2.7 | yes of 6 3.8 | home hrs over 0 | strain 26
+careful    score 61.2 | seat 87 | posts 40 | standing 48 | place 3.3 | first% 21 | beats accept% 86 | lose seat 33 | nomin 14 | post 36 | cttee 1 | friend 0 | people lost 1.6 | lost one% 69 | friends 3 | posts won/tried 2.0/4.9 | yes of 6 3.7 | home hrs over 21 | strain 33
+seat       score 57.3 | seat 94 | posts 26 | standing 40 | place 5.4 | first% 7 | beats accept% 59 | lose seat 15 | nomin 1 | post 64 | cttee 67 | friend 66 | people lost 8.2 | lost one% 98 | friends 3.4 | posts won/tried 0.9/1.2 | yes of 6 3.8 | home hrs over 23 | strain 34
+rise       score 56.3 | seat 71 | posts 39 | standing 54 | place 3.6 | first% 38 | beats accept% 66 | lose seat 66 | nomin 48 | post 48 | cttee 0 | friend 0 | people lost 1.2 | lost one% 60 | friends 2.8 | posts won/tried 3.5/4.7 | yes of 6 3.6 | home hrs over 20 | strain 32
+
+the folder that answers nobody, beside the folder as a whole answer
+idle       score 15 | seat 35 | posts 0 | standing 3 | place 4 | first% 0 | beats accept% 0 | lose seat 100 | nomin 100 | post 0 | cttee 4 | friend 100 | people lost 82.7 | lost one% 100 | friends 0 | posts won/tried 0.0/0.0 | yes of 6 0 | home hrs over 0 | strain 0
+sheetleft  score 18.4 | seat 35 | posts 2 | standing 13 | place 3 | first% 0 | beats accept% 0 | lose seat 100 | nomin 100 | post 0 | cttee 19 | friend 100 | people lost 81.5 | lost one% 100 | friends 0 | posts won/tried 0.0/0.0 | yes of 6 0 | home hrs over 0 | strain 0
+accept     score 54.3 | seat 87 | posts 23 | standing 42 | place 1.9 | first% 14 | beats accept% 0 | lose seat 24 | nomin 2 | post 59 | cttee 50 | friend 20 | people lost 12 | lost one% 100 | friends 4.1 | posts won/tried 1.1/2.8 | yes of 6 3.8 | home hrs over 0 | strain 12
+careful    score 61.2 | seat 87 | posts 40 | standing 48 | place 1.1 | first% 86 | beats accept% 86 | lose seat 33 | nomin 14 | post 36 | cttee 1 | friend 0 | people lost 1.6 | lost one% 69 | friends 3 | posts won/tried 2.0/4.9 | yes of 6 3.7 | home hrs over 21 | strain 33
+
+the word
+careful    score 61.2 | seat 87 | posts 40 | standing 48 | place 1.5 | first% 49 | beats accept% 0 | lose seat 33 | nomin 14 | post 36 | cttee 1 | friend 0 | people lost 1.6 | lost one% 69 | friends 3 | posts won/tried 2.0/4.9 | yes of 6 3.7 | home hrs over 21 | strain 33
+careful+s  score 60.9 | seat 86 | posts 40 | standing 48 | place 1.2 | first% 78 | beats accept% 0 | lose seat 34 | nomin 13 | post 36 | cttee 1 | friend 0 | people lost 0.3 | lost one% 13 | friends 3 | posts won/tried 2.1/4.9 | yes of 6 3.7 | home hrs over 21 | strain 33
+careful+w  score 49.8 | seat 68 | posts 30 | standing 45 | place 2.9 | first% 2 | beats accept% 0 | lose seat 71 | nomin 44 | post 28 | cttee 0 | friend 0 | people lost 0 | lost one% 2 | friends 4.9 | posts won/tried 1.9/3.2 | yes of 6 3.3 | home hrs over 3 | strain 44
+
+no plan ahead against plan
+accept     score 54.3 | seat 87 | posts 23 | standing 42 | place 5.5 | first% 3 | beats accept% 0 | lose seat 24 | nomin 2 | post 59 | cttee 50 | friend 20 | people lost 12 | lost one% 100 | friends 4.1 | posts won/tried 1.1/2.8 | yes of 6 3.8 | home hrs over 0 | strain 12
+most       score 57.5 | seat 84 | posts 32 | standing 48 | place 4.2 | first% 8 | beats accept% 83 | lose seat 34 | nomin 8 | post 70 | cttee 27 | friend 0 | people lost 2.6 | lost one% 84 | friends 4.1 | posts won/tried 1.9/3.8 | yes of 6 4.1 | home hrs over 0 | strain 20
+weakside   score 57.1 | seat 79 | posts 37 | standing 48 | place 3.9 | first% 15 | beats accept% 76 | lose seat 45 | nomin 4 | post 42 | cttee 2 | friend 0 | people lost 3.9 | lost one% 97 | friends 2.9 | posts won/tried 2.3/5.1 | yes of 6 3.8 | home hrs over 0 | strain 14
+careful    score 61.2 | seat 87 | posts 40 | standing 48 | place 3.2 | first% 13 | beats accept% 86 | lose seat 33 | nomin 14 | post 36 | cttee 1 | friend 0 | people lost 1.6 | lost one% 69 | friends 3 | posts won/tried 2.0/4.9 | yes of 6 3.7 | home hrs over 21 | strain 33
+careful+s  score 60.9 | seat 86 | posts 40 | standing 48 | place 2.8 | first% 16 | beats accept% 86 | lose seat 34 | nomin 13 | post 36 | cttee 1 | friend 0 | people lost 0.3 | lost one% 13 | friends 3 | posts won/tried 2.1/4.9 | yes of 6 3.7 | home hrs over 21 | strain 33
+seat       score 57.3 | seat 94 | posts 26 | standing 40 | place 5 | first% 8 | beats accept% 59 | lose seat 15 | nomin 1 | post 64 | cttee 67 | friend 66 | people lost 8.2 | lost one% 98 | friends 3.4 | posts won/tried 0.9/1.2 | yes of 6 3.8 | home hrs over 23 | strain 34
+rise       score 56.3 | seat 71 | posts 39 | standing 54 | place 3 | first% 44 | beats accept% 66 | lose seat 66 | nomin 48 | post 48 | cttee 0 | friend 0 | people lost 1.2 | lost one% 60 | friends 2.8 | posts won/tried 3.5/4.7 | yes of 6 3.6 | home hrs over 20 | strain 32
+idle       lost the seat 160 of 160 | won it back 0 | lost a seat, a nomination or a post inside two years 100 | at any time 100
+sheetleft  lost the seat 160 of 160 | won it back 0 | lost a seat, a nomination or a post inside two years 100 | at any time 100
+accept     lost the seat 38 of 160 | won it back 5 | lost a seat, a nomination or a post inside two years 78 | at any time 79
+home       lost the seat 3 of 160 | won it back 0 | lost a seat, a nomination or a post inside two years 13 | at any time 14
+hill       lost the seat 160 of 160 | won it back 89 | lost a seat, a nomination or a post inside two years 100 | at any time 100
+everybody  lost the seat 118 of 160 | won it back 66 | lost a seat, a nomination or a post inside two years 96 | at any time 98
+biggest    lost the seat 72 of 160 | won it back 20 | lost a seat, a nomination or a post inside two years 92 | at any time 97
+most       lost the seat 54 of 160 | won it back 17 | lost a seat, a nomination or a post inside two years 86 | at any time 92
+weakside   lost the seat 72 of 160 | won it back 27 | lost a seat, a nomination or a post inside two years 74 | at any time 77
+random     lost the seat 125 of 160 | won it back 35 | lost a seat, a nomination or a post inside two years 96 | at any time 97
+careful    lost the seat 52 of 160 | won it back 20 | lost a seat, a nomination or a post inside two years 54 | at any time 60
+careful+s  lost the seat 55 of 160 | won it back 22 | lost a seat, a nomination or a post inside two years 58 | at any time 62
+careful+w  lost the seat 113 of 160 | won it back 60 | lost a seat, a nomination or a post inside two years 83 | at any time 85
+seat       lost the seat 24 of 160 | won it back 12 | lost a seat, a nomination or a post inside two years 64 | at any time 72
+rise       lost the seat 106 of 160 | won it back 49 | lost a seat, a nomination or a post inside two years 91 | at any time 94

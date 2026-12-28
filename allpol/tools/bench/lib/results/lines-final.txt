@@ -1,0 +1,11 @@
+3 lines: votes 1457, a game 18.2, won 70, changed by your work 24
+2 lines: votes 248, a game 3.1, won 98, changed by your work 1
+1 lines: votes 0, a game 0.0, won NaN, changed by your work NaN
+fortnights with a three-line vote, of 78: lowest tenth 5 middle 10 highest tenth 26
+first evening 0 to 5: votes 315, won 23, changed 20
+first evening 5 to 12: votes 137, won 53, changed 40
+first evening 12 to 30: votes 261, won 73, changed 41
+first evening 30 to 50: votes 202, won 85, changed 30
+first evening 50 to 75: votes 261, won 95, changed 15
+first evening 75 to 90: votes 281, won 96, changed 6
+first evening 90 to 100: votes 248, won 98, changed 1

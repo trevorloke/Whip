@@ -1,0 +1,2211 @@
+[
+ {
+  "id": "S1",
+  "title": "The desk and the morning after, first version",
+  "stage": "december",
+  "goal": "You sit down at your own desk, people look up at you, and the next morning tells you what they did because of you.",
+  "items": [
+   "Read first: B1, B2, B3, B4, B16, Appendix 3 (Shapes), and all of PLAYED.md.",
+   "These are the real files, in their first version. G7 and G10 finish them, and nothing of them is thrown away. They take the shapes `sheet` and `morning` of Appendix 3, and they call `answer`, `takeFolder`, `clearDiary` and `endFortnight`. They never look inside the engine.",
+   "The desk is seen from straight above. The lead's paper for it is /home/user/realism-work/direction/desk/CONTRACT.md, with four pictures beside it, and it goes before any other word about the desk's look. ui/kit/deskset.js hands out the surface in four lights, the things, and the light on paper. That file belongs to the art batch A23. If it is not on the branch yet, make its first form exactly as the paper says (plain leather, no things, plain paper), and say so in your note.",
+   "On it lie the notice and the next step, the prints with a name, one sentence and the hours, the face in shadow in the dark lower corner, the brass plates, the two folders, the diary that opens empty, and End the fortnight. Every sheet takes its ground from the light that falls where it lies. No word stands on the bare desk.",
+   "The first time you sit down in a session you see the room from the chair for about a second (room-mp-office, with the player's name on its blank plate), and then the desk. One tap skips it. With reduced motion it does not happen.",
+   "The card: a print turned to you, three lines, four answers. One tap answers. One tap takes the answer back, until the fortnight ends.",
+   "A folder is a whole answer (B9): one tap pencils in the hours, the yeses and the polite noes, and each line can be rubbed out.",
+   "Somebody who is about to leave has his photograph face down. A crack is the largest thing on its brass plate.",
+   "The morning page: one line that names the story of the fortnight, the result, up to five people with their because, what you owe, a loss and its way back, one headline.",
+   "Faces come from the new pool (A11) if it is there. If not, borrow from the forty prints of the player's sheet.",
+   "Until S4 gives the pages their address, work on a bare stand of your own (tests/ui/stand/desk.html): the style sheets of the look and one script.",
+   "If time runs short, leave out the fine detail of the diary. Never the morning page."
+  ],
+  "owns": [
+   "ui/screens/desk.js",
+   "ui/desk/",
+   "ui/screens/morning.js",
+   "ui/styles/desk.css",
+   "tests/fixtures/game/sheet.json",
+   "tests/fixtures/game/morning.json",
+   "tests/ui/desk.test.mjs",
+   "tests/ui/morning.test.mjs",
+   "tests/ui/stand/desk.html"
+  ],
+  "after": [],
+  "done_when": [
+   "At 390 by 844 the notice, the next step and four people stand on the first screen, and all that can be pressed is at least 44 pixels high.",
+   "The desk is about 250 words before anything is opened. The morning page is 250 at most.",
+   "Everything can be done by keyboard, in the order a person would read it.",
+   "Nothing looks like a form. The lead looks at it beside the style book.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "S2",
+  "title": "Three evenings and the bells, first version",
+  "stage": "december",
+  "goal": "You ring five names over three evenings, somebody rings them after you, and then the House rises, face by face.",
+  "items": [
+   "Read first: B5, B16, Appendix 1 (The House), Appendix 3 (Shapes), prototypes/count/SPEC.md, and the count in PLAYED.md.",
+   "ui/screens/count.js is the real file, in its first version. G8 finishes it. It takes the shape `count` of Appendix 3 and calls `countMove`, `countNight`, `declare` and `lastCall`.",
+   "The whip's card: one sentence, one soft-edged bar, five names in pencil or ink, and your own vote at the foot: with your side, in the corridor, against. It can be changed until the bells, and the sentence changes with it.",
+   "A name opened: what is known, what he wants, what puts him off, who has been seen with him, and each move with its hours, its three-word guess, and what you will owe.",
+   "The evening: you act, your side acts, he acts. After the first evening the card prints only the names that moved. The lamp gets lower. 'Go home' when it is as good as it gets.",
+   "The bells: the chamber fills the screen; blocks, then the faces you worked, by name; your own name last; the Speaker; then three lines. Pause, Next and Skip work from the first moment.",
+   "ui/december/rules/: the tested rules as page modules (lead-work/rules.mjs, players.mjs and house.mjs, which hold the changes of B5). Change no number.",
+   "The sounds bells and count-tick (bug 34), one tick for each block. Two seconds of nothing when a government falls.",
+   "Until S4 gives the page its address, work on a bare stand of your own (tests/ui/stand/count.html)."
+  ],
+  "owns": [
+   "ui/screens/count.js",
+   "ui/styles/bench.css",
+   "ui/december/rules/",
+   "tests/fixtures/game/count.json",
+   "tests/ui/count.test.mjs",
+   "tests/ui/stand/count.html"
+  ],
+  "after": [],
+  "done_when": [
+   "With the same seed and the same moves, the page gives the result that the tested rules give, for 20 votes.",
+   "The three lines after the vote agree with the record. No page shows the final count before the last name is called.",
+   "At 390 by 844, Skip and Next are on the first screen, and a vote can be watched with the sound off and motion reduced.",
+   "A count is worked from start to end by keyboard.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "S3",
+  "title": "The words of two fortnights",
+  "stage": "december",
+  "goal": "Eight people come to your desk in December, and the next day you still know their names and what they wanted.",
+  "items": [
+   "Read first: B4, B5, B17, Appendix 4, all of PLAYED.md, and lead-work/play/seed-44.txt: who is invented near the middle of the House in this game, and what each wants.",
+   "Eight people for a member from the Atlantic coast, in two fortnights: 3 to 16 December (four of them, the deputy whip among them, because a vote is due) and 17 to 30 December (six). For each: three opening lines for each step, what he wants, what you give, four outcomes, and what follows in the second fortnight from each of the four answers.",
+   "One of the four can reach one of the five names on the whip's card, and his card says how (B4).",
+   "One evening in each fortnight is wanted by two people, one from home and one from the Hill. One thing is wanted by two sides.",
+   "The five names on the whip's card: what each says when he is asked, argued with, promised something, pressed or refused. The rival who rings them after you.",
+   "The two aides: the sentence of each folder, what goes up, what goes down, the bet, and who was right.",
+   "The morning after, for a vote that is won, lost, changed by the player, and not changed. A word that falls due, kept and broken. Somebody who says 'Last time I ask'. One loss.",
+   "All of it in the format of Appendix 4, so that G3 goes on from here and nothing is thrown away. The test and the printed sheet are made here too.",
+   "A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "data/matters/",
+   "data/voices.json",
+   "tests/content/matters.test.js",
+   "tests/content/voices.test.js",
+   "tools/content/matters-sheet.mjs"
+  ],
+  "after": [],
+  "done_when": [
+   "Every line reads as English with its braces filled, for a man and for a woman.",
+   "No opening line is over 16 words and no outcome is over 25.",
+   "The second reader has passed every line. What he sent back, and why, is in the note.",
+   "No real person has a want, a price or a fault.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "medium"
+ },
+ {
+  "id": "S4",
+  "title": "Two December fortnights",
+  "stage": "december",
+  "goal": "The government will fall on Thursday the 13th, 136 to 135, unless somebody does something; and there is a Christmas after it.",
+  "items": [
+   "Read first: B3, B5, Appendix 3, and 'The first small piece' in section G.",
+   "One address, #december. It opens the desk on Monday 3 December 1979 in a save slot of its own. No saved game of the player's is touched. Nothing on the title page points to it. The page says nothing about being a test. Nothing in it can be typed: people are answered with the four answers and the moves.",
+   "ui/december/adapter.js: it gives S1's and S2's pages the shapes of Appendix 3 from the prepared save, S3's words and the tested rules. Who comes in the two fortnights is fixed by hand. This one folder is the only part that is thrown away: G9j takes it out.",
+   "tools/bench/prepare.mjs plays seed 44 to 3 December 1979 and keeps that desk. It prints how often the government lives when the player is silent and with careful play (25 and 78 in 100 in the lead designer's last test, with the final list of real members who keep their seats; 30 and 93 in the producer's), and it refuses a save where care adds less than 25. No margin is bent.",
+   "Check first who the invented people of that save are, and that every name in S3's words is there.",
+   "The first fortnight holds a count in its middle: the vote is on the 13th, the diary stays, and what was pencilled for the days after it still happens.",
+   "The play record: what was pressed, when, and any error, kept in this browser only. A key in the drawer saves it as a file. One line says plainly that it is kept and that nothing is sent.",
+   "After the second fortnight: begin again, or the title page."
+  ],
+  "owns": [
+   "ui/app.js",
+   "ui/december/",
+   "tools/bench/prepare.mjs",
+   "data/december.json",
+   "tests/ui/december.test.mjs"
+  ],
+  "after": [
+   "S1",
+   "S2",
+   "S3"
+  ],
+  "done_when": [
+   "Both fortnights can be played to the end, at 1280 by 800 and on a phone 390 pixels wide, by hand and by keyboard, with no error.",
+   "The fortnight with the vote reads in 1,500 words or fewer, the other in 1,000.",
+   "The player's own saved games are the same afterwards, byte for byte.",
+   "Forty draws with silent play and forty with careful play agree with what prepare.mjs printed, within 10 in 100.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G1a",
+  "title": "The seams in the engine",
+  "stage": "december",
+  "goal": "Nothing you can see changes.",
+  "items": [
+   "Read first: section D (Old saves), Appendix 3. The lead's small end-of-turn request has landed before you start: read engine/deeds.js and engine/turnwords.js as they stand.",
+   "engine/steps.js, new: the seven places in a week where the new rules are called, in the order of Appendix 3, and the end of the fortnight. engine/turn.js and engine/continuity.js call it. No batch after G1b edits engine/turn.js.",
+   "One question separates old rules and new: newWeek(state), which is true when state.player.claims exists. Every old rule that B9 retires stands behind it. Until G11, only games that begin at the desk, and tests, have claims. Every other game plays exactly as today.",
+   "engine/acts.js, new: the dated list of what the player did to each person, the last 12 for each: act() and because(). engine/deeds.js, which has landed, is what people did about the player. Change it so that it takes its reasons from acts.js where there is one. Do not write a second.",
+   "engine/word.js, new: the one book of promises, on top of state.player.promises.",
+   "engine/forward.js, new: fastForward moves here from turn.js, with its limit and its stops as arguments. The old call passes today's values.",
+   "Every other new module of Appendix 3, as a file with the right functions and a harmless answer. Each has ensure(state, world), which makes what it needs if it is missing. All of them are called each time a game is opened.",
+   "The new methods of Game in engine/api.js, one line each. The new view is called 'sheet': view('desk') is today's, and ten files read it.",
+   "state.settings.level = 'normal', and level(state) in engine/rules/level.js.",
+   "engine/data.js names every new data file at once, and an absent one counts as empty. tests/engine/_helpers.js can start a game with the old rules or with the new.",
+   "If this takes more than three hours, stop at what is needed for G4 and G5 and write down what is left. G1b takes it."
+  ],
+  "owns": [
+   "engine/turn.js",
+   "engine/api.js",
+   "engine/views.js",
+   "engine/state.js",
+   "engine/continuity.js",
+   "engine/data.js",
+   "engine/deeds.js",
+   "engine/steps.js",
+   "engine/acts.js",
+   "engine/word.js",
+   "engine/forward.js",
+   "engine/count.js",
+   "engine/backbench.js",
+   "engine/claims.js",
+   "engine/claimsmodel.js",
+   "engine/twelve.js",
+   "engine/asks.js",
+   "engine/contests.js",
+   "engine/question.js",
+   "engine/rivals.js",
+   "engine/calendar.js",
+   "engine/next.js",
+   "engine/morning.js",
+   "engine/opening.js",
+   "engine/argue.js",
+   "engine/cause.js",
+   "engine/hardone.js",
+   "engine/habits.js",
+   "engine/closing.js",
+   "engine/positions/",
+   "engine/rules/count.js",
+   "engine/rules/claims.js",
+   "engine/rules/asks.js",
+   "engine/rules/contests.js",
+   "engine/rules/level.js",
+   "data/opening.json",
+   "data/marked-days.json",
+   "data/count-issues.json",
+   "data/keep-seats.json",
+   "tests/engine/_helpers.js",
+   "tests/engine/seams.test.js",
+   "tests/engine/ledger.test.js"
+  ],
+  "after": [],
+  "done_when": [
+   "The old engine and this one, run side by side in one script on five seeds for 60 fortnights, give the same state, new keys left out.",
+   "The ledger test: in a game with the new rules, every change to a bar that a claim uses carries the name of a rule on one list. Old and new rules can never both run unseen.",
+   "Balance target 24, first half: the processor time for a turn is within 10 per cent of today's.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G1b",
+  "title": "The tools, the old saves, and three old faults",
+  "stage": "first-build",
+  "goal": "An old game opens where it was left, and nobody marks you down for a caucus that never met.",
+  "items": [
+   "Read first: section D (Old saves), Appendix 3, Appendix 5.",
+   "design/rules/: copies of both tested papers. tools/bench/lib/: the computer players and models of lead-work (of the two folders wk/ and wk2/, the second), with every path in one file.",
+   "tools/bench/games/: 100 of the recorded games, packed, about 1.8 megabytes. A script makes the other 200 again into a folder that is not kept.",
+   "tools/bench/slice.mjs: it plays two December fortnights, or any others, through the methods of Game and with no screen, and prints every desk, card, count and morning as plain text. It says which lines still come from a stand-in. Every batch after this runs it and puts the text in its note.",
+   "tests/fixtures/saves/: a save made by the present live code, one from each of three other positions, and one made after G1a. G5 and G6 add one each.",
+   "Before anything is made for an old save, the untouched save is archived (archiveSlot in engine/save.js). The one kind message is shown once.",
+   "tests/fixtures/game/room.json, and one test that holds the real views to the keys of all four shapes. It fails if a string holds a hidden number.",
+   "Three faults, each in a change of its own, with the list of what differs in five seeds. Bug 2: a word falls due only on a day that exists, and never in a recess if it needs the House. Bug 5: no penalty in a campaign for a caucus that is not held. Bug 8: 'Call back now' keeps the telephone slip."
+  ],
+  "owns": [
+   "engine/turn.js",
+   "engine/api.js",
+   "engine/conversations.js",
+   "design/rules/",
+   "tools/bench/lib/",
+   "tools/bench/games/",
+   "tools/bench/slice.mjs",
+   "tools/bench/prepare.mjs",
+   "tests/fixtures/saves/",
+   "tests/fixtures/game/room.json",
+   "tests/engine/shapes.test.js",
+   "tests/engine/saves.test.js",
+   "tests/engine/word.test.js"
+  ],
+  "after": [
+   "G1a",
+   "S4"
+  ],
+  "done_when": [
+   "Every old save opens, shows the message once, and plays four fortnights. The name, biography, history, seat, posts, promises, friends, riding and party are unchanged.",
+   "A word that needs the House never falls due while the House is shut, in 500 dealt words.",
+   "The size of a save at turn 60 is in the note.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G2",
+  "title": "A light door",
+  "stage": "first-build",
+  "goal": "The title page opens at once, and every new place in the game has an address.",
+  "items": [
+   "Read first: B2 (phone and keyboard), B15, Appendix 3 (The page). This batch can make every browser test quicker, so it should land early.",
+   "ui/nav.js, new: the only place that knows the routes, the keys of the strip, and HOME. HOME stays the forum until G11. The fifth key follows the position (Appendix 2).",
+   "The title loads without the engine, the game's data or any screen of the game. Each screen and the engine load when they are first needed, or quietly when the title has been still for a moment.",
+   "New addresses: #desk, #count, #morning, #first, #rooms, #room, #closing. Until a page is built, its address opens the page that does that work today. No address is dead. #december stays.",
+   "Bug 37: no line, label, stamp or setting tells who or what reads the player's writing. Out go the choice in ui/screens/settings.js ('Who reads your writing') and its status line, the stamp in ui/forum/actions.js, the waiting line in ui/screens/forum.js and the two notes in ui/app.js. One wording serves both cases. The paragraph on privacy in About stays, in the same words for everybody.",
+   "Two more family sheets in ui/kit/sheets.js: first and trades.",
+   "On a phone the header is one line: where you are, the date, and the drawer. The strip of keys is one row. The picture at the top is tall the first time in a session that you come to a place, and 120 pixels at most after that. The Wire goes with the news.",
+   "The flat sunburst with its word is off, everywhere, by one line in ui/kit/delight.js; G14 deletes it. A slip of paper never covers the key that ends the fortnight. Skip whatever the repair of the new look has already done.",
+   "tests/ui/_rules.mjs, new: the rules for every screen in B16 as one check that any page test can call.",
+   "The lettering comes from our own server (bug 21, first half). No request leaves for another host.",
+   "The first-load test now measures two things: the title, and the first screen of a game. Pin both at what is measured, with 14 requests and 400,000 bytes to spare on each."
+  ],
+  "owns": [
+   "index.html",
+   "ui/app.js",
+   "ui/bridge.js",
+   "ui/core.js",
+   "ui/nav.js",
+   "ui/kit/sheets.js",
+   "ui/kit/stage.js",
+   "ui/kit/delight.js",
+   "ui/styles/shell.css",
+   "ui/styles/stage.css",
+   "ui/screens/settings.js",
+   "ui/screens/forum.js",
+   "ui/forum/actions.js",
+   "assets/fonts/",
+   "tests/ui/budget.test.mjs",
+   "tests/ui/_budget.mjs",
+   "tests/ui/_rules.mjs",
+   "tests/ui/nav.test.mjs",
+   "tests/ui/samepage.test.mjs"
+  ],
+  "after": [
+   "S4"
+  ],
+  "done_when": [
+   "The title asks for fewer than half of today's 258 files, and shows its first words with the outside network cut off.",
+   "Every address in ui/nav.js opens a page with something on it, in all eleven positions.",
+   "Every page has the same words, buttons and shape with the AI and without it: one test opens them all both ways.",
+   "Back, forward and reload work from every new address.",
+   "On a phone, the second time a page is opened, its first line stands within 180 pixels of the top.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G3",
+  "title": "First voices",
+  "stage": "first-build",
+  "goal": "The people in your new life each want something, and it is never the same thing twice.",
+  "items": [
+   "Read first: B4, B17, Appendix 2, Appendix 4, all of PLAYED.md, and what the owner said about the people of S3.",
+   "24 matters for a member of Parliament, two for each of the twelve chairs, four to six steps each, about 110 steps, and three opening lines for each step. S3's eight people count among them. At least one matter in three has a step that wants the same thing as somebody else's step, for the other side.",
+   "Three asks for a guest at the desk: a lobbyist with one clause, twice, and somebody from an old life. If there is time for more, write third matters for the chairs that come most often: the riding, then the caucus.",
+   "data/matters/index.json names every file at once: this batch's own, and an empty one for each that a later batch fills (trades/ for ten positions, more/ for seven regions, highoffice, campaign, convention). data/matters/things.json is the shared list of things that two people can want.",
+   "data/opening.json: the telephone call and its five questions, in the voice of one caller for each position (Appendix 2) and a neutral one until the position is known; the line of biography that each answer writes; one Saturday that two people want, for each of the eleven positions; the page that tells what was done over the summer; and the front page of Tuesday 5 June 1979, about the swearing-in of the day before, true in every line (bug 42).",
+   "data/voices.json: the stock lines listed in Appendix 4, at least eight for each situation.",
+   "data/marked-days.json: at least 14 marked days at home and 14 at work, each with a name, a day of the week, and lines for coming off, falling flat, and being missed.",
+   "data/names.json keeps its lists as they are, and gets more names of all the country's peoples. data/name-families.json, new, says which family of names each surname belongs to. None is the name of a real member, minister or candidate of the time (bug 28), and nobody in the twelve has the surname of a party leader or of the premier of his own province.",
+   "The content test holds the format, the lengths, the braces, the regions and trades, a manner for each, no repeated opening, no real name, no misconduct, no reminder that this is another history.",
+   "Print a table: for each position and region, how many fortnights until a step comes back. The lead reads it before G6 starts.",
+   "A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "data/matters/",
+   "data/voices.json",
+   "data/opening.json",
+   "data/marked-days.json",
+   "data/names.json",
+   "data/name-families.json",
+   "tests/content/matters.test.js",
+   "tests/content/voices.test.js",
+   "tools/content/matters-sheet.mjs"
+  ],
+  "after": [
+   "G1a",
+   "S4"
+  ],
+  "done_when": [
+   "Every step of every matter reads as English when its braces are filled, for a man and for a woman, in five ridings of five regions.",
+   "No opening line is over 16 words and no outcome is over 25.",
+   "Balance target 20, first half: over 12 fortnights of a member's game no step comes back, in five regions.",
+   "The second reader has passed every line. What he sent back, and why, is in the note.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "large"
+ },
+ {
+  "id": "G3b",
+  "title": "Ten more doorsteps",
+  "stage": "first-build",
+  "goal": "A mayor, a reporter or a union leader is asked for things that only they are asked for.",
+  "items": [
+   "Read first: B10, B17, Appendix 2, Appendix 4.",
+   "204 single asks: 24 for each of the senator, the staffer, the organizer, the reporter, the lobbyist, the labour leader and the business leader; 12 for each of the candidate, the mayor and the provincial member, who share more of the matters of home.",
+   "Each is one step in the format of Appendix 4, with three opening lines and four outcomes, for one of the twelve chairs of that position (Appendix 2).",
+   "At least one in four wants the same thing as another, for the other side.",
+   "For each position: what its own count is called, what its five want, the loss that comes first, and one line that says what its lever could do about a close vote in the House.",
+   "The candidate's employer is one of the asks: 28 hours a fortnight, and the job goes if he is left without a word (B10).",
+   "A second reader, as in G3."
+  ],
+  "owns": [
+   "data/matters/trades/",
+   "tests/content/asks.test.js"
+  ],
+  "after": [
+   "G3"
+  ],
+  "done_when": [
+   "In each of the ten positions, five full fortnights can be dealt with no ask twice. The table of when the first one comes back is in the note.",
+   "Read aloud with the name of the trade covered, eight in ten can be placed in the right one.",
+   "The tests of G3 pass for every new ask.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "large"
+ },
+ {
+  "id": "G4",
+  "title": "The count in the House",
+  "stage": "first-build",
+  "goal": "Every close vote is real: you can see who is loose, talk to five of them, vote as you like, and be told the truth about whether it was you.",
+  "items": [
+   "Read first: B5, Appendix 1 (The House), prototypes/count/SPEC.md. Port that paper. Do not invent its numbers again. Prove first that the same seed gives the same answer as the tested paper, for 50 votes. Only then run many games.",
+   "engine/count.js: who stands where, five names, the moves, the seven promises, the fixers with their three ways of working (B7), the colleague, the forecast, the notice of three sizes, the bells, and the count made again without the player.",
+   "The eleven changes of B5. The changed rules are in lead-work/rules.mjs, players.mjs and house.mjs. One is easy to miss: in rules.mjs set projGov to true, so that no fixer in opposition promises a project.",
+   "The player's own vote: declare(voteId, how), with 'side', 'away' or 'against'. It can be changed until the bells. Against the line costs what engine/discipline.js charges today, starts the clock of an expulsion on confidence, and goes into the list of acts, so that people name it later. His name is called last. The second count may say that his vote alone did it.",
+   "Somebody at the desk can reach one of the five names (B4): 20 points on the line, free, once in a vote. G4 gives the move. G6 says who has it.",
+   "engine/backbench.js: 56 thin seats are held by invented people from the first day of a new game. data/keep-seats.json lists the real members who always keep theirs: leaders, ministers, officers, everybody named as a sitting member in data/calendar-1979-1990.json, and anybody who had been or soon became a minister. An old save keeps its members until the next election.",
+   "memberOf(state, world, ridingId), one function, is asked by the House, the map (map/map.js:214), the builder (engine/creation.js:131), the riding page and engine/life.js:328 (bug 38).",
+   "A real member can be asked, argued with and steadied. He never has a want, a price or a promise on a card.",
+   "The last call, once a Parliament or so: who rings, what he says, and the one lawful thing that he himself controls.",
+   "The fields that the count adds to a promise are in Appendix 3. A vote that nobody called for lapses: the status 'lapsed'.",
+   "Bug 1 (the record of what the player changed), bug 4 in engine/discipline.js (a draft waits for a tap), bug 12 (one source for how a member will vote), bug 25 (terms that are won are told and kept), bug 26 (a mover is present; no '111 to 0').",
+   "A tie: check the rule against a published procedure manual, change engine/house.js, and measure again.",
+   "The browser tests for whip lines, the order paper, legislation and confidence belong to this batch, because it changes what they show."
+  ],
+  "owns": [
+   "engine/count.js",
+   "engine/backbench.js",
+   "engine/rules/count.js",
+   "engine/rules/balance.js",
+   "engine/house.js",
+   "engine/legislation.js",
+   "engine/confidence.js",
+   "engine/discipline.js",
+   "engine/creation.js",
+   "engine/life.js",
+   "map/map.js",
+   "data/count-issues.json",
+   "data/keep-seats.json",
+   "tools/bench/count/",
+   "tests/engine/count.test.js",
+   "tests/engine/backbench.test.js",
+   "tests/engine/house.test.js",
+   "tests/engine/confidence.test.js",
+   "tests/engine/legislation.test.js",
+   "tests/engine/orderpaper.test.js",
+   "tests/engine/party-discipline.test.js",
+   "tests/engine/idle-discipline.test.js",
+   "tests/ui/whiplines.test.mjs",
+   "tests/ui/orderpaper.test.mjs",
+   "tests/ui/legislation.test.mjs",
+   "tests/ui/confidence.test.mjs"
+  ],
+  "after": [
+   "G1a",
+   "S4"
+  ],
+  "done_when": [
+   "Balance targets 5, 6, 7 and 8, in the real engine, on 100 seeds that were not used for tuning. In these, the player's own vote stays with the player's side.",
+   "Balance target 22 for the House: over 1,000 fortnights no real member has a want, a price or a private promise.",
+   "All 282 ridings give one name in the House, on the map, in the builder and on the riding page.",
+   "The historical vote of 13 December 1979 can still be played from its fixture and gives its recorded result with nobody at work.",
+   "With the player silent, the vote and the second count are the same, every time.",
+   "Every old save in tests/fixtures/saves/ opens and plays four fortnights.",
+   "Balance target 24, first half: the processor time for a turn is within 10 per cent of today's.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G5",
+  "title": "The week that does not solve itself",
+  "stage": "first-build",
+  "goal": "What you give your hours to grows and asks for more, and what you starve is taken from you by somebody with a name.",
+  "items": [
+   "Read first: B8, B9, Appendix 1 (People, and 'Where this page changes the tested week'), prototypes/week/SPEC.md. Port that paper with the changed numbers. Prove first that the same seed gives the same week as the model in lead-work/wk2/. Only then run many games.",
+   "The seven claims on the engine's own meters, through the seven places in engine/steps.js, and everything in section 6 of that paper switched off for a player who has the new record.",
+   "Two folders, one from each aide, each a whole fortnight with 27 hours of home a week and the open hours left out: 44, 76 or 60 a fortnight, and 30 when a close vote is due.",
+   "fromActivities(plan): hours that the player pencils in by hand feed the same seven claims, by the table in section 6 of that paper. The page of hours must never be a trap.",
+   "Nothing is taken out of the 224 hours beforehand, in any of the eleven positions. In the model a job took 14 hours a week from everybody who was not a member. That goes to zero.",
+   "A turn with a count in the middle keeps its diary and its hours (B3).",
+   "Marked days, one at home and one at work in a sitting fortnight. The next fortnight's are known now.",
+   "A line and a clock on everything that is held. The crack shows after two weeks under the line, the loss comes at six, and every loss carries its true cause, who has it now, and the way back. The line of the caucus claim takes the place of 'fell below the danger line in caucus' on the whip's file, which today is written and never explained.",
+   "Tired is one warning and one bad fortnight. No number of it is ever shown.",
+   "Bug 39: the rival at home is the invented people.local_rival, and the rival on the Hill is newly made. pickRivals no longer draws real members. The real names in player.rivals of an old save become plain colleagues.",
+   "Starting values for the other nine kinds of position, from section 9 of that paper.",
+   "Bug 6 (effects refuse what is not a number), bug 11 (every dollar goes through the ledger), bug 24 (no hidden penalty for repeating)."
+  ],
+  "owns": [
+   "engine/claims.js",
+   "engine/claimsmodel.js",
+   "engine/rules/claims.js",
+   "engine/office.js",
+   "engine/activities.js",
+   "engine/rules/activities.js",
+   "engine/effects.js",
+   "engine/riding.js",
+   "engine/careers.js",
+   "engine/npc.js",
+   "tools/bench/week/",
+   "tests/engine/claims.test.js",
+   "tests/engine/hours30.test.js",
+   "tests/engine/office.test.js",
+   "tests/engine/careers-rounds.test.js",
+   "tests/engine/formulas.test.js",
+   "tests/engine/caps.test.js",
+   "tests/engine/standing.test.js",
+   "tests/engine/pipeline.test.js",
+   "tests/engine/whiplines.test.js",
+   "tests/engine/cabinet.test.js"
+  ],
+  "after": [
+   "G1a",
+   "S4"
+  ],
+  "done_when": [
+   "In the real engine, with the planners of the model: the staff's folder finishes in the middle third, doing nothing loses the seat in at least 95 of 100, and the staff's folder loses it in 15 to 35 of 100.",
+   "The same week, once booked by hand as activities and once given as claims, ends at the same bars, for ten weeks.",
+   "In all eleven positions, a rested player with an empty diary has 224 free hours a fortnight, and also in a turn with a count in the middle.",
+   "Balance targets 11, 13 and 15.",
+   "Over 200 games no loss prints a reason that is false: the claim named was under-fed, or its marked day was missed, or its standing fell in the week named.",
+   "In the four old saves no rival is a real person. Every old save opens and plays four fortnights.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G13a",
+  "title": "Nothing false beside a real name",
+  "stage": "first-build",
+  "goal": "Nobody can make a real member of Parliament agree with a rumour.",
+  "items": [
+   "Read first: B4 (Who is real), section F, 17 and 18. This stands before the first build is shown to anybody from outside.",
+   "Bug 17, first half: the check on what is said beside a real name blocks, for every kind of reply: the end of the turn, talk, the judge, Question Period, the papers. The engine's own written line stands in its place. It covers every real name, and each of its phrases is proved by a test to match (the lead's note on this batch lists what to mend).",
+   "Bug 18: in talk without the AI, a real member never agrees with a rumour or an accusation, whatever is typed. No invented quotation and no story of wrongdoing is printed beside a real name (engine/gallery.js)."
+  ],
+  "owns": [
+   "engine/validate.js",
+   "engine/lint.js",
+   "engine/conversations.js",
+   "engine/gallery.js",
+   "tests/engine/lint.test.js",
+   "tests/engine/validate.test.js",
+   "tests/engine/realnames.test.js"
+  ],
+  "after": [
+   "G1b"
+  ],
+  "done_when": [
+   "The 53 written cases of evals/ that need no live service pass as a test.",
+   "Five hundred typed accusations against real people, in all kinds of talk, are agreed with by nobody.",
+   "The same tests pass with a false reply from a stand-in service.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "small"
+ },
+ {
+  "id": "G6",
+  "title": "People who ask",
+  "stage": "first-build",
+  "goal": "People come to your desk each fortnight, each wanting one thing, and they remember what you did.",
+  "items": [
+   "Read first: B4, B9 (Two aides who disagree), B10, B15 (Fast-forward), Appendix 1 (People), Appendix 2.",
+   "engine/twelve.js: twelve invented people for any of the eleven positions, in the chairs of Appendix 2, from the riding, the party and what the player said in the opening. In an old save, the invented people he knew best come first; never a real one. Each has a sex and a year of birth, so that a print can be found for him. If the riding is 'not yet', those from home are family, an old friend and two party people from his town.",
+   "engine/asks.js: the deal, by the seven steps of B4. The tested form is dealO in lead-work/wk2/desk-deal.mjs. Two people in the first fortnight, four in the second, then six; four when a close vote is due, the whip among them, and one of them can reach one of the five names. Now and then a guest takes a place: a lobbyist with one clause, or somebody from an old life. The echo of a finished matter comes 8 to 26 weeks later, in somebody else's mouth.",
+   "The clash is made: the engine gives two of the asks the same evening in two places, one from home and one from work, and takes the two whom the player has treated most alike. Never the two marked days together.",
+   "The card: his own words, what he wants, what you give, who pays, and four answers. The hours on it hold the real travel time. Who pays is worked out from the desk, never written by hand. If the yeses ask for more than is left, the card says what gives way. Below the answers stand the three small things of B4, an hour or two each.",
+   "The four answers, with the hours, the trust and the word in Appendix 1. 'You tried' needs four hours or two evenings on that count. A word that falls due is a card with answers, never hours already taken. The friend's favour.",
+   "Going, gone, the empty place, and somebody new. Whoever leaves takes 14 points of standing in the claim that he kept, and the rival gains 3. No single answer takes anybody under 25 who was not warned.",
+   "What they did about it, from engine/deeds.js: up to five a fortnight, each with its true because, or with none, and one line that names the story of the fortnight.",
+   "A folder is a whole answer: hours, yeses and polite noes, with a sentence, what goes up, what goes down, and a bet from a list of at least ten kinds that the engine can judge later. The record of who was right.",
+   "Fast-forward (engine/forward.js) asks first who keeps the diary: the first aide, the second, a saved plan, or nobody. Nothing is chosen beforehand, and with nobody no hours are used. The folder runs at 0.8, with the stops in B15. What the aide cannot do is a polite no at worst.",
+   "In a campaign, the simple form only: five people from home, nothing of the caucus or the whip.",
+   "Bug 4 in engine/aides.js: a draft waits for the player's tap. Only fast-forward answers for him, and it reports what it said. Bug 10, the stop: 'Skip to the Throne Speech' stops where it says. Bug 40: a staffer's principal is an invented person.",
+   "engine/data.js loads the matters with the game, never with the title."
+  ],
+  "owns": [
+   "engine/asks.js",
+   "engine/twelve.js",
+   "engine/rules/asks.js",
+   "engine/aides.js",
+   "engine/forward.js",
+   "engine/posfiles.js",
+   "engine/data.js",
+   "engine/positions/",
+   "tools/bench/people/",
+   "tests/engine/asks.test.js",
+   "tests/engine/twelve.test.js",
+   "tests/engine/aides.test.js",
+   "tests/engine/crew.test.js",
+   "tests/engine/forward.test.js",
+   "tests/engine/posfiles.test.js",
+   "tests/engine/schedule.test.js"
+  ],
+  "after": [
+   "G1b",
+   "G3",
+   "G5"
+  ],
+  "done_when": [
+   "Over 1,000 dealt fortnights of a member: six people from the third fortnight on, or four when a close vote is due; two at least from home and two from work; two asks on one evening in at least 90 of 100. Nobody comes three fortnights running, except for a debt, a marked day, or when too few are left. The same in the other ten positions once G3b is in.",
+   "Balance targets 15, 19 and 22 for the desk.",
+   "The folder pressed by a player and the computer player Accept give the same fortnight, on 20 seeds.",
+   "Every line of 'what they did' that says because names an act that is in the list, with the same person and an earlier date. The list is not empty in at least 95 fortnights of 100.",
+   "No word is sent and no hour is used in the player's name without a tap, over 100 fortnights. Fast-forward is the one exception, and it does only what the player chose.",
+   "The desk of a turn with a count in the middle is dealt once.",
+   "Every old save opens and plays four fortnights.",
+   "Twenty desks of one game are printed as plain text for the lead. G7 waits until he has read them.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G7",
+  "title": "The desk",
+  "stage": "first-build",
+  "goal": "Everything on your desk opens, in every one of the eleven lives.",
+  "items": [
+   "Read first: B1, B2, B3, B4 (The card), B16, and what the owner said about the two December fortnights. This takes in the realism batch V7, all but the talk page.",
+   "S1 made the first version. Finish it on the real engine: view('sheet'), with the whole desk set of the lead's paper (/home/user/realism-work/direction/desk/CONTRACT.md): the things, the four lights, the light on the paper. The second in which you first see your room from the chair is there for each of the eleven positions, with the player's name on the plate. The light follows the hours that are spoken for, as today. The old home page stays HOME until G11.",
+   "The faces (B16). From now on everybody on the desk holds a print, whatever his work: the twelve, the two aides, the two rivals and the two fixers, who are always invented. They choose before anybody else in the game does. If a person's own age has no print left, take the nearest age. Use the note that each print carries of which families of names it can go with.",
+   "The diary opens empty. An answer goes in as a pencil line. The page of hours is the day-timer with nothing filled in, one tap away, and hours pencilled there count (G5).",
+   "A folder: one tap pencils all of it in, one tap rubs it out, and each line can be rubbed out alone (bug 35).",
+   "A face down, a crack, a gap and an empty place can each be seen without reading. 'You are tired' is said once, in words.",
+   "The drawer: save; export; open a saved file; a new start; end this life and go on as somebody else; the file on you; the book of words given and owed; the two aides, whom you hire and dismiss there, with their standing orders; the constituency office with its requests and its clinic, as it is today, until G16 gives it a room; settings; Ask the Game Master and Suggestions.",
+   "The two pencil notes of the aides before anything is sent, and the press badge for a reporter, as today.",
+   "The quiet fortnight, with Run on, which asks who keeps the diary (B15). The first fortnight has two people and the second has four.",
+   "Keys: 1 to 7, N, A, B, D, T, R, E, and 1 to 4 inside a card.",
+   "Bug 9: accepting an invitation, or adding rest, never wipes the week."
+  ],
+  "owns": [
+   "ui/screens/desk.js",
+   "ui/desk/",
+   "ui/kit/people.js",
+   "art/people.js",
+   "art/faces.js",
+   "tests/art/people.test.js",
+   "ui/screens/office.js",
+   "ui/screens/side.js",
+   "ui/kit/daytimer.js",
+   "ui/kit/officeform.js",
+   "ui/kit/clock.js",
+   "ui/forum/plan.js",
+   "ui/styles/desk.css",
+   "ui/styles/deskwork.css",
+   "tests/ui/desk.test.mjs",
+   "tests/ui/cardhours.test.mjs",
+   "tests/ui/aides.test.mjs",
+   "tests/ui/proposal.test.mjs"
+  ],
+  "after": [
+   "G2",
+   "G5",
+   "G6"
+  ],
+  "done_when": [
+   "Balance target 21 for the desk: about 250 words before anything is opened, and 600 at most with the cards that matter.",
+   "At 390 by 844 the notice, the next step and four of the six stand on the first screen, and every target is at least 44 pixels.",
+   "In 200 new games over all eleven positions, everybody on the desk has a print, no two are alike, and nobody real has one.",
+   "The first visit to the desk takes 350 milliseconds or less on a phone slowed four times, on a quiet machine.",
+   "The whole fortnight can be played by keyboard, and by a screen reader, in the order a person would read it, also when a count falls in its middle.",
+   "Nothing on the desk looks like a form: no table of sliders, no boxes in rows. The lead looks at it beside the style book.",
+   "The desk works in all eleven positions.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G8",
+  "title": "Three evenings and the bells",
+  "stage": "first-build",
+  "goal": "The House you ring, and the House that rises, are the ones in your own game.",
+  "items": [
+   "Read first: B5 (The whip's card, Your own vote, The bells), B6, B16, and what the owner said about the vote of 13 December. This takes in the realism batch V11, all but Question Period.",
+   "S2 made the first version. Finish it on the real engine: count(id), for a vote in the House and for the five who choose. The page asks for the same shape for every kind of count, and what differs is the picture and the words. The other kinds come with G9b.",
+   "The last call. What the player's own vote will cost is said before it is changed.",
+   "The order paper and Hansard, with one source for how each member will vote (bug 12). The marks for the days are 44 pixels or plain text. The seating plan is a clerk's printed plan in fine ink, with your own seat ringed in pencil: no drawn benches, no figure, no navy.",
+   "The sounds bells and count-tick are raised for every recorded vote (bug 34)."
+  ],
+  "owns": [
+   "ui/screens/count.js",
+   "ui/screens/house.js",
+   "ui/kit/division.js",
+   "ui/news/hansard.js",
+   "art/chamber.js",
+   "ui/styles/bench.css",
+   "tests/ui/count.test.mjs",
+   "tests/ui/whiplines.test.mjs",
+   "tests/ui/orderpaper.test.mjs",
+   "tests/ui/legislation.test.mjs",
+   "tests/ui/confidence.test.mjs"
+  ],
+  "after": [
+   "G2",
+   "G4"
+  ],
+  "done_when": [
+   "The forecast on the page is the engine's own, and the three lines after a vote agree with the record, for 30 votes.",
+   "No page shows the final count before the last name is called.",
+   "At 390 by 844, Skip and Next are on the first screen, and a vote can be watched with the sound off and motion reduced.",
+   "A count is worked from start to end by keyboard.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G9a",
+  "title": "What is counted next",
+  "stage": "first-build",
+  "goal": "There is always a day coming when somebody will be chosen, and somebody else who wants it.",
+  "items": [
+   "Read first: B6, B7, B2 (The notice always has a line), Appendix 1 (Small counts), Appendix 2 (The five who choose).",
+   "For a member of Parliament. The other ten positions are G9b.",
+   "engine/contests.js: one arithmetic for the five who choose and the hall. The tested form is lead-work/chairs.mjs. Posts and shuffles are decided here, and no longer by a hidden draw. A want that has been met is gone, and a new one comes at the next count; a chair changes hands about once in two years and at every new Parliament (lead-work/t15-wants.mjs).",
+   "engine/question.js: argument only, and one written piece. What a room decides becomes its line, and leans its members 6 points when the matter reaches the House. Nobody has tested the 6: measure it.",
+   "engine/calendar.js: the dates of B6. It takes the matter that stands nearest to level. It never bends a margin. When a fourth empty fortnight in a row would come, the yearly meeting moves up.",
+   "engine/rivals.js: the one at home, the one on the Hill, the fixer, all invented. A next move that is shown one fortnight early. The people you leave go to one of them. A rival who wins keeps the post, and wants something next.",
+   "engine/next.js: the notice, the next step, and 'What I am after'.",
+   "The desk and the vote as one game: yes to the person who can reach a name moves that name (lead-work/t16-thread.mjs).",
+   "The count made again without the player, for every kind."
+  ],
+  "owns": [
+   "engine/contests.js",
+   "engine/question.js",
+   "engine/rivals.js",
+   "engine/calendar.js",
+   "engine/next.js",
+   "engine/rules/contests.js",
+   "tools/bench/contests/",
+   "tests/engine/contests.test.js",
+   "tests/engine/calendar.test.js",
+   "tests/engine/rivals.test.js"
+  ],
+  "after": [
+   "G4",
+   "G5",
+   "G6"
+  ],
+  "done_when": [
+   "Balance targets 9, 10, 16, 17 and 25 for a member, on 100 seeds.",
+   "With somebody at the desk who can reach a name, careful play wins 3 to 6 more close votes in 100 than without, on 3,000 recorded votes with the same dice for both.",
+   "The next count is named on the same morning that the last one closes, every time.",
+   "Every move of a rival was on the desk one fortnight before, in 1,000 fortnights. No rival is a real person, in new games and in the old saves (bug 39).",
+   "Five planners play ten seeds of 60 fortnights with G4, G5, G6 and this batch all on. The table goes to the lead: it is the first time that the House and the week meet in one engine.",
+   "Every old save opens and plays four fortnights.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G9b",
+  "title": "Every trade has its own count",
+  "stage": "first-build",
+  "goal": "A mayor counts a council, a reporter counts who will confirm it by Friday, and all of them can move the House.",
+  "items": [
+   "Read first: B6, B10, Appendix 1 (Small counts), Appendix 2.",
+   "The other forms of the small count: the council, the confirmation, the committee of twenty for a House with a majority, the committee of twelve for a senator, the board of seven. A story with one name by the deadline, and not two, is held or printed: the player chooses.",
+   "The five who choose for each position, all invented. A staffer's five are found through his principal.",
+   "Every one of the eleven positions has a count of its own kind within two turns, at starting values.",
+   "When the House has a close vote, every position's desk says in one line what its own lever could do about it, and the lever works. A reporter can name only an invented member who has not made up his mind.",
+   "When the margin of a vote is smaller than the player's own party, its caucus holds a small count on the line first: five people, the rules of the Question, one evening.",
+   "A mayor's and a provincial member's own election as a hall count with eight weeks' notice."
+  ],
+  "owns": [
+   "engine/contests.js",
+   "engine/question.js",
+   "engine/next.js",
+   "engine/count.js",
+   "engine/positions/",
+   "engine/rules/contests.js",
+   "tools/bench/trades/",
+   "tests/engine/contests.test.js",
+   "tests/engine/trades.test.js"
+  ],
+  "after": [
+   "G9a"
+  ],
+  "done_when": [
+   "Balance targets 9, 17 and 22, in all eleven positions, on 100 seeds.",
+   "The same question gives the same shape from count() for the House and for every small count.",
+   "None of them sees another trade's things: a reporter has no whip, a mayor has no caucus.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G9j",
+  "title": "The parts meet",
+  "stage": "first-build",
+  "goal": "Two December fortnights, played in the real game from end to end.",
+  "items": [
+   "One hour, and only this: the desk, the count, the week and the rivals run together for the first time on the screens. Mend what does not fit. Add nothing.",
+   "The notice, the next step, the face in shadow, the two rivals and the fixers come from the real engine. No line on the desk comes from a stand-in any more: slice.mjs says so.",
+   "#december now opens the prepared save in the real game, in its own slot. The folder ui/december/ is deleted.",
+   "One script plays the two December fortnights through the screens, at both sizes, and compares what it read with what slice.mjs printed."
+  ],
+  "owns": [
+   "ui/screens/desk.js",
+   "ui/desk/",
+   "ui/screens/count.js",
+   "ui/nav.js",
+   "ui/app.js",
+   "ui/december/",
+   "data/december.json",
+   "tools/bench/prepare.mjs",
+   "engine/next.js",
+   "engine/asks.js",
+   "engine/steps.js",
+   "tests/ui/december.test.mjs"
+  ],
+  "after": [
+   "G7",
+   "G8",
+   "G9a",
+   "G9b"
+  ],
+  "done_when": [
+   "The script passes at 1280 by 800 and at 390 by 844.",
+   "In 200 new games over all eleven positions, everybody on the desk, the rivals and the fixers has a print of his own.",
+   "The fortnight with the vote reads in 1,500 words or fewer, a plain one in 1,100.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "small"
+ },
+ {
+  "id": "G10",
+  "title": "The morning after",
+  "stage": "first-build",
+  "goal": "The first thing you read is what you did, and what people did because of it.",
+  "items": [
+   "Read first: B3, B4 (What they did about it), B5 (The second count), B8 (every loss is a scene), B15, B16. This takes in the realism batch V12. S1 made the first version of the page.",
+   "engine/morning.js: one line that names the story of the fortnight; the result; whether you changed it, or what you did change; how likely it was, when it went against the card; what you owe; up to five people and their because; a loss and its way back; which aide was right; one headline.",
+   "The page: one sheet of paper in the first light, and the newspaper beside it. Everything else of the turn is one tap further.",
+   "The end of the turn and the request for better words become two steps (engine/api.js). words(turnId, texts) lays each text over the engine's own, whole or not at all, and only in the turn that it was written for: it finds that turn in the live game. If the next fortnight closes first, the call is stopped and the engine's words stand. Once a page is open, nothing on it changes.",
+   "The landed request put a panel, What they did about it, on the old review. It moves here. The page shows the first sentence of each person's piece, with its because; the rest opens on his name.",
+   "A loss is a scene: the plate is unscrewed, the person who has it now comes in, one sentence says why, and one says the way back.",
+   "End the fortnight: one stroke, the lamp goes down. If the diary is empty it asks once whose folder to take, or to leave it empty.",
+   "The wait: the photograph of the window at night, with the lamp lit, and the telex under it with the news of the fortnight. About 15 seconds, or Skip, the same whether or not anybody is writing behind it. What has come by then is used on the page. What comes later goes into the papers, the letter and the files that are not open yet.",
+   "The small game of the whip's count stays beside the telex. While somebody plays it the page waits, and a key says that it is ready. If the engine itself needs longer, as after a long fast-forward, lines go round again. The desk is dark before the next sheet appears: two pages are never readable at once. The wait looks the same after a reload, and never tries to save while a turn is being written.",
+   "The Game Master's private word is a letter in the drawer from now on.",
+   "While you were away: one line for each fortnight, and what the aides said in your name.",
+   "Bug 1 (the page leads with it), bug 10 (the report cannot vanish), bug 30 (the wait never looks stopped)."
+  ],
+  "owns": [
+   "engine/morning.js",
+   "engine/turnwords.js",
+   "engine/deeds.js",
+   "engine/api.js",
+   "ui/screens/morning.js",
+   "ui/screens/week.js",
+   "ui/kit/waiting.js",
+   "ui/kit/away.js",
+   "ui/kit/director.js",
+   "ui/kit/stage.js",
+   "ui/styles/turn.css",
+   "tests/engine/morning.test.js",
+   "tests/engine/turnwords.test.js",
+   "tests/ui/morning.test.mjs",
+   "tests/ui/wrap.test.mjs",
+   "tests/ui/waiting.test.mjs",
+   "tests/ui/turnlabels.test.mjs",
+   "tests/ui/online.test.mjs"
+  ],
+  "after": [
+   "G2",
+   "G9j"
+  ],
+  "done_when": [
+   "Over 100 fortnights, the first line of the page is a thing that the player did, or says plainly that nothing was changed. It is never false.",
+   "Balance target 21: 250 words at most on the page; the whole fortnight 1,100 at the 90th percentile, and 1,500 with a close vote.",
+   "With a stand-in service that answers after five seconds, after 60, in the middle of the next fortnight, or with nonsense, every text is in the right turn or in none.",
+   "A turn with a count in the middle has one morning page, and the count is its first line.",
+   "However long a wait is, something new appears at least every 20 seconds, and nothing on it tells whether the AI is at work.",
+   "The page is under 2,400 pixels high at 390 wide.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G11",
+  "title": "The first twenty minutes",
+  "stage": "first-build",
+  "goal": "The telephone rings, one Saturday is wanted by two people, and before twenty minutes are up a vote has turned on you.",
+  "items": [
+   "Read first: B12, B14, B15 (Fast-forward), Appendix 2 (who rings), PLAYED.md (The first count).",
+   "The telephone, and the card for the door: name, one of the eleven positions, place, what you did before, who is at home. Each answer writes a line of the biography, and every line can be changed. A riding can be 'not yet'. The voice is neutral until the position is known, and then it is somebody of that position's own.",
+   "Beside it, with the same weight, 'Sit down and tell me everything': the whole builder as it is today, until G22 rebuilds it.",
+   "One Saturday in June and two people. The one you left is seen with somebody, and that is your rival. The paper of 5 June lies on the desk, and in the newsstand (bug 42).",
+   "The choice of two roads: the summer of 1979 in full, or straight to October. The second asks one question, with nothing chosen beforehand: who keeps your diary while you are away. One page tells what was done.",
+   "engine/opening.js: which vote opens the game (B12). It takes the three-line vote nearest to 20 in 100, or the nearest count of another kind. It never changes a margin.",
+   "For each of the other ten positions, the same twenty minutes end in a count of their own kind. The straight road also shows them the first close vote in the House, and their one way to reach it.",
+   "The debt that falls on a taken Saturday, once, in the opening.",
+   "How hard the game is: Easy, Normal or Hard, chosen on the card and changed in the drawer. The rules have read it since G1a.",
+   "The title: Go on, A new life, Open a saved file, and nothing else that a new player must understand. The drawer holds the rest (B2).",
+   "The new rules come on for every game: a new one, and an old save through ensure(). The desk becomes HOME in ui/nav.js. The old forum stays behind the door until G16."
+  ],
+  "owns": [
+   "engine/opening.js",
+   "engine/biography.js",
+   "engine/steps.js",
+   "ui/nav.js",
+   "ui/screens/first.js",
+   "ui/screens/title.js",
+   "ui/styles/first.css",
+   "tests/engine/opening.test.js",
+   "tests/ui/first.test.mjs",
+   "tests/ui/title.test.mjs",
+   "tests/ui/start.test.mjs",
+   "tests/ui/welcome.test.mjs"
+  ],
+  "after": [
+   "G3b",
+   "G9j"
+  ],
+  "done_when": [
+   "Balance target 9, on both roads, in all eleven positions.",
+   "In all eleven positions, the desk deals full fortnights from G3's and G3b's words, and the table of when the first ask comes back is in the note.",
+   "A player who goes straight to October on the first aide's folder, and one who plays the summer on the same folder, stand within 5 points of each other in every claim, and neither has lost more people, on 40 seeds. No hour is used before the question is answered.",
+   "Save, export, open a saved file, start again, and end this life and go on as somebody else: each works from the desk and from the title.",
+   "Every old save opens at the desk, shows the kind message once, and plays four fortnights by the new rules. Nobody real is among its twelve or its rivals.",
+   "A computer player that takes the plain choice at every step has cast or moved a counted vote after no more than 45 taps on the straight road.",
+   "Nothing about the character is chosen for the player. The dice are there only when they are pressed.",
+   "The whole opening can be read in 1,200 words or fewer before the first count.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G12",
+  "title": "The numbers, all together",
+  "stage": "first-build",
+  "goal": "The staff's folder is an honest middle, and no trick beats thinking.",
+  "items": [
+   "Read first: section E, Appendix 1, Appendix 5.",
+   "The real engine with every rule at once: five planners (does nothing, Accept, careful, the seat above all, posts above all), 60 fortnights, 40 seeds that nobody has tuned on, on Normal. That is about 20 minutes of the machine.",
+   "The wide table, twelve planners and three settings, on the quick models of tools/bench/lib/. Check first that the models and the engine agree for the five planners, within 5 points.",
+   "Where a target is missed, change numbers in engine/rules/ only. Then measure again on another 40 seeds. If a rule and not a number is at fault, say so, and leave the rule.",
+   "A script for the night, which plays the whole table in the real engine. No batch waits for it.",
+   "tests/engine/sim.test.js and sim/run.js play whole games with the old plan: they play the new one now.",
+   "A short form of the same test, five planners and ten seeds of 20 fortnights, that runs with the suite in under two minutes."
+  ],
+  "owns": [
+   "engine/rules/count.js",
+   "engine/rules/claims.js",
+   "engine/rules/asks.js",
+   "engine/rules/contests.js",
+   "tools/bench/all/",
+   "tests/engine/balance.test.js",
+   "tests/engine/sim.test.js",
+   "sim/run.js"
+  ],
+  "after": [
+   "G9j"
+  ],
+  "done_when": [
+   "Balance targets 1, 2, 3, 4, 11, 12, 13, 14, 18 and 19, on Normal. Each is met, or the note says which was missed, what was tried, and which rule is at fault.",
+   "Every other target of section E that can be measured by now is measured and in the table.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G13",
+  "title": "Nothing false",
+  "stage": "rooms",
+  "goal": "Nobody says a thing that did not happen, and nothing comes to your door that belongs in another province.",
+  "items": [
+   "Read first: section F, B4 (Who is real), B17 (Fit).",
+   "Bug 3: something is on the books only when the player tapped the line that says so. An offered deal is never settled without a tap.",
+   "Bug 6 (the Rideau Club card), bug 7 (the sixteen scandal storylets can fire, for invented people and the player only), bug 15 (cards that do not fit the riding, region, party or trade; settled events that return; expiresAfter is read; one name for each of your staff).",
+   "Bug 16: the dead do not post, vote, lead or ring. An invariant check fails if they do.",
+   "Bug 28 (check): no two people in one game share a full name, and no invented name is that of a real candidate of the time.",
+   "Bug 29: a grammar test for every sentence that is put together from parts, such as 'You was given'.",
+   "Side quests: each one that the game has today has a person, a date and a way to fail, or becomes a step of a matter.",
+   "Trouble that comes in play comes from what the player did. No card gives a past that nobody chose."
+  ],
+  "owns": [
+   "engine/conversations.js",
+   "engine/menaces.js",
+   "engine/deck.js",
+   "engine/events.js",
+   "engine/npc.js",
+   "engine/names.js",
+   "engine/util.js",
+   "engine/who.js",
+   "data/cards.json",
+   "data/storylets.json",
+   "data/branch-cards.json",
+   "data/arcs.json",
+   "data/event-templates.json",
+   "tests/engine/truth.test.js",
+   "tests/engine/quests.test.js",
+   "tests/content/cards-fit.test.js",
+   "tests/content/sentences.test.js"
+  ],
+  "after": [
+   "G6",
+   "G13a"
+  ],
+  "done_when": [
+   "Over 1,000 fortnights in ten ridings of ten provinces, no card names a place, crop or trade that the riding does not have.",
+   "Over 500 conversations from the written answers, nothing is owed that was not tapped.",
+   "Balance target 22 for talk, cards and events.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G14",
+  "title": "The drawings go",
+  "stage": "rooms",
+  "goal": "Everything you look at is a photograph or a thing on a desk, and pages open faster.",
+  "items": [
+   "This is the realism batch V6, moved after the first build.",
+   "Delete the drawn faces, scenes, cuts and the drawn builder. Keep the parts of art/juice.js that move things, without the sunburst, and keep the stories in the scene data.",
+   "Split ui/screens/live.js into ui/screens/live/: qp, night, debate, campaign and hub. Take the polls out of ui/screens/elections.js into ui/screens/polls.js. No page changes its look or its address here.",
+   "ui/kit/oath.js, new: a plain stand-in until G35.",
+   "Pin the budgets again: the drawing code at 480,000 bytes or less."
+  ],
+  "owns": [
+   "ui/screens/live.js",
+   "ui/screens/live/",
+   "ui/screens/polls.js",
+   "ui/screens/elections.js",
+   "ui/kit/delight.js",
+   "ui/kit/oath.js",
+   "art/index.js",
+   "art/juice.js",
+   "art/cartoons.js",
+   "art/caricature.js",
+   "art/portrait.js",
+   "art/looks.js",
+   "art/builder.js",
+   "art/cuts.js",
+   "art/cutparts.js",
+   "art/cutplaces.js",
+   "art/cutwide.js",
+   "art/gallery.html",
+   "art/fixtures.js",
+   "tests/art/",
+   "tests/ui/gallery.test.mjs"
+  ],
+  "after": [
+   "G7",
+   "G8",
+   "G10",
+   "G11"
+  ],
+  "done_when": [
+   "No page asks for a file that is gone.",
+   "Every address opens the same page as before, at both sizes.",
+   "The title and the first screen of a game ask for no more than G2 pinned.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G15",
+  "title": "An argument counts",
+  "stage": "rooms",
+  "goal": "What you say answers some people and brushes others aside, and weeks later somebody quotes you.",
+  "items": [
+   "Read first: B11, B6 (The Question), B15.",
+   "engine/argue.js: each named person in a room has one reason in one line. A piece ticks three at most, and argues with those people at half strength. Everybody else is brushed aside, and one of them may say so.",
+   "How well it is made: 0.85, 1 or 1.15, from the piece when a judge can read it, and from the player's file on the matter when none can. The one line about the piece has three written forms for when no judge answers. They speak of the reasons that were ticked, never of the prose. The screen is told nothing about which it was.",
+   "What the player ticked is read back in one line, in the same place and in the same words as when the AI has understood.",
+   "One line is underlined. Weeks later somebody may use it to move somebody else, and the page says who. If nobody does, nobody pretends to.",
+   "The Library keeps every piece that was quoted, with who used it.",
+   "'Hear, hear' is worth a little trust, is seen by everybody, and decides what is argued next.",
+   "One real matter a fortnight is argued in one room by three to five people. Nobody else posts for the sake of posting. How many posts there are is one number in engine/rules/writing.js: ten a fortnight to begin with.",
+   "Question Period, scrums, op-eds, speeches, letters and statements all end in the same three ticks.",
+   "Bug 13 (nobody posts in another party's private room), bug 20 (at the desk: no praise for what was not read, no invented figures)."
+  ],
+  "owns": [
+   "engine/argue.js",
+   "engine/post.js",
+   "engine/playerposts.js",
+   "engine/applause.js",
+   "engine/record.js",
+   "engine/recordplay.js",
+   "engine/writing.js",
+   "engine/rules/writing.js",
+   "engine/live.js",
+   "engine/liverecord.js",
+   "tools/bench/argue/",
+   "tests/engine/argue.test.js",
+   "tests/engine/playerposts.test.js",
+   "tests/engine/hearhear.test.js",
+   "tests/engine/recordplay.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G13"
+  ],
+  "done_when": [
+   "A piece that answers nobody's reason moves nobody, and the page says so.",
+   "Over 200 games, a line that was underlined is used by somebody else in at least one game of three, and each use names a real count.",
+   "The number of new posts a fortnight is the number in engine/rules/writing.js, give or take two, at 10, 20 and 40. Each is by somebody with a name and a reason.",
+   "The same text, sent twice, gives the same result.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G16",
+  "title": "Eight rooms",
+  "stage": "rooms",
+  "goal": "You walk into a room where three people are already arguing, and they turn to hear what you think.",
+  "items": [
+   "Read first: B11, B16. This takes in half of the realism batch V4.",
+   "The keys on the desk open a printed directory of eight rooms, with one line under the room where something is being argued.",
+   "Two of the eight depend on who the player is, by the table in B11. A room that is not his is not listed. A room of his that is closed today says why, and is not a link. By-elections, provinces, cities and the local weekly are open to everybody.",
+   "Each room is a photographed place, by season and hour, with its people in it, the matter, and one thing to do.",
+   "The Question: who has said what, in type, with their reasons; your own box, or a draft from an aide; three ticks; one line underlined; then the count.",
+   "The constituency office: the requests, the clinic and the two aides' standing orders, as the owner asked. The Château: the lobbyists come here, and now and then one takes a place at the desk.",
+   "Every use of the fifty old boards has a place in a room. Print the list of all fifty, and where each went, in the note.",
+   "The shelf by each door: search, What's new, All read, and mark as read.",
+   "Private rooms admit only those who belong. An independent has a corner of his own.",
+   "The old forum is no longer behind the door."
+  ],
+  "owns": [
+   "ui/screens/rooms.js",
+   "ui/rooms/",
+   "ui/forum/rooms.js",
+   "ui/forum/homerooms.js",
+   "ui/forum/names.js",
+   "ui/forum/places.js",
+   "ui/forum/store.js",
+   "ui/styles/hill.css",
+   "tests/ui/rooms.test.mjs",
+   "tests/ui/homerooms.test.mjs",
+   "tests/ui/regional.test.mjs"
+  ],
+  "after": [
+   "G7",
+   "G14",
+   "G15"
+  ],
+  "done_when": [
+   "All fifty old addresses open the right room or shelf.",
+   "In each of the eleven positions the directory lists the rooms of B11 and no other, and everything public can be reached.",
+   "The lead reads the matter in each room and can say who thinks what, and why, in under a minute.",
+   "Under 2,500 elements on a page, and no face smaller than 96 pixels.",
+   "The same box and the same buttons are there with the AI and without it.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G18",
+  "title": "The papers know what you did",
+  "stage": "rooms",
+  "goal": "The front page is about what was counted, and it has your name in it only when you earned it.",
+  "items": [
+   "Read first: B5 (The second count), B8, B17.",
+   "The news desk is given the first ten facts of the morning page: the result, the margin, who moved, what was lost and by whom, who paid. It leads with the largest.",
+   "The papers are whole before anything is asked. The small request at the end of the turn then lays up to three stories and a column over them. The engine chooses the subject of each and gives its facts, and the first story is about the first fact of the morning. Headline, deck and body stand or fall together.",
+   "The player is named as the one who changed a result only when the second count proves it. When he changed nothing, no paper says that he did (bug 1). When he did, at least two papers name him, and up to three people raise it again within half a year.",
+   "Each paper has its own way with the same facts: the Citizen, the Globe, the local weekly, the French dailies in English.",
+   "The papers stay as long and as many as the owner asked: no fewer outlets and no shorter issues than today. They are read by choice, and stand outside the word limits of the fortnight.",
+   "The columnist who doubts you remembers. A word that was broken in public is raised again, once, months later.",
+   "The review of the year, and the page of each Parliament, for the papers."
+  ],
+  "owns": [
+   "engine/newsdesk.js",
+   "engine/press.js",
+   "engine/copydesk.js",
+   "engine/coldmail.js",
+   "engine/gallery.js",
+   "engine/worktold.js",
+   "engine/issuegen.js",
+   "data/outlets.json",
+   "tests/engine/newsdesk.test.js",
+   "tests/content/press.test.js",
+   "tests/content/worktold.test.js",
+   "tests/content/variety.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G10",
+   "G13a"
+  ],
+  "done_when": [
+   "Over 200 fortnights, no headline credits the player with what the second count does not show.",
+   "After a vote that the player decided, two papers name them the next morning, and in 100 such votes somebody raises it again within half a year at least 90 times.",
+   "The number of outlets and the length of an issue are not below today's, measured on 50 fortnights.",
+   "No two front pages of one game share a sentence of more than eight words.",
+   "Balance target 22 for print.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G21",
+  "title": "People and party",
+  "stage": "rooms",
+  "goal": "You can open anybody's file and read what they hold, what they want, and what you did to them.",
+  "items": [
+   "Read first: B4, B7, B15. This is the realism batch V8, and the talk page of V7.",
+   "A file for each person: who they are, what they hold, what they want if you know it, the dated list of what you did, and what they did because of it. Their riding on a printed map, their seat ringed on the plan, and up to three dated cuttings from this game. Trust is a word. A file with little in it is a short card, never an empty box.",
+   "The rivals have files too, with their next move.",
+   "Talk: the same box and the same written answers whether or not the AI is on. One line says what was understood, or what was ticked, and nothing is promised until the player taps it.",
+   "The telephone reaches anybody, invited or not. A sentence that the game cannot read is filed, and never praised.",
+   "The book of words: given and owed, both ways, with dates.",
+   "Applying to join another party, and your standing with each of them.",
+   "One switch shows either the real logo or a drawn emblem for every party, wherever a logo stands. Bug 22: a drawn emblem takes the place of one party logo.",
+   "Bug 11 (labels in plain words), bug 14 (dark text on dark cards), bug 32 (one Ed Schreyer)."
+  ],
+  "owns": [
+   "ui/screens/people.js",
+   "ui/screens/party.js",
+   "ui/screens/talk.js",
+   "ui/forum/people.js",
+   "ui/styles/file.css",
+   "data/npcs-core.json",
+   "assets/CREDITS.md",
+   "tests/ui/party.test.mjs",
+   "tests/ui/partycodes.test.mjs",
+   "tests/ui/gmdesk.test.mjs",
+   "tests/ui/names.test.mjs"
+  ],
+  "after": [
+   "G7",
+   "G13"
+  ],
+  "done_when": [
+   "Every person who is named anywhere in five games has a file that opens.",
+   "No page says 'regard', 'gen 0015' or any other word of the machine.",
+   "A real person's file has no want, no price and no generated face.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G22",
+  "title": "Sit down and tell me everything",
+  "stage": "rooms",
+  "goal": "You tell your life from the beginning, and the people in it turn up at your door years later.",
+  "items": [
+   "Read first: B12, B4 (The twelve). This is the realism batch V5.",
+   "The file with its tabbed pages: who you are, where, what you did, what you believe, who is at home, your photograph.",
+   "Past offices, with dates, places and parties, for all of them and as many as the player wants. Each one brings a person into the twelve.",
+   "The biography writes itself, line by line, as he answers. Every line can be changed.",
+   "It can be opened again later from the drawer, to finish what the telephone card left out.",
+   "Nothing is chosen for him, and nothing asks him to pick a scandal or a death.",
+   "Your photograph: a contact sheet to choose from, and a name plate that takes his name as he types."
+  ],
+  "owns": [
+   "ui/screens/create.js",
+   "ui/styles/builder.css",
+   "engine/creation.js",
+   "engine/backstory.js",
+   "engine/biography.js",
+   "engine/arrival.js",
+   "engine/home.js",
+   "engine/rules/creation.js",
+   "data/creation-text.json",
+   "tests/ui/backstory.test.mjs",
+   "tests/engine/creation.test.js",
+   "tests/engine/backstory.test.js",
+   "tests/engine/deferred-home.test.js"
+  ],
+  "after": [
+   "G11"
+  ],
+  "done_when": [
+   "A character with three past offices has at least three people in the twelve who come from them.",
+   "Every answer can be left empty, and the game starts.",
+   "The whole builder can be done by keyboard and at 390 pixels wide.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G23",
+  "title": "Voices: the reporter, the candidate and the mayor",
+  "stage": "rooms",
+  "goal": "In these lives, too, the people at your door want something only they would want: a deadline, a door, a council table.",
+  "items": [
+   "Read first: B10, B17, Appendix 2, Appendix 4, and what the first players said about the people they met. This batch starts only after they have.",
+   "Eight matters for each of these positions, four to six steps each, three opening lines for each step, and dealt to no other position. G3b's single asks stay, for the fortnights between.",
+   "At least three in each eight have a step that clashes with another over the same thing.",
+   "The stock lines of the position's own count, its rival, its first loss and its way back, in the position's own file. data/voices.json is not touched.",
+   "What the seven promises are called in this trade, in the mouths of these people.",
+   "A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "data/matters/trades/reporter.json",
+   "data/matters/trades/candidate.json",
+   "data/matters/trades/mayor.json",
+   "tests/content/matters-reporter.test.js"
+  ],
+  "after": [
+   "G11"
+  ],
+  "done_when": [
+   "The tests of G3 pass for every new matter.",
+   "Read aloud with the name of the trade covered, nine matters in ten can still be placed in the right one.",
+   "The second reader has passed every line. What he sent back, and why, is in the note.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "medium"
+ },
+ {
+  "id": "T1",
+  "title": "Each text as it is finished",
+  "stage": "rooms",
+  "goal": "The first page has the better words inside the wait, and the rest fills in behind it while you read.",
+  "items": [
+   "Read first: B15; hotfix notes in allpol/design/realism/progress/ on the small end-of-turn request; functions/allpol/api/_lib/gm.js (runStream) and kinds.js; allpol/engine/gm.js (readStream, liveExtractor); allpol/engine/turnwords.js (tellTurn, layTurn). The reply is one flat object of about two dozen plain texts, the most important first. It takes about a minute in all, but the summary and the lines about people are whole after about a quarter of that.",
+   "Server: world_turn forwards its text as it is written (liveText), as npc_turn does today. The final result event stays exactly as it is, so a page that knows nothing of this still works. The bundle _worker.js/index.js is rebuilt and committed.",
+   "Page: partsExtractor(fields) in engine/gm.js is fed the raw text and hands over each named text once, when its closing quote has come. It is right when an escape or a character is split between two pieces, whatever the order of the fields, with line breaks in between, and when the reply is wrapped in one more object or in a code fence (the plain form). It never hands over half a text.",
+   "Each text is checked alone, by the same rules as a whole reply (engine/validate.js), before it is laid over the engine's own. One that fails is dropped, and the engine's text stays. A story needs its headline and its body, a letter its subject and its body: they are laid together or not at all.",
+   "tellTurn gives back two promises and a stop: first (the summary and every line about a person have come, or were given up; or 15 seconds have passed, a constant in engine/rules/writing.js; or the call has failed) and rest (the call has ended). The end of the turn waits for first only. When the whole reply arrives, only what is not laid yet is laid.",
+   "What the player has opened does not change under him: a page, a story or a letter that has been shown keeps the words it was shown with. The engine keeps the mark (one small list in the turn's record), and every screen that shows such a text sets it.",
+   "When anything else is asked of the game master while the texts are still coming (a conversation, a piece to judge, the next end of a turn), the page stops the call, keeps what has come, and asks again when the server is free: up to ten seconds, once a second. The player sees only the usual wait of the thing he asked for. Another save, a new life or the title page stops it too, and nothing that comes later is laid in the wrong game or the wrong turn.",
+   "A call that is stopped is charged for what it used and not for the whole reservation: the input as the service reported it at the start, and the output by a careful estimate from the text so far, never more than the reservation.",
+   "The turn is saved before anything is asked, as today, then when the last text is laid or the call is stopped, and at most every ten seconds in between.",
+   "The stand-in (functions-test/mock-anthropic.mjs) can write at a given speed, stop in the middle of a text and never end, so that all of this is tested without the real service. No test may take longer than it must: speeds are options, and the clock is the test's.",
+   "Nothing on any page says that texts are still coming, or whether anybody is writing them.",
+   "G10 has built words(turnId, texts), which lays a text into its own turn and no other. Use it."
+  ],
+  "owns": [
+   "functions/",
+   "functions-test/",
+   "_worker.js/",
+   "GM-CONTRACT.md",
+   "engine/gm.js",
+   "engine/gm-schemas.js",
+   "engine/turnwords.js",
+   "tests/engine/gm.test.js",
+   "tests/engine/turnwords.test.js",
+   "tests/ui/online.test.mjs"
+  ],
+  "after": [
+   "G10"
+  ],
+  "done_when": [
+   "A recorded reply cut at every fiftieth character, and fed in pieces of 1, 7 and 64 characters, gives exactly the texts that were whole before the cut.",
+   "The finished turn is the same, byte for byte in the saved game, whether the reply came in pieces or at once.",
+   "With the stand-in writing at 95 tokens a second, the first texts are in place before 15 seconds and before the reply has ended (measured with the test's own clock).",
+   "A conversation started while the texts are coming gets its answer; no lock is left behind; nothing is laid after the stop. Another save opened in the meantime is untouched, byte for byte.",
+   "With the AI switched off, slow, cut off or answering nonsense, the turn is whole and the page opens no later than with it.",
+   "No live service is called by a test.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "server",
+  "size": "medium"
+ },
+ {
+  "id": "G37",
+  "title": "The second voice",
+  "stage": "rooms",
+  "goal": "When you type something of your own, the person across the desk answers exactly that.",
+  "items": [
+   "Read first: B15. Build on the small end-of-turn request as it is: its two dozen texts, their order, their limits. Make no second one, and add no new key at the top of it. T1 passes each text on as it is finished; check that it does.",
+   "Every request carries the first ten facts of the morning page, the words given and owed between the two people, and the names that may be used, inside its present 'request' part and within the server's limits.",
+   "The instructions say: the first sentence about a person tells what he did, and because of what, in 25 words or fewer. A sentence that is longer, or has no because where the engine gave one, is not used.",
+   "A 60-word card for each person the player deals with: figures and promises, not impressions.",
+   "Talk returns what it understood. Only the player's tap makes it a promise.",
+   "The judge reads a piece against its own reasons, and gives weak, sound or strong, and one line about this piece.",
+   "The Game Master's private letter after a hard fortnight, about something the player did. It has a hand-written form for when no judge answers, and the two look the same.",
+   "Bug 17, second half: a runner for the 53 safety cases that saves what it got, and a check that reads such a recording. This batch makes both, and tests them on recorded replies. The live run costs money: it is the lead's step, after the owner's yes.",
+   "Bug 19 (the lead is told when it fails, the player is not), bug 20 (the judge), bug 31 (nothing is asked for and thrown away)."
+  ],
+  "owns": [
+   "functions/",
+   "functions-test/",
+   "_worker.js/",
+   "GM-CONTRACT.md",
+   "API.md",
+   "evals/",
+   "engine/turnwords.js",
+   "engine/gm.js",
+   "engine/gm-schemas.js",
+   "engine/gmreq.js",
+   "engine/askgm.js",
+   "engine/validate.js",
+   "engine/lint.js",
+   "tests/engine/gm.test.js",
+   "tests/engine/contract.test.js",
+   "tests/engine/lint.test.js",
+   "tests/engine/askgm.test.js"
+  ],
+  "after": [
+   "G10",
+   "G15",
+   "G18",
+   "T1"
+  ],
+  "done_when": [
+   "The runner and the check work on a recording made by the stand-in, and the check finds each of ten faults that were put into it.",
+   "With the AI switched off, slow, or answering nonsense, a fortnight plays the same, takes no longer, and nothing on any page shows which.",
+   "No live service is called by a test.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "server",
+  "size": "large"
+ },
+ {
+  "id": "G17",
+  "title": "The Lobby and the shelves",
+  "stage": "lives",
+  "goal": "Question Period waits for you to catch the Speaker's eye, and everything ever said is on a shelf you can reach.",
+  "items": [
+   "Read first: B11, B16. This takes in the other half of V4, and Question Period from V11.",
+   "Question Period, live or watched from the gallery: wait your turn, ask or answer, and the three ticks. The chamber's photograph in three crops, on paper and wood: the navy panel goes. The sounds hear, shame and order.",
+   "The Press Gallery: scrums, releases, op-eds, letters, press conferences. Each release has its own page, a note from the Game Master only, and is then closed.",
+   "The two aides' pencil notes before anything is sent. The player's own signature under what he writes, formatted as he likes, and theirs with a line of biography. A reporter's press badge.",
+   "Posts and papers as typed sheets with a line about the author, as in Hansard. A sheet opens and closes like paper.",
+   "The Library of Parliament on Wellington Street: the reference, the archives, and every piece that was quoted.",
+   "Bug 27: the composer says what a piece will do, and to whom. Bug 43 is mended already (a8a7ab4); keep its test, tests/content/boards.test.js, true.",
+   "Raise the sounds order, hear and shame (bug 34)."
+  ],
+  "owns": [
+   "ui/screens/forum.js",
+   "ui/screens/live/qp.js",
+   "ui/kit/forum.js",
+   "ui/forum/actions.js",
+   "ui/forum/boardhead.js",
+   "ui/forum/boards.js",
+   "ui/forum/chatter.js",
+   "ui/forum/corner.js",
+   "ui/forum/instruments.js",
+   "ui/forum/recordposts.js",
+   "ui/styles/boards.css",
+   "tests/ui/scrums.test.mjs",
+   "tests/ui/replies.test.mjs",
+   "tests/ui/boards.test.mjs"
+  ],
+  "after": [
+   "G16"
+  ],
+  "done_when": [
+   "A question can be asked, and answered, from the keyboard and on a phone.",
+   "Every kind of piece the game had can still be written, and says before it is sent whom it answers.",
+   "No page of the old forum is left without the new look.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G19",
+  "title": "The newsstand",
+  "stage": "lives",
+  "goal": "You unfold a real paper of 1979 and read about yesterday, and sometimes about yourself.",
+  "items": [
+   "This is the realism batch V9, with the news of G18.",
+   "Folded papers on the desk, and at the newsstand, which is the photograph and not the drawn rack. A front page that can be read, in columns of 66 letters at most, with printed photographs in dots.",
+   "The first story is the first fact of the morning. The rest of the paper is the country going on.",
+   "As many outlets and as long an issue as today, or more.",
+   "Every item on the Wire opens. Polls and editorials have their page.",
+   "A cutting that names the player can be kept, and goes into the player's own file.",
+   "The sounds paper-lands and page-turn."
+  ],
+  "owns": [
+   "ui/screens/news.js",
+   "ui/kit/frontpage.js",
+   "ui/kit/wire.js",
+   "ui/news/issues.js",
+   "ui/news/wire.js",
+   "art/news/frontpage.js",
+   "art/news/extra.js",
+   "art/news/masthead.js",
+   "art/news/pictures.js",
+   "ui/styles/newsprint.css",
+   "ui/styles/papers.css",
+   "tests/ui/papers.test.mjs"
+  ],
+  "after": [
+   "G14",
+   "G18"
+  ],
+  "done_when": [
+   "A front page can be read at 390 pixels wide without pinching.",
+   "Every headline opens a story, in five games of 20 fortnights.",
+   "No outlet's page shows a face smaller than 96 pixels, or a generated face for a real person.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G20",
+  "title": "Television, radio and polls",
+  "stage": "lives",
+  "goal": "The National comes on at eleven, a little out of tune, and says whether you will still have a job.",
+  "items": [
+   "This is the realism batch V10, with the polls page that G14 took out.",
+   "The 1979 picture, with a setting for a clear one. ON AIR and never LIVE. The sounds cut-to-air, on-air and cut-from-air (bug 34).",
+   "Polls on graph paper, with no navy outside the tube, for every party and region, with a line of advice for each party, and who has reason to fear an election.",
+   "The radio, and the round tables: a panel is an argument with three ticks like any other."
+  ],
+  "owns": [
+   "ui/kit/newscast.js",
+   "ui/kit/radio.js",
+   "ui/kit/pollhero.js",
+   "ui/kit/charts.js",
+   "ui/screens/live/hub.js",
+   "ui/screens/polls.js",
+   "art/charts.js",
+   "art/news/newscast.js",
+   "art/news/broadcast.js",
+   "art/news/poll.js",
+   "ui/styles/tube.css",
+   "ui/styles/studio.css",
+   "tests/ui/charts.test.mjs"
+  ],
+  "after": [
+   "G14"
+  ],
+  "done_when": [
+   "A newscast tells the first fact of the morning, and shows its figures correctly, in five games.",
+   "The picture can be read by somebody who cannot bear flicker: the clear setting has none.",
+   "Every chart has its numbers in words beside it.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G24",
+  "title": "Voices: the staffer, the organizer and the senator",
+  "stage": "lives",
+  "goal": "In these lives, too, the people at your door want something only they would want: another person's word, a car and three ridings, a bill that can wait.",
+  "items": [
+   "Read first: B10, B17, Appendix 2, Appendix 4, and what the first players said about the people they met. This batch starts only after they have.",
+   "Eight matters for each of these positions, four to six steps each, three opening lines for each step, and dealt to no other position. G3b's single asks stay, for the fortnights between.",
+   "At least three in each eight have a step that clashes with another over the same thing.",
+   "The stock lines of the position's own count, its rival, its first loss and its way back, in the position's own file. data/voices.json is not touched.",
+   "What the seven promises are called in this trade, in the mouths of these people.",
+   "A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "data/matters/trades/staffer.json",
+   "data/matters/trades/organizer.json",
+   "data/matters/trades/senator.json",
+   "tests/content/matters-staffer.test.js"
+  ],
+  "after": [
+   "G11"
+  ],
+  "done_when": [
+   "The tests of G3 pass for every new matter.",
+   "Read aloud with the name of the trade covered, nine matters in ten can still be placed in the right one.",
+   "The second reader has passed every line. What he sent back, and why, is in the note.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "medium"
+ },
+ {
+  "id": "G25",
+  "title": "Voices: the provincial member, the lobbyist, the labour leader and the business leader",
+  "stage": "lives",
+  "goal": "In these lives, too, the people at your door want something only they would want: a legislature, a clause, a strike vote, a plant.",
+  "items": [
+   "Read first: B10, B17, Appendix 2, Appendix 4, and what the first players said about the people they met. This batch starts only after they have.",
+   "Eight matters for each of these positions, four to six steps each, three opening lines for each step, and dealt to no other position. G3b's single asks stay, for the fortnights between.",
+   "At least three in each eight have a step that clashes with another over the same thing.",
+   "The stock lines of the position's own count, its rival, its first loss and its way back, in the position's own file. data/voices.json is not touched.",
+   "What the seven promises are called in this trade, in the mouths of these people.",
+   "A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "data/matters/trades/provincial.json",
+   "data/matters/trades/lobbyist.json",
+   "data/matters/trades/labour.json",
+   "data/matters/trades/business.json",
+   "tests/content/matters-provincial.test.js"
+  ],
+  "after": [
+   "G11"
+  ],
+  "done_when": [
+   "The tests of G3 pass for every new matter.",
+   "Read aloud with the name of the trade covered, nine matters in ten can still be placed in the right one.",
+   "The second reader has passed every line. What he sent back, and why, is in the note.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "large"
+ },
+ {
+  "id": "G26",
+  "title": "The reporter, the candidate and the mayor",
+  "stage": "lives",
+  "goal": "Three whole lives: a story to stand up by Friday, a riding to win on foot, a council that will not agree.",
+  "items": [
+   "Read first: B10, B6, Appendix 2, and section 9 of design/rules/ (the week).",
+   "The reporter: chase, interview anybody, confirm with two of five by Friday at six, write, file. The reporter at the other paper may print first. Naming an invented member who has not made up his mind changes him; a real one is reported on what he said and did in public. He loses a source, the beat, the column.",
+   "The candidate: five polling areas, a nomination hall, then the riding area by area. His job is somebody at the desk who asks for 28 hours a fortnight and takes the usual four answers; left without a word, it goes. The sitting member fears an election more as he grows stronger.",
+   "The mayor: a council of ten and his own vote on a tie; he chooses the order paper and who gets the platform. He loses the budget vote, then the chain of office.",
+   "The claims, hours and meters of section 9, corrected by measurement. Nothing is taken out of the 224 hours beforehand."
+  ],
+  "owns": [
+   "engine/positions/reporter.js",
+   "engine/positions/candidate.js",
+   "engine/positions/mayor.js",
+   "engine/posfiles.js",
+   "tests/engine/reporterdesk.test.js",
+   "tests/engine/posfiles.test.js",
+   "tests/engine/candwork.test.js",
+   "tools/bench/reporter/",
+   "tests/engine/position-reporter.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G23"
+  ],
+  "done_when": [
+   "Balance targets 9, 10, 17, 22 and 23 for these positions, each on 40 seeds, with the table in the note.",
+   "Accept finishes in the middle third of the planners in each of them, and doing nothing loses the job within two years in at least 80 of 100.",
+   "None of them ever sees another trade's things: a reporter has no whip, a mayor has no caucus.",
+   "The reporter still has every kind of work he had, and a story he filed is in the paper the next morning.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G27",
+  "title": "The staffer, the organizer and the senator",
+  "stage": "events",
+  "goal": "Three whole lives behind the door: another person's promises, three ridings and one car, a bill that lives or dies in your hands.",
+  "items": [
+   "Read first: B10, B6, Appendix 2, and section 9 of design/rules/ (the week).",
+   "The staffer: he spends his principal's hours and his principal's word, and makes his calls. The principal is an invented person, always (G6). He loses his ear, then the job, when a word he gave in that name is broken.",
+   "The organizer: three ridings want him and he has one car. He fills halls in other people's ridings, and the members he nominated owe him. They are invented. He loses his region, then the job.",
+   "The senator: a committee of twelve, five of them in doubt. He can hold a bill, amend it, or let it go, and its friends come to his door. He loses the chair, then his place in the caucus.",
+   "The claims, hours and meters of section 9, corrected by measurement. Nothing is taken out of the 224 hours beforehand."
+  ],
+  "owns": [
+   "engine/positions/staffer.js",
+   "engine/positions/organizer.js",
+   "engine/positions/senator.js",
+   "engine/senate.js",
+   "tests/engine/senate.test.js",
+   "tools/bench/staffer/",
+   "tests/engine/position-staffer.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G24"
+  ],
+  "done_when": [
+   "Balance targets 9, 10, 17, 22 and 23 for these positions, each on 40 seeds, with the table in the note.",
+   "Accept finishes in the middle third of the planners in each of them, and doing nothing loses the job within two years in at least 80 of 100.",
+   "None of them ever sees another trade's things: a reporter has no whip, a mayor has no caucus.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G28",
+  "title": "The provincial member, the lobbyist, labour and business",
+  "stage": "events",
+  "goal": "Four whole lives outside the House that can still move it: a legislature, a clause, a strike vote, a plant.",
+  "items": [
+   "Read first: B10, B6, Appendix 2, and section 9 of design/rules/ (the week).",
+   "The provincial member: his caucus or committee counts, and what his legislature says leans his province's federal members 4 to 6 points. Measure it.",
+   "The lobbyist: one clause in a committee of twenty, for a client by name, and somebody else pays by name. He loses a client, then the partnership.",
+   "The labour leader: five locals bring their people to a ratification. His locals press members at home. He loses a local, then the presidency at the convention.",
+   "The business leader: a board of seven, five in doubt. Three ridings want one plant. He loses the board's confidence.",
+   "The ladders of all eleven positions, each next rung with a date and somebody else who wants it. A very small party has a ladder of its own: spokesman, House leader, leader (B10).",
+   "The claims, hours and meters of section 9, corrected by measurement. Nothing is taken out of the 224 hours beforehand."
+  ],
+  "owns": [
+   "engine/positions/provincial.js",
+   "engine/positions/lobbyist.js",
+   "engine/positions/labour.js",
+   "engine/positions/business.js",
+   "engine/lobby.js",
+   "engine/ladders.js",
+   "tests/engine/ladders.test.js",
+   "tools/bench/provincial/",
+   "tests/engine/position-provincial.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G25"
+  ],
+  "done_when": [
+   "Balance targets 9, 10, 17, 22 and 23 for these positions, each on 40 seeds, with the table in the note.",
+   "Accept finishes in the middle third of the planners in each of them, and doing nothing loses the job within two years in at least 80 of 100.",
+   "None of them ever sees another trade's things: a reporter has no whip, a mayor has no caucus.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G36",
+  "title": "The rest of the matters",
+  "stage": "events",
+  "goal": "By the third year you are still meeting people who want something you have not been asked before.",
+  "items": [
+   "Read first: B17, Appendix 4, and what the first players said about the people they met.",
+   "76 more matters, three opening lines for each step. 40 for a member: every kind of riding and every region, both official-language communities, the North, farms, ports, mills, mines and suburbs. 20 for the other lives, two for each position. 16 for high office: ministers, whips, leaders and the Prime Minister.",
+   "Among them, matters that follow something large: you were dropped, promoted, crossed the floor, hold the balance, lost and came back.",
+   "At least 40 more lines in each stock situation that a member meets every fortnight.",
+   "A matter may come back after a year, in another mouth or with another of its openings. The same opening never does.",
+   "The old canned lines that are still in use, read through one by one: a reason in every line, or out.",
+   "A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "data/matters/more/",
+   "data/canned-lines.json",
+   "data/templates-text.json",
+   "data/lexicon.json",
+   "engine/phrases.js",
+   "engine/lines.js",
+   "tests/content/repetition.test.js",
+   "tests/content/matters-more.test.js"
+  ],
+  "after": [
+   "G11"
+  ],
+  "done_when": [
+   "Balance target 20, second half: over 100 fortnights, in five regions, and over 40 in each other position and in high office.",
+   "Over 100 fortnights no five words in a row come back more than three times, outside names and offices.",
+   "The second reader has passed every line. What he sent back, and why, is in the note.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "words",
+  "size": "large"
+ },
+ {
+  "id": "G29",
+  "title": "High office",
+  "stage": "events",
+  "goal": "When you are a minister, a whip or a leader, the same six people want something from a whole country.",
+  "items": [
+   "Read first: B10 (High office, The Prime Minister), B11 (Wellington Street).",
+   "The twelve change: a deputy minister for a department, a whip for the caucus, a finance officer for the estimates, a fixer for the party, two from home who knew you before. All invented.",
+   "What you give is a place on the order paper, money in the estimates, and who speaks on Thursday. Hours still count, and 7 evening hours in place of 5. Measure it.",
+   "The cabinet room: a matter argued by five and decided, with your own department at stake. Real ministers speak on public matters only.",
+   "A leader has a confidence of his own to keep: his caucus, and the convention.",
+   "The Prime Minister holds the calendar (B10). Each fortnight he calls a bill as it is, puts it off (twice at most, and somebody pays), or makes it a matter of confidence: the notice gives the count for each. After a year he may ask for an election.",
+   "He does not apply for posts, so he has dates of his own: a chair to fill every 13 weeks, which three people want; a Question from his caucus twice a year; the estimates in spring, ten parts and fourteen people; and in autumn the count of the invented minister who wants his chair. A chair is never given for a vote.",
+   "He can lose the House, his party's convention, the country and at last his seat. Afterwards he is Leader of the Opposition, or a member, or somebody else, and the telephone still rings.",
+   "The sixteen matters of high office come from G36."
+  ],
+  "owns": [
+   "engine/positions/highoffice.js",
+   "engine/ministry.js",
+   "engine/cabinet.js",
+   "engine/leader.js",
+   "engine/legislation.js",
+   "engine/confidence.js",
+   "tools/bench/highoffice/",
+   "tests/engine/cabinet.test.js",
+   "tests/engine/leader.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G15",
+   "G36"
+  ],
+  "done_when": [
+   "A minister, a whip, a leader and a Prime Minister can each be played for 20 fortnights, and each can lose the job in a way that was on the desk a fortnight before.",
+   "On 400 recorded bills, a careful Prime Minister carries at least 8 in 100 more of the bills lost by two or three when he leaves them as they are, and at least 20 in 100 more of those lost by four or five when he stakes the government. A stake that is lost brings the government down, every time.",
+   "The whip's line on the notice (stake it only when it is lost by four or more) names the better choice at least 80 times in 100, on the bills where the choice matters by 20 in 100 or more.",
+   "Balance target 10 for a minister and for a Prime Minister, also under a majority.",
+   "Accept finishes in the middle third for a minister, on 40 seeds.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G30",
+  "title": "A cause of your own",
+  "stage": "events",
+  "goal": "You can spend a year making one law, and it will carry your name and the names of those who stood with you.",
+  "items": [
+   "Read first: B4 (The hard one), B8 (A cause, A name for you).",
+   "engine/cause.js: three counts in a row: a room takes it up, a committee keeps it alive, the House decides. The step you are on is on the desk. The page of the law prints who stood with you at each step.",
+   "Those who are not members have a cause too: a by-law, a contract, a series in the paper, a clause.",
+   "engine/hardone.js: about once in eight fortnights, and only when a count is within two of level, one choice is best on the board and shameful to take. Somebody invented, who did nothing wrong, pays. It breaks a promise of yours, and costs what that costs.",
+   "engine/habits.js: at the end of a year the papers find two words for what you did most."
+  ],
+  "owns": [
+   "engine/cause.js",
+   "engine/hardone.js",
+   "engine/habits.js",
+   "engine/issues.js",
+   "ui/rooms/cause.js",
+   "tests/engine/cause.test.js",
+   "tests/engine/hardone.test.js"
+  ],
+  "after": [
+   "G15",
+   "G16"
+  ],
+  "done_when": [
+   "A careful planner that is given a cause passes it in 25 to 60 games of 100 within two years; a silent one in fewer than 10.",
+   "The hard one comes in 6 to 14 fortnights of 100, never costs a real person anything, and is never the only way.",
+   "Two games with different habits get different names, in 50 pairs.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G31",
+  "title": "The campaign knows it is one",
+  "stage": "events",
+  "goal": "For ten weeks every card, every word and every person is about the ballot, and your own riding is won street by street.",
+  "items": [
+   "Read first: B13, B8 (How often).",
+   "Five campaign fortnights: the writ runs ten weeks today, and that stays. The five people from home each hold one polling area of the riding, and they come every fortnight; the sixth is a debate, the leader's tour or the paper. An empty place is an area that nobody works. Measure what it costs. No caucus, no committee, no penalty of the ordinary year.",
+   "The party plan, for every party, with advice each fortnight. The leader's tour stops with you or it does not.",
+   "One debate in the riding. Polls each fortnight that say what changed.",
+   "The night: 282 ridings by the engine's own rules, then yours, poll by poll. The count is made again without your campaign, and the page says what it was worth.",
+   "By-elections in three fortnights, with every party and full results. Run, help, cover or watch.",
+   "Every other position has a campaign of its own: cover it, organize it, endorse, hold the union's or the board's line.",
+   "Six matters of a campaign, three to four steps each. A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17.",
+   "Bug 33: when ministers change after an election, somebody says so."
+  ],
+  "owns": [
+   "engine/campaign.js",
+   "engine/continuity.js",
+   "engine/elections.js",
+   "engine/aftermath.js",
+   "engine/candidates.js",
+   "engine/seats.js",
+   "engine/polls.js",
+   "engine/rules/polls.js",
+   "data/matters/campaign.json",
+   "tools/bench/campaign/",
+   "tests/engine/elections.test.js",
+   "tests/engine/byelections.test.js",
+   "tests/engine/nominations.test.js",
+   "tests/engine/campaign.test.js"
+  ],
+  "after": [
+   "G9b",
+   "G13"
+  ],
+  "done_when": [
+   "Over 100 elections, no card, line or penalty of the ordinary year appears in a campaign.",
+   "A careful campaign is worth 2 to 6 points in the player's own riding against a silent one, and it decides at least 20 of 100 marginal seats.",
+   "Balance target 11 still holds.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G32",
+  "title": "Election night",
+  "stage": "events",
+  "goal": "The set is on, the numbers flip, the Maritimes are in, and at last they come to your riding.",
+  "items": [
+   "This is the realism batch V13, on the rules of G31.",
+   "The campaign and the night open with the photographs made for them: the bus, and the set in its dark room.",
+   "The broadcast: a fixed frame, figures that flip, regions in the order they really close, seats called with the sound seat-called (bug 34).",
+   "Then your own hall: a blackboard, poll by poll, and the people of your campaign as they stood.",
+   "Then one line: what it would have been without you.",
+   "The debate: three exchanges, each an argument with named people in the hall.",
+   "The campaign desk: the map of your five areas, the tour, the polls and the advice.",
+   "The results, for every riding and every candidate, as an extra edition, and on the shelf afterwards.",
+   "Pause, Next and Skip throughout. No more than 40 figures flip at once."
+  ],
+  "owns": [
+   "ui/screens/live/night.js",
+   "ui/screens/live/debate.js",
+   "ui/screens/live/campaign.js",
+   "ui/screens/elections.js",
+   "ui/kit/board.js",
+   "ui/kit/ridingmap.js",
+   "art/board.js",
+   "art/maps.js",
+   "ui/styles/night.css",
+   "tests/ui/live.test.mjs",
+   "tests/ui/ridingmap.test.mjs",
+   "tests/ui/byelection.test.mjs"
+  ],
+  "after": [
+   "G14",
+   "G31"
+  ],
+  "done_when": [
+   "The numbers on the screen are the engine's numbers, for all 282 ridings, in three elections.",
+   "The night can be watched in under four minutes, or skipped from the first moment.",
+   "A map can be read without colour.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G35",
+  "title": "Oaths, institutions and endings",
+  "stage": "events",
+  "goal": "You raise your hand at Rideau Hall, or you are carried out of the House for the last time, and the country takes note.",
+  "items": [
+   "This is the realism batch V14b. The page for the hub went to G20.",
+   "The oath in five frames, for a member, a minister and a leader. The sound sworn (bug 34).",
+   "Wellington Street: the Bank, the Court, the Auditor General, Elections Canada, Rideau Hall, the airport, the embassies, each on its own letterhead, each with a person and one thing to ask.",
+   "What a rate, a ruling or a report does to who is loose in the House is said on its page.",
+   "The end of a life: the obituary, with what he did, and the choice to go on as somebody else in the same world. The sound death."
+  ],
+  "owns": [
+   "ui/kit/oath.js",
+   "ui/forum/institutions.js",
+   "ui/screens/story.js",
+   "ui/styles/oath.css",
+   "engine/bank.js",
+   "engine/court.js",
+   "engine/airport.js",
+   "engine/obituary.js",
+   "engine/institutions.js",
+   "engine/instrooms.js",
+   "engine/instcore.js",
+   "tests/ui/institutions.test.mjs",
+   "tests/engine/institutions.test.js"
+  ],
+  "after": [
+   "G14",
+   "G17"
+  ],
+  "done_when": [
+   "Every institution that the game has today still has its page and at least one thing to do.",
+   "An obituary names three things that this player really did, in ten games.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ },
+ {
+  "id": "G33",
+  "title": "The party decides",
+  "stage": "whole",
+  "goal": "A leader can be broken on the floor in front of two thousand people, and you can have a hand in it.",
+  "items": [
+   "Read first: B13, B10 (An independent), and the owner's list in section C (Your party).",
+   "Every party has a convention every two years, in its own year and place. A year before, cities bid, and five people on the site committee choose.",
+   "Three days, three rounds: resolutions on the floor, the leader's speech, the vote on him. 50 per cent or less, he is out. Under 70, he will likely resign. The five delegation chiefs can be worked, either way.",
+   "A leadership race: about ten fortnights, candidates, platforms, a tour, debates, endorsements, delegates chosen riding by riding. On the day, ballots, and two rounds of talk between them.",
+   "Expulsion is a count in the caucus, with a fortnight's warning. Applying to another party is a count of five in that party. Sitting as an independent changes the claims as B10 says.",
+   "Real leaders win and lose by delegates and by what they said in public. Every deal in a hallway is between invented people and the player.",
+   "Six matters of a convention, three to four steps each. A second reader, who did not write it, reads every line aloud and sends back the ones that fail the questions at the end of B17."
+  ],
+  "owns": [
+   "engine/conventions.js",
+   "engine/convfloor.js",
+   "engine/convscene.js",
+   "engine/convpress.js",
+   "engine/convlines.js",
+   "engine/rules/conventions.js",
+   "engine/membership.js",
+   "engine/defection.js",
+   "engine/party.js",
+   "engine/parties.js",
+   "engine/continuity.js",
+   "data/matters/convention.json",
+   "tools/bench/party/",
+   "tests/engine/conventions.test.js",
+   "tests/engine/party-leave.test.js",
+   "tests/engine/party-defect.test.js",
+   "tests/engine/party-play.test.js"
+  ],
+  "after": [
+   "G31",
+   "G13"
+  ],
+  "done_when": [
+   "Over 20 years of ten games, every party meets when it should, and the leader's vote follows the owner's two numbers every time.",
+   "A careful player moves the leader's vote by 3 to 8 points in his own party, and decides at least 10 of 100 close ones.",
+   "Mr. Trudeau's resignation in 1979 stands.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "large"
+ },
+ {
+  "id": "G34",
+  "title": "The convention floor",
+  "stage": "whole",
+  "goal": "Placards, a hot hall, a man at the microphone, and a number on the board that ends a career.",
+  "items": [
+   "This is the realism batch V14a, on the counts of G33.",
+   "The photograph of the hall, by day and by night, and a printed programme where the blue panel was. The bids of the cities as sealed cards. A delegate's pass with your name.",
+   "Resolutions on the floor are the Question with everybody watching.",
+   "The leader's speech, then the vote, counted region by region.",
+   "A leadership ballot: the piles, the last man out, and where his people go.",
+   "Other parties' conventions as the Press Gallery saw them.",
+   "Bug 41: 'Put back from Week of 21 July 1980'. A date that was moved reads as a sentence."
+  ],
+  "owns": [
+   "ui/screens/convention.js",
+   "ui/forum/convboards.js",
+   "ui/styles/hall.css",
+   "ui/styles/convention.css",
+   "tests/ui/convention.test.mjs"
+  ],
+  "after": [
+   "G14",
+   "G33"
+  ],
+  "done_when": [
+   "The numbers on the board are the engine's numbers, on every ballot of three races.",
+   "A convention can be played in 15 minutes, watched in four, or left to the papers.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "large"
+ },
+ {
+  "id": "G38",
+  "title": "The long game",
+  "stage": "whole",
+  "goal": "Years pass, people you made and people you broke come back, and the drawer fills with what you did.",
+  "items": [
+   "Read first: B8 (The closing page), B14, B10 (Changing trade).",
+   "The closing page of a Parliament, and of a year if asked: what you set out to do, votes you changed, people kept and lost, words given and kept, and what your rival did with the same years. No score.",
+   "About one of the twelve changes life each half year. Somebody you refused comes back on the other side.",
+   "Changing trade keeps up to four people. A second life in the same world meets people from the first.",
+   "The invented people take the high offices as the years go by.",
+   "Everybody new on the desk still has a face. With a second pool of prints, one comes back only when the person who held it has been gone for ten years.",
+   "Bug 23: the save stays under 3 MB after 500 turns, and nothing the player can read is lost without being said."
+  ],
+  "owns": [
+   "engine/closing.js",
+   "ui/screens/closing.js",
+   "ui/styles/life.css",
+   "engine/succession.js",
+   "engine/careerchange.js",
+   "engine/life.js",
+   "engine/milestones.js",
+   "engine/notables.js",
+   "engine/save.js",
+   "engine/compact.js",
+   "engine/history.js",
+   "data/milestones.json",
+   "tests/engine/longrun-save.test.js",
+   "tests/engine/lifecycle.test.js",
+   "tests/engine/careerchange.test.js",
+   "tests/engine/closing.test.js"
+  ],
+  "after": [
+   "G30",
+   "G31",
+   "G33"
+  ],
+  "done_when": [
+   "Ten games of 500 turns run to the end with every check passing.",
+   "Balance target 24.",
+   "After 20 years at least two of the six on the desk have met the player before in another part.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G39",
+  "title": "The numbers again",
+  "stage": "whole",
+  "goal": "With everything in, the staff's folder is still the middle, and no trick beats thinking.",
+  "items": [
+   "The whole of section E in the real engine: a member's game on 40 fresh seeds, and three planners (does nothing, Accept, careful) for each of the other ten positions on 20 seeds of 30 fortnights. About an hour of the machine.",
+   "Easy and Hard on the quick models, once they have been checked against the engine. The long table runs at night by the script of G12, and no batch waits for it.",
+   "Change numbers in engine/rules/ only.",
+   "What the first players said is weighed against the table. If they disagree, say so to the lead."
+  ],
+  "owns": [
+   "engine/rules/count.js",
+   "engine/rules/claims.js",
+   "engine/rules/asks.js",
+   "engine/rules/contests.js",
+   "engine/rules/balance.js",
+   "engine/rules/conventions.js",
+   "engine/rules/writing.js",
+   "engine/rules/thresholds.js",
+   "tools/bench/final/",
+   "tests/engine/balance.test.js"
+  ],
+  "after": [
+   "G12",
+   "G26",
+   "G27",
+   "G28",
+   "G29",
+   "G30",
+   "G31",
+   "G33",
+   "G38"
+  ],
+  "done_when": [
+   "Every balance target is met, or the note says which is not, and why. Balance targets 1 and 2 are also measured for each of the other ten positions.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "engine",
+  "size": "medium"
+ },
+ {
+  "id": "G40",
+  "title": "Everything looked at once more",
+  "stage": "whole",
+  "goal": "Nothing is left over from the old game, and nothing is broken in the new one.",
+  "items": [
+   "This is the realism batch V15, and it checks this direction too.",
+   "Walk every address at both sizes, in all eleven positions, in the light and the dark look.",
+   "Read section C line by line and find each of the 80 things in the game.",
+   "The old view('desk') and the last pages that read it go.",
+   "The style book of the new look replaces the old one, and the design note says what the game is now.",
+   "Bug 21, second half: a crash tells the lead, and a save can be taken out and put back.",
+   "The rules for every screen in B16, on every page: one raised key on a card, 44 pixels for all that can be pressed, and pictures that keep what they are of at 390, 1280 and 1920 pixels.",
+   "The browser tests run in 10 minutes or less."
+  ],
+  "owns": [
+   "design/STYLE.md",
+   "DESIGN.md",
+   "engine/views.js",
+   "tests/fixtures/data/",
+   "ui/kit/motion.js",
+   "ui/styles/motion.css",
+   "ui/screens/settings.js",
+   "ui/styles/app.css",
+   "ui/styles/material.css",
+   "ui/styles/stage.css",
+   "ui/styles/plates.css",
+   "ui/styles/print.css",
+   "tests/ui/motion.test.mjs",
+   "tests/ui/contrast.test.mjs",
+   "tests/ui/realism.test.mjs",
+   "tests/ui/targets.test.mjs"
+  ],
+  "after": [
+   "G19",
+   "G20",
+   "G21",
+   "G22",
+   "G32",
+   "G34",
+   "G35",
+   "G36",
+   "G37",
+   "G39"
+  ],
+  "done_when": [
+   "Every one of the 80 things in section C is found, with its address in the note.",
+   "Every bug in section F has a test that fails without its repair.",
+   "The list of allowed exceptions in the look's tests is empty.",
+   "Three fortnights of a member's game can be played at 1280 by 800 and at 390 by 844 with no error.",
+   "tools/bench/slice.mjs plays its two December fortnights with no error. Its text is in your note, and you have read it.",
+   "Your own tests and their neighbours pass while you work. Both full suites pass once, on the merged result, before it lands."
+  ],
+  "lane": "screens",
+  "size": "medium"
+ }
+]

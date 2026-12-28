@@ -1,0 +1,5 @@
+kept seats 110 | games 80
+Easy    votes 1691 | won: silent  68 cheapest  75 careful  81 | changed  14 | confidence: silent  67 careful  80 (217) | hours 5.6 kept 12.0 broken 0.3
+Normal  votes 1695 | won: silent  55 cheapest  66 careful  74 | changed  20 | confidence: silent  53 careful  75 (217) | hours 5.9 kept 13.3 broken 0.4
+Hard    votes 1688 | won: silent  44 cheapest  53 careful  63 | changed  20 | confidence: silent  37 careful  61 (217) | hours 6.2 kept 13.6 broken 0.5
+done

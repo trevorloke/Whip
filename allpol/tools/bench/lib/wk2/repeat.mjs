@@ -1,0 +1,6 @@
+// Who comes back? How many of the six were not at the desk last fortnight, and does anybody come three fortnights running. node --import ./register.mjs repeat.mjs <from> <to>
+import { runDesk } from './desk-deal.mjs';
+const [a, b] = process.argv.slice(2).map(Number), T = 60, st = {}; const S = (k) => (st[k] ||= { desks: 0, new3: 0, new4: 0, visits: 0, second: 0, third: 0, home2: 0, work2: 0 });
+for (let seed = a; seed <= b; seed++) for (const bot of ['accept', 'careful']) { let before = new Map();
+  await runDesk({ a: seed, b: seed, T, bots: [bot], hooks: { decide: ({ people, M }) => { const now = new Map(); let nu = 0; for (const x of [S(M.phase), S('all')]) { x.desks++; for (const q of people) { if (!q.who) continue; const r = (before.get(q.who.id) || 0) + 1; now.set(q.who.id, r); x.visits++; if (r === 2) x.second++; if (r >= 3) x.third++; } nu = people.filter((q) => q.who && !before.has(q.who.id)).length; if (nu >= 3) x.new3++; if (nu >= 4) x.new4++; } before = now; return null; } } }); }
+for (const [k, x] of Object.entries(st)) console.log(k.padEnd(9), 'desks', x.desks, '| at least 3 new', Math.round(100 * x.new3 / x.desks) + '%', '| at least 4 new', Math.round(100 * x.new4 / x.desks) + '%', '| of all visits: second running', Math.round(100 * x.second / x.visits) + '%', ', third or more', (100 * x.third / x.visits).toFixed(1) + '%');

@@ -1,5 +1,7 @@
 # AllPol realism: the direction and the plan
 
+> **28 December:** `GAME-DIRECTION.md` is the direction of the game now. The screen batches V4 to V15 below are folded into it (its section D). The look, the art batches, the sound batches and `STYLE-2.md` stand as they are.
+
 Written by the lead art director on 27 December and revised on 28 December after two independent reviews (51 findings), the news that pictures can be generated on this machine without a key, and the note on how the build machine is shared. Companion files: `STYLE-2.md` (the rules), `realism/assets.json` (every picture, portrait, cue and effect), `realism/batches.json` (the build, with a lane and a test line for every batch), `realism/FINDINGS.md` (each finding and what was done about it).
 
 ## 1. The direction: "On the Record"

@@ -1,0 +1,15 @@
+p0:-7 p1:14 p2:12 p3:18 p4:-12 p5:-9 p6:15 p7:-21 p8:-2 p9:-9 must match the first deal
+without the casting vote 0
+plans 759375 carry it 18125 first found p0 argue + p0 promise file + p4 argue | p4 promise seat + p5 argue => 3 to 3
+[
+  [ 'p0 promise file', 2636 ],
+  [ 'p4 promise seat', 2440 ],
+  [ 'p0 promise cover', 2211 ],
+  [ 'p5 argue', 1906 ],
+  [ 'p0 argue', 1350 ],
+  [ 'p4 promise credit', 1310 ],
+  [ 'p4 argue', 1126 ],
+  [ 'p8 promise file', 938 ]
+]
+with the changed motion null
+changed motion alone [ 3, 5 ]

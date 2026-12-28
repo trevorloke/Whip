@@ -194,3 +194,18 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **A15 and A17** do the same: a room, a hall or a still life that A21 has filled is not made again. What A21 leaves empty, in the order of its first item, is what A17 makes first.
 - **The four pictures that A10 held back are in the game**: spring on the Hill and on the title, the Hill in snow by day (no snow falls out of its blue sky), and Alberta. The alternative texts that A10 listed are corrected. `HELD` in `tools/art/build-index.mjs` is empty.
 - **A12 stays skipped.** The owner has not said yes to photographs of real politicians.
+
+## The direction of the game is out, and the first stage starts (28 December, 17:25 UTC)
+
+- **Read `design/GAME-DIRECTION.md`.** It wins over the plan's list of screens and everything older; only the owner's notes win over it. With it: `design/game-batches.json` (50 batches in six stages),
+  `design/PLAYED.md` (three fortnights and five counts, played by hand), `design/DESK.md` (the main screen), `design/rules/` (the two tested rule papers) and `tools/bench/lib/` (the models they were tested with).
+- **The screen batches V4 to V15 of the realism plan do not start any more.** Section D of the direction says where each has gone. The art and sound batches go on as planned.
+- **Stage 1, `december`, is being built now:** S1 (the desk and the morning after), S2 (three evenings and the bells), S3 (the words), S4 (the two fortnights together, at `#december`) and G1a (the seams in the
+  engine). It ends there. Nobody starts a batch of the next stage before the owner has played it.
+- **The desk is seen from straight above,** because everything that lies on it is flat. The art batch A23 makes its surface in four lights, the things on it and the light that falls on paper, and hands them out
+  through `ui/kit/deskset.js`. The photograph from the chair (`room-mp-office`) shows for about a second when the player first sits down.
+- **G1a waits for the small end-of-turn request** (`engine/deeds.js`, `engine/turnwords.js`). The lead brings it onto this branch as soon as its builder has finished.
+- **For the art lanes, in the order in which the new game needs them:** the pool of prints for invented people (A11); the desk (A23); the room of each starting position (A21 has found some, A17 makes the rest);
+  a campaign, an election night, a convention; the night window for the wait.
+- **What the lead saw on the preview, and nobody owns yet, goes to the stage that owns the screen:** the newsstand is an empty sheet in the first fortnight (G3 writes the paper of 5 June 1979, G11 lays it out);
+  the edge labels of the seating plan touch the frame at 1280 (G8); the photograph above My Office is cut to a strip (the desk takes the place of that page in G7).

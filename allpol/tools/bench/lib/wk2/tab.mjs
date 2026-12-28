@@ -1,0 +1,6 @@
+// The table of the planners, from a file of played games. node --import ./register.mjs tab.mjs <games.jsonl>
+import { readFileSync } from 'node:fs'; import { table, mean } from './desk-deal.mjs';
+const rows = readFileSync(process.argv[2], 'utf8').trim().split('\n').map(JSON.parse), T = table(rows); console.log('seeds', new Set(rows.map((r) => r.seed)).size);
+for (const [k, v] of Object.entries(T)) console.log(k.padEnd(10), Object.entries(v).map(([a, b]) => `${a} ${b}`).join(' | '));
+for (const b of ['accept', 'careful', 'rise']) { const rs = rows.filter((r) => r.bot === b); let lost = 0, back = 0, any2 = 0; for (const r of rs) { const i = r.seat.findIndex((x, k) => k > 0 && !x && r.seat[k - 1]); if (i > 0) { lost++; if (r.seat.slice(i).some((x) => x)) back++; } if (r.story.some((s) => ['seat', 'nomination', 'post'].includes(s.loss) && s.week <= 104)) any2++; } console.log(b, 'lost the seat', lost, 'of', rs.length, 'won it back', back, '| lost a seat, a nomination or a post in two years', Math.round(100 * any2 / rs.length)); }
+const habits = ['accept', 'home', 'hill', 'everybody', 'biggest', 'most', 'weakside', 'random', 'idle']; const by = {}; for (const r of rows) (by[r.seed] ||= []).push(r); void habits; void mean;

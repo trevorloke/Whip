@@ -1,0 +1,4 @@
+import fs from 'node:fs'; import { world } from '../house.mjs'; import { eraPerson } from '/home/user/whip/allpol/engine/names.js';
+const S0 = JSON.parse(fs.readFileSync('play/state-41-w27.json')); S0.week = 69; S0.date = '1980-09-22';
+const want = { moncton: ['Atlantic', 'm', 52], niagara: ['Ontario', 'm', 49], dauphin: ['Prairies', 'm', 57], saskatoon: ['Prairies', 'm', 44], london: ['Ontario', 'm', 61], etobicoke: ['Ontario', 'f', 54], windsor: ['Ontario', 'm', 38], deputy: ['Ontario', 'm', 57], fixer: ['Prairies', 'm', 60], rival: ['BC', 'm', 46], widow: ['Ontario', 'f', 66], agent: ['Ontario', 'm', 63], whip: ['Atlantic', 'm', 55], secretary: ['Quebec', 'f', 39] };
+for (const [k, [r, g, age]] of Object.entries(want)) console.log(k.padEnd(10), [1, 2, 3, 4, 5].map((n) => eraPerson(S0, world, `pmy${n}${k}`, { region: r, lang: 'en', gender: g, age }).name).join(' | '));

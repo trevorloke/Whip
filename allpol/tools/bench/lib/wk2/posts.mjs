@@ -1,0 +1,4 @@
+import fs from 'node:fs'; const rows=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(JSON.parse); const by={};
+for(const r of rows) for(const c of r.con||[]) { const k=r.bot, b=c.gap<-8?'far behind':c.gap<-3?'behind':c.gap<3?'level':c.gap<8?'ahead':'far ahead'; const o=((by[k]||={})[b]||=[0,0]); o[1]++; o[0]+=c.won; const a=((by[k]).all||=[0,0]); a[1]++; a[0]+=c.won; }
+const T={}; for(const [k,o] of Object.entries(by)) { T[k]={}; for(const b of ['far behind','behind','level','ahead','far ahead','all']) if(o[b]) T[k][b]=`${Math.round(100*o[b][0]/o[b][1])}% of ${o[b][1]}`; }
+console.table(T); const m=(f)=>{const q={}; for(const r of rows)(q[r.bot]||=[]).push(f(r)||0); return Object.fromEntries(Object.entries(q).map(([k,v])=>[k,+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)]));}; console.log('promises kept',JSON.stringify(m(r=>r.kept)),'broken',JSON.stringify(m(r=>r.broke)),'evening hours',JSON.stringify(m(r=>r.eve)));
