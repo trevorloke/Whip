@@ -154,9 +154,13 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **The House at 1280** breaks "Conservativ/e" in the party card. The batch that owns the House fixes it.
 - **V4 to V15 still wait** for `allpol/design/GAME-DIRECTION.md`. The design has been chosen and is being written up; it will say which of them stay, change or go.
 
-## The end-of-turn fix is live, and two notes from A9 (28 December, 11:50 UTC)
+## The end of a turn needs a much smaller request, and two notes from A9 (28 December, 12:00 UTC)
 
-- **The fix to the end of a turn is on `main` and on this branch** (merged at e645d76). A call stops as soon as its player has left, and a heartbeat is due every 5 seconds.
+- **The end-of-turn fix is on this branch (merged at e645d76), but no longer on `main`.** One live call showed the cause: the service refuses the reply schema of `world_turn`
+  ("The compiled grammar is too large. Simplify your tool schemas"). The plain form was accepted, wrote for five and a half minutes and was cut off at 32,000 tokens.
+- **So `world_turn` must shrink before anything here goes live:** a schema no larger than those the service already accepts (`npc_turn`, `judge`), and a reply of a few thousand
+  tokens that ends within about a minute and a half. The lead is having that made. Do not add a field to `WORLD_SCHEMA`, and do not build a screen that needs more of its text.
+- A call stops as soon as its player has left, and a heartbeat is due every 5 seconds.
 - **A page closed in the middle of a turn comes back to the whole turn** (35fd1d0, this branch only). While `game.midTurn` is true nothing is saved: `endWeek` saves the desk
   first and the finished turn afterwards. A screen that shows the wait must not call `save` or `autosave` itself.
 - **Whichever batch owns the stage or the office, now or in the new direction:** A9 left two optional keys in `assets/gen/index.json` that nothing reads yet. `frames` on
