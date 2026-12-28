@@ -1,0 +1,71 @@
+[
+  {
+    "id": "two_front_pages", "claim": "press",
+    "fits": { "trades": ["mp", "candidate", "provincial", "mayor", "labour", "business"], "kinds": [], "regions": [], "parties": [] },
+    "who": { "does": "editor of the paper at home", "manner": "dry", "ages": [48, 64], "sex": null },
+    "holds": { "says": "Page one, the letters page, and a long memory.", "hall": 8, "polls": 2 },
+    "steps": [
+      {
+        "id": "two_pages", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "I set two front pages for you. In one of them you're out of work.",
+          "I got your name wrong in May. The correction is still in my drawer.",
+          "One photograph, one question. You won't like the question."
+        ],
+        "wants": "you across {his} desk for a morning, with both front pages between you",
+        "gives": "a morning, a photograph, and one straight answer in print",
+        "loses": "The page goes to press with you or without you.",
+        "yes": { "did": "{Name} printed your answer in full, beside the front page that never ran.", "to": "correction" },
+        "word": { "did": "{Name} is holding a white square on page three, with your name in it.", "to": "correction" },
+        "no": { "did": "{Name} printed the question, and then your no. It came to two lines.", "to": "answers" },
+        "left": { "did": "{Name} ran a photograph of your empty chair. The caption gives the time.", "to": "answers" }
+      },
+      {
+        "id": "correction", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "You gave me a straight answer. So here's the correction from May. Check it.",
+          "I've had it in my drawer since May. I wanted to see if you'd ask.",
+          "An editor who can't say sorry is only a printer. Sit down. I'm practising."
+        ],
+        "wants": "two hundred words from you every month, on page four, with your own name on them",
+        "gives": "one evening a month, and no help from your staff",
+        "loses": "The bottom of page four is empty, and {he} has kept it for you.",
+        "yes": { "did": "Your two hundred words ran on page four. {Name} cut one. It was \"very\".", "to": "egg_sandwich" },
+        "word": { "did": "{Name} has filled your corner with the tides until you write.", "to": "correction" },
+        "no": { "did": "{Name} ran the correction all the same, and spelled you right this time.", "to": "egg_sandwich" },
+        "left": { "did": "The correction ran on Saturday, in small type, under the tides.", "to": "answers" }
+      },
+      {
+        "id": "answers", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "I've two pages of letters to you, and nothing from you. It looks odd.",
+          "One of them is from my mother. She'd like an answer too.",
+          "They've started answering each other. You'd better come in."
+        ],
+        "wants": "you at the paper for a day, answering every letter yourself",
+        "gives": "a day, an inky sleeve, and no sentence with \"in due course\" in it",
+        "loses": "Two pages of questions go in with no answers under them.",
+        "yes": { "did": "You answered all of them, and {Name}'s mother twice.", "to": "egg_sandwich" },
+        "word": { "did": "{Name}'s mother has written again, to ask which day.", "to": "egg_sandwich" },
+        "no": { "did": "{Name} printed the letters with three blank lines under each.", "to": "egg_sandwich" },
+        "left": { "did": "{rival} answered the letters. All of them.", "to": "egg_sandwich" }
+      },
+      {
+        "id": "egg_sandwich", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "I go in June. The new one's twenty-six, and thinks you're from Halifax.",
+          "Thirty years, and I never asked a politician to lunch. It's egg sandwiches.",
+          "Somebody in that chair ought to know your voice. I won't be in it."
+        ],
+        "wants": "you to have lunch with the one who comes after {him}",
+        "gives": "one lunch, eaten at a desk",
+        "loses": "The new one will learn about you from the clippings.",
+        "yes": { "did": "The new one asked you fourteen questions. {Name} ate both sandwiches and said nothing.", "to": null },
+        "word": { "did": "{Name} wrote you in the new one's book, in ink, with a blank for the day.", "to": "egg_sandwich" },
+        "no": { "did": "{Name} left the new one your file. {He} tidied it a little first.", "to": null },
+        "left": { "did": "The new one's first story has you down as the member from Halifax.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "press", "says": "There's a front page in a drawer at the paper that never ran. You're on it." }
+  }
+]

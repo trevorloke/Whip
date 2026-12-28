@@ -1,0 +1,484 @@
+{
+  "about": "The words of two fortnights, 3 to 16 and 17 to 30 December 1979, for a Conservative member from Saint John. Who comes is fixed by hand here; what each says and does comes from the matters named in 'cast', and an ask below may say it in words that fit the day. Everybody with a want, a price or a fault in this file is invented.",
+  "fill": { "town": "Saint John", "riding": "Saint John", "rival": "Keith Smeltzer", "paper": "the Telegraph-Journal", "friend": "Evelyn" },
+  "cast": {
+    "macisaac": { "name": "Wendell MacIsaac", "call": "Mr. MacIsaac", "sex": "m", "age": 49, "does": "deputy whip", "matter": "five_names", "side": "work", "trust": "Warm", "why": "you have never missed a bell" },
+    "ernst": { "name": "Alden Ernst", "call": "Mr. Ernst", "sex": "m", "age": 60, "does": "member for South West Nova, one bench behind you", "matter": "ten_minutes", "side": "work", "trust": "Civil", "why": "you showed him where the cafeteria was" },
+    "burry": { "name": "Evelyn Burry", "call": "Evelyn", "sex": "f", "age": 54, "does": "runs your office in Saint John", "matter": "oil_stick", "side": "home", "trust": "Warm", "why": "you answer when she rings" },
+    "zinck": { "name": "Terry Zinck", "call": "Terry", "sex": "m", "age": 48, "does": "mufflers, west side, and the Ferry Committee", "matter": "air_cushion", "side": "home", "trust": "Civil", "why": "you let him finish" },
+    "parsons": { "name": "Patricia Parsons", "call": "Mrs. Parsons", "sex": "f", "age": 40, "does": "president of your riding association", "matter": "recipe_box", "side": "home", "trust": "Going", "why": "you have missed her last two meetings" },
+    "crowell": { "name": "Brian Crowell", "call": "Mr. Crowell", "sex": "m", "age": 40, "does": "runs a church with a full basement", "matter": "church_kitchen", "side": "home", "trust": "Civil", "why": "you stayed after the supper and dried the plates" },
+    "dykeman": { "name": "Ralph Dykeman", "call": "Mr. Dykeman", "sex": "m", "age": 61, "does": "editor, the Telegraph-Journal", "matter": "two_front_pages", "side": "home", "trust": "Civil", "why": "you ring him back" },
+    "vail": { "name": "Muriel Vail", "call": "Miss Vail", "sex": "f", "age": 57, "does": "clerk of the Transport committee", "matter": "nineteen_reports", "side": "work", "trust": "Warm", "why": "you hand your papers back in order" }
+  },
+  "rival": { "name": "Keith Smeltzer", "sex": "m", "age": 46, "does": "alderman", "wants": "He wants your nomination." },
+  "aides": {
+    "petersen": { "name": "Janet Petersen", "call": "Janet", "sex": "f", "does": "keeps your diary at home" },
+    "chan": { "name": "Louise Chan", "call": "Louise", "sex": "f", "does": "keeps your diary in Ottawa" }
+  },
+  "home": {
+    "loses": ["There is a plate in the oven at home, with another plate on top of it.", "There is a note for you on the refrigerator. It begins \"Dear Member\"."]
+  },
+  "fortnights": {
+    "vote": {
+      "from": "1979-12-03", "to": "1979-12-16", "open": 30,
+      "notice": {
+        "line": "If nothing changes, the government falls, 136 to 135.", "day": "Thursday 13 December",
+        "lines": [
+          "The budget is on Tuesday the 11th. The first vote on it is two days later, and it is a vote of confidence.",
+          "If it is lost there is an election. You won the last one by 673 votes."
+        ]
+      },
+      "shadow": { "move": "He will be at Lily Lake on Saturday, in a good coat.", "day": "Saturday 8 December" },
+      "asks": [
+        {
+          "who": "macisaac", "step": "names", "evenings": 3, "hours": 8, "day": null, "date": "before Thursday 13 December", "odds": null,
+          "says": "I told them we had it. I'd counted Doug Sorensen twice. Take these five names.",
+          "wants": "you to ring five members over three evenings, before Thursday the 13th"
+        },
+        {
+          "who": "ernst", "step": "ida", "hours": 9, "day": "Wednesday", "date": "Wednesday 12 December", "odds": "Should come off",
+          "says": "Ida wrote every letter I ever sent. She died in April. I speak on Thursday.",
+          "reaches": [
+            { "member": "armstrong", "line": "Her office is next to his. She has heard the speech through the wall all week.", "did": "Mr. Ernst knocked on her door, for once. They talked for an hour. He says it wasn't about the vote." },
+            { "member": null, "line": "They eat at the same table in the cafeteria, because nobody else sits there.", "did": "Mr. Ernst saved a chair at supper, and it was taken. He says the vote came up by itself." }
+          ]
+        },
+        {
+          "who": "burry", "step": "tank", "hours": 12, "day": "Wednesday", "date": "Wednesday 12 December", "odds": null,
+          "says": "There's ten days' oil in Mrs. Doyle's tank. I put the stick in myself."
+        },
+        {
+          "who": "zinck", "step": "lake", "hours": 11, "day": "Saturday", "date": "Saturday 8 December", "odds": "Might come off",
+          "says": "Forty minutes to Digby, on a cushion of air. I've built one. It's small."
+        }
+      ],
+      "slips": [
+        { "who": "parsons", "line": "Mrs. Parsons rang twice from the association. She will ask once more, after the vote." }
+      ],
+      "folders": [
+        {
+          "aide": "petersen", "yes": ["burry", "zinck", "macisaac"], "no": ["ernst"],
+          "says": "Terry on Saturday, Evelyn on Wednesday. Ring Mr. MacIsaac's five from my kitchen.",
+          "up": "The riding, and the west side most of all.",
+          "down": "The caucus. Mr. Ernst reads to a wall.",
+          "bet": { "kind": "rival gains", "line": "Stay up there, and Keith Smeltzer is stronger by Christmas.", "right": "Janet was right about Smeltzer. She sent you the clipping, and wrote nothing on it.", "wrong": "Janet was wrong about Smeltzer. She says that it is early yet." }
+        },
+        {
+          "aide": "chan", "yes": ["macisaac", "ernst"], "no": ["burry", "zinck"],
+          "says": "We're one vote short, and you've been asked to see a toy boat. Stay here.",
+          "up": "The count, the caucus, and your file.",
+          "down": "The riding. Evelyn will be kind about it, to everybody she meets.",
+          "bet": { "kind": "vote", "line": "Give those five names three evenings, and the government sees Christmas.", "right": "Louise was right. She has left the count on your desk, face up.", "wrong": "Louise was wrong about Christmas. She has begun to pack the files." }
+        }
+      ]
+    },
+    "recess": {
+      "when": "stands", "from": "1979-12-17", "to": "1979-12-30", "open": 76,
+      "notice": {
+        "line": "If nothing changes, Keith Smeltzer holds most of your association by New Year's Eve.", "day": "Monday 31 December",
+        "lines": [
+          "Sixty-one membership cards run out that night. He needs thirty-one of them.",
+          "The House is shut until January. Mr. MacIsaac wants nothing."
+        ]
+      },
+      "shadow": { "move": "He is knocking on doors on the 28th, with a box of oranges.", "day": "Friday 28 December" },
+      "asks": [
+        {
+          "who": "parsons", "step": "box", "hours": 18, "day": "Friday", "date": "Friday 28 December", "odds": null, "last": true,
+          "says": "Last time I ask. The list is in my recipe box, and Keith Smeltzer wants it.",
+          "wants": "you at sixty-one doors with her on Friday the 28th, the one night they are all home"
+        },
+        {
+          "who": "vail", "step": "first_line", "hours": 13, "day": "Friday", "date": "Friday 28 December", "odds": null,
+          "says": "I have written nineteen committee reports. No member has ever read one. Read this.",
+          "wants": "you in her Ottawa office on Friday the 28th, before the printer shuts at six"
+        },
+        {
+          "who": "crowell", "step": "basement", "hours": 19, "day": null, "date": "by Monday 31 December", "odds": null,
+          "says": "Seven people came on Thursday. The grandmother has moved the church stove. She was right.",
+          "wants": "the empty flat over your office for the family, by New Year's Eve"
+        },
+        {
+          "who": "dykeman", "step": "two_pages", "hours": 7, "day": "Thursday", "date": "Thursday 27 December", "odds": null,
+          "says": "I set two front pages that night. In the other one you're out of work."
+        }
+      ],
+      "folders": [
+        {
+          "aide": "petersen", "yes": ["parsons", "burry", "dykeman"], "no": ["vail", "crowell", "ernst", "zinck"], "if_absent": { "burry": "crowell" },
+          "says": "Sixty-one doors on the Friday. Give the flat to whoever's coldest. Eat something.",
+          "up": "The association, and the south end.",
+          "down": "Your file. Miss Vail writes the first line herself.",
+          "bet": { "kind": "person stays", "line": "Miss those doors, and Mrs. Parsons is gone by New Year's.", "right": "Janet was right about Mrs. Parsons. She would rather not have been.", "wrong": "Janet was wrong about Mrs. Parsons. She has never been so pleased to be wrong." }
+        },
+        {
+          "aide": "chan", "yes": ["vail", "ernst", "dykeman"], "no": ["parsons", "crowell", "burry", "zinck"],
+          "says": "Come up on the twenty-eighth. Nobody else will be here. That's why.",
+          "up": "Your file, and the docks.",
+          "down": "The association. Mrs. Parsons said it was the last time, and she counts.",
+          "bet": { "kind": "file strong", "line": "Settle that first line, and nobody touches the docks before spring.", "right": "Louise was right about the first line. Three people have quoted it, and one of them was the railway.", "wrong": "Louise was wrong about the first line. The railway has found a pen." }
+        }
+      ]
+    },
+    "campaign": {
+      "when": "falls", "from": "1979-12-17", "to": "1979-12-30", "open": 60,
+      "instead": {
+        "page_one": {
+          "hours": 10, "date": "at your first meeting", "thing": null,
+          "says": "Your report's dead. Put it in your speech. Digby, forty minutes. I've made a sign.",
+          "wants": "the crossing to Digby in the first speech of your campaign",
+          "gives": "one minute of your speech, and a straight face while he holds the sign",
+          "loses": "He has the sign, and no speech to hold it at.",
+          "yes": { "did": "You said \"Digby\", and a man at the back held up a sign and shouted \"Forty minutes!\"" },
+          "word": { "did": "Terry has put the sign in the shop window, facing in, until you say when." },
+          "no": { "did": "Terry folded up the sign. He has asked whether you want the stick." },
+          "left": { "did": "Terry came to your first meeting with the sign, and stood where you could see him." }
+        }
+      },
+      "notice": {
+        "line": "There is an election. You won the last one by 673 votes.", "day": "{polling_day}",
+        "lines": [
+          "The House is gone, and the committees with it. Everybody in Ottawa is packing.",
+          "The people who knock on doors for you are on one list, and it is in a recipe box."
+        ]
+      },
+      "shadow": { "move": "He has told the paper that he is \"available\".", "day": "Friday 28 December" },
+      "asks": [
+        {
+          "who": "parsons", "step": "box", "hours": 18, "day": "Friday", "date": "Friday 28 December", "odds": null, "last": true,
+          "says": "Last time I ask. There's an election on, and your canvassers are in my recipe box.",
+          "wants": "you at sixty-one doors with her on Friday the 28th, before the cards run out"
+        },
+        {
+          "who": "dykeman", "step": "two_pages", "hours": 7, "day": "Friday", "date": "Friday 28 December", "odds": null,
+          "says": "I set two front pages that night. I used the one where you're out of work.",
+          "wants": "you across his desk on Friday night the 28th, before the election page closes",
+          "gives": "that one night, a photograph, and one straight answer in print"
+        },
+        {
+          "who": "crowell", "step": "basement", "hours": 19, "day": null, "date": "by Monday 31 December", "odds": null,
+          "says": "Seven people came on Thursday. They asked me what an election is. I said, draughty.",
+          "wants": "the empty flat over your office for the family, by New Year's Eve"
+        }
+      ],
+      "folders": [
+        {
+          "aide": "petersen", "yes": ["parsons", "burry", "zinck"], "no": ["dykeman", "crowell"],
+          "says": "It's an election. Doors first. Then everybody who owns a car. Then sleep.",
+          "up": "The association, and the south end.",
+          "down": "The paper. Mr. Dykeman prints the question by itself.",
+          "bet": { "kind": "person stays", "line": "Miss those doors, and Mrs. Parsons is gone by New Year's.", "right": "Janet was right about Mrs. Parsons. She would rather not have been.", "wrong": "Janet was wrong about Mrs. Parsons. She has never been so pleased to be wrong." }
+        },
+        {
+          "aide": "chan", "yes": ["dykeman", "crowell", "zinck"], "no": ["parsons", "burry"],
+          "says": "I came down on the train with the files. See the paper first. I'll make up the cot.",
+          "up": "The paper, and a full church on a Sunday.",
+          "down": "The association. Mrs. Parsons said it was the last time, and she counts.",
+          "bet": { "kind": "press strong", "line": "Give Mr. Dykeman a straight answer, and the paper is fair to you in January.", "right": "Louise was right about the paper. It spelled your name the same way all week.", "wrong": "Louise was wrong about the paper. She has cancelled it, and buys it at the corner." }
+        }
+      ]
+    }
+  },
+  "returns": {
+    "about": "Who of the first fortnight comes back in the second. When the government stands, two places are free, and they go to the first two of these by the answer they were given, in this order; two with the same answer come in the order of 'people'. The third is on a slip. When it falls, only the five from home come, so Evelyn and Terry both do, and 'instead' in the campaign holds the words that a step then uses. A word given in the first fortnight falls due in the second: it is the 'due' card of that step.",
+    "answers": ["word", "left", "no", "yes"],
+    "people": ["burry", "ernst", "zinck"],
+    "asks": {
+      "warm_room": { "who": "burry", "hours": 16, "day": null, "date": "before Christmas" },
+      "back_room": { "who": "burry", "hours": 16, "day": null, "date": "before Christmas" },
+      "keys": { "who": "burry", "hours": 17, "day": "Saturday", "date": "Saturday 22 December" },
+      "letters": { "who": "ernst", "hours": 21, "day": null, "date": "between Christmas and New Year's" },
+      "spell": { "who": "ernst", "hours": 17, "day": null, "date": "before the mail goes on the 31st" },
+      "page_one": { "who": "zinck", "hours": 11, "day": null, "date": "before Friday 28 December" },
+      "father": { "who": "zinck", "hours": 15, "day": "Saturday", "date": "Saturday 29 December" }
+    },
+    "due": {
+      "ida": { "who": "ernst", "hours": 14, "day": "Saturday", "date": "Saturday 29 December", "says": "You said you'd help me with it. Saturday, if it suits. I'm by myself that day." },
+      "tank": { "who": "burry", "hours": 9, "day": "Friday", "date": "Friday 28 December", "says": "The oil man will sit down again on Friday night. He says it's the last time." },
+      "lake": { "who": "zinck", "hours": 8, "day": "Friday", "date": "Friday 28 December", "says": "Lily Lake, Friday. It's frozen right across, and you said." }
+    }
+  },
+  "slips": {
+    "about": "What became of somebody who asks for nothing in the second fortnight. One line on a pink telephone slip, by the answer you gave. 'fell' is used instead when the government fell.",
+    "macisaac": {
+      "yes": "Mr. MacIsaac rang on Christmas Eve and wanted nothing. He rang again to say so.",
+      "word": "Mr. MacIsaac has sent you a pencil. There was no card.",
+      "no": "Mr. MacIsaac's Christmas card came to \"Occupant\".",
+      "left": "Mr. MacIsaac always sends a card. You have looked twice.",
+      "fell": {
+        "yes": "Mr. MacIsaac rang from Cape Breton. He says it wasn't you who was missing.",
+        "word": "Mr. MacIsaac has sent back your promise. He says there is no next vote to use it on.",
+        "no": "Mr. MacIsaac has gone home to Cape Breton. He left the count on your chair.",
+        "left": "Mr. MacIsaac has gone home to Cape Breton. He told the elevator man good-bye."
+      }
+    },
+    "ernst": {
+      "yes": "Two hundred letters have come about Ida. Mr. Ernst has asked what stamps cost now.",
+      "word": "Mr. Ernst has bought an egg timer. He is down to thirty-four minutes.",
+      "no": "Mr. Ernst has gone home to South West Nova, and taken the speech with him.",
+      "left": "Mr. Ernst asked the library how to spell \"resign\".",
+      "fell": {
+        "yes": "Mr. Ernst is running again. He says that he has ten more minutes in him.",
+        "word": "Mr. Ernst has a speech and no House to give it in. He is trying it on the dog.",
+        "no": "Mr. Ernst has not said if he will run. The wall has not asked him.",
+        "left": "Mr. Ernst will not stand again. It was two lines, and he spelled them right."
+      }
+    },
+    "burry": {
+      "yes": "Nine people sat by the radiator in your office today. One of them brought a cake.",
+      "word": "Mrs. Doyle has had the good cups out since Tuesday.",
+      "no": "Mrs. Doyle is still in Evelyn's back room. The budgie has learned to say \"Evelyn\".",
+      "left": "Mrs. Doyle is still at the General. Evelyn goes at seven, after work."
+    },
+    "zinck": {
+      "yes": "Terry Zinck has sent the committee nine drawings. One is on a placemat.",
+      "word": "Terry Zinck says that there are four inches of ice on Lily Lake. He measured with a muffler.",
+      "no": "Terry Zinck has sent you a photograph. You can make out a dog.",
+      "left": "Terry Zinck's picture is up at the Legion. Keith Smeltzer is in it."
+    },
+    "vail": {
+      "fell": "The port report died with the House. Miss Vail kept one copy, and has put your name on the envelope."
+    }
+  },
+  "members_about": "What the names on the whip's card say. 'wants' holds what each may want, the first one for December; 'ask', 'promise_away' and 'offer' are by that want, and 'offer' is how the morning page names it. argue, promise and press each have a yes and a no; promise_near is a promise that was right and not yet enough; pushed is said once, when he has been pressed too hard, and 'door' is told when he will not talk any more. 'bells': away is not in the seat (for Mrs. Armstrong 'away' is when Mr. Ernst reached her, and 'gone' when you did), against is standing up with his own side. Laurent Saindon is the member that the papers of the direction call Laurent Roy, which is the name of his own party's leader.",
+  "members": {
+    "armstrong": {
+      "name": "Donna Armstrong", "call": "Mrs. Armstrong", "sex": "f", "age": 44, "party": "NDP", "place": "Sault Ste. Marie", "wants": ["project", "vote"], "bar": "pushed",
+      "ask": { "project": "Our post office has a bucket on the counter. They promised it a roof in 1974.", "vote": "One day I'll want your vote on something, and you won't like it. Say yes now." },
+      "bar_line": "And don't lean on me. I grew up across the road from a steel mill.",
+      "argue_yes": "An election in February, in the Soo. All right. That's a reason.",
+      "argue_no": "It's our own motion. I'd look odd tripping over it.",
+      "promise_away": { "project": "Fix that roof, and I'll be reading my mail when the bells ring. It'll be damp.", "vote": "Then you'll owe me one, and I collect. I'll be out of the room on Thursday." },
+      "offer": { "project": "a roof for the post office", "vote": "one vote, on a day she picks" },
+      "promise_near": "Say it again tomorrow, with a date in it. I've had promises before.",
+      "promise_no": "That's handsome of you. Nobody in the Soo would know what to do with it.",
+      "press_yes": "The postmistress rang me, standing in the wet. You knew that I'd listen to her.",
+      "press_no": "You rang my riding. My riding rang me. We're all very disappointed in you.",
+      "pushed": "I've been leaned on by a steel company. They had better manners. Good night.",
+      "door": "She has the door shut and the radio on.",
+      "heard": "Gerald Kerr was at her door tonight, with two coffees.",
+      "bells": { "away": "Mrs. Armstrong is not in her seat. There is a light under Mr. Ernst's door.", "gone": "Mrs. Armstrong is not in her seat. Her glasses are on the desk.", "against": "Mrs. Armstrong stands up with her own side. She looks at the ceiling, as if for a leak." }
+    },
+    "henderson": {
+      "name": "Ross Henderson", "call": "Mr. Henderson", "sex": "m", "age": 57, "party": "LIB", "place": "Parkdale—High Park", "wants": ["project", "seat"], "bar": null,
+      "ask": { "project": "I've a seniors' club that meets in a laundromat. They'd like a room with a door.", "seat": "My committee meets in a basement. I'd like one with a window." },
+      "argue_yes": "I won by about one streetcar. I'm in no hurry to count it again.",
+      "argue_no": "I've been talked to by professionals this week. You were nicer. It's still no.",
+      "promise_away": { "project": "A room with a door? Then I've a train to catch on Thursday.", "seat": "A window? I'll be looking out of one on Thursday. Not one of theirs." },
+      "offer": { "project": "a room for the seniors' club", "seat": "a committee room with a window" },
+      "promise_near": "I believe you tonight. Try me again when I've slept.",
+      "promise_no": "What would I do with that? I've a laundromat full of widowers.",
+      "press_yes": "The club rang, all of them, from the laundromat. I could hear the dryers. You win.",
+      "press_no": "You had them ring me. Fine. We talked about the dryers.",
+      "door": "He says that he is on the other line. He has only the one.",
+      "heard": "Gerald Kerr shared a taxi with him, and paid.",
+      "bells": { "away": "Mr. Henderson's seat is empty, and his hat is gone from the hook.", "against": "Mr. Henderson stands up late, like a man who has missed his stop." }
+    },
+    "truax": {
+      "name": "James Truax", "call": "Mr. Truax", "sex": "m", "age": 46, "party": "LIB", "place": "Thunder Bay—Atikokan", "wants": ["file", "vote"], "bar": null,
+      "ask": { "file": "Mrs. Koski's pension. Eleven months. I know her telephone number better than my own.", "vote": "I'd take a vote off you some day. But Mrs. Koski first." },
+      "argue_yes": "An election, and her file goes back to the bottom of the pile. Damn. You're right.",
+      "argue_no": "I'm a loyal man. Ask anybody. It's the chief thing wrong with me.",
+      "promise_away": { "file": "Get her the cheque, and I'll be in the library on Thursday. It's quiet there.", "vote": "When I ask, you'll come. Good. On Thursday I've some reading to do." },
+      "offer": { "file": "Mrs. Koski's pension", "vote": "a vote when he asks for it" },
+      "promise_near": "She's had eleven promises, one a month. Convince me you're not the twelfth.",
+      "promise_no": "Can she buy groceries with it? Then no.",
+      "press_yes": "Mrs. Koski rang me herself. She never rings anybody. All right.",
+      "press_no": "Your friends rang. I gave them Mrs. Koski's number.",
+      "door": "He has gone to bed. His wife says that he means it.",
+      "heard": "Gerald Kerr walked him back from the cafeteria, the long way.",
+      "bells": { "away": "Mr. Truax's seat is empty. He is in the library, with nothing open in front of him.", "against": "Mr. Truax stands up with his party. It is the chief thing wrong with him." }
+    },
+    "smith": {
+      "name": "Rick Smith", "call": "Mr. Smith", "sex": "m", "age": 34, "party": "LIB", "place": "Welland", "wants": ["cover", "file"], "bar": null,
+      "ask": { "cover": "If I'm the only one out in that hall, they'll all know by supper. Who else?", "file": "There's a welder's file under my coffee cup. He deserves better than my coffee cup." },
+      "argue_yes": "I've been a member for six months. I'd like to see seven.",
+      "argue_no": "My father would read about it. He reads all of it, down to the tides.",
+      "promise_away": { "cover": "You'd say so out loud, if they came after me? Then I've a terrible toothache.", "file": "You'll read the welder's file? All of it? Then I'll be at the dentist on Thursday." },
+      "offer": { "cover": "a good word in public", "file": "an answer on the welder's file" },
+      "promise_near": "That helps. I still can't feel my hands.",
+      "promise_no": "It's not that. Thanks, though. I'm no good at asking for things.",
+      "press_yes": "My father rang. He says do what I think. He's never said that before.",
+      "press_no": "You rang my father? He's told the whole plant. I can't move now.",
+      "door": "He has unplugged the telephone. You can hear him not answering it.",
+      "heard": "Gerald Kerr bought him a beer, and did the talking.",
+      "bells": { "away": "Mr. Smith has gone. A page says that it is his teeth.", "against": "Mr. Smith is on his feet before they reach his name." }
+    },
+    "olson": {
+      "name": "Cecil Olson", "call": "Mr. Olson", "sex": "m", "age": 60, "party": "LIB", "place": "St. Boniface", "wants": ["project", "vote"], "bar": null,
+      "ask": { "project": "There's a footbridge at home with half its boards gone. My knee takes an interest.", "vote": "I've carried other men's bills for years. I'd like somebody to carry one of mine." },
+      "argue_yes": "The stairs to that chamber get longer every winter. You may have a point.",
+      "argue_no": "I heard that speech years ago, from a taller man. He lost too.",
+      "promise_away": { "project": "Feel that knee. No, don't. It'll be worse by Thursday.", "vote": "Your name under mine, on my own bill? The knee will be bad on Thursday." },
+      "offer": { "project": "a footbridge for St. Boniface", "vote": "your name on his bill" },
+      "promise_near": "It's a good offer. The knee is still thinking.",
+      "promise_no": "That's very kind. I'd only have to carry it up the stairs.",
+      "press_yes": "The whole parish has rung. My wife has taken it off the hook. Tell them yes.",
+      "press_no": "They rang to say don't you dare. I thought that you should know.",
+      "door": "He says that the knee has gone to bed, and he has gone with it.",
+      "heard": "Gerald Kerr carried his briefcase up the stairs.",
+      "bells": { "away": "Mr. Olson got as far as the second landing, and sat down.", "against": "Mr. Olson gets up, on the good knee." }
+    },
+    "saindon": {
+      "name": "Laurent Saindon", "call": "Mr. Saindon", "sex": "m", "age": 51, "party": "SC", "place": "Rimouski", "wants": ["vote", "cover"], "bar": null,
+      "ask": { "vote": "We could hold our caucus in a taxi. One more vote, some day, would be company.", "cover": "If it goes badly they'll say it was us. We are easy to find." },
+      "argue_yes": "My last election took a truck, a cousin, and two years to pay. No, thank you.",
+      "argue_no": "You speak of the country. I have to speak of the price of milk.",
+      "promise_away": { "vote": "Good. On Thursday I'll be in the corridor. The stonework is excellent.", "cover": "You'll say that it wasn't us? Say it in French. I'll be in the corridor." },
+      "offer": { "vote": "a vote when his party asks for it", "cover": "a good word in public, in French" },
+      "promise_near": "Write that in both languages, and let me read it twice.",
+      "promise_no": "You offer me a hat. It's my feet that are cold.",
+      "press_yes": "The curé rang me. You rang the curé? That was well done.",
+      "press_no": "You rang all of Rimouski. Rimouski says hello.",
+      "door": "He has gone out for a walk. He walks when he does not want to be asked.",
+      "heard": "Gerald Kerr spoke French to him for ten minutes. It was hard on them both.",
+      "bells": { "away": "Mr. Saindon is in the corridor, with one hand on a pillar.", "against": "Mr. Saindon comes back in from the corridor, and stands with the other side." }
+    },
+    "paquette": {
+      "name": "Albert Paquette", "call": "Mr. Paquette", "sex": "m", "age": 62, "party": "SC", "place": "Bellechasse", "wants": ["visit", "cover"], "bar": null,
+      "ask": { "visit": "Come to Bellechasse on a Sunday. Nobody ever does. Bring boots and a question.", "cover": "I'm sixty-two. I'd rather not be blamed for anything new." },
+      "argue_yes": "That one I can say on the church steps. They give me two minutes.",
+      "argue_no": "You argue like my son. He moved to Toronto.",
+      "promise_away": { "visit": "A Sunday, then. And on Thursday I'll go and see about my train.", "cover": "Then we'll blame the train. On Thursday I'll go and see about it." },
+      "offer": { "visit": "a Sunday in Bellechasse", "cover": "a public word that it was not his doing" },
+      "promise_near": "They all say that. Put it on paper, and I'll show it to my wife.",
+      "promise_no": "And where would I put it? Somebody would have to dust it.",
+      "press_yes": "My neighbour rang. Then his neighbour. It's a long road. I give up.",
+      "press_no": "Nobody in Bellechasse picks up the telephone during the hockey.",
+      "door": "He says that he has gone deaf in that ear. It is the one he listens with.",
+      "heard": "Gerald Kerr asked him about his cows. He has no cows.",
+      "bells": { "away": "Mr. Paquette has gone to see about his train.", "against": "Mr. Paquette gets up, and does up his coat while he is at it." }
+    },
+    "vandusen": {
+      "name": "Kenneth Van Dusen", "call": "Mr. Van Dusen", "sex": "m", "age": 51, "party": "LIB", "place": "Etobicoke—Lakeshore", "wants": ["cover", "seat"], "bar": null,
+      "ask": { "cover": "You want me alone in that hall with a photographer. No. Not alone.", "seat": "Sixteen years in trucking, and they put me on Fisheries. I get seasick." },
+      "argue_yes": "Say that again, slower. I may want to use it.",
+      "argue_no": "I sold trucks for sixteen years. I know when I'm the customer.",
+      "promise_away": { "cover": "Two of us, then. Somebody ought to mind the telephones on Thursday. I'm good with telephones.", "seat": "Dry land? I'd mind the telephones all Thursday for that." },
+      "offer": { "cover": "company out in that hall", "seat": "a seat on any committee but Fisheries" },
+      "promise_near": "I like the truck. I want to see underneath it.",
+      "promise_no": "I have one of those.",
+      "press_yes": "You got to my mother-in-law. I'll be out of town.",
+      "press_no": "They rang. I put them on hold. I believe they're still there.",
+      "door": "He says to try him in the new year, and to bring a warranty.",
+      "heard": "Gerald Kerr had him to supper, and let him order.",
+      "bells": { "away": "Mr. Van Dusen is minding the telephones. None of them is ringing.", "against": "Mr. Van Dusen stands up, with a hand in his pocket." }
+    }
+  },
+  "ours": {
+    "sorensen": { "name": "Doug Sorensen", "call": "Mr. Sorensen", "sex": "m", "age": 57, "party": "PC", "steady_yes": "Tell Wendell there's one of me. I've checked.", "steady_no": "He counted me twice? Then he won't miss me once.", "with": "Mr. Sorensen stands up. Once.", "away": "Mr. Sorensen was counted twice, and is not there at all." },
+    "rafuse": { "name": "Barry Rafuse", "call": "Mr. Rafuse", "sex": "m", "age": 45, "party": "PC", "steady_yes": "I'll be there. I was always going to be. Tell the whip that I told you so.", "steady_no": "Did the whip ask you to ring me? That's interesting. He used to ask me.", "with": "Mr. Rafuse stands up early, so as to be seen.", "away": "Mr. Rafuse is not in his seat. He has told three people why, and it was three reasons." },
+    "melnyk": { "name": "Walter Melnyk", "call": "Mr. Melnyk", "sex": "m", "age": 56, "party": "PC", "steady_yes": "I had curling on Thursday. I'll curl on Friday.", "steady_no": "I said that I'd think about it. I'm still at it. It's slow.", "with": "Mr. Melnyk stands up, with the curling sweater under his jacket.", "away": "Mr. Melnyk is at the rink. Somebody should have rung the rink." }
+  },
+  "whip": {
+    "about": "What the deputy whip says beside the count, by how it looks.",
+    "short": ["We're still one short, and I've counted the portraits.", "It's like a coat with one button gone. You keep feeling for it.", "I had my supper standing up. Ring somebody."],
+    "level": ["It's level. I don't like level. My stomach doesn't either.", "A tie saves us. I'd sooner be saved by something thicker."],
+    "ahead": ["We're ahead. Don't tell anybody. Don't even hum.", "It looks all right. I'd rather not find out."],
+    "go_home": ["That's as good as it gets. Go home. Tell them I kept you.", "Go home. If you ring anybody else, they'll think we're worried."]
+  },
+  "kerr": {
+    "name": "Gerald Kerr", "sex": "m", "does": "counts for the other side", "style": "steady",
+    "about": "He rings them after you. He is courteous, and he keeps his word.",
+    "next": ["He is taking {member} to supper tomorrow.", "He has asked after {member}'s family, one at a time, by name.", "He has sat down beside {member} twice today, and said nothing.", "He has {member}'s home number, and he waits until the children are in bed."],
+    "last_call": {
+      "says": "Gerald Kerr. You sound tired. You could have a cold tomorrow. People do, in December.",
+      "offer": "My own organizers stay out of Saint John next time. They're mine, so I can say it.",
+      "no": "Mr. Kerr thanked you for picking up. He sounded as if he meant it.",
+      "yes": "You had a cold on Thursday. Nobody has asked how you are."
+    }
+  },
+  "morning": {
+    "vote": {
+      "about": "The first three lines. {tally} is the count, the larger number first. {without} is the count if you had done nothing. {member} is the one whose move made the difference, as you speak of him. {offer} is what he wanted.",
+      "stands": {
+        "result": "The government stands, {tally}.",
+        "changed": ["Without you it fell, {without}. {member} was the difference.", "Take away your telephone, and it falls, {without}. It was {member}."],
+        "same": ["It would have stood without you, {without}. What you did was make it easier to watch.", "Without you it was {without}, and it still stood. {member} moved because you rang."],
+        "idle": "You rang nobody. Other people had a busy week.",
+        "your_vote": "Your own vote did it. The Speaker was already on his feet."
+      },
+      "falls": {
+        "result": "The government falls, {tally}.",
+        "changed": ["Without you it stood, {without}. You did this.", "It would have lived, {without}. They will want to know where you were."],
+        "same": ["It would have fallen without you, {without}. You had moved it, and it was not enough.", "Without you it was {without}. Nobody can say that you left the telephone alone."],
+        "idle": "You rang nobody, and it fell by {by}.",
+        "your_vote": "Your own vote did it. Your name was the last one called."
+      },
+      "nearest": ["The nearest was {member}. {He} wanted {offer}, and Mr. Kerr got there first.", "You were one evening from {member}. {He} wanted {offer}."],
+      "owe": ["You owe {member} {offer}, by {date}.", "{member} did as {he} said. Now it is your turn: {offer}, by {date}."],
+      "odds": "Your whip had given it {chance}."
+    },
+    "association": {
+      "yes": "Mrs. Parsons holds fifty-two of the sixty-one cards. Keith Smeltzer holds nine.",
+      "word": "The cards run out at midnight tonight. Mrs. Parsons has the box in the freezer, and your word.",
+      "no": "It stands at twenty-nine for Mrs. Parsons and thirty for Keith Smeltzer, with two in hospital.",
+      "left": "Keith Smeltzer has the recipe box."
+    },
+    "stories": {
+      "about": "One line that names the story of the fortnight. The first whose 'when' is true is used. vote: stands or falls. you: turned (the result changed), worked (it did not) or idle (you rang nobody). A name with an answer or a list of answers: what you told that person.",
+      "vote": [
+        { "when": { "vote": "stands", "you": "turned", "burry": "left" }, "says": "You found the government its one vote. Nobody found Mrs. Doyle until Friday." },
+        { "when": { "vote": "stands", "you": "turned", "burry": "yes" }, "says": "On Wednesday you got an old woman her oil. On Thursday you got a government its vote." },
+        { "when": { "vote": "stands", "you": "turned", "ernst": "yes" }, "says": "You sat up with a widower, and between the two of you the government is still there." },
+        { "when": { "vote": "stands", "you": "turned" }, "says": "The whip was one short. You were the one with the telephone." },
+        { "when": { "vote": "stands", "burry": "yes" }, "says": "The House got through Thursday without you. Mrs. Doyle would not have." },
+        { "when": { "vote": "stands", "ernst": "yes" }, "says": "Mr. Ernst got as far as Ida, and the government got its vote, in that order." },
+        { "when": { "vote": "stands", "zinck": "yes", "you": "idle" }, "says": "You said \"go\" at a lake on Saturday. On Thursday somebody else saved the government." },
+        { "when": { "vote": "stands", "you": "idle" }, "says": "The government was one short, and somebody else found the one." },
+        { "when": { "vote": "stands" }, "says": "You rang people who did not want to be rung, and the government is still there." },
+        { "when": { "vote": "falls", "you": "turned" }, "says": "The government fell, and it fell because of you." },
+        { "when": { "vote": "falls", "burry": "yes" }, "says": "The government fell on Thursday. On Waterloo Street the oil truck came." },
+        { "when": { "vote": "falls", "ernst": "yes" }, "says": "The House heard Mr. Ernst right to the end. Then it brought down the government." },
+        { "when": { "vote": "falls", "you": "worked" }, "says": "You worked the telephone for one vote, and it was the one you did not get." },
+        { "when": { "vote": "falls", "macisaac": "left" }, "says": "It fell. The whip had stopped ringing you by then." },
+        { "when": { "vote": "falls" }, "says": "It fell. You have an election, and a drawer full of things that you had meant to do." }
+      ],
+      "recess": [
+        { "when": { "burry": "left", "parsons": ["yes"] }, "says": "You knocked on sixty-one doors, and missed the one with the keys on the desk." },
+        { "when": { "crowell": "yes", "burry": ["no", "left"] }, "says": "Seven people have your flat for the winter. Mrs. Doyle does not." },
+        { "when": { "burry": "yes", "crowell": ["no", "left"] }, "says": "You had one flat. You gave it to the people you already knew." },
+        { "when": { "parsons": "yes", "vail": ["no", "left"] }, "says": "You kept your association, one doorstep at a time, and lost a sentence in Ottawa." },
+        { "when": { "vail": "yes", "parsons": "left" }, "says": "You wrote one good sentence in Ottawa. It cost you a president." },
+        { "when": { "vail": "yes", "parsons": "no" }, "says": "You wrote one good sentence in Ottawa, while Mrs. Parsons knocked on sixty-one doors in the sleet." },
+        { "when": { "parsons": "yes" }, "says": "Mrs. Parsons asked for the last time, and you came." },
+        { "when": { "dykeman": "yes" }, "says": "You saw the front page that never ran. You have been polite to everybody since." },
+        { "when": {}, "says": "It was a quiet Christmas. Several people noticed how quiet." }
+      ],
+      "campaign": [
+        { "when": { "burry": "left" }, "says": "You have an election to win, and the woman who knows every door has left you her keys." },
+        { "when": { "parsons": "yes", "dykeman": ["no", "left"] }, "says": "You spent the night on doorsteps. The paper had the question all to itself." },
+        { "when": { "dykeman": "yes", "parsons": ["no", "left"] }, "says": "You gave the paper a straight answer, and Keith Smeltzer the doorsteps." },
+        { "when": { "zinck": "yes" }, "says": "The campaign has begun. One man in {town} knows exactly what it is about." },
+        { "when": { "parsons": "yes" }, "says": "Mrs. Parsons asked for the last time, and you came. She has you down for fifty more streets." },
+        { "when": {}, "says": "The election has started. So far you have mostly heard about it." }
+      ]
+    },
+    "last_time": {
+      "about": "The morning after an answer that brought somebody to the edge. His photograph lies face down until you deal with him.",
+      "macisaac": "Last time I ask. After this I'll guess, and I guess badly.",
+      "ernst": "Last time I ask. Ida said never to ask twice, and this is twice.",
+      "burry": "Last time I ask, dear. After this I'll have to stop telling people you're busy.",
+      "zinck": "Last time I ask. I've another drawing, and it has somebody else in it.",
+      "parsons": "Last time I ask. After this you can fold your own chairs.",
+      "crowell": "Last time I ask. I'm allowed seventy times seven, but I'm tired.",
+      "dykeman": "Last time I ask. After this I'll write what I think you'd have said.",
+      "vail": "Last time I ask. I have put it in writing, so that one of us will read it."
+    },
+    "losses": {
+      "about": "Somebody or something that is gone, why, and the way back.",
+      "parsons": { "line": "Mrs. Parsons has put down the gavel. Keith Smeltzer is holding it until the yearly meeting.", "because": "She asked three times, and the last one was the last.", "back": "The yearly meeting chooses a president. She has not said that she won't stand." },
+      "burry": { "line": "Evelyn has gone. Her keys are on your desk, on top of a list of who is cold.", "because": "Mrs. Doyle came home to a dry tank, and Evelyn could not tell her why.", "back": "Start at the top of the list. She will hear about it by supper." },
+      "ernst": { "line": "Mr. Ernst will not stand again. The caucus has one friend fewer, and so have you.", "because": "The letter sat on his hall table for a week, and nobody came.", "back": "His riding will choose somebody in the spring. He says he'll read you the names." },
+      "committee": { "line": "The Transport committee is gone, with the House that made it.", "because": "The government fell on Thursday, and every committee falls with it.", "back": "The next House names a new one. Miss Vail keeps the list, in pencil." }
+    },
+    "news": {
+      "stands": "Government stands, {tally}; House rises for Christmas",
+      "falls": "Government falls, {tally}; Canada to vote",
+      "warm_room": "Neighbours find warm corner over member's office",
+      "quiet": "Harbour quiet as port waits for Ottawa's report",
+      "campaign": "Parties hunt for halls; Legion booked solid"
+    }
+  }
+}

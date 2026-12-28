@@ -1,0 +1,71 @@
+[
+  {
+    "id": "nineteen_reports", "claim": "file",
+    "fits": { "trades": ["mp"], "kinds": ["port"], "regions": [], "parties": [] },
+    "who": { "does": "clerk of the Transport committee", "manner": "formal", "ages": [40, 63], "sex": null },
+    "holds": { "says": "The draft, the list of witnesses, and the last word on commas.", "hall": 0, "polls": 0 },
+    "steps": [
+      {
+        "id": "first_line", "size": "half", "day": null, "place": "hill", "thing": "first_line", "side": "the docks",
+        "says": [
+          "I have written nineteen committee reports. No member has ever read one. Read this.",
+          "The printer shuts at six, and page one has no first line. Please come.",
+          "Everybody has told me what to put last. Nobody has said what to put first."
+        ],
+        "wants": "you in {his} office on {day}, to settle the first line before it is printed",
+        "gives": "a day in an empty building, with ninety-four pages",
+        "loses": "The report goes to the printer, and nobody has settled the first line.",
+        "yes": { "did": "The port report opens with the docks, in your words. {Name} read it aloud to the printer.", "to": "eleven_pages" },
+        "word": { "did": "{Name} asked the printer to wait for you. Nobody there could remember being asked.", "to": "eleven_pages" },
+        "no": { "did": "{Name} wrote the first line {himself}. It has four commas. The docks come after the last one.", "to": "page_forty" },
+        "left": { "did": "{Name} waited until six, and sent it off with last year's first line.", "to": "page_forty" }
+      },
+      {
+        "id": "eleven_pages", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "The railway has sent eleven pages against your first line, and a calendar.",
+          "Someone has quoted page sixty-two to me. I had to sit down.",
+          "The department says that it cannot find the docks. I have sent a map."
+        ],
+        "wants": "your reason in writing, on one page",
+        "gives": "two evenings, and the goodwill of a railway",
+        "loses": "Eleven pages say that you are wrong, and none says that you are not.",
+        "yes": { "did": "Your one page is stapled to the front of the railway's eleven.", "to": "twentieth" },
+        "word": { "did": "{Name} told the railway that it was under review. {He} did not enjoy saying it.", "to": "twentieth" },
+        "no": { "did": "{Name} put the eleven pages in the file, and kept the calendar.", "to": "twentieth" },
+        "left": { "did": "The first line was changed on Thursday. {Name} sent you both versions.", "to": "twentieth" }
+      },
+      {
+        "id": "page_forty", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "It was tabled on Tuesday. Twelve people were given copies. I have found ten.",
+          "There is a second printing. Nobody has ever asked for one. I am asking.",
+          "Your port is on page forty, between the grain and the appendix."
+        ],
+        "wants": "you to read it this time, and say which page your port should be on",
+        "gives": "one evening, and a pencil",
+        "loses": "Your port stays on page forty.",
+        "yes": { "did": "In the second printing your port is on page two. {Name} moved the grain {himself}.", "to": "twentieth" },
+        "word": { "did": "{Name} has put a marker in at page forty, and left the light on.", "to": "twentieth" },
+        "no": { "did": "{Name} cancelled the second printing, and thanked you for reading the letter about it.", "to": "twentieth" },
+        "left": { "did": "Somebody quoted page forty in the House, against you. {Name} had underlined it.", "to": "twentieth" }
+      },
+      {
+        "id": "twentieth", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "They have asked me for a twentieth report. I said that I would ask you first.",
+          "I should like to write one that somebody finishes. Help me to keep it short.",
+          "I am told that the next one is about ferries. I had to lie down."
+        ],
+        "wants": "you to say on one page what the twentieth report is for",
+        "gives": "an evening, before anybody else has an opinion",
+        "loses": "{He} has the title page, and nothing to put under it.",
+        "yes": { "did": "The twentieth report is twelve pages long. {Name} says that people have been seen finishing it.", "to": null },
+        "word": { "did": "{Name} has begun with the appendix, to give you time.", "to": "twentieth" },
+        "no": { "did": "The twentieth report is a hundred and six pages long. {Name} says that nobody stopped {him}.", "to": null },
+        "left": { "did": "The twentieth report has gone to a committee of its own.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "file", "says": "A man told me that he had read a committee report, right to the end. He looked well." }
+  }
+]

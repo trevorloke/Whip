@@ -1,0 +1,17 @@
+{
+  "about": "Every file of matters, the shared list of things, and the two December fortnights. The format is Appendix 4 of design/GAME-DIRECTION.md; what was added to it is under 'added'.",
+  "files": ["riding.json", "association.json", "house.json", "file.json", "caucus.json", "press.json"],
+  "things": "things.json",
+  "december": "december.json",
+  "braces": ["He", "he", "him", "his", "His", "himself", "Name", "day", "Day", "town", "riding", "rival", "paper", "friend"],
+  "added": {
+    "size evenings": "The one who keeps the count asks for evenings and not for hours (B4).",
+    "loses": "One line for 'Who pays', on somebody else's card: what this person is left with if the hours go there.",
+    "because": "What the player did, without the word because. Only on an outcome of one sentence, so that a page can write: did, because.",
+    "due": "On a word: the card that comes when it falls due. Three openings, then what follows if it is kept, put off once, or broken to the person's face.",
+    "good, flat, missed": "On a step with a day: how the day itself went. The four outcomes say what the person did about it. 'missed' is for a yes or a word that you did not turn up for; whoever leaves the card alone reads 'left' and not 'missed'.",
+    "Name": "How the player speaks of the person: Mr. Ernst, Miss Vail, or a first name for somebody who works for him.",
+    "day": "A day of the week. The engine gives it, as it gives the clash.",
+    "months, ridings": "In 'fits': the months or the ridings that a matter belongs to."
+  }
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "id": "five_names", "claim": "house",
+    "fits": { "trades": ["mp"], "kinds": [], "regions": [], "parties": [] },
+    "who": { "does": "deputy whip", "manner": "sly", "ages": [42, 62], "sex": null },
+    "holds": { "says": "The count, on the back of an envelope, and your name somewhere in it.", "hall": 0, "polls": 0 },
+    "steps": [
+      {
+        "id": "names", "size": "evenings", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "I told them upstairs we had it. I'd counted the same man twice. Take five names.",
+          "Five of theirs haven't made up their minds. They hang up on me. They know me.",
+          "I've done the count in ink four times and it won't come out. Ring five people."
+        ],
+        "wants": "you to ring five members over three evenings, before the bells",
+        "gives": "three evenings on the telephone, and your supper at home on each of them",
+        "loses": "{He} goes into the vote one short, and {he} knows it.",
+        "yes": { "did": "{Name} has your five answers in {his} wallet, behind the picture of {his} mother.", "to": "hospital" },
+        "word": { "did": "{Name} rang the five {himself}, and two hung up. {He} wrote down that the next vote is yours.", "to": "next_vote" },
+        "no": { "did": "{Name} thanked you for not making {him} guess. Then {he} put a question mark beside your name.", "to": "question_mark" },
+        "left": { "did": "{Name} sat by the telephone until midnight. {He} has stopped writing your name on the card.", "to": "question_mark" }
+      },
+      {
+        "id": "hospital", "size": "short", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "One of ours is in hospital with a leg in plaster. He votes. Fetch him.",
+          "The doctor says no. The night nurse says bring a blanket. Listen to the nurse.",
+          "Our man in plaster will come if he's asked nicely. He means that I didn't."
+        ],
+        "wants": "you to bring a sick member from the hospital, and sit with him until the bells",
+        "gives": "an afternoon behind a wheelchair, and your lunch",
+        "loses": "There is a man in a hospital bed, and {he} is one vote short.",
+        "yes": { "did": "The man voted in his slippers. {Name} held the elevator for him, and let nobody else in.", "to": null },
+        "word": { "did": "{Name} sent a taxi. The patient sent it back. He says he was promised you.", "to": null },
+        "no": { "did": "{Name} wheeled him in {himself} and hit every door frame. The patient kept count.", "to": null },
+        "left": { "did": "The man got as far as the hospital door in his pyjamas. Nobody was there.", "to": "question_mark" }
+      },
+      {
+        "id": "next_vote", "size": "evenings", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "You said the next one. This is the next one. I've brought you a pencil.",
+          "I rang them myself last time. Two of them think I sell insurance.",
+          "There's a vote coming, and a promise in my wallet with your name on it."
+        ],
+        "wants": "the three evenings you promised {him}, on a new list",
+        "gives": "three evenings at home that were already spoken for",
+        "loses": "{He} has your word on paper, and nobody on the telephone.",
+        "yes": { "did": "{Name} tore up the paper with your promise on it, and let you watch.", "to": "hospital" },
+        "word": { "did": "{Name} wrote a second date under the first. There is room for one more.", "to": "next_vote" },
+        "no": { "did": "{Name} read your promise back to you over the telephone, with the date, and said good night.", "to": "question_mark" },
+        "left": { "did": "{Name} pinned your promise to the board in the lobby, where the messages go.", "to": "question_mark" }
+      },
+      {
+        "id": "question_mark", "size": "long", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "There's a question mark beside your name. It's only pencil. Come and see me.",
+          "They asked me who I'm not sure of. I said you. I didn't enjoy it.",
+          "Sit in your seat for two weeks, every bell. Then ask me about committees."
+        ],
+        "wants": "you in your seat at every bell for two weeks",
+        "gives": "two weeks without a night at home",
+        "loses": "The question mark beside your name stays where it is.",
+        "yes": { "did": "{Name} rubbed out the question mark and blew the crumbs off your name.", "to": null },
+        "word": { "did": "{Name} has changed the question mark to a small cross. {He} says that is better.", "to": "question_mark" },
+        "no": { "did": "{Name} went over the question mark in ink.", "to": null },
+        "left": { "did": "{Name} has started asking the member who sits behind you.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "press", "says": "Your whip still tells the one about the man he counted twice." }
+  }
+]

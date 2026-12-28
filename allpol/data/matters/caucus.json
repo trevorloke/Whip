@@ -1,0 +1,101 @@
+[
+  {
+    "id": "ten_minutes", "claim": "caucus",
+    "fits": { "trades": ["mp", "senator"], "kinds": [], "regions": [], "parties": [] },
+    "who": { "does": "a back-bencher who has not spoken yet", "manner": "tired", "ages": [54, 70], "sex": null },
+    "holds": { "says": "Nothing at all. That is why the others tell {him} things.", "hall": 0, "polls": 1 },
+    "steps": [
+      {
+        "id": "ida", "size": "half", "day": "wednesday", "place": "hill", "thing": null, "side": null,
+        "says": [
+          "Ida wrote every letter I ever sent. She died in April. I speak next week.",
+          "I've said fourteen words in that House. Two of them were \"Excuse me\".",
+          "It's fifty minutes long, and they gave me ten. I can't find the ten."
+        ],
+        "wants": "you to sit with {him} on {day} night, and cut fifty minutes down to ten",
+        "gives": "one evening, a cold supper, and the truth about the other forty minutes",
+        "loses": "{He} has ten minutes in the House, and fifty in {his} hand.",
+        "good": "{Name} spoke for nine minutes. Somebody across the floor sent {him} a glass of water.",
+        "flat": "{Name} read {his} ten minutes to six members, and thanked each of them by name.",
+        "missed": "They stopped {Name} at ten minutes, in the middle of a sentence about Ida.",
+        "yes": { "did": "{Name} threw away forty minutes and kept Ida", "because": "you stayed until it was ten minutes long", "to": "letters" },
+        "word": {
+          "did": "{Name} gave up {his} place on the list. {He} told the whip you were going to help.", "to": "january",
+          "due": {
+            "says": [
+              "You said you'd help me with it. {Day}, if it suits. I'm by myself that day.",
+              "I've nobody to read it to. The dog leaves at the wharf.",
+              "It's down to thirty-four minutes. You said you would find the rest."
+            ],
+            "kept": "You found the ten minutes at {Name}'s kitchen table, some time after three. They were on page twenty-six.",
+            "later": "{Name} says any day will do. {He} has a good many of them.",
+            "broken": "{Name} has put the speech in the drawer with Ida's letters. It does not lock, but {he} has shut it."
+          }
+        },
+        "no": { "did": "{Name} gave the whole speech to {his} office wall. Somebody on the other side clapped.", "to": "spell" },
+        "left": { "did": "{Name} stood up with all fifty minutes. They stopped {him} just before Ida.", "to": "spell" }
+      },
+      {
+        "id": "letters", "size": "days", "day": null, "place": "away", "thing": null, "side": null,
+        "says": [
+          "Two hundred letters came about Ida. She always did the answering.",
+          "A man in Flin Flon wrote me. His wife did his letters too.",
+          "I've answered six. They all say thank you. There must be more to say."
+        ],
+        "wants": "two days of you at {his} kitchen table, answering letters",
+        "gives": "two days of your own, and the trip there and back",
+        "loses": "There are two hundred letters on {his} table, and one chair.",
+        "yes": { "did": "You and {Name} answered sixty. {He} has begun the next one without you.", "to": "wharf" },
+        "word": { "did": "{Name} has put the letters in the bread box until you come.", "to": "wharf" },
+        "no": { "did": "{Name} sent two hundred people the same card. It has a wharf on it.", "to": "wharf" },
+        "left": { "did": "{Name} burned the letters in the stove on Sunday, one at a time, after reading each.", "to": "spell" }
+      },
+      {
+        "id": "spell", "size": "long", "day": null, "place": "away", "thing": null, "side": null,
+        "says": [
+          "How do you spell \"resign\"? I'd have asked Ida.",
+          "I've written my riding two lines. It took all day. Read them before I post them.",
+          "I'm no use up there. I can say that much without a speech."
+        ],
+        "wants": "you to come and talk to {him} before {he} posts the letter",
+        "gives": "a day, the trip, and something better to say than \"don't\"",
+        "loses": "The letter is stamped. It is on {his} hall table.",
+        "yes": { "did": "{Name} lit the stove with it. {He} says it caught on the first match.", "to": "wharf" },
+        "word": { "did": "{Name} has put the letter behind the clock until you come.", "to": "spell" },
+        "no": { "did": "{Name} asked you how to spell \"regret\" as well, and then posted it.", "to": null },
+        "left": { "did": "{Name} posted it on Monday, and went out to paint the boat.", "to": null }
+      },
+      {
+        "id": "january", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "I'm down for next week. I took out the weather. It's still thirty minutes.",
+          "I've bought an egg timer. It doesn't care about Ida.",
+          "The whip gave me another place. He said it was for you, not for me."
+        ],
+        "wants": "one evening, with you and the egg timer",
+        "gives": "one evening, and a boiled egg",
+        "loses": "{He} is down to speak next week, and the timer keeps ringing.",
+        "yes": { "did": "The egg timer rang, and {Name} had already sat down.", "to": "wharf" },
+        "word": { "did": "{Name} let a man with a shorter speech go first.", "to": "january" },
+        "no": { "did": "{Name} cut it {himself}, with scissors. It makes sense in places.", "to": "wharf" },
+        "left": { "did": "The timer rang while {Name} was still on the weather. {He} thanked it, and sat down.", "to": "spell" }
+      },
+      {
+        "id": "wharf", "size": "short", "day": null, "place": "hill", "thing": null, "side": null,
+        "says": [
+          "I've written another. It's about the wharf. It's nine minutes, and nobody dies.",
+          "I'd like to speak again. You needn't look like that. I'm surprised too.",
+          "Somebody has asked me to speak at a supper. They're paying for the supper."
+        ],
+        "wants": "you to hear it once, and stop {him} when you are bored",
+        "gives": "one lunch hour in {his} office",
+        "loses": "{He} will have to try it on the wall again.",
+        "yes": { "did": "You stopped {Name} once, at minute eight. {He} crossed out the gulls.", "to": null },
+        "word": { "did": "{Name} has written a third one while {he} waits.", "to": "wharf" },
+        "no": { "did": "{Name} tried it on the man who empties the ashtrays, who has asked for a copy.", "to": null },
+        "left": { "did": "{Name} gave it as it was. There were a good many gulls.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "caucus", "says": "They still go quiet when {Name} gets up. That's on account of Ida." }
+  }
+]

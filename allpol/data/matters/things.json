@@ -1,0 +1,13 @@
+{
+  "about": "Things that two people can want. A step names one of these in 'thing' and says in 'side' whose it would be. 'name' is how a card says it. 'both' is what comes of telling two people yes; the sides are named in it by what they are, never by who they are.",
+  "things": {
+    "flat": {
+      "name": "the empty flat over your office",
+      "both": "They met on your stairs, with a mattress between them. Both had been told yes."
+    },
+    "first_line": {
+      "name": "the first line of the port report",
+      "both": "Page one opens with two first lines. The clerk has printed them both, one above the other."
+    }
+  }
+}

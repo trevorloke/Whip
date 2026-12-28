@@ -1,0 +1,71 @@
+[
+  {
+    "id": "recipe_box", "claim": "association",
+    "fits": { "trades": ["mp", "candidate", "provincial"], "kinds": [], "regions": [], "parties": [] },
+    "who": { "does": "president of your riding association", "manner": "blunt", "ages": [34, 64], "sex": null },
+    "holds": { "says": "The gavel, the coffee urn, and the only list of members there is.", "hall": 22, "polls": 1 },
+    "steps": [
+      {
+        "id": "box", "size": "long", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "The membership list is in my recipe box. {rival} has asked to borrow it.",
+          "Sixty-one cards run out this month. {rival} only needs thirty-one of them.",
+          "They're home between supper and the news. You knock. I'll hold the box."
+        ],
+        "wants": "you at sixty-one doors with {him} on {day}, before the cards run out",
+        "gives": "one night, your good shoes, and sixty-one offers of tea",
+        "loses": "{He} does sixty-one doors alone, with {rival} one street behind.",
+        "yes": { "did": "You and {Name} did all sixty-one doors. Fifty-two signed, and {rival}'s aunt was one of them.", "to": "asked" },
+        "word": { "did": "{Name} has hidden the recipe box in the freezer until you come.", "to": "asked" },
+        "no": { "did": "{Name} did the doors alone, in the sleet. {He} came home with twenty-nine.", "to": "two_left" },
+        "left": { "did": "{Name} lent {rival} the recipe box.", "to": "alphabet" }
+      },
+      {
+        "id": "two_left", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "Twenty-nine for us, thirty for {rival}. The last two are in hospital.",
+          "Two cards left. One of them is deaf, and one is furious. Pick.",
+          "I've added it up four ways. It comes down to Ward C."
+        ],
+        "wants": "you at two hospital beds before visiting hours are over",
+        "gives": "one afternoon, and an ear for whatever the furious one is furious about",
+        "loses": "It stands at twenty-nine to thirty, and {rival} has bought flowers.",
+        "yes": { "did": "The deaf one signed at once. The furious one talked for an hour, and then she signed too.", "to": "asked" },
+        "word": { "did": "{Name} told them both to sign nothing until you came. One of them heard.", "to": "asked" },
+        "no": { "did": "{Name} went alone, with grapes, and got one of them. It is thirty all.", "to": "asked" },
+        "left": { "did": "{rival} went, with the flowers. It is thirty-two to twenty-nine.", "to": "alphabet" }
+      },
+      {
+        "id": "alphabet", "size": "long", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "{rival} brought my recipe box back. It's alphabetical now. It never was.",
+          "There's a new divider in my recipe box. It says \"Ours\". It doesn't mean us.",
+          "I shouldn't have lent it. You should have rung. There. We've both said it."
+        ],
+        "wants": "you to ring everybody in the box before {rival} does it twice",
+        "gives": "four evenings on the telephone, starting at A",
+        "loses": "{rival} has got as far as the letter M.",
+        "yes": { "did": "You got to Z on Thursday. {Name} files the pies behind {rival}'s divider now.", "to": "asked" },
+        "word": { "did": "{Name} started at A without you. {He} is saving you the MacDonalds.", "to": "asked" },
+        "no": { "did": "{Name} has started at Z, and is working back to meet {rival}.", "to": "asked" },
+        "left": { "did": "{rival} has the box again. {Name} let the lid go with it this time.", "to": null }
+      },
+      {
+        "id": "asked", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "I wanted that seat myself last spring. Nobody asked me. You didn't either.",
+          "I've run four campaigns out of my kitchen. I've never once been on the poster.",
+          "There's a provincial seat coming open. Ask me to run. I'd like to hear it said."
+        ],
+        "wants": "you to put {his} name up for the provincial seat, out loud, at the yearly meeting",
+        "gives": "one evening on your feet, and the best president you will ever have",
+        "loses": "{He} goes on folding the chairs.",
+        "yes": { "did": "You said it out loud. {Name} already had the speech in {his} coat.", "to": null },
+        "word": { "did": "{Name} says there is no hurry. {He} has had the photograph taken.", "to": "asked" },
+        "no": { "did": "{Name} folded the chairs after the meeting. {He} left yours where it was.", "to": null },
+        "left": { "did": "{rival} asked {him}.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "association", "says": "Nobody in this riding lends a recipe box any more." }
+  }
+]

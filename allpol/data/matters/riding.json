@@ -1,0 +1,251 @@
+[
+  {
+    "id": "oil_stick", "claim": "riding",
+    "fits": { "trades": ["mp", "candidate", "provincial", "mayor"], "kinds": [], "regions": [], "parties": [], "months": [11, 12, 1, 2, 3] },
+    "who": { "does": "runs your office in the riding", "manner": "warm", "ages": [45, 66], "sex": null },
+    "holds": { "says": "Every door in the south end, and who is behind it.", "hall": 14, "polls": 1 },
+    "steps": [
+      {
+        "id": "tank", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "There's ten days' oil in Mrs. Doyle's tank. I put the stick in myself.",
+          "Mrs. Doyle answers the door in her coat now. It's her indoor coat.",
+          "The oil man shut the book on forty-one houses. I taught him in Sunday school."
+        ],
+        "wants": "you at Mrs. Doyle's table on {day} night, across from the man who sells the oil",
+        "gives": "an evening, the road both ways, and a promise {he} has already made in your name",
+        "loses": "The oil man comes on {day}, and {he} told him that you would be there.",
+        "yes": { "did": "The oil truck stopped at Mrs. Doyle's the next morning", "because": "you sat down with the man who owns it", "to": "warm_room" },
+        "word": {
+          "did": "{Name} told Mrs. Doyle that you are coming. She has ironed the tablecloth.", "to": "warm_room",
+          "due": {
+            "says": [
+              "You said you'd come to Mrs. Doyle's. She's asking what you take in your tea.",
+              "The oil man will sit down again on {day}. He says it's the last time.",
+              "The good cups have been out at Mrs. Doyle's since you gave your word."
+            ],
+            "kept": "The oil man said yes at the second cup. Mrs. Doyle walked him to his truck to be sure.",
+            "later": "Mrs. Doyle has put the good cups back. {Name} did not say anything about it.",
+            "broken": "{Name} told Mrs. Doyle {himself}. Mrs. Doyle said you must be very busy, and put her coat back on."
+          }
+        },
+        "no": { "did": "{Name} has Mrs. Doyle and the budgie in {his} own back room", "because": "you said no while there was still time", "to": "back_room" },
+        "left": { "did": "{Name} found Mrs. Doyle in bed in her coat, and rode in the ambulance with her.", "to": "keys" }
+      },
+      {
+        "id": "warm_room", "size": "long", "day": null, "place": "home", "thing": "flat", "side": "the street",
+        "says": [
+          "Mrs. Doyle told the street. Nine people came in to sit where it's warm.",
+          "Mr. Comeau asks about his pension every morning. He hasn't got one. He's cold.",
+          "They don't want a form. They want the radiator. I've run out of chairs."
+        ],
+        "wants": "the empty flat over your office for a warm room, with the heat on",
+        "gives": "the flat, two days of carrying chairs, and the oil for it",
+        "loses": "There are nine people and four chairs in your front office.",
+        "yes": { "did": "Nine people are over your office, playing forty-fives. Mrs. Doyle is winning.", "to": "item_two" },
+        "word": { "did": "{Name} has told them soon. They bring their own chairs now.", "to": "item_two" },
+        "no": { "did": "{Name} keeps your office open until nine at night, and makes the tea {himself}.", "to": "item_two" },
+        "left": { "did": "{rival} got them the Legion hall, with the coffee on.", "to": "item_two" }
+      },
+      {
+        "id": "back_room", "size": "long", "day": null, "place": "home", "thing": "flat", "side": "Mrs. Doyle",
+        "says": [
+          "Mrs. Doyle has my back room. The budgie has my kitchen. You have a flat.",
+          "There are two women in my house who can't share a stove. I'm sleeping badly.",
+          "Mrs. Doyle won't turn my heat up. She says it's my oil. She whispers it."
+        ],
+        "wants": "the empty flat over your office for Mrs. Doyle, until the spring",
+        "gives": "the flat, and two days making it fit to live in",
+        "loses": "Mrs. Doyle is living out of one suitcase, in {his} back room.",
+        "yes": { "did": "Mrs. Doyle is over your office. She thumps on the floor when your telephone rings.", "to": "item_two" },
+        "word": { "did": "{Name} has measured the flat for curtains. {He} says that you said.", "to": "item_two" },
+        "no": { "did": "{Name} gave Mrs. Doyle the bed, and took the chesterfield. The budgie has not settled.", "to": "item_two" },
+        "left": { "did": "{Name} climbed the stairs with Mrs. Doyle and found the flat locked. They came down again.", "to": "keys" }
+      },
+      {
+        "id": "keys", "size": "long", "day": null, "place": "home", "thing": "flat", "side": "Mrs. Doyle",
+        "says": [
+          "They're sending Mrs. Doyle home on Saturday. To what?",
+          "Mrs. Doyle asked me if you were sick too. I didn't know what to say.",
+          "I have her keys, her budgie and her good coat. Where do I put them?"
+        ],
+        "wants": "the empty flat over your office, warm, before they send Mrs. Doyle home",
+        "gives": "the flat, two days' work, and a visit to the ward first",
+        "loses": "They send Mrs. Doyle home on Saturday, and her tank is dry.",
+        "yes": { "did": "Mrs. Doyle came up your stairs on {Name}'s arm. She counted them. There are nineteen.", "to": "item_two" },
+        "word": { "did": "{Name} talked the ward into keeping Mrs. Doyle until Tuesday. {He} used your name.", "to": "item_two" },
+        "no": { "did": "{Name} took Mrs. Doyle home with {him}, budgie and all, and did not stop at the office.", "to": "item_two" },
+        "left": { "did": "{Name} left {his} office keys on your desk, and a list of who is cold.", "to": null }
+      },
+      {
+        "id": "item_two", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "Mrs. Doyle has called a meeting. She's in the chair. You're item two.",
+          "The street drew up a list, coldest first. It's better than the department's.",
+          "They took minutes last time. Mrs. Doyle would like to go over some of yours."
+        ],
+        "wants": "you in the second row while Mrs. Doyle reads out the list",
+        "gives": "one evening, and an answer to item two",
+        "loses": "Mrs. Doyle is going to read out item two to an empty chair.",
+        "yes": { "did": "You took the list to the department, with Mrs. Doyle's minutes on top. Somebody rang her back.", "to": null },
+        "word": { "did": "Mrs. Doyle has put your promise in the minutes, with the time.", "to": "item_two" },
+        "no": { "did": "Mrs. Doyle thanked you for saying so, and moved on to item three.", "to": null },
+        "left": { "did": "Mrs. Doyle held item two open until ten o'clock. Then she put out the light.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "riding", "says": "Ask anybody on Waterloo Street how much oil they've got. They all own a stick." }
+  },
+  {
+    "id": "air_cushion", "claim": "riding",
+    "fits": { "trades": ["mp", "candidate", "provincial", "mayor"], "kinds": ["port"], "regions": ["Atlantic"], "parties": [], "ridings": ["Saint John"] },
+    "who": { "does": "mufflers, and the Ferry Committee", "manner": "funny", "ages": [40, 60], "sex": null },
+    "holds": { "says": "The west side. {He} has been under most of its cars.", "hall": 12, "polls": 2 },
+    "steps": [
+      {
+        "id": "lake", "size": "half", "day": "saturday", "place": "home", "thing": null, "side": null,
+        "says": [
+          "Forty minutes to Digby, on a cushion of air. I've built one. It's small.",
+          "It went sixteen feet on Tuesday. There was a wall. Saturday there's a lake.",
+          "They laughed at the airplane too. Not here. But they laughed."
+        ],
+        "wants": "you at Lily Lake on {day} morning, to say \"go\"",
+        "gives": "a Saturday, the road home, and your photograph beside it",
+        "loses": "There will be Scouts at the lake, and nobody to say \"go\".",
+        "good": "It crossed Lily Lake in forty seconds, with a dog after it the whole way.",
+        "flat": "It rose four inches, turned around once, and sat down in the reeds. {Name} took a bow.",
+        "missed": "{rival} said \"go\". The paper has the picture.",
+        "yes": { "did": "On the drive back {Name} told you why Digby. {His} father died there while {Name} was still on the boat.", "to": "page_one" },
+        "word": {
+          "did": "{Name} has put the launch off until you can come. {He} says it likes ice.", "to": "page_one",
+          "due": {
+            "says": [
+              "Lily Lake, {day}. It's frozen right across, and you said.",
+              "I've sharpened nothing and oiled everything. {Day}. You gave your word.",
+              "The Scouts want to know if you're real."
+            ],
+            "kept": "You said \"go\". On ice it does not stop. They got it back from the trees by dark.",
+            "later": "{Name} told the Scouts that it was {his} own idea to wait.",
+            "broken": "{Name} sent the Scouts home, and carried it back to the truck by {himself}."
+          }
+        },
+        "no": { "did": "{Name} ran it without you and sent the photograph. It is mostly spray.", "to": "father" },
+        "left": { "did": "{Name} held it an hour for you. Then {rival} said \"go\".", "to": "father" }
+      },
+      {
+        "id": "page_one", "size": "half", "day": null, "place": "home", "thing": "first_line", "side": "the crossing to Digby",
+        "says": [
+          "It floats. So put it in the port report. Page one, if there's room.",
+          "I don't need the first line. The second would do. No. The first.",
+          "Tell your clerk the drawing on the placemat is upside down. The rest are fine."
+        ],
+        "wants": "the crossing to Digby in the first line of the port report",
+        "gives": "two evenings with the draft, and a straight face in front of the clerk",
+        "loses": "{He} has told the west side that {he} is on page one.",
+        "yes": { "did": "The port report opens on the crossing to Digby. {Name} reads it to people while their cars are up.", "to": "form" },
+        "word": { "did": "{Name} has hung an empty frame over the till for it.", "to": "form" },
+        "no": { "did": "{Name} asked which page, then. You did not have one. {He} left you the placemat.", "to": "form" },
+        "left": { "did": "{Name} wrote to the committee {himself}: eight pages, and three of them are sums.", "to": "form" }
+      },
+      {
+        "id": "father", "size": "long", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "My father was dying in Digby. I was on the boat. I could see the lights.",
+          "You think it's foolish. So do I, some mornings. Come over on the boat once.",
+          "I never told you why Digby. Nobody asks. They ask about the propeller."
+        ],
+        "wants": "you to cross to Digby with {him} once, and hold the watch",
+        "gives": "a day on the winter boat, and very likely your breakfast",
+        "loses": "{He} has two tickets, and nobody to hold the watch.",
+        "yes": { "did": "You held the watch. {Name} never asked you for it. {He} was looking at Digby.", "to": "form" },
+        "word": { "did": "{Name} has put the two tickets in the till until you name the day.", "to": "form" },
+        "no": { "did": "{Name} went by {himself}, and sent you the time on a postcard.", "to": null },
+        "left": { "did": "{Name} gave the other ticket to {rival}, who held the watch.", "to": null }
+      },
+      {
+        "id": "form", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "The form says boat or aeroplane. I ticked both. They sent it back.",
+          "Ottawa wants its gross tonnage. It's plywood. I put it on the bathroom scale.",
+          "Twenty-two pages, and there's no box for it. Come and look."
+        ],
+        "wants": "you to find the one office in Ottawa that has a box for it",
+        "gives": "a morning on the telephone to four departments",
+        "loses": "{He} is about to tick both boxes again.",
+        "yes": { "did": "You found the office. {Name} is now officially \"Other\".", "to": null },
+        "word": { "did": "{Name} has asked them for a clean form. {He} has kept the old one to show people.", "to": "form" },
+        "no": { "did": "{Name} drew a box, ticked it, and sent it in.", "to": null },
+        "left": { "did": "{Name} is running it on the lake without a licence, very slowly, with a bell on.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "riding", "says": "There's a man on the west side who says it'll be forty minutes to Digby yet." }
+  },
+  {
+    "id": "church_kitchen", "claim": "riding",
+    "fits": { "trades": ["mp", "candidate", "provincial", "mayor"], "kinds": [], "regions": [], "parties": [] },
+    "who": { "does": "runs a church with a full basement", "manner": "preaching", "ages": [40, 66], "sex": null },
+    "holds": { "says": "A hundred and fifty people on a Sunday, who do as {he} says until about Monday.", "hall": 16, "polls": 1 },
+    "steps": [
+      {
+        "id": "basement", "size": "long", "day": null, "place": "home", "thing": "flat", "side": "the family from the camp",
+        "says": [
+          "Seven people came on Thursday. The grandmother has moved the church stove. She was right.",
+          "I've preached on the stranger for fifteen years. Nobody warned me there's one bathroom.",
+          "There's a baby asleep in the choir robes. We've never sung so softly."
+        ],
+        "wants": "the empty flat over your office for the family, by the end of the month",
+        "gives": "the flat, and two days finding seven beds, a doctor and a school",
+        "loses": "Seven people are sleeping between the furnace and the Sunday school chairs.",
+        "yes": { "did": "Seven people live over your office now. The grandmother has moved the stove there too.", "to": "grade_two" },
+        "word": { "did": "{Name} told the family \"soon\". The grandmother has begun on the vestry.", "to": "grade_two" },
+        "no": { "did": "{Name} gave the family {his} house. {He} sleeps in {his} study, under the sermons.", "to": "study" },
+        "left": { "did": "{Name} asked for a room from the pulpit. {rival} stood up.", "to": "grade_two" }
+      },
+      {
+        "id": "study", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "I've slept in my study for a week. My sermons are getting shorter.",
+          "One bathtub, eight people, and the grandmother has a schedule. I'm Thursdays.",
+          "I don't grudge it. My back grudges it. Do you know an honest landlord?"
+        ],
+        "wants": "you to find one landlord who will say yes to seven people",
+        "gives": "an afternoon on the telephone, and your name on the lease beside theirs",
+        "loses": "{He} is preaching on four hours' sleep.",
+        "yes": { "did": "The fourth landlord said yes. {Name} carried the mattresses, and sang on the stairs.", "to": "grade_two" },
+        "word": { "did": "{Name} has traded Thursdays for Saturdays, and is waiting for you.", "to": "grade_two" },
+        "no": { "did": "{Name} preached for six minutes on doors. People turned around to look at you.", "to": "grade_two" },
+        "left": { "did": "{Name} preached on the innkeeper. {He} left a pause where the name would go.", "to": "grade_two" }
+      },
+      {
+        "id": "grade_two", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "They've put a boy of fourteen in grade two. He's being very polite about it.",
+          "The boy can do algebra. He can't spell \"cat\". So they've given him \"cat\".",
+          "His knees don't go under the desk. I measured. Come to the school board."
+        ],
+        "wants": "you beside the boy when he goes to the school board",
+        "gives": "one evening, and a page of the boy's algebra in your pocket",
+        "loses": "The boy goes back to \"cat\" in the morning.",
+        "yes": { "did": "The boy starts grade nine on Monday. He asked {Name} if he could keep the small chair.", "to": "plank" },
+        "word": { "did": "{Name} has the boy counting the collection until you come. It adds up now.", "to": "plank" },
+        "no": { "did": "{Name} went with the boy, and quoted Leviticus at them. They came up as far as grade five.", "to": "plank" },
+        "left": { "did": "The boy is washing dishes downtown. He told {Name} that the school was full.", "to": "plank" }
+      },
+      {
+        "id": "plank", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
+        "says": [
+          "The father built boats for twenty years. He's washed my hall floor twice today.",
+          "He drew me a boat on the back of a hymn sheet. You could build it.",
+          "He stood at your shipyard fence for an hour on Sunday. He never said why."
+        ],
+        "wants": "you to walk the father through the yard gate, and say who he is",
+        "gives": "one morning, and your name beside the father's",
+        "loses": "The church has the cleanest hall floor in {town}.",
+        "yes": { "did": "The foreman gave the father a plank and a plane, and then went to get the others to watch.", "to": null },
+        "word": { "did": "The father has sharpened every knife in the church kitchen while he waits.", "to": "plank" },
+        "no": { "did": "{Name} took the father to the gate. The man there was very nice about it.", "to": null },
+        "left": { "did": "The father has gone to look in Halifax. He did the floor before he left.", "to": null }
+      }
+    ],
+    "echo": { "after": [8, 26], "by": "riding", "says": "That grandmother has moved my stove. I went in for a cup of sugar." }
+  }
+]
