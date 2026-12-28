@@ -3,7 +3,7 @@
 directory a picture sits in. Run with -I when the picture is a download.
 
   python3 -I tools/art/treat.py grade     IN OUT.png [--width W] [--grain 0] [--vignette 0.15] [--halation 0.55]
-  python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04]
+  python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04] [--grain 0.11] [--soften 0.45]
   python3 -I tools/art/treat.py halftone  IN OUT.png --width W [--pitch 5] [--angle 45] [--paper '#D9D2BE']
 
 grade      The colour slide: one grade for every place, whatever its source. Levels, a half-way white balance and a
@@ -129,7 +129,7 @@ def portrait_box(W, H, eyes, head, ratio=0.8):
     return int(round(x0)), int(round(y0)), int(round(x0 + w)), int(round(y0 + h))
 
 
-def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7):
+def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7, soften=0.45):
     W, H = size
     b = int(round(border * W))
     inner = (W - 2 * b, H - 2 * b)
@@ -142,7 +142,7 @@ def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7):
     g = 0.5 - np.sin(np.arcsin(1 - 2 * g) / 3)                           # the tone curve
     g = 0.035 + g * 0.925                                                # a print reaches neither black nor white
     scale = inner[0] / 216.0                                             # the softening and grain were set on a 256 px print
-    g = blur(g, 0.45 * scale)
+    g = blur(g, soften * scale)                                          # 0.45 for a real photograph; a generated face needs more (tools/art/localgen.json)
     rng = np.random.default_rng(seed)
     n = blur(rng.normal(0, 1, g.shape), 0.6 * scale)
     n = n / max(n.std(), 1e-6) * 0.074                                   # the deviation the tested recipe gave
@@ -209,6 +209,7 @@ def main(argv=None):
     f.add_argument('--head', type=float, required=True, help='height of the crop as a fraction of the source height')
     f.add_argument('--size', default='512x640'); f.add_argument('--border', type=float, default=0.04)
     f.add_argument('--grain', type=float, default=0.11); f.add_argument('--seed', type=int, default=7)
+    f.add_argument('--soften', type=float, default=0.45, help='blur in px on a 256 px print; 0.45 for a real photograph')
     t = sub.add_parser('halftone')
     t.add_argument('src'); t.add_argument('dst')
     t.add_argument('--width', type=int, required=True); t.add_argument('--pitch', type=float, default=5.0)
@@ -225,7 +226,7 @@ def main(argv=None):
         if abs(size[0] / size[1] - 0.8) > 0.01:
             raise SystemExit('a file print is 4:5')
         box = portrait_box(im.width, im.height, pair(o.eyes), o.head)
-        out = fileprint(im.crop(box), size=size, border=o.border, grain=o.grain, seed=o.seed)
+        out = fileprint(im.crop(box), size=size, border=o.border, grain=o.grain, seed=o.seed, soften=o.soften)
         save(out, o.dst, grey=True)
         print('crop %d,%d to %d,%d of %dx%d' % (box + (im.width, im.height)))
     else:
