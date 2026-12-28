@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 25,
+    "records": 34,
     "share_alike": 0,
     "share_alike_ids": [],
     "share_alike_logos": 1,
@@ -18,7 +18,7 @@
       "photographs": 8,
       "photographs-share-alike": 0,
       "renders-textures": 14,
-      "generated": 0,
+      "generated": 9,
       "music-sound": 3,
       "party-logos": 4,
       "fonts": 4
@@ -430,7 +430,242 @@
       "id": "generated",
       "title": "Generated pictures",
       "note": "Made on our own machine by an open model from fixed prompts. They depict no real person and no real building, and carry no lettering. Two people looked at every one.",
-      "rows": []
+      "rows": [
+        {
+          "id": "fic_anne_marie_kostecki",
+          "kind": "portrait",
+          "title": "File print: Anne-Marie Kostecki",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25/fic_anne_marie_kostecki-c of tools/art/prompts.local.json (generated picture sha256 badd4318dfd0c4a5). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_anne_marie_kostecki-512.1988d06d.avif",
+            "fic_anne_marie_kostecki-256.353564a0.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "e2100ceccadb6b30266e1584069363d5523e2085d5a44ff45ca736f7b8d05a36",
+          "seed": 198020,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_claudette_vachon",
+          "kind": "portrait",
+          "title": "File print: Claudette Vachon",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25/fic_claudette_vachon-a of tools/art/prompts.local.json (generated picture sha256 68e4794f80d72299). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_claudette_vachon-512.6d96567b.avif",
+            "fic_claudette_vachon-256.007c55b0.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "73dc534ff276a04d0ec51e53e024d5996d2fd03889a90908ee9f1f84a83844bd",
+          "seed": 198003,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_dorothy_ames",
+          "kind": "portrait",
+          "title": "File print: Dorothy Ames",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25b/fic_dorothy_ames-d of tools/art/prompts.local.json (generated picture sha256 31fb6e4c9630286b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_dorothy_ames-512.f8403911.avif",
+            "fic_dorothy_ames-256.49ad9684.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "adf26890ef991c6917ce02289caa11462f87c189c2683086410209ec70797dc3",
+          "seed": 198105,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_doug_inkster",
+          "kind": "portrait",
+          "title": "File print: Doug Inkster",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25/fic_doug_inkster-b of tools/art/prompts.local.json (generated picture sha256 28e9f5a851061ec2). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_doug_inkster-512.61112c23.avif",
+            "fic_doug_inkster-256.dcb0ae7d.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "c8e4e5f64959cfd87b00b89e405d3ae866dc5fe5bea0c136ca448308b900679e",
+          "seed": 198022,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_murray_fennimore",
+          "kind": "portrait",
+          "title": "File print: Murray Fennimore",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25/fic_murray_fennimore-b of tools/art/prompts.local.json (generated picture sha256 0b7f605ac2dfe255). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_murray_fennimore-512.ed09f134.avif",
+            "fic_murray_fennimore-256.4ed82404.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "f36a1c27880252e24f63bdea88dc87f23b979866d17ad9964aa37f9ca11eef89",
+          "seed": 198001,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_phil_garneau",
+          "kind": "portrait",
+          "title": "File print: Phil Garneau",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25b/fic_phil_garneau-d of tools/art/prompts.local.json (generated picture sha256 4d173812f215eb9b). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_phil_garneau-512.9c5bf215.avif",
+            "fic_phil_garneau-256.ef2fe80c.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "666e5a86d59791c2cb502bc6fdf5d64a112327617a2b1c255afd916502e51035",
+          "seed": 198103,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_ray_dubchak",
+          "kind": "portrait",
+          "title": "File print: Ray Dubchak",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25b/fic_ray_dubchak-d of tools/art/prompts.local.json (generated picture sha256 4c8a14a2fe55a473). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_ray_dubchak-512.f707c825.avif",
+            "fic_ray_dubchak-256.8e5ec5fd.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "013cd2e3671e64ede092118ab27f46be070cbebc7f968d4bc281ae789a18fc8c",
+          "seed": 198101,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_sandy_macrury",
+          "kind": "portrait",
+          "title": "File print: Sandy MacRury",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25/fic_sandy_macrury-a of tools/art/prompts.local.json (generated picture sha256 5211e595bc64e0af). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_sandy_macrury-512.0436ee54.avif",
+            "fic_sandy_macrury-256.93f3864c.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "8e582b5fc50bc588f9829330848efdbb4f0ae81f875044610727c3ef30026add",
+          "seed": 198027,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "fic_ted_wozniak",
+          "kind": "portrait",
+          "title": "File print: Ted Wozniak",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt fic25b/fic_ted_wozniak-e of tools/art/prompts.local.json (generated picture sha256 ff47a28eb1b5678c). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "fic_ted_wozniak-512.75f79c9e.avif",
+            "fic_ted_wozniak-256.6da11c2d.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "3389d01309c82a0a38afd176437907d67bc565354b2f1135026c884baca808e6",
+          "seed": 198204,
+          "reviewed_by": [
+            "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        }
+      ]
     },
     {
       "id": "music-sound",

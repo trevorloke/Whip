@@ -53,7 +53,8 @@ import { buildIndex, indexOf, indexText } from './build-index.mjs';
 const require = createRequire(new URL('../../../package.json', import.meta.url));
 export const PICTURES_MAX = 22 * 1000 * 1000;      // pictures (gen and portraits), the library budget
 export const LIBRARY_MAX = PICTURES_MAX;
-const HASHED = /^([a-z0-9]+(?:-[a-z0-9]+)*)-(\d+)(?:x(\d+))?\.([0-9a-f]{8})\.(avif|webp|png)$/;
+// a portrait's id is a person's id or a library id, so it may carry underscores (fic_murray_fennimore-512.<hash8>.avif)
+const HASHED = /^([a-z0-9]+(?:[-_][a-z0-9]+)*)-(\d+)(?:x(\d+))?\.([0-9a-f]{8})\.(avif|webp|png)$/;
 
 export const ratioOf = (aspect) => { const [a, b] = String(aspect).split(':').map(Number); return a > 0 && b > 0 ? a / b : 1.5; };
 export const hash8 = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 8);
@@ -196,7 +197,7 @@ function creditFor(o) {
 /** Import one picture. Returns the record written. */
 export async function importPicture(o, log = console.log) {
   const sharp = require('sharp');
-  if (!o.id || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error('give the slot id with --id (lower-case letters, digits and hyphens)');
+  if (!o.id || !(o.set === 'portraits' ? /^[a-z0-9]+([-_][a-z0-9]+)*$/ : /^[a-z0-9]+(-[a-z0-9]+)*$/).test(o.id)) throw new Error('give the slot id with --id (lower-case letters, digits and hyphens; a portrait id may carry underscores)');
   if (!o.sources.length) throw new Error('give the source file');
   const plan = (o.plan === null ? null : planFor(o.id, o.plan)) || {};
   const slot = readManifest(o.manifest).find((e) => e.id === o.id);
@@ -284,6 +285,7 @@ export async function importPicture(o, log = console.log) {
   const reviewedBy = [...new Set([...(Array.isArray(credit.reviewed_by) ? credit.reviewed_by : []), ...o.reviewedBy])];
   const rec = {
     id: o.id, kind: o.set === 'portraits' ? 'portrait' : 'picture', title: credit.title || (slot && slot.alt) || o.id,
+    ...(o.extra && typeof o.extra === 'object' ? o.extra : {}),   // a portrait's attributes (tools/art/portraits.mjs)
     files, w: main.w, h: main.h, focal: main.focal, avg,
     ...(tall ? { tall: { w: tall.w, h: tall.h, focal: tall.focal } } : {}),
     ...(o.screen ? { screen: o.screen } : {}),
@@ -333,8 +335,8 @@ export function idsInCode(dir) {
 
 /**
  * Every delivered file of one asset directory against its records: exists, decodes, right size, under cap, hashed name.
- * hashed: true (every name must carry the hash of its bytes), false (fixed names, as the tiles have), or 'loose' (a name
- * that carries a hash must carry the right one; the portraits, whose naming their own batch settles).
+ * hashed: true (every name must carry the hash of its bytes: pictures and portraits), false (fixed names, as the tiles
+ * have), or 'loose' (a name that carries a hash must carry the right one).
  */
 export async function checkFiles(assets, set, { hashed = true } = {}) {
   const sharp = require('sharp');
@@ -391,7 +393,7 @@ export async function check(o) {
   // files
   const gen = await checkFiles(assets, 'gen');
   problems.push(...gen.problems);
-  const por = existsSync(path.join(assets, 'portraits', 'items')) ? await checkFiles(assets, 'portraits', { hashed: 'loose' }) : { problems: [], total: 0, count: 0 };
+  const por = existsSync(path.join(assets, 'portraits', 'items')) ? await checkFiles(assets, 'portraits') : { problems: [], total: 0, count: 0 };
   problems.push(...por.problems);
   const total = gen.total + por.total;
   if (total > PICTURES_MAX) problems.push(`the picture library is ${total} bytes, over ${PICTURES_MAX}`);

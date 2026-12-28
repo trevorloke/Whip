@@ -1,0 +1,326 @@
+{
+ "v": 1,
+ "about": "The record of the two reviews of the portrait library (tools/art/portraits.mjs reads it; tests/art/portraits.test.js checks it). For each set: every candidate generated from the fixed prompts of tools/art/prompts.local.json is either kept, for one portrait id, with where its eyes are and what the face shows, or deleted, with the reason. A portrait is built into assets/portraits only when two different reviewers are recorded for it. \"library\" is the owner's one word: \"off\" switches the whole library off at the next run of portraits.mjs index.",
+ "library": "on",
+ "reviews": [
+  {
+   "name": "Art builder (batch A5)",
+   "what": "Review one: looked at every generated candidate as a file print at 256x320 and at full size; deleted any that missed its brief (age, sex, hair, glasses, facial hair), showed lettering or insignia, read as present-day or uncanny, or recalled a known public figure.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of the first sheet of six survivors (A5-review2-part1.jpg): each print checked for brief, lettering, period look and anything uncanny; one deleted on doubt. Likeness to real people was not judged: no agent on this build can recognise a real person from a face, so that check is the owner's, on a contact sheet, before anything reaches main.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of the second sheet of ten survivors (A5-review2-part2.jpg), on the same terms as the first: four kept, six deleted on doubt (one stock-headshot look, one modern beard, one backdrop, three that read fifteen or more years older than the brief). Likeness to real people was not judged.",
+   "date": "2026-12-28"
+  }
+ ],
+ "sets": {
+  "fictional": {
+   "about": "One bespoke print for each authored invented person (data/npcs-fictional.json), from the person's look hints. The id is the person's id.",
+   "prompt_sets": [
+    "fic25",
+    "fic25b"
+   ],
+   "counts": {
+    "generated": 57,
+    "kept": 9,
+    "deleted": 48,
+    "pending": 19
+   },
+   "kept": [
+    {
+     "id": "fic_murray_fennimore",
+     "title": "File print: Murray Fennimore",
+     "candidate": "fic_murray_fennimore-b",
+     "prompt_set": "fic25",
+     "eyes": [
+      0.47,
+      0.24
+     ],
+     "head": 0.95,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "hair": "grey",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_claudette_vachon",
+     "title": "File print: Claudette Vachon",
+     "candidate": "fic_claudette_vachon-a",
+     "prompt_set": "fic25",
+     "eyes": [
+      0.63,
+      0.3
+     ],
+     "head": 0.7,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_ray_dubchak",
+     "title": "File print: Ray Dubchak",
+     "candidate": "fic_ray_dubchak-d",
+     "prompt_set": "fic25b",
+     "eyes": [
+      0.51,
+      0.37
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_anne_marie_kostecki",
+     "title": "File print: Anne-Marie Kostecki",
+     "candidate": "fic_anne_marie_kostecki-c",
+     "prompt_set": "fic25",
+     "eyes": [
+      0.58,
+      0.33
+     ],
+     "head": 0.85,
+     "presents": "woman",
+     "age_band": "30 to 39",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_doug_inkster",
+     "title": "File print: Doug Inkster",
+     "candidate": "fic_doug_inkster-b",
+     "prompt_set": "fic25",
+     "eyes": [
+      0.52,
+      0.33
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "30 to 39",
+     "hair": "brown",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_phil_garneau",
+     "title": "File print: Phil Garneau",
+     "candidate": "fic_phil_garneau-d",
+     "prompt_set": "fic25b",
+     "eyes": [
+      0.52,
+      0.37
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "50 to 59",
+     "hair": "grey",
+     "glasses": true,
+     "facial_hair": "moustache",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_sandy_macrury",
+     "title": "File print: Sandy MacRury",
+     "candidate": "fic_sandy_macrury-a",
+     "prompt_set": "fic25",
+     "eyes": [
+      0.44,
+      0.33
+     ],
+     "head": 0.85,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "brown",
+     "glasses": false,
+     "facial_hair": "beard",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_ted_wozniak",
+     "title": "File print: Ted Wozniak",
+     "candidate": "fic_ted_wozniak-e",
+     "prompt_set": "fic25b",
+     "eyes": [
+      0.5,
+      0.4
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "moustache",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    },
+    {
+     "id": "fic_dorothy_ames",
+     "title": "File print: Dorothy Ames",
+     "candidate": "fic_dorothy_ames-d",
+     "prompt_set": "fic25b",
+     "eyes": [
+      0.56,
+      0.28
+     ],
+     "head": 0.95,
+     "presents": "woman",
+     "age_band": "40 to 49",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A5)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending"
+    }
+   ],
+   "deleted": {
+    "fic_murray_fennimore-a": "a moustache where the brief is clean shaven, and dark hair where it is thin and grey",
+    "fic_murray_fennimore-c": "dark full hair, reads in his late forties: misses the brief",
+    "fic_claudette_vachon-b": "shoulder-length hair, not the bob; a present-day cardigan",
+    "fic_claudette_vachon-c": "reads in her fifties; a present-day cardigan",
+    "fic_gilles_thibodeau-a": "curled handlebar moustache and a t-shirt under the jacket: reads as present-day",
+    "fic_gilles_thibodeau-b": "framed at half length, curled moustache, t-shirt: reads as present-day",
+    "fic_gilles_thibodeau-c": "waxed, curled moustache: styling of the present day, not 1979",
+    "fic_ray_dubchak-a": "stubble where the brief is clean shaven; heavy present-day frames",
+    "fic_ray_dubchak-b": "stubble and a t-shirt under the shirt: reads as present-day",
+    "fic_ray_dubchak-c": "stubble where the brief is clean shaven; heavy present-day frames",
+    "fic_bev_tolliver-a": "reads in her twenties; long dark hair where the brief is feathered and fair",
+    "fic_bev_tolliver-b": "long loose hair and a large bead necklace: reads as present-day",
+    "fic_bev_tolliver-c": "low neckline: glamour, not a file print",
+    "fic_hal_pruett-a": "reads in his thirties; a present-day cut",
+    "fic_hal_pruett-c": "shirt sleeves and a tilted pose from above: not an official print",
+    "fic_anne_marie_kostecki-a": "reads in her twenties; fair hair where the brief is dark",
+    "fic_anne_marie_kostecki-b": "reads in her twenties; a model's pose at half length",
+    "fic_doug_inkster-a": "stubble where the brief is clean shaven; heavy dark frames",
+    "fic_doug_inkster-c": "stubble where the brief is clean shaven; reads as present-day",
+    "fic_phil_garneau-a": "a waxed moustache with one long point: uncanny at full size",
+    "fic_phil_garneau-b": "curled handlebar moustache; reads well over sixty",
+    "fic_phil_garneau-c": "a hand at the tie; curled moustache",
+    "fic_sandy_macrury-b": "framed at half length, too far for a file print",
+    "fic_sandy_macrury-c": "shoulder-length hair and a pocket square: reads as a present-day fashion picture",
+    "fic_ted_wozniak-a": "curled handlebar moustache; long hair where the brief is a brush cut",
+    "fic_ted_wozniak-b": "curled handlebar moustache: styling of the present day",
+    "fic_ted_wozniak-c": "curled handlebar moustache: styling of the present day",
+    "fic_dorothy_ames-a": "long loose hair and a t-shirt under the pearls: reads as present-day",
+    "fic_dorothy_ames-b": "bare shoulders",
+    "fic_dorothy_ames-c": "bare arms in a sleeveless top: not a 1979 file print",
+    "fic_gordon_rennick-a": "a moustache where the brief is clean shaven; a hand in the frame",
+    "fic_gordon_rennick-b": "long dark hair and stubble: misses the brief",
+    "fic25b/fic_gilles_thibodeau-d": "a full short beard where the brief is a moustache",
+    "fic25b/fic_ted_wozniak-d": "a stubble beard round the moustache: misses the brief and reads as present-day",
+    "fic25b/fic_gordon_rennick-d": "reads well over sixty; shirt sleeves and braces, no jacket: not a newsreader of fifty-one",
+    "fic25b/fic_rusty_banfield-d": "a goatee beard under the moustache: misses the brief",
+    "fic25b/fic_lise_bergeron_haddad-d": "a present-day look: loose cut, choker and a stock-photograph finish; no perm",
+    "fic25b/fic_bryce_halloran-d": "head tilted sideways with the eyes cast down, a fashion pose; reads under forty",
+    "fic25b/fic_leo_fitzpatrick-d": "reads in his mid-sixties where the brief is fifty",
+    "fic25b/fic_gilles_thibodeau-e": "a stubble beard, long hair and a tilted pose: misses the brief and reads as present-day",
+    "fic25b/fic_lise_bergeron_haddad-e": "a studio light stand in the frame and a tilted present-day pose; no perm",
+    "fic_hal_pruett-b": "reads as a corporate headshot of the 2000s, not 1979 (haircut, narrow tie and lapels), and is the most generic face on the sheet (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "fic25b/fic_bev_tolliver-d": "a modern stock-headshot look: the smoothest, most symmetrical face on the sheet (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "fic25b/fic_kip_lafferty-d": "a modern groomed beard and round frames: reads as the 2010s (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "fic25b/fic_nora_whitcombe-d": "the backdrop is not the plain grey of the set: a near-white wall with a dark rail across the top (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "fic25b/fic_gordon_rennick-e": "reads fifteen or more years older than the brief (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "fic25b/fic_rusty_banfield-e": "reads fifteen or more years older than the brief (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "fic25b/fic_evelyn_stroud-d": "reads fifteen or more years older than the brief (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))"
+   },
+   "without": {
+    "fic_gilles_thibodeau": "all five candidates deleted at review one: the moustache came out curled, or with stubble or a beard",
+    "fic_lise_bergeron_haddad": "all four candidates deleted at review one: every one reads as present-day",
+    "fic_ontario_deputy_whip": "no candidate has been made yet: two prompts wait in the set fic25b (a deputy whip is an office-holder and holds no print by default)",
+    "fic_atlantic_deputy_whip": "no candidate has been made yet: two prompts wait in the set fic25b (a deputy whip is an office-holder and holds no print by default)",
+    "fic_prairies_deputy_whip": "no candidate has been made yet: two prompts wait in the set fic25b (a deputy whip is an office-holder and holds no print by default)",
+    "fic_bc_deputy_whip": "no candidate has been made yet: two prompts wait in the set fic25b (a deputy whip is an office-holder and holds no print by default)",
+    "fic_quebec_deputy_whip": "no candidate has been made yet: two prompts wait in the set fic25b (a deputy whip is an office-holder and holds no print by default)",
+    "fic_bryce_halloran": "its one candidate was deleted at review one (a fashion pose, too young); one more prompt waits in the set fic25b",
+    "fic_leo_fitzpatrick": "its one candidate was deleted at review one (reads fifteen years too old); one more prompt waits in the set fic25b",
+    "fic_hal_pruett": "its one surviving candidate was deleted at the second review: reads as a corporate headshot of the 2000s, not 1979 (haircut, narrow tie and lapels), and is the most generic face on the sheet",
+    "fic_bev_tolliver": "its one surviving candidate was deleted at the second review: a modern stock-headshot look: the smoothest, most symmetrical face on the sheet",
+    "fic_kip_lafferty": "its one surviving candidate was deleted at the second review: a modern groomed beard and round frames: reads as the 2010s",
+    "fic_nora_whitcombe": "its one surviving candidate was deleted at the second review: the backdrop is not the plain grey of the set: a near-white wall with a dark rail across the top",
+    "fic_gordon_rennick": "its one surviving candidate was deleted at the second review: reads fifteen or more years older than the brief",
+    "fic_rusty_banfield": "its one surviving candidate was deleted at the second review: reads fifteen or more years older than the brief",
+    "fic_evelyn_stroud": "its one surviving candidate was deleted at the second review: reads fifteen or more years older than the brief"
+   },
+   "pending": [
+    "fic25b/fic_ontario_deputy_whip-d",
+    "fic25b/fic_atlantic_deputy_whip-d",
+    "fic25b/fic_prairies_deputy_whip-d",
+    "fic25b/fic_bc_deputy_whip-d",
+    "fic25b/fic_quebec_deputy_whip-d",
+    "fic25b/fic_ray_dubchak-e",
+    "fic25b/fic_bev_tolliver-e",
+    "fic25b/fic_phil_garneau-e",
+    "fic25b/fic_dorothy_ames-e",
+    "fic25b/fic_kip_lafferty-e",
+    "fic25b/fic_nora_whitcombe-e",
+    "fic25b/fic_bryce_halloran-e",
+    "fic25b/fic_evelyn_stroud-e",
+    "fic25b/fic_leo_fitzpatrick-e",
+    "fic25b/fic_ontario_deputy_whip-e",
+    "fic25b/fic_atlantic_deputy_whip-e",
+    "fic25b/fic_prairies_deputy_whip-e",
+    "fic25b/fic_bc_deputy_whip-e",
+    "fic25b/fic_quebec_deputy_whip-e"
+   ]
+  }
+ }
+}
