@@ -35,11 +35,11 @@ html, .ui-waiting {
   background-size: auto, 512px 512px;
 }
 /* the lamp's pool: fixed behind everything on the page (and behind the stage), lit only by lamp */
-body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0; background: radial-gradient(86vmax 60vmax at 34% 26%, rgba(255, 190, 110, .2), rgba(255, 190, 110, .07) 45%, rgba(255, 190, 110, 0) 72%); }
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0; background: radial-gradient(1100px 760px at 34% 26%, rgba(255, 190, 110, .2), rgba(255, 190, 110, .07) 45%, rgba(255, 190, 110, 0) 72%); }
 :root[data-look="night"] body::before { opacity: 1; }
 /* a walnut edge at far left and right, only where the desk is wide enough to have one (each under 160px) */
 @media (min-width: 1500px) {
-  html::before, html::after { content: ''; position: fixed; top: 0; bottom: 0; z-index: -2; width: min(150px, calc((100vw - 1260px) / 2)); pointer-events: none;
+  html::before, html::after { content: ''; position: fixed; top: 0; bottom: 0; z-index: -2; width: min(150px, calc(50% - 630px)); pointer-events: none;
     background-color: #4B2D1B; background-image: var(--m-walnut); background-size: 512px 512px; }
   /* lit from the upper left: the left band throws its shadow onto the leather, the right band shows a lit lip */
   html::before { left: 0; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .5), inset -9px 0 14px -6px rgba(0, 0, 0, .45), 2px 0 3px rgba(0, 0, 0, .5), 7px 0 14px rgba(0, 0, 0, .32); }
@@ -99,20 +99,7 @@ html.can-engrave .m-brass-cut { display: inline-block; filter: url(#engrave); }
 .ui-office-who .m-brass { margin: 4px 0 6px; vertical-align: top; }
 .ui-office-who .ui-office-role { display: block; }
 
-/* ------------------------------------------------------------------------------------------------ 6. the title */
-/* The title is one sheet lying on the desk like every other screen: the picture is set into its left half and the
-   card is the paper itself, so the leather shows all round it. */
-.ui-plain:has(> .ui-title) { max-width: 1168px; margin: 10px; padding: 0; overflow: hidden; }
-.ui-plain > .ui-title.pr-title { min-height: calc(100vh - 20px); min-height: calc(100dvh - 20px); background: transparent; }
-.ui-plain > .ui-title.pr-title .ui-title-card { background: transparent; }
-@media (min-width: 600px) { .ui-plain:has(> .ui-title) { margin: 16px; } .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 32px); } }
-@media (min-width: 1000px) {
-  .ui-plain:has(> .ui-title) { margin: 24px max(24px, calc(50% - 584px)) 40px; }
-  .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 64px); }
-  .ui-plain > .ui-title.pr-title .pr-title-pic, .ui-plain > .ui-title.pr-title .pr-title-pic > .pr-title-wide { height: calc(100vh - 64px); }
-}
-
-/* ------------------------------------------------------------------------------------------------ 7. the index picture */
+/* ------------------------------------------------------------------------------------------------ 6. the index picture */
 /* The picture band under the rail on the Hill is a print lying across the desk: no printed rule, its own shadow. */
 .ui-hero.pr-hero { position: relative; z-index: 1; background: transparent; border-bottom: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 1px 3px 5px rgba(0, 0, 0, .45), 3px 8px 14px rgba(0, 0, 0, .28); }
 .ui-hero.pr-hero > .pl { border-bottom: 0; }

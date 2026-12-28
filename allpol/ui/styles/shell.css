@@ -246,3 +246,16 @@ button.ui-linkbtn { display: inline-block; min-height: 44px; padding-block: 10px
 /* the rail's small links (people, Read, +N more) and the clipped speeches' Read it: same 44px hit area, same look */
 .ui-who .ui-name, .ui-activity li a, .ui-who-more, .pr-clip-n > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
 .pr-clip-n > a { padding-block: 13px; margin-block: -13px; }
+
+/* ---------------------------------------------------------------------------------------------- the title on the desk */
+/* The title is one sheet lying on the desk like every other screen: the picture is set into its left half and the
+   card is the paper itself, so the leather shows all round it. */
+.ui-plain:has(> .ui-title) { max-width: 1168px; margin: 10px; padding: 0; overflow: hidden; }
+.ui-plain > .ui-title.pr-title { min-height: calc(100vh - 20px); min-height: calc(100dvh - 20px); background: transparent; }
+.ui-plain > .ui-title.pr-title .ui-title-card { background: transparent; }
+@media (min-width: 600px) { .ui-plain:has(> .ui-title) { margin: 16px; } .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 32px); } }
+@media (min-width: 1000px) {
+  .ui-plain:has(> .ui-title) { margin: 24px max(24px, calc(50% - 584px)) 40px; }
+  .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 64px); }
+  .ui-plain > .ui-title.pr-title .pr-title-pic, .ui-plain > .ui-title.pr-title .pr-title-pic > .pr-title-wide { height: calc(100vh - 64px); }
+}
