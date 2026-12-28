@@ -7,9 +7,9 @@
  "files": [
   "sfx/murmur-approve.mp3"
  ],
- "bytes": 29045,
- "sha256": "c0e8e97c3073a0bb015f8fc235f525055b450d30820484580010fd15d91881da",
- "seconds": 5.034,
+ "bytes": 27432,
+ "sha256": "f03225712d00790bd9a699ed0556ec1c4f84ff869256296f342a2d1382494fab",
+ "seconds": 4.734,
  "loop": null,
  "ch": 1,
  "gain_db": -6,
@@ -22,10 +22,10 @@
   "asked_lufs": -26,
   "how": "the loudest 400 ms",
   "played": "from two speakers",
-  "true_peak_dbtp": -17.6,
-  "centroid_hz": 830,
+  "true_peak_dbtp": -18.1,
+  "centroid_hz": 845,
   "clipped_samples": 0,
-  "dc": 1.9e-06,
+  "dc": 7.6e-07,
   "ends": 0.0,
   "held_by_peak": false
  },

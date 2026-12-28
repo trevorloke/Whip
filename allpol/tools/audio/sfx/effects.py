@@ -177,7 +177,7 @@ def steps(src):
 
 def approve(src):
     """A room of men agreeing under their breath: it rises, holds a moment and dies away. The long middle is taken out."""
-    x = hp(src('approve'), 80); return cut(thicken(join(x[int(11.45 * SR):int(14.2 * SR)], x[int(18.2 * SR):int(21.3 * SR)], 0.8), 1), 0, 5.0, 0.1, 0.9)
+    x = hp(src('approve'), 80); return cut(thicken(join(x[int(12.55 * SR):int(15.0 * SR)], x[int(18.2 * SR):int(21.3 * SR)], 0.8), 1), 0, 4.7, 0.45, 0.9)   # its first second is left out: the speech recogniser made "All right" of it twice
 
 def thicken(x, copies=2):
     """The same crowd two or three times over, a little faster and a little slower and out of step: more people, and no one
