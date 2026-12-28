@@ -26,7 +26,7 @@ Nothing that can be seen, as the batch asks. Every game plays exactly as it did.
 - **`engine/data.js`** `loadGameData(world)` fills `world.game` (matters, things, december, voices, opening, markedDays, countIssues, keepSeats,
   missing) only when a new game opens. The files inside `matters/` are named by its own index. Four data files of this batch are there, empty.
 - State added: `count, desk, contests, acts, settings.level`, in every game when it is opened: 302 bytes. `SAVE_VERSION` is 1.
-- Tests: `seams.test.js` (28), `ledger.test.js` (6), a real save from before (`tests/fixtures/saves/before-g1a.allpol`, 83 kB, week 5).
+- Tests: `seams.test.js` (31), `ledger.test.js` (7), a real save from before (`tests/fixtures/saves/before-g1a.allpol`, 83 kB, week 5).
   `_helpers.js`: `game({ rules: 'new' })`, `asPosition(pos, seed, { rules })`, `fortnights(g, n, each)`.
 
 ## Files of others that I changed, each by a line or two
@@ -69,3 +69,15 @@ desk and morning of S1 on the engine's own answers: they open, and a fortnight c
 - **The bytes of the first load are 6,400 under the cap.** Whoever fills a module before G2 has landed will reach it; G2 first, if it can be.
 - While the second suite ran, S1's check and A21 landed: S1's own pages, and pictures. After the last rebase I ran the 143 tests of those files
   and of this batch: all passed. A new game reads S3's files. Hours: about two of building, one and a half of testing and waiting in the queue.
+
+## Checked
+By somebody who did not build it, on seeds of his own. The batch does what its entry asks. Five small things were wrong, all in games with the new rules only.
+- **Tried**: the two engines side by side by the old rules, with a restless player (five members for 60 turns, the ten other positions for 24, one game of one-week turns):
+  the same state after every step. Four saves of the old engine opened in both: the same game on. A turn takes 101 ms before and 102 now at the start, 166 and 173 after thirteen years (1.04). By the new rules:
+  all eleven positions, 20 years, an election in either week, a retirement and a successor in the middle, a reload at a pause, and most older engine tests with the new
+  rules forced on: no bar moves without a named rule. S1's desk and morning on the engine, and today's game, three turns each at both sizes.
+- **Mended**, each with a test that failed before: a chapter of the past told in the middle of a game moved bars past the ledger (new rule `past`); the desk in the middle
+  of a fortnight, and the morning page once the next desk was open, were dated a week late; two presses on the end of a fortnight ran it twice and asked the game master
+  twice; `runsOn()` answered for the old turn, so the player's question in the second week was refused; a word to somebody who then died counted as broken.
+- **Left**: `state.acts` and the closed words of `player.promises` are never folded (93 and 132 kB after 20 busy years): G4 and G6, see `compact.js`. An arc's deadline, a party's
+  decision and a step of a convention cut the old turn and pass in the new one: the desk (G6) must say so beforehand. A fortnight still stops for another party's convention.
