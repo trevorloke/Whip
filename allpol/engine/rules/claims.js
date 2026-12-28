@@ -44,6 +44,7 @@ export const RULES = Object.freeze({
   tested: 'a high standing at home, tested by events',
   missed: 'a recorded vote the player missed',
   objectives: 'the quarter\'s objectives, at 35 per cent of what they were',
+  past: 'something from before the game that is only now told',
   setback: 'a clean slate: a new riding, a new party, a hall that did not come along',
 });
 

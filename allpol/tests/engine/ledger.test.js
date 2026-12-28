@@ -6,6 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { game, asPosition, getWorld } from './_helpers.js';
+import { newGame } from '../../engine/api.js';
+import { memoryStore } from '../../engine/save.js';
+import { blankLife } from '../../engine/life.js';
 import { ACTIVITIES } from '../../engine/rules/activities.js';
 import { CLAIM_BARS, RULES, RETIRED, BAR, CLAIMS, WORK_CLAIMS, ruleOf, retired } from '../../engine/rules/claims.js';
 import { SPENT_ON } from '../../engine/claimsmodel.js';
@@ -105,13 +108,31 @@ test('in play, at the ten other positions too', async () => {
   }
 });
 
+test('a chapter of the past that is told in the middle of a game, and a question answered late, are lines like any other', async () => {
+  const g = await game({ seed: 6, rules: 'new', settings: { turnWeeks: 2 } }), w = watch(g);
+  assert.equal(g.addToRecord({ kind: 'mayor', place: 'Peterborough', prov: 'ON', from: 1968, to: 1974, ended: 'retired', known: ['the hospital grant'] }).ok, true);
+  w.check('a chapter told late');
+  assert.ok(w.seen.past >= 1, 'it counts, and the ledger says what it was');
+  // a quick start that left its questions open: the trade is told later, and the papers think better of a reporter
+  const life = { ...blankLife(21), styled: 'mrs', born: 1930, homeProv: 'SK', hometown: 'Moose Jaw' };
+  const h = await newGame(world, { name: 'Agnes Kowalchuk', position: 'organiser', party: 'NDP', ridingId: null, ridingDeferred: true, life, record: [] },
+    { seed: 4, rules: 'new', gmMode: 'mock', store: memoryStore(), settings: { turnWeeks: 2 }, mockOptions: { desk: true } });
+  h.noAutosave = true;
+  const v = watch(h), press = h.state.player.meters.press;
+  assert.equal(h.answerLater({ trade: 'journalist' }).ok, true);
+  assert.ok(h.state.player.meters.press > press);
+  v.check('a question answered late');
+  assert.equal(v.seen.past, 1);
+});
+
 test('nothing in the engine writes to one of these bars past the ledger', () => {
   const dir = new URL('../../engine/', import.meta.url);
   const files = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.js'));
   // the making of a character; a clamp that never moves a bar that is in range; and the one door itself
+  // (backstory.js bump: at the start only; what is told later goes through setBar, and the test above holds it to that)
   const MAY = new Set(['creation.js', 'backstory.js', 'effects.js', 'state.js']);
   const NOOP = /p\.association\.health = clamp\(p\.association\.health, 0, 100\);/;
-  const write = /\b(?:(?:meters|m)\.(?:local|whip|caucus|press|family|stress)|leader\.competence|association\.health)\s*(?:[-+*/]?=(?!=)|\+\+|--)/;
+  const write = /\b(?:(?:meters|m)\.(?:local|whip|caucus|press|family|stress)|meters\[[^\]]+\]|leader\.competence|association\.health)\s*(?:[-+*/]?=(?!=)|\+\+|--)/;
   const found = [];
   for (const f of files) if (!MAY.has(f)) readFileSync(new URL(f, dir), 'utf8').split('\n').forEach((t, i) => { if (write.test(t.replace(/^\s*(?:\/\/|\*).*/, '')) && !NOOP.test(t)) found.push(`${f}:${i + 1} ${t.trim().slice(0, 120)}`); });
   assert.deepEqual(found, [], 'use applyDelta, or setBar (effects.js)');

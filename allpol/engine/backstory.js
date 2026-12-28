@@ -10,6 +10,8 @@ import { lifeEffects, lifeToChoices, attrsFromLife, TRADES, TEMPERS, FLAWS, trad
 import { compose, syncBio, bioText, editBio, resolvePending, rewriteBio, bioPending } from './biography.js';
 import { generateNpc, addMemory, addFavour, dyn } from './npc.js';
 import { clamp, sentences } from './util.js';
+import { setBar } from './effects.js';
+import { getPath } from './state.js';
 
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 /** Move one of the player's numbers (creation only: no ledger, no curve), inside its range. */
@@ -19,6 +21,17 @@ function bump(p, path, amt) {
   if (path in METER_RANGES) { if (p.ridingDeferred && path === 'local') return; const [lo, hi] = METER_RANGES[path]; p.meters[path] = clamp((p.meters[path] || 0) + amt, lo, hi); return; }
   if (path === 'association') { if (!p.ridingDeferred) p.association.health = clamp(p.association.health + amt, 0, 100); return; }
   if (path.startsWith('groups.')) { const k = path.slice(7); p.groups[k] = clamp((p.groups[k] || 0) + amt, -10, 10); return; }
+}
+/**
+ * The same step once the game is going on: a bar that a claim stands on never moves unseen (effects.js setBar writes the
+ * line in a game with the new rules), so it goes through the one door. Everything else is moved as at the start.
+ */
+function told(state, path, amt, why) {
+  const p = state.player, bar = path === 'association' || path in METER_RANGES;
+  if (!bar) return bump(p, path, amt);
+  if (!amt || (p.ridingDeferred && (path === 'local' || path === 'association'))) return;
+  const [lo, hi] = METER_RANGES[path] || [0, 100];
+  setBar(state, path, clamp((path === 'association' ? p.association.health : getPath(p.meters, path) || 0) + amt, lo, hi), why, 'past');
 }
 
 /** The player as creation choices (so the composer and the record read one shape before and after the start). */
@@ -211,7 +224,7 @@ export function answerLater(state, world, patch) {
   const after = lifeToChoices(world, playerAsChoices(p));
   const a1 = after.attrs;
   for (const k of Object.keys(a1)) p.attrs[k] = clamp((p.attrs[k] ?? 4) + (a1[k] - a0[k]), 1, 10);
-  for (const b of after.background) if (!p.background.includes(b)) { p.background.push(b); const d = BACKGROUNDS[b]; for (const [g, v] of Object.entries(d?.groups || {})) bump(p, `groups.${g}`, v); for (const [m, v] of Object.entries(d?.meters || {})) bump(p, m, v); for (const [f, v] of Object.entries(d?.files || {})) p.fileMastery[f] = Math.max(p.fileMastery[f] || 0, v); }
+  for (const b of after.background) if (!p.background.includes(b)) { p.background.push(b); const d = BACKGROUNDS[b]; for (const [g, v] of Object.entries(d?.groups || {})) bump(p, `groups.${g}`, v); for (const [m, v] of Object.entries(d?.meters || {})) told(state, m, v, 'Only now told: the work you did before politics'); for (const [f, v] of Object.entries(d?.files || {})) p.fileMastery[f] = Math.max(p.fileMastery[f] || 0, v); }
   for (const t of after.traits) if (!p.traits.includes(t)) p.traits.push(t);
   for (const s of after.skills) { if (s.id === 'file') { if (s.file) p.fileMastery[s.file] = Math.max(p.fileMastery[s.file] || 0, 40); if (!p.skills.some((x) => x.id === 'file' && x.file === s.file)) p.skills.push(s); } else if (!p.skills.some((x) => (x.id || x) === s.id)) p.skills.push(s); }
   if (allowed.want && !p.ambitions.includes(allowed.want)) p.ambitions = [allowed.want, ...p.ambitions].slice(0, 3);
@@ -244,7 +257,7 @@ export function addToRecord(state, world, entry) {
   p.record.push(e);
   const after = recordEffects(world, playerAsChoices(p));
   // half weight on what it adds
-  for (const k of new Set([...Object.keys(after.fx), ...Object.keys(before.fx)])) bump(p, k, ((after.fx[k] || 0) - (before.fx[k] || 0)) * 0.5);
+  for (const k of new Set([...Object.keys(after.fx), ...Object.keys(before.fx)])) told(state, k, ((after.fx[k] || 0) - (before.fx[k] || 0)) * 0.5, `Only now told: ${titleOf(e)} ${spanLong(e)}`);
   for (const [f, v] of Object.entries(after.files)) p.fileMastery[f] = Math.max(p.fileMastery[f] || 0, Math.round(((before.files[f] || 0) + v) / 2));
   for (const [pv, v] of Object.entries(after.prov)) p.provincialStanding[pv] = clamp((p.provincialStanding[pv] ?? 20) + (v - (before.prov[pv] || 0)) * 0.5, 0, 100);
   p.cityStanding = { ...(p.cityStanding || {}) };
