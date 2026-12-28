@@ -3,7 +3,8 @@
 // A word given at the desk or in a count carries `src`, and this file judges it: where it came from, which claim or vote
 // it is about, what it costs to keep, and the day.
 //
-// The statuses: open, kept, tried (lost after real work), broken, and lapsed (a promised vote that nobody called for).
+// The statuses: open, kept, tried (lost after real work), broken, and lapsed (a promised vote that nobody called for,
+// or a word to somebody who has died).
 // Only the player's own answer, or the day itself, closes a word. No hours are ever taken for one that was not answered.
 import { WORD } from './rules/asks.js';
 import { newWeek } from './rules/claims.js';
@@ -125,9 +126,13 @@ export function settle(state, world, id, how) {
   return x;
 }
 
+/** Nobody is owed a word that he did not live to hear kept: it lapses, and costs nothing. */
+function bury(state, world) { for (const x of words(state)) if (state.npcs?.[x.to]?.status === 'dead' || state.generated?.[x.to]?.status === 'dead') settle(state, world, x.id, 'lapsed'); }
+
 /** The fortnight begins (steps.js, place 1): whoever was asked for another day, or told no to his face, hears it now. */
 export function openTurn(state, world) {
   if (!newWeek(state)) return [];
+  bury(state, world);
   const out = [];
   for (const x of due(state, world)) if (x.answer === 'later' || x.answer === 'break') { const how = x.answer === 'break' ? 'broken' : 'later'; if (settle(state, world, x.id, how)) out.push({ id: x.id, to: x.to, how }); }
   return out;
@@ -135,6 +140,7 @@ export function openTurn(state, world) {
 /** The fortnight is over: a word that was to be kept is kept, and one that nobody answered is broken. Votes are the count's. */
 export function closeTurn(state, world) {
   if (!newWeek(state)) return [];
+  bury(state, world);
   const out = [];
   for (const x of due(state, world, { weeks: 1 })) { if (x.vote) continue; const how = x.answer === 'keep' ? 'kept' : 'broken'; if (settle(state, world, x.id, how)) out.push({ id: x.id, to: x.to, how }); }
   return out;

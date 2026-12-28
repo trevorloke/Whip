@@ -412,6 +412,18 @@ test('a word that nobody answers is broken, costs everybody who shares his claim
   assert.equal(word.settle(s, world, x.id, 'kept'), null, 'what is closed is closed');
 });
 
+test('a word given to somebody who dies before its day lapses, and costs nothing', async () => {
+  const g = await game({ seed: 7, rules: 'new' }), s = g.state, [to, other] = Object.keys(s.generated);
+  s.desk.twelve = [{ id: to, claim: 'riding' }, { id: other, claim: 'riding' }];
+  const x = word.give(s, world, { to, text: 'a day at the dry dock', claim: 'riding', hours: 12 }), trust = s.npcs[other].rel.trust;
+  s.npcs[to].status = 'dead'; s.generated[to].status = 'dead';
+  word.openTurn(s, world);
+  assert.equal(x.status, 'lapsed', 'nobody is owed a day that he will not see');
+  s.week = x.due; word.closeTurn(s, world);
+  assert.deepEqual([x.status, s.count.word, s.count.shut, s.npcs[other].rel.trust], ['lapsed', 50, {}, trust]);
+  assert.deepEqual(g.desk().owed, []);
+});
+
 test('a word that needs the House falls due on a day the House sits; about half the time the day is already taken', async () => {
   const g = await game({ seed: 7, rules: 'new' }), s = g.state, to = Object.keys(s.generated)[0];
   s.desk.marked = [{ week: s.week + 4, day: 2 }];
