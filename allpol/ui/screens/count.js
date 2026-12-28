@@ -54,7 +54,7 @@ const loudOnes = (v) => (v.phase !== 'evening' ? [] : v.people.filter((p) => v.r
 function row(p, big, U) {
   const on = U.open === p.id;
   return `<li class="ct-row${big ? '' : ' is-quiet'}${on ? ' is-on' : ''}"><button type="button" class="ct-name" data-do="open" data-who="${esc(p.id)}" data-fk="n-${esc(p.id)}" aria-expanded="${on}">`
-    + `${big ? print(p, '56px', U.avoid) : ''}<span class="ct-name-who"><b>${esc(p.name)}</b>${big ? `<small>${esc(p.want ? `Wants ${p.want}` : p.place)}</small>` : ''}</span>`
+    + `${big ? print(p, '56px', U.avoid) || '<i class="ct-noprint"></i>' : ''}<span class="ct-name-who"><b>${esc(p.name)}</b>${big ? `<small>${esc(p.want ? `Wants ${p.want}` : p.place)}</small>` : ''}</span>`
     + `<span class="ct-lean is-${esc(p.pen)}">${p.moved ? `<s>${esc(p.moved)}</s> ` : ''}<em>${esc(p.lean)}</em><span class="sb-sr">${esc(p.sure)}</span></span></button></li>`;
 }
 /** The player's own vote: one of three, and the chosen one is ringed in pencil. */
@@ -66,7 +66,8 @@ function card(v, U) {
   const day = v.phase !== 'evening', since = !day && v.round > 1 ? [...v.heard, ...v.mate.did] : [];
   const loud = loudOnes(v), rest = v.people.filter((p) => !loud.includes(p));
   const key = ` <span>${[v.people.some((p) => p.pen === 'faint') && 'Pencil: they say.', v.people.some((p) => p.pen === 'ink') && 'Underlined: they told you.'].filter(Boolean).join(' ')}</span>`;
-  const list = (a, label, big, k) => (a.length ? `<p class="ct-rest"><span>${label}</span>${k}</p><ul class="ct-names" aria-label="${label}">${a.map((p) => row(p, big, U)).join('')}</ul>` : '');
+  const faces = loud.some((p) => face(p.name, { avoid: U.avoid }));
+  const list = (a, label, big, k) => (a.length ? `<p class="ct-rest"><span>${label}</span>${k}</p><ul class="ct-names${big && faces ? ' has-faces' : ''}" aria-label="${label}">${a.map((p) => row(p, big, U)).join('')}</ul>` : '');
   return `<section class="ct-card ct-paper" aria-labelledby="ct-line"><p class="ct-when"><span>${esc(v.evening)}</span><span>${esc(v.title)}</span></p>`
     + `<p class="ct-kind">${day ? 'The House votes tonight. This is the last of the card.' : esc(NIGHTS[v.round - 1] || '')}</p>`
     + `<h1 id="ct-line" class="ct-line" tabindex="-1">${esc(v.line).replace(/(\d+ to \d+|\bby [a-z]+(?=\.$))/, '<b>$1</b>')}</h1>`
@@ -80,7 +81,9 @@ function card(v, U) {
 function slip(v, U) {
   const p = v.people.find((q) => q.id === U.open);
   if (!p || v.phase !== 'evening') return '';
-  const can = p.moves.filter((m) => m.can), near = can.filter((m) => !m.tier), far = can.filter((m) => m.tier), shown = U.more ? [...near, ...far] : near;
+  const can = p.moves.filter((m) => m.can), plain = can.filter((m) => !m.tier);
+  // two ways lie open, the likeliest and one of the other kind (a promise beside a call that promises nothing); the rest is a click away
+  const other = plain.slice(1).find((m) => (m.k === 'promise') !== (plain[0].k === 'promise')) || plain[1], near = [plain[0], other].filter(Boolean), far = can.filter((m) => !near.includes(m)), shown = U.more ? [...near, ...far] : near;
   const line = (m, i) => {
     // on the last evening the price is what stands out
     const last = v.round === v.rounds, strong = (t, on) => (on ? `<b>${esc(t)}</b>` : esc(t));
@@ -112,7 +115,7 @@ function notes(v) {
 const iouWho = (v, o) => v.people.find((p) => p.sir === o.to)?.he || 'he';
 function foot(v) {
   if (v.phase === 'call') return '';
-  if (v.phase !== 'evening') return '<div class="ct-foot is-day ct-paper"><p>Your own vote can still change here. After the bells it cannot.</p><button type="button" class="k-key ct-go" data-do="house" data-fk="go">Go down to the House</button></div>';
+  if (v.phase !== 'evening') return `<div class="ct-foot is-day ct-paper"><p>${v.you.may.length ? 'Your own vote can still change here. After the bells it cannot.' : 'You have no seat in this House. You will watch it from the gallery.'}</p><button type="button" class="k-key ct-go" data-do="house" data-fk="go">Go down to the House</button></div>`;
   return `<div class="ct-foot ct-paper"><p>${v.home ? `<b>${esc(v.home)}</b>` : esc(v.hoursLine)}</p><button type="button" class="k-key ct-go" data-do="night" data-fk="go" aria-keyshortcuts="n">Call it a night</button></div>`;
 }
 /** The last call: the telephone, then the voice. */

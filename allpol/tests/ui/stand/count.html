@@ -2,7 +2,7 @@
 <!-- A bare stand for the count: the look's style sheets and one script. Nothing of the game is loaded but what the page
      loads itself. Without a query it is 13 December 1979 in the prepared game.
      ?vote=0..19 one of the recorded votes · ?salt=3 other luck · ?log=[...] a night that is already partly played ·
-     ?to=house straight to the bells · ?you=away or against -->
+     ?to=house straight to the bells · ?you=away or against · ?seat=none a player who is not a member -->
 <html lang="en" data-theme="day" data-look="poster">
 <head>
 <meta charset="utf-8">
@@ -37,7 +37,7 @@ const q = new URLSearchParams(location.search), root = document.getElementById('
 globalThis.__allpolStrict = true;
 const seen = []; for (const t of ['allpol:scene', 'allpol:moment']) document.addEventListener(t, (e) => seen.push([t.slice(7), e.detail.name, performance.now()]));
 const rec = await (await fetch('tests/fixtures/game/count-house.json')).json();
-const o = { ...(q.has('salt') ? { salt: Number(q.get('salt')) } : {}), ...(q.has('log') ? { log: JSON.parse(q.get('log')) } : {}) };
+const o = { ...(q.has('salt') ? { salt: Number(q.get('salt')) } : {}), ...(q.get('seat') === 'none' ? { youId: null } : {}), ...(q.has('log') ? { log: JSON.parse(q.get('log')) } : {}) };
 const night = q.has('vote') ? recordedNight(rec, Number(q.get('vote')), o) : decemberNight(rec, o);
 if (q.has('you')) night.declare(q.get('you'));
 if (q.get('to') === 'house') { while (night.view().phase === 'evening') night.night(); if (night.view().phase === 'call') night.lastCall('no'); }

@@ -137,9 +137,9 @@ export function speak(situation, w, { seed = 0, id = '', used = null } = {}) {
 // ------------------------------------------------------------------------------------------------ the bells
 /** What a member did when the names were called, as somebody on the floor sees it. how: with | against | away | absent. */
 const DID = {
-  with: ['{He} is on {his} feet, with you.', '{He} stands, with you, and looks across.', '{He} is up before the name is finished. With you.'],
-  against: ['{He} stands up against you.', '{He} gets up slowly. Against you.', '{He} is on {his} feet against you, and does not look over.'],
-  away: ['{His} seat is empty. The curtain by the door is still moving.', 'Nobody answers to it. {He} is behind the curtain.', 'An empty chair, and a glass of water on the desk.'],
+  with: ['{He} is on {his} feet, with you.', '{He} stands, with you, and looks across.', '{He} is up before the name is finished. With you.', '{He} takes {his} time, and stands with you.', '{He} stands with you and sits down fast.', '{He} closes {his} book first. Then {he} stands, with you.'],
+  against: ['{He} stands up against you.', '{He} gets up slowly. Against you.', '{He} is on {his} feet against you, and does not look over.', '{He} stands against you, and the bench behind {him} thumps its desks.', '{He} looks at you the whole time, and stands against you.', '{He} stands against you and reads something on the ceiling.'],
+  away: ['{His} seat is empty. The curtain by the door is still moving.', 'Nobody answers to it. {He} is behind the curtain.', 'An empty chair, and a glass of water on the desk.', 'The clerk waits, and goes on. {He} is not there.', '{He} was here at the first bell. {He} is not here now.', '{His} neighbour looks at the chair, and then at the clock.', '{His} chair is pushed back. {He} is not in it.'],
   absent: ['{He} never came. Nobody knows where {he} is.', '{He} is not in the building.'],
 };
 export function didLine(how, w, { said, promised, was, seed = 0, id = '', used = null }) {

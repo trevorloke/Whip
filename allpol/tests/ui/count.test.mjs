@@ -122,6 +122,21 @@ test('the bells: one tick for each block and no other, and no beat gives the fin
   }
 });
 
+test('a player without a seat has no vote to declare, and the wait stands before the last name of the card', () => {
+  const night = decemberNight(REC, { youId: null }), v = night.view();
+  assert.deepEqual(v.you.may, []); assert.equal(v.you.id, null);
+  for (let i = 0; i < 3; i++) night.night();
+  assert.notEqual(night.view().phase, 'call', 'nobody rings to buy a vote that is not there');
+  const b = night.bells(), list = beats(b), k = list.map((q) => q.k);
+  assert.ok(!k.includes('you') && !k.includes('mine')); assert.equal(k.filter((x) => x === 'wait').length, 1); assert.equal(list[k.indexOf('wait') + 1].who.id, b.faces.at(-1).id);
+  const last = k.lastIndexOf('face'); for (const q of list.slice(0, last)) assert.ok(q.yeas + q.nays < b.yeas + b.nays || b.faces.at(-1).vote === 'away');
+  assert.match(b.first.result, /^The government (stands|falls)/);
+});
+
+test('no line of the last names is heard twice in one vote', () => {
+  for (const [i, x] of REC.votes.entries()) { const did = playOut(x, recordedNight(REC, i)).faces.map((f) => f.did); assert.equal(new Set(did).size, did.length, did.join(' | ')); }
+});
+
 // ------------------------------------------------------------------------------------------------ the page on its stand
 async function stand({ width = 1280, height = width > 1000 ? 800 : 844, touch = false, reduced = true, query = '', clock = false } = {}) {
   const srv = await serve(0), browser = await chromium.launch(), problems = [];
@@ -260,6 +275,29 @@ for (const reduced of [false, true]) {
       assert.equal(m.filter((x) => x === 'bells').length, 1); assert.equal(m.filter((x) => x === 'count-tick').length, V.blocks);
       assert.ok(m.indexOf('bells') < m.indexOf('count-tick') && m.lastIndexOf('count-tick') < m.indexOf('order') && m.indexOf('order') < m.indexOf('division-result') && m.indexOf('division-result') < m.indexOf('government-falls'), m.join(' '));
       assert.deepEqual(t.problems, []);
+    } finally { await t.close(); }
+  });
+}
+
+// eight names, two of them without a photograph, long ridings, a tie: nothing in the band lies on anything else
+for (const [width, height] of [[1280, 800], [1152, 720], [390, 844], [844, 390]]) {
+  test(`a vote with eight names keeps its words apart at ${width}x${height}`, { timeout: 120000 }, async () => {
+    const t = await stand({ width, height, touch: width < 1000, query: '?to=house&vote=13' }), { page } = t;
+    try {
+      await page.locator('[data-do=house]').click(); await page.locator('[data-go=pause]').click();
+      for (let i = 0; i < 40 && await page.locator('.ct-band').count(); i++) {
+        const bad = await page.evaluate(() => {
+          const box = (e) => e.getBoundingClientRect(), seen = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })), band = box(document.querySelector('.ct-band')), out = [];
+          const words = seen('.ct-beat :is(h2, p)').filter((e) => e.textContent).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return [e.textContent.slice(0, 30), r.getBoundingClientRect()]; });
+          const other = seen('.ct-laid li, .ct-keys button, .ct-tally').map((e) => [e.className || e.textContent.slice(0, 20), box(e)]);
+          for (const [a, r] of words) { if (r.bottom > band.bottom || r.right > innerWidth) out.push(`${a} leaves the band`); for (const [b, q] of other) if (r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 3 && r.bottom > q.top + 3) out.push(`${a} lies on ${b}`); }
+          return [document.querySelector('.ct-house').dataset.k, out];
+        });
+        assert.deepEqual(bad[1], [], bad[0]);
+        await page.locator('[data-go=next]').click(); if (await page.locator('[data-go=pause][aria-pressed=false]').count()) await page.locator('[data-go=pause]').click();
+      }
+      assert.equal(await page.locator('.ct-first').count(), 1); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.deepEqual(await small(page), []); assert.deepEqual(t.problems, []);
     } finally { await t.close(); }
   });
 }

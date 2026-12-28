@@ -12,6 +12,12 @@ const MINE = {
 };
 const heads = (n, k) => `${cap(num(n))} ${n === 1 ? k : `${k}s`}`;
 
+/** Whose the last names are: "The five on your card, Mr. Henderson and you." */
+function whose(b, seated) {
+  const on = b.faces.filter((f) => f.card).length, all = [on ? `the ${num(on)} on your card` : '', ...b.faces.filter((f) => !f.card).map((f) => f.sir), seated ? 'you' : ''].filter(Boolean);
+  return all.length ? `${cap(all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0])}.` : '';
+}
+
 /**
  * beats(b) → [{ k, pic, ms, tick, moments, head, sub, note, yeas, nays, ... }]
  *   k: ring, block, out, faces, call, face, wait, you, mine, speaker, fall
@@ -32,7 +38,7 @@ export function beats(b) {
     side = q.vote;
   }
   const left = b.faces.length + (seated ? 1 : 0);
-  if (left) put('faces', { pic: 'place-commons', ms: 2300, head: `${heads(left, 'name')} ${left === 1 ? 'is' : 'are'} left.`, sub: b.faces.length ? (b.faces.length > 1 ? 'They are the names on your card.' : 'It is the name on your card.') : '', note: b.out.line });
+  if (left) put('faces', { pic: 'place-commons', ms: 2300, head: `${heads(left, 'name')} ${left === 1 ? 'is' : 'are'} left.`, sub: whose(b, seated), note: b.out.line });
   const wait = () => put('wait', { pic: 'place-commons', ms: 3600, moments: [['order']], head: 'One name is left.', sub: '' });
   b.faces.forEach((f, i) => {
     if (f === last && b.faces.length > 1) wait();
@@ -43,7 +49,7 @@ export function beats(b) {
   if (seated) {
     wait();
     const was = y > n, me = b.you.vote, will = (y + (me === 'yea' ? 1 : 0)) > (n + (me === 'nay' ? 1 : 0)), away = b.you.how === 'away', turns = was !== will;
-    put('you', { pic: away ? 'event-division-lobby' : 'place-commons', ms: away ? 2600 : 9000, head: `${b.you.name}.`, sub: b.you.place, note: away ? 'You hear your own name through the door.' : turns ? `The yeas ${y}, the nays ${n}. You are the one who settles it.` : `The yeas ${y}, the nays ${n}. The clerk is looking at you.`, stand: !away });
+    put('you', { pic: away ? 'event-division-lobby' : 'place-commons', ms: away ? 2600 : 9000, head: `${b.you.name}.`, sub: b.you.place, note: away ? 'You hear your own name through the door.' : turns ? `The yeas ${y}, the nays ${n}. You are the one who settles it.` : y === n ? `The yeas ${y}, the nays ${n}. It is even, and the clerk is looking at you.` : `The yeas ${y}, the nays ${n}. The clerk is looking at you.`, stand: !away });
     add(me);
     put('mine', { pic: away ? 'event-division-lobby' : 'place-commons', ms: 2600, vote: me, how: b.you.how, head: `${b.you.name}.`, sub: b.you.place, note: (MINE[b.you.how] || MINE.side)(b, turns), turns });
   }

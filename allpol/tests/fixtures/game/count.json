@@ -1767,10 +1767,11 @@
     "party": "Créditiste",
     "gov": false,
     "face": null,
+    "card": true,
     "last": "Last night: firm with you",
     "vote": "nay",
     "how": "with",
-    "did": "He stands, with you, and looks across.",
+    "did": "He is up before the name is finished. With you.",
     "more": "He did what he said."
    },
    {
@@ -1781,10 +1782,11 @@
     "party": "Liberal",
     "gov": false,
     "face": null,
+    "card": true,
     "last": "Last night: in the corridor",
     "vote": "yea",
     "how": "against",
-    "did": "He gets up slowly. Against you.",
+    "did": "He is on his feet against you, and does not look over.",
     "more": ""
    },
    {
@@ -1795,10 +1797,11 @@
     "party": "Liberal",
     "gov": false,
     "face": null,
+    "card": true,
     "last": "Last night: leaning against",
     "vote": "away",
     "how": "away",
-    "did": "Nobody answers to it. He is behind the curtain.",
+    "did": "An empty chair, and a glass of water on the desk.",
     "more": "Nobody had that on a card."
    },
    {
@@ -1809,6 +1812,7 @@
     "party": "Créditiste",
     "gov": false,
     "face": null,
+    "card": true,
     "last": "Last night: leaning to you",
     "vote": "away",
     "how": "away",
@@ -1823,10 +1827,11 @@
     "party": "New Democrat",
     "gov": false,
     "face": null,
+    "card": true,
     "last": "Last night: in the corridor",
     "vote": "away",
     "how": "away",
-    "did": "An empty chair, and a glass of water on the desk.",
+    "did": "The clerk waits, and goes on. She is not there.",
     "more": ""
    }
   ],

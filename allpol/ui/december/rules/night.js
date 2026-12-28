@@ -17,7 +17,7 @@ const NEAR = (S, side, band) => Math.abs(S * side - (S * side < -band ? -band : 
 /**
  * openNight(o) → the night.
  *   house      makeHouse(...) of house.js; vote: one of its votes
- *   youId      the player's own seat (else the one the rules pick); side: +1 Yea, -1 Nay (else his party's)
+ *   youId      the player's own seat; null: a player who has none (left out: the one the rules pick); side: +1 Yea, -1 Nay (else his party's)
  *   book, broker   what lasts: the player's book (newBook) and {style, book} of the other side's fixer. Both are changed.
  *   who(id) → {name, title, short, gender, age, place, face, short}     how a member is called; real members need a name only
  *   rival, mate    {name} the two fixers, both invented
@@ -33,7 +33,7 @@ export function openNight(o) {
   const level = LEVELS[o.level] ? o.level : 'normal';
   const T = useLevel(level);
   if (!H.at(v)) throw new Error('that party has no seat in this House');
-  if (o.youId) { H.youId = o.youId; H.inv.delete(o.youId); }
+  if (o.youId) { H.youId = o.youId; H.inv.delete(o.youId); } else if (o.youId === null) H.youId = null;
   H.salt = o.salt || 0;
   const side = o.side || sideOf(v, H.party);
   const book = o.book || (o.book = R.newBook()), broker = o.broker || (o.broker = { style: 'steady', book: R.newBook({ standing: 60, word: 55 }) });
@@ -81,7 +81,7 @@ export function openNight(o) {
     const V = read(); n.oddsLast = V.P;
     n.phase = 'bells';
     // the telephone, once the evenings are spent and the count is within two
-    if (o.offer && Math.abs(Math.round(estimate(V))) <= 2 && n.how === 'side') { n.phase = 'call'; n.call = { ...o.offer }; }
+    if (o.offer && me && Math.abs(Math.round(estimate(V))) <= 2 && n.how === 'side') { n.phase = 'call'; n.call = { ...o.offer }; }
   }
   const lines = (P) => ((v.confidence && P < 0.9) || (P >= 0.05 && P <= 0.75) ? 3 : P > 0.75 ? 2 : 1);
 
@@ -352,7 +352,7 @@ export function openNight(o) {
     const how = h === 'absent' ? 'absent' : t > 0 ? 'with' : t < 0 ? 'against' : 'away';
     const promised = x.pushes.some((e) => e.by === 'you' && e.k === 'promise');
     const { did, more } = W.didLine(how, p.w, { said: !!x.sounded, promised, was, seed: `${H.seed}|${v.id}`, id: x.id, used });
-    return { id: x.id, name: p.name, sir: p.w.sir, place: p.place || '', party: W.partyWord(x.m.party, o.parties).one, gov: x.m.party === v.gov, face: p.face || null, last: x.away ? 'Away from Ottawa' : `Last night: ${W.LEAN[key].toLowerCase()}`, vote: h === 'yea' || h === 'nay' ? h : 'away', how, did, more };
+    return { id: x.id, name: p.name, sir: p.w.sir, place: p.place || '', party: W.partyWord(x.m.party, o.parties).one, gov: x.m.party === v.gov, face: p.face || null, card: n.sheet.includes(x.id), last: x.away ? 'Away from Ottawa' : `Last night: ${W.LEAN[key].toLowerCase()}`, vote: h === 'yea' || h === 'nay' ? h : 'away', how, did, more };
   }
   /** The House in blocks: each party on each side, the Yeas first, with its best known people named. Nobody real is named against his own party. */
   function blocksOf(res, skip) {
@@ -360,7 +360,7 @@ export function openNight(o) {
     for (const x of C.mem) { if (skip.has(x.id)) continue; const h = res.how[x.id]; if (h !== 'yea' && h !== 'nay') { out++; continue; } (g[`${h}|${x.m.party}`] ||= []).push(x); }
     const blocks = Object.entries(g).map(([k, list]) => {
       const [vote, party] = k.split('|'), wd = W.partyWord(party, o.parties), line = v.lines[party], rebels = (line === 'yea' || line === 'nay') && line !== vote;
-      const names = rebels ? list.filter((x) => H.inv.has(x.id)).slice(0, 3).map((x) => person(x.id).name) : list.map((x) => ({ x, r: rank(x) })).filter((q) => q.r > 0).sort((a, b) => b.r - a.r).slice(0, 3).map((q) => person(q.x.id).name);
+      const names = rebels ? list.filter((x) => H.inv.has(x.id)).slice(0, 3).map((x) => person(x.id).name) : list.map((x) => ({ x, r: rank(x) })).filter((q) => q.r > 0 || list.length < 3).sort((a, b) => b.r - a.r).slice(0, 3).map((q) => person(q.x.id).name);
       return { party, gov: party === v.gov, name: list.length === 1 ? wd.one : wd.many, vote, n: list.length, names, rebels, with: (vote === 'yea' ? 1 : -1) === side };
     });
     blocks.sort((a, b) => (a.vote === b.vote ? 0 : a.vote === 'yea' ? -1 : 1) || b.n - a.n);
