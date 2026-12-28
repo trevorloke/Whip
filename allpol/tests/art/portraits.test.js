@@ -168,8 +168,11 @@ test('the ledger accounts for every generated candidate, and no picture is given
     const kept = set.kept.map((k) => `${k.prompt_set}/${k.candidate}`);
     const deleted = Object.keys(set.deleted).map(full);
     assert.equal(new Set(kept).size, kept.length, `${name}: no candidate is kept twice`);
-    assert.deepEqual([...kept, ...deleted].sort(), generated.slice().sort(), `${name}: every generated candidate is either kept or deleted, with a reason`);
-    assert.deepEqual(set.counts, { generated: generated.length, kept: kept.length, deleted: deleted.length, ...(pending.length ? { pending: pending.length } : {}) }, `${name}: the counts`);
+    // "for_pool": good prints that left a full cell of the player set to make room; the pool batch takes them
+    const pool = (set.for_pool || []).map((k) => `${k.prompt_set}/${k.candidate}`);
+    assert.deepEqual([...kept, ...deleted, ...pool].sort(), generated.slice().sort(), `${name}: every generated candidate is kept, deleted with a reason, or put by for the pool`);
+    for (const k of set.for_pool || []) assert.ok(!byId[k.id], `${name}/${k.id}: put by for the pool, so not in the library`);
+    assert.deepEqual(set.counts, { generated: generated.length, kept: kept.length, deleted: deleted.length, ...(pool.length ? { for_pool: pool.length } : {}), ...(pending.length ? { pending: pending.length } : {}) }, `${name}: the counts`);
     for (const why of Object.values(set.deleted)) assert.ok(typeof why === 'string' && why.length >= 8, `${name}: a deleted candidate says why`);
     for (const k of set.kept) {
       assert.ok(!/^npc_/.test(k.id));

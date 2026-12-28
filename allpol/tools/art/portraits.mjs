@@ -18,6 +18,8 @@
 //                  "owner_likeness_review": "pending" }],
 //                  (player and pool sets only, when the face reads one band from the one its prompt asked:
 //                  "rebanded": "asked 40 to 49; reads in his fifties", and "age_band" is the band it reads as)
+//       "for_pool": [{ ...an entry as in "kept", "taken_out": "why" }],   (a good print that left a full cell of this
+//                  set to make room; it keeps its reviews, is not built, and is A11's to take into the pool set)
 //       "deleted": { "<candidate>": "why" }, "without": { "<id>": "why this person has no print" },
 //       "pending": ["<prompt set>/<candidate>"] } } }       (prompts of a queued job whose picture is not made yet)
 //
@@ -219,6 +221,12 @@ export function ledgerProblems(set, name, run = null) {
     if (k.rebanded !== undefined && (name === 'fictional' || !has(k.rebanded))) p.push(`${name}/${k.id}: only a print of the player or pool set is filed under another age band, and "rebanded" says why`);
     if (!has(k.prompt_set) || (Array.isArray(set.prompt_sets) && !set.prompt_sets.includes(k.prompt_set))) p.push(`${name}/${k.id}: prompt_set names one of the set's prompt sets`);
     if (run && k.prompt_set === run.set && !run.pictures.some((x) => x.id === k.candidate)) p.push(`${name}/${k.id}: the candidate ${k.candidate} is not in the run`);
+  }
+  for (const k of set.for_pool || []) {
+    if (name !== 'player') p.push(`${name}/${k.id}: only the player set gives prints to the pool`);
+    if (!has(k.taken_out)) p.push(`${name}/${k.id}: taken out without a reason`);
+    if (cands.has(k.candidate) || Object.prototype.hasOwnProperty.call(set.deleted || {}, k.candidate)) p.push(`${name}/${k.id}: the candidate ${k.candidate} is given to the pool and is also kept or deleted`);
+    if (ids.has(k.id)) p.push(`${name}/${k.id}: the id is still in use`);
   }
   for (const [c, why] of Object.entries(set.deleted || {})) if (!has(why)) p.push(`${name}: ${c} is deleted without a reason`);
   return p;

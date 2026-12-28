@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 61,
+    "records": 81,
     "share_alike": 7,
     "share_alike_ids": [
       "allons-voir",
@@ -26,7 +26,7 @@
       "photographs": 23,
       "photographs-share-alike": 2,
       "renders-textures": 14,
-      "generated": 9,
+      "generated": 29,
       "music-sound": 13,
       "party-logos": 4,
       "fonts": 4
@@ -992,6 +992,526 @@
           "seed": 198204,
           "reviewed_by": [
             "Art builder (batch A5)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m40-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-m40-b of tools/art/prompts.local.json (generated picture sha256 c1afbba04331eed3). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m40-01-512.d1f35891.avif",
+            "player-m40-01-256.d836730d.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "dfcedb728f47ffbb2f9728b2cb7922869da91b3c262ed118e7079f43b6b1ccba",
+          "seed": 200010,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m40-02",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-m40-c of tools/art/prompts.local.json (generated picture sha256 fc12d73f59a87553). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m40-02-512.6e639d79.avif",
+            "player-m40-02-256.7b3a068a.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "e0199f3d8a83fd8a39cfb9af7127966b4c2873228ceff26bba29f84f72e71882",
+          "seed": 200018,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m50-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-09 of tools/art/prompts.local.json (generated picture sha256 b4d853959bd1d1e7). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m50-01-512.114354c6.avif",
+            "player-m50-01-256.65c2d614.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "8a6ef36a5ca497beb14d8dc9d0bbfbb88e1a041509f7b132f1100eb39a3ff324",
+          "seed": 198208,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m50-02",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-m50-b of tools/art/prompts.local.json (generated picture sha256 cd4e1fc58578ff89). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m50-02-512.78c850ae.avif",
+            "player-m50-02-256.6b496cd3.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "c60f6bb3f932956b7683cc69e381491fefd644dfc7b39914645df8fbdfb42f70",
+          "seed": 200012,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m50-03",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-m50-d of tools/art/prompts.local.json (generated picture sha256 e29ceb71b58d851f). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m50-03-512.219d23a6.avif",
+            "player-m50-03-256.f9fdbc4e.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "0daa16ff1dd9eea3e2f609375610808bf0db70701b50b923d1cf152f330e2150",
+          "seed": 200028,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m60-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-01 of tools/art/prompts.local.json (generated picture sha256 45273791862a226d). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m60-01-512.f68da85c.avif",
+            "player-m60-01-256.535758e2.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "d269c9d79d38426b5eb97a1884c4395af07ecfa3c2f660a99317f7c75f740611",
+          "seed": 197906,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m60-03",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-07 of tools/art/prompts.local.json (generated picture sha256 ae06a84148d87948). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m60-03-512.c1ae0aaf.avif",
+            "player-m60-03-256.04344108.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "d295b164337776feb8798810075a1e01ad74cce8050d5001c7787c6cd8de84fa",
+          "seed": 198113,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m60-04",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-08 of tools/art/prompts.local.json (generated picture sha256 56f3b4a58257d856). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m60-04-512.645ffc3e.avif",
+            "player-m60-04-256.79e0b040.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "3652be1ca80d3d8fe6c8c9ab046f2ae4e2d9d48f6f57220e391449448b1de482",
+          "seed": 198206,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m60-05",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-m60-a of tools/art/prompts.local.json (generated picture sha256 3a07d90fc6b651e1). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m60-05-512.e8363a7e.avif",
+            "player-m60-05-256.bf209185.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "678c59c3d1303c1f46af0f103a6d13881a8db2d52209408bf92d1b1e94fb69d4",
+          "seed": 200006,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-m60-06",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-m60-b of tools/art/prompts.local.json (generated picture sha256 255d3ab311cded5f). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-m60-06-512.0a3a9b69.avif",
+            "player-m60-06-256.8a5747de.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "8234f99eeb36a91c2a775dd3331419c6fb7b6295ffb8ff696680fe0cee826680",
+          "seed": 200014,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w30-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-w30-d of tools/art/prompts.local.json (generated picture sha256 798e9a0ab81ad950). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w30-01-512.98cae514.avif",
+            "player-w30-01-256.43c38d34.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "4d059cc9939dd99d63da262f4ea6363ff87558d7147f9daa071f0e2717c2254a",
+          "seed": 200025,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w30-02",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-w40-d of tools/art/prompts.local.json (generated picture sha256 55ce5741ab57fc09). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w30-02-512.534d6f84.avif",
+            "player-w30-02-256.6aef71c9.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "12c22520fb5c06028588c0ae09db7b614cc27572ebcc1523ef4f757ead37b2bd",
+          "seed": 200027,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w40-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-03 of tools/art/prompts.local.json (generated picture sha256 b2c2ea0fe2a0ffdf). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w40-01-512.3ad63a5e.avif",
+            "player-w40-01-256.fb07377c.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "9d03ddbe0a7a81f1bfd871a38c72511472c4e6e2f92859df372be7bd141306e9",
+          "seed": 197910,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w40-02",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-w40-c of tools/art/prompts.local.json (generated picture sha256 83dd86047a6ab4fa). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w40-02-512.e354c174.avif",
+            "player-w40-02-256.410c434e.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "c7f85114b113674f32439bb9a99f2743a81964c3b130c730f20030c79363a243",
+          "seed": 200019,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w50-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-04 of tools/art/prompts.local.json (generated picture sha256 c70081c8f26926d9). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w50-01-512.5d293e6e.avif",
+            "player-w50-01-256.36d7d481.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "a7cca7dae58645c9fff1c909366242dc188aed40a9e5f9eeebeea064b9968090",
+          "seed": 197912,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w50-02",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-06 of tools/art/prompts.local.json (generated picture sha256 33abc62c02a4d081). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w50-02-512.ecc3a2c8.avif",
+            "player-w50-02-256.7628e7b4.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "94753cf9d74d84287c38721515552ed49918729e2a647f0c86ac4ae5e7587419",
+          "seed": 198112,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w50-03",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-w50-a of tools/art/prompts.local.json (generated picture sha256 1362ba02070b16eb). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w50-03-512.85139a7f.avif",
+            "player-w50-03-256.43f2d5da.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "e8d2e58c7820ed59f9faeac788a813e40b62ebb1a8f4fae1cdbc0b5f8f430025",
+          "seed": 200005,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w50-04",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-w50-b of tools/art/prompts.local.json (generated picture sha256 30e8bd2f5dc8a028). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w50-04-512.6c676f72.avif",
+            "player-w50-04-256.f82766ac.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "bdd328e680df93dd14a46dc0f0c21e5b27265232b6f0ece22eebf20e75f527c7",
+          "seed": 200013,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w60-01",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt playerfound/pf-05 of tools/art/prompts.local.json (generated picture sha256 d02515d3894d14a6). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w60-01-512.91ae51a7.avif",
+            "player-w60-01-256.46150b2b.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "9efd7c014e2e3794caffa81e24e2e39e878255101ecfcc72a2a0f50f1f4fcccb",
+          "seed": 197914,
+          "reviewed_by": [
+            "Art builder (batch A7)",
+            "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+          ]
+        },
+        {
+          "id": "player-w60-02",
+          "kind": "portrait",
+          "title": "File print, player set",
+          "author": "AllPol project",
+          "source": "tools/art/localgen.py",
+          "licence": "Generated on our own machine",
+          "licence_class": "generated on our own machine",
+          "licence_url": null,
+          "our_file": null,
+          "changes": "Depicts no real person. Prompt player40/pl-w60-d of tools/art/prompts.local.json (generated picture sha256 353a2daf52c587f5). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "2026",
+          "files": [
+            "player-w60-02-512.c1735823.avif",
+            "player-w60-02-256.67c999a6.avif"
+          ],
+          "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+          "model_licence": "creativeml-openrail-m",
+          "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+          "prompt_hash": "f78b8ad6c5c0242446d22d24a4d7536c244e803874da409060a565bf6a1c4f53",
+          "seed": 200031,
+          "reviewed_by": [
+            "Art builder (batch A7)",
             "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
           ]
         }

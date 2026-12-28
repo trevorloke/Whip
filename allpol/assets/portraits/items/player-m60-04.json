@@ -1,0 +1,62 @@
+{
+  "id": "player-m60-04",
+  "kind": "portrait",
+  "title": "File print, player set",
+  "set": "player",
+  "presents": "man",
+  "age_band": "60 and over",
+  "hair": "grey",
+  "glasses": true,
+  "facial_hair": "none",
+  "complexion": 2,
+  "owner_likeness_review": "pending",
+  "files": [
+    {
+      "file": "player-m60-04-512.645ffc3e.avif",
+      "type": "avif",
+      "w": 512,
+      "h": 640,
+      "bytes": 11692,
+      "cap": 26000,
+      "quality": 58
+    },
+    {
+      "file": "player-m60-04-256.79e0b040.avif",
+      "type": "avif",
+      "w": 256,
+      "h": 320,
+      "bytes": 5220,
+      "cap": 6500,
+      "quality": 58
+    }
+  ],
+  "w": 512,
+  "h": 640,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#919191",
+  "season": null,
+  "hour": null,
+  "how": "generated",
+  "tool": "tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/art/localgen.py",
+  "date": "2026",
+  "licence": "generated on our own machine",
+  "licence_name": "generated on our own machine",
+  "licence_url": null,
+  "changes": "Depicts no real person. Prompt playerfound/pf-08 of tools/art/prompts.local.json (generated picture sha256 56f3b4a58257d856). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+  "model_licence": "creativeml-openrail-m",
+  "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+  "prompt_hash": "3652be1ca80d3d8fe6c8c9ab046f2ae4e2d9d48f6f57220e391449448b1de482",
+  "seed": 198206,
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder (batch A7)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+  ]
+}
