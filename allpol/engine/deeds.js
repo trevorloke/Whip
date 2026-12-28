@@ -7,6 +7,7 @@
 // Nobody is added to fill the list: in a quiet turn it is short, or empty.
 import { card, relOf, traitsOf } from './npc.js';
 import { roleOf, ministerTitle } from './who.js';
+import { partyWord } from './parties.js';
 import { weekStart, longDate } from './time.js';
 import { cap1, lowerKeep, lowerOpen, sentences, truncWords, words } from './util.js';
 import { DOC_KINDS } from './rules/writing.js';
@@ -220,6 +221,12 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
     add(from, 'call', s.gatekeeper ? 6.5 : 5.5, ({ he }) => ({ did: s.aide?.held ? 'is still waiting for your call' : GIVEN_UP, ref: s.id, because: [`${he} left word because ${he} ${wantedOf(s.purpose)}`, s.aide?.held ? 'your office sent a polite reply, and you never followed it' : 'you never called back'] }));
   }
   for (const m of moves) if (m.action === 'undermine_rival' && m.target === p.id) add(m.npc_id, 'move', 6, ({ he }) => ({ did: 'has been talking you down in the lobby', because: [(p.position || 'mp') === 'mp' ? `${he} is after the same promotion as you` : `${he} counts you as a rival`] }));
+  // a general election with the player on the ballot: whoever won the riding from the player, or came second
+  const night = (state.elections || []).find((e) => e.kind === 'general' && e.week === wk)?.mine, own = night?.ballot?.find((b) => b.id === p.id), other = own && night.ballot.find((b) => b !== own && b.name);
+  if (other) {
+    const n = (x) => Number(x).toLocaleString('en-CA'), won = own.votes > other.votes, held = night.was && night.was !== night.winner;
+    out.push({ ...(personOf(state, world, other.id, 'count') || { kind: 'count', id: null, name: other.name, gender: null, card: '', wants: '' }), who: `the ${partyWord(state, other.party)} candidate`, weight: 10, did: won ? `came second to you in ${night.name}` : `beat you in ${night.name}`, because: [`the count was ${n(Math.max(own.votes, other.votes))} votes to ${n(Math.min(own.votes, other.votes))}`, held ? `the seat was ${partyWord(state, night.was)} before the vote` : null].filter(Boolean) });
+  }
   // who printed the player: the writer of a page that leads on the player, with the line that was quoted
   const stories = state.press?.playerStories?.[wk] || [];
   const turn = Math.floor(wk / (state.settings?.turnWeeks ?? 2));
@@ -227,7 +234,8 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
     const by = pg.lead?.byline;
     if (pg.lead?.tag !== 'player' || !by?.name || by.id === p.id) continue;
     const paper = thePaper(world.outletById?.[pg.outlet?.id || pg.outlet]?.name || pg.outlet?.name);
-    const st = stories.find((x) => x.outletId === (pg.outlet?.id || pg.outlet));
+    // (a page about the count, or about a moment of the player's career, is not about the piece that the same paper printed)
+    const st = stories.find((x) => x.outletId === (pg.outlet?.id || pg.outlet) && (x.docId || null) === (pg.lead.docId || null));
     const doc = p.docs?.[st?.docId || pg.lead.docId], what = doc ? lowerKeep(DOC_KINDS[doc.kind]?.label || 'words') : null;
     // the line that the story opens on, or the first of the player's sentences in it
     const line = pg.lead.line || st?.quote || (doc ? (pg.lead.body || []).join(' ').match(/"([^"]{20,})"/)?.[1] : null);

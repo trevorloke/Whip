@@ -345,6 +345,64 @@ test('a turn that changed the player\'s own place says so first, in the summary 
   assert.ok(!('turning_point' in turnCalls(calls)[0].payload.ctx.you));
 });
 
+test('a general election: the riding paper leads on the count at home, and the panel has whoever ran against the player', async () => {
+  const world = await getWorld(), n = (x) => x.toLocaleString('en-CA');
+  const night = async (seed, { local = 50, over = {}, release = false, contest = null } = {}) => {
+    const g = await newGame(world, { ...applyArchetype(world, 'pc_peterborough_teacher'), ...over }, { seed, gmMode: 'mock', store: memoryStore(), mockOptions: { desk: true } });
+    g.noAutosave = true;
+    const calls = gmWith(g, () => null);
+    g.state.player.meters.local = local;
+    g.state.electionDue = { week: 1, cause: 'timing', called: 0 };
+    if (contest) g.state.player.contest = { ...g.state.player.contest, ...contest };
+    if (release) { g.state.player.docs.d1 = { id: 'd1', kind: 'press_release', week: 1, status: 'applied', title: 'The Park Street plant', text: RELEASE, brief: { issue: { id: 'unemployment' } }, result: { band: 'success', Q: 0.7 } }; g.state.press.playerStories[1] = [{ docId: 'd1', outletId: `O-local-${g.state.player.ridingId}`, headline: 'Hollis asks for a meeting on Park Street', quote: null, channel: 'local', week: 1, kind: 'press_release' }]; }
+    await g.endWeek();
+    const s = g.state;
+    const page = s.press.feed[s.week].pages.find((x) => /^O-local-/.test(x.outlet.id));
+    return { s, page, lead: page.lead, mine: s.elections.find((x) => x.kind === 'general').mine, people: s.lastWrap.people, ctx: turnCalls(calls)[0].payload.ctx };
+  };
+  const counted = ({ mine, lead }) => { for (const b of mine.ballot) assert.ok(lead.body[0].includes(b.name) && lead.body[0].includes(n(b.votes)), `${b.name}: ${lead.body[0]}`); };
+  // the player held the seat: the paper says so, whatever else the player gave it that week
+  for (const release of [false, true]) {
+    const { s, page, lead, mine, people, ctx } = await night(7, { local: 95, release }), [own, second] = mine.ballot;
+    assert.equal(own.id, s.player.id);
+    assert.equal(lead.headline, `Hollis wins Peterborough by ${n(mine.marginVotes)} votes`);
+    assert.deepEqual([lead.tag, lead.photo.id, lead.kicker], ['player', s.player.id, 'ELECTION']);
+    counted({ mine, lead });
+    assert.ok(!/made no public statement|put out a statement/.test(lead.body.join(' ')), 'and not that the week was quiet');
+    if (release) assert.ok(page.stories.some((x) => x.docId === 'd1'), 'the release is in the paper as well');
+    const x = people[0];
+    assert.equal(x.name, second.name, 'the panel opens on whoever came second');
+    assert.ok(x.text.includes('in Peterborough') && x.text.includes(n(own.votes)) && x.text.includes(n(second.votes)), x.text);
+    const editor = people.find((y) => y.kind === 'press');
+    if (editor) assert.ok(editor.text.includes('Hollis wins Peterborough') && !/release/.test(editor.text), editor.text);
+    // and the request has the same facts
+    const story = ctx.stories.find((y) => /Hollis wins Peterborough/.test(y.subject));
+    assert.ok(story.facts.some((f) => f.includes(second.name) && f.includes(n(second.votes))), story.facts.join(' | '));
+    assert.equal(ctx.people[0].name, second.name);
+  }
+  // the player lost it: who took it, and by how much
+  const lost = await night(11, { local: 0 }), [winner, own] = lost.mine.ballot;
+  assert.equal(own.id, lost.s.player.id);
+  assert.match(lost.lead.headline, /Hollis/);
+  assert.equal(lost.people[0].name, winner.name);
+  assert.ok(lost.people[0].text.includes(n(winner.votes)) && lost.people[0].text.includes(n(own.votes)), lost.people[0].text);
+  // a candidate who had beaten the sitting member at the nomination meeting is the name on the ballot, not the member
+  const fresh = await night(8, { local: 90, over: { position: 'candidate' }, contest: { kind: 'general', nominated: true, beat: 'npc_bill_domm' } });
+  assert.equal(fresh.s.player.position, 'mp');
+  assert.deepEqual([fresh.mine.ballot[0].id, fresh.lead.headline, fresh.people[0].name], [fresh.s.player.id, `Hollis wins Peterborough by ${n(fresh.mine.marginVotes)} votes`, fresh.mine.ballot[1].name]);
+  assert.ok(!fresh.mine.ballot.some((b) => b.name === 'Bill Domm'));
+  // the player was not on the ballot: the paper still has the count, and nobody is said to have run against the player
+  for (const over of [{ position: 'senator' }, { position: 'staffer', party: 'LIB' }]) {
+    const x = await night(9, { over }), first = x.mine.ballot[0];
+    assert.ok(!x.mine.ballot.some((b) => b.id === x.s.player.id));
+    assert.equal(x.lead.headline, `${first.name.split(' ').pop()} wins Peterborough by ${n(x.mine.marginVotes)} votes`);
+    assert.equal(x.lead.tag, 'riding');
+    assert.ok(!x.lead.photo || x.lead.photo.name === first.name, x.lead.photo?.name);
+    counted(x);
+    assert.ok(!x.people.some((y) => x.mine.ballot.some((b) => b.name === y.name)));
+  }
+});
+
 test('what the record says of the player is said to them in its own grammar, and an outcome needs no verdict', async () => {
   const g = await game();
   const say = (...es) => { g.state.live = { log: es.map((e) => ({ week: 1, ...e })) }; return turningPoints(g.state, g.world, [1]).map((x) => x.say); };

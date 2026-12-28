@@ -4,6 +4,7 @@
 // and the desk's words; when a turn has ended the GM's words are laid over a few of them (turnwords.js).
 import { genIssues } from './issuegen.js';
 import { hasRiding } from './home.js';
+import { partyName, partyWord } from './parties.js';
 import { issueLive } from './issues.js';
 import { staleNames } from './history.js';
 import { rngFor } from './rng.js';
@@ -11,7 +12,7 @@ import { longDate, longDateFr, weekStart, dowOf, addDays, isSitting } from './ti
 import { BAGGAGE } from './rules/creation.js';
 import { whoOf, outletRef } from './who.js';
 import { card, isActive } from './npc.js';
-import { fill, truncWords, cap1, words, lowerKeep, partyLong, sentences, firstSentence, quotableSentences, stripLead } from './util.js';
+import { fill, truncWords, cap1, words, lowerKeep, partyLong, seatsWord, sentences, firstSentence, quotableSentences, stripLead } from './util.js';
 import { phraseKey } from './phrases.js';
 import { pollsterName } from './polls.js';
 import { situation, composeStory, composeColumn, composeLocal, specialStories, tvGraphics, composeBroadcast, lineOf, landed, quotesOf, ministerNamed, isDeath, PRIVATE_KINDS } from './copydesk.js';
@@ -476,6 +477,7 @@ export function assembleFeed(state, world, wt, facts = {}) {
   // the player's career moment leads the first two national papers and the riding weekly
   const career = careerMoment(state, world, turnWeeks);
   const careerAt = new Set(career ? [...outlets.filter((o) => o.kind !== 'weekly' && o.kind !== 'tv' && o.outlet_id !== p.outlet).slice(0, 2).map((o) => o.outlet_id), ...outlets.filter((o) => o.kind === 'weekly').map((o) => o.outlet_id)] : []);
+  const count = countAtHome(state, world, S, turnWeeks);
   const pages = outlets.map((o, i) => {
     const ref = outletRef(state, world, o.outlet_id);
     const odef = world.outletById?.[o.outlet_id] || {};
@@ -489,6 +491,8 @@ export function assembleFeed(state, world, wt, facts = {}) {
     const aboutMe = playerStory ? truncWords(playerStory.headline, 12) : null; // the desk's headline for the player's own piece
     let lead;
     if (career && !mega && careerAt.has(o.outlet_id)) { const ci = [...careerAt].indexOf(o.outlet_id); const ch = [career.headline, ...(career.alts || [])][ci % (1 + (career.alts || []).length)]; lead = { headline: o.kind === 'tabloid' ? ch.toUpperCase() : ch, deck: null, byline: reporterFor(state, world, o.outlet_id), body: career.body.slice(), photo: ci === 0 || o.kind === 'weekly' ? whoOf(state, world, p.id) : null, tag: 'player', kicker: 'ON THE HILL', long: true, tier: 'big' }; }
+    // the riding votes: its own paper leads on its own count, and what the player gave it that week goes below
+    else if (count && o.kind === 'weekly') lead = { headline: count.headline, deck: null, byline: whoOf(state, world, p.people.local_editor), body: composeLocal(state, world, { S, lede: count.body, k: i, mine: 'election' }), photo: whoOf(state, world, count.winner), kicker: 'ELECTION', tag: count.winner === p.id ? 'player' : 'riding', long: true };
     else if (mine) {
       const own = isMedia ? { deck: playerStory.quote ? `"${playerStory.quote}"${playerStory.quoteBy ? ` — ${playerStory.quoteBy}` : ''}` : null, body: playerStoryParas(state, world, playerStory) }
         : pieceStory(state, world, playerStory, { S, odef, weekly: o.kind === 'weekly', k: i });
@@ -753,6 +757,21 @@ export function careerMoment(state, world, weeks) {
   ] };
   if (founded) return { kind: 'founded', headline: `${sur} launches a new party`, alts: [`${sur} starts a party of ${p.gender === 'f' ? 'her' : p.gender === 'm' ? 'his' : 'their'} own`, `A new party on the Hill`], body: [`${name} founded a new party this week, and set out to prove that a name and a platform can become an organisation before the next election.`, 'The registered parties were polite about it. Their organisers were counting.'] };
   return null;
+}
+/** A general election in the player's own riding, for its paper: who won it and every candidate's votes. (A seat the player lost is a careerMoment.) */
+function countAtHome(state, world, S, weeks) {
+  const gen = S.reports.find((r) => r.kind === 'general' && weeks.includes(r.week)), m = gen?.mine, first = m?.ballot?.[0];
+  if (!m?.name || !first?.name) return null;
+  const n = (x) => Number(x).toLocaleString('en-CA'), sur = surname(first.name), mp = state.ridings?.[m.id]?.mp;
+  const by = m.marginVotes > 0 ? ` by ${m.marginVotes === 1 ? 'one vote' : `${n(m.marginVotes)} votes`}` : '';
+  return {
+    winner: first.id || (whoOf(state, world, mp)?.name === first.name ? mp : null), headline: `${sur} wins ${m.name}${by}`,
+    body: [
+      `${first.name} won ${m.name} in the general election${by}. The count: ${m.ballot.map((b) => `${b.name} (${partyWord(state, b.party)}) ${n(b.votes)}`).join('; ')}.`,
+      m.was ? `The seat was ${partyWord(state, m.was)} before the vote${m.was === first.party ? ', and it stays that way' : ''}.` : null,
+      `The ${partyName(state, gen.government, 'plural')} will form a ${gen.majority ? 'majority' : 'minority'} government, with ${seatsWord(gen.seats[gen.government])}. ${sur} will sit on the ${first.party === gen.government ? 'government' : 'opposition'} side of the House.`,
+    ].filter(Boolean),
+  };
 }
 function freshenPapers(state, pages, columns) {
   const ledger = (state.press.paperUsed ||= {});

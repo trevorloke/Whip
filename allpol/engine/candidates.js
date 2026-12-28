@@ -92,9 +92,10 @@ export function runsHere(state, world, rid, party) {
  * until that person has been made a full record: see meetCandidate).
  */
 export function whoRuns(state, world, rid, party, { create = true } = {}) {
+  // the player first: whoever beat the sitting member at the nomination meeting is the party's name on the ballot
+  if (playerRunsHere(state, rid, party)) return { id: state.player.id, name: state.player.name, incumbent: false, player: true, entry: null, runs: [] };
   const h = holderOf(state, world, rid);
   if (h && h.party === party) return { id: h.id, name: h.id === state.player.id ? state.player.name : card(state, world, h.id)?.name || 'The member', incumbent: true, player: h.id === state.player.id, entry: null, runs: [] };
-  if (playerRunsHere(state, rid, party)) return { id: state.player.id, name: state.player.name, incumbent: false, player: true, entry: null, runs: [] };
   const e = entryOf(state, world, rid, party, { create });
   if (!e) return null;
   return { id: e.id || null, name: e.id ? card(state, world, e.id)?.name || e.n : e.n, incumbent: false, player: false, entry: e, runs: e.runs || [] };

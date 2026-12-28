@@ -114,8 +114,12 @@ test('the editor who led on the player has a reason: the piece, that nobody else
   sound(list);
   // a front page about something else than a piece says what the story is, and quotes no headline: another may stand there in the end
   const lead = { tag: 'player', headline: 'Hollis makes maiden speech in the Commons', byline: { name: 'Ann Bell' }, body: ['Peg Hollis rose in the House of Commons this week.'] };
-  const [deed] = weekDeeds(g.state, g.world, { pages: [{ outlet: { id: 'O-globe', name: 'The Globe and Mail' }, lead }] }).filter((y) => y.kind === 'press');
-  assert.deepEqual(deed.because, ['the story: Hollis makes maiden speech in the Commons']);
+  // even where the same paper had printed a piece of the player's that week
+  for (const piece of [false, true]) {
+    if (piece) g.state.press.playerStories[g.state.week] = [{ docId: 'd1', outletId: 'O-globe', headline: 'Hollis speaks up for Park Street', quote: 'A hundred and forty families are waiting.', channel: 'national', week: g.state.week, kind: 'press_release' }];
+    const [deed] = weekDeeds(g.state, g.world, { pages: [{ outlet: { id: 'O-globe', name: 'The Globe and Mail' }, lead }] }).filter((y) => y.kind === 'press');
+    assert.deepEqual(deed.because, ['the story: Hollis makes maiden speech in the Commons']);
+  }
 });
 
 test('an editor who leads on the player turn after turn is not told of in the same words', async () => {

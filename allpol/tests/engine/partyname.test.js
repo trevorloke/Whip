@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { getWorld } from './_helpers.js';
 import { newGame, applyArchetype } from '../../engine/api.js';
 import { memoryStore } from '../../engine/save.js';
-import { foundParty, partyName } from '../../engine/parties.js';
+import { foundParty, partyName, partyWord } from '../../engine/parties.js';
 import { emblem, registerParty, partyChip } from '../../art/index.js';
 
 test('partyName names the four, Other and an emerged party in every form', async () => {
@@ -26,6 +26,8 @@ test('partyName names the four, Other and an emerged party in every form', async
   assert.equal(partyName(s, k), 'Western Reform Movement');
   assert.equal(partyName(s, k, 'short'), 'Western Reform');
   assert.equal(partyName(s, undefined), 'Other');
+  // before "candidate", and in brackets after a name on a ballot
+  assert.deepEqual(['PC', 'LIB', 'NDP', 'SC', 'OTH', 'WEST'].map((x) => partyWord(s, x)), ['Conservative', 'Liberal', 'New Democrat', 'Social Credit', 'Independent', 'Western Reform']);
 });
 
 test('an emerged party gets a badge of its own in every emblem variant', () => {

@@ -5,7 +5,7 @@
 // Riding shares for parties that did not exist in 1979 are produced by `shareTransforms` (an ordered list in
 // state.partySystem) applied to the immutable 1979 base shares by seats.js, so saves stay small.
 import { DEFAULT_PARTIES, PARTY_STATUS_SEATS, PRESSURE, EMERGENT_TEMPLATES, MERGER } from './rules/parties.js';
-import { distance, clamp, normalize, round } from './util.js';
+import { distance, clamp, normalize, round, partyTag } from './util.js';
 import { rngFor } from './rng.js';
 import { personKind } from './ids.js';
 
@@ -62,6 +62,8 @@ export function partyName(state, k, form = 'long') {
   if (p) return form === 'short' ? p.short || p.name || String(k) : p.name || p.short || String(k);
   return known || String(k);
 }
+/** The word before "candidate", or in brackets after a name: "Conservative", "New Democrat", "Western Reform". */
+export const partyWord = (state, k) => (state?.parties?.[k]?.emergent || partyTag(k) === k ? partyName(state, k, 'short') : partyTag(k));
 export function partyOf(state, world, id) {
   if (!id) return null;
   if (id === state.player?.id) return state.player.party;
