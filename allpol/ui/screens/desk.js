@@ -103,7 +103,7 @@ function lit(light) {
 function attach(root, src) {
   here?.leave();
   const desk = root.querySelector('.dk'), stage = desk.querySelector('.dk-stage'), { game } = src, open = src.open || {};
-  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false, turns = 0, moved = performance.now(), last = null;
+  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false, turns = 0, moved = performance.now(), last = null, pressed = null;
   const drawn = new Map(things(s, light, src).map(([k, html]) => [k, html]));
   installPlateErrors(document);
 
@@ -166,7 +166,7 @@ function attach(root, src) {
     const html = make[kind]?.(id);
     if (!html) return;
     const again = up && up.kind === kind && up.id === id;
-    const opener = again ? up.opener : up ? up.opener : document.activeElement?.dataset?.focusKey || null;
+    const opener = up ? up.opener : pressed || document.activeElement?.dataset?.focusKey || null;
     const key = again ? document.activeElement?.dataset?.focusKey : null;
     up?.el.remove();
     const box = document.createElement('div');
@@ -264,7 +264,9 @@ function attach(root, src) {
     if (e.detail && quick && (e.detail > 1 || same)) return;
     last = e.detail ? { x: e.clientX, y: e.clientY } : null;
     if (!isStage() && el.dataset.dk === 'rub' && el.classList.contains('dk-mark')) el.blur();
+    pressed = el.dataset.focusKey || null;                // not every browser gives a button the focus when it is clicked
     go[el.dataset.dk]?.(el);
+    pressed = null;
   }
   const typing = (el) => !!el && (/^(input|select|textarea)$/i.test(el.tagName) || el.isContentEditable);
   function onKey(e) {
@@ -291,7 +293,7 @@ function attach(root, src) {
     const at = all.indexOf(document.activeElement), last = all.length - 1;
     if (e.shiftKey ? at <= 0 : at === last || at < 0 && false) { e.preventDefault(); all[e.shiftKey ? last : 0].focus(); }
   }
-  const onError = (e) => { const t = e.target; if (t?.classList?.contains('dk-photo')) { lostFace(t.dataset.face); redraw(); } };
+  const onError = (e) => { const t = e.target; if (t?.classList?.contains('dk-photo')) { lostFace(t.dataset.face); redraw(); if (up) hold(up.kind, up.id, { quiet: true }); } };
   let frame = 0;
   const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { put(s); relay(); }); };
 

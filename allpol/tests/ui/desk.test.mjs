@@ -488,3 +488,22 @@ test('the tap that ends the view from the chair opens nothing on the desk', T, a
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('the print in the hand goes the way of the print on the desk when it does not come, and the focus finds its way back', T, async () => {
+  const t = await sit('chair=0');
+  try {
+    // on a sharp screen the desk asks for the small file and the card for the large one, and only the large one fails
+    const sharp = await t.page.context().newCDPSession(t.page);
+    await sharp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 2, mobile: false });
+    await t.open('chair=0');
+    await t.page.route('**/assets/portraits/*-512.*', (r) => r.fulfill({ status: 200, contentType: 'image/avif', body: '' }));
+    await t.page.click('.dk-person >> nth=0');
+    await t.page.waitForFunction(() => document.querySelector('.dk-card .dk-print.is-blank'), null, { timeout: 5000 });
+    assert.match(await t.page.innerText('.dk-card .dk-print'), /N\. ?H\./);
+    await t.key('Escape');
+    // some browsers give a button no focus when it is clicked: the focus goes back to what was pressed all the same
+    await t.page.evaluate(() => { document.activeElement?.blur(); document.querySelectorAll('.dk-person')[3].click(); });
+    await t.key('Escape');
+    assert.equal(await t.page.evaluate(() => document.activeElement?.dataset?.focusKey), await t.page.getAttribute('.dk-person >> nth=3', 'data-focus-key'));
+  } finally { await t.close(); }
+});
