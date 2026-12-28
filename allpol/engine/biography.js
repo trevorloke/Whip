@@ -335,11 +335,11 @@ function nowPara(x) {
       ['D', `First elected in the sixties, ${x.he} has now been returned by ${rn || 'the riding'} more times than ${x.he} has been thanked for it, and sits ${PARTY_SIDE[x.party] || 'in the House'}.`],
       ['H', `${x.He} is a veteran of the House: ${rn || 'the riding'} has sent ${x.him} back, Parliament after Parliament, and ${x.he} has watched younger members pass ${x.him} on the way to the front bench.`],
     ] : x.job === 'second' ? [
-      ['D', `First elected in 1974, ${x.he} was returned for ${rn || 'the riding'} on May 22 and sits ${PARTY_SIDE[x.party] || 'in the House'}.`],
+      ['D', `First elected in 1974, ${x.he} was returned for ${rn || 'the riding'} on 22 May and sits ${PARTY_SIDE[x.party] || 'in the House'}.`],
       ['H', `${x.He} has one Parliament behind ${x.him}. ${rn || 'The riding'} sent ${x.him} back in May as ${PARTY_A[x.party] || 'its member'}, and ${x.he} knows where the committee rooms are.`],
     ] : [
-      ['D', `On May 22 the voters of ${rn || 'the riding'} sent ${x.him} to the House of Commons as ${PARTY_A[x.party] || 'their member'}. ${x.He} sits ${PARTY_SIDE[x.party] || 'in the House'}.`],
-      ['H', `${x.He} won ${rn || 'the riding'} for the ${PL} on May 22${fresh ? `, in ${x.his} first run for anything` : ''}, and took the oath in June.`],
+      ['D', `On 22 May the voters of ${rn || 'the riding'} sent ${x.him} to the House of Commons as ${PARTY_A[x.party] || 'their member'}. ${x.He} sits ${PARTY_SIDE[x.party] || 'in the House'}.`],
+      ['H', `${x.He} won ${rn || 'the riding'} for the ${PL} on 22 May${fresh ? `, in ${x.his} first run for anything` : ''}, and took the oath in June.`],
       ['P', `${rn || 'The riding'} is ${x.his} now. ${x.He} carried it for the ${PL} in May and sits ${PARTY_SIDE[x.party] || 'in the House'}.`],
     ],
     candidate: [

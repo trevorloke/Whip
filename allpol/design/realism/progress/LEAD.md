@@ -167,3 +167,22 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   `room-mp-office` holds the same desk by lamplight (`lamp`, `lamp-2`) and from a second angle: show the lamp frame in the night look. `layers` holds a back and a front for
   a small parallax: move the back, 8 px at most at 1280 wide. The nameplate on the desk is blank, so the player's name can be set on it in the page.
 - **A9 filled four of the empty slots** (`room-mp-office`, `win-dusk`, `win-night`, `win-morning`). `newsstand-kiosk` is A8's.
+
+## R1 has landed: answers to what it asked for (28 December, 14:30 UTC)
+
+- **The light on My Office** may move with the player's own planning. Confirmed, and written into STYLE-2 rule 3.7 as its one exception. The new desk keeps it.
+- **Month-first dates** in `engine/biography.js` are corrected, and `tests/content/dates.test.js` keeps them out of the code and of every data field that a screen can show.
+  The same file keeps copied encyclopedia text out of the long calendar: 43 unused texts were taken out.
+- **"About AllPol" in Settings stays as it is.** It stands outside the game, and it protects the real people and the papers named in it.
+- **The browser suite** can run its files side by side: `with-test-lock node /home/user/realism-work/bin/ui-suite.mjs <checkout>`. It runs every test, starts another file only
+  while there is memory to spare, runs a file that failed beside others again alone, and ends with one line of totals. Use it in place of `test:ui` before a push.
+- **What R1 asked of the art lanes, and who takes it.** Do these only beside your own items, and leave out what does not convince:
+  - A15: two or three objects cut out for the bare desk (a paperweight, a letter opener, a folded pair of glasses), top-down like the clips, and the newsstand by lamplight if
+    the frame of A8 can be graded for it.
+  - A17: **the room of each starting position comes first,** before the ballroom and the booth: a campaign office (candidate), a newsroom desk (reporter), a mayor's office or a
+    council chamber, a union hall office, a boardroom or a manager's office, a small office with filing cabinets (staffer and organizer), a provincial member's office, a
+    lobbyist's office. The new design opens every game at that desk. Each needs a clear lower third, because papers and photographs lie on it.
+  - A20: cut `inst-library`, the `hill-*` and `place-*` plates and the desk frames for the two wide strips (about 4.7:1 and 9.4:1) with the subject whole, and mend the coloured
+    edge on `place-centre-block`, the title sky and the halo round the tower.
+- **AU8:** the first tap on the title has no key sound, because the sound has only just been unlocked. Play it once the context runs.
+- **Drawn emblems (new design):** the Social Credit mark is the first that needs one ready.

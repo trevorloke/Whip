@@ -195,7 +195,7 @@ const POS_WORD = { staffer: 'the party staff', organiser: 'the party organisatio
 function ladderPanel(c) {
   const nd = c.nextDoor;
   if (!nd?.ladder) return '';
-  const offers = (c.offers || []).map((o) => `<li class="ui-offer"><b>${esc(o.outletName)}</b> offers you ${esc(o.rungLabel.toLowerCase())}. <span class="ui-dim">It stands until ${esc(weekOfLabel(o.expires))}.</span> <button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="offer" data-id="${esc(o.id)}" data-how="accept">Accept</button> <button type="button" class="ui-btn ui-btn--small" data-action="offer" data-id="${esc(o.id)}" data-how="decline">Decline</button></li>`).join('');
+  const offers = (c.offers || []).map((o) => `<li class="ui-offer"><b>${esc(o.outletName)}</b> offers you ${esc(o.rungLabel.toLowerCase())}. <span class="ui-dim">It stands until ${esc(weekOfLabel(o.expires).replace(/^Week of /, 'the week of '))}.</span> <button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="offer" data-id="${esc(o.id)}" data-how="accept">Accept</button> <button type="button" class="ui-btn ui-btn--small" data-action="offer" data-id="${esc(o.id)}" data-how="decline">Decline</button></li>`).join('');
   return `<div class="ui-panel ui-ladder"><h2>The ladder</h2><ol class="ui-ladder-rungs">${nd.ladder.map((r) => `<li class="${r.current ? 'is-current' : r.held ? 'is-held' : ''}">${r.current ? '<b>' : ''}${esc(r.label)}${r.current ? ' (you are here)</b>' : ''}</li>`).join('')}</ol>${offers ? `<h3>Offers</h3><ul class="ui-offers">${offers}</ul>` : ''}</div>`;
 }
 function doorPanel(c) {
