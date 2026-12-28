@@ -23,7 +23,8 @@ test('_headers sits in the deploy output and makes every AllPol file revalidate'
 
 test('index.html loads the game with a dynamic import that falls back to a reload card', () => {
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
-  assert.match(html, /import\('\.\/ui\/app\.js'\)\.then\(\(m\) => m\.boot\(\)\)\.catch\(updated\)/);
+  // the sources, or in a release commit the build made from them (tools/build/release.mjs)
+  assert.match(html, /import\('\.\/(ui\/app|dist\/app-[A-Z0-9]{8})\.js'\)\.then\(\(m\) => m\.boot\(\)\)\.catch\(updated\)/);
   assert.match(html, /AllPol was updated/);
   assert.doesNotMatch(html, /^import \{ boot \}/m, 'no static import that would fail with a blank page');
 });

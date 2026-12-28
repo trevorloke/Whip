@@ -27,3 +27,8 @@
 /allpol/assets/tex/*
   ! Cache-Control
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+# A release carries the game's code and styles in a few files named by a hash of their content (allpol/tools/build/
+# release.mjs): a new release has new names, so a browser keeps them for a year.
+/allpol/dist/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

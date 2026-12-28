@@ -9,15 +9,18 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.md': 'text/markdown; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.webp': 'image/webp', '.avif': 'image/avif', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
-export function serve(port = 0, host = '127.0.0.1') {
+/** over: a folder whose files answer for allpol/ before the checkout's own (the release build laid over the site). */
+export function serve(port = 0, host = '127.0.0.1', { over = null } = {}) {
   const server = createServer(async (req, res) => {
     try {
       const url = new URL(req.url, 'http://x');
       let path = decodeURIComponent(url.pathname);
       if (path.startsWith('/allpol/api/')) { res.writeHead(404, { 'content-type': 'application/json' }); res.end('{"error":"no server in tests"}'); return; }
       if (path.endsWith('/')) path += 'index.html';
-      const file = normalize(join(ROOT, path));
+      let file = normalize(join(ROOT, path));
       if (!file.startsWith(ROOT + sep) && file !== ROOT) { res.writeHead(403); res.end(); return; }
+      const laid = over && file.startsWith(join(ROOT, 'allpol') + sep) ? join(over, file.slice(join(ROOT, 'allpol').length)) : null;
+      if (laid && (await stat(laid).catch(() => null))?.isFile()) file = laid;
       const st = await stat(file).catch(() => null);
       if (!st || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('not found'); return; }
       const body = await readFile(file);

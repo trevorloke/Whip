@@ -18,3 +18,6 @@ shots/
 *.ckpt
 *.pt
 *.pth
+# The release build (allpol/tools/build/release.mjs) is made and added by hand (git add -f) in the release commit on
+# main only
+allpol/dist/

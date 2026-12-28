@@ -19,6 +19,8 @@ async function waitingGame() {
   return { g, store, reached, answer };
 }
 const later = (ms) => new Promise((r) => { setTimeout(r, ms); });
+/** Wait for the save itself, not for a time: on a busy machine a save of 5 ms takes far longer. */
+const saved = async (store) => { for (let i = 0; i < 500 && !(await store.get('auto')); i++) await later(10); };
 const reopened = (store) => loadGame(world, 'auto', { store, gmMode: 'desk' });
 
 test('a page closed while a turn is written comes back to the whole turn, with the last change at the desk', async () => {
@@ -54,7 +56,7 @@ test('a turn that breaks off leaves saving on: the next change at the desk is ke
   await assert.rejects(g.endWeek(), /broken on purpose/);
   assert.equal(g.midTurn, false);
   g.changed();
-  await later(40);
+  await saved(store);
   const back = await reopened(store);
   assert.equal(back.state.week, g.state.week);
 });
