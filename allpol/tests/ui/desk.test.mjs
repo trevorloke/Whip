@@ -507,3 +507,18 @@ test('the print in the hand goes the way of the print on the desk when it does n
     assert.equal(await t.page.evaluate(() => document.activeElement?.dataset?.focusKey), await t.page.getAttribute('.dk-person >> nth=3', 'data-focus-key'));
   } finally { await t.close(); }
 });
+
+test('a plate that is gone has taken its screws with it, and the hole of a tag is in the tag', T, async () => {
+  const t = await sit('chair=0&case=recess');
+  try {
+    for (const width of [1280, 390]) {
+      await t.page.setViewportSize({ width, height: 844 });
+      const look = await t.page.evaluate(() => {
+        const screws = (q) => { const e = document.querySelector(`${q} .dk-plate-in`), s = getComputedStyle(e, '::before'); return s.content !== 'none' && s.display !== 'none'; };
+        return { gone: screws('.dk-plate.is-gone'), sound: screws('.dk-plate.is-sound'), tags: [...document.querySelectorAll('.dk-tag')].filter((e) => e.checkVisibility()).map((e) => getComputedStyle(e).position) };
+      });
+      assert.deepEqual([look.gone, look.sound], [false, true], `at ${width}`);
+      assert.ok(look.tags.length >= 2 && !look.tags.includes('static'), `at ${width}: ${look.tags}`);
+    }
+  } finally { await t.close(); }
+});
