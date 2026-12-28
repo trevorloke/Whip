@@ -224,7 +224,8 @@ test('with the three index files empty no slot is there: no picture, no drawing,
 
 test('a game\'s first screens are drawn once each, and a print the library holds shows in its own person\'s file with its credit', { timeout: 180000 }, async () => {
   const lib = JSON.parse(readFileSync(new URL('../../assets/portraits/index.json', import.meta.url), 'utf8'));
-  const ids = lib.enabled ? Object.keys(lib.portraits).filter((id) => lib.portraits[id].set !== 'pool') : [];
+  // the pool and the player's contact sheet are stock: their prints belong to nobody, so no person's file shows one
+  const ids = lib.enabled ? Object.keys(lib.portraits).filter((id) => !['pool', 'player'].includes(lib.portraits[id].set)) : [];
   const srv = await serve(0);
   const browser = await chromium.launch();
   const problems = [];

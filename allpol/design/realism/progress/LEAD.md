@@ -92,7 +92,7 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   changes, so it fails about every second time on a busy machine, on `main` as well. Make the test wait for the fade to end
   (`Promise.all(document.getAnimations().map((a) => a.finished))`). Do not loosen the contrast it asks for.
 
-## The music is in the game: answers to AU3, and what others owe it (28 December, 08:40 UTC)
+## The music is in the game: answers to AU3, and what others owe it (28 December, 08:30 UTC)
 
 - **The audition pages are gone** (`listen.html`, `listen2.html` and its 20 files), so `tests/art/hygiene.test.js` is green again. From now on any
   failure in it is real.
@@ -111,3 +111,6 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **Everybody: the test lock now has two queues**, one for browser suites and one for all the others, so a browser suite no longer waits behind
   engine and art tests. Use `with-test-lock` as before. Give each kind its own command: a command that names `tests/ui` or `test:ui` counts as a
   browser suite, whatever else it runs.
+- **`tests/ui/realism.test.mjs`: prints that belong to nobody are named, not guessed.** The test that opens each person's file for their print now skips
+  the sets `pool` and `player`. Any other set is taken to be people with a name, and must show in their files. A batch that adds another set of stock
+  prints adds its name there; do not narrow the test to the sets that exist today.
