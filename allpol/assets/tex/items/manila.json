@@ -1,0 +1,28 @@
+{
+  "id": "manila",
+  "kind": "texture",
+  "title": "Manila paper grain (the older 256 px tile, kept until its last use is removed)",
+  "files": [
+    {
+      "file": "manila.webp",
+      "type": "webp",
+      "w": 256,
+      "h": 256,
+      "bytes": 6964,
+      "cap": 8192,
+      "sha256": "a39e11f5e2618a4a5df272ffc1e059dfbdac674972c3acec2f25e51e08ad0104"
+    }
+  ],
+  "w": 256,
+  "h": 256,
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/art/grain.mjs",
+  "author": "AllPol project",
+  "source": "tools/art/grain.mjs",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

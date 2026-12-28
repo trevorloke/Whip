@@ -1,0 +1,40 @@
+{
+  "id": "paper-carbon",
+  "kind": "texture",
+  "title": "Carbon-copy tissue",
+  "files": [
+    {
+      "file": "paper-carbon.avif",
+      "type": "avif",
+      "quality": 94,
+      "w": 512,
+      "h": 512,
+      "bytes": 5543,
+      "cap": 12000,
+      "sha256": "6b76891c4ac3a9a262e08d66ec6449c63a6e3db7ae0a3b60cbe426d2c286cf3d"
+    },
+    {
+      "file": "paper-carbon.webp",
+      "type": "webp",
+      "quality": 96,
+      "w": 512,
+      "h": 512,
+      "bytes": 1638,
+      "cap": 12000,
+      "sha256": "47cbf8362fb3d46a5e829208b06d0b141ba710322c1642c45c3e9c3898b17cfe"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#fcfcfc",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

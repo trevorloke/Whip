@@ -1,0 +1,40 @@
+{
+  "id": "leather-green",
+  "kind": "texture",
+  "title": "Green desk leather",
+  "files": [
+    {
+      "file": "leather-green.avif",
+      "type": "avif",
+      "quality": 58,
+      "w": 512,
+      "h": 512,
+      "bytes": 25571,
+      "cap": 40000,
+      "sha256": "f555b20f2b1552b7f78b793e182e3ca2e9e50c70e7dae4e2da11715dc9def0fe"
+    },
+    {
+      "file": "leather-green.webp",
+      "type": "webp",
+      "quality": 78,
+      "w": 512,
+      "h": 512,
+      "bytes": 37374,
+      "cap": 40000,
+      "sha256": "ea166af22862182ea67e9675034b63f0b3c740a5729d0ec08b01dce90817fb41"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#1e3a2b",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

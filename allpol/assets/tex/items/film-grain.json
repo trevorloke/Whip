@@ -1,0 +1,40 @@
+{
+  "id": "film-grain",
+  "kind": "texture",
+  "title": "Film grain (the live layer over stage plates)",
+  "files": [
+    {
+      "file": "film-grain.avif",
+      "type": "avif",
+      "quality": 46,
+      "w": 256,
+      "h": 256,
+      "bytes": 10974,
+      "cap": 12000,
+      "sha256": "051ead99b4973a1f479b702068adff4fd002f743042cf0b558ee9dfdbe917c0a"
+    },
+    {
+      "file": "film-grain.webp",
+      "type": "webp",
+      "quality": 22,
+      "w": 256,
+      "h": 256,
+      "bytes": 11908,
+      "cap": 12000,
+      "sha256": "96e6c3024796de6efa181af332a834682644473d1f19ec8d3ed846fdeab9a6d9"
+    }
+  ],
+  "w": 256,
+  "h": 256,
+  "avg": "#808080",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "wood-walnut",
+  "kind": "texture",
+  "title": "Walnut (the edge band on wide screens)",
+  "files": [
+    {
+      "file": "wood-walnut.avif",
+      "type": "avif",
+      "quality": 58,
+      "w": 512,
+      "h": 512,
+      "bytes": 28972,
+      "cap": 40000,
+      "sha256": "0ec16cb0baac68020d49c0554c0d22b64a6595736159de0f67ed62e54fe1036c"
+    },
+    {
+      "file": "wood-walnut.webp",
+      "type": "webp",
+      "quality": 82,
+      "w": 512,
+      "h": 512,
+      "bytes": 32870,
+      "cap": 40000,
+      "sha256": "89f9b24355a72094378f021b512714673441a9bca82fefaa4f04f9d738fa84e7"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#4b2d1b",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "paper-kraft",
+  "kind": "texture",
+  "title": "Manila and kraft fibre (dossiers, folders, envelopes)",
+  "files": [
+    {
+      "file": "paper-kraft.avif",
+      "type": "avif",
+      "quality": 94,
+      "w": 512,
+      "h": 512,
+      "bytes": 5586,
+      "cap": 12000,
+      "sha256": "84a75e98af18395d7ae3cae31c0e3c8f81fcaf295145bc9fb209c35ca8d34148"
+    },
+    {
+      "file": "paper-kraft.webp",
+      "type": "webp",
+      "quality": 96,
+      "w": 512,
+      "h": 512,
+      "bytes": 2548,
+      "cap": 12000,
+      "sha256": "76121359a5427d02cefc1e0ecbc975e4286bad50a842a382ea17357b3f198516"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#fcfcfc",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "paper-newsprint",
+  "kind": "texture",
+  "title": "Coarse newsprint with flecks (newspapers, the telex roll)",
+  "files": [
+    {
+      "file": "paper-newsprint.avif",
+      "type": "avif",
+      "quality": 94,
+      "w": 512,
+      "h": 512,
+      "bytes": 10062,
+      "cap": 12000,
+      "sha256": "0deeee02277fa1995542e5f1261f2b324e9e9e9a20ba949aba84fae37bb95db1"
+    },
+    {
+      "file": "paper-newsprint.webp",
+      "type": "webp",
+      "quality": 96,
+      "w": 512,
+      "h": 512,
+      "bytes": 3476,
+      "cap": 12000,
+      "sha256": "27e15876b8a2a81c77f1d25fcd524cbff34461fd7883e864bb5844b6b678101d"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#fcfcfc",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

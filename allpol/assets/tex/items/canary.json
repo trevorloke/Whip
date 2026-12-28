@@ -1,0 +1,28 @@
+{
+  "id": "canary",
+  "kind": "texture",
+  "title": "Canary paper grain (the older 256 px tile, kept until its last use is removed)",
+  "files": [
+    {
+      "file": "canary.webp",
+      "type": "webp",
+      "w": 256,
+      "h": 256,
+      "bytes": 6414,
+      "cap": 8192,
+      "sha256": "09b551d11a67dd0eab7b2bc6ae36237a614f18dc9a15e6e8326a38acc1b74da7"
+    }
+  ],
+  "w": 256,
+  "h": 256,
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/art/grain.mjs",
+  "author": "AllPol project",
+  "source": "tools/art/grain.mjs",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

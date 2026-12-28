@@ -1,0 +1,40 @@
+{
+  "id": "metal-brass",
+  "kind": "texture",
+  "title": "Brushed brass (the one plate a screen may have)",
+  "files": [
+    {
+      "file": "metal-brass.avif",
+      "type": "avif",
+      "quality": 78,
+      "w": 512,
+      "h": 512,
+      "bytes": 22120,
+      "cap": 40000,
+      "sha256": "a43037d143c324b891e0e5a4ef41746f0e11d4b8bdef1a46302aff244cd001be"
+    },
+    {
+      "file": "metal-brass.webp",
+      "type": "webp",
+      "quality": 90,
+      "w": 512,
+      "h": 512,
+      "bytes": 24074,
+      "cap": 40000,
+      "sha256": "c5f151edcc75f87a9d18dde568adddd5c3e2e8ca7ab0c2a1538879599ffe42b4"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#c09a45",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

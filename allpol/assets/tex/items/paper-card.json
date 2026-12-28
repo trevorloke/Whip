@@ -1,0 +1,40 @@
+{
+  "id": "paper-card",
+  "kind": "texture",
+  "title": "Index card stock (card tabs, seat cards, the seating plan)",
+  "files": [
+    {
+      "file": "paper-card.avif",
+      "type": "avif",
+      "quality": 94,
+      "w": 512,
+      "h": 512,
+      "bytes": 4712,
+      "cap": 12000,
+      "sha256": "9f4a5b1e3a27ef26aabbc7dd0c3bfb52ffacac0cc0adfb45c90aa281a19fbf07"
+    },
+    {
+      "file": "paper-card.webp",
+      "type": "webp",
+      "quality": 96,
+      "w": 512,
+      "h": 512,
+      "bytes": 1704,
+      "cap": 12000,
+      "sha256": "6b0d1bebb82519c8db82d16f1c15f5901cebbfc000e8736c44e6ff045ce53bb1"
+    }
+  ],
+  "w": 512,
+  "h": 512,
+  "avg": "#fcfcfc",
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/tex/textures.py, tools/tex/build.mjs",
+  "author": "AllPol project",
+  "source": "tools/tex/textures.py",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

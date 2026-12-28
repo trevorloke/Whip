@@ -1,0 +1,28 @@
+{
+  "id": "bond",
+  "kind": "texture",
+  "title": "Bond paper grain (the older 256 px tile, kept until its last use is removed)",
+  "files": [
+    {
+      "file": "bond.webp",
+      "type": "webp",
+      "w": 256,
+      "h": 256,
+      "bytes": 4682,
+      "cap": 8192,
+      "sha256": "8d61a3ad206c7736cf503f76b19870348ab10b5f9a7329e7193e3a11dd14befc"
+    }
+  ],
+  "w": 256,
+  "h": 256,
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/art/grain.mjs",
+  "author": "AllPol project",
+  "source": "tools/art/grain.mjs",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}

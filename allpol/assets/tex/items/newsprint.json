@@ -1,0 +1,28 @@
+{
+  "id": "newsprint",
+  "kind": "texture",
+  "title": "Newsprint grain (the older 256 px tile, kept until its last use is removed)",
+  "files": [
+    {
+      "file": "newsprint.webp",
+      "type": "webp",
+      "w": 256,
+      "h": 256,
+      "bytes": 7404,
+      "cap": 8192,
+      "sha256": "37eb380925afb26f386c6dca9a0cd58a947f1a3752ddbdbdba45a1c8e19180b2"
+    }
+  ],
+  "w": 256,
+  "h": 256,
+  "tileable": true,
+  "how": "procedural",
+  "tool": "tools/art/grain.mjs",
+  "author": "AllPol project",
+  "source": "tools/art/grain.mjs",
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "changes": "None: made from noise by the script; no outside image",
+  "reviewed": true,
+  "made": "2026-12-28"
+}
