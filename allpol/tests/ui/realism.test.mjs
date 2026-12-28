@@ -221,3 +221,56 @@ test('with the three index files empty no slot is there: no picture, no drawing,
     await srv.close().catch(() => {});
   }
 });
+
+test('a game\'s first screens are drawn once each, and a print the library holds shows in its own person\'s file with its credit', { timeout: 180000 }, async () => {
+  const lib = JSON.parse(readFileSync(new URL('../../assets/portraits/index.json', import.meta.url), 'utf8'));
+  const ids = lib.enabled ? Object.keys(lib.portraits).filter((id) => lib.portraits[id].set !== 'pool') : [];
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const problems = [];
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage();
+    page.setDefaultTimeout(30000);
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    page.on('response', (r) => { if (r.status() >= 400 && !/\/api\//.test(r.url())) problems.push(`${r.status()} ${r.url().split('/allpol/')[1]}`); });
+    await page.addInitScript(() => { new MutationObserver(() => document.querySelector('[data-dialog-ok]')?.click()).observe(document, { childList: true, subtree: true }); });
+    await page.goto(`${srv.url}?gm=desk&seed=11`);
+    await page.waitForSelector('.ui-title');
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices }; });
+    await page.evaluate(() => { location.hash = '#new/full/5'; });
+    await page.waitForSelector('[data-action="take-oath"]');
+    await page.click('[data-action="take-oath"]');
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
+    // straight on to the index, as a player in a hurry does: it is drawn once (the print indexes were read before the
+    // game's first screen, so nothing redraws the page under the player a moment later)
+    await page.evaluate(() => {
+      globalThis.__draws = 0;
+      new MutationObserver((ms) => { if (ms.some((m) => m.target.id === 'ui-root' && m.addedNodes.length)) globalThis.__draws += 1; }).observe(document.getElementById('ui-root'), { childList: true });
+      location.hash = '#index';
+    });
+    await page.waitForSelector('.ui-index');
+    const open = () => page.evaluate(() => [...document.querySelectorAll('.ui-index details.ui-cat')].filter((d) => d.open).length);
+    const first = await open();
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => globalThis.__draws), 1, 'the index is drawn once');
+    assert.equal(await open(), first, 'and what was open on the first look stays open');
+    // every print the library holds, in its own person's file
+    for (const id of ids) {
+      await page.evaluate((h) => { location.hash = h; }, `#person/${id}`);
+      await page.waitForSelector(`.pr-dossier [data-print="${id}"] img.ap-print`);
+      await page.waitForFunction(() => { const i = document.querySelector('.pr-dossier img.ap-print'); return i && i.complete; });
+      const f = await page.evaluate(() => { const d = document.querySelector('.pr-dossier'); const i = d.querySelector('img.ap-print'); return { w: i.naturalWidth, shown: i.getBoundingClientRect().width, credit: d.querySelector('.ap-print-credit')?.textContent || '', plates: d.querySelectorAll('.m-brass').length, text: d.innerText, sideways: document.documentElement.scrollWidth > innerWidth }; });
+      assert.ok(f.w > 0 && f.shown >= 96, `${id}: the print loaded and is shown at ${f.shown} px`);
+      assert.match(f.credit, /^Photograph: \S/, `${id}: its credit is typed beneath it`);
+      assert.doesNotMatch(f.text, /generat|invented|fiction|machine|no photograph/i, `${id}: nothing says how the picture was made`);
+      assert.equal(f.plates, 1, `${id}: one brass plate`);
+      assert.equal(f.sideways, false, `${id}: nothing scrolls sideways`);
+    }
+    // a real person's file holds none, and says nothing about it
+    await page.evaluate(() => { location.hash = '#person/npc_joe_clark'; });
+    await page.waitForSelector('.pr-dossier.pr-dossier--plain');
+    assert.equal(await page.locator('.pr-dossier img, .pr-dossier .ap-print-credit').count(), 0);
+  } finally { await browser.close(); await srv.close(); }
+  assert.deepEqual(problems, []);
+});

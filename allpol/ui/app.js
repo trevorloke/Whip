@@ -84,7 +84,7 @@ function syncParties(state) {
   el.textContent = rules.join('\n');
 }
 let shownHash = null;
-let peopleAsked = false;
+let peopleAsked = null;
 export async function render() {
   // A render asked for while one is drawing (a screen's mount that has just read its saves) runs right after it.
   if (rendering) { again = true; return; }
@@ -94,6 +94,9 @@ export async function render() {
     S.route = parse();
     // every page but the title needs the world (boot draws the title before the data is in)
     if (!S.world && S.worldReady && S.route.name !== 'title') { try { await S.worldReady; } catch { return; } S.route = parse(); }
+    // the two print indexes are read once, before the first screen of a game is drawn (never at first load), so no
+    // screen is ever drawn a second time under the player's hands; a slow or failed read does not hold the game up
+    if (S.game && !peopleAsked) { peopleAsked = loadPeople().catch(() => false); await Promise.race([peopleAsked, new Promise((r) => setTimeout(r, 1200))]); S.route = parse(); }
     // a new page: strips left from the page before are cleared, and an unanswered question is a cancel
     let newPage = false;
     if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); }
@@ -105,12 +108,10 @@ export async function render() {
     if (S.game) syncParties(S.game.state);
     // the year the story stands in, for the builder, the record and the faces (a successor's 2020 is not 1979)
     { const yr = S.game ? yearOf(S.game.state) : 1979; setGameYear(yr); art.setGameYear?.(yr); }
-    // whose file holds a print is decided by role (art/people.js), from the game on screen; the two print indexes
-    // are read the first time a game is up, and the screen is drawn again only if one of them is switched on
+    // whose file holds a print is decided by role (art/people.js), from the game on screen
     if (S.game) {
       const gm = S.game;
       art.bindPeople({ state: gm.state, cardOf: (id) => card(gm.state, S.world, id) });
-      if (!peopleAsked) { peopleAsked = true; loadPeople().then((on) => { if (on) render(); }).catch(() => {}); }
     } else art.bindPeople(null);
     const root = document.getElementById('ui-root');
     const inGame = !!S.game && needsGame;

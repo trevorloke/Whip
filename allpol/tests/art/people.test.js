@@ -239,3 +239,15 @@ test('the shipped library: every print is filed under an invented person\'s own 
     else assert.equal(seen.size, 0);
   } finally { off(); }
 });
+
+test('a tab never reads as a party\'s letter code', async () => {
+  const F = await import('../../art/faces.js');
+  assert.equal(F.tabInitials('Joe Clark'), 'JC');
+  assert.equal(F.tabInitials('PC Canada Fund'), 'PF', 'an organisation takes its first and last words');
+  assert.equal(F.tabInitials('Pat Carney'), 'PCa', 'a person takes the surname\'s second letter');
+  assert.equal(F.tabInitials('Sinclair Cameron'), 'SCa');
+  for (const name of ['PC Canada Fund', 'Pat Carney', 'Sinclair Cameron', 'Réal Caouette', 'Paul Cosgrove']) {
+    const html = A.face({ id: 'x', name, party: 'PC' }, { size: 'sm' });
+    assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /\b(PC|LIB|NDP|SC|RC|BQ)\b/, name);
+  }
+});

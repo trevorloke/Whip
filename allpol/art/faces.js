@@ -112,8 +112,20 @@ const partyCls = (w) => (w.party && !w.press ? ' ap-party--' + esc(w.party) : ''
 const figAttrs = (w, size, px, cls, more = {}) => attrs({ class: `ap-face ${cls} ${sizeCls(size)}${partyCls(w)}`, 'data-person': w.id || null, style: `--ap-face:${px}px;--ap-edge:${edgeOf(w)}`, ...more });
 
 /** The typed card tab: initials in Courier Prime on card stock with a 4 px party edge. Every list uses it. */
+// A tab never reads as a party's letter code (the game never shows one): a name whose initials spell a code takes
+// the first and last words' letters instead ("PC Canada Fund" is PF), or the surname's second letter ("PCa").
+const LETTER_CODES = new Set(['PC', 'SC', 'RC', 'BQ', 'LIB', 'NDP', 'IND', 'OTH']);
+export function tabInitials(name) {
+  const ini = initials(name);
+  if (!LETTER_CODES.has(ini)) return ini;
+  const words = String(name || '').split(/[\s-]+/).filter(Boolean);
+  const last = words[words.length - 1] || '';
+  const ends = ((words[0] || '?')[0] + (last[0] || '')).toUpperCase();
+  if (words.length > 2 && !LETTER_CODES.has(ends)) return ends;
+  return ini + (last[1] || '').toLowerCase();
+}
 function tab(w, size, px, named) {
-  const ini = `<span class="ap-tab-in" aria-hidden="true">${esc(initials(w.name || ''))}</span>`;
+  const ini = `<span class="ap-tab-in" aria-hidden="true">${esc(tabInitials(w.name || ''))}</span>`;
   if (named) return `<figure${figAttrs(w, size, px, 'ap-tab ap-tab--named')}>${ini}<figcaption class="ap-tab-name">${esc(w.name || '')}</figcaption></figure>`;
   return `<figure${figAttrs(w, size, px, 'ap-tab', { role: 'img', 'aria-label': labelOf(w) })}>${ini}</figure>`;
 }
