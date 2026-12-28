@@ -73,3 +73,36 @@ for (const width of [390, 1280]) {
     } finally { await t.close(); }
   });
 }
+
+/** The same on the page itself. Only a link inside a sentence is let off: at least a dozen letters of plain text stand
+ *  round it in the same line of prose. */
+const smallOnPage = (page) => page.evaluate((press) => {
+  const inText = (el) => {
+    if (el.tagName !== 'A') return false;
+    const b = el.closest('p, li, blockquote, dd, td, figcaption, small, span:not(a span)');
+    if (!b) return false;
+    const c = b.cloneNode(true);
+    c.querySelectorAll('a, button, .ui-sr').forEach((x) => x.remove());
+    return c.textContent.replace(/[\s·›‹,|]+/g, ' ').trim().length >= 12;
+  };
+  const out = [];
+  for (const el of document.querySelectorAll(press.split(', ').map((x) => `#ui-main ${x}`).join(', '))) {
+    if (!el.checkVisibility({ checkVisibilityCSS: true }) || el.matches('.ui-sr') || (el.matches('input') && el.closest('label')) || inText(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 43.9 || r.height < 43.9) out.push(`${el.parentElement.className || el.parentElement.tagName} > ${el.className || el.tagName} "${(el.textContent || '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`);
+  }
+  return out;
+}, PRESS);
+
+test('the pages at 390: every link that stands by itself, and every key, is 44 px', { timeout: 120000 }, async () => {
+  const t = await game({ width: 390, touch: true });
+  const { page, go } = t;
+  try {
+    const thread = await page.evaluate(() => { const g = globalThis.__ALLPOL__.game.state; return Object.keys(g.threads || {}).find((id) => /^cau/.test(id)) || 'cl-welcome'; });
+    for (const hash of ['#index', '#board/commons', '#board/caucus', '#thread/cl-welcome', `#thread/${thread}`, '#pm', '#qp', '#house', '#career', '#office', '#intray', '#news', '#news/polls', '#news/hansard', '#news/radio', '#polls', '#live', '#results', '#person/npc_joe_clark', '#settings']) {
+      await go(hash, '#ui-main');
+      assert.deepEqual(await smallOnPage(page), [], hash);
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});

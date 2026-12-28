@@ -258,9 +258,12 @@ test('a new character starts from a blank builder: after a restart nothing of th
     await page.waitForSelector('.ui-life');
     assert.equal(await page.inputValue('input[data-field="name"]'), '');
     assert.equal(await page.locator('.ui-card.is-on, .ui-pill.is-on, .ui-party.is-on').count(), 0, 'nothing chosen');
-    assert.equal(await page.locator('[data-action="story-tab"][data-tab="life"].is-on').count(), 1, 'the story opens on the life');
+    assert.equal(await page.locator('.pr-coversheet').count(), 1, 'a blank personnel file until there is a name'); assert.doesNotMatch(await page.locator('.pr-coversheet').innerText(), /Hollis|Devoir/);
     await page.click('[data-field="position"][data-value="media"]');
     assert.equal(await page.inputValue('input[data-action="outlet-q"]'), '', 'the outlet search is empty');
+    await page.fill('input[data-field="name"]', 'Morag Sinclair'); await page.press('input[data-field="name"]', 'Tab');
+    await page.waitForSelector('[data-action="story-tab"]');
+    assert.equal(await page.locator('[data-action="story-tab"][data-tab="life"].is-on').count(), 1, 'the story opens on the life');
     assert.deepEqual(problems, []);
   } finally { await t.close(); }
 });

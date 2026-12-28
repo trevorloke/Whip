@@ -104,3 +104,37 @@ test('End the turn: the key is down and the curtain painted within 100 ms of the
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('every page of the news has one level-one heading, and arriving there puts the focus on it', { timeout: 120000 }, async () => {
+  const t = await game({ width: 390 });
+  const { page, go } = t;
+  try {
+    for (const hash of ['#news', '#news/tv', '#news/radio', '#news/hansard', '#news/gossip', '#news/polls', '#news/wire', '#news/clippings']) {
+      await go(hash, '#ui-main');
+      const r = await page.evaluate(() => { const e = document.activeElement; return { h1: document.querySelectorAll('#ui-main h1').length, on: e.tagName, inside: !!e.closest('#ui-main') }; });
+      assert.deepEqual(r, { h1: 1, on: 'H1', inside: true }, hash);
+    }
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});
+
+test('a key goes down under the finger and comes up again, without waiting for :active', { timeout: 60000 }, async () => {
+  const t = await game({ width: 390, touch: true });
+  const { page, go, context } = t;
+  try {
+    await go('#index', '.ui-boards');
+    const key = page.locator('.pr-plate .ui-btn:visible').first();
+    const b = await key.boundingBox();
+    const cdp = await context.newCDPSession(page);
+    const down = () => key.evaluate((e) => ({ on: e.classList.contains('is-down'), moved: getComputedStyle(e).transform !== 'none' }));
+    const point = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await page.waitForTimeout(120);
+    assert.deepEqual(await down(), { on: true, moved: true }, 'held down');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + 140 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await page.waitForTimeout(320);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.is-down[data-down], [data-down]').length), 0, 'nothing stays down when the finger slides away');
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});

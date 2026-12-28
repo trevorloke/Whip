@@ -106,9 +106,9 @@ test('pink slips: one at a time on the rail, queued, held back by a staged momen
     assert.match(await page.locator('.ui-toast:not(.is-out)').innerText(), /First telegram/);
     // it is laid on the rail's lower edge, not over the bottom of the page; pink stock with a shadow, typed
     await page.evaluate(() => Promise.all(document.querySelector('.ui-toast').getAnimations().map((a) => a.finished)));
-    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = document.querySelector('.pr-plate').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('.ui-toast')); const x = document.querySelector(".ui-toast-x").getBoundingClientRect(), k = document.querySelector(".pr-strip")?.getBoundingClientRect(); const keys = !!k?.height && k.top - h.bottom < 20; return { top: s.top, bottom: s.bottom, keys, x: !k || x.bottom <= k.top + 14, under: h.bottom, right: s.right, left: s.left, font: cs.fontFamily, bg: cs.backgroundColor, shadow: cs.boxShadow !== 'none', border: cs.borderTopWidth }; });
-    assert.ok(pos.keys ? pos.bottom <= pos.under + 12 && pos.bottom > pos.under : pos.top >= pos.under - 10 && pos.top <= pos.under + 4, `the slip lies on the rail (${JSON.stringify(pos)})`);
-    assert.equal(pos.x, true, "its close key is not over a key of the strip");
+    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = document.querySelector('.pr-plate').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('.ui-toast')); const x = document.querySelector(".ui-toast-x").getBoundingClientRect(), k = document.querySelector(".pr-strip")?.getBoundingClientRect(); const edge = k?.height ? k.bottom : h.bottom; return { top: s.top, bottom: s.bottom, x: Math.min(s.top, x.top) >= edge, edge, right: s.right, left: s.left, font: cs.fontFamily, bg: cs.backgroundColor, shadow: cs.boxShadow !== 'none', border: cs.borderTopWidth }; });
+assert.ok(pos.top >= pos.edge - 2 && pos.top <= pos.edge + 14, `the slip hangs from the rail's lower edge, below the strip of keys (${JSON.stringify(pos)})`);
+    assert.equal(pos.x, true, 'nothing of it is over the strip');
     assert.match(pos.font, /Courier Prime/); assert.equal(pos.shadow, true); assert.equal(pos.border, '0px');
     const [r0, g0, b0] = pos.bg.match(/\d+/g).map(Number); assert.ok(r0 > g0 + 20 && b0 > 150, `pink stock (${pos.bg})`);
     assert.ok(pos.left >= 0 && pos.right <= 390.5, 'the strip fits the screen');
@@ -122,9 +122,9 @@ test('pink slips: one at a time on the rail, queued, held back by a staged momen
     // the queue moves on: the second takes the first one's place
     await page.waitForFunction(() => /Second telegram/.test(document.querySelector('.ui-toast:not(.is-out)')?.innerText || ''), null, { timeout: 6000 });
     assert.equal(await page.locator('.ui-toast:not(.is-out)').count(), 1);
-    // a strip never takes a click meant for the page: the key under it still works
-    const hit = await page.evaluate(() => { const s = document.querySelector('.ui-toast-text').getBoundingClientRect(); const e = document.elementFromPoint(s.left + 20, s.top + 8); return !!e && !e.closest('.ui-toast'); });
-    assert.equal(hit, true, 'the strip lets clicks through to the page');
+    // a press on the pink paper is the slip's own: it puts the slip away, and never reaches the key under it
+    const hit = await page.evaluate(() => { const s = document.querySelector('.ui-toast:not(.is-out) .ui-toast-text').getBoundingClientRect(); const e = document.elementFromPoint(s.left + 20, s.top + 8); return !!e?.closest('.ui-toast'); });
+    assert.equal(hit, true, 'the slip takes the press that lands on it');
     // a route change clears what the last page left behind (after a moment, so it is not the click's own strip)
     await page.waitForTimeout(900);
     await page.evaluate(() => { location.hash = '#house'; });
@@ -164,4 +164,27 @@ test('no confirm() is left in the interface code', async () => {
   const walk = (u) => readdirSync(u).flatMap((n) => { const c = new URL(n + (statSync(new URL(n, u)).isDirectory() ? '/' : ''), u); return c.href.endsWith('/') ? walk(c) : [c]; });
   const bad = walk(root).filter((u) => u.href.endsWith('.js') && !u.href.endsWith('/kit/dialog.js')).filter((u) => /(^|[^\w.])(window\.)?confirm\(/.test(readFileSync(u, 'utf8').replace(/confirmDialog\(/g, '')));
   assert.deepEqual(bad.map((u) => u.href.split('/ui/')[1]), []);
+});
+
+test('a slip of four lines while the Wire is up leaves the Wire and every key of the strip in sight at 390', async () => {
+  const t = await start(390);
+  const { page } = t;
+  try {
+    await page.evaluate(async () => { await globalThis.__ALLPOL__.game.holdWeek(); globalThis.__ALLPOL__.game.nextWeek(); });
+    await go(page, '#office', '.ui-office');
+    await page.waitForSelector('.ui-wire');
+    await page.waitForFunction(() => !document.querySelector('.ui-toast'), null, { timeout: 20000 });
+    await page.evaluate(async () => { (await import(new URL('ui/core.js', location.href))).toast('The riding association telephoned twice, the whip would like a word before the bells, a reporter is waiting on line two, and the mill has sent its brief for Thursday.', { ms: 20000 }); });
+    await page.waitForSelector('.ui-toast');
+    await page.evaluate(() => Promise.all(document.querySelector('.ui-toast').getAnimations().map((a) => a.finished)));
+    const r = await page.evaluate(() => {
+      const s = document.querySelector('.ui-toast').getBoundingClientRect(), text = document.querySelector('.ui-toast-text');
+      const covered = [...document.querySelectorAll('.ui-wire, .pr-strip a, .pr-strip button, .pr-plate .ui-btn')].filter((e) => e.checkVisibility()).filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > s.top && b.top < s.bottom && b.right > s.left && b.left < s.right; }).map((e) => e.className);
+      const end = [...document.querySelectorAll('.k-act')].find((e) => e.checkVisibility()), b = end.getBoundingClientRect();
+      return { lines: Math.round(text.scrollHeight / parseFloat(getComputedStyle(text).lineHeight)), covered, end: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('.k-act') === end };
+    });
+    assert.ok(r.lines >= 3, `a long slip (${r.lines} lines)`);
+    assert.deepEqual(r.covered, [], 'nothing of the shell is under it');
+    assert.equal(r.end, true, 'End the turn can be pressed');
+  } finally { await t.close(); }
 });

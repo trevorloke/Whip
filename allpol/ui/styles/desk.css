@@ -676,3 +676,16 @@ a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: un
 .ui-main .ui-live-list a:hover, .ui-main .ui-live-list a:hover span { background: none; color: var(--p-red); } .ui-main .ui-live-list a:hover b { text-decoration-color: currentColor; }
 .ui-main .ui-live-cand { align-items: start; padding: 16px; border: 0; background: var(--p-bond) var(--m-paper) 0 0 / 512px 512px; background-blend-mode: multiply; box-shadow: var(--sh-1); }
 .ui-party b { padding-inline: 4px; margin-inline: -8px; font-size: 14px; overflow-wrap: normal; }
+
+/* ---- a finger's worth: a link that stands by itself is 44 px high on a phone. Links inside a sentence are text. ---- */
+@media (max-width: 999px), (pointer: coarse) {
+  .ui-main .ui-more-link { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; } .ui-main .ui-more-link > a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  .ui-main .ui-kicker > a, .ui-settings .ui-kicker > a, .ui-main .ui-back { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -14px; }
+  .ui-main .ui-subboards.pr-brow-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; } .ui-main .ui-subboards.pr-brow-sub > span:not(.pr-brow-subk) { display: none; }
+  .ui-main .ui-subboards.pr-brow-sub a, .ui-main .pr-subrow li > a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; }
+  .ui-main .pr-author .ui-name { display: inline-block; padding-block: 12px; margin-block: -12px; } .ui-main .ui-sig-bio > a, .ui-main .ui-crumbs ol > li > a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; margin-block: -12px; }
+  .ui-main .ui-trow-title, .ui-main .np-obj h3 a { padding-block: 12px; margin-block: -12px; }
+  .ui-main .pr-calling b > a, .ui-main .ui-board-latest a, .ui-main .pr-brow-last a { padding-block: 14px; }
+  .ui-main :is(h2, h3, h4) > a:only-child:not(.ui-trow-title) { display: inline-block; padding-block: 13px; margin-block: -13px; }
+  .ui-main .ui-news > a { display: inline-flex; align-items: center; min-height: 44px; }
+}
