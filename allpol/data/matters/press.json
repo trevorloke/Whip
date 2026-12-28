@@ -24,7 +24,7 @@
         "id": "correction", "size": "short", "day": null, "place": "home", "thing": null, "side": null,
         "says": [
           "You gave me a straight answer. So here's the correction from May. Check it.",
-          "I've had it in my drawer since May. I wanted to see if you'd ask.",
+          "I've had your correction in my drawer since May. I wondered if you'd ask.",
           "An editor who can't say sorry is only a printer. Sit down. I'm practising."
         ],
         "wants": "two hundred words from you every month, on page four, with your own name on them",
@@ -39,13 +39,13 @@
         "id": "answers", "size": "half", "day": null, "place": "home", "thing": null, "side": null,
         "says": [
           "I've two pages of letters to you, and nothing from you. It looks odd.",
-          "One of them is from my mother. She'd like an answer too.",
+          "One of your letters is from my mother. She'd like an answer too.",
           "They've started answering each other. You'd better come in."
         ],
         "wants": "you at the paper for a day, answering every letter yourself",
         "gives": "a day, an inky sleeve, and no sentence with \"in due course\" in it",
         "loses": "Two pages of questions go in with no answers under them.",
-        "yes": { "did": "You answered all of them, and {Name}'s mother twice.", "to": "egg_sandwich" },
+        "yes": { "did": "You answered all the letters, and {Name}'s mother twice.", "to": "egg_sandwich" },
         "word": { "did": "{Name}'s mother has written again, to ask which day.", "to": "egg_sandwich" },
         "no": { "did": "{Name} printed the letters with three blank lines under each.", "to": "egg_sandwich" },
         "left": { "did": "{rival} answered the letters. All of them.", "to": "egg_sandwich" }
@@ -60,10 +60,10 @@
         "wants": "you to have lunch with the one who comes after {him}",
         "gives": "one lunch, eaten at a desk",
         "loses": "The new one will learn about you from the clippings.",
-        "yes": { "did": "The new one asked you fourteen questions. {Name} ate both sandwiches and said nothing.", "to": null },
-        "word": { "did": "{Name} wrote you in the new one's book, in ink, with a blank for the day.", "to": "egg_sandwich" },
-        "no": { "did": "{Name} left the new one your file. {He} tidied it a little first.", "to": null },
-        "left": { "did": "The new one's first story has you down as the member from Halifax.", "to": null }
+        "yes": { "did": "The new editor asked you fourteen questions. {Name} ate both sandwiches and said nothing.", "to": null },
+        "word": { "did": "{Name} wrote you in the new editor's book, in ink, with a blank for the day.", "to": "egg_sandwich" },
+        "no": { "did": "{Name} left the new editor your file. {He} tidied it a little first.", "to": null },
+        "left": { "did": "The new editor's first story has you down as the member from Halifax.", "to": null }
       }
     ],
     "echo": { "after": [8, 26], "by": "press", "says": "There's a front page in a drawer at the paper that never ran. You're on it." }

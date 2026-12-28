@@ -18,7 +18,7 @@
         "yes": { "did": "The port report opens with the docks, in your words. {Name} read it aloud to the printer.", "to": "eleven_pages" },
         "word": { "did": "{Name} asked the printer to wait for you. Nobody there could remember being asked.", "to": "eleven_pages" },
         "no": { "did": "{Name} wrote the first line {himself}. It has four commas. The docks come after the last one.", "to": "page_forty" },
-        "left": { "did": "{Name} waited until six, and sent it off with last year's first line.", "to": "page_forty" }
+        "left": { "did": "{Name} waited until six, and sent the report off with last year's first line.", "to": "page_forty" }
       },
       {
         "id": "eleven_pages", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
@@ -31,14 +31,14 @@
         "gives": "two evenings, and the goodwill of a railway",
         "loses": "Eleven pages say that you are wrong, and none says that you are not.",
         "yes": { "did": "Your one page is stapled to the front of the railway's eleven.", "to": "twentieth" },
-        "word": { "did": "{Name} told the railway that it was under review. {He} did not enjoy saying it.", "to": "twentieth" },
+        "word": { "did": "{Name} told the railway that your first line was under review. {He} did not enjoy saying it.", "to": "twentieth" },
         "no": { "did": "{Name} put the eleven pages in the file, and kept the calendar.", "to": "twentieth" },
         "left": { "did": "The first line was changed on Thursday. {Name} sent you both versions.", "to": "twentieth" }
       },
       {
         "id": "page_forty", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
         "says": [
-          "It was tabled on Tuesday. Twelve people were given copies. I have found ten.",
+          "The report was tabled on Tuesday. Twelve people were given copies. I have found ten.",
           "There is a second printing. Nobody has ever asked for one. I am asking.",
           "Your port is on page forty, between the grain and the appendix."
         ],

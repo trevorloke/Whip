@@ -11,7 +11,7 @@ const REST = { ...M.fill, day: 'Thursday', Day: 'Thursday', member: 'Mr. Truax',
 const all = Object.entries(voices).flatMap(([k, v]) => v.lines.map((l) => ({ k, by: v.by, ...l })));
 
 // What batch G3 writes into this file, so that the list is in one place. A situation that is there already is not on it.
-const STILL_TO_COME = ['notice.nomination', 'notice.report', 'notice.supper', 'notice.poll', 'notice.nothing', 'bet.vote', 'bet.rival', 'bet.stays', 'bet.file', 'bet.press', 'bet.reelection', 'story.house', 'story.riding', 'story.loss', 'story.quiet', 'next.step', 'count.fetch_yes', 'count.fetch_no', 'count.pair', 'word.later'];
+const STILL_TO_COME = ['notice.nomination', 'notice.report', 'notice.supper', 'notice.poll', 'notice.nothing', 'bet.vote', 'bet.rival', 'bet.stays', 'bet.file', 'bet.press', 'bet.reelection', 'story.house', 'story.riding', 'story.loss', 'story.quiet', 'next.step', 'count.promise_with', 'count.promise_hold', 'count.fetch_yes', 'count.fetch_no', 'count.pair', 'word.later'];
 
 test('every situation has a line in each of the eight manners, and says when it is used', () => {
   assert.ok(Object.keys(voices).length >= 40);

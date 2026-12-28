@@ -166,9 +166,9 @@ test('December: the names on the card are of three parties, want different thing
   assert.ok(new Set(list.map((m) => m.wants[0])).size >= 4, 'and they do not all want the same');
   for (const m of list) {
     for (const k of m.wants) for (const f of ['ask', 'promise_away', 'offer']) assert.ok(m[f][k], `${m.name}: ${f}.${k}`);
-    for (const k of ['argue_yes', 'argue_no', 'promise_near', 'promise_no', 'press_yes', 'press_no', 'door', 'heard']) assert.ok(m[k], `${m.name}: ${k}`);
+    for (const k of ['argue_yes', 'argue_no', 'promise_with', 'promise_hold', 'promise_near', 'promise_no', 'press_yes', 'press_no', 'door', 'heard']) assert.ok(m[k], `${m.name}: ${k}`);
     if (m.bar) assert.ok(m.bar_line && m[m.bar], `${m.name}: what he will not have done to him`);
-    assert.ok(m.bells.away && m.bells.against, m.name); assert.match(m.heard, /Kerr/);
+    assert.ok(m.bells.with && m.bells.away && m.bells.against, m.name); assert.match(m.heard, /Kerr/);
   }
   const all = strings(M.members).filter(([k]) => !/\.(party|bar|sex|wants\.\d)$|place$/.test(k)).map(([, l]) => l);
   assert.equal(new Set(all).size, all.length, `twice: ${all.filter((x, i) => all.indexOf(x) !== i)}`);
@@ -179,7 +179,7 @@ test('December: the folders bet, the morning tells it, and somebody asks for the
     assert.equal(F.folders.length, 2);
     for (const f of F.folders) for (const k of ['says', 'up', 'down', 'bet']) assert.ok(k === 'bet' ? f.bet.line && f.bet.right && f.bet.wrong : f[k], `${f.aide}: ${k}`);
   }
-  assert.ok(M.fortnights.recess.asks.some((a) => a.last && /^Last time I ask\./.test(a.says)));
+  assert.ok(M.fortnights.recess.asks.some((a) => a.last && a.going === 'Last time I ask.' && !/Last time/.test(a.says)));
   assert.ok(M.fortnights.vote.slips.some((s) => s.who === 'parsons'), 'and she warned you a fortnight before');
   for (const p of Object.keys(M.cast)) assert.match(M.morning.last_time[p], /^Last time I ask[.,]/, p);
   for (const o of ['stands', 'falls']) for (const k of ['result', 'changed', 'same', 'idle', 'your_vote']) assert.ok(M.morning.vote[o][k], `${o}.${k}`);

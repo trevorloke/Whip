@@ -12,6 +12,9 @@
     "good, flat, missed": "On a step with a day: how the day itself went. The four outcomes say what the person did about it. 'missed' is for a yes or a word that you did not turn up for; whoever leaves the card alone reads 'left' and not 'missed'.",
     "Name": "How the player speaks of the person: Mr. Ernst, Miss Vail, or a first name for somebody who works for him.",
     "day": "A day of the week. The engine gives it, as it gives the clash.",
+    "right, wrong": "On a folder's bet: what follows the words 'Louise was right.' on the morning page. The bet itself is one plain sentence that turns out true or not, whatever the player did.",
+    "one sentence at a time": "The desk shows the first sentence of an opening, so the first sentence is the thing that nobody else has. An outcome is read a fortnight after the card and alone, so it names what it is about.",
+    "last, going": "On an ask of December: whoever leaves if it is no again. A page shows 'going' as the sign that everybody knows, so the opening does not say it a second time.",
     "months, ridings": "In 'fits': the months or the ridings that a matter belongs to."
   }
 }

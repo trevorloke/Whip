@@ -8,7 +8,7 @@
       {
         "id": "names", "size": "evenings", "day": null, "place": "hill", "thing": null, "side": null,
         "says": [
-          "I told them upstairs we had it. I'd counted the same man twice. Take five names.",
+          "I'd counted the same man twice. So we're one short. Take these five names.",
           "Five of theirs haven't made up their minds. They hang up on me. They know me.",
           "I've done the count in ink four times and it won't come out. Ring five people."
         ],
@@ -30,10 +30,10 @@
         "wants": "you to bring a sick member from the hospital, and sit with him until the bells",
         "gives": "an afternoon behind a wheelchair, and your lunch",
         "loses": "There is a man in a hospital bed, and {he} is one vote short.",
-        "yes": { "did": "The man voted in his slippers. {Name} held the elevator for him, and let nobody else in.", "to": null },
-        "word": { "did": "{Name} sent a taxi. The patient sent it back. He says he was promised you.", "to": null },
-        "no": { "did": "{Name} wheeled him in {himself} and hit every door frame. The patient kept count.", "to": null },
-        "left": { "did": "The man got as far as the hospital door in his pyjamas. Nobody was there.", "to": "question_mark" }
+        "yes": { "did": "The man in plaster voted in one slipper. {Name} held the elevator for him, and let nobody else in.", "to": null },
+        "word": { "did": "{Name} sent a taxi for the man in plaster. He sent it back. He says he was promised you.", "to": null },
+        "no": { "did": "{Name} wheeled the patient in {himself}, and hit every door frame. The patient kept count.", "to": null },
+        "left": { "did": "The man in plaster got as far as the hospital door, in his pyjamas. Nobody was there.", "to": "question_mark" }
       },
       {
         "id": "next_vote", "size": "evenings", "day": null, "place": "hill", "thing": null, "side": null,

@@ -55,7 +55,7 @@ const out = [];
 const say = (s = '') => out.push(s);
 function printAsk(D, a) {
   say(`  ${a.name}, ${a.does}. ${a.last ? 'Going' : a.trust}: ${a.why}.`);
-  say(`    "${a.says}"`);
+  say(`    ${a.last ? '"Last time I ask." ' : ''}"${a.says}"`);
   say(`    ${a.w.He} wants ${a.wants}.`);
   say(`    You give ${a.gives}. ${a.hours} hours.${a.date ? ` ${a.date}.` : ''}`);
   say(`    [if somebody else gets the hours] ${a.loses}`);

@@ -45,7 +45,7 @@
         "wants": "two days of you at {his} kitchen table, answering letters",
         "gives": "two days of your own, and the trip there and back",
         "loses": "There are two hundred letters on {his} table, and one chair.",
-        "yes": { "did": "You and {Name} answered sixty. {He} has begun the next one without you.", "to": "wharf" },
+        "yes": { "did": "You and {Name} answered sixty letters. {He} has begun the next one without you.", "to": "wharf" },
         "word": { "did": "{Name} has put the letters in the bread box until you come.", "to": "wharf" },
         "no": { "did": "{Name} sent two hundred people the same card. It has a wharf on it.", "to": "wharf" },
         "left": { "did": "{Name} burned the letters in the stove on Sunday, one at a time, after reading each.", "to": "spell" }
@@ -60,10 +60,10 @@
         "wants": "you to come and talk to {him} before {he} posts the letter",
         "gives": "a day, the trip, and something better to say than \"don't\"",
         "loses": "The letter is stamped. It is on {his} hall table.",
-        "yes": { "did": "{Name} lit the stove with it. {He} says it caught on the first match.", "to": "wharf" },
+        "yes": { "did": "{Name} lit the stove with the letter. {He} says it caught on the first match.", "to": "wharf" },
         "word": { "did": "{Name} has put the letter behind the clock until you come.", "to": "spell" },
-        "no": { "did": "{Name} asked you how to spell \"regret\" as well, and then posted it.", "to": null },
-        "left": { "did": "{Name} posted it on Monday, and went out to paint the boat.", "to": null }
+        "no": { "did": "{Name} asked you how to spell \"regret\" as well, and then posted the letter.", "to": null },
+        "left": { "did": "{Name} posted the letter on Monday, and went out to paint the boat.", "to": null }
       },
       {
         "id": "january", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,
@@ -77,7 +77,7 @@
         "loses": "{He} is down to speak next week, and the timer keeps ringing.",
         "yes": { "did": "The egg timer rang, and {Name} had already sat down.", "to": "wharf" },
         "word": { "did": "{Name} let a man with a shorter speech go first.", "to": "january" },
-        "no": { "did": "{Name} cut it {himself}, with scissors. It makes sense in places.", "to": "wharf" },
+        "no": { "did": "{Name} cut the speech {himself}, with scissors. It makes sense in places.", "to": "wharf" },
         "left": { "did": "The timer rang while {Name} was still on the weather. {He} thanked it, and sat down.", "to": "spell" }
       },
       {
@@ -91,9 +91,9 @@
         "gives": "one lunch hour in {his} office",
         "loses": "{He} will have to try it on the wall again.",
         "yes": { "did": "You stopped {Name} once, at minute eight. {He} crossed out the gulls.", "to": null },
-        "word": { "did": "{Name} has written a third one while {he} waits.", "to": "wharf" },
-        "no": { "did": "{Name} tried it on the man who empties the ashtrays, who has asked for a copy.", "to": null },
-        "left": { "did": "{Name} gave it as it was. There were a good many gulls.", "to": null }
+        "word": { "did": "{Name} has written a third speech while {he} waits.", "to": "wharf" },
+        "no": { "did": "{Name} tried the new speech on the man who empties the ashtrays, who has asked for a copy.", "to": null },
+        "left": { "did": "{Name} gave the wharf speech as it was. There were a good many gulls.", "to": null }
       }
     ],
     "echo": { "after": [8, 26], "by": "caucus", "says": "They still go quiet when {Name} gets up. That's on account of Ida." }
