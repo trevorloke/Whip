@@ -3,7 +3,7 @@
 // nothing at all is different in a game that plays by the old ones.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { game, asPosition, fortnights, getWorld, ARCH } from './_helpers.js';
 import { newGame, importSave, loadGame, applyArchetype } from '../../engine/api.js';
 import { checkInvariants } from '../../engine/state.js';
@@ -86,6 +86,15 @@ test('opening a game adds what is missing and touches nothing else, however ofte
     assert.deepEqual(without(s).npcs, without(g.state).npcs);
     assert.equal(!!s.player.claims, rules === 'new', 'opening a game never turns the new rules on');
   }
+});
+
+test('the seven places are called once each, in their order, and from nowhere but the turn and the continuity', () => {
+  const read = (f) => readFileSync(new URL(`../../engine/${f}`, import.meta.url), 'utf8').replace(/^\s*(?:\/\/|\*).*$/gm, '');
+  const called = (f) => [...read(f).matchAll(/\bplace\((\d)/g)].map((m) => +m[1]);
+  assert.deepEqual(called('turn.js'), [1, 2, 5, 3, 4]);
+  assert.deepEqual(called('continuity.js'), [6, 7]);
+  const others = readdirSync(new URL('../../engine/', import.meta.url), { recursive: true }).filter((f) => f.endsWith('.js') && !['turn.js', 'continuity.js', 'steps.js'].includes(f));
+  assert.deepEqual(others.filter((f) => /\bplace\(\d/.test(read(f))), []);
 });
 
 // ------------------------------------------------------------------------------------------------ the new rules

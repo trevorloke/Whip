@@ -11,6 +11,7 @@
 //   7      after it is counted, before a government is formed: seat, posts and rivals follow the result
 //   end    after the second week: what people did, the calendar, the next deal, the morning page
 //
+// The numbers are names. In a week they come in the order 1, 2, 5, 3, 4, 6, 7: the bells ring before the posts are filled.
 // None of it happens in a game with the old rules: newWeek(state) answers that one question, everywhere.
 import { newWeek } from './rules/claims.js';
 import * as level from './rules/level.js';
