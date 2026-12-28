@@ -109,13 +109,13 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3200x1800 px of that copy (from 200,545); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. An American party convention of 1956, cut so that no sign, portrait or flag of it is in the picture. Cropped to 16:9 (3200x1800 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2080x1170 px of that copy (from 433,1187); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. An American party convention of 1956. Its bunting and portraits are left out by the cut, and no flag can be made out in it; the small placards of the delegations, which cannot be read, are left in. Cropped to 16:9 (2080x1170 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1956-08",
           "files": [
-            "event-convention-hall-1920.75927021.avif",
-            "event-convention-hall-1280.311f336f.avif",
-            "event-convention-hall-640.07c82270.avif",
-            "event-convention-hall-1280.aa754995.webp"
+            "event-convention-hall-1920.3b384923.avif",
+            "event-convention-hall-1280.6e7a6617.avif",
+            "event-convention-hall-640.552e49f5.avif",
+            "event-convention-hall-1280.35e0e9d4.webp"
           ]
         },
         {
@@ -128,13 +128,13 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3540x1991 px of that copy (from 40,250); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2 --heal 1256,714,177,142 --heal 1595,675,264,214,-382,0 --heal 480,724,280,186,731,0 --heal 3034,634,436,336,-605,15: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The station's sign on two monitors is made blank, and a man's face on two others is covered with the picture of the monitor beside it. Cropped to 16:9 (3540x1991 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3480x1957 px of that copy (from 65,264); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2 --heal 1256,714,177,142 --heal 1595,675,264,214,-382,0 --heal 480,724,280,186,731,0 --heal 3034,634,436,336,-605,15: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The station's sign on two monitors is made blank, and a man's face on two others is covered with the picture of the monitor beside it. Cropped to 16:9 (3479x1957 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1969-11-25",
           "files": [
-            "event-debate-studio-1920.ec57d660.avif",
-            "event-debate-studio-1280.2fdd013a.avif",
-            "event-debate-studio-640.16be953d.avif",
-            "event-debate-studio-1280.c95d6dd6.webp"
+            "event-debate-studio-1920.0cc932a0.avif",
+            "event-debate-studio-1280.6c5e7c2f.avif",
+            "event-debate-studio-640.1e38c335.avif",
+            "event-debate-studio-1280.9fba8efc.webp"
           ]
         },
         {
@@ -166,7 +166,7 @@
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 3600x2025 px of that copy (from 30,230); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. It stands for a counting hall, not for a place in Canada. Cropped to 16:9 (3600x2025 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "Cut to 3600x2025 px of the archive's scan (from 30,230); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The count of the European election, Amsterdam. It stands for a counting hall, not for a place in Canada. Cropped to 16:9 (3600x2025 at 0,0); a second 780x975 crop for phones; resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1979-06-11",
           "files": [
             "event-election-night-1920.ee5d299c.avif",
@@ -179,20 +179,20 @@
         {
           "id": "event-hq-concession",
           "kind": "picture",
-          "title": "Overzicht congreszaal, RAI, Amsterdam (the congress hall)",
+          "title": "Nationaal congres Jehova-getuigen in de RAI te Amsterdam, overzicht Congreszaal (national congress of Jehovah's Witnesses in the RAI, Amsterdam: the congress hall)",
           "author": "Joop van Bilsen / Anefo (Nationaal Archief, The Hague)",
           "source": "http://hdl.handle.net/10648/aaf6aab0-d0b4-102d-bcf8-003048976d84",
           "licence": "CC0 1.0",
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 4560x2565 px of that copy (from 400,1400); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The banner of the congress held there is left out by the cut. Cropped to 16:9 (4560x2565 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "Cut to 1943x1093 px of the archive's scan (from 1920,2872); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the empty chairs: of the people at the congress only two pairs of legs are left, dark behind the chairs at the upper left, and its banner is outside the cut. It stands for an empty hall, not for that congress. Cropped to 16:9 (1943x1093 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1966-08-17",
           "files": [
-            "event-hq-concession-1920.b00fa6cf.avif",
-            "event-hq-concession-1280.552f4ebd.avif",
-            "event-hq-concession-640.ab65176c.avif",
-            "event-hq-concession-1280.3004af40.webp"
+            "event-hq-concession-1920.9c2d9de3.avif",
+            "event-hq-concession-1280.30b2185a.avif",
+            "event-hq-concession-640.dc558836.avif",
+            "event-hq-concession-1280.c5dcef2e.webp"
           ]
         },
         {
@@ -205,7 +205,7 @@
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 2560x1440 px of that copy (from 40,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph; the archive gives no date. Cropped to 16:9 (2560x1440 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "Cut to 2560x1440 px of the archive's scan (from 40,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph; the archive gives no date. Cropped to 16:9 (2560x1440 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": null,
           "files": [
             "event-press-hall-1920.079fc032.avif",
@@ -393,13 +393,12 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy, not the original file. Cut to 3619x2036 px of that copy (from 0,700); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.1 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The bar is not named at the source. Cropped to 16:9 (3619x2036 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 1574x886 px of that copy (from 2045,1247); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.1 --halation 0.4 --exposure -0.8: levels, halation, the stock's curves, a slight fall-off of light). The bar is not named at the source. Its etched glass panels, a designer's work, are left out by the cut. Cropped to 16:9 (1574x885 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "between 1980 and 1990",
           "files": [
-            "inst-press-club-1920.5599ceab.avif",
-            "inst-press-club-1280.ba1b41f4.avif",
-            "inst-press-club-640.bc75d5ba.avif",
-            "inst-press-club-1280.19ced4a9.webp"
+            "inst-press-club-1280.b52a5d42.avif",
+            "inst-press-club-640.2e3cdfd8.avif",
+            "inst-press-club-1280.acc57149.webp"
           ]
         },
         {
@@ -486,13 +485,13 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy, not the original file. Cut to 3573x2010 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The restaurant is not named at the source. Cropped to 16:9 (3573x2010 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 2896x1628 px of that copy (from 260,941); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The restaurant is not named at the source. A painting on the far wall and a photograph behind the glass doors, other people's works, are left out by the cut. Cropped to 16:9 (2894x1628 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "between 1980 and 1990",
           "files": [
-            "place-backroom-booth-1920.841dfc1b.avif",
-            "place-backroom-booth-1280.f64d2805.avif",
-            "place-backroom-booth-640.3347a5fa.avif",
-            "place-backroom-booth-1280.f866063d.webp"
+            "place-backroom-booth-1920.ffb4eb3e.avif",
+            "place-backroom-booth-1280.e0cd06f1.avif",
+            "place-backroom-booth-640.c8e7e58d.avif",
+            "place-backroom-booth-1280.7b4c085a.webp"
           ]
         },
         {
@@ -630,14 +629,14 @@
         {
           "id": "place-hot-room",
           "kind": "picture",
-          "title": "Reporters in press room observe the first presidential debate on television, Philadelphia, Pennsylvania",
+          "title": "Reporters in a press room watch the first presidential debate on television, Philadelphia, Pennsylvania",
           "author": "Marion S. Trikosko, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
           "source": "https://www.loc.gov/item/2005684043/",
           "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2690x1513 px of that copy (from 520,1680); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A press room in Philadelphia; the screens in the room are outside the part used. Cropped to 16:9 (2690x1513 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2690x1513 px of that copy (from 520,1680); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A press room in Philadelphia; the screens in the room are outside the part used. The title is ours: the record's names two politicians, who are not in the cut. Cropped to 16:9 (2690x1513 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1976-09-23",
           "files": [
             "place-hot-room-1920.7f54ba04.avif",
@@ -844,7 +843,7 @@
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
           "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 3500x1969 px of that copy (from 30,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A magazine's booth in a press room in Washington, D.C.; it stands for a party's back room. Cropped to 16:9 (3500x1969 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
-          "date": "1961",
+          "date": "1961-04-05",
           "files": [
             "room-backroom-1920.996ca96d.avif",
             "room-backroom-1280.9e25217d.avif",
@@ -862,13 +861,13 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy, not the original file. Cut to 3583x2015 px of that copy (from 0,420); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The building is not named at the source. Cropped to 16:9 (3583x2015 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 2519x1417 px of that copy (from 1064,644); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The building is not named at the source. A framed print on the left wall, somebody else's work, is left out by the cut. Cropped to 16:9 (2519x1417 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "between 1980 and 1990",
           "files": [
-            "room-boardroom-1920.4bbbaaec.avif",
-            "room-boardroom-1280.2ab9d3ca.avif",
-            "room-boardroom-640.3e5aff17.avif",
-            "room-boardroom-1280.eec84562.webp"
+            "room-boardroom-1920.72c0a07e.avif",
+            "room-boardroom-1280.3f69f552.avif",
+            "room-boardroom-640.80a98d8a.avif",
+            "room-boardroom-1280.10db81bd.webp"
           ]
         },
         {
@@ -881,13 +880,13 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2130x1198 px of that copy (from 57,272); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A legislator's mail desk in Washington, D.C.; the person at the desk is outside the part used. Cropped to 16:9 (2130x1198 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2130x1198 px of that copy (from 57,272); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2 --exposure -1.2 --burn 0.3,1.8: levels, halation, the stock's curves, a slight fall-off of light). Printed darker, the foot of the picture most of all. A black and white photograph. A legislator's mail desk in Washington, D.C.; the person at the desk is outside the part used. The title is shortened: the record's also names the senator whose office it was. Cropped to 16:9 (2130x1198 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1974-02-27",
           "files": [
-            "room-campaign-office-1920.1fc59ad1.avif",
-            "room-campaign-office-1280.1e26cb50.avif",
-            "room-campaign-office-640.2d864c55.avif",
-            "room-campaign-office-1280.be818aa4.webp"
+            "room-campaign-office-1920.c3458b4b.avif",
+            "room-campaign-office-1280.0f0df88d.avif",
+            "room-campaign-office-640.61a7c88a.avif",
+            "room-campaign-office-1280.92576e97.webp"
           ]
         },
         {
@@ -919,12 +918,12 @@
           "licence_class": "CC BY",
           "licence_url": "https://creativecommons.org/licenses/by/2.0",
           "our_file": "CC BY 2.0",
-          "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1430x804 px of that copy (from 262,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The council chamber of Vancouver City Hall, British Columbia. Cropped to 16:9 (1430x804 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1430x804 px of that copy (from 262,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The council chamber of Vancouver City Hall, British Columbia. The city's own flag, with the lectern's microphone before it, is covered with the panelling beside it. Cropped to 16:9 (1430x804 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "2014-10-05 06:59:14",
           "files": [
-            "room-council-chamber-1280.e17beda6.avif",
-            "room-council-chamber-640.f5cad0a4.avif",
-            "room-council-chamber-1280.133209f8.webp"
+            "room-council-chamber-1280.b8c1243f.avif",
+            "room-council-chamber-640.2c3e606f.avif",
+            "room-council-chamber-1280.429c4a08.webp"
           ]
         },
         {
@@ -968,14 +967,14 @@
         {
           "id": "room-organiser",
           "kind": "picture",
-          "title": "Een zaal met lege stoelen en tafels, Laren (a hall with empty chairs and tables)",
+          "title": "Nederlands Studenten Sanatorium te Laren (N.H.). Een zaal met lege stoelen en tafels. Lnks [sic] liggende patiënten en op het podium het Nederlands Studenten Orkest (Dutch students' sanatorium, Laren: a hall with empty chairs and tables; on the left patients lying down, and on the stage the Dutch students' orchestra)",
           "author": "Herbert F. Behrens / Anefo (Nationaal Archief, The Hague)",
           "source": "http://hdl.handle.net/10648/a91ecbf0-d0b4-102d-bcf8-003048976d84",
           "licence": "CC0 1.0",
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 1960x1102 px of that copy (from 612,1590); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the chairs and tables; the people in the room are left out. Cropped to 16:9 (1959x1102 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "Cut to 1960x1102 px of the archive's scan (from 612,1590); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the chairs and tables; the patients and the musicians are outside the cut. Cropped to 16:9 (1959x1102 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "1954-03-28",
           "files": [
             "room-organiser-1920.afadd9bc.avif",
@@ -994,13 +993,13 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy, not the original file. Cut to 3641x2048 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The study of an ambassador's residence in Washington, D.C. It stands for a senator's office, not for a room on the Hill. Cropped to 16:9 (3641x2048 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "changes": "The Library's own scaled copy, not the original file. Cut to 2655x1494 px of that copy (from 0,951); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The painting over the fireplace, somebody else's work, is left out by the cut. The study of an ambassador's residence in Washington, D.C. It stands for a senator's office, not for a room on the Hill. Cropped to 16:9 (2655x1493 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
           "date": "between 1980 and 2006",
           "files": [
-            "room-senate-office-1920.0e24a80d.avif",
-            "room-senate-office-1280.1269205e.avif",
-            "room-senate-office-640.0622fa0a.avif",
-            "room-senate-office-1280.dc40b95d.webp"
+            "room-senate-office-1920.7ec3b211.avif",
+            "room-senate-office-1280.9d258144.avif",
+            "room-senate-office-640.b8a20f17.avif",
+            "room-senate-office-1280.e9a7bb8a.webp"
           ]
         },
         {
@@ -1173,15 +1172,15 @@
         {
           "id": "wire-assembly-line",
           "kind": "picture",
-          "title": "INSTALLING TRANSMISSION ON THE CADILLAC ASSEMBLY LINE - NARA - 549720.jpg",
-          "author": "Joe Clark",
-          "source": "https://commons.wikimedia.org/wiki/File:INSTALLING_TRANSMISSION_ON_THE_CADILLAC_ASSEMBLY_LINE_-_NARA_-_549720.jpg",
-          "licence": "Public domain",
+          "title": "DOCUMERICA 412-DA-7235: installing a transmission on an assembly line, Detroit",
+          "author": "Joe Clark, for the United States Environmental Protection Agency",
+          "source": "https://catalog.archives.gov/id/549720",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
           "licence_class": "public domain",
           "licence_url": null,
-          "our_file": "Public domain",
-          "changes": "Scaled from 3000x2019 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1770x1180 px of that copy (from 60,40); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The worker is seen from behind. Converted to one channel; encoded as AVIF at its baked size.",
-          "date": "June 1973",
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "Scaled from 3000x2019 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1770x1180 px of that copy (from 60,40); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The worker is seen from behind. The title is ours: the archive's names the make of the cars. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1973-06",
           "files": [
             "wire-assembly-line-1200.788be18b.avif",
             "wire-assembly-line-716.c8ee713f.avif"
@@ -1197,11 +1196,11 @@
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 2960x1973 px of that copy (from 525,350); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The people bend over the papers; it stands for a count, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Cut to 1839x1226 px of the archive's scan (from 1645,1180); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The count of the European election, Amsterdam. Cut to the hands and the papers; it stands for a count, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
           "date": "1979-06-11",
           "files": [
-            "wire-ballot-count-1200.12006dec.avif",
-            "wire-ballot-count-716.a95818fd.avif"
+            "wire-ballot-count-1200.ca28fdaa.avif",
+            "wire-ballot-count-716.5a2f7f29.avif"
           ]
         },
         {
@@ -1428,7 +1427,7 @@
         {
           "id": "wire-pensioners",
           "kind": "picture",
-          "title": "D.C. Public Welfare Office waiting room",
+          "title": "WELFARE- Pix of D.C. Public Welfare Office waiting room and welfare applciants [sic] being interviewed",
           "author": "Thomas J. O'Halloran, for U.S. News & World Report (Library of Congress, Prints and Photographs Division)",
           "source": "https://www.loc.gov/item/2017646220/",
           "licence": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
@@ -1452,11 +1451,11 @@
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 2700x1800 px of that copy (from 700,430); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The men are far off; it stands for a strike, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Cut to 2700x1800 px of the archive's scan (from 700,430); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Some of the men face the camera; their faces are blurred. It stands for a strike, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
           "date": "1973-03-16",
           "files": [
-            "wire-picket-1200.6a9a2d7c.avif",
-            "wire-picket-716.0ae25519.avif"
+            "wire-picket-1200.f1571dd1.avif",
+            "wire-picket-716.8d57d354.avif"
           ]
         },
         {
@@ -1469,8 +1468,8 @@
           "licence_class": "public domain",
           "licence_url": null,
           "our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2100x1400 px of that copy (from 100,600); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The queue is seen from across the street. Converted to one channel; encoded as AVIF at its baked size.",
-          "date": "1964-11",
+          "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2100x1400 px of that copy (from 100,600); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The queue is seen from across the street. The title is ours; the Library's log-book title uses a word of its time. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1964-11-11",
           "files": [
             "wire-polling-queue-1200.3bce0b4d.avif",
             "wire-polling-queue-716.6b25ca5d.avif"
@@ -1496,18 +1495,18 @@
         {
           "id": "wire-rally-hall",
           "kind": "picture",
-          "title": "Overzicht congreszaal bij openingsrede, Den Bosch (a congress hall at the opening speech)",
+          "title": "K.A.B. Congres in Den Bosch. Overzicht congreszaal bij openingsrede (congress of the K.A.B., the Catholic workers' movement, in Den Bosch: the hall at the opening speech)",
           "author": "G.W. van Duinen / Anefo (Nationaal Archief, The Hague)",
           "source": "http://hdl.handle.net/10648/a918fcc0-d0b4-102d-bcf8-003048976d84",
           "licence": "CC0 1.0",
           "licence_class": "CC0",
           "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
           "our_file": "CC0 1.0",
-          "changes": "Cut to 2500x1667 px of that copy (from 1052,900); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Seen from above and behind. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Cut to 1786x1191 px of the archive's scan (from 1766,1376); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Cut to the full rows, seen from above. Converted to one channel; encoded as AVIF at its baked size.",
           "date": "1953-12-10",
           "files": [
-            "wire-rally-hall-1200.142bf066.avif",
-            "wire-rally-hall-716.8685dd54.avif"
+            "wire-rally-hall-1200.020211cc.avif",
+            "wire-rally-hall-716.949db4e8.avif"
           ]
         },
         {
@@ -1695,11 +1694,11 @@
           "licence_class": "CC BY-SA",
           "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
           "our_file": "CC BY-SA 4.0",
-          "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1695x1130 px of that copy (from 2144,1280); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). It stands for a parish hall set out for a meeting. Converted to one channel; encoded as AVIF at its baked size.",
+          "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1880x1253 px of that copy (from 1945,1306); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A union hall rebuilt in the Michigan History Museum, Lansing; it stands for a parish hall set out for a meeting. Printed as through a red glass, with the shadows opened, so that the chairs stand out from the floor. Converted to one channel; encoded as AVIF at its baked size.",
           "date": "2018-07-03",
           "files": [
-            "wire-church-basement-1200.d8982b90.avif",
-            "wire-church-basement-716.d337e520.avif"
+            "wire-church-basement-1200.5c6ae881.avif",
+            "wire-church-basement-716.365f7ad8.avif"
           ]
         },
         {

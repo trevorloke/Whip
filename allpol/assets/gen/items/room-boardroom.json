@@ -4,49 +4,49 @@
   "title": "Office building conference room",
   "files": [
     {
-      "file": "room-boardroom-1920.4bbbaaec.avif",
+      "file": "room-boardroom-1920.72c0a07e.avif",
       "type": "avif",
       "w": 1920,
       "h": 1080,
-      "bytes": 93933,
+      "bytes": 104690,
       "cap": 140000,
       "quality": 60
     },
     {
-      "file": "room-boardroom-1280.2ab9d3ca.avif",
+      "file": "room-boardroom-1280.3f69f552.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 57393,
+      "bytes": 64943,
       "cap": 70000,
       "quality": 60
     },
     {
-      "file": "room-boardroom-640.3e5aff17.avif",
+      "file": "room-boardroom-640.80a98d8a.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 21590,
+      "bytes": 23628,
       "cap": 24000,
       "quality": 60
     },
     {
-      "file": "room-boardroom-1280.eec84562.webp",
+      "file": "room-boardroom-1280.10db81bd.webp",
       "type": "webp",
       "w": 1280,
       "h": 720,
-      "bytes": 109764,
+      "bytes": 96692,
       "cap": 112000,
-      "quality": 90
+      "quality": 86
     }
   ],
   "w": 1920,
   "h": 1080,
   "focal": [
-    0.55,
-    0.42
+    0.45,
+    0.4
   ],
-  "avg": "#7d6d58",
+  "avg": "#7d6b55",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -59,7 +59,7 @@
   "licence_name": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
   "licence_url": null,
   "licence_of_our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-  "changes": "The Library's own scaled copy, not the original file. Cut to 3583x2015 px of that copy (from 0,420); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The building is not named at the source. Cropped to 16:9 (3583x2015 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "The Library's own scaled copy, not the original file. Cut to 2519x1417 px of that copy (from 1064,644); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The building is not named at the source. A framed print on the left wall, somebody else's work, is left out by the cut. Cropped to 16:9 (2519x1417 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

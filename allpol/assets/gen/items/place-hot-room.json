@@ -1,7 +1,7 @@
 {
   "id": "place-hot-room",
   "kind": "picture",
-  "title": "Reporters in press room observe the first presidential debate on television, Philadelphia, Pennsylvania",
+  "title": "Reporters in a press room watch the first presidential debate on television, Philadelphia, Pennsylvania",
   "files": [
     {
       "file": "place-hot-room-1920.7f54ba04.avif",
@@ -59,7 +59,7 @@
   "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
   "licence_url": null,
   "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2690x1513 px of that copy (from 520,1680); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A press room in Philadelphia; the screens in the room are outside the part used. Cropped to 16:9 (2690x1513 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2690x1513 px of that copy (from 520,1680); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A press room in Philadelphia; the screens in the room are outside the part used. The title is ours: the record's names two politicians, who are not in the cut. Cropped to 16:9 (2690x1513 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

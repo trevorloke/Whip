@@ -1,52 +1,52 @@
 {
   "id": "event-hq-concession",
   "kind": "picture",
-  "title": "Overzicht congreszaal, RAI, Amsterdam (the congress hall)",
+  "title": "Nationaal congres Jehova-getuigen in de RAI te Amsterdam, overzicht Congreszaal (national congress of Jehovah's Witnesses in the RAI, Amsterdam: the congress hall)",
   "files": [
     {
-      "file": "event-hq-concession-1920.b00fa6cf.avif",
+      "file": "event-hq-concession-1920.9c2d9de3.avif",
       "type": "avif",
       "w": 1920,
       "h": 1080,
-      "bytes": 114756,
+      "bytes": 83623,
       "cap": 140000,
       "quality": 60
     },
     {
-      "file": "event-hq-concession-1280.552f4ebd.avif",
+      "file": "event-hq-concession-1280.30b2185a.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 63101,
+      "bytes": 53767,
       "cap": 70000,
-      "quality": 56
+      "quality": 60
     },
     {
-      "file": "event-hq-concession-640.ab65176c.avif",
+      "file": "event-hq-concession-640.dc558836.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 23283,
+      "bytes": 20292,
       "cap": 24000,
-      "quality": 52
+      "quality": 56
     },
     {
-      "file": "event-hq-concession-1280.3004af40.webp",
+      "file": "event-hq-concession-1280.c5dcef2e.webp",
       "type": "webp",
       "w": 1280,
       "h": 720,
-      "bytes": 106674,
+      "bytes": 88724,
       "cap": 112000,
-      "quality": 82
+      "quality": 86
     }
   ],
   "w": 1920,
   "h": 1080,
   "focal": [
     0.5,
-    0.55
+    0.5
   ],
-  "avg": "#736e67",
+  "avg": "#6d6862",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -59,7 +59,7 @@
   "licence_name": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "licence_of_our_file": "CC0 1.0",
-  "changes": "Cut to 4560x2565 px of that copy (from 400,1400); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. The banner of the congress held there is left out by the cut. Cropped to 16:9 (4560x2565 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "Cut to 1943x1093 px of the archive's scan (from 1920,2872); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the empty chairs: of the people at the congress only two pairs of legs are left, dark behind the chairs at the upper left, and its banner is outside the cut. It stands for an empty hall, not for that congress. Cropped to 16:9 (1943x1093 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

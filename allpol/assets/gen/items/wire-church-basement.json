@@ -9,20 +9,20 @@
   ],
   "files": [
     {
-      "file": "wire-church-basement-1200.d8982b90.avif",
+      "file": "wire-church-basement-1200.5c6ae881.avif",
       "type": "avif",
       "w": 1200,
       "h": 800,
-      "bytes": 85107,
+      "bytes": 83249,
       "cap": 90000,
       "quality": 42
     },
     {
-      "file": "wire-church-basement-716.d337e520.avif",
+      "file": "wire-church-basement-716.365f7ad8.avif",
       "type": "avif",
       "w": 716,
       "h": 478,
-      "bytes": 32746,
+      "bytes": 32182,
       "cap": 45000,
       "quality": 42
     }
@@ -33,7 +33,7 @@
     0.5,
     0.5
   ],
-  "avg": "#686868",
+  "avg": "#707070",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -46,7 +46,7 @@
   "licence_name": "CC BY-SA 4.0",
   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
   "licence_of_our_file": "CC BY-SA 4.0",
-  "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1695x1130 px of that copy (from 2144,1280); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). It stands for a parish hall set out for a meeting. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Scaled from 6000x4000 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1880x1253 px of that copy (from 1945,1306); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). A union hall rebuilt in the Michigan History Museum, Lansing; it stands for a parish hall set out for a meeting. Printed as through a red glass, with the shadows opened, so that the chairs stand out from the floor. Converted to one channel; encoded as AVIF at its baked size.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

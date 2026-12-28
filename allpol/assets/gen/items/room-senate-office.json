@@ -4,49 +4,49 @@
   "title": "Study in the residence of the Ambassador of Italy, Washington, D.C.",
   "files": [
     {
-      "file": "room-senate-office-1920.0e24a80d.avif",
+      "file": "room-senate-office-1920.7ec3b211.avif",
       "type": "avif",
       "w": 1920,
       "h": 1080,
-      "bytes": 98311,
+      "bytes": 78806,
       "cap": 140000,
       "quality": 60
     },
     {
-      "file": "room-senate-office-1280.1269205e.avif",
+      "file": "room-senate-office-1280.9d258144.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 60975,
+      "bytes": 48868,
       "cap": 70000,
       "quality": 60
     },
     {
-      "file": "room-senate-office-640.0622fa0a.avif",
+      "file": "room-senate-office-640.b8a20f17.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 18589,
+      "bytes": 19375,
       "cap": 24000,
-      "quality": 56
+      "quality": 60
     },
     {
-      "file": "room-senate-office-1280.dc40b95d.webp",
+      "file": "room-senate-office-1280.e9a7bb8a.webp",
       "type": "webp",
       "w": 1280,
       "h": 720,
-      "bytes": 96740,
+      "bytes": 98338,
       "cap": 112000,
-      "quality": 86
+      "quality": 90
     }
   ],
   "w": 1920,
   "h": 1080,
   "focal": [
-    0.38,
+    0.5,
     0.42
   ],
-  "avg": "#594136",
+  "avg": "#564037",
   "season": null,
   "hour": "day",
   "how": "archival",
@@ -59,7 +59,7 @@
   "licence_name": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
   "licence_url": null,
   "licence_of_our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-  "changes": "The Library's own scaled copy, not the original file. Cut to 3641x2048 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The study of an ambassador's residence in Washington, D.C. It stands for a senator's office, not for a room on the Hill. Cropped to 16:9 (3641x2048 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "The Library's own scaled copy, not the original file. Cut to 2655x1494 px of that copy (from 0,951); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The painting over the fireplace, somebody else's work, is left out by the cut. The study of an ambassador's residence in Washington, D.C. It stands for a senator's office, not for a room on the Hill. Cropped to 16:9 (2655x1493 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

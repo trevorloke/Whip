@@ -9,20 +9,20 @@
   ],
   "files": [
     {
-      "file": "wire-ballot-count-1200.12006dec.avif",
+      "file": "wire-ballot-count-1200.ca28fdaa.avif",
       "type": "avif",
       "w": 1200,
       "h": 800,
-      "bytes": 80309,
+      "bytes": 75991,
       "cap": 90000,
       "quality": 38
     },
     {
-      "file": "wire-ballot-count-716.a95818fd.avif",
+      "file": "wire-ballot-count-716.5a2f7f29.avif",
       "type": "avif",
       "w": 716,
       "h": 478,
-      "bytes": 38138,
+      "bytes": 35648,
       "cap": 45000,
       "quality": 42
     }
@@ -33,7 +33,7 @@
     0.5,
     0.5
   ],
-  "avg": "#898989",
+  "avg": "#8a8a8a",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -46,7 +46,7 @@
   "licence_name": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "licence_of_our_file": "CC0 1.0",
-  "changes": "Cut to 2960x1973 px of that copy (from 525,350); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The people bend over the papers; it stands for a count, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Cut to 1839x1226 px of the archive's scan (from 1645,1180); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The count of the European election, Amsterdam. Cut to the hands and the papers; it stands for a count, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

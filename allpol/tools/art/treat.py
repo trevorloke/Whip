@@ -14,6 +14,14 @@ grade      The colour slide: one grade for every place, whatever its source. Lev
            mostly one colour by nature (a wide blue sky, a red chamber), or the balance paints a cast over it.
            --heal x,y,w,h,dx,dy (repeatable) covers a hair or a dust spot on a slide with the patch beside it;
            --heal x,y,w,h makes a lettered sign blank. Say so in the credit's changes. The halftone takes it too.
+           --patch dx,dy[,f]/x,y/x,y/x,y... covers a shape that is not a box (its corners, in source pixels) with the
+           picture dx,dy away (write --patch=-20,0/... with an equals sign when dx is below nought): use it where
+           an edge beside the thing covered must stay whole. f (0.8) is how soft its
+           edge is, in pixels: more, to lose a seam in a plain wall.
+           --soften x,y,w,h,s blurs an oval (a face in a crowd) by s source pixels. Both serve the halftone too.
+           --exposure E prints the whole frame E stops lighter (or darker, below nought); --burn Y,E holds back E
+           stops more at the foot of the frame, coming in from the fraction Y of its height: for a room whose
+           lower part is too bright to lay papers on.
            --crop cuts the frame first (source pixels), so the levels and the fall-off belong to the picture used.
 fileprint  The file print: every portrait becomes the same object. A 4:5 crop with the eyes on the upper third
            (--eyes: the point between the eyes, as fractions of the source; --head: the height of the crop as a
@@ -25,7 +33,10 @@ fileprint  The file print: every portrait becomes the same object. A 4:5 crop wi
 halftone   A newspaper cut: a 45-degree round-dot screen worked out at four times the size and averaged down, an
            unsharp mask before screening, ink held between 5 and 92 per cent, dot gain and an uneven impression.
            Bake it at exactly twice the column width (--width 1200 for a 600 px column, 716 for a phone's 358) and
-           never let a browser resize it. --pitch is the dot spacing in baked pixels (5 is the tested value: an
+           never let a browser resize it. --glass R,G,B prints a colour photograph as if through a coloured glass on
+           the lens (1,0,0 is red: warm things light, green and blue things dark), to part two colours that come out
+           as one grey. --lift G opens the shadows before the screen (1 leaves them; 1.6 is a
+           lot). --pitch is the dot spacing in baked pixels (5 is the tested value: an
            85-line screen on a cut about 2.8 inches wide baked at 1200). One channel, white paper: the page's stock
            shows through when the picture is multiplied over it. --paper bakes a flat stock colour in instead.
 
@@ -37,7 +48,7 @@ import io
 import sys
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
@@ -93,12 +104,42 @@ def heal(im, spec):
     im.paste(patch, (x, y), mask.filter(ImageFilter.GaussianBlur(edge / 2)))
 
 
-def load(path, width=None, crop=None, height=None, heals=()):
+def patch(im, spec):
+    """dx,dy/x,y/x,y/x,y...: the shape with these corners is covered with the picture dx,dy away, its edge soft."""
+    by, *corners = [[float(v) for v in p.split(',')] for p in spec.split('/')]
+    dx, dy = int(round(by[0])), int(round(by[1]))
+    edge = by[2] if len(by) > 2 else 0.8
+    m = int(4 * edge) + 1
+    xs, ys = zip(*corners)
+    x0, y0, x1, y1 = int(min(xs)) - m, int(min(ys)) - m, int(max(xs)) + m + 1, int(max(ys)) + m + 1
+    S = 4                                                                 # the shape is drawn at four times its size, so a slope has no steps
+    mask = Image.new('L', ((x1 - x0) * S, (y1 - y0) * S), 0)
+    ImageDraw.Draw(mask).polygon([((x - x0) * S, (y - y0) * S) for x, y in corners], fill=255)
+    mask = mask.resize((x1 - x0, y1 - y0), Image.BOX).filter(ImageFilter.GaussianBlur(edge))
+    im.paste(im.crop((x0 + dx, y0 + dy, x1 + dx, y1 + dy)), (x0, y0), mask)
+
+
+def soften(im, spec):
+    """x,y,w,h,s: an oval of the picture blurred by s pixels, its edge soft: a face in a crowd that is nobody's business."""
+    x, y, w, h, s = [int(round(float(v))) for v in spec.split(',')]
+    m = 3 * s
+    box = (max(0, x - m), max(0, y - m), min(im.width, x + w + m), min(im.height, y + h + m))
+    part = im.crop(box)
+    mask = Image.new('L', part.size, 0)
+    ImageDraw.Draw(mask).ellipse((x - box[0], y - box[1], x + w - box[0], y + h - box[1]), fill=255)
+    im.paste(part.filter(ImageFilter.GaussianBlur(s)), box[:2], mask.filter(ImageFilter.GaussianBlur(max(1, min(w, h) / 16))))
+
+
+def load(path, width=None, crop=None, height=None, heals=(), patches=(), softened=()):
     im = Image.open(path)
     im.load()
     im = to_srgb(im).convert('RGB')
     for spec in heals or ():
         heal(im, spec)
+    for spec in patches or ():
+        patch(im, spec)
+    for spec in softened or ():
+        soften(im, spec)
     if crop:
         x, y, w, h = [int(round(v)) for v in crop]
         if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > im.width or y + h > im.height:
@@ -130,7 +171,7 @@ def save(a, path, grey=False):
 
 
 # ---------------------------------------------------------------- the colour slide
-def grade(a, seed=1979, grain=0.0, halation=0.55, vignette=0.15, balance=0.5):
+def grade(a, seed=1979, grain=0.0, halation=0.55, vignette=0.15, balance=0.5, exposure=0.0, burn=None):
     h, w, _ = a.shape
     rng = np.random.default_rng(seed)
     # 1. bring every source to the same starting point: levels, half-way grey-world balance, common saturation
@@ -142,6 +183,12 @@ def grade(a, seed=1979, grain=0.0, halation=0.55, vignette=0.15, balance=0.5):
     sat = np.abs(a - L).mean()
     a = np.clip(L + (a - L) * np.clip(0.085 / max(sat, 1e-3), 0.55, 1.25), 0, 1)
     lin = a ** 2.2
+    if exposure or burn:                                         # printed lighter or darker, and the foot of the frame held back
+        stops = np.full(h, float(exposure))
+        if burn:
+            t = np.clip((np.arange(h) / max(h - 1, 1) - burn[0]) / max(1 - burn[0], 1e-3), 0, 1)
+            stops = stops - burn[1] * t * t * (3 - 2 * t)
+        lin = lin * (2.0 ** stops)[:, None, None]
     # 2. halation: bright light scatters back through the film base and exposes the red layer round the highlights
     hot = np.clip((luma(lin) - 0.55) / 0.45, 0, 1) ** 2
     glow = blur(hot, w * 0.012) * 0.7 + blur(hot, w * 0.004) * 0.3
@@ -218,14 +265,14 @@ def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7, soften=0.45,
 
 
 # ---------------------------------------------------------------- the halftone
-def halftone(a, pitch=5.0, angle=45.0, seed=7):
+def halftone(a, pitch=5.0, angle=45.0, seed=7, lift=1.0, glass=None):
     """AM halftone of an RGB picture. Returns the ink coverage, 0 to 1, at the picture's own size."""
     S = 4
     h, w, _ = a.shape
     rng = np.random.default_rng(seed)
-    L = luma(a)
+    L = a @ (np.array(glass) / sum(glass)) if glass else luma(a)
     lo, hi = np.percentile(L, [1, 99])
-    L = np.clip((L - lo) / max(hi - lo, 1e-3), 0, 1)
+    L = np.clip((L - lo) / max(hi - lo, 1e-3), 0, 1) ** (1 / lift)
     L = L + 0.6 * (L - blur(L, pitch * 0.8))                              # the engraver's unsharp mask
     L = np.clip(L, 0, 1) ** 0.85
     want = 0.05 + 0.87 * (1 - L)                                          # newsprint holds roughly 5 to 92 per cent
@@ -271,6 +318,8 @@ def main(argv=None):
     g.add_argument('--crop', help='x,y,w,h in source pixels: the part to grade (cut before anything is measured)')
     g.add_argument('--heal', action='append', help='x,y,w,h,dx,dy in source pixels: cover a hair or a dust spot with the patch dx,dy away')
     g.add_argument('--balance', type=float, default=0.5, help='how far to pull the average colour to grey (0 to 1)')
+    g.add_argument('--exposure', type=float, default=0.0, help='stops lighter (or darker, below nought) for the whole frame')
+    g.add_argument('--burn', help='Y,E: E stops darker at the foot of the frame, coming in from the fraction Y of its height')
     f = sub.add_parser('fileprint')
     f.add_argument('src'); f.add_argument('dst')
     f.add_argument('--eyes', required=True, help='x,y of the point between the eyes, fractions of the source')
@@ -284,10 +333,16 @@ def main(argv=None):
     t.add_argument('--width', type=int, required=True); t.add_argument('--height', type=int, help='with --width, the exact size: the picture is trimmed evenly to that shape')
     t.add_argument('--crop', help='x,y,w,h in source pixels: the part to print (cut before anything is measured)'); t.add_argument('--heal', action='append', help='as for grade'); t.add_argument('--pitch', type=float, default=5.0)
     t.add_argument('--angle', type=float, default=45.0); t.add_argument('--paper'); t.add_argument('--seed', type=int, default=7)
+    t.add_argument('--lift', type=float, default=1.0, help='opens the shadows before the screen: 1 leaves them as they are')
+    t.add_argument('--glass', help='R,G,B: how much each colour counts in the grey (default: as the eye sees it)')
+    for p in (g, t):
+        p.add_argument('--patch', action='append', help='dx,dy/x,y/x,y/x,y... in source pixels: cover this shape with the picture dx,dy away')
+        p.add_argument('--soften', action='append', help='x,y,w,h,s in source pixels: blur this oval by s')
     o = ap.parse_args(argv)
 
     if o.mode == 'grade':
-        out = grade(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None, heals=o.heal), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette, balance=o.balance)
+        out = grade(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None, heals=o.heal, patches=o.patch, softened=o.soften), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette, balance=o.balance,
+                    exposure=o.exposure, burn=pair(o.burn) if o.burn else None)
         save(out, o.dst)
     elif o.mode == 'fileprint':
         im = Image.open(o.src)
@@ -302,7 +357,7 @@ def main(argv=None):
         save(out, o.dst, grey=True)
         print('crop %d,%d to %d,%d of %dx%d' % (box + (im.width, im.height)))
     else:
-        ink = halftone(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None, o.height, o.heal), pitch=o.pitch, angle=o.angle, seed=o.seed)
+        ink = halftone(load(o.src, o.width, [float(v) for v in o.crop.split(',')] if o.crop else None, o.height, o.heal, o.patch, o.soften), pitch=o.pitch, angle=o.angle, seed=o.seed, lift=o.lift, glass=pair(o.glass) if o.glass else None)
         if o.paper:
             paper, inkc = hexrgb(o.paper), np.array([0.105, 0.10, 0.11])
             out = paper[None, None, :] * (1 - ink[..., None] * 0.93) + inkc[None, None, :] * ink[..., None] * 0.93

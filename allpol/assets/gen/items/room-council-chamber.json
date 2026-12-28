@@ -4,29 +4,29 @@
   "title": "Vancouver City Hall - 15438767361.jpg",
   "files": [
     {
-      "file": "room-council-chamber-1280.e17beda6.avif",
+      "file": "room-council-chamber-1280.b8c1243f.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 54202,
+      "bytes": 53174,
       "cap": 70000,
       "quality": 60
     },
     {
-      "file": "room-council-chamber-640.f5cad0a4.avif",
+      "file": "room-council-chamber-640.2c3e606f.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 15805,
+      "bytes": 15333,
       "cap": 24000,
       "quality": 60
     },
     {
-      "file": "room-council-chamber-1280.133209f8.webp",
+      "file": "room-council-chamber-1280.429c4a08.webp",
       "type": "webp",
       "w": 1280,
       "h": 720,
-      "bytes": 88382,
+      "bytes": 86950,
       "cap": 112000,
       "quality": 86
     }
@@ -37,7 +37,7 @@
     0.45,
     0.45
   ],
-  "avg": "#5f392e",
+  "avg": "#5f382e",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -50,7 +50,7 @@
   "licence_name": "CC BY 2.0",
   "licence_url": "https://creativecommons.org/licenses/by/2.0",
   "licence_of_our_file": "CC BY 2.0",
-  "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1430x804 px of that copy (from 262,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The council chamber of Vancouver City Hall, British Columbia. Cropped to 16:9 (1430x804 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "Scaled from 5616x3744 to 3840 px wide by Wikimedia's thumbnailer. Cut to 1430x804 px of that copy (from 262,380); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2 --halation 0.4: levels, halation, the stock's curves, a slight fall-off of light). The council chamber of Vancouver City Hall, British Columbia. The city's own flag, with the lectern's microphone before it, is covered with the panelling beside it. Cropped to 16:9 (1430x804 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

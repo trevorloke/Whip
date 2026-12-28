@@ -1,7 +1,7 @@
 {
   "id": "wire-assembly-line",
   "kind": "picture",
-  "title": "INSTALLING TRANSMISSION ON THE CADILLAC ASSEMBLY LINE - NARA - 549720.jpg",
+  "title": "DOCUMERICA 412-DA-7235: installing a transmission on an assembly line, Detroit",
   "subjects": [
     "auto_industry"
   ],
@@ -35,16 +35,16 @@
   "season": null,
   "hour": null,
   "how": "archival",
-  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "tool": "tools/art/import.mjs",
   "made": "2026-12-28",
-  "author": "Joe Clark",
-  "source": "https://commons.wikimedia.org/wiki/File:INSTALLING_TRANSMISSION_ON_THE_CADILLAC_ASSEMBLY_LINE_-_NARA_-_549720.jpg",
-  "date": "June 1973",
+  "author": "Joe Clark, for the United States Environmental Protection Agency",
+  "source": "https://catalog.archives.gov/id/549720",
+  "date": "1973-06",
   "licence": "public domain",
-  "licence_name": "Public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
   "licence_url": null,
-  "licence_of_our_file": "Public domain",
-  "changes": "Scaled from 3000x2019 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1770x1180 px of that copy (from 60,40); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The worker is seen from behind. Converted to one channel; encoded as AVIF at its baked size.",
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "Scaled from 3000x2019 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1770x1180 px of that copy (from 60,40); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The worker is seen from behind. The title is ours: the archive's names the make of the cars. Converted to one channel; encoded as AVIF at its baked size.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

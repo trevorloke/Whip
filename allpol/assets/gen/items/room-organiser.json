@@ -1,7 +1,7 @@
 {
   "id": "room-organiser",
   "kind": "picture",
-  "title": "Een zaal met lege stoelen en tafels, Laren (a hall with empty chairs and tables)",
+  "title": "Nederlands Studenten Sanatorium te Laren (N.H.). Een zaal met lege stoelen en tafels. Lnks [sic] liggende patiënten en op het podium het Nederlands Studenten Orkest (Dutch students' sanatorium, Laren: a hall with empty chairs and tables; on the left patients lying down, and on the stage the Dutch students' orchestra)",
   "files": [
     {
       "file": "room-organiser-1920.afadd9bc.avif",
@@ -59,7 +59,7 @@
   "licence_name": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "licence_of_our_file": "CC0 1.0",
-  "changes": "Cut to 1960x1102 px of that copy (from 612,1590); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the chairs and tables; the people in the room are left out. Cropped to 16:9 (1959x1102 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "Cut to 1960x1102 px of the archive's scan (from 612,1590); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. Cut to the chairs and tables; the patients and the musicians are outside the cut. Cropped to 16:9 (1959x1102 at 1,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

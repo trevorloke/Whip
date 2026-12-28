@@ -4,38 +4,38 @@
   "title": "Congressional mail being opened",
   "files": [
     {
-      "file": "room-campaign-office-1920.1fc59ad1.avif",
+      "file": "room-campaign-office-1920.c3458b4b.avif",
       "type": "avif",
       "w": 1920,
       "h": 1080,
-      "bytes": 63174,
+      "bytes": 51965,
       "cap": 140000,
       "quality": 60
     },
     {
-      "file": "room-campaign-office-1280.1e26cb50.avif",
+      "file": "room-campaign-office-1280.0f0df88d.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 39037,
+      "bytes": 31998,
       "cap": 70000,
       "quality": 60
     },
     {
-      "file": "room-campaign-office-640.2d864c55.avif",
+      "file": "room-campaign-office-640.61a7c88a.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 16017,
+      "bytes": 13618,
       "cap": 24000,
       "quality": 60
     },
     {
-      "file": "room-campaign-office-1280.be818aa4.webp",
+      "file": "room-campaign-office-1280.92576e97.webp",
       "type": "webp",
       "w": 1280,
       "h": 720,
-      "bytes": 83482,
+      "bytes": 63944,
       "cap": 112000,
       "quality": 90
     }
@@ -46,7 +46,7 @@
     0.45,
     0.62
   ],
-  "avg": "#b3aa9d",
+  "avg": "#68635d",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -59,7 +59,7 @@
   "licence_name": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
   "licence_url": null,
   "licence_of_our_file": "Public domain (rights dedicated to the public by U.S. News & World Report on giving the collection; no known restrictions on publication)",
-  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2130x1198 px of that copy (from 57,272); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph. A legislator's mail desk in Washington, D.C.; the person at the desk is outside the part used. Cropped to 16:9 (2130x1198 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "The Library's own scaled copy of its scan, not the original file. Cut to 2130x1198 px of that copy (from 57,272); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2 --exposure -1.2 --burn 0.3,1.8: levels, halation, the stock's curves, a slight fall-off of light). Printed darker, the foot of the picture most of all. A black and white photograph. A legislator's mail desk in Washington, D.C.; the person at the desk is outside the part used. The title is shortened: the record's also names the senator whose office it was. Cropped to 16:9 (2130x1198 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

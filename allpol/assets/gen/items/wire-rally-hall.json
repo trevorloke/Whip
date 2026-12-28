@@ -1,27 +1,27 @@
 {
   "id": "wire-rally-hall",
   "kind": "picture",
-  "title": "Overzicht congreszaal bij openingsrede, Den Bosch (a congress hall at the opening speech)",
+  "title": "K.A.B. Congres in Den Bosch. Overzicht congreszaal bij openingsrede (congress of the K.A.B., the Catholic workers' movement, in Den Bosch: the hall at the opening speech)",
   "subjects": [
     "referendum",
     "quebec"
   ],
   "files": [
     {
-      "file": "wire-rally-hall-1200.142bf066.avif",
+      "file": "wire-rally-hall-1200.020211cc.avif",
       "type": "avif",
       "w": 1200,
       "h": 800,
-      "bytes": 81974,
+      "bytes": 79274,
       "cap": 90000,
       "quality": 38
     },
     {
-      "file": "wire-rally-hall-716.8685dd54.avif",
+      "file": "wire-rally-hall-716.949db4e8.avif",
       "type": "avif",
       "w": 716,
       "h": 478,
-      "bytes": 38307,
+      "bytes": 37645,
       "cap": 45000,
       "quality": 42
     }
@@ -32,7 +32,7 @@
     0.5,
     0.5
   ],
-  "avg": "#676767",
+  "avg": "#6c6c6c",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -45,7 +45,7 @@
   "licence_name": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "licence_of_our_file": "CC0 1.0",
-  "changes": "Cut to 2500x1667 px of that copy (from 1052,900); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Seen from above and behind. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Cut to 1786x1191 px of the archive's scan (from 1766,1376); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). Cut to the full rows, seen from above. Converted to one channel; encoded as AVIF at its baked size.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

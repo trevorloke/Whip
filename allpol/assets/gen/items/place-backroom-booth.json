@@ -4,38 +4,38 @@
   "title": "Restaurant table setting",
   "files": [
     {
-      "file": "place-backroom-booth-1920.841dfc1b.avif",
+      "file": "place-backroom-booth-1920.ffb4eb3e.avif",
       "type": "avif",
       "w": 1920,
       "h": 1080,
-      "bytes": 74618,
+      "bytes": 65367,
       "cap": 140000,
       "quality": 60
     },
     {
-      "file": "place-backroom-booth-1280.f64d2805.avif",
+      "file": "place-backroom-booth-1280.e0cd06f1.avif",
       "type": "avif",
       "w": 1280,
       "h": 720,
-      "bytes": 48128,
+      "bytes": 42166,
       "cap": 70000,
       "quality": 60
     },
     {
-      "file": "place-backroom-booth-640.3347a5fa.avif",
+      "file": "place-backroom-booth-640.c8e7e58d.avif",
       "type": "avif",
       "w": 640,
       "h": 360,
-      "bytes": 21129,
+      "bytes": 19005,
       "cap": 24000,
       "quality": 60
     },
     {
-      "file": "place-backroom-booth-1280.f866063d.webp",
+      "file": "place-backroom-booth-1280.7b4c085a.webp",
       "type": "webp",
       "w": 1280,
       "h": 720,
-      "bytes": 95364,
+      "bytes": 83122,
       "cap": 112000,
       "quality": 90
     }
@@ -46,7 +46,7 @@
     0.45,
     0.45
   ],
-  "avg": "#594f50",
+  "avg": "#635858",
   "season": null,
   "hour": null,
   "how": "archival",
@@ -59,7 +59,7 @@
   "licence_name": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
   "licence_url": null,
   "licence_of_our_file": "Public domain (rights dedicated to the public by the photographer; no known restrictions on publication)",
-  "changes": "The Library's own scaled copy, not the original file. Cut to 3573x2010 px of that copy (from 0,560); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The restaurant is not named at the source. Cropped to 16:9 (3573x2010 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "The Library's own scaled copy, not the original file. Cut to 2896x1628 px of that copy (from 260,941); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). The restaurant is not named at the source. A painting on the far wall and a photograph behind the glass doors, other people's works, are left out by the cut. Cropped to 16:9 (2894x1628 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"

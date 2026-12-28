@@ -236,6 +236,21 @@ test('treat.py: the grade keeps the size and bakes no grain, the file print is a
   const [kept, pulled] = [await blueOver('gb.png'), await blueOver('g.png')];
   assert.ok(kept > pulled + 4, `with --balance 0 the sky keeps its blue (blue over red ${kept.toFixed(1)} against ${pulled.toFixed(1)})`);
 
+  // --patch covers a shape with the picture beside it, --soften blurs an oval, and both leave the rest alone; --burn
+  // darkens the foot of the frame and not its head
+  const box = async (f, left, top, width, height) => (await sharp(path.join(dir, f)).extract({ left, top, width, height }).greyscale().raw().toBuffer({ resolveWithObject: true })).data;
+  const mean = (d) => d.reduce((t, v) => t + v, 0) / d.length;
+  run('grade', src, path.join(dir, 'gp.png'), '--patch=-200,0/380,180/520,180/520,320/380,320', '--halation', '0');
+  run('grade', src, path.join(dir, 'gn.png'), '--halation', '0');
+  const over = async (f) => mean(await box(f, 430, 230, 40, 40)) - mean(await box(f, 230, 230, 40, 40));   // the window against the sky (the levels follow what is in the frame)
+  assert.ok(await over('gn.png') > 40 && Math.abs(await over('gp.png')) < 4, `the bright window is covered with the sky beside it (${await over('gp.png')} over it, ${await over('gn.png')} before)`);
+  run('grade', src, path.join(dir, 'gs.png'), '--soften', '330,130,240,240,30', '--halation', '0');
+  const beside = async (f) => mean(await box(f, 368, 246, 10, 8)) - mean(await box(f, 230, 230, 40, 40));   // just outside the window, against the sky
+  assert.ok(await beside('gs.png') > await beside('gn.png') + 10, 'the window has lost its edge: its light runs into the sky');
+  run('grade', src, path.join(dir, 'gf.png'), '--burn', '0.1,3', '--halation', '0');
+  assert.ok(mean(await box('gf.png', 100, 280, 200, 30)) < mean(await box('gn.png', 100, 280, 200, 30)) - 20, 'the sky darkens on the way down');
+  assert.ok(Math.abs(mean(await box('gf.png', 100, 10, 200, 40)) - mean(await box('gn.png', 100, 10, 200, 40))) < 2, 'the head of the frame is left');
+
   for (const [size, w, h] of [['512x640', 512, 640], ['256x320', 256, 320]]) {
     const out = path.join(dir, `fp-${w}.png`);
     run('fileprint', src, out, '--eyes', '0.5,0.4', '--head', '0.9', '--size', size);

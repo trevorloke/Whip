@@ -59,7 +59,7 @@
   "licence_name": "CC0 1.0",
   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "licence_of_our_file": "CC0 1.0",
-  "changes": "Cut to 2560x1440 px of that copy (from 40,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph; the archive gives no date. Cropped to 16:9 (2560x1440 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "changes": "Cut to 2560x1440 px of the archive's scan (from 40,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.2: levels, halation, the stock's curves, a slight fall-off of light). A black and white photograph; the archive gives no date. Cropped to 16:9 (2560x1440 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
   "reviewed": true,
   "reviewed_by": [
     "Art builder, batch A21"
