@@ -159,3 +159,26 @@ What this means (the lead's reading):
 - The lead designer builds the direction on that design and takes the best ideas of the others. They may set the panel's choice aside only if it breaks one of the owner's rules or rests on a rule that failed its test, and then page one says so, with the panel's ranking beside it.
 - The review's advice (The Count) and the lead's own lean, which the owner has been told, were written before any of the four designs existed. A judge scores the designs, not the names, and gives neither opinion any weight.
 - Page one of the direction shows the owner how the panel voted.
+
+## Owner note, 28 December (06:52 UTC): answers to the review's questions
+
+The review ended with six questions. The owner's answers that builders, judges and the lead designer need:
+
+> 1. Which game, and may its main screen replace the forum as home? you choose
+
+> 2. May a player lose the seat, a post or a friend for good? yes
+
+> 5. May invented people and drawn emblems replace real ones where needed? yes
+
+> 6. May the first release have only three or four careers, and open on a sitting House? I would like more options like we have now
+
+And on a game that is whole without the AI: "up to you, I am open to what is best".
+
+What this means (the lead's reading). It settles the questions the four designs put to the owner:
+
+- **The game and its home.** The panel's vote picks the game, as the owner asked earlier. The main screen of the chosen design replaces the forum as the first thing the player sees. The forum lives on as rooms inside the game.
+- **Loss.** A seat, a post, a nomination or a friend can be lost for good. The player sees the danger coming before it happens. The game itself never ends and the character is never taken away, except by death.
+- **Invented people and emblems.** Allowed where they are needed: for a rival, a waverer, a broker, a plotter, a leaker or anybody at fault, and in a back-bench seat from the first day. Real leaders, ministers and well-known members stay who they are, and real party logos stay for now. Every place that shows a logo must be able to take a drawn emblem in its stead with one change. Nothing on screen says which people are invented.
+- **All eleven positions stay open from the first day, as now.** The answer to "only three or four careers" is no. Depth is built in waves, but every position must have something of its own to decide and to lose, and not the member's game with other labels. A design that works only for a member of Parliament scores low.
+- **The start.** The game still begins in June 1979. The player is offered both: play the summer in full, or go straight to the first House vote. A new player who takes the short way casts or influences a counted vote inside twenty minutes.
+- **Whole without the AI.** The game must be complete, and good, with no AI at all. The AI adds voice, judgement and memory. No rule, goal, loss or ending may depend on it.
