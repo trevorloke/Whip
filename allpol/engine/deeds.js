@@ -12,6 +12,7 @@ import { weekStart, longDate } from './time.js';
 import { cap1, lowerKeep, lowerOpen, sentences, stopped, truncWords, words } from './util.js';
 import { DOC_KINDS } from './rules/writing.js';
 import { itsOwn } from './phrases.js';
+import { makesSense } from './conversations.js';
 import { SOCRED_DEAL } from './rules/balance.js';
 import { rngFrom } from './rng.js';
 import { act, because as becauseOf } from './acts.js';
@@ -192,7 +193,7 @@ function talkDeeds(state, world, wk) {
     const deal = (relOf(state, t.npcId).memory || []).find((m) => m.wk === wk && /^(?:made a deal with you|agreed terms with you): /.test(m.what || ''));
     if (deal) { out.push({ ...person, weight: 8, did: 'has a deal with you', because: [`the two of you settled on this: ${lowerOpen(deal.what.replace(/^[^:]+: /, '').trim())}`, ...(/^made a deal/.test(deal.what) ? [`you owe ${him} a favour for it`] : []), ...words0] }); continue; }
     const [weight, did] = ENDED[theirs.intent] || ENDED.no_change;
-    const item = table && !namesItself(world, theirs) ? theirs.item : null, price = SOCRED_DEAL.terms[item];
+    const item = table && !namesItself(world, theirs) && makesSense(state, world, t.npcId, theirs.item) ? theirs.item : null, price = SOCRED_DEAL.terms[item];
     const offer = price ? `${his} price: ${lowerOpen(price.label)}` : OFFERED[item]?.(he, him, his);
     out.push({ ...person, weight, did: ASKED[item] ? `${ASKED[item](his)}, and is waiting for your answer` : did(his), because: [offer, ...words0].filter(Boolean) });
   }

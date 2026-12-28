@@ -154,9 +154,16 @@ const GENERIC_ASKS = [
   { id: 'A-attend-vote', label: 'Be in your seat for the next division', test: { attend: true }, dueIn: 2 },
 ];
 // Who can take up what: a caucus has members of the House and of the Senate; a division and a member's cases are the House's.
-// And who would ask: a point in caucus and a vote are asked for by people of the player's own party, not by an editor or a clerk.
-const FITS = { 'D-support-post': ['mp'], 'D-trade-cases': ['mp'], 'A-caucus-backing': ['mp', 'senator'], 'A-attend-vote': ['mp'] };
-const fits = (state, x, own = true) => !FITS[x.id] || (own && FITS[x.id].includes(state.player.position || 'mp'));
+const TAKEN_UP_BY = { 'D-support-post': ['mp'], 'D-trade-cases': ['mp'], 'A-caucus-backing': ['mp', 'senator'], 'A-attend-vote': ['mp'] };
+/**
+ * Does an item of the menu make sense between the player and this person? A point in caucus, a vote and a word with the
+ * whip are matters among people of one party, and no clerk's. The menu is the same for everybody (it goes out with the
+ * talk); the desk picks only what makes sense (gm.js), and the turn in review names nothing else (deeds.js).
+ */
+export function makesSense(state, world, npcId, item) {
+  if (!TAKEN_UP_BY[item]) return true;
+  return TAKEN_UP_BY[item].includes(state.player.position || 'mp') && partyOf(state, world, npcId) === state.player.party && !/clerk/.test(card(state, world, npcId)?.role || '');
+}
 /** Menus for an exchange: intents filtered by code; deals pre-filtered to ones the NPC's utility accepts; asks. */
 export function buildMenus(state, world, thread) {
   const n = card(state, world, thread.npcId);
@@ -178,9 +185,8 @@ export function buildMenus(state, world, thread) {
     if (party === 'SC' && state.week >= 20 && !state.house.deal.SC.closed) {
       for (const [id, t] of Object.entries(SOCRED_DEAL.terms)) if (!state.house.deal.SC.terms.includes(id)) deals.push({ id, label: t.label, terms: t.label, socred: true });
     }
-    for (const d of GENERIC_DEALS) if (fits(state, d) && reg > -20 && party === state.player.party && !thread.dealsAccepted.includes(d.id)) deals.push({ id: d.id, label: d.label, terms: d.terms });
-    const own = party === state.player.party && !/clerk/.test(n?.role || '');
-    for (const a of GENERIC_ASKS) if (fits(state, a, own) && !state.player.promises.some((p) => p.to === thread.npcId && p.askId === a.id && p.status === 'open')) asks.push({ id: a.id, label: a.label });
+    for (const d of GENERIC_DEALS) if (reg > -20 && party === state.player.party && !thread.dealsAccepted.includes(d.id)) deals.push({ id: d.id, label: d.label, terms: d.terms });
+    for (const a of GENERIC_ASKS) if (!state.player.promises.some((p) => p.to === thread.npcId && p.askId === a.id && p.status === 'open')) asks.push({ id: a.id, label: a.label });
   }
   const menus = { intents, deals: deals.slice(0, 4), asks: asks.slice(0, 3) };
   thread.menusOffered = [...menus.deals.map((d) => d.id), ...menus.asks.map((a) => a.id)];

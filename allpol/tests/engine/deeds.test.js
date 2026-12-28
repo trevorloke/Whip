@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { game, asPosition, getWorld } from './_helpers.js';
 import { weekDeeds, tellPeople, whoIs, cardLine } from '../../engine/deeds.js';
 import { applyReply, buildMenus } from '../../engine/conversations.js';
+import { createMockGM } from '../../engine/gm.js';
+import { buildPayload, toBody } from '../../engine/gmreq.js';
 import { settleLocalPeople } from '../../engine/creation.js';
 import { answerLead } from '../../engine/copydesk.js';
 import { card, relOf } from '../../engine/npc.js';
@@ -212,17 +214,52 @@ test('however a talk ended, the page gives the other person\'s words before the 
   }
 });
 
-test('nobody is offered or asked in a talk for what a position cannot give', async () => {
-  for (const [position, deals, asks] of [['mp', ['D-support-post', 'D-trade-cases', 'D-joint-release'], ['A-event', 'A-caucus-backing', 'A-attend-vote']], ['senator', ['D-joint-release'], ['A-event', 'A-caucus-backing']], ['staffer', ['D-joint-release'], ['A-event']], ['mayor', ['D-joint-release'], ['A-event']], ['lobbyist', ['D-joint-release'], ['A-event']], ['media', [], []]]) {
-    const g = await asPosition(position, 5);
-    const s = g.state, npcId = Object.keys(g.world.npcs).find((id) => g.world.npcs[id].party === s.player.party && /mp/i.test(g.world.npcs[id].kind || '') && id !== s.player.id) || Object.keys(g.world.npcs).find((id) => g.world.npcs[id].party === s.player.party && id !== s.player.id);
-    const m = buildMenus(s, g.world, { id: 't0', npcId, channel: 'phone', dealsAccepted: [], exchanges: [] });
-    assert.deepEqual(m.deals.map((x) => x.id).filter((x) => !deals.includes(x)), [], `${position}: ${m.deals.map((x) => x.id)}`);
-    assert.deepEqual(m.asks.map((x) => x.id), asks, position);
+// what can be offered or asked in a talk, how the page says it, and between whom it makes sense
+const ITEMS = { 'D-support-post': /a word for you with the whip/, 'D-trade-cases': /two of your oldest cases/, 'D-joint-release': /joint statement/, 'A-event': /appear at one of/, 'A-caucus-backing': /point in caucus/, 'A-attend-vote': /next division/ };
+const SENSE = { mp: Object.keys(ITEMS), senator: ['D-joint-release', 'A-event', 'A-caucus-backing'], staffer: ['D-joint-release', 'A-event'], mayor: ['D-joint-release', 'A-event'], mla: ['D-joint-release', 'A-event'] };
+const ofOurs = (g) => { const of = g.world.npcs, ours = Object.keys(of).filter((id) => of[id].party === g.state.player.party && id !== g.state.player.id); return ours.find((id) => /mp/i.test(of[id].kind || '')) || ours[0]; };
+const thread = (s, npcId, exchanges = []) => ({ id: 't1', channel: 'phone', npcId, openedWeek: s.week, lastWeek: s.week, status: 'open', topic: 'the week', dealsAccepted: [], promises: [], exchanges });
+
+test('the desk offers and asks for only what makes sense between the two, and never without a matter; the menu that goes out with a talk is the same for all', async () => {
+  for (const [position, list] of Object.entries(SENSE)) {
+    const g = await asPosition(position, 5), s = g.state, w = g.world, npc = ofOurs(g), desk = createMockGM({ world: w });
+    relOf(s, npc).regard = 0;
+    const picks = async (n) => {
+      const t = thread(s, npc), menus = buildMenus(s, w, t), out = new Set();
+      for (let i = 0; i < n; i++) {
+        const p = buildPayload(s, w, 'npc_turn', { thread: t, text: `How can I help? I have ${i} minutes.`, menus, exchangeNo: 1, cap: 6 });
+        assert.deepEqual(toBody(p).data.request.menus, menus); assert.doesNotMatch(JSON.stringify(toBody(p)), /deskNot/);
+        const { result: r } = await desk.call('npc_turn', p);
+        const item = r.deal?.menu_id || r.asks?.menu_id;
+        assert.equal(['offers_deal', 'wants_something'].includes(r.intent), !!item, `${position}: ${r.intent}, ${item}`);
+        if (item) out.add(item);
+      }
+      return { menu: [...menus.deals, ...menus.asks].map((x) => x.id), picked: Object.keys(ITEMS).filter((x) => out.has(x)) };
+    };
+    const all = await picks(150);
+    assert.deepEqual(all.menu, Object.keys(ITEMS), position);
+    assert.deepEqual(all.picked, list, position);
+    // the one thing this person could still ask is promised already: then nothing is asked
+    if (list.filter((x) => x.startsWith('A-')).length === 1) {
+      s.player.promises.push({ to: npc, askId: 'A-event', status: 'open' });
+      assert.deepEqual((await picks(60)).picked, ['D-joint-release'], position);
+    }
   }
+});
+
+test('the page names an offer or a request only where it makes sense between the two; otherwise the person\'s own words must do', async () => {
+  const named = (g, npc) => Object.keys(ITEMS).filter((item) => {
+    const s = g.state, text = "There's a small thing I'd like your help with, while we're talking.";
+    s.threads = { t1: thread(s, npc, [{ who: s.player.id, text: 'How can I help?', week: s.week }, { who: npc, text, week: s.week, intent: item.startsWith('D-') ? 'offers_deal' : 'wants_something', mood: 'neutral', item }]) };
+    const x = people(s, g.world, weekDeeds(s, g.world)).find((y) => y.id === npc);
+    sound([x]);
+    assert.ok(x.text.includes(`said to you: "${text}"`), x.text); assert.match(x.text, /is waiting for your answer/);
+    return ITEMS[item].test(x.text);
+  });
+  for (const [position, list] of Object.entries(SENSE)) { const g = await asPosition(position, 5); assert.deepEqual(named(g, ofOurs(g)), list, position); }
   // an editor has no caucus, and does not ask for a vote
-  const g = await game({ seed: 5 }), m = buildMenus(g.state, g.world, { id: 't0', npcId: g.state.player.people.local_editor, channel: 'phone', dealsAccepted: [], exchanges: [] });
-  assert.deepEqual(m.asks.map((x) => x.id), ['A-event']);
+  const g = await game({ seed: 5 });
+  assert.deepEqual(named(g, g.state.player.people.local_editor), ['D-joint-release', 'A-event']);
 });
 
 test('a rival for the nomination is one only to somebody who holds a seat or seeks one', async () => {

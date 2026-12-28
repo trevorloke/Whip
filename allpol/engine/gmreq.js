@@ -19,6 +19,7 @@ import { recordBrief, styledRole, recordTie } from './recordplay.js';
 import { statusOf, mem, formerParty, partyAdj } from './membership.js';
 import { institutionLines } from './institutions.js';
 import { partyLine } from './house.js';
+import { makesSense } from './conversations.js';
 
 const GUARDRAIL = 'Real person: public 1979 self only; no secrets, no private life, no crimes or scandals, lawful political moves only.';
 
@@ -203,6 +204,8 @@ export function buildPayload(state, world, kind, args = {}) {
     base.deskLive = liveRecord(state, world, { publicOnly: true }).filter((e) => e.what && !/^(watched|sat through)/.test(e.what) && e.ref !== t.id && !(t.channel === 'scrum' && e.kind === 'press' && e.week === state.week)).slice(-2).map((e) => ({ what: e.what, how: e.how || null, won: e.won ?? null, kind: e.kind }));
     // whether the player sits with the government: only a government member is asked to choose between the PM and home
     base.deskPlayerGov = !!state.player.party && state.player.party === state.government?.party && ['mp', 'senator'].includes(state.player.position || 'mp');
+    // what is on the menu and would make no sense between these two: the desk does not offer it or ask for it
+    base.deskNot = [...(args.menus?.deals || []), ...(args.menus?.asks || [])].map((x) => x.id).filter((id) => !makesSense(state, world, t.npcId, id));
     Object.assign(base, { submission: text, lang: ctx.npc?.lang || 'en' });
   } else if (kind === 'gm_answer') {
     // Ask the GM: the player's question about their own game, with the state of that game as the game master may

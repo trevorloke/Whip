@@ -294,11 +294,13 @@ function npcResult(payload, world, rng) {
   const label = String((ctx.npc?.facts || []).find((f) => String(f).startsWith('Regard:')) || '').toLowerCase();
   const mood = /ally|warm/.test(label) ? 'friendly' : /enemy/.test(label) ? 'hostile' : /cold/.test(label) ? 'guarded' : 'neutral';
   const menus = ctx.menus || { intents: ['no_change'], deals: [], asks: [] };
+  const [deals, wants] = [menus.deals, menus.asks].map((xs) => (xs || []).filter((x) => !payload.deskNot?.includes(x.id)));
   let intents = INTENT_BY_MOOD[mood].filter((i) => menus.intents.includes(i));
-  if (!menus.deals?.length) intents = intents.filter((i) => i !== 'offers_deal');
+  if (!deals.length) intents = intents.filter((i) => i !== 'offers_deal');
+  if (!wants.length) intents = intents.filter((i) => i !== 'wants_something');
   const intent = intents.length ? pick(rng, intents) : menus.intents[0] || 'no_change';
-  const deal = intent === 'offers_deal' && menus.deals?.length ? { menu_id: pick(rng, menus.deals).id, terms_text: null } : null;
-  const asks = intent === 'wants_something' && menus.asks?.length ? { menu_id: pick(rng, menus.asks).id } : null;
+  const deal = intent === 'offers_deal' && deals.length ? { menu_id: pick(rng, deals).id, terms_text: null } : null;
+  const asks = intent === 'wants_something' && wants.length ? { menu_id: pick(rng, wants).id } : null;
   // a line in the speaker's own register: a lobbyist's patter never comes out of a backbencher's mouth
   const role = `${ctx.npc?.role || ''}`;
   const arche = /reporter|columnist|correspondent|gallery/i.test(role) ? 'reporter' : /editor/i.test(role) ? 'editor' : /whip/i.test(role) ? 'whip' : /minister/i.test(role) ? 'minister' : /lobby|association|federation|chamber|council|union/i.test(role) ? 'lobbyist' : /aide|staff|assistant|secretary|organi[sz]er/i.test(role) ? 'staff' : 'any';
