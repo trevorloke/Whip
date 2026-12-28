@@ -113,6 +113,19 @@ export function doorstepProse(reasons = [], town = 'the riding', tone = 'flat', 
   if (bad.length) parts.push(`${good.length ? 'Some grumbled about' : `${open}, the grumbling was about`} ${bad.slice(0, n).join(' and ')}.`);
   return parts.join(' ');
 }
+// The line stands beside the front pages, on the riding's own page and in the review. Where one of them leads on the
+// member, people have read it: the two lines that say they saw and heard nothing of the member give way to these.
+const READ = {
+  'the member\'s name hardly came up': ['people had seen the member on the front page', 'what was said about the member came out of the paper', 'the member\'s name came up over the front page'],
+  'people said they had not seen much of the member lately': ['people said they had seen more of the member in the paper than in person lately', 'people had read about the member, but said they had not met the member in a while', 'people said it was easier to find the member in the paper than on the street these days'],
+};
+/** The line from the doors as it reads beside these pages; it is put right on the riding's own page too, wherever it stands there. */
+export function doorstepBeside(state, line, pages = []) {
+  if (state.player.position === 'media' || !pages.some((x) => x.lead?.tag === 'player')) return line; // a reporter's own article is by them, not about them
+  const say = (t) => Object.entries(READ).reduce((x, [old, now]) => x.replace(old, now[Math.floor(state.week / 2) % now.length]), String(t ?? ''));
+  for (const pg of pages) if (/^O-local-/.test(pg.outlet?.id)) for (const x of [pg.lead, ...(pg.stories || [])]) if (x?.tag === 'riding' && Array.isArray(x.body)) x.body = x.body.map(say);
+  return line && say(line);
+}
 
 // Batch 7: a high standing at home is tested. Above 70, now and then, something happens that the member did not cause
 // and must answer: the plant closes, a scandal touches the association, the old opponent starts organising. The news

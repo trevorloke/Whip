@@ -23,7 +23,7 @@ import { digestPlayerPosts, settlePlayerPosts, answerPlayerPosts } from './playe
 import { freshText, markUsed, pruneUsed } from './phrases.js';
 import { applyQuoted } from './gallery.js';
 import { tickMenaces } from './menaces.js';
-import { tickRiding, doorstepFacts, initRiding } from './riding.js';
+import { tickRiding, doorstepFacts, doorstepBeside, initRiding } from './riding.js';
 import { tickWorld, addDriver } from './world.js';
 import { initEconomy } from './econ.js';
 import { anchorsDue, fireAnchor, historicalCrossings, candidates, applyEvent, applyPendingEvents, tickArcs, openSetPieces } from './events.js';
@@ -374,7 +374,7 @@ export async function resolveWeek(state0, world, opts = {}) {
   state.stats.weeks.push({ week: wk, net, hours: acts.worked, hold, stress: round(p.meters.stress, 1), local: round(p.meters.local, 1), whip: round(p.meters.whip, 1), caucus: round(p.meters.caucus, 1) });
   const wrap = {
     week: wk, reveal: feed.pages[0] || null, feedWeek: wk, ledger: ledger.filter((e) => e.before != null).map((e) => ({ label: e.label, path: e.path, before: round(e.before, 1), after: round(e.after, 1), reasons: e.reasons.map((r) => ({ label: r.label, amount: round(r.amount, 2) })), dampeners: e.dampeners })),
-    commentary: wt.commentary, doorstep: wt.doorstep || doorstep.prose || doorstep.text, gossip: feed.gossip.items, worldDesk: wt.world_desk, events: wt.events.map((e) => e.candidate_id),
+    commentary: wt.commentary, doorstep: doorstepBeside(state, wt.doorstep || doorstep.prose || doorstep.text, feed.pages), gossip: feed.gossip.items, worldDesk: wt.world_desk, events: wt.events.map((e) => e.candidate_id),
     anchors: anchors.map((a) => ({ id: a.id, title: a.title, fired: a.fired, outcome: a.outcome })), milestones, net, summary: wt.week_summary, debrief, objectives, promises, divisions, legislation, crossings, rivalNews, beats, menaces: { surfaced: menaces.surfaced, crossings: menaces.crossings }, election, source: 'desk',
     nextWeekTeaser: teaser(state, world), nextBriefing: wt.world_desk, ending: null, idle, advice, applause, playerPosts: postFx, sources, institutions: institutionNews(state, wk).map((n) => ({ board: n.board, text: n.text, urgent: !!n.urgent })), work: (p.office?.work || []).filter((x) => x.week === wk && x.narration).map((x) => ({ week: x.week, id: x.id, label: x.label, band: x.band, narration: x.narration, gm: !!x.gm })),
   };

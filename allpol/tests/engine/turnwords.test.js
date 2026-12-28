@@ -433,6 +433,47 @@ test('when no other paper leads on the player, the riding\'s own paper does, who
   assert.notEqual(wild.home.lead.tag, 'player');
 });
 
+// The line from the doors stands beside the front page, in the riding's paper and in the review. A page that leads on the
+// member has been read: nobody then says that the name hardly came up, or that the member was not seen.
+test('the talk at the doors agrees with the front page beside it', async () => {
+  const DENIED = /hardly came up|had not seen much of the member/;
+  const beside = (g) => { const pages = g.state.press.feed[g.state.week].pages, home = pages.find((x) => /^O-local-/.test(x.outlet.id)); return { led: pages.filter((x) => x.lead.tag === 'player').map((x) => x.outlet.id), home, texts: [g.state.lastWrap.doorstep, ...home.stories.filter((x) => x.headline === 'On the doorstep').flatMap((x) => x.body), ...(home.lead.tag === 'riding' ? home.lead.body : [])] }; };
+  const release = (g, week = g.state.week, i = week) => { g.state.player.docs[`r${i}`] = { id: `r${i}`, kind: 'press_release', week, status: 'applied', title: `The Park Street plant, ${i}`, text: RELEASE, brief: { issue: { id: 'unemployment', title: 'Jobs and unemployment' } }, result: { band: 'success', Q: 0.7 } }; };
+  // a release each turn and nothing else done, as the player had it six turns running, with a reply and without one
+  for (const reply of [() => null, (ctx) => answer(ctx)]) {
+    const g = await twoWeeks({ seed: 7 }), said = [];
+    gmWith(g, reply);
+    for (let t = 0; t < 6; t++) {
+      if (t) g.nextWeek();
+      release(g);
+      await g.endWeek();
+      const { led, texts } = beside(g);
+      assert.ok(led.some((id) => /^O-local-/.test(id)), 'the riding\'s paper leads on the member');
+      assert.equal(texts.length, 2, 'the line stands in the review and in its box on the page');
+      assert.equal(texts[0], texts[1]);
+      for (const x of texts) assert.doesNotMatch(x, DENIED);
+      assert.match(texts[0], /Peterborough.*\bmember\b.*[.]$/);
+      said.push(texts[0]);
+    }
+    assert.ok(new Set(said).size >= 3, `not one line for all six turns: ${said.join(' | ')}`);
+  }
+  // seen in public with nothing on paper: the riding's paper takes it up only when a story comes, and the line follows it
+  const seen = async (reply) => { const g = await twoWeeks({ seed: 7 }); gmWith(g, reply); (g.state.live ||= { log: [] }).log.push({ week: 1, kind: 'press', what: 'held a press conference on the Park Street plant' }); await g.endWeek(); return beside(g); };
+  const [none, came] = [await seen(() => null), await seen((ctx) => answer(ctx))];
+  assert.deepEqual(none.led, []);
+  for (const x of none.texts.filter((y) => /^(?:At|Around)|plainer/.test(y))) assert.match(x, DENIED, 'where no page leads on the member, a quiet week is a quiet week');
+  assert.equal(came.home.lead.tag, 'player');
+  for (const x of came.texts) assert.doesNotMatch(x, DENIED);
+  // another paper leads on the member, from the first week of the turn: the review shows that page
+  const g = await twoWeeks({ seed: 7 });
+  release(g, 1);
+  g.state.press.playerStories[1] = [{ docId: 'r1', outletId: 'O-globe', headline: 'Hollis speaks up for Park Street', quote: null, channel: 'national', week: 1, kind: 'press_release' }];
+  await g.endWeek();
+  const globe = beside(g);
+  assert.deepEqual(globe.led, ['O-globe']);
+  for (const x of globe.texts) assert.doesNotMatch(x, DENIED);
+});
+
 test('a story about the player\'s own piece is sent with the facts of its own matter, and a death with no poll', async () => {
   const sent = async (doc) => {
     const g = await twoWeeks({ seed: 11 });

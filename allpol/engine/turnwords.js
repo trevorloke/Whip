@@ -27,6 +27,7 @@ import { stripTags } from './lint.js';
 import { weekStart, weekEnd, longDate, isSitting, sittingInfo } from './time.js';
 import { cap1, lowerKeep, lowerOpen, partyLong, surnameOf, truncWords, wordCount } from './util.js';
 import { isLocalLeadHeadline } from './newsdesk.js';
+import { doorstepBeside } from './riding.js';
 
 const last = (xs) => xs[xs.length - 1];
 const dayMonth = (iso) => longDate(iso, false).replace(/ \d{4}$/, '');
@@ -470,7 +471,8 @@ export function layTurn(state, world, plan, out) {
     if (c || col) used++;
   }
   if (got('world_desk')) { wrap.worldDesk = got('world_desk'); wrap.nextBriefing = wrap.worldDesk; keep.nextBriefing = wrap.worldDesk; used++; }
-  if (feed) { wrap.reveal = frontPage(feed); keep.headlines = feed.pages.map((x) => x.lead.headline); }
+  // a story that came may have put the player at the head of the riding's paper
+  if (feed) { wrap.doorstep = doorstepBeside(state, wrap.doorstep, feed.pages); wrap.reveal = frontPage(feed); keep.headlines = feed.pages.map((x) => x.lead.headline); }
   if (used) wrap.source = 'remote';
   return used;
 }
