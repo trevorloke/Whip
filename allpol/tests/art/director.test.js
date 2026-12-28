@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SCENES } from '../../ui/kit/stage.js';
-import { chainFor, titleChain, shotFor, resolve, fits, weatherFor, cameraOf, isDark, PULL } from '../../ui/kit/director.js';
+import { chainFor, titleChain, shotFor, resolve, fits, weatherFor, cameraOf, isDark, PULL, INDOORS } from '../../ui/kit/director.js';
 import { setPlateManifest, setPlateFiles, plateInfo, plateFile, MORE_SLOTS } from '../../art/index.js';
 import { PHASES, SEASONS, WEATHERS } from '../../ui/kit/clock.js';
 
@@ -40,7 +40,8 @@ test('no photograph of another season, and none of another hour, is ever put up:
       const f = plateFile(id);
       assert.ok(f, `${name}: ${id} is held`);
       assert.ok(!f.season || f.season === c.season, `${name} in ${c.season}: ${id} is ${f.season}`);
-      assert.ok(!f.hour || (f.hour === 'day') === !isDark(c.phase), `${name} at ${c.phase}: ${id} is by ${f.hour}`);
+      // (a room with lamps of its own has no hour: the House is the House at an evening sitting; the wait is always at night)
+      assert.ok(!f.hour || INDOORS.has(id) || name === 'wait' || isDark(f.hour) === isDark(c.phase), `${name} at ${c.phase}: ${id} is by ${f.hour}`);
       for (const weather of WEATHERS) {
         const wx = weatherFor(id, { ...c, weather });
         if (wx === 'snow') assert.equal(f.season, 'winter', `snow over ${id}`);
@@ -109,4 +110,29 @@ test('with no file index there is no shot anywhere', () => {
   only(['place-peace-tower', null, 'day']);
   assert.equal(shotFor({ name: 'hill', route: 'index', phase: 'dusk', season: 'winter' }).id, null);
   load(INDEX);
+});
+
+test('the shot settles: a place seen before in the session, and a page to read, have half the strip; the oath a tall one, the wait the whole window', () => {
+  load(INDEX);
+  const at = (d, been) => shotFor({ season: 'summer', phase: 'morning', ...d }, { been });
+  const first = at({ name: 'hill', route: 'index' });
+  assert.deepEqual([first.id, first.cut], ['hill-summer', 'strip']);
+  assert.equal(at({ name: 'hill', route: 'index' }, new Set(['hill-summer'])).cut, 'half');
+  assert.equal(shotFor({ season: 'summer', phase: 'morning', name: 'thread', route: 'thread' }, { cue: 'place-commons' }).cut, 'half');
+  assert.equal(at({ name: 'oath', route: 'thread' }).cut, 'tall');
+  for (const phase of PHASES) { const w = at({ name: 'wait', phase }); assert.deepEqual([w.id, w.cut], ['win-night', 'full'], `the wait at ${phase}`); }
+  for (const phase of PHASES) assert.equal(at({ name: 'house', route: 'house', phase }).id, 'place-commons', `the House at ${phase} is the chamber`);
+});
+
+test('the desk has frames of its own: the lamp is lit at dusk, and the letters and the people are at the other end of it', () => {
+  load(INDEX);
+  const at = (name, phase, route = 'x') => shotFor({ name, phase, season: 'summer', weather: 'clear', route }).id;
+  assert.equal(at('office', 'morning', 'office'), 'room-mp-office');
+  assert.equal(at('office', 'dusk', 'office'), 'room-mp-office.lamp');
+  assert.equal(at('office', 'night', 'office'), 'win-night');
+  for (const [name, route] of [['messages', 'pm'], ['people', 'rolodex'], ['office', 'intray']]) {
+    assert.equal(at(name, 'morning', route), 'room-mp-office.day-2', name);
+    assert.equal(at(name, 'dusk', route), 'room-mp-office.lamp-2', name);
+  }
+  assert.equal(at('review', 'morning'), 'win-morning', 'the morning after');
 });

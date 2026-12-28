@@ -1,6 +1,6 @@
 // Motion rules (style bible 9; style bible 2, section 10): under reduced motion every staged screen shows its final
 // state at once (election night, a division, the turn in review); a looping or a long animation runs inside #stage and
-// nowhere else, and under reduced motion there is none at all; the sunburst never takes a click.
+// nowhere else, and under reduced motion there is none at all; no big moment lays anything over the page.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -80,11 +80,9 @@ test('reduced motion: election night, a division and the turn in review show the
       declared: document.querySelector('.ui-night .sb-declared')?.textContent || '',
       results: !!document.querySelector('.ui-night a[href^="#results/"]'),
       next: !!document.querySelector('.ui-night [data-action="live-next"]'),
-      burst: document.querySelector('.ui-burst')?.className || '',
     }));
     assert.ok(night.results && !night.next, 'the night is shown at its end, with no step to click');
     assert.match(night.declared, /government|seats/);
-    if (night.burst) assert.match(night.burst, /is-still/, 'the sunburst stands still under reduced motion');
     assert.deepEqual(errs, []);
   } finally { await t.close(); }
 });
@@ -98,7 +96,7 @@ test('a looping or long animation runs only inside the stage; reduced motion lea
       let onStage = 0;
       for (const [hash, sel] of stops) {
         await go(hash, sel);
-        await page.evaluate(() => document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove()));
+        await page.evaluate(() => document.querySelectorAll('#ui-toasts > *').forEach((x) => x.remove()));
         await page.waitForFunction(() => !document.getElementById('stage').classList.contains('is-pull'));
         await page.waitForTimeout(reducedMotion === 'reduce' ? 40 : 500);
         const live = await page.evaluate(() => document.getAnimations().map((a) => { const x = a.effect.getTiming(), el = a.effect.target; return { name: a.animationName || a.transitionProperty || 'script', ms: x.duration, times: String(x.iterations), stage: !!el?.closest?.('#stage, .tube'), at: el?.className?.baseVal ?? el?.className ?? '' }; }));
@@ -112,30 +110,33 @@ test('a looping or long animation runs only inside the stage; reduced motion lea
   }
 });
 
-test('the sunburst never intercepts a click, and only the four big moments earn it', { timeout: 120000 }, async () => {
+test('the oath hands the member a certificate and covers nothing; only the four big moments are staged', { timeout: 120000 }, async () => {
   const t = await begin();
   try {
     const { page, go } = t;
-    await go('#index', '.ui-main');
+    await page.waitForSelector('#ui-main .ot-paper');
     const r = await page.evaluate(async () => {
-      const d = await import(new URL('ui/kit/delight.js', location.href));
-      const routine = d.sunburst('Carried!', { moment: 'routine' });
-      const el = d.sunburst('Sworn in!', { moment: 'sworn', tone: 'blue', key: `test:${Date.now()}` });
-      const cs = getComputedStyle(el);
-      const word = getComputedStyle(el.querySelector('.ui-burst-word'));
-      // what is under the middle of the screen is the page, not the burst
-      const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-      return { routine: routine === null, pe: cs.pointerEvents, wordPe: word.pointerEvents, hitBurst: !!hit?.closest('.ui-burst'), dur: cs.animationDuration };
+      const paper = document.querySelector('#ui-main .ot-paper'), box = paper?.getBoundingClientRect();
+      const over = [...document.querySelectorAll('body > *')].filter((x) => !['ui-root', 'ui-toasts', 'stage', 'curtain'].includes(x.id) && !/^(SCRIPT|STYLE|LINK|NOSCRIPT)$/.test(x.tagName) && x.getBoundingClientRect().height > 8).map((x) => x.className || x.id || x.tagName);
+      return { name: paper?.querySelector('.ot-name')?.textContent, player: globalThis.__ALLPOL__.game.state.player.name, stamp: !!paper?.querySelector('.ap-stamp'), first: document.querySelector('#ui-main').firstElementChild.contains(paper), wide: box && box.right <= innerWidth && box.left >= 0, plate: document.getElementById('stage').dataset.plate, over };
     });
-    assert.ok(r.routine, 'a routine result gets no sunburst');
-    assert.equal(r.pe, 'none');
-    assert.equal(r.wordPe, 'none');
-    assert.equal(r.hitBurst, false, 'a click passes through the burst');
-    assert.equal(r.dur, '1.2s');
-    // a key under the burst still works
-    const link = page.locator('a[href="#settings"]:visible, a[href^="#office"]:visible').first();
-    await page.evaluate(async () => { const d = await import(new URL('ui/kit/delight.js', location.href)); d.sunburst('A NEW LEADER', { moment: 'leader', key: `t2:${Date.now()}` }); });
-    await link.click({ timeout: 3000 });
-    await page.waitForFunction(() => /#(settings|office)/.test(location.hash));
+    assert.equal(r.name, r.player, 'the certificate is made out to the member');
+    assert.ok(r.stamp && r.wide, 'stamped, and inside the window');
+    assert.equal(r.plate, 'oath-rideau-hall', 'the photograph of Rideau Hall is over it');
+    assert.deepEqual(r.over, [], 'nothing lies over the page');
+    const m = await page.evaluate(async () => {
+      const d = await import(new URL('ui/kit/delight.js', location.href)); const heard = [];
+      document.addEventListener('allpol:moment', (e) => heard.push(e.detail.name));
+      const key = `t:${Date.now()}`;
+      return { routine: d.bigMoment('Carried', { moment: 'routine' }), leader: d.bigMoment('A new leader', { moment: 'leader', key }), again: d.bigMoment('A new leader', { moment: 'leader', key }), heard: heard.length, slip: document.getElementById('ui-toasts').innerText };
+    });
+    assert.deepEqual([m.routine, m.leader, m.again], [false, true, false], 'a routine result earns nothing, and a moment is said once');
+    assert.ok(m.heard >= 1, 'the sound is told of it');
+    // slips come one at a time: this one waits for the slip of the oath to go
+    await page.waitForFunction(() => /A new leader/.test(document.getElementById('ui-toasts').innerText), null, { timeout: 20000 });
+    // the certificate is for the day of the oath: it is gone when the member has been elsewhere
+    await go('#index', '.ui-cat');
+    await go('#thread/cl-welcome', '.ui-post');
+    assert.equal(await page.locator('.ot-paper').count(), 0);
   } finally { await t.close(); }
 });

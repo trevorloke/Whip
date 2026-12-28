@@ -31,7 +31,7 @@ export async function game({ width = 390, height = width > 1000 ? 800 : 844, tou
     await page.waitForFunction((h) => document.getElementById('ui-root').dataset.route === h.slice(1).split('/')[0], hash);
     await page.waitForSelector(sel);
     await page.waitForTimeout(200); // the new page has put the focus on its heading
-    await page.evaluate(() => document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove()));
+    await page.evaluate(() => document.querySelectorAll('#ui-toasts > *').forEach((x) => x.remove()));
   };
   return { srv, browser, context, page, problems, go, close: async () => { await browser.close(); await srv.close(); } };
 }

@@ -39,10 +39,10 @@ test('the turn in review: the player\'s numbers on the first screen at 390, the 
     await page.waitForTimeout(400);
     const first = await page.evaluate(() => {
       const r = (s) => document.querySelector(s)?.getBoundingClientRect() || null;
-      return { nums: r('.sb-wrapnums'), n: document.querySelectorAll('.sb-wrapnums .sb-big').length, keys: document.querySelectorAll('[data-action="next-week"]').length, h: innerHeight, deck: document.querySelector('.ui-wrap-deck')?.textContent || '' };
+      return { nums: r('.sb-wrapnums'), n: document.querySelectorAll('.sb-wrapnums .sb-wrapnum').length, keys: document.querySelectorAll('[data-action="next-week"]').length, h: innerHeight, deck: document.querySelector('.ui-wrap-deck')?.textContent || '' };
     });
-    assert.ok(first.nums, 'the studio strip of the turn in numbers');
-    assert.ok(first.n >= 1 && first.n <= 4, `one to four big numbers (${first.n})`);
+    assert.ok(first.nums, 'the turn in numbers, a typed table');
+    assert.ok(first.n >= 1 && first.n <= 4, `one to four rows (${first.n})`);
     assert.ok(first.nums.bottom <= first.h, `the player's own results are on the first screen at 390 (${Math.round(first.nums.bottom)} of ${first.h})`);
     assert.equal(first.keys, 1, 'one red key: On to the next turn');
     assert.ok(first.deck.trim().length > 10, 'a deck line');

@@ -99,7 +99,6 @@ test('pink slips: one at a time on the rail, queued, held back by a staged momen
   const { page } = t;
   try {
     await go(page, '#office', '.ui-office');
-    await page.waitForFunction(() => !document.querySelector('.ui-burst'), null, { timeout: 8000 });
     await page.waitForFunction(() => !document.querySelector('.ui-toast'), null, { timeout: 12000 });
     await page.evaluate(async () => { const m = await import(new URL('ui/core.js', location.href)); m.toast('First telegram.'); m.toast('Second telegram.', { kind: 'warn' }); m.toast('Third telegram.', { kind: 'milestone' }); });
     await page.waitForSelector('.ui-toast');

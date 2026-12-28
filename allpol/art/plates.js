@@ -63,6 +63,8 @@ export function setPlateManifest(list, opts = {}) {
 export function setPlateFiles(index, opts = {}) {
   const files = index && typeof index === 'object' && index.v === 1 && index.files && typeof index.files === 'object' ? index.files : {};
   FILES = new Map(Object.entries(files).filter(([, f]) => f && typeof f === 'object'));
+  // another frame of the same room (by lamp, or from a second place) answers to 'slot.frame'
+  for (const [id, f] of [...FILES]) for (const [k, x] of Object.entries(f.frames || {})) if (x && typeof x === 'object') FILES.set(`${id}.${k}`, x);
   if (opts.base != null) BASE = String(opts.base);
 }
 // slots whose picture failed to load this session (a 404, a broken file): never asked again
@@ -72,7 +74,12 @@ export function markPlateFailed(id) { if (id) FAILED.add(String(id)); }
 /** Forget the failures (tests only). */
 export function resetPlateFailures() { FAILED.clear(); }
 /** The slot list's entry for an id, or null. */
-export const plateInfo = (id) => SLOTS.get(id) || null;
+export const plateInfo = (id) => SLOTS.get(id) || frameInfo(id);
+/** A frame's entry is its slot's, with the slot itself to fall back on. */
+function frameInfo(id) {
+  const base = typeof id === 'string' && id.includes('.') && FILES.has(id) ? SLOTS.get(id.slice(0, id.indexOf('.'))) : null;
+  return base ? { ...base, id, fallback: base.id } : null;
+}
 
 const byWidth = (o) => Object.entries(o && typeof o === 'object' ? o : {}).map(([w, n]) => [Number(w), String(n)]).filter(([w, n]) => w > 0 && NAME.test(n)).sort((a, b) => a[0] - b[0]);
 const held = (id) => { const f = FILES.get(id); return f && !FAILED.has(id) && byWidth(f.files).length ? f : null; };
@@ -82,7 +89,7 @@ const held = (id) => { const f = FILES.get(id); return f && !FAILED.has(id) && b
  */
 export function plateShows(id) {
   const seen = new Set();
-  for (let cur = id; typeof cur === 'string' && SLOTS.has(cur) && !seen.has(cur); cur = SLOTS.get(cur).fallback) {
+  for (let cur = id; typeof cur === 'string' && plateInfo(cur) && !seen.has(cur); cur = plateInfo(cur).fallback) {
     seen.add(cur);
     if (held(cur)) return cur;
   }
@@ -140,8 +147,22 @@ function picture(f, { sizes: asked, tall: wantTall, eager, alt = '', ratio = 0, 
   return { html: `<picture>${tall}${wide}${img}</picture>`, tall: !!tall };
 }
 /**
+ * How high a picture is held where a wide window shows only a strip of it: [the first arrival's strip, the half of it a
+ * place seen before keeps], each the y of its object-position. Chosen by eye at 1280 x 800 and 1920 x 1080, so that the
+ * strip still says what the picture is of: the clock and the spire of the Tower, the clock on the desk, the lit lamp,
+ * the handles of the caucus door. A picture not named here is held on its own focal point.
+ */
+const HOLD = {
+  'hill-summer': [.05, .125], 'hill-autumn': [.27, .49], 'hill-winter': [.13, .3], 'hill-night': [.08, .25], 'hill-dusk': [.1, .32],
+  'title-hill': [.05, .125], 'title-hill-autumn': [.27, .49], 'title-hill-winter': [.13, .3], 'title-hill-night': [.08, .25], 'title-hill-dusk': [.1, .32],
+  'place-peace-tower': [.61, .62], 'place-centre-block': [.02, .15], 'room-mp-office': [.58, .47], 'room-mp-office.lamp': [.58, .47],
+  'room-mp-office.day-2': [.76, .62], 'room-mp-office.lamp-2': [.76, .62],
+  'win-night': [.27, .39], 'win-dusk': [.27, .39], 'win-morning': [.27, .41],
+  'place-commons': [.48, .42], 'place-caucus-door': [.68, .65], 'event-division-lobby': [.68, .76], 'place-foyer': [.8, .74],
+};
+/**
  * The photograph of a slot for the stage (ui/kit/director.js): { id, html, widths, w, h, focal, tall: { w, h, focal } |
- * null, avg, season, hour }, id being the slot whose picture it is, or null when the slot and its fallbacks hold none.
+ * null, strip, half, avg, season, hour }, id being the slot whose picture it is, or null when the slot and its fallbacks hold none.
  * The stage is decoration behind the page, so its picture has no alt text: the page's own heading names the place.
  */
 export function stagePicture(id, { sizes = '100vw', max = 0, tall = true, eager = true } = {}) {
@@ -155,6 +176,8 @@ export function stagePicture(id, { sizes = '100vw', max = 0, tall = true, eager 
   return {
     id: shows, html, widths, w, h, focal: pt(f.focal),
     tall: hasTall ? { w: Number(f.tall.w) || 4, h: Number(f.tall.h) || 5, focal: pt(f.tall.focal) } : null,
+    // a wide window's strip is five or nine times as wide as it is high: it is held on points of its own (HOLD)
+    strip: pt(HOLD[shows] ? [f.focal?.[0], HOLD[shows][0]] : f.focal), half: pt(HOLD[shows] ? [f.focal?.[0], HOLD[shows][1]] : f.focal),
     avg: HEX.test(f.avg || '') ? f.avg : TINTS.plate, season: f.season || null, hour: f.hour || null,
   };
 }

@@ -1,1 +1,18 @@
 /* oath.css: the swearing-in. A family sheet: fetched by sheet('oath') (ui/kit/sheets.js) when the first of these screens is drawn. The materials and controls are in material.css and inputs.css. */
+/* The Clerk's certificate (ui/kit/delight.js commission): one leaf of the House's bond lying on the page, with the
+   form's own words in the House's serif and the member's particulars typed in. */
+.ot-paper { position: relative; max-width: 620px; margin: 4px auto 28px; padding: 26px 20px 22px; background: var(--a-bond, #FFFDF6); color: #1B1A17; border-radius: 1px; text-align: center; }
+.ot-paper::before { content: ''; position: absolute; inset: 9px; border: 1px solid rgba(29, 63, 143, .45); outline: 2.5px solid rgba(29, 63, 143, .3); outline-offset: -5px; pointer-events: none; }
+.ot-paper p { margin: 0; }
+.ot-house { font: 600 22px/28px var(--f-read); letter-spacing: .06em; font-variant: small-caps; color: #1D3F8F; }
+.ot-house span { display: block; font-size: 15px; line-height: 20px; letter-spacing: .3em; margin-right: -.3em; }
+.ot-office { padding: 6px 0 14px; font: 400 13px/18px var(--f-sans); color: #4A4335; }
+.ot-line { font: italic 400 17px/24px var(--f-read); }
+.ot-paper .ot-name { text-align: center; margin: 2px auto 8px; padding: 0 0 4px; border: 0; border-bottom: 1px solid #6B6150; max-width: 420px; font: 700 26px/32px var(--f-typed); letter-spacing: 0; text-transform: none; color: #1B1A17; overflow-wrap: anywhere; }
+.ot-text { max-width: 50ch; margin-inline: auto !important; font: 400 15px/24px var(--f-typed); }
+.ot-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 18px; padding: 0 12px 6px; text-align: left; }
+.ot-sign { min-width: 0; }
+.ot-sign span { display: block; font: 400 15px/22px var(--f-typed); }
+.ot-sign i { display: block; margin-top: 6px; padding-top: 4px; border-top: 1px solid #6B6150; font: italic 400 14px/20px var(--f-read); }
+.ot-foot .ap-stamp { flex: none; }
+@media (min-width: 600px) { .ot-paper { padding: 34px 48px 28px; } .ot-house { font-size: 26px; line-height: 32px; } .ot-paper .ot-name { font-size: 32px; line-height: 40px; } }

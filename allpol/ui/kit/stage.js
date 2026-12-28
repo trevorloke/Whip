@@ -10,7 +10,7 @@
 // (section 11.1 rule 4), and the shot height and the freeze hook that the readable-text guard uses.
 // It imports no screen and is safe in Node (no document: nothing is dispatched, nothing is listened for).
 import { storyClock, PHASES, SEASONS } from './clock.js';
-import { readSoundPref, soundWanted } from './soundpref.js';
+import { readSoundPref, soundWanted, soundStarted } from './soundpref.js';
 
 // ------------------------------------------------------------------------------------------------ vocabulary
 /** The 27 scenes. */
@@ -102,6 +102,8 @@ export function sceneOf(S) {
  * The light never changes under a page being read (style bible 2, section 3, rule 7): while the player stays where
  * the last scene was, its phase stands, however many hours are planned there; the clock is read again on arrival
  * at the next scene. The plates, the light and the sound all follow this one event, so they move together.
+ * One page turns it itself: on My Office the player's own planning is what moves the clock, so the plan that crosses
+ * into the afternoon or the evening lets the light turn there and then, and the dateline says so (ui/app.js).
  */
 export function detailOf(S, extra) {
   const route = S?.route?.name || 'title';
@@ -112,7 +114,8 @@ export function detailOf(S, extra) {
   const more = r ? Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'scene')) : null;
   const d = { ...blank(), route, place, phase: clock.phase, season: clock.season, weather: clock.weather, ...clean(more) };
   // (the builder still stands in the title's scene until a name is typed, but it is an arrival: the light may turn)
-  if (!loose && last && last.phase && last.name === sceneOf(S) && last.place === d.place && (last.name !== 'title' || last.route === route)) d.phase = last.phase;
+  const planning = route === 'office' && last?.route === 'office';
+  if (!loose && !planning && last && last.phase && last.name === sceneOf(S) && last.place === d.place && (last.name !== 'title' || last.route === route)) d.phase = last.phase;
   return { ...d, ...clean(extra) };
 }
 
@@ -245,6 +248,7 @@ function mediaPair() {
 function unlock(e) {
   try {
     if (e?.type !== 'allpol:audio-pref' && e?.target?.closest?.('[data-sound]')) return;
+    soundStarted();
     if (!soundWanted(readSoundPref())) return;
     const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AC) { disarm(); return; }
@@ -282,7 +286,7 @@ let frozen = false;
 let stale = false; // the window was resized while the shot was held
 /** The shot's height in px for a window: min(34svh, 320) at 1000 px wide and over, min(26svh, 220) under it. */
 export const shotPx = (width, svh) => Math.round(width >= 1000 ? Math.min(0.34 * svh, 320) : Math.min(0.26 * svh, 220));
-/** Set --shot (the shot's height) and --view (the window's) on <html>, in px, so that no layout reads raw vh. Called at
+/** Set --shot (the shot's height on a first arrival; a place seen before keeps half of it) and --view (the window's) on <html>, in px, so that no layout reads raw vh. Called at
  *  boot and on resize; held while frozen. */
 export function setShot() {
   const d = doc();

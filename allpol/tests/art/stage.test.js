@@ -138,7 +138,7 @@ test('scene identity: one event per change of name, place, phase, region, result
   ear.stop();
 });
 
-test('the light never changes under a page being read: the phase of a scene stands until the next one, or until a sequence lets go', async () => {
+test('the light stands while a page is read: only planning in My Office moves it in place; else the next scene, or a sequence that lets go', async () => {
   const stage = await fresh();
   const hours = { free: 100, plan: [], talkHours: 0, cardHours: 0 };
   const S = { route: { name: 'office', args: [] }, game: { state: { week: 3, phase: 'open', player: { hours } } } };
@@ -146,10 +146,13 @@ test('the light never changes under a page being read: the phase of a scene stan
   redraw();
   assert.equal(stage.current().phase, 'morning');
   hours.plan.push({ hours: 70 });
-  assert.equal(redraw(), false, 'planning redraws the office and sends nothing');
-  assert.equal(stage.current().phase, 'morning', 'the light it was reached in');
+  assert.equal(redraw(), true, 'planning two thirds of the hours in My Office brings the evening in as the player does it');
+  assert.deepEqual([stage.current().name, stage.current().phase], ['office', 'dusk']);
   S.route = { name: 'intray', args: [] };
   assert.equal(redraw(), false, 'the in-tray is the same office');
+  hours.plan.push({ hours: 10 });
+  assert.equal(redraw(), false, 'a page being read keeps the light it was reached in');
+  hours.plan.pop();
   S.route = { name: 'pm', args: [] };
   assert.equal(redraw(), true);
   assert.deepEqual([stage.current().name, stage.current().phase], ['messages', 'dusk'], 'the next place is reached in the light of the clock');

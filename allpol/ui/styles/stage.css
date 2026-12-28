@@ -8,11 +8,13 @@
    while the tab is hidden (is-paused) and under reduced motion. */
 
 /* ------------------------------------------------------------------------------------------------ 1. the shot's height */
-/* data-shot on <html>: full (the title), strip, half (a screen that is read) or none. .st-gap holds the same height
+/* data-shot on <html>: full (the title), tall (the swearing-in), strip (the first arrival at a place), half (a place seen
+   before, or a screen that is read) or none. .st-gap holds the same height
    open at the head of the page, so the rail is the edge between the shot and the desk, and the page scrolls over it. */
 :root { --st-h: 0px; }
 :root[data-shot="strip"] { --st-h: var(--shot, 220px); }
 :root[data-shot="half"] { --st-h: calc(var(--shot, 220px) / 2); }
+:root[data-shot="tall"] { --st-h: calc(var(--view, 640px) * .44); }
 :root[data-shot="full"] { --st-h: var(--st-full, 480px); }
 .st-gap { height: var(--st-h); }
 .st-cue { display: none; }
@@ -40,6 +42,12 @@ html.is-reduced #curtain.is-on, html.is-reduced #curtain.is-lifting { animation:
 .st-plate.is-full { height: 100%; }
 .st-img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--st-pos, 50% 50%); }
 @media (max-width: 599px) { :root[data-shot="full"] .st-img { object-position: var(--st-pos-tall, var(--st-pos, 50% 50%)); } }
+/* (a phone's strip shows the whole picture, and half of it is held where the wide window's strip is) */
+@media (max-width: 999px) { :root[data-shot="half"] #stage:not(.is-pull) .st-img { object-position: var(--st-pos-strip, var(--st-pos, 50% 50%)); } }
+@media (min-width: 1000px) {
+  :root[data-shot="strip"] #stage:not(.is-pull) .st-img { object-position: var(--st-pos-strip, var(--st-pos, 50% 50%)); }
+  :root[data-shot="half"] #stage:not(.is-pull) .st-img { object-position: var(--st-pos-half, var(--st-pos, 50% 50%)); }
+}
 /* the sheet is coming over it: the shot falls out of focus and into shade (--st-k runs 0 to 1 with the scroll) */
 #stage.is-dim .st-plate.is-up { filter: brightness(calc(1 - .5 * var(--st-k, 0))) blur(calc(5px * var(--st-k, 0))); }
 
@@ -58,6 +66,8 @@ html.is-arriving [data-rise] > *:not(.ui-tabs) { pointer-events: none; }
 :root[data-phase="morning"] .st-grade { opacity: 1; background: linear-gradient(rgba(176, 200, 226, .34), rgba(196, 210, 226, .22) 55%, rgba(226, 218, 208, .16)); }
 :root[data-phase="afternoon"] .st-grade { opacity: 1; background: linear-gradient(rgba(255, 226, 178, .16), rgba(255, 206, 140, .3)); }
 :root[data-look="night"] #stage:not([data-hour="dusk"]):not([data-hour="night"]) .st-grade { opacity: 1; background: linear-gradient(rgba(38, 44, 74, .62), rgba(46, 42, 56, .52)); }
+/* a room with lamps of its own is a little warmer in the evening, never blue */
+:root[data-look="night"] #stage[data-indoors]:not([data-hour="dusk"]):not([data-hour="night"]) .st-grade { background: linear-gradient(rgba(214, 168, 112, .62), rgba(196, 142, 88, .7)); }
 #stage[data-hour="dusk"] .st-grade, #stage[data-hour="night"] .st-grade { opacity: 0; }
 /* rain takes the light out of the day */
 #stage[data-weather="rain"] .st-grade { opacity: 1; background: linear-gradient(rgba(112, 122, 128, .74), rgba(124, 128, 126, .6)); }

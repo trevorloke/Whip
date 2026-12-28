@@ -1,9 +1,9 @@
-// Motion rules (style bible 9) in Node: once() per event, the four sunburst moments, the 8-item cascade cap, and the
+// Motion rules (style bible 9) in Node: once() per event, the four big moments, the 8-item cascade cap, and the
 // CSS tokens mirroring the JS durations.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { once, resetOnce, MOTION, BURST_MOMENTS, motionReduced } from '../../ui/kit/motion.js';
+import { once, resetOnce, MOTION, BIG_MOMENTS, motionReduced } from '../../ui/kit/motion.js';
 import { cascade, setMotion, EASE, THUMP } from '../../art/anim.js';
 
 test('once(key) is true the first time and false after; reset forgets', () => {
@@ -16,9 +16,9 @@ test('once(key) is true the first time and false after; reset forgets', () => {
   assert.equal(once('night:1'), true);
 });
 
-test('the sunburst is kept for four moments; durations follow the style bible', () => {
-  assert.deepEqual([...BURST_MOMENTS].sort(), ['declared', 'fallen', 'leader', 'sworn']);
-  assert.equal(MOTION.burst, 1200);
+test('four moments are staged; durations follow the style bible', () => {
+  assert.deepEqual([...BIG_MOMENTS].sort(), ['declared', 'fallen', 'leader', 'sworn']);
+  assert.equal(MOTION.burst, undefined, 'no sunburst');
   assert.equal(MOTION.page, 160);
   assert.equal(MOTION.sheet, 160);
   assert.equal(MOTION.stamp, 140);
@@ -30,10 +30,10 @@ test('the sunburst is kept for four moments; durations follow the style bible', 
   assert.equal(typeof motionReduced(), 'boolean');
 });
 
-test('motion.css carries the same tokens, keeps the burst out of the way and stops the loops', () => {
+test('motion.css carries the same tokens, draws no burst and stops the loops', () => {
   const css = readFileSync(new URL('../../ui/styles/motion.css', import.meta.url), 'utf8');
-  for (const [name, ms] of [['--m-page', 160], ['--m-sheet', 160], ['--m-stamp', 140], ['--m-bar', 600], ['--m-flap', 60], ['--m-burst', 1200]]) assert.match(css, new RegExp(`${name}: ${ms}ms`));
-  assert.match(css, /\.ui-burst, \.ui-burst \* \{ pointer-events: none !important/);
+  for (const [name, ms] of [['--m-page', 160], ['--m-sheet', 160], ['--m-stamp', 140], ['--m-bar', 600], ['--m-flap', 60]]) assert.match(css, new RegExp(`${name}: ${ms}ms`));
+  assert.doesNotMatch(css, /burst|hero-rays|title-rays/);
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   assert.ok(html.indexOf('ui/styles/motion.css') > html.indexOf('ui/styles/desk.css'), 'motion.css is loaded last');
 });
@@ -43,7 +43,7 @@ test('loops only in the stage: every endless animation in the styles belongs to 
   const html = readFileSync(at('index.html'), 'utf8');
   const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !/^https?:/.test(h));
   assert.ok(sheets.length >= 8);
-  const still = /([^{}]+)\{ animation: none; \}/.exec(plain('ui/styles/motion.css').slice(plain('ui/styles/motion.css').indexOf('.ui-hero-rays')))[0];
+  const still = /([^{}]+)\{ animation: none; \}/.exec(plain('ui/styles/motion.css').slice(plain('ui/styles/motion.css').indexOf('.ui-typing i')))[0];
   const loops = [];
   for (const f of sheets) for (const m of plain(f).matchAll(/([^{}]+)\{([^{}]*\binfinite\b[^{}]*)\}/g)) for (const sel of m[1].split(',').map((x) => x.trim())) loops.push([f, sel]);
   assert.ok(loops.length, 'the older sheets still name some');

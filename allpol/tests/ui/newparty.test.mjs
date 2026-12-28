@@ -70,7 +70,7 @@ test('an emerged Western party is named, badged and coloured on the Pulse, the p
       document.documentElement.setAttribute('data-look', 'night');
       const lamp = css(`--party-${k}-text`, page), night = css(`--party-${k}-text`, rail);
       document.documentElement.setAttribute('data-look', 'poster');
-      const studio = document.querySelector('.g-studio');
+      const studio = document.querySelector('.g-studio, .g-record');
       return { t, day, lamp, night, studioMark: studio ? css(`--party-${k}-mark`, studio) : null, c: { fillOn: T.contrast(t.fill, t.on), textDay: Math.min(...T.LIGHT_GROUNDS.map((g) => T.contrast(t.text, g))), textNight: Math.min(...T.DARK_GROUNDS.map((g) => T.contrast(t.textNight, g))), mark: Math.min(...T.DARK_GROUNDS.map((g) => T.contrast(t.markNight, g))) } };
     }, id);
     assert.equal(roles.day.fill, roles.t.fill.toUpperCase(), 'the fill role is set');

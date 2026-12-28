@@ -40,7 +40,7 @@ export function vpSheet(o = {}) {
   const names = (N.yeas || []).length || (N.nays || []).length ? `<details class="pr-vp-names"><summary>Every name, as the Clerk read them</summary><div class="pr-vp-cols"><section><h4>Yeas (${(N.yeas || []).length})</h4><ul>${(N.yeas || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section><section><h4>Nays (${(N.nays || []).length})</h4><ul>${(N.nays || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section></div></details>` : '';
   return `<article class="g-stock stock--bond pr-vp${o.fell ? ' is-fell' : ''}" aria-label="${esc(`Division${o.number ? ` No. ${o.number}` : ''}: ${o.motion || ''}. ${words}.`)}">`
     + `<header class="pr-vp-head"><p class="pr-vp-k">Votes and Proceedings${o.number ? ` · Division No. ${esc(o.number)}` : ''}${o.when ? ` · ${esc(o.when)}` : ''}</p><h3 class="pr-vp-motion">${esc(o.motion || '')}</h3></header>`
-    + `<div class="g-studio pr-vp-tally">${art.bigNumber({ value: yeas, label: 'Yeas' })}${art.bigNumber({ value: nays, label: 'Nays' })}</div>`
+    + `<div class="g-record pr-vp-tally">${art.bigNumber({ value: yeas, label: 'Yeas' })}${art.bigNumber({ value: nays, label: 'Nays' })}</div>`
     + `<div class="pr-vp-result"><p class="pr-vp-banner" role="status" data-result>${esc(words)}${o.fell ? '<span>The government has lost the confidence of the House</span>' : ''}</p><span class="pr-vp-stamp" aria-hidden="true" data-stamp-in>${art.stamp(carried ? 'CARRIED' : 'NEGATIVED', { tone: carried && !o.fell ? 'green' : 'red', size: 110 })}</span></div>`
     + `${you}${arc}${parties}${rebels}${names}</article>`;
 }

@@ -37,7 +37,7 @@ async function begin(page) {
   await landed(page);
 }
 const go = async (page, hash) => {
-  await page.evaluate((h) => { document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove()); location.hash = h; }, hash);
+  await page.evaluate((h) => { document.querySelectorAll('#ui-toasts > *').forEach((x) => x.remove()); location.hash = h; }, hash);
   await page.waitForFunction((h) => document.getElementById('ui-root').dataset.route === h.slice(1).split('/')[0], hash);
 };
 const html = (page) => page.evaluate(() => ({ ...document.documentElement.dataset }));
@@ -86,21 +86,27 @@ test('the sound key is there before any gesture and works on the stored preferen
     assert.deepEqual([await key.getAttribute('role'), await key.getAttribute('aria-checked'), (await key.innerText()).toLowerCase().replace(/\s+/g, ' ')], ['switch', 'true', 'sound on']);
     const pref = () => page.evaluate(() => JSON.parse(localStorage.getItem('allpol.audio.v1') || 'null'));
     assert.equal(await pref(), null, 'nothing has been written yet');
+    // nothing has sounded yet: the first press is the gesture that lets it, and the key stays on
+    await key.click();
+    assert.equal(await key.getAttribute('aria-checked'), 'true');
+    assert.deepEqual([(await pref()).music, (await pref()).sound], [true, true], 'the first press does not turn off what has not begun');
+    // from then on it is a plain switch
     await key.click();
     assert.equal(await key.getAttribute('aria-checked'), 'false');
     assert.match(await key.innerText(), /off/i);
     const off = await pref();
     assert.deepEqual([off.music, off.sound], [false, false]);
-    assert.deepEqual(asked.filter((u) => /\/audio\//.test(u)), [], 'no request for audio by turning it off');
-    // off is off: no tap anywhere else starts anything
-    await page.mouse.click(120, 200);
-    await page.waitForTimeout(150);
-    assert.deepEqual(asked.filter((u) => /\/audio\//.test(u)), []);
-    assert.equal(await page.evaluate(async () => (await import(new URL('ui/kit/stage.js', location.href))).context()), null, 'and no audio context');
-    // the choice is still there after a reload, on the first paint; the keyboard works it too
+    // the choice is still there after a reload, on the first paint
+    asked.length = 0;
     await page.reload();
     await page.waitForSelector('.pr-soundkey');
     assert.equal(await page.locator('.pr-soundkey').getAttribute('aria-checked'), 'false');
+    // off is off: no tap anywhere else starts anything
+    await page.mouse.click(120, 200);
+    await page.waitForTimeout(150);
+    assert.deepEqual(asked.filter((u) => /\/audio\//.test(u)), [], 'no request for audio while it is off');
+    assert.equal(await page.evaluate(async () => (await import(new URL('ui/kit/stage.js', location.href))).context()), null, 'and no audio context');
+    // the keyboard works it too
     await page.locator('.pr-soundkey').focus();
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('.pr-soundkey').getAttribute('aria-checked'), 'true');
@@ -118,7 +124,7 @@ test('the sound key is there before any gesture and works on the stored preferen
   } finally { await t.close(); }
 });
 
-test('the light follows the hours: two thirds planned and another screen opened turns the lamp on, once, and never under a page being read', async () => {
+test('the light follows the hours: two thirds planned in My Office turns the lamp on there and then, once, and says the hour; no other page changes under a reader', async () => {
   const t = await open();
   const { page } = t;
   try {
@@ -147,15 +153,15 @@ test('the light follows the hours: two thirds planned and another screen opened 
       return clock.plannedShare(G.state);
     });
     assert.ok(share >= 2 / 3 - 1e-9, `${share} of the hours are planned`);
-    assert.deepEqual(await page.evaluate(() => globalThis.__log), [], 'planning changes nothing about the page being read');
-    assert.equal((await html(page)).look, 'poster');
+    await page.waitForFunction(() => document.documentElement.dataset.look === 'night');
+    assert.equal(await page.evaluate(() => globalThis.__log[0]), 'scene office/dusk', 'the player who plans the day away sees it go');
+    assert.equal(await page.locator('.pr-plate-hour').innerText(), 'Evening', 'and the dateline says so');
     for (const h of ['#pm', '#index', '#office', '#house']) { await go(page, h); await landed(page); }
     const log = await page.evaluate(() => globalThis.__log);
     assert.deepEqual(log.filter((x) => /^look/.test(x)), ['look night'], `the look turned exactly once: ${log.join(', ')}`);
-    assert.equal(log[0], 'scene messages/dusk', 'with the change of scene that brought it');
     assert.deepEqual(log.filter((x) => /^lamp/.test(x)), ['lamp-on']);
     const s = await stage(page);
-    assert.ok(!s.hour || s.hour !== 'day', `no daylight photograph by lamplight (${s.plate})`);
+    assert.ok(!s.hour || s.hour !== 'day' || await page.locator('#stage[data-indoors]').count(), `no daylight photograph by lamplight (${s.plate})`);
     // Settings: the player may hold the light either way, and hand it back to the day
     await go(page, '#settings');
     await page.check('input[data-pref="light"][value="day"]');

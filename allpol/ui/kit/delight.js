@@ -1,38 +1,37 @@
-// Delight: the sunburst on big moments, stamps that slam down, a satisfying "Hear, hear!", page entrances. Every
-// effect is decoration only (never blocks a click: overlays have pointer-events: none and remove themselves) and
-// respects prefers-reduced-motion and the Settings › Motion choice (art's reduced()).
-import { reduced, esc } from '../../art/index.js';
-import { burstSvg } from './scene.js';
-import { MOTION, BURST_MOMENTS, once, motionReduced } from './motion.js';
+// Delight: the four big moments, the commission a new member is handed, stamps that slam down, a satisfying "Hear,
+// hear!", page entrances. Every effect is decoration only (never blocks a click: overlays have pointer-events: none
+// and remove themselves) and respects prefers-reduced-motion and the Settings › Motion choice (art's reduced()).
+import { reduced, esc, stamp } from '../../art/index.js';
+import { BIG_MOMENTS, once, motionReduced } from './motion.js';
+import { toast } from '../core.js';
+import * as stage from './stage.js';
 
 const doc = () => globalThis.document;
 /**
- * The big moment (style bible 9): a sunburst in two inks with a word across it, 1.2 s, pointer-events none, kept
- * for four moments only: o.moment is 'sworn' (sworn in), 'declared' (an election declared), 'leader' (a leadership
- * won) or 'fallen' (a government falling). Anything else returns null and the caller shows a toast instead, never
- * both. o.key plays it once per event in the session. Reduced motion: a still sheet for the same time.
+ * The big moment (style bible 9), kept for four: o.moment is 'sworn' (sworn in), 'declared' (an election declared),
+ * 'leader' (a leadership won) or 'fallen' (a government falling). The page itself shows it (the commission, the board,
+ * the winner's card, the stamp); this says it once per event (o.key) to the light and the sound through the stage's
+ * seam, and hands the player one typed slip with the news. Anything else returns false.
  */
-export function sunburst(word, o = {}) {
-  const d = doc();
-  if (!d?.body || !BURST_MOMENTS.includes(o.moment)) return null;
-  if (o.key && !once(`burst:${o.key}`)) return null;
-  d.querySelectorAll('.ui-burst').forEach((x) => x.remove());
-  const el = d.createElement('div');
-  const still = reduced() || motionReduced();
-  el.className = `ui-burst ui-burst--${o.tone || 'gold'}${still ? ' is-still' : ''}`;
-  el.setAttribute('aria-hidden', 'true');
-  el.style.pointerEvents = 'none';
-  el.innerHTML = `${burstSvg(INKS[o.tone] || INKS.gold)}<div class="ui-burst-word"><b>${esc(word)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ''}</div>`;
-  d.body.appendChild(el);
-  let gone = false;
-  const out = () => { if (gone) return; gone = true; el.classList.add('is-out'); d.removeEventListener('keydown', onKey); setTimeout(() => el.remove(), 300); };
-  const onKey = (e) => { if (e.key === 'Escape') out(); };
-  d.addEventListener('keydown', onKey);
-  setTimeout(out, MOTION.burst);
-  return el;
+const SAID = { sworn: 'sworn', declared: 'declared', leader: 'leader', fallen: 'government-falls' };
+export function bigMoment(word, o = {}) {
+  if (!doc()?.body || !BIG_MOMENTS.includes(o.moment)) return false;
+  if (o.key && !once(`moment:${o.key}`)) return false;
+  stage.moment(SAID[o.moment], o.detail || {});
+  if (word) toast(`<b>${esc(word)}</b>${o.sub ? ` ${esc(o.sub)}` : ''}`, { kind: 'milestone', ms: 5200 });
+  return true;
 }
-// two inks per tone: the party or result ink and the gold
-const INKS = { red: ['#C8281E', '#F0BD4A'], green: ['#26753F', '#F0BD4A'], blue: ['#1F4AA0', '#F0BD4A'], gold: ['#F0BD4A', '#D9A62B'] };
+/**
+ * The paper a new member is handed at the Table: the Clerk's certificate of the oath, typed on the House's own bond
+ * and stamped with the day. o: { name, riding, prov, date, party }. Styles: ui/styles/oath.css.
+ */
+export function commission(o = {}) {
+  return `<article class="ot-paper m-lift" aria-labelledby="ot-name"><p class="ot-house">House of Commons<span>Canada</span></p>
+  <p class="ot-office">Office of the Clerk · Centre Block, Ottawa</p>
+  <p class="ot-line">I certify that</p><h2 class="ot-name m-typed" id="ot-name">${esc(o.name)}</h2>
+  <p class="ot-text m-typed">returned as the Member for the electoral district of <b>${esc(o.riding)}</b>${o.prov ? `, ${esc(o.prov)}` : ''}, has this day before me taken and subscribed the oath of allegiance required by law, and may take a seat and vote in the House of Commons.</p>
+  <div class="ot-foot"><p class="ot-sign"><span class="m-typed">${esc(o.date)}</span><i>The Clerk of the House</i></p>${stamp('Sworn', { tone: '#1D3F8F', sub: o.date, size: 128, angle: -7 })}</div></article>`;
+}
 /** A little pop of words and confetti from an element (Hear, hear!). */
 export function cheer(fromEl, word = 'Hear, hear!') {
   const d = doc();

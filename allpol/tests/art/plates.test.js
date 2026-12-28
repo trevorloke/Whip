@@ -130,24 +130,13 @@ test('cuts: balanced SVG, no text, no outside reference, three grounds, a 28px t
   assert.ok(cut('hill-day').includes(t.roof));
 });
 
-test('the drawn header and the title poster draw from the same tower (the drawn hero stays until V6); the favicon is cut from the photograph', async () => {
-  const { heroScene, titlePoster } = await import('../../ui/kit/scene.js');
-  const t = peaceTower();
-  for (const svg of [heroScene({ mood: 'day' }), heroScene({ mood: 'night' }), titlePoster()]) assert.ok(svg.includes(t.roof) && svg.includes(t.body));
+test('no drawn header, title poster or sunburst is left in the interface; the favicon is cut from the photograph', () => {
+  assert.throws(() => readFileSync(new URL('../../ui/kit/scene.js', import.meta.url), 'utf8'), 'the module that drew them is gone');
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   const index = JSON.parse(readFileSync(new URL('../../assets/gen/index.json', import.meta.url), 'utf8'));
   const icons = html.match(/<link rel="icon"[^>]*>/g);
   assert.equal(icons.length, 1);
   assert.match(icons[0], new RegExp(`type="image/png" sizes="32x32" href="assets/gen/${index.files['favicon-32'].files['32'].replace(/\./g, '\\.')}"`), 'the icon the file index lists, not a drawing');
-  // no board tile is drawn any more: a board row is type alone
-  const scene = await import('../../ui/kit/scene.js');
-  assert.equal(scene.boardTile, undefined);
-  // with the season's picture in hand the header is the photograph; with none it is an empty string (no band)
-  setPlateManifest(SLOTS); setPlateFiles({ v: 1, files: { 'hill-summer': pix('hill-summer') } });
-  try {
-    assert.match(heroScene({ plate: true, mood: 'summer' }), /^<figure class="pl pl--plate pr-hero-plate"/);
-    assert.equal(heroScene({ plate: true, mood: 'night' }), '');
-  } finally { reset(); }
 });
 
 // ------------------------------------------------------------------------------------------------ composition

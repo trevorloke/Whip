@@ -1,11 +1,13 @@
 // The waiting screen: shown while a turn resolves (the engine's steps, then the game master's writing). It says what
-// is happening (the House, the Gallery, the papers, the wrap), runs a clock, lets the wire trickle in, and offers a
-// small game to play meanwhile: "The whip's count" (name the party of a sitting member, against your own best).
+// is happening (the House, the Gallery, the papers, the wrap) on a telex roll that types itself, keeps the time, lets the
+// wire trickle in, and offers a small game to play meanwhile: "The whip's count" (name the party of a sitting member,
+// against your own best). Behind the paper is the photograph of the desk at night, with the lamp on (ui/kit/director.js).
 // Nothing here moves a number in the save. The screen never traps the player: when the turn is ready it goes on by
 // itself, unless a round of the game is under way, in which case it waits for the player to say so.
 import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, gmMode } from '../core.js';
 import { calm } from './wire.js';
 import { hold, release, detailOf } from './stage.js';
+import { sync } from './director.js';
 
 const STAGES = [
   { id: 'world', label: 'The world turns', sub: 'Prices, premiers, the news from abroad', upTo: 4 },
@@ -18,13 +20,6 @@ const STAGES = [
 const FILLER = ['The presses are warming up on Front Street.', 'A page runs a note down to the Whip’s office.', 'The Gallery is filing. Somebody wants a quote.', 'The bells are ringing somewhere in the Centre Block.', 'The night desk is holding page one.', 'A pollster is on the phones in Winnipeg.', 'The Clerk is reading the Order Paper.', 'Coffee is on in the Parliamentary Restaurant.'];
 const reducedNow = () => document.documentElement.classList.contains('is-reduced');
 let open = null;
-const CX = 50, CY = 64;
-/** The tower clock: a drawn tower top with a clock face and no numerals; the hands are the timer. */
-function towerClock() {
-  const ticks = Array.from({ length: 12 }, (_, i) => `<line x1="${CX}" y1="${CY - 25}" x2="${CX}" y2="${CY - (i % 3 ? 21 : 18)}" transform="rotate(${i * 30} ${CX} ${CY})"/>`).join('');
-  return `<svg viewBox="0 0 100 132" aria-hidden="true" class="pr-tower"><path class="pr-tower-stone" d="M50 2 L56 18 L62 18 L62 30 L72 34 L72 132 L28 132 L28 34 L38 30 L38 18 L44 18 Z"/><rect class="pr-tower-stone" x="22" y="34" width="56" height="62"/><circle class="pr-tower-face" cx="${CX}" cy="${CY}" r="27"/>${ticks}<line class="ui-waiting-hh" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - 14}" data-w="hh"/><line class="ui-waiting-mh" x1="${CX}" y1="${CY}" x2="${CX}" y2="${CY - 22}" data-w="mh"/><circle cx="${CX}" cy="${CY}" r="2.6" class="ui-waiting-pin"/><path class="pr-tower-win" d="M28 108 H72 M28 120 H72"/></svg>`;
-}
-
 /** The sitting members, as the game has them now (party changes and by-elections included). */
 function members() {
   const s = st(), w = W();
@@ -68,14 +63,16 @@ export function openWaiting(o = {}) {
   const parties = [...new Set(pool.map((m) => m.party))].filter((p) => pool.filter((m) => m.party === p).length >= 2).slice(0, 5);
   const game = { on: false, score: 0, streak: 0, asked: 0, cur: null, locked: false, best: +prefs.whipBest || 0, left: 0 };
   let stage = 0, lastStep = 0, pass = 1, done = false, go = null, shown = new Set(), fillerI = Math.floor(Math.random() * FILLER.length), closed = false;
-  el.innerHTML = `<div class="ui-waiting-in g-chrome">${art.plate('event-press-hall', { ratio: '4:1', className: 'pr-waiting-plate', eager: true, sizes: '(max-width: 1040px) 100vw, 1040px' })}<header class="ui-waiting-head"><div><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p></div>
-  <div class="ui-waiting-clock pr-towerclock" role="timer" aria-label="Time waited">${towerClock()}<p><b data-w="day"></b><span data-w="elapsed">0:00</span></p></div></header>
-  <section class="ui-waiting-stages pr-stagestrip" aria-label="What is happening"><ol data-w="stages">${STAGES.map((x, i) => `<li data-i="${i}"><b>${esc(x.label)}</b></li>`).join('')}</ol><p class="pr-stagestrip-now" data-w="now" aria-live="polite"></p></section>
-  <div class="ui-waiting-grid"><section class="ui-waiting-game pr-tally" aria-label="A game while you wait"><h2>While you wait: the whip’s count</h2><div data-w="game"></div></section>
-  <section class="ui-waiting-wirebox" aria-label="On the wire"><h2>On the wire</h2><ul class="ui-waiting-wire pr-wirewin" data-w="wire" aria-live="polite"><li class="is-quiet">The wire is quiet. The first items come in as the desks file.</li></ul></section></div>
-  <footer class="ui-waiting-foot" data-w="foot"><p class="ui-dim">Nothing you do here changes your game. The turn goes on by itself when it is ready.</p></footer></div>`;
+  el.innerHTML = `<div class="ui-waiting-window" data-shot-full aria-hidden="true"></div><div class="ui-waiting-in g-chrome"><section class="pr-telex" aria-label="What is happening"><header class="ui-waiting-head"><p class="ui-kicker">${esc(o.kicker || 'The turn is resolving')}</p><h1>${esc(o.title || 'Ottawa is at work')}</h1><p class="ui-waiting-sub" data-w="sub">${esc(o.sub || '')}</p>
+  <p class="pr-telex-time" role="timer" aria-label="Time waited"><b data-w="day"></b><span data-w="elapsed">0:00</span></p></header>
+  <ol data-w="stages">${STAGES.map((x, i) => `<li data-i="${i}" data-word=""><b>${esc(x.label)}</b><i aria-hidden="true"></i></li>`).join('')}</ol><p class="pr-telex-now" data-w="now" aria-hidden="true"></p><p class="pr-sr" data-w="said" aria-live="polite"></p></section>
+  <div class="ui-waiting-left"><section class="ui-waiting-game pr-tally" aria-label="A game while you wait"><h2>While you wait: the whip’s count</h2><div data-w="game"></div></section>
+  <footer class="ui-waiting-foot" data-w="foot"><p class="ui-dim">Nothing you do here changes your game. The turn goes on by itself when it is ready.</p></footer></div>
+  <section class="ui-waiting-wirebox" aria-label="On the wire"><h2>On the wire</h2><ul class="ui-waiting-wire pr-wirewin" data-w="wire"><li class="is-quiet">The wire is quiet. The first items come in as the desks file.</li></ul></section></div>`;
   d.body.appendChild(el);
   d.documentElement.classList.add('is-waiting');
+  // the page is put away and the photograph has the window: the desk at night, the lamp on
+  sync();
   // a real modal: the page under it is inert (no tabbing or reading behind the overlay) and focus moves in
   const behind = ['ui-root', 'ui-toasts'].map((id) => d.getElementById(id)).filter(Boolean);
   const before = d.activeElement;
@@ -85,36 +82,58 @@ export function openWaiting(o = {}) {
 
   // ---------------------------------------------------------------- progress, the clock, the wire
   function paint() {
-    $('stages').querySelectorAll('li').forEach((li, i) => { li.className = done || i < stage ? 'is-done' : i === stage ? 'is-now' : ''; if (i === stage && !done) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
-    const cur = STAGES[Math.min(stage, STAGES.length - 1)];
-    $('now').innerHTML = done ? '<b>Done.</b> Everything has been written up.' : `<b>${esc(cur.label)}.</b> ${esc(cur.sub)}.`;
+    $('stages').querySelectorAll('li').forEach((li, i) => { li.className = done || i < stage ? 'is-done' : i === stage ? 'is-now' : ''; li.dataset.word = done || i < stage ? 'done' : i === stage ? 'writing' : ''; if (i === stage && !done) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
     if (pass > 1 && !done) $('sub').textContent = o.passText ? o.passText(pass) : 'Now the second week of the fortnight.';
+    const cur = STAGES[Math.min(stage, STAGES.length - 1)];
+    const word = done ? 'Done.' : `${cur.label}.`, rest = done ? 'Everything has been written up.' : `${cur.sub}.`;
+    if ($('said').textContent === `${word} ${rest}`) return;
+    $('said').textContent = `${word} ${rest}`;
+    $('now').innerHTML = `<b>${esc(word)}</b> <span data-type>${esc(rest)}</span>`;
+    typeOut($('now'), rest);
   }
   function tick() {
     if (closed) return;
     const sec = Math.floor((Date.now() - t0) / 1000);
     $('elapsed').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    // the in-game clock runs through the fortnight: a day every two seconds, the hands sweeping
+    // the days of the fortnight go by: one every two seconds
     const ms = Date.now() - t0;
     const dayN = Math.floor(ms / 2000) % 14;
     try { const dt = new Date(`${isoOf(startWeek + Math.floor(dayN / 7), dayN % 7)}T12:00:00Z`); $('day').textContent = `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][dt.getUTCDay()]} ${dt.getUTCDate()} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][dt.getUTCMonth()]}`; } catch { $('day').textContent = weekOfLabel(startWeek); }
-    if (!reducedNow()) { const h = (ms / 2000) * 720; $('hh').setAttribute('transform', `rotate(${(h / 12) % 360} ${CX} ${CY})`); $('mh').setAttribute('transform', `rotate(${h % 360} ${CX} ${CY})`); }
     if (game.on && game.left > 0) { game.left--; const c = el.querySelector('[data-w="left"]'); if (c) c.textContent = String(game.left); if (game.left <= 0) endRound(); }
+  }
+  // the ribbon types the newest line; a player who asks for less motion has it whole
+  function typeOut(li, text) {
+    const n = li.querySelector('[data-type]');
+    if (reducedNow() || !n) return;
+    let k = 0;
+    const put = () => { n.innerHTML = `${esc(text.slice(0, k))}<span class="is-ahead">${esc(text.slice(k))}</span>`; };
+    put();
+    const t = setInterval(() => { k = Math.min(text.length, k + 2); if (closed || !li.isConnected || k >= text.length) { clearInterval(t); n.textContent = text; } else put(); }, 45);
   }
   function wire() {
     if (closed) return;
     const { fresh, old } = headlines(startWeek - 1);
     const ul = $('wire');
-    let line = fresh.find((t) => !shown.has(t)), tag = 'Just in';
-    if (!line) { line = old.find((t) => !shown.has(t)); tag = 'Earlier'; }
-    if (!line) { line = FILLER[fillerI++ % FILLER.length]; tag = 'Ottawa'; if (shown.has(line)) return; }
+    // the turn's own news first, then what is already known, then the building; when all of it has gone by it comes round again
+    const next = () => {
+      const f = fresh.find((t) => !shown.has(t)); if (f) return [f, 'Just in'];
+      const o1 = old.find((t) => !shown.has(t)); if (o1) return [o1, 'Earlier'];
+      for (let i = 0; i < FILLER.length; i++) { const q = FILLER[fillerI++ % FILLER.length]; if (!shown.has(q)) return [q, 'Ottawa']; }
+      return null;
+    };
+    let got = next();
+    if (!got) { const last = ul.lastElementChild?.dataset.line; shown = new Set(last ? [last] : []); got = next(); }
+    if (!got) return;
+    const [line, tag] = got;
     shown.add(line);
     // a teletype window of fixed height: the newest line is typed at the foot and the oldest rolls off the top
     ul.querySelector('.is-quiet')?.remove();
-    ul.insertAdjacentHTML('beforeend', `<li><i>${tag}</i> ${esc(line)}</li>`);
-    while (ul.children.length > 5) ul.firstElementChild.remove();
+    ul.insertAdjacentHTML('beforeend', `<li><i>${tag}</i><span data-type>${esc(line)}</span></li>`);
+    ul.lastElementChild.dataset.line = line;
+    typeOut(ul.lastElementChild, line);
+    while (ul.children.length > 7) ul.firstElementChild.remove();
   }
-  const timers = [setInterval(tick, 1000), setInterval(wire, 2600)];
+  const timers = [setInterval(tick, 1000), setInterval(wire, 4000)];
   tick(); wire(); paint();
 
   // ---------------------------------------------------------------- the whip's count
@@ -171,7 +190,16 @@ export function openWaiting(o = {}) {
     try { if (before && before.isConnected) before.focus({ preventScroll: true }); } catch { /* gone */ }
     if (on !== true && S.render) { S.keepScroll = true; S.render(); }
   }
-  function leave() { const f = go; close(true); if (f) f(); }
+  // the page the turn leads to is drawn before the desk is cleared, so the old page is never seen under the last sheet
+  function leave() {
+    const f = go, h = d.documentElement; close(true);
+    if (!f) return;
+    h.classList.add('is-waiting');
+    const show = () => { removeEventListener('hashchange', show); clearTimeout(t); if (!open) h.classList.remove('is-waiting'); };
+    const t = setTimeout(show, 500);
+    addEventListener('hashchange', show);
+    const at = location.hash; f(); if (location.hash === at) show();
+  }
   const ctl = {
     progress(p) {
       const n = Number(p?.step) || 0;

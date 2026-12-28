@@ -114,8 +114,9 @@ test('the chamber: 282 seats including the Speaker; the government on the Speake
   const pw = Number(ps.match(/viewBox="0 0 ([\d.]+)/)[1]);
   assert.ok(pseats.filter((m) => m[1] === 'government').every((m) => Number(m[2]) < pw / 2));
   assert.ok(pseats.filter((m) => m[1] === 'opposition').every((m) => Number(m[2]) > pw / 2));
-  // furniture from the research: the Speaker drawn in the chair, the Table, the Mace, the Bar, galleries, labels
-  for (const s of [/class="ap-speaker"/, /class="ap-table-of-house"/, /class="ap-mace"/, /THE BAR/, /PRESS GALLERY/, /SPEAKER&#39;S RIGHT/, /SPEAKER&#39;S LEFT/, /SERGEANT-AT-ARMS/]) assert.match(svg, s);
+  // furniture from the research: the Chair, the Table, the Mace, the Bar, galleries, labels; a printed plan, so no figure
+  assert.doesNotMatch(svg, /class="ap-speaker"|ap-cari|<ellipse/, 'nobody is drawn in the plan');
+  for (const s of [/class="ap-speakers-chair"/, /class="ap-table-of-house"/, /class="ap-mace"/, /THE BAR/, /PRESS GALLERY/, /SPEAKER&#39;S RIGHT/, /SPEAKER&#39;S LEFT/, /SERGEANT-AT-ARMS/]) assert.match(svg, s);
   assert.match(svg, /data-count="yeas"/);
   assert.match(svg, /class="ap-division-banner"/);
   assert.match(A.divisionText(view.division), /139/);
@@ -148,7 +149,7 @@ test('the chamber shows a finished division: tally, badges and the result banner
   assert.match(svg, /data-count="yeas">139</);
   assert.match(svg, /CARRIED/);
   const cow = A.chamber(view, { committee: true });
-  assert.ok(!/class="ap-speaker"/.test(cow), 'in committee the Speaker\'s chair is empty');
+  assert.match(cow, /ap-speakers-chair"[^>]*stroke-dasharray/, 'in committee the Speaker\'s chair is empty');
   assert.match(cow, /MACE BELOW THE TABLE/);
 });
 

@@ -65,7 +65,10 @@ for (const width of [390, 1280]) {
       assert.equal(type.gilt, 'rgb(226, 177, 60)');
       assert.equal(type.brass, 0, 'no brass on the rail');
       assert.equal(type.sound, 'switch');
-      for (const [sel, href, word] of [['.ui-homebtn', '#title', 'Home'], ['.ui-setbtn', '#settings', 'Settings'], ['.pr-plate-mark', '#index', 'AllPol']]) {
+      // (a phone's rail is one row: Settings is on the More card there)
+      assert.equal(await page.locator('.pr-plate .ui-setbtn').isVisible(), !narrow);
+      if (narrow) assert.ok((await page.locator('.pr-plate').boundingBox()).height <= 60, 'one row');
+      for (const [sel, href, word] of [['.ui-homebtn', '#title', 'Home'], ...(narrow ? [] : [['.ui-setbtn', '#settings', 'Settings']]), ['.pr-plate-mark', '#index', 'AllPol']]) {
         const k = page.locator(`.pr-plate ${sel}`);
         assert.equal(await k.getAttribute('href'), href);
         assert.equal((await k.innerText()).trim(), word, 'the key says its word');

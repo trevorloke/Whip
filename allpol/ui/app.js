@@ -77,7 +77,7 @@ function syncParties(state) {
     const T = art.partyTokens(P.color);
     // a fill with the text colour that reads on it; the name as text and the mark, on paper (the sheet is light in
     // both looks) and on the dark grounds (the desk's furniture, the rail, the studio): print.css names the same lists
-    rules.push(`:root{--party-${p.id}-fill:${T.fill};--party-${p.id}-on:${T.on}}:root,.g-chrome,.g-sheet,.g-stock,.ui-main,.ui-plain{--party-${p.id}-text:${T.text};--party-${p.id}-mark:${T.fill}}.g-desk,.g-rail,.pr-plate,.pr-strip,.ui-tabs,.ui-foot,.g-studio{--party-${p.id}-text:${T.textNight};--party-${p.id}-mark:${T.markNight}}`
+    rules.push(`:root{--party-${p.id}-fill:${T.fill};--party-${p.id}-on:${T.on}}:root,.g-chrome,.g-sheet,.g-stock,.ui-main,.ui-plain,.g-record{--party-${p.id}-text:${T.text};--party-${p.id}-mark:${T.fill}}.g-desk,.g-rail,.pr-plate,.pr-strip,.ui-tabs,.ui-foot,.g-studio{--party-${p.id}-text:${T.textNight};--party-${p.id}-mark:${T.markNight}}`
       + `.ui-seg--${p.id},.ap-ptag--${p.id},.ui-ptag--${p.id}{background:${T.fill};color:${T.on}}.ui-dot--${p.id}{background:var(--party-${p.id}-mark)}.ui-author[data-party="${p.id}"]{--bar:var(--party-${p.id}-mark)}.ap-chip.ap-party--${p.id}{border-color:${T.fill}}`);
   }
   let el = document.getElementById('ap-party-colours');
@@ -122,6 +122,13 @@ document.addEventListener('focusin', (e) => { const root = document.getElementBy
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest?.(`${FOCUSABLE}, label`)) place = null; }, { passive: true });
 
 let handDown = null; // resolves when the press under way is over
+// A key goes down under the finger: .is-down is set from the pointer itself, so the press does not wait for :active
+// (which a phone may not give), and a quick tap is still seen (90 ms at least).
+const PRESSED = 'button, summary, .ui-btn, .ui-tab, .ui-more a, .ui-pill, .k-text, .pr-textlink, label.ui-comp-kind, input[type="checkbox"]';
+let downAt = 0;
+const letUp = () => { const els = [...document.querySelectorAll('[data-down]')]; if (els.length) setTimeout(() => { for (const e of els) { e.classList.remove('is-down'); delete e.dataset.down; } }, Math.max(0, 90 - (Date.now() - downAt))); };
+document.addEventListener('pointerdown', (e) => { const k = e.target.closest?.(PRESSED); if (!k || k.disabled || k.classList.contains('is-down')) return; downAt = Date.now(); k.dataset.down = ''; k.classList.add('is-down'); }, { passive: true });
+for (const k of ['pointerup', 'pointercancel', 'dragend']) document.addEventListener(k, letUp, { passive: true });
 document.addEventListener('pointerdown', () => { let end; handDown = new Promise((r) => { end = r; }); handDown.end = end; }, { capture: true, passive: true });
 for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => { handDown?.end(); handDown = null; }, { capture: true, passive: true });
 const handsOff = async () => { if (handDown) await Promise.race([handDown, new Promise((r) => setTimeout(r, 700))]); await new Promise((r) => setTimeout(r)); };
@@ -148,7 +155,7 @@ export async function render() {
     again = false;
     // a new page: strips left from the page before are cleared, and an unanswered question is a cancel
     let newPage = false;
-    if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); }
+    if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); if (S.sworn && !/^#thread\/cl-welcome/.test(location.hash)) S.sworn = null; }
     // leaving the game for the Home menu always saves it first (and the title then lists it as it is now)
     if (S.route.name === 'title' && prevRoute !== 'title') { title.enter(); if (S.game) { try { await S.game.flushAutosave(true); } catch { /* storage */ } } }
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
@@ -187,9 +194,9 @@ export async function render() {
       window.scrollTo(0, 0); enter(root.querySelector('#ui-main'));
       // a new page: say only its title (the root is no live region) and put focus on its heading
       if (S.route.name !== prevRoute || newPage) {
-        const h = mainHead;
+        const h = mainHead || root.querySelector('#ui-main') || root.querySelector('#ui-root > *'); // a page with no heading: the page itself, never the body
         const say = document.getElementById('ui-announce');
-        if (say) say.textContent = (h?.textContent || document.title || '').trim().replace(/\s+/g, ' ');
+        if (say) say.textContent = (mainHead?.textContent || document.title || '').trim().replace(/\s+/g, ' ');
         place = null;
         if (h && !document.querySelector('.ui-waiting')) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
       }
@@ -220,6 +227,10 @@ function oneHeading(root) {
   return lend;
 }
 
+/** The story clock in a word, on the dateline: it moves as the turn's hours are planned (ui/kit/clock.js). */
+const HOUR_WORD = { morning: 'Morning', afternoon: 'Late afternoon', dusk: 'Evening', night: 'Night' };
+/** The turn's dates as a phone's rail has room for them: no year, and the long months cut as a diary cuts them. */
+const shortTurn = (t) => String(t).replace(/,? \d{4}/g, '').replace(/\b(Jan|Feb|Aug|Sept|Oct|Nov|Dec)(?:uary|ruary|ust|ember|ober)\b/g, '$1.');
 function shell(body) {
   const s = st();
   const desk = S.game.view('desk');
@@ -249,7 +260,7 @@ function shell(body) {
   const poster = cur === 'index';
   // one nameplate on every screen: the solid edge between the shot above it and the sheet below
   const plateHead = `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
-    <p class="pr-plate-folio"><span class="pr-plate-date m-typed">${esc(turnOfLabel(s.week))}</span> <span class="pr-plate-who">${esc(s.player.name || '')}</span> <span class="pr-plate-parl"><span>${esc(parl.replace(/^The /, ''))}</span> <span>${esc(sits)}</span> <span class="pr-plate-hours">${hours}</span></span></p>
+    <p class="pr-plate-folio"><span class="pr-plate-date m-typed"><span class="pr-plate-long">${esc(turnOfLabel(s.week))}</span><span class="pr-plate-short" aria-hidden="true">${esc(shortTurn(turnOfLabel(s.week)))}</span></span> <span class="pr-plate-hour">${HOUR_WORD[stage.detailOf(S).phase] || 'Morning'}</span> <span class="pr-plate-who">${esc(s.player.name || '')}</span> <span class="pr-plate-parl"><span>${esc(parl.replace(/^The /, ''))}</span> <span>${esc(sits)}</span> <span class="pr-plate-hours">${hours}</span></span></p>
     ${tools}</header>`;
   // the margin: beside the page on a wide screen. On a narrow one only the index carries it whole; every other page
   // gets a slim strip (hours, what is on the desk, End the turn) that opens it as a drawer.

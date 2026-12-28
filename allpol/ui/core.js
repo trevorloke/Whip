@@ -231,14 +231,12 @@ const TOAST = { queue: [], el: null, at: 0, timer: null, MIN: 1200 };
 function toastLane() {
   const box = document.getElementById('ui-toasts');
   if (!box) return null;
-  // the slip is laid on the edge of the rail, wherever the page is scrolled; it hangs over the Wire. Where the strip
-  // of keys comes straight after the plate (a phone, with nothing on the Wire) it lies up on the plate, off the keys
+  // the slip is laid on the edge of the rail, wherever the page is scrolled; on a phone it hangs below the strip of
+  // keys, so End the turn and the Wire are never under it
   const bar = document.querySelector('.pr-plate, .st-rail');
-  const under = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
   const keys = document.querySelector('.pr-strip')?.getBoundingClientRect();
-  const up = !!keys?.height && keys.top - under < 20;
-  box.classList.toggle('is-up', up);
-  box.style.setProperty('--toast-top', `${Math.max(8, under + (up ? 6 : -3))}px`);
+  const under = Math.round(keys?.height ? keys.bottom + 9 : bar ? bar.getBoundingClientRect().bottom : 0);
+  box.style.setProperty('--toast-top', `${Math.max(8, under - 3)}px`);
   return box;
 }
 function toastOut(el, fast) {
@@ -253,9 +251,8 @@ function toastNext() {
   if (!box) { TOAST.queue = []; return; }
   if (TOAST.el && !TOAST.el.isConnected) TOAST.el = null;
   if (!TOAST.queue.length) return;
-  // a sunburst has the page: the strip waits until it has gone, so one event is never announced twice at once
-  // and while a staged sequence holds the stage (the swearing-in, the wait after End the turn) every slip waits
-  if (staged() || document.querySelector('.ui-burst:not(.is-out)')) { TOAST.timer = setTimeout(toastNext, 250); return; }
+  // while a staged sequence holds the stage (the swearing-in, the wait after End the turn) every slip waits
+  if (staged()) { TOAST.timer = setTimeout(toastNext, 250); return; }
   const wait = TOAST.el ? TOAST.MIN - (Date.now() - TOAST.at) : 0;
   if (wait > 0) { TOAST.timer = setTimeout(toastNext, wait); return; }
   if (TOAST.el) toastOut(TOAST.el, true);
@@ -265,7 +262,8 @@ function toastNext() {
   el.setAttribute('role', 'status');
   el.dataset.born = String(t.born);
   el.innerHTML = `<div class="ui-toast-text">${t.html}</div><button type="button" class="ui-toast-x" aria-label="Dismiss">×</button>`;
-  el.querySelector('.ui-toast-x').addEventListener('click', (e) => { e.stopPropagation(); toastOut(el); if (TOAST.el === el) { TOAST.el = null; toastNext(); } });
+  // a press anywhere on the slip is the slip's own (never the page's under it): it puts the slip away
+  el.addEventListener('click', (e) => { e.stopPropagation(); toastOut(el); if (TOAST.el === el) { TOAST.el = null; toastNext(); } });
   box.appendChild(el);
   TOAST.el = el; TOAST.at = Date.now();
   setTimeout(() => { toastOut(el); if (TOAST.el === el) { TOAST.el = null; toastNext(); } }, t.ms);

@@ -82,9 +82,6 @@ html.is-reduced .pl .pl-img, html.is-reduced .pl .pl-img.is-wait { animation: no
 .pr-title .ui-savelist { margin: 0 0 20px; padding: 0; border: 0; background: transparent; }
 .pr-title .ui-savelist h2 { font: 800 22px/28px var(--f-sans); color: var(--p-ink); scroll-margin-top: 16px; }
 .pr-title .ui-savelist h2:focus { outline: none; }
-/* The waiting screen: the press hall at night as a band over its head */
-.ui-waiting-in > .pr-waiting-plate { border: 1px solid var(--a-ink); }
-@media (max-width: 759px) { .ui-waiting-in > .pr-waiting-plate { aspect-ratio: 2 / 1 !important; } }
 
 /* ---------------------------------------------------------------- live art slots (a picture may land later) */
 /* A page head picture: 3:1 on a wide screen, 2:1 on a phone; a keyline, nothing set over it. */
@@ -102,10 +99,10 @@ html.is-reduced .pl .pl-img, html.is-reduced .pl .pl-img.is-wait { animation: no
 
 /* picture bands never push the page the player came for below the fold: bands are capped (the photograph covers,
    held on its focal point), and they bleed: no frame round them. */
-.pl.pl-head, .pr-cat-band, .pr-waiting-plate { max-height: 200px; }
+.pl.pl-head, .pr-cat-band { max-height: 200px; }
 @media (max-width: 759px) {
-  .pl.pl-head, .pr-cat-band, .pr-waiting-plate { max-height: 120px; }
+  .pl.pl-head, .pr-cat-band { max-height: 120px; }
 }
-.pl.pl-head, .pr-cat-band, .ui-waiting-in > .pr-waiting-plate { border: 0; }
+.pl.pl-head, .pr-cat-band { border: 0; }
 .sb-plateband--slim .pl.pl-head { max-height: 160px; }
 @media (max-width: 759px) { .sb-plateband--slim .pl.pl-head { max-height: 120px; } }

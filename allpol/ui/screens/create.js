@@ -8,7 +8,8 @@ import { S, W, art, esc, toast, rng, gmMode } from '../core.js';
 import { creationCatalog, ridingsForPicker, newGame, archiveAutosave } from '../../engine/api.js';
 import { openWeek } from '../forum/plan.js';
 import { sentences } from '../../engine/util.js';
-import { sunburst } from '../kit/delight.js';
+import { sheet } from '../kit/sheets.js';
+import { longDate, weekStart } from '../../engine/time.js';
 import { ridingFit, seatNow, SENATE_DIVISIONS, SENATE_CLOSED } from '../../engine/life.js';
 import { STYLED, POSITION_CARDS, TEMPERS, FLAWS, SECOND_LANGUAGE, COLOURS, JOB, TUNE, blankLife, tradeCards, wantCards, lifeErrors, lifeToChoices, attrsFromLife, tuneMove, cleanTune, nativeFor, placesFor, bornDefault, answered, GAME_YEAR } from '../../engine/life.js';
 import { OFFICES, OFFICE_GROUPS, PROV_NAME, PROV_ORDER, PROV_REGION, PLACES } from '../../engine/rules/offices.js';
@@ -536,8 +537,10 @@ async function start(ch) {
     try { openWeek({ fresh: true }); } catch { /* the desk will clear it on the first render */ }
     await S.game.save();
     const role = roleLine(ch);
-    if ((ch.position || 'mp') === 'mp') sunburst('Sworn in!', { moment: 'sworn', key: `sworn:${seed}:${ch.name}`, tone: 'blue', sub: `${ch.name}, ${role}` });
-    else toast(`${esc(ch.name)}, ${esc(role)}: you begin.`, { kind: 'milestone', ms: 4200 });
+    // a new member is handed the Clerk's certificate at the head of the welcome (ui/screens/forum.js), in Rideau Hall's light
+    const seat = W().ridingById[game.state.player.ridingId];
+    S.sworn = (ch.position || 'mp') === 'mp' && game.state.player.position === 'mp' && seat ? { name: ch.name, riding: seat.name, prov: seat.province || PROV_NAME[seat.prov] || '', date: longDate(weekStart(game.state.week), false) } : null;
+    if (S.sworn) await sheet('oath');
     toast(`${esc(ch.name)} begins: ${esc(role)}.`, { kind: 'milestone' });
     location.hash = '#thread/cl-welcome';
   } catch (e) { toast(`The Clerk could not swear you in: ${esc(e.message)}`, { kind: 'error' }); }

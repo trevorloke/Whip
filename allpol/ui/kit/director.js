@@ -7,8 +7,9 @@
 //               lamp-off when the look flips, and lets the desk pass from the one light to the other in 400 ms
 //   the plate   sync(), called by render() after each redraw, picks the first photograph of the scene's chain that is
 //               held and whose season and hour match; a page may name its own first with art.shot(id)
-//   the cut     data-shot on <html>: full (the title), strip, half (reading screens) or none. The page's layout reads
-//               only that attribute and --st-h, the height of the shot
+//   the cut     data-shot on <html>: full (the title), tall (the swearing-in), strip (the first arrival at a place in
+//               a session), half (a place seen before, and every screen that is read) or none. The page's layout
+//               reads only that attribute and --st-h, the height of the shot
 //   arriving    Focus pull: the first time a place is reached in a light, its photograph fills the window and comes
 //               into focus (400 ms), then the sheet rises over it and the shot settles to its strip (320 ms). A place
 //               already seen in this light is a cross-fade under a sheet that is simply there. Stay: the same place
@@ -45,13 +46,16 @@ const READING = new Set(['thread', 'compose', 'person', 'intray']);
 /** The chain of slots for a scene (section 6.4), in the order the director tries them. d: { name, phase, season }. */
 export function chainFor(d) {
   const dark = isDark(d.phase), s = d.season;
-  const office = dark ? (d.phase === 'night' ? ['win-night', 'win-dusk'] : ['win-dusk', 'win-night']) : ['room-mp-office'];
+  const office = dark ? (d.phase === 'night' ? ['win-night', 'win-dusk'] : ['room-mp-office.lamp', 'win-dusk', 'win-night']) : ['room-mp-office'];
+  // the letters and the people are at the other end of the same desk
+  const farEnd = dark ? (d.phase === 'night' ? office : ['room-mp-office.lamp-2', ...office]) : ['room-mp-office.day-2', 'room-mp-office'];
   const hill = !dark ? [`hill-${s}`, 'place-centre-block', 'place-peace-tower']
     : d.phase === 'night' ? ['hill-night', 'hill-dusk', 'win-night', 'win-dusk'] : [s === 'winter' ? 'hill-winter' : 'hill-dusk', 'hill-dusk', 'hill-night', 'win-dusk', 'win-night'];
   switch (d.name) {
     case 'builder': return ['room-mp-office', 'place-peace-tower'];
     case 'hill': return hill;
-    case 'office': case 'messages': case 'people': return office;
+    case 'office': return ['intray', 'compose'].includes(d.route) ? farEnd : office;
+    case 'messages': case 'people': return farEnd;
     case 'newsstand': return ['newsstand-kiosk'];
     case 'house': return ['place-commons', 'place-foyer', 'place-centre-block'];
     case 'question-period': return ['place-commons-chair', 'place-commons'];
@@ -61,7 +65,7 @@ export function chainFor(d) {
     case 'convention': return ['event-convention-hall'];
     case 'oath': return ['oath-rideau-hall', 'inst-rideau-hall'];
     case 'wait': return ['win-night', 'win-dusk', 'hill-night'];
-    case 'review': return ['win-morning', 'room-mp-office', `hill-${s}`];
+    case 'review': return dark ? office : ['win-morning', 'room-mp-office', `hill-${s}`];
     case 'ending': return ['place-peace-tower'];
     default: return [];
   }
@@ -73,11 +77,15 @@ export function titleChain(d) {
   if (d.phase === 'dusk') return ['title-hill-dusk', 'title-hill-night'];
   return d.season === 'autumn' ? ['title-hill-autumn'] : ['title-hill'];
 }
+/** Rooms lit by their own lamps: the same picture serves an evening sitting (warmer, ui/styles/stage.css). */
+export const INDOORS = new Set(['place-commons', 'place-commons-gov', 'place-commons-opp', 'place-commons-chair', 'place-senate', 'room-legislature']);
 /** Does a photograph's own season and hour (index tags; null: any) agree with the clock? Dusk and night are one light. */
-export function fits(file, d) {
+export function fits(file, d, id = '') {
   if (!file) return false;
+  if (INDOORS.has(id)) return !file.season || file.season === d.season;
+  if (d.name === 'wait') return true; // the turn is written at night, whatever light the player holds the page in
   if (file.season && file.season !== d.season) return false;
-  return !file.hour || (file.hour === 'day') !== isDark(d.phase);
+  return !file.hour || isDark(file.hour) === isDark(d.phase);
 }
 // the same buildings from outside, by dark: a daylight view of the Centre Block gives way to the Hill at that hour
 const HILL_BY_DARK = new Set(['place-centre-block', 'place-peace-tower']);
@@ -87,8 +95,8 @@ export function resolve(id, d, hill = true) {
   for (let cur = id; typeof cur === 'string' && plateInfo(cur) && !seen.has(cur); cur = plateInfo(cur).fallback) {
     seen.add(cur);
     // a room is seen by day; by dark the same desk looks out of its window (chainFor)
-    if (!(isDark(d.phase) && cur.startsWith('room-')) && plateShows(cur) === cur && fits(plateFile(cur), d)) return cur;
-    if (hill && isDark(d.phase) && HILL_BY_DARK.has(cur)) return pickFrom(chainFor({ ...d, name: 'hill' }), d, false);
+    if (!(isDark(d.phase) && cur.startsWith('room-') && !INDOORS.has(cur) && !isDark(plateFile(cur)?.hour)) && plateShows(cur) === cur && fits(plateFile(cur), d, cur)) return cur;
+    if (hill && d.name !== 'wait' && isDark(d.phase) && HILL_BY_DARK.has(cur)) return pickFrom(chainFor({ ...d, name: 'hill' }), d, false);
   }
   return null;
 }
@@ -96,9 +104,10 @@ function pickFrom(ids, d, hill) { for (const id of ids) { const r = resolve(id, 
 /**
  * The photograph for a scene: { id, camera, cut }, id null for none. d is the scene's detail with the phase the look
  * is in; cue is the slot the page itself named; now is the id on the stage at the moment; keep asks for that one to
- * stay (the Home menu of an open game is the title's rail over the picture the player has come from).
+ * stay (the Home menu of an open game is the title's rail over the picture the player has come from). been: the ids
+ * the session has already arrived at: a place seen before has half the shot, so the page starts higher.
  */
-export function shotFor(d, { cue = null, now = null, keep = false } = {}) {
+export function shotFor(d, { cue = null, now = null, keep = false, been = null } = {}) {
   const camera = cameraOf(d.name);
   if (d.name === 'title') {
     const cut = d.route === 'title' || !d.route ? 'full' : 'strip';
@@ -108,7 +117,7 @@ export function shotFor(d, { cue = null, now = null, keep = false } = {}) {
   }
   // Settings keeps the picture of the scene before it
   const id = d.name === 'settings' ? now : (cue && resolve(cue, d)) || pickFrom(chainFor(d), d);
-  return { id: id || null, camera: d.name === 'settings' ? 'keep' : camera, cut: !id ? 'none' : READING.has(d.route) ? 'half' : 'strip' };
+  return { id: id || null, camera: d.name === 'settings' ? 'keep' : camera, cut: !id ? 'none' : d.name === 'wait' ? 'full' : d.name === 'oath' ? 'tall' : READING.has(d.route) || been?.has(id) ? 'half' : 'strip' };
 }
 // a picture under a clear blue sky carries no rain: these are the grey ones
 const GREY_SKY = new Set(['hill-autumn', 'title-hill-autumn']);
@@ -136,7 +145,8 @@ function onScene(e) {
   const d = e.detail, was = scene;
   scene = d;
   // the light never changes under a page being read: only another scene, or another place, may turn it
-  if (was && was.name === d.name && was.place === d.place && (d.name !== 'title' || was.route === d.route)) return;
+  // (the seam says when: ui/kit/stage.js detailOf keeps the phase of a page that is being read)
+  if (was && was.name === d.name && was.place === d.place && (d.name !== 'title' || was.route === d.route) && (d.phase || 'morning') === phase) return;
   if (was && isDark(phase) && d.phase === 'morning') seen.clear(); // a new turn: every place is reached afresh
   phase = d.phase || 'morning';
   setPhase(phase);
@@ -150,12 +160,17 @@ function mark() {
 
 // ------------------------------------------------------------------------------------------------ the shot
 let up = null;       // the photograph on the stage: { id, cut, pic, layer }
+let coming = Promise.resolve();
 let turn = 0;        // each change of picture; an older one that arrives late is dropped
 let pull = null;     // the focus pull in hand
 const seen = new Set();
+const been = new Set(); // the photographs the session has arrived at, in any light
+let arrived = null;     // the address of the last arrival, and the cut it was given
 const layers = () => [...$('stage').querySelectorAll('.st-plate')];
-const windowOf = () => doc.querySelector('#ui-root [data-shot-full]') || null;
+// the title leaves a window above its rail; the wait after End the turn has all of it
+const windowOf = () => doc.querySelector('.ui-waiting [data-shot-full]') || doc.querySelector('#ui-root [data-shot-full]') || null;
 const viewPx = () => parseFloat(root().style.getPropertyValue('--view')) || globalThis.innerHeight || 800;
+const TALL = 0.44; // of the window's height (ui/styles/stage.css says the same)
 const isStill = () => motionReduced() || stage.isFrozen() || doc.visibilityState === 'hidden';
 
 /**
@@ -165,11 +180,14 @@ const isStill = () => motionReduced() || stage.isFrozen() || doc.visibilityState
 export function sync({ fresh = false } = {}) {
   if (!started || !scene) return null;
   const d = litScene();
-  const cue = doc.querySelector('#ui-root [data-shot]')?.dataset.shot || null;
+  const cue = scene.name === 'wait' ? null : doc.querySelector('#ui-root [data-shot]')?.dataset.shot || null;
   const full = windowOf();
-  const want = shotFor(d, { cue, now: up?.id || null, keep: full?.dataset.shotFull === 'keep' });
+  const want = shotFor(d, { cue, now: up?.id || null, keep: full?.dataset.shotFull === 'keep', been });
   const h = root(), box = $('stage');
+  // the page under the player's hands, and the same address drawn again, keep the height they arrived with
+  if (arrived && want.id && (!fresh || arrived.hash === globalThis.location.hash) && /^(strip|half)$/.test(want.cut) && /^(strip|half)$/.test(arrived.cut)) want.cut = arrived.cut;
   if (want.cut === 'full' && !full) want.cut = 'strip';
+  if (fresh) { arrived = { hash: globalThis.location.hash, cut: want.cut }; if (want.id) been.add(want.id); }
   // where the player comes from; null only for the very first page, which is simply there
   const before = up ? { id: up.id, cut: h.dataset.shot } : h.dataset.shot ? { id: null, cut: 'none' } : null;
   h.dataset.shot = want.id ? want.cut : 'none';
@@ -187,7 +205,7 @@ export function sync({ fresh = false } = {}) {
   else if (fresh) endPull();
   const staged = fresh && first && before && !isStill() && !(same && before.cut === want.cut);
   if (staged) startPull(want, before, same);
-  if (!same) show(want, { staged });
+  if (!same) coming = show(want, { staged });
   else { up.cut = want.cut; air(); if (staged) focus(); }
   onScroll();
   if (was && !staged && !isStill()) turnLight(was);
@@ -204,6 +222,8 @@ function turnLight(was) {
     i.animate([{ opacity: 1 }, { opacity: 0 }], { duration: PULL.fade, easing: 'linear' }).finished.then(gone, gone);
   }
 }
+/** Resolves when the photograph last asked for is on the stage, or after ms: a curtain lifts on the picture, not before it. */
+export const inView = (ms = 700) => Promise.race([coming, new Promise((r) => setTimeout(r, ms))]).catch(() => {});
 /** One picture once on a screen: a band or a postcard on the page that shows the photograph of the stage goes. */
 function once(id) {
   for (const f of doc.querySelectorAll('#ui-root .pl-head, #ui-root .pl-postcard, #ui-root .pr-cat-band')) {
@@ -229,11 +249,11 @@ async function show(want, { staged }) {
   const old = up?.layer || null, layer = old === a ? b : a;
   layer.classList.remove('is-up', 'is-push');
   layer.replaceChildren();
-  layer.style.cssText = `background-color:${pic.avg};--st-pos:${pos(pic.focal)};--st-pos-tall:${pos(pic.tall ? pic.tall.focal : pic.focal)}`;
+  layer.style.cssText = `background-color:${pic.avg};--st-pos:${pos(pic.focal)};--st-pos-tall:${pos(pic.tall ? pic.tall.focal : pic.focal)};--st-pos-strip:${pos(pic.strip)};--st-pos-half:${pos(pic.half)}`;
   layer.insertAdjacentHTML('afterbegin', pic.html);
   const img = layer.querySelector('img');
   up = { id: want.id, cut: want.cut, pic, layer };
-  box.dataset.plate = pic.id; box.dataset.season = pic.season || ''; box.dataset.hour = pic.hour || '';
+  box.dataset.plate = pic.id; box.dataset.season = pic.season || ''; box.dataset.hour = pic.hour || ''; box.toggleAttribute('data-indoors', INDOORS.has(pic.id));
   // the new picture lies over the old one; while a pull waits for its file the window holds the picture's own colour
   layer.style.zIndex = '1'; if (old) old.style.zIndex = '0';
   if (staged) {
@@ -248,7 +268,7 @@ async function show(want, { staged }) {
   img.style.opacity = '';
   box.classList.add('is-on');
   layer.classList.add('is-up');
-  const still = isStill();
+  const still = isStill() || $('curtain').classList.contains('is-on'); // (nothing is seen to change behind the curtain)
   if (staged && pull) focus();
   else if (!still) layer.animate([{ opacity: 0, filter: old ? 'none' : 'blur(10px)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, filter: old ? 'none' : 'blur(0)' }], { duration: PULL.fade, easing: EASE });
   tidy(old, still || !old ? 0 : PULL.fade + 60, run);
@@ -306,7 +326,7 @@ function startPull(want, before, same) {
   const mine = pull;
   requestAnimationFrame(() => { if (pull === mine && mine.step === 'wait') mine.timer = setTimeout(() => { if (pull === mine && mine.step === 'wait') endPull(); }, PULL.wait); });
 }
-const stripPx = (cut) => { const s = parseFloat(root().style.getPropertyValue('--shot')) || 220; return cut === 'half' ? s / 2 : cut === 'none' ? 0 : s; };
+const stripPx = (cut) => { const s = parseFloat(root().style.getPropertyValue('--shot')) || 220; return cut === 'tall' ? Math.round(viewPx() * TALL) : cut === 'half' ? s / 2 : cut === 'none' ? 0 : s; };
 const heightOf = (cut) => (cut === 'full' ? parseFloat(root().style.getPropertyValue('--st-full')) || viewPx() : stripPx(cut));
 /** Keep the page below the window until the picture is in focus; asked again when a redraw replaces the page. */
 function holdSheet() {
@@ -323,7 +343,10 @@ function focus() {
   const tall = up.pic.tall && globalThis.innerWidth < 600 ? up.pic.tall.focal : up.pic.focal;
   const view = viewPx(), at = cover(img, tall, view);
   // its corner stays at the corner of the window and only its transform moves, so the pull is no shift of the layout
-  const to = (h) => { const c = cover(img, tall, h); return `translate(${c.x}px, ${c.y}px) scale(${c.s / at.s})`; };
+  // the strip of a wide window is five or nine times as wide as it is high: it is held on a point of its own
+  const wideWin = globalThis.innerWidth >= 1000, whole = stripPx('strip');
+  const at2 = (h) => (h === view || h > whole ? tall : h < whole ? (wideWin ? up.pic.half : up.pic.strip) : wideWin ? up.pic.strip : tall);
+  const to = (h) => { const c = cover(img, at2(h), h); return `translate(${c.x}px, ${c.y}px) scale(${c.s / at.s})`; };
   pull.step = 'focus'; pull.img = img; pull.layer = layer;
   layer.classList.add('is-full');
   img.style.cssText = `width:${at.w}px;height:${at.h}px;object-fit:fill;transform-origin:0 0`;
@@ -361,7 +384,7 @@ let ticking = false;
 function onScroll() {
   const h = root(), box = $('stage');
   const px = heightOf(h.dataset.shot || 'none'), y = globalThis.scrollY || 0;
-  const k = px > 0 ? Math.min(1, Math.max(0, y / px)) : 0;
+  const k = px > 0 && !h.classList.contains('is-waiting') ? Math.min(1, Math.max(0, y / px)) : 0;
   box.classList.toggle('is-under', k >= 1);
   const dim = k > 0 && k < 1 && !motionReduced();
   box.classList.toggle('is-dim', dim);

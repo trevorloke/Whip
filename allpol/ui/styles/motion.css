@@ -4,7 +4,7 @@
    state is drawn directly. JS mirror: ui/kit/motion.js MOTION. */
 :root {
   --m-press: 120ms; --m-sheet: 160ms; --m-page: 160ms; --m-enter: 240ms; --m-front: 320ms; --m-stamp: 140ms;
-  --m-bar: 600ms; --m-count: 1100ms; --m-flap: 60ms; --m-stagger: 60ms; --m-burst: 1200ms; --m-picture: 320ms;
+  --m-bar: 600ms; --m-count: 1100ms; --m-flap: 60ms; --m-stagger: 60ms; --m-picture: 320ms;
   --m-ease: cubic-bezier(.2, .8, .2, 1); --m-thump: cubic-bezier(.3, 1.5, .5, 1);
   --ease: var(--m-ease);
 }
@@ -25,17 +25,8 @@
 /* the flap board: each flap turns in 60 ms steps, at most eight staggered */
 .pr-flapwrap tbody tr { animation-duration: calc(var(--m-flap) * 4); animation-delay: calc(min(var(--i, 0), 8) * var(--m-flap)); }
 
-/* the sunburst: 1.2 s, two inks, still rays, and it never takes a click */
-.ui-burst, .ui-burst * { pointer-events: none !important; cursor: default; }
-.ui-burst { animation: m-burst var(--m-burst) var(--m-ease) both; }
-.ui-burst-rays { animation: m-burst-turn var(--m-burst) var(--m-ease) both; }
-.ui-burst.is-out { opacity: 0; transition: opacity 300ms var(--m-ease); }
-@keyframes m-burst { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes m-burst-turn { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
-.ui-burst.is-still, .ui-burst.is-still .ui-burst-rays { animation: none; }
-
 /* nothing on the page loops: an older loop stands still, lit (tests/art/motion.test.js reads this list) */
-.ui-hero-rays, .ui-title-rays, .ui-typing i, .ui-waiting-stages ol li.is-now::before, .ui-live-dot, .ap-onair, .ap-ticker-track, .ap-caret { animation: none; }
+.ui-typing i, .ui-live-dot, .ap-onair, .ap-ticker-track, .ap-caret { animation: none; }
 
 /* pictures fade in over their drawn fallback without moving anything */
 .pl > .pl-img { animation-duration: var(--m-picture); }
@@ -44,8 +35,8 @@
 [data-action="live-skip"], [data-action="skip-division"]:not([hidden]) { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-enter, .ui-burst, .ui-burst-rays, .pr-flapwrap tbody tr, .pr-dialog, .ui-toast { animation: none; }
+  .ui-enter, .pr-flapwrap tbody tr, .pr-dialog, .ui-toast { animation: none; }
   .ui-hourbank i, .ui-cv-fill, .ap-meter--bar .ap-bar i, .sb-race-fill, .sb-noise-t i { transition: none; }
 }
-html.is-reduced .ui-enter, html.is-reduced .ui-burst, html.is-reduced .ui-burst-rays { animation: none; }
+html.is-reduced .ui-enter { animation: none; }
 html.is-reduced .ui-hourbank i, html.is-reduced .ui-cv-fill, html.is-reduced .ap-meter--bar .ap-bar i, html.is-reduced .sb-race-fill, html.is-reduced .sb-noise-t i { transition: none; }

@@ -42,8 +42,15 @@ export function soundKey() {
   const lit = soundWanted();
   return `<button type="button" class="ui-btn pr-soundkey" role="switch" aria-checked="${lit}" data-sound="key" data-action="sound-key">Sound <b>${lit ? 'on' : 'off'}</b></button>`;
 }
+let heard = false;
+/** A gesture has let the sound start (ui/kit/stage.js unlock): from now on the key is a plain switch. */
+export function soundStarted() { heard = true; }
 /** The key was pressed: everything off, or everything on; the key says which, in place. */
 export function pressSoundKey(el) {
+  // nothing has sounded yet on this visit: the press is the gesture that lets the sound start, and the key stays on
+  const first = !heard && soundWanted();
+  heard = true;
+  if (first) { writeSoundPref({}); el.setAttribute('aria-checked', 'true'); return; }
   const lit = !soundWanted();
   writeSoundPref({ music: lit, sound: lit });
   el.setAttribute('aria-checked', String(lit));

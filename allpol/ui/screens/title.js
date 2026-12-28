@@ -83,7 +83,7 @@ export function render() {
       <div class="pr-title-rail g-rail"><div class="pr-title-rail-in">
         <div class="pr-title-lead">
           <h1 class="ui-title-name ui-wordmark">AllPol</h1>
-          <p class="ui-title-sub">A forum game of Canadian federal politics from June 1979, when the Clark minority has just been sworn in six seats short of a majority: join them in the House, the Gallery, the back rooms or back home.</p>
+          <p class="ui-title-sub">Canadian federal politics from June 1979, when the Clark minority has just been sworn in six seats short of a majority: join them in the House, the Gallery, the back rooms or back home.</p>
         </div>
         <div class="ui-title-actions pr-title-keys">
           ${inGame ? homeMenu() : `${cont ? `<button type="button" class="ui-btn ui-btn--gold ui-btn--wide" data-action="continue">Continue: ${esc(cont.player || 'your character')}, ${esc(gameDate(cont))}</button>` : ''}<button type="button" class="ui-btn ${cont ? '' : 'ui-btn--gold '}ui-btn--wide" data-action="new-game">New game</button>`}

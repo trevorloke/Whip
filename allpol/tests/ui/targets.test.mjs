@@ -31,9 +31,9 @@ test('the shell at 390: every target is 44 px, and there is one red act', { time
       if (s !== '.pr-plate-mark') assert.deepEqual(await small(page, s), [], s);
     }
     // the gap between two keys of the header is never an overlap
-    const keys = await page.locator('.pr-plate .ui-btn').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
-    assert.equal(keys.length, 3);
-    for (let i = 1; i < 3; i++) assert.ok(keys[i][0] >= keys[i - 1][1] + 4, `the keys stand apart (${JSON.stringify(keys)})`);
+    const keys = await page.locator('.pr-plate .ui-btn').evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
+    assert.equal(keys.length, 2, 'Settings is on the More card on a phone');
+    for (let i = 1; i < keys.length; i++) assert.ok(keys[i][0] >= keys[i - 1][1] + 4, `the keys stand apart (${JSON.stringify(keys)})`);
     await page.tap('[data-action="more"]');
     assert.deepEqual(await small(page, '#ui-more'), [], 'the More card');
     const card = await page.evaluate(() => { const m = document.getElementById('ui-more'), r = m.getBoundingClientRect(), b = document.querySelector('.ui-tabs').getBoundingClientRect(); return { font: getComputedStyle(m.querySelector('a')).fontFamily, top: r.top, bottom: r.bottom, bar: b.top }; });
