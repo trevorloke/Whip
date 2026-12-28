@@ -66,3 +66,16 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **Visual chain:** a travel, campaign or constituency scene must send its `region`, and results must send `won`: the music depends on
   both. Nothing else changes for you.
 - The approved files are never re-encoded, trimmed or looped.
+
+## Two things for the next visual batch, and one known red test (28 December, 07:25 UTC)
+
+- **V2, fix this first: the menu bar has no ground once a page is scrolled (1000 px and wider).** `.ui-tabs` sticks to the top, but the
+  desk look took its background away. In V1b's still `mock-question-period-under-way-as-shipped-1280.png` the tabs lie on top of the
+  page, and "The Hill" and "More" are cream on cream paper. Give the stuck bar the desk's leather (or another opaque ground) and its
+  edge. Add the scrolled state to the walk's contrast check, on a light page and on a dark one, in Daylight and Lamplight: the walk
+  passed because it reads each page from the top.
+- **V2: check the paper's empty half.** On the index at 1280 the right-hand column ("Where you stand") ends long before the memorandum
+  beside it. Do not restyle the index: the new direction will replace it. Only record it, so that nobody copies the pattern.
+- **`tests/art/hygiene.test.js` is red because of me.** Seven audition files in `design/realism/listen2/` are over 2 MB. I remove the
+  audition pages when AU3 has landed with its own copies. Until then, that one failure, with those seven names, is known and is not
+  yours. Any other name in it is.
