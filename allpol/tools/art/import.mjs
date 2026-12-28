@@ -26,6 +26,11 @@
 //                        several sources may be given, one per width
 //   --format png         a PNG instead of AVIF (the favicon)
 //   --screen x,y,w,h     fractions: the television's screen in the plate, for the pull-back
+//   --back file --front file   the same picture in two layers (a render): what is behind, and what stands before it with an
+//                        alpha channel. Cut and sized as the picture is, at 1280 px (--layer-cap bytes each), so the
+//                        stage can move them a few pixels apart; laid together they are the picture.
+//   --frame-of <slot> --frame <name>   another frame of a slot that has a picture (the same desk by lamplight). It has
+//                        a record and a credit of its own; the index lists it under the slot, in "frames".
 //   --season, --hour     tags the director chooses a plate by
 //   --credit file.json   the credit fields as tools/art/commons_import.py writes them; or give them one by one:
 //   --title --author --source --licence --licence-name --licence-url --licence-of-our-file --date --changes
@@ -53,6 +58,7 @@ import { buildIndex, indexOf, indexText } from './build-index.mjs';
 const require = createRequire(new URL('../../../package.json', import.meta.url));
 export const PICTURES_MAX = 22 * 1000 * 1000;      // pictures (gen and portraits), the library budget
 export const LIBRARY_MAX = PICTURES_MAX;
+const LAYER_WIDTH = 1280;                          // the one width a picture's two layers are delivered at
 // a portrait's id is a person's id or a library id, so it may carry underscores (fic_murray_fennimore-512.<hash8>.avif)
 const HASHED = /^([a-z0-9]+(?:[-_][a-z0-9]+)*)-(\d+)(?:x(\d+))?\.([0-9a-f]{8})\.(avif|webp|png)$/;
 
@@ -140,6 +146,11 @@ function parseArgs(argv) {
     else if (a === '--webp') { const v = argv[++i]; o.webp = v === 'none' ? 0 : Number(v); }
     else if (a === '--format') o.format = argv[++i];
     else if (a === '--screen') o.screen = nums(argv[++i]);
+    else if (a === '--back') o.back = argv[++i];
+    else if (a === '--front') o.front = argv[++i];
+    else if (a === '--layer-cap') o.layerCap = Number(argv[++i]);
+    else if (a === '--frame-of') o.frameOf = argv[++i];
+    else if (a === '--frame') o.frame = argv[++i];
     else if (a === '--season') o.season = argv[++i];
     else if (a === '--hour') o.hour = argv[++i];
     else if (a === '--seed') o.credit.seed = Number(argv[++i]);
@@ -199,8 +210,12 @@ export async function importPicture(o, log = console.log) {
   const sharp = require('sharp');
   if (!o.id || !(o.set === 'portraits' ? /^[a-z0-9]+([-_][a-z0-9]+)*$/ : /^[a-z0-9]+(-[a-z0-9]+)*$/).test(o.id)) throw new Error('give the slot id with --id (lower-case letters, digits and hyphens; a portrait id may carry underscores)');
   if (!o.sources.length) throw new Error('give the source file');
-  const plan = (o.plan === null ? null : planFor(o.id, o.plan)) || {};
-  const slot = readManifest(o.manifest).find((e) => e.id === o.id);
+  if (!o.frameOf !== !o.frame) throw new Error('--frame-of and --frame go together');
+  if (o.frameOf && o.id !== `${o.frameOf}-${o.frame}`) throw new Error(`a frame's id is its slot's id and its own name: ${o.frameOf}-${o.frame}`);
+  if (!o.back !== !o.front) throw new Error('--back and --front go together');
+  const slotId = o.frameOf || o.id;
+  const plan = (o.plan === null ? null : planFor(slotId, o.plan)) || {};
+  const slot = readManifest(o.manifest).find((e) => e.id === slotId);
   const aspect = o.aspect || plan.aspect || (slot && slot.aspect);
   if (!aspect) throw new Error(`${o.id}: no shape known for this slot; give --aspect a:b`);
   const ratio = ratioOf(aspect);
@@ -267,24 +282,38 @@ export async function importPicture(o, log = console.log) {
       made.push({ type: format, w, h, cap: tallPlan.cap, crop: 'tall', ...e });
       tall = { w, h, focal: t.focal, box: t.box };
     }
+    if (o.back) {
+      const w = fits.includes(LAYER_WIDTH) ? LAYER_WIDTH : fits[0];
+      const cap = o.layerCap || capOf(w);
+      for (const layer of ['back', 'front']) {
+        const src = readFileSync(o[layer]);
+        const lm = await sharp(src).metadata();
+        if (lm.width !== m.width || lm.height !== m.height) throw new Error(`${o.id}: the ${layer} layer is ${lm.width}x${lm.height}, the picture ${m.width}x${m.height}`);
+        if ((layer === 'front') !== !!lm.hasAlpha) throw new Error(`${o.id}: the front layer has an alpha channel and the back layer has none`);
+        const e = await encode(sharp, () => prep(src, box, w), format, cap, quality);
+        if (!e) throw new Error(`${o.id}: the ${layer} layer cannot be brought under ${cap} bytes`);
+        made.push({ type: format, layer, w, h: (await sharp(e.buf).metadata()).height, cap, ...e });
+      }
+    }
   }
 
   const st = await sharp(avgBuf).toColourspace('srgb').stats();
   const avg = `#${hex(st.channels[0].mean)}${hex((st.channels[1] || st.channels[0]).mean)}${hex((st.channels[2] || st.channels[0]).mean)}`;
   const files = made.map((f) => ({
-    file: `${o.id}-${f.crop === 'tall' ? `${f.w}x${f.h}` : f.w}.${hash8(f.buf)}.${f.type}`,
-    type: f.type, ...(f.crop ? { crop: f.crop } : {}), w: f.w, h: f.h, bytes: f.buf.length, cap: f.cap, quality: f.quality,
+    file: `${o.id}-${f.layer ? `${f.layer}-` : ''}${f.crop === 'tall' ? `${f.w}x${f.h}` : f.w}.${hash8(f.buf)}.${f.type}`,
+    type: f.type, ...(f.crop ? { crop: f.crop } : {}), ...(f.layer ? { layer: f.layer } : {}), w: f.w, h: f.h, bytes: f.buf.length, cap: f.cap, quality: f.quality,
   }));
   const did = [];
   if (main && main.box) did.push(`cropped to ${aspect} (${main.box.width}x${main.box.height} at ${main.box.left},${main.box.top})`);
   if (tall) did.push(`a second ${tall.w}x${tall.h} crop for phones`);
+  if (made.some((f) => f.layer)) did.push('the same picture in two layers, back and front');
   if (grey) did.push('converted to one channel');
-  did.push(exact ? `encoded as ${NAMES[format]} at its baked size` : `resized to ${[...new Set(made.filter((f) => !f.crop).map((f) => f.w))].join(' and ')} px wide and encoded as ${[...new Set(made.map((f) => NAMES[f.type]))].join(' and ')}`);
+  did.push(exact ? `encoded as ${NAMES[format]} at its baked size` : `resized to ${[...new Set(made.filter((f) => !f.crop && !f.layer).map((f) => f.w))].join(' and ')} px wide and encoded as ${[...new Set(made.map((f) => NAMES[f.type]))].join(' and ')}`);
   const ours = did.join('; ');
   const changes = [credit.changes, ours.charAt(0).toUpperCase() + ours.slice(1) + '.'].filter(Boolean).join(' ');
   const reviewedBy = [...new Set([...(Array.isArray(credit.reviewed_by) ? credit.reviewed_by : []), ...o.reviewedBy])];
   const rec = {
-    id: o.id, kind: o.set === 'portraits' ? 'portrait' : 'picture', title: credit.title || (slot && slot.alt) || o.id,
+    id: o.id, ...(o.frameOf ? { frame_of: o.frameOf, frame: o.frame } : {}), kind: o.set === 'portraits' ? 'portrait' : 'picture', title: credit.title || (slot && slot.alt) || o.id,
     ...(o.extra && typeof o.extra === 'object' ? o.extra : {}),   // a portrait's attributes (tools/art/portraits.mjs)
     files, w: main.w, h: main.h, focal: main.focal, avg,
     ...(tall ? { tall: { w: tall.w, h: tall.h, focal: tall.focal } } : {}),
@@ -365,7 +394,7 @@ export async function checkFiles(assets, set, { hashed = true } = {}) {
         const m = HASHED.exec(name);
         if (!m) { if (hashed === true) problems.push(`${rec.id}: ${name} does not carry a content hash (<id>-<width>.<hash8>.<type>)`); }
         else {
-          if (m[1] !== rec.id) problems.push(`${rec.id}: ${name} is named for another id`);
+          if (m[1] !== (typeof e === 'object' && e.layer ? `${rec.id}-${e.layer}` : rec.id)) problems.push(`${rec.id}: ${name} is named for another id`);
           if (m[4] !== hash8(buf)) problems.push(`${rec.id}: ${name} does not carry the hash of its own bytes (${hash8(buf)})`);
           if (Number(m[2]) !== meta.width) problems.push(`${rec.id}: ${name} is ${meta.width} px wide, not the ${m[2]} in its name`);
         }
@@ -390,6 +419,7 @@ export async function check(o) {
   const recs = existsSync(items) ? readdirSync(items).filter((n) => n.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(path.join(items, f), 'utf8'))) : [];
   for (const r of recs) problems.push(...recordProblems(r));
   for (const r of recs) if (!r.reviewed) problems.push(`${r.id}: has files but is not reviewed`);
+  for (const r of recs) if (r.frame_of && !recs.some((x) => x.id === r.frame_of && !x.frame_of)) problems.push(`${r.id}: is a frame of ${r.frame_of}, which has no picture of its own`);
   // files
   const gen = await checkFiles(assets, 'gen');
   problems.push(...gen.problems);

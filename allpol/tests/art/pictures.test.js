@@ -42,10 +42,13 @@ test('the index is what the generator writes, and every file it names exists, de
   assert.equal(readFileSync(indexFile, 'utf8'), indexText(indexOf(ASSETS)), 'run node tools/art/build-index.mjs');
   const records = Object.fromEntries((existsSync(path.join(ASSETS, 'gen', 'items')) ? readdirSync(path.join(ASSETS, 'gen', 'items')) : []).filter((n) => n.endsWith('.json')).map((n) => { const r = read(path.join(ASSETS, 'gen', 'items', n)); return [r.id, r]; }));
   let n = 0;
-  for (const [id, e] of Object.entries(index.files)) {
+  // a slot's other frames (the same desk by lamplight) are entries of their own, with their own records
+  const entries = Object.entries(index.files).flatMap(([id, e]) => [[id, e], ...Object.entries(e.frames || {}).map(([f, x]) => [`${id}-${f}`, x])]);
+  for (const [id, e] of entries) {
     const rec = records[id];
     assert.ok(rec && rec.reviewed, `${id}: the index lists reviewed records only`);
-    const names = [...Object.entries(e.files), ...Object.entries(e.webp || {}), ...Object.entries((e.tall && e.tall.files) || {})];
+    const layers = e.layers ? [[e.layers.w, e.layers.back], [e.layers.w, e.layers.front]] : [];
+    const names = [...layers, ...Object.entries(e.files), ...Object.entries(e.webp || {}), ...Object.entries((e.tall && e.tall.files) || {})];
     assert.ok(Object.keys(e.files).length > 0, `${id}: at least one file`);
     for (const [width, name] of names) {
       const stated = rec.files.find((f) => f.file === name);
@@ -55,7 +58,7 @@ test('the index is what the generator writes, and every file it names exists, de
       const buf = readFileSync(file);
       const m = /^([a-z0-9-]+)-(\d+)(?:x(\d+))?\.([0-9a-f]{8})\.(avif|webp|png)$/.exec(name);
       assert.ok(m, `${name} is named <id>-<width>.<hash8>.<type>`);
-      assert.equal(m[1], id); assert.equal(m[2], String(width)); assert.equal(m[4], hash8(buf), `${name} carries the hash of its own bytes`);
+      assert.equal(m[1], stated.layer ? `${id}-${stated.layer}` : id); assert.equal(m[2], String(width)); assert.equal(m[4], hash8(buf), `${name} carries the hash of its own bytes`);
       const meta = await sharp(buf).metadata();
       await sharp(buf).raw().toBuffer();
       assert.equal(meta.width, stated.w, `${name} width`); assert.equal(meta.height, stated.h, `${name} height`); assert.equal(meta.width, Number(width));
@@ -71,6 +74,41 @@ test('the index is what the generator writes, and every file it names exists, de
   assert.deepEqual(c.problems, []);
   assert.ok(c.total <= PICTURES_MAX, `the pictures are ${c.total} bytes, over ${PICTURES_MAX}`);
   console.log(`pictures: ${Object.keys(index.files).length} slots filled, ${n} files, ${c.total} bytes of ${PICTURES_MAX}`);
+});
+
+test('a picture in two layers: the back is whole, the front has an alpha channel, and the front laid on the back is the picture', async () => {
+  const index = read(path.join(ASSETS, 'gen', 'index.json'));
+  const layered = Object.entries(index.files).flatMap(([id, e]) => [[id, e], ...Object.entries(e.frames || {}).map(([f, x]) => [`${id}-${f}`, x])]).filter(([, e]) => e.layers);
+  for (const [id, e] of layered) {
+    const { back, front, w, h } = e.layers;
+    const at = (n) => path.join(ASSETS, 'gen', n);
+    assert.equal((await sharp(at(back)).metadata()).hasAlpha, false, `${id}: the back is opaque`);
+    assert.equal((await sharp(at(front)).metadata()).hasAlpha, true, `${id}: the front has an alpha channel`);
+    const small = (img) => img.resize(320, Math.round(320 * h / w), { fit: 'fill' }).removeAlpha().raw().toBuffer();
+    const laid = await sharp(at(back)).composite([{ input: at(front) }]).png().toBuffer();
+    const [a, b] = await Promise.all([small(sharp(laid)), small(sharp(at(e.files[String(w)])))]);
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+    assert.ok(sum / a.length < 3, `${id}: front over back differs from the picture by ${(sum / a.length).toFixed(2)} levels`);
+  }
+  // a rendered plate with a real place in it says whose photograph that is
+  for (const id of ['win-dusk', 'win-night', 'win-morning', 'room-mp-office']) {
+    const f = path.join(ASSETS, 'gen', 'items', `${id}.json`);
+    if (!index.files[id]) continue;
+    assert.ok(read(f).includes.some((i) => /wikimedia|flickr/.test(i.source) && i.author && i.licence_url), `${id}: credits the photograph behind the glass`);
+  }
+});
+
+test('the Blender scripts pin what they fetch: every outside piece is CC0, has a size and a hash, and comes from one host', () => {
+  const dir = path.join(ALLPOL, 'tools', 'blender');
+  const { assets } = read(path.join(dir, 'sources.json'));
+  assert.ok(assets.length > 0);
+  for (const a of assets) {
+    for (const k of ['title', 'author', 'source', 'licence_url', 'used_for']) assert.ok(a[k], `${a.id}: ${k}`);
+    assert.equal(a.licence, 'CC0', a.id);
+    for (const f of a.files) { assert.equal(new URL(f.url).hostname, 'dl.polyhaven.org', a.id); assert.ok(f.size > 0); assert.match(f.md5, /^[0-9a-f]{32}$/); }
+  }
+  assert.deepEqual(readdirSync(dir).filter((n) => !/\.(py|sh|json)$/.test(n) && n !== '__pycache__'), [], 'scripts and their list only');
 });
 
 test('every id in the index is in the slot list', async () => {
