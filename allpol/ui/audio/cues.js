@@ -48,6 +48,7 @@ const north = (place) => road(place) === 'none';
 // music: how the scene chooses (see wish() below); null: nothing of its own, what is playing goes on.
 // room: a list of looping beds, "desk" (the office by hour, season and weather), "out" (the Hill outdoors) or
 // "road" (the hall, or the wind in the North). lead: a sound that states itself once on arrival (the news ident).
+// step: an effect heard once on the way in (footsteps in the corridor of the House), at most every three minutes.
 const WORK = { music: 'work', room: 'desk' };
 const PRESS = { music: 'none', room: ['room-newsroom'] };
 const AIR = { lead: 'top-of-the-hour', music: 'none', room: ['room-tube'] };
@@ -59,7 +60,7 @@ export const SCENE = {
   board: WORK, thread: WORK, office: WORK, messages: WORK, people: WORK, polls: WORK, institution: WORK,
   newsstand: PRESS, paper: PRESS,
   broadcast: AIR, studio: AIR,
-  house: { music: 'sitting', room: ['room-chamber'] },
+  house: { step: 'footsteps-corridor', music: 'sitting', room: ['room-chamber'] },
   'question-period': { music: 'none', room: ['room-chamber'] },
   division: { music: 'none', room: ['room-chamber'] }, // the division bells join the room until the count
   campaign: TRAIL, travel: TRAIL,
@@ -139,7 +140,7 @@ function desk(d, night) {
 
 /**
  * createCues(home) → { scene(detail) → plan, moment(detail) → action, wish() → the scene's music as it stands }.
- * plan: { music: a wish for the conductor (music.js) or null, lead, room }. home() → { prov, fr, month }: the player's seat
+ * plan: { music: a wish for the conductor (music.js) or null, lead, step, room }. home() → { prov, fr, month }: the player's seat
  * or home province, whether that riding is francophone, and the month, for whatever the scene's detail does not say.
  * It remembers the lamp, the count, the seats called and the last result.
  */
@@ -181,14 +182,14 @@ export function createCues(home = () => ({})) {
       default: return of('none');
     }
   }
-  function plan(music = wish()) {
+  function plan(music = wish(), arriving = false) {
     const d = mem.at;
     if (!d) return mem.plan; // Settings before any other scene: nothing yet
     const row = SCENE[d.name], night = lit();
     const room = row.room === 'desk' ? desk(d, night) : row.room === 'out' ? (night ? desk(d, true) : ['room-hill-outdoor'])
       : row.room === 'road' ? [north(d.region || home()?.prov || '') ? 'room-hill-outdoor' : 'room-hall'] : [...row.room];
     if (mem.bells) room.push('division-bell-loop');
-    return (mem.plan = { music, lead: row.lead || null, room });
+    return (mem.plan = { music, lead: row.lead || null, step: arriving ? row.step || null : null, room });
   }
   const result = (won) => { if (won != null) mem.lost = !won; };
   return {
@@ -198,14 +199,15 @@ export function createCues(home = () => ({})) {
       // the story's light moved on: follow the clock again until a lamp is switched by hand
       if (dark(d) !== mem.dark) { mem.dark = dark(d); mem.lamp = null; }
       if (SCENE[d.name] === SILENT) return mem.at ? { ...plan(), music: null, lead: null } : mem.plan;
-      if (d.name !== mem.at?.name) {
+      const arriving = d.name !== mem.at?.name;
+      if (arriving) {
         if (mem.at?.name === 'review') mem.lost = false; // the morning after has passed
         mem.bells = mem.counting = mem.seats = false;
       }
       if (d.name === 'results') result(d.won);
       if (d.progress > 0) mem.seats = true;
       mem.at = d;
-      return plan();
+      return plan(wish(), arriving);
     },
     moment(d) {
       const row = d && MOMENT[d.name];

@@ -187,3 +187,12 @@ test('the engine: under 20,000 bytes, makes no context of its own, reads the pre
   }
   assert.doesNotMatch(readFileSync(new URL('cues.js', dir), 'utf8'), /document|window|globalThis/, 'the table touches no page');
 });
+
+test('the House is entered to footsteps, once on arrival; a change of light or a moment does not play them again', () => {
+  const c = createCues();
+  assert.equal(c.scene(day).step, null);
+  assert.equal(c.scene({ ...day, name: 'house' }).step, 'footsteps-corridor');
+  assert.equal(c.scene({ ...day, name: 'house', phase: 'dusk' }).step, null, 'still in the House');
+  assert.equal(c.moment({ name: 'lamp-on' }).plan.step, null);
+  c.scene(day); assert.equal(c.scene({ ...day, name: 'house' }).step, 'footsteps-corridor', 'and again on coming back; the engine keeps them three minutes apart');
+});

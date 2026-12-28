@@ -26,6 +26,7 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
   const loading = new Map(); // file → the promise of its record
   const rooms = new Map(); // bed id → { t: its loop once it has loaded }
   const last = {}; // effect id → when it last played
+  const turn = {}; // effect id → how often it has played: its takes go round, so that the same click is not heard twice running
   let pref = readSoundPref();
   let ctx = null, g = null, index = null, lib = null, plan = null, player = null, lead = null;
   let reserved = 0, timer = 0, told = false, muted = 0;
@@ -109,10 +110,10 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
       t.next = at + t.period;
     }
   }
-  function begin(bus, h, period, secs) {
+  function begin(bus, h, period, secs, level) {
     const out = ctx.createGain(); out.gain.value = 0; out.connect(bus);
     const t = { out, h, srcs: new Set(), period, next: ctx.currentTime + 0.06, dead: false };
-    fade(out.gain, 0, 1, secs, t.next); book(t);
+    fade(out.gain, 0, level, secs, t.next); book(t);
     return t;
   }
   function end(t, secs) {
@@ -129,7 +130,7 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
     const h = await load(e.file, e, true);
     if (!h) return;
     if (rooms.get(id) !== r || !live()) { free(h); return; }
-    r.t = begin(g.room, h, e.loop_s || h.buf.duration, 0.8);
+    r.t = begin(g.room, h, e.loop_s || h.buf.duration, 0.8, db(e.gain_db || 0));
   }
   function setRooms(ids) {
     for (const [id, r] of rooms) if (!ids.includes(id)) { rooms.delete(id); end(r.t, 0.8); }
@@ -157,6 +158,7 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
     if (!lib) { library().then(safe(() => apply())); return; }
     if (index === null) library(); // it could not be read: every scene asks again
     setRooms(pref.sound ? plan.room : []);
+    if (plan.step) { if (pref.sound) safe(shot)(g.sfx, plan.step, { late: 4000, gap: 180 }); plan.step = null; } // the way in, once on arrival
     if (!playing()) return;
     if (plan.lead && plan.lead !== lead) safe(shot)(g.sting, plan.lead, { late: 0, gap: 60 }); // the ident states itself on arrival
     lead = plan.lead;
@@ -178,10 +180,11 @@ export function createEngine(stage, { doc = globalThis.document, win = globalThi
     last[id] = t0;
     const lib = await library(), e = lib.sfx?.[id] || lib.music?.[id];
     if (!e || !live()) return 0;
-    const h = await load(e.file, e, !lib.sfx?.[id]);
+    const all = [e, ...(e.takes || [])], one = all[(turn[id] = (turn[id] ?? -1) + 1) % all.length];
+    const h = await load(one.file, { ...e, ...one }, !lib.sfx?.[id]);
     if (!h) return 0;
     if (!live() || (late && now() - t0 > late)) { free(h); return 0; } // a sound that comes late is worse than none
-    const n = ctx.createBufferSource(); n.buffer = h.buf; n.connect(bus); n.onended = () => free(h); n.start(); st.shots++;
+    const n = ctx.createBufferSource(), out = ctx.createGain(); n.buffer = h.buf; n.connect(out); out.gain.value = db(e.gain_db || 0); out.connect(bus); n.onended = () => { out.disconnect(); free(h); }; n.start(); st.shots++;
     if (duck && now() > muted) swell(g.music.gain, db(-duck), 0.06, Math.max(0.1, h.buf.duration - 0.2), 0.7);
     return h.buf.duration;
   }
