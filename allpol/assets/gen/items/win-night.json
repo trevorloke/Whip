@@ -1,0 +1,133 @@
+{
+  "id": "win-night",
+  "kind": "picture",
+  "title": "The Peace Tower at night through an office window, a lit desk lamp before it",
+  "files": [
+    {
+      "file": "win-night-1280.9f5e3d26.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 14473,
+      "cap": 30000,
+      "quality": 58
+    },
+    {
+      "file": "win-night-640.a9e87b8d.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 6612,
+      "cap": 12000,
+      "quality": 58
+    },
+    {
+      "file": "win-night-780x975.a8da0449.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 16187,
+      "cap": 24000,
+      "quality": 58
+    },
+    {
+      "file": "win-night-back-1280.261137d5.avif",
+      "type": "avif",
+      "layer": "back",
+      "w": 1280,
+      "h": 720,
+      "bytes": 6761,
+      "cap": 30000,
+      "quality": 58
+    },
+    {
+      "file": "win-night-front-1280.436fcd50.avif",
+      "type": "avif",
+      "layer": "front",
+      "w": 1280,
+      "h": 720,
+      "bytes": 21538,
+      "cap": 30000,
+      "quality": 58
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.4,
+    0.234
+  ],
+  "avg": "#2b1f11",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.615,
+      0.47
+    ]
+  },
+  "season": null,
+  "hour": "night",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/window.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1304x734 at 0,122); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1280 and 640 px wide and encoded as AVIF.",
+  "includes": [
+    {
+      "title": "Parliament Hill, Wellington St, Ottawa (491985) (9447715451).jpg",
+      "author": "Robert Linsdell from St. Andrews, Canada",
+      "source": "https://commons.wikimedia.org/wiki/File:Parliament_Hill,_Wellington_St,_Ottawa_(491985)_(9447715451).jpg",
+      "licence": "CC BY",
+      "licence_name": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "changes": "Our plate title-hill-night, made from it, stands behind the window glass and is thrown out of focus by the lens."
+    },
+    {
+      "title": "Wood Table Worn",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/wood_table_worn",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+    },
+    {
+      "title": "Painted Plaster Wall",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+    },
+    {
+      "title": "Book Encyclopedia Set 01",
+      "author": "John Malcolm",
+      "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the bound volumes; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A9"
+  ]
+}

@@ -1,0 +1,341 @@
+{
+ "about": "Outside work used inside the rendered plates. fetch.py downloads exactly these files (checked by size and md5) into a directory outside the repository. Licence read on 28 December 2026 from https://polyhaven.com/license: every asset on that site is CC0.",
+ "assets": [
+  {
+   "id": "wood_table_worn",
+   "title": "Wood Table Worn",
+   "author": "Dimitrios Savva, Rico Cilliers",
+   "source": "https://polyhaven.com/a/wood_table_worn",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the desk top",
+   "files": [
+    {
+     "path": "wood_table_worn_diff_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_diff_2k.jpg",
+     "size": 3108339,
+     "md5": "44d2440f1581401e0ea65133c0e11d79"
+    },
+    {
+     "path": "wood_table_worn_nor_gl_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_nor_gl_2k.jpg",
+     "size": 3142587,
+     "md5": "855386aa1a252bfbf13116047e9e9915"
+    },
+    {
+     "path": "wood_table_worn_arm_2k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_arm_2k.jpg",
+     "size": 3298102,
+     "md5": "de5f54ee964ec9748466a8d7ba5e1a2b"
+    }
+   ]
+  },
+  {
+   "id": "fabric_leather_02",
+   "title": "Fabric Leather 02",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/fabric_leather_02",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the desk pad and the chair back",
+   "files": [
+    {
+     "path": "fabric_leather_02_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_diff_1k.jpg",
+     "size": 663390,
+     "md5": "35256026fcf2734d558ee2aa8f939c10"
+    },
+    {
+     "path": "fabric_leather_02_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_nor_gl_1k.jpg",
+     "size": 170918,
+     "md5": "1600b3fed674702eaa350cd627278a0f"
+    },
+    {
+     "path": "fabric_leather_02_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fabric_leather_02/fabric_leather_02_arm_1k.jpg",
+     "size": 353873,
+     "md5": "a1e746c80203a76940eb8aa7fec8d4cf"
+    }
+   ]
+  },
+  {
+   "id": "painted_plaster_wall",
+   "title": "Painted Plaster Wall",
+   "author": "Amal Kumar",
+   "source": "https://polyhaven.com/a/painted_plaster_wall",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the wall",
+   "files": [
+    {
+     "path": "painted_plaster_wall_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+     "size": 686726,
+     "md5": "15ba8c1f63a5ab412b1eabe31728540a"
+    },
+    {
+     "path": "painted_plaster_wall_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+     "size": 900461,
+     "md5": "43fff290583dbdfc9bfa088a2750e840"
+    },
+    {
+     "path": "painted_plaster_wall_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg",
+     "size": 511105,
+     "md5": "a4c1ff7470669daec9e274d915471246"
+    }
+   ]
+  },
+  {
+   "id": "book_encyclopedia_set_01",
+   "title": "Book Encyclopedia Set 01",
+   "author": "John Malcolm",
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the bound volumes",
+   "files": [
+    {
+     "path": "book_encyclopedia_set_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+     "size": 55011,
+     "md5": "d0a77d421a6ea2c9d82bcaaa64e8479b"
+    },
+    {
+     "path": "textures/book_encyclopedia_set_01_cover_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_diff_1k.jpg",
+     "size": 126794,
+     "md5": "00a10b1b5a28efa4670d68a089a64ef3"
+    },
+    {
+     "path": "book_encyclopedia_set_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/book_encyclopedia_set_01/book_encyclopedia_set_01.bin",
+     "size": 2547932,
+     "md5": "ac617be6503e537c5d1a16a94313e866"
+    },
+    {
+     "path": "textures/book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+     "size": 193390,
+     "md5": "816a51a0b6520cf5e08751089722fc46"
+    },
+    {
+     "path": "textures/book_encyclopedia_set_01_cover_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_arm_1k.jpg",
+     "size": 189997,
+     "md5": "0e5788b0ee9ce810823356e187c31a8c"
+    },
+    {
+     "path": "textures/book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+     "size": 19941,
+     "md5": "488fa9696ad4f1773a2d81f3af7b6c76"
+    },
+    {
+     "path": "textures/book_encyclopedia_set_01_paper_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_diff_1k.jpg",
+     "size": 115297,
+     "md5": "7798b8e38721a4fc1ed45319ecc81b67"
+    },
+    {
+     "path": "textures/book_encyclopedia_set_01_paper_roughness_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/book_encyclopedia_set_01/book_encyclopedia_set_01_paper_roughness_1k.jpg",
+     "size": 12684,
+     "md5": "b8e5b8431b0c53b20d83ec0bcff51747"
+    }
+   ]
+  },
+  {
+   "id": "mantel_clock_01",
+   "title": "Mantel Clock 01",
+   "author": "Yann Kervran, Rico Cilliers",
+   "source": "https://polyhaven.com/a/mantel_clock_01",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the clock",
+   "files": [
+    {
+     "path": "mantel_clock_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mantel_clock_01/mantel_clock_01_1k.gltf",
+     "size": 5628,
+     "md5": "768ccf9a56c73b0ef542c93922fdb5db"
+    },
+    {
+     "path": "textures/mantel_clock_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mantel_clock_01/mantel_clock_01_diff_1k.jpg",
+     "size": 542895,
+     "md5": "a012d80ace15cc37f75e8679702bb92f"
+    },
+    {
+     "path": "textures/mantel_clock_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mantel_clock_01/mantel_clock_01_arm_1k.jpg",
+     "size": 700545,
+     "md5": "a52929305a9a0f5cbe6c840f9ee9fc6c"
+    },
+    {
+     "path": "textures/mantel_clock_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mantel_clock_01/mantel_clock_01_nor_gl_1k.jpg",
+     "size": 536272,
+     "md5": "ebc20f1198b1972c10d71c5960280f97"
+    },
+    {
+     "path": "mantel_clock_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/mantel_clock_01/mantel_clock_01.bin",
+     "size": 641880,
+     "md5": "200740e20c08d0c370b608af6a17e9f9"
+    }
+   ]
+  },
+  {
+   "id": "stationery_supplies",
+   "title": "Stationery Supplies",
+   "author": "Mateusz Sadek",
+   "source": "https://polyhaven.com/a/stationery_supplies",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the pens and pencils",
+   "files": [
+    {
+     "path": "stationery_supplies_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/stationery_supplies/stationery_supplies_1k.gltf",
+     "size": 15220,
+     "md5": "f52db97749d2a35edc088e5885d0d8b9"
+    },
+    {
+     "path": "textures/stationery_supplies_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stationery_supplies/stationery_supplies_nor_gl_1k.jpg",
+     "size": 475821,
+     "md5": "b4041a9882047b1b138417ffd8984cd3"
+    },
+    {
+     "path": "textures/stationery_supplies_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stationery_supplies/stationery_supplies_diff_1k.jpg",
+     "size": 646389,
+     "md5": "6137e4177fe5b002254d57eb5c7003eb"
+    },
+    {
+     "path": "textures/stationery_supplies_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/stationery_supplies/stationery_supplies_arm_1k.jpg",
+     "size": 720443,
+     "md5": "7d4c4c9f4f7e880b09b37e2b13a044cf"
+    },
+    {
+     "path": "stationery_supplies.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/stationery_supplies/stationery_supplies.bin",
+     "size": 128940,
+     "md5": "79c27c50437311205051da6de178053c"
+    }
+   ]
+  },
+  {
+   "id": "tea_set_01",
+   "title": "Tea Set 01",
+   "author": "James Ray Cock, Rico Cilliers, Jurita Burger",
+   "source": "https://polyhaven.com/a/tea_set_01",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the cup and saucer",
+   "files": [
+    {
+     "path": "tea_set_01_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/tea_set_01/tea_set_01_1k.gltf",
+     "size": 15836,
+     "md5": "157b3a5ace1f2dfd4419789ff4180c59"
+    },
+    {
+     "path": "tea_set_01.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/tea_set_01/tea_set_01.bin",
+     "size": 941776,
+     "md5": "9f26672d452e5d155da484951b6277ae"
+    },
+    {
+     "path": "textures/tea_set_01_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_nor_gl_1k.jpg",
+     "size": 255598,
+     "md5": "5618e35b021585a23b2e2f04faa92f9b"
+    },
+    {
+     "path": "textures/tea_set_01_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_diff_1k.jpg",
+     "size": 509631,
+     "md5": "e6a77ef283da8541a67cddc2ff698830"
+    },
+    {
+     "path": "textures/tea_set_01_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tea_set_01/tea_set_01_arm_1k.jpg",
+     "size": 559750,
+     "md5": "119115b0c556d85ec257f480b0dc58a6"
+    }
+   ]
+  },
+  {
+   "id": "round_spectacles",
+   "title": "Round Spectacles",
+   "author": "Sean Buckley",
+   "source": "https://polyhaven.com/a/round_spectacles",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the glasses",
+   "files": [
+    {
+     "path": "round_spectacles_1k.gltf",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/round_spectacles/round_spectacles_1k.gltf",
+     "size": 5976,
+     "md5": "86541228bc94c773570e9e21decf045e"
+    },
+    {
+     "path": "textures/round_spectacles_nor_gl_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_spectacles/round_spectacles_nor_gl_1k.jpg",
+     "size": 516513,
+     "md5": "209777dc5c05d8b48cfa27abe000879d"
+    },
+    {
+     "path": "textures/round_spectacles_diff_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_spectacles/round_spectacles_diff_1k.jpg",
+     "size": 505715,
+     "md5": "2c306d4638d9b431435961f1be1d2779"
+    },
+    {
+     "path": "textures/round_spectacles_arm_1k.jpg",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_spectacles/round_spectacles_arm_1k.jpg",
+     "size": 626683,
+     "md5": "7bfe25d8af9043b427466bfd3de389e0"
+    },
+    {
+     "path": "round_spectacles.bin",
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/round_spectacles/round_spectacles.bin",
+     "size": 415028,
+     "md5": "67e0e9c3b5664fd7b2864e26ce26fd6c"
+    }
+   ]
+  },
+  {
+   "id": "old_room",
+   "title": "Old Room",
+   "author": "Sergej Majboroda",
+   "source": "https://polyhaven.com/a/old_room",
+   "licence": "CC0",
+   "licence_name": "CC0 1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "used_for": "the light of a room, seen only in reflections",
+   "files": [
+    {
+     "path": "old_room_1k.hdr",
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/old_room_1k.hdr",
+     "size": 1610118,
+     "md5": "cbada9bb6c45da61d47794bd4971550d"
+    }
+   ]
+  }
+ ]
+}

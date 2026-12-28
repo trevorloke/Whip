@@ -1,0 +1,133 @@
+{
+  "id": "win-morning",
+  "kind": "picture",
+  "title": "The Centre Block in the morning through an office window, a folded newspaper and a cup on the desk",
+  "files": [
+    {
+      "file": "win-morning-1280.84c0b6ad.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 19493,
+      "cap": 30000,
+      "quality": 58
+    },
+    {
+      "file": "win-morning-640.30ec4f4d.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 8664,
+      "cap": 12000,
+      "quality": 58
+    },
+    {
+      "file": "win-morning-780x975.463ec7ae.avif",
+      "type": "avif",
+      "crop": "tall",
+      "w": 780,
+      "h": 975,
+      "bytes": 19464,
+      "cap": 24000,
+      "quality": 58
+    },
+    {
+      "file": "win-morning-back-1280.afc2dad6.avif",
+      "type": "avif",
+      "layer": "back",
+      "w": 1280,
+      "h": 720,
+      "bytes": 12295,
+      "cap": 30000,
+      "quality": 58
+    },
+    {
+      "file": "win-morning-front-1280.704906aa.avif",
+      "type": "avif",
+      "layer": "front",
+      "w": 1280,
+      "h": 720,
+      "bytes": 27050,
+      "cap": 30000,
+      "quality": 58
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.5,
+    0.234
+  ],
+  "avg": "#585d54",
+  "tall": {
+    "w": 780,
+    "h": 975,
+    "focal": [
+      0.672,
+      0.47
+    ]
+  },
+  "season": null,
+  "hour": "morning",
+  "how": "rendered",
+  "tool": "Blender (Cycles), Intel Open Image Denoise, tools/blender/build.sh, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/blender/window.py",
+  "date": null,
+  "licence": "original to the project",
+  "licence_name": "original to the project",
+  "licence_url": null,
+  "changes": "A still life built and lit by script and rendered in two layers. The view through the window is a real photograph; the objects credited below were made by others. Cropped to 16:9 (1304x734 at 0,122); a second 780x975 crop for phones; the same picture in two layers, back and front; resized to 1280 and 640 px wide and encoded as AVIF.",
+  "includes": [
+    {
+      "title": "The Parliament of Canada (27249878088).jpg",
+      "author": "Michel Rathwell from Cornwall, Canada",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Parliament_of_Canada_(27249878088).jpg",
+      "licence": "CC BY",
+      "licence_name": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "changes": "Our plate title-hill, made from it, stands behind the window glass and is thrown out of focus by the lens."
+    },
+    {
+      "title": "Wood Table Worn",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/wood_table_worn",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the desk top; lit, coloured and photographed there."
+    },
+    {
+      "title": "Painted Plaster Wall",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the wall; lit, coloured and photographed there."
+    },
+    {
+      "title": "Tea Set 01",
+      "author": "James Ray Cock, Rico Cilliers, Jurita Burger",
+      "source": "https://polyhaven.com/a/tea_set_01",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the cup and saucer; lit, coloured and photographed there."
+    },
+    {
+      "title": "Old Room",
+      "author": "Sergej Majboroda",
+      "source": "https://polyhaven.com/a/old_room",
+      "licence": "CC0",
+      "licence_name": "CC0 1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "changes": "Used in the scene as the light of a room, seen only in reflections; lit, coloured and photographed there."
+    }
+  ],
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A9"
+  ]
+}
