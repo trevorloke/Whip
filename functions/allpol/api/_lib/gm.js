@@ -324,41 +324,38 @@ function runStream({ env, cfg, kv, kind, k, data, built, handle, pid, rid, now, 
         });
       }
     } catch (err) {
+      // An error before the stream began is not billed. What the service charges for a reply that broke off later, or for
+      // a call that we stopped ourselves, is not known: the reservation stands.
+      if (!started && !ac.signal.aborted) charge = 0;
+      // Whatever ended the reply (our own clock, an error event, the line), what had come of it has been written. For the
+      // kinds that can use a part, every text that is whole is used.
+      const rest = !clientGone && k.parts && built.schema ? readWhole(built.schema, heard) : null;
+      if (rest) logExtra.used_fields = rest.used;
+      const end = (why, error) => (rest
+        ? send("result", { request_id: rid, kind, stop_reason: why, valid: true, output: rest.output, partial: true, used_fields: rest.used, served_by: sent.model, fallback_used: false, usage: usageSummary(null), ...(error.upstream ? { upstream: error.upstream } : {}), ...refusedNote() })
+        : send("error", { request_id: rid, desk_mode: true, ...error, ...refusedNote() }));
       if (late && !clientGone) {
-        // Our own clock. What the service charges for a reply that was stopped is not known: the reservation stands.
         outcome = "too_slow";
-        const rest = built.schema ? readWhole(built.schema, heard) : null;
-        if (rest) logExtra.used_fields = rest.used;
-        await (rest
-          ? send("result", { request_id: rid, kind, stop_reason: "too_slow", valid: true, output: rest.output, partial: true, used_fields: rest.used, served_by: sent.model, fallback_used: false, usage: usageSummary(null), ...refusedNote() })
-          : send("error", { request_id: rid, error: "too_slow", desk_mode: true, refund_hours: true, message: "The game master ran long. Your aide will handle this one at the desk.", ...refusedNote() }));
+        await end("too_slow", { error: "too_slow", refund_hours: true, message: "The game master ran long. Your aide will handle this one at the desk." });
       } else if (err instanceof Anthropic.APIUserAbortError || clientGone) {
         outcome = "client_gone";
       } else if (err instanceof Anthropic.APIConnectionError) {
         outcome = "upstream_connection";
-        if (!started) charge = 0;
-        await send("error", { request_id: rid, error: "upstream_unavailable", desk_mode: true, message: "The game master could not be reached. The week goes on at your desk.", ...refusedNote() });
+        await end("broken_off", { error: "upstream_unavailable", message: "The game master could not be reached. The week goes on at your desk." });
       } else if (err instanceof Anthropic.APIError) {
-        // An HTTP error before the stream began is not billed; an error event
-        // mid-stream keeps the reservation (the attempt may have been billed).
         outcome = `upstream_${err.status ?? "stream_error"}`;
-        if (!started) charge = 0;
         const upstream = diagnose(err);
         logExtra.upstream = upstream.log;
         const overloaded = err.status === 429 || err.status === 529 || err.status === 503;
-        await send("error", {
-          request_id: rid,
+        await end("broken_off", {
           error: overloaded ? "upstream_busy" : "upstream_error",
           status: err.status ?? null,
-          desk_mode: true,
           message: overloaded ? "The game master is busy. The week goes on at your desk." : "The game master hit a problem. The week goes on at your desk.",
           upstream: upstream.client,
-          ...refusedNote(),
         });
       } else {
         outcome = "internal_error";
-        if (!started) charge = 0;
-        await send("error", { request_id: rid, error: "internal", desk_mode: true, message: "Something went wrong on our side. The week goes on at your desk.", ...refusedNote() });
+        await end("broken_off", { error: "internal", message: "Something went wrong on our side. The week goes on at your desk." });
       }
     } finally {
       clearInterval(heartbeat);

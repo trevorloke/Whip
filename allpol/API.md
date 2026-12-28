@@ -175,15 +175,18 @@ fuller one. A reply that still fails is `valid: false`, as always.
 **A reply that is cut.** The texts of `world_turn` stand by themselves, so a reply that
 breaks off is used as far as it is whole, in both forms (`readWhole` in
 `_lib/schemas.js`). That is so when it reaches `max_tokens`; when it goes wrong in the
-middle (a quotation mark in a plain reply that was not escaped); and when the service is
-slow and the server's own clock stops it, `REPLY_SECONDS` (115) after the request came,
-so that nobody waits two minutes. A text counts as whole when its end has come and the
-comma or bracket after it; every other text is `""`, and the desk's words stand there.
-The `result` event is then `valid: true` with `partial: true` and `used_fields` (how many
-texts came whole), and its `stop_reason` is `max_tokens`, `end_turn` or `too_slow`. The
-log line keeps what came (`max_tokens`, `invalid_output`, `too_slow`). The call is
-charged at its true cost; only when the clock stopped it is that cost not known, and the
-reservation stands. When nothing is whole, the call ends as it does for the other kinds.
+middle (a quotation mark in a plain reply that was not escaped); when the stream itself
+breaks in the middle (an error event such as `overloaded_error`, or a dropped line); and
+when the service is slow and the server's own clock stops it, `REPLY_SECONDS` (115) after
+the request came, so that nobody waits two minutes. A text counts as whole when its end
+has come and the comma or bracket after it; every other text is `""`, and the desk's words
+stand there. The `result` event is then `valid: true` with `partial: true` and
+`used_fields` (how many texts came whole), and its `stop_reason` is `max_tokens`,
+`end_turn`, `broken_off` or `too_slow`. The log line keeps what came (`max_tokens`,
+`invalid_output`, `upstream_stream_error`, `upstream_connection`, `too_slow`). The call is
+charged at its true cost; only when the stream broke, or the clock stopped it, is that
+cost not known, and the reservation stands. When nothing is whole, the call ends as it
+does for the other kinds.
 
 **The response is `200 text/event-stream`.** Events, in order:
 
@@ -194,7 +197,7 @@ reservation stands. When nothing is whole, the call ends as it does for the othe
 | `progress` | `{phase: "thinking" \| "writing"}` |
 | `fallback` | `{from, to}` when the platform switched to the fallback model |
 | `delta` | `{text}`: live text, for the "live text" kinds only |
-| `result` | `{request_id, kind, stop_reason, valid, errors?, output, partial?, used_fields?, judgement?, served_by, fallback_used, usage, repaired?, refused_first?}` |
+| `result` | `{request_id, kind, stop_reason, valid, errors?, output, partial?, used_fields?, judgement?, served_by, fallback_used, usage, repaired?, upstream?, refused_first?}` |
 | `refusal` | `{request_id, category, fallback_used, discard_partial: true, desk_mode: true, hold_for_gm, message, refused_first?}` |
 | `error` | `{request_id, error, desk_mode: true, message, upstream?, refused_first?, …}` (see below) |
 | `done` | `{request_id, cost_usd, remaining_usd}`, always last |
@@ -237,7 +240,8 @@ from the server's clock, for `world_turn` only), `upstream_unavailable`,
 record. The game never shows them. `refused_first` is there only when the first
 form of the request was refused with a 400 and the plain form was sent: on
 `result` it means that the plain form answered. `upstream` is on `error` when
-Anthropic answered with an error; it is about the last request sent. Each is
+Anthropic answered with an error, and on a `result` that an error event cut short; it is
+about the last request sent. Each is
 `{status, type, code, request_id, message?}`: the HTTP status, Anthropic's error
 type, error code and request id, and its message with secrets and pieces of the
 request cut out (see "No leakage"). `message` is there only for a refusal about the shape or

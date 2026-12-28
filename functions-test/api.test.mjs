@@ -1063,6 +1063,21 @@ for (const [form, first] of [["with its schema", ""], ["in the plain form", "MOC
   });
 }
 
+test("a world turn whose stream breaks in the middle is used as far as it is whole, with the reason on record", async () => {
+  const usual = await gmTraced("world_turn", TURN);
+  const t = await gmTraced("world_turn", turnWith("MOCK_BREAK_700"));
+  assert.equal(t.sent.length, 1);
+  assert.equal(t.error, undefined);
+  assert.deepEqual([t.result.valid, t.result.partial, t.result.stop_reason], [true, true, "broken_off"]);
+  const all = Object.entries(usual.result.output).filter(([, v]) => v);
+  const whole = Object.entries(t.result.output).filter(([, v]) => v);
+  assert.ok(whole.length >= 3 && whole.length < all.length, `${whole.length} of ${all.length}`);
+  assert.deepEqual(whole, all.slice(0, whole.length));
+  for (const said of [t.result, t.log]) assert.deepEqual([said.used_fields, said.upstream.type], [whole.length, "overloaded_error"]);
+  assert.equal(t.log.outcome, "upstream_stream_error");
+  assert.equal(t.done.cost_usd, t.r.one("meta").reserved_usd, "what it cost is not known: the reservation stands");
+});
+
 test("a world turn cut off before anything is whole: the desk writes it, as before", async () => {
   const t = await gmTraced("world_turn", turnWith("MOCK_CUT_20"));
   assert.equal(t.result, undefined);

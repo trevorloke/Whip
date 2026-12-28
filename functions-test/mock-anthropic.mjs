@@ -29,6 +29,7 @@
 //   MOCK_400_SPEND      refuse every request: a spend limit is reached (a 400 too)
 //   MOCK_STATUS_<n>     answer with status 401, 403, 413, 429, 500 or 529
 //   MOCK_STREAM_ERROR   an error event after the stream has begun
+//   MOCK_BREAK_<n>      the same, after n characters of the reply
 // Replies to a request without output_config.format (the plain form, whose instructions
 // end with the schema). By default the mock answers with the object it would have sent:
 //   MOCK_PLAIN_MESSY    a code fence and words around it, one list missing, one unknown
@@ -428,12 +429,12 @@ export function startMockAnthropic() {
     ev("content_block_stop", { index });
     index++;
     if (slow) await sleep(Number(slow[1]));
-    if (raw.includes("MOCK_STREAM_ERROR")) {
-      // build-with-claude/streaming, "Error events"
+    const breakOff = () => { // build-with-claude/streaming, "Error events"
       ev("error", { error: { type: "overloaded_error", message: "Overloaded" } });
       res.end();
-      return;
-    }
+    };
+    if (raw.includes("MOCK_STREAM_ERROR")) { breakOff(); return; }
+    const breakAt = Number(/MOCK_BREAK_(\d+)/.exec(raw)?.[1] ?? Infinity);
 
     let stopReason = "end_turn";
     let stopDetails = null;
@@ -457,6 +458,7 @@ export function startMockAnthropic() {
       }
       ev("content_block_start", { index, content_block: { type: "text", text: "", citations: null } });
       for (let i = 0; i < text.length; i += 24) {
+        if (i >= breakAt) { breakOff(); return; }
         ev("content_block_delta", { index, delta: { type: "text_delta", text: text.slice(i, i + 24) } });
       }
       ev("content_block_stop", { index });
