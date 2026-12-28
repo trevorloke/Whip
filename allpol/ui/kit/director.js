@@ -21,7 +21,7 @@
 // Only transform, opacity and (in here) filter are animated. Everything stops while the tab is hidden, while the
 // stage is frozen for a test, and under reduced motion.
 import { stagePicture, plateInfo, plateShows, plateFile, markPlateFailed } from '../../art/index.js';
-import { prefs, setPhase, whenLook, byLamp } from '../core.js';
+import { prefs, setPhase, whenLook, byLamp } from './viewer.js';
 import { motionReduced } from './motion.js';
 import * as stage from './stage.js';
 

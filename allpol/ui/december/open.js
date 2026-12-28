@@ -28,6 +28,7 @@ export function openVote({ save, words = null, salt = 0, log = null, reach = nul
     who: (id) => H.who[id], rival: { name: H.rival }, mate: { name: H.mate },
     reach: reach ? { id: H.reach, ...reach } : null,
     offer: words ? { says: words.kerr.last_call.says, line: words.kerr.last_call.offer } : null,
+    things: words ? (id) => Object.values(words.members).find((m) => m.name === H.who[id]?.name)?.offer || null : undefined,
     voice: words ? (situation, id, w) => lineOf(words, H.who[id]?.name, situation, w) : undefined,
   });
 }

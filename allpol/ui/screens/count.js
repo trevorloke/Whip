@@ -135,7 +135,7 @@ function foot(v) {
 function call(v, U) {
   if (v.phase !== 'call') return '';
   const c = v.lastCall, one = v.you.how === 'side' ? 'Your side would count one empty seat tomorrow, and it would be yours.' : '';
-  if (!U.picked) return '<section class="ct-call ct-paper" aria-labelledby="ct-call-h"><h2 id="ct-call-h" tabindex="-1">The telephone is ringing.</h2><p>It is past eleven, and you have rung everybody.</p><div class="ct-call-acts"><button type="button" class="k-key" data-do="pick" data-fk="pick">Pick it up</button><button type="button" class="k-text" data-do="refuse" data-fk="ring">Let it ring</button></div></section>';
+  if (!U.picked) return '<section class="ct-call ct-paper" aria-labelledby="ct-call-h"><h2 id="ct-call-h" tabindex="-1">The telephone is ringing.</h2><p>It is past eleven, and the list is put away.</p><div class="ct-call-acts"><button type="button" class="k-key" data-do="pick" data-fk="pick">Pick it up</button><button type="button" class="k-text" data-do="refuse" data-fk="ring">Let it ring</button></div></section>';
   return `<section class="ct-call ct-paper" aria-labelledby="ct-call-h">${print({ name: c.who }, '132px', U.avoid)}<h2 id="ct-call-h" tabindex="-1">${esc(c.who)}</h2><blockquote class="ct-said">“${esc(c.says)}”</blockquote><p>${esc(c.offer)} ${esc(one)}</p><div class="ct-call-acts"><button type="button" class="k-key" data-do="refuse" data-fk="no">Put the telephone down</button><button type="button" class="k-text" data-do="take" data-fk="yes">Stay at home tomorrow</button></div></section>`;
 }
 

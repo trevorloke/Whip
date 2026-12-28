@@ -133,6 +133,8 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
   .ct-part[data-part="phone"] { left: 34px; top: 222px; transform: rotate(-4deg); }
   .ct-part[data-part="card"] { left: 412px; top: 34px; width: 494px; transform: rotate(-.5deg); }
   .ct-part[data-part="slip"] { left: 928px; top: 26px; width: 330px; transform: rotate(.6deg); }
+  /* the words that open each fact run on, and a name stands on one line where it can: the night's key stays in sight */
+  .ct-facts :is(dt, dd) { display: inline; } .ct-facts dt::after { content: '. '; } .ct-slip header .ct-print { width: 96px; } .ct-slip h2 { font-size: 18px; line-height: 23px; letter-spacing: -.02em; }
   .ct-part[data-part="notes"] { left: 44px; top: calc(548px - var(--up, 0px)); width: 344px; } .ct-stage:not(:has(.dk-thing)) .ct-part[data-part="notes"] { top: 236px; }
   .ct-part[data-part="foot"] { left: 44px; top: var(--ft, 716px); width: 344px; }
   .ct-part:is([data-part="slip"], [data-part="foot"]) .ct-paper { background-size: auto, 512px 512px, var(--dk-w) max(var(--dk-h), var(--vh, 800px)); }

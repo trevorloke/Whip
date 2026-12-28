@@ -32,6 +32,7 @@ export const ROUTE_SCENE = Object.freeze({
   night: 'election-night', results: 'results', convention: 'convention',
   civic: 'institution', senate: 'institution',
   live: 'broadcast', wrap: 'review', ff: 'wait', end: 'ending', settings: 'settings',
+  december: 'office',
 });
 /** The detail schema. place is the board or institution id; phase, season and weather come from the story clock. */
 export const DETAIL_KEYS = Object.freeze(['route', 'place', 'phase', 'season', 'weather', 'region', 'progress', 'own', 'won']);

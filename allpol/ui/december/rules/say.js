@@ -79,8 +79,10 @@ const OWED = {
 };
 // a thing that stands open until its day, and not by it
 const OPEN = { vote: 1, cover: 1 };
+// a page may know the thing by a name of its own (w.things: "a roof for the post office"); then every line says that
+const own = (kind, w, stock) => w.things?.[kind] || fill(stock[kind], w);
 /** "a day in Bellechasse" */
-export const thingOwed = (kind, w) => fill(OWED[kind], w);
+export const thingOwed = (kind, w) => own(kind, w, OWED);
 /** "a day in Bellechasse, by 4 February 1980" */
 export const owedBy = (kind, w, iso) => `${thingOwed(kind, w)}, ${OPEN[kind] ? 'until' : 'by'} ${longDate(iso)}`;
 /** The price and the date, beside a promise before it is made. The line above it says what the thing is. */
@@ -94,10 +96,12 @@ export function priceShort(kind, K, due) {
   return `Owed ${OPEN[kind] ? 'until' : 'by'} ${longDate(due)}${pay ? `: ${pay}` : ''}.`;
 }
 /** The one thing that he wants most, short enough for a line on the card. */
-export const wantShort = (kind, w) => fill(OWED[kind], w);
+export const wantShort = (kind, w) => own(kind, w, OWED);
+/** What he wants, inside a sentence. */
+export const thingWanted = (kind, w) => own(kind, w, THING);
 export function wantsLine(wants, w, canProject) {
   const no = (k) => (k === 'project' && !canProject ? ' Only the government can give that.' : '');
-  return `${cap(fill(THING[wants[0]], w))}.${no(wants[0])} After that, ${fill(THING[wants[1]], w)}.${no(wants[1])}`;
+  return `${cap(thingWanted(wants[0], w))}.${no(wants[0])} After that, ${thingWanted(wants[1], w)}.${no(wants[1])}`;
 }
 export const barLine = (bar, w) => (bar === 'pushed' ? `Being pushed. Press ${w.him} and you lose ground.` : bar === 'bought' ? `Being bought. Offer ${w.him} a project or a seat and you lose ground.` : `Nothing ${w.he} would admit to.`);
 

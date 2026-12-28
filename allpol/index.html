@@ -74,7 +74,8 @@ const updated = (e) => {
   root.querySelector('[data-reload]').addEventListener('click', () => location.reload());
 };
 globalThis.__allpolUpdated = updated;
-import('./ui/app.js').then((m) => m.boot()).catch(updated);
+// #december is a page by itself and does not wait for the rest of the game
+import(/^#\/?december(\/|$)/.test(location.hash) ? './ui/december/page.js' : './ui/app.js').then((m) => m.boot()).catch(updated);
 </script>
 </body>
 </html>

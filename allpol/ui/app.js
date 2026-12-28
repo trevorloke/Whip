@@ -49,6 +49,7 @@ const ROUTES = {
   wrap: [week, true, 'wrap'], ff: [week, true, 'ff'], end: [week, true, 'end'],
   settings: [settings, false, 'settings'],
   party: [party, true, 'party'],
+  december: [null, false],   // a page by itself: openDecember()
 };
 export function parse(hash = location.hash) {
   const h = decodeURIComponent(String(hash || '').replace(/^#\/?/, ''));
@@ -57,6 +58,18 @@ export function parse(hash = location.hash) {
   return { name: ROUTES[name] ? name : 'index', args: parts.slice(1) };
 }
 export function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+
+// ------------------------------------------------------------------------------------------------ #december
+// Two fortnights of December 1979 (ui/december/page.js), fetched when the address is opened and not before. The page
+// draws the whole of #ui-root itself. Nothing of the player's game is read, written or drawn while it stands.
+let december = null;
+async function openDecember() {
+  if (december) return;
+  clearToasts(); closeDialog(); shownHash = location.hash; place = null;
+  const root = document.getElementById('ui-root');
+  root.innerHTML = '<i data-shot="none" hidden></i>'; director.sync();   // no photograph behind it
+  december = await (await import('./december/page.js')).open(root);
+}
 
 // ------------------------------------------------------------------------------------------------ render
 let rendering = false;
@@ -146,6 +159,8 @@ export async function render() {
     if (globalThis.event?.type === 'change') await handsOff();
     const prevRoute = S.route?.name;
     S.route = parse();
+    if (S.route.name === 'december') { await openDecember(); S.route = parse(); if (S.route.name === 'december') return; }
+    if (december) { december.leave(); december = null; }
     // every page but the title needs the world (boot draws the title before the data is in)
     if (!S.world && S.worldReady && S.route.name !== 'title') { try { await S.worldReady; } catch { return; } S.route = parse(); }
     // the two print indexes are read once, before the first screen of a game is drawn (never at first load), so no
@@ -158,7 +173,7 @@ export async function render() {
     let newPage = false;
     if (location.hash !== shownHash) { shownHash = location.hash; newPage = true; clearToasts(); closeDialog(); if (S.sworn && !/^#thread\/cl-welcome/.test(location.hash)) S.sworn = null; }
     // leaving the game for the Home menu always saves it first (and the title then lists it as it is now)
-    if (S.route.name === 'title' && prevRoute !== 'title') { title.enter(); if (S.game) { try { await S.game.flushAutosave(true); } catch { /* storage */ } } }
+    if (S.route.name === 'title' && prevRoute !== 'title') { title.enter(); if (S.game && prevRoute !== 'december') { try { await S.game.flushAutosave(true); } catch { /* storage */ } } }
     let [mod, needsGame, sub] = ROUTES[S.route.name] || ROUTES.index;
     if (needsGame && !S.game) { S.route = { name: 'title', args: [] }; [mod, needsGame, sub] = ROUTES.title; if (location.hash && location.hash !== '#title') history.replaceState(null, '', '#title'); }
     if (needsGame && S.game && S.game.state.ending && !['end', 'wrap', 'settings', 'news', 'person', 'rolodex', 'career', 'party', 'board', 'thread', 'index', 'house', 'chamber', 'pulse', 'vote', 'pm'].includes(S.route.name)) { S.route = { name: 'end', args: [] }; [mod, needsGame, sub] = ROUTES.end; }

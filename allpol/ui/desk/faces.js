@@ -53,6 +53,11 @@ export const FACES = Object.freeze({
   'Russell Pike': ['pool-m30-07'],  // the other paper
 });
 
+// one prepared game may bring people of its own, with a print each: theirs is asked before the table above
+let DEALT = {};
+/** dealFaces({ name: [print] }): the people of the game that is on the page. null takes them away again. */
+export function dealFaces(table) { DEALT = table && typeof table === 'object' ? table : {}; }
+
 let LIB = null;
 let reading = null;
 const lost = new Set();
@@ -74,7 +79,7 @@ const titles = /^(?:the )?(?:rev(?:erend|\.)?|dr\.?|mrs?\.?|miss|ms\.?|hon\.?|se
 const plain = (name) => String(name || '').trim().replace(titles, '');
 /** The id of the print that a person holds, or null. avoid: the player's own photograph. */
 export function faceOf(name, { avoid = null } = {}) {
-  const row = FACES[plain(name)];
+  const key = plain(name), row = DEALT[key] || FACES[key];
   return (row && LIB && row.find((id) => LIB[id]?.files && !lost.has(id) && id !== avoid)) || null;
 }
 /** → { id, src, srcset, avg } for the person's print, or null. The files are 256 and 512 pixels wide, four to five. */

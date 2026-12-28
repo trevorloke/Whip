@@ -25,6 +25,7 @@ const NEAR = (S, side, band) => Math.abs(S * side - (S * side < -band ? -band : 
  *   offer      {says, line} what the other side's fixer has to give at the last call, or null: then he does not ring
  *   title      the question, as a newspaper would put it; day: the ISO date of the vote
  *   sheet      the ids of the names on the card, when they are fixed by hand (else the five nearest to a change of mind)
+ *   things(id) → { kind: what it is, in words of its own } for that person, or null: then the stock words stand
  *   voice(situation, id, words) → a line in that person's own voice, or '' for the stock one
  *   level      easy, normal, hard; salt: another draw of the same vote; log: play this list first
  */
@@ -51,7 +52,7 @@ export function openNight(o) {
   const sirOf = (p) => (p.name.includes(' ') && !p.name.startsWith('your') && !p.name.startsWith('their') ? W.wordsFor(p).sir : p.name);
   const Rival = sirOf(rival), Mate = sirOf(mate);
   const used = new Set(), printed = new Set();          // lines that were spoken; visits of the rival's that a card has told of
-  const person = (id) => { const x = by.get(id), k = o.who?.(id) || {}; const p = { name: H.name(id), gender: x?.m.card?.gender || 'm', place: x?.m.riding?.name, ...k }; if (p.place) p.place = String(p.place).replace(/\s*—\s*/g, '—'); return { ...p, w: W.wordsFor(p) }; };
+  const person = (id) => { const x = by.get(id), k = o.who?.(id) || {}; const p = { name: H.name(id), gender: x?.m.card?.gender || 'm', place: x?.m.riding?.name, ...k }; if (p.place) p.place = String(p.place).replace(/\s*—\s*/g, '—'); const things = o.things?.(id); return { ...p, w: { ...W.wordsFor(p), ...(things ? { things } : {}) } }; };
 
   const n = { round: 0, used: 0, phase: 'evening', how: 'side', call: null, called: null, sheet: null, base: {}, now: {}, told: {}, last: null, heard: [], did: [], whip: [], est0: null, odds0: null, oddsLast: null, lines: 3, reached: false };
   const log = [];
@@ -416,7 +417,7 @@ export function openNight(o) {
   function nearest(res) {
     const z = nearestOf(res);
     if (!z) return '';
-    const p = person(z.id), P = H.person(z.m), want = W.fill(W.THING[P.wants[0]], p.w), his = z.pushes.some((e) => e.by === 'broker'), yours = z.pushes.some((e) => e.by === 'you' && e.k === 'promise' && e.kind === P.wants[0]);
+    const p = person(z.id), P = H.person(z.m), want = W.thingWanted(P.wants[0], p.w), his = z.pushes.some((e) => e.by === 'broker'), yours = z.pushes.some((e) => e.by === 'you' && e.k === 'promise' && e.kind === P.wants[0]);
     return `The nearest was ${p.w.sir}, for ${p.place}. ${yours ? `${p.w.He} had your promise, and it was not enough.` : `${p.w.He} wanted ${want}${his ? `, and ${Rival} got there first` : ', and nobody gave it'}.`}`;
   }
   function oddsLine(won) {

@@ -8,7 +8,7 @@
 // is on the screen is worked out from it, so whoever comes back stands where he left off.
 import { openVote } from './open.js';
 import { gameOf } from './rules/night.js';
-import { fill, cap, num, longDate, mondayOf } from './rules/say.js';
+import { fill, cap, num, longDate } from './rules/say.js';
 import { makeRng, hashSeed } from '../../engine/rng.js';
 
 // ------------------------------------------------------------------------------------------------ the slot
@@ -31,7 +31,6 @@ export function wordsFor(sex, call) {
   const f = sex === 'f';
   return { He: f ? 'She' : 'He', he: f ? 'she' : 'he', him: f ? 'her' : 'him', his: f ? 'her' : 'his', His: f ? 'Her' : 'His', himself: f ? 'herself' : 'himself', Name: call };
 }
-const list = (a) => (a.length < 2 ? a[0] || '' : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 const dot = (s) => (/[.!?”"]$/.test(s) ? s : `${s}.`);
 
 // ------------------------------------------------------------------------------------------------ the numbers of B4
@@ -215,7 +214,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
     const how = said(half)[p.who] || null;
     return {
       id: p.id, who: p.who, name: p.name, sex: p.sex, does: p.does, trust: p.trust, why: p.why, says: p.says, wants: dot(p.wants), gives: dot(p.gives), pays: paysOf(half, p, i), hours: hoursWord(p), day: p.date || null, odds: p.odds, side: p.side, marked: !!p.odds,
-      owed: p.due ? `You gave ${p.w.him} your word before the vote. ${p.w.He} has picked the day.` : null, reaches: p.reaches ? { name: M.members.armstrong.name, line: p.reaches[0].line } : null, going: p.going, goes: p.goes, answered: how, over: how ? null : overOf(half, p),
+      owed: p.due ? `You gave ${p.w.him} your word before the vote. ${p.w.He} has picked the day.` : null, reaches: p.reaches ? { name: M.members.armstrong.name, line: p.reaches[0].line } : null, going: p.going, goes: p.goes, answered: how === 'left' ? 'leave' : how, over: how ? null : overOf(half, p),
       word: p.evenings ? 'nothing now. He rings the five himself, and he will want you at the next one' : fill(FALLS_DUE[half], p.w),
     };
   }
@@ -223,10 +222,12 @@ export function december(D, slot, { changed = () => {} } = {}) {
     const half = slot.half, d = slot.desks[half], f = F(half), all = cards(half), b = book(half);
     const lines = [...all.filter((p) => YES[d.said[p.who]]).map((p) => ({ id: p.id, label: p.call, hours: p.evenings ? 'evenings' : String(p.hours) })), ...Object.entries(d.claims).map(([k, h]) => ({ id: `claim:${k}`, label: claimOf(half, d.folder, k)?.[1] || k, hours: String(h) }))];
     const planned = b.asked + Object.values(d.claims).reduce((n, h) => n + h, 0);
-    const plates = save.you.posts.map((label) => ({ label, weeksLeft: null, gap: half && fell() ? 'It went with the House' : null }));
+    // the seat is his until the country has voted: with an election called, its plate is loose, and says for how long
+    const weeks = Math.round((Date.parse(save.polling) - Date.parse(f.from)) / 6048e5);
+    const plates = [{ label: `Member for ${save.you.riding}`, weeksLeft: half && fell() ? weeks : null, gap: null }, ...save.you.posts.map((label) => ({ label, weeksLeft: null, gap: half && fell() ? 'It went with the House' : null }))];
     return {
       you: { name: save.you.name, office: save.you.office, room: save.you.room }, when: { line: half ? '17 to 30 December 1979' : '3 to 16 December 1979', from: longDate(f.from) },
-      notice: { line: f.notice.line, day: fill(f.notice.day, base), kind: half ? 'question' : 'vote', id: null, lines: f.notice.lines, ask: half ? { id: 'ask:parsons', label: 'See what Mrs. Parsons wants' } : { id: 'ask:macisaac', label: 'See what Mr. MacIsaac wants' } },
+      notice: { line: half && fell() ? f.notice.line.replace(/^There is an election\./, `There is an election on ${base.polling_day}.`) : f.notice.line, day: fill(f.notice.day, base), kind: half ? 'question' : 'vote', id: null, lines: f.notice.lines, ask: half ? { id: 'ask:parsons', label: 'See what Mrs. Parsons wants' } : { id: 'ask:macisaac', label: 'See what Mr. MacIsaac wants' } },
       next: null, quiet: null, six: all.map((p, i) => person(half, p, i)),
       shadow: { who: 'smeltzer', name: M.rival.name, line: M.rival.wants, move: f.shadow.move, day: f.shadow.day },
       diary: { open: 224, planned: Math.min(224, planned), evenings: works() && !half ? 'Evenings on the telephone come out of home, and not out of these hours.' : null, tired: null, over: overLine(half), lines },
@@ -242,7 +243,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
   /** What you owe: the promises of the count, and your word. */
   function owed(half) {
     if (!half) return [];
-    return [...vote().record.owe.map((p) => owes(p).replace(/^You owe /, '')).map((s) => cap(s.replace(/\.$/, ''))), ...cards(1).filter((p) => p.due && !said(1)[p.who]).map((p) => `${p.call} holds your word, for ${p.date}`)];
+    return [...debts().map((s) => cap(s.replace(/^You owe |\.$/g, ''))), ...cards(1).filter((p) => p.due && !said(1)[p.who]).map((p) => `${p.call} holds your word, for ${p.date}`)];
   }
   /** The pink slips: whoever rang, and wants nothing more of you this fortnight. */
   function slips(half) {
@@ -252,25 +253,25 @@ export function december(D, slot, { changed = () => {} } = {}) {
     if (fell()) out.push(M.slips.vail.fell);
     return out.filter(Boolean);
   }
-  const slipsLabel = (half) => { const n = slips(half).length; return `${cap(num(n))} telephone ${n === 1 ? 'slip' : 'slips'}`; };
+  const slipsLabel = (half) => { const n = slips(half).length; return `${cap(num(n))} ${n === 1 ? 'call' : 'calls'}`; };
 
   // ---- the shape `morning`
   const score = (r) => { const s = `${Math.max(r.y, r.n)} to ${Math.min(r.y, r.n)}`; return r.y === r.n ? `on a tie, ${s}` : s; };
+  /** What the count has cost, in the words of the page under the bells. */
+  const debts = () => vote().first.owe.filter((t) => t.startsWith('You owe ') && !t.includes('nobody'));
   const memberOf = (id) => { const name = save.house.who[id]?.name; return Object.values({ ...M.members, ...M.ours }).find((m) => m.name === name) || { call: `${save.house.who[id]?.gender === 'f' ? 'Mrs.' : 'Mr.'} ${String(name).split(' ').pop()}`, sex: save.house.who[id]?.gender, offer: {} }; };
-  /** "You owe Mr. Truax Mrs. Koski's pension, by 14 January 1980." */
-  function owes(p) { const m = memberOf(p.to), date = longDate(mondayOf(p.due)); const what = m.offer?.[p.kind] || { project: `a project for ${m.place}`, vote: 'a vote of yours', seat: 'a word for the committee seat', visit: `a day in ${m.place}`, file: 'one file off his desk', cover: 'cover if there is blame', credit: 'the credit' }[p.kind]; return `You owe ${m.call} ${what}, by ${date}.`; }
   const headline = (half) => { const N = M.morning.news, g = { ...base, tally: score(vote().record.res) }; return half === 0 ? fill(fell() ? N.falls : N.stands, g) : !fell() && cards(1).some((p) => p.key === 'warm_room') && result(1, 'burry').how === 'yes' ? N.warm_room : fell() ? N.campaign : N.quiet; };
+  /** What he had to do with it, in one or two lines. The page under the bells has said the odds and who was nearest. */
   function voteLines() {
-    const V = M.morning.vote[fell() ? 'falls' : 'stands'], r = vote().record, pick = (a, k) => a[roll('line', k).int(0, a.length - 1)], mover = r.moved.map(memberOf).find((m) => m.call);
-    const near = r.nearest && memberOf(r.nearest.id), offer = near?.offer?.[r.nearest.want];
-    const g = { ...base, tally: score(r.res), without: score(r.without), by: num(Math.abs(r.res.y - r.res.n)), member: list(r.moved.slice(0, 2).map((id) => memberOf(id).call)) };
-    // who moved by himself, with nobody of yours in it, is not said to have moved because you rang
-    const same = V.same.filter((l) => !l.includes('{member}') || mover), told = V.changed.filter((l) => !l.includes('{member}') || (mover && r.moved.length === 1));
-    const line = r.vote ? V.your_vote : !r.changed && !r.rang ? V.idle : r.changed ? pick(told.length ? told : [`Without you it ${fell() ? 'stood' : 'fell'}, {without}.`], 'changed') : pick(same, 'same');
-    return {
-      result: dot(fill(V.result, g)), changed: r.changed || r.vote, without: fill(line, g), yourVote: r.how === 'away' ? (slot.log.some((e) => e[0] === 'c' && e[1] === 'home') ? M.kerr.last_call.yes : 'You were in the corridor when your name was called.') : r.how === 'against' ? 'You stood up against your own side. They will name it for years.' : null,
-      nearest: near && offer && r.rang ? fill(M.morning.vote.nearest[r.nearest.his && !r.nearest.yours ? 0 : 1], { ...wordsFor(near.sex, near.call), member: near.call, offer }) : null, odds: vote().first.odds || null,
-    };
+    const V = M.morning.vote[fell() ? 'falls' : 'stands'], r = vote().record, by = (x) => r.side * (x.y - x.n), better = by(r.res) > by(r.without);
+    const who = r.moved.map((id) => memberOf(id).call), pick = (a, k) => a[roll('line', k).int(0, a.length - 1)];
+    const g = { ...base, tally: score(r.res), without: score(r.without), by: num(Math.abs(r.res.y - r.res.n)), member: who[0] };
+    // a line is said only where it is true: one that names somebody needs somebody who moved, one that says it helped needs a better count
+    const names = (l) => l.includes('{member}'), ok = (l) => (names(l) ? who.length === 1 : true);
+    const line = r.vote ? V.your_vote : r.changed ? pick([...V.changed.filter(ok), ...(V.changed.some(ok) ? [] : [`Without you it ${fell() ? 'stood' : 'fell'}, {without}. You did that.`])], 'changed') : !r.rang ? V.idle
+      : (better && [V.same[0], V.same[1]].find((l, i) => ok(l) && (i || roll('line', 'same').chance(0.5)))) || (fell() ? V.same[1] : 'Without you it was {without}, and it still stood.');
+    const seat = r.how === 'against' ? 'You stood up against your own side. They will name it for years.' : r.how !== 'away' ? null : slot.log.some((e) => e[0] === 'c' && e[1] === 'home') ? M.kerr.last_call.yes : 'You were in the corridor when your name was called.';
+    return { result: dot(fill(V.result, g)), changed: r.changed || r.vote, without: fill(line, g), yourVote: seat };
   }
   /** The first line whose conditions are true. */
   function story(half) {
@@ -285,11 +286,12 @@ export function december(D, slot, { changed = () => {} } = {}) {
   }
   function morning() {
     const half = slot.half, gone = losses(half), l = gone[0] || null, weight = { left: 0, break: 0, yes: 1, keep: 1, word: 2, later: 2, no: 3 };
-    const did = cards(half).filter((p) => p.who !== l?.who).sort((a, b) => weight[result(half, a.who).how] - weight[result(half, b.who).how]).map((p) => { const lost = gone.find((x) => x.who === p.who); return { ...deedOf(half, p), more: lost ? `${lost.line} The way back: ${lost.back}` : null }; });
+    const at = (p) => (gone.some((x) => x.who === p.who) ? -1 : weight[result(half, p.who).how]);   // what is lost first, a no last
+    const did = cards(half).filter((p) => p.who !== l?.who).sort((a, b) => at(a) - at(b)).map((p) => { const lost = gone.find((x) => x.who === p.who); return { ...deedOf(half, p), more: lost ? `${lost.line} The way back: ${lost.back}` : null }; });
     const all = bets(half), b = all.find((x) => x.aide === slot.desks[half].folder) || all[half ? 0 : 1], [right, of] = tally(b.aide, half + 1);
     const cardsLine = half ? M.morning.association[result(1, 'parsons').how] : null;
     return {
-      when: { line: half ? 'Monday 31 December 1979' : 'Monday 17 December 1979' }, story: story(half), rest: rest(half), first: half ? { result: cardsLine, owe: null } : { ...voteLines(), owe: vote().record.owe.map(owes).join(' ') || null },
+      when: { line: half ? 'Monday 31 December 1979' : 'Monday 17 December 1979' }, story: story(half), rest: rest(half), first: half ? { result: cardsLine, owe: null } : { ...voteLines(), owe: debts().join(' ') || null },
       did, loss: l && { label: l.label, who: l.who || null, name: l.name || null, line: `${l.line} ${l.because}` }, back: l && { line: l.back },
       bet: { aide: M.aides[b.aide].name, right: b.right, line: b.line, told: true, of: `${right} of ${of}` }, news: { paper: 'The Telegraph-Journal', line: headline(half) },
     };

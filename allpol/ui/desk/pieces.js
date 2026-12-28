@@ -178,7 +178,7 @@ export function answersFor(p, sheet) {
 export function card(p, sheet, { avoid } = {}) {
   const rows = answersFor(p, sheet);
   const line = (k, t) => (t ? `<p><b>${esc(k)}</b> ${esc(dot(t))}</p>` : '');
-  const when = p.day || p.odds ? `<p class="dk-when">${esc([dot(p.day), dot(p.odds)].filter(Boolean).join(' '))}</p>` : '';
+  const when = p.day || p.odds ? `<p class="dk-when">${esc([dot(cap(p.day)), dot(p.odds)].filter(Boolean).join(' '))}</p>` : '';
   return over('card', esc(p.name), `<div class="dk-card dk-sheet">
       ${print(p.name, { sizes: '(max-width: 599px) 116px, 230px', avoid, cls: 'dk-card-print' })}
       <header>%T%<p class="dk-does">${esc(cap(p.does))}. <i>${esc(p.trust)}: ${esc(dot(p.why))}</i></p></header>
