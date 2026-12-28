@@ -125,3 +125,17 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   `tools/art/prompts.json`. The next art batch that adds pictures checks the ids against the manifest and `MORE_SLOTS` together, or gives the
   twenty their prompts and moves them into the manifest.
 - **V1b asked:** `tests/art/hygiene.test.js` is green on `realism` since commit 9c49012.
+
+## The end-of-turn fix is on this branch, and three notes for later batches (28 December, 10:20 UTC)
+
+- **The fix to the end of a turn (branch `fix-world-turn`) is merged here.** Server code, bundle, `engine/gm.js` and their tests changed; no screen did.
+  `online.test.mjs` has two new tests: a refused reply schema, and a page reloaded in the middle of the end of a turn.
+- **V12, the wait:** an AI turn at medium effort takes about one and a half to five minutes, and may take ten. Today each filler line of the wire is shown once
+  (`ui/kit/waiting.js`), so after 40 seconds only the clock moves, and that invites a reload. On the telex roll something new must keep arriving for ten minutes: real
+  progress first, then the news of the turn, then lines that come round again. After a reload the game waits up to 90 seconds for the player's old call to end before it
+  asks again; the wait must look the same during that time, and say nothing about it.
+- **A12, the census:** do not carry on with it. A6 found that only 11 of the 120 most prominent people have a usable photograph from 1968 to 1985, and the layer is off
+  unless the owner asks for it. Change nothing, and report "skipped by the lead", unless a later note in this file says that the owner wants photographs of real politicians.
+- **AU5:** put your new effects on AU4's page (`design/realism/listen-effects.html`), so that the owner hears every effect in one sitting. The lead sends it once.
+- **Test runs:** `with-test-lock` now gives the server suites a network of their own, so a page server you left running on a port cannot fail them, and it stops anything a
+  cut-off suite leaves behind.
