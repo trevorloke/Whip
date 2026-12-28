@@ -427,7 +427,8 @@ test('a double click and a held key are one press: they spend nothing twice', { 
   const f = await stand({ width: 390, touch: true });
   try {
     const b = await f.page.locator('[data-do=night]').boundingBox(), tap = () => f.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-    await tap(); await tap(); assert.deepEqual(await f.page.evaluate(() => stand.night.log), [['n']], 'one evening, not two');
+    await Promise.all([tap(), tap()]); // sent together: on a busy machine two awaited taps come more than 400 ms apart, and that is not a double tap
+    assert.deepEqual(await f.page.evaluate(() => stand.night.log), [['n']], 'one evening, not two');
     await f.page.waitForTimeout(450); await f.page.locator('[data-do=night]').tap(); assert.equal(await f.page.evaluate(() => stand.night.log.length), 2, 'a second tap that is meant is heard');
   } finally { await f.close(); }
 });
