@@ -158,9 +158,14 @@ export function portraitFor(who) {
   return pid ? shape('portraits', pid, LIB.portraits[pid], who) : null;
 }
 
-/** One line of credit for a print ("Photograph: author, source, licence"), or '' when the record carries none. */
+/**
+ * One line of credit for a print, or '' when the record carries none. A genuine archive photograph names its author,
+ * its source and its licence; a library print names its author alone (nothing on a screen says how a person's
+ * picture was made: the full record is in the credits).
+ */
 export function printCredit(p) {
   const c = p && p.credit;
   if (!c) return '';
-  return [c.author, c.source, c.licence || c.license].filter((x) => typeof x === 'string' && x.trim()).join(', ');
+  const parts = p.real ? [c.author, c.source, c.licence || c.license] : [c.author];
+  return parts.filter((x) => typeof x === 'string' && x.trim()).join(', ');
 }

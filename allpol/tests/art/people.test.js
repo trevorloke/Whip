@@ -160,7 +160,8 @@ test('matching: by sex and age band, unique in a game; "?" and an empty cell giv
     const html = A.face(aide, { size: 'xl', print: true, credit: true });
     assert.equal(balance(html), null);
     assert.match(html, /^<figure class="ap-face ap-printed [^"]*" data-person="gen_0042" style="[^"]*" data-print="pool_woman_0_[12]"><img class="ap-print" src="assets\/portraits\/[^"]+" srcset="[^"]+" sizes="200px" width="512" height="640" alt="Photograph of Nora Whitcombe" loading="lazy" decoding="async" style="background-color:#5a5148"><span class="ap-seat" hidden>/);
-    assert.match(html, /<figcaption class="ap-print-credit">Photograph: The game, Made for the game, CC0<\/figcaption>/);
+    // a library print names its author alone: nothing on a screen says how a person's picture was made
+    assert.match(html, /<figcaption class="ap-print-credit">Photograph: The game<\/figcaption>/);
     assert.match(A.face(aide, { size: 'sm', print: true }), /ap-tab/, 'under 96 px a list shows the tab, print or no print');
     assert.match(A.face(aide, { size: 'lg', frame: 'news' }), /class="ap-print"/, 'a newspaper cut');
     // a print that failed to load reads as none from then on; the assignment is kept, not handed to another
@@ -200,5 +201,41 @@ test('the stored assignment is stable: the same print after a redraw, a later ye
     const again = people.map((p) => A.portraitFor(p).id);
     A.bindPeople({ state: { seed: 24, date: '1979-06-04', player: { id: 'pc_x' } }, cardOf: () => null });
     assert.deepEqual(people.map((p) => A.portraitFor(p).id), again, 'a stable hash of seed and id');
+  } finally { off(); }
+});
+
+test('the shipped library: every print is filed under an invented person\'s own id, its files are on disk, and it reaches that person alone', async () => {
+  const world = await getWorld();
+  const g = await game({ seed: 5 });
+  const st = g.state;
+  const index = JSON.parse(readFileSync(new URL('../../assets/portraits/index.json', import.meta.url), 'utf8'));
+  const ids = Object.keys(index.portraits);
+  for (const id of ids) assert.ok(!id.startsWith('npc_'), `${id}: no real person is in the library`);
+  A.setPortraitLibrary(index, { base: 'assets/' });
+  A.setPeoplePrints(JSON.parse(readFileSync(new URL('../../assets/people/index.json', import.meta.url), 'utf8')));
+  A.bindPeople({ state: st, cardOf: (id) => card(st, world, id) });
+  try {
+    const seen = new Map();
+    for (const id of Object.keys(world.npcs)) {
+      const w = whoOf(st, world, id);
+      const p = A.portraitFor(w);
+      if (id.startsWith('npc_')) { assert.equal(p, null, id); continue; }
+      if (!p) continue;
+      assert.equal(index.enabled, true, 'a print shows only while the library is on');
+      assert.equal(p.id, id, `${id} shows the portrait made for them`);
+      assert.ok(A.printRole(w), `${id} holds a print by role`);
+      assert.ok(!seen.has(p.src), `${p.src} reaches one person`);
+      seen.set(p.src, id);
+      for (const part of p.srcset.split(', ')) assert.doesNotThrow(() => readFileSync(new URL(`../../${part.split(' ')[0]}`, import.meta.url)), `${part} is on disk`);
+      // the page: the print in the person's file, with one line of credit that does not say how it was made
+      const html = A.printOf(w, { size: 'xl', credit: true });
+      assert.equal(balance(html), null);
+      assert.match(html, /<img class="ap-print" src="assets\/portraits\//);
+      assert.doesNotMatch(html, /generat|invented|fiction|machine/i, `${id}: nothing says the person is invented`);
+    }
+    // an authored office-holder (a deputy whip) holds none, print in the library or not
+    for (const id of Object.keys(world.npcs).filter((x) => world.npcs[x].kind === 'deputy_whip')) assert.equal(A.portraitFor(whoOf(st, world, id)), null, id);
+    if (index.enabled) assert.ok(seen.size >= 1 && seen.size <= ids.length, `${seen.size} of ${ids.length} library prints are held by somebody in the game`);
+    else assert.equal(seen.size, 0);
   } finally { off(); }
 });

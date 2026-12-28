@@ -142,7 +142,15 @@ function cabinetPage() {
   const B = v.builder;
   const builder = B ? `<div class="ui-panel ui-cab-builder"><h2>The portfolios</h2><ul class="ui-cab-list">${B.portfolios.map((x, i) => `<li><b>${esc(x.title)}</b>: ${x.holder ? `<a href="#person/${esc(x.holder.id)}">${esc(x.holder.name)}</a>` : '<i>vacant</i>'}${x.picked ? ' <span class="ui-chip">your choice</span>' : ''}
     <span class="ui-cab-pick"><select data-cab-pick="${i}" aria-label="Choose a minister for ${esc(x.title)}"><option value="">Choose…</option>${B.bench.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}${m.inCabinet ? ' (in cabinet)' : ''} · regard ${esc(m.regard)}</option>`).join('')}</select><button type="button" class="ui-btn ui-btn--small" data-action="cab-appoint" data-i="${i}" data-title="${esc(x.title)}">Appoint</button></span></li>`).join('')}</ul></div>` : '';
-  const table = `<div class="ui-panel"><h2>The cabinet table</h2><ul class="ui-cab-table">${v.table.map((m) => `<li>${m.player ? `<b>${esc(m.name)} (you)</b>` : `<a href="#person/${esc(m.id)}">${esc(m.name)}</a>`} · ${esc(m.title)}</li>`).join('')}</ul></div>`;
+  // the cabinet table is a row of records: the typed tab, the name and the portfolio, and a print in place of the
+  // tab only where the game holds one (members' photographs, off unless the owner turns them on)
+  const seatOf = (m) => {
+    const w = who(m.id);
+    const print = m.player ? '' : art.printOf(w, { size: 'md' });
+    const inner = `<span class="ui-cab-seat-mark" aria-hidden="true">${print || art.face(w, { size: 'sm', name: false })}</span><span class="ui-cab-seat-text"><b>${esc(m.name)}${m.player ? ' (you)' : ''}</b><span>${esc(m.title)}</span></span>`;
+    return `<li class="ui-cab-seat${print ? ' has-print' : ''}">${m.player ? `<span class="ui-cab-seat-in">${inner}</span>` : `<a class="ui-cab-seat-in" href="#person/${esc(m.id)}">${inner}</a>`}</li>`;
+  };
+  const table = `<div class="ui-panel"><h2>The cabinet table</h2><ul class="ui-cab-table">${v.table.map(seatOf).join('')}</ul></div>`;
   const shuffles = v.shuffles.length ? `<div class="ui-panel"><h2>Shuffles</h2><ul>${v.shuffles.map((x) => `<li>${esc(weekOfLabel(x.week))}: ${esc(CAUSE[x.cause] || x.cause)}.${x.in.length ? ` In: ${esc(x.in.join(', '))}.` : ''}${x.out.length ? ` Out: ${esc(x.out.join(', '))}.` : ''}${x.mine?.up ? ` <b>You: ${esc(x.mine.up)}.</b>` : x.mine?.out ? ' <b>You were dropped.</b>' : x.mine?.passed ? ' You were considered and passed over.' : ''}</li>`).join('')}</ul><p class="ui-dim">The next shuffle: ${esc(weekOfLabel(v.nextShuffle))}.</p></div>` : '';
   void s;
   return `<section class="ui-cabinet">${head}${work}${builder}${door}${table}${shuffles}</section>`;
