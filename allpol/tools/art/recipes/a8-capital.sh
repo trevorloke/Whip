@@ -35,8 +35,8 @@
 # record under "changes" and so in the credits. --quality 60, as in A2: the importer brings every file under its cap.
 #
 # Two share-alike sources, both slides of 1983 by one photographer: Wellington Street, because no other open
-# photograph of the street has the traffic of the period, and the Library, because its roof was green copper until it
-# was renewed in 2006 and every photograph under a plainer licence shows the new brown one. Our files of those two
+# photograph of the street has the traffic of the period, and the Library, because its copper roof is still
+# the old pale green there and every photograph seen under a plainer licence shows a newer brown one. Our files of those two
 # are offered under CC BY-SA 4.0.
 set -euo pipefail
 DL=${1:?give the downloads directory}; WORK=${2:?give a scratch directory}; shift 2
@@ -89,22 +89,22 @@ put inst-bank a8-full-1920/bank-of-canada 217,130,1502,845 "--balance 0.3" 0.5,0
 put inst-court a8-full-3840/supreme-court-of-canada-in-summer 0,40,3840,2160 "--balance 0.2" 0.5,0.66 \
   "Left in, a few pixels: a notice board on the steps. Nobody is in the frame."
 
-# The Government Conference Centre, once Union Station, from across Rideau Street. The hotel to its left (1983), the
+# The Government Conference Centre, once Union Station, from across Rideau Street. The later hotel to its left, the
 # glass kiosk to its right, the road and the passers-by are outside the cut.
 put inst-conference-centre a8-full-3840b/the-government-conference-centre-36541584336 460,190,2800,1575 "--balance 0.3" 0.45,0.62 \
-  "The cut leaves out the hotel of 1983 at the left, a glass kiosk at the right, the road and the passers-by. Left in, small: signs by the doors."
+  "The cut leaves out a later hotel at the left, a glass kiosk at the right, the road and the passers-by. Left in, small: signs by the doors."
 
 # The Library of Parliament in 1983, under its old green copper roof. The parked cars are below the cut.
 put inst-library a8-full-3840b/ottawa-0757 0,0,3840,2160 "--balance 0 --halation 0.3" 0.38,0.60 \
-  "A slide of 1983: the copper is the green of the years before the roof was renewed in 2006. The cars parked below are outside the cut."
+  "A slide of 1983: the copper of the roof is still the old pale green. The cars parked below are outside the cut."
 
 # A provincial chamber, empty: the Speaker's chair of the Legislative Assembly of Saskatchewan. The table with its
 # cloth and the waste basket are below the cut.
 put room-legislature a8-full-3840/saskatchewan-legislature-chamber 72,0,3698,2080 "--balance 0.2" 0.5,0.66 \
   "The cut leaves out the clerks' table and a waste basket. Left in, small: desk microphones and the backs of two chairs later than 1979."
 
-# Uplands, and the world: a Canadian Armed Forces Boeing 707 of Air Transport Command on a taxiway, 1970, the type that
-# flew ministers abroad. The photograph was taken at Trenton, not Uplands: no open photograph of Uplands in the period
+# Uplands, and the world: a Canadian Armed Forces Boeing 707 of Air Transport Command on a taxiway, 1970: a
+# government aircraft, as the plan asks. The photograph was taken at Trenton, not Uplands: no open photograph of Uplands in the period
 # was found, and nothing in this frame names or shows an airport building. The slide has turned blue with age, hence
 # --balance 0.6. The original is 1531 px wide, so no 1920 file.
 put inst-uplands a8-full-1280/cfb-trenton-air-show-1970-boeing-cc-137 0,30,1280,720 "--balance 0.6 --halation 0.3" 0.45,0.50 \
