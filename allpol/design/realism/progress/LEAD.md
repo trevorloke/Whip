@@ -222,7 +222,7 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **One voice for the numbers.** The notice, the whip's card, the bells and the morning page say the same count in the same order: the side that wins first.
 - **Faces that fit.** S1 has given every person of the two fortnights one print from the pool. Take that table; do not deal them again.
 
-## The small end-of-turn request is on this branch, and the desk's picture grows (28 December, 18:45 UTC)
+## The small end-of-turn request is on this branch, and the desk's picture grows (28 December, 18:38 UTC)
 
 - **The end of a turn (commit 1b87659).** The desk writes the whole turn first and the game is saved; then the game master is asked once, for at most 20 short texts, and what comes back
   is laid over the desk's words. `engine/turnwords.js` (`tellTurn`, `askTurn`, `layTurn`) and `engine/deeds.js` are new; so are `ui/kit/people.js` and the panel "What they did about it" in the

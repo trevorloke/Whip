@@ -102,7 +102,7 @@ Claude it must pass the DESIGN §13.6 pre-filters, else `422` with one of
 `judge` only. `lang` (`en` by default) is passed to the model: a French document
 is graded in French.
 
-**The judge** (`judge`, `bible@0.3`): `doc_kind` is one of `press_release`,
+**The judge** (`judge`, `bible@0.5`): `doc_kind` is one of `press_release`,
 `speech`, `caucus_remark`, `letter`, `op_ed`, `memo`, `news_story`, `column`,
 `convention_speech`, `eulogy`, `trial_defence`, `cabinet_memo` (default
 `press_release`). The speaker goes in `request.context`, which the server checks
@@ -286,9 +286,9 @@ is `400 bad_request`, and nothing is sent anywhere.
 | `riding_plate` | `region` (atlantic, quebec, ontario, toronto, prairie, alberta, bc, north) × `setting` (port, farm, mill_town, mining_town, suburb, downtown, northern, resort) × `season` (spring, summer, autumn, winter) × `variant` (1, 2) | 3:2, colour plate |
 | `venue_plate` | `venue` (arena, ballroom, legion_hall, school_gym, hotel_suite, conference_hall) × `city_size` (town, city, metropolis) × `light` (day, night) × `season` | 2:1 (16:9 asked), empty of people, shown as a party duotone |
 | `trip_postcard` | `destination` (one id per city on the Uplands board, plus `abroad`) × `season` | 3:2, colour plate |
-| `wire_scene` | `scene` (42 figureless subjects) × `season` × `decade` (1970s, 1980s, 1990s, 2000s) | 3:2, greyscale wire photo |
+| `wire_scene` | `scene` (33 figureless subjects) × `season` × `decade` (1970s, 1980s, 1990s, 2000s) | 3:2, greyscale wire photo |
 
-About 1,500 pictures in all. No kind has a person in the foreground, because
+About 1,400 pictures in all. No kind has a person in the foreground, because
 nobody reviews a live picture. The prompt is the family's fixed prefix
 (`_lib/art/style.js`) + sentences written in `vocab.js` + the fixed suffix:
 no riding name, character name, party, slogan, headline, post or model output is

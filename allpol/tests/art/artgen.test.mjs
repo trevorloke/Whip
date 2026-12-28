@@ -39,10 +39,10 @@ async function mockProviders(png) {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   return { seen, url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((r) => server.close(r)) };
 }
-/** Run a node script without blocking the event loop (the mock server answers while it runs). */
+/** Run a node script without blocking the event loop (the mock server answers while it runs). ART_EFFORT: the encoder's quickest setting. */
 function run(file, args, env) {
   return new Promise((resolve) => {
-    const p = spawn(process.execPath, [file, ...args], { env: { PATH: process.env.PATH, ...env }, cwd: ALLPOL });
+    const p = spawn(process.execPath, [file, ...args], { env: { PATH: process.env.PATH, ART_EFFORT: '0', ...env }, cwd: ALLPOL });
     let out = '', err = '';
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; });
     p.on('close', (code) => resolve({ code, out, err }));

@@ -176,12 +176,16 @@ export function readManifest(f) {
   try { const m = JSON.parse(readFileSync(f, 'utf8')); return Array.isArray(m) ? m : Array.isArray(m.slots) ? m.slots : []; } catch { return []; }
 }
 
+// How hard the encoder works, 0 to 9. Every delivered picture is made at 6. The tests of this tool check its rules and
+// not how its pictures look, so they ask for 0 (ART_EFFORT): a tenth of the time, for a larger or a coarser file.
+const EFFORT = /^[0-9]$/.test(process.env.ART_EFFORT || '') ? Number(process.env.ART_EFFORT) : 6;
+
 /** Encode one size under its byte cap (lowering the quality as needed). Returns { buf, quality } or null. */
 async function encode(sharp, make, type, cap, quality) {
   if (type === 'png') { const buf = await make().png({ compressionLevel: 9, palette: true }).toBuffer(); return !cap || buf.length <= cap ? { buf, quality: null } : null; }
   const start = type === 'webp' ? Math.min(90, quality + 34) : quality;
   for (let q = start; q >= (type === 'webp' ? 30 : 20); q -= 4) {
-    const buf = type === 'webp' ? await make().webp({ quality: q, effort: 6 }).toBuffer() : await make().avif({ quality: q, effort: 6, chromaSubsampling: q >= 60 ? '4:4:4' : '4:2:0' }).toBuffer();
+    const buf = type === 'webp' ? await make().webp({ quality: q, effort: Math.min(6, EFFORT) }).toBuffer() : await make().avif({ quality: q, effort: EFFORT, chromaSubsampling: q >= 60 ? '4:4:4' : '4:2:0' }).toBuffer();
     if (!cap || buf.length <= cap) return { buf, quality: q };
   }
   return null;
@@ -365,13 +369,24 @@ export function idsInCode(dir) {
   return out;
 }
 
+const whole = new Map();
+/** A picture's metadata, once its bytes have been decoded to the last row. The same bytes are decoded once in a run. */
+export async function decoded(buf) {
+  const key = createHash('sha256').update(buf).digest('hex');
+  if (!whole.has(key)) {
+    const sharp = require('sharp'), meta = await sharp(buf).metadata();
+    await sharp(buf).raw().toBuffer();
+    whole.set(key, meta);
+  }
+  return whole.get(key);
+}
+
 /**
  * Every delivered file of one asset directory against its records: exists, decodes, right size, under cap, hashed name.
  * hashed: true (every name must carry the hash of its bytes: pictures and portraits), false (fixed names, as the tiles
  * have), or 'loose' (a name that carries a hash must carry the right one).
  */
 export async function checkFiles(assets, set, { hashed = true } = {}) {
-  const sharp = require('sharp');
   const problems = [];
   const dir = path.join(assets, set), items = path.join(dir, 'items');
   const listed = new Set();
@@ -387,7 +402,7 @@ export async function checkFiles(assets, set, { hashed = true } = {}) {
       const buf = readFileSync(file);
       total += buf.length; count++;
       let meta = null;
-      try { meta = await sharp(buf).metadata(); await sharp(buf).raw().toBuffer(); } catch (err) { problems.push(`${rec.id}: ${name} does not decode (${err.message})`); continue; }
+      try { meta = await decoded(buf); } catch (err) { problems.push(`${rec.id}: ${name} does not decode (${err.message})`); continue; }
       if (typeof e === 'object') {
         if (e.w && e.h && (meta.width !== e.w || meta.height !== e.h)) problems.push(`${rec.id}: ${name} is ${meta.width}x${meta.height}, the record says ${e.w}x${e.h}`);
         if (e.bytes && e.bytes !== buf.length) problems.push(`${rec.id}: ${name} is ${buf.length} bytes, the record says ${e.bytes}`);

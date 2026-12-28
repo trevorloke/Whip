@@ -12,7 +12,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { checkFiles, check, readManifest, hash8, PICTURES_MAX } from '../../tools/art/import.mjs';
+import { checkFiles, check, readManifest, hash8, decoded, PICTURES_MAX } from '../../tools/art/import.mjs';
 import { MORE_SLOTS } from '../../art/plates.js';
 import { indexOf, indexText } from '../../tools/art/build-index.mjs';
 import { TILES, TILES_MAX_TOTAL, OLD_TILES, check as checkTiles, measure, faults } from '../../tools/tex/build.mjs';
@@ -60,8 +60,7 @@ test('the index is what the generator writes, and every file it names exists, de
       const m = /^([a-z0-9-]+)-(\d+)(?:x(\d+))?\.([0-9a-f]{8})\.(avif|webp|png)$/.exec(name);
       assert.ok(m, `${name} is named <id>-<width>.<hash8>.<type>`);
       assert.equal(m[1], stated.layer ? `${id}-${stated.layer}` : id); assert.equal(m[2], String(width)); assert.equal(m[4], hash8(buf), `${name} carries the hash of its own bytes`);
-      const meta = await sharp(buf).metadata();
-      await sharp(buf).raw().toBuffer();
+      const meta = await decoded(buf);
       assert.equal(meta.width, stated.w, `${name} width`); assert.equal(meta.height, stated.h, `${name} height`); assert.equal(meta.width, Number(width));
       assert.ok(stated.cap > 0, `${name} has a cap`);
       assert.ok(buf.length <= stated.cap, `${name} is ${buf.length} bytes, over its cap of ${stated.cap}`);

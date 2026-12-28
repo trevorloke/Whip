@@ -2,7 +2,7 @@
 
 *From the project's lead, 28 December. For the builder of the desk's picture (batch A23) and the builder of the desk's screen (S1, later G7). For how the desk looks and is built, this paper goes before `GAME-DIRECTION.md`.*
 
-## Changed on 28 December, 18:45 UTC (the lead)
+## Changed on 28 December, 18:38 UTC (the lead)
 
 The first renders are what I hoped for: the light through the window and the lamp make it a real desk. Keep their composition and their light. Three things are new since the first version of this paper; the text below has them in it.
 

@@ -10,7 +10,7 @@ Sources: DESIGN.md §11A, §13 (split, kinds, schemas, scores to effects, fairne
 
 ## 2. Where the prompts live (temporary) and their module shape
 
-**Done at the M1a checkpoint:** the prompts now live server-side in `functions/allpol/api/_lib/prompts/` (see its README); `allpol/gm-prompts/` is gone, the server's system prompt is `_lib/bible.js` (`bible@0.3`; for `world_turn` a short one of its own, `_lib/turnbook.js`), and the client sends only game data. The rest of this section is the original plan, kept for history.
+**Done at the M1a checkpoint:** the prompts now live server-side in `functions/allpol/api/_lib/prompts/` (see its README); `allpol/gm-prompts/` is gone, the server's system prompt is `_lib/bible.js` (`bible@0.5`; for `world_turn` a short one of its own, `_lib/turnbook.js`), and the client sends only game data. The rest of this section is the original plan, kept for history.
 
 The GM system prompt (the L0 "world bible") and per-kind instructions are ES modules in `allpol/gm-prompts/`, written by CONTENT. **They belong on the server** (§14.1: "the Worker owns the prompts"; API.md: `_lib/bible.js` and `_lib/kinds.js` are placeholders marked `REAL PROMPTS GO HERE`). At merge they move into the server tree and are deleted from `allpol/`. The exports are shaped so the move is a re-export:
 

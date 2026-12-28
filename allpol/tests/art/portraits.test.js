@@ -182,12 +182,16 @@ test('byline cuts: one baked halftone for each press person and each print of th
   }
 });
 
+// the delivered library is measured once for the two tests that ask about it
+let measured = null;
+const library = () => (measured ||= checkPortraits({ assets: ASSETS }));
+
 test('all the portraits together stay under 3,500,000 bytes', async () => {
-  assert.ok((await checkPortraits({ assets: ASSETS })).total < 3500000);
+  assert.ok((await library()).total < 3500000);
 });
 
 test('every print is delivered at 512x640 and 256x320 as a one-channel AVIF under its cap, named with the hash of its bytes', async () => {
-  const c = await checkPortraits({ assets: ASSETS });
+  const c = await library();
   assert.deepEqual(c.problems, []);
   let n = 0;
   for (const [id, e] of Object.entries(index.portraits)) {
