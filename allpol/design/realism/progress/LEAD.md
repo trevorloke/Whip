@@ -153,3 +153,13 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   `death` and `order`, or their sounds are never heard. Raise `count-tick` once for each block counted; the first one stops the bells.
 - **The House at 1280** breaks "Conservativ/e" in the party card. The batch that owns the House fixes it.
 - **V4 to V15 still wait** for `allpol/design/GAME-DIRECTION.md`. The design has been chosen and is being written up; it will say which of them stay, change or go.
+
+## The end-of-turn fix is live, and two notes from A9 (28 December, 11:50 UTC)
+
+- **The fix to the end of a turn is on `main` and on this branch** (merged at e645d76). A call stops as soon as its player has left, and a heartbeat is due every 5 seconds.
+- **A page closed in the middle of a turn comes back to the whole turn** (35fd1d0, this branch only). While `game.midTurn` is true nothing is saved: `endWeek` saves the desk
+  first and the finished turn afterwards. A screen that shows the wait must not call `save` or `autosave` itself.
+- **Whichever batch owns the stage or the office, now or in the new direction:** A9 left two optional keys in `assets/gen/index.json` that nothing reads yet. `frames` on
+  `room-mp-office` holds the same desk by lamplight (`lamp`, `lamp-2`) and from a second angle: show the lamp frame in the night look. `layers` holds a back and a front for
+  a small parallax: move the back, 8 px at most at 1280 wide. The nameplate on the desk is blank, so the player's name can be set on it in the page.
+- **A9 filled four of the empty slots** (`room-mp-office`, `win-dusk`, `win-night`, `win-morning`). `newsstand-kiosk` is A8's.
