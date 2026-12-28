@@ -17,7 +17,8 @@ import { titleOf, newEntry, checkRecord, applyFix, normalizeEntry, recordEffects
 import { compose, syncBio, bioText, editBio, resolvePending, bioPending, rewriteBio, BIO_MAX } from '../../engine/biography.js';
 import { lifeFromSheet } from '../../engine/backstory.js';
 import { entryView as officeEntry, setBlank as officeSet } from '../kit/officeform.js';
-import { roomPlateId, regionPlateId } from '../forum/places.js';
+import { regionPlateId } from '../forum/places.js';
+import { loadPeople } from '../kit/plate.js';
 import { ring } from '../kit/inputs.js';
 
 const ZERO_DEFAULT = { corruption: 'full', satire: 'sharp', deaths: 'offscreen', historicalDeaths: true, playerDeath: false, director: 'front_page', uiLang: 'en' };
@@ -119,22 +120,22 @@ function lookOf(c) {
 }
 /**
  * The player's name object while the character is made: a typed card (name, post, riding, party, slogan), or a press
- * pass for a journalist. Nobody is drawn, and nothing stands in before the player has said anything. Choosing a
- * photograph from the contact sheet is the builder's step (V5), there only when the library is on.
+ * pass for a journalist. Nobody is drawn. Before the player has a name the margin holds the
+ * file's cover sheet instead, its lines filled in as the answers come. The print is the one chosen from the sheet.
  */
 function poster(c) {
   const r = W().ridingById[c.ridingId];
   const typed = String(c.name || '').trim();
-  if (!typed && !c.life?.styled && !c.position) return '';
+  const print = chosenPrint(c), pic = print ? `<span class="pr-namecard-print">${printImg(print, 120)}</span>` : '';
   const name = typed || 'Your name';
   if (c.position === 'media') {
     const o = W().outletById?.[c.outlet]?.name || 'Your paper';
-    return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · ${GAME_YEAR}</i></figure>`;
+    return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b>${pic}<strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · ${GAME_YEAR}</i></figure>`;
   }
   const P = c.party ? art.PARTY[c.party] : null;
   const riding = c.ridingDeferred ? '' : r?.name || '';
   const line = c.slogan || (P ? slogan(c) : '');
-  return `<figure class="ui-presspass ui-presspass--plain pr-namecard"${P ? ` style="--edge:${P.color}"` : ''}><strong>${esc(name)}</strong>${POSITION_CARDS[c.position]?.label ? `<span>${esc(POSITION_CARDS[c.position].label)}</span>` : ''}${riding ? `<span>${esc(riding)}</span>` : ''}${P ? `<span>${esc(P.name)}</span>` : ''}${line ? `<i>${esc(line)}</i>` : ''}</figure>`;
+  return `<figure class="ui-presspass ui-presspass--plain pr-namecard"${P ? ` style="--edge:${P.color}"` : ''}>${pic}<strong>${esc(name)}</strong>${POSITION_CARDS[c.position]?.label ? `<span>${esc(POSITION_CARDS[c.position].label)}</span>` : ''}${riding ? `<span>${esc(riding)}</span>` : ''}${P ? `<span>${esc(P.name)}</span>` : ''}${line ? `<i>${esc(line)}</i>` : ''}</figure>`;
 }
 function storyPage(c, out, n = 1) {
   const meta = c.bioMeta;
@@ -146,12 +147,18 @@ function storyPage(c, out, n = 1) {
   const waiting = '<p class="ui-dim">A blank page. Give yourself a name and it begins.</p>';
   const paper = blank ? waiting : `<div class="ui-hpaper pr-clipping g-stock stock--newsprint">${art.plate(regionPlateId({ prov: c.life?.homeProv || c.prov }), { ratio: '3:2', className: 'pr-hpaper-plate' })}<div class="ui-hpaper-mast">${esc(out.paper.masthead)}</div><h3>${esc(out.paper.headline)}</h3>${out.paper.paras.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`;
   const kit = blank ? waiting : `<p>${esc(out.kit)}</p><p class="ui-life-sig"><b>Signature:</b> ${esc(out.sig)}</p>`;
-  const tl = blank ? [] : out.timeline;
+  if (blank) {
+    // the cover sheet of an empty file: what is known is typed in, the rest is a ruled line
+    const P = c.party ? art.PARTY[c.party]?.name : '', r = W().ridingById[c.ridingId]?.name || '';
+    const rows = [['Name', ''], ['Post', POSITION_CARDS[c.position]?.label || ''], c.position === 'media' ? ['Paper', W().outletById?.[c.outlet]?.name || ''] : ['Party', P], ['Home', c.life?.hometown || ''], ['Born', c.life?.born || ''], ...(c.position === 'media' ? [] : [['Riding', r]])];
+    return `<div class="pr-coversheet"><h2>Personnel file</h2><p>House of Commons, Ottawa · opened ${esc(longDate(weekStart(1), false))}</p><dl>${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="pr-coversheet-note">Give yourself a name and your story begins on this page.</p></div>`;
+  }
+  const tl = out.timeline;
   // the last step has the poster and the life story in the page itself: the margin keeps the paper, the kit and the timeline
   const last = n >= 5;
   const shown = last ? tabs.filter(([k]) => k !== 'life') : tabs;
   const tab = last && ui.tab === 'life' ? 'kit' : ui.tab;
-  const html = `${last || !poster(c) ? '' : `<div class="ui-life-poster">${poster(c)}</div>`}
+  const html = `${last ? '' : `<div class="ui-life-poster">${poster(c)}</div>`}
   <div class="ui-life-paper"><div class="ui-life-tabs" role="tablist">${shown.map(([k, l]) => `<button type="button" role="tab" class="ui-life-tab${tab === k ? ' is-on' : ''}" aria-selected="${tab === k}" data-action="story-tab" data-tab="${k}">${l}</button>`).join('')}</div>
   <div class="ui-life-text ui-life-text--${tab}">${tab === 'paper' ? paper : tab === 'kit' ? kit : life}</div></div>
   <ol class="ui-timeline" aria-label="Your life, and the country's"${tl.length ? '' : ' hidden'}>${tl.map((t) => { const key = `${t.year}|${t.label}`; const fresh = ui.seenT.size > 0 && !ui.seenT.has(key); return `<li class="ui-tl ui-tl--${t.kind}${fresh ? ' is-new' : ''}"><time>${t.year}${t.to && t.to !== t.year ? `–${t.still ? '' : String(t.to).slice(2)}` : ''}</time><span>${esc(t.label)}</span></li>`; }).join('')}</ol>`;
@@ -171,6 +178,7 @@ const qa = (key, done, summary, title, help, body, tool = '') => (done && ui.ope
 const q = (title, help, body, tool = '') => `<fieldset class="ui-q"><legend>${esc(title)}</legend>${tool}${help ? `<p class="ui-help">${help}</p>` : ''}${body}</fieldset>`;
 
 // ------------------------------------------------------------------------------------------------ 1. who you are
+const DOOR_OF = { mp: 'place-commons', candidate: 'place-sparks-street', senator: 'place-senate', staffer: 'place-langevin', organiser: 'place-caucus-door', media: 'newsstand-kiosk', mla: 'room-legislature', mayor: 'inst-conference-centre', lobbyist: 'place-wellington', union: 'place-centre-block', business: 'inst-bank' };
 function stepWho(c) {
   const C2 = cat(), l = c.life || {};
   const pos = c.position;
@@ -179,8 +187,8 @@ function stepWho(c) {
   const banner = !pos ? '' : pos === 'media'
     ? qa('banner', !!c.outlet, esc(W().outletById?.[c.outlet]?.name || ''), 'Which paper or network?', '', `<label class="ui-field"><span>Search</span><input class="k-line" type="search" value="${esc(ui.outletQ)}" data-action="outlet-q" placeholder="Globe, CBC, Le Devoir…"></label><div class="ui-pills">${shown.map((o) => chip('outlet', o.id, c.outlet === o.id, o.name)).join('')}${c.outlet && !shown.some((o) => o.id === c.outlet) ? chip('outlet', c.outlet, true, W().outletById?.[c.outlet]?.name || '') : ''}</div>`, dice('outlet'))
     : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
-  // the rooms on the position cards: photographs when every card holds one, else none (never one card with a picture among bare ones)
-  const posPics = Object.fromEntries(Object.keys(POSITION_CARDS).map((k) => [k, art.plate(k === 'senator' ? 'place-senate' : roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' })]));
+  // the doors on the position cards: photographs when every card holds one, else none (never one card with a picture among bare ones)
+  const posPics = Object.fromEntries(Object.keys(POSITION_CARDS).map((k) => { return [k, art.plate(DOOR_OF[k] || '', { ratio: '3:1', className: 'pr-poscard-plate', sizes: '240px' }) || '']; }));
   if (Object.values(posPics).some((h) => !h)) for (const k of Object.keys(posPics)) posPics[k] = '';
   return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input class="k-line" type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
@@ -209,7 +217,20 @@ function home(c) {
     ${prov ? `<div class="ui-lifecards ui-lifecards--towns">${places.slice(0, 12).map((p) => card('hometown', p.name, l.hometown === p.name, p.name, p.line || '')).join('')}</div>
     <label class="ui-field ui-field--inline"><span>Or another town</span><input class="k-line" type="text" maxlength="40" value="${esc(places.some((p) => p.name === l.hometown) ? '' : l.hometown || '')}" data-action="text" data-field="hometown" placeholder="Type its name"></label>` : ''}
     <div class="ui-life-born"><span>Born</span><div class="ui-pills">${years.map((y) => chip('born', y, born === y && !!l.born, String(y))).join('')}</div><label class="ui-field ui-field--inline"><span>or the year</span><input class="k-line" type="number" min="${GAME_YEAR - AGE_MAX}" max="${GAME_YEAR - AGE_MIN}" value="${esc(born)}" data-action="text" data-field="born" aria-label="Year of birth"></label><i>${GAME_YEAR - born} this year</i></div>`, dice('home'))}
-  ${homeDone || c.ridingId || c.ridingDeferred ? ridingPicker(c) : ''}`;
+  ${homeDone || c.ridingId || c.ridingDeferred ? ridingPicker(c) : ''}
+  ${homeDone || c.ridingId || c.ridingDeferred ? photographs(c) : ''}`;
+}
+/** The contact sheet: the prints of the library for the way the player is styled and the age they are. */
+const printsOf = (c) => art.playerPrints({ presents: STYLED[c.life?.styled]?.gender || c.gender || null, born: +c.life?.born || (c.age ? GAME_YEAR - c.age : bornDefault(c.position)) });
+/** The print chosen, while it is still one of the sheet's (another age or another title has another sheet). */
+const chosenPrint = (c) => (c.look?.v === 2 && c.look.portrait ? printsOf(c).find((p) => p.id === c.look.portrait) || null : null);
+const printImg = (p, px) => `<img class="ap-print" data-print="${esc(p.id)}" src="${esc(p.src)}" srcset="${esc(p.srcset)}" sizes="${px}px" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async" style="background-color:${esc(p.avg)}">`;
+/** "Your photograph": there only when the library is on and holds prints for this player; it is never asked for. */
+function photographs(c) {
+  const list = printsOf(c);
+  if (!list.length) return '';
+  const now = chosenPrint(c);
+  return q('Your photograph', 'Optional. Choose a print for your file, or leave the file without one.', `<div class="pr-contact" role="group" aria-label="The contact sheet">${list.map((p, i) => `<button type="button" class="pr-contact-print${now?.id === p.id ? ' is-on' : ''}" aria-pressed="${now?.id === p.id}" aria-label="${esc(`Print ${i + 1}: ${p.says}`)}" data-action="pick" data-field="photo" data-value="${esc(p.id)}">${printImg(p, 140)}<i aria-hidden="true">${i + 1}</i></button>`).join('')}</div>`);
 }
 /** The live House for a successor (seats as they stand now); null for a new game (the May 1979 result). */
 const liveState = () => (S.game?.state?.ending ? S.game.state : null);
@@ -395,6 +416,8 @@ function addOffice(c, kind, current) {
 function again() { S.keepScroll = true; return S.render(); }
 export function mount(root, { args }) {
   const c = choices();
+  // the library of prints is read when the builder first opens; the contact sheet is laid out when it is in
+  if (!ui.prints) loadPeople().then((any) => { ui.prints = true; if (any && S.route?.name === 'new' && photographs(c)) again(); }, () => {});
   void args;
   // a field's change fires on blur, often from the press of the next button (a name typed, then Ms. tapped at once):
   // the page is redrawn only after that press has landed, so the tap is never swallowed
@@ -411,6 +434,8 @@ export function mount(root, { args }) {
     if (ui.pressing) { ui.redrawAfter = true; return; }
     again();
   }));
+  // the biography is as tall as what is written in it (field-sizing in the style sheet where the browser has it)
+  root.querySelectorAll('textarea.ui-bio-edit').forEach((t) => { if (globalThis.CSS?.supports?.('field-sizing', 'content')) return; const grow = () => { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 4}px`; }; t.addEventListener('input', grow); grow(); });
   root.querySelectorAll('textarea[data-action="bio-text"]').forEach((i) => i.addEventListener('change', () => { story(c); c.bioMeta = editBio(c.bioMeta, i.value); again(); }));
   root.querySelectorAll('input[data-action="blank-text"]').forEach((i) => i.addEventListener('change', () => { const ed = i.closest('.ui-blank-ed'); if (ed && String(i.value).trim()) { officeSet(c, ed.dataset.entry, ed.dataset.blank, i.value, ui); again(); } }));
   const rq = root.querySelector('input[data-action="riding-q"]');
@@ -456,6 +481,7 @@ export async function onAction(act, el) {
     else if (f === 'division') { c.division = v; c.ridingId = null; c.ridingDeferred = false; ui.open = null; }
     else if (f === 'outlet') c.outlet = v;
     else if (f === 'styled') l.styled = v;
+    else if (f === 'photo') c.look = c.look?.portrait === v ? null : { v: 2, portrait: v };
     else if (f === 'homeProv') { l.homeProv = v; if (!(PLACES[v] || []).some((p) => p.name === l.hometown)) l.hometown = ''; ridingFilter = { prov: v, q: '' }; }
     else if (f === 'hometown') l.hometown = v;
     else if (f === 'born') l.born = +v;
@@ -507,6 +533,7 @@ async function start(ch) {
   if (errs.length) { toast(`Not yet: ${esc(errs[0])}`, { kind: 'error' }); if (!/^#new(\/full\/1)?$/.test(location.hash)) location.hash = '#new/full/1'; return; }
   const chk = ch.life ? checkRecord(W(), ch) : { issues: [] };
   if (chk.issues.length) { toast(`One thing to settle first: ${esc(chk.issues[0].text)}`, { kind: 'warn' }); location.hash = '#new/full/3'; return; }
+  if (ch.look?.v === 2 && !chosenPrint(ch)) ch.look = null;
   if (ch.life && !ch.look) ch.look = lookOf(ch);
   const z = zero();
   const settings = { historicalDeaths: ZERO_DEFAULT.historicalDeaths, playerDeath: ZERO_DEFAULT.playerDeath, director: z.director, uiLang: z.uiLang, content: { corruption: ZERO_DEFAULT.corruption, adult: false, onScreenDeath: false, satire: z.satire } };

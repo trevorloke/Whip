@@ -159,6 +159,22 @@ export function portraitFor(who) {
 }
 
 /**
+ * playerPrints({presents, born}) -> the prints of the player's contact sheet for a man ('m') or a woman ('f') of that
+ * age: [{ id, src, srcset, w, h, avg, alt, says }]. Empty while the library is off or absent. `says` tells one print
+ * from the next in words (hair, glasses, a moustache). Skin is never named and never filtered by.
+ */
+export function playerPrints({ presents, born } = {}) {
+  if (!LIB.enabled || !PRESENTS[presents]) return [];
+  const band = ageBand(Number(born) > 1800 ? yearNow() - Number(born) : 40);
+  return Object.keys(LIB.portraits).filter((k) => { const e = LIB.portraits[k]; return e.set === 'player' && e.presents === PRESENTS[presents] && e.age_band === band && usable(k); }).sort().map((k) => {
+    const e = LIB.portraits[k];
+    const face = e.facial_hair && e.facial_hair !== 'none' ? ` and a ${e.facial_hair}` : '';
+    const says = `${PRESENTS[presents] === 'man' ? 'A man' : 'A woman'}${e.hair ? ` with ${e.hair} hair` : ''}${e.glasses ? (e.hair ? `${face ? ',' : ' and'} glasses` : ' with glasses') : ''}${face}`;
+    return { ...shape('portraits', k, e, { name: 'you' }), alt: says, says };
+  });
+}
+
+/**
  * One line of credit for a print, or '' when the record carries none. A genuine archive photograph names its author,
  * its source and its licence; a library print names its author alone (nothing on a screen says how a person's
  * picture was made: the full record is in the credits).

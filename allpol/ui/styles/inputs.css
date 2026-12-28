@@ -109,8 +109,11 @@ button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .p
 :is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-contact-obj, .pr-tiles .ui-write, .k-card):hover { background-color: #FBF6EA; color: #1B1A17; }
 :is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .pr-contact-obj, .pr-tiles .ui-write, .k-card):active, :is(button.ui-card, .ui-party, .ui-live-opt, .ui-people-pick button, .pr-howtile, .pr-contact-obj, .pr-tiles .ui-write, .k-card).is-down { transform: translateY(1px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .7), 0 0 0 .5px rgba(0, 0, 0, .4); }
 :is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"]), .ui-people-pick li.is-on button, .pr-howtile:has(input:checked) { background-color: #FFFCF3; color: #1B1A17; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), var(--sh-2); transform: translate(-1px, -2px); }
-:is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"]) b, .ui-people-pick li.is-on .pr-pick-name, .pr-howtile:has(input:checked) b { background-image: var(--k-loop); }
-:is(button.ui-card, .ui-live-opt):nth-child(even):is(.is-on, [aria-pressed="true"]) b { background-image: var(--k-loop2); }
+.ui-people-pick li.is-on .pr-pick-name, .pr-howtile:has(input:checked) b { background-image: var(--k-loop); }
+/* a card chosen is edged in ink and ticked in its corner; nothing is drawn across its words */
+:is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"]) { outline: 2px solid var(--p-ink); outline-offset: -2px; }
+:is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"])::after { content: ''; position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: #FFFCF3 var(--k-tickmark) center / 20px no-repeat; box-shadow: 0 0 0 1px var(--p-ink); pointer-events: none; }
+:is(button.ui-card, .ui-party, .ui-live-opt, .k-card):is(.is-on, [aria-pressed="true"]):focus-visible { outline: 3px solid var(--p-blue); outline-offset: 3px; }
 :is(.ui-party, .ui-live-opt, .pr-howtile, button.ui-card):is(.is-shut, .is-disabled, [disabled], [aria-disabled="true"]) { background: none; box-shadow: inset 0 0 0 1px var(--p-rule); cursor: not-allowed; transform: none; color: var(--p-ink2); }
 :is(.ui-party, .ui-live-opt, .pr-howtile):is(.is-shut, .is-disabled, [disabled], [aria-disabled="true"]) :is(b, span, i) { color: var(--p-ink2); }
 .ui-party { align-items: center; text-align: center; padding-bottom: 14px; } .ui-party b { margin-left: 0; }
@@ -153,6 +156,13 @@ label:has(> input[type="checkbox"]) { cursor: pointer; }
 .ui-steps b { font: inherit; width: auto; height: auto; background: none; color: inherit; } .ui-steps b::after { content: '.'; }
 .ui-steps .is-done a::after { content: ''; width: 18px; height: 18px; margin: 0 -4px 0 -2px; background: var(--k-tickmark) center / contain no-repeat; }
 .ui-life-tab { flex: 1 1 0; padding-inline: 8px; }
+
+/* on a phone no tab is cut through a word: the builder's other pages show their number, and a long row of tabs stands two deep */
+@media (max-width: 599px) {
+  .ui-steps li:not(.is-on) a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-steps li:not(.is-on) b::after { content: ''; } .ui-steps li a { padding-inline: 10px; } .ui-steps .is-done a::after { display: none; } .ui-steps li.is-on { flex: 1 1 auto; } .ui-steps li.is-on a { width: 100%; white-space: nowrap; }
+  .ui-subtabs { flex-wrap: wrap; overflow: visible; } .ui-subtabs a { flex: 1 1 auto; padding-inline: 10px; margin-top: 2px; }
+}
 
 /* ------------------------------------------------------------------------------------------------ 5. a wheel */
 /* the wheel itself is .pr-wheel in desk.css; any other range is the same wheel with nothing round it */

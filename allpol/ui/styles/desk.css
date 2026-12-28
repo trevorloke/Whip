@@ -384,7 +384,25 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 
 /* ============================================================ 10. the character builder: nomination papers */
 .pr-poscards .pl-plate, .pr-poscard-plate { margin: -1px -1px 8px; }
-@media (max-width: 759px) { .pr-poscard-plate { display: none; } }
+.pr-poscards > .ui-card { padding-top: 0; } .pr-poscards .pr-poscard-plate { width: calc(100% + 26px); max-width: none; margin: 0 -13px 14px; border: 0; box-shadow: none; }
+/* the contact sheet: prints laid on the page, numbered as a studio numbers them */
+.pr-contact { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 14px 10px; padding: 4px 0 8px; }
+.pr-contact-print { position: relative; display: block; margin: 0; padding: 6px 6px 24px; border: 0; background: #FBF8F0; box-shadow: var(--sh-1); cursor: pointer; line-height: 0; }
+.pr-contact-print img { display: block; width: 100%; height: auto; border: 0; box-shadow: none; } .pr-contact-print i { position: absolute; left: 0; right: 0; bottom: 5px; font: 400 13px/16px var(--f-typed); color: #45403A; text-align: center; }
+.pr-contact-print:hover { box-shadow: var(--sh-2); } .pr-contact-print:active, .pr-contact-print.is-down { transform: translateY(1px); }
+.pr-contact-print.is-on { outline: 3px solid var(--p-red); outline-offset: 2px; box-shadow: var(--sh-2); } .pr-contact-print.is-on i { font-weight: 700; color: #8E1A13; }
+.pr-contact-print:focus-visible { outline: 3px solid var(--p-blue); outline-offset: 4px; }
+.pr-namecard-print { display: block; width: 92px; margin: 0 0 8px; padding: 4px 4px 5px; background: #FBF8F0; box-shadow: var(--sh-1); line-height: 0; } .pr-namecard-print img { display: block; width: 100%; height: auto; border: 0; box-shadow: none; }
+.ui-presspass:not(.pr-namecard) .pr-namecard-print { margin: 8px auto; }
+/* the cover sheet of the file, before it has a name on it */
+.pr-coversheet { padding: 26px 24px 30px; color: #1B1A17; background: #E3CC96 var(--m-paper) 0 0 / 512px 512px; background-blend-mode: multiply; border-radius: 2px 2px 1px 1px; box-shadow: var(--sh-2), inset 0 12px 0 -4px rgba(90, 66, 24, .12); }
+.pr-coversheet h2 { margin: 0; font: 700 22px/28px var(--f-typed); text-transform: uppercase; letter-spacing: .06em; color: #1B1A17; } .pr-coversheet p { margin: 2px 0 0; font: 400 14px/20px var(--f-typed); color: #3A3020; }
+.pr-coversheet dl { margin: 22px 0 0; } .pr-coversheet dl > div { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); align-items: end; gap: 8px; min-height: 40px; } .pr-coversheet dt { font: 700 12px/20px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: #3A3020; } .pr-coversheet dd { margin: 0; min-height: 24px; padding: 0 2px 2px; border-bottom: 1px solid #3A3020; font: 700 16px/22px var(--f-typed); color: #1B1A17; overflow-wrap: anywhere; }
+.pr-coversheet .pr-coversheet-note { margin-top: 24px; font: italic 400 16px/22px var(--f-read); }
+/* what is typed grows to what is said */
+.ui-bio-edit { field-sizing: content; min-height: 240px; max-height: none; resize: none; overflow: hidden; }
+.ui-life-like, .ui-main .ui-life-like { grid-template-columns: minmax(0, 1fr); gap: 16px; } .ui-life-like .ui-poster { max-width: 340px; }
+.ui-main .ui-life-more { border: 0; border-top: 1px solid var(--p-rule); border-bottom: 1px solid var(--p-rule); background: none; } .ui-main .ui-life-more > summary { padding: 12px 2px; font: 600 16px/20px var(--f-sans); } .ui-main .ui-life-more > :not(summary) { margin-inline: 2px; }
 .pr-region-plate { margin: 0 0 10px; }
 @media (max-width: 759px) { .pr-region-plate { aspect-ratio: 4 / 1 !important; } }
 .pr-silhouette .ui-presspass-face svg { width: 100%; height: auto; display: block; }
@@ -657,3 +675,4 @@ a.ui-cab-seat-in:hover b, a.ui-cab-seat-in:focus-visible b { text-decoration: un
 .ui-main .ui-live-list a b { font: 600 18px/1.35 var(--f-read); text-decoration: underline; text-decoration-color: var(--p-rule); text-underline-offset: 4px; } .ui-main .ui-live-list a span { color: var(--p-ink2); }
 .ui-main .ui-live-list a:hover, .ui-main .ui-live-list a:hover span { background: none; color: var(--p-red); } .ui-main .ui-live-list a:hover b { text-decoration-color: currentColor; }
 .ui-main .ui-live-cand { align-items: start; padding: 16px; border: 0; background: var(--p-bond) var(--m-paper) 0 0 / 512px 512px; background-blend-mode: multiply; box-shadow: var(--sh-1); }
+.ui-party b { padding-inline: 4px; margin-inline: -8px; font-size: 14px; overflow-wrap: normal; }

@@ -234,3 +234,6 @@ html { -webkit-tap-highlight-color: transparent; }
 .ap-stamp--rubber[data-ink="red"] { color: #8F1712; } .ap-stamp--rubber[data-ink="black"] { color: #1B1A17; } .ap-stamp--rubber[data-ink="green"] { color: #17522D; } .ap-stamp--rubber[data-ink="violet"] { color: #4B2577; }
 /* a party with neither logo nor badge: its letters on a plain printed disc */
 .ap-emblem--plain { display: inline-grid; place-items: center; flex: none; width: var(--sz, 24px); height: var(--sz, 24px); border-radius: 50%; background: var(--party-OTH-fill); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+
+/* by lamp the foot of a sheet falls into shade: its links are a deeper ink */
+:root[data-look="night"] .ui-main { --p-blue: #163372; }

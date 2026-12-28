@@ -71,6 +71,8 @@ export function installPlateErrors(root = document, onFail = null) {
       (fig || t).remove();
       if (wrap && !wrap.querySelector('.pl')) wrap.remove();
       try { onFail?.('plate', id); } catch { /* the page goes on */ }
+    } else if (t.closest('.pr-contact-print, .pr-namecard-print')) {
+      markPrintFailed(t.dataset.print || ''); t.closest('.pr-contact-print, .pr-namecard-print').remove(); // one print fewer on the builder's sheet
     } else if (t.classList?.contains('ap-print')) {
       const fig = t.closest('.ap-face');
       const id = fig?.dataset?.print || '';
