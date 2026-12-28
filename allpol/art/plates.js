@@ -37,7 +37,7 @@ export const MORE_SLOTS = [
   S({ id: 'title-hill-autumn', aspect: '16:9', alt: 'Parliament Hill in autumn', use: 'The title, when the most recent save is in autumn', fallback: 'title-hill', season: 'autumn', hour: 'day' }),
   S({ id: 'title-hill-winter', aspect: '16:9', alt: 'Parliament Hill in snow', use: 'The title, when the most recent save is in winter', fallback: 'title-hill', season: 'winter', hour: 'day' }),
   S({ id: 'place-peace-tower', aspect: '16:9', alt: 'The Peace Tower against the sky', use: 'The day fallback of every Hill slot; the obituary page', hour: 'day' }),
-  S({ id: 'place-foyer', aspect: '16:9', alt: 'The foyer of the House of Commons in the Centre Block', use: 'The House when no chamber photograph is held; the lobby and the caucus door', fallback: 'place-centre-block' }),
+  S({ id: 'place-foyer', aspect: '16:9', alt: 'The vaulted stone ceiling of Confederation Hall in the Centre Block', use: 'The House when no chamber photograph is held; the lobby and the caucus door', fallback: 'place-centre-block' }),
   S({ id: 'place-commons-gov', aspect: '16:9', alt: 'The House of Commons chamber: the government benches', use: 'Question Period, as speakers change', fallback: 'place-commons' }),
   S({ id: 'place-commons-opp', aspect: '16:9', alt: 'The House of Commons chamber: the opposition benches', use: 'Question Period, as speakers change', fallback: 'place-commons' }),
   S({ id: 'place-commons-chair', aspect: '16:9', alt: "The House of Commons chamber: the Speaker's chair", use: 'Question Period, as speakers change', fallback: 'place-commons' }),
@@ -49,7 +49,7 @@ export const MORE_SLOTS = [
   S({ id: 'desk-intray', aspect: '16:9', camera: 'desk', alt: 'A wooden in-tray stacked with files on a desk', use: 'In-tray', fallback: 'room-mp-office' }),
   S({ id: 'desk-rolodex', aspect: '16:9', camera: 'desk', alt: 'A rotary card file and a manila dossier on a desk', use: "Rolodex and a person's file", fallback: 'room-mp-office' }),
   S({ id: 'newsstand-kiosk', aspect: '16:9', alt: 'Folded newspapers stacked on a kiosk counter', use: 'Newsstand' }),
-  S({ id: 'oath-rideau-hall', aspect: '16:9', alt: "Rideau Hall, the Governor General's residence", use: 'The swearing-in: the first frame', fallback: 'inst-rideau-hall' }),
+  S({ id: 'oath-rideau-hall', aspect: '16:9', alt: 'The front of Rideau Hall, seen from the drive', use: 'The swearing-in: the first frame', fallback: 'inst-rideau-hall' }),
   S({ id: 'oath-register', aspect: '16:9', camera: 'desk', alt: 'An open register and a fountain pen on a table beside a closed book', use: 'The swearing-in', fallback: 'oath-rideau-hall' }),
   S({ id: 'favicon-32', aspect: '1:1', camera: null, optional: true, alt: '', use: 'The browser tab' }),
 ];
