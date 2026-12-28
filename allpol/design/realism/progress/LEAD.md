@@ -18,3 +18,13 @@ Status: notes from the lead (not a batch). Read with the other progress notes.
 - **`SETUP.md`** now says live art ships off. **`.gitignore`** ignores `__pycache__/` and `*.pyc`.
 - **Requests between chains** travel in the "Asked of other chains" part of each progress note. Read every note before
   you start: A1 lists 22 picture ids for the visual chain to add to the slot list; V0 lists what V1a, V1b, V2 and V4 take over.
+
+## 28 December, later
+
+- **Music.** The owner's fuller answer is in `allpol/OWNER-FEEDBACK-7DEC.md`: the sound is fine, the fault is sameness. The
+  title theme stays; the rest becomes plainly different pieces (upbeat jazz, Indigenous-inspired, French-inspired, perhaps
+  Canadian rock). Free only. The hold on cue writing stands until `MUSIC-DIRECTION.md` exists.
+- **The game.** The owner has asked for a full review of the game and for it to become more fun and more of a strategy
+  game, and has said the forum frame may go if it holds the game back. `allpol/design/GAME-DIRECTION.md` will say what the
+  game becomes. Until it exists: V0 to V3, the picture lanes and the sound engine carry on; V4 onward waits. Build every
+  part (desk, paper, picture slot, stage, sound) so that it can be used on any screen.

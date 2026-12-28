@@ -98,3 +98,41 @@ What this means for builders (the lead's reading; the owner's words are the line
 - The lesson for every sound: the cues passed every measurement (loudness, brightness, harmony) and a person still said no. Do not tune a sound until it passes a gate and call it done. A gate catches a broken file; it does not say a sound is good. A sound is finished when a person has heard it. Until then it plays quietly and is listed as unheard.
 - Effects (AU3, AU4): a real recording with a clean licence beats a synthesised imitation of a real thing, for the same reason a place is a real photograph. Where a recording of the real machine, paper, room or crowd can be found in reasonable time (archive.org, Wikimedia Commons through the lock, the Library of Congress; public domain, CC0 or CC BY; recorded with author, source and licence), use it. Synthesise what a 1979 machine really synthesised, or what cannot be found, and say which is which in the item's record. Every effect is listed on a listening page for the owner before it is turned up.
 - Nothing here changes the rule that the game never imitates an existing theme or recording.
+
+## Owner note, 28 December (later): variety in the music, and a full review of the game
+
+### The music
+
+Asked what bothered them about the three cues, the owner wrote:
+
+> it's fine but it all sounds similar, keep the first one but change the others so that one is more upbeat jazz and another is more indigenous and a fourth that is more french inspired and maybe a fifth that is a bit more canadian rock inspired
+
+and also chose "Dull tunes" and "Wrong mood". Asked what the music should feel like:
+
+> what I just described, variety
+
+Asked whether they would add a key for a paid music service:
+
+> No, stay free
+
+What this means for builders (the lead's reading):
+
+- The sound of the first cues is acceptable. The fault is sameness: three pieces with the same instruments, pace and mood. The score becomes a set of plainly different pieces.
+- The title theme (`hill-1979`) stays. The other pieces are replaced by music in different styles: one upbeat jazz, one Indigenous-inspired, one French-inspired (French Canada), and perhaps one inspired by Canadian rock. Where each plays is set in `allpol/design/realism/MUSIC-DIRECTION.md` when it exists. Until then the hold on writing cues stands.
+- Free only: no paid music service. Music written here, music from open models that run on the build machine under a licence that can ship, and real recordings that are free to use are all allowed, each recorded with author, source and licence.
+- Indigenous music is handled with respect. No sacred or ceremonial song is used or imitated. No film cliché. A recording by Indigenous musicians is used only on terms the musicians themselves have set, and they are credited by name, and by nation where they state it. No music model is asked to produce "Indigenous music".
+- The earlier line that an existing recording must be "our own" is the lead's and is withdrawn: a real recording with clean rights may be used as itself. The rule that the game never imitates an existing theme or recording stands.
+
+### The game
+
+The owner then wrote:
+
+> make sure to really expand and upgrade the quality and fun of the game. Give it a full review and pretend that you are several major indie game studios looking to purchase the new big strategy-simulation game, give it your honest feedback, wants and needs, and make sure it really leaves an impact even if that means moving away from the idea of a forum, if needed
+
+What this means for builders (the lead's reading):
+
+- The game itself, not only its look, is to become better and more fun: a strategy-simulation game that a studio would want to buy. A full review is being written from the point of view of several kinds of studio, and a direction for the game follows from it in `allpol/design/GAME-DIRECTION.md`. When that file exists it outranks the screen list of the realism plan.
+- The forum is no longer protected. If the review finds that the forum frame holds the game back, the game moves away from it. Until the direction exists, nobody removes it either.
+- Work that holds whatever the game becomes carries on: the seams, the desk and its materials, real photographs, portraits, the light, the sound engine. Build these as parts that can be used on any screen, not as decoration tied to a forum page.
+- The screen-by-screen restyling batches (V4 onward) wait for the direction, because the screens may change.
+- The owner's other rules stand unless the owner changes them: the 112-hour fortnight and nothing booked for the player, no pre-made characters, no playing a real person, never a reminder that it is alternate history, actions with high impact, nothing inevitable, endless play, no forced change of character except by death, readable text, no dead buttons, English only, no online or AI status, Canadian dates, no invented misconduct by real people, and nothing to main until the owner approves.
