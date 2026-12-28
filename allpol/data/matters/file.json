@@ -8,7 +8,7 @@
       {
         "id": "first_line", "size": "half", "day": null, "place": "hill", "thing": "first_line", "side": "the docks",
         "says": [
-          "I have written nineteen committee reports. No member has ever read one. Read this.",
+          "I have written nineteen committee reports, and no member has ever read one. Read this.",
           "The printer shuts at six, and page one has no first line. Please come.",
           "Everybody has told me what to put last. Nobody has said what to put first."
         ],

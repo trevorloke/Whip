@@ -11,7 +11,7 @@
     "dykeman": { "name": "Ralph Dykeman", "call": "Mr. Dykeman", "sex": "m", "age": 61, "does": "editor, the Telegraph-Journal", "matter": "two_front_pages", "side": "home", "trust": "Civil", "why": "you call him back" },
     "vail": { "name": "Muriel Vail", "call": "Miss Vail", "sex": "f", "age": 57, "does": "clerk of the Transport committee", "matter": "nineteen_reports", "side": "work", "trust": "Warm", "why": "you hand your papers back in order" }
   },
-  "rival": { "name": "Keith Smeltzer", "sex": "m", "age": 46, "does": "alderman", "wants": "He wants your nomination." },
+  "rival": { "name": "Keith Smeltzer", "sex": "m", "age": 46, "does": "sits on Common Council", "wants": "He wants your nomination." },
   "aides": {
     "petersen": { "name": "Janet Petersen", "call": "Janet", "sex": "f", "does": "keeps your diary at home" },
     "chan": { "name": "Louise Chan", "call": "Louise", "sex": "f", "does": "keeps your diary in Ottawa" }
@@ -33,12 +33,12 @@
       "asks": [
         {
           "who": "macisaac", "step": "names", "evenings": 3, "hours": 8, "day": null, "date": "before Thursday 13 December", "odds": null,
-          "says": "I'd counted Doug Sorensen twice. So we're one short. Take these five names.",
+          "says": "I'd counted Doug Sorensen twice, so we're one short. Take these five names.",
           "wants": "you to phone five members over three evenings, before Thursday the 13th"
         },
         {
           "who": "ernst", "step": "ida", "hours": 9, "day": "Wednesday", "date": "Wednesday 12 December", "odds": "Should come off",
-          "says": "Ida wrote every letter I ever sent. She died in April. I speak on Thursday.",
+          "says": "Ida wrote every letter I ever sent. She died in April, and I speak on Thursday.",
           "reaches": [
             { "member": "armstrong", "line": "Donna Armstrong is on the whip's card. Her office is next to his, and she has heard the speech through the wall.", "did": "Mr. Ernst knocked on her door, for once. They talked for an hour. He says it wasn't about the vote." },
             { "member": null, "line": "{member} is on the whip's card. They eat at the same table in the cafeteria, because nobody else sits there.", "did": "Mr. Ernst saved a chair at supper, and it was taken. He says the vote came up by itself." }
@@ -92,12 +92,12 @@
         },
         {
           "who": "vail", "step": "first_line", "hours": 13, "day": "Friday", "date": "Friday 28 December", "odds": null,
-          "says": "I have written nineteen committee reports. No member has ever read one. Read this.",
+          "says": "I have written nineteen committee reports, and no member has ever read one. Read this.",
           "wants": "you in her Ottawa office on Friday the 28th, before the printer shuts at six"
         },
         {
           "who": "crowell", "step": "basement", "hours": 19, "day": null, "date": "by Monday 31 December", "odds": null,
-          "says": "Seven people came on Thursday. The grandmother has moved the church stove. She was right.",
+          "says": "The grandmother has moved the church stove, and she was right. The family came Thursday.",
           "wants": "the empty flat over your office for the family, by New Year's Eve"
         },
         {
@@ -160,7 +160,7 @@
         },
         {
           "who": "crowell", "step": "basement", "hours": 19, "day": null, "date": "by Monday 31 December", "odds": null,
-          "says": "Seven people came on Thursday. They asked me what an election is. I said, draughty.",
+          "says": "The family from the camp asked me what an election is. I said, draughty.",
           "wants": "the empty flat over your office for the family, by New Year's Eve"
         }
       ],
@@ -197,7 +197,7 @@
       "father": { "who": "zinck", "hours": 15, "day": "Saturday", "date": "Saturday 29 December" }
     },
     "due": {
-      "ida": { "who": "ernst", "hours": 14, "day": "Saturday", "date": "Saturday 29 December", "says": "You said you'd help me with it. Saturday, if it suits. I'm by myself that day." },
+      "ida": { "who": "ernst", "hours": 14, "day": "Saturday", "date": "Saturday 29 December", "says": "You said you'd help me with the speech. Saturday, if it suits. I'm by myself." },
       "tank": { "who": "burry", "hours": 9, "day": "Friday", "date": "Friday 28 December", "says": "The oil man will sit down again on Friday night. He says it's the last time." },
       "lake": { "who": "zinck", "hours": 8, "day": "Friday", "date": "Friday 28 December", "says": "Lily Lake, Friday. It's frozen right across, and you said." }
     }
@@ -232,7 +232,7 @@
       "yes": "Nine people sat by the radiator in your office today. One of them brought a cake.",
       "word": "Mrs. Doyle has had the good cups out since Tuesday.",
       "no": "Mrs. Doyle is still in Evelyn's back room. The budgie has learned to say \"Evelyn\".",
-      "left": "Mrs. Doyle is still at the General. Evelyn goes at seven, after work."
+      "left": "Mrs. Doyle is still at the General. Evelyn goes every night at seven, after she locks up."
     },
     "zinck": {
       "yes": "Terry Zinck has sent the committee nine drawings. One is on a placemat.",
@@ -271,7 +271,7 @@
       "argue_yes": "I won by about one streetcar. I'm in no hurry to count it again.",
       "argue_no": "I've been talked to by professionals this week. You were nicer. It's still no.",
       "promise_away": { "project": "A room with a door? Then I have a train to catch on Thursday.", "seat": "A window? I'll be looking out of one on Thursday. Not one of theirs." },
-      "offer": { "project": "a room for the seniors' club", "seat": "a committee room with a window" },
+      "offer": { "project": "a room for the seniors' club", "seat": "a seat on a committee with a window" },
       "promise_with": "Then I'll stand up with your bunch on Thursday. Save me a seat near the door.",
       "promise_hold": "I'd said so already. But do say it again. I liked hearing it.",
       "promise_near": "I believe you tonight. Try me again when I've slept.",
@@ -318,11 +318,11 @@
     },
     "olson": {
       "name": "Cecil Olson", "call": "Mr. Olson", "sex": "m", "age": 60, "party": "LIB", "place": "St. Boniface", "wants": ["project", "vote"], "bar": null,
-      "ask": { "project": "There's a footbridge at home with half its boards gone. My knee takes an interest.", "vote": "I've carried other men's bills for years. I'd like somebody to carry one of mine." },
+      "ask": { "project": "There's a footbridge at home with half its boards gone. My knee takes an interest.", "vote": "I've voted for other men's bills for years. I'd like a vote for one of mine." },
       "argue_yes": "The stairs to that chamber get longer every winter. You may have a point.",
       "argue_no": "I heard that speech years ago, from a taller man. He lost too.",
-      "promise_away": { "project": "Feel that knee. No, don't. It'll be worse by Thursday.", "vote": "Your name under mine, on my own bill? The knee will be bad on Thursday." },
-      "offer": { "project": "a footbridge for St. Boniface", "vote": "your name on his bill" },
+      "promise_away": { "project": "Feel that knee. No, don't. It'll be worse by Thursday.", "vote": "Your vote, for my own bill? Then the knee will be bad on Thursday." },
+      "offer": { "project": "a footbridge for St. Boniface", "vote": "your vote for his own bill" },
       "promise_with": "I'll get up with your side. Tell them to wait. It's a two-part business.",
       "promise_hold": "I'd said yes to you on the stairs. But thank you. I'll tell the knee.",
       "promise_near": "It's a good offer. The knee is still thinking.",
@@ -400,7 +400,7 @@
   "kerr": {
     "name": "Gerald Kerr", "sex": "m", "does": "counts for the other side", "style": "steady",
     "about": "He rings them after you. He is courteous, and he keeps his word.",
-    "next": ["He is taking {member} to supper tomorrow.", "He has asked after {member}'s family, one at a time, by name.", "He has sat down beside {member} twice today, and said nothing.", "He has {member}'s home number, and he waits until the children are in bed."],
+    "next": ["He is taking {member} to supper tomorrow.", "He has asked after {member}'s family, one at a time, by name.", "He has sat down beside {member} twice today, and said nothing.", "He has {member}'s home number, and he waits until the supper dishes are done."],
     "last_call": {
       "says": "Gerald Kerr. You sound tired. You could have a cold tomorrow. People do, in December.",
       "offer": "My own organizers stay out of Saint John next time. They're mine, so I can say it.",

@@ -8,7 +8,7 @@
       {
         "id": "ida", "size": "half", "day": "wednesday", "place": "hill", "thing": null, "side": null,
         "says": [
-          "Ida wrote every letter I ever sent. She died in April. I speak next week.",
+          "Ida wrote every letter I ever sent. She died in April, and I speak next week.",
           "I've said fourteen words in that House. Two of them were \"Excuse me\".",
           "It's fifty minutes long, and they gave me ten. I can't find the ten."
         ],
@@ -18,12 +18,12 @@
         "good": "{Name} spoke for nine minutes. Somebody across the floor sent {him} a glass of water.",
         "flat": "{Name} read {his} ten minutes to six members, and thanked each of them by name.",
         "missed": "They stopped {Name} at ten minutes, in the middle of a sentence about Ida.",
-        "yes": { "did": "{Name} threw away forty minutes and kept Ida", "because": "you stayed until it was ten minutes long", "to": "letters" },
+        "yes": { "did": "{Name} threw away forty minutes and kept Ida", "because": "you stayed until the speech was ten minutes long", "to": "letters" },
         "word": {
           "did": "{Name} gave up {his} place on the list. {He} told the whip you were going to help.", "to": "january",
           "due": {
             "says": [
-              "You said you'd help me with it. {Day}, if it suits. I'm by myself that day.",
+              "You said you'd help me with the speech. {Day}, if it suits. I'm by myself.",
               "I've got nobody to read it to. The dog leaves at the wharf.",
               "It's down to thirty-four minutes. You said you would find the rest."
             ],
@@ -63,7 +63,7 @@
         "yes": { "did": "{Name} lit the stove with the letter. {He} says it caught on the first match.", "to": "wharf" },
         "word": { "did": "{Name} has put the letter behind the clock until you come.", "to": "spell" },
         "no": { "did": "{Name} asked you how to spell \"regret\" as well, and then mailed the letter.", "to": null },
-        "left": { "did": "{Name} mailed the letter on Monday, and went out to paint the boat.", "to": null }
+        "left": { "did": "{Name} mailed the letter, and went out to the shed to paint buoys.", "to": null }
       },
       {
         "id": "january", "size": "half", "day": null, "place": "hill", "thing": null, "side": null,

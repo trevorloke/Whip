@@ -8,7 +8,7 @@
       {
         "id": "names", "size": "evenings", "day": null, "place": "hill", "thing": null, "side": null,
         "says": [
-          "I'd counted the same man twice. So we're one short. Take these five names.",
+          "I'd counted the same man twice, so we're one short. Take these five names.",
           "Five of theirs haven't made up their minds. They hang up on me. They know me.",
           "I've done the count in ink four times and it won't come out. Phone five people."
         ],
@@ -66,6 +66,6 @@
         "left": { "did": "{Name} has started asking the member who sits behind you.", "to": null }
       }
     ],
-    "echo": { "after": [8, 26], "by": "press", "says": "Your whip still tells the one about the man he counted twice." }
+    "echo": { "after": [8, 26], "by": "press", "says": "Your whip still tells the one about the man {he} counted twice." }
   }
 ]

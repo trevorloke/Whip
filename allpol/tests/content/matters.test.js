@@ -134,6 +134,32 @@ test('a matter is never dealt where its words would be false: what a line takes 
   assert.deepEqual(byId.ten_minutes.who.from, ['fishery']);
 });
 
+test('an echo can be said of a man or of a woman, and what two were told names what it is about', () => {
+  for (const m of matters) for (const w of [MAN, WOMAN]) assert.doesNotMatch(fill(m.echo.says, w), /[{}]/, m.id);
+  assert.match(fill(byId.five_names.echo.says, WOMAN), /the man she counted twice/);
+  assert.doesNotMatch(byId.air_cushion.echo.says, /There's a man/, 'mufflers may be hers');
+  for (const [k, t] of Object.entries(things)) assert.doesNotMatch(t.both, /^They\b|^Page one/, `${k}: who? ${t.both}`);
+});
+
+test('December: the oil lasts as long as the word does, and a member is offered what his answer thanks you for', () => {
+  // ten days' oil on the 3rd, and the word falls due on the 28th: somebody has to have put some in
+  assert.match(byId.oil_stick.steps[0].word.did, /half a tank/);
+  for (const m of Object.values(M.members)) for (const k of m.wants) {
+    const l = `${m.ask[k]} ${m.promise_away[k]} ${m.offer[k]}`;
+    if (k === 'vote') assert.match(m.offer[k], /\bvote\b/, `${m.name} is promised a vote: ${l}`);
+    if (k === 'seat') assert.match(m.offer[k], /\bseat\b/, `${m.name} is promised a seat: ${l}`);
+  }
+  // one of them has a son who has moved to Toronto, and others are sixty
+  for (const l of M.kerr.next) assert.doesNotMatch(l, /children/, l);
+});
+
+test('the desk shows the first sentence of an opening: it is the one that nobody else could say', () => {
+  const first = (l) => l.match(/^.*?(?<!\bMrs?|\bDr)[.?!](?=\s|$)/)[0], hook = { macisaac: /Doug Sorensen twice.*one short/, vail: /no member has ever read one/, crowell: /grandmother.*stove/ };
+  for (const F of [M.fortnights.vote, M.fortnights.recess]) for (const a of F.asks) if (hook[a.who]) assert.match(first(a.says), hook[a.who], a.says);
+  // and the four of a fortnight are not all three short sentences
+  for (const [k, F] of Object.entries(M.fortnights)) assert.ok(F.asks.filter((a) => a.says.replace(/\b(Mrs?|Miss|Dr)\./g, '$1').split(/[.?!](?:\s|$)/).filter(Boolean).length > 2).length <= 1, `${k}: ${F.asks.map((a) => a.says).join(' / ')}`);
+});
+
 test('the people are invented: none has the name of a real member, candidate or minister, or of a leader', () => {
   const real = new Set([...read('npcs-mps.json'), ...read('npcs-core.json')].map((x) => x.name));
   for (const r of read('ridings-1979.json')) for (const k of ['winner1979Name', 'secondPlace1979Name']) if (r[k]) real.add(r[k]);

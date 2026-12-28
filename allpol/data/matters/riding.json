@@ -13,7 +13,7 @@
           "The oil man shut the book on forty-one houses. I taught him in Sunday school."
         ],
         "wants": "you at Mrs. Doyle's table on {day} night, across from the man who sells the oil",
-        "gives": "an evening, the road both ways, and a promise {he} has already made in your name",
+        "gives": "an evening, the trip both ways, and a promise {he} has already made in your name",
         "loses": "The oil man comes on {day}, and {he} told him that you would be there.",
         "yes": { "did": "The oil truck stopped at Mrs. Doyle's the next morning", "because": "you sat down with the man who owns it", "to": "warm_room" },
         "word": {
@@ -56,7 +56,7 @@
         ],
         "wants": "the empty flat over your office for Mrs. Doyle, until the spring",
         "gives": "the flat, and two days making it fit to live in",
-        "loses": "Mrs. Doyle is living out of one suitcase, in {his} back room.",
+        "loses": "Mrs. Doyle is living out of one suitcase, in somebody else's back room.",
         "yes": { "did": "Mrs. Doyle is over your office. She thumps on the floor when your telephone rings.", "to": "item_two" },
         "word": { "did": "On your word, {Name} has measured the flat for curtains.", "to": "item_two" },
         "no": { "did": "{Name} gave Mrs. Doyle the bed, and took the chesterfield. The budgie has not settled.", "to": "item_two" },
@@ -73,7 +73,7 @@
         "gives": "the flat, two days' work, and a visit to the ward first",
         "loses": "They send Mrs. Doyle home on Saturday, and her tank is dry.",
         "yes": { "did": "Mrs. Doyle came up your stairs on {Name}'s arm, and counted them. There are seventeen.", "to": "item_two" },
-        "word": { "did": "{Name} talked the ward into keeping Mrs. Doyle until Tuesday. {He} used your name.", "to": "item_two" },
+        "word": { "did": "{Name} talked the ward into keeping Mrs. Doyle for one more week. {He} used your name.", "to": "item_two" },
         "no": { "did": "{Name} took Mrs. Doyle home with {him}, budgie and all, and did not stop at the office.", "to": "item_two" },
         "left": { "did": "{Name} left {his} office keys on your desk, and a list of who is cold.", "to": null }
       },
@@ -109,11 +109,11 @@
           "They laughed at the airplane too. Not here. But they laughed."
         ],
         "wants": "you at Lily Lake on {day} morning, to say \"go\"",
-        "gives": "a Saturday, the road home, and your photograph beside it",
+        "gives": "a Saturday, the trip home, and your photograph beside it",
         "loses": "There will be Scouts at the lake, and nobody to say \"go\".",
         "good": "It crossed Lily Lake in forty seconds, with a dog after it the whole way.",
         "flat": "It rose four inches, turned around once, and sat down in the reeds. {Name} took a bow.",
-        "missed": "{rival} said \"go\". The paper has the picture.",
+        "missed": "The paper has a picture of {rival} saying \"go\".",
         "yes": { "did": "On the drive back {Name} told you why Digby. {His} father died there while {Name} was still on the boat.", "to": "page_one" },
         "word": {
           "did": "{Name} has put the launch off until you can come. {He} says it likes ice.", "to": "page_one",
@@ -177,7 +177,7 @@
         "left": { "did": "{Name} is running the thing on the lake without a licence, very slowly, with a bell on.", "to": null }
       }
     ],
-    "echo": { "after": [8, 26], "by": "riding", "says": "There's a man on the west side who says it'll be forty minutes to Digby yet." }
+    "echo": { "after": [8, 26], "by": "riding", "says": "There's a muffler shop on the west side where it'll be forty minutes to Digby yet." }
   },
   {
     "id": "church_kitchen", "claim": "riding",
@@ -188,7 +188,7 @@
       {
         "id": "basement", "size": "long", "day": null, "place": "home", "thing": "flat", "side": "the family from the camp",
         "says": [
-          "Seven people came on Thursday. The grandmother has moved the church stove. She was right.",
+          "The grandmother has moved the church stove, and she was right. The family came Thursday.",
           "I've preached on the stranger for fifteen years. Nobody warned me there's one bathroom.",
           "There's a baby asleep in the choir robes. We've never sung so softly."
         ],

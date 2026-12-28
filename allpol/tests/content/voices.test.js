@@ -62,6 +62,11 @@ test('nobody praises the player for nothing, and no line speaks of a game', () =
   for (const l of all) assert.doesNotMatch(l.says, /\b(great leader|proud of you|a true |well done, you|player|click|score|points|button|alternate|timeline)\b/i, `${l.k}: ${l.says}`);
 });
 
+test('a line about a member is about an invented one: a real member has no sister, no late supper and no riding that would not forgive him here', () => {
+  assert.match(JSON.parse(readFileSync(new URL('../../data/voices.json', import.meta.url), 'utf8')).about, /invented/);
+  for (const [k, v] of Object.entries(voices)) if (/^(count|refuse|reach|bells)/.test(k) && v.lines.some((l) => v.by === 'person' || l.says.includes('{member}'))) assert.equal(v.only, 'invented', k);
+});
+
 test('a stock line comes in any month, and to somebody who is no member: it takes neither the winter nor a seat for granted', () => {
   for (const l of all) {
     if (!/^reach/.test(l.k)) assert.doesNotMatch(l.says, /\b(snow\w*|sleet|ice|plough\w*|winter|spring|summer|the fall|furnace|scarf|mitts?|Christmas)\b/i, `${l.k}, ${l.manner}: ${l.says}`);

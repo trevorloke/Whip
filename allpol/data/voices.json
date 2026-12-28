@@ -1,8 +1,8 @@
 {
-  "about": "Stock lines (Appendix 4): what is said when a matter, or a person, has no line of its own. For each situation at least eight, one for each manner, some for one claim only. by: person (spoken) or page (told). First written for the two December fortnights; what is still to come is in tests/content/voices.test.js.",
+  "about": "Stock lines (Appendix 4): what is said when a matter, or a person, has no line of its own. Where a situation says only: invented, whoever speaks and whoever {member} stands for is an invented person. A real member has no mother, no sister and no late supper here: he is asked and argued with in public words, which G4 and G8 bring. For each situation at least eight, one for each manner, some for one claim only. by: person (spoken) or page (told). First written for the two December fortnights; what is still to come is in tests/content/voices.test.js.",
   "situations": {
     "count.asked": {
-      "about": "A member is asked where he stands, before he says what he wants.", "by": "person",
+      "about": "A member is asked where he stands, before he says what he wants.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "I'm where I was yesterday. It's you that keeps moving." },
         { "manner": "blunt", "says": "Against. Ask me something harder." },
@@ -15,7 +15,7 @@
       ]
     },
     "count.argue_yes": {
-      "about": "He has heard your reason, and it moves him.", "by": "person",
+      "about": "He has heard your reason, and it moves him.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "That's annoying. I had my mind made up, and it was comfortable." },
         { "manner": "blunt", "says": "Right. Nobody told me that part. Somebody should have." },
@@ -28,7 +28,7 @@
       ]
     },
     "count.argue_no": {
-      "about": "He has heard your reason, and it does not move him.", "by": "person",
+      "about": "He has heard your reason, and it does not move him.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "It's well put. So was the menu." },
         { "manner": "blunt", "says": "No. And you've had longer than the last one got." },
@@ -41,7 +41,7 @@
       ]
     },
     "count.promise_yes": {
-      "about": "He takes what you offered, and says what he will do for it.", "by": "person",
+      "about": "He takes what you offered, and says what he will do for it.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "All right. I'll be somewhere else on {day}. I'm often somewhere else." },
         { "manner": "blunt", "says": "Done. I do my half on {day}. I'll be watching for yours." },
@@ -54,7 +54,7 @@
       ]
     },
     "count.promise_no": {
-      "about": "It was the wrong thing to offer.", "by": "person",
+      "about": "It was the wrong thing to offer.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "I'm sure that somebody wants that. Have you tried the second floor?" },
         { "manner": "blunt", "says": "No use to me. Did anybody tell you what I asked for?" },
@@ -93,7 +93,7 @@
       ]
     },
     "refuse.bought": {
-      "about": "He will not be seen to gain by it.", "by": "person",
+      "about": "He will not be seen to gain by it.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "And what would I tell people it was for?" },
         { "manner": "blunt", "says": "Put that away. Now go." },
@@ -106,7 +106,7 @@
       ]
     },
     "refuse.pushed": {
-      "about": "He has been pushed too hard.", "by": "person",
+      "about": "He has been pushed too hard.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "That's three calls. I was coming around, after the second." },
         { "manner": "blunt", "says": "Push me once more and I'll move. The other way." },
@@ -119,11 +119,11 @@
       ]
     },
     "refuse.riding": {
-      "about": "His riding would not forgive him.", "by": "person",
+      "about": "His riding would not forgive him.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "I agree with you. I also have to buy my groceries in {place}." },
         { "manner": "blunt", "says": "They'd never have me back. Next." },
-        { "manner": "warm", "says": "If it was only me, I would. It's nine thousand people, and I know them." },
+        { "manner": "warm", "says": "If it was only me, I would. But I coached half of them in hockey." },
         { "manner": "formal", "says": "I gave an undertaking on the platform in {place}. It was a small platform. They heard." },
         { "manner": "sly", "says": "Find me one person in {place} who's for it, and I'll frame the photograph." },
         { "manner": "tired", "says": "I go home on Fridays. I'd like to go on doing it." },
@@ -145,7 +145,7 @@
       ]
     },
     "count.steady_yes": {
-      "about": "One of your own side, who was wavering, is steady again.", "by": "person",
+      "about": "One of your own side, who was wavering, is steady again.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "I'll be there. Somebody has to hold down the end of the bench." },
         { "manner": "blunt", "says": "I never said I wouldn't. I said I'd rather not." },
@@ -158,7 +158,7 @@
       ]
     },
     "count.steady_no": {
-      "about": "One of your own side is still wavering.", "by": "person",
+      "about": "One of your own side is still wavering.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "Tell the whip that I'm thinking. It'll be something to write down." },
         { "manner": "blunt", "says": "Don't count me. Then you won't be sorry." },
@@ -171,7 +171,7 @@
       ]
     },
     "count.favour": {
-      "about": "A friend pays back a favour.", "by": "person",
+      "about": "A friend pays back a favour.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "I wondered when you'd get around to it. Yes." },
         { "manner": "blunt", "says": "You turned up when I needed it. I'll turn up on {day}. That's us." },
@@ -184,7 +184,7 @@
       ]
     },
     "count.heard": {
-      "about": "What was heard of the other side. {other} is their fixer, {member} the one he went to see.", "by": "page",
+      "about": "What was heard of the other side. {other} is their fixer, {member} the one he went to see.", "by": "page", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "{other} was seen outside {member}'s door, admiring the door." },
         { "manner": "blunt", "says": "{other} has been to see {member}. It took an hour." },
@@ -223,7 +223,7 @@
       ]
     },
     "bells.yours": {
-      "about": "After the vote: the result is different because of you.", "by": "page",
+      "about": "After the vote: the result is different because of you.", "by": "page", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "Without you it goes the other way, {without}. That is all it says. It is enough." },
         { "manner": "blunt", "says": "You did this. Without you it was {without}." },
@@ -236,7 +236,7 @@
       ]
     },
     "bells.same": {
-      "about": "After the vote: you worked, and the result would have been the same.", "by": "page",
+      "about": "After the vote: you worked, and the result would have been the same.", "by": "page", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "Without you it was {without}. The same, only closer." },
         { "manner": "blunt", "says": "It would have gone that way without you. You did move {member}." },
@@ -444,7 +444,7 @@
       ]
     },
     "reach": {
-      "about": "How one person at your desk can reach a name on the count. {member} is the name.", "by": "page",
+      "about": "How one person at your desk can reach a name on the count. {member} is the name.", "by": "page", "only": "invented",
       "lines": [
         { "manner": "dry", "claim": "file", "says": "{He} has handed {member} the same paper every Tuesday for a year. Once, it was read." },
         { "manner": "blunt", "claim": "association", "says": "{His} sister runs {member}'s riding office. They talk on Sundays." },
