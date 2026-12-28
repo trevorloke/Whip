@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 14,
+    "records": 17,
     "share_alike": 0,
     "share_alike_ids": [],
     "share_alike_logos": 1,
@@ -19,7 +19,7 @@
       "photographs-share-alike": 0,
       "renders-textures": 14,
       "generated": 0,
-      "music-sound": 0,
+      "music-sound": 3,
       "party-logos": 4,
       "fonts": 4
     }
@@ -287,7 +287,110 @@
       "id": "music-sound",
       "title": "Music and sound",
       "note": "Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.",
-      "rows": []
+      "rows": [
+        {
+          "id": "desk-at-night",
+          "kind": "music",
+          "title": "The Desk at Night",
+          "author": "Composed for the project",
+          "source": "tools/audio/scores/desk_at_night.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: rendered from our own score with the sample sets listed under samples",
+          "date": null,
+          "files": [
+            "music/desk-at-night.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+              "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+              "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+              "licence": "MIT",
+              "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+              "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
+            },
+            {
+              "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
+              "author": "Alexander Holm",
+              "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
+              "licence": "CC BY",
+              "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
+              "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
+            }
+          ]
+        },
+        {
+          "id": "hill-1979",
+          "kind": "music",
+          "title": "The Hill, 1979",
+          "author": "Composed for the project",
+          "source": "tools/audio/scores/hill_1979.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: rendered from our own score with the sample sets listed under samples",
+          "date": null,
+          "files": [
+            "music/hill-1979.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+              "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+              "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+              "licence": "MIT",
+              "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+              "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
+            },
+            {
+              "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
+              "author": "Alexander Holm",
+              "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
+              "licence": "CC BY",
+              "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
+              "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
+            }
+          ]
+        },
+        {
+          "id": "wellington-street",
+          "kind": "music",
+          "title": "Wellington Street",
+          "author": "Composed for the project",
+          "source": "tools/audio/scores/wellington_street.py",
+          "licence": "Original to the project",
+          "licence_class": "original to the project",
+          "licence_url": null,
+          "our_file": "original to the project",
+          "changes": "none: rendered from our own score with the sample sets listed under samples",
+          "date": null,
+          "files": [
+            "music/wellington-street.mp3"
+          ],
+          "made_with": [
+            {
+              "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+              "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+              "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+              "licence": "MIT",
+              "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+              "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f"
+            },
+            {
+              "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
+              "author": "Alexander Holm",
+              "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
+              "licence": "CC BY",
+              "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
+              "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "party-logos",
@@ -421,6 +524,34 @@
           "date": null,
           "files": []
         }
+      ]
+    }
+  ],
+  "sample_sets": [
+    {
+      "name": "MuseScore General (MuseScore_General_Full.sf2, v0.2.1)",
+      "author": "S. Christian Collins, Michael Cowgill, Frank Wen and others",
+      "source": "Debian package musescore-general-soundfont-lossless 0.2.1-1",
+      "licence": "MIT",
+      "licence_note": "MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say",
+      "sha256": "59287cbb0f424ec76d1bc269eee40dfe0b02252588d72eb016b5d2382e710a8f",
+      "used_in": [
+        "desk-at-night",
+        "hill-1979",
+        "wellington-street"
+      ]
+    },
+    {
+      "name": "Salamander Grand Piano V3+20200602 (SF2 by FreePats)",
+      "author": "Alexander Holm",
+      "source": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz",
+      "licence": "CC BY",
+      "licence_note": "Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/)",
+      "sha256": "712d0e681efbe5203a8014e9b3e84168f1908c82f2f6fb13bd2c77d6d72c70b7",
+      "used_in": [
+        "desk-at-night",
+        "hill-1979",
+        "wellington-street"
       ]
     }
   ]

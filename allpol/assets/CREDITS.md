@@ -18,7 +18,7 @@ The game names real 1979 newspapers, magazines and broadcasters. Their nameplate
 
 ## In this build
 
-14 recorded items: 0 photographs, 0 photographs under share-alike, 14 renders and textures, 0 generated pictures, 0 pieces of music and sound.
+17 recorded items: 0 photographs, 0 photographs under share-alike, 14 renders and textures, 0 generated pictures, 3 pieces of music and sound.
 
 Share-alike: 0 of the recorded items are under a share-alike licence, and so is one party logo (`pc.png`).
 
@@ -65,7 +65,20 @@ None in this build.
 
 Composed and rendered for the game, with the sample sets each piece uses; outside recordings are listed with their own licences.
 
-None in this build.
+| Piece | What | Author | Source | Licence | Made with | Changes |
+|---|---|---|---|---|---|---|
+| `desk-at-night` | The Desk at Night | Composed for the project | `tools/audio/scores/desk_at_night.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
+| `hill-1979` | The Hill, 1979 | Composed for the project | `tools/audio/scores/hill_1979.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
+| `wellington-street` | Wellington Street | Composed for the project | `tools/audio/scores/wellington_street.py` | Original to the project | MuseScore General (MuseScore_General_Full.sf2, v0.2.1); Salamander Grand Piano V3+20200602 (SF2 by FreePats) | none: rendered from our own score with the sample sets listed under samples |
+
+### Sample sets
+
+The instruments are played from these sample sets. Each is listed once, with its author and its licence as its own notes state it.
+
+| Sample set | Author | Source | Licence | Used in |
+|---|---|---|---|---|
+| MuseScore General (MuseScore_General_Full.sf2, v0.2.1) | S. Christian Collins, Michael Cowgill, Frank Wen and others | Debian package musescore-general-soundfont-lossless 0.2.1-1 | MIT; its ensemble strings are from Versilian Studios Chamber Orchestra 2 Community Edition (CC0) and some parts are public domain, as its own notes say | `desk-at-night`, `hill-1979`, `wellington-street` |
+| Salamander Grand Piano V3+20200602 (SF2 by FreePats) | Alexander Holm | [freepats.zenvoid.org](https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz) | Creative Commons Attribution 3.0 (http://creativecommons.org/licenses/by/3.0/) | `desk-at-night`, `hill-1979`, `wellington-street` |
 
 ## Party logos
 

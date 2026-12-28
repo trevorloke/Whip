@@ -16,7 +16,8 @@
 //   date, tool, made, reviewed, reviewed_by
 //   includes              outside work inside our own (the photograph behind the rendered window): [{title, author, source,
 //                         licence, licence_name, licence_url, changes}], each under one of the four outside licences
-//   made_with             sample sets and models used, with their own licences as stated: [{name, author, source, licence, sha256}]
+//   made_with             sample sets and models used, with their own licences as stated: [{name, author, source, licence,
+//                         licence_note, sha256}]. The audio records call this list `samples`; both names are read.
 // A generated record also carries model, model_licence, checkpoint_sha256, prompt_hash, seed and two names in reviewed_by.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -61,6 +62,9 @@ export const fileNames = (rec) => {
   return out;
 };
 
+/** The sample sets and models a record says it was made with (`made_with`, or `samples` in the audio records). */
+export const madeWith = (rec) => (Array.isArray(rec.made_with) ? rec.made_with : Array.isArray(rec.samples) ? rec.samples : []);
+
 /** Everything wrong with one record, as plain sentences. An empty list means the record may be credited. */
 export function problems(rec, where = '') {
   const p = [];
@@ -88,7 +92,7 @@ export function problems(rec, where = '') {
     if (!OUTSIDE.includes(inc.licence)) p.push(at + `includes[${i}]: licence ${JSON.stringify(inc.licence)} is not public domain, CC0, CC BY or CC BY-SA`);
     else if (licenceClass(inc.licence_name) !== inc.licence) p.push(at + `includes[${i}]: licence_name ${JSON.stringify(inc.licence_name)} is not a ${inc.licence} licence`);
   }
-  for (const [i, m] of (Array.isArray(rec.made_with) ? rec.made_with : []).entries()) {
+  for (const [i, m] of madeWith(rec).entries()) {
     if (!has(m.name) || !has(m.licence)) p.push(at + `made_with[${i}] needs a name and a licence`);
   }
   return p;

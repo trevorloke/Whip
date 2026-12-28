@@ -12,13 +12,14 @@
 //   reviewers). One bad record stops the build and nothing is written.
 // - Groups, in order: photographs; photographs under share-alike; renders and textures; generated pictures; music
 //   and sound; then the two hand-written tables, party logos and fonts.
+// - Each distinct sample set a piece of music was rendered with is listed once, with its author and licence.
 // - The share-alike count is printed and written into both files.
 // - The real-people layer (assets/people/) is left out entirely while assets/people/index.json says it is disabled.
 // --check writes nothing and exits 1 when either file on disk differs from what would be written.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALLPOL, LICENCES, OUTSIDE, GENERATED, SHARE_ALIKE, problems, isShareAlike, peopleEnabled, readRecords, fileNames, pretty } from './lib.mjs';
+import { ALLPOL, LICENCES, OUTSIDE, GENERATED, SHARE_ALIKE, problems, isShareAlike, peopleEnabled, readRecords, fileNames, madeWith, pretty } from './lib.mjs';
 
 export const GROUPS = [
   { id: 'photographs', title: 'Photographs', note: 'Real photographs under public domain, CC0 or CC BY terms, as each source states them. Our cropped and graded files are offered under the terms shown.' },
@@ -48,7 +49,7 @@ function rowOf(e) {
     our_file: r.licence_of_our_file || null, changes: r.changes, date: r.date || null, files: fileNames(r),
   };
   if (Array.isArray(r.includes) && r.includes.length) row.includes = r.includes.map((i) => ({ title: i.title || null, author: i.author, source: i.source, licence: display(i.licence, i.licence_name), licence_class: i.licence, licence_url: i.licence_url || null, changes: i.changes }));
-  if (Array.isArray(r.made_with) && r.made_with.length) row.made_with = r.made_with.map((m) => ({ name: m.name, author: m.author || null, source: m.source || null, licence: m.licence, sha256: m.sha256 || null }));
+  if (madeWith(r).length) row.made_with = madeWith(r).map((m) => ({ name: m.name, author: m.author || null, source: m.source || null, licence: m.licence, licence_note: m.licence_note || null, sha256: m.sha256 || null }));
   if (r.licence === GENERATED) Object.assign(row, { model: r.model, model_licence: r.model_licence, checkpoint_sha256: r.checkpoint_sha256, prompt_hash: r.prompt_hash, seed: r.seed, reviewed_by: r.reviewed_by });
   return row;
 }
@@ -72,7 +73,7 @@ export function readStatic(file) {
 
 const cell = (s) => String(s ?? '').replace(/\s*\n\s*/g, ' ').replace(/\|/g, '/').trim() || 'not stated';
 const link = (text, url) => (url && /^https?:/.test(url) ? `[${cell(text)}](${url})` : cell(text));
-const sourceCell = (src) => { const s = String(src || ''); if (!/^https?:/.test(s)) return `\`${cell(s)}\``; const host = /commons\.wikimedia\.org/.test(s) ? 'Wikimedia Commons' : /loc\.gov/.test(s) ? 'Library of Congress' : /archive\.org/.test(s) ? 'Internet Archive' : new URL(s).hostname; return `[${host}](${s})`; };
+const sourceCell = (src) => { const s = String(src || ''); if (!/^https?:/.test(s)) return /^[\w./-]+$/.test(s) && /[./]/.test(s) ? `\`${s}\`` : cell(s); const host = /commons\.wikimedia\.org/.test(s) ? 'Wikimedia Commons' : /loc\.gov/.test(s) ? 'Library of Congress' : /archive\.org/.test(s) ? 'Internet Archive' : new URL(s).hostname; return `[${host}](${s})`; };
 
 function tableFor(group, rows) {
   const out = [];
@@ -83,7 +84,7 @@ function tableFor(group, rows) {
   }
   if (group.id === 'music-sound') {
     out.push('| Piece | What | Author | Source | Licence | Made with | Changes |', '|---|---|---|---|---|---|---|');
-    for (const r of rows) out.push(`| \`${r.id}\` | ${cell(r.title)} | ${cell(r.author)} | ${sourceCell(r.source)} | ${link(r.licence, r.licence_url)} | ${(r.made_with || []).map((m) => `${cell(m.name)} (${cell(m.licence)})`).join('; ') || 'nothing from outside'} | ${cell(r.changes)} |`);
+    for (const r of rows) out.push(`| \`${r.id}\` | ${cell(r.title)} | ${cell(r.author)} | ${sourceCell(r.source)} | ${link(r.licence, r.licence_url)} | ${(r.made_with || []).map((m) => cell(m.name)).join('; ') || 'nothing from outside'} | ${cell(r.changes)} |`);
     return out;
   }
   const outside = group.id.startsWith('photographs');
@@ -110,10 +111,14 @@ export function credits(assets = path.join(ALLPOL, 'assets')) {
   for (const e of entries) rows[groupOf(e)].push(rowOf(e));
   for (const k of Object.keys(rows)) rows[k].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   rows['party-logos'] = fixed.logos; rows.fonts = fixed.fonts;
+  // each distinct sample set once, with the pieces that use it
+  const sets = new Map();
+  for (const r of rows['music-sound']) for (const m of r.made_with || []) { if (!sets.has(m.name)) sets.set(m.name, { ...m, used_in: [] }); sets.get(m.name).used_in.push(r.id); }
+  const sampleSets = [...sets.values()].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const shareAlike = entries.filter((e) => isShareAlike(e.rec)).map((e) => e.rec.id).sort();
   const shareAlikeFixed = [...fixed.logos, ...fixed.fonts].filter((r) => /^CC BY-SA/i.test(r.licence)).map((r) => r.id);
   const counts = { records: entries.length, share_alike: shareAlike.length, share_alike_ids: shareAlike, share_alike_logos: shareAlikeFixed.length, groups: Object.fromEntries(GROUPS.map((g) => [g.id, rows[g.id].length])) };
-  const json = { v: 1, licences: LICENCES, people_layer: people, counts, groups: GROUPS.map((g) => ({ id: g.id, title: g.title, note: g.note, rows: rows[g.id] })) };
+  const json = { v: 1, licences: LICENCES, people_layer: people, counts, groups: GROUPS.map((g) => ({ id: g.id, title: g.title, note: g.note, rows: rows[g.id] })), sample_sets: sampleSets };
 
   const n = (k, one, many) => `${counts.groups[k]} ${counts.groups[k] === 1 ? one : many}`;
   const md = [fixed.before, '', '## In this build', '',
@@ -124,6 +129,11 @@ export function credits(assets = path.join(ALLPOL, 'assets')) {
   for (const g of GROUPS.filter((x) => !x.fixed)) {
     md.push(`## ${g.title}`, '', g.note, '');
     if (rows[g.id].length) md.push(...tableFor(g, rows[g.id]), ''); else md.push('None in this build.', '');
+    if (g.id === 'music-sound' && sampleSets.length) {
+      md.push('### Sample sets', '', 'The instruments are played from these sample sets. Each is listed once, with its author and its licence as its own notes state it.', '',
+        '| Sample set | Author | Source | Licence | Used in |', '|---|---|---|---|---|',
+        ...sampleSets.map((m) => `| ${cell(m.name)} | ${cell(m.author)} | ${sourceCell(m.source)} | ${cell(m.licence_note || m.licence)} | ${m.used_in.map((i) => `\`${i}\``).join(', ')} |`), '');
+    }
   }
   md.push(fixed.after, '', '## About this file', '', 'This file and `credits.json` are written by `allpol/tools/credits/build.mjs` from the record kept beside each asset (`items/<id>.json`) and from `allpol/assets/credits/static.md`. To change a credit, change the record and run the tool.', '');
   return { problems: [], json, md: md.join('\n'), counts };

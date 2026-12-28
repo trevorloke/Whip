@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { LICENCES, OUTSIDE, GENERATED, ORIGINAL, SHARE_ALIKE, RECORD_DIRS, problems, licenceClass, fileNames, isShareAlike, peopleEnabled, readRecords, pretty } from '../../tools/credits/lib.mjs';
+import { LICENCES, OUTSIDE, GENERATED, ORIGINAL, SHARE_ALIKE, RECORD_DIRS, problems, licenceClass, fileNames, madeWith, isShareAlike, peopleEnabled, readRecords, pretty } from '../../tools/credits/lib.mjs';
 import { credits, build, GROUPS, readStatic } from '../../tools/credits/build.mjs';
 
 const ALLPOL = fileURLToPath(new URL('../../', import.meta.url));
@@ -58,6 +58,7 @@ test('a record is refused for each thing the credits need and it lacks', () => {
   bad(generated({ licence: ORIGINAL }), /carries the licence "generated on our own machine"/);
   bad({ ...photo({ licence: ORIGINAL }), includes: [{ author: 'X', source: 'https://example.org', licence: 'CC BY-NC', changes: 'None' }] }, /includes\[0\]: licence/);
   bad({ ...photo(), made_with: [{ name: 'A sample set' }] }, /made_with\[0\] needs a name and a licence/);
+  bad({ ...photo(), samples: [{ licence: 'CC BY' }] }, /made_with\[0\] needs a name and a licence/);
   assert.ok(isShareAlike(photo())); assert.ok(!isShareAlike(generated()));
   assert.ok(isShareAlike({ licence: ORIGINAL, includes: [{ licence: 'CC BY-SA' }] }), 'a render with a share-alike photograph inside it counts');
 });
@@ -134,6 +135,8 @@ test('CREDITS.md and credits.json are exactly what the tool writes, a second run
   assert.equal(c.json.groups.find((g) => g.id === 'fonts').rows.length, 4);
   assert.equal(c.json.people_layer, false, 'the real-people layer is off');
   for (const h of ['## Photographs', '## Photographs under share-alike', '## Renders and textures', '## Generated pictures', '## Music and sound', '## Party logos', '## Fonts']) assert.ok(c.md.includes(`\n${h}\n`), h);
+  // every sample set a piece was rendered with is named in the credits, with its author where the record gives one
+  for (const e of readRecords(ASSETS)) for (const m of madeWith(e.rec)) { assert.ok(c.md.includes(m.name), `${e.name}: ${m.name} is credited`); if (m.author) assert.ok(c.md.includes(m.author), `${e.name}: ${m.author} is credited`); }
   assert.doesNotMatch(c.md, /portrait photo|photo credit/i);
   assert.doesNotMatch(c.md, /\b(19|20)\d\d-\d\d-\d\dT/, 'no build time in the file: the same records always give the same bytes');
 });
@@ -150,6 +153,8 @@ test('in a scratch library: each kind of record lands in its group, share-alike 
     includes: [{ title: 'The view', author: 'B. Photographer', source: 'https://commons.wikimedia.org/wiki/File:View.jpg', licence: 'CC BY-SA', licence_name: 'CC BY-SA 4.0', licence_url: 'https://creativecommons.org/licenses/by-sa/4.0', changes: 'Blurred behind the glass.' }] });
   put('portraits', generated());
   put('audio', { id: 'theme', files: ['theme.ogg'], title: 'The theme', author: 'AllPol project', source: 'tools/audio/theme.mjs', licence: ORIGINAL, changes: 'None', made_with: [{ name: 'A piano sample set', licence: 'CC BY 3.0', source: 'https://example.org/piano' }] });
+  // the audio chain lists its sample sets under `samples`: read the same way
+  put('audio', { id: 'sting', files: ['sting.mp3'], title: 'A sting', author: 'Composed for the project', source: 'tools/audio/scores/sting.py', licence: ORIGINAL, changes: 'None', samples: [{ name: 'A grand piano', author: 'A. Sampler', licence: 'CC BY', licence_note: 'Creative Commons Attribution 3.0', sha256: 'c'.repeat(64) }] });
   put('people', photo({ id: 'person-0001', title: 'A real person' }));
   mkdirSync(path.join(assets, 'people'), { recursive: true });
   writeFileSync(path.join(assets, 'people', 'index.json'), JSON.stringify({ v: 1, enabled: false, people: {} }));
@@ -162,13 +167,15 @@ test('in a scratch library: each kind of record lands in its group, share-alike 
   assert.deepEqual(rows['photographs-share-alike'], ['hill-summer']);
   assert.deepEqual(rows['renders-textures'], ['office-backbench']);
   assert.deepEqual(rows.generated, ['npc-0001']);
-  assert.deepEqual(rows['music-sound'], ['theme']);
+  assert.deepEqual(rows['music-sound'], ['sting', 'theme']);
   assert.equal(c.json.counts.share_alike, 2, 'the photograph and the render with a share-alike photograph inside it');
   assert.deepEqual(c.json.counts.share_alike_ids, ['hill-summer', 'office-backbench']);
   assert.doesNotMatch(c.md + JSON.stringify(c.json), /person-0001|A real person/, 'the people layer is left out while it is disabled');
   assert.match(c.md, /\| `office-backbench`, inside it \| The view \| B\. Photographer \|/);
   assert.match(c.md, /\| `npc-0001` \| An invented member \| An open model \| CreativeML Open RAIL-M \| `aaaaaaaaaaaa` \| prompt `bbbbbbbbbbbb`, seed 1979 \| A\. Reader, B\. Reader \|/);
-  assert.match(c.md, /A piano sample set \(CC BY 3\.0\)/);
+  assert.match(c.md, /\| A grand piano \| A\. Sampler \| not stated \| Creative Commons Attribution 3\.0 \| `sting` \|/, 'a sample set is listed once with its author and licence');
+  assert.match(c.md, /\| A piano sample set \| not stated \| \[example\.org\]\(https:\/\/example\.org\/piano\) \| CC BY 3\.0 \| `theme` \|/);
+  assert.deepEqual(c.json.sample_sets.map((m) => [m.name, m.used_in]), [['A grand piano', ['sting']], ['A piano sample set', ['theme']]]);
   assert.match(c.md, /\[CC BY-SA 3\.0\]\(https:\/\/creativecommons\.org\/licenses\/by-sa\/3\.0\) \| CC BY-SA 3\.0 \|/, 'the licence, then the licence of our own file');
 
   // twice: the second run writes nothing
