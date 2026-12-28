@@ -190,3 +190,52 @@ for (const width of [390, 1280]) {
     assert.deepEqual(problems, [], problems.join('\n'));
   });
 }
+
+// The live service refused every end-of-fortnight call with a 400 (December 2026), and the game wrote the turn from
+// its own engine without a word. Now the server asks once more in a plain form, and the game must take that answer.
+test('the end of a turn is still written by the game master when the service refuses the reply schema', { timeout: 300000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+    page.setDefaultTimeout(30000);
+    const problems = [];
+    page.on('console', (m) => { if (m.type() === 'error') problems.push(`console error: ${m.text()}`); });
+    page.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    const record = []; // what the browser's own network record holds for the end-of-turn call
+    page.on('response', (r) => { if (r.url().endsWith('/gm/world_turn')) record.push(r.text()); });
+    await page.goto(`http://127.0.0.1:${PORT}/allpol/?gm=auto&seed=7`);
+    await page.waitForFunction(() => globalThis.__ALLPOL__?.server?.ok === true);
+    await page.click('[data-action="new-game"]');
+    await page.waitForSelector('.ui-life');
+    await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((x) => x.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices, position: 'mp' }; });
+    await page.evaluate(() => { location.hash = '#new/full/5'; });
+    await page.waitForSelector('.ui-poster');
+    await page.click('[data-action="take-oath"]');
+    await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'));
+    await page.waitForFunction(() => globalThis.__ALLPOL__?.game?.gmStatus().mode === 'remote', null, { timeout: 20000 });
+
+    mock.markers = 'MOCK_400_SCHEMA';
+    const from = mock.requests.length;
+    await page.evaluate(() => { location.hash = '#office/end'; });
+    await page.click('[data-action="commit-week"]');
+    await page.waitForFunction(() => location.hash.startsWith('#wrap/'), null, { timeout: 60000 });
+    await page.waitForSelector('.ui-wrap');
+
+    const turns = mock.requests.slice(from).filter((r) => JSON.stringify(r.params.messages).includes('kind=\\"world_turn\\"'));
+    assert.deepEqual(turns.map((r) => Boolean(r.params.output_config.format)), [true, false], 'the enforced form, then the plain form');
+    const result = (await Promise.all(record)).join('').split('\n\n').find((b) => b.startsWith('event: result'));
+    const data = JSON.parse(result.slice(result.indexOf('{')));
+    assert.equal(data.valid, true);
+    assert.equal(data.refused_first.message, 'Schema is too complex for compilation.');
+    const state = await page.evaluate(() => JSON.stringify(globalThis.__ALLPOL__.game.state));
+    assert.ok(state.includes('The government counts heads; the opposition counts days.'), 'the game used the game master\'s turn');
+    assert.equal(await page.evaluate(() => globalThis.__ALLPOL__.game.gmStatus().mode), 'remote');
+    for (const text of [state, await page.evaluate(() => document.body.textContent)]) assert.doesNotMatch(text, /too complex for compilation|refused_first|invalid_request_error/, 'the reason is neither shown nor saved');
+    assert.deepEqual(problems, [], problems.join('\n'));
+  } finally { mock.markers = ''; await browser.close().catch(() => {}); }
+});
+
+test('no request to the mock upstream broke a documented rule of the real service', () => {
+  assert.ok(mock.requests.length > 0);
+  assert.deepEqual(mock.violations, []);
+});
