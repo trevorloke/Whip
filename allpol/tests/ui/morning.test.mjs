@@ -82,3 +82,19 @@ test('every word of the morning can be read, at both widths', T, async () => {
     assert.deepEqual(t.problems, []);
   } finally { await t.close(); }
 });
+
+test('the odd morning: a title is no name, a thing with a number for a word, and a page that says next to nothing', T, async () => {
+  const { morningHtml } = await import('../../ui/screens/morning.js');
+  const plain = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), under = (h) => [...h.matchAll(/<u>(.*?)<\/u>/g)].map((m) => m[1]);
+  const say = (d) => morningHtml({ story: 'A morning.', did: [{ more: 'He said more.', ...d }] });
+  assert.deepEqual(under(say({ name: 'Betty MacNeil', line: 'Mr. Gillis said grace at your supper,', because: 'because you were away.' })), ['Mr. Gillis said grace at your supper'], 'the deed opens the piece where the name is not in it, and not the title');
+  assert.deepEqual(under(say({ name: 'Rev. Peter Crowell', line: 'Mr. Crowell found the school himself,', because: 'because you told him no.' })), ['Mr. Crowell']);
+  assert.match(plain(morningHtml({ story: 'A morning.', bet: { aide: 'Gary Snook', right: true, line: 'It holds', of: 13 } })), /Gary was right\./);
+  assert.doesNotMatch(plain(morningHtml({})), /undefined|null|NaN/);
+  const t = await sit(at('first-fortnight'));
+  try {
+    // the two last keys are pressed on the sheet itself: no second sheet lies on it
+    assert.doesNotMatch(await t.page.evaluate(() => getComputedStyle(document.querySelector('.dk-am-go')).backgroundImage), /url/);
+    assert.deepEqual(t.problems, []);
+  } finally { await t.close(); }
+});

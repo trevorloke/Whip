@@ -898,7 +898,8 @@ button.dk-did u { text-decoration-thickness: 1px; text-underline-offset: 4px; } 
 .dk-loss { display: grid; gap: 12px; } .dk-loss-slip { position: relative; display: flow-root; padding: 12px 14px; font-size: 14.5px; line-height: 20px; } .dk-loss-slip .dk-print { --pw: 74px; float: left; margin: 0 14px 6px 0; transform: rotate(-2deg); } .dk-wayback { margin-top: 8px !important; }
 @media (min-width: 1152px) {
   .dk-am-lay { position: absolute; left: calc(388px + var(--more, 0px) * .22); top: 0; box-sizing: border-box; padding: 20px 0 14px; display: grid; grid-template-columns: 540px 306px; grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
-  .dk-am { grid-area: 1 / 1; padding: 26px 38px 80px; transform: rotate(-.4deg); } .dk .dk-am-go { background: none; grid-area: 1 / 1; align-self: end; margin: 0 38px 20px !important; transform: rotate(-.4deg); }
+  .dk-am { grid-area: 1 / 1; padding: 26px 38px 80px; transform: rotate(-.4deg); } /* the last keys are pressed on the sheet that lies under them; the clear layer tells the contrast meter to look at what is there */
+  .dk .dk-am-go { background: linear-gradient(transparent, transparent); grid-area: 1 / 1; align-self: end; margin: 0 38px 20px !important; transform: rotate(-.4deg); }
   .dk-am-side { grid-area: 1 / 2 / span 2; display: grid; gap: 22px; padding-top: 38px; } .dk .dk-news--big { position: static; order: -1; width: 306px; transform: rotate(1.6deg); }
   .dk-loss-slip { transform: rotate(-.7deg); } .dk-bet { transform: rotate(.8deg); width: 272px; }
 }

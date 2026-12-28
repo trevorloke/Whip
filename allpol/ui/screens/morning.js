@@ -38,13 +38,15 @@ const dot = (s) => { const t = String(s || '').trim(); return !t || /[.!?”"]$/
 const lineOf = (v) => (v && typeof v === 'object' ? v.line : v);
 const has = (v) => v != null && String(v).trim() !== '';
 
+/** The deed: up to the first stop or comma, and the stop after a title is none. */
+const deedOf = (line) => line.match(/^(?:\b(?:Mrs?|Ms|Dr|Rev|St|Hon)\.|[^.,])+/)?.[0] || '';
 /** The words that open somebody's piece: the name, where the line has it; the deed, where it has not. */
 function opener(d) {
   const line = dot(d.line).replace(/,\.$/, ','), why = has(d.because) ? dot(d.because) : '';
   const last = String(d.name || '').split(' ').pop().replace(/[^\p{L}’'-]/gu, ''), at = new RegExp(`(?:(?:Mr|Mrs|Miss|Dr|Rev)\\. )?(?:\\p{Lu}[\\p{L}.-]* )?${last}(?!\\p{L})`, 'u');
   const mark = (t) => { const m = last && t.match(at); return m ? `${esc(t.slice(0, m.index))}<u>${esc(m[0])}</u>${esc(t.slice(m.index + m[0].length))}` : ''; };
   const a = mark(line), b = a ? '' : mark(why);
-  return `<span class="dk-did-line">${a || (b ? esc(line) : has(d.more) ? line.replace(/^[^.,]+/, '\n').split('\n').map((t, k) => (k ? `<u>${esc(line.slice(0, line.length - t.length))}</u>${esc(t)}` : '')).join('') : esc(line))}${why ? ` <em>${b || esc(why)}</em>` : ''}</span>`;
+  return `<span class="dk-did-line">${a || (b ? esc(line) : has(d.more) ? `<u>${esc(deedOf(line))}</u>${esc(line.slice(deedOf(line).length))}` : esc(line))}${why ? ` <em>${b || esc(why)}</em>` : ''}</span>`;
 }
 /** One of those who did something about it: the print, the deed, and because. Their piece opens on the name. */
 function deed(d, i) {
@@ -77,7 +79,7 @@ export function morningHtml(m, { open = {}, onDesk = null } = {}) {
     </article>
     <div class="dk-am-side">
       ${loss(m)}
-      ${bet?.aide ? `<p class="dk-bet dk-sheet"><b>${esc(String(bet.aide).split(' ')[0])} was ${bet.right ? 'right' : 'wrong'}.</b> “${esc(bet.line)}”${has(bet.of) ? ` <span>Right ${esc(bet.of.replace(' of ', ' times of '))}.</span>` : ''}</p>` : ''}
+      ${bet?.aide ? `<p class="dk-bet dk-sheet"><b>${esc(String(bet.aide).split(' ')[0])} was ${bet.right ? 'right' : 'wrong'}.</b> “${esc(bet.line)}”${has(bet.of) ? ` <span>Right ${esc(String(bet.of).replace(' of ', ' times of '))}.</span>` : ''}</p>` : ''}
       ${news ? (open.news ? `<button type="button" class="dk-news dk-news--big" data-dk="news" data-focus-key="dk-news">${news}</button>` : `<div class="dk-news dk-news--big">${news}</div>`) : ''}
     </div>
     <p class="dk-am-go dk-sheet">${onDesk ? '<button type="button" class="k-key" data-dk="desk" data-focus-key="dk-desk">To your desk</button>' : ''}${open.more && has(m.more) ? `<button type="button" class="k-text" data-dk="rest" data-focus-key="dk-rest">${esc(m.more)}</button>` : ''}</p>
