@@ -232,3 +232,19 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - `ui/screens/week.js`: the key to the next turn no longer pulls back a player who has gone elsewhere while the game saves.
 - **The sound effects are heard**, all 47 kept (see the owner's notes). They play at their planned level now.
 - **A23, S1, S2, S4: `design/DESK.md` has changed.** The wide pictures of the desk are 1760 by 800 units, the first 1280 as they are; `newspaper` and `tag` are new; the crack of the plate has its place.
+
+## The lead has played the two December fortnights (28 December, 22:18 UTC; commit 90cf444 of S4)
+
+Both fortnights to the end at 1280, and at 390 as far as the count. **It is very good, and it must stay what it is.** The last name was called at 135 to 134, and the player stood up: that moment is why
+this game exists. Nothing below is a reason to rebuild anything. For S4's checker, the four players and the repair:
+
+1. **After a question that is answered "as you were told", the forecast must not move.** Mr. Saindon said what the card had said already ("It is as you were told: leaning to you"), and the line above went from "it is a tie, and the
+   government stands" to "falls by one". The next evening it was a tie again. Say what changed, or let the number stand.
+2. **Between the last evening and the bells, somebody was lost, and nobody says it.** "Stands by two" on Wednesday night, "stands by one" on Thursday. The evenings have a line "Since last night"; the bells need one too.
+3. **The same line about home twice on one desk.** The plate in the oven stood on two cards of the second desk, and the note on the refrigerator came back from the first. No line of a desk stands on it twice, and none of the
+   first desk comes back on the second. If the words don't reach, write two or three more in the same manner (data/matters/december.json).
+4. **"224 hours. None is spoken for."** stands in the diary when the evenings have been given to Mr. MacIsaac. Say it so that it is true: the evenings are his.
+5. **On a phone, four people stand three and one,** with a hole beside the fourth. Two and two.
+6. **The last page does not say that it is the last.** One line above "Begin again": that the two fortnights end here, and that what the player did is kept until somebody begins again.
+7. For a screen reader: the line that was read out last at the count stays in its place when the page changes, with the old forecast in it ("stands by two" beside a card that says "by one"). Empty it when the page changes.
+8. Look, and leave it if it is meant: the print of somebody who asks for the last time lies face down with the name on its back. I liked it very much. Does a newcomer understand that it can be turned?
