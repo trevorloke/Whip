@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { game, asPosition, getWorld } from './_helpers.js';
-import { weekDeeds, tellPeople } from '../../engine/deeds.js';
+import { weekDeeds, tellPeople, whoIs, cardLine } from '../../engine/deeds.js';
+import { settleLocalPeople } from '../../engine/creation.js';
 import { card, relOf } from '../../engine/npc.js';
 import { wordCount } from '../../engine/util.js';
 
@@ -133,6 +134,21 @@ test('a talk: how it ended, with the words that were said', async () => {
   // a quotation inside what was said does not break the sentence
   const p = say('no_change', 'How can I help?', 'You asked "How can I help". Put it in writing.');
   assert.ok(p.because.some((x) => x.includes('\'How can I help\'')), p.because.join(' | '));
+});
+
+test('a rival for the nomination is one only to somebody who holds a seat or seeks one', async () => {
+  for (const position of ['mp', 'candidate', 'senator', 'staffer', 'organiser', 'mla', 'mayor', 'lobbyist', 'union', 'business']) {
+    const g = await asPosition(position, 5);
+    const s = g.state, w = g.world, runs = ['mp', 'candidate'].includes(position);
+    // a player in any position may have chosen a riding, and then knows the people there
+    if (!s.player.people.local_rival) settleLocalPeople(s, w, w.ridingById['ON-061']);
+    const id = s.player.people.local_rival, name = card(s, w, id).name;
+    const all = [1, 2, 3, 4, 5].flatMap((step) => weekDeeds(s, w, { beats: [{ npc: id, step, text: `${name} is seen at every Legion supper` }] }).filter((x) => x.kind === 'beat'));
+    assert.equal(all.length, runs ? 5 : 0, `${position}: ${all.map((x) => x.because).join(' | ')}`);
+    const said = [whoIs(s, w, id), cardLine(s, w, id)].join(' | ');
+    if (runs) assert.match(said, /who wants your nomination/, position);
+    else { assert.doesNotMatch(said, /your nomination|until you stumble/, `${position}: ${said}`); assert.ok(whoIs(s, w, id).length > 3, position); }
+  }
 });
 
 test('a note that was not answered, and one that was', async () => {

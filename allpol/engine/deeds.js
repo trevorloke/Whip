@@ -41,6 +41,8 @@ const matter = (t) => (t ? `"${lowerOpen(String(t).replace(/[."\s]+$/, '').repla
 /** An outlet's name in a sentence: "the Toronto Sun", "The Globe and Mail", "Le Devoir", "CBC Television". */
 export const thePaper = (name) => (!name ? 'the paper' : /^(?:The|Le|La)\s|^(?:L['’]|CBC|CTV|Radio|Maclean|Saturday Night|Southam|Alberta Report)/.test(name) ? name : `the ${name}`);
 const dayOf = (wk) => longDate(weekStart(wk), false).replace(/ \d{4}$/, '');
+/** Does the player hold a seat in the House or seek one? Only then is anybody a rival for the player's nomination. */
+const runs = (p) => ['mp', 'candidate'].includes(p.position || 'mp');
 const HOME = { association_president: 'president of your riding association', treasurer_agent: 'treasurer of your riding association', legislative_assistant: 'your legislative assistant', constituency_staff: 'who runs your riding office', local_rival: 'who wants your nomination', family: 'your family', pmo_confidant: 'of the Prime Minister\'s Office' };
 
 // ------------------------------------------------------------------------------------------------ what was asked of the office
@@ -91,7 +93,7 @@ export function whoIs(state, world, id) {
   const p = state.player;
   if (id === state.government?.pm) return 'the Prime Minister';
   if (id === state.parties?.[p.party]?.leaderId) return 'your party\'s leader';
-  if (HOME[n.role]) return HOME[n.role];
+  if (HOME[n.role] && (n.role !== 'local_rival' || runs(p))) return HOME[n.role];
   const paper = world.outletById?.[n.outlet]?.name;
   if (n.kind === 'reporter' || n.role === 'local_editor') return n.role === 'local_editor' ? 'editor of the local paper' : paper ? `of ${thePaper(paper)}` : 'a reporter';
   return ministerTitle(state, world, id) || roleWords(String(roleOf(state, world, id) || n.roleLabel || '').split(';')[0].trim());
@@ -111,7 +113,7 @@ export function cardLine(state, world, id) {
   const n = card(state, world, id);
   if (!n) return '';
   const v = n.voice || {};
-  const register = truncWords(String(v.register || '').replace(/^[^:]{3,60}: /, ''), 24);
+  const register = truncWords(String(v.register || '').replace(/^[^:]{3,60}: /, '').replace(runs(state.player) ? /$^/ : / who wants your nomination\b.*$/, ''), 24);
   return [traitsOf(n).slice(0, 3).join(', ').replace(/_/g, ' '), register, v.tics?.[0]].filter(Boolean).join('; ');
 }
 const personOf = (state, world, id, kind) => {
@@ -215,7 +217,7 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
     if (items.length) add(id, 'patron', o.kind === 'done' ? 6.5 : 7, ({ he }) => ({ did: o.kind === 'done' ? 'has nothing left to ask of you this quarter' : 'has not had what you were asked for', because: [`${he} asked for this by the end of the quarter: ${items.slice(0, 2).join('; ')}`, o.kind === 'done' ? 'it was all done' : 'it was not done'] }));
   }
   for (const b of beats) {
-    const role = card(state, world, b.npc)?.role, why = BEAT_WHY[role]?.[(b.step || 1) - 1];
+    const role = card(state, world, b.npc)?.role, why = role === 'local_rival' && !runs(p) ? null : BEAT_WHY[role]?.[(b.step || 1) - 1];
     if (why) add(b.npc, 'beat', role === 'local_rival' ? 5 : 4, ({ he, his }) => ({ did: String(b.text || '').slice(card(state, world, b.npc).name.length).trim().replace(/\.$/, ''), because: [why({ he, his, open: (p.office?.requests || []).filter((x) => x.status === 'open').length, local: p.meters?.local ?? 50 })] }));
   }
   // the boards: whoever answered the player's own post there
