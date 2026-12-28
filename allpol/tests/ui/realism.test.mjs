@@ -69,24 +69,22 @@ test('the stage in the page: the same nodes after ten route changes, one scene e
     });
     real.add('title', await survey(page));
     const first = await survey(page);
-    assert.equal(first.stage.state, 'none', 'no picture yet: the stage is not shown');
-    // the title's picture slot: the photograph, loaded, with no drawing under it; and no drawn cut anywhere
     assert.equal(first.drawn['svg.pl-cut'], undefined, 'no drawn cut is left in a picture slot');
-    await page.waitForFunction(() => { const i = document.querySelector('.pr-title-pic img.pl-img'); return !i || (i.complete && i.naturalWidth > 0); });
-    const slot = await page.evaluate(() => { const f = document.querySelector('.pr-title-pic figure.pl'); return f ? { img: f.querySelector('img.pl-img').naturalWidth > 0, svg: !!f.querySelector('svg'), none: document.getElementById('stage').classList.contains('st-none') } : { none: document.getElementById('stage').classList.contains('st-none') }; });
-    assert.ok(slot.img ? !slot.svg && slot.none === false : slot.none === true, 'the slot shows a photograph, or it is not there and the stage has st-none');
+    // the title's picture: one photograph on the stage, loaded, behind the window the page leaves for it
+    await page.waitForFunction(() => { const i = document.querySelector('#stage .st-plate.is-up img'); return i && i.complete && i.naturalWidth > 0; });
     assert.deepEqual([...first.slots, ...first.doubled, ...first.returned, ...first.unlisted], [], 'no empty box, no broken picture, nothing drawn off the list');
+    assert.equal((await survey(page)).stage.state, 'picture', 'the title opens on its photograph');
     // the nodes: before the page, taking nothing, holding nothing focusable, painting nothing
     const nodes = await page.evaluate(() => {
       const s = document.getElementById('stage'), c = document.getElementById('curtain');
       globalThis.__nodes = { s, c, kids: [...s.children] };
-      return { kids: [...s.children].map((k) => `${k.tagName.toLowerCase()}.${k.className}`), next: c.nextElementSibling?.getAttribute('class'), root: document.getElementById('ui-root').previousElementSibling?.getAttribute('class'),
+      return { kids: [...s.children].map((k) => `${k.tagName.toLowerCase()}.${k.classList[0]}`), next: c.nextElementSibling?.getAttribute('class'), root: document.getElementById('ui-root').previousElementSibling?.getAttribute('class'),
         vis: [getComputedStyle(s).visibility, getComputedStyle(c).visibility], pos: [getComputedStyle(s).position, getComputedStyle(c).position], filters: ['engrave', 'ntsc'].map((id) => document.getElementById(id)?.tagName.toLowerCase()),
         defs: (() => { const r = document.querySelector('svg.st-defs').getBoundingClientRect(); return [r.width, r.height]; })(), sheets: [...document.styleSheets].map((x) => (x.href || '').split('/').pop()).slice(-2) };
     });
     assert.deepEqual(nodes.kids, ['div.st-plate', 'div.st-plate', 'canvas.st-weather', 'div.st-grade', 'div.st-grain']);
     assert.equal(nodes.root, 'st-defs', 'the filter definitions, then the page');
-    assert.deepEqual(nodes.vis, ['hidden', 'hidden'], 'nothing to show yet, so nothing is painted');
+    assert.deepEqual(nodes.vis, ['visible', 'hidden'], 'the photograph is up; the curtain is not drawn');
     assert.deepEqual(nodes.pos, ['fixed', 'fixed']);
     assert.deepEqual(nodes.filters, ['filter', 'filter'], '#engrave and #ntsc are defined');
     assert.deepEqual(nodes.defs, [0, 0], 'the definitions take no room');
@@ -186,17 +184,18 @@ test('with the three index files empty no slot is there: no picture, no drawing,
         real.check(`${name} @${width}`, sv);
         const st = await page.evaluate(() => ({
           figs: document.querySelectorAll('#ui-root .pl').length, imgs: document.querySelectorAll('#ui-root img').length,
-          none: document.getElementById('stage').classList.contains('st-none'),
+          none: document.getElementById('stage').classList.contains('st-none'), gap: document.querySelector('#ui-root .st-gap')?.getBoundingClientRect().height || 0,
           // the first sheet starts at the rail: nothing stands between the nameplate and the page but the page
           afterRail: (() => { const r = document.querySelector('.pr-plate'); return r ? (r.nextElementSibling?.getAttribute('class') || r.nextElementSibling?.tagName || 'nothing') : 'no rail'; })(),
         }));
         assert.equal(st.figs, 0, `${name} @${width}: no picture slot is there`);
         assert.equal(st.imgs, 0, `${name} @${width}: no <img> at all`);
         assert.equal(st.none, true, `${name} @${width}: the stage has st-none`);
-        assert.doesNotMatch(st.afterRail, /ui-hero|pr-hero|pl\b/, `${name} @${width}: the page starts at the rail`);
+        assert.doesNotMatch(st.afterRail, /\bpl\b/, `${name} @${width}: the page starts at the rail`);
+        assert.equal(st.gap, 0, `${name} @${width}: no height is kept for a shot`);
       };
       await stop('title');
-      assert.equal(await page.locator('.pr-title-pic').count(), 0, 'the title is its card alone');
+      assert.equal(await page.locator('.pr-title-rail .ui-wordmark').innerText(), 'AllPol', 'the title is its rail alone, on the leather');
       await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices }; });
       await page.evaluate(() => { location.hash = '#new/full/5'; });
       await page.waitForSelector('[data-action="take-oath"]');

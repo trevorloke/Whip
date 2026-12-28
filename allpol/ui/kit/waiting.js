@@ -5,6 +5,7 @@
 // itself, unless a round of the game is under way, in which case it waits for the player to say so.
 import { S, st, W, art, esc, who, prefs, setPref, weekOfLabel, PARTY, isoOf, gmMode } from '../core.js';
 import { calm } from './wire.js';
+import { hold, release, detailOf } from './stage.js';
 
 const STAGES = [
   { id: 'world', label: 'The world turns', sub: 'Prices, premiers, the news from abroad', upTo: 4 },
@@ -54,6 +55,8 @@ function headlines(sinceWeek) {
  */
 export function openWaiting(o = {}) {
   if (open) open.close();
+  // from End the turn until the report lands it is night, for the light and for the sound
+  hold('wait', detailOf(S, { phase: 'night', progress: 0 }));
   const d = document;
   const s0 = st();
   const startWeek = s0?.week || 0;
@@ -161,12 +164,14 @@ export function openWaiting(o = {}) {
   });
   el.addEventListener('keydown', (e) => { if (game.on && /^[1-5]$/.test(e.key)) { const p = parties[+e.key - 1]; if (p) answer(p); } });
   intro();
-  function close() {
-    if (closed) return; closed = true; timers.forEach(clearInterval); el.remove(); d.documentElement.classList.remove('is-waiting'); if (open === ctl) open = null;
+  // on: the player goes on to a new page, which brings its own light; otherwise the page under the sheet is drawn again
+  function close(on = false) {
+    if (closed) return; closed = true; release(); timers.forEach(clearInterval); el.remove(); d.documentElement.classList.remove('is-waiting'); if (open === ctl) open = null;
     behind.forEach((x) => { x.inert = false; x.removeAttribute('aria-hidden'); });
     try { if (before && before.isConnected) before.focus({ preventScroll: true }); } catch { /* gone */ }
+    if (on !== true && S.render) { S.keepScroll = true; S.render(); }
   }
-  function leave() { const f = go; close(); if (f) f(); }
+  function leave() { const f = go; close(true); if (f) f(); }
   const ctl = {
     progress(p) {
       const n = Number(p?.step) || 0;

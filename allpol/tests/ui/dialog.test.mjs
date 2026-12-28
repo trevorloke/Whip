@@ -50,7 +50,7 @@ for (const width of [390, 1280]) {
       assert.equal(await page.evaluate(() => !!document.activeElement?.closest('.pr-dialog')), true, 'Shift+Tab stays inside the sheet');
       // the sheet fits the screen and reads at AA in both looks
       for (const look of ['poster', 'night']) {
-        await page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', lk); }, look);
+        await page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('light', lk === 'night' ? 'lamp' : 'day'); }, look);
         await page.evaluate(() => Promise.all(document.querySelector('.pr-dialog').getAnimations().map((a) => a.finished)));
         const box = await page.locator(sheet).boundingBox();
         assert.ok(box.x >= 0 && box.x + box.width <= width + 0.5, `the sheet fits a ${width}px screen`);
@@ -60,7 +60,7 @@ for (const width of [390, 1280]) {
         assert.deepEqual(bad.map((f) => `${f.text} ${f.fg} on ${f.bg} ${f.ratio}`), [], `the sheet reads at AA (${look})`);
         assert.equal(r.overflow, null, 'no sideways scroll with the sheet open');
       }
-      await page.evaluate(async () => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', 'poster'); });
+      await page.evaluate(async () => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('light', 'day'); });
       await page.click('[data-dialog-cancel]');
       await page.waitForSelector(sheet, { state: 'detached' });
       assert.equal(await page.evaluate(() => document.activeElement?.dataset.action), 'party-leave', 'focus returns to the key that asked');
@@ -106,11 +106,13 @@ test('telegram strips: one at a time under the header, queued, read at AA, clear
     assert.equal(await page.locator('.ui-toast:not(.is-out)').count(), 1, 'one strip on screen at a time');
     assert.match(await page.locator('.ui-toast:not(.is-out)').innerText(), /First telegram/);
     // the lane hangs under the header, not over the bottom of the page
-    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = (document.querySelector('.ui-wire') || document.querySelector('.ui-hero, .pr-plate')).getBoundingClientRect(); return { top: s.top, under: h.bottom, right: s.right, left: s.left }; });
+    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = (document.querySelector('.ui-wire') || document.querySelector('.pr-plate')).getBoundingClientRect(); return { top: s.top, under: h.bottom, right: s.right, left: s.left }; });
     assert.ok(pos.top >= Math.min(pos.under, 844) - 1 && pos.top < 500, `the strip hangs under the header (${JSON.stringify(pos)})`);
     assert.ok(pos.left >= 0 && pos.right <= 390.5, 'the strip fits the screen');
     for (const look of ['poster', 'night']) {
-      await page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', lk); }, look);
+      await page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('light', lk === 'night' ? 'lamp' : 'day'); }, look);
+      // the strip fades from one light to the other: it is read when it has arrived
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.target?.closest?.('#ui-toasts')).map((a) => a.finished)).catch(() => {}));
       const r = await audit(page, { maxHeight: 844 });
       assert.deepEqual(r.failures.filter((f) => /ui-toast/.test(f.path)).map((f) => `${f.text} ${f.fg} on ${f.bg} ${f.ratio}`), [], `the strip reads at AA (${look})`);
     }

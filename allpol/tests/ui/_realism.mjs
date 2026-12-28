@@ -56,6 +56,8 @@ export const GONE = [
   // V1b: no drawn cut in a picture slot, no drawn face, no code-drawn cartoon, and none of the boxes that held them
   // (the Speaker figure in the seating plan is still a drawn head: it is on the list above until V6)
   'svg.pl-cut', 'svg.ap-cari:not(.ap-speaker *)', 'svg.ap-cartoon', 'svg.ap-cartoon-head', '.ap-face-img', '.ui-tile', '.pl-tile', '.np-inset', '.pr-frame', '.ap-poster', '.ap-builder',
+  // V2: the page's one large picture is on the stage behind it, so no band of its own hangs in the page
+  '.ui-hero', '.pr-hero', '.pr-title-pic', '.pr-board-banner', '.pr-office-plate', '.pr-endturn-band',
 ];
 
 /* istanbul ignore next: runs in the browser */
@@ -120,7 +122,7 @@ function look({ printed, drawn, gone }) {
   };
   out.sideways = document.documentElement.scrollWidth > innerWidth;
   // picture slots (the pictures seam): a slot shows one photograph and no drawing, a loaded picture is not broken,
-  // no band or frame is left standing empty, and #stage carries st-none exactly when the screen holds no stage slot
+  // no band or frame is left standing empty, and #stage carries st-none exactly when the screen has no shot
   const slots = [];
   const figs = [...document.querySelectorAll('#ui-root figure.pl, #ui-root div.pl')];
   for (const f of figs) {
@@ -129,12 +131,16 @@ function look({ printed, drawn, gone }) {
     else if (imgs[0].complete && imgs[0].naturalWidth === 0) slots.push(`${pathOf(f)}: a broken picture (${imgs[0].currentSrc || imgs[0].src})`);
     if (f.querySelector('svg')) slots.push(`${pathOf(f)}: a drawing in a picture slot`);
   }
-  for (const box of document.querySelectorAll('#ui-root [data-pl-wrap], #ui-root .pr-hero, #ui-root .pr-title-pic, #ui-root .sb-plateband, #ui-root .ui-wrap-band, #ui-root .pl-inset, #ui-root .pr-dossier-plate, #ui-root .np-pic, #ui-root .np-cv-pic, #ui-root .sb-tv-backdrop, #ui-root .sb-tv-anchor, #ui-root .ap-fp-cartoon, #ui-root .ui-toonbox, #ui-root .ui-cartoon, #ui-root .pr-portrait, #ui-root .ap-news-photo, #ui-root .ap-thumb-photo, #ui-root .ap-story-photo')) {
+  for (const box of document.querySelectorAll('#ui-root [data-pl-wrap], #ui-root .sb-plateband, #ui-root .ui-wrap-band, #ui-root .pl-inset, #ui-root .pr-dossier-plate, #ui-root .np-pic, #ui-root .np-cv-pic, #ui-root .sb-tv-backdrop, #ui-root .sb-tv-anchor, #ui-root .ap-fp-cartoon, #ui-root .ui-toonbox, #ui-root .ui-cartoon, #ui-root .pr-portrait, #ui-root .ap-news-photo, #ui-root .ap-thumb-photo, #ui-root .ap-story-photo')) {
     if (!box.querySelector('img')) slots.push(`${pathOf(box)}: an empty picture box`);
   }
   for (const img of document.querySelectorAll('#ui-root img.ap-print')) if (img.complete && img.naturalWidth === 0) slots.push(`${pathOf(img)}: a broken print`);
-  const shotUp = figs.some((f) => f.matches('figure.pl[data-plate]:not([data-optional])'));
-  if (stage && stage.classList.contains('st-none') === shotUp) slots.push(`#stage ${shotUp ? 'carries st-none though a stage picture is up' : 'lacks st-none though no stage picture is up'}`);
+  // the page's shot (ui/kit/director.js): one photograph at most, never a drawing, and no height kept for one that is not there
+  const cut = document.documentElement.dataset.shot || 'none', gap = document.querySelector('#ui-root .st-gap');
+  if (stage && stage.classList.contains('st-none') !== (cut === 'none')) slots.push(`#stage ${cut === 'none' ? 'lacks st-none though this screen has no shot' : `carries st-none though this screen has a ${cut} shot`}`);
+  if (stage?.querySelector('svg')) slots.push('#stage: a drawing behind the page');
+  if (cut === 'none' && gap && gap.getBoundingClientRect().height > 0) slots.push('.st-gap: an empty band where no shot stands');
+  if (cut === 'none' && plates.some((p) => p.querySelector('img'))) slots.push('#stage: a picture is kept though this screen has no shot');
   out.slots = slots;
   // people: nobody's name is set twice in one row (a name object beside the same name in type)
   const doubled = [];

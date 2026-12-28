@@ -1,6 +1,7 @@
 /* Motion (style bible 9). Loaded last. Motion means a result arriving: one reveal per screen, played once per event,
-   with a visible Skip on staged reveals; nothing loops except the on-air dot; under reduced motion (the system
-   preference or Settings, html.is-reduced) the final state is drawn directly. JS mirror: ui/kit/motion.js MOTION. */
+   with a visible Skip on staged reveals; nothing on the page loops (looping and ambient motion belongs to #stage and
+   to .tube, ui/styles/stage.css); under reduced motion (the system preference or Settings, html.is-reduced) the final
+   state is drawn directly. JS mirror: ui/kit/motion.js MOTION. */
 :root {
   --m-press: 120ms; --m-sheet: 160ms; --m-page: 160ms; --m-enter: 240ms; --m-front: 320ms; --m-stamp: 140ms;
   --m-bar: 600ms; --m-count: 1100ms; --m-flap: 60ms; --m-stagger: 60ms; --m-burst: 1200ms; --m-picture: 320ms;
@@ -33,8 +34,8 @@
 @keyframes m-burst-turn { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 .ui-burst.is-still, .ui-burst.is-still .ui-burst-rays { animation: none; }
 
-/* nothing loops: the title and hero rays stand still (the on-air dot is the one exception, in studio.css) */
-.ui-hero-rays, .ui-title-rays { animation: none; }
+/* nothing on the page loops: an older loop stands still, lit (tests/art/motion.test.js reads this list) */
+.ui-hero-rays, .ui-title-rays, .ui-typing i, .ui-waiting-stages ol li.is-now::before, .ui-live-dot, .sb-glyph--bc_onair svg, .ap-onair, .ap-ticker-track, .ap-caret { animation: none; }
 
 /* pictures fade in over their drawn fallback without moving anything */
 .pl > .pl-img { animation-duration: var(--m-picture); }

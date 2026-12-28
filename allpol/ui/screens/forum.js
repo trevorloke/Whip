@@ -15,7 +15,7 @@ import { actionsPanel, tripPanel, arrivalsPanel } from '../forum/institutions.js
 import { instrument } from '../forum/instruments.js';
 import { INST_BY_ID, INSTITUTIONS, homeBase } from '../bridge.js';
 import { confirmDialog } from '../kit/dialog.js';
-import { boardHead } from '../forum/boardhead.js';
+import { boardHead, boardPlateId } from '../forum/boardhead.js';
 import { ridingPicture } from '../kit/liveslots.js';
 import { swingNoise } from '../kit/board.js';
 import { catBand } from '../forum/places.js';
@@ -192,6 +192,8 @@ function ctxLite() {
 const crumbs = (trail) => K.crumbs(trail);
 
 // ------------------------------------------------------------------------------------------------ a thread
+/** A board's place, named for the director: a thread and a new thread are read at the board they stand on. */
+const placeShot = (id) => art.shot((id === 'riding' && ridingPicture()?.id) || boardPlateId(id, BOARDS[id]?.cat));
 function threadView(id, pageArg) {
   const t = findThread(id);
   if (!t) return `<section class="ui-panel"><h2>That thread has gone.</h2><p>It may belong to an earlier week. <a href="#index">Back to the index</a></p></section>`;
@@ -213,7 +215,7 @@ function threadView(id, pageArg) {
   const panels = [t.slot && t.board !== 'qp' ? slotPanel(t.slot) : '', t.vote ? votePanel(t.vote) : '', t.scrum ? scrumPanel(t) : '', t.venue ? venuePanel(t) : '', t.trip && !lock ? tripPanel(t) : '', t.arrivals && !lock ? arrivalsPanel(t) : ''].join('');
   const composer = t.locked ? '' : kinds.length ? composerHtml(`t:${t.id}`, kinds, { threadId: t.id }) : lock ? `<p class="ui-lockline">${art.icon('lock', { size: 14 })} ${esc(lock)}</p>` : '';
   const tools = `<div class="ui-ftools"><button type="button" class="ui-btn ui-btn--small" data-action="mark-unread" data-thread="${esc(t.id)}" data-board="${esc(t.board)}">Mark unread</button><a class="ui-btn ui-btn--small" href="#unread">What's new</a>${t.inst && !t.trip && !t.arrivals && !lock ? `<a class="ui-btn ui-btn--small ui-btn--gold" href="#board/${esc(t.board)}">What you can do here ›</a>` : ''}</div>`;
-  return `${panels}${html}${tools}${composer}`;
+  return `${placeShot(t.board)}${panels}${html}${tools}${composer}`;
 }
 // post ids are rebuilt with the forum; a post's place in its thread is what stays put
 // a hear-hear is keyed by the post's content (its author and words), so it stays with the post when a thread changes
@@ -363,7 +365,7 @@ function composePage(boardId) {
   const lock = b.lock?.(c);
   const kinds = lock ? [] : (b.kinds?.(c) || []);
   const want = S.route.args[1];
-  return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: boardName(boardId), href: `#board/${boardId}` }, { label: 'New thread' }])}${lock ? `<p class="ui-lockline">${esc(lock)}</p>` : kinds.length ? composerHtml(`b:${boardId}`, kinds, { board: boardId }, { kind: want }) : '<p class="ui-panel">Nothing to post on this board this week.</p>'}`;
+  return `${placeShot(boardId)}${crumbs([{ label: 'AllPol', href: '#index' }, { label: boardName(boardId), href: `#board/${boardId}` }, { label: 'New thread' }])}${lock ? `<p class="ui-lockline">${esc(lock)}</p>` : kinds.length ? composerHtml(`b:${boardId}`, kinds, { board: boardId }, { kind: want }) : '<p class="ui-panel">Nothing to post on this board this week.</p>'}`;
 }
 function readForm(form) {
   const get = (f) => form.querySelector(`[data-comp="${f}"]`);

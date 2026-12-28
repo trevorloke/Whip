@@ -1,6 +1,6 @@
 // AllPol client: boot, the hash router, the forum chrome (header, ticker, tabs, side panel), and the global
 // click delegation. Screens live in ui/screens/*.js and export render(args) → html and optionally mount(el, args).
-import { S, g, st, W, art, esc, prefs, setPref, applyPrefs, toast, clearToasts, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer, isoOf } from './core.js';
+import { S, g, st, W, art, esc, setPref, applyPrefs, toast, clearToasts, touch, weekOfLabel, turnOfLabel, who, gmMode, gmLabel, checkServer } from './core.js';
 import { closeDialog } from './kit/dialog.js';
 import { loadWorld, loadGame, listSaves } from '../engine/api.js';
 import * as title from './screens/title.js';
@@ -22,14 +22,14 @@ import { resetStory } from './screens/story.js';
 import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
-import { heroScene, heroMood } from './kit/scene.js';
-import { loadPlates, loadPeople, installPlateErrors, markShot } from './kit/plate.js';
+import { loadPlates, loadPeople, installPlateErrors, markPictures } from './kit/plate.js';
 import { card } from '../engine/npc.js';
 import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml, mountWire } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
 import { mountCharts } from './kit/charts.js';
 import * as stage from './kit/stage.js';
+import * as director from './kit/director.js';
 
 // ------------------------------------------------------------------------------------------------ routes
 // '#index', '#board/<id>', '#thread/<id>/<page>', '#person/<id>', '#pm', '#pm/<id>', '#news', ...
@@ -121,12 +121,14 @@ export async function render() {
     if (inGame) { try { openWeek(); } catch (e) { console.warn('plan', e); } }
     let body;
     try { body = mod.render({ sub, args: S.route.args }); } catch (e) { console.error(e); body = `<section class="ui-panel ui-error"><h2>Something went wrong drawing this page.</h2><p>${esc(e.message)}</p><p><a href="#index">Back to the forum</a></p></section>`; }
-    root.innerHTML = inGame ? shell(body) : `<main class="ui-plain" id="ui-main">${body}</main>`;
+    root.innerHTML = inGame ? shell(body) : mod.whole ? `<main class="ui-whole" id="ui-main">${body}</main>` : onDesk(`<header class="st-rail g-rail"><a href="#title" aria-label="AllPol: the title screen">AllPol</a></header><main class="ui-plain" id="ui-main">${body}</main>`);
     root.dataset.route = S.route.name;
     // where the player is now, for the plates, the light and the sound (sent only when the scene changes)
     stage.scene(stage.sceneOf(S), stage.detailOf(S));
-    // a stage slot shows its photograph in the page, or the stage says there is no shot (st-none)
-    markShot();
+    // the shot behind the page, and how the player arrives at it (a new page starts at its top)
+    if (!S.keepScroll) window.scrollTo(0, 0);
+    director.sync({ fresh: !S.keepScroll });
+    markPictures();
     if (mod.mount) { try { await mod.mount(root, { sub, args: S.route.args }); } catch (e) { console.error(e); } }
     if (inGame) mountShell(root);
     mountCharts(root);
@@ -146,6 +148,12 @@ export async function render() {
   } finally { rendering = false; }
   if (again) { again = false; S.keepScroll = true; await render(); }
 }
+
+/**
+ * The page lies on the desk, and the desk under the shot: the gap is the height the shot takes (none without one),
+ * and everything from the rail down is one piece of leather that passes over the photograph as the page is scrolled.
+ */
+const onDesk = (html) => `<div class="st-gap" aria-hidden="true"></div><div class="m-desk" data-rise><i class="m-leather" aria-hidden="true"></i>${html}</div>`;
 
 // One page, one level-one heading: the page's own title. Mastheads and boards drawn inside a page step down to
 // level two; a page that draws no h1 lends that level to its first heading.
@@ -184,40 +192,34 @@ function shell(body) {
   const parl = s.flags?.govt_defeated ? 'Parliament dissolved' : `The ${ordinalNum(s.parliament || 31)} Parliament`;
   const hours = s.phase === 'open' ? `<a href="#office"><b>${esc(left)} h</b> free a week</a>` : '<a href="#wrap">the turn is done</a>';
   const tools = `<div class="ui-hero-tools"><a class="ui-iconbtn ui-homebtn" href="#title" aria-label="Home menu: continue, load, new game">${art.icon('house', { size: 18 })}<span class="ui-long">Home</span></a><a class="ui-iconbtn ui-setbtn" href="#settings" aria-label="Settings">${art.icon('gear', { size: 18 })}<span class="ui-long">Settings</span></a></div>`;
-  // the poster header belongs to the forum index; every other page carries a slim nameplate so the page starts at once
   const poster = cur === 'index';
-  // one nameplate on every screen; the index alone hangs the season's picture under it
+  // one nameplate on every screen: the solid edge between the shot above it and the sheet below
   const plateHead = `<header class="pr-plate"><a class="pr-plate-mark" href="#index" aria-label="AllPol: the forum index">AllPol</a>
     <p class="pr-plate-folio"><span>${esc(turnOfLabel(s.week))}</span> <span><span class="pr-l">${esc(parl)}</span><span class="pr-s">${esc(parl.replace(/^The /, ''))}</span></span> <span><span class="pr-l">${esc(sits)}</span><span class="pr-s">${desk.sitting ? 'Sitting' : 'Recess'}</span></span> <span class="pr-plate-hours">${hours}</span></p>
     ${tools}</header>`;
-  // the picture is there or the band is not: with no photograph for the season and hour the page starts at the rail
-  const shot = poster ? heroScene({ plate: true, mood: heroMood({ month: Number(String(isoOf(s.week, 2)).slice(5, 7)) - 1, sitting: !!desk.sitting, night: !!s.ending || prefs.theme === 'night' }) }) : '';
-  const head = shot
-    ? `${plateHead}<header class="ui-hero pr-hero pr-hero--band${desk.sitting ? ' is-sitting' : ''}" aria-label="${esc(`${parl}, Ottawa`)}">${shot}</header>`
-    : plateHead;
   // the margin: beside the page on a wide screen. On a narrow one only the index carries it whole; every other page
   // gets a slim strip (hours, what is on the desk, End the turn) that opens it as a drawer.
   // a stage screen (election night, a by-election, a division, the campaign and the convention floor) gives up the
   // margin at every width: the slim strip carries it, and the page runs to 1200px on the studio ground
-  const stage = STAGE.has(cur) || (cur === 'news' && S.route.args?.[0] === 'tv');
+  const wide = STAGE.has(cur) || (cur === 'news' && S.route.args?.[0] === 'tv');
   // on a wide screen a stage keeps the margin as a full-width bar above the page (the same cards as the rail, in a
   // row); on a narrow screen every page but the index gets the strip
   const drawer = isNarrow() && !poster;
-  const railbar = stage && !drawer;
+  const railbar = wide && !drawer;
   const n = deskCount();
   const end = s.ending ? '<a class="ui-btn pr-strip-end" href="#end">How it ends</a>' : s.phase !== 'open' ? `<a class="ui-btn pr-strip-end" href="#wrap/${s.week}">The turn in review</a>` : '<a class="ui-btn pr-strip-end" href="#office/end">End the turn</a>';
   const strip = drawer ? `<div class="pr-strip" role="group" aria-label="This turn">${s.phase === 'open' && !s.ending ? `<a class="pr-strip-hours" href="#office" title="Plan the turn in My Office"><b>${esc(left)}</b> h free</a>` : ''}<button type="button" class="pr-strip-desk" data-action="margin" aria-expanded="false" aria-controls="pr-drawer">${n ? `<b>${n}</b> on your desk` : 'This turn'}<span class="pr-caret" aria-hidden="true">▾</span></button>${end}</div>
   <aside class="ui-side pr-drawer" id="pr-drawer" aria-label="This turn" hidden></aside>` : '';
-  return `<a class="ui-skip" href="#ui-main">Skip to content</a>
-  ${head}
+  return `<a class="ui-skip" href="#ui-main">Skip to content</a>${onDesk(`
+  ${plateHead}
   ${wireHtml(wire, { fallback: `${turnOfLabel(s.week)} · ${desk.sessionLabel}` })}
   <nav class="ui-tabs" aria-label="Main">${tabs.map(([id, label, ic, short, tip]) => id === 'more'
     ? `<button type="button" class="ui-tab${active(id) ? ' is-on' : ''}" data-action="more" aria-expanded="false" aria-controls="ui-more" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span></button>`
     : `<a class="ui-tab${active(id) ? ' is-on' : ''}" href="#${id}"${active(id) ? ' aria-current="page"' : ''} aria-label="${label}" title="${esc(tip)}">${art.icon(ic, { size: 18 })}<span class="ui-tab-l">${label}</span><span class="ui-tab-s" aria-hidden="true">${short}</span>${badge(id)}</a>`).join('')}</nav>
   <div class="ui-more" id="ui-more" hidden><a href="#rolodex">${art.icon('people', { size: 16 })} Who's who: the Rolodex</a><a href="#career">${art.icon('ladder', { size: 16 })} Career &amp; milestones</a>${s.player.position === 'media' ? '' : `<a href="#party">${art.icon('handshake', { size: 16 })} Your party</a>`}<a href="#live">${art.icon('microphone', { size: 16 })} On now: live events</a><a href="#convention">${art.icon('rosette', { size: 16 })} The party conventions</a><a href="#pulse">${art.icon('map', { size: 16 })} Polls &amp; the map</a><a href="#chamber">${art.icon('mace', { size: 16 })} The chamber</a><a href="#unread">${art.icon('bell', { size: 16 })} What's new</a><a href="#search/">${art.icon('eye', { size: 16 })} Search the forum</a><a href="#title">${art.icon('house', { size: 16 })} Home menu: save, export, restart, a new character</a><a href="#settings">${art.icon('gear', { size: 16 })} Settings</a></div>
   ${strip}${railbar ? `<aside class="ui-side is-slim pr-railbar" aria-label="This turn">${side({ full: false })}</aside>` : ''}
-  <div class="ui-layout${drawer || railbar ? ' is-single' : ''}${stage ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer || railbar ? '' : `<aside class="ui-side${poster ? '' : ' is-slim'}" aria-label="This turn">${side({ full: poster })}</aside>`}</div>
-  <footer class="ui-foot"><p><a href="#settings">Credits, privacy and settings</a></p></footer>`;
+  <div class="ui-layout${drawer || railbar ? ' is-single' : ''}${wide ? ' ui-layout--stage' : ''}"><main class="ui-main" id="ui-main" tabindex="-1">${body}</main>${drawer || railbar ? '' : `<aside class="ui-side${poster ? '' : ' is-slim'}" aria-label="This turn">${side({ full: poster })}</aside>`}</div>
+  <footer class="ui-foot"><p><a href="#settings">Credits, privacy and settings</a></p></footer>`)}`;
 }
 /** True on a screen too narrow to carry the margin beside the page (the shell is drawn again when this changes). */
 const NARROW = '(max-width: 999px)';
@@ -301,6 +303,7 @@ export async function boot() {
   applyPrefs();
   // the shot's height in px (never raw vh in a style sheet), and the hook that holds the stage still for a test
   stage.setShot(); addEventListener('resize', stage.setShot); globalThis.__allpolFreeze = stage.freeze;
+  director.start();
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { applyPrefs(); });
   // the margin moves between the side of the page and the drawer as the window crosses the narrow width
   matchMedia(NARROW).addEventListener?.('change', () => { if (S.game) { S.keepScroll = true; render(); } });

@@ -173,13 +173,14 @@ export async function audit(page, { maxHeight = 15000, families = null, bodyText
   const overflow = first.overflow;
   let res = first;
   const needPixels = first.nodes.some((n) => n.how === 'pixels');
-  let png = null;
+  let png = null, off = [0, 0]; // where the window stands on the page when its pixels are taken (a window made as tall as the page stands at its top)
   if (needPixels) {
     // one tall viewport so the boxes measured and the pixels painted are the same layout
     const tall = Math.min(maxHeight, Math.max(vp.height, first.height));
     await page.setViewportSize({ width: vp.width, height: tall });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     res = await page.evaluate(walk, bodyText);
+    off = await page.evaluate(() => [scrollX, scrollY]);
     const tag = await page.addStyleTag({ content: NO_TEXT });
     png = decodePng(await page.screenshot({ type: 'png', caret: 'hide' }));
     // the colours come back while transitions are still off: a control with a colour transition would otherwise be
@@ -203,9 +204,9 @@ export async function audit(page, { maxHeight = 15000, families = null, bodyText
       const rs = [];
       let sum = [0, 0, 0], cnt = 0;
       for (const b of n.boxes) {
-        const x0 = Math.max(0, Math.floor(b.x * scale)), x1 = Math.min(png.width - 1, Math.ceil((b.x + b.w) * scale));
-        const y0 = Math.max(0, Math.floor(b.y * scale)), y1 = Math.min(png.height - 1, Math.ceil((b.y + b.h) * scale));
-        if (y0 >= png.height || x0 >= png.width) continue;
+        const x0 = Math.max(0, Math.floor((b.x - off[0]) * scale)), x1 = Math.min(png.width - 1, Math.ceil((b.x - off[0] + b.w) * scale));
+        const y0 = Math.max(0, Math.floor((b.y - off[1]) * scale)), y1 = Math.min(png.height - 1, Math.ceil((b.y - off[1] + b.h) * scale));
+        if (y0 >= png.height || x0 >= png.width || x1 < 0 || y1 < 0) continue;
         const stepX = Math.max(1, Math.floor((x1 - x0) / 24)), stepY = Math.max(1, Math.floor((y1 - y0) / 8));
         for (let y = y0; y <= y1; y += stepY) for (let x = x0; x <= x1; x += stepX) {
           const i = (y * png.width + x) * png.channels;

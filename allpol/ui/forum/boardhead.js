@@ -1,7 +1,7 @@
 // The head of a board page (print look, picture plumbing item 6): a kicker with the street address, the board's
-// nameplate, one live line, then the board's banner (a picture slot: its drawn cut until a picture lands; 3:1 on a
-// wide screen, 2:1 on a phone). The slot ids are listed here so tools/art/import.mjs check can find them.
-import { esc, plate } from '../../art/index.js';
+// nameplate, one live line. The board's place is the shot behind the page: the head names its slot for the director
+// (ui/kit/director.js). The slot ids are listed here so tools/art/import.mjs check can find them.
+import { esc, shot } from '../../art/index.js';
 
 /** Board id → picture slot (manifest id). Boards not listed take their category's slot. */
 export const BOARD_PLATES = {
@@ -37,12 +37,11 @@ export const boardAddress = (id, cat, hqName) => (id === 'hq' && hqName && /\d/.
 
 /**
  * boardHead({ id, cat, name, desc, live, party, hqName, picture }) → html: kicker, nameplate, the label, one live line
- * and the banner. live is a short html string the caller builds (escaped there). picture: {id, live} replaces the
- * board's banner slot (the riding board shows the player's own riding as a place).
+ * and the note that names the board's shot. live is a short html string the caller builds (escaped there). picture:
+ * {id, live} replaces the board's slot (the riding board shows the player's own riding as a place).
  */
 export function boardHead(v) {
   const pid = v.picture?.id || boardPlateId(v.id, v.cat);
-  // the board's place as a colour slide, or nothing (no mount, no drawing: the head is then type alone)
-  const banner = plate(pid, { ratio: '4:1', className: 'pr-board-banner', eager: true, sizes: '(max-width: 760px) 100vw, 800px' });
+  const banner = shot(pid);
   return `<header class="pr-boardhead"><p class="pr-kicker">${esc(boardAddress(v.id, v.cat, v.name))}</p>${v.seal ? `<div class="pr-boardhead-title">${v.seal}<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1></div>` : `<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1>`}${v.desc ? `<p class="pr-boardhead-desc">${esc(v.desc)}</p>` : ''}${v.live ? `<p class="pr-boardhead-live">${v.live}</p>` : ''}${banner}</header>`;
 }

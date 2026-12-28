@@ -34,18 +34,34 @@ html, .ui-waiting {
   background-image: var(--m-shade), var(--m-leather);
   background-size: auto, 512px 512px;
 }
-/* the lamp's pool: fixed behind everything on the page (and behind the stage), lit only by lamp */
-body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0; background: radial-gradient(1100px 760px at 34% 26%, rgba(255, 190, 110, .2), rgba(255, 190, 110, .07) 45%, rgba(255, 190, 110, 0) 72%); }
-:root[data-look="night"] body::before { opacity: 1; }
-/* a walnut edge at far left and right, only where the desk is wide enough to have one (each under 160px) */
+/* The desk as it lies over a shot (.m-desk, ui/app.js): everything from the rail down is one piece of the same leather,
+   so the photograph behind it never shows between two sheets. The leather is a layer of its own under the page's
+   sheets: the tile scrolls with them; the shade, the lamp's pool and the walnut stay with the window. */
+.m-desk { position: relative; z-index: 0; min-height: calc(var(--view, 640px) - var(--st-h, 0px)); }
+.m-leather, .m-leather > i { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; background: var(--d-desk) var(--m-leather) 0 0 / 512px 512px; }
+/* one cell holds both layers, each as high as the window and carried down the leather with it */
+.m-leather { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.m-leather::before, .m-leather::after { content: ''; grid-area: 1 / 1; align-self: start; position: sticky; top: 0; height: var(--view, 640px); max-height: 100%; }
+/* the lamp's pool, lit only by lamp, on leather that stands in shadow */
+.m-leather::before { background-image: var(--m-pool, none), var(--m-shade); }
+:root[data-look="night"] { --m-pool: radial-gradient(1100px 760px at 34% 26%, rgba(255, 190, 110, .2), rgba(255, 190, 110, .07) 45%, rgba(255, 190, 110, 0) 72%); }
+/* a walnut edge at far left and right, only where the desk is wide enough to have one (each under 160px), lit from the
+   upper left: the left band throws its shadow onto the leather, the right band shows a lit lip */
+.m-leather::after { display: none; }
 @media (min-width: 1500px) {
-  html::before, html::after { content: ''; position: fixed; top: 0; bottom: 0; z-index: -2; width: min(150px, calc(50% - 630px)); pointer-events: none;
-    background-color: #4B2D1B; background-image: var(--m-walnut); background-size: 512px 512px; }
-  /* lit from the upper left: the left band throws its shadow onto the leather, the right band shows a lit lip */
-  html::before { left: 0; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .5), inset -9px 0 14px -6px rgba(0, 0, 0, .45), 2px 0 3px rgba(0, 0, 0, .5), 7px 0 14px rgba(0, 0, 0, .32); }
-  html::after { right: 0; box-shadow: inset 1px 0 0 rgba(255, 214, 160, .22), inset 10px 0 14px -8px rgba(0, 0, 0, .3); }
-  :root[data-look="night"]::before, :root[data-look="night"]::after { filter: brightness(.3) saturate(.75); }
+  .m-leather { --m-band: min(150px, calc(50% - 630px)); }
+  .m-leather::after { display: block;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0) calc(var(--m-band) - 9px), rgba(0, 0, 0, .5) var(--m-band), rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0) calc(100% - var(--m-band)), rgba(255, 214, 160, .24) 0, rgba(0, 0, 0, .28) calc(100% - var(--m-band) + 2px), rgba(0, 0, 0, 0) calc(100% - var(--m-band) + 14px)),
+      var(--m-shade), var(--m-walnut) 0 0 / 512px 512px #4B2D1B;
+    -webkit-mask: linear-gradient(90deg, #000 var(--m-band), transparent 0, transparent calc(100% - var(--m-band)), #000 0);
+    mask: linear-gradient(90deg, #000 var(--m-band), transparent 0, transparent calc(100% - var(--m-band)), #000 0); }
+  .m-leather::before { background-image: linear-gradient(90deg, rgba(0, 0, 0, .5) var(--m-band), rgba(0, 0, 0, .3) calc(var(--m-band) + 5px), rgba(0, 0, 0, 0) calc(var(--m-band) + 18px)), var(--m-pool, none), var(--m-shade); }
 }
+/* the light turns: the leather as it was fades from over the leather as it is (ui/kit/director.js, 400 ms) */
+.m-leather > i { z-index: 1; }
+.m-leather > i[data-was="day"] { background-color: #1E3A2B; }
+.m-leather > i[data-was="lamp"] { background: linear-gradient(rgba(13, 10, 7, .8), rgba(13, 10, 7, .8)), var(--m-leather) 0 0 / 512px 512px #12100C; }
 
 /* ------------------------------------------------------------------------------------------------ 2. sheets */
 /* A sheet lying flat on the desk: its paper, its fibre, the edge that catches the light, and the --sh-1 stack.
@@ -98,8 +114,3 @@ html.can-engrave .m-brass-cut { display: inline-block; filter: url(#engrave); }
 /* the player's plate on the office desk: the name in brass, the office typed under it */
 .ui-office-who .m-brass { margin: 4px 0 6px; vertical-align: top; }
 .ui-office-who .ui-office-role { display: block; }
-
-/* ------------------------------------------------------------------------------------------------ 6. the index picture */
-/* The picture band under the rail on the Hill is a print lying across the desk: no printed rule, its own shadow. */
-.ui-hero.pr-hero { position: relative; z-index: 1; background: transparent; border-bottom: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 1px 3px 5px rgba(0, 0, 0, .45), 3px 8px 14px rgba(0, 0, 0, .28); }
-.ui-hero.pr-hero > .pl { border-bottom: 0; }

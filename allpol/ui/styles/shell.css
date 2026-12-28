@@ -92,6 +92,9 @@ html.is-reduced .ui-wire-item[data-typing] { animation: none; }
   .ui-tab > svg { display: none; }
   .ui-tab:hover { background: transparent; color: var(--d-ink); box-shadow: inset 0 -3px 0 var(--d-rule); }
   .ui-tab.is-on, .ui-tab.is-on:hover { background: transparent; color: var(--d-gilt); box-shadow: inset 0 -3px 0 var(--d-gilt); }
+  /* once it has reached the top of the window the row is a strip of the same leather, with an edge, and the pages pass
+     under it (ui/kit/director.js says when) */
+  .ui-tabs.is-stuck { background: var(--m-shade), var(--m-leather) 0 0 / 512px 512px var(--d-desk); box-shadow: 0 1px 0 rgba(0, 0, 0, .7), 0 2px 5px rgba(0, 0, 0, .5), 0 6px 14px rgba(0, 0, 0, .3); }
 }
 /* the More menu is a card held above the desk */
 .ui-more { border: 0; border-radius: var(--r-key); background-color: var(--stock); color: var(--p-ink); box-shadow: var(--sh-3); }
@@ -105,7 +108,6 @@ html.is-reduced .ui-wire-item[data-typing] { animation: none; }
 .ui-layout.is-single { grid-template-columns: minmax(0, 1fr); }
 .ui-main, .ui-plain { padding: 14px 12px 20px; }
 .ui-plain { max-width: 1100px; margin: 10px; }
-.ui-plain:has(> .ui-title) { max-width: none; margin: 0; padding: 0; }
 .ui-side { gap: 24px; }
 .ui-layout > .ui-side { padding: 14px 12px 16px; }
 @media (min-width: 600px) {
@@ -246,16 +248,3 @@ button.ui-linkbtn { display: inline-block; min-height: 44px; padding-block: 10px
 /* the rail's small links (people, Read, +N more) and the clipped speeches' Read it: same 44px hit area, same look */
 .ui-who .ui-name, .ui-activity li a, .ui-who-more, .pr-clip-n > a { display: inline-block; padding-block: 10px; margin-block: -10px; }
 .pr-clip-n > a { padding-block: 13px; margin-block: -13px; }
-
-/* ---------------------------------------------------------------------------------------------- the title on the desk */
-/* The title is one sheet lying on the desk like every other screen: the picture is set into its left half and the
-   card is the paper itself, so the leather shows all round it. */
-.ui-plain:has(> .ui-title) { max-width: 1168px; margin: 10px; padding: 0; overflow: hidden; }
-.ui-plain > .ui-title.pr-title { min-height: calc(100vh - 20px); min-height: calc(100dvh - 20px); background: transparent; }
-.ui-plain > .ui-title.pr-title .ui-title-card { background: transparent; }
-@media (min-width: 600px) { .ui-plain:has(> .ui-title) { margin: 16px; } .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 32px); } }
-@media (min-width: 1000px) {
-  .ui-plain:has(> .ui-title) { margin: 24px max(24px, calc(50% - 584px)) 40px; }
-  .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 64px); }
-  .ui-plain > .ui-title.pr-title .pr-title-pic { height: calc(100vh - 64px); }
-}

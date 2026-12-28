@@ -2,8 +2,8 @@
 // index (assets/gen/index.json) are read once, same origin, and the index is laid over the slot list by id for the
 // art kit's plate(). On any failure both are empty and every slot shows nothing. One capture-phase 'error' listener
 // takes away a picture that fails to load, with the band that held it, and puts a name card where a file print
-// failed. markShot() says, after each redraw, whether the screen shows a stage picture (class st-none on #stage
-// when it shows none). No spinner, no status line, no mount. Live art is off in this direction.
+// failed. The stage's own picture is the director's (ui/kit/director.js). No spinner, no status line, no mount. Live
+// art is off in this direction.
 import { setPlateManifest, setPlateFiles, markPlateFailed, MORE_SLOTS, LIVE_ART, setPortraitLibrary, setPeoplePrints, markPrintFailed } from '../../art/index.js';
 
 export { LIVE_ART };
@@ -70,7 +70,6 @@ export function installPlateErrors(root = document, onFail = null) {
       const wrap = fig?.parentElement?.closest?.('[data-pl-wrap]');
       (fig || t).remove();
       if (wrap && !wrap.querySelector('.pl')) wrap.remove();
-      markShot();
       try { onFail?.('plate', id); } catch { /* the page goes on */ }
     } else if (t.classList?.contains('ap-print')) {
       const fig = t.closest('.ap-face');
@@ -86,16 +85,8 @@ export function installPlateErrors(root = document, onFail = null) {
   }, true);
 }
 
-/**
- * The shot of the screen that is up: 'picture' when a stage slot shows its photograph in the page, else 'none'.
- * With none, #stage carries st-none and nothing stands between the rail and the first sheet.
- */
-export function markShot(doc = globalThis.document) {
-  const stage = doc?.getElementById?.('stage');
-  if (!stage) return 'none';
-  const has = !!doc.querySelector('#ui-root figure.pl[data-plate]:not([data-optional])');
-  stage.classList.toggle('st-none', !has);
-  // a picture already in hand shows at once; one still on its way waits on the tint and fades in when it lands
-  for (const img of doc.querySelectorAll('#ui-root img.pl-img:not(.is-now):not(.is-wait)')) img.classList.add(img.complete && img.naturalWidth > 0 ? 'is-now' : 'is-wait');
-  return has ? 'picture' : 'none';
+/** After each redraw: a picture already in hand shows at once; one still on its way waits on the slot's tint and fades
+ *  in when it lands. */
+export function markPictures(doc = globalThis.document) {
+  for (const img of doc?.querySelectorAll?.('#ui-root img.pl-img:not(.is-now):not(.is-wait)') || []) img.classList.add(img.complete && img.naturalWidth > 0 ? 'is-now' : 'is-wait');
 }

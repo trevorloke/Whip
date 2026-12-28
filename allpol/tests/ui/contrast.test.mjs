@@ -2,7 +2,8 @@
 // game is walked through every main screen at phone width (390) and desktop width (1280), in the day look and the
 // night look, and every visible piece of text must reach WCAG AA contrast against what is painted behind it
 // (tests/ui/_contrast.mjs). No page may scroll sideways, and no text may be set outside the four font families. Run alone: node --test tests/ui/contrast.test.mjs
-// After every change of look the page must say it is in the look asked for, so a screen is never measured twice in
+// The look is held by the player's own setting for the light (Always daylight, Always lamplight), whatever the hour of
+// the story. After every change of look the page must say it is in the look asked for, so a screen is never measured twice in
 // one look and passed for both; the walk reports that both looks were audited at every stop. The realism checks
 // (tests/ui/_realism.mjs: drawn art outside the ratchet, the stage nodes, native-looking controls) ride on this walk,
 // one visit a screen, and the walk fails on a page error or a request to the game's own files that fails.
@@ -43,11 +44,13 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
   const stops = [];
   /** route → the looks audited at each width ("390 poster", ...): every stop must end with all four */
   const audited = [];
+  /** the screens whose menu bar was read with the page under it */
+  const scrolled = [];
   const real = tally();
   try {
     await page.goto(`${srv.url}?gm=desk&seed=31`);
     await page.waitForSelector('.ui-title');
-    const putLook = (look) => page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', lk); const S = globalThis.__ALLPOL__; S.keepScroll = true; await S.render(); return document.documentElement.dataset.look; }, look);
+    const putLook = (look) => page.evaluate(async (lk) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('light', lk === 'night' ? 'lamp' : 'day'); const S = globalThis.__ALLPOL__; S.keepScroll = true; await S.render(); return document.documentElement.dataset.look; }, look);
     /** Switch the look and make sure the page is in it: a look that did not take would be measured as the other one. */
     const setLook = async (look, where = '') => { const got = await putLook(look); assert.equal(got, look, `${where}: asked for the ${look} look and the page is in ${got}`); return got; };
     /** Audit the screen that is up now, at both widths and in both looks. */
@@ -88,6 +91,24 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
       if (process.env.CONTRAST_TIMES) console.log(`  ${route}: ${Date.now() - t0} ms`);
     };
     const go = async (hash, sel, name) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(sel); await page.waitForTimeout(200); await look(name || hash.slice(1)); };
+    /** The menu bar of a wide screen sticks to the top of the window and pages pass under it: read it there, on a page
+     *  that is part way up, in both looks. */
+    const scrolledBar = async (route) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      for (const lk of LOOKS) {
+        await setLook(lk, `${route}, scrolled`);
+        const at = await page.evaluate(async () => { scrollTo(0, 0); await new Promise((r) => setTimeout(r, 60)); scrollTo(0, 520); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const b = document.querySelector('.ui-tabs').getBoundingClientRect(); const under = document.querySelector('.ui-main').getBoundingClientRect(); return { y: scrollY, top: Math.round(b.top), over: under.top < b.top && under.bottom > b.bottom }; });
+        assert.ok(at.y > 300 && at.top === 0 && at.over, `${route}: the menu bar is at the top of the window with the page under it (${JSON.stringify(at)})`);
+        const r = await audit(page, { maxHeight: 800, families: FAMILIES });
+        const bar = r.failures.filter((f) => /ui-tab/.test(f.path));
+        checked += r.checked;
+        for (const f of bar) findings.push({ route: `${route}, scrolled`, look: lk, width: 1280, ...f });
+        scrolled.push(`${route} ${lk}`);
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.setViewportSize({ width: 390, height: 844 });
+      await setLook('poster', route);
+    };
     const hrefOf = (sel) => page.evaluate((s) => document.querySelector(s)?.getAttribute('href') || null, sel);
     const until = async (cond) => { const t0 = Date.now(); const r = await untilRaw(cond); if (process.env.CONTRAST_TIMES) console.log(`  until: ${Date.now() - t0} ms`); return r; };
     const untilRaw = (cond) => page.evaluate(async (src) => { const G = globalThis.__ALLPOL__.game; const f = new Function('G', `return (${src})(G)`); for (let i = 0; i < 60 && !f(G); i++) { await G.holdWeek(); G.nextWeek(); } return f(G); }, cond.toString());
@@ -128,6 +149,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     await page.setViewportSize({ width: 390, height: 844 });
     await setLook('poster', 'after the burst');
     await go('#index', '.ui-main', 'index');
+    await scrolledBar('index');
     await go('#board/commons', '.ui-main', 'board/commons');
     await go('#board/bank', '.ui-main', 'board/bank');
     await go('#compose/releases/press_release', '.ui-main textarea', 'compose');
@@ -160,7 +182,13 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
     await go('#polls', '.ui-polls', 'polls');
     await go('#pulse', '.ui-pulse', 'pulse');
     await go('#house', '.ui-house', 'house');
+    await scrolledBar('house');
+    // Settings with two drawers of the credits open (they stay open through the redraws of the walk)
+    await page.evaluate(() => { location.hash = '#settings'; });
+    await page.waitForSelector('.pr-credit', { state: 'attached' });
+    for (const id of ['photographs-share-alike', 'fonts']) await page.click(`[data-credits="${id}"] > summary`);
     await go('#settings', '.ui-settings', 'settings');
+    assert.equal(await page.locator('.pr-credits[open]').count(), 2, 'the drawers stayed open');
 
     // ------------------------------------------------------------ the turn in review
     await page.evaluate(async () => { await globalThis.__ALLPOL__.game.holdWeek(); });
@@ -206,6 +234,7 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
   assert.deepEqual(problems, []);
   assert.equal(audited.length, stops.length, 'every stop was audited');
   assert.deepEqual(short, [], 'every stop is audited in both looks at both widths');
+  assert.deepEqual(scrolled, ['index poster', 'index night', 'house poster', 'house night'], 'the menu bar over a light page and over a dark one, in both looks');
   assert.deepEqual(real.problems(), [], 'realism: drawn art outside the ratchet, a native-looking control, or the stage disturbed');
   assert.equal(findings.length, 0, `${findings.length} contrast or overflow findings:\n${[...new Set(findings.map(line))].slice(0, 80).join('\n')}`);
 });

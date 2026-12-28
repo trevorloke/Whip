@@ -1,5 +1,6 @@
-// Motion rules (style bible 9): under reduced motion every staged screen shows its final state at once (election
-// night, a division, the turn in review), and the sunburst never takes a click.
+// Motion rules (style bible 9; style bible 2, section 10): under reduced motion every staged screen shows its final
+// state at once (election night, a division, the turn in review); a looping or a long animation runs inside #stage and
+// nowhere else, and under reduced motion there is none at all; the sunburst never takes a click.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -86,6 +87,29 @@ test('reduced motion: election night, a division and the turn in review show the
     if (night.burst) assert.match(night.burst, /is-still/, 'the sunburst stands still under reduced motion');
     assert.deepEqual(errs, []);
   } finally { await t.close(); }
+});
+
+test('a looping or long animation runs only inside the stage; reduced motion leaves no animation on any screen', { timeout: 300000 }, async () => {
+  const stops = [['#index', '.ui-cat'], ['#board/commons', '.ui-main'], ['#thread/cl-welcome', '.ui-main'], ['#office', '.ui-office'], ['#pm', '.ui-main'], ['#house', '.ui-main'], ['#news', '.ui-main'], ['#pulse', '.ui-pulse'], ['#settings', '.ui-settings'], ['#title', '.ui-title']];
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const t = await begin({ reducedMotion });
+    try {
+      const { page, go, errs } = t;
+      let onStage = 0;
+      for (const [hash, sel] of stops) {
+        await go(hash, sel);
+        await page.evaluate(() => document.querySelectorAll('.ui-burst, #ui-toasts > *').forEach((x) => x.remove()));
+        await page.waitForFunction(() => !document.getElementById('stage').classList.contains('is-pull'));
+        await page.waitForTimeout(reducedMotion === 'reduce' ? 40 : 500);
+        const live = await page.evaluate(() => document.getAnimations().map((a) => { const x = a.effect.getTiming(), el = a.effect.target; return { name: a.animationName || a.transitionProperty || 'script', ms: x.duration, times: String(x.iterations), stage: !!el?.closest?.('#stage, .tube'), at: el?.className?.baseVal ?? el?.className ?? '' }; }));
+        if (reducedMotion === 'reduce') { assert.deepEqual(live, [], `${hash}: nothing is animated`); continue; }
+        for (const a of live) assert.ok(a.stage || (a.times !== 'Infinity' && a.ms <= 1200), `${hash}: ${JSON.stringify(a)} loops or runs long outside the stage`);
+        onStage += live.filter((a) => a.stage && a.name === 'st-push' && a.ms === 20000 && a.times === '1').length;
+      }
+      if (reducedMotion !== 'reduce') assert.ok(onStage >= 3, `the push-in ran on ${onStage} screens`);
+      assert.deepEqual(errs, []);
+    } finally { await t.close(); }
+  }
 });
 
 test('the sunburst never intercepts a click, and only the four big moments earn it', { timeout: 120000 }, async () => {

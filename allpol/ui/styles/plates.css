@@ -39,36 +39,55 @@ html.is-reduced .pl .pl-img, html.is-reduced .pl .pl-img.is-wait { animation: no
 .stock--canary { background-image: image-set(url('../../assets/tex/canary.webp') type('image/webp'), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 -.03'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23g)'/%3E%3C/svg%3E") type('image/svg+xml')); }
 
 /* ------------------------------------------------------------------------------------------------ slots in place */
-/* The index header: the season's picture as a band, then the nameplate band under it (nothing is set on the picture). */
-.ui-hero.pr-hero { display: block; min-height: 0; padding: 0; overflow: visible; background: var(--p-paper); color: var(--p-ink); border-bottom: 4px double var(--p-ink); }
-.pr-hero > .pl { border-bottom: 1px solid var(--p-ink); }
-@media (max-width: 759px) { .pr-hero > .pl { aspect-ratio: 3 / 1 !important; } }
-.pr-hero-band { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 12px 16px; background: var(--p-paper); color: var(--p-ink); }
-@media (min-width: 1000px) { .pr-hero-band { padding: 16px max(40px, calc(50% - 600px)); flex-wrap: nowrap; } }
-.pr-hero .ui-brand { position: static; z-index: auto; max-width: none; flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: 4px; }
-.pr-hero .ui-brand .ui-wordmark { font: 900 40px/40px var(--f-sans); font-stretch: 108%; letter-spacing: -.02em; color: var(--p-ink); text-shadow: none; }
-@media (min-width: 760px) { .pr-hero .ui-brand .ui-wordmark { font-size: 48px; line-height: 46px; font-stretch: 112%; } }
-.pr-hero .ui-brand:hover .ui-wordmark { color: var(--p-red); }
-.pr-hero .ui-hero-tools { position: static; order: 2; margin-left: auto; }
-.pr-hero .ui-datecard { position: static; order: 3; flex: 1 1 100%; max-width: none; margin: 0; text-align: left; box-shadow: none; }
-@media (min-width: 1000px) { .pr-hero .ui-datecard { order: 1; flex: 0 1 340px; text-align: right; } .pr-hero .ui-hero-tools { order: 2; margin-left: 0; } }
-
-/* The title: the photograph (one figure: the 4:5 crop on a phone, a 16:9 band on a tablet, the full-height column
-   at a desk), then the wordmark and one sentence on the paper, then the actions in a column. Nothing is set on the
-   picture. With no photograph the title is the card alone. */
-.ui-title.pr-title { display: grid; grid-template-columns: minmax(0, 1fr); place-items: stretch; align-content: start; min-height: 100vh; padding: 0; overflow: visible; background: var(--p-paper); color: var(--p-ink); }
-.pr-title-pic { position: relative; min-width: 0; }
-.pr-title-pic > .pl { max-height: 58vh; }
-@media (max-width: 599px) { .pr-title-pic > .pl[data-tall] { aspect-ratio: 4 / 5 !important; } }
-.pr-title .ui-title-card { position: static; z-index: auto; align-items: stretch; max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; background: var(--p-paper); color: var(--p-ink); border: 0; box-shadow: none; }
-.pr-title .ui-title-card > .ui-title-name { order: 0; margin: 0 0 8px; font: 900 clamp(56px, 17vw, 96px)/.96 var(--f-sans); font-stretch: 112%; color: var(--p-ink); text-shadow: none; }
-.pr-title .ui-title-sub { margin: 0 0 24px; font: 400 17px/27px var(--f-read); color: var(--p-ink); max-width: 66ch; }
-@media (min-width: 1000px) {
-  .ui-title.pr-title:has(> .pr-title-pic) { grid-template-columns: minmax(0, 7fr) minmax(380px, 5fr); align-items: start; }
-  .pr-title-pic { position: sticky; top: 0; }
-  .pr-title .ui-title-card { margin: 0; padding: 48px 40px 48px; max-width: 520px; }
-  .ui-title.pr-title:not(:has(> .pr-title-pic)) .ui-title-card { margin: 0 auto; }
+/* The title: one photograph on the stage, and under it a solid rail with the wordmark, one sentence and the keys. The
+   first screen is exactly the window's height: the shot takes what the rail leaves. Nothing is set on the picture. */
+.ui-title.pr-title { display: block; place-items: normal; min-height: 0; padding: 0; overflow: visible; background: transparent; }
+.pr-title-first { display: flex; flex-direction: column; min-height: var(--view, 640px); }
+.pr-title-window { flex: 1 1 auto; min-height: calc(var(--view, 640px) * .4); }
+.pr-title-rail { flex: none; position: relative; z-index: 1; background: var(--d-rail); color: var(--d-rail-ink); box-shadow: 0 -1px 0 rgba(255, 236, 190, .16), 0 -10px 22px rgba(0, 0, 0, .28); }
+.pr-title-rail-in { display: grid; gap: 14px; max-width: 1240px; margin: 0 auto; padding: 14px 16px 16px; }
+.pr-title .ui-title-name { order: 0; margin: 0; font: 900 56px/56px var(--f-sans); font-stretch: 112%; letter-spacing: -.03em; color: var(--d-rail-ink); text-shadow: none; }
+.pr-title .ui-title-sub { margin: 6px 0 0; font: 400 16px/23px var(--f-read); color: var(--d-rail-ink); max-width: 68ch; }
+.pr-title .pr-title-keys { display: grid; gap: 8px; margin: 0; }
+/* the keys are caps on the rail: ivorine for the one that goes on, dark for the others, all lit from the upper left */
+.pr-title-rail .ui-btn { margin: 0; min-height: 48px; border: 0; background: linear-gradient(#37322A, #2B2720); color: var(--d-rail-ink); box-shadow: inset 1px 1px 0 rgba(255, 240, 205, .2), inset -1px -1px 0 rgba(0, 0, 0, .5), 1px 2px 3px rgba(0, 0, 0, .7); }
+.pr-title-rail .ui-btn:hover { background: #454036; color: var(--d-rail-ink); }
+.pr-title-rail .ui-btn--gold { background: linear-gradient(var(--k-cap), var(--k-cap2)); color: var(--k-ink); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .75), inset -1px -1px 0 rgba(60, 48, 24, .35), 1px 2px 4px rgba(0, 0, 0, .75); }
+.pr-title-rail .ui-btn--gold:hover { background: #FBF4E2; color: var(--k-ink); }
+.pr-title-rail .ui-btn:active { transform: translate(.5px, 1px); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, .45); }
+.pr-title-small .ui-btn { min-height: 44px; }
+.pr-title-small { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.pr-railkey { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--d-rail-ink); font: 600 14px/20px var(--f-sans); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--d-rail-dim); cursor: pointer; }
+.pr-railkey:hover { color: var(--d-rail-gold); text-decoration-color: currentColor; }
+.pr-soundkey b { display: inline-block; min-width: 2.1em; text-align: left; }
+.pr-title > .m-desk { min-height: 0; padding: 10px 10px 32px; }
+.pr-title .ui-title-card { position: static; z-index: auto; display: block; width: auto; max-width: 760px; margin: 0 auto; padding: 20px 16px 24px; border: 0; }
+@media (min-width: 600px) {
+  .pr-title .ui-title-name { font-size: 64px; line-height: 60px; }
+  .pr-title-rail-in { padding: 18px 24px 20px; }
+  .pr-title .pr-title-keys { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .pr-title > .m-desk { padding: 24px 24px 40px; }
+  .pr-title .ui-title-card { padding: 28px 32px 32px; }
 }
+@media (min-width: 1000px) {
+  /* a wide window: the wordmark and its sentence on the left of the rail, the keys on the right, the small keys under them */
+  .pr-title-rail-in { grid-template-columns: minmax(0, 1fr) minmax(340px, 420px); column-gap: 56px; row-gap: 10px; align-items: end; padding: 20px 32px 18px; }
+  .pr-title-lead { grid-row: 1 / span 2; align-self: center; }
+  .pr-title .ui-title-name { font-size: 76px; line-height: 68px; }
+  .pr-title .pr-title-keys { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pr-title-keys > [data-action="continue"], .pr-title.is-home .pr-title-keys > .ui-file { grid-column: 1 / -1; }
+  .pr-title-small { justify-content: flex-start; }
+}
+/* the Home menu of an open game: the same rail, with the way back to the game first (a phone leaves out the sentence) */
+@media (max-width: 599px) { .pr-title.is-home .ui-title-sub { display: none; } .pr-title.is-home .ui-title-name { font-size: 44px; line-height: 44px; } }
+.pr-title .ui-homemenu { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; background: transparent; grid-column: 1 / -1; }
+.pr-title .ui-homemenu > h2 { margin: 0; font: 700 13px/18px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--d-rail-dim); }
+.pr-title .ui-homemenu-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-title .ui-homemenu-leave p { color: var(--d-rail-ink); }
+.pr-title .pr-leave-card p { color: var(--p-ink); }
+.pr-title .ui-savelist { margin: 0 0 20px; padding: 0; border: 0; background: transparent; }
+.pr-title .ui-savelist h2 { font: 800 22px/28px var(--f-sans); color: var(--p-ink); scroll-margin-top: 16px; }
+.pr-title .ui-savelist h2:focus { outline: none; }
 /* The waiting screen: the press hall at night as a band over its head */
 .ui-waiting-in > .pr-waiting-plate { border: 1px solid var(--a-ink); }
 @media (max-width: 759px) { .ui-waiting-in > .pr-waiting-plate { aspect-ratio: 2 / 1 !important; } }
@@ -89,18 +108,10 @@ html.is-reduced .pl .pl-img, html.is-reduced .pl .pl-img.is-wait { animation: no
 
 /* picture bands never push the page the player came for below the fold: bands are capped (the photograph covers,
    held on its focal point), and they bleed: no frame round them. */
-.pl.pl-head, .pr-hero-plate, .pr-office-plate, .pr-board-banner, .pr-cat-band, .pr-waiting-plate, .pr-endturn-band { max-height: 200px; }
+.pl.pl-head, .pr-cat-band, .pr-waiting-plate { max-height: 200px; }
 @media (max-width: 759px) {
-  .pl.pl-head, .pr-hero-plate, .pr-office-plate, .pr-board-banner, .pr-cat-band, .pr-waiting-plate, .pr-endturn-band { max-height: 120px; }
+  .pl.pl-head, .pr-cat-band, .pr-waiting-plate { max-height: 120px; }
 }
-.pl.pl-head, .pr-boardhead .pr-board-banner, .pr-cat-band, .pr-officehead .pr-office-plate, .pr-endturn-band, .ui-waiting-in > .pr-waiting-plate { border: 0; }
+.pl.pl-head, .pr-cat-band, .ui-waiting-in > .pr-waiting-plate { border: 0; }
 .sb-plateband--slim .pl.pl-head { max-height: 160px; }
 @media (max-width: 759px) { .sb-plateband--slim .pl.pl-head { max-height: 120px; } }
-/* the title: the picture bleeds the full height on the left at desktop width, the card sits in the middle of the
-   window beside it, and no frame closes the picture in */
-.pr-title-pic > .pl { border: 0; }
-@media (min-width: 1000px) {
-  .ui-title.pr-title { align-items: center; }
-  .pr-title-pic { align-self: stretch; height: 100vh; }
-  .pr-title-pic > .pl { height: 100%; max-height: none; aspect-ratio: auto !important; }
-}

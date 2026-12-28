@@ -2,15 +2,80 @@
    drawn across a change of scene. Both live outside #ui-root, so render() never touches them; neither takes a
    pointer event or holds anything that can be focused. Class prefix: st-.
 
-   This first sheet only puts the nodes in place. Both are hidden until the director shows them (class is-on):
-   with nothing to show, the stage costs no paint and the readable-text guard sees no picture under the page.
-   Looping and ambient motion is allowed only in here and in .tube, and stops while the stage is frozen (is-frozen). */
+   The director (ui/kit/director.js) shows and moves them; this sheet says what they look like. Heights come from
+   --shot, --view and --st-full, px that a script sets on <html>: nothing here reads the window's height itself.
+   Looping and ambient motion is allowed only in here and in .tube, and stops while the stage is frozen (is-frozen),
+   while the tab is hidden (is-paused) and under reduced motion. */
+
+/* ------------------------------------------------------------------------------------------------ 1. the shot's height */
+/* data-shot on <html>: full (the title), strip, half (a screen that is read) or none. .st-gap holds the same height
+   open at the head of the page, so the rail is the edge between the shot and the desk, and the page scrolls over it. */
+:root { --st-h: 0px; }
+:root[data-shot="strip"] { --st-h: var(--shot, 220px); }
+:root[data-shot="half"] { --st-h: calc(var(--shot, 220px) / 2); }
+:root[data-shot="full"] { --st-h: var(--st-full, 480px); }
+.st-gap { height: var(--st-h); }
+.st-cue { display: none; }
+
+/* ------------------------------------------------------------------------------------------------ 2. the nodes */
 #stage, #curtain { position: fixed; inset: 0; pointer-events: none; visibility: hidden; contain: strict; overflow: hidden; }
 #stage { z-index: -1; }
 #curtain { z-index: 200; }
 #stage.is-on, #curtain.is-on { visibility: visible; }
-#stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* the two filter definitions (#engrave, #ntsc) take no room on the page */
+/* the sheet has covered the whole shot, or this screen has none: nothing is painted */
+#stage.is-under, #stage.st-none { visibility: hidden; }
+#stage > * { position: absolute; inset: 0 0 auto; width: 100%; height: var(--st-h); }
+/* while a pull is on, the picture has the window; the grade and the grain go with it */
+#stage.is-pull > * { height: 100%; }
+/* two layers: the new picture comes up over the old one, which then lets its file go */
+.st-plate { overflow: hidden; visibility: hidden; background-repeat: no-repeat; }
+.st-plate.is-up { visibility: inherit; }
+.st-plate.is-full { height: 100%; }
+.st-img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--st-pos, 50% 50%); }
+@media (max-width: 599px) { :root[data-shot="full"] .st-img { object-position: var(--st-pos-tall, var(--st-pos, 50% 50%)); } }
+/* the sheet is coming over it: the shot falls out of focus and into shade (--st-k runs 0 to 1 with the scroll) */
+#stage.is-dim .st-plate.is-up { filter: brightness(calc(1 - .5 * var(--st-k, 0))) blur(calc(5px * var(--st-k, 0))); }
+
+/* a focus pull: the sheet waits below the window and takes no press; a phone's tab bar stays where it is, and works */
+html.is-arriving [data-rise] > *:not(.ui-tabs) { pointer-events: none; }
+@media (min-width: 1000px) { html.is-arriving [data-rise] > .ui-tabs { pointer-events: none; } }
+
+/* ------------------------------------------------------------------------------------------------ 3. the air */
+/* The push-in, once, on a Location shot. */
+@keyframes st-push { from { transform: scale(1); } to { transform: scale(1.03); } }
+.st-plate.is-push .st-img { animation: st-push 20s cubic-bezier(.25, .1, .4, 1) 1 both; transform-origin: var(--st-pos, 50% 50%); }
+/* The grade of the hour, over the picture and under the grain: the morning is cool and low, the afternoon warm. A
+   picture with no hour of its own, shown by lamplight, stands in the dark. (The two plates trade places at 0 and 1.) */
+.st-grade, .st-weather, .st-grain { z-index: 2; }
+.st-grade { opacity: 0; mix-blend-mode: multiply; }
+:root[data-phase="morning"] .st-grade { opacity: 1; background: linear-gradient(rgba(176, 200, 226, .34), rgba(196, 210, 226, .22) 55%, rgba(226, 218, 208, .16)); }
+:root[data-phase="afternoon"] .st-grade { opacity: 1; background: linear-gradient(rgba(255, 226, 178, .16), rgba(255, 206, 140, .3)); }
+:root[data-look="night"] #stage:not([data-hour="dusk"]):not([data-hour="night"]) .st-grade { opacity: 1; background: linear-gradient(rgba(38, 44, 74, .62), rgba(46, 42, 56, .52)); }
+#stage[data-hour="dusk"] .st-grade, #stage[data-hour="night"] .st-grade { opacity: 0; }
+/* rain takes the light out of the day */
+#stage[data-weather="rain"] .st-grade { opacity: 1; background: linear-gradient(rgba(112, 122, 128, .74), rgba(124, 128, 126, .6)); }
+/* Film grain, a live layer at 8 per cent, never baked into a file. */
+.st-grain { opacity: .08; mix-blend-mode: overlay; }
+#stage.is-on .st-grain { background: url("../../assets/tex/film-grain.webp") 0 0 / 256px 256px; }
+@supports (background-image: image-set(url("a.avif") type("image/avif"), url("a.webp") type("image/webp"))) {
+  #stage.is-on .st-grain { background-image: image-set(url("../../assets/tex/film-grain.avif") type("image/avif"), url("../../assets/tex/film-grain.webp") type("image/webp")); }
+}
+/* Rain and snow, drawn only when the story's weather and the picture's own season agree. */
+.st-weather { display: none; }
+.st-weather.is-on { display: block; }
+html.is-reduced .st-weather, html.is-reduced .st-grain, html.is-reduced .st-grade { display: none; }
+html.is-reduced .st-plate.is-push .st-img { animation: none; }
+html.is-reduced #stage.is-dim .st-plate.is-up { filter: none; }
+
+/* ------------------------------------------------------------------------------------------------ 4. the edge */
+/* The pages outside a game (the builder, Settings) have no nameplate: their edge is the same rail with the wordmark. */
+.st-rail { position: relative; z-index: 2; display: flex; align-items: center; min-height: 48px; padding: 0 16px; background: var(--d-rail); color: var(--d-rail-ink); box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 2px 5px rgba(0, 0, 0, .45); }
+.st-rail > a { display: inline-flex; align-items: center; min-height: 44px; font: 900 24px/28px var(--f-sans); font-stretch: 108%; letter-spacing: -.02em; color: var(--d-rail-ink); text-decoration: none; }
+.st-rail > a:hover { color: var(--d-rail-gold); }
+@media (min-width: 1000px) { .st-rail { padding: 0 max(20px, calc(50% - 584px)); } }
+
+/* the filter definitions (#engrave, #ntsc) take no room on the page */
 .st-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+#stage.is-paused .st-img { animation-play-state: paused; }
 /* window.__allpolFreeze(): one still picture for a test to measure */
 #stage.is-frozen, #stage.is-frozen *, #curtain.is-frozen, #curtain.is-frozen * { animation-play-state: paused !important; transition: none !important; }

@@ -29,7 +29,7 @@ async function start(width) {
   return { page, problems, close: async () => { await browser.close(); await srv.close(); } };
 }
 const go = async (page, hash, sel) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForSelector(sel); await page.waitForTimeout(150); };
-const look = (page, lk) => page.evaluate(async (l) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('theme', l); await globalThis.__ALLPOL__.render(); }, lk);
+const look = (page, lk) => page.evaluate(async (l) => { const m = await import(new URL('ui/core.js', location.href)); m.setPref('light', l === 'night' ? 'lamp' : 'day'); await globalThis.__ALLPOL__.render(); }, lk);
 const now = (page) => page.evaluate(() => [...document.querySelectorAll('.ui-wire-item')].findIndex((x) => x.hasAttribute('data-now')));
 
 test('before the game has loaded the page shows the test card, and so does the "updated" notice', () => {
@@ -49,7 +49,7 @@ for (const width of [390, 1280]) {
     try {
       // a page other than the index: the slim nameplate, never the poster
       await go(page, '#board/commons', '.ui-board, .ui-subforums, #ui-main');
-      assert.equal(await page.locator('.ui-hero').count(), 0, 'no poster header off the index');
+      assert.equal(await page.locator('.ui-hero, .pr-hero').count(), 0, 'no poster header anywhere');
       const plate = page.locator('header.pr-plate');
       const h = (await plate.boundingBox()).height;
       assert.ok(narrow ? h <= 96 : h <= 60, `the nameplate is ${h}px high`);
@@ -118,9 +118,19 @@ for (const width of [390, 1280]) {
         assert.equal(await page.locator('.ui-layout > .ui-side .ui-sidecard--hours a[href="#office/end"]').count(), 1, 'the turn and End the turn stay');
       }
 
-      // the index keeps the same nameplate, the season's picture under it and the whole margin, at any width
+      // the index keeps the same nameplate, the season's photograph on the stage above it and the whole margin
+      // Settings names the light in the story's own words, and holds it either way
+      await go(page, '#settings', '.ui-settings');
+      assert.deepEqual(await page.locator('input[data-pref="light"]').evaluateAll((els) => els.map((x) => [x.value, x.closest('label').innerText.trim()])), [['follow', 'Follow the day'], ['day', 'Always daylight'], ['lamp', 'Always lamplight']]);
+      await page.check('input[data-pref="light"][value="lamp"]');
+      await page.waitForFunction(() => document.documentElement.dataset.look === 'night');
+      await page.check('input[data-pref="light"][value="follow"]');
+      await page.waitForFunction(() => document.documentElement.dataset.look === 'poster');
       await go(page, '#index', '.ui-boards');
-      assert.equal(await page.locator('header.ui-hero').count(), 1);
+      await page.waitForFunction(() => { const i = document.querySelector('#stage .st-plate.is-up img'); return i && i.complete && i.naturalWidth > 0 && !document.documentElement.classList.contains('is-arriving') && !document.getElementById('stage').classList.contains('is-pull'); });
+      const shot = await page.evaluate(() => ({ plate: document.getElementById('stage').dataset.plate, cut: document.documentElement.dataset.shot, gap: Math.round(document.querySelector('.st-gap').getBoundingClientRect().height), rail: Math.round(document.querySelector('.pr-plate').getBoundingClientRect().top + scrollY) }));
+      assert.deepEqual([shot.plate, shot.cut], ['hill-summer', 'strip']);
+      assert.ok(shot.gap >= 150 && Math.abs(shot.gap - shot.rail) <= 1, `the nameplate is the edge under the shot (${JSON.stringify(shot)})`);
       assert.equal(await page.locator('.pr-plate').count(), 1, 'one nameplate on every screen, the index too');
       assert.equal(await page.locator('.ui-datecard').count(), 0, 'no boxed date card repeating the margin');
       assert.equal(await page.locator('.pr-strip').count(), 0);
