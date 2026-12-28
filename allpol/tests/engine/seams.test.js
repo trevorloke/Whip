@@ -309,6 +309,17 @@ test('the end of a fortnight that is pressed twice ends one fortnight, and the g
   }
 });
 
+test('a Question Period in the second week belongs to the fortnight, whatever else falls in it', async () => {
+  const g = await game({ seed: 7, rules: 'new', ...TWO }), s = g.state;
+  // a deadline cut the old turn to one week, and next week's question waited for a turn of its own; this one runs on
+  s.arcs.a_test = { id: 'a_test', status: 'open', title: 'The dry dock', deadlineWeek: s.week + 1, stages: [], quality: [] };
+  assert.equal(g.runsOn(), true);
+  assert.equal(g.pairsNext(), false, 'as the old turn has it');
+  const { g: h } = await stopsInside();
+  await h.endFortnight();
+  assert.ok(h.paused()); assert.equal(h.runsOn(), false, 'in the middle, only the week that is left');
+});
+
 test('better words are laid down only while their own turn is on the page', async () => {
   const g = await game({ seed: 7, rules: 'new', ...TWO });
   g.useSuggestion(); await g.endFortnight();

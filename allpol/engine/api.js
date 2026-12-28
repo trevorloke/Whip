@@ -817,7 +817,11 @@ export class Game {
     return liveScenes.liveNow(s, w, { runsOn: this.runsOn() });
   }
   /** Whether the open turn also runs next week (pairsNext), for the scenes and the Order Paper: only while a turn is open. */
-  runsOn() { try { return this.state.phase === 'open' && this.pairsNext(); } catch { return false; } }
+  runsOn() {
+    const s = this.state;
+    if (newWeek(s)) return s.phase === 'open' && !s.ending && !s.desk?.half;       // a fortnight of the new desk is never cut
+    try { return s.phase === 'open' && this.pairsNext(); } catch { return false; }
+  }
   /** The player's part in a scene. kind as above; act and arg depend on the scene. Returns {ok, text?, effects?, error?}. */
   liveAct(kind, act, arg = null, id = null) {
     const s = this.state, w = this.world;
