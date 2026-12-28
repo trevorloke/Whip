@@ -29,6 +29,7 @@ import { ordinalNum } from './bridge.js';
 import { wireItems, wireHtml, mountWire } from './kit/wire.js';
 import { enter, stampsIn } from './kit/delight.js';
 import { mountCharts } from './kit/charts.js';
+import * as stage from './kit/stage.js';
 
 // ------------------------------------------------------------------------------------------------ routes
 // '#index', '#board/<id>', '#thread/<id>/<page>', '#person/<id>', '#pm', '#pm/<id>', '#news', ...
@@ -109,6 +110,8 @@ export async function render() {
     try { body = mod.render({ sub, args: S.route.args }); } catch (e) { console.error(e); body = `<section class="ui-panel ui-error"><h2>Something went wrong drawing this page.</h2><p>${esc(e.message)}</p><p><a href="#index">Back to the forum</a></p></section>`; }
     root.innerHTML = inGame ? shell(body) : `<main class="ui-plain" id="ui-main">${body}</main>`;
     root.dataset.route = S.route.name;
+    // where the player is now, for the plates, the light and the sound (sent only when the scene changes)
+    stage.scene(stage.sceneOf(S), stage.detailOf(S));
     if (mod.mount) { try { await mod.mount(root, { sub, args: S.route.args }); } catch (e) { console.error(e); } }
     if (inGame) mountShell(root);
     mountCharts(root);
@@ -225,6 +228,7 @@ function margin(open) {
 
 // ------------------------------------------------------------------------------------------------ global delegation
 document.addEventListener('click', async (e) => {
+  if (e.target.closest?.('a[href], button, summary, [data-action]')) stage.moment('press');
   const a = e.target.closest('[data-action]');
   if (!a) {
     const p = e.target.closest('figure.ap-face[data-person]');
@@ -278,6 +282,8 @@ export async function boot() {
   S.render = render; S.go = go; S.wireGame = wireGame; S.switchGm = switchGm;
   if (S.url.has('gm')) globalThis.__ALLPOL__ = S; // test hook: only when a GM override is in the URL
   applyPrefs();
+  // the shot's height in px (never raw vh in a style sheet), and the hook that holds the stage still for a test
+  stage.setShot(); addEventListener('resize', stage.setShot); globalThis.__allpolFreeze = stage.freeze;
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', () => { applyPrefs(); });
   // the margin moves between the side of the page and the drawer as the window crosses the narrow width
   matchMedia(NARROW).addEventListener?.('change', () => { if (S.game) { S.keepScroll = true; render(); } });
