@@ -26,7 +26,8 @@ the division bells and a news ident of a few seconds.
 | sundown | Sundown | straight guitar rock, major key | 1:21 |
 | hotcake-syrup | Hotcake Syrup | mid-tempo guitar rock, made in Vancouver | 1:23 |
 
-The files are the ones the owner heard, **byte for byte**, from `design/realism/listen2/`. Do not re-encode, trim, loop or
+The files are the ones the owner heard, **byte for byte**. They are in `assets/audio/music/`, with their sha256 in
+`tests/audio/files.test.js`. (The page they were chosen on is gone; it stands in commit 5b1921d.) Do not re-encode, trim, loop or
 "improve" them. They are 2 dB louder than the title theme: put `gain_db: -2` in the record and turn them down in the player.
 
 ## What plays where
@@ -69,7 +70,8 @@ one of the thirteen as if it belonged to a people, and never label any piece "In
 2. A new scene must last four seconds before it changes the music. The title, a rally, a result and a fall act at once.
 3. A piece plays through once. No loops. Then the room is alone for 100 to 200 seconds, then the next piece.
 4. The next piece is the one in the pool heard longest ago. The history is kept between visits (localStorage), so a reload does
-   not start the same piece again. Nothing repeats within 20 minutes unless its pool holds nothing else.
+   not start the same piece again. Nothing repeats within ten minutes unless its pool holds nothing
+   else. (It was twenty until 28 December: with three pieces for the desk, that left the room silent for some ten minutes at a time. Now the longest is about four.)
 5. A change fades the old piece out over 2.5 seconds; the new one starts after a second and a half of room.
 6. A foreground sound dips the music by 9 dB. Speech-like moments (an oath, a verdict, a speech) dip it to nothing.
 7. Same game, same picks: the choice uses the story clock and the history, not a random number that a test cannot repeat.

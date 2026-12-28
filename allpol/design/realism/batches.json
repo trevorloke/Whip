@@ -1973,7 +1973,7 @@
      "AU2"
     ],
     "done_when": [
-     "Node tests: every scene of stage.js has a pool or an explicit silence; every pool still holds a piece when any one share-alike recording is taken away; a walk of 200 scene changes never cuts a piece that fits the new scene, never repeats a piece within 20 minutes unless its pool holds nothing else, and gives the same picks when it is run again.",
+     "Node tests: every scene of stage.js has a pool or an explicit silence; every pool still holds a piece when any one share-alike recording is taken away; a walk of 200 scene changes never cuts a piece that fits the new scene, never repeats a piece within ten minutes unless its pool holds nothing else, and gives the same picks when it is run again.",
      "In headless Chromium: nothing under assets/audio is fetched before a gesture; after one, a piece is heard on an analyser; moving between two working screens does not restart it; a stop in Quebec changes it; Question Period falls silent; a hidden tab pauses it and it goes on from the same place; with every audio file answering 404 there is no page error; decoded audio stays under 60 MB.",
      "The sha256 of each of the twelve files equals that of the file the owner heard.",
      "Both suites pass once before the push, each through with-test-lock: npm --prefix allpol test (about 7 minutes) and npm --prefix allpol run test:ui (about 12 minutes). Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."

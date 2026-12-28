@@ -6,10 +6,10 @@
 //                      piece decoded would take over 40 MB, so nothing here is decoded.
 // The rules: a piece that fits the new scene carries on; a scene must last four seconds before it changes the music;
 // a piece plays through once, then the room is alone for 100 to 200 seconds; the next piece is the one of the pool
-// heard longest ago; nothing repeats within 20 minutes unless its pool holds nothing else.
+// heard longest ago; nothing repeats within ten minutes unless its pool holds nothing else.
 
 /** Times in milliseconds, except the two halves of a change (seconds): the fade, then the room alone. */
-export const RULES = Object.freeze({ settle: 4000, fade: 2.5, room: 1.5, rest: [100e3, 200e3], again: 20 * 60e3, arrive: 25e3 });
+export const RULES = Object.freeze({ settle: 4000, fade: 2.5, room: 1.5, rest: [100e3, 200e3], again: 10 * 60e3, arrive: 25e3 });
 export const HEARD_KEY = 'allpol.audio.heard.v1';
 
 /** The history: piece id → when it was last heard (ms). Kept between visits, so a reload does not start the same piece again. */

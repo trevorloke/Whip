@@ -91,3 +91,23 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **V2: `tests/ui/dialog.test.mjs`, "telegram strips", is a race.** It reads the close mark's colour inside the 120 ms fade after the look
   changes, so it fails about every second time on a busy machine, on `main` as well. Make the test wait for the fade to end
   (`Promise.all(document.getAnimations().map((a) => a.finished))`). Do not loosen the contrast it asks for.
+
+## The music is in the game: answers to AU3, and what others owe it (28 December, 08:40 UTC)
+
+- **The audition pages are gone** (`listen.html`, `listen2.html` and its 20 files), so `tests/art/hygiene.test.js` is green again. From now on any
+  failure in it is real.
+- **A piece may return after ten minutes, not twenty** (`RULES.again` in `ui/audio/music.js`, with its tests). Three pieces cannot fill twenty
+  minutes, and a silent desk would have sounded like a fault. The longest silence at the desk is now about four minutes.
+- **V2, for the sound (from AU3's requests; the full wording is in `AU3.md`):**
+  1. `ui/kit/stage.js`: in the gesture that unlocks sound, make two `<audio>` elements, `play()` and pause them there, and call
+     `start(stage, ctx, media)`. Without it an iPhone stays silent until a second tap.
+  2. Send the scene again when `region`, `won` or `progress` changes; `same()` compares only name, place and phase.
+  3. When a screen moves the light to dusk or night, the music and the room change with it. AU3 could test that only through the seam: test it in play.
+- **Whichever batch owns the screen (V11 to V14b, or the new direction's batches):** `region` on travel and campaign, `place: 'rally'` or `'tour'`,
+  `'ballot'`, `'speech'` or `'count'` at a convention, `won` on results, `declared`, `leader` and `government-falls`, and `place: 'call'` on
+  `message-in` for a telephone call.
+- **AU5, in `tools/credits`:** the music table says "nothing from outside" beside a recording. Say "recording", print the record's `credit_line` and
+  `share_alike_notice`, and link the file that a share-alike notice names.
+- **Everybody: the test lock now has two queues**, one for browser suites and one for all the others, so a browser suite no longer waits behind
+  engine and art tests. Use `with-test-lock` as before. Give each kind its own command: a command that names `tests/ui` or `test:ui` counts as a
+  browser suite, whatever else it runs.

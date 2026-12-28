@@ -130,7 +130,7 @@ test('a scene must last four seconds, a piece that fits carries on, and a change
   assert.deepEqual([r.on(), r.log.at(-1).db], ['hill-1979', 0]);
 });
 
-test('a piece plays through once, then the room is alone for 100 to 200 seconds, then the one heard longest ago; nothing returns within 20 minutes unless its pool holds nothing else', () => {
+test('a piece plays through once, then the room is alone for 100 to 200 seconds, then the one heard longest ago; nothing returns within ten minutes unless its pool holds nothing else, and the desk is never silent for much over four minutes', () => {
   const r = rig(); r.wish(w('day')); r.go(90 * 60);
   const plays = r.log.filter((e) => e.do === 'play'), ends = r.log.filter((e) => e.do === 'ended');
   assert.deepEqual(plays.slice(0, 6).map((e) => e.id), ['backbench-boogaloo', 'dapper-dan', 'hotcake-syrup', 'backbench-boogaloo', 'dapper-dan', 'hotcake-syrup']);
@@ -138,8 +138,12 @@ test('a piece plays through once, then the room is alone for 100 to 200 seconds,
     const gap = plays[i].t - ends[i - 1].t;
     assert.ok(gap >= RULES.rest[0], `the room alone for ${gap / 1000} s`);
     const before = plays.slice(0, i).findLast((e) => e.id === plays[i].id);
-    if (before) assert.ok(plays[i].t - before.t >= RULES.again); else assert.ok(gap <= RULES.rest[1] + 250, `no longer than 200 s while an unheard piece is there (${gap / 1000})`);
+    if (before) assert.ok(plays[i].t - before.t >= RULES.again);
+    assert.ok(gap <= 250e3, `three pieces for the desk: the room alone for ${gap / 1000} s`); // ten minutes, less two short pieces and two short rests
   }
+  const two = rig(); two.wish(w('night')); two.go(60 * 60);
+  const heardAt = two.log.filter((e) => e.do === 'play').map((e) => e.t), over = two.log.filter((e) => e.do === 'ended').map((e) => e.t);
+  for (let i = 1; i < heardAt.length; i++) assert.ok(heardAt[i] - over[i - 1] <= 6 * 60e3, `a pool of two: ${((heardAt[i] - over[i - 1]) / 60e3).toFixed(1)} minutes alone`);
   const one = rig(); one.wish(w('sitting')); one.go(20 * 60);
   assert.ok(one.plays().length >= 4 && one.plays().every((id) => id === 'late-sitting'), 'the evening sitting has one piece, and it returns after its rest');
   assert.equal(r.log.filter((e) => e.do === 'stop').length, 0, 'nothing is cut');
@@ -199,13 +203,13 @@ function walk(seed) {
     for (const e of r.log.slice(from).filter((x) => x.do === 'play')) {
       const before = r.log.filter((x) => x.do === 'play' && x.id === e.id && x.t < e.t).at(-1);
       const choices = r.c.state().plan.pool;
-      if (before && e.t - before.t < 20 * MIN) assert.equal(choices.length, 1, `change ${i} (${name}): ${e.id} again after ${((e.t - before.t) / MIN).toFixed(1)} minutes`);
+      if (before && e.t - before.t < RULES.again) assert.equal(choices.length, 1, `change ${i} (${name}): ${e.id} again after ${((e.t - before.t) / MIN).toFixed(1)} minutes`);
     }
   }
   return { log: r.log, changes, carried, minutes: (r.t - T0) / MIN };
 }
 
-test('a walk of 200 scene changes: no piece that fits is cut, none comes back within 20 minutes unless it is alone in its pool, and the same walk gives the same picks', () => {
+test('a walk of 200 scene changes: no piece that fits is cut, none comes back within ten minutes unless it is alone in its pool, and the same walk gives the same picks', () => {
   for (const seed of [1979, 7, 4242]) {
     const a = walk(seed), b = walk(seed), plays = a.log.filter((e) => e.do === 'play');
     assert.equal(a.changes, 200); assert.deepEqual(a.log, b.log);

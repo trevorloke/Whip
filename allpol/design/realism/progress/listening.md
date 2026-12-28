@@ -4,7 +4,7 @@
 
 "it's fine but it all sounds similar, keep the first one but change the others". The title theme (`hill-1979`) stays.
 
-## Round two, 28 December 2026 (20 pieces, `design/realism/listen2.html`)
+## Round two, 28 December 2026 (20 pieces, on a page that was taken down once the choice was made; it stands in commit 5b1921d)
 
 The owner's answers, as pasted:
 
