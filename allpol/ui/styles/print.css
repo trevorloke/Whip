@@ -555,7 +555,8 @@ html.is-reduced .pr-dialog { animation: none; }
 
 /* toasts: pink slips laid on the edge of the rail, one at a time (ui/core.js puts --toast-top there: below the
    strip of keys on a phone). A press on the slip is the slip's: it goes away, and nothing under it is pressed. */
-.ui-toasts { position: fixed; z-index: 60; top: var(--toast-top, 8px); bottom: auto; left: 12px; right: 12px; display: block; pointer-events: none; }
+/* (the lane is moved by a transform, so a slip that follows the player to the next page shifts nothing) */
+.ui-toasts { position: fixed; z-index: 60; top: 0; transform: translateY(var(--toast-top, 8px)); bottom: auto; left: 12px; right: 12px; display: block; pointer-events: none; }
 @media (min-width: 1000px) { .ui-toasts { left: auto; right: max(84px, calc(50% - 520px)); width: 420px; } }
 .ui-toast { pointer-events: auto; cursor: pointer; position: relative; display: flex; align-items: flex-start; gap: 8px; width: 100%; max-width: none; margin: 0; padding: 12px 6px 12px 16px; box-sizing: border-box; background: var(--stock) var(--m-paper) 0 0 / 512px 512px; background-blend-mode: multiply; color: var(--p-ink); border: 0; border-radius: 1px; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .5), var(--sh-2); font: 400 15px/20px var(--f-typed); transform: rotate(-.5deg); animation: pr-strip 160ms var(--ease) both; }
 .ui-toast--warn .ui-toast-text, .ui-toast--error .ui-toast-text { color: var(--a-red); font-weight: 700; }

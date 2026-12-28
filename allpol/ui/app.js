@@ -22,6 +22,7 @@ import { resetStory } from './screens/story.js';
 import { setGameYear, yearOf } from '../engine/gameyear.js';
 import { ui } from './forum/store.js';
 import { openWeek, hoursLeft } from './forum/plan.js';
+import { warmBoards } from './forum/boards.js';
 import { loadPlates, loadPeople, installPlateErrors, markPictures } from './kit/plate.js';
 import { card } from '../engine/npc.js';
 import { ordinalNum } from './bridge.js';
@@ -206,6 +207,25 @@ export async function render() {
     S.keepScroll = false;
   } finally { rendering = false; }
   if (again) { again = false; S.keepScroll = true; await render(); }
+  warm();
+}
+// The first look at the index and at My Office is the dear one: some thirty boards to write out, and a page of code
+// that has never run. Both are gone through once in idle moments on whatever page comes before, a piece at a time and
+// thrown away, so the page itself comes up at once. Never while a turn is being worked out.
+let warming = 0, warmed = -1, officeOnce = null;
+function warm() {
+  clearTimeout(warming);
+  if (!S.game || S.busy || S.game.state.ending) return;
+  const steps = () => {
+    if (officeOnce !== S.game && S.route?.name !== 'office') { officeOnce = S.game; office.render({ sub: 'office', args: [] }); return true; }
+    if (S.route?.name === 'index') return false;
+    if (warmed !== S.version) { warmed = S.version; side(); return true; }
+    return warmBoards();
+  };
+  warming = setTimeout(function next() {
+    const idle = globalThis.requestIdleCallback || ((f) => setTimeout(f, 60));
+    idle(() => { if (!S.game || S.busy || S.game.midTurn || rendering || document.hidden) return; try { if (steps()) warming = setTimeout(next, 16); } catch { /* the page writes itself */ } });
+  }, 300);
 }
 
 /**

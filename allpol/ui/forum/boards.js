@@ -318,6 +318,15 @@ export function threadsOf(boardId) {
   memo.threads[boardId] = list;
   return list;
 }
+/** Build the boards one at a time while the player reads (ui/app.js, in idle time), so the first look at the index
+ *  finds them written. Answers whether there is another still to do. */
+export function warmBoards() {
+  if (memo.key !== key()) memo = { key: key(), threads: {} };
+  const c = ctx();
+  const next = Object.keys(BOARDS).find((id) => { if (BOARDS[id].href || memo.threads[id]) return false; try { return BOARDS[id].show(c); } catch { return false; } });
+  if (next) threadsOf(next);
+  return !!next;
+}
 export function findThread(id) {
   const [prefix] = String(id).split('-');
   const guess = THREAD_PREFIX[prefix];
