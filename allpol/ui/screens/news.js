@@ -52,7 +52,7 @@ export function rackPages(pages) {
   });
 }
 function navStrip(week, here) {
-  const items = [['', 'Papers'], ['wire', 'The Wire'], ['tv', tvShow(feedOf(week)?.tv)], ['radio', feedOf(week)?.radio?.show || 'Open-line radio'], ['gossip', 'Gallery gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
+  const items = [['', 'Papers'], ['wire', 'Wire'], ['tv', 'Television'], ['radio', 'Radio'], ['gossip', 'Gossip'], ['polls', 'Polls'], ['hansard', 'Hansard']];
   return pages({ label: 'The Newsstand', cls: 'ui-subtabs', items: items.map(([id, l]) => ({ label: l, href: `#news/${id ? `${id}/${week}` : week}`, on: here === id })) });
 }
 function rack(week, weeks) {
@@ -103,7 +103,7 @@ function fourObjects(week, f) {
   const cut = (t, n = 110) => { const x = String(t || ''); return x.length > n ? `${x.slice(0, x.lastIndexOf(' ', n - 1) > 40 ? x.lastIndexOf(' ', n - 1) : n - 1)}…` : x; };
   const obj = (cls, href, label, sub, line, extra = '') => `<article class="np-obj ${cls}"><h3><a href="${href}"><span>${esc(label)}</span></a></h3>${sub ? `<p class="np-obj-sub">${esc(sub)}</p>` : ''}${line ? `<p class="np-obj-line">${esc(cut(line))}</p>` : ''}${extra}</article>`;
   return `<div class="ui-news-extras np-four">`
-    + obj('ui-extra ui-extra--tv np-obj--tv', `#news/tv/${week}`, tvShow(f.tv), f.tv?.network || 'CBC Television', f.tv?.lead?.headline || '')
+    + obj('ui-extra np-obj--tv', `#news/tv/${week}`, tvShow(f.tv), f.tv?.network || 'CBC Television', f.tv?.lead?.headline || '')
     + obj('ui-extra np-obj--radio', `#news/radio/${week}`, f.radio?.show || 'Open Line', plural((f.radio?.callers || []).length, 'caller') + ' on the line', f.radio?.topic || f.radio?.callers?.[0]?.text || '')
     + obj('ui-extra np-obj--gossip', `#news/gossip/${week}`, 'Gallery gossip', plural((f.gossip?.items || []).length, 'item') + ' from the Press Gallery', g1)
     + obj('ui-extra np-obj--poll', `#news/polls/${week}`, 'The polls', f.poll?.pollster || '', '', pollBoxFor(f))
@@ -163,8 +163,8 @@ function tv(week, outletId) {
 }
 function radio(week) {
   const f = feedOf(week);
-  const r = f?.radio ? { ...f.radio, station: String(f.radio.station || '').replace('{freq}', '1420'), freq: f.radio.freq || 1420 } : null;
-  return `<section class="ui-news">${navStrip(week, 'radio')}${r ? art.radioCard(r) : '<p class="ui-empty">Off the air.</p>'}<p class="ui-help">Call in from the forum: <a href="#board/broadcast">Radio and television ›</a></p></section>`;
+  const r = f?.radio ? { ...f.radio, station: String(f.radio.station || '').replace('{freq}', '1420'), freq: f.radio.freq || +(String(f.radio.station || '').match(/\d{3,4}/) || [1420])[0] } : null;
+  return `<section class="ui-news"><h1 class="sb-sr">Morning radio</h1>${navStrip(week, 'radio')}${r ? art.radioCard(r) : '<p class="ui-empty">Off the air.</p>'}<p class="ui-help">Call in from the forum: <a href="#board/broadcast">Radio and television ›</a></p></section>`;
 }
 /** The week's gossip from every outlet: the columnist's own items, then the rest the Gallery heard (its status kept). */
 function gossip(week) {
@@ -178,17 +178,17 @@ function gossip(week) {
   const seen = new Set(items.map((x) => x.id));
   for (const x of all) if (!seen.has(x.id) && x.text) { seen.add(x.id); items.push({ id: x.id, text: x.text, status: x.status }); }
   const columnist = f?.gossip?.columnist || null;
-  return `<section class="ui-news">${navStrip(week, 'gossip')}${art.gossipColumn({ columnist, outletName: from, title: 'Gallery Gossip', items })}</section>`;
+  return `<section class="ui-news"><h1 class="sb-sr">Gallery Gossip</h1>${navStrip(week, 'gossip')}${art.gossipColumn({ columnist, outletName: from, title: 'Gallery Gossip', items })}</section>`;
 }
 function polls(week) {
   const p = g().view('pulse');
   const f = feedOf(week);
-  return `<section class="ui-news">${navStrip(week, 'polls')}<div class="ui-panel"><h2>The polling average</h2>${pollHero('news-polls')}${art.pollList(f?.poll || p.poll)}</div><a href="#pulse">The full picture: the map, the economy and the seat count ›</a></section>`;
+  return `<section class="ui-news"><h1 class="sb-sr">The polls</h1>${navStrip(week, 'polls')}<div class="ui-panel"><h2>The polling average</h2>${pollHero('news-polls')}${art.pollList(f?.poll || p.poll)}</div><a href="#pulse">The full picture: the map, the economy and the seat count ›</a></section>`;
 }
 /** The week's Official Report (ui/news/hansard.js weekReport): never a single empty sentence. */
 function hansard(week) {
   const r = weekReport(week);
-  return `<section class="ui-news">${navStrip(week, 'hansard')}${art.hansard(r.entries, { date: r.date, title: r.title, column: r.column, meId: r.meId })}</section>`;
+  return `<section class="ui-news"><h1 class="sb-sr">Hansard, ${esc(r.date || weekOfLabel(week))}</h1>${navStrip(week, 'hansard')}${art.hansard(r.entries, { date: r.date, title: r.title, column: r.column, meId: r.meId })}</section>`;
 }
 export function mount(root) {
   balanceFrontPages(root);

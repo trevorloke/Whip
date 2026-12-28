@@ -366,12 +366,13 @@ test('placeOf and placePlate: the strap and the plate behind a filed report', ()
   if (ids.size) for (const p of ['Calgary', 'Halifax', 'Montreal', 'Regina', 'Vancouver', 'Toronto', 'the convention hall', 'the campaign trail', 'the riding', 'the Commons foyer', 'Langevin Block', 'Wellington Street', 'x']) assert.ok(ids.has(A.placePlate(p)), p);
 });
 
-test('the radio: a lamp per caller, the first lit on air, the host by the dial', () => {
+test('the radio: a lamp per caller, the first lit on air, the host by the dial only as a print', () => {
   const html = A.radioCard(F.FEED.radio, { mode });
   assert.equal((html.match(/<i class="ap-lamp[^"]*" data-line=/g) || []).length, 3, 'a lamp per caller by the dial');
   assert.equal((html.match(/<li data-line="\d+"/g) || []).length, 3);
   assert.equal((html.match(/ap-lamp is-lit/g) || []).length, 2, 'the first line lit, on the dial and on its row');
-  assert.match(html, /class="ap-radio-head"/);
+  assert.doesNotMatch(html, /class="ap-radio-head"><\/span>/, 'no empty place where no print of the host is held');
+  assert.match(html, /class="ap-radio-host"><div><b>[^<]+<\/b>/, 'the host is named');
   assert.match(html, /aria-current="true"|aria-current="step"/);
   assert.match(html, /On air/);
   assert.equal(balance(html), null);

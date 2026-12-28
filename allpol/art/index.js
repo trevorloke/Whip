@@ -14,7 +14,7 @@ export { avatarBuilder, avatarBuilderHtml, posterPreview, posterInks, POSTER_PAP
 export { emblem, logo, partyChip, partyTag, PARTY_COLORS } from './emblems.js';
 export { seal, letterhead, sealKeyOf, SEALS, SEAL_IDS } from './seals.js';
 export { provinceMap, provinceTable, provinceSummary, hemicycle, PROVINCE_CODES } from './maps.js';
-export { chamber, divisionText, layoutSeats } from './chamber.js';
+export { chamber, divisionText, layoutSeats, seatWords } from './chamber.js';
 // the Big Board: the studio's data kit (elections, the House, polls, conventions)
 export { lowerThird, bigNumber, seatStack, seatBoard, seatGrid, seatArc, arcLayout, raceBar, ridingCard, swingometer, declared, callStrip, flapBoard, stageStrip, statTile, sparkPath, partyMark, partyFull, partyOrder, markOf, byRegion, REGIONS, provinceBars, PROVINCES } from './board.js';
 export { trend, smallMultiples, diverging, stepLine, ranked, spark, marker, spread, shortName } from './charts.js';

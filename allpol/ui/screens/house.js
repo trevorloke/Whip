@@ -4,7 +4,7 @@
 import { seatsWord, ordinalNum, lineWords } from '../bridge.js';
 import { S, g, st, W, art, esc, toast, touch, who, weekOfLabel, PARTY } from '../core.js';
 import { dayLabel } from '../bridge.js';
-import { sunburst } from '../kit/delight.js';
+import { bigMoment } from '../kit/delight.js';
 import { once } from '../kit/motion.js';
 import { liveList } from './live.js';
 import { pollHero } from '../kit/pollhero.js';
@@ -25,8 +25,8 @@ function hub() {
   const h = g().view('house');
   const gov = h.government;
   const divs = [...(s.house.divisions || [])].reverse().slice(0, 8);
-  return `<section class="ui-house g-studio sb-stage sb-watch"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(PARTY[gov.party]?.name || gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. ${(() => { const vac = +(h.seats?.vacant || 0); const filled = 282 - vac; return vac > 0 ? `With ${vac} ${vac === 1 ? 'seat' : 'seats'} vacant, ${Math.floor(filled / 2) + 1} makes a majority.` : '142 makes a majority.'; })()}</p></header>
-  <section class="ui-commons pr-commons"><div class="g-studio sb-stage sb-house-board"><h2>The House of Commons · ${ordinalNum(s.parliament || 31)} Parliament</h2>${houseBoard(h.seats, { prev: lastGeneralSeats(s) })}</div><div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div><p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></section>
+  return `<section class="ui-house g-record sb-stage sb-watch"><header class="ui-pagehead"><p class="ui-kicker">${h.sitting ? 'The House sits' : 'Recess'} · ${esc(weekOfLabel(s.week))}</p><h1>The House of Commons</h1><p>${gov.minority ? 'A minority Parliament' : 'A majority Parliament'}: ${esc(gov.pm?.name || '')} (${esc(PARTY[gov.party]?.name || gov.party)}) governs with ${h.seats[gov.party]} of 282 seats. ${(() => { const vac = +(h.seats?.vacant || 0); const filled = 282 - vac; return vac > 0 ? `With ${vac} ${vac === 1 ? 'seat' : 'seats'} vacant, ${Math.floor(filled / 2) + 1} makes a majority.` : '142 makes a majority.'; })()}</p></header>
+  <section class="ui-commons pr-commons"><div class="g-record sb-stage sb-house-board"><h2>The House of Commons · ${ordinalNum(s.parliament || 31)} Parliament</h2>${houseBoard(h.seats, { prev: lastGeneralSeats(s) })}</div><div class="ui-chamber-svg ui-chamber-svg--hub">${chamberArt()}</div><p class="ui-more-link"><a href="#chamber">The chamber, full size ›</a></p></section>
   ${(() => { const on = g().live(); return on.length ? `<div class="ui-panel ui-live-hub"><h2>On now</h2>${liveList(on)}</div>` : ''; })()}
   ${s.player.position && s.player.position !== 'mp' ? `<p class="ui-panel ui-gallery-note">You do not sit in the House. ${h.sitting ? `<a href="#qp">Take a seat in the ${s.player.position === 'media' ? 'Press Gallery' : s.player.position === 'senator' ? 'Senators\' gallery' : 'public gallery'} and watch Question Period ›</a>` : 'When it sits, you can watch Question Period from the gallery.'} The votes belong to the members.</p>` : ''}
   <div class="ui-house-grid">
@@ -230,10 +230,10 @@ function arithmetic(v) {
 // ------------------------------------------------------------------------------------------------ the pulse
 function pulse() {
   const p = g().view('pulse');
-  return `<section class="ui-pulse g-studio sb-stage sb-watch"><header class="ui-pagehead"><h1>The Pulse</h1><p>The polls, the map and the seat count, as the country stands this turn.</p></header>
+  return `<section class="ui-pulse g-record sb-stage sb-watch"><header class="ui-pagehead"><h1>The Pulse</h1><p>The polls, the map and the seat count, as the country stands this turn.</p></header>
   <div class="ui-panel ui-pulse-hero"><h2>The polling average</h2>${pollHero('pulse-hero')}<details><summary>The latest polls, one by one</summary>${art.pollList(p.poll)}</details></div>
   <div class="ui-panel"><h2>Seats by province</h2>${art.provinceBars({ provs: (p.map && p.map.provinces) || {}, home: W().ridingById[st().player.ridingId]?.prov })}</div>
-  <div class="g-studio sb-stage sb-pulse-board"><h2>The parties</h2>${(() => { const seats = Object.fromEntries((p.parties || []).filter((x) => x.seats).map((x) => [x.id, x.seats])); const n = Object.values(seats).reduce((a, b) => a + b, 0); if (n < 282) seats.vacant = 282 - n; return houseBoard(seats); })()}</div>
+  <div class="g-record sb-stage sb-pulse-board"><h2>The parties</h2>${(() => { const seats = Object.fromEntries((p.parties || []).filter((x) => x.seats).map((x) => [x.id, x.seats])); const n = Object.values(seats).reduce((a, b) => a + b, 0); if (n < 282) seats.vacant = 282 - n; return houseBoard(seats); })()}</div>
   ${p.economy ? `<div class="ui-panel"><h2>The economy</h2>${econStrip(p.economy)}</div>` : ''}${(p.drivers || []).length ? `<div class="ui-panel"><h2>What moved the numbers</h2><ul>${p.drivers.map((d) => `<li>${esc(typeof d === 'string' ? d : d.label || d.text || '')}</li>`).join('')}</ul></div>` : ''}</section>`;
 }
 // ------------------------------------------------------------------------------------------------ wiring
@@ -263,8 +263,8 @@ async function play(root) {
   if (vv?.result && !abort.signal.aborted) {
     const carried = vv.result.yeas > vv.result.nays;
     const fell = vv.confidence && vv.result.survived === false;
-    // a government falling earns the sunburst; any other division is a routine result and gets a strip instead
-    if (fell) { if (stampEl) art.shake(stampEl); sunburst('Defeated!', { moment: 'fallen', tone: 'red', key: `vote:${vid}`, sub: `Yeas ${vv.result.yeas} · Nays ${vv.result.nays}` }); }
+    // a government falling is one of the four big moments; any other division is a routine result
+    if (fell) { if (stampEl) art.shake(stampEl); bigMoment('The government is defeated.', { moment: 'fallen', key: `vote:${vid}`, sub: `Yeas ${vv.result.yeas} · Nays ${vv.result.nays}` }); }
     else if (once(`vote-toast:${vid}`)) toast(`${carried ? 'Carried' : 'Negatived'}: yeas ${esc(vv.result.yeas)}, nays ${esc(vv.result.nays)}.`, { kind: carried ? 'milestone' : 'info', ms: 4200 });
   }
 }

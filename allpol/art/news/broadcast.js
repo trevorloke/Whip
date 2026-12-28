@@ -33,19 +33,22 @@ export function ident(key) {
 
 /**
  * radioCard(radio, { mode }) -> html. radio: {show, station, freq?, host: Who, callers: [{from, text}], topic?}
- * The set: the host's drawn head by the dial, a lamp per caller's line (the one on air is lit), and the calls below,
+ * The set: the host's print by the dial where one is held, a lamp per caller's line (the one on air is lit), and the calls below,
  * each with its line's lamp. ui/kit/radio.js moves the air to the caller the listener reads.
  */
 export function radioCard(radio, opts = {}) {
   const r = radio || {};
   const freq = r.freq || (String(r.station || '').match(/\d{3,4}/) || ['1050'])[0];
-  const pos = Math.max(4, Math.min(96, ((Number(freq) - 540) / (1600 - 540)) * 100));
+  // the marks stand evenly on the glass, so the needle is set between the two it falls between
+  const at = [550, 700, 900, 1100, 1300, 1600], fq = Math.max(at[0], Math.min(at[5], Number(freq) || 1050));
+  const k = Math.min(4, at.findLastIndex((m) => m <= fq)), pos = 4 + ((k + (fq - at[k]) / (at[k + 1] - at[k])) / 5) * 92;
   const key = broadcastKey(r);
   const calls = r.callers || [];
+  const still = r.host ? face(r.host, { size: 'sm', frame: 'news' }) : ''; // the host's print by the dial, where one is held
   const lamps = calls.map((c, i) => `<i class="ap-lamp${i ? '' : ' is-lit'}" data-line="${i}"></i>`).join('');
   return `<article class="ap-radio${key ? ' ap-radio--' + key : ''}" data-radio aria-label="${esc((r.show || 'Open Line') + ' on ' + (r.station || ''))}">` + ident(key)
     + `<div class="ap-radio-set"><div class="ap-radio-grille" aria-hidden="true"></div>`
-    + `<div class="ap-radio-face-row">${r.host ? `<span class="ap-radio-head">${face(r.host, { size: 'sm', frame: 'news' })}</span>` : ''}<div class="ap-radio-dial"><div class="ap-radio-scale">${[550, 700, 900, 1100, 1300, 1600].map((f) => `<span>${f}</span>`).join('')}</div><i class="ap-radio-needle" style="left:${pos.toFixed(1)}%"></i></div></div>`
+    + `<div class="ap-radio-face-row">${still ? `<span class="ap-radio-head">${still}</span>` : ''}<div class="ap-radio-dial"><div class="ap-radio-scale">${at.map((f) => `<span>${f}</span>`).join('')}</div><i class="ap-radio-needle" style="left:${pos.toFixed(1)}%"></i></div></div>`
     + `<div class="ap-radio-id"><b>${esc(r.station || '')}</b><span>${esc(r.show || 'Open Line')}</span><em class="ap-onair">ON AIR</em></div>`
     + (calls.length ? `<div class="ap-radio-lamps" aria-hidden="true"><span>Lines</span>${lamps}</div>` : '') + `</div>`
     + `<div class="ap-radio-host"><div><b>${esc(r.host ? r.host.name : '')}</b>${r.topic ? `<span>${esc(r.topic)}</span>` : ''}</div></div>`

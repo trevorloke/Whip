@@ -29,14 +29,9 @@ export const PRINTED = [
  */
 export const DRAWN = [
   { sel: '.ap-fh-brand svg', what: 'the drawn mark of the forum header', until: 'V4' },
-  { sel: 'svg.ui-hero-art, svg.ui-title-art', what: 'the drawn hero and the drawn title poster', until: 'V6' },
-  { sel: '.ui-burst svg', what: 'the sunburst', until: 'V6' },
-  { sel: '.ap-speaker', kind: 'part', what: 'the Speaker figure drawn into the seating plan', until: 'V6' },
   { sel: '.ap-meter svg', what: 'a drawn dial or thermometer', until: 'V7' },
   { sel: 'svg.ap-rotary', what: 'the drawn telephone', until: 'V7' },
   { sel: 'svg.ap-gossip-orn', what: 'the ornament of the gossip column', until: 'V9' },
-  { sel: 'svg.pr-tower', what: 'the drawn tower clock of the wait', until: 'V12' },
-  { sel: 'svg.pr-bench', what: 'the drawn bench of the Supreme Court', until: 'V14b' },
 ];
 
 /**
@@ -45,10 +40,11 @@ export const DRAWN = [
  */
 export const GONE = [
   // V1b: no drawn cut in a picture slot, no drawn face, no code-drawn cartoon, and none of the boxes that held them
-  // (the Speaker figure in the seating plan is still a drawn head: it is on the list above until V6)
-  'svg.pl-cut', 'svg.ap-cari:not(.ap-speaker *)', 'svg.ap-cartoon', 'svg.ap-cartoon-head', '.ap-face-img', '.ui-tile', '.pl-tile', '.np-inset', '.pr-frame', '.ap-poster', '.ap-builder',
+  'svg.pl-cut', 'svg.ap-cari', 'svg.ap-cartoon', 'svg.ap-cartoon-head', '.ap-face-img', '.ui-tile', '.pl-tile', '.np-inset', '.pr-frame', '.ap-poster', '.ap-builder',
   // V2: the page's one large picture is on the stage behind it, so no band of its own hangs in the page
   '.ui-hero', '.pr-hero', '.pr-title-pic', '.pr-board-banner', '.pr-office-plate', '.pr-endturn-band',
+  // R1: no sunburst, no drawn hero, and no drawn tower on the wait
+  '.ui-burst', '.ap-speaker', 'svg.ui-hero-art', 'svg.ui-title-art', 'svg.pr-tower', 'svg.pr-bench',
   // V3: no sticker icon, drawn seal, drawn badge or drawn stamp; no pictogram in a control; every form control wears
   // the kit's look (a native-looking one is refused by the survey itself, now that none is on the list above)
   'svg.ap-icon', 'svg.ap-seal', 'svg.ap-badge', 'svg.ap-stamp', 'svg.ap-emblem:not(.ap-emblem--logo, .ap-emblem--new)', '.ui-dice svg', '.ap-letterhead svg',

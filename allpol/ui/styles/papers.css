@@ -245,6 +245,7 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 
 /* Hansard: the Official Report as printed: running head, two columns with a rule, column numbers, small capitals */
 .ap-hansard.ap-hansard--report { max-width: 900px; padding: 16px 20px 24px; }
+.ap-hansard--report .ap-hn-run > :last-child { white-space: nowrap; }
 .ap-hansard--report .ap-hn-run { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--a-ink); padding-bottom: 4px; margin-bottom: 10px; font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--a-ink); font-variant-numeric: tabular-nums; }
 .ap-hansard--report .ap-hn-body { columns: 2 300px; column-gap: 32px; column-rule: 1px solid var(--a-ink2); font: 400 16px/24px var(--f-read); color: var(--a-ink); }
 .ap-hansard--report .ap-hn-col { display: block; text-align: right; font: 700 12px/16px var(--f-sans); color: var(--a-ink2); font-variant-numeric: tabular-nums; break-after: avoid; }
@@ -273,10 +274,14 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
   .ap-gossip .ap-rstamp { position: static; display: inline-block; transform: rotate(-3deg); margin-top: 6px; }
 }
 
-/* the Newsstand: front pages on a drawn wire rack, the lead double width, no empty cell */
-.ui-rack.np-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 28px 16px; padding: 20px 20px 28px; border: 0; box-shadow: none; background: var(--s-bg); border-left: 6px solid #9AA3B5; border-right: 6px solid #9AA3B5; }
+/* the Newsstand: front pages standing in a walnut rack behind steel wire, the lead double width, no empty cell */
+.ui-rack { background: none; border: 0; box-shadow: none; }
+.np-rack { --s-bg: #2A1A10; --s-text: #F5EFE0; --s-dim: #DCD2BC; --wire: linear-gradient(#F0EEE8, #A8A69F 45%, #55534D); }
+.ui-rack.np-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 28px 16px; padding: 22px 20px 28px; border: 0; border-radius: 2px;
+  background: linear-gradient(118deg, rgba(20, 12, 6, .3), rgba(12, 7, 4, .66)), var(--m-walnut) 0 0 / 512px 512px var(--s-bg);
+  box-shadow: inset 0 14px 18px -10px rgba(0, 0, 0, .75), inset 0 0 0 1px rgba(0, 0, 0, .5), var(--sh-1); }
 .np-rack .ui-rack-item { position: relative; color: var(--s-text); }
-.np-rack .ui-rack-item::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: 26px; height: 4px; background: #9AA3B5; border-radius: 2px; pointer-events: none; }
+.np-rack .ui-rack-item::after { content: ''; position: absolute; left: -10px; right: -10px; bottom: 26px; height: 4px; background: var(--wire); border-radius: 2px; pointer-events: none; }
 .np-rack .ui-rack-item > :first-child { position: relative; z-index: 1; }
 .np-rack .ui-rack-name { color: var(--s-text); }
 .np-rack .ui-rack-item i { color: var(--s-dim); opacity: 1; }
@@ -298,7 +303,8 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 .np-obj h3 a:focus-visible { outline: none; } .np-obj:focus-within { outline: 2px solid var(--p-blue); outline-offset: 2px; }
 .np-obj-sub { margin: 0; font: 400 13px/18px var(--f-sans); }
 .np-obj-line { margin: 0; font: 500 16px/22px var(--f-read); }
-.np-obj--tv .np-obj-sub { color: var(--s-dim); }
+.ui-extra.np-obj, .ui-extra.np-obj:hover { border: 0; border-radius: 1px; background: var(--p-bond) var(--m-paper) 0 0 / 512px 512px; background-blend-mode: multiply; box-shadow: var(--sh-1); transform: none; }
+.np-obj--poll .ap-pollbox { border: 0; padding: 0; background: none; }
 .np-obj--poll .ap-pollbox { margin: 4px 0 0; max-width: none; }
 .np-rack .ap-paper .ap-byline, .np-rack .ap-paper .ap-byline i { color: var(--a-ink2); }
 .np-obj--poll .ap-pollbox, .np-obj--poll .ap-pollbox h4, .np-obj--poll .ap-pollbox li { color: var(--a-ink); }
@@ -310,7 +316,7 @@ a.ui-wire-label:hover, a.ui-wire-label:focus-visible { text-decoration: underlin
 .np-rack .ui-rack-item { justify-content: flex-end; }
 .np-rack .ui-rack-item::after { content: none; }
 .np-rack .ui-rack-item > .ui-rack-name { position: relative; padding-top: 10px; }
-.np-rack .ui-rack-item > .ui-rack-name::before { content: ''; position: absolute; left: -10px; right: -10px; top: 0; height: 4px; background: #9AA3B5; border-radius: 2px; }
+.np-rack .ui-rack-item > .ui-rack-name::before { content: ''; position: absolute; left: -10px; right: -10px; top: 0; height: 4px; background: var(--wire); border-radius: 2px; box-shadow: 0 3px 3px rgba(0, 0, 0, .5); }
 /* the briefs under a card's lead are a left-set list, bullets beside their lines */
 .ap-briefs { text-align: left; padding-left: 1.1em; }
 /* the newsstand's own tabs: a row that scrolls, with a fade at the edge to say so */

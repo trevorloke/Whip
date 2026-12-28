@@ -21,6 +21,16 @@
   padding: 16px; margin: 0 0 24px; position: relative; isolation: isolate; min-width: 0;
 }
 @media (min-width: 1000px) { .sb-stage { padding: 24px; } }
+/* on the record's paper: no ground of its own, no light of its own; a rule and a heading */
+.sb-stage.g-record { background: none; padding: 0; }
+/* a television that is on: the walnut cabinet, the black surround, the glass rounded at its corners and dark at its edge */
+.sb-tube { border: 10px solid #1d130b; border-image: none; border-radius: 26px; padding: 22px 16px 20px; background-color: var(--s-bg); background-image: radial-gradient(ellipse 90% 70% at 50% 30%, rgba(120, 150, 230, .14), rgba(120, 150, 230, 0) 75%), linear-gradient(var(--s-bg), var(--s-bg)), var(--m-walnut, none); background-origin: padding-box, padding-box, border-box; background-clip: padding-box, padding-box, border-box; background-size: auto, auto, 420px 420px; box-shadow: inset 0 0 0 3px #050608, inset 0 0 46px rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .55), var(--sh-2); }
+/* election night is nothing but the set: it takes the sheet it stands on, edge to edge */
+.ui-night > .sb-tube { margin: -14px -12px 16px; }
+@media (min-width: 600px) { .ui-night > .sb-tube { margin: -20px -24px 20px; } }
+@media (min-width: 1000px) { .ui-night > .sb-tube { margin: -28px -32px 24px; } }
+.ui-night > .sb-tube.sb-tube { border-radius: 0; }
+@media (min-width: 1000px) { .sb-tube { border-width: 20px; border-radius: 40px; padding: 32px 30px 28px; } }
 .sb-stage a:where(:not(.ui-btn, .ap-btn, .k-key)) { color: var(--s-link); }
 .sb-stage a:where(:not(.ui-btn, .ap-btn, .k-key)):hover { color: var(--s-gold); }
 .sb-stage h1, .sb-stage h2, .sb-stage h3 { color: var(--s-text); }
@@ -42,6 +52,7 @@
 .sb-m--NDP { --sb-mark: var(--party-NDP-mark-night); --sb-ptext: var(--party-NDP-text-night); }
 .sb-m--SC { --sb-mark: var(--party-SC-mark-night); --sb-ptext: var(--party-SC-text-night); }
 .sb-m--OTH, .sb-m--IND { --sb-mark: var(--party-OTH-mark-night); --sb-ptext: var(--party-OTH-text-night); }
+.g-record :is(.sb-m--vacant, .sb-m--none) { --sb-mark: #8C8371 !important; }
 .sb-m--vacant, .sb-m--none { --sb-mark: #5A6380; --sb-ptext: var(--s-dim); }
 .sb-bar-l { --sb-bar: var(--sb-mark, var(--s-gold)); }
 
@@ -223,10 +234,11 @@
 @keyframes sb-call { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 
 /* the flap board */
-.sb-flap { border-collapse: separate; border-spacing: 2px 3px; font: 700 15px/22px var(--f-typed); color: var(--s-text); background: #0A0F1E; padding: 6px; max-width: 100%; }
+.g-record .sb-flap { --s-text: #F5EFE0; --s-dim: #C9C0AB; }
+.sb-flap { border-collapse: separate; border-spacing: 2px 3px; font: 700 15px/22px var(--f-typed); color: var(--s-text); background: #14130F; padding: 6px; max-width: 100%; }
 .sb-flap caption { text-align: left; font: 800 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-ink2); padding: 0 0 4px; }
 .sb-flap th { text-align: left; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; color: var(--s-dim); padding: 0 4px; }
-.sb-flap-c { display: inline-block; min-width: calc(var(--w) * 1ch + 4px); padding: 0 2px; background: repeating-linear-gradient(90deg, #1E2A4F 0 calc(1ch - 1px), #0A0F1E calc(1ch - 1px) 1ch); background-origin: content-box; color: #F5EFE0; letter-spacing: 0; white-space: pre; }
+.sb-flap-c { display: inline-block; width: calc(var(--w) * 1ch); padding: 0; overflow: hidden; background: repeating-linear-gradient(90deg, #2E2A23 0 calc(1ch - 1px), #14130F calc(1ch - 1px) 1ch); background-origin: content-box; color: #F5EFE0; letter-spacing: 0; white-space: pre; }
 
 /* the floor as a strip */
 .sb-stagestrip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 8px; padding: 12px; background: var(--p-bond); color: var(--p-ink); min-width: 0; }
@@ -234,7 +246,7 @@
 .sb-stage-p.is-lit { opacity: 1; outline: 2px solid var(--s-gold); outline-offset: -2px; }
 .sb-stage-p p, .sb-stage-chair p { display: grid; margin: 0; font: 500 13px/18px var(--f-sans); color: var(--p-ink2); overflow-wrap: anywhere; }
 .sb-stage-p b, .sb-stage-chair b { font: 700 15px/20px var(--f-sans); color: var(--p-ink); }
-.sb-stage-face.is-flip { transform: scaleX(-1); }
+.sb-stage-face.is-flip:has(img) { transform: scaleX(-1); } /* a print looks across the floor; type is never turned */
 .sb-stage-face .ap-face { margin: 0; }
 .sb-stage-chair { display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; }
 .sb-noise { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 6px; width: 100%; margin-top: 6px; font: 700 12px/16px var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--p-ink); }
@@ -391,7 +403,8 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 .sb-zone .sb-glyph { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
 .sb-seg.sb-seg--open { background: transparent; }
 /* ============================================================ 9. results, ridings and by-elections */
-.ui-wrap-grid { align-items: start; } /* a panel keeps its own height, never its neighbour's */
+/* the smaller reports run in two columns that end level; a panel is never broken across them */
+.ui-wrap-grid.ui-wrap-grid { display: block; columns: 2 300px; column-gap: 32px; } .ui-wrap-grid > * { break-inside: avoid; margin: 0 0 20px; }
 .sb-results-board h2 { margin: 0 0 12px; }
 .sb-votemeters { display: grid; gap: 10px; }
 .sb-chip { display: inline-block; padding: 2px 8px 2px 6px; border-left: 6px solid var(--m); background: var(--p-bond); color: var(--p-ink); outline: 1px solid var(--p-rule); outline-offset: -1px; font: 600 13px/18px var(--f-sans); white-space: normal; overflow-wrap: anywhere; }
@@ -434,6 +447,8 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 /* on a leader card the net figure is the large one in the header; the bar row carries the two sides only */
 .sb-leader .ch-div-net { display: none; }
 .sb-leader .ch-div-row { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); }
+.ch-div-key > * { white-space: nowrap; }
+.sb-leader .ch-div-key { letter-spacing: .02em; }
 .sb-leader .ch-div-key { grid-template-columns: minmax(0, 6rem) 1fr 1fr; }
 @media (max-width: 600px) { .sb-leader .ch-div-row { grid-template-columns: minmax(0, 1fr); } .sb-leader .ch-div-key { grid-template-columns: 1fr 1fr; } }
 /* ============================================================ 11. a division: the Votes and Proceedings sheet */
@@ -463,7 +478,7 @@ html.is-reduced .sb-call, html.is-reduced .sb-sq.is-new, html.is-reduced .sb-seg
 /* ============================================================ 12. the House hub: board, Order Paper strip, bill line */
 .pr-commons { background: none; overflow: visible; padding: 0; display: grid; gap: 12px; }
 .pr-commons .sb-house-board h2 { margin: 0 0 12px; }
-.pr-commons > .ui-chamber-svg--hub { margin: 0; padding: 12px 16px 16px; background: #e9dcc0; }
+.pr-commons > .ui-chamber-svg--hub { margin: 0; }
 @media (max-width: 640px) { .pr-commons > .ui-chamber-svg--hub { display: none; } }
 .pr-commons > p { padding: 0; margin: 0; }
 /* 'On now' sits in the margin on every page; on the House it is in the page, so the margin does not repeat it */
@@ -692,21 +707,21 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .ui-wrap-deck { margin: 4px 0 0; font: 400 17px/26px var(--f-read); color: var(--p-ink2); }
 .ui-wrap-band .pl { margin: 0; }
 .ui-wrap-band + .sb-lower { margin: 0; }
-.sb-wrapnums { padding: 16px 16px 14px; background: var(--s-bg); color: var(--s-text); min-width: 0; }
-.sb-wrapnums h2 { margin: 0 0 12px; font: 800 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--s-gold); }
-.sb-wrapnums-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-.sb-wrapnums-row:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
-@media (min-width: 700px) { .sb-wrapnums-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.sb-wrapnums .sb-big { display: grid; border-left-color: var(--s-gold); }
-.sb-wrapnums .sb-big-l { color: var(--s-dim); }
-.sb-wrapnums .sb-num { color: var(--s-text); font-variant-numeric: tabular-nums lining-nums; }
-.sb-wrapnums .sb-delta--up { color: var(--s-up); } .sb-wrapnums .sb-delta--down { color: var(--s-down); } .sb-wrapnums .sb-delta--level { color: var(--s-dim); }
-.sb-wrapnums-net { margin: 12px 0 0; font: 600 14px/20px var(--f-sans); color: var(--s-dim); font-variant-numeric: tabular-nums; }
-.ui-wrap-need { padding: 12px 16px; background: var(--p-bond); color: var(--p-ink); border-left: 8px solid var(--p-redfill); }
+.sb-wrapnums { padding: 16px 18px 14px; color: var(--p-ink); min-width: 0; max-width: 640px; box-shadow: var(--sh-1); }
+.sb-wrapnums h2 { margin: 0 0 8px; font: 700 15px/20px var(--f-typed); letter-spacing: .06em; text-transform: uppercase; color: var(--p-ink); }
+.sb-wrapnums-row { width: 100%; border-collapse: collapse; font: 400 16px/22px var(--f-typed); font-variant-numeric: tabular-nums lining-nums; }
+.sb-wrapnums-row th, .sb-wrapnums-row td { padding: 7px 0 6px 10px; border-bottom: 1px solid var(--p-rule); text-align: right; font-weight: 400; color: var(--p-ink); vertical-align: baseline; }
+.sb-wrapnums-row :is(th, td):first-child { padding-left: 0; text-align: left; }
+.sb-wrapnums-row thead :is(th, td) { padding-top: 0; border-bottom: 2px solid var(--p-ink); font: 700 12px/16px var(--f-typed); letter-spacing: .06em; text-transform: uppercase; color: var(--p-ink2); }
+.sb-wrapnums-row .sb-was { color: var(--p-ink2); }
+.sb-wrapnums-row .sb-num { font: 700 20px/22px var(--f-typed); color: var(--p-ink); }
+.sb-moved { font: 700 16px/22px var(--f-typed); white-space: nowrap; } .sb-moved.is-up { color: var(--p-green); } .sb-moved.is-down { color: var(--p-red); } .sb-moved.is-level { font-weight: 400; color: var(--p-ink2); }
+.sb-wrapnums-row tfoot :is(th, td) { border-bottom: 0; padding-bottom: 0; color: var(--p-ink2); }
+.ui-wrap-need { padding: 12px 16px; background: var(--p-bond); color: var(--p-ink); border-top: 2px solid var(--p-redfill); }
 .ui-wrap-need p { margin: 0 0 4px; font: 400 16px/24px var(--f-read); color: var(--p-ink); }
 .ui-wrap-need .ui-kicker { font: 800 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--p-red); }
 .ui-wrap-need a { color: var(--p-blue); font: 700 14px/20px var(--f-sans); }
-.ui-wrap-gm.ui-gm-word { margin: 0; }
+.ui-wrap-gm.ui-gm-word { margin: 0; padding: 14px 18px 12px; }
 .ui-wrap-key { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 /* the ledger: rows of the one meter in a panel that sizes to its own content */
 .ui-wrap-ledger { width: fit-content; max-width: 100%; min-width: min(100%, 360px); box-sizing: border-box; margin: 0 0 32px; padding: 12px 20px 16px; background: var(--p-bond); color: var(--p-ink); border-top: 3px solid var(--p-ink); }
@@ -715,14 +730,15 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 /* the Commentariat as column heads */
 .np-comm { margin: 0 0 32px; }
 .np-comm-h { margin: 0 0 12px; padding-top: 8px; border-top: 3px solid var(--p-ink); }
-.np-comm-cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.np-comm-cols { columns: 2 260px; column-gap: 32px; column-rule: 1px solid var(--p-rule); }
+.np-col + .np-col { margin-top: 24px; }
+.np-col :is(h3, blockquote) { break-inside: avoid; break-after: avoid; } .np-col p { orphans: 3; widows: 3; }
 .np-col { min-width: 0; font: 400 16px/24px var(--f-read); color: var(--p-ink); }
 .np-col p { margin: 0 0 10px; }
 .np-col-by { margin: 8px 0; font: 800 15px/20px var(--f-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--p-ink); }
 .np-col-by span { display: block; font: 400 13px/18px var(--f-sans); letter-spacing: 0; text-transform: none; color: var(--p-ink2); }
 .np-pull { margin: 4px 0 12px; padding: 8px 0; border-top: 1px solid var(--p-ink); border-bottom: 1px solid var(--p-ink); }
 .np-pull p { margin: 0; font: italic 600 20px/26px var(--f-read); color: var(--p-ink); }
-@media (min-width: 700px) { .np-col + .np-col { border-left: 1px solid var(--p-rule); padding-left: 24px; } }
 /* the front page as a folded teaser, cut at the fold */
 .ui-wrap-paper { margin: 0 0 32px; }
 .ui-fold.is-folded { position: relative; max-height: 560px; overflow: hidden; }
@@ -766,3 +782,36 @@ html.is-reduced .ap-tv-bars { display: none; } html.is-reduced .sb-tv-gfx .is-gr
 .sb-night-pair .sb-swing-svg { max-width: none; width: 100%; }
 /* on party colours the last-election tick is a light stroke with a dark edge, so it reads on red and on the navy track */
 .ap-meter.is-party .pr-meter-tick { background: #F4EFE3; box-shadow: 0 0 0 1px #10162B; }
+
+/* ---- a set of 1979: a walnut cabinet, a black mask, the tube behind glass; and the receiver beside it ---- */
+.ap-tv.sb-tv { padding: 14px 14px 12px; border-radius: 5px; background: #24170d var(--m-walnut, none) 50% 50% / 512px; box-shadow: inset 0 1px 0 rgba(255,225,180,.22), inset 0 -2px 3px rgba(0,0,0,.55), var(--sh-2); }
+.sb-tv .ap-tv-set { padding: clamp(12px, 3.2%, 20px); border-radius: 12px; background: linear-gradient(#17171a, #0b0b0d 55%, #131316); box-shadow: inset 0 2px 5px #000, inset 0 -1px 0 rgba(255,255,255,.09), 0 1px 0 rgba(255,225,180,.16); }
+.sb-tv-screen { border-radius: 7% / 9%; box-shadow: 0 0 0 2px #000, 0 0 0 3px rgba(255,255,255,.05); }
+/* the tube falls off to its corners; the window's light lies across the top of the glass, clear of the lettering */
+.sb-tv-screen::after { content: ''; position: absolute; inset: 0; z-index: 4; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 9cqi rgba(0,0,0,.62), inset 0 0 2cqi rgba(0,0,0,.6); background: linear-gradient(118deg, rgba(255,255,255,.1) 0 9%, rgba(255,255,255,.035) 17%, transparent 17.4%); }
+.sb-tv-screen .ap-tv-scan { background: repeating-linear-gradient(rgba(0,0,0,.2) 0 1px, transparent 1px 3px); mix-blend-mode: normal; opacity: .7; }
+.sb-tv-slab { background: radial-gradient(90% 80% at 50% 42%, #22304f, #0c1222); }
+.sb-tv-gfx { background: radial-gradient(90% 80% at 50% 42%, #1c2949, #0a101f); }
+.sb-tv-strap--red { background: linear-gradient(#A8231A, #8E1A13); } .sb-tv-strap--blue { background: linear-gradient(#1F4AA0, #173A82); }
+.ap-tv.sb-tv > .ap-ident { margin: 0 0 12px; }
+/* the programme's name is an enamel plate on the cabinet */
+.sb-tv > .ap-ident, .ap-radio > .ap-ident { display: flex; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 8px 12px; border: 0; border-radius: 2px; background: linear-gradient(#1b1b1e, #0d0d0f); color: #F3E8D2; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px rgba(0,0,0,.6); }
+.sb-tv > .ap-ident .ap-ident-top, .ap-radio > .ap-ident .ap-ident-top { font: 700 12px/1.2 var(--f-sans); letter-spacing: .14em; color: #E0B862; opacity: 1; }
+.sb-tv > .ap-ident .ap-ident-name, .ap-radio > .ap-ident .ap-ident-name { font: 800 18px/1.2 var(--f-sans); font-stretch: 80%; letter-spacing: .04em; }
+.sb-tv > .ap-ident .ap-ident-sub, .ap-radio > .ap-ident .ap-ident-sub { font: italic 400 14px/1.2 var(--f-read); }
+.sb-tv-ctl { padding: 10px 8px 2px; margin-top: 8px; border-top: 1px solid rgba(0,0,0,.5); box-shadow: inset 0 1px 0 rgba(255,225,180,.12); }
+/* the receiver: cloth over the speaker, a lit dial behind glass, the station on an engraved plate */
+.ap-radio { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.ap-radio > .ap-ident { margin: 0 0 12px; }
+.ap-radio-set { gap: 12px; padding: 16px; border-radius: 5px; color: #F3E8D2; background: #24170d var(--m-walnut, none) 50% 50% / 512px; box-shadow: inset 0 1px 0 rgba(255,225,180,.22), inset 0 -2px 3px rgba(0,0,0,.55), var(--sh-2); }
+.ap-radio-grille { height: clamp(56px, 12vw, 104px); border-radius: 3px; background: radial-gradient(60% 90% at 30% 30%, rgba(255,235,200,.16), transparent), repeating-linear-gradient(0deg, rgba(0,0,0,.34) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #5d4b34 0 2px, #493a27 2px 4px); box-shadow: inset 0 3px 8px rgba(0,0,0,.75), 0 1px 0 rgba(255,225,180,.18); }
+.ap-radio-dial { padding: 14px 14px 18px; border-radius: 3px; color: #FFD98F; background: linear-gradient(112deg, rgba(255,255,255,.1) 0 12%, transparent 22%), radial-gradient(70% 140% at 50% 110%, #5a3a0c, #1a1206 75%); box-shadow: inset 0 2px 7px #000, 0 1px 0 rgba(255,225,180,.18); }
+.ap-radio-dial::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 9px; height: 7px; background: repeating-linear-gradient(90deg, #C99B4E 0 1px, transparent 1px 2%); }
+.ap-radio-needle { top: 5px; bottom: 5px; background: #FF5A3C; box-shadow: 0 0 5px rgba(255,90,60,.8); }
+
+.ap-radio-id .ap-onair { border-radius: 1px; background: #8E1A13; color: #FFFFFF; }
+.ap-radio-host { margin: 16px 0 8px; }
+.ap-radio-calls { gap: 0; }
+.ap-radio-calls li, .ap-radio-calls > li[aria-current] { padding: 12px 2px; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--p-rule); color: var(--p-ink); }
+.ap-radio-calls p { font: 400 17px/1.5 var(--f-read); }
+.ap-radio-host, .ap-radio-host span { color: var(--p-ink); } .ap-radio-host span { color: var(--p-ink2); }

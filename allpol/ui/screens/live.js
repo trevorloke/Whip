@@ -6,7 +6,7 @@ import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf, who } from '../cor
 import { shareBars, ridingRows } from './elections.js';
 import { partyTag, seatsWord, dayLabel, partyName } from '../bridge.js';
 import { seatBar, seatLegend } from '../kit/forum.js';
-import { sunburst } from '../kit/delight.js';
+import { bigMoment } from '../kit/delight.js';
 import { motionReduced } from '../kit/motion.js';
 // a staged reveal starts at its final state when motion is reduced (style bible 9)
 const startAt = (end) => (motionReduced() ? end : 0);
@@ -89,7 +89,7 @@ function qp(weekArg) {
     foot = `<div class="ui-panel"><p><b>The Speaker: "Orders of the day."</b> Question Period is over for ${sc.ahead ? 'that day' : 'this week'}.</p>${sc.done && watchTurn ? `<div class="ui-live-result"><p>${esc(sc.done.text)}</p>${fx(sc.done.effects)}</div>` : ''}<div class="ui-tray-acts">${other ? `<a class="ui-btn ui-btn--gold" href="${esc(other.href)}">${other.week > sc.week ? 'Next week\'s Question Period' : 'This week\'s Question Period'} (${esc(other.day)}) ›</a>` : ''}<a class="ui-btn" href="#board/qp">Talk about it on the board</a><a class="ui-btn" href="#house">The House</a></div></div>`;
   }
   const shownRev = sc.exchanges.slice(0, n).map((x) => exchange(x, { done: sc.done, of: N })).reverse().join('');
-  return `<section class="ui-live ui-qp g-studio sb-stage sb-watch" data-week="${sc.week}">${qpWeekTabs(sc)}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(dayLabel(sc.week, sc.day, { year: true }))} · 2:15 p.m.</p><h1>Question Period, live${sc.ahead ? ': next week' : ''}</h1><p>${sc.ahead ? 'This turn covers two weeks, so next week\'s Question Period is played now. ' : ''}You are here as ${esc(sc.roleLabel)}. ${sc.done ? `You have had your turn ${sc.ahead ? 'that' : 'this'} week.` : esc(place)}</p></header>
+  return `<section class="ui-live ui-qp g-record sb-stage sb-watch" data-week="${sc.week}">${qpWeekTabs(sc)}<header class="ui-pagehead"><p class="ui-kicker"><a href="#house">The House</a> · ${esc(dayLabel(sc.week, sc.day, { year: true }))} · 2:15 p.m.</p><h1>Question Period, live${sc.ahead ? ': next week' : ''}</h1><p>${sc.ahead ? 'This turn covers two weeks, so next week\'s Question Period is played now. ' : ''}You are here as ${esc(sc.roleLabel)}. ${sc.done ? `You have had your turn ${sc.ahead ? 'that' : 'this'} week.` : esc(place)}</p></header>
   ${qpStage(sc, n)}
   <div class="ui-panel ui-live-orderbox"><h2>The Speaker's list</h2>${order}<p class="ui-dim">${n} of ${N} questions heard.</p></div>
   ${foot}
@@ -114,7 +114,7 @@ function qpStage(sc, n) {
     chair: { who: speaker, label: 'The Speaker', role: speaker ? 'Mr. Speaker' : 'In the Chair' },
     noise: heat, dial: true, lit: n ? 'right' : 'left',
   });
-  return `<div class="g-studio sb-stage pr-qp-stage" data-heat="${heat}" data-from="${prev}" data-qpstep="${sc.week}:${n}"><p class="pr-qp-now">${n ? `Question ${n} of ${sc.exchanges.length} · ${esc(x.topic || '')}` : 'The first question'}</p>${strip}</div>`;
+  return `<div class="g-record sb-stage pr-qp-stage" data-heat="${heat}" data-from="${prev}" data-qpstep="${sc.week}:${n}"><p class="pr-qp-now">${n ? `Question ${n} of ${sc.exchanges.length} · ${esc(x.topic || '')}` : 'The first question'}</p>${strip}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------------ a leadership race
@@ -134,7 +134,7 @@ const whoCand = (sc, key) => { const c = candOf(sc, key); if (c?.who) return c.w
 /**
  * Convention night: each ballot is one raceBar scaled to the leader with a fixed rope at 50 per cent and the faces
  * riding the bars; the candidate dropped walks (face and name) to the one they endorse; the winner gets the face,
- * the rosette, the final ballot counting up, and the sunburst once.
+ * the rosette, the final ballot counting up, and the big moment once.
  */
 function conventionNight(sc) {
   const key = `conv-${sc.id}`;
@@ -200,7 +200,7 @@ function debateStage(d, n, leaders) {
   const speaking = cur ? (cur.lines.find((l) => l.best) || cur.lines[cur.lines.length - 1]) : null;
   const people = leaders.map((l) => ({ ...l, lit: speaking && speaking.party === l.party }));
   const wins = Object.fromEntries(leaders.map((l) => [l.party, R.filter((r) => r.lines.some((x) => x.best && x.party === l.party)).length]));
-  return `<div class="g-studio sb-stage sb-debate"><p class="pr-qp-now">${cur ? `Round ${R.length} of ${d.rounds.length} · ${esc(cur.topic)}` : 'Before the first question'}</p>
+  return `<div class="g-studio sb-stage sb-tube sb-debate"><p class="pr-qp-now">${cur ? `Round ${R.length} of ${d.rounds.length} · ${esc(cur.topic)}` : 'Before the first question'}</p>
   <ol class="sb-lecterns">${people.map((l) => `<li class="sb-lectern${l.lit ? ' is-lit' : ''}" style="--m:${PARTY_MARK[l.party] || '#8791A3'}"><span class="sb-lectern-face">${face(l.who, 'md')}</span><b>${esc(l.name)}</b><span>${esc(partyName(st(), l.party, "long") || l.partyName)}</span>${l.lit ? '<em>Speaking</em>' : ''}</li>`).join('')}</ol>
   <table class="sb-scorestrip"><caption>Rounds won</caption><thead><tr><th scope="col">Leader</th>${d.rounds.map((_, i) => `<th scope="col">${i + 1}</th>`).join('')}<th scope="col">Won</th></tr></thead><tbody>${leaders.map((l) => `<tr><th scope="row">${esc(l.name)}</th>${d.rounds.map((r, i) => `<td>${i < n ? (r.lines.some((x) => x.best && x.party === l.party) ? '<span class="sb-tick">●</span><span class="ui-sr">won</span>' : '<span class="sb-off" aria-hidden="true">·</span><span class="ui-sr">no</span>') : ''}</td>`).join('')}<td><b>${wins[l.party]}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -317,7 +317,7 @@ function byNight(sc, others) {
     : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first polls ›' : 'More polls ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${BY_STEPS}">Skip to the result</button></div>`;
   return `<section class="ui-live ui-nom ui-bynight">`
     + art.plateBand('sb-plateband', 'inst-elections', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })
-    + `<div class="g-studio sb-stage sb-night sb-by">${lower}${n === 0 ? `<p class="sb-night-open">The returning officer has the ballot boxes. ${esc(polls)} polls to count in ${esc(sc.riding)}.</p>` : ''}${cardHtml ? `<section class="sb-panel" style="--m:${art.markOf(done ? sc.winner : null)}">${cardHtml}</section>` : ''}`
+    + `<div class="g-studio sb-stage sb-tube sb-night sb-by">${lower}${n === 0 ? `<p class="sb-night-open">The returning officer has the ballot boxes. ${esc(polls)} polls to count in ${esc(sc.riding)}.</p>` : ''}${cardHtml ? `<section class="sb-panel" style="--m:${art.markOf(done ? sc.winner : null)}">${cardHtml}</section>` : ''}`
     + `${done ? `<div class="g-stock stock--bond sb-by-result"><p class="sb-by-k">Declared by the returning officer</p>${art.stamp(gained ? 'GAIN' : 'HELD', { tone: gained ? 'red' : 'green', size: 120 })}<p class="sb-by-line" data-by-line>${esc(houseLine)}</p></div>` : ''}${keys}</div>`
     + `${sc.log.length ? `<div class="ui-panel"><h2>The campaign</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${others}${back}</section>`;
 }
@@ -453,7 +453,7 @@ function night(arg) {
     : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`;
   const opening = n === 0 ? '<p class="sb-night-open">The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland. The results come in from east to west.</p>' : '';
   return `<section class="ui-live ui-night" data-night="${esc(key)}" data-step="${n}" data-from='${esc(JSON.stringify(before))}'>`
-    + `<div class="g-studio sb-stage sb-night">${art.plateBand('sb-plateband sb-plateband--slim', 'event-election-night', { ratio: '6:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
+    + `<div class="g-studio sb-stage sb-tube sb-night">${art.plateBand('sb-plateband sb-plateband--slim', 'event-election-night', { ratio: '6:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
     + `<div class="sb-night-side">${calls}<section class="sb-panel"><h2>Riding by riding</h2>${mapTabs('night-ridings', { gridHtml: grid, mapHtml: map, wide: false })}</section>${yours}${keys}</div></div></div>${back}</section>`;
 }
 const face128 = (w) => { try { return art.face(w, { size: 56 }); } catch { return ''; } };
@@ -469,10 +469,10 @@ export function mount(root) {
     try { from = JSON.parse(nt.dataset.from || '{}'); } catch { from = {}; }
     for (const t of nt.querySelectorAll('.sb-ptile')) { const p = [...t.classList].find((c) => c.startsWith('sb-m--'))?.slice(6); const el = t.querySelector('.sb-num[data-count]'); if (el && p) el.dataset.from = String(from[p] || 0); }
     countUp(nt, `${nt.dataset.night}:${nt.dataset.step}`);
-    if (+nt.dataset.step >= NIGHT.length) { const b = nt.querySelector('.sb-declared b'); sunburst('DECLARED', { moment: 'declared', key: `night:${nt.dataset.night}`, tone: 'gold', sub: b ? b.textContent : '' }); }
+    if (+nt.dataset.step >= NIGHT.length) { const b = nt.querySelector('.sb-declared b'); bigMoment('Declared:', { moment: 'declared', key: `night:${nt.dataset.night}`, sub: b ? b.textContent : '' }); }
   }
   const cw = root.querySelector('[data-convwin]');
-  if (cw) { countUp(cw, `convwin:${cw.dataset.convwin}`); sunburst('A NEW LEADER', { moment: 'leader', key: `cv:${cw.dataset.convwin}`, tone: 'gold', sub: cw.querySelector('.sb-winner-n')?.textContent || '' }); }
+  if (cw) { countUp(cw, `convwin:${cw.dataset.convwin}`); bigMoment('A new leader:', { moment: 'leader', key: `cv:${cw.dataset.convwin}`, sub: cw.querySelector('.sb-winner-n')?.textContent || '' }); }
   const qs = swingNoise(root);
   // bring the newest step into view (the page keeps its scroll between steps)
   const el = (qs && !root.querySelector('#qp-turn') ? qs : null) || root.querySelector('#qp-turn') || [...root.querySelectorAll('.ui-live-ex, .ui-live-ballot, .ui-live-round, .sb-night-keys')].pop();

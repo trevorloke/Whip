@@ -17,7 +17,7 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRe
 
 // The ratchet: the number of kinds of drawn thing still allowed. It was 22 when the realism build began (V0).
 // A batch that removes a kind lowers this number in the same commit; it never goes up.
-const CEILING = 9;
+const CEILING = 4;
 
 test('the ratchet: every drawn thing still allowed names the batch that removes it, and the list only shrinks', () => {
   const plan = JSON.parse(readFileSync(new URL('../../design/realism/batches.json', import.meta.url), 'utf8'));
@@ -41,8 +41,8 @@ test('the ratchet: every drawn thing still allowed names the batch that removes 
   // V3: icons, seals, badges and stamps are gone, and no native-looking form control is allowed any more
   for (const sel of ['svg.ap-icon', 'svg.ap-seal', 'svg.ap-badge', 'svg.ap-stamp']) assert.ok(GONE.includes(sel) && !sels.has(sel), `${sel} is on the gone list`);
   assert.ok(!DRAWN.some((d) => d.kind === 'native'), 'every select, radio, check box and range wears the kit');
-  // still allowed: the Speaker figure, the sunburst and the drawn hero (V6)
-  for (const [sel, until] of [['.ap-speaker', 'V6'], ['.ui-burst svg', 'V6'], ['svg.ui-hero-art, svg.ui-title-art', 'V6']]) assert.equal(DRAWN.find((d) => d.sel === sel)?.until, until, sel);
+  // R1: the sunburst, the drawn hero and the tower of the wait are gone
+  for (const sel of ['.ui-burst', 'svg.ui-hero-art', 'svg.pr-tower']) assert.ok(GONE.includes(sel) && !sels.has(sel), `${sel} is on the gone list`);
   // when the build is done the list is empty: the last batch (V15) removes nothing itself
   assert.ok(!DRAWN.some((d) => d.until === 'V15'), 'nothing waits for the last batch');
 });
