@@ -229,7 +229,7 @@ export const TEMPLATES_TEXT = {
     closers: ['Thank you, that\'s all I have time for.', 'I\'ve got a vote to get to.', 'Merci, je dois y aller.'],
   },
   disclaimer: 'AllPol is alternate-history fiction. Real people appear as their 1979 public selves; every private life, secret and scandal in the game is invented and belongs to fictional characters or to you. The newspapers, magazines, networks, shows and wire services are real outlets of the period, but every story, headline, column, broadcast and byline they carry in the game is invented; their mastheads are original drawings, not the real nameplates. Poll figures are simulated.',
-  privacy: 'The game stores your saves on this device. When the game master is online, your documents are sent to the server to be judged and are not kept. A device token limits how much each player can use the game master each day.',
+  privacy: 'The game stores your saves on this device. When the Gallery reads your writing, your documents leave this device to be judged and are not kept. A device token limits how much each player can use the game master each day.',
   pollFootnote: 'Simulated poll. {pollster} is {fictional}. House effects are game inventions.',
 };
 

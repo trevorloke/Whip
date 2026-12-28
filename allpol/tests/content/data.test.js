@@ -139,6 +139,8 @@ test('outlets: masthead styles, invented names stay invented, people resolve (re
   for (const v of o.voices) assert.ok(['column', 'mp_statement', 'letter', 'cartoon', 'callin'].includes(v.kind), v.voice_id);
   const t = J('templates-text.json');
   assert.match(t.disclaimer, /work of fiction/, 'the notice shown in Settings and on the title');
+  assert.match(t.privacy, /your documents leave this device to be judged and are not kept/);
+  assert.doesNotMatch(t.privacy, /\bserver|\bonline|\boffline|\bAI\b/i, 'the owner\'s rule: no word about a server');
   assert.equal(JSON.stringify(t).includes('"watermark"'), false, 'no per-page watermark text');
 });
 

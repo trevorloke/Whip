@@ -46,7 +46,7 @@ export function render() {
   <p class="ui-help">Saves are kept in this browser, on this device. Export a file to move a game to another one.</p></section>
   </div></div>
   <div class="pr-settings-foot">
-  <section class="ui-panel"><h2>About AllPol</h2><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><h3>Privacy</h3><p>${esc(T.privacy || 'Your game is stored in this browser. When the Gallery reads your writing, it is sent to the game server to be judged.')}</p></section>
+  <section class="ui-panel"><h2>About AllPol</h2><p>${esc(T.disclaimer || 'AllPol is a work of fiction.')}</p><h3>Privacy</h3><p>${esc(T.privacy || 'Your game is stored in this browser. When the Gallery reads your writing, it leaves this browser to be judged.')}</p></section>
   <section class="ui-panel ui-credits"><h2>Credits</h2>${credits ? credits : '<p class="ui-dim">Loading the credits…</p>'}</section>
   </div></section>`;
 }
