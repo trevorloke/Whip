@@ -84,6 +84,10 @@ test('the end of a character: the obituary page, a way back, and on to a new cha
     const html = await page.locator('.ui-obit').innerHTML();
     assert.match(html, /dead at \d+/); assert.match(html, /Obituary/); assert.match(html, /The record/); assert.match(html, /Who picks up the story\?/);
     assert.ok((html.match(/<p/g) || []).length >= 8, 'a full obituary');
+    // the obituary's picture is the name object (the player holds no print while the library is off): nobody is
+    // drawn, no frame stands empty, and the name is not set a second time under it
+    const face = await page.evaluate(() => { const f = document.querySelector('.ui-obit-face'); const name = f?.querySelector('.ap-seat-name')?.textContent || ''; return f ? { card: !!f.querySelector('.ap-face.ap-named .ap-seat'), drawn: !!f.querySelector('svg, .ap-face-img'), img: !!f.querySelector('img'), twice: name ? f.innerText.split(name).length - 1 : 0 } : null; });
+    assert.deepEqual(face, { card: true, drawn: false, img: false, twice: 1 });
     await page.click('[data-action="ending-cancel"]');
     await page.waitForFunction(() => location.hash.startsWith('#office'));
     await go('#title', '[data-action="home-leave"]');

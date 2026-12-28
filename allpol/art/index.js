@@ -5,7 +5,8 @@
 // no photographs.
 
 // faces
-export { face, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram, renderFor } from './faces.js';
+export { face, printOf, caricature, lookFor, portraitCredit, hasPhoto, portraitInfo, assetUrl, portraitCount, faceStack, labelOf, expressionFor, setAssetBase, setGameYear, monogram, renderFor } from './faces.js';
+export { printRole, portraitFor, printCredit, setPortraitLibrary, setPeoplePrints, bindPeople, libraryOn, membersPhotographs, markPrintFailed, resetPrintFailures, ageBand, AGE_BANDS } from './people.js';
 export { renderCaricature, normalizeLook, randomLook, lookOptions, LOOK_GROUPS, LOOK_ENUMS, LOOK_RANGES, LOOK_BOOLS, EXPRESSIONS, MOOD_TO_EXPRESSION, PRESETS, applyPreset, DEFAULT_LOOK, SKIN, FRAMES, silhouette } from './caricature.js';
 export { REAL_LOOKS, FICTIONAL_LOOKS, SIG_MARKS } from './looks.js';
 export { avatarBuilder, avatarBuilderHtml, posterPreview, posterInks, POSTER_PAPER } from './builder.js';
@@ -18,7 +19,7 @@ export { chamber, divisionText, layoutSeats } from './chamber.js';
 export { lowerThird, bigNumber, seatStack, seatBoard, seatGrid, seatArc, arcLayout, raceBar, ridingCard, swingometer, declared, callStrip, flapBoard, stageStrip, statTile, sparkPath, partyMark, partyFull, partyOrder, markOf, byRegion, REGIONS, provinceBars, PROVINCES } from './board.js';
 export { trend, smallMultiples, diverging, stepLine, ranked, spark, marker, spread, shortName } from './charts.js';
 // picture slots: one slot function with a drawn cut underneath (style bible 10)
-export { plate, plateInfo, setPlateManifest, setLiveResolver, markPlateFailed, resetPlateFailures } from './plates.js';
+export { plate, plateBand, plateInfo, plateShows, plateFile, setPlateManifest, setPlateFiles, setLiveResolver, markPlateFailed, resetPlateFailures, MORE_SLOTS, LIVE_ART } from './plates.js';
 export { cut, cutTile, cutLabel, hasCut, CUT_IDS, TINTS, DOTS, dotDefs, peaceTower, towerGroup } from './cuts.js';
 // news kit
 export { masthead, longDate, shortDate, MASTHEAD_STYLES, NAMEPLATE_KEYS, nameplateKey, nameplateThumb } from './news/masthead.js';

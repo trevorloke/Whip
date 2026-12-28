@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wireItems, wireHtml, calm } from '../../ui/kit/wire.js';
 import * as K from '../../ui/kit/forum.js';
-import { boardTile, TILE_IDS, heroScene, titlePoster, burstSvg, partyField } from '../../ui/kit/scene.js';
+import { heroScene, titlePoster, burstSvg, partyField } from '../../ui/kit/scene.js';
+import * as ART from '../../art/index.js';
 import { partText, rangeText } from '../../ui/screens/office.js';
 import { firstSentence } from '../../ui/forum/chatter.js';
 import { issuesFor } from '../../ui/news/issues.js';
@@ -80,14 +81,20 @@ test('the newsstand marks a repeated lead and never shows the same face twice', 
   assert.equal(tvShow({ show: 'The National', network: 'CBC Television' }), 'The National');
 });
 
-test('every board has an illustrated poster tile, and the scenes draw', () => {
+test('a board row is type alone and a person in a row is the name object\'s tab; the drawn scenes still draw', () => {
+  // no board carries a drawn tile any more: its row is the name, the counts and the latest post, in type
   for (const id of Object.keys(BOARDS)) {
-    const t = boardTile(id);
-    assert.match(t, /^<span class="ui-tile/, id);
-    assert.match(t, /<svg/, id);
-    assert.doesNotMatch(t, /undefined|NaN/, id);
+    const row = K.boardRow({ id, name: BOARDS[id].name || id, threads: 3, posts: 9, latest: { title: 'A thread', who: { id: 'npc_x', name: 'Flora MacDonald', party: 'PC' }, at: 'Mon 4 June' } });
+    assert.doesNotMatch(row, /ui-tile|pl-cut|<svg class="pl-/, id);
+    assert.doesNotMatch(row, /undefined|NaN/, id);
   }
-  assert.deepEqual(Object.keys(BOARDS).filter((id) => !TILE_IDS.includes(id)), [], 'no board falls back to the plain tile');
+  // the people in a row: the typed card tab under 96 px, the typed seat card at 96 px and over, nobody drawn
+  const flora = { id: 'npc_x', name: 'Flora MacDonald', party: 'PC', role: 'Secretary of State for External Affairs' };
+  const tab = ART.face(flora, { size: 40 });
+  assert.match(tab, /^<figure class="ap-face ap-tab [^"]*"[^>]*role="img" aria-label="Flora MacDonald \(Progressive Conservative\), Secretary of State for External Affairs"><span class="ap-tab-in" aria-hidden="true">FM<\/span><\/figure>$/);
+  const card = ART.face(flora, { size: 128 });
+  assert.match(card, /<span class="ap-seat"><span class="ap-seat-name">Flora MacDonald<\/span><span class="ap-seat-line">Secretary of State for External Affairs<\/span><\/span>/);
+  for (const html of [tab, card, K.author ? K.author(flora) : '']) assert.doesNotMatch(html, /<svg class="ap-cari|ap-face-img/);
   for (const svg of [heroScene({ mood: 'day' }), heroScene({ mood: 'sitting' }), heroScene({ mood: 'night' }), titlePoster(), burstSvg()]) {
     assert.match(svg, /^<svg[\s\S]*<\/svg>$/);
     assert.doesNotMatch(svg, /undefined|NaN/);

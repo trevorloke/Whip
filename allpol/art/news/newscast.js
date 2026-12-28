@@ -7,8 +7,8 @@
 //   tvSlide(segment, ctx) -> html: open | report | graphic | interview | panel | close
 //   studioGraphic(graphic) -> html: bars that grow, a tally or a table, in studio type
 //   placeOf(speaker) / placePlate(place) -> the place strap and the plate behind a filed report
-import { esc } from '../util.js';
-import { face } from '../faces.js';
+import { esc, PARTY } from '../util.js';
+import { face, printOf } from '../faces.js';
 import { plate } from '../plates.js';
 import { broadcastKey, ident } from './broadcast.js';
 
@@ -69,15 +69,22 @@ export function tvSlide(sg = {}, ctx = {}) {
   const d = ctx.dress || DRESS.national;
   const anchor = ctx.anchor || null;
   const kind = SEG_LABEL[sg.kind] ? sg.kind : 'report';
-  const desk = `<div class="sb-tv-backdrop">${plate(d.set, { ratio: '16:9', treatment: 'plate', alt: '' })}</div>`;
+  // a picture fills the screen above the strap when its slot holds one; with none the screen is a caption slab (a
+  // typed card of the time), never a drawn set, a drawn anchor or an empty frame
+  const backdrop = (id, ratio) => { const pic = id ? plate(id, { ratio, treatment: 'plate', alt: '' }) : ''; return pic ? `<div class="sb-tv-backdrop">${pic}</div>` : ''; };
+  const slab = (k, t, n) => `<div class="sb-tv-slab">${k ? `<span class="sb-tv-slab-k">${esc(k)}</span>` : ''}${t ? `<span class="sb-tv-slab-t">${esc(t)}</span>` : ''}${n ? `<span class="sb-tv-slab-n">${esc(n)}</span>` : ''}</div>`;
   let inner = '';
   if (kind === 'open' || kind === 'close') {
-    inner = desk + (anchor ? `<div class="sb-tv-anchor">${face(anchor, { size: 'lg', frame: 'none', background: null })}</div>` : '')
-      + strap(kind === 'open' ? (ctx.show || 'Tonight') : 'Good night', kind === 'open' ? (sg.title && sg.title !== 'Tonight' ? sg.title : ctx.headline || 'Tonight') : `${anchor?.name || ''}${ctx.network ? `, ${ctx.network}` : ''}`, d);
+    // the newsreader is a broadcaster's still where the library holds one
+    const still = anchor ? printOf(anchor, { size: 'lg' }) : '';
+    const top = still ? `<div class="sb-tv-anchor">${still}</div>` : backdrop(d.set, '16:9')
+      || (kind === 'open' ? slab(ctx.network || '', ctx.network ? '' : 'The national news', anchor?.name ? `With ${anchor.name}` : '') : slab(ctx.network || '', ctx.show || '', ''));
+    inner = top + strap(kind === 'open' ? (ctx.show || 'Tonight') : 'Good night', kind === 'open' ? (sg.title && sg.title !== 'Tonight' ? sg.title : ctx.headline || 'Tonight') : `${anchor?.name || ''}${ctx.network ? `, ${ctx.network}` : ''}`, d);
   } else if (kind === 'report') {
     const { name, place } = placeOf(sg.speaker);
-    inner = `<div class="sb-tv-backdrop">${plate(placePlate(place), { ratio: '3:2', treatment: 'plate', alt: '' })}</div>`
-      + strap([place, name].filter(Boolean).join(' · ') || 'Report', sg.title || '', d);
+    const pic = backdrop(placePlate(place), '3:2');
+    inner = pic ? pic + strap([place, name].filter(Boolean).join(' · ') || 'Report', sg.title || '', d)
+      : slab(name ? 'Voice of' : 'Report', name || place || '', name && place ? place : '') + strap('Report', sg.title || '', d);
   } else if (kind === 'graphic') {
     const gr = (ctx.graphics || []).find((x) => x.id === sg.graphicId) || null;
     inner = `<div class="sb-tv-gfx">${gr ? studioGraphic(gr) : `<p class="sb-tv-gfx-t">${esc(sg.title || '')}</p>`}</div>`;
@@ -85,7 +92,15 @@ export function tvSlide(sg = {}, ctx = {}) {
     const ts = turns(sg.text);
     const names = kind === 'interview' ? [anchor?.name, sg.speaker].filter(Boolean) : [...new Set(ts.map((t) => t.name))].filter((n) => n !== anchor?.name).slice(0, 3);
     const who = names.map((n) => (n === anchor?.name ? anchor : person(n, ctx.faces)));
-    inner = `<div class="sb-tv-boxes sb-tv-boxes--${who.length}">${who.map((w) => `<figure class="sb-tv-box">${face(w, { size: 'md', frame: 'none', background: null })}<figcaption>${esc(w.name || '')}</figcaption></figure>`).join('')}</div>`
+    // each speaker is a still where one is held, and otherwise a super: the name, the office and the party's bar
+    const box = (w) => {
+      const still = printOf(w, { size: 'md' });
+      const line = w.role || (w.party && PARTY[w.party] ? PARTY[w.party].name : '');
+      const bar = w.party && PARTY[w.party] && !w.press ? PARTY[w.party].color : '';
+      return still ? `<figure class="sb-tv-box">${still}<figcaption>${esc(w.name || '')}</figcaption></figure>`
+        : `<div class="sb-tv-box sb-tv-box--super"${bar ? ` style="--bar:${bar}"` : ''}><b>${esc(w.name || '')}</b>${line ? `<span>${esc(line)}</span>` : ''}</div>`;
+    };
+    inner = `<div class="sb-tv-boxes sb-tv-boxes--${who.length}">${who.map(box).join('')}</div>`
       + strap(SEG_LABEL[kind], sg.title || '', d);
   }
   return `<div class="sb-tv-slide sb-tv-slide--${kind}" data-slide="${ctx.index ?? 0}" role="group" aria-roledescription="slide" aria-label="${esc(`${(ctx.index ?? 0) + 1} of ${ctx.total || 1}: ${SEG_LABEL[kind]}, ${sg.title || ''}`)}"${ctx.index ? ' hidden' : ''}>${inner}</div>`;

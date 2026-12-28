@@ -9,7 +9,7 @@ import { esc } from '../util.js';
 import { face } from '../faces.js';
 import { masthead } from './masthead.js';
 import { partyOrder, partyFull, markOf, seatGrid, byRegion } from '../board.js';
-import { plate, plateInfo } from '../plates.js';
+import { plate } from '../plates.js';
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const sign = (d) => (d > 0 ? `+${d}` : d < 0 ? `−${Math.abs(d)}` : '0');
@@ -84,11 +84,11 @@ export function magazineCover(x = {}, opts = {}) {
   const o = x.outlet || {};
   const lead = x.lead || {};
   const id = x.cover || coverFor(lead);
-  const file = id && plateInfo(id)?.file;
+  const pic = id ? plate(id, { ratio: '4:5', treatment: 'plate', sizes: '(max-width: 640px) 100vw, 480px' }) : '';
   const lines = (x.lines || []).filter(Boolean).slice(0, 3);
   const size = opts.size || 'full';
-  const mid = file
-    ? `<div class="np-cv-pic">${plate(id, { ratio: '4:5', treatment: 'plate', sizes: '(max-width: 640px) 100vw, 480px' })}</div><div class="np-cv-story"><p class="np-cv-hl">${esc(lead.headline || '')}</p></div>`
+  const mid = pic
+    ? `<div class="np-cv-pic">${pic}</div><div class="np-cv-story"><p class="np-cv-hl">${esc(lead.headline || '')}</p></div>`
     : `<div class="np-cv-type np-cv-type--${esc(SPOT[id] || 'ochre')}">${lead.kicker ? `<p class="np-cv-kick">${esc(lead.kicker)}</p>` : ''}<p class="np-cv-hl">${esc(lead.headline || '')}</p>${lead.deck && size !== 'thumb' ? `<p class="np-cv-deck">${esc(lead.deck)}</p>` : ''}</div>`;
   return `<article class="ap-paper ap-paper--monthly_magazine ap-paper--${esc(size)} np-cover" lang="en" data-cover="${esc(id || '')}" aria-label="${esc(`${o.name || ''} cover: ${lead.headline || ''}`)}">`
     + `<div class="np-cv-top">${masthead(o, { date: x.date, dateLine: x.dateLine, price: x.price })}</div>`

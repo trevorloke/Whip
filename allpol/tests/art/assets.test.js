@@ -21,11 +21,13 @@ test('photographs ship only in the picture, portrait and people libraries; nobod
   assert.deepEqual(readdirSync(P('assets/logos/')).sort(), ['lib.png', 'ndp.png', 'pc.png', 'sc.png']);
   for (const who of [F.CAST.clark, F.CAST.trudeau, { id: 'fic_somebody', name: 'Somebody', party: 'LIB' }]) {
     for (const mode of ['photo', 'caricature', undefined]) {
-      const html = A.face(who, { mode, size: 'lg', credit: true });
-      // an <img> is allowed in a print; a real person holds none by default, so theirs never carries one
-      if (/^npc_/.test(who.id)) assert.ok(!html.includes('<img'), `${who.id} ${mode}: no print of a real person`);
+      const html = A.face(who, { mode, size: 'lg', credit: true, print: true });
+      // an <img> is allowed only in a print; both libraries ship switched off, so by default nobody carries one,
+      // and nobody is drawn: at this size a person is the name object
+      assert.ok(!html.includes('<img'), `${who.id} ${mode}: no print by default`);
       assert.ok(!html.includes('ap-credit'), 'no photo-credit button');
-      assert.match(html, /<svg[\s>]/);
+      assert.ok(!html.includes('<svg'), `${who.id} ${mode}: nobody is drawn`);
+      assert.match(html, /class="ap-seat-name">/);
     }
   }
   assert.equal(A.hasPhoto('npc_joe_clark'), false);

@@ -1,4 +1,5 @@
-// The live art client hook (ui/kit/liveart.js) and the GM adapter's session token, with a stubbed fetch.
+// Live art is off in the direction "On the Record" (LIVE_ART = false): the client hook (ui/kit/liveart.js) asks
+// for nothing. The GM adapter's session token is still checked here, with a stubbed fetch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { liveArt, configureLiveArt, resetLiveArt, slotKey, MAX_ASKS } from '../../ui/kit/liveart.js';
@@ -16,49 +17,20 @@ function stub(answer) {
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 
-test('no token, no request; with a token, one POST per slot, and a ready url is used on the next render', async () => {
-  resetLiveArt();
-  let token = null;
-  const s = stub((b) => json(b.kind === 'riding_plate' ? { status: 'ready', url: `/allpol/api/v1/art/${K}` } : { status: 'drawn' }));
-  configureLiveArt({ getToken: () => token, fetchImpl: s.fetchImpl });
-  const slots = { region: 'ontario', setting: 'farm', season: 'summer', variant: '1' };
-  assert.equal(liveArt('riding_plate', slots), null);
-  await tick();
-  assert.equal(s.calls.length, 0, 'desk mode: no token, no request');
-  token = 'session-token-123';
-  assert.equal(liveArt('riding_plate', slots), null, 'the first render shows the fallback');
-  assert.equal(liveArt('riding_plate', { ...slots }), null);
-  await tick(); await tick();
-  assert.equal(s.calls.length, 1, 'one request per slot per session');
-  assert.equal(s.calls[0].url, '/allpol/api/v1/art');
-  assert.equal(s.calls[0].init.headers.Authorization, 'Bearer session-token-123');
-  assert.deepEqual(s.calls[0].body, { kind: 'riding_plate', slots });
-  assert.equal(liveArt('riding_plate', slots), `/allpol/api/v1/art/${K}`);
-  // through the slot function: the url replaces the cut's place, the figure carries the slot key
-  const html = plate('region-ontario-town', { live: { kind: 'riding_plate', slots } });
-  assert.match(html, new RegExp(`src="/allpol/api/v1/art/${K}"`));
-  assert.ok(html.includes(`data-live="${slotKey('riding_plate', slots)}"`));
-  // drawn: nothing, ever, this session
-  const v = { venue: 'arena', city_size: 'city', light: 'night', season: 'winter' };
-  liveArt('venue_plate', v);
-  await tick(); await tick();
-  assert.equal(liveArt('venue_plate', v), null);
-  assert.ok(!plate('event-convention-hall', { live: { kind: 'venue_plate', slots: v } }).includes('<img'));
-  assert.equal(s.calls.length, 2);
-  setLiveResolver(null);
-});
-
-test('errors are swallowed and at most eight slots are asked in a session', async () => {
-  resetLiveArt();
-  let n = 0;
-  configureLiveArt({ getToken: () => 'tok-abcdefghijk', fetchImpl: async () => { n++; if (n === 1) throw new TypeError('offline'); if (n === 2) return new Response('nope', { status: 500 }); if (n === 3) return json({ status: 'ready', url: 'https://elsewhere.example/x.png' }); return json({ status: 'pending' }); } });
-  for (let i = 0; i < 12; i++) liveArt('wire_scene', { scene: `s${i}`, season: 'summer', decade: '1980s' });
-  await tick(); await tick();
-  assert.equal(n, MAX_ASKS);
-  assert.equal(liveArt('wire_scene', { scene: 's2', season: 'summer', decade: '1980s' }), null, 'a foreign url is never used');
-  assert.equal(liveArt('wire_scene', null), null);
-  setLiveResolver(null);
-  resetLiveArt();
+test('live art is off: with or without a token nothing is asked, and no picture comes from the art route', async () => {
+  for (const token of [null, K]) {
+    resetLiveArt();
+    const { calls, fetchImpl } = stub(() => ({ ok: true, json: async () => ({ status: 'ready', url: '/api/art/file/v2/00000000000000000000000000000000.png' }) }));
+    configureLiveArt({ fetchImpl, gmUrl: '/api/gm', token: () => token, enabled: () => true });
+    assert.equal(liveArt('wire-scrum', { scene: 'a scrum', week: 3 }), null);
+    await tick();
+    assert.equal(calls.length, 0, 'no request to the art route');
+    // the pictures seam ignores a resolver and the live option altogether
+    setLiveResolver(() => { throw new Error('never asked'); });
+    assert.equal(plate('wire-scrum', { live: { scene: 'a scrum', week: 3 } }), '');
+  }
+  assert.equal(typeof slotKey('wire-scrum', { week: 3 }), 'string');
+  assert.ok(MAX_ASKS >= 1);
 });
 
 test('the GM adapter gives its session token only while the AI game master is in use', async () => {

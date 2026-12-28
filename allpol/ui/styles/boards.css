@@ -81,9 +81,8 @@
 .pr-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--p-redfill); flex: none; vertical-align: middle; }
 
 /* a board row: two lines */
-.pr-index .ui-board.pr-brow, .ui-board.pr-brow { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 8px 0; border-top: 1px solid var(--p-rule); background: transparent; }
+.pr-index .ui-board.pr-brow, .ui-board.pr-brow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; align-items: start; padding: 8px 0; border-top: 1px solid var(--p-rule); background: transparent; }
 .pr-brow:first-child { border-top: 0; }
-.pr-brow > .ui-tile { margin-top: 2px; }
 .pr-brow .ui-board-main { min-width: 0; }
 .pr-brow-l1 { display: flex; align-items: baseline; gap: 8px; margin: 0; min-width: 0; }
 .pr-brow .ui-board-name { flex: 0 1 auto; min-width: 0; margin: 0; font: 650 17px/24px var(--f-read); color: var(--p-ink); text-decoration: none; }
@@ -141,10 +140,8 @@
   .pr-trow-lastcol time { font-weight: 400; color: var(--p-ink2); }
 }
 
-/* the empty board: a cut, one sentence, one action */
+/* the empty board: one sentence and one action, in type */
 .ui-tlist .pr-empty { margin: 0 0 16px; }
-.pr-empty-cut { display: block; width: 64px; height: 64px; }
-.pr-empty-cut svg { display: block; width: 64px; height: 64px; }
 
 /* What's new: the 'since' strip and a stack per board */
 .pr-pagehead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 4px double var(--p-ink); }
@@ -157,8 +154,6 @@
 .pr-newstack-head h2 a { color: var(--p-ink); text-decoration: none; }
 .pr-newstack-head h2 a:hover { color: var(--p-red); text-decoration: underline; }
 .pr-newstack-n { font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--p-ink); }
-.pr-tile28 { display: inline-block; width: 28px; height: 28px; flex: none; }
-.pr-tile28 svg { display: block; width: 28px; height: 28px; }
 
 /* Search: a full-width row on a phone, results as catalogue cards with the term marked */
 .ui-search.pr-searchrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 0 0 24px; }
@@ -168,6 +163,7 @@
 @media (min-width: 1000px) { .pr-catcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pr-catcard { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 12px; background: var(--a-bond); color: var(--a-ink); border: 1px solid var(--a-rule); border-top: 3px solid var(--a-ink); border-radius: 2px;
   --p-ink: var(--a-ink); --p-ink2: var(--a-ink2); --p-blue: var(--a-blue); --p-red: var(--a-red); }
+.pr-catcard:not(:has(> .pr-catcard-sig)) { grid-template-columns: minmax(0, 1fr); }
 .pr-catcard-k { margin: 0; font: 700 12px/16px var(--f-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--a-ink2); }
 .pr-catcard-title { display: block; margin: 2px 0 4px; font: 650 17px/24px var(--f-read); color: var(--a-ink); text-decoration: none; }
 .pr-catcard-title:hover { color: var(--a-red); text-decoration: underline; }
@@ -175,10 +171,9 @@
 .pr-catcard mark, .pr-catcard-title mark { background: #F1E6A8; color: var(--a-ink); box-shadow: inset 0 -2px 0 var(--a-ink); padding: 0 1px; }
 /* one unread mark per row: the dot after the title (print.css put a square before it) */
 .pr-trow.is-unread .ui-trow-title::before { content: none; }
-.pr-brow .ui-tile.is-unread::after { content: none; }
-.pr-newstack-head { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; }
-.pr-newstack-head .ap-stack { grid-column: 2; }
-.pr-newstack-head .ui-btn { grid-column: 3; grid-row: 2; justify-self: end; }
+.pr-newstack-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.pr-newstack-head .ap-stack { grid-column: 1; }
+.pr-newstack-head .ui-btn { grid-column: 2; grid-row: 2; justify-self: end; }
 
 /* ============================================================ posts as documents (batch 6)
    An author strip (6px party bar, sig, name, office, riding, logo, regard pips): one line on a phone, a fixed 160px

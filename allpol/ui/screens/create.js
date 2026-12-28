@@ -106,7 +106,7 @@ function page(n) {
   else if (!ui.last && out.paras[0] && String(c.name || '').trim()) ui.last = sentences(out.paras[0].text)[0] || '';
   return `<section class="ui-create ui-life">${header(liveState() ? 'A new character takes up the story' : 'Who will you be?', `Five short questions. Each answer writes your story; the first one is enough to start. <a href="#zero">Tone of the papers</a>`)}
   <ol class="ui-steps ui-life-steps">${st.map((t, i) => { const a = answered(c); const done = [a.who, a.before, a.held, a.like, a.want][i]; return `<li class="${i + 1 === n ? 'is-on' : done ? 'is-done' : ''}"><a href="#new/full/${i + 1}"><b>${done && i + 1 !== n ? '✓' : i + 1}</b><span>${esc(t)}</span></a></li>`; }).join('')}</ol>
-  <a class="ui-life-strip" href="#ui-story" data-action="to-story">${miniFace(c)}<b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
+  <a class="ui-life-strip" href="#ui-story" data-action="to-story"><b>Your story</b><span>${esc(ui.last || 'Your first answer starts it.')}</span></a>
   <div class="ui-life-cols"><div class="ui-life-q">${body}${need}${nav}</div>
   <aside class="ui-life-page" id="ui-story" aria-label="Your story so far">${storyPage(c, out, n)}</aside></div></section>`;
 }
@@ -116,31 +116,24 @@ function lookOf(c) {
   const g = STYLED[c.life?.styled]?.gender || c.gender || 'm';
   return c.look || art.randomLook(`player-${c.life?.seed || c.name || 'x'}`, { gender: g, born: +c.life?.born || (c.age ? GAME_YEAR - c.age : bornDefault(c.position)) });
 }
-/** The 48px likeness in the story strip on phones: the head alone, once there is one to draw. */
-function miniFace(c) {
-  if (!c.look && !c.life?.styled && !c.gender) return '';
-  return `<span class="pr-miniface" aria-hidden="true">${art.renderCaricature(art.normalizeLook(lookOf(c)), { idPrefix: 'mf', size: 40, expression: 'neutral' })}</span>`;
-}
-function silhouette(c, name) {
-  const pos = POSITION_CARDS[c.position]?.label || '';
-  const svg = art.silhouette({ px: 120, label: 'A likeness not yet drawn' });
-  return `<figure class="ui-presspass ui-presspass--plain pr-silhouette"><div class="ui-presspass-face">${svg}</div><strong>${esc(name)}</strong><span>${esc(c.position === 'media' ? 'Press Gallery' : pos)}</span><i class="pr-sil-note">Choose a title to draw your likeness.</i></figure>`;
-}
+/**
+ * The player's name object while the character is made: a typed card (name, post, riding, party, slogan), or a press
+ * pass for a journalist. Nobody is drawn, and nothing stands in before the player has said anything. Choosing a
+ * photograph from the contact sheet is the builder's step (V5), there only when the library is on.
+ */
 function poster(c) {
   const r = W().ridingById[c.ridingId];
-  const look = lookOf(c);
-  const name = c.name || 'Your name';
-  // nothing is drawn for the player before they have said anything: no face, no party colours
-  if (!String(c.name || '').trim() && !c.life?.styled && !c.position && !c.look) return `<figure class="ui-life-blank pr-blankposter">${art.silhouette({ px: 120, label: 'A likeness not yet drawn' })}<span>Your likeness goes here</span></figure>`;
-  // no face is guessed: until a title (or man or woman) is chosen, a plain silhouette in the party's colour
-  if (!c.look && !c.life?.styled && !c.gender) return silhouette(c, name);
-  // a banner not yet chosen: the portrait alone, on plain card
-  if (c.position !== 'media' && !c.party) return `<figure class="ui-presspass ui-presspass--plain"><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pn', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(POSITION_CARDS[c.position]?.label || '')}</span></figure>`;
+  const typed = String(c.name || '').trim();
+  if (!typed && !c.life?.styled && !c.position) return '';
+  const name = typed || 'Your name';
   if (c.position === 'media') {
     const o = W().outletById?.[c.outlet]?.name || 'Your paper';
-    return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><div class="ui-presspass-face">${art.renderCaricature(art.normalizeLook(look), { idPrefix: 'pp', size: 120, expression: 'neutral' })}</div><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · ${GAME_YEAR}</i></figure>`;
+    return `<figure class="ui-presspass"><b class="ui-presspass-top">PRESS</b><strong>${esc(name)}</strong><span>${esc(o)}</span><i>Parliamentary Press Gallery · ${GAME_YEAR}</i></figure>`;
   }
-  return art.posterPreview(look, { party: c.party || 'PC', name, riding: c.ridingDeferred ? '' : r?.name || '', slogan: c.slogan || slogan(c), size: 'large', flip: true });
+  const P = c.party ? art.PARTY[c.party] : null;
+  const riding = c.ridingDeferred ? '' : r?.name || '';
+  const line = c.slogan || (P ? slogan(c) : '');
+  return `<figure class="ui-presspass ui-presspass--plain pr-namecard"${P ? ` style="--edge:${P.color}"` : ''}><strong>${esc(name)}</strong>${POSITION_CARDS[c.position]?.label ? `<span>${esc(POSITION_CARDS[c.position].label)}</span>` : ''}${riding ? `<span>${esc(riding)}</span>` : ''}${P ? `<span>${esc(P.name)}</span>` : ''}${line ? `<i>${esc(line)}</i>` : ''}</figure>`;
 }
 function storyPage(c, out, n = 1) {
   const meta = c.bioMeta;
@@ -157,7 +150,7 @@ function storyPage(c, out, n = 1) {
   const last = n >= 5;
   const shown = last ? tabs.filter(([k]) => k !== 'life') : tabs;
   const tab = last && ui.tab === 'life' ? 'kit' : ui.tab;
-  const html = `${last ? '' : `<div class="ui-life-poster">${poster(c)}</div>`}
+  const html = `${last || !poster(c) ? '' : `<div class="ui-life-poster">${poster(c)}</div>`}
   <div class="ui-life-paper"><div class="ui-life-tabs" role="tablist">${shown.map(([k, l]) => `<button type="button" role="tab" class="ui-life-tab${tab === k ? ' is-on' : ''}" aria-selected="${tab === k}" data-action="story-tab" data-tab="${k}">${l}</button>`).join('')}</div>
   <div class="ui-life-text ui-life-text--${tab}">${tab === 'paper' ? paper : tab === 'kit' ? kit : life}</div></div>
   <ol class="ui-timeline" aria-label="Your life, and the country's"${tl.length ? '' : ' hidden'}>${tl.map((t) => { const key = `${t.year}|${t.label}`; const fresh = ui.seenT.size > 0 && !ui.seenT.has(key); return `<li class="ui-tl ui-tl--${t.kind}${fresh ? ' is-new' : ''}"><time>${t.year}${t.to && t.to !== t.year ? `–${t.still ? '' : String(t.to).slice(2)}` : ''}</time><span>${esc(t.label)}</span></li>`; }).join('')}</ol>`;
@@ -185,9 +178,12 @@ function stepWho(c) {
   const banner = !pos ? '' : pos === 'media'
     ? qa('banner', !!c.outlet, esc(W().outletById?.[c.outlet]?.name || ''), 'Which paper or network?', '', `<label class="ui-field"><span>Search</span><input type="search" value="${esc(ui.outletQ)}" data-action="outlet-q" placeholder="Globe, CBC, Le Devoir…"></label><div class="ui-pills">${shown.map((o) => chip('outlet', o.id, c.outlet === o.id, o.name)).join('')}${c.outlet && !shown.some((o) => o.id === c.outlet) ? chip('outlet', c.outlet, true, W().outletById?.[c.outlet]?.name || '') : ''}</div>`, dice('outlet'))
     : qa('banner', !!c.party, `${c.party ? art.partyChip(c.party) : ''} ${esc(C2.parties[c.party]?.label || '')}`, 'Under which banner?', '', `<div class="ui-party-grid">${Object.entries(C2.parties).map(([k, p]) => { const shut = pos === 'senator' && SENATE_CLOSED[k]; return `<button type="button" class="ui-party${c.party === k ? ' is-on' : ''}${shut ? ' is-shut' : ''}" aria-pressed="${c.party === k}" data-action="pick" data-field="party" data-value="${k}"${shut ? ' disabled' : ''}>${art.emblem(k, { size: 56 })}<b>${esc(p.label)}</b><span>${shut ? esc(shut) : partySeats(k, p)}</span></button>`; }).join('')}</div>`, dice('party'));
+  // the rooms on the position cards: photographs when every card holds one, else none (never one card with a picture among bare ones)
+  const posPics = Object.fromEntries(Object.keys(POSITION_CARDS).map((k) => [k, art.plate(k === 'senator' ? 'place-senate' : roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' })]));
+  if (Object.values(posPics).some((h) => !h)) for (const k of Object.keys(posPics)) posPics[k] = '';
   return `${q('Your name', '', `<div class="ui-life-name"><label class="ui-field"><span>Name</span><input type="text" maxlength="60" value="${esc(c.name || '')}" data-action="text" data-field="name" placeholder="Your name" autocomplete="off"></label>
     <div class="ui-pills" role="group" aria-label="Styled">${Object.entries(STYLED).map(([k, s]) => chip('styled', k, l.styled === k, s.label)).join('')}</div></div>`, dice('name'))}
-  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards pr-poscards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line, '', art.plate(k === 'senator' ? 'place-senate' : roomPlateId(k), { ratio: '3:2', className: 'pr-poscard-plate', sizes: '240px' }))).join('')}</div>`, dice('position'))}
+  ${qa('position', !!pos, esc(POSITION_CARDS[pos]?.label || ''), 'What do you do?', '', `<div class="ui-lifecards pr-poscards">${Object.entries(POSITION_CARDS).map(([k, p]) => card('position', k, pos === k, p.label, p.line, '', posPics[k] || '')).join('')}</div>`, dice('position'))}
   ${pos === 'mayor' || pos === 'mla' ? q(pos === 'mayor' ? 'Mayor of which town?' : 'Member for which provincial seat?', 'Leave it empty and it is your home town.', `<label class="ui-field ui-field--inline"><span>${pos === 'mayor' ? 'Town or city' : 'Seat'}</span><input type="text" maxlength="40" value="${esc(c.presentPlace || '')}" data-action="text" data-field="presentPlace" placeholder="${esc(l.hometown || 'Your home town')}"></label>`) : ''}
   ${banner}
   ${pos && (c.party || c.outlet) ? home(c) : ''}`;
@@ -315,8 +311,7 @@ function stepWant(c, out) {
   const pend = bioPending(c.bioMeta);
   const text = bioText(c.bioMeta);
   return `${q('What are you after?', 'One for now. You can add to it once you are in Ottawa.', `<div class="ui-lifecards">${wants.map((w) => card('want', w.id, have === w.id, w.label, w.line)).join('')}</div>`, dice('want'))}
-  ${q('Your likeness', '', `<div class="ui-life-like"><div class="ui-poster">${poster(c)}</div><div><button type="button" class="ui-btn" data-action="shuffle-look">Shuffle</button> <button type="button" class="ui-btn" data-action="open-likeness">${ui.likeness ? 'Done' : 'Set every feature'}</button>
-    ${c.position === 'media' ? '' : `<label class="ui-field"><span>Poster slogan</span><input type="text" maxlength="48" value="${esc(c.slogan || slogan(c))}" data-action="text" data-field="slogan"></label>`}</div></div><div id="ui-builder" class="ui-builder"${ui.likeness ? '' : ' hidden'}></div>`)}
+  ${q(c.position === 'media' ? 'Your press pass' : 'Your name card', '', `<div class="ui-life-like"><div class="ui-poster">${poster(c)}</div>${c.position === 'media' ? '' : `<div><label class="ui-field"><span>Slogan</span><input type="text" maxlength="48" value="${esc(c.slogan || slogan(c))}" data-action="text" data-field="slogan"></label></div>`}</div>`)}
   ${q('Your biography', 'Written from your answers. It is yours: change any of it. What you change is never written over.',
     `${pend.map((p) => `<div class="ui-bio-pending"><p><b>Your story changed.</b> This paragraph was yours; here is how it would read now.</p><div class="ui-bio-diff"><div><h5>Yours</h5><p>${esc(p.mine || '(you removed this paragraph)')}</p></div><div><h5>From your answers</h5><p>${esc(p.update)}</p></div></div><button type="button" class="ui-btn ui-btn--small ui-btn--gold" data-action="bio-update" data-key="${esc(p.key)}">Update this paragraph</button> <button type="button" class="ui-btn ui-btn--small" data-action="bio-keep" data-key="${esc(p.key)}">Keep mine</button></div>`).join('')}
     <label class="ui-field"><span>Life story</span><textarea class="ui-bio-edit" rows="12" maxlength="${BIO_MAX}" data-action="bio-text">${esc(text)}</textarea></label>
@@ -399,14 +394,6 @@ function addOffice(c, kind, current) {
 function again() { S.keepScroll = true; return S.render(); }
 export function mount(root, { args }) {
   const c = choices();
-  if (ui.likeness) {
-    const el = root.querySelector('#ui-builder');
-    if (el) {
-      const r = W().ridingById[c.ridingId];
-      builder?.destroy?.();
-      builder = art.avatarBuilder(el, { look: lookOf(c), gender: STYLED[c.life?.styled]?.gender || c.gender || 'm', born: +c.life?.born || 1940, name: c.name || 'Your name', party: c.party || 'PC', riding: r?.name || '', seed: `player-${c.life?.seed || c.name || 'x'}`, onChange: (look) => { c.look = look; const box = document.querySelector('.ui-life-like .ui-poster'); if (box) box.innerHTML = poster(c); } });
-    }
-  }
   void args;
   // a field's change fires on blur, often from the press of the next button (a name typed, then Ms. tapped at once):
   // the page is redrawn only after that press has landed, so the tap is never swallowed
@@ -497,8 +484,6 @@ export async function onAction(act, el) {
     again(); return true;
   }
   if (act === 'tune-reset') { life(c).tune = {}; ui.tuneFrom = null; again(); return true; }
-  if (act === 'shuffle-look') { const g = STYLED[c.life?.styled]?.gender || c.gender || 'm'; c.look = art.randomLook(`shuffle-${Math.random()}`, { gender: g, born: +c.life?.born || bornDefault(c.position) }); again(); return true; }
-  if (act === 'open-likeness') { ui.likeness = !ui.likeness; if (!ui.likeness) builder?.destroy?.(); if (ui.likeness && !c.look) c.look = lookOf(c); again(); return true; }
   if (act === 'bio-update' || act === 'bio-keep') { c.bioMeta = resolvePending(c.bioMeta, el.dataset.key, act === 'bio-update'); again(); return true; }
   if (act === 'bio-rewrite') { c.bioMeta = rewriteBio(story(c)); again(); return true; }
   if (act === 'riding-later') { c.ridingDeferred = !c.ridingDeferred; if (c.ridingDeferred) c.ridingId = null; ui.open = c.ridingDeferred ? null : 'riding'; again(); return true; }

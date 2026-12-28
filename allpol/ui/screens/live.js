@@ -12,13 +12,12 @@ import { motionReduced } from '../kit/motion.js';
 const startAt = (end) => (motionReduced() ? end : 0);
 import { confirmDialog } from '../kit/dialog.js';
 import { houseBoard, partyNames, partyLeaders, countUp, swingNoise, partyHead } from '../kit/board.js';
-import { PARTY_TINT } from '../forum/boardhead.js';
 import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
 
 const step = {}; // how far each scene has been revealed, by scene key
 const sign = (n) => `${n > 0 ? '+' : ''}${n}`;
 const fx = (list) => ((list || []).length ? `<p class="ui-live-fx">${list.map((e) => `<span class="ui-chip ${e.amount >= 0 ? 'ui-chip--pmb' : 'ui-chip--whip'}">${esc(e.label)} ${esc(sign(e.amount))}</span>`).join(' ')}</p>` : '');
-const face = (w, size = 'sm') => { try { return w ? art.face(w, { size }) : ''; } catch { return ''; } };
+const face = (w, size = 'sm') => { try { return w ? art.face(w, { size, name: false }) : ''; } catch { return ''; } };
 const dot = (p) => (p ? `<i class="ui-dot ui-dot--${esc(p)}"></i>` : '');
 const opts = (list, action, { chosen = null, data = '' } = {}) => `<div class="ui-live-opts">${list.map((o) => `<button type="button" class="ui-live-opt${chosen === o.id ? ' is-on' : ''}" data-action="${action}" data-id="${esc(o.id)}"${data} aria-pressed="${chosen === o.id}"><b>${esc(o.label)}</b>${o.preview ? `<span>${esc(o.preview)}</span>` : ''}${o.text ? `<q>${esc(o.text)}</q>` : ''}</button>`).join('')}</div>`;
 const back = '<p class="ui-more-link"><a href="#live">Everything that is on ›</a> · <a href="#house">The House ›</a></p>';
@@ -150,12 +149,12 @@ function conventionNight(sc) {
   }).join('');
   const more = n < B.length;
   const last = B[B.length - 1]?.results?.[0];
-  const won = !more ? `<div class="ui-live-result sb-winner" data-convwin="${esc(sc.id)}"><span class="sb-winner-face">${(() => { try { return sc.winner.who ? art.face(sc.winner.who, { size: 128, expression: 'grin' }) : ''; } catch { return ''; } })()}</span><span class="sb-winner-rosette">${art.emblem(sc.party, { variant: 'rosette', size: 72 })}</span><div><p class="sb-winner-k">The new leader of the ${esc(sc.partyName)}</p><p class="sb-winner-n"><b>${esc(sc.winner.name)}${sc.winner.player ? ' (you)' : ''}</b></p><p class="sb-winner-v"><b class="sb-num" data-count="${last ? +last.votes : 0}">${last ? +last.votes : 0}</b> delegates on the ${ORD[B.length - 1] || 'last'} ballot</p></div></div>` : '';
+  const won = !more ? `<div class="ui-live-result sb-winner" data-convwin="${esc(sc.id)}"><span class="sb-winner-face">${(() => { try { return sc.winner.who ? art.face(sc.winner.who, { size: 56 }) : ''; } catch { return ''; } })()}</span><span class="sb-winner-rosette">${art.emblem(sc.party, { variant: 'rosette', size: 72 })}</span><div><p class="sb-winner-k">The new leader of the ${esc(sc.partyName)}</p><p class="sb-winner-n"><b>${esc(sc.winner.name)}${sc.winner.player ? ' (you)' : ''}</b></p><p class="sb-winner-v"><b class="sb-num" data-count="${last ? +last.votes : 0}">${last ? +last.votes : 0}</b> delegates on the ${ORD[B.length - 1] || 'last'} ballot</p></div></div>` : '';
   return `<div class="ui-panel ui-live-convention"><h2>${art.icon('ballot_box', { size: 20 })} Convention night</h2><p>${esc(sc.delegates.total.toLocaleString('en-CA'))} delegates on the floor; ${esc(sc.delegates.toWin.toLocaleString('en-CA'))} needed to win.${sc.speechNote ? ` ${esc(sc.speechNote)}` : ''}</p>
   ${won}${shown}${more ? `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first ballot is counted ›' : 'The next ballot ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${B.length}">Skip to the result</button></div>` : ''}</div>`;
 }
 /** The convention hall as a duotone band in the party's tint (drawn until a picture lands; empty halls only). */
-const hallBand = (party) => { const tint = PARTY_TINT[party]; return `<div class="sb-plateband">${art.plate('event-convention-hall', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px', ...(tint ? { treatment: 'duotone', party: tint } : {}) })}</div>`; };
+const hallBand = () => art.plateBand('sb-plateband', 'event-convention-hall', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' });
 function race(id) {
   const sc = g().live('race', id || null);
   if (!sc) return `<section class="ui-live"><div class="ui-panel"><h1>Leadership races</h1><p>No party is choosing a leader now. When one does, the whole race is here: the candidates and their platforms, the delegate count, the debates and convention night.</p></div>${back}</section>`;
@@ -215,7 +214,7 @@ function campaign() {
     const N = d.rounds.length;
     const n = Math.min(N, step[key] ?? startAt(N));
     step[key] = n;
-    debate = `<div class="ui-panel ui-live-debate"><div class="sb-plateband">${art.plate('event-debate-studio', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}</div><h2>${art.icon('microphone', { size: 20 })} The leaders' debate</h2><p>Two hours, one studio, every network.${d.style ? ' You were at one of the podiums.' : ''}</p>
+    debate = `<div class="ui-panel ui-live-debate">${art.plateBand('sb-plateband', 'event-debate-studio', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}<h2>${art.icon('microphone', { size: 20 })} The leaders' debate</h2><p>Two hours, one studio, every network.${d.style ? ' You were at one of the podiums.' : ''}</p>
     ${debateStage(d, n, sc.leaders)}
     ${d.rounds.slice(0, n).map((R, i) => `<div class="ui-live-round"><h3>Round ${i + 1}: ${esc(R.topic)}</h3>${R.lines.map((l) => `<div class="ui-live-turn${l.best ? ' is-best' : ''}${l.player ? ' is-mine' : ''}">${face(l.who)}<div><p class="ui-live-who">${dot(l.party)}<b>${esc(l.name)}</b>${l.player ? ' (you)' : ''}${l.best ? ' <span class="ui-chip ui-chip--gm">won the round</span>' : ''}</p><p>${esc(l.text)}</p></div></div>`).join('')}</div>`).join('')}
     ${n < N ? `<div class="ui-tray-acts ui-live-next"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The moderator opens the debate ›' : 'The next round ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${N}">Skip to the verdict</button></div>`
@@ -317,7 +316,7 @@ function byNight(sc, others) {
     ? `<div class="ui-tray-acts sb-night-keys">${sc.resultIndex != null ? `<a class="ui-btn ui-btn--gold" href="#results/${esc(sc.resultIndex)}">The full result: every candidate, the swing, what it means for each party ›</a>` : ''}<a class="ui-btn" href="#house">The House</a></div>`
     : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first polls ›' : 'More polls ›'}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${BY_STEPS}">Skip to the result</button></div>`;
   return `<section class="ui-live ui-nom ui-bynight">`
-    + `<div class="sb-plateband">${art.plate('inst-elections', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}</div>`
+    + art.plateBand('sb-plateband', 'inst-elections', { ratio: '4:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })
     + `<div class="g-studio sb-stage sb-night sb-by">${lower}${n === 0 ? `<p class="sb-night-open">The returning officer has the ballot boxes. ${esc(polls)} polls to count in ${esc(sc.riding)}.</p>` : ''}${cardHtml ? `<section class="sb-panel" style="--m:${art.markOf(done ? sc.winner : null)}">${cardHtml}</section>` : ''}`
     + `${done ? `<div class="g-stock stock--bond sb-by-result"><p class="sb-by-k">Declared by the returning officer</p>${art.stamp(gained ? 'GAIN' : 'HELD', { tone: gained ? 'red' : 'green', size: 120 })}<p class="sb-by-line" data-by-line>${esc(houseLine)}</p></div>` : ''}${keys}</div>`
     + `${sc.log.length ? `<div class="ui-panel"><h2>The campaign</h2><ul class="ui-live-trail">${sc.log.map((l) => `<li><small>${esc(weekOfLabel(l.week))}</small> ${esc(l.text)}</li>`).join('')}</ul></div>` : ''}${others}${back}</section>`;
@@ -454,10 +453,10 @@ function night(arg) {
     : `<div class="ui-tray-acts ui-live-next sb-night-keys"><button type="button" class="ui-btn ui-btn--gold" data-action="live-next" data-key="${esc(key)}">${n === 0 ? 'The first results ›' : `${esc(NIGHT[n][0])} ›`}</button><button type="button" class="ui-btn" data-action="live-skip" data-key="${esc(key)}" data-to="${NIGHT.length}">Skip to the result</button></div>`;
   const opening = n === 0 ? '<p class="sb-night-open">The studio lights are on, the anchors have their binders, and the first polls close in Newfoundland. The results come in from east to west.</p>' : '';
   return `<section class="ui-live ui-night" data-night="${esc(key)}" data-step="${n}" data-from='${esc(JSON.stringify(before))}'>`
-    + `<div class="g-studio sb-stage sb-night"><div class="sb-plateband sb-plateband--slim">${art.plate('event-election-night', { ratio: '6:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}</div>${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
+    + `<div class="g-studio sb-stage sb-night">${art.plateBand('sb-plateband sb-plateband--slim', 'event-election-night', { ratio: '6:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' })}${lower}${zones}<div class="sb-night-cols"><div class="sb-night-main">${opening}${board}${end}</div>`
     + `<div class="sb-night-side">${calls}<section class="sb-panel"><h2>Riding by riding</h2>${mapTabs('night-ridings', { gridHtml: grid, mapHtml: map, wide: false })}</section>${yours}${keys}</div></div></div>${back}</section>`;
 }
-const face128 = (w) => { try { return art.face(w, { size: 128, frame: 'round', expression: 'grin' }); } catch { return ''; } };
+const face128 = (w) => { try { return art.face(w, { size: 56 }); } catch { return ''; } };
 
 // ------------------------------------------------------------------------------------------------ wiring
 const again = () => { S.keepScroll = true; S.render(); };

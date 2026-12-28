@@ -7,7 +7,7 @@ import { S, g, st, art, esc, toast, who, weekOfLabel } from '../core.js';
 import { confirmDialog } from '../kit/dialog.js';
 
 const F = { reason: 'principle', party: null, approach: 'quiet', goBetween: null, sponsors: [], post: '', nomination: '', debts: false, style: 'walk', ask: 'post' };
-const face = (id, size = 'sm') => { try { const w = id ? who(id) : null; return w ? art.face(w, { size }) : ''; } catch { return ''; } };
+const face = (id, size = 'sm') => { try { const w = id ? who(id) : null; return w ? art.face(w, { size, name: false }) : ''; } catch { return ''; } };
 const opts = (list, action, { chosen = null, data = '' } = {}) => `<div class="ui-live-opts">${list.map((o) => `<button type="button" class="ui-live-opt${chosen === o.id ? ' is-on' : ''}" data-action="${action}" data-id="${esc(o.id)}"${data} aria-pressed="${chosen === o.id}"><b>${esc(o.label)}</b>${o.preview ? `<span>${esc(o.preview)}</span>` : ''}</button>`).join('')}</div>`;
 const head = (k, t, p) => `<header class="ui-pagehead"><p class="ui-kicker">${k}</p><h1>${esc(t)}</h1><p>${p}</p></header>`;
 const list = (xs, cls = '') => (xs.length ? `<ul class="ui-pty-list ${cls}">${xs.map((x) => `<li>${x}</li>`).join('')}</ul>` : '');

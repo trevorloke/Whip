@@ -4,7 +4,6 @@
 // in Node. Faces, emblems, icons, stamps, meters and result boxes come from art/index.js. Every text is escaped.
 // A Who may carry three client-side extras: sig (career lines), posts (count) and stars (0–5).
 import { esc, PARTY, face, emblem, icon, stamp, meter, resultBox, chatMessage, seatStack, seal, sealKeyOf, letterhead } from '../../art/index.js';
-import { boardTile } from './scene.js';
 import { vpSheet } from './division.js';
 
 // a release's own furniture typed by the player ("FOR IMMEDIATE RELEASE", "-30-") is printed once, by the frame
@@ -50,7 +49,7 @@ export function boardRow(b) {
     : n || np ? `<span>${esc(b.desc || `${n} thread${n === 1 ? '' : 's'}`)}</span>` : '<span class="ui-latest--none">No posts yet</span>';
   const sub = (b.sub || []).length ? `<p class="ui-subboards pr-brow-sub"><span class="pr-brow-subk">Also</span> ${b.sub.map((s) => `<a href="#board/${esc(s.id)}"${s.unread ? ' class="is-unread"' : ''}${s.plain ? ` title="${esc(s.plain)}"` : ''}>${esc(s.name)}${s.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr"> (new)</span>' : ''}</a>`).join('<span aria-hidden="true"> · </span>')}</p>` : '';
   const counts = b.locked ? '' : `<span class="ui-board-counts" aria-label="${n} thread${n === 1 ? '' : 's'}, ${np} post${np === 1 ? '' : 's'}"><b>${n}</b> thread${n === 1 ? '' : 's'}<span class="pr-brow-np"> · ${np} post${np === 1 ? '' : 's'}</span></span>`;
-  return `<li class="ui-board pr-brow${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}">${boardTile(b.id, { unread: b.unread, locked: b.locked })}<div class="ui-board-main"><p class="pr-brow-l1"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}"${b.desc ? ` title="${esc(b.desc)}"` : ''}>${esc(b.name)}</a>${b.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr">New posts</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}${counts}</p><p class="ui-latest pr-brow-l2">${meta}</p>${sub}</div></li>`;
+  return `<li class="ui-board pr-brow${b.unread ? ' is-unread' : ''}${b.locked ? ' is-locked' : ''}${b.private ? ' is-private' : ''}" data-board="${esc(b.id)}"><div class="ui-board-main"><p class="pr-brow-l1"><a class="ui-board-name" href="${esc(b.href || `#board/${b.id}`)}"${b.desc ? ` title="${esc(b.desc)}"` : ''}>${esc(b.name)}</a>${b.unread ? '<i class="pr-dot" aria-hidden="true"></i><span class="ui-sr">New posts</span>' : ''}${b.private ? '<span class="ui-chip ui-chip--private">Private</span>' : ''}${counts}</p><p class="ui-latest pr-brow-l2">${meta}</p>${sub}</div></li>`;
 }
 /**
  * boardIndex([Category]) → html: one strip per category. A strip has its name on an ink rule (with the unread count
@@ -93,7 +92,7 @@ export function threadRow(t) {
 export function threadList(v) {
   const b = v.board || {};
   // head:false: the board page draws its own head (kicker, nameplate, live line, banner; ui/forum/boardhead.js)
-  const head = v.head === false ? '' : `<header class="ui-board-head">${boardTile(b.id, { size: 72, locked: !!b.locked })}<div><h1>${esc(b.name || '')}</h1><p>${esc(b.desc || '')}</p></div>${b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 14 })} ${esc(b.locked.reason || '')}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(b.id || '')}">${icon('quill', { size: 16 })} New thread</button>`}</header>`;
+  const head = v.head === false ? '' : `<header class="ui-board-head"><div><h1>${esc(b.name || '')}</h1><p>${esc(b.desc || '')}</p></div>${b.locked ? `<p class="ui-lockreason">${icon('lock', { size: 14 })} ${esc(b.locked.reason || '')}</p>` : `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(b.id || '')}">${icon('quill', { size: 16 })} New thread</button>`}</header>`;
   const all = v.threads || [];
   if (!all.length && v.empty) return `<section class="ui-tlist" data-board="${esc(b.id || '')}">${head}${v.empty}</section>`;
   const sticky = all.filter((t) => t.sticky), rest = all.filter((t) => !t.sticky);
@@ -101,9 +100,9 @@ export function threadList(v) {
   const heads = all.length ? '<li class="pr-trow-heads" aria-hidden="true"><span>Thread</span><span>Replies</span><span>Last post</span></li>' : '';
   return `<section class="ui-tlist" data-board="${esc(b.id || '')}">${head}${pg}<ul class="ui-trows pr-trows">${heads}${sticky.map(threadRow).join('')}${sticky.length && rest.length ? '<li class="ui-trow-sep pr-trow-sep" aria-hidden="true">Threads</li>' : ''}${rest.map(threadRow).join('')}</ul>${pg}</section>`;
 }
-/** emptyState(cutHtml, sentence, actionHtml) → html: a cut at 64px, one sentence, one action. */
-export function emptyState(cutHtml, sentence, action = '') {
-  return `<div class="pr-empty">${cutHtml ? `<span class="pr-empty-cut">${cutHtml}</span>` : ''}<p>${esc(sentence)}</p>${action}</div>`;
+/** emptyState(sentence, actionHtml) → html: one sentence and one action, in type (no drawing stands over them). */
+export function emptyState(sentence, action = '') {
+  return `<div class="pr-empty"><p>${esc(sentence)}</p>${action}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------------ posts

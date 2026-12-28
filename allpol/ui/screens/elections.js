@@ -6,7 +6,6 @@ import { S, g, st, W, art, esc, toast, weekOfLabel, inWeekOf, who } from '../cor
 import { seatLegend, seatBar } from '../kit/forum.js';
 import { confirmDialog } from '../kit/dialog.js';
 import { venuePicture } from '../kit/liveslots.js';
-import { PARTY_TINT } from '../forum/boardhead.js';
 import { pollHero } from '../kit/pollhero.js';
 import { houseBoard, partyNames } from '../kit/board.js';
 import { ridingMapSlot, mapTabs, mountMapTabs } from '../kit/ridingmap.js';
@@ -156,7 +155,7 @@ export function pollsPanel(b, { full = false } = {}) {
   <div class="sb-polls-two"><div><h3>The issues</h3>${issues}</div>
   <div><h3>Advice for each party</h3><div class="ui-debriefs">${adv.map(([k, a]) => `<div class="ui-debrief${k === mine ? ' is-mine' : ''}">${art.partyMark(k, 28)}<div><p><b>${esc(NM(k))}</b> · ${esc(a.seats)} projected seats</p><p>${esc(a.text)}</p></div></div>`).join('')}</div></div></div></div>`;
 }
-const face96 = (w) => { try { return art.face(w, { size: 96, frame: 'round' }); } catch { return ''; } };
+const face96 = (w) => { try { return art.face(w, { size: 56 }); } catch { return ''; } };
 
 export function campaignPanel(c) {
   if (!c) return '';
@@ -186,9 +185,8 @@ export async function onAction(act, el) {
   return false;
 }
 
-/** The winning party's headquarters on election night: an empty ballroom (drawn until a picture lands), a duotone in its tint. */
-function hqPlate(e) {
+/** The winning party's headquarters on election night: a photograph of the empty room when one is held, else nothing. */
+function hqPlate() {
   const p = venuePicture('event-hq-victory', { venue: 'ballroom', size: 'metropolis', night: true });
-  const tint = PARTY_TINT[e.government];
-  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', eager: true, live: p.live, sizes: '(max-width: 760px) 100vw, 1200px', ...(tint ? { treatment: 'duotone', party: tint } : {}) });
+  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' });
 }

@@ -1,6 +1,7 @@
 // The title screen and the Home menu (owner feedback 7 Dec: "Home menu: export, save, restart, or kill off the
-// character and continue the storyline with a new character"): the Hill at dusk (a picture slot: its drawn cut until
-// a picture lands, wide at a desk and tall on a phone), the wordmark and one sentence, the opening disclaimer, the saves in this browser (newest first, each with Load and Delete), and,
+// character and continue the storyline with a new character"): the Hill from the front lawn (one photograph: the
+// full-height column at a desk, its 4:5 crop on a phone; with no photograph the card stands alone), the wordmark and
+// one sentence, the opening disclaimer, the saves in this browser (newest first, each with Load and Delete), and,
 // while a game is open, the way back to it with save, export, restart and a new character. No real person's face
 // appears here (ARCH §9.1). The game-master mode lives in Settings only.
 import { S, W, art, esc, toast, gmMode, longIso } from '../core.js';
@@ -44,8 +45,8 @@ function freshAsk() {
   return `<div class="pr-dialog-veil pr-dialog-veil--inline"><div class="ui-newgame-ask pr-dialog g-stock stock--bond" role="alertdialog" aria-modal="true" aria-labelledby="newgame-t" tabindex="-1"><p class="pr-dialog-k">Memorandum <span>· the Home menu</span></p><h2 id="newgame-t">Start a new game?</h2><div class="pr-dialog-body"><p>${esc(auto?.player || 'Your game')} stays in the list of saved games, under its own name and date: nothing is written over.</p></div>
     <div class="pr-dialog-keys"><button type="button" class="ui-btn ui-btn--small" data-action="new-game-cancel">Cancel</button><button type="button" class="ui-btn" data-action="new-game-export">Export it first</button><button type="button" class="ui-btn ui-btn--ink" data-action="new-game-go">Start a new game</button></div></div></div>`;
 }
-/** The Night desk shows the Hill at night on the title, not the pink dusk. */
-const night = () => { try { return document.documentElement.dataset.look === 'night'; } catch { return false; } };
+// the title's shot (style bible 2, section 6.4); the season and hour of the last save choose among its kin from V2 on
+const TITLE_SHOT = 'title-hill';
 /** The world has landed (boot draws the title before it): fill the note that quotes its text, in place. */
 export function worldIn() {
   const T = W()?.templates || {};
@@ -56,7 +57,7 @@ export function render() {
   const cont = saves[0];
   const inGame = !!S.game;
   return `<section class="ui-title pr-title">
-    <div class="pr-title-pic">${night() ? art.plate('hill-night', { className: 'pr-title-wide', ratio: '1:1', sizes: '60vw', eager: true }) + art.plate('hill-night', { className: 'pr-title-tall', ratio: '4:5', sizes: '100vw', eager: true }) : art.plate('title-hill-dusk', { className: 'pr-title-wide', sizes: '60vw', eager: true }) + art.plate('title-hill-dusk-tall', { className: 'pr-title-tall', sizes: '100vw', eager: true })}</div>
+    ${art.plateBand('pr-title-pic', TITLE_SHOT, { className: 'pr-title-shot', ratio: '16:9', sizes: '(min-width: 1000px) 60vw, 100vw', eager: true, tall: true })}
     <div class="ui-title-card">
       <h1 class="ui-title-name ui-wordmark">AllPol</h1>
       <p class="ui-title-sub">A forum game of Canadian federal politics from June 1979, when the Clark minority has just been sworn in six seats short of a majority: join them in the House, the Gallery, the back rooms or back home.</p>

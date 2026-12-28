@@ -62,7 +62,7 @@ function rack(week, weeks) {
   ${extraBlock(week, f)}
   ${rackHtml(week, f)}
   ${fourObjects(week, f)}
-  ${f.cartoon ? `<section class="ui-toonbox" aria-labelledby="toon-h"><h2 id="toon-h">This week's cartoon</h2><p class="ui-toon-from">${esc(f.cartoon.outletName || '')}${f.cartoonOutletId ? ` · <a href="#news/paper/${week}/${esc(f.cartoonOutletId)}">Read the paper</a>` : ''}</p><figure class="ui-cartoon">${art.cartoon(f.cartoon, { width: 520 })}</figure></section>` : ''}
+  ${f.cartoon && art.cartoon(f.cartoon) ? `<section class="ui-toonbox" aria-labelledby="toon-h"><h2 id="toon-h">This week's cartoon</h2><p class="ui-toon-from">${esc(f.cartoon.outletName || '')}${f.cartoonOutletId ? ` · <a href="#news/paper/${week}/${esc(f.cartoonOutletId)}">Read the paper</a>` : ''}</p><div class="ui-cartoon">${art.cartoon(f.cartoon, { sizes: '(max-width: 640px) 100vw, 520px' })}</div></section>` : ''}
   <h2>Back issues</h2><div class="ui-chips">${weeks.slice(0, 30).map((w) => `<a class="ui-btn ui-btn--small${w === week ? ' is-on' : ''}" href="#news/${w}"${w === week ? ' aria-current="page"' : ''}>${esc(weekOfLabel(w).replace('Week of ', ''))}</a>`).join('')}</div></section>`;
 }
 /**

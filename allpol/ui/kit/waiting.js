@@ -124,7 +124,7 @@ export function openWaiting(o = {}) {
     for (let i = 0; i < 8 && (m === game.cur || !parties.includes(m.party)); i++) m = pool[Math.floor(Math.random() * pool.length)];
     game.cur = m;
     let face = '';
-    try { face = art.face(m, { size: 'md' }); } catch { face = ''; }
+    try { face = art.face(m, { size: 'sm' }); } catch { face = ''; }
     $('game').innerHTML = `<div class="ui-waiting-hud"><span>Right <b data-w="score">${game.score}</b></span><span>Run <b data-w="streak">${game.streak}</b></span><span>Clock <b data-w="left">${game.left}</b></span></div>
     <div class="ui-waiting-card pr-tallycard" data-w="card"><div class="ui-waiting-face">${face.replace(/\sdata-person="[^"]*"/, '')}</div><div class="pr-tallycard-who"><h3>${esc(m.name)}</h3><p>${esc(m.riding ? `Member for ${m.riding}` : 'Member of Parliament')}</p></div><span class="pr-tallystamp" data-w="stamp" aria-hidden="true"></span></div>
     <p class="pr-tally-ask">Which lobby do they walk through?</p>

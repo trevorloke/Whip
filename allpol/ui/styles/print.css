@@ -525,7 +525,6 @@ code, kbd, pre, samp { font-family: var(--f-typed); }
 .pr-seg > label:has(input:focus-visible) { outline: 3px solid var(--p-blue); outline-offset: -3px; }
 /* an empty state: a cut, one sentence, one action */
 .pr-empty { display: grid; justify-items: center; gap: 12px; padding: 32px 16px; text-align: center; color: var(--p-ink2); border-top: 1px solid var(--p-rule); border-bottom: 1px solid var(--p-rule); }
-.pr-empty > svg, .pr-empty > .pr-empty-cut { width: 64px; height: 64px; color: var(--p-ink2); }
 .pr-empty > p { margin: 0; max-width: 44ch; font: 400 16px/24px var(--f-sans); color: var(--p-ink2); }
 .ui-empty { font-style: normal; color: var(--p-ink2); }
 .ui-empty-plan { border: 1px dashed var(--p-rule); color: var(--p-ink2); }
@@ -686,11 +685,6 @@ html.is-reduced [data-stamp-in].is-armed.is-stamped { animation: none; }
 
 /* ---- Faces: three renderings of one look (style bible 11). The cut is drawn in two inks, so the newspaper frame
    no longer needs a CSS greyscale filter; the sig is cropped to the head and sits whole in any container. */
-.ap-frame--news .ap-face-img { filter: none; background: #FBF8EF; border: 1px solid #1B1A17; }
-.ap-frame--round .ap-face-img svg.ap-cari--sig, .ap-frame--round .ap-face-img svg.ap-cari--silhouette { height: 100%; }
-.ap-frame--sig .ap-face-img { height: calc(var(--ap-face) * 1.2); border-radius: 0; }
-.ap-frame--poster .ap-face-img { border-radius: 0; box-shadow: 0 0 0 1px #1B1A17; }
-.ap-frame--cut .ap-face-img { background: #FBF8EF; box-shadow: 0 0 0 1px #1B1A17; }
 .ap-stack-names { margin-left: 8px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px/18px var(--u-sans, Archivo, sans-serif); color: inherit; }
 .ap-tv-who { display: block; font-style: normal; font-weight: 700; }
 .pr-savesig:has(.ap-face) { width: auto; height: auto; background: none; border: 0; }

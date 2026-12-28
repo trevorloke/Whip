@@ -19,7 +19,6 @@ import { boardHead } from '../forum/boardhead.js';
 import { ridingPicture } from '../kit/liveslots.js';
 import { swingNoise } from '../kit/board.js';
 import { catBand } from '../forum/places.js';
-import { boardCut } from '../kit/scene.js';
 
 const PER = 15;
 const comp = {}; // composer state per place: {kind, docId}
@@ -44,7 +43,7 @@ function index() {
   const cats = indexView().map((cat) => {
     const boards = cat.boards.map((b) => (BOARDS[b.id]?.href ? { ...b, href: BOARDS[b.id].href } : b));
     const band = catBand(cat.id, { position: pos, riding: c.r, prov: c.prov, party: c.p.party });
-    const bandHtml = band ? art.plate(band.id, { ratio: '4:1', className: 'pr-cat-band', sizes: '(max-width: 760px) 100vw, 600px', ...(band.duo ? { treatment: 'duotone', party: band.duo } : {}), ...(band.cut ? { cut: band.cut } : {}) }) : '';
+    const bandHtml = band ? art.plate(band.id, { ratio: '4:1', className: 'pr-cat-band', sizes: '(max-width: 760px) 100vw, 600px' }) : '';
     const logo = cat.id === 'party' && c.p.party && art.PARTY[c.p.party] ? `<span class="pr-cat-logo">${art.emblem(c.p.party, { size: 24 })}</span>` : '';
     const extra = cat.id === 'parliament' ? houseStrip() : '';
     // on a phone the strips are closed, except the player's party, Parliament and anything with something new
@@ -162,7 +161,7 @@ function board(id, page) {
   const pages = Math.max(1, Math.ceil(all.length / 25));
   S.pageBase = `#board/${id}/`;
   const kinds = lock ? [] : (b.kinds?.(c) || []);
-  const empty = K.emptyState(art.cut(boardCut(id), { size: 64, decorative: true }), lock || (['commons', 'qp', 'so43', 'business'].includes(id) && !c.sitting && c.week < 19 ? 'The House rises until the Speech from the Throne on 9 October.' : 'Nothing has been posted here yet.'), !lock && kinds.length ? `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(id)}">Start the first thread</button>` : '<a class="ui-btn" href="#index">Back to the Hill</a>');
+  const empty = K.emptyState(lock || (['commons', 'qp', 'so43', 'business'].includes(id) && !c.sitting && c.week < 19 ? 'The House rises until the Speech from the Throne on 9 October.' : 'Nothing has been posted here yet.'), !lock && kinds.length ? `<button type="button" class="ui-btn ui-btn--ink" data-action="new-thread" data-board="${esc(id)}">Start the first thread</button>` : '<a class="ui-btn" href="#index">Back to the Hill</a>');
   const html = K.threadList({ head: false, board: { id, name: boardName(id), desc: boardDesc(id), icon: b.icon }, threads: all.slice((page - 1) * 25, page * 25).map(rowOf), page, pages, base: `#board/${id}/`, empty });
   // sub-boards: a quiet row of links under the things to do
   const subs = subforumsOf(id);
@@ -269,7 +268,7 @@ function slotPanel(slot) {
   const m = slot.ministerId ? who(slot.ministerId) : null;
   const wk = slot.week ?? st().week;
   const done = Object.values(st().player.docs).some((d) => d.week === wk && d.kind === 'qp_question' && d.status !== 'draft');
-  return `<aside class="ui-panel ui-slot g-stock stock--canary pr-qp-slot" data-week="${wk}">${m ? art.face(m, { size: 'md', expression: 'neutral' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}${wk > st().week ? ', next week' : ''}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? `<p class="ui-ok">${wk > st().week ? 'Written and with the Table for next week.' : 'Asked and answered this week.'}</p>` : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
+  return `<aside class="ui-panel ui-slot g-stock stock--canary pr-qp-slot" data-week="${wk}">${m ? art.face(m, { size: 'sm' }) : ''}<div><p class="ui-kicker">Your slot · ${esc(slot.day || 'Tuesday')}${wk > st().week ? ', next week' : ''}</p><h3>${slot.maiden ? 'Your maiden question' : 'A question in Question Period'}</h3><p>To ${m ? art.nameTag(m) : 'the government'}${m?.role ? `, ${esc(m.role)}` : ''}, on ${esc(slot.file || 'a file of your choosing')}. One question, one supplementary. The Speaker will cut you off at ninety words.</p>${done ? `<p class="ui-ok">${wk > st().week ? 'Written and with the Table for next week.' : 'Asked and answered this week.'}</p>` : '<p class="ui-dim">Post your question below. Your aide can read it first.</p>'}</div></aside>`;
 }
 function votePanel(v) {
   if (st().player.position && st().player.position !== 'mp') return `<aside class="ui-panel ui-votepanel"><div>${art.icon('ballot_box', { size: 28 })}</div><div><p class="ui-kicker">Recorded division · ${esc(weekOfLabel(v.week))}</p><h3>${esc(v.motion)}</h3><p>Only Members of Parliament vote. You can watch from the gallery.</p></div></aside>`;
@@ -415,13 +414,12 @@ function unread() {
   const stack = ([k, ts]) => {
     const people = []; const seen = new Set();
     for (const t of ts) for (const p of t.allPosts) if (p.author && p.author.kind !== 'player' && !seen.has(p.author.id || p.author.name)) { seen.add(p.author.id || p.author.name); people.push(p.author); }
-    return `<section class="pr-newstack" data-board="${esc(k)}"><header class="pr-newstack-head">${boardTile(k)}<h2><a href="#board/${esc(k)}">${esc(boardName(k))}</a></h2><span class="pr-newstack-n">${ts.length} new</span>${people.length ? art.faceStack(people, { max: 5, size: 28 }) : ''}<button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(k)}">Mark read</button></header><ul class="ui-trows pr-trows">${ts.map((t) => K.threadRow({ ...rowOf(t), tags: [...(t.board !== k ? [boardName(t.board)] : []), ...(t.tags || [])] })).join('')}</ul></section>`;
+    return `<section class="pr-newstack" data-board="${esc(k)}"><header class="pr-newstack-head"><h2><a href="#board/${esc(k)}">${esc(boardName(k))}</a></h2><span class="pr-newstack-n">${ts.length} new</span>${people.length ? art.faceStack(people, { max: 5, size: 28 }) : ''}<button type="button" class="ui-btn ui-btn--small" data-action="mark-board-read" data-board="${esc(k)}">Mark read</button></header><ul class="ui-trows pr-trows">${ts.map((t) => K.threadRow({ ...rowOf(t), tags: [...(t.board !== k ? [boardName(t.board)] : []), ...(t.tags || [])] })).join('')}</ul></section>`;
   };
   const body = [...groups].map(stack).join('');
-  const empty = K.emptyState(art.cut('hill-day', { size: 64, decorative: true }), 'You are all caught up: nothing new since you last looked.', '<a class="ui-btn ui-btn--ink" href="#index">Back to the Hill</a>');
+  const empty = K.emptyState('You are all caught up: nothing new since you last looked.', '<a class="ui-btn ui-btn--ink" href="#index">Back to the Hill</a>');
   return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: "What's new" }])}<section class="ui-tlist pr-whatsnew"><header class="pr-pagehead"><h1>What's new</h1>${list.length ? '<button type="button" class="ui-btn" data-action="mark-all-read">Mark all read</button>' : ''}</header>${list.length ? since + body : empty}${applaudedPanel()}</section>`;
 }
-const boardTile = (id) => `<span class="pr-tile28">${art.cut(boardCut(id), { size: 28, decorative: true })}</span>`;
 /** Mark every case-insensitive match of q in plain text (escaped first). */
 function marked(text, q) {
   const t = String(text || '');
@@ -450,10 +448,10 @@ function search(q) {
   const card = (t) => {
     const hit = t.allPosts.find((p) => bodyOf(p).toLowerCase().includes(ql));
     const who = hit?.author || t.starter;
-    return `<li class="pr-catcard" data-thread="${esc(t.id)}"><span class="pr-catcard-sig">${who ? art.face(who, { size: 40, frame: 'card' }) : boardTile(t.board)}</span><div><p class="pr-catcard-k">${esc(boardName(t.board))}${hit?.at ? ` · ${esc(hit.at)}` : ''}</p><a class="pr-catcard-title" href="#thread/${esc(t.id)}">${marked(t.title, q.trim())}</a>${hit ? `<p class="pr-catcard-snip">${who?.name ? `<b>${esc(who.name)}:</b> ` : ''}${marked(around(bodyOf(hit), q.trim()), q.trim())}</p>` : ''}</div></li>`;
+    return `<li class="pr-catcard" data-thread="${esc(t.id)}">${who ? `<span class="pr-catcard-sig">${art.face(who, { size: 40, frame: 'card' })}</span>` : ''}<div><p class="pr-catcard-k">${esc(boardName(t.board))}${hit?.at ? ` · ${esc(hit.at)}` : ''}</p><a class="pr-catcard-title" href="#thread/${esc(t.id)}">${marked(t.title, q.trim())}</a>${hit ? `<p class="pr-catcard-snip">${who?.name ? `<b>${esc(who.name)}:</b> ` : ''}${marked(around(bodyOf(hit), q.trim()), q.trim())}</p>` : ''}</div></li>`;
   };
   const results = list.length ? `<section class="pr-search-res"><h2 class="ui-sec"><span>${plural(list.length, 'thread')}</span></h2><ul class="pr-catcards">${list.map(card).join('')}</ul></section>` : '';
-  const empty = q && !list.length && !boards.length ? K.emptyState(art.cut('rotunda', { size: 64, decorative: true }), `Nothing on the boards mentions “${q}”. Try a name, a riding or an issue.`, '<a class="ui-btn" href="#unread">What is new instead</a>') : !q ? K.emptyState(art.cut('rotunda', { size: 64, decorative: true }), 'Search every room you can enter: titles, posts and the people who wrote them.', '') : '';
+  const empty = q && !list.length && !boards.length ? K.emptyState(`Nothing on the boards mentions “${q}”. Try a name, a riding or an issue.`, '<a class="ui-btn" href="#unread">What is new instead</a>') : !q ? K.emptyState('Search every room you can enter: titles, posts and the people who wrote them.', '') : '';
   return `${crumbs([{ label: 'AllPol', href: '#index' }, { label: 'Search' }])}<form class="ui-search pr-searchrow" onsubmit="return false" role="search"><label class="ui-field"><span>Search the boards</span><input type="search" value="${esc(q)}" data-search></label><button type="button" class="ui-btn ui-btn--ink" data-action="do-search">Search</button></form>${boardHtml}${results}${empty}`;
 }
 

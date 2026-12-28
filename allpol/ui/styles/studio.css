@@ -600,10 +600,14 @@ html.is-reduced .pr-billmark { animation: none; }
 /* the picture fills the screen above the strap; no text is ever set over it */
 .sb-tv-backdrop { position: absolute; left: 0; right: 0; top: 0; bottom: 21cqi; overflow: hidden; }
 .sb-tv-backdrop .pl { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto !important; margin: 0; }
-.sb-tv-anchor { position: absolute; left: 50%; bottom: 21cqi; transform: translateX(-50%); line-height: 0; }
-.sb-tv-anchor .ap-face { --ap-face: 30cqi !important; }
-.sb-tv-anchor .ap-face-img { border-radius: 0; box-shadow: none; }
-.sb-tv-anchor figcaption, .sb-tv-anchor .ap-face-name { display: none; }
+.sb-tv-anchor { position: absolute; left: 0; right: 0; top: 4cqi; bottom: 24cqi; display: grid; place-items: center; line-height: 0; }
+.sb-tv-anchor .ap-printed { --ap-face: 34cqi !important; }
+.sb-tv-anchor .ap-print { border: 0; box-shadow: none; }
+/* no picture: a caption slab, the typed card a newsroom put up when it had no film */
+.sb-tv-slab { position: absolute; left: 0; right: 0; top: 0; bottom: 21cqi; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 1.6cqi; padding: 0 7cqi; background: var(--s-bg2); color: var(--s-text); }
+.sb-tv-slab-k { font: 800 max(12px, 3cqi)/1.2 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; font-stretch: 80%; }
+.sb-tv-slab-t { font: 800 max(18px, 7cqi)/1.05 var(--f-sans); font-stretch: 80%; overflow-wrap: anywhere; }
+.sb-tv-slab-n { font: 600 max(13px, 3.6cqi)/1.25 var(--f-sans); }
 .sb-tv-strap { position: absolute; left: 0; right: 0; bottom: 0; height: 21cqi; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 7cqi; color: #FFFFFF; }
 .sb-tv-strap--red { background: #C8281E; }
 .sb-tv-strap--navy { background: #121A2E; border-top: 4px solid var(--s-gold); }
@@ -644,8 +648,11 @@ html.is-reduced .pr-billmark { animation: none; }
 .sb-tv-boxes { position: absolute; left: 5cqi; right: 5cqi; top: 5cqi; bottom: 24cqi; display: grid; gap: 3cqi; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); }
 .sb-tv-boxes--1 { --n: 1; } .sb-tv-boxes--2 { --n: 2; } .sb-tv-boxes--3 { --n: 3; }
 .sb-tv-box { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0; background: var(--s-bg2); border-left: 4px solid var(--s-gold); overflow: hidden; }
-.sb-tv-box .ap-face { --ap-face: min(22cqi, 100%) !important; }
-.sb-tv-box .ap-face figcaption, .sb-tv-box .ap-face .ap-face-name { display: none; }
+.sb-tv-box .ap-printed { --ap-face: min(22cqi, 100%) !important; }
+.sb-tv-box .ap-print { border: 0; box-shadow: none; }
+.sb-tv-box--super { align-items: stretch; justify-content: center; gap: 1cqi; padding: 2cqi 3cqi; border-left: 6px solid var(--bar, var(--s-gold)); color: var(--s-text); }
+.sb-tv-box--super > b { font: 800 max(14px, 4.4cqi)/1.15 var(--f-sans); font-stretch: 85%; overflow-wrap: anywhere; }
+.sb-tv-box--super > span { font: 500 max(12px, 2.8cqi)/1.25 var(--f-sans); overflow-wrap: anywhere; }
 .sb-tv-box > figcaption { align-self: stretch; padding: 4px 6px; background: var(--s-bg); color: var(--s-text); font: 700 max(12px, 2.8cqi)/1.2 var(--f-sans); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* colour bars for 400ms when the set comes on, then the picture */
 .ap-tv-bars { position: absolute; inset: 0; z-index: 3; display: flex; pointer-events: none; animation: sb-bars 400ms steps(1, end) forwards; }

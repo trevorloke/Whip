@@ -605,3 +605,21 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 @media (min-width: 900px) { .ui-career-grid { grid-template-columns: 202px minmax(0, 1fr) !important; } }
 /* the likeness frame holds its 'Turn over' key inside it, clear of the bottom edge */
 .ui-poster > .ap-flip { padding: 0 0 16px; }
+
+/* ---- V1b: records, not drawings. A file holds a print or it does not; nothing marks a missing photograph. The
+   name of an open file is cut in a brass plate (one plate a screen). ---- */
+.pr-portrait { padding: 0; background: none; border: 0; }
+.pr-dossier--plain { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .pr-dossier--plain:has(> .pr-dossier-plate) { grid-template-columns: minmax(0, 1fr) 200px; } }
+.pr-nameplate { margin: 0 0 8px; font-size: 0; line-height: 0; }
+.pr-nameplate > .m-brass { font-size: 18px; line-height: 24px; padding: 9px 18px 8px; }
+.ui-career-grid--plain { grid-template-columns: minmax(0, 1fr) !important; }
+.ui-career-grid > .ui-poster { border: 0; background: none; box-shadow: none; }
+.pr-nameband > div:first-child { padding-top: 12px; }
+/* the name card of a character being made: typed on card stock, the party's colour on its edge */
+.pr-namecard { justify-items: start; text-align: left; gap: 6px; padding: 16px 16px 16px 18px; background: var(--a-card); color: #1B1A17; border: 0; border-left: 6px solid var(--edge, #6B665C); box-shadow: 0 1px 0 rgba(27, 26, 23, .4), 0 3px 8px rgba(27, 26, 23, .2), inset 0 0 0 1px rgba(27, 26, 23, .12); }
+.pr-namecard strong { font: 700 20px/26px var(--f-typed); }
+.pr-namecard span { font: 400 15px/20px var(--f-typed); color: #1B1A17; }
+.pr-namecard i { margin-top: 4px; font: italic 400 14px/19px var(--f-typed); letter-spacing: 0; text-transform: none; color: #3A372F; }
+.ui-life-poster:has(.pr-namecard) { border: 0; background: none; box-shadow: none; }
+.ui-poster:has(> .pr-namecard), .ui-poster:has(> .ui-presspass) { border: 0; background: none; box-shadow: none; }

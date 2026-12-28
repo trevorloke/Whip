@@ -17,7 +17,7 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = createRe
 
 // The ratchet: the number of kinds of drawn thing still allowed. It was 22 when the realism build began (V0).
 // A batch that removes a kind lowers this number in the same commit; it never goes up.
-const CEILING = 22;
+const CEILING = 19;
 
 test('the ratchet: every drawn thing still allowed names the batch that removes it, and the list only shrinks', () => {
   const plan = JSON.parse(readFileSync(new URL('../../design/realism/batches.json', import.meta.url), 'utf8'));
@@ -35,6 +35,11 @@ test('the ratchet: every drawn thing still allowed names the batch that removes 
   }
   for (const [sel, what] of PRINTED) assert.ok(sel && what, 'a printed artefact names its selector and what it is');
   for (const sel of GONE) { assert.equal(typeof sel, 'string'); assert.ok(!sels.has(sel), `${sel} cannot be both allowed and gone`); }
+  // V1b: picture slots, face() and the code-drawn cartoon are off the allowed list, and may not come back
+  for (const sel of ['svg.pl-cut', 'svg.ap-cari', 'svg.ap-cartoon']) { assert.ok(![...sels].some((x) => x.includes(sel)), `${sel} is no longer allowed`); assert.ok(GONE.some((g) => g === sel || g.startsWith(`${sel}:not(`)), `${sel} is on the gone list`); }
+  assert.ok(!DRAWN.some((d) => ['V1a', 'V1b'].includes(d.until)), 'nothing is left to a batch that has landed');
+  // still allowed: icons, seals and badges (V3), the Speaker figure, the sunburst and the drawn hero (V6)
+  for (const [sel, until] of [['svg.ap-icon', 'V3'], ['svg.ap-seal', 'V3'], ['.ap-speaker', 'V6'], ['.ui-burst svg', 'V6'], ['svg.ui-hero-art, svg.ui-title-art', 'V6']]) assert.equal(DRAWN.find((d) => d.sel === sel)?.until, until, sel);
   // when the build is done the list is empty: the last batch (V15) removes nothing itself
   assert.ok(!DRAWN.some((d) => d.until === 'V15'), 'nothing waits for the last batch');
 });
@@ -65,7 +70,12 @@ test('the stage in the page: the same nodes after ten route changes, one scene e
     real.add('title', await survey(page));
     const first = await survey(page);
     assert.equal(first.stage.state, 'none', 'no picture yet: the stage is not shown');
-    assert.ok(first.drawn['svg.pl-cut'] >= 1, 'the title still shows its drawn cut (until V1b)');
+    // the title's picture slot: the photograph, loaded, with no drawing under it; and no drawn cut anywhere
+    assert.equal(first.drawn['svg.pl-cut'], undefined, 'no drawn cut is left in a picture slot');
+    await page.waitForFunction(() => { const i = document.querySelector('.pr-title-pic img.pl-img'); return !i || (i.complete && i.naturalWidth > 0); });
+    const slot = await page.evaluate(() => { const f = document.querySelector('.pr-title-pic figure.pl'); return f ? { img: f.querySelector('img.pl-img').naturalWidth > 0, svg: !!f.querySelector('svg'), none: document.getElementById('stage').classList.contains('st-none') } : { none: document.getElementById('stage').classList.contains('st-none') }; });
+    assert.ok(slot.img ? !slot.svg && slot.none === false : slot.none === true, 'the slot shows a photograph, or it is not there and the stage has st-none');
+    assert.deepEqual([...first.slots, ...first.doubled, ...first.returned, ...first.unlisted], [], 'no empty box, no broken picture, nothing drawn off the list');
     // the nodes: before the page, taking nothing, holding nothing focusable, painting nothing
     const nodes = await page.evaluate(() => {
       const s = document.getElementById('stage'), c = document.getElementById('curtain');
@@ -142,6 +152,69 @@ test('the stage in the page: the same nodes after ten route changes, one scene e
     assert.equal(typeof idx[1].json.portraits, 'object');
     assert.equal(idx[2].json.enabled, false, 'the people layer is off');
     assert.deepEqual(idx[2].json.people, {}, 'and empty');
+    assert.deepEqual(problems, []);
+  } finally {
+    await browser.close().catch(() => {});
+    await srv.close().catch(() => {});
+  }
+});
+
+test('with the three index files empty no slot is there: no picture, no drawing, no empty box, the page starts at the rail, nothing fails', { timeout: 180000 }, async () => {
+  const srv = await serve(0);
+  const browser = await chromium.launch();
+  const problems = [];
+  try {
+    for (const [width, height] of [[390, 844], [1280, 800]]) {
+      const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce' });
+      const page = await context.newPage();
+      page.setDefaultTimeout(30000);
+      page.on('pageerror', (e) => problems.push(`${width}: page error: ${e.message}`));
+      page.on('console', (m) => { if (m.type() === 'error') problems.push(`${width}: console error: ${m.text()}`); });
+      page.on('requestfailed', (r) => problems.push(`${width}: request failed: ${r.url()}`));
+      page.on('response', (r) => { if (r.url().startsWith(srv.url) && !r.url().includes('/api/') && r.status() >= 400) problems.push(`${width}: ${r.url()} answered ${r.status()}`); });
+      const pictures = [];
+      page.on('request', (r) => { if (/\/assets\/(gen|portraits|people)\/[^/]+\.(avif|webp|png|jpe?g)$/.test(r.url())) pictures.push(r.url()); });
+      await page.route('**/assets/gen/index.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"v":1,"files":{}}' }));
+      await page.route('**/assets/portraits/index.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"v":1,"enabled":false,"portraits":{}}' }));
+      await page.route('**/assets/people/index.json', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"v":1,"enabled":false,"people":{}}' }));
+      await page.addInitScript(() => { new MutationObserver(() => document.querySelector('[data-dialog-ok]')?.click()).observe(document, { childList: true, subtree: true }); });
+      await page.goto(`${srv.url}?gm=desk&seed=11`);
+      await page.waitForSelector('.ui-title');
+      const real = tally();
+      const stop = async (name) => {
+        const sv = await survey(page);
+        real.check(`${name} @${width}`, sv);
+        const st = await page.evaluate(() => ({
+          figs: document.querySelectorAll('#ui-root .pl').length, imgs: document.querySelectorAll('#ui-root img').length,
+          none: document.getElementById('stage').classList.contains('st-none'),
+          // the first sheet starts at the rail: nothing stands between the nameplate and the page but the page
+          afterRail: (() => { const r = document.querySelector('.pr-plate'); return r ? (r.nextElementSibling?.getAttribute('class') || r.nextElementSibling?.tagName || 'nothing') : 'no rail'; })(),
+        }));
+        assert.equal(st.figs, 0, `${name} @${width}: no picture slot is there`);
+        assert.equal(st.imgs, 0, `${name} @${width}: no <img> at all`);
+        assert.equal(st.none, true, `${name} @${width}: the stage has st-none`);
+        assert.doesNotMatch(st.afterRail, /ui-hero|pr-hero|pl\b/, `${name} @${width}: the page starts at the rail`);
+      };
+      await stop('title');
+      assert.equal(await page.locator('.pr-title-pic').count(), 0, 'the title is its card alone');
+      await page.evaluate(async () => { const a = (await (await fetch(new URL('data/archetypes.json', location.href))).json()).find((y) => y.id === 'pc_peterborough_teacher'); globalThis.__ALLPOL__.creation = { ...a.choices }; });
+      await page.evaluate(() => { location.hash = '#new/full/5'; });
+      await page.waitForSelector('[data-action="take-oath"]');
+      await stop('new/5');
+      await page.click('[data-action="take-oath"]');
+      await page.waitForFunction(() => location.hash.startsWith('#thread/cl-welcome'), null, { timeout: 15000 });
+      for (const [hash, sel] of [['#index', '.ui-cat'], ['#office', '.ui-office'], ['#board/commons', '.ui-main'], ['#board/riding', '.ui-main'], ['#rolodex', '.ui-main'], ['#career', '.ui-career'], ['#house', '.ui-main'], ['#news', '.ui-main']]) {
+        await page.evaluate((h) => { location.hash = h; }, hash);
+        await page.waitForSelector(sel);
+        await page.waitForTimeout(150);
+        await stop(hash);
+      }
+      const person = await page.evaluate(() => Object.keys(globalThis.__ALLPOL__.world.npcs).find((id) => id === 'npc_joe_clark') || null);
+      if (person) { await page.evaluate((id) => { location.hash = `#person/${id}`; }, person); await page.waitForSelector('.pr-dossier'); await stop('person'); assert.equal(await page.locator('.pr-nameplate .m-brass').count(), 1, 'the name is on the brass plate'); assert.doesNotMatch(await page.innerText('.ui-person'), /photograph/i, 'nothing marks a missing photograph'); }
+      assert.deepEqual(pictures, [], `${width}: no picture file is asked for`);
+      assert.deepEqual(real.problems(), [], `${width}: the survey`);
+      await context.close();
+    }
     assert.deepEqual(problems, []);
   } finally {
     await browser.close().catch(() => {});

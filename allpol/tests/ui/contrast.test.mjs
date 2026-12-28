@@ -73,6 +73,9 @@ test('every screen reads at AA contrast at 390 and 1280, day and night, and none
           await setLook(lk, `${route} @${w}`);
           await page.waitForTimeout(120);
           const r = await audit(page, { families: FAMILIES });
+          // at both widths and in both looks: no drawing off the ratchet, no empty or broken picture slot, no name
+          // set twice in a row, nothing sideways
+          real.check(`${route} @${w} ${lk}`, await survey(page));
           seen.push(`${w} ${await page.evaluate(() => document.documentElement.dataset.look)}`);
           checked += r.checked; sampled += r.sampled;
           const where = { route, look: lk, width: w };

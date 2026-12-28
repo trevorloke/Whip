@@ -1,8 +1,10 @@
-// Faces for every person (ARCH §9.2–9.4): a drawn poster portrait, always. No photographs ship with the game.
+// People on a screen (style bible 2, section 7): a typed card tab, a name object, or a print the game holds.
+// face() draws nobody. The look functions below (lookFor, caricature) are the old builder's and go with it in V5.
 import { esc, hash, attrs, facePx as sizePx, PARTY, initials, uid } from './util.js';
 import { renderCaricature, normalizeLook, randomLook, MOOD_TO_EXPRESSION, EXPRESSIONS, FRAMES, silhouette } from './caricature.js';
 import { REAL_LOOKS, FICTIONAL_LOOKS, SIG_MARKS } from './looks.js';
 import { personKind } from '../engine/ids.js';
+import { portraitFor, printCredit } from './people.js';
 
 // Where assets live, as a path (never an origin, so output carries no http: URL). Derived from this module's URL.
 let ASSET_BASE = (() => {
@@ -84,7 +86,7 @@ export function caricature(whoOrLook, opts = {}) {
   });
 }
 
-/** The rendering a face gets: opts.frame wins; a newspaper is a cut; under 56 px a sig; else the colour poster. */
+/** The old builder's rendering rule (kept for it until V5): a newspaper is a cut; under 56 px a sig; else the poster. */
 export function renderFor(px, opts = {}) {
   if (FRAMES.includes(opts.frame)) return opts.frame;
   if (opts.frame === 'news' || opts.ink) return 'cut';
@@ -97,41 +99,72 @@ export function labelOf(who) {
   return (who.name || 'The notice board') + party + (who.role ? ', ' + who.role : '');
 }
 
-/** Photos were retired: the game draws everyone. These stay as stubs so older callers keep working. */
-export function portraitCredit() { return null; }
-export function hasPhoto() { return false; }
-export function portraitInfo() { return null; }
+/** The print a person's file holds, in the older callers' words (art/people.js decides). */
+export function portraitInfo(who) { return portraitFor(who); }
+export function hasPhoto(who) { return !!portraitFor(who); }
+export function portraitCredit(who) { return printCredit(portraitFor(who)) || null; }
 export function portraitCount() { return 0; }
 
+const ANON = { id: 'anon', name: 'The notice board' };
+const edgeOf = (w) => (w.party && PARTY[w.party] && !w.press ? PARTY[w.party].color : '#6B665C');
+const sizeCls = (size) => `ap-face--${esc(typeof size === 'number' ? 'px' : size)}`;
+const partyCls = (w) => (w.party && !w.press ? ' ap-party--' + esc(w.party) : '');
+const figAttrs = (w, size, px, cls, more = {}) => attrs({ class: `ap-face ${cls} ${sizeCls(size)}${partyCls(w)}`, 'data-person': w.id || null, style: `--ap-face:${px}px;--ap-edge:${edgeOf(w)}`, ...more });
+
+/** The typed card tab: initials in Courier Prime on card stock with a 4 px party edge. Every list uses it. */
+function tab(w, size, px, named) {
+  const ini = `<span class="ap-tab-in" aria-hidden="true">${esc(initials(w.name || ''))}</span>`;
+  if (named) return `<figure${figAttrs(w, size, px, 'ap-tab ap-tab--named')}>${ini}<figcaption class="ap-tab-name">${esc(w.name || '')}</figcaption></figure>`;
+  return `<figure${figAttrs(w, size, px, 'ap-tab', { role: 'img', 'aria-label': labelOf(w) })}>${ini}</figure>`;
+}
+/** The name object: a typed seat card (name, then office or party). */
+const seat = (w, hidden = false) => {
+  const line = w.role || (w.press ? (typeof w.press === 'string' ? w.press : 'Press Gallery') : w.party && PARTY[w.party] ? PARTY[w.party].name : '');
+  return `<span class="ap-seat"${hidden ? ' hidden' : ''}><span class="ap-seat-name">${esc(w.name || '')}</span>${line ? `<span class="ap-seat-line">${esc(line)}</span>` : ''}</span>`;
+};
+function printed(w, size, px, p, opts) {
+  const credit = opts.credit ? printCredit(p) : '';
+  const img = `<img class="ap-print" src="${esc(p.src)}" srcset="${esc(p.srcset)}" sizes="${px}px" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" loading="lazy" decoding="async" style="background-color:${esc(p.avg)}">`;
+  return `<figure${figAttrs(w, size, px, 'ap-printed', { 'data-print': p.id })}>${img}${seat(w, true)}${credit ? `<figcaption class="ap-print-credit">Photograph: ${esc(credit)}</figcaption>` : ''}</figure>`;
+}
+
 /**
- * face(who, {size, frame, expression, caption}) -> html. Always the drawn portrait.
- * frame is either a rendering ('poster' | 'cut' | 'sig', style bible 11) or a container ('round' | 'card' | 'news' |
- * 'tv' | 'polaroid' | 'none'); with a container the rendering follows renderFor(): a newspaper gets the cut, a face
- * under 56 px the sig, anything larger the colour poster.
+ * face(who, {size, name, print, frame, credit}) -> html. A person is a typed tab, a name object or a print the game
+ * holds (style bible 2, section 7); nothing here draws anybody.
+ *   under 96 px      the typed card tab alone; {name: true} adds the name for a caller that prints none
+ *   96 px and over   the name object, a typed seat card; {name: false} (the caller prints the name) gives the tab
+ *   {print: true}    at 96 px and over, the print the person's file holds, when it holds one (art/people.js); a
+ *                    failed image falls back to the name object (ui/kit/plate.js)
+ *   {frame: 'news'}  a newspaper cut: the print, or nothing at all (a person without a print gets no head shot)
  */
 export function face(who, opts = {}) {
   const size = opts.size || 'md';
   const px = sizePx(size);
-  const frame = opts.frame || 'round';
-  const render = renderFor(px, opts);
-  const w = who || { id: 'anon', name: 'The notice board' };
-  const label = labelOf(w);
-  const paperish = render === 'cut' || frame === 'news';
-  const bg = paperish ? 'paper' : frame === 'none' ? (opts.background === undefined ? null : opts.background) : (opts.background === undefined ? (w.party || 'night') : opts.background);
-  const inner = caricature(w, { size: px, expression: opts.expression, context: opts.context, background: bg, frame: render, title: false, label: label || false, idPrefix: uid('f') });
-  const cap = opts.caption ? `<figcaption class="ap-face-cap"><span class="ap-face-name">${esc(w.name || '')}</span>${w.party && PARTY[w.party] ? `<span class="ap-ptag ap-ptag--${esc(w.party)}">${esc(PARTY[w.party].name)}</span>` : ''}${w.role ? `<span class="ap-face-role">${esc(w.role)}</span>` : ''}</figcaption>` : '';
-  const cls = `ap-face ap-face--${esc(typeof size === 'number' ? 'px' : size)} ap-frame--${esc(frame)} ap-render--${render}${w.party ? ' ap-party--' + esc(w.party) : ''}`;
-  return `<figure${attrs({ class: cls, 'data-person': w.id || null, style: `--ap-face:${px}px` })}><span class="ap-face-img">${inner}</span>${cap}</figure>`;
+  const w = who || ANON;
+  const news = opts.frame === 'news';
+  const p = px >= 96 && (news || opts.print) ? portraitFor(w) : null;
+  if (p) return printed(w, size, px, p, opts);
+  if (news) return '';
+  if (px < 96 || opts.name === false) return tab(w, size, px, opts.name === true || opts.caption === true);
+  return `<figure${figAttrs(w, size, px, 'ap-named')}>${seat(w)}</figure>`;
 }
 
-/** A row of small faces ("who's around"). */
+/** printOf(who, {size, credit}) -> the print a person's file holds (at 96 px and over), or '' when it holds none. */
+export function printOf(who, opts = {}) {
+  const size = opts.size || 'lg';
+  const px = Math.max(96, sizePx(size));
+  const p = who ? portraitFor(who) : null;
+  return p ? printed(who, size, px, p, opts) : '';
+}
+
+/** A row of card tabs ("who's around"). {names: false} when the caller already sets the names. */
 export function faceStack(people, opts = {}) {
   const max = opts.max || 6;
   const shown = (people || []).slice(0, max);
   const more = (people || []).length - shown.length;
-  // a face under 56 px always has a name beside it (style bible 11), unless the caller already sets the names
-  const names = opts.names === false ? '' : `<span class="ap-stack-names">${esc(shown.map((p) => (p && p.name) || '').filter(Boolean).join(', '))}</span>`;
-  return `<span class="ap-stack">${shown.map((p) => face(p, { size: opts.size || 'xs', frame: 'round' })).join('')}${more > 0 ? `<span class="ap-stack-more">+${more}</span>` : ''}${names}</span>`;
+  const names = opts.names === false ? '' : `<span class="ap-stack-names">${esc(shown.map((x) => (x && x.name) || '').filter(Boolean).join(', '))}</span>`;
+  const sz = Math.min(56, sizePx(opts.size || 'xs'));
+  return `<span class="ap-stack">${shown.map((x) => face(x, { size: sz })).join('')}${more > 0 ? `<span class="ap-stack-more">+${more}</span>` : ''}${names}</span>`;
 }
 
 /** Fallback monogram (used only when a face cannot be drawn, e.g. no who at all). */

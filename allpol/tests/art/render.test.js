@@ -54,7 +54,10 @@ const CASES = [
   ['pollChart narrow', () => A.pollChart(F.POLL, { width: 300 }), true],
   ['pollList', () => A.pollList(F.POLL)],
   ['pollBox', () => A.pollBox(F.POLL)],
-  ...A.SCENES.map((s, i) => [`cartoon ${s.id}`, () => A.cartoon({ sceneId: s.id, cast: [C.clark, C.trudeau, C.broadbent].slice(0, s.castSlots).map((who) => ({ who, label: 'LABEL' })), caption: 'A caption', outlet: 'The Courier' }), true]),
+  ['face: the tab', () => A.face(C.clark, { size: 'sm' })],
+  ['face: the name object', () => A.face(C.clark, { size: 'lg' })],
+  ['face: the print', () => held(() => A.face(AIDE, { size: 'xl', print: true, credit: true }))],
+  ...A.SCENES.map((s, i) => [`cartoon ${s.id}`, () => inked(s.id, () => A.cartoon({ sceneId: s.id, cast: [C.clark, C.trudeau, C.broadbent].slice(0, s.castSlots).map((who) => ({ who, label: 'LABEL' })), caption: 'A caption', outletName: 'The Courier' }))]),
   ['badge', () => A.badge(ms, { size: 72 }), true],
   ['badge unearned', () => A.badge(ms, { earned: false }), true],
   ['badgeShelf', () => A.badgeShelf(F.MILESTONES)],
@@ -90,6 +93,22 @@ const CASES = [
   ['nameTag', () => A.nameTag(C.clark)],
 ];
 
+// fixtures for the two seams: a slot that holds a file, and a person whose file holds a print
+const PIX = (id) => ({ files: { 640: `${id}-640.0a1b2c3d.avif`, 1280: `${id}-1280.0a1b2c3d.avif` }, webp: { 1280: `${id}-1280.0a1b2c3d.webp` }, w: 1280, h: 853, focal: [0.5, 0.4], avg: '#556070' });
+const MANIFEST = JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8'));
+function holding(ids, fn) {
+  A.setPlateManifest([...A.MORE_SLOTS, ...MANIFEST]);
+  A.setPlateFiles({ v: 1, files: Object.fromEntries(ids.map((id) => [id, PIX(id)])) });
+  try { return fn(); } finally { A.setPlateManifest([]); A.setPlateFiles(null); }
+}
+const inked = (sceneId, fn) => holding([A.toonFor(sceneId)], fn);
+const AIDE = { id: 'gen_0042', name: 'Nora Whitcombe', kind: 'generated', gender: 'f', born: 1941, role: 'Legislative assistant', job: { kind: 'staff', role: 'legislative_assistant' } };
+function held(fn) {
+  A.setPortraitLibrary({ v: 1, enabled: true, portraits: { pool_w1: { set: 'pool', presents: 'woman', age_band: '30 to 39', files: { 256: 'pool_w1-256.0a1b2c3d.avif', 512: 'pool_w1-512.0a1b2c3d.avif' }, w: 512, h: 640, avg: '#5a5148', credit: { author: 'The game', source: 'Made for the game', licence: 'CC0' } } } });
+  A.bindPeople({ state: { seed: 1, date: '1979-06-04', player: { id: 'pc_1' } }, cardOf: () => null });
+  try { return fn(); } finally { A.setPortraitLibrary(null); A.bindPeople(null); }
+}
+
 for (const [name, fn, svg] of CASES) {
   test(`renders: ${name}`, () => {
     const out = fn();
@@ -118,7 +137,9 @@ test('every text field is escaped (a <script> name renders as text)', () => {
     envelope: A.envelope({ kind: 'slip', from: EVIL, text: EVIL }),
     ticker: A.ticker([EVIL]),
     hansard: A.hansard([{ speaker: EVIL, text: EVIL }]),
-    cartoon: A.cartoon({ sceneId: 'tightrope', cast: [{ who: evil, label: EVIL }], caption: EVIL }),
+    faceLarge: A.face(evil, { size: 'lg' }),
+    facePrint: held(() => A.face({ ...evil, gender: 'f', born: 1941, job: { kind: 'staff', role: 'secretary' } }, { size: 'xl', print: true, credit: true })),
+    cartoon: inked('tightrope', () => A.cartoon({ sceneId: 'tightrope', cast: [{ who: evil, label: EVIL }], caption: EVIL, outletName: EVIL, signature: EVIL })),
     masthead: A.masthead({ name: EVIL, style: 'broadsheet' }),
     breadcrumbs: A.breadcrumbs([{ label: EVIL }]),
     composer: A.composer({ ...F.COMPOSER, newThread: true, title: EVIL, text: EVIL }),
@@ -149,9 +170,16 @@ test('a name tag carries no party code: a stripe and the logo, the full name in 
 
 // ---------------------------------------------------------------- the front page (batch 5)
 test('a full front page: kicker, headline, italic deck, a wire picture with its caption, the lead to the foot, the poll box and the Inside index in the lead, fold, folio and -30-', () => {
-  const h = A.frontPage(F.FRONT, { size: 'full', actions: true });
+  const h = holding(['wire-gas-queue'], () => A.frontPage(F.FRONT, { size: 'full', actions: true }));
   const lead = h.slice(h.indexOf('<section class="ap-fp-lead'), h.indexOf('<div class="ap-fp-side">'));
-  for (const re of [/class="ap-kicker">THE BUDGET</, /class="ap-hl ap-hl--lead"/, /class="ap-deck"/, /<figure class="np-pic"><div class="pl pl--wire"[^>]*data-plate="wire-gas-queue"/, /<figcaption class="np-cap">John Crosbie in the Commons<\/figcaption>/, /class="np-inset"/, /class="np-thirty"[^>]*>-30-</, /class="ap-inside np-move"/, /class="np-move np-poll"/]) assert.match(lead, re);
+  // nothing is laid over the picture, nobody is drawn, and the page holds no drawn cut
+  assert.doesNotMatch(h, /np-inset|ap-cari|pl-cut|ap-cartoon/);
+  // with no photograph in the slot the same page is type-led: no picture frame, no empty box, no head shot
+  const bare = A.frontPage(F.FRONT, { size: 'full', actions: true });
+  assert.match(bare, /ap-fp-lead np-typeled/);
+  assert.doesNotMatch(bare, /np-pic|<img|ap-news-photo|ap-cari|pl-cut|ap-fp-cartoon/);
+  assert.equal(balance(bare), null);
+  for (const re of [/class="ap-kicker">THE BUDGET</, /class="ap-hl ap-hl--lead"/, /class="ap-deck"/, /<figure class="np-pic"><div class="pl pl--wire"[^>]*data-plate="wire-gas-queue"/, /<img class="pl-img" src="assets\/gen\/wire-gas-queue-1280\.0a1b2c3d\.webp"/, /<figcaption class="np-cap">John Crosbie in the Commons<\/figcaption>/, /class="np-thirty"[^>]*>-30-</, /class="ap-inside np-move"/, /class="np-move np-poll"/]) assert.match(lead, re);
   assert.match(h, /<div class="np-fold" aria-hidden="true"><\/div>/);
   assert.ok(h.includes(`<footer class="np-folio"><span>A1</span><span>${A.esc(F.FRONT.outlet.name)}</span>`));
   assert.match(h, /data-fp-grid/);
@@ -241,52 +269,51 @@ test('the newsmagazine cover: nameplate band, three cover lines, the plate when 
   assert.match(typed, /np-cv-type np-cv-type--ochre/);
   assert.doesNotMatch(typed, /data-plate=/);
   assert.equal((typed.match(/<li>/g) || []).length, 3);
-  A.setPlateManifest([{ id: 'cover-energy', family: 'plate', aspect: '4:5', cut: 'pumpjack', alt: 'Pumpjacks on the prairie', file: 'cover-energy-1200.webp', w: 1200, h: 1500 }]);
-  try {
+  holding(['cover-energy'], () => {
     const pic = A.magazineCover({ outlet: o, lead, lines: ['One'] });
     assert.match(pic, /data-plate="cover-energy"/);
     assert.match(pic, /aspect-ratio:4 \/ 5/);
     assert.match(pic, /<img class="pl-img"/);
-  } finally { A.setPlateManifest([]); }
+    assert.equal(balance(pic), null);
+  });
   const issue = A.newspaperIssue({ ...F.ISSUE, outlet: o, front: { ...F.FRONT, outlet: o } });
   assert.match(issue, /class="ap-paper ap-paper--monthly_magazine ap-paper--full np-cover"/);
   assert.match(A.frontPage({ ...F.FRONT, outlet: o }, { size: 'thumb' }), /np-cover/);
 });
 
 // ---- batch 5, item 4: cartoons
-test('every scene has its backdrop slot, labels set last at 12px or more at 275px wide, one spot colour per outlet', () => {
+test('every scene has its ink slot; a cartoon is the ink drawing the paper holds with its caption in type, or nothing', () => {
   const MAP = { tightrope: 'toon-big-top', seesaw: 'toon-hill-lawn', tug_of_war: 'toon-hill-lawn', snakes_and_ladders: 'toon-hill-lawn', open_door: 'toon-hill-lawn', report_card: 'toon-hill-lawn', budget_axe: 'toon-commons-floor', hot_potato: 'toon-commons-floor', house_of_cards: 'toon-commons-floor', boxing_ring: 'toon-commons-floor', hockey_faceoff: 'toon-commons-floor', calendar_countdown: 'toon-commons-floor', gas_pump: 'toon-gas-station', rowboat: 'toon-open-sea', lifeboat: 'toon-open-sea', ship_of_state: 'toon-open-sea', canoe_one_paddle: 'toon-open-sea', the_long_wait: 'toon-snowbank', snowball: 'toon-snowbank', phone_booth: 'toon-prairie-road', crystal_ball: 'toon-prairie-road' };
   assert.equal(A.SCENES.length, 21);
-  const manifest = new Set(JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8')).map((e) => e.id));
+  const manifest = new Set(MANIFEST.map((e) => e.id));
   const C = F.CAST;
   for (const s of A.SCENES) {
     assert.equal(A.toonFor(s.id), MAP[s.id], s.id);
     assert.ok(manifest.has(MAP[s.id]), `${MAP[s.id]} in the manifest`);
-    const svg = A.cartoon({ sceneId: s.id, cast: [C.clark, C.trudeau, C.broadbent].slice(0, s.castSlots).map((who) => ({ who, label: 'the minority' })), caption: 'A caption long enough to wrap onto a second line of the panel', outletName: 'The Courier' }, { width: 275 });
-    assert.equal(balance(svg, { svg: true }), null, s.id);
-    assert.match(svg, new RegExp(`data-toon="${MAP[s.id]}"`));
-    const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((m) => +m[1]);
-    assert.ok(sizes.every((z) => z * (275 / 400) >= 12), `${s.id}: every text at least 12px at 275 (${Math.min(...sizes)})`);
-    // the labels come after the drawing: nothing is painted over a label
-    const art = svg.indexOf('class="ap-cartoon-art"'), tags = svg.indexOf('class="ap-cartoon-tags"');
-    assert.ok(art > 0 && tags > art, `${s.id}: labels set on top`);
-    assert.doesNotMatch(svg.slice(tags, svg.indexOf('</g>', svg.lastIndexOf('ap-ctag'))), /<path|<circle|<ellipse/, `${s.id}: nothing but labels in the label layer`);
-    assert.doesNotMatch(svg, /stroke-width="4\.5"\/>/, 'no stick limbs');
+    const view = { sceneId: s.id, cast: [C.clark, C.trudeau, C.broadbent].slice(0, s.castSlots).map((who) => ({ who, label: 'the minority' })), caption: 'A caption long enough to wrap onto a second line of the panel', outletName: 'The Courier' };
+    // the code-drawn cartoon is hidden: with no ink drawing in the slot there is nothing at all
+    assert.equal(A.cartoon(view), '', `${s.id}: nothing is drawn in code`);
+    const html = inked(s.id, () => A.cartoon(view));
+    assert.equal(balance(html), null, s.id);
+    assert.match(html, new RegExp(`^<figure class="ap-toon" data-scene="${s.id}" data-toon="${MAP[s.id]}"><figure class="pl pl--ink"[^>]*data-plate="${MAP[s.id]}"`));
+    assert.match(html, /<figcaption class="ap-toon-cap"><span class="ap-toon-line">A caption long enough to wrap onto a second line of the panel<\/span> <span class="ap-toon-sig">[^<]+<\/span><\/figcaption><\/figure>$/);
+    assert.ok(!html.includes('<svg'), `${s.id}: no drawing in code`);
+    assert.match(html, /alt="Editorial cartoon from The Courier: [^"]+\."/);
   }
   const spots = new Set(['The Courier', 'The Herald', 'Le Soleil', 'The Ledger', 'The Star', 'The Sun'].map((o) => A.spotFor(o)));
   assert.ok(spots.size >= 2 && [...spots].every((c) => Object.values(A.SPOTS).includes(c)));
 });
 
-test('a cartoon backdrop file in the manifest puts the INK plate under the panel', () => {
-  A.setPlateManifest([{ id: 'toon-big-top', family: 'ink', aspect: '3:2', cut: 'arena', alt: '', file: 'toon-big-top-1200.webp', w: 1200, h: 800 }]);
-  try {
-    const html = A.cartoon({ sceneId: 'tightrope', cast: [{ who: F.CAST.clark, label: 'the minority' }], caption: 'x' });
-    assert.match(html, /^<div class="ap-toon"/);
-    assert.match(html, /<figure class="pl pl--ink"[^>]*data-plate="toon-big-top"/);
-    assert.match(html, /fill-rule="evenodd"/);
-    assert.equal(balance(html), null);
-  } finally { A.setPlateManifest([]); }
-  assert.match(A.cartoon({ sceneId: 'tightrope', cast: [{ who: F.CAST.clark }] }), /^<svg/);
+test('with no cartoon to show, a paper gives its space to the letters column and the Newsstand has no cartoon box', () => {
+  const fp = { ...F.FRONT, cartoon: { sceneId: 'tightrope', cast: [{ who: F.CAST.clark, label: 'the minority' }], caption: 'x', outletName: 'The Courier' }, letters: [{ from: 'A reader, Peterborough', text: 'A letter.' }] };
+  const bare = A.frontPage(fp, { size: 'full' });
+  assert.doesNotMatch(bare, /ap-fp-cartoon|ap-toon|ap-cartoon/);
+  assert.match(bare, /class="ap-fp-letters np-move"/);
+  const inkedPage = inked('tightrope', () => A.frontPage(fp, { size: 'full' }));
+  assert.match(inkedPage, /<div class="ap-fp-cartoon np-move"><figure class="ap-toon"/);
+  const issue = A.newspaperIssue({ ...F.ISSUE, cartoon: fp.cartoon });
+  assert.doesNotMatch(issue, /ap-fp-cartoon|ap-toon|np-toon-cap/);
+  assert.equal(balance(issue), null);
 });
 
 test('the newscast: a slide per segment, paused on the first, Previous, Play and Next, a pip per segment, the script on canary', () => {
@@ -300,10 +327,16 @@ test('the newscast: a slide per segment, paused on the first, Previous, Play and
   assert.equal((html.match(/class="sb-pip"/g) || []).length, 6);
   assert.match(html, /<ol class="ui-cast sb-script g-stock stock--canary"/);
   assert.equal((html.match(/class="sb-script-go" data-action="tv-go"/g) || []).length, 6, 'each script item jumps to its slide');
-  assert.match(html, /data-plate="region-alberta"/, 'a report from Calgary plays over the Alberta plate');
-  assert.match(html, /<span class="sb-tv-k">Calgary · Elaine Prowse<\/span>/, 'the place strap');
+  // no film from Calgary and no still of anybody: caption slabs and supers, never a drawn set, anchor or face
+  assert.doesNotMatch(html, /data-plate=|<img|ap-cari|sb-tv-anchor|sb-tv-backdrop/);
+  assert.match(html, /<div class="sb-tv-slab"><span class="sb-tv-slab-k">Voice of<\/span><span class="sb-tv-slab-t">Elaine Prowse<\/span><span class="sb-tv-slab-n">Calgary<\/span><\/div><div class="sb-tv-strap [^"]*"><span class="sb-tv-k">Report<\/span>/);
+  assert.match(html, /class="sb-tv-box sb-tv-box--super"/, 'a speaker without a still is a super: the name and the office');
+  const film = holding(['region-alberta'], () => A.newscast(F.NEWSCAST, { graphics: F.NEWSCAST_GRAPHICS }));
+  assert.match(film, /<div class="sb-tv-backdrop"><figure class="pl pl--plate"[^>]*data-plate="region-alberta"/, 'a report from Calgary plays over the Alberta picture when one is held');
+  assert.match(film, /<span class="sb-tv-k">Calgary · Elaine Prowse<\/span>/, 'the place strap');
+  assert.equal(balance(film), null);
   assert.match(html, /class="ui-gfx-bar ui-gfx-bar--LIB"/, 'the graphic is bars in studio type');
-  assert.match(html, /sb-tv-boxes--2/, 'the interview is two boxes with faces');
+  assert.match(html, /sb-tv-boxes--2/, 'the interview is two boxes');
   assert.match(html, /sb-tv-boxes--2[\s\S]*Marg Tolliver/, 'the panel boxes name the panellists');
   assert.match(html, /class="ap-tv-bars"/, 'colour bars on switch-on');
   assert.equal(balance(html), null);
@@ -314,7 +347,7 @@ test('the three channel dresses differ in strap, desk and backdrop slot, all in 
   assert.equal(new Set(ds.map((d) => d.strap)).size, 3);
   assert.equal(new Set(ds.map((d) => d.desk)).size, 3);
   assert.deepEqual(ds.map((d) => d.set), ['set-national', 'set-private', 'set-telejournal']);
-  const tj = A.tvCard({ show: 'Le Téléjournal', network: 'Radio-Canada', lead: { headline: 'Budget night' } });
+  const tj = holding(['set-telejournal'], () => A.tvCard({ show: 'Le Téléjournal', network: 'Radio-Canada', lead: { headline: 'Budget night' } }));
   assert.match(tj, /data-plate="set-telejournal"/);
   assert.match(tj, /sb-tv-strap--blue/);
   assert.match(tj, /The evening news, coast to coast/);

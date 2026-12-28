@@ -22,7 +22,6 @@ export const CAT_PLATES = {
   institutions: 'place-wellington', media: 'place-hot-room', country: 'region-prairie', world: 'inst-uplands', backrooms: 'place-backroom-booth', ottawa: 'place-sparks-street',
 };
 // the party rooms are shown as a duotone in the party's light tint
-const DUO = new Set(['place-caucus-door', 'event-convention-hall']);
 export const PARTY_TINT = { PC: '#9DB7DE', LIB: '#E8A59C', NDP: '#E5C777', SC: '#A9C9B0' };
 /** Where each board is, as a kicker over its name (the category's district when a board has no address of its own). */
 const ADDRESS = {
@@ -43,7 +42,7 @@ export const boardAddress = (id, cat, hqName) => (id === 'hq' && hqName && /\d/.
  */
 export function boardHead(v) {
   const pid = v.picture?.id || boardPlateId(v.id, v.cat);
-  const duo = DUO.has(pid) && PARTY_TINT[v.party];
-  const banner = plate(pid, { ratio: '4:1', className: 'pr-board-banner', eager: true, sizes: '(max-width: 760px) 100vw, 800px', ...(v.picture?.live ? { live: v.picture.live } : {}), ...(v.picture?.cut ? { cut: v.picture.cut } : {}), ...(duo ? { treatment: 'duotone', party: PARTY_TINT[v.party] } : {}) });
+  // the board's place as a colour slide, or nothing (no mount, no drawing: the head is then type alone)
+  const banner = plate(pid, { ratio: '4:1', className: 'pr-board-banner', eager: true, sizes: '(max-width: 760px) 100vw, 800px' });
   return `<header class="pr-boardhead"><p class="pr-kicker">${esc(boardAddress(v.id, v.cat, v.name))}</p>${v.seal ? `<div class="pr-boardhead-title">${v.seal}<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1></div>` : `<h1 class="pr-boardhead-name">${esc(v.name || '')}</h1>`}${v.desc ? `<p class="pr-boardhead-desc">${esc(v.desc)}</p>` : ''}${v.live ? `<p class="pr-boardhead-live">${v.live}</p>` : ''}${banner}</header>`;
 }

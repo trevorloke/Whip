@@ -146,8 +146,8 @@ export function arrivalsPanel(t) {
 function passStrip(trip) {
   return `<div class="pr-pass-strip"><span class="pr-pass-k">Boarding pass</span><dl><div><dt>From</dt><dd>Ottawa (Uplands)</dd></div><div><dt>To</dt><dd>${esc(trip.place)}</dd></div>${trip.flight ? `<div><dt>Flight</dt><dd>${esc(trip.flight)}</dd></div>` : ''}<div><dt>Hours</dt><dd>${trip.hours}</dd></div></dl></div>`;
 }
-/** The boarding pass's postcard of the destination (drawn until a picture lands; no lettering on it). */
+/** The boarding pass's postcard of the destination: a photograph when one is held, else nothing (no lettering on it). */
 function postcard(place) {
   const p = tripPicture(place);
-  return art.plate(p.id, { ratio: '3:2', className: 'pl-postcard', live: p.live, sizes: '360px' });
+  return art.plate(p.id, { ratio: '3:2', className: 'pl-postcard', sizes: '360px' });
 }

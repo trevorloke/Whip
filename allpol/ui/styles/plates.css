@@ -1,44 +1,33 @@
-/* Picture slots (style bible 10): one figure per slot, a drawn cut inline and, when the manifest lists a file, a
-   picture faded in over it. Three treatments so committed and live pictures match: PLATE as is, WIRE greyscale on
-   newsprint under a dot screen, INK multiplied on cartoon paper; DUOTONE greyscale over a party tint (--pl-tint).
+/* Picture slots (style bible 2, section 6.3): one figure per slot that holds a photograph, and nothing at all for a
+   slot that holds none (no mount, no drawing, no empty box). The figure is the slot's tint (set inline) until its
+   picture is in, then the picture fades in over it; a picture already in this window is simply there. Treatments:
+   PLATE as is (the colour slide), WIRE greyscale on newsprint under a dot screen, INK multiplied on cartoon paper.
    No text is ever set over a .pl: names sit on a band beside or under it. Loaded after shell.css. */
-.pl { position: relative; display: block; margin: 0; width: 100%; overflow: hidden; background: var(--a-bond); color: var(--a-ink); isolation: isolate; }
-.pl > .pl-cut { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pl > .pl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; animation: pl-in 320ms cubic-bezier(.2,.8,.2,1) forwards; }
+.pl { position: relative; display: block; margin: 0; width: 100%; overflow: hidden; background-color: #2B2A26; color: var(--a-ink); isolation: isolate; }
+.pl > picture { display: contents; }
+.pl .pl-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pl-pos, 50% 50%); display: block; opacity: 0; animation: pl-in 320ms cubic-bezier(.2,.8,.2,1) forwards; }
+@media (max-width: 599px) { .pl[data-tall] .pl-img { object-position: var(--pl-pos-tall, var(--pl-pos, 50% 50%)); } }
 @keyframes pl-in { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .pl > .pl-img { animation: none; opacity: 1; } }
-html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
+/* ui/kit/plate.js, after each redraw: a picture still on its way waits on the tint and fades in when it lands; one
+   that is already here is shown at once, so a redraw of the same screen never blinks */
+.pl .pl-img.is-wait { animation: none; opacity: 0; }
+.pl .pl-img.is-now { animation: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .pl .pl-img, .pl .pl-img.is-wait { animation: none; opacity: 1; } }
+html.is-reduced .pl .pl-img, html.is-reduced .pl .pl-img.is-wait { animation: none; opacity: 1; }
 
 /* WIRE: a news picture on newsprint, greyscale and hard, under a 4px dot screen */
 .pl--wire { background: var(--a-newsprint); }
-.pl--wire > .pl-img { filter: grayscale(1) contrast(1.25) brightness(1.04); mix-blend-mode: multiply; }
+.pl--wire .pl-img { filter: grayscale(1) contrast(1.25) brightness(1.04); mix-blend-mode: multiply; }
 .pl--wire::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: .22; mix-blend-mode: multiply;
   background-image: radial-gradient(circle, #1B1A17 0.9px, transparent 1.3px); background-size: 4px 4px; }
-.pl--wire:not(:has(.pl-img))::after { content: none; }
 
 /* INK: a cartoon backdrop multiplied on cartoon paper (the drawn heads go on top) */
 .pl--ink { background: #FFFFFF; }
-.pl--ink > .pl-img { filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; }
+.pl--ink .pl-img { filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; }
 
-/* DUOTONE: greyscale multiplied over the party's tint (caucus, convention and victory plates) */
-.pl--duotone { --pl-tint: var(--a-tint-blue); background: var(--pl-tint); }
-.pl--duotone > .pl-img { filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
-
-/* small cut tiles beside a name in rows */
-.pl-tile { display: inline-block; flex: none; overflow: hidden; border: 1px solid var(--a-ink); background: var(--a-bond); line-height: 0; vertical-align: middle; }
-.pl-tile > svg { display: block; width: 100%; height: 100%; }
-
-/* board tiles are the board's cut at 28px (app.css set 50px on phones with !important) */
-.ui-board .ui-tile { width: 28px !important; height: 28px !important; }
-.ui-tile { background: var(--a-bond); }
-.ui-tile > svg { display: block; width: 100%; height: 100%; }
-.ui-tile.is-locked { filter: grayscale(1); }
-.ui-tile-lock { position: absolute; right: 0; bottom: 0; display: grid; place-items: center; background: #FBF8EF; border-top: 1px solid #1B1A17; border-left: 1px solid #1B1A17; line-height: 0; }
-.ui-tile.is-unread::after { width: 8px; height: 8px; }
-.ui-board { grid-template-columns: 28px minmax(0, 1fr); }
-.ui-board > .ui-tile { margin-top: 4px; }
-@media (min-width: 760px) { .ui-board { grid-template-columns: 28px minmax(0, 1fr) 100px minmax(0, 230px); } }
-@media (max-width: 420px) { .ui-board { grid-template-columns: 28px minmax(0, 1fr); } }
+/* a board row is a typed line: no drawn tile stands before its name (the row's first column is gone) */
+.ui-board { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .ui-board { grid-template-columns: minmax(0, 1fr) 100px minmax(0, 230px); } }
 
 /* PAPER GRAIN (style bible 7): one lossless 256px tile per stock (tools/art/grain.mjs), multiplied over the stock's
    colour, never more than 3 per cent darker. Browsers without WebP in image-set() take the inline feTurbulence. */
@@ -64,22 +53,21 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 .pr-hero .ui-datecard { position: static; order: 3; flex: 1 1 100%; max-width: none; margin: 0; text-align: left; box-shadow: none; }
 @media (min-width: 1000px) { .pr-hero .ui-datecard { order: 1; flex: 0 1 340px; text-align: right; } .pr-hero .ui-hero-tools { order: 2; margin-left: 0; } }
 
-/* The title: the picture band (wide at a desk, tall on a phone), then the wordmark and one sentence on a solid paper
-   band, then the actions in a column. Nothing overlaps the tower. */
+/* The title: the photograph (one figure: the 4:5 crop on a phone, a 16:9 band on a tablet, the full-height column
+   at a desk), then the wordmark and one sentence on the paper, then the actions in a column. Nothing is set on the
+   picture. With no photograph the title is the card alone. */
 .ui-title.pr-title { display: grid; grid-template-columns: minmax(0, 1fr); place-items: stretch; align-content: start; min-height: 100vh; padding: 0; overflow: visible; background: var(--p-paper); color: var(--p-ink); }
 .pr-title-pic { position: relative; min-width: 0; }
-.pr-title-pic > .pl { border-bottom: 1px solid var(--p-ink); }
-.pr-title-pic > .pr-title-wide { display: none; }
-.pr-title-pic > .pr-title-tall { max-height: 58vh; }
+.pr-title-pic > .pl { max-height: 58vh; }
+@media (max-width: 599px) { .pr-title-pic > .pl[data-tall] { aspect-ratio: 4 / 5 !important; } }
 .pr-title .ui-title-card { position: static; z-index: auto; align-items: stretch; max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; background: var(--p-paper); color: var(--p-ink); border: 0; box-shadow: none; }
 .pr-title .ui-title-card > .ui-title-name { order: 0; margin: 0 0 8px; font: 900 clamp(56px, 17vw, 96px)/.96 var(--f-sans); font-stretch: 112%; color: var(--p-ink); text-shadow: none; }
 .pr-title .ui-title-sub { margin: 0 0 24px; font: 400 17px/27px var(--f-read); color: var(--p-ink); max-width: 66ch; }
 @media (min-width: 1000px) {
-  .ui-title.pr-title { grid-template-columns: minmax(0, 7fr) minmax(380px, 5fr); align-items: start; }
+  .ui-title.pr-title:has(> .pr-title-pic) { grid-template-columns: minmax(0, 7fr) minmax(380px, 5fr); align-items: start; }
   .pr-title-pic { position: sticky; top: 0; }
-  .pr-title-pic > .pr-title-wide { display: block; border-bottom: 0; border-right: 1px solid var(--p-ink); }
-  .pr-title-pic > .pr-title-tall { display: none; }
   .pr-title .ui-title-card { margin: 0; padding: 48px 40px 48px; max-width: 520px; }
+  .ui-title.pr-title:not(:has(> .pr-title-pic)) .ui-title-card { margin: 0 auto; }
 }
 /* The waiting screen: the press hall at night as a band over its head */
 .ui-waiting-in > .pr-waiting-plate { border: 1px solid var(--a-ink); }
@@ -89,7 +77,7 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 /* A page head picture: 3:1 on a wide screen, 2:1 on a phone; a keyline, nothing set over it. */
 .pl.pl-head { margin: 0 0 16px; border: 1px solid var(--p-ink); }
 @media (max-width: 759px) { .pl.pl-head { aspect-ratio: 2 / 1 !important; } }
-/* The riding inset under the office head: a small picture with the name beside it on the sheet. */
+/* The riding inset under the office head: a small picture with the name beside it on the sheet (only with a picture). */
 .pl-inset { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr); gap: 12px 16px; align-items: center; margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--p-rule); color: var(--p-ink); }
 .pl-inset > .pl { margin: 0; border: 1px solid var(--p-ink); }
 .pl-inset p { margin: 0; display: grid; gap: 4px; min-width: 0; }
@@ -98,11 +86,9 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 @media (min-width: 760px) { .pl-inset { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); } }
 /* The boarding pass's postcard. */
 .pl.pl-postcard { max-width: 360px; margin: 0 0 12px; border: 1px solid var(--p-ink); }
-/* a duotone slot shows its drawn cut the same way: greyscale, multiplied over the party tint */
-.pl--duotone > :not(.pl-img) { filter: grayscale(1) contrast(1.05); mix-blend-mode: multiply; }
 
-/* repair: picture bands never push the page the player came for below the fold. Bands are capped (the cut is
-   drawn 'slice', so a capped band crops evenly), and they bleed: no frame round them, only the cut's own hairline. */
+/* picture bands never push the page the player came for below the fold: bands are capped (the photograph covers,
+   held on its focal point), and they bleed: no frame round them. */
 .pl.pl-head, .pr-hero-plate, .pr-office-plate, .pr-board-banner, .pr-cat-band, .pr-waiting-plate, .pr-endturn-band { max-height: 200px; }
 @media (max-width: 759px) {
   .pl.pl-head, .pr-hero-plate, .pr-office-plate, .pr-board-banner, .pr-cat-band, .pr-waiting-plate, .pr-endturn-band { max-height: 120px; }
@@ -116,5 +102,5 @@ html.is-reduced .pl > .pl-img { animation: none; opacity: 1; }
 @media (min-width: 1000px) {
   .ui-title.pr-title { align-items: center; }
   .pr-title-pic { align-self: stretch; height: 100vh; }
-  .pr-title-pic > .pr-title-wide { height: 100vh; border-right: 0; }
+  .pr-title-pic > .pl { height: 100%; max-height: none; aspect-ratio: auto !important; }
 }

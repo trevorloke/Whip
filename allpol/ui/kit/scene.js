@@ -2,7 +2,7 @@
 // centennial poster art meeting the Gothic Revival Centre Block. Flat colour fields, bold geometric shapes, a
 // sunburst behind the Peace Tower. Original drawings, no photographs, no logos. Pure functions returning SVG/HTML
 // strings (testable in Node); every text value is escaped.
-import { esc, icon, cut, towerGroup, plate } from '../../art/index.js';
+import { towerGroup, plate } from '../../art/index.js';
 
 export const POSTER = {
   paper: '#f3e8d2', paper2: '#ead9b8', card: '#fffaf0', ink: '#2a1c18', blue: '#2b5fb4', navy: '#1e4486',
@@ -96,27 +96,5 @@ export function burstSvg(colors = [P.sun, P.orange]) {
   return `<svg viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="ui-burst-rays"><path d="${rays(0, 0, 720, 36)}" fill="${colors[0]}"/></g><circle r="200" fill="${colors[1]}"/><circle r="150" fill="${colors[0]}"/></svg>`;
 }
 
-// ------------------------------------------------------------------------------------------------ board tiles
-// Since the print look (style bible 8) a board is told by its cut: a small two-colour drawing of the real place.
-const CUT_OF = {
-  clerk: 'ledger', library: 'rotunda', archives: 'ledger', commons: 'chamber', business: 'chamber', qp: 'chamber', so43: 'lecterns', bills: 'ledger',
-  committees: 'horseshoe', division: 'bell-door', senate: 'red-chamber', hansard: 'printing-press', caucus: 'oak-door', regional_caucus: 'oak-door',
-  caucus_committees: 'oak-door', whip: 'bell-door', pmo: 'mansard-block', hq: 'phone-table', convention: 'arena', conventions: 'arena', party_forum: 'stacking-chairs',
-  cabinet: 'mansard-block', department: 'mansard-block', ministries: 'mansard-block', treasury: 'ledger', newsstand: 'lamp-street', editorials: 'printing-press',
-  releases: 'typewriter', scrums: 'corridor', columns: 'typewriter', letters: 'typewriter', broadcast: 'anchor-desk-national', gossip: 'bar', riding: 'storefront',
-  provinces: 'station-hall', cities: 'streetcar', byelections: 'ballot-boxes', lobbies: 'booth', foreign: 'terminal', bank: 'bank', court: 'court', airport: 'terminal',
-  rideau: 'gate', elections: 'ballot-boxes', auditor: 'ledger', pressclub: 'bar', clc: 'stacking-chairs', bcni: 'boardroom', fmc: 'station-hall', pm: 'phone-table',
-  groups: 'booth', venues: 'lamp-street', gm_ask: 'press-desks', gm_suggest: 'press-desks', corner: 'hill-day', membership: 'phone-table',
-  legislature: 'legislature', council: 'horseshoe', unionhall: 'stacking-chairs', boardroom: 'boardroom', firm: 'booth', warroom: 'tally-board', natoffice: 'phone-table',
-};
-/** The cut that stands for a board (every board has one; an unknown board draws the Hill). */
-export const boardCut = (id) => CUT_OF[id] || 'hill-day';
-/** boardTile(boardId, { size, locked, unread }) → html: the board's cut as a small square tile (28px by default). */
-export function boardTile(id, opts = {}) {
-  const size = opts.size || 28;
-  const lock = opts.locked || opts.icon === 'lock' ? `<span class="ui-tile-lock">${icon('lock', { size: Math.max(10, Math.round(size * 0.42)), color: '#1B1A17' })}</span>` : '';
-  return `<span class="ui-tile${opts.unread ? ' is-unread' : ''}${opts.locked ? ' is-locked' : ''}" style="width:${size}px;height:${size}px" aria-hidden="true">${cut(boardCut(id), { size, decorative: true })}${lock}</span>`;
-}
-export const TILE_IDS = Object.keys(CUT_OF);
 /** Which colour a party's author sidebar takes. */
 export function partyField(party) { return { PC: P.pc, LIB: P.lib, NDP: '#c96a12', SC: P.sc, OTH: '#5d6675' }[party] || P.green; }

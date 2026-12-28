@@ -38,7 +38,7 @@ const delta = (d, { unit = '', places = 0 } = {}) => {
 };
 export { delta as deltaText };
 const sr = (caption, head, rows) => `<div class="sb-sr"><table><caption>${esc(caption)}</caption><thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`;
-const faceOf = (who, size, expression) => { try { return who ? face(who, { size, frame: 'round', expression }) : ''; } catch { return ''; } };
+const faceOf = (who, size, expression) => { try { return who ? face(who, { size, name: false }) : ''; } catch { return ''; } };
 
 // ------------------------------------------------------------------------------------------------ lowerThird
 /** lowerThird({kicker, title, sub, party, onAir}) → the caption band across the foot of a broadcast. */

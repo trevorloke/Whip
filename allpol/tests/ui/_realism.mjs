@@ -13,7 +13,7 @@
  */
 export const PRINTED = [
   ['svg.ap-emblem--logo', "a party's real logo on its white square"],
-  ['svg.ap-map', 'a printed map'],
+  ['svg.ap-map, svg.rm-map', 'a printed map (the riding map of election night shows at 1280; the survey now runs at both widths)'],
   ['svg.ap-chamber', 'the printed seating plan of the House'],
   ['svg.ap-hemi', 'the seat count printed as a hemicycle'],
   ['figure.ch svg, svg.ch-svg, svg.sb-swing-svg, svg.sb-spark, svg.ui-spark', 'a printed chart and its key'],
@@ -27,9 +27,6 @@ export const PRINTED = [
  * the batch named).
  */
 export const DRAWN = [
-  { sel: 'svg.pl-cut', what: 'a drawn cut in a picture slot', until: 'V1b' },
-  { sel: 'svg.ap-cari', what: 'a drawn face', until: 'V1b' },
-  { sel: 'svg.ap-cartoon, svg.ap-cartoon-head', what: 'the code-drawn editorial cartoon', until: 'V1b' },
   { sel: 'svg.ap-icon', what: 'a sticker icon', until: 'V3' },
   { sel: 'svg.ap-seal', what: 'a drawn seal', until: 'V3' },
   { sel: 'svg.ap-emblem:not(.ap-emblem--logo), svg.ap-badge', what: 'a drawn badge, rosette or emblem', until: 'V3' },
@@ -55,7 +52,11 @@ export const DRAWN = [
  * Drawn things that are not a whole inline drawing (kind 'part' above, or something drawn in CSS) leave the ratchet
  * by moving here: a selector on this list must never be on screen again.
  */
-export const GONE = [];
+export const GONE = [
+  // V1b: no drawn cut in a picture slot, no drawn face, no code-drawn cartoon, and none of the boxes that held them
+  // (the Speaker figure in the seating plan is still a drawn head: it is on the list above until V6)
+  'svg.pl-cut', 'svg.ap-cari:not(.ap-speaker *)', 'svg.ap-cartoon', 'svg.ap-cartoon-head', '.ap-face-img', '.ui-tile', '.pl-tile', '.np-inset', '.pr-frame', '.ap-poster', '.ap-builder',
+];
 
 /* istanbul ignore next: runs in the browser */
 function look({ printed, drawn, gone }) {
@@ -118,6 +119,34 @@ function look({ printed, drawn, gone }) {
     fallback: on && stage.dataset.fallback === 'true',
   };
   out.sideways = document.documentElement.scrollWidth > innerWidth;
+  // picture slots (the pictures seam): a slot shows one photograph and no drawing, a loaded picture is not broken,
+  // no band or frame is left standing empty, and #stage carries st-none exactly when the screen holds no stage slot
+  const slots = [];
+  const figs = [...document.querySelectorAll('#ui-root figure.pl, #ui-root div.pl')];
+  for (const f of figs) {
+    const imgs = f.querySelectorAll('img.pl-img');
+    if (imgs.length !== 1) slots.push(`${pathOf(f)}: a picture slot with ${imgs.length} pictures`);
+    else if (imgs[0].complete && imgs[0].naturalWidth === 0) slots.push(`${pathOf(f)}: a broken picture (${imgs[0].currentSrc || imgs[0].src})`);
+    if (f.querySelector('svg')) slots.push(`${pathOf(f)}: a drawing in a picture slot`);
+  }
+  for (const box of document.querySelectorAll('#ui-root [data-pl-wrap], #ui-root .pr-hero, #ui-root .pr-title-pic, #ui-root .sb-plateband, #ui-root .ui-wrap-band, #ui-root .pl-inset, #ui-root .pr-dossier-plate, #ui-root .np-pic, #ui-root .np-cv-pic, #ui-root .sb-tv-backdrop, #ui-root .sb-tv-anchor, #ui-root .ap-fp-cartoon, #ui-root .ui-toonbox, #ui-root .ui-cartoon, #ui-root .pr-portrait, #ui-root .ap-news-photo, #ui-root .ap-thumb-photo, #ui-root .ap-story-photo')) {
+    if (!box.querySelector('img')) slots.push(`${pathOf(box)}: an empty picture box`);
+  }
+  for (const img of document.querySelectorAll('#ui-root img.ap-print')) if (img.complete && img.naturalWidth === 0) slots.push(`${pathOf(img)}: a broken print`);
+  const shotUp = figs.some((f) => f.matches('figure.pl[data-plate]:not([data-optional])'));
+  if (stage && stage.classList.contains('st-none') === shotUp) slots.push(`#stage ${shotUp ? 'carries st-none though a stage picture is up' : 'lacks st-none though no stage picture is up'}`);
+  out.slots = slots;
+  // people: nobody's name is set twice in one row (a name object beside the same name in type)
+  const doubled = [];
+  for (const el of document.querySelectorAll('#ui-root .ap-seat-name, #ui-root .ap-tab-name')) {
+    if (!shown(el)) continue;
+    const name = (el.textContent || '').trim();
+    if (name.length < 3) continue;
+    const row = el.closest('.ap-face')?.parentElement;
+    const text = (row?.innerText || '');
+    if (text.toLowerCase().split(name.toLowerCase()).length - 1 > 1) doubled.push(`${pathOf(el)}: "${name}" is set twice in its row`);
+  }
+  out.doubled = doubled;
   return out;
 }
 
@@ -135,8 +164,21 @@ export function tally() {
   let stageKept = true;
   const stageStates = { none: 0, picture: 0, empty: 0 };
   let fallbacks = 0;
+  const more = (route, s) => {
+    for (const p of s.slots || []) problems.push(`${route}: ${p}`);
+    for (const p of s.doubled || []) problems.push(`${route}: ${p}`);
+  };
   return {
+    /** The checks that hold at every width and in both looks (the full count is taken once a screen, by add). */
+    check(where, s) {
+      for (const p of s.unlisted) problems.push(`${where}: a drawing that is on neither list: ${p}`);
+      for (const sel of s.returned) problems.push(`${where}: ${sel} left the ratchet and is on screen again`);
+      if (s.stage.state === 'empty') problems.push(`${where}: the stage is shown with no picture (an empty box)`);
+      if (s.sideways) problems.push(`${where}: the page scrolls sideways`);
+      more(where, s);
+    },
     add(route, s) {
+      more(route, s);
       stops.push(route);
       for (const [k, n] of Object.entries(s.drawn)) drawn[k] = (drawn[k] || 0) + n;
       for (const [k, n] of Object.entries(s.all)) (all[k] ||= {})[route] = n;

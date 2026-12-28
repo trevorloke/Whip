@@ -66,9 +66,9 @@ function desk() {
   const intray = d.briefing.intray || {};
   const trayN = (intray.slips || 0) + (intray.letters || 0) + (intray.cards || 0);
   const P = officePanels();
-  // the room the position works in, as a plate; the player's portrait framed on the name band beneath it
+  // the room the position works in, as a plate; the player's name on a brass plate on the band beneath it
   const band = art.plate(roomPlateId(posn), { ratio: '4:1', className: 'pr-office-plate', eager: true, sizes: '(max-width: 760px) 100vw, 800px' });
-  return `<section class="ui-office pr-desk"><header class="ui-office-head pr-officehead">${band}<div class="pr-nameband">${me ? `<span class="pr-frame">${art.face(me, { size: 96, frame: 'card' })}</span>` : ''}<div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${me?.name ? `<span class="m-brass"><span class="m-brass-cut">${esc(me.name)}</span></span> ` : ''}<span class="ui-office-role">${esc(me?.role || '')}</span></p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><div class="pr-nameband-side">${ridingInset()}<a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 22 })}<b>${trayN}</b><span>in the in-tray</span></a></div></div></header>
+  return `<section class="ui-office pr-desk"><header class="ui-office-head pr-officehead">${band}<div class="pr-nameband"><div><p class="ui-kicker">${esc(d.dateLabel)} · ${esc(d.sessionLabel)}</p><h1>My Office</h1><p class="ui-office-who">${me?.name ? `<span class="m-brass"><span class="m-brass-cut">${esc(me.name)}</span></span> ` : ''}<span class="ui-office-role">${esc(me?.role || '')}</span></p><p class="ui-office-hours"><b>${esc(left)}</b> of ${esc(d.hours.budget)} hours free ${d.turnWeeks === 2 ? `a week, ${esc(d.hours.budget * 2)} across the turn` : 'this week'}</p></div><div class="pr-nameband-side">${ridingInset()}<a class="ui-office-tray" href="#intray">${art.icon('envelope', { size: 22 })}<b>${trayN}</b><span>in the in-tray</span></a></div></div></header>
   <div class="ui-office-grid pr-desk-grid">
     <div class="ui-office-main">
       ${planner(d, left)}
@@ -449,9 +449,10 @@ function staffPage() {
   return `<section class="ui-office" data-staff-page="${esc(o.position || '')}"><header class="ui-pagehead"><p class="ui-kicker"><a href="#office">My Office</a></p><h1>Your staff</h1><p>${lead}</p></header>${keys.map(block).join('')}</section>`;
 }
 
-/** The riding as a place, small, under the office head: its picture (drawn until one lands) and its name beside it. */
+/** The riding as a place, small, under the office head: its photograph with its name beside it, or nothing at all. */
 function ridingInset() {
   const p = ridingPicture();
-  if (!p) return '';
-  return `<div class="pl-inset">${art.plate(p.id, { ratio: '3:2', live: p.live, cut: p.cut, sizes: '200px' })}<p><span class="pl-inset-k">Your riding</span><b class="pl-inset-name">${esc(p.name)}</b></p></div>`;
+  const pic = p ? art.plate(p.id, { ratio: '3:2', sizes: '200px' }) : '';
+  if (!pic) return '';
+  return `<div class="pl-inset" data-pl-wrap>${pic}<p><span class="pl-inset-k">Your riding</span><b class="pl-inset-name">${esc(p.name)}</b></p></div>`;
 }

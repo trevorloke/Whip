@@ -1,7 +1,7 @@
-// Live art in the browser, with the art route mocked by page.route: in desk mode no request is made; with a
-// session token a 'ready' answer puts the picture into the slot (faded in while it is on screen, and drawn with it
-// on the next render); 'drawn' and a network failure leave the drawn cut; nothing on the page ever mentions it.
-// Phone and desktop widths; no page errors; no horizontal scroll.
+// Live art is off (the direction "On the Record"): no request reaches the art route, in desk mode or with a session
+// token, and no slot waits on one. A slot's own photograph sits on the slot's tint while it loads and fades in over
+// it when it lands; a picture that fails to load is taken away with its band. Phone and desktop widths; no page
+// errors; no horizontal scroll.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -54,75 +54,61 @@ async function begin(width) {
 }
 
 for (const width of [390, 1280]) {
-  test(`${width}px: live pictures arrive silently over their drawn cut, and never in desk mode`, async () => {
+  test(`${width}px: no picture is ever asked of the art route, and a slot's photograph fades in over its tint`, async () => {
     const t = await begin(width);
     try {
       const { page, go, overflow, problems, asked } = t;
-      // desk mode: the office shows the riding inset with its drawn cut, and nothing is asked
-      await go('#office', '.ui-office-head');
-      await page.waitForSelector('.pl-inset figure.pl[data-live]');
-      const insetText = await page.locator('.pl-inset').innerText();
-      assert.match(insetText, /Your riding/i);
-      assert.match(insetText, /Peterborough/);
-      assert.equal(await page.locator('.pl-inset svg.pl-cut').count(), 1, 'the drawn cut is there');
-      const deskOffice = await page.locator('main, #ui-root').first().innerText();
-      await go('#board/riding', '.pr-boardhead');
-      await page.waitForTimeout(300);
-      assert.equal(asked.length, 0, 'desk mode makes no request');
-      await overflow('office (desk)');
-
-      // a session token (as the AI game master holds one): the first render asks, a ready answer fades in
-      await page.evaluate(() => { globalThis.__ALLPOL__.game.gm.sessionToken = () => 'v1.test-session-token'; });
-      await go('#office', '.pl-inset');
-      await page.waitForSelector(`.pl-inset img.pl-img[src="/allpol/api/v1/art/${KEY}"]`);
-      assert.equal(asked.length, 1);
-      assert.equal(asked[0].auth, 'Bearer v1.test-session-token');
-      assert.equal(asked[0].body.kind, 'riding_plate');
-      assert.deepEqual(Object.keys(asked[0].body.slots).sort(), ['region', 'season', 'setting', 'variant']);
-      assert.equal(asked[0].body.slots.region, 'ontario');
-      assert.ok(!JSON.stringify(asked[0].body).includes('Peterborough'), 'no riding name is sent');
-      assert.equal(await page.locator('.pl-inset').innerText(), insetText, 'no text changes around the picture');
-      const liveOffice = await page.locator('main, #ui-root').first().innerText();
-      assert.equal(liveOffice, deskOffice, 'no status line or other text appears');
-      assert.ok(!WORDS.test(insetText));
-      await page.waitForTimeout(1800); // the sworn-in sunburst passes
-      await page.screenshot({ path: `${SHOTS}office-${width}.png`, fullPage: false });
-      // the next render draws the picture straight away, and the riding board's head uses it too, with no new request
-      await go('#index', '.ui-index');
-      await go('#board/riding', '.pr-boardhead');
-      assert.equal(await page.locator(`.pr-boardhead img.pl-img[src="/allpol/api/v1/art/${KEY}"]`).count(), 1);
-      await go('#office', '.pl-inset');
-      assert.equal(await page.locator(`.pl-inset img.pl-img[src="/allpol/api/v1/art/${KEY}"]`).count(), 1);
-      assert.equal(asked.length, 1, 'one request per slot per session');
-      await overflow('office (live)');
-      await page.screenshot({ path: `${SHOTS}riding-board-${width}.png`, fullPage: false });
-
-      // 'drawn' leaves the trip's postcard as its drawn cut
-      await go('#board/airport', '.ui-inst[data-inst="airport"]');
-      await page.click('.ui-inst a.ui-btn');
-      await page.waitForSelector('.ui-trip figure.pl-postcard');
-      await page.waitForTimeout(400);
-      const trip = asked.find((a) => a.body.kind === 'trip_postcard');
-      assert.ok(trip, 'the postcard was asked for');
-      assert.deepEqual(Object.keys(trip.body.slots).sort(), ['destination', 'season']);
-      assert.equal(await page.locator('.ui-trip figure.pl-postcard img').count(), 0, 'drawn: the cut stays');
-      assert.equal(await page.locator('.ui-trip figure.pl-postcard svg.pl-cut').count(), 1);
-      await overflow('trip');
-      await page.screenshot({ path: `${SHOTS}trip-${width}.png`, fullPage: false });
-
-      // a network failure leaves the cut and says nothing (the venue plate on a page that has one, asked directly)
-      const n = asked.length;
-      const html = await page.evaluate(async () => {
-        const A = await import(new URL('art/index.js', location.href).href);
-        A.plate('event-convention-hall', { live: { kind: 'venue_plate', slots: { venue: 'arena', city_size: 'city', light: 'night', season: 'winter' } } });
-        await new Promise((r) => setTimeout(r, 400));
-        return A.plate('event-convention-hall', { live: { kind: 'venue_plate', slots: { venue: 'arena', city_size: 'city', light: 'night', season: 'winter' } } });
+      // desk mode, then with a session token (as the AI game master holds one): riding, trip and venue screens
+      for (const token of [false, true]) {
+        if (token) await page.evaluate(() => { globalThis.__ALLPOL__.game.gm.sessionToken = () => 'v1.test-session-token'; });
+        for (const [hash, sel] of [['#office', '.ui-office'], ['#index', '.ui-cat'], ['#board/riding', '.ui-main'], ['#board/commons', '.ui-main']]) { await go(hash, sel); await overflow(`${hash} ${width}`); }
+      }
+      assert.deepEqual(asked, [], 'no request to the art route');
+      assert.equal(await page.evaluate(async () => (await import(new URL('ui/kit/plate.js', location.href))).LIVE_ART), false);
+      assert.doesNotMatch(await page.evaluate(() => document.querySelector('#ui-root').innerText), WORDS);
+      // the index hangs the season's photograph under the rail: it is loaded, it sits on its tint, and no drawing
+      // stands under it
+      await go('#index', '.ui-cat');
+      await page.waitForFunction(() => { const i = document.querySelector('.pr-hero .pl-img'); return i && i.complete && i.naturalWidth > 0; });
+      const hero = await page.evaluate(() => { const f = document.querySelector('.pr-hero .pl'); const i = f.querySelector('.pl-img'); return { tint: getComputedStyle(f).backgroundColor, svg: !!f.querySelector('svg'), cls: i.className, op: getComputedStyle(i).opacity, stage: document.getElementById('stage').classList.contains('st-none') }; });
+      assert.notEqual(hero.tint, 'rgba(0, 0, 0, 0)', 'the slot carries its tint');
+      assert.equal(hero.svg, false);
+      assert.match(hero.cls, /\bis-now\b|\bpl-img$/, 'a picture in hand is shown; one that waited has had its wait lifted');
+      assert.equal(hero.stage, false, 'a stage picture is up');
+      // a picture still on its way waits at nought on the tint, and is lifted when it lands
+      const waited = await page.evaluate(async () => {
+        const { markShot } = await import(new URL('ui/kit/plate.js', location.href));
+        const f = document.querySelector('.pr-hero .pl'); const old = f.querySelector('.pl-img');
+        const img = old.cloneNode(); img.className = 'pl-img'; img.removeAttribute('srcset');
+        const src = old.currentSrc || old.src;
+        img.src = `${src}${src.includes('?') ? '&' : '?'}again=${Date.now()}`;
+        f.querySelector('picture').replaceChildren(img);
+        markShot();
+        const before = img.className;
+        await new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); });
+        await new Promise((r) => setTimeout(r, 50));
+        return { before, after: img.className, ok: img.naturalWidth > 0 };
       });
-      assert.equal(asked.length, n + 1);
-      assert.ok(!html.includes('<img'), 'a failed request leaves the cut');
-      assert.deepEqual(problems, []);
-    } finally {
-      await t.close();
-    }
+      assert.match(waited.before, /is-wait/, 'held on the tint until it arrives');
+      assert.ok(waited.ok && !/is-wait/.test(waited.after), 'the wait is lifted on load');
+      // a picture that fails to load is taken away with its band, and the stage is told there is no shot
+      const gone = await page.evaluate(async () => {
+        const img = document.querySelector('.pr-hero .pl-img');
+        globalThis.__failed = img.closest('.pl').dataset.shows;
+        img.removeAttribute('srcset'); img.src = new URL('assets/gen/no-such-file.avif', location.href).href;
+        await new Promise((r) => setTimeout(r, 600));
+        return { fig: !!document.querySelector('.pr-hero .pl'), none: document.getElementById('stage').classList.contains('st-none'), left: document.querySelectorAll('#ui-root figure.pl[data-plate]:not([data-optional])').length };
+      });
+      assert.equal(gone.fig, false, 'the failed picture is gone');
+      assert.equal(gone.none, gone.left === 0, 'the stage has st-none exactly when no stage picture is left on the screen');
+      // the next redraw asks for nothing twice: the slot is remembered as failed and the page starts at the rail
+      await page.evaluate(async () => { const S = globalThis.__ALLPOL__; await S.render(); });
+      const next = await page.evaluate(() => { const f = document.querySelector('.pr-hero .pl'); return { band: !!document.querySelector('.pr-hero'), shows: f?.dataset.shows || null, failed: globalThis.__failed }; });
+      assert.ok(next.band ? next.shows && next.shows !== next.failed : true, 'no empty band: the fallback picture, or the page starts at the rail');
+      await page.screenshot({ path: `${SHOTS}index-${width}.png` });
+      // the one failed request is the file this test asked for on purpose
+      assert.equal(problems.filter((x) => /404 \(Not Found\)/.test(x)).length, 1);
+      assert.deepEqual(problems.filter((x) => !/404 \(Not Found\)/.test(x)), []);
+    } finally { await t.close(); }
   });
 }

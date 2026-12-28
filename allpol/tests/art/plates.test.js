@@ -1,81 +1,102 @@
-// The one picture slot and its drawn cuts (style bible 8 and 10): plate() makes no request while the manifest has no
-// file, and with a file it adds one lazy picture with the right attributes over the cut; every manifest entry names
-// a cut that draws; cuts are balanced SVG with no text and no outside reference.
+// The pictures seam (style bible 2, section 6.3): plate(id) is the only way a picture reaches a screen. A slot that
+// holds a file gives a <picture>; one that holds none follows its fallback; with nothing in the chain it gives an
+// empty string: no mount, no drawing, no empty box. Live art is off. The drawn cuts (art/cuts.js) are no longer shown
+// in any slot; their own tests below stay until the module goes (V6).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { plate, plateInfo, setPlateManifest, setLiveResolver, cut, cutTile, CUT_IDS, hasCut, peaceTower } from '../../art/index.js';
+import { plate, plateBand, plateInfo, plateShows, plateFile, setPlateManifest, setPlateFiles, setLiveResolver, markPlateFailed, resetPlateFailures, MORE_SLOTS, LIVE_ART, cut, cutTile, CUT_IDS, hasCut, peaceTower } from '../../art/index.js';
 import { balance, externalRefs } from './_helpers.js';
 
 const manifest = JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8'));
+const SLOTS = [...MORE_SLOTS, ...manifest];
+const pix = (id, more = {}) => ({ files: { 640: `${id}-640.0a1b2c3d.avif`, 1280: `${id}-1280.0a1b2c3d.avif`, 1920: `${id}-1920.0a1b2c3d.avif` }, webp: { 1280: `${id}-1280.0a1b2c3d.webp` }, w: 1920, h: 1080, focal: [0.51, 0.38], avg: '#44586a', ...more });
+const hold = (...ids) => setPlateFiles({ v: 1, files: Object.fromEntries(ids.map((x) => (typeof x === 'string' ? [x, pix(x)] : x))) });
+const reset = () => { setPlateManifest([]); setPlateFiles(null); resetPlateFailures(); };
 
-test('with an empty manifest a slot is its drawn cut and nothing else: no img, no request', () => {
-  setPlateManifest([]);
-  for (const id of ['title-hill-dusk', 'place-commons', 'wire-scrum', 'toon-hill-lawn', 'no-such-id']) {
-    const html = plate(id);
-    assert.match(html, /^<figure class="pl pl--plate" style="aspect-ratio:3 \/ 2" data-plate="/);
-    assert.ok(!html.includes('<img'), `${id}: no picture`);
-    assert.ok(!/src=|srcset=/.test(html), `${id}: nothing to fetch`);
-    assert.match(html, /<svg class="pl-cut"[^>]*role="img" aria-label="[^"]+"/);
+test('nothing held: every slot gives an empty string, and so does an id that is no slot', () => {
+  reset();
+  for (const id of ['title-hill', 'place-commons', 'wire-scrum', 'toon-hill-lawn', 'no-such-id']) assert.equal(plate(id), '', id);
+  setPlateManifest(SLOTS);
+  for (const e of SLOTS) { assert.equal(plate(e.id), '', e.id); assert.equal(plateShows(e.id), null); assert.equal(plateBand('band', e.id), ''); }
+  assert.equal(plateInfo('place-commons').id, 'place-commons');
+  // a file for an id the slot list does not name is never shown
+  hold('made-up-slot');
+  assert.equal(plate('made-up-slot'), '');
+  reset();
+});
+
+test('a slot that holds a file gives one <picture>: AVIF sources, one WebP fallback, sizes set, the tint behind it', () => {
+  setPlateManifest(SLOTS);
+  hold('place-peace-tower', ['title-hill', pix('title-hill', { tall: { files: { 780: 'title-hill-tall-780.0a1b2c3d.avif' }, w: 780, h: 975, focal: [0.5, 0.3] } })]);
+  try {
+    const html = plate('place-peace-tower', { ratio: '4:1', className: 'pr-hero-plate', sizes: '100vw' });
     assert.equal(balance(html), null);
-  }
-  assert.match(plate('no-such-id'), /data-cut="hill"/, 'unknown ids draw the hill');
-  assert.equal(plateInfo('place-commons'), null);
+    assert.match(html, /^<figure class="pl pl--plate pr-hero-plate" style="aspect-ratio:4 \/ 1;background-color:#[0-9A-Fa-f]{6};--pl-pos:51% 38%" data-plate="place-peace-tower" data-shows="place-peace-tower"><picture>/);
+    assert.match(html, /<source type="image\/avif" srcset="assets\/gen\/place-peace-tower-640\.0a1b2c3d\.avif 640w, assets\/gen\/place-peace-tower-1280\.0a1b2c3d\.avif 1280w, assets\/gen\/place-peace-tower-1920\.0a1b2c3d\.avif 1920w" sizes="100vw">/);
+    assert.match(html, /<img class="pl-img" src="assets\/gen\/place-peace-tower-1280\.0a1b2c3d\.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="[^"]+"><\/picture><\/figure>$/);
+    assert.equal((html.match(/<img/g) || []).length, 1);
+    assert.ok(!html.includes('<svg'), 'no drawing stands under or over the picture');
+    assert.deepEqual(externalRefs(html), []);
+    // the title's first picture: eager, and on a phone the tall cut of the same frame
+    const title = plate('title-hill', { ratio: '16:9', eager: true, tall: true });
+    assert.match(title, /data-tall/);
+    assert.match(title, /<source media="\(max-width: 599px\)" srcset="assets\/gen\/title-hill-tall-780\.0a1b2c3d\.avif 780w" sizes="100vw" width="780" height="975">/);
+    assert.match(title, /loading="eager" fetchpriority="high"/);
+    assert.match(title, /--pl-pos-tall:50% 30%/);
+    // the treatments: a wire picture and an ink drawing keep their family's class; duotone is gone
+    assert.doesNotMatch(plate('title-hill', { treatment: 'duotone', party: 'LIB' }), /duotone|--pl-ink/);
+    assert.match(plateBand('sb-plateband', 'title-hill', { ratio: '4:1' }), /^<div class="sb-plateband" data-pl-wrap><figure class="pl /);
+    // a file name that is not a plain file name is never written into the page
+    hold(['title-hill', pix('title-hill', { files: { 640: '../x.avif', 1280: 'javascript:alert(1)' }, webp: {} })]);
+    assert.equal(plate('title-hill'), '');
+  } finally { reset(); }
 });
 
-test('the real manifest has no files yet, so every slot draws and none fetches', () => {
-  setPlateManifest(manifest);
-  for (const e of manifest) {
-    const html = plate(e.id);
-    assert.ok(!html.includes('<img'), e.id);
-    assert.match(html, new RegExp(`class="pl pl--${e.family}"`), e.id);
-    assert.match(html, new RegExp(`aspect-ratio:${e.aspect.replace(':', ' / ')}`), e.id);
-    assert.match(html, new RegExp(`data-cut="${e.cut}"`), `${e.id} draws ${e.cut}`);
-    assert.ok(html.includes(`aria-label="${e.alt.replace(/'/g, '&#39;').replace(/"/g, '&quot;')}"`) || html.includes('aria-label="'), e.id);
-  }
-  assert.match(plate('wire-scrum'), /<rect x="0" y="0" width="300" height="200" fill="#E9E2CF"\/>/, 'wire slots draw on newsprint');
-  assert.match(plate('toon-snowbank'), /fill="#FFFFFF"/, 'ink slots draw on cartoon paper');
-  // a wide slot draws the place's own band, run on to the sides, rather than the place small in the middle
-  for (const r of ['3:1', '4:1']) {
-    const [, x, y, w, h] = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(plate('hill-summer', { ratio: r })).map(Number);
-    assert.ok(w / h >= 8 && h < 200 && Math.abs(x + w / 2 - 150) <= 1, `${r}: a wide band centred on the place (${x} ${y} ${w} ${h})`);
-  }
-  setPlateManifest([]);
+test('no file: the fallback chain is followed to the first slot that holds one, and a loop ends', () => {
+  setPlateManifest(SLOTS);
+  hold('place-peace-tower', 'title-hill');
+  try {
+    // the Centre Block falls back to the Peace Tower; the phone title falls back to the title
+    const cb = plate('place-centre-block', { ratio: '4:1' });
+    assert.match(cb, /data-plate="place-centre-block" data-shows="place-peace-tower"/);
+    assert.match(cb, /place-peace-tower-1280\.0a1b2c3d\.webp/);
+    assert.equal(plateShows('title-hill-night'), 'title-hill');
+    assert.equal(plateFile('title-hill-winter').w, 1920);
+    // a dusk or night desk never shows a summer afternoon: the chain ends with nothing
+    for (const id of ['hill-dusk', 'hill-night', 'win-night', 'win-dusk']) assert.equal(plate(id), '', id);
+    // a room that is not on the Hill never shows the Hill
+    for (const id of ['room-mp-office', 'place-wellington']) assert.equal(plate(id), '', id);
+    // a picture that failed to load reads as not held, so the next slot in the chain is asked
+    markPlateFailed('title-hill');
+    assert.equal(plate('title-hill'), '');
+    resetPlateFailures();
+    setPlateManifest([{ id: 'a', family: 'plate', fallback: 'b' }, { id: 'b', family: 'plate', fallback: 'a' }]);
+    assert.equal(plate('a'), '');
+  } finally { reset(); }
 });
 
-test('a manifest entry with a file adds one lazy picture over the cut with the right attributes', () => {
-  setPlateManifest([{ id: 'place-commons', family: 'plate', aspect: '2:1', cut: 'chamber', alt: 'The green chamber, empty', file: 'gen/place-commons-1600.webp', file2: 'gen/place-commons-800.webp', w: 1600, h: 800, focal: [0.4, 0.6], reviewed: true }], { base: 'assets/' });
-  const html = plate('place-commons', { sizes: '100vw' });
-  assert.equal((html.match(/<img/g) || []).length, 1);
-  assert.match(html, /<img class="pl-img" src="assets\/gen\/place-commons-1600\.webp" srcset="assets\/gen\/place-commons-800\.webp 800w, assets\/gen\/place-commons-1600\.webp 1600w" sizes="100vw" width="1600" height="800" loading="lazy" decoding="async" alt="The green chamber, empty" style="object-position:40% 60%">/);
-  assert.match(html, /aspect-ratio:2 \/ 1/);
-  assert.match(html, /<svg class="pl-cut"[^>]*aria-hidden="true"/, 'the cut under a picture is decorative');
-  assert.ok(html.indexOf('<svg') < html.indexOf('<img'), 'the picture sits over the cut');
-  // options: ratio, treatment, party tint, alt
-  const d = plate('place-commons', { ratio: '3:1', treatment: 'duotone', party: '#1F4AA0', alt: 'Caucus' });
-  assert.match(d, /class="pl pl--duotone" style="aspect-ratio:3 \/ 1;--pl-tint:#1F4AA0"/);
-  assert.match(d, /alt="Caucus"/);
-  assert.equal(plateInfo('place-commons').cut, 'chamber');
-  // a live picture (from the art route) is used before the committed file, without a srcset
-  const K = '0123456789abcdef0123456789abcdef';
-  assert.match(plate('place-commons', { live: `/allpol/api/v1/art/${K}` }), new RegExp(`<img class="pl-img" src="/allpol/api/v1/art/${K}" width=`));
-  assert.ok(!plate('place-commons', { live: 'https://elsewhere.example/x.png' }).includes('elsewhere'), 'only the same-origin art route');
-  // live: {kind, slots} goes through the resolver; the figure carries data-live; an unknown url leaves the cut alone
-  const asked = [];
-  setLiveResolver((kind, slots) => { asked.push([kind, slots]); return { key: K, url: slots.region === 'bc' ? `/allpol/api/v1/art/${K}` : null }; });
-  const known = plate('place-commons', { live: { kind: 'riding_plate', slots: { region: 'bc' } } });
-  assert.match(known, new RegExp(`data-live="${K}"`));
-  assert.match(known, /<img class="pl-img"/);
-  const unknown = plate('place-commons', { live: { kind: 'riding_plate', slots: { region: 'north' } } });
-  assert.ok(!unknown.includes('/allpol/api/') && unknown.includes(`data-live="${K}"`), 'not known yet: the committed file (or the cut)');
-  setLiveResolver(() => { throw new Error('x'); });
-  assert.ok(!plate('place-commons', { live: { kind: 'riding_plate', slots: {} } }).includes('/allpol/api/'), 'a failing resolver is ignored');
-  setLiveResolver(null);
-  assert.equal(asked.length, 2);
-  // text is escaped
-  setPlateManifest([{ id: 'x', family: 'plate', aspect: '3:2', cut: 'bank', alt: '"><script>', file: 'gen/x-1500.webp' }]);
-  assert.ok(!plate('x').includes('<script>'));
-  setPlateManifest([]);
+test('the slot list: every fallback names a slot, the added slots are the plan\'s, and live art is off', () => {
+  const ids = new Set(SLOTS.map((e) => e.id));
+  assert.equal(ids.size, SLOTS.length, 'no slot is listed twice');
+  for (const e of SLOTS) if (e.fallback) assert.ok(ids.has(e.fallback), `${e.id} falls back to ${e.fallback}`);
+  const plan = JSON.parse(readFileSync(new URL('../../design/realism/assets.json', import.meta.url), 'utf8'));
+  const planned = new Set(JSON.stringify(plan).match(/"id":\s*"[a-z0-9-]+"/g).map((m) => /"([a-z0-9-]+)"$/.exec(m)[1]));
+  for (const e of MORE_SLOTS) assert.ok(planned.has(e.id), `${e.id} is in the plan's asset list`);
+  // the shipped index names only slots, and every file it names is on disk
+  const index = JSON.parse(readFileSync(new URL('../../assets/gen/index.json', import.meta.url), 'utf8'));
+  assert.equal(index.v, 1);
+  for (const id of Object.keys(index.files)) assert.ok(ids.has(id), `${id} is a slot`);
+  assert.equal(LIVE_ART, false);
+  setPlateManifest(SLOTS); hold('title-hill');
+  try {
+    let asked = 0;
+    setLiveResolver(() => { asked++; return { url: 'https://example.invalid/x.png' }; });
+    const html = plate('title-hill', { live: { scene: 'x' } });
+    assert.equal(asked, 0, 'the live resolver is never asked');
+    assert.deepEqual(externalRefs(html), []);
+    assert.equal(plate('hill-night', { live: { scene: 'x' } }), '');
+  } finally { reset(); }
 });
 
 test('every manifest entry resolves to a cut that renders a non-empty SVG', () => {
@@ -109,20 +130,22 @@ test('cuts: balanced SVG, no text, no outside reference, three grounds, a 28px t
   assert.ok(cut('hill-day').includes(t.roof));
 });
 
-test('the header, the title poster, the board tiles and the favicon draw from the same tower and cuts', async () => {
-  const { heroScene, titlePoster, boardTile, boardCut, TILE_IDS } = await import('../../ui/kit/scene.js');
+test('the drawn header, the title poster and the favicon draw from the same tower (the drawn hero stays until V6)', async () => {
+  const { heroScene, titlePoster } = await import('../../ui/kit/scene.js');
   const t = peaceTower();
   for (const svg of [heroScene({ mood: 'day' }), heroScene({ mood: 'night' }), titlePoster()]) assert.ok(svg.includes(t.roof) && svg.includes(t.body));
   const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
   const fav = decodeURIComponent(/<link rel="icon" href="data:image\/svg\+xml,([^"]+)">/.exec(html)[1]);
   assert.ok(fav.includes(t.roof) && fav.includes(t.body), 'the favicon is the same tower');
-  for (const id of TILE_IDS) {
-    assert.ok(hasCut(boardCut(id)), `${id}: ${boardCut(id)}`);
-    const tile = boardTile(id);
-    assert.match(tile, /^<span class="ui-tile" style="width:28px;height:28px" aria-hidden="true"><svg class="pl-cut"/);
-    assert.equal(balance(tile), null);
-  }
-  assert.match(boardTile('court', { locked: true }), /is-locked[\s\S]*ui-tile-lock/);
+  // no board tile is drawn any more: a board row is type alone
+  const scene = await import('../../ui/kit/scene.js');
+  assert.equal(scene.boardTile, undefined);
+  // with the season's picture in hand the header is the photograph; with none it is an empty string (no band)
+  setPlateManifest(SLOTS); setPlateFiles({ v: 1, files: { 'hill-summer': pix('hill-summer') } });
+  try {
+    assert.match(heroScene({ plate: true, mood: 'summer' }), /^<figure class="pl pl--plate pr-hero-plate"/);
+    assert.equal(heroScene({ plate: true, mood: 'night' }), '');
+  } finally { reset(); }
 });
 
 // ------------------------------------------------------------------------------------------------ composition
@@ -189,10 +212,9 @@ test('ridings draw their own kind of place, the same every time', async () => {
   assert.ok(byProv('QC', 'rural').includes('spire'), 'rural Quebec: the village church');
 });
 
-test('manifest ratios match the slots they are shown in', () => {
-  const ratioOf = (id) => manifest.find((e) => e.id === id).aspect;
-  for (const e of manifest.filter((x) => /^place-|^inst-/.test(x.id))) assert.equal(e.aspect, '4:1', `${e.id}: board banners and index bands are 4:1`);
-  assert.equal(ratioOf('event-hq-victory'), '3:1', 'the results head is 3:1');
+test('the board banner asks for the 4:1 band, and nothing in the page code draws a cut into a slot', () => {
   const board = readFileSync(new URL('../../ui/forum/boardhead.js', import.meta.url), 'utf8');
   assert.match(board, /ratio: '4:1', className: 'pr-board-banner'/);
+  const seam = readFileSync(new URL('../../art/plates.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(seam, /from '\.\/cuts\.js'|<svg/, 'the pictures seam draws nothing');
 });

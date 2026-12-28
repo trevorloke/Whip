@@ -42,6 +42,8 @@ export function turnEvent(w, s = st()) {
   return null;
 }
 /** The three or four meters that moved most this turn, as big numbers counting up from where they stood. */
+/** An obituary's picture: the print the paper holds, else the name object (the name is then not set again). */
+const obitFace = (w) => art.printOf(w, { size: 'xl' }) || art.face(w, { size: 'xl' });
 function turnNumbers(ledger) {
   const rows = (ledger || []).filter((l) => l.path !== 'whip' && Number.isFinite(+l.after)).map((l) => ({ l, d: Math.round((l.after - l.before) * 10) / 10 }))
     .sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 4);
@@ -68,7 +70,7 @@ function commentariat(list) {
     const paras = String(c.text || '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
     const sentences = paras.join(' ').match(/[^.!?]+[.!?]+/g) || [];
     const pull = sentences.map((x) => x.trim()).filter((x) => x.length >= 40 && x.length <= 140).sort((a, b) => b.length - a.length)[0] || '';
-    return `<article class="np-col">${by ? art.face(by, { size: 'sm', frame: 'news' }) : ''}<h3 class="np-col-by">${esc(by?.name || voiceName(c.voice_id) || 'A columnist')}${outlet ? `<span>${esc(outlet)}</span>` : ''}</h3>${pull ? `<blockquote class="np-pull"><p>${esc(pull)}</p></blockquote>` : ''}${paras.map((t) => `<p>${esc(t)}</p>`).join('')}</article>`;
+    return `<article class="np-col">${by ? art.face(by, { size: 'md', frame: 'news' }) : ''}<h3 class="np-col-by">${esc(by?.name || voiceName(c.voice_id) || 'A columnist')}${outlet ? `<span>${esc(outlet)}</span>` : ''}</h3>${pull ? `<blockquote class="np-pull"><p>${esc(pull)}</p></blockquote>` : ''}${paras.map((t) => `<p>${esc(t)}</p>`).join('')}</article>`;
   }).join('')}</div></section>`;
 }
 
@@ -94,7 +96,7 @@ function wrap(week) {
   return `<section class="ui-wrap" data-week="${week}"${current ? ' data-current' : ''}${ev ? ` data-event="${ev.kind}"` : ''}>
   <div class="ui-wrap-first">
   <header class="ui-pagehead"><p class="ui-kicker">The turn in review</p><h1>${esc(weekOfLabel(week))}</h1><p class="ui-wrap-deck">${esc(deck)}</p></header>
-  ${ev ? `<div class="ui-wrap-band">${art.plate(ev.plate, { ratio: '4:1', treatment: ev.party ? 'duotone' : 'plate', party: ev.party || undefined, alt: '' })}</div>${art.lowerThird({ kicker: ev.kicker, title: ev.title, party: ev.party || null })}` : ''}
+  ${ev ? `${art.plateBand('ui-wrap-band', ev.plate, { ratio: '4:1', alt: '' })}${art.lowerThird({ kicker: ev.kicker, title: ev.title, party: ev.party || null })}` : ''}
   ${nums ? `<section class="g-studio sb-wrapnums" aria-labelledby="nums-h"><h2 id="nums-h">The ${w.turnWeeks ? 'fortnight' : 'week'} in numbers</h2><div class="sb-wrapnums-row">${nums}</div><p class="sb-wrapnums-net">Net movement: ${w.net >= 0 ? '+' : '−'}${Math.abs(Math.round((w.net || 0) * 10) / 10)}</p></section>` : ''}
   ${need ? `<aside class="ui-wrap-need" aria-label="Needs you"><p class="ui-kicker">Needs you</p><p>${esc(need.text)}</p><a href="${esc(need.href)}">${esc(need.label)} ›</a></aside>` : ''}
   ${advice.length ? `<aside class="ui-gm-word ui-wrap-gm" aria-label="A private word from the Game Master"><p class="ui-kicker">For you alone</p><h2>A private word from the Game Master</h2>${advice.map((t) => `<p>${esc(t)}</p>`).join('')}<p class="ui-more-link"><a href="#thread/gm-word-${week}">Kept in Ask the GM, to reread ›</a></p></aside>` : ''}
@@ -183,7 +185,7 @@ function ending() {
   const before = (e.before || []).map((b) => `<li><b>${esc(b.name)}</b>${b.years ? ` (${esc(b.years)})` : ''}: ${esc(b.headline || (b.how === 'died' ? 'died' : 'retired'))} <span class="ui-dim">${esc(weekOfLabel(b.week))}</span></li>`).join('');
   return `<section class="ui-ending ui-obit ${death ? 'is-death' : 'is-retired'}">
   <article class="ui-obit-page"><header class="ui-obit-mast"><p class="ui-kicker">${esc(o?.paper || 'The papers')} · ${esc(o?.when || weekOfLabel(e.week))} · ${death ? 'Obituary' : 'A farewell'}</p><h1>${esc(e.title)}</h1><p class="ui-obit-dek">${esc(e.text)}</p></header>
-  <div class="ui-obit-body"><figure class="ui-obit-face">${art.face(e.who, { size: 'xl', frame: 'card' })}<figcaption>${esc(o?.name || e.who?.name || '')}${o?.years ? `<br><span class="ui-dim">${esc(o.years)}</span>` : ''}</figcaption></figure>
+  <div class="ui-obit-body"><figure class="ui-obit-face">${obitFace(e.who)}<figcaption>${art.printOf(e.who) ? `${esc(o?.name || e.who?.name || '')}${o?.years ? '<br>' : ''}` : ''}${o?.years ? `<span class="ui-dim">${esc(o.years)}</span>` : ''}</figcaption></figure>
   <div class="ui-obit-text">${(o?.paragraphs || [e.text]).map((t, i) => `<p${i === 0 ? ' class="ui-obit-lede"' : ''}>${esc(t)}</p>`).join('')}${o?.byline ? `<p class="ui-dim">${esc(o.byline)}</p>` : ''}</div></div></article>
   <div class="ui-ending-grid">
   ${record ? `<div class="ui-panel"><h2>The record</h2><table class="ui-table ui-obit-record"><tbody>${record}</tbody></table></div>` : ''}

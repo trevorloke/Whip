@@ -5,7 +5,6 @@
 // lines. Finished beats fold to a line. Every button acts, or says why it cannot.
 import { S, g, st, art, esc, toast, weekOfLabel, who } from '../core.js';
 import { venuePicture } from '../kit/liveslots.js';
-import { PARTY_TINT } from '../forum/boardhead.js';
 import { partyHead, countUp } from '../kit/board.js';
 import { CITY_BY_ID } from '../../engine/rules/conventions.js';
 
@@ -15,7 +14,7 @@ const open = {};      // which composer or picker is open
 const again = () => { S.keepScroll = true; S.render(); };
 const say = (r, okKind = 'info') => toast(r.ok ? esc(r.text || 'Done.') : esc(r.error || 'Not possible.'), { kind: r.ok ? okKind : 'error', ms: 6200 });
 const num = (n) => Number(n).toLocaleString('en-CA');
-const face = (id, size = 'sm') => { try { const w = id ? who(id) : null; return w ? art.face(w, { size }) : ''; } catch { return ''; } };
+const face = (id, size = 'sm') => { try { const w = id ? who(id) : null; return w ? art.face(w, { size, name: false }) : ''; } catch { return ''; } };
 const back = '<p class="ui-more-link"><a href="#convention">Every party\'s convention ›</a> · <a href="#live">Everything that is on ›</a></p>';
 const BAND_CHIP = { out: '<span class="ui-chip ui-chip--whip">Out</span>', weak: '<span class="ui-chip ui-chip--leaked">Under 70</span>', safe: '<span class="ui-chip ui-chip--pmb">Confirmed</span>' };
 const paras = (list) => (list || []).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
@@ -330,12 +329,11 @@ export async function onAction(act, el) {
   return false;
 }
 
-/** The convention hall (drawn until a picture lands), a duotone in the party's tint; empty halls only, no names on it. */
+/** The convention hall: a photograph of the empty hall when one is held, else nothing; no names on it. */
 function hallPlate(sc) {
   const city = sc.host ? CITY_BY_ID[sc.host.id] : null;
   const cap = Number(city?.cap) || 5000;
   const venue = /arena|coliseum|stadium|gardens|forum|metro centre|auditorium/i.test(city?.hall || '') ? 'arena' : 'conference_hall';
   const p = venuePicture('event-convention-hall', { venue, size: cap >= 12000 ? 'metropolis' : cap >= 4000 ? 'city' : 'town', night: true });
-  const tint = PARTY_TINT[sc.party];
-  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', eager: true, live: p.live, sizes: '(max-width: 760px) 100vw, 1200px', ...(tint ? { treatment: 'duotone', party: tint } : {}) });
+  return art.plate(p.id, { ratio: '3:1', className: 'pl-head', eager: true, sizes: '(max-width: 760px) 100vw, 1200px' });
 }
