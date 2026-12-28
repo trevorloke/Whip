@@ -107,7 +107,8 @@ export function cutBox(W, H, ratio, crop = null, focal = null) {
 export function planFor(id, planFile = path.join(ALLPOL, 'design', 'realism', 'assets.json')) {
   let plan;
   try { plan = JSON.parse(readFileSync(planFile, 'utf8')); } catch { return null; }
-  const p = (plan.pictures || []).find((x) => x.id === id);
+  // a pool (wire-pool, tube-stills) lists its members by id: each takes the pool's shape, sizes and caps
+  const p = (plan.pictures || []).find((x) => x.id === id) || (plan.pictures || []).find((x) => (x.pictures || []).some((m) => m.id === id));
   if (!p) return null;
   const out = { aspect: (String(p.ratio).match(/\d+:\d+/) || [null])[0], widths: [], caps: {}, tall: null, quality: 42, webp: null, grey: false, exact: false, format: 'avif' };
   const cap = (k) => (typeof p.max_bytes === 'number' ? p.max_bytes : p.max_bytes && p.max_bytes[k]);
@@ -453,7 +454,7 @@ export async function check(o) {
   if (!existsSync(indexFile)) problems.push('assets/gen/index.json is missing: run node tools/art/build-index.mjs');
   else if (readFileSync(indexFile, 'utf8') !== want) problems.push('assets/gen/index.json is not what tools/art/build-index.mjs writes: run it');
   const planIds = new Set(ASKED_LATER);
-  try { for (const p of JSON.parse(readFileSync(o.plan || path.join(ALLPOL, 'design', 'realism', 'assets.json'), 'utf8')).pictures || []) planIds.add(p.id); } catch { /* no plan: the slot list alone decides */ }
+  try { for (const p of JSON.parse(readFileSync(o.plan || path.join(ALLPOL, 'design', 'realism', 'assets.json'), 'utf8')).pictures || []) for (const q of [p, ...(p.pictures || [])]) planIds.add(q.id); } catch { /* no plan: the slot list alone decides */ }
   // asked for after the plan: held out of the index until the slot list names them (build-index.mjs)
   const waiting = recs.filter((r) => ASKED_LATER.includes(r.id) && !ids.has(r.id)).map((r) => r.id);
   for (const id of Object.keys(indexOf(assets).files)) {

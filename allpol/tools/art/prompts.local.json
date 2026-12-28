@@ -20,7 +20,9 @@
    }
   },
   "negative": "portrait for sitters in their thirties; portrait_older (adds young, youthful, teenager, long hair) for everyone from forty up; from batch A5, three lines for the briefs the first two let drift modern: portrait_man (adds stubble, curled moustache) for a man with a moustache, portrait_shaven (adds stubble, moustache, beard) for a clean-shaven man, portrait_woman (adds bare arms, low neckline)",
-  "scene": "{subject, one clause}, canada 1979, press photograph, 35mm film, available light, grain, muted colour"
+  "scene": "{subject, one clause}, canada 1979, press photograph, 35mm film, available light, grain, muted colour",
+  "wire": "{subject, one clause}, canada 1979, black and white press photograph, 35mm film, available light, grain",
+  "still": "{subject, one clause}, canada 1979, colour television news film, 16mm film, available light, grain, muted colour"
  },
  "negative": {
   "portrait": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, digital, smooth skin, glamour, makeup, cartoon, illustration, render, deformed, extra fingers, hands, fashion model, bare shoulders",
@@ -31,7 +33,9 @@
   "portrait_shaven": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, digital, smooth skin, glamour, makeup, cartoon, illustration, render, deformed, extra fingers, hands, fashion model, bare shoulders, young, youthful, teenager, long hair, stubble, moustache, beard",
   "pool_man": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, glamour, actor, cartoon, illustration, render, deformed, hands, young, youthful, teenager, long hair, messy hair, stubble, beard, tilted head, curtain, narrow glasses",
   "pool_shaven": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, glamour, actor, cartoon, illustration, render, deformed, hands, young, youthful, teenager, long hair, messy hair, stubble, moustache, beard, tilted head, curtain, narrow glasses",
-  "pool_woman": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, glamour, makeup, cartoon, illustration, render, deformed, hands, bare shoulders, bare arms, low neckline, young, youthful, teenager, long hair, messy hair, tilted head, curtain"
+  "pool_woman": "celebrity, famous person, politician, text, letters, logo, watermark, badge, pin, modern, glamour, makeup, cartoon, illustration, render, deformed, hands, bare shoulders, bare arms, low neckline, young, youthful, teenager, long hair, messy hair, tilted head, curtain",
+  "wire": "text, letters, sign, placard, banner, flag, logo, watermark, people, face, portrait, crowd, modern car, smartphone, cartoon, illustration, render, deformed, colour",
+  "still": "text, letters, sign, placard, banner, flag, logo, watermark, people, face, portrait, crowd, modern car, smartphone, flat screen, cartoon, illustration, render, deformed"
  },
  "negative_tokens": {
   "portrait": 50,
@@ -42,7 +46,9 @@
   "portrait_shaven": 66,
   "pool_man": 62,
   "pool_shaven": 64,
-  "pool_woman": 64
+  "pool_woman": 64,
+  "wire": 41,
+  "still": 42
  },
  "sets": {
   "grid16": [
@@ -3589,6 +3595,658 @@
     "negative": "portrait_man",
     "seed": 222104,
     "tokens": 64
+   }
+  ],
+  "wire13": [
+   {
+    "id": "wr-podium-a",
+    "prompt": "an empty wooden lectern with three microphones in front of a dark pleated curtain, seen from the side, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301001,
+    "width": 768,
+    "height": 512,
+    "tokens": 44
+   },
+   {
+    "id": "wr-podium-b",
+    "prompt": "an empty wooden lectern with three microphones in front of a dark pleated curtain, seen from the side, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301002,
+    "width": 768,
+    "height": 512,
+    "tokens": 44
+   },
+   {
+    "id": "wr-podium2-a",
+    "prompt": "a cluster of old microphones on an empty wooden lectern, dark curtain behind, flash light, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301003,
+    "width": 768,
+    "height": 512,
+    "tokens": 41
+   },
+   {
+    "id": "wr-podium2-b",
+    "prompt": "a cluster of old microphones on an empty wooden lectern, dark curtain behind, flash light, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301004,
+    "width": 768,
+    "height": 512,
+    "tokens": 41
+   },
+   {
+    "id": "wr-log-yard-a",
+    "prompt": "huge stacks of cut logs in a sawmill yard, smoke from a burner behind, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301005,
+    "width": 768,
+    "height": 512,
+    "tokens": 38
+   },
+   {
+    "id": "wr-log-yard-b",
+    "prompt": "huge stacks of cut logs in a sawmill yard, smoke from a burner behind, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301006,
+    "width": 768,
+    "height": 512,
+    "tokens": 38
+   },
+   {
+    "id": "wr-north-a",
+    "prompt": "a few small wooden houses in deep snow on a flat frozen shore, wide empty sky, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301007,
+    "width": 768,
+    "height": 512,
+    "tokens": 39
+   },
+   {
+    "id": "wr-north-b",
+    "prompt": "a few small wooden houses in deep snow on a flat frozen shore, wide empty sky, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301008,
+    "width": 768,
+    "height": 512,
+    "tokens": 39
+   },
+   {
+    "id": "wr-pipeline-a",
+    "prompt": "long steel pipe sections laid out across a snowy field to the horizon, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301009,
+    "width": 768,
+    "height": 512,
+    "tokens": 35
+   },
+   {
+    "id": "wr-pipeline-b",
+    "prompt": "long steel pipe sections laid out across a snowy field to the horizon, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301010,
+    "width": 768,
+    "height": 512,
+    "tokens": 35
+   },
+   {
+    "id": "wr-classroom-a",
+    "prompt": "an empty school classroom, rows of small wooden desks, tall windows, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301011,
+    "width": 768,
+    "height": 512,
+    "tokens": 35
+   },
+   {
+    "id": "wr-classroom-b",
+    "prompt": "an empty school classroom, rows of small wooden desks, tall windows, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301012,
+    "width": 768,
+    "height": 512,
+    "tokens": 35
+   },
+   {
+    "id": "wr-hydro-lines-a",
+    "prompt": "high voltage transmission towers marching across snowy hills, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301013,
+    "width": 768,
+    "height": 512,
+    "tokens": 30
+   },
+   {
+    "id": "wr-hydro-lines-b",
+    "prompt": "high voltage transmission towers marching across snowy hills, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301014,
+    "width": 768,
+    "height": 512,
+    "tokens": 30
+   },
+   {
+    "id": "wr-courtroom-a",
+    "prompt": "an empty wood-panelled courtroom, wooden benches and a railing, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301015,
+    "width": 768,
+    "height": 512,
+    "tokens": 36
+   },
+   {
+    "id": "wr-courtroom-b",
+    "prompt": "an empty wood-panelled courtroom, wooden benches and a railing, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301016,
+    "width": 768,
+    "height": 512,
+    "tokens": 36
+   },
+   {
+    "id": "wr-flood-a",
+    "prompt": "a flooded country road, fence posts standing in still water, bare trees, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301017,
+    "width": 768,
+    "height": 512,
+    "tokens": 36
+   },
+   {
+    "id": "wr-flood-b",
+    "prompt": "a flooded country road, fence posts standing in still water, bare trees, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301018,
+    "width": 768,
+    "height": 512,
+    "tokens": 36
+   },
+   {
+    "id": "wr-files-a",
+    "prompt": "a long row of grey metal filing cabinets, one drawer open, full of paper folders, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301019,
+    "width": 768,
+    "height": 512,
+    "tokens": 40
+   },
+   {
+    "id": "wr-files-b",
+    "prompt": "a long row of grey metal filing cabinets, one drawer open, full of paper folders, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301020,
+    "width": 768,
+    "height": 512,
+    "tokens": 40
+   },
+   {
+    "id": "wr-barn-a",
+    "prompt": "an old tractor beside a weathered barn, snow on the ground, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301021,
+    "width": 768,
+    "height": 512,
+    "tokens": 35
+   },
+   {
+    "id": "wr-barn-b",
+    "prompt": "an old tractor beside a weathered barn, snow on the ground, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301022,
+    "width": 768,
+    "height": 512,
+    "tokens": 35
+   },
+   {
+    "id": "wr-shop-closed-a",
+    "prompt": "an empty shop with boarded windows on a small town street, snow on the ground, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301023,
+    "width": 768,
+    "height": 512,
+    "tokens": 38
+   },
+   {
+    "id": "wr-shop-closed-b",
+    "prompt": "an empty shop with boarded windows on a small town street, snow on the ground, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301024,
+    "width": 768,
+    "height": 512,
+    "tokens": 38
+   },
+   {
+    "id": "wr-grocery-a",
+    "prompt": "wooden crates of potatoes and cabbages on a market stall, a hanging scale, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301025,
+    "width": 768,
+    "height": 512,
+    "tokens": 38
+   },
+   {
+    "id": "wr-grocery-b",
+    "prompt": "wooden crates of potatoes and cabbages on a market stall, a hanging scale, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301026,
+    "width": 768,
+    "height": 512,
+    "tokens": 38
+   },
+   {
+    "id": "wr-freighter-a",
+    "prompt": "the bow of a cargo ship tied up at a harbour dock, cranes behind, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301027,
+    "width": 768,
+    "height": 512,
+    "tokens": 37
+   },
+   {
+    "id": "wr-freighter-b",
+    "prompt": "the bow of a cargo ship tied up at a harbour dock, cranes behind, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301028,
+    "width": 768,
+    "height": 512,
+    "tokens": 37
+   },
+   {
+    "id": "wr-house-frame-a",
+    "prompt": "a wooden house frame under construction, bare studs, muddy ground, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301029,
+    "width": 768,
+    "height": 512,
+    "tokens": 34
+   },
+   {
+    "id": "wr-house-frame-b",
+    "prompt": "a wooden house frame under construction, bare studs, muddy ground, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301030,
+    "width": 768,
+    "height": 512,
+    "tokens": 34
+   },
+   {
+    "id": "wr-car-lot-a",
+    "prompt": "rows of new cars parked in a large lot, snow on the roofs, seen from above, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301031,
+    "width": 768,
+    "height": 512,
+    "tokens": 40
+   },
+   {
+    "id": "wr-car-lot-b",
+    "prompt": "rows of new cars parked in a large lot, snow on the roofs, seen from above, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301032,
+    "width": 768,
+    "height": 512,
+    "tokens": 40
+   },
+   {
+    "id": "wr-rail-yard-a",
+    "prompt": "empty railway tracks and freight cars in a rail yard in snow, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301033,
+    "width": 768,
+    "height": 512,
+    "tokens": 34
+   },
+   {
+    "id": "wr-rail-yard-b",
+    "prompt": "empty railway tracks and freight cars in a rail yard in snow, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301034,
+    "width": 768,
+    "height": 512,
+    "tokens": 34
+   },
+   {
+    "id": "wr-mail-a",
+    "prompt": "heaps of grey canvas mail sacks in a sorting room, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301035,
+    "width": 768,
+    "height": 512,
+    "tokens": 32
+   },
+   {
+    "id": "wr-mail-b",
+    "prompt": "heaps of grey canvas mail sacks in a sorting room, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301036,
+    "width": 768,
+    "height": 512,
+    "tokens": 32
+   },
+   {
+    "id": "wr-forest-fire-a",
+    "prompt": "smoke rising over a dark spruce forest, burnt trees in front, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301037,
+    "width": 768,
+    "height": 512,
+    "tokens": 34
+   },
+   {
+    "id": "wr-forest-fire-b",
+    "prompt": "smoke rising over a dark spruce forest, burnt trees in front, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301038,
+    "width": 768,
+    "height": 512,
+    "tokens": 34
+   },
+   {
+    "id": "wr-nursery-a",
+    "prompt": "an empty nursery school room, small chairs around a low table, coat hooks, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301039,
+    "width": 768,
+    "height": 512,
+    "tokens": 37
+   },
+   {
+    "id": "wr-nursery-b",
+    "prompt": "an empty nursery school room, small chairs around a low table, coat hooks, canada 1979, black and white press photograph, 35mm film, available light, grain",
+    "negative": "wire",
+    "seed": 1301040,
+    "width": 768,
+    "height": 512,
+    "tokens": 37
+   }
+  ],
+  "still13": [
+   {
+    "id": "ts-news-desk-a",
+    "prompt": "an empty television news desk in a dark studio, plain blue curtain, studio lights above, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302001,
+    "width": 640,
+    "height": 480,
+    "tokens": 41
+   },
+   {
+    "id": "ts-news-desk-b",
+    "prompt": "an empty television news desk in a dark studio, plain blue curtain, studio lights above, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302002,
+    "width": 640,
+    "height": 480,
+    "tokens": 41
+   },
+   {
+    "id": "ts-studio-corner-a",
+    "prompt": "the corner of a television studio, an old studio camera on a pedestal, hanging lamps, cables on the floor, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302003,
+    "width": 640,
+    "height": 480,
+    "tokens": 47
+   },
+   {
+    "id": "ts-studio-corner-b",
+    "prompt": "the corner of a television studio, an old studio camera on a pedestal, hanging lamps, cables on the floor, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302004,
+    "width": 640,
+    "height": 480,
+    "tokens": 47
+   },
+   {
+    "id": "ts-map-wall-a",
+    "prompt": "a dim room with a large faded wall map behind an empty desk, out of focus, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302005,
+    "width": 640,
+    "height": 480,
+    "tokens": 41
+   },
+   {
+    "id": "ts-map-wall-b",
+    "prompt": "a dim room with a large faded wall map behind an empty desk, out of focus, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302006,
+    "width": 640,
+    "height": 480,
+    "tokens": 41
+   },
+   {
+    "id": "ts-street-night-a",
+    "prompt": "a wet city street at night, street lamps, car lights far away, out of focus, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302007,
+    "width": 640,
+    "height": 480,
+    "tokens": 42
+   },
+   {
+    "id": "ts-street-night-b",
+    "prompt": "a wet city street at night, street lamps, car lights far away, out of focus, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302008,
+    "width": 640,
+    "height": 480,
+    "tokens": 42
+   },
+   {
+    "id": "ts-street-snow-a",
+    "prompt": "a quiet street of brick houses in falling snow, one street lamp, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302009,
+    "width": 640,
+    "height": 480,
+    "tokens": 37
+   },
+   {
+    "id": "ts-street-snow-b",
+    "prompt": "a quiet street of brick houses in falling snow, one street lamp, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302010,
+    "width": 640,
+    "height": 480,
+    "tokens": 37
+   },
+   {
+    "id": "ts-hall-stage-a",
+    "prompt": "an empty stage with a red curtain and folding chairs in a community hall, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302011,
+    "width": 640,
+    "height": 480,
+    "tokens": 38
+   },
+   {
+    "id": "ts-hall-stage-b",
+    "prompt": "an empty stage with a red curtain and folding chairs in a community hall, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302012,
+    "width": 640,
+    "height": 480,
+    "tokens": 38
+   },
+   {
+    "id": "ts-corridor-a",
+    "prompt": "a long empty corridor with wooden doors and round ceiling lamps, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302013,
+    "width": 640,
+    "height": 480,
+    "tokens": 35
+   },
+   {
+    "id": "ts-corridor-b",
+    "prompt": "a long empty corridor with wooden doors and round ceiling lamps, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302014,
+    "width": 640,
+    "height": 480,
+    "tokens": 35
+   },
+   {
+    "id": "ts-press-table-a",
+    "prompt": "a table with microphones and water glasses in front of a dark curtain, empty chairs, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302015,
+    "width": 640,
+    "height": 480,
+    "tokens": 41
+   },
+   {
+    "id": "ts-press-table-b",
+    "prompt": "a table with microphones and water glasses in front of a dark curtain, empty chairs, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302016,
+    "width": 640,
+    "height": 480,
+    "tokens": 41
+   },
+   {
+    "id": "ts-smokestacks-a",
+    "prompt": "factory smokestacks at dusk, smoke, orange sky, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302017,
+    "width": 640,
+    "height": 480,
+    "tokens": 34
+   },
+   {
+    "id": "ts-smokestacks-b",
+    "prompt": "factory smokestacks at dusk, smoke, orange sky, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302018,
+    "width": 640,
+    "height": 480,
+    "tokens": 34
+   },
+   {
+    "id": "ts-refinery-night-a",
+    "prompt": "an oil refinery at night, lights and steam, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302019,
+    "width": 640,
+    "height": 480,
+    "tokens": 33
+   },
+   {
+    "id": "ts-refinery-night-b",
+    "prompt": "an oil refinery at night, lights and steam, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302020,
+    "width": 640,
+    "height": 480,
+    "tokens": 33
+   },
+   {
+    "id": "ts-wheat-a",
+    "prompt": "a wide wheat field under a dark storm sky, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302021,
+    "width": 640,
+    "height": 480,
+    "tokens": 33
+   },
+   {
+    "id": "ts-wheat-b",
+    "prompt": "a wide wheat field under a dark storm sky, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302022,
+    "width": 640,
+    "height": 480,
+    "tokens": 33
+   },
+   {
+    "id": "ts-harbour-a",
+    "prompt": "fishing boats in a harbour in fog, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302023,
+    "width": 640,
+    "height": 480,
+    "tokens": 31
+   },
+   {
+    "id": "ts-harbour-b",
+    "prompt": "fishing boats in a harbour in fog, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302024,
+    "width": 640,
+    "height": 480,
+    "tokens": 31
+   },
+   {
+    "id": "ts-highway-dusk-a",
+    "prompt": "a two lane highway at dusk, telephone poles, snow on the fields, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302025,
+    "width": 640,
+    "height": 480,
+    "tokens": 38
+   },
+   {
+    "id": "ts-highway-dusk-b",
+    "prompt": "a two lane highway at dusk, telephone poles, snow on the fields, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302026,
+    "width": 640,
+    "height": 480,
+    "tokens": 38
+   },
+   {
+    "id": "ts-apartments-night-a",
+    "prompt": "tall apartment buildings at night, a few yellow windows, snow, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302027,
+    "width": 640,
+    "height": 480,
+    "tokens": 36
+   },
+   {
+    "id": "ts-apartments-night-b",
+    "prompt": "tall apartment buildings at night, a few yellow windows, snow, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302028,
+    "width": 640,
+    "height": 480,
+    "tokens": 36
+   },
+   {
+    "id": "ts-runway-a",
+    "prompt": "an empty airport runway at dusk, blue lamps, snow, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302029,
+    "width": 640,
+    "height": 480,
+    "tokens": 35
+   },
+   {
+    "id": "ts-runway-b",
+    "prompt": "an empty airport runway at dusk, blue lamps, snow, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302030,
+    "width": 640,
+    "height": 480,
+    "tokens": 35
+   },
+   {
+    "id": "ts-control-room-a",
+    "prompt": "a dark television control room, small glowing monitors, a desk of switches, out of focus, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302031,
+    "width": 640,
+    "height": 480,
+    "tokens": 42
+   },
+   {
+    "id": "ts-control-room-b",
+    "prompt": "a dark television control room, small glowing monitors, a desk of switches, out of focus, canada 1979, colour television news film, 16mm film, available light, grain, muted colour",
+    "negative": "still",
+    "seed": 1302032,
+    "width": 640,
+    "height": 480,
+    "tokens": 42
    }
   ]
  }
