@@ -702,7 +702,11 @@ export class Game {
    * End the fortnight, both weeks of it. Returns the morning page; or {pause, kind, line, week} when a count, or a day the
    * player has a part in, falls inside it: once that is played, this is called again and the fortnight goes on.
    */
-  async endFortnight({ onProgress = null } = {}) {
+  endFortnight(o = {}) {
+    // pressed twice, it is ended once: whoever asks while the turn is being written is given that turn
+    return (this.closing ||= this._endFortnight(o).finally(() => { this.closing = null; }));
+  }
+  async _endFortnight({ onProgress = null } = {}) {
     this.requireOpen();
     if (!newWeek(this.state)) { await this.endWeek({ onProgress }); return this.morning(); }
     const stop = this.pauseHere();

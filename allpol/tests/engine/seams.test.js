@@ -295,6 +295,20 @@ test('the desk is the shape that its screen was built for', async () => {
   assert.equal(g.morning().when.line, page.when.line, 'the page of a turn keeps its date when it is read again from the next desk');
 });
 
+test('the end of a fortnight that is pressed twice ends one fortnight, and the game master is asked once', async () => {
+  const start = async () => { const g = await game({ seed: 7, rules: 'new', ...TWO }); g.noAutosave = false; g.useSuggestion(); return g; };
+  const one = await start(); await one.endFortnight();
+  for (const later of [0, 1, 2, 3, 6, 12]) {
+    const g = await start(), call = g.gm.call.bind(g.gm); let asked = 0;
+    g.gm.call = (...a) => { asked++; return call(...a); };
+    const first = g.endFortnight(); for (let i = 0; i < later; i++) await Promise.resolve();
+    assert.deepEqual(await g.endFortnight(), await first, `the second press, ${later} steps later, is answered by the same morning`);
+    assert.equal(asked, 1);
+    assert.deepEqual(copy(g.state), copy(one.state));
+    await assert.rejects(g.endFortnight(), /wrap/, 'and once it is over there is nothing left to end');
+  }
+});
+
 test('better words are laid down only while their own turn is on the page', async () => {
   const g = await game({ seed: 7, rules: 'new', ...TWO });
   g.useSuggestion(); await g.endFortnight();
