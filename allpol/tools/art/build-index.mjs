@@ -38,11 +38,10 @@ import { MORE_SLOTS } from '../../art/plates.js';
  */
 export const ASKED_LATER = Object.freeze(['hill-spring', 'hill-winter-day', 'title-hill-spring']);
 /**
- * Finished pictures that wait for a change in another chain's file. region-alberta: a member's file shows the plate of
- * the member's province, and tests/ui/realism.test.mjs (the visual chain's) still expects no picture at all in the
- * Prime Minister's file. When that line counts prints and not places, take the id out of this list and run this script.
+ * Finished pictures that wait for a change in another chain's file: name the id here, and say above it what it waits
+ * for. When that has landed, take the id out and run this script. Nothing waits today.
  */
-export const HELD = Object.freeze(['region-alberta']);
+export const HELD = Object.freeze([]);
 function slotIds(assets) {
   try {
     const m = JSON.parse(readFileSync(path.join(assets, 'plates', 'manifest.json'), 'utf8'));

@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { checkFiles, check, readManifest, hash8, PICTURES_MAX } from '../../tools/art/import.mjs';
+import { MORE_SLOTS } from '../../art/plates.js';
 import { indexOf, indexText } from '../../tools/art/build-index.mjs';
 import { TILES, TILES_MAX_TOTAL, OLD_TILES, check as checkTiles, measure, faults } from '../../tools/tex/build.mjs';
 
@@ -132,7 +133,7 @@ test('a newspaper picture is a baked halftone at exactly its two sizes, one chan
 });
 
 test('every id in the index is in the slot list', async () => {
-  const slots = new Set(readManifest(path.join(ASSETS, 'plates', 'manifest.json')).map((e) => e.id));
+  const slots = new Set([...MORE_SLOTS, ...readManifest(path.join(ASSETS, 'plates', 'manifest.json'))].map((e) => e.id));
   assert.ok(slots.size > 0, 'the slot list is readable');
   const plan = new Set((read(path.join(ALLPOL, 'design', 'realism', 'assets.json')).pictures || []).map((p) => p.id));
   const waiting = [];

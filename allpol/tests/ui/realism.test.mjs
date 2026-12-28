@@ -272,10 +272,10 @@ test('a game\'s first screens are drawn once each, and a print the library holds
       assert.equal(f.plates, 1, `${id}: one brass plate`);
       assert.equal(f.sideways, false, `${id}: nothing scrolls sideways`);
     }
-    // a real person's file holds none, and says nothing about it
+    // a real person's file holds no print, and says nothing about it (the place the member comes from may be shown)
     await page.evaluate(() => { location.hash = '#person/npc_joe_clark'; });
     await page.waitForSelector('.pr-dossier.pr-dossier--plain');
-    assert.equal(await page.locator('.pr-dossier img, .pr-dossier .ap-print-credit').count(), 0);
+    assert.equal(await page.locator('.pr-dossier img.ap-print, .pr-dossier .ap-print-credit').count(), 0);
   } finally { await browser.close(); await srv.close(); }
   assert.deepEqual(problems, []);
 });

@@ -49,7 +49,8 @@ export function chainFor(d) {
   const office = dark ? (d.phase === 'night' ? ['win-night', 'win-dusk'] : ['room-mp-office.lamp', 'win-dusk', 'win-night']) : ['room-mp-office'];
   // the letters and the people are at the other end of the same desk
   const farEnd = dark ? (d.phase === 'night' ? office : ['room-mp-office.lamp-2', ...office]) : ['room-mp-office.day-2', 'room-mp-office'];
-  const hill = !dark ? [`hill-${s}`, 'place-centre-block', 'place-peace-tower']
+  // winter has two pictures. The daylight one stands first: the one in snow at dusk would hand the day to its own fallback
+  const hill = !dark ? [...(s === 'winter' ? ['hill-winter-day'] : []), `hill-${s}`, 'place-centre-block', 'place-peace-tower']
     : d.phase === 'night' ? ['hill-night', 'hill-dusk', 'win-night', 'win-dusk'] : [s === 'winter' ? 'hill-winter' : 'hill-dusk', 'hill-dusk', 'hill-night', 'win-dusk', 'win-night'];
   switch (d.name) {
     case 'builder': return ['room-mp-office', 'place-peace-tower'];
@@ -75,7 +76,7 @@ export function titleChain(d) {
   if (d.phase === 'night') return ['title-hill-night', 'title-hill-dusk'];
   if (d.season === 'winter') return ['title-hill-winter'];
   if (d.phase === 'dusk') return ['title-hill-dusk', 'title-hill-night'];
-  return d.season === 'autumn' ? ['title-hill-autumn'] : ['title-hill'];
+  return d.season === 'autumn' ? ['title-hill-autumn'] : d.season === 'spring' ? ['title-hill-spring', 'title-hill'] : ['title-hill'];
 }
 /** Rooms lit by their own lamps: the same picture serves an evening sitting (warmer, ui/styles/stage.css). */
 export const INDOORS = new Set(['place-commons', 'place-commons-gov', 'place-commons-opp', 'place-commons-chair', 'place-senate', 'room-legislature']);
@@ -121,11 +122,13 @@ export function shotFor(d, { cue = null, now = null, keep = false, been = null }
 }
 // a picture under a clear blue sky carries no rain: these are the grey ones
 const GREY_SKY = new Set(['hill-autumn', 'title-hill-autumn']);
+// a winter picture with the sun out: no snow falls in it
+const SUNNY = new Set(['hill-winter-day']);
 /** Rain or snow for a photograph and a scene, or null: the photograph must be of that very season. */
 export function weatherFor(id, d) {
   const f = id ? plateFile(id) : null;
   if (!f || !f.season || f.season !== d.season) return null;
-  if (d.weather === 'snow') return f.season === 'winter' ? 'snow' : null;
+  if (d.weather === 'snow') return f.season === 'winter' && !SUNNY.has(id) ? 'snow' : null;
   return d.weather === 'rain' && GREY_SKY.has(id) ? 'rain' : null;
 }
 

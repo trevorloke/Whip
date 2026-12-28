@@ -1669,6 +1669,47 @@
     "note": "The longest job on the render lock. If the batch ends before the job, it is partial and the next builder of this id carries on from the job's own record."
    },
    {
+    "id": "A21",
+    "title": "Real rooms and real moments, from the open archives",
+    "lane": "art-archive",
+    "suites": [
+     "npm --prefix allpol run test:art",
+     "node --test allpol/tests/ui/realism.test.mjs (one browser smoke)"
+    ],
+    "hours": 3,
+    "goal": "A real photograph wherever one can be found, so that the local model is asked only for what the archives do not have.",
+    "items": [
+     "The room in which each starting position sits down, in this order: a town council chamber or a mayor's office (room-council-chamber), a newsroom with typewriters and telephones (place-hot-room), a union hall or a union office (room-union-hall), a campaign or committee office with tables, telephones and boxes (room-campaign-office), a corporate boardroom (room-boardroom), a small office with a typewriter and filing cabinets (room-backroom), a restaurant table laid for lunch (room-lobby-lunch), an organizer's place of work: a car seat with papers, a kitchen table, a hall being set up (room-organiser), a storefront office or a main street of a Canadian town (room-constituency-office), a panelled office with a fireplace or tall windows (room-senate-office). Each is the picture behind a desk on which papers and photographs will lie: the lower third must be calm.",
+     "The great moments: a convention or meeting hall set out with chairs and a stage (event-convention-hall), a counting room or ballot boxes on a table (event-election-night), an emptying hall (event-hq-concession), a television studio of the period with its cameras (event-debate-studio), a rotary press (event-press-hall), a wood-panelled bar (inst-press-club), a restaurant booth (place-backroom-booth).",
+     "Newspaper pictures as baked halftones, like A10's: wire-gas-queue, wire-factory-gate, wire-assembly-line, wire-picket (from behind), wire-farm-auction, wire-church-basement, wire-hospital, wire-rally-hall, wire-conference-table, wire-embassy-gate, wire-podium, wire-polling-queue, wire-ballot-count, wire-convention-floor, wire-pensioners and wire-scrum (backs and microphones only). Black and white originals are welcome here.",
+     "Nobody in any picture may be recognisable: only backs, distance or blur, whoever they are. No real politician, no party's sign, no company's name that can be read, no flag, plate or currency of another country. Nothing that did not exist in 1979 may be plain to see. A few letters on a sign may be made blank as A10 did, and the credit says so.",
+     "For every slot write one line of what was searched, what was found and why it was refused or taken. A slot without a good photograph is left empty for the render lane: that is a proper result.",
+     "One contact sheet of everything taken, at 600 px a picture with its id, and one with the best refused candidates, in /home/user/realism-work/art/sheets/ (A21-taken.jpg, A21-refused.jpg).",
+     "The visual lane has ended. You may set the strip positions (HOLD) and add slots in art/plates.js, correct alternative texts in assets/plates/manifest.json, and add a room to a chain in ui/kit/director.js, with their tests, for the pictures you land. Look at each room in the game, at 1280x800 and 390x844, by day and by lamplight."
+    ],
+    "files": [
+     "assets/gen/*",
+     "assets/gen/items/*",
+     "assets/gen/index.json",
+     "assets/CREDITS.md",
+     "assets/credits.json",
+     "art/plates.js (HOLD, MORE_SLOTS)",
+     "assets/plates/manifest.json (alternative texts)",
+     "ui/kit/director.js (chains)"
+    ],
+    "depends_on": [
+     "A10"
+    ],
+    "done_when": [
+     "The progress file lists every slot above: taken (source, author, licence, date, place) or left empty, and why. The suites named in \"suites\" pass, through with-test-lock. Committed on the branch realism and pushed with: git pull --rebase origin realism; git push origin HEAD:realism. Nothing on main."
+    ],
+    "tests": {
+     "add": [],
+     "change": [],
+     "retire": []
+    }
+   },
+   {
     "id": "A13",
     "title": "Newspaper and television pictures, made locally",
     "lane": "art-render",

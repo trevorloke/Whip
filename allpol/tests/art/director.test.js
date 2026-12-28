@@ -20,7 +20,6 @@ test('every scene has a chain of slots that exist, and the camera of each is one
   for (const name of SCENES) {
     assert.ok(['location', 'desk', 'tube', 'none'].includes(cameraOf(name)), name);
     for (const c of clocks()) for (const id of [...chainFor({ ...c, name }), ...titleChain(c)]) {
-      if (id === 'hill-spring') continue; // the one slot the art chain has not opened yet: spring shows the Centre Block
       assert.ok(plateInfo(id), `${name}: ${id} is a slot`);
     }
   }
@@ -65,6 +64,14 @@ test('snow: never on a photograph tagged summer, whatever the clock says; only w
   assert.equal(weatherFor(null, { season: 'winter', phase: 'dusk', weather: 'snow' }), null);
 });
 
+test('the Hill by day has a picture of its own in spring and in winter, and no snow falls out of a sunny sky', () => {
+  only(['hill-summer', 'summer', 'day'], ['hill-spring', 'spring', 'day'], ['hill-winter', 'winter', 'dusk'], ['hill-winter-day', 'winter', 'day'], ['title-hill', 'summer', 'day'], ['title-hill-spring', 'spring', 'day'], ['place-centre-block', null, 'day'], ['place-peace-tower', null, 'day']);
+  const hill = (phase, season) => shotFor({ name: 'hill', route: 'index', phase, season, weather: 'snow' }).id;
+  assert.deepEqual([hill('morning', 'spring'), hill('afternoon', 'winter'), hill('dusk', 'winter'), hill('morning', 'autumn')], ['hill-spring', 'hill-winter-day', 'hill-winter', 'place-peace-tower'], 'autumn is not held here: its own fallback');
+  assert.equal(weatherFor('hill-winter-day', { season: 'winter', phase: 'morning', weather: 'snow' }), null);
+  assert.equal(shotFor({ name: 'title', route: 'title', phase: 'morning', season: 'spring', weather: 'clear' }).id, 'title-hill-spring');
+});
+
 test('the title: the season and the hour of the last save where there is such a photograph, else the summer lawn', () => {
   only(['title-hill', 'summer', 'day'], ['title-hill-winter', 'winter', 'dusk'], ['title-hill-night', null, 'night'], ['title-hill-autumn', 'autumn', 'day'], ['hill-dusk', null, 'dusk']);
   const at = (phase, season, more) => shotFor({ name: 'title', route: 'title', phase, season, weather: 'clear' }, more);
@@ -73,7 +80,7 @@ test('the title: the season and the hour of the last save where there is such a 
   assert.equal(at('afternoon', 'autumn').id, 'title-hill-autumn');
   assert.equal(at('night', 'summer').id, 'title-hill-night');
   assert.equal(at('dusk', 'summer').id, 'title-hill-night', 'no dusk picture held: the night one');
-  assert.equal(at('morning', 'spring').id, 'title-hill', 'no spring picture yet');
+  assert.equal(at('morning', 'spring').id, 'title-hill', 'no spring picture held: the summer lawn');
   // the Home menu of an open game keeps the photograph the player came from while it still fits the light
   assert.equal(at('dusk', 'summer', { now: 'hill-dusk', keep: true }).id, 'hill-dusk');
   assert.equal(at('morning', 'summer', { now: 'hill-dusk', keep: true }).id, 'title-hill');

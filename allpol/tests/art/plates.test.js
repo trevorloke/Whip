@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { plate, plateBand, plateInfo, plateShows, plateFile, setPlateManifest, setPlateFiles, setLiveResolver, markPlateFailed, resetPlateFailures, MORE_SLOTS, LIVE_ART, cut, cutTile, CUT_IDS, hasCut, peaceTower } from '../../art/index.js';
 import { balance, externalRefs } from './_helpers.js';
+import { ASKED_LATER } from '../../tools/art/build-index.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../../assets/plates/manifest.json', import.meta.url), 'utf8'));
 const SLOTS = [...MORE_SLOTS, ...manifest];
@@ -82,7 +83,7 @@ test('the slot list: every fallback names a slot, the added slots are the plan\'
   for (const e of SLOTS) if (e.fallback) assert.ok(ids.has(e.fallback), `${e.id} falls back to ${e.fallback}`);
   const plan = JSON.parse(readFileSync(new URL('../../design/realism/assets.json', import.meta.url), 'utf8'));
   const planned = new Set(JSON.stringify(plan).match(/"id":\s*"[a-z0-9-]+"/g).map((m) => /"([a-z0-9-]+)"$/.exec(m)[1]));
-  for (const e of MORE_SLOTS) assert.ok(planned.has(e.id), `${e.id} is in the plan's asset list`);
+  for (const e of MORE_SLOTS) assert.ok(planned.has(e.id) || ASKED_LATER.includes(e.id), `${e.id} is in the plan's asset list, or the lead asked for it later`);
   // the shipped index names only slots, and every file it names is on disk
   const index = JSON.parse(readFileSync(new URL('../../assets/gen/index.json', import.meta.url), 'utf8'));
   assert.equal(index.v, 1);

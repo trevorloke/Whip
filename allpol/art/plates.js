@@ -36,6 +36,9 @@ export const MORE_SLOTS = [
   S({ id: 'title-hill-night', aspect: '16:9', alt: 'Parliament Hill at night', use: 'The title, when the most recent save is at night', fallback: 'title-hill', hour: 'night' }),
   S({ id: 'title-hill-autumn', aspect: '16:9', alt: 'Parliament Hill in autumn', use: 'The title, when the most recent save is in autumn', fallback: 'title-hill', season: 'autumn', hour: 'day' }),
   S({ id: 'title-hill-winter', aspect: '16:9', alt: 'Parliament Hill in snow', use: 'The title, when the most recent save is in winter', fallback: 'title-hill', season: 'winter', hour: 'day' }),
+  S({ id: 'title-hill-spring', aspect: '16:9', alt: 'Parliament Hill in early spring, the lawn green and the trees still bare', use: 'The title, when the most recent save is in spring', fallback: 'title-hill', season: 'spring', hour: 'day' }),
+  S({ id: 'hill-spring', aspect: '16:9', alt: 'Parliament Hill in early spring, the lawn green and the trees still bare', use: 'The Hill by day in spring', fallback: 'place-centre-block', season: 'spring', hour: 'day' }),
+  S({ id: 'hill-winter-day', aspect: '16:9', alt: 'The Centre Block under broken cloud, snow on the lawns', use: 'The Hill by day in winter', fallback: 'place-centre-block', season: 'winter', hour: 'day' }),
   S({ id: 'place-peace-tower', aspect: '16:9', alt: 'The Peace Tower against the sky', use: 'The day fallback of every Hill slot; the obituary page', hour: 'day' }),
   S({ id: 'place-foyer', aspect: '16:9', alt: 'The vaulted stone ceiling of Confederation Hall in the Centre Block', use: 'The House when no chamber photograph is held; the lobby and the caucus door', fallback: 'place-centre-block' }),
   S({ id: 'place-commons-gov', aspect: '16:9', alt: 'The House of Commons chamber: the government benches', use: 'Question Period, as speakers change', fallback: 'place-commons' }),
@@ -153,8 +156,8 @@ function picture(f, { sizes: asked, tall: wantTall, eager, alt = '', ratio = 0, 
  * the handles of the caucus door. A picture not named here is held on its own focal point.
  */
 const HOLD = {
-  'hill-summer': [.05, .125], 'hill-autumn': [.27, .49], 'hill-winter': [.13, .3], 'hill-night': [.08, .25], 'hill-dusk': [.1, .32],
-  'title-hill': [.05, .125], 'title-hill-autumn': [.27, .49], 'title-hill-winter': [.13, .3], 'title-hill-night': [.08, .25], 'title-hill-dusk': [.1, .32],
+  'hill-summer': [.05, .125], 'hill-spring': [.08, .1], 'hill-autumn': [.27, .49], 'hill-winter': [.13, .3], 'hill-winter-day': [.61, .57], 'hill-night': [.08, .25], 'hill-dusk': [.1, .32],
+  'title-hill': [.05, .125], 'title-hill-spring': [.26, .27], 'title-hill-autumn': [.27, .49], 'title-hill-winter': [.13, .3], 'title-hill-night': [.08, .25], 'title-hill-dusk': [.1, .32],
   'place-peace-tower': [.61, .62], 'place-centre-block': [.02, .15], 'room-mp-office': [.58, .47], 'room-mp-office.lamp': [.58, .47],
   'room-mp-office.day-2': [.76, .62], 'room-mp-office.lamp-2': [.76, .62],
   'win-night': [.27, .39], 'win-dusk': [.27, .39], 'win-morning': [.27, .41],

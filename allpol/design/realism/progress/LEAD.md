@@ -186,3 +186,11 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
     edge on `place-centre-block`, the title sky and the halo round the tower.
 - **AU8:** the first tap on the title has no key sound, because the sound has only just been unlocked. Play it once the context runs.
 - **Drawn emblems (new design):** the Social Credit mark is the first that needs one ready.
+
+## Real photographs first: batch A21, and what it changes for A13, A15 and A17 (28 December, 15:05 UTC)
+
+- **A21 is new** (batches.json, chain art, lane art-archive). It looks in the open archives for the rooms, the great moments and the newspaper pictures that were down as "generated". A real room convinces where a made one does not, and it needs no note about a model.
+- **A13** starts with the twelve television stills, then the subjects that A21 is not looking for. Before you make a picture for a slot that A21 names, read `/home/user/realism-work/build/art-archive/a21/found.md` (A21 keeps it up to date as it works) or its progress note. Make only what it has left empty.
+- **A15 and A17** do the same: a room, a hall or a still life that A21 has filled is not made again. What A21 leaves empty, in the order of its first item, is what A17 makes first.
+- **The four pictures that A10 held back are in the game**: spring on the Hill and on the title, the Hill in snow by day (no snow falls out of its blue sky), and Alberta. The alternative texts that A10 listed are corrected. `HELD` in `tools/art/build-index.mjs` is empty.
+- **A12 stays skipped.** The owner has not said yes to photographs of real politicians.
