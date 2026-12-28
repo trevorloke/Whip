@@ -10,7 +10,7 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 295,
+    "records": 296,
     "share_alike": 16,
     "share_alike_ids": [
       "allons-voir",
@@ -32,7 +32,7 @@
     ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 81,
+      "photographs": 82,
       "photographs-share-alike": 11,
       "renders-textures": 21,
       "generated": 122,
@@ -1320,6 +1320,23 @@
           "files": [
             "wire-factory-gate-1200.66907e43.avif",
             "wire-factory-gate-716.a6c4b366.avif"
+          ]
+        },
+        {
+          "id": "wire-farm-auction",
+          "kind": "picture",
+          "title": "DOCUMERICA 412-DA-8186: auction at Milan, New Hampshire, on the Androscoggin River",
+          "author": "Charles Steinhacker, for the United States Environmental Protection Agency",
+          "source": "https://catalog.archives.gov/id/550671",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "The archive's own full scan. Cut to 3180x2120 px of it (from 4230,985); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The bidders are seen from behind; four faces turned to the camera are blurred. The place is in New Hampshire; it stands for a farm sale, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+          "date": "1973-06",
+          "files": [
+            "wire-farm-auction-1200.3677d314.avif",
+            "wire-farm-auction-716.0a97910c.avif"
           ]
         },
         {

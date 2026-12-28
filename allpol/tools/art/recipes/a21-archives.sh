@@ -26,6 +26,10 @@
 #
 # From Wikimedia Commons, by tools/art/commons_import.py, with the record it keeps beside each photograph:
 #   a21-f1/, a21-f2/, a21-f3/
+#
+# From the United States National Archives' own catalogue, whose record says "Unrestricted" (DOCUMERICA), the full scan:
+#   a21-check/auction/auc.tif     https://catalog.archives.gov/id/550671
+#       (https://catalog.archives.gov/medialz/stillpix/412-da/Batch0001/Box_21/412-DA-8186.tif)
 set -euo pipefail
 DL=${1:?give the downloads directory}; WORK=${2:?give a scratch directory}; shift 2
 ONLY=("$@")
@@ -37,7 +41,7 @@ Q=60
 mkdir -p "$WORK"
 want() { [ ${#ONLY[@]} -eq 0 ] && return 0; local s; for s in "${ONLY[@]}"; do [ "$s" = "$1" ] && return 0; done; return 1; }
 # of what the cut is taken: a scaled copy, or (the Dutch National Archives) the archive's own scan
-copy() { case "$1" in a21-na/*) echo "the archive's scan";; *) echo "that copy";; esac; }
+copy() { case "$1" in a21-na/*) echo "the archive's scan";; *.tif) echo "it";; *) echo "that copy";; esac; }
 scaled() { python3 -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('changes') or '')" "$1"; }
 SLIDE="graded as a colour slide of the period (tools/art/treat.py grade"
 SLIDE_END=": levels, halation, the stock's curves, a slight fall-off of light)"
@@ -215,6 +219,12 @@ wire wire-conference-table a21-usn/2025164449.jpg "$(usn 2025164449 'Warren K. L
 wire wire-assembly-line a21-f2/installing-transmission-on-the-cadillac-assembly-line-nara-549720.jpg \
   "$(nara 549720 'DOCUMERICA 412-DA-7235: installing a transmission on an assembly line, Detroit' 'Joe Clark, for the United States Environmental Protection Agency' 1973-06 "Scaled from 3000x2019 to 1920 px wide by Wikimedia's thumbnailer.")" \
   60,40,1770,1180 "auto_industry" "The worker is seen from behind. The title is ours: the archive's names the make of the cars."
+
+# A farm sale: the bidders from behind, the auctioneer at his microphone before the barn.
+HALFTONE="--lift 1.28 --soften 4962,1882,110,130,9 --soften 5232,2196,110,130,13 --soften 4960,2160,80,120,12 --soften 6560,2230,90,120,14" \
+wire wire-farm-auction a21-check/auction/auc.tif \
+  "$(nara 550671 'DOCUMERICA 412-DA-8186: auction at Milan, New Hampshire, on the Androscoggin River' 'Charles Steinhacker, for the United States Environmental Protection Agency' 1973-06 "The archive's own full scan.")" \
+  4230,985,3180,2120 "farm_debt,farm,rural" "The bidders are seen from behind; four faces turned to the camera are blurred. The place is in New Hampshire; it stands for a farm sale, not for one in Canada."
 
 # The floor of the same convention hall, nearer.
 wire wire-convention-floor a21-usn/2017657517.jpg "$(usn 2017657517 "Thomas J. O'Halloran" 'General views of convention hall' 1956-08)" \

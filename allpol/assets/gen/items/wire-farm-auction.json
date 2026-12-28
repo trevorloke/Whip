@@ -1,0 +1,54 @@
+{
+  "id": "wire-farm-auction",
+  "kind": "picture",
+  "title": "DOCUMERICA 412-DA-8186: auction at Milan, New Hampshire, on the Androscoggin River",
+  "subjects": [
+    "farm_debt",
+    "farm",
+    "rural"
+  ],
+  "files": [
+    {
+      "file": "wire-farm-auction-1200.3677d314.avif",
+      "type": "avif",
+      "w": 1200,
+      "h": 800,
+      "bytes": 83969,
+      "cap": 90000,
+      "quality": 42
+    },
+    {
+      "file": "wire-farm-auction-716.0a97910c.avif",
+      "type": "avif",
+      "w": 716,
+      "h": 478,
+      "bytes": 33281,
+      "cap": 45000,
+      "quality": 42
+    }
+  ],
+  "w": 1200,
+  "h": 800,
+  "focal": [
+    0.5,
+    0.5
+  ],
+  "avg": "#868686",
+  "season": null,
+  "hour": null,
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Charles Steinhacker, for the United States Environmental Protection Agency",
+  "source": "https://catalog.archives.gov/id/550671",
+  "date": "1973-06",
+  "licence": "public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "The archive's own full scan. Cut to 3180x2120 px of it (from 4230,985); printed in black and white through a 45-degree halftone screen, as a newspaper cut (tools/art/treat.py halftone). The bidders are seen from behind; four faces turned to the camera are blurred. The place is in New Hampshire; it stands for a farm sale, not for one in Canada. Converted to one channel; encoded as AVIF at its baked size.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A21"
+  ]
+}
