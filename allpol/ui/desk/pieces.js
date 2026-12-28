@@ -137,9 +137,9 @@ export function diary(s, light) {
 export function newspaper(s, light, on) {
   const n = s.news;
   if (!n?.line) return '';
-  const pic = thing('newspaper', light);
+  const pic = thing('newspaper', light, 236), cls = `dk-news${pic ? ' has-thing' : ''}`;
   const body = `${pic}<span class="dk-news-in${pic ? '' : ' dk-sheet'}"><span class="dk-mast">${esc(n.paper)}</span> <span class="dk-head">${esc(n.line)}</span><span class="dk-cols" aria-hidden="true"></span></span>`;
-  return on ? `<button type="button" class="dk-news" data-dk="news" data-focus-key="dk-news">${body}</button>` : `<p class="dk-news">${body}</p>`;
+  return on ? `<button type="button" class="${cls}" data-dk="news" data-focus-key="dk-news">${body}</button>` : `<p class="${cls}">${body}</p>`;
 }
 
 /** The telephone, the keys, the drawer: a picture where the set has one, and its tag. What opens nothing is no button. */
