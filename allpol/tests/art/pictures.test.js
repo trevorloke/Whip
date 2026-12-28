@@ -1,0 +1,208 @@
+// The picture library as it is delivered (the pictures seam: design/realism/batches.json).
+// Every file the index names exists, decodes, has the size its record states, carries the hash of its own bytes in its
+// name and is under its cap; every id in the index is a slot (or a slot the plan lists and the slot list has not yet
+// taken); the index is exactly what the generator writes; the nine material tiles are in order beside the five old
+// ones. The python tools (textures, treatments, the Commons importer) are tried where python3 has numpy and Pillow,
+// and skipped with a clear message where it has not.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { checkFiles, check, readManifest, hash8, PICTURES_MAX } from '../../tools/art/import.mjs';
+import { indexOf, indexText } from '../../tools/art/build-index.mjs';
+import { TILES, TILES_MAX_TOTAL, OLD_TILES, check as checkTiles, measure, faults } from '../../tools/tex/build.mjs';
+
+const require = createRequire(new URL('../../../package.json', import.meta.url));
+const sharp = require('sharp');
+const ALLPOL = fileURLToPath(new URL('../../', import.meta.url));
+const ASSETS = path.join(ALLPOL, 'assets');
+const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
+/** Statistics of a pipeline's result (sharp's own stats() reads the input and ignores the pipeline). */
+const statsOf = async (pipeline) => sharp(await pipeline.png().toBuffer()).stats();
+
+/** A python that has numpy and Pillow, or null. PYTHON names one to try first. */
+const PY = (() => {
+  for (const exe of [process.env.PYTHON, 'python3', 'python3.12'].filter(Boolean)) {
+    const r = spawnSync(exe, ['-c', 'import numpy, PIL'], { encoding: 'utf8' });
+    if (r.status === 0) return exe;
+  }
+  return null;
+})();
+const NO_PY = 'skipped: no python3 with numpy and Pillow on this machine (see SETUP.md); the committed files are still checked';
+
+test('the index is what the generator writes, and every file it names exists, decodes, has its stated size, carries its hash and is under its cap', async () => {
+  const indexFile = path.join(ASSETS, 'gen', 'index.json');
+  assert.ok(existsSync(indexFile), 'assets/gen/index.json exists');
+  const index = read(indexFile);
+  assert.equal(index.v, 1);
+  assert.equal(readFileSync(indexFile, 'utf8'), indexText(indexOf(ASSETS)), 'run node tools/art/build-index.mjs');
+  const records = Object.fromEntries((existsSync(path.join(ASSETS, 'gen', 'items')) ? readdirSync(path.join(ASSETS, 'gen', 'items')) : []).filter((n) => n.endsWith('.json')).map((n) => { const r = read(path.join(ASSETS, 'gen', 'items', n)); return [r.id, r]; }));
+  let n = 0;
+  for (const [id, e] of Object.entries(index.files)) {
+    const rec = records[id];
+    assert.ok(rec && rec.reviewed, `${id}: the index lists reviewed records only`);
+    const names = [...Object.entries(e.files), ...Object.entries(e.webp || {}), ...Object.entries((e.tall && e.tall.files) || {})];
+    assert.ok(Object.keys(e.files).length > 0, `${id}: at least one file`);
+    for (const [width, name] of names) {
+      const stated = rec.files.find((f) => f.file === name);
+      assert.ok(stated, `${id}: ${name} is in the record`);
+      const file = path.join(ASSETS, 'gen', name);
+      assert.ok(existsSync(file), `${name} exists`);
+      const buf = readFileSync(file);
+      const m = /^([a-z0-9-]+)-(\d+)(?:x(\d+))?\.([0-9a-f]{8})\.(avif|webp|png)$/.exec(name);
+      assert.ok(m, `${name} is named <id>-<width>.<hash8>.<type>`);
+      assert.equal(m[1], id); assert.equal(m[2], String(width)); assert.equal(m[4], hash8(buf), `${name} carries the hash of its own bytes`);
+      const meta = await sharp(buf).metadata();
+      await sharp(buf).raw().toBuffer();
+      assert.equal(meta.width, stated.w, `${name} width`); assert.equal(meta.height, stated.h, `${name} height`); assert.equal(meta.width, Number(width));
+      assert.ok(stated.cap > 0, `${name} has a cap`);
+      assert.ok(buf.length <= stated.cap, `${name} is ${buf.length} bytes, over its cap of ${stated.cap}`);
+      n++;
+    }
+    assert.match(e.avg, /^#[0-9a-f]{6}$/); assert.equal(e.focal.length, 2);
+    for (const k of ['author', 'source', 'licence', 'changes']) assert.ok(e.credit[k], `${id}: the index carries the credit's ${k}`);
+  }
+  // the same through the importer's own check, which also finds files no record lists
+  const c = await checkFiles(ASSETS, 'gen');
+  assert.deepEqual(c.problems, []);
+  assert.ok(c.total <= PICTURES_MAX, `the pictures are ${c.total} bytes, over ${PICTURES_MAX}`);
+  console.log(`pictures: ${Object.keys(index.files).length} slots filled, ${n} files, ${c.total} bytes of ${PICTURES_MAX}`);
+});
+
+test('every id in the index is in the slot list', async () => {
+  const slots = new Set(readManifest(path.join(ASSETS, 'plates', 'manifest.json')).map((e) => e.id));
+  assert.ok(slots.size > 0, 'the slot list is readable');
+  const plan = new Set((read(path.join(ALLPOL, 'design', 'realism', 'assets.json')).pictures || []).map((p) => p.id));
+  const waiting = [];
+  for (const id of Object.keys(read(path.join(ASSETS, 'gen', 'index.json')).files)) {
+    if (slots.has(id)) continue;
+    assert.ok(plan.has(id), `${id} has a picture but is in neither the slot list nor the plan`);
+    waiting.push(id);
+  }
+  if (waiting.length) console.log(`pictures whose slot the plan lists but the slot list has not yet taken: ${waiting.join(', ')}`);
+  const r = await check({});
+  assert.deepEqual(r.problems, []);
+});
+
+test('the nine material tiles are in order beside the five old ones', async () => {
+  assert.deepEqual(Object.keys(TILES).sort(), ['film-grain', 'leather-green', 'metal-brass', 'paper-carbon', 'paper-card', 'paper-fine', 'paper-kraft', 'paper-newsprint', 'wood-walnut']);
+  const r = await checkTiles();
+  assert.deepEqual(r.problems, []);
+  assert.ok(r.total <= TILES_MAX_TOTAL, `the nine tiles are ${r.total} bytes together`);
+  for (const [id, t] of Object.entries(TILES)) {
+    const rec = read(path.join(ASSETS, 'tex', 'items', `${id}.json`));
+    assert.equal(rec.licence, 'original to the project'); assert.equal(rec.source, 'tools/tex/textures.py'); assert.equal(rec.tileable, true);
+    for (const f of rec.files) {
+      const buf = readFileSync(path.join(ASSETS, 'tex', f.file));
+      assert.equal(buf.length, f.bytes, `${f.file} is the file the record describes`);
+      assert.ok(buf.length <= t.cap, `${f.file} is ${buf.length} bytes, over ${t.cap}`);
+      const m = r.measured[f.file];
+      assert.equal(m.w, t.px); assert.equal(m.h, t.px);
+      assert.ok(!(m.seam > 1.5 && m.seamStep > 1), `${f.file} has a seam where it wraps (${m.seam.toFixed(2)})`);
+    }
+  }
+  for (const id of Object.keys(OLD_TILES)) {
+    assert.ok(existsSync(path.join(ASSETS, 'tex', `${id}.webp`)), `the old ${id} tile keeps its file until its last use is removed`);
+    assert.equal(read(path.join(ASSETS, 'tex', 'items', `${id}.json`)).source, 'tools/art/grain.mjs');
+  }
+  const c = await checkFiles(ASSETS, 'tex', { hashed: false });
+  assert.deepEqual(c.problems, [], 'every file in assets/tex is the file its record describes');
+  console.log(`textures: nine tiles, ${r.total} bytes together (cap ${TILES_MAX_TOTAL}); leather ${r.measured['leather-green.avif'].avg}, brass ${r.measured['metal-brass.avif'].avg}`);
+});
+
+test('the tile check catches a picture that does not wrap, a paper that is too strong and a tile over its cap', async () => {
+  const w = 512;
+  const ramp = Buffer.alloc(w * w);
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) ramp[y * w + x] = 150 + Math.round((x / w) * 100);
+  const m = await measure(sharp, await sharp(ramp, { raw: { width: w, height: w, channels: 1 } }).png().toBuffer());
+  assert.ok(m.seam > 1.5 && m.seamStep > 1, 'a left-to-right ramp has a seam where it wraps');
+  const f = faults('paper-fine.avif', TILES['paper-fine'], m, 5000).join('\n');
+  assert.match(f, /the edges do not meet/);
+  assert.ok(faults('paper-fine.avif', TILES['paper-fine'], m, 5000).length >= 2, 'and it is far too strong for paper');
+  const flat = await measure(sharp, await sharp({ create: { width: w, height: w, channels: 3, background: '#fcfcfc' } }).png().toBuffer());
+  assert.ok(faults('paper-fine.avif', TILES['paper-fine'], flat, TILES['paper-fine'].cap + 1).some((p) => /bytes/.test(p)), 'a tile over its cap is a fault');
+});
+
+test('textures.py makes the same nine masters again, each of which wraps', { skip: PY ? false : NO_PY, timeout: 240000 }, async () => {
+  const out = mkdtempSync(path.join(tmpdir(), 'tex-'));
+  const r = spawnSync(PY, [path.join(ALLPOL, 'tools/tex/textures.py'), out], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  for (const [id, t] of Object.entries(TILES)) {
+    const f = path.join(out, `${id}.png`);
+    assert.ok(existsSync(f), `${id}.png`);
+    const m = await measure(sharp, readFileSync(f));
+    assert.equal(m.w, t.px);
+    assert.ok(!(m.seam > 1.5 && m.seamStep > 1), `${id} master has a seam (${m.seam.toFixed(2)})`);
+    const shipped = await measure(sharp, readFileSync(path.join(ASSETS, 'tex', `${id}.avif`)));
+    for (let i = 0; i < 3; i++) assert.ok(Math.abs(m.mean[i] - shipped.mean[i]) < 2.5, `${id}: the committed tile is this script's output (channel ${i}: ${m.mean[i].toFixed(1)} against ${shipped.mean[i].toFixed(1)})`);
+  }
+});
+
+test('treat.py: the grade keeps the size and bakes no grain, the file print is a 4:5 one-channel print with a white border, the halftone is one channel at the asked width', { skip: PY ? false : NO_PY, timeout: 240000 }, async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'treat-'));
+  const src = path.join(dir, 'src.png');
+  // a soft colour picture: sky over ground with a bright window, enough for the curves to act on
+  const W = 900, H = 600, px = Buffer.alloc(W * H * 3);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 3, sky = y < 330, hot = Math.hypot(x - 450, y - 250) < 60;
+    px[i] = hot ? 250 : sky ? 90 + y / 6 : 70 + (x % 97) / 3; px[i + 1] = hot ? 245 : sky ? 120 + y / 6 : 60 + (y % 53) / 2; px[i + 2] = hot ? 235 : sky ? 190 : 40;
+  }
+  await sharp(px, { raw: { width: W, height: H, channels: 3 } }).blur(3).png().toFile(src);
+  const T = path.join(ALLPOL, 'tools/art/treat.py');
+  const run = (...a) => { const r = spawnSync(PY, ['-I', T, ...a], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout; };
+
+  run('grade', src, path.join(dir, 'g.png'));
+  const g = await sharp(path.join(dir, 'g.png')).metadata();
+  assert.deepEqual([g.width, g.height, g.channels], [W, H, 3]);
+  const gs = await sharp(path.join(dir, 'g.png')).stats();
+  assert.ok(gs.channels.every((c) => c.min >= 8), 'film blacks never reach black');
+  assert.ok(gs.channels[2].max <= 240, 'highlights are warm: blue never reaches white');
+  run('grade', src, path.join(dir, 'g2.png'));
+  assert.ok(readFileSync(path.join(dir, 'g.png')).equals(readFileSync(path.join(dir, 'g2.png'))), 'the same picture grades to the same bytes');
+  // no grain is baked: a flat patch of sky stays flat
+  const patch = await statsOf(sharp(path.join(dir, 'g.png')).extract({ left: 40, top: 150, width: 24, height: 4 }).greyscale());
+  assert.ok(patch.channels[0].stdev < 1.5, `grain is a live layer and is not baked (deviation ${patch.channels[0].stdev.toFixed(2)})`);
+
+  for (const [size, w, h] of [['512x640', 512, 640], ['256x320', 256, 320]]) {
+    const out = path.join(dir, `fp-${w}.png`);
+    run('fileprint', src, out, '--eyes', '0.5,0.4', '--head', '0.9', '--size', size);
+    const m = await sharp(out).metadata();
+    assert.deepEqual([m.width, m.height, m.channels], [w, h, 1], 'a file print is 4:5 and one channel');
+    const b = Math.round(w * 0.04);
+    const edge = await statsOf(sharp(out).extract({ left: 0, top: 0, width: w, height: b - 1 }));
+    assert.ok(edge.channels[0].min >= 240 && edge.channels[0].stdev < 0.5, 'a white border of 4 per cent');
+    const inner = await statsOf(sharp(out).extract({ left: b + 2, top: b + 2, width: w - 2 * b - 4, height: h - 2 * b - 4 }));
+    assert.ok(inner.channels[0].min >= 5 && inner.channels[0].max <= 250, 'a print reaches neither black nor white');
+  }
+  const bad = spawnSync(PY, ['-I', T, 'fileprint', src, path.join(dir, 'x.png'), '--eyes', '0.5,0.4', '--head', '0.9', '--size', '500x500'], { encoding: 'utf8' });
+  assert.notEqual(bad.status, 0); assert.match(bad.stderr, /4:5/);
+
+  for (const w of [716, 600]) {
+    const out = path.join(dir, `h-${w}.png`);
+    run('halftone', src, out, '--width', String(w));
+    const m = await sharp(out).metadata();
+    assert.deepEqual([m.width, m.channels], [w, 1], 'a halftone is baked at the asked width, one channel');
+    const s = await sharp(out).stats();
+    assert.ok(s.channels[0].stdev > 40, 'it is dots, not grey');
+    assert.ok(s.channels[0].min >= 15, 'ink is not quite black');
+  }
+  const up = spawnSync(PY, ['-I', T, 'halftone', src, path.join(dir, 'x.png'), '--width', '1200'], { encoding: 'utf8' });
+  assert.notEqual(up.status, 0); assert.match(up.stderr, /not enlarged/);
+});
+
+test('commons_import.py reads a licence only as the source states it and refuses the rest (offline self-test)', { skip: spawnSync('python3', ['--version']).status === 0 ? false : 'skipped: no python3 on this machine (see SETUP.md)' }, () => {
+  const tool = path.join(ALLPOL, 'tools/art/commons_import.py');
+  const r = spawnSync('python3', [tool, '--self-test'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /self-test: \d+ licence cases, 0 wrong/);
+  const src = readFileSync(tool, 'utf8');
+  assert.match(src, /^UA = 'Mozilla\/5\.0 \(compatible; asset-research\/1\.0\)'$/m, 'the generic User-Agent');
+  assert.match(src, /MIN_INTERVAL = max\(7\.0,/, 'never under seven seconds between requests');
+  assert.doesNotMatch(src, /allpol|whip|github|@[a-z0-9-]+\.[a-z]{2,}/i, 'nothing in the tool names the project or a contact');
+  const inside = spawnSync('python3', [tool, '/dev/null', path.join(ASSETS, 'gen')], { encoding: 'utf8' });
+  assert.notEqual(inside.status, 0); assert.match(inside.stderr, /outside the repository/);
+});

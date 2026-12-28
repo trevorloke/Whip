@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""The three picture treatments (style bible 2, section 6.1). Paths are arguments; nothing is read from the
+directory a picture sits in. Run with -I when the picture is a download.
+
+  python3 -I tools/art/treat.py grade     IN OUT.png [--width W] [--grain 0] [--vignette 0.15] [--halation 0.55]
+  python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04]
+  python3 -I tools/art/treat.py halftone  IN OUT.png --width W [--pitch 5] [--angle 45] [--paper '#D9D2BE']
+
+grade      The colour slide: one grade for every place, whatever its source. Levels, a half-way white balance and a
+           common saturation bring the sources together; then halation, a little softness, the stock's three curves
+           (blacks that never reach black, warm highlights, slate-blue shadows), muted dyes and a slight fall-off of
+           light. Grain is a live layer in the game and is not baked (it doubles a plate's size): --grain is 0.
+fileprint  The file print: every portrait becomes the same object. A 4:5 crop with the eyes on the upper third
+           (--eyes: the point between the eyes, as fractions of the source; --head: the height of the crop as a
+           fraction of the source's height), panchromatic grey, one tone curve, light grain, a white border of 4 per
+           cent. One channel. Write 512x640, then again with --size 256x320.
+halftone   A newspaper cut: a 45-degree round-dot screen worked out at four times the size and averaged down, an
+           unsharp mask before screening, ink held between 5 and 92 per cent, dot gain and an uneven impression.
+           Bake it at exactly twice the column width (--width 1200 for a 600 px column, 716 for a phone's 358) and
+           never let a browser resize it. --pitch is the dot spacing in baked pixels (5 is the tested value: an
+           85-line screen on a cut about 2.8 inches wide baked at 1200). One channel, white paper: the page's stock
+           shows through when the picture is multiplied over it. --paper bakes a flat stock colour in instead.
+
+Output is PNG (lossless): tools/art/import.mjs does the encoding. Needs numpy and Pillow only.
+"""
+import argparse
+import sys
+
+import numpy as np
+from PIL import Image
+
+LUMA = np.array([0.2126, 0.7152, 0.0722])
+
+
+def blur(a, sigma):
+    """Gaussian blur with mirrored edges, done in the frequency domain (fast for the wide blurs halation needs)."""
+    if sigma <= 0:
+        return a
+    if a.ndim == 3:
+        return np.stack([blur(a[..., i], sigma) for i in range(a.shape[2])], -1)
+    pad = int(min(max(3 * sigma + 1, 2), min(a.shape) - 1))
+    b = np.pad(a, pad, mode='reflect')
+    ky = np.fft.fftfreq(b.shape[0])[:, None]
+    kx = np.fft.rfftfreq(b.shape[1])[None, :]
+    g = np.exp(-2 * (np.pi * sigma) ** 2 * (kx * kx + ky * ky))
+    out = np.fft.irfft2(np.fft.rfft2(b) * g, s=b.shape)
+    return out[pad:-pad, pad:-pad]
+
+
+def load(path, width=None):
+    im = Image.open(path)
+    im.load()
+    im = im.convert('RGB')
+    if width and width != im.width:
+        if width > im.width:
+            raise SystemExit('%s is %d px wide: it is not enlarged to %d' % (path, im.width, width))
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+    return np.asarray(im, float) / 255
+
+
+def luma(a):
+    return a @ LUMA
+
+
+def curve(x, pts):
+    xs, ys = zip(*pts)
+    return np.interp(x, xs, ys)
+
+
+def save(a, path, grey=False):
+    px = (np.clip(a, 0, 1) * 255).round().astype(np.uint8)
+    Image.fromarray(px, 'L' if grey else 'RGB').save(path, optimize=True)
+
+
+# ---------------------------------------------------------------- the colour slide
+def grade(a, seed=1979, grain=0.0, halation=0.55, vignette=0.15):
+    h, w, _ = a.shape
+    rng = np.random.default_rng(seed)
+    # 1. bring every source to the same starting point: levels, half-way grey-world balance, common saturation
+    lo, hi = np.percentile(luma(a), [0.6, 99.4])
+    a = np.clip((a - lo) / max(hi - lo, 1e-3), 0, 1)
+    means = a.reshape(-1, 3).mean(0)
+    a = np.clip(a * (1 + 0.5 * (means.mean() / np.maximum(means, 1e-3) - 1))[None, None, :], 0, 1)
+    L = luma(a)[..., None]
+    sat = np.abs(a - L).mean()
+    a = np.clip(L + (a - L) * np.clip(0.085 / max(sat, 1e-3), 0.55, 1.25), 0, 1)
+    lin = a ** 2.2
+    # 2. halation: bright light scatters back through the film base and exposes the red layer round the highlights
+    hot = np.clip((luma(lin) - 0.55) / 0.45, 0, 1) ** 2
+    glow = blur(hot, w * 0.012) * 0.7 + blur(hot, w * 0.004) * 0.3
+    lin = lin + glow[..., None] * np.array([1.0, 0.33, 0.10])[None, None, :] * halation
+    lin = lin + blur(hot, w * 0.03)[..., None] * 0.06            # bloom from the lens, neutral and wide
+    a = np.clip(lin, 0, 4) ** (1 / 2.2)
+    # 3. what a lens and film of the time resolved
+    a = blur(a, w / 1280 * 0.75)
+    # 4. the stock: a toe that never reaches black, a long shoulder, warm highlights, slate-blue shadows
+    r = curve(a[..., 0], [(0, 0.055), (0.12, 0.13), (0.30, 0.31), (0.55, 0.62), (0.78, 0.86), (1.0, 0.965), (1.6, 0.99)])
+    g = curve(a[..., 1], [(0, 0.060), (0.12, 0.135), (0.30, 0.30), (0.55, 0.585), (0.78, 0.82), (1.0, 0.94), (1.6, 0.97)])
+    b = curve(a[..., 2], [(0, 0.075), (0.12, 0.15), (0.30, 0.29), (0.55, 0.52), (0.78, 0.73), (1.0, 0.86), (1.6, 0.90)])
+    a = np.stack([r, g, b], -1)
+    M = np.array([[1.06, -0.04, -0.02], [-0.03, 1.00, 0.03], [-0.02, 0.08, 0.94]])   # dye crosstalk: muted, greens lean olive
+    a = np.clip(a @ M.T, 0, 1)
+    L = luma(a)[..., None]
+    a = L + (a - L) * 0.90
+    # 5. grain, only when asked for: clumped, strongest in the mid-tones
+    if grain > 0:
+        def gn():
+            return blur(rng.normal(size=(h, w)), w / 1280 * 0.75) * 1.9 + blur(rng.normal(size=(h, w)), w / 1280 * 1.8) * 1.2
+        amp = grain * (0.35 + 1.0 * (4 * L * (1 - L)))
+        a = a + amp * (gn()[..., None] * 0.75 + np.stack([gn(), gn(), gn()], -1) * 0.30)
+    # 6. light falls off towards the corners
+    if vignette > 0:
+        yy, xx = np.mgrid[0:h, 0:w]
+        rr = ((xx / w - 0.5) ** 2 + ((yy / h - 0.5) * h / w) ** 2) / (0.25 + 0.25 * (h / w) ** 2)
+        a = a * (1 - vignette * rr ** 1.3)[..., None]
+    return np.clip(a, 0, 1)
+
+
+# ---------------------------------------------------------------- the file print
+def portrait_box(W, H, eyes, head, ratio=0.8):
+    """The 4:5 box of height head*H that puts the eyes a third of the way down, kept inside the picture."""
+    h = min(head * H, H)
+    w = h * ratio
+    if w > W:
+        w = float(W)
+        h = w / ratio
+    x0 = min(max(eyes[0] * W - w / 2, 0), W - w)
+    y0 = min(max(eyes[1] * H - h / 3, 0), H - h)
+    return int(round(x0)), int(round(y0)), int(round(x0 + w)), int(round(y0 + h))
+
+
+def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7):
+    W, H = size
+    b = int(round(border * W))
+    inner = (W - 2 * b, H - 2 * b)
+    rgb = np.asarray(im.convert('RGB').resize(inner, Image.LANCZOS)).astype(float) / 255.0
+    g = rgb[..., 0] * 0.38 + rgb[..., 1] * 0.50 + rgb[..., 2] * 0.12     # panchromatic film: skin prints light
+    lo, hi = np.percentile(g, 1.5), np.percentile(g, 99.0)
+    g = np.clip((g - lo) / max(hi - lo, 1e-3), 0, 1)
+    med = np.median(g)
+    g = g ** np.clip(np.log(0.46) / np.log(max(med, 1e-3)), 0.6, 1.7)    # one paper grade: every median to the same grey
+    g = 0.5 - np.sin(np.arcsin(1 - 2 * g) / 3)                           # the tone curve
+    g = 0.035 + g * 0.925                                                # a print reaches neither black nor white
+    scale = inner[0] / 216.0                                             # the softening and grain were set on a 256 px print
+    g = blur(g, 0.45 * scale)
+    rng = np.random.default_rng(seed)
+    n = blur(rng.normal(0, 1, g.shape), 0.6 * scale)
+    n = n / max(n.std(), 1e-6) * 0.074                                   # the deviation the tested recipe gave
+    g = np.clip(g + n * grain * (1 - np.abs(2 * g - 1) ** 2), 0, 1)       # light grain, strongest in the mid-tones
+    out = np.full((H, W), 0.955)                                         # the border: the print's own paper white
+    out[b:b + inner[1], b:b + inner[0]] = g
+    return out
+
+
+# ---------------------------------------------------------------- the halftone
+def halftone(a, pitch=5.0, angle=45.0, seed=7):
+    """AM halftone of an RGB picture. Returns the ink coverage, 0 to 1, at the picture's own size."""
+    S = 4
+    h, w, _ = a.shape
+    rng = np.random.default_rng(seed)
+    L = luma(a)
+    lo, hi = np.percentile(L, [1, 99])
+    L = np.clip((L - lo) / max(hi - lo, 1e-3), 0, 1)
+    L = L + 0.6 * (L - blur(L, pitch * 0.8))                              # the engraver's unsharp mask
+    L = np.clip(L, 0, 1) ** 0.85
+    want = 0.05 + 0.87 * (1 - L)                                          # newsprint holds roughly 5 to 92 per cent
+    # the spot function is not evenly distributed, so thresholds are taken on its rank over one period
+    k = np.arange(256) / 256.0
+    cdf = np.sort((0.5 + 0.25 * (np.cos(2 * np.pi * k)[None, :] + np.cos(2 * np.pi * k)[:, None])).ravel())
+    t = np.radians(angle)
+    ct, st = np.cos(t), np.sin(t)
+    ink = np.empty((h, w))
+    xs = (np.arange(w * S) + 0.5)[None, :]
+    step = 48                                                            # rows at a time, to keep the memory small
+    for y0 in range(0, h, step):
+        y1 = min(h, y0 + step)
+        ys = (np.arange(y0 * S, y1 * S) + 0.5)[:, None]
+        u = (xs * ct + ys * st) / (pitch * S)
+        v = (-xs * st + ys * ct) / (pitch * S)
+        spot = 0.5 + 0.25 * (np.cos(2 * np.pi * u) + np.cos(2 * np.pi * v))   # round dots, a checkerboard at half tone, round holes in the shadows
+        rank = np.searchsorted(cdf, spot) / len(cdf)
+        big = np.repeat(np.repeat(want[y0:y1], S, 0), S, 1)
+        ink[y0:y1] = (rank > 1 - big).reshape(y1 - y0, S, w, S).mean((1, 3))
+    ink = np.clip(blur(ink, 0.55) * 1.12, 0, 1)                           # the press: dot gain
+    mott = 0.86 + 0.14 * np.clip(0.5 + blur(rng.normal(size=(h, w)), 1.2) * 1.6, 0, 1)   # an uneven impression
+    return ink * mott
+
+
+def hexrgb(s):
+    s = s.lstrip('#')
+    return np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], float) / 255
+
+
+def pair(s, sep=','):
+    return [float(x) for x in s.split(sep)]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='The colour slide, the file print and the halftone.')
+    sub = ap.add_subparsers(dest='mode', required=True)
+    g = sub.add_parser('grade')
+    g.add_argument('src'); g.add_argument('dst')
+    g.add_argument('--width', type=int); g.add_argument('--grain', type=float, default=0.0)
+    g.add_argument('--vignette', type=float, default=0.15); g.add_argument('--halation', type=float, default=0.55)
+    g.add_argument('--seed', type=int, default=1979)
+    f = sub.add_parser('fileprint')
+    f.add_argument('src'); f.add_argument('dst')
+    f.add_argument('--eyes', required=True, help='x,y of the point between the eyes, fractions of the source')
+    f.add_argument('--head', type=float, required=True, help='height of the crop as a fraction of the source height')
+    f.add_argument('--size', default='512x640'); f.add_argument('--border', type=float, default=0.04)
+    f.add_argument('--grain', type=float, default=0.11); f.add_argument('--seed', type=int, default=7)
+    t = sub.add_parser('halftone')
+    t.add_argument('src'); t.add_argument('dst')
+    t.add_argument('--width', type=int, required=True); t.add_argument('--pitch', type=float, default=5.0)
+    t.add_argument('--angle', type=float, default=45.0); t.add_argument('--paper'); t.add_argument('--seed', type=int, default=7)
+    o = ap.parse_args(argv)
+
+    if o.mode == 'grade':
+        out = grade(load(o.src, o.width), seed=o.seed, grain=o.grain, halation=o.halation, vignette=o.vignette)
+        save(out, o.dst)
+    elif o.mode == 'fileprint':
+        im = Image.open(o.src)
+        im.load()
+        size = tuple(int(x) for x in o.size.split('x'))
+        if abs(size[0] / size[1] - 0.8) > 0.01:
+            raise SystemExit('a file print is 4:5')
+        box = portrait_box(im.width, im.height, pair(o.eyes), o.head)
+        out = fileprint(im.crop(box), size=size, border=o.border, grain=o.grain, seed=o.seed)
+        save(out, o.dst, grey=True)
+        print('crop %d,%d to %d,%d of %dx%d' % (box + (im.width, im.height)))
+    else:
+        ink = halftone(load(o.src, o.width), pitch=o.pitch, angle=o.angle, seed=o.seed)
+        if o.paper:
+            paper, inkc = hexrgb(o.paper), np.array([0.105, 0.10, 0.11])
+            out = paper[None, None, :] * (1 - ink[..., None] * 0.93) + inkc[None, None, :] * ink[..., None] * 0.93
+            save(out, o.dst)
+        else:
+            out = 1 - ink * 0.90                                          # white paper, ink that is not quite black
+            save(out, o.dst, grey=True)
+    print('%s %s %dx%d' % (o.mode, o.dst, out.shape[1], out.shape[0]))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
