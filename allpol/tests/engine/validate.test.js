@@ -198,6 +198,23 @@ test('world_turn: dates are Canadian and a dash is not punctuation', async () =>
   const tight = await check({ week_summary: 'The repairs—nine years late—cost Gander—Twillingate a season.' });
   assert.equal(tight.value.week_summary, 'The repairs, nine years late, cost Gander—Twillingate a season.');
 });
+// Writers of news copy like to open on a place, and the page sets one of its own (ui/news/issues.js).
+test('world_turn: a text that opens on a dateline of its own opens on its first sentence', async () => {
+  const news = 'The Bank of Canada raised its rate on Thursday. Nobody on Park Street was asked.';
+  const leads = ['PETERBOROUGH - ', 'OTTAWA (CP) -- ', 'OTTAWA (CP) — ', 'OTTAWA — ', 'OTTAWA—', 'Ottawa — ', 'Ottawa (CP) - ', 'PETERBOROUGH, Ont. — ', 'MONTRÉAL — ', 'TROIS-RIVIÈRES, Que. (CP) – ', "ST. JOHN'S, Nfld. -- ", 'Sault Ste. Marie - ', 'OTTAWA, June 14 — ', 'OTTAWA, 14 June 1979. '];
+  for (const lead of leads) {
+    const v = await check({ story_1_body: `${lead}${news}\nThe second paragraph stays.`, world_desk: `${lead}${news}`, column: `${lead}${news}` });
+    assert.equal(v.value.story_1_body, `${news}\nThe second paragraph stays.`, lead);
+    assert.equal(v.value.world_desk, news, lead);
+    assert.equal(v.value.column, news, lead);
+  }
+  // two items from the wire, each with its own
+  assert.equal((await check({ world_desk: 'OTTAWA (CP) - The Bank Rate is 11.25 per cent.\nGENEVA (AP) - The oil ministers meet on Tuesday.' })).value.world_desk, 'The Bank Rate is 11.25 per cent.\nThe oil ministers meet on Tuesday.');
+  assert.equal((await check({ world_desk: 'The Bank Rate is 11.25 per cent. GENEVA (Reuter) -- The oil ministers meet on Tuesday.' })).value.world_desk, 'The Bank Rate is 11.25 per cent. The oil ministers meet on Tuesday.');
+  // an ordinary opening is none, whatever stands in capitals in it
+  for (const t of ['The Canadian Press (CP) had it first. The minister had it second.', 'NATO ministers meet in Brussels. Nobody expects a date.', 'CBC News had it first. The minister had it second.', 'Peterborough has waited nine years for the lock.', 'Joe Clark, the Prime Minister, said nothing.', '"OTTAWA is far away," said the lockmaster.']) assert.equal((await check({ story_1_body: t })).value.story_1_body, t);
+});
+
 test('world_turn: characters that cannot be seen are taken out', async () => {
   const v = await check({ world_desk: '\u200b\u202eThe dollar closed\u0007 at 85.4 U.S. cents.\ufeff', week_summary: '\u200b\u2060' });
   assert.ok(v.ok, v.errors.join(';'));

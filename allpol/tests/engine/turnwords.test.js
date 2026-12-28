@@ -640,6 +640,31 @@ test('a reporter\'s own article is never written again by anybody else', async (
   assert.ok(ctx.stories.length >= 1);
 });
 
+test('no story in a paper opens on two datelines, whoever wrote it', async () => {
+  const { S, touch, art } = await import('../../ui/core.js');
+  const { issuesFor } = await import('../../ui/news/issues.js');
+  const datelines = (html) => (html.replace(/<[^>]+>/g, '').match(/\b[A-Z][A-Z .'-]{3,}(?:, Ont\.)?(?: \(CP\))?(?: —| -{1,2}|,|\.)(?= )/g) || []);
+  const openings = (g) => { S.game = g; S.world = g.world; touch(); return issuesFor(g.state.week).flatMap((x) => x.sections[0].articles).map((a) => ({ a, html: art.articlePage(a).match(/<p class="ap-dropcap">(.*?)<\/p>/s)[1] })); };
+  const opens = 'The engineers have put a price on the lock';
+  const g = await twoWeeks({ seed: 7 });
+  gmWith(g, (ctx) => answer(ctx, { story_1_body: `PETERBOROUGH - ${opens}.\nNobody has said who pays.`, story_2_body: `OTTAWA (CP) -- ${opens}.\nNobody has said who pays.`, story_3_body: `MONTRÉAL — ${opens}.\nNobody has said who pays.` }));
+  g.state.player.docs.d1 = { id: 'd1', kind: 'press_release', week: 1, status: 'applied', title: 'The Park Street plant', text: RELEASE, brief: {}, result: { band: 'success', Q: 0.7 } };
+  await g.endWeek();
+  const came = openings(g).filter((x) => x.html.includes(opens));
+  assert.equal(came.length, 3);
+  for (const { html } of came) assert.match(html, new RegExp(`^<b class="ap-dateline">[A-Z .'-]+ — </b>${opens}[.]$`), html);
+  // a reporter files a piece with the place on it: the paper prints it as filed
+  const r = await asPosition('media');
+  r.state.player.docs.n1 = { id: 'n1', kind: 'news_story', week: 1, status: 'applied', title: 'Who pays for the lock', text: `OTTAWA — ${opens}.\n\nNobody in the department would say who pays for it.\n\nThe minister is away until Tuesday.`, brief: {}, result: { band: 'success', Q: 0.7 } };
+  r.state.press.playerStories[1] = [{ docId: 'n1', outletId: 'O-globe', headline: 'Who pays for the lock', quote: null, channel: 'national', week: 1, kind: 'news_story' }];
+  await r.endWeek();
+  const [mine] = openings(r).filter((x) => x.html.includes(opens));
+  assert.ok(mine, 'the reporter\'s own piece is in the paper');
+  assert.deepEqual(datelines(mine.html), ['OTTAWA —'], mine.html);
+  // and every other story keeps the one that the page sets
+  for (const { a, html } of [...openings(g), ...openings(r)]) assert.match(html, /^(?:<b class="ap-dateline">)?[A-Z][A-Z .'-]+ — /, `${a.headline}: ${html.slice(0, 80)}`);
+});
+
 test('nothing of the making of it stays in the save', async () => {
   const g = await twoWeeks();
   gmWith(g, (ctx) => answer(ctx));

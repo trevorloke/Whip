@@ -5,6 +5,7 @@
 // issues, and the player's own words. Presentation only; every number shown comes from the engine.
 import { st, W, rng, who, extra, isoOf } from '../core.js';
 import { firstSentenceOf, skipAddress, lettersCopy, isoLongDate, quotesOf, govParty } from '../bridge.js';
+import { stripLead } from '../../engine/util.js';
 import { partyNames, partyLeaders } from '../kit/board.js';
 import { SCENES } from '../../art/cartoons.js';
 import { liveIssues, partyLine, firstSentence, ministerOnIssue, leaders, officers, callers, issueLabel, lowerLead } from '../forum/chatter.js';
@@ -159,7 +160,8 @@ function article(id, x, { o, fp, r, dateline, week, top, lead = false }) {
     if (ln && x.photo.kind === 'real' && speaks) quotes.push({ who: x.photo, text: firstSentence(ln) });
   }
   return {
-    id, section: lead ? (fr ? 'À la une' : 'Front page') : null, headline: x.headline, deck: x.deck || null, kicker: x.kicker || null, byline: x.byline || reporterOf(o.id), dateline,
+    id, section: lead ? (fr ? 'À la une' : 'Front page') : null, headline: x.headline, deck: x.deck || null, kicker: x.kicker || null, byline: x.byline || reporterOf(o.id),
+    dateline: body[0] && stripLead(body[0]) !== String(body[0]).trim() ? null : dateline, // a reporter's piece may be filed with its own
     date: fp.date, body: body.length ? body : [fr ? 'Rien de neuf sur la Colline.' : 'Nothing new on the Hill.'], photo: x.photo || null, photoCaption: null, // the art adds "Name — role" itself
     quotes, pullQuote: mine ? ownWords(x, body, week, player) : null, threads: threadLinks(week, mine), tags: mine ? ['player'] : [],
   };

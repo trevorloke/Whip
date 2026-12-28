@@ -125,7 +125,7 @@ const PLACE = /^(?!(?:On|In|By|At|As|Since|Until|From|After|Before|The|This|Last
 /** True when the text is a dateline lead: a place in capitals ("OTTAWA", "SAULT STE. MARIE, Ont. —"), or a place and a date ("Peterborough, Ont., 4 June 1979"). */
 const isDatelineLead = (t) => {
   const s = String(t), bare = s.replace(DATE_TAIL, ''), x = bare.replace(/,\s*[A-Z][a-z]{1,5}\.?\s*[—–-]*\s*$/, '').replace(/[\s.,—–()-]+$/g, '');
-  return (/^[A-Z][A-Z .'’()-]{1,40}$/.test(x) && /[A-Z]{3,}/.test(x)) || (bare !== s && PLACE.test(x));
+  return (/^\p{Lu}[\p{Lu} .'’()-]{1,40}$/u.test(x) && /\p{Lu}{3,}/u.test(x)) || (bare !== s && PLACE.test(x));
 };
 /** Split prose into whole sentences, safely. Whitespace is normalized; empty pieces are dropped. */
 export function sentences(text) {
@@ -162,7 +162,7 @@ export function sentences(text) {
 /** The first whole sentence of a text. */
 export const firstSentence = (t) => sentences(t)[0] || '';
 const LEADS = [
-  /^([A-Z][A-Z .'’()-]{1,40}(?:,\s*[A-Z][A-Za-z.]{1,6})?)\s*(?:\(CP\)\s*)?(?:[—–]|-{1,2}|\.)\s+/,
+  /^(\p{Lu}[\p{Lu} .'’()-]{1,40}(?:,\s*\p{Lu}[\p{L}.]{1,6})?)\s*(?:\(CP\)\s*)?(?:[—–]|-{1,2}|\.)\s+/u,
   new RegExp(String.raw`^([A-Z][\w .'’-]{1,40}(?:,\s*[A-Z][A-Za-z.]{1,16})?${DATED})\s*(?:\(CP\)\s*)?(?:[—–:]|-{1,2}|\.)\s+`),
 ];
 /** A sentence without its dateline lead ("SAULT STE. MARIE, Ont. — The mill…" → "The mill…"). */

@@ -4,7 +4,7 @@
 // validate(kind, raw, payload) → { ok, value, errors: [], warnings: [], clamped: [] }
 import { OUTPUT_SCHEMAS, LIMITS, RUBRIC_DIMS, WORLD_WORDS, worldFields } from './gm-schemas.js';
 import { metaLint, realPersonHits, anachronisms, outsideWords, houseStyle, HARD_MISCONDUCT } from './lint.js';
-import { sentences } from './util.js';
+import { sentences, stripLead } from './util.js';
 
 const words = (t) => String(t ?? '').trim().split(/\s+/).filter(Boolean);
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -204,6 +204,13 @@ function deskRules(v, payload, out) {
 const SLACK = 1.2;
 // characters that nobody sees on the page: control codes, joiners, and the marks that turn a line around
 const UNSEEN = /[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
+// The page of a paper sets a dateline itself (ui/news/issues.js), and house style makes a comma of the dash behind one: a
+// text that opens on "PETERBOROUGH - ", "Montréal — " or "OTTAWA (CP) -- " opens on its first sentence instead. The mark of
+// an agency tells a dateline inside a text as well, where the wire brings two items.
+const AGENCY = /(?<=^|\n|[.!?]["”]? )\p{Lu}[\p{L}.'’]+(?:[ -]\p{Lu}[\p{L}.'’]+){0,3}(?:,\s*\p{Lu}[\p{L}.]{1,12})?\s*\((?:CP|AP|UPI|Reuters?)\)\s*(?:[—–:.]|--?)\s*/gu;
+const TOWN = /^(\p{Lu}[\p{L} .'’-]{2,30}?)(?:\s*[—–]|\s+--?(?=\s))\s*(?=["“]?[\p{Lu}\d])/u;
+const flat = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const undated = (line, towns) => { const m = line.match(TOWN); return m && (m[1] === m[1].toUpperCase() || towns.has(flat(m[1]))) ? line.slice(m[0].length) : stripLead(line); };
 /**
  * The end of a turn as the game master writes it (world_turn). The desk has already written every one of these pieces, so
  * a field that is not fit to print is simply taken as not written, and the desk's words stand in its place.
@@ -211,11 +218,13 @@ const UNSEEN = /[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u206
 function turnRules(v, payload, out, world) {
   const asked = new Set(worldFields(payload?.ctx));
   const sent = JSON.stringify(payload?.ctx ?? {}).toLowerCase();
+  const towns = new Set(['Ottawa', ...Object.values(world?.outletById || {}).map((o) => o.city || '')].map(flat));
   const drop = (k, why) => { v[k] = ''; out.warnings.push(`${k}: ${why}; the desk's words stand`); };
   for (const [k, max] of Object.entries(WORLD_WORDS)) {
     let t = v[k].replace(UNSEEN, '').replace(/\*\*|__|^#+\s*/gm, '').trim();
     if (!t) { v[k] = ''; continue; }
     if (!asked.has(k)) { drop(k, 'not asked for'); continue; }
+    if (/^story_\d_body$|^column$|^world_desk$/.test(k)) t = t.normalize('NFC').replace(AGENCY, '').split('\n').map((x, i) => (i && k !== 'world_desk' ? x : undated(x, towns))).join('\n');
     t = houseStyle(t);
     const cap = Math.round(max * SLACK);
     if (words(t).length > cap) {
