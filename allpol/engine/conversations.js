@@ -326,7 +326,8 @@ function promiseMet(state, pr) {
 export function checkPromises(state, world) {
   const p = state.player;
   const out = [];
-  for (const pr of p.promises.filter((x) => x.status === 'open')) {
+  // a word with a source of its own was given at the desk or in a count, and word.js judges it
+  for (const pr of p.promises.filter((x) => x.status === 'open' && !x.src)) {
     if (pr.hoursAtMake == null) {
       const qs = Object.values(p.objCounters || {});
       pr.hoursAtMake = pr.test?.hours ? qs.reduce((s, c) => s + pr.test.hours.reduce((x, a) => x + (c.hours[a] || 0), 0), 0) : 0;

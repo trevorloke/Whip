@@ -11,10 +11,33 @@ import { weekStart, longDate } from './time.js';
 import { cap1, lowerKeep, lowerOpen, sentences, truncWords, words } from './util.js';
 import { DOC_KINDS } from './rules/writing.js';
 import { rngFrom } from './rng.js';
+import { act, because as becauseOf } from './acts.js';
+import { newWeek } from './rules/claims.js';
 
 const PRON = { f: ['she', 'her', 'her'], m: ['he', 'him', 'his'] };
 /** he, him, his; a person whose gender the game does not know is named instead ("Hollis", "them", "their"). */
 const pronouns = (gender, name = '') => PRON[gender] || (/^The /.test(name) ? [lowerOpen(name), 'it', 'its'] : [String(name).split(/\s+/).slice(-1)[0] || 'they', 'them', 'their']);
+/**
+ * The reason from the list of what the player did (acts.js), where there is one. A deed that comes out of how somebody
+ * feels about the player is told by the last thing the player did to that person; a deed that answers one act keeps its
+ * own words, and carries the act that it answers. A game with the old rules keeps no such list, and nothing changes.
+ */
+const FEELS = new Set(['beat', 'move']);
+function fromActs(state, wk, d) {
+  if (!newWeek(state) || !d.id) return null;
+  const x = (d.ref && becauseOf(state, d.id, { ref: d.ref, until: wk })) || (FEELS.has(d.kind) && becauseOf(state, d.id, { since: wk - 26, until: wk }, { him: pronouns(d.gender, d.name)[1] })) || null;
+  if (!x) return null;
+  const { line, ...a } = x;
+  return { act: a, ...(FEELS.has(d.kind) ? { because: [line, ...d.because].slice(0, 2) } : {}) };
+}
+/** What the player did this week that somebody is about to answer, written down before the answers are gathered. */
+export function weekActs(state, { promises = [], lapsed = [] } = {}) {
+  if (!newWeek(state)) return;
+  for (const r of promises) { const pr = (state.player.promises || []).find((x) => x.id === r.id); if (pr && ['kept', 'tried', 'broken'].includes(r.kind)) act(state, pr.to, { k: r.kind, n: matter(pr.text), ref: pr.id }); }
+  for (const s of lapsed) act(state, typeof s.from === 'string' ? s.from : s.from?.id, { k: 'left', n: null, ref: s.id });
+}
+/** The text of a promise as a matter: "Attend the vote" is not one, and stands in inverted commas. */
+const matter = (t) => (t ? `"${lowerOpen(String(t).replace(/[."\s]+$/, '').replace(/"/g, '\''))}"` : null);
 /** An outlet's name in a sentence: "the Toronto Sun", "The Globe and Mail", "Le Devoir", "CBC Television". */
 export const thePaper = (name) => (!name ? 'the paper' : /^(?:The|Le|La)\s|^(?:L['’]|CBC|CTV|Radio|Maclean|Saturday Night|Southam|Alberta Report)/.test(name) ? name : `the ${name}`);
 const dayOf = (wk) => longDate(weekStart(wk), false).replace(/ \d{4}$/, '');
@@ -164,11 +187,11 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
     const pr = (p.promises || []).find((x) => x.id === r.id);
     if (!pr) continue;
     const what = lowerOpen(pr.text || 'a favour');
-    add(pr.to, 'promise', r.kind === 'broken' ? 9 : 8, ({ him }) => ({ did: r.kind === 'broken' ? 'will remember that you broke your word' : 'will remember that you kept your word', because: [`you promised ${him}: ${what}`, r.kind === 'broken' ? `it was due by the week of ${dayOf(pr.due ?? wk)} and it was not done` : 'it was done in time'] }));
+    add(pr.to, 'promise', r.kind === 'broken' ? 9 : 8, ({ him }) => ({ did: r.kind === 'broken' ? 'will remember that you broke your word' : 'will remember that you kept your word', ref: pr.id, because: [`you promised ${him}: ${what}`, r.kind === 'broken' ? `it was due by the week of ${dayOf(pr.due ?? wk)} and it was not done` : 'it was done in time'] }));
   }
   for (const s of lapsed) {
     const from = typeof s.from === 'string' ? s.from : s.from?.id;
-    add(from, 'call', s.gatekeeper ? 6.5 : 5.5, ({ he }) => ({ did: s.aide?.held ? 'is still waiting for your call' : GIVEN_UP, because: [`${he} left word because ${he} ${wantedOf(s.purpose)}`, s.aide?.held ? 'your office sent a polite reply, and you never followed it' : 'you never called back'] }));
+    add(from, 'call', s.gatekeeper ? 6.5 : 5.5, ({ he }) => ({ did: s.aide?.held ? 'is still waiting for your call' : GIVEN_UP, ref: s.id, because: [`${he} left word because ${he} ${wantedOf(s.purpose)}`, s.aide?.held ? 'your office sent a polite reply, and you never followed it' : 'you never called back'] }));
   }
   for (const m of moves) if (m.action === 'undermine_rival' && m.target === p.id) add(m.npc_id, 'move', 6, ({ he }) => ({ did: 'has been talking you down in the lobby', because: [(p.position || 'mp') === 'mp' ? `${he} is after the same promotion as you` : `${he} counts you as a rival`] }));
   // who printed the player: the writer of a page that leads on the player, with the line that was quoted
@@ -210,7 +233,7 @@ export function weekDeeds(state, world, { promises = [], lapsed = [], moves = []
   const best = [...(applause?.received || [])].sort((a, b) => b.count - a.count)[0];
   if (best?.count >= 3 && best.names?.[0]) { const id = world._npcByName?.[best.names[0]]?.id || Object.values(world.npcs || {}).find((n) => n.name === best.names[0])?.id; add(id, 'applause', 2.5, () => ({ did: `said "Hear, hear!" to your ${lowerKeep(best.kind || 'speech')}`, because: [`it was one of the first of ${best.count}`] })); }
   for (const o of state.openersNext || []) if (o.kind !== 'callback') add(o.from, 'next', o.kind === 'whip' ? 3.5 : 3, ({ he }) => ({ did: 'has left word at your office', because: [`${he} ${wantsOf(o.purpose)}`] }));
-  return out.map((x) => ({ ...x, week: wk }));
+  return out.map(({ ref, ...x }) => ({ ...x, week: wk, ...fromActs(state, wk, { ...x, ref }) }));
 }
 // a call that nobody returned: the caller has done with it, unless there is a new letter from the same person
 const GIVEN_UP = 'will not be the first to call again';
