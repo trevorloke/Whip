@@ -1,35 +1,55 @@
-/* AllPol: the print look ("Period Print with a Big Board"). Loaded after app.css, life.css and convention.css.
-   Everything the player reads or handles is a piece of 1979 printed matter lying on one quiet sheet.
+/* AllPol: the tokens and the grounds of "On the Record" (design/STYLE-2.md, sections 1 to 3). Loaded after app.css,
+   life.css and convention.css; material.css gives the grounds their materials (leather, paper, shadow, brass).
 
-   THREE GROUNDS. Every component stands on exactly one and takes BOTH its background and its text from that
+   FOUR LAYERS. Every component stands on exactly one ground and takes BOTH its background and its text from that
    ground's tokens, never by inheritance:
-     CHROME  .g-chrome  --p-*  the sheet the game is printed on (day edition, or the night desk)
-     STOCK   .g-stock   --a-*  a paper artefact: always dark ink on light paper, in both looks
-     STUDIO  .g-studio  --s-*  broadcast and results: always dark, the same in both looks
-   Inside a stock or a studio the chrome tokens are re-pointed at that ground, so a key, a link or a chip placed
-   there reads correctly without a rule of its own. No rule may set a background without setting a colour.
-   Every pair below is held to WCAG AA by tests/art/tokens.test.js (ratios in brackets: text on that ground). */
+     DESK    body       --d-*  green leather by day, the same leather in shadow under the lamp: labels only
+     SHEET   .g-chrome  --p-*  the page a screen's words sit on: light paper and dark ink in BOTH looks
+     STOCK   .g-stock   --a-*  a paper artefact: always dark ink on light paper, a little warmer under the lamp
+     STUDIO  .g-studio  --s-*  a television picture: always dark, the same in both looks
+   :root states the sheet's values (and tests/art/tokens.test.js reads them there); <body> is the desk, so anything
+   not lying on a sheet or a stock is a light label on leather; .g-rail is the solid rail under a shot.
+   Inside every ground the --p-* names are re-pointed at that ground, so a key, a link or a chip placed there reads
+   correctly without a rule of its own. No rule may set a background without setting a colour.
+   data-look keeps its two values: "poster" is Daylight, "night" is Lamplight.
+   Every pair below is held to its floor by tests/art/tokens.test.js (ratios in brackets: day / lamp). */
 
 /* ============================================================ 1. tokens */
 :root {
-  /* chrome, day edition */
-  --p-paper: #EEE7D6; --p-bond: #FBF8EF; --p-sunk: #E3DAC4;
-  --p-ink: #1B1A17;      /* 14.1 paper, 16.4 bond, 12.5 sunk */
-  --p-ink2: #544E45;     /* 6.7 / 7.8 / 5.9 */
-  --p-rule: #857C68;     /* 3.35 paper, 3.9 bond: hairlines and input borders only, never text */
-  --p-red: #B3201A;      /* 5.4 / 6.3 / 4.8 */
-  --p-redfill: #C8281E; --p-on-redfill: #FFFFFF; /* 5.6 */
-  --p-blue: #1D3F8F;     /* links and the focus ring: 7.9 / 9.2 / 7.0 */
-  --p-green: #1E5B3A;    /* 6.5 / 7.6 / 5.8 */
+  /* the sheet (bond) in daylight */
+  --p-paper: #FBF8EF; --p-bond: #FBF8EF; --p-sunk: #EFE9DA; /* the sheet, a card on it, a sunk well */
+  --p-ink: #1B1A17;      /* 16.4 on the sheet, 14.4 in a well (13.2 / 11.5 by lamp) */
+  --p-ink2: #4A453D;     /* 8.9 / 7.8 (7.2 / 6.3) */
+  --p-rule: #7A715E;     /* 4.5 (3.7): lines and input borders only, never text */
+  --p-red: #8F1712;      /* 8.6 / 7.5 (6.9 / 6.1) */
+  --p-redfill: #C8281E; --p-on-redfill: #FFFFFF; /* 5.6: the one red act */
+  --p-blue: #1D3F8F;     /* links and the focus ring: 9.2 / 8.1 (7.4 / 6.4) */
+  --p-green: #1E5B3A;    /* 7.6 / 6.7 (6.1 / 5.3) */
   --p-gold: #D9A62B; --p-on-gold: #1B1A17; /* a fill only, with ink (7.8); never text on paper */
-  --p-goldtext: #6F4A05; /* where the old look wrote in gold on paper: 6.4 / 7.4 / 5.7 */
-  --p-on-ink: #EEE7D6;   /* the selected state: ink fill, paper text (14.1) */
+  --p-goldtext: #6F4A05; /* gold lettering on paper: 7.4 / 6.5 (6.0 / 5.2) */
+  --p-on-ink: #FBF8EF;   /* the selected state: ink fill, paper text (16.4) */
   /* the ink fill as a ground of its own (a selected choice, an ink bar): what stands on it */
   --i-paper: #1B1A17; --i-bond: #2A2823; --i-ink: #EEE7D6; --i-ink2: #CFC7B5; --i-rule: #8F8778; --i-red: #FF9086; --i-blue: #A3C0F5; --i-green: #8ED6A6; --i-goldtext: #E2B13C;
 
+  /* the desk: green leather in daylight. Labels of at most two lines stand on it, never running text */
+  --d-desk: #1E3A2B; --d-raise: #234132; --d-sunk: #172C21;
+  --d-ink: #F0EADC;      /* label ink: 10.3 (15.8 by lamp) */
+  --d-gilt: #E8CF8A;     /* gilt label: 8.1 (9.6) */
+  --d-dim: #C9C2B0;      /* dim label: 7.0 (9.3) */
+  --d-red: #FF9086;      /* 5.7 (8.7) */
+  --d-link: #A3C0F5;     /* 6.7 (10.3) */
+  --d-green: #8ED6A6;    /* 7.3 (11.2) */
+  --d-rule: #9C8F6A;     /* 3.9 (5.9): lines only */
+  /* the rail: the solid edge under a shot, and the bar the wordmark stands on. The same in both looks */
+  --d-rail: #17140F; --d-rail2: #26221A; --d-rail-ink: #F0EADC; --d-rail-dim: #B9B09D; --d-rail-gold: #E2B13C; /* 15.3, 8.5, 9.3 */
+  /* a desk key: an ivorine cap with cut ink (14.0) */
+  --k-cap: #EFE6D0; --k-cap2: #E2D8BF; --k-ink: #1B1A17;
+  /* brass: cut letters on the plate (7.4 at its light end, 6.1 at its dark end) */
+  --m-brass: #C9A24A; --m-brass2: #B8923F; --m-brass-ink: #1F1606;
+
   /* stocks: the paper an artefact is printed on; ink is the same on all of them */
   --a-ink: #1B1A17; --a-ink2: #4A453D; --a-red: #8F1712; --a-blue: #1D3F8F; --a-green: #17522D; --a-rule: #6B6353;
-  --a-newsprint: #E9E2CF; --a-bond: #FBF8EF; --a-pink: #F4C5CC; --a-manila: #E6CF9C; --a-canary: #F1E6A8;
+  --a-newsprint: #E9E2CF; --a-bond: #FBF8EF; --a-pink: #F4C5CC; --a-manila: #E6CF9C; --a-canary: #F1E6A8; --a-card: #EFE6D0;
   --a-carbon: #2B3A67; --a-on-carbon: #FBF8EF; /* 10.4 */
   /* spot tints behind cuts: ink only on them */
   --a-tint-blue: #9DB7DE; --a-tint-red: #E8A59C; --a-tint-green: #A9C9B0; --a-tint-ochre: #E5C777;
@@ -64,50 +84,84 @@
   /* space, shape, elevation, motion */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
   --r-key: 2px;
-  --lift-1: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55);
-  --lift-2: 0 2px 0 rgba(0, 0, 0, .35), 0 20px 44px -12px rgba(0, 0, 0, .55);
+  /* LIGHT (style bible 3): one light, from the upper left, so every shadow falls down and to the right. Three
+     stacks and no others: a sheet lying flat, a sheet lifted or a stack, an object held above the desk. */
+  --lx: -0.42; --ly: -0.91;
+  --sh-1: 0 0 0 .5px rgba(0, 0, 0, .28), .5px 1px 1px rgba(0, 0, 0, .46), 1.5px 3px 4px rgba(0, 0, 0, .30), 5px 11px 12px -3px rgba(0, 0, 0, .34);
+  --sh-2: 0 0 0 .5px rgba(0, 0, 0, .28), 1px 2px 2px rgba(0, 0, 0, .44), 3px 7px 9px rgba(0, 0, 0, .30), 9px 20px 26px -6px rgba(0, 0, 0, .40);
+  --sh-3: 0 0 0 .5px rgba(0, 0, 0, .30), 2px 4px 5px rgba(0, 0, 0, .40), 7px 15px 20px rgba(0, 0, 0, .34), 16px 36px 54px -10px rgba(0, 0, 0, .55);
+  --lift-1: var(--sh-1); --lift-2: var(--sh-3); /* the older names */
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 :root[data-look="night"] {
-  /* chrome, night desk */
-  --p-paper: #14171B; --p-bond: #1E2228; --p-sunk: #0E1013;
-  --p-ink: #EFE8D8;      /* 14.7 / 13.1 / 15.6 */
-  --p-ink2: #BDB5A4;     /* 8.8 / 7.8 / 9.4 */
-  --p-rule: #7F786A;     /* 4.1 / 3.65 */
-  --p-red: #FF9086;      /* 8.2 / 7.3 */
-  --p-redfill: #C8281E; --p-on-redfill: #FFFFFF;
-  --p-blue: #A3C0F5;     /* 9.8 / 8.7 */
-  --p-green: #8ED6A6;    /* 10.6 / 9.4 */
-  --p-gold: #E2B13C; --p-on-gold: #1B1A17; /* 9.1 as text; ink on it 8.8 */
-  --p-goldtext: #E2B13C;
-  --p-on-ink: #14171B;   /* the selected state: light fill, night text (14.7) */
-  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
-  /* at night the papers are lamp-lit sheets on a dark desk */
-  --a-newsprint: #DCD4BF; --a-bond: #E6E0D0; --a-pink: #E8B5BD; --a-manila: #D8C08C; --a-canary: #E3D896;
-  --party-PC-text: var(--party-PC-text-night); --party-LIB-text: var(--party-LIB-text-night); --party-NDP-text: var(--party-NDP-text-night); --party-SC-text: var(--party-SC-text-night); --party-OTH-text: var(--party-OTH-text-night);
-  --party-PC-mark: var(--party-PC-mark-night); --party-LIB-mark: var(--party-LIB-mark-night); --party-NDP-mark: var(--party-NDP-mark-night); --party-SC-mark: var(--party-SC-mark-night); --party-OTH-mark: var(--party-OTH-mark-night);
-  --party-keyline: 0 solid transparent;
+  /* the sheet under the lamp: still a light sheet, the same inks */
+  --p-paper: #E6E0D0; --p-bond: #E6E0D0; --p-sunk: #D9D2C0; --p-on-ink: #E6E0D0;
+  /* the desk under the lamp: the same leather in shadow, with a warm pool behind the sheets (material.css) */
+  --d-desk: #12100C; --d-raise: #1C1913; --d-sunk: #0B0A07; --d-gilt: #E2B13C; --d-dim: #BDB5A4;
+  --k-cap: #DDD4BE; --k-cap2: #CFC5AC;
+  /* the papers under the lamp */
+  --a-newsprint: #DCD4BF; --a-bond: #E6E0D0; --a-pink: #E8B5BD; --a-manila: #D8C08C; --a-canary: #E3D896; --a-card: #DDD4BE;
 }
 
 /* ============================================================ 2. the grounds
    A ground sets the --p-* tokens for everything standing on it, then repeats the old names (block 3 explains). */
 
-/* CHROME, stated outright (for a chrome island inside another ground) */
+/* DESK: <body>, and anything that says so. Light labels on leather: gilt for a heading, light type for a line,
+   never running text. The ink fill here is the reverse: an ivorine cap with cut ink. */
+body, .g-desk {
+  --p-paper: var(--d-desk); --p-bond: var(--d-raise); --p-sunk: var(--d-sunk);
+  --p-ink: var(--d-ink); --p-ink2: var(--d-dim); --p-rule: var(--d-rule); --p-red: var(--d-red); --p-blue: var(--d-link); --p-green: var(--d-green);
+  --p-gold: var(--d-gilt); --p-goldtext: var(--d-gilt); --p-on-ink: var(--k-ink);
+  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
+}
+/* RAIL: the solid edge under a shot and the bar the wordmark stands on: the same in both looks. */
+.g-rail, .pr-plate {
+  --p-paper: var(--d-rail); --p-bond: var(--d-rail2); --p-sunk: #0E0C09;
+  --p-ink: var(--d-rail-ink); --p-ink2: var(--d-rail-dim); --p-rule: #857C68; --p-red: var(--d-red); --p-blue: var(--d-link); --p-green: var(--d-green);
+  --p-gold: var(--d-rail-gold); --p-goldtext: var(--d-rail-gold); --p-on-ink: var(--k-ink);
+  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
+}
+/* A party's name or mark standing on the leather or the rail takes its light colour (a sheet lying there takes the
+   paper colours back in its own block). <body> itself is left alone, so a paper that never named its ground still
+   reads; the furniture that stands on the desk is named. */
+.g-desk, .g-rail, .pr-plate, .pr-strip, .ui-tabs, .ui-foot {
+  --party-PC-text: var(--party-PC-text-night); --party-LIB-text: var(--party-LIB-text-night); --party-NDP-text: var(--party-NDP-text-night); --party-SC-text: var(--party-SC-text-night); --party-OTH-text: var(--party-OTH-text-night);
+  --party-PC-mark: var(--party-PC-mark-night); --party-LIB-mark: var(--party-LIB-mark-night); --party-NDP-mark: var(--party-NDP-mark-night); --party-SC-mark: var(--party-SC-mark-night); --party-OTH-mark: var(--party-OTH-mark-night);
+  --party-keyline: 0 solid transparent;
+}
+
+/* SHEET (the chrome ground), stated outright: the page column of every screen, and any sheet lying on the desk or
+   inside another ground. Light paper and dark ink in both looks; under the lamp only the paper warms. */
+.g-sheet, .ui-main, .ui-plain, .pr-testcard,
 .g-chrome {
-  --p-paper: #EEE7D6; --p-bond: #FBF8EF; --p-sunk: #E3DAC4; --p-ink: #1B1A17; --p-ink2: #544E45; --p-rule: #857C68; --p-red: #B3201A;
-  --p-blue: #1D3F8F; --p-green: #1E5B3A; --p-gold: #D9A62B; --p-goldtext: #6F4A05; --p-on-ink: #EEE7D6;
+  --p-paper: #FBF8EF; --p-bond: #FBF8EF; --p-sunk: #EFE9DA; --p-ink: #1B1A17; --p-ink2: #4A453D; --p-rule: #7A715E; --p-red: #8F1712;
+  --p-blue: #1D3F8F; --p-green: #1E5B3A; --p-gold: #D9A62B; --p-goldtext: #6F4A05; --p-on-ink: #FBF8EF;
   --i-paper: #1B1A17; --i-bond: #2A2823; --i-ink: #EEE7D6; --i-ink2: #CFC7B5; --i-rule: #8F8778; --i-red: #FF9086; --i-blue: #A3C0F5; --i-green: #8ED6A6; --i-goldtext: #E2B13C;
   --party-PC-text: var(--party-PC-text-day); --party-LIB-text: var(--party-LIB-text-day); --party-NDP-text: var(--party-NDP-text-day); --party-SC-text: var(--party-SC-text-day); --party-OTH-text: var(--party-OTH-text-day);
   --party-PC-mark: var(--party-PC-fill); --party-LIB-mark: var(--party-LIB-fill); --party-NDP-mark: var(--party-NDP-fill); --party-SC-mark: var(--party-SC-fill); --party-OTH-mark: var(--party-OTH-fill);
   --party-keyline: 1.5px solid var(--p-ink);
+  --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
+  --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
+  --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
+  --u-line: 1px solid var(--p-rule);
+  --ap-bg: var(--p-paper); --ap-panel: var(--p-bond); --ap-panel2: var(--p-sunk); --ap-line: var(--p-rule); --ap-text: var(--p-ink); --ap-dim: var(--p-ink2);
+  --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
 }
+:root[data-look="night"] .g-sheet, :root[data-look="night"] .ui-main, :root[data-look="night"] .ui-plain, :root[data-look="night"] .pr-testcard,
 :root[data-look="night"] .g-chrome {
-  --p-paper: #14171B; --p-bond: #1E2228; --p-sunk: #0E1013; --p-ink: #EFE8D8; --p-ink2: #BDB5A4; --p-rule: #7F786A; --p-red: #FF9086;
-  --p-blue: #A3C0F5; --p-green: #8ED6A6; --p-gold: #E2B13C; --p-goldtext: #E2B13C; --p-on-ink: #14171B;
-  --i-paper: #EFE8D8; --i-bond: #FBF8EF; --i-ink: #14171B; --i-ink2: #45413A; --i-rule: #6B6353; --i-red: #9E1B15; --i-blue: #1D3F8F; --i-green: #17522D; --i-goldtext: #5F3F04;
-  --party-PC-text: var(--party-PC-text-night); --party-LIB-text: var(--party-LIB-text-night); --party-NDP-text: var(--party-NDP-text-night); --party-SC-text: var(--party-SC-text-night); --party-OTH-text: var(--party-OTH-text-night);
-  --party-PC-mark: var(--party-PC-mark-night); --party-LIB-mark: var(--party-LIB-mark-night); --party-NDP-mark: var(--party-NDP-mark-night); --party-SC-mark: var(--party-SC-mark-night); --party-OTH-mark: var(--party-OTH-mark-night);
-  --party-keyline: 0 solid transparent;
+  --p-paper: #E6E0D0; --p-bond: #E6E0D0; --p-sunk: #D9D2C0; --p-on-ink: #E6E0D0;
 }
 
 /* STOCK: bond unless a .stock--* names the paper. The art kit's artefacts stand on a stock without saying so, so
@@ -115,7 +169,8 @@
 .g-stock, .ap-paper, .ap-hansard, .ap-pollbox, .ap-slip, .ap-diary, .ap-rolodex, .ap-cartoon, .ap-radio, .ap-letterhead, .ap-env,
 .ap-chrome--note, .ap-chrome--letter, .ap-chrome--telex, .ap-convo--note .ap-convo-body, .ap-convo--letter .ap-convo-body,
 .ap-convo, .ap-chat.is-mine .ap-chat-bubble,
-article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui-hpaper, .ui-datecard, .ui-toast, .ap-toast {
+article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui-hpaper, .ui-datecard, .ui-toast, .ap-toast,
+.ui-layout > .ui-side, .ui-side.pr-drawer, .pr-railbar, .ui-more {
   --stock: var(--a-bond);
   --p-paper: var(--stock); --p-bond: var(--a-bond); --p-sunk: var(--stock);
   --p-ink: var(--a-ink); --p-ink2: var(--a-ink2); --p-rule: var(--a-rule); --p-red: var(--a-red); --p-blue: var(--a-blue); --p-green: var(--a-green);
@@ -136,6 +191,7 @@ article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui
 .stock--pink, .ap-slip { --stock: var(--a-pink); }
 .stock--manila, article.ui-card, .ap-env, .ap-chat.is-mine .ap-chat-bubble { --stock: var(--a-manila); }
 .stock--canary, .ui-wire, .ui-toast, .ap-chrome--telex { --stock: var(--a-canary); }
+.stock--card, .ui-layout > .ui-side, .ui-side.pr-drawer, .pr-railbar, .ui-more { --stock: var(--a-card); }
 /* party colours never carry a name on pink or manila: ink there */
 .stock--pink, .stock--manila, .ap-slip, article.ui-card, .ap-env, .ap-chat.is-mine .ap-chat-bubble { --party-PC-text: var(--a-ink); --party-LIB-text: var(--a-ink); --party-NDP-text: var(--a-ink); --party-SC-text: var(--a-ink); --party-OTH-text: var(--a-ink); }
 /* carbon copy: the one dark stock, bond-coloured type */
@@ -159,8 +215,8 @@ article.ui-card, .ui-waitcard, .ui-wait, .ui-cartoon, .ui-wire, .ui-suggest, .ui
   --ap-gold: var(--p-goldtext); --ap-gold2: var(--p-goldtext); --ap-red: var(--p-red); --ap-green: var(--p-green);
 }
 
-/* INK: the ink fill as a ground. A chosen option, the current step, an ink bar: light type on ink by day, the
-   reverse at night; on a stock it is always the dark fill. One list, so "selected" looks the same everywhere. */
+/* INK: the ink fill as a ground. A chosen option, the current step, an ink bar: light type on ink on every
+   paper in both looks; on the desk and the rail it is the reverse, an ivorine cap. One list, so "selected" looks the same everywhere. */
 .g-ink,
 .ui-pill.is-on, .ui-pill[aria-pressed="true"], .ui-opt.is-on, .ui-rlist li.is-on, .ui-steps .is-on a, .ui-party.is-on,
 label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked), .ui-people-pick li.is-on button, .ui-subtabs a.is-on,
@@ -182,7 +238,7 @@ label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked), .ui-people-pick
    app.css (--u-*) and art.css (--ap-*, the paper constants) keep their variable names; their values now come from
    the ground they stand on. A custom property that refers to another is worked out where it is declared, so the
    old names are declared again on every ground (the stock, studio and ink blocks above repeat this list). */
-:root, :root[data-look="night"], .g-chrome {
+:root {
   --u-paper: var(--p-paper); --u-paper2: var(--p-sunk); --u-card: var(--p-bond); --u-card2: var(--p-sunk);
   --u-text: var(--p-ink); --u-dim: var(--p-ink2); --u-edge: var(--p-ink); --u-on-edge: var(--p-on-ink);
   --u-red-text: var(--p-red); --u-green-text: var(--p-green); --u-link: var(--p-blue); --u-gold: var(--p-gold); --u-stone: var(--p-sunk); --u-sky: var(--p-blue);
@@ -197,16 +253,20 @@ label.ui-comp-kind.is-on, label.ui-comp-kind:has(input:checked), .ui-people-pick
   --pc: var(--party-PC-fill); --lib: var(--party-LIB-fill); --ndp: var(--party-NDP-fill); --sc: var(--party-SC-fill); --oth: var(--party-OTH-fill);
   --newsprint: var(--a-newsprint); --manila: var(--a-manila); --pink-slip: var(--a-pink); --ink: var(--a-ink); --carbon: var(--a-carbon);
 }
-.g-chrome { background-color: var(--p-paper); color: var(--p-ink); }
+.g-chrome, .g-sheet { background-color: var(--p-paper); color: var(--p-ink); }
+.g-rail { background-color: var(--d-rail); color: var(--d-rail-ink); }
 .g-stock { background-color: var(--stock); color: var(--p-ink); }
 .g-studio { background-color: var(--s-bg); color: var(--s-text); }
 
 /* ============================================================ 4. type
    Archivo: all chrome, labels, numerals, studio graphics. Newsreader: everything meant to be read. Courier Prime:
    typed things only. UnifrakturMaguntia: blackletter nameplates of classic broadsheets only. Nothing under 12px. */
-html, body { background-color: var(--p-paper); color: var(--p-ink); font: 400 16px/24px var(--f-sans); font-stretch: 100%; font-variant-numeric: lining-nums tabular-nums; font-optical-sizing: auto; }
+html { background-color: var(--d-desk); }
+body { background-color: transparent; color: var(--p-ink); }
+html, body { font: 400 16px/24px var(--f-sans); font-stretch: 100%; font-variant-numeric: lining-nums tabular-nums; font-optical-sizing: auto; }
 body { background-image: none; }
-*, *::before, *::after { text-shadow: none !important; }
+/* no text-shadow anywhere but the typed-ink class and a television caption (material.css states those two) */
+*:not(.m-typed, .m-typed *, .tube *), *::before, *::after { text-shadow: none !important; }
 h1, h2, h3, h4 { color: inherit; letter-spacing: 0; }
 h1 { font: 900 32px/36px var(--f-sans); font-stretch: 108%; letter-spacing: -.01em; margin: 0 0 8px; }
 h2 { font: 800 22px/28px var(--f-sans); }
@@ -700,3 +760,6 @@ h1[tabindex="-1"]:focus { outline: none; }
 .ui-archive-parl[open] > summary { background: var(--p-ink); color: var(--p-on-ink); }
 .ui-archive-parl[open] > summary .ui-dim { color: var(--p-on-ink); }
 .ui-archive-parl > .ui-chips { margin: 8px 8px 0 0; }
+
+/* An internal poll is set in italic, not faded: at 80 per cent the second ink fell under 4.5:1 on the lamp's paper. */
+.ap-poll-list tr.is-internal { opacity: 1; }

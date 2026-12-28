@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="../ui/styles/desk.css">
 <link rel="stylesheet" href="../ui/styles/motion.css">
 <style>
-  /* The gallery is the review surface: every kit piece on its own ground, on the print look's chrome. */
+  /* The gallery is the review surface: every kit piece on its own ground. The page itself is one sheet (g-chrome). */
   :root { --ap-serif: var(--f-read); --ap-sans: var(--f-sans); --ap-news: var(--f-read); --ap-cond: var(--f-sans); --ap-poster: var(--f-sans); --ap-jost: var(--f-sans); }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--p-paper); color: var(--p-ink); font: 400 16px/24px var(--f-sans); }
@@ -48,12 +48,12 @@
   .g-aside { display: flex; flex-direction: column; gap: 12px; }
   .g-toastbox { min-height: 80px; position: relative; }
   /* a fixed ground re-points the chrome tokens, so a piece shown on it reads as it would in that look */
-  .g-night { --p-paper:#14171B;--p-bond:#1E2228;--p-sunk:#0E1013;--p-ink:#EFE8D8;--p-ink2:#BDB5A4;--p-rule:#7F786A;--p-red:#FF9086;--p-blue:#A3C0F5;--p-green:#8ED6A6;--p-on-ink:#14171B; background: #14171B; color: #EFE8D8; padding: 16px; }
-  .g-night .g-cutname { color: #EFE8D8; }
-  .g-dayg, .g-light { --p-paper:#EEE7D6;--p-bond:#FBF8EF;--p-sunk:#E3DAC4;--p-ink:#1B1A17;--p-ink2:#544E45;--p-rule:#857C68;--p-red:#B3201A;--p-blue:#1D3F8F;--p-green:#1E5B3A;--p-on-ink:#EEE7D6; }
-  .g-dayg { background: #EEE7D6; color: #1B1A17; padding: 16px; }
+  .g-night { --p-paper:#E6E0D0;--p-bond:#E6E0D0;--p-sunk:#D9D2C0;--p-ink:#1B1A17;--p-ink2:#4A453D;--p-rule:#7A715E;--p-red:#8F1712;--p-blue:#1D3F8F;--p-green:#1E5B3A;--p-on-ink:#E6E0D0; background: #E6E0D0; color: #1B1A17; padding: 16px; }
+  .g-night .g-cutname { color: #1B1A17; }
+  .g-dayg, .g-light { --p-paper:#FBF8EF;--p-bond:#FBF8EF;--p-sunk:#EFE9DA;--p-ink:#1B1A17;--p-ink2:#4A453D;--p-rule:#7A715E;--p-red:#8F1712;--p-blue:#1D3F8F;--p-green:#1E5B3A;--p-on-ink:#FBF8EF; }
+  .g-dayg { background: #FBF8EF; color: #1B1A17; padding: 16px; outline: 1px solid var(--p-rule); }
   .g-dayg .g-cell, .g-dayg .g-cutname { color: #1B1A17; }
-  .g-nightdesk { background: #14171B; padding: 16px; --a-newsprint: #DCD4BF; --a-bond: #E6E0D0; --a-pink: #E8B5BD; --a-manila: #D8C08C; --a-canary: #E3D896; }
+  .g-nightdesk { background: #12100C; padding: 16px; --a-newsprint: #DCD4BF; --a-bond: #E6E0D0; --a-pink: #E8B5BD; --a-manila: #D8C08C; --a-canary: #E3D896; }
   .g-cut640 { width: min(100%, 640px); }
   .g-slots { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
   .g-slots figcaption, .g-cutname { font: 700 12px/16px var(--f-sans); padding: 4px 0; color: var(--p-ink); }
@@ -79,10 +79,10 @@
   .g-motion li { padding: 4px 8px; border-left: 6px solid var(--p-ink); background: var(--p-paper); color: var(--p-ink); font: 400 14px/20px var(--f-sans); }
 </style>
 </head>
-<body>
+<body class="g-chrome">
 <header class="g-top g-chrome">
   <h1>AllPol art gallery</h1>
-  <div class="pr-seg" role="group" aria-label="Look"><button type="button" id="g-look-day" aria-pressed="true">Day edition</button><button type="button" id="g-look-night" aria-pressed="false">Night desk</button></div>
+  <div class="pr-seg" role="group" aria-label="Look"><button type="button" id="g-look-day" aria-pressed="true">Daylight</button><button type="button" id="g-look-night" aria-pressed="false">Lamplight</button></div>
   <label><input type="checkbox" id="g-narrow"> 390 wide</label>
   <label><input type="checkbox" id="g-reduce"> Reduce motion</label>
 </header>
@@ -115,9 +115,11 @@ function section(id, title, note, html) {
 const lum = (h) => { const n = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(n.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0); };
 const cr = (a, b) => { const x = lum(a), y = lum(b); return ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(1); };
 const TOK = {
-  day: { paper: '#EEE7D6', bond: '#FBF8EF', sunk: '#E3DAC4', ink: '#1B1A17', ink2: '#544E45', red: '#B3201A', blue: '#1D3F8F', green: '#1E5B3A' },
-  night: { paper: '#14171B', bond: '#1E2228', sunk: '#0E1013', ink: '#EFE8D8', ink2: '#BDB5A4', red: '#FF9086', blue: '#A3C0F5', green: '#8ED6A6' },
+  day: { paper: '#FBF8EF', bond: '#FBF8EF', sunk: '#EFE9DA', ink: '#1B1A17', ink2: '#4A453D', red: '#8F1712', blue: '#1D3F8F', green: '#1E5B3A' },
+  night: { paper: '#E6E0D0', bond: '#E6E0D0', sunk: '#D9D2C0', ink: '#1B1A17', ink2: '#4A453D', red: '#8F1712', blue: '#1D3F8F', green: '#1E5B3A' },
 };
+// the desk: labels on the leather by day and by lamp, and on the rail
+const DESK = [['desk, daylight', '#1E3A2B', ['#F0EADC', '#E8CF8A', '#C9C2B0', '#FF9086', '#A3C0F5']], ['desk, lamplight', '#12100C', ['#F0EADC', '#E2B13C', '#BDB5A4', '#FF9086', '#A3C0F5']], ['rail', '#17140F', ['#F0EADC', '#E2B13C', '#B9B09D', '#FF9086', '#A3C0F5']]];
 const STOCKS = [['newsprint', '#E9E2CF', '#DCD4BF'], ['bond', '#FBF8EF', '#E6E0D0'], ['pink', '#F4C5CC', '#E8B5BD'], ['manila', '#E6CF9C', '#D8C08C'], ['canary', '#F1E6A8', '#E3D896']];
 const STUDIO = [['bg', '#0F1830'], ['bg2', '#18244A'], ['bg3', '#22315F']];
 // a picture made here in the browser (flat shapes, no text) stands in for a generated file, to show a slot with a file
@@ -147,11 +149,12 @@ function withFiles(fn) {
 
 function tokensSection() {
   const sw = (bg, fg, name, code) => `<li><i style="background:${bg};color:${fg}">Aa</i><span><b>${name}</b><code>${code} · ${cr(fg, bg)}:1</code></span></li>`;
-  const chrome = (k) => { const T = TOK[k]; return `<h3 class="g-sub">Chrome, ${k === 'day' ? 'day edition' : 'night desk'}</h3><div class="g-ground" style="background:${T.paper};color:${T.ink}"><ul class="g-sw" style="--p-ink:${T.ink};--p-ink2:${T.ink2};--p-rule:${T.ink2}">${['paper', 'bond', 'sunk'].map((g) => ['ink', 'ink2', 'red', 'blue', 'green'].map((t) => sw(T[g], T[t], `${t} on ${g}`, T[t])).join('')).join('')}</ul></div>`; };
-  const stocks = `<h3 class="g-sub">Stocks: always dark ink on light paper (day ground, then night ground)</h3><div class="g-ground g-dayg"><ul class="g-sw" style="--p-ink:#1B1A17;--p-ink2:#4A453D;--p-rule:#4A453D">${STOCKS.map(([n, d, nn]) => sw(d, '#1B1A17', `${n} (day)`, d) + sw(nn, '#1B1A17', `${n} (night)`, nn)).join('')}${sw('#2B3A67', '#FBF8EF', 'carbon', '#2B3A67')}</ul></div>`;
+  const chrome = (k) => { const T = TOK[k]; return `<h3 class="g-sub">The sheet, ${k === 'day' ? 'daylight' : 'lamplight'}</h3><div class="g-ground" style="background:${T.paper};color:${T.ink}"><ul class="g-sw" style="--p-ink:${T.ink};--p-ink2:${T.ink2};--p-rule:${T.ink2}">${['paper', 'bond', 'sunk'].map((g) => ['ink', 'ink2', 'red', 'blue', 'green'].map((t) => sw(T[g], T[t], `${t} on ${g}`, T[t])).join('')).join('')}</ul></div>`; };
+  const desk = `<h3 class="g-sub">The desk and the rail: labels only (ink, gilt, dim, red, link)</h3>${DESK.map(([n, bg, inks]) => `<div class="g-ground" style="background:${bg};color:${inks[0]}"><ul class="g-sw" style="--p-ink:${inks[0]};--p-ink2:${inks[2]};--p-rule:${inks[2]}">${inks.map((f, i) => sw(bg, f, `${['ink', 'gilt', 'dim', 'red', 'link'][i]} on the ${n}`, f)).join('')}</ul></div>`).join('')}`;
+  const stocks = `<h3 class="g-sub">Stocks: always dark ink on light paper (daylight, then lamplight)</h3><div class="g-ground g-dayg"><ul class="g-sw" style="--p-ink:#1B1A17;--p-ink2:#4A453D;--p-rule:#4A453D">${STOCKS.map(([n, d, nn]) => sw(d, '#1B1A17', `${n} (day)`, d) + sw(nn, '#1B1A17', `${n} (night)`, nn)).join('')}${sw('#2B3A67', '#FBF8EF', 'carbon', '#2B3A67')}</ul></div>`;
   const studio = `<h3 class="g-sub">Studio: the same in both looks</h3><div class="g-studio g-ground"><ul class="g-sw" style="--p-ink:#F5EFE0;--p-ink2:#B9C0D4;--p-rule:#B9C0D4">${STUDIO.map(([n, c]) => ['#F5EFE0', '#B9C0D4', '#F0BD4A', '#FF7A70', '#7FD69A'].map((f) => sw(c, f, `on ${n}`, f)).join('')).join('')}</ul></div>`;
   const type = `<h3 class="g-sub">Type</h3><div class="g-types"><p style="font:900 48px/46px var(--f-sans);font-stretch:112%">Display 48</p><p style="font:900 32px/36px var(--f-sans);font-stretch:108%">Page nameplate 32</p><p style="font:650 26px/30px var(--f-read)">Content title, Newsreader 26</p><p style="font:800 22px/28px var(--f-sans)">Section head 22</p><p style="font:400 17px/27px var(--f-read);max-width:66ch">Reading text, Newsreader 17 on 27: the Member for Peterborough rose on a point of order, and the Speaker heard him out.</p><p style="font:400 16px/24px var(--f-sans)">Body, Archivo 16 on 24.</p><p style="font:400 15px/22px var(--f-typed)">Typed, Courier Prime: memos, releases, the Wire.</p><p style="font:400 36px/40px 'UnifrakturMaguntia', serif">The Evening Telegram</p><p style="font:700 12px/16px var(--f-sans);letter-spacing:.1em;text-transform:uppercase">Label 12, three words</p></div>`;
-  return section('tokens', 'Tokens: grounds, colours and type', 'Three grounds: chrome (follows the look), stock (paper artefacts, always ink on paper) and studio (broadcast, always dark). Each swatch shows text on its ground with its contrast ratio; every pair is AA or better.', chrome('day') + chrome('night') + stocks + studio + type);
+  return section('tokens', 'Tokens: grounds, colours and type', 'Four layers: the desk (leather, labels only), the sheet (light paper and dark ink in both looks), stock (paper artefacts, always ink on paper) and studio (broadcast, always dark). Each swatch shows text on its ground with its contrast ratio; every pair is AA or better.', desk + chrome('day') + chrome('night') + stocks + studio + type);
 }
 
 function componentsSection() {

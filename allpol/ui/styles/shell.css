@@ -2,25 +2,29 @@
  * shell.css — the furniture around every page: the nameplate, the Wire, the section index, the margin, the strip
  * and its drawer, the footer, and the test card shown before the game has loaded.
  *
- * Loaded after print.css and built on its tokens (--p-* for the sheet, --a-* for paper stock, --i-* for an ink fill).
+ * Loaded after print.css and built on its tokens. The furniture stands on the desk (STYLE-2, section 2): the nameplate
+ * is the rail (--d-rail), the section index and the footer are light labels on the leather (--d-*), the keys are
+ * ivorine caps (--k-*), the page is one sheet and the margin a card beside it (material.css gives them their paper).
  * Every rule that sets a ground sets the text colour with it.
  */
 
 /* ------------------------------------------------------------------------------------------------ 1. the nameplate */
 /* Every page but the forum index: one bar with the wordmark, the folio line and the two keys. */
-.pr-plate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 16px; background: var(--p-paper); color: var(--p-ink); border-bottom: 4px double var(--p-ink); }
+.pr-plate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 24px; min-height: 56px; padding: 0 16px; position: relative; z-index: 2; background: var(--d-rail); color: var(--d-rail-ink); border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(255, 236, 190, .07) inset, 0 2px 3px rgba(0, 0, 0, .5), 2px 6px 12px rgba(0, 0, 0, .3); }
 .pr-plate-mark { font: 900 30px/36px var(--f-sans); font-stretch: 108%; letter-spacing: -.02em; color: var(--p-ink); text-decoration: none; }
-.pr-plate-mark:hover { color: var(--p-red); }
+.pr-plate-mark:hover { color: var(--d-rail-gold); }
 .pr-plate-folio { margin: 0; min-width: 0; font: 600 13px/18px var(--f-sans); color: var(--p-ink2); font-variant-numeric: tabular-nums lining-nums; }
 .pr-plate-folio > span + span::before { content: '·'; margin: 0 8px 0 4px; color: var(--p-rule); }
 .pr-plate-folio > span:first-child { color: var(--p-ink); font-weight: 700; }
-.pr-plate-folio a { color: var(--p-ink); text-decoration: underline; text-underline-offset: 2px; }
-.pr-plate-folio a:hover { color: var(--p-red); }
+.pr-plate-folio a { display: inline-block; padding-block: 13px; margin-block: -13px; color: var(--d-rail-gold); text-decoration: underline; text-underline-offset: 2px; }
+.pr-plate-folio a:hover { color: var(--d-rail-ink); }
 .pr-plate-folio b { font-weight: 800; }
 .pr-s { display: none; }
 .pr-plate .ui-hero-tools { position: static; display: flex; gap: 8px; }
-.pr-plate .ui-hero-tools .ui-iconbtn, .ui-hero .ui-hero-tools .ui-iconbtn { width: auto; min-width: 40px; height: 40px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid var(--p-ink); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); box-shadow: none; font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
-.pr-plate .ui-hero-tools .ui-iconbtn:hover, .ui-hero .ui-hero-tools .ui-iconbtn:hover { background: var(--p-sunk); color: var(--p-ink); }
+/* the two keys are desk keys: an ivorine cap with cut ink, lit from the upper left */
+.pr-plate .ui-hero-tools .ui-iconbtn, .ui-hero .ui-hero-tools .ui-iconbtn { width: auto; min-width: 44px; height: 44px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--r-key); background: var(--k-cap); color: var(--k-ink); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .65), inset -1px -2px 0 rgba(60, 48, 24, .3), 1px 2px 2px rgba(0, 0, 0, .6); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+.pr-plate .ui-hero-tools .ui-iconbtn:hover, .ui-hero .ui-hero-tools .ui-iconbtn:hover { background: var(--k-cap2); color: var(--k-ink); }
+.pr-plate .ui-hero-tools .ui-iconbtn:active, .ui-hero .ui-hero-tools .ui-iconbtn:active { transform: translate(.5px, 1px); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(60, 48, 24, .3), 0 1px 1px rgba(0, 0, 0, .6); }
 @media (max-width: 599px) {
   .pr-plate { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; padding: 4px 16px 8px; max-height: 96px; }
   .pr-plate-mark { font-size: 26px; line-height: 40px; }
@@ -29,11 +33,11 @@
   .pr-l { display: none; } .pr-s { display: inline; }
   /* the strip under the Wire carries the hours on a phone */
   .pr-plate-folio > .pr-plate-hours { display: none; }
-  .pr-plate .ui-hero-tools .ui-iconbtn, .ui-hero .ui-hero-tools .ui-iconbtn { width: 40px; padding: 0; }
+  .pr-plate .ui-hero-tools .ui-iconbtn, .ui-hero .ui-hero-tools .ui-iconbtn { width: 44px; padding: 0; }
   .pr-plate .ui-hero-tools .ui-long, .ui-hero .ui-hero-tools .ui-long { display: none; }
 }
 @media (min-width: 600px) { .pr-plate .ui-hero-tools .ui-long, .ui-hero .ui-hero-tools .ui-long { display: inline; } }
-@media (min-width: 1000px) { .pr-plate { padding: 0 max(40px, calc(50% - 600px)); } }
+@media (min-width: 1000px) { .pr-plate { padding: 0 max(20px, calc(50% - 584px)); } }
 
 /* The poster header stays on the index. Its date card never grows over the leaf roundel: the roundel is drawn only
    where the card leaves it room, and the card is held to the space on its right. */
@@ -73,36 +77,53 @@ html.is-reduced .ui-wire-item[data-typing] { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ui-wire-item[data-typing] { animation: none; } }
 
 /* ------------------------------------------------------------------------------------------------ 3. the section index */
-/* Phones: a fixed bar of pictograms at the foot of the screen; the section you are in is the ink key. */
-.ui-tabs { background: var(--p-bond); color: var(--p-ink); border-top: 2px solid var(--p-ink); background-image: none; }
-.ui-tab { min-height: 56px; gap: 4px; border: 0; border-radius: 0; background: transparent; color: var(--p-ink); font: 700 12px/14px var(--f-sans); font-stretch: 88%; letter-spacing: .04em; text-transform: uppercase; box-shadow: none; }
-.ui-tab:hover { background: var(--p-sunk); color: var(--p-ink); }
-.ui-tab.is-on, .ui-tab.is-on:hover { background: var(--p-ink); color: var(--p-on-ink); box-shadow: none; }
+/* Phones: a fixed bar of pictograms at the foot of the screen, on the rail; the section you are in is the ivorine key. */
+.ui-tabs { background: var(--d-rail); color: var(--d-rail-ink); border-top: 1px solid #000; box-shadow: 0 -1px 0 rgba(255, 236, 190, .07) inset, 0 -2px 6px rgba(0, 0, 0, .4); background-image: none; }
+.ui-tab { min-height: 56px; gap: 4px; border: 0; border-radius: 0; background: transparent; color: var(--d-rail-ink); font: 700 12px/14px var(--f-sans); font-stretch: 88%; letter-spacing: .04em; text-transform: uppercase; box-shadow: none; }
+.ui-tab:hover { background: var(--d-rail2); color: var(--d-rail-ink); }
+.ui-tab.is-on, .ui-tab.is-on:hover { background: var(--k-cap); color: var(--k-ink); box-shadow: none; }
 .ui-tab.is-on svg { filter: none; }
 .ui-tab .ui-badge { background: var(--p-redfill); color: var(--p-on-redfill); border: 0; }
 @media (min-width: 1000px) {
-  /* Wide screens: a printed index under the nameplate, the section you are in underlined in red. */
-  .ui-tabs { display: flex; flex-wrap: wrap; gap: 0 32px; padding: 0 max(40px, calc(50% - 600px)); background: var(--p-paper); color: var(--p-ink); border-top: 0; border-bottom: 1px solid var(--p-rule); }
-  .ui-tab { flex-direction: row; min-height: 44px; padding: 0; gap: 8px; font-size: 13px; line-height: 16px; font-stretch: 100%; letter-spacing: .1em; color: var(--p-ink2); border: 0; border-radius: 0; box-shadow: inset 0 0 0 transparent; }
+  /* Wide screens: the index is a row of light labels on the leather under the rail, the section you are in in gilt
+     with a gilt rule under it. */
+  .ui-tabs { display: flex; flex-wrap: wrap; gap: 0 32px; padding: 4px max(20px, calc(50% - 584px)) 0; background: transparent; color: var(--d-ink); border-top: 0; border-bottom: 0; box-shadow: none; }
+  .ui-tab { flex-direction: row; min-height: 44px; padding: 0; gap: 8px; font-size: 13px; line-height: 16px; font-stretch: 100%; letter-spacing: .1em; color: var(--d-dim); border: 0; border-radius: 0; box-shadow: inset 0 0 0 transparent; }
   .ui-tab > svg { display: none; }
-  .ui-tab:hover { background: transparent; color: var(--p-ink); box-shadow: inset 0 -3px 0 var(--p-rule); }
-  .ui-tab.is-on, .ui-tab.is-on:hover { background: transparent; color: var(--p-ink); box-shadow: inset 0 -3px 0 var(--p-redfill); }
-  .ui-more { border: 2px solid var(--p-ink); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55); }
+  .ui-tab:hover { background: transparent; color: var(--d-ink); box-shadow: inset 0 -3px 0 var(--d-rule); }
+  .ui-tab.is-on, .ui-tab.is-on:hover { background: transparent; color: var(--d-gilt); box-shadow: inset 0 -3px 0 var(--d-gilt); }
 }
-.ui-more { border: 2px solid var(--p-ink); border-radius: var(--r-key); background: var(--p-bond); color: var(--p-ink); box-shadow: 0 1px 0 rgba(0, 0, 0, .35), 0 10px 22px -12px rgba(0, 0, 0, .55); }
+/* the More menu is a card held above the desk */
+.ui-more { border: 0; border-radius: var(--r-key); background-color: var(--stock); color: var(--p-ink); box-shadow: var(--sh-3); }
 .ui-more a { color: var(--p-ink); }
 .ui-more a:hover { background: var(--p-sunk); color: var(--p-ink); }
 
 /* ------------------------------------------------------------------------------------------------ 4. the page and the margin */
-.ui-layout { gap: 24px; padding: 16px; max-width: 1280px; }
+/* The page is one sheet lying on the desk and the margin a card beside it. On a phone the leather shows as a 10px
+   border with 14px between sheets; at a desk the sheet is at most 760px wide with leather either side. */
+.ui-layout { gap: 14px; padding: 10px; max-width: none; }
 .ui-layout.is-single { grid-template-columns: minmax(0, 1fr); }
+.ui-main, .ui-plain { padding: 14px 12px 20px; }
+.ui-plain { max-width: 1100px; margin: 10px; }
+.ui-plain:has(> .ui-title) { max-width: none; margin: 0; padding: 0; }
 .ui-side { gap: 24px; }
-@media (min-width: 1000px) {
-  /* twelve columns with 24px gutters in 1200px: the page takes eight and the margin four */
-  .ui-layout { grid-template-columns: minmax(0, 792fr) minmax(0, 384fr); padding: 24px max(40px, calc(50% - 600px)) 32px; max-width: none; }
-  /* the margin is printed beside the page and scrolls with it: no box, no inner scroll */
-  .ui-side { position: static; max-height: none; overflow: visible; padding: 0; align-self: start; }
+.ui-layout > .ui-side { padding: 14px 12px 16px; }
+@media (min-width: 600px) {
+  .ui-layout { padding: 16px; gap: 16px; }
+  .ui-main, .ui-plain { padding: 20px 24px 28px; }
+  .ui-plain { margin: 16px; }
+  .ui-layout > .ui-side { padding: 16px 24px 20px; }
 }
+@media (min-width: 1000px) {
+  /* the sheet (at most 760px) and the card (at most 384px), centred on the desk with 24px of leather between */
+  .ui-layout { grid-template-columns: minmax(0, 760fr) minmax(0, 384fr); gap: 24px; padding: 20px max(20px, calc(50% - 584px)) 40px; max-width: none; }
+  .ui-main { padding: 28px 32px 40px; }
+  .ui-plain { padding: 28px 32px 40px; margin: 24px auto 40px; }
+  /* the margin is a card lying beside the page and scrolls with it: no inner scroll */
+  .ui-side { position: static; max-height: none; overflow: visible; align-self: start; }
+  .ui-layout > .ui-side { padding: 16px 20px 20px; }
+}
+@media (min-width: 1132px) { .ui-plain { margin-inline: auto; } }
 .ui-sidecard { padding: 0 0 4px; }
 .ui-sidecard > h3 { margin: 0 0 8px; padding-top: 8px; padding-bottom: 8px; }
 .ui-who-more { display: inline-block; margin-top: 8px; font: 600 14px/20px var(--f-sans); color: var(--p-blue); }
@@ -110,20 +131,23 @@ html.is-reduced .ui-wire-item[data-typing] { animation: none; }
 
 /* ------------------------------------------------------------------------------------------------ 5. the strip and its drawer */
 /* Narrow screens, every page but the index: the hours, what waits on the desk, and the way to end the turn. */
-.pr-strip { display: flex; align-items: stretch; min-height: 44px; margin: 0; background: var(--p-paper); color: var(--p-ink); border-bottom: 1px solid var(--p-rule); font: 600 13px/18px var(--f-sans); }
+/* The strip is part of the rail: light figures on the dark bar, the hours in gold. */
+.pr-strip { display: flex; align-items: stretch; min-height: 44px; margin: 0; position: relative; z-index: 1; background: var(--d-rail2); color: var(--d-rail-ink); border-bottom: 1px solid #000; box-shadow: 0 2px 3px rgba(0, 0, 0, .45); font: 600 13px/18px var(--f-sans); }
 .pr-strip > * { display: inline-flex; align-items: center; min-height: 44px; }
-.pr-strip-hours { flex: none; gap: 4px; padding: 0 12px 0 16px; color: var(--p-ink); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+.pr-strip-hours { flex: none; gap: 4px; padding: 0 12px 0 16px; color: var(--d-rail-gold); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
 .pr-strip-hours b { font: 800 20px/24px var(--f-sans); font-stretch: 75%; }
-.pr-strip-hours:hover { color: var(--p-red); }
-.pr-strip-desk { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 4px; padding: 0 12px; border: 0; border-left: 1px solid var(--p-rule); border-radius: 0; background: transparent; color: var(--p-ink); font: inherit; text-align: left; cursor: pointer; }
+.pr-strip-hours:hover { color: var(--d-rail-ink); }
+.pr-strip-desk { flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 4px; padding: 0 12px; border: 0; border-left: 1px solid #4A4335; border-radius: 0; background: transparent; color: var(--d-rail-ink); font: inherit; text-align: left; cursor: pointer; }
 .pr-strip-desk:first-child { border-left: 0; padding-left: 16px; }
 .pr-strip-desk b { font-weight: 800; font-variant-numeric: tabular-nums lining-nums; }
-.pr-strip-desk:hover { background: var(--p-sunk); color: var(--p-ink); }
+.pr-strip-desk:hover { background: var(--d-rail); color: var(--d-rail-ink); }
 .pr-caret { margin-left: 4px; font-size: 12px; transition: transform 160ms var(--ease); }
 .pr-strip-desk[aria-expanded="true"] .pr-caret { transform: rotate(180deg); }
-.pr-strip .ui-btn.pr-strip-end { flex: none; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-left: 2px solid var(--p-ink); border-radius: 0; background: var(--p-ink); color: var(--p-on-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: none; }
-.pr-strip .ui-btn.pr-strip-end:hover { background: var(--p-ink2); color: var(--p-on-ink); }
-.pr-drawer { padding: 16px 16px 8px; background: var(--p-sunk); color: var(--p-ink); border-bottom: 2px solid var(--p-ink); animation: pr-sheet 160ms var(--ease) both; }
+.pr-strip .ui-btn.pr-strip-end { flex: none; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-left: 1px solid #000; border-radius: 0; background: var(--k-cap); color: var(--k-ink); font: 700 12px/16px var(--f-sans); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: none; }
+.pr-strip .ui-btn.pr-strip-end:hover { background: var(--k-cap2); color: var(--k-ink); }
+/* the drawer is the margin's card, laid on the desk under the strip */
+.ui-side.pr-drawer { margin: 10px 10px 0; padding: 14px 12px 8px; background-color: var(--stock); color: var(--p-ink); border: 0; animation: pr-sheet 160ms var(--ease) both; }
+@media (min-width: 600px) { .ui-side.pr-drawer { margin: 16px 16px 0; padding: 16px 24px 12px; } }
 .pr-drawer[hidden] { display: none; }
 /* the strip already carries the hours and the way to end the turn */
 .pr-drawer .ui-sidecard--hours { display: none; }
@@ -134,15 +158,16 @@ html.is-reduced .pr-drawer { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pr-drawer { animation: none; } .pr-caret { transition: none; } }
 
 /* ------------------------------------------------------------------------------------------------ 6. the footer */
-.ui-foot { max-width: none; margin: 0; padding: 16px 16px 88px; border-top: 1px solid var(--p-rule); background: transparent; color: var(--p-ink2); font: 400 13px/18px var(--f-sans); }
+.ui-foot { max-width: none; margin: 0; padding: 8px 16px 88px; border-top: 0; background: transparent; color: var(--d-dim); font: 400 13px/18px var(--f-sans); }
 .ui-foot p { margin: 0; }
-.ui-foot a { color: var(--p-ink2); }
-.ui-foot a:hover { color: var(--p-ink); }
-@media (min-width: 1000px) { .ui-foot { padding: 16px max(40px, calc(50% - 600px)) 24px; } }
+.ui-foot a { display: inline-block; padding-block: 13px; color: var(--d-dim); }
+.ui-foot a:hover { color: var(--d-ink); }
+@media (min-width: 1000px) { .ui-foot { padding: 0 max(20px, calc(50% - 584px)) 24px; } }
 
 /* ------------------------------------------------------------------------------------------------ 7. the test card */
 /* Before the game has loaded, and when the site was updated under an open page: colour bars in the print inks. */
-.pr-testcard { display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 24px 16px; background: var(--p-paper); color: var(--p-ink); text-align: center; font: 400 16px/24px var(--f-sans); }
+/* Before the game has loaded, and when the site was updated under an open page: a card on the desk. */
+.pr-testcard { display: grid; justify-items: center; align-content: center; gap: 8px; width: min(440px, calc(100% - 20px)); min-height: 0; margin: max(10px, 16vh) auto 10px; padding: 28px 20px 32px; background-color: var(--p-paper); color: var(--p-ink); text-align: center; font: 400 16px/24px var(--f-sans); }
 .pr-testcard-bars { display: grid; grid-template-columns: repeat(7, 1fr); width: min(320px, 100%); height: 120px; margin-bottom: 16px; border: 2px solid var(--p-ink); background: var(--p-bond); }
 .pr-testcard-bars i { display: block; }
 .pr-testcard-bars i:nth-child(1) { background: #FBF8EF; }
@@ -187,8 +212,8 @@ html.is-reduced .pr-drawer { animation: none; }
 
 /* The margin as a full-width bar (stage screens on a wide screen): the rail's own cards set in one row on the same
    1200px grid, so the turn, its hours, End the turn and the desk sit where they sit on every other page's rail. */
-.pr-railbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 24px; max-width: 1200px; margin: 16px auto 0; padding: 0 24px; background: transparent; color: var(--p-ink); }
-@media (min-width: 1248px) { .pr-railbar { padding: 0; } }
+.pr-railbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0 24px; max-width: 1200px; margin: 20px 24px 0; padding: 12px 24px 14px; background-color: var(--stock); color: var(--p-ink); }
+@media (min-width: 1248px) { .pr-railbar { margin-inline: auto; } }
 .pr-railbar > .ui-sidecard { margin: 0; }
 .pr-railbar > .ui-sidecard--hours { flex: 1 1 auto; display: grid; grid-template-columns: auto auto minmax(120px, 1fr) auto; grid-template-areas: "h h h h" "big note meter end"; align-items: center; gap: 4px 24px; padding-bottom: 8px; }
 .pr-railbar > .ui-sidecard--hours > h3 { grid-area: h; }
@@ -198,7 +223,7 @@ html.is-reduced .pr-drawer { animation: none; }
 .pr-railbar .ui-sidecard--hours > .ui-dim { grid-area: note; margin: 0; }
 .pr-railbar .ui-sidecard--hours > .ui-btn { grid-area: end; width: auto; min-width: 200px; margin: 0; }
 .pr-railbar > .pr-deskfold { flex: 0 0 240px; align-self: end; border-top: 3px solid var(--p-ink); padding-top: 4px; position: relative; }
-.pr-railbar > .pr-deskfold[open] > :not(summary) { position: absolute; z-index: 20; right: 0; width: 320px; background: var(--p-paper); color: var(--p-ink); box-shadow: 0 1px 0 rgba(0,0,0,.35), 0 10px 22px -12px rgba(0,0,0,.55); padding: 8px 12px; }
+.pr-railbar > .pr-deskfold[open] > :not(summary) { position: absolute; z-index: 20; right: 0; width: 320px; background: var(--p-paper); color: var(--p-ink); box-shadow: var(--sh-2); padding: 8px 12px; }
 .ui-side.pr-railbar { flex-direction: row; position: static; height: auto; min-height: 0; max-height: none; overflow: visible; flex-wrap: nowrap; align-items: end; }
 .pr-railbar > .ui-sidecard--hours { flex: 1 1 0; min-width: 0; }
 /* overflow-x: hidden on both html and body made body a scroll container, so nothing could stick (the newscast's

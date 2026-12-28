@@ -1,6 +1,7 @@
-// Colour tokens of the print look, as numbers (the CSS of record is ui/styles/print.css; tests/art/tokens.test.js
-// holds the two together). Pure, no DOM. Three grounds: CHROME (the sheet the game is printed on, day or night),
-// STOCK (a paper artefact: always dark ink on light paper) and STUDIO (broadcast and results: always dark).
+// Colour tokens of "On the Record", as numbers (the CSS of record is ui/styles/print.css; tests/art/tokens.test.js
+// holds the two together). Pure, no DOM. Four layers: the DESK (green leather by day, the same leather in shadow by
+// lamp) and its solid RAIL, the SHEET (light paper and dark ink in both looks), the STOCKS (paper artefacts) and the
+// STUDIO (a television picture: always dark).
 import { hexToRgb, rgbToHex } from './util.js';
 
 // ------------------------------------------------------------------------------------------------ contrast
@@ -13,14 +14,16 @@ export function contrast(a, b) { const la = luminance(a), lb = luminance(b); ret
 // ------------------------------------------------------------------------------------------------ the grounds
 export const INK = '#1B1A17';
 export const GROUNDS = {
-  day: { paper: '#EEE7D6', bond: '#FBF8EF', sunk: '#E3DAC4' },
-  night: { paper: '#14171B', bond: '#1E2228', sunk: '#0E1013' },
+  day: { paper: '#FBF8EF', bond: '#FBF8EF', sunk: '#EFE9DA' }, // the sheet in daylight: the sheet, a card on it, a well
+  night: { paper: '#E6E0D0', bond: '#E6E0D0', sunk: '#D9D2C0' }, // the same sheet under the lamp
+  desk: { day: '#1E3A2B', night: '#12100C', rail: '#17140F' }, // the leather by day and by lamp, and the rail
   studio: { bg: '#0F1830', bg2: '#18244A', bg3: '#22315F' },
   newsprint: { day: '#E9E2CF', night: '#DCD4BF' },
+  card: { day: '#EFE6D0', night: '#DDD4BE' },
 };
 /** Every light ground that may carry a party's name as coloured text, and every dark one. */
-export const LIGHT_GROUNDS = [...Object.values(GROUNDS.day), ...Object.values(GROUNDS.newsprint)];
-export const DARK_GROUNDS = [...Object.values(GROUNDS.night), ...Object.values(GROUNDS.studio)];
+export const LIGHT_GROUNDS = [...Object.values(GROUNDS.day), ...Object.values(GROUNDS.night), ...Object.values(GROUNDS.newsprint), ...Object.values(GROUNDS.card)];
+export const DARK_GROUNDS = [...Object.values(GROUNDS.desk), ...Object.values(GROUNDS.studio)];
 
 // ------------------------------------------------------------------------------------------------ OKLab
 const toLab = (hex) => {

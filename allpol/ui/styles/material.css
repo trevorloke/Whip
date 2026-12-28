@@ -1,5 +1,118 @@
-/* Materials (style bible 2, sections 2 to 4 and 8): the desk, the sheet's edge and shadow stacks, typed ink, the
-   stamp mask, brass, and the control and input kit. Class prefixes: m- for materials, k- for controls and inputs.
-   Loaded after stage.css, last of the sheets in index.html.
+/* The materials of "On the Record" (design/STYLE-2.md, section 3): the desk, the sheets that lie on it, the three
+   shadow stacks, typed ink, the stamp and brass. Loaded last; the tokens are in print.css.
 
-   This first sheet is empty on purpose: it is linked now so that no later change edits index.html for it. */
+   ONE LIGHT, from the upper left: every shadow falls down and to the right and comes from --sh-1, --sh-2 or --sh-3.
+   The lamp is in the desk (a warm pool painted behind the sheets), never over them: nothing here lays a gradient, a
+   blend or a vignette over text. A paper tile is multiplied into the paper's own colour under the ink, at no more
+   than 3 per cent, so type contrast is the same as on the flat colour.
+
+   The tiles are the art chain's (assets/tex/<id>.avif with a .webp beside it): this sheet only names them. */
+
+/* ------------------------------------------------------------------------------------------------ 1. the desk */
+/* the tiles, named once: the WebP, and the AVIF where the engine can choose by type */
+:root {
+  --m-leather: url("../../assets/tex/leather-green.webp");
+  --m-paper: url("../../assets/tex/paper-fine.webp");
+  --m-walnut: url("../../assets/tex/wood-walnut.webp");
+  --m-brass-tile: url("../../assets/tex/metal-brass.webp");
+  --m-shade: linear-gradient(rgba(13, 10, 7, 0), rgba(13, 10, 7, 0));
+  --m-edge: inset 1px 1px 0 rgba(255, 255, 255, .5), inset -1px -1px 0 rgba(70, 55, 30, .12);
+}
+@supports (background-image: image-set(url("a.avif") type("image/avif"), url("a.webp") type("image/webp"))) {
+  :root {
+    --m-leather: image-set(url("../../assets/tex/leather-green.avif") type("image/avif"), url("../../assets/tex/leather-green.webp") type("image/webp"));
+    --m-paper: image-set(url("../../assets/tex/paper-fine.avif") type("image/avif"), url("../../assets/tex/paper-fine.webp") type("image/webp"));
+    --m-walnut: image-set(url("../../assets/tex/wood-walnut.avif") type("image/avif"), url("../../assets/tex/wood-walnut.webp") type("image/webp"));
+    --m-brass-tile: image-set(url("../../assets/tex/metal-brass.avif") type("image/avif"), url("../../assets/tex/metal-brass.webp") type("image/webp"));
+  }
+}
+/* under the lamp the same leather stands in shadow */
+:root[data-look="night"] { --m-shade: linear-gradient(rgba(13, 10, 7, .8), rgba(13, 10, 7, .8)); }
+/* Green leather, the whole canvas, scrolling with the page; and under any screen that covers the page. */
+html, .ui-waiting {
+  background-color: var(--d-desk);
+  background-image: var(--m-shade), var(--m-leather);
+  background-size: auto, 512px 512px;
+}
+/* the lamp's pool: fixed behind everything on the page (and behind the stage), lit only by lamp */
+body::before { content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none; opacity: 0; background: radial-gradient(86vmax 60vmax at 34% 26%, rgba(255, 190, 110, .2), rgba(255, 190, 110, .07) 45%, rgba(255, 190, 110, 0) 72%); }
+:root[data-look="night"] body::before { opacity: 1; }
+/* a walnut edge at far left and right, only where the desk is wide enough to have one (each under 160px) */
+@media (min-width: 1500px) {
+  html::before, html::after { content: ''; position: fixed; top: 0; bottom: 0; z-index: -2; width: min(150px, calc((100vw - 1260px) / 2)); pointer-events: none;
+    background-color: #4B2D1B; background-image: var(--m-walnut); background-size: 512px 512px; }
+  /* lit from the upper left: the left band throws its shadow onto the leather, the right band shows a lit lip */
+  html::before { left: 0; box-shadow: inset -1px 0 0 rgba(0, 0, 0, .5), inset -9px 0 14px -6px rgba(0, 0, 0, .45), 2px 0 3px rgba(0, 0, 0, .5), 7px 0 14px rgba(0, 0, 0, .32); }
+  html::after { right: 0; box-shadow: inset 1px 0 0 rgba(255, 214, 160, .22), inset 10px 0 14px -8px rgba(0, 0, 0, .3); }
+  :root[data-look="night"]::before, :root[data-look="night"]::after { filter: brightness(.3) saturate(.75); }
+}
+
+/* ------------------------------------------------------------------------------------------------ 2. sheets */
+/* A sheet lying flat on the desk: its paper, its fibre, the edge that catches the light, and the --sh-1 stack.
+   .m-sheet is the class; the page column, the margin's card and the waiting sheet take it by name. */
+.m-sheet, .ui-main, .ui-plain, .ui-layout > .ui-side, .ui-side.pr-drawer, .pr-railbar, .pr-testcard, .ui-waiting-in {
+  background-color: var(--p-paper);
+  background-image: var(--m-paper);
+  background-size: 512px 512px; background-blend-mode: multiply;
+  color: var(--p-ink);
+  border-radius: 1px;
+  box-shadow: var(--m-edge), var(--sh-1);
+}
+/* a stock that says so carries the same fibre */
+.g-stock { background-image: var(--m-paper); background-size: 512px 512px; background-blend-mode: multiply; }
+.g-stock.stock--carbon { background-image: none; }
+/* the Wire is a strip of teletype paper lying across the desk under the rail */
+.ui-wire { position: relative; z-index: 1; border-bottom: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 1px 3px 5px rgba(0, 0, 0, .4); }
+/* the waiting sheet lies on the leather with the same border the page has */
+.ui-waiting-in { margin: 10px; }
+@media (min-width: 600px) { .ui-waiting-in { margin: 16px; padding: 24px 24px 28px; } }
+@media (min-width: 1072px) { .ui-waiting-in { margin: 24px auto 40px; } }
+/* lifted (a stack, a card picked up) and held above the desk (a dialog) */
+.m-lift { box-shadow: var(--m-edge), var(--sh-2); }
+.m-held { box-shadow: var(--m-edge), var(--sh-3); }
+
+/* ------------------------------------------------------------------------------------------------ 3. typed ink */
+/* Typewriter ink soaks a little into the paper: a hair of spread in the ink's own colour, never a glow. */
+.m-typed { font-family: var(--f-typed); text-shadow: 0 0 .6px rgba(27, 26, 23, .8), .3px .2px .9px rgba(27, 26, 23, .4); }
+
+/* ------------------------------------------------------------------------------------------------ 4. the stamp */
+/* A rubber stamp never inks evenly: the mask wears holes in the impression. It is the stamp's own ink that is worn;
+   nothing is laid over other text. */
+:root { --m-stamp-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' seed='11'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.m-stamp { -webkit-mask-image: var(--m-stamp-mask); mask-image: var(--m-stamp-mask); -webkit-mask-size: 220px 220px; mask-size: 220px 220px; }
+
+/* ------------------------------------------------------------------------------------------------ 5. brass */
+/* One plate a screen at most. It reads flat: cut letters in the tested ink on the plate's own colour. The lighting
+   filter that turns the letters into a recess is an enhancement, applied only under html.can-engrave (ui/core.js). */
+.m-brass {
+  display: inline-block; max-width: 100%; padding: 7px 16px 6px; border-radius: 2px;
+  background-color: var(--m-brass2);
+  background-image: linear-gradient(168deg, rgba(255, 238, 180, .34), rgba(255, 238, 180, .1) 42%, rgba(255, 238, 180, 0) 60%), var(--m-brass-tile);
+  background-size: auto, 512px 512px;
+  color: var(--m-brass-ink);
+  font: 600 14px/20px var(--f-sans); font-stretch: 100%; letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere;
+  box-shadow: inset 1px 1px 0 rgba(255, 244, 205, .6), inset -1px -1px 0 rgba(58, 38, 8, .5), .5px 1px 1px rgba(0, 0, 0, .45), 2px 4px 5px rgba(0, 0, 0, .32);
+}
+.m-brass-cut { color: var(--m-brass-ink); }
+html.can-engrave .m-brass-cut { display: inline-block; filter: url(#engrave); }
+/* the player's plate on the office desk: the name in brass, the office typed under it */
+.ui-office-who .m-brass { margin: 4px 0 6px; vertical-align: top; }
+.ui-office-who .ui-office-role { display: block; }
+
+/* ------------------------------------------------------------------------------------------------ 6. the title */
+/* The title is one sheet lying on the desk like every other screen: the picture is set into its left half and the
+   card is the paper itself, so the leather shows all round it. */
+.ui-plain:has(> .ui-title) { max-width: 1168px; margin: 10px; padding: 0; overflow: hidden; }
+.ui-plain > .ui-title.pr-title { min-height: calc(100vh - 20px); min-height: calc(100dvh - 20px); background: transparent; }
+.ui-plain > .ui-title.pr-title .ui-title-card { background: transparent; }
+@media (min-width: 600px) { .ui-plain:has(> .ui-title) { margin: 16px; } .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 32px); } }
+@media (min-width: 1000px) {
+  .ui-plain:has(> .ui-title) { margin: 24px max(24px, calc(50% - 584px)) 40px; }
+  .ui-plain > .ui-title.pr-title { min-height: calc(100vh - 64px); }
+  .ui-plain > .ui-title.pr-title .pr-title-pic, .ui-plain > .ui-title.pr-title .pr-title-pic > .pr-title-wide { height: calc(100vh - 64px); }
+}
+
+/* ------------------------------------------------------------------------------------------------ 7. the index picture */
+/* The picture band under the rail on the Hill is a print lying across the desk: no printed rule, its own shadow. */
+.ui-hero.pr-hero { position: relative; z-index: 1; background: transparent; border-bottom: 0; box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 1px 3px 5px rgba(0, 0, 0, .45), 3px 8px 14px rgba(0, 0, 0, .28); }
+.ui-hero.pr-hero > .pl { border-bottom: 0; }
