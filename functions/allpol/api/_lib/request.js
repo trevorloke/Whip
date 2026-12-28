@@ -249,6 +249,9 @@ export function buildRequest(kind, data, { model, tier }) {
  *     level: "The top-level `output_config.effort` applies to the whole request."
  *     (https://platform.claude.com/docs/en/build-with-claude/effort)
  * With both flags gone `betas` is left out altogether, so no anthropic-beta header is sent.
+ * The instructions still go in a system message inside `messages`. That needs no flag:
+ * its page lists "Claude API: stable", and claude-opus-5-5 among the supported models.
+ * (https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages)
  * It is built from the request as it was sent, so max_tokens is the reserved one.
  */
 export function plainForm(built) {
