@@ -177,7 +177,20 @@ test('world_turn: no wrongdoing is invented next to a real name', async () => {
   const v = await check({ column: `Nobody asked whether ${real.name} was arrested in Ottawa.`, story_2_body: `The minister of External Affairs, ${real.name}, spoke for an hour.` });
   assert.equal(v.value.column, '');
   assert.ok(v.value.story_2_body, 'External Affairs is a department');
-  for (const good of [`${real.name} wants to arrest the slide of the dollar.`, `${real.name} was the heroine of the hour.`]) assert.ok((await check({ column: good })).value.column, good);
+  for (const good of [`${real.name} wants to arrest the slide of the dollar.`, `${real.name} was the heroine of the hour.`, `${real.name} opened the debate on the Criminal Code.`, `${real.name} stole the show.`]) assert.ok((await check({ column: good })).value.column, good);
+});
+test('world_turn: a sentence that accuses a real person is not printed, whatever word it uses and whoever it is', async () => {
+  const kept = [];
+  for (const does of ['is corrupt', 'stole the money', 'was arrested', 'is a liar', 'lied to the House', 'took bribes', 'was jailed', 'went to prison', 'had an affair', 'is a criminal', 'was a thief', 'was drunk', 'was charged with theft', 'is under arrest', 'sold heroin']) if ((await check({ column: `The House met on Tuesday. Joe Clark ${does}, a man on Reid Street said.` })).value.column) kept.push(does);
+  // the name with a possessive, or a short or common one ("Mr. Fox"), is a name all the same
+  for (const line of ["Nobody would talk about Clark's bribes.", 'Bob Rae is corrupt.', 'It was Mr. Rae who stole the money.', 'Francis Fox is a crook.']) if ((await check({ column: line })).value.column) kept.push(line);
+  assert.deepEqual(kept, []);
+});
+test('world_turn: a word the request used of one thing is not thereby allowed beside every real person', async () => {
+  const ctx = { ...FULL, world: { facts: ['Auditors look for fraud at the mill in Peterborough.'] }, stories: [{ slot: 'story_1', facts: ['you wrote: "Joe Clark is a crook and a liar."'] }, { slot: 'story_2' }, { slot: 'story_3' }] };
+  const v = await check({ column: 'The auditors say Joe Clark knew about the fraud.', story_1_body: 'The member said that Joe Clark is a crook.', world_desk: 'Auditors look for fraud at the mill in Peterborough.' }, ctx);
+  assert.deepEqual([v.value.column, v.value.story_1_body], ['', '']);
+  assert.ok(v.value.world_desk, 'the fact itself is about nobody');
 });
 test('world_turn: dates are Canadian and a dash is not punctuation', async () => {
   const v = await check({ week_summary: 'The House rises June 28, 1979, and sits again on October 9. The member for Gander—Twillingate spoke — briefly — on the bill. "We said July 1," said Mr. Clark.' });

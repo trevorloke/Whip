@@ -225,7 +225,8 @@ function turnRules(v, payload, out, world) {
     if (/_(?:headline|subject)$/.test(k)) t = t.replace(/\s*\n\s*/g, ' ').replace(/(?<![.\s][A-Za-z])\.$/, '');
     const words2 = outsideWords(t, sent);
     if (words2.length) { drop(k, `says "${words2[0]}"`); continue; }
-    const hard = world ? realPersonHits(world, t, { terms: HARD_MISCONDUCT }).filter((h) => !sent.includes(h.term)) : [];
+    // never beside a real person, whoever says so and whatever the request spoke of: no fact of the game accuses one
+    const hard = world ? realPersonHits(world, t, { terms: HARD_MISCONDUCT }) : [];
     if (hard.length) { drop(k, `"${hard[0].term}" beside ${hard[0].name}`); continue; }
     v[k] = t;
   }

@@ -23,25 +23,27 @@ export function anachronisms(world, text, dateIso) {
   return out;
 }
 
+// "the Criminal Code", "stole the show": nobody is accused of anything
+const HARMLESS = /\bcriminal (?=code|law|justice)|\b(?:stole|steals?) (?=the show|a march)/gi;
 const DEFAULT_MISCONDUCT = ['affair', 'mistress', 'bribe', 'bribery', 'drunk', 'cocaine', 'embezzle', 'fraud', 'arrested', 'kickback', 'adultery', 'abuse', 'illness', 'cancer', 'stroke', 'crime', 'criminal', 'pervert'];
 
 /**
  * Real names within 6 words of a misconduct term (DESIGN §12.4). Returns [{npcId, name, term}].
- * Names are matched on the surname and the full name of every real NPC. `terms` looks for a list of one's own.
+ * Names are matched on the surname and the full name of every real NPC. `terms` looks for a list of one's own: each is
+ * the beginning of a word, or of several in a row.
  */
 export function realPersonHits(world, text, { window = 6, terms: only = null } = {}) {
-  const terms = (only || (world?.lexicon?.misconductTerms?.length ? world.lexicon.misconductTerms : DEFAULT_MISCONDUCT)).map((x) => x.toLowerCase());
-  const toks = String(text || '').toLowerCase().replace(/[^\p{L}\p{N}' -]/gu, ' ').split(/\s+/).filter(Boolean);
+  // the lexicon's phrases ("paid off", "charged with") have innocent uses, so its list is searched for single words alone
+  const terms = (only || (world?.lexicon?.misconductTerms?.length ? world.lexicon.misconductTerms : DEFAULT_MISCONDUCT).filter((x) => !x.includes(' '))).map((x) => x.toLowerCase());
+  const toks = String(text || '').replace(HARMLESS, '').toLowerCase().replace(/[^\p{L}\p{N}' -]/gu, ' ').split(/\s+/).filter(Boolean).map((t) => t.replace(/'s?$/, ''));
   const hits = [];
   const idx = realNameIndex(world);
   for (let i = 0; i < toks.length; i++) {
-    const owner = idx.get(toks[i]);
+    const owner = idx.get(toks[i]) || idx.get(`${toks[i - 1]} ${toks[i]}`);
     if (!owner) continue;
-    for (let j = Math.max(0, i - window); j <= Math.min(toks.length - 1, i + window); j++) {
-      const t = toks[j];
-      const term = terms.find((m) => t === m || t.startsWith(m));
-      if (term) { hits.push({ npcId: owner.id, name: owner.name, term }); break; }
-    }
+    const near = ` ${toks.slice(Math.max(0, i - window), i + window + 1).join(' ')} `;
+    const term = terms.find((m) => near.includes(` ${m}`));
+    if (term) hits.push({ npcId: owner.id, name: owner.name, term: term.trim() });
   }
   return hits;
 }
@@ -53,8 +55,9 @@ function realNameIndex(world) {
   const common = new Set(['john', 'mr', 'mrs', 'the', 'and', 'bill', 'joe', 'roy', 'grant', 'young', 'king', 'wise', 'white', 'law', 'way', 'gray', 'hope']);
   for (const n of Object.values(world.npcs || {})) {
     if (!n.real || !n.name) continue;
-    const last = n.name.toLowerCase().split(/\s+/).slice(-1)[0];
+    const names = n.name.toLowerCase().split(/\s+/).filter((x) => !/^(?:sr|jr)\.?$/.test(x)), last = names.at(-1);
     if (last.length > 3 && !common.has(last)) m.set(last, n);
+    else for (const before of [names.at(-2), 'mr']) m.set(`${before} ${last}`, n); // a short or common word is a name only after another one
   }
   cache.set(world, m);
   return m;
@@ -67,10 +70,11 @@ export function metaLint(text) {
 }
 
 // Wrongdoing, illness and private life. The lexicon's list also holds words that politics uses innocently ("External
-// Affairs", "an abuse of the House", "an assault on the budget"); these have no innocent use beside a person's name.
-export const HARD_MISCONDUCT = ['mistress', 'adulter', 'brib', 'kickback', 'embezzl', 'crooked', 'arrested', 'indicted', 'convicted', 'drunk', 'alcoholic', 'addict', 'cocaine', 'narcotic', 'illness', 'cancer', 'dementia', 'senile', 'divorc', 'pregnan', 'blackmail', 'harass', 'fraud'];
+// Affairs", "an abuse of the House", "an assault on the budget"); these have no innocent use beside a person's name, or
+// so seldom one that the desk's words may stand instead.
+export const HARD_MISCONDUCT = ['mistress', 'adulter', 'an affair', 'love affair', 'affair with', 'extramarital', 'brib', 'kickback', 'embezzl', 'crook', 'thief', 'thiev', 'stole', 'steal', 'corrupt', 'liar', 'lied', 'criminal', 'arrested', 'under arrest', 'arrest of', 'was charged', 'been charged', 'charged with', 'indicted', 'convicted', 'jail', 'prison', 'imprison', 'drunk', 'alcoholic', 'addict', 'cocaine', 'heroin ', 'narcotic', 'illness', 'cancer', 'dementia', 'senile', 'divorc', 'pregnan', 'blackmail', 'harass', 'fraud'];
 /** What a line that accuses somebody is recognised by: a paper is never handed such a line about a real person to print. */
-export const ACCUSING = [...HARD_MISCONDUCT, 'arrest', 'heroin', 'crook', 'thief', 'thiev', 'stole', 'stealing', 'jail', 'prison', 'criminal', 'corrupt', 'liar'];
+export const ACCUSING = [...HARD_MISCONDUCT, 'arrest', 'heroin'];
 
 // Words about the program, about the request, or about history having gone another way (owner rules).
 const OUTSIDE = [/\bAI\b/, /\bartificial intelligence\b/i, /\blanguage model\b/i, /\bchat ?bot\b/i, /\bsimulat(?:ion|ed|or)s?\b/i, /\bvideo ?games?\b/i, /\bgame master\b/i, /\bthe player(?:'s)?\b/i,
