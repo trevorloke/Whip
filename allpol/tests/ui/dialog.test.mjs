@@ -107,8 +107,9 @@ test('pink slips: one at a time on the rail, queued, held back by a staged momen
     assert.match(await page.locator('.ui-toast:not(.is-out)').innerText(), /First telegram/);
     // it is laid on the rail's lower edge, not over the bottom of the page; pink stock with a shadow, typed
     await page.evaluate(() => Promise.all(document.querySelector('.ui-toast').getAnimations().map((a) => a.finished)));
-    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = document.querySelector('.pr-plate').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('.ui-toast')); return { top: s.top, under: h.bottom, right: s.right, left: s.left, font: cs.fontFamily, bg: cs.backgroundColor, shadow: cs.boxShadow !== 'none', border: cs.borderTopWidth }; });
-    assert.ok(pos.top >= pos.under - 10 && pos.top <= pos.under + 4, `the slip lies on the rail (${JSON.stringify(pos)})`);
+    const pos = await page.evaluate(() => { const s = document.querySelector('.ui-toast').getBoundingClientRect(); const h = document.querySelector('.pr-plate').getBoundingClientRect(); const cs = getComputedStyle(document.querySelector('.ui-toast')); const x = document.querySelector(".ui-toast-x").getBoundingClientRect(), k = document.querySelector(".pr-strip")?.getBoundingClientRect(); const keys = !!k?.height && k.top - h.bottom < 20; return { top: s.top, bottom: s.bottom, keys, x: !k || x.bottom <= k.top + 14, under: h.bottom, right: s.right, left: s.left, font: cs.fontFamily, bg: cs.backgroundColor, shadow: cs.boxShadow !== 'none', border: cs.borderTopWidth }; });
+    assert.ok(pos.keys ? pos.bottom <= pos.under + 12 && pos.bottom > pos.under : pos.top >= pos.under - 10 && pos.top <= pos.under + 4, `the slip lies on the rail (${JSON.stringify(pos)})`);
+    assert.equal(pos.x, true, "its close key is not over a key of the strip");
     assert.match(pos.font, /Courier Prime/); assert.equal(pos.shadow, true); assert.equal(pos.border, '0px');
     const [r0, g0, b0] = pos.bg.match(/\d+/g).map(Number); assert.ok(r0 > g0 + 20 && b0 > 150, `pink stock (${pos.bg})`);
     assert.ok(pos.left >= 0 && pos.right <= 390.5, 'the strip fits the screen');

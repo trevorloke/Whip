@@ -21,8 +21,8 @@
   padding: 16px; margin: 0 0 24px; position: relative; isolation: isolate; min-width: 0;
 }
 @media (min-width: 1000px) { .sb-stage { padding: 24px; } }
-.sb-stage a { color: var(--s-link); }
-.sb-stage a:hover { color: var(--s-gold); }
+.sb-stage a:where(:not(.ui-btn, .ap-btn, .k-key)) { color: var(--s-link); }
+.sb-stage a:where(:not(.ui-btn, .ap-btn, .k-key)):hover { color: var(--s-gold); }
 .sb-stage h1, .sb-stage h2, .sb-stage h3 { color: var(--s-text); }
 .sb-stage .ui-dim, .sb-stage .ui-help { color: var(--s-dim); }
 /* a true screen (the television, the board): 3px scan lines at 6 per cent, over the picture and under nothing */

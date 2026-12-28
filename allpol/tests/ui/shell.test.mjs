@@ -101,7 +101,7 @@ for (const width of [390, 1280]) {
         assert.ok(await page.locator('#pr-drawer .ui-sidecard--notes').isVisible(), 'the drawer opens with the margin in it');
         for (const lk of ['poster', 'night']) {
           await look(page, lk);
-          await page.evaluate(() => document.querySelectorAll('#ui-toasts > *').forEach((x) => x.remove())); // a slip lying on the rail is read on its own (tests/ui/dialog.test.mjs)
+          await page.waitForFunction(() => !document.querySelector('.ui-toast'), null, { timeout: 15000 }); // a slip on the rail is read on its own (tests/ui/dialog.test.mjs)
           await page.click('[data-action="margin"]');
           await page.evaluate(() => Promise.all(document.querySelector('#pr-drawer').getAnimations().map((a) => a.finished)));
           const r = await audit(page);

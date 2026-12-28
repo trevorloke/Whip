@@ -231,10 +231,14 @@ const TOAST = { queue: [], el: null, at: 0, timer: null, MIN: 1200 };
 function toastLane() {
   const box = document.getElementById('ui-toasts');
   if (!box) return null;
-  // the slip is laid on the edge of the rail, wherever the page is scrolled; it hangs over the Wire, never over a key
+  // the slip is laid on the edge of the rail, wherever the page is scrolled; it hangs over the Wire. Where the strip
+  // of keys comes straight after the plate (a phone, with nothing on the Wire) it lies up on the plate, off the keys
   const bar = document.querySelector('.pr-plate, .st-rail');
   const under = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
-  box.style.setProperty('--toast-top', `${Math.max(8, under - 3)}px`);
+  const keys = document.querySelector('.pr-strip')?.getBoundingClientRect();
+  const up = !!keys?.height && keys.top - under < 20;
+  box.classList.toggle('is-up', up);
+  box.style.setProperty('--toast-top', `${Math.max(8, under + (up ? 6 : -3))}px`);
   return box;
 }
 function toastOut(el, fast) {
