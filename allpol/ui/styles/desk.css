@@ -623,3 +623,9 @@ article.ui-card.ui-card--storylet { --stock: var(--a-canary); }
 .pr-namecard i { margin-top: 4px; font: italic 400 14px/19px var(--f-typed); letter-spacing: 0; text-transform: none; color: #3A372F; }
 .ui-life-poster:has(.pr-namecard) { border: 0; background: none; box-shadow: none; }
 .ui-poster:has(> .pr-namecard), .ui-poster:has(> .ui-presspass) { border: 0; background: none; box-shadow: none; }
+/* a file that holds a print, on a phone: the print stands above the typed entry, which keeps the full measure */
+@media (max-width: 599px) {
+  .pr-dossier:not(.pr-dossier--plain) { grid-template-columns: minmax(0, 1fr); }
+  .pr-dossier .pr-portrait .ap-printed { --ap-face: 168px !important; }
+}
+.pr-nameplate > .m-brass { overflow-wrap: break-word; }
