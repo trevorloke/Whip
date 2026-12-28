@@ -79,3 +79,15 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **`tests/art/hygiene.test.js` is red because of me.** Seven audition files in `design/realism/listen2/` are over 2 MB. I remove the
   audition pages when AU3 has landed with its own copies. Until then, that one failure, with those seven names, is known and is not
   yours. Any other name in it is.
+
+## Portraits: rules for every later set, and a test for the visual batch (28 December, 08:05 UTC)
+
+- **A11 and every batch that finishes a portrait: set the tone by the face, never by the whole picture.** The treatment pulled dark skin up by as much
+  as 42 levels of 255 while light skin hardly moved. The skin in the finished print must be within 8 levels of the picture's own (12 if the
+  shadows would crush). A7 does this for the player's sheet and leaves the check beside its sheets.
+- **A11, for the player's sheet as well as the pool:** two light-skinned men in their thirties, and better prints to replace player-w30-04 and
+  player-m40-03. Refuse frames, hair or beards from after 1985: narrow rectangular glasses, thick round ones with a cropped cut, groomed
+  moustaches, loose modern buns. The pool is set in 1979 too, so a print that is too modern for the player is too modern for the pool.
+- **V2: `tests/ui/dialog.test.mjs`, "telegram strips", is a race.** It reads the close mark's colour inside the 120 ms fade after the look
+  changes, so it fails about every second time on a busy machine, on `main` as well. Make the test wait for the fade to end
+  (`Promise.all(document.getAnimations().map((a) => a.finished))`). Do not loosen the contrast it asks for.
