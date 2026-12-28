@@ -22,14 +22,16 @@ const portraits = all.filter((p) => p.presents);
 
 // The closed vocabulary. A new word in a prompt is added here on purpose, by a person who has read it:
 // plain words for age, hair, clothing, rooms and the look. Never a name of a person, a place, a building or a brand.
-const WORDS = new Set(`a and at available backdrop badge bald balding banner bare black blazer blouse brown bun canada car
-cardigan cartoon celebrity chairs clean close collar colour corduroy crowd dark deformed digital dress empty extra face fair
-famous fashion feathered fifties film fingers forties framed glamour glasses grain grey greying hair hands headshot heavy
-her his illustration in jacket knit knitted large late leather length letters light lined logo long makeup man meeting mm
-model modern moustache muted narrow oak official old panelled parted people permed person photograph pin placard plain
-plastic politician portrait press render rimmed room set shaven short shoulder shoulders side sideburns sign sixties skin
-smartphone smooth soft striped studio suit sweater table tall teenager temples text the thinning thirties tie turtleneck
-tweed up watermark white wide windows wire with woman wood wool year young youthful`.split(/\s+/));
+const WORDS = new Set(`a and arms at available back backdrop badge bald balding banner bare beard black blazer blouse bobbed bouffant brown
+bun canada car cardigan cartoon cat celebrity chairs clean close collar colour combed corduroy crew crowd curled curly
+cut dark deformed digital dress drooping empty extra eye face fair famous fashion feathered fifties film fingers
+forties framed full glamour glasses grain grey greying hair hands headshot heavy her his illustration in jacket knit
+knitted large late leather length letters light lined logo long low makeup man meeting metal mm model modern moustache
+muted narrow necklace neckline oak official old over panelled parted pearl people permed person photograph piece pin
+placard plaid plain plastic politician portrait press reading receding render rimmed room safari set shaggy shaven
+shirt short shoulder shoulders side sideburns sign sixties skin small smartphone smooth soft straight striped stubble
+studio suit sweater swept table tall teenager temples text the thick thin thinning thirties three tie trimmed
+turtleneck tweed twinset up watermark wavy white wide windows wire with woman wood wool year young youthful`.split(/\s+/));
 
 const pieces = (s) => s.match(/[a-z]+|\d+|[^\sa-z\d]/g) || [];
 const words = (s) => s.match(/[a-z]+/g) || [];

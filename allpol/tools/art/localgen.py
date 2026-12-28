@@ -5,7 +5,8 @@
   localgen.py fetch  [--model portrait]              the one download: checkpoint, configs and VAE, each checked by sha256
   localgen.py tokens [--write]                       count every prompt with the model's own tokenizer (limit in the prompt file)
   localgen.py run --set NAME --out DIR               generate a set of prompts.local.json into DIR (PNG files and run.json)
-        [--only id,id] [--steps N] [--guidance G] [--model portrait] [--tag TAG]
+        [--only id,id] [--steps N] [--guidance G] [--model portrait] [--tag TAG] [--resume]
+                                                     run.json is rewritten after every picture; --resume carries a stopped job on
   localgen.py sheet --run DIR --out SHEET.jpg        a contact sheet of a run, each picture under its id
         [--fileprint] [--eyes X,Y] [--head H] [--soften PX] [--grain AMOUNT] [--cols N] [--beside STANDARD.jpg]
 
@@ -341,9 +342,42 @@ def cmd_run(args):
     print('loaded in %.1f s; %d pictures, %d steps, guidance %s, %dx%d, %s' % (
         load_s, len(items), st['steps'], st['guidance'], st['width'], st['height'], st['dtype']), flush=True)
     done = []
+    run_path = os.path.join(args.out, 'run.json')
+
+    def write_run():
+        # written after every picture, so a long queued job that is stopped keeps the record of what it made
+        secs = [d['seconds'] for d in done if d.get('seconds')]
+        run = {
+            'v': 1, 'set': args.set, 'tag': args.tag, 'model': args.model, 'checkpoint': model['checkpoint']['file'],
+            'checkpoint_sha256': ckpt_sha, 'model_licence': model['checkpoint']['licence'],
+            'settings': st, 'load_seconds': load_s,
+            'mean_seconds': round(sum(secs) / len(secs), 1) if secs else None,
+            'fastest_seconds': min(secs) if secs else None,
+            'peak_memory_mb': round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
+            'peak_anonymous_memory_mb': max(watch.peak, rss_anon_mb() or 0), 'threads': int(rec.get('threads', 4)),
+            'made': time.strftime('%Y-%m-%d', time.gmtime()), 'pictures': done,
+        }
+        with open(run_path + '.part', 'w', encoding='utf8') as f:
+            json.dump(run, f, indent=1)
+            f.write('\n')
+        os.replace(run_path + '.part', run_path)
+        return run
+
+    earlier = {}
+    if args.resume and os.path.exists(run_path):
+        # a stopped job carries on: a picture is kept only when the same checkpoint, settings, prompt and seed made it
+        with open(run_path, encoding='utf8') as f:
+            old = json.load(f)
+        if old.get('set') == args.set and old.get('checkpoint_sha256') == ckpt_sha and old.get('settings') == st:
+            earlier = {d['id']: d for d in old.get('pictures', [])}
     for it in items:
         neg = pr['negative'][it['negative']]
         seed = int(it['seed'])
+        was = earlier.get(it['id'])
+        if was and was.get('seed') == seed and was.get('prompt_hash') == prompt_hash(it['prompt'], neg) and os.path.exists(os.path.join(args.out, was['file'])):
+            done.append(was)
+            print(it['id'], 'kept from the earlier run', flush=True)
+            continue
         gen = torch.Generator('cpu').manual_seed(seed)
         kw = dict(prompt=it['prompt'], negative_prompt=neg, num_inference_steps=st['steps'], guidance_scale=st['guidance'],
                   width=it.get('width', st['width']), height=it.get('height', st['height']), generator=gen)
@@ -364,22 +398,11 @@ def cmd_run(args):
         done.append({'id': it['id'], 'file': name, 'seed': seed, 'seconds': secs, 'load1': round(os.getloadavg()[0], 1),
                      'prompt_hash': prompt_hash(it['prompt'], neg), 'tokens': count_tokens(tok, it['prompt'])})
         print(it['id'], secs, 's', flush=True)
-    peak_mb = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)
-    anon_mb = watch.stop()
-    secs = [d['seconds'] for d in done]
-    run = {
-        'v': 1, 'set': args.set, 'tag': args.tag, 'model': args.model, 'checkpoint': model['checkpoint']['file'],
-        'checkpoint_sha256': ckpt_sha, 'model_licence': model['checkpoint']['licence'],
-        'settings': st, 'load_seconds': load_s,
-        'mean_seconds': round(sum(secs) / len(secs), 1) if secs else None,
-        'fastest_seconds': min(secs) if secs else None,
-        'peak_memory_mb': peak_mb, 'peak_anonymous_memory_mb': anon_mb, 'threads': int(rec.get('threads', 4)),
-        'made': time.strftime('%Y-%m-%d', time.gmtime()), 'pictures': done,
-    }
-    with open(os.path.join(args.out, 'run.json'), 'w', encoding='utf8') as f:
-        json.dump(run, f, indent=1)
-        f.write('\n')
-    print('mean %.1f s a picture, peak memory %d MB (%s MB of it cannot be reclaimed)' % (run['mean_seconds'] or 0, peak_mb, anon_mb))
+        write_run()
+    watch.stop()
+    run = write_run()
+    print('mean %.1f s a picture, peak memory %d MB (%s MB of it cannot be reclaimed)' % (
+        run['mean_seconds'] or 0, run['peak_memory_mb'], run['peak_anonymous_memory_mb']))
 
 
 # ---- sheet -------------------------------------------------------------------------------------------------------
@@ -445,6 +468,7 @@ def main():
     p = sub.add_parser('run'); p.add_argument('--set', required=True); p.add_argument('--out', required=True)
     p.add_argument('--only'); p.add_argument('--steps', type=int); p.add_argument('--guidance', type=float)
     p.add_argument('--model', default='portrait'); p.add_argument('--tag', default='')
+    p.add_argument('--resume', action='store_true', help='keep the pictures an earlier, stopped run of this set already made in --out')
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser('sheet'); p.add_argument('--run', required=True); p.add_argument('--out', required=True)
     p.add_argument('--fileprint', action='store_true'); p.add_argument('--cols', type=int)
