@@ -141,7 +141,7 @@ function attach(root, src) {
 
   /** Draw again only what has changed. The focus stays where it was, or goes to the thing that took its place. */
   function draw() {
-    const held = document.activeElement, key = root.contains(held) ? held.dataset.fk : null;
+    const held = document.activeElement, mine = root.contains(held), key = held?.dataset?.fk, name = held?.id;
     const parts = { phone: deskThing('telephone', 'night'), card: v.phase === 'call' ? '' : card(v, U), notes: notes(v), slip: slip(v, U), foot: foot(v), call: call(v, U) };
     for (const [k, html] of Object.entries(parts)) if (drawn.get(k) !== html) { const el = q(`[data-part="${k}"]`), from = el.querySelector('.ct-slip')?.scrollTop; el.innerHTML = html; if (from) el.querySelector('.ct-slip')?.scrollTo(0, from); drawn.set(k, html); }
     // on a phone the opened name lies over the card, and what is under it cannot be reached until it is put back
@@ -149,7 +149,7 @@ function attach(root, src) {
     if (over) { const d = q('.ct-slip'); d?.setAttribute('role', 'dialog'); d?.setAttribute('aria-modal', 'true'); }
     root.dataset.night = String(v.phase === 'evening' ? v.round : v.rounds); root.dataset.phase = v.phase; root.dataset.open = U.open ? '1' : '';
     stage.style.setProperty('--night', String(v.phase === 'evening' ? v.round - 1 : v.rounds - 1));
-    if (key && !(held.isConnected && root.contains(held))) (q(`[data-fk="${CSS.escape(key)}"]`) || q('.ct-moves button') || q('#ct-who') || q('.ct-line'))?.focus({ preventScroll: true });
+    if (mine && (!root.contains(held) || held.closest('[inert]'))) ((key && q(`[data-fk="${CSS.escape(key)}"]`)) || (name && q(`#${CSS.escape(name)}`)) || q('.ct-moves button') || q('#ct-who') || q('.ct-line'))?.focus({ preventScroll: true });
     lay();
   }
   /** The stage's scale, and the piece of lamplight that falls on each sheet where it lies. */

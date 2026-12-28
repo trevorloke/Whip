@@ -216,7 +216,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
   .ct-tally { margin: -30px auto 0; width: min(100%, 300px); } .ct-tally b { font-size: 38px; line-height: 42px; }
   .ct-beat { gap: 16px; } .ct-beat .ct-print { width: 116px; padding: 4px; } .ct-beat h2 { font-size: 26px; line-height: 31px; } .ct-beat p { font-size: 16px; line-height: 22px; } .ct-beat .ct-over { font-size: 18px; line-height: 24px; } .ct-beat .ct-beat-note { font-size: 19px; line-height: 25px; }
   .ct-verdict { margin: 0 0 0 8px; font-size: 18px; line-height: 24px; vertical-align: 2px; } .ct-shot .ct-verdict { right: -8px; bottom: 8px; }
-  .ct-laid { justify-content: center; min-height: 98px; } .ct-laid .ct-print { width: 44px; } .ct-laid li { width: min(68px, 14%); font-size: 12px; line-height: 15px; }
+  .ct-laid { justify-content: center; min-height: 98px; } .ct-laid .ct-print { width: 44px; } .ct-laid li { width: 68px; font-size: 12px; line-height: 15px; } .ct-laid:has(li:nth-child(6)) li { width: 14%; }
   /* six and seven of them: the photographs say who they were */
   .ct-laid:has(li:nth-child(6)) .ct-print + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ct-laid li { position: relative; } .ct-keys { gap: 10px 20px; } .ct-keys .k-key { flex: 1 1 auto; min-width: 0; } .ct-keys .k-text { min-width: 56px; }
   [data-k="you"] .ct-beat h2 { font-size: 42px; line-height: 48px; } [data-k="wait"] .ct-beat h2 { font-size: 26px; line-height: 32px; }

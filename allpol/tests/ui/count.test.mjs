@@ -280,9 +280,9 @@ for (const reduced of [false, true]) {
 }
 
 // eight names, two of them without a photograph, long ridings, a tie: nothing in the band lies on anything else
-for (const [width, height] of [[1280, 800], [1152, 720], [390, 844], [844, 390]]) {
-  test(`a vote with eight names keeps its words apart at ${width}x${height}`, { timeout: 120000 }, async () => {
-    const t = await stand({ width, height, touch: width < 1000, query: '?to=house&vote=13' }), { page } = t;
+for (const [width, height, q, what] of [[1280, 800, 'vote=13', 'eight'], [1152, 720, 'vote=13', 'eight'], [390, 844, 'vote=13', 'eight'], [390, 844, 'salt=1', 'six'], [844, 390, 'vote=13', 'eight']]) {
+  test(`a vote with ${what} names keeps its words apart at ${width}x${height}`, { timeout: 120000 }, async () => {
+    const t = await stand({ width, height, touch: width < 1000, query: `?to=house&${q}` }), { page } = t;
     try {
       await page.locator('[data-do=house]').click(); await page.locator('[data-go=pause]').click();
       for (let i = 0; i < 40 && await page.locator('.ct-band').count(); i++) {
@@ -291,6 +291,8 @@ for (const [width, height] of [[1280, 800], [1152, 720], [390, 844], [844, 390]]
           const words = seen('.ct-beat :is(h2, p)').filter((e) => e.textContent).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return [e.textContent.slice(0, 30), r.getBoundingClientRect()]; });
           const other = seen('.ct-laid li, .ct-keys button, .ct-tally').map((e) => [e.className || e.textContent.slice(0, 20), box(e)]);
           for (const [a, r] of words) { if (r.bottom > band.bottom || r.right > innerWidth) out.push(`${a} leaves the band`); for (const [b, q] of other) if (r.left < q.right - 1 && r.right > q.left + 1 && r.top < q.bottom - 3 && r.bottom > q.top + 3) out.push(`${a} lies on ${b}`); }
+          const tags = seen('.ct-laid li > span:not(.ct-print)').filter((e) => box(e).width > 2).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); });
+          tags.forEach((r, i) => { if (i && r.left < tags[i - 1].right + 1) out.push('two names under the prints run together'); });
           return [document.querySelector('.ct-house').dataset.k, out];
         });
         assert.deepEqual(bad[1], [], bad[0]);

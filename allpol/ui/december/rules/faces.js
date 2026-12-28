@@ -2,11 +2,12 @@
 // who has which print, in ui/desk/faces.js; this is the smallest one that works until both are on one branch, with the
 // same three functions, so that ui/screens/count.js changes one import and nothing else.
 // Every name here is an invented person. A real person never stands in it, and a name that is not here has no print.
-/** name → the id of a print in assets/portraits. */
+/** name → the id of a print in assets/portraits: the pool's, the same that the desk gives them; the last three have no print
+ *  of the pool that is free and fits the name, and stand here with one of the forty until they do. */
 export const FACES = Object.freeze({
-  'Albert Paquette': 'player-m60-06', 'Laurent Roy': 'player-m50-03', 'Donna Armstrong': 'player-w40-02', 'Ross Henderson': 'player-m50-01', 'Rick Smith': 'player-m30-06',
-  'James Truax': 'player-m40-01', 'Cecil Olson': 'player-m60-01', 'Kenneth Van Dusen': 'player-m50-02', 'Randy Fehr': 'player-m30-03', 'Clifford Ferreira': 'player-m50-04',
-  'Gerald Kerr': 'player-m60-05', 'Wendell MacIsaac': 'player-m40-02',
+  'Albert Paquette': 'pool-m60-10', 'Laurent Roy': 'pool-m40-03', 'Donna Armstrong': 'pool-w50-04', 'Ross Henderson': 'pool-m60-05', 'Rick Smith': 'pool-m30-01',
+  'James Truax': 'pool-m30-05', 'Cecil Olson': 'pool-m60-11', 'Duncan McCallum': 'pool-m50-01', 'Gerald Kerr': 'pool-m60-02', 'Wendell MacIsaac': 'pool-m60-09', 'Dorothy Zinck': 'pool-w50-02',
+  'Kenneth Van Dusen': 'player-m50-02', 'Randy Fehr': 'player-m30-03', 'Clifford Ferreira': 'player-m50-04',
 });
 let LIB = null, reading = null;
 const lost = new Set();
