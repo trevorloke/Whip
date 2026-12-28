@@ -54,7 +54,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALLPOL, LICENCES, OUTSIDE, SHARE_ALIKE, GENERATED, ORIGINAL, licenceClass, problems as recordProblems, fileNames, pretty } from '../credits/lib.mjs';
-import { ASKED_LATER, buildIndex, indexOf, indexText } from './build-index.mjs';
+import { ASKED_LATER, HELD, buildIndex, indexOf, indexText } from './build-index.mjs';
 
 const require = createRequire(new URL('../../../package.json', import.meta.url));
 export const PICTURES_MAX = 22 * 1000 * 1000;      // pictures (gen and portraits), the library budget
@@ -446,7 +446,7 @@ export async function check(o) {
   }
   const used = idsInCode(o.code || ALLPOL);
   for (const id of used) if (!ids.has(id)) problems.push(`code asks for a slot that is not in the manifest: ${id}`);
-  return { problems, total, files: gen.count + por.count, used: [...used], waiting };
+  return { problems, total, files: gen.count + por.count, used: [...used], waiting, held: recs.filter((r) => HELD.includes(r.id)).map((r) => r.id) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -456,6 +456,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       const r = await check(o);
       for (const p of r.problems) console.log(p);
       if (r.waiting.length) console.log(`in the plan but not yet in the slot list (the picture waits for its slot): ${r.waiting.join(', ')}`);
+      if (r.held.length) console.log(`finished and held out of the index for another chain (HELD in tools/art/build-index.mjs says why): ${r.held.join(', ')}`);
       console.log(r.problems.length ? `${r.problems.length} problem(s)` : `the picture library is in order (${r.files} files, ${r.total} bytes, ${r.used.length} slot ids in code)`);
       process.exit(r.problems.length ? 1 : 0);
     } else if (!o.sources.length) {

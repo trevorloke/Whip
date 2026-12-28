@@ -37,6 +37,12 @@ import { MORE_SLOTS } from '../../art/plates.js';
  * index until the slot list names its id: then run this script again and the game has it.
  */
 export const ASKED_LATER = Object.freeze(['hill-spring', 'hill-winter-day', 'title-hill-spring']);
+/**
+ * Finished pictures that wait for a change in another chain's file. region-alberta: a member's file shows the plate of
+ * the member's province, and tests/ui/realism.test.mjs (the visual chain's) still expects no picture at all in the
+ * Prime Minister's file. When that line counts prints and not places, take the id out of this list and run this script.
+ */
+export const HELD = Object.freeze(['region-alberta']);
 function slotIds(assets) {
   try {
     const m = JSON.parse(readFileSync(path.join(assets, 'plates', 'manifest.json'), 'utf8'));
@@ -57,7 +63,7 @@ export function indexOf(assets = path.join(ALLPOL, 'assets')) {
   const names = existsSync(items) ? readdirSync(items).filter((n) => n.endsWith('.json')).sort() : [];
   for (const n of names) {
     const r = JSON.parse(readFileSync(path.join(items, n), 'utf8'));
-    if (!r.reviewed || !r.id || (ASKED_LATER.includes(r.id) && !slots.has(r.id))) continue;
+    if (!r.reviewed || !r.id || HELD.includes(r.id) || (ASKED_LATER.includes(r.id) && !slots.has(r.id))) continue;
     const list = (Array.isArray(r.files) ? r.files : []).filter((f) => f && typeof f === 'object');
     const byWidth = (pick) => Object.fromEntries(list.filter(pick).sort((a, b) => a.w - b.w).map((f) => [String(f.w), f.file]));
     const main = byWidth((f) => f.type !== 'webp' && !f.crop && !f.layer);
