@@ -160,7 +160,7 @@ function attach(root, src) {
       const s = Math.max(STAGE.least, Math.min(innerWidth / STAGE.w, innerHeight / STAGE.h));
       stage.style.setProperty('--s', s.toFixed(5)); stage.style.setProperty('--vw', `${Math.ceil(view.clientWidth / s)}px`);
       const end = (k, room) => { const el = q(`[data-part="${k}"]`); return el.childElementCount ? el.offsetTop + el.offsetHeight + room : 0; };
-      const low = Math.max(end('card', 18), end('notes', 18), end('slip', q('[data-part="foot"]').offsetHeight + 44)), h = Math.max(STAGE.h, innerHeight / s, low);
+      const low = Math.max(end('card', 18), end('notes', 18), end('slip', q('[data-part="foot"]').offsetHeight + 28)), h = Math.max(STAGE.h, innerHeight / s, low);
       stage.style.setProperty('--vh', `${Math.ceil(h)}px`); view.style.height = `${Math.floor(h * s)}px`;
     } else { for (const k of ['--s', '--vw', '--vh']) stage.style.removeProperty(k); view.style.height = ''; }
     const at = [...stage.querySelectorAll('.ct-paper')].map((el) => { let x = 0, y = 0; for (let e = el; e && e !== stage; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [el, x, y]; });

@@ -72,7 +72,7 @@ export const PROMISE = {
   project: 'Promise to move {his} project along', vote: 'Promise {him} your vote, once, when {he} asks', seat: 'Promise to speak for {his} committee seat', visit: 'Promise {him} a day in {place}',
   file: 'Promise to clear {his} file', cover: 'Promise to stand beside {him} if {he} is blamed', credit: 'Promise {him} {his} name on it',
 };
-// after "You would owe him …", with the day it falls due
+// after "I owe Mr. Paquette", with the day it falls due
 const OWED = {
   project: 'a project for {place}, moved along', vote: 'your vote, once, when {he} asks', seat: 'a word for the committee seat', visit: 'a day in {place}',
   file: 'one file off {his} desk', cover: 'cover if {he} is blamed', credit: '{his} name on it',
@@ -83,11 +83,10 @@ const OPEN = { vote: 1, cover: 1 };
 export const thingOwed = (kind, w) => fill(OWED[kind], w);
 /** "a day in Bellechasse, by 4 February 1980" */
 export const owedBy = (kind, w, iso) => `${thingOwed(kind, w)}, ${OPEN[kind] ? 'until' : 'by'} ${longDate(iso)}`;
-/** The price and the date, beside a promise before it is made. */
+/** The price and the date, beside a promise before it is made. The line above it says what the thing is. */
 export function priceLine(kind, K, w, due, standing) {
-  const pts = K.s ? `${num(K.s)} of your ${Math.round(standing)} points with the whip` : '';
-  const pay = K.h ? ` It takes ${hoursOf(K.h)}${pts ? `, and uses up ${pts}` : ''}.` : pts ? ` It uses up ${pts}.` : '';
-  return `You would owe ${w.him} ${owedBy(kind, w, due)}.${pay}`;
+  const pay = [K.h ? hoursOf(K.h) : '', K.s ? `${num(K.s)} of your ${Math.round(standing)} points with the whip` : ''].filter(Boolean).join(' and ');
+  return `You would owe it ${OPEN[kind] ? 'until' : 'by'} ${longDate(due)}.${pay ? ` Keeping it takes ${pay}.` : ''}`;
 }
 /** The one thing that he wants most, short enough for a line on the card. */
 export const wantShort = (kind, w) => fill(OWED[kind], w);

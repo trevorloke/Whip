@@ -185,7 +185,7 @@ for (const width of [1280, 390]) {
       await press('.ct-move.k-key'); assert.match(await page.locator('.ct-said').textContent(), /^“.+”$/); assert.match(await page.locator('.ct-facts').textContent(), /Wants.*What puts him off/);
       assert.match(await page.locator('.ct-row').first().textContent(), /Wants a day in Bellechasse/);
       assert.match(await page.locator('.ct-move.k-key').textContent(), /^Promise him a day/);
-      assert.match(await page.locator('.ct-moves li').first().locator('p').textContent(), /Two hours\. (Should|Might) be enough\. You would owe him a day in Bellechasse, by 4 February 1980\. It takes ten hours\./);
+      assert.match(await page.locator('.ct-moves li').first().locator('p').textContent(), /Two hours\. (Should|Might) be enough\. You would owe it by 4 February 1980\. Keeping it takes ten hours\./);
       await press('.ct-more'); await whole(t, 'every move of a name', width);
       await press('.ct-move.k-key'); assert.match(await page.locator('.ct-iou').textContent(), /I owe Mr\. Paquette.*by 4 February 1980/);
       if (phone) await press('[data-do=shut]');

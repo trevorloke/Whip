@@ -82,7 +82,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 .ct-own-cost { padding-top: 4px !important; font: 400 15px/21px var(--f-typed) !important; }
 
 /* ------------------------------------------------------------------------------------------------ one name, opened */
-.ct-slip { padding: 18px 18px 14px; }
+.ct-slip { padding: 16px 18px 10px; }
 .ct-slip header { display: flex; gap: 14px; align-items: flex-start; }
 .ct-slip header .ct-print { width: 112px; padding: 5px; transform: rotate(-1.2deg); }
 .ct-slip h2, .ct-call h2 { font: 700 20px/25px var(--f-typed); color: var(--dk-ink); outline: none; }
@@ -94,7 +94,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 .ct-after.is-card { display: none; }
 .ct-facts { padding: 10px 0 0 !important; } .ct-facts div { padding: 0 0 6px; } .ct-facts dt { font: 700 14px/19px var(--f-typed); } .ct-facts dd { font: 400 15px/20px var(--f-typed); }
 .ct-note { padding-top: 6px !important; font: 400 15px/20px var(--f-typed); }
-.ct-moves { padding: 10px 0 0 !important; }
+.ct-moves { padding: 8px 0 0 !important; }
 .ct-moves li { padding: 2px 0 8px; } .ct-moves li + li { border-top: 1px solid rgba(50, 74, 104, .32); }
 .ct-moves p { font: 400 14px/19px var(--f-typed); }
 .ct-move { -webkit-appearance: none; appearance: none; display: flex; align-items: center; width: 100%; min-height: 49px; padding: 4px 0; border: 0; background: none; color: var(--p-blue); font: 700 16px/21px var(--f-typed); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; touch-action: manipulation; }
@@ -130,7 +130,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
   .ct-part[data-part="card"] { left: 412px; top: 34px; width: 494px; transform: rotate(-.5deg); }
   .ct-part[data-part="slip"] { left: 928px; top: 26px; width: 330px; transform: rotate(.6deg); }
   .ct-part[data-part="notes"] { left: 44px; top: 548px; width: 344px; } .ct-stage:not(:has(.dk-thing)) .ct-part[data-part="notes"] { top: 236px; }
-  .ct-part[data-part="foot"] { left: 928px; bottom: 22px; width: 330px; }
+  .ct-part[data-part="foot"] { left: 928px; bottom: 14px; width: 330px; }
   .ct[data-phase="bells"] .ct-part[data-part="foot"] { bottom: auto; top: 60px; } .ct-foot.is-day { flex-direction: column; align-items: stretch; padding: 18px 20px 20px; gap: 14px; }
   .ct-part[data-part="call"] { left: 412px; top: 210px; width: 560px; transform: rotate(-.7deg); }
   .ct-iou { position: relative; margin-top: calc(min(var(--i), 1) * -10px); left: calc(var(--i) * 14px); width: 318px; transform: rotate(calc(-1.4deg + var(--i) * 1.7deg)); }
