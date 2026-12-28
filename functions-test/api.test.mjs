@@ -785,6 +785,256 @@ test("one request in flight per player, with heartbeats while it runs", async ()
   assert.equal(third.status, 200, "the lock is released when the request ends");
 });
 
+// ------------------------------------------------------------------ a refused request
+
+// What the game shows the player when the service refuses: the same words as before the retry existed.
+const PROBLEM = "The game master hit a problem. The week goes on at your desk.";
+const BUSY = "The game master is busy. The week goes on at your desk.";
+const TURN = { campaign_record: { player: { name: "Peg Hollis" } }, request: { candidates: ["EV-T12#3"] } };
+const turnWith = (marker) => ({ ...TURN, request: { ...TURN.request, m: marker } });
+const userText = (p) => p.messages.filter((m) => m.role === "user").flatMap((m) => m.content.map((c) => c.text)).join("\n");
+
+/** One GM call, with the requests that reached the service for it, its log line and the player's budget after it. */
+async function gmTraced(kind, data) {
+  const token = mintToken();
+  const from = mock.requests.length;
+  const r = await gm(servers.main, kind, data, { token });
+  assert.equal(r.status, 200, r.text);
+  const budget = (await call(servers.main, "GET", "/allpol/api/v1/budget", { token })).json;
+  const rid = r.one("meta").request_id;
+  let log;
+  for (let i = 0; i < 40 && !log; i++) {
+    const line = servers.main.log().split("\n").find((l) => l.includes('"evt":"allpol_gm"') && l.includes(rid));
+    if (line) log = JSON.parse(line.slice(line.indexOf("{"), line.lastIndexOf("}") + 1));
+    else await new Promise((res) => setTimeout(res, 50));
+  }
+  assert.ok(log, "the request has its log line");
+  return { r, token, budget, log, sent: mock.requests.slice(from), result: r.one("result"), error: r.one("error"), done: r.one("done") };
+}
+
+/** The plain form: no part that the service could refuse for a reason of its own, and all the rest unchanged. */
+function assertPlainForm(first, plain, effort) {
+  assert.deepEqual(plain.params.output_config, { effort }, "the kind's own effort, at the top level, and no format");
+  assert.equal(plain.params.fallbacks, undefined);
+  assert.equal(plain.headers["anthropic-beta"], undefined, "no beta flag");
+  assert.ok(!plain.params.messages.some((m) => m.output_config), "no effort-only message");
+  for (const k of ["model", "max_tokens", "thinking", "system", "stream"]) assert.deepEqual(plain.params[k], first.params[k], k);
+  assert.equal(userText(plain.params), userText(first.params), "the same data and the same player's document");
+  assert.deepEqual(plain.params.messages[0], first.params.messages[0], "the campaign record keeps its cache mark");
+  const [a, b] = [first, plain].map((x) => x.params.messages.at(-1).content);
+  assert.ok(b.startsWith(a), "the same instructions");
+  const schema = first.params.output_config.format?.schema;
+  if (!schema) { assert.equal(b, a, "nothing to add for a kind without a schema"); return; }
+  assert.match(b.slice(a.length), /one JSON object and nothing else: no code fence/);
+  assert.ok(b.endsWith(JSON.stringify(schema)), "the instructions end with the schema");
+}
+
+function assertChargedOnce({ budget, done }) {
+  assert.ok(done.cost_usd > 0);
+  assert.equal(budget.requests.today, 1);
+  assert.equal(budget.requests.in_flight, 0);
+  assert.equal(budget.caps.player_daily.spent_usd, done.cost_usd);
+}
+
+function assertFree({ budget, done }) {
+  assert.equal(done.cost_usd, 0);
+  assert.equal(budget.caps.player_daily.spent_usd, 0);
+  assert.equal(budget.requests.in_flight, 0);
+}
+
+test("world_turn has the layout of the kinds that work: medium effort at the top, no effort message", async () => {
+  const { sent, result } = await gmTraced("world_turn", TURN);
+  assert.equal(sent.length, 1);
+  assert.equal(result.valid, true);
+  assert.equal(result.refused_first, undefined, "the first form answered");
+  const p = sent[0].params;
+  assert.equal(p.output_config.effort, "medium");
+  assert.deepEqual(p.messages.map((m) => m.role), ["user", "user", "system"], "as judge and qp_exchange are sent");
+  assert.equal(p.max_tokens, 32000);
+});
+
+test("world_turn refused for its schema: the plain form answers, charged once", async () => {
+  const usual = await gmTraced("world_turn", TURN);
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA"));
+  assert.equal(t.sent.length, 2, "one refused, one plain");
+  assertPlainForm(t.sent[0], t.sent[1], "medium");
+  assert.equal(t.error, undefined);
+  assert.equal(t.result.valid, true);
+  assert.deepEqual(t.result.output, usual.result.output, "the same turn as in the enforced form");
+  const reason = { status: 400, type: "invalid_request_error", code: null, request_id: t.result.refused_first.request_id, message: "Schema is too complex for compilation." };
+  assert.match(reason.request_id, /^req_mock_\d+$/);
+  assert.deepEqual(t.result.refused_first, reason);
+  assertChargedOnce(t);
+  assert.equal(t.done.cost_usd, usual.done.cost_usd, "the refused request costs nothing");
+  assert.equal(t.log.outcome, "ok");
+  assert.equal(t.log.form, "plain");
+  assert.deepEqual(t.log.refused_first, reason);
+  assert.equal(usual.log.form, undefined);
+  assert.equal(usual.log.refused_first, undefined);
+});
+
+test("npc_turn of an established player, refused for its fallbacks list: the plain form answers, charged once", async () => {
+  const t = await gmTraced("npc_turn", { request: { m: "MOCK_400_FALLBACKS" }, submission: "Will you back my private member's bill?" });
+  assert.equal(t.sent.length, 2);
+  assert.equal(t.sent[0].params.fallbacks.length, 1);
+  assertPlainForm(t.sent[0], t.sent[1], "low");
+  assert.equal(t.result.valid, true);
+  assert.equal(t.result.output.intent, "wants_something");
+  assert.match(t.result.refused_first.message, /^'claude-opus-5' is not a valid fallback target for 'claude-opus-5-5'\./);
+  assert.ok(t.r.events.filter((e) => e.event === "delta").map((e) => e.data.text).join("").startsWith('{"reply":'), "the reply still streams as it is written");
+  assertChargedOnce(t);
+});
+
+test("every kind has a plain form that the service's rules allow, narrate without a schema", async () => {
+  for (const [kind, data] of Object.entries({
+    judge: { submission: doc() },
+    qp_exchange: { submission: "Will the minister fund the lift lock?" },
+    compact: { request: { notes: [] } },
+    gm_answer: { request: { position: "Member of Parliament" }, submission: "What should I do about the whip?" },
+    bio_check: { submission: "A lawyer from Peterborough who coached hockey." },
+  })) {
+    const t = await gmTraced(kind, { ...data, request: { ...data.request, m: "MOCK_400_SCHEMA" } });
+    assert.equal(t.sent.length, 2, kind);
+    assertPlainForm(t.sent[0], t.sent[1], ["judge", "qp_exchange"].includes(kind) ? "medium" : "low");
+    assert.equal(t.result.valid, true, kind);
+    if (kind === "judge") assert.equal(typeof t.result.judgement.effects_preview.q, "number", "the code checks run on a plain reply too");
+  }
+  const n = await gmTraced("narrate", { request: { night: "1980-02-18", m: "MOCK_400_FALLBACKS" } });
+  assert.equal(n.sent.length, 2);
+  assertPlainForm(n.sent[0], n.sent[1], "low");
+  assert.match(n.result.output, /\[\[RIDING:ON-047\]\]/);
+});
+
+test("refused twice: the same error event and words as before, free, and the reason is kept", async () => {
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_ALL"));
+  assert.equal(t.sent.length, 2, "one retry, never more");
+  assert.equal(t.result, undefined);
+  const { upstream, refused_first, request_id, ...shown } = t.error;
+  assert.deepEqual(shown, { error: "upstream_error", status: 400, desk_mode: true, message: PROBLEM });
+  assert.equal(upstream.type, "invalid_request_error");
+  assert.equal(upstream.message, "messages.1.output_config: Extra inputs are not permitted");
+  assert.equal(refused_first.message, upstream.message);
+  assert.notEqual(refused_first.request_id, upstream.request_id, "each refusal has its own id");
+  assertFree(t);
+  assert.equal(t.log.outcome, "upstream_400");
+  assert.deepEqual(t.log.upstream, upstream);
+  assert.deepEqual(t.log.refused_first, refused_first);
+  const next = await gm(servers.main, "npc_turn", { submission: "Are you there?" }, { token: t.token });
+  assert.equal(next.one("result")?.valid, true, "the lock was released");
+});
+
+test("only a 400 is sent again in the plain form: not a 401, 403, 413, 429, 500 or 529", async () => {
+  // The SDK sends a 429, a 500 and a 529 twice more by itself, unchanged; that is as before.
+  const expected = { 401: [1, "upstream_error", PROBLEM], 403: [1, "upstream_error", PROBLEM], 413: [1, "upstream_error", PROBLEM], 429: [3, "upstream_busy", BUSY], 500: [3, "upstream_error", PROBLEM], 529: [3, "upstream_busy", BUSY] };
+  for (const [status, [requests, error, message]] of Object.entries(expected)) {
+    const t = await gmTraced("world_turn", turnWith(`MOCK_STATUS_${status}`));
+    assert.equal(t.sent.length, requests, status);
+    for (const s of t.sent) assert.deepEqual(s.params, t.sent[0].params, "never the plain form");
+    assert.equal(t.error.error, error);
+    assert.equal(t.error.status, Number(status));
+    assert.equal(t.error.message, message);
+    assert.equal(t.error.refused_first, undefined);
+    assert.equal(t.error.upstream.status, Number(status));
+    assertFree(t);
+  }
+});
+
+test("the plain form can fail for its own reason: a 529 after a refused schema", async () => {
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA MOCK_STATUS_529"));
+  assert.equal(t.sent.length, 4, "the refused form once, the plain form three times (the SDK's own retries)");
+  assert.equal(t.error.error, "upstream_busy");
+  assert.deepEqual([t.error.upstream.status, t.error.upstream.type], [529, "overloaded_error"]);
+  assert.equal(t.error.refused_first.message, "Schema is too complex for compilation.");
+  assertFree(t);
+});
+
+test("a failure after the stream has begun is not sent again", async () => {
+  const t = await gmTraced("world_turn", turnWith("MOCK_STREAM_ERROR"));
+  assert.equal(t.sent.length, 1);
+  assert.equal(t.error.error, "upstream_error");
+  assert.equal(t.error.message, PROBLEM);
+  assert.equal(t.error.upstream.type, "overloaded_error");
+  assert.equal(t.done.cost_usd, t.r.one("meta").reserved_usd, "it may have been billed: the reservation stands, as before");
+});
+
+test("nothing is sent again when the player has left", async () => {
+  // The server learns that the player has left when a write fails, here one of its heartbeats
+  // (every second in these tests), so the refusal comes after two of them.
+  const token = mintToken();
+  const from = mock.requests.length;
+  const ac = new AbortController();
+  const res = await fetch(`${servers.main.base}/allpol/api/v1/gm/world_turn`, {
+    method: "POST",
+    headers: { origin: SITE, authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ data: turnWith("MOCK_400_SCHEMA MOCK_SLOW_2600") }),
+    signal: ac.signal,
+  });
+  await res.body.getReader().read(); // meta: the request is on its way
+  while (mock.requests.length === from) await new Promise((r) => setTimeout(r, 20));
+  ac.abort();
+  let budget;
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    budget = (await call(servers.main, "GET", "/allpol/api/v1/budget", { token })).json;
+    if (budget.requests.in_flight === 0) break;
+  }
+  assert.equal(budget.requests.in_flight, 0, "settled, and the lock released");
+  assert.equal(mock.requests.length - from, 1, "no plain form for nobody");
+});
+
+test("a plain reply in a code fence, with a missing list, an unknown key and a bad item, is repaired", async () => {
+  const usual = await gmTraced("world_turn", TURN);
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA MOCK_PLAIN_MESSY"));
+  assert.equal(t.result.valid, true, JSON.stringify(t.result.errors));
+  assert.deepEqual(t.result.output, { ...usual.result.output, headlines: [] });
+  assertChargedOnce(t);
+});
+
+test("a plain reply that is not JSON is invalid_output, and is paid for", async () => {
+  const t = await gmTraced("world_turn", turnWith("MOCK_400_SCHEMA MOCK_PLAIN_PROSE"));
+  assert.equal(t.result.valid, false);
+  assert.equal(t.result.output, null);
+  assert.deepEqual(t.result.errors, ["$: not valid JSON"]);
+  assert.equal(t.result.refused_first.message, "Schema is too complex for compilation.");
+  assert.equal(t.log.outcome, "invalid_output");
+  assertChargedOnce(t);
+});
+
+test("an enforced reply is read as before: a code fence or an unknown key is not repaired", async () => {
+  const r = await gm(servers.main, "judge", { request: { m: "MOCK_INVALID" }, submission: doc() }, { token: mintToken() });
+  assert.equal(r.one("result").valid, false);
+  assert.equal(r.one("result").refused_first, undefined);
+});
+
+test("the reason never carries a key, the prompt, the game data, the player's text or an account matter", async () => {
+  const record = { player: { name: "Peg Hollis", sheet: ["Whip 24 of 100"] } };
+  const submission = "The marina owners on the Otonabee told me in confidence that they will sell by Christmas.";
+  const said = (t) => [t.error, t.log].map((x) => JSON.stringify([x.upstream, x.refused_first]));
+  const banned = [API_KEY, "SECRET-KEY", "Hollis", "Whip 24", "Peterborough", "marina", "Otonabee", "Christmas", "game master of"];
+  for (let n = 0; n < 5; n++) {
+    const t = await gmTraced("npc_turn", { campaign_record: record, request: { m: `MOCK_400_ECHO_${n}`, riding: "Peterborough" }, submission });
+    assert.equal(t.sent.length, 2);
+    const instructions = t.sent[0].params.messages.at(-1).content.slice(0, 60);
+    for (const text of said(t)) {
+      for (const b of [...banned, instructions]) assert.ok(!text.includes(b), `piece ${n}: ${b} in ${text}`);
+    }
+    assert.match(t.error.upstream.message, /^messages\.2\.content\.0\.text: Input should be valid/, "the service's own words are kept");
+  }
+  // A spend limit is a 400 too. The client learns the status and the type; the log names the matter, not the text.
+  const spend = await gmTraced("npc_turn", { request: { m: "MOCK_400_SPEND" }, submission });
+  assert.deepEqual(spend.error.upstream, { status: 400, type: "invalid_request_error" });
+  assert.deepEqual(spend.error.refused_first, { status: 400, type: "invalid_request_error" });
+  assert.equal(spend.log.upstream.about, "account");
+  assert.match(spend.log.upstream.request_id, /^req_mock_\d+$/);
+  for (const text of said(spend)) assert.doesNotMatch(text, /usage|limit|regain/i);
+  const cap = await gmTraced("npc_turn", { request: { m: "MOCK_STATUS_429" }, submission });
+  assert.deepEqual(cap.error.upstream, { status: 429, type: "rate_limit_error" });
+  assert.equal(cap.log.upstream.code, "enforced_spend_limit_reached");
+  for (const text of said(cap)) assert.doesNotMatch(text, /organization|tier|regain/i);
+  const auth = await gmTraced("npc_turn", { request: { m: "MOCK_401_ECHO" }, submission });
+  assert.deepEqual(auth.error.upstream, { status: 401, type: "authentication_error" });
+});
+
 // ------------------------------------------------------------------ secrets
 
 test("an upstream auth error that echoes the key does not reach the player", async () => {
@@ -880,4 +1130,10 @@ test("one structured log line per GM request", () => {
   const lines = servers.main.log().split("\n").filter((l) => l.includes('"evt":"allpol_gm"'));
   assert.ok(lines.length > 10);
   for (const l of lines) assert.ok(!/submission|player_document|campaign_record/.test(l));
+});
+
+test("no request in this file broke a documented rule of the service", () => {
+  // The mock refuses a request that breaks one, but the server would then send its plain form.
+  assert.ok(mock.requests.length > 20);
+  assert.deepEqual(mock.violations, []);
 });
