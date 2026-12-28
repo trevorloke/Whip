@@ -109,10 +109,10 @@ test('an effect says whether it is a recording, made by our own script, or both;
     const outside = [...(r.made_by === 'recorded' ? [r] : []), ...(r.includes || [])];
     if (r.made_by === 'synthesised') { assert.equal(r.licence, 'original to the project'); assert.equal(outside.length, 0, `${r.id}: nothing from outside`); } else assert.ok(outside.length >= 1, `${r.id}: names its recording`);
     for (const o of outside) {
-      for (const k of ['author', 'source', 'source_file', 'licence', 'licence_name', 'licence_url', 'changes']) assert.ok(text(o[k]), `${r.id}: ${k} of ${o.title}`);
-      assert.match(o.source, /^https:\/\/archive\.org\/details\//);
+      for (const k of ['author', 'source', 'source_file', 'licence', 'licence_name', 'changes']) assert.ok(text(o[k]), `${r.id}: ${k} of ${o.title}`);
+      assert.match(o.source, /^https:\/\/(archive\.org\/details|commons\.wikimedia\.org\/wiki)\//);
       assert.equal(known.get(o.source_file)?.sha256, o.source_sha256, `${r.id}: the recording is one of tools/audio/sfx/sources.json, with its hash`);
-      assert.deepEqual([o.licence, o.licence_name, o.licence_url], ['CC0', 'CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/']);
+      if (o.licence === 'CC0') assert.deepEqual([o.licence_name, o.licence_url], ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/']); else assert.equal(o.licence, 'public domain', `${r.id}: ${o.licence}`);
     }
   }
   const credits = readFileSync(new URL('assets/CREDITS.md', root), 'utf8');

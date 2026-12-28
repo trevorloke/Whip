@@ -29,8 +29,8 @@ for title, lead, ids in GROUPS:
     out.append('  </section>')
 src = {}
 for r in R.values():
-    for p in ([r] if r['made_by'] == 'recorded' else []) + r.get('includes', []): src.setdefault((p['author'], p['licence_name'], p['licence_url']), set()).add((p['source'], p.get('source_title') or p.get('title')))
-cred = ''.join(f'<p>{e(a)}. <a href="{u}">{l}</a>. ' + ', '.join(f'<a href="{s}">{e(t)}</a>' for s, t in sorted(v)) + '.</p>' for (a, l, u), v in sorted(src.items()))
+    for p in ([r] if r['made_by'] == 'recorded' else []) + r.get('includes', []): src.setdefault((p['author'], p['licence_name'], p.get('licence_url')), set()).add((p['source'], p.get('source_title') or p.get('title')))
+cred = ''.join(f'<p>{e(a)}. {f"<a href={chr(34)}{u}{chr(34)}>{l}</a>" if u else l}. ' + ', '.join(f'<a href="{s}">{e(t)}</a>' for s, t in sorted(v)) + '.</p>' for (a, l, u), v in sorted(src.items(), key=str))
 page = f'''<!doctype html>
 <html lang="en-CA">
 <head>

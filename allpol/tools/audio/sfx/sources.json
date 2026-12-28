@@ -1,5 +1,5 @@
 {
- "about": "The recordings the effects are cut from. Every one is in the USC Optical Sound Effects Library on archive.org, whose pages carry CC0 1.0 (read on 28 December 2026). sha1 is the one archive.org publishes for the file.",
+ "about": "The recordings the effects are cut from. Unless a file says otherwise it is in the USC Optical Sound Effects Library on archive.org, whose item pages carry CC0 1.0 (read on 28 December 2026). sha1 is the one the source publishes for the file.",
  "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
  "licence": "CC0",
  "licence_name": "CC0 1.0",
@@ -150,13 +150,17 @@
    "sha256": "633fc56066f4866a13bda429c18a79f26a772176e04d6e9d7eeb582ee9496bf0",
    "save_as": "R15-04-Newspaper_Being_Opened.wav"
   },
-  "pages": {
-   "title": "R17-54-Turning Magazine Pages",
-   "page": "https://archive.org/details/Red_Library_Foley_Props_2",
-   "file": "https://archive.org/download/Red_Library_Foley_Props_2/R17-54-Turning%20Magazine%20Pages.wav",
-   "sha1": "bab5fd907d323d2a21facdad3c8db608297afeeb",
-   "sha256": "295fec8c5e932236fb9e9d00d13cf059de93c36b7bb732ce58d5b264df6ad75a",
-   "save_as": "R17-54-Turning_Magazine_Pages.wav"
+  "page": {
+   "title": "Turning a page",
+   "author": "planish (PDSounds.org)",
+   "licence": "public domain",
+   "licence_name": "Public domain",
+   "licence_url": null,
+   "page": "https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg",
+   "file": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Turning_a_page.ogg",
+   "sha1": "874fe04a60cd6eb9f4e187694819e9704863e1d4",
+   "sha256": "e153d4e3ef5ce26eb0448f9333a37c8605269ed0488956a20cc66b13fc39b29f",
+   "save_as": "Turning_a_page.ogg"
   },
   "pull": {
    "title": "R20-03-Pull Paper Out of Typewriter",

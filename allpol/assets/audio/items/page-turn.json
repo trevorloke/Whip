@@ -9,52 +9,52 @@
   "sfx/page-turn-2.mp3",
   "sfx/page-turn-3.mp3"
  ],
- "bytes": 5886,
- "sha256": "462cbd6f0b6521a7e85c54c02c4a7eb9c43f8a09ed4703e9e7c9fb79fb125226",
- "seconds": 0.594,
+ "bytes": 11203,
+ "sha256": "4d796c0dee562b67c006eea9e43efea979ec8754505d4acdbdd639385618c15f",
+ "seconds": 1.184,
  "loop": null,
  "ch": 1,
  "gain_db": -3,
  "level_class": "touch",
  "format": "MP3, LAME VBR quality 5, 44.1 kHz mono",
  "made_by": "recorded",
- "what": "Three pages of a magazine turned by hand.",
+ "what": "One page of a hard-cover book turned by hand; the second and third takes are the same one a little faster and a little slower.",
  "measured": {
-  "integrated_lufs": -24.0,
+  "integrated_lufs": -24.1,
   "asked_lufs": -24,
   "how": "the loudest 400 ms",
   "played": "from two speakers",
-  "true_peak_dbtp": -12.8,
-  "centroid_hz": 2708,
+  "true_peak_dbtp": -12.1,
+  "centroid_hz": 4278,
   "clipped_samples": 0,
-  "dc": 1.7e-07,
+  "dc": 3.5e-06,
   "ends": 0.0,
   "held_by_peak": false
  },
  "takes": [
   {
    "file": "sfx/page-turn-1.mp3",
-   "bytes": 5886,
-   "sha256": "462cbd6f0b6521a7e85c54c02c4a7eb9c43f8a09ed4703e9e7c9fb79fb125226",
-   "seconds": 0.594,
-   "lufs": -24.0,
-   "true_peak_dbtp": -12.8
+   "bytes": 11203,
+   "sha256": "4d796c0dee562b67c006eea9e43efea979ec8754505d4acdbdd639385618c15f",
+   "seconds": 1.184,
+   "lufs": -24.1,
+   "true_peak_dbtp": -12.1
   },
   {
    "file": "sfx/page-turn-2.mp3",
-   "bytes": 4660,
-   "sha256": "b42f028eb8e50747e0528f1f577f618d96dceac0a2c791fc7fcb47fb0670b57e",
-   "seconds": 0.474,
+   "bytes": 10577,
+   "sha256": "4cb657b767afcc769d85c3836f2011e270f3ee8cdf0df35e854b98369e3c5496",
+   "seconds": 1.129,
    "lufs": -24.0,
-   "true_peak_dbtp": -11.4
+   "true_peak_dbtp": -11.7
   },
   {
    "file": "sfx/page-turn-3.mp3",
-   "bytes": 5392,
-   "sha256": "0c68cfaa5aad8cd6991d669f339d7c7357c2f1bf36c8cf5d0bb76a878f88754d",
-   "seconds": 0.534,
+   "bytes": 11199,
+   "sha256": "d01ba474a532e254d8bc82444069c064ba35a09ddebc4db2deeb2109215b49da",
+   "seconds": 1.232,
    "lufs": -24.0,
-   "true_peak_dbtp": -11.4
+   "true_peak_dbtp": -11.9
   }
  ],
  "heard": {
@@ -63,15 +63,14 @@
  },
  "tool": "tools/audio/sfx/build.py",
  "made": "2026-12-28",
- "author": "USC Optical Sound Effects Library (Gold, Red and Sunset Editorial collections), digitised and released by Craig Smith",
- "source": "https://archive.org/details/Red_Library_Foley_Props_2",
- "source_file": "https://archive.org/download/Red_Library_Foley_Props_2/R17-54-Turning%20Magazine%20Pages.wav",
- "source_title": "R17-54-Turning Magazine Pages",
- "source_sha256": "295fec8c5e932236fb9e9d00d13cf059de93c36b7bb732ce58d5b264df6ad75a",
- "licence": "CC0",
- "licence_name": "CC0 1.0",
- "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
- "licence_of_our_file": "CC0 1.0",
+ "author": "planish (PDSounds.org)",
+ "source": "https://commons.wikimedia.org/wiki/File:Turning_a_page.ogg",
+ "source_file": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Turning_a_page.ogg",
+ "source_title": "Turning a page",
+ "source_sha256": "e153d4e3ef5ce26eb0448f9333a37c8605269ed0488956a20cc66b13fc39b29f",
+ "licence": "public domain",
+ "licence_name": "Public domain",
+ "licence_of_our_file": "public domain",
  "how": "recorded",
- "changes": "Cut from \"R17-54-Turning Magazine Pages\"; hiss reduced where there was some, faded, level set. Three pages of a magazine turned by hand."
+ "changes": "Cut from \"Turning a page\"; hiss reduced where there was some, faded, level set. One page of a hard-cover book turned by hand; the second and third takes are the same one a little faster and a little slower."
 }

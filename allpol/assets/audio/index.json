@@ -383,26 +383,26 @@
   },
   "page-turn": {
    "file": "sfx/page-turn-1.mp3",
-   "v": "462cbd6f",
-   "bytes": 5886,
-   "seconds": 0.594,
+   "v": "4d796c0d",
+   "bytes": 11203,
+   "seconds": 1.184,
    "loop_s": null,
-   "lufs": -24.0,
+   "lufs": -24.1,
    "title": "A page turns",
    "gain_db": -3,
    "ch": 1,
    "takes": [
     {
      "file": "sfx/page-turn-2.mp3",
-     "v": "b42f028e",
-     "bytes": 4660,
-     "seconds": 0.474
+     "v": "4cb657b7",
+     "bytes": 10577,
+     "seconds": 1.129
     },
     {
      "file": "sfx/page-turn-3.mp3",
-     "v": "0c68cfaa",
-     "bytes": 5392,
-     "seconds": 0.534
+     "v": "d01ba474",
+     "bytes": 11199,
+     "seconds": 1.232
     }
    ]
   },
