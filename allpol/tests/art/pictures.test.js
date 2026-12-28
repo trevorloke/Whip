@@ -189,13 +189,14 @@ test('treat.py: the grade keeps the size and bakes no grain, the file print is a
     const inner = await statsOf(sharp(out).extract({ left: b + 2, top: b + 2, width: w - 2 * b - 4, height: h - 2 * b - 4 }));
     assert.ok(inner.channels[0].min >= 5 && inner.channels[0].max <= 250, 'a print reaches neither black nor white');
   }
-  // --tone: a dark picture is not pulled up to the common grey when it is asked not to be (a sitter with dark skin)
+  // --tone face: the skin is as dark in the print as in the picture; the default pulls a dark picture up to the common grey
   const dark = path.join(dir, 'dark.png');
   await sharp({ create: { width: 512, height: 640, channels: 3, background: '#303030' } }).composite([{ input: Buffer.from('<svg width="512" height="640"><rect x="0" y="560" width="512" height="80" fill="#eee"/><rect x="0" y="0" width="512" height="60" fill="#060606"/></svg>') }]).png().toFile(dark);
   const face = async (f) => (await statsOf(sharp(path.join(dir, f)).extract({ left: 200, top: 250, width: 100, height: 100 }))).channels[0].mean;
   run('fileprint', dark, path.join(dir, 'd1.png'), '--eyes', '0.5,0.4', '--head', '1.0');
-  run('fileprint', dark, path.join(dir, 'd2.png'), '--eyes', '0.5,0.4', '--head', '1.0', '--tone', '0.2');
-  assert.ok(await face('d1.png') > await face('d2.png') + 10, 'with a lower --tone a dark face stays dark');
+  run('fileprint', dark, path.join(dir, 'd2.png'), '--eyes', '0.5,0.4', '--head', '1.0', '--tone', 'face');
+  assert.ok(await face('d1.png') > 0x30 + 20, 'set by the frame, a dark face prints pale');
+  assert.ok(Math.abs(await face('d2.png') - 0x30) <= 8, `set by the face, it stays as dark as it is (${await face('d2.png')})`);
   const bad = spawnSync(PY, ['-I', T, 'fileprint', src, path.join(dir, 'x.png'), '--eyes', '0.5,0.4', '--head', '0.9', '--size', '500x500'], { encoding: 'utf8' });
   assert.notEqual(bad.status, 0); assert.match(bad.stderr, /4:5/);
 

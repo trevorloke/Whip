@@ -18,8 +18,8 @@
 //                  "owner_likeness_review": "pending" }],
 //                  (player and pool sets only, when the face reads one band from the one its prompt asked:
 //                  "rebanded": "asked 40 to 49; reads in his fifties", and "age_band" is the band it reads as)
-//                  ("tone": 0 to 1, for a sitter with dark skin: how far the print is pulled to the common middle
-//                  grey; left out it is 1, which would print the face pale)
+//                  ("tone": "face": the print is set by the skin, not by the whole picture, so that a face is as dark
+//                  in the print as it is in the picture; every new portrait takes it)
 //       "for_pool": [{ ...an entry as in "kept", "taken_out": "why" }],   (a good print that left a full cell of this
 //                  set to make room; it keeps its reviews, is not built, and is A11's to take into the pool set)
 //       "deleted": { "<candidate>": "why" }, "without": { "<id>": "why this person has no print" },
@@ -220,7 +220,7 @@ export function ledgerProblems(set, name, run = null) {
     if (set.deleted && [k.candidate, `${k.prompt_set}/${k.candidate}`].some((c) => Object.prototype.hasOwnProperty.call(set.deleted, c))) p.push(`${name}/${k.id}: the candidate ${k.candidate} is also on the deleted list`);
     if (!LIKENESS.includes(k.owner_likeness_review)) p.push(`${name}/${k.id}: owner_likeness_review is one of ${LIKENESS.join(', ')}`);
     if (!Array.isArray(k.eyes) || k.eyes.length !== 2 || !(k.head > 0 && k.head <= 1)) p.push(`${name}/${k.id}: eyes [x, y] and head (0 to 1) place the crop`);
-    if (k.tone !== undefined && !(k.tone >= 0 && k.tone <= 1)) p.push(`${name}/${k.id}: tone is a number from 0 to 1`);
+    if (k.tone !== undefined && k.tone !== 'face') p.push(`${name}/${k.id}: tone is "face", or is left out`);
     if (k.rebanded !== undefined && (name === 'fictional' || !has(k.rebanded))) p.push(`${name}/${k.id}: only a print of the player or pool set is filed under another age band, and "rebanded" says why`);
     if (!has(k.prompt_set) || (Array.isArray(set.prompt_sets) && !set.prompt_sets.includes(k.prompt_set))) p.push(`${name}/${k.id}: prompt_set names one of the set's prompt sets`);
     if (run && k.prompt_set === run.set && !run.pictures.some((x) => x.id === k.candidate)) p.push(`${name}/${k.id}: the candidate ${k.candidate} is not in the run`);
@@ -272,7 +272,7 @@ export async function buildPortraits({ run: runDir, set: setName = 'fictional', 
           source: 'tools/art/localgen.py', tool: 'tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs',
           model: model.credit.model, model_licence: run.model_licence, checkpoint_sha256: run.checkpoint_sha256,
           prompt_hash: pic.prompt_hash, seed: pic.seed,
-          changes: `Depicts no real person. Prompt ${run.set}/${k.candidate} of tools/art/prompts.local.json (generated picture sha256 ${sha256(src).slice(0, 16)}). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened ${fp.soften}, grain ${fp.grain}${k.tone === undefined ? '' : `, middle grey pulled ${k.tone} of the way`}, white border.`,
+          changes: `Depicts no real person. Prompt ${run.set}/${k.candidate} of tools/art/prompts.local.json (generated picture sha256 ${sha256(src).slice(0, 16)}). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened ${fp.soften}, grain ${fp.grain}${k.tone === undefined ? '' : ', tone set by the skin'}, white border.`,
         },
       }, () => {});
       built.push(k.id);

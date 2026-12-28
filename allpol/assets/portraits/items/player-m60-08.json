@@ -1,0 +1,62 @@
+{
+  "id": "player-m60-08",
+  "kind": "portrait",
+  "title": "File print, player set",
+  "set": "player",
+  "presents": "man",
+  "age_band": "60 and over",
+  "hair": "white",
+  "glasses": false,
+  "facial_hair": "none",
+  "complexion": 3,
+  "owner_likeness_review": "pending",
+  "files": [
+    {
+      "file": "player-m60-08-512.be3e5e6b.avif",
+      "type": "avif",
+      "w": 512,
+      "h": 640,
+      "bytes": 12104,
+      "cap": 26000,
+      "quality": 58
+    },
+    {
+      "file": "player-m60-08-256.0e61398d.avif",
+      "type": "avif",
+      "w": 256,
+      "h": 320,
+      "bytes": 5830,
+      "cap": 6500,
+      "quality": 58
+    }
+  ],
+  "w": 512,
+  "h": 640,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#8f8f8f",
+  "season": null,
+  "hour": null,
+  "how": "generated",
+  "tool": "tools/art/localgen.py, tools/art/treat.py fileprint, tools/art/portraits.mjs, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "AllPol project",
+  "source": "tools/art/localgen.py",
+  "date": "2026",
+  "licence": "generated on our own machine",
+  "licence_name": "generated on our own machine",
+  "licence_url": null,
+  "changes": "Depicts no real person. Prompt player40b/pb-m60-c of tools/art/prompts.local.json (generated picture sha256 c6a630c4d1cf16fd). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
+  "model_licence": "creativeml-openrail-m",
+  "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
+  "prompt_hash": "d9d029f4806ef6720fefeb0bdac9b9ed64d983ba899d5b06e0ca8cb3aa992e5b",
+  "seed": 210022,
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder (batch A7)",
+    "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+  ]
+}

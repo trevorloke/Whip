@@ -3,7 +3,7 @@
 directory a picture sits in. Run with -I when the picture is a download.
 
   python3 -I tools/art/treat.py grade     IN OUT.png [--crop x,y,w,h] [--width W] [--balance 0.5] [--grain 0] [--vignette 0.15] [--halation 0.55]
-  python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04] [--grain 0.11] [--soften 0.45] [--tone 1]
+  python3 -I tools/art/treat.py fileprint IN OUT.png --eyes X,Y --head H [--size 512x640] [--border 0.04] [--grain 0.11] [--soften 0.45] [--tone frame|face]
   python3 -I tools/art/treat.py halftone  IN OUT.png --width W [--pitch 5] [--angle 45] [--paper '#D9D2BE']
 
 grade      The colour slide: one grade for every place, whatever its source. Levels, a half-way white balance and a
@@ -16,8 +16,10 @@ grade      The colour slide: one grade for every place, whatever its source. Lev
 fileprint  The file print: every portrait becomes the same object. A 4:5 crop with the eyes on the upper third
            (--eyes: the point between the eyes, as fractions of the source; --head: the height of the crop as a
            fraction of the source's height), panchromatic grey, one tone curve, light grain, a white border of 4 per
-           cent. One channel. Write 512x640, then again with --size 256x320. --tone (1 to 0) is how far the print is
-           pulled to the common middle grey: lower it for a sitter with dark skin, or the pull prints the face pale.
+           cent. One channel. Write 512x640, then again with --size 256x320. --tone frame (the default)
+           pulls the whole picture to one middle grey, which prints a dark face pale. --tone face sets the print by the
+           skin just below the eyes, so that it is as dark in the print as it is in the picture, and lets the ground
+           fall where it falls: use it for every library portrait.
 halftone   A newspaper cut: a 45-degree round-dot screen worked out at four times the size and averaged down, an
            unsharp mask before screening, ink held between 5 and 92 per cent, dot gain and an uneven impression.
            Bake it at exactly twice the column width (--width 1200 for a 600 px column, 716 for a phone's 358) and
@@ -158,7 +160,7 @@ def portrait_box(W, H, eyes, head, ratio=0.8):
     return int(round(x0)), int(round(y0)), int(round(x0 + w)), int(round(y0 + h))
 
 
-def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7, soften=0.45, tone=1.0):
+def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7, soften=0.45, eyes=None):
     W, H = size
     b = int(round(border * W))
     inner = (W - 2 * b, H - 2 * b)
@@ -166,9 +168,16 @@ def fileprint(im, size=(512, 640), border=0.04, grain=0.11, seed=7, soften=0.45,
     g = rgb[..., 0] * 0.38 + rgb[..., 1] * 0.50 + rgb[..., 2] * 0.12     # panchromatic film: skin prints light
     lo, hi = np.percentile(g, 1.5), np.percentile(g, 99.0)
     g = np.clip((g - lo) / max(hi - lo, 1e-3), 0, 1)
-    med = np.median(g)
-    grade_to = np.clip(np.log(0.46) / np.log(max(med, 1e-3)), 0.6, 1.7)  # one paper grade: every median to the same grey
-    g = g ** (1 + (grade_to - 1) * tone)                                 # less of that for dark skin, which it would print pale
+    if eyes is None:
+        med = np.median(g)
+        g = g ** np.clip(np.log(0.46) / np.log(max(med, 1e-3)), 0.6, 1.7)    # one paper grade: every median to the same grey
+    else:                                                                    # the paper grade that prints the skin as it is
+        x, y = eyes[0] * inner[0], eyes[1] * inner[1]
+        cheeks = np.s_[int(y + 0.03 * inner[1]):int(y + 0.19 * inner[1]), int(max(0, x - 0.13 * inner[0])):int(x + 0.13 * inner[0])]
+        want = np.percentile(np.asarray(im.convert('L').resize(inner, Image.LANCZOS))[cheeks], 55) / 255.0
+        y = np.clip((want - 0.035) / 0.925, 0.02, 0.98)
+        before = 0.5 * (1 - np.sin(3 * np.arcsin(0.5 - y)))                  # the tone curve below, backwards
+        g = g ** np.clip(np.log(before) / np.log(np.clip(np.percentile(g[cheeks], 55), 1e-3, 0.999)), 0.4, 3.0)
     g = 0.5 - np.sin(np.arcsin(1 - 2 * g) / 3)                           # the tone curve
     g = 0.035 + g * 0.925                                                # a print reaches neither black nor white
     scale = inner[0] / 216.0                                             # the softening and grain were set on a 256 px print
@@ -242,7 +251,7 @@ def main(argv=None):
     f.add_argument('--size', default='512x640'); f.add_argument('--border', type=float, default=0.04)
     f.add_argument('--grain', type=float, default=0.11); f.add_argument('--seed', type=int, default=7)
     f.add_argument('--soften', type=float, default=0.45, help='blur in px on a 256 px print; 0.45 for a real photograph')
-    f.add_argument('--tone', type=float, default=1.0, help='1 pulls the middle grey to the common one; less keeps the sitter as dark as he is')
+    f.add_argument('--tone', choices=['frame', 'face'], default='frame', help='frame: one middle grey for every print; face: the skin prints as dark as it is in the picture')
     t = sub.add_parser('halftone')
     t.add_argument('src'); t.add_argument('dst')
     t.add_argument('--width', type=int, required=True); t.add_argument('--pitch', type=float, default=5.0)
@@ -259,7 +268,9 @@ def main(argv=None):
         if abs(size[0] / size[1] - 0.8) > 0.01:
             raise SystemExit('a file print is 4:5')
         box = portrait_box(im.width, im.height, pair(o.eyes), o.head)
-        out = fileprint(im.crop(box), size=size, border=o.border, grain=o.grain, seed=o.seed, soften=o.soften, tone=o.tone)
+        ex, ey = pair(o.eyes)
+        in_crop = ((ex * im.width - box[0]) / (box[2] - box[0]), (ey * im.height - box[1]) / (box[3] - box[1]))
+        out = fileprint(im.crop(box), size=size, border=o.border, grain=o.grain, seed=o.seed, soften=o.soften, eyes=in_crop if o.tone == 'face' else None)
         save(out, o.dst, grey=True)
         print('crop %d,%d to %d,%d of %dx%d' % (box + (im.width, im.height)))
     else:

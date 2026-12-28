@@ -12,20 +12,20 @@
   "owner_likeness_review": "pending",
   "files": [
     {
-      "file": "player-m50-03-512.219d23a6.avif",
+      "file": "player-m50-03-512.e345ac89.avif",
       "type": "avif",
       "w": 512,
       "h": 640,
-      "bytes": 11844,
+      "bytes": 11788,
       "cap": 26000,
       "quality": 58
     },
     {
-      "file": "player-m50-03-256.f9fdbc4e.avif",
+      "file": "player-m50-03-256.e3cf65c3.avif",
       "type": "avif",
       "w": 256,
       "h": 320,
-      "bytes": 5626,
+      "bytes": 5657,
       "cap": 6500,
       "quality": 58
     }
@@ -36,7 +36,7 @@
     0.5,
     0.4
   ],
-  "avg": "#858585",
+  "avg": "#838383",
   "season": null,
   "hour": null,
   "how": "generated",
@@ -48,7 +48,7 @@
   "licence": "generated on our own machine",
   "licence_name": "generated on our own machine",
   "licence_url": null,
-  "changes": "Depicts no real person. Prompt player40/pl-m50-d of tools/art/prompts.local.json (generated picture sha256 e29ceb71b58d851f). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Depicts no real person. Prompt player40/pl-m50-d of tools/art/prompts.local.json (generated picture sha256 e29ceb71b58d851f). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
   "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
   "model_licence": "creativeml-openrail-m",
   "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",

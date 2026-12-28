@@ -27,6 +27,26 @@
    "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
    "what": "Review two of the player set's second sheet of nine (A7-review2-part2.jpg), on the same terms: all nine kept. Likeness to real people was not judged.",
    "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of the player set's third sheet of eleven (A7-review2-part3.jpg), on the terms of the first; a correction asked for: the skin in the print as dark as in the picture. Likeness to real people was not judged.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of the player set's fourth sheet of seven (A7-review2-part4.jpg), on the terms of the first; a correction asked for: the skin in the print as dark as in the picture. Likeness to real people was not judged.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "The seventh print of the same fourth sheet: deleted.",
+   "date": "2026-12-28"
+  },
+  {
+   "name": "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)",
+   "what": "Review two of the player set's fifth sheet of nine (A7-review2-part5.jpg), on the terms of the first; a correction asked for: the skin in the print as dark as in the picture. Likeness to real people was not judged. All nine kept.",
+   "date": "2026-12-28"
   }
  ],
  "sets": {
@@ -341,8 +361,9 @@
    ],
    "counts": {
     "generated": 80,
-    "kept": 47,
-    "deleted": 33
+    "kept": 40,
+    "deleted": 36,
+    "for_pool": 4
    },
    "kept": [
     {
@@ -354,7 +375,7 @@
       0.5,
       0.52
      ],
-     "head": 1.0,
+     "head": 1,
      "presents": "man",
      "age_band": "30 to 39",
      "hair": "dark",
@@ -362,32 +383,11 @@
      "facial_hair": "none",
      "complexion": 5,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
-    },
-    {
-     "id": "player-m30-02",
-     "title": "File print, player set",
-     "candidate": "pb-m30-c",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.51,
-      0.38
-     ],
-     "head": 1.0,
-     "presents": "man",
-     "age_band": "30 to 39",
-     "hair": "dark",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m30-03",
@@ -406,10 +406,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m30-04",
@@ -417,7 +418,7 @@
      "candidate": "pb-m30-g",
      "prompt_set": "player40b",
      "eyes": [
-      0.67,
+      0.55,
       0.35
      ],
      "head": 0.95,
@@ -428,10 +429,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m30-05",
@@ -442,7 +444,7 @@
       0.49,
       0.38
      ],
-     "head": 1.0,
+     "head": 1,
      "presents": "man",
      "age_band": "30 to 39",
      "hair": "dark",
@@ -450,10 +452,11 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
+     "tone": "face"
     },
     {
      "id": "player-m30-06",
@@ -472,9 +475,11 @@
      "facial_hair": "none",
      "complexion": 2,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m40-01",
@@ -496,7 +501,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m40-02",
@@ -518,7 +524,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m40-03",
@@ -537,10 +544,11 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
+     "tone": "face"
     },
     {
      "id": "player-m40-04",
@@ -551,7 +559,7 @@
       0.47,
       0.24
      ],
-     "head": 0.9,
+     "head": 0.8,
      "presents": "man",
      "age_band": "40 to 49",
      "hair": "dark",
@@ -559,10 +567,11 @@
      "facial_hair": "moustache",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m40-05",
@@ -581,10 +590,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m50-01",
@@ -607,7 +617,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m50-02",
@@ -629,7 +640,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m50-03",
@@ -651,7 +663,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m50-04",
@@ -670,10 +683,11 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
+     "tone": "face"
     },
     {
      "id": "player-m50-05",
@@ -684,7 +698,7 @@
       0.52,
       0.51
      ],
-     "head": 1.0,
+     "head": 1,
      "presents": "man",
      "age_band": "50 to 59",
      "hair": "dark",
@@ -692,10 +706,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m60-01",
@@ -717,53 +732,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-m60-03",
-     "title": "File print, player set",
-     "candidate": "pf-07",
-     "prompt_set": "playerfound",
-     "eyes": [
-      0.5,
-      0.43
-     ],
-     "head": 1,
-     "presents": "man",
-     "age_band": "60 and over",
-     "rebanded": "asked 50 to 59; reads in his sixties or older",
-     "hair": "grey",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
-     ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-m60-04",
-     "title": "File print, player set",
-     "candidate": "pf-08",
-     "prompt_set": "playerfound",
-     "eyes": [
-      0.45,
-      0.37
-     ],
-     "head": 1,
-     "presents": "man",
-     "age_band": "60 and over",
-     "rebanded": "asked 50 to 59; reads in his sixties or older",
-     "hair": "grey",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
-     ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m60-05",
@@ -785,7 +755,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m60-06",
@@ -807,7 +778,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-m60-07",
@@ -826,10 +798,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-m60-08",
@@ -848,10 +821,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-w30-01",
@@ -873,7 +847,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-w30-02",
@@ -896,7 +871,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-w30-03",
@@ -907,7 +883,7 @@
       0.41,
       0.37
      ],
-     "head": 1.0,
+     "head": 1,
      "presents": "woman",
      "age_band": "30 to 39",
      "hair": "dark",
@@ -915,10 +891,11 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
+     "tone": "face"
     },
     {
      "id": "player-w30-04",
@@ -937,10 +914,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-w30-05",
@@ -948,10 +926,10 @@
      "candidate": "pb-w30-c",
      "prompt_set": "player40b",
      "eyes": [
-      0.6,
+      0.575,
       0.34
      ],
-     "head": 0.8,
+     "head": 0.7,
      "presents": "woman",
      "age_band": "30 to 39",
      "hair": "dark",
@@ -959,10 +937,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-w40-01",
@@ -984,7 +963,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "tone": "face"
     },
     {
      "id": "player-w40-02",
@@ -1006,29 +986,8 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-w40-03",
-     "title": "File print, player set",
-     "candidate": "pb-w40-c",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.52,
-      0.24
-     ],
-     "head": 0.8,
-     "presents": "woman",
-     "age_band": "40 to 49",
-     "hair": "dark",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-w40-04",
@@ -1047,10 +1006,11 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
     },
     {
      "id": "player-w40-05",
@@ -1058,10 +1018,10 @@
      "candidate": "pb-w40-f",
      "prompt_set": "player40b",
      "eyes": [
-      0.49,
-      0.38
+      0.53,
+      0.385
      ],
-     "head": 0.72,
+     "head": 0.66,
      "presents": "woman",
      "age_band": "40 to 49",
      "hair": "dark",
@@ -1069,10 +1029,11 @@
      "facial_hair": "none",
      "complexion": 4,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
+     "tone": "face"
     },
     {
      "id": "player-w40-06",
@@ -1091,10 +1052,293 @@
      "facial_hair": "none",
      "complexion": 3,
      "reviewed_by": [
-      "Art builder (batch A7)"
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
      "owner_likeness_review": "pending",
-     "tone": 0.5
+     "tone": "face"
+    },
+    {
+     "id": "player-w50-03",
+     "title": "File print, player set",
+     "candidate": "pl-w50-a",
+     "prompt_set": "player40",
+     "eyes": [
+      0.5,
+      0.27
+     ],
+     "head": 0.6,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "brown",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w50-04",
+     "title": "File print, player set",
+     "candidate": "pl-w50-b",
+     "prompt_set": "player40",
+     "eyes": [
+      0.51,
+      0.35
+     ],
+     "head": 1,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w50-05",
+     "title": "File print, player set",
+     "candidate": "pb-w50-a",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.51,
+      0.31
+     ],
+     "head": 0.74,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w50-06",
+     "title": "File print, player set",
+     "candidate": "pb-w50-b",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.41,
+      0.32
+     ],
+     "head": 0.7,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w50-07",
+     "title": "File print, player set",
+     "candidate": "pb-w50-c",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.53,
+      0.3
+     ],
+     "head": 0.76,
+     "presents": "woman",
+     "age_band": "50 to 59",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w60-01",
+     "title": "File print, player set",
+     "candidate": "pf-05",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.3
+     ],
+     "head": 1,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "dark",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w60-02",
+     "title": "File print, player set",
+     "candidate": "pl-w60-d",
+     "prompt_set": "player40",
+     "eyes": [
+      0.5,
+      0.27
+     ],
+     "head": 0.78,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "grey",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w60-03",
+     "title": "File print, player set",
+     "candidate": "pb-w60-a",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.5,
+      0.34
+     ],
+     "head": 0.95,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w60-05",
+     "title": "File print, player set",
+     "candidate": "pb-w60-d",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.52,
+      0.24
+     ],
+     "head": 0.72,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 3,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    },
+    {
+     "id": "player-w60-06",
+     "title": "File print, player set",
+     "candidate": "pb-w60-f",
+     "prompt_set": "player40b",
+     "eyes": [
+      0.49,
+      0.38
+     ],
+     "head": 1,
+     "presents": "woman",
+     "age_band": "60 and over",
+     "hair": "dark",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 4,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "tone": "face"
+    }
+   ],
+   "for_pool": [
+    {
+     "id": "player-m60-03",
+     "title": "File print, player set",
+     "candidate": "pf-07",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.5,
+      0.43
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "60 and over",
+     "rebanded": "asked 50 to 59; reads in his sixties or older",
+     "hair": "grey",
+     "glasses": false,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "taken_out": "the cell was full of light-skinned sitters; the collar is confused",
+     "tone": "face"
+    },
+    {
+     "id": "player-m60-04",
+     "title": "File print, player set",
+     "candidate": "pf-08",
+     "prompt_set": "playerfound",
+     "eyes": [
+      0.45,
+      0.37
+     ],
+     "head": 1,
+     "presents": "man",
+     "age_band": "60 and over",
+     "rebanded": "asked 50 to 59; reads in his sixties or older",
+     "hair": "grey",
+     "glasses": true,
+     "facial_hair": "none",
+     "complexion": 2,
+     "reviewed_by": [
+      "Art builder (batch A7)",
+      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
+     ],
+     "owner_likeness_review": "pending",
+     "taken_out": "the cell was full of light-skinned sitters",
+     "tone": "face"
     },
     {
      "id": "player-w50-01",
@@ -1116,7 +1360,9 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
+     "owner_likeness_review": "pending",
+     "taken_out": "the cell was full of light-skinned sitters; the crown of the head is cut",
+     "tone": "face"
     },
     {
      "id": "player-w50-02",
@@ -1139,249 +1385,9 @@
       "Art builder (batch A7)",
       "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
      ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-w50-03",
-     "title": "File print, player set",
-     "candidate": "pl-w50-a",
-     "prompt_set": "player40",
-     "eyes": [
-      0.5,
-      0.27
-     ],
-     "head": 0.6,
-     "presents": "woman",
-     "age_band": "50 to 59",
-     "hair": "brown",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
-     ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-w50-04",
-     "title": "File print, player set",
-     "candidate": "pl-w50-b",
-     "prompt_set": "player40",
-     "eyes": [
-      0.51,
-      0.35
-     ],
-     "head": 1,
-     "presents": "woman",
-     "age_band": "50 to 59",
-     "hair": "dark",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
-     ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-w50-05",
-     "title": "File print, player set",
-     "candidate": "pb-w50-a",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.51,
-      0.31
-     ],
-     "head": 0.74,
-     "presents": "woman",
-     "age_band": "50 to 59",
-     "hair": "dark",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 4,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
      "owner_likeness_review": "pending",
-     "tone": 0.2
-    },
-    {
-     "id": "player-w50-06",
-     "title": "File print, player set",
-     "candidate": "pb-w50-b",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.41,
-      0.32
-     ],
-     "head": 0.7,
-     "presents": "woman",
-     "age_band": "50 to 59",
-     "hair": "dark",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.5
-    },
-    {
-     "id": "player-w50-07",
-     "title": "File print, player set",
-     "candidate": "pb-w50-c",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.53,
-      0.3
-     ],
-     "head": 0.76,
-     "presents": "woman",
-     "age_band": "50 to 59",
-     "hair": "dark",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.5
-    },
-    {
-     "id": "player-w60-01",
-     "title": "File print, player set",
-     "candidate": "pf-05",
-     "prompt_set": "playerfound",
-     "eyes": [
-      0.5,
-      0.3
-     ],
-     "head": 1,
-     "presents": "woman",
-     "age_band": "60 and over",
-     "hair": "dark",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
-     ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-w60-02",
-     "title": "File print, player set",
-     "candidate": "pl-w60-d",
-     "prompt_set": "player40",
-     "eyes": [
-      0.5,
-      0.27
-     ],
-     "head": 0.78,
-     "presents": "woman",
-     "age_band": "60 and over",
-     "hair": "grey",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 2,
-     "reviewed_by": [
-      "Art builder (batch A7)",
-      "Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged)"
-     ],
-     "owner_likeness_review": "pending"
-    },
-    {
-     "id": "player-w60-03",
-     "title": "File print, player set",
-     "candidate": "pb-w60-a",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.5,
-      0.34
-     ],
-     "head": 0.95,
-     "presents": "woman",
-     "age_band": "60 and over",
-     "hair": "grey",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 4,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.2
-    },
-    {
-     "id": "player-w60-04",
-     "title": "File print, player set",
-     "candidate": "pb-w60-b",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.51,
-      0.4
-     ],
-     "head": 1.0,
-     "presents": "woman",
-     "age_band": "60 and over",
-     "hair": "white",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.5
-    },
-    {
-     "id": "player-w60-05",
-     "title": "File print, player set",
-     "candidate": "pb-w60-d",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.52,
-      0.24
-     ],
-     "head": 0.72,
-     "presents": "woman",
-     "age_band": "60 and over",
-     "hair": "grey",
-     "glasses": false,
-     "facial_hair": "none",
-     "complexion": 3,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.5
-    },
-    {
-     "id": "player-w60-06",
-     "title": "File print, player set",
-     "candidate": "pb-w60-f",
-     "prompt_set": "player40b",
-     "eyes": [
-      0.49,
-      0.38
-     ],
-     "head": 1.0,
-     "presents": "woman",
-     "age_band": "60 and over",
-     "hair": "dark",
-     "glasses": true,
-     "facial_hair": "none",
-     "complexion": 4,
-     "reviewed_by": [
-      "Art builder (batch A7)"
-     ],
-     "owner_likeness_review": "pending",
-     "tone": 0.2
+     "taken_out": "the cell was full of light-skinned sitters",
+     "tone": "face"
     }
    ],
    "deleted": {
@@ -1417,9 +1423,11 @@
     "player40b/pb-m30-e": "a smudge of moustache on one side of the lip only",
     "player40b/pb-m30-f": "hair in short twists and narrow present-day frames",
     "player40b/pb-m30-j": "a groomed short beard and a present-day suit",
-    "player40b/pb-m30-k": "a flag-like cloth behind him, present-day frames and cut"
-   },
-   "pending": []
+    "player40b/pb-m30-k": "a flag-like cloth behind him, present-day frames and cut",
+    "player40b/pb-w60-b": "a cropped cut with round frames, from after 2000 (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "player40b/pb-m30-c": "narrow rectangular frames, from after 2000 (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))",
+    "player40b/pb-w40-c": "the crown of the head is cut and the frames are modern (deleted by Lead reviewer (brief, lettering, period look, uncanny features; likeness to real people not judged))"
+   }
   }
  }
 }

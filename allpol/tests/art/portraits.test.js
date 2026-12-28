@@ -122,6 +122,17 @@ test('every entry has its attributes, two reviewers, a checkpoint sha256, a prom
   }
 });
 
+test('the player\'s contact sheet: at least five prints in every cell, and at least two of the five are not light-skinned', () => {
+  const player = Object.values(index.portraits).filter((e) => e.set === 'player');
+  assert.ok(player.length >= 40, `${player.length} prints`);
+  for (const sex of PRESENTS) for (const band of AGE_BANDS) {
+    const cell = player.filter((e) => e.presents === sex && e.age_band === band);
+    assert.ok(cell.length >= 5, `${sex}, ${band}: ${cell.length} prints`);
+    assert.ok(cell.filter((e) => e.complexion >= 3).length >= 2, `${sex}, ${band}: a player of any background finds a face`);
+    assert.ok(cell.some((e) => e.complexion <= 2), `${sex}, ${band}: a player of any background finds a face`);
+  }
+});
+
 test('every print is delivered at 512x640 and 256x320 as a one-channel AVIF under its cap, named with the hash of its bytes', async () => {
   const c = await checkPortraits({ assets: ASSETS });
   assert.deepEqual(c.problems, []);
@@ -285,4 +296,24 @@ test('a review is recorded for the faces on the reviewer\'s sheet only, and a fa
 test('matching: a person never receives another person\'s print', { skip: existsSync(PEOPLE_JS) ? false : 'art/people.js lands with batch V1b; tests/art/people.test.js covers its rules' }, async () => {
   const people = await import(new URL('../../art/people.js', import.meta.url));
   assert.equal(typeof people.portraitFor, 'function', 'art/people.js exports portraitFor(who)');
+  // against the real index: the player holds exactly the print they chose, an authored person their own or none, and
+  // an invented person the game makes is never lent a print of the player's sheet or of an authored person
+  people.setPortraitLibrary(index);
+  try {
+    const mine = Object.keys(index.portraits).filter((id) => index.portraits[id].set === 'player');
+    for (const id of mine) {
+      people.bindPeople({ state: { seed: 1, date: '1979-06-04', player: { id: 'pc_1', look: { v: 2, portrait: id } } }, cardOf: () => null });
+      assert.equal(people.portraitFor({ id: 'pc_1', kind: 'player', name: 'Peg Hollis', look: { v: 2, portrait: id } }).id, id);
+    }
+    for (const [n, gender] of ['f', 'm'].entries()) for (const born of [1945, 1935, 1925, 1912]) {
+      const p = people.portraitFor({ id: `gen_${n}${born}`, name: 'An aide', gender, born, job: { kind: 'staff', role: 'riding_organizer' } });
+      assert.ok(p === null || index.portraits[p.id].set === 'pool', `an aide born in ${born} was given ${p && p.id}`);
+    }
+    for (const p of fictional) {
+      const got = people.portraitFor(p);
+      assert.ok(got === null || got.id === p.id, `${p.id} was given ${got && got.id}`);
+    }
+  } finally {
+    people.setPortraitLibrary(null); people.bindPeople({ state: null, cardOf: null });
+  }
 });

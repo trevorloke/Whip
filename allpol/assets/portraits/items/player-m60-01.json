@@ -12,20 +12,20 @@
   "owner_likeness_review": "pending",
   "files": [
     {
-      "file": "player-m60-01-512.f68da85c.avif",
+      "file": "player-m60-01-512.b1f94a73.avif",
       "type": "avif",
       "w": 512,
       "h": 640,
-      "bytes": 11091,
+      "bytes": 11094,
       "cap": 26000,
       "quality": 58
     },
     {
-      "file": "player-m60-01-256.535758e2.avif",
+      "file": "player-m60-01-256.d04fb0d6.avif",
       "type": "avif",
       "w": 256,
       "h": 320,
-      "bytes": 4952,
+      "bytes": 4973,
       "cap": 6500,
       "quality": 58
     }
@@ -48,7 +48,7 @@
   "licence": "generated on our own machine",
   "licence_name": "generated on our own machine",
   "licence_url": null,
-  "changes": "Depicts no real person. Prompt playerfound/pf-01 of tools/art/prompts.local.json (generated picture sha256 45273791862a226d). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, white border. Converted to one channel; encoded as AVIF at its baked size.",
+  "changes": "Depicts no real person. Prompt playerfound/pf-01 of tools/art/prompts.local.json (generated picture sha256 45273791862a226d). File print: cropped to 4:5 on the eyes, grey, one tone curve, softened 0.9, grain 0.2, tone set by the skin, white border. Converted to one channel; encoded as AVIF at its baked size.",
   "model": "Realistic Vision V6.0 B1 (SG161222/Realistic_Vision_V6.0_B1_noVAE, fp16 single file) with the sd-vae-ft-mse VAE (stabilityai, MIT)",
   "model_licence": "creativeml-openrail-m",
   "checkpoint_sha256": "c48bfd159cd7a6507b128685e963c398fa72399cefafaf603781df50ce836cc7",
