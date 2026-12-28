@@ -27,6 +27,7 @@ const INDEX = JSON.parse(readFileSync(new URL('../../assets/audio/index.json', i
 const CODE = ['ui/audio/index.js', 'ui/audio/engine.js', 'ui/audio/cues.js'];
 const fileOf = (kind, id) => (INDEX[kind][id] ? `assets/audio/${INDEX[kind][id].file}?v=${INDEX[kind][id].v}` : null);
 const tunes = (held) => held.filter((f) => f.startsWith('music/'));
+const DAY = INDEX.music['wellington-street']; // the day cue as shipped: its file and its loop period may change, its id does not
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 const mb = (n) => (n / 1e6).toFixed(1);
@@ -167,9 +168,9 @@ test('silent until the first key; then one running context and the title cue; a 
     assert.equal(tunes(mid.held).length, 2, 'two cues are held for the length of the cross-fade');
     assert.ok(mid.bytes <= CAP, `${mb(mid.bytes)} MB held in the cross-fade`);
     p = await until((q) => q.cue === 'wellington-street' && q.trackGain === 1 && tunes(q.held).length === 1, 'the cue of the scene left is let go');
-    assert.deepEqual(tunes(p.held), ['music/wellington-street.mp3']);
-    assert.equal(p.period, 72, 'the loop period comes from the index');
-    assert.ok(near(p.next - p.time, 72, 4) && p.left === 1, `two passes: the second is due one period after the first (in ${(p.next - p.time).toFixed(2)} s)`);
+    assert.deepEqual(tunes(p.held), [DAY.file]);
+    assert.equal(p.period, DAY.loop_s, 'the loop period comes from the index');
+    assert.ok(near(p.next - p.time, DAY.loop_s, 4) && p.left === 1, `two passes: the second is due one period after the first (in ${(p.next - p.time).toFixed(2)} s)`);
     assert.equal(p.cues, cues + 1);
     assert.deepEqual([...p.rooms].sort(), ['bed-clock', 'bed-street', 'room-office-day']);
 
@@ -192,7 +193,7 @@ test('silent until the first key; then one running context and the title cue; a 
     }
     await wait(1500);
     p = await probe();
-    assert.deepEqual(tunes(p.held), ['music/wellington-street.mp3'], 'after the walk one cue is held');
+    assert.deepEqual(tunes(p.held), [DAY.file], 'after the walk one cue is held');
     assert.ok(p.peak <= CAP, `decoded audio held never passed 60 MB on the walk (peak ${mb(p.peak)} MB)`);
     assert.equal(p.errors, 0, 'nothing failed on the way');
     assert.equal(await contexts(), 1, 'still the one context');
