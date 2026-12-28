@@ -563,10 +563,10 @@ const DESK_WORDS = {
   default: 'The game master hit a problem. The week goes on at your desk.',
 };
 
-// The server runs one game master call at a time for a player, and learns that a player has left only when a write to
-// them fails. So after a reload or a lost connection in the middle of the end of a turn, the next call is refused as
-// `request_in_flight` for about three heartbeats (45 seconds). The end of a turn is worth waiting for: it asks again,
-// at the pace the server names, for a minute and a half in all. Any other call goes to the desk at once.
+// The server runs one game master call at a time for a player, and needs a heartbeat or two to see that a player has
+// left. So after a reload or a lost connection in the middle of the end of a turn, the next call is refused as
+// `request_in_flight` for about ten seconds, or longer on a slow network. The end of a turn is worth waiting for: it asks
+// again, at the pace the server names, for a minute and a half at most. Any other call goes to the desk at once.
 const IN_FLIGHT_WAIT_S = 90;
 const inFlightPause = (s) => Math.min(15, Math.max(1, Number(s) || 5));
 

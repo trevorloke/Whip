@@ -36,7 +36,7 @@ ALLOW_LOCALHOST = "false"
 SESSIONS_PER_IP_DAILY = "5"
 REQUESTS_PER_HOUR = "120"
 REQUESTS_PER_DAY = "400"
-HEARTBEAT_SECONDS = "15"
+HEARTBEAT_SECONDS = "5"
 
 # Live art (API.md "Live art", SETUP.md §7). Pictures of places, rooms and scenes made on demand, once each, for
 # every player. Inert until a provider key is set; the three keys are Pages SECRETS, never written here:

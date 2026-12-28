@@ -958,8 +958,8 @@ test("a failure after the stream has begun is not sent again", async () => {
 });
 
 test("nothing is sent again when the player has left", async () => {
-  // The server learns that the player has left when a write fails, here one of its heartbeats
-  // (every second in these tests), so the refusal comes after two of them.
+  // The server learns that the player has left when their stream closes, which shows after a
+  // heartbeat or two (every second in these tests), so the refusal comes after two of them.
   const token = mintToken();
   const from = mock.requests.length;
   const ac = new AbortController();

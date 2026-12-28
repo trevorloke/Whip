@@ -242,8 +242,8 @@ test('the end of a turn is still written by the game master when the service ref
   } finally { mock.markers = ''; await browser.close().catch(() => {}); }
 });
 
-// The server holds a player to one call at a time, and sees that a player has left only when a heartbeat fails. Here a
-// heartbeat is due every 10 s (15 s on the live site), so the reloaded page meets the lock of the turn it gave up.
+// The server holds a player to one call at a time, and needs a heartbeat or two to see that a player has left. Here a
+// heartbeat is due every 10 s (5 s on the live site), so the reloaded page meets the lock of the turn it gave up.
 test('a page reloaded in the middle of the end of a turn still gets the turn from the game master', { timeout: 300000 }, async () => {
   const browser = await chromium.launch();
   try {
