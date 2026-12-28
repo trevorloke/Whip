@@ -190,7 +190,7 @@ export function december(D, slot, { changed = () => {} } = {}) {
     const r = result(half, p.who), call = (who) => cards(half).find((x) => x.who === who).call, row = (line, because, then) => ({ who: p.who, name: p.name, line, because: because || null, then: then || null, more: null });
     if (r.missed) {
       const why = r.for === 'day' ? `because ${call(r.by)} had your ${p.day}.` : r.for === 'thing' ? `because ${call(r.by)} had it first.` : r.for === 'hours' ? 'because there were no hours left.' : '';
-      if (p.due) return row(p.texts.broken, null);
+      if (p.due) return row(p.texts.broken, cap(why.replace(/^because /, '')));
       if (r.for === 'thing') return row(D.things[p.thing].both, null);
       return row(why ? (p.texts.missed || p.out('left').did).replace(/\.$/, ',') : p.out('left').did, why);
     }

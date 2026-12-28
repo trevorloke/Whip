@@ -126,6 +126,16 @@ test('the fortnight of the vote has the count in its middle, and the diary stays
   assert.ok(goodSlot(slot)); for (const bad of [null, {}, { ...slot, half: 3 }, { ...slot, desks: [] }, { ...slot, at: 'moon' }]) assert.equal(goodSlot(bad), false);
 });
 
+test('a word that is given a taken day is broken, and the morning says who had the day', () => {
+  let n = 0;
+  for (let luck = 1; luck < 40 && !n; luck++) {
+    const o = played({ luck, said: { burry: 'word' }, then: { parsons: 'yes', burry: 'yes' } }), p = o.second.six.find((x) => x.who === 'burry');
+    if (p?.answered !== 'keep' || !/Friday/.test(p.day) || !/twice/.test(o.second.diary.over || '')) continue;
+    n++; assert.equal(did(o.last, 'burry').because, 'Mrs. Parsons had your Friday.');
+  }
+  assert.ok(n, 'the two Fridays meet in one game or another');
+});
+
 test('a no and a silence are two different things to the man who comes back', () => {
   // two places are free in the second fortnight when the government stands: with Evelyn answered, these two take them
   const back = (how) => { for (let luck = 1; luck < 60; luck++) { const o = played({ luck, said: { burry: 'yes', ernst: how, zinck: how, macisaac: 'yes' }, moves: [[['sound']], [['argue']], [['promise', 1]]] }); if (/stands/.test(o.morning.first.result)) return o.second.six; } return []; };
