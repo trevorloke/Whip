@@ -121,7 +121,7 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 @keyframes ct-ink { from { opacity: .1; } }
 /* between two evenings the lamp goes down for a breath */
 .ct-view::after { content: ''; position: absolute; inset: 0; background: #060402; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
-.ct.is-between .ct-view::after { opacity: .94; }
+.ct.is-between .ct-view::after { opacity: .94; } .ct-foot { transition: opacity .5s ease; } .ct.is-between .ct-foot { opacity: .1; }
 
 /* ------------------------------------------------------------------------------------------------ the stage, 1152 and up */
 @media (min-width: 1152px) {
@@ -235,5 +235,5 @@ button.ct-name:focus-visible, .ct-vote:focus-visible, .ct-move:not(.k-key):focus
 /* a low window: the picture gives way before the words do */
 @media (min-width: 1100px) and (max-height: 620px) { .ct-beat .ct-print { width: 126px; } .ct-shot { margin-top: -40px; } }
 
-html.is-reduced .ct :is(.ct-stage, .ct-pic, .ct-pic img, .ct-sight::after, .ct-view::after) { transition: none; } html.is-reduced .ct-card.is-news :is(.ct-line, .ct-need) { animation: none; } html.is-reduced .ct-pic.is-on img { transform: none; } html.is-reduced .ct-house :is(.ct-beat h2, .ct-verdict) { animation: none; } html.is-reduced .ct-laid { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { .ct :is(.ct-stage, .ct-pic, .ct-pic img), .ct-sight::after, .ct-view::after { transition: none !important; } .ct-card.is-news :is(.ct-line, .ct-need) { animation: none !important; } .ct-pic.is-on img { transform: none; } .ct-house :is(.ct-beat h2, .ct-verdict) { animation: none !important; } .ct-laid { transition: none !important; } }
+html.is-reduced .ct :is(.ct-stage, .ct-foot, .ct-pic, .ct-pic img, .ct-sight::after, .ct-view::after) { transition: none; } html.is-reduced .ct-card.is-news :is(.ct-line, .ct-need) { animation: none; } html.is-reduced .ct-pic.is-on img { transform: none; } html.is-reduced .ct-house :is(.ct-beat h2, .ct-verdict) { animation: none; } html.is-reduced .ct-laid { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .ct :is(.ct-stage, .ct-foot, .ct-pic, .ct-pic img), .ct-sight::after, .ct-view::after { transition: none !important; } .ct-card.is-news :is(.ct-line, .ct-need) { animation: none !important; } .ct-pic.is-on img { transform: none; } .ct-house :is(.ct-beat h2, .ct-verdict) { animation: none !important; } .ct-laid { transition: none !important; } }
