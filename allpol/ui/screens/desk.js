@@ -1,0 +1,281 @@
+// The player's desk, seen from straight above: the game's main screen (GAME-DIRECTION.md B2 to B4 and B9;
+// design/DESK.md for its look). It takes the shape `sheet` (Appendix 3) and calls the game's own methods by name:
+// desk(), answer(id, how), settleWord(id, how), takeFolder(id), clearDiary(), setClaim(claim, hours), endFortnight().
+// It never looks inside the engine, and it says nothing to the engine's state but through those.
+//
+//   useDesk({ game, open, avoid, chair, onEnd })   whose desk it is; the router's render() and mount() then do the rest
+//   (strip: false where the shell brings its own strip of keys on a phone)
+//   sitAt(root, source)                             the same without a router: draws into root and returns { redraw, leave }
+//
+// open: what the other things on the desk lead to. Each is a function; a thing without one is a thing and no button,
+// so nothing on the desk is dead: { count(id), step(), rooms(), phone(), news(), drawer(), house(), shadow(), runOn() }.
+// The notice, the next step and the face in the shadow open a sheet of their own where no function is given.
+import { esc } from '../../art/index.js';
+import { deskTop, deskVars, deskWarm } from '../kit/deskset.js';
+import { moment } from '../kit/stage.js';
+import { loadPlates, installPlateErrors } from '../kit/plate.js';
+import { loadFaces, lostFace } from '../desk/faces.js';
+import { lay, seats, isStage } from '../desk/lay.js';
+import { sitDown } from '../desk/chair.js';
+import * as P from '../desk/pieces.js';
+
+/** The page is the whole window: no rail, no margin, no second line of keys (ui/app.js). */
+export const whole = true;
+
+let SOURCE = null;
+let here = null;                                       // the desk on the page: { redraw, leave }
+export function useDesk(source) { SOURCE = source; }
+export function render() { return SOURCE?.game ? shell(SOURCE.game.desk(), SOURCE) : '<div class="dk"></div>'; }
+export async function mount(root) { if (SOURCE?.game) await attach(root, SOURCE); }
+
+/** Draw the desk into an element and work it. */
+export async function sitAt(root, source) {
+  await Promise.all([loadPlates(), loadFaces()]);
+  root.innerHTML = shell(source.game.desk(), source);
+  return attach(root, source);
+}
+
+// ------------------------------------------------------------------------------------------------ drawing
+/** The things on the desk in the order a person would read them: [name, html]. */
+function things(s, light, src) {
+  const open = src.open || {}, avoid = src.avoid || null;
+  const six = order(s.six || []), at = seats(six.map((p) => p.side));
+  return [
+    ['surface', deskTop(light)],
+    ['when', `<p class="dk-when-card dk-sheet"><b>${esc(s.when?.line || '')}</b>${s.you?.name ? `<span>${esc(s.you.name)}</span>` : ''}</p>`],
+    ['notice', P.notice(s, { runOn: open.runOn })],
+    ...six.map((p, i) => [`p:${p.id}`, P.person(p, i, light, { avoid }), `--l:${at[i].x}px;--t:${at[i].y}px;--r:${at[i].r}deg;--w:${at[i].w}px`]),
+    ['shadow', P.shadow(s, { avoid })],
+    ['plates', P.plates(s, light)],
+    ['diary', P.diary(s, light)],
+    ...(s.folders || []).slice(0, 2).map((f, i) => [`f:${f.id}`, P.folder(f, i, light)]),
+    ['news', P.newspaper(s, light, open.news)],
+    ['phone', P.prop('telephone', 'Telephone', light, open.phone, 262)],
+    ['rooms', P.prop('keys', s.rooms ? esc(s.rooms) : 'The rooms', light, open.rooms, 150)],
+    ['drawer', P.prop('drawer', 'The drawer', light, open.drawer, 300)],
+    ['end', P.endKey()],
+    ['strip', src.strip === false ? '' : strip(open)],
+  ];
+}
+/** Work first, then home, each side in the order it was dealt: that is how they lie, and how the numbers run. */
+const order = (six) => [...six.filter((p) => p.side !== 'home'), ...six.filter((p) => p.side === 'home')];
+
+/** On a phone the strip of keys stands in for the telephone, the ring of keys and the drawer. */
+function strip(open) {
+  const keys = [['rooms', 'Rooms'], ['phone', 'Calls'], ['news', 'News'], ['house', 'House'], ['drawer', 'More']].filter(([k]) => open[k]);
+  return keys.length ? `<nav class="dk-strip" aria-label="Keys"><button type="button" class="dk-cap is-on" data-dk="top" aria-current="page">Desk</button>${keys.map(([k, l]) => `<button type="button" class="dk-cap" data-dk="${k}">${l}</button>`).join('')}</nav>` : '';
+}
+
+const part = ([k, html, at]) => `<div class="dk-part" data-part="${esc(k)}"${at ? ` style="${at}"` : ''}>${html}</div>`;
+function shell(s, src) {
+  const light = P.lightFor(s.diary);
+  return `<div class="dk" data-light="${light}" data-people="${(s.six || []).length}"><div class="dk-view"><div class="dk-stage" style="${esc(deskVars(light))}"><h1 class="sb-sr">Your desk, ${esc(s.when?.line || 'this fortnight')}</h1>${things(s, light, src).map(part).join('')}</div></div></div>`;
+}
+
+// ------------------------------------------------------------------------------------------------ working it
+const still = () => document.documentElement.classList.contains('is-reduced') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const after = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+function attach(root, src) {
+  here?.leave();
+  const desk = root.querySelector('.dk'), stage = desk.querySelector('.dk-stage'), { game } = src, open = src.open || {};
+  let s = game.desk(), light = P.lightFor(s.diary), up = null, busy = false, asked = false;
+  const drawn = new Map(things(s, light, src).map(([k, html]) => [k, html]));
+  installPlateErrors(document);
+
+  const relay = () => lay(desk);
+  const by = (key) => key && stage.querySelector(`[data-focus-key="${CSS.escape(key)}"]`);
+
+  /** Draw again only what has changed, so nothing else on the desk moves, flickers or loses the focus. */
+  function put(next) {
+    const list = things(next, light, src), want = new Set(list.map(([k]) => k));
+    const held = document.activeElement, key = held?.dataset?.focusKey || null, inside = held && stage.contains(held);
+    for (const el of [...stage.querySelectorAll(':scope > [data-part]')]) if (!want.has(el.dataset.part)) { el.remove(); drawn.delete(el.dataset.part); }
+    let before = null;
+    for (const [k, html, at] of list) {
+      let el = stage.querySelector(`:scope > [data-part="${CSS.escape(k)}"]`);
+      if (!el) { el = document.createElement('div'); el.className = 'dk-part'; el.dataset.part = k; (before ? before.after(el) : stage.prepend(el)); }
+      if (at && el.getAttribute('style') !== at) el.setAttribute('style', at);
+      if (k !== 'surface' && drawn.get(k) !== html) { el.innerHTML = html; if (/^p:|^diary/.test(k)) el.classList.add('is-fresh'); }
+      drawn.set(k, html); before = el;
+    }
+    desk.dataset.people = String((next.six || []).length);
+    // a pencil mark that was rubbed out hands the focus back to its photograph
+    if (inside && !held.isConnected && key) (by(key) || by(key.replace(/^dk-r-/, 'dk-p-')) || by('dk-notice'))?.focus({ preventScroll: true });
+  }
+
+  /** The light turns with the hours that are spoken for. The whole desk goes over from one light to the other at once,
+   *  papers and all; where the browser cannot do that, the surface fades and the papers follow it. */
+  function turn(next, draw) {
+    const was = light;
+    light = next;
+    const change = (fade) => {
+      desk.dataset.light = light;
+      stage.setAttribute('style', `${deskVars(light)}`);
+      const el = stage.querySelector(':scope > [data-part="surface"]');
+      if (el) el.innerHTML = deskTop(light, fade ? { previous: was } : {});
+      draw(); relay();
+    };
+    if (still() || !document.startViewTransition || document.visibilityState !== 'visible') { change(!still()); return; }
+    document.documentElement.classList.add('dk-turning');
+    const t = document.startViewTransition(() => change(false));
+    t.finished.finally(() => document.documentElement.classList.remove('dk-turning'));
+    t.ready.catch(() => {});
+  }
+
+  function redraw() {
+    s = game.desk();
+    const next = P.lightFor(s.diary);
+    if (next !== light) turn(next, () => put(s)); else { put(s); relay(); }
+  }
+
+  // ---- one thing in the hand at a time
+  const make = {
+    card: (id) => { const p = (s.six || []).find((x) => x.id === id); return p && P.card(p, s, { avoid: src.avoid }); },
+    folder: (id) => { const f = (s.folders || []).find((x) => x.id === id); return f && P.folderSheet(f, s, { rubHours: !!game.setClaim }); },
+    diary: () => P.diarySheet(s, { rubHours: !!game.setClaim }),
+    notice: () => P.noticeSheet(s), next: () => P.nextSheet(s), shadow: () => s.shadow && P.shadowSheet(s, { avoid: src.avoid }),
+    end: (why) => P.endSheet(s, why),
+  };
+  function hold(kind, id, { quiet } = {}) {
+    const html = make[kind]?.(id);
+    if (!html) return;
+    const again = up && up.kind === kind && up.id === id;
+    const opener = again ? up.opener : up ? up.opener : document.activeElement?.dataset?.focusKey || null;
+    const key = again ? document.activeElement?.dataset?.focusKey : null;
+    up?.el.remove();
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    const el = box.firstElementChild;
+    stage.appendChild(el);
+    for (const k of stage.children) if (k !== el) k.inert = true;
+    document.documentElement.classList.toggle('dk-locked', !isStage());
+    up = { kind, id, el, opener };
+    relay();
+    const sheet = el.querySelector('.dk-held');
+    if (again) { (key && el.querySelector(`[data-focus-key="${CSS.escape(key)}"]`) || sheet).focus({ preventScroll: true }); return; }
+    if (!quiet) moment('open-sheet');
+    if (!still()) lift(sheet, by(opener));
+    sheet.focus({ preventScroll: true });
+  }
+  /** It comes up from where it lay. */
+  function lift(sheet, from) {
+    const a = from?.getBoundingClientRect(), b = sheet.getBoundingClientRect();
+    const dx = a ? (a.left + a.width / 2 - b.left - b.width / 2) : 0, dy = a ? (a.top + a.height / 2 - b.top - b.height / 2) : 40, k = isStage() ? 0.5 : 0.2;
+    sheet.animate([{ transform: `translate(${dx * k}px, ${dy * k}px) scale(.82) rotate(-1.2deg)`, opacity: 0 }, { opacity: 1, offset: 0.45 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    up.el.querySelector('.dk-veil')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+  }
+  function lower({ quiet } = {}) {
+    if (!up) return;
+    const { el, opener } = up;
+    up = null;
+    el.remove();
+    for (const k of stage.children) k.inert = false;
+    document.documentElement.classList.remove('dk-locked');
+    if (!quiet) moment('close-sheet');
+    (by(opener) || by('dk-notice'))?.focus({ preventScroll: true });
+  }
+
+  // ---- what the player does
+  async function reply(id, how) {
+    const p = (s.six || []).find((x) => x.id === id);
+    if (!p || busy) return;
+    const next = p.answered === how ? null : how;
+    busy = true;
+    try {
+      await (p.owed ? game.settleWord(id, next) : game.answer(id, next));
+      moment(next ? 'plan-set' : 'plan-cleared');
+      if (up?.kind === 'card' && next) {              // the pencil is seen to do it, and then the card goes back
+        for (const b of up.el.querySelectorAll('.dk-answer')) { const on = b.dataset.how === next; b.classList.toggle('is-on', on); b.classList.toggle('is-now', on); b.setAttribute('aria-pressed', String(on)); }
+        if (!still()) await after(420);
+        lower({ quiet: true });
+      }
+      redraw();
+      if (up) hold(up.kind, up.id, { quiet: true });
+    } finally { busy = false; }
+  }
+  async function change(fn, name) { if (busy) return; busy = true; try { await fn(); moment(name); redraw(); if (up) hold(up.kind, up.id, { quiet: true }); } finally { busy = false; } }
+
+  /** End the fortnight: it asks once if the diary is empty, and says who has had no answer. Then the lamp goes down. */
+  function end() {
+    const lines = s.diary?.lines || [], left = (s.six || []).some((p) => !p.answered && p.trust !== 'Gone');
+    if (!lines.length && !asked) { asked = true; hold('end', 'empty'); } else if (left) hold('end', 'left'); else finish();
+  }
+  async function finish() {
+    if (busy) return;
+    busy = true;
+    lower({ quiet: true });
+    moment('turn-commit');
+    desk.classList.add('is-over');
+    stage.inert = true;
+    try {
+      const [result] = await Promise.all([game.endFortnight(), still() ? null : after(900)]);
+      src.onEnd?.(result);
+    } finally { busy = false; if (desk.isConnected && !src.onEnd) { desk.classList.remove('is-over'); stage.inert = false; } }
+  }
+
+  const go = {
+    notice: () => (open.count && s.notice?.id ? open.count(s.notice.id) : hold('notice')),
+    next: () => (open.step ? open.step() : hold('next')),
+    shadow: () => (open.shadow ? open.shadow() : hold('shadow')),
+    card: (el) => hold('card', el.dataset.id), folder: (el) => hold('folder', el.dataset.id), diary: () => hold('diary'),
+    answer: (el) => reply(el.dataset.id, el.dataset.how),
+    rub: (el) => { const p = (s.six || []).find((x) => x.id === el.dataset.id); if (p?.answered) return reply(p.id, p.answered); return null; },
+    'rub-hours': (el) => change(() => game.setClaim(el.dataset.id, 0), 'plan-cleared'),
+    take: (el) => change(() => game.takeFolder(el.dataset.id), 'plan-set'),
+    clear: () => change(() => game.clearDiary(), 'plan-cleared'),
+    end, 'end-now': finish, 'end-take': async (el) => { await change(() => game.takeFolder(el.dataset.id), 'plan-set'); await finish(); },
+    close: () => lower(), top: () => scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }), 'run-on': () => open.runOn?.(),
+  };
+  for (const k of ['phone', 'rooms', 'news', 'drawer', 'house']) go[k] = () => open[k]?.();
+
+  function onClick(e) {
+    const el = e.target.closest?.('[data-dk]');
+    if (!el || !desk.contains(el) || el.disabled) return;
+    if (!isStage() && el.dataset.dk === 'rub' && el.classList.contains('dk-mark')) el.blur();
+    go[el.dataset.dk]?.(el);
+  }
+  const typing = (el) => !!el && (/^(input|select|textarea)$/i.test(el.tagName) || el.isContentEditable);
+  function onKey(e) {
+    if (!desk.isConnected) { leave(); return; }
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || desk.classList.contains('is-sitting')) return;
+    if (document.querySelector('.pr-dialog-veil')) return;
+    if (up) {
+      if (e.key === 'Escape') { e.preventDefault(); lower(); return; }
+      if (e.key === 'Tab') return keepIn(e);
+      if (up.kind === 'card' && /^[1-4]$/.test(e.key)) { const b = up.el.querySelectorAll('.dk-answer')[Number(e.key) - 1]; if (b && !b.disabled) { e.preventDefault(); b.click(); } }
+      return;
+    }
+    const six = order(s.six || []), k = e.key.toLowerCase();
+    if (/^[1-6]$/.test(k)) { const p = six[Number(k) - 1]; if (p && p.trust !== 'Gone') { e.preventDefault(); by(`dk-p-${p.id}`)?.focus(); hold('card', p.id); } return; }
+    const press = { 7: 'dk-shadow', n: 'dk-notice', d: 'dk-diary', t: 'dk-phone', r: 'dk-rooms', e: 'dk-end', a: `dk-f-${s.folders?.[0]?.id}`, b: `dk-f-${s.folders?.[1]?.id}` }[k];
+    const el = by(press);
+    if (el) { e.preventDefault(); el.focus(); el.click(); }
+  }
+  function keepIn(e) {
+    const all = [...up.el.querySelectorAll('button:not([disabled]), a[href]')].filter((b) => b.offsetParent !== null || b.getClientRects().length);
+    if (!all.length) { e.preventDefault(); return; }
+    const at = all.indexOf(document.activeElement), last = all.length - 1;
+    if (e.shiftKey ? at <= 0 : at === last || at < 0 && false) { e.preventDefault(); all[e.shiftKey ? last : 0].focus(); }
+  }
+  const onError = (e) => { const t = e.target; if (t?.classList?.contains('dk-photo')) { lostFace(t.dataset.face); redraw(); } };
+  let frame = 0;
+  const onSize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(relay); };
+
+  desk.addEventListener('click', onClick);
+  desk.addEventListener('error', onError, true);
+  document.addEventListener('keydown', onKey);
+  addEventListener('resize', onSize);
+  function leave() {
+    document.removeEventListener('keydown', onKey); removeEventListener('resize', onSize); cancelAnimationFrame(frame);
+    document.documentElement.classList.remove('dk-locked', 'dk-turning');
+    if (here === me) here = null;
+  }
+  const me = { redraw, leave, relay, get light() { return light; } };
+  here = me;
+  relay();
+  document.fonts?.ready?.then(() => { if (desk.isConnected) relay(); });
+  deskWarm(light);
+  if (src.chair !== false) sitDown(desk, { room: s.you?.room, name: s.you?.name, light }).then((sat) => { if (sat && desk.isConnected) relay(); });
+  return me;
+}

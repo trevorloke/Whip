@@ -1,0 +1,25 @@
+{
+  "when": { "line": "Monday 17 December 1979" },
+  "story": "You read the file, you told a hall about eighteen cents to its face, and one telephone call kept a man in Algoma.",
+  "first": {
+    "result": "The government stands, by two.",
+    "changed": false,
+    "without": "It would have stood without you, by one. Your call kept Mr. McCallum away. The other side spent its last evening on one of your own, and got nothing.",
+    "yourVote": null,
+    "owe": "You owe Mr. McCallum a day in Algoma, by 4 February.",
+    "nearest": null,
+    "odds": null
+  },
+  "did": [
+    { "who": "gallant", "name": "Gord Gallant", "line": "The longshoremen heard you out,", "because": "because you said it to their faces.", "more": "Nobody clapped. Four of them walked you to the car, and one of them wants you to see the winter schedule." },
+    { "who": "hendriks", "name": "Norman Hendriks", "line": "Mr. Hendriks puts you first on the port list,", "because": "because you had read the file.", "more": "The hearing opens again on 22 January. The first question is yours." },
+    { "who": "macneil", "name": "Betty MacNeil", "line": "The printer is paid,", "because": "because you sat down with Mrs. MacNeil's shoebox.", "more": "There were two bills in it from the campaign before yours. She has them pinned to the wall now." },
+    { "who": "zinck", "name": "Dorothy Zinck", "line": "Mrs. Zinck sent the letter with nine names,", "because": "because you told her no.", "more": null },
+    { "who": "macrury", "name": "Sandy MacRury", "line": "Mr. MacRury has not rung. He holds your word.", "because": null, "more": null }
+  ],
+  "loss": null,
+  "back": null,
+  "bet": { "aide": "Karen Arsenault", "right": true, "line": "The riding is strong by Christmas.", "of": "8 of 12" },
+  "news": { "paper": "The Evening Times-Globe", "line": "Government survives by two; House rises for Christmas" },
+  "more": "The rest of the fortnight"
+}

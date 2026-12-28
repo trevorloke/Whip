@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- A bare stand for the desk and the morning after: the look's style sheets and one script. Nothing of the game is
+     loaded but what the two pages load themselves. ?case=recess,debts plays those desks; ?page=morning opens the
+     morning after; ?chair=0 leaves out the view from the chair; ?bare=1 is a desk where nothing else opens. -->
+<html lang="en" data-theme="day" data-look="poster">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The desk, on its stand</title>
+<base href="../../../">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..600&family=Courier+Prime:wght@400;700&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="art/art.css">
+<link rel="stylesheet" href="ui/styles/app.css">
+<link rel="stylesheet" href="ui/styles/life.css">
+<link rel="stylesheet" href="ui/styles/convention.css">
+<link rel="stylesheet" href="ui/styles/print.css">
+<link rel="stylesheet" href="ui/styles/shell.css">
+<link rel="stylesheet" href="ui/styles/plates.css">
+<link rel="stylesheet" href="ui/styles/studio.css">
+<link rel="stylesheet" href="ui/styles/papers.css">
+<link rel="stylesheet" href="ui/styles/boards.css">
+<link rel="stylesheet" href="ui/styles/desk.css">
+<link rel="stylesheet" href="ui/styles/motion.css">
+<link rel="stylesheet" href="ui/styles/stage.css">
+<link rel="stylesheet" href="ui/styles/material.css">
+<link rel="stylesheet" href="ui/styles/inputs.css">
+</head>
+<body>
+<main class="ui-whole" id="ui-main"></main>
+<script type="module">
+import { standIn } from './tests/ui/stand/desk-game.mjs';
+import { sitAt } from './ui/screens/desk.js';
+import { readAt } from './ui/screens/morning.js';
+const q = new URLSearchParams(location.search), root = document.getElementById('ui-main');
+const read = async (n) => (await fetch(`tests/fixtures/game/${n}.json`)).json();
+const [base, more, morning] = await Promise.all([read('sheet'), read('more'), read('morning')]);
+const cases = q.get('case')?.split(',') || undefined;
+const game = standIn({ base, more, morning, cases });
+const said = (k) => () => { document.documentElement.dataset.opened = k; };
+const open = q.has('bare') ? {} : Object.fromEntries(['phone', 'rooms', 'news', 'drawer', 'house', 'runOn'].map((k) => [k, said(k)]));
+if (more.sheets[cases?.[0]]?.quiet == null) delete open.runOn;
+globalThis.stand = { game, desk: null, morning: null };
+const sit = async (chair) => { stand.morning?.leave(); stand.desk = await sitAt(root, { game, open, chair, onEnd: rise }); document.documentElement.dataset.ready = 'desk'; };
+const rise = async () => { stand.desk?.leave(); stand.morning = await readAt(root, { page: game.morning(), sheet: game.desk(), open: { news: said('news'), more: said('more') }, onDesk: () => sit(false) }); document.documentElement.dataset.ready = 'morning'; };
+if (q.get('page') === 'morning') rise(); else sit(q.get('chair') !== '0');
+</script>
+</body>
+</html>

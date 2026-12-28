@@ -1,0 +1,111 @@
+{
+  "you": { "name": "Nora Breen", "office": "Member of Parliament for Saint John", "room": "room-mp-office" },
+  "when": { "line": "3 to 16 December 1979", "from": "3 December 1979" },
+  "notice": {
+    "line": "If nothing changes, the government stands on a tie, 137 to 137.",
+    "day": "Thursday 13 December",
+    "kind": "vote",
+    "id": "vote:1979-12-13",
+    "lines": [
+      "The motion is no confidence, moved on the budget. A tie leaves the government standing, on the Speaker's vote.",
+      "Five members have not made up their minds. Wendell MacIsaac has their names, and wants your evenings for them."
+    ]
+  },
+  "next": {
+    "line": "Parliamentary secretary at Transport. Five people choose on 18 February.",
+    "day": "18 February",
+    "who": "Barry Rafuse wants it too."
+  },
+  "quiet": null,
+  "six": [
+    {
+      "id": "ask:hendriks", "who": "hendriks", "name": "Norman Hendriks", "sex": "m", "does": "clerk of your committee", "trust": "Warm", "why": "you read what he sends you",
+      "says": "The winter port people come Tuesday. The first hour is yours, if you've read the file.",
+      "wants": "you in the chair for the first hour, with the file read.",
+      "gives": "two evenings with the file, and all of Tuesday morning.",
+      "pays": { "who": "The longshoremen", "line": "They wanted you at home that week." },
+      "hours": "12 hours", "day": "Tuesday 11 December", "odds": "Should come off", "side": "work", "marked": true, "owed": null, "reaches": null, "going": null, "answered": null, "over": null
+    },
+    {
+      "id": "ask:zinck", "who": "zinck", "name": "Dorothy Zinck", "sex": "f", "does": "back-bencher, Sydney", "trust": "Warm", "why": "you spoke up for her coal money",
+      "says": "Nine of us are writing to the minister about the eighteen cents. Yours would be ten.",
+      "wants": "your name on the letter before Thursday: a meeting, and two nights of wording.",
+      "gives": "the two nights, and your whip's good opinion.",
+      "pays": { "who": "Wendell MacIsaac", "line": "He wants no letters before Thursday." },
+      "hours": "13 hours", "day": null, "odds": null, "side": "work", "marked": false, "owed": null,
+      "reaches": { "name": "Donna Armstrong", "line": "She sat beside Mrs. Armstrong on the Transport committee for two years." },
+      "going": null, "answered": null, "over": null
+    },
+    {
+      "id": "ask:macisaac", "who": "macisaac", "name": "Wendell MacIsaac", "sex": "m", "does": "deputy whip", "trust": "Warm", "why": "you have never missed a bell",
+      "says": "It's a hundred and thirty-seven each, and that's if everybody's sober. Take the five names.",
+      "wants": "three evenings on the telephone before Thursday.",
+      "gives": "the evenings. Up to eight hours, and all of it out of home.",
+      "pays": { "who": "Home", "line": "You said you would be down for the weekend." },
+      "hours": "8 hours of evenings", "day": "before Thursday 13 December", "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null
+    },
+    {
+      "id": "ask:gallant", "who": "gallant", "name": "Gord Gallant", "sex": "m", "does": "the longshoremen's local, Saint John", "trust": "Civil", "why": "you came to the hall in the campaign, once",
+      "says": "Eighteen cents a gallon, and you'll stand up for it? Come and tell the hall.",
+      "wants": "you on the platform at the hall, taking questions.",
+      "gives": "a Saturday, the road home, and a hard hour on your feet.",
+      "pays": { "who": "Norman Hendriks", "line": "The file does not get read on the train." },
+      "hours": "10 hours", "day": "Saturday 8 December", "odds": "Should come off", "side": "home", "marked": true, "owed": null, "reaches": null, "going": null, "answered": null, "over": null
+    },
+    {
+      "id": "ask:macneil", "who": "macneil", "name": "Betty MacNeil", "sex": "f", "does": "treasurer of your riding association", "trust": "Civil", "why": "she has seen you twice since May",
+      "says": "We owe the printer since May. The books are in a shoebox. You kept books once.",
+      "wants": "two long evenings at her kitchen table, and the printer paid.",
+      "gives": "the evenings, and a letter to forty people who gave last time.",
+      "pays": { "who": "Dorothy Zinck", "line": "Those are the nights her letter is written." },
+      "hours": "18 hours", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null
+    },
+    {
+      "id": "ask:macrury", "who": "macrury", "name": "Sandy MacRury", "sex": "m", "does": "the Chronicle-Herald, Halifax", "trust": "Civil", "why": "you ring him back",
+      "says": "I'm doing the winter port from the Halifax side. Two days with me, no staff.",
+      "wants": "two days on the Halifax docks, and straight answers.",
+      "gives": "the two days, and whatever you say on them.",
+      "pays": { "who": "Betty MacNeil", "line": "The shoebox waits another month." },
+      "hours": "13 hours", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null
+    }
+  ],
+  "shadow": { "who": "gillis", "name": "Dale Gillis", "line": "He wants your nomination.", "move": "He speaks at the Legion in Saint John on the 8th.", "day": "8 December" },
+  "diary": {
+    "open": 224, "planned": 0, "tired": null, "over": null,
+    "evenings": "Evenings on the telephone come out of home, not out of these hours.",
+    "lines": []
+  },
+  "folders": [
+    {
+      "id": "karen", "aide": "Karen Arsenault", "says": "I'd see Gallant, Hendriks and MacNeil. I'll tell the other three you can't.",
+      "hours": [
+        { "claim": "riding", "label": "Saint John, two weekends", "hours": 38 },
+        { "claim": "house", "label": "The House, and Thursday", "hours": 34 },
+        { "claim": "file", "label": "The committee's file", "hours": 16 },
+        { "claim": "home", "label": "Home", "hours": 54 }
+      ],
+      "yes": ["ask:gallant", "ask:hendriks", "ask:macneil"], "no": ["ask:zinck", "ask:macisaac", "ask:macrury"],
+      "up": "The riding, and your association.", "down": "The caucus. They will notice who is not there.",
+      "bet": "The riding is strong by Christmas.", "right": 7, "of": 11, "taken": false
+    },
+    {
+      "id": "gary", "aide": "Gary Snook", "says": "Stay on the Hill. MacIsaac, Zinck and Hendriks. The shoebox can wait, it has waited since May.",
+      "hours": [
+        { "claim": "house", "label": "The House, both weeks", "hours": 58 },
+        { "claim": "caucus", "label": "The caucus, table by table", "hours": 30 },
+        { "claim": "file", "label": "The committee's file", "hours": 12 },
+        { "claim": "home", "label": "Home", "hours": 54 }
+      ],
+      "yes": ["ask:macisaac", "ask:zinck", "ask:hendriks"], "no": ["ask:gallant", "ask:macneil", "ask:macrury"],
+      "up": "The caucus, and your file.", "down": "The riding. Gillis will be in the hall and you will not.",
+      "bet": "Go home now, and your caucus is weak by Christmas.", "right": 4, "of": 11, "taken": false
+    }
+  ],
+  "plates": [
+    { "label": "Deputy chair, Atlantic caucus", "weeksLeft": 3, "gap": null, "mend": "Ten hours for the caucus before Christmas would hold it." },
+    { "label": "Committee on Transport", "weeksLeft": null, "gap": null, "mend": null }
+  ],
+  "owed": [],
+  "news": { "paper": "The Evening Times-Globe", "line": "Budget night Tuesday; both sides count 137" },
+  "rooms": "Committee: the winter port"
+}

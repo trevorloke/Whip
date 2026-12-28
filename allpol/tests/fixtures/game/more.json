@@ -1,0 +1,111 @@
+{
+  "about": "Other desks and other mornings, made to strain the pages: each is laid over sheet.json or morning.json. Read by tests/ui/stand/desk-game.mjs and by the two tests.",
+  "sheets": {
+    "recess": {
+      "when": { "line": "17 to 30 December 1979", "from": "17 December 1979" },
+      "notice": { "line": "Nothing is counted before the New Year. Next: the Atlantic caucus decides on heating oil.", "day": "Friday 11 January", "kind": "question", "id": "q:heating-oil", "lines": ["Five people answer it: Dorothy Zinck, Wilfred Ernst, Verne Burry, Wendell MacIsaac and Barry Rafuse.", "Mrs. Zinck leans to you. Mr. Rafuse is against, and firm. Three have not said."] },
+      "next": { "line": "Parliamentary secretary at Transport. Five people choose on 18 February.", "day": "18 February", "who": "Nobody has said your name." },
+      "six": [
+        { "id": "ask:burry", "who": "burry", "name": "Verne Burry", "sex": "m", "does": "chair of the Atlantic caucus", "trust": "Civil", "why": "you turn up on time", "says": "You want a heating credit? Write down what it costs. The caucus sits on the eleventh.", "wants": "four pages, with a number at the foot of the last one.", "gives": "three days with the tables, and the credit is yours by name.", "pays": { "who": "Terry Smeltzer", "line": "His report waits behind it." }, "hours": "24 hours", "day": null, "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:crandall", "who": "crandall", "name": "Allan Hatfield", "sex": "m", "does": "your friend on the Hill", "trust": "Warm", "why": "you sat with him the night his father died", "says": "Fredericton, on the twenty-eighth. I need one person at the table who isn't selling anything.", "wants": "you beside him at one supper, saying little.", "gives": "the Friday, and the road both ways.", "pays": { "who": "Norma MacKinnon", "line": "She has forty doors in Saint John that same evening." }, "hours": "8 hours", "day": "Friday 28 December", "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:murphy", "who": "murphy", "name": "Keith Murphy", "sex": "m", "does": "the paper at home", "trust": "Going", "why": "you left him waiting twice", "says": "The year-end page. An hour in your kitchen, a photograph, and the budget.", "wants": "an hour, a photograph, and no speech.", "gives": "one evening, and the budget in your own words.", "pays": { "who": "Home", "line": "It is their kitchen too." }, "hours": "9 hours", "day": "Friday 21 December", "odds": "Might come off", "side": "home", "marked": true, "owed": null, "reaches": null, "going": "Last time I ask.", "answered": null, "over": null },
+        { "id": "ask:mackinnon", "who": "mackinnon", "name": "Norma MacKinnon", "sex": "f", "does": "president of your riding association", "trust": "Friend", "why": "you did every street with her in May", "says": "Forty memberships run out on the 31st. The twenty-eighth is the only night they're home.", "wants": "you on the doorsteps with her, all forty of them.", "gives": "the Friday night, and your feet.", "pays": { "who": "Allan Hatfield", "line": "He wants you in Fredericton that same evening." }, "hours": "18 hours", "day": "Friday 28 December", "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:smeltzer", "who": "smeltzer", "name": "Terry Smeltzer", "sex": "m", "does": "the dry dock", "trust": "Warm", "why": "you learned his trade before you spoke about it", "says": "Put the dry dock first in that port report, or the yard reads about it.", "wants": "the first line of your report.", "gives": "the first line, and the rail men's good opinion.", "pays": { "who": "Norman Hendriks", "line": "He promised the first line to nobody." }, "hours": "24 hours", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:crowell", "who": "crowell", "name": "Rev. Peter Crowell", "sex": "m", "does": "St. Mark's, and the refugee committee", "trust": "Warm", "why": "you answered his letter the day it came", "says": "Two families landed Thursday. They need a doctor, a school and a landlord.", "wants": "three telephone calls that only a member can make, and a day to make them.", "gives": "the day. Nobody will write about it.", "pays": { "who": "The riding", "line": "Those are your clinic hours." }, "hours": "23 hours", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null }
+      ],
+      "shadow": { "who": "gillis", "name": "Dale Gillis", "line": "He wants your nomination.", "move": "He is taking a turkey to every poll captain you have.", "day": "24 December" },
+      "folders": [
+        { "id": "gary", "aide": "Gary Snook", "says": "Burry, Hatfield, Smeltzer, and an hour for Murphy. Give me this fortnight.", "hours": [{ "claim": "caucus", "label": "The heating credit, written down", "hours": 40 }, { "claim": "file", "label": "The port report", "hours": 24 }, { "claim": "home", "label": "Home, and Christmas", "hours": 72 }], "yes": ["ask:burry", "ask:crandall", "ask:smeltzer", "ask:murphy"], "no": ["ask:mackinnon", "ask:crowell"], "up": "The caucus.", "down": "Your association. She will do those doors alone.", "bet": "Give me this fortnight, and the plate is safe past New Year.", "right": 5, "of": 12, "taken": false },
+        { "id": "karen", "aide": "Karen Arsenault", "says": "Go home. MacKinnon, Crowell and Murphy. The caucus can count without you until January.", "hours": [{ "claim": "riding", "label": "Saint John", "hours": 60 }, { "claim": "association", "label": "Forty doors", "hours": 18 }, { "claim": "home", "label": "Home, and Christmas", "hours": 72 }], "yes": ["ask:mackinnon", "ask:crowell", "ask:murphy"], "no": ["ask:burry", "ask:crandall", "ask:smeltzer"], "up": "The riding and the association.", "down": "The caucus. That plate is loose already.", "bet": "Leave now, and Gillis gains on you by New Year.", "right": 8, "of": 12, "taken": false }
+      ],
+      "plates": [
+        { "label": "Deputy chair, Atlantic caucus", "weeksLeft": 1, "gap": null, "mend": "Sixteen hours for the caucus before 4 January would hold it." },
+        { "label": "Committee on Transport", "weeksLeft": null, "gap": null, "mend": null },
+        { "label": "Parliamentary secretary", "weeksLeft": null, "gap": "Barry Rafuse has it now.", "mend": null }
+      ],
+      "news": { "paper": "The Evening Times-Globe", "line": "Heating oil up again on New Year's Day" },
+      "rooms": null
+    },
+    "debts": {
+      "when": { "line": "31 December 1979 to 13 January 1980", "from": "31 December 1979" },
+      "notice": { "line": "The Atlantic caucus decides on heating oil. Two are with you, one is against.", "day": "Friday 11 January", "kind": "question", "id": "q:heating-oil", "lines": ["Mr. Burry and Mr. Ernst would still not say."] },
+      "six": [
+        { "id": "word:mccallum", "who": "boyle", "name": "Clifford Boyle", "sex": "m", "does": "who holds your word, Algoma", "trust": "Civil", "why": "you promised him a day in December", "says": "The ninth. It's when the hall's free.", "wants": "the day you promised him.", "gives": "the ninth, and two nights on trains.", "pays": { "who": "Norman Hendriks", "line": "The rail people want their answer that week." }, "hours": "10 hours", "day": "Wednesday 9 January", "odds": null, "side": "work", "marked": false, "owed": "You gave your word on 13 December.", "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:hendriks", "who": "hendriks", "name": "Norman Hendriks", "sex": "m", "does": "clerk of your committee", "trust": "Friend", "why": "you had read the file", "says": "You put the dry dock first. The rail people want the reason in writing.", "wants": "six pages they cannot quarrel with.", "gives": "three evenings, and the end of a long argument.", "pays": { "who": "Verne Burry", "line": "It takes the nights before his caucus." }, "hours": "19 hours", "day": null, "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "word:macrury", "who": "macrury", "name": "Sandy MacRury", "sex": "m", "does": "the Chronicle-Herald, Halifax", "trust": "Civil", "why": "you gave him your word before Christmas", "says": "The twelfth and the thirteenth. You said.", "wants": "the two days that you promised.", "gives": "the two days, on the docks, in January.", "pays": { "who": "Betty MacNeil", "line": "Her supper is on the twelfth, in Saint John." }, "hours": "16 hours", "day": "Saturday 12 January", "odds": null, "side": "home", "marked": false, "owed": "You gave your word on 15 December.", "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:macneil", "who": "macneil", "name": "Betty MacNeil", "sex": "f", "does": "treasurer of your riding association", "trust": "Civil", "why": "the printer is paid", "says": "The supper is the twelfth. Two hundred tickets, and your name is on them.", "wants": "you at the head table, saying grace.", "gives": "one Saturday evening.", "pays": { "who": "Sandy MacRury", "line": "He has you on the Halifax docks that day." }, "hours": "8 hours", "day": "Saturday 12 January", "odds": "Should come off", "side": "home", "marked": true, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:murphy", "who": "murphy", "name": "Keith Murphy", "sex": "m", "does": "the paper at home", "trust": "Gone", "why": "He does not ring any more.", "says": "", "wants": null, "gives": null, "pays": null, "hours": null, "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:gallant", "who": "gallant", "name": "Gord Gallant", "sex": "m", "does": "the longshoremen's local, Saint John", "trust": "Civil", "why": "you said it to their faces", "says": "Half of them weren't in the hall. Come to the gate at six, all week.", "wants": "you at the gate at six in the morning, five days running.", "gives": "a week of mornings, in January, outdoors.", "pays": { "who": "Norman Hendriks", "line": "The six pages do not write themselves." }, "hours": "20 hours", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null }
+      ],
+      "plates": [
+        { "label": "Deputy chair, Atlantic caucus", "weeksLeft": null, "gap": "Barry Rafuse has it now.", "mend": null },
+        { "label": "Committee on Transport", "weeksLeft": null, "gap": null, "mend": null }
+      ],
+      "owed": ["Clifford Boyle: a day in Algoma, Wednesday 9 January", "Sandy MacRury: two days in Halifax, 12 and 13 January"],
+      "diary": { "open": 224, "planned": 0, "tired": "You are tired. Ten hours fewer this fortnight.", "over": null, "evenings": null, "lines": [] },
+      "news": { "paper": "The Evening Times-Globe", "line": "Association supper sold out" }
+    },
+    "vote": {
+      "notice": { "line": "If nothing changes, the government falls, 136 to 135.", "day": "Thursday 13 December", "kind": "vote", "id": "vote:1979-12-13", "lines": ["The motion is no confidence, moved on the budget."] },
+      "only": ["ask:hendriks", "ask:zinck", "ask:macisaac", "ask:gallant"]
+    },
+    "first": { "only": ["ask:hendriks", "ask:gallant"], "folders": [], "plates": [], "rooms": null },
+    "quiet": {
+      "when": { "line": "18 February to 2 March 1980", "from": "18 February 1980" },
+      "notice": { "line": "Nothing is counted this fortnight. Next: the spring list.", "day": "4 March", "kind": "quiet", "id": null, "lines": [] },
+      "quiet": { "line": "A quiet fortnight. Karen can answer for you.", "run": "Run on to 3 March" },
+      "only": ["ask:hendriks", "ask:macneil"], "shadow": null,
+      "plates": [{ "label": "Committee on Transport", "weeksLeft": null, "gap": null, "mend": null }]
+    },
+    "reporter": {
+      "you": { "name": "Anna Kowal", "office": "The Winnipeg Free Press, Ottawa bureau", "room": "room-backroom" },
+      "notice": { "line": "Two people must confirm the boxcar story. Two are leaning. Neither has said it.", "day": "Friday 14 December, at six", "kind": "story", "id": "s:boxcars", "lines": ["The department says 8,000 boxcars are moving grain. Somebody's ledger says 5,900."] },
+      "next": { "line": "The column. Five people choose in March.", "day": "March", "who": "Russell Pike, of the other paper, has asked for it too." },
+      "six": [
+        { "id": "ask:fehr", "who": "fehr", "name": "Doris Fehr", "sex": "f", "does": "the night desk in Winnipeg", "trust": "Civil", "why": "your copy comes in clean", "says": "The confidence vote, Thursday. Twelve inches by nine, and stay till the doors open.", "wants": "twelve inches by nine o'clock.", "gives": "Thursday, from the bells to the last door.", "pays": { "who": "Keith Stewart", "line": "He sits at the Lord Elgin at eight, with the ledgers." }, "hours": "12 hours", "day": "Thursday 13 December", "odds": "Should come off", "side": "work", "marked": true, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:stewart", "who": "stewart", "name": "Keith Stewart", "sex": "m", "does": "who keeps the ledgers", "trust": "Warm", "why": "you never wrote down his name", "says": "The Lord Elgin, Thursday at eight. I'll bring the sheets. No notes.", "wants": "an hour at the bar, and no notes.", "gives": "the best hour of the political year.", "pays": { "who": "Doris Fehr", "line": "She wants twelve inches by nine that night." }, "hours": "9 hours", "day": "Thursday 13 December", "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:derksen", "who": "derksen", "name": "Leonard Derksen", "sex": "m", "does": "your editor", "trust": "Warm", "why": "you told him when you were wrong", "says": "Two say it, or it sits. I want the file in order by Friday noon.", "wants": "every paper in the file, in order, by noon.", "gives": "a night at the kitchen table.", "pays": { "who": "Home", "line": "It is the only night you had." }, "hours": "8 hours", "day": "Friday 14 December", "odds": null, "side": "work", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:kostiuk", "who": "kostiuk", "name": "Walter Kostiuk", "sex": "m", "does": "who farms at Minnedosa", "trust": "Cool", "why": "the last one of you quoted him wrong", "says": "Eleven thousand bushels in the yard, and no car since August. Come and count.", "wants": "you in his yard, in the snow, counting.", "gives": "a flight, a rented car and a day.", "pays": { "who": "Edith Mann", "line": "Brandon is the other way." }, "hours": "17 hours, with the road", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null },
+        { "id": "ask:mann", "who": "mann", "name": "Edith Mann", "sex": "f", "does": "a reader in Brandon", "trust": "Civil", "why": "you wrote back", "says": "You had the wrong elevator on the second. Come and say so.", "wants": "you to say it at the Legion, out loud.", "gives": "an afternoon, and a little pride.", "pays": { "who": "Walter Kostiuk", "line": "Minnedosa is the other way." }, "hours": "14 hours, with the road", "day": null, "odds": null, "side": "home", "marked": false, "owed": null, "reaches": null, "going": null, "answered": null, "over": null }
+      ],
+      "shadow": { "who": "pike", "name": "Russell Pike", "line": "He wants the column.", "move": "He has asked the department for the same ledger.", "day": "12 December" },
+      "folders": [{ "id": "desk", "aide": "Marilyn Penner", "says": "Stewart, Derksen and Kostiuk. I'll tell the other two you're travelling.", "hours": [{ "claim": "story", "label": "The boxcars", "hours": 60 }, { "claim": "home", "label": "Home", "hours": 40 }], "yes": ["ask:stewart", "ask:derksen", "ask:kostiuk"], "no": ["ask:fehr", "ask:mann"], "up": "The story.", "down": "The night desk.", "bet": "Two of them say it by Friday.", "right": 0, "of": 0, "taken": false }],
+      "plates": [{ "label": "The Gallery, seat 14", "weeksLeft": null, "gap": null, "mend": null }],
+      "news": { "paper": "The Winnipeg Free Press", "line": "Grain waits; so does Ottawa" }, "rooms": "The Gallery lounge"
+    }
+  },
+  "mornings": {
+    "recess": {
+      "when": { "line": "Monday 31 December 1979" },
+      "story": "You sat at a friend's table in Fredericton, and Norma MacKinnon did the doors in the snow.",
+      "first": { "result": "Nothing was counted. The heating credit is on paper.", "changed": null, "without": "Four pages, with a number at the foot. The caucus has them.", "yourVote": null, "owe": "You owe nobody anything new.", "nearest": null, "odds": null },
+      "did": [
+        { "who": "burry", "name": "Verne Burry", "line": "The heating credit is on Mr. Burry's paper for the eleventh,", "because": "because you wrote it down.", "more": "He has put your name on the cover. He spelled it right." },
+        { "who": "smeltzer", "name": "Terry Smeltzer", "line": "Mr. Smeltzer read your first line aloud at the gate,", "because": "because you put the dry dock in it.", "more": null },
+        { "who": "mackinnon", "name": "Norma MacKinnon", "line": "Mrs. MacKinnon did eleven doors alone,", "because": "because you were in Fredericton.", "more": "She was a Friend. She is Warm. Twenty-nine doors were not done." },
+        { "who": "murphy", "name": "Keith Murphy", "line": "Mr. Murphy's page ran, and it was flat. You were there. It did not take.", "because": null, "more": null },
+        { "who": "crowell", "name": "Rev. Peter Crowell", "line": "Mr. Crowell found the school himself,", "because": "because you told him no.", "more": null }
+      ],
+      "bet": { "aide": "Gary Snook", "right": true, "line": "The plate is safe past New Year.", "of": "6 of 13" },
+      "news": { "paper": "The Evening Times-Globe", "line": "Oil goes up Tuesday; caucus to weigh a credit" }
+    },
+    "debts": {
+      "when": { "line": "Monday 14 January 1980" },
+      "story": "You kept your word to a reporter, and your rival said grace at your supper.",
+      "first": { "result": "The Atlantic caucus stands for a credit on heating oil, 2 to 1.", "changed": true, "without": "Without you it was 1 to 1.", "yourVote": null, "owe": null, "nearest": null, "odds": "Your whip gave it one chance in five." },
+      "did": [
+        { "who": "macneil", "name": "Betty MacNeil", "line": "Two hundred people ate without you. Dale Gillis said grace,", "because": "because you were in Halifax.", "more": "She kept your place card. It is in the shoebox." },
+        { "who": "macrury", "name": "Sandy MacRury", "line": "Mr. MacRury printed two days on the Halifax docks,", "because": "because you gave him two days.", "more": null },
+        { "who": "gallant", "name": "Gord Gallant", "line": "Mr. Gallant wants you to carry the local's brief,", "because": "because you were at the gate at six.", "more": null }
+      ],
+      "loss": { "label": "Deputy chair, Atlantic caucus", "who": "rafuse", "name": "Barry Rafuse", "line": "Barry Rafuse has it now. The caucus stood under its line for six weeks, and you were at home for four of them." },
+      "back": "The next opening is in the second week of April. Verne Burry decides who is asked.",
+      "bet": { "aide": "Karen Arsenault", "right": false, "line": "Gillis gains on you by New Year.", "of": "8 of 13" },
+      "news": { "paper": "The Evening Times-Globe", "line": "Two hundred at supper; grace by Mr. Gillis" }
+    },
+    "fell": {
+      "story": "You kept two men out of the corridor and it was not enough by one.",
+      "first": { "result": "The government falls, 136 to 135.", "changed": false, "without": "Without you it fell by three.", "yourVote": "You stood with your side.", "owe": "You owe Mr. Boyle a day in Algoma, by 4 February.", "nearest": "Kenneth Van Dusen was the nearest. He wanted his own vote, once, and the other side rang first.", "odds": "Your whip gave it six chances in ten." }
+    }
+  }
+}
