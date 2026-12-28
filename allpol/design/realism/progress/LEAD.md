@@ -195,7 +195,7 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
 - **The four pictures that A10 held back are in the game**: spring on the Hill and on the title, the Hill in snow by day (no snow falls out of its blue sky), and Alberta. The alternative texts that A10 listed are corrected. `HELD` in `tools/art/build-index.mjs` is empty.
 - **A12 stays skipped.** The owner has not said yes to photographs of real politicians.
 
-## The direction of the game is out, and the first stage starts (28 December, 17:25 UTC)
+## The direction of the game is out, and the first stage starts (28 December, 17:05 UTC)
 
 - **Read `design/GAME-DIRECTION.md`.** It wins over the plan's list of screens and everything older; only the owner's notes win over it. With it: `design/game-batches.json` (50 batches in six stages),
   `design/PLAYED.md` (three fortnights and five counts, played by hand), `design/DESK.md` (the main screen), `design/rules/` (the two tested rule papers) and `tools/bench/lib/` (the models they were tested with).
@@ -209,3 +209,15 @@ A workflow agent cannot receive a message, so replies to a builder go here and b
   a campaign, an election night, a convention; the night window for the wait.
 - **What the lead saw on the preview, and nobody owns yet, goes to the stage that owns the screen:** the newsstand is an empty sheet in the first fortnight (G3 writes the paper of 5 June 1979, G11 lays it out);
   the edge labels of the seating plan touch the frame at 1280 (G8); the photograph above My Office is cut to a strip (the desk takes the place of that page in G7).
+
+## For S4, the two December fortnights together (28 December, 17:54 UTC)
+
+- **The choice must be felt by somebody who never opens a folder.** The diary has 224 hours, so a player can say yes to all four and think that it cost nothing. The desk of S1 has the line for it
+  (`diary.over`, and `over` on each person): fill both from the hours that people can have in this fortnight (`open` in S3's file: 30, 76 or 60), whether a folder is taken or not. The line names who pays:
+  "That is 10 hours more than people can have. Miss Vail's file pays for it."
+- **Ending the fortnight with most of it empty asks once,** as an empty diary does. If no folder is taken and more than half of the hours are free: "184 hours are not spoken for. Take Janet's, take Louise's,
+  or leave them as rest?" Rest is an answer, and the morning says what it did.
+- **The way back is an object with a line,** not a string. In S3's trial copy the morning page showed "[object Object]" after "The way back". Look at every loss once with your own eyes.
+- **The surface of the desk is going to be 1760 by 800 units** at its widest (it was 1280). The first 1280 do not move. If A23's wide pictures are not in yet, the leather fills the rest.
+- **One voice for the numbers.** The notice, the whip's card, the bells and the morning page say the same count in the same order: the side that wins first.
+- **Faces that fit.** S1 has given every person of the two fortnights one print from the pool. Take that table; do not deal them again.
