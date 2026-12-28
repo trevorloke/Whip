@@ -87,7 +87,7 @@
         "wants": "you in the second row while Mrs. Doyle reads out the list",
         "gives": "one evening, and an answer to item two",
         "loses": "Mrs. Doyle is going to read out item two to an empty chair.",
-        "yes": { "did": "You took the list to the department, with Mrs. Doyle's minutes on top. Somebody rang her back.", "to": null },
+        "yes": { "did": "You took the list to the department, with Mrs. Doyle's minutes on top. Somebody called her back.", "to": null },
         "word": { "did": "Mrs. Doyle has put your promise in the minutes, with the time.", "to": "item_two" },
         "no": { "did": "Mrs. Doyle thanked you for saying so, and moved on to item three.", "to": null },
         "left": { "did": "Mrs. Doyle held item two open until ten o'clock. Then she put out the light.", "to": null }
@@ -144,7 +144,7 @@
         "yes": { "did": "The port report opens on the crossing to Digby. {Name} reads it to people while their cars are up.", "to": "form" },
         "word": { "did": "{Name} has hung an empty frame over the till, for page one of the port report.", "to": "form" },
         "no": { "did": "{Name} asked which page Digby could have, then. You did not have one. {He} left you the placemat.", "to": "form" },
-        "left": { "did": "{Name} wrote to the committee {himself}: eight pages, and three of them are sums.", "to": "form" }
+        "left": { "did": "{Name} wrote to the committee {himself}: eight pages, and three of them are arithmetic.", "to": "form" }
       },
       {
         "id": "father", "size": "long", "day": null, "place": "home", "thing": null, "side": null,

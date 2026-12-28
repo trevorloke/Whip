@@ -24,7 +24,7 @@
           "due": {
             "says": [
               "You said you'd help me with it. {Day}, if it suits. I'm by myself that day.",
-              "I've nobody to read it to. The dog leaves at the wharf.",
+              "I've got nobody to read it to. The dog leaves at the wharf.",
               "It's down to thirty-four minutes. You said you would find the rest."
             ],
             "kept": "You found the ten minutes at {Name}'s kitchen table, some time after three. They were on page twenty-six.",

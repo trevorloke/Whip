@@ -32,7 +32,7 @@
         "loses": "It stands at twenty-nine to thirty, and {rival} has bought flowers.",
         "yes": { "did": "At the hospital the deaf one signed at once. The furious one talked for an hour, and then signed too.", "to": "asked" },
         "word": { "did": "{Name} told both of the hospital beds to sign nothing until you came. One of them heard.", "to": "asked" },
-        "no": { "did": "{Name} went to the hospital alone, with grapes, and got one signature. It is thirty all.", "to": "asked" },
+        "no": { "did": "{Name} went to the hospital alone, with date squares, and got one signature. It is thirty all.", "to": "asked" },
         "left": { "did": "{rival} went to the hospital, with flowers. It is thirty-two to twenty-nine.", "to": "alphabet" }
       },
       {
@@ -40,13 +40,13 @@
         "says": [
           "{rival} brought my recipe box back. It's alphabetical now. It never was.",
           "There's a new divider in my recipe box. It says \"Ours\". It doesn't mean us.",
-          "I shouldn't have lent the box. You should have rung. There. We've both said it."
+          "I shouldn't have lent the box. You should have called. There. We've both said it."
         ],
-        "wants": "you to ring everybody in the box before {rival} does it twice",
+        "wants": "you to phone everybody in the box before {rival} does it twice",
         "gives": "four evenings on the telephone, starting at A",
         "loses": "{rival} has got as far as the letter M.",
         "yes": { "did": "You got to Z on Thursday. {Name} files the pies behind {rival}'s divider now.", "to": "asked" },
-        "word": { "did": "{Name} started ringing at A without you. {He} is saving you the MacDonalds.", "to": "asked" },
+        "word": { "did": "{Name} started phoning at A without you. {He} is saving you the talkers.", "to": "asked" },
         "no": { "did": "{Name} has started at Z, and is working back to meet {rival}.", "to": "asked" },
         "left": { "did": "{rival} has the box again. {Name} let the lid go with it this time.", "to": null }
       },
@@ -57,7 +57,7 @@
           "I've run four campaigns out of my kitchen. I've never once been on the poster.",
           "There's a provincial seat coming open. Ask me to run. I'd like to hear it said."
         ],
-        "wants": "you to put {his} name up for the provincial seat, out loud, at the yearly meeting",
+        "wants": "you to put {his} name up for the provincial seat, out loud, at the annual meeting",
         "gives": "one evening on your feet, and the best president you will ever have",
         "loses": "{He} goes on folding the chairs.",
         "yes": { "did": "You put {Name}'s name up, out loud. {He} already had the speech in {his} coat.", "to": null },

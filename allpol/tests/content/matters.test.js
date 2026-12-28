@@ -100,6 +100,17 @@ test('a line speaks like a person of 1979: no game words, no figures of the play
   }
 });
 
+test('they speak like Canadians: one phones or calls, runs in an election, and has a leg in a cast', () => {
+  const all = [...matters.flatMap((m) => strings(m, m.id)), ...strings(M, 'december'), ...strings(things, 'things'), ...strings(D.voices, 'voices')];
+  // a bell, a telephone and an egg timer ring; a person does not ring a person
+  const RINGS = /(?:bells?|timer|telephone|None of them is|coffee|put a) ring(?:s|ing)?\b|timer rang|timer keeps ringing|telephone rang|coffee rings/g;
+  for (const [at, l] of all) {
+    assert.doesNotMatch(l.replace(RINGS, ''), /\b(ring|rings|rang|rung|ringing)\b/i, `${at}: nobody in Saint John rings anybody: ${l}`);
+    assert.doesNotMatch(l, /\b(I|You|We|They)'ve (a|an|no|nobody|some|two|another)\b/, `${at}: he has got it, or he has it: ${l}`);
+    assert.doesNotMatch(l, /yearly meeting|(?:not|won't) stand(?: again)?\.|will not stand|in plaster|\byour lot\b|\bsums\b|, mind\.|\bfetch\b|in the wet\b/i, `${at}: ${l}`);
+  }
+});
+
 test('the people are invented: none has the name of a real member, candidate or minister, or of a leader', () => {
   const real = new Set([...read('npcs-mps.json'), ...read('npcs-core.json')].map((x) => x.name));
   for (const r of read('ridings-1979.json')) for (const k of ['winner1979Name', 'secondPlace1979Name']) if (r[k]) real.add(r[k]);

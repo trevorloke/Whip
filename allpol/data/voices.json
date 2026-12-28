@@ -67,26 +67,26 @@
       ]
     },
     "count.press_yes": {
-      "about": "You had people ring him from home, and it worked.", "by": "person",
+      "about": "You had people ring him from home, and it worked.", "by": "person", "only": "invented",
       "lines": [
         { "manner": "dry", "says": "My telephone hasn't stopped. I assume that it has your fingerprints on it." },
         { "manner": "blunt", "says": "Call them off. I'll do it." },
-        { "manner": "warm", "says": "My old teacher rang. I stood up to answer. You might have warned me." },
+        { "manner": "warm", "says": "My old teacher called. I stood up to answer. You might have warned me." },
         { "manner": "formal", "says": "I have had forty calls from {place}. I am their member. I take the point." },
         { "manner": "sly", "says": "Whoever gave you that list, I'd like to hire." },
         { "manner": "tired", "says": "They got me out of the bath. Twice. You can have it." },
-        { "manner": "funny", "says": "Even the dentist rang, and I was in the chair last week with nothing to say." },
+        { "manner": "funny", "says": "Even the dentist called, and I was in the chair last week with nothing to say." },
         { "manner": "preaching", "says": "They reminded me who sent me here. It's good for the soul. I didn't enjoy it." }
       ]
     },
     "count.press_no": {
-      "about": "You had people ring him from home, and it did not work.", "by": "person",
+      "about": "You had people ring him from home, and it did not work.", "by": "person", "only": "invented",
       "lines": [
-        { "manner": "dry", "says": "Four people rang. Three of them wanted their road ploughed." },
-        { "manner": "blunt", "says": "They rang. I said no every time. I'm getting good at it." },
+        { "manner": "dry", "says": "Four people called. Three of them wanted their road paved." },
+        { "manner": "blunt", "says": "They called. I said no every time. I'm getting good at it." },
         { "manner": "warm", "says": "I told them that you were only doing your job. They said to stay put." },
         { "manner": "formal", "says": "My constituents have been in touch. They were unanimous, and not in your favour." },
-        { "manner": "sly", "says": "Funny thing. The ones you rang have rung me about you." },
+        { "manner": "sly", "says": "Funny thing. The ones you called have called me about you." },
         { "manner": "tired", "says": "I took it off the hook. It's under a cushion. I can still hear it." },
         { "manner": "funny", "says": "You reached my cousin. We haven't spoken since the canoe." },
         { "manner": "preaching", "says": "They told me to follow my conscience. I don't think you gave them that to say." }
@@ -113,8 +113,8 @@
         { "manner": "warm", "says": "I liked you better on Monday, when you were asking." },
         { "manner": "formal", "says": "You have made your view plain. You have now made it plain to the whole corridor." },
         { "manner": "sly", "says": "Lean a little harder. I'd like to have something to tell the paper." },
-        { "manner": "tired", "says": "I've no more room for it. Whatever I had for you, you've used." },
-        { "manner": "funny", "says": "I've a mule at home that you'd get on with. She's in a ditch too." },
+        { "manner": "tired", "says": "I'm full up. Whatever room I had for you, you've used." },
+        { "manner": "funny", "says": "I've got a mule at home that you'd get along with. She's in a ditch too." },
         { "manner": "preaching", "says": "I've been patient. It's a virtue, and that was the last of it." }
       ]
     },
@@ -149,8 +149,8 @@
       "lines": [
         { "manner": "dry", "says": "I'll be there. Somebody has to hold down the end of the bench." },
         { "manner": "blunt", "says": "I never said I wouldn't. I said I'd rather not." },
-        { "manner": "warm", "says": "You're the only one who rang to ask how I was. I'll be there." },
-        { "manner": "formal", "says": "You may tell the whip that my vote is there. I need not be rung again." },
+        { "manner": "warm", "says": "You're the only one who called to ask how I was. I'll be there." },
+        { "manner": "formal", "says": "You may tell the whip that my vote is there. I need not be telephoned again." },
         { "manner": "sly", "says": "I'll be in my seat. Put it down that it took you an hour." },
         { "manner": "tired", "says": "Yes, yes. Wake me when the bells go." },
         { "manner": "funny", "says": "I'll stand up when you do. If you fall over, I'll use my judgment." },
@@ -177,7 +177,7 @@
         { "manner": "blunt", "says": "You turned up when I needed it. I'll turn up on {day}. That's us." },
         { "manner": "warm", "says": "You never once mentioned it. I'd have said yes a month ago." },
         { "manner": "formal", "says": "I have been in your debt, and have not liked it. Thank you for asking." },
-        { "manner": "sly", "says": "That's the favour gone, mind. You could have had something bigger." },
+        { "manner": "sly", "says": "That's the favour used up, now. You could have had something bigger." },
         { "manner": "tired", "says": "Is that all it is? Good. I thought that you wanted help moving." },
         { "manner": "funny", "says": "I owed you one. I'd hoped you'd forgotten. My mother kept the slip." },
         { "manner": "preaching", "says": "Owe no man anything, it says. So thank you. I'll sleep tonight." }
@@ -201,11 +201,11 @@
       "lines": [
         { "manner": "dry", "says": "It's as good as it gets. Go home, and act surprised on {day}." },
         { "manner": "blunt", "says": "Go home." },
-        { "manner": "warm", "says": "You've done it. There's nobody left to ring. Go and see your own people." },
+        { "manner": "warm", "says": "You've done it. There's nobody left to phone. Go and see your own people." },
         { "manner": "formal", "says": "The count is complete. I have no further use for you tonight. I mean that kindly." },
         { "manner": "sly", "says": "Go home, and be seen going. It'll worry them." },
-        { "manner": "tired", "says": "I'm going to lie down on this bench. You've a bed. Go and use it." },
-        { "manner": "funny", "says": "Go home. If you ring them once more they'll want to be adopted." },
+        { "manner": "tired", "says": "I'm going to lie down on this bench. You have a bed. Go and use it." },
+        { "manner": "funny", "says": "Go home. If you call them once more they'll want to be adopted." },
         { "manner": "preaching", "says": "There's a time to every purpose, and this is the one with your coat on." }
       ]
     },
@@ -216,7 +216,7 @@
         { "manner": "blunt", "says": "Stay home on {day}. I'll tell you what I can do, and it isn't much." },
         { "manner": "warm", "says": "I've enjoyed this week, you know. I'd sooner lose to you than beat most of them." },
         { "manner": "formal", "says": "I have one thing to offer, and it is mine. May I say what it is?" },
-        { "manner": "sly", "says": "There's a lot of that flu about. I'd hate for you to spread it." },
+        { "manner": "sly", "says": "There's a flu going around. I'd hate for you to spread it." },
         { "manner": "tired", "says": "Shall we both go to bed? I'm only asking you to go first." },
         { "manner": "funny", "says": "Suppose your car wouldn't start on {day}. Cars don't. Mine never does." },
         { "manner": "preaching", "says": "Nobody ever went to hell for missing a bell. I've looked it up." }
@@ -228,7 +228,7 @@
         { "manner": "dry", "says": "Without you it goes the other way, {without}. That is all it says. It is enough." },
         { "manner": "blunt", "says": "You did this. Without you it was {without}." },
         { "manner": "warm", "says": "{member} looked for you first, before anybody else. Without you it was {without}." },
-        { "manner": "formal", "says": "Had you rung nobody, the figures would have been {without}, and the other side would be cheering." },
+        { "manner": "formal", "says": "Had you telephoned nobody, the figures would have been {without}, and the other side would be cheering." },
         { "manner": "sly", "says": "Without you, {without}. Two or three people have worked that out. More will." },
         { "manner": "tired", "says": "Three evenings, and it came down to {member}. Without you it was {without}." },
         { "manner": "funny", "says": "Without you, {without}. Somebody ought to buy your telephone a drink." },
@@ -251,11 +251,11 @@
     "bells.idle": {
       "about": "After the vote: you rang nobody.", "by": "page",
       "lines": [
-        { "manner": "dry", "says": "You rang nobody. It went on without you, and it did not write." },
+        { "manner": "dry", "says": "You phoned nobody. It went on without you, and it did not write." },
         { "manner": "blunt", "says": "You did nothing about it. That is noted." },
-        { "manner": "warm", "says": "Others did the ringing. They have been saying that you must be tired." },
+        { "manner": "warm", "says": "Others did the phoning. They have been saying that you must be tired." },
         { "manner": "formal", "says": "You were in your seat when your name was called. Nothing further is recorded." },
-        { "manner": "sly", "says": "You rang nobody. Your whip has not mentioned it, and has not mentioned it twice." },
+        { "manner": "sly", "says": "You phoned nobody. Your whip has not mentioned it, and has not mentioned it twice." },
         { "manner": "tired", "says": "You gave it no evenings. You had three, and you know where they went." },
         { "manner": "funny", "says": "Your telephone had a restful week." },
         { "manner": "preaching", "says": "Five people were waiting to be asked, and nobody from your side asked them." }
@@ -308,7 +308,7 @@
         { "manner": "warm", "claim": "riding", "says": "{Name} had set a place for you. {He} left it set until morning." },
         { "manner": "formal", "claim": "house", "says": "{Name} has returned your last three letters, unopened, in one envelope." },
         { "manner": "sly", "claim": "caucus", "says": "{Name} tells it very fairly. {He} gives the day, the hour, and what you said." },
-        { "manner": "tired", "claim": "file", "says": "{Name} did it alone, and has asked not to be rung for half a year." },
+        { "manner": "tired", "claim": "file", "says": "{Name} did it alone, and has asked not to be called for half a year." },
         { "manner": "funny", "claim": "riding", "says": "{Name} has a new joke. You are in it." },
         { "manner": "preaching", "claim": "riding", "says": "{Name} forgives you. {He} has also told {rival} where you were supposed to be." }
       ]
@@ -355,7 +355,7 @@
     "last_time": {
       "about": "He will leave if he is let down once more.", "by": "person",
       "lines": [
-        { "manner": "dry", "claim": "press", "says": "Last time I ask. I've a short list of people I ask, and it's getting shorter." },
+        { "manner": "dry", "claim": "press", "says": "Last time I ask. My list of people to ask is short, and it's getting shorter." },
         { "manner": "blunt", "claim": "association", "says": "Last time I ask. You'll notice that I didn't say please." },
         { "manner": "warm", "claim": "riding", "says": "Last time I ask. I've made excuses for you, and I'm running out of relatives." },
         { "manner": "formal", "claim": "house", "says": "Last time I ask. After this I shall write to you, and you won't like it." },
@@ -382,7 +382,7 @@
       "about": "The way back, after a loss.", "by": "page",
       "lines": [
         { "manner": "dry", "claim": "press", "says": "Whoever comes next has not decided about you. That is the best offer you will get." },
-        { "manner": "blunt", "claim": "association", "says": "The yearly meeting votes on all of it. Be there, and bring ten people." },
+        { "manner": "blunt", "claim": "association", "says": "The annual meeting votes on all of it. Be there, and bring ten people." },
         { "manner": "warm", "claim": "riding", "says": "{Name} still asks people how you are. Start with one of them." },
         { "manner": "formal", "claim": "house", "says": "The place is filled again in the spring. Your name may go forward like anybody's." },
         { "manner": "sly", "claim": "caucus", "says": "Whoever sits in that chair next will want something. Find out what, and be early." },
@@ -433,9 +433,9 @@
     "answer.left": {
       "about": "You left it, and the matter has no line of its own.", "by": "page",
       "lines": [
-        { "manner": "dry", "claim": "press", "says": "{Name} rang three times, and has printed all three times." },
+        { "manner": "dry", "claim": "press", "says": "{Name} called three times, and has printed all three times." },
         { "manner": "blunt", "claim": "association", "says": "{Name} stood in the hall with the key until eight, and then went home and told {rival}." },
-        { "manner": "warm", "claim": "riding", "says": "{Name} thought that you must be ill, and rang your house to ask." },
+        { "manner": "warm", "claim": "riding", "says": "{Name} thought that you must be ill, and called your house to ask." },
         { "manner": "formal", "claim": "house", "says": "{Name} wrote \"no reply\" in the margin, and the date, and then the next date." },
         { "manner": "sly", "claim": "caucus", "says": "{Name} has not complained. {He} has only stopped telling you things." },
         { "manner": "tired", "claim": "file", "says": "{Name} waited until Friday, and sent it in with a hole where your part goes." },
@@ -459,7 +459,7 @@
     "folder.home": {
       "about": "The aide who says go home: the first sentence on the folder.", "by": "person",
       "lines": [
-        { "manner": "dry", "says": "You've a riding. It's the thing with your name on the door." },
+        { "manner": "dry", "says": "You have a riding. It's the thing with your name on the door." },
         { "manner": "blunt", "says": "Come home. They've started asking me what you look like." },
         { "manner": "warm", "says": "There are four people down here who only want an hour. I'd give it to them." },
         { "manner": "formal", "says": "I have put two Saturdays at home, and marked in red what they cost you." },
@@ -487,7 +487,7 @@
       "lines": [
         { "manner": "dry", "says": "I'll say yes to what you'd say yes to. I'll say no to the rest, nicely." },
         { "manner": "blunt", "says": "Go. If the building burns down I'll send a wire." },
-        { "manner": "warm", "says": "Don't ring in. I know you. I'll ring you if somebody dies, or marries." },
+        { "manner": "warm", "says": "Don't call in. I know you. I'll call you if somebody dies, or marries." },
         { "manner": "formal", "says": "I have written out what I may promise in your name. Please sign it." },
         { "manner": "sly", "says": "I'll keep it as you would. A little tidier, and you can take the credit." },
         { "manner": "tired", "says": "Leave the keys. Leave the aspirin." },

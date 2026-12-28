@@ -10,36 +10,36 @@
         "says": [
           "I'd counted the same man twice. So we're one short. Take these five names.",
           "Five of theirs haven't made up their minds. They hang up on me. They know me.",
-          "I've done the count in ink four times and it won't come out. Ring five people."
+          "I've done the count in ink four times and it won't come out. Phone five people."
         ],
-        "wants": "you to ring five members over three evenings, before the bells",
+        "wants": "you to phone five members over three evenings, before the bells",
         "gives": "three evenings on the telephone, and your supper at home on each of them",
         "loses": "{He} goes into the vote one short, and {he} knows it.",
         "yes": { "did": "{Name} has your five answers in {his} wallet, behind the picture of {his} mother.", "to": "hospital" },
-        "word": { "did": "{Name} rang the five {himself}, and two hung up. {He} wrote down that the next vote is yours.", "to": "next_vote" },
+        "word": { "did": "{Name} phoned the five {himself}, and two hung up. {He} wrote down that the next vote is yours.", "to": "next_vote" },
         "no": { "did": "{Name} thanked you for not making {him} guess. Then {he} put a question mark beside your name.", "to": "question_mark" },
         "left": { "did": "{Name} sat by the telephone until midnight. {He} has stopped writing your name on the card.", "to": "question_mark" }
       },
       {
         "id": "hospital", "size": "short", "day": null, "place": "hill", "thing": null, "side": null,
         "says": [
-          "One of ours is in hospital with a leg in plaster. He votes. Fetch him.",
+          "One of ours is in hospital with a broken leg. He votes. Go get him.",
           "The doctor says no. The night nurse says bring a blanket. Listen to the nurse.",
-          "Our man in plaster will come if he's asked nicely. He means that I didn't."
+          "The man with the cast will come if he's asked nicely. He means that I didn't."
         ],
         "wants": "you to bring a sick member from the hospital, and sit with him until the bells",
         "gives": "an afternoon behind a wheelchair, and your lunch",
         "loses": "There is a man in a hospital bed, and {he} is one vote short.",
-        "yes": { "did": "The man in plaster voted in one slipper. {Name} held the elevator for him, and let nobody else in.", "to": null },
-        "word": { "did": "{Name} sent a taxi for the man in plaster. He sent it back. He says he was promised you.", "to": null },
+        "yes": { "did": "The man with the cast voted in one slipper. {Name} held the elevator for him, and let nobody else in.", "to": null },
+        "word": { "did": "{Name} sent a taxi for the man with the cast. He sent it back. He says he was promised you.", "to": null },
         "no": { "did": "{Name} wheeled the patient in {himself}, and hit every door frame. The patient kept count.", "to": null },
-        "left": { "did": "The man in plaster got as far as the hospital door, in his pyjamas. Nobody was there.", "to": "question_mark" }
+        "left": { "did": "The man with the cast got as far as the hospital door, in his pyjamas. Nobody was there.", "to": "question_mark" }
       },
       {
         "id": "next_vote", "size": "evenings", "day": null, "place": "hill", "thing": null, "side": null,
         "says": [
           "You said the next one. This is the next one. I've brought you a pencil.",
-          "I rang them myself last time. Two of them think I sell insurance.",
+          "I phoned them myself last time. Two of them think I sell insurance.",
           "There's a vote coming, and a promise in my wallet with your name on it."
         ],
         "wants": "the three evenings you promised {him}, on a new list",

@@ -1,6 +1,7 @@
 // The stock lines (batch S3): what somebody says when his matter has no line of its own, in eight manners.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { load, fill, count, wordsFor } from '../../tools/content/matters-sheet.mjs';
 
 const { voices, december: M, matters } = load();
