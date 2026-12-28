@@ -1,0 +1,58 @@
+{
+  "id": "newsstand-kiosk",
+  "kind": "picture",
+  "title": "DOCUMERICA 412-DA-13756: a newsstand at 22nd and South State Street, Chicago",
+  "files": [
+    {
+      "file": "newsstand-kiosk-1280.934d3a24.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 43159,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "newsstand-kiosk-640.fb46b504.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 18719,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "newsstand-kiosk-1280.10bb0b2d.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 92672,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.45,
+    0.55
+  ],
+  "avg": "#625a50",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "John H. White, for the United States Environmental Protection Agency",
+  "source": "https://catalog.archives.gov/id/556208",
+  "date": "1973-07",
+  "licence": "public domain",
+  "licence_name": "Public domain (United States National Archives, use unrestricted)",
+  "licence_url": null,
+  "licence_of_our_file": "Public domain (United States National Archives, use unrestricted)",
+  "changes": "Cut to 1832x1030 px of the archive's 5462x8011 scan (from 1848,4640): the stacked papers only; the man at the stand and the street are outside the cut; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.25: levels, halation, the stock's curves, a slight fall-off of light). No headline can be read. Cropped to 16:9 (1831x1030 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}

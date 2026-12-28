@@ -1,0 +1,58 @@
+{
+  "id": "inst-bank",
+  "kind": "picture",
+  "title": "Bank of Canada.jpg",
+  "files": [
+    {
+      "file": "inst-bank-1280.d49f35b6.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 50784,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "inst-bank-640.356dbcda.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 20652,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "inst-bank-1280.5a2320fb.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 98078,
+      "cap": 112000,
+      "quality": 86
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.5,
+    0.4
+  ],
+  "avg": "#9a8574",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Colin Rose from Montreal, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:Bank_of_Canada.jpg",
+  "date": "2007-08-03 17:42",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 3320x2488 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1502x845 px of that copy (from 217,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out a street banner, a parking sign and passers-by at the foot, and all but a sliver of the glass towers at each side. Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1502x845 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "place-langevin",
+  "kind": "picture",
+  "title": "Langevin Block (15730799338).jpg",
+  "files": [
+    {
+      "file": "place-langevin-1920.91cc7b4d.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 104732,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-langevin-1280.3005295f.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 63722,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-langevin-640.0789786f.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 19950,
+      "cap": 24000,
+      "quality": 56
+    },
+    {
+      "file": "place-langevin-1280.8e86cdcc.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 97106,
+      "cap": 112000,
+      "quality": 82
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.42,
+    0.47
+  ],
+  "avg": "#9f948c",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Tony Webster from Portland, Oregon, United States",
+  "source": "https://commons.wikimedia.org/wiki/File:Langevin_Block_(15730799338).jpg",
+  "date": "2014-07-26 11:37",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5760x3356 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3520x1980 px of that copy (from 0,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.6 --halation 0.35: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out the flags and banners along the street. Nobody and nothing later than 1979 is in the frame but a few small floodlights on the ledges. Cropped to 16:9 (3520x1980 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}

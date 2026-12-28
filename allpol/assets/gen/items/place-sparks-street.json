@@ -1,0 +1,67 @@
+{
+  "id": "place-sparks-street",
+  "kind": "picture",
+  "title": "Canadian Imperial Bank of Commerce Building - Ottawa (14766251972).jpg",
+  "files": [
+    {
+      "file": "place-sparks-street-1920.1e1bd74b.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 63883,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-sparks-street-1280.f702307d.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 38245,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-sparks-street-640.e7a5dfbe.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 14631,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-sparks-street-1280.e396b51d.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 83930,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0.74
+  ],
+  "avg": "#a09180",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Tony Webster from Portland, Oregon, United States",
+  "source": "https://commons.wikimedia.org/wiki/File:Canadian_Imperial_Bank_of_Commerce_Building_-_Ottawa_(14766251972).jpg",
+  "date": "2014-07-26 11:22",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5206x3359 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,317); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). The street and its shops are below the frame. The lettering is the building's own, cut in the stone in 1922. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "place-wellington",
+  "kind": "picture",
+  "title": "Main Block 0756.jpg",
+  "files": [
+    {
+      "file": "place-wellington-1920.a2e5be43.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 86439,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "place-wellington-1280.a97f4dc1.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 53797,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "place-wellington-640.afd78663.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 22995,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "place-wellington-1280.e2aa236c.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 104686,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.5,
+    0.95
+  ],
+  "avg": "#787874",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Chris Light",
+  "source": "https://commons.wikimedia.org/wiki/File:Main_Block_0756.jpg",
+  "date": "1983-10-10",
+  "licence": "CC BY-SA",
+  "licence_name": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "licence_of_our_file": "CC BY-SA 4.0",
+  "changes": "Scaled from 4497x3015 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,400); graded as a colour slide of the period (tools/art/treat.py grade --balance 0 --halation 0.35: levels, halation, the stock's curves, a slight fall-off of light). A slide of 1983: the buses, bicycles and clothes are those of the time. The people crossing are strangers, and no face can be made out. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}

@@ -10,21 +10,23 @@
   ],
   "people_layer": false,
   "counts": {
-    "records": 155,
-    "share_alike": 7,
+    "records": 165,
+    "share_alike": 9,
     "share_alike_ids": [
       "allons-voir",
       "claire-fontaine",
       "dapper-dan",
       "hill-dusk",
       "hotcake-syrup",
+      "inst-library",
       "keep-on-burning",
+      "place-wellington",
       "title-hill-dusk"
     ],
     "share_alike_logos": 1,
     "groups": {
-      "photographs": 23,
-      "photographs-share-alike": 2,
+      "photographs": 31,
+      "photographs-share-alike": 4,
       "renders-textures": 21,
       "generated": 49,
       "music-sound": 60,
@@ -168,6 +170,62 @@
           ]
         },
         {
+          "id": "inst-bank",
+          "kind": "picture",
+          "title": "Bank of Canada.jpg",
+          "author": "Colin Rose from Montreal, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:Bank_of_Canada.jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 3320x2488 to 1920 px wide by Wikimedia's thumbnailer. Cut to 1502x845 px of that copy (from 217,130); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out a street banner, a parking sign and passers-by at the foot, and all but a sliver of the glass towers at each side. Nobody and nothing later than 1979 is in the frame. Cropped to 16:9 (1502x845 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2007-08-03 17:42",
+          "files": [
+            "inst-bank-1280.d49f35b6.avif",
+            "inst-bank-640.356dbcda.avif",
+            "inst-bank-1280.5a2320fb.webp"
+          ]
+        },
+        {
+          "id": "inst-conference-centre",
+          "kind": "picture",
+          "title": "The Government Conference Centre (36541584336).jpg",
+          "author": "Michel Rathwell from Cornwall, Canada",
+          "source": "https://commons.wikimedia.org/wiki/File:The_Government_Conference_Centre_(36541584336).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5613x3739 to 3840 px wide by Wikimedia's thumbnailer. Cut to 2800x1575 px of that copy (from 460,190); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out the hotel of 1983 at the left, a glass kiosk at the right, the road and the passers-by. Left in, small: signs by the doors. Cropped to 16:9 (2800x1575 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2010-08-28 09:59",
+          "files": [
+            "inst-conference-centre-1920.5149ea44.avif",
+            "inst-conference-centre-1280.0c055a23.avif",
+            "inst-conference-centre-640.fd54d4c5.avif",
+            "inst-conference-centre-1280.5910b726.webp"
+          ]
+        },
+        {
+          "id": "inst-court",
+          "kind": "picture",
+          "title": "Supreme court of Canada in summer.jpg",
+          "author": "Dig deeper",
+          "source": "https://commons.wikimedia.org/wiki/File:Supreme_court_of_Canada_in_summer.jpg",
+          "licence": "CC BY 4.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/4.0",
+          "our_file": "CC BY 4.0",
+          "changes": "Scaled from 4000x2360 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,40); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). Left in, a few pixels: a notice board on the steps. Nobody is in the frame. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2017-07-12",
+          "files": [
+            "inst-court-1920.b2a2290c.avif",
+            "inst-court-1280.afac6384.avif",
+            "inst-court-640.80cd3f5f.avif",
+            "inst-court-1280.f17d0d5b.webp"
+          ]
+        },
+        {
           "id": "inst-rideau-hall",
           "kind": "picture",
           "title": "Rideau Hall (8924873686).jpg",
@@ -184,6 +242,42 @@
             "inst-rideau-hall-1280.b8e2df64.avif",
             "inst-rideau-hall-640.e45647cf.avif",
             "inst-rideau-hall-1280.b6a146c6.webp"
+          ]
+        },
+        {
+          "id": "inst-uplands",
+          "kind": "picture",
+          "title": "CFB Trenton Air Show 1970 - Boeing CC-137.jpg",
+          "author": "Rudolf Donninger",
+          "source": "https://commons.wikimedia.org/wiki/File:CFB_Trenton_Air_Show_1970_-_Boeing_CC-137.jpg",
+          "licence": "CC0",
+          "licence_class": "CC0",
+          "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "our_file": "CC0",
+          "changes": "Scaled from 1531x947 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 0,30); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.6 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). Taken at Trenton, Ontario: the aircraft, a taxiway and a field, with no airport building in the frame. The flecks are on the slide. Cropped to 16:9 (1280x720 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1970",
+          "files": [
+            "inst-uplands-1280.b6e49a2e.avif",
+            "inst-uplands-640.26dbd35f.avif",
+            "inst-uplands-1280.d56819cd.webp"
+          ]
+        },
+        {
+          "id": "newsstand-kiosk",
+          "kind": "picture",
+          "title": "DOCUMERICA 412-DA-13756: a newsstand at 22nd and South State Street, Chicago",
+          "author": "John H. White, for the United States Environmental Protection Agency",
+          "source": "https://catalog.archives.gov/id/556208",
+          "licence": "Public domain (United States National Archives, use unrestricted)",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain (United States National Archives, use unrestricted)",
+          "changes": "Cut to 1832x1030 px of the archive's 5462x8011 scan (from 1848,4640): the stacked papers only; the man at the stand and the street are outside the cut; graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3 --halation 0.25: levels, halation, the stock's curves, a slight fall-off of light). No headline can be read. Cropped to 16:9 (1831x1030 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1973-07",
+          "files": [
+            "newsstand-kiosk-1280.934d3a24.avif",
+            "newsstand-kiosk-640.fb46b504.avif",
+            "newsstand-kiosk-1280.10bb0b2d.webp"
           ]
         },
         {
@@ -338,6 +432,25 @@
           ]
         },
         {
+          "id": "place-langevin",
+          "kind": "picture",
+          "title": "Langevin Block (15730799338).jpg",
+          "author": "Tony Webster from Portland, Oregon, United States",
+          "source": "https://commons.wikimedia.org/wiki/File:Langevin_Block_(15730799338).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5760x3356 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3520x1980 px of that copy (from 0,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.6 --halation 0.35: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out the flags and banners along the street. Nobody and nothing later than 1979 is in the frame but a few small floodlights on the ledges. Cropped to 16:9 (3520x1980 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2014-07-26 11:37",
+          "files": [
+            "place-langevin-1920.91cc7b4d.avif",
+            "place-langevin-1280.3005295f.avif",
+            "place-langevin-640.0789786f.avif",
+            "place-langevin-1280.8e86cdcc.webp"
+          ]
+        },
+        {
           "id": "place-peace-tower",
           "kind": "picture",
           "title": "Tour de la Paix de l'édifice du parlement à Ottawa (3933997015).jpg",
@@ -374,6 +487,44 @@
             "place-senate-1280.cc7aa307.avif",
             "place-senate-640.a87c7c4a.avif",
             "place-senate-1280.55344f19.webp"
+          ]
+        },
+        {
+          "id": "place-sparks-street",
+          "kind": "picture",
+          "title": "Canadian Imperial Bank of Commerce Building - Ottawa (14766251972).jpg",
+          "author": "Tony Webster from Portland, Oregon, United States",
+          "source": "https://commons.wikimedia.org/wiki/File:Canadian_Imperial_Bank_of_Commerce_Building_-_Ottawa_(14766251972).jpg",
+          "licence": "CC BY 2.0",
+          "licence_class": "CC BY",
+          "licence_url": "https://creativecommons.org/licenses/by/2.0",
+          "our_file": "CC BY 2.0",
+          "changes": "Scaled from 5206x3359 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,317); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). The street and its shops are below the frame. The lettering is the building's own, cut in the stone in 1922. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2014-07-26 11:22",
+          "files": [
+            "place-sparks-street-1920.1e1bd74b.avif",
+            "place-sparks-street-1280.f702307d.avif",
+            "place-sparks-street-640.e7a5dfbe.avif",
+            "place-sparks-street-1280.e396b51d.webp"
+          ]
+        },
+        {
+          "id": "room-legislature",
+          "kind": "picture",
+          "title": "Saskatchewan-Legislature-Chamber.jpg",
+          "author": "Makaristos",
+          "source": "https://commons.wikimedia.org/wiki/File:Saskatchewan-Legislature-Chamber.jpg",
+          "licence": "Public domain",
+          "licence_class": "public domain",
+          "licence_url": null,
+          "our_file": "Public domain",
+          "changes": "Scaled from 4272x2848 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3698x2080 px of that copy (from 72,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.2: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out the clerks' table and a waste basket. Left in, small: desk microphones and the backs of two chairs later than 1979. Cropped to 16:9 (3698x2080 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "2008-07-12",
+          "files": [
+            "room-legislature-1920.e7a5a9b0.avif",
+            "room-legislature-1280.579d862c.avif",
+            "room-legislature-640.dec3f7b2.avif",
+            "room-legislature-1280.c594e89a.webp"
           ]
         },
         {
@@ -493,6 +644,44 @@
             "hill-dusk-1280.8e8d4e6d.avif",
             "hill-dusk-640.bacaa11e.avif",
             "hill-dusk-1280.1066d935.webp"
+          ]
+        },
+        {
+          "id": "inst-library",
+          "kind": "picture",
+          "title": "Ottawa 0757.jpg",
+          "author": "Chris Light",
+          "source": "https://commons.wikimedia.org/wiki/File:Ottawa_0757.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 4499x3023 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,0); graded as a colour slide of the period (tools/art/treat.py grade --balance 0 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). A slide of 1983: the copper is the green of the years before the roof was renewed in 2006. The cars parked below are outside the cut. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1983-10-10",
+          "files": [
+            "inst-library-1920.c0a187e8.avif",
+            "inst-library-1280.5569a57b.avif",
+            "inst-library-640.295fd7d8.avif",
+            "inst-library-1280.2dcee38b.webp"
+          ]
+        },
+        {
+          "id": "place-wellington",
+          "kind": "picture",
+          "title": "Main Block 0756.jpg",
+          "author": "Chris Light",
+          "source": "https://commons.wikimedia.org/wiki/File:Main_Block_0756.jpg",
+          "licence": "CC BY-SA 4.0",
+          "licence_class": "CC BY-SA",
+          "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "our_file": "CC BY-SA 4.0",
+          "changes": "Scaled from 4497x3015 to 3840 px wide by Wikimedia's thumbnailer. Cut to 3840x2160 px of that copy (from 0,400); graded as a colour slide of the period (tools/art/treat.py grade --balance 0 --halation 0.35: levels, halation, the stock's curves, a slight fall-off of light). A slide of 1983: the buses, bicycles and clothes are those of the time. The people crossing are strangers, and no face can be made out. Cropped to 16:9 (3840x2160 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+          "date": "1983-10-10",
+          "files": [
+            "place-wellington-1920.a2e5be43.avif",
+            "place-wellington-1280.a97f4dc1.avif",
+            "place-wellington-640.afd78663.avif",
+            "place-wellington-1280.e2aa236c.webp"
           ]
         },
         {

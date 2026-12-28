@@ -1,0 +1,58 @@
+{
+  "id": "inst-uplands",
+  "kind": "picture",
+  "title": "CFB Trenton Air Show 1970 - Boeing CC-137.jpg",
+  "files": [
+    {
+      "file": "inst-uplands-1280.b6e49a2e.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 49586,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "inst-uplands-640.26dbd35f.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 17580,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "inst-uplands-1280.d56819cd.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 104984,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1280,
+  "h": 720,
+  "focal": [
+    0.45,
+    0.5
+  ],
+  "avg": "#575c6e",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Rudolf Donninger",
+  "source": "https://commons.wikimedia.org/wiki/File:CFB_Trenton_Air_Show_1970_-_Boeing_CC-137.jpg",
+  "date": "1970",
+  "licence": "CC0",
+  "licence_name": "CC0",
+  "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "licence_of_our_file": "CC0",
+  "changes": "Scaled from 1531x947 to 1280 px wide by Wikimedia's thumbnailer. Cut to 1280x720 px of that copy (from 0,30); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.6 --halation 0.3: levels, halation, the stock's curves, a slight fall-off of light). Taken at Trenton, Ontario: the aircraft, a taxiway and a field, with no airport building in the frame. The flecks are on the slide. Cropped to 16:9 (1280x720 at 0,0); resized to 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}

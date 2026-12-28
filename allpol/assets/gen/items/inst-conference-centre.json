@@ -1,0 +1,67 @@
+{
+  "id": "inst-conference-centre",
+  "kind": "picture",
+  "title": "The Government Conference Centre (36541584336).jpg",
+  "files": [
+    {
+      "file": "inst-conference-centre-1920.5149ea44.avif",
+      "type": "avif",
+      "w": 1920,
+      "h": 1080,
+      "bytes": 69368,
+      "cap": 140000,
+      "quality": 60
+    },
+    {
+      "file": "inst-conference-centre-1280.0c055a23.avif",
+      "type": "avif",
+      "w": 1280,
+      "h": 720,
+      "bytes": 43331,
+      "cap": 70000,
+      "quality": 60
+    },
+    {
+      "file": "inst-conference-centre-640.fd54d4c5.avif",
+      "type": "avif",
+      "w": 640,
+      "h": 360,
+      "bytes": 17181,
+      "cap": 24000,
+      "quality": 60
+    },
+    {
+      "file": "inst-conference-centre-1280.5910b726.webp",
+      "type": "webp",
+      "w": 1280,
+      "h": 720,
+      "bytes": 90480,
+      "cap": 112000,
+      "quality": 90
+    }
+  ],
+  "w": 1920,
+  "h": 1080,
+  "focal": [
+    0.45,
+    0.62
+  ],
+  "avg": "#b19f88",
+  "season": null,
+  "hour": "day",
+  "how": "archival",
+  "tool": "tools/art/commons_import.py, tools/art/import.mjs",
+  "made": "2026-12-28",
+  "author": "Michel Rathwell from Cornwall, Canada",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Government_Conference_Centre_(36541584336).jpg",
+  "date": "2010-08-28 09:59",
+  "licence": "CC BY",
+  "licence_name": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "licence_of_our_file": "CC BY 2.0",
+  "changes": "Scaled from 5613x3739 to 3840 px wide by Wikimedia's thumbnailer. Cut to 2800x1575 px of that copy (from 460,190); graded as a colour slide of the period (tools/art/treat.py grade --balance 0.3: levels, halation, the stock's curves, a slight fall-off of light). The cut leaves out the hotel of 1983 at the left, a glass kiosk at the right, the road and the passers-by. Left in, small: signs by the doors. Cropped to 16:9 (2800x1575 at 0,0); resized to 1920 and 1280 and 640 px wide and encoded as AVIF and WebP.",
+  "reviewed": true,
+  "reviewed_by": [
+    "Art builder, batch A8"
+  ]
+}
