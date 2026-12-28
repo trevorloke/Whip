@@ -146,3 +146,16 @@ After hearing twenty new pieces the owner said yes to twelve: Late Sitting, Back
 > Commission an Indigenous musician: Not now
 
 What this means for builders: `allpol/design/realism/MUSIC-DIRECTION.md` says what plays where. No other music is written. There is no radio and no track list on the desk. Nothing in the game is presented as Indigenous music.
+
+## Owner note, 28 December (06:43 UTC): the panel chooses the direction of the game
+
+Told about the four directions being designed (The Count, The Cast, The Career, The Bells) and asked which one pulls them most, the owner answered:
+
+> Let the panel decide
+
+What this means (the lead's reading):
+
+- The eight judges choose: the six studios, the owner's advocate and the new player. The direction is the design they rank first, counting all eight rankings equally. If two are level, the one with the higher mean overall score wins.
+- The lead designer builds the direction on that design and takes the best ideas of the others. They may set the panel's choice aside only if it breaks one of the owner's rules or rests on a rule that failed its test, and then page one says so, with the panel's ranking beside it.
+- The review's advice (The Count) and the lead's own lean, which the owner has been told, were written before any of the four designs existed. A judge scores the designs, not the names, and gives neither opinion any weight.
+- Page one of the direction shows the owner how the panel voted.
